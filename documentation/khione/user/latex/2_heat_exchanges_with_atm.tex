@@ -39,8 +39,7 @@ and a temperature independent short wave radiation component (Dingman and Assur 
 
 in which,
 \begin{itemize}
-	\item  $\phi$ is the total surface heat flux (from atmosphere to water),
-%also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
+	\item  $\phi$ is the total surface heat flux (from atmosphere to the surface), also noted $\phi_{aw}$ between air and water or $\phi_{ai}$ between air and ice (if there is ice cover)
 	\item $\phi_R$ is the net short wave radiation,
 	\item $\alpha$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE CONSTANT},
 	\item $\beta$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE COEFFICIENT}.
@@ -59,14 +58,14 @@ A dominating part of the heat exchanges occurs at the surface in contact with th
 
 in which,
 \begin{itemize}
-	\item  $\phi$ is the total surface heat flux (from atmosphere to water), %also noted $\phi^*_{wa}$ between air and water %or $\phi^*_{wi}$ between air and ice
+	\item  $\phi$ is the total surface heat flux (from atmosphere to the surface), also noted $\phi_{aw}$ between air and water or $\phi_{ai}$ between air and ice (if there is ice cover)
 	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$,
 	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$,
 	\item  $\phi_E$ is the evaporation heat transfer,
 	\item  $\phi_H$ is the conductive or sensible heat transfer, 
 	\item  $\phi_P$ is the heat transfer due to precipitation, 
     \item  $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1$, that can be adjusted
-    via the folling keywords:
+    via the following keywords:
 \begin{lstlisting}
 COEFFICIENT FOR CALIBRATION OF BACK RADIATION
 COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT
@@ -85,8 +84,9 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 
 \begin{WarningBlock}{Notes:}
 \begin{itemize}
-\item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body, meaning a positive value result in heat gain (heat transfert from the atmosphere to water) and a negative sign results in a heat loss (heat release from water to the atmosphere).
-\item In \telemac{2D} the short wave radiation is a user input. The conductive and evaporation heat transfer formulas in TELEMAC-2D are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
+\item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body. Therefore a positive value means a heat gain (heat transfert from the atmosphere to water) and a negative value means a heat loss (heat release from water to the atmosphere).
+\item In \telemac{2D} the short wave radiation is a user input as opposed to \khione in which in is computed from meteorological data.
+\item The conductive and evaporation heat transfer formulas in \telemac{2D} are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
 \end{itemize}
 
 \end{WarningBlock}
@@ -173,11 +173,21 @@ and the the optical air mass $m$, as follows:
 
 \begin{equation} \label{eq:phicl}
   \begin{aligned}
-  \phi_{cl} &= ( 0.99-0.17m ) \phi_{so}, \\
+  \phi_{cl} &= ( 0.99-0.17m ) \phi_{so} \\
   \phi_{so} &= \dfrac{12}{\pi}\ I_{so}\ E_0\Big[\ (\omega_1-\omega_2)\sin\delta\cos\psi\ +\ (\sin\omega_1-\sin\omega_2)\cos\delta\cos\psi \Big] \\
-   m &= m_0\frac{P_a}{P_0}, \\
-   m_0 &= \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1}, \\
-  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z ) \\
+   m &= m_0\frac{P_a}{P_0}
+  \end{aligned}
+\end{equation}
+with
+\begin{equation} \label{eq:phiso}
+  \begin{aligned}
+   m_0 &= \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1} \\
+  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z ) 
+  \end{aligned}
+\end{equation}
+and
+\begin{equation} \label{eq:phiso}
+  \begin{aligned}
   \delta &= \frac{23.45\pi}{180}\sin\Big[\ \frac{360}{365}(d_a+284)\ \Big] \\
   E_0 &= 1+0.033\cos\Big(\frac{2\pi d_a}{365}\Big)\\
     \omega &= \frac{(12-h)\pi}{12}\\
@@ -186,6 +196,7 @@ and the the optical air mass $m$, as follows:
     r &= \frac{2\pi(d_a-1)}{365}
   \end{aligned}
 \end{equation}
+
 
 in which,
 \begin{itemize}
@@ -197,7 +208,7 @@ in which,
    \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = $75.43$),
    \item $L_{LM}$ is the longitude in the local meridean, set in the keyword \telkey{LOCAL LONGITUDE, IN  DEGREES} (default = $75.43$),
    \item $E_t$ is the equation of time,
-   \item $r$ is the difference between true and mean solar time.
+   \item $r$ is the difference between true and mean solar time,
    \item $P_0$ is the pressure at sea level,
    \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
    \item $\omega$ is the hour angle in radians,
@@ -231,8 +242,8 @@ Among all the heat exchange components, the long wave radiation from the surface
 in which,
 \begin{itemize}
 	\item $\epsilon_s$ is the emissivity of the surface;
-    \item $\sigma$ is the Stefan-Boltzman constant, equal to $5.67\times10^{-8}$ $W.m^{-2}.K^{-4}$, 
-	\item $T_{sk}$ is the surface temperature in the absolute scale in ($^\circ K$).
+    \item $\sigma$ is the Stefan-Boltzman constant, equal to $5.67\times10^{-8}$ W.m$^{-2}$.K$^{-4}$, 
+	\item $T_{sk}$ is the surface temperature in the absolute scale in (K).
 \end{itemize}
 
 The magnitude of the atmospheric radiation is generally larger than the net solar radiation reaching the ground, and is usually the second largest component among the various heat exchange processes. Under cloudy skies, the atmospheric radiation and the reflected long wave radiation can be computed by
@@ -250,7 +261,7 @@ in which,
 	\item $k$ is an empirical constant which depends on the cloud condition, typically about $0.0017$,
 	\item $C$ is the cloud cover in tenth, already defined above
 	\item $r_s=(1-\epsilon_s)$ is the reflectivity of the surface, and
-	\item $T_{ak}$ is the air temperature at $2$ m above the surface, in the absolute scale ($K$).
+	\item $T_{ak}$ is the air temperature at $2$ m above the surface, in the absolute scale (K).
 \end{itemize}
 
 The emissivity of atmosphere can be estimated by \cite{satterlund1979improved}:
@@ -264,7 +275,7 @@ e_a &= \frac{R_H}{100}\ e_s
 
 in which,
 \begin{itemize}
-	\item $e_a$ is the vapor pressure, in $mb$,
+	\item $e_a$ is the vapor pressure, in mb,
 	\item $R_H$ is the relative humidity in percentage, and
 	\item $e_s$ is the saturated vapor pressure
 \end{itemize}
@@ -298,7 +309,7 @@ e_s = 5.75185606\times 10^{10}
 
 in which,
 \begin{itemize}
-	\item $T_{sk}$ is the temperature in $K$
+	\item $T_{sk}$ is the temperature in K
 \end{itemize}
 
 In summary, the effective back radiation, $\phi_B$, is as follows:
@@ -326,10 +337,10 @@ K_n &= 8.0+0.35(  T_s-T_a )
 
 in which,
 \begin{itemize}
-    \item $T_a$ is the air temperature in $^{\circ}C$,
-	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}C$,
-	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in $mb$,
-	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in $mb$, and
+    \item $T_a$ is the air temperature in $^{\circ}$C,
+	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}$C,
+	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in mb,
+	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in mb,
 	\item $\nu_{a2}$ is the wind velocity at $2$ m above the surface.
 \end{itemize}
 
@@ -355,9 +366,9 @@ The heat transfert due to snow falling on the water surface, $\phi_P$, can be es
 
 in which,
 \begin{itemize}
-	\item $A_s$ is the rate of snowfall over a unit area of surface in $kg.m^{-2}.s^{-1}$, equal to $(78.5/86400)\hat{V}^{-2.375}$
-	\item $L_i$ is the latent heat of fusion of ice, equal to $3.3484 \times 10^5$ $J.kg^{-1}$,
-	\item $c_i$ is the specific heat of ice, equal to $4.1855\times10^3$ $J.kg^{-1}.K^{-1}$, and
+	\item $A_s$ is the rate of snowfall over a unit area of surface in kg.m$^{-2}$.s$^{-1}$, equal to $(78.5/86400)\hat{V}^{-2.375}$
+	\item $L_i$ is the latent heat of fusion of ice, equal to $3.3484 \times 10^5$ J.kg$^{-1}$,
+	\item $c_i$ is the specific heat of ice, equal to $4.1855\times10^3$ J.kg$^{-1}$.K$^{-1}$, and
 	\item $\hat{V}$ is the visibility in km.
 \end{itemize}
 
@@ -371,7 +382,7 @@ with
 
 \begin{itemize}
 	\item $A_p$ the rainfall rate,
-	\item $c_p=4.215\times10^3$ $J.kg^{-1}.K^{-1}$ the specific heat of water.
+	\item $c_p=4.215\times10^3$ J.kg$^{-1}$.K$^{-1}$ the specific heat of water.
 \end{itemize}
 
 The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.

@@ -14,7 +14,7 @@
 
 There are two models available in \khione to describe frazil ice evolution, the mono-class
 and the multi-class models. The number of classes is selected with the keyword
-\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. When only one class is selected, the mono-class
+\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. When only one class is selected the mono-class
 model is selected otherwise the multi-class is used.
 
 \paragraph{Mono-class model}
@@ -29,15 +29,15 @@ distribution of particles in the suspension. The balance balance equation of fra
 in which,
 \begin{itemize}
 	\item $C$ is the frazil volume fraction,
-	\item $\nu_{t,C}$ is diffusivity of frazil,
-	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth}.
+	\item $\nu_{t,C}$ is diffusivity of frazil ,
+	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
 	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
 \end{itemize}
 
 \paragraph{Multi-class model}
 As opposed to the mono-class model, the multi-class model relies on
 a discrete radius distribution to describe suspended frazil ice in which
-a number of $N_c$ classes (tracers) are used to model the suspension.
+a number of classes (noted $N_c$) are used to model the suspension.
 The balance equation of the frazil volume fraction for the $k$th class is given by
 \begin{equation}
 \frac{\partial C_{k}}{\partial t} + \vec{u} . \nabla C_{k} = \nabla . \left( \nu_{t,k}  \nabla C_k \right) +  S_{GM}^{k} + S_{SN}^{k} + S_{FB}^{k} + S_{SR}^{k},
@@ -47,9 +47,9 @@ The balance equation of the frazil volume fraction for the $k$th class is given 
 \begin{itemize}
 	\item $C_k$ is the frazil volume fraction of the $k$th class,
 	\item $\nu_{t,k}$ is diffusivity of frazil of the $k$th class,
-	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth}.
-	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}.
-	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}.
+	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
+	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation},
+	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation},
 	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
 \end{itemize}
 In this model, the total frazil volume fraction $C$ is computed as
@@ -82,15 +82,12 @@ q_k = \dfrac{K_w Nu_k}{l_k} (T_i - T),
 where
 \begin{itemize}
 	\item $K_w$ is the thermal conductivity of water,
-	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f(S)$ which depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$,
+	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f$ which 
+is either defined with the keyword \telkey{FREEZING POINT OF WATER} or 
+depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$ if \telkey{SALINITY=YES},
     \item $l_k$ is the characteristic length scale of the $k$th class, supposed to be equal to $r_k$ as suggested in \cite{holland_JFM_2005, holland_2006},
     \item $Nu_k$ is the Nusselt number associated with the $k$th class. Different methods can be selected to estimate the Nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 \end{itemize}
-
-\begin{WarningBlock}{Note:}
-    In order to take salinity into account, one must set \telkey{SALINITY = YES} otherwise $T_f$ is supposed to be equal to zero.
-    See section \ref{salinity_balance} for more details on salinity.
-\end{WarningBlock}
 
 The thermal growth (or decay) source term $S_{GM}^{k}$ represents the net rate of volume change of class $k$
 resulting from interactions with classes $k-1$ and $k+1$ due to freezing or melting.
@@ -121,7 +118,7 @@ M_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}}\left(\frac{1}{r_
 where
 \begin{itemize}
 	\item $\rho_{i}=916.8$ kg.m$^{-3}$ is the ice density,
-	\item $L_{i}=3.35 \times 10^5$ J.kg$^{-1}$ the latent heat of ice fusion.
+	\item $L_{i}=3.34 \times 10^5$ J.kg$^{-1}$ the latent heat of ice fusion,
     \item For the first and last classes, the boundary conditions $V_{0}=V_{N_c+1}=G_{0}=G_{N_c}=M_{N_c+1}=0$
 are used \cite{holland_JFM_2005}.
 \end{itemize}
@@ -134,7 +131,7 @@ S_{GM} = (1-H)M_{1} + HG_{1}.
 \end{equation}
 
 \paragraph{Nusslet number}
-The Nusselt number $Nu_k$ model can be chosen via the Keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
+The Nusselt number $Nu_k$ model can be chosen via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
 The available models are:
 \begin{lstlisting}
 1 : WADIA (1974) & BATCHELOR (1980)
@@ -162,8 +159,8 @@ be written as in Equation \ref{eq:model:sgm:nu1}.
 Nu_{k} =
 \left\lbrace
 	\begin{matrix}
-	& 1 + 0.17 m_k^{*} P_{r}^{1/2} \quad if \quad m_k^{*} \leq P_{r}^{-1/2} \\
-	& 1 + 0.55 {m_k^{*}}^{2/3} P_{r}^{1/3} \quad if \quad P_{r}^{-1/2}<m_k^{*} \leq 10. \\
+	& 1 + 0.17 m_k^{*} P_{r}^{1/2} \quad \text{if} \quad m_k^{*} \leq P_{r}^{-1/2} \\
+	& 1 + 0.55 {m_k^{*}}^{2/3} P_{r}^{1/3} \quad \text{if} \quad P_{r}^{-1/2}<m_k^{*} \leq 10. \\
 \end{matrix}
 \right.
 \label{eq:model:sgm:nu1}
@@ -173,8 +170,8 @@ For larger particles ($m_k^{*}>1$), heat transfer is governed by turbulent mixin
 Nu_{k} =
 \left\lbrace
 	\begin{matrix}
-	& 1.1 + 0.77 \alpha_{T}^{0.035} {m_k^{*}}^{2/3} P_{r}^{1/3}\quad if \quad \alpha _{T}m_k^{*^{4/3}} \leq 1000 \\
-	& 1.1 + 0.77 \alpha_{T}^{0.25} m_k^{*} P_{r}^{1/3} \quad if \quad \alpha _{T}m_k^{*^{4/3}} > 1000, \\
+	& 1.1 + 0.77 \alpha_{T}^{0.035} {m_k^{*}}^{2/3} P_{r}^{1/3}\quad \text{if} \quad \alpha _{T}m_k^{*^{4/3}} \leq 1000 \\
+	& 1.1 + 0.77 \alpha_{T}^{0.25} m_k^{*} P_{r}^{1/3} \quad \text{if} \quad \alpha _{T}m_k^{*^{4/3}} > 1000, \\
 \end{matrix}
 \right.
 \label{eq:model:sgm:nu2}
@@ -244,8 +241,8 @@ Finally, volume fraction change rate due to secondary nucleation can be written 
 \begin{equation}
 S_{SN}^{k}=
 \left\lbrace \begin{matrix}
-\sum_{j=2}^{N} \pi \widetilde{n} w^r_j r_j^2 C_{j} & if & k=1 \\
--\pi \widetilde{n} w^r_k r_k^2 C_{k} & if & k \neq 1
+\sum_{j=2}^{N} \pi \widetilde{n} w^r_j r_j^2 C_{j} & \text{if} & k=1 \\
+-\pi \widetilde{n} w^r_k r_k^2 C_{k} & \text{if} & k \neq 1
 \end{matrix} \right. .
 \label{eq:model:ssn:source}
 \end{equation}
@@ -273,17 +270,17 @@ for which the rise velocity is given by:
 w_k =
 \left\lbrace
 	\begin{matrix}
-	& 0.08 ( g' r_k^2 / \nu ) \quad & if & \quad r_k \leq 3\cdot10^{-4} \\
-  & 0.16 ( g'^{0.715} \nu^{-0.428} r_{k}^{1.14} ) \quad & if & \quad 3\cdot10^{-4} < r_k \leq 1.4\cdot10^{-3} \\
-	& \sqrt{g' r_k/2} \quad & if & \quad r_k > 1.4 \cdot10^{-3},
+	& 0.08 ( g' r_k^2 / \nu ) \quad & \text{if} & \quad r_k \leq 3\cdot10^{-4} \\
+  & 0.16 ( g'^{0.715} \nu^{-0.428} r_{k}^{1.14} ) \quad & \text{if} & \quad 3\cdot10^{-4} < r_k \leq 1.4\cdot10^{-3} \\
+	& \sqrt{g' r_k/2} \quad & \text{if} & \quad r_k > 1.4 \cdot10^{-3},
 \end{matrix}
 \right.
 \label{eq:model:rise_velocity_daly}
 \end{equation}
 in which
 \begin{itemize}
-	\item $K_v = 2 \pi /R$ is the volumetric shape factor,
-    \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration.
+    \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration,
+	\item $K_v = 2 \pi /R$ is the volumetric shape factor.
 \end{itemize}
 This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
 takes into account the intermediate range (units for radius and rise velocity in this formulation
@@ -341,9 +338,9 @@ supposed to be linearly dependent on radius:
 where
 \begin{itemize}
 	\item $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second,
-    which can be tuned with the keyword \telkey{FLOCCULATION AFLOC PARAMETER}.
-    \item $r_k$ is the radius of the $k$th class
-    \item $r_1$ is the radius of the first class
+    which can be tuned with the keyword \telkey{FLOCCULATION AFLOC PARAMETER},
+    \item $r_k$ is the radius of the $k$th class,
+    \item $r_1$ is the radius of the first class.
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
@@ -375,7 +372,7 @@ the number of primary nuclei is equally shared between all classes.
 
 \item If \telkey{MODEL FOR FRAZIL SEEDING=2} a seeding rate is used, which corresponds 
 to a number of crystals per unit volume added per second, noted $\tau_{seeding}$.
-The seeding rate, noted $S_{SR}$ is then defined by $S^k_{SR} = V_k*\tau_{seeding}$.
+The seeding rate, noted $S_{SR}$ is then defined by $S^k_{SR} = V_k \times \tau_{seeding}$.
 The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZIL SEEDING RATE}.
 
 \item Both methods of seeding can be selected by setting \telkey{MODEL FOR FRAZIL SEEDING=3}.
@@ -387,7 +384,7 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
     until it reaches $0$ making any further thermal growth of frazil impossible
     due to the nature of the model.
     Therefore the introduction of new nuclei with seeding methods 1, 2 or 3 are mandatory
-    to allow multiple successive freezz-up and melting sequences.
+    to allow multiple successive freeze-up and melting sequences.
 \end{WarningBlock}
 
 %%---------------------------------------------------------------------------
@@ -413,30 +410,46 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
 he water fraction of the water-ice mixture is characterized
 by a temperature, subject to a heat balance defined as:
 \begin{equation}
-\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
+\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
 \label{eq:model:temperature_water_phase}
 \end{equation}
 where
 \begin{itemize}
-	\item $c_{p}= 4.1855 \times 10^3 J.kg^{-1}.K^{-1}$ is the specific heat of water,
-	\item $\phi$ is the net heat flux at the free surface in $W.m^{-2}$,
-	\item $S_{L}$ is the heat source due to melting or freezing of frazil ice expressed in $W.m^{-3}$.
+	\item $c_{p}= 4.1855 \times 10^3$ J.kg$^{-1}$.K$^{-1}$ is the specific heat of water,
+	\item $\phi_s$ is the net heat flux at the free surface in W.m$^{-2}$,
+	\item $S_{L}$ is the heat source due to melting or freezing of frazil ice expressed in W.m$^{-3}$.
 \end{itemize}
-The heat source due to melting or freezing can be written as $S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w$,
+
+The net heat flux at free surface $\phi_s$ is equal to $\phi_{aw}$ in absence of ice cover. 
+If ice cover is present, the net heat flux received by water is combination of the fraction of 
+the heat flux comming from the atmosphere to the water surface and the heat exchange with the ice cover layer,
+therefore $\phi_s$ can be expressed as:
+\begin{equation}
+\phi_s = (1-C_i) \phi_{aw} + C_i \phi_{iw},
+\end{equation}
+in which 
+\begin{itemize}
+	\item $C_i$ is the surface ice fraction (portion of free surface covered by ice),
+	\item $\phi_{iw}$ is the convective heat flux between the surface ice layer and the water column.
+\end{itemize}
+The heat source due to melting or freezing can be expressed as 
+\begin{equation}
+S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w,
+\end{equation}
 where
 \begin{itemize}
 	\item $T_i$ the crystal temperature, assumed to be equal to the freezing temperature,
-	\item $\delta_w$ is the water volume change rate ($s^{-1}$) due to frazil ice evolution,  expressed as
+	\item $\delta_w$ is the water volume change rate (s$^{-1}$) due to frazil ice evolution,  expressed as
 \end{itemize}
 \begin{equation}
 \delta_w = - \frac{\rho_i}{\rho} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:dw}
 \end{equation}
 
-Equation \eqref{eq:model:temperature_water_phase} can be developed as:
+Therefore Equation \eqref{eq:model:temperature_water_phase} can be developed as:
 \begin{equation}
 (1-C)\frac{\partial T}{\partial t}+(1-C) \vec{u}. \nabla T =
-(1-C) \nabla .(\nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi }{h \rho c_{p}}
+(1-C) \nabla .(\nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi_s }{h \rho c_{p}}
 - \delta_w \left( T - T_f + \frac{L_i}{ c_{p}} \right).
 \label{eq:model:temperature_water_phase_developped}
 \end{equation}
@@ -445,14 +458,14 @@ Hence, the heat balance Equation \eqref{eq:model:temperature_v1} is obtained.
 \begin{equation}
 \frac{\partial T}{\partial t} + \vec{u}. \nabla T=
 \nabla .(\nu_{t,T} \nabla T)
-+\frac{\phi }{h \rho c_{p} (1-C)}
++\frac{\phi_s }{h \rho c_{p} (1-C)}
 + \frac{ \rho_i}{ \rho (1-C)}
 \left(T - T_f + \frac{L_i}{ c_{p}} \right) \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:model:temperature_v1}
 \end{equation}
 Equation \eqref{eq:model:temperature_v1} can be further simplified by considering $C\ll1$ and $T-Tf \ll \frac{L_i}{c_p}$, which leads to:
 \begin{equation}
-\frac{\partial T}{\partial t}+ \vec{u}. \nabla T= \nabla .(\nu_{t,T} \nabla T) + \frac{\phi }{h \rho c_{p}}
+\frac{\partial T}{\partial t}+ \vec{u}. \nabla T= \nabla .(\nu_{t,T} \nabla T) + \frac{\phi_s }{h \rho c_{p}}
 +\frac{\rho_i L_i}{\rho c_{p}} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:model:temperature_v2}
 \end{equation}
@@ -480,7 +493,7 @@ If  \telkey{SALINITY=YES}, the salinity balance is given by:
 \end{equation}
 in which
 \begin{itemize}
-	\item $\nu_{t,S}$ is haline the turbulent diffusivity,
+	\item $\nu_{t,S}$ is the turbulent diffusivity,
 	\item $S_{R}$ is the salt rejection source term caused be the freezing or melting of frazil ice.
 \end{itemize}
 Salt rejection can be expressed as a function of the water phase rate of volume change $\delta_w$. 
@@ -528,7 +541,7 @@ in which $u_{*}$ is the friction velocity.
 The profiles are integrated between the upper bound of the
 viscous boundary layer and the free surface \cite{shen_JHR_2010}.
 \item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=2} turbulence parameters
-are estimated using the $k$-$\epsilon$ solver from TELEMAC-2D. 
+are estimated using the $k$-$\epsilon$ solver from \telemac{2D}. 
 \end{enumerate}
 
 Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$. 
@@ -571,7 +584,6 @@ It is also possible to simulate the clogging on sections in the middle of the co
 
 The results of the clogging are saved in the file with the name specified with the keyword \telkey{CLOGGING RESULTS FILE}. It contains the accumulated mass and volume of ice on the rack and the available area for the water in an ASCII file for all the clogged sections and boundaries.\newline
 
-~\newline
 \subsection{Clogging on a set of vertical or horizontal bars}
 
 The physical properties of the bars are set through the keyword \telkey{PHYSICAL CHARACTERISTICS OF THE INTAKE RACK}. The dimension of this keyword is 4. The default value is 0.06; 0.01; 0.06; 0.01. The values represent:
@@ -671,7 +683,6 @@ in which,
 \end{itemize}
 
 
-~\newline
 \subsection{Clogging on a grid of vertical and horizontal bars}
 
 The calculations of the frazil clogging on the vertical and transverse bars follow the same procedures. Therefore, the available flow area for one grid can be calculated as
