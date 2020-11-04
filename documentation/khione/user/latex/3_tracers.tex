@@ -18,19 +18,19 @@ and depends on the thermal exchanges between the particle and the surrounding wa
 This process, also known as the thermal growth (or decay), is a key aspect to describe the evolution frazil ice 
 evolution in water bodies.
 There are two models available in \khione to describe frazil ice evolution, the mono-class model
-and the multi-class model.
+and the multi-class model, which rely on different radius discretization as shown in Figure \ref{fig:radius_discretization}.
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.8\textwidth]}{./graphics/monoclass_vs_multiclass.png}
+        \includegraphicsmaybe{[width=0.78\textwidth]}{./graphics/monoclass_vs_multiclass.png}
     \end{center}
-    \caption{Typical log-normal distribution of frazil crystals and mono-class versus multi-class radius discretization.}
+    \caption{Typical log-normal distribution of frazil crystals and mono-class (left) versus multi-class (right) radius discretization.}
     \label{fig:radius_discretization}
 \end{figure}
 
 In the case of the monoclass model, all particles are assumed to have the same radius, noted $r$.
 Modelling thermal growth therefore consists in predicting the evolution of the global volume fraction of frazil without 
-describing the change of radius.
+describing the radius changes.
 On the other hand, the multi-class model consists in considering several classes, each one associated with a radius, noted $r_k$ for the $k$th class.
 Thermal growth (or decay) is then modelled as mass exchanges between classes which also corresponds to particles increasing (or decreasing) in size.
 The selection of the model depends on the number of classes selected with the keyword
@@ -51,7 +51,7 @@ in which,
 	\item $C$ is the frazil volume fraction,
 	\item $\nu_{t,C}$ is diffusivity of frazil ,
 	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
-	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
+	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
 \end{itemize}
 
 \paragraph{Multi-class model}
@@ -67,10 +67,10 @@ The mass balance equation of the frazil volume fraction for the $k$th class is g
 \begin{itemize}
 	\item $C_k$ is the frazil volume fraction of the $k$th class,
 	\item $\nu_{t,k}$ is diffusivity of frazil of the $k$th class,
-	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
-	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation},
-	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation},
-	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}.
+	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth}, 
+	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION},
+	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP},
+	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
 \end{itemize}
 In this model, the total frazil volume fraction $C$ is computed as
 \begin{equation}
@@ -78,18 +78,19 @@ C = \sum_{k=1}^{N_c} C_k.
 \end{equation}
 The number of particles per unit volume for each class is given by $n_k=C_k/V_k$ with $V_k$ the frazil crystal volume of class $k$.
 
+\begin{WarningBlock}{Note:}
+    The flocculation and secondary nucleation source terms are only computed in the multi-class model 
+    i.e. if $N_c > 1$. If $N_c = 1$
+    the keywords \telkey{MODEL FOR THE SECONDARY NUCLEATION} and \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP}
+    are automatically set to $0$.
+\end{WarningBlock}
+
 %---------------------------------------------------------------------------
 \subsection{Shape of frazil crystals}
-Frazil crystals are supposed to have the same disk shaped geometry characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
+Frazil crystals are supposed to have the same disk shaped geometry, as described in Figure \ref{fig:crystal_shape}, characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
 The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS}.
 The thickness of each crytal is defined via the ratio $R$
 which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO}.
-
-
-\begin{WarningBlock}{Note:}
- The number of radius provided must match the number of class selected. For 3 classes, one could set:
- FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; 3.E-4
-\end{WarningBlock}
 
 \begin{figure}[H]
     \begin{center}
@@ -99,10 +100,16 @@ which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RAT
     \label{fig:crystal_shape}
 \end{figure}
 
+\begin{WarningBlock}{Note:}
+ The number of radius provided must match the number of class selected. For 3 classes, one could set:
+ FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; 3.E-4
+\end{WarningBlock}
+
 %---------------------------------------------------------------------------
 \subsection{Thermal growth and melting}
 \label{section:thermal_growth}
 
+Thermal growth or melting of frazil crystals depends on the heat exchange between the particle and the surounding water.
 Let us first introduce the heat flux between frazil crystals of class $k$ and water in Equation \eqref{eq:model:sgm:heat_flux}:
 \begin{equation}
 q_k = \dfrac{K_w Nu_k}{l_k} (T_i - T),
@@ -136,6 +143,15 @@ with
     \item $G_k$ and $M_k$ are the production or depletion rates of the $k$th class, due to thermal growth or melting of frazil crystals.
 \end{itemize}
 
+Mass exchanges between classes (or class jumps) resulting from thermal growth or decay are explained in Figure \ref{fig:sgm_class_jumps}.
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.45\textwidth]}{./graphics/sgm_class_jumps.png}
+    \end{center}
+    \caption{Multi-class model mass exchanges caused by thermal growth or melting}
+    \label{fig:sgm_class_jumps}
+\end{figure}
+
 As explained in \cite{daly_1994}, frazil crystals are supposed to
 grow only from their edges because of their disk shape, which
 leads to the production rate for thermal growth defined by:
@@ -157,14 +173,6 @@ where
 are used \cite{holland_JFM_2005}.
 \end{itemize}
 
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[width=0.45\textwidth]}{./graphics/sgm_class_jumps.png}
-    \end{center}
-    \caption{Multi-class model mass exchanges caused by thermal growth or decay}
-    \label{fig:sgm_class_jumps}
-\end{figure}
-
 
 \paragraph{Mono-class model}
 
@@ -175,7 +183,8 @@ S_{GM} = (1-H)M_{1} + HG_{1}.
 \label{eq:model:sgm:monoclass}
 \end{equation}
 
-It is equivalent to considering that the increase in size of a frazil granule due to thermal growth, 
+As explained in Figure \ref{fig:sgm_monoclass} the mono-class thermal growth source term
+is equivalent to considering that the increase in size of a frazil crystal due to thermal growth, 
 is instantly followed by a secondary nucleation process so that only crystals of the same radius remains.
 (cf. Figure \ref{fig:sgm_monoclass}). That is one of the reasons why secondary nucleation is not 
 considered in the case of the monoclass model.
@@ -244,8 +253,8 @@ in which
 
 \begin{figure}[H]
   \centering
-  \includegraphics[trim={0cm 0cm 0cm 0.4cm},clip,scale=0.65]{graphics/figure_nusselt.pdf}
-  \caption{Nusselt number}
+  \includegraphics[width=0.65\textwidth]{graphics/figure_nusselt.pdf}
+  \caption{Nusselt number as a function of the ratio $m^{*}$}
   \label{fig:nusselt}
 \end{figure}
 
@@ -265,13 +274,14 @@ with the keyword \telkey{NUSSELT NUMBER} (set to $1$ by default).
 When frazil crystals collide, new nuclei are detached
 which increases the volume fraction of the smallest particles.
 This is known as the secondary nucleation process. 
-There is two variants of secondary nucleation model implemented in \khione 
+There are two variants of secondary nucleation model implemented in \khione 
 which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION}:
 \begin{lstlisting}
 0 : NO SECONDARY NUCLEATION
 1 : SVENSSON & OMSTEDT (1994)
 2 : WANG & DOERING (2005)
 \end{lstlisting}
+
 Secondary nucleation is modeled  (in model 1 or 2) using an approximation of the
 collision frequency between particles \cite{Omstedt_1994}. 
 A particle with a velocity $w^r_k$ relative to the fluid sweeps a volume $\delta V = w^r_k \pi r_k^2 \delta t$
@@ -306,10 +316,15 @@ S_{SN}^{k}=
 \label{eq:model:ssn:source}
 \end{equation}
 
-\begin{WarningBlock}{Note:}
-    The secondary nucleation source term is only computed if $N_c > 1$. If $N_c = 1$
-    the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} is set to $0$.
-\end{WarningBlock}
+Mass exchanges between classes due to the secondary nucleation process are schematized in Figure \ref{fig:secondary_nucleation}.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.45\textwidth]}{./graphics/secondary_nucleation.png}
+    \end{center}
+    \caption{Mass exchanges between classes due to secondary nucleation}
+    \label{fig:secondary_nucleation}
+\end{figure}
 
 \paragraph{Rise velocity of frazil crystals}
 Different empirical approaches are proposed in the literature to estimate the rise velocity $w_k$.
@@ -365,7 +380,7 @@ in which $C_d$ is the drag coefficient.
 All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C_d=2$.
 \begin{figure}[H]
   \centering
-  \includegraphics[trim={0cm 0cm 0cm 0.4cm},clip,scale=0.65]{graphics/figure_rise_velocity.pdf}
+  \includegraphics[width=0.65\textwidth]{graphics/figure_rise_velocity.pdf}
   \caption{Rise velocity formulations with $R=8.$ (in Daly 1984), $C_D=2$ (in Gosink \& Osterkamp 1983)}
   \label{fig:rise_velocity}
 \end{figure}
@@ -382,11 +397,21 @@ The flocculation model can be selected with the keyword
 \end{lstlisting}
 
 If \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP=1}, 
-the flocculation source term is defined in Equation \eqref{eq:model:sfb:source}.
+the flocculation source term is defined in Equation \eqref{eq:model:sfb:source} and schematized in
+Figure \ref{fig:flocculation}.
 \begin{equation}
 S_{FB}^{k}=\beta_{k-1}C_{k-1} -\beta _{k}C_{k}.
 \label{eq:model:sfb:source}
 \end{equation}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.4\textwidth]}{./graphics/flocculation.png}
+    \end{center}
+    \caption{Mass exchanges between classes due to flocculation}
+    \label{fig:flocculation}
+\end{figure}
+
 Floculation and breakup are supposed to result only in a net increase in scales \cite{Omstedt_1994}.
 The effectiveness of class jumps is
 supposed to be linearly dependent on radius:
@@ -402,10 +427,7 @@ where
     \item $r_1$ is the radius of the first class.
 \end{itemize}
 
-\begin{WarningBlock}{Note:}
-    The flocculation source term is only computed if $N_c > 1$. If $N_c = 1$
-    the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} is set to $0$.
-\end{WarningBlock}
+
 
 %---------------------------------------------------------------------------
 \subsection{Seeding}
@@ -658,7 +680,7 @@ To consider only vertical bars, the diameter of horizontal bars must be set to z
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-2.png}
+        \includegraphicsmaybe{[scale=0.4]}{./graphics/clogging_1.png}
     \end{center}
     \caption{Stages of frazil accretion on a rack of vertical bars}
     \label{fig:vertical_clogging}
@@ -668,7 +690,7 @@ It is estimated from Figure \ref{fig:vertical_clogging} that the angle $\alpha$ 
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.4]}{./graphics/figure-3.png}
+        \includegraphicsmaybe{[scale=0.4]}{./graphics/clogging_2.png}
     \end{center}
     \caption{Geometry of frazil accretion on a bar}
     \label{fig:bar_clogging}
