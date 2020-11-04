@@ -3,7 +3,7 @@
 
 \section{Purpose}
 %
-This test illustrates that \telemac{3d} is able to simulate a real dam break flow on an initially dry domain. It also shows the propagation of the wave front and the evolution in time of the water surface and velocities in the valley downstream. It was used as a test case in the program ESPRIT for the european project PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
+This test illustrates that \telemac{3D} is able to simulate a real dam break flow on an initially dry domain. It also shows the propagation of the wave front and the evolution in time of the water surface and velocities in the valley downstream. It was used as a test case in the program ESPRIT for the european project PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
 
 \section{Description}
 %
@@ -13,7 +13,7 @@ The model represents the reservoir upstream from the dam and the valley and floo
 The entire valley is approximately 18~km long and between 200~m (valley) and 7~km wide (flood plain).
 The complete study is described in details in \cite{Hervouet2007}.
 The simulation is performed using 2 or 6 vertical planes (cases MURD P2 and MURD P6)
-using the treatment of negative depths introduced since \telemac{3d} 7.0.
+using the treatment of negative depths introduced since \telemac{3D} 7.0.
 The historical simulation using 2 vertical planes and the method of characteristics (named CHAR P2)
 has been kept. Nevertheless, the recommended advection scheme for velocities for such applications
 is now the N-type MURD scheme (14). A simulation using 2 vertical planes with a large mesh
@@ -442,6 +442,6 @@ Table \ref{tab:malpasset:volumeTimes} shows that the schemes are conservative. M
 
 \section{Conclusion}
 
-\telemac{3d} is capable of simulating the propagation of a dam break wave in a river valley initially dry. The recommended scheme here is the N-type MURD scheme, as it gives a good approximation with the observed data, specially for the wave speed. Further more, the simulation time with the MURD scheme is equivalent to that with the characteristics scheme.
+\telemac{3D} is capable of simulating the propagation of a dam break wave in a river valley initially dry. The recommended scheme here is the N-type MURD scheme, as it gives a good approximation with the observed data, specially for the wave speed. Further more, the simulation time with the MURD scheme is equivalent to that with the characteristics scheme.
 Moreover, in this test case, a higher number of planes does not improve the results, but a refinement of the 2D mesh does.
 Unfortunately, for the latter, simulation time increases considerably.

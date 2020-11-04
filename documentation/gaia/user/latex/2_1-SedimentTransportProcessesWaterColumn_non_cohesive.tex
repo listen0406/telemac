@@ -69,7 +69,7 @@ The order is the following: boundary 1 (class 1, class2, etc.), then boundary 2,
 EQUILIBRIUM INFLOW CONCENTRATION = YES
 SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
 \end{lstlisting}
-\item Time-varying concentration values provided in an external ascii file. In this case the keyword \telkey{LIQUID BOUNDARIES FILE} has to be used in the hydrodynamic steering file of \telemac{2d} or \telemac{3d} according to the case. Suspended sediment concentrations are treated like tracers, the reader is thus referred to the user manual of telemac2d or telemac3d.
+\item Time-varying concentration values provided in an external ascii file. In this case the keyword \telkey{LIQUID BOUNDARIES FILE} has to be used in the hydrodynamic steering file of \telemac{2D} or \telemac{3D} according to the case. Suspended sediment concentrations are treated like tracers, the reader is thus referred to the user manual of telemac2d or telemac3d.
 If tracers and sediments are declared at the same time, sediments will be allocate after tracers. For example if we have 3 tracers and 2 suspended sediments, the first sediments will be the fourth tracer.
 \begin{lstlisting}[frame=trBL]
 4 5 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}5@*) 0.0 0.0 0.0 565 1
@@ -182,7 +182,7 @@ schemes \texttt{4, 14} but larger CPU time
 \item Works for tidal flats
 \end{itemize}
 \end{itemize}
-For further information about these schemes, refer to \telemac{2d} user's manual.
+For further information about these schemes, refer to \telemac{2D} user's manual.
 
 \subsection{Correction of the convection velocity}
 As most of the sediment transport processes occur near the bed, it often exhibits an over-estimation of suspended sand transport.

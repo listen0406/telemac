@@ -7,7 +7,7 @@
 %
 \section{Purpose}
 %
-This case is an example of the use of the degradation law of \waqtel coupled with \telemac{2d}.
+This case is an example of the use of the degradation law of \waqtel coupled with \telemac{2D}.
 %
 \section{Description}
 %
@@ -53,7 +53,7 @@ Basin length and width = 200~m each
 No diffusion neither for hydrodynamics or tracers\\
 %
 The degradation law is activated by setting \telkey{WATER QUALITY PROCESS} = 17
-in the \telemac{2d} \telkey{STEERING FILE}\\
+in the \telemac{2D} \telkey{STEERING FILE}\\
 
 2 tracers are considered:
 \begin{itemize}
@@ -105,7 +105,7 @@ Simulation duration: 86,400~s =~1~day
 Basin at rest (no advection nor diffusion)\\
 
 2 default values for the diffusion of the tracers are modified
-in the \telemac{2d} \telkey{STEERING FILE} :
+in the \telemac{2D} \telkey{STEERING FILE} :
 \begin{itemize}
 \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} = 10$^{-10}$ (current default = 10$^{-6}$),
 \item \telkey{IMPLICITATION COEFFICIENT OF TRACERS} = 1 (current default = 0.6).

@@ -69,12 +69,12 @@ water. That is:%
     }{\partial y},-1\right)
 \end{equation}
 Note that $\vec{n}_{\eta}$ and $\vec{n}_{b}$ are not defined as unit vectors.
-In \telemac{3d}, the bed elevation is a univocal function of coordinates $x$ and $y$. 
+In \telemac{3D}, the bed elevation is a univocal function of coordinates $x$ and $y$. 
 
 \begin{CommentBlock}{Possible improvement:}
   The fact that the function $b(x,y)$ is univocal is imposed by the choices in the numerical
-  scheme of \telemac{3d}. It implies that vertical sections of the bed can only be
-  represented through a steep slope. Investigations regarding how to extend the \telemac{3d}
+  scheme of \telemac{3D}. It implies that vertical sections of the bed can only be
+  represented through a steep slope. Investigations regarding how to extend the \telemac{3D}
   software to non univocal beds have been undertaken but are still in progress
   (see \textit{e.g.} \cite{Wang2016}).
 \end{CommentBlock}
@@ -150,7 +150,7 @@ where $\tilde{\vec{F}}$ represents the external forces plus the buoyancy terms (
 equation \eqref{eq:buoyancyTerms} for their definition).
 
 \begin{WarningBlock}{Warning:}
-  The term $\vec{\Div} \left(\mu \Grad \vec{u}^T\right)$ is always neglected in \telemac{3d}, but it may have an
+  The term $\vec{\Div} \left(\mu \Grad \vec{u}^T\right)$ is always neglected in \telemac{3D}, but it may have an
   influence in case of turbulent flows, when the viscosity is not constant (see the section \ref{turbulence}).
 \end{WarningBlock}
 
@@ -189,7 +189,7 @@ The closure of the system~\eqref{eq:NS_buoyant} involves the imposition of initi
 The pressure is the Lagrangian multiplier that stems from the minimisation of the momentum equation
 under the constraint \mbox{$\Div \vec{u} = 0$}~\cite{Aris1962}.
 Its computation is a key-point in the resolution of the incompressible Navier-Stokes equations.
-Many methods were developed to compute it and the strategy adopted in \telemac{3d} is described in the
+Many methods were developed to compute it and the strategy adopted in \telemac{3D} is described in the
 section~\ref{sec:pressureStrategy}.
 It is noteworthy that at this stage of the considerations, the pressure does not require any boundary conditions.
 
@@ -327,7 +327,7 @@ purely artificial, usually cause difficulties in numerical modelling.
 In particular, certain choices of boundary conditions will not
 necessarily lead to well-defined problems (that depends on the nature
 of the flow -- sub-critical / super-critical, and its direction).
-In \telemac{3d}, the most common ways to prescribe open boundaries are:
+In \telemac{3D}, the most common ways to prescribe open boundaries are:
 \begin{itemize}
 \item to prescribe a water level by imposing a hydrostatic pressure profile along the vertical;
 \item to prescribe a discharge by imposing a constant horizontal velocity profile along the vertical;
@@ -343,7 +343,7 @@ It is possible to program more complex open boundary conditions in a dedicated s
 In general, what is to be prescribed onto an open boundary is highly dependent on the flow itself.
 
 \begin{CommentBlock}{Remark:}
-At the moment in \telemac{3d} it is not possible to prescribe the dynamic pressure at an open
+At the moment in \telemac{3D} it is not possible to prescribe the dynamic pressure at an open
 boundary -- it did not prove necessary until now for the targeted applications.
 \end{CommentBlock}
 
@@ -374,7 +374,7 @@ is the phase, $f_{i}(t)$ and $g_{i}(t)$ are the nodal factors (see below)
 and $\phi_{i}^{0}$ is the phase at the original time of the simulation.
 
 \begin{CommentBlock}{Remark:}
-In previous versions of \telemac{3d} release notes and in the TELEMAC-2D documentation, different notations were used
+In previous versions of \telemac{3D} release notes and in the TELEMAC-2D documentation, different notations were used
 for the initial phase and nodal factors. To avoid confusions in the notations,
 they are slightly different in the present document: $v_{i}$ (from previous notations)
 is denoted here by $g_{i}$ and $u_{i}^{0}$ is denoted by $\phi_{i}^{0}$.
@@ -584,11 +584,11 @@ For more details about the implementation, see \cite{hervouet007} pp.105--108
 and the release notes for TELEMAC version 6.1 \cite{release61}.
 
 % ---------------------------------------------------------------------------
-\section{Treatment of the pressure field in \telemac{3d}}\label{sec:pressureStrategy}
+\section{Treatment of the pressure field in \telemac{3D}}\label{sec:pressureStrategy}
 
 \subsection{Decomposition of the pressure}
 
-In \telemac{3d} the pressure is decomposed into a hydrostatic and a dynamic part, \textit{i.e.}:
+In \telemac{3D} the pressure is decomposed into a hydrostatic and a dynamic part, \textit{i.e.}:
 
 \begin{align}
   p=p_h+p_d
@@ -612,7 +612,7 @@ Under the Boussinesq approximation, this gives:
 The hydrostatic pressure is thus a function of the free-surface elevation $\eta$, and it is necessary to compute the latter.
 This is done by solving an equation on $\eta$ that is obtained from the integration of the continuity equation on the vertical.
 The derivation of this equation is described in the subsection~\ref{sec:FSequation}.
-On the other hand, the dynamic pressure is still coupled to the velocity field, and the strategy adopted in \telemac{3d}
+On the other hand, the dynamic pressure is still coupled to the velocity field, and the strategy adopted in \telemac{3D}
 is to compute it using the Chorin and Temam projection scheme~\cite{Chorin1968, Temam1968}.
 This is described in the subsection~\ref{sec:Chorin}.
 Let us now focus on the computation of the hydrostatic pressure, and so on the computation of the free-surface elevation.
@@ -686,9 +686,9 @@ into the following equation on the free-surface elevation:
 
 The boundary conditions in the equation \eqref{eq:FS_eq_6} are prescribed through the imposition of a water level or the prescription of horizontal velocities at the boundary.
 
-In \telemac{3d}, the hydrostatic pressure is obtained through the resolution of \eqref{eq:FS_eq_6}, with values for $\vec{u}_{2D}$
+In \telemac{3D}, the hydrostatic pressure is obtained through the resolution of \eqref{eq:FS_eq_6}, with values for $\vec{u}_{2D}$
 computed according to the advection, diffusion and source terms of the momentum equation.
-%In case the hydrostatic version of \telemac{3d} is used, the algorithm solved by the code is thus the following in a continuous framework:
+%In case the hydrostatic version of \telemac{3D} is used, the algorithm solved by the code is thus the following in a continuous framework:
 %\begin{equation}\label{eq:hydrostatic_algorithm}
 %  \left\{
 %    \begin{array}{l}
@@ -755,10 +755,10 @@ Then, the projection operator $\vec P$ is used to project this velocity field on
 
 In all the variants of pressure-correction schemes, the estimated velocity is computed based on the viscous and external forces.
 Some variants also take the pressure gradient of the former time-step into account at this stage.
-In \telemac{3d}, the gradient of the hydrostatic pressure is taken into account in the prediction.
+In \telemac{3D}, the gradient of the hydrostatic pressure is taken into account in the prediction.
 In the second sub-step, the estimated velocity is corrected through its projection onto the vectorial space $K$ of divergence-free vectors.
 
-Here we only describe the projection scheme used in \telemac{3d}.
+Here we only describe the projection scheme used in \telemac{3D}.
 For more details about projection schemes see \cite{Guermond2006} or the summary of that paper in the first Chapter of \cite{Leroy2014}.
 In the first sub-steps, the velocity estimation is based on the viscous and external forces, and on the hydrostatic pressure gradient computed through the resolution of \eqref{eq:FS_eq_6}:
 \begin{equation}\label{eq:chorin_step1}
@@ -975,7 +975,7 @@ where $\beta_{i}$ can be positive (temperature) or negative (salinity, sediment 
 $T_{i}^{0}$ is the reference value of the scalar $i$.
 
 \begin{CommentBlock}{Remark:}
-In \telemac{3d}, there are several implemented density laws. By default the reference density
+In \telemac{3D}, there are several implemented density laws. By default the reference density
 is the one of fresh water at 4$^\circ$C: 999.972kg~m$^{-3}$. The density law 1
 corresponds to variations due to the temperature only, with an expansion coefficient
 $\beta=-7.10^{-6}{}^\circ C^{-1}$  (it is thus a contraction coefficient).
@@ -1094,7 +1094,7 @@ case were done, where no significant difference was observed between the two for
 \index{heat}}
 
 Two models to compute heat exchange between water and atmosphere are available
-in \telemac{3d}: a linearised formula of the balance of heat exchange fluxes at
+in \telemac{3D}: a linearised formula of the balance of heat exchange fluxes at
 the free surface that is first described below and a model that computes the
 complete balance of exchanged fluxes then described.\\
 
@@ -1132,7 +1132,7 @@ The parameter $b$ varies depending on the location. Its average value on the
 shores of the Channel and of the Atlantic is 0.0025. It is higher in the
 Mediterranean, where it reaches approximately 0.0035. \newline
 
-A much more elaborated model is implemented in \telemac{3d}. This module
+A much more elaborated model is implemented in \telemac{3D}. This module
 calculates the complete balance of exchanged fluxes involved:
 
 \begin{itemize}
@@ -1145,7 +1145,7 @@ calculates the complete balance of exchanged fluxes involved:
 
 Whereas the long wave radiation (atmospheric radiation $RA$) is absorbed in
 the first centimetres of the water column, the short wave radiation (solar
-radiation $RS$) penetrates the water column. Evaporation is calculated by \telemac{3d}.
+radiation $RS$) penetrates the water column. Evaporation is calculated by \telemac{3D}.
 Heat exchanges with the atmosphere are taken into account at two levels:
 \begin{itemize}
 \item the complete balance of exchanged fluxes at the free surface is
@@ -1278,7 +1278,7 @@ where:
 \item $AA$ ($\mathrm{{W}.m^{-2}}$) and $BB$ (dimensionless) are coefficients
 related to luminosity and sky colour and have to be chosen with respect to the
 considered area. Three possibilities are suggested (see the table \ref{tab_sky_type}%
-) but the mean values are used by default in \telemac{3d},
+) but the mean values are used by default in \telemac{3D},
 \item $h$ is the angular height of the sun (rad), which depends on the latitude and
 longitude of the location and changes with day and hour,
 %\item $C$ is the nebulosity (tenths). Some meteorological services like
@@ -1524,7 +1524,7 @@ the vertical direction, or when dispersion along the vertical is taken into acco
   it would be the turbulent Schmidt number, $\sigma_{T}$).
   The turbulent Prandtl and Schmidt numbers range generally between 0.8
   and 1.2 depending on the flow, but other values are sometimes favoured,
-  particularly in the presence of sediments. In \telemac{3d} they are supposed equal
+  particularly in the presence of sediments. In \telemac{3D} they are supposed equal
   to each other and with a constant value in the flow. This value can be
   chosen by the user: by default it is taken equal to 1.
   The transport--diffusion equation for a scalar,  \eqref{eq:transport_scalaire}, then becomes:
@@ -1542,7 +1542,7 @@ the vertical direction, or when dispersion along the vertical is taken into acco
   \end{equation}
 \end{CommentBlock}
 
-We shall now examine, in increasing complexity, the various turbulence models available in \telemac{3d}.
+We shall now examine, in increasing complexity, the various turbulence models available in \telemac{3D}.
 The different models presented later will differ by the value $\nu_T$ that they provide. In some
 cases, in order to take into account the effect of dispersion, turbulent
 viscosity will be considered as an anisotropic quantity, with different values
@@ -1851,7 +1851,7 @@ To remedy this issue, Yap~\cite{Yap1987} proposed a modification of the $C_{2\ep
 \end{equation}
 
 \begin{CommentBlock}{Remark:}
-By default the Yap treatment for $C_{2\epsilon}$ is not activated in \telemac{3d}.
+By default the Yap treatment for $C_{2\epsilon}$ is not activated in \telemac{3D}.
 This choice of option is hard-coded in the routine CSTKEP.f at the line 183.
 \end{CommentBlock}
 
@@ -1953,7 +1953,7 @@ rise to numerical problems at the entrance of a domain.
 \paragraph{Free-surface:}
 The treatment of boundary conditions on $k$ and $\epsilon$ at the free-surface
 is tricky since it is not clear what to do in this case.
-In \telemac{3d}, the following is done:
+In \telemac{3D}, the following is done:
 \begin{itemize}
 \item the production term is considered quadratic at the free-surface:
 \begin{equation}
@@ -1998,7 +1998,7 @@ with the equations of scalar turbulent flux of temperature and salinity. Only
 this type of model is capable of really taking into account turbulence
 anisotropy by dropping the Boussinesq model. However, the triple
 correlations of the equations are difficult to model and the boundary
-conditions difficult to justify. This model has not been implemented in \telemac{3d} yet.
+conditions difficult to justify. This model has not been implemented in \telemac{3D} yet.
 % To our knowledge, this is the reason why
 % there is still no industry-oriented application of this model in free surface hydrodynamics.
 
@@ -2080,13 +2080,13 @@ on a~'classical'~mesh, where the nodes located on the wall
 are treated in the same way as if they were shifted in the
 normal direction so as to be in the logarithmic zone, as for instance in~\cite{Kuzmin2007}.
 %This makes it possible to resolve the region with more than one or two points.
-This is done in \telemac{3d}: the velocity at the wall is taken in the boundary layer at a distance $y$.
+This is done in \telemac{3D}: the velocity at the wall is taken in the boundary layer at a distance $y$.
 $y$ is arbitrarily chosen or made to depend on the local mesh size
 (\textit{e.g.} the edge point is at a distance from
 the real wall equal to 1/10th of the size of the mesh).
 Then, it is possible to specify the laws to be adopted in numerical
 simulations to compute $u_*$ at the walls.
-%In \telemac{3d}, only the case of hydraulically rough flows
+%In \telemac{3D}, only the case of hydraulically rough flows
 %is considered (since in environmental flows, smooth regimes are
 %hardly ever encountered).
 
@@ -2193,7 +2193,7 @@ This last empirical formula is not dimensionless and requires a strict respect
 of IS units.\\
 
 \begin{CommentBlock}{Remark:}
-In \telemac{3d}, there are options relying on the prescription of a friction coefficient,
+In \telemac{3D}, there are options relying on the prescription of a friction coefficient,
 with association to the depth-averaged velocity, because it seemed important to be able to
 build a 3D model based on a 2D model without changing the calibration -- the Haaland, Chézy,
 Strickler and Manning options. The Nikuradse
@@ -2204,7 +2204,7 @@ It thus seems more appropriate than the depth-averaged models for the simulation
 \newpage
 \begin{CommentBlock}{Possible improvement for active scalars modelling:}
 %\subsubsection{Turbulent boundary conditions on the temperature}
-At the moment, in \telemac{3d} there is no treatment for the temperature boundary condition
+At the moment, in \telemac{3D} there is no treatment for the temperature boundary condition
 when a Dirichlet condition is prescribed.
 However, the temperature gradients close to the walls may be large in
 turbulent mode, which generates turbulence as in the case of the velocity gradients.
@@ -2771,7 +2771,7 @@ Here an assumption is made when calculating the hydraulic radius since the
 code does not make any kind of backwater analysis to get the
 precise water depths that occur in the culvert (like Mike 11 does).
 \begin{table}[H]
-\caption{Different parameters for each type of flow to calculate the hydraulic radius in \telemac{3d}.}
+\caption{Different parameters for each type of flow to calculate the hydraulic radius in \telemac{3D}.}
 \label{tab:culvert_tab3}
 \begin{center}\begin{tabular}{|c|c|c|}
 \hline
@@ -2891,9 +2891,9 @@ discharge and volume of fluid at the source terms.
 In order to take into account the transport of scalars in the model the
 user has only to specify in the steering file the keywords relative to the scalars.
 
-\subsection{Input data for \telemac{3d}}
+\subsection{Input data for \telemac{3D}}
 
-In order to take culverts into account in \telemac{3d} the user has to define in the
+In order to take culverts into account in \telemac{3D} the user has to define in the
 steering file two keywords: \\
 NUMBER OF CULVERTS \\
 CULVERTS DATA FILE\\
@@ -3111,7 +3111,7 @@ It is however negligible in rivers and lakes (and even more so in kitchen sinks.
 
 \begin{CommentBlock}{Remark:}
 The term due to the vertical
-velocity is ignored in \telemac{3d}; however, it may have some importance
+velocity is ignored in \telemac{3D}; however, it may have some importance
 in oceanic flows on the mesoscale, as pointed out by Mahadevan \textit{et al.} \cite{mahadevan96}.
 \end{CommentBlock}
 
@@ -3129,11 +3129,11 @@ The Arbitrary Lagrangian-Eulerian (ALE) formulation was developed in order to
 simplify the treatment of problems with moving boundaries, in particular
 for fluid-structure interaction problems and for flows with moving interfaces
 (see \cite{Hirt1974, Chan1975, Donea1981}, for example). It is reviewed and interpreted
-in a Finite Elements context, with a view of using it in \telemac{3d}, in \cite{Decoene2006}.
+in a Finite Elements context, with a view of using it in \telemac{3D}, in \cite{Decoene2006}.
 In \cite{Decoene2009}, Decoene \textit{et al.} demonstrated the equivalence between the
 ALE formulation and the classical sigma-transform with a particular type of ALE mapping.
 They introduced a generalised form of the sigma transformation, which can now be used in
-\telemac{3d}.
+\telemac{3D}.
 
 The idea of the ALE formulation is to define a reference configuration -- generally chosen
 to be fixed, and a mapping that gives the correspondence between the real domain and
@@ -3155,16 +3155,16 @@ point $\vec{x}$ in $\Omega$, and $\mathcal{A}$ the mapping that associates to ea
 point $\vec{x}^*$ in $\Omega^*$. Here, we dropped the time-dependence
 in the notations to simplify, but keep in mind that $\Omega$ varies in time, as well as $\mathcal{A}^*$.
 $\vec{x}^*$ represents the coordinates in the reference domain.
-It is assumed in \telemac{3d} that $\mathcal{A}^*$ is invertible with continuous inverse $\mathcal{A}$.
+It is assumed in \telemac{3D} that $\mathcal{A}^*$ is invertible with continuous inverse $\mathcal{A}$.
 
 \begin{WarningBlock}{Warning:}
-Note that this assumption makes it impossible for \telemac{3d} to treat the breaking
+Note that this assumption makes it impossible for \telemac{3D} to treat the breaking
 of the free-surface based on this ALE formulation.
 \end{WarningBlock}
 
 The time-derivative of a field $f$ in the reference domain is
 denoted by $\left(\partial f/\partial t\right)_{x^*,y^*,z^*}(\vec{x},t)$.
-In \telemac{3d} the mesh motion is only allowed along the vertical and in the
+In \telemac{3D} the mesh motion is only allowed along the vertical and in the
 reference mesh, only the $z$ coordinate is modified.
 The other coordinates and time remain unchanged. In other words, $t^{\ast}=t
 $, $x^{\ast}=x$ and $y^{\ast}=y$.
@@ -3187,10 +3187,10 @@ determinant is then:
 J^*(x,y,z^*,t)=\left(\dfrac{\partial z}{\partial z^*}\right)_{x,y,t}
 \end{equation}
 
-In \telemac{3d}, the domain motion is managed through the sigma transformation,
+In \telemac{3D}, the domain motion is managed through the sigma transformation,
 either in its classical or its generalised form.
 It is necessary here to introduce one notion of the space discretisation in
-\telemac{3d}, which is that the mesh is structured on the vertical.
+\telemac{3D}, which is that the mesh is structured on the vertical.
 It is built as an extrusion of a 2D mesh along the vertical, then divided into layers.
 A transformation of the variable $z$ is then done for each layer,
 so that $z^*$ is equal to $0$ at the bottom of a layer and $1$ at the top.

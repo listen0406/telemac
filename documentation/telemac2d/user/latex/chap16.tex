@@ -61,7 +61,7 @@ surface slope defined by a longitudinal profile prescribed as a set of points.
 
 \subsection{Type of advection}
 
-Taking into account the recent improvements of \telemac{2d} in this field, the
+Taking into account the recent improvements of \telemac{2D} in this field, the
 following configuration can practically be considered as a ``quasi universal''
 configuration (even in parallel mode):
 \begin{lstlisting}[language=bash]
@@ -132,7 +132,7 @@ depth, but saving the free surface,
 \item Modify the \telfile{USER\_CORFON} subroutine,
 
 \item Continue the computation.
-\telemac{2d} will then use the new bottom topography and as it only finds the
+\telemac{2D} will then use the new bottom topography and as it only finds the
 free surface in the results of the previous computation, it will recalculate the
 new water depth as being the old free surface minus the new bottom topography.
 
@@ -150,7 +150,7 @@ techniques will be much more time-consuming (factor around 10).
 The treatment of tidal flats is a very strategic issue in flood and dam-break
 flood wave computations.
 Over the years a number of specific procedures have been developed in
-\telemac{2d} to cope with this difficulty.
+\telemac{2D} to cope with this difficulty.
 Historically, the basic option \telkey{TREATMENT OF THE TIDAL FLATS} = 2
 consisted in removing from the computation the dry elements.
 This option cannot be used in parallel computations.
