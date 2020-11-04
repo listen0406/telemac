@@ -23,7 +23,8 @@ liquid boundaries.
 
 The geometry of the domain is almost a rectangle with the French coasts on
 one side (22~km $\times$ 24~km).
-The triangular mesh is composed of 4,385 triangular elements and 2,386 nodes.
+The triangular mesh is composed of 4,385 triangular elements and 2,386 nodes
+(see Figure \ref{fig:tide:mesh}).
 
 \begin{figure}[H]
  \centering
@@ -104,9 +105,9 @@ can be calculated and may vary in space.
 \section{Results}
 %
 Tidal range, sea levels and tidal velocities are well reproduced compared to
-data coming from the SHOM or at sea measurements. On figure \ref{fig:tide:H} the water depth
-and elevation at final time is shown in the case of the JMJ database.
-On figure \ref{fig:tide:U} the velocity norm, vectors and streamlines are plotted.
+data coming from the SHOM or at sea measurements. On Figure \ref{fig:tide:H} the water depth
+and free surface elevation at final time are shown in the case of the JMJ database.
+On Figure \ref{fig:tide:U} the velocity magnitude, vectors and streamlines are plotted.
 
 \begin{figure}[!htbp]
 \begin{minipage}[t]{0.5\textwidth}
@@ -117,7 +118,7 @@ On figure \ref{fig:tide:U} the velocity norm, vectors and streamlines are plotte
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/tide_elevation.png}
 \end{minipage}
-  \caption{Water depth and elevation at final time with the JMJ database}\label{fig:tide:H}
+  \caption{Water depth (in m) and free surface elevation (in m CD) at final time with the JMJ database}\label{fig:tide:H}
 \end{figure}
 
 \begin{figure}[H]
@@ -129,7 +130,7 @@ On figure \ref{fig:tide:U} the velocity norm, vectors and streamlines are plotte
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/tide_velocity_streamlines.png}
 \end{minipage}
-  \caption{Velocity at final time with the JMJ database}\label{fig:tide:U}
+  \caption{Velocity (in m/s) at final time (with vectors on the left and streamlines on the right) with the JMJ database}\label{fig:tide:U}
 \end{figure}
 
 
