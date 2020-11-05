@@ -124,58 +124,56 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %\frac{dh_i}{dt} = \frac{-\phi_R+\alpha+\beta(T_f-T_a)}{\rho_iL}
 %\end{equation}
 
-~\newline
-%===============================================================================
-\section{Thermal growth and decay of ice floes and ice cover}
-%===============================================================================
+%~\newline
+%%===============================================================================
+%\section{Thermal growth and decay of ice floes and ice cover}
+%%===============================================================================
 
-The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
-dissipation rate is insignificant \cite{Wake1979}. Ice cover thickness can affect the flow cross-sectional area, and hence velocity of flow. Ice cover thickness is also an important parameter in determining the stability of an ice cover and its breakup. The formulation for both ice floe and ice cover thickness growth and decay are essentially the same. Ice floes can be viewed as a moving ice cover from the point of view of thermal growth and decay.
-%The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Thermal growth and decay of Ice floes and ice cover is in the part of freeze up simulation.
+%The thickness of an ice floe or an ice cover changes due to thermal growth and decay as a result of heat exchange with the atmosphere and the river water. The rate of ice thickness growth or decay is governed by heat exchanges at the top and bottom surfaces, and heat conduction in the ice cover \cite{Shen&Chiang1984}. The effect of water accumulation over melting ice on the
+%dissipation rate is insignificant \cite{Wake1979}. Ice cover thickness can affect the flow cross-sectional area, and hence velocity of flow. Ice cover thickness is also an important parameter in determining the stability of an ice cover and its breakup. The formulation for both ice floe and ice cover thickness growth and decay are essentially the same. Ice floes can be viewed as a moving ice cover from the point of view of thermal growth and decay.
+%%The keyword ITHERMOICESWITCH determines if the freeze up simulation is included. Thermal growth and decay of Ice floes and ice cover is in the part of freeze up simulation.
 
-~\newline
-The equation governing the temperature distribution over the thickness of an ice cover is
+%~\newline
+%The equation governing the temperature distribution over the thickness of an ice cover is
 
-\begin{equation} \label{eq:temp_distibrution}
-\rho_i c_i \dfrac{\partial T}{\partial t} = -\dfrac{\partial}{\partial z} \Big(k_i \dfrac{\partial T}{\partial z}\Big) + \phi_v(z,t)
-\end{equation}
+%\begin{equation} \label{eq:temp_distibrution}
+%\rho_i c_i \dfrac{\partial T}{\partial t} = -\dfrac{\partial}{\partial z} \Big(k_i \dfrac{\partial T}{\partial z}\Big) + \phi_v(z,t)
+%\end{equation}
 
-in which
-\begin{itemize}
-    \item $z$ is the vertical distance measured downward from the top surface,
-    \item $T$ is the temperature in the cover,
-    \item $k_i$ is the thermal conductivity of ice, 
-    \item $\phi_v$ is the rate of internal heating of the cover due to absorption of penetrated short wave radiation.
-\end{itemize}
+%in which
+%\begin{itemize}
+%    \item $z$ is the vertical distance measured downward from the top surface,
+%    \item $T$ is the temperature in the cover,
+%    \item $k_i$ is the thermal conductivity of ice, 
+%    \item $\phi_v$ is the rate of internal heating of the cover due to absorption of penetrated short wave radiation.
+%\end{itemize}
 
-~\newline
-For a solid ice cover of thickness $t_i$, boundary conditions at the top and bottom surfaces of the cover are
+%~\newline
+%For a solid ice cover of thickness $t_i$, boundary conditions at the top and bottom surfaces of the cover are
 
-\begin{equation} \label{eq:bdy_top}
-\begin{aligned}
-\rho_i L_i \dfrac{dt_i}{dt} &= -\phi_{ai} - k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=0 \\
-\rho_i L_i \dfrac{dt_i}{dt} &= -\phi_{wi} + k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=t_i
-\end{aligned}
-\end{equation}
+%\begin{equation} \label{eq:bdy_top}
+%\begin{aligned}
+%\rho_i L_i \dfrac{dt_i}{dt} &= -\phi_{ai} - k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=0 \\
+%\rho_i L_i \dfrac{dt_i}{dt} &= -\phi_{wi} + k_i \dfrac{\partial T}{\partial z} \quad & \text{at} \quad z=t_i
+%\end{aligned}
+%\end{equation}
 
-~\newline
-Time dependent ice thickness growth and decay can be determined by assuming one-dimensional quasi-steady state calculations at each time step.
+%~\newline
+%Time dependent ice thickness growth and decay can be determined by assuming one-dimensional quasi-steady state calculations at each time step.
 
-~\newline
-At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness \cite{Greene1981}. For an ice cover with a snow cover above, the rate of change of ice cover thickness can be calculated by
+%~\newline
+%At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distribution if the internal heating $\phi_v(z,t)$ is neglected. This quasi-steady state assumption has been shown to be acceptable for river ice covers because of the relatively small thickness \cite{Greene1981}. 
+%The rate of change of ice cover thickness can be calculated by
 
-\begin{equation} \label{eq:ice_snow}
-\rho_i L_i \dfrac{dh}{dt} = - \bigg[ (T_a-T_f) \bigg/ \Big(\dfrac{t_i}{k_i} + \dfrac{t_s}{k_s} + \dfrac{1}{h_{sa}}\Big) \bigg] - h_{wi}\big(T_w-T_f\big)
-\end{equation}
+%\begin{equation} \label{eq:ice_snow}
+%\rho_i L_i \dfrac{dt_i}{dt} = - \bigg[ (T_a-T_f) \bigg/ \Big(\dfrac{t_i}{k_i} + \dfrac{1}{h_{eq}}\Big) \bigg] -\phi_{wi}
+%\end{equation}
 
-in which,
-\begin{itemize}
-    \item $t_s$ is the snow cover thickness,
-    \item $k_s$ is the thermal conductivity of snow,
-    \item $h_{sa}$ is the heat transfer coefficient at the snow-air interface defined by $\phi_s = h_{sa}(T_a-T_{sn})$,
-    \item $\phi_s$ is the heat flux from atmosphere to the snow surface,
-    \item $T_{sn}$ is the snow surface temperature.
-\end{itemize}
+%in which,
+%\begin{itemize}
+%    \item $h_{eq}$ is the equivalent heat transfer coefficient between air and ice cover that is defined by $\phi_{ai} = h_{eq}(T_a-T_s)$, where
+%    \item $T_s$ is the ice surface temperature.
+%\end{itemize}
 
 %~\newline
 %%===============================================================================
