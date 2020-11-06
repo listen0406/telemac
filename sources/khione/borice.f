@@ -114,59 +114,61 @@
 !         HEADER OF ASCII CLOGGING FILE
 !
           IF( ICE_FILES(CLGRFO)%NAME.NE.' ' ) THEN
-            IFILE = ICE_FILES(CLGRFO)%LU
-            WRITE(IFILE,301) ''
-            WRITE(IFILE,301) TITICECAS
-            WRITE(IFILE,301) ''
- 301        FORMAT('# ',A)
-            LINES%HTXT = 'T'
-            WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HTXT))
-            LINES%HUNT = 'S'
-            DO IFRLIQ = 1,NTOTCLOG
-              IF( LINES%CELLS(IFRLIQ)%NVAL.EQ.0 ) THEN
-                LINES%CELLS(IFRLIQ)%NVAL = 8
-                ALLOCATE(LINES%CELLS(IFRLIQ)%TXT(8))
-                ALLOCATE(LINES%CELLS(IFRLIQ)%UNT(8))
-                ALLOCATE(LINES%CELLS(IFRLIQ)%VAL(8))
-              ENDIF
-              WRITE(CELL,'(I12)') IFRLIQ
-              LINES%CELLS(IFRLIQ)%TXT(1) = 'FRAZIL('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(1) = 'SI'
-              LINES%CELLS(IFRLIQ)%TXT(2) = 'WIDTH_V('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(2) = 'M'
-              LINES%CELLS(IFRLIQ)%TXT(3) = 'WIDTH_H('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(3) = 'M'
-              LINES%CELLS(IFRLIQ)%TXT(4) = 'CLG_AREA('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(4) = 'M^2'
-              LINES%CELLS(IFRLIQ)%TXT(5) = 'IMASS_V('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(5) = 'G'
-              LINES%CELLS(IFRLIQ)%TXT(6) = 'IMASS_H('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(6) = 'G'
-              LINES%CELLS(IFRLIQ)%TXT(7) = 'CLG_VOL('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(7) = 'M^3'
-              LINES%CELLS(IFRLIQ)%TXT(8) = 'CLG_MAS('
-     &          // TRIM(ADJUSTL(CELL)) // ')'
-              LINES%CELLS(IFRLIQ)%UNT(8) = 'SI'
-              WRITE(IFILE,302,ADVANCE='NO') ( ' ' //
-     &         TRIM(ADJUSTL(LINES%CELLS(IFRLIQ)%TXT(K))), K=1,8)
-            ENDDO
-            WRITE(IFILE,300) ''
-            WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HUNT))
-            DO I = 1,NTOTCLOG
-              WRITE(IFILE,302,ADVANCE='NO')
-     &          ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%UNT(K)))
-     &          , K=1,8 )
-            ENDDO
-            WRITE(IFILE,300) ''
- 300        FORMAT(A)
- 302        FORMAT(8A)
+            IF(NCSIZE.EQ.1.OR.IPID.EQ.0) THEN
+              IFILE = ICE_FILES(CLGRFO)%LU
+              WRITE(IFILE,301) ''
+              WRITE(IFILE,301) TITICECAS
+              WRITE(IFILE,301) ''
+ 301          FORMAT('# ',A)
+              LINES%HTXT = 'T'
+              WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HTXT))
+              LINES%HUNT = 'S'
+              DO IFRLIQ = 1,NTOTCLOG
+                IF( LINES%CELLS(IFRLIQ)%NVAL.EQ.0 ) THEN
+                  LINES%CELLS(IFRLIQ)%NVAL = 8
+                  ALLOCATE(LINES%CELLS(IFRLIQ)%TXT(8))
+                  ALLOCATE(LINES%CELLS(IFRLIQ)%UNT(8))
+                  ALLOCATE(LINES%CELLS(IFRLIQ)%VAL(8))
+                ENDIF
+                WRITE(CELL,'(I12)') IFRLIQ
+                LINES%CELLS(IFRLIQ)%TXT(1) = 'FRAZIL('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(1) = 'SI'
+                LINES%CELLS(IFRLIQ)%TXT(2) = 'WIDTH_V('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(2) = 'M'
+                LINES%CELLS(IFRLIQ)%TXT(3) = 'WIDTH_H('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(3) = 'M'
+                LINES%CELLS(IFRLIQ)%TXT(4) = 'CLG_AREA('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(4) = 'M^2'
+                LINES%CELLS(IFRLIQ)%TXT(5) = 'IMASS_V('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(5) = 'G'
+                LINES%CELLS(IFRLIQ)%TXT(6) = 'IMASS_H('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(6) = 'G'
+                LINES%CELLS(IFRLIQ)%TXT(7) = 'CLG_VOL('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(7) = 'M^3'
+                LINES%CELLS(IFRLIQ)%TXT(8) = 'CLG_MAS('
+     &            // TRIM(ADJUSTL(CELL)) // ')'
+                LINES%CELLS(IFRLIQ)%UNT(8) = 'SI'
+                WRITE(IFILE,302,ADVANCE='NO') ( ' ' //
+     &           TRIM(ADJUSTL(LINES%CELLS(IFRLIQ)%TXT(K))), K=1,8)
+              ENDDO
+              WRITE(IFILE,300) ''
+              WRITE(IFILE,300,ADVANCE='NO') TRIM(ADJUSTL(LINES%HUNT))
+              DO I = 1,NTOTCLOG
+                WRITE(IFILE,302,ADVANCE='NO')
+     &            ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%UNT(K)))
+     &            , K=1,8 )
+              ENDDO
+              WRITE(IFILE,300) ''
+ 300          FORMAT(A)
+ 302          FORMAT(8A)
+            ENDIF
           ENDIF
         ENDIF
 !
@@ -282,30 +284,32 @@
 !           ADDITIONAL PRINTOUTS
             OUTPUT = .TRUE.
 !
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(1),303) CV
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(2),303) CLOG_VWDTH(IFRLIQ)
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(3),303) CLOG_TWDTH(IFRLIQ)
-!           WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
-            DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
-            DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
-!           AVAILABLE AREA FOR THE RACK
-            TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1.D0)
-     &        - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
-            TAW = MAX(TAW,0.D0)
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
-!           FRAZIL VOLUME FOR THE GRID
-            CLOG_VOLUM(IFRLIQ) = CLOG_VOLUM(IFRLIQ) +
-     &        QCV * ( 1.D0-CLOG_EF ) * DT *
-     &        ( CLOG_VWDTH(IFRLIQ)*NV + CLOG_TWDTH(IFRLIQ)*NT )
-!           FRAZIL MASS FOR THE GRID
-            MASS0 = CLOG_VOLUM(IFRLIQ)*RHO_ICE
+            IF(NCSIZE.EQ.1.OR.IPID.EQ.0) THEN
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(1),303) CV
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(2),303) CLOG_VWDTH(IFRLIQ)
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(3),303) CLOG_TWDTH(IFRLIQ)
+!             WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
+              DW = CLOG_VDIST - CLOG_VWDTH(IFRLIQ)
+              DV = MAX( CLOG_VWDTH(IFRLIQ),CLOG_VDIAM )
+!             AVAILABLE AREA FOR THE RACK
+              TAW = CLOG_VLGTH(IFRLIQ)*DW*(NV-1.D0)
+     &          - CLOG_TWDTH(IFRLIQ) * ( CLOG_TLGTH(IFRLIQ)-NV*DV ) * NT
+              TAW = MAX(TAW,0.D0)
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(4),303) TAW
+!             FRAZIL VOLUME FOR THE GRID
+              CLOG_VOLUM(IFRLIQ) = CLOG_VOLUM(IFRLIQ) +
+     &          QCV * ( 1.D0-CLOG_EF ) * DT *
+     &          ( CLOG_VWDTH(IFRLIQ)*NV + CLOG_TWDTH(IFRLIQ)*NT )
+!             FRAZIL MASS FOR THE GRID
+              MASS0 = CLOG_VOLUM(IFRLIQ)*RHO_ICE
 !
-            MFBAR = MFVB + MFTB
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(5),303) MFBAR
-            MFGRD = MFVT + MFTT
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(6),303) MFGRD
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(7),303) CLOG_VOLUM(IFRLIQ)
-            WRITE(LINES%CELLS(IFRLIQ)%VAL(8),303) MASS0
+              MFBAR = MFVB + MFTB
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(5),303) MFBAR
+              MFGRD = MFVT + MFTT
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(6),303) MFGRD
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(7),303) CLOG_VOLUM(IFRLIQ)
+              WRITE(LINES%CELLS(IFRLIQ)%VAL(8),303) MASS0
+            ENDIF
 !
           ENDDO
         ENDIF
@@ -365,30 +369,32 @@
 !           ADDITIONAL PRINTOUTS
             OUTPUT = .TRUE.
 !
-            WRITE(LINES%CELLS(I)%VAL(1),303) CV
-            WRITE(LINES%CELLS(I)%VAL(2),303) CLOG_VWDTH(I)
-            WRITE(LINES%CELLS(I)%VAL(3),303) CLOG_TWDTH(I)
-!           WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
-            DW = CLOG_VDIST - CLOG_VWDTH(I)
-            DV = MAX( CLOG_VWDTH(I),CLOG_VDIAM )
-!           AVAILABLE AREA FOR THE RACK
-            TAW = CLOG_VLGTH(I)*DW*(NV-1.D0)
-     &        - CLOG_TWDTH(I) * ( CLOG_TLGTH(I)-NV*DV ) * NT
-            TAW = MAX(TAW,0.D0)
-            WRITE(LINES%CELLS(I)%VAL(4),303) TAW
-!           FRAZIL VOLUME FOR THE GRID
-            CLOG_VOLUM(I) = CLOG_VOLUM(I) +
-     &        QCV * ( 1.D0-CLOG_EF ) * DT *
-     &        ( CLOG_VWDTH(I)*NV + CLOG_TWDTH(I)*NT )
-!           FRAZIL MASS FOR THE GRID
-            MASS0 = CLOG_VOLUM(I)*RHO_ICE
+            IF(NCSIZE.EQ.1.OR.IPID.EQ.0) THEN
+              WRITE(LINES%CELLS(I)%VAL(1),303) CV
+              WRITE(LINES%CELLS(I)%VAL(2),303) CLOG_VWDTH(I)
+              WRITE(LINES%CELLS(I)%VAL(3),303) CLOG_TWDTH(I)
+!             WIDTH OF THE VERTICAL BARS EXCLUDED FROM THE TRANSVERSE BARS
+              DW = CLOG_VDIST - CLOG_VWDTH(I)
+              DV = MAX( CLOG_VWDTH(I),CLOG_VDIAM )
+!             AVAILABLE AREA FOR THE RACK
+              TAW = CLOG_VLGTH(I)*DW*(NV-1.D0)
+     &          - CLOG_TWDTH(I) * ( CLOG_TLGTH(I)-NV*DV ) * NT
+              TAW = MAX(TAW,0.D0)
+              WRITE(LINES%CELLS(I)%VAL(4),303) TAW
+!             FRAZIL VOLUME FOR THE GRID
+              CLOG_VOLUM(I) = CLOG_VOLUM(I) +
+     &          QCV * ( 1.D0-CLOG_EF ) * DT *
+     &          ( CLOG_VWDTH(I)*NV + CLOG_TWDTH(I)*NT )
+!             FRAZIL MASS FOR THE GRID
+              MASS0 = CLOG_VOLUM(I)*RHO_ICE
 !
-            MFBAR = MFVB + MFTB
-            WRITE(LINES%CELLS(I)%VAL(5),303) MFBAR
-            MFGRD = MFVT + MFTT
-            WRITE(LINES%CELLS(I)%VAL(6),303) MFGRD
-            WRITE(LINES%CELLS(I)%VAL(7),303) CLOG_VOLUM(I)
-            WRITE(LINES%CELLS(I)%VAL(8),303) MASS0
+              MFBAR = MFVB + MFTB
+              WRITE(LINES%CELLS(I)%VAL(5),303) MFBAR
+              MFGRD = MFVT + MFTT
+              WRITE(LINES%CELLS(I)%VAL(6),303) MFGRD
+              WRITE(LINES%CELLS(I)%VAL(7),303) CLOG_VOLUM(I)
+              WRITE(LINES%CELLS(I)%VAL(8),303) MASS0
+            ENDIF
 
           ENDDO
         ENDIF
@@ -397,15 +403,17 @@
 !
  303    FORMAT(G16.9E3)
         IF( ICE_FILES(CLGRFO)%NAME.NE.' ' .AND. OUTPUT ) THEN
-          WRITE(LINES%HVAL,303) AT
-          WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
-     &      TRIM(ADJUSTL(LINES%HVAL))
-          DO I=1,NTOTCLOG
+          IF(NCSIZE.EQ.1.OR.IPID.EQ.0) THEN
+            WRITE(LINES%HVAL,303) AT
             WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
-     &        ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%VAL(K)))
-     &        , K=1,8 )
-          ENDDO
-          WRITE(ICE_FILES(CLGRFO)%LU,300) ''
+     &        TRIM(ADJUSTL(LINES%HVAL))
+            DO I=1,NTOTCLOG
+              WRITE(ICE_FILES(CLGRFO)%LU,302,ADVANCE='NO')
+     &          ( ' ' // TRIM(ADJUSTL(LINES%CELLS(I)%VAL(K)))
+     &          , K=1,8 )
+            ENDDO
+            WRITE(ICE_FILES(CLGRFO)%LU,300) ''
+          ENDIF
         ENDIF
 !
       ENDIF
