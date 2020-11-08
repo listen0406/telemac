@@ -56,7 +56,7 @@
 
       DO I=1,NPOIN
         IF (INPOLY( X(I), Y(I), XSOM(:,1), YSOM(:,1), NSOM(1)))
-     &   ZF%R(I) = 20.
+     &   ZF%R(I) = 3.9
         IF (INPOLY( X(I), Y(I), XSOM(:,2), YSOM(:,2), NSOM(2)))
      &   ZF%R(I) = 2.
       ENDDO

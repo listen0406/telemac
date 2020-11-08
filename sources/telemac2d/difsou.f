@@ -164,8 +164,8 @@
       DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
       DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TBUS
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: HPROP,TBUS
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP,TN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -355,12 +355,12 @@
               ENDIF
               IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
                 TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &              WNODES(K)%TRAC(ITRAC) - 
+     &              WNODES(K)%TRAC(ITRAC) -
 !             The computation of discharge and by consequence the tracer is done explicitly
 !             thus TETAT should be equal to 0 in the following term (forced in lecdon)
      &              (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
               ENDIF
-!           
+!
             ENDDO
           ENDIF
         ENDIF

@@ -195,7 +195,7 @@
       ENDDO
 !  FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
-        CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,2,2,MESH )
+        CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,1,2,MESH )
       ENDIF
 !
 !  COMPUTES THE CORRECTIONS NECESSARY TO HAVE CONSERVATION
@@ -233,7 +233,7 @@
         TMP_X1 = DSZ(1,1:NSEG)
         TMP_X2 = DSZ(2,1:NSEG)
         CALL PARCOM2_SEG(TMP_X1,TMP_X2,DSM(1:NSEG),
-     &                   NSEG,1,2,2,
+     &                   NSEG,1,1,2,
      &                   MESH,1,11)
         DSZ(1,1:NSEG) = TMP_X1
         DSZ(2,1:NSEG) = TMP_X2

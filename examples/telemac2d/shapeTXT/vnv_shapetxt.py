@@ -36,8 +36,28 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-
+        self.check_epsilons('in_poly:T2DRES', 'f2d_thacker.slf', eps=[1e-10])       
+        self.check_epsilons('in_poly_par:T2DRES', 'f2d_thacker.slf', eps=[1e-10])       
+        self.check_epsilons('in_poly:T2DRES', 'in_poly_par:T2DRES', eps=[1e-10])
+        
     def _post(self):
+        from postel.plot_vnv import vnv_plot2d
         """
         Post-treatment processes
         """
+        #======================================================================
+        # GET TELEMAC RESULT FILES:
+        #
+        in_poly_res, _ = self.get_study_res('in_poly:T2DRES')
+        
+        # Plot 2d bathymetry:
+        vnv_plot2d(\
+            'BOTTOM',
+            in_poly_res,
+            record=0,
+            filled_contours=True,
+            fig_size=(8, 6),
+            fig_name="img/t2d_thacker_bathy")
+
+        # Delete results
+        in_poly_res.close()
