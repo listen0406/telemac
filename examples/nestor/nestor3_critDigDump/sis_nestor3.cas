@@ -1,34 +1,34 @@
 /----------------------------------------------------------------------|
 /
- NESTOR                        = YES
- NESTOR ACTION FILE            = _DigActions.dat
- NESTOR POLYGON FILE           = _DigPolys.dat
- NESTOR SURFACE REFERENCE FILE = _DigRefLev.dat
+NESTOR                        = YES
+NESTOR ACTION FILE            = _DigActions.dat
+NESTOR POLYGON FILE           = _DigPolys.dat
+NESTOR SURFACE REFERENCE FILE = _DigRefLev.dat
 /NESTOR RESTART FILE           = _DigRestart.dat
 /
- ORIGINAL DATE OF TIME         = 2000;01;01    / year , month  , day
- ORIGINAL HOUR OF TIME         = 0;0;0         / hours, minutes, seconds
+ORIGINAL DATE OF TIME         = 2000;1;1    / year , month  , day
+ORIGINAL HOUR OF TIME         = 0;0;0         / hours, minutes, seconds
 /----------------------------------------------------------------------|
- MORPHOLOGICAL FACTOR = 1.0D0
+MORPHOLOGICAL FACTOR = 1.0D0
 /
 /----------------------------------------------------------------------|
- GEOMETRY FILE                              = geo_nestor3.slf
- BOUNDARY CONDITIONS FILE                   = geo_nestor3_mor.cli
+GEOMETRY FILE                              = geo_nestor3.slf
+BOUNDARY CONDITIONS FILE                   = geo_nestor3_mor.cli
 /
- RESULTS FILE                               = sis_nestor3.slf
+RESULTS FILE                               = sis_nestor3.slf
 /
- COMPUTATION CONTINUED                      = YES
- PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = sis_init_nestor3.slf
+COMPUTATION CONTINUED                      = YES
+PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = sis_init_nestor3.slf
 /
- GEOMETRY FILE FORMAT                              = SERAFIND
- RESULTS FILE FORMAT                               = SERAFIND
- PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = SERAFIND
+GEOMETRY FILE FORMAT                              = SERAFIND
+RESULTS FILE FORMAT                               = SERAFIND
+PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = SERAFIND
 /----------------------------------------------
 /  GENERAL AND OUTPUT
 /----------------------------------------------
 TITLE : 'nestor3_critDigDump'
 VARIABLES FOR GRAPHIC PRINTOUTS =
- 'U,V,S,E,H,B,KS,TOB,M,N,P,R,F,CS1'
+'U,V,S,E,H,B,KS,TOB,M,N,P,R,F,CS1'
 /
 /----------------------------------------------
 / NUMERICAL PARAMETERS
@@ -51,24 +51,24 @@ MASS-LUMPING                             = YES
 /
 /----------------------------------------------
 / PHYSICAL PARAMETERS - BED LOAD
-/---------------------------------------------- 
- BED LOAD                 = YES
- SUSPENSION               = NO
+/----------------------------------------------
+BED LOAD                 = YES
+SUSPENSION               = NO
 
- BED-LOAD TRANSPORT FORMULA                 = 1        / MPM
- SHIELDS PARAMETERS                         = 0.047
- NON COHESIVE BED POROSITY                  = 0.37500
- SEDIMENT DIAMETERS                         = 0.001
- CRITICAL EVOLUTION RATIO                   = 1000.
+BED-LOAD TRANSPORT FORMULA                 = 1        / MPM
+SHIELDS PARAMETERS                         = 0.047
+NON COHESIVE BED POROSITY                  = 0.37500
+SEDIMENT DIAMETERS                         = 0.001
+CRITICAL EVOLUTION RATIO                   = 1000.
 /
 /
 /
- SLOPE EFFECT                   = YES
- FORMULA FOR DEVIATION          = 2
- PARAMETER FOR DEVIATION        = 0.85
- FORMULA FOR SLOPE EFFECT       = 2
- FRICTION ANGLE OF THE SEDIMENT = 35
+SLOPE EFFECT                   = YES
+FORMULA FOR DEVIATION          = 2
+PARAMETER FOR DEVIATION        = 0.85
+FORMULA FOR SLOPE EFFECT       = 2
+FRICTION ANGLE OF THE SEDIMENT = 35
 /
- SECONDARY CURRENTS                   = YES
- SECONDARY CURRENTS ALPHA COEFFICIENT = 1.0
+SECONDARY CURRENTS                   = YES
+SECONDARY CURRENTS ALPHA COEFFICIENT = 1.0
 

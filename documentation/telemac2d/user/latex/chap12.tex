@@ -43,8 +43,8 @@ drogues output file,
 \item The name of the output file containing the drogues positions:
 \telkey{ASCII DROGUES FILE} (Tecplot format)
 or \telkey{BINARY DROGUES FILE} (binary PCL format).
-In the case of the PCL format, the file extension should be “.pcl”.
-See section \ref{subs:drog:output:file},
+In the case of the PCL format, the file extension should be “.pcl”
+(See section \ref{subs:drog:output:file}),
 
 \item \telkey{DROGUES FILE FORMAT}: TECPLOT or BKBINPCL.
 If TECPLOT is chosen, the \telkey{ASCII DROGUES FILE} is written.
@@ -132,8 +132,11 @@ Each particle should be defined with a unique tag number.
 \label{subs:drog:output:file}
 Besides the classic result file, \telemac{2D} produces a specific output file
 for drogues.
-This file is a formatted file created by \telemac{2D} during the computation.
-For the case of a file in the TECPLOT format, it is given by the keyword
+This file is a formatted file created by \telemac{2D} during the computation and
+can be of two different formats:
+
+\begin{itemize}
+\item  a file in the Tecplot format, it is given by the keyword
 \telkey{ASCII DROGUES FILE}.
 To visualize the drogues positions with Tecplot software, the user must:
 
@@ -156,19 +159,25 @@ and zones and/or variables to load.
  \caption{Warning dialogue box}%
  \label{fig:load:df}
 \end{figure}
-
-For the case of a file in the BlueKenue PCL format, the output file can be read
+\item a file in the BlueKenue PCL format, the output file can be read
 in to BlueKenue.
 The file extension of the file should be “pcl”.
- 
-\textbf{Additional drogues output formats}
+\end{itemize}
 
-It is possible to develop additional drogues output formats.
+\begin{WarningBlock}{Additional drogues output formats:}
+\begin{itemize}
+\item It is possible to develop additional drogues output formats.
 This must be done in the subroutine \telfile{UTIMP\_DROGUES}.
 A FORTRAN file including the subroutine \telfile{UTIMP\_DROGUES} with the new
 format definition needs to be added with the input files.
 The user can choose whether to write to the \telkey{ASCII DROGUES FILE}
 or the \telkey{BINARY DROGUES FILE}.
+\item It is also possible to convert the \telkey{ASCII DROGUES FILE} in Tecplot
+  format to a compatible paraview format.
+  This process can be found in notebook documentation
+  (``\$HOMETEL/notebooks/pretel/converter.ipynb'')
+\end{itemize}
+\end{WarningBlock}
 
 \section{Algae modelling}
 \label{sec:algae:bloom}
@@ -297,7 +306,7 @@ The algae output file is specified in the same way as for drogues
 
 \section{Oil spill modelling}
 \label{sec:oil:spill:modell}
-A feature has been added to \telemac{2D} (and 3D) that allows the simulation
+A feature has been added to \telemac{2D} that allows the simulation
 of oil spill problems.
 These developments are based on the work of Goeury \cite{goeury2012}.
 

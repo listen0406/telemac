@@ -94,8 +94,8 @@ class VnvStudy(AbstractVnvStudy):
         times = []
 
         for i in liste:
-            t_form1 = re.compile(r'\s*FLUX BOUNDARY    1', re.I) 
-            t_form2 = re.compile(r'\s*FLUX BOUNDARY    2', re.I) 
+            t_form1 = re.compile(r'\s*FLUX BOUNDARY    1', re.I)
+            t_form2 = re.compile(r'\s*FLUX BOUNDARY    2', re.I)
             cas_file = self.studies['vnv_'+i].steering_file
             file_name = get_latest_output_files(cas_file)
             print('listing: ',file_name)
@@ -130,7 +130,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name='img/fluxes'
 #        print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
        # Plot mesh with boundaries
         vnv_plot2d(\
@@ -174,7 +174,7 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/Bathy')
 
 
-        # Plotting BOTTOM FRICTION 
+        # Plotting BOTTOM FRICTION
         vnv_plot2d('BOTTOM FRICTION',
                    res_vnv_1_t2dres,
                    record=0,
@@ -241,14 +241,14 @@ class VnvStudy(AbstractVnvStudy):
         # calculation of mid point between left and right points
         meas_x = np.asarray((meas_xl+meas_xr)/2.0)
         meas_y = np.asarray((meas_yl+meas_yr)/2.0)
-        polyread=np.column_stack((meas_x,meas_y))        
-        
+        polyread=np.column_stack((meas_x,meas_y))
+
         #getting water levels for each point of the polyline
         poly_coord1, abs_curv1,values_polylines1=res_vnv_1_t2dres.get_timeseries_on_polyline('FREE SURFACE', polyread)
 #        poly_coord2, abs_curv2,values_polylines2=res_vnv_2_t2dres.get_timeseries_on_polyline('FREE SURFACE', polyread)
         #initialising figure
         fig, ax = plt.subplots(figsize=(10,5))
-     
+
         plot1d(ax,meas_Dokm,meas_wl,marker='o',
         plot_label='measurements')
         plot1d(ax,2291.4-abs_curv1/1000,values_polylines1[:,-1],

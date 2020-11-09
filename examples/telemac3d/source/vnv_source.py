@@ -170,7 +170,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/velo_vec'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
 
         ####
@@ -213,7 +213,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/plumTr_H'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         #####
         # Plotting tracer values over a polyline
@@ -255,7 +255,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/plumTr_V'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         res.close()
         geo.close()

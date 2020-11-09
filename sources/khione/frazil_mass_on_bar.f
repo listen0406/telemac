@@ -22,6 +22,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : RHO_ICE,EF0
+      USE INTERFACE_KHIONE, EX_FMOB => FRAZIL_MASS_ON_BAR
 !
       IMPLICIT NONE
 !

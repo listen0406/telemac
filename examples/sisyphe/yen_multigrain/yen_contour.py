@@ -140,6 +140,4 @@ if __name__ == "__main__":
     plt.tight_layout()
     plt.savefig(title + ".pdf",dpi=300)
     plt.savefig(title + ".png",dpi=300)
-    #plt.show()
-    #plt.close()
-    plt.clf()
+    plt.close('all')

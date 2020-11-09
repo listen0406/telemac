@@ -123,6 +123,6 @@ if __name__ == "__main__":
     filename = 'Sandpit_2_profiles'+ '.png'
     plt.savefig(filename, dpi=100)
     print('Wrote file', filename)
-    plt.clf()
+    plt.close('all')
 
     sys.exit(0)

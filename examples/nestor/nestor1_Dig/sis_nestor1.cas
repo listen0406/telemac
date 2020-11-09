@@ -1,24 +1,24 @@
 /----------------------------------------------------------------------|
- NESTOR                        = YES
- NESTOR ACTION FILE            = _DigActions.dat
- NESTOR POLYGON FILE           = _DigPolys.dat
- NESTOR SURFACE REFERENCE FILE = _DigWsp_Prof_09.dat
+NESTOR                        = YES
+NESTOR ACTION FILE            = _DigActions.dat
+NESTOR POLYGON FILE           = _DigPolys.dat
+NESTOR SURFACE REFERENCE FILE = _DigWsp_Prof_09.dat
 /
- ORIGINAL DATE OF TIME            = 2000;01;01    / year , month  , day
- ORIGINAL HOUR OF TIME            = 0;0;0         / hours, minutes, seconds
+ORIGINAL DATE OF TIME            = 2000;1;1    / year , month  , day
+ORIGINAL HOUR OF TIME            = 0;0;0         / hours, minutes, seconds
 /----------------------------------------------------------------------|
 /
- GEOMETRY FILE                              = geo_nestor1.slf
- BOUNDARY CONDITIONS FILE                   = geo_nestor1_mor.cli
+GEOMETRY FILE                              = geo_nestor1.slf
+BOUNDARY CONDITIONS FILE                   = geo_nestor1_mor.cli
 /
- RESULTS FILE                               = sis_nestor1.slf
+RESULTS FILE                               = sis_nestor1.slf
 /
- COMPUTATION CONTINUED                      = YES
- PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = sis_init_nestor1.slf
+COMPUTATION CONTINUED                      = YES
+PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE = sis_init_nestor1.slf
 /
- GEOMETRY FILE FORMAT                              = SERAFIND
- RESULTS FILE FORMAT                               = SERAFIND
- PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = SERAFIND
+GEOMETRY FILE FORMAT                              = SERAFIND
+RESULTS FILE FORMAT                               = SERAFIND
+PREVIOUS SEDIMENTOLOGICAL COMPUTATION FILE FORMAT = SERAFIND
 /
 /----------------------------------------------------------------------|
 /  GENERAL AND OUTPUT

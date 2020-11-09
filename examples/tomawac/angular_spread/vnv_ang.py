@@ -118,6 +118,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name="img/spectrum"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
+        plt.close('all')
 
         res_vnv_1_wacgeo.close()
         res_vnv_1_wacres.close()

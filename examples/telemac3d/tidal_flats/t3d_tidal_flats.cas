@@ -62,7 +62,7 @@ TREATMENT OF NEGATIVE DEPTHS = 2
 / SEDIMENT
 /----------------------------------------------------------------------/
 NUMBER OF TRACERS = 1
-NAMES OF TRACERS : 'MUD             KG/M3           '
+NAMES OF TRACERS : 'MUD             KG/M3'
 INITIAL VALUES OF TRACERS = 0.D0
 PRESCRIBED TRACERS VALUES = 0.D0
 /

@@ -186,7 +186,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plot mesh
         vnv_plot2d('',
             geom,
-            fig_size=(7, 7),
+            fig_size=(7.5, 7),
             fig_name='img/tide_mesh',
             annotate_bnd=True,
             plot_mesh=True)
@@ -196,17 +196,17 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_water_depth',
-            cbar_name='H (m)',
+            cbar_label='H (m)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
 
-        # Plot Water depth:
+        # Plot free surface elevation:
         vnv_plot2d('FREE SURFACE', res,
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_elevation',
-            cbar_name='H (m)',
+            cbar_label='Z (m CD)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -216,7 +216,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -226,7 +226,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_vectors',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,
@@ -238,7 +238,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_streamlines',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,

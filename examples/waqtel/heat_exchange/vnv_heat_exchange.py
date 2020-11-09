@@ -147,7 +147,7 @@ class VnvStudy(AbstractVnvStudy):
                    res,
                    record=-1,
                    filled_contours=True,
-                   cmap_anme='viridis',
+                   cmap_name='viridis',
                    fig_size=(12, 7),
                    fig_name='img/velocity')
 

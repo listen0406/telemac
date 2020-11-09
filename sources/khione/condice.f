@@ -23,6 +23,7 @@
       USE FREEZEUP_KHIONE, ONLY : MELTING_POINT
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_KHIONE, EX_CONDICE => CONDICE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

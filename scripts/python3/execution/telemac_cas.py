@@ -198,10 +198,13 @@ class TelemacCas():
                 list_choix = self.dico.data[key][choix]
                 # Special treatment for grapchi outputs like keywords
                 if key in SPECIAL:
-                    if ";" in value:
-                        list_val = value.split(";")
+                    if not isinstance(value, list):
+                        if ";" in value:
+                            list_val = value.split(";")
+                        else:
+                            list_val = value.split(",")
                     else:
-                        list_val = value.split(",")
+                        list_val = value
                     for val in list_val:
                         tmp_val = str(val.strip(' 0123456789*'))
                         new_val = 'k' + tmp_val + 'i'

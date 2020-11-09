@@ -76,6 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'WAVE HEIGHT HM0',
                 res_vnv_1_wacres,
+                legend_labels="wave height HM0 at t=0.0s",
                 poly=[[0, 6], [300, 6]],
                 record=-1,
                 fig_size=(12, 7),

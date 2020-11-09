@@ -224,7 +224,7 @@ class VnvStudy(AbstractVnvStudy):
              ax.legend()
              print(" "*8+"~> Plotting img/bed_evol"+exp[j])
              plt.savefig('img/bed_evol'+exp[j]+'.png')
-             plt.close()
+             plt.close('all')
 
              #Plotting sediment distribution
              exp3_dist = np.loadtxt('data/exp'+exp[j]+'_dist.csv', delimiter=";", comments='#')
@@ -265,5 +265,5 @@ class VnvStudy(AbstractVnvStudy):
              ax.legend()
              print(" "*8+"~> Plotting img/distrib"+exp[j])
              plt.savefig('img/distrib'+exp[j]+'.png')
-             plt.close()
+             plt.close('all')
 

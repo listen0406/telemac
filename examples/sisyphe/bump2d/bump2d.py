@@ -182,6 +182,4 @@ if __name__ == "__main__":
     plt.title(r"spread angle $\alpha$ = %1.2f"%(alpha))
     plt.savefig(title + ".pdf",dpi=300)
     plt.savefig(title + ".png",dpi=300)
-    #plt.show()
-    #plt.close()
-    plt.clf()
+    plt.close('all')

@@ -118,4 +118,4 @@ if __name__ == "__main__":
     plt.title(title)
     plt.savefig(title + ".pdf")
     plt.savefig(title + ".png")
-    plt.clf()
+    plt.close('all')

@@ -132,11 +132,13 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/section1d'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
+        plt.close('all')
 
         # Plotting BOTTOM over polyline
         vnv_plot1d_polylines(\
                 'BOTTOM',
                 res_vnv_1_wacgeo,
+                legend_labels="bottom",
                 poly=[[0, 1], [8, 1]],
                 record=0,
                 fig_size=(12, 7),

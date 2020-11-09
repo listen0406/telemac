@@ -96,9 +96,7 @@ def main(selafinfile, in_title):
     file_path = path.join(environ["HOMETEL"], "examples", "gaia", "yen-t2d", "img")
     plt.savefig(file_path + sep + title + ".pdf", dpi=300)
     plt.savefig(file_path + sep + title + ".png", dpi=300)
-    #plt.show()
-    #plt.close()
-    plt.clf()
+    plt.close('all')
 
 if __name__ == "__main__":
 

@@ -20,16 +20,16 @@ PREVIOUS COMPUTATION FILE        :  ini_yen-exp.slf
 /                        GENERAL OPTIONS
 /----------------------------------------------------------------------
 /
-TITLE : '1st try Yen-Versuch '
+TITLE : '1st try Yen-Versuch'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W'
 TIME STEP : 0.5
 /
-/ FULL EXPERIMENT 2.5H 
-NUMBER OF TIME STEPS : 18000 
+/ FULL EXPERIMENT 2.5H
+NUMBER OF TIME STEPS : 18000
 GRAPHIC PRINTOUT PERIOD                     : 18000
 LISTING PRINTOUT PERIOD                     : 1800
-/ 2 H 
+/ 2 H
 /NUMBER OF TIME STEPS : 72000
 /GRAPHIC PRINTOUT PERIOD                     : 72000
 /LISTING PRINTOUT PERIOD                     : 1000

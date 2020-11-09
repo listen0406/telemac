@@ -81,6 +81,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'WAVE HEIGHT',
                 res_vnv_1_artres,
+                legend_labels="wave hight at t=0.0s",
                 poly=[[-6, 0.4], [14, 0.4]],
                 fig_size=(10, 7),
                 fig_name='img/Section')

@@ -36,7 +36,6 @@ FRICTION COEFFICIENT = 45.57
 TURBULENCE MODEL = 1 /constant viscosity
 VELOCITY DIFFUSIVITY = 1.E-5
 EQUATIONS = 'SAINT-VENANT FE'
-MINIMUM VALUE OF DEPTH = 0.1
 /
 /----------------------------------------------------------------------
 /               INITIAL CONDITIONS AND BOUNDARY CONDITIONS
