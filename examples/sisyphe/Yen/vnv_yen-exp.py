@@ -89,7 +89,6 @@ class VnvStudy(AbstractVnvStudy):
         import numpy as np
         from postel.plot_vnv import vnv_plot2d
         #TODO: Replace by postel ?
-        #TODO: Remove yen*.py files
 
         vnv1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv1_t2dres)
