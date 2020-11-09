@@ -433,6 +433,8 @@ TYPE = REAL
 INDEX = 6
 TAILLE = 10
 MNEMO = 'AC'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'GENERAL';'';''
 RUBRIQUE1 =
@@ -821,7 +823,7 @@ RUBRIQUE =
 'INUTILE';'';''
 RUBRIQUE1 =
 'USELESS';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier contenant les parametres du calcul
 a realiser. Il peut-etre ecrit par l''utilisateur avec EDAMOX.'
@@ -837,11 +839,13 @@ TAILLE = 10
 DEFAUT = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 DEFAUT1 = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 MNEMO = 'FDM'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'INUTILE';'';''
 RUBRIQUE1 =
 'USELESS';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Sets value of diameter dm for particular size class.'
 AIDE1 =
@@ -859,7 +863,7 @@ RUBRIQUE =
 'INUTILE';'';''
 RUBRIQUE1 =
 'USELESS';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Type de binaire pour l''ecriture du fichier de geometrie.
 Ce type depend de la machine ou ce fichier est genere.
@@ -1081,6 +1085,8 @@ TYPE = STRING
 INDEX = 42
 TAILLE = 2
 MNEMO = 'NAMES\_PRIVE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'ENTREES-SORTIES, FICHIERS';'NOMS';''
 RUBRIQUE1 =
@@ -1207,12 +1213,11 @@ CHOIX =
 'KS="coefficient de frottement (m)"';
 'TOB="frottement moyen (N/m2)"';
 'THETAW="angle entre la houle et l''axe Oy (deg)"';
-'1Ai="fraction de sediment de la classe i dans la premiere couche"';
-'2Ai="fraction de sediment de la classe i dans la deuxieme couche"';
+'kAi="fraction de sediment de la classe i dans la couche k"';
 'QSi="debit solide pour la classe i"';
 'CSi="concentration pour la classe i"';
-'*ES = "thicknes of bed layer i"';
-'*CONC= "concentration of bed layer i "';
+'kES = "thicknes of bed layer k"';
+'kCONC= "concentration of bed layer k "';
 'CSAT="saturated concentration (kg/m3)"';
 'A="variable supplementaire A"';
 'G="variable supplementaire G"';
@@ -1240,12 +1245,11 @@ CHOIX1 =
 'THETAW="wave angle with axis Oy (deg)"';
 'W="wave height"';
 'X="wave period"';
-'1Ai="fraction of sediment of class i in the first layer"';
-'2Ai="fraction of sediment of class i in the second layer"';
+'kAi="fraction of sediment of class i in layer k"';
 'QSi="bed load transport rate of sediment of class i"';
-'*ES = "thicknes of bed layer i"';
-'*CONC= "concentration of bed layer i "';
-'CSi="concentration for class i"';
+'kES = "thicknes of bed layer k"';
+'kCONC= "concentration of bed layer k"';
+'CSi="concentration volumic or mass concentration for class i"';
 'CSAT="saturated concentration (kg/m3)"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
@@ -1818,9 +1822,7 @@ CHOIX =
 'THETAW="angle entre la houle et l''axe Oy (deg)"';
 'QSSUSP="taux de transport en suspension"';
 'QSBL="taux de transport par charriage"';
-'1Ai="fraction de sediment de la classe i dans la premiere couche"';
-'2Ai="fraction de sediment de la classe i dans la deuxieme couche"';
-'kAi="fraction of sediment of class i in the k layer"';
+'kAi="fraction of sediment of class i in k layer"';
 'kES="thickness of the k layer"';
 'kCONC="concentration of bed layer k"';
 'QSi="debit solide pour la classe i"';
@@ -1857,9 +1859,7 @@ CHOIX1 =
 'W="wave height"';
 'X="wave period"';
 'UWB="wave orbital velocity (m/s)"';
-'1Ai="fraction of sediment of class i in the first layer"';
-'2Ai="fraction of sediment of class i in the second layer"';
-'kAi="fraction of sediment of class i in the k layer"';
+'kAi="fraction of sediment of class i in layer k"';
 'kES="thickness of the k layer"';
 'kCONC="concentration of bed layer k"';
 'QSi="bed load transport rate of sediment of class i"';
@@ -2101,6 +2101,8 @@ TYPE = REAL
 INDEX = 51
 TAILLE = 2
 MNEMO = 'SOLDIS'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'EQUATIONS, CONDITIONS LIMITES';'';''
 RUBRIQUE1 =
@@ -2487,23 +2489,23 @@ MNEMO = 'RESOL'
 CHOIX =
 '1="CARACTERISTIQUES"';
 '2="SUPG"';
-'3="SCHEMA N CONSERVATIF"';
+'3="SCHEMA N CONSERVATIF LP"';
 '4="SCHEMA N CONSERVATIF"';
 '5="SCHEMA PSI CONSERVATIF"';
 '6="SCHEMA PSI NON CONSERVATIF"';
 '7="SCHEMA N IMPLICITE NON CONSERVATIF"';
-'13="SCHEMA N PAR SEGMENTS"';
+'13="SCHEMA N PAR SEGMENTS LP"';
 '14="SCHEMA N PAR SEGMENTS"';
 '15="SCHEMA ERIA"'
 CHOIX1 =
 '1="CHARACTERISTICS"';
 '2="SUPG"';
-'3="CONSERVATIVE N-SCHEME"';
+'3="CONSERVATIVE N-SCHEME LP"';
 '4="CONSERVATIVE N-SCHEME"';
 '5="CONSERVATIVE PSI-SCHEME"';
 '6="NON CONSERVATIVE PSI SCHEME"';
 '7="IMPLICIT NON CONSERVATIVE N SCHEME"';
-'13="EDGE-BASED N-SCHEME"';
+'13="EDGE-BASED N-SCHEME LP"';
 '14="EDGE-BASED N-SCHEME"';
 '15="ERIA SCHEME"'
 RUBRIQUE =
@@ -2719,10 +2721,12 @@ NOM = 'TRAITEMENT DES FLUX AUX FRONTIERES'
 NOM1 = 'TREATMENT OF FLUXES AT THE BOUNDARIES'
 TYPE = INTEGER
 INDEX = 22
-TAILLE = 0
+TAILLE = 2
 DEFAUT = 2
 DEFAUT1 = 2
 MNEMO = 'DIRFLU'
+APPARENCE =
+'DYNLIST'
 CHOIX =
 '1="Priorite aux valeurs imposees"';
 '2="Priorite aux flux"'
@@ -3362,6 +3366,8 @@ TAILLE = 10
 DEFAUT = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 DEFAUT1 = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 MNEMO = 'FD90'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'';''
 RUBRIQUE1 =
@@ -3384,6 +3390,8 @@ TAILLE = 10
 DEFAUT = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 DEFAUT1 = .01;.01;.01;.01;.01;.01;.01;.01;.01;.01
 MNEMO = 'FDM'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'';''
 RUBRIQUE1 =
@@ -3440,6 +3448,8 @@ TAILLE = 10
 DEFAUT = 1.;0.;0.;0.;0.;0.;0.;0.;0.;0.
 DEFAUT1 = 1.;0.;0.;0.;0.;0.;0.;0.;0.;0.
 MNEMO = 'AVA0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'';''
 RUBRIQUE1 =
@@ -3527,6 +3537,8 @@ TAILLE = 10
 DEFAUT = 0;0;0;0;0;0;0;0;0;0
 DEFAUT1 = 0;0;0;0;0;0;0;0;0;0
 MNEMO = 'SEDCO'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'';''
 RUBRIQUE1 =

@@ -445,5 +445,5 @@ def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
     fig.savefig(fig_name)
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()

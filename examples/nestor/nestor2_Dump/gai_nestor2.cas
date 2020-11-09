@@ -1,35 +1,35 @@
 /----------------------------------------------------------------------|
- NESTOR                        = YES
- NESTOR ACTION FILE            = _DigActions.dat
- NESTOR POLYGON FILE           = _DigPolys.dat
- NESTOR SURFACE REFERENCE FILE = _DigRefLevel.dat
- 
- ORIGINAL DATE OF TIME         = 2000;01;01    / year , month  , day
- ORIGINAL HOUR OF TIME         = 0;0;0         / hours, minutes, seconds
+NESTOR                        = YES
+NESTOR ACTION FILE            = _DigActions.dat
+NESTOR POLYGON FILE           = _DigPolys.dat
+NESTOR SURFACE REFERENCE FILE = _DigRefLevel.dat
+
+ORIGINAL DATE OF TIME         = 2000;1;1    / year , month  , day
+ORIGINAL HOUR OF TIME         = 0;0;0         / hours, minutes, seconds
 /----------------------------------------------------------------------|
 /
- GEOMETRY FILE                 = geo_nestor2.slf
- BOUNDARY CONDITIONS FILE      = geo_nestor2_mor.cli
+GEOMETRY FILE                 = geo_nestor2.slf
+BOUNDARY CONDITIONS FILE      = geo_nestor2_mor.cli
 /
- RESULTS FILE                  = gai_nestor2.slf
+RESULTS FILE                  = gai_nestor2.slf
 /
- GEOMETRY FILE FORMAT          = SERAFIND
- RESULTS FILE FORMAT           = SERAFIND
+GEOMETRY FILE FORMAT          = SERAFIND
+RESULTS FILE FORMAT           = SERAFIND
 /
 /----------------------------------------------------------------------|
 /  GENERAL AND OUTPUT
 /----------------------------------------------------------------------|
 TITLE : 'nestor2_Dump'
 VARIABLES FOR GRAPHIC PRINTOUTS           =
-'E,H,*A**,D50,                  R,B,       U,V,S,M        '
+'E,H,*A**,D50,R,B,U,V,S,M'
 /E,H,*A**,D50,QSBL,QS*,QS10,TOB,R,B,KS,*ES,U,V,S,M,N,P,ZRL'
-/ E    : bottom evolution (m) 
+/ E    : bottom evolution (m)
 / H    : water depth (m)
 / *A** : kAi="fraction of non cohesive sediment of class i, in k layer
 / D50  : Mean grain diameter
 / QSBL : bed load transport rate (kg/(m*s)
 / QS*  : QSi="solid transport load of class i
-/ QS10 : 
+/ QS10 :
 / TOB  : Bed Shear stress (Totalfriction) (N/m2)
 / R    : non erodable bottom
 / B    : bottom elevation (m)
@@ -59,12 +59,12 @@ ZERO                                     = 1e-12
 /----------------------------------------------
 / PHYSICAL PARAMETERS - BED LOAD
 /----------------------------------------------
-CLASSES TYPE OF SEDIMENT     =  NCO   ;  NCO   ;  NCO   ;  NCO
+CLASSES TYPE OF SEDIMENT     =  'NCO';'NCO';'NCO';'NCO'
 CLASSES SEDIMENT DENSITY     = 2650.D0; 2650.D0; 2650.D0; 2650.D0
 CLASSES SHIELDS PARAMETERS   = 0.047  ;  0.047 ;  0.047 ;  0.047
 CLASSES SETTLING VELOCITIES  = -9     ; -9     ; -9     ; -9
-CLASSES SEDIMENT DIAMETERS   = 0.10D-3; 0.11D-3; 1.91D-3; 2.00D-3 
-CLASSES INITIAL FRACTION     = 0.2D0  ;0.2D0   ;0.2D0   ;0.4D0 
+CLASSES SEDIMENT DIAMETERS   = 0.10D-3; 0.11D-3; 1.91D-3; 2.00D-3
+CLASSES INITIAL FRACTION     = 0.2D0  ;0.2D0   ;0.2D0   ;0.4D0
 BED LOAD FOR ALL SANDS   = YES
 SUSPENSION FOR ALL SANDS = NO
 BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 1

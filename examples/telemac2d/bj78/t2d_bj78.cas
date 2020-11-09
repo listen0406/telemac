@@ -25,7 +25,7 @@ BOUNDARY CONDITIONS FILE  : geo_bj78.cli
 GEOMETRY FILE             : geo_bj78.slf
 RESULTS FILE              : r2d_bj78.slf
 BINARY DATA FILE 1        : art_bj78.slf
-BINARY DATA FILE 1 FORMAT : 'SERAFIN'
+BINARY DATA FILE 1 FORMAT : SERAFIN
 /
 /----------------------------------------------------------------------/
 /                     GENERAL OPTIONS

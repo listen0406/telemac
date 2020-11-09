@@ -9,7 +9,7 @@ SOLVER : 8
 MASS-LUMPING ON H : 1.
 /
 /
-SISYPHE STEERING FILE : sis_conservation.cas
+/SISYPHE STEERING FILE : sis_conservation.cas
 /COUPLING WITH : 'SISYPHE'
 /
 / Version 5.9

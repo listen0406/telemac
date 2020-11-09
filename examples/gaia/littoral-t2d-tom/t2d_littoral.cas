@@ -7,7 +7,7 @@
 /                    SETTINGS
 /----------------------------------------------------------------------
 /
-COUPLING WITH : 'TOMAWAC;GAIA'
+COUPLING WITH : 'TOMAWAC,GAIA'
 /
 WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_littoral.cas'
@@ -58,7 +58,7 @@ PRESCRIBED ELEVATIONS        = 0.
 DISCRETIZATIONS IN SPACE = 12;11
 /
 TIDAL FLATS   = NO
-OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+/OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
 H CLIPPING    = NO
 /
 MASS-BALANCE  = YES

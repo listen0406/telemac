@@ -12,6 +12,7 @@
 / TELEMAC-3D V5.1 NH-EULER
 / Test case 4b Propagation over uneven seabed
 /---------------------------------------------
+TITLE = 'Propagation over uneven seabed'
 FORTRAN FILE             = 'user_fortran'
 GEOMETRY FILE            = geo_uneven.slf
 BOUNDARY CONDITIONS FILE = geo_uneven.cli

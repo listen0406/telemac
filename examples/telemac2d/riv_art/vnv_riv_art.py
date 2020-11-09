@@ -4,12 +4,6 @@ Validation script for riv_art
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-import matplotlib.pyplot as plt
-from data_manip.extraction.telemac_file import TelemacFile
-from postel.plot2d import *
-from postel.plot1d import *
-from data_manip.computation.datetimes import compute_datetimes
-import matplotlib.dates as mdates
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -72,36 +66,4 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        res_file = self.get_study_file('vnv_1:T2DRES')
-        bnd_file = self.get_study_file('vnv_1:T2DCLI')
-        res_seq = TelemacFile(res_file, bnd_file=bnd_file)
 
-        # plotting mesh
-        fig, ax = plt.subplots(1, 1, figsize=(8, 2))
-        ax.set_aspect('equal')
-        plot2d_triangle_mesh(ax, res_seq.tri,  x_label='X (m)', y_label='Y (m)', color='k', linewidth=0.1)
-        ax.set_title('2D mesh (%d triangles, %d nodes)' % (len(res_seq.tri.triangles), len(res_seq.tri.x)))
-        ax.plot(17, 4.5, 'ro',label='HAP probe')
-        plt.legend()
-        plt.savefig('img/Mesh.pdf')
-        plt.close(fig)
-
-        # Getting concentration versus experiment
-        datetimes = res_seq.times
-        points = [[17.0,4.5]]
-        data = res_seq.get_timeseries_on_points('VARIABLE 23', points)
-        data_exp1 = np.loadtxt('doc/kero_exp1.txt',skiprows=0)
-        data_exp2 = np.loadtxt('doc/kero_exp2.txt',skiprows=0)
-        fig, ax = plt.subplots(figsize=(10,5))
-        
-        # for each plot adding a history plot with a label node_(node_number)
-        for i, point in enumerate(points):
-            plot1d(ax, datetimes, data[i,:], 
-                   x_label='time (s)',
-                   y_label='concentration (kg/m$^3$)', 
-                   plot_label='simulation')
-        ax.plot(data_exp1[:,0],data_exp1[:,1]*10**(-9),label='experiment 1')
-        ax.plot(data_exp2[:,0],data_exp2[:,1]*10**(-9),label='experiment 2')
-        # Displaying legend
-        ax.legend()
-        plt.savefig('img/conc_over_time.pdf')

@@ -25,7 +25,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 /----------------------------------------------
 /
 MIXED SEDIMENT                         = YES
-COHESIVE SEDIMENTS                     = NON; YES
+COHESIVE SEDIMENTS                     = NO;YES
 BED LOAD                               = NO
 SUSPENSION                             = YES
 MUD CONSOLIDATION                      = NO
