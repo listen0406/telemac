@@ -77,7 +77,11 @@ To ease the comprehension of the models included in
 \end{figure}
 
 \begin{itemize}
-    \item The most advanced module of \khione deals with suspended frazil ice related processes.
+    \item A key component of \khione that both serve the frazil ice module and ice cover module is the heat budget module,
+presented in chapter \ref{chapter:heat_exchanges}.
+The module contains all the heat fluxes computations between the different media (atmosphere, water, ice cover) which includes the surface heat exchanges models as well as the heat exchange between the water column and the ice cover.
+
+    \item The second and most advanced module of \khione deals with suspended frazil ice related processes.
 It consists in a set of advection-diffusion equations with source terms which allow
 the modeling of water temperature (supercooling), salinity and suspended frazil ice evolution.  
 In practice \khione uses the tracer transport components of \telemac{2D} and 
@@ -87,9 +91,8 @@ Balance equations and source terms for tracers are all presented in chapter \ref
 Besides suspended frazil ice can lead to clogging of
 submerged racks which can be modeled with \khione, see section \ref{chapter:clogging} for more details.
     \item The last and more complex module deals with ice cover related models. It includes the formation and transport of
-ice cover as well as thermal expansion (or decay) of the ice cover. Additionally the interactions with the tracers
-and with hydrodynamics is also taken into consideration. Ice cover related models are presented in the chapter \ref{chapter:ice_cover}.
-    \item A key component of \khione that both serve the frazil ice module and ice cover module is the heat exchanges with the atmosphere model. The models available in \khione are presented in chapter \ref{chapter:heat_exchanges}.
+ice cover as well as thermal expansion (or decay) of the ice cover. Additionally the mass exchanges with the suspended frazil ice and the impact on hydrodynamics is also taken into consideration. Ice cover related models are presented in the chapter \ref{chapter:ice_cover}.
+
 \end{itemize}
 
 
@@ -152,11 +155,19 @@ This file contains the necessary information for running a simulation with \khio
 ~\newline
 \subsection{Activation of ice processes}
 
-\subsubsection{Suspended Frazil ice module}
+\subsubsection{Heat budget module}
 
 \begin{itemize}
     \item When setting \telkey{HEAT BUDGET=YES} (default) the heat exchanges with the atmosphere
-models are activated (See chapter \ref{chapter:heat_exchanges}). Additionally two tracers are defined, the first one being
+are activated (See chapter \ref{chapter:heat_exchanges}) as well as the heat exchanges between
+water and the ice cover. This is activated by default as 
+the heat fluxes computations are required to describe the evolution of water
+temperature (and frazil ice) as well as the evolution of the ice cover thickness.
+\end{itemize}
+
+\subsubsection{Suspended Frazil ice module}
+\begin{itemize}
+    \item When setting \telkey{HEAT BUDGET=YES} (default) two tracers are defined, the first one being
 the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$
  (See chapter \ref{chapter:tracers}). 
 Multiple classes of frazil can be selected, noted $C_k$, as described later on, in which case the number of tracer will
@@ -170,12 +181,10 @@ respectively.
 See chapter \ref{chapter:tracers} for additional details.
 \end{itemize}
 
-
 \subsubsection{Ice cover module}
 
 \begin{itemize}
-    \item 
-\khione only incorporates one type of surface ice at the moment i.e. static border ice,
+    \item \khione only incorporates one type of surface ice at the moment i.e. static border ice,
 which model can be activated with \telkey{BORDER ICE COVER=YES}
 (See chapter \ref{chapter:ice_cover}).
     \item If \telkey{HEAT BUDGET=YES} (default) the thermal expansion and decay of the ice cover

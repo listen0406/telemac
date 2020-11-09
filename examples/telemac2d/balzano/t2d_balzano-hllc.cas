@@ -7,6 +7,9 @@ BOUNDARY CONDITIONS FILE        = geo-balzano.cli
 FORTRAN FILE                    = 'user_fortran'
 RESULTS FILE                    = r2d_balzano-hllc.slf
 FORMATTED RESULTS FILE          = rfo_balzano-hllc.txt
+FORMATTED RESULTS FILE 1        = 'energy_balance-hllc.txt'
+FORMATTED RESULTS FILE 2        = 'mass_balance-hllc.txt'
+FORMATTED RESULTS FILE 3        = 'mass_matrix-hllc.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

@@ -28,7 +28,7 @@
                         SUBROUTINE MESURES_ALG
 !                       **********************
 !
-     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID)
+     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID,POLY_ID)
 !
 !***********************************************************************
 !
@@ -61,6 +61,7 @@
       INTEGER         ,INTENT(IN)     :: LT
       DOUBLE PRECISION,INTENT(IN)     :: DT
       DOUBLE PRECISION,INTENT(IN)     :: DTREAL
+      INTEGER, INTENT(IN)             :: POLY_ID
 ! VARIABLES FOR LOOPS
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
@@ -207,10 +208,9 @@
 !
         F_MES_ALG='../polygon_particles.txt'
         IF(IPID.EQ.0)THEN
-          OPEN(9994,FILE=F_MES_ALG)
-          WRITE(9994,*)
+          WRITE(POLY_ID,'(A)')
      &    'Number of un-mobilised particles in polygon areas'
-          WRITE(9994,*)
+          WRITE(POLY_ID, '(A)')
      &    'Time, Area 1, Area 2, Area 3'
         ENDIF
 !
@@ -338,7 +338,8 @@
 !
       IF(IPID.EQ.0)THEN
         IF (1*(LT/1).EQ.LT) THEN
-          WRITE(9994,*) LT*DT, N_1_W, N_2_W, N_3_W
+          WRITE(POLY_ID,'(1F10.2,1X,3(I0,1X))') LT*DT,
+     &           N_1_W, N_2_W, N_3_W
         ENDIF
       END IF
 !

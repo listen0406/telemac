@@ -87,7 +87,6 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         import numpy as np
         #TODO: Redo with postel
-        #TODO: Remove yen*.py
         ########################################################################
         #
         # factor is used for scaling (evolution/h0_factor = evolutionCut)

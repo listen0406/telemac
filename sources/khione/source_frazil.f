@@ -40,15 +40,15 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
      &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
-     &                ICETYPEP,SUMPH,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,PHIP,
-     &                ANFEM,THETA0,THETA1,BETA1,VBB,THIFEM,THIFEMS,
-     &                THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,
-     &                LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
+     &                ICETYPEP,SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,
+     &                PHIH,PHIP,PHIW,ANFEM,THETA0,THETA1,BETA1,VBB,
+     &                THIFEM,THIFEMS,THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,
+     &                RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
      &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
-     &                           FRAZIL_HEAT_COEF
+     &                           WATERICE_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &  SEEDING,SECONDARY_NUCLEATION,FLOCCULATION_BREAKUP,
      &  TURBULENT_PARAMETERS,EROSION_DEPOSITION,PRECIPITATION
@@ -86,7 +86,7 @@
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
-      DOUBLE PRECISION            :: B2,B3,FHC,HIN
+      DOUBLE PRECISION            :: B2,B3,HWI,HIN
 !
       INTRINSIC MAX
 !
@@ -140,16 +140,36 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       ATMOSPHERIC HEAT FLUXES
 !           ~~~~~~~~~~~~~~~~~~~~~~~
-            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
-     &        TMELT%R(I),SRCT,TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
-     &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
-     &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),CONSTSS,
-     &        ANFEM%R(I),DT,AT,HPROP%R(I),MARDAT,MARTIM,LAMBD0)
-!
-! ~~>       SOURCE TERM FOR EXCHANGES BETWEEN AIR AND OPEN WATER
-            IF( ICETYPE%I(I).EQ.1) THEN
-              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+!           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
+            IF(ICETYPE%I(I).GT.1) THEN
+              CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
+     &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
+     &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
+     &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
+     &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
             ENDIF
+!
+!           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
+            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
+     &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
+     &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
+     &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
+     &        DT,AT,MARDAT,MARTIM,LAMBD0,0)
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            HWI = WATERICE_HEAT_COEF(
+     &        HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
+            PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE 
+!           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
+     &           + PHIW%R(I)*ANFEM%R(I) )/ HPROP%R(I)
+            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
@@ -267,18 +287,10 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(ICETYPE%I(I).EQ.2) THEN
-              FHC = 0.D0
-              IF( TN%ADR(IND_T)%P%R(I).GT.0.D0 ) THEN
-                FHC = FRAZIL_HEAT_COEF(
-     &            2.D0*HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
-              ENDIF
-!
+            IF(ICETYPE%I(I).GT.1) THEN
 !             COMPUTING ICE COVER THERMAL GROWTH
-              CALL ICOVER_GROWTH( TAIR%R(I),TN%ADR(IND_T)%P%R(I),
-     &          TMELT%R(I),SUMPH%R(I),
-     &          ANFEM%R(I),THIFEMS%R(I),
-     &          FHC, DT )
+              CALL ICOVER_GROWTH( TN%ADR(IND_T)%P%R(I),
+     &          TMELT%R(I),SUMPH%R(I),ANFEM%R(I),THIFEMS%R(I),HWI,DT)
 !
 !             COMPUTING TOTAL ICE THICKNESS
               THIFEM%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)
@@ -297,23 +309,6 @@
 !
             ENDIF
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       THERMAL EXCHANGES BETWEEN WATER AND ICE COVER
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       TODO: HEAT FLUXES BETWEEN WATER AND ICE
-!!            IF( ANFEM%R(I).GT.0.5D0 ) THEN
-!             CONSIDER ICE EFFECTS
-!              DH = 2.D0*HPROP%R(I)
-!            ELSE
-!             DOES NOT CONSIDER ICE EFFECTS
-!              DH = 4.D0*HPROP%R(I)
-!            ENDIF
-!            PHIW%R(I) = - ( TN%ADR(IND_T)%P%R(I)-TMELT%R(I) ) *
-!     &        FRAZIL_HEAT_COEF( DH,VMAG,TN%ADR(IND_T)%P%R(I)-TMELT%R(I) )
-!
-!            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
-!     &        CONSTSS*PHIW%R(I)*ANFEM%R(I) / HPROP%R(I)
-!
           ELSE
 !
 ! ~~>       ATMOSPHERIC HEAT FLUXES
@@ -326,6 +321,7 @@
             PHIP%R(I) = 0.D0
 !
             SUMPH%R(I) = 0.D0
+            SUMPH_ICE%R(I) = 0.D0
 !
           ENDIF
 !

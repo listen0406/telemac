@@ -2,11 +2,14 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo-balzano.slf
+GEOMETRY FILE                   = 'geo-balzano.slf'
 FORTRAN FILE                    = 'user_fortran'
-BOUNDARY CONDITIONS FILE        = geo-balzano.cli
-RESULTS FILE                    = r2d_balzano-charac.slf
-FORMATTED RESULTS FILE          = rfo_balzano-charac.txt
+BOUNDARY CONDITIONS FILE        = 'geo-balzano.cli'
+RESULTS FILE                    = 'r2d_balzano-charac.slf'
+FORMATTED RESULTS FILE          = 'rfo_balzano-charac.txt'
+FORMATTED RESULTS FILE 1        = 'energy_balance-charac.txt'
+FORMATTED RESULTS FILE 2        = 'mass_balance-charac.txt'
+FORMATTED RESULTS FILE 3        = 'mass_matrix-charac.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

@@ -396,9 +396,8 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                nerd_seq_energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'energy_balance.txt')
-                energy = np.genfromtxt(nerd_seq_energy_file)
+                seq_energy_file = self.get_study_file(name+':T2DRF1')
+                energy = np.genfromtxt(seq_energy_file)
                 times_list.append(energy[:, 0])
                 ec_list.append(energy[:, 1])
                 ep_list.append(energy[:, 2])
@@ -438,11 +437,10 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                nerd_seq_energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_balance.txt')
-                energy = np.genfromtxt(nerd_seq_energy_file)
-                times_list.append(energy[:, 0])
-                mass_loss_list.append(energy[:, 2])
+                seq_mass_file = self.get_study_file(name+':T2DRF2')
+                mass = np.genfromtxt(seq_mass_file)
+                times_list.append(mass[:, 0])
+                mass_loss_list.append(mass[:, 2])
 
         vnv_plot1d(\
            times_list,

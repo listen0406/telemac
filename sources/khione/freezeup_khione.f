@@ -135,14 +135,14 @@
       SRGMSTB = SRCGM(1)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!     COMPUTING MASS EXCHANGES BETWEEN CALSSES
+!     COMPUTING MASS EXCHANGES BETWEEN CLASSES
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       LIMFLAG = .FALSE.
       SUM_SRCGM = 0.D0
       SUM_FRZL = 0.D0
 !
-! ~~> LOOP ON ALL CLASS OF FRAZIL CRISTALS
+! ~~> LOOP ON ALL CLASSES OF FRAZIL CRISTALS
       DO K=1,NC_FRA
         J = IND_FRA+K-1
 !

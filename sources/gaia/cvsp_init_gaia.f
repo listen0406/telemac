@@ -73,7 +73,14 @@
 !
 !-----------------------------------------------------------------------
 !
-
+      DO J=1,NPOIN
+        DO L=1,PRO_MAX_MAX
+          DO I=1,NSICLA
+            PRO_D(J,L,I) = 0.D0
+          ENDDO
+        ENDDO
+      ENDDO
+!
       DO J=1,NPOIN
         DEPTH = 0.D0                 ! INIT DEPTH OF THE VSP
 ! NLAYER IS NOT DEFINED

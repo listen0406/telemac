@@ -119,12 +119,10 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         import numpy as np
 
-# mass balance for vnv_1 and all classes
+        # mass balance for vnv_1 and all classes
         cas_file = self.studies['vnv_1'].steering_file
-        print("cas_file: ", cas_file)
 
         file_name = get_latest_output_files(cas_file)
-        print("file_name: ",file_name)
         file_name = file_name[0]
         out_file = OutputFileData(file_name)
         mass = out_file.get_sediment_mass_profile()
@@ -142,7 +140,7 @@ class VnvStudy(AbstractVnvStudy):
                           x_label="time (s)", y_label="{} mass (kg)".format(ttype),
                           fig_name="img/"+title+".png")
 
-# comparison with measurements
+        # comparison with measurements
         def yen(file_name, in_title):
             """
             Custom plot
@@ -257,9 +255,9 @@ class VnvStudy(AbstractVnvStudy):
             #plot 90 grain size
             fig, ax = plt.subplots(figsize=(6, 4))
             plot1d(ax, distance_profile_90dm, profileRef90Zdm,
-                          plot_label="Reference",
-               marker="o",
-               ls='-')
+                   plot_label="Reference",
+                   marker="o",
+                   ls='-')
             plot1d(ax, distance_profile_90dm, meandiameter_90dm,
                x_label='Distance [m]',
                    y_label='Mean diameter [mm]',
@@ -338,10 +336,10 @@ class VnvStudy(AbstractVnvStudy):
             yen(res_file, title)
             yen_contour(res_file, title)
 
-#        yen(self.get_study_file('vnv_3:GAIRES'), 'gaia_cvsm1')
-#        yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_cvsm1')
+        #yen(self.get_study_file('vnv_3:GAIRES'), 'gaia_cvsm1')
+        #yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_cvsm1')
 
-# mass balance for vnv_alt_*
+        # mass balance for vnv_alt_*
         for ALT_form in [1, 2, 3, 4, 5, 6]:
             cas_file = self.studies['vnv_alt_{}'.format(ALT_form)].steering_file
 
