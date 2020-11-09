@@ -14,25 +14,25 @@ def get_data(filename):
     x  = []
     g1 = []
     g2 = []
-    
+
     tfile = open(filename, 'r')
-    
+
     for line in tfile:
        if line.split()[0]!= '#' :
-          lineparts = line.split(',')	
+          lineparts = line.split(',')
           x.append(lineparts[0])
           g1.append(lineparts[1])
           g2.append(lineparts[2])
-       else : continue  
-        
+       else : continue
+
     tfile.close()
     return x,g1,g2
 
 if __name__ == "__main__":
-    
+
     ## Fig 1
     x,a1,n1 = get_data('kd09bed.csv')
-      
+
     fig = plt.figure()
 
     plt.plot(x[2:],n1[2:],'r',label='Analytical KD09')
@@ -45,12 +45,12 @@ if __name__ == "__main__":
     filename = 'KD09_Bed_profile_1s'+ '.png'
     plt.savefig(filename, dpi=100)
     print 'Wrote file', filename
-    plt.clf()
-    
-    
+    plt.close('all')
+
+
     ## Fig 2
     x,a1,n1 = get_data('kd09dep.csv')
-      
+
     fig = plt.figure()
 
     plt.plot(x[2:],n1[2:],'r',label='Analytical KD09')

@@ -226,7 +226,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/bed_mass_error_series'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         #===================================================
 	# Get the suspended sediment mass balance for tracer
@@ -261,7 +261,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/sus_mass_error_series'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         #===================================================
 	# Total mass error (suspended and bed mass)
@@ -290,4 +290,4 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/tot_mass_error_series'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')

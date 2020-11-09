@@ -8,7 +8,7 @@ from os import getcwd,path,sep
 import sys
 import numpy as np
 from numpy import array,ones
-import matplotlib.pyplot as plt 
+import matplotlib.pyplot as plt
 
 ################################################################################
 #####    Will allow to use pytel scripts from the test case folder    ##########
@@ -37,31 +37,31 @@ from parsers.parserStrings import parseArrayPoint
 ################################################################################
 
 if __name__ == "__main__":
-    
+
     ############################################################################
     #####                    Importing data                               ######
     ############################################################################
 
     # Cross section from Selafin file
-      
+
     slf = SELAFIN("sis_sandpit.slf")
     slf.setKDTree()
     slf.setMPLTri()
-    
+
     variable = 'bottom:line'
     coordinates = '(50.0;0.5)(130.0;0.5)'
     timef = [20]
-    
+
     vars = subsetVariablesSLF(variable,slf.VARNAMES)
-    xyo = []; zpo = [] 
+    xyo = []; zpo = []
     for xyi,zpi in parseArrayPoint(coordinates,slf.NPLAN):
        if type(xyi) == type(()): xyo.append(xyi)
        else: xyo.append( (slf.MESHX[xyi],slf.MESHY[xyi]) )
-       for p in zpi:                         
+       for p in zpi:
            if p not in zpo: zpo.append(p)
     xys,support2d = sliceMesh(xyo,slf.IKLE2,slf.MESHX,slf.MESHY,slf.tree)
     support3d = []
-    for s2d in support2d: support3d.append( (s2d,zpo) )   
+    for s2d in support2d: support3d.append( (s2d,zpo) )
     data = getValuePolylineSLF(slf.file,slf.tags,timef,support3d,slf.NVAR,slf.NPOIN3,slf.NPLAN,vars)
     # Distance d-axis
     distot = 0.0
@@ -69,13 +69,13 @@ if __name__ == "__main__":
     for xy in range(len(xys)-1):
         distot += np.sqrt( np.power(xys[xy+1][0]-xys[xy][0],2) + np.power(xys[xy+1][1]-xys[xy][1],2) )
         d.append(distot)
- 
+
     Xaxis = d
     BedFinal = data[0][0][0]
-    
+
     # Experiment data from CSV file
     # always write the variable name in lower case
-	
+
     csv = CSV()
     csv.getFileContent('experiment_data.csv')
     x,(vars,values) = csv.getColumns('x;bedinitial;bedmeasured')
@@ -86,29 +86,29 @@ if __name__ == "__main__":
     ############################################################################
     #####                        CALCS                                    ######
     ############################################################################
-     
+
     o = ones(81)*50
     Xmodel = Xaxis + o
-    
+
     ############################################################################
     #####             Wrtting data in CSV file                            ######
     ############################################################################
-    
-    # the first two values of a column must be the variable name and the 
+
+    # the first two values of a column must be the variable name and the
     # variable unit (without any space)
-    
+
     #ModelBed = ['ModelBedLevel','m'] + BedFinal.tolist()
     #ExpBed = ['MeasuredBedLevel','m'] + BedMeasured.tolist()
-        
+
     #columns = [ModelBed,ExpBed]
     #putDataCSV('Bed_level.csv',columns)
-    
+
     ############################################################################
     #####                      PLOTS                                      ######
     ############################################################################
-    
+
     fig = plt.figure()
-	 
+
     plt.plot(x[1]*10,BedInitial,'k',label='Initial bed')
     plt.plot(x[1]*10,BedMeasured, 'b', label='Measured')
     plt.plot(Xmodel,BedFinal, 'r', label='Modelled')
@@ -120,11 +120,11 @@ if __name__ == "__main__":
     filename = 'Sandpit_2_profiles'+ '.png'
     plt.savefig(filename, dpi=100)
     print 'Wrote file', filename
-    plt.clf()
-    
-    sys.exit() 
-	
-	
-	
-	
-	
+    plt.close('all')
+
+    sys.exit()
+
+
+
+
+

@@ -125,8 +125,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/thermal_fluxes")
         plt.savefig('img/thermal_fluxes')
         # Close figure:
-        plt.clf()
-        plt.close()
+        plt.close('all')
 
         #Plotting comparison with CRISSP2D
         exp = np.loadtxt('data/ref_crissp2d.prn')
@@ -143,8 +142,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/temperature")
         plt.savefig('img/temperature')
         # Close figure:
-        plt.clf()
-        plt.close()
+        plt.close('all')
 
         # Closing files
         geo.close()

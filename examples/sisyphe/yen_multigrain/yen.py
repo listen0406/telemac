@@ -146,7 +146,7 @@ if __name__ == "__main__":
     plt.title(title)
     plt.savefig(title + ".pdf")
     plt.savefig(title + ".png")
-    plt.clf()
+    plt.close('all')
 
     #plot 180
     plt.plot(distance_profile_180, profileRef180Z, "o-",color="darkorange", label = "Reference")
@@ -160,6 +160,6 @@ if __name__ == "__main__":
     plt.title(title)
     plt.savefig(title + ".pdf")
     plt.savefig(title + ".png")
-    plt.clf()
+    plt.close('all')
 
 

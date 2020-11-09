@@ -157,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name + ".pdf")
         plt.savefig(fig_name + ".png")
-        plt.clf()
+        plt.close('all')
 
         #plot 180
         plt.plot(distance_profile_180, profile_ref_180z, "o-",
@@ -175,7 +175,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name + ".pdf")
         plt.savefig(fig_name + ".png")
-        plt.clf()
+        plt.close('all')
 
         ########################################################################
         #
@@ -222,4 +222,4 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name + ".pdf", dpi=300)
         plt.savefig(fig_name + ".png", dpi=300)
-        plt.clf()
+        plt.close('all')

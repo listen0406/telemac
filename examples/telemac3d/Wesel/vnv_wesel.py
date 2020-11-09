@@ -127,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/fluxes'
 #        print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
 
         #Plotting mesh
@@ -228,7 +228,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/diff_free_surface'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         # Closing files
         res_vnv_1_t3dres.close()

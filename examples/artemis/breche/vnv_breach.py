@@ -173,7 +173,8 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/Section'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+
+        plt.close('all')
 
         #Plotting mesh
         vnv_plot2d('',

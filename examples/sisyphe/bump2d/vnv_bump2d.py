@@ -203,6 +203,6 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/sis_bump2d-t2d")
         plt.savefig(fig_name + ".pdf",dpi=300)
         plt.savefig(fig_name + ".png",dpi=300)
-        plt.clf()
+        plt.close('all')
 
         slf.close()
