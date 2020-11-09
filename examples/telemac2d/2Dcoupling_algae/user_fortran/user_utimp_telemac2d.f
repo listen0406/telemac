@@ -53,7 +53,7 @@
 !
 ! RECORD PARTICLE POSITION
       CALL MESURES_ALG(NFLOT_MAX,NFLOT,XFLOT%R,YFLOT%R,TAGFLO%I,LT,
-     &       DT,DT,NCSIZE,IPID)
+     &       DT,DT,NCSIZE,IPID,T2D_FILES(T2DRFO)%LU)
 !
 !-----------------------------------------------------------------------
 !

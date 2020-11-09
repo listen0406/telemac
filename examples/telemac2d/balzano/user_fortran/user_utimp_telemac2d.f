@@ -177,16 +177,10 @@
 ! WRITE ENERGY BALANCE IN TXT FILE
 !
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
-        CALL GET_FREE_ID(ID)
         IF(IPID.EQ.0) THEN
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=ID,FILE='../energy_balance.txt')
-          ELSE
-            OPEN(UNIT=ID,FILE='../energy_balance.txt',
-     &           POSITION='append')
-          ENDIF
+          ID = T2D_FILES(T2DRF1)%LU
+!         WRITE CURRETN ENERGY AND ENERGY BALANCE
           WRITE(ID,1004) AT, ECTOT, EPTOT, ETOT
-          CLOSE(ID)
         ENDIF
       ENDIF
 !
@@ -198,18 +192,11 @@
 !
       IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
-        CALL GET_FREE_ID(ID)
         IF(IPID.EQ.0) THEN
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=ID,FILE='../mass_balance.txt')
-          ELSE
-            OPEN(UNIT=ID,FILE='../mass_balance.txt',
-     &           POSITION='append')
-          ENDIF
 !         WRITE CURRETN MASS AND MASS BALANCE
+          ID = T2D_FILES(T2DRF2)%LU
           MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
-          WRITE(ID,*) AT, MASSE2, MASSBALANCE
-          CLOSE(ID)
+          WRITE(ID,1005) AT, MASSE2, MASSBALANCE
         ENDIF
       ENDIF
 !
@@ -221,7 +208,7 @@
 
 !     MASS MATRIX FILE COMPUTED WITH VECTOR
         CALL GET_FREE_ID(ID)
-        OPEN(UNIT=ID,FILE="../mass_matrix.txt")
+        ID = T2D_FILES(T2DRF3)%LU
 !       MASS MATRIX CALCULATION
         CALL VECTOR(MASSM,'=     ','MASVEC          ',
      &        IELMH,
@@ -229,9 +216,8 @@
      &        MESH,MSK,MASKEL)
 
         DO I=1,MESH%NPOIN
-          WRITE(ID,*) MASSM%R(I)
+          WRITE(ID,'(E20.10)') MASSM%R(I)
         ENDDO
-        CLOSE(ID)
 
       ENDIF
 !
@@ -280,8 +266,8 @@
 !
  1001 FORMAT((A,I3,A,F6.2,A))
  1002 FORMAT((A,F7.1,A))
- 1003 FORMAT((A,I5,A,E25.17,A))
  1004 FORMAT((E15.6,E25.10,E25.10,E25.10))
+ 1005 FORMAT((E15.6,E25.10,E25.10))
 !
 !-----------------------------------------------------------------------
 !

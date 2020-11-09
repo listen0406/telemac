@@ -7,6 +7,9 @@ FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo-balzano.cli
 RESULTS FILE                    = r2d_balzano-nerd.slf
 FORMATTED RESULTS FILE          = rfo_balzano-nerd.txt
+FORMATTED RESULTS FILE 1        = 'energy_balance-nerd.txt'
+FORMATTED RESULTS FILE 2        = 'mass_balance-nerd.txt'
+FORMATTED RESULTS FILE 3        = 'mass_matrix-nerd.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
