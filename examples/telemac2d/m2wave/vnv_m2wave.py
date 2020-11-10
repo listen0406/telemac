@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.0e-06])
 
         # Check PHASE/AMPLITUDES:
-        vnv_1_phase_file = self.get_study_file('vnv_1'+':T2DRF1')
+        vnv_1_phase_file = self.get_study_file('vnv_1:T2DRF1')
         res_data = np.loadtxt(vnv_1_phase_file, skiprows=2, usecols=(1, 2))
         res_ampl = [float(res_data[i, 0]) for i in range(res_data.shape[0])]
         res_phas = [float(res_data[i, 1]) for i in range(res_data.shape[0])]

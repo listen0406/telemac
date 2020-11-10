@@ -209,7 +209,7 @@ class VnvStudy(AbstractVnvStudy):
         errL2_Ttf_list = []
 
         # Mass matrix at final time
-        massm_file = self.get_study_file('vnv_1'+':T2DRFO')
+        massm_file = self.get_study_file('vnv_1:T2DRFO')
         massm = np.genfromtxt(massm_file)
 
         for idx, var in enumerate(var_list):
@@ -260,7 +260,7 @@ class VnvStudy(AbstractVnvStudy):
         errL2_Ttf_list = []
 
         # Mass matrix at final time
-        massm_file = self.get_study_file('vnv_1'+':T2DRFO')
+        massm_file = self.get_study_file('vnv_1:T2DRFO')
         massm = np.genfromtxt(massm_file)
 
         for idx, var in enumerate(var_list):
