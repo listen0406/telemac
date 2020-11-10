@@ -2,6 +2,7 @@
 """
 Validation script for bumpsub
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -28,8 +29,15 @@ class VnvStudy(AbstractVnvStudy):
             flow='sub', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=401)
         self.sol()
+        self.sol_file = "ANALYTIC_SOL_BUMPSUB.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
     def set_bumpsub_values(self, cas):
+        """ Setting common parameters """
+        cas.set('FORMATTED DATA FILE 1', self.sol_file)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
         cas.set('PRESCRIBED ELEVATIONS', [self.h_out, 0.])
 
@@ -162,11 +170,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('hllc_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -211,9 +214,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
         from scipy.interpolate import interp1d
-        from os import path
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d, \
                 vnv_plotbar, vnv_plotbar_cpu_times
         from vvytel.vnv_tools import compute_norm, compute_diff

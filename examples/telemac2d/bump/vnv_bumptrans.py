@@ -2,6 +2,7 @@
 """
 Validation script for bumptrans
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -28,8 +29,14 @@ class VnvStudy(AbstractVnvStudy):
             flow='trans', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
         self.sol()
+        self.sol_file = "ANALYTIC_SOL_BUMPTRANS.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
     def set_bumptrans_values(self, cas):
+        cas.set('FORMATTED DATA FILE 1', self.sol_file)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
         cas.set('PRESCRIBED ELEVATIONS', [self.h_out, 0.])
 
@@ -163,11 +170,6 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('hllc_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
         del cas
-
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
 
 
     def _check_results(self):
