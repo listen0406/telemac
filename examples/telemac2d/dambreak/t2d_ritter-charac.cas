@@ -11,6 +11,12 @@ FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_ritter.cli
 GEOMETRY FILE                   = geo_ritter.slf
 RESULTS FILE                    = r2d_ritter-char.slf
+FORMATTED RESULTS FILE 1        = energy_balance.txt
+FORMATTED RESULTS FILE 2        = mass_balance.txt
+FORMATTED RESULTS FILE 3        = mass_matrix_tf.txt
+FORMATTED RESULTS FILE 4        = error_Linf.txt
+FORMATTED RESULTS FILE 5        = error_L1.txt
+FORMATTED RESULTS FILE 6        = error_L2.txt
 /
 /----------------------------------------------
 NUMBER OF PRIVATE ARRAYS = 3

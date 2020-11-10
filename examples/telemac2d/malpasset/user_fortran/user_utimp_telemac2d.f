@@ -189,8 +189,7 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-        CALL GET_FREE_ID(ID)
-        OPEN(UNIT=ID,FILE="../mass.txt")
+        ID = T2D_FILES(T2DRF1)%LU
         !MASS MATRIX CALCULATION
         DO I=1,MESH%NPOIN
           MESH%M%D%R(I)=0.D0
@@ -214,7 +213,6 @@
         DO I=1,MESH%NPOIN
           WRITE(ID,*) MESH%M%D%R(I)
         ENDDO
-        CLOSE(ID)
       ENDIF
 
 !

@@ -9,6 +9,7 @@ FORTRAN FILE             = 'user_fortran'
 BOUNDARY CONDITIONS FILE = geo_malpasset-small.cli
 RESULTS FILE             = r2d_malpasset-hllc.slf
 FORMATTED RESULTS FILE   = rfo_malpasset-hllc.txt
+FORMATTED RESULTS FILE 1 = mass.txt
 /
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION

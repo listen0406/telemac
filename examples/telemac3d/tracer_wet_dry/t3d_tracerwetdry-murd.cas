@@ -6,6 +6,8 @@ LIQUID BOUNDARIES FILE          : 'liq_tracerwetdry.txt'
 2D RESULT FILE                  : 'r2d_tracerwetdry-murd.slf'
 FORTRAN FILE                    : 'user_fortran'
 FORMATTED RESULTS FILE          : rfo_tracerwetdry-murd.txt
+FORMATTED RESULTS FILE 1        : tracer.txt
+FORMATTED RESULTS FILE 2        : mass.txt
 /----------------------------------------------------------------------/
 TITLE = '1. Wetting and drying test with source of buoyant tracer.'
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : 'U,V,H,B,S'
