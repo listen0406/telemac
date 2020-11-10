@@ -44,7 +44,7 @@ FRICTION COEFFICIENT   = 50.
 TURBULENCE MODEL       = 1 /constant viscosity
 /
 /----------------------------------------------------------------------/
-/               INITIAL AND BOUDANRY CONDITIONS
+/               INITIAL AND BOUNDARY CONDITIONS
 /----------------------------------------------------------------------/
 INITIAL CONDITIONS    = 'CONSTANT ELEVATION'
 INITIAL ELEVATION     = 0.6
