@@ -834,7 +834,7 @@
             BUOYANCY_VELOCITY = 0.08D0*GP*(RADIUS**2)/XNU
         ELSEIF ((3.E-4 .LT. RADIUS).AND.(RADIUS .LE. 1.4E-3)) THEN
             BUOYANCY_VELOCITY = 0.16D0*(GP**0.715D0)
-     &                        *(XNU**-0.428D0)*(RADIUS**1.14D0)
+     &                        *(XNU**(-0.428D0))*(RADIUS**1.14D0)
         ELSEIF (1.4E-3 .LT. RADIUS) THEN
             BUOYANCY_VELOCITY = SQRT(GP*RADIUS/2.D0)
         ENDIF
