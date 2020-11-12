@@ -170,6 +170,10 @@ class VnvStudy(AbstractVnvStudy):
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_buo2', 'telemac2d', 't2d_reservoir_multiclass_buo2.cas', cas=cas)
+        ice_cas.set('MODEL FOR THE BUOYANCY VELOCITY', 3)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_buo3', 'telemac2d', 't2d_reservoir_multiclass_buo3.cas', cas=cas)
         del cas
 
         # thermal budget under icy conditions (salinity)
@@ -185,6 +189,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        self.check_epsilons('vnv_1:T2DRES', 'f2d_reservoir_multiclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_reservoir_multiclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-6])
+
 
     def _post(self):
         """
@@ -221,6 +229,7 @@ class VnvStudy(AbstractVnvStudy):
         nonuc = TelemacFile(self.get_study_file('vnv_nonuc:ICERES'))
         buo1 = TelemacFile(self.get_study_file('vnv_buo1:ICERES'))
         buo2 = TelemacFile(self.get_study_file('vnv_buo2:ICERES'))
+        buo3 = TelemacFile(self.get_study_file('vnv_buo3:ICERES'))
         nosal = TelemacFile(self.get_study_file('vnv_nosal:ICERES'))
 
         # Plot timeseries on points:
@@ -355,15 +364,15 @@ class VnvStudy(AbstractVnvStudy):
         #plot buoyancy velocity model
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
-            [buo1,buo2,res],
-            legend_labels=['Model 1','Model 2','Model 3'],
+            [buo1,buo2,buo3,res],
+            legend_labels=['Model 1','Model 2','Model 3','Model 4'],
             points=[[0., 0.]],
             fig_name='img/buo_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
-            [buo1,buo2,res],
-            legend_labels=['Model 1','Model 2','Model 3'],
+            [buo1,buo2,buo3,res],
+            legend_labels=['Model 1','Model 2','Model 3','Model 4'],
             points=[[0., 0.]],
             fig_name='img/buo_temp')
 

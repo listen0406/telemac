@@ -821,20 +821,35 @@
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
       DOUBLE PRECISION, PARAMETER      :: CKD = 2.D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
+      DOUBLE PRECISION                 :: KV,GP,PI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF(IBUOY.EQ.1) THEN
+!       DALY (1984)
+        PI = 4.D0*ATAN(1.D0)
+        KV = 2.D0*PI/DE
+        GP = 2.D0*KV*GRAV*(RO0-RHO_ICE)/(PI*RO0)
+        IF (RADIUS .LE. 3.E-4) THEN
+            BUOYANCY_VELOCITY = 0.08D0*GP*(RADIUS**2)/XNU
+        ELSEIF ((3.E-4 .LT. RADIUS).AND.(RADIUS .LE. 1.4E-3)) THEN
+            BUOYANCY_VELOCITY = 0.16D0*(GP**0.715D0)
+     &                        *(XNU**-0.428D0)*(RADIUS**1.14D0)
+        ELSEIF (1.4E-3 .LT. RADIUS) THEN
+            BUOYANCY_VELOCITY = SQRT(GP*RADIUS/2.D0)
+        ENDIF
+!
+      ELSEIF(IBUOY.EQ.2) THEN
 !       DALY (1984) INTERMEDIATE RANGE
 !       RMK: VALID FOR 0.03 < R < 0.14 CM
         BUOYANCY_VELOCITY = 1.D-2*30.D0*(RADIUS*1.D2)**1.2D0
 
-      ELSEIF(IBUOY.EQ.2) THEN
+      ELSEIF(IBUOY.EQ.3) THEN
 !       MATOUSEK (1992)
         BUOYANCY_VELOCITY = (1.31D-5)*((2.D0*RADIUS)**0.29D0)
      &                               *(THICKNESS**0.61D0)/XNU
 
-      ELSEIF(IBUOY.EQ.3) THEN
+      ELSEIF(IBUOY.EQ.4) THEN
 !       GOSIK & OSTERKAMP (1983)
 !       RMK1: STOKES REGIME (ONLY VALID FOR R < 0.03 CM)
 !       RMK2: DRAG COEFFICIENT CKD NEEDS TO BE ADJUSTED
