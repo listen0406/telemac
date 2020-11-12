@@ -24,15 +24,11 @@
 /---SYSTEME-TELEMAC--------------------------------------SISYPHE----------------
 /
 / INDICES IN USE SO FAR:
-/  - INTEGER (ENTIER):
-/       2-4,6-7,11-12,14-50,52-59,251-253 OUT OF 55
-/  - REAL (REEL):
-/       1-28,30-34,36-39,50-52,253-253,255-255,258-262 OUT OF 47
-/  - LOGICAL (LOGIQUE):
-/       1-4,6-8,10-32,59-59,61-62,253 OUT OF  34
-/  - CHARACTER (CARACTERE):
-/       1-3,6-9,11-13,16-16,18-23,27-27,29-42,51-51,53-53,55-55,
-/       64-64,69-70,100-101 OUT OF 40
+/ INTEGER INDEX USED: 2-4,6-7,11-12,14-35,37-50,52-59,251-253 OUT OF  54
+/ REAL INDEX USED: 1-28,30-34,36-39,50-52,253-253,255-255,258-262 OUT OF  47
+/ LOGICAL INDEX USED: 1-4,6-8,10-32,59-59,61-62,253 OUT OF  34
+/ STRING INDEX USED: 1-3,6-9,11-12,16-16,18-23,27-27,29-42,51-51,53-53,55-55,
+/                    64-64,69-70,100-101 OUT OF  39
 /
 /-------------------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -2145,9 +2141,9 @@ CHOIX1 =
 '7="gmres"';
 '8="direct"'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 2
 AIDE =
 'Permet de choisir le solveur utilise pour la resolution de
@@ -2183,9 +2179,9 @@ DEFAUT = 2
 DEFAUT1 = 2
 MNEMO = 'METHOD'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 2
 AIDE =
 'si le solveur est GMRES (7) le mot cle est la dimension de
@@ -2219,9 +2215,9 @@ CHOIX1 =
 '14="diagonal and crout"';
 '21="diagonal condensed  and crout"'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 2
 AIDE =
 'Permet de preconditionner le systeme lineaire afin d''accelerer
@@ -2259,9 +2255,9 @@ DEFAUT = 60
 DEFAUT1 = 60
 MNEMO = 'NITMAX'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 2
 AIDE =
 'Les algorithmes utilises pour la resolution de l''etape de
@@ -2283,9 +2279,9 @@ DEFAUT = 2
 DEFAUT1 = 2
 MNEMO = ''
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 2
 AIDE =
 'Parametre supplementaire disponible pour le solveur.
@@ -2303,9 +2299,9 @@ DEFAUT = 50
 DEFAUT1 = 50
 MNEMO = ''
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -2323,9 +2319,9 @@ DEFAUT = 1.E-7
 DEFAUT1 = 1.E-7
 MNEMO = 'EPSI'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 NIVEAU = 1
 AIDE =
 'Precision demandee pour la resolution du systeme
@@ -2344,9 +2340,9 @@ DEFAUT = 1.E-8
 DEFAUT1 = 1.E-8
 MNEMO = ''
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 1
@@ -2374,9 +2370,9 @@ CHOIX1 =
 '3="diagonal condensee"';
 '7="crout"'
 RUBRIQUE =
-'SOLVEUR';'';''
+'SOLVEUR INFO';'';''
 RUBRIQUE1 =
-'SOLVER';'';''
+'SOLVER INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -2797,9 +2793,9 @@ CHOIX1 =
 '7="gmres (see option for the solver for tracer diffusion)"';
 '8="direct"'
 RUBRIQUE =
-'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
+'PARAMETRES NUMERIQUES';'SOLVEUR INFO';'SUSPENSION INFO'
 RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'SOLVER';'SUSPENSION'
+'NUMERICAL PARAMETERS';'SOLVER INFO';'SUSPENSION INFO'
 NIVEAU = 1
 AIDE =
 'Permet de choisir le solveur utilise pour la resolution
@@ -3060,9 +3056,9 @@ INDEX = 22
 TAILLE = 10
 MNEMO = 'XWC'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 1
@@ -3085,9 +3081,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = ''
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 1
 AIDE =
 'calcul avec suspension'
@@ -3103,9 +3099,9 @@ DEFAUT = 1.E-2
 DEFAUT1 = 1.E-2
 MNEMO = ''
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 1
@@ -3123,9 +3119,9 @@ DEFAUT = 1.E-2
 DEFAUT1 = 1.E-2
 MNEMO = ''
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 1
@@ -3143,9 +3139,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'IMP\_INFLOW\_C'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -3167,9 +3163,9 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'ICQ'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 2
 AIDE =
 '1 : formule de Zyserman et Fredsoe
@@ -3194,9 +3190,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'CORR\_CONV'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 1
@@ -3214,9 +3210,9 @@ INDEX = 30
 TAILLE = 2
 MNEMO = 'CS0'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 1
 AIDE =
 'Pour la suspension, sert a initialiser la valeur
@@ -3234,9 +3230,9 @@ INDEX = 31
 TAILLE = 2
 MNEMO = 'CBOR\_CLASSE'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 1
 AIDE =
 'Pour la suspension, sert a initialiser la valeur
@@ -3256,9 +3252,9 @@ DEFAUT = OUI
 DEFAUT1 = YES
 MNEMO = 'DIFT'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 2
 AIDE =
 'Prise en compte de la diffusion de la concentration de sediment
@@ -3276,9 +3272,9 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'OPTDIF'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 NIVEAU = 1
 AIDE =
 ' 1 les mots cles dispersion longitudinale
@@ -3302,9 +3298,9 @@ DEFAUT = 1.
 DEFAUT1 = 1.
 MNEMO = 'TETA\_SUSP'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -3324,9 +3320,9 @@ DEFAUT = 1000.
 DEFAUT1 = 1000.
 MNEMO = 'VITCD'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -3344,9 +3340,9 @@ DEFAUT = 1.E-03
 DEFAUT1 = 1.E-03
 MNEMO = 'PARTHENIADES'
 RUBRIQUE =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 RUBRIQUE1 =
-'SUSPENSION';'';''
+'SUSPENSION INFO';'';''
 COMPORT =
 'DISPLAY %SUSPENSION% = OUI'
 NIVEAU = 2
@@ -3788,7 +3784,7 @@ coefficient is selected in the Telemac steering file, except when BED
 ROUGHNESS PREDICTION is set to YES'
 /
 ////////////////////////////////////////////////////////////////////////
-/// 19-SLOPE EFFECT
+/// 19-SLOPE EFFECT INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FORMULE POUR EFFET DE PENTE'
 NOM1 = 'FORMULA FOR SLOPE EFFECT'
@@ -3799,9 +3795,9 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'SLOPEFF'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 COMPORT =
 'DISPLAY %EFFET DE PENTE% = OUI'
 NIVEAU = 2
@@ -3827,9 +3823,9 @@ DEFAUT = 40.
 DEFAUT1 = 40.
 MNEMO = 'PHISED'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 'Angle de repos du sediment, intervient pour la prise de compte
@@ -3849,9 +3845,9 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'DEVIA'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 '1 : Koch et Flokstra
@@ -3871,9 +3867,9 @@ DEFAUT = 0.85
 DEFAUT1 = 0.85
 MNEMO = 'BETA2'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 'Parametre pour la deviation causee par effet de pente
@@ -3891,9 +3887,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'SLIDE'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 'Prise en compte de la pente d''equilibre du sable donnee par le
@@ -3911,9 +3907,9 @@ DEFAUT = OUI
 DEFAUT1 = YES
 MNEMO = 'EFFPEN'
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 'Prise en compte de l''effet de pente :
@@ -3935,9 +3931,9 @@ DEFAUT = 1.3
 DEFAUT1 = 1.3
 MNEMO = ''
 RUBRIQUE =
-'EFFET PENTE';'';''
+'EFFET PENTE INFO';'';''
 RUBRIQUE1 =
-'SLOPE EFFECT';'';''
+'SLOPE EFFECT INFO';'';''
 NIVEAU = 2
 AIDE =
 'Determine la valeur du coefficient beta qui intervient dans la
@@ -4046,7 +4042,7 @@ AIDE1 =
 'To cancel sediment fluxes to and from dry points'
 /
 ////////////////////////////////////////////////////////////////////////
-/// 23-BED-LOAD
+/// 23-BED-LOAD INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'CHARRIAGE'
 NOM1 = 'BED LOAD'
@@ -4057,9 +4053,9 @@ DEFAUT = OUI
 DEFAUT1 = YES
 MNEMO = ''
 RUBRIQUE =
-'CHARRIAGE';'';''
+'CHARRIAGE INFO';'';''
 RUBRIQUE1 =
-'BED-LOAD';'';''
+'BED-LOAD INFO';'';''
 NIVEAU = 1
 AIDE =
 'calcul avec charriage'
@@ -4075,9 +4071,9 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'ICF'
 RUBRIQUE =
-'CHARRIAGE';'';''
+'CHARRIAGE INFO';'';''
 RUBRIQUE1 =
-'BED-LOAD';'';''
+'BED-LOAD INFO';'';''
 COMPORT =
 'DISPLAY %CHARRIAGE% = TRUE'
 NIVEAU = 1
@@ -4141,9 +4137,9 @@ DEFAUT = 2.E0
 DEFAUT1 = 2.E0
 MNEMO = 'BIJK'
 RUBRIQUE =
-'CHARRIAGE';'';''
+'CHARRIAGE INFO';'';''
 RUBRIQUE1 =
-'BED-LOAD';'';''
+'BED-LOAD INFO';'';''
 NIVEAU = 2
 AIDE =
 'Coefficient b de la formule de Bijker'
@@ -4159,9 +4155,9 @@ DEFAUT = 8.0E-00
 DEFAUT1 = 8.0E-00
 MNEMO = 'MPM'
 RUBRIQUE =
-'CHARRIAGE';'';''
+'CHARRIAGE INFO';'';''
 RUBRIQUE1 =
-'BED-LOAD';'';''
+'BED-LOAD INFO';'';''
 NIVEAU = 1
 AIDE =
 '(-)'
