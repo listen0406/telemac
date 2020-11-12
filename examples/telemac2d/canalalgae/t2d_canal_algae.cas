@@ -26,18 +26,20 @@
 /                      COMPUTING ENVIRONMENT
 /-----------------------------------------------------------------------/
 /
-FORTRAN FILE                       :
-'./user_fortran'
-BOUNDARY CONDITIONS FILE           :
-'./geo_canal_algae.cli'
-GEOMETRY FILE                      :
-'./geo_canal_algae.slf'
-RESULTS FILE                       :
-'./r2d_canal_algae.slf'
+FORTRAN FILE                       : './user_fortran'
+BOUNDARY CONDITIONS FILE           : './geo_canal_algae.cli'
+GEOMETRY FILE                      : './geo_canal_algae.slf'
+RESULTS FILE                       : './r2d_canal_algae.slf'
 COMPUTATION CONTINUED = YES
-PREVIOUS COMPUTATION FILE =
-'./ini_canal_algae_en.slf'
+PREVIOUS COMPUTATION FILE = './ini_canal_algae_en.slf'
 INITIAL TIME SET TO ZERO = YES
+FORMATTED RESULTS FILE = 'profils_cour_tel.txt'
+FORMATTED RESULTS FILE 1 = 'mesure1_lache1_Tel2d.txt'
+FORMATTED RESULTS FILE 2 = 'mesure2_lache2_Tel2d.txt'
+FORMATTED RESULTS FILE 3 = 'mesure2_lache3_Tel2d.txt'
+FORMATTED RESULTS FILE 4 = 'mesure3_lache2_Tel2d.txt'
+FORMATTED RESULTS FILE 5 = 'mesure3_lache4_Tel2d.txt'
+FORMATTED RESULTS FILE 5 = 'prof_vit_1.txt'
 
 /----------------------------------------------------------------------/
 /                     ALGAE OPTIONS
