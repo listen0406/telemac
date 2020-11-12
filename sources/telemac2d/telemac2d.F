@@ -912,24 +912,27 @@
 !            IF NO VARIATION IN TIME DSCE2=DSCE AND TSCE2=TSCE
 !=======================================================================
 !
-      IF(NREJET.GT.0)THEN
-!       CASE IF SOURCE DISCHARGE IS GIVEN
-        IF(OKREJET) THEN
-          DO I=1,NREJET
-            DSCE2(I)=DEBSCE(AT,I,DSCE)
-          ENDDO
-!       CASE IF SOURCESS ARE GIVEN BY REGIONS AND
-!                                           VELOCITIES (NO DISCHARGES)
-        ELSE  ! NOT OKREJETO
-          DO I=1, NREG
-            MODVIT  = SQRT(VUSCE(AT,I)**2+VVSCE(AT,I)**2)
-            DSCE2(I)= MODVIT*AREA_P(I)
-          ENDDO
-!         TO NOT BREAK ALL THE CYCLES WHICH ARE BUILT ON NREJET
-          NREJET=NREJEU
-        ENDIF
+      IF(NREJET.GT.0.AND.OKREJET) THEN
+        DO I=1,NREJET
+          DSCE2(I)=DEBSCE(AT,I,DSCE)
+        ENDDO
         IF(NTRAC.GT.0) THEN
           DO I=1,NREJET
+            DO ITRAC=1,NTRAC
+              TSCE2(I,ITRAC)=TRSCE(AT,I,ITRAC)
+            ENDDO
+          ENDDO
+        ENDIF
+      ELSEIF(.NOT.OKREJET) THEN
+!     WHEN USER GIVE SOURCE REGIONS AND VELOCITIES (BUT NOT FLOWRATES)
+        DO I=1, NREG
+          MODVIT=SQRT(VUSCE(AT,I)**2+VVSCE(AT,I)**2)
+          DSCE2(I)=MODVIT*AREA_P(I)
+        ENDDO
+!       TO NOT BREAK ALL THE CYCLES WHICH ARE BUILT ON NREJET
+        NREJET=NREJEU
+        IF(NTRAC.GT.0) THEN
+          DO I=1,NREG
             DO ITRAC=1,NTRAC
               TSCE2(I,ITRAC)=TRSCE(AT,I,ITRAC)
             ENDDO
