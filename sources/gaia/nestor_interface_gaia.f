@@ -127,10 +127,10 @@
      &         = EVCL_MB%ADR(ICLA)%P%R(I) * MPA2T(ICLA)        !   thickness evolution
 
             IF(ES(I,1).GT.0.D0) THEN
-               AVAIL(I,1,ICLA)                                      !>  for layer-1
+              AVAIL(I,1,ICLA)                                      !>  for layer-1
      &         = MASS_SAND(ICLA,1,I) * MPA2T(ICLA) / ES(I,1)   !   mass to fraction
             ELSE
-               AVAIL(I,1,ICLA) = 0.D0
+              AVAIL(I,1,ICLA) = 0.D0
             ENDIF
           ENDDO
         ENDDO
