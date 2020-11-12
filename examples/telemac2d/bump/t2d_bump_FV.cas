@@ -12,6 +12,7 @@ FORTRAN FILE                    = 'user_fortran'
 GEOMETRY FILE                   = geo_bump.slf
 BOUNDARY CONDITIONS FILE        = geo_bump_flu.cli
 RESULTS FILE                    = r2d_bump.slf
+FORMATTED RESULTS FILE          = 'mass_matrix_tf.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

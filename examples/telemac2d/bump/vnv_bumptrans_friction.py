@@ -89,7 +89,7 @@ class VnvStudy(AbstractVnvStudy):
         # ERIA run
         cas = TelemacCas('t2d_bumptrans_friction_FE.cas', get_dico('telemac2d'))
         cas.set('TYPE OF ADVECTION', [15, 5])
-        # default value until V8P1 kept for non regression 
+        # default value until V8P1 kept for non regression
         cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
@@ -274,8 +274,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
-                massm_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                massm_file = self.get_study_file(name+':T2DRFO')
                 massm = np.genfromtxt(massm_file)
 
                 # Linf errors:

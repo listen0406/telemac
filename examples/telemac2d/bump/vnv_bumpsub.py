@@ -395,8 +395,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
-                massm_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                massm_file = self.get_study_file(name+':T2DRFO')
                 massm = np.genfromtxt(massm_file)
 
                 # Projection of analytic sol on mesh

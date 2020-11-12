@@ -2,6 +2,7 @@
 """
 Validation script for bumpcri
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -33,6 +34,9 @@ class VnvStudy(AbstractVnvStudy):
             bottom_function='exponential', N=801)
         self.sol()
         self.sol_file = "ANALYTIC_SOL_CONVERGENCE.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
         self.sol.savetxt(self.sol_file)
 
         # Duration:
@@ -320,8 +324,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Get mass matrix at final time from file
                             name = res_labels[j].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
                             # Compute diff
                             U_diff = compute_diff(U, U_ref, relative=False)
@@ -510,8 +513,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Mass matrix of fine mesh
                             name_fine = res_labels[-1].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name_fine), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name_fine+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
 
                             # Compute diff

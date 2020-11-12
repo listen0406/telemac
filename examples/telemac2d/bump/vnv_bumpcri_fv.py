@@ -2,10 +2,10 @@
 """
 Validation script for bumpcri
 """
+from os import path, remove
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from analytic_sol import BumpAnalyticSol
-from os import path, remove
 
 class VnvStudy(AbstractVnvStudy):
     """
