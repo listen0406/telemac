@@ -47,6 +47,7 @@
 !
 !       COMPUTING NUMBER OF LINES IN ANALYTIC SOLUTION FILE
         NA = 0
+        IERR = 0
         DO WHILE (IERR==0)
           READ(FID, '(A)', IOSTAT=IERR)
           IF (IERR==0) THEN
