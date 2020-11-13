@@ -2,7 +2,7 @@
 /                         COUPLING
 /----------------------------------------------------------------------
 COUPLING WITH = GAIA
-GAIA STEERING FILE = gaia_4NCOb.cas
+GAIA STEERING FILE = gai_4NCOb.cas
 COUPLING PERIOD FOR SISYPHE = 1
 /----------------------------------------------------------------------
 /                        INPUT OUTPUT FILES

@@ -292,8 +292,8 @@ class VnvStudy(AbstractVnvStudy):
 
             slf.close()
 
-        yen(self.get_study_file('vnv_1:GAIRES'), 'gaia_yen-exp')
-        yen_contour(self.get_study_file('vnv_1:GAIRES'), 'gaia_yen-exp')
+        yen(self.get_study_file('vnv_1:GAIRES'), 'gai_yen-exp')
+        yen_contour(self.get_study_file('vnv_1:GAIRES'), 'gai_yen-exp')
 
-        yen(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_yen-exp_vf')
-        yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_yen-exp_vf')
+        yen(self.get_study_file('vnv_1_vf:GAIRES'), 'gai_yen-exp_vf')
+        yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gai_yen-exp_vf')

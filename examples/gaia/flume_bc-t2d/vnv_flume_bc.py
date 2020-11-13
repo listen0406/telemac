@@ -174,7 +174,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_1:GAIRES',
-                            'gai_flume_bc.slf',
+                            'gai_ref_flume_bc.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
@@ -194,7 +194,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_3:GAIRES',
-                            'gai_flume_bc_multi.slf',
+                            'gai_ref_flume_bc_multi.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
@@ -214,7 +214,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_5:GAIRES',
-                            'gai_flume_bc_bbf.slf',
+                            'gai_ref_flume_bc_bbf.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
@@ -234,7 +234,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_7:GAIRES',
-                            'gai_bc_bbfmulti.slf',
+                            'gai_ref_bc_bbfmulti.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
@@ -254,7 +254,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_9:GAIRES',
-                            'gai_flume_bc_coh.slf',
+                            'gai_ref_flume_bc_coh.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
@@ -274,7 +274,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with reference file
         self.check_epsilons('vnv_11:GAIRES',
-                            'gai_flume_bc_multi_dist.slf',
+                            'gai_ref_flume_bc_multi_dist.slf',
                             eps=[1.E-8])
 
         # Comparison seq/par.
