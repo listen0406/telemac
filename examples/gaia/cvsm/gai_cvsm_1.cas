@@ -74,7 +74,7 @@ C-VSM FULL PRINTOUT PERIOD = 180000
 /   useful to save disk space!!!
 C-VSM RESULTS FILE = 'vsp_res_1.slf'
 C-VSM RESULTS FILE FORMAT = SERAFIND
-C-VSM PRINTOUT SELECTION = 0
+C-VSM PRINTOUT SELECTION = '0'
 /C-VSM PRINTOUT SELECTION = -1
 /   e.g. 0|251|3514|1118|1750|2104|3316|1212
 /   Add any 2D Mesh Point numbers for .CSV-Ascii output of the CVSP

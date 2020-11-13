@@ -234,15 +234,15 @@ NOM1 = 'GEOMETRY FILE FORMAT'
 TYPE = STRING
 INDEX = 29
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DGEO)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -315,15 +315,15 @@ NOM1 = 'BINARY BOUNDARY DATA FILE FORMAT'
 TYPE = STRING
 INDEX = 23
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DBND)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -357,6 +357,8 @@ SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T3D\_FILES(T3DFORT)\%NAME'
+APPARENCE =
+'FILE_OR_FOLDER'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'ENTREE';'DONNEES'
 RUBRIQUE1 =
@@ -508,15 +510,15 @@ NOM1 = 'BINARY DATA FILE 1 FORMAT'
 TYPE = STRING
 INDEX = 79
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DBI1)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -614,15 +616,15 @@ NOM1 = 'REFERENCE FILE FORMAT'
 TYPE = STRING
 INDEX = 78
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DREF)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -681,15 +683,15 @@ NOM1 = '3D RESULT FILE FORMAT'
 TYPE = STRING
 INDEX = 30
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DRES)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -726,7 +728,7 @@ RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier dans lequel seront ecrits les resultats 2D du
 calcul avec la periodicite donnee par le mot cle \telkey{PERIODE POUR
@@ -741,22 +743,22 @@ NOM1 = '2D RESULT FILE FORMAT'
 TYPE = STRING
 INDEX = 28
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DHYD)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Format du \telkey{FICHIER DES RESULTATS 2D}.
 Les valeurs possibles sont :
@@ -798,8 +800,8 @@ NOM1 = 'VARIABLES FOR 3D GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 2
 TAILLE = 1
-DEFAUT = 'Z;U;V;W'
-DEFAUT1 = 'Z;U;V;W'
+DEFAUT = 'Z,U,V,W'
+DEFAUT1 = 'Z,U,V,W'
 MNEMO = 'SORT3D'
 CHOIX =
 'U="vitesse suivant l axe des x (m/s)"';
@@ -812,9 +814,9 @@ CHOIX =
 'NUX="viscosite pour U et V suivant l axe des x (m2/s)"';
 'NUY="viscosite pour U et V suivant l axe des y (m2/s)"';
 'NUZ="viscosite pour U et V suivant l axe des z (m2/s)"';
-'NAX="viscosites pour les tr. suivant l axe des x (m2/s)"';
-'NAY="viscosites pour les tr. suivant l axe des y (m2/s)"';
-'NAZ="viscosites pour les tr. suivant l axe des z (m2/s)"';
+'NAXi="viscosites pour le tr. i suivant l axe des x (m2/s)"';
+'NAYi="viscosites pour le tr. i suivant l axe des y (m2/s)"';
+'NAZi="viscosites pour le tr. i suivant l axe des z (m2/s)"';
 'RI="nombre de Richardson en cas de modele de longueur de melange"';
 'K="energie turbulente du modele k-epsilon (J/kg)"';
 'EPS="dissipation de l energie turbulente (W/kg)"';
@@ -834,15 +836,15 @@ CHOIX1 =
 'V="velocity along y axis (m/s)"';
 'W="velocity along z axis (m/s)"';
 'Z="elevation z (m)"';
-'TAi="concentration for tracer i"';
+'TAi="concentrations for tracer i"';
 'TA*="concentrations for tracers from 1 to 9"';
 'TA**="concentrations for tracers from 10 to 99"';
 'NUX="viscosity for U and V along x axis (m2/s)"';
 'NUY="viscosity for U and V along y axis (m2/s)"';
 'NUZ="viscosity for U and V along z axis (m2/s)"';
-'NAX="viscosity for tracers along x axis (m2/s)"';
-'NAY="viscosity for tracers along y axis (m2/s)"';
-'NAZ="viscosity for tracers along z axis (m2/s)"';
+'NAXi="viscosity for tracer i along x axis (m2/s)"';
+'NAYi="viscosity for tracer i along y axis (m2/s)"';
+'NAZi="viscosity for tracer i along z axis (m2/s)"';
 'RI="Richardson number in case of mixing length model"';
 'K="turbulent energie for k-epsilon model (J/kg)"';
 'EPS="dissipation of turbulent energie (W/kg)"';
@@ -935,8 +937,8 @@ NOM1 = 'VARIABLES FOR 2D GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 3
 TAILLE = 1
-DEFAUT = 'U;V;H;B'
-DEFAUT1 = 'U;V;H;B'
+DEFAUT = 'U,V,H,B'
+DEFAUT1 = 'U,V,H,B'
 MNEMO = 'SORT2D'
 CHOIX =
 'U="vitesse moyenne suivant l axe des x (m/s)"';
@@ -945,9 +947,9 @@ CHOIX =
 'H="hauteur d eau (m)"';
 'S="cote de surface libre (m)"';
 'B="cote du fond (m)"';
-'TAi="TAi concentrations des traceurs, i numero du traceur"';
-'TA*="TA concentrations des traceurs de 1 a 9"';
-'TA**="TA concentrations des traceurs de 10 a 99"';
+'TAi="concentrations du traceur i"';
+'TA*="concentrations des traceurs de 1 a 9"';
+'TA**="concentrations des traceurs de 10 a 99"';
 'F="nombre de Froude"';
 'Q="debit scalaire (m2/s)"';
 'I="debit suivant x (m2/s)"';
@@ -987,9 +989,9 @@ CHOIX1 =
 'H="water depth (m)"';
 'S="free surface elevation (m)"';
 'B="bottom elevation (m)"';
-'TAi="TAi concentrations for tracers, i is the tracer number"';
-'TA*="TA concentrations for tracers from 1 to 9"';
-'TA**="TA concentrations for tracers from 10 to 99"';
+'TAi="concentrations for tracer i"';
+'TA*="concentrations for tracers from 1 to 9"';
+'TA**="concentrations for tracers from 10 to 99"';
 'F="Froude number"';
 'Q="scalar discharge (m2/s)"';
 'I="discharge along x (m2/s)"';
@@ -1515,15 +1517,15 @@ NOM1 = 'PREVIOUS COMPUTATION FILE FORMAT'
 TYPE = STRING
 INDEX = 31
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DPRE)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1654,11 +1656,11 @@ DEFAUT = 'SERAFIND'
 DEFAUT1 = 'SERAFIND'
 MNEMO = 'T3D\_FILES(T3DRST)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -1733,15 +1735,15 @@ NOM1 = 'FILE FOR 2D CONTINUATION FORMAT'
 TYPE = STRING
 INDEX = 93
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DS2D)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -2352,6 +2354,8 @@ TAILLE = 4
 DEFAUT = 1;0;1;1
 DEFAUT1 = 1;0;1;1
 MNEMO = 'OPTSUP'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'CONVECTION';''
 RUBRIQUE1 =
@@ -3107,15 +3111,15 @@ NOM1 = 'BINARY ATMOSPHERIC DATA FILE FORMAT'
 TYPE = STRING
 INDEX = 41
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3ATMB)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -3307,6 +3311,8 @@ TYPE = REAL
 INDEX = 80
 TAILLE = 2
 MNEMO = 'XSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3327,6 +3333,8 @@ TYPE = REAL
 INDEX = 81
 TAILLE = 2
 MNEMO = 'YSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3347,6 +3355,8 @@ TYPE = REAL
 INDEX = 82
 TAILLE = 2
 MNEMO = 'ZSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3370,6 +3380,8 @@ TYPE = REAL
 INDEX = 83
 TAILLE = 2
 MNEMO = 'QSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3388,6 +3400,8 @@ TYPE = REAL
 INDEX = 86
 TAILLE = 2
 MNEMO = 'USCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3408,6 +3422,8 @@ TYPE = REAL
 INDEX = 87
 TAILLE = 2
 MNEMO = 'VSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3428,6 +3444,8 @@ TYPE = REAL
 INDEX = 72
 TAILLE = 2
 MNEMO = 'WSCE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES PHYSIQUES';'SOURCES'
 RUBRIQUE1 =
@@ -3717,6 +3735,8 @@ CHOIX =
 CHOIX1 =
 '1="classical"';
 '2="Thompson method based on characteristics"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'CONDITIONS AUX LIMITES';''
 RUBRIQUE1 =
@@ -5864,7 +5884,7 @@ RUBRIQUE =
 'HYDRODYNAMIQUE';'MAREES';'CONDITIONS AUX LIMITES'
 RUBRIQUE1 =
 'HYDRODYNAMICS';'TIDES';'BOUNDARY CONDITIONS'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Option pour les conditions aux limites de maree.
 Pour des marees reelles, l''option 1 est recommandee.
@@ -6019,15 +6039,15 @@ NOM1 = 'TIDAL MODEL FILE FORMAT'
 TYPE = STRING
 INDEX = 17
 TAILLE = 1
-DEFAUT = 'SERAFIN '
-DEFAUT1 = 'SERAFIN '
+DEFAUT = 'SERAFIN'
+DEFAUT1 = 'SERAFIN'
 MNEMO = 'T3D\_FILES(T3DTID)\%FMT'
 CHOIX =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 CHOIX1 =
-'SERAFIN ';
+'SERAFIN';
 'SERAFIND';
 'MED'
 RUBRIQUE =
@@ -7570,7 +7590,7 @@ RUBRIQUE =
 'TRACEURS';'INITIALISATION';''
 RUBRIQUE1 =
 'TRACERS';'INITIALIZATION';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fixe la valeur initiale du/des traceur(s).
 Les valeurs requises sont separees par un point virgule ; si plus d une.
@@ -8423,6 +8443,8 @@ TYPE = REAL
 INDEX = 53
 TAILLE = 2
 MNEMO = 'S3D\_CONC\_LAYER'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'SEDIMENT INFO';'INITIALISATION';''
 RUBRIQUE1 =
@@ -8441,6 +8463,8 @@ TYPE = REAL
 INDEX = 58
 TAILLE = 2
 MNEMO = 'S3D\_TOCE\_LAYER'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'SEDIMENT INFO';'INITIALISATION';''
 RUBRIQUE1 =
@@ -8464,6 +8488,8 @@ TYPE = REAL
 INDEX = 64
 TAILLE = 2
 MNEMO = 'S3D\_ES\_LAYER'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'SEDIMENT INFO';'INITIALISATION';''
 RUBRIQUE1 =

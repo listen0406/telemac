@@ -293,7 +293,7 @@ class VnvStudy(AbstractVnvStudy):
             ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.close()
+            plt.close('all')
 
             #plot 180
             fig, ax = plt.subplots(figsize=(6, 4))
@@ -314,7 +314,7 @@ class VnvStudy(AbstractVnvStudy):
             ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.close()
+            plt.close('all')
 
             slf.close()
 
@@ -363,7 +363,7 @@ class VnvStudy(AbstractVnvStudy):
             plt.ylim([40,48])
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.clf()
+            plt.close('all')
 
             slf.close()
 

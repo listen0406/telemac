@@ -49,10 +49,10 @@ CONTINUITY CORRECTION             = YES
 / TRACER
 /************************************
 NUMBER OF TRACERS = 1
-NAMES OF TRACERS = 'TEMPERATURE     DEG             '
+NAMES OF TRACERS = 'TEMPERATURE     DEG'
 INITIAL VALUES OF TRACERS            = 20.
 DIFFUSION OF TRACERS                 = NO
-COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
+/COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /************************************
 /  WATER QUALITY
 /************************************

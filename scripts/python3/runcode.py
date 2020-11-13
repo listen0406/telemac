@@ -180,7 +180,6 @@ where module can be:\n
     telemac3d    the 3D hydrodynamic / tracer / water quality solver
     artemis      the phase resolving wave solver
     tomawac      the 3rd generation wave transformation solver
-    sisyphe      the sediment transport and geomorphogical solver
     stbtel       a pre-processor for the modules
     postel3d     a post-processor for telemac3d
             '''),
@@ -193,8 +192,7 @@ where module can be:\n
             "module",
             default=None,
             choices=['telemac2d', 'telemac3d', 'artemis', 'tomawac',
-                     'stbtel', 'postel3d', 'sisyphe', 'partel', 'estel3d',
-                     'mascaret'])
+                     'stbtel', 'postel3d', 'mascaret'])
     else:
         parser = ArgumentParser(
             formatter_class=RawDescriptionHelpFormatter,

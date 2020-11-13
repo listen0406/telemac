@@ -230,7 +230,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = "img/Sandpit_2_profiles"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         res.close()
         res_bl8.close()

@@ -89,7 +89,6 @@ class VnvStudy(AbstractVnvStudy):
         import numpy as np
         from postel.plot_vnv import vnv_plot2d
         #TODO: Replace by postel ?
-        #TODO: Remove yen*.py files
 
         vnv1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv1_t2dres)
@@ -166,7 +165,7 @@ class VnvStudy(AbstractVnvStudy):
         plt.title(title)
         print(" "*8+"~> Plotting img/"+title)
         plt.savefig("img/"+title + ".png")
-        plt.clf()
+        plt.close('all')
 
         #plot 180
         plt.plot(distance_profile_180, profile_ref_180z, "o-",
@@ -182,7 +181,7 @@ class VnvStudy(AbstractVnvStudy):
         plt.title(title)
         print(" "*8+"~> Plotting img/"+title)
         plt.savefig("img/"+title + ".png")
-        plt.clf()
+        plt.close('all')
 
         ########################################################################
         #
@@ -227,4 +226,4 @@ class VnvStudy(AbstractVnvStudy):
         plt.tight_layout()
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name + ".png", dpi=300)
-        plt.clf()
+        plt.close('all')

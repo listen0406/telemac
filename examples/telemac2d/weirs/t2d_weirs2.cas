@@ -2,9 +2,7 @@
 / TELEMAC2D Version v8p2 13 oct. 2020
 / nom inconnu
 /---------------------------------------------------------------------
-
-/DEBUGGER                       =1
-/PROCESSEURS PARALLELES = 4
+TITLE   = 'WEIRS IN A CHANNEL 2'
 
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, FICHIERS

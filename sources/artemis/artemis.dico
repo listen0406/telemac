@@ -721,7 +721,7 @@ Les valeurs possibles sont :
 \item COTE CONSTANTE : Initialise la cote de surface libre a la
 valeur donnee par le mot-cle \telkey{COTE INITIALE}. Les hauteurs
 d eau initiales sont calculees comme precedemment.
-\item HAUTEUR NULLE : Initialise les hauteurs d eau a 0. 
+\item HAUTEUR NULLE : Initialise les hauteurs d eau a 0.
 \item HAUTEUR CONSTANTE : Initialise les hauteurs d eau a la valeur
 donnee par le mot-cle \telkey{HAUTEUR INITIALE}.
 \item PARTICULIERES : Les conditions initiales sur la hauteur d eau
@@ -880,7 +880,7 @@ Valeur utilisee avec l option
 Indique la borne gauche de l intervalle de periodes a parcourir
   (pour par exemple rechercher les periodes de resonances).'
 AIDE1 = '
-Used with the option 
+Used with the option
 \telkey{PERIOD SCANNING} = YES.
 Fixes the minimum value (in seconds) of the period range to be used for
 the period scanning.'
@@ -907,7 +907,7 @@ Valeur utilisee avec l option
 Indique la borne droite de l intervalle de periodes a parcourir
   (pour par exemple rechercher les periodes de resonances).'
 AIDE1 = '
-Used with the option 
+Used with the option
 \telkey{PERIOD SCANNING} = YES.
 Fixes the maximum value (in seconds) of the period range to be used for
 the period scanning.'
@@ -934,7 +934,7 @@ Valeur utilisee avec l option
 Indique le pas a prendre pour effectuer le balayage en periodes
   (pour par exemple rechercher les periodes de resonances).'
 AIDE1 = '
-Used with the option 
+Used with the option
 \telkey{PERIOD SCANNING} = YES.
 Fixes the value of the period step (in seconds) to be used for
 the period scanning.'
@@ -1087,7 +1087,7 @@ NOM1 = 'VARIABLES FOR GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 2
 MNEMO = 'VARDES'
-TAILLE = 0
+TAILLE = 1
 DEFAUT = 'HS,PHAS,ZS,ZF'
 DEFAUT1 = 'HS,PHAS,ZS,ZF'
 RUBRIQUE =
@@ -1151,7 +1151,7 @@ CHOIX1 =
 'SYY="SYY stress"'
 COMPOSE = ','
 APPARENCE =
- 'packing IS XmPACK_COLUMN';'numColumns IS 22';'LISTE IS  EDITABLE'
+'DYNLIST'
 AIDE = '
 Noms des variables que l utilisateur veut ecrire dans
 le \telkey{FICHIER DES RESULTATS}.
@@ -1338,8 +1338,8 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT';'DATA'
 COMPORT = 'Foreground ("ENTREES-SORTIES,FICHIERS*NOMS") IS VALEUR (Red)'
-/CHOIX = 'princi'
-APPARENCE = 'LISTE IS EDITABLE'
+APPARENCE =
+'FILE_OR_FOLDER'
 NIVEAU = 1
 AIDE =
 'Nom du fichier FORTRAN a soumettre, contenant les

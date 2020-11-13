@@ -115,7 +115,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/velocityU_profile'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         timeseries_conc = res_vnv_1_t3dres.get_timeseries_on_vertical_segment(\
                 'COH SEDIMENT1', points)
@@ -164,7 +164,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/suspconc_profile'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         #Plotting mesh
         vnv_plot2d('',

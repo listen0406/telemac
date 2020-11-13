@@ -40,7 +40,7 @@ INITIAL TIME SET TO ZERO = YES
 /----------------------------------------------------------------------/
 /                     ALGAE OPTIONS
 /----------------------------------------------------------------------/
-MAXIMUM NUMBER OF DROGUES = 1000 
+MAXIMUM NUMBER OF DROGUES = 1000
 PRINTOUT PERIOD FOR DROGUES = 200
 /ASCII DROGUES FILE = './alg_pos2.dat'
 BINARY DROGUES FILE = './alg_pos2.pcl'
@@ -60,6 +60,7 @@ SECURITY COEFFICIENT FOR SCARACT = 10.0
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
+TITLE : 'CANAL ALGAE 2'
 /
 EQUATIONS                                       : 'SAINT-VENANT FE'
 VARIABLES FOR GRAPHIC PRINTOUTS                 :

@@ -122,7 +122,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/fluxes'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         _, ax = plt.subplots(figsize=(10, 5))
         plot1d(ax, times[1], mass1[1], plot_label='inlet flux')
@@ -134,7 +134,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/fluxes_pos'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plotting mesh
         vnv_plot2d('',
@@ -258,7 +258,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/diff_free_surface'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         # Closing files
         res_vnv_1_t2dgeo.close()

@@ -13,10 +13,10 @@ FORMATTED RESULTS FILE          = rfo_balzano-charac.txt
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D : BOLZANO'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,M,W'   
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,M,W'
 TIME STEP                       = 5
 /NUMBER OF TIME STEPS           = 160000
-DURATION                        = 70000  
+DURATION                        = 70000
 GRAPHIC PRINTOUT PERIOD         = 500
 LISTING PRINTOUT PERIOD         = 5000
 /
@@ -62,7 +62,7 @@ MASS-BALANCE                    : YES
 /SCHEMES
 TREATMENT OF THE LINEAR SYSTEM  = 2 /WAVE EQUATION
 EQUATIONS                       = 'SAINT-VENANT FE'
-TYPE OF ADVECTION               = 1;5 
+TYPE OF ADVECTION               = 1;5
 SUPG OPTION                     = 0;0   /No upwinding
 /
 TIDAL FLATS                             = YES

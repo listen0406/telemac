@@ -55,6 +55,7 @@ NUMBER OF ALGAE CLASSES = 1
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
+TITLE : 'ALGAE CANAL'
 /
 EQUATIONS                                       : 'SAINT-VENANT FE'
 VARIABLES FOR GRAPHIC PRINTOUTS                 :

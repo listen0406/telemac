@@ -332,4 +332,4 @@ def plot_force(fforce, t0=600, t1=1200, dt=0.8, fig_name=''):
     # Save figure
     file_force.close()
     fig.savefig(fig_name)
-    plt.close(fig)
+    plt.close('all')

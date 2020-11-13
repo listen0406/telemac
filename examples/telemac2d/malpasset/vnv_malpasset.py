@@ -271,7 +271,7 @@ class VnvStudy(AbstractVnvStudy):
             fig, ax, mesh, bottom,
             vmin=-20, vmax=100, nv=13,
             extend='both',
-            data_name='bottom (m)', linewidths=0.25, colorbar=True)
+            data_name='bottom (m)', colorbar=True)
         for i, pt in enumerate(point_list):
             lab = point_labels[i]
             if i > 2:
@@ -280,8 +280,10 @@ class VnvStudy(AbstractVnvStudy):
             else:
                 plt.plot(pt[0], pt[1], marker='d', markersize=8, color='r')
                 plt.annotate(lab, xy=pt, xytext=(pt[0]-200, pt[1]+100))
-        fig.savefig('img/bathymetry')
-        plt.close(fig)
+        fig_name = "img/bathymetry"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
 
         #======================================================================
         # FIRST OBSERVATION:

@@ -431,7 +431,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge1'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plot for vnv_5
         fig, ax = plt.subplots(figsize=(10,5))
@@ -441,7 +441,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge3'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plot for vnv_3
         fig, ax = plt.subplots(figsize=(10,5))
@@ -453,7 +453,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge2'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plot for vnv_7
         fig, ax = plt.subplots(figsize=(10,5))
@@ -465,7 +465,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge4'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plot for vnv_11
         fig, ax = plt.subplots(figsize=(10,5))
@@ -477,7 +477,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge6'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Plot for vnv_9
         fig, ax = plt.subplots(figsize=(10,5))
@@ -489,4 +489,4 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/discharge5'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')

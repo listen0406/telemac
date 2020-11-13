@@ -13,7 +13,7 @@ NUMBER OF SUB ITERATIONS FOR NON LINEARITIES : 1
 /
 /  HP C3700 compilateur HP      : 87 s  24/05/2012
 /
-TITLE = 'Solitary wave in a long channel '
+TITLE = 'Solitary wave in a long channel'
 /
 FORTRAN FILE             = 'user_fortran'
 GEOMETRY FILE            = geo_solit.slf
