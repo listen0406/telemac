@@ -189,7 +189,6 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-        ID = T2D_FILES(T2DRF1)%LU
         !MASS MATRIX CALCULATION
         DO I=1,MESH%NPOIN
           MESH%M%D%R(I)=0.D0
@@ -210,9 +209,12 @@
           MESH%M%D%R(I2)=MESH%M%D%R(I2)+DETM
           MESH%M%D%R(I3)=MESH%M%D%R(I3)+DETM
         ENDDO
-        DO I=1,MESH%NPOIN
-          WRITE(ID,*) MESH%M%D%R(I)
-        ENDDO
+        IF(NCSIZE.LE.1) THEN
+          ID = T2D_FILES(T2DRF1)%LU
+          DO I=1,MESH%NPOIN
+            WRITE(ID,*) MESH%M%D%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 
 !

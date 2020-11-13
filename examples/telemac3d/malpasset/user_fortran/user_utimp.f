@@ -183,7 +183,6 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-       FID = T3D_FILES(T3DRF1)%LU
         !MASS MATRIX CALCULATION
         DO I=1,MESH2D%NPOIN
           MESH2D%M%D%R(I)=0.D0
@@ -205,9 +204,12 @@
           MESH2D%M%D%R(I2)=MESH2D%M%D%R(I2)+DETM
           MESH2D%M%D%R(I3)=MESH2D%M%D%R(I3)+DETM
         ENDDO
-        DO I=1,MESH2D%NPOIN
-          WRITE(FID,*) MESH2D%M%D%R(I)
-        ENDDO
+        IF(NCSIZE.LE.1) THEN
+          FID = T3D_FILES(T3DRF1)%LU
+          DO I=1,MESH2D%NPOIN
+            WRITE(FID,*) MESH2D%M%D%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 !
  1001 FORMAT((A,I3,A,F6.2,A))
