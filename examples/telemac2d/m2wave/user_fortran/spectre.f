@@ -143,7 +143,11 @@
 ! OUTPUTS THE AMPLITUDES AND PHASES AT EACH POINT OF INTEREST
 !
       IF(LT.EQ.NIT) THEN
-        ID = T2D_FILES(T2DRF1)%LU
+        IF(IPID.EQ.0) THEN
+          ID = T2D_FILES(T2DRF1)%LU
+        ELSE
+          ID = 0
+        ENDIF
         WRITE(LU,*) 'my ID ==',ID
         DO I = 1, NPERIAF
           IF(NPTS.GT.0) THEN
@@ -152,10 +156,15 @@
             WRITE(LU,*) ' '
             WRITE(LU,*) 'ANALYSE OF PERIOD ', PERIAF(I), ' S :'
             WRITE(LU,*) 'MY ID',ID
-            WRITE(ID,*) 'ANALYSE OF PERIOD ', PERIAF(I), ' S :'
+            IF(IPID.EQ.0) THEN
+              WRITE(ID,*) 'ANALYSE OF PERIOD ', PERIAF(I), ' S :'
+            ENDIF
             WRITE(LU,*) ' '
             WRITE(LU,90) 'NOM DE POINT', 'AMPLITUDE', 'PHASE'
-            WRITE(ID,90) 'NOM DE POINT', 'AMPLITUDE', 'PHASE'
+
+            IF(IPID.EQ.0) THEN
+              WRITE(ID,90) 'NOM DE POINT', 'AMPLITUDE', 'PHASE'
+            ENDIF
             WRITE(LU,*) ' '
             DO J = 1, NPTS
 !             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
@@ -170,7 +179,10 @@
                 TMP1 = P_MIN(A)+P_MAX(A)
                 TMP2 = P_MIN(B)+P_MAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-                WRITE(ID,100) NAME_PTS(J),TMP1, TMP2
+
+                IF(IPID.EQ.0) THEN
+                  WRITE(ID,100) NAME_PTS(J),TMP1, TMP2
+                ENDIF
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),
