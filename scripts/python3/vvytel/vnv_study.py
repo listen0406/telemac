@@ -134,7 +134,10 @@ class AbstractVnvStudy(ABC):
 
         del local_study
 
-        self.studies[name] = Study(vnv_steering_file, module, '')
+        working_dir = ''
+        if module != 'mascaret':
+            working_dir = path.join(vnv_working_dir, 'tmp_'+name)
+        self.studies[name] = Study(vnv_steering_file, module, working_dir)
         if cas is not None:
             remove(tmp_steering_file)
 
@@ -159,9 +162,6 @@ class AbstractVnvStudy(ABC):
         #TODO: Add a silent option to the run of a case (at least for the
         # listing of telemac)
         vnv_working_dir = self.build_vnv_working_dir(name)
-
-        if study.code_name != 'mascaret':
-            study.working_dir = path.join(vnv_working_dir, 'tmp_'+name)
 
         chdir(vnv_working_dir)
         # Checking if the case is up to date then doing nothing
