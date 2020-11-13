@@ -23,12 +23,14 @@ class VnvStudy(AbstractVnvStudy):
 
         # Mascaret api run of Test1
         self.add_command('vnv_mascaret',
-                         'python3 mascaret.py')
+                         'python3 mascaret.py',
+                         hpc=True)
 
 
         # Mascaret api run of Test_Tracer
         self.add_command('vnv_mascaret_tracer',
-                         'python3 mascaret_tracer.py')
+                         'python3 mascaret_tracer.py',
+                         hpc=True)
 
 
 
