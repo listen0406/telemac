@@ -415,7 +415,7 @@ class MascaretFileParent:
         @return (numpy.array)
         """
 
-        if self.fformat is not 'ptravers':
+        if self.fformat != 'ptravers':
             self.error("The method get_values_at_section is not possible\
                         with the kind of file loaded"
                        " (only for ptravers which stores section variables)")
