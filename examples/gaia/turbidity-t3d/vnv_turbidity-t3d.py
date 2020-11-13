@@ -13,7 +13,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 3
+        self.rank = 5
         self.tags = ['telemac3d', 'gaia']
 
     def _pre(self):
