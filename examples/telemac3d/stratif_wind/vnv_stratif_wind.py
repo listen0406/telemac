@@ -133,8 +133,11 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    vectors=True,
                    vectors_scale=0.02,
+                   var_type='vector_3d',
 #                   grid_resolution=[80, 80],
                    x_label='$x$ (m)', y_label='$z$ (m)',
                    cbar_label='Scalar velocity (m/s)',
                    fig_size=(12, 4),
                    fig_name='img/res_velocity_vectors_section')
+
+        res.close()
