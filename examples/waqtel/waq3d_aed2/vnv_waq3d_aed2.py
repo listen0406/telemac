@@ -137,3 +137,5 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='CAR_ch4 (mmol/m$^3$)',
                    fig_size=(5, 12.5),
                    fig_name='img/res_ch4')
+
+        res.close()
