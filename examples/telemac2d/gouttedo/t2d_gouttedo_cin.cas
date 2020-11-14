@@ -33,4 +33,4 @@ INITIAL CONDITIONS : 'PARTICULAR'
 /TYPE OF ADVECTION   : 2;5
 /----------------------------------------------------------------------
 NUMBER OF TRACERS : 1
-NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
+NAMES OF TRACERS : 'TRACER 1        NO UNIT'

@@ -7,13 +7,16 @@ BOUNDARY CONDITIONS FILE        = geo-balzano.cli
 FORTRAN FILE                    = 'user_fortran'
 RESULTS FILE                    = r2d_balzano-waf.slf
 FORMATTED RESULTS FILE          = rfo_balzano-waf.txt
+FORMATTED RESULTS FILE 1        = 'energy_balance-waf.txt'
+FORMATTED RESULTS FILE 2        = 'mass_balance-waf.txt'
+FORMATTED RESULTS FILE 3        = 'mass_matrix-waf.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
 TITLE                           = 'TELEMAC 2D : BOLZANO'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,M,W'   
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,M,W'
 TIME STEP                       = 5
 DESIRED COURANT NUMBER          = 0.9
 VARIABLE TIME-STEP              : YES

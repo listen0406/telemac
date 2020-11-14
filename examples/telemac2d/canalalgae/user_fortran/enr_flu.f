@@ -2,6 +2,7 @@
 !**********************************************************************
 ! DECLARATION OF VARIABLES USED TO RECORD THE FLOW
 !**********************************************************************
+      USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES, T2DRFO
       INTEGER         ,PARAMETER      :: NY_PR=101
       INTEGER         ,PARAMETER      :: NX_PR=7
       DOUBLE PRECISION                :: X_PROF(NX_PR,NY_PR)
@@ -203,12 +204,11 @@
 ! WRITE THE RESULT FILE
 !-----------------------------------------------------------------------
       IF(LT.GT.0.AND.IPID.EQ.0)THEN
-        CALL GET_FREE_ID(ID_3)
-        OPEN(ID_3,FILE='../profils_cour_tel.txt')
+        ID_3 = T2D_FILES(T2DRFO)%LU
 ! WRITE THE HEADER
-        WRITE(ID_3,*) '# canal_chatou.f'
-        WRITE(ID_3,*) '# k=10*k'
-        WRITE(ID_3,*) '# eps=25*eps'
+        WRITE(ID_3,'(A)') '# canal_chatou.f'
+        WRITE(ID_3,'(A)') '# k=10*k'
+        WRITE(ID_3,'(A)') '# eps=25*eps'
  21     FORMAT(A,I1,A,1X)
         DO IX=1,NX_PR
           WRITE(ID_3,21,ADVANCE='NO') 'u_plus_x_',IX,'_tel'
@@ -229,7 +229,6 @@
           END DO
           WRITE(ID_3,'(1X)')
         END DO
-        CLOSE(ID_3)
       END IF
 !
       RETURN

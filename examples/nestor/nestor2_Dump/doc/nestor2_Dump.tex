@@ -12,11 +12,11 @@ dumping of supply material\\
 Details about:
 \begin{itemize}
 \item{\texttt{ActionType = Dump\_by\_time}}
-\item{Convention for the supply material \texttt{GrainClass~~~}} \,see chpt.\,\ref{subsec:E1SuppMat} (page \pageref{txt:SupplyMaterial})
+\item{Convention for the supply material \texttt{GrainClass~~~}} \,see chpt.\,\ref{ssec:E1SuppMat} (page \pageref{txt:SupplyMaterial})
 %\item{\texttt{DumpPlanar~=~TRUE/FALSE~~~}} for more details see page \pageref{txt:DumpPlanar}
 %\item{\texttt{ReferenceLevel~=~SECTIONS~}} for more details see page \pageref{txt:Reflevel}
-\item{\texttt{DumpPlanar~=~TRUE/FALSE~~~}} for more details see chpt.\,\ref{subsec:DumpPlanar} (page \pageref{txt:DumpPlanar})
-\item{\texttt{ReferenceLevel~=~SECTIONS~}} for more details see chpt.\,\ref{subsec:E4RefLev} (page \pageref{txt:Reflevel})
+\item{\texttt{DumpPlanar~=~TRUE/FALSE~~~}} for more details see chpt.\,\ref{ssec:DumpPlanar} (page \pageref{txt:DumpPlanar})
+\item{\texttt{ReferenceLevel~=~SECTIONS~}} for more details see chpt.\,\ref{ssec:E4RefLev} (page \pageref{txt:Reflevel})
 \end{itemize}
 
 
@@ -59,7 +59,7 @@ Over a time period of 120\,s 586.5 m$^3$ supply material will be dumped in the p
 \texttt{~401\_hollow1\_1173m**2~}. Due to the setting \texttt{~DumpPlanar~=~FALSE~} all the nodes
 in the area will elevate about the same value (fig.\,\ref{E4PlanF}); In this case about 0.5 m.
 The composition of the supply material is defined through the multiple use of the keyword \texttt{GrainClass}
-(convention for supply material: chpt.\,\ref{subsec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}).\\
+(convention for supply material: chpt.\,\ref{ssec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}).\\
 Here the supply material is composed of the two finest and the most coarse fraction of the bed sediment.
 Because the 3rd grain class is not part of the supply material it is set to 0.\\
 
@@ -94,7 +94,7 @@ Action-2: \hspace*{5mm} Most of the settings are the same as in Action-1 except 
 \hspace*{5mm}\texttt{ReferenceLevel~=~SECTIONS}\\
 \hspace*{5mm}\texttt{FieldDump~~~~~~=~402\_hollow1\_1173m**2}\\
 As in Action-1 586.5\,m$^3$ supply material will be dumped over a time period of 120 s but here in the polygon
-named \texttt{402\_hollow2\_1173m**2} .
+named \texttt{402\_hollow2\_1173m**2}.
 While \texttt{~DumpPlanar~=~TRUE~} the hollow will be filled up, starting from the deepest points in
 the area until the entire supply material is used (fig.\,\ref{E4PlanT}).
 Thus not all nodes of the dumping field will be changed.
@@ -188,5 +188,3 @@ Figure~\ref{E2result3D} shows the evolution after 0\,s and 150\,s as 3D view.
 \includegraphics[scale=0.14]{img/result150_zoom3D.png}
 \caption{Simulated evolution after 0\,s and 150\,s.}\label{E2result3D}
 \end{figure}
-
-

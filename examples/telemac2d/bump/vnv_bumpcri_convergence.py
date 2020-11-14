@@ -2,6 +2,7 @@
 """
 Validation script for bumpcri
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -32,6 +33,11 @@ class VnvStudy(AbstractVnvStudy):
             flow='cri', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
         self.sol()
+        self.sol_file = "ANALYTIC_SOL_CONVERGENCE.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
         # Duration:
         self.duration = 120.
@@ -63,6 +69,7 @@ class VnvStudy(AbstractVnvStudy):
 
     def set_bumpcri_values(self, cas, scheme):
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
+        cas.set("FORMATTED DATA FILE 1", self.sol_file)
         cas.remove('PRESCRIBED ELEVATIONS')
         if scheme == 'CHARAC':
             cas.set('TYPE OF ADVECTION', [1, 5])
@@ -190,11 +197,6 @@ class VnvStudy(AbstractVnvStudy):
 
             del cas
 
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -209,7 +211,7 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.tri as mtri
         from scipy.interpolate import interp1d
         from os import path
-        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d, \
+        from postel.plot_vnv import vnv_plot2d, \
                 vnv_plotbar, vnv_plot1d_convergence
         from vvytel.vnv_tools import compute_norm, compute_diff
         from data_manip.computation.volume import compute_fv_cell_area
@@ -322,8 +324,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Get mass matrix at final time from file
                             name = res_labels[j].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
                             # Compute diff
                             U_diff = compute_diff(U, U_ref, relative=False)
@@ -512,8 +513,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Mass matrix of fine mesh
                             name_fine = res_labels[-1].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name_fine), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name_fine+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
 
                             # Compute diff

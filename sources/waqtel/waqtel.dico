@@ -2147,7 +2147,7 @@ RUBRIQUE =
 'PARAMETRES QE';'DEGRADATION';''
 RUBRIQUE1 =
 'WAQ PARAMETERS';'DEGRADATION';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
 correspondance avec \telkey{NOMS DES TRACEURS} et l''aide du mot cle

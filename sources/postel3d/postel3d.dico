@@ -22,10 +22,10 @@
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
 /
-/ INTEGER INDEX USED: 1-6 OUT OF   6
+/ INTEGER INDEX USED: 1-6,49 OUT OF   7
 / REAL INDEX USED: 1-20 OUT OF  20
 / LOGICAL INDEX USED:  OUT OF   0
-/ STRING INDEX USED: 1-5,12-12,14-21,55-57,99-100 OUT OF  19
+/ STRING INDEX USED: 1-5,16-16,18-21,100 OUT OF  11
 /
 ////////////////////////////////////////////////////////////////////////
 /// 1-GENERAL

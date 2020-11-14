@@ -2,7 +2,7 @@
                     SUBROUTINE CORRECTION_DEPTH_2D
 !                   ******************************
 !
-     &(GLOSEG,DIMGLO,YAFLODEL,YASMH,YAFLULIM,YAFLULIMEBE)
+     &(GLOSEG,DIMGLO,YASMH)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P3
@@ -69,9 +69,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
-!| YAFLODEL       |<--| IF YES, FLODEL HAS BEEN COMPUTED
-!| YAFLULIM       |<->| IF YES, FLULIM WILL BE APPLIED TO SEGMENT FLUXES
-!|                |   | WHEN CALLING CVDFTR
 !| YASMH          |-->| THE RIGHT-HAND SIDE SMH HAS TO BE TAKEN
 !|                |   | INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,7 +87,6 @@
       INTEGER, INTENT(IN)    :: DIMGLO
       INTEGER, INTENT(IN)    :: GLOSEG(DIMGLO,2)
       LOGICAL, INTENT(IN)    :: YASMH
-      LOGICAL, INTENT(INOUT) :: YAFLULIM,YAFLODEL,YAFLULIMEBE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

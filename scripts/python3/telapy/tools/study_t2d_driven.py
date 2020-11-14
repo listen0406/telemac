@@ -381,7 +381,7 @@ class Telemac2DStudy(object):
         ax.set_ylabel('Y (m)')
 
         fig.savefig(filename, bbox_inches='tight')
-        plt.close(fig)
+        plt.close('all')
         del results
 
         # Back to caller directory

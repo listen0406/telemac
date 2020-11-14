@@ -115,6 +115,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'FOND',
                 res_vnv_1_wacgeo,
+                legend_labels="bottom",
                 poly=[[0, 6], [25, 6]],
                 record=-1,
                 fig_size=(12, 7),

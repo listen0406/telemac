@@ -64,7 +64,7 @@ class VnvStudy(AbstractVnvStudy):
         os.chdir(working)
 
         # Read output text file
-        out_file = 'polygon_particles.txt'
+        out_file = self.get_study_file('vnv_1:T2DRFO')
         f_out = open(out_file, 'r')
         lines_out = f_out.readlines()
         lines_out = lines_out[2:]

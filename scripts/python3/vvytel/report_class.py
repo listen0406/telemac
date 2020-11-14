@@ -101,7 +101,8 @@ def plot_bar_report_time(data, title, fig_name=''):
         plt.savefig(fig_name)
     else:
         plt.show()
-    plt.clf()
+
+    plt.close('all')
 
 def get_report_path(report_name, type_valid):
     """

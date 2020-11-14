@@ -72,7 +72,7 @@
         ALLOCATE( F%km( F%nNodes ), stat=status)
         F%km(:) = -1234.5D0
 !
-        CALL Set_by_Profiles_Values_for( "refZ", "km", F, A )     !> the result is F%refZ(:) and F%km(:)
+        CALL Set_by_Profiles_Values_for( "refZ", "km", F )     !> the result is F%refZ(:) and F%km(:)
 !
         IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN    !> overwrite F%refZ(:)
           CALL Set_RefLevel_by_Waterlevel( F, A, m)

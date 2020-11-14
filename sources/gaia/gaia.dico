@@ -24,14 +24,10 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/  - INTEGER (ENTIER):
-/       2-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  43
-/  - REAL (REEL):
-/       3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
-/  - LOGICAL (LOGIQUE):
-/       1-4,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  25
-/  - CHARACTER (CARACTERE):
-/       1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
+/ INTEGER INDEX USED: 2-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  43
+/ REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
+/ LOGICAL INDEX USED: 1-4,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  25
+/ STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
 /
 /-----------------------------------------------------------------------
 ////////////////////////////////////////////////////////////////////////
@@ -462,6 +458,8 @@ TAILLE = 2
 MNEMO = 'AC'
 DEFAUT = -9.;-9.
 DEFAUT1 = -9.;-9.
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'BEDLOAD';''
 RUBRIQUE1 =
@@ -862,12 +860,11 @@ CHOIX =
 'KS="coefficient de frottement (m)"';
 'TOB="frottement moyen (N/m2)"';
 'THETAW="angle entre la houle et l axe Oy (deg)"';
-'1Ai="fraction de sediment de la classe i dans la premiere couche"';
-'2Ai="fraction de sediment de la classe i dans la deuxieme couche"';
+'kAi="fraction de sediment non cohesif de la classe i, couche k"';
 'QSi="debit solide pour la classe i"';
 'CSi="concentration pour la classe i"';
-'*ES = "thicknes of bed layer i"';
-'*CONC= "concentration of bed layer i "';
+'kES="thicknes of bed layer k"';
+'kCONC="concentration of bed layer k"';
 'A="variable supplementaire A"';
 'G="variable supplementaire G"';
 'L="variable supplementaire L"';
@@ -893,11 +890,10 @@ CHOIX1 =
 'THETAW="wave angle with axis Oy (deg)"';
 'W="wave height"';
 'X="wave period"';
-'1Ai="fraction of sediment of class i in the first layer"';
-'2Ai="fraction of sediment of class i in the second layer"';
+'kAi="fraction of non cohesive sediment of class i, in k layer"';
 'QSi="bed load transport rate of sediment of class i"';
-'*ES = "thicknes of bed layer i"';
-'*CONC= "concentration of bed layer i "';
+'kES="thicknes of bed layer k"';
+'kCONC="concentration of bed layer k"';
 'CSi="concentration for class i"';
 'A="supplementary variable A"';
 'G="supplementary variable G"';
@@ -1125,7 +1121,7 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = ''
 APPARENCE =
-'LISTE IS FICHIER'
+'FILE_OR_FOLDER'
 RUBRIQUE =
 'FICHIERS DONNEES';'';''
 RUBRIQUE1 =
@@ -1384,7 +1380,7 @@ NOM = 'VARIABLES POUR LES SORTIES GRAPHIQUES'
 NOM1 = 'VARIABLES FOR GRAPHIC PRINTOUTS'
 TYPE = STRING
 INDEX = 2
-TAILLE = 7
+TAILLE = 1
 DEFAUT = 'U;V;H;S;B;R;E'
 DEFAUT1 = 'U;V;H;S;B;R;E'
 MNEMO = 'SORTIS'
@@ -1410,16 +1406,13 @@ CHOIX =
 'MU="Coefficient de correction pour frottement de peau"';
 'D50="Diametre moyen du sediment"';
 'UWB="wave orbital velocity (m/s)"';
-'1Ai="fraction de sediment non cohesif de la classe i, 1ere couche"';
-'2Ai="fraction de sediment non cohesif de la classe i, 2eme couche"';
 'kAi="fraction de sediment non cohesif de la classe i, couche k"';
 'QSi="debit solide pour la classe i"';
 'CSi="concentration massique pour la classe i"';
-'C2DSi="concentration massique pour la classe i pour les sortie 2D
-(que pour simulation 3D)"';
-'SVX="viscosites pour les sediments suivant l axe des x (m2/s) - 3D"';
-'SVY="viscosites pour les sediments suivant l axe des y (m2/s) - 3D"';
-'SVZ="viscosites pour les sediments suivant l axe des z (m2/s) - 3D"';
+'C2DSi="concentration massique pour la classe i pour les sortie 2D"';
+'SVXi="viscosites pour les sediments suivant l axe des x (m2/s) - 3D"';
+'SVYi="viscosites pour les sediments suivant l axe des y (m2/s) - 3D"';
+'SVZi="viscosites pour les sediments suivant l axe des z (m2/s) - 3D"';
 'QSBL="taux de transport par charriage"';
 'QSBLX="taux de transport par charriage selon l axe des x"';
 'QSBLY="taux de transport par charriage selon l axe des y"';
@@ -1430,15 +1423,9 @@ CHOIX =
 'G="variable supplementaire G"';
 'L="variable supplementaire L"';
 'O="variable supplementaire O"';
-'1Ri="fraction de sediment cohesif de la classe i, 1ere couche"';
-'2Ri="fraction de sediment cohesif de la classe i, 2eme couche"';
 'kRi="fraction de sediment cohesif of classe i, couche k"';
 'kXKV="porosite de la couche k"';
-'1Si="masse de sediment non cohesif de la classe i, 1ere couche"';
-'2Si="masse de sediment non cohesif de la classe i, 2eme couche"';
 'kSi="masse de sediment non cohesif of classe i, couche k"';
-'1Mi="masse de sediment cohesif de la classe i, 1ere couche"';
-'2Mi="masse de sediment cohesif de la classe i, 2eme couche"';
 'kMi="masse de sediment cohesif of classe i, couche k"';
 'ZRL="reference level for Nestor"'
 CHOIX1 =
@@ -1463,16 +1450,13 @@ CHOIX1 =
 'MU="Skin friction correction factor"';
 'D50="Mean grain diameter"';
 'UWB="wave orbital velocity (m/s)"';
-'1Ai="fraction of non cohesive sediment of class i, in 1st layer"';
-'2Ai="fraction of non cohesive sediment of class i, in 2nd layer"';
 'kAi="fraction of non cohesive sediment of class i, in k layer"';
 'QSi="solid transport load of class i"';
 'CSi="mass concentration of class i"';
-'C2DSi="mass concentration of class i for 2D graphic printouts
-(only for 3D simulations)"';
-'SVX="sediment viscosity along x axis (m2/s) - only 3D"';
-'SVY="sediment viscosity along y axis (m2/s) - only 3D"';
-'SVZ="sediment viscosity along z axis (m2/s) - only 3D"';
+'C2DSi="mass concentration of class i for 2D graphic printouts"';
+'SVXi="sediment viscosity along x axis (m2/s) - only 3D"';
+'SVYi="sediment viscosity along y axis (m2/s) - only 3D"';
+'SVZi="sediment viscosity along z axis (m2/s) - only 3D"';
 'QSBL="bed load transport rate (kg/(m*s))"';
 'QSBLX="bed load transport rate x axis"';
 'QSBLY="bed load transport rate y axis"';
@@ -1484,15 +1468,9 @@ CHOIX1 =
 'G="supplementary variable G"';
 'L="supplementary variable L"';
 'O="supplementary variable O"';
-'1Ri="fraction of cohesive sediment of class i, in 1st layer"';
-'2Ri="fraction of cohesive sediment of class i, in 2nd layer"';
 'kRi="fraction of cohesive sediment of class i, in k layer"';
 'kXKV="porosity of k layer"';
-'1Si="mass of non cohesive sediment of class i, in 1st layer"';
-'2Si="mass of non cohesive sediment of class i, in 2nd layer"';
 'kSi="mass of non cohesive sediment of class i, in k layer"';
-'1Mi="mass of cohesive sediment of class i, in 1st layer"';
-'2Mi="mass of cohesive sediment of class i, in 2nd layer"';
 'kMi="mass of cohesive sediment of class i, in k layer"';
 'ZRL="reference level for Nestor"'
 APPARENCE =
@@ -1613,6 +1591,8 @@ TYPE = REAL
 INDEX = 8
 TAILLE = 2
 MNEMO = 'RATIO\_DEBIMP'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'NON COHESIF';'BEDLOAD';'CONDITIONS AUX LIMITES'
 RUBRIQUE1 =
@@ -1737,7 +1717,7 @@ RUBRIQUE =
 'CONDITIONS AUX LIMITES';'PARAMETRAGE';'SUSPENSION'
 RUBRIQUE1 =
 'BOUNDARY CONDITIONS';'SETTING';'SUSPENSION'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Valeurs des sediments en suspension a chacune des sources.
 toutes les sources pour le premier sediment
@@ -1761,7 +1741,7 @@ NOM = 'SCHEMA POUR LA CONVECTION DES SEDIMENTS EN SUSPENSION'
 NOM1 = 'SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS'
 TYPE = INTEGER
 INDEX = 8
-TAILLE = 1
+TAILLE = 2
 DEFAUT = 5
 DEFAUT1 = 5
 MNEMO = 'SCHADVSED'
@@ -1772,7 +1752,7 @@ CHOIX =
 '3="EXPLICITE LEO POSTMA"';
 '4="EXPLICITE + MURD SCHEMA N"';
 '5="EXPLICITE + MURD SCHEMA PSI"';
-'13="SCHEMA N POUR BANCS DECOUVRANTS"';
+'13="SCHEMA N POUR BANCS DECOUVRANTS LP"';
 '14="SCHEMA N POUR BANCS DECOUVRANTS"';
 '15="SCHEMA ERIA - UNIQUEMENT 2D"'
 CHOIX1 =
@@ -1782,9 +1762,11 @@ CHOIX1 =
 '3="EXPLICIT LEO POSTMA"';
 '4="EXPLICIT + MURD SCHEME N"';
 '5="EXPLICIT + MURD SCHEME PSI"';
-'13="N-SCHEME FOR TIDAL FLATS"';
+'13="N-SCHEME FOR TIDAL FLATS LP"';
 '14="N-SCHEME FOR TIDAL FLATS"';
 '15="ERIA SCHEME - ONLY IN 2D"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO CONVECTION';'SUSPENSION'
 RUBRIQUE1 =
@@ -1803,10 +1785,12 @@ NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES SEDIMENTS EN SUSPENSION'
 NOM1 = 'SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS'
 TYPE = INTEGER
 INDEX = 9
-TAILLE = 1
-DEFAUT = 4
-DEFAUT1 = 4
+TAILLE = 2
+DEFAUT = 4;4
+DEFAUT1 = 4;4
 MNEMO = 'OPTADV\_SED'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'INFO CONVECTION';'SUSPENSION'
 RUBRIQUE1 =
@@ -1892,6 +1876,8 @@ CHOIX1 =
 '6="cgstab"';
 '7="gmres"';
 '8="direct solver"'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'SOLVEUR';'SUSPENSION'
 RUBRIQUE1 =
@@ -2552,6 +2538,8 @@ TAILLE = 2
 DEFAUT = 2650.;2650.
 DEFAUT1 = 2650.;2650.
 MNEMO = 'XMVS0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'PHYSIQUE';'';''
 RUBRIQUE1 =
@@ -2570,6 +2558,8 @@ TAILLE = 2
 DEFAUT = 0.4;0.4
 DEFAUT1 = 0.4;0.4
 MNEMO = 'XKV0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'NON COHESIF';'';''
 RUBRIQUE1 =
@@ -2632,6 +2622,8 @@ TAILLE = 2
 MNEMO = 'XWC0'
 DEFAUT = -9.;-9.
 DEFAUT1 = -9;-9.
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'SUSPENSION';''
 RUBRIQUE1 =
@@ -2780,6 +2772,8 @@ TAILLE = 2
 DEFAUT = 1000.;1000.
 DEFAUT1 = 1000.;1000.
 MNEMO = 'TOCD\_MUD0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF';'SUSPENSION';''
 RUBRIQUE1 =
@@ -2800,6 +2794,8 @@ TAILLE = 2
 DEFAUT = 1.E-3;1.E-3
 DEFAUT1 =1.E-3;1.E-3
 MNEMO = 'PARTHENIADES0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF';'SUSPENSION';''
 RUBRIQUE1 =
@@ -2908,6 +2904,8 @@ TAILLE = 2
 DEFAUT = .01;.01
 DEFAUT1 = .01;.01
 MNEMO = 'DCLA'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'GRANULOMETRIE';''
 RUBRIQUE1 =
@@ -2925,6 +2923,8 @@ INDEX = 7
 TAILLE = 2
 DEFAUT = 1.;1.
 DEFAUT1 = 1.;1.
+APPARENCE =
+'DYNLIST'
 MNEMO = 'HIDI'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'GRANULOMETRIE';''
@@ -2945,6 +2945,8 @@ TAILLE = 2
 DEFAUT = 1.;0.
 DEFAUT1 = 1.;0.
 MNEMO = 'AVA0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'GRANULOMETRIE';''
 RUBRIQUE1 =
@@ -3033,6 +3035,8 @@ TYPE = REAL
 INDEX = 42
 TAILLE = 2
 MNEMO = 'SED\_THICK'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'GRANULOMETRIE';''
 RUBRIQUE1 =
@@ -3047,7 +3051,7 @@ NOM = 'DIAMETRE D90 POUR UNE SEULE CLASSE DE SABLE'
 NOM1 = 'D90 SAND DIAMETER FOR ONLY ONE CLASS'
 TYPE = REAL
 INDEX = 28
-TAILLE = 2
+TAILLE = 1
 DEFAUT = .01
 DEFAUT1 = .01
 MNEMO = 'D90'
@@ -3555,6 +3559,8 @@ TYPE = STRING
 INDEX = 59
 TAILLE = 2
 MNEMO = 'TYPE\_SED'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF ET NON COHESIF';'GRANULOMETRIE';''
 RUBRIQUE1 =
@@ -3600,6 +3606,8 @@ TYPE = REAL
 INDEX = 33
 TAILLE = 2
 MNEMO = 'TRANS\_MASS0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF';'TASSEMENT';''
 RUBRIQUE1 =
@@ -3618,6 +3626,8 @@ TYPE = REAL
 INDEX = 32
 TAILLE = 2
 MNEMO = 'CONC\_MUD0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'COHESIF';'STRUCTURE DU LIT';'INITIALISATION'
 RUBRIQUE1 =
@@ -3639,6 +3649,8 @@ INDEX = 34
 TAILLE = 2
 DEFAUT = 0.5;1.
 DEFAUT1 = 0.5;1.
+APPARENCE =
+'DYNLIST'
 MNEMO = 'TOCE\_MUD0'
 RUBRIQUE =
 'COHESIF';'INITIALISATION';'SUSPENSION'
@@ -3725,10 +3737,12 @@ NOM = 'C-VSM PRINTOUT SELECTION'
 NOM1 = 'C-VSM PRINTOUT SELECTION'
 TYPE = STRING
 INDEX = 60
-TAILLE = 13
+TAILLE = 1
 DEFAUT = '0;0;0;0;0;0;0;0;0;0;0;0;0'
 DEFAUT1 = '0;0;0;0;0;0;0;0;0;0;0;0;0'
 MNEMO = 'CVSMOUTPUT'
+APPARENCE=
+'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'C-VSM';''
 RUBRIQUE1 =

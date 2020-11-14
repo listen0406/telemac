@@ -551,7 +551,7 @@ class VnvStudy(AbstractVnvStudy):
            fig.tight_layout()
            print(" "*8+"~> Plotting "+figName)
            plt.savefig(figName,format='png',dpi=400)
-           plt.clf()
+           plt.close('all')
 
         VolTime([RFO1,RFO2,RFO3,RFO4], ['MURD P2', 'CHAR P2','MURD P6','FINE P2'],'img/VolTime.png')
 
@@ -634,6 +634,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = 'img/WD{}_MURD_P2'.format(record*200)
             print(" "*8+"~> Plotting "+fig_name)
             plt.savefig(fig_name)
+            plt.close('all')
 
         for res, name in [(res_vnv_3_t3dhyd, 'CHAR_P2'),
                           (res_vnv_5_t3dhyd, 'MURD_P6'),
@@ -659,6 +660,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name = 'img/WD400_{}'.format(name)
             print(" "*8+"~> Plotting "+fig_name)
             plt.savefig(fig_name)
+            plt.close('all')
 
 
         res_vnv_1_t3dhyd.close()

@@ -28,7 +28,7 @@
                         SUBROUTINE MESURES_ALG
 !                       **********************
 !
-     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID)
+     &(NP_TOT,N_A,X_A,Y_A,TAG,LT,DT,DTREAL,NCSIZE,IPID,POLY_ID)
 !
 !***********************************************************************
 !
@@ -52,6 +52,7 @@
 !
 !
       USE BIEF, ONLY : INPOLY
+      USE INTERFACE_PARALLEL, ONLY : P_SUM, P_MAX
       IMPLICIT NONE
 ! INPUT VARIABLES
       INTEGER         ,INTENT(IN)     :: NP_TOT,N_A,NCSIZE,IPID
@@ -61,6 +62,7 @@
       INTEGER         ,INTENT(IN)     :: LT
       DOUBLE PRECISION,INTENT(IN)     :: DT
       DOUBLE PRECISION,INTENT(IN)     :: DTREAL
+      INTEGER, INTENT(IN)             :: POLY_ID
 ! VARIABLES FOR LOOPS
       INTEGER                         :: I_A
       INTEGER                         :: I_Q
@@ -71,10 +73,6 @@
       INTEGER:: N_2_W
       INTEGER:: N_3_W
       INTEGER:: N_4_W
-! VARIABLES USED IN PARALLEL
-      INTEGER  P_ISUM,P_IMAX
-      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
-      EXTERNAL P_ISUM,P_IMAX,P_DSUM,P_DMIN,P_DMAX
 !
 !-----------------------------------------------------------------------
 ! DEFINE THE QUARTERS
@@ -207,10 +205,9 @@
 !
         F_MES_ALG='../polygon_particles.txt'
         IF(IPID.EQ.0)THEN
-          OPEN(9994,FILE=F_MES_ALG)
-          WRITE(9994,*)
+          WRITE(POLY_ID,'(A)')
      &    'Number of un-mobilised particles in polygon areas'
-          WRITE(9994,*)
+          WRITE(POLY_ID, '(A)')
      &    'Time, Area 1, Area 2, Area 3'
         ENDIF
 !
@@ -268,11 +265,11 @@
 !
         IF(NCSIZE.GT.0)THEN
           DO I_A=1,NP_TOT
-            PRESENCE(I_A,1)=P_IMAX(PRESENCE(I_A,1))
-            PRESENCE(I_A,2)=P_IMAX(PRESENCE(I_A,2))
-            PRESENCE(I_A,3)=P_IMAX(PRESENCE(I_A,3))
-            X_INI(I_A)=P_DMAX(X_INI(I_A))
-            Y_INI(I_A)=P_DMAX(Y_INI(I_A))
+            PRESENCE(I_A,1)=P_MAX(PRESENCE(I_A,1))
+            PRESENCE(I_A,2)=P_MAX(PRESENCE(I_A,2))
+            PRESENCE(I_A,3)=P_MAX(PRESENCE(I_A,3))
+            X_INI(I_A)=P_MAX(X_INI(I_A))
+            Y_INI(I_A)=P_MAX(Y_INI(I_A))
           END DO
         END IF
 !
@@ -323,9 +320,9 @@
 !-----------------------------------------------------------------------
 ! IN PARALLEL
       IF(NCSIZE.GT.0)THEN
-        N_1_W=P_ISUM(N_1)
-        N_2_W=P_ISUM(N_2)
-        N_3_W=P_ISUM(N_3)
+        N_1_W=P_SUM(N_1)
+        N_2_W=P_SUM(N_2)
+        N_3_W=P_SUM(N_3)
       ELSE
         N_1_W=N_1
         N_2_W=N_2
@@ -338,7 +335,8 @@
 !
       IF(IPID.EQ.0)THEN
         IF (1*(LT/1).EQ.LT) THEN
-          WRITE(9994,*) LT*DT, N_1_W, N_2_W, N_3_W
+          WRITE(POLY_ID,'(1F10.2,1X,3(I0,1X))') LT*DT,
+     &           N_1_W, N_2_W, N_3_W
         ENDIF
       END IF
 !

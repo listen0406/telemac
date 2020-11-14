@@ -23,19 +23,34 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # thermal budget under icy conditions (serial)
+        # full thermal budget (serial)
         self.add_study('vnv_1',
                        'telemac2d',
                        't2d_thermic.cas')
 
 
-        # thermal budget under icy conditions (parallel)
+        # full thermal budget (parallel)
         cas = TelemacCas('t2d_thermic.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
                        'telemac2d',
                        't2d_thermic_par.cas',
+                       cas=cas)
+        del cas
+
+        # linear thermal budget (serial)
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_thermic_linear.cas')
+
+        # linear thermal budget (parallel)
+        cas = TelemacCas('t2d_thermic_linear.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_thermic_linear_par.cas',
                        cas=cas)
         del cas
 
@@ -86,6 +101,11 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
         res_ice_1 = TelemacFile(self.get_study_file('vnv_1:ICERES'))
 
+        res_vnv_3 = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
+        res_ice_3 = TelemacFile(self.get_study_file('vnv_3:ICERES'))
+
+        res_ice = [res_ice_1, res_ice_3]
+
         #======================================================================
         # DESCRIPTION PLOTS:
         #
@@ -104,29 +124,29 @@ class VnvStudy(AbstractVnvStudy):
         # OBSERVATION:
         #
         #Plotting thermal fluxes
-        phis = res_ice_1.get_timeseries_on_points('NET SOLRAD', [[0., 0.]])
-        phib = res_ice_1.get_timeseries_on_points('EFFECTIVE SOLRAD', [[0., 0.]])
-        phie = res_ice_1.get_timeseries_on_points('EVAPO HEAT FLUX', [[0., 0.]])
-        phih = res_ice_1.get_timeseries_on_points('CONDUC HEAT FLUX', [[0., 0.]])
-        phip = res_ice_1.get_timeseries_on_points('PRECIP HEAT FLUX', [[0., 0.]])
-        phit = phis + phib + phie + phih + phip
-        fig, ax = plt.subplots(1, 1, figsize=(10, 4))
-        datetimes = compute_datetimes(res_ice_1.times, initial_date=res_ice_1.datetime)
-        plot1d(ax, datetimes, phis[0, :], plot_label='$\phi_R$')
-        plot1d(ax, datetimes, phib[0, :], plot_label='$\phi_B$')
-        plot1d(ax, datetimes, phie[0, :], plot_label='$\phi_E$')
-        plot1d(ax, datetimes, phih[0, :], plot_label='$\phi_H$')
-        plot1d(ax, datetimes, phip[0, :], plot_label='$\phi_P$')
-        plot1d(ax, datetimes, phit[0, :], plot_label='$\phi$')
-        ax.set_xlabel('$t$ $(h)$')
-        ax.set_ylabel('$\phi$ $(W/m^2)$')
-        ax.xaxis.set_major_formatter(mdates.DateFormatter("%H"))
-        ax.legend()
-        print(" "*8+"~> Plotting img/thermal_fluxes")
-        plt.savefig('img/thermal_fluxes')
-        # Close figure:
-        fig.clf()
-        plt.close()
+        for idx, resi in enumerate(res_ice):
+            phis = resi.get_timeseries_on_points('NET SOLRAD', [[0., 0.]])
+            phib = resi.get_timeseries_on_points('EFFECTIVE SOLRAD', [[0., 0.]])
+            phie = resi.get_timeseries_on_points('EVAPO HEAT FLUX', [[0., 0.]])
+            phih = resi.get_timeseries_on_points('CONDUC HEAT FLUX', [[0., 0.]])
+            phip = resi.get_timeseries_on_points('PRECIP HEAT FLUX', [[0., 0.]])
+            phit = phis + phib + phie + phih + phip
+            fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+            datetimes = compute_datetimes(resi.times, initial_date=resi.datetime)
+            plot1d(ax, datetimes, phis[0, :], plot_label='$\phi_R$')
+            plot1d(ax, datetimes, phib[0, :], plot_label='$\phi_B$')
+            plot1d(ax, datetimes, phie[0, :], plot_label='$\phi_E$')
+            plot1d(ax, datetimes, phih[0, :], plot_label='$\phi_H$')
+            plot1d(ax, datetimes, phip[0, :], plot_label='$\phi_P$')
+            plot1d(ax, datetimes, phit[0, :], plot_label='$\phi$')
+            ax.set_xlabel('$t$ $(h)$')
+            ax.set_ylabel('$\phi$ $(W/m^2)$')
+            ax.xaxis.set_major_formatter(mdates.DateFormatter("%H"))
+            ax.legend()
+            print(" "*8+"~> Plotting img/thermal_fluxes")
+            plt.savefig('img/thermal_fluxes_{}'.format(idx))
+            # Close figure:
+            plt.close('all')
 
         #Plotting comparison with CRISSP2D
         exp = np.loadtxt('data/ref_crissp2d.prn')
@@ -143,8 +163,7 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/temperature")
         plt.savefig('img/temperature')
         # Close figure:
-        fig.clf()
-        plt.close()
+        plt.close('all')
 
         # Closing files
         geo.close()

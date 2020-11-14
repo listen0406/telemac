@@ -36,38 +36,34 @@
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: SUBX
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: EXACTH, EXACTU
       LOGICAL YESITIS
+      INTEGER FID
 !
 !-----------------------------------------------------------------------
 !
 !     TESTING IF ANALYTICAL SOLUTION FILE EXISTS
-      INQUIRE(FILE='../ANALYTIC_SOL.txt',EXIST=YESITIS)
-      IF(YESITIS) THEN
-        OPEN(20, FILE='../ANALYTIC_SOL.txt',ACTION='READ',IOSTAT=IERR)
-        IF (IERR/=0) THEN
-          WRITE(*, *) "UNABLE TO READ ANALYTIC SOLUTION FILE"
-          STOP
-        ENDIF
+      IF(T2D_FILES(T2DFO1)%NAME(1:1).NE.' ') THEN
+        WRITE(LU,*) 'READING ANALYTIC SOLUTION FROM FILE'
+        FID = T2D_FILES(T2DFO1)%LU
 !
 !       COMPUTING NUMBER OF LINES IN ANALYTIC SOLUTION FILE
         NA = 0
+        IERR = 0
         DO WHILE (IERR==0)
-          READ(20, '(A)', IOSTAT=IERR)
+          READ(FID, '(A)', IOSTAT=IERR)
           IF (IERR==0) THEN
             NA = NA + 1
           ENDIF
         ENDDO
-        CLOSE(20)
 !
         ALLOCATE(SUBX(NA))
         ALLOCATE(EXACTH(NA))
         ALLOCATE(EXACTU(NA))
 !
 !       READING ANALYTIC SOLUTION
-        OPEN(20, FILE='../ANALYTIC_SOL.txt',ACTION='READ',IOSTAT=IERR)
+        REWIND(FID)
         DO I=1,NA
-          READ(20, *) SUBX(I), EXACTH(I), EXACTU(I)
+          READ(FID, *) SUBX(I), EXACTH(I), EXACTU(I)
         ENDDO
-        CLOSE(20)
 !
 !       INITIALISATION OF H, U, V
         DO I=1,NA-1
@@ -89,6 +85,7 @@
         DEALLOCATE(EXACTH)
         DEALLOCATE(EXACTU)
       ELSE
+        WRITE(LU,*) 'NO ANALYTIC SOLUTION DEFAULT INIT'
         DO J=1,NPOIN
           H%R(J) = 1.D0-ZF%R(J)
         END DO

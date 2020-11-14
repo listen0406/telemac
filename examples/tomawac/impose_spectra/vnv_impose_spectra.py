@@ -378,7 +378,7 @@ class VnvStudy(AbstractVnvStudy):
 
             fig_name = 'img/{}'.format(var_name.lower().replace(' ', '_'))
             plt.savefig(fig_name)
-            plt.clf()
+            plt.close('all')
 
         ref_oce.close()
         ref_coa.close()

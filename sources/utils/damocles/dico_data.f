@@ -6,7 +6,7 @@
       ! brief Max size of aide
       INTEGER, PARAMETER :: AIDE_LEN = 2400
       ! brief Size for the CHOIX string
-      INTEGER, PARAMETER :: CHOIX_LEN = 2000
+      INTEGER, PARAMETER :: CHOIX_LEN = 2500
       ! brief Size for the DEFAUT string
       INTEGER, PARAMETER :: DEFAUT_LEN = 1400
       ! brief Size for the Condition string
@@ -22,7 +22,7 @@
       ! brief Maximum number of conditions
       INTEGER, PARAMETER :: MAXCOND = 9
       ! brief Maximum number of conditions
-      INTEGER, PARAMETER :: MAXENUM = 50
+      INTEGER, PARAMETER :: MAXENUM = 70
       ! brief type for a keyword
       TYPE KEYWORD
         ! param Name of the ley in French and English
@@ -266,6 +266,7 @@
                   WRITE(*,*) 'ERROR RUBRIQUE: ',
      &                        TRIM(MYDICO(IKEY)%RUBRIQUE(LNG,I))
                   WRITE(*,*) 'IS ALSO A KEYWORD PLEASE RENAME RUBRIQUE'
+                  CALL PLANTE(1)
                 ENDIF
               ENDIF
             ENDIF

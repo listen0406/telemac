@@ -15,7 +15,7 @@
 %x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 %x\\
 %****************************************************
-\subsection{Nestor in the steering files} \label{subsec:E1SteerF}
+\subsection{Nestor in the steering files} \label{ssec:E1SteerF}
 %
 %x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 %x\\
@@ -23,18 +23,22 @@
 \fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{Nestor settings in the \textsc{Sisyphe/Gaia/Telemac2d Steering File}:\\
   \\ \hspace*{3mm} \texttt{\small{NESTOR~~~~~~~~~~~~~~~~~~~~~~~~=~YES}}
-  \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~name of the action file}}
+  \\ \hspace*{3mm} \texttt{\small{NESTOR~ACTION~FILE~~~~~~~~~~~~=~name of the Action file}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~POLYGON~FILE~~~~~~~~~~~=~name of the polygon file}}
-  \\ \hspace*{3mm} \texttt{\small{NESTOR~SURFACE~REFERENCE~FILE~=~optional}}
+  \\ \hspace*{3mm} \texttt{\small{NESTOR~SURFACE~REFERENCE~FILE~=~name of the reference level file}}
   \\ \hspace*{3mm} \texttt{\small{NESTOR~RESTART~FILE~~~~~~~~~~~=~optional}}
   \\ \hspace*{3mm} \texttt{\small{ORIGINAL~DATE~OF~TIME~~~~~~~~~=~2000;01;01}}
   \\ \hspace*{3mm} \texttt{\small{ORIGINAL~HOUR~OF~TIME~~~~~~~~~=~0;0;0}}
 }}
-%x\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+\textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
+Because the reference level file contains the flow length coordinates which are attached to the sections (fig.\,\ref{E3grid}),
+the reference level file must exist, even if it is not adressed by an Action.
+The file must contain at least two sections which define an area that covers all polygons (fig.\,\ref{refl3D},\,\ref{geom2D}).
+The flow length coordinates are required to print the NodeInfo line (chpt.\,\ref{sssec:E1NodeInfo}\,/\,page\,\pageref{txt:E1XdigX})
 %x\\
 %x\\
 %****************************************************
-\subsection{General structure of the \textsc{Nestor Action File}} \label{subsec:E1GenActF}
+\subsection{General structure of the \textsc{Nestor Action File}} \label{ssec:E1GenActF}
 %
 \fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{General structure of the \textsc{Nestor Action File} ( = steering file for Nestor):\\
@@ -51,7 +55,7 @@
   \\ \hspace*{3mm} \texttt{\small{ENDACTION}}
   \\ \hspace*{3mm} \texttt{\small{ENDFILE}}\\
   \\Inside the block \texttt{\small{~ACTION - ENDACTION~}} all other keywords,
-    excluding \texttt{GrainClass} (chpt.\,\ref{subsec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}), may appear in any order.
+    excluding \texttt{GrainClass} (chpt.\,\ref{ssec:E1SuppMat}\,/\,page \pageref{txt:SupplyMaterial}), may appear in any order.
 }}
 
 
@@ -60,7 +64,7 @@
 
 %\newpage
 %****************************************************
-\subsection{About Nestor polygons}  \label{subsec:E1Poly}
+\subsection{About Nestor polygons}  \label{ssec:E1Poly}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 %x\\
@@ -92,23 +96,23 @@
            Example:\texttt{~123anyString}}\\
            Internally only the number is used to identify the polygon.
      \item{Multiple assignements are not allowed. That means a polygon may be assigned
-           only to one action. (The assignements are defined in the action file.)}
+           only to one Action. (The assignements are defined in the Action file.)}
   \end{itemize}
 }}
 \textcolor{white}{force a empty line by white lettering} \\    %----- white line-----
 \\
 
 %****************************************************
-\subsection{About supply material}  \label{subsec:E1SuppMat}
+\subsection{About supply material}  \label{ssec:E1SuppMat}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 \label{txt:SupplyMaterial}
 \fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{Convention for definition of the supply material:
   \begin{itemize}
-  \item{The sum of the fractions of the grain classes must be 1 .}
+  \item{The sum of the fractions of the grain classes must be 1.}
   \item{The number of the grain classes must be the same as set in the \textsc{Sisyphe/Gaia Steering File}.}
-  \item{The order of the grain classes must appear in the action block in the same order as
+  \item{The order of the grain classes must appear in the Action block in the same order as
         they are set in the \textsc{Sisyphe/Gaia Steering File}.}
   \end{itemize}
 }}
@@ -141,22 +145,42 @@
 
 \newpage
 %****************************************************
-\subsection{Information about Nestor in the Telemac listing file} \label{subsec:E1ListiF}
+\subsection{Information about Nestor in the Telemac listing file} \label{ssec:E1ListiF}
 %
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
 \fcolorbox{green}{yellow}{
   \parbox{1.0\linewidth}{In order to find specific Nestor information in the Telemac listing file about:
     \begin{itemize}
-    \item{which action was when active and what was going on, search for \texttt{~"\textbf{?>}"~} (see chpt.\,\ref{sec:E1Result}\,/\,page\,\pageref{txt:E1List})}
+    \item{which Action was when active and what was going on, search for \texttt{~"\textbf{?>}"~} (see below or chpt.\,\ref{sec:E1Result}\,/\,page\,\pageref{txt:E1List})}
     \item{what was the users mistake, search for \texttt{~"\textbf{?> error}"~} (see below)}
-    \item{the dredged volume, search for \texttt{~"\textbf{XdigX}"~} (see chpt.\,\ref{sec:E3Result}\,/\,page\,\pageref{txt:E3XdigX})}
+    \item{the dredged volume, search for \texttt{~"\textbf{XdigX}"~} (see chpt.\,\ref{sssec:E1NodeInfo})}
+    \item{the dumped volume, search for \texttt{~"\textbf{XdumX}"~}}
     \end{itemize}
+    \textbf{In case of parallel computation you have to search in the listing file of each partition ! }
  }}
 \textcolor{white}{force a empty line by white lettering}\\ %----- white line-----
-Excerpt from the Telemac listing file with information due to a user mistake:\\
+Excerpt from the telemac listing with information about the Action status:
+  \\ \hspace*{3mm} \texttt{\small{~?>~:}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~info:========================================================+}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~info:~~~~~~~~~~~~NESTOR~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~action~number~~~~:~~~1~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~start~action~~~~~:~Dig\_by\_time~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~nominal~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~start~time~~[s]~~:~~~~50.000000000000000~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~FieldDig~~~~~~~~~:~201\_Abschnitt\_1\_2\_1000m**2~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~1.00000000000000002E-003~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~FieldDump~~~~~~~~:~202\_Abschnitt\_6\_7\_1000m**2~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~dz~per~time~step~[m]~~:~~~5.00000000000000010E-004~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~info:========================================================+}}
+  \\ \hspace*{3mm} \texttt{\small{~?>~:}}\\
+\\Excerpt from the Telemac listing file with information due to a user mistake:
   \\ \hspace*{3mm} \texttt{\small{?>~:}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:========================================================+}}
-%x  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~error~in~dredge~module~Nestor~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~occured~in~Subroutine~~~~~~~ReadDigActions}}
@@ -167,20 +191,45 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~check~spelling~!}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~occured~in~line:~~~~~10}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
-%x  \\ \hspace*{3mm} \texttt{\small{?>~error:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
   \\ \hspace*{3mm} \texttt{\small{?>~error:========================================================+}}
   \\ \hspace*{3mm} \texttt{\small{?>~:}}
-  \\
-  \\
-  \\
-  \\
-%\newpage
+%
+%
+\newpage
+\setcounter{secnumdepth}{3}
+\subsubsection{Node Information} \label{sssec:E1NodeInfo} \label{txt:E1XdigX}
+While a Nestor Action is active, the elevation of the nodes inside the assigned polygon (working area)
+will be changed every time step a little bit.
+At the time step, when an Action changes a node the last time, a "NodeInfo" line will be printed in the Telemac listing file.
+Each info line is marked with the lable \texttt{~"\textbf{XdigX}"~} or \texttt{~"\textbf{XdumX}"~} at the beginning and followed by the values shown below
+\begin{itemize}
+   \item{\texttt{TimeStart~~~~~}\textit{of the Action-X \qquad[s]$^{(*)}$}}
+   \item{\texttt{Time~~~~~~~~~~}\textit{when the last change to the node happened \qquad[s]$^{(*)}$ }}
+   \item{\texttt{Delta-Z~~~~~~~}\textit{total evolution caused by Action-X \qquad[m]}}
+   \item{\texttt{Delta-Volume~~}\textit{= Delta-Z * node area \qquad[m$^3$]}}
+   \item{\texttt{Index~~~~~~~~~}\textit{global number of node}}
+   \item{\texttt{Km~~~~~~~~~~~~}\textit{flow length coordinate \qquad[km]}}
+   \item{\texttt{X-coordinate~~}\textit{[m]}}
+   \item{\texttt{Y-coordinate~~}\textit{[m]}}
+   \item{\texttt{Name~~~~~~~~~~}\textit{of the assigned polygon}}
+   \item{\texttt{Action~~~~~~~~}\textit{number of the Action}}
+\end{itemize}
+$^{(*)}$ \small{seconds since simulation start}\\
+\\
+Excerpt of listing file with NodeInfo lines :
+\\ \hspace*{3mm} \texttt{\scriptsize{~:}}
+\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~800.00~820.00~~10.73~~10.12~~~853~~~1.871~~1058.3149~~-708.833~~~100\_Fairway~~1}}
+\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~800.00~824.00~~14.89~~15.44~~1502~~~1.175~~1167.8081~~-153.119~~~100\_Fairway~~1}}
+\\ \hspace*{3mm} \texttt{\scriptsize{XdumX~900.00~960.00~~14.95~~13.96~~1042~~~2.797~~949.61357~~~1302.40~~~100\_Fairway~~2}}
+\\ \hspace*{3mm} \texttt{\scriptsize{~:}}\\
+\\
+\newpage
 %****************************************************
-\subsection{Tables of Nestor keywords} \label{subsec:E1KeyTabl}
+\subsection{Tables of Nestor keywords} \label{ssec:E1KeyTabl}
 %
 \begin{table}[ht]
 \centering
-\caption{ Keywords for Nestor action \texttt{~Dig\_by\_time~}}
+\caption{ Keywords for Nestor Action \texttt{~Dig\_by\_time~}}
 \begin{tabular}{| l | l | l | l | p{4.7cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
@@ -203,10 +252,9 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \end{table}
 
 
-%\newpage
 \begin{table}[ht]
 \centering
-\caption{Keywords for Nestor action \texttt{~Dump\_by\_time~}}
+\caption{Keywords for Nestor Action \texttt{~Dump\_by\_time~}}
 \begin{tabular}{| l | l | l | l | p{4.5cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
@@ -217,7 +265,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}} \texttt{DumpVolume}     &     &real                   &[ $m^3$ ]              &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\
 {\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\
-{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{ssec:E1SuppMat}\\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpPlanar}     &opt. &\texttt{FALSE} (\small{default}) &             &                     \\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{TRUE}                    &             &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{ReferenceLevel} &opt. &\texttt{GRID}          &                       &must be set if       \\
@@ -230,10 +278,9 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \end{table}
 
 
-%\newpage
 \begin{table}[ht]
 \centering
-\caption{Keywords for Nestor action \texttt{~Dig\_by\_criterion~}}
+\caption{Keywords for Nestor Action \texttt{~Dig\_by\_criterion~}}
 \begin{tabular}{| l | l | l | l | p{2.6cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
@@ -264,7 +311,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 \newpage
 \begin{table}[ht]
 \centering
-\caption{Keywords for Nestor action \texttt{~Save\_water\_level~}}
+\caption{Keywords for Nestor Action \texttt{~Save\_water\_level~}}
 \begin{tabular}{| l | l | l | l | p{4.4cm} |}
 \hline
 {\textcolor{white}{\LARGE |}}\textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
@@ -280,7 +327,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 %\newpage
 \begin{table}[h]
 \centering
-\caption{Keywords for Nestor action \texttt{~Backfill\_to\_level~}}
+\caption{Keywords for Nestor Action \texttt{~Backfill\_to\_level~}}
 \begin{tabular}{| l | l | l | l | p{3.5cm} |}
 \hline
 {\textcolor{white}{\LARGE |}} \textbf{KEYWORD}        &     &\textbf{VALUE}         &\textbf{UNIT}          &\textbf{COMMENT}     \\ \hline
@@ -296,7 +343,7 @@ Excerpt from the Telemac listing file with information due to a user mistake:\\
 {\textcolor{white}{\LARGE |}}                         &     &\texttt{WATERLVL3}     &                       &                     \\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &the sum of all grain \\
 {\textcolor{white}{\LARGE |}} \texttt{:}              &     &real                   &                       &classes must be 1.0  \\
-{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{subsec:E1SuppMat}\\ \hline
+{\textcolor{white}{\LARGE |}} \texttt{GrainClass}     &     &real                   &                       &see\,chpt.\,\ref{ssec:E1SuppMat}\\ \hline
 {\textcolor{white}{\LARGE |}} \texttt{DumpRate}       &opt. &real                   &[ $m/s$ ]              &if not set, backfilling ends at TimeEnd\\ \hline
 \multicolumn{5}{|l|}{{\textcolor{white}{\LARGE |}}\small{opt.: optional}}                                                        \\ \hline
 \end{tabular}
@@ -335,7 +382,7 @@ Details about:
 This example covers a test case for the dredging and dumping of recently dredged material.
 Hydro- and morphodynamic processes are not looked at closely.\\
 \\
-Excerpt from the action file \texttt{\_DigActions.dat} where the action is defined:\\
+Excerpt from the Action file \texttt{\_DigActions.dat} where the Action is defined:\\
 \hspace*{3mm} \texttt{\small{/================================================================}}\\
 \hspace*{3mm} \texttt{\small{ACTION}}                                                           \\
 \hspace*{3mm} \texttt{\small{~~ActionType~~~~=~~Dig\_by\_time}}                                 \\
@@ -352,7 +399,7 @@ Excerpt from the action file \texttt{\_DigActions.dat} where the action is defin
 \\
 \\
 100\,m$^3$ material will be dredged in the polygon named \texttt{201\_Abschnitt\_1\_2\_1000m**2} over a time period of 100\,s.
-The polygons are defined (chpt.\,\ref{subsec:E1Poly}) in the file \texttt{\_DigPolys.dat}.\\
+The polygons are defined (chpt.\,\ref{ssec:E1Poly}) in the file \texttt{\_DigPolys.dat}.\\
 This dredging field is located between meter 100.5 and meter 300.5 of a flume. The area of the field is 200 x 5
 = 1000\,m$^2$. In this part of the flume only coarse material (d\,=\,2\,mm) is present (fig.~\ref{E1iniDm}).
 The date when the simulation starts
@@ -456,13 +503,13 @@ Initial conditions sedimentological:\\
 \section{Results} \label{sec:E1Result}
 %****************************************************
 %
-Information about when the action was active and what was going on,
+Information about when the Action was active and what was going on,
 was printed (lines with \texttt{"\textbf{?>}"} at the beginning) into the telemac listing file.\\
-%To find some information about when the action was active and what was going on,
+%To find some information about when the Action was active and what was going on,
 %search in the telemac listing file for lines with \texttt{"\textbf{?>}"} at the beginning. \\
 \\
 \label{txt:E1List}
-Excerpt from the telemac listing with information about the action status:\\
+Excerpt from the telemac listing with information about the Action status:\\
 \\~\hspace*{3mm} \texttt{\small{~?>~:}}
 \\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}
 \\~\hspace*{3mm}~\texttt{\small{~?>~info:~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|}}
@@ -505,8 +552,3 @@ after 100\,s (end of dredging) and after 250\,s (final simulation state and end 
  \includegraphics[scale=0.175]{img/final_grainsize.png}
  \caption{Final mean diameter in the active layer due to the distribution of the grain classes }\label{E1endDm}
 \end{figure}
-
-
-
-
-

@@ -26,7 +26,6 @@ LISTING PRINTOUT PERIOD         = 100
 /  PHYSICAL PARAMETERS
 /----------------------------------------------------------------------/
 LAW OF BOTTOM FRICTION = 0
-FRICTION COEFFICIENT   = 0.0
 TURBULENCE MODEL       = 1
 VELOCITY DIFFUSIVITY   = 0.0
 CORIOLIS               = NO

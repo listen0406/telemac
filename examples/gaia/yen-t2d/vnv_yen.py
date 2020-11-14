@@ -218,7 +218,7 @@ class VnvStudy(AbstractVnvStudy):
             ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.clf()
+            plt.close('all')
 
             #plot 180
             fig, ax = plt.subplots(figsize=(6, 4))
@@ -239,7 +239,7 @@ class VnvStudy(AbstractVnvStudy):
             ax.set_title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.clf()
+            plt.close('all')
 
             slf.close()
 
@@ -288,12 +288,12 @@ class VnvStudy(AbstractVnvStudy):
             plt.ylim([40,48])
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
-            plt.clf()
+            plt.close('all')
 
             slf.close()
 
-        yen(self.get_study_file('vnv_1:GAIRES'), 'gaia_yen-exp')
-        yen_contour(self.get_study_file('vnv_1:GAIRES'), 'gaia_yen-exp')
+        yen(self.get_study_file('vnv_1:GAIRES'), 'gai_yen-exp')
+        yen_contour(self.get_study_file('vnv_1:GAIRES'), 'gai_yen-exp')
 
-        yen(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_yen-exp_vf')
-        yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gaia_yen-exp_vf')
+        yen(self.get_study_file('vnv_1_vf:GAIRES'), 'gai_yen-exp_vf')
+        yen_contour(self.get_study_file('vnv_1_vf:GAIRES'), 'gai_yen-exp_vf')

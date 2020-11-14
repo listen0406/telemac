@@ -21,6 +21,12 @@
 / NIVEAU : Level of the keyword (Level 0 is a mandatory keyword)
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
+/
+/ INTEGER INDEX USED: 1-5 OUT OF   5
+/ REAL INDEX USED: 1-10 OUT OF  10
+/ LOGICAL INDEX USED: 1-15 OUT OF  15
+/ STRING INDEX USED: 3-11,14-18,22-31 OUT OF  24
+/
 ////////////////////////////////////////////////////////////////////////
 /// 2-TREATMENT
 ////////////////////////////////////////////////////////////////////////

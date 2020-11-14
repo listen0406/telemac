@@ -82,3 +82,4 @@ class VnvStudy(AbstractVnvStudy):
         ax.legend()
         # Showing figure
         plt.savefig(path.join('.', 'img', 'evol.png'))
+        plt.close('all')

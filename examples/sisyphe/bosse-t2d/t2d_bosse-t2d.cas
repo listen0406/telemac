@@ -49,7 +49,7 @@ IMPLICITATION FOR VELOCITY = 0.6
 DISCRETIZATIONS IN SPACE : 11 ; 11 /triangle lineaire
 MASS-LUMPING ON H : 1. / stability + efficiency
 TYPE OF ADVECTION = 1;5 / 1 characteristics (u + v)
-SUPG OPTION         = 1;0 / 1 supg classical (u + v);
+SUPG OPTION         = 1;0 / 1 supg classical (u + v)
 FREE SURFACE GRADIENT COMPATIBILITY : 0.9 / supression oscillations
 /
 /----------------------------------------------------------------------
@@ -61,7 +61,7 @@ FRICTION COEFFICIENT = 50
 TURBULENCE MODEL = 1 /constant viscosity
 VELOCITY DIFFUSIVITY = 1.E-5
 EQUATIONS : 'SAINT-VENANT FE'
-MINIMUM VALUE OF DEPTH = 0.1
+/MINIMUM VALUE OF DEPTH = 0.1
 /
 /----------------------------------------------------------------------
 /               INITIAL CONDITIONS AND BOUNDARY CONDITIONS

@@ -51,7 +51,7 @@ SISYPHE STEERING FILE     : sis_epi-en-riviere.cas
 / CALCULS
 / +++++++
 /
-/TITRE :' Couplage  Telemac2d-Sisyphe'
+TITLE :'Epi en riviere'
 /
 COUPLING WITH : 'SISYPHE'
 COUPLING PERIOD FOR SISYPHE= 1

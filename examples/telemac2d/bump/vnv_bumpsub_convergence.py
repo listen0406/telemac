@@ -2,6 +2,7 @@
 """
 Validation script for bumpcri
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -32,6 +33,11 @@ class VnvStudy(AbstractVnvStudy):
             flow='sub', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=4001)
         self.sol()
+        self.sol_file = "ANALYTIC_SOL_BUMPSUB_CONVERGENCE.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
         # Duration:
         self.duration = 120.
@@ -62,6 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         self.schemes = self.FE_schemes + self.FV_schemes
 
     def set_bumpsub_values(self, cas, scheme):
+        cas.set('FORMATTED DATA FILE 1', self.sol_file)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
         cas.set('PRESCRIBED ELEVATIONS', [self.h_out, 0.])
         if scheme == 'CHARAC':
@@ -190,11 +197,6 @@ class VnvStudy(AbstractVnvStudy):
 
             del cas
 
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -322,8 +324,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Get mass matrix at final time from file
                             name = res_labels[j].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
                             # Compute diff
                             U_diff = compute_diff(U, U_ref, relative=False)
@@ -512,8 +513,7 @@ class VnvStudy(AbstractVnvStudy):
                         else:
                             # Mass matrix of fine mesh
                             name_fine = res_labels[-1].lower()
-                            massm_file = path.join(
-                                self.get_vnv_working_dir(name_fine), 'mass_matrix_tf.txt')
+                            massm_file = self.get_study_file(name_fine+':T2DRFO')
                             massm = np.genfromtxt(massm_file)
 
                             # Compute diff
