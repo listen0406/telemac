@@ -62,28 +62,6 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T2DRES',
                             eps=[1.E-15])
 
-
-    def _post(self):
-        """
-        Post-treatment processes
-        """
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'f3d_waq3d_degradation.slf',
-                            eps=[1.E-15])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T3DRES',
-                            'f3d_waq3d_degradation.slf',
-                            eps=[1.E-15])
-
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'vnv_2:T3DRES',
-                            eps=[1.E-15])
-
-
     def _post(self):
         """
         Post-treatment processes
