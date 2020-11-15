@@ -108,7 +108,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison of tracers (1D slice):
 
         # Getting array of time values from file 
-        times = res.times/3600.
+        times = res.times/86400.
 
         # List of points we what to display
         points = [[25., 0., 1.]]
@@ -125,31 +125,31 @@ class VnvStudy(AbstractVnvStudy):
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data1[0, :],
-               x_label='$t$ (h)',
+               x_label='$t$ (days)',
                y_label='tracer concentration',
                plot_label='PHY in $\mu$g/l')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data2[0, :],
-               x_label='$t$ (h)',
+               x_label='$t$ (days)',
                y_label='tracer concentration',
                plot_label='Dissolved PO$_4$ in mg/l')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data3[0, :],
-               x_label='$t$ (h)',
+               x_label='$t$ (days)',
                y_label='tracer concentration',
                plot_label='Non assimilated POR in mg/l')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data4[0, :],
-               x_label='$t$ (h)',
+               x_label='$t$ (days)',
                y_label='tracer concentration',
                plot_label='Dissolved NO$_3$ in mg/l')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data5[0, :],
-               x_label='$t$ (h)',
+               x_label='$t$ (days)',
                y_label='tracer concentration',
                plot_label='Non assimilated NOR in mg/l')
 
