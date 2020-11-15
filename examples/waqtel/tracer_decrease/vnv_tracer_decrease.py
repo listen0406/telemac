@@ -98,7 +98,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison of tracers (1D slice):
 
         # Getting array of time values from file 
-        times = res.times
+        times = res.times/3600.
 
         # List of points we what to display
         points = [[110, 110]]
@@ -112,38 +112,38 @@ class VnvStudy(AbstractVnvStudy):
         # Computing theory values for degradation law over time for each point of extraction
         theory = data2[0,:]
         for i in range(len(times)):
-            theory[i] = 200.*math.exp(-2.3/6./3600.*times[i])
+            theory[i] = 200.*math.exp(-2.3/6.*times[i])
 
         #Initialising figure
         fig, ax = plt.subplots(figsize=(10,5))
 
         # for each plot adding a history plot with a label node_(node_number)
         plot1d(ax, times, theory, marker='o',
-               x_label='time (s)',
+               x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='theory')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data2[0, :],
-               x_label='time (s)',
+               x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$T_{90}$ in h')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data3[0, :],
-               x_label='time (s)',
+               x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in h$^{-1}$')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data4[0, :],
-               x_label='time (s)',
+               x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in day$^{-1}$')
 
         # for each plot adding a history plot with a label node_(law)
         plot1d(ax, times, data5[0, :],
-               x_label='time (s)',
+               x_label='$t$ (h)',
                y_label='tracer concentration',
                plot_label='$k_1$ in s$^{-1}$ (user defined)')
 
