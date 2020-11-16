@@ -4,6 +4,8 @@ Validation script for hippodrome
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -27,7 +29,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_1NCOb.cas')
 
-
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_1NCOb.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -39,12 +40,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # hippodrome scalar mode T2D+GAI
         self.add_study('vnv_3',
                        'telemac2d',
                        't2d_1NCOb_vf.cas')
-
 
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_1NCOb_vf.cas', get_dico('telemac2d'))
@@ -57,12 +56,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # hippodrome scalar mode T2D+GAI
         self.add_study('vnv_5',
                        'telemac2d',
                        't2d_4NCOb.cas')
-
 
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_4NCOb.cas', get_dico('telemac2d'))
@@ -75,12 +72,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # hippodrome scalar mode T2D+GAI
         self.add_study('vnv_7',
                        'telemac2d',
                        't2d_4NCOb_vf.cas')
-
 
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_4NCOb_vf.cas', get_dico('telemac2d'))
@@ -93,12 +88,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # hippodrome scalar mode T2D+GAI
         self.add_study('vnv_9',
                        'telemac2d',
                        't2d_4NCOb_strat_vf.cas')
-
 
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_4NCOb_strat_vf.cas', get_dico('telemac2d'))
@@ -111,12 +104,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # hippodrome scalar mode T2D+GAI
         self.add_study('vnv_13',
                        'telemac2d',
                        't2d_1COs.cas')
-
 
         # hippodrome parallel mode T2D+GAI
         cas = TelemacCas('t2d_1COs.cas', get_dico('telemac2d'))
@@ -129,7 +120,21 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # hippodrome scalar mode T2D+GAI
+        self.add_study('vnv_15',
+                       'telemac2d',
+                       't2d_1NCOs.cas')
 
+        # hippodrome parallel mode T2D+GAI
+        cas = TelemacCas('t2d_1NCOs.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_16',
+                       'telemac2d',
+                       't2d_1NCOs_par.cas',
+                       cas=cas)
+
+        del cas
 
     def _check_results(self):
         """
@@ -316,9 +321,75 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_14:T2DRES',
                             eps=[1.e-3])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_15:GAIRES',
+                            'gai_ref_1NCOs.slf',
+                            eps=[1.e-2])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_16:GAIRES',
+                            'gai_ref_1NCOs.slf',
+                            eps=[1.e-2])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_15:GAIRES',
+                            'vnv_16:GAIRES',
+                            eps=[1.e-2])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_15:T2DRES',
+                            'f2d_1NCOs.slf',
+                            eps=[1.e-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_16:T2DRES',
+                            'f2d_1NCOs.slf',
+                            eps=[1.e-3])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_15:T2DRES',
+                            'vnv_16:T2DRES',
+                            eps=[1.e-3])
 
     def _post(self):
         """
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot2d
+
+        # Getting files
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_gaires, _ = self.get_study_res('vnv_1:GAIRES')
+
+        # Plot 2d mesh and boundaries:
+
+        vnv_plot2d('',
+                   res_vnv_1_t2dgeo,
+                   record=0,
+                   fig_name="img/hippodrome-t2d_mesh",
+                   annotate_bnd=True,
+                   fig_size=(12, 6.5),
+                   plot_mesh=True)
+
+        # Plotting BOTTOM at 0
+
+        vnv_plot2d('BOTTOM',
+                   res_vnv_1_gaires,
+                   record=0,
+                   filled_contours=True,
+                   fig_size=(12, 6),
+                   fig_name='img/hippodrome-gai_bathy')
+
+        # Plotting BOTTOM at -1
+
+        vnv_plot2d('BOTTOM',
+                   res_vnv_1_gaires,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 6),
+                   fig_name='img/hippodrome-gai_bathy_tend')
+
+        # Closing files
+        res_vnv_1_t2dgeo.close()
+        res_vnv_1_gaires.close()

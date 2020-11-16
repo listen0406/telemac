@@ -7,6 +7,7 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 /
+FORTRAN FILE             = 'user_fortran'
 BOUNDARY CONDITIONS FILE = 'geo_trdec.cli'
 GEOMETRY FILE            = 'geo_trdec.slf'
 RESULTS FILE             = 'r2d_trdec.slf'
@@ -49,9 +50,10 @@ INITIAL ELEVATION  = 2.
 / EQUATIONS, TRACEUR
 /---------------------------------------------------------------------
 /
-NUMBER OF TRACERS = 2
-NAMES OF TRACERS  = 'Traceur 1';'Traceur 2'
-INITIAL VALUES OF TRACERS = 100.;200.
+NUMBER OF TRACERS = 5
+NAMES OF TRACERS  = 'Traceur 1';'Traceur 2';'Traceur 3';'Traceur 4';
+'Traceur 5'
+INITIAL VALUES OF TRACERS = 100.;200.;200.;200.;200.
 /
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'waq_trdec.cas'

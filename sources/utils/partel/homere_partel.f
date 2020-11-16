@@ -117,6 +117,10 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+
+      IF (CODE(1:1).EQ.' ') THEN
+        CODE = NAMEINP(1:3)
+      ENDIF
 !
       WRITE(LU,*)
      & '--INPUT FILE FORMAT <INPFORMAT> [MED,SERAFIN,SERAFIND]: '

@@ -61,4 +61,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from data_manip.conversion.dat2vtu import convert_drogues_file_to_vtu
+        drogues_file = self.get_study_file('vnv_1:T2DFLO')
+        vtu_file = 'drogues.vtu'
 
+        convert_drogues_file_to_vtu(drogues_file, vtu_file)

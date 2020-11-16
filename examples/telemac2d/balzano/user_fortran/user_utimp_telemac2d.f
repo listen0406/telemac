@@ -207,17 +207,19 @@
       IF(LT.EQ.NIT) THEN
 
 !     MASS MATRIX FILE COMPUTED WITH VECTOR
-        CALL GET_FREE_ID(ID)
-        ID = T2D_FILES(T2DRF3)%LU
-!       MASS MATRIX CALCULATION
-        CALL VECTOR(MASSM,'=     ','MASVEC          ',
-     &        IELMH,
-     &        1.D0,ONES,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &        MESH,MSK,MASKEL)
+        ! Only valid in sequential
+        IF(NCSIZE.LE.1) THEN
+          ID = T2D_FILES(T2DRF3)%LU
+!         MASS MATRIX CALCULATION
+          CALL VECTOR(MASSM,'=     ','MASVEC          ',
+     &          IELMH,
+     &          1.D0,ONES,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &          MESH,MSK,MASKEL)
 
-        DO I=1,MESH%NPOIN
-          WRITE(ID,'(E20.10)') MASSM%R(I)
-        ENDDO
+          DO I=1,MESH%NPOIN
+            WRITE(ID,'(E20.10)') MASSM%R(I)
+          ENDDO
+        ENDIF
 
       ENDIF
 !

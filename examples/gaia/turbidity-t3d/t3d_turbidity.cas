@@ -6,14 +6,14 @@
 /  COMPUTER INFORMATIONS
 /--------------------------------------------------------------------
 /
-GEOMETRY FILE                   = geo_turbidity.slf
-BOUNDARY CONDITIONS FILE        = geo_turbidity.cli
+GEOMETRY FILE                   = geo_turbidity-t3d.slf
+BOUNDARY CONDITIONS FILE        = geo_turbidity-t3d.cli
 3D RESULT FILE                  = r3d_turbidity.slf
 2D RESULT FILE                  = r2d_turbidity.slf
 FORTRAN FILE                    = 'user_fortran'
 COMPUTATION CONTINUED           = YES
 PREVIOUS COMPUTATION FILE       = turbidity_t3d_init.slf
-GAIA STEERING FILE              = gaia_turbidity.cas
+GAIA STEERING FILE              = gai_turbidity-t3d.cas
 /
 /--------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

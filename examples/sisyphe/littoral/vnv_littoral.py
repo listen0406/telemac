@@ -234,6 +234,10 @@ class VnvStudy(AbstractVnvStudy):
         vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
         res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
 
+        vnv_5_t2dgeo = self.get_study_file('vnv_5:T2DGEO')
+        res_vnv_5_t2dgeo = TelemacFile(vnv_5_t2dgeo)
+        vnv_5_tomgeo = self.get_study_file('vnv_5:WACGEO')
+        res_vnv_5_tomgeo = TelemacFile(vnv_5_tomgeo)
         vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
         res_vnv_5_wacres = TelemacFile(vnv_5_wacres)
         vnv_5_sisres = self.get_study_file('vnv_5:SISRES')
@@ -275,6 +279,22 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM')
         
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_5_t2dgeo,
+                   plot_mesh=True,
+                   xlim=[-200, 1200],
+                   fig_size=(9, 4),
+                   fig_name='img/fondTEL2TOM')
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_5_tomgeo,
+                   plot_mesh=True,
+                   xlim=[-200, 1200],
+                   fig_size=(9, 4),
+                   fig_name='img/fondTOM2TEL')
+
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
                    res_vnv_3_t2dres,

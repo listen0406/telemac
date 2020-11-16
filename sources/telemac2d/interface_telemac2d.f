@@ -560,13 +560,11 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CORRECTION_DEPTH_2D(GLOSEG,DIMGLO,YAFLODEL,YASMH,
-     &                                 YAFLULIM,YAFLULIMEBE)
+        SUBROUTINE CORRECTION_DEPTH_2D(GLOSEG,DIMGLO,YASMH)
       IMPLICIT NONE
       INTEGER, INTENT(IN)    :: DIMGLO
       INTEGER, INTENT(IN)    :: GLOSEG(DIMGLO,2)
       LOGICAL, INTENT(IN)    :: YASMH
-      LOGICAL, INTENT(INOUT) :: YAFLULIM,YAFLODEL,YAFLULIMEBE
         END SUBROUTINE
       END INTERFACE
 !

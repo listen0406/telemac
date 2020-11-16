@@ -251,9 +251,8 @@
       IF(LT.EQ.NIT.AND.IPID.EQ.0) THEN
         IF(NTRAC.GT.0) THEN
           CALL GET_FREE_ID(IFILEM)
-! OPEN FILE
-          OPEN(UNIT=IFILEM,FILE='../massb_A.txt',STATUS='REPLACE',
-     &         ACTION='WRITE',POSITION='APPEND')
+! Get ID of    FORMATTED RESULTS FILE 1 
+          IFILEM = T2D_FILES(T2DRF1)%LU
           DO ITRAC=1,NTRAC
             PERDUE = MASTR0(ITRAC)+MASTEN(ITRAC)+MASTOU(ITRAC)
      &               -MASTR2(ITRAC)
@@ -275,7 +274,6 @@
 405           FORMAT(G16.7,'&',G16.7,'&',G16.7,'&',G16.7,'&',G16.7)
             ENDIF
           ENDDO
-          CLOSE(IFILEM)
         ENDIF
       ENDIF
 !

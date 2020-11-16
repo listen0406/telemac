@@ -24,14 +24,10 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/  - INTEGER (ENTIER):
-/       1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
-/  - REAL (REEL):
-/       1-22,24-86 OUT OF  85
-/  - LOGICAL (LOGIQUE):
-/       1-61 OUT OF  61
-/  - CHARACTER (CARACTERE):
-/       1-3,6-11,13-13,15-20,23-29,33-41,48-56,58-98,100-103 OUT OF  86
+/ INTEGER INDEX USED: 1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
+/ REAL INDEX USED: 1-22,24-86 OUT OF  85
+/ LOGICAL INDEX USED: 1-61 OUT OF  61
+/ STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
 /-------------------------------------------------------------------------------
 /
@@ -9506,7 +9502,7 @@ Exception is for:
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 11.7-NESTOR
+///// 11.7-NESTOR INFO
 ////////////////////////////////////////////////////////////////////////
 NOM = 'NESTOR'
 NOM1 = 'NESTOR'
@@ -9517,9 +9513,9 @@ DEFAUT = NON
 DEFAUT1 = NO
 MNEMO = 'NESTOR'
 RUBRIQUE =
-'COUPLAGE';'NESTOR';''
+'COUPLAGE';'NESTOR INFO';''
 RUBRIQUE1 =
-'COUPLING';'NESTOR';''
+'COUPLING';'NESTOR INFO';''
 NIVEAU = 0
 AIDE =
 'Active l utilisation du module \nestor pour changer les fonds.'
@@ -9536,9 +9532,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2NACT)\%NAME'
 RUBRIQUE =
-'COUPLAGE';'NESTOR';''
+'COUPLAGE';'NESTOR INFO';''
 RUBRIQUE1 =
-'COUPLING';'NESTOR';''
+'COUPLING';'NESTOR INFO';''
 COMPORT =
 'DISPLAY %NESTOR% = OUI'
 NIVEAU = 0
@@ -9557,9 +9553,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2NPOL)\%NAME'
 RUBRIQUE =
-'COUPLAGE';'NESTOR';''
+'COUPLAGE';'NESTOR INFO';''
 RUBRIQUE1 =
-'COUPLING';'NESTOR';''
+'COUPLING';'NESTOR INFO';''
 NIVEAU = 0
 AIDE =
 'Nom du fichier de polygones de \nestor indiquant la localisation.'
@@ -9578,9 +9574,9 @@ MNEMO = 'T2D\_FILES(T2NREF)\%NAME'
 APPARENCE =
 'LISTE IS FICHIER'
 RUBRIQUE =
-'COUPLAGE';'NESTOR';''
+'COUPLAGE';'NESTOR INFO';''
 RUBRIQUE1 =
-'COUPLING';'NESTOR';''
+'COUPLING';'NESTOR INFO';''
 COMPORT =
 'DISPLAY %NESTOR% = OUI'
 NIVEAU = 0
@@ -9599,9 +9595,9 @@ DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T2D\_FILES(T2NRST)\%NAME'
 RUBRIQUE =
-'COUPLAGE';'NESTOR';''
+'COUPLAGE';'NESTOR INFO';''
 RUBRIQUE1 =
-'COUPLING';'NESTOR';''
+'COUPLING';'NESTOR INFO';''
 COMPORT =
 'DISPLAY %NESTOR% = OUI'
 NIVEAU = 0

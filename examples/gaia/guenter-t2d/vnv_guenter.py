@@ -42,7 +42,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('PREVIOUS COMPUTATION FILE','guenter_t2d_init_5.slf')
         cas.set('PRESCRIBED FLOWRATES',[0.,0.0310])
         cas.set('PRESCRIBED ELEVATIONS',[1.0653,0.])
-        sed_cas = TelemacCas('gaia_guenter.cas', get_dico('gaia'))
+        sed_cas = TelemacCas('gai_guenter.cas', get_dico('gaia'))
         sed_cas.set('CLASSES SEDIMENT DIAMETERS',[3.54e-4,0.708e-3,1.135e-3,2.232e-3,5.534e-3])
         sed_cas.set('GEOMETRY FILE','geo_guenter_5.slf')
         sed_cas.write('gai_tmp.cas')
@@ -157,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
         exp = ['3','5']
         res_t2d = [res_vnv_3_t2dres,res_vnv_5_t2dres]
         res_gai = [res_vnv_3_gaires,res_vnv_5_gaires]
-        cas_gai = ['gaia_guenter.cas','gai_tmp.cas']
+        cas_gai = ['gai_guenter.cas','gai_tmp.cas']
         slope = [2.327e-3,3.309e-3]
         x0 = [16.,55.]
         z0 = [None,None]

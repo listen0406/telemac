@@ -331,8 +331,9 @@ Different empirical approaches are proposed in the literature to estimate the ri
 The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}:
 \begin{lstlisting}
 1 : DALY (1984)
-2 : MATOUSEK (1992)
-3 : GOSIK & OSTERKAMP (1983)
+2 : DALY INTERMEDIATE (1984)
+3 : MATOUSEK (1992)
+4 : GOSIK & OSTERKAMP (1983)
 \end{lstlisting}
 
 \begin{enumerate}
@@ -356,18 +357,17 @@ in which
     \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration,
 	\item $K_v = 2 \pi /R$ is the volumetric shape factor.
 \end{itemize}
-This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
+\item This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
 takes into account the intermediate range (units for radius and rise velocity in this formulation
 are cm and cm/s).
 
-\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=2} an empirical formulation proposed by
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} an empirical formulation proposed by
 Matousek \cite{matouvsek1992frazil} is used leading to:
 \begin{equation}
 w_k=1.31\cdot10^{-5}( 2 r_k^{0.29} e_k^{0.61} / \nu )
 \end{equation}
 
-
-\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} the formulation proposed by 
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=4} the formulation proposed by 
 Gosik and Osterkamp in \cite{gosink1983measurements} for fully turbulent range
 is used and the rise velocity is estimated with:
 \begin{equation}

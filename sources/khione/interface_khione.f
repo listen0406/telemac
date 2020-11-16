@@ -94,7 +94,7 @@
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)                    :: NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-         END SUBROUTINE
+        END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------

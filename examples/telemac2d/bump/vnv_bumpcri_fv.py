@@ -2,7 +2,7 @@
 """
 Validation script for bumpcri
 """
-import numpy as np
+from os import path, remove
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from analytic_sol import BumpAnalyticSol
@@ -28,10 +28,19 @@ class VnvStudy(AbstractVnvStudy):
             flow='cri', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
         self.sol()
+        self.sol_file = "ANALYTIC_SOL_BUMPCRI_FV.txt"
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
     def set_bumpcri_values(self, cas):
+        """
+        Setting bumcri specific values to TelemacCas
+        """
         cas.set('BOUNDARY CONDITIONS FILE', "geo_bump_tor.cli", convert=True)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
+        cas.set('FORMATTED DATA FILE 1', self.sol_file)
         cas.remove('PRESCRIBED ELEVATIONS')
 
     def _pre(self):
@@ -125,11 +134,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('waf_seq', 'telemac2d', 't2d_bump_FV.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -168,10 +172,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot3d, vnv_plot2d, vnv_plot1d, vnv_plotbar, \
-                vnv_plot1d_polylines, vnv_plot1d_history, vnv_plotbar_cpu_times
-        from os import path
-        import numpy as np
+        from postel.plot_vnv import vnv_plot1d_polylines
         #======================================================================
         # GET TELEMAC RESULT FILES:
         #
@@ -182,7 +183,7 @@ class VnvStudy(AbstractVnvStudy):
         # PLOT 1D
         records = [0, -1]
 
-        for idx, record in enumerate(records):
+        for record in records:
             vnv_plot1d_polylines(\
                 'FREE SURFACE',
                 res_list,
@@ -193,4 +194,3 @@ class VnvStudy(AbstractVnvStudy):
                 x_label='x',
                 fig_name='img/t2d_bumpcri_fvschemes_comparison_{}'.format(record),
                 plot_bottom=True)
-

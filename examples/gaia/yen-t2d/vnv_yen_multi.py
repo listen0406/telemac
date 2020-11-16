@@ -34,12 +34,12 @@ class VnvStudy(AbstractVnvStudy):
         # yen-exp_multi T2D+GAI scalar mode
         for bed_form in [2, 3, 4, 5, 6, 7, 10, 30, 9]:
             t2d_steering_file = 't2d_yen-exp_multi{}.cas'.format(bed_form)
-            gai_steering_file = 'gaia_yen-exp_multi{}.cas'.format(bed_form)
+            gai_steering_file = 'gai_yen-exp_multi{}.cas'.format(bed_form)
 
             t2d_cas = TelemacCas('t2d_yen-exp_multi1.cas', get_dico('telemac2d'))
             t2d_cas.set('GAIA STEERING FILE', gai_steering_file)
 
-            gai_cas = TelemacCas('gaia_yen-exp_multi1.cas', get_dico('gaia'))
+            gai_cas = TelemacCas('gai_yen-exp_multi1.cas', get_dico('gaia'))
             gai_cas.set('BED-LOAD TRANSPORT FORMULA FOR ALL SANDS', bed_form)
             if bed_form == 9:
                 gai_cas.set('LAYERS NON COHESIVE BED POROSITY',
@@ -60,12 +60,12 @@ class VnvStudy(AbstractVnvStudy):
 
         for hid_form in [1, 2, 4]:
             t2d_steering_file = 't2d_yen-exp_multi1_hid{}.cas'.format(hid_form)
-            gai_steering_file = 'gaia_yen-exp_multi1_hid{}.cas'.format(hid_form)
+            gai_steering_file = 'gai_yen-exp_multi1_hid{}.cas'.format(hid_form)
 
             t2d_cas = TelemacCas('t2d_yen-exp_multi1.cas', get_dico('telemac2d'))
             t2d_cas.set('GAIA STEERING FILE', gai_steering_file)
 
-            gai_cas = TelemacCas('gaia_yen-exp_multi1.cas', get_dico('gaia'))
+            gai_cas = TelemacCas('gai_yen-exp_multi1.cas', get_dico('gaia'))
             gai_cas.set('HIDING FACTOR FORMULA', hid_form)
             gai_cas.write(gai_steering_file)
 
@@ -369,13 +369,13 @@ class VnvStudy(AbstractVnvStudy):
 
         for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
             res_file = self.get_study_file('vnv_multi{}:GAIRES'.format(bed_form))
-            title = 'gaia_yen-exp_multi{}'.format(bed_form)
+            title = 'gai_yen-exp_multi{}'.format(bed_form)
             yen(res_file, title)
             yen_contour(res_file, title)
 
         for hid_form in [1, 2, 4]:
             res_file = self.get_study_file('vnv_multi1_hid{}:GAIRES'.format(hid_form))
-            title = 'gaia_yen-exp_multi1_hid{}'.format(hid_form)
+            title = 'gai_yen-exp_multi1_hid{}'.format(hid_form)
             yen(res_file, title)
             yen_contour(res_file, title)
 
