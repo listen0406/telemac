@@ -6,6 +6,9 @@ Trunk
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+TELEMAC-2D: fix bug in sources when given by regions and only velocity is
+assigned
+
 GAIA: fix bug in restart mode concerning CO sediments
 
 WAQTEL: fix the bug of negative concentrations when coupling TELEMAC-3D with AED2
