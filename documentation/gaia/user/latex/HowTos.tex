@@ -1,5 +1,6 @@
 %-------------------------------------------------------------------------------
 \chapter[How-To?]{How-To?}
+\label{chap:how-to}
 %-------------------------------------------------------------------------------
 \pagebreak
 %...............................................................................
@@ -91,7 +92,7 @@ MASS-LUMPING                              = YES
 \begin{itemize}
 \item Sediment diameters, defined by the keyword \telkey{SEDIMENT DIAMETERS} (real list, {\ttfamily = 0.01} m by default)
 \item Sediment density, defined by the keyword \telkey{SEDIMENT DENSITY} (real type, {\ttfamily = 2650.0} kg$/$m$^3$ by default)
-\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{SHIELDS PARAMETERS} \textcolor{blue}{\sout{(real list, if not provided it is computed by \gaia{}}} \textcolor{blue}{(real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{}} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{init\_sediment\_gaia.f}:
+\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{init\_sediment\_gaia.f}:
 \begin{equation*}
 \frac{\tau_c}{g(\rho_s -\rho)d_{50}}=\left\{\begin{array}{ll}
 0.24 D_*^{-1}, & D_* \leq 4 \\
@@ -104,7 +105,7 @@ MASS-LUMPING                              = YES
 \end{equation*}
 with $d_{50}$ the median sand grain diameter (m), $\rho$ the water density $=1000$ kg$/$m$^3$ by default, $\rho_s$ the sediment density $=2650$kg$/$m$^3$ by default, and $\nu$ the kinematic viscosity $=1.0\times 10^{-6}$m$^2$s$^{-1}$ by default.
 
-\item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{SETTLING VELOCITIES } (real list, \textcolor{blue}{=-9 by default}). \textcolor{blue}{If a negative value is given, \gaia{} will compute it as function of grain diameter}:
+\item Settling velocity, it can be specified by the user or calculated by the model as a function of grain diameter, keyword \telkey{SETTLING VELOCITIES } (real list, =-9 by default). If a negative value is given, \gaia{} will compute it as function of grain diameter:
   \begin{equation*}
 w_{s} = \left\{\begin{array}{ll}
 \displaystyle
@@ -186,7 +187,7 @@ Values (real variables) can be specified as follows:
 \item \texttt{\textcolor{black}{Q2BOR:}} prescribed bedload discharge, expressed in m$^2/$s excluding voids.
 \end{itemize}
 
-For the particular case where a bedload solid discharge is imposed, an extra boundary condition file needs to be defined for \gaia{}. The treatment of boundary conditions for bedload and suspended sediment transport is given in \S\ref{sec:BedloadTransport} and \S\ref{sec:SuspendedSedimentTransport}, respectively.
+For the particular case where a bedload solid discharge is imposed, an extra boundary condition file needs to be defined for \gaia{}. The treatment of boundary conditions for bedload and suspended sediment transport is given in \S\ref{sec:BedloadTransport} and \S\ref{chap:SuspendedSedimentTransport}, respectively.
 
 %...............................................................................
 \subsubsection{Coupling hydrodynamics and morphodynamics: sketch of the Telemac-2d's steering file with the required keywords}
@@ -217,14 +218,14 @@ PREVIOUS COMPUTATION FILE         = 'res_bifurcation_hotstart_tel.slf'
 %...............................................................................
 \subsection{Fortran files (\texttt{*.f})}
 %...............................................................................
-Programming can be necessary for particular applications. A Fortran file (keyword \telkey{FORTRAN FILE}) can be specified in the \telemac{2D} or \telemac{3D} or \gaia steering file with the required subroutine(s). \textcolor{blue}{\sout{In case of coupling}} All subroutines (\gaia subroutines also) can be incorporated in the \telemac fortran file. Is is also possible to have a \telemac and a \gaia fortran file. Be aware, if there is no \telemac{2D} or \telemac{3D} fortran file, the \gaia fortran file will not taken into account.
+Programming can be necessary for particular applications. A Fortran file (keyword \telkey{FORTRAN FILE}) can be specified in the \telemac{2D} or \telemac{3D} or \gaia steering file with the required subroutine(s). All subroutines (\gaia subroutines also) can be incorporated in the \telemac fortran file. Is is also possible to have a \telemac and a \gaia fortran file. Be aware, if there is no \telemac{2D} or \telemac{3D} fortran file, the \gaia fortran file will not taken into account.
 Some common applications are given below:
 \begin{itemize}
-\item \textbf{Definition of rigid areas:} \texttt{bed\_init\_user.f} is used for specifying the rigid areas. \textcolor{blue}{\sout{The position of the non-erodable areas (array \texttt{ZR}) are imposed in this subroutine}}\textcolor{blue}{The thickness of the erodable area (array \texttt{ESTRATUM}) is imposed in this subroutine}
+\item \textbf{Definition of rigid areas:} \texttt{user\_bed\_init.f} is used for specifying the rigid areas. The thickness of the erodable area (array \texttt{ESTRATUM}) is imposed in this subroutine
 
-\item \textbf{New sediment transport formula}: \texttt{qsform\_gaia.f} can be used to program a sediment transport formula that is different from those already implemented in \gaia{}
+\item \textbf{New sediment transport formula}: \texttt{user\_bedload\_qb.f} can be used to program a sediment transport formula that is different from those already implemented in \gaia{}
 
-\item \textbf{Replace data from a result file}: \texttt{condim\_gaia.f} can be used for \textcolor{blue}{\sout{reading}} \textcolor{blue}{replacing} data from a results file computed from a simulation performed for example from the waves module \tomawac{}
+\item \textbf{Replace data from a result file}: \texttt{user\_forcing\_gaia.f} can be used for replacing data from a results file computed from a simulation performed for example from the waves module \tomawac{}
 
 \end{itemize}
 
@@ -235,47 +236,56 @@ Some common applications are given below:
 %-------------------------------------------------------------------------------
 \subsubsection{Graphical printouts}
 %-------------------------------------------------------------------------------
-The keyword \telkey{VARIABLES FOR GRAPHIC PRINTOUTS} can include a variety of output variables to be printed in the results file (character list, set to {\ttfamily = U,V,H,S,B,E} by default). The graphic and listing printout periods are the same as in the \telemac{2D} or \telemac{3D} computation. The list of variables that can be printed in the \gaia{}'s results file is \textcolor{blue}{CHANGE THIS PART WHEN DEVELOPMENTS WILL BE FINISHED}:
+The keyword \telkey{VARIABLES FOR GRAPHIC PRINTOUTS} can include a variety of output variables to be printed in the results file (character list, set to {\ttfamily = U,V,H,S,B,R,E} by default). The graphic and listing printout periods are the same as in the \telemac{2D} or \telemac{3D} computation. The list of variables that can be printed in the \gaia{}'s results file can be found in the dictionary and is:
 \begin{lstlisting}[frame=trBL]
 U="velocity along x axis (m/s)";
 V="velocity along y axis (m/s)";
-C="wawe celerity (m/s)";
 H="water depth (m)";
 S="free surface elevation (m)";
 B="bottom elevation (m)";
-F="Froude number";
 Q="scalar flowrate of fluid (m2/s)";
 I="flowrate along x axis (m2/s)";
 J="flowrate along y axis (m2/s)";
-M="bed-load discharge (m2/s)";
-N="bed-load discharge along x axis (m2/s)";
-P="bed-load discharge along y axis (m2/s)";
-E="bottom evolution (m)";
 R="non erodable bottom";
-KS="total bed roughness (m)";
 TOB="Bed Shear stress (Totalfriction) (N/m2)";
-MU = "Skin friction correction factor";
-D50 = "Mean grain diameter";
-THETAW="wave angle with axis Oy (deg)";
-QSSUSP="suspended load transport rate (m2/s)";
-QSBL="bed load transport rate (m2/s)";
 W="wave height";
 X="wave period";
+THETAW="wave angle with axis Oy (deg)";
+M="bed-load discharge (kg/(m*s))";
+N="bed-load discharge along x axis (kg/(m*s))";
+P="bed-load discharge along y axis (kg/(m*s))";
+E="bottom evolution (m)";
+KS="total bed roughness (m)";
+MU="Skin friction correction factor";
+D50="Mean grain diameter";
 UWB="wave orbital velocity (m/s)";
-1Ai="fraction of sediment of class i in the first layer";
-2Ai="fraction of sediment of class i in the second layer";
-kAi="fraction of sediment of class i in the k layer";
+kAi="fraction of non cohesive sediment of class i, in k layer";
+QSi="solid transport load of class i";
+CSi="mass concentration of class i";
+C2DSi="mass concentration of class i for 2D graphic printouts";
+SVXi="sediment viscosity along x axis (m2/s) - only 3D";
+SVYi="sediment viscosity along y axis (m2/s) - only 3D";
+SVZi="sediment viscosity along z axis (m2/s) - only 3D";
+QSBL="bed load transport rate (kg/(m*s))";
+QSBLX="bed load transport rate x axis";
+QSBLY="bed load transport rate y axis";
+QSBLi="bedload transport rate of class i";
 kES="thickness of the k layer";
 kCONC="concentration of bed layer k";
 QSi="bed load transport rate of sediment of class i";
-CSi="concentration volumic or mass concentration for class i";
-CSAT="saturated concentration (kg/m3)";
 A="supplementary variable A";
 G="supplementary variable G";
 L="supplementary variable L";
-O="supplementary variable O"
+O="supplementary variable O";
+kRi="fraction of cohesive sediment of class i, in k layer";
+kSi="mass of non cohesive sediment of class i, in k layer";
+kMi="mass of cohesive sediment of class i, in k layer";
+ZRL="reference level for Nestor"'
+
 \end{lstlisting}
 
+It is worth to notice that the following variables will be printed in the hydrodynamic results file (of \telemac{2D} or \telemac{3D}) even if asked in the \gaia{} steering file:
+CSi,C2DSi,SVXi,SVYi,SVZi.
 The graphical printout period is controlled in the \telemac{2D} steering file through the keyword \telkey{GRAPHIC PRINTOUT PERIOD} (integer type, {\ttfamily = 1} by default).
 Similarly, the keyword \telkey{LISTING PRINTOUT PERIOD} (integer type, {\ttfamily = 1} by default) controls the printout period on the screen.
 
@@ -555,7 +565,7 @@ If there are several nodes to be modified, use a loop.
 %-------------------------------------------------------------------------------
 \section{Dredge and dump activities}
 %-------------------------------------------------------------------------------
-When using the module \nestor (keyword: \telkey{NESTOR = YES}) to carry out dredge or dump activities, these files are used to 
+When using the module \nestor (keyword: \telkey{NESTOR = YES}) to carry out dredge or dump activities, these files are used to
 specify the action, location, geometry and the last status. The keywords identifying these files are:
 
 \begin{enumerate}
@@ -568,7 +578,7 @@ specify the action, location, geometry and the last status. The keywords identif
 \item  \telkey{NESTOR RESTART FILE}
 \end{enumerate}
 
-These files are described in detail in the \nestor User Manual. 
+These files are described in detail in the \nestor User Manual.
 
 
 %-------------------------------------------------------------------------------

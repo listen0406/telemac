@@ -1,9 +1,10 @@
 %-------------------------------------------------------------------------------
 \section{Non-cohesive suspended sediment transport}
+\label{sec:NCO:susp}
 %-------------------------------------------------------------------------------
 %2D suspended transport
 In 2D cases, the suspended sediment transport is accounted by solving the two-dimensional advection-diffusion equation, expressed by:
-\begin{equation}\label{eq:ADE}
+\begin{equation}\label{eq:2DADE}
 \frac{\partial hC}{\partial t} + \frac{\partial hUC}{\partial x} + \frac{\partial hVC}{\partial y} =
 \frac{\partial}{\partial x}\left(h\epsilon_s\frac{\partial C}{\partial x}\right) +
 \frac{\partial}{\partial y}\left(h\epsilon_s\frac{\partial C}{\partial y}\right) + E-D
@@ -188,7 +189,7 @@ For further information about these schemes, refer to \telemac{2D} user's manual
 As most of the sediment transport processes occur near the bed, it often exhibits an over-estimation of suspended sand transport.
 A correction method accounting for the vertical velocity and concentration profiles is therefore proposed. A straightforward treatment of the advection terms would imply the
 definition of an advection velocity and replacement of the depth-averaged
-velocity $U$ along the $x-$axis in Eq.~(\ref{eq:ADE}) by:
+velocity $U$ along the $x-$axis in Eq.~(\ref{eq:2DADE}) by:
 \begin{equation*}
 U_{conv} = \overline{UC}/C.
 \end{equation*}
