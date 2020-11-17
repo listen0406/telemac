@@ -24,7 +24,8 @@ where $C=C(x,y,z,t)$ is the concentration \textcolor{black}{\bf expressed in g/l
 %...............................................................................
 \subsection{Initial conditions for suspended sediment transport}
 %...............................................................................
-The initial condition value of the concentration can be specified through the keyword \telkey{INITIAL VALUES OF SUSPENDED SEDIMENTS} (real type list, {\ttfamily = 0.0} by default), following the order given in \telkey{CLASSES TYPE OF SEDIMENT}. In 2D, this keyword is not considered on boundary nodes if \texttt{EQUILIBRIUM INFLOW CONCENTRATION = YES}.\\
+The initial condition value of the concentration can be specified through the keyword \telkey{INITIAL VALUES OF SUSPENDED SEDIMENTS} (real type list, {\ttfamily = 0.0} by default), following the order given in \telkey{CLASSES TYPE OF SEDIMENT}.
+These values must be \textcolor{black}{\bf expressed in g/l}. In 2D, this keyword is not considered on boundary nodes if \texttt{EQUILIBRIUM INFLOW CONCENTRATION = YES}.\\
 
 \begin{lstlisting}[frame=trBL]
 INITIAL VALUES OF SUSPENDED SEDIMENTS :0.D0;1.D0;1.D0;1.D0; ...
@@ -47,13 +48,13 @@ For this case, the flag \texttt{LIEBOR} is set \texttt{= 2} as shown in the exam
 \end{lstlisting}
 
 \subsubsection{Inflow boundary conditions}
-Different ways to impose the concentration at inflow boundary conditions are proposed in \gaia. For this case, the flag \texttt{LICBOR} is set \texttt{= 5}, with the following options for the concentration values:
+Several ways to impose the concentration at inflow boundary conditions are proposed in \gaia. For this case, the flag \texttt{LICBOR} is set \texttt{= 5}, with the following options for the concentration values:
 \begin{itemize}
 \item Specified in the column \texttt{CBOR}. In the example below, a concentration value {\ttfamily = 1.0} g/l is provided:
 \begin{lstlisting}[frame=trBL]
 4 5 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}5@*) (*@\color{PantoneRed}1.0@*) 0.0 0.0 565 1
 \end{lstlisting}
-\item Specified by the concentration values at the boundary through the keyword \telkey{PRESCRIBED SUSPENDED SEDIMENTS VALUES} (real type list of size equal to the number of boundaries $\times$ the number of sediment classes):
+\item Specified by the concentration values at the boundary through the keyword \telkey{PRESCRIBED SUSPENDED SEDIMENTS VALUES} (real type list of size equal to the number of boundaries $\times$ the number of sediment classes), expressed in g/l:
 \begin{lstlisting}[frame=trBL]
 4 5 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}5@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
@@ -70,7 +71,7 @@ The order is the following: boundary 1 (class 1, class2, etc.), then boundary 2,
 EQUILIBRIUM INFLOW CONCENTRATION = YES
 SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
 \end{lstlisting}
-\item Time-varying concentration values provided in an external ascii file. In this case the keyword \telkey{LIQUID BOUNDARIES FILE} has to be used in the hydrodynamic steering file of \telemac{2D} or \telemac{3D} according to the case. Suspended sediment concentrations are treated like tracers, the reader is thus referred to the user manual of telemac2d or telemac3d.
+\item Time-varying concentration values (in g/l) must be provided in an external \texttt{ascii} file. In this case the keyword \telkey{LIQUID BOUNDARIES FILE} has to be used in the hydrodynamic steering file of \telemac{2D} or \telemac{3D} according to the case. Suspended sediment concentrations are treated like tracers, the reader is thus referred to the user manual of modules \telemac{2D} or \telemac{3D}.
 If tracers and sediments are declared at the same time, sediments will be allocate after tracers. For example if we have 3 tracers and 2 suspended sediments, the first sediments will be the fourth tracer.
 \begin{lstlisting}[frame=trBL]
 4 5 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}5@*) 0.0 0.0 0.0 565 1
