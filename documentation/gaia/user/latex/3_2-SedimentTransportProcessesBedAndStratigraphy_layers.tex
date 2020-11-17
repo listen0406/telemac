@@ -73,7 +73,7 @@ At the beginning of the computation, if there is more than one sediment class se
 \item In the case where the user does set an initial bed stratification (i.e. layers of different bed compositions, see chapter \ref{chap:how-to}), then:
   \begin{itemize}
   \item An active layer will be added inside this stratification at the beginning of the computation. Therefore, the actual number of layers will be equal to the number of layers for the initial stratification plus one.
-  \item If the first (surface) layer of the initial stratification is larger than the target active layer thickness, this surface layer is split in two sub-layers: the active layer plus a layer immediately below with a thickness equal to the first stratification layer thickness minus the active layer thickness. For this case, the initial composition of the active layer is assumed to be be the same as the composition of the first layer.
+  \item If the first (surface) layer of the initial stratification is larger than the target active layer thickness, this surface layer is split in two sub-layers: the active layer plus a layer immediately below with a thickness equal to the first stratification layer thickness minus the active layer thickness. For this case, the initial composition of the active layer is assumed to be the same as the composition of the first layer.
   \item If the first (surface) layer of the initial stratification is smaller than the target active layer thickness, the active layer is ``merged'' by the first layer, and also take from the stratification layer(s) underneath the remaining amount of sediment necessary to reach its target thickness. The initial composition of the active layer will thus be a mix of the sediment from the first and (partially) the second stratification layers.
   \end{itemize}
 \end{itemize}
@@ -83,7 +83,7 @@ If during a simulation, the thickness of sediment available in the bed is smalle
 \begin{itemize}
 \item In the case of erosion, mass is taken from the active layer to be sent in suspension, or to the active layer of neighbouring nodes (through bedload). Therefore, to keep active layer thickness at a target value, the sediment mass has to be transferred from the substratum (first non-empty layer below the active layer plus layers underneath if necessary) and incorporated into the active layer. The mass transferred has the composition of the substratum: this correction flux does not change the composition of the substratum but might change the composition of the active layer. Note that the rigid bed algorithm is applied to the active layer, i.e. only the mass of sediment in the active layer is available for erosion during a given time-step. Therefore the amount of erosion during a time-step should not exceed the amount of mass in the active-layer (this is important for physical coherence as the bedload transport rate as well as the rate of erosion in suspension are computed using the composition of the active layer).
 
-\item In the case of deposition, mass is added to the active layer. Therefore a flux of sediment mass has to be taken from the active layer and added to the the substratum (first non-empty layer below the active layer). The mass transferred has the composition of the active layer: this correction flux does not change the composition of the active layer but might change the composition of the substratum. No bookkeeping of the composition of deposits, that is the creation of new layers of substratum to discretize de deposits, has been implemented for the current version of \gaia{}.
+\item In the case of deposition, mass is added to the active layer. Therefore a flux of sediment mass has to be taken from the active layer and added to the substratum (first non-empty layer below the active layer). The mass transferred has the composition of the active layer: this correction flux does not change the composition of the active layer but might change the composition of the substratum. No bookkeeping of the composition of deposits, that is the creation of new layers of substratum to discretize the deposits, has been implemented for the current version of \gaia{}.
 \end{itemize}
 
 %-------------------------------------------------------------------------------
@@ -91,9 +91,9 @@ The active layer model is automatically selected when there are at least two siz
 By default, the composition of the sediment mixture is constant over the computational domain and set by keyword \texttt{CLASSES INITIAL FRACTION}.
 The target active layer thickness is set by the keyword \texttt{ACTIVE LAYER THICKNESS}.
 
-The user might wish not to use the active layer model, and thus to mix the sediment composition on the sediment bed, resulting in one sediment layer. For this case, the user can set a target active layer thickness value larger than the maximum sediment layer thickness. Note that this is the default case, since the default value for keyword \texttt{ACTIVE LAYER THICKNESS} is equal to 10000 m, while the default value for sediment thickness is equal to 100 m (as hardcoded in \texttt{lecdon\_gaia}). This value can be modified with the keyword\texttt{LAYERS INITIAL THICKNESS}).
+The user might wish not to use the active layer model, and thus to mix the sediment composition on the sediment bed, resulting in one sediment layer. For this case, the user can set a target active layer thickness value larger than the maximum sediment layer thickness. Note that this is the default case, since the default value for keyword \texttt{ACTIVE LAYER THICKNESS} is equal to 10000 m, while the default value for sediment thickness is equal to 100 m (as hardcoded in \texttt{lecdon\_gaia}). This value can be modified with the keyword \texttt{LAYERS INITIAL THICKNESS}).
 
-To set a variable bed composition along the vertical direction, the keyword \texttt{NUMBER OF LAYERS FOR INITIAL STRATIFICATION} can be used. Layers thicknesses and compositions must be set using the variables \texttt{ESTRATUM(ISTRAT,IPOIN)} and \texttt{RATIO\_INIT(ICLA,ISTRAT,IPOIN)}. The same user subroutine must be used to set spatially-dependent bed compositions.
+To set a variable bed composition along the vertical direction, the keyword \texttt{NUMBER OF LAYERS FOR INITIAL STRATIFICATION} can be used. Layers thicknesses and compositions must be set using the variables \telfile{ESTRATUM(ISTRAT,IPOIN)} and \telfile{RATIO\_INIT(ICLA,ISTRAT,IPOIN)}. The same user subroutine must be used to set spatially-dependent bed compositions.
 
 %-------------------------------------------------------------------------------
 \subsubsection{Mixed sediment}
@@ -136,7 +136,7 @@ If the mass cohesive sediment fraction of the mixture is:
 \item in the range $30\%--50\%$, its value is computed by interpolating the previous cases.
 \end{itemize}
 
-If the erosion rate for a mass cohesive sediment fraction of the mixture is: 
+If the erosion rate for a mass cohesive sediment fraction of the mixture is:
 \begin{itemize}
 \item  $>50\%$, its value is equal to the erosion rate for cohesive sediment fraction
 \item $<30\%$, its value is equal to the erosion rate computed for the non-cohesive sediment fraction
