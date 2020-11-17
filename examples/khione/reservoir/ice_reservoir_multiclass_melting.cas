@@ -21,12 +21,6 @@
  VISIBILITY           =   1.E9
  RELATIVE MODEL ELEVATION FROM MEAN SEA LEVEL = 0.
 /
-/ EQUIVALENT KEYWORD OR KEYWORD NOW IN TELEMAC-2D STEERING FILE
-/ AIR TEMPERATURE      = 10.0
-/ CLOUD COVER          =   0.0
-/ RAIN                 =   0.0
-/ WIND XY-COMPONENTS   =   0.;0.
-/
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES
 /----------------------------------------------------------------------
