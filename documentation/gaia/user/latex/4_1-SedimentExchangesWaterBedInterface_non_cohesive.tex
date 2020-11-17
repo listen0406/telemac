@@ -93,7 +93,7 @@ A_{ss}\left(\sqrt{U_c^2+\frac{0.018}{C_D}U_w^2-U_{cr}}\right)^{2.4} & \text{if}\
   with $U_c$ the norm of the depth-averaged current velocity and $U_w$ the wave orbital velocity (see Chapter~\ref{chap:infl_waves}). The threshold current velocity $U_{cr}$ is computed as:
 \begin{equation*}
 U_{cr}=\left\{\begin{array}{ll}
-  0.19 (d_{50}^{0.1})\log_{10}\left(\frac{4.0 h}{d_{90}}\right) & \text{if}\, d_{50} < 0.0005 m\\
+  0.19 (d_{50}^{0.1})\log_{10}\left(\frac{4.0 h}{d_{90}}\right) & \text{if}\, d_{50} < 0.0005~\text{m}\\
   8.5 (d_{50}^{0.6})\log_{10}\left(\frac{4.0 h}{d_{90}}\right) & \text{otherwise}\\
 \end{array}
 \right.
@@ -104,12 +104,12 @@ If wave effects are considered, the quadratic drag coefficient $C_D$ is computed
 \begin{equation*}
   C_D = \left(\frac{0.4}{\log(\max(h, z_{0})/z_{0}-1)}\right)^{2},
 \end{equation*}
-with $z_{0}=0.006$m the bed roughness.
+with $z_{0}=0.006$~m the bed roughness.
 
 The empirical suspended transport factor $A_{ss}$ is computed by:
 \begin{equation*}
 A_{ss} = \frac{0.012 h d_{50} \left(\left(\frac{g(s-1)}{\nu^2}\right)^{1/3}d_{50}\right)^{-0.6}}{\left((s-1)g d_{50}\right)^{1.2}}
 \end{equation*}
-\item Fortran subroutine {\ttfamily suspension\_sandflow.f}.
+\item Fortran subroutine {\ttfamily suspension\_sandflow\_gaia.f}.
 \end{itemize}
 

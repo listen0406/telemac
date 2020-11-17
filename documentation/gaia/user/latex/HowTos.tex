@@ -8,13 +8,13 @@
 %...............................................................................
 The minimum set of files to run a morphodynamics simulation includes:
 \begin{itemize}
-\item the steering file(s) (text/ascii file \texttt{*.cas})
+\item the steering file(s) (text/ASCII file \texttt{*.cas})
 \item the geometry file (format selafin/binary \texttt{*.slf})
-\item the boundary conditions file (text/ascii file \texttt{*.cli})
-\item additional or optional input files as the fortran file (text/ascii file \texttt{*.f}), the reference file (format selafin/binary \texttt{*.slf}), etc.
+\item the boundary conditions file (text/ASCII file \texttt{*.cli})
+\item additional or optional input files as the Fortran file (text/ASCII file \texttt{*.f}), the reference file (format selafin/binary \texttt{*.slf}), etc.
 \end{itemize}
 
-Typically, these files are contained in a folder, for example in the folder {\texttt simulation\}:
+Typically, these files are contained in a folder, for example in the folder simulation:
 \begin{footnotesize}
 \begin{verbatim}
 simulation\bc_bifurcation_tel.cli
@@ -71,9 +71,9 @@ RESULTS FILE				= 'res_bifurcation_gai.slf'
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
 /
-BED LOAD                                   = YES
+BED LOAD FOR ALL SANDS                     = YES
 BED-LOAD TRANSPORT FORMULA FOR ALL SANDS   = 1
-SEDIMENT DIAMETERS                         = 0.000120
+CLASSES SEDIMENT DIAMETERS                 = 0.000120
 /
 ...
 /----------------------------------------------------------------------/
@@ -81,18 +81,16 @@ SEDIMENT DIAMETERS                         = 0.000120
 /----------------------------------------------------------------------/
 /
 MASS-BALANCE                              = YES
-SOLVER ACCURACY                           = 1.E-12
-MASS-LUMPING                              = YES
 ...
 \end{lstlisting}
 
 %-------------------------------------------------------------------------------
-\subsubsection{Examples of physical parameters in the Gaia's steering file}
+\subsubsection{Examples of physical parameters in the \gaia{}'s steering file}
 %-------------------------------------------------------------------------------
 \begin{itemize}
-\item Sediment diameters, defined by the keyword \telkey{SEDIMENT DIAMETERS} (real list, {\ttfamily = 0.01} m by default)
-\item Sediment density, defined by the keyword \telkey{SEDIMENT DENSITY} (real type, {\ttfamily = 2650.0} kg$/$m$^3$ by default)
-\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{init\_sediment\_gaia.f}:
+\item Sediment diameters, defined by the keyword \telkey{CLASSES SEDIMENT DIAMETERS} (real list, {\ttfamily = 0.01} m by default)
+\item Sediment density, defined by the keyword \telkey{CLASSES SEDIMENT DENSITY} (real type, {\ttfamily = 2650.0} kg$/$m$^3$ by default)
+\item Shields parameter $\tau_c$ [N\,m$^{-2}$], defined by the keyword \telkey{CLASSES SHIELDS PARAMETERS} (real list, = -9 by default). If it is not known, it is necessary to give a negative value to let \gaia{} compute it as a function of the non-dimensional grain diameter $D_*=d_{50}[(\rho_s/\rho-1)g/\nu^2]^{1/3}$ in the subroutine \texttt{shields.f}:
 \begin{equation*}
 \frac{\tau_c}{g(\rho_s -\rho)d_{50}}=\left\{\begin{array}{ll}
 0.24 D_*^{-1}, & D_* \leq 4 \\
@@ -118,7 +116,7 @@ w_{s} = \left\{\begin{array}{ll}
 \right.
 \end{equation*}
 with $s=\rho_{s}/\rho_0$ is the relative density and $g$ is the acceleration of the gravity.%
-\item Bed porosity, keyword \telkey{NON COHESIVE BED POROSITY} (real type, {\ttfamily = 0.40} by default)
+\item Bed porosity, keyword \telkey{LAYERS NON COHESIVE BED POROSITY} (real type, {\ttfamily = 0.40} by default)
 \end{itemize}
 
 
@@ -164,7 +162,7 @@ The different types of boundaries are (integer variables):
 \item \texttt{\textcolor{black}{LIVBOR:}} flag to set the discharge (\texttt{=5}) or the velocity (\texttt{=6}) in the $y-$direction
 \item \texttt{\textcolor{black}{LITBOR:}} flag to set the tracer
 \end{itemize}
-For further details see the \telemac{2D}'s reference manual.
+For further details see the \telemac{2D}'s or \telemac{3D} user manual.
 \subsubsection{\gaia{}}
 \begin{itemize}
 \item \texttt{\textcolor{black}{LIEBOR:}} flag to set the bottom elevation
@@ -218,7 +216,7 @@ PREVIOUS COMPUTATION FILE         = 'res_bifurcation_hotstart_tel.slf'
 %...............................................................................
 \subsection{Fortran files (\texttt{*.f})}
 %...............................................................................
-Programming can be necessary for particular applications. A Fortran file (keyword \telkey{FORTRAN FILE}) can be specified in the \telemac{2D} or \telemac{3D} or \gaia steering file with the required subroutine(s). All subroutines (\gaia subroutines also) can be incorporated in the \telemac fortran file. Is is also possible to have a \telemac and a \gaia fortran file. Be aware, if there is no \telemac{2D} or \telemac{3D} fortran file, the \gaia fortran file will not taken into account.
+Programming can be necessary for particular applications. A Fortran file (keyword \telkey{FORTRAN FILE}) can be specified in the \telemac{2D} or \telemac{3D} or \gaia steering file with the required subroutine(s). All subroutines (\gaia subroutines also) can be incorporated in the \telemac{} Fortran file. Is is also possible to have a \telemac and a \gaia Fortran file. Be aware, if there is no \telemac{2D} or \telemac{3D} Fortran file, the \gaia Fortran file will not taken into account.
 Some common applications are given below:
 \begin{itemize}
 \item \textbf{Definition of rigid areas:} \texttt{user\_bed\_init.f} is used for specifying the rigid areas. The thickness of the erodable area (array \texttt{ESTRATUM}) is imposed in this subroutine
@@ -229,7 +227,7 @@ Some common applications are given below:
 
 \end{itemize}
 
-\gaia{}'s main subroutines are found in the folder \texttt{/sources/gaia/} of the \telemacsystem{}. Please note that if there is no fortran file specified in \telemac{2D} or \telemac{3D}, then \gaia's fortran file must be specified in the \telemac{2D} or \telemac{3D} steering file.
+\gaia{}'s main subroutines are found in the folder \texttt{\$HOMTEL/sources/gaia/} of the \telemacsystem{}. Please note that if there is no Fortran file specified in \telemac{2D} or \telemac{3D}, then \gaia's Fortran file must be specified in the \telemac{2D} or \telemac{3D} steering file.
 
 \pagebreak
 
@@ -292,7 +290,7 @@ Similarly, the keyword \telkey{LISTING PRINTOUT PERIOD} (integer type, {\ttfamil
 %-------------------------------------------------------------------------------
 \section{Compute sediment fluxes through a given section(s)}
 %-------------------------------------------------------------------------------
-Use the keywords {\ttfamily FLUXLINE} (logical type, set to {\ttfamily NON} by default) and {\ttfamily FLUXLINE INPUT FILE} (character type).
+Use the keywords {\ttfamily FLUXLINE} (logical type, set to {\ttfamily NO} by default) and {\ttfamily FLUXLINE INPUT FILE} (character type).
 
 The format of the {\ttfamily FLUXLINE INPUT FILE} includes (see Figure~\ref{fig:fluxline_example}):
 \begin{itemize}
@@ -323,53 +321,84 @@ An example of the {\ttfamily FLUXLINE INPUT FILE} is given below:
 \end{center}
 \end{figure}
 
-Further details can be found in Stadler L. (2015) \textit{Calculating correct water and sediment fluxes in TELEMAC2D and GAIA}. Proceedings of the 22$^{th}$
+Further details can be found in Stadler L. (2015) \textit{Calculating correct water and sediment fluxes in TELEMAC2D and SISYPHE}. Proceedings of the 22$^{nd}$
 Telemac \& Mascaret User Club, STFC Daresbury Laboratory, UK, 13-16 October.
 
 %\pagebreak
 %-------------------------------------------------------------------------------
 \section{Implement a new bedload transport formula}
 %-------------------------------------------------------------------------------
-To implement a new bedload transport formula, the keyword {\ttfamily BED-LOAD TRANSPORT FORMULA} must be set to {\ttfamily = 0}. The Fortran subroutine must be added into the fortran file of \textsc{Telemac-2d} or \textsc{Telemac-3d}, keyword {\ttfamily FORTRAN FILE}.
+To implement a new bedload transport formula, the keyword {\ttfamily BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} must be set to {\ttfamily = 0}. The Fortran subroutine must be added into the Fortran file of \textsc{Telemac-2d} or \textsc{Telemac-3d}, keyword {\ttfamily FORTRAN FILE}.
 
-The template subroutine is called \texttt{qsfrom.f} and can be found in the folder \texttt{/sources/gaia}
+The template subroutine is called \texttt{user\_bedload\_qb.f} and can be found in the folder \texttt{\$HOMETEL/sources/gaia}
 \begin{lstlisting}[frame=trBL]
-!                    *****************
-                     SUBROUTINE QSFORM
-!                    *****************
-     &(U2D, V2D, TOB, HN, XMVE, TETAP, MU, NPOIN, DM,
-     & DENS, GRAV, DSTAR, AC, QSC, QSS)
+!               **************************
+                SUBROUTINE USER_BEDLOAD_QB
+!               **************************
+     & (HN, U2D, V2D, THETAC, HOULE, HW, TW, THETAW,
+     &  TOB,TOBW,TOBCW_MEAN,TOBCW_MAX, DCLA, DENS, GRAV, DSTAR, AC,
+     &  XMVE, XMVS, TETAP, MU, NPOIN, QSC, QSS, CSTAEQ)
 !
 !***********************************************************************
-! GAIA   V6P2                                   21/07/2011
+! GAIA
 !***********************************************************************
 !
-!brief    ALLOWS THE USER TO CODE THEIR OWN BEDLOAD TRANSPORT
-!+                FORMULATION, BEST SUITED TO THEIR APPLICATION.
+!>@brief Allows the user to code their own bedload transport
+!!       formulation, best suited to their application.
+!
+!>@warning User subroutine; sand transport formula must be coded by the user
+!>@todo Missing description of arguments
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in]     HN
+!>@param[in]     U2D
+!>@param[in]     V2D
+!>@param[in]     THETAC
+!>@param[in]     HOULE
+!>@param[in]     HW
+!>@param[in]     TW
+!>@param[in]     THETAW
+!>@param[in,out] TOB
+!>@param[in,out] TOBW
+!>@param[in,out] TOBCW_MEAN
+!>@param[in,out] TOBCW_MAX
+!>@param[in]     DM
+!>@param[in]     DENS
+!>@param[in]     GRAV
+!>@param[in]     DSTAR
+!>@param[in]     AC
+!>@param[in]     XMVE
+!>@param[in]     XMVS
+!>@param[in]     TETAP
+!>@param[in]     MU
+!>@param[in]     NPOIN
+!>@param[in,out] QSC
+!>@param[in,out] QSS
+!>@param[in,out] CSTAEQ
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_GAIA, EX_QSFORM => QSFORM
-!     USE DECLARATIONS_GAIA
+      USE INTERFACE_GAIA, EX_USER_BEDLOAD_QB => USER_BEDLOAD_QB
       USE BIEF
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,TOB,HN,TETAP,MU
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: HN,U2D,V2D,THETAC
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: HW, TW, THETAW
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB,TOBW,TOBCW_MEAN,TOBCW_MAX
+      DOUBLE PRECISION, INTENT(IN)    :: DCLA, DENS, GRAV, DSTAR, AC
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, MU
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: CSTAEQ
       INTEGER,          INTENT(IN)    :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: XMVE, DM, DENS, GRAV, DSTAR, AC
+      LOGICAL,          INTENT(IN)    :: HOULE
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
+!!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: I
-      DOUBLE PRECISION :: C1, C2, T
-      DOUBLE PRECISION, PARAMETER :: ACOEFF = 0.004D0!Sediment transport param (m^2s^-1)
+!     DOUBLE PRECISION :: C1, C2, T
 !
 !======================================================================!
 !======================================================================!
@@ -377,15 +406,36 @@ The template subroutine is called \texttt{qsfrom.f} and can be found in the fold
 !======================================================================!
 !======================================================================!
 !
-!     GRASS (1981) TYPE
+!     EXAMPLE BY VAN RIJN
+!
+!     C1 = DENS * GRAV * DCLA
+!     C2 = 0.053D0 * SQRT(DCLA**3*DENS*GRAV) * DSTAR**(-0.3D0)
 !
       DO I = 1, NPOIN
-
-        QSC%R(I) = ACOEFF * U2D%R(I) * (U2D%R(I)**2+V2D%R(I)**2) ! 1D Grass (1981)
-        QSS%R(I) = 0.D0                                          ! Zero suspended load
-
-      END DO
 !
+!       TRANSPORT STAGE PARAMETER
+!
+!       IF(TETAP%R(I) .LE. AC) THEN
+!         T = 0.D0
+!       ELSE
+!         T = (TETAP%R(I)-AC)/MAX(AC,1.D-06)
+!       ENDIF
+!
+!       BEDLOAD TRANSPORT RATE
+!
+        QSC%R(I) = 0.D0 ! C2 * T**2.1D0
+        QSS%R(I) = 0.D0
+!
+      ENDDO
+!
+!  FOLLOWING LINES NEED TO BE COMMENTED OUT
+!
+      WRITE(LU,53)
+
+53    FORMAT(/,1X,'GAIA IS STOPPED : ',/
+     &   ,1X,' SAND TRANSPORT MUST BE CALCULATED IN USER_BEDLOAD_QB')
+      CALL PLANTE(1)
+      STOP
 !
 !-----------------------------------------------------------------------
 !
@@ -408,13 +458,13 @@ The template subroutine is called \texttt{qsfrom.f} and can be found in the fold
 \begin{itemize}
 \item Declare the {\ttfamily PRIVE} variable, for example as:
 
-{\ttfamily USE DECLARATIONS\_gaia, ONLY : PRIVE}
+{\ttfamily USE DECLARATIONS\_GAIA, ONLY : PRIVE}
 
 \item Use the following expression to include the variable you want to visualize:
 
 {\ttfamily PRIVE\%ADR(N)\%P\%R(K) = [Here the variable you want to visualize]}, where {\ttfamily N} is the number of variables that you want to visualize and {\ttfamily K} is the number of nodes.
 
-\item In the \gaia's steering file you can use the flags {\ttfamily'A'} or {\ttfamily'G'} to visualize the {\ttfamily PRIVE} variable, for example as:
+\item In the \gaia's steering file you can use the flags {\ttfamily'A'}, {\ttfamily'G'}, {\ttfamily'L'} or {\ttfamily'O'} to visualize the {\ttfamily PRIVE} variable, for example as:
 
 {\ttfamily VARIABLES FOR GRAPHIC PRINTOUTS='U,V,S,H,B,Q,M,E,QSBL,TOB,MU,A'}
 \end{itemize}
@@ -440,35 +490,36 @@ ENDDO
 
 %\pagebreak
 %-------------------------------------------------------------------------------
-\section{Read and use a variable from a selafin file}
-%-------------------------------------------------------------------------------
-Case of spatially distributed sediment zones
-
-\begin{itemize}
-\item Create the different zones with, e.g. BlueKenue
-\item Add in your steering file:
-  \begin{lstlisting}[frame=trBL]
-NUMBER OF PRIVATE ARRAYS = 1
-NAMES OF PRIVATE VARIABLES= 'ZONE                            '
-\end{lstlisting}
-(32 characters)%\textvisiblespace\textvisiblespace\textvisiblespace
-\item Modify the subroutine \texttt{init\_compo.f}, for example:
-\begin{lstlisting}[frame=trBL]
-      DO J=1,NPOIN
-      NCOUCHES(J)=1
-	  IF(PRIVE%ADR(1)%P%R(J).EQ.1.D0) THEN
-	  AVAIL(J,1,1)=1.D0
-	  AVAIL(J,1,2)=0.D0
-	  ELSEIF(PRIVE%ADR(1)%P%R(J).EQ.2.D0) THEN
-	  AVAIL(J,1,1)=0.D0
-	  AVAIL(J,1,2)=1.D0
-	  ELSE
-	  AVAIL(J,1,1)=0.5D0
-	  AVAIL(J,1,2)=0.5D0
-	  ENDIF
-      ENDDO
-\end{lstlisting}
-\end{itemize}
+% section to update
+%\section{Read and use a variable from a selafin file}
+%%-------------------------------------------------------------------------------
+%Case of spatially distributed sediment zones
+%
+%\begin{itemize}
+%\item Create the different zones with, e.g. BlueKenue
+%\item Add in your steering file:
+%  \begin{lstlisting}[frame=trBL]
+%NUMBER OF PRIVATE ARRAYS = 1
+%NAMES OF PRIVATE VARIABLES= 'ZONE                            '
+%\end{lstlisting}
+%(32 characters)%\textvisiblespace\textvisiblespace\textvisiblespace
+%\item Modify the subroutine \texttt{init\_compo.f}, for example:
+%\begin{lstlisting}[frame=trBL]
+%      DO J=1,NPOIN
+%      NCOUCHES(J)=1
+%	  IF(PRIVE%ADR(1)%P%R(J).EQ.1.D0) THEN
+%	  AVAIL(J,1,1)=1.D0
+%	  AVAIL(J,1,2)=0.D0
+%	  ELSEIF(PRIVE%ADR(1)%P%R(J).EQ.2.D0) THEN
+%	  AVAIL(J,1,1)=0.D0
+%	  AVAIL(J,1,2)=1.D0
+%	  ELSE
+%	  AVAIL(J,1,1)=0.5D0
+%	  AVAIL(J,1,2)=0.5D0
+%	  ENDIF
+%      ENDDO
+%\end{lstlisting}
+%\end{itemize}
 
 
 %\pagebreak
@@ -487,7 +538,7 @@ NAMES OF PRIVATE VARIABLES= 'ZONE                            '
 %-------------------------------------------------------------------------------
 \section{Using a non-declared variable in a \gaia{}'s subroutine}
 %-------------------------------------------------------------------------------
-If you want to use, for example, parameter \texttt{NPTFR} and the table \texttt{NBOR(NPTFR)} in the subroutine NOEROD,
+If you want to use, for example, parameter \texttt{NPTFR} and the table \texttt{NBOR(NPTFR)} in a subroutine,
 declare:
 
 \texttt{USE DECLARATIONS\_GAIA, ONLY : NPTFR, MESH}
@@ -525,10 +576,10 @@ NAMES OF PRIVATE VARIABLES= 'NOER            M               '
       \end{lstlisting}
     \item Replace for example the default \texttt{CALL OV} that sets the erodible bed 100 m below the river bottom \texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)} by the following:
       \begin{lstlisting}[frame=trBL]
-       CALL OV('X=Y-Z   ',ZR,ZF,PRIVE%ADR(1)%P%R,0.D0,NPOIN)
+       CALL OV('X=Y-Z   ',ZR,ZF,PRIVE\%ADR(1)\%P\%R,0.D0,NPOIN)
       \end{lstlisting}
   \end{itemize}
-\item Don't forget to call this subroutine from the keyword \texttt{FORTRAN FILE} in the steering file
+\item Do not forget to call this subroutine from the keyword \texttt{FORTRAN FILE} in the steering file
 \end{enumerate}
 
  \begin{WarningBlock}{Warning:}
