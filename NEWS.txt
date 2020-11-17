@@ -6,6 +6,8 @@ Trunk
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes
+
 TELEMAC-2D: fix bug in sources when given by regions and only velocity is
 assigned
 
