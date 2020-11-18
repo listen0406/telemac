@@ -50,7 +50,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_mersey.slf',
-                            eps=[0.029, 0.11, 0.020, 0.020, 1e-8])
+                            eps=[0.029, 0.13, 0.020, 0.020, 1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
