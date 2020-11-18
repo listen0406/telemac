@@ -8,12 +8,12 @@ The bed model can be discretized by a constant number of layers along the vertic
 
 To maintain a constant active layer thickness throughout the numerical simulation, at each time step the following procedures are performed:
 \begin{itemize}
-    \item In the case of erosion, mass is taken from the active layer, therefore the sediment flux is transferred from the substratum (first non-empty layer below the active layer) to the active layer. Note that the rigid bed algorithm is applied to the active layer, i.e. only the sediment mass in the active layer is available at the given time step. This is important as bedload transport rate and/or the rate of entrainment for suspension are computed using the sediment composition available in the active layer.
-    \item If the erosion during the time step exceeds the mass of sediment available in the top layer, this layer is fully eroded and a new erosion rate is computed using the composition of the layer underneath, that is now the surface layer.
+    \item In the case of erosion, the sediment mass is taken from the active layer, therefore the sediment flux is transferred from the substratum (first non-empty layer below the active layer) to the active layer. Note that the rigid bed algorithm is applied to the active layer, i.e.~only the sediment mass in the active layer is available at the given time step. This is important as bedload transport rate and/or the rate of entrainment for suspension are computed using the sediment composition available in the active layer.
+    \item If the erosion during the time step exceeds the sediment mass available in the top layer, this layer is fully eroded and a new erosion rate is computed using the composition of the layer underneath, that is now the surface layer.
     \item In the case of deposition, the increased thickness generates a sediment flux from the active layer to the first substratum layer. %CHECK!!!
 \end{itemize}
 
-The bed model algorithm introduced above has been modified to account for the presence of mud or sand-mud mixtures.
+The bed model algorithm introduced before has been modified to account for the presence of mud or sand-mud mixtures.
 Mixed sediment consists of a mixture of $N_{nco} \geq 1$ classes of non-cohesive sediment (sand and/or gravel) with $N_{co} \geq 1$ classes of fine, cohesive sediment. Non-cohesive sediments are assumed to be transported by bedload and/or suspension, while cohesive sediment is transported only by suspension.
 
 In the algorithm for mixed sediments, the layer thickness results from the mass ratio of cohesive and non-cohesive sediment contained in each layer. If the cohesive sediment volume is $\leq 40\%$ of the non-cohesive sediment volume, the layer thickness only depends on the mass of non-cohesive sediment volume. Conversely, if the cohesive sediment volume is $\geq 40\%$ of the non-cohesive sediment volume, the layer thickness is computed from the non-cohesive sediment volume plus the cohesive sediment volume minus the interstitial volume between non-cohesive sediment classes.
@@ -91,9 +91,11 @@ The active layer model is automatically selected when there are at least two siz
 By default, the composition of the sediment mixture is constant over the computational domain and set by keyword \texttt{CLASSES INITIAL FRACTION}.
 The target active layer thickness is set by the keyword \texttt{ACTIVE LAYER THICKNESS}.
 
-The user might wish not to use the active layer model, and thus to mix the sediment composition on the sediment bed, resulting in one sediment layer. For this case, the user can set a target active layer thickness value larger than the maximum sediment layer thickness. Note that this is the default case, since the default value for keyword \texttt{ACTIVE LAYER THICKNESS} is equal to 10000 m, while the default value for sediment thickness is equal to 100 m (as hardcoded in \texttt{lecdon\_gaia}). This value can be modified with the keyword \texttt{LAYERS INITIAL THICKNESS}).
+The user might wish not to use the active layer model, and thus to mix the sediment composition on the sediment bed, resulting in one sediment layer. For this case, the user can set a target active layer thickness value larger than the maximum sediment layer thickness. Note that this is the default case, since the default value for keyword \texttt{ACTIVE LAYER THICKNESS} is equal to 10,000 m, while the default value for sediment thickness is equal to 100 m (as hardcoded in \texttt{lecdon\_gaia}). This value can be modified with the keyword \texttt{LAYERS INITIAL THICKNESS}).
 
-To set a variable bed composition along the vertical direction, the keyword \texttt{NUMBER OF LAYERS FOR INITIAL STRATIFICATION} can be used. Layers thicknesses and compositions must be set using the variables \telfile{ESTRATUM(ISTRAT,IPOIN)} and \telfile{RATIO\_INIT(ICLA,ISTRAT,IPOIN)}. The same user subroutine must be used to set spatially-dependent bed compositions.
+To set a variable bed composition along the vertical direction, the keyword \texttt{NUMBER OF LAYERS FOR INITIAL STRATIFICATION} can be used.
+
+Layers thicknesses and compositions must be set using the variables \texttt{ESTRATUM(ISTRAT,IPOIN)} and \texttt{RATIO\_INIT(ICLA,ISTRAT,IPOIN)}. The same user subroutine must be used to set spatially-dependent bed compositions.
 
 %-------------------------------------------------------------------------------
 \subsubsection{Mixed sediment}
@@ -133,14 +135,14 @@ If the mass cohesive sediment fraction of the mixture is:
 \begin{itemize}
 \item $>50\%$, its value is equal to the critical shear stress of the cohesive sediment fraction (that depends on cohesive sediment concentration)
 \item $<30\%$, its value is equal to the critical shear stress of the non-cohesive sediment fraction, with a correction that increases the critical shear stress to account for the cohesive sediment fraction
-\item in the range $30\%--50\%$, its value is computed by interpolating the previous cases.
+\item in the range $[30-50]\%$, its value is computed by linear interpolation of values computed from the two previous cases.
 \end{itemize}
 
 If the erosion rate for a mass cohesive sediment fraction of the mixture is:
 \begin{itemize}
 \item  $>50\%$, its value is equal to the erosion rate for cohesive sediment fraction
 \item $<30\%$, its value is equal to the erosion rate computed for the non-cohesive sediment fraction
-\item in the range $30\%--50\%$, its value is computed by interpolating the previous cases.
+\item in the range $[30-50]\%$, its value is computed by linear interpolation of values computed from the two previous cases.
 \end{itemize}
 
 %The total erosion rate is then distributed among non-cohesive sediment and cohesive sediment fractions, according to their respective fraction in the mixture.
