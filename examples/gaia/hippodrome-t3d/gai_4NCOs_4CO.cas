@@ -3,12 +3,12 @@
 /-----------------------------------------------------------------------
 BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
 GEOMETRY FILE            = geo_hippodrome.slf
-RESULTS FILE             = gai_1NCOs_1CO.slf
+RESULTS FILE             = gai_4NCOs_4CO.slf
 /-----------------------------------------------------------------------
 / PARAMETRES DE SORTIE
 /-----------------------------------------------------------------------
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'U,V,S,E,H,B,M,TOB,1A*,*ES,1M1,C2DS*'
+'U,V,S,E,H,B,TOB,1A*,*ES,1M1'
 MASS-BALANCE                    = YES
 /---------------------------------------------------------------------
 / SUSPENSION T3D
@@ -20,9 +20,10 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR SUSPENSION = 200
 /---------------------------------------------------------------------
 / TYPE OF SEDIMENT
 /---------------------------------------------------------------------
-CLASSES TYPE OF SEDIMENT    = NCO;CO
-CLASSES SEDIMENT DIAMETERS  = 0.0002;0.00001
-CLASSES SETTLING VELOCITIES = -9;0.001
+CLASSES TYPE OF SEDIMENT    = NCO;NCO;NCO;NCO;CO;CO;CO;CO
+CLASSES SEDIMENT DIAMETERS  = 0.0002;0.0002;0.0002;0.0002;0.00001;
+0.00001;0.00001;0.00001
+CLASSES SETTLING VELOCITIES = -9;-9;-9;-9;0.001;0.001;0.001;0.001
 INITIAL SUSPENDED SEDIMENTS CONCENTRATION VALUES :0.D0;0.D0;0.D0;0.D0;
 0.D0;0.D0;0.D0;0.D0;0.D0
 /---------------------------------------------------------------------
@@ -33,8 +34,8 @@ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 5
 /
 SUSPENSION FOR ALL SANDS                 = YES
 SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 1
-SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13
-SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1
+SCHEME FOR ADVECTION OF SUSPENDED SEDIMENTS = 13;13;13;13;13;13;13;13
+SCHEME OPTION FOR ADVECTION OF SUSPENDED SEDIMENTS = 1;1;1;1;1;1;1;1
 /----------------------------------------------------------------------
 /                     TURBULENCE
 /----------------------------------------------------------------------
@@ -55,7 +56,8 @@ BED MODEL = 1
 /
 NUMBER OF LAYERS FOR INITIAL STRATIFICATION = 1
 LAYERS INITIAL THICKNESS = 1
-CLASSES INITIAL FRACTION = 0.6D0;0.4D0
+CLASSES INITIAL FRACTION = 0.15D0;0.15D0;0.15D0;0.15D0;0.1D0;0.1D0;
+0.1D0;0.1D0
 /
 LAYERS MUD CONCENTRATION = 50.D0
 LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD = 0.1D0

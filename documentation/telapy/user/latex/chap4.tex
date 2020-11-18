@@ -3,9 +3,9 @@
 
 This section will describe firstly how the API is implemented in \fortran.  The
 first section will describe the instance type used in the API\@. Same as before
-we will be using TELEMAC{2D} in this section but it is the same behaviour with
+we will be using TELEMAC{2D} in this section but it is the same behavior with
 the other modules. This structure shows all variables accessible by the
-\fortran API\@. Then, a section is dedicated to guidelines and advices to allow
+\fortran API\@. Then, a section is dedicated to guidelines and advises to allow
 a user to add access to a new variable from \telemac{2D} to the API\@.
 
 Then the second part is focused on the Python guidelines and convention
@@ -16,7 +16,7 @@ of the \TelApy{} module.
 As already explained in section~\ref{ch:TelApy_description}, in order to
 control the data used by \telemac{2D} a \fortran Structure called "instance"
 containing all global variables of \telemac{2D} is used. A part of this
-strucrure is presented below.  In addition, some functions, described below,
+structure is presented below.  In addition, some functions, described below,
 are available in order to handle that structure. All the instance functions can
 be found in the \fortran module \verb!m_instance_t2d! (Here is small part of the instance).
 
@@ -177,10 +177,10 @@ The option \verb!--api! can be used in \verb!validate_telemac.py!. This will do
 the following for each \verb!vnv_*.py! :
 \begin{itemize}
   \item Every time a study (vnv\_1) is added in the "pre" function it will add a
-    new command (vvn\_1\_api).
+    new command (vnv\_1\_api).
   \item Then it will copy all the files in the study folder (vnv\_1) into the
     api folder (vnv\_1\_api).
-  \item If some files are used for multiple keywords (for exmaple in coupling
+  \item If some files are used for multiple keywords (for example in coupling
     or with the RESTART FILE being used as GEOMETRY FILE as well) which is not
     allowed with the api a copy will be made and the steering modified
     accordingly.
@@ -188,7 +188,7 @@ the following for each \verb!vnv_*.py! :
     template.py module cas --double-run". This will two run of the case using
     the \TelApy{} module. We add the option double-run which will run the api two
     times. This is to check that variable are properly initialised.
-  \item Finally we add a binary-wise comparaison of all the ouput file of the
+  \item Finally we add a binary-wise comparison of all the output file of the
     study (vnv\_1) versus the one of the api command (vnv\_1\_api).
 \end{itemize}
 

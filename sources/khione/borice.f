@@ -268,7 +268,7 @@
 !           TRANSVERSE BARS
             IF( CLOG_TLGTH(IFRLIQ)*NT.GT.0.D0 ) THEN
               CLOG_TWDTH(IFRLIQ) = CLOG_TWDTH(IFRLIQ) +
-     &                             DT*RATE*QCV/CLOG_TLGTH(IFRLIQ)
+     &                             DT*RATE*QCV/CLOG_VLGTH(IFRLIQ)
               RT1 = CLOG_TWDTH(IFRLIQ)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RT0,RT1,
      &          CLOG_TDIAM,CLOG_TLGTH(IFRLIQ),NT,ANG,MFTB,MFTT)
@@ -353,7 +353,7 @@
 !           TRANSVERSE BARS
             IF( CLOG_TLGTH(I)*NT.GT.0.D0 ) THEN
               CLOG_TWDTH(I) = CLOG_TWDTH(I) +
-     &                             DT*RATE*QCV/CLOG_TLGTH(I)
+     &                             DT*RATE*QCV/CLOG_VLGTH(I)
               RT1 = CLOG_TWDTH(I)/2.D0/SIN(ANG)
               CALL CLOGGED_ON_BAR( RT0,RT1,
      &          CLOG_TDIAM,CLOG_TLGTH(I),NT,ANG,MFTB,MFTT)

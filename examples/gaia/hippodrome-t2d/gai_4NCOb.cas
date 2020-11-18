@@ -1,8 +1,9 @@
 /-----------------------------------------------------------------------
 /     PARAMETER FILES FOR GAIA
 /-----------------------------------------------------------------------
-BOUNDARY CONDITIONS FILE = geo_hippodrome.cli
-GEOMETRY FILE            = geo_hippodrome.slf
+/ Copy of geo_hippodrome.* for api test
+BOUNDARY CONDITIONS FILE = geo_hippodrome2.cli
+GEOMETRY FILE            = geo_hippodrome2.slf
 RESULTS FILE             = gai_4NCOb.slf
 FORTRAN FILE             = 'user_fortran1'
 /-----------------------------------------------------------------------
