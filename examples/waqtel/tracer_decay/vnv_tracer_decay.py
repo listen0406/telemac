@@ -70,6 +70,13 @@ class VnvStudy(AbstractVnvStudy):
         geom_res, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
         res, _ = self.get_study_res('vnv_seq:T2DRES')
 
+        # Only using annotate_lid_bnd if api are avaialable:
+        try:
+            import _api
+            has_api = True
+        except ImportError:
+            has_api = False
+
         # TODO: Redo figures from documentation
         vnv_plot2d(\
             '',
@@ -77,7 +84,7 @@ class VnvStudy(AbstractVnvStudy):
             record=0,
             fig_size=(7, 3),
             fig_name="img/mesh",
-            annotate_liq_bnd=True,
+            annotate_liq_bnd=has_api,
             plot_mesh=True)
 
         vnv_plot2d(\
