@@ -1323,4 +1323,4 @@ class Telemac2DStudy(object):
                     ax.set_ylabel('Y (m)')
                     fig.savefig(filename, bbox_inches='tight')
                     self.t2d_mtri.set_mask(None)
-                    plt.close(´all´)
+                    plt.close('all')
