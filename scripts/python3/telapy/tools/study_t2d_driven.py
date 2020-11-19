@@ -402,7 +402,7 @@ class Telemac2DStudy(object):
         if self.wmast:
             self.has_obs = obs is not None and len(obs) > 0
             for v in obs:
-                if v is not 'Properties':
+                if v != 'Properties':
                     for t in obs[v]:
                         if 'val' in obs[v][t]:
                             if not isinstance(obs[v][t]['val'], np.ndarray):
