@@ -26,7 +26,7 @@ def tel2tom_parser(subparser):
             help="Compute weight for each node and index to interpolate from "
                  "telemac2d file to tomawac file and reverse")
     parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
-    parser.add_argument("tom_file", metavar="Telemac File", help="Second file")
+    parser.add_argument("tom_file", metavar="Tomawac File", help="Second file")
     parser.add_argument("--t2d-contour", default=None,
                         help="Polygon to apply to Telemac2d file")
     parser.add_argument("--tom-contour", default=None,
