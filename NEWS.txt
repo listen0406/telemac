@@ -1,6 +1,8 @@
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+GAIA: fix bug in restart mode concerning CO sediments
+
 WAQTEL: fix the bug of negative concentrations when coupling TELEMAC-3D with AED2
 
 WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
@@ -213,7 +215,7 @@ TELEMAC-2D: Deleted keywords
   - TIME STEP REDUCTION FOR K-EPSILON MODEL
   - COUPLING DIRECTORY
 
-TOMAWAC: 
+TOMAWAC:
   - Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
 example F00001PT2D000303)
   - BAJ modeling does not include non linear quadruplet anymore.
