@@ -5,13 +5,13 @@
 
 ~\newline
 %===============================================================================
-\chapter{Heat exchanges with the atmosphere}
+\chapter{Heat budget}
 \label{chapter:heat_exchanges}
 %===============================================================================
 The thermal regime of the surface in contact with the atmosphere (water or ice) affects the surface ice evolution from freeze-up to breakup. This section describes heat fluxes or exchanges at the interface atmosphere - ice/water, as programmed within \khione.
 
 %===============================================================================
-\section{Atmosphere-water exchange models}
+\section{Surface heat exchange models}
 
 There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
 The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL}:
@@ -27,22 +27,21 @@ The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MOD
 %===============================================================================
 \subsection{Linear Approximation}
 
-The required meteorological data necessary to compute full surface heat exchange may not be readily available at a project site. 
-Therefore, the use of a simplified linearized formula has been popular in ice engineering. 
-However, the heat exchange coefficients in linear models need to be calibrated. 
-Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the water surface temperature $T_{water}$ and the air temperature $T_{air}$, 
-and a temperature independent short wave radiation component (Dingman and Assur 1969):
-
+The use of a simplified linearized formula has been popular in ice engineering since
+meteorological data necessary to compute full surface heat exchange may not be readily available. 
+Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the surface temperature and the air temperature, 
+and a independent short wave radiation component (Dingman and Assur 1969):
 \begin{equation} \label{eq:philin}
-\phi = \phi_R + \alpha + \beta ( T_{air} - T_{water} )
+\phi = \phi_R + \alpha + \beta ( T_{a} - T_{s} )
 \end{equation}
-
 in which,
 \begin{itemize}
-	\item  $\phi$ is the total surface heat flux (from atmosphere to the surface), also noted $\phi_{aw}$ between air and water or $\phi_{ai}$ between air and ice (if there is ice cover)
+	\item $\phi$ is the total surface heat flux (from atmosphere to the surface), also noted $\phi_{aw}$ between air and water or $\phi_{ai}$ between air and ice (if there is ice cover)
 	\item $\phi_R$ is the net short wave radiation,
-	\item $\alpha$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE CONSTANT},
-	\item $\beta$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE COEFFICIENT}.
+	\item $\alpha$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE CONSTANT} (default $=-50$ W.m$^{-2}$) in the case of water surface, or via  \telkey{ICE-AIR HEAT EXCHANGE CONSTANT} (default $=-32.547$ W.m$^{-2}$) in case of ice surface,
+	\item $\beta$ a constant that can be set via the \telkey{WATER-AIR HEAT EXCHANGE COEFFICIENT} (default $=20$ W.m$^{-2}$.K$^{-1}$) in the case of water surface, or via  \telkey{ICE-AIR HEAT EXCHANGE COEFFICIENT} (default $=12.189$ W.m$^{-2}$.K$^{-1}$) in case of ice surface,
+    \item $T_{a}$ is the air temperature,
+    \item $T_{s}$ is the surface temperature. If there is no ice cover, it is equal to the water temperature $T_{w}$ otherwise it is equal to ice surface temperature.
 \end{itemize}
 
 %===============================================================================
@@ -54,7 +53,13 @@ A dominating part of the heat exchanges occurs at the surface in contact with th
 \phi = \phi_R + C_B \phi_B + C_E \phi_E + C_H \phi_H + C_P \phi_P
 \end{equation}
 
-% \eqref{eq:phi}
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=\textwidth]}{./graphics/heat_exchanges.png}
+    \end{center}
+    \caption{Comprehensive thermal budget formulation}
+    \label{fig:full_budget}
+\end{figure}
 
 in which,
 \begin{itemize}
@@ -74,23 +79,36 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \end{lstlisting}
 \end{itemize}
 
-\begin{figure}[H]
-    \begin{center}
-        \includegraphicsmaybe{[width=\textwidth]}{./graphics/heat_exchanges.png}
-    \end{center}
-    \caption{Comprehensive thermal budget formulation}
-    \label{fig:full_bedget}
-\end{figure}
-
 \begin{WarningBlock}{Notes:}
 \begin{itemize}
 \item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body. Therefore a positive value means a heat gain (heat transfert from the atmosphere to water) and a negative value means a heat loss (heat release from water to the atmosphere).
 \item In \telemac{2D} the short wave radiation is a user input as opposed to \khione in which in is computed from meteorological data.
 \item The conductive and evaporation heat transfer formulas in \telemac{2D} are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
 \end{itemize}
-
 \end{WarningBlock}
 
+%===============================================================================
+\section{Heat exchanges in presence of ice cover}
+
+The total surface heat flux (from atmosphere to the surface) depends on the type of surface and therefore varies
+depending on wether there is ice cover or not. 
+The heat flux $\phi$ is noted $\phi_{aw}$ between the atmosphere and water and 
+$\phi_{ai}$ between the atmosphere and the ice cover.
+Additionnally, when an ice cover is present, the heat exchange between water and the ice cover, noted $\phi_{wi}$ is modelled as well.
+A description of the heat exchanges in presence of ice cover is presented in Figure \ref{fig:heat_exchanges_icover}.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.85\textwidth]}{./graphics/heat_budget_icover.png}
+    \end{center}
+    \caption{Heat exchanges description for open water (left) partially ice covered (middle) or fully ice covered water surface (right)}
+    \label{fig:heat_exchanges_icover}
+\end{figure}
+
+The ice cover is caracterize by a thickness $t_i$ and a surface fraction $C_i$, which both vary in space and time.
+The thickness evolution against time is a function of the heat fluxes on top and bottom of the ice sheet as presented in section \ref{section:thermal_growth_icover}.
+From the water perspective, when the water surface is fully covered, only the heat flux $\phi_{wi}$ is considered as opposed to the open water surface where only $\phi_{ai}$ affects water energy budget. 
+In the case of a partially ice covered surface the heat flux affecting water temperation depends on $C_i$ as described in Equation \ref{heat_fluxes_water}.
 
 %===============================================================================
 \section{Computation of heat fluxes}
@@ -100,8 +118,6 @@ to $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ (used only in the complete balance 
 
 %===============================================================================
 \subsection{Solar radiation}
-
-%TODO%TODO
 
 The net solar radiation $\phi_R$ is the difference between 
 the incoming short wave radiation $\phi_{ri}$ (function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$ \cite{iqbal2012introduction}) 
@@ -337,7 +353,7 @@ K_n &= 8.0+0.35(  T_s-T_a )
 
 in which,
 \begin{itemize}
-    \item $T_a$ is the air temperature in $^{\circ}$C,
+  \item $T_a$ is the air temperature in $^{\circ}$C,
 	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}$C,
 	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in mb,
 	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in mb,
@@ -386,5 +402,65 @@ with
 \end{itemize}
 
 The rainfall effect is generally small because the only contribution is the due to the specific heat effect associated with the difference in temperature between the water and the rain.
+
+%===============================================================================
+~\newline
+\subsection{Heat exchange between water and ice cover}
+
+Similar to the thermal regime of the surface in contact with the atmosphere, the surface ice evolution from freeze-up to breakup depends also on the heat transfer under the cover. This section describes heat exchanges at the ice-water interface, as programmed within \khione.
+The heat transfer from water to ice under the surface ice, noted $\phi_{wi}$, depends on the water temperature and flow condition, which may be expressed as
+
+\begin{equation} \label{eq:phiwi}
+\phi_{wi} = h_{wi} ( T_w-T_f )
+\end{equation}
+in which,
+\begin{itemize}
+  \item $\phi_{wi}$ is the heat flux between river water and ice,
+	\item $h_{wi}$ is a heat transfer coefficient, and
+	\item $T_f$ is the freezing point of water.
+\end{itemize}
+
+The heat transfer coefficient $h_{wi}$ can be determined by formula for turbulent heat transfer in channels.
+Let us define the Reynolds number by:
+
+\begin{equation} \label{eq:re}
+Re = \dfrac{|\vec{u}| D_H}{ \nu}
+\end{equation}
+in which,
+\begin{itemize}
+	\item $|\vec{u}|$ is the depth-averaged flow velocity,
+	\item $D_H$ is the hydraulic diameter, defined by $D_H= 4A/P$ with $A$ the cross sectional area of the flow and $P$ the wetted perimeter,
+	\item $\nu$ is the kinematic viscosity of water.
+\end{itemize}
+
+For fully developed laminar flow, i.e. $Re < 2200$,
+the heat transfer coefficient can be calculated by:
+
+\begin{equation} \label{eq:hwi}
+h_{wi} = \frac{Nu K_w}{D_H}
+\end{equation}
+in which,
+\begin{itemize}
+	\item $K_w$ is the thermal conductivity of water,
+	\item $Nu$ is the Nusselt number, which varies with the shape of the channel cross section. The nusselt number can be defined via the keyword \telkey{NUSSELT NUMBER FOR HEAT TRANSFER BETWEEN WATER AND ICE} (default = 7.541).
+\end{itemize}
+
+For fully developed turbulent flow i.e. $Re > 2200$, the following formulas can be used:
+
+\begin{equation} \label{eq:hwi}
+\begin{aligned}
+h_{wi} &= C_{iw}\frac{|\vec{u}|^{0.8}}{D_H^{0.2}}\quad & \text{for} \quad T_w \leq T_f \\
+h_{wi} &= C_{wi}\frac{|\vec{u}|^{0.8}}{D_H^{0.2}}\quad & \text{for} \quad T_w > T_f
+\end{aligned}
+\end{equation}
+
+in which,
+\begin{itemize}
+	\item $C_{iw}$ and $C_{wi}$ are two empirical constants that can be defined with the keywords:
+\telkey{WATER-ICE HEAT TRANSFER COEF. FOR SUPERCOOLED TURBULENT FLOW}  (default = $1118.0$ W.m$^{-2}$.K$^{-1}$)
+and \telkey{WATER-ICE HEAT TRANSFER COEF. FOR TURBULENT FLOW} (default = $1448.0$ W.m$^{-2}$.K$^{-1}$) respectively.
+
+\end{itemize}
+
 
 \clearpage

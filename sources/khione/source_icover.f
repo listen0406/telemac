@@ -145,9 +145,16 @@
 !
 !       UPDATE FRICTION IF LINEAR FRICTION COEF LAW IS SELECTED
         IF (IFICE .EQ. 1) THEN
-          CALL OS( 'X=CY    ', X=ICESTR, Y=T2, C=( FICE/THIE ) )
-          CALL OS( 'X=+(Y,C)', X=ICESTR, Y=ICESTR, C=FICE )
-          CALL OS( 'X=-(Y,C)', X=ICESTR, Y=ICESTR, C=FICE_MAX )
+          IF(IFROT.EQ.4) THEN
+            CALL OS( 'X=CY    ', X=ICESTR, Y=T2, C=( FICE/THIE ) )
+            CALL OS( 'X=+(Y,C)', X=ICESTR, Y=ICESTR, C=FICE )
+            CALL OS( 'X=-(Y,C)', X=ICESTR, Y=ICESTR, C=FICE_MAX )
+          ELSE
+            WRITE(LU,*) 'IF LINEAR FRICTION IS SELECTED'
+            WRITE(LU,*) 'PLEASE SELECT MANNING LAW'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
 !
         CALL FRICTION_KHIONE(NPOIN,IFROT,GRAV,KARMAN,ICESTR,T1,H,U,V)
@@ -161,18 +168,20 @@
 !         T2: TOTAL ICE THICKNESS
 !         T3: WATER DEPTH
 !
-          SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
-          IF( H%R(I).LT.EPS ) SP_EAU =
-     &      MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
+          IF(T2%R(I).GT.EPS) THEN
+            SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
+            IF( H%R(I).LT.EPS ) SP_EAU =
+     &        MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
 !
-! ~~>     UPDATE SOURCE TERM WITH ICE COVER FRICTION
-          FU%R(I) = FU%R(I) - 0.5D0 * T1%R(I)*SP_EAU*U%R(I) / T3%R(I)
-          FV%R(I) = FV%R(I) - 0.5D0 * T1%R(I)*SP_EAU*V%R(I) / T3%R(I)
+! ~~>       UPDATE SOURCE TERM WITH ICE COVER FRICTION
+            FU%R(I) = FU%R(I) - 0.5D0 * T1%R(I)*SP_EAU*U%R(I) / T3%R(I)
+            FV%R(I) = FV%R(I) - 0.5D0 * T1%R(I)*SP_EAU*V%R(I) / T3%R(I)
 !
-! ~~>     LOCAL STATIC PRESSURE INCREASE DUE TO ICE THICKNESS (TODO)
-!          IF( H%R(I).GT.EPS ) THEN
-!            PATMOS%R(I) = PATMOS%R(I) + GRAV * RHO_ICE * T2%R(I)
-!          ENDIF
+! ~~>       LOCAL STATIC PRESSURE INCREASE DUE TO ICE THICKNESS (TODO)
+!            IF( H%R(I).GT.EPS ) THEN
+!              PATMOS%R(I) = PATMOS%R(I) + GRAV * RHO_ICE * T2%R(I)
+!            ENDIF
+          ENDIF
         ENDDO
 !
 ! ~~>   SEEPAGE (TODO)
