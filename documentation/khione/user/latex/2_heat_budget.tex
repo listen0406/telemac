@@ -13,12 +13,11 @@ The thermal regime of the surface in contact with the atmosphere (water or ice) 
 %===============================================================================
 \section{Surface heat exchange models}
 
-There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
+There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based on cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
 The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL}:
 \begin{lstlisting}
-0 : NO MODEL
-1 : LINEARISED FORMULA
-2 : MODEL WITH COMPLETE BALANCE
+0 : LINEARISED FORMULA
+1 : MODEL WITH COMPLETE BALANCE
 \end{lstlisting}
 
 %~\newline
@@ -30,7 +29,7 @@ The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MOD
 The use of a simplified linearized formula has been popular in ice engineering since
 meteorological data necessary to compute full surface heat exchange may not be readily available. 
 Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the surface temperature and the air temperature, 
-and a independent short wave radiation component (Dingman and Assur 1969):
+and an independent short wave radiation component (Dingman and Assur 1969):
 \begin{equation} \label{eq:philin}
 \phi = \phi_R + \alpha + \beta ( T_{a} - T_{s} )
 \end{equation}
@@ -82,7 +81,7 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \begin{WarningBlock}{Notes:}
 \begin{itemize}
 \item The same convention is chosen for the sign of the fluxes $\phi_R$ to $\phi_P$ relative to the water body. Therefore a positive value means a heat gain (heat transfert from the atmosphere to water) and a negative value means a heat loss (heat release from water to the atmosphere).
-\item In \telemac{2D} the short wave radiation is a user input as opposed to \khione in which in is computed from meteorological data.
+\item In \waqtel with the THERMIC module, the short wave radiation is a user input as opposed to \khione in which in is computed from meteorological data.
 \item The conductive and evaporation heat transfer formulas in \telemac{2D} are different from the ones used in \khione, which uses formulas that are more suitable for cold winter applications.
 \end{itemize}
 \end{WarningBlock}
@@ -91,7 +90,7 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \section{Heat exchanges in presence of ice cover}
 
 The total surface heat flux (from atmosphere to the surface) depends on the type of surface and therefore varies
-depending on wether there is ice cover or not. 
+depending on whether there is ice cover or not. 
 The heat flux $\phi$ is noted $\phi_{aw}$ between the atmosphere and water and 
 $\phi_{ai}$ between the atmosphere and the ice cover.
 Additionnally, when an ice cover is present, the heat exchange between water and the ice cover, noted $\phi_{wi}$ is modelled as well.
@@ -105,10 +104,10 @@ A description of the heat exchanges in presence of ice cover is presented in Fig
     \label{fig:heat_exchanges_icover}
 \end{figure}
 
-The ice cover is caracterize by a thickness $t_i$ and a surface fraction $C_i$, which both vary in space and time.
+The ice cover is characterized by a thickness $t_i$ and a surface fraction $C_i$, which both vary in space and time.
 The thickness evolution against time is a function of the heat fluxes on top and bottom of the ice sheet as presented in section \ref{section:thermal_growth_icover}.
 From the water perspective, when the water surface is fully covered, only the heat flux $\phi_{wi}$ is considered as opposed to the open water surface where only $\phi_{ai}$ affects water energy budget. 
-In the case of a partially ice covered surface the heat flux affecting water temperation depends on $C_i$ as described in Equation \ref{heat_fluxes_water}.
+In the case of a partially ice covered surface the heat flux affecting water temperature depends on $C_i$ as described in Equation \ref{heat_fluxes_water}.
 
 %===============================================================================
 \section{Computation of heat fluxes}
@@ -134,7 +133,7 @@ It can be expressed as follows:
 
 in which
 \begin{itemize}
-    \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, which can be given in the keyword \telkey{CLOUD COVER} if not given in the meteo file. If the cloud cover data is not available, an estimated value might be used.
+    \item $C$ is the cloud cover in tenths, with $C = 0$ for clear skies and $C = 10$ for overcast skies, which can be given in the \telemac{2D} steering file by the keyword \telkey{CLOUD COVER} if not given in the meteo file. If the cloud cover data is not available, an estimated value might be used.
     \item $R_t$ is the albedo or reflectivity, which varies from $6$\% to $10$\% for a water surface.
     The water albedo can be estimated as follows (Anderson 1954, \cite{anderson1954energy}):
 \end{itemize}
@@ -185,7 +184,7 @@ The ice albedo is directly set by the user with the keyword \telkey{ALBEDO OF IC
 
 The incoming short wave radiation under clear skies, $\phi_{cl}$, can be calculated as proposed by Iqbal (1983).
 $\phi_{cl}$ is computed as a function of the total extraterrestrial solar radiation per unit area incident on a horizontal surface $\phi_{so}$,
-and the the optical air mass $m$, as follows:
+and the optical air mass $m$, as follows:
 
 \begin{equation} \label{eq:phicl}
   \begin{aligned}
@@ -216,12 +215,12 @@ and
 
 in which,
 \begin{itemize}
-   \item $I_{so}$ is a solar constant, which is by default 380 $W/m^2$ for the winter season and can be modified with the keyword \telkey{SOLAR CONSTANT},
+   \item $I_{so}$ is a solar constant, which is by default 1380 W/m$^2$ for the winter season and can be modified with the keyword \telkey{SOLAR CONSTANT},
    \item $d_a$ is the day number of the year from $1$ to $365$,
    \item $E_0$ is the eccentricity correction factor of the earth’s orbit,
    \item $h$ is the calculated hour and $t$ is the current time in hour,
    \item $\eta$ is the longitudinal orientation, $-1$ for for west and $+1$ for east, which should be set with the keyword \telkey{EAST OR WEST LONGITUDE} (default = $-1$),
-   \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = $75.43$),
+   \item $L_{SM}$ is the global longitude from the standard meridean, set in the keyword \telkey{GLOBAL LONGITUDE, IN DEGREES} (default = $75$),
    \item $L_{LM}$ is the longitude in the local meridean, set in the keyword \telkey{LOCAL LONGITUDE, IN  DEGREES} (default = $75.43$),
    \item $E_t$ is the equation of time,
    \item $r$ is the difference between true and mean solar time,
@@ -229,7 +228,7 @@ in which,
    \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
    \item $\omega$ is the hour angle in radians,
    \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees given by \telemac{2D}, north positive, south negative.
+   \item $\psi$ is the latitude in degrees given by \telemac{2D} with the keyword \telkey{LATITUDE OF ORIGIN POINT}, north positive, south negative.
 \end{itemize}
 
 %===============================================================================
@@ -259,7 +258,7 @@ in which,
 \begin{itemize}
 	\item $\epsilon_s$ is the emissivity of the surface,
     \item $\sigma$ is the Stefan-Boltzman constant, equal to $5.67\times10^{-8}$ W.m$^{-2}$.K$^{-4}$, 
-	\item $T_{sk}$ is the surface temperature in the absolute scale in (K).
+	\item $T_{sk}$ is the surface temperature in the absolute scale (K).
 \end{itemize}
 
 The magnitude of the atmospheric radiation is generally larger than the net solar radiation reaching the ground, and is usually the second largest component among the various heat exchange processes. Under cloudy skies, the atmospheric radiation and the reflected long wave radiation can be computed by
@@ -291,12 +290,12 @@ e_a &= \frac{R_H}{100}\ e_s
 
 in which,
 \begin{itemize}
-	\item $e_a$ is the vapor pressure, in mb,
+	\item $e_a$ is the vapor pressure in mbar,
 	\item $R_H$ is the relative humidity in percentage, and
-	\item $e_s$ is the saturated vapor pressure
+	\item $e_s$ is the saturated vapor pressure in mbar.
 \end{itemize}
 
-Vapour pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapor pressure
+Vapor pressure can be determined by computing the saturated pressure at dew point. The Goff-Grath-Murray formula, \cite{goff1946low}, is used to compute saturated vapor pressure
 
 \begin{itemize}
 	\renewcommand{\labelitemi}{\textbullet}
@@ -338,7 +337,7 @@ In summary, the effective back radiation, $\phi_B$, is as follows:
 ~\newline
 \subsection{Evaporative heat transfer}
 
-The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapour pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{rimsha1957investigation}, as
+The heat transfer associated with evaporation or condensation, $\phi_E$, when the vapor pressure in the air is greater than that at the surface, is given by the Rimsha-Donchenko 1957 formula, \cite{rimsha1957investigation}, as
 
 \begin{equation} \label{eq:phie}
 \phi_E = -\frac{4.1855}{8.64}\ ( 1.56K_n+6.08\nu_{a2} ) ( e_{so}-e_a )
@@ -355,8 +354,8 @@ in which,
 \begin{itemize}
   \item $T_a$ is the air temperature in $^{\circ}$C,
 	\item $T_s$ is the surface temperature (water or ice) in $^{\circ}$C,
-	\item $e_{so}$ is the saturated vapour pressure corresponding to the surface temperature, in mb,
-	\item $e_a$ is the vapour pressure corresponding to air temperature at 2 m above the surface, in mb,
+	\item $e_{so}$ is the saturated vapor pressure corresponding to the surface temperature, in mbar,
+	\item $e_a$ is the vapor pressure corresponding to air temperature at 2 m above the surface, in mbar,
 	\item $\nu_{a2}$ is the wind velocity at $2$ m above the surface.
 \end{itemize}
 
@@ -442,7 +441,7 @@ h_{wi} = \frac{Nu K_w}{D_H}
 in which,
 \begin{itemize}
 	\item $K_w$ is the thermal conductivity of water,
-	\item $Nu$ is the Nusselt number, which varies with the shape of the channel cross section. The nusselt number can be defined via the keyword \telkey{NUSSELT NUMBER FOR HEAT TRANSFER BETWEEN WATER AND ICE} (default = 7.541).
+	\item $Nu$ is the Nusselt number, which varies with the shape of the channel cross section. The Nusselt number can be defined via the keyword \telkey{NUSSELT NUMBER FOR HEAT TRANSFER BETWEEN WATER AND ICE} (default = 7.541).
 \end{itemize}
 
 For fully developed turbulent flow i.e. $Re > 2200$, the following formulas can be used:
