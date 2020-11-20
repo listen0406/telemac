@@ -1,4 +1,3 @@
-
 !                             ***************
                               MODULE T3D_AED2
 !                             ***************
@@ -183,6 +182,8 @@
 !BEGIN
       WRITE(LU,*) "*** USING AED2 COUPLING ***"
 
+      OLD_ZONES = .TRUE.
+      DO_ZONE_AVERAGING = .FALSE.
       AED2_NML_FILE = 'aed2.nml'
       SOLUTION_METHOD = 1
       LINK_BOTTOM_DRAG = .FALSE.
@@ -198,6 +199,7 @@
       DO_2D_ATM_FLUX = .TRUE.
       DO_LIMITER = .FALSE.
       DO_PARTICLE_BGC = .FALSE.
+      DTAED2 = 0.D0
 
       IF ( AED2_INIT_CORE(DNAME).NE.0 ) THEN
         STOP "INITIALISATION OF AED2_CORE FAILED"
@@ -304,6 +306,33 @@
       ENDDO
 
       CLOSE(NAMLST)
+      ! Intialising all pointers to null
+      CC => null()
+      CC_DIAG => null()
+      PP => null()
+      ACTIVE => null()
+      SURF_MAP => null()
+      benTH_map => null()
+      lpar => null()
+      temp_aed2 => null()
+      salt => null()
+      rho_aed2 => null()
+      h_aed2 => null()
+      Z_aed2 => null()
+      extcoeff => null()
+      tss => null()
+      bio_drag => null()
+      i_0 => null()
+      wnd => null()
+      air_temp => null()
+      rainaed2 => null()
+      area => null()
+      bathy => null()
+      shadefrac => null()
+      rainloss => null()
+      fsed_setl => null()
+      ustar_bed => null()
+      mat => null()
 !
 !-----------------------------------------------------------------------
 !

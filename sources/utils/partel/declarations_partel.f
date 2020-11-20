@@ -29,10 +29,9 @@
       INTEGER, PARAMETER :: MAXVAR = 100  ! MAX NUMBER OF VARIABLES
       ! Coordinates offset
       INTEGER X_ORIG, Y_ORIG
-
+!
       CHARACTER(LEN=3) :: CODE = '   '
 !
 !-----------------------------------------------------------------------
 !
       END MODULE DECLARATIONS_PARTEL
-

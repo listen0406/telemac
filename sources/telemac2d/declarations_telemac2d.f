@@ -2620,6 +2620,12 @@
       LOGICAL :: PROSOU_FV_DEJALU = .FALSE.
 !
       ! telemac2d.F
+      DOUBLE PRECISION KMAX
+      DOUBLE PRECISION EMAX,SIGMAE,SIGMAK,C1
+      ! YAFLULIM: If yes, flulim will be applied to segment fluxes when
+      ! calling cvdftr
+      ! YAFLODEL If yes, flodel has been computed
+      LOGICAL :: YAFLULIM, YAFLULIMEBE, YAFLODEL
       INTEGER LEOPRD_CHARR
       INTEGER REF_T2D
       INTEGER TROUVE(MAXVAR+10)

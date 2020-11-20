@@ -26,8 +26,12 @@ def pre_api(my_vnv_study):
         # Build directory for api study
         api_vnv_working_dir = my_vnv_study.build_vnv_working_dir(api_name)
 
-        # Temporary study just to copy the files
+        # No api for those modules
+        if study.code_name in ['stbtel', 'postel3d']:
+            print('  ~> Not doing api run for this module {}'
+                  .format(study.code_name))
 
+        # Temporary study just to copy the files
         study.copy_files(api_vnv_working_dir,
                          verbose=my_vnv_study.options.verbose,
                          copy_cas_file=True)
@@ -95,6 +99,10 @@ def check_api(my_vnv_study):
 
     for name, study in my_vnv_study.studies.items():
 
+        # No api for those modules
+        if study.code_name in ['stbtel', 'postel3d']:
+            print('  ~> Not doing api run for this module {}'
+                  .format(study.code_name))
 
         api_name = name + "_api"
 
