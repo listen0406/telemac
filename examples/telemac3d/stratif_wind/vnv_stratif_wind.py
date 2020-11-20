@@ -4,6 +4,7 @@ Validation script for stratif_wind
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -67,3 +68,73 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot2d
+        # Getting files
+        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
+        res = TelemacFile(vnv_1_t3dres)
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res,
+                   plot_mesh=True,
+                   fig_size=(7.5, 2.5),
+                   fig_name='img/res_mesh')
+
+        # Plotting 3D mesh section (vertical mesh)
+        vnv_plot2d('ELEVATION Z',
+                   res,
+                   poly=[[0., 1.], [10., 1.]],
+                   record=-1,
+                   plot_mesh=True,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   fig_size=(12, 7),
+                   fig_name='img/res_mesh_section')
+
+        # Plotting bottom elevation Z at 0 (initial time step)
+        # Useless as flat bottom
+#        vnv_plot2d('ELEVATION Z',
+#                   res,
+#                   record=0,
+#                   plane=0,
+#                   cbar_label='$z_f$ (m)',
+#                   filled_contours=True,
+#                   fig_size=(7.5, 5),
+#                   fig_name='img/res_z_bottom_map')
+
+        # Plotting initial condition for temperature, vmax = 26 (ligthly > 25)
+        vnv_plot2d('TEMPERATURE',
+                   res,
+                   poly=[[0., 1.], [10., 1.]],
+                   record=0,
+                   filled_contours=True,
+                   vmin=6, vmax=26,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='$T$ ($^{\circ}$C)',
+                   fig_size=(12, 4),
+                   fig_name='img/res_temp_IC_section')
+
+        # Plotting final condition for temperature (at -1)
+        vnv_plot2d('TEMPERATURE',
+                   res,
+                   poly=[[0., 1.], [10., 1.]],
+                   record=-1,
+                   filled_contours=True,
+                   vmin=6, vmax=26,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='$T$ ($^{\circ}$C)',
+                   fig_size=(12, 4),
+                   fig_name='img/res_temp_section')
+
+        # Plotting final velocity vectors (at -1)
+        vnv_plot2d('VELOCITY',
+                   res,
+                   poly=[[0., 1.], [10., 1.]],
+                   record=-1,
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=0.02,
+#                   grid_resolution=[80, 80],
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='Scalar velocity (m/s)',
+                   fig_size=(12, 4),
+                   fig_name='img/res_velocity_vectors_section')
