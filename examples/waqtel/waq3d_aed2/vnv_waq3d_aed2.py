@@ -4,6 +4,7 @@ Validation script for waq3d_aed2
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -67,3 +68,74 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot2d
+        # Getting files
+        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
+        res = TelemacFile(vnv_1_t3dres)
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res,
+                   plot_mesh=True,
+                   fig_size=(7.5, 7.5),
+                   fig_name='img/res_mesh')
+
+        # Plotting 3D mesh section (vertical mesh)
+        vnv_plot2d('ELEVATION Z',
+                   res,
+                   poly=[[0., 0.5], [1., 0.5]],
+                   record=-1,
+                   plot_mesh=True,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   fig_size=(5, 20),
+                   fig_name='img/res_mesh_section')
+
+        # Plotting final condition for phytoplankton (at -1)
+#        vnv_plot2d('PHY_grn',
+#                   res,
+#                   poly=[[0., 0.5], [1., 0.5]],
+#                   record=-1,
+#                   filled_contours=True,
+##                   vmin=6, vmax=26,
+#                   x_label='$x$ (m)', y_label='$z$ (m)',
+#                   cbar_label='PHY_grn (mmol/m$^3$)',
+##                   fig_size=(2, 7.5),
+#                   fig_name='img/res_phy')
+
+        # Plotting final condition for silica (SIL_rsi) (at -1)
+        vnv_plot2d('SIL_rsi',
+                   res,
+                   poly=[[0., 0.5], [1., 0.5]],
+                   record=-1,
+                   filled_contours=True,
+#                   vmin=6, vmax=26,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='SIL_rsi (mmol/m$^3$)',
+                   fig_size=(5, 12.5),
+                   fig_name='img/res_sil')
+
+        # Plotting final condition for oxygen (OXY_oxy) (at -1)
+        vnv_plot2d('OXY_oxy',
+                   res,
+                   poly=[[0., 0.5], [1., 0.5]],
+                   record=-1,
+                   filled_contours=True,
+#                   vmin=6, vmax=26,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='OXY_oxy (mmol/m$^3$)',
+                   fig_size=(5, 12.5),
+                   fig_name='img/res_oxy')
+
+        # Plotting final condition for methan (CAR_ch4) (at -1)
+        vnv_plot2d('CAR_ch4',
+                   res,
+                   poly=[[0., 0.5], [1., 0.5]],
+                   record=-1,
+                   filled_contours=True,
+#                   vmin=6, vmax=26,
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='CAR_ch4 (mmol/m$^3$)',
+                   fig_size=(5, 12.5),
+                   fig_name='img/res_ch4')
+
+        res.close()
