@@ -67,7 +67,7 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d
-        geom_res, _ = self.get_study_res('vnv_seq:T2DGEO')
+        geom_res, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
         res, _ = self.get_study_res('vnv_seq:T2DRES')
 
         # TODO: Redo figures from documentation
@@ -75,7 +75,9 @@ class VnvStudy(AbstractVnvStudy):
             '',
             geom_res,
             record=0,
+            fig_size=(7, 3),
             fig_name="img/mesh",
+            annotate_liq_bnd=True,
             plot_mesh=True)
 
         vnv_plot2d(\
@@ -83,13 +85,17 @@ class VnvStudy(AbstractVnvStudy):
             geom_res,
             record=0,
             xlim=[0, 145],
+            fig_size=(7, 3),
             fig_name="img/mesh_zoomed",
+            annotate_bnd=True,
             plot_mesh=True)
 
         vnv_plot2d(\
             'TRAC',
             res,
             record=0,
+            cbar_label='Tracer concentration',
+            fig_size=(7, 3),
             fig_name="img/tracer_t0",
             filled_contours=True,
             plot_mesh=True)
@@ -99,6 +105,8 @@ class VnvStudy(AbstractVnvStudy):
             res,
             record=0,
             xlim=[0, 145],
+            cbar_label='Tracer concentration',
+            fig_size=(7, 3),
             fig_name="img/tracer_t0_zoomed",
             filled_contours=True,
             plot_mesh=True)
