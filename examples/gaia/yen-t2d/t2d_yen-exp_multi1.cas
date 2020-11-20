@@ -31,7 +31,7 @@
 /----------------------------------------------------------------------
 /
 COUPLING WITH                    = 'GAIA'
-GAIA STEERING FILE    = gaia_yen-exp_multi1.cas
+GAIA STEERING FILE    = gai_yen-exp_multi1.cas
 FORTRAN FILE                     :  'user_fortran_multi'
 BOUNDARY CONDITIONS FILE         :  geo_yen-exp.cli
 GEOMETRY FILE                    :  geo_yen-exp.slf

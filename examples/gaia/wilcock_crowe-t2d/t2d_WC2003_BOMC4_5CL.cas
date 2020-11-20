@@ -12,8 +12,8 @@ GEOMETRY FILE                = geo_WC2003.slf
 BOUNDARY CONDITIONS FILE     = geo_WC2003.cli
 RESULTS FILE                 = r2d_WC2003.slf
 PREVIOUS COMPUTATION FILE    = ini_WC2003_BOMC4.slf
-FORTRAN FILE               	 = user_fortran
-GAIA STEERING FILE           = gaia_WC2003_BULK_5CL.cas
+FORTRAN FILE                 = user_fortran
+GAIA STEERING FILE           = gai_WC2003_BULK_5CL.cas
 /----------------------------------------------
 /  COUPLING WITH GAIA
 /----------------------------------------------
