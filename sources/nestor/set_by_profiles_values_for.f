@@ -5,7 +5,7 @@
       SUBROUTINE  Set_by_Profiles_Values_for     !********************************************
 !***                                              ********************************************
 !***                                              ********************************************
-     & ( mode1, mode2, F, A )
+     & ( mode1, mode2, F )
 !
       USE m_TypeDefs_Nestor
       USE m_Nestor , ONLY : ParallelComputing, ipid, LuRefF
@@ -23,7 +23,6 @@
       CHARACTER  (len=*)           :: mode1         ! value is "refZ" or "--"
       CHARACTER  (len=*)           :: mode2         ! value is "km"   or "--"
       TYPE(t_Field) ,INTENT(INOUT) :: F
-      TYPE(t_Action),INTENT(INOUT) :: A
 !
 !
 #ifndef NESTOR_INTERFACES
@@ -34,6 +33,7 @@
       INTEGER         :: stat, ip, nProfiles, linecount, dataLine
 !
       LOGICAL         :: no_END, set_refZ, set_km, overlapping
+      LOGICAL         :: has_name                             ! indicates if a file unit is connected to a file with a name
 !
       REAL (KIND=R8)  :: xA,yA,zA,xB,yB,zB,xC,yC,zC,xD,yD,zD  ! points:  A,B,C,D
       REAL (KIND=R8)  :: xAB,yAB , xCD,yCD                    ! vetkors: AB, CD
@@ -44,15 +44,24 @@
       CHARACTER (256) ::  line
       TYPE(t_String_Length) :: SRname ! name of current Subroutine
 !
+!
 !      dbug WRITE(6,*)'?>-------  SR Set_by_Profiles_Values_for -----'
       SRname%s = "Set_by_Profiles_Values_for"                     ! subroutine name
-      
+!
+!
+      !--- test if reference level file name exists ---
+      INQUIRE ( LuRefF, named = has_name )
+      IF(.NOT. has_name)  CALL ErrMsgAndStop(
+     &      "while read ReferezLevel file                    "
+     &     ,"reason: Missing  NESTOR SURFACE REFERENCE FILE  "
+     &     ,"        it is not opional   !","", linecount,SRname,ipid)
+!
       IF( .NOT.(mode1 == 'refZ'.OR. mode2 == 'km') ) THEN
         WRITE(*,*)'?>  in SR Set_by_Profiles_Value_for:',
      &            'wrong value for mode1 and mode2'
         STOP
       ENDIF
-      
+!
       overlapping = .TRUE.
       set_refZ = .FALSE.
       set_km   = .FALSE.
@@ -226,7 +235,7 @@
       IF( .NOT. overlapping ) Call ErrMsgAndStop( "  "
      &," reason:  Some field nodes are not overlaped by profiles"
      &,"          Fit profils or field polygon !                "
-     &,"occured:  at Field    "//F%Name
+     &,"occured:  at field    "//F%Name
      &, -1, SRname, ipid      )
 !
       IF( ParallelComputing ) CALL P_SYNC()
