@@ -123,3 +123,5 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='$T$ ($^{\circ}$C)',
                    fig_size=(12, 4),
                    fig_name='img/res_temp_section')
+
+        res.close()
