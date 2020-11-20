@@ -132,11 +132,11 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_par:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[6.7, 4.8, 4.9, 4.9, 1.E-15])
+                            eps=[6.8, 4.8, 4.9, 4.9, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('eria_seq:T2DRES',
                             'eria_par:T2DRES',
-                            eps=[8.0, 3.8, 4.7, 4.7, 1.E-15])
+                            eps=[8.8, 3.8, 5.3, 5.3, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
@@ -163,7 +163,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('prim_seq:T2DRES',
                             'prim_par:T2DRES',
-                            eps=[4.1, 3.0, 4.1, 4.1, 1.E-15])
+                            eps=[4.1, 3.0, 4.4, 4.4, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
