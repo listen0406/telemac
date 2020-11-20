@@ -109,7 +109,7 @@ class VnvStudy(AbstractVnvStudy):
         phie = res_ice_1.get_timeseries_on_points('EVAPO HEAT FLUX', [[0., 0.]])
         phih = res_ice_1.get_timeseries_on_points('CONDUC HEAT FLUX', [[0., 0.]])
         phip = res_ice_1.get_timeseries_on_points('PRECIP HEAT FLUX', [[0., 0.]])
-        phit = phis - phib - phie - phih - phip
+        phit = phis + phib + phie + phih + phip
         fig, ax = plt.subplots(1, 1, figsize=(10, 4))
         datetimes = compute_datetimes(res_ice_1.times, initial_date=res_ice_1.datetime)
         plot1d(ax, datetimes, phis[0, :], plot_label='$\phi_R$')
@@ -117,7 +117,7 @@ class VnvStudy(AbstractVnvStudy):
         plot1d(ax, datetimes, phie[0, :], plot_label='$\phi_E$')
         plot1d(ax, datetimes, phih[0, :], plot_label='$\phi_H$')
         plot1d(ax, datetimes, phip[0, :], plot_label='$\phi_P$')
-        plot1d(ax, datetimes, phit[0, :], plot_label='$\phi^*$')
+        plot1d(ax, datetimes, phit[0, :], plot_label='$\phi$')
         ax.set_xlabel('$t$ $(h)$')
         ax.set_ylabel('$\phi$ $(W/m^2)$')
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%H"))
