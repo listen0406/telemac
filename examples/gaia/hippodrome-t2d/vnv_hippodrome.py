@@ -120,6 +120,22 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # hippodrome scalar mode T2D+GAI
+        self.add_study('vnv_15',
+                       'telemac2d',
+                       't2d_1NCOs.cas')
+
+        # hippodrome parallel mode T2D+GAI
+        cas = TelemacCas('t2d_1NCOs.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_16',
+                       'telemac2d',
+                       't2d_1NCOs_par.cas',
+                       cas=cas)
+
+        del cas
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -303,6 +319,36 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_13:T2DRES',
                             'vnv_14:T2DRES',
+                            eps=[1.e-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_15:GAIRES',
+                            'gai_ref_1NCOs.slf',
+                            eps=[1.e-2])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_16:GAIRES',
+                            'gai_ref_1NCOs.slf',
+                            eps=[1.e-2])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_15:GAIRES',
+                            'vnv_16:GAIRES',
+                            eps=[1.e-2])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_15:T2DRES',
+                            'f2d_1NCOs.slf',
+                            eps=[1.e-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_16:T2DRES',
+                            'f2d_1NCOs.slf',
+                            eps=[1.e-3])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_15:T2DRES',
+                            'vnv_16:T2DRES',
                             eps=[1.e-3])
 
     def _post(self):
