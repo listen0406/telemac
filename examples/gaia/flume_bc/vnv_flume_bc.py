@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 3
+        self.rank = 4
         self.tags = ['telemac2d', 'gaia']
         self.listing = True
 

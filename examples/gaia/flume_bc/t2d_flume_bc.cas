@@ -20,7 +20,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H'
 GRAPHIC PRINTOUT PERIOD         = 18000
 LISTING PRINTOUT PERIOD         = 5400
 /
-DURATION                        = 5400
+DURATION                        = 1800
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 MASS-BALANCE                    = YES
