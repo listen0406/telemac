@@ -70,48 +70,60 @@
       ALLOCATE(PRO_D(NPOIN,PRO_MAX_MAX,NSICLA))
       ALLOCATE(PRO_F(NPOIN,PRO_MAX_MAX,NSICLA))
       ALLOCATE(PRO_MAX(NPOIN))
-!
-!-----------------------------------------------------------------------
-!
+
       DO J=1,NPOIN
-        DO L=1,PRO_MAX_MAX
+        DO K=1,PRO_MAX_MAX
           DO I=1,NSICLA
-            PRO_D(J,L,I) = 0.D0
+            PRO_D(J,K,I) = ZF%R(J)
+            PRO_F(J,K,I) = 0.D0
           ENDDO
         ENDDO
       ENDDO
+!
+!-----------------------------------------------------------------------
 !
       DO J=1,NPOIN
         DEPTH = 0.D0                 ! INIT DEPTH OF THE VSP
 ! NLAYER IS NOT DEFINED
         NLAYER%I(J) = NOMBLAY
         PRO_MAX(J) =  2* NLAYER%I(J) ! 2 SECTION POINTS PER LAYER
-        L = PRO_MAX(J)+1
+        L = PRO_MAX(J)
+!
+        DO I=1,NSICLA
+          PRO_D(J,L,I) = ZF%R(J)
+          PRO_F(J,L,I) = AVAIL(J,1,I)
+        ENDDO
 !
 !-----------------------------------------------------------------------
 ! BUILDING SECTIONS
 !-----------------------------------------------------------------------
 !
-        DO M=1,NLAYER%I(J)
-          IF(ABS(ES(J,M)).GT.0.D0) THEN
-              L = L - 1
-              DO I=1,NSICLA
-                PRO_D(J,L,I) = ZF%R(J) - DEPTH
-                PRO_F(J,L,I) = AVAIL(J,M,I)
-              ENDDO
-              DEPTH = DEPTH + ES(J,M)
-              L = L - 1
-              DO I=1,NSICLA
-                PRO_D(J,L,I) = ZF%R(J) - DEPTH
-                IF(M==NLAYER%I(J)) THEN
-                  PRO_F(J,L,I) = AVAIL(J,M,I)
-                ELSE
-                  PRO_F(J,L,I) = AVAIL(J,M+1,I)
-                ENDIF
-              ENDDO
-              RET =  CVSP_CHECK_F_GAIA(J,L,'FromLay:  ')
-          ENDIF
+        DO M=1,NLAYER%I(J) - 1
+          DEPTH = DEPTH + ES(J,M)
+          L = L - 1
+          DO I=1,NSICLA
+            PRO_D(J,L,I) = ZF%R(J) - DEPTH
+            PRO_F(J,L,I) = AVAIL(J,M,I)
+          ENDDO
+          L = L - 1
+          DO I=1,NSICLA
+            PRO_D(J,L,I) = ZF%R(J) - DEPTH
+            PRO_F(J,L,I) = AVAIL(J,M+1,I)
+          ENDDO
         ENDDO
+!
+!-----------------------------------------------------------------------
+! BOTTOM / RIGID BED
+!-----------------------------------------------------------------------
+!
+        L = L - 1
+        DO I=1,NSICLA
+          PRO_D(J,L,I) = ZR%R(J)
+          PRO_F(J,L,I) = AVAIL(J,NLAYER%I(J),I)
+        ENDDO
+!
+        CALL CVSP_COMPRESS_DP_GAIA(J,1.D-5)
+!
 !-----------------------------------------------------------------------
 ! USER CODING
 !-----------------------------------------------------------------------
