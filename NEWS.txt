@@ -1,6 +1,8 @@
 Release V8P2R0 (XX/XX/XX)
 ===========================
 
+WAQTEL: fix the bug of negative concentrations when coupling TELEMAC-3D with AED2
+
 WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
 wetting/drying for MICROPOL module
 
