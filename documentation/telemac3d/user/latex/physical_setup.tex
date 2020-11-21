@@ -503,7 +503,10 @@ are supplied with the keywords \telkey{WIND VELOCITY ALONG X} and
 Default values for these three coefficients are 0.,
 
 \item 2: wind variable in time, constant is space, it is given through
-the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE},
+the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortnames WINDS and WINDD (for wind velocity magnitude and direction) or
+WINDX and WINDY (for $x$ and $y$ wind velocity components) are to be written
+in the headline of this file (see the section 3.1 of the \waqtel user manual),
 
 \item 3: wind is variable in time and space,
 this option is not implemented as there are multiple choices of implementation.
@@ -578,6 +581,10 @@ with the keyword of \telkey{VALUE OF ATMOSPHERIC PRESSURE}.
 By default, the latter initializes a pressure of $10^5$~Pa ($\approx$ 1~atm) over
 the whole domain.
 
+Atmospheric pressure can be given through the formatted file
+\telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortname PATM is to be written in the headline of this file (see the section 3.1
+of the \waqtel user manual)
 
 \subsection{Rain or evaporation}
 
@@ -586,7 +593,17 @@ with the logical keyword \telkey{RAIN OR EVAPORATION} (default value = NO).
 The value of the
 contribution or the loss of water at the surface is specified using the keyword
 \telkey{RAIN OR EVAPORATION IN MM PER DAY} which default value is 0. (a
-negative value reflects an evaporation).
+negative value reflects an evaporation).\\
+
+Rain and evaporation can also vary in time and space.
+They can be introduced through the \telkey{ASCII ATMOSPHERIC DATA FILE}
+or \telkey{BINARY ATMOSPHERIC DATA FILE}.
+Shortnames RAINI and RAINC (with a final I for rain classically interpolated as
+other meteo variables or with a final C as a cumulated variable during a certain
+period of time) are to be written in the headline of this file (see the section
+3.1 of the \waqtel user manual).
+Also see water quality, wind and rain validation test cases (in folders
+examples/telemac2d or examples/waqtel).\\
 
 In case of calculation with consideration of tracers, it is possible to specify
 the contribution related to the rain with the keyword \telkey{VALUES OF TRACERS
@@ -635,8 +652,23 @@ temperature, atmospheric pressure, relative humidity, nebulosity and rainfall,
 all these variables may vary in time) in a standard format, rather defined
 in the \telkey{ASCII ATMOSPHERIC DATA FILE} of the \telemac{3D} steering file,
 see the example "heat\_exchange".
-The format may be changed but the user has to change the
-implementation of the reading and the interpolation of the meteorological data.
+Since release 8.2, the format of this file is flexible, i.e. the order of
+columns is free but the user has to use right shornames for every meteo variable:
+\begin{itemize}
+\item WINDS and WINDD (resp. WINDX and WINDY) for wind velocity magnitude and
+direction (resp. $x$ and $y$ components of wind velocity),
+\item TAIR for air temperature (in $^{\circ}$C),
+\item PATM for atmospheric pressure (in hPa = mbar),
+\item HREL for relative humidity (in \%),
+\item CLDC for cloud cover or nebulosity (in octas),
+\item RAINI or RAINC for rain (in mm/s), see previous section for the meaning
+of the I and C additional charactere,
+\end{itemize}
+
+The format may be changed but the user has to change the implementation of the
+reading if not standard and the interpolation of the meteorological data
+(see \telfile{METEO} subroutine, and/or the \telfile{METEO\_TELEMAC} module
+since release 8.2).
 When using the complete module, evaporation is calculated by \telemac{3D}, but
 the user has to provide rainfall data with units homogeneous with length over
 time.
