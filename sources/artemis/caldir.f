@@ -92,7 +92,11 @@
         A1 = SQRT ( U0%R(I)*U0%R(I) + T3%R(I)*T3%R(I) )
         PHI1 = ATAN2( T3%R(I),U0%R(I) )
         A2 = SQRT ( V0%R(I)*V0%R(I) + T4%R(I)*T4%R(I) )
-        PHI2 = ATAN2( T4%R(I),V0%R(I) )
+        IF(T4%R(I).EQ.0.D0.AND.V0%R(I).EQ.0.D0) THEN
+          PHI2 = 2.D0*ATAN(1.D0)
+        ELSE
+          PHI2 = ATAN2( T4%R(I),V0%R(I) )
+        ENDIF
 !
 ! WRITTEN AS : U = A1 COS ( (WT - PHI1))
 !              V = A2 COS ( (WT - PHI1) - PHI )
