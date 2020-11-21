@@ -113,6 +113,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
         cas.set('MASS-LUMPING ON H', 1.)
         cas.set('SUPG OPTION', [2, 0])
+        cas.set('TIME STEP', 0.005)
         self.add_study('nerd_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
         # NERD parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
@@ -124,14 +125,13 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
         self.set_bumpcri_values(cas)
         cas.set('TYPE OF ADVECTION', [15, 5])
-        # default value until V8P1 kept for non regression
-        cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
         cas.set('TIDAL FLATS', True)
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
         cas.set('MASS-LUMPING ON H', 1.)
         cas.set('SUPG OPTION', [2, 0])
+        cas.set('TIME STEP', 0.005)
         self.add_study('eria_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
         # ERIA parallel mode
         cas.set('PARALLEL PROCESSORS', 4)

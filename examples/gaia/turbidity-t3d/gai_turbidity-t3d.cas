@@ -5,9 +5,9 @@
 /----------------------------------------------------------------------/
 / INPUT-OUTPUTS,FILES
 /----------------------------------------------------------------------/
-GEOMETRY FILE            = geo_turbidity.slf
-BOUNDARY CONDITIONS FILE = geo_turbidity.cli
-RESULTS FILE             = gai_turbidity-t3d.slf
+GEOMETRY FILE            = geo_turbidity-t3d.slf
+BOUNDARY CONDITIONS FILE = geo_turbidity-t3d.cli
+RESULTS FILE             = gai_turbidity.slf
 /----------------------------------------------------------------------/
 / OUTPUTS                                                              /
 /----------------------------------------------------------------------/

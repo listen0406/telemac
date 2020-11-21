@@ -79,7 +79,7 @@ def main(recompile=True):
     cas_file = path.join(root, 'examples', 'gaia', 'hippodrome-t2d',
                          't2d_4NCOb.cas')
     cpl_cas_file = path.join(root, 'examples', 'gaia', 'hippodrome-t2d',
-                             'gaia_4NCOb.cas')
+                             'gai_4NCOb.cas')
 
     ncsize = comm.Get_size()
 

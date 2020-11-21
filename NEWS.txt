@@ -1,10 +1,15 @@
 Trunk
 ===========================
-
+PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
 Release V8P2R0 (XX/XX/XX)
 ===========================
+
+WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes
+
+TELEMAC-2D: fix bug in sources when given by regions and only velocity is
+assigned
 
 GAIA: fix bug in restart mode concerning CO sediments
 

@@ -14,18 +14,18 @@
 \section{Ice types}
 %===============================================================================
 
-The ice cover is can be caracterized by the several physical variables which are:
+The ice cover can be characterized by the several physical variables which are:
 \begin{itemize}
     \item the thickness, noted $t_i$,
     \item the surface fraction, noted $C_i$, describing the horizontal distribution of ice cover,
     \item the horizontal velocity $\vec{u}_i = [u_i,v_i]^T$, describing the ice cover dynamics. 
 \end{itemize}
 
-The ice cover can also be descrbed by its type.
+The ice cover can also be described by its type.
 Ice accumulating on the surface of a water body can take many forms from slush ice to ice floes and ice pans.
 Ice cover can also result from the buoyancy of frazil flocs reaching the free surface or 
-result from a direct growth from river banks know as border ice growth.
-Depending on the type of ice considered, the model that describe the evolution of the variables $t_i$, $C_i$
+result from a direct growth from river banks known as border ice growth.
+Depending on the type of ice considered, the model that describes the evolution of the variables $t_i$, $C_i$
 and $\vec{u}_i$ may differ.
 
 \begin{WarningBlock}{Note:}
@@ -40,8 +40,8 @@ and $\vec{u}_i$ may differ.
 
 \subsection{Border ice}
 
-As its name suggest, border ice is a type of ice that grow from the banks of a river, coastline or lake.
-This type of ice is always suppoed to be stucked to the border of the computational domain, such that 
+As its name suggests, border ice is a type of ice that grows from the banks of a river, coastline or lake.
+This type of ice is always supposed to be stucked to the border of the computational domain, such that 
 ice velocity is neglected i.e. $\vec{u}_i = 0$.
 
 %Border ice can be divided into two types: static border ice and dynamic border ice.
@@ -60,7 +60,7 @@ If the thermal and mechanical conditions for static border ice growth are met on
   \item the local depth-averaged velocity, $\vec{u}$ (m/s), is less than the critical velocity for static border ice formation, $V_{cr}$ (m/s). $V_{cr}$ can be set with the keyword \telkey{CRITICAL VELOCITY FOR STATIC BORDER ICE} (default = 0.07).
 \end{enumerate}
 
-The first condition is a thermal consideration and the second and third are hydrodynamic consideration. It is noted that the presence of frazil ice is not used as a threshold.\newline
+The first condition is a thermal consideration and the second and third are hydrodynamic considerations. It is noted that the presence of frazil ice is not used as a threshold.\newline
 
 The water surface temperature is computed from the depth-averaged water temperature using an empirical relationship \cite{matousek1984types} \cite{matousek1984regularity}.
 
@@ -79,7 +79,7 @@ in which,
   \left\{
   \begin{aligned}
   b &= \quad B\quad & if \quad b \leq B \\
-  b &= -0.9+5.87 \ln B & if \quad b > B
+  b &= -0.9+5.87 \log B & if \quad b > B
   \end{aligned}
 \right.
 \end{equation}
@@ -272,7 +272,7 @@ It is also possible to increase linearly the roughness with the thickness of the
  n_{eff}=\frac{t_i n}{t_{ic}},
 \end{equation}
 
-with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness (in $m$) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
+with $t_i$ the ice cover thickness (in m), $t_{ic}$ the critical ice thickness (in m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula can only be used with a Manning friction law.
 
 % The conventional hydrodynamic equations for free surface flow have been extended to include
 % the surface ice effects (\cite{shen2000sph}).

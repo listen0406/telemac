@@ -335,6 +335,9 @@ def check_overconstraint_nodes(mesh):
         print("Global number of overcontraint nodes:")
         for i_node in overconst_points:
             print(i_node + 1)
+    else:
+        print("There is no overcontraint nodes")
+
     if nb_isolated_points > 0:
         print("ERROR: number of isolated nodes: {}" \
               .format(nb_isolated_points))
@@ -342,8 +345,6 @@ def check_overconstraint_nodes(mesh):
         for i_node in isolated_points:
             print(i_node + 1)
 
-    else:
-        print("There is no overcontraint nodes")
 
     return nb_overconst_points, overconst_points, mesh_t
 

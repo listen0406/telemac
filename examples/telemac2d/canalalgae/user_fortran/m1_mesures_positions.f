@@ -64,6 +64,7 @@
       DOUBLE PRECISION                   ::UY_WRI(NY)
       DOUBLE PRECISION                   ::VX_WRI(NY)
       DOUBLE PRECISION                   ::VY_WRI(NY)
+      INTEGER :: FILE_ID
 
       CONTAINS
 
@@ -129,7 +130,6 @@
       DOUBLE PRECISION:: SUM_RSD
       DOUBLE PRECISION:: MAX_N
       DOUBLE PRECISION:: MAX_RSD
-      INTEGER :: FILE_ID
 
 !
 !-----------------------------------------------------------------------
