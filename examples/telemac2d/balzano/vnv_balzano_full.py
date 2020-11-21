@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_balzano-nerd.slf',
                             eps=[0.65, 0.085, 0.013, 0.013, 1.E-15, 0.048, 0.65, 1.E-15])
         self.check_epsilons('nerd_par:T2DRES', 'f2d_balzano-nerd.slf',
-                            eps=[0.66, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.67, 1.E-15])
+                            eps=[0.96, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.67, 1.E-15])
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
                             eps=[0.66, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.65, 1.E-15])
 
