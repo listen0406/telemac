@@ -43,6 +43,8 @@ class VnvStudy(AbstractVnvStudy):
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [1, 5])
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.8)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         self.add_study('char_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
         # CHAR parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
@@ -55,6 +57,8 @@ class VnvStudy(AbstractVnvStudy):
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [4, 5])
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         # SCHEME OPTION FOR ADVECTION OF VELOCITY:
         # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
         cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 1)
@@ -70,6 +74,8 @@ class VnvStudy(AbstractVnvStudy):
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [5, 5])
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         # SCHEME OPTION FOR ADVECTION OF VELOCITY:
         # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
         cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 1)
@@ -85,6 +91,8 @@ class VnvStudy(AbstractVnvStudy):
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [5, 5])
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         # SCHEME OPTION FOR ADVECTION OF VELOCITY:
         # 1: NONE / 2:COR1 / 3:COR2 / 4:LIPS
         cas.set('SCHEME OPTION FOR ADVECTION OF VELOCITIES', 4)
@@ -100,6 +108,8 @@ class VnvStudy(AbstractVnvStudy):
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [14, 5])
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 2)
         cas.set('TIDAL FLATS', True)
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
@@ -116,9 +126,9 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
         self.set_bumptrans_values(cas)
         cas.set('TYPE OF ADVECTION', [15, 5])
-        # default value until V8P1 kept for non regression
-        cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
+        cas.set('TIME STEP', 0.7)
+        cas.set('GRAPHIC PRINTOUT PERIOD', 1)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
         cas.set('TIDAL FLATS', True)
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
