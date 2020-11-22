@@ -37,15 +37,9 @@ INITIAL DEPTH      = 2.
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
 LAW OF BOTTOM FRICTION           = 0
-/----------------------------------------------
-/  NUMERICAL PARAMETERS
-/----------------------------------------------
-TIDAL FLATS                       = NO
-CONTINUITY CORRECTION             = YES
 /************************************
 / TRACER
 /************************************
-/NUMBER OF TRACERS = 1
 / here after, initial values of PHY,PO4,POR,NO3,NOR
 INITIAL VALUES OF TRACERS      = 0.5;3.;1.1;0.2;4.9
 /************************************
