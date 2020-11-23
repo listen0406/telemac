@@ -1,6 +1,6 @@
 \begin{todolist}
 \setlength\itemsep{0.01em}
-\item Create the branch \textbf{vXpY} from the trunk.
+  \item Create the branch \textbf{vXpY} from the trunk.
   \item Update the \verb!NEWS.txt!. Replace trunk section by section
     \textbf{vXpY}.
   \item In \verb!documentation/data/TelemacDocs.cls! change the command
@@ -8,8 +8,9 @@
   \item In \verb!sources/utils/special/declarations_special.f! change the
     parameter VERSION to \textbf{vXpY}.
   \item In \verb!configs/systel.edf.cfg! change version to \textbf{vXpY}.
+  \item Run \verb!compile_telemac.py --clean --rescan!. Update cmdf on trunk if necessary.
   \item Run \verb!validate_telemac.py!.
-  \item Run \verb!validate_telemac.py --notebook!.
+  \item Run \verb!validate_telemac.py --notebook!. Update notebook content on trunk if necessary.
   \item Run \verb!doc_telemac.py!.
   \item Add all the generated documentation to repository.
   \item Run \verb!damocles.py --eficas!.

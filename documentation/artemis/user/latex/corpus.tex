@@ -337,7 +337,7 @@ analysis or from each individual wave. For further information, please refer to
 \cite{SeaState}.
 
 
-\subsection{Spectral Approach}
+\subsection{Spectral Approach}\label{spectral_appr}
 
 The initial step is the signal $\zeta$(x,y,t) of free surface deformation in
 time over the horizontal domain being investigated. After submitting the signal
@@ -433,9 +433,8 @@ heights (see in \cite{Hamm1995}).
 
 \subsection{Concept's background. Basic assumptions}
 
-%TODO: Missing ref to navier sto
 All the wave propagation theories rely on the Newtonian fluid dynamics model as
-described by the Navier-Stokes equations [7]. These general equations can more
+described by the Navier-Stokes equations. These general equations can more
 or less be simplified according to the extent of complexity as kept by the
 modelling hypothesis. We will consider how to set the Berkhoff's model
 \cite{berkhoff1976} or in other word the "mid slope equation", describing the
@@ -748,11 +747,10 @@ with $f=E_{1} (kh)\cdot \left(\nabla h\right)^{2} +\frac{E_{2} (kh)}{k_{0} } \cd
 
 and k${}_{0}$ is the wave number for infinite depth.
 
-%TODO Missing link
 The first term represents gradient effects and the second deals with curvature
 of the bottom. It is possible for the user to only take into account gradient
 effects. One can also choose to take into account only curvature effects
-(see~\ref{missing_label}).
+(see~\ref{ref:curv}).
 
 Several expressions have been proposed for E1 and E2 functions, by different
 authors: Massel~\cite{Massel1993} Chamberlain and Porter~\cite{Porter1995},
@@ -768,7 +766,7 @@ $n=\frac{1}{2} \left(1+\frac{x}{\sinh (x)} \right)$
 \paragraph{Return to physical quantities}
 
 Once the complex reduced potential $\phi$(x,y)~=~$\phi_{r}$ +
-i.$\phi_{i}$ is computed from Equation \eqref{GrindEQ__3_24_}, it becomes
+i.$\phi_{i}$ is computed from Equation \eqref{eq:3.24}, it becomes
 possible to return to total potential $\Phi$(x,y,z,t) and to derive all the
 wave characteristics from it :
 
@@ -936,7 +934,7 @@ rate D of energy dissipation is expressed by the following relation:
   \label{eq:3.36}
 \end{equation}
 
-Several models are provided in Section~\ref{dissipation_coff} for computing the
+Several models are provided in Section~\ref{dissipation_coeff} for computing the
 dissipation coefficient $\mu$, depending on whether wave energy is dissipated
 through breaking and/or bottom friction.
 
@@ -978,7 +976,7 @@ by the user (typical value: $\gamma_{s}$~=~0.8)
 Two theoretical approaches are proposed and incorporated into \artemis{} for assessing the wave-induced dissipation of energy
 
 \begin{itemize}
-\item  The former, as proposed by Dally \textit{et al.} \eqref{GrindEQ__15_}, is obtained from surf-breaking along a sloping beach and subsequent wave propagation over a flat, horizontal bottom. It consists in assuming that the divergence of wave energy flow can be assessed through :
+\item  The former, as proposed by Dally \textit{et al.} \cite{Dally1984}, is obtained from surf-breaking along a sloping beach and subsequent wave propagation over a flat, horizontal bottom. It consists in assuming that the divergence of wave energy flow can be assessed through :
 
 \begin{equation}
   \frac{\partial P}{\partial x} = \frac{\partial(E.C_{g})}{\partial x} = \frac{(E.C_{g})_{s}-(E.C_{g})}{l_{s}}
@@ -1014,7 +1012,7 @@ and, lastly, the dissipation coefficient $\mu$ is given by :
       \label{eq:3.41}
     \end{equation}
 
-Dally \textit{et al.} \eqref{Dally1984} recommend the following values for K
+Dally \textit{et al.} \cite{Dally1984} recommend the following values for K
     and $\Gamma$ according to the bottom slope
 
     \begin{tabular}{|c|c|c|}
@@ -1026,7 +1024,7 @@ Dally \textit{et al.} \eqref{Dally1984} recommend the following values for K
     \end{tabular}
 
 \item  The latter approach, as proposed by Battjes \& Janssen
-  \eqref{Battjes1978}, is based upon the analogy between the surf-breaking area
+  \cite{Battjes1978}, is based upon the analogy between the surf-breaking area
     and the hydraulic jump.
 
     \begin{minipage}[b]{0.4\textwidth}
@@ -1088,7 +1086,7 @@ Equation~\eqref{eq:3.33}).
 In the case of random waves, the Battjes \& Janssen's formulation alone can be
 applied. Due to surf-breaking, the distribution of wave heights does no longer
 follow such a Rayleigh's probability distribution as that described in
-Section~\ref{stat_appr}. Battjes \& Janssen \eqref{Battjes1978} suggest that the Rayleigh's
+Section~\ref{stat_appr}. Battjes \& Janssen \cite{Battjes1978} suggest that the Rayleigh's
 distribution should be truncated from critical height H${}_{m}$. The
 probability Q${}_{b}$ that the wave height should be equal to critical height
 H${}_{m}$ is given by the following implicit relation:
@@ -1423,7 +1421,7 @@ Section~\ref{spectral_appr}).
 
 There are various formulations for expressing the spectral density of variance
 according to the wave features. The most commonly used formulation was
-developed from the JONSWAP campaign in the North sea~\ref{Hasselman}. It
+developed from the JONSWAP campaign in the North sea~\cite{Hasselman}. It
 assumes that the energy spectrum can be written in the form of the following
 product:
 
@@ -1468,7 +1466,7 @@ wherein:
 \end{itemize}
 
 
-The trend of J(f) versus f/f${}_{p}$ is given in Fig~\ref{jonswap} for various values of $\gamma$.
+The trend of J(f) versus f/f${}_{p}$ is given in Fig~\ref{fig:jonswap} for various values of $\gamma$.
 
 
 \begin{figure}[H]%
@@ -1664,7 +1662,7 @@ The differential system to be solved is then as follows:
 \subsection{Variational formulation of the problem}
 
 The mild-slope equation is elliptical and can only be solved through the finite
-element method. The differential system~\ref{eq;3.69} to be solved is
+element method. The differential system~\ref{eq:3.69} to be solved is
 then transformed through a variational formulation of the problem.
 
 If $\Omega$ is the computational domain, $\Gamma$ its boundary and if
@@ -1867,12 +1865,11 @@ The overall solution algorithm is summarised in the diagram below:
 \end{center}
 \end{figure}
 
-%TODO: Reference to reference manual
 It seems that the most suitable iterative resolver for the linear system being
 considered is the direct solveur. That resolver is taken by default by the
 model. The matrix may previously be diagonally preconditioned. The user,
 however, may freely choose any other resolver and any other preconditioning as
-proposed through keywords in BIEF (see in {\S} 9).
+proposed through keywords in BIEF (see \artemis{} reference manual).
 
 As regards random waves, the previously described algorithm will be followed as
 many times as necessary because of the energy spectrum discretization (i.e.\
@@ -3069,7 +3066,7 @@ FRICTION LAW}, which can have the following values:
 \end{itemize}
 
 
-\section{Rapidly varying topography}
+\section{Rapidly varying topography}\label{ref:curv}
 
 Since version 6.1, user can take into account second order bottom effects. To
 use this option, the keyword «~RAPIDLY VARYING TOPOGRAPHY~» must appear in the
