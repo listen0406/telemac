@@ -158,14 +158,14 @@ Z1 and Z2 are the levels of the inlet and outlet.
 CV refers to the loss coefficient due to the presence of a valve and
 C56 is the constant used to differentiate flow types 5 and 6 in the formulation
 by Bodhaine.
-C5 and CV5 represent correction coefficients to C1 and to CV coefficients 
+C5 and CV5 represent correction coefficients to C1 and to CV coefficients
 due to the occurrence of the type 5 flow in the Bodhaine formulation.
 CT is the loss coefficient due to the presence of trash screens.
 FRIC is the Manning Strikler coefficient.
 LENGTH is the length of the culvert, and the culvert's shape can be specified
-through the parameter CIRC (equal to 1 in 
+through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
-A1 and A2 are the angles with respect to the $x$ axis. 
+A1 and A2 are the angles with respect to the $x$ axis.
 D1 and D2 are the angles that the pipe makes with respect to the bottom,
 in degrees.
 For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
@@ -178,48 +178,348 @@ AA=1 -- automatic angle; AA=0 -- user-set angle.
 
 \section{Dykes breaches}
 \label{sec:dykes}
+\subsection{General overview}
 \telemac{2D} allows simulating dykes breaching by suddenly or gradually
 lowering the altitude of some points.
 This feature is enabled using the logical keyword \telkey{BREACH} (default = NO).
-The description of the breaching process is provided in the file specified
-by the keyword \telkey{BREACHES DATA FILE}.
-
-In the current release, 3 types of breaching process are available:
-
+The different kinds of breach developments are completely controlled by user
+via the \telkey{BREACHES DATA FILE}.
+Regardless the kind of breach development, to model this phenomena it is necessary to know:
 \begin{itemize}
-\item at a given time,
+\item the final lenght of the breach;
+\item the duration of the breaching process;
+\item the final altitude of the breach.
+\end{itemize}
+Indeed the breach is represented in \telemac{2D} by a polygon (defined by users in the \telkey{BREACHES DATA FILE})
+ within the altitude of mesh nodes lowers with time according to the selected breach law.
+
+Current state-of-the-art on the breaching of earthen dykes due to overtopping flows
+shows that the dyke breaching expansion is progressive (non-instantaneous)
+(\cite{Morris2009a,Risher2016,Wu2017,Rifai2017,Rifai2018,Rifai2019}, among others), following two main phases (referred to as breach formation
+and development period, respectively):
+\begin{itemize}
+\item Phase 1 - Deepening and lateral widening: as the overtopping flow depth and
+velocity over the dyke increase, both breach deepening and widening are promoted
+with a shift of the breach centerline toward the channel downstream end.
+The breach sides collapse gradually. The breach expansion during this phase is fast.
+\item Phase 2 - Lateral widening: the main channel free surface decreases and the
+flow depth starts stabilizing at its minimum level (approaching the main channel
+critical flow depth). The breach development becomes slower, the upstream part of
+the breach stops evolving, and deepening becomes moderate tending to stabilize.
+The breach widens along the channel flow direction due to side slope failures.
+\end{itemize}
+The breach deepening (vertical incision of the breach) is faster than breach widening
+(\cite{Morris2009b,Wahl2017,Rifai2017,Rifai2018}). When the breach bottom
+reaches the foundation of the dyke or a non-erodible layer, no further deepening of the
+breach is possible and lateral widening is controlling the breach expansion until its
+stabilisation (i.e. fully formed breach and erosion is stopped).
+
+Selected empirical laws have been implemented in \telemac{2D} for simulating the time
+evolution of the breach expansion (widening and deepening). They are described here below. \\
+As the flood period and inundation of the floodplain along with the dyke material
+characteristics impose certain limits on breach growth, the empirical laws are applied over
+a given duration. The breach expansion continues until the breach has expanded to its
+approximate maximum dimensions. Therefore the final (i.e. ultimate, maximum) breach
+dimensions (width and bottom elevation), the duration of the breaching expansion
+(or duration of each phase), must be estimated outside
+of the \telemac{} software by the user. These parameters are indeed mandatory in the
+\telkey{BREACHES DATA FILE} which contains the description and the characteristics of
+the breaching process; it will be described here below.
+Except for the Froehlich model, the breach longitudinal shape is assumed rectangular.
+
+In addition to the breach expansion computation, it is important to define a criterion to start
+the breaching process. In the current release, 3 types of criteria are available:
+
+\begin{enumerate}
+\item at a given time. This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for breaching initiation
+1
+\end{lstlisting}
 
 \item when the water level above the dyke reaches a given value
-(in case of overflow),
+(in case of overflow). This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for breaching initiation
+2
+\end{lstlisting}
 
 \item when the water level at a given point reaches a certain value
-(in case of safety level).
-\end{itemize}
-
-The breaching zone is defined by a polyline of several points associated to a
-bandwidth.
-The final situation is characterized by a bottom altitude that will be reached
-by all the points located in the breaching zone.
-If after the dyke breaching, the bottom level is not constant, it is thus
-necessary to divide the dyke into several breaching polylines.
+(in case of safety level). This option can be chosen filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for breaching initiation
+3
+\end{lstlisting}
+\end{enumerate}
 
 Since release 7.0, it is possible to take into account a lateral growth
-of the breach (dyke opening by widening).
-Old breaching processes are not affected by this new feature.
-However, the \telkey{BREACHES DATA FILE} is modified as follows:
+of the breach (dyke opening by widening and deepening).
+Old breaching processes are not affected by this new feature: only the breach
+deepening was taken into account in the breach compuatation.
+Since release 8.3, several laws for lateral growth have been implemented and they
+are described in the following section.
+
+\subsection{Breach computation for rectangular shapes}
+\subsubsection{Breach widening}
+For the sake of simplicity, the following empirical laws are given assuming a zero-value for the initial width of the breach.
 
 \begin{itemize}
-\item addition of two new lines for selecting breach opening option.
-These two lines -- comment line and the value for the option -- come after
-the breach duration. The options are selected using:
+\item Linear widening \\
+The time evolution breaching process is simulated with the following formula:
+\begin{equation}
+\begin{array}{lc}
+B(t)=\dfrac{B_f}{T_f}t & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+where $B_f$ is the final breach width, $T_f$ is the total duration of the breach expansion in hours and $t$ in hours. \\
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+2
+\end{lstlisting}
+
+\item User-defined breach expansion formulations
+
+The breach widening can be simulated according to a linear-time progression formula.
+The user has the possibility to specify
+one or two growth rates: to mimic the real breach widening the user can simulate a breach that initially grows very quickly then slows down towards the end of the development time. The formula is:
+\begin{equation}
+B(t)=\left\{
+\begin{array}{lc}
+E_{w1}t & \text{for}~t\leq T_1 \\
+E_{w1}T_1+E_{w2}(t-T_1) & \text{for}~T_1\leq t \leq T_f
+\end{array}
+\right.
+\end{equation}
+with $t$ time in hours (after the initiation of breaching), $B$ = breach width in meters, $T_1$ = duration of phase 1 in hours, $T_f$ = total duration of the breach expansion (phase 1 and phase 2) in hours, $E_{w1}$ and $E_{w2}$ = breach growth rates (m/h).
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+3
+\end{lstlisting}
+Information for defining these growth rate parameters could be obtained from literature or physically-based models (\cite{FERC1988,Wahl1998,West2018}). Using available datasets, Resio et al. (2009) concluded that the rate of breach widening is ranging between 9 m/h for erosion-resistant soils (cohesive dykes) and 60 m/h for erodible alluvial material (sand and gravel soils). The widening rate can reach (rarely) 300 m/h for very erodible dykes. USBR \cite{USBR1988} recommended a single breach widening rate of 91 m/h for embankment dams - formula taking into account this rate is already implemented for users who whish to apply it.
+\item USBR formula (1988) \\
+The breach widening is estimated as a function of time with the following linear progression formula proposed by USBR \cite{USBR1988}:
+\begin{equation}
+\begin{array}{lc}
+B(t)=91t & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+with $t$ = time in hours (after the initiation of breaching) and $B$ = breach width in meters.
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+4
+\end{lstlisting}
+
+\item Von Thun and Gillette formulas (1990) \\
+Von Thun and Gillette \cite{VonThun1990} developed two pairs of equations for breach widening in dykes of low and high erodibility:
 \begin{itemize}
-\item 1: for dyke opening by bottom lowering (the old implementation),
-
-\item 2: for dyke opening by widening (the newly added option),
-
+\item for erodible dykes (i.e. non-cohesive dykes):
+\begin{equation}
+\begin{array}{lc}
+B(t)=(4h_w+61)t & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+5
+\end{lstlisting}
+\item for erosion-resistant dykes (i.e. cohesive dykes):
+\begin{equation}
+\begin{array}{lc}
+B(t)=4h_wt & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+6
+\end{lstlisting}
 \end{itemize}
-\item the width of polygon defining breach is given for each breach.
+with $t$ = time in hours (after initiation of breaching), $B$ = breach width in meters, and $h_w$ = depth of water above the breach invert in meters.
+
+\item Verheij formula (2002) \\
+Verheij \cite{Verheij2002} provided a simple relationship between the breach width $B$ and time for sand and clay levees, based on field and laboratory data sets:
+\begin{itemize}
+\item for sand levees (i.e. non-cohesive dykes):
+\begin{equation}
+\begin{array}{lc}
+B(t)=37.2t^{0.51} & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+7
+\end{lstlisting}
+\item for clay levees (i.e. cohesive dykes):
+\begin{equation}
+\begin{array}{lc}
+B(t)=13.4\sqrt{t} & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+8
+\end{lstlisting}
 \end{itemize}
+with $t$ = time in hours (after initiation of breaching), and $B$ = breach width in meters.
+
+\item Verheij and Van der Knaap (2003) formula \\
+Verheij and Van der Knaap \cite{Verheij2003} improved the previous formulation by including the effect of the difference in water levels at both sides of the dyke at the breach location, and the critical flow velocity for the initiation erosion of the dyke material. The empirical equation in its integral form reads as:
+\begin{equation}
+\label{eq:Verheij2003}
+\begin{array}{lc}
+B(t)=f_1\dfrac{g^{0.5}\Delta H^{1.5}}{u_c}log\left(1+f_2\dfrac{g}{u_c}t\right) & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+With $t$ = time in hours (after the initiation of breaching); B = breach width in meters; $u_c$ = critical flow velocity for the initiation of erosion of dyke material (m/s); $f_1$ and $f_2$ = coefficients; g = gravitational acceleration (m/s$^2$). $\Delta H$ (m) denotes the difference in water level between the upstream and downstream sides of the breach. In \telemac{2D}, this difference is computed by considering the water head instead of water level, i.e. $\Delta H$ (m) = $H_{up}-H_{down}$ with $H_{up}$ the hydraulic head upstream of the breach (channel side) and $H_{down}$ the hydraulic head downstream of the breach (floodplain side). In addition, in \telemac{2D} the differential form is implemented instead of the integral one, which reads as:
+\begin{equation}
+\label{eq:Verheij2003:diff}
+\begin{array}{lc}
+B(t)=\dfrac{f_1 f_2}{ln 10}\dfrac{(g\Delta H)^{1.5}}{u_c^2}\dfrac{1}{1+\dfrac{f_2g}{u_c}t}\Delta t & \text{for}~t\leq T_f
+\end{array}
+\end{equation}
+
+The suggested values and ranges have been proposed by Verheij and Van der Knaap \cite{Verheij2003} for coefficients $f_1$ and $f_2$ (see Table \ref{tab:coef:verheij2003}) (\cite{Curran2018,VanDamme2020}). Equation \eqref{eq:Verheij2003} contains the critical flow velocity $u_c$ for the surface erosion of dyke material. Table \ref{tab:uc} shows characteristic values for critical flow velocity for various soils based on research by Verheij \cite{Verheij2002}.
+\begin{table}
+\centering
+\caption{Suggested and range of values for coefficients $f_1$ and $f_2$}
+\begin{tabular}{lll}
+\hline
+Coefficient & Suggested & Range \\
+\hline
+$f_1$ & 1.3 & 0.5-5 \\
+$f_2$ & 0.04 & 0.01-1 \\
+\hline
+\end{tabular}
+\label{tab:coef:verheij2003}
+\end{table}
+\begin{table}
+\centering
+\caption{Strength characteristics of various soil types \cite{Verheij2003}\cite{Verheij2009}}
+\begin{tabular}{ll}
+\hline
+Type of Soil & $u_c$ (m/s) \\
+\hline
+Grass, good & 7 \\
+Grass, moderate & 5 \\
+Grass, bad & 4 \\
+Clay, good (compact; $\tau_{undrained}$ = 800-100 kPa) & 1.0 \\
+Clay with 60\% sand (firm; $\tau_{undrained}$ = 40-80 kPa) & 0.8 \\
+Good clay with less structure & 0.7 \\
+Good clay, heavily structured & 0.6 \\
+Bad clay (loose; $\tau_{undrained}$ = 20-40 kPa) & 0.4 \\
+Sand with 17\% silt & 0.23 \\
+Sand with 10\% silt & 0.20 \\
+Sand with 0\% silt & 0.16 \\
+\hline
+\end{tabular}
+\label{tab:uc}
+\end{table}
+
+This law can be selected filling the \telkey{BREACHES DATA FILE} with:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+9
+\end{lstlisting}
+\end{itemize}
+\subsubsection{Breach deepening}
+As mentioned previously, the breach deepening is evolving faster than the breach widening. In \telemac{} modelling system, the breach minimum level $Z_{b,min}$ (elevation of the dyke foundation, main channel bottom or of a rigid layer) is reached in a short period. Therefore, the time-evolution of the breach invert elevation is simulated according to the following linear-time progression law:
+\begin{equation}
+\begin{array}{lc}
+Z_b(t)=Z_{b0}-\dfrac{Z_{b0}-Z_{b,min}}{T_d}t & \text{for}~t\leq T_d
+\end{array}
+\end{equation}
+with $t$ = time (after the initiation of breaching), $Z_b$ = elevation of breach invert, $Z_{b0}$ = initial elevation of breach invert, $T_d$ = duration of breach deepening in hours. By default, the duration $T_d$ is taken 10 times smaller than the total duration of breach expansion $T_f$. \\
+Note that the breach deepening computation is common for all the laws presented here above. If the user wishes to model only breach deepening (without widening), the \telkey{BREACHES DATA FILE} must be filled as follows:
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+1
+\end{lstlisting}
+\subsection{Breach computation for trapezoidal shapes}
+
+Froehlich \cite{Froehlich2008} proposed an empirical approach, composed of three breach evolution variants, developed originally by Fread and Harbaugh \cite{Fread1973} to approximate breach expansion (widening and deepening). Each of the three models assumes that a breach begins to form at the top and grows with time into a trapezoidal shape (see Figure \ref{fig:froehlich}):
+\begin{itemize}
+\item Model A: the breach develops initially following a triangle shape, until the bottom of the breach reaches its lowest elevation. Then lateral expansion begins, and the breach shape becomes trapezoidal. The slope of breach sides is assumed constant,
+\item Model B: the base width of the trapezoidal shape increases gradually as the breach deepens. The slope of the breach sides is assumed constant,
+\item Model C: the bottom width of the trapezoidal breach is considered constant. The top width of the breach and the depth increase gradually. The slope of the breach sides is time-varying.
+\end{itemize}
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{./graphics/bennani2016}
+\caption{Schematic representations of three empirical breach formation models (adapted from Bennani \cite{Bennani2016})}
+\label{fig:froehlich}
+\end{figure}
+Froehlich \cite{Froehlich2008} used the concept expressed by Brunner \cite{Brunner2002} who proposed a sine-curve time progression (instead of the common linear time evolution), reflecting slower growth at the start; then acceleration and again slow finish of breach development. In \telemac{2D}, Models A and B are combined and adapted for two-dimensional simulations as follows:
+\begin{itemize}
+\item the instantaneous top width of the breach is computed as:
+\begin{equation}
+\begin{array}{lll}
+B(t)=\beta(t)B_f & \text{for}~t\leq T_f &\text{with}~\beta(t)=\dfrac{1}{2}\left\{1+sin\left[\pi\left(\dfrac{t}{T_f}-\dfrac{1}{2}\right)\right]\right\}
+\end{array}
+\end{equation}
+\item the instantaneous elevation of the breach bottom is calculated as follows:
+\begin{equation}
+\begin{array}{lll}
+Z_b(t)=Z_{b0}-\beta_1(t)(Z_{b0}-Z_{b,min}) & \text{for}~t\leq T_d &\text{with}~\beta_1(t)=\dfrac{1}{2}\left\{1+sin\left[\pi\left(\dfrac{t}{T_d}-\dfrac{1}{2}\right)\right]\right\}
+\end{array}
+\end{equation}
+\end{itemize}
+with $t$ = time in hours (after the initiation of breaching), $B_f$ = final top width of the breach in meters. Note that $T_f$ and $B_f$ are user-defined.\\
+This law can be selected filling the \telkey{BREACHES DATA FILE} with
+\begin{lstlisting}[language=bash]
+# Option for lateral growth
+10
+\end{lstlisting}
+\subsection{Breaches data file}
+In order to give all informations about the breach process, the user has to complete the \telkey{BREACHES DATA FILE}.
+When the initial lengths of breaches are known, the keyword \telkey{INITIAL LENGTHS OF BREACHES} must be set to TRUE in the steering file (default value = NO).
+If the initial lenghts are unknwown, \telemac{2D} will automatically compute the initial lenght for the breaching process. First, the initial length is estimated as a tenth of
+the final breach length; then it is computed as the maximum value between the estimated initial lenght and the distance betweeen the central points of the polyline defining the breach.
+Indeed in \telemac{2D} we assume that the breaching process will start at the middle of the polyline.
+The breaching zone is thus defined by a polyline of several points associated to a bandwidth.
+The final situation is characterized by a bottom altitude that will be reached by all the points located in the breaching zone.
+%If after the dyke breaching, the bottom level is not constant, it is thus
+%necessary to divide the dyke into several breaching polylines.
+
+To avoid errors, the \telkey{BREACHES DATA FILE} has to be written in the following way
+(the order of parameters cannot be changed):
+\begin{itemize}
+\item Number of breaches;
+\item Width of the polygon defining the breaches (in m);
+\item Option for the breaching initiation (from 1 to 3);
+\item If the option of breaching initiation is at a given time (option 1): breach opening moment in seconds ;
+\item Duration of the breaching process (in s);
+\item Option for lateral growth (from 1 to 10);
+\item Final bottom altitude of the breach (in m);
+\item If option of breaching initiation corresponds to controlling level of breach with global node (option 3): number of global node controlling the breach;
+\item If option of breaching initiation is not at give time: control level of the breach (in m);
+\item If the user defined formula with two growth rates is used for lateral growth (option 3): duration for first step, growth rate for step 1 and growth rate for step 2 (in m/hours);
+\item If the Verheij 2003 formula is used for lateral growth (option 9): critical flow velocity for the initiation of erosion of dyke material (m/s); $f_1$ and $f_2$ empirical coefficients (/);
+\item If the Froehlich formula is used for lateral growth (option = 10): difference between initial and final elevation of the dyke (m);
+\item If the initial length is known: value of initial lenght (m);
+\item Number of points of the polyline defining the breach;
+\item Description of the polyline (points with x and y coordinates).
+\end{itemize}
+
+%However, the \telkey{BREACHES DATA FILE} is modified as follows:
+%
+%\begin{itemize}
+%\item addition of two new lines for selecting breach opening option.
+%These two lines -- comment line and the value for the option -- come after
+%the breach duration. The options are selected using:
+%\begin{itemize}
+%\item 1: for dyke opening by bottom lowering (the old implementation),
+%
+%\item 2: for dyke opening by widening,
+%
+%\end{itemize}
+%\item the width of polygon defining breach is given for each breach.
+%\end{itemize}
 
 A commented example of \telkey{BREACHES DATA FILE} is provided below.
 This example is taken from the test case telemac2d/breach.
@@ -227,22 +527,18 @@ This example is taken from the test case telemac2d/breach.
 \begin{lstlisting}[language=bash]
 # Number of breaches
 3
-# Bandwidth of the polyline defining the breach
-15.0
-# Upstream breach definition
-# Width of Polygon defining the breaches
-25.0
-# Option for the breaching process
+# Definition of upstream breach
+# Width of the polygon defining the breaches
+50.0
+# Option for the breaching initiation
 2
-# Duration of the breaching process (0.0 = instant opening)
-0.0
-# option of lateral growth
-#(1= bottom lowering, 2=dyke opening by widening)
-2
+# Duration of the breaching process (0.0 = instantaneous)
+300.0
+# Option for lateral growth Verheij 2002 (non cohesive)
+7
 # Final bottom altitude of the breach
 5.9
-# Control level of breach 
-#(breach exist if water level exceed this value)
+# Control level of the breach
 7.2
 # Number of points of the polyline
 4
@@ -252,21 +548,23 @@ This example is taken from the test case telemac2d/breach.
 2082.0 37.5
 2100.0 37.5
 # Central breach definition
-# Width of Polygon defining the breaches
-20.0
-# Option for the breaching process
+# Definition of central breach
+# Width of the polygon defining the breaches
+60.0
+# Option for the breaching initiation
 3
-# Duration of the breaching process (0.0 = instant opening)
-300.0
-# Option of lateral growth
-# (1= bottom lowering, 2=dyke opening by widening)
-1
+# Duration of the breaching process (0.0 = instantaneous)
+900.0
+# Option for lateral growth
+10
 # Final bottom altitude of the breach
 5.5
-# Number (global mesh) of the point controlling the breaching
+# Number of global node controlling the breach
 9406
-# Water level initiating the breaching process
+# Control level of the breach
 6.0
+# Difference between initial and final elevation of the dyke
+2.049
 # Number of points of the polyline
 4
 # Description of the polyline
@@ -281,7 +579,7 @@ This example is taken from the test case telemac2d/breach.
 1
 # Start time of the breaching process
 2000.0
-# Duration of the breaching process (0.0 = instant opening)
+# Duration of the breaching process (0.0 = instantaneous)
 600.0
 # Option of lateral growth
 # (1= bottom lowering, 2= opening by widening)
@@ -296,3 +594,6 @@ This example is taken from the test case telemac2d/breach.
 2950.0 37.5
 3000.0 37.5
 \end{lstlisting}
+
+It is worth noting that the duration of the breaching process ($T_f$) is effectively used in \telemac{2D} to compute the lenght of the breach in case of linear laws and the Froehlich law. For other laws, the breach will continue widening until the final length (defined by the polyline) will be reached. \\
+Despite that, the duration of the breaching process is always considered to compute the duration of breach deepening ($T_d$).
