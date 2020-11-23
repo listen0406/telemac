@@ -45,13 +45,32 @@ The choice of the heat exchange model can be done with the keyword
 model). Value 1 will use with the linearised formula at the free surface,
 whereas value 2 will use with the model with complete balance.
 
-These calculations require additional data (wind magnitude and direction, air
-temperature, atmospheric pressure, relative humidity, nebulosity and rainfall,
-all these variables may vary in time) in a standard format, rather defined
+These calculations require additional meteo data which may vary in time
+in an expected format, rather defined
 in the \telkey{ASCII ATMOSPHERIC DATA FILE} of the \telemac{3D} steering file,
 see the example "heat\_exchange".
-The format may be changed but the user has to change the
-implementation of the reading and the interpolation of the meteorological data.
+
+Since release v8.2 the format of the \telkey{ASCII ATMOSPHERIC DATA FILE} is
+flexible with respect to the order of columns (but with the mandatory convention
+for data names with the shortnames listed in \ref{subs:meteo:file}).
+
+If not filling the necessary variables
+(in 3D: wind velocities, air temperature, atmospheric pressure, cloud cover,
+rainfall, relative humidity;
+ in 2D: wind velocities, air temperature, atmospheric pressure, cloud cover,
+rainfall, solar radiation, saturated vapour pressure),
+the missing variables are considered constant along the whole computation and
+their values are set by associated keywords values
+(\telkey{WIND VELOCITY ALONG X}, \telkey{WIND VELOCITY ALONG Y}, or
+\telkey{SPEED AND DIRECTION OF WIND} for wind velocity,
+\telkey{VALUE OF ATMOSPHERIC PRESSURE} for atmospheric pressure,
+\telkey{RAIN OR EVAPORATION IN MM PER DAY} for rainfall,
+\telkey{AIR TEMPERATURE}, \telkey{CLOUD COVER}, \telkey{RELATIVE HUMIDITY},
+\telkey{SOLAR RADIATION}, \telkey{VAPOROUS PRESSURE}).
+
+%The format may be changed but the user has to change the
+%implementation of the reading and the interpolation of the meteorological data.
+
 When using the complete module, evaporation is calculated by \telemac{3D}, but
 the user has to provide rainfall data with units homogeneous with length over
 time.
@@ -73,6 +92,8 @@ Since release 8.2, solar radiation or sun ray can be either read in the
 To read it in the meteo file, the keyword
 \telkey{SOLAR RADIATION READ IN METEO FILE} is to be activated (default = NO,
 i.e. it is computed by \waqtel in 3D).
+Moreover, an additional column is to be written with the shortname RAY3
+as headline of the column.
 
 For more real cases, the user is invited to use the ``heat exchange'' module
 (in folder sources/telemac3d).

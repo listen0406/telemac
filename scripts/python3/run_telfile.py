@@ -13,7 +13,7 @@ from argparse import ArgumentParser
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
-from pretel.manip_telfile import scan, diff
+from pretel.manip_telfile import scan, diff, diff_ascii
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -81,7 +81,20 @@ def diff_parser(subparser):
         help="Creates a file containing the difference betwenn two other files")
     parser.add_argument("tel_file1", help="File1")
     parser.add_argument("tel_file2", help="File2")
-    parser.add_argument("diff_file", help="File2-file1")
+    parser.add_argument("diff_file", default=None, help="File2-file1")
+
+    return subparser
+
+def diff_ascii_parser(subparser):
+    """ Generate parser for diff """
+    parser = subparser.add_parser('diff_ascii',\
+        help="Print comparaison between two files")
+    parser.add_argument("tel_file1", help="File1")
+    parser.add_argument("tel_file2", help="File2")
+
+    parser.add_argument(\
+        "-e", "--epsilon", dest="epsilon", type=float, default="0.",
+        help="Threshold below which values are considered equals")
 
     return subparser
 
@@ -104,6 +117,7 @@ def main():
     subparser = clc_parser(subparser)
     subparser = scan_parser(subparser)
     subparser = diff_parser(subparser)
+    subparser = diff_ascii_parser(subparser)
 
     options = parser.parse_args()
 
@@ -126,6 +140,12 @@ def main():
         scan(options.tel_file, options.bnd_file, options.data)
     elif options.command == 'diff':
         diff(options.tel_file1, options.tel_file2, options.diff_file)
+    elif options.command == 'diff_ascii':
+        is_diff = diff_ascii(options.tel_file1, options.tel_file2,
+                             options.epsilon)
+        cmp_str = "differents" if is_diff else "identical"
+        print("\n   The files are {} for eps={}\n"\
+              .format(cmp_str, options.epsilon))
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '
