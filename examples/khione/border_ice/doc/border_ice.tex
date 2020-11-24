@@ -5,7 +5,7 @@
 \section{Purpose}
 This test case demonstrates that \khione is capable of modeling border ice formation and its interactions with
 temperature, frazil and hydrodynamics.
-A linear thermal budget formulation is used with an air temperature set to $-15^{\circ} C$. Water is running down a meandering trapezoidal flume.
+A linear thermal budget formulation is used with an air temperature set to $-15^{\circ} C$. Water is running down a meandering trapezoidal flume. 
 
 \section{Description}
 
@@ -37,7 +37,7 @@ A first simulation is carried out with for the hydrodynamics only to get to a st
 
 For this test case, linear heat exchanges are used i.e. within the \khione steering file:
 \begin{itemize}
-	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 1}
+	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
 	\item\textit{SOLAR CONSTANT = 0.}
 	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -50.}
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
@@ -46,7 +46,7 @@ Air temperature is set to a constant of $-15^{\circ}$ during the simulation.
 
 \subsection{Physical parameters}
 
-In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$.
+In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$. 
 
 To activate the simulation of border ice processes, the following keywords are added to the \khione steering file:
 \begin{itemize}
