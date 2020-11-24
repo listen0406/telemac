@@ -8,7 +8,7 @@
 \section{Purpose}
 %
 This test case should make it possible to check that the effects of refraction
-by the current are properly taken into account by Tomawac 7.0. The distorsion
+by the current are properly taken into account by \tomawac 7.0. The distorsion
 of a wave spectrum as it reaches a whirl current zone like those observed along
 the Norwegian coasts \cite{Mathiesen1987}
 %
@@ -19,7 +19,7 @@ Equivalent results can be found in \cite{Tolman1991} and \cite{Hubbert1991}. The
 spatial domain is a 80 km-sided square (see Figure \ref{current}). A circular,
 origin-centered whirl current is considered ; it is modelled as follows. Is
 tangential velocity is zero at the origin and linearly increases up to $r=r_1$
-as per :
+as per:
 $$
 u(r) = u_l\frac{r}{r_l} \mbox{ for } r\le r_l\le r_0
 $$
@@ -69,7 +69,7 @@ That method of rays can be implemented  either forwards (as on Figure
 \ref{ray}), or backwards, then knowing the arrival point of an orthogonal, it
 provides the starting point. A whole wave spectrum can be reconstructed by
 multiplying the computations of this kind. The incident spectrum as prescribed
-by \cite{Mathiesen1987} is as follows :
+by \cite{Mathiesen1987} is as follows:
 $$
 S(f,\theta)=S(f)D(f,\theta)
 $$
@@ -144,7 +144,7 @@ the same direction. On the other parts of the domain, modifications are less tha
 In his paper, Mathiesen \cite{Mathiesen1987} defines 8 points shown on
 Figure \ref{measurepts}. On these points he gives the energy angular spread at
 0.1 Hz (frequency peak of the incident spectrum). We compare this spread to the
-one obtained by Tomawac on Figure \ref{repartang}. We can denote that the
+one obtained by \tomawac on Figure \ref{repartang}. We can denote that the
 results are very closed to Mathiesen results especially on points 4 and 7.
 Notice that Mathiesen took an angular discretisation of 2.5 when our is of 7.5.
 
@@ -159,7 +159,8 @@ Notice that Mathiesen took an angular discretisation of 2.5 when our is of 7.5.
 \begin{figure} [H]
 \centering
 \includegraphics[width=0.85\textwidth]{repartangulaire.png}
- \caption{Comparison of the angular spread at 0.1 Hz between Tomawac and Mathiesen}
+\caption{Comparison of the angular spread at 0.1~Hz between \tomawac and
+  Mathiesen}
 \label{repartang}
 \end{figure}
 
@@ -171,5 +172,5 @@ Notice that Mathiesen took an angular discretisation of 2.5 when our is of 7.5.
 \end{figure}
 
 \section{Conclusion}
-This test case showed on a realistic case of refraction of current that Tomawac
+This test case showed on a realistic case of refraction of current that \tomawac
 gives suitable results compared to fine results.

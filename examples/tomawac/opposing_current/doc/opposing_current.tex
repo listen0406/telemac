@@ -7,23 +7,34 @@
 %
 \section{Purpose}
 %
-The goal of this test-case is to check the behaviour of TOMAWAC in presence of a strong opposing current. When water meets the strong adverse current, with a velocity that approaches the wave group velocity, waves are blocked. Without any option for strong current, the amplitud of waves is overestimated.
+The goal of this test-case is to check the behaviour of \tomawac in presence of
+a strong opposing current. When water meets the strong adverse current, with a
+velocity that approaches the wave group velocity, waves are blocked. Without
+any option for strong current, the amplitud of waves is overestimated.
 
 %
 \section{Description of the problem}
 %
-We present here the simulation of the test case of Lai \cite{Lai1989}. We present two different options that prevent from overestimation.
+We present here the simulation of the test case of Lai \cite{Lai1989}. We
+present two different options that prevent from overestimation.
 
-Option 1 : consider an equilibrium range spectrum (in the presence of ambient flow) applied as an upper limit for the spectrum Hedges et al  (\cite{Hedges1985})
+Option 1: consider an equilibrium range spectrum (in the presence of ambient
+flow) applied as an upper limit for the spectrum Hedges et al
+(\cite{Hedges1985})
 
-Option 2 : add a dissipative term on the right-hand side of the action balance equation \cite{Westhuys2012}
+Option 2: add a dissipative term on the right-hand side of the action balance
+equation \cite{Westhuys2012}
 
-For more details on formulations, one can refer to Tomawac documentation, paragraphs 4.2.3.8.1 and 4.2.3.8.2.
+For more details on formulations, one can refer to \tomawac documentation,
+paragraphs 4.2.3.8.1 and 4.2.3.8.2.
 
 %
 \section{Reference}
 %
-The flume experiment of Lai et al \cite{Lai1989} investigates the transformation of the wave spectrum on a strong negative current gradient in a flume of 8~m length and 0.75~m depth. An opposing current flow is induced along the flume according to figure \ref{courant}
+The flume experiment of Lai et al \cite{Lai1989} investigates the
+transformation of the wave spectrum on a strong negative current gradient in a
+flume of 8~m length and 0.75~m depth. An opposing current flow is induced
+along the flume according to figure \ref{courant}
 \begin{figure} [!h]
 \centering
 \includegraphics[width=0.85\textwidth]{courant.png}
@@ -32,10 +43,13 @@ The flume experiment of Lai et al \cite{Lai1989} investigates the transformation
 \end{figure}
 
 \section{Physical parameters}
- Concerning the modelling of the opposing current with the first option the Phillips’s constant in the Pierson-Moskowitz spectrum is equal to 0.0081.
-For the second option of this modelling, the dissipation coefficient is equal to 0.65, and saturation threshold value is taken to $1.75 10^{-3}$.
+Concerning the modelling of the opposing current with the first option the
+Phillips’s constant in the Pierson-Moskowitz spectrum is equal to 0.0081.
+For the second option of this modelling, the dissipation coefficient is equal
+to 0.65, and saturation threshold value is taken to $1.75 10^{-3}$.
 
-The white-capping dissipation is the model of Westhuysen 2008. Non linear transferts between frequencies are calculated by the DIA method.
+The white-capping dissipation is the model of Westhuysen 2008. Non linear
+transferts between frequencies are calculated by the DIA method.
 
 %
 % - Geometry and Mesh:
@@ -52,7 +66,8 @@ The bathymetry is as described on figure \ref{bathyop}.
 \label{bathyop}
 \end{figure}
 
-The mesh is made of 1701 nodes and 3200 triangles  and is shown Figure \ref{mailop}.
+The mesh is made of 1701 nodes and 3200 triangles  and is shown Figure
+\ref{mailop}.
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/mesh.png}
@@ -69,7 +84,10 @@ The mesh is made of 1701 nodes and 3200 triangles  and is shown Figure \ref{mail
 %
 \section{Initial and Boundary Conditions}
 %
-For both conditions, we take a Jonswap spectrum with a 1.9 cm significant wave heigth, a peak frequency of 2.2. The angular distribution function follows a $\cos^{2s} \theta$ distribution with an angular spreading of 65 and a mean direction of 90.
+For both conditions, we take a Jonswap spectrum with a 1.9 cm significant wave
+heigth, a peak frequency of 2.2. The angular distribution function follows a
+$\cos^{2s} \theta$ distribution with an angular spreading of 65 and a mean
+direction of 90.
 % - Numerical parameters:
 %     This part is used to specify the numerical parameters used
 %     (adaptive time step, mass-lumping when necessary...)
@@ -77,9 +95,12 @@ For both conditions, we take a Jonswap spectrum with a 1.9 cm significant wave h
 %
 \section{Numerical parameters}
 %
-Time duration is 400~s, time step is equal to 0.1~s, the spectro-angular mesh has 72 angles and 36 frequences spread on a geometric progression common ratio 1.1 with a minimum of 0.25.
+Time duration is 400~s, time step is equal to 0.1~s, the spectro-angular mesh
+has 72 angles and 36 frequences spread on a geometric progression common ratio
+1.1 with a minimum of 0.25.
 
-The option for wave growth limiter is following the Hersbach et Janssen (1999) parameterisation.
+The option for wave growth limiter is following the Hersbach et Janssen (1999)
+parameterisation.
 
 % - Results:
 %     We comment in this part the numerical results against the reference ones,
@@ -88,7 +109,10 @@ The option for wave growth limiter is following the Hersbach et Janssen (1999) p
 %
 \section{Results}
 %
-We show the results obtained Figure \ref{reswaveblocking}. The two options are efficient to reduce the wave heigth overestimation and lead to a solution closer to measurements. This shows the interest of including these options in the case of a strong opposing current.
+We show the results obtained Figure \ref{reswaveblocking}. The two options are
+efficient to reduce the wave heigth overestimation and lead to a solution
+closer to measurements. This shows the interest of including these options in
+the case of a strong opposing current.
 
 \begin{figure} [!h]
 \centering
