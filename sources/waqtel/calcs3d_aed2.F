@@ -1,7 +1,7 @@
 !                     ***********************
                       SUBROUTINE CALCS3D_AED2
 !                     ***********************
-     &(NPOIN3,NPOIN2,NPLAN,Z,RHO,TA,TEXP,LONGIT,
+     &(NPOIN3,NPOIN2,NPLAN,Z,RHO,TA,TEXP,TIMP,LONGIT,
      & LATIT,AT,MARDAT,MARTIM,EXTCAED2,RAYAED2)
 !
 !***********************************************************************
@@ -60,6 +60,7 @@
 !| RAYAED2       |<->| SOLAR RADIATION FOR AED2 COUPLING
 !| RHO           |-->| WATER DENSITY
 !| TEXP          |<--| EXPLICIT SOURCE TERM.
+!| TIMP          |<--| IMLICIT SOURCE TERM
 !| Z             |-->| Z COORDINATES FOR NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -81,7 +82,7 @@
       INTEGER, INTENT(IN)           :: MARDAT(3),MARTIM(3)
       DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3),LATIT,LONGIT,AT
       DOUBLE PRECISION, INTENT(IN)  :: RHO(NPOIN3)
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,RAYAED2
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,RAYAED2,TIMP
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA
       DOUBLE PRECISION, INTENT(INOUT) :: EXTCAED2(NPOIN2,NPLAN)
 !
@@ -108,11 +109,19 @@
       DO J=1,NWAQ_AED2
         ITRAC = RANK_AED2(J)
         TEXP%ADR(ITRAC)%P%TYPR='Q'
+        TIMP%ADR(ITRAC)%P%TYPR='Q'
         DO I=1,NPOIN2
           DO K=1,NPLAN
-            TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) =
-     &        TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) +
-     &        FLUXAED2(I,J,K)
+!           NEGATIVE FLUXES ARE DISCRETISED IMPLICITELY
+            IF(FLUXAED2(I,J,K).GE.0.D0) THEN
+              TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) =
+     &        TEXP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) + FLUXAED2(I,J,K)
+!           BEWARE OF THE - SIGN. SIGN CONVENTION IN T3D
+!           IMPLICIT SOURCE TERMS ARE SINKS
+            ELSE
+              TIMP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) =
+     &        TIMP%ADR(ITRAC)%P%R(I+(K-1)*NPOIN2) - FLUXAED2(I,J,K)
+            ENDIF
           ENDDO
         ENDDO
       ENDDO

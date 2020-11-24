@@ -74,27 +74,31 @@ class VnvStudy(AbstractVnvStudy):
         """
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker2.slf',
-                            eps=[1e-4, 1e-4, 1e-4, 1e-4, 1.E-15,\
-                                 1.E-15, 1.E-15, 1.E-15, 1.E-15])
+                            eps=[1e-8])
 
         # sequential parallel comparison
-        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[1.])
-        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.])
-        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
-        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1.])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES',
+                            eps=[0.53, 0.20, 0.049, 0.049, 1e-8, 0.064, 0.83, 0.23, 0.064])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
+                            eps=[2e-3, 2e-3, 3e-5, 3e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',
+                            eps=[2e-3, 2e-3, 3e-5, 3e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES',
+                            eps=[0.097, 0.098, 3e-4, 3e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES',
+                            eps=[0.032, 5e-3, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='WATER DEPTH', var2='ANALYTIC SOL H',
-                                eps=[1e-1])
+                                eps=[0.043])
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='VELOCITY U', var2='ANALYTIC SOL U',
-                                eps=[2.])
+                                eps=[0.82])
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='VELOCITY V', var2='ANALYTIC SOL V',
-                                eps=[2.])
+                                eps=[0.29])
 
     def _post(self):
         """

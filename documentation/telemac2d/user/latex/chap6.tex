@@ -113,7 +113,7 @@ additional mass transport~\cite{OConnorYoo1988}.
 A proper consideration of the wave--current interaction effects on the friction
 coefficient can be accounted by activating with the keyword
 \telkey{WAVE ENHANCED FRICTION FACTOR} (default = NO).
-This feature is only possible by coupling \telemac{2d} with \tomawac.
+This feature is only possible by coupling \telemac{2D} with \tomawac.
 
 
 \subsection{Sidewall friction}
@@ -352,7 +352,7 @@ The calibration coefficients $C_l$ and $\alpha_t$ used in the
 in the same order: $C_l$ ; $\alpha_t$.
 Default values are $C_l = 0.1066667$ ($C_l = \frac{4 \kappa}{15}$) and
 $\alpha_t$ = 0.0666667 ($\alpha_t = \frac{\kappa}{6}$)
-with $\kappa$ the Von Karman constant set by default at 0.4 in \telemac{2d}.
+with $\kappa$ the Von Karman constant set by default at 0.4 in \telemac{2D}.
 
 Warning: until release 8.1, the $C_l$ default value was hard-coded in the
 \telfile{MIXLENGTH} subroutine at $\frac{4}{15}$ without the $\kappa$ factor.
@@ -415,7 +415,10 @@ which gives the speed (in m/s) and the direction (in degrees from 0 to 360) of
 the wind,
 
 \item 2: wind variable in time, constant is space,
-it is given through the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE},
+it is given through the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortnames WINDS and WINDD (for wind velocity magnitude and direction) or
+WINDX and WINDY (for $x$ and $y$ wind velocity components) are to be written
+in the headline of this file (see the section 3.1 of the \waqtel user manual),
 
 \item 3: wind is variable in time and space, this option is not
 implemented as there are multiple choices of implementation.
@@ -481,7 +484,8 @@ The \telfile{METEO} subroutine is called if the wind or atmospheric pressure
 or water quality options are activated.
 By default, the subroutine is called only at the beginning of the computation
 (time value = 0) in order to set the wanted pressure throughout the domain
-and the wind speed at the values provided by the corresponding keywords.
+and the wind speed at the values provided by the corresponding keywords.\\
+
 The user has geometrical information on the mesh, and as well as time
 information for programming any case, in particular winds that may vary in time
 and space (in this case, a test must be programmed for time values other than 0).
@@ -510,6 +514,11 @@ The $x$ and $y$ wind components in the right part of the domain are nil.
  ENDIF
 \end{lstlisting}
 
+Atmospheric pressure can be given through the formatted file
+\telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortname PATM is to be written in the headline of this file (see the section 3.1
+of the \waqtel user manual)
+
 \subsection{Rain and evaporation}
 
 The modelling of the influence of precipitation or evaporation is activated
@@ -519,12 +528,17 @@ using the keyword \telkey{RAIN OR EVAPORATION IN MM PER DAY} which default value
 is 0. (a negative value reflects an evaporation).
 The duration of the rainfall or evaporation can be set with the keyword
 \telkey{DURATION OF RAIN OR EVAPORATION IN HOURS} (units: hours, default is
-infinite).
+infinite).\\
+
 Rain and evaporation can also vary in time and space.
 They can be introduced through the \telkey{ASCII ATMOSPHERIC DATA FILE}
 or \telkey{BINARY ATMOSPHERIC DATA FILE}.
-See water quality, wind and rain validation test cases (in folder
-examples/telemac2d).
+Shortnames RAINI and RAINC (with a final I for rain classically interpolated as
+other meteo variables or with a final C as a cumulated variable during a certain
+period of time) are to be written in the headline of this file (see the section
+3.1 of the \waqtel user manual).
+Also see water quality, wind and rain validation test cases (in folders
+examples/telemac2d or examples/waqtel).\\
 
 In case of calculation with consideration of tracers, it is possible to specify
 the contribution related to the rain with the keyword
@@ -636,8 +650,8 @@ If the user wishes to take into account several results from the wave
 propagation module again (e.g. in order to take into account changes in sea
 level), FORTRAN programming is required.\\
 
-The user can also have variables stored, not used by \telemac{2d} but used
-when coupling \telemac{2d} with another code.
+The user can also have variables stored, not used by \telemac{2D} but used
+when coupling \telemac{2D} with another code.
 Thus the stored variables belong to the other code and are given back
 in the \telkey{RESULTS FILE}.
 To do this, the user can set the \telkey{NAMES OF CLANDESTINE VARIABLES}
@@ -695,7 +709,7 @@ whose default value is set at 9.81 m/s$^2$.
 
 \section{Tsunami generation}
 
-\telemac{2d} can model tsunami generation by computing the free surface
+\telemac{2D} can model tsunami generation by computing the free surface
 displacement according to Okada model (1992), assuming it is similar to that
 of the seabed.
 It is treated as an initial condition on water depth, depending on the

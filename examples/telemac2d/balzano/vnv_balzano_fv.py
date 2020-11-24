@@ -109,4 +109,3 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='z',
                 x_label='x',
                 fig_name='img/t2d_balzano_u_{}'.format(record))
-

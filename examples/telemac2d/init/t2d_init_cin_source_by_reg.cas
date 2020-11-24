@@ -54,7 +54,7 @@ DESIRED COURANT NUMBER :0.9
 /----------------------------------------------------------------------
 /
 NUMBER OF TRACERS : 1
-NAMES OF TRACERS : 'TRACER 1        NO UNIT         '
+NAMES OF TRACERS : 'TRACER 1        NO UNIT'
 VALUES OF THE TRACERS AT THE SOURCES : 100.
 WATER DISCHARGE OF SOURCES : 10.
 TYPE OF SOURCES             : 2

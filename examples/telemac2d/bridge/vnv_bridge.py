@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1.2e-7])
+                            eps=[1.e-7])
 
 
     def _post(self):
@@ -73,6 +73,8 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        
+        records =[20, 58, -1]
 
         # Plotting FREE SURFACE in vertical slice
         vnv_plot1d_polylines('FREE SURFACE',
@@ -81,15 +83,15 @@ class VnvStudy(AbstractVnvStudy):
                              fig_size=(12, 5),
                              poly=[[0., 125.], [1000., 125.]],
                              poly_number=[500],
-                             record=[0, 1],
-                             fig_name='img/FreeSurface_Section',
+                             record=records,
+                             fig_name='img/FreeSurface_long_profile',
                              plot_bottom=True)
 
         # Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(10, 5),
+                   fig_size=(15, 5),
                    fig_name='img/Mesh')
 
         # Plotting BOTTOM at 0
@@ -100,29 +102,39 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/Bathy',
                    filled_contours=True)
 
-        # Plotting FREE SURFACE at 0
-        vnv_plot2d('FREE SURFACE',
-                   res_vnv_1_t2dres,
-                   record=0,
-                   fig_size=(10, 5),
-                   fig_name='img/FreeSurface_t0',
-                   filled_contours=True)
+        for idx, record in enumerate(records):
+            # Plotting FREE SURFACE
+            namefig = 'img/FreeSurface_{}'.format(idx)
+            vnv_plot2d(\
+                'FREE SURFACE',
+                res_vnv_1_t2dres,
+                record=record,
+                fig_size=(10, 5),
+                fig_name=namefig,
+                filled_contours=True)
 
-        # Plotting FREE SURFACE at 1
-        vnv_plot2d('FREE SURFACE',
-                   res_vnv_1_t2dres,
-                   record=1,
-                   fig_size=(10, 5),
-                   fig_name='img/FreeSurface_t1',
-                   filled_contours=True)
+            # Plotting TRACER1
+            namefig = 'img/Tracer_{}'.format(idx)
+            vnv_plot2d(\
+                'TRACER1',
+                res_vnv_1_t2dres,
+                record=record,
+                fig_size=(10, 5),
+                fig_name=namefig,
+                filled_contours=True)
 
-        # Plotting VELOCITY V at 1
-        vnv_plot2d('VELOCITY V',
-                   res_vnv_1_t2dres,
-                   record=1,
-                   fig_size=(10, 5),
-                   fig_name='img/VelocityV_t1',
-                   filled_contours=True)
+            # Plotting VELOCITY
+            namefig = 'img/Velo_{}'.format(idx)
+            vnv_plot2d(\
+                'VELOCITY',
+                res_vnv_1_t2dres,
+                record=record,
+                fig_size=(10, 5),
+                fig_name=namefig,
+                filled_contours=True,
+                vectors=True,
+                vectors_scale=10,
+                annotate_time=True)
 
         res_vnv_1_t2dgeo.close()
         res_vnv_1_t2dres.close()

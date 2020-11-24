@@ -25,28 +25,22 @@
  LISTING PRINTOUT PERIOD          = 10
 /
 /----------------------------------------------------------------------
-/  METEOROLOGY PARAMETERS ( THERMAL BUDGET )
-/----------------------------------------------------
-/
-/ KEYWORD NOW IN TELEMAC-2D STEERING FILE
-/ AIR TEMPERATURE      =  -5.0
-/
-/----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
-ATMOSPHERE-WATER EXCHANGE MODEL = 0
+ ATMOSPHERE-WATER EXCHANGE MODEL = 0
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS
 /----------------------------------------------------
 /
-CLOGGING ON BARS = YES
+ CLOGGING ON BARS = YES
  CLOGGED BOUNDARY NUMBERS       = 1
  POROSITY OF ACCUMULATED ICE    = 0.67
  ANGLE OF ACCUMULATED ICE       = 35.
+/
 / NO TRANSVERSAL BARS                   . SECTIONS 1 ........ ;
-PHYSICAL CHARACTERISTICS OF THE INTAKE RACK  = 0.2; 0.00; 0.2;0.01
+ PHYSICAL CHARACTERISTICS OF THE INTAKE RACK  = 0.2; 0.00; 0.2;0.01
 /
 /----------------------------------------------------------------------
 /

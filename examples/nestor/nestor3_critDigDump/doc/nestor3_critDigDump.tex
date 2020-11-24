@@ -25,7 +25,7 @@ to a specified depth (\,\texttt{DigDepth}\,) and the dredged volume will be reco
 \\
 \begin{figure} [H]
  \centering
-% \includegraphics[scale=3.25]{$PROJECT/examples/nestor/nestor3_critDigDump/doc/img/zeitlAblaufSchema_DigByCrit.png}
+% \includegraphics[scale=3.25]{img/zeitlAblaufSchema_DigByCrit.png}
  \includegraphics[width=1.0\linewidth]{img/zeitlAblaufSchema_DigByCrit.png}
  \caption{General operating schedule for dredging by criterion}\label{E3timeschema}
 \end{figure}
@@ -141,25 +141,16 @@ Excerpt from the telemac listing with information about the action status:\\
 \\~\hspace*{3mm}~\texttt{\small{~?>~info:========================================================+}}
 \\~\hspace*{3mm}~\texttt{\small{~:~}}\\
 \\
-\newpage
+\\
+\\
+%\newpage
 When a node reaches the target depth a line with information about:\\
 \hspace*{3mm} - the volume of dredged material\\
 \hspace*{3mm} - location of the node\\
 \hspace*{3mm} - time when the dredging did start and ended \\
-will be written to the listing file. These lines are marked with the label \texttt{~XdigX~}. \label{txt:E3XdigX}\\
-Within the lines the values are sorted as shown below:
-\\ \hspace*{3mm} \textit{\texttt{\scriptsize{label~start-~~~end-time~~volume~~~~~node~~~len~~~~x-koord~~~~~y-koord~~~polygon}}}
-\\ \hspace*{3mm} \textit{\texttt{\scriptsize{~~~~~~~[~s~]~~~~[~s~]~~~~~[~m$^3$~]~~~~~No~~~~[~km~]~~[~m~]~~~~~~~[~m~]~~~~~~name~~}}}\\
-\\
-Excerpt of listing file with lines about dredge information :
-\\ \hspace*{3mm} \texttt{\scriptsize{~:}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82820.00~~10.736541~~~853~~~1.871~~1058.3149~~-708.83318~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82824.00~~14.895004~~1502~~~1.175~~1167.8081~~-153.11916~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82824.00~~14.955766~~1042~~~2.797~~949.61357~~-1302.4086~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82824.00~~10.124804~~~766~~~2.629~~807.24352~~-1214.2894~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82828.00~~15.447598~~1205~~~0.915~~914.30650~~-101.76729~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{XdigX~82800.00~82832.00~~8.9681734~~1226~~~0.856~~854.60868~~-110.61582~100\_Fairway}}
-\\ \hspace*{3mm} \texttt{\scriptsize{~:}}\\
+will be written to the listing file. These lines are marked with the label \texttt{~XdigX~}.\\
+(see chpt.\,\ref{sssec:E1NodeInfo}\,/\,page\,\pageref{txt:E1XdigX})
+ \label{txt:E3XdigX}\\
 \\
 Figure \ref{result12} shows the bottom evolution after 0\,h and 1\,h. The evolution after 0\,d is from a previous computation file.
 The evolution after 1\,d is driven by the first maintenance of the fairway and sediment transport.
@@ -203,5 +194,3 @@ second maintenance of the fairway.
 \includegraphics[scale=0.14]{img/critDig_Poly_13p5d.png}
 \caption{Simulated evolution over the time.}\label{result78}
 \end{figure}
-
-

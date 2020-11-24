@@ -72,7 +72,50 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        #TODO
+        #======================================================================
+        # charac check
+        self.check_epsilons('char_seq:T2DRES', 'f2d_balzano-charac.slf',
+                            eps=[0.53, 0.078, 0.009, 0.009, 1.E-15, 0.048, 0.53, 1.E-15])
+        self.check_epsilons('char_par:T2DRES', 'f2d_balzano-charac.slf',
+                            eps=[0.53, 0.13, 0.042, 0.042, 1.E-15, 0.34, 0.53, 1.E-15])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES',
+                            eps=[0.54, 0.13, 0.042, 0.042, 1.E-15, 0.34, 0.54, 1.E-15])
+
+        #======================================================================
+        # NERD check
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_balzano-nerd.slf',
+                            eps=[0.65, 0.085, 0.013, 0.013, 1.E-15, 0.048, 0.65, 1.E-15])
+        self.check_epsilons('nerd_par:T2DRES', 'f2d_balzano-nerd.slf',
+                            eps=[0.96, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.67, 1.E-15])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
+                            eps=[0.66, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.65, 1.E-15])
+
+        #======================================================================
+        # ERIA check
+        self.check_epsilons('eria_seq:T2DRES', 'f2d_balzano-eria.slf',
+                            eps=[0.74, 0.23, 0.015, 0.015, 1.E-15, 0.51, 0.74, 1.E-15])
+        self.check_epsilons('eria_par:T2DRES', 'f2d_balzano-eria.slf',
+                            eps=[0.78, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',
+                            eps=[0.78, 0.52, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+
+        #======================================================================
+        # kin1 check
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_balzano-cin1.slf',
+                            eps=[1.E-8])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_balzano-cin1.slf',
+                            eps=[1.E-12])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES',
+                            eps=[1.E-12])
+
+        #======================================================================
+        # hllc check
+        self.check_epsilons('hllc_seq:T2DRES', 'f2d_balzano-hllc.slf',
+                            eps=[1.E-8])
+        self.check_epsilons('hllc_par:T2DRES', 'f2d_balzano-hllc.slf',
+                            eps=[1.E-6])
+        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES',
+                            eps=[1.E-6])
 
     def _post(self):
         """
@@ -353,9 +396,8 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                nerd_seq_energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'energy_balance.txt')
-                energy = np.genfromtxt(nerd_seq_energy_file)
+                seq_energy_file = self.get_study_file(name+':T2DRF1')
+                energy = np.genfromtxt(seq_energy_file)
                 times_list.append(energy[:, 0])
                 ec_list.append(energy[:, 1])
                 ep_list.append(energy[:, 2])
@@ -395,11 +437,10 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                nerd_seq_energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_balance.txt')
-                energy = np.genfromtxt(nerd_seq_energy_file)
-                times_list.append(energy[:, 0])
-                mass_loss_list.append(energy[:, 2])
+                seq_mass_file = self.get_study_file(name+':T2DRF2')
+                mass = np.genfromtxt(seq_mass_file)
+                times_list.append(mass[:, 0])
+                mass_loss_list.append(mass[:, 2])
 
         vnv_plot1d(\
            times_list,

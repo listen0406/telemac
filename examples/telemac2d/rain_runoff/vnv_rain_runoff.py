@@ -267,7 +267,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/qout_2p'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.close()
+        plt.close('all')
 
         #Extract data from csv
         csv_file = './data/qouta5.d'
@@ -291,7 +291,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/qout_5p'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         #Extract data from csv
         csv_file = './data/qouta25.d'
@@ -315,5 +315,5 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/qout_25p'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 

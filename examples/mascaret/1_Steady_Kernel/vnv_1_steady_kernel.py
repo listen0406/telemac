@@ -73,7 +73,7 @@ class VnvStudy(AbstractVnvStudy):
             y1 = y0 - (1/6.0)*(k1 + 2*k2 + 2*k3 + k4)
             y0 = y1
             y.append(round(y1,6))
-        
+
         # Getting files
         steady_res, _ = self.get_study_res('vnv_1:sarap_ecr.opt', 'mascaret')
         masc_exp_res,  _ = self.get_study_res('vnv_2:mascaret_exp_ecr.opt', 'mascaret')
@@ -111,6 +111,7 @@ class VnvStudy(AbstractVnvStudy):
         ax.set_xlim(8800,10200)
         ax.set_ylim(3,4.4)
         plt.savefig(path.join('.', 'img', 'zoom.png'))
+        plt.close('all')
         # Printing table of results
         xz = x[::-100]
         yz = y[::-100]

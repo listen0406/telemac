@@ -77,17 +77,19 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_water_depth_fv',
-            cbar_name='H (m)',
+            cbar_label='H (m)',
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
 
-        # Plot Water depth:
+        # Plot free surface elevation:
         vnv_plot2d('FREE SURFACE', res,
             record=-1,
             fig_size=(7.5, 7),
             fig_name='img/tide_elevation_fv',
-            cbar_name='H (m)',
+            cbar_label='Z (m CD)',
+#            for similar min/max values of data to plot + number of sample for colorbar range as Finite Elements computation
+#            vmin=9.0,vmax=11.4,nv=9,
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -97,7 +99,9 @@ class VnvStudy(AbstractVnvStudy):
             record=90,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_fv',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
+#            for similar max values of data to plot + number of sample for colorbar range as Finite Elements computation
+#            vmax=1.2,nv=9,
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True)
@@ -107,7 +111,9 @@ class VnvStudy(AbstractVnvStudy):
             record=90,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_vectors_fv',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
+#            for similar max values of data to plot + number of sample for colorbar range as Finite Elements computation
+#            vmax=1.2,nv=9,
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,
@@ -119,7 +125,9 @@ class VnvStudy(AbstractVnvStudy):
             record=90,
             fig_size=(7.5, 7),
             fig_name='img/tide_velocity_streamlines_fv',
-            cbar_name='Velocity (m/s)',
+            cbar_label='Velocity (m/s)',
+#            for similar max values of data to plot + number of sample for colorbar range as Finite Elements computation
+#                   vmax=1.2,nv=9,
             x_label='x (m)', y_label='y (m)',
             filled_contours=True,
             mask_tidal_flats=True,
@@ -130,7 +138,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_history('FREE SURFACE',res,
                 points=[(195000,150000)],
                 fig_name='img/tide_time_fv',
-                x_label='Time (s)', y_label='Free surface (m)')
+                x_label='Time (s)', y_label='Free surface (m CD)')
 
         # Closing files
         geom.close()

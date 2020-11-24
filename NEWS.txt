@@ -1,10 +1,28 @@
 Trunk
 ===========================
-
+PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
 Release V8P2R0 (XX/XX/XX)
 ===========================
+
+WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes
+
+TELEMAC-2D: fix bug in sources when given by regions and only velocity is
+assigned
+
+GAIA: fix bug in restart mode concerning CO sediments
+
+WAQTEL: fix the bug of negative concentrations when coupling TELEMAC-3D with AED2
+
+WAQTEL: erosion flux computation with MAX not ANTI_DIRAC function when
+wetting/drying for MICROPOL module
+
+WAQTEL: 2 bottom tracers are to be not advected nor diffused with MICROPOL
+module
+
+WAQTEL: swap of indices between keywords SEDIMENTATION CRITICAL STRESS and
+CRITICAL STRESS OF RESUSPENSION for MICROPOL module
 
 WAQTEL: light extinction coefficient can be directly given as constant
 (THERMIC, BIOMASS + EUTRO models)
@@ -207,7 +225,7 @@ TELEMAC-2D: Deleted keywords
   - TIME STEP REDUCTION FOR K-EPSILON MODEL
   - COUPLING DIRECTORY
 
-TOMAWAC: 
+TOMAWAC:
   - Changing name of variables in spectrum file now FXXXXXPT2DXXXXXX (for
 example F00001PT2D000303)
   - BAJ modeling does not include non linear quadruplet anymore.

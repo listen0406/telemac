@@ -56,7 +56,7 @@ For the full thermal budget the heat exchange model is set to 4 within \khione s
 \end{itemize}
 With this model, the net heat flux received by water trought the water/air interface is expressed as:
 \begin{equation}
-\phi^* = \phi_R - C_B\phi_B - C_E\phi_E - C_H\phi_H - C_P\phi_P
+\phi = \phi_R + C_B\phi_B + C_E\phi_E + C_H\phi_H + C_P\phi_P
 \end{equation}
 where $\phi_R$, $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ are the net solar radiation flux, the effective back
 radiation flux, the evaporation heat transfert, the conductive heat transfert and the precipitation heat
@@ -80,16 +80,24 @@ The time step is set to $300s$ and the number of timestep is set to $288$ which 
 
 ~\newline
 \section{Results}
-On figure \ref{fig:thermal_fluxes} and \ref{fig:thermal_temp} thermal fluxes and water temperature evolution are plotted against time.
+On figure \ref{fig:thermal_fluxes} and \ref{fig:thermal_temp} thermal fluxes and water temperature evolution are plotted against time with the comprehensive thermal budget model. 
+For comparison, the thermal fluxes at the free surface obtained with the simplified linear model are plotted in Figure \ref{fig:thermal_fluxes_linear}.
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/thermal_fluxes.png}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/thermal_fluxes_0.png}
     \end{center}
-    \caption{Thermal fluxes at the free surface}
+    \caption{Thermal fluxes at the free surface with the full budget model}
     \label{fig:thermal_fluxes}
 \end{figure}
 
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/thermal_fluxes_1.png}
+    \end{center}
+    \caption{Thermal fluxes at the free surface with the default linear budget model}
+    \label{fig:thermal_fluxes_linear}
+\end{figure}
 
 \begin{figure}[H]
     \begin{center}
@@ -103,18 +111,6 @@ On figure \ref{fig:thermal_fluxes} and \ref{fig:thermal_temp} thermal fluxes and
 
 The water remains at rest and the tracer (temperature) evolve as a result of changes in the atmospheric conditions (air temperature, solar radiation, etc.).
 The variation in temperature over the 24 hour period is exactly as computed originally by Clarkson University in CRISSP2D.
-
-%~\newline
-%\section{Steering files}
-%
-%\subsection{\telemac2D}
-%\lstinputlisting[language=TelemacCas]{../t2d_thermic.cas}
-%
-%\subsection{\waqtel}
-%\lstinputlisting[language=TelemacCas]{../waq_thermic.cas}
-%
-%\subsection{\khione}
-%\lstinputlisting[language=TelemacCas]{../ice_thermic.cas}
 
 
 \renewcommand{\labelitemi}{\textbullet}

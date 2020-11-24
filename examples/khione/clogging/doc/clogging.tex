@@ -11,9 +11,7 @@ This test case has been purposefully setup to demonstrate that \khione is capabl
 
 Accumulation on racks are usually defined at an intake boundary or on a section in the model. In this particular case, the rack is set at the downstream end of a slow moving flume, 10~[km] long at a gentle slope of 1:100,000.\newline
 
-It should be noted that the heat exchange processes are included here for the growth of frazil floes as water entering the flume upstream is cooled by an air temperature at -5~$^\circ C$.
-
-\section{Model setup}
+\section{Description}
 
 \subsection{Domain}
 The domain is a long flat-bottom flume, boxed within (0;0) and (150;10,000), its length being 10~[km] along the x-axis and its width being 150~[m] along the y-axis. The channel has a slope of 1:100,000 between the elevation 4.1~[m] (upstream) and 4.0~[m] (downstream).
@@ -82,7 +80,7 @@ A friction law is used based on the Manning coefficient:
 In relation to \khione (within the \khione steering file), the following physical properties are set for the thermal budget model:
 \begin{itemize}
     \item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 3}
-    \item\textit{AIR TEMPERATURE = -5}
+    \item\textit{AIR TEMPERATURE = -2.5}
 \end{itemize}
 
 The clogging model is set with the following parameters:
@@ -97,7 +95,7 @@ The figure \ref{fig:clog_param} illustrates the meaning of the angle of accumula
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[scale=0.40]}{../img/clog_param.png}
+        \includegraphicsmaybe{[scale=0.40]}{./img/clog_param.png}
     \end{center}
     \caption{Illustration of the physical parameters used for the clogging.}
     \label{fig:clog_param}
@@ -111,8 +109,6 @@ Only two numerical parameters are essential to the simulation. These are defined
     \item\textit{TIME STEP = 5.} and
     \item\textit{NUMBER OF TIME STEPS = 18000} for the coupled simulation.
 \end{itemize}
-The total duration of the simulation is, therefore, 36~hours to reach steady state and 10 hours to clog the downstream boundary.
-
 
 \section{Results}
 The following figure (Figure \ref{fig:clogging_temp}) shows a longitudinal profile of water temperature (red) and frazil concentration (blue) along the full length of the flume.
@@ -124,8 +120,6 @@ The following figure (Figure \ref{fig:clogging_temp}) shows a longitudinal profi
     \caption{Water temperature and frazil growth along the flume.}
     \label{fig:clogging_temp}
 \end{figure}
-
-As the water temperature goes below 0$^\circ C$, the creation of frazil floes cools down the water temperature further to a super-cool temperature. In turn, further growth of frazil ice release latent heat, which heats up again water to a temperature just below 0$^\circ C$.
 
 The figure \ref{fig:clog} shows the temporal evolution of the avaliable area at the rack and the accumulated volume of frazil on the grid. One can see a quick augmentation of the volume and an associated diminution of the area when the clogging process has started.
 

@@ -2,13 +2,8 @@
 /  for waqtel module of the Telemac system
 /
 WAQ CASE TITLE                = 'WAQ THERMIC: VALIDATION CASE'
-/WATER QUALITY PRINTOUT PERIOD=
-/VARIABLES FOR WAQ PRINTOUTS  =
-/WAQ VARIABLES TO BE PRINTED  =
-GEOMETRY FILE                = 't2d_geo_thermic.slf'
-BOUNDARY CONDITIONS FILE      ='t2d_geo_thermic.cli'
-/HYDRODYNAMIC FILE            =
-/MASS-BALANCE                 =
+GEOMETRY FILE                = 'geo_waq2d_thermic2.slf'
+BOUNDARY CONDITIONS FILE      ='geo_waq2d_thermic2.cli'
 /-----------------------
 / WATER QUALITY PROCESS         = 11
 /   OPTIONS ARE
@@ -25,7 +20,7 @@ BOUNDARY CONDITIONS FILE      ='t2d_geo_thermic.cli'
 //THERMIC PROCESS
 //
 WATER SPECIFIC HEAT                                = 4180.
-AIR SPECIFIC HEAT                                  = 1002.
+AIR SPECIFIC HEAT                                  = 1005.
 COEFFICIENTS OF AERATION FORMULA                   = 0.0025;0.0025
 COEFFICIENT OF CLOUDING RATE                       = 0.2
 COEFFICIENTS FOR CALIBRATING ATMOSPHERIC RADIATION = 0.85

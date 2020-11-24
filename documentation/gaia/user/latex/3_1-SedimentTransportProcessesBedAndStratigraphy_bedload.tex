@@ -2,7 +2,7 @@
 %-------------------------------------------------------------------------------
 \section[Bedload sediment transport]{Bedload Transport}\label{sec:BedloadTransport}
 %-------------------------------------------------------------------------------
-Sediment particles which are transported in direct contact with the bottom or next to the bed without being affected by the fluid turbulence are commonly called \textit{bedload}. In contrast to \textsc{Sisyphe}, in \textsc{Gaia} bedload fluxes are computed in terms of (dry) mass transport rate per unit width, without pores. The numerical computation of sediment fluxes in terms of dry mass minimizes roundoff error, particularly for the mass transfer algorithms used for the bed layer model.
+Sediment particles which are transported in direct contact with the bottom or next to the bed without being affected by the fluid turbulence are commonly called \textit{bedload}. \textbf{In contrast to \textsc{Sisyphe}, in \textsc{Gaia} bedload fluxes are computed in terms of (dry) mass transport rate per unit width, without pores.} The numerical computation of sediment fluxes in terms of dry mass minimizes roundoff error, particularly for the mass transfer algorithms used for the bed layer model.
 
 %-------------------------------------------------------------------------------
 \subsection{Preliminaries}
@@ -30,14 +30,14 @@ where $\mathbf Q_{mb}$ is the vector of mass transport rate per unit width witho
 %...............................................................................
 \subsection{Steering file setup for bedload transport}
 %...............................................................................
-For non-cohesive sediments, the bedload sediment transport can be set with the keyword \telkey{BED LOAD FOR ALL SANDS = YES} (logical type variable, set to {\ttfamily = YES} by default). This keyword explicitly stated that all non-cohesive sediments considered in the computation (see also \S{sec:nonuniform}) will be transported by the bedload sediment transport mechanism.
+For non-cohesive sediments, the bedload sediment transport can be set with the keyword \telkey{BED LOAD FOR ALL SANDS = YES} (logical type variable, set to {\ttfamily = NO} by default). This keyword explicitly stated that all non-cohesive sediments considered in the computation will be transported by the bedload sediment transport mechanism.
 
 The dimensionless current-induced sediment transport rate $\Phi_b$ is expressed by:
 \begin{align}
 \Phi_b = \frac{Q_b}{\sqrt{g(s-1)d^3}},
 \label{eq:Phis}
 \end{align}
-with $s=\rho_s/\rho$ the relative density ($-$); $\rho_s$ the sediment density (kg$/$m$^3$), with corresponding keyword \telkey{CLASSES SEDIMENT DENSITY} and default value equal to $2650$ kg/m$^3$; $\rho$ the water density (kg$/$m$^3$); $d$ the sand grain diameter ($=d_{50}$ for uniform sediment distribution (m)) and $g$ the gravity acceleration constant (m$/$s$^2$). The keyword \telkey{CLASSES SEDIMENT DIAMETERS} allow the user to introduce the mean sand grain diameter per class.
+with $s=\rho_s/\rho$ the relative density ($-$); $\rho_s$ the sediment density (kg$/$m$^3$), with corresponding keyword \telkey{CLASSES SEDIMENT DENSITY} and default value equal to $2650$ kg/m$^3$; $\rho$ the water density (kg$/$m$^3$); $d$ the sand grain diameter ($=d_{50}$ for uniform sediment distribution (m)) and $g$ the gravity acceleration constant (m$/$s$^2$). The keyword \telkey{CLASSES SEDIMENT DIAMETERS} allows the user to introduce the mean sand grain diameter per class.
 
 Different choices of $\Phi_b$ can be selected with the keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} (integer type variable, set to {\ttfamily = 1} by default corresponding to the Meyer-Peter and M\"uller formula). This keyword explicitly stated that all non-cohesive sediments considered in the computation (see also \S{sec:nonuniform}) will account for the same sediment transport capacity formula. %\textcolor{blue}{As the keyword explicitly says, it can be used exclusively for non cohesive sediments and in case of non uniform sediment transport, user can choose only one formula that will be applied to all sediments. If there are non cohesive sediments, the transport formula is automatically chosen by \gaia{}. EXPLAIN BETTER?}
 
@@ -51,11 +51,13 @@ Bedload transport formulas are generally computed as function of the Shields num
 \end{align}
 with $\tau_b$ the bottom shear stress [Pa] and $\mu$ the correction factor for skin friction (discussed later in Section~\ref{sec:skin}).
 
+Keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} (integer type variable, set to {\ttfamily = 1} by default) can be used to set a bedload transport formula.
 Available formulas in \gaia{} for bedload transport are:
 \begin{lstlisting}[frame=trBL]
 1 : MEYER-PETER and MUELLER
 2 : EINSTEIN-BROWN
 3 : ENGELUND-HANSEN + CHOLLET ET CUNGE (total sediment transport)
+10: WILCOCK AND CROWE
 30: ENGELUND-HANSEN (total sediment transport)
 7 : VAN RIJN
 \end{lstlisting}
@@ -66,7 +68,7 @@ For example, the keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7} s
 %...............................................................................
 \subsubsection{Meyer-Peter and M\"uller}
 \begin{itemize}
-\item \telkey{ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 1}
+\item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 1}
 \item Classical, wide application range $d=d_{50} = [0.4-29]$mm, based on grain mouvement threshold concept. The dimensionless current-induced sediment transport rate is given by:
 \begin{equation*}
 \Phi_b=\left\{\begin{array}{ll}
@@ -75,10 +77,10 @@ For example, the keyword \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7} s
 \end{array}
 \right.
 \end{equation*}
-with $\alpha_{mpm}$ a coefficient and $\theta_{cr}$ the critical Shields parameter (keyword \telkey{SHIELDS PARAMETERS})
+with $\alpha_{mpm}$ a coefficient and $\theta_{cr}$ the critical Shields parameter (keyword \telkey{CLASSES SHIELDS PARAMETERS})
 
    \begin{WarningBlock}{Note:}
-  To be consistent with the classical Meyer-Peter and M\"uller formula, the value of the critical Shields parameter $\theta_{cr}$ must be explicitly set equal to 0.047 in the steering file (\telkey{SHIELDS PARAMETERS = 0.047}).
+  To be consistent with the classical Meyer-Peter and M\"uller formula, the value of the critical Shields parameter $\theta_{cr}$ must be explicitly set equal to 0.047 in the steering file (\telkey{CLASSES SHIELDS PARAMETERS = 0.047}).
 \end{WarningBlock}
 
 \item For calibration purposes, the coefficient $\alpha_{mpm}$ can be modified in the steering file by the keyword \telkey{MPM COEFFICIENT} (real type variable, {\ttfamily = 8} by default).
@@ -117,9 +119,30 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
 \item Fortran subroutine {\ttfamily bedload\_einst\_gaia.f}.
 \end{itemize}
 
+\subsubsection{Engelund-Hansen modified by Chollet \& Cunge}
+\begin{itemize}
+ \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 3}
+ \item The dimensionless current-induced sediment transport rate is given by:
+  \begin{equation*}
+  \Phi_b=0.05 \frac{\theta_*^{\frac{5}{2}}}{c_f}
+  \end{equation*}
+ with $c_f$ the adimensional friction coefficient and $\theta_*$ depending on the transport regime:
+\begin{equation*}
+\theta_*=\left\{\begin{array}{lll}
+0 & \text{if}\,\,\theta \leq 0.06 & \text{no transport}  \\
+\left[2.5\left(\theta-0.06\right)\right]^{0.5} & \text{if}\,\,0.06<\theta <0.384 & \text{dune regime}\\
+1.066\theta^{0.176} & \text{if}\,\,0.384<\theta <1.08 & \text{transition regime}\\
+\theta & \text{if}\,\,1.08<\theta & \text{sheet flow regime}
+\end{array}
+\right.
+\end{equation*}
+with $\theta$ the Shields parameters including the skin ratio coefficient, defined in \eqref{eq:shieldsp}.
+\item Fortran subroutine {\ttfamily bedload\_engel\_cc\_gaia.f}.
+\end{itemize}
+
 \subsubsection{van Rijn's}
 \begin{itemize}
-\item \telkey{ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7}
+\item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7}
 \item Valid for finer material in the range $d = d_{50} = [0.2-2]mm$. The dimensionless current-induced sediment transport rate is given by:
 \begin{equation*}
 \Phi_b = 0.053 D_*^{-0.3} \left( \frac{\theta-\theta_{cr}}{\theta_{cr}} \right)^{2.1}.
@@ -128,9 +151,73 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
 \item Fortran subroutine {\ttfamily bedload\_vanrijn\_gaia.f}.
 \end{itemize}
 
-\noindent
-An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
+\subsubsection{Wilcock and Crowe}
+\begin{itemize}
+\item \telkey{BED-LOAD TRANSPORT FORMULA = 10}
 
+The Wilcock and Crowe model~\cite{Wilcock2003}:
+\begin{itemize}
+     \item[{\it i})] it is based on surface investigations and is particularly adapted for the prediction of transient conditions of bed armoring and scenarios of bed aggradation/degradation,
+     \item[{\it ii})] it considers the full size distribution of the bed surface (from finest sands to coarsest gravels),
+     \item[{\it iii})] it was calibrated using a total of 49 flume experiments with small-to-high water discharges and five different sediment mixtures and later modified and validated with 6239 values of solid discharge, and
+     \item[{\it iv})] the hiding function has been designed to resolve discrepancies observed from previous experiments \cite{Proffitt1983,Parker1990} including the hiding-exposure effect of sand content on gravel transport for weak to high values of sand content in the bulk.
+\end{itemize}
+
+\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe\_gaia.f}.
+\end{itemize}
+
+For each $i^{th}$ size fraction, the magnitude of the fractional transport rate without gravitational effects $q_{b0,i}=|\vec{q_{b0,i}}|$ [m$^2$/s] is estimated using the bedload capacity formula of Wilcock and Crowe (WC-2003) \cite{Wilcock2003}:
+\begin{equation}
+{W_i}^*=f(\tau_b/\tau_{r,i})=\frac{\Delta_s gq_{b0,i}}{F_{a,i}u_*^3}~~,
+\label{eq:Wilcock_similarity}
+\end{equation}
+where ${W_i}^*$ [-] corresponds to the dimensionless transport rate for the $i^{th}$ size fraction of sediment, $\Delta_s=\frac{\rho_s}{\rho}-1$ [-] is the relative submerged sediment density, with $\rho$ [kg/m$^3$] the water density and $\rho_s$ the sediment density [kg/m$^3$], $\tau_b$ [Pa] is the bed shear stress, $\tau_{r,i}$ [Pa] the reference shear stress of the $i^{th}$ size fraction and $u_*=\sqrt{\tau_b/\rho}$ [m/s] the shear velocity (also called friction velocity).
+The transport function of WC-2003 is defined as follows:
+\begin{equation}
+{W_i}^*=
+\left\lbrace
+\begin{array}{cr}
+0.002{\Phi_i}^{7.5} & \textnormal{for~} {\Phi_i}<1.35 \\
+14{\Big(1-\frac{0.894}{{\Phi_i}^{0.5}} \Big)}^{4.5}& \textnormal{for~} {\Phi_i}\geq 1.35 \\
+\end{array}
+\right.~,
+\label{eq:Wilcock_Transport}
+\end{equation}
+where the ratio ${\Phi_i}=\tau_b/\tau_{r,i}$ is incorrectly referred to as $\Phi$ in the literature \cite{Wilcock2003,Recking2015}.
+
+The hiding-exposure function is defined so that the sediment transport rates are lowered for finer fractions ({i.e.} increase of $\tau_{r,i}$) and increased for coarser material ({i.e.} decrease of $\tau_{r,i}$), and is accounted in the model as follows:
+\begin{equation}
+\frac{\tau_{r,i}}{\tau_{r,m}}={\Bigg(\frac{d_i}{d_{s,m}}\Bigg)}^{b_i} \textnormal{~~~with~~~} b_i=\frac{0.67}{1+\exp{\Big( 1.5-\frac{d_i}{d_{s,m}}\Big)}}\textnormal{~~,}
+\end{equation}
+where $d_i$ [m] corresponds to the sediment diameter of the $i^{th}$ size fraction, $d_{s,m}$ [m] is the mean sediment diameter of surface, $\tau_{r,m}$ [Pa] is the reference shear stress of the mean sediment diameter of surface and $b_i$ is the power-coefficient of the hiding-exposure function which is incorrectly referred to as $b$ in the literature.
+$\tau_{r,m}$ is computed as a function of the dimensionless median reference shear stress of bed surface ${\tau^*}_{r,m}$ such that ${\tau^*}_{r,m}=\frac{\tau_{r,m}}{\Delta_s\rho gd_{s,m}}$ where ${\tau^*}_{r,m}=0.021+0.015\exp[-20F_s]$. The dimensionless median reference shear stress of bed surface was shown to decrease exponentially as a function of the sand fraction at the bed surface denoted $F_s$ (wrongly mentionned as the percentage of sand in the original article of~\cite{Wilcock2003}).
+
+By using independent sediment transport measurements, several authors \cite[e.g.][]{Recking2015,An2017} have shown that the performance of the formula of WC-2003 could be improved by modifying one or several parameters.
+For instance, \cite{Recking2015} modified the intercepting value of $\Phi_i$ and the power exponent of the equation to compute ${W_i}^*$, enhancing the performance of the formula.
+The authors showed that reducing the power exponent increased the transport rate for a given bed shear stress and compensated for under-prediction within the range considered.
+Alternatively, \cite{An2017} proposed to use a dimensionless calibration parameter to modify the value of the median reference shear stress $\tau_{r,m}$.
+\begin{figure}[h!]% Wilcock_Application
+\centering
+\includegraphics[scale=0.5]{./graphics/Wilcock_application}%
+\caption{Scheme of application of the graded sediment transport model of WC-2003. Parameters in blue boxes are input parameters, those in white boxes are intermediary variables computed to estimate the transport rate of size fraction $i$ in the black box.}%
+\label{fig:Wilcock_Application}
+\end{figure}
+
+Further details on the WC-2003 formula and applications can be found in~\cite{Cordieretal_2019,CORDIER2020103580}.
+
+\noindent
+
+\subsubsection{Engelund-Hansen}
+\begin{itemize}
+ \item \telkey{BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 30}
+ \item The dimensionless current-induced sediment transport rate is given by:
+  \begin{equation*}
+  \Phi_b=0.05 \frac{\theta^{\frac{5}{2}}}{c_f}
+  \end{equation*}
+ with $c_f$ the adimensional friction coefficient and $\theta$ the Shields number without the correction factor for skin friction ($\theta=\frac{\tau_b}{(\rho_s-\rho)gd}$).
+ \item Fortran subroutine {\ttfamily bedload\_engel\_gaia.f}.
+\end{itemize}
+An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
 %...............................................................................
 \subsection{Modification of the magnitude and direction of bedload}\label{sec:corrections}
 %...............................................................................
@@ -162,7 +249,7 @@ Three key aspects must be considered for computing the magnitude and direction o
 %-------------------------------------------------------------------------------
 \subsection{Correction of the direction of the sediment transport}
 %-------------------------------------------------------------------------------
-The angle $\alpha$ is the angle between the sediment transport direction and the $x-$axis direction will deviate from that of the shear stress by combined action of a transverse slope and secondary currents. In a Cartesian coordinate system, the relation of van Bendegon is~\cite{}:
+The angle $\alpha$ is the angle between the sediment transport direction and the $x-$axis direction will deviate from that of the shear stress by combined action of a transverse slope and secondary currents. In a Cartesian coordinate system, the relation of van Bendegon is:
 \begin{equation}
 \displaystyle
 \tan\alpha = \frac{\sin\delta-\frac{1}{f(\theta)}\frac{\partial z_b}{\partial y}}{\cos\delta-\frac{1}{f(\theta)}\frac{\partial z_b}{\partial x}}.
@@ -173,11 +260,11 @@ Above, the terms $\partial z_b/\partial x$ and $\partial z_b/\partial y$ represe
 \begin{itemize}
 \item Koch and Flokstra~\cite{KochFlokstra80}:
 \begin{equation*}
-f(\theta) = \frac{4}{6\theta}
+f(\theta) = \frac{3}{2\theta}
 \end{equation*}
 \item Talmon \textit{et al.}~\cite{Talmon95}:
 \begin{equation*}
-f(\theta) = \frac{1}{\beta_2\sqrt{\theta}}
+f(\theta) = \beta_2\sqrt{\theta}
 \end{equation*}
 where $\beta_2$ is an empirical coefficient. The default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 \end{itemize}
@@ -192,7 +279,7 @@ due to the effect of the secondary flows:
 \end{equation}
 with $h$ the water depth, $(u,v)$ the components of the depth-averaged velocity field, $r_s$ the local radius of curvature and $A$ the spiral flow coefficient. Above, the term highlighted in red accounts for the effect of the spiral motion on the sediment flux. The angles $\delta^*$ and $\Delta\delta$ indicate respectively the direction of the bed shear stress (which coincides with the direction of the depth-averaged velocity) and the direction due to the effect of secondary currents.
 
-In gaia{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+In \gaia{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 
 %-------------------------------------------------------------------------------
 \subsection{Correction of the magnitude of the sediment transport}
@@ -296,7 +383,7 @@ scale bedforms (such as ripples or mega-ripples) which need therefore to be para
 \item By predicting the value of the bed roughness as a function of flow and sediment parameters using a bed roughness predictor. This option is discussed below.
 \end{itemize}
 Different options are programmed in \gaia to predict the total bed
-roughness through the associated keywords \telkey{BED ROUGHNESS PREDICTION} and \telkey{BED ROUGHNESS PREDICTOR OPTION}. It is recalled that the bed friction option of \gaia is not
+roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. It is recalled that the bed friction option of \gaia is not
 used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
 \begin{itemize}
 \item For {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 1}: the bed is assumed to be flat $k_s = k_s'= \alpha_{k_s} d_{50}$, with $\alpha_{k_s}$ a constant (assumed to be equal to $3.$), modified by the keyword \telkey{RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER}.
@@ -322,7 +409,7 @@ k_r = \max(k_s', \eta_r).
 Then $k_s=k_s'+k_r$.
   \end{itemize}
 
-\item {\ttfamily IKS = 3}: for currents only, the van Rijn's total bed roughness predictor~\cite{vanRijn07, Huybrechts} has been implemented.
+\item {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 3}: for currents only, the van Rijn's total bed roughness predictor~\cite{vanRijn07, Huybrechts} has been implemented.
 The total bed roughness can be decomposed into a grain
 roughness $k_s'$, a small-scale ripple roughness $k_r$, a mega-ripple
 component $k_{mr}$, and a dune roughness $k_d$:
@@ -371,14 +458,14 @@ For this case, the flag \texttt{LIEBOR} is set \texttt{= 5} and the flag \texttt
 \subsubsection{Constant sediment discharge}
 For this case, boundary condition files are needed for both \telemac{2D} and \gaia{}. In the \gaia{}'s boundary condition file, the flag \texttt{LIQBOR = 5} and \texttt{LIEBOR = 4}. The imposed solid discharge can be specified as follows:
 \begin{itemize}
-\item A value of the unit solid discharge \textcolor{blue}{[kg/(m~s)]} in the column \texttt{Q2BOR} of the \gaia{}'s boundary condition file, as shown in the example below for an imposed unit discharge \texttt{Q2BOR=}$1.0$~\textcolor{blue}{kg/(m~s)}:
+\item A value of the unit solid discharge [kg/(m~s)] in the column \texttt{Q2BOR} of the \gaia{}'s boundary condition file, as shown in the example below for an imposed unit discharge \texttt{Q2BOR=}$1.0$~kg/(m~s):
 \begin{lstlisting}[frame=trBL]
 4 (*@\color{PantoneRed}5@*) 5 (*@\color{PantoneRed}1.0@*) 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
 
-Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit.f}.
+Particular cases of \texttt{Q2BOR} can be programmed in the subroutine \texttt{conlit\_gaia.f}.
 
-\item A value of the total solid discharge (without pores) \textcolor{blue}{[kg/s]} given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $1.0$~\textcolor{blue}{kg}/s:
+\item A value of the total solid discharge (without pores) [kg/s] given through the keyword \telkey{PRESCRIBED SOLID DISCHARGES} (sequence of real values separated by semi-colons, one value per liquid boundary, no default value) in the steering file, as shown in the example below for an imposed total discharge equal to $1.0$~kg/s:
 \begin{lstlisting}[frame=trBL]
 4 (*@\color{PantoneRed}5@*) 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
@@ -390,7 +477,7 @@ PRESCRIBED SOLID DISCHARGES : 1.0
 \end{itemize}
 
 \subsubsection{Time-series of sediment discharge}
-Time-series values of sediment discharge are specified in a file through the keyword \telkey{LIQUID BOUNDARIES FILE} (character type). The \gaia{}'s boundary condition file must contain the flags as shown below:
+Time-series values of sediment discharge are specified in a file through the keyword \telkey{LIQUID BOUNDARIES FILE} (character type), declared in the hydrodynamic steering file. The \gaia{}'s boundary condition file must contain the flags as shown below:
 \begin{lstlisting}[frame=trBL]
 4 (*@\color{PantoneRed}5@*) 5 0.0 0.0 0.0 0.0 (*@\color{PantoneRed}4@*) 0.0 0.0 0.0 565 1
 \end{lstlisting}
@@ -429,7 +516,7 @@ The sediment discharge is the mass of sedimentary material, both particulate and
 %-------------------------------------------------------------------------------
 \subsection{Useful graphical printouts for continuing a computation}
 %-------------------------------------------------------------------------------
-As for the module \telemac{2D}, in \gaia{} it's possible to continue a computation, taking a time step of a previous computation, on the same mesh as initial state.
+As for the module \telemac{2D}, in \gaia{} it is possible to continue a computation, taking a time step of a previous computation, on the same mesh as initial state.
 As well as for the hydrodynamic part, it is necessary to declare two keywords in the steering file:
 \begin{enumerate}
 \item \telkey{COMPUTATION CONTINUED}, which must be set equal to YES
@@ -444,13 +531,12 @@ When continuing a computation it is important that the previous sedimentological
 \item the masses are mandatory to continue the computation, so:
 \begin{itemize}
  \item if the variables *S* (or *M*) are saved in the previous file, they will be directly taken for continuing computation
- \item if the previous file does not contain masses, they will be reconstructed using the ratios (*A*,*R*) and the porosity (*XKV), as well as the thickness. When porosity is missing in the
-previous file, the value given in the steering file is used.
+ \item if the previous file does not contain masses, they will be reconstructed using the ratios (*A*,*R*) and the porosity, as well as the thickness.
 \end{itemize}
 \end{itemize}
 \end{WarningBlock}
-
+%
+%the following is to do
 %-------------------------------------------------------------------------------
-\subsection{Non-uniform sediment distribution}
+%\subsection{Non-uniform sediment distribution}
 %-------------------------------------------------------------------------------
-TODO

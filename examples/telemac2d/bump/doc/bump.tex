@@ -3,12 +3,12 @@
 \section{Purpose}
 
 This test case presents a flow over a bump on the bed with subcritical condition.
-It allows to show that \telemac{2d} is able to correctly reproduce
+It allows to show that \telemac{2D} is able to correctly reproduce
 the hydrodynamic impact of a changing bed slopes, vertical flow
 contractions and expansions. Furthermore, It allows to have a good
 representation of flows computed in steady and transient flow regimes. \\
 
-The solution produced by \telemac{2d} in a frictionless channel
+The solution produced by \telemac{2D} in a frictionless channel
 presenting an idealised bump on the bottom  is compared with
 the analytical solution to this problem. In this test case,
 all flow regimes i.e. sub-critical, critical and trans-critical are studied.
@@ -144,10 +144,12 @@ have been used (keyword DIFFUSION OF VELOCITY prescribed to NO).
 
 \subsection{Numerical parameters}
 
-\telemac{2d} is run forward in time until a steady state flow is obtained.
+\telemac{2D} is run forward in time until a steady state flow is obtained.
 Several numerical schemes are tested.
-The parameters specific to each case are summed up in the Table~\ref{tab:bump:cases}.
+The parameters specific to each case are summed up in the Tables
+\ref{tab:bump:subcases}, \ref{tab:bump:cricases}, \ref{tab:bump:transcases}.
 
+\subsubsection{Sub-critical flow}
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|}
@@ -165,8 +167,50 @@ The parameters specific to each case are summed up in the Table~\ref{tab:bump:ca
       \hline
     \end{tabular}
   }
-  \caption{List of the simulation parameters used for the cases tested in the bump example.}
-  \label{tab:bump:cases}
+  \caption{List of the simulation parameters used for the cases tested in the sub-critical bump example.}
+  \label{tab:bump:subcases}
+\end{table}
+\subsubsection{Critical flow}
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline Case & Name & Equations & Advection scheme for velocities & Time-step / Desired Courant number \\
+      \hline 1 & CHAR & Wave Eq. FE & Characteristics & 0.01~s / - \\
+      \hline 2 & N    & Wave Eq. FE & N-scheme & 0.01~s / - \\
+      \hline 3 & PSI  & Wave Eq. FE & PSI scheme & 0.01~s / - \\
+      \hline 4 & LIPS & Wave Eq. FE & PSI LIPS scheme & 0.01~s / - \\
+      \hline 5 & NERD & Wave Eq. FE & Edge based N-scheme & 0.005~s / - \\
+      \hline 6 & ERIA & Wave Eq. FE & ERIA scheme & 0.005~s / - \\
+      \hline 7 & ROE  & Saint-Venant FV & ROE order 1 & - /0.9 \\
+      \hline 8 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.9 \\
+      \hline 9 & KIN2 & Saint-Venant FV & Kinetic order 2 & - /0.9 \\
+      \hline 10 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.9 \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of the simulation parameters used for the cases tested in the critical bump example.}
+  \label{tab:bump:cricases}
+\end{table}
+\subsubsection{Trans-critical flow}
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline Case & Name & Equations & Advection scheme for velocities & Time-step / Desired Courant number \\
+      \hline 1 & CHAR & Wave Eq. FE & Characteristics & 0.8~s / - \\
+      \hline 2 & N    & Wave Eq. FE & N-scheme & 0.7~s / - \\
+      \hline 3 & PSI  & Wave Eq. FE & PSI scheme & 0.7~s / - \\
+      \hline 4 & LIPS & Wave Eq. FE & PSI LIPS scheme & 0.7~s / - \\
+      \hline 5 & NERD & Wave Eq. FE & Edge based N-scheme & 0.7~s / - \\
+      \hline 6 & ERIA & Wave Eq. FE & ERIA scheme & 0.7~s / - \\
+      \hline 7 & ROE  & Saint-Venant FV & ROE order 1 & - /0.9 \\
+      \hline 8 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.9 \\
+      \hline 9 & KIN2 & Saint-Venant FV & Kinetic order 2 & - /0.9 \\
+      \hline 10 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.9 \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of the simulation parameters used for the cases tested in the trans-critical bump example.}
+  \label{tab:bump:transcases}
 \end{table}
 
 \section{Results}
@@ -190,7 +234,7 @@ In this test case, the numerical results are compared with the
 analytical solution, when the state flow is steady. Furthermore, the computed
 Froude number ($Fr$) is also
 compared with the analytical solution.
-The solution produced by \telemac{2d} is in close agreement with
+The solution produced by \telemac{2D} is in close agreement with
 the analytical solution as shown on the
 figure \ref{fig:bumpsub:fig:hfr}.
 
@@ -220,7 +264,7 @@ figure \ref{fig:bumpsub:fig:hfr}.
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/bumptrans_froude_number.png}
 \end{minipage}
- \caption{Comparison between analytical solution and \telemac{2d} HLLC
+ \caption{Comparison between analytical solution and \telemac{2D} HLLC
  solution for sub-critical, critical and transcritical flow with shock (from top to bottom)}\label{fig:bumpsub:fig:hfr}
 \end{figure}
 
@@ -253,7 +297,7 @@ On figure \ref{fig:bumpsub:fig:comp}, results obtained with different numerical 
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/bumptrans_froud_1dslice_comparison_tf.png}
 \end{minipage}
- \caption{Comparison between analytical solution and various \telemac{2d} numerical schemes
+ \caption{Comparison between analytical solution and various \telemac{2D} numerical schemes
  for sub-critical, critical and transcritical flow with shock (from top to bottom)}\label{fig:bumpsub:fig:comp}
 \end{figure}
 
@@ -527,7 +571,7 @@ are presented in $L_1$, $L_2$ and $L_{\infty}$ norms. Finally, errors at final t
 \section{Conclusion}
 
 To conclude, this type of channel flow is adequately reproduced by
-\telemac{2d} in either sub-critical, trans-critical or critical flow regimes.
+\telemac{2D} in either sub-critical, trans-critical or critical flow regimes.
 
 
 

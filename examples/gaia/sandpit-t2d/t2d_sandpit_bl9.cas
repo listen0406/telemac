@@ -8,6 +8,7 @@
 /----------------------------------------------------------------
 / maillage de base DX=10 m
 /                  7000 points environ
+TITLE = 'Sandpit bl9'
 /
 GEOMETRY FILE                                  =  geo_sandpit.slf
 BOUNDARY CONDITIONS FILE                       =  geo_sandpit.cli
@@ -39,7 +40,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS                =
 /----------------------------------------------------------------
 INITIAL TIME SET TO ZERO                       =  YES
 COMPUTATION CONTINUED                          =  YES
-INITIAL ELEVATION                              =  2.55
+/INITIAL ELEVATION                              =  2.55
 PREVIOUS COMPUTATION FILE                      =  t2d_init_sandpit.slf
 /----------------------------------------------------------------
 /	BOUNDARY CONDITIONS (5)
@@ -51,7 +52,6 @@ LIQUID BOUNDARIES FILE                         =  LBScale.txt
 /	PHYSICAL PARAMETERS (7)
 /----------------------------------------------------------------
 WAVE DRIVEN CURRENTS                           = YES
-OPTION FOR THE TREATMENT OF TIDAL FLATS        =  1
 TIDAL FLATS                                    =  NO
 MASS-LUMPING ON H                              =  1.
 TYPE OF ADVECTION                              =  1;5
@@ -68,7 +68,8 @@ SOLVER                                         =  1 / 7
 / 4 : erreur minimale
 / 6 : cgstab
 / 7 : gmres
-SOLVER OPTION                                  =  3
+/ For solver = 7
+/SOLVER OPTION                                  =  3
 / TRY VALUES BETWEEN 2 AND 15
 SOLVER ACCURACY                                =  1.E-5
 IMPLICITATION FOR DEPTH                        =  1.0 / 0.6

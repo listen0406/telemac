@@ -35,6 +35,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_KHIONE, EX_FRICTION_KHIONE => FRICTION_KHIONE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

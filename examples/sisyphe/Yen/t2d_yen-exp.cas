@@ -43,7 +43,7 @@ PREVIOUS COMPUTATION FILE        :  ini_yen-exp.slf
 /                        GENERAL OPTIONS
 /----------------------------------------------------------------------
 /
-TITLE : '1st try Yen-Versuch '
+TITLE : '1st try Yen-Versuch'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W'
 /VARIABLES TO BE PRINTED                     : 'U,V,S,B,H,Q,M,W'

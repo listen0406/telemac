@@ -1,8 +1,8 @@
-\chapter{Flume with tracers}
+\chapter{flume\_tracer: Flume with tracers}
 %
 
 \section{Purpose}
-This test shows the performance of the finite volume advection schemes of \telemac{2d} for passive scalar transport in a time dependent case.
+This test shows the performance of the finite volume advection schemes of \telemac{2D} for passive scalar transport in a time dependent case.
 It shows the advection of a tracer (or any other passive scalar) in a flume with flat frictionless bottom.
 
 %--------------------------------------------------------------------------------------------------
@@ -67,7 +67,7 @@ No bottom friction is imposed and diffusivity of tracer is set to zero.
 \subsection{Numerical parameters}
 
 The simulation time is set to 8~s.
-For tracers advection, most numerical schemes available in \telemac{2d} finite volume solver are tested.
+For tracers advection, most numerical schemes available in \telemac{2D} finite volume solver are tested.
 First order schemes results are very similar for passive scalar transport so only Roe, Kinetic and HLLC 
 are tested. Second order reconstructions are tested for Kinetic and HLLC schemes. We also test different
 flux limitors on tracer i.e. Minmod (MM), Van Albada (VA) and monotonized central (MC) limitors.
@@ -96,9 +96,9 @@ slice plane $(x,y=1,z)$ at final time on figure \ref{t2d:flumetracer:1dslice}.
 
 \begin{figure}[H]
 \centering
-\includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flume_vf_T1_-1.png}
+\includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flumetracer_vf_T1_-1.png}
 \centering
-\includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flume_vf_T2_-1.png}
+\includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flumetracer_vf_T2_-1.png}
 \caption{1D solution along slice plane $(x,z)$, $y=1$ at $t$ = 8~s for $T_1$ (up) and $T_2$ (down).}
 \label{t2d:flumetracer:1dslice}
 \end{figure}
@@ -185,7 +185,7 @@ Errors on the finest mesh are presented in figure \ref{t2d:flumetracer:error_fin
 %--------------------------------------------------------------------------------------------------
 
 \section{Conclusion}
-\telemac{2d} is able to model passive scalar transport problems in shallow water flows.
+\telemac{2D} is able to model passive scalar transport problems in shallow water flows.
 
 
 

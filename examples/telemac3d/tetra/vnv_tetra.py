@@ -77,6 +77,6 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plot_mesh=True,
                    fig_size=(12, 7),
-                   file_name='img/mesh')
+                   fig_name='img/mesh')
 
         res_vnv_1_t3dres.close()

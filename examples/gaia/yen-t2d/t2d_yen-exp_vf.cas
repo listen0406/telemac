@@ -31,7 +31,7 @@
 /----------------------------------------------------------------------
 /
 COUPLING WITH                    = 'GAIA'
-GAIA STEERING FILE    = gaia_yen-exp_vf.cas
+GAIA STEERING FILE    = gai_yen-exp_vf.cas
 FORTRAN FILE                     :  'user_fortran'
 BOUNDARY CONDITIONS FILE         :  geo_yen-exp.cli
 GEOMETRY FILE                    :  geo_yen-exp.slf
@@ -43,7 +43,7 @@ PREVIOUS COMPUTATION FILE        :  ini_yen-exp.slf
 /                        GENERAL OPTIONS
 /----------------------------------------------------------------------
 /
-TITLE : '1st try Yen-Versuch '
+TITLE : '1st try Yen-Versuch'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W'
 /VARIABLES TO BE PRINTED                     : 'U,V,S,B,H,Q,M,W'

@@ -255,6 +255,127 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
     remove(path.join(ts_path, ts_ori_fr))
     remove(param_file)
 
+    # Dirty Fix for Tracer in enum
+    with open(enum_name, 'r', encoding='utf-8') as f:
+        tmp = f.read()
+
+    #TODO: Build names automatically from TelemacDico
+    if code_name == 'TELEMAC2D':
+        names = [
+                ("Ti", "tracer i etc."),
+                ]
+    elif code_name == 'TELEMAC3D':
+        names = [
+                ("TAi", "concentrations for tracer i"),
+                ("NAXi", "viscosity for tracer i along x axis (m2/s)"),
+                ("NAYi", "viscosity for tracer i along y axis (m2/s)"),
+                ("NAZi", "viscosity for tracer i along z axis (m2/s)"),
+                ]
+    elif code_name == 'GAIA':
+        names = [
+                ("kAi", "fraction of non cohesive sediment of class i, in k layer"),
+                ("QSi", "solid transport load of class i"),
+                ("CSi", "mass concentration of class i"),
+                ("C2DSi", "mass concentration of class i for 2D graphic printouts"),
+                ("kES", "thickness of the k layer"),
+                ("kCONC", "concentration of bed layer k"),
+                ("QSi", "bed load transport rate of sediment of class i"),
+                ("C2DSi", "mass concentration of class i for 2D graphic printouts"),
+                ("kRi", "fraction of cohesive sediment of class i, in k layer"),
+                ("kSi", "mass of non cohesive sediment of class i, in k layer"),
+                ("kMi", "mass of cohesive sediment of class i, in k layer"),
+                ]
+    elif code_name == 'SISYPHE':
+        names = [
+                ("kAi", "fraction of sediment of class i in layer k"),
+                ("QSi", "bed load transport rate of sediment of class i"),
+                ("kES", "thickness of the k layer"),
+                ("kCONC", "concentration of bed layer k"),
+                ("CSi", "concentration volumic or mass concentration for class i"),
+                ]
+    elif code_name == 'KHIONE':
+        names = [
+                ("Fi", "CONCENTRATION OF FRAZIL FOR CLASS i"),
+                ("Ni", "PARTICLE NUMBER OF FRAZIL FOR CLASS i"),
+                ]
+
+    else:
+        names = {}
+
+    with open(enum_name, 'w') as f:
+
+        for name, desc in names:
+            list_k = list_i = ['*']
+            if name[0] == 'k':
+                list_k.extend([str(i) for i in range(1, 20)])
+                list_k.append('**')
+            elif name[-1] == 'i':
+                list_i.extend([str(i) for i in range(1, 20)])
+                list_i.append('**')
+            else:
+                raise TelemacException("Name should contain should match [k]?XXX[i]?")
+
+            pattern = """    '{}':"{}",\n""".format(name, desc)
+            string = ""
+            for k in list_k:
+                for i in list_i:
+                    string += pattern.replace(" i", i).replace(" k", k)\
+                                     .replace("i'", i+"'")\
+                                     .replace("'k", "'"+k)
+            tmp = tmp.replace(pattern, string)
+
+        f.write(tmp)
+
+    with open(cata_name, 'r', encoding='utf-8') as f:
+        tmp = f.read()
+
+    with open(cata_name, 'w') as f:
+
+        for name, desc in names:
+            list_k = list_i = ['*']
+            if name[0] == 'k':
+                list_k.extend([str(i) for i in range(1, 20)])
+                list_k.append('**')
+            elif name[-1] == 'i':
+                list_i.extend([str(i) for i in range(1, 20)])
+                list_i.append('**')
+            else:
+                raise TelemacException("Name should contain should match [k]?XXX[i]?")
+
+            pattern = '"{}",'.format(desc)
+            string = ""
+            for k in list_k:
+                for i in list_i:
+                    string += pattern.replace(" i", i).replace(" k", k)
+            tmp = tmp.replace(pattern, string)
+        f.write(tmp)
+
+    # Trying to import all generated Python to check them
+    # Cannot check catalogue as you need eficas environement
+    import importlib
+    names = ["dicoCasEnToCata", "dicoCasFrToCata", "enum_auto"]
+    for name in names:
+        module_name = "eficas.{}_{}".format(fancy_module, name)
+        print("  ~> Checking: {}".format(module_name))
+        my_module = importlib.import_module(module_name)
+        if name == "dicoCasEnToCata":
+            assert hasattr(my_module, 'dicoCataToEngTelemac')
+            assert hasattr(my_module, 'dicoCasEnToCata')
+        elif name == "dicoCasFrToCata":
+            assert hasattr(my_module, 'dicoCataToFrTelemac')
+            assert hasattr(my_module, 'dicoCasFrToCata')
+        elif name == "enum_auto":
+            assert hasattr(my_module, 'TelemacdicoEn')
+            assert hasattr(my_module, 'TelemacdicoFr')
+            assert hasattr(my_module, 'DicoCasFrToCata')
+            assert hasattr(my_module, 'DicoCasEnToCata')
+            assert hasattr(my_module, 'DicoEnumCasFrToEnumCasEn')
+        else:
+            pass
+
+
+
+
 def gen_latex(exe_path, input_dict, latex_name, lng):
     """
        Run damocles to generate an LaTeX file for the reference manual

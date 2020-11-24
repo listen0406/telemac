@@ -35,6 +35,7 @@ RESULTS FILE              = r2d_m2wave.slf
 FORMATTED DATA FILE 1     = fo1_m2wave.txt
 FORMATTED DATA FILE 2     = fo2_m2wave.txt
 FORMATTED RESULTS FILE    = rfo_m2wave.txt
+FORMATTED RESULTS FILE 1  = PHASE_AMPLITUDES.txt
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

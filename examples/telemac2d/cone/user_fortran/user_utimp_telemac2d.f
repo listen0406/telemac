@@ -51,7 +51,7 @@
 !
 !     CUSTOM PRINTOUT PERIOD
       LOGICAL USE_CUSTOM_LEOPRD
-      INTEGER CUSTOM_LEOPRD
+      INTEGER CUSTOM_LEOPRD, FID
       PARAMETER (USE_CUSTOM_LEOPRD=.TRUE.)
 !
       TYPE(BIEF_OBJ) ONES, MASSM
@@ -105,20 +105,11 @@
 !
 !     WRITE MASS AT FINAL TIME
       IF(LT.EQ.NIT) THEN
-        IF(NCSIZE.GT.1) THEN
-          IF(IPID.EQ.0) THEN
-            OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
-          ENDIF
+        IF(IPID.EQ.0) THEN
+          FID = T2D_FILES(T2DRFO)%LU
           DO I=1,MESH%NPOIN
-            WRITE(561456,*) MASSM%R(I)
+            WRITE(FID,*) MASSM%R(I)
           ENDDO
-          CLOSE(561456)
-        ELSE
-          OPEN(UNIT=561456,FILE='../mass_matrix_tf.txt')
-          DO I=1,MESH%NPOIN
-            WRITE(561456,*) MASSM%R(I)
-          ENDDO
-          CLOSE(561456)
         ENDIF
       ENDIF
 !

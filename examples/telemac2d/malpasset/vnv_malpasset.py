@@ -114,56 +114,56 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[16., 12., 13., 13., 1.E-15])
+                            eps=[3.0, 2.2, 1.9, 1.9, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_par:T2DRES',
                             'f2d_malpasset-nerd.slf',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[2.6, 2.7, 2.8, 2.8, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('nerd_seq:T2DRES',
                             'nerd_par:T2DRES',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[3.1, 2.7, 2.8, 2.8, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_seq:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[17., 14., 16., 16., 1.E-15])
+                            eps=[6.7, 5.2, 5.2, 5.2, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('eria_par:T2DRES',
                             'f2d_malpasset-eria.slf',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[6.8, 4.8, 4.9, 4.9, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('eria_seq:T2DRES',
                             'eria_par:T2DRES',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[8.8, 3.8, 5.3, 5.3, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('char_seq:T2DRES',
                             'f2d_malpasset-char.slf',
-                            eps=[13., 15., 8., 8., 1.E-15])
+                            eps=[0.020, 7.E-3, 0.015, 0.015, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('char_par:T2DRES',
                             'f2d_malpasset-char.slf',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[0.017, 9.E-3, 0.020, 0.020, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('char_seq:T2DRES',
                             'char_par:T2DRES',
-                            eps=[20, 20, 20, 20, 1.E-15])
+                            eps=[0.016, 0.010, 0.020, 0.020, 1.E-15])
 
         #======================================================================
         self.check_epsilons('prim_seq:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[4., 3., 8., 8., 1.E-15])
+                            eps=[3.9, 2.9, 4.1, 4.1, 1.E-15])
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('prim_par:T2DRES',
                             'f2d_malpasset-prim.slf',
-                            eps=[10., 10., 10., 10., 10.])
+                            eps=[3.8, 2.9, 4.1, 4.1, 1.E-15])
         # Comparison between sequential and parallel run.
         self.check_epsilons('prim_seq:T2DRES',
                             'prim_par:T2DRES',
-                            eps=[10., 10., 10., 10., 10.])
+                            eps=[4.1, 3.0, 4.4, 4.4, 1.E-15])
 
         #======================================================================
         # Comparison with the last time frame of the reference file.
@@ -271,7 +271,7 @@ class VnvStudy(AbstractVnvStudy):
             fig, ax, mesh, bottom,
             vmin=-20, vmax=100, nv=13,
             extend='both',
-            data_name='bottom (m)', linewidths=0.25, colorbar=True)
+            data_name='bottom (m)', colorbar=True)
         for i, pt in enumerate(point_list):
             lab = point_labels[i]
             if i > 2:
@@ -280,8 +280,10 @@ class VnvStudy(AbstractVnvStudy):
             else:
                 plt.plot(pt[0], pt[1], marker='d', markersize=8, color='r')
                 plt.annotate(lab, xy=pt, xytext=(pt[0]-200, pt[1]+100))
-        fig.savefig('img/bathymetry')
-        plt.close(fig)
+        fig_name = "img/bathymetry"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
 
         #======================================================================
         # FIRST OBSERVATION:
@@ -294,7 +296,7 @@ class VnvStudy(AbstractVnvStudy):
                 'WATER DEPTH', kin1_res,
                 record=record,
                 fig_size=(10, 3.5),
-                fig_title='$t = {}s$'.format(time_str),
+                fig_title='$t = {}$ s'.format(time_str),
                 xlim=[3000., 12500.],
                 ylim=[2000., 5500.],
                 fig_name=fig_name,
@@ -670,7 +672,7 @@ class VnvStudy(AbstractVnvStudy):
             x_labels=res_labels,
             ylim=[0, 1],
             fig_name="img/lost_volume",
-            fig_title='Lost volume ($m^3$)',
+            fig_title='Lost volume (m$^3$)',
             annotate_format='f',
             annotate=True)
 

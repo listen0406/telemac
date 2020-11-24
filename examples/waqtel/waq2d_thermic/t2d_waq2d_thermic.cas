@@ -11,9 +11,9 @@ TITLE = 'Water Quality- Thermic process for Channel'
 /----------------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------------
-GEOMETRY FILE               = 't2d_geo_thermic.slf'
-BOUNDARY CONDITIONS FILE    = 't2d_geo_thermic.cli'
-RESULTS FILE                = 'r2d_waq_thermic.slf'
+GEOMETRY FILE               = 'geo_waq2d_thermic.slf'
+BOUNDARY CONDITIONS FILE    = 'geo_waq2d_thermic.cli'
+RESULTS FILE                = 'r2d_waq2d_thermic.slf'
 ASCII ATMOSPHERIC DATA FILE = 'meteo_thermic_case1.txt'
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -23,11 +23,11 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T1'
 / Put a smaller period to have a more
 / accurate time series
 /
-GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 10
+GRAPHIC PRINTOUT PERIOD          = 18
+LISTING PRINTOUT PERIOD          = 144
 MASS-BALANCE                     = YES
-TIME STEP                        = 800.
-NUMBER OF TIME STEPS             = 45
+TIME STEP                        = 600.
+NUMBER OF TIME STEPS             = 4320
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
@@ -38,21 +38,13 @@ INITIAL DEPTH      = 1.
 /----------------------------------------------
 AIR PRESSURE : YES
 LAW OF BOTTOM FRICTION           = 0
-/----------------------------------------------
-/  NUMERICAL PARAMETERS
-/----------------------------------------------
-/MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS = 1200
-/ACCURACY FOR DIFFUSION OF TRACERS = 1.E-10
-TIDAL FLATS                       = NO
-CONTINUITY CORRECTION             = YES
 /************************************
 / TRACER
 /************************************
 NUMBER OF TRACERS = 1
-NAMES OF TRACERS = 'TEMPERATURE     DEG             '
-INITIAL VALUES OF TRACERS            = 20.
-DIFFUSION OF TRACERS                 = NO
-COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
+NAMES OF TRACERS = 'TEMPERATURE     DEG'
+INITIAL VALUES OF TRACERS            = 17.
+/COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /************************************
 /  WATER QUALITY
 /************************************

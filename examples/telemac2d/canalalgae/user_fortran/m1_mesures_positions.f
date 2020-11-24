@@ -3,6 +3,8 @@
 ! DECLARATION OF VARIABLES USED TO RECORD RESULTS
 !**********************************************************************
 ! PARAMETRES USED TO DESCRIBE THE RECORDED CASE
+        USE DECLARATIONS_TELEMAC2D, ONLY : T2D_FILES, T2DRF1, T2DRF2,
+     &                              T2DRF3, T2DRF4, T2DRF5, T2DRF6
       INTEGER,PARAMETER  :: MESURE=2
       INTEGER,PARAMETER  :: LACHE=2
       INTEGER,PARAMETER  :: VIT=1
@@ -10,7 +12,6 @@
       DOUBLE PRECISION:: X_INI
       DOUBLE PRECISION:: Y_INI
 ! RESULT FILES
-      CHARACTER (LEN=50) :: F_MES_ALG
       CHARACTER (LEN=50) :: F_PROF_VIT
       LOGICAL :: INIT_MES
       DATA INIT_MES /.TRUE./
@@ -63,6 +64,7 @@
       DOUBLE PRECISION                   ::UY_WRI(NY)
       DOUBLE PRECISION                   ::VX_WRI(NY)
       DOUBLE PRECISION                   ::VY_WRI(NY)
+      INTEGER :: FILE_ID
 
       CONTAINS
 
@@ -216,15 +218,15 @@
         END IF
 ! OPEN RESULT FILE
         IF(MESURE.EQ.1.AND.LACHE.EQ.1)THEN
-          F_MES_ALG='../mesure1_lache1_Tel2d.txt'
+          FILE_ID = T2D_FILES(T2DRF1)%LU
         ELSEIF(MESURE.EQ.2.AND.LACHE.EQ.2)THEN
-          F_MES_ALG='../mesure2_lache2_Tel2d.txt'
+          FILE_ID = T2D_FILES(T2DRF2)%LU
         ELSEIF(MESURE.EQ.2.AND.LACHE.EQ.3)THEN
-          F_MES_ALG='../mesure2_lache3_Tel2d.txt'
+          FILE_ID = T2D_FILES(T2DRF3)%LU
         ELSEIF(MESURE.EQ.3.AND.LACHE.EQ.2)THEN
-          F_MES_ALG='../mesure3_lache2_Tel2d.txt'
+          FILE_ID = T2D_FILES(T2DRF4)%LU
         ELSEIF(MESURE.EQ.3.AND.LACHE.EQ.4)THEN
-          F_MES_ALG='../mesure3_lache4_Tel2d.txt'
+          FILE_ID = T2D_FILES(T2DRF5)%LU
         END IF
 ! INITIALISE THE VARIABLES
         N_HD=0
@@ -498,51 +500,49 @@
           MAX_RSD=2.5D0
 !
  9401 FORMAT(A,1X,A,1X,A,1X,A,1X,A,1X,A,1X,A,1X,A)
-        OPEN(9994,FILE=F_MES_ALG)
-        WRITE(9994,'(A)')'# canal_chatou.f'
-        WRITE(9994,'(A)')'# Maximum used to rescale values:'
-        WRITE(9994,'(A,F3.1)')'# Max N_part = ',MAX_N
-        WRITE(9994,'(A,F3.1)')'# Max t_resid = ',MAX_RSD
-        WRITE(9994,'(A)')'# Maximum calculated for this case:'
-        WRITE(9994,'(A,F5.3)')'# Max N_part = ',
+        WRITE(FILE_ID,'(A)')'# canal_chatou.f'
+        WRITE(FILE_ID,'(A)')'# Maximum used to rescale values:'
+        WRITE(FILE_ID,'(A,F3.1)')'# Max N_part = ',MAX_N
+        WRITE(FILE_ID,'(A,F3.1)')'# Max t_resid = ',MAX_RSD
+        WRITE(FILE_ID,'(A)')'# Maximum calculated for this case:'
+        WRITE(FILE_ID,'(A,F5.3)')'# Max N_part = ',
      &        MAX(N_BG_N,N_HG_N,N_HD_N,N_BD_N)
-        WRITE(9994,'(A,F5.3)')'# Max t_resid = ',
+        WRITE(FILE_ID,'(A,F5.3)')'# Max t_resid = ',
      &        MAX(RSD_BG_N,RSD_HG_N,RSD_HD_N,RSD_BD_N)
 !
-        WRITE(9994,9401) 'x_decoup','y_decoup','x_np',
+        WRITE(FILE_ID,9401) 'x_decoup','y_decoup','x_np',
      &        'y_np','x_rsd','y_rsd','x_rel','y_rel'
-        WRITE(9994,'(8F12.5)') X_DEC(1),Y_DEC(1),
+        WRITE(FILE_ID,'(8F12.5)') X_DEC(1),Y_DEC(1),
      &      X_BG_2-N_BG_N/MAX_N*(X_BG_2-X_BG_1),
      &      Y_BG_2-N_BG_N/MAX_N*(Y_BG_2-Y_BG_1),
      &      X_BG_2-RSD_BG_N/MAX_RSD*(X_BG_2-X_BG_1),
      &      Y_BG_2-RSD_BG_N/MAX_RSD*(Y_BG_2-Y_BG_1),
      &      X_INI,Y_INI
-        WRITE(9994,'(6F12.5)') X_DEC(2),Y_DEC(2),
+        WRITE(FILE_ID,'(6F12.5)') X_DEC(2),Y_DEC(2),
      &      X_HG_2-N_HG_N/MAX_N*(X_HG_2-X_HG_1),
      &      Y_HG_1+N_HG_N/MAX_N*(Y_HG_2-Y_HG_1),
      &      X_HG_2-RSD_HG_N/MAX_RSD*(X_HG_2-X_HG_1),
      &      Y_HG_1+RSD_HG_N/MAX_RSD*(Y_HG_2-Y_HG_1)
-        WRITE(9994,'(6F12.5)') X_DEC(3),Y_DEC(3),
+        WRITE(FILE_ID,'(6F12.5)') X_DEC(3),Y_DEC(3),
      &      X_HD_1+N_HD_N/MAX_N*(X_HD_2-X_HD_1),
      &      Y_HD_1+N_HD_N/MAX_N*(Y_HD_2-Y_HD_1),
      &      X_HD_1+RSD_HD_N/MAX_RSD*(X_HD_2-X_HD_1),
      &      Y_HD_1+RSD_HD_N/MAX_RSD*(Y_HD_2-Y_HD_1)
-        WRITE(9994,'(6F12.5)') X_DEC(4),Y_DEC(4),
+        WRITE(FILE_ID,'(6F12.5)') X_DEC(4),Y_DEC(4),
      &      X_BD_1+N_BD_N/MAX_N*(X_BD_2-X_BD_1),
      &      Y_BD_2-N_BD_N/MAX_N*(Y_BD_2-Y_BD_1),
      &      X_BD_1+RSD_BD_N/MAX_RSD*(X_BD_2-X_BD_1),
      &      Y_BD_2-RSD_BD_N/MAX_RSD*(Y_BD_2-Y_BD_1)
-        WRITE(9994,'(6F12.5)') X_DEC(5),Y_DEC(5),
+        WRITE(FILE_ID,'(6F12.5)') X_DEC(5),Y_DEC(5),
      &      X_BG_2-N_BG_N/MAX_N*(X_BG_2-X_BG_1),
      &      Y_BG_2-N_BG_N/MAX_N*(Y_BG_2-Y_BG_1),
      &      X_BG_2-RSD_BG_N/MAX_RSD*(X_BG_2-X_BG_1),
      &      Y_BG_2-RSD_BG_N/MAX_RSD*(Y_BG_2-Y_BG_1)
-        WRITE(9994,'(2F12.5)') X_DEC(6),Y_DEC(6)
-        WRITE(9994,'(2F12.5)') X_DEC(7),Y_DEC(7)
-        WRITE(9994,'(2F12.5)') X_DEC(8),Y_DEC(8)
-        WRITE(9994,'(2F12.5)') X_DEC(9),Y_DEC(9)
-        WRITE(9994,'(2F12.5)') X_DEC(10),Y_DEC(10)
-        CLOSE(9994)
+        WRITE(FILE_ID,'(2F12.5)') X_DEC(6),Y_DEC(6)
+        WRITE(FILE_ID,'(2F12.5)') X_DEC(7),Y_DEC(7)
+        WRITE(FILE_ID,'(2F12.5)') X_DEC(8),Y_DEC(8)
+        WRITE(FILE_ID,'(2F12.5)') X_DEC(9),Y_DEC(9)
+        WRITE(FILE_ID,'(2F12.5)') X_DEC(10),Y_DEC(10)
       END IF
 !
       RETURN
@@ -606,7 +606,7 @@
       INTEGER                         :: I_Y
 ! VARIABLES USED TO RECORD THE PROFILES
       DOUBLE PRECISION                   ::X_MULT
-      INTEGER:: SUM_N
+      INTEGER:: SUM_N, FILE_ID
 !-----------------------------------------------------------------------
 ! DEFINE THE VARIABLES FOR THE VELOCITY PROFILES
 !-----------------------------------------------------------------------
@@ -718,19 +718,17 @@
 !-----------------------------------------------------------------------
 !
       IF(IPID.EQ.0)THEN
-        WRITE(F_PROF_VIT,'(A,I1,A)')
-     &           '../prof_vit_',VIT,'.txt'
+        FILE_ID = T2D_FILES(T2DRF6)%LU
  9401   FORMAT(A)
  9402   FORMAT(6F16.8)
 !
-        OPEN(9994,FILE=F_PROF_VIT)
-        WRITE(9994,9401) '#canal_chatou.f'
-        WRITE(9994,'(A,F5.3)') '#Velocity profil at x =',X_PROF
-        WRITE(9994,'(A,I6)') '#Sum_N = ',SUM_N
-        WRITE(9994,9401) 'Y N U_X U_Y V_X V_Y'
+        WRITE(FILE_ID,9401) '#canal_chatou.f'
+        WRITE(FILE_ID,'(A,F5.3)') '#Velocity profil at x =',X_PROF
+        WRITE(FILE_ID,'(A,I6)') '#Sum_N = ',SUM_N
+        WRITE(FILE_ID,9401) 'Y N U_X U_Y V_X V_Y'
         DO I_Y=1,NY
           IF(N_WRI(I_Y).NE.0)THEN
-            WRITE(9994,9402) Y_PROF(I_Y),REAL(N_WRI(I_Y))/REAL(SUM_N),
+            WRITE(FILE_ID,9402)Y_PROF(I_Y),REAL(N_WRI(I_Y))/REAL(SUM_N),
      &       UX_WRI(I_Y)/REAL(N_WRI(I_Y)),UY_WRI(I_Y)/REAL(N_WRI(I_Y)),
      &       VX_WRI(I_Y)/REAL(N_WRI(I_Y)),VY_WRI(I_Y)/REAL(N_WRI(I_Y))
      &
@@ -738,8 +736,6 @@
             WRITE(9994,9402) Y_PROF(I_Y),0.D0,0.D0,0.D0,0.D0,0.D0
           END IF
         END DO
-!
-        CLOSE(9994)
 !
       END IF
 !

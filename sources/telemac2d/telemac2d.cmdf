@@ -454,7 +454,6 @@ files: bief_def.f
   derlag.f
   diffcl.f
   diffin.f
-  anti_dirac.f
   masktf.f
   maskto.f
   cvtrvf_nerd_2.f
@@ -743,6 +742,7 @@ files: interface_hermes.f
 [khione]
 path: <root>|sources|khione
 files: declarations_khione.f
+  interface_khione.f
   border_icover.f
   freezeup_khione.f
   section_khione.f

@@ -571,7 +571,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # list of what to do for the module
         todo = []
         if options.validation or doall:
-            if code_name not in ['telapy', 'coupling']:
+            if code_name not in ['artemis', 'telapy', 'coupling']:
                 # Building Validation LaTeX file
                 doc_dir = path.join(root, 'documentation',
                                     code_name, 'validation')

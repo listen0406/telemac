@@ -6,10 +6,13 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
+TITLE = 'TELEMAC 2D: BUMP CASE FE'
+/
 FORTRAN FILE                    = 'user_fortran'
 GEOMETRY FILE                   = geo_bump.slf
 BOUNDARY CONDITIONS FILE        = geo_bump_flu.cli
 RESULTS FILE                    = r2d_bump.slf
+FORMATTED RESULTS FILE          = 'mass_matrix_tf.txt'
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -56,8 +59,8 @@ DISCRETIZATIONS IN SPACE        = 11;11
 /
 SOLVER                          = 1
 SOLVER ACCURACY                 = 1.E-5
-IMPLICITATION FOR DEPTH         = 0.6
-IMPLICITATION FOR VELOCITY      = 0.6
+IMPLICITATION FOR DEPTH         = 1.0
+IMPLICITATION FOR VELOCITY      = 1.0
 /
 TIDAL FLATS                     = NO
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9

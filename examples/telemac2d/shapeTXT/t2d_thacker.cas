@@ -6,7 +6,7 @@ GEOMETRY FILE                   = geo-thacker.slf
 FORTRAN FILE                    = user_corfon.f
 BOUNDARY CONDITIONS FILE        = geo-thacker.cli
 RESULTS FILE                    = r2d_thacker.slf
-FORMATTED DATA FILE 1           = square.txt
+FORMATTED DATA FILE 1           = shape.txt
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -15,9 +15,9 @@ FORMATTED DATA FILE 1           = square.txt
 TITLE                           = 'TELEMAC 2D : THACKER'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'B'
 TIME STEP                       = 0.0025
-DURATION                        = 0.5
-GRAPHIC PRINTOUT PERIOD         = 100
-LISTING PRINTOUT PERIOD         = 100
+DURATION                        = 0.0025
+GRAPHIC PRINTOUT PERIOD         = 1
+LISTING PRINTOUT PERIOD         = 1
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS

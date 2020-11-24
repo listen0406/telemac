@@ -115,6 +115,8 @@ def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
         mask[:] = True
 
     res_file = path.splitext(tom_file)[0]+'-tel2tom.slf'
+    root, ext = path.splitext(tom_file)
+    res_file = root+'-tel2tom'+ext
     if path.exists(res_file):
         remove(res_file)
     res = TelemacFile(res_file, access='w')
@@ -131,7 +133,8 @@ def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
         mask = np.zeros(len(x_t2d), dtype=np.bool)
         mask[:] = True
 
-    res_file = path.splitext(tel_file)[0]+'-tom2tel.slf'
+    root, ext = path.splitext(tel_file)
+    res_file = root+'-tom2tel'+ext
     if path.exists(res_file):
         remove(res_file)
     res = TelemacFile(res_file, access='w')

@@ -42,7 +42,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('PREVIOUS COMPUTATION FILE','guenter_t2d_init_5.slf')
         cas.set('PRESCRIBED FLOWRATES',[0.,0.0310])
         cas.set('PRESCRIBED ELEVATIONS',[1.0653,0.])
-        sed_cas = TelemacCas('gaia_guenter.cas', get_dico('gaia'))
+        sed_cas = TelemacCas('gai_guenter.cas', get_dico('gaia'))
         sed_cas.set('CLASSES SEDIMENT DIAMETERS',[3.54e-4,0.708e-3,1.135e-3,2.232e-3,5.534e-3])
         sed_cas.set('GEOMETRY FILE','geo_guenter_5.slf')
         sed_cas.write('gai_tmp.cas')
@@ -117,7 +117,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_guenter_5.slf',
-                            eps=[8e-3])
+                            eps=[9e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T2DRES',
@@ -157,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
         exp = ['3','5']
         res_t2d = [res_vnv_3_t2dres,res_vnv_5_t2dres]
         res_gai = [res_vnv_3_gaires,res_vnv_5_gaires]
-        cas_gai = ['gaia_guenter.cas','gai_tmp.cas']
+        cas_gai = ['gai_guenter.cas','gai_tmp.cas']
         slope = [2.327e-3,3.309e-3]
         x0 = [16.,55.]
         z0 = [None,None]
@@ -224,7 +224,7 @@ class VnvStudy(AbstractVnvStudy):
              ax.legend()
              print(" "*8+"~> Plotting img/bed_evol"+exp[j])
              plt.savefig('img/bed_evol'+exp[j]+'.png')
-             plt.close()
+             plt.close('all')
 
              #Plotting sediment distribution
              exp3_dist = np.loadtxt('data/exp'+exp[j]+'_dist.csv', delimiter=";", comments='#')
@@ -265,5 +265,5 @@ class VnvStudy(AbstractVnvStudy):
              ax.legend()
              print(" "*8+"~> Plotting img/distrib"+exp[j])
              plt.savefig('img/distrib'+exp[j]+'.png')
-             plt.close()
+             plt.close('all')
 

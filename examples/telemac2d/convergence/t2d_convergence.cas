@@ -7,7 +7,7 @@
 / ENTREES-SORTIES, FICHIERS
 /---------------------------------------------------------------------
 
-NAMES OF TRACERS = 'Traceur 1       NO DIMENSION    '
+NAMES OF TRACERS = 'Traceur 1       NO DIMENSION'
 /STEERING FILE = 't2d_convergence.cas'
 RESULTS FILE = 'r2d_convergence.slf'
 BOUNDARY CONDITIONS FILE = 'geo_convergence.cli'

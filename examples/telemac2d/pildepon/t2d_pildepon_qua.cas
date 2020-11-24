@@ -21,6 +21,7 @@ LIQUID BOUNDARIES FILE   = t2d_pildepon.lqd
 FORTRAN FILE             = 'user_fortran'
 RESULTS FILE             = r2d_pildepon_qua.slf
 FORMATTED RESULTS FILE   = force.txt
+FORMATTED RESULTS FILE 1 = massb_A.txt
 /
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION

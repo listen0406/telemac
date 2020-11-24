@@ -82,3 +82,57 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        # TODO: plot compariason with analitycal solution
+        # Code from plot_kd09.py (not working) It is using two csv files that are not available
+       #def get_data(filename):
+       #    x = []
+       #    g1 = []
+       #    g2 = []
+
+       #    tfile = open(filename, 'r')
+
+       #    for line in tfile:
+       #       if line.split()[0] != '#':
+       #           lineparts = line.split(',')
+       #           x.append(lineparts[0])
+       #           g1.append(lineparts[1])
+       #           g2.append(lineparts[2])
+       #       else:
+       #           continue
+
+       #    tfile.close()
+       #    return x, g1, g2
+
+        #x,a1,n1 = get_data('kd09bed.csv')
+
+        #fig = plt.figure()
+
+        #plt.plot(x[2:],n1[2:],'r',label='Analytical KD09')
+        #plt.plot(x[2:],a1[2:], 'b', label='Telemac-Sisyphe')
+        #plt.xlabel('Distance(m)')
+        #plt.ylabel('Bed level (m)')
+
+        #plt.legend(loc='lower right')
+        #plt.title('Comparison of Telemac-Sisyphe and KD09 analytical solution at t=1s' )
+        #filename = 'KD09_Bed_profile_1s'+ '.png'
+        #plt.savefig(filename, dpi=100)
+        #print(' '*8+'~> '+fileename)
+        #plt.close('all')
+
+
+        ### Fig 2
+        #x,a1,n1 = get_data('kd09dep.csv')
+
+        #fig = plt.figure()
+
+        #plt.plot(x[2:],n1[2:],'r',label='Analytical KD09')
+        #plt.plot(x[2:],a1[2:], 'b', label='Telemac-Sisyphe')
+        #plt.xlabel('Distance(m)')
+        #plt.ylabel('Water Depth (m)')
+
+        #plt.legend(loc='lower left')
+        #plt.title('Comparison of Telemac-Sisyphe and KD09 analytical solution at t=1s' )
+        #filename = 'KD09_Depth_profile_1s'+ '.png'
+        #print(' '*8+'~> '+fileename)
+        #plt.savefig(filename, dpi=100)
+        #plt.close('all')

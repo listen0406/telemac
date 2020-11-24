@@ -8,7 +8,7 @@
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
 !
 !***********************************************************************
-! WAQTEL      V8P1
+! WAQTEL      V8P2
 !***********************************************************************
 !
 !brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
@@ -272,7 +272,7 @@
         IF(DIMM.EQ.3)THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_AED2'
           CALL CALCS3D_AED2(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,
-     &                      TN,TEXP,LONGIT,LATIT,AT,
+     &                      TN,TEXP,TIMP,LONGIT,LATIT,AT,
      &                      MARDAT,MARTIM,EXTCAED2,RAYAED2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CALCS3D_AED2'
         ENDIF

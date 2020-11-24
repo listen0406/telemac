@@ -61,14 +61,9 @@ class VnvStudy(AbstractVnvStudy):
         lines_ref = f_ref.readlines()
         lines_ref = lines_ref[2:]
 
-        working = self.get_vnv_working_dir('vnv_1')
-        os.chdir(working)
-
-        cwd = os.getcwd()
-
         print(' '*8+'+> Checking polygon file')
         # Read output text file
-        out_file = 'polygon_particles.txt'
+        out_file = self.get_study_file('vnv_1:T2DRFO')
         f_out = open(out_file, 'r')
         lines_out = f_out.readlines()
         lines_out = lines_out[2:]

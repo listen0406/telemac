@@ -8,15 +8,15 @@ the number of culverts to be treated as source terms.
 Culverts are described as couples of points between which flow may occur,
 as a function of the respective water level at these points.
 They must be described as sources in the domain.
-%Since release 6.2 of \telemac{3d}, it is no longer
+%Since release 6.2 of \telemac{3D}, it is no longer
 It is not necessary to describe each culvert
-inflow and outflow as a source point like in \telemac{2d} before release 6.2.
+inflow and outflow as a source point like in \telemac{2D} before release 6.2.
 
-There are two options to treat culverts in \telemac{3d}.
+There are two options to treat culverts in \telemac{3D}.
 The choice can be done with \telkey{OPTION FOR CULVERTS}
 (default value = 1).
 For more information about this choice, the reader is invited to refer to the
-\telemac{3d} theory guide.\\
+\telemac{3D} theory guide.\\
 
 Information about culvert characteristics is stored in the
 \telkey{CULVERTS DATA FILE}.
@@ -40,7 +40,7 @@ I1 and I2 are the numbers of each end of the culvert in the global point
 numbering system.
 
 The culvert discharge is calculated based on the formulae given
-in the \telemac{3d} theory guide:
+in the \telemac{3D} theory guide:
 CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
 inlets.
 CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
@@ -74,7 +74,7 @@ in degrees.
 For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
 They are used to account for the current direction at source or sink point.
 AA is a parameter which allows the user to choose whether A1 and A2 are
-automatically computed by \telemac{3d}
+automatically computed by \telemac{3D}
 or whether the data file values are used to set these angles:
 AA=1 -- automatic angle; AA=0 -- user-set angle.
 

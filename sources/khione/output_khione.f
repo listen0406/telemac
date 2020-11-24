@@ -32,6 +32,7 @@
       USE DECLARATIONS_KHIONE
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_KHIONE, EX_OUTPUT_KHIONE => OUTPUT_KHIONE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

@@ -264,7 +264,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = "img/free_surface"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
 
         # Plotting horizontal split

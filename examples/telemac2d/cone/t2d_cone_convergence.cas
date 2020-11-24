@@ -7,6 +7,7 @@ FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_cone.cli
 GEOMETRY FILE            : geo_cone.slf
 RESULTS FILE             : r2d_cone.slf
+FORMATTED RESULTS FILE   : mass_matrix_tf.txt
 /
 /----------------------------------------------------------------------/
 /                     OPTIONS GENERALES

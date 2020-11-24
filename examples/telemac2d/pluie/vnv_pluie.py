@@ -86,4 +86,67 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d,vnv_plotbar
+        from data_manip.computation.volume import volume_calculation
 
+        #======================================================================
+        # GET TELEMAC RESULT FILES:
+        #
+        res, _ = self.get_study_res('vnv_1:T2DRES')
+        res2, _ = self.get_study_res('vnv_3:T2DRES')
+        res3, _ = self.get_study_res('vnv_5:T2DRES')
+        ikle = res.get_mesh_connectivity()
+        depth = res.get_data_value('WATER DEPTH', -1)
+
+        volume = volume_calculation(\
+                ikle,
+                depth,
+                res.tri.x,
+                res.tri.y)
+
+        cas = TelemacCas('t2d_pluie.cas', get_dico('telemac2d'))
+        rain = cas.get('RAIN OR EVAPORATION IN MM PER DAY')
+        duration = cas.get('DURATION OF RAIN OR EVAPORATION IN HOURS')
+        rain_mph = rain / 24000.
+        area = 10000.
+        total = rain_mph * duration * area
+        error = abs(total-volume[0])
+
+        #Plot the mesh
+        vnv_plot2d(\
+                '',res,
+                plot_mesh=True,
+                fig_name='img/mesh',
+                fig_size=(5,4),
+                x_label='x (m)',y_label='y (m)')
+
+        vnv_plot2d(\
+            'WATER DEPTH',
+            res,
+            record=-1,
+            fig_size=(5,4),
+            fig_name='img/water-depth1',
+            cbar_label='Water depth (m)',
+            x_label='x (m)', y_label='y (m)',
+            fig_title='error = '+str(error)+'m\u00B3',
+            filled_contours=True)
+
+        vnv_plot2d(\
+            'WATER DEPTH',
+            res2,
+            record=-1,
+            fig_size=(5,4),
+            fig_name='img/water-depth2',
+            cbar_label='Water depth (m)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True)
+
+        vnv_plot2d(\
+            'WATER DEPTH',
+            res3,
+            record=-1,
+            fig_size=(5,4),
+            fig_name='img/water-depth3',
+            cbar_label='Water depth (m)',
+            x_label='x (m)', y_label='y (m)',
+            filled_contours=True)

@@ -6,7 +6,7 @@
 Bottom topography may be introduced at various levels, as stated
 in section \ref{subs:topo:bathy:data}.
 
-\telemac{2d} offers the possibility of modifying the bottom topography
+\telemac{2D} offers the possibility of modifying the bottom topography
 at the beginning of a computation using the \telfile{USER\_CORFON} subroutine.
 This is called up once at the beginning of the computation and enables the value
 of variable \telfile{ZF} to be modified at each point of the mesh.
@@ -32,7 +32,7 @@ of the bottom topography during the computation.
 
 \section{Modifying coordinates (\telfile{USER\_CORRXY})}
 
-\telemac{2d} also offers the possibility of modifying the mesh point coordinates
+\telemac{2D} also offers the possibility of modifying the mesh point coordinates
 at the beginning of a computation.
 This means, for example, that it is possible to change the scale
 (from that of a reduced-scale model to that of the real object),
@@ -56,12 +56,12 @@ Otherwise they do not have a use yet.
 
 \section{Spherical coordinates (\telfile{LATITU})}
 \label{sec:spher:coord:LATI}
-If a simulation is performed over a large domain, \telemac{2d} offers
+If a simulation is performed over a large domain, \telemac{2D} offers
 the possibility of running the computation with spherical coordinates.
 
 This option is activated when the keyword \telkey{SPHERICAL COORDINATES}
 is set to YES (default value = NO).
-In this case, \telemac{2d} calls a subroutine named \telfile{LATITU}
+In this case, \telemac{2D} calls a subroutine named \telfile{LATITU}
 through the subroutine \telfile{INBIEF} at the beginning of the computation.
 This calculates a set of tables depending on the latitude of each point.
 To do this, it uses the Cartesian coordinates of each point provided
@@ -69,7 +69,7 @@ in the geometry file, and the latitude of origin point of the mesh
 provided by the user in the steering file with the keyword
 \telkey{LATITUDE OF ORIGIN POINT} (default value = 48 degrees).
 
-By default, \telemac{2d} assumes that the mesh coordinates are given
+By default, \telemac{2D} assumes that the mesh coordinates are given
 in Cartesian coordinates.
 The user can change this choice by using the keyword
 \telkey{SPATIAL PROJECTION TYPE} (default is 1 which corresponds to Cartesian
@@ -87,11 +87,11 @@ to introduce any other latitude-dependent computation.
 \section{Adding new variables (\telfile{USER\_NOMVAR\_TELEMAC2D}
 and \telfile{USER\_PRERES\_TELEMAC2D})}
 
-A standard feature of \telemac{2d} is the storage of some computed variables.
+A standard feature of \telemac{2D} is the storage of some computed variables.
 In some cases, the user may wish to compute other variables and store them
 in the results file (the number of variables is currently limited to four).
 
-\telemac{2d} has a numbering system in which, for example,
+\telemac{2D} has a numbering system in which, for example,
 the array containing the Froude number has the number 7.
 The new variables created by the user may have the numbers 23, 24, 25 and 26.
 
@@ -146,7 +146,7 @@ Each structure defines the name of the variables in the results file
 that is to be generated and then the name of the variables to be read
 from the previous computation if this is a restart.
 This subroutine may also be modified when, for example, a file generated with
-the English version of \telemac{2d} is to be continued with the French version.
+the English version of \telemac{2D} is to be continued with the French version.
 In this case, the \telfile{TEXTPR} table of the French part of the subroutine
 must contain the English names of the variables,
 
@@ -160,7 +160,7 @@ or in the results file at the time step in question.
 
 \section{Array modification or initialization}
 
-When programming \telemac{2d} subroutines, it is sometimes necessary to
+When programming \telemac{2D} subroutines, it is sometimes necessary to
 initialize a table or memory space to a particular value.
 To do that, the \bief library furnishes a subroutine called \telfile{FILPOL}
 that lets the user modify or initialize tables in particular mesh areas.
@@ -174,7 +174,7 @@ but has no meaning for the user.
 
 \section{Validating a computation (\telfile{BIEF\_VALIDA})}
 
-The structure of the \telemac{2d} software offers an entry point for validating
+The structure of the \telemac{2D} software offers an entry point for validating
 a computation, in the form of a subroutine named \telfile{BIEF\_VALIDA},
 which has to be filled by the user in accordance with each particular case.
 Validation may be carried out either with respect to a reference file
@@ -197,7 +197,7 @@ The results of this comparison are given in the output listing.
 \section{Changing the type of a boundary condition (\telfile{PROPIN\_TELEMAC2D})}
 \label{sec:chang:type:bc:propin}
 During a simulation, the type of boundary condition is generally fixed and, in
-the case of \telemac{2d}, is provided by the \telkey{BOUNDARY CONDITIONS FILE}.
+the case of \telemac{2D}, is provided by the \telkey{BOUNDARY CONDITIONS FILE}.
 However, in some cases, it may be necessary to change the type of boundary
 conditions during the computation (section of a river subject to tidal effects
 where the current alternates, for instance).
@@ -247,7 +247,7 @@ and the keyword \telkey{COUPLING PERIOD FOR SISYPHE} and
 
 This feature requires two keywords.
 The keyword \telkey{COUPLING WITH} indicates which simulation code is to be
-coupled with \telemac{2d}.
+coupled with \telemac{2D}.
 The values of this keyword can be:
 
 \begin{itemize}
@@ -280,7 +280,7 @@ of the coupled modules.\\
 
 If coupling with the water quality module \waqtel, the integer keyword
 \telkey{WATER QUALITY PROCESS} must be set to a value different from 1
-(default = 1) in the \telemac{2d} steering file.
+(default = 1) in the \telemac{2D} steering file.
 The possible choices are:
 \begin{itemize}
 \item 0: all available processes,
@@ -296,8 +296,8 @@ The possible choices are:
 
 Several modules can be combined by giving the multiplication of the process
 choices, e.g. 55 = 5 $\times$ 11 activates EUTRO and THERMIC modules.
-Note that AED2 is currently not coupled with \telemac{2d} contrary to
-\telemac{3d}.
+Note that AED2 is currently not coupled with \telemac{2D} contrary to
+\telemac{3D}.
 %It is noted that AED2 should be used on its own, for the time being,
 %without possible combination with other processes.
 Please refer to the \waqtel documentation for additional informations for
@@ -305,7 +305,7 @@ Please refer to the \waqtel documentation for additional informations for
 
 If coupling with the ice module \khione, the integer keyword
 \telkey{ICE PROCESSES} must be set to a value different from 1
-(default = 1) in the \telemac{2d} steering file.
+(default = 1) in the \telemac{2D} steering file.
 This keyword provides the ice process number with the number being defined on
 the basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13\ldots).
 For instance, 14 (= 2 $\times$ 7) activates processes 2 and 7.
@@ -330,19 +330,19 @@ In that case, it is necessary to specify \telkey{COUPLING WITH} = 'DELWAQ'.
 Please refer to Appendix \ref{tel2d:app4} for all informations concerning
 communications with DELWAQ.\\
 
-In the case of coupling \telemac{2d} with \gaia or \sisyphe, the bed roughness
+In the case of coupling \telemac{2D} with \gaia or \sisyphe, the bed roughness
 can be determined directly by \gaia if the kyeword
 \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} is enabled or by \sisyphe
 if the keyword \telkey{BED ROUGHNESS PREDICTION} is enabled in the settings file
 sediment transport model. This option can be useful for applications
 accounting for rippled or mega-rippled bed or dunes.
 If this option is used, the friction law on the bottom used
-in the hydrodynamic calculation of \telemac{2d} must necessarily be
+in the hydrodynamic calculation of \telemac{2D} must necessarily be
 the law of Nikuradse (\telkey{LAW OF BOTTOM FRICTION} = 5).\\
 
 A very particular coupling can be performed using \telkey{COUPLING WITH} =
 'TOMAWAC2'.
-In that case, the geometry files of \telemac{2d} and \tomawac do not need
+In that case, the geometry files of \telemac{2D} and \tomawac do not need
 to be the same anymore.
 It only works if MPI is available and if the two geometry files contain
 variables indicating nodes and weights to be used to interpolate for each node
@@ -360,7 +360,7 @@ TELTOM03WTS = 0.34, 0., 0.34, 0.5
 \end{lstlisting}
 
 Then to interpolate the values on the first point,
-\tomawac uses the points 1, 2, 3 of the \telemac{2d} geometry file with the
+\tomawac uses the points 1, 2, 3 of the \telemac{2D} geometry file with the
 weights 0.33, 0.33, 0.34,
 for the second one: 1, 2, 3 with the weights 0., 1., 0.,
 for the third one: 2, 3, 4 with the weights 0.33, 0.33, 0.34
@@ -395,7 +395,7 @@ In this case, the names will be assigned as follows:
 
 \section{Fourier analysis}
 
-\telemac{2d} allows the user to analyze free surface variations
+\telemac{2D} allows the user to analyze free surface variations
 in order to determine the phase and amplitude of one or more waves.
 This can only be done if the mean level is zero.
 Amplitudes and phases are supplied for each point and for each period.
