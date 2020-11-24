@@ -97,16 +97,16 @@ class VnvStudy(AbstractVnvStudy):
         # hippodrome scalar mode T3D+GAI
         self.add_study('vnv_9',
                        'telemac3d',
-                       't3d_1NCObs_4CO_consolidation.cas')
+                       't3d_4NCObs_4CO_consolidation.cas')
 
 
         # hippodrome parallel mode T3D+GAI
-        cas = TelemacCas('t3d_1NCObs_4CO_consolidation.cas', get_dico('telemac3d'))
+        cas = TelemacCas('t3d_4NCObs_4CO_consolidation.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_10',
                        'telemac3d',
-                       't3d_1NCObs_4CO_consolidation_par.cas',
+                       't3d_4NCObs_4CO_consolidation_par.cas',
                        cas=cas)
 
         del cas
@@ -130,25 +130,21 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
-        """
-        # temporarily commented as it is the same as vnv_5 + vnv_6 to save time
         # hippodrome scalar mode T3D+GAI
         self.add_study('vnv_13',
                        'telemac3d',
-                       't3d_1NCObs_1CO.cas')
+                       't3d_1NCOs_1CO.cas')
 
 
         # hippodrome parallel mode T3D+GAI
-        cas = TelemacCas('t3d_1NCObs_1CO.cas', get_dico('telemac3d'))
+        cas = TelemacCas('t3d_1NCOs_1CO.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_14',
                        'telemac3d',
-                       't3d_1NCObs_1CO_par.cas',
+                       't3d_1NCOs_1CO_par.cas',
                        cas=cas)
-
         del cas
-        """
 
 
         # hippodrome scalar mode T3D+GAI
@@ -250,17 +246,19 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_1COs.slf',
-                            eps=[])
+                            eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.1,
+                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:GAIRES',
                             'gai_ref_1COs.slf',
-                            eps=[])
+                            eps=[1.E-5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
-                            eps=[])
+                            eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.1,
+                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
@@ -309,17 +307,19 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:GAIRES',
                             'gai_ref_1NCObs_1CO.slf',
-                            eps=[])
+                            eps=[1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.6E-2,
+                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5,
+                                 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5, 1.E-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:GAIRES',
                             'gai_ref_1NCObs_1CO.slf',
-                            eps=[])
+                            eps=[1.E-1])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:GAIRES',
                             'vnv_6:GAIRES',
-                            eps=[])
+                            eps=[1.E-1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:T3DRES',
@@ -368,12 +368,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_9:GAIRES',
-                            'gai_ref_1NCObs_4CO_consolidation.slf',
+                            'gai_ref_4NCObs_4CO_consolidation.slf',
                             eps=[])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_10:GAIRES',
-                            'gai_ref_1NCObs_4CO_consolidation.slf',
+                            'gai_ref_4NCObs_4CO_consolidation.slf',
                             eps=[])
 
         # Comparison between sequential and parallel run.
@@ -382,18 +382,18 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_7:T3DRES',
-                            'f3d_1NCObs_1CO_consolidation.slf',
+        self.check_epsilons('vnv_9:T3DRES',
+                            'f3d_4NCObs_4CO_consolidation.slf',
                             eps=[])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_8:T3DRES',
-                            'f3d_1NCObs_1CO_consolidation.slf',
+        self.check_epsilons('vnv_10:T3DRES',
+                            'f3d_4NCObs_4CO_consolidation.slf',
                             eps=[])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_7:T3DRES',
-                            'vnv_8:T3DRES',
+        self.check_epsilons('vnv_9:T3DRES',
+                            'vnv_10:T3DRES',
                             eps=[])
 
 

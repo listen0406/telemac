@@ -305,8 +305,7 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'energy_balance.txt')
+                energy_file = self.get_study_file(name+':T2DRF1')
 
                 energy = np.genfromtxt(energy_file)
                 times_list.append(energy[:, 0])
@@ -345,8 +344,7 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                mass_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_balance.txt')
+                mass_file = self.get_study_file(name+':T2DRF2')
                 mass = np.genfromtxt(mass_file)
                 times_list.append(mass[:, 0])
                 mass_loss_list.append(mass[:, 2])
@@ -393,12 +391,9 @@ class VnvStudy(AbstractVnvStudy):
         # Get error timeseries from file:
         for name, study in self.studies.items():
             if 'seq' in name:
-                errorLinf_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_Linf.txt')
-                errorL1_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_L1.txt')
-                errorL2_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_L2.txt')
+                errorLinf_file = self.get_study_file(name+':T2DRF4')
+                errorL1_file = self.get_study_file(name+':T2DRF5')
+                errorL2_file = self.get_study_file(name+':T2DRF6')
 
                 erri = np.genfromtxt(errorLinf_file)
                 times_list.append(erri[:, 0])
@@ -578,8 +573,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
-                massm_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                massm_file = self.get_study_file(name+':T2DRF3')
                 massm = np.genfromtxt(massm_file)
 
                 # Linf errors:

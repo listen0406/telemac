@@ -183,4 +183,4 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/post_bump2d'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name + ".png")
-        plt.close()
+        plt.close('all')

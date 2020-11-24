@@ -52,7 +52,7 @@ CONCATENATE PARTEL OUTPUT = YES
 / CALCULS
 / +++++++
 /
-/TITRE :' Couplage  Telemac2d-Sisyphe'
+TITLE :'Epi en riviere concat'
 /
 COUPLING WITH : 'SISYPHE'
 COUPLING PERIOD FOR SISYPHE= 1

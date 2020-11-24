@@ -149,32 +149,35 @@ class VnvStudy(AbstractVnvStudy):
         fig_name='img/l-section-trac'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
+        plt.close('all')
 
         #Clogging data file: avaliable area for the flow
         clog_data = np.loadtxt(clog_file, delimiter=" ", comments='#',skiprows=5)
-        fig, ax = plt.subplots(figsize=(10,5))
+        fig, ax = plt.subplots(figsize=(10,3))
         ax.plot(clog_data[:,0],clog_data[:,4])
         ax.set_xlabel('Time (s)')
-        ax.set_ylabel('Avaliable area for the rack (m$^2$)')
+        ax.set_ylabel('Avaliable area (m$^2$)')
         fig_name='img/clog_area'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
+        plt.close('all')
 
         #Clogging data file: frazil volume on the grid
-        fig, ax = plt.subplots(figsize=(10,5))
+        fig, ax = plt.subplots(figsize=(10,3))
         ax.plot(clog_data[:,0],clog_data[:,7])
         ax.set_xlabel('Time (s)')
-        ax.set_ylabel('Frazil volume on the grid (m$^3$)')
+        ax.set_ylabel('Frazil volume (m$^3$)')
         fig_name='img/clog_volume'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
+        plt.close('all')
 
         #Location of the section
         x=[]
         y=[]
         section = ice_cas.get('CLOGGED SECTIONS')
         bottom = res.get_data_value('BOTTOM', 0)
-        fig, ax = plt.subplots(1, 1, figsize=(10, 5))
+        fig, ax = plt.subplots(1, 1, figsize=(10, 3))
         x.append(res.meshx[section[0]-1])
         x.append(res.meshx[section[1]-1])
         y.append(res.meshy[section[0]-1])
@@ -184,23 +187,25 @@ class VnvStudy(AbstractVnvStudy):
         fig_name='img/sec'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
+        plt.close('all')
 
         #Clogging data file: avaliable area for the flow over a section
         clog_data = np.loadtxt(clog_file_sec, delimiter=" ", comments='#',skiprows=5)
-        fig, ax = plt.subplots(figsize=(10,5))
+        fig, ax = plt.subplots(figsize=(10,3))
         ax.plot(clog_data[:,0],clog_data[:,12])
         ax.set_xlabel('Time (s)')
-        ax.set_ylabel('Avaliable area for the rack (m$^2$)')
+        ax.set_ylabel('Avaliable area (m$^2$)')
         fig_name='img/clog_area_sec'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
+        plt.close('all')
 
         #Clogging data file: frazil volume on the grid over a section
-        fig, ax = plt.subplots(figsize=(10,5))
+        fig, ax = plt.subplots(figsize=(10,3))
         ax.plot(clog_data[:,0],clog_data[:,15])
         ax.set_xlabel('Time (s)')
-        ax.set_ylabel('Frazil volume on the grid (m$^3$)')
+        ax.set_ylabel('Frazil volume (m$^3$)')
         fig_name='img/clog_volume_sec'
         print(" "*8+"~> Plotting {}".format(fig_name))
         plt.savefig(fig_name)
-
+        plt.close('all')

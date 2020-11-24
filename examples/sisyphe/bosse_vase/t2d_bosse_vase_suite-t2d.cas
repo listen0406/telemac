@@ -82,7 +82,7 @@ TIDAL FLATS                             = NO
 /
 MASS-BALANCE                        = YES
 MASS-LUMPING ON H                   = 1.
-TREATMENT OF NEGATIVE DEPTHS        = 2
+/TREATMENT OF NEGATIVE DEPTHS        = 2
 FREE SURFACE GRADIENT COMPATIBILITY = 0.9
 CONTINUITY CORRECTION               = YES
 TYPE OF ADVECTION                   = 1;5

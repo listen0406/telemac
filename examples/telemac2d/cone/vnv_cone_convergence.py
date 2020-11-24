@@ -186,8 +186,7 @@ class VnvStudy(AbstractVnvStudy):
 
                     # Mass matrix at final time
                     name = res_labels[j].lower()
-                    massm_file = path.join(
-                        self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                    massm_file = self.get_study_file(name+':T2DRFO')
                     massm = np.genfromtxt(massm_file)
 
                     # Loop over timesteps for time integral computation
@@ -324,8 +323,7 @@ class VnvStudy(AbstractVnvStudy):
                     name = res_labels[j].lower()
 
                     # Mass matrix at final time
-                    massm_file = path.join(
-                        self.get_vnv_working_dir(name),'mass_matrix_tf.txt')
+                    massm_file = self.get_study_file(name+':T2DRFO')
                     massm = np.genfromtxt(massm_file)
 
                     # Compute diff
@@ -388,8 +386,8 @@ class VnvStudy(AbstractVnvStudy):
                     name_fine = res_labels[-1].lower()
 
                     # Mass matrix of fine mesh
-                    massm_file = path.join(
-                        self.get_vnv_working_dir(name_fine),'mass_matrix_tf.txt')
+                    
+                    massm_file = self.get_study_file(name_fine+':T2DRFO')
                     massm = np.genfromtxt(massm_file)
 
                     # Interpolation on fine mesh

@@ -74,7 +74,7 @@
         km_is_temporary = .TRUE.                        !> because it F%km was not used before 
         ALLOCATE( F(n)%km( nFieldNodes ), stat=status)
         F(n)%km(:) = -1234.5D0   ! value must be -1234.5
-        CALL Set_by_Profiles_Values_for( "--", "km", F(n), A )
+        CALL Set_by_Profiles_Values_for( "--", "km", F(n) )
       ENDIF
 !
       DO i=1, nFieldNodes

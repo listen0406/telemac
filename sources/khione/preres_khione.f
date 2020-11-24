@@ -22,6 +22,7 @@
       USE DECLARATIONS_KHIONE
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_KHIONE, EX_PRERES_KHIONE => PRERES_KHIONE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

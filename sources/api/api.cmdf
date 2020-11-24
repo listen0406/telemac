@@ -618,7 +618,6 @@ files: bief_def.f
   derive.f
   derlag.f
   diffcl.f
-  anti_dirac.f
   inclu2.f
   cvtrvf_nerd_2.f
   maskbd.f
@@ -853,6 +852,7 @@ files: interface_hermes.f
 [khione]
 path: <root>|sources|khione
 files: declarations_khione.f
+  interface_khione.f
   nametrac_khione.f
   yasmi_khione.f
   border_icover.f
@@ -1255,12 +1255,12 @@ files: friction_def.f
   marast.f
   zslope.f
   runoff_scs_cn.f
+  user_rain.f
   user_vusce.f
   vusce.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  user_rain.f
   prosou_fv.f
   smagor.f
   spalallcl.f

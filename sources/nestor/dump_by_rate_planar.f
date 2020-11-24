@@ -71,7 +71,7 @@
         ALLOCATE( F(n)%km( F(n)%nNodes )  , stat=status)
         F(n)%km(:) = -1234.5D0
 !
-        CALL Set_by_Profiles_Values_for( "refZ", "km", F(n), A )  !> the result is F%refZ(:) and F%km(:)
+        CALL Set_by_Profiles_Values_for( "refZ", "km", F(n) )     !> the result is F%refZ(:) and F%km(:)
 !
         IF(      A%ReferenceLevel(1:8) == 'WATERLVL')  THEN       !> overwrite F%refZ(:)
           CALL Set_RefLevel_by_Waterlevel( F(n), A, m)
@@ -213,8 +213,9 @@
             IF( ParallelComputing )  nodeIndex = KNOLG( nodeIndex ) !> global index of mesh index
             WRITE(6,9119)    !> Write the action concerning data of this node to the log-file
      &      'XdumX', A%TimeStart, time
-     &      , F(n)%NodeArea(i) * F(n)%dz_Tot(i)                     !> total dumped volume of this node
-     &      , nodeIndex, F(n)%km(i),F(n)%X(i),F(n)%Y(i),F(n)%Name, m
+     &      ,F(n)%dz_Tot(i)                      !> total dz of this node
+     &      ,F(n)%NodeArea(i) * F(n)%dz_Tot(i)   !> total dumped volume of this node
+     &      ,nodeIndex, F(n)%km(i),F(n)%X(i),F(n)%Y(i),F(n)%Name, m
           ENDDO
           F(n)%nNodeToDump   = 0
           F(n)%NodeToDump(:) = .FALSE.

@@ -1890,13 +1890,11 @@ NIVEAU = 1
 AIDE =
 'Couple de coefficients de calage pour la fonction de vent
 dans les modeles d echanges eau-atmosphere.
-Leurs valeurs tres proches valent environ 0.0025.
-Seulement pour le THERMIC en 2D.'
+Leurs valeurs tres proches valent environ 0.0025.'
 AIDE1 =
 'Couple of calibration coefficients for the wind function
 of the atmosphere-water exchange models.
-Their close values are around 0.0025.
-Only for THERMIC in 2D.'
+Their close values are around 0.0025.'
 /
 NOM = 'MODELE D''ECHANGES EAU-ATMOSPHERE'
 NOM1 = 'ATMOSPHERE-WATER EXCHANGE MODEL'
@@ -2147,7 +2145,7 @@ RUBRIQUE =
 'PARAMETRES QE';'DEGRADATION';''
 RUBRIQUE1 =
 'WAQ PARAMETERS';'DEGRADATION';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Coefficient 1 de la loi de decroissance des traceurs. Voir aussi la
 correspondance avec \telkey{NOMS DES TRACEURS} et l''aide du mot cle

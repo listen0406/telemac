@@ -146,8 +146,10 @@ have been used (keyword DIFFUSION OF VELOCITY prescribed to NO).
 
 \telemac{2D} is run forward in time until a steady state flow is obtained.
 Several numerical schemes are tested.
-The parameters specific to each case are summed up in the Table~\ref{tab:bump:cases}.
+The parameters specific to each case are summed up in the Tables
+\ref{tab:bump:subcases}, \ref{tab:bump:cricases}, \ref{tab:bump:transcases}.
 
+\subsubsection{Sub-critical flow}
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|}
@@ -165,8 +167,50 @@ The parameters specific to each case are summed up in the Table~\ref{tab:bump:ca
       \hline
     \end{tabular}
   }
-  \caption{List of the simulation parameters used for the cases tested in the bump example.}
-  \label{tab:bump:cases}
+  \caption{List of the simulation parameters used for the cases tested in the sub-critical bump example.}
+  \label{tab:bump:subcases}
+\end{table}
+\subsubsection{Critical flow}
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline Case & Name & Equations & Advection scheme for velocities & Time-step / Desired Courant number \\
+      \hline 1 & CHAR & Wave Eq. FE & Characteristics & 0.01~s / - \\
+      \hline 2 & N    & Wave Eq. FE & N-scheme & 0.01~s / - \\
+      \hline 3 & PSI  & Wave Eq. FE & PSI scheme & 0.01~s / - \\
+      \hline 4 & LIPS & Wave Eq. FE & PSI LIPS scheme & 0.01~s / - \\
+      \hline 5 & NERD & Wave Eq. FE & Edge based N-scheme & 0.005~s / - \\
+      \hline 6 & ERIA & Wave Eq. FE & ERIA scheme & 0.005~s / - \\
+      \hline 7 & ROE  & Saint-Venant FV & ROE order 1 & - /0.9 \\
+      \hline 8 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.9 \\
+      \hline 9 & KIN2 & Saint-Venant FV & Kinetic order 2 & - /0.9 \\
+      \hline 10 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.9 \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of the simulation parameters used for the cases tested in the critical bump example.}
+  \label{tab:bump:cricases}
+\end{table}
+\subsubsection{Trans-critical flow}
+\begin{table}[H]
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|}
+      \hline Case & Name & Equations & Advection scheme for velocities & Time-step / Desired Courant number \\
+      \hline 1 & CHAR & Wave Eq. FE & Characteristics & 0.8~s / - \\
+      \hline 2 & N    & Wave Eq. FE & N-scheme & 0.7~s / - \\
+      \hline 3 & PSI  & Wave Eq. FE & PSI scheme & 0.7~s / - \\
+      \hline 4 & LIPS & Wave Eq. FE & PSI LIPS scheme & 0.7~s / - \\
+      \hline 5 & NERD & Wave Eq. FE & Edge based N-scheme & 0.7~s / - \\
+      \hline 6 & ERIA & Wave Eq. FE & ERIA scheme & 0.7~s / - \\
+      \hline 7 & ROE  & Saint-Venant FV & ROE order 1 & - /0.9 \\
+      \hline 8 & KIN1 & Saint-Venant FV & Kinetic order 1 & - /0.9 \\
+      \hline 9 & KIN2 & Saint-Venant FV & Kinetic order 2 & - /0.9 \\
+      \hline 10 & HLLC & Saint-Venant FV & HLLC order 1 & - /0.9 \\
+      \hline
+    \end{tabular}
+  }
+  \caption{List of the simulation parameters used for the cases tested in the trans-critical bump example.}
+  \label{tab:bump:transcases}
 \end{table}
 
 \section{Results}

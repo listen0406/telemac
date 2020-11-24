@@ -27,26 +27,26 @@ class Bottom():
     def __init__(self, bottom_function, x, xb=10.):
         self.function = bottom_function
 
-        if isinstance(x, list) or isinstance(x, np.ndarray):
+        if isinstance(x, (list, np.ndarray)):
             self.zb = np.empty(len(x))
-            for i in range(len(x)):
-                self.zb[i] = self.compute_bottom(x[i])
+            for i, x_i in enumerate(x):
+                self.zb[i] = self.compute_bottom(x_i)
         else:
             self.zb = self.compute_bottom(x)
 
     def compute_bottom(self, x):
+
         if self.function == 'parabolic':
             return self.parabolic(x)
-        elif self.function == 'exponential':
+        if self.function == 'exponential':
             return self.exponential(x)
-        else:
-            raise ValueError("Unknown bottom_function")
+
+        raise ValueError("Unknown bottom_function")
 
     def parabolic(self, x, xb=10.):
         if 8. < x < 12.:
             return 0.2 - 0.05*(x - xb)**2
-        else:
-            return 0.
+        return 0.
 
     def exponential(self, x, xb=10.):
         return 0.25*np.exp(-0.5*(x - xb)**2)
@@ -133,7 +133,7 @@ class BumpAnalyticSol():
         h1d = np.empty(self.N, dtype='d')
 
         while i >= 0:
-            while supercritical == False:
+            while supercritical is False:
                 j = np.argmax(self.zb)
                 if self.x[i] > self.x[j]:
                     polyd3_coef(coeff, self.zb[i], self.q0, self.hl, 0.)
@@ -144,7 +144,7 @@ class BumpAnalyticSol():
                 i = i - 1
                 if i < 0: break
 
-            if supercritical == True:
+            if supercritical is True:
                 ic = np.argmax(self.zb)
                 while hjump == False:
                     polyd3_coef(coeff, self.zb[i], self.q0, self.hc, self.zm)
@@ -184,12 +184,9 @@ class BumpAnalyticSol():
                     # Transition:
                     self.H[i] = self.hc
 
-    def savetxt(self, path=''):
-        np.savetxt(path + '/ANALYTIC_SOL.txt',\
+    def savetxt(self, file_name='ANALYTIC_SOL.txt'):
+        np.savetxt(file_name,\
             np.c_[self.x, self.H, self.U, self.E, self.F])
-
-    def cleantxt(self, path=''):
-        os.system("rm {}".format(path + '/ANALYTIC_SOL.txt'))
 
 #------------------------
 # FUNCTIONS:

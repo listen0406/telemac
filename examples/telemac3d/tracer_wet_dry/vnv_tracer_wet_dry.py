@@ -257,7 +257,7 @@ class VnvStudy(AbstractVnvStudy):
            fig.tight_layout()
            print(" "*8+"~> Plotting "+figName)
            plt.savefig(figName, format='png', dpi=400)
-           plt.clf()
+           plt.close('all')
 
 
         vnv_1_tracer = path.join(self.get_vnv_working_dir('vnv_1'), 'tracer.txt')
@@ -419,7 +419,7 @@ class VnvStudy(AbstractVnvStudy):
             fig.tight_layout()
             print(" "*8+"~> Plotting "+figName)
             plt.savefig(figName,format='png',dpi=400)
-            plt.clf()
+            plt.close('all')
 
         #TODO: Check the division by zeor
         VolTime([vnv_1_t3drfo, vnv_3_t3drfo, vnv_5_t3drfo],
@@ -574,6 +574,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'BOTTOM',
                 res_vnv_1_t3dgeo,
+                legend_labels="bottom",
                 poly=[[0., 50.], [2000., 50.]],
                 fig_size=(10, 10),
                 fig_name='img/bathymetry1D')
@@ -605,7 +606,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/offshoreH'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         # Plotting velocity u for all schemes for point (0., 50.)
         points = [[0., 50.]]
@@ -633,7 +634,7 @@ class VnvStudy(AbstractVnvStudy):
         fig_name = 'img/offshoreU'
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
-        plt.clf()
+        plt.close('all')
 
         for record, record_val in [(1, 300), (6, 1800), (18, 5400), (48, 14400), (111, 33300)]:
 

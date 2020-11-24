@@ -629,7 +629,7 @@ def plot_spe(res, point, record=-1, time=None, fig_name=''):
     else:
         plt.show()
 
-    plt.close(fig)
+    plt.close('all')
 
 
 def plot_spe_freq(res, points=None, record=-1, time=None, fig_name=''):
@@ -665,7 +665,7 @@ def plot_spe_freq(res, points=None, record=-1, time=None, fig_name=''):
     else:
         plt.show()
 
-    plt.close(fig)
+    plt.close('all')
 
 
 def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
@@ -703,7 +703,7 @@ def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
     else:
         plt.show()
 
-    plt.close(fig)
+    plt.close('all')
 
 def plot_poly(polys):
     """

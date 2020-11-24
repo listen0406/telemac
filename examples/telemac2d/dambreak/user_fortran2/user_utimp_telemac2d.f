@@ -182,15 +182,8 @@
 !
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=FID,FILE='../energy_balance.txt')
-          ELSE
-            OPEN(UNIT=FID,FILE='../energy_balance.txt',
-     &           POSITION='append')
-          ENDIF
+          FID = T2D_FILES(T2DRF1)%LU
           WRITE(FID,1004) AT, ECTOT, EPTOT, ETOT
-          CLOSE(FID)
         ENDIF
       ENDIF
 !
@@ -202,17 +195,10 @@
 !
       IF(MOD(LT,CUSTOM_LEOPRD).EQ.0) THEN
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=FID,FILE='../mass_balance.txt')
-          ELSE
-            OPEN(UNIT=FID,FILE='../mass_balance.txt',
-     &           POSITION='append')
-          ENDIF
+          FID = T2D_FILES(T2DRF2)%LU          
 !         WRITE CURRENT MASS AND MASS BALANCE
           MASSBALANCE = MASSE0+MASSET+MASENT-MASSE2
           WRITE(FID,*) AT, MASSE2, MASSBALANCE
-          CLOSE(FID)
         ENDIF
       ENDIF
 !
@@ -238,12 +224,10 @@
 !     WRITE MASS AT FINAL TIME
       IF(LT.EQ.NIT) THEN
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          OPEN(UNIT=FID,FILE='../mass_matrix_tf.txt')
+          FID = T2D_FILES(T2DRF3)%LU
           DO I=1,MESH%NPOIN
             WRITE(FID,*) MASSM%R(I)
           ENDDO
-          CLOSE(FID)
         ENDIF
       ENDIF
 !
@@ -345,51 +329,28 @@
 !
 !       WRITE LINF ERRORS
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=FID,FILE='../error_Linf.txt')
-          ELSE
-            OPEN(UNIT=FID,FILE='../error_Linf.txt',
-     &           POSITION='append')
-          ENDIF
+          FID = T2D_FILES(T2DRF4)%LU
 !         WRITE LINF ERRORS
           WRITE(FID,1005) AT, ERRLINF_H, ERRLINF_U, ERRLINF_V,
      &                     ERRLINF_HU, ERRLINF_HV
-          CLOSE(FID)
         ENDIF
 !
 !
 !       WRITE L1 ERRORS
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=FID,FILE='../error_L1.txt')
-          ELSE
-            OPEN(UNIT=FID,FILE='../error_L1.txt',
-     &           POSITION='append')
-          ENDIF
-!         WRITE LINF ERRORS
+          FID = T2D_FILES(T2DRF5)%LU
           WRITE(FID,1005) AT, ERRL1_H, ERRL1_U, ERRL1_V,
      &                     ERRL1_HU, ERRL1_HV
-          CLOSE(FID)
         ENDIF
 !
 !
 !       WRITE L2 ERRORS
 !       IF PARALLEL ONLY WRITE WITH FIRST NODE
         IF(IPID.EQ.0) THEN
-          CALL GET_FREE_ID(FID)
-          IF(LT.EQ.0) THEN
-            OPEN(UNIT=FID,FILE='../error_L2.txt')
-          ELSE
-            OPEN(UNIT=FID,FILE='../error_L2.txt',
-     &           POSITION='append')
-          ENDIF
-!         WRITE LINF ERRORS
+          FID = T2D_FILES(T2DRF6)%LU
           WRITE(FID,1005) AT, ERRL2_H, ERRL2_U, ERRL2_V,
      &                     ERRL2_HU, ERRL2_HV
-          CLOSE(FID)
         ENDIF
 !
 !

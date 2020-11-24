@@ -615,12 +615,8 @@
       ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN
 !
         CALL OS( 'X=Y     ' , X=F, Y=FN)
-        IF(DIFT) THEN
-          CALL MATVEC( 'X=AY    ',SM,AM1,F,C,MESH)
-        ELSE
-          CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
-          CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
-        ENDIF
+        CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
+        CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
 !
 !-----------------------------------------------------------------------
 !

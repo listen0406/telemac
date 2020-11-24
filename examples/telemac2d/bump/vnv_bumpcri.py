@@ -2,6 +2,7 @@
 """
 Validation script for bumpcri
 """
+from os import path, remove
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -27,11 +28,17 @@ class VnvStudy(AbstractVnvStudy):
         self.sol = BumpAnalyticSol(\
             flow='cri', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
+        self.sol_file = "ANALYTIC_SOL_BUMPCRI.txt"
         self.sol()
+        if path.exists(self.sol_file):
+            remove(self.sol_file)
+
+        self.sol.savetxt(self.sol_file)
 
     def set_bumpcri_values(self, cas):
         cas.set('BOUNDARY CONDITIONS FILE', "geo_bump_tor.cli", convert=True)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
+        cas.set('FORMATTED DATA FILE 1', self.sol_file)
         cas.remove('PRESCRIBED ELEVATIONS')
 
     def _pre(self):
@@ -106,6 +113,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
         cas.set('MASS-LUMPING ON H', 1.)
         cas.set('SUPG OPTION', [2, 0])
+        cas.set('TIME STEP', 0.005)
         self.add_study('nerd_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
         # NERD parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
@@ -117,14 +125,13 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_bump_FE.cas', get_dico('telemac2d'))
         self.set_bumpcri_values(cas)
         cas.set('TYPE OF ADVECTION', [15, 5])
-        # default value until V8P1 kept for non regression 
-        cas.set('MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES', 10)
         cas.set('TREATMENT OF THE LINEAR SYSTEM', 2)
         cas.set('TREATMENT OF NEGATIVE DEPTHS', 3)
         cas.set('TIDAL FLATS', True)
         cas.set('OPTION FOR THE TREATMENT OF TIDAL FLATS', 1)
         cas.set('MASS-LUMPING ON H', 1.)
         cas.set('SUPG OPTION', [2, 0])
+        cas.set('TIME STEP', 0.005)
         self.add_study('eria_seq', 'telemac2d', 't2d_bump_FE.cas', cas=cas)
         # ERIA parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
@@ -165,11 +172,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('hllc_par', 'telemac2d', 't2d_bump_FV_par.cas', cas=cas)
         del cas
 
-        #======================================================================
-        # Copy of analytic solution in studies for initialization
-        for name, study in self.studies.items():
-            self.sol.savetxt(path=self.get_vnv_working_dir(name))
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -206,9 +208,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        import numpy as np
         from scipy.interpolate import interp1d
-        from os import path
         from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d, \
                 vnv_plotbar, vnv_plotbar_cpu_times
         from vvytel.vnv_tools import compute_norm, compute_diff
@@ -389,8 +389,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
-                massm_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                massm_file = self.get_study_file(name+':T2DRFO')
                 massm = np.genfromtxt(massm_file)
 
                 # Projection of analytic sol on mesh

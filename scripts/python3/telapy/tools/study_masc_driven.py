@@ -1318,7 +1318,7 @@ class MascaretStudy():
         fig.tight_layout()
         fig.savefig(os.path.join(self.paths['figures'], output + '.pdf'),
                     transparent=True, bbox_inches='tight')
-        plt.close(fig)
+        plt.close('all')
 
     def save(self, out_name=None, out_idx=0):
         np.savetxt(os.path.join(self.paths['output'],
@@ -1379,7 +1379,7 @@ class MascaretStudy():
         plt.title(title)
         plt.savefig(os.path.join(self.paths['figures'], output + '.pdf'),
                     transparent=True, bbox_inches='tight')
-        plt.close()
+        plt.close('all')
 
     def plot_misc(self, plotlist, coords=None, color=None, labels=None,
                   xlabel='', ylabel='', name='plot', axis2=None, color2='g',
@@ -1432,7 +1432,7 @@ class MascaretStudy():
 
         plt.savefig(os.path.join(self.paths['figures'], '{}.pdf'.format(name)),
                     format='pdf', transparent=True, bbox_inches='tight')
-        plt.close()
+        plt.close('all')
 
     def get_info_init_file(self):
         """ Get information fromp the header of the initialization file.

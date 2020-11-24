@@ -44,7 +44,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER J,NRFO,INUM(14)
+      INTEGER J,NRFO,INUM(14), FID
 !
       DOUBLE PRECISION XMES(14),YMES(14),HAUT(14),ARR_TIME(3),FON(14)
 !
@@ -183,7 +183,6 @@
 
       IF(LT.EQ.NIT) THEN
 !     MASS FILE
-        OPEN(UNIT=561456,FILE="../mass.txt")
         !MASS MATRIX CALCULATION
         DO I=1,MESH2D%NPOIN
           MESH2D%M%D%R(I)=0.D0
@@ -205,10 +204,12 @@
           MESH2D%M%D%R(I2)=MESH2D%M%D%R(I2)+DETM
           MESH2D%M%D%R(I3)=MESH2D%M%D%R(I3)+DETM
         ENDDO
-        DO I=1,MESH2D%NPOIN
-          WRITE(561456,*) MESH2D%M%D%R(I)
-        ENDDO
-        CLOSE(561456)
+        IF(NCSIZE.LE.1) THEN
+          FID = T3D_FILES(T3DRF1)%LU
+          DO I=1,MESH2D%NPOIN
+            WRITE(FID,*) MESH2D%M%D%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 !
  1001 FORMAT((A,I3,A,F6.2,A))

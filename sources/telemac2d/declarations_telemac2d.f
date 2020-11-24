@@ -771,7 +771,7 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 53
+      INTEGER, PARAMETER :: MAXLU_T2D = 59
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -815,7 +815,7 @@
 !
 !     FORMATTED RESULTS FILE NUMBER
 !
-      INTEGER T2DRFO
+      INTEGER T2DRFO, T2DRF1, T2DRF2, T2DRF3, T2DRF4, T2DRF5, T2DRF6
 !
 !     REFERENCE FILE NUMBER
 !
@@ -1702,7 +1702,7 @@
 !
 !     COEFFICIENT FOR DIFFUSION OF TRACERS
 !
-      DOUBLE PRECISION, ALLOCATABLE :: DIFNU(:) 
+      DOUBLE PRECISION, ALLOCATABLE :: DIFNU(:)
 !
 !     IMPLICITATION FOR TRACERS
 !
@@ -2620,6 +2620,12 @@
       LOGICAL :: PROSOU_FV_DEJALU = .FALSE.
 !
       ! telemac2d.F
+      DOUBLE PRECISION KMAX
+      DOUBLE PRECISION EMAX,SIGMAE,SIGMAK,C1
+      ! YAFLULIM: If yes, flulim will be applied to segment fluxes when
+      ! calling cvdftr
+      ! YAFLODEL If yes, flodel has been computed
+      LOGICAL :: YAFLULIM, YAFLULIMEBE, YAFLODEL
       INTEGER LEOPRD_CHARR
       INTEGER REF_T2D
       INTEGER TROUVE(MAXVAR+10)

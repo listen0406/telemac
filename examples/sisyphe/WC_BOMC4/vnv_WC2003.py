@@ -81,4 +81,26 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from data_manip.extraction.telemac_file import TelemacFile
+        import numpy as np
+        # Code from mean_shear_velocity_WC_5CL.py
+        res = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
 
+        qs = res.get_data_value("FRICTION VEL.", -1)
+
+        print("Averaged shear velocity = {} [m/s]".format(np.mean(qs)))
+
+        # Code from mean_qb_WC_5CL.py
+        nsicla = 5
+
+        res = TelemacFile(self.get_study_file('vnv_1:SISRES'))
+        qs = res.get_data_value("QS BEDLOAD", -1)
+        mean_qs = np.mean(qs)
+        print("qb tot = {} [m2/s]".format(mean_qs))
+
+        for i in range(1, nsicla+1):
+            var_name = "QS CLASS {}".format(i)
+            qs_lin = res.get_data_value(var_name, -1)
+            mean_qs_lin = np.mean(qs_lin)
+            print("qb, CLASS {} = {} [m2/s]".format(i, mean_qs_lin))
+            mean_qs += mean_qs_lin

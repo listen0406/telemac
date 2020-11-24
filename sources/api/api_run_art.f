@@ -90,17 +90,17 @@
 !
         CALL BIEF_INIT(PATH,NCAR,INIT)
 !
-!     INITIAL TIME FOR COMPUTATION DURATION
+!       INITIAL TIME FOR COMPUTATION DURATION
 !
         CALL DATE_AND_TIME(VALUES=TDEB)
 !
-!     PRINTS BANNER TO LISTING
+!       PRINTS BANNER TO LISTING
 !
-      CALL PRINT_HEADER(CODE1,'                        ')
+        CALL PRINT_HEADER(CODE1,'                        ')
 !
 !-----------------------------------------------------------------------
 !
-!     READS THE STEERING FILE
+!       READS THE STEERING FILE
         CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !-----------------------------------------------------------------------

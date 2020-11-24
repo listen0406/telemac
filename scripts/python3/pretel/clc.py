@@ -221,6 +221,8 @@ def plot_clc(clc_struct, corresp, fig_name=None, xmin=None, xmax=None, \
     else:
         plt.show()
 
+    plt.close('all')
+
 def set_friction_clc_on_mesh(meshx, meshy, clc_struct, corresp):
     """
     Compute friction for each point of mesh_file according to clc into file

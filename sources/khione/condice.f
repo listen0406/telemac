@@ -23,6 +23,7 @@
       USE FREEZEUP_KHIONE, ONLY : MELTING_POINT
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_KHIONE, EX_CONDICE => CONDICE
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -58,8 +59,10 @@
       CALL OS('X=C     ', X=PHIP, C=0.D0 )
 !     PHIW: HEAT TRANSFER BETWEEN WATER AND ICE
       CALL OS('X=C     ', X=PHIW, C=0.D0 )
-!     SUMPH: NET SUM OF ALL THERMAL FLUXES
+!     SUMPH: NET SUM OF ALL THERMAL FLUXES (WATER SURFACE)
       CALL OS('X=C     ', X=SUMPH, C=0.D0 )
+!     SUMPH: NET SUM OF ALL THERMAL FLUXES (ICE COVER)
+      CALL OS('X=C     ', X=SUMPH_ICE, C=0.D0 )
 !
 !-----------------------------------------------------------------------
 !

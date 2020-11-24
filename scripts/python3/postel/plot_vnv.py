@@ -2,6 +2,9 @@
 """
 Contains plot functions wrappers for vnv
 """
+import numpy as np
+import matplotlib.pyplot as plt
+
 from data_manip.extraction.telemac_file import linspace_poly
 from data_manip.computation.polyline_integrals import compute_segments_tangents
 from data_manip.computation.triangulation import triangulation_from_data
@@ -13,8 +16,6 @@ from postel.plot2d import \
 from postel.plot3d import plot3d_scalar_map
 from postel.deco_vnv import decoVNV, decoVNV_bar, decoVNV_1d, decoVNV_markers
 from utils.exceptions import TelemacException
-import numpy as np
-import matplotlib.pyplot as plt
 
 # _____             ________________________________________________
 # ____/ BAR PLOTS  /_______________________________________________/
@@ -45,21 +46,21 @@ def get_data(res, var_name, record,
         scalar = res.get_data_on_horizontal_slice(var_name, record, zslice)
         return res.tri, scalar
 
-    elif poly is not None and zslice is None:
+    if poly is not None and zslice is None:
         # Get data on vertical slice plane (from polyline)
         namez = res.varnames[0]
         if poly_number is None:
             poly_number = res.discretize_polyline(poly)
         _, abs_curv, values_z = \
             res.get_data_on_vertical_plane(
-                           namez, record, poly, poly_number)
+                namez, record, poly, poly_number)
         _, _, scalar = \
             res.get_data_on_vertical_plane(
-                           var_name, record, poly, poly_number)
+                var_name, record, poly, poly_number)
         mesh = triangulation_from_data(abs_curv, values_z)
         return mesh, scalar.flatten()
 
-    elif poly is None and zslice is None:
+    if poly is None and zslice is None:
         if ndim == 3:
             # Get data on plane (3D)
             scalar = res.get_data_on_horizontal_plane(var_name, record, plane)
@@ -69,22 +70,21 @@ def get_data(res, var_name, record,
             scalar = res.get_data_value(var_name, record)
         return res.tri, scalar
 
-    else:
-        raise TelemacException("Cannot extract from both horizontal and " +
-                               "vertical slice planes")
+    raise TelemacException("Cannot extract from both horizontal and " +
+                           "vertical slice planes")
 
 
 def vnv_plotbar(
-         data, fig_size=None,
-         fig_name='', fig_title=None,
-         x_labels='', y_label='', ylim=None,
-         legend_labels=None, split_bars=True,
-         bar_width=.75,
-         y_scale='linear',
-         annotate=False,
-         annotate_format='e',
-         annotate_threshold=None,
-         **kwargs):
+        data, fig_size=None,
+        fig_name='', fig_title=None,
+        x_labels='', y_label='', ylim=None,
+        legend_labels=None, split_bars=True,
+        bar_width=.75,
+        y_scale='linear',
+        annotate=False,
+        annotate_format='e',
+        annotate_threshold=None,
+        **kwargs):
     """
     Plot data with bars
 
@@ -169,9 +169,9 @@ def vnv_plotbar(
         ax.set_ylim(ylim[0], ylim[1])
 
     # labels
-    if y_label is not '':
+    if y_label != '':
         plt.ylabel(y_label)
-    if x_labels is not '':
+    if x_labels != '':
         plt.xticks(pos, x_labels)
     if legend_labels is not None:
         plt.legend((barps), legend_labels)
@@ -187,14 +187,14 @@ def vnv_plotbar(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 
 def vnv_plotbar_cpu_times(
-         action_time, fig_size=None,
-         fig_name='',
-         **kwargs):
+        action_time, fig_size=None,
+        fig_name='',
+        **kwargs):
     """
     Plot CPU times of cases run in vnv_study
 
@@ -253,7 +253,7 @@ def vnv_plotbar_cpu_times(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 # _____            _________________________________________________
@@ -354,7 +354,7 @@ def vnv_plot1d(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 
@@ -495,7 +495,7 @@ def vnv_plot1d_history(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 
@@ -600,7 +600,7 @@ def vnv_plot1d_polylines(
     if plot_bottom:
         if 'BOTTOM' in res0.varnames:
             _, abs_curv, bot_polylines = res0.get_timeseries_on_polyline(
-               'BOTTOM', poly, poly_number)
+                'BOTTOM', poly, poly_number)
         elif 'FOND' in res0.varnames:
             _, abs_curv, bot_polylines = res0.get_timeseries_on_polyline(
                 'FOND', poly, poly_number)
@@ -653,7 +653,7 @@ def vnv_plot1d_polylines(
                 ax.plot(abs_curv*x_factor, char_polylines[:, record]*y_factor,
                         label=legend_labels[idx], **kwargs)
 
-    elif isinstance(record, list) or isinstance(record, range):
+    elif isinstance(record, (list, range)):
         for idx, rec in enumerate(record):
             _, abs_curv, char_polylines = res.get_timeseries_on_polyline(
                 var_name, poly, poly_number)
@@ -688,23 +688,23 @@ def vnv_plot1d_polylines(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 
 def vnv_plot1d_convergence(
-         abscissa, data, fig_size=None,
-         fig_name='', fig_title=None, legend_labels=None,
-         x_label='', y_label='',
-         x_scale='log', y_scale='log',
-         y_relative=True, x_relative=True,
-         markers=True,
-         fancy_grid=True,
-         plot_firstorder_slope=True,
-         plot_secondorder_slope=True,
-         reference_data=None,
-         reference_labels=None,
-         reference_colors=None):
+        abscissa, data, fig_size=None,
+        fig_name='', fig_title=None, legend_labels=None,
+        x_label='', y_label='',
+        x_scale='log', y_scale='log',
+        y_relative=True, x_relative=True,
+        markers=True,
+        fancy_grid=True,
+        plot_firstorder_slope=True,
+        plot_secondorder_slope=True,
+        reference_data=None,
+        reference_labels=None,
+        reference_colors=None):
     """
     Plot 1d of errors vs mesh refinment
 
@@ -795,9 +795,9 @@ def vnv_plot1d_convergence(
     plt.yscale(y_scale)
 
     # labels
-    if y_label is not '':
+    if y_label != '':
         plt.ylabel(y_label)
-    if x_label is not '':
+    if x_label != '':
         plt.xlabel(x_label)
     if legend_labels is not None:
         plt.legend()
@@ -812,7 +812,7 @@ def vnv_plot1d_convergence(
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 # _____            _________________________________________________
@@ -927,8 +927,8 @@ def vnv_plot2d(
     # TODO: add grid compatibility
 
     # Set default var type if var_name is VELOCITY:
-    if (var_name == 'VELOCITY' or var_name == 'VITESSE') \
-            and var_type is 'scalar':
+    if (var_name in ['VELOCITY', 'VITESSE']) \
+       and var_type == 'scalar':
         var_type = 'vector'
 
     # default variables
@@ -947,7 +947,7 @@ def vnv_plot2d(
             mesh, scalar = get_data(res, var_name, record, zslice,
                                     poly, poly_number, plane)
 
-        elif var_type == 'vector' or var_type == 'vector_2d':
+        elif var_type in ['vector', 'vector_2d']:
             if var_name+' U' in res.varnames and var_name+' V' in res.varnames:
                 vectx_name = var_name+' U'
                 vecty_name = var_name+' V'
@@ -957,7 +957,7 @@ def vnv_plot2d(
                 vecty_name = var_name+' Y'
             else:
                 raise TelemacException(
-                        "Vector components not found in result file")
+                    "Vector components not found in result file")
 
             mesh, vectx = get_data(res, vectx_name, record, zslice,
                                    poly, poly_number, plane)
@@ -981,7 +981,7 @@ def vnv_plot2d(
                 vectz_name = var_name+' Z'
             else:
                 raise TelemacException(
-                        "Vector components not found in result file")
+                    "Vector components not found in result file")
 
             mesh, vectx = get_data(res, vectx_name, record, zslice,
                                    poly, poly_number, plane)
@@ -1266,7 +1266,7 @@ def vnv_plot2d(
         mesh.set_mask(None)
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()
 
 # _____            _________________________________________________
@@ -1280,8 +1280,7 @@ def vnv_plot3d(varname, res, record=-1, time=None,
                xlim=None, ylim=None, zlim=None,
                x_label='x (m)', y_label='y (m)', z_label='z (m)',
                cmap_name='jet', cbar=True, annotate_time=False,
-               cbar_ticks=None, cbar_properties=None,
-               cbar_ax=None, cbar_cax=None,
+               cbar_ticks=None,
                cbar_label=None, **kwargs):
     """
     Plot a scalar map using values as z coordinates
@@ -1308,11 +1307,6 @@ def vnv_plot3d(varname, res, record=-1, time=None,
     @param cbar (bool) trigger for colorbar plot
     @param annotate_time (bool) Set time as title
     @param cbar_ticks (list) list of values where to show color bar ticks
-    @param cbar_ax (Axes) Parent axes from which space for a new colorbar
-    axes will be stolen. If a list of axes is given they will all be resized
-    to make room for the colorbar axes.
-    @param cbar_cax (Axes) Axes into which the colorbar will be drawn.
-    @param cbar_properties (dict) list additional properties of the colorbar
     @param cbar_label (str) name to show on scalar colorbar
     @param kwargs (dict) Argument given to the scalar_map
 
@@ -1368,5 +1362,5 @@ def vnv_plot3d(varname, res, record=-1, time=None,
         plt.show()
 
     # Close figure:
-    fig.clf()
+    plt.clf()
     plt.close()

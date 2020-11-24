@@ -79,16 +79,16 @@ In order to balance the slope and the discharge through the flume, a Manning fri
 Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
 the expression of the frazil thermal growth source term i.e. $S_{GM}$:
 \begin{equation}
-S_{GM} = \dfrac{q a_0 N_f}{\rho_i L_i}
+S_{GM} = \dfrac{q a_0 N}{\rho_i L_i}
 \end{equation}
-where $a_0$ is the surface area of frazil particles normal to the a-axis, $N_f$ is the number of frazil crystals
+where $a_0$ is the surface area of frazil particles normal to the a-axis, $N$ is the number of frazil crystals
 per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
 defined by:
 \begin{equation}
-q = \dfrac{\lambda N_u}{e} (T_f-T_w)
+q = \dfrac{K_w N_u}{e} (T_f-T)
 \end{equation}
-with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $\lambda$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r_f e$ with $r_f$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r_f/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N_f=C_f/V_0$ with $V_0=\pi e r_f^2$ and $C_f$ the volume fraction of frazil ice.
-In this test case, $N_u$, $r_f$, $R$ are defined as:
+with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $K_w$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r e$ with $r$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N=C/V_0$ with $V_0=\pi e r^2$ and $C$ the volume fraction of frazil ice. 
+In this test case, $N_u$, $r$, $R$ are defined as:
 \begin{itemize}
 	\item\textit{NUSSELT NUMBER = 4.}
 	\item\textit{FRAZIL CRYSTALS RADIUS = 1.0E-4}
@@ -101,7 +101,7 @@ The time step is set to $2s$ and the number of timestep is set to $18000$ which 
 \section{Results}
 The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature and the frazil concentration along the flulme at different times. Steady state is reached after only several hours of simulation.
 
-%Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil cristal size: $r_f$, $R$.
+%Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil cristal size: $r$, $R$.
 
 \begin{figure}[H]
     \begin{center}

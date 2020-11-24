@@ -315,7 +315,7 @@ the \telfile{PROPIN\_TELEMAC2D} subroutine (see \ref{sec:chang:type:bc:propin}).
 \subsection{The boundary conditions file}
 \label{sub:bc:file}
 The file is normally supplied by most of the mesh generators compatible
-with \tel, or \stbtel 
+with \tel, or \stbtel
 %FUDAA-PREPRO, Blue Kenue or \stbtel,
 but may be created and modified using FUDAA-PREPRO or a text editor.
 Each line of this file is dedicated to one point of the mesh boundary.
@@ -557,6 +557,11 @@ s  m3/s m
 Up to release 7.0, it is necessary to have the corresponding keywords
 \telkey{PRESCRIBED {\dots}} to trigger the use of the liquid boundaries file.
 \end{WarningBlock}
+
+Since release 8.2, a time reference can be given:
+If a \#REFDATE with a date + hour in YYYY-MM-DD HH:MM:SS
+in year, month, day, hour, minute, second format is written in the file (after first \# line)
+the date+hour will be added to the times in these ASCII files.
 
 \subsection{Stage-discharge curves}
 \label{subs:stage:dis:curve}
@@ -810,10 +815,10 @@ and their use is recommended only for advanced users.
 
 The keyword \telkey{OPTION FOR TIDAL BOUNDARY CONDITIONS} activates the use of
 one of the available database when set to a value different from 0
-(the default value 0 means that this function is not activated). 
+(the default value 0 means that this function is not activated).
 Since release 7.1, this keyword is an array of integers separated by semicolons
 (one per liquid boundary) so that the user can describe whether tidal boundary
-conditions should be computed or not (e.g. a weir) on a liquid boundary. 
+conditions should be computed or not (e.g. a weir) on a liquid boundary.
 When this keyword is activated, every tidal
 boundary is treated using the prescribed algorithms for the boundaries with
 prescribed water depths or velocities, with the same option for tidal boundary
@@ -924,7 +929,7 @@ both for boundary conditions and initial conditions, with the keywords
 \telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES BOUNDARY CONDITIONS} and
 \telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS}.
 Both default values are 0.1~m.
-Moreover, for initial conditions, if water depth is below 
+Moreover, for initial conditions, if water depth is below
 \telkey{MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES INITIAL CONDITIONS},
 the velocity components are set to 0.
 These 2 keywords enable to decrease artificially too high velocities

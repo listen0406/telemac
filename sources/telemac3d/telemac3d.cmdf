@@ -523,7 +523,6 @@ files: bief_def.f
   cflp11.f
   cflp12.f
   cflpsi.f
-  anti_dirac.f
   proxim.f
   topogr.f
   couple_mod.F

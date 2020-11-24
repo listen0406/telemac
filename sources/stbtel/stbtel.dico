@@ -21,6 +21,12 @@
 / NIVEAU : Level of the keyword (Level 0 is a mandatory keyword)
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
+/
+/ INTEGER INDEX USED: 1-5 OUT OF   5
+/ REAL INDEX USED: 1-10 OUT OF  10
+/ LOGICAL INDEX USED: 1-15 OUT OF  15
+/ STRING INDEX USED: 3-11,14-18,22-31 OUT OF  24
+/
 ////////////////////////////////////////////////////////////////////////
 /// 2-TREATMENT
 ////////////////////////////////////////////////////////////////////////
@@ -769,7 +775,7 @@ AIDE1 =
 should be projected through the faces of the polygon or not.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 2.3-REFFINEMENT
+///// 2.3-REFINEMENT
 ////////////////////////////////////////////////////////////////////////
 NOM = 'DECOUPAGE DES TRIANGLES EN QUATRE'
 NOM1 = 'CUTTING ELEMENTS IN FOUR'
@@ -782,7 +788,7 @@ MNEMO = ''
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Decoupe chaque element du mayage en quatre elements homothetiques
@@ -802,7 +808,7 @@ MNEMO = 'NSOM2'
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 1
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,
@@ -834,7 +840,7 @@ APPARENCE =
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,
@@ -866,7 +872,7 @@ APPARENCE =
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,

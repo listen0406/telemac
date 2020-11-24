@@ -1,6 +1,5 @@
-
 % case name
-\chapter{waq3d~aed2~flume}
+\chapter{Coupling \telemac{3D} with AED2 in a flume (waq3d\_aed2\_flume)}
 %
 % - Purpose & Description:
 %     These first two parts give reader short details about the test case,
@@ -8,84 +7,95 @@
 %
 \section{Purpose}
 %
-This test shows the coupling between \telemac{3D} and the water quality library AED2. It checks if AED2 coupling is working well when water is flowing.
+This test shows the coupling between \telemac{3D} and the water quality library
+AED2.
+It checks if AED2 coupling works well when water is flowing.
 %
 \section{Description}
 %
-A simple channel is considered, the same as canal example (500~m long, 100~m wide).\\
+A simple channel is considered, the same as canal example (500~m long,
+100~m wide, flat horizontal bottom).\\
 The hydrodynamic parametrization is exactly the same as canal example.
 %
-\subsection{Geometry and Mesh}
+\section{Computational options}
 %
+\subsection{Mesh}
 %
-\subsubsection{Bathymetry}
-%
-Flat horizontal bottom
-%
-\subsubsection{Geometry}
-%
-Channel length = 500~m\\
-Channel width = 100~m
-%
-\subsubsection{Mesh}
-%
-551 triangular elements\\
-319 nodes\\
-10 levels regularly spaced on the vertical.
-%
+The triangular mesh is composed of 551 triangular elements and 319 nodes
+(see Figure \ref{fig:waq3d_aed2_flume:mesh}).
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_mesh.png}
+  \caption{Horizontal mesh}\label{fig:waq3d_aed2_flume:mesh}
+\end{figure}
+
+To build the 3D mesh of prisms, 10 planes are regularly spaced over the vertical.
+The vertical mesh between nodes of coordinates (0 ; 50) to (500 ; 50) can be seen
+on Figure \ref{fig:waq3d_aed2_flume:mesh_section}.
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_mesh_section.png}
+  \caption{Vertical mesh}\label{fig:waq3d_aed2_flume:mesh_section}
+\end{figure}
 %
 \subsection{Physical parameters}
-Horizontal constant viscosity: no  \\
+%
+Horizontal constant viscosity: with default value (10$^{-6}$~m$^2$/s)\\
 Vertical turbulence model: Nezu and Nakagawa mixing length model\\
 Wind: no\\
-Bottom friction : Strickler law with coefficient 50m$^{1/3}$s$^{-1}$
-%
+Bottom friction: Nikuradse law with coefficient 0.001~m
 %
 \subsection{Water quality parameters}
-Coupling with Waqtel and Water quality processes = 6 (AED2)
-aed2.nml file contains the AED2 parametrization. The following modules are activated :
+Coupling with \waqtel and water quality processes = 13 (AED2),
+aed2.nml file contains the AED2 parametrization.
+The following modules are activated :
 \begin{itemize}
-	\item sedflux
-	\item oxygen
-	\item carbon
-	\item silica
-	\item nitrogen
-	\item phosphorus
-	\item organic matter
-	\item phytoplankton
-	\item tracer
-	\item total
+\item sedflux,
+\item oxygen,
+\item carbon,
+\item silica,
+\item nitrogen,
+\item phosphorus,
+\item organic matter,
+\item phytoplankton,
+\item tracer.
 \end{itemize}
+
+As there are 25 tracers taken into account, the value of
+\telkey{MAXIMUM NUMBER OF TRACERS} has to be inscreased compared to its default
+value (20).
+
 It is the same water quality parametrization as waq3d\_aed2 test case.
 %
 \subsection{Initial and Boundary Conditions}
 %
-\subsubsection{Initial conditions}
-%
-Steady flow (previous result file)\\
-Initial concentrations are homogeneous\\
-%
-\subsubsection{Boundary conditions}
-%
-Upstream prescribed flow rate: 50~m$^3$/s\\
-Downstream prescribed elevation: 0.5~m\\
-Constant concentrations\\
+The flow is steady (previous result file to start).\\
+The initial concentrations are homogeneous with the same values
+as prescribed values for upstream boundary.\\
 
+A flow rate of 50~m$^3$/s is prescribed upstream.\\
+An elevation of 0.5~m is prescribed downstream.\\
+Constant concentrations of tracers are prescribed at the inlet boundary,
+the same as the initial conditions for each tracer.
 %
 \subsection{General parameters}
 %
-Time step: 1~s\\
-Simulation duration: 40~s
+The time step is 1~s for a simulated period of 160~s.
 %
-
 \subsection{Numerical parameters}
 %
-hydrostatic version\\
-%
-
+The non-hydrostatic version of \telemac{3D} is used (default option).
+The LIPS scheme is chosen to solve the advection for the tracers
+(default option) whereas the method of characteristics is chosen
+to solve the advection for the velocities only for CPU time reasons.
 %
 \subsection{Comments}
-Among the tracers, only the temperature, the oxygen, methan, silica and phytoplankton concentrations are printed in the result files.
+Among the tracers, only the temperature, oxygen (O$_2$), ammonium (NH$_4$),
+nitrate (NO$_3$), phosphate (PO$_4$), Dissolved Organic Phosphorus (DOP),
+Dissolved Organic Nitrogen (DON) and Particulate Organic Phosphorus (POP)
+concentrations are written in the result files for this example.
 
 % - Results:
 %     We comment in this part the numerical results against the reference ones,
@@ -93,32 +103,37 @@ Among the tracers, only the temperature, the oxygen, methan, silica and phytopla
 %
 %
 \section{Results}
-
-As an example the Figure~\ref{fig:res} shows the õxygen and phytoplankton concentrations at the end of the calculation.
 %
+As an example, Figure \ref{fig:waq3d_aed2_flume:res} shows the oxygen, ammonium,
+nitrate, phosphate, DOP, DON concentrations at the end of the calculation (= 160~s)
+in a vertical section.
+They vary in the water column and along the channel.
+Temperature and POP remain homogeneous in the domain.
+160~s corresponds to a transitory step of the flow.
+
+%Depending on exchange with sediments, concentrations evolve in a good manner.
 
 \begin{figure} [H]
 \centering
-\includegraphics[scale=0.3]{flume_oxy.jpg}
-\includegraphics[scale=0.3]{flume_phyto.jpg}
- \caption{waq3d aed2 flume test: oxygen and phytoplankton concentrations after 40s.}
- \label{fig:res}
+%\includegraphics[scale=0.3]{flume_phyto.jpg}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_oxy.png}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_ammonium.png}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_nitrate.png}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_phosphate.png}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_dop.png}
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_don.png}
+ \caption{Vertical distribution of oxygen, ammonium, nitrate, phosphate, DOP, DON after 160~s}
+ \label{fig:waq3d_aed2_flume:res}
 \end{figure}
-
-
 %
 \section{Conclusion}
 %
-\telemac{3D} is coupled with AED2
+\telemac{3D} can be coupled with AED2 to model unsteady flows.
 %
-% Here is an example of how to include the graph generated by validateTELEMAC.py
+% Here is an example of how to include the graph generated by validate_telemac.py
 % They should be in test_case/img
 %\begin{figure} [!h]
 %\centering
 %\includegraphics[scale=0.3]{../img/mygraph.png}
 % \caption{mycaption}\label{mylabel}
 %\end{figure}
-%
-% bibliography
-%\section{Reference}
-

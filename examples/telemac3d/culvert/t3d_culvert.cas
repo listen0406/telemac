@@ -27,8 +27,8 @@ LISTING PRINTOUT PERIOD               =1000
 VARIABLES FOR 2D GRAPHIC PRINTOUTS    =U,V,S,H,B,TA1
 VARIABLES FOR 3D GRAPHIC PRINTOUTS    =Z,U,V,W,TA1
 
-ORIGINAL DATE OF TIME                 =2013;12;05
-ORIGINAL HOUR OF TIME                 =00;00;00
+ORIGINAL DATE OF TIME                 =2013;12;5
+ORIGINAL HOUR OF TIME                 =0;0;0
 
 MASS-BALANCE                          =YES
 /---------------------------------------------------------------------/

@@ -78,27 +78,30 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('kin1_seq:T2DRES' , 'kin1_par:T2DRES', eps=[1e-8])
 
         self.check_epsilons('hllc1_seq:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-8])
-        self.check_epsilons('hllc1_par:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-2])
-        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1e-2])
+        self.check_epsilons('hllc1_par:T2DRES', 'f2d_thacker-hllc1.slf',
+                            eps=[2e-3, 3e-3, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES',
+                            eps=[2e-3, 3e-3, 1e-5, 1e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
-        self.check_epsilons('char_seq:T2DRES' , 'char_par:T2DRES', eps=[2e-1])
-        self.check_epsilons('nerd_seq:T2DRES' , 'nerd_par:T2DRES', eps=[2e-1])
-        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf',
-                            eps=[1e-4, 1e-4, 1e-4, 1e-4, 1.E-15,\
-                                 1.E-15, 1.E-15, 1.E-15, 1.E-15])
-        self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES', eps=[3.5e-1])
+        self.check_epsilons('char_seq:T2DRES' , 'char_par:T2DRES',
+                            eps=[0.14, 1e-1, 1.1e-3, 1.1e-3, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('nerd_seq:T2DRES' , 'nerd_par:T2DRES',
+                            eps=[0.12, 0.024, 7e-4, 7e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker.slf', eps=[1e-8])
+        self.check_epsilons('eria_seq:T2DRES' , 'eria_par:T2DRES',
+                            eps=[0.35, 0.17, 4e-4, 4e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
         # verification of epsilon with analytic solution
         for name, study in self.studies.items():
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='WATER DEPTH', var2='ANALYTIC SOL H',
-                                eps=[1e-1])
+                                eps=[0.054])
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='VELOCITY U', var2='ANALYTIC SOL U',
-                                eps=[2.])
+                                eps=[1.4])
             self.check_epsilons(name+':T2DRES', name+':T2DRES',
                                 var1='VELOCITY V', var2='ANALYTIC SOL V',
-                                eps=[2.])
+                                eps=[0.53])
 
     def _post(self):
         """
@@ -421,9 +424,7 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                energy_file = path.join(
-                    self.get_vnv_working_dir(name), 'energy_balance.txt')
-
+                energy_file = self.get_study_file(name+':T2DRF1')
                 energy = np.genfromtxt(energy_file)
                 times_list.append(energy[:, 0])
                 ec_list.append(energy[:, 1])
@@ -467,8 +468,7 @@ class VnvStudy(AbstractVnvStudy):
 
         for name, study in self.studies.items():
             if 'seq' in name:
-                mass_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_balance.txt')
+                mass_file = self.get_study_file(name+':T2DRF2')
                 mass = np.genfromtxt(mass_file)
                 times_list.append(mass[:, 0])
                 mass_loss_list.append(mass[:, 2])
@@ -516,12 +516,9 @@ class VnvStudy(AbstractVnvStudy):
         # Get error timeseries from file:
         for name, study in self.studies.items():
             if 'seq' in name:
-                errorLinf_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_Linf.txt')
-                errorL1_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_L1.txt')
-                errorL2_file = path.join(
-                    self.get_vnv_working_dir(name), 'error_L2.txt')
+                errorLinf_file = self.get_study_file(name+':T2DRF4')
+                errorL1_file = self.get_study_file(name+':T2DRF5')
+                errorL2_file = self.get_study_file(name+':T2DRF6')
 
                 erri = np.genfromtxt(errorLinf_file)
                 times_list.append(erri[:, 0])
@@ -710,8 +707,7 @@ class VnvStudy(AbstractVnvStudy):
         for name, study in self.studies.items():
             if 'seq' in name:
                 # Mass matrix at final time
-                massm_file = path.join(
-                    self.get_vnv_working_dir(name), 'mass_matrix_tf.txt')
+                massm_file = self.get_study_file(name+':T2DRF3')
                 massm = np.genfromtxt(massm_file)
 
                 # Linf errors:

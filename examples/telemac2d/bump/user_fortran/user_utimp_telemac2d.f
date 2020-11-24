@@ -110,15 +110,15 @@
         ENDDO
       ENDIF
 !
-!     WRITE MASS AT FINAL TIME
-      IF(LT.EQ.NIT) THEN
-        CALL GET_FREE_ID(ID)
-        IF(IPID.EQ.0) THEN
-          OPEN(UNIT=ID,FILE='../mass_matrix_tf.txt')
-          DO I=1,MESH%NPOIN
-            WRITE(ID,*) MASSM%R(I)
-          ENDDO
-          CLOSE(ID)
+!     WRITE MASS AT FINAL TIME only in sequential
+      IF (NCSIZE.LE.1) THEN
+        IF(LT.EQ.NIT) THEN
+          IF(IPID.EQ.0) THEN
+            ID = T2D_FILES(T2DRFO)%LU
+            DO I=1,MESH%NPOIN
+              WRITE(ID,*) MASSM%R(I)
+            ENDDO
+          ENDIF
         ENDIF
       ENDIF
 !

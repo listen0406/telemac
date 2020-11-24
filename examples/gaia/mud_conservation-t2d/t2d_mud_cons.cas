@@ -12,6 +12,7 @@ COUPLING WITH            = 'GAIA'
 /                     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 /
+TITLE = 'MUD CONSERVATION'
 COMPUTATION CONTINUED = NO
 INITIAL CONDITIONS = SPECIAL
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H'

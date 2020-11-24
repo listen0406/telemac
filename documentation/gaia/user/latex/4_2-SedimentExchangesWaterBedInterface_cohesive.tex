@@ -1,7 +1,7 @@
 \section{Cohesive and mixed sediment}
 If different classes of cohesive sediment are present, deposition fluxes are computed for each sediment class according to its settling velocity. Conversely, as cohesive sediments have the same mechanical behaviour when they are in the bed, the same value of critical shear stress is used for all classes. Nevertheless, since the computation of erosion sediment fluxes accounts for the availability of each class, the computed values of erosion fluxes can be different for each sediment class.
 
-In \textsc{Gaia}, the default value of the critical shear stress for deposition is set to 1000 N/m2. It implies that sediment deposition takes place at all times regardless of the value of the bottom shear stress. 
+In \textsc{Gaia}, the default value of the critical shear stress for deposition is set to 1000 N/m$^2$. It implies that sediment deposition takes place at all times regardless of the value of the bottom shear stress.
 %In \textsc{Gaia}, the "simultaneous" paradigm allowing erosion and deposition to occur at the same time has been adopted~\cite{doi:10.1029/2012JC008072}. This paradigm implies that sediment deposition takes place at all times regardless of the value of the bottom shear stress.
 
 The erosion flux is computed with the Partheniades formula:
@@ -32,9 +32,9 @@ M\left[\left(\frac{\tau_b}{\tau_{ce}}\right)-1\right]\quad & \text{if}\,\,\tau_b
 \end{array}
 \right.
 \end{equation*}
-where $M$ the Krone-Partheniades erosion law constant [kg/m$^2$/s] is provided by the keyword {\ttfamily PARTHENIADES CONSTANT} (real type, set to {\ttfamily = 1.E-03} by default).
+where $M$ the Krone-Partheniades erosion law constant [kg/m$^2$/s] is provided by the keyword {\ttfamily LAYERS PARTHENIADES CONSTANT} (real type, set to {\ttfamily = 1.E-03} by default).
 
-The value of $\tau_{ce}$ can be provided for the different layers with the keyword {\ttfamily CRITICAL EROSION SHEAR STRESS OF THE MUD} (real list, set to {\ttfamily = 0.01;0.02;0.03;...} by default), expressed in N/m$^2$.
+The value of $\tau_{ce}$ can be provided for the different layers with the keyword {\ttfamily LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD} (real list, set to {\ttfamily = 0.01;0.02;0.03;...} by default), expressed in N/m$^2$.
 
 The composition of the sediment mixture in the surface (active) layer is taken into consideration when computing the critical shear stress for erosion and the erosion rate. This is achieved by combining the critical shear stresses for erosion for all the sediment classes (cohesive and non-cohesive), according to~\cite{LEHIR2011S135}:
 %NH : The methodology is based on [11] except for the formulation of the erosion rate of sands. In Gaia, the formulation is based on a formulae for near bed concentration rather than a constant value.
@@ -54,7 +54,8 @@ D = w_{s} C \left[1-\left(\frac{\sqrt{\tau_b/\rho}}{u_{*mud}^{cr}}\right)^2 \rig
 \end{equation}
 where $u_{*mud}^{cr}$ is the critical shear velocity for mud deposition, expressed in [m/s] and provided by the keyword {\ttfamily CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION} (real type, set to {\ttfamily = 1000.} by default).
 
-For the evaluation of the settling velocity $w_s $, if the keyword {\ttfamily SETTLING VELOCITIES} is not included in the steering file, \gaia{} computes the settling velocity for each sediment class by the Stokes, Zanke or van Rijn formulae depending on the grain size. For further details see the subroutine \texttt{vitchu\_gaia.f}.
+For the evaluation of the settling velocity $w_s $, if the keyword {\ttfamily CLASSES SETTLING VELOCITIES} is not included in the steering file, \gaia{} computes the settling velocity for each sediment class by the Stokes, Zanke or van Rijn formulae depending on the grain size.
+The same result is found by providing the keyword and its corresponding value as {\ttfamily CLASSES SETTLING VELOCITIES = -9}. Further details can be found in the subroutine \texttt{settling\_vel.f}.
 
 By default, the flux of non-cohesive sediment deposits from the water column is added to the first layer of the consolidation bed model. It can alternatively be considered to immediately settle through the fresh cohesive sediment and thus be added to a given layer (of a given concentration) chosen by the user.
 
