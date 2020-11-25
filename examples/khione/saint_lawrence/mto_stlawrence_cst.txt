@@ -1,0 +1,7 @@
+# Meteo File
+#
+T TAIR CLDC TDEW VISBI SNOW RAINI WINDS
+s degC octa degree km mm/h mm/h m/s
+0.00000 -8.0 0.0 0.0 100. 0.0 0.0 0.
+86400.0 -8.0 0.0 0.0 100. 0.0 0.0 0.0
+172800.0 -8.0 0.0 0.0 100. 0.0 0.0 0.0
