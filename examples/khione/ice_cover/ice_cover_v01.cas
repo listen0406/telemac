@@ -9,13 +9,14 @@
  GEOMETRY FILE                       = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE            = 'geo_longflume.cli'
  PREVIOUS ICE COVER COMPUTATION FILE = 'ini_cover_v01.slf'
+ PREVIOUS ICE COVER COMPUTATION FILE FORMAT = SERAFIN
  RESULTS FILE                        = 'ice_cover_v01.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS = 'COV_EQ,COV_ET,COV_EB,COV_THT'
+ VARIABLES FOR GRAPHIC PRINTOUTS = 'COV_EQ,COV_ET,COV_EB,COV_THS'
 /
  GRAPHIC PRINTOUT PERIOD          = 360
  LISTING PRINTOUT PERIOD          = 360
