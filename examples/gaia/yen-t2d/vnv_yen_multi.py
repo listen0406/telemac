@@ -369,13 +369,13 @@ class VnvStudy(AbstractVnvStudy):
 
         for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
             res_file = self.get_study_file('vnv_multi{}:GAIRES'.format(bed_form))
-            title = 'gai_yen-exp_multi{}'.format(bed_form)
+            title = 'gaia_yen-exp_multi{}'.format(bed_form)
             yen(res_file, title)
             yen_contour(res_file, title)
 
         for hid_form in [1, 2, 4]:
             res_file = self.get_study_file('vnv_multi1_hid{}:GAIRES'.format(hid_form))
-            title = 'gai_yen-exp_multi1_hid{}'.format(hid_form)
+            title = 'gaia_yen-exp_multi1_hid{}'.format(hid_form)
             yen(res_file, title)
             yen_contour(res_file, title)
 
