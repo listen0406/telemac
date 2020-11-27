@@ -15,7 +15,7 @@ results are compared to laboratory data \cite{Battjes1978}
 Our test case corresponds to the ``run 15'' in Battles and Janssen
 \cite{Battjes1978}. It is a rectilinear beach with a bar. The bathymetry of that
 beach varies as shown on Figure \ref{bathybj}. The Battle and Janssen's
-breaking model is used :
+breaking model is used:
 
 $ F_1=\int_{\theta=0}^{2\pi}F_0(\theta) d\theta$ where $F_0(\theta)$ is the
 first moment of the action density spectrum over frequency.
@@ -38,14 +38,14 @@ $$
 $$
 The ``directionnal'' version of that source term is based on the assumption
 that the breaking does not change the directionnal distribution of energy. The
-source term writes :
+source term writes:
 $$
 Q_{br}(f,\theta)=- \frac{\alpha Q_bf_cH^2_m}{4}\frac{F(f,\theta)}{m_0}
 $$
 The values of numerical constants $\alpha_1$, $\gamma_1$ et $\gamma_2$ as
 prescribed by Battjes and Janssen are 1, 0.88 and 0.8 respectively. These
 values, however can and must be matched as a function of the camber of incident
-waves and bottom slope. To that purpose the following keyword are provided :
+waves and bottom slope. To that purpose the following keyword are provided:
 {\it DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT ALPHA} for $\alpha_1$, {\it
 DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT GAMMA1} for $\gamma_1$ and {\it
 DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT GAMMA2} for $\gamma_2$.
@@ -77,7 +77,10 @@ spread(s=32) in order to set up similar condition.
 \section{Geometry and Mesh}
 %
 The domain is a 25~m by 12~m rectangle. The depth is constant over $y$ and
-varrying with $x$ as shown on Figure \ref{bathybj} i.e. its value is -0.616~m for x greater than 19~m varies from -0.616~m to -0.121~m for x between 19.02~m and 9.02~m, from -0.121~m to -0.23~m for x between 9.02~m and 4.62~m, from -0.23~m to -0.05~m between 4.62~m and 1~m and -0.05~m after.    
+varrying with $x$ as shown on Figure \ref{bathybj} i.e. its value is -0.616~m
+for x greater than 19~m varies from -0.616~m to -0.121~m for x between 19.02~m
+and 9.02~m, from -0.121~m to -0.23~m for x between 9.02~m and 4.62~m, from
+-0.23~m to -0.05~m between 4.62~m and 1~m and -0.05~m after.    
 
 \begin{figure} [!h]
 \centering
@@ -126,11 +129,11 @@ has 24 angles and 25 frequences spread on a geometric progression common ratio
 \section{Results}
 %
 Figure \ref{resultbj1} displays the significant wave heights as computed by
-Tomawac. One can see that Tomawac results are quite similar to the laboratory
+\tomawac. One can see that \tomawac results are quite similar to the laboratory
 data.
 
 The effect of wave breaking on the mean frequency is not taken into account in
-this case of Tomawac. As we suppose that energy dissipation does not affect the
+this case of \tomawac. As we suppose that energy dissipation does not affect the
 spectro-angular energy spread. The energy transfers of the pre-breaking are
 not taken into account.
 \begin{figure} [!h]
@@ -154,7 +157,8 @@ not taken into account.
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.75\textwidth]}{../img/results4.png}
- \caption{Significative wave heigths for Izumiya and Horikawa’s turbulence model}
+\caption{Significative wave heigths for Izumiya and Horikawa’s turbulence
+  model}
 \label{resultih4}
 \end{figure}
 \begin{figure} [!h]
@@ -164,8 +168,5 @@ not taken into account.
 \label{resultih4}
 \end{figure}
 \subsection{Conclusion}
-The breaking induced dissipation of energy is properly represented in Tomawac.
+The breaking induced dissipation of energy is properly represented in \tomawac.
 The effect on the mean frequency can be neglected.
-
-
-
