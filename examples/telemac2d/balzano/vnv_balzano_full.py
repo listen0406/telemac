@@ -86,18 +86,18 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_balzano-nerd.slf',
                             eps=[0.65, 0.085, 0.013, 0.013, 1.E-15, 0.048, 0.65, 1.E-15])
         self.check_epsilons('nerd_par:T2DRES', 'f2d_balzano-nerd.slf',
-                            eps=[0.96, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.67, 1.E-15])
+                            eps=[])
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
-                            eps=[0.66, 0.22, 0.13, 0.13, 1.E-15, 2.0, 0.65, 1.E-15])
+                            eps=[])
 
         #======================================================================
         # ERIA check
         self.check_epsilons('eria_seq:T2DRES', 'f2d_balzano-eria.slf',
-                            eps=[0.74, 0.23, 0.015, 0.015, 1.E-15, 0.51, 0.74, 1.E-15])
+                            eps=[])
         self.check_epsilons('eria_par:T2DRES', 'f2d_balzano-eria.slf',
-                            eps=[0.78, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+                            eps=[])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',
-                            eps=[0.78, 0.52, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+                            eps=[])
 
         #======================================================================
         # kin1 check
