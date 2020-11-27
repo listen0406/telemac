@@ -769,7 +769,7 @@ AIDE1 =
 should be projected through the faces of the polygon or not.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 2.3-REFFINEMENT
+///// 2.3-REFINEMENT
 ////////////////////////////////////////////////////////////////////////
 NOM = 'DECOUPAGE DES TRIANGLES EN QUATRE'
 NOM1 = 'CUTTING ELEMENTS IN FOUR'
@@ -782,7 +782,7 @@ MNEMO = ''
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Decoupe chaque element du mayage en quatre elements homothetiques
@@ -802,7 +802,7 @@ MNEMO = 'NSOM2'
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 1
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,
@@ -834,7 +834,7 @@ APPARENCE =
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,
@@ -866,7 +866,7 @@ APPARENCE =
 RUBRIQUE =
 'TRAITEMENT';'RAFFINEMENT';''
 RUBRIQUE1 =
-'TREATMENT';'REFFINEMENT';''
+'TREATMENT';'REFINEMENT';''
 NIVEAU = 0
 AIDE =
 'Lorsque l''on souhaite raffiner une partie du maillage,
