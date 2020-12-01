@@ -1,4 +1,4 @@
-Release V8P2R0 (XX/XX/XX)
+Release V8P2R0 (01/12/20)
 ===========================
 
 WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes
