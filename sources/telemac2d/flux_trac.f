@@ -69,7 +69,7 @@
 !
       DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
-      DOUBLE PRECISION DEMI,PROD_SCAL
+      DOUBLE PRECISION DEMI,PROD_SCAL,DSH
 !
 !     DYNAMIC ARRAY ALLOCATION !!!!!!!!
 !
@@ -163,23 +163,12 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
 !
             ZF1 = ZF%R(NUBO1)
             ZF2 = ZF%R(NUBO2)
 !
-            IF(PROD_SCAL.LT.0.D0)THEN
-              DSZ1 = DSZ(2,NSG)
-              DSZ2 = DSZ(1,NSG)
-            ELSE
-              DSZ1 = DSZ(1,NSG)
-              DSZ2 = DSZ(2,NSG)
-            ENDIF
+            DSZ1 = DSZ(1,NSG)
+            DSZ2 = DSZ(2,NSG)
 !
             HI0 = H%R(NUBO1)
             HJ0 = H%R(NUBO2)
@@ -193,6 +182,7 @@
      &         .OR. 2.*ABS(DSZ2).GE.HJ0)  THEN
 !             DST_MT(1,NSG) =0.D0
 !             DST_MT(2,NSG) =0.D0
+              YESNO(NSG) = .TRUE.
               CYCLE
             ELSE
 !
@@ -213,9 +203,9 @@
 !
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
         CALL PARCOM2_SEG(GRADI_MT,GRADJ_MT,GRADI_MT,
-     &              NSEG,1,2,2,MESH,1,11)
+     &              NSEG,1,1,2,MESH,1,11)
         CALL PARCOM2_SEG(GRADIJ_MT,GRADJI_MT,GRADJI_MT,
-     &              NSEG,1,2,2,MESH,1,11)
+     &              NSEG,1,1,2,MESH,1,11)
       ENDIF
 !
 !     EXTRAPOLATES THE GRADIENTS AND SLOPE LIMITOR
@@ -240,12 +230,6 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
 !
 !           FOR PARALLELILSM
             IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2)THEN ! THIS IS AN INTERFACE EDGE
@@ -329,11 +313,23 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
+
+            DST_MT(1,NSG) = DST_MT(1,NSG) +
+     &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
+     &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
+
+            DST_MT(2,NSG) = DST_MT(2,NSG) +
+     &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
+     &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
+
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
      &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
               NUBO1 = NUBO(2,NSG)
               NUBO2 = NUBO(1,NSG)
+              DSH = DST_MT(1,NSG)
+              DST_MT(1,NSG) = DST_MT(2,NSG)
+              DST_MT(2,NSG) = DSH
             ENDIF
 !
             UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)
@@ -343,16 +339,12 @@
 !
             IF (FLU11.GE.0.) THEN
               IF(SORDER.EQ.2) THEN
-                UAS41 = UAS41  + DST_MT(1,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
+                UAS41 = UAS41  + DST_MT(1,NSG)
               ENDIF
               FLU41 =  UAS41 * FLU11
             ELSE
               IF(SORDER.EQ.2) THEN
-                UAS42 = UAS42 + DST_MT(2,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
+                UAS42 = UAS42 + DST_MT(2,NSG)
               ENDIF
               FLU41 =  UAS42 * FLU11
             ENDIF
