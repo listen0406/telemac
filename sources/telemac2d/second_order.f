@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE SECOND_ORDER
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE SECOND_ORDER
+!                   ***********************
 !
      &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,CE,DT,CORR_I,
      & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
@@ -43,15 +43,15 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY: DSH_FC,DSU_FC,DSV_FC,LT,NPOIN,
-     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,NELMAX,
+     &                            DSP_FC,DSM_FC,DSZ_FC,CORR_FC,
      &                            DTLL_FC,GRADI_FC,GRADJ_FC,NELEM,NSEG,
      &                            GRADIJ_FC,GRADJI_FC,DEJA_FC,IKLE,
      &                            NPTFR,ILIMHZ,
-     &                            ILIMUV,X,Y,V2DPAR,ZF,PROPNU,GRAV,
+     &                            ILIMUV,X,Y,V2DPAR,ZF,GRAV,
      &                            CFLWTD,MESH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_SECOND_ORDER => SECOND_ORDER
       USE BIEF_DEF
 !
@@ -82,8 +82,9 @@
       DOUBLE PRECISION RA3,RNN,SIGMAX,UAS11,UAS12,UAS21,UAS22
       DOUBLE PRECISION UAS31,UAS32,UAS210,UAS220,UNORM,VNL,VNX
       DOUBLE PRECISION VNY,XNN,YNN,ZF1,ZF2,AMDS,AUX,AUX1,U,V
-      DOUBLE PRECISION CORR_TMP
+      DOUBLE PRECISION CORR_TMP,DSH
       LOGICAL, ALLOCATABLE ::   YESNO(:)
+      DOUBLE PRECISION, ALLOCATABLE :: TMP1(:),TMP2(:)
 !
 !      DOUBLE PRECISION EXLIM
 !      EXTERNAL         EXLIM
@@ -94,7 +95,7 @@
 !
       IF(LT.EQ.1) THEN
         CALL GRADZ(IKLE%I,NUBO,CMI,MESH%DPX%R,MESH%DPY%R,DSZ0,BETA,
-     &             AIRST,T1,T2,T3,T4,T5)
+     &             AIRST,T1,T2,T3,T4,T5,ELTSEG,IFABOR,VNOIN)
 !        DEFINITION OF A REFERENCE TO DISTINGUISH INTERIOR
 !        AND BOUNDARY NODES FOR TRACER ORDRE 2
 !
@@ -210,28 +211,22 @@
             NSG = ELTSEG(IEL,I)
 !     RECUPERATE JMI
             J   = MESH%JMI%I(NSG) ! THIS THE TRIANGLE IN WHICH IS LOCATED CMI
-            IF(NCSIZE.GT.1.AND.J.EQ.0)CYCLE  ! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+            IF(NCSIZE.GT.1.AND.J.EQ.0)  THEN
+! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+              YESNO(NSG) = .TRUE.
+              CYCLE
+            ENDIF
 !
 !    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
 !     WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
+!
+            DSZ_FC(1,NSG) = DSZ0(1,NSG)
+            DSZ_FC(2,NSG) = DSZ0(2,NSG)
 !
             ZF1        = ZF%R(NUBO1)
             ZF2        = ZF%R(NUBO2)
-            IF(PROD_SCAL.LT.0.D0)THEN
-              DSZ_FC(1,NSG) = DSZ0(2,NSG)
-              DSZ_FC(2,NSG) = DSZ0(1,NSG)
-            ELSE
-              DSZ_FC(1,NSG) = DSZ0(1,NSG)
-              DSZ_FC(2,NSG) = DSZ0(2,NSG)
-            ENDIF
 !
             HI0=UA(1,NUBO1)
             HJ0=UA(1,NUBO2)
@@ -246,22 +241,21 @@
 !ra02/05/2013 FOR OPTIMIZATION
               YESNO(NSG)=.TRUE.
               CYCLE
-!           DSH_FC(1,NSG) =0.D0
-!           DSH_FC(2,NSG) =0.D0
-!           DSU_FC(1,NSG) =0.D0
-!           DSU_FC(2,NSG) =0.D0
-!           DSV_FC(1,NSG) =0.D0
-!           DSV_FC(2,NSG) =0.D0
-!           DSZ_FC(1,NSG) =0.D0
-!           DSZ_FC(2,NSG) =0.D0
+
             ELSE
+!
+!     NORMALIZED UNIT NORMAL (VNOIN), RNN LENGTH OF LIJ
+!
+              XNN = VNOIN(1,NSG)
+              YNN = VNOIN(2,NSG)
+              RNN = VNOIN(3,NSG)
 !
               AIX = CMI(1,NSG)-X(NUBO1) ! THESE ARE COORDINATES OF
               AIY = CMI(2,NSG)-Y(NUBO1) !  VECTOR PM (EQ 5.1)
               AJX = CMI(1,NSG)-X(NUBO2) ! P: NUBO1 OR NUBO2
               AJY = CMI(2,NSG)-Y(NUBO2) ! M: CMI(NSG)
 !
-              DO IVAR=1,3
+              DO IVAR = 1,3
                 GRADI_FC(IVAR,NSG) =
      &                 AIX*DX(IVAR,NUBO1)+AIY*DY(IVAR,NUBO1)!NODE GRADIENT (PM.GRADZ)
                 GRADJ_FC(IVAR,NSG) =
@@ -270,65 +264,6 @@
                 GRADIJ_FC(IVAR,NSG) = AIX*DJX(IVAR,J) + AIY*DJY(IVAR,J)
                 GRADJI_FC(IVAR,NSG) = AJX*DJX(IVAR,J) + AJY*DJY(IVAR,J)
               ENDDO
-!
-            ENDIF
-            YESNO(NSG)=.TRUE.
-          ENDIF
-        ENDDO
-      ENDDO
-!
-!    EXTRAPOLATES THE GRADIENTS AND USES OF SLOPE LIMITERS
-!
-!
-! INITIALIZATION OF YESNO
-      DO I=1,NSEG
-        YESNO(I)=.FALSE.
-      ENDDO
-      DO IEL=1, NELEM
-        DO I = 1,3
-          IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
-            NSG = ELTSEG(IEL,I)
-!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
-!     WITH RESPECT TO THE NORMAL
-            NUBO1 = NUBO(1,NSG)
-            NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
-!
-            ZF1        = ZF%R(NUBO1)
-            ZF2        = ZF%R(NUBO2)
-            IF(PROD_SCAL.LT.0.D0)THEN
-              DSZ_FC(1,NSG) = DSZ0(2,NSG)
-              DSZ_FC(2,NSG) = DSZ0(1,NSG)
-            ELSE
-              DSZ_FC(1,NSG) = DSZ0(1,NSG)
-              DSZ_FC(2,NSG) = DSZ0(2,NSG)
-            ENDIF
-!
-            HI0=UA(1,NUBO1)
-            HJ0=UA(1,NUBO2)
-!
-!   FOR AN EDGE BEING RECOVERED, ONE WILL REMAIN 1ST ORDER
-!
-            IF(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
-     &     .OR. 2.*ABS(DSZ_FC(1,NSG)).GE.HI0
-     &     .OR. 2.*ABS(DSZ_FC(1,NSG)).GE.HJ0
-     &     .OR. 2.*ABS(DSZ_FC(2,NSG)).GE.HI0
-     &     .OR. 2.*ABS(DSZ_FC(2,NSG)).GE.HJ0)  THEN
-!ra02/05/2013 FOR APTIMIZATION
-              YESNO(NSG)=.TRUE.
-              CYCLE
-            ELSE
-!
-!     NORMALIZED UNIT NORMAL (VNOIN), RNN LENGTH OF LIJ
-!
-              XNN = VNOIN(1,NSG)
-              YNN = VNOIN(2,NSG)
-              RNN = VNOIN(3,NSG)
 ! ROTATION OF THE GRADIENTS
 !
               GRADI2       = GRADI_FC(2,NSG)
@@ -346,9 +281,70 @@
               GRADJI2      = GRADJI_FC(2,NSG)
               GRADJI_FC(2,NSG)= XNN*GRADJI2+YNN*GRADJI_FC(3,NSG)
               GRADJI_FC(3,NSG)=-YNN*GRADJI2+XNN*GRADJI_FC(3,NSG)
+            ENDIF
+            YESNO(NSG)=.TRUE.
+          ENDIF
+        ENDDO
+      ENDDO
 !
-!   ONE REBUILDS H+Z, DSH_FC = VARIATION OF H+Z
+      IF(NCSIZE.GT.1)THEN      ! PARCOM USEFUL WHEN JMI NOT AFFECTED
+        DO IVAR = 1,3
+          ALLOCATE(TMP1(NSEG))
+          ALLOCATE(TMP2(NSEG))
 !
+          TMP1 = GRADI_FC(IVAR,1:NSEG)
+          TMP2 = GRADJ_FC(IVAR,1:NSEG)
+          CALL PARCOM2_SEG(TMP1,TMP2,TMP2,
+     &                NSEG,1,1,2,MESH,1,11)
+          GRADI_FC(IVAR,1:NSEG) = TMP1
+          GRADJ_FC(IVAR,1:NSEG) = TMP2
+!
+          TMP1 = GRADIJ_FC(IVAR,1:NSEG)
+          TMP2 = GRADJI_FC(IVAR,1:NSEG)
+          CALL PARCOM2_SEG(TMP1,TMP2,TMP2,
+     &                NSEG,1,1,2,MESH,1,11)
+          GRADIJ_FC(IVAR,1:NSEG) = TMP1
+          GRADJI_FC(IVAR,1:NSEG) = TMP2
+!
+          DEALLOCATE(TMP1)
+          DEALLOCATE(TMP2)
+        ENDDO
+      ENDIF
+!
+!
+! INITIALIZATION OF YESNO
+      DO I=1,NSEG
+        YESNO(I)=.FALSE.
+      ENDDO
+      DO IEL=1, NELEM
+        DO I = 1,3
+          IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+            NSG = ELTSEG(IEL,I)
+!    RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!     WITH RESPECT TO THE NORMAL
+            NUBO1 = NUBO(1,NSG)
+            NUBO2 = NUBO(2,NSG)
+            DSZ_FC(1,NSG) = DSZ0(1,NSG)
+            DSZ_FC(2,NSG) = DSZ0(2,NSG)
+
+            ZF1        = ZF%R(NUBO1)
+            ZF2        = ZF%R(NUBO2)
+!
+            HI0=UA(1,NUBO1)
+            HJ0=UA(1,NUBO2)
+!
+!   FOR AN EDGE BEING RECOVERED, ONE WILL REMAIN 1ST ORDER
+!
+            IF(ZF1.GE. (HJ0+ZF2) .OR. ZF2.GE. (HI0+ZF1)
+     &     .OR. 2.*ABS(DSZ_FC(1,NSG)).GE.HI0
+     &     .OR. 2.*ABS(DSZ_FC(1,NSG)).GE.HJ0
+     &     .OR. 2.*ABS(DSZ_FC(2,NSG)).GE.HI0
+     &     .OR. 2.*ABS(DSZ_FC(2,NSG)).GE.HJ0)  THEN
+!ra02/05/2013 FOR APTIMIZATION
+              YESNO(NSG)=.TRUE.
+              CYCLE
+            ELSE
+
               BETA=1.D0
 !
               DSH_FC(1,NSG) =
@@ -407,6 +403,7 @@
           ENDIF
         ENDDO
       ENDDO
+!
       !  FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(DSP_FC,DSM_FC,DSM_FC,NPOIN,1,2,2,MESH)
@@ -417,7 +414,7 @@
       DO IS=1,NPOIN
         CORR_FC(IS) =  DSM_FC(IS) - DSP_FC(IS)
         AMDS =MAX(DSP_FC(IS),DSM_FC(IS))
-        IF(AMDS.GT.0.D0) THEN
+        IF(AMDS.GT.EPS_FV) THEN
           CORR_FC(IS) = CORR_FC(IS)/AMDS
         ENDIF
       ENDDO
@@ -435,11 +432,36 @@
 !     WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
+!
+            DSH_FC(1,NSG) = DSH_FC(1,NSG) +
+     &        MIN(0.D0,CORR_FC(NUBO1))*MAX(0.D0,DSH_FC(1,NSG))+
+     &        MAX(0.D0,CORR_FC(NUBO1))*MAX(0.D0,-DSH_FC(1,NSG))
+!
+            DSH_FC(2,NSG) = DSH_FC(2,NSG) +
+     &        MIN(0.D0,CORR_FC(NUBO2))*MAX(0.D0,DSH_FC(2,NSG))+
+     &        MAX(0.D0,CORR_FC(NUBO2))*MAX(0.D0,-DSH_FC(2,NSG))
+!
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOIN(1,NSG)+
      &                  (Y(NUBO2)-Y(NUBO1))*VNOIN(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
-             NUBO1 = NUBO(2,NSG)
-             NUBO2 = NUBO(1,NSG)
+              NUBO1 = NUBO(2,NSG)
+              NUBO2 = NUBO(1,NSG)
+            ENDIF
+            IF(PROD_SCAL.LT.0.D0)THEN
+              DSZ_FC(1,NSG) = DSZ0(2,NSG)
+              DSZ_FC(2,NSG) = DSZ0(1,NSG)
+              DSH = DSH_FC(1,NSG)
+              DSH_FC(1,NSG) = DSH_FC(2,NSG)
+              DSH_FC(2,NSG) = DSH
+              DSH = DSU_FC(1,NSG)
+              DSU_FC(1,NSG) = DSU_FC(2,NSG)
+              DSU_FC(2,NSG) = DSH
+              DSH = DSV_FC(1,NSG)
+              DSV_FC(1,NSG) = DSV_FC(2,NSG)
+              DSV_FC(2,NSG) = DSH
+            ELSE
+              DSZ_FC(1,NSG) = DSZ0(1,NSG)
+              DSZ_FC(2,NSG) = DSZ0(2,NSG)
             ENDIF
 !
             ZF1  = ZF%R(NUBO1)
@@ -496,9 +518,7 @@
      &     .OR. 2.*ABS(DSZ_FC(2,NSG)).GE.HJ0)  GOTO 1234
 !
 !
-            CORR_HL%R(NSG) = DSH_FC(1,NSG) - DSZ_FC(1,NSG) +
-     &        MIN(0.D0,CORR_FC(NUBO1))*MAX(0.D0,DSH_FC(1,NSG))+
-     &        MAX(0.D0,CORR_FC(NUBO1))*MAX(0.D0,-DSH_FC(1,NSG))
+            CORR_HL%R(NSG) = DSH_FC(1,NSG) - DSZ_FC(1,NSG)
             UAS11 = UAS11 + CORR_HL%R(NSG)
 !
             CORR_UL%R(NSG) = DSU_FC(1,NSG)
@@ -508,9 +528,7 @@
             DSZ1   = DSZ_FC(1,NSG)
             CORR_ZL%R(NSG) = DSZ1
 !
-            CORR_HR%R(NSG) = DSH_FC(2,NSG) - DSZ_FC(2,NSG) +
-     &        MIN(0.D0,CORR_FC(NUBO2))*MAX(0.D0,DSH_FC(2,NSG))+
-     &        MAX(0.D0,CORR_FC(NUBO2))*MAX(0.D0,-DSH_FC(2,NSG))
+            CORR_HR%R(NSG) = DSH_FC(2,NSG) - DSZ_FC(2,NSG)
             UAS12 = UAS12 + CORR_HR%R(NSG)
 !
             CORR_UR%R(NSG) = DSU_FC(2,NSG)
@@ -557,7 +575,7 @@
             DTLL_FC(NUBO2) = MIN (DTL,DTLL_FC(NUBO2))
             DT          = MIN(DT, DTL)
 ! PARALLEL: TAKE MIN DT OF ALL SUBDOMAINS
-!          IF(NCSIZE.GT.1)DT = P_DMIN(DT) !WILL BE PLACED AT THE END (SEE BELOW)
+!          IF(NCSIZE.GT.1)DT = P_MIN(DT) !WILL BE PLACED AT THE END (SEE BELOW)
 !
 !
 1234        CONTINUE
@@ -594,7 +612,7 @@
       ENDIF
 
 !     FOR PARALLELISME
-      IF(NCSIZE.GT.1) DT=P_DMIN(DT)
+      IF(NCSIZE.GT.1) DT=P_MIN(DT)
 !
       DEALLOCATE(YESNO)
 !
