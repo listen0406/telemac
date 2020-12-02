@@ -165,6 +165,13 @@
         ENDIF
       ENDIF
 !
+      IF(VERTIC)
+        WRITE(LU,*) 'VERTICAL STRUCTURES NOT COMPATIBLE'
+        WRITE(LU,*) 'WITH FINITE VOLUME SHEME'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !
