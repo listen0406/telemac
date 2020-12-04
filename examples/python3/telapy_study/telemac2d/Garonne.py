@@ -34,6 +34,47 @@ class Garonne:
             z_3 = [[x_3[i], y_3[i]] for i, _ in enumerate(x_3)]
             self.ks_zones = [Polygon(z_1), Polygon(z_2), Polygon(z_3)]
 
+    def buildrestart(self, t2d, descr=False):
+        """
+        Imposes 4 zones of prescribed Strickler
+        Imposes zero U,V everywhere and H zero everywhere but on the upstream b.c. of the main bed
+        @param t2d (Telemac2d) instance of Telemac2
+        @param descr (boolean) if True returns a description string and returns
+        """
+        if descr:
+            return "Garonne.buildrestart imposes prescribed initial condition for creating a stationnary restart"
+
+        lt = t2d.get('MODEL.LT')
+        if lt > 0:
+            return
+
+        npoints = t2d.get('MODEL.NPOIN')
+
+        coord_x, coord_y, _ = t2d.get_mesh()
+        for i_pts in range(npoints):
+            p_xy = Point(coord_x[i_pts], coord_y[i_pts])
+            if p_xy.within(self.ks_zones[0]):
+                t2d.set("MODEL.CHESTR", 45.0, i=i_pts)  # lit mineur amont
+            elif p_xy.within(self.ks_zones[1]):
+                t2d.set("MODEL.CHESTR", 38.0, i=i_pts)  # lit mineur milieu
+            elif p_xy.within(self.ks_zones[2]):
+                t2d.set("MODEL.CHESTR", 40.0, i=i_pts)  # lit mineur aval
+            else:
+                t2d.set("MODEL.CHESTR", 17.0, i=i_pts)  # lit majeur
+
+        zero_ic = np.zeros([npoints],dtype=np.float64)
+        t2d.set_array('MODEL.WATERDEPTH',zero_ic)
+        t2d.set_array('MODEL.VELOCITYU', zero_ic)
+        t2d.set_array('MODEL.VELOCITYV', zero_ic)
+        for i in range(t2d.get('MODEL.NPTFR')):
+            nbor = t2d.get('MODEL.NBOR',i=i)
+            x_pt = t2d.get('MODEL.X',i=nbor-1)
+            y_pt = t2d.get('MODEL.Y',i=nbor-1)
+            p_xy = Point(x_pt, y_pt)
+            if p_xy.within(self.ks_zones[0]):
+                t2d.set('MODEL.WATERDEPTH',1.0,i=nbor-1)
+                print('NBOR = {}, X, Y, {}, {}'.format(nbor, x_pt, y_pt))
+
     def q_ramp(self, t2d, descr=False):
         """
         Imposes a linearly increasing initial discharge

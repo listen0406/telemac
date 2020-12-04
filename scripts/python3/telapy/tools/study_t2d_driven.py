@@ -738,12 +738,16 @@ class Telemac2DStudy(object):
         if self.t2d_mtri is None:
             self.t2d._set_parallel_array()
             _, _, _ = self.t2d.get_mesh()
-            v_l2g = np.vectorize(lambda i: self.t2d._knolg[i])
-            tri_list = self.t2d_comm.gather(v_l2g(self.t2d.tri), root=0)
+            if self.t2d_size > 1:
+                v_l2g = np.vectorize(lambda i: self.t2d._knolg[i])
+                tri_list = self.t2d_comm.gather(v_l2g(self.t2d.tri), root=0)
+                if self.t2d_mast:
+                    self.mesh_tri = np.concatenate([ik for ik in tri_list], axis=0)
+            else:
+                self.mesh_tri = self.t2d.tri
             self.mesh_x = self.t2d.mpi_get_array('MODEL.X')
             self.mesh_y = self.t2d.mpi_get_array('MODEL.Y')
             if self.t2d_mast:
-                self.mesh_tri = np.concatenate([ik for ik in tri_list], axis=0)
                 self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
             else:
                 self.mesh_tri = None
@@ -773,7 +777,7 @@ class Telemac2DStudy(object):
         # Initial field treatment
         if self.has_fields:
             self.store_field(self.at0, initial=True)
-            
+
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
         for tstp in range(ntstp):
@@ -1030,7 +1034,7 @@ class Telemac2DStudy(object):
                         print("   {:4.0f}:".format(t))
                         for f in self.obs[v][t]:
                             print("          {}:".format(f), self.obs[v][t][f])
-            
+
             # Next neighbour time interpolation : cluster the observations to the
             # closest model timestep and keep track of the original time
             self.obs_tori = self.at0
@@ -1044,7 +1048,7 @@ class Telemac2DStudy(object):
                             self.obs_tori = 0
                         else:
                             self.obs_tori = self.at0
-            
+
             self.tobs = {}
             for v in self.obs.var_list():
                 self.tobs[v] = {}
@@ -1063,7 +1067,7 @@ class Telemac2DStudy(object):
                     if 'Hx' not in self.obs[v][t_in]:
                         shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
                         self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
-            
+
             # Store the observations in a time based dictionary
             tset = []
             for v in self.tobs:
@@ -1071,7 +1075,7 @@ class Telemac2DStudy(object):
                     if t not in tset:
                         tset.append(t)
             tset = sorted(tset)
-            
+
             self.obs_srt = {t: {} for t in tset}
             for t in tset:
                 for v in self.tobs:
@@ -1081,7 +1085,7 @@ class Telemac2DStudy(object):
                             del self.obs_srt[t][v]['val']
                         if not self.obs_srt[t][v]['std']:
                             del self.obs_srt[t][v]['std']
-            
+
             if self.wmast and self.log_lvl == 'DEBUG':
                 print('DEBUG:Telemac2DStudy: Sorted observations locations')
                 for t in sorted(self.obs_srt.keys()):
