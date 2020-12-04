@@ -238,7 +238,7 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
 
     # ~~ Lists all dependent libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # Dynamic linking
-    if 'dyn' in cfg['options']:
+    if 'dyn' in cfg.get('options', []):
         #Path containing all the libraries
         lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
         lib_ext = cfg['SYSTEM']['sfx_lib']
@@ -366,7 +366,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lib_files = ''
     # /!\ [1:] to create the exe from local objs.
-    if 'dyn' in cfg['options']:
+    if 'dyn' in cfg.get('options', []):
         #Path containing all the libraries
         lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
         lib_ext = cfg['SYSTEM']['sfx_lib']
