@@ -107,11 +107,9 @@ class VnvStudy(AbstractVnvStudy):
         UY = res.get_data_value('VELOCITY V', record)
         U = np.sqrt(UX**2 + UY**2)
         fig, ax = plt.subplots(figsize=(12, 5))
-        cbar_deco = {'shrink': 0.5,}
 
         plot2d_triangle_mesh(ax, res.tri)
-        plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity',
-                                     cbar_properties=cbar_deco, alpha=0.5)
+        plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity', alpha=0.5)
 
         plot2d_vectors(fig, ax, res.tri, UX, UY, data_name='Velocity',\
                        normalize=False, scale=30,
@@ -139,11 +137,9 @@ class VnvStudy(AbstractVnvStudy):
             # PLOT VELOCITY
             # -------------
             fig, ax = plt.subplots(figsize=(12, 5))
-            cbar_deco = {'shrink': 0.5,}
 
             plot2d_triangle_mesh(ax, res.tri)
-            plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity',
-                                         cbar_properties=cbar_deco, alpha=0.5)
+            plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity', alpha=0.5)
 
             plot2d_vectors(fig, ax, res.tri, UX, UY, data_name='Velocity',\
                            normalize=False, scale=30,
@@ -162,12 +158,10 @@ class VnvStudy(AbstractVnvStudy):
             ylim = [2.9, 5.1]
 
             fig, ax = plt.subplots(figsize=(6, 5))
-            cbar_deco = {'shrink': 0.5,}
 
             ax.plot(res.tri.x[index], res.tri.y[index], 'o', color='r')
             plot2d_triangle_mesh(ax, res.tri)
-            plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity',
-                                         cbar_properties=cbar_deco, alpha=0.5)
+            plot2d_scalar_filled_contour(fig, ax, res.tri, U, data_name='velocity', alpha=0.5)
 
             plot2d_vectors(fig, ax, res.tri, UX, UY, data_name='Velocity',\
                            normalize=False, scale=8,
@@ -182,12 +176,10 @@ class VnvStudy(AbstractVnvStudy):
             # PLOT DEPTH ENTRY 1
             # ------------------
             fig, ax = plt.subplots(figsize=(6, 5))
-            cbar_deco = {'shrink': 0.5,}
 
             ax.plot(res.tri.x[index], res.tri.y[index], 'o', color='r')
             plot2d_triangle_mesh(ax, res.tri)
-            plot2d_scalar_filled_contour(fig, ax, res.tri, H, data_name='depth',
-                                         cbar_properties=cbar_deco, alpha=0.5)
+            plot2d_scalar_filled_contour(fig, ax, res.tri, H, data_name='depth', alpha=0.5)
 
             plot2d_vectors(fig, ax, res.tri, UX, UY, data_name='Velocity',\
                            normalize=False, scale=8,
