@@ -21,7 +21,7 @@ Subroutine CalcApport   (  &
 !
 !*************************************************************************
 !=========================================================================
-!  Fonction : Extrait des lois de debit et de concentration Q, Cvase, 
+!  Fonction : Extrait des lois de debit et de concentration Q, Cvase,
 !  --------	  Csable au temps Temps pour - la condition limite amont
 !                                        - les apports
 !
@@ -37,7 +37,7 @@ use M_PRECISION                 ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C               ! Definition des constante tq EPS*, W0, ...
 
 use M_APPORT_T                  ! Definition du type APPORT_T
-use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur 
+use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur
 use M_CL_COURLIS_T              ! Definition du type CL_COURLIS_T
 use M_LOI_T                     ! Definition du type LOI_T
 use M_LOI_CONC_T                ! Definition du type LOI_T
@@ -53,7 +53,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 ! DECLARATIONS
 !=========================================================================
 
-!.. Implicit Declarations .. 
+!.. Implicit Declarations ..
   implicit none
 
 ! Constante  pour les interpolations
@@ -75,7 +75,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
 ! Variables locales
   integer :: nb_apport          ! Nombre d'apports
-  integer :: iapp, is           ! Compteur 
+  integer :: iapp, is           ! Compteur
 !  integer :: num_loi            ! Numero de la loi utilisee  ! PU2017 : Mise en commentaire
   integer :: ns_debut, ns_fin   ! numero de section de debut et fin d'un apport
 
@@ -121,11 +121,11 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 !=========================================================================
 
   nb_apport = size(Apport)
-  
+
   If (nb_apport /= 0) Then
 
     Do iapp = 1, nb_apport
-     
+
       ns_debut = Apport(iapp)%SectionAm
       ns_fin   = Apport(iapp)%SectionAv
 
@@ -146,9 +146,9 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
         QApportVase(ns_fin)  = QApportVase(ns_fin)  + sourceV * (Apport(iapp)%Longueur - longueur_apport_modele)
         QApportSable(ns_fin) = QApportSable(ns_fin) + sourceS * (Apport(iapp)%Longueur - longueur_apport_modele)
-    
+
       Else
-     
+
         ! Debit ponctuel
         QApportVase(ns_debut)  = QApportVase(ns_debut)  + sourceV
         QApportSable(ns_debut) = QApportSable(ns_debut) + sourceS
@@ -159,11 +159,8 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
   End if
 
-
-  
 !=========================================================================
 !  Erreur%arbredappel = arbredappel_old
-
 
   Return
 

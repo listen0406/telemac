@@ -59,9 +59,9 @@ Subroutine compute_bedload       (  &
 !  -----------------------
 !
 !  Sous-programme appele :	CalcApport
-!  ---------------------	Convec
-!                               Sedimento
-!                               Diffu
+!  ---------------------	  Convec
+!                           Sedimento
+!                           Diffu
 !
 !=========================================================================
 
@@ -70,7 +70,6 @@ use M_PARAMETRE_C               ! Definition des constante tq EPS*, W0, ...
 
 USE M_SHARE_VAR, ONLY: profil, profilplan
 
-!use M_MY_GLOBAL_VAR             ! PU2017: Acces aux variables globales ProfilPlan et Profil
 use M_MY_GLOBAL_VAR_SED         ! PU2017: Acces aux variables globales Vsed et Hsed
 use M_CSUR_I                    ! PU2017: Ajout pour mise a jour du planimetrage
 use M_CSURM1_I                  ! PU2017: Ajout pour mise a jour du planimetrage
@@ -82,11 +81,11 @@ use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur
 use M_CL_COURLIS_T              ! Definition du type CL_COURLIS_T
 use M_LOI_T                     ! Definition du type LOI_T
 use M_LOI_CONC_T                ! Definition du type LOI_T
-use M_CONSTANTES_TRACER_T   ! Donnees pour le schema de convection
+use M_CONSTANTES_TRACER_T       ! Donnees pour le schema de convection
 
 use M_ERREUR_T                  ! Type ERREUR_T
 use M_MESSAGE_C                 ! Messages d'erreur
-use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
+use M_TRAITER_ERREUR_I          ! Traitement de l'erreur
 
 use M_CalcApport_I
 use M_Convec_I
@@ -117,9 +116,9 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   type(LOI_CONC_T)              , dimension(:)  , intent(in   ) :: LoiConc
 
 ! Variables de sortie
-  type(PROFIL_COURLIS_T), dimension(:)  , intent(inout) :: ProfilCourlis
-  type(CL_COURLIS_T)                    , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T),  dimension(:)  , intent(inout) :: ApportVase, ApportSable
+  type(PROFIL_COURLIS_T)        , dimension(:)  , intent(inout) :: ProfilCourlis
+  type(CL_COURLIS_T)                            , intent(inout) :: CL_Vase, CL_Sable
+  type(SOURCE_TRACER_T)         , dimension(:)  , intent(inout) :: ApportVase, ApportSable
   type(APPORT_T)                , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
@@ -128,57 +127,57 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE)                  , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: TauHMoy, TauHMax, TauEMoy, TauEMax, CeqMoy
 !  real(DOUBLE)                  , dimension(:,:), intent(inout) :: DeltaH
-  type(CONSTANTES_TRACER_T)                 , intent(inout) :: ConsConv
+  type(CONSTANTES_TRACER_T)                     , intent(inout) :: ConsConv
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: Vit1
 
 ! Variables locales
-  integer :: i, k         ! Compteurs  !, iapp
+  integer :: i, k               ! Compteurs  !, iapp
   integer :: NbProfil           ! Nombre de profils
   integer :: NbCouche           ! Nombre de couches sedimentaires
   integer :: NbApport           ! Nombre d'apports
 
 ! AJOUT PU2016
-  integer      :: j
-  integer      :: NPt                                   ! Nombre de point de la section en travers i
-  integer      :: NPtmax                                ! Nombre de point max
-  real(DOUBLE) :: NPtd                                  ! Nombre de points de la section en travers i (double)
-  real(DOUBLE) :: Rho, RhoS                   ! constantes du calcul  !, W52, W14
-  real(DOUBLE) :: V, Sm, Rh, Rh13  ! variables hydrauliques du profil !H13,Rh43,H,Zsl
-  real(DOUBLE) :: V2
-  real(DOUBLE) :: Kp, Kt, d50      ! parametres sedimentaires de la couche affleurante ! Cf,M,Ps,Tce,W
-  real(DOUBLE) :: d50m                                  ! diametre de grain moyen
-  real(DOUBLE) :: TaH, TauHMa, TauHMo, TaE, TauEMo, TauEMa !, Ce, CeqMo ! variables intermÃ©diaires de calcul
-  real(DOUBLE) :: HDepo                   ! variables intermÃ©diaires de calcul (flux, volume, hauteur de dÃ©pÃ´t) !Depo,VolDep
-  real(DOUBLE), dimension(:)  , allocatable :: dxj       ! pas d'abscisse angulaire du profil
-  integer     , dimension(:)  , allocatable :: Couche   ! numero de la 1ere couche non vide en chaque point de profil
-  real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj    ! abscisse longitudinale
-  real(DOUBLE) :: minZb1, minZb2                        ! Cote du point bas
-  real(DOUBLE), dimension(:)  , allocatable :: Fr       ! Nombre de Froude
-  real(DOUBLE), dimension(:)  , allocatable :: Az       ! Volume de sediment depose par profil
-  real(DOUBLE), dimension(:)  , allocatable :: dAz      ! Variation de volume de sediment depose par profil
-  real(DOUBLE), dimension(:)  , allocatable :: Qsed     ! Capacite de transport par section
-  real(DOUBLE) :: R, RG, Zsl, Z2                        ! Variables temporaires
-  real(DOUBLE), dimension(:)  , allocatable :: Hroe     ! Hauteur d'eau (Roe)
-  real(DOUBLE), dimension(:)  , allocatable :: Uroe     ! Vitesse (Roe)
-  real(DOUBLE) :: H1,H2                                 ! Hauteurs d'eau temporaires
-  real(DOUBLE) :: Tiro                            ! Variables planimetrees
-  real(DOUBLE), dimension(:)  , allocatable :: DZP      ! Tableau pas de planimetrage
-  real(DOUBLE) :: B1
-  integer :: nb_pas
+  integer                                   :: j
+  integer                                   :: NPt                                      ! Nombre de point de la section en travers i
+  integer                                   :: NPtmax                                   ! Nombre de point max
+  real(DOUBLE)                              :: NPtd                                     ! Nombre de points de la section en travers i (double)
+  real(DOUBLE)                              :: Rho, RhoS                                ! constantes du calcul  !, W52, W14
+  real(DOUBLE)                              :: V, Sm, Rh, Rh13                          ! variables hydrauliques du profil !H13,Rh43,H,Zsl
+  real(DOUBLE)                              :: V2
+  real(DOUBLE)                              :: Kp, Kt, d50                              ! parametres sedimentaires de la couche affleurante ! Cf,M,Ps,Tce,W
+  real(DOUBLE)                              :: d50m                                     ! diametre de grain moyen
+  real(DOUBLE)                              :: TaH, TauHMa, TauHMo, TaE, TauEMo, TauEMa !, Ce, CeqMo ! variables intermediaires de calcul
+  real(DOUBLE)                              :: HDepo                                    ! variables intermediaires de calcul (flux, volume, hauteur de depot) !Depo,VolDep
+  real(DOUBLE), dimension(:)  , allocatable :: dxj                                      ! pas d'abscisse angulaire du profil
+  integer     , dimension(:)  , allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
+  real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj                                    ! abscisse longitudinale
+  real(DOUBLE)                              :: minZb1, minZb2                           ! Cote du point bas
+  real(DOUBLE), dimension(:)  , allocatable :: Fr                                       ! Nombre de Froude
+  real(DOUBLE), dimension(:)  , allocatable :: Az                                       ! Volume de sediment depose par profil
+  real(DOUBLE), dimension(:)  , allocatable :: dAz                                      ! Variation de volume de sediment depose par profil
+  real(DOUBLE), dimension(:)  , allocatable :: Qsed                                     ! Capacite de transport par section
+  real(DOUBLE)                              :: R, RG, Zsl, Z2                           ! Variables temporaires
+  real(DOUBLE), dimension(:)  , allocatable :: Hroe                                     ! Hauteur d'eau (Roe)
+  real(DOUBLE), dimension(:)  , allocatable :: Uroe                                     ! Vitesse (Roe)
+  real(DOUBLE)                              :: H1,H2                                    ! Hauteurs d'eau temporaires
+  real(DOUBLE)                              :: Tiro                                     ! Variables planimetrees
+  real(DOUBLE), dimension(:)  , allocatable :: DZP                                      ! Tableau pas de planimetrage
+  real(DOUBLE)                              :: B1
+  integer                                   :: nb_pas
 
   integer , parameter :: ORDRE_INTERPOLATION = 1
-  integer :: num_loi            ! Numero de la loi utilisee
+  integer             :: num_loi            ! Numero de la loi utilisee
 
 
 ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
-  type(ERREUR_T) :: Erreur1
+  type(ERREUR_T)                :: Erreur1
   integer                       :: retour  ! Code de retour de la fonction read, allocate
 
 ! MS2018 gestion des fonds durs (erosion)
 !variables a declarer NodeWidth, HEros, HErosPot, EroPot, SedWidth, LayerThick, VolAvail
-  real(DOUBLE)                              :: NodeWidth, HEros, HErosPot, EroPot
-  real(DOUBLE)                              :: SedWidth, LayerThick, VolAvail
+  real(DOUBLE)                  :: NodeWidth, HEros, HErosPot, EroPot
+  real(DOUBLE)                  :: SedWidth, LayerThick, VolAvail
 
 !=========================================================================
 
@@ -197,12 +196,12 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 ! Initialisation et allocation des tableaux locaux
 !=========================================================================
 
-  IF(TempsCourlis == TempsInitial) THEN
-    WRITE(*,*)
-    WRITE(*,*)
-    WRITE(*,*) "Loi de transport utilisee : MPM Fonds durs"
-    WRITE(*,*)
-  ENDIF
+  If(TempsCourlis == TempsInitial) THEN
+    write(*,*)
+    write(*,*)
+    write(*,*) "Loi de transport utilisee : MPM Fonds durs"
+    write(*,*)
+  Endif
 
   NbProfil = size(ProfilCourlis)
   NbCouche = size(CoucheSed)
@@ -214,7 +213,6 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   Enddo
 
   Allocate(DZP(NbProfil),STAT=retour)
-
   Allocate(dxj(NbProfil),STAT=retour)
   Allocate(Hroe(NbProfil+1),STAT=retour)
   Allocate(Uroe(NbProfil+1),STAT=retour)
@@ -222,11 +220,11 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   Allocate(Az(NbProfil+2),STAT=retour)
   Allocate(dAz(NbProfil),STAT=retour)
   Allocate(Qsed(NbProfil+2),STAT=retour)
-
   Allocate(Yi(NbProfil+2),STAT=retour)
-
   Allocate(Yj(NbProfil),STAT=retour)
+
   Yj = ProfilCourlis%Abs
+
   Do i = 1, NbProfil
     QVase(i)  = W0
     QSable(i) = W0
@@ -349,7 +347,7 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
       TaH = Rho * Gpes  * V2 / (Kp*Kp * Rh13)
       d50m = d50m + d50
       ! DEBUT MPM -------------------------------------------------------------------------------
-      ! Contrainte  ADIM pour les GRAVIERS et capacité de transport (MPM)
+      ! Contrainte  ADIM pour les GRAVIERS et capacite de transport (MPM)
       TaE = V2 / (R * Kt*Kt * Rh13 * d50 ) * (Kt/Kp)**(W32)
       ! FIN MPM -------------------------------------------------------------------------------
 
@@ -370,7 +368,7 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
     TauHMoy(i) = TauHMo * NPtd
     TauEMax(i) = TauEMa
     TauEMoy(i) = TauEMo * NPtd
-    !Attention NPtd = 1/NPtd // gestion d'un d50 différent entre
+    !Attention NPtd = 1/NPtd // gestion d'un d50 different entre
     d50m = d50m * NPtd
 
     ! MPM
@@ -451,12 +449,10 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
         Vsed(i) = 0.D0
       Endif
 
-
       HDepo = HDepo * dxj(i)
 
       Do j = 1, NPt
         Z2 = ProfilCourlis(i)%ZRef(1)+Tiro
-
 
         if (ProfilCourlis(i)%Z(1,j)<Z2) then
           ProfilCourlis(i)%Z(1,j) = Z2

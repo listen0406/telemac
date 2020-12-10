@@ -72,6 +72,12 @@ Subroutine compute_bedload  (  &
 use M_PRECISION        ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C      ! Definition des constante tq EPS*, W0, ...
 
+USE M_SHARE_VAR, ONLY: profil, profilplan
+
+use M_MY_GLOBAL_VAR_SED         ! PU2017: Acces aux variables globales Vsed et Hsed
+use M_CSUR_I                    ! PU2017: Ajout pour mise a jour du planimetrage
+use M_CSURM1_I                  ! PU2017: Ajout pour mise a jour du planimetrage
+
 use M_PROFIL_COURLIS_T    ! Definition du type PROFIL_COURLIS
 use M_COUCHE_T        ! Dï¿½finition du type COUCHE_T
 use M_APPORT_T        ! Definition du type APPORT_T
@@ -90,6 +96,7 @@ use M_Convec_I
 use M_Sedimento_I
 use M_Diffu_I
 
+use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
 !=========================================================================
 ! DECLARATIONS

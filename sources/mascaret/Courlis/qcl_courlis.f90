@@ -11,30 +11,30 @@ Subroutine Qcl_Courlis  (  &
         Erreur          )    ! Erreur
 
 
-!************************************************************************* 
+!*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
 !
 !  VERSION : 4.0       07/2003		Copyright EDF-CETMEF
 !
 !*************************************************************************
 !=========================================================================
-!  Fonction : Extrait des lois de debit et de concentration Q, Cvase, 
+!  Fonction : Extrait des lois de debit et de concentration Q, Cvase,
 !  --------	  Csable au temps Temps pour - la condition limite amont
-!                                            - les apports
+!                                        - les apports
 !
 !  Sous-programme appelant : CalcApport
 !  -----------------------
 !
 !  Sous-programme appele : Interpolation_s
 !  ---------------------
-!		
+!
 !=========================================================================
 
 use M_PRECISION                 ! Definition de la precision DOUBLE ou SIMPLE
 use M_PARAMETRE_C               ! Definition des constante tq EPS*, W0, ...
 
 use M_APPORT_T                  ! Definition du type APPORT_T
-use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur 
+use M_SOURCE_TRACER_T           ! Donnees des sources d'un traceur
 use M_CL_COURLIS_T              ! Definition du type CL_COURLIS_T
 use M_LOI_T                     ! Definition du type LOI_T
 use M_LOI_CONC_T                ! Definition du type LOI_T
@@ -50,7 +50,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 ! DECLARATIONS
 !=========================================================================
 
-!.. Implicit Declarations .. 
+!.. Implicit Declarations ..
   implicit none
 
 ! Constante  pour les interpolations
@@ -69,7 +69,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
 ! Variables locales
   integer :: nb_apport          ! Nombre d'apports
-  integer :: iapp               ! Compteur 
+  integer :: iapp               ! Compteur
   integer :: num_loi            ! Numero de la loi utilisee
 
   real(DOUBLE) :: ApportConc    ! Concentration de l'apport a l'instant Temps
@@ -95,15 +95,15 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 !=========================================================================
 
   nb_apport = size(Apport)
-  
+
 
   If (nb_apport /= 0) Then
 
       Do iapp = 1, nb_apport
-     
+
       ! Debit des apports
       num_loi = Apport(iapp)%NumeroLoi
-       
+
       call INTERPOLATION_S                      ( &
              Apport(iapp)%Debit                 , &
              Temps                              , &
@@ -119,7 +119,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
       ! Concentration en vase des apports
       num_loi = ApportVase(iapp)%NumeroLoi
-       
+
       call INTERPOLATION_S                      ( &
              ApportConc                         , &
              Temps                              , &
@@ -138,7 +138,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 
       ! Concentration en sable des apports
       num_loi = ApportSable(iapp)%NumeroLoi
-       
+
       call INTERPOLATION_S                      ( &
              ApportConc                         , &
              Temps                              , &
@@ -157,7 +157,6 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
     End do
 
   End if
-
 
 !=========================================================================
 !   Calcul du debit et des concentrations de la condition limite amont
@@ -195,11 +194,9 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
     return
   End if
 
-  
 !=========================================================================
 !  Erreur%arbredappel = arbredappel_old
 
 return
 
 End Subroutine Qcl_Courlis
-
