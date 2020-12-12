@@ -304,11 +304,26 @@ class Telemac2DStudy(object):
                              [default is empty using just the rank (zero padded on 3 digits)]
         - 'first member' : global numbering of the first member in this run counting from 0
                            [default 0]
+        - 'restart time' : timestamp in sec. of the restart record in the restart file
+                           [default last record of the restart file]
         - 'slf as fields' : output selafin records at the times of the fields of interest
-                            takes priority on the frequency
+                            takes priority on the frequency and the timelist
                             [default False i.e. use freq]
         - 'slf freq' : frequency for selafin output
                        [default use freq from the .cas]
+        - 'slf timelist' : add specific output times (in sec. since the run start)
+                           to the output at freq.
+                           [default None]
+        - 'slf origin' : only applies to 'slf timelist'
+                         can be 'absolute'   i.e. times are taken as they are
+                                'model'      i.e. times are relative to the beginning of
+                                                  the simulation [the default]
+                                int or float i.e. times are shifted of the given amount
+                                                  of seconds
+        - 'slf initial' : boolean to store the initial state in the selafin output
+                          [default True]
+        - 'slf final'   : boolean to store the final state in the selafin output if it is not in the list
+                          [default True]
         - 'png plots' : overall switch for png plots. Fine tuning in fields dictionary
                         [default False]
         - 'pdf plots' : overall switch for pdf plots. Fine tuning in fields dictionary
@@ -426,11 +441,15 @@ class Telemac2DStudy(object):
 
         # Selafin output
         self.cust_slf = False
+        self.slf_tlist = False
         self.slf_as_fld = False
         self.slf_end_only = False
         if 'slf freq' in self.settings:
             self.slf_freq = self.settings['slf freq']
             self.slf_end_only = self.slf_freq <= 0
+            self.cust_slf = True
+        if 'slf timelist' in self.settings:
+            self.slf_tlist = True
             self.cust_slf = True
         if self.has_fields:
             if 'slf as fields' in self.settings:
@@ -632,11 +651,15 @@ class Telemac2DStudy(object):
 
         # Selafin output
         self.cust_slf = False
+        self.slf_tlist = False
         self.slf_as_fld = False
         self.slf_end_only = False
         if 'slf freq' in self.settings:
             self.slf_freq = self.settings['slf freq']
             self.slf_end_only = self.slf_freq <= 0
+            self.cust_slf = True
+        if 'slf timelist' in self.settings:
+            self.slf_tlist = True
             self.cust_slf = True
         if self.has_fields:
             if 'slf as fields' in self.settings:
@@ -727,6 +750,17 @@ class Telemac2DStudy(object):
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
                              recompile=False, log_lvl=self.log_lvl, stdout=0)
         self.t2d.set_case()
+        if 'restart time' in self.settings:
+            if self.settings['restart time'] is not None and self.settings['restart time'] >= 0:
+                starttime = self.settings['restart time']
+                resfile = TelemacFile('T2DPRE', log_lvl=self.log_lvl)
+                restimes = resfile.times.tolist()
+                if starttime in restimes:
+                    self.t2d.set('MODEL.START_RECORD',restimes.index(starttime))
+                else:
+                    raise Exception("\nRESTART TIME {} NOT IN RESTART FILE\n".format(starttime))
+                resfile.close()
+                del resfile
         self.t2d.init_state_default()
         self.dt = self.t2d.get('MODEL.DT')
         self.at0 = self.t2d.get('MODEL.AT')
@@ -754,15 +788,34 @@ class Telemac2DStudy(object):
                 self.t2d_mtri = -1
 
         # Selafin output settings
+        self.slf_times=[]
         if self.cust_slf:
-            if self.slf_as_fld:
+            if self.slf_as_fld or self.slf_tlist:
                 self.t2d.set('MODEL.GRAPH_PERIOD', 1)
             else:
                 if self.slf_freq > 0:
                     self.t2d.set('MODEL.GRAPH_PERIOD', int(float(self.slf_freq) / self.dt))
+            if self.slf_tlist and not (self.has_fields and self.slf_as_fld):
+                self.slf_fld_freq = []
+                if 'slf freq' in self.settings:
+                    if self.slf_freq > 0:
+                        self.slf_fld_freq.append(self.slf_freq)
+                self.slf_tori = self.at0
+                if 'slf origin' in self.settings:
+                    self.slf_tori = self.settings['slf origin']
+                    if self.slf_tori is None:
+                        self.slf_tori = self.at0
+                    elif isinstance(self.slf_tori, str):
+                        if self.slf_tori.lower() == 'absolute':
+                            self.slf_tori = 0
+                        else:
+                            self.slf_tori = self.at0
+                self.slf_fld_tlist = []
+                for t in self.settings['slf timelist']:
+                    self.slf_fld_tlist.append(t + self.slf_tori)
+
 
         # Pretreat the fields of interest if needed
-        self.slf_times=[]
         if self.has_fields:
             if self.t2d_size > 1:
                 self.npoin = self.t2d.mpi_get_npoin()
@@ -780,6 +833,12 @@ class Telemac2DStudy(object):
 
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
+        if 'run length' in self.settings:
+            if self.settings['run length'] % self.dt == 0:
+                ntstp = int(self.settings['run length']/self.dt)
+            else:
+                raise Exception("\nRUN LENGTH {} IS NOT A MULTIPLE OF THE TIME STEP {}\n".format(self.settings['run length'],self.dt))
+
         for tstp in range(ntstp):
             # Apply the testcase perturbations
             if self.pert_mapper is not None and pert is not None:
@@ -789,17 +848,20 @@ class Telemac2DStudy(object):
                 self.t2d_tune(self.t2d)
             # Compute one time step
             self.t2d_comm.Barrier()
-            if not (self.slf_as_fld or self.slf_end_only):
+            if not (self.slf_as_fld or self.slf_tlist or self.slf_end_only):
                 self.t2d.run_one_time_step()
                 curr_time = self.t2d.get('MODEL.AT')
             else:
                 self.t2d.run_one_time_step_compute()
                 curr_time = self.t2d.get('MODEL.AT')
-                if self.slf_as_fld:
+                if self.slf_as_fld or self.slf_tlist:
                     # Write slf record
                     store = curr_time in self.slf_fld_tlist
                     for f in self.slf_fld_freq:
                         store = store or (curr_time - self.at0) % f == 0
+                    if 'slf initial' in self.settings and curr_time == self.at0:
+                        if curr_time not in self.slf_times:
+                            store = store and self.settings['slf initial']
                     if store:
                         self.slf_times.append(curr_time)
                         self.t2d.run_one_time_step_res()
@@ -813,9 +875,13 @@ class Telemac2DStudy(object):
         # Final field treatment
         if self.has_fields:
             self.store_field(curr_time, final=True)
-        if self.slf_as_fld or self.slf_end_only:
+        if self.slf_as_fld or self.slf_tlist or self.slf_end_only:
             if curr_time not in self.slf_times:
-                self.t2d.run_one_time_step_res()
+                store = True
+                if 'slf final' in self.settings:
+                    store = self.settings['slf final']
+                if store:
+                    self.t2d.run_one_time_step_res()
 
         # End of the execution
         self.t2d.finalize()

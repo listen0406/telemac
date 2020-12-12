@@ -11,7 +11,7 @@ import numpy as np
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsFields, EnsObs
-from Garonne import Garonne
+from Garonne_1981 import Garonne
 
 
 def main():
@@ -26,28 +26,34 @@ def main():
 
     # Ensemble size
     ens_size = 10
-    
+
     # First position in the perturbation data base
     ens_first = 0
-    
+
     # Stochastic EnKF
     stochastic_EnKF = False
-    
+
     # Verbosity
     verbose_EnKF = False
-    
+
     # Debug mode
     debug_EnKF = False
-    
+
+    # Windows length
+    win_length = 1800.
+
+    # Windows shift
+    win_shift = 600.
+
     # ------------------------------------------------
     # Model
     # -----
 
     # User defined procedure for model tuning
-    model_tuning = Garonne(qramp_ini=1500., qramp_len=86400.).q_ramp
+    model_tuning = None
 
     # Study instanciation settings for all kinds of runs
-    settings = {'cas file': os.path.join('input_data', 't2d_garonne_zonal.cas'),
+    settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
                 'mpi procs': 6,
                 'res file': 'sortie_gar.slf',
                 'user procedure': model_tuning,
@@ -58,7 +64,7 @@ def main():
     # -------------
 
     # User defined procedure for mapping perturbations (or increment)
-    ks_area_file = os.path.realpath(os.path.join('input_data', 'ks_area.txt'))
+    ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
     pert_config = Garonne(ks_area_file=ks_area_file,
                           map_switch={'Ks': [False, False, False, True],
                                       'Q': False})
@@ -123,7 +129,7 @@ def main():
                             "does not comply with mapper config",
                             pert_mapper(None, None, descr=True),
                             " STOP")
-        
+
     # EnsFields not used for EnKF
     fields = {}
     if study.master:
@@ -131,7 +137,9 @@ def main():
 
     # Generate the reference for observations (perfect case)
     study.single_run({'results dir': 'res_study_true',
-                      'slf as fields': True},
+                      'run length': win_length,
+                      'slf timelist': [win_shift],
+                      'slf final': False},
                      true_param,
                      pert_mapper,
                      fields,
@@ -148,15 +156,17 @@ def main():
                           true_obs[v][t]['Hx'])
                 obs[v][t]['val'] = true_obs[v][t]['Hx']
                 obs[v][t]['std'] = R_rms*np.abs(np.array(obs[v][t]['val']))
-        
-        
+
+
     # Ensemble run with a list of perturbations
     if study.master:
         startti = time.time()
     study.ensemble_run({'results dir': 'res_study_ens',
                         'results prefix': 'member',
                         'first member': ens_first,
-                        'slf freq': 0,  # Output only final state
+                        'run length': win_length,
+                        'slf timelist': [win_shift],
+                        'slf final': False,
                         'png plots': False},
                        ens_pert,
                        pert_mapper,
@@ -169,14 +179,14 @@ def main():
 
         #AP study.Hx.save(os.path.join('res_study_ens',
         #AP                            'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
-        
+
         #AP ens_obs are the observation related fields issued from an ensemble
         #AP In this test they are taken from a single ensemble run
         #AP but they could be loaded from one or more files if offline
         ens_obs = study.Hx
         Ne = len(ens_obs.members)
         Nobs = ens_obs.full_size
-        
+
         if verbose_EnKF:
             print('Total obs vector size is {}'.format(Nobs))
             print('flattened yo\n',ens_obs.flatten('val'))
@@ -195,7 +205,7 @@ def main():
         HBHT /= (Ne - 1)
         if verbose_EnKF:
             print('HBHT\n',HBHT)
-        
+
         R = np.diag(np.power(ens_obs.flatten('std'),2))
         if verbose_EnKF:
             print ('flattened Obs std',ens_obs.flatten('std'))
@@ -212,7 +222,7 @@ def main():
         for s in range(Ne):
             BHT += np.outer(xb[s,:] - xb_mean, Hxb[s,:] - Hxb_mean)
         BHT /= (Ne - 1)
-        
+
         # Kalman gain
         K = np.dot(BHT, Sinv)
         if verbose_EnKF:
@@ -236,7 +246,7 @@ def main():
         print('True parameters\n', true_param)
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
-        
+
 
 
 ##############################################
