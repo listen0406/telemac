@@ -3,7 +3,7 @@
 !                       ******************
 !
      &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,DT,
-     & FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG)
+     & FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -36,8 +36,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG,BNDCIN,NPOIN,NPTFR,
      &                            MESH,NELEM,NSEG,SORDER,NTRAC,HROPT,
-     &                            ICIN,LT,GRAV,X,Y,ZF,TMAX,HBOR,UBOR,
-     &                            VBOR,AT,CFLWTD
+     &                            ICIN,LT,GRAV,X,Y,ZF,TMAX,HBOR,
+     &                            AT,CFLWTD
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KNEU
       USE INTERFACE_TELEMAC2D, EX_FLUX_FV => FLUX_FV
 !
@@ -55,6 +55,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DT,W(3,NPOIN)
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: FLBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT) :: FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -71,9 +72,11 @@
       ENDIF
 !
       IF((ICIN.EQ.1).AND.(BNDCIN.EQ.1)) THEN
-        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP)
+        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP,
+     &               UBOR,VBOR)
       ELSE
-        CALL CDL_FV(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,FLUHBTEMP)
+        CALL CDL_FV(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,FLUHBTEMP,UBOR,
+     &              VBOR)
       ENDIF
 !
       IF(SORDER.EQ.2)THEN

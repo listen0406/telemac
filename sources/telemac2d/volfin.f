@@ -6,7 +6,8 @@
      &  MASSOU,FLUTENT,FLUTSOR,DJX,DJY,DX,DY,DSZ,FLBOR,LOGFR,FLUXT,
      &  FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,DXT,DYT,DJXT,DJYT,T1,T2,T3,T4,
      &  T5,FLUX_OLD,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,
-     &  CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR)
+     &  CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &  CORR_VR,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -162,7 +163,7 @@
      &                            LIMPRO,LIMTRA,ENTET,MAXSCE,
      &                            MAXTRA,NPOIN,NPTFR,NREJET,ISCE,NTRAC,
      &                            OPTVF,PLUIE,PROPNU,RAIN,NSEG,
-     &                            SPHERI,TBOR,TMAX,UBOR,VBOR,CORIOL,
+     &                            SPHERI,TBOR,TMAX,CORIOL,
      &                            ZF,NREG,TNP,PT_IN_POLY,MXPTVS,
      &                            DIFT,GAMMA,TSCE2,DIFNU,HC,NEISEG,
      &                            V2DPAR,ICIN,ILIMHZ,ILIMT,ILIMUV,
@@ -205,6 +206,7 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_I,CORR_J,CORR_ZL,CORR_ZR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_VL,CORR_VR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -235,7 +237,7 @@
 !
       CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,
      &             FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
-     &             FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG%I)
+     &             FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG%I,UBOR,VBOR)
 !
       IF(NTRAC.GT.0) THEN
         CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,

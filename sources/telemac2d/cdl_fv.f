@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,FLUHBTEMP)
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,FLUHBTEMP,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -24,8 +24,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
       USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
-     &                           NPOIN,MESH,UBOR,VBOR,HBOR,ZF,GRAV,DT,
-     &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR
+     &                           NPOIN,MESH,HBOR,ZF,GRAV,DT,
+     &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR,NFRLIQ
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -37,10 +37,11 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,IDRY,ITRAC
+      INTEGER IS,K,IDRY,ITRAC,IFRLIQ
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
@@ -49,12 +50,39 @@
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: HG_DW,UG_DW,VG_DW,U1_DW,V1_DW,XNN1,YNN1
       DOUBLE PRECISION :: VNL1(NPTFR)
-      DOUBLE PRECISION :: OUTFLOW,REGIME,DX
+      DOUBLE PRECISION :: OUTFLOW,REGIME,DX,Q2(NFRLIQ)
       LOGICAL          :: YESNODW(NPTFR)
       LOGICAL          :: ROT,DEJA
 !
       DEJA =.FALSE.
       ROT = .TRUE.
+!
+!     CORRECTION OF U/VBOR IF NECESSARY
+!
+      DO IFRLIQ=1,NFRLIQ
+        Q2(IFRLIQ) = 0.D0
+      ENDDO
+      DO K=1,NPTFR
+        IS = MESH%NBOR%I(K)
+        IFRLIQ = NUMLIQ%I(K)
+        IF(IFRLIQ.GT.0) THEN
+          VNX=MESH%XNEBOR%R(K+NPTFR)
+          VNY=MESH%YNEBOR%R(K+NPTFR)
+          Q2(IFRLIQ) = Q2(IFRLIQ)
+     &                 -W(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+        ENDIF
+      ENDDO
+      DO K=1,NPTFR
+        IFRLIQ = NUMLIQ%I(K)
+        IF(IFRLIQ.GT.0) THEN
+          IF(Q2(IFRLIQ).GT.0.D0) THEN
+            UBOR%R(K) = UBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
+            VBOR%R(K) = VBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
+          ENDIF
+        ENDIF
+      ENDDO
+
+
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     LOOP OVER BOUNDARY NODES

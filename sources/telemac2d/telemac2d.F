@@ -1299,7 +1299,7 @@
      &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
      &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
      &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &              CORR_VR)
+     &              CORR_VR,UBOR,VBOR)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
