@@ -30,13 +30,15 @@
 !
       INTEGER I
 !
-       DO I=1,NPOIN
-         IF(X(I).LT.305.5D0) THEN
-           H%R(I) = 30.5D0
-         ELSE
-           H%R(I) = 0.D0
-         ENDIF
-       ENDDO
+      DO I=1,NPOIN
+        IF(X(I).LT.305.5D0) THEN
+          H%R(I) = 30.5D0
+        ELSE
+          H%R(I) = 0.D0
+        ENDIF
+      ENDDO
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END
