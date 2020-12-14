@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
-/ REAL INDEX USED: 1-22,24-86 OUT OF  85
-/ LOGICAL INDEX USED: 1-61 OUT OF  61
+/ INTEGER INDEX USED: 1-11,13-45,47-64,66-108,110-119 OUT OF 115
+/ REAL INDEX USED: 1-90 OUT OF  90
+/ LOGICAL INDEX USED: 1-62 OUT OF  62
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
 /-------------------------------------------------------------------------------
@@ -2585,16 +2585,16 @@ NIVEAU = 0
 AIDE =
 'Choix du modele non-newtonien :
 \begin{itemize}
-\item 0 : Newtonien;
-\item 1 : Bingham;
-\item 2 : Herschel-Bulkley;
+\item 0 : Newtonien ;
+\item 1 : Bingham ;
+\item 2 : Herschel-Bulkley.
 \end{itemize}'
 AIDE1 =
 'Choice of the non-newtonian model:
 \begin{itemize}
-\item 0 : Newtonian;
-\item 1 : Bingham;
-\item 2 : Herschel-Bulkley;
+\item 0: Newtonian,
+\item 1: Bingham,
+\item 2: Herschel-Bulkley.
 \end{itemize}'
 /
 NOM = 'OPTION DU MODELE DE BINGHAM'
@@ -2611,18 +2611,18 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Option pour le modele de bingham :
+'Option pour le modele de Bingham :
 \begin{itemize}
-\item 1 : Papanastasiou''s (1987) exponential regularitzation;
-\item 2 : Effective viscosity with cross forumlation (Shao \& Lo 2003);
-\item 3 : Rickenmann''s (1990) Cubic equation;
+\item 1 : Papanastasiou (1987) exponential regularization ;
+\item 2 : Effective viscosity with cross formulation (Shao \& Lo 2003) ;
+\item 3 : Rickenmann (1990) Cubic equation.
 \end{itemize}'
 AIDE1 =
 'Bingham model option:
 \begin{itemize}
-\item 1 : Papanastasiou''s (1987) exponential regularitzation;
-\item 2 : Effective viscosity with cross forumlation (Shao \& Lo 2003);
-\item 3 : Rickenmann''s (1990) Cubic equation;
+\item 1: Papanastasiou (1987) exponential regularization,
+\item 2: Effective viscosity with cross formulation (Shao \& Lo 2003),
+\item 3: Rickenmann (1990) Cubic equation.
 \end{itemize}'
 /
 NOM = 'VISCOSITE DU FLUIDE NON-NEWTONIEN'
@@ -2639,9 +2639,9 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Coefficient caracterisant la viscosite du fluide non-newtonien'
+'Coefficient caracterisant la viscosite du fluide non-newtonien.'
 AIDE1 =
-'Coefficient to compute the fluid viscosity'
+'Coefficient to compute the fluid viscosity.'
 /
 NOM = 'CONTRAINTE D''ELASTICITE DU FLUIDE NON-NEWTONIEN'
 NOM1 = 'NON-NEWTONIAN YIELD STRESS'
@@ -2657,9 +2657,10 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Coefficient caracterisant la contrainte d''elasticite du fluide non-newtonien'
+'Coefficient caracterisant la contrainte d elasticite du fluide
+ non-newtonien.'
 AIDE1 =
-'Non-newtonian yield stress'
+'Non-newtonian yield stress.'
 /
 NOM = 'RESISTANCE LAMINAIRE DU FLUIDE NON-NEWTONIEN'
 NOM1 = 'NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K'
@@ -2675,9 +2676,9 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Parametre k de resistance laminaire du fluide non-newtonien'
+'Parametre $k$ de resistance laminaire du fluide non-newtonien.'
 AIDE1 =
-'Non-newtonian laminar resistance parameter k'
+'Non-newtonian laminar resistance parameter $k$.'
 /
 NOM = 'DENSITE DU FLUIDE NON-NEWTONIEN'
 NOM1 = 'NON-NEWTONIAN FLUID DENSITY'
@@ -2694,10 +2695,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Densite du fluide non-newtonien, correspond a la densite des
-sediments si le modele pseudo biphasique est actif'
+sediments si le modele pseudo biphasique est actif.'
 AIDE1 =
 'Non-newtonian fluid density, correspond to the sediment density
-if the pseudo-biphasic model is activated'
+if the pseudo-biphasic model is activated.'
 /
 NOM = 'MODELE NON-NEWTONIEN PSEUDO DIPHASIQUE'
 NOM1 = 'NON-NEWTONIAN PSEUDO-BIPHASIC MODEL'
@@ -2713,9 +2714,9 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Modele pseudo-diphasique avec densite variable'
+'Modele pseudo-diphasique avec densite variable.'
 AIDE1 =
-'Non-newtonian pseudo biphasic model with variable density'
+'Non-newtonian pseudo biphasic model with variable density.'
 /
 NOM = 'INDICE POUR LE MODELE DE HERSCHEL-BULKLEY'
 NOM1 = 'HERSCHEL-BULKLEY POWER-LAW INDEX'
@@ -2731,9 +2732,9 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'FRICTION'
 NIVEAU = 0
 AIDE =
-'Indice de la puissance n dans le modele de Herschel-Bulkley'
+'Indice de la puissance $n$ dans le modele de Herschel-Bulkley.'
 AIDE1 =
-'Herschel-Bulkley power law index n'
+'Herschel-Bulkley power law index $n$.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.2-METEOROLOGY
@@ -6190,24 +6191,6 @@ AIDE =
 'Non active pour l''instant.'
 AIDE1 =
 'Not yet implemented'
-/
-NOM = 'OPTION DE PROPAGATION'
-NOM1 = 'PROPAGATION OPTION'
-TYPE = INTEGER
-INDEX = 12
-TAILLE = 1
-DEFAUT = 3
-DEFAUT1 = 3
-MNEMO = 'OPTPRO'
-RUBRIQUE =
-'PARAMETRES NUMERIQUES';'AVANCEE';''
-RUBRIQUE1 =
-'NUMERICAL PARAMETERS';'ADVANCED';''
-NIVEAU = 1
-AIDE =
-'Non active pour l''instant.'
-AIDE1 =
-'Not yet implemented.'
 /
 NOM = 'OPTION DE LA RECONSTRUCTION HYDROSTATIQUE'
 NOM1 = 'OPTION OF THE HYDROSTATIC RECONSTRUCTION'
