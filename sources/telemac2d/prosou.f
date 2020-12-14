@@ -378,16 +378,16 @@
           IF(EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !         IN FINITE VOLUME THIS IS DONE IN SOURCE_MOMENT
 !
-            WROT = 2 * PI / 86164.D0
+            WROT = 2.D0 * PI / 86164.D0
             DO I=1,NPOIN
 !             FORMULATION INDEPENDENT OF THE DIRECTION OF NORTH
-              FU%R(I) = FU%R(I) + VN%R(I) * 2 * WROT * SINLAT%R(I)
-              FV%R(I) = FV%R(I) - UN%R(I) * 2 * WROT * SINLAT%R(I)
+              FU%R(I) = FU%R(I) + VN%R(I) * 2.D0 * WROT * SINLAT%R(I)
+              FV%R(I) = FV%R(I) - UN%R(I) * 2.D0 * WROT * SINLAT%R(I)
             ENDDO
 !
           ENDIF
 !
-!           TAKES THE TIDAL FORCE INTO ACCOUNT
+!         TAKES THE TIDAL FORCE INTO ACCOUNT
 !
           IF(MAREE) THEN
             CALL MARAST(MARDAT,MARTIM,PHI0,NPOIN,AT,
@@ -506,7 +506,7 @@
 !
           DO I = 1 , NREJET
             IR = ISCE(I)
-!           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURC
+!           THE TEST IS USEFUL IN PARALLEL MODE, WHEN THE POINT SOURCE
 !           IS NOT IN THE SUB-DOMAIN
             IF(IR.GT.0) THEN
               IF(OPTSOU.EQ.1) THEN
