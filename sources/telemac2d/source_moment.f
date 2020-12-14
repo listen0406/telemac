@@ -77,7 +77,7 @@
         SM1 = UA(2,IS)
         SM2 = UA(3,IS)
 !
-!       1-  FRICTION
+!       1-  FRICTION - AKAP WILL CONTAIN THE FRICTION SOURCE TERM
 !
         IF((HN%R(IS).LE.1.D-12).OR.
      &     (UA(1,IS).LE.1.D-12).OR.
