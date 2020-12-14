@@ -149,7 +149,7 @@ the friction velocity. See previous section for more information.
 
 The non Newtonian behaviour of the fluid can be modeled with a friction
 source term in the finite volume framework. This can be activated using the
-keyword \telkey{EQUATIONS} = 'SAINT-VENANT VF' coupled with
+keyword \telkey{EQUATIONS} = 'SAINT-VENANT FV' coupled with
 \telkey{NON-NEWTONIAN MODEL}:
 \begin{itemize}
   \item 0: Newtonian model (default),
@@ -157,12 +157,12 @@ keyword \telkey{EQUATIONS} = 'SAINT-VENANT VF' coupled with
   \item 2: Herschley-Bulkley.
 \end{itemize}
 
-If the Bingham model is chosen, three options are avaliable to estimate
+If the Bingham model is chosen, three options are available to estimate
 the exact solution of the model, through the keyword \telkey{BINGHAM OPTION}:
 \begin{itemize}
   \item 1: Papanastasiou's (1987) \cite{papanastasiou1987flows} exponential
-    regularitzation (default),
-  \item 2: Effective viscosity with cross forumlation,
+    regularization (default),
+  \item 2: Effective viscosity with cross formulation,
   \item 3: Rickenmann's (1990) \cite{rickenmann1990bedload} Cubic equation.
 \end{itemize}
 
