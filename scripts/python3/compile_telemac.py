@@ -93,7 +93,7 @@ Work with all active configurations.
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root())
+    svn_banner(CFGS.get_root(), version=CFGS.get_version())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
