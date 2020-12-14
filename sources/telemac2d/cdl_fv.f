@@ -258,7 +258,8 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
-              HG = 0.D0
+              !HG = 0.D0
+              HG = H1
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
@@ -330,7 +331,8 @@
 !           SUPERCRITICAL OUTFLOW
 !           ---------------------
             ELSE
-              HG = 0.D0
+              !HG = 0.D0
+              HG = H1
               UG = 0.D0
               VG = 0.D0
               IF(.NOT.DEJA.AND.ENTET)THEN
