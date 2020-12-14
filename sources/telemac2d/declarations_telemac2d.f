@@ -1667,6 +1667,10 @@
 !
       LOGICAL NN_BIPHASIC
 !
+!     NORMAL TO THE SEMI-WALL (CDL_FV)
+!
+      LOGICAL, ALLOCATABLE :: YESNOFR(:)
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -2035,6 +2039,10 @@
 !     NON-NEWTONIAN MODEL
 !
       DOUBLE PRECISION NN_VISC,NN_YIELD,NN_K,NN_N,NN_RHO
+!
+!     NORMAL TO THE SEMI-WALL (CDL_FV)
+!
+      DOUBLE PRECISION, ALLOCATABLE :: VNX1(:),VNY1(:)
 !
 !-----------------------------------------------------------------------
 !

@@ -25,7 +25,7 @@
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
       USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
      &                           NPOIN,MESH,UBOR,VBOR,HBOR,ZF,GRAV,DT,
-     &                           NPTFR,EPS_FV
+     &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -44,10 +44,13 @@
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,3), FLXG(3)
+      DOUBLE PRECISION :: FLX(NPTFR,3),FLXG(3),FLXG_DW(3)
       DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
+      DOUBLE PRECISION :: HG_DW,UG_DW,VG_DW,U1_DW,V1_DW,XNN1,YNN1
+      DOUBLE PRECISION :: VNL1(NPTFR)
       DOUBLE PRECISION :: OUTFLOW,REGIME,DX
+      LOGICAL          :: YESNODW(NPTFR)
       LOGICAL          :: ROT,DEJA
 !
       DEJA =.FALSE.
@@ -68,9 +71,13 @@
         FLX(K,1)   = 0.D0
         FLX(K,2)   = 0.D0
         FLX(K,3)   = 0.D0
-        FLXG(1)  = 0.D0
-        FLXG(2)  = 0.D0
-        FLXG(3)  = 0.D0
+        FLXG(1) = 0.D0
+        FLXG(2) = 0.D0
+        FLXG(3) = 0.D0
+        FLXG_DW(1) = 0.D0
+        FLXG_DW(2) = 0.D0
+        FLXG_DW(3) = 0.D0
+        YESNODW(K) = .FALSE.
 !
 !       INDICATOR FOR DRY CELLS
         IDRY=0
@@ -83,6 +90,18 @@
         VNX=MESH%XNEBOR%R(K+NPTFR)
         VNY=MESH%YNEBOR%R(K+NPTFR)
         VNL(K)=SQRT(VNX**2+VNY**2)
+!
+!       NORMALS TO SOLID HALF EDGE
+!       (LIQUID NEXT TO SOLID BND)
+        IF(YESNOFR(K).EQV..TRUE.) THEN
+          VNL1(K)=SQRT(VNX1(K)**2+VNY1(K)**2)
+          XNN1=VNX1(K)/VNL1(K)
+          YNN1=VNY1(K)/VNL1(K)
+        ELSE
+          VNL1(K)=0.D0
+          XNN1=0.D0
+          YNN1=0.D0
+        ENDIF
 !
         H1 = W(1,IS)
         IF(H1.GT.EPS_FV)THEN
@@ -311,13 +330,43 @@
 !
 !           CRITICAL OUTFLOW
             ELSE
-              HG = 0.D0
+              !HG = 0.D0
+              HG = H1
               UG = 0.D0
               VG = 0.D0
-              IDRY = IDRY+1
+              IDRY = IDRY + 1
             ENDIF
 !
           ENDIF
+!
+!         ============================================
+!         WALL BOUNDARY CONDITION ON HALF EDGES
+!         (LIQUID NODES CONNECTED TO SOLID BOUNDARIES)
+!         ============================================
+          IF(YESNOFR(K).EQV..TRUE.) THEN
+            YESNODW(K) = .TRUE.
+            HG_DW = H1
+            U1_DW = U1
+            V1_DW = V1
+
+!           ROTATION
+            U10 = U1_DW
+            U1_DW  = XNN1*U10+YNN1*V1_DW
+            V1_DW  =-YNN1*U10+XNN1*V1_DW
+
+!           PUT NORMAL COMPONENT = 0
+            U1_DW = 0.D0
+            UG_DW = U1_DW
+            VG_DW = V1_DW
+
+!           INVERSE ROTATION
+            U10 = U1_DW
+            U1_DW = -YNN1*V1_DW
+            V1_DW =  XNN1*V1_DW
+            UG_DW = -YNN1*VG_DW
+            VG_DW =  XNN1*VG_DW
+            ENDIF
+!
         ENDIF
 !
 !       **************************************************
@@ -327,10 +376,16 @@
         IF(IDRY.LT.2)THEN
           CALL FLUX_CHOICE(H1,HG,H1,HG,U1,UG,V1,VG,ZF%R(IS),ZF%R(IS),
      &                     XNN,YNN,FLXG,FLXG,H1,HG,V1,VG,DX)
+
+          IF(YESNODW(K).EQV..TRUE.) THEN
+            CALL FLUX_CHOICE(H1,HG_DW,H1,HG_DW,U1_DW,UG_DW,V1_DW,
+     &                       VG_DW,ZF%R(IS),ZF%R(IS),XNN1,YNN1,
+     &                       FLXG_DW,FLXG_DW,H1,HG_DW,V1_DW,VG_DW,DX)
+          ENDIF
         ENDIF
-        FLX(K,1) = FLXG(1)
-        FLX(K,2) = FLXG(2)
-        FLX(K,3) = FLXG(3)
+        FLX(K,1) = VNL(K)*FLXG(1) + VNL1(K)*FLXG_DW(1)
+        FLX(K,2) = VNL(K)*FLXG(2) + VNL1(K)*FLXG_DW(2)
+        FLX(K,3) = VNL(K)*FLXG(3) + VNL1(K)*FLXG_DW(3)
 !
       ENDDO
       ENDIF
@@ -349,9 +404,9 @@
       DO K=1,NPTFR
         IS=MESH%NBOR%I(K)
         IF(NCSIZE.GT.1)THEN
-          OUTFLOW  = FLX(K,1)*VNL(K)*MESH%IFAC%I(IS)
+          OUTFLOW  = FLX(K,1)*MESH%IFAC%I(IS)
         ELSE
-          OUTFLOW  = FLX(K,1)*VNL(K)
+          OUTFLOW  = FLX(K,1)
         ENDIF
         IF(FLX(K,1).LE.0.D0)THEN ! INLET
           FLUENT = FLUENT + OUTFLOW
@@ -360,14 +415,14 @@
         ENDIF
         FLBOR%R(K) = OUTFLOW
 !
-        CE(IS,1)  = CE(IS,1) - VNL(K)*FLX(K,1)
-        CE(IS,2)  = CE(IS,2) - VNL(K)*FLX(K,2)
-        CE(IS,3)  = CE(IS,3) - VNL(K)*FLX(K,3)
+        CE(IS,1)  = CE(IS,1) - FLX(K,1)
+        CE(IS,2)  = CE(IS,2) - FLX(K,2)
+        CE(IS,3)  = CE(IS,3) - FLX(K,3)
 !
 !       TRACERS
         IF(NTRAC.GT.0) THEN
           DO ITRAC=1,NTRAC
-            FLUHBTEMP%ADR(ITRAC)%P%R(K) = VNL(K)*FLX(K,1)
+            FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLX(K,1)
           ENDDO
         ENDIF
 !
