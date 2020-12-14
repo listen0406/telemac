@@ -87,7 +87,7 @@
       ! EXTRAPOLATION COEFFICIENT
       ILIM = 1
       BETA = 1.D0
-      DEMI = 1.D0/2.D0
+      DEMI = 0.5D0
 ! INITIALISATION
       CALL OV('X=C     ', X=DXIZ, C=0.D0, DIM1=NPOIN)
       CALL OV('X=C     ', X=DYIZ, C=0.D0, DIM1=NPOIN)
@@ -125,7 +125,7 @@
 !
       ENDDO
 !     FOR PARALLELILSM
-      IF(NCSIZE.GT.1)THEN          ! NPON,NPLAN,ICOM,IAN
+      IF(NCSIZE.GT.1) THEN          ! NPON,NPLAN,ICOM,IAN
         CALL PARCOM2(DXIZ,DYIZ,DYIZ,NPOIN,1,2,2,MESH )
       ENDIF
 !
@@ -138,26 +138,25 @@
 ! ************************************************************************
 !    REBUILDS BY INTERFACE
 !
-!
 ! INITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
       ENDDO
       DO IEL=1, NELEM
         DO I = 1,3
-          IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+          IF(.NOT.YESNO(ELTSEG(IEL,I))) THEN
             NSG = ELTSEG(IEL,I)
 !      DO NSG=1,NSEG
 !
             J     = MESH%JMI%I(NSG) ! THIS THE TRIANGLE IN WHICH IS LOCATED CMI
-            IF(NCSIZE.GT.1.AND.J.EQ.0)CYCLE  ! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
+            IF(NCSIZE.GT.1.AND.J.EQ.0) CYCLE  ! THAT MEANS CMI IS NOT LOCATED IN TRIANGLE J
             IF(J.EQ.0)THEN
-                WRITE(LU,*)'@GRADZ: PROBLEM TO RETRIEVE ELEMENT'
-                WRITE(LU,*)'IN WHICH IS LOCATED CMI'
-                WRITE(LU,*)'LOOKING FOR EDGE NUMBER',NSG
-                WRITE(LU,*)'WITH NODES NUMBER',NUBO(1,NSG),NUBO(2,NSG)
-                CALL PLANTE(1)
-                STOP
+              WRITE(LU,*)'@GRADZ: PROBLEM TO RETRIEVE ELEMENT'
+              WRITE(LU,*)'IN WHICH IS LOCATED CMI'
+              WRITE(LU,*)'LOOKING FOR EDGE NUMBER',NSG
+              WRITE(LU,*)'WITH NODES NUMBER',NUBO(1,NSG),NUBO(2,NSG)
+              CALL PLANTE(1)
+              STOP
             ENDIF
 !
             NUBO1 = NUBO(1,NSG)
@@ -168,7 +167,7 @@
             AJX   = CMI(1,NSG)-X(NUBO2) ! P: NUBO1 OR NUBO2
             AJY   = CMI(2,NSG)-Y(NUBO2) ! M: CMI(NSG)
 !
-!            NODE GRADIENTS (PM.GRAD(Z) eq 5.1 of audusse paper)
+!           NODE GRADIENTS (PM.GRAD(Z) EQ 5.1 OF AUDUSSE PAPER)
 !
             GRADI(NSG) = AIX*DXIZ(NUBO1) + AIY*DYIZ(NUBO1)
             GRADJ(NSG) = AJX*DXIZ(NUBO2) + AJY*DYIZ(NUBO2)
@@ -177,7 +176,7 @@
             I2 = IKLE(J,2)
             I3 = IKLE(J,3)
 !
-!            GRADIENT BY TRIANGLE (GRAD(W)_M=GRAD(W)|Tk)
+!           GRADIENT BY TRIANGLE (GRAD(W)_M=GRAD(W)|Tk)
 !
             DXTZ=ZF%R(I1)*DPX(1,J)+ZF%R(I2)*DPX(2,J)+ZF%R(I3)*DPX(3,J)
             DYTZ=ZF%R(I1)*DPY(1,J)+ZF%R(I2)*DPY(2,J)+ZF%R(I3)*DPY(3,J)
@@ -192,21 +191,19 @@
         ENDDO
       ENDDO
 
-      IF(NCSIZE.GT.1)THEN      ! PARCOM USEFUL WHEN JMI NOT AFFECTED
+      IF(NCSIZE.GT.1) THEN      ! PARCOM USEFUL WHEN JMI NOT AFFECTED
         ALLOCATE(TMP1(NSEG))
         ALLOCATE(TMP2(NSEG))
 !
         TMP1 = GRADI(1:NSEG)
         TMP2 = GRADJ(1:NSEG)
-        CALL PARCOM2_SEG(TMP1,TMP2,TMP2,
-     &              NSEG,1,1,2,MESH,1,11)
+        CALL PARCOM2_SEG(TMP1,TMP2,TMP2,NSEG,1,1,2,MESH,1,11)
         GRADI(1:NSEG) = TMP1
         GRADJ(1:NSEG) = TMP2
 !
         TMP1 = GRIJ(1:NSEG)
         TMP2 = GRJI(1:NSEG)
-        CALL PARCOM2_SEG(TMP1,TMP2,TMP2,
-     &              NSEG,1,1,2,MESH,1,11)
+        CALL PARCOM2_SEG(TMP1,TMP2,TMP2,NSEG,1,1,2,MESH,1,11)
         GRIJ(1:NSEG) = TMP1
         GRJI(1:NSEG) = TMP2
 !
@@ -219,15 +216,15 @@
       ENDDO
       DO IEL=1, NELEM
         DO I = 1,3
-          IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+          IF(.NOT.YESNO(ELTSEG(IEL,I))) THEN
             NSG = ELTSEG(IEL,I)
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
             DSZ(1,NSG)  =  EXLIM(ILIM,BETA,GRADI(NSG),GRIJ(NSG) )
             DSZ(2,NSG)  =  EXLIM(ILIM,BETA,GRADJ(NSG),GRJI(NSG) )
 
-!   FOR PARALLELILSM nomore necessary while we use icom=1 in the next parcom2
-            IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2)THEN
+!   FOR PARALLELILSM NOMORE NECESSARY WHILE WE USE ICOM=1 IN THE NEXT PARCOM2
+            IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2) THEN
             ! SEE IF WE ARE IN HALO REGION
 !
               IF(DSZ(1,NSG).GE.0.D0) THEN
@@ -259,7 +256,7 @@
       ENDDO
 !
 !  FOR PARALLELILSM
-      IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=2 SUM OF CONTRIBUTIONS
+      IF(NCSIZE.GT.1) THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=2 SUM OF CONTRIBUTIONS
         CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,2,2,MESH )
       ENDIF
 !
