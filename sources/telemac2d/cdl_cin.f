@@ -53,7 +53,7 @@
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
      &                            LIUBOR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_SUM
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -403,7 +403,7 @@
 !
         ENDDO
       ENDIF
-      IF(NCSIZE.GT.1)DT=P_DMIN(DT)
+      IF(NCSIZE.GT.1)DT=P_MIN(DT)
 !
 !-----------------------------------------------------------------------
 !
