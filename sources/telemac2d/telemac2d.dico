@@ -2695,10 +2695,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Densite du fluide non-newtonien, correspond a la densite des
-sediments si le modele pseudo biphasique est actif [kg/m^3].'
+sediments si le modele pseudo biphasique est actif [kg/m$^3$].'
 AIDE1 =
 'Non-newtonian fluid density, correspond to the sediment density
-if the pseudo-biphasic model is activated [kg/m^3].'
+if the pseudo-biphasic model is activated [kg/m$^3$].'
 /
 NOM = 'MODELE NON-NEWTONIEN PSEUDO DIPHASIQUE'
 NOM1 = 'NON-NEWTONIAN PSEUDO-BIPHASIC MODEL'
