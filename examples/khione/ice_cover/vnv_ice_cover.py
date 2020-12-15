@@ -64,20 +64,6 @@ class VnvStudy(AbstractVnvStudy):
         #self.add_study('vnv_3_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
 
-        #----------------------------------------------------------------------
-        # cas 4: partially covered channel with icejam (upstream)
-        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
-        cas.set('RESULTS FILE', 'r2d_hydro_v04.slf')
-        cas.set('KHIONE STEERING FILE', 'ice_cover_v04.cas')
-        cas.set('INITIAL DEPTH', 2.6265)
-        cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
-        self.add_study('vnv4_seq', 'telemac2d', 't2d_cover.cas', cas)
-        # cas 1 parallel
-        #cas.set('PARALLEL PROCESSORS', 4)
-        #self.add_study('vnv_4_par', 'telemac2d', 't2d_cover.cas', cas=cas)
-        del cas
-
-
     def _check_results(self):
         """
         Post-treatment processes
@@ -97,7 +83,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
-
 
         #======================================================================
         # GET TELEMAC RESULT FILES:
@@ -154,32 +139,32 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
-        # Plotting ice cover thickness
-#        vnv_plot2d(\
-#            'TOTAL ICE THICK.',
-#            ice_list[0],
-#            record=0,
-#            var_factor=1000.0,
-#            filled_contours=True,
-#            fig_size=(10, 3),
-#            fig_name='img/ice_thickness_cas0_0',
-#            cmap_name='coolwarm',
-#            x_label='$x$ $(m)$',
-#            y_label='$y$ $(m)$',
-#            cbar_label='$h_i$ $(mm)$')
-
-        # 1D profiles:
         var_plt = ['FREE SURFACE', 'EQUIV. SURFACE',\
                     'TOP ICE COVER', 'BOTTOM ICE COVER']
         lab_plt = ['water free surface', 'eq. free surface',\
                     'top ice cover', 'bottom ice cover']
 
         records = [0, -1]
-        n_cases = 1
+        n_cases = 3
 
         for record in records:
-            # Plotting ice profiles:
             for i in range(n_cases):
+
+                # Plotting ice cover thickness
+                vnv_plot2d(\
+                    'SOLID ICE THICK.',
+                    ice_list[i],
+                    record=record,
+                    var_factor=1000.0,
+                    filled_contours=True,
+                    fig_size=(10, 3),
+                    fig_name='img/ice_thickness_cas{}_{}'.format(i, record),
+                    cmap_name='coolwarm',
+                    x_label='$x$ $(m)$',
+                    y_label='$y$ $(m)$',
+                    cbar_label='$h_i$ $(mm)$')
+
+                # Plotting ice profiles:
                 res_plt1 = [res_list[i], ice_list[i], ice_list[i], ice_list[i]]
                 vnv_plot1d_polylines(\
                     var_plt, res_plt1,
@@ -193,7 +178,6 @@ class VnvStudy(AbstractVnvStudy):
                     fig_name='img/profile_ice_cas{}_{}'.format(i, record),
                     plot_bottom=True)
 
-            for i in range(n_cases):
                 # Plotting velocity profiles:
                 vnv_plot1d_polylines(\
                     'VELOCITY U', res_list[i],
@@ -205,28 +189,4 @@ class VnvStudy(AbstractVnvStudy):
                     y_label='$U_x$ $(m/s)$',
                     x_label='$x$ $(m)$',
                     fig_name='img/profile_vel_cas{}_{}'.format(i, record))
-
-                # Plotting temperature profiles:
-#                vnv_plot1d_polylines(\
-#                    'TEMPERATURE', res_list[i],
-#                    legend_labels='',
-#                    record=record,
-#                    poly=[[0., 75.], [10000., 75.]],
-#                    poly_number=[150],
-#                    fig_size=(10, 4),
-#                    y_label='$T$ $(\degree C)$',
-#                    x_label='$x$ $(m)$',
-#                    fig_name='img/profile_T_cas{}_{}'.format(i, record))
-
-                # Plotting frazil profiles:
-#                vnv_plot1d_polylines(\
-#                    'FRAZIL', res_list[i],
-#                    legend_labels='',
-#                    record=record,
-#                    poly=[[0., 75.], [10000., 75.]],
-#                    poly_number=[150],
-#                    fig_size=(10, 4),
-#                    y_label='$C_f$ (volume fraction)',
-#                    x_label='$x$ $(m)$',
-#                    fig_name='img/profile_Cf_cas{}_{}'.format(i, record))
 

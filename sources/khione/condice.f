@@ -129,7 +129,7 @@
 !-----------------------------------------------------------------------
 !
 !     INITIALISE ICE CHARACTERISATION (PRIME INTEGER)
-      IF( TROUVE(21).EQ.1 ) THEN
+      IF( TROUVE(20).EQ.1 ) THEN
         DO I = 1,NPOIN
           ICETYPE%I(I) = INT( ICETYPE%R(I)+1.D-3 )
         ENDDO

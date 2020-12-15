@@ -120,6 +120,7 @@ def main(recompile=True):
     # Instance delete
     del study
     chdir(pwd)
+
     return tmp2
 
 if __name__ == "__main__":
