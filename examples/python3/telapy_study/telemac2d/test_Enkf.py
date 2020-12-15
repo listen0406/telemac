@@ -49,11 +49,7 @@ def main():
     win_shift = 3600.
 
     # ------------------------------------------------
-    # Model
-    # -----
-
-    # User defined procedure for model tuning
-    model_tuning = None
+    # Model # ----- # User defined procedure for model tuning model_tuning = None
 
     # Study instanciation settings for all kinds of runs
     settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
@@ -81,17 +77,27 @@ def main():
     R_rms = 0.02
 
     # Observation frequency
-    obs_freq = 600.
+    obs_freq = 900.
 
     # First observed time
     obs_first_time = win_spinup_length
 
     # Observation network
-    pos = [{'pos':[(425697., 246914.),
-                   (412138., 255882.)]},
-           {'pos':[(425697., 246914.),
+
+#Reseau ponctuel : 
+#Tonneins 437850.0, 234106.6
+#Mas d’agenais pont mineur 431661, 236272 
+#Marmande Vigicure 426633.21 246704.33
+#Flood Plain Marmande 423811., 246509.
+#Meilhan sur Garonne Lit Mineur 417461., 249370.
+#La Réole  412138., 255882
+
+    pos = {'pos':[(437850., 234106.6),
+                   (431661., 236272.),
+                   (426633.21, 246704.33),
+                   (423811., 246509.),
                    (417461., 249370.),
-                   (412138., 255882.)]}]
+                   (412138., 255882.)]}
     obs = {'H': {},
            'Properties': {'time origin': 'model'}
            # Time relative to model restart
@@ -102,10 +108,7 @@ def main():
     #AP a t2d run not to load observations in the spinup time.
     t = obs_first_time
     while t <= win_length:
-        obs['H'][t] = pos[0]
-        # One more obs location every half an hour
-        if t % 1800 == 0:
-            obs['H'][t] = pos[1]
+        obs['H'][t] = pos
         t += obs_freq
 
     # ================================================
