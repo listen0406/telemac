@@ -53,7 +53,7 @@
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
      &                            LIUBOR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN
+      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -106,6 +106,9 @@
           Q2(IFRLIQ) = Q2(IFRLIQ)
      &                 -UA(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
         ENDIF
+      ENDDO
+      DO IFRLIQ = 1,NFRLIQ
+        IF(NCSIZE.GT.1) Q2(IFRLIQ) = P_SUM(Q2(IFRLIQ))
       ENDDO
       DO K=1,NPTFR
         IFRLIQ = NUMLIQ%I(K)
