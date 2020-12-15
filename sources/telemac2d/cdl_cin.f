@@ -50,8 +50,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
      &                            CFLWTD,MESH,NTRAC,EPS_FV,NUMLIQ,
-     &                            NFRLIQ
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
+     &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
+     &                            LIUBOR
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
       USE INTERFACE_PARALLEL, ONLY : P_DMIN
       IMPLICIT NONE
 !
@@ -109,7 +110,8 @@
       DO K=1,NPTFR
         IFRLIQ = NUMLIQ%I(K)
         IF(IFRLIQ.GT.0) THEN
-          IF(Q2(IFRLIQ).GT.0.D0) THEN
+          IF(Q2(IFRLIQ).GT.0.D0.AND.LIUBOR%I(K).EQ.KENT.AND.
+     &       (NDEBIT.GT.0.OR.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ')) THEN
             UBOR%R(K) = UBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
             VBOR%R(K) = VBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
           ENDIF

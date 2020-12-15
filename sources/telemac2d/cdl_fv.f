@@ -25,9 +25,11 @@
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
       USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
      &                           NPOIN,MESH,HBOR,ZF,GRAV,DT,
-     &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR,NFRLIQ
+     &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR,NFRLIQ,
+     &                           NDEBIT,T2D_FILES,T2DIMP
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -72,17 +74,19 @@
      &                 -W(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
         ENDIF
       ENDDO
+      DO IFRLIQ = 1,NFRLIQ
+        IF(NCSIZE.GT.1) Q2(IFRLIQ) = P_SUM(Q2(IFRLIQ))
+      ENDDO
       DO K=1,NPTFR
         IFRLIQ = NUMLIQ%I(K)
         IF(IFRLIQ.GT.0) THEN
-          IF(Q2(IFRLIQ).GT.0.D0) THEN
+          IF(Q2(IFRLIQ).GT.0.D0.AND.LIUBOR%I(K).EQ.KENT.AND.
+     &       (NDEBIT.GT.0.OR.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ')) THEN
             UBOR%R(K) = UBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
             VBOR%R(K) = VBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
           ENDIF
         ENDIF
       ENDDO
-
-
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     LOOP OVER BOUNDARY NODES
