@@ -25,7 +25,7 @@ def main():
     # ----
 
     # Ensemble size
-    ens_size = 10
+    ens_size = 15
 
     # First position in the perturbation data base
     ens_first = 0
@@ -40,10 +40,13 @@ def main():
     debug_EnKF = False
 
     # Windows length
-    win_length = 1800.
+    win_length = 10800.
+
+    # Spinup length (no assimilation during spinup)
+    win_spinup_length = 3600.
 
     # Windows shift
-    win_shift = 600.
+    win_shift = 3600.
 
     # ------------------------------------------------
     # Model
@@ -66,7 +69,7 @@ def main():
     # User defined procedure for mapping perturbations (or increment)
     ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
     pert_config = Garonne(ks_area_file=ks_area_file,
-                          map_switch={'Ks': [False, False, False, True],
+                          map_switch={'Ks': [True, True, True, True],
                                       'Q': False})
     pert_mapper = pert_config.static_ks_q
 
@@ -74,21 +77,36 @@ def main():
     # Observations
     # ------------
 
-    # Obs Err std (fraction)
+    # Obs Err std (fraction of observed value)
     R_rms = 0.02
+
+    # Observation frequency
+    obs_freq = 600.
+
+    # First observed time
+    obs_first_time = win_spinup_length
 
     # Observation network
     pos = [{'pos':[(425697., 246914.),
-                   (417461., 249370.),
-                   (412138., 255882.)]} ,
+                   (412138., 255882.)]},
            {'pos':[(425697., 246914.),
+                   (417461., 249370.),
                    (412138., 255882.)]}]
-    obs = {'H': {898: pos[0], 1202: pos[1]},
-           'U': {600: pos[0], 1199: pos[1]},
-           'V': {600: pos[0], 1199: pos[1]},
+    obs = {'H': {},
            'Properties': {'time origin': 'model'}
            # Time relative to model restart
        }
+    #AP NOTICE that rather than building the observation by entering in the
+    #AP dictionary only the ones in the window and after the spinup
+    #AP one could keep a generic full observation database but tell
+    #AP a t2d run not to load observations in the spinup time.
+    t = obs_first_time
+    while t <= win_length:
+        obs['H'][t] = pos[0]
+        # One more obs location every half an hour
+        if t % 1800 == 0:
+            obs['H'][t] = pos[1]
+        t += obs_freq
 
     # ================================================
 
