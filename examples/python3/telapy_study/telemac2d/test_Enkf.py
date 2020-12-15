@@ -86,14 +86,14 @@ def main():
 
 #Reseau ponctuel : 
 #Tonneins 437850.0, 234106.6
-#Mas d’agenais pont mineur 431661, 236272 
+#Mas d’agenais pont mineur 431641.5, 236843.9
 #Marmande Vigicure 426633.21 246704.33
 #Flood Plain Marmande 423811., 246509.
 #Meilhan sur Garonne Lit Mineur 417461., 249370.
 #La Réole  412138., 255882
 
     pos = {'pos':[(437850., 234106.6),
-                   (431661., 236272.),
+                   (431641.5, 236843.9),
                    (426633.21, 246704.33),
                    (423811., 246509.),
                    (417461., 249370.),
