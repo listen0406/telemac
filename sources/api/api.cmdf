@@ -849,6 +849,7 @@ files: interface_hermes.f
   get_data_var_list2.f
   get_endianess.f
   get_error_message.f
+  get_file_format.f
   set_endianess.f
 
 [khione]

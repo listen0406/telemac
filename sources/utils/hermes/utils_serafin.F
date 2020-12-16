@@ -609,6 +609,12 @@
           SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
           SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
           SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
+          ! DEFINES THE SIZE OF REAL IN THE FILE
+          IF(FFORMAT.EQ.'SERAFIND') THEN
+            SRF_OBJ_TAB(SRF_ID)%RS = 8
+          ELSE
+            SRF_OBJ_TAB(SRF_ID)%RS = 4
+          ENDIF
         ENDIF
         ! Initialising boundary unit to the same as mesh file
         SRF_OBJ_TAB(SRF_ID)%NCLI = 0
@@ -962,6 +968,55 @@
         ENDIF
         !
         ENDIANESS = SRF_OBJ_TAB(SRF_ID)%ENDIAN
+        !
+        RETURN
+      END SUBROUTINE
+!***********************************************************************
+      SUBROUTINE GET_FILE_FORMAT_SRF
+!***********************************************************************
+!
+     &(FFORMAT,FILE_ID,REAL_FFORMAT,IERR)
+!
+!***********************************************************************
+! HERMES   V7P0                                               01/05/2014
+!***********************************************************************
+!
+!brief    Returns the format from a mesh file
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| REAL_FFORMAT   |<--| REAL FORMAT OF THE FILE
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
+        CHARACTER(LEN=8), INTENT(OUT) :: REAL_FFORMAT
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER          :: SRF_ID
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_FILE_FORMAT:GET_OBJ'
+          RETURN
+        ENDIF
+        !
+        IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.8) THEN
+          REAL_FFORMAT = 'SERAFIND'
+        ELSEIF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
+          REAL_FFORMAT = 'SERAFIN '
+        ELSE
+          REAL_FFORMAT = FFORMAT
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -2739,12 +2794,6 @@
           RETURN
         ENDIF
         !
-        ! DEFINES THE SIZE OF REAL IN THE FILE
-        IF(FFORMAT.EQ.'SERAFIND') THEN
-          SRF_OBJ_TAB(SRF_ID)%RS = 8
-        ELSE
-          SRF_OBJ_TAB(SRF_ID)%RS = 4
-        ENDIF
         ! ASSOCIATE THE ELEMENT TYPE WITH THE NUMBER OF POINT PER ELEMENTS
         SRF_OBJ_TAB(SRF_ID)%TYP_ELT = (TYPELT/10)*10
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0

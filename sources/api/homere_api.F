@@ -130,6 +130,7 @@
           CALL GET_ERROR_MESSAGE(1,CODE, I,DUMMY_MESSAGE)
           CALL GET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
           CALL SET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
+          CALL GET_FILE_FORMAT(FFORMAT,I,FFORMAT,I)
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         CONTAINS
