@@ -1898,6 +1898,8 @@ class TelemacFile(HermesFile):
 
         print("  - Format: {}".format(self.fformat))
         print("  - Endianess: ", self.endian)
+        precision = "Single" if self.fformat == "SERAFIN" else "Double"
+        print("  - Precision: {} precision".format(precision))
 
         print()
         print('~> Mesh info')
