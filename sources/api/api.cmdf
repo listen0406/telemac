@@ -847,7 +847,9 @@ files: interface_hermes.f
   set_bnd.f
   transfer_group_part_info.f
   get_data_var_list2.f
+  get_endianess.f
   get_error_message.f
+  set_endianess.f
 
 [khione]
 path: <root>|sources|khione

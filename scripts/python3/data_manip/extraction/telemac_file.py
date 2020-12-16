@@ -53,6 +53,7 @@ class TelemacFile(HermesFile):
                             log_lvl=log_lvl)
 
         self.interp_method = "matplotlib.LinearTri"
+        self._endian = None
         self._title = None
         self._datetime = None
 
@@ -137,6 +138,29 @@ class TelemacFile(HermesFile):
             del self.tree
             del self.neighbours
             del self.edges
+
+    @property
+    def endian(self):
+        """
+        Returns endian value
+        """
+        if self._endian is None:
+            self._endian = self.get_endianess()
+
+        return self._endian
+
+    @endian.setter
+    def endian(self, endian):
+        """ Setting endian value """
+        self.set_endianess(endian)
+        self._endian = endian
+
+    @property
+    def fformat(self):
+        """
+        Returns title value
+        """
+        return self._fformat.decode('utf-8').strip()
 
     @property
     def title(self):
@@ -1872,8 +1896,8 @@ class TelemacFile(HermesFile):
         else:
             print("  - No date in file")
 
-        print("  - Format: {}".format(self.fformat.decode('utf-8')))
-        #TODO: Add endianess info
+        print("  - Format: {}".format(self.fformat))
+        print("  - Endianess: ", self.endian)
 
         print()
         print('~> Mesh info')

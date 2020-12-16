@@ -77,6 +77,8 @@
         !LINE NUMBER TO OUR PART IN THE CONCATENATED CLI FILE
         INTEGER :: CLI_LINE_BEGIN
         INTEGER :: CLI_LINE_END
+        ! ENDIAN of the file
+        CHARACTER(LEN=13) :: ENDIAN
       END TYPE SRF_INFO
 
       ! HASH TABLE FOR SERAFIN FILES
@@ -361,6 +363,7 @@
         ENDIF
         ! Get the Endian for the file
         CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,ENDIAN,FILE_ID, IERR)
+        SRF_OBJ_TAB(SRF_ID)%ENDIAN = ENDIAN
         IF(IERR.NE.0) RETURN
         ! OPEN THE FILE IN STREAM MODE
 #if defined NO_CONVERT_ENDIAN
@@ -916,6 +919,49 @@
         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
         IF(ALLOCATED(SRF_OBJ_TAB(SRF_ID)%VAR_LIST))
      &    DEALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)
+        !
+        RETURN
+      END SUBROUTINE
+!
+!***********************************************************************
+      SUBROUTINE GET_ENDIANESS_SRF
+!***********************************************************************
+!
+     &(FILE_ID,ENDIANESS,IERR)
+!
+!***********************************************************************
+! HERMES   V7P0                                               01/05/2014
+!***********************************************************************
+!
+!brief    Returns the title from a mesh file
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| TITLE          |<->| TITLE OF THE MESH FILE
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        CHARACTER(LEN=13), INTENT(OUT) :: ENDIANESS
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER          :: SRF_ID
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_ENDIANESS:GET_OBJ'
+          RETURN
+        ENDIF
+        !
+        ENDIANESS = SRF_OBJ_TAB(SRF_ID)%ENDIAN
         !
         RETURN
       END SUBROUTINE

@@ -124,10 +124,12 @@
         ! Boggus call to compile some functions
         IF(1.EQ.0) THEN
           CALL TRANSFER_GROUP_INFO(GEO_FILE,I,I,I,I,(/1/),1,1,
-     &                              .FALSE.,.FALSE.,I)
+     &                             .FALSE.,.FALSE.,I)
           CALL GET_DATA_VAR_LIST2(GEO_FILE,I,1,(/''/),(/''/),I)
           CALL EXAMPLE_CPL_T2D_SIS()
           CALL GET_ERROR_MESSAGE(1,CODE, I,DUMMY_MESSAGE)
+          CALL GET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
+          CALL SET_ENDIANESS(FFORMAT,I,DUMMY_MESSAGE(1:13),I)
         ENDIF
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         CONTAINS
