@@ -4,6 +4,7 @@
 """
 from os import path, remove
 from datetime import datetime
+from collections import OrderedDict
 
 import numpy as np
 
@@ -11,6 +12,7 @@ from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.conversion import convert_utm as utm
 from utils.exceptions import TelemacException
 
+MERGE_KINDS = ['time', 'var']
 
 def scan(tel_file, bnd_file, data):
     """
@@ -204,7 +206,7 @@ def diff_ascii(tel_file1, tel_file2, epsilon):
     if failed:
         return failed
 
-    print('\n\nCore differences: \n'+72*'~'+'\n')
+    print('\n\nData differences: \n'+72*'~'+'\n')
 
     # Do compraison for common times and variables
     data_failed = False
@@ -554,3 +556,134 @@ def utm2longlat(x, y, zone, zone_letter):
                             zone, zone_letter)
 
     return meshx, meshy
+
+def merge(input_files, output_file, kind='time', force=False):
+    """
+    Merge times ot variables of files into one.
+
+    @param input_files (list) List of input files to merge
+    @param output_file (sre) Name of output file
+    @param kind (str) - 'time' All files must have the same
+                        variables and it will merge the times (in incresing order)
+                      - 'var' All files must have the same times ands it will merge the variables
+    @param force (bool) Will remove output file if it already exist
+    """
+
+    # First check that the mesh are identical
+    in_ress = OrderedDict()
+    in_res0 = TelemacFile(input_files[0])
+
+    for ffile in input_files[1:]:
+        in_ress[ffile] = TelemacFile(ffile)
+
+    npoin3 = in_res0.npoin3
+    nelem3 = in_res0.nelem3
+    ndp3 = in_res0.ndp3
+    ikle3 = in_res0.ikle3
+
+    for ffile, in_res in in_ress.items():
+        if in_res.npoin3 != npoin3:
+            raise TelemacException(
+                "Not the same number of points in {}:{} should be {}"\
+                .format(ffile, in_res.npoin3, npoin3))
+        if in_res.nelem3 != nelem3:
+            raise TelemacException(
+                "Not the same number of elements in {}:{} should be {}"\
+                .format(ffile, in_res.nelem3, nelem3))
+        if in_res.ndp3 != ndp3:
+            raise TelemacException(
+                "Not the same number of points in {}:{} should be {}"\
+                .format(ffile, in_res.ndp3, ndp3))
+        if np.any(in_res.ikle3 != ikle3):
+            raise TelemacException(
+                "Not the same connectivity in {}".format(ffile))
+
+    if kind == 'time':
+        # Checkout that we have the same variables
+        varnames = in_res0.varnames
+        for ffile, in_res in in_ress.items():
+            if in_res.varnames != varnames:
+                raise TelemacException(
+                    "Not the same variables in {}:{} should be {}"\
+                    .format(ffile, in_res.varnames, varnames))
+    elif kind == 'var':
+        # Check that we have the same times
+        times = in_res0.times
+        for ffile, in_res in in_ress.items():
+            if np.any(in_res.times != times):
+                raise TelemacException(
+                    "Not the same times in {}:{} should be {}"\
+                    .format(ffile, in_res.times, times))
+    else:
+        raise TelemacException(\
+            "Unknown option for kind: {} should be within {}"
+            .format(kind, MERGE_KINDS))
+
+    if force:
+        if path.exists(output_file):
+            print(" ~> Removing: "+output_file)
+            remove(output_file)
+
+    out_res = TelemacFile(output_file, access='w')
+
+    out_res.read_mesh(in_res0)
+
+    if kind == 'var':
+        out_vars = OrderedDict()
+        # Initialise with variables from in_res0
+        for var, unit in zip(in_res0.varnames, in_res0.varunits):
+            out_vars[var] = (unit, in_res0)
+
+        # Identify new variable and in which file they are
+        for in_res in in_ress.values():
+            for var, unit in zip(in_res.varnames, in_res.varunits):
+                if var not in out_vars:
+                    out_vars[var] = (unit, in_res)
+
+        # Times dont matter here
+        out_times = []
+        for record, time in enumerate(in_res0.times):
+            out_times.append((time, record, None))
+
+    elif kind == 'time':
+        # Initialise with variables from in_res0
+        out_times = []
+        for record, time in enumerate(in_res0.times):
+            out_times.append((time, record, in_res0))
+
+        # Identify new variable and in which file they are
+        for in_res in in_ress.values():
+            for record, time in enumerate(in_res.times):
+                out_times.append((time, record, in_res))
+        # TODO: sort times
+
+        # Var dont matter here
+        out_vars = OrderedDict()
+        for var, unit in zip(in_res0.varnames, in_res0.varunits):
+            out_vars[var] = (unit, None)
+    else:
+        raise TelemacException(\
+            "Unknown option for kind: {} should be within {}"
+            .format(kind, MERGE_KINDS))
+
+    for time, _, _ in out_times:
+        out_res.add_time_step(time)
+    for var, (unit, _) in out_vars.items():
+        out_res.add_variable(var, unit)
+
+    for record, (time, record, time_res) in enumerate(out_times):
+        if kind == 'time':
+            in_res = time_res
+        for var, (unit, var_res) in out_vars.items():
+            if kind == 'var':
+                in_res = var_res
+
+            value = in_res.get_data_value(var, record)
+            out_res.add_data_value(var, record, value)
+
+    out_res.write()
+
+    out_res.close()
+    in_res0.close()
+    for in_res in in_ress.values():
+        in_res.close()

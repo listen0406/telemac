@@ -9,11 +9,13 @@
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
+from os import path
 # ~~> dependencies towards other modules
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
-from pretel.manip_telfile import scan, diff, diff_ascii, alter
+from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
+                                 MERGE_KINDS
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -236,6 +238,24 @@ def alter_parser(subparser):
 
     return subparser
 
+def merge_parser(subparser):
+    """ Generate parser for merge """
+    parser = subparser.add_parser('merge',\
+            help="Merge files into one file "
+                 "(time: merge times, var: merge var)")
+    parser.add_argument("input_files", nargs='+', help="Files to merge")
+    parser.add_argument("output_file", help="Merged file")
+
+    parser.add_argument(\
+        "-k", "--kind", dest="kind", default='time', choices=MERGE_KINDS,
+        help="Type of merge: {}".format(MERGE_KINDS))
+
+    parser.add_argument("--force", action='store_true',
+                        help="Remove output file if it exists")
+
+
+    return subparser
+
 
 def main():
     """
@@ -248,7 +268,7 @@ def main():
 
     parser = ArgumentParser()
     subparser = parser.add_subparsers(\
-            help='run_selafin commands to do', dest='command')
+            help='run_telfile commands to do', dest='command')
 
     subparser = tel2tom_parser(subparser)
     subparser = contour_parser(subparser)
@@ -257,6 +277,7 @@ def main():
     subparser = diff_parser(subparser)
     subparser = diff_ascii_parser(subparser)
     subparser = alter_parser(subparser)
+    subparser = merge_parser(subparser)
 
     options = parser.parse_args()
 
@@ -339,6 +360,14 @@ def main():
               tfrom=options.tfrom, tstep=options.tstep, tend=options.tend,
               reset_time=options.reset_time,
               add_time=options.add_time, mul_time=options.mul_time,
+              force=options.force)
+    elif options.command == 'merge':
+        list_files = [path.basename(ffile) for ffile in options.input_files]
+        print("  ~> Merging {} into {} kind={}"\
+              .format(", ".join(list_files),
+                      options.output_file,
+                      options.kind))
+        merge(options.input_files, options.output_file, kind=options.kind,
               force=options.force)
     else:
         raise TelemacException(\
