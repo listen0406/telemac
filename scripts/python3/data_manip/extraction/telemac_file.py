@@ -17,10 +17,16 @@ from utils.polygon import points_in_poly
 from telapy.api.hermes import HermesFile, ndp2elem, elem2str
 from data_manip.extraction.linspace import \
         linspace_poly, curvilinear_abscissa
+from data_manip.formats.serafin_file import SerafinFile
+try:
+    import _hermes
+    HERMES_AVAIL = True
+except ImportError:
+    HERMES_AVAIL = False
 
 SPE_NAME = re.compile(r'F(?P<spe>.[0-9]{1,4})[ ]?PT2D(?P<point>[0-9]{6})')
 
-class TelemacFile(HermesFile):
+class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     """
     Class to extract data from a TelemacFile
     """
@@ -46,11 +52,25 @@ class TelemacFile(HermesFile):
             else:
                 fformat = 'SERAFIN'
 
-        HermesFile.__init__(self, file_name,
-                            boundary_file=bnd_file,
-                            access=access,
-                            fformat=fformat,
-                            log_lvl=log_lvl)
+        if HERMES_AVAIL:
+            HermesFile.__init__(self, file_name,
+                                boundary_file=bnd_file,
+                                access=access,
+                                fformat=fformat,
+                                log_lvl=log_lvl)
+        else:
+            print("Warning: Using SerafinFile. "
+                  "It is recommended to compile Hermes api")
+            if fformat not in ['SERAFIN', 'SERAFIND']:
+                raise TelemacException(
+                    "{} format is not available compile hermes to use it"\
+                    .format(fformat))
+            SerafinFile.__init__(self,
+                                 file_name,
+                                 fformat,
+                                 boundary_file=bnd_file,
+                                 access=access,
+                                 log_lvl=log_lvl)
 
         self.interp_method = "matplotlib.LinearTri"
         self._endian = None
@@ -103,6 +123,8 @@ class TelemacFile(HermesFile):
             del self._datetime
 
             del self._ndim
+            del self._typ_elem
+            del self._typ_bnd_elem
             del self._nelem3
             del self._npoin3
             del self._ndp3
@@ -242,6 +264,27 @@ class TelemacFile(HermesFile):
     def datetime(self, value):
         """ Setting datetime value """
         self._datetime = value
+
+    @property
+    def typ_elem(self):
+        """
+        Return the type of element
+        """
+        if self._typ_elem is None:
+            self._typ_elem = ndp2elem(self.ndp3, self.ndim)
+
+        return self._typ_elem
+
+    @property
+    def typ_bnd_elem(self):
+        """
+        Return the type of boundary element
+        """
+        if self._typ_bnd_elem is None:
+            _, ndp = self.ikle_bnd.shape
+            self._typ_bnd_elem = ndp2elem(ndp, self.ndim)
+
+        return self._typ_bnd_elem
 
     @property
     def ndim(self):
@@ -406,7 +449,7 @@ class TelemacFile(HermesFile):
             if self.boundary_file is not None:
                 self._ipob3 = self.get_bnd_ipobo()
             else:
-                self._ipob3 = np.zeros((self.npoin3))
+                self._ipob3 = np.zeros((self.npoin3), dtype=np.int)
 
         return self._ipob3
 
@@ -1431,7 +1474,7 @@ class TelemacFile(HermesFile):
             self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
                                     dtype=np.float64)
         else:
-            data = np.zeros((self._ntimestep, 1, self._npoin3))
+            data = np.zeros((self._ntimestep, 1, self._npoin3), dtype=np.float64)
             self._values = np.append(self._values, data, axis=1)
 
     def add_time_step(self, time):
@@ -1491,13 +1534,13 @@ class TelemacFile(HermesFile):
 
         self._ndim = 2 if nplan <= 1 else 3
 
-        self.typ_elem = ndp2elem(self._ndp3, self._ndim)
+        self._typ_elem = ndp2elem(self._ndp3, self._ndim)
 
         # variable initialised to 0 so that the class is valid for a write
         self._nptfr = 0
         self._nptir = 0
-        self._ipob3 = np.zeros((self._npoin3))
-        self._knolg = np.zeros((self._npoin3))
+        self._ipob3 = np.zeros((self._npoin3), dtype=np.int)
+        self._knolg = np.zeros((self._npoin3), dtype=np.int)
 
     def add_bnd(self, ikle, lihbor=None, liubor=None, livbor=None,
                 hbor=None, ubor=None, vbor=None, chbord=None,
@@ -1521,17 +1564,17 @@ class TelemacFile(HermesFile):
             self._nptfr = self._nelebd -1
             self._nbor = self._ikle_bnd[:, 0]
 
-        self.typ_bnd_elem = ndp2elem(ndp, self._ndim)
+        self._typ_bnd_elem = ndp2elem(ndp, self._ndim)
 
         self._ipob3[:] = 0
         self._ipob3[self._nbor] = self._nbor
 
         if lihbor is None:
-            lihbor = np.ones((self._nelebd)) * 2
+            lihbor = np.ones((self._nelebd), dtype=np.int) * 2
         if liubor is None:
-            liubor = np.ones((self._nelebd)) * 2
+            liubor = np.ones((self._nelebd), dtype=np.int) * 2
         if livbor is None:
-            livbor = np.ones((self._nelebd)) * 2
+            livbor = np.ones((self._nelebd), dtype=np.int) * 2
         if hbor is None:
             hbor = np.zeros((self._nelebd), dtype=np.float64)
         if ubor is None:
@@ -1541,7 +1584,7 @@ class TelemacFile(HermesFile):
         if chbord is None:
             chbord = np.zeros((self._nelebd), dtype=np.float64)
         if litbor is None:
-            litbor = np.ones((self._nelebd)) * 2
+            litbor = np.ones((self._nelebd), dtype=np.int) * 2
         if tbor is None:
             tbor = np.zeros((self._nelebd), dtype=np.float64)
         if atbor is None:
@@ -1549,7 +1592,7 @@ class TelemacFile(HermesFile):
         if btbor is None:
             btbor = np.zeros((self._nelebd), dtype=np.float64)
         if color is None:
-            color = np.array([i+1 for i in range(self._nelebd)])
+            color = np.array([i+1 for i in range(self._nelebd)], dtype=np.int)
 
         self._bnd_info = lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
             litbor, tbor, atbor, btbor, color
@@ -1721,7 +1764,7 @@ class TelemacFile(HermesFile):
         self._nelem3 = src.nelem3
         self._ndp3 = src.ndp3
         self._nplan = src.nplan
-        self.typ_elem = src.typ_elem
+        self._typ_elem = src.typ_elem
 
         # Copying mesh coordiantes
         self._meshx = src.meshx
@@ -1743,7 +1786,7 @@ class TelemacFile(HermesFile):
         self._nptfr = src.nptfr
         self._ipob3 = src.ipob3
         if self.boundary_file is not None:
-            self.typ_bnd_elem = src.typ_bnd_elem
+            self._typ_bnd_elem = src.typ_bnd_elem
             self._nelebd = src.nelebd
             self._bnd_info = src.bnd_info
             self._ikle_bnd = src.ikle_bnd
@@ -1824,7 +1867,7 @@ class TelemacFile(HermesFile):
             if getattr(self, "_"+variable) is None:
                 raise TelemacException("Missing {} in class".format(variable))
 
-        self.set_mesh(self._ndim, self.typ_elem, self._ndp3, self._nptfr,
+        self.set_mesh(self._ndim, self._typ_elem, self._ndp3, self._nptfr,
                       self._nptir, self._nelem3, self._npoin3,
                       self._ikle3, self._ipob3, self._knolg,
                       self._meshx, self._meshy, self._nplan, date2,
@@ -1843,7 +1886,7 @@ class TelemacFile(HermesFile):
             lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
                 litbor, tbor, atbor, btbor, color = self._bnd_info
 
-            self.set_bnd(self.typ_bnd_elem, self._nelebd, self._ikle_bnd,
+            self.set_bnd(self._typ_bnd_elem, self._nelebd, self._ikle_bnd,
                          lihbor, liubor, livbor, hbor, ubor, vbor, chbord,
                          litbor, tbor, atbor, btbor, color)
 

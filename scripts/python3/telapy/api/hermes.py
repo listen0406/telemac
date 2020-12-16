@@ -96,7 +96,6 @@ class HermesFile():
         if log_lvl == 'INFO':
             i_log = logging.INFO
         elif log_lvl == 'DEBUG':
-            print("in debug")
             i_log = logging.DEBUG
         else:
             i_log = logging.CRITICAL
@@ -152,6 +151,10 @@ class HermesFile():
             HermesFile._hermes.open_mesh(self._fformat,
                                          self.file_name,
                                          self.openmode)
+        if fformat in ['SERAFIN', 'SERAFIND']:
+            tmp_format, self.error = \
+                HermesFile._hermes.get_file_format(self._fformat, self.my_id)
+            self._fformat = tmp_format
         if self.boundary_file is not None:
             self.logger.debug("Opening bnd %s in format %s in mode %s",
                               self._fformat,
@@ -167,24 +170,24 @@ class HermesFile():
             # Identifying elements type in files
             ndim = self.get_mesh_dimension()
             if ndim == 2:
-                self.typ_elem = TRIANGLE
+                self._typ_elem = TRIANGLE
                 # If no triangle it must be quadrangle
                 nelem = self.get_mesh_nelem()
                 if nelem == 0:
-                    self.typ_elem = QUADRANGLE
+                    self._typ_elem = QUADRANGLE
             else:
-                self.typ_elem = PRISM
+                self._typ_elem = PRISM
             if 'med' in fformat.lower():
-                self.typ_bnd_elem = BND_SEGMENT
+                self._typ_bnd_elem = BND_SEGMENT
             else:
-                self.typ_bnd_elem = BND_POINT
+                self._typ_bnd_elem = BND_POINT
         else:
-            self.typ_elem = None
-            self.typ_bnd_elem = None
+            self._typ_elem = None
+            self._typ_bnd_elem = None
 
         self.logger.debug("typ_elem: %s and typ_bnd_elem: %s",
-                          elem2str(self.typ_elem),
-                          elem2str(self.typ_bnd_elem))
+                          elem2str(self._typ_elem),
+                          elem2str(self._typ_bnd_elem))
 
     @property
     def error(self):
@@ -287,7 +290,7 @@ class HermesFile():
         nelem, self.error = \
             HermesFile._hermes.get_mesh_nelem(self._fformat,
                                               self.my_id,
-                                              self.typ_elem)
+                                              self._typ_elem)
 
         return nelem
 
@@ -300,7 +303,7 @@ class HermesFile():
 
         self.logger.debug("Getting number of points per element")
         ndp, self.error = HermesFile._hermes.get_mesh_npoin_per_element(
-            self._fformat, self.my_id, self.typ_elem)
+            self._fformat, self.my_id, self._typ_elem)
 
         return ndp
 
@@ -318,7 +321,7 @@ class HermesFile():
         self.logger.debug("Number of points per element: %d", ndp)
         tmp_ikle = np.zeros((nelem*ndp), dtype=np.int32)
         self.error = HermesFile._hermes.get_mesh_connectivity(
-            self._fformat, self.my_id, self.typ_elem,
+            self._fformat, self.my_id, self._typ_elem,
             tmp_ikle, nelem, ndp)
         ikle = tmp_ikle.reshape((nelem, ndp)) - 1
 
@@ -332,9 +335,9 @@ class HermesFile():
         """
 
         self.logger.debug("Getting number of points %d %d",
-                          self.my_id, self.typ_elem)
+                          self.my_id, self._typ_elem)
         npoin, self.error = HermesFile._hermes.get_mesh_npoin(
-            self._fformat, self.my_id, self.typ_elem)
+            self._fformat, self.my_id, self._typ_elem)
 
         return npoin
 
@@ -453,7 +456,7 @@ class HermesFile():
             self._fformat,
             self.my_id,
             nelebd,
-            self.typ_bnd_elem,
+            self._typ_bnd_elem,
             ipobo,
             npoin)
 
@@ -472,7 +475,7 @@ class HermesFile():
         self.error = HermesFile._hermes.get_bnd_numbering(
             self._fformat,
             self.my_id,
-            self.typ_bnd_elem,
+            self._typ_bnd_elem,
             nbor,
             nptfr)
         # Switching to Python Numbering
@@ -488,7 +491,7 @@ class HermesFile():
         """
         self.logger.debug("Getting boundary connectivity")
         nelebd = self.get_bnd_nelem()
-        if self.typ_bnd_elem == BND_SEGMENT:
+        if self._typ_bnd_elem == BND_SEGMENT:
             ndp = 2
         else:
             ndp = 1
@@ -496,7 +499,7 @@ class HermesFile():
         self.error = HermesFile._hermes.get_bnd_connectivity(
             self._fformat,
             self.my_id,
-            self.typ_bnd_elem,
+            self._typ_bnd_elem,
             nelebd, ndp,
             tmp_ikle_bnd)
         ikle_bnd = np.zeros((nelebd, ndp), dtype=np.int32)
@@ -518,7 +521,7 @@ class HermesFile():
         nptfr, self.error = HermesFile._hermes.get_bnd_npoin(
             self._fformat,
             self.my_id,
-            self.typ_bnd_elem)
+            self._typ_bnd_elem)
 
         return nptfr
 
@@ -533,7 +536,7 @@ class HermesFile():
         nelebd, self.error = HermesFile._hermes.get_bnd_nelem(
             self._fformat,
             self.my_id,
-            self.typ_bnd_elem)
+            self._typ_bnd_elem)
 
         return nelebd
 
@@ -541,7 +544,7 @@ class HermesFile():
         """
         Retuns the information on the boundary values
 
-        @returns liubor, lihbor, livbor, hbor, ubor, vbor, chbord,
+        @returns lihbor, liubor, livbor, hbor, ubor, vbor, chbord,
                  litbor, tbor, atbor, btbor
         """
 
@@ -563,7 +566,7 @@ class HermesFile():
         self.error = HermesFile._hermes.get_bnd_value(
             self._fformat,
             self.my_id,
-            self.typ_bnd_elem,
+            self._typ_bnd_elem,
             nelebd,
             lihbor,
             liubor,
@@ -582,7 +585,7 @@ class HermesFile():
         color = np.zeros((nptfr), dtype=np.int32)
         self.error = HermesFile._hermes.get_bnd_color(
             self._fformat, self.my_id,
-            self.typ_bnd_elem,
+            self._typ_bnd_elem,
             color)
 
         return lihbor, liubor, livbor, hbor, ubor, vbor, chbord, \
@@ -752,7 +755,7 @@ class HermesFile():
         else:
             tmp_z = coordz
 
-        self.typ_elem = typ_elem
+        self._typ_elem = typ_elem
 
         tmp_ikle = ikles.T.reshape((nelem*ndp)) + 1
 
@@ -812,8 +815,8 @@ class HermesFile():
         @param btbor Thermal exchange coefficients
         @param color Boundary color of the boundary element
         """
-        self.typ_bnd_elem = typ_bnd_elem
-        if self.typ_bnd_elem == BND_SEGMENT:
+        self._typ_bnd_elem = typ_bnd_elem
+        if self._typ_bnd_elem == BND_SEGMENT:
             ndp = 2
         else:
             ndp = 1
@@ -838,11 +841,11 @@ class HermesFile():
 
         @param src HermesFile from which group will be imported
         """
-        self.typ_bnd_elem = src.typ_bnd_elem
-        if self.typ_bnd_elem is None:
+        self._typ_bnd_elem = src._typ_bnd_elem
+        if self._typ_bnd_elem is None:
             tmp_typ_bnd_elem = 0
         else:
-            tmp_typ_bnd_elem = self.typ_bnd_elem
+            tmp_typ_bnd_elem = self._typ_bnd_elem
         ikle_bnd = src.get_bnd_connectivity()
         nelebd, ndp = ikle_bnd.shape
         tmp_ikle_bnd = ikle_bnd.T.reshape((nelebd*ndp))
@@ -850,7 +853,7 @@ class HermesFile():
         self.logger.debug("Transfering group information")
         self.error = HermesFile._hermes.transfer_group_info(
             self._fformat, src.my_id,
-            self.my_id, self.typ_elem,
+            self.my_id, self._typ_elem,
             tmp_typ_bnd_elem, tmp_ikle_bnd, nelebd, ndp,
             False, False)
 
@@ -866,8 +869,8 @@ class HermesFile():
         date = src.get_mesh_date()
 
         ndim = src.get_mesh_dimension()
-        typ_elem = src.typ_elem
-        typ_bnd_elem = src.typ_bnd_elem
+        typ_elem = src._typ_elem
+        typ_bnd_elem = src._typ_bnd_elem
 
         npoin = src.get_mesh_npoin()
         nelem = src.get_mesh_nelem()
@@ -890,7 +893,7 @@ class HermesFile():
             knolg = np.zeros((npoin), dtype=np.int32)
 
         if src.boundary_file is not None:
-            typ_bnd_elem = src.typ_bnd_elem
+            typ_bnd_elem = src._typ_bnd_elem
             nptfr = src.get_bnd_npoin()
             nelebd = src.get_bnd_nelem()
             ipobo = src.get_bnd_ipobo()
@@ -922,7 +925,7 @@ class HermesFile():
                       ikle, ipobo, knolg, coordx, coordy, nplan, date2,
                       time2, x_orig, y_orig, coordz)
 
-        if self._fformat == src.fformat and b'SERAFIN' not in self._fformat:
+        if self._fformat == src._fformat and b'SERAFIN' not in self._fformat:
             self.import_group_info(src)
         else:
             if src.boundary_file is not None:
@@ -958,9 +961,9 @@ class HermesFile():
         ndim = self.get_mesh_dimension()
         string += "Ndim: %d\n" % ndim
 
-        if self.typ_elem == TRIANGLE:
+        if self._typ_elem == TRIANGLE:
             string += "Element type: TRIANGLE\n"
-        elif self.typ_elem == PRISM:
+        elif self._typ_elem == PRISM:
             string += "Element type: PRISM\n"
         else:
             string += "Element type: UNKNOWN\n"
@@ -991,9 +994,9 @@ class HermesFile():
         string += 'Bnd info\n'
         string += '*'*32 + '\n'
         if self.boundary_file is not None:
-            if self.typ_bnd_elem == BND_POINT:
+            if self._typ_bnd_elem == BND_POINT:
                 string += "Bnd element: BND_POINT\n"
-            elif self.typ_bnd_elem == BND_SEGMENT:
+            elif self._typ_bnd_elem == BND_SEGMENT:
                 string += "Bnd element: BND_SEGMENT\n"
             else:
                 string += "Bnd element: UNKNOWN\n"
