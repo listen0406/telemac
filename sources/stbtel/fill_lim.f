@@ -3,7 +3,7 @@
 !                       *******************
 !
      & (NPTFR,NPTFRX,NTRAC,LIHBOR,LIUBOR,LIVBOR,LITBOR,
-     &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR, NBOR, OLD_NBOR)
+     &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR, NBOR, OLD_NBOR, KP1BOR)
 !
 !***********************************************************************
 ! PROGICIEL : STBTEL  V5.2                 J-M JANIN   (LNH) 30 87 72 84
@@ -41,36 +41,53 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CHBORD(NPTFRX)
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TBOR, ATBOR, BTBOR
       INTEGER, INTENT(IN) :: NBOR(NPTFRX), OLD_NBOR(NPTFRX)
+      INTEGER, INTENT(IN) :: KP1BOR(NPTFRX)
 
       INTEGER I, P1, P2
       INTEGER VAL_P1, VAL_P2, IDX
 
       LOGICAL :: REORDER, FOUND
       INTEGER, ALLOCATABLE :: CONV(:)
-      INTEGER J, NODE
+      INTEGER J, NODE1, NODE2
+
+      INTEGER :: OLD_LIHBOR(NPTFR),OLD_LIUBOR(NPTFR)
+      INTEGER :: OLD_LIVBOR(NPTFR)
+      INTEGER :: OLD_LITBOR(NPTFR)
+      DOUBLE PRECISION :: OLD_UBOR(NPTFR,2),OLD_VBOR(NPTFR,2)
+      DOUBLE PRECISION :: OLD_HBOR(NPTFR)
+      DOUBLE PRECISION :: OLD_CHBORD(NPTFR)
+      DOUBLE PRECISION :: OLD_TBOR(NPTFR), OLD_ATBOR(NPTFR)
+      DOUBLE PRECISION :: OLD_BTBOR(NPTFR)
+
 
       ! Check if the nbor of the original mesh has the same oredering as
       ! the one in the refine mesh that went through ranbo
       REORDER = .FALSE.
       DO I=1,NPTFR
-        IF (OLD_NBOR(I) .NE. NBOR(2*I-1)) THEN
+        IF (OLD_NBOR(I) .NE. NBOR(2*(I-1)+1)) THEN
           REORDER = .TRUE.
           EXIT
         ENDIF
       ENDDO
+      write(lu,*) 'reorder', reorder
 
       ALLOCATE(CONV(NPTFR))
 
       IF (REORDER) THEN
         DO I=1,NPTFR
-          NODE = NBOR(2*I-1)
+          NODE1 = NBOR(2*I)
+          NODE2 = NBOR(2*(I-1)+1)
           FOUND = .FALSE.
           DO J=1,NPTFR
-            IF (OLD_NBOR(J).EQ.NODE) THEN
+            IF (OLD_NBOR(J).EQ.NODE1.OR.OLD_NBOR(J).EQ.NODE2) THEN
               FOUND = .TRUE.
               EXIT
             ENDIF
           ENDDO
+          IF(.not.found) then
+            write(lu,*) 'Could not find', j, node1, node2
+            call plante(1)
+          endif
           CONV(I) = J
         ENDDO
       ELSE
@@ -78,13 +95,6 @@
           CONV(I) = I
         ENDDO
       ENDIF
-!
-
-      ! Setting all odd value to the not refined value (this is valid
-      ! because fo the reodering and the fact that each boundary segment
-      ! is split in two)
-      ! Using usb array ensure that we first read all the values and
-      ! then copy them
 
       LIHBOR(1:NPTFR*2:2)=LIHBOR(CONV)
       LIUBOR(1:NPTFR*2:2)=LIUBOR(CONV)
@@ -99,20 +109,20 @@
 
       IF (NTRAC.GT.0) THEN
         LITBOR%ADR(1)%P%I(1:NPTFR*2:2)=LITBOR%ADR(1)%P%I(CONV)
+        TBOR%ADR(1)%P%R(1:NPTFR*2:2)=TBOR%ADR(1)%P%R(CONV)
         ATBOR%ADR(1)%P%R(1:NPTFR*2:2)=ATBOR%ADR(1)%P%R(CONV)
         BTBOR%ADR(1)%P%R(1:NPTFR*2:2)=BTBOR%ADR(1)%P%R(CONV)
       ENDIF
-
+!
       DEALLOCATE(CONV)
+!
 !
       ! Filling the point in the middle of each segment
       DO I=1,NPTFR
 
         P1 = 2*I-1
-        P2 = 2*I+1
-        IF(I.EQ.NPTFR) THEN
-          P2 = 1
-        ENDIF
+        ! Using kp1bor to identify the next point (not 2*i+1 for i=nptfr)
+        P2 = KP1BOR(2*I)
 !
         VAL_P1 = LIHBOR(P1)*1000 +
      &           LIUBOR(P1)*100  +
