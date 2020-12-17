@@ -25,7 +25,7 @@ def main():
     # ----
 
     # Ensemble size
-    ens_size = 15
+    ens_size = 10
 
     # First position in the perturbation data base
     ens_first = 0
@@ -40,16 +40,19 @@ def main():
     debug_EnKF = False
 
     # Windows length
-    win_length = 10800.
+    win_length = 43200.
 
-    # Spinup length (no assimilation during spinup)
-    win_spinup_length = 3600.
+    # Spinup length for state/params balance (no assimilation during spinup)
+    win_spinup_length = 10800.
 
     # Windows shift
-    win_shift = 3600.
+    win_shift = win_length - win_spinup_length
 
     # ------------------------------------------------
-    # Model # ----- # User defined procedure for model tuning model_tuning = None
+    # Model
+    # -----
+    # User defined procedure for model tuning
+    model_tuning = None
 
     # Study instanciation settings for all kinds of runs
     settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
@@ -73,8 +76,11 @@ def main():
     # Observations
     # ------------
 
-    # Obs Err std (fraction of observed value)
-    R_rms = 0.02
+    # Obs Err std  (computed as r = max(fraction*obs, fixed min)
+    R_rms = {}
+    R_rms['H'] = {}
+    R_rms['H']['proportional'] = 0.02 # fraction of observed value
+    R_rms['H']['fixed_min']    = 0.01 # absolute value in meters
 
     # Observation frequency
     obs_freq = 900.
@@ -84,20 +90,12 @@ def main():
 
     # Observation network
 
-#Reseau ponctuel : 
-#Tonneins 437850.0, 234106.6
-#Mas d’agenais pont mineur 431641.5, 236843.9
-#Marmande Vigicure 426633.21 246704.33
-#Flood Plain Marmande 423811., 246509.
-#Meilhan sur Garonne Lit Mineur 417461., 249370.
-#La Réole  412138., 255882
-
-    pos = {'pos':[(437850., 234106.6),
-                   (431641.5, 236843.9),
-                   (426633.21, 246704.33),
-                   (423811., 246509.),
-                   (417461., 249370.),
-                   (412138., 255882.)]}
+    pos = {'pos':[(437850.  , 234106.6 ),   #Tonneins
+                  (431641.5 , 236843.9 ),   #Mas d'agenais pont mineur
+                  (426633.21, 246704.33),   #Marmande Vigicrue
+                  (423811.  , 246509.  ),   #Flood Plain Marmande
+                  (417461.  , 249370.  ),   #Meilhan sur Garonne Lit Mineur
+                  (412138.  , 255882.  )]}  #La Reole
     obs = {'H': {},
            'Properties': {'time origin': 'model'}
            # Time relative to model restart
@@ -108,7 +106,7 @@ def main():
     #AP a t2d run not to load observations in the spinup time.
     t = obs_first_time
     while t <= win_length:
-        obs['H'][t] = pos
+        obs['H'][t] = copy.deepcopy(pos)
         t += obs_freq
 
     # ================================================
@@ -159,8 +157,7 @@ def main():
     # Generate the reference for observations (perfect case)
     study.single_run({'results dir': 'res_study_true',
                       'run length': win_length,
-                      'slf timelist': [win_shift],
-                      'slf final': False},
+                      'slf freq': obs_freq},
                      true_param,
                      pert_mapper,
                      fields,
@@ -176,7 +173,11 @@ def main():
                     print('True obs values for {} at {}\n'.format(v,t),\
                           true_obs[v][t]['Hx'])
                 obs[v][t]['val'] = true_obs[v][t]['Hx']
-                obs[v][t]['std'] = R_rms*np.abs(np.array(obs[v][t]['val']))
+                obs[v][t]['std'] = np.maximum(R_rms[v]['proportional']*
+                                              np.abs(np.array(obs[v][t]['val'])),
+                                              np.full(len(obs[v][t]['val']),
+                                                      R_rms[v]['fixed_min'],
+                                                      dtype=np.float64))
 
 
     # Ensemble run with a list of perturbations

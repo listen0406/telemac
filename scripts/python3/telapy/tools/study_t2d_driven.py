@@ -1222,10 +1222,13 @@ class Telemac2DStudy(object):
                 for s in obs_samples:
                     for t in obs_samples[s]:
                         for v in obs_samples[s][t]:
+                            treated_times = []
                             yval = obs_samples[s][t][v]
                             tima = np.array(self.obs_srt[t][v]['time'])
                             for time in self.obs_srt[t][v]['time']:
-                                self.obs[v][time]['Hx'][s, :] = deepcopy(yval[tima == time])
+                                if time not in treated_times:
+                                    self.obs[v][time]['Hx'][s, :] = deepcopy(yval[tima == time])
+                                    treated_times.append(time)
                 for v in self.obs.var_list():
                     for t in self.obs[v]:
                         self.obs[v][t]['Hx mean'] = self.obs[v][t]['Hx'].mean(0)
@@ -1241,10 +1244,13 @@ class Telemac2DStudy(object):
             if self.wmast:
                 for t in self.Hx_inst:
                     for v in self.Hx_inst[t]:
+                        treated_times = []
                         yval = self.Hx_inst[t][v]
                         tima = np.array(self.obs_srt[t][v]['time'])
                         for time in self.obs_srt[t][v]['time']:
-                            self.obs[v][time]['Hx'][:] = deepcopy(yval[tima == time])
+                            if time not in treated_times:
+                                self.obs[v][time]['Hx'][:] = deepcopy(yval[tima == time])
+                                treated_times.append(time)
                 for v in self.obs.var_list():
                     for t in self.obs[v]:
                         if 'val' in self.obs[v][t]:
