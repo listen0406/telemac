@@ -1251,6 +1251,10 @@
 !
       INTEGER IND_SED
 !
+!     INDEX FOR NON NEWTONIAN MODEL
+!
+      INTEGER IND_NN
+!
 !     NUMBER OF POINTS GIVEN FOR EACH DISCHARGE-ELEVATIONS CURVES
 !
       INTEGER, ALLOCATABLE :: PTS_CURVES(:)
@@ -1398,6 +1402,10 @@
 !     WEAK OR STRONG IMPOSITION OF KINETIC SCHEME BND CONDITION
 !
       INTEGER BNDCIN
+!
+!     NON NEWTONIAN MODEL
+!
+      INTEGER NONNEWTMODEL,OPTBGHM
 !
 !-----------------------------------------------------------------------
 !
@@ -1654,6 +1662,14 @@
 !     E.G. TPXO. OTHERWISE = 0.
 !
       LOGICAL VITINI_TPXO
+!
+!     NON-NEWTONIAN MODEL
+!
+      LOGICAL NN_BIPHASIC
+!
+!     NORMAL TO THE SEMI-WALL (CDL_FV)
+!
+      LOGICAL, ALLOCATABLE :: YESNOFR(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -2019,6 +2035,14 @@
 !     CALIBRATION COEFFICIENTS FOR THE 2D MIXING LENGTH TURBULENCE MODEL
 !
       DOUBLE PRECISION CALMIXLENGTH(2)
+!
+!     NON-NEWTONIAN MODEL
+!
+      DOUBLE PRECISION NN_VISC,NN_YIELD,NN_K,NN_N,NN_RHO
+!
+!     NORMAL TO THE SEMI-WALL (CDL_FV)
+!
+      DOUBLE PRECISION, ALLOCATABLE :: VNX1(:),VNY1(:)
 !
 !-----------------------------------------------------------------------
 !
