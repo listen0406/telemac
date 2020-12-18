@@ -2,8 +2,9 @@
                     SUBROUTINE LECDON_TELEMAC2D
 !                   ***************************
 !
-     &(CAS_FILE,DICO_FILE,
-     & CAS_FILE_GAIA,DICO_FILE_GAIA)
+     &(T2D_CAS,T2D_DICO,
+     & GAI_CAS,GAI_DICO,
+     & ICE_CAS,ICE_DICO)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -157,10 +158,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     API
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN) ,OPTIONAL   :: CAS_FILE_GAIA
-      CHARACTER(LEN=PATH_LEN), INTENT(IN) ,OPTIONAL   :: DICO_FILE_GAIA
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: T2D_DICO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: T2D_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_DICO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_DICO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -279,9 +282,9 @@
         NOM_CAS='T2DCAS'
 !
       ENDIF
-      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
-        NOM_DIC=DICO_FILE
-        NOM_CAS=CAS_FILE
+      IF((t2d_cas(1:1).NE.' ').AND.(t2d_dico(1:1).NE.' ')) THEN
+        NOM_DIC=t2d_dico
+        NOM_CAS=t2d_cas
       ENDIF
 
 !
@@ -738,26 +741,13 @@
 !
 !     ADD TRACER CONTRIBUTION FOR ICE PROCESSES
       IF( INCLUS(COUPLING,'KHIONE') )THEN
-        DUMMY = ' '
-        CALL LECDON_TELEMAC2D_KHIONE(MOTCAR_KHIONE,FILE_DESC_KHIONE,
-     &                               WORKING_PATH,LEN_WORKING_PATH,
-     &                               DUMMY,DUMMY)
+        CALL LECDON_TELEMAC2D_KHIONE(ice_cas,ice_dico)
       ENDIF
 !
       IND_SED = 0
       LOCAL_NSUSP_TEL=0
       IF( INCLUS(COUPLING,'GAIA') ) THEN
-        DUMMY = ' '
-        DUMMY2 = ' '
-        ! Case where we have a api call using full name instead
-        IF(PRESENT(CAS_FILE_GAIA)) THEN
-          DUMMY = CAS_FILE_GAIA
-          DUMMY2 = DICO_FILE_GAIA
-        ENDIF
-
-        CALL LECDON_TELEMAC2D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,
-     &                             WORKING_PATH,LEN_WORKING_PATH,
-     &                             DUMMY,DUMMY2)
+        CALL LECDON_TELEMAC2D_GAIA(gai_cas,gai_dico,LOCAL_NSUSP_TEL)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-2D

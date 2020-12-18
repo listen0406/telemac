@@ -7,28 +7,14 @@
       USE API_HANDLE_ERROR
       USE API_HANDLE_VAR_T2D
       USE API_INSTANCE_T2D
-      USE INTERFACE_TELEMAC2D, ONLY : TELEMAC2D, LECDON_TELEMAC2D,
-     &                                DEALL_TELEMAC2D
-      USE BIEF, ONLY : BIEF_OPEN_FILES, BIEF_INIT, INCLUS, DEALL_BIEF,
-     &                 IPID
+      USE INTERFACE_TELEMAC2D, ONLY : T2D_ALLOCATION, T2d_READ_CASE,
+     &           T2D_STEP, T2D_WRITE_RES, T2D_FINALIZE,
+     &           T2D_COMPUTATION_ENDED
       USE DECLARATIONS_PARALLEL, ONLY : COMM
       USE BIEF_DEF, ONLY : IPID
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       PRIVATE
-      ! COMMON VALUES TO DEFINE OUTPUT + LANGUAGE
-!
-      INTEGER TDEB(8),TFIN(8),NCAR,NIT_ORI
-      DOUBLE PRECISION :: DT_ORI
-!
-      CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC2D               '
-      CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
-      CHARACTER(LEN=24), PARAMETER :: CODE6='GAIA                    '
-!
-      CHARACTER(LEN=MAXLENTMPDIR) PATH
-      LOGICAL CPL_GAIA
-
 !
 ! List the public subroutines
 !
@@ -39,7 +25,7 @@
       PUBLIC :: RUN_TIMESTEP_COMPUTE_T2D_D
       PUBLIC :: RUN_TIMESTEP_RES_T2D_D
       PUBLIC :: RUN_FINALIZE_T2D_D
-      PUBLIC :: RUN_WRITE_T2D_D
+      PUBLIC :: RUN_ENDED_T2D_D
       SAVE
 
 !
@@ -98,39 +84,19 @@
         CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
         CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
 !
-        CHARACTER(LEN=250) MOTCAR(INST%MAXKEYWORD)
-        CHARACTER(LEN=250) FILE_DESC(4,INST%MAXKEYWORD)
-!
-        IERR = 0
-!
-        CALL BIEF_INIT(PATH,NCAR,INIT)
-!
-!       INITIAL TIME FOR COMPUTATION DURATION
-!
-        CALL DATE_AND_TIME(VALUES=TDEB)
-!
-!       PRINTS BANNER TO LISTING
-!
-        CALL PRINT_HEADER(CODE1,'                        ')
-!
-!-----------------------------------------------------------------------
-!
-!       READS THE STEERING FILE
-        CALL LECDON_TELEMAC2D(CAS_FILE,DICO_FILE,
-     &                        CAS_FILE_GAIA=GAIA_CAS,
-     &                        DICO_FILE_GAIA=GAIA_DICO)
-!
-!-----------------------------------------------------------------------
-!
-        CPL_GAIA = INCLUS(INST%COUPLING, 'GAIA')
+        CHARACTER(LEN=250) :: DUMMY
 
-        IF(CPL_GAIA) THEN
+        DUMMY = REPEAT(' ', 250)
+
+        CALL T2D_READ_CASE(
+     &            CAS_FILE, DICO_FILE,
+     &            GAIA_CAS, GAIA_DICO,
+     &            DUMMY, DUMMY,
+     &            DUMMY, DUMMY,
+     &            DUMMY, DUMMY,
+     &            DUMMY, DUMMY,
+     &            INIT, IERR)
 !
-          CALL PRINT_HEADER(CODE6,CODE1)
-!
-          CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
-     &                     GAIA_CAS,GAIA_DICO)
-        ENDIF
       END SUBROUTINE RUN_READ_CASE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -144,36 +110,7 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        IERR = 0
-!
-        CALL BIEF_OPEN_FILES(CODE1,INST%T2D_FILES,
-     &                       INST%MAXLU_T2D,
-     &                       PATH,NCAR,
-     &                       1,.TRUE.)
-!
-!-----------------------------------------------------------------------
-!
-!       ALLOCATES MEMORY
-!
-        CALL POINT_TELEMAC2D
-!
-!-----------------------------------------------------------------------
-!
-        IF(CPL_GAIA) THEN
-          CALL BIEF_OPEN_FILES(CODE6,INST%GAI_FILES,
-     &                         INST%MAXLU_GAI,
-     &                         PATH,NCAR,
-     &                         2,.TRUE.)
-!
-!         RESETS TELEMAC2D CONFIGURATION
-!
-          CALL CONFIG_CODE(1)
-!
-!         MEMORY ORGANISATION
-!
-          CALL POINT_GAIA
-!
-        ENDIF
+        CALL T2D_ALLOCATION(.TRUE.,IERR)
 !
       END SUBROUTINE RUN_ALLOCATION_T2D_D
 !
@@ -189,13 +126,7 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        IERR = 0
-!
-        ! RUN THE INITIAL TIME STEP
-        NIT_ORI = INST%NIT
-        DT_ORI = INST%DT
-        CALL TELEMAC2D(PASS=0,ATDEP=0.D0,NITER=0,CODE='       ',
-     &                  NITERORI=NIT_ORI)
+        CALL T2D_INIT(IERR)
 !
       END SUBROUTINE RUN_INIT_T2D_D
 !
@@ -214,9 +145,28 @@
         IERR = 0
 !
         INST%NIT = INST%LT
-        CALL TELEMAC2D(PASS=1,ATDEP=0.D0,NITER=INST%LT,
-     &                 CODE='       ',NITERORI=NIT_ORI)
+        CALL T2D_STEP(IERR)
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
+      !
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Return ture if we reach the end the the run
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in,out] INST The instance
+      !>@param[out] ENDED True if the run is finished
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                      error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_ENDED_T2D_D(INST, ENDED, IERR)
+        TYPE(INSTANCE_T2D),  INTENT(INOUT) :: INST
+        LOGICAL,             INTENT(OUT) :: ENDED
+        INTEGER,             INTENT(OUT) :: IERR
+!
+        IERR = 0
+!
+        ENDED = T2D_COMPUTATION_ENDED()
+!
+      END SUBROUTINE RUN_ENDED_T2D_D
+!
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Run a timestep in telemac2d only writting results
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -229,30 +179,8 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        IERR = 0
-!
-        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
-     &                 CODE='       ',NITERORI=NIT_ORI)
+        CALL T2D_WRITE_RES(IERR)
       END SUBROUTINE RUN_TIMESTEP_RES_T2D_D
-!
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@brief Write output in telemac2d
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !>@param[in,out] INST The instance
-      !>@param[out] IERR 0 if subroutine successfull,
-      !!                        error id otherwise
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE RUN_WRITE_T2D_D(INST,IERR)
-!
-        TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
-        INTEGER,            INTENT(OUT) :: IERR
-!
-        IERR = 0
-!
-        INST%NIT = INST%LT
-        CALL TELEMAC2D(PASS=2,ATDEP=0.D0,NITER=INST%LT,
-     &       CODE='       ',NITERORI=NIT_ORI)
-      END SUBROUTINE RUN_WRITE_T2D_D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Finalize a telemac2d run
@@ -267,35 +195,7 @@
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         INTEGER,            INTENT(OUT) :: IERR
 !
-        IERR = 0
-!
-        CALL BIEF_CLOSE_FILES(INST%T2D_FILES,
-     &                        INST%MAXLU_T2D,.FALSE.)
-!
-        IF(CPL_GAIA) THEN
-          CALL CONFIG_CODE(6)
-          CALL BIEF_CLOSE_FILES(INST%GAI_FILES,INST%MAXLU_GAI,.FALSE.)
-          CALL DEALL_GAIA
-        ENDIF
-
-!       DEALLOCATE ALL OF BIEF AND TELEMAC2D ARRAYS
-        CALL DEALL_TELEMAC2D(.TRUE.)
-        CALL DEALL_BIEF()
-!
-        WRITE(LU,11)
-11      FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
-!
-!       TIME OF END OF COMPUTATION
-!
-        CALL DATE_AND_TIME(VALUES=TFIN)
-        CALL ELAPSE(TDEB,TFIN)
-
-        ! Closing log files
-        IF(IPID.NE.0) THEN
-          CLOSE(LU)
-        ELSE
-          IF(.NOT.STD_OUTPUT) CLOSE(LU)
-        ENDIF
+        CALL T2D_FINALIZE(.FALSE.,IERR)
 !
       END SUBROUTINE RUN_FINALIZE_T2D_D
 !

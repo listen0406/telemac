@@ -771,7 +771,7 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 59
+      INTEGER, PARAMETER :: MAXLU_T2D = 62
 !
 !     GEOMETRY FILE NUMBER
 !

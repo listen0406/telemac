@@ -73,7 +73,7 @@
 !     READS THE STEERING FILE
 !
       DUMMY = ' '
-      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+      CALL LECDON_ARTEMIS(DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 !
 !     OPENS THE FILES

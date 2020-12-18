@@ -2,8 +2,7 @@
                     SUBROUTINE LECDON_ARTEMIS
 !                   *************************
 !
-     &(FILE_DESC,PATH,NCAR,
-     & CAS_FILE,DICO_FILE)
+     &(CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! ARTEMIS   V8P2
@@ -77,9 +76,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
 !     API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -106,6 +102,7 @@
       CHARACTER(LEN=PATH_LEN) :: NOM_CAS
       CHARACTER(LEN=PATH_LEN) :: NOM_DIC
       INTEGER :: ID_DICO, ID_CAS
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 ! EXTRA DECLARATIONS FOR OUTPUT OF AMPLITUDE AND PHASE FILE
       CHARACTER(LEN=2)                  :: CLT      ! PERIOD COMPONENT NUMBER
 !
@@ -137,10 +134,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'ARTDICO'
-        NOM_CAS=PATH(1:NCAR)//'ARTCAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'ARTDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'ARTCAS'
 !
       ELSE
 !

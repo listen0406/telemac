@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC3D_GAIA
 !                   *********************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE,LOCAL_NSUSP_TEL)
+     &(CAS_FILE,DICO_FILE,LOCAL_NSUSP_TEL)
 !
 !***********************************************************************
 ! TELEMAC-3D
@@ -26,11 +26,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)               :: NCAR
       INTEGER, INTENT(INOUT)            :: LOCAL_NSUSP_TEL
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
 !     API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
@@ -49,6 +45,8 @@
       CHARACTER(LEN=250) :: NOM_DIC
       CHARACTER(LEN=72)  :: MOTCLE(4,MAXKEYWORD,2)
       CHARACTER(LEN=3)   :: SEDTYPE
+      CHARACTER(LEN=PATH_LEN) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 
       INTEGER :: ID_DICO, ID_CAS
 !
@@ -79,10 +77,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'GAIDICO'
-        NOM_CAS=PATH(1:NCAR)//'GAICAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'GAIDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'GAICAS'
 !
       ELSE
 !

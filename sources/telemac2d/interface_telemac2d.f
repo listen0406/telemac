@@ -1481,14 +1481,18 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE LECDON_TELEMAC2D(CAS_FILE,DICO_FILE,
-     &                              CAS_FILE_GAIA,DICO_FILE_GAIA)
+        SUBROUTINE LECDON_TELEMAC2D
+     &(T2D_CAS,T2D_DICO,
+     & GAI_CAS,GAI_DICO,
+     & ICE_CAS,ICE_DICO)
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN) ,OPTIONAL   :: CAS_FILE_GAIA
-      CHARACTER(LEN=PATH_LEN), INTENT(IN) ,OPTIONAL   :: DICO_FILE_GAIA
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: T2D_DICO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: T2D_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_DICO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_DICO
         END SUBROUTINE
       END INTERFACE
 !
@@ -3092,8 +3096,9 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE t2d_allocation(IERR)
+        SUBROUTINE t2d_allocation(USE_REAL_NAME,IERR)
         implicit none
+        LOGICAL, INTENT(IN) :: USE_REAL_NAME
         INTEGER,            INTENT(OUT) :: IERR
         end subroutine
       END INTERFACE
@@ -3101,8 +3106,9 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-      SUBROUTINE t2d_finalize(IERR)
+      SUBROUTINE t2d_finalize(FINISH,IERR)
         implicit none
+        LOGICAL,            INTENT(IN) :: FINISH
         INTEGER,            INTENT(OUT) :: IERR
       END SUBROUTINE t2d_finalize
       END INTERFACE
@@ -3120,12 +3126,28 @@
 !
       interface
       SUBROUTINE t2d_READ_CASE
-     & (CAS_FILE, DICO_FILE,INIT,IERR)
+     & (T2D_CAS, T2D_DICO,
+     &  GAI_CAS, GAI_DICO,
+     &  ICE_CAS, ICE_DICO,
+     &  SIS_CAS, SIS_DICO,
+     &  WAC_CAS, WAC_DICO,
+     &  WAQ_CAS, WAQ_DICO,
+     &  INIT, IERR)
         implicit none
-        CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
-        CHARACTER(LEN=250), INTENT(IN) :: DICO_FILE
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
+        CHARACTER(LEN=250), INTENT(IN) :: T2D_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: T2D_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: GAI_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: GAI_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: SIS_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: SIS_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: ICE_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: ICE_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: WAC_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: WAC_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: WAQ_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: WAQ_DICO
       END SUBROUTINE t2d_read_case
       end interface
 !
@@ -3145,6 +3167,14 @@
         implicit none
         INTEGER,            INTENT(OUT) :: IERR
       END SUBROUTINE t2d_write_res
+      end interface
+!
+!-----------------------------------------------------------------------
+!
+      interface
+      LOGICAL function t2d_computation_ended()
+        implicit none
+      end function
       end interface
 !
 !-----------------------------------------------------------------------

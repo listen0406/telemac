@@ -67,8 +67,6 @@
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
       CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
-      CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN) DUMMY
 !
 !======================================================================
@@ -79,7 +77,7 @@
 !
 ! INITIALISES FILES (ESPECIALLY IMPORTANT FOR A PARALLEL MACHINE)
 !
-      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(working_path,len_working_path,.TRUE.)
 !
 ! WRITES A BANNER TO THE LISTING
 !
@@ -89,11 +87,12 @@
 ! READS THE STEERING FILE
       DUMMY = ' '
 !
-      CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+      CALL LECDON_TELEMAC3D(DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 ! OPENS THE FILES
 !
-      CALL BIEF_OPEN_FILES(CODE1,T3D_FILES,MAXLU_T3D,PATH,NCAR,
+      CALL BIEF_OPEN_FILES(CODE1,T3D_FILES,MAXLU_T3D,
+     &                     working_path,len_working_path,
      &                     1,.FALSE.)
 !
 !-----------------------------------------------------------------------
@@ -112,10 +111,11 @@
 !
         DUMMY = ' '
 !
-        CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
+        CALL LECDON_SISYPHE(CODE1,
      &                      DUMMY,DUMMY)
 !
-        CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,PATH,NCAR,
+        CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,
+     &                       working_path,len_working_path,
      &                       2,.FALSE.)
 !
 !       RESETS TELEMAC3D CONFIGURATION
@@ -137,10 +137,11 @@
         CALL PRINT_HEADER(CODE5,CODE1)
         DUMMY = ' '
 !
-        CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
+        CALL LECDON_GAIA(CODE1,
      &                   DUMMY,DUMMY)
 !
-        CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,PATH,NCAR,
+        CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,
+     &                       working_path,len_working_path,
      &                       2,.FALSE.)
 !
 !       RESETS TELEMAC3D CONFIGURATION
@@ -162,8 +163,9 @@
         CALL PRINT_HEADER(CODE3,CODE1)
 !
         CALL T3D_WAC_CPL_UPDATE(NIT)
-        CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
-        CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
+        CALL LECDON_TOMAWAC(DUMMY,DUMMY)
+        CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,
+     &                       working_path,len_working_path,
      &                       3,.FALSE.)
 !
 !     RESETS TELEMAC3D CONFIGURATION
@@ -184,8 +186,9 @@
 !
         CALL PRINT_HEADER(CODE4,CODE1)
 !
-      CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
-      CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
+      CALL LECDON_WAQTEL(DUMMY,DUMMY)
+      CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,
+     &                     working_path,len_working_path,
      &                     4,.FALSE.)
 !
 !     NAMETRAC IS NOW CALLED IN LECDON_TELEMAC3D

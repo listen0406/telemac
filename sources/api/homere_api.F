@@ -1,5 +1,5 @@
       PROGRAM HOMERE_API
-      USE API_INTERFACE, EX_LU => LU
+      USE API_INTERFACE
       USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
       USE API_INSTANCE_T3D
@@ -20,7 +20,7 @@
 #endif
         INTEGER ::  I, IERR, ID
         INTEGER :: NTIME_STEPS
-        INTEGER :: LNG, LU
+        INTEGER :: MY_LNG, MY_LU
         CHARACTER(LEN=PATH_LEN) :: GEO_FILE
         CHARACTER(LEN=PATH_LEN) :: CLI_FILE
         CHARACTER(LEN=PATH_LEN) :: RES_FILE
@@ -33,8 +33,8 @@
         CHARACTER(LEN=250) :: DUMMY_MESSAGE
         INTEGER NPLAN
         INTEGER PARALLEL
-        INTEGER RANK,NCSIZE,PMETHOD,COMM
-        COMM = 0
+        INTEGER RANK,NCSIZE,PMETHOD,MY_COMM
+        MY_COMM = 0
         DUMMY = REPEAT(' ',PATH_LEN)
         GEO_FILE = REPEAT(' ',PATH_LEN)
         CLI_FILE = REPEAT(' ',PATH_LEN)
@@ -42,8 +42,8 @@
         NPLAN = 0
 
 !     OUTPUT FOR WRITING
-        LU = 6
-        LNG = 1
+        MY_LU = 6
+        MY_LNG = 1
         ID = 0
         !READING THE FILES NAMES
         OPEN(UNIT=12,FILE='param_api')
@@ -75,15 +75,15 @@
           CALL MPI_COMM_RANK(MPI_COMM_WORLD,RANK,IERR)
           ! Getting the number of process
           CALL MPI_COMM_SIZE(MPI_COMM_WORLD,NCSIZE,IERR)
-          COMM = MPI_COMM_WORLD
+          MY_COMM = MPI_COMM_WORLD
           IF(NCSIZE.NE.PARALLEL) THEN
-            WRITE(LU,*) 'Error in number of process '
-            WRITE(LU,*) 'In file:',PARALLEL
-            WRITE(LU,*) 'From MPI:',NCSIZE
+            WRITE(MY_LU,*) 'Error in number of process '
+            WRITE(MY_LU,*) 'In file:',PARALLEL
+            WRITE(MY_LU,*) 'From MPI:',NCSIZE
             CALL PLANTE(1)
             STOP
           ENDIF
-          CALL MPI_BARRIER(COMM,IERR)
+          CALL MPI_BARRIER(MY_COMM,IERR)
           IF(PARALLEL.GT.1) THEN
             CALL GET_SHORT
             CALL SPLIT_GEO
@@ -108,13 +108,13 @@
         ELSE IF (TEL_MODULE(1:7).EQ.'TOMAWAC') THEN
           CALL RUN_WAC
         ELSE
-          WRITE(LU,*) "UNKBOWN MODULE", TEL_MODULE
+          WRITE(MY_LU,*) "UNKBOWN MODULE", TEL_MODULE
           CALL PLANTE(1)
         ENDIF
 
 #if defined HAVE_MPI
         IF(PARALLEL.GE.1) THEN
-          CALL MPI_BARRIER(COMM,IERR)
+          CALL MPI_BARRIER(MY_COMM,IERR)
           IF(PARALLEL.GT.1) THEN
             CALL MERGE_RES
           ENDIF
@@ -174,7 +174,7 @@
 
           ! Run a telemac2d job
           SUBROUTINE RUN_T2D
-            CALL RUN_SET_CONFIG_T2D(ID,LU,LNG,COMM,IERR)
+            CALL RUN_SET_CONFIG_T2D(ID,MY_LU,MY_LNG,MY_COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T2D')
 
             CALL RUN_READ_CASE_T2D(ID,CAS_FILE,DICO_FILE,.TRUE.,
@@ -208,7 +208,7 @@
           END SUBROUTINE
 
           SUBROUTINE RUN_T3D
-            CALL RUN_SET_CONFIG_T3D(ID,LU,LNG,COMM,IERR)
+            CALL RUN_SET_CONFIG_T3D(ID,MY_LU,MY_LNG,MY_COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_T3D')
 
             CALL RUN_READ_CASE_T3D(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR,
@@ -242,7 +242,7 @@
           END SUBROUTINE
 
           SUBROUTINE RUN_SIS
-            CALL RUN_SET_CONFIG_SIS(ID,LU,LNG,COMM,IERR)
+            CALL RUN_SET_CONFIG_SIS(ID,MY_LU,MY_LNG,MY_COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_SIS')
 
             CALL RUN_READ_CASE_SIS(ID,'SISYPHE                 ',
@@ -276,7 +276,7 @@
           END SUBROUTINE
 
           SUBROUTINE RUN_ART
-            CALL RUN_SET_CONFIG_ART(ID,LU,LNG,COMM,IERR)
+            CALL RUN_SET_CONFIG_ART(ID,MY_LU,MY_LNG,MY_COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_ART')
 
             CALL RUN_READ_CASE_ART(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)
@@ -309,7 +309,7 @@
           END SUBROUTINE
 
           SUBROUTINE RUN_WAC
-            CALL RUN_SET_CONFIG_WAC(ID,LU,LNG,COMM,IERR)
+            CALL RUN_SET_CONFIG_WAC(ID,MY_LU,MY_LNG,MY_COMM,IERR)
             CALL CHECK_CALL(IERR,'RUN_SET_CONFIG_WAC')
 
             CALL RUN_READ_CASE_WAC(ID,CAS_FILE,DICO_FILE,.TRUE.,IERR)

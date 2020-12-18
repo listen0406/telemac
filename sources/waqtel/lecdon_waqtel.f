@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_WAQTEL
 !                   ************************
 !
-     & (FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     & (CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! WAQTEL   V8P2
@@ -31,9 +31,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !     ARGUMENTS
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
 !     API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -52,6 +49,7 @@
 ! ARRAYS USED IN THE DAMOCLES CALL
 !
       INTEGER            ADRESS(4,MAXKEYWORD),DIMEN(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       INTEGER            MOTINT(MAXKEYWORD)
       LOGICAL            MOTLOG(MAXKEYWORD)
@@ -95,10 +93,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'WAQDICO'
-        NOM_CAS=PATH(1:NCAR)//'WAQCAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'WAQDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'WAQCAS'
 !
       ELSE
 !

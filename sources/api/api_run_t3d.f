@@ -122,8 +122,7 @@
 !-----------------------------------------------------------------------
 !
 !     READS THE STEERING FILE
-        CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,
-     &                       PATH,NCAR,
+        CALL LECDON_TELEMAC3D(
      &                       CAS_FILE,DICO_FILE,
      &                       GAIA_CAS_FILE=GAIA_CAS_FILE,
      &                       GAIA_DICO_FILE=GAIA_DICO_FILE)
@@ -144,7 +143,7 @@
 !
           CALL PRINT_HEADER(CODE5,CODE1)
 !
-          CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
+          CALL LECDON_GAIA(CODE1,
      &                     GAIA_CAS_FILE, GAIA_DICO_FILE)
 !
         ENDIF
@@ -162,8 +161,7 @@
 
           CALL PRINT_HEADER(CODE4,CODE1)
 !
-          CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,
-     &                       WAQ_CAS_FILE,WAQ_DICO_FILE)
+          CALL LECDON_WAQTEL(WAQ_CAS_FILE,WAQ_DICO_FILE)
 !
         ENDIF
 !

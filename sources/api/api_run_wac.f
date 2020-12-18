@@ -99,8 +99,7 @@
 !-----------------------------------------------------------------------
 !
 !     READS THE STEERING FILE
-        CALL LECDON_TOMAWAC(FILE_DESC,
-     &                        PATH,NCAR,CAS_FILE,DICO_FILE)
+        CALL LECDON_TOMAWAC(CAS_FILE,DICO_FILE)
 !
 !-----------------------------------------------------------------------
 !

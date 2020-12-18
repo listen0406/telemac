@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC2D_KHIONE
 !                   **********************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     &(ice_cas,ice_dico)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -25,13 +25,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
 !     API
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ice_cas
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ice_dico
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -48,6 +44,8 @@
       CHARACTER(LEN=72)  :: MOTCLE(4,MAXKEYWORD,2)
 
       INTEGER :: ID_DICO, ID_CAS
+      CHARACTER(LEN=PATH_LEN) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -71,10 +69,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'ICEDICO'
-        NOM_CAS=PATH(1:NCAR)//'ICECAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'ICEDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'ICECAS'
 !
       ELSE
 !
@@ -82,10 +80,10 @@
         NOM_CAS='ICECAS'
 !
       ENDIF
-      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+      IF((ice_cas(1:1).NE.' ').AND.(ice_dico(1:1).NE.' ')) THEN
         WRITE(LU,*) 'FIXED DICO AND STEERING FILE PRESENT'
-        NOM_DIC=DICO_FILE
-        NOM_CAS=CAS_FILE
+        NOM_DIC=ice_dico
+        NOM_CAS=ice_cas
         WRITE(LU,*) 'NOM_DIC',NOM_DIC
         WRITE(LU,*) 'NOM_CAS',NOM_CAS
       ENDIF

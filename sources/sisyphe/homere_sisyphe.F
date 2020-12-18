@@ -78,8 +78,7 @@
 ! READS THE STEERING FILE
 !
       DUMMY = ' '
-      CALL LECDON_SISYPHE(MOTCAR,FILE_DESC,PATH,
-     &                      NCAR,CODE,DUMMY,DUMMY)
+      CALL LECDON_SISYPHE(CODE,DUMMY,DUMMY)
 !
 !-----------------------------------------------------------------------
 !

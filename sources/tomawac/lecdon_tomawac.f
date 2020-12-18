@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TOMAWAC
 !                   *************************
 !
-     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     &(CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -74,9 +74,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
 !
@@ -96,6 +93,7 @@
       LOGICAL            DOC
       CHARACTER(LEN=PATH_LEN) :: NOM_CAS
       CHARACTER(LEN=PATH_LEN) :: NOM_DIC
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 ! ARGUMENTS
       INTEGER :: I
       INTEGER :: ID_DICO,ID_CAS
@@ -135,10 +133,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'WACDICO'
-        NOM_CAS=PATH(1:NCAR)//'WACCAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'WACDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'WACCAS'
 !
       ELSE
 !
@@ -648,7 +646,7 @@
       IF(CBAJ.EQ.1) THEN
         LIMIT=3
 !     IT used to include non linear transfert =1
-!     Now user has to set a non linear Law. 
+!     Now user has to set a non linear Law.
 !       STRIF=1
         SVENT=1
         SMOUT=1

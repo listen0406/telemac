@@ -1102,6 +1102,29 @@
 ! EXECUTION FUNCTIONS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@brief Return ture if we reach the end the the run
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      !>@param[in,out] INST The instance
+      !>@param[in] ID Id of the instance
+      !>@param[out] ENDED True if the run is finished
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                      error id otherwise
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      SUBROUTINE RUN_ENDED_T2D(ID,ENDED,IERR)
+!
+        INTEGER,  INTENT(IN) :: ID
+        LOGICAL,  INTENT(OUT) :: ENDED
+        INTEGER, INTENT(OUT) :: IERR
+!
+        INTEGER :: EXEC_POS
+!
+        CALL CHECK_INSTANCE_T2D(ID,IERR)
+        IF(IERR.NE.0) RETURN
+!
+        CALL RUN_ENDED_T2D_D(INSTANCE_LIST_T2D(ID),ENDED,IERR)
+!
+      END SUBROUTINE RUN_ENDED_T2D
+      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@brief Initialise the instance and set the output
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       !>@param[out] ID Id of the instance

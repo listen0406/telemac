@@ -48,12 +48,19 @@
 !-----------------------------------------------------------------------
 !
       DUMMY = ' '
-      CALL T2D_READ_CASE(DUMMY,DUMMY,.TRUE.,IERR)
+      CALL T2D_READ_CASE(
+     &        DUMMY,DUMMY,
+     &        DUMMY,DUMMY,
+     &        DUMMY,DUMMY,
+     &        DUMMY,DUMMY,
+     &        DUMMY,DUMMY,
+     &        DUMMY,DUMMY,
+     &        .TRUE.,IERR)
       call check_call(ierr, 't2d_read_case')
 !
 !-----------------------------------------------------------------------
 !
-      CALL T2D_ALLOCATION(IERR)
+      CALL T2D_ALLOCATION(.FALSE.,IERR)
       call check_call(ierr, 't2d_allocation')
 !
 !-----------------------------------------------------------------------
@@ -73,7 +80,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DO WHILE(.not.COMPUTATION_ENDED)
+      DO WHILE(.not.T2D_COMPUTATION_ENDED())
 
         CALL T2D_STEP(ierr)
         call check_call(ierr, 't2d_step')
@@ -81,13 +88,11 @@
         CALL T2D_WRITE_RES(ierr)
         call check_call(ierr, 't2d_write_res')
 
-        computation_ended = LT.GE.NIT .OR. AT.GT.TMAX .OR.
-     &                      ((TMAX-AT)/TMAX).LT.1E-14
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
-      call t2d_finalize(ierr)
+      call t2d_finalize(.TRUE.,ierr)
       call check_call(ierr, 't2d_finalize')
 !
 !-----------------------------------------------------------------------

@@ -2,8 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC3D
 !                   ***************************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,
-     & CAS_FILE,DICO_FILE,
+     &(CAS_FILE,DICO_FILE,
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
@@ -160,10 +159,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-      INTEGER, INTENT(IN)               :: NCAR
       !API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
@@ -184,6 +179,8 @@
       CHARACTER(LEN=PATH_LEN) MOTCAR_GAIA(MAXKEYWORD)
       CHARACTER(LEN=PATH_LEN) FILE_DESC_GAIA(4,MAXKEYWORD)
       DOUBLE PRECISION, ALLOCATABLE :: TRACER_TMP(:)
+      CHARACTER(LEN=PATH_LEN) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -251,10 +248,10 @@
 !
       NOM_DIC=REPEAT(' ',PATH_LEN)
       NOM_CAS=REPEAT(' ',PATH_LEN)
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'T3DDICO'
-        NOM_CAS=PATH(1:NCAR)//'T3DCAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'T3DDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'T3DCAS'
 !
       ELSE
 !
@@ -549,7 +546,7 @@
 #if defined HAVE_AED2
 !     READING OF THE AED2 STEERING FILE
           CALL GET_FREE_ID(I)
-          CALL INIT_AED2_MODELS(I,PATH,NWQVARS,NWQBEN,NWQDIAGS)
+          CALL INIT_AED2_MODELS(I,working_path,NWQVARS,NWQBEN,NWQDIAGS)
 #else
           WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
           CALL PLANTE(1)
@@ -583,8 +580,7 @@
         ! This will increase ntrac by adding the tracer from gaia
         ! It will also set ind_sed (which points to the first gaia
         ! tracer)
-        CALL LECDON_TELEMAC3D_GAIA(MOTCAR_GAIA,FILE_DESC_GAIA,PATH,
-     &                             NCAR,DUMMY,DUMMY2,LOCAL_NSUSP_TEL)
+        CALL LECDON_TELEMAC3D_GAIA(DUMMY,DUMMY2,LOCAL_NSUSP_TEL)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-3D

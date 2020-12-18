@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_KHIONE
 !                   ************************
 !
-     & (FILE_DESC,PATH,NCAR)
+     & (CAS_FILE, DICO_FILE)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                              02/11/2016
@@ -32,9 +32,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)                    :: NCAR
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN),INTENT(IN) :: CAS_FILE
+      CHARACTER(LEN=PATH_LEN),INTENT(IN) :: DICO_FILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -60,6 +59,7 @@
       INTEGER            TROUVE(4,MAXKEYWORD)
       LOGICAL            DOC
       INTEGER :: ID_DICO, ID_CAS
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -102,16 +102,24 @@
 !     __________________________________________________________________
 !     OPENS DICTIONNARY AND STEERING FILES
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'ICEDICO'
-        NOM_CAS=PATH(1:NCAR)//'ICECAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'ICEDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'ICECAS'
 !
       ELSE
 !
         NOM_DIC='ICEDICO'
         NOM_CAS='ICECAS'
 !
+      ENDIF
+
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        WRITE(LU,*) 'FIXED DICO AND STEERING FILE PRESENT'
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
+        WRITE(LU,*) 'NOM_DIC',NOM_DIC
+        WRITE(LU,*) 'NOM_CAS',NOM_CAS
       ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)

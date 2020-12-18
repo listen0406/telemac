@@ -84,16 +84,16 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
-        # Concat run
-        cas = TelemacCas('t2d_gouttedo.cas', get_dico('telemac2d'))
-        cas.set('CONCATENATE PARTEL OUTPUT', True)
-        cas.set('PARALLEL PROCESSORS', 4)
+       ## Concat run
+       #cas = TelemacCas('t2d_gouttedo.cas', get_dico('telemac2d'))
+       #cas.set('CONCATENATE PARTEL OUTPUT', True)
+       #cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('concat',
-                       'telemac2d',
-                       't2d_gouttedo_concat.cas',
-                       cas=cas)
-        del cas
+       #self.add_study('concat',
+       #               'telemac2d',
+       #               't2d_gouttedo_concat.cas',
+       #               cas=cas)
+       #del cas
 
         # Reprod run
         cas = TelemacCas('t2d_gouttedo.cas', get_dico('telemac2d'))
@@ -157,10 +157,10 @@ class VnvStudy(AbstractVnvStudy):
                             'reprod_par:T2DRES',
                             eps=[1e-4])
 
-        # Epsilon for concatenation case
-        self.check_epsilons('par:T2DRES',
-                            'concat:T2DRES',
-                            eps=[1e-12])
+       ## Epsilon for concatenation case
+       #self.check_epsilons('par:T2DRES',
+       #                    'concat:T2DRES',
+       #                    eps=[1e-12])
 
     def _post(self):
         """

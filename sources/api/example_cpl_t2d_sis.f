@@ -1,5 +1,5 @@
       SUBROUTINE EXAMPLE_CPL_T2D_SIS()
-      USE API_INTERFACE, EX_LU => LU
+      USE API_INTERFACE
       USE API_INSTANCE_SIS
       USE API_INSTANCE_T2D
       USE DECLARATIONS_PARTEL, ONLY : CODE
@@ -26,15 +26,15 @@
         CHARACTER(LEN=PATH_LEN) :: CAS_FILE_SIS, DICO_FILE_SIS
         CHARACTER(LEN=PATH_LEN) :: DUMMY
         CHARACTER(LEN=SIS_VAR_LEN) :: VARNAME
-        INTEGER LU,LNG,NPLAN,PARALLEL,REFFILE,PREFILE
-        INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,COMM
+        INTEGER MY_LU,MY_LNG,NPLAN,PARALLEL,REFFILE,PREFILE
+        INTEGER RANK,NCSIZE,PMETHOD,VAR_SIZE,MY_COMM
         DUMMY = ' '
-        COMM = 0
+        MY_COMM = 0
 
 !     OUTPUT FOR WRITING
-        LU=6
+        MY_LU=6
         ! 1 FOR FRENCH 2 FOR ENGLISH
-        LNG=2
+        MY_LNG=2
         ID_SIS = 0
         ID_T2D = 0
         !READING THE FILES NAMES
@@ -91,9 +91,9 @@
           ! Initialising mpi
 !! COMPAD-DCO-MPICHECK  BEGIN  JR2016
 #  if defined COMPAD
-          WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
+          WRITE(MY_LU,*) '(AD) COMPAD :: HOMERE_API.F: DIRECT CALL OF ',
      &         'MPI_INIT NOT AD-READY'
-          WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
+          WRITE(MY_LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
           CALL PLANTE(1)
           STOP
 #  endif
@@ -103,7 +103,7 @@
           CALL MPI_COMM_RANK(MPI_COMM_WORLD,RANK,IERR)
           ! Getting the number of process
           CALL MPI_COMM_SIZE(MPI_COMM_WORLD,NCSIZE,IERR)
-          COMM = MPI_COMM_WORLD
+          MY_COMM = MPI_COMM_WORLD
 #else
         RANK = -1
 #endif
@@ -132,7 +132,7 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!TELEMAC 2D!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        CALL RUN_SET_CONFIG_T2D(ID_T2D,LU,LNG,COMM,IERR)
+        CALL RUN_SET_CONFIG_T2D(ID_T2D,MY_LU,MY_LNG,MY_COMM,IERR)
 
         CALL RUN_READ_CASE_T2D(ID_T2D,CAS_FILE_T2D,DICO_FILE_T2D,
      &                         .TRUE.,IERR,DUMMY,DUMMY)
@@ -150,7 +150,7 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!SISYPHE!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        CALL RUN_SET_CONFIG_SIS(ID_SIS,LU,LNG,COMM,IERR)
+        CALL RUN_SET_CONFIG_SIS(ID_SIS,MY_LU,MY_LNG,MY_COMM,IERR)
 
         CALL RUN_READ_CASE_SIS(ID_SIS,'TELEMAC2D               ',
      &                         CAS_FILE_SIS,DICO_FILE_SIS,
@@ -213,9 +213,9 @@
           ENDIF
 #if defined HAVE_MPI
 #  if defined COMPAD
-          WRITE(LU,*) '(AD) COMPAD :: HOMERE_API.F : DIRECT CALL OF ',
+          WRITE(MY_LU,*) '(AD) COMPAD :: HOMERE_API.F: DIRECT CALL OF ',
      &         'MPI_FINALIZE NOT AD-READY'
-          WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
+          WRITE(MY_LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
           CALL PLANTE(1)
           STOP
 #  endif

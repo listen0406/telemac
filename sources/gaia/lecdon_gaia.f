@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_GAIA
 !                   **********************
 !
-     &(MOTCAR,FILE_DESC,PATH,NCAR,CODE,CAS_FILE,DICO_FILE)
+     &(CODE,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
 ! GAIA
@@ -29,11 +29,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)               :: NCAR
       CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
-      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
 !     API
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
@@ -52,6 +48,8 @@
       CHARACTER(LEN=PATH_LEN) :: NOM_CAS
       CHARACTER(LEN=PATH_LEN) :: NOM_DIC
       CHARACTER(LEN=72)  :: MOTCLE(4,MAXKEYWORD,2)
+      CHARACTER(LEN=PATH_LEN) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) :: FILE_DESC(4,MAXKEYWORD)
 
       INTEGER :: ID_DICO, ID_CAS
 !
@@ -82,10 +80,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+      IF(LEN_working_path.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'GAIDICO'
-        NOM_CAS=PATH(1:NCAR)//'GAICAS'
+        NOM_DIC=working_path(1:LEN_working_path)//'GAIDICO'
+        NOM_CAS=working_path(1:LEN_working_path)//'GAICAS'
 !
       ELSE
 !

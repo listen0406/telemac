@@ -13,21 +13,58 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      SUBROUTINE t2d_finalize(IERR)
+      SUBROUTINE t2d_finalize(FINISH,IERR)
 !
         use bief
         use interface_telemac2d, dummy => t2d_finalize
         use declarations_telemac2d
+        use declarations_telemac, only: coupling
         use declarations_special
+        USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
+        USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
+        USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
+        USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
+        USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
 
         implicit none
 
+        LOGICAL,            INTENT(IN) :: FINISH
         INTEGER,            INTENT(OUT) :: IERR
 !
         IERR = 0
 !
         CALL BIEF_CLOSE_FILES(T2D_FILES,
-     &                        MAXLU_T2D,.TRUE.)
+     &                        MAXLU_T2D,FINISH)
+!
+!-----------------------------------------------------------------------
+!
+        IF(INCLUS(COUPLING,'SISYPHE')) THEN
+          CALL CONFIG_CODE(2)
+          CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.FALSE.)
+          CALL DEALL_SISYPHE
+        ENDIF
+!
+        IF(INCLUS(COUPLING,'GAIA')) THEN
+          CALL CONFIG_CODE(6)
+          CALL BIEF_CLOSE_FILES(GAI_FILES,MAXLU_GAI,.FALSE.)
+          CALL DEALL_GAIA
+        ENDIF
+!
+        IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+          CALL CONFIG_CODE(3)
+          CALL BIEF_CLOSE_FILES(WAC_FILES,MAXLU_WAC,.FALSE.)
+          CALL DEALL_TOMAWAC()
+        ENDIF
+        IF(INCLUS(COUPLING,'WAQTEL')) THEN
+          CALL CONFIG_CODE(4)
+          CALL BIEF_CLOSE_FILES(WAQ_FILES,MAXLU_WAQ,.FALSE.)
+        ENDIF
+        IF(INCLUS(COUPLING,'KHIONE')) THEN
+          CALL CONFIG_CODE(5)
+          CALL BIEF_CLOSE_FILES(ICE_FILES,MAXLU_ICE,.FALSE.)
+        ENDIF
+!
+!-----------------------------------------------------------------------
 !
 !       DEALLOCATE ALL OF BIEF AND TELEMAC2D ARRAYS
         CALL DEALL_TELEMAC2D(.TRUE.)

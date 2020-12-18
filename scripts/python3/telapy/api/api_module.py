@@ -205,9 +205,12 @@ class ApiModule():
                 getattr(self.api_inter, "run_timestep_res_"+self.name)
             self._run_timestep_compute = \
                 getattr(self.api_inter, "run_timestep_compute_" + self.name)
+            self.run_ended = \
+                getattr(self.api_inter, "run_ended_" + self.name)
         else:
             self._run_timestep_res = None
             self._run_timestep_compute = None
+            self._run_ended = None
 
         self.api_handle_error = ApiModule._api.api_handle_error
 
@@ -522,25 +525,44 @@ class ApiModule():
         @return the number of computed time steps
         """
 
-        ntimesteps = self.get("MODEL.NTIMESTEPS")
-        self.logger.debug('%d: Number of timestep %d', self.rank, ntimesteps)
-        # Check if we are in finite volume
-        equation = ''
-        try:
-            equation = self.get("MODEL.EQUATION")
-            if 'VF' in equation or 'FV' in equation:
-                ntimesteps = 1
-        except Exception:
-            # If the keyword does not exist then the module does
-            # not have finite volumes
-            pass
+        if self.run_ended is not None:
+            # New method (homere rewrite)
+            itime = 0
+            ended = False
+            while not ended:
+                self.logger.debug('%d: beginning run_one_time_step %d',
+                                  self.rank,
+                                  itime)
+                self.run_one_time_step()
+                self.logger.debug('%d: ending run_one_time_step %d',
+                                  self.rank, itime)
+                itime += 1
+                ended, self._error = self.run_ended(self.my_id)
 
-        for itime in range(ntimesteps):
-            self.logger.debug('%d: beginning run_one_time_step %d', self.rank,
-                              itime)
-            self.run_one_time_step()
-            self.logger.debug('%d: ending run_one_time_step %d',
-                              self.rank, itime)
+            ntimesteps = itime -1
+        else:
+            # Old method
+            ntimesteps = self.get("MODEL.NTIMESTEPS")
+            self.logger.debug('%d: Number of timestep %d',
+                              self.rank, ntimesteps)
+            # Check if we are in finite volume
+            equation = ''
+            try:
+                equation = self.get("MODEL.EQUATION")
+                if 'VF' in equation or 'FV' in equation:
+                    ntimesteps = 1
+            except Exception:
+                # If the keyword does not exist then the module does
+                # not have finite volumes
+                pass
+
+            for itime in range(ntimesteps):
+
+                self.logger.debug('%d: beginning run_one_time_step %d', self.rank,
+                                  itime)
+                self.run_one_time_step()
+                self.logger.debug('%d: ending run_one_time_step %d',
+                                  self.rank, itime)
 
         return ntimesteps
 
