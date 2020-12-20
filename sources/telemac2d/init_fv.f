@@ -36,7 +36,7 @@
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,OPTVF,NPOIN,ITURB,
      &                            NELMAX,IKLE,NELEM,DTINI,U,V,HN,X,Y,
-     &                            AT,LT,SORDER,MXPTVS,NSEG
+     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -163,6 +163,13 @@
           CALL SEG_NEIGHBORS
      &        (X,Y,IKLE%I,NPOIN,MXPTVS,NELEM,NELMAX,NSEG,NEISEG)
         ENDIF
+      ENDIF
+!
+      IF(VERTIC) THEN
+        WRITE(LU,*) 'VERTICAL STRUCTURES NOT COMPATIBLE'
+        WRITE(LU,*) 'WITH FINITE VOLUME SCHEME'
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

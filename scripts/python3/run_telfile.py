@@ -9,11 +9,13 @@
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
+from os import path
 # ~~> dependencies towards other modules
 from pretel.compute_weight import connect_tel2tom
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
-from pretel.manip_telfile import scan, diff, diff_ascii
+from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
+                                 MERGE_KINDS
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -98,6 +100,162 @@ def diff_ascii_parser(subparser):
 
     return subparser
 
+def alter_parser(subparser):
+    """ Generate parser for alter """
+    parser = subparser.add_parser('alter',\
+        help="Print comparaison between two files")
+    parser.add_argument("input_file", help="Input file")
+    parser.add_argument("output_file", help="Altered file")
+    parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
+
+    parser.add_argument("--force", action='store_true',
+                        help="Remove output file if it exists")
+
+
+    # toogle precision
+    group = parser.add_argument_group('Format modification')
+    group.add_argument(\
+        "--float", action="store_true",
+        dest="toogle_precision", default=False,
+        help="switch between DOUBLE and SINGLE precision float")
+
+    # toogle endianess
+    group.add_argument(\
+        "--endian", action="store_true",
+        dest="toogle_endian", default=False,
+        help="switch between endian encoddings")
+
+    # Title
+    group = parser.add_argument_group('Header modification')
+    group.add_argument(\
+        "--title",
+        dest="title", default=None,
+        help="set the title of the file")
+
+    # Date and time
+    group = parser.add_argument_group('Date modification')
+    group.add_argument(\
+        "--datetime",
+        dest="datetime", type=str, default=None,
+        help="set the start date of the file (yyyy-mm-dd hh:mm:ss)")
+
+    # Variables
+    group = parser.add_argument_group('Variable modification')
+    group.add_argument(\
+        "--vars",
+        dest="xvars", default=None,
+        help="specify which variables should remain (','-delimited)")
+
+    group.add_argument(\
+        "--rename",
+        dest="rename_var", default=None,
+        help="change the name of a VARIABLE: 'OLD VAR=NEW VAR'")
+
+    group.add_argument(\
+        "--var?",
+        dest="modif_var", default=None,
+        help="will modify var? ((var*? * val )+ var+?) "\
+             "operations on that VARIABLE name")
+    group.add_argument(\
+        "--var+?",
+        dest="add_var", type=float, default=0.,
+        help="adds to the VARIABLE")
+    group.add_argument(\
+        "--var*?",
+        dest="mul_var", type=float, default=1.,
+        help="scales the VARIABLE")
+
+    # Time
+    group = parser.add_argument_group('Time modification')
+    group.add_argument(\
+        "-f", "--from",
+        dest="tfrom", type=int, default=0,
+        help="specify the first frame included")
+    group.add_argument(\
+        "-s", "--stop",
+        dest="tend", type=int, default=-1,
+        help="specify the last frame included "
+             "(negative from the end)")
+    group.add_argument(\
+        "-d", "--step",
+        dest="tstep", type=int, default=1,
+        help="specify the step for the extraction of frames")
+
+    group.add_argument(\
+        "--reset-time", action="store_true",
+        dest="reset_time", default=False,
+        help="reset first time to zero by remove t0 to all times")
+
+    group.add_argument(\
+        "--T+?",
+        dest="add_time", type=float, default=0.,
+        help="adds to the ATs")
+    group.add_argument(\
+        "--T*?",
+        dest="mul_time", type=float, default=1.,
+        help="scales the ATs")
+
+
+    group = parser.add_argument_group('Coordiantes modification')
+    # Change coordiantes
+    group.add_argument(\
+        "--sph2ll",
+        dest="sph2ll", type=int, default=[None, None], nargs=2,
+        help="convert from spherical to longitude-latitude")
+    group.add_argument(\
+        "--ll2sph",
+        dest="ll2sph", type=int, default=[None, None], nargs=2,
+        help="convert from longitude-latitude to spherical")
+    group.add_argument(\
+        "--ll2utm",
+        dest="ll2utm", default=None,
+        help="zone info convert from longitude-latitude to UTM (giving XXX "
+        "will let the script pick the zone otherwise specify zone with "
+        "number + letter (for example 24S))")
+    group.add_argument(\
+        "--utm2ll",
+        dest="utm2ll", default=None,
+        help="zone info to convert from UTM to longitude-latitude (for "
+        "example 24S)")
+
+
+    group.add_argument(\
+        "--X+?",
+        dest="add_x", type=float, default=0.,
+        help="adds to the meshx")
+    group.add_argument(\
+        "--X*?",
+        dest="mul_x", type=float, default=1.,
+        help="scales the meshx")
+    group.add_argument(\
+        "--Y+?",
+        dest="add_y", type=float, default=0.,
+        help="adds to the meshy")
+    group.add_argument(\
+        "--Y*?",
+        dest="mul_y", type=float, default=1.,
+        help="scales the meshy")
+
+    return subparser
+
+def merge_parser(subparser):
+    """ Generate parser for merge """
+    parser = subparser.add_parser('merge',\
+            help="Merge files into one file "
+                 "(time: merge times, var: merge var)")
+    parser.add_argument("input_files", nargs='+', help="Files to merge")
+    parser.add_argument("output_file", help="Merged file")
+
+    parser.add_argument(\
+        "-k", "--kind", dest="kind", default='time', choices=MERGE_KINDS,
+        help="Type of merge: {}".format(MERGE_KINDS))
+
+    parser.add_argument("--force", action='store_true',
+                        help="Remove output file if it exists")
+
+
+    return subparser
+
 
 def main():
     """
@@ -110,7 +268,7 @@ def main():
 
     parser = ArgumentParser()
     subparser = parser.add_subparsers(\
-            help='run_selafin commands to do', dest='command')
+            help='run_telfile commands to do', dest='command')
 
     subparser = tel2tom_parser(subparser)
     subparser = contour_parser(subparser)
@@ -118,6 +276,8 @@ def main():
     subparser = scan_parser(subparser)
     subparser = diff_parser(subparser)
     subparser = diff_ascii_parser(subparser)
+    subparser = alter_parser(subparser)
+    subparser = merge_parser(subparser)
 
     options = parser.parse_args()
 
@@ -146,6 +306,69 @@ def main():
         cmp_str = "differents" if is_diff else "identical"
         print("\n   The files are {} for eps={}\n"\
               .format(cmp_str, options.epsilon))
+    elif options.command == 'alter':
+        if options.sph2ll != [None, None]:
+            sph2ll = True
+            longitude = options.sph[0]
+            latitude = options.sph[1]
+        else:
+            sph2ll = False
+            longitude = None
+            latitude = None
+
+        if options.ll2sph != [None, None]:
+            ll2sph = True
+            longitude = options.sph[0]
+            latitude = options.sph[1]
+        else:
+            ll2sph = False
+            longitude = None
+            latitude = None
+
+        if options.ll2utm is not None:
+            ll2utm = True
+            zone = int(options.ll2utm[:-1])
+            zone_letter = options.ll2utm[-1]
+        else:
+            ll2utm = False
+            zone = None
+            zone_letter = None
+
+        if options.utm2ll is not None:
+            utm2ll = True
+            zone = int(options.utm2ll[:-1])
+            zone_letter = options.utm2ll[-1]
+        else:
+            utm2ll = False
+            zone = None
+            zone_letter = None
+
+        alter(options.input_file, options.output_file,
+              bnd_file=options.bnd_file,
+              title=options.title, in_datetime=options.datetime,
+              toogle_precision=options.toogle_precision,
+              toogle_endian=options.toogle_endian,
+              add_x=options.add_x, mul_x=options.mul_x,
+              add_y=options.add_y, mul_y=options.mul_y,
+              sph2ll=sph2ll, ll2sph=ll2sph,
+              longitude=longitude, latitude=latitude,
+              utm2ll=utm2ll, ll2utm=ll2utm,
+              zone=zone, zone_letter=zone_letter,
+              in_vars=options.xvars, rename_var=options.rename_var,
+              modif_var=options.modif_var,
+              add_var=options.add_var, mul_var=options.mul_var,
+              tfrom=options.tfrom, tstep=options.tstep, tend=options.tend,
+              reset_time=options.reset_time,
+              add_time=options.add_time, mul_time=options.mul_time,
+              force=options.force)
+    elif options.command == 'merge':
+        list_files = [path.basename(ffile) for ffile in options.input_files]
+        print("  ~> Merging {} into {} kind={}"\
+              .format(", ".join(list_files),
+                      options.output_file,
+                      options.kind))
+        merge(options.input_files, options.output_file, kind=options.kind,
+              force=options.force)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '

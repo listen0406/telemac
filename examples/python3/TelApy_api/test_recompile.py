@@ -32,7 +32,7 @@ def vnv_copy_files(module, cas_file, par):
                                     't2d'+par,
                                     environ['USETELCFG'])
 
-        # Creating foldesr if they do not exists
+        # Creating folders if they do not exists
         if MPI.COMM_WORLD.Get_rank() == 0:
             if not path.exists(vnv_working_dir):
                 print("  ~> Creating: ", vnv_working_dir)
@@ -62,9 +62,9 @@ def main(recompile=True):
     """
     comm = MPI.COMM_WORLD
 
-    pwd = getcwd()
-
     root = environ.get('HOMETEL', path.join('..', '..', '..'))
+
+    pwd = getcwd()
 
     cas_file = path.join(root, 'examples', 'telemac2d', 'gouttedo',
                          't2d_gouttedo.cas')
@@ -112,6 +112,7 @@ def main(recompile=True):
     # Instance delete
     del study
     chdir(pwd)
+
     return tmp2
 
 if __name__ == "__main__":

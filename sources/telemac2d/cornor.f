@@ -3,7 +3,7 @@
 !                   *****************
 !
      &(XNEBOR,YNEBOR,XSGBOR,YSGBOR,NPTFR,KLOG,
-     & LIHBOR,T1,T2,MESH,IKLBOR,NELEB,NELEBX)
+     & LIHBOR,T1,T2,MESH,IKLBOR,NELEB,NELEBX,VNX1,VNY1,YESNOFR)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   21/08/2010
@@ -70,10 +70,15 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: VNX1(NPTFR)
+      DOUBLE PRECISION, INTENT(INOUT), OPTIONAL :: VNY1(NPTFR)
+      LOGICAL, INTENT(INOUT), OPTIONAL :: YESNOFR(NPTFR)
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,KP1,IELEB
       DOUBLE PRECISION XNORM
+      DOUBLE PRECISION XNN_TMP(NELEB),YNN_TMP(NELEB)
 !
       INTRINSIC SQRT
 !
@@ -91,6 +96,8 @@
 !         NON NORMALISED VERSION OF XSGBOR AND YSGBOR
           T1%R(IELEB)=XSGBOR(IELEB,3)
           T2%R(IELEB)=YSGBOR(IELEB,3)
+          XNN_TMP(IELEB)=XSGBOR(IELEB,3)
+          YNN_TMP(IELEB)=YSGBOR(IELEB,3)
           IF(LIHBOR(K).EQ.KLOG.OR.LIHBOR(KP1).EQ.KLOG) THEN
             T1%R(IELEB)=0.D0
             T2%R(IELEB)=0.D0
@@ -104,6 +111,11 @@
         DO K=1,NPTFR
           XNEBOR(K,1)=0.D0
           YNEBOR(K,1)=0.D0
+          IF(PRESENT(VNX1).AND.PRESENT(VNY1).AND.PRESENT(YESNOFR)) THEN
+            VNX1(K) = 0.D0
+            VNY1(K) = 0.D0
+            YESNOFR(K) = .FALSE.
+          ENDIF
         ENDDO
         IF(NELEB.GT.0) THEN
           DO IELEB=1,NELEB
@@ -113,6 +125,12 @@
             YNEBOR(K  ,1)=YNEBOR(K  ,1)+T2%R(IELEB)
             XNEBOR(KP1,1)=XNEBOR(KP1,1)+T1%R(IELEB)
             YNEBOR(KP1,1)=YNEBOR(KP1,1)+T2%R(IELEB)
+            IF(PRESENT(VNX1).AND.PRESENT(VNY1)) THEN
+              VNX1(K) = VNX1(K) + XNN_TMP(IELEB) - T1%R(IELEB)
+              VNY1(K) = VNY1(K) + YNN_TMP(IELEB) - T2%R(IELEB)
+              VNX1(KP1) = VNX1(KP1) + XNN_TMP(IELEB) - T1%R(IELEB)
+              VNY1(KP1) = VNY1(KP1) + YNN_TMP(IELEB) - T2%R(IELEB)
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -122,6 +140,10 @@
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM_BORD(XNEBOR,2,MESH)
         CALL PARCOM_BORD(YNEBOR,2,MESH)
+        IF(PRESENT(VNX1).AND.PRESENT(VNY1)) THEN
+          CALL PARCOM_BORD(VNX1,2,MESH)
+          CALL PARCOM_BORD(VNY1,2,MESH)
+        ENDIF
       ENDIF
 !
 !     RENORMALISATION
@@ -133,6 +155,14 @@
 !           SAVING THE NON-NORMED VERSION
             XNEBOR(K,2)=0.5D0*XNEBOR(K,1)
             YNEBOR(K,2)=0.5D0*YNEBOR(K,1)
+            IF(PRESENT(VNX1).AND.PRESENT(VNY1)
+     &         .AND.PRESENT(YESNOFR)) THEN
+              VNX1(K) = 0.5D0* VNX1(K)
+              VNY1(K) = 0.5D0* VNY1(K)
+              IF(VNX1(K).NE.0.D0.OR.VNY1(K).NE.0.D0) THEN
+                YESNOFR(K) = .TRUE.
+              ENDIF
+            ENDIF
 !           NOW NORMALISE
             XNEBOR(K,1)=XNEBOR(K,1)/XNORM
             YNEBOR(K,1)=YNEBOR(K,1)/XNORM

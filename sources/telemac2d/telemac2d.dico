@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
-/ REAL INDEX USED: 1-22,24-86 OUT OF  85
-/ LOGICAL INDEX USED: 1-61 OUT OF  61
+/ INTEGER INDEX USED: 1-11,13-45,47-64,66-108,110-119 OUT OF 115
+/ REAL INDEX USED: 1-90 OUT OF  90
+/ LOGICAL INDEX USED: 1-62 OUT OF  62
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
 /-------------------------------------------------------------------------------
@@ -2568,6 +2568,173 @@ numero de point  numero de zone.'
 AIDE1 =
 'Zones file, with on every line:\\
 point number   zone number.'
+/
+NOM = 'MODELE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN MODEL'
+TYPE = INTEGER
+INDEX = 4
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NONNEWTMODEL'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Choix du modele non-newtonien :
+\begin{itemize}
+\item 0 : Newtonien ;
+\item 1 : Bingham ;
+\item 2 : Herschel-Bulkley.
+\end{itemize}'
+AIDE1 =
+'Choice of the non-newtonian model:
+\begin{itemize}
+\item 0: Newtonian,
+\item 1: Bingham,
+\item 2: Herschel-Bulkley.
+\end{itemize}'
+/
+NOM = 'OPTION DU MODELE DE BINGHAM'
+NOM1 = 'BINGHAM OPTION'
+TYPE = INTEGER
+INDEX = 20
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTBGHM'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Option pour le modele de Bingham :
+\begin{itemize}
+\item 1 : Papanastasiou (1987) exponential regularization ;
+\item 2 : Effective viscosity with cross formulation (Shao \& Lo 2003) ;
+\item 3 : Rickenmann (1990) Cubic equation.
+\end{itemize}'
+AIDE1 =
+'Bingham model option:
+\begin{itemize}
+\item 1: Papanastasiou (1987) exponential regularization,
+\item 2: Effective viscosity with cross formulation (Shao \& Lo 2003),
+\item 3: Rickenmann (1990) Cubic equation.
+\end{itemize}'
+/
+NOM = 'VISCOSITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN VISCOSITY'
+TYPE = REAL
+INDEX = 23
+TAILLE = 1
+DEFAUT = 0.32
+DEFAUT1 = 0.32
+MNEMO = 'NN\_VISC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Coefficient caracterisant la viscosite du fluide non-newtonien [Pa.s].'
+AIDE1 =
+'Coefficient to compute the fluid viscosity [Pa.s].'
+/
+NOM = 'CONTRAINTE D''ELASTICITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN YIELD STRESS'
+TYPE = REAL
+INDEX = 87
+TAILLE = 1
+DEFAUT = 18.6
+DEFAUT1 = 18.6
+MNEMO = 'NN\_YIELD'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Coefficient caracterisant la contrainte d elasticite du fluide
+ non-newtonien [Pa].'
+AIDE1 =
+'Non-newtonian yield stress [Pa].'
+/
+NOM = 'RESISTANCE LAMINAIRE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K'
+TYPE = REAL
+INDEX = 88
+TAILLE = 1
+DEFAUT = 24.
+DEFAUT1 = 24.
+MNEMO = 'NN\_K'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Parametre $k$ de resistance laminaire du fluide non-newtonien.'
+AIDE1 =
+'Non-newtonian laminar resistance parameter $k$.'
+/
+NOM = 'DENSITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN FLUID DENSITY'
+TYPE = REAL
+INDEX = 89
+TAILLE = 1
+DEFAUT = 1600.
+DEFAUT1 = 1600.
+MNEMO = 'NN\_RHO'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Densite du fluide non-newtonien, correspond a la densite des
+sediments si le modele pseudo biphasique est actif [kg/m$^3$].'
+AIDE1 =
+'Non-newtonian fluid density, correspond to the sediment density
+if the pseudo-biphasic model is activated [kg/m$^3$].'
+/
+NOM = 'MODELE NON-NEWTONIEN PSEUDO DIPHASIQUE'
+NOM1 = 'NON-NEWTONIAN PSEUDO-BIPHASIC MODEL'
+TYPE = LOGICAL
+INDEX = 62
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'NN\_BIPHASIC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Modele pseudo-diphasique avec densite variable.'
+AIDE1 =
+'Non-newtonian pseudo biphasic model with variable density.'
+/
+NOM = 'INDICE POUR LE MODELE DE HERSCHEL-BULKLEY'
+NOM1 = 'HERSCHEL-BULKLEY POWER-LAW INDEX'
+TYPE = REAL
+INDEX = 90
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'NN\_N'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Indice de la puissance $n$ dans le modele de Herschel-Bulkley.'
+AIDE1 =
+'Herschel-Bulkley power law index $n$.'
 /
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.2-METEOROLOGY

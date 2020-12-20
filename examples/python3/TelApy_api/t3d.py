@@ -10,6 +10,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
+
 from telapy.api.t3d import Telemac3d
 from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
@@ -76,6 +77,7 @@ def main(recompile=True):
 
     chdir(vnv_working_dir)
 
+    # Creation of the instance Telemac3d
     study = Telemac3d('t3d_gouttedo.cas', user_fortran='user_fortran',
                       comm=comm, stdout=0, recompile=recompile)
 
