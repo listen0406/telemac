@@ -484,6 +484,7 @@
       ALLOCATE(TRAC0(MAXTRA))
       ALLOCATE(NAMETRAC(MAXTRA))
       ALLOCATE(DIFNU(MAXTRA))
+      ALLOCATE(MVIST(MAXTRA))
 !
 !     INITIALISING
 !
@@ -511,6 +512,7 @@
       ENDDO
       DO ITRAC=1,MAXTRA
         DIFNU(ITRAC)=1.D-6
+        MVIST(ITRAC)=1
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -2807,6 +2809,15 @@
           ENDIF
         ENDIF
       ENDIF
+!
+!     FINITE VOLUME DIFFUSION
+!
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+          MVIST(ITRAC) = MOTINT(ADRESS(1,46)+ITRAC-1)
+        ENDDO
+      ENDIF
+      MVISUV = MOTINT(ADRESS(1,12))
 !
 !     ADDING VALUES FOR SEDIMENTS AFTER TRACERS IN OPTADV_TR
 !

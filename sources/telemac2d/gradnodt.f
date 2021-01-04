@@ -3,7 +3,7 @@
 !                   *******************
 !
      &(NS,NT,NU,AIRT,AIRS,H,T,DPX,DPY,DJX,DJY,
-     & DX,DY,DIFT,CVIST,CE,DTT,MESH)
+     & DX,DY,DIFT,CVIST,CE,DTT,MESH,MVIST,VNOCL,ELTSEG,NUBO,IFABOR)
 !
 !!***********************************************************************
 ! TELEMAC2D   V6P3                                   21/07/2013
@@ -46,6 +46,7 @@
 !| DTT            |-->| TRACER TIME STEP
 !| DX,DY          |<--| GRADIENTS AT NODES
 !| H              |-->| WATER DEPTH
+!| MVIST          |-->| MODEL FOR TRACER DIFFUSION
 !| NS             |-->| TOTAL NUMER OF NODES IN THE MESH
 !| NT             |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
 !| NU             |-->| NUMBERING OF NODES IN THE TRIANGLE
@@ -54,28 +55,36 @@
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT
+      USE DECLARATIONS_TELEMAC2D, ONLY:NSEG,X,Y
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY: OV
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,NT
+      INTEGER, INTENT(IN)             :: NS,NT,MVIST
       INTEGER, INTENT(IN)             :: NU(NT,3)
       LOGICAL, INTENT(IN)             :: DIFT
+      INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      INTEGER, INTENT(IN)             :: IFABOR(NT,3)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NT),DPY(3,NT)
       DOUBLE PRECISION, INTENT(IN)    :: AIRT(NT),AIRS(NS),H(NS),T(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(NT),DJY(NT),DX(NS),DY(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NS)
       DOUBLE PRECISION, INTENT(IN)    :: DTT,CVIST
+      DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3
+      LOGICAL YESNO(NSEG)
+      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TEMPOR,TIERS
+      DOUBLE PRECISION RNN,DIST,DEMI
 !
       TIERS = 1.0D0/3.0D0
+      DEMI = 0.5D0
 !-----------------------------------------------------------------------
 !
 !     INITIALISES THE HERMITIAN NODAL GRADIENTS
@@ -126,23 +135,64 @@
 !   DIFFUSION TERM
 !
       IF(DIFT.AND.CVIST.NE.0.) THEN
-        DO JT=1,NT
+        IF(MVIST.EQ.1) THEN
+          DO JT=1,NT
 !
-          NUBO1 = NU(JT,1)
-          NUBO2 = NU(JT,2)
-          NUBO3 = NU(JT,3)
+            NUBO1 = NU(JT,1)
+            NUBO2 = NU(JT,2)
+            NUBO3 = NU(JT,3)
 !
-          AIRJ =  AIRT(JT)
-          HTT  = H(NUBO1)+H(NUBO2)+H(NUBO3)
-          AUX  =  CVIST*DTT*AIRJ*HTT/3.
+            AIRJ =  AIRT(JT)
+            HTT  = H(NUBO1)+H(NUBO2)+H(NUBO3)
+            AUX  =  CVIST*DTT*AIRJ*HTT/3.
 !
-          CE(NUBO1)       = CE(NUBO1) -AUX*
-     &    (DJX(JT)*DPX(1,JT)+DJY(JT)*DPY(1,JT))
-          CE(NUBO2)       = CE(NUBO2) -AUX*
-     &    (DJX(JT)*DPX(2,JT)+DJY(JT)*DPY(2,JT))
-          CE(NUBO3)       = CE(NUBO3) -AUX*
-     &    (DJX(JT)*DPX(3,JT)+DJY(JT)*DPY(3,JT))
-        ENDDO
+            CE(NUBO1)       = CE(NUBO1) -AUX*
+     &      (DJX(JT)*DPX(1,JT)+DJY(JT)*DPY(1,JT))
+            CE(NUBO2)       = CE(NUBO2) -AUX*
+     &      (DJX(JT)*DPX(2,JT)+DJY(JT)*DPY(2,JT))
+            CE(NUBO3)       = CE(NUBO3) -AUX*
+     &      (DJX(JT)*DPX(3,JT)+DJY(JT)*DPY(3,JT))
+          ENDDO
+        ELSEIF(MVIST.EQ.2) THEN
+          DO NSG=1,NSEG
+            YESNO(NSG)=.FALSE.
+          ENDDO
+          DO IEL=1,NT
+            DO I = 1,3
+              IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+                NSG = ELTSEG(IEL,I)
+                YESNO(NSG) = .TRUE.
+!
+!               RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!               WITH RESPECT TO THE NORMAL
+                NUBO1 = NUBO(1,NSG)
+                NUBO2 = NUBO(2,NSG)
+                RNN = VNOCL(3,NSG)
+!
+                DIST = SQRT((X(NUBO2)-X(NUBO1))**2) +
+     &                 SQRT((Y(NUBO2)-Y(NUBO1))**2)
+                AUX = CVIST*RNN/DIST
+!
+                IF(NCSIZE.GT.1)THEN
+                  IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
+                    AUX = DEMI*AUX
+                  ENDIF
+                ENDIF
+!
+                CE(NUBO1) = CE(NUBO1) +
+     &                      AUX*(H(NUBO2)*T(NUBO2)-H(NUBO1)*T(NUBO1))
+                CE(NUBO2) = CE(NUBO2) +
+     &                      AUX*(H(NUBO1)*T(NUBO1)-H(NUBO2)*T(NUBO2))
+              ENDIF
+            ENDDO
+          ENDDO
+        ELSE
+          WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIST
+          WRITE(LU,*)'NOT IMPLEMENTED'
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
 !
 !       FOR PARALLELILSM
         IF(NCSIZE.GT.1)THEN

@@ -42,7 +42,8 @@
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
      &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
-     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP
+     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP,
+     &                                 MVIST
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL
       USE INTERFACE_PARALLEL, ONLY : P_SUM
 !
@@ -126,7 +127,8 @@
 !     COMPUTES THE DIFFUSION TERM
       IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
      &MESH%SURFAC%R,V2DPAR%R,H%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
-     & DXT,DYT,DIFT,DIFNU(ITRAC),FLUXT%ADR(ITRAC)%P%R,DT,MESH)
+     &DXT,DYT,DIFT,DIFNU(ITRAC),FLUXT%ADR(ITRAC)%P%R,DT,MESH,
+     &MVIST(ITRAC),MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,MESH%IFABOR%I)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER

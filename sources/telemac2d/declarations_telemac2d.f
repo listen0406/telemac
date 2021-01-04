@@ -1407,6 +1407,14 @@
 !
       INTEGER NONNEWTMODEL,OPTBGHM
 !
+!     DIFFUSION OF VELOCITIES IN FINITE VOLUME
+!
+      INTEGER MVISUV
+!
+!     DIFFUSION OF TRACERS IN FINITE VOLUME
+!
+      INTEGER, ALLOCATABLE :: MVIST(:)
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

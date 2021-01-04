@@ -24,48 +24,57 @@ class VnvStudy(AbstractVnvStudy):
         """
         casname='t2d_diffusion_FV.cas'
 
+#        #======================================================================
+#        # KIN1 run
+#        cas = TelemacCas(casname, get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 1)
+#        self.add_study('kin1_seq', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('kin1_par', 'telemac2d', casname, cas=cas)
+#        del cas
+#
+#        #======================================================================
+#        # HLLC run
+#        cas = TelemacCas(casname, get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 5)
+#        self.add_study('hllc1_seq', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('hllc1_par', 'telemac2d', casname, cas=cas)
+#        del cas
+#
+#        #======================================================================
+#        # KIN2 MINMOD limitor run
+#        cas = TelemacCas(casname, get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 1)
+#        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+#        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+#        cas.set('FLUX LIMITOR FOR TRACERS', 1)
+#        self.add_study('kin2-mm_seq', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('kin2-mm_par', 'telemac2d', casname, cas=cas)
+#        del cas
+#
+#        #======================================================================
+#        # HLLC MC limitor run
+#        cas = TelemacCas(casname, get_dico('telemac2d'))
+#        cas.set('FINITE VOLUME SCHEME', 5)
+#        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
+#        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
+#        cas.set('FLUX LIMITOR FOR TRACERS', 3)
+#        self.add_study('hllc2-mc_seq', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('hllc2-mc_par', 'telemac2d', casname, cas=cas)
+#        del cas
+
         #======================================================================
-        # KIN1 run
+        # Two point flux run
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
-        self.add_study('kin1_seq', 'telemac2d', casname, cas=cas)
+        cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', 2)
+        self.add_study('tpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin1_par', 'telemac2d', casname, cas=cas)
+        self.add_study('tpf_par', 'telemac2d', casname, cas=cas)
         del cas
-
-        #======================================================================
-        # HLLC run
-        cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 5)
-        self.add_study('hllc1_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc1_par', 'telemac2d', casname, cas=cas)
-        del cas
-
-        #======================================================================
-        # KIN2 MINMOD limitor run
-        cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 1)
-        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
-        cas.set('FLUX LIMITOR FOR TRACERS', 1)
-        self.add_study('kin2-mm_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin2-mm_par', 'telemac2d', casname, cas=cas)
-        del cas
-
-        #======================================================================
-        # HLLC MC limitor run
-        cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 5)
-        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        cas.set('FINITE VOLUME SCHEME TIME ORDER', 1)
-        cas.set('FLUX LIMITOR FOR TRACERS', 3)
-        self.add_study('hllc2-mc_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc2-mc_par', 'telemac2d', casname, cas=cas)
-        del cas
-
 
     def _check_results(self):
         """
@@ -87,8 +96,8 @@ class VnvStudy(AbstractVnvStudy):
         #
         # Load all results as a list:
         res_list, res_labels = self.get_study_res(module='T2D', whitelist=['seq'])
-        geom, _ = self.get_study_res('hllc1_seq:T2DGEO', load_bnd=True)
-        res,  _ = self.get_study_res('hllc1_seq:T2DRES')
+        geom, _ = self.get_study_res('kin1_seq:T2DGEO', load_bnd=True)
+        res,  _ = self.get_study_res('kin1_seq:T2DRES')
 
         #======================================================================
         # DESCRIPTION PLOTS:

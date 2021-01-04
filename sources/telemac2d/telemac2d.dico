@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-11,13-45,47-64,66-108,110-119 OUT OF 115
+/ INTEGER INDEX USED: 1-64,66-108,110-119 OUT OF 115
 / REAL INDEX USED: 1-90 OUT OF  90
 / LOGICAL INDEX USED: 1-62 OUT OF  62
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
@@ -6395,6 +6395,58 @@ sont imprimees.'
 AIDE1 =
 'If yes, informations about solver of Spalart-Allmaras model
 are printed to the listing.'
+/
+NOM = 'MODELE VOLUMES FINIS POUR LA DIFFUSION DES VITESSES'
+NOM1 = 'FINITE VOLUME MODEL FOR VELOCITY DIFFUSION'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVISUV'
+RUBRIQUE =
+'TURBULENCE';'';''
+RUBRIQUE1 =
+'TURBULENCE';'';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis:
+\begin{itemize}
+\item 1: element par element,
+\item 2: flux a deux points.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: edge based,
+\item 2: two points flux.
+\end{itemize}'
+/
+NOM = 'MODELE VOLUMES FINIS POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'FINITE VOLUME MODEL FOR TRACER DIFFUSION'
+TYPE = INTEGER
+INDEX = 46
+TAILLE = 2
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVIST'
+RUBRIQUE =
+'TURBULENCE';'';''
+RUBRIQUE1 =
+'TURBULENCE';'';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis:
+\begin{itemize}
+\item 1: element par element,
+\item 2: flux a deux points.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: edge based,
+\item 2: two points flux.
+\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.1-SOLVER INFO

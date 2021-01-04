@@ -2,7 +2,7 @@
                     SUBROUTINE GRADNOD
 !                   ******************
 !
-     &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY,IVIS,CE)
+     &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY,IVIS,CE,VNOCL,ELTSEG,NUBO,IFABOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -47,7 +47,7 @@
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 PROPNU,EPS_FV
+     &                                 PROPNU,EPS_FV,MVISUV,NSEG,X,Y
       USE INTERFACE_TELEMAC2D, EX_GRADNOD => GRADNOD
       IMPLICIT NONE
 !
@@ -55,19 +55,26 @@
 !
       INTEGER, INTENT(IN)             :: IVIS
       INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NELEM),DJY(3,NELEM)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
+      DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR
+      LOGICAL YESNO(NSEG)
+      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR,IEL,I,NSG
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR
+      DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       TIERS = 1.0D0/3.0D0
+      DEMI = 0.5D0
 !
 !-----------------------------------------------------------------------
 !
@@ -178,32 +185,80 @@
       CALL OV('X=0     ' ,X=CE(:,2), DIM1=NPOIN)
       CALL OV('X=0     ' ,X=CE(:,3), DIM1=NPOIN)
 !
-      DO JT=1,NELEM
+      IF(MVISUV.EQ.1) THEN
+        DO JT=1,NELEM
 !
-        NUBO1 = IKLE(JT,1)
-        NUBO2 = IKLE(JT,2)
-        NUBO3 = IKLE(JT,3)
+          NUBO1 = IKLE(JT,1)
+          NUBO2 = IKLE(JT,2)
+          NUBO3 = IKLE(JT,3)
 !
-        AIRJ=   MESH%SURFAC%R(JT)
-        HTT = UA(1,NUBO1)+UA(1,NUBO2)+UA(1,NUBO3)
-        AUX = PROPNU*AIRJ*HTT/3.D0
+          AIRJ=   MESH%SURFAC%R(JT)
+          HTT = UA(1,NUBO1)+UA(1,NUBO2)+UA(1,NUBO3)
+          AUX = PROPNU*AIRJ*HTT/3.D0
 !
-!  COMPUTES THE VELOCITY DIFFUSION TERMS
+!  COM  PUTES THE VELOCITY DIFFUSION TERMS
 !
-        CE(NUBO1,2)       = CE(NUBO1,2) -AUX*
-     &  (DJX(2,JT)*DPX(1,JT)+DJY(2,JT)*DPY(1,JT))
-        CE(NUBO2,2)       = CE(NUBO2,2) -AUX*
-     &  (DJX(2,JT)*DPX(2,JT)+DJY(2,JT)*DPY(2,JT))
-        CE(NUBO3,2)       = CE(NUBO3,2) -AUX*
-     &  (DJX(2,JT)*DPX(3,JT)+DJY(2,JT)*DPY(3,JT))
+          CE(NUBO1,2)       = CE(NUBO1,2) -AUX*
+     &    (DJX(2,JT)*DPX(1,JT)+DJY(2,JT)*DPY(1,JT))
+          CE(NUBO2,2)       = CE(NUBO2,2) -AUX*
+     &    (DJX(2,JT)*DPX(2,JT)+DJY(2,JT)*DPY(2,JT))
+          CE(NUBO3,2)       = CE(NUBO3,2) -AUX*
+     &    (DJX(2,JT)*DPX(3,JT)+DJY(2,JT)*DPY(3,JT))
 !
-        CE(NUBO1,3)       = CE(NUBO1,3) -AUX*
-     &  (DJX(3,JT)*DPX(1,JT)+DJY(3,JT)*DPY(1,JT))
-        CE(NUBO2,3)       = CE(NUBO2,3) -AUX*
-     &  (DJX(3,JT)*DPX(2,JT)+DJY(3,JT)*DPY(2,JT))
-        CE(NUBO3,3)       = CE(NUBO3,3) -AUX*
-     &  (DJX(3,JT)*DPX(3,JT)+DJY(3,JT)*DPY(3,JT))
-      ENDDO
+          CE(NUBO1,3)       = CE(NUBO1,3) -AUX*
+     &    (DJX(3,JT)*DPX(1,JT)+DJY(3,JT)*DPY(1,JT))
+          CE(NUBO2,3)       = CE(NUBO2,3) -AUX*
+     &    (DJX(3,JT)*DPX(2,JT)+DJY(3,JT)*DPY(2,JT))
+          CE(NUBO3,3)       = CE(NUBO3,3) -AUX*
+     &    (DJX(3,JT)*DPX(3,JT)+DJY(3,JT)*DPY(3,JT))
+        ENDDO
+      ELSEIF(MVISUV.EQ.2) THEN
+        DO NSG=1,NSEG
+          YESNO(NSG)=.FALSE.
+        ENDDO
+        DO IEL=1,NELEM
+          DO I = 1,3
+            IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+              NSG = ELTSEG(IEL,I)
+              YESNO(NSG) = .TRUE.
+!
+!             RECUPERATE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!             WITH RESPECT TO THE NORMAL
+              NUBO1 = NUBO(1,NSG)
+              NUBO2 = NUBO(2,NSG)
+              PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
+     &                   (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+              IF(PROD_SCAL.LT.0.D0)THEN
+                NUBO1 = NUBO(2,NSG)
+                NUBO2 = NUBO(1,NSG)
+              ENDIF
+              RNN = VNOCL(3,NSG)
+!
+              DIST = SQRT((X(NUBO2)-X(NUBO1))**2) +
+     &               SQRT((Y(NUBO2)-Y(NUBO1))**2)
+              AUX = PROPNU*RNN/DIST
+!
+              IF(NCSIZE.GT.1)THEN
+                IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
+                  AUX = DEMI*AUX
+                ENDIF
+              ENDIF
+!
+              CE(NUBO1,2) = CE(NUBO1,2) + AUX*(UA(2,NUBO2)-UA(2,NUBO1))
+              CE(NUBO2,2) = CE(NUBO2,2) + AUX*(UA(2,NUBO1)-UA(2,NUBO2))
+!
+              CE(NUBO1,3) = CE(NUBO1,3) + AUX*(UA(3,NUBO2)-UA(3,NUBO1))
+              CE(NUBO2,3) = CE(NUBO2,3) + AUX*(UA(3,NUBO1)-UA(3,NUBO2))
+            ENDIF
+          ENDDO
+        ENDDO
+      ELSE
+        WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVISUV
+        WRITE(LU,*)'NOT IMPLEMENTED'
+        CALL PLANTE(1)
+        STOP
+!
+      ENDIF
 !     FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN                 ! NPON,NPLAN,ICOM,IAN
         CALL PARCOM2(CE(:,1),CE(:,2),CE(:,3),NPOIN,1,2,3,MESH )
