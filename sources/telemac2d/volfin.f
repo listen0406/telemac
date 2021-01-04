@@ -215,9 +215,9 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG%I,CORR_I,
-     &             CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &             CORR_VR,CORR_ZL,CORR_ZR)
+      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG%I,
+     &             CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
+     &             CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
         CALL INIT_TRAC(T,HTN,SMTR,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,
@@ -226,10 +226,15 @@
 !
       CALL CALDT(DT,DTN,LEO)
 !
+      IF((SORDER.EQ.2).OR.(IVIS.EQ.1)) THEN
+        CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,
+     &               FLUX)
+      ENDIF
+!
       IF(SORDER.EQ.2) THEN
         CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
-     &                    FLUX,DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
-     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,IVIS,
+     &                    DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
      &                    MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
      &                    MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
      &                    LIMPRO%I,HC%R)

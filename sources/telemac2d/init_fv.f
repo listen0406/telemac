@@ -2,7 +2,7 @@
                         SUBROUTINE INIT_FV
 !                       ******************
 !
-     & (GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
+     & (GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
      &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
@@ -22,6 +22,7 @@
 !>@param  [in,out]  CORR_VR   SECOND ORDER CORRECTION FOR RIGHT Y-VEL
 !>@param  [in,out]  CORR_ZL   SECOND ORDER CORRECTION FOR LEFT BOTTOM
 !>@param  [in,out]  CORR_ZR   SECOND ORDER CORRECTION FOR RIGHT BOTTOM
+!>@param  [in,out]  FLUX      FLUX INCREMENT AT INTERFACES
 !>@param  [in,out]  FLUX_OLD  FLUX AT TN
 !>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in,out]  ICIN      WHICH SCHEME
@@ -44,6 +45,7 @@
       INTEGER, INTENT(INOUT) :: ICIN,IVIS,NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_I
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_J
@@ -108,6 +110,16 @@
           FLUX_OLD(I,3) = 0.0D0
         ENDDO
       ENDIF
+!
+!     ==================================================================
+!     INITIALIZE FLUX
+!     ==================================================================
+!
+      DO I=1,NPOIN
+        FLUX(I,1) = 0.0D0
+        FLUX(I,2) = 0.0D0
+        FLUX(I,3) = 0.0D0
+      ENDDO
 !
 !     ==================================================================
 !     LISTING FOR 1ST TIME STEP
