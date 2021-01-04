@@ -1,47 +1,46 @@
 Subroutine compute_suspension (  &
 
-  CVase          ,  & ! Concentration des vases en suspension
-  CSable         ,  & ! Concentration des sables en suspension
-  QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
-  QSableCouche   ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-  QVase          ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
-  QSable         ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
-  QApportVase    ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
-  QApportSable   ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
-  TauH           ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
-  TauHMoy        ,  & ! Contrainte hydraulique moyenne dans la section
-  TauHMax        ,  & ! Contrainte hydraulique maximale dans la section
-  TauE           ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
-  TauEMoy        ,  & ! Contrainte hydraulique effective moyenne ds section
-  TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
-  Ceq            ,  & ! Concentration d'equilibre des sables locale
-  CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-  DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-  ProfilCourlis  ,  & ! Profils sedimentaires
-  CL_Vase        ,  & ! CL amont de la concentration en Vase
-  CL_Sable       ,  & ! CL amont de la concentration en Sable
-  ApportVase     ,  & ! Apports en vase
-  ApportSable    ,  & ! Apports en sable
-  Apport         ,  & ! Apports hydrauliques
-  LoiHydrau      ,  & ! Lois hydrauliques
-  LoiConc        ,  & ! Lois de concentration
-  TempsCourlis   ,  & ! Temps du calcul
-  DtCourlis      ,  & ! Pas de temps
-  Zsurf1         ,  & ! Cote de la surface libre a t+dt
-  Sm0            ,  & ! Surface mouillee a t
-  Sm1            ,  & ! Surface mouillee a t+dt
-  Vit1           ,  & ! Vitesse moyenne par section a t+dt
-  Pm1            ,  & ! Perimetre mouille a t+dt
-  CnuxV          ,  & ! Coefficient de diffusion vases
-  CnuxS          ,  & ! Coefficient de diffusion Sables
-  ConsConv       ,  & ! Parametres pour les schema de convection
-  CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
-  LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-  LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-  LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-  CalcSable      ,  & ! choix du calcul avec sable
-  Erreur    )
-
+    CVase          ,  & ! Concentration des vases en suspension
+    CSable         ,  & ! Concentration des sables en suspension
+    QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+    QSableCouche   ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+    QVase          ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+    QSable         ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+    QApportVase    ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
+    QApportSable   ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
+    TauH           ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
+    TauHMoy        ,  & ! Contrainte hydraulique moyenne dans la section
+    TauHMax        ,  & ! Contrainte hydraulique maximale dans la section
+    TauE           ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
+    TauEMoy        ,  & ! Contrainte hydraulique effective moyenne ds section
+    TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
+    Ceq            ,  & ! Concentration d'equilibre des sables locale
+    CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
+    DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+    ProfilCourlis  ,  & ! Profils sedimentaires
+    CL_Vase        ,  & ! CL amont de la concentration en Vase
+    CL_Sable       ,  & ! CL amont de la concentration en Sable
+    ApportVase     ,  & ! Apports en vase
+    ApportSable    ,  & ! Apports en sable
+    Apport         ,  & ! Apports hydrauliques
+    LoiHydrau      ,  & ! Lois hydrauliques
+    LoiConc        ,  & ! Lois de concentration
+    TempsCourlis   ,  & ! Temps du calcul
+    DtCourlis      ,  & ! Pas de temps
+    Zsurf1         ,  & ! Cote de la surface libre a t+dt
+    Sm0            ,  & ! Surface mouillee a t
+    Sm1            ,  & ! Surface mouillee a t+dt
+    Vit1           ,  & ! Vitesse moyenne par section a t+dt
+    Pm1            ,  & ! Perimetre mouille a t+dt
+    CnuxV          ,  & ! Coefficient de diffusion vases
+    CnuxS          ,  & ! Coefficient de diffusion Sables
+    ConsConv       ,  & ! Parametres pour les schema de convection
+    CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
+    LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+    LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+    LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
+    CalcSable      ,  & ! choix du calcul avec sable
+    Erreur         )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER - M. Jodeau
@@ -52,15 +51,39 @@ Subroutine compute_suspension (  &
 !=========================================================================
 !
 !  Fonction : Calcule les termes sources  et resout l'equation de
-!  --------   transport (convection - diffusion) des sediments dans l'eau
+!  --------    transport (convection - diffusion) des sediments dans l'eau
+!
+!   * Pour les vases
+!    Contrainte sur le fond : TauH = rho.g.h.v^2 / (Kp^2 . Rh^4/3)
+!
+!    Flux d'érosion (formule de Parthéniades) :
+!      QErosion = M.(TauH / TauCE -1) pour TauH > TauCE
+!
+!    Flux de dépôt (formule de Krone) :
+!      QDépôt = Wc.CVase.(1 - TauH / TauCD) pour TauH < TauCD
+!
+!  * Pour les vases
+!    Contrainte sur le fond : TauE = rho.g.v^2 / (Ktot^2 . Rh^1/3)
+!
+!    Concentration d'équilibre (loi d'Engelund Hansen) :
+!      Qv = 0,05.(D50/g/1,6)^1/2 .Ktot^2 .Rh^1/3 / (g.rho) .TauE^5/2
+!          / ((rho_s - rho).g.D50)^3/2
+!      Ceq = rho_s . Qv . largeur du lit / Q
+!
+!    Flux d'érosion :
+!      QErosion = Wc .(Ceq - CSable) pour CSable < Ceq
+!
+!    Flux de dépôt :
+!      QDépôt = Wc .(CSable - Ceq) pour CSable > Ceq
+!
 !
 !  Sous-programme appelant : Courlis
 !  -----------------------
 !
 !  Sous-programme appele : CalcApport
-!  --------------------- Convec
-!          Sedimento
-!          Diffu
+!  ---------------------   Convec
+!                          Sedimento
+!                          Diffu
 !
 !=========================================================================
 
@@ -85,7 +108,6 @@ use M_Convec_I
 use M_Sedimento_I
 use M_Diffu_I
 
-
 !=========================================================================
 ! DECLARATIONS
 !=========================================================================
@@ -108,15 +130,20 @@ use M_Diffu_I
 
 ! Variables de sortie
   type(PROFIL_COURLIS_T)   , dimension(:)  , intent(inout) :: ProfilCourlis
-  type(CL_COURLIS_T)       , intent(inout)                 :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportVase, ApportSable
+  type(CL_COURLIS_T)                       , intent(inout) :: CL_Vase, CL_Sable
+  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportVase
+  type(SOURCE_TRACER_T)    , dimension(:)  , intent(inout) :: ApportSable
   type(APPORT_T)           , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)             , dimension(:)  , intent(inout) :: CVase, CSable
-  real(DOUBLE)             , dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
+  real(DOUBLE)             , dimension(:,:), intent(inout) :: QVaseCouche
+  real(DOUBLE)             , dimension(:,:), intent(inout) :: QSableCouche
   real(DOUBLE)             , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportVase, QApportSable
+  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportVase
+  real(DOUBLE)             , dimension(:)  , intent(  out) :: QApportSable
   real(DOUBLE)             , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
-  real(DOUBLE)             , dimension(:)  , intent(  out) :: TauHMoy, TauHMax, TauEMoy, TauEMax, CeqMoy
+  real(DOUBLE)             , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
+  real(DOUBLE)             , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
+  real(DOUBLE)             , dimension(:)  , intent(  out) :: CeqMoy
   real(DOUBLE)             , dimension(:,:), intent(inout) :: DeltaH
   type(CONSTANTES_TRACER_T), intent(inout)                 :: ConsConv
   real(DOUBLE)             , dimension(:)  , intent(inout) :: Vit1
@@ -136,7 +163,7 @@ use M_Diffu_I
 
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
   arbredappel_old    = trim(Erreur%arbredappel)
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>DansLo'
 
@@ -198,7 +225,7 @@ use M_Diffu_I
     LoiConc           ,  & ! Lois de concentration
     TempsCourlis      ,  & ! Temps
     ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
-    Erreur      )    ! Erreur
+    Erreur            )    ! Erreur
 
   If (Erreur%Numero /= 0) Then
     return
@@ -210,7 +237,7 @@ use M_Diffu_I
 
 ! Convection de la concentration en vase
 
-  call Convec    (  &
+  call Convec    (       &
     TV2               ,  & ! Grandeur convectee (Sm.Conc) a t+dt
     ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
     CVase             ,  & ! Concentration en suspension a t
@@ -220,7 +247,7 @@ use M_Diffu_I
     Vit1              ,  & ! Vitesse a t+dt
     DtCourlis         ,  & ! Pas de temps
     ConsConv          ,  & ! donnees schema de convection
-    Erreur      )    ! Erreur
+    Erreur            )    ! Erreur
 
   If (Erreur%Numero /= 0) Then
     return
@@ -239,7 +266,7 @@ if (CalcSable) then
     Vit1              ,  & ! Vitesse a t+dt
     DtCourlis         ,  & ! Pas de temps
     ConsConv          ,  & ! donnees schema de convection
-    Erreur       )         ! Erreur
+    Erreur            )    ! Erreur
 endif
 
   If (Erreur%Numero /= 0) Then
@@ -291,8 +318,6 @@ endif
     return
   Endif
 
-
-
 ! Calcul des flux lineaires
 ! -------------------------
   Do i = 1, NbProfil
@@ -321,7 +346,7 @@ endif
     ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul
     DtCourlis         ,  & ! Pas de temps
     CnuxV             ,  & ! Coefficient de diffusion
-    Erreur      )
+    Erreur            )
 
   If (Erreur%Numero /= 0) Then
     return
@@ -329,16 +354,16 @@ endif
 
 ! Diffusion de la concentration en sable
   if (CalcSable) then
-    call Diffu    (          &
-        CSable            ,  & ! Concentration a t+Dt
-        TS2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
-        QSable            ,  & ! Flux lineaire de MES (kg/s/m)
-        Sm1               ,  & ! Surface mouillee a t+DT
-        Vit1              ,  & ! Vitesse a t+dt
-        ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul
-        DtCourlis         ,  & ! Pas de temps
-        CnuxS             ,  & ! Coefficient de diffusion
-        Erreur     )
+    call Diffu    (        &
+      CSable            ,  & ! Concentration a t+Dt
+      TS2               ,  & ! Grandeur convectee (Sm.C) a t+Dt
+      QSable            ,  & ! Flux lineaire de MES (kg/s/m)
+      Sm1               ,  & ! Surface mouillee a t+DT
+      Vit1              ,  & ! Vitesse a t+dt
+      ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul
+      DtCourlis         ,  & ! Pas de temps
+      CnuxS             ,  & ! Coefficient de diffusion
+      Erreur            )
   endif
 
   If (Erreur%Numero /= 0) Then

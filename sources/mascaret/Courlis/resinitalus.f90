@@ -6,7 +6,6 @@ Subroutine ResIniTalus  (  &
   Resini           ,  & ! Resistance initiale des blocs au mouvement
   Erreur        )
 
-
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
 !
@@ -36,8 +35,7 @@ use M_TALUS_T              ! Definition du type TALUS_T
 
 use M_ERREUR_T             ! Type ERREUR_T
 use M_MESSAGE_C            ! Messages d'erreur
-use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
-
+use M_TRAITER_ERREUR_I     ! Traitement de l'erreur
 
 !=========================================================================
 ! DECLARATIONS
@@ -82,7 +80,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
   If (Talus%Modele /= MODELE_TALUS_GLISSEMENT) return
 
 !=========================================================================
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>ResIniTalus'
 

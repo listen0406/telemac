@@ -1,11 +1,11 @@
 Subroutine LimiteDepot (  &
 
-  LimiteDepotG       ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-  LimiteDepotD       ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-  Zsurf              ,  & ! Cote de la surface libre
-  ProfilCourlis      ,  & ! Profils sedimentaires
-  NbProfils          ,  & ! Nombre de profils
-  Erreur         )
+  LimiteDepotG       , & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+  LimiteDepotD       , & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+  Zsurf              , & ! Cote de la surface libre
+  ProfilCourlis      , & ! Profils sedimentaires
+  NbProfils          , & ! Nombre de profils
+  Erreur             )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
@@ -25,13 +25,12 @@ Subroutine LimiteDepot (  &
 !  ---------------------
 !=========================================================================
 
-
 use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
 use M_PROFIL_COURLIS_T    ! Definition du type PROFIL_COURLIS
 
 use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
-use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
+use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
 !=========================================================================
 ! DECLARATIONS
@@ -61,7 +60,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 !=========================================================================
 ! Initialisations
 !=========================================================================
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LimiteDepot'
 
@@ -73,11 +72,13 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
     LimiteDepotG(i) = 1
     LimiteDepotD(i) = ProfilCourlis(i)%NbPoint
   Do j = 1, ProfilCourlis(i)%NbPoint - 1
-    If ((ProfilCourlis(i)%Z(1,j) < Zsurf(i)) .and. (ProfilCourlis(i)%Z(1,j+1)) >= Zsurf(i)) Then
+    If ((ProfilCourlis(i)%Z(1,j) < Zsurf(i)) .and. &
+       (ProfilCourlis(i)%Z(1,j+1)) >= Zsurf(i)) Then
       !mjcor LimiteDepotD = j
       LimiteDepotD(i) = j
     Endif
-    If ((ProfilCourlis(i)%Z(1,j) >= Zsurf(i)) .and. (ProfilCourlis(i)%Z(1,j+1)) < Zsurf(i)) Then
+    If ((ProfilCourlis(i)%Z(1,j) >= Zsurf(i)) .and. &
+       (ProfilCourlis(i)%Z(1,j+1)) < Zsurf(i)) Then
       !mjcor LimiteDepotG = j + 1
       LimiteDepotG(i) = j + 1
     Endif

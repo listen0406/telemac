@@ -1,11 +1,12 @@
 Subroutine Bissdl (  &
-     Z    ,  & ! Resultat de la diffusion
-     A    ,  & ! ! Coefficient
-     B    ,  & ! ! de la
-     C    ,  & ! ! matrice de
-     D    ,  & ! ! diffusion
-     Imax ,  & ! Nombre de point des tableaux
-     Erreur   )
+
+    Z      , & ! Resultat de la diffusion
+    A      , & ! ! Coefficient
+    B      , & ! ! de la
+    C      , & ! ! matrice de
+    D      , & ! ! diffusion
+    Imax   , & ! Nombre de point des tableaux
+    Erreur )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER

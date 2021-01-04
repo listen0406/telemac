@@ -1,47 +1,47 @@
 Subroutine compute_bedload       (  &
 
-        CVase           ,  & ! Concentration des vases en suspension
-        CSable          ,  & ! Concentration des sables en suspension
-        QVaseCouche     ,  & ! Flux de depot des vases par couche  (> 0 depot, < 0 erosion)
-        QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-        QVase           ,  & ! Flux de depot des vases  (> 0 depot, < 0 erosion)
-        QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
-        QApportVase     ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
-        QApportSable    ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
-        TauH            ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
-        TauHMoy         ,  & ! Contrainte hydraulique moyenne dans la section
-        TauHMax         ,  & ! Contrainte hydraulique maximale dans la section
-        TauE            ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
-        TauEMoy         ,  & ! Contrainte hydraulique effective moyenne ds section
-        TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
-        Ceq             ,  & ! Concentration d'equilibre des sables locale
-        CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!        DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-        ProfilCourlis   ,  & ! Profils sedimentaires
-        CL_Vase         ,  & ! CL amont de la concentration en Vase
-        CL_Sable        ,  & ! CL amont de la concentration en Sable
-        ApportVase      ,  & ! Apports en vase
-        ApportSable     ,  & ! Apports en sable
-        Apport          ,  & ! Apports hydrauliques
-        LoiHydrau       ,  & ! Lois hydrauliques
-        LoiConc         ,  & ! Lois de concentration
-        TempsCourlis    ,  & ! Temps du calcul
-        TempsInitial    ,  & ! Premier temps
-        DtCourlis       ,  & ! Pas de temps
-        Zsurf1          ,  & ! Cote de la surface libre a t+dt
-        Sm0             ,  & ! Surface mouillee a t
-        Sm1             ,  & ! Surface mouillee a t+dt
-        Vit1            ,  & ! Vitesse moyenne par section a t+dt
-        Pm1             ,  & ! Perimetre mouille a t+dt
-        CnuxV           ,  & ! Coefficient de diffusion vases
-        CnuxS           ,  & ! Coefficient de diffusion Sables
-        ConsConv        ,  & ! Parametres pour les schema de convection
-        CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
-        LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-        LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-        LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-        CalcSable       ,  & ! choix du calcul avec sable
-        Erreur          )
+    CVase           ,  & ! Concentration des vases en suspension
+    CSable          ,  & ! Concentration des sables en suspension
+    QVaseCouche     ,  & ! Flux de depot des vases par couche  (> 0 depot, < 0 erosion)
+    QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+    QVase           ,  & ! Flux de depot des vases  (> 0 depot, < 0 erosion)
+    QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+    QApportVase     ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
+    QApportSable    ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
+    TauH            ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
+    TauHMoy         ,  & ! Contrainte hydraulique moyenne dans la section
+    TauHMax         ,  & ! Contrainte hydraulique maximale dans la section
+    TauE            ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
+    TauEMoy         ,  & ! Contrainte hydraulique effective moyenne ds section
+    TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
+    Ceq             ,  & ! Concentration d'equilibre des sables locale
+    CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
+!    DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+    ProfilCourlis   ,  & ! Profils sedimentaires
+    CL_Vase         ,  & ! CL amont de la concentration en Vase
+    CL_Sable        ,  & ! CL amont de la concentration en Sable
+    ApportVase      ,  & ! Apports en vase
+    ApportSable     ,  & ! Apports en sable
+    Apport          ,  & ! Apports hydrauliques
+    LoiHydrau       ,  & ! Lois hydrauliques
+    LoiConc         ,  & ! Lois de concentration
+    TempsCourlis    ,  & ! Temps du calcul
+    TempsInitial    ,  & ! Premier temps
+    DtCourlis       ,  & ! Pas de temps
+    Zsurf1          ,  & ! Cote de la surface libre a t+dt
+    Sm0             ,  & ! Surface mouillee a t
+    Sm1             ,  & ! Surface mouillee a t+dt
+    Vit1            ,  & ! Vitesse moyenne par section a t+dt
+    Pm1             ,  & ! Perimetre mouille a t+dt
+    CnuxV           ,  & ! Coefficient de diffusion vases
+    CnuxS           ,  & ! Coefficient de diffusion Sables
+    ConsConv        ,  & ! Parametres pour les schema de convection
+    CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
+    LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+    LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+    LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
+    CalcSable       ,  & ! choix du calcul avec sable
+    Erreur          )
 
 
 !*************************************************************************
@@ -108,9 +108,11 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE), intent(in) :: CnuxS
   logical                  :: CalcSable
 
-  real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
+  real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Zsurf1
+  real(DOUBLE)                  , dimension(:)  , intent(in   ) :: Sm0, Sm1, Pm1
   real(DOUBLE)                                  , intent(in   ) :: LimiteSable
-  integer                       , dimension(:)  , intent(in   ) :: LimiteDepotG, LimiteDepotD
+  integer                       , dimension(:)  , intent(in   ) :: LimiteDepotG
+  integer                       , dimension(:)  , intent(in   ) :: LimiteDepotD
   type(COUCHE_T)                , dimension(:)  , intent(in   ) :: CoucheSed
   type(LOI_T)                   , dimension(:)  , intent(in   ) :: LoiHydrau
   type(LOI_CONC_T)              , dimension(:)  , intent(in   ) :: LoiConc
@@ -118,14 +120,19 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 ! Variables de sortie
   type(PROFIL_COURLIS_T)        , dimension(:)  , intent(inout) :: ProfilCourlis
   type(CL_COURLIS_T)                            , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T)         , dimension(:)  , intent(inout) :: ApportVase, ApportSable
+  type(SOURCE_TRACER_T)         , dimension(:)  , intent(inout) :: ApportVase
+  type(SOURCE_TRACER_T)         , dimension(:)  , intent(inout) :: ApportSable
   type(APPORT_T)                , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: CVase, CSable
-  real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
+  real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche
+  real(DOUBLE)                  , dimension(:,:), intent(inout) :: QSableCouche
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportVase, QApportSable
   real(DOUBLE)                  , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
-  real(DOUBLE)                  , dimension(:)  , intent(  out) :: TauHMoy, TauHMax, TauEMoy, TauEMax, CeqMoy
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportVase
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportSable
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: CeqMoy
 !  real(DOUBLE)                  , dimension(:,:), intent(inout) :: DeltaH
   type(CONSTANTES_TRACER_T)                     , intent(inout) :: ConsConv
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: Vit1
@@ -146,7 +153,8 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE)                              :: V2
   real(DOUBLE)                              :: Kp, Kt, d50                              ! parametres sedimentaires de la couche affleurante ! Cf,M,Ps,Tce,W
   real(DOUBLE)                              :: d50m                                     ! diametre de grain moyen
-  real(DOUBLE)                              :: TaH, TauHMa, TauHMo, TaE, TauEMo, TauEMa !, Ce, CeqMo ! variables intermediaires de calcul
+  real(DOUBLE)                              :: TaH, TauHMa, TauHMo !variables intermediaires de calcul
+  real(DOUBLE)                              :: TaE, TauEMo, TauEMa !, Ce, CeqMo ! variables intermediaires de calcul
   real(DOUBLE)                              :: HDepo                                    ! variables intermediaires de calcul (flux, volume, hauteur de depot) !Depo,VolDep
   real(DOUBLE), dimension(:)  , allocatable :: dxj                                      ! pas d'abscisse angulaire du profil
   integer     , dimension(:)  , allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
@@ -243,15 +251,13 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 !=========================================================================
   num_loi = CL_Sable%NumeroLoi
 
-
-  call INTERPOLATION_S                  ( &
-         CL_Sable%Conc                  , &
-         TempsCourlis                   , &
-         ORDRE_INTERPOLATION            , &
-         LoiConc(num_loi)%Temps         , &
-         LoiConc(num_loi)%Conc          , &
-         size(LoiConc(num_loi)%Temps)   , &
-         Erreur                         )
+  call INTERPOLATION_S ( CL_Sable%Conc                , &
+                         TempsCourlis                 , &
+                         ORDRE_INTERPOLATION          , &
+                         LoiConc(num_loi)%Temps       , &
+                         LoiConc(num_loi)%Conc        , &
+                         size(LoiConc(num_loi)%Temps) , &
+                         Erreur                       )
 
 
   If (Erreur%Numero /= 0) Then
@@ -272,7 +278,13 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
     nb_pas = Profil(i)%NbPas
     DZP(i) = Profil(i)%Pas
     !Utilisation de CSUR pour interpoler la largeur au miroir au niveau d'eau actuel
-    B1 = CSUR ( i, ZSurf1(i)-(ProfilCourlis(i)%Zref(1)), DZP, ProfilPlan%B1, nb_pas, Erreur1 )
+    B1 = CSUR ( i                                    , &
+                ZSurf1(i)-(ProfilCourlis(i)%Zref(1)) , &
+                DZP                                  , &
+                ProfilPlan%B1                        , &
+                nb_pas                               , &
+                Erreur1                              )
+
     dxj(i) = 1.D0 / B1 ! inverse de la Largeur au miroir (pour simplifier les formules de transport ??)
 
     ! Allocation de memoire des tableaux locaux
@@ -330,34 +342,34 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
       If (ProfilCourlis(i)%Z(2,j)<ZSurf1(i)) Then
 
-      NPtd = NPtd + 1.D0
+        NPtd = NPtd + 1.D0
 
-      k = Couche(j)
-      If (k /= 0) Then
-        Kp  = CoucheSed(k)%Kp
-        Kt  = CoucheSed(k)%Kt
-        d50 = CoucheSed(k)%D50
-      Else
-        Kp  = CoucheSed(1)%Kp
-        Kt  = CoucheSed(2)%Kt
-        d50 = CoucheSed(2)%D50
-      Endif
+        k = Couche(j)
+        If (k /= 0) Then
+          Kp  = CoucheSed(k)%Kp
+          Kt  = CoucheSed(k)%Kt
+          d50 = CoucheSed(k)%D50
+        Else
+          Kp  = CoucheSed(1)%Kp
+          Kt  = CoucheSed(2)%Kt
+          d50 = CoucheSed(2)%D50
+        Endif
 
-      ! Contrainte de frottement pour les vases
-      TaH = Rho * Gpes  * V2 / (Kp*Kp * Rh13)
-      d50m = d50m + d50
-      ! DEBUT MPM -------------------------------------------------------------------------------
-      ! Contrainte  ADIM pour les GRAVIERS et capacite de transport (MPM)
-      TaE = V2 / (R * Kt*Kt * Rh13 * d50 ) * (Kt/Kp)**(W32)
-      ! FIN MPM -------------------------------------------------------------------------------
+        ! Contrainte de frottement pour les vases
+        TaH = Rho * Gpes  * V2 / (Kp*Kp * Rh13)
+        d50m = d50m + d50
+        ! DEBUT MPM -------------------------------------------------------------
+        ! Contrainte  ADIM pour les GRAVIERS et capacite de transport (MPM)
+        TaE = V2 / (R * Kt*Kt * Rh13 * d50 ) * (Kt/Kp)**(W32)
+        ! FIN MPM ---------------------------------------------------------------
 
-      TauH(j,i) = TaH
-      If (TaH > TauHMa)   TauHMa = TaH
-      TauHMo    = TauHMo + TaH
+        TauH(j,i) = TaH
+        If (TaH > TauHMa)   TauHMa = TaH
+        TauHMo    = TauHMo + TaH
 
-      TauE(j,i) = TaE
-      If (TaE > TauEMa)   TauEMa = TaE
-      TauEMo    = TauEMo + TaE
+        TauE(j,i) = TaE
+        If (TaE > TauEMa)   TauEMa = TaE
+        TauEMo    = TauEMo + TaE
 
       Endif
 
@@ -373,8 +385,8 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
     ! MPM
     if (TauEMoy(i) > 0.047_DOUBLE ) then
-      Qsed(i+1) =  (8_DOUBLE*sqrt( RG*d50m**3_DOUBLE ) &
-                        *(TauEMoy(i)-0.047_DOUBLE)**(3._DOUBLE/2._DOUBLE)) / dxj(i)
+      Qsed(i+1) =  (8_DOUBLE*sqrt( RG*d50m**3_DOUBLE ) * &
+                   (TauEMoy(i)-0.047_DOUBLE)**(3._DOUBLE/2._DOUBLE)) / dxj(i)
     else
       Qsed(i+1) =  w0
     endif
@@ -400,7 +412,7 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
     H1 = Sm1(i-1) * dxj(i-1)
     H2 = Sm1(i  ) * dxj(i)
     Hroe(i) = sqrt( H1*H2 )
-    Uroe(i) = ( sqrt(H1)*Vit1(i-1) + sqrt(H2)*Vit1(i) )/( sqrt(H1) + sqrt(H2) )
+    Uroe(i) = (sqrt(H1)*Vit1(i-1) + sqrt(H2)*Vit1(i)) / (sqrt(H1) + sqrt(H2))
     Fr(i) = Uroe(i) / sqrt(Gpes*Hroe(i))
   Enddo
 
@@ -470,14 +482,18 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
     Else If (HDepo < 0.D0) then ! Cas Erosion
       SedWidth = 0.D0
       Do j = LimiteDepotG(i), LimiteDepotD(i)
-        LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - ProfilCourlis(i)%Z(NbCouche+1,j))
+        LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
+                         ProfilCourlis(i)%Z(NbCouche+1,j))
 
         If (j == 1) Then
-          NodeWidth  = Abs((ProfilCourlis(i)%X(2) - ProfilCourlis(i)%X(1)) / W2)
+          NodeWidth  = Abs((ProfilCourlis(i)%X(2) - &
+                            ProfilCourlis(i)%X(1)) / W2)
         Else If (j == NPt) Then
-          NodeWidth  = Abs((ProfilCourlis(i)%X(NPt) - ProfilCourlis(i)%X(NPt-1)) / W2)
+          NodeWidth  = Abs((ProfilCourlis(i)%X(NPt) - &
+                            ProfilCourlis(i)%X(NPt-1)) / W2)
         Else
-          NodeWidth  = Abs((ProfilCourlis(i)%X(j+1) - ProfilCourlis(i)%X(j-1)) / W2)
+          NodeWidth  = Abs((ProfilCourlis(i)%X(j+1) - &
+                            ProfilCourlis(i)%X(j-1)) / W2)
         Endif
         If(LayerThick > EPS5)Then
           SedWidth = SedWidth + NodeWidth
@@ -494,15 +510,19 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
       Do j = LimiteDepotG(i), LimiteDepotD(i)
 
         If (j == 1) Then
-          NodeWidth  = (ProfilCourlis(i)%X(2) - ProfilCourlis(i)%X(1)) / W2
+          NodeWidth  = (ProfilCourlis(i)%X(2) - &
+                        ProfilCourlis(i)%X(1)) / W2
         Else If (j == NPt) Then
-          NodeWidth  = (ProfilCourlis(i)%X(NPt) - ProfilCourlis(i)%X(NPt-1)) / W2
+          NodeWidth  = (ProfilCourlis(i)%X(NPt) - &
+                        ProfilCourlis(i)%X(NPt-1)) / W2
         Else
-          NodeWidth  = (ProfilCourlis(i)%X(j+1) - ProfilCourlis(i)%X(j-1)) / W2
+          NodeWidth  = (ProfilCourlis(i)%X(j+1) - &
+                        ProfilCourlis(i)%X(j-1)) / W2
         Endif
 
         EroPot = HErosPot * NodeWidth
-        LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - ProfilCourlis(i)%Z(NbCouche+1,j))
+        LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
+                         ProfilCourlis(i)%Z(NbCouche+1,j))
         VolAvail = LayerThick * NodeWidth
 
         If (EroPot > VolAvail)  EroPot = VolAvail ! Erosion limited by layer thickness

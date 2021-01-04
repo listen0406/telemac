@@ -1,32 +1,32 @@
 Subroutine Sedimento (  &
 
-    QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
-    QSableCouche   ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-    TauH           ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
-    TauHMoy        ,  & ! Contrainte hydraulique moyenne dans la section
-    TauHMax        ,  & ! Contrainte hydraulique maximale dans la section
-    TauE           ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
-    TauEMoy        ,  & ! Contrainte hydraulique effective moyenne ds section
-    TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
-    Ceq            ,  & ! Concentration d'equilibre des sables locale
-    CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
-    DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-    ProfilCourlis  ,  & ! Profils sedimentaires
-    NbProfil       ,  & ! Nombre de profils
-    CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
-    NbCouche       ,  & ! Nombre de couches
-    CVase          ,  & ! Concentration des vases en suspension
-    CSable         ,  & ! Concentration des sables en suspension
-    Dt             ,  & ! Pas de temps
-    Zsurf          ,  & ! Cote de la surface libre
-    Vitesse        ,  & ! Vitesse moyenne par section
-    SurfMouil      ,  & ! Surface mouillee
-    PerimMouil     ,  & ! Perimetre mouille
-    LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-    LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-    LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-    CalcSable      ,  & ! choix calcul avec sable
-    Erreur    )
+  QVaseCouche    ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+  QSableCouche   ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+  TauH           ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
+  TauHMoy        ,  & ! Contrainte hydraulique moyenne dans la section
+  TauHMax        ,  & ! Contrainte hydraulique maximale dans la section
+  TauE           ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
+  TauEMoy        ,  & ! Contrainte hydraulique effective moyenne ds section
+  TauEMax        ,  & ! Contrainte hydraulique effective maximale ds section
+  Ceq            ,  & ! Concentration d'equilibre des sables locale
+  CeqMoy         ,  & ! Concentration d'equilibre des sables moyenne dans la section
+  DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+  ProfilCourlis  ,  & ! Profils sedimentaires
+  NbProfil       ,  & ! Nombre de profils
+  CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
+  NbCouche       ,  & ! Nombre de couches
+  CVase          ,  & ! Concentration des vases en suspension
+  CSable         ,  & ! Concentration des sables en suspension
+  Dt             ,  & ! Pas de temps
+  Zsurf          ,  & ! Cote de la surface libre
+  Vitesse        ,  & ! Vitesse moyenne par section
+  SurfMouil      ,  & ! Surface mouillee
+  PerimMouil     ,  & ! Perimetre mouille
+  LimiteDepotG   ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+  LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+  LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
+  CalcSable      ,  & ! choix calcul avec sable
+  Erreur         )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           P. UNG
@@ -58,7 +58,7 @@ use M_COUCHE_T          ! Definition du type COUCHE_T
 
 use M_ERREUR_T          ! Type ERREUR_T
 use M_MESSAGE_C         ! Messages d'erreur
-use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
+use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
 
 !=========================================================================
 ! DECLARATIONS
@@ -75,15 +75,20 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(in   )  :: CVase, CSable
-  real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse, SurfMouil, PerimMouil
+  real(DOUBLE),           dimension(:) , intent(in   )  :: Zsurf, Vitesse
+  real(DOUBLE),           dimension(:) , intent(in   )  :: SurfMouil
+  real(DOUBLE),           dimension(:) , intent(in   )  :: PerimMouil
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
-  integer,                dimension(:) , intent(in   )  :: LimiteDepotG, LimiteDepotD
+  integer,                dimension(:) , intent(in   )  :: LimiteDepotG
+  integer,                dimension(:) , intent(in   )  :: LimiteDepotD
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
 
 ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
   real(DOUBLE), dimension(:,:), intent(  out) :: TauH, TauE, Ceq
-  real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax, TauEMoy, TauEMax, CeqMoy
+  real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
+  real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax
+  real(DOUBLE), dimension(:)  , intent(  out) :: CeqMoy
   real(DOUBLE), dimension(:,:), intent(  out) :: DeltaH
 
 ! Variables locales
@@ -94,7 +99,8 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
   real(DOUBLE)                            :: Cv, Cs                                   ! concentrations en suspension au profil i
   real(DOUBLE)                            :: dxj                                      ! pas d'abscisse angulaire du profil
   real(DOUBLE)                            :: Kp, Kt, Tce, M, d50, Cf, W, Tcd, Ps      ! parametres sedimentaires de la couche affleurante
-  real(DOUBLE)                            :: TaH, TauHMa, TauHMo, TaE, TauEMo, TauEMa ! variables intermediaires de calcul
+  real(DOUBLE)                            :: TaH, TauHMa, TauHMo                      ! variables intermediaires de calcul
+  real(DOUBLE)                            :: TaE, TauEMo, TauEMa                      ! variables intermediaires de calcul
   real(DOUBLE)                            :: Qv, Ce, CeqMo                            ! variables intermediaires de calcul
   real(DOUBLE)                            :: Flux                                     ! variables intermediaires de calcul
   real(DOUBLE)                            :: Depo, HDepo, VolDep                      ! variables intermediaires de calcul (flux, volume, hauteur de depot)
@@ -106,7 +112,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
   real(DOUBLE), dimension(:), allocatable :: Xj, Fr                                   ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
-
 
 ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
@@ -236,8 +241,9 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
       TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13)
       !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
       If (d50.GT.0.0) Then
-        Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * Kt*Kt * Rh13 / (Rho*Gpes) *   &
-                                 (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
+        Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / 1.6_DOUBLE) * &
+              Kt * Kt * Rh13 / (Rho*Gpes) * &
+              (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
       Else
         !WRITE(*,*) j, d50, k, couche(j)
         Qv  = 0.0
@@ -252,7 +258,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
       TauE(j,i) = TaE
       Ceq(j,i) = Ce
 
-      If (TaE > TauEMa)   TauEMa = TaE
+      If (TaE > TauEMa) TauEMa = TaE
 
       TauEMo = TauEMo + TaH
       CeqMo = CeqMo + Ce
@@ -422,8 +428,10 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
         If (VolPot > VolDis)   VolPot = VolDis ! l'erosion est limitee par l'epaisseur de la couche
 
         HEros = VolPot / dxj
-        QVaseCouche(k,i)  = QVaseCouche(k,i)  + VolPot * Cf * (W1 - Ps/100._DOUBLE) / Dt
-        QSableCouche(k,i) = QSableCouche(k,i) + VolPot * Cf * (Ps/100._DOUBLE)      / Dt
+        QVaseCouche(k,i)  = QVaseCouche(k,i)  + VolPot * Cf * &
+                            (W1 - Ps / 100._DOUBLE) / Dt
+        QSableCouche(k,i) = QSableCouche(k,i) + VolPot * Cf * &
+                            (Ps / 100._DOUBLE) / Dt
 
         Do kk = 1,k
           ProfilCourlis(i)%Z(kk,j) = ProfilCourlis(i)%Z(kk,j) - HEros
@@ -450,10 +458,8 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'errreur
     ! fin boucle sur les profils
   Enddo
 
-
     !=========================================================================
 !  Erreur%arbredappel = arbredappel_old
-
 
   return
 

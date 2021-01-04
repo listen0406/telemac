@@ -1,16 +1,15 @@
 Subroutine Convec       (  &
 
-        T2              ,  & ! Grandeur convectee (Sm.Conc) a t+dt
-        Absc            ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
-        Conc            ,  & ! Concentration en suspension a t
-        CL_amont        ,  & ! Concentration a l'amont a t+dt
-        Sm0             ,  & ! Surface mouillee a t
-        Sm1             ,  & ! Surface mouillee a t+dt
-        V1              ,  & ! Vitesse a t+dt
-        Dt              ,  & ! Pas de temps
-        ConsConv        ,  & ! constantes de la convection
-        Erreur          )    ! Erreur
-
+    T2              ,  & ! Grandeur convectee (Sm.Conc) a t+dt
+    Absc            ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    Conc            ,  & ! Concentration en suspension a t
+    CL_amont        ,  & ! Concentration a l'amont a t+dt
+    Sm0             ,  & ! Surface mouillee a t
+    Sm1             ,  & ! Surface mouillee a t+dt
+    V1              ,  & ! Vitesse a t+dt
+    Dt              ,  & ! Pas de temps
+    ConsConv        ,  & ! constantes de la convection
+    Erreur          )    ! Erreur
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER - M. Jodeau
@@ -28,20 +27,20 @@ Subroutine Convec       (  &
 !  Sous-programmes appeles : Hyp1fa  : meth. caract. conv.faible ici cons.
 !  ---------------------     Godunov : volumes finis ordre 1
 !                            Muscl_hancock : volumes finis ordre 2 & 3
+!
 !=========================================================================
 
-use M_PRECISION                         ! Definition de la precision DOUBLE ou SIMPLE
-use M_PARAMETRE_C                       ! Definition des constante tq EPS*, W0, ...
-use M_CONSTANTES_TRACER_T               !
+use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
+use M_PARAMETRE_C         ! Definition des constante tq EPS*, W0, ...
+use M_CONSTANTES_TRACER_T !
 
 use M_HYP1FA_I
 use M_GODUNOV_I
 use M_MUSCL_HANCOCK_I
 
-use M_ERREUR_T                          ! Type ERREUR_T
-use M_MESSAGE_C                         ! Messages d'erreur
-use M_TRAITER_ERREUR_I                  ! Traitement de l'errreur
-
+use M_ERREUR_T            ! Type ERREUR_T
+use M_MESSAGE_C           ! Messages d'erreur
+use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
 !=========================================================================
 ! DECLARATIONS
@@ -93,7 +92,7 @@ use M_TRAITER_ERREUR_I                  ! Traitement de l'errreur
 !	INITIALISATIONS ET ALLOCATION DES TABLEAUX LOCAUX
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Convec'
 

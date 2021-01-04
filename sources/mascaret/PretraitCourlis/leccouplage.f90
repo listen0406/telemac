@@ -38,7 +38,7 @@ use M_FICHIER_T        ! Definition du type FICHIER_T
 
 use M_ERREUR_T         ! Type ERREUR_T
 use M_MESSAGE_C        ! Messages d'erreur
-use M_TRAITER_ERREUR_I ! Traitement de l'errreur
+use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
 !.. Implicit Declarations ..
   implicit none
@@ -65,7 +65,7 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
 ! INITIALISATION
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecCouplage'
 

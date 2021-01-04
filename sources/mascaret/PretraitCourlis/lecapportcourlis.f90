@@ -14,7 +14,6 @@ Subroutine  LecApportCourlis( &
 ! Traitement des erreurs
     Erreur             ) ! Erreur
 
-
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER, F. DELHOPITAL
 !
@@ -41,14 +40,12 @@ use M_ERREUR_T            ! Type ERREUR_T
 use M_MESSAGE_C           ! Messages d'erreur
 use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
-
 !=========================================================================
 ! DECLARATIONS
 !=========================================================================
 
 !.. Implicit Declarations ..
   implicit none
-
 
 ! Variables d'entree
   type(APPORT_T), dimension(:)  , pointer       :: Apport
@@ -85,7 +82,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 ! INITIALISATION
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old   = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecApportCourlis'
 
@@ -106,10 +103,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   !-----------------------------------------------------
   allocate (ApportVase(NbApports), STAT = retour)
   If (retour /= 0) Then
-  Erreur%Numero = 5
-  Erreur%ft   = err_5
-  Erreur%ft_c = err_5c
-  call TRAITER_ERREUR (Erreur, 'ApportVase')
+    Erreur%Numero = 5
+    Erreur%ft   = err_5
+    Erreur%ft_c = err_5c
+    call TRAITER_ERREUR (Erreur, 'ApportVase')
     return
   End if
 
@@ -117,10 +114,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   !------------------------------------------------------
   allocate (ApportSable(NbApports), STAT = retour)
   If (retour /= 0) Then
-  Erreur%Numero = 5
-  Erreur%ft   = err_5
-  Erreur%ft_c = err_5c
-  call TRAITER_ERREUR (Erreur, 'ApportSable')
+    Erreur%Numero = 5
+    Erreur%ft   = err_5
+    Erreur%ft_c = err_5c
+    call TRAITER_ERREUR (Erreur, 'ApportSable')
     return
   End if
 
@@ -135,16 +132,18 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   Do iApport = 1, NbApports
 
     ! Nom de la source
-    ApportVase(iApport)%Nom      = Apport(iApport)%Nom
+    ApportVase(iApport)%Nom     = Apport(iApport)%Nom
     ApportSable(iApport)%Nom    = Apport(iApport)%Nom
 
     ! Numero de la loi associee
     ApportVase(iApport)%NumeroLoi  = MOTINT(ADRESS(1,614)+iApport-1)
-    ApportSable(iApport)%NumeroLoi  = MOTINT(ADRESS(1,615)+iApport-1)
+    ApportSable(iApport)%NumeroLoi = MOTINT(ADRESS(1,615)+iApport-1)
 
     ! Test sur les numeros de loi
     If (ApportVase(iApport)%NumeroLoi  <= 0)    Then
-      write(txt,'(a,i3,a)') 'Numero de loi de l''apport ',iApport,' de Vase ou Sable'
+      write(txt,'(a,i3,a)') 'Numero de loi de l''apport ', &
+                            iApport                      , &
+                            ' de Vase ou Sable'
       Erreur%Numero = 408
       Erreur%ft   = err_408
       Erreur%ft_c = err_408c
@@ -153,14 +152,15 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
     End if
 
     If (ApportVase(iApport)%NumeroLoi  > NbLoiConc)    Then
-      write(txt,'(a,i3,a)') 'Numero de loi de l''apport ',iApport,' de Vase ou Sable'
+      write(txt,'(a,i3,a)') 'Numero de loi de l''apport ', &
+                            iApport                      , &
+                            ' de Vase ou Sable'
       Erreur%Numero = 408
       Erreur%ft   = err_408
       Erreur%ft_c = err_408c
       call TRAITER_ERREUR  (Erreur, txt, '<= a Nb de lois de concentration.')
       return
     End if
-
 
     ! Type de la source
     ApportVase(iApport)%Type       = 1
@@ -184,23 +184,30 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
     ! Impression des valeurs
     If (ImpressionApport) Then
-      write(UniteList,1030) 'Nom      ', &
-        ApportVase(iApport)%Nom          , ApportSable(iApport)%Nom
-      write(UniteList,1040) 'NumeroLoi', &
-        ApportVase(iApport)%NumeroLoi     , ApportSable(iApport)%NumeroLoi
-      write(UniteList,1040) 'Type     ', &
-        ApportVase(iApport)%Type          , ApportSable(iApport)%Type
-      write(UniteList,1040) 'SectionAm', &
-        ApportVase(iApport)%SectionAm     , ApportSable(iApport)%SectionAm
-      write(UniteList,1040) 'SectionAv', &
-        ApportVase(iApport)%SectionAv     , ApportSable(iApport)%SectionAv
-      write(UniteList,1050) 'Q_source ', &
-        ApportVase(iApport)%debit_source  , ApportSable(iApport)%debit_source
-      write(UniteList,1040) 'No. Trac.', &
-        ApportVase(iApport)%Numero_traceur, ApportSable(iApport)%Numero_traceur
-    End if
+      write(UniteList,1030) 'Nom      '             , &
+                            ApportVase(iApport)%Nom , &
+                            ApportSable(iApport)%Nom
+      write(UniteList,1040) 'NumeroLoi'                   , &
+                            ApportVase(iApport)%NumeroLoi , &
+                            ApportSable(iApport)%NumeroLoi
+      write(UniteList,1040) 'Type     '              , &
+                            ApportVase(iApport)%Type , &
+                            ApportSable(iApport)%Type
+      write(UniteList,1040) 'SectionAm'                   , &
+                            ApportVase(iApport)%SectionAm , &
+                            ApportSable(iApport)%SectionAm
+      write(UniteList,1040) 'SectionAv'                   , &
+                            ApportVase(iApport)%SectionAv , &
+                            ApportSable(iApport)%SectionAv
+      write(UniteList,1050) 'Q_source '                      , &
+                            ApportVase(iApport)%debit_source , &
+                            ApportSable(iApport)%debit_source
+      write(UniteList,1040) 'No. Trac.'                        , &
+                            ApportVase(iApport)%Numero_traceur , &
+                            ApportSable(iApport)%Numero_traceur
+    Endif
 
-  End do
+  Enddo
 
 !=========================================================================
 ! NUMERO DE LOI DE CONCENTRATION POUR LA CONDITION LIMITE AMONT
@@ -215,7 +222,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
     Erreur%ft_c = err_408c
     call TRAITER_ERREUR (Erreur, 'Le numero de loi amont (VASE)','> a 0')
     return
-  End if
+  Endif
 
   If ((LoiVaseAmont > NbLoiConc)) Then
     Erreur%Numero = 408
@@ -224,7 +231,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
     call TRAITER_ERREUR (Erreur, 'Numero de loi amont VASE',  &
                    '<= a Nb de lois de concentration.')
     return
-  End if
+  Endif
 
   CL_Vase%Nom = "Condition limite amont en vase"
   CL_Vase%NumeroLoi = LoiVaseAmont

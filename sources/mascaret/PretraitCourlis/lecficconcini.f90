@@ -1,10 +1,10 @@
 Subroutine  LecFicConcIni( &
 
-  FicCMESIni     , & ! Fichier des concentrations de sable et vase presentes initialement dans le bief
-  OptionCourlis  , & ! commutateur : VRAI si calcul COURLIS de sediments
-  AbscIni        , & ! Abscisse curviligne ou sont donnees les valeurs de concentration initiale
-  Traceurs       , & ! Concentr. initiale des traceurs
-  Erreur         )   ! Erreur
+    FicCMESIni     , & ! Fichier des concentrations de sable et vase presentes initialement dans le bief
+    OptionCourlis  , & ! commutateur : VRAI si calcul COURLIS de sediments
+    AbscIni        , & ! Abscisse curviligne ou sont donnees les valeurs de concentration initiale
+    Traceurs       , & ! Concentr. initiale des traceurs
+    Erreur         )   ! Erreur
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER, F. DELHOPITAL
@@ -44,11 +44,9 @@ use M_LIRE_CHAINE_S        ! Lecture de lignes de commentaire du fichier
 use M_OPT2FORT_I           ! Interface de sous-programme
 use M_FICHIER_T            ! Definition du type FICHIER_T
 
-
 use M_ERREUR_T             ! Definition du type ERREUR_T
 use M_MESSAGE_C            ! Messages d'erreur
 use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
-
 
 !.. Implicit Declarations ..
   implicit none
@@ -90,7 +88,6 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
 !  character(132) :: arbredappel_old       ! ancien arbre  ! PU2017 : Mise en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
-
 !=========================================================================
 ! COMMENTAIRES
 !=========================================================================
@@ -120,7 +117,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
 !  INITIALISATION
 !=========================================================================
 
-  Erreur%Numero     = 0
+  Erreur%Numero      = 0
 !  arbredappel_old   = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecFicConcIni'
 
@@ -183,12 +180,10 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
   PosVase  = 0
   PosSable = 0
 
-
 !-----------------------------------------
 ! lecture de la premiere ligne de variable
 !-----------------------------------------
   call LIRE_CHAINE_S (chaine, FicCMESIni, CHAINE_COMMENTAIRE, retour)
-
 
 !----------------------------------------------
 ! Boucle de lecture sur les lignes de variables
@@ -224,7 +219,6 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
     call LIRE_CHAINE_S (chaine, FicCMESIni, CHAINE_COMMENTAIRE, retour)
 
   Enddo
-
 
 !=========================================================================
 ! TRAITEMENT DES ERREURS

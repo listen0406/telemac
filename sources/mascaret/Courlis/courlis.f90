@@ -52,7 +52,6 @@ Subroutine Courlis      (  &
   CalcSable       ,  & ! choix du calcul avec sable
   Erreur          )
 
-
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER - M. Jodeau
 !
@@ -62,7 +61,7 @@ Subroutine Courlis      (  &
 !=========================================================================
 !
 !  Fonction : Calcule les termes sources  et resout l'equation de
-!  --------  transport (convection - diffusion) des sediments dans l'eau
+!  --------    transport (convection - diffusion) des sediments dans l'eau
 !
 !  Sous-programme appelant : Superviseur
 !  -----------------------
@@ -102,7 +101,6 @@ use M_Bilan_Courlis_I
 
 use M_MY_GLOBAL_VAR_SED
 
-
 !=========================================================================
 ! DECLARATIONS
 !=========================================================================
@@ -119,7 +117,8 @@ use M_MY_GLOBAL_VAR_SED
 
   integer                               , intent(in)    :: phase_talus
 
-  real(DOUBLE)          , dimension(:)  , intent(in   ) :: Sm0, Sm1, Zsurf1, Pm1
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: Zsurf1
+  real(DOUBLE)          , dimension(:)  , intent(in   ) :: Sm0, Sm1, Pm1
   real(DOUBLE)                          , intent(in   ) :: LimiteSable
   type(COUCHE_T)        , dimension(:)  , intent(in   ) :: CoucheSed
   type(LOI_T)           , dimension(:)  , intent(in   ) :: LoiHydrau
@@ -130,14 +129,19 @@ use M_MY_GLOBAL_VAR_SED
 ! Variables de sortie
   type(PROFIL_COURLIS_T), dimension(:)  , intent(inout) :: ProfilCourlis
   type(CL_COURLIS_T)                    , intent(inout) :: CL_Vase, CL_Sable
-  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout) :: ApportVase, ApportSable
+  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout) :: ApportVase
+  type(SOURCE_TRACER_T) , dimension(:)  , intent(inout) :: ApportSable
   type(APPORT_T)        , dimension(:)  , intent(inout) :: Apport
   real(DOUBLE)          , dimension(:)  , intent(inout) :: CVase, CSable
-  real(DOUBLE)          , dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
+  real(DOUBLE)          , dimension(:,:), intent(inout) :: QVaseCouche
+  real(DOUBLE)          , dimension(:,:), intent(inout) :: QSableCouche
   real(DOUBLE)          , dimension(:)  , intent(  out) :: QVase, QSable
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportVase, QApportSable
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportVase
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportSable
   real(DOUBLE)          , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: TauHMoy, TauHMax, TauEMoy, TauEMax, CeqMoy
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: TauHMoy, TauHMax
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: TauEMoy, TauEMax
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: CeqMoy
 !  real(DOUBLE)          , dimension(:,:), intent(inout) :: DeltaH
   real(DOUBLE)          , dimension(:)  , intent(inout) :: Vit1
 
@@ -162,7 +166,7 @@ use M_MY_GLOBAL_VAR_SED
 
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Courlis'
 
@@ -197,15 +201,15 @@ use M_MY_GLOBAL_VAR_SED
   If (phase_talus == PHASE_CALCUL .AND. sediment_slide_option) Then
 
     call StabiliteTalus  (  &
-          ProfilCourlis  ,  & ! Profils sedimentaires
-          Talus          ,  & ! Parametres relatifs aux talus
-          DtCourlis      ,  & ! Pas de temps
-          Zsurf1         ,  & ! Cote de la surface libre
-          CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
-          DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-          Resini         ,  & ! Resistance initiale des blocs au mouvement
-          SurPl          ,  & !
-          Erreur         )
+      ProfilCourlis  ,  & ! Profils sedimentaires
+      Talus          ,  & ! Parametres relatifs aux talus
+      DtCourlis      ,  & ! Pas de temps
+      Zsurf1         ,  & ! Cote de la surface libre
+      CoucheSed      ,  & ! Parametres sedimentaires des differentes couches
+      DeltaH         ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+      Resini         ,  & ! Resistance initiale des blocs au mouvement
+      SurPl          ,  & !
+      Erreur         )
 
     If (Erreur%Numero /= 0) Then
       return
@@ -217,12 +221,12 @@ use M_MY_GLOBAL_VAR_SED
 ! Calcul des points limites de la partie immergee
 !=========================================================================
   call LimiteDepot         (  &
-        LimiteDepotG       ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-        LimiteDepotD       ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-        Zsurf1             ,  & ! Cote de la surface libre
-        ProfilCourlis      ,  & ! Profils sedimentaires
-        NbProfil           ,  & ! Nombre de profils
-        Erreur             )
+    LimiteDepotG       ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+    LimiteDepotD       ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+    Zsurf1             ,  & ! Cote de la surface libre
+    ProfilCourlis      ,  & ! Profils sedimentaires
+    NbProfil           ,  & ! Nombre de profils
+    Erreur             )
 
   If (Erreur%Numero /= 0) Then
     return
@@ -234,48 +238,48 @@ use M_MY_GLOBAL_VAR_SED
 !=========================================================================
   if(bedload_option) then
     call compute_bedload  (  &
-          CVase           ,  & ! Concentration des vases en suspension
-          CSable          ,  & ! Concentration des sables en suspension
-          QVaseCouche     ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
-          QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-          QVase           ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
-          QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
-          QApportVase     ,  & ! Flux de d'apport lineaires des vases
-          QApportSable    ,  & ! Flux de d'apport lineaires des sables
-          TauH            ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
-          TauHMoy         ,  & ! Contrainte hydraulique moyenne dans la section
-          TauHMax         ,  & ! Contrainte hydraulique maximale dans la section
-          TauE            ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
-          TauEMoy         ,  & ! Contrainte hydraulique effective moyenne ds section
-          TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
-          Ceq             ,  & ! Concentration d'equilibre des sables locale
-          CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
-!!!        DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-          ProfilCourlis   ,  & ! Profils sedimentaires
-          CL_Vase         ,  & ! CL amont de la concentration en Vase
-          CL_Sable        ,  & ! CL amont de la concentration en Sable
-          ApportVase      ,  & ! Apports en vase
-          ApportSable     ,  & ! Apports en sable
-          Apport          ,  & ! Apports hydrauliques
-          LoiHydrau       ,  & ! Lois hydrauliques
-          LoiConc         ,  & ! Lois de concentration
-          TempsCourlis    ,  & ! Temps du calcul
-          TempsInitial    ,  & ! Premier temps
-          DtCourlis       ,  & ! Pas de temps
-          Zsurf1          ,  & ! Cote de la surface libre
-          Sm0             ,  & ! Surface mouillee a t
-          Sm1             ,  & ! Surface mouillee a t+dt
-          Vit1            ,  & ! Vitesse moyenne par section a t+dt
-          Pm1             ,  & ! Perimetre mouille a t+dt
-          CnuxV           ,  & ! Coefficient de diffusion vases
-          CnuxS           ,  & ! Coefficient de diffusion vases
-          ConsConv        ,  & ! parametres schema de convection
-          CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
-          LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-          LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-          LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-          CalcSable       ,  & ! choix du calcul avec sable
-          Erreur         )
+      CVase           ,  & ! Concentration des vases en suspension
+      CSable          ,  & ! Concentration des sables en suspension
+      QVaseCouche     ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+      QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+      QVase           ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+      QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+      QApportVase     ,  & ! Flux de d'apport lineaires des vases
+      QApportSable    ,  & ! Flux de d'apport lineaires des sables
+      TauH            ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
+      TauHMoy         ,  & ! Contrainte hydraulique moyenne dans la section
+      TauHMax         ,  & ! Contrainte hydraulique maximale dans la section
+      TauE            ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
+      TauEMoy         ,  & ! Contrainte hydraulique effective moyenne ds section
+      TauEMax         ,  & ! Contrainte hydraulique effective maximale ds section
+      Ceq             ,  & ! Concentration d'equilibre des sables locale
+      CeqMoy          ,  & ! Concentration d'equilibre des sables moyenne dans la section
+!      DeltaH          ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+      ProfilCourlis   ,  & ! Profils sedimentaires
+      CL_Vase         ,  & ! CL amont de la concentration en Vase
+      CL_Sable        ,  & ! CL amont de la concentration en Sable
+      ApportVase      ,  & ! Apports en vase
+      ApportSable     ,  & ! Apports en sable
+      Apport          ,  & ! Apports hydrauliques
+      LoiHydrau       ,  & ! Lois hydrauliques
+      LoiConc         ,  & ! Lois de concentration
+      TempsCourlis    ,  & ! Temps du calcul
+      TempsInitial    ,  & ! Premier temps
+      DtCourlis       ,  & ! Pas de temps
+      Zsurf1          ,  & ! Cote de la surface libre
+      Sm0             ,  & ! Surface mouillee a t
+      Sm1             ,  & ! Surface mouillee a t+dt
+      Vit1            ,  & ! Vitesse moyenne par section a t+dt
+      Pm1             ,  & ! Perimetre mouille a t+dt
+      CnuxV           ,  & ! Coefficient de diffusion vases
+      CnuxS           ,  & ! Coefficient de diffusion vases
+      ConsConv        ,  & ! parametres schema de convection
+      CoucheSed       ,  & ! Parametres sedimentaires des differentes couches
+      LimiteDepotG    ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+      LimiteDepotD    ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+      LimiteSable     ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
+      CalcSable       ,  & ! choix du calcul avec sable
+      Erreur          )
 
     If (Erreur%Numero /= 0) Then
       return
@@ -284,47 +288,47 @@ use M_MY_GLOBAL_VAR_SED
 
   if(suspension_option) then
     call compute_suspension(  &
-          CVase         ,  & ! Concentration des vases en suspension
-          CSable        ,  & ! Concentration des sables en suspension
-          QVaseCouche   ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
-          QSableCouche  ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-          QVase         ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
-          QSable        ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
-          QApportVase   ,  & ! Flux de d'apport lineaires des vases
-          QApportSable  ,  & ! Flux de d'apport lineaires des sable
-          TauH          ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
-          TauHMoy       ,  & ! Contrainte hydraulique moyenne dans la section
-          TauHMax       ,  & ! Contrainte hydraulique maximale dans la section
-          TauE          ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
-          TauEMoy       ,  & ! Contrainte hydraulique effective moyenne ds section
-          TauEMax       ,  & ! Contrainte hydraulique effective maximale ds section
-          Ceq           ,  & ! Concentration d'equilibre des sables locale
-          CeqMoy        ,  & ! Concentration d'equilibre des sables moyenne dans la section
-          DeltaH        ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-          ProfilCourlis ,  & ! Profils sedimentaires
-          CL_Vase       ,  & ! CL amont de la concentration en Vase
-          CL_Sable      ,  & ! CL amont de la concentration en Sable
-          ApportVase    ,  & ! Apports en vase
-          ApportSable   ,  & ! Apports en sable
-          Apport        ,  & ! Apports hydrauliques
-          LoiHydrau     ,  & ! Lois hydrauliques
-          LoiConc       ,  & ! Lois de concentration
-          TempsCourlis  ,  & ! Temps du calcul
-          DtCourlis     ,  & ! Pas de temps
-          Zsurf1        ,  & ! Cote de la surface libre
-          Sm0           ,  & ! Surface mouillee a t
-          Sm1           ,  & ! Surface mouillee a t+dt
-          Vit1          ,  & ! Vitesse moyenne par section a t+dt
-          Pm1           ,  & ! Perimetre mouille a t+dt
-          CnuxV         ,  & ! Coefficient de diffusion vases
-          CnuxS         ,  & ! Coefficient de diffusion vases
-          ConsConv      ,  & ! parametres schema de convection
-          CoucheSed     ,  & ! Parametres sedimentaires des differentes couches
-          LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
-          LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
-          LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
-          CalcSable     ,  & ! choix du calcul avec sable
-          Erreur   )
+      CVase         ,  & ! Concentration des vases en suspension
+      CSable        ,  & ! Concentration des sables en suspension
+      QVaseCouche   ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+      QSableCouche  ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+      QVase         ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+      QSable        ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+      QApportVase   ,  & ! Flux de d'apport lineaires des vases
+      QApportSable  ,  & ! Flux de d'apport lineaires des sable
+      TauH          ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
+      TauHMoy       ,  & ! Contrainte hydraulique moyenne dans la section
+      TauHMax       ,  & ! Contrainte hydraulique maximale dans la section
+      TauE          ,  & ! Contrainte hydraulique effective (depend du rayon hydr.)
+      TauEMoy       ,  & ! Contrainte hydraulique effective moyenne ds section
+      TauEMax       ,  & ! Contrainte hydraulique effective maximale ds section
+      Ceq           ,  & ! Concentration d'equilibre des sables locale
+      CeqMoy        ,  & ! Concentration d'equilibre des sables moyenne dans la section
+      DeltaH        ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+      ProfilCourlis ,  & ! Profils sedimentaires
+      CL_Vase       ,  & ! CL amont de la concentration en Vase
+      CL_Sable      ,  & ! CL amont de la concentration en Sable
+      ApportVase    ,  & ! Apports en vase
+      ApportSable   ,  & ! Apports en sable
+      Apport        ,  & ! Apports hydrauliques
+      LoiHydrau     ,  & ! Lois hydrauliques
+      LoiConc       ,  & ! Lois de concentration
+      TempsCourlis  ,  & ! Temps du calcul
+      DtCourlis     ,  & ! Pas de temps
+      Zsurf1        ,  & ! Cote de la surface libre
+      Sm0           ,  & ! Surface mouillee a t
+      Sm1           ,  & ! Surface mouillee a t+dt
+      Vit1          ,  & ! Vitesse moyenne par section a t+dt
+      Pm1           ,  & ! Perimetre mouille a t+dt
+      CnuxV         ,  & ! Coefficient de diffusion vases
+      CnuxS         ,  & ! Coefficient de diffusion vases
+      ConsConv      ,  & ! parametres schema de convection
+      CoucheSed     ,  & ! Parametres sedimentaires des differentes couches
+      LimiteDepotG  ,  & ! numero du point au dela duquel il peut y a voir depot ou erosion (1er pt immerge)
+      LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
+      LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
+      CalcSable     ,  & ! choix du calcul avec sable
+      Erreur        )
     If (Erreur%Numero /= 0) Then
       return
     Endif
@@ -334,30 +338,30 @@ use M_MY_GLOBAL_VAR_SED
 ! Bilan en masse et en volume
 !=========================================================================
   call Bilan_Courlis      (  &
-        FluxVase          ,  & ! Bilan sur les flux de vases
-        FluxSable         ,  & ! Bilan sur les flux de sables
-        MasseVase         ,  & ! Bilan sur les masses de vases
-        MasseSable        ,  & ! Bilan sur les masses de sables
-        DepotCumulCouche  ,  & ! Depot cumule /profil et /couche (> 0 depot, < 0 erosion)
-        VolSedDepot       ,  & ! Volume de sedimt depose depuis debut du calcul
-        DeltaSurfaceSed   ,  & ! Variation de la surface sedimentaire
-        CVase             ,  & ! Concentration des vases en suspension
-        CSable            ,  & ! Concentration des sables en suspension
-        QVaseCouche       ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
-        QSableCouche      ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-        QVase             ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
-        QSable            ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
-        QApportVase       ,  & ! Flux de d'apport lineaires des vases
-        QApportSable      ,  & ! Flux de d'apport lineaires des sables
-!        DeltaH            ,  & ! Variation de hauteur sedimentaire en chaque point des profils
-        DtCourlis         ,  & ! Pas de temps
-        ProfilCourlis     ,  & ! Profils sedimentaires
-        ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
-        Zsurf1            ,  & ! Cote de la surface libre
-        Vit1              ,  & ! Vitesse moyenne par section
-        Sm1               ,  & ! Surface mouillee
-        CoucheSed         ,  & ! Parametres sedimentaires des differentes couches
-        Erreur            )
+    FluxVase          ,  & ! Bilan sur les flux de vases
+    FluxSable         ,  & ! Bilan sur les flux de sables
+    MasseVase         ,  & ! Bilan sur les masses de vases
+    MasseSable        ,  & ! Bilan sur les masses de sables
+    DepotCumulCouche  ,  & ! Depot cumule /profil et /couche (> 0 depot, < 0 erosion)
+    VolSedDepot       ,  & ! Volume de sedimt depose depuis debut du calcul
+    DeltaSurfaceSed   ,  & ! Variation de la surface sedimentaire
+    CVase             ,  & ! Concentration des vases en suspension
+    CSable            ,  & ! Concentration des sables en suspension
+    QVaseCouche       ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+    QSableCouche      ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+    QVase             ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+    QSable            ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+    QApportVase       ,  & ! Flux de d'apport lineaires des vases
+    QApportSable      ,  & ! Flux de d'apport lineaires des sables
+!    DeltaH            ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+    DtCourlis         ,  & ! Pas de temps
+    ProfilCourlis     ,  & ! Profils sedimentaires
+    ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+    Zsurf1            ,  & ! Cote de la surface libre
+    Vit1              ,  & ! Vitesse moyenne par section
+    Sm1               ,  & ! Surface mouillee
+    CoucheSed         ,  & ! Parametres sedimentaires des differentes couches
+    Erreur            )
 
   If (Erreur%Numero /= 0) Then
     return

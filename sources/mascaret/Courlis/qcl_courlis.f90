@@ -1,15 +1,14 @@
 Subroutine Qcl_Courlis  (  &
 
-        CL_Vase         ,  & ! CL amont de la concentration en Vase
-        CL_Sable        ,  & ! CL amont de la concentration en Sable
-        ApportVase      ,  & ! Apports en vase
-        ApportSable     ,  & ! Apports en sable
-        Apport          ,  & ! Apports hydrauliques
-        LoiHydrau       ,  & ! Lois hydrauliques
-        LoiConc         ,  & ! Lois de concentration
-        Temps           ,  & ! Temps
-        Erreur          )    ! Erreur
-
+  CL_Vase         ,  & ! CL amont de la concentration en Vase
+  CL_Sable        ,  & ! CL amont de la concentration en Sable
+  ApportVase      ,  & ! Apports en vase
+  ApportSable     ,  & ! Apports en sable
+  Apport          ,  & ! Apports hydrauliques
+  LoiHydrau       ,  & ! Lois hydrauliques
+  LoiConc         ,  & ! Lois de concentration
+  Temps           ,  & ! Temps
+  Erreur          )    ! Erreur
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
@@ -43,8 +42,7 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
 use M_ERREUR_T                  ! Type ERREUR_T
 use M_MESSAGE_C                 ! Messages d'erreur
-use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
-
+use M_TRAITER_ERREUR_I          ! Traitement de l'erreur
 
 !=========================================================================
 ! DECLARATIONS
@@ -85,7 +83,7 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
 !=========================================================================
 
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Qcl_Courlis'
 
@@ -104,14 +102,14 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
       ! Debit des apports
       num_loi = Apport(iapp)%NumeroLoi
 
-      call INTERPOLATION_S                      ( &
-             Apport(iapp)%Debit                 , &
-             Temps                              , &
-             ORDRE_INTERPOLATION                , &
-             LoiHydrau(num_loi)%Temps           , &
-             LoiHydrau(num_loi)%Debit           , &
-             size(LoiHydrau(num_loi)%Temps)     , &
-             Erreur                             )
+      call INTERPOLATION_S                 ( &
+        Apport(iapp)%Debit                 , &
+        Temps                              , &
+        ORDRE_INTERPOLATION                , &
+        LoiHydrau(num_loi)%Temps           , &
+        LoiHydrau(num_loi)%Debit           , &
+        size(LoiHydrau(num_loi)%Temps)     , &
+        Erreur                             )
 
       If (Erreur%Numero /= 0) Then
         return
@@ -120,14 +118,14 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
       ! Concentration en vase des apports
       num_loi = ApportVase(iapp)%NumeroLoi
 
-      call INTERPOLATION_S                      ( &
-             ApportConc                         , &
-             Temps                              , &
-             ORDRE_INTERPOLATION                , &
-             LoiConc(num_loi)%Temps             , &
-             LoiConc(num_loi)%Conc              , &
-             size(LoiConc(num_loi)%Temps)       , &
-             Erreur                             )
+      call INTERPOLATION_S                 ( &
+        ApportConc                         , &
+        Temps                              , &
+        ORDRE_INTERPOLATION                , &
+        LoiConc(num_loi)%Temps             , &
+        LoiConc(num_loi)%Conc              , &
+        size(LoiConc(num_loi)%Temps)       , &
+        Erreur                             )
 
       If (Erreur%Numero /= 0) Then
         return
@@ -139,14 +137,14 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
       ! Concentration en sable des apports
       num_loi = ApportSable(iapp)%NumeroLoi
 
-      call INTERPOLATION_S                      ( &
-             ApportConc                         , &
-             Temps                              , &
-             ORDRE_INTERPOLATION                , &
-             LoiConc(num_loi)%Temps             , &
-             LoiConc(num_loi)%Conc              , &
-             size(LoiConc(num_loi)%Temps)       , &
-             Erreur                             )
+      call INTERPOLATION_S                 ( &
+        ApportConc                         , &
+        Temps                              , &
+        ORDRE_INTERPOLATION                , &
+        LoiConc(num_loi)%Temps             , &
+        LoiConc(num_loi)%Conc              , &
+        size(LoiConc(num_loi)%Temps)       , &
+        Erreur                             )
 
       If (Erreur%Numero /= 0) Then
         return
@@ -165,14 +163,14 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
   ! Concentration en vase amont
   num_loi = CL_Vase%NumeroLoi
 
-  call INTERPOLATION_S                  ( &
-         CL_Vase%Conc                   , &
-         Temps                          , &
-         ORDRE_INTERPOLATION            , &
-         LoiConc(num_loi)%Temps         , &
-         LoiConc(num_loi)%Conc          , &
-         size(LoiConc(num_loi)%Temps)   , &
-         Erreur                         )
+  call INTERPOLATION_S             ( &
+    CL_Vase%Conc                   , &
+    Temps                          , &
+    ORDRE_INTERPOLATION            , &
+    LoiConc(num_loi)%Temps         , &
+    LoiConc(num_loi)%Conc          , &
+    size(LoiConc(num_loi)%Temps)   , &
+    Erreur                         )
 
   If (Erreur%Numero /= 0) Then
     return
@@ -181,14 +179,14 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'errreur
   ! Concentration en sable amont
   num_loi = CL_Sable%NumeroLoi
 
-  call INTERPOLATION_S                  ( &
-         CL_Sable%Conc                  , &
-         Temps                          , &
-         ORDRE_INTERPOLATION            , &
-         LoiConc(num_loi)%Temps         , &
-         LoiConc(num_loi)%Conc          , &
-         size(LoiConc(num_loi)%Temps)   , &
-         Erreur                         )
+  call INTERPOLATION_S             ( &
+    CL_Sable%Conc                  , &
+    Temps                          , &
+    ORDRE_INTERPOLATION            , &
+    LoiConc(num_loi)%Temps         , &
+    LoiConc(num_loi)%Conc          , &
+    size(LoiConc(num_loi)%Temps)   , &
+    Erreur                         )
 
   If (Erreur%Numero /= 0) Then
     return

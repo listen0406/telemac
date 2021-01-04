@@ -8,8 +8,7 @@ Subroutine StabiliteTalus  (  &
   DeltaH             ,  & ! Variation de hauteur sedimentaire en chaque point des profils
   Resini             ,  & ! Resistance initiale des blocs au mouvement
   SurPl              ,  & ! MS2020: a priori variable de sortie pour savoir si le point de profil a subi une evolution lie a la stabilite de talus
-  Erreur          )
-
+  Erreur             )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
@@ -106,7 +105,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
 
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>StabiliteTalus'
 
@@ -135,7 +134,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'A')
       return
-    End if
+    Endif
 
     Allocate(C(NPt),STAT=retour)
     If (retour /= 0) Then
@@ -144,7 +143,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'A')
       return
-    End if
+    Endif
 
     Allocate(Z(NInt, NPt),STAT=retour)
     If (retour /= 0) Then
@@ -153,7 +152,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'Z')
       return
-    End if
+    Endif
 
     Allocate(DzPart(NInt,NPt),STAT=retour)
     If (retour /= 0) Then
@@ -162,7 +161,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'DzPart')
       return
-    End if
+    Endif
 
     Allocate(Stab(NPt),STAT=retour)
     If (retour /= 0) Then
@@ -171,7 +170,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'Stab')
       return
-    End if
+    Endif
 
     Allocate(Lam(NPt),STAT=retour)
     If (retour /= 0) Then
@@ -180,7 +179,7 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'Lam')
       return
-    End if
+    Endif
 
     Allocate(Dz(NPt),STAT=retour)
     If (retour /= 0) Then
@@ -189,13 +188,13 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'Dz')
       return
-    End if
+    Endif
 
 
     ! Initialisation
     Z(:,:)      = ProfilCourlis(i)%Z(:,:)
     DzPart(:,:) = W0
-    Stab(:) = W1 !!! ajout mj
+    Stab(:)     = W1 !!! ajout mj
 
 
     Do j = 1, NPt-1
@@ -203,8 +202,8 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
     ! Determination si le segment est immerge ou emerge
       ImG = W1
       ImD = W1
-      If (Z(1,j)   > Zsurf(i))   ImG = W0
-      If (Z(1,j+1) > Zsurf(i))   ImD = W0
+      If (Z(1,j)   > Zsurf(i)) ImG = W0
+      If (Z(1,j+1) > Zsurf(i)) ImD = W0
 
 
     ! Calcul des distances et angles du bloc
@@ -218,8 +217,8 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
       Pente = DzS / Dx
 
     ! Si la pente est superieure a la pente limite de stabilite, il y a instabilite
-      !MS2018: modif erreur test ==> ne prenait pas en compte la pente emmergee (cf. PN suspension 2018)
-      !If (((ImD-W1) < EPS1) .and. ((ImG-W1) < EPS1)) Then
+    !MS2018: modif erreur test ==> ne prenait pas en compte la pente emmergee (cf. PN suspension 2018)
+!     If (((ImD-W1) < EPS1) .and. ((ImG-W1) < EPS1)) Then
       If ((ImD > W0) .and. (ImG > W0)) Then
         If (Abs(Pente) > Talus%PstabI) Then
           Stab(j) = W0
@@ -277,7 +276,8 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
         If (j == 1) Then ! Modif 1
           Dz(j) = C(j) * (Z(k,j+1) - Z(k,j)) * Lam(j)      !???
         Else
-          Dz(j) = A(j) * (Z(k,j-1) - Z(k,j)) * Lam(j-1) +  C(j) * (Z(k,j+1) - Z(k,j)) * Lam(j)
+          Dz(j) = A(j) * (Z(k,j-1) - Z(k,j)) * Lam(j-1) + &
+                  C(j) * (Z(k,j+1) - Z(k,j)) * Lam(j)
         Endif
 
       Enddo
@@ -321,7 +321,8 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
             Elseif (jj == NPt) Then
               Dz(jj) = A(jj) * (Z(k,jj-1) - Z(k,jj)) * Lam(jj-1)  !???
             Else
-              Dz(jj) = A(jj) * (Z(k,jj-1) - Z(k,jj)) * Lam(jj-1) + C(jj) * (Z(k,jj+1) - Z(k,jj)) * Lam(jj)
+              Dz(jj) = A(jj) * (Z(k,jj-1) - Z(k,jj)) * Lam(jj-1) + &
+                       C(jj) * (Z(k,jj+1) - Z(k,jj)) * Lam(jj)
             Endif
           Enddo
 
@@ -344,7 +345,8 @@ use M_TRAITER_ERREUR_I     ! Traitement de l'errreur
           Elseif (j == NPt) Then
             DzPart(kk,j) = A(j) * (Z(kk,j-1) - Z(kk,j)) * Lam(j-1)  !???
           Else
-            DzPart(kk,j) = A(j) * (Z(kk,j-1) - Z(kk,j)) * Lam(j-1) +  C(j) * (Z(kk,j+1) - Z(kk,j)) * Lam(j)
+            DzPart(kk,j) = A(j) * (Z(kk,j-1) - Z(kk,j)) * Lam(j-1) + &
+                           C(j) * (Z(kk,j+1) - Z(kk,j)) * Lam(j)
           Endif
 
         Enddo

@@ -8,7 +8,7 @@ Subroutine Diffu (  &
  Absc   ,  & ! Abscisse des sections de calcul
  Dt     ,  & ! Pas de temps
  Cnux   ,  & ! Coefficient de diffusion
- Erreur   )
+ Erreur )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           Ch. BERTIER
@@ -82,7 +82,7 @@ use M_BISSDL_I
 !           Initialisations
 !=========================================================================
 
-  Erreur%Numero = 0
+  Erreur%Numero      = 0
   arbredappel_old    = trim(Erreur%arbredappel)
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Diffu'
 
@@ -130,7 +130,6 @@ use M_BISSDL_I
     return
   End if
 
-
   Allocate(A(NbProf),STAT=retour)
   If (retour /= 0) Then
     Erreur%Numero = 5
@@ -166,7 +165,6 @@ use M_BISSDL_I
     call TRAITER_ERREUR (Erreur, 'D')
     return
   End if
-
 
 !=========================================================================
 ! Conditions limites amont
@@ -215,7 +213,6 @@ use M_BISSDL_I
     DDD(i) = T2(i) * Alpha
 
   Enddo
-
 
   Do i = 1, NbProf
     A(i) = AAA(i)

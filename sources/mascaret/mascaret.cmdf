@@ -309,6 +309,7 @@ files:
   ModulesCourlis|m_couche_t.f90
   ModulesCourlis|m_bilan_flux_t.f90
   ModulesCourlis|m_bilan_masse_t.f90
+  ModulesCourlis|m_my_global_var_sed.f90
   ModulesCourlis|m_bilan_courlis_i.f90
   ModulesCourlis|m_loi_conc_t.f90
   ModulesCourlis|m_cl_courlis_t.f90
@@ -342,7 +343,6 @@ files:
   ModulesCourlis|m_stockptranscourlis_i.f90
   ModulesCourlis|m_bissdl_i.f90
   ModulesCourlis|m_diffu_i.f90
-  ModulesCourlis|m_my_global_var_sed.f90
   ModulesCourlis|m_compute_bedload_i.f90
   ModulesCourlis|m_compute_suspension_i.f90
   ModulesCourlis|m_courlis_i.f90

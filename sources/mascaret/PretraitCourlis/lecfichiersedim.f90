@@ -78,7 +78,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 !  character(132) :: arbredappel_old    ! ancien arbre  ! PU2017 : Mis en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
-
 !=========================================================================
 !   INITIALISATION
 !=========================================================================
@@ -237,7 +236,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
       Erreur%Numero = 411
       Erreur%ft   = err_411
       Erreur%ft_c = err_411c
-      write(txt,'(a,i3,a)') 'parametres de couche de sediments (couche n0 ',NumCouche,')'
+      write(txt,'(a,i3,a)') 'parametres de couche de sediments &
+                            &(couche n0 ',NumCouche,')'
       call TRAITER_ERREUR (Erreur, trim(txt))
       return
     Endif
@@ -342,8 +342,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 
     ! Poids volumique des sediments
     Do iCouche = 1, NbCouche
-      call LIRE_CHAINE_S (chaine, FichierSedim, CHAINE_COMMENTAIRE, retour(iCouche+3))
-      read(chaine,*, iostat = retour(iCouche+3)) DesignVar, Talus%Gamma(iCouche)
+      call LIRE_CHAINE_S (chaine, FichierSedim, CHAINE_COMMENTAIRE, &
+                          retour(iCouche+3))
+      read(chaine,*, iostat = retour(iCouche+3)) DesignVar, &
+                                                 Talus%Gamma(iCouche)
     End do
 
     ! Message si erreur de lecture
