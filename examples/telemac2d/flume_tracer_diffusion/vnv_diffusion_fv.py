@@ -28,7 +28,7 @@ class VnvStudy(AbstractVnvStudy):
         # LEGACY SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
-        cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', 1)
+        cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', [1,1])
         self.add_study('leg_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('leg_par', 'telemac2d', casname, cas=cas)
@@ -38,7 +38,7 @@ class VnvStudy(AbstractVnvStudy):
         # TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 1)
-        cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', 2)
+        cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', [2,2])
         self.add_study('tpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('tpf_par', 'telemac2d', casname, cas=cas)

@@ -95,13 +95,12 @@
       CALL OV('X=0     ',X=CE, DIM1=NS)
       CALL OV('X=0     ',X=DX, DIM1=NS)
       CALL OV('X=0     ',X=DY, DIM1=NS)
+      CALL OV('X=0     ',X=SAUX, DIM1=NS)
 !
 !     LOOP ON GLOBAL LIST OF TRIANGLES
 !
       DO JT=1,NT
 !
-        SAUX = 0.D0
-
         NUBO1 = NU(JT,1)
         NUBO2 = NU(JT,2)
         NUBO3 = NU(JT,3)
