@@ -735,6 +735,7 @@ files: declarations_khione.f
   ad_get_khione.F
   point_khione.f
   yasmi_khione.f
+  deall_khione.f
   freezeup_khione.f
   condice.f
   preres_khione.f
@@ -1355,6 +1356,7 @@ files: declarations_waqtel.f
   interface_waqtel.f
   yasmi_waq.f
   point_waqtel.f
+  deall_waqtel.f
   fv_aed2_csv_reader.F90
   fv_zones.F90
   t3d_aed2.F90

@@ -135,7 +135,11 @@
         CALL RUN_SET_CONFIG_T2D(ID_T2D,MY_LU,MY_LNG,MY_COMM,IERR)
 
         CALL RUN_READ_CASE_T2D(ID_T2D,CAS_FILE_T2D,DICO_FILE_T2D,
-     &                         .TRUE.,IERR,DUMMY,DUMMY)
+     &                         .TRUE.,IERR,DUMMY,DUMMY,
+     &                         DUMMY,DUMMY,
+     &                         DUMMY,DUMMY,
+     &                         DUMMY,DUMMY,
+     &                         DUMMY,DUMMY)
 
         ! Changing the name of the result file
         VARNAME = 'MODEL.RESULTFILE'

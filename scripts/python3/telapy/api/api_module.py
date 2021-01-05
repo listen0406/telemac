@@ -60,10 +60,14 @@ def get_dico(name):
         module = "telemac3d"
     elif name == "waq":
         module = "waqtel"
+    elif name == "wac":
+        module = "tomawac"
     elif name == "sis":
         module = "sisyphe"
-    elif name == "gaia":
+    elif name == "gai":
         module = "gaia"
+    elif name == "ice":
+        module = "khione"
     else:
         raise TelemacException("Unknow module short name: "+name)
 
@@ -232,28 +236,32 @@ class ApiModule():
 
         # Parsing steering file
         self.cas = TelemacCas(self.casfile, self.dicofile)
-        # Looking for coupling steering files
-        # For gaia
-        try:
-            self.gaia_file = self.cas.get("GAIA STEERING FILE")
-        except TelemacException:
-            self.gaia_file = None
-        if self.gaia_file == '':
-            self.gaia_file = None
-        self.gaia_dico = get_dico("gaia")
-        if self.gaia_file is not None:
-            self.gaia_cas = TelemacCas(self.gaia_file, self.gaia_dico)
+        #
+        # Looking for coupling
+        #
+        self.cas_cpl = {}
+        self.cas_cpl["gaia"] = {'short':'GAI',
+                                'cas':None, 'file':None, 'dico':None}
+        self.cas_cpl["sisyphe"] = {'short':'SIS',
+                                   'cas':None, 'file':None, 'dico':None}
+        self.cas_cpl["tomawac"] = {'short':'WAC',
+                                   'cas':None, 'file':None, 'dico':None}
+        self.cas_cpl["khione"] = {'short':'ICE',
+                                  'cas':None, 'file':None, 'dico':None}
+        self.cas_cpl["waqtel"] = {'short':'WAQ',
+                                  'cas':None, 'file':None, 'dico':None}
 
-        # For waqtel
-        try:
-            self.waqfile = self.cas.get("WAQTEL STEERING FILE", None)
-        except TelemacException:
-            self.waqfile = None
-        if self.waqfile == '':
-            self.waqfile = None
-        self.waqdico = get_dico("waq")
-        if self.waqfile is not None:
-            self.waq_cas = TelemacCas(self.waqfile, self.waqdico)
+        for mod, data in self.cas_cpl.items():
+            try:
+                data['file'] = self.cas.get("{} STEERING FILE"\
+                                            .format(mod.upper()))
+            except TelemacException:
+                data['file'] = None
+            if data['file'] == '':
+                data['file'] = None
+            if data['file'] is not None:
+                data['dico'] = get_dico(data['short'].lower())
+                data['cas'] = TelemacCas(data['file'], data['dico'])
 
         # run_set_config
         self.logger.debug('%d: starting run_set_config', self.rank)
@@ -268,20 +276,17 @@ class ApiModule():
                 self.partitionning_step(self.cas)
                 self.logger.debug("ending partitionning for %s",
                                   self.cas.file_name)
-                # Gaia partitioning
-                if self.gaia_file is not None:
-                    self.logger.debug("starting partitionning for %s",
-                                      self.gaia_file)
-                    self.partitionning_step(self.gaia_cas, code="GAI")
-                    self.logger.debug("ending partitionning for %s",
-                                      self.gaia_file)
-                # Waqtel partitioning
-                if self.waqfile is not None:
-                    self.logger.debug("starting partitionning for %s",
-                                      self.waqfile)
-                    self.partitionning_step(self.waq_cas, code="WAQ")
-                    self.logger.debug("ending partitionning for %s",
-                                      self.waqfile)
+
+                # Partitionning for coupled modules
+                for data in self.cas_cpl.values():
+                    # Coupled module partitioning
+                    if data['file'] is not None:
+                        self.logger.debug("starting partitionning for %s",
+                                          data['file'])
+                        self.partitionning_step(data['cas'], code=data['short'])
+                        self.logger.debug("ending partitionning for %s",
+                                          data['file'])
+
             self.comm.Barrier()
 
         # Array used for numbering in parallel
@@ -434,21 +439,80 @@ class ApiModule():
                                               self.casfile, self.dicofile,
                                               init)
         elif self.name == "t3d":
-            waqfile = ' '*250 if self.waqfile is None else self.waqfile
-            waqdico = ' '*250 if self.waqdico is None else self.waqdico
-            gaia_file = ' '*250 if self.gaia_file is None else self.gaia_file
-            gaia_dico = ' '*250 if self.gaia_dico is None else self.gaia_dico
+            if self.cas_cpl['waqtel']['file'] is not None:
+                waq_file = self.cas_cpl['waqtel']['file']
+                waq_dico = self.cas_cpl['waqtel']['dico']
+            else:
+                waq_file = ' '*250
+                waq_dico = ' '*250
+            if self.cas_cpl['gaia']['file'] is not None:
+                gai_file = self.cas_cpl['gaia']['file']
+                gai_dico = self.cas_cpl['gaia']['dico']
+            else:
+                gai_file = ' '*250
+                gai_dico = ' '*250
+            if self.cas_cpl['khione']['file'] is not None:
+                ice_file = self.cas_cpl['khione']['file']
+                ice_dico = self.cas_cpl['khione']['dico']
+            else:
+                ice_file = ' '*250
+                ice_dico = ' '*250
+            if self.cas_cpl['tomawac']['file'] is not None:
+                wac_file = self.cas_cpl['tomawac']['file']
+                wac_dico = self.cas_cpl['tomawac']['dico']
+            else:
+                wac_file = ' '*250
+                wac_dico = ' '*250
+            if self.cas_cpl['sisyphe']['file'] is not None:
+                sis_file = self.cas_cpl['sisyphe']['file']
+                sis_dico = self.cas_cpl['sisyphe']['dico']
+            else:
+                sis_file = ' '*250
+                sis_dico = ' '*250
             self._error = self._run_read_case(
                 self.my_id, self.casfile,
                 self.dicofile, init,
-                waqfile, waqdico,
-                gaia_file, gaia_dico)
+                waq_file, waq_dico,
+                gai_file, gai_dico)
         elif self.name == "t2d":
+            if self.cas_cpl['waqtel']['file'] is not None:
+                waq_file = self.cas_cpl['waqtel']['file']
+                waq_dico = self.cas_cpl['waqtel']['dico']
+            else:
+                waq_file = ' '*250
+                waq_dico = ' '*250
+            if self.cas_cpl['gaia']['file'] is not None:
+                gai_file = self.cas_cpl['gaia']['file']
+                gai_dico = self.cas_cpl['gaia']['dico']
+            else:
+                gai_file = ' '*250
+                gai_dico = ' '*250
+            if self.cas_cpl['khione']['file'] is not None:
+                ice_file = self.cas_cpl['khione']['file']
+                ice_dico = self.cas_cpl['khione']['dico']
+            else:
+                ice_file = ' '*250
+                ice_dico = ' '*250
+            if self.cas_cpl['tomawac']['file'] is not None:
+                wac_file = self.cas_cpl['tomawac']['file']
+                wac_dico = self.cas_cpl['tomawac']['dico']
+            else:
+                wac_file = ' '*250
+                wac_dico = ' '*250
+            if self.cas_cpl['sisyphe']['file'] is not None:
+                sis_file = self.cas_cpl['sisyphe']['file']
+                sis_dico = self.cas_cpl['sisyphe']['dico']
+            else:
+                sis_file = ' '*250
+                sis_dico = ' '*250
             self._error = self._run_read_case(
                 self.my_id, self.casfile,
                 self.dicofile, init,
-                gaia_cas=self.gaia_file,
-                gaia_dico=self.gaia_dico)
+                gai_file, gai_dico,
+                ice_file, ice_dico,
+                sis_file, sis_dico,
+                wac_file, wac_dico,
+                waq_file, waq_dico)
 
         else:
             self._error = self._run_read_case(self.my_id, self.casfile,
@@ -1250,20 +1314,15 @@ class ApiModule():
                 self.concatenation_step(self.cas)
                 self.logger.debug("ending concatenation for %s",
                                   self.casfile)
-                # Gaia concatenation
-                if self.gaia_file is not None:
-                    self.logger.debug("starting concatenation for %s",
-                                      self.gaia_file)
-                    self.concatenation_step(self.gaia_cas, code="GAI")
-                    self.logger.debug("ending concatenation for %s",
-                                      self.gaia_cas)
-                # Waqtel concatenation
-                if self.waqfile is not None:
-                    self.logger.debug("starting concatenation for %s",
-                                      self.waqfile)
-                    self.concatenation_step(self.waq_cas, code="WAQ")
-                    self.logger.debug("ending concatenation for %s",
-                                      self.waqfile)
+                # Concatenation for coupled modules
+                for data in self.cas_cpl.values():
+                    if data['file'] is not None:
+                        self.logger.debug("starting concatenation for %s",
+                                          data['file'])
+                        self.concatenation_step(data['cas'], code=data['short'])
+                        self.logger.debug("ending concatenation for %s",
+                                          data['file'])
+
                 # This will remove all partionned files
                 self.cleanup()
             self.comm.Barrier()

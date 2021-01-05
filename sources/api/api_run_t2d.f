@@ -74,7 +74,12 @@
       !>@param[in] GAIA_DICO Path to the gaia dictionary file
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE RUN_READ_CASE_T2D_D(INST,CAS_FILE, DICO_FILE,INIT,
-     &                               IERR,GAIA_CAS,GAIA_DICO)
+     &                               IERR,
+     &                               GAIA_CAS,GAIA_DICO,
+     &                               ICE_CAS,ICE_DICO,
+     &                               SIS_CAS,SIS_DICO,
+     &                               WAC_CAS,WAC_DICO,
+     &                               WAQ_CAS,WAQ_DICO)
 !
         TYPE(INSTANCE_T2D), INTENT(INOUT) :: INST
         CHARACTER(LEN=250), INTENT(IN) :: CAS_FILE
@@ -83,6 +88,14 @@
         INTEGER,            INTENT(OUT) :: IERR
         CHARACTER(LEN=250), INTENT(IN) :: GAIA_CAS
         CHARACTER(LEN=250), INTENT(IN) :: GAIA_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: SIS_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: SIS_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: ICE_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: ICE_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: WAC_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: WAC_DICO
+        CHARACTER(LEN=250), INTENT(IN) :: WAQ_CAS
+        CHARACTER(LEN=250), INTENT(IN) :: WAQ_DICO
 !
         CHARACTER(LEN=250) :: DUMMY
 
@@ -91,10 +104,10 @@
         CALL T2D_READ_CASE(
      &            CAS_FILE, DICO_FILE,
      &            GAIA_CAS, GAIA_DICO,
-     &            DUMMY, DUMMY,
-     &            DUMMY, DUMMY,
-     &            DUMMY, DUMMY,
-     &            DUMMY, DUMMY,
+     &            ICE_CAS, ICE_DICO,
+     &            SIS_CAS, SIS_DICO,
+     &            WAC_CAS, WAC_DICO,
+     &            WAQ_CAS, WAQ_DICO,
      &            INIT, IERR)
 !
       END SUBROUTINE RUN_READ_CASE_T2D_D
@@ -144,7 +157,6 @@
 !
         IERR = 0
 !
-        INST%NIT = INST%LT
         CALL T2D_STEP(IERR)
       END SUBROUTINE RUN_TIMESTEP_COMPUTE_T2D_D
       !

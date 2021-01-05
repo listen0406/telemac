@@ -1422,5 +1422,13 @@
 !     STORES DT FOR CASE WITH VARIABLE TIME-STEP
 !
       DTCAS = DT
+
+      if(tmax.eq.0.d0) then
+        if(duree.eq.0) then
+          tmax = at0 + dt*nit
+        else
+          tmax = at0 + duree
+        endif
+      endif
 !
       END SUBROUTINE t2d_init

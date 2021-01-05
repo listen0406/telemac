@@ -67,16 +67,6 @@
 !
       CALL T2D_INIT(IERR)
       call check_call(ierr, 't2d_init')
-
-      !TODO : change in telemac2d_init so that duree is always computed
-      !(maybe in lecdon)
-      if(tmax.eq.0.d0) then
-        if(duree.eq.0) then
-          tmax = at0 + dt*nit
-        else
-          tmax = at0 + duree
-        endif
-      endif
 !
 !-----------------------------------------------------------------------
 !

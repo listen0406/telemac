@@ -58,10 +58,12 @@
         IF(INCLUS(COUPLING,'WAQTEL')) THEN
           CALL CONFIG_CODE(4)
           CALL BIEF_CLOSE_FILES(WAQ_FILES,MAXLU_WAQ,.FALSE.)
+          CALL DEALL_WAQTEL()
         ENDIF
         IF(INCLUS(COUPLING,'KHIONE')) THEN
           CALL CONFIG_CODE(5)
           CALL BIEF_CLOSE_FILES(ICE_FILES,MAXLU_ICE,.FALSE.)
+          CALL DEALL_KHIONE()
         ENDIF
 !
 !-----------------------------------------------------------------------
