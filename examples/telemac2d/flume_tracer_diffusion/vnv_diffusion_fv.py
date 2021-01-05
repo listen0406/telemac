@@ -96,8 +96,8 @@ class VnvStudy(AbstractVnvStudy):
         #
         # Load all results as a list:
         res_list, res_labels = self.get_study_res(module='T2D', whitelist=['seq'])
-        geom, _ = self.get_study_res('kin1_seq:T2DGEO', load_bnd=True)
-        res,  _ = self.get_study_res('kin1_seq:T2DRES')
+        geom, _ = self.get_study_res('tpf_seq:T2DGEO', load_bnd=True)
+        res,  _ = self.get_study_res('tpf_seq:T2DRES')
 
         #======================================================================
         # DESCRIPTION PLOTS:
