@@ -229,7 +229,7 @@
       IF((SORDER.EQ.2).OR.(IVIS.EQ.1)) THEN
         CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,
      &               FLUX,MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
-     &               MESH%IFABOR%I)
+     &               MESH%IFABOR%I,DT)
       ENDIF
 !
       IF(SORDER.EQ.2) THEN
@@ -249,7 +249,8 @@
         CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
      &                 MESH%CMI%R,DJXT,DJYT,DXT,DYT,MESH%DPX%R,
      &                 MESH%DPY%R,BETA,DSZ,MESH%AIRST%R,HC%R,FLUXT,
-     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R)
+     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R,LEO,DT,
+     &                 GPRDTIME)
       ENDIF
 !
       CALL MAJZZ(W,FLUX,FLUX_OLD,QU,QV,LIMPRO%I,T)

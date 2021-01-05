@@ -3,7 +3,7 @@
 !                   ********************
 !
      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
-     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL)
+     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,LEO,DT,GPRDTIME)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -42,7 +42,7 @@
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
      &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
-     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP,
+     &                                 H,TN,TBOR,FLUHTEMP,FLUHBTEMP,
      &                                 MVIST
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL
       USE INTERFACE_PARALLEL, ONLY : P_SUM
@@ -52,16 +52,18 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
       INTEGER, INTENT(IN)             :: IFABOR(NELMAX,3)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*),DT
       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*)
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
+      DOUBLE PRECISION, INTENT(IN)    :: GPRDTIME
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
 !
 !
@@ -128,7 +130,8 @@
       IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
      &MESH%SURFAC%R,V2DPAR%R,H%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
      &DXT,DYT,DIFT,DIFNU(ITRAC),FLUXT%ADR(ITRAC)%P%R,DT,MESH,
-     &MVIST(ITRAC),MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,MESH%IFABOR%I)
+     &MVIST(ITRAC),MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,MESH%IFABOR%I,
+     &LEO,GPRDTIME)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER

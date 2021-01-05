@@ -3,7 +3,7 @@
 !                   ******************
 !
      &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY,IVIS,CE,
-     & VNOCL,ELTSEG,NUBO,IFABOR,DT)
+     & VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -50,13 +50,14 @@
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
      &                                 V2DPAR,PROPNU,EPS_FV,MVISUV,
-     &                                 NSEG,X,Y
+     &                                 NSEG,X,Y,AT,LT,PTINIG,TMAX
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_GRADNOD => GRADNOD
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN)             :: IVIS
       INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
@@ -69,13 +70,14 @@
       DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL YESNO(NSEG)
+      LOGICAL YESNO(NSEG),THEEND
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR,IEL,I,NSG
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR
-      DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD
+      DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
@@ -278,6 +280,23 @@
         ENDDO
 !       FOR PARALLELISM
         IF(NCSIZE.GT.1) DT=P_MIN(DT)
+!
+!       GRAPHIC PRINTOUT ADAPTATION
+!
+        THEEND =.FALSE.
+        LEO    =.FALSE.
+        IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
+!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
+        IS=CEILING(AT/GPRDTIME)
+        RESTE=IS*GPRDTIME-AT
+!
+        IF(THEEND.OR.
+     &    (RESTE.LE.DT.AND.
+     &     RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
+!         HERE THERE IS GRAPHICAL OUTPUT
+          LEO = .TRUE.
+          DT=MIN(RESTE,DT)
+        ENDIF
 
       ELSE
         WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVISUV

@@ -2,8 +2,8 @@
                     SUBROUTINE GRADNODT
 !                   *******************
 !
-     &(NS,NT,NU,AIRT,AIRS,H,T,DPX,DPY,DJX,DJY,
-     & DX,DY,DIFT,CVIST,CE,DT,MESH,MVIST,VNOCL,ELTSEG,NUBO,IFABOR)
+     &(NS,NT,NU,AIRT,AIRS,H,T,DPX,DPY,DJX,DJY,DX,DY,DIFT,CVIST,CE,DT,
+     & MESH,MVIST,VNOCL,ELTSEG,NUBO,IFABOR,LEO,GPRDTIME)
 !
 !!***********************************************************************
 ! TELEMAC2D   V6P3                                   21/07/2013
@@ -55,7 +55,8 @@
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT
-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NSEG,X,Y,V2DPAR
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NSEG,X,Y,V2DPAR,AT,TMAX,LT,
+     &                                 PTINIG
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY: OV
@@ -63,9 +64,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      LOGICAL, INTENT(IN)             :: DIFT
+      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN)             :: NS,NT,MVIST
       INTEGER, INTENT(IN)             :: NU(NT,3)
-      LOGICAL, INTENT(IN)             :: DIFT
       INTEGER, INTENT(IN)             :: ELTSEG(NT,3)
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       INTEGER, INTENT(IN)             :: IFABOR(NT,3)
@@ -76,14 +78,15 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(IN)    :: CVIST
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: GPRDTIME
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL YESNO(NSEG)
+      LOGICAL YESNO(NSEG),THEEND
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TEMPOR,TIERS
-      DOUBLE PRECISION RNN,DIST,DEMI,DTD
+      DOUBLE PRECISION RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN)
 !
       TIERS = 1.0D0/3.0D0
@@ -212,6 +215,23 @@
           ENDDO
 !         FOR PARALLELISM
           IF(NCSIZE.GT.1) DT=P_MIN(DT)
+!
+!         GRAPHIC PRINTOUT ADAPTATION
+!
+          THEEND =.FALSE.
+          LEO    =.FALSE.
+          IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
+!         ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
+          IS=CEILING(AT/GPRDTIME)
+          RESTE=IS*GPRDTIME-AT
+!
+          IF(THEEND.OR.
+     &      (RESTE.LE.DT.AND.
+     &       RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
+!           HERE THERE IS GRAPHICAL OUTPUT
+            LEO = .TRUE.
+            DT=MIN(RESTE,DT)
+          ENDIF
 !
         ELSE
           WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIST
