@@ -79,10 +79,36 @@ class VnvStudy(AbstractVnvStudy):
             annotate_bnd=True,
             plot_mesh=True)
 
+
+        #======================================================================
+        # PLOT 2D
+        records = [0, -1]
+
+        for j, res in  enumerate(res_list):
+            for idx, record in enumerate(records):
+                vnv_plot2d(\
+                    'TRACER 1',
+                    res,
+                    record=record,
+                    fig_size=(10, 2),
+                    vmin=0., vmax=1., nv=6,
+                    fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
+                    filled_contours=True,
+                    plot_mesh=True)
+
+                vnv_plot2d(\
+                    'TRACER 2',
+                    res,
+                    record=record,
+                    fig_size=(10, 2),
+                    vmin=0., vmax=1., nv=6,
+                    fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
+                    filled_contours=True,
+                    plot_mesh=True)
+
         #======================================================================
         # PLOT 1D
-        records = [0, 1, 2, -1]
-        records = range(9)
+        records = range(6)
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\
@@ -95,17 +121,6 @@ class VnvStudy(AbstractVnvStudy):
                 x_label='x',
                 fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
                 plot_bottom=True)
-
-#            vnv_plot1d_polylines(\
-#                'VELOCITY U',
-#                res_list,
-#                res_labels,
-#                record=record,
-#                fig_size=(8, 5),
-#                y_label='U',
-#                x_label='x',
-#                fig_name='img/t2d_diffusiontracer_vf_u_{}'.format(record),
-#                plot_bottom=True)
 
             vnv_plot1d_polylines(\
                 'TRACER 1',
