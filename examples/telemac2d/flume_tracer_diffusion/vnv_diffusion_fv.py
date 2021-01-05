@@ -17,6 +17,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 1
         self.tags = ['telemac2d', 'fv']
+        self.final_time = 10.
+        self.nu = 1.
 
     def _pre(self):
         """
@@ -27,6 +29,9 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # LEGACY SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', [1,1])
         self.add_study('leg_seq', 'telemac2d', casname, cas=cas)
@@ -37,6 +42,9 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME MODEL FOR TRACER DIFFUSION', [2,2])
         self.add_study('tpf_seq', 'telemac2d', casname, cas=cas)
@@ -111,22 +119,27 @@ class VnvStudy(AbstractVnvStudy):
         records = range(6)
 
         for idx, record in enumerate(records):
-            vnv_plot1d_polylines(\
-                'FREE SURFACE',
-                res_list,
-                res_labels,
-                record=record,
-                fig_size=(8, 5),
-                y_label='z',
-                x_label='x',
-                fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
-                plot_bottom=True)
+#            vnv_plot1d_polylines(\
+#                'FREE SURFACE',
+#                res_list,
+#                res_labels,
+#                record=record,
+#                fig_size=(8, 5),
+#                y_label='z',
+#                x_label='x',
+#                fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
+#                plot_bottom=True)
+
+            T1_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T1")
+            T2_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T2")
 
             vnv_plot1d_polylines(\
                 'TRACER 1',
                 res_list,
                 res_labels,
                 record=record,
+                ref_data=T1_ref,
+                ref_label="1D_reference",
                 fig_size=(8, 5),
                 y_label='tracer',
                 x_label='x',
@@ -139,6 +152,8 @@ class VnvStudy(AbstractVnvStudy):
                 'TRACER 2',
                 res_list,
                 res_labels,
+                ref_data=T2_ref,
+                ref_label="1D_reference",
                 record=record,
                 fig_size=(8, 5),
                 y_label='tracer',
@@ -148,4 +163,33 @@ class VnvStudy(AbstractVnvStudy):
                 markers=True,
                 markevery=15)
 
+
+def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.1,sol="T1"):
+    """
+    Euler explicit DF resolution of 1D diffusion equation
+    """
+    dt = CFL*dx**2/(2*nu)
+    x = np.linspace(0, L, int(L/dx) + 1)
+    t = np.linspace(0, T, int(T/dt) + 1)
+    nx = len(x)
+    nt = len(t)
+    u  = np.zeros(nx)
+    un = np.zeros(nx)
+
+    for i in range(nx):
+        if sol=="T1":
+            un[i] = np.exp(-0.5*(x[i] -10.)**2)
+        elif sol=="T2":
+            if x[i] >= 7.5 and x[i] <=12.5: 
+                un[i] = 1.
+            else:
+                un[i] = 0.
+
+    for n in range(nt):
+        un[0] = un[1]
+        un[-1] = un[-2] 
+        for i in range(1, nx-1):
+            u[i] = un[i] + nu*dt*(un[i-1] - 2.*un[i] + un[i+1])/dx**2
+        un = u
+    return np.transpose(np.array([x, u]))
 
