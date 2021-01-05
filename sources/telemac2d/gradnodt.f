@@ -204,6 +204,9 @@
           ENDDO
 
 !         LIMITATION OF THE TIME STEP
+          IF(NCSIZE.GT.1)THEN
+            CALL PARCOM2(SAUX,SAUX,SAUX,NS,1,2,1,MESH)
+          ENDIF
           DO I=1,NPOIN
             DTD = V2DPAR%R(I)/SAUX(I)
             DT = MIN(DT, DTD)

@@ -82,6 +82,7 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # PLOT 1D
         records = [0, 1, 2, -1]
+        records = range(9)
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\
