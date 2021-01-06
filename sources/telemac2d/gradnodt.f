@@ -200,11 +200,11 @@
 !               FOR LIMITATION OF THE TIME STEP
                 SAUX(NUBO1) = SAUX(NUBO1) + AUX
                 SAUX(NUBO2) = SAUX(NUBO2) + AUX
-
+!
               ENDIF
             ENDDO
           ENDDO
-
+!
 !         LIMITATION OF THE TIME STEP
           IF(NCSIZE.GT.1)THEN
             CALL PARCOM2(SAUX,SAUX,SAUX,NS,1,2,1,MESH)
@@ -216,7 +216,7 @@
 !         FOR PARALLELISM
           IF(NCSIZE.GT.1) DT=P_MIN(DT)
 !
-!         GRAPHIC PRINTOUT ADAPTATION
+!         GRAPHICAL PRINTOUT ADAPTATION
 !
           THEEND =.FALSE.
           LEO    =.FALSE.

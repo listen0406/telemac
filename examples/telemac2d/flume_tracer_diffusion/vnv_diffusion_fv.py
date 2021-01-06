@@ -57,7 +57,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        self.check_epsilons('tpf_seq:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
+        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[0.1])
+        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[0.1])
 
+        self.check_epsilons('leg_seq:T2DRES', 'f2d_flume_leg.slf', eps=[1e-6])
+        self.check_epsilons('leg_par:T2DRES', 'f2d_flume_leg.slf', eps=[1e-1])
+        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-1])
 
     def _post(self):
         """
@@ -180,14 +186,14 @@ def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.1,sol="T1"):
         if sol=="T1":
             un[i] = np.exp(-0.5*(x[i] -10.)**2)
         elif sol=="T2":
-            if x[i] >= 7.5 and x[i] <=12.5: 
+            if x[i] >= 7.5 and x[i] <=12.5:
                 un[i] = 1.
             else:
                 un[i] = 0.
 
     for n in range(nt):
         un[0] = un[1]
-        un[-1] = un[-2] 
+        un[-1] = un[-2]
         for i in range(1, nx-1):
             u[i] = un[i] + nu*dt*(un[i-1] - 2.*un[i] + un[i+1])/dx**2
         un = u
