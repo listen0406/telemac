@@ -56,7 +56,7 @@
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NSEG,X,Y,V2DPAR,AT,TMAX,LT,
-     &                                 PTINIG
+     &                                 PTINIG,CFLWTD
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY: OV
@@ -210,14 +210,13 @@
             CALL PARCOM2(SAUX,SAUX,SAUX,NS,1,2,1,MESH)
           ENDIF
           DO I=1,NPOIN
-            DTD = V2DPAR%R(I)/SAUX(I)
+            DTD = CFLWTD*V2DPAR%R(I)/SAUX(I)
             DT = MIN(DT, DTD)
           ENDDO
 !         FOR PARALLELISM
           IF(NCSIZE.GT.1) DT=P_MIN(DT)
 !
 !         GRAPHICAL PRINTOUT ADAPTATION
-!
           THEEND =.FALSE.
           LEO    =.FALSE.
           IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP

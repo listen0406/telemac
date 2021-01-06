@@ -1182,7 +1182,8 @@
      &                      DX,DY,DIFT,CVIST,CE,DT,MESH,MVIST,VNOCL,
      &                      ELTSEG,NUBO,IFABOR,LEO,GPRDTIME)
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NSEG,X,Y,V2DPAR
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NSEG,X,Y,V2DPAR,AT,TMAX,LT,
+     &                                 PTINIG,CFLWTD
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY: OV
@@ -1215,8 +1216,8 @@
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 V2DPAR,PROPNU,EPS_FV,MVISUV,
-     &                                 NSEG,X,Y
+     &                                 V2DPAR,PROPNU,EPS_FV,MVISUV,NSEG,
+     &                                 X,Y,AT,LT,PTINIG,TMAX,CFLWTD
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: IVIS
