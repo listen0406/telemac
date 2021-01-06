@@ -205,8 +205,8 @@
           NUBO3 = IKLE(JT,3)
 !
           AIRJ=   MESH%SURFAC%R(JT)
-          HTT = UA(1,NUBO1)+UA(1,NUBO2)+UA(1,NUBO3)
-          AUX = PROPNU*AIRJ*HTT/3.D0
+          HTT = (UA(1,NUBO1)+UA(1,NUBO2)+UA(1,NUBO3))/3.D0
+          AUX = 2.D0*PROPNU*AIRJ*HTT
 !
           CE(NUBO1,2)       = CE(NUBO1,2) -AUX*
      &    (DJX(2,JT)*DPX(1,JT)+DJY(2,JT)*DPY(1,JT))
@@ -248,7 +248,7 @@
 !
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2) +
      &               SQRT((Y(NUBO2)-Y(NUBO1))**2)
-              AUX = PROPNU*RNN/DIST
+              AUX = 2.D0*PROPNU*RNN/DIST
 !
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE

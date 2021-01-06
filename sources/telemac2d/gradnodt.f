@@ -152,9 +152,9 @@
             NUBO2 = NU(JT,2)
             NUBO3 = NU(JT,3)
 !
-            AIRJ =  AIRT(JT)
-            HTT  = H(NUBO1)+H(NUBO2)+H(NUBO3)
-            AUX  =  CVIST*DT*AIRJ*HTT/3.
+            AIRJ = AIRT(JT)
+            HTT  = (H(NUBO1)+H(NUBO2)+H(NUBO3))/3.D0
+            AUX  = 2.D0*CVIST*AIRJ*HTT
 !
             CE(NUBO1)       = CE(NUBO1) -AUX*
      &      (DJX(JT)*DPX(1,JT)+DJY(JT)*DPY(1,JT))
@@ -183,7 +183,7 @@
 !
                 DIST = SQRT((X(NUBO2)-X(NUBO1))**2) +
      &                 SQRT((Y(NUBO2)-Y(NUBO1))**2)
-                AUX = CVIST*RNN/DIST
+                AUX = 2.D0*CVIST*RNN/DIST
 !
 !               INTERFACE EDGES
                 IF(NCSIZE.GT.1)THEN
