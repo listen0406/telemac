@@ -229,7 +229,7 @@
       IF((SORDER.EQ.2).OR.(IVIS.EQ.1)) THEN
         CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,
      &               FLUX,MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
-     &               MESH%IFABOR%I,DT)
+     &               MESH%IFABOR%I,DT,LEO,GPRDTIME)
       ENDIF
 !
       IF(SORDER.EQ.2) THEN

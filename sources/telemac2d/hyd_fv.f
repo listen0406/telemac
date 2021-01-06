@@ -65,13 +65,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALIZATION OF CE
-      DO IS=1,3
-        DO IVAR=1,NPOIN
-          CE(IVAR,IS) = 0.D0
-        ENDDO
-      ENDDO
-!
 !     INITIALIZATION OF YESNO
       DO I=1,NSEG
         YESNO(I)=.FALSE.
