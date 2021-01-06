@@ -74,3 +74,4 @@ FRICTION COEFFICIENT    = 0.025
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_frazil_growth_sal.cas'
 ASCII ATMOSPHERIC DATA FILE  = 't2d_frazil_growth_meteo.lqd'
+DIFFUSION OF VELOCITY        = NO
