@@ -17,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 1
         self.tags = ['telemac2d', 'fv']
-        self.final_time = 10.
+        self.final_time = 20.
         self.nu = 1.
         self.dt = 1.38464825e-2
 
@@ -97,7 +97,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 2D
-        records = [0, -1]
+        records = [0, 2, 4, 6, 8, 10, -1]
 
         for j, res in  enumerate(res_list):
             for idx, record in enumerate(records):
@@ -106,7 +106,6 @@ class VnvStudy(AbstractVnvStudy):
                     res,
                     record=record,
                     fig_size=(10, 2),
-                    vmin=0., vmax=1., nv=6,
                     fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
                     plot_mesh=True)
@@ -116,14 +115,13 @@ class VnvStudy(AbstractVnvStudy):
                     res,
                     record=record,
                     fig_size=(10, 2),
-                    vmin=0., vmax=1., nv=6,
                     fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
                     plot_mesh=True)
 
         #======================================================================
         # PLOT 1D
-        records = range(6)
+        records = range(10)
 
         for idx, record in enumerate(records):
 #            vnv_plot1d_polylines(\
@@ -146,10 +144,11 @@ class VnvStudy(AbstractVnvStudy):
                 res_labels,
                 record=record,
                 ref_data=T1_ref,
-                ref_label="1D_reference",
+                ref_label="Reference",
                 fig_size=(8, 5),
                 y_label='tracer',
                 x_label='x',
+                ylim=[0,1],
                 fig_name='img/t2d_diffusiontracer_vf_T1_{}'.format(record),
                 plot_bottom=True,
                 markers=True,
@@ -160,11 +159,12 @@ class VnvStudy(AbstractVnvStudy):
                 res_list,
                 res_labels,
                 ref_data=T2_ref,
-                ref_label="1D_reference",
+                ref_label="Reference",
                 record=record,
                 fig_size=(8, 5),
                 y_label='tracer',
                 x_label='x',
+                ylim=[0,1],
                 fig_name='img/t2d_diffusiontracer_vf_T2_{}'.format(record),
                 plot_bottom=True,
                 markers=True,
