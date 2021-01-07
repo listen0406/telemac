@@ -34,7 +34,7 @@ def main():
     stochastic_EnKF = False
 
     # Verbosity
-    verbose_EnKF = False
+    verbose_EnKF = True
 
     # Debug mode
     debug_EnKF = False
@@ -125,23 +125,30 @@ def main():
     true_param = []  # Prepared empty on other processors (could be set to None)
     if study.master:
         # Read in perturbations from precomputed base
-        db_file = os.path.join('input_data', 'x_train.npy')
-        pert_db_full = np.load(os.path.realpath(db_file))
-        pert_select = np.hstack([pert_config.map_switch[v]
-                                 for v in pert_config.map_switch])
-        pert_db = pert_db_full[:,pert_select]
-        if pert_db.shape[0] < ens_first + ens_size - 1:
-            raise Exception("Perturbation data base {}\n".format(db_file),
-                            "is too small for the required sample ({} to {})".
-                            format(ens_first, ens_first + ens_size - 1),
-                            " STOP")
+#        db_file = os.path.join('input_data', 'x_train.npy')
+#        pert_db_full = np.load(os.path.realpath(db_file))
+#        pert_select = np.hstack([pert_config.map_switch[v]
+#                                 for v in pert_config.map_switch])
+#        pert_db = pert_db_full[:,pert_select]
+#        if pert_db.shape[0] < ens_first + ens_size - 1:
+#            raise Exception("Perturbation data base {}\n".format(db_file),
+#                            "is too small for the required sample ({} to {})".
+#                            format(ens_first, ens_first + ens_size - 1),
+#                            " STOP")
 
         # Choose "True parameters" as the large data base mean
-        true_param = pert_db.mean(axis=0)
-
+#        true_param = pert_db.mean(axis=0)
+        true_param = np.array([18, 48, 41, 43])
+        true_param = true_param[pert_config.map_switch['Ks']]
+        print ('true_param', true_param)
         # Create the perturbation set for the ensemble run
-        ens_pert = pert_db[ens_first:ens_first + ens_size, :]
-
+#        ens_pert = pert_db[ens_first:ens_first + ens_size, :]
+        nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
+        dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
+        min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
+        max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
+        ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
+        print ('ens_pert=', ens_pert)
         # Validate the pertubation
         if not pert_mapper(None, ens_pert[0], validate=True):
             raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
