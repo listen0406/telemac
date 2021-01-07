@@ -58,13 +58,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('tpf_seq:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
-#        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[0.1])
-#        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[0.1])
-#
-#        self.check_epsilons('leg_seq:T2DRES', 'f2d_flume_leg.slf', eps=[1e-6])
-#        self.check_epsilons('leg_par:T2DRES', 'f2d_flume_leg.slf', eps=[1e-1])
-#        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-1])
+        self.check_epsilons('tpf_seq:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
+        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[0.1])
+        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[0.1])
+
+        self.check_epsilons('leg_seq:T2DRES', 'f2d_flume_leg.slf', eps=[1e-6])
+        self.check_epsilons('leg_par:T2DRES', 'f2d_flume_leg.slf', eps=[1e-1])
+        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-1])
 
     def _post(self):
         """
