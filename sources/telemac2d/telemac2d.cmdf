@@ -1200,6 +1200,8 @@ files: friction_def.f
   trsce.f
   valro.f
   caldt.f
+  diffusion_flux_fv.f
+  diffusion_fv.f
   zerophi.f
   zeropsi.f
   cdl_cin.f
@@ -1219,12 +1221,12 @@ files: friction_def.f
   gradnodt.f
   flux_trac.f
   fv_balance.f
-  gradnod.f
   seg_neighbors.f
   init_fv.f
   init_trac.f
   cdlproj.f
   majzz.f
+  gradnod.f
   gradz.f
   second_order.f
   nonnewt_fv.f

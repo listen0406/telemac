@@ -111,6 +111,10 @@
         ENDIF
       ENDIF
 !
+!-----------------------------------------------------------------------
+!
+      CALL GRADNOD(IKLE%I,UA,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
+!
       IF(.NOT.DEJA_FC) THEN
         ALLOCATE(DSH_FC(2,NSEG),STAT=ERR)
         IF(ERR.NE.0) GO TO 1001
