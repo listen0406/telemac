@@ -82,7 +82,7 @@
       DEMI = 0.5D0
 !
 !       INITIALISES CE
-      CALL OV('X=0     ' ,X=CE, DIM1=NPOIN)
+      CALL OV('X=0     ',X=CE, DIM1=NPOIN)
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------

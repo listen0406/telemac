@@ -41,8 +41,8 @@
 !     DIFFUSION ON U
 !
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
-     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%IFABOR%I,
-     &                         MESH%NUBO%I,DT,LEO,GPRDTIME,MVISUV,
+     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
+     &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
@@ -51,8 +51,8 @@
 !     DIFFUSION ON V
 !
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
-     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%IFABOR%I,
-     &                         MESH%NUBO%I,DT,LEO,GPRDTIME,MVISUV,
+     &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
+     &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
@@ -61,12 +61,12 @@
 !
 !     DIFFUSION ON T
 !
-      IF(NTRAC.EQ.0.AND.DIFT) THEN
+      IF(NTRAC.GT.0.AND.DIFT) THEN
         DO ITRAC=1,NTRAC
           CALL DIFFUSION_FLUX_FV(IKLE%I,TN%ADR(ITRAC)%P%R,MESH%DPX%R,
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
-     &                           MESH%ELTSEG%I,MESH%IFABOR%I,
-     &                           MESH%NUBO%I,DT,LEO,GPRDTIME,
+     &                           MESH%ELTSEG%I,MESH%NUBO%I,
+     &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNU(ITRAC))
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)

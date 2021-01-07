@@ -35,7 +35,6 @@ NON-NEWTONIAN PSEUDO-BIPHASIC MODEL = True
 /// 2.3-numerical parameters hydro
 EQUATIONS = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME = 5
-DIFFUSION OF VELOCITY = NO
 ////////////////////////////////////////////////////////////////////////
 /// 3-general parameters
 /// 3.1-time
@@ -43,8 +42,13 @@ DURATION = 900.0
 VARIABLE TIME-STEP = True
 DESIRED COURANT NUMBER = 0.8
 ////////////////////////////////////////////////////////////////////////
-/// 4-tracers
-/// 4.1-boundary conditions for tracers
+/// 4-numerical parameters
+/// 4.1-diffusion
+DIFFUSION OF VELOCITY = False
+////////////////////////////////////////////////////////////////////////
+/// 5-tracers
+/// 5.1-boundary conditions for tracers
 PRESCRIBED TRACERS VALUES = 0.0;0.0;0.5
-/// 4.2-setting
+/// 5.2-setting
 INITIAL VALUES OF TRACERS = 0.0
+DIFFUSION OF TRACERS = False
