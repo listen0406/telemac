@@ -11,30 +11,6 @@
 !
 !brief    COMPUTES THE DIFFUSION TERMS.
 !
-!history  INRIA
-!+
-!+        V5P4
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
-!history  R. ATA (EDF R&D-LNHE)
-!+        13/04/2013
-!+        V6P3
-!+   Optimization and parallel implementation
-!+   More explicit english comments
-!
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CE             |<--| DIFFUSION TERM
 !| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
@@ -76,12 +52,12 @@
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
       DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
-      DOUBLE PRECISION SAUX(NPOIN),DJX,DJY
+      DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       DEMI = 0.5D0
 !
-!       INITIALISES CE
+!     INITIALISES CE
       CALL OV('X=0     ',X=CE, DIM1=NPOIN)
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
 !
@@ -99,17 +75,13 @@
 !
           AIRJ=   MESH%SURFAC%R(JT)
 !
-!    COMPUTES THE VELOCITY GRADIENTS
-!
+!         COMPUTES THE GRADIENTS
           DJX = VAR(NUBO1)*DPX(1,JT)+VAR(NUBO2)*DPX(2,JT)+
      &                   VAR(NUBO3)*DPX(3,JT)! GRAD_X(U)|_Tk
           DJY = VAR(NUBO1)*DPY(1,JT)+VAR(NUBO2)*DPY(2,JT)+
      &                   VAR(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
 !
-!
-!     COMPUTES THE VELOCITY DIFFUSION TERMS
-!
-!
+!         COMPUTES THE DIFFUSION TERMS
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
           AUX = 2.D0*PROPNU*AIRJ*HTT
 !
@@ -120,9 +92,14 @@
           CE(NUBO3)       = CE(NUBO3) -AUX*
      &    (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
+!         FOR LIMITATION OF THE TIME STEP
+          SAUX(NUBO1) = SAUX(NUBO1) + AUX/(HTT*AIRJ)
+          SAUX(NUBO2) = SAUX(NUBO2) + AUX/(HTT*AIRJ)
+          SAUX(NUBO3) = SAUX(NUBO3) + AUX/(HTT*AIRJ)
+!
         ENDDO
 !
-!     TWO POINT FLUX SCHEME
+!     TWO POINT FLUX
       ELSEIF(MVIS.EQ.2) THEN
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -139,8 +116,8 @@
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
 !
-              DIST = SQRT((X(NUBO2)-X(NUBO1))**2) +
-     &               SQRT((Y(NUBO2)-Y(NUBO1))**2)
+              DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
+     &                    (Y(NUBO2)-Y(NUBO1))**2)
               AUX = 2.D0*PROPNU*RNN/DIST
 !
               IF(NCSIZE.GT.1)THEN
@@ -161,41 +138,40 @@
             ENDIF
           ENDDO
         ENDDO
-
-!       LIMITATION OF THE TIME STEP
-        IF(NCSIZE.GT.1)THEN
-          CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
-        ENDIF
-        DO I=1,NPOIN
-          DTD = CFLWTD*V2DPAR%R(I)/SAUX(I)
-          DT = MIN(DT, DTD)
-        ENDDO
-!       FOR PARALLELISM
-        IF(NCSIZE.GT.1) DT=P_MIN(DT)
-!
-!       GRAPHIC PRINTOUT ADAPTATION
-        THEEND =.FALSE.
-        LEO    =.FALSE.
-        IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
-!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-        IS=CEILING(AT/GPRDTIME)
-        RESTE=IS*GPRDTIME-AT
-!
-        IF(THEEND.OR.
-     &    (RESTE.LE.DT.AND.
-     &     RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
-!         HERE THERE IS GRAPHICAL OUTPUT
-          LEO = .TRUE.
-          DT=MIN(RESTE,DT)
-        ENDIF
-
       ELSE
         WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIS
         WRITE(LU,*)'NOT IMPLEMENTED'
         CALL PLANTE(1)
         STOP
-!
       ENDIF
+
+!     LIMITATION OF THE TIME STEP
+      IF(NCSIZE.GT.1)THEN
+        CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
+      ENDIF
+      DO I=1,NPOIN
+        DTD = CFLWTD*V2DPAR%R(I)/SAUX(I)
+        DT = MIN(DT, DTD)
+      ENDDO
+!     FOR PARALLELISM
+      IF(NCSIZE.GT.1) DT=P_MIN(DT)
+!
+!     GRAPHIC PRINTOUT ADAPTATION
+      THEEND =.FALSE.
+      LEO    =.FALSE.
+      IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
+!     ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
+      IS=CEILING(AT/GPRDTIME)
+      RESTE=IS*GPRDTIME-AT
+!
+      IF(THEEND.OR.
+     &  (RESTE.LE.DT.AND.
+     &   RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
+!         HERE THERE IS GRAPHICAL OUTPUT
+        LEO = .TRUE.
+        DT=MIN(RESTE,DT)
+      ENDIF
+
 !     FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN                 ! NPON,NPLAN,ICOM,IAN
         CALL PARCOM2(CE,CE,CE,NPOIN,1,2,1,MESH )
