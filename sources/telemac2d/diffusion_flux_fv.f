@@ -73,7 +73,7 @@
           NUBO2 = IKLE(JT,2)
           NUBO3 = IKLE(JT,3)
 !
-          AIRJ=   MESH%SURFAC%R(JT)
+          AIRJ = MESH%SURFAC%R(JT)
 !
 !         COMPUTES THE GRADIENTS
           DJX = VAR(NUBO1)*DPX(1,JT)+VAR(NUBO2)*DPX(2,JT)+
@@ -83,7 +83,7 @@
 !
 !         COMPUTES THE DIFFUSION TERMS
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
-          AUX = 2.D0*PROPNU*AIRJ*HTT
+          AUX = PROPNU*AIRJ*HTT
 !
           CE(NUBO1)       = CE(NUBO1) -AUX*
      &    (DJX*DPX(1,JT)+DJY*DPY(1,JT))
@@ -118,7 +118,7 @@
 !
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
      &                    (Y(NUBO2)-Y(NUBO1))**2)
-              AUX = 2.D0*PROPNU*RNN/DIST
+              AUX = PROPNU*RNN/DIST
 !
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE

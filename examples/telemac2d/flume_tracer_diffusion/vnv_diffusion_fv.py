@@ -19,13 +19,23 @@ class VnvStudy(AbstractVnvStudy):
         self.tags = ['telemac2d', 'fv']
         self.final_time = 20.
         self.nu = 1.
-        self.dt = 1.38464825e-2
 
     def _pre(self):
         """
         Defining the studies
         """
         casname='t2d_diffusion_FV.cas'
+
+        #======================================================================
+        # EF SCHEME
+        cas = TelemacCas('t2d_diffusion_FE.cas', get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
+        del cas
 
         #======================================================================
         # LEGACY SCHEME
@@ -59,12 +69,12 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         self.check_epsilons('tpf_seq:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[0.1])
-        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[0.1])
+        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
+        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
         self.check_epsilons('leg_seq:T2DRES', 'f2d_flume_leg.slf', eps=[1e-6])
-        self.check_epsilons('leg_par:T2DRES', 'f2d_flume_leg.slf', eps=[1e-1])
-        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-1])
+        self.check_epsilons('leg_par:T2DRES', 'f2d_flume_leg.slf', eps=[1e-6])
+        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
@@ -79,7 +89,7 @@ class VnvStudy(AbstractVnvStudy):
         # GET TELEMAC RESULT FILES:
         #
         # Load all results as a list:
-        res_list, res_labels = self.get_study_res(module='T2D', whitelist=['seq'])
+        res_list, res_labels = self.get_study_res(module='T2D', whitelist=['par'])
         geom, _ = self.get_study_res('tpf_seq:T2DGEO', load_bnd=True)
         res,  _ = self.get_study_res('tpf_seq:T2DRES')
 
@@ -136,8 +146,8 @@ class VnvStudy(AbstractVnvStudy):
 #                fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
 #                plot_bottom=True)
 
-            T1_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T1", dt=self.dt)
-            T2_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T2", dt=self.dt)
+            T1_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T1")
+            T2_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T2")
 
             vnv_plot1d_polylines(\
                 'TRACER 1',
@@ -172,7 +182,7 @@ class VnvStudy(AbstractVnvStudy):
                 markevery=15)
 
 
-def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.05,dt=None,sol="T1"):
+def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.025,dt=None,sol="T1"):
     """
     Euler explicit DF resolution of 1D diffusion equation
     """
