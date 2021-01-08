@@ -52,7 +52,7 @@ The deposition flux for mud is computed by the expression:
 \begin{equation}
 D = w_{s} C \left[1-\left(\frac{\sqrt{\tau_b/\rho}}{u_{*mud}^{cr}}\right)^2 \right],
 \end{equation}
-where $u_{*mud}^{cr}$ is the critical shear velocity for mud deposition, expressed in [m/s] and provided by the keyword {\ttfamily CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION} (real type, set to {\ttfamily = 1000.} by default).
+where $u_{*mud}^{cr}$ is the critical shear velocity for mud deposition, expressed in [m/s] and computed as $\sqrt{\tau_{d,mud}/\rho}$ with $\tau_{d,mud}$ provided by the keyword {\ttfamily CLASSES CRITICAL SHEAR STRESS FOR MUD DEPOSITION} (real type, set to {\ttfamily = 1000.} N/m$^2$ by default).
 
 For the evaluation of the settling velocity $w_s $, if the keyword {\ttfamily CLASSES SETTLING VELOCITIES} is not included in the steering file, \gaia{} computes the settling velocity for each sediment class by the Stokes, Zanke or van Rijn formulae depending on the grain size.
 The same result is found by providing the keyword and its corresponding value as {\ttfamily CLASSES SETTLING VELOCITIES = -9}. Further details can be found in the subroutine \texttt{settling\_vel.f}.
