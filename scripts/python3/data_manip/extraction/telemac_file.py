@@ -1639,6 +1639,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                        - a constant
                        - a array of npoin3 size
                        - a function of x and y that will be applied to the coordiantes of the points
+        @param loc (str) 'inside' will appyl to points inside the polygon
+                         'outside' will apply to points outside the polygon
         """
         points = np.column_stack((self.tri.x, self.tri.y))
 
@@ -1657,6 +1659,12 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # check that values is of proper size
         if isinstance(values, (int, float)):
             data = np.ones((coord_x.shape[0]), dtype=np.float64) * values
+        elif isinstance(values, (np.ndarray, list)):
+            if len(values) != self.npoin3:
+                raise TelemacException(
+                    "Values is of list/numpy type it is {} long is should be {}"
+                    .format(len(values), self.npoin3))
+            data = values[inloc]
         elif callable(values):
             # Check the function as two arguments
             import inspect
