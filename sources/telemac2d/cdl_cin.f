@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_CIN
 !                       ******************
 !
-     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP)
+     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -48,10 +48,12 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,UBOR,VBOR,GRAV,
-     &                            CFLWTD,MESH,NTRAC,EPS_FV
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU
-      USE INTERFACE_PARALLEL, ONLY : P_MIN
+      USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
+     &                            CFLWTD,MESH,NTRAC,EPS_FV,NUMLIQ,
+     &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
+     &                            LIUBOR
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,10 +64,11 @@
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,NIT,ITRAC
+      INTEGER IS,K,NIT,ITRAC,IFRLIQ
 !
       DOUBLE PRECISION RA3,RA32,RA33, ALP,ALP2,ALP3,SG,SQ2
       DOUBLE PRECISION VNX,VNY,VNX1,VNY1,VNL,H,U,V,RUN
@@ -75,7 +78,7 @@
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
       DOUBLE PRECISION UIN,VIN,HUIN,HVIN,SIGMAX,DTL,UNORM
-      DOUBLE PRECISION OUTFLOW
+      DOUBLE PRECISION OUTFLOW,Q2(NFRLIQ)
 !
       SQ2   = SQRT(2.D0)
       SG    = SQRT(GRAV)
@@ -88,6 +91,35 @@
 !
       FLUENT=0.D0
       FLUSORT=0.D0
+!
+!     CORRECTION OF U/VBOR IF NECESSARY
+!
+      DO IFRLIQ=1,NFRLIQ
+        Q2(IFRLIQ) = 0.D0
+      ENDDO
+      DO K=1,NPTFR
+        IS = MESH%NBOR%I(K)
+        IFRLIQ = NUMLIQ%I(K)
+        IF(IFRLIQ.GT.0) THEN
+          VNX=MESH%XNEBOR%R(K+NPTFR)
+          VNY=MESH%YNEBOR%R(K+NPTFR)
+          Q2(IFRLIQ) = Q2(IFRLIQ)
+     &                 -UA(1,IS)*(UBOR%R(K)*VNX+VBOR%R(K)*VNY)
+        ENDIF
+      ENDDO
+      DO IFRLIQ = 1,NFRLIQ
+        IF(NCSIZE.GT.1) Q2(IFRLIQ) = P_SUM(Q2(IFRLIQ))
+      ENDDO
+      DO K=1,NPTFR
+        IFRLIQ = NUMLIQ%I(K)
+        IF(IFRLIQ.GT.0) THEN
+          IF(Q2(IFRLIQ).GT.0.D0.AND.LIUBOR%I(K).EQ.KENT.AND.
+     &       (NDEBIT.GT.0.OR.T2D_FILES(T2DIMP)%NAME(1:1).NE.' ')) THEN
+            UBOR%R(K) = UBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
+            VBOR%R(K) = VBOR%R(K)*Q(IFRLIQ)/Q2(IFRLIQ)
+          ENDIF
+        ENDIF
+      ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     LOOP OVER BOUNDARY NODES

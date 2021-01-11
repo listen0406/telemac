@@ -3,7 +3,7 @@
 /----------------------------------------------
 /
 GEOMETRY FILE                   = geo-balzano.slf
-BOUNDARY CONDITIONS FILE        = geo-balzano.cli
+BOUNDARY CONDITIONS FILE        = geo-balzano_fv.cli
 FORTRAN FILE                    = 'user_fortran'
 RESULTS FILE                    = r2d_balzano-cin1.slf
 FORMATTED RESULTS FILE          = rfo_balzano-cin1.txt

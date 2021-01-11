@@ -353,7 +353,7 @@
       IF (MESH.EQ.3) IELM = 11
 !
       CALL VOISIN(IFABOR,NELEM,NELMAX,IELM,IKLE,NELMAX,NPOIN,
-     &                   NACHB,NBOR,NPTFR,TRAV1,TRAV2)
+     &            NACHB,NBOR,NPTFR,TRAV1,TRAV2)
 !
 !=======================================================================
 ! CONSTRUCTION DE LA TABLE DES POINTS DE BORD
@@ -363,6 +363,7 @@
 !
       CALL RANBO(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,
      &           NCOLFR,NDP,NPOIN,NELEM,NELMAX,MESH)
+      write(lu,*) count(ncolfr.ne.0)
 !
 !=======================================================================
 ! Setting boudnary info after a refinement
@@ -373,7 +374,7 @@
         IF(NSOM.LT.3) THEN
           CALL FILL_LIM
      &   (OLD_NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
-     &    HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY, NBOR, OLD_NBOR)
+     &    HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY,NBOR,OLD_NBOR,KP1BOR)
         ENDIF
       ENDIF
 !

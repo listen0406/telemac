@@ -10,6 +10,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
+
 from telapy.api.wac import Tomawac
 from execution.telemac_cas import TelemacCas
 from mpi4py import MPI
@@ -76,11 +77,18 @@ def main(recompile=True):
 
     chdir(vnv_working_dir)
 
+    # Creation of the instance Tomawac
     study = Tomawac('tom_friction.cas',
                     comm=comm, stdout=0, recompile=recompile)
     # Testing construction of variable list
     _ = study.variables
+
     study.set_case()
+    res_name = study.get('MODEL.RESULTFILE')
+    study.set('MODEL.RESULTFILE', 'test_api.slf')
+    res_name2 = study.get('MODEL.RESULTFILE')
+    assert res_name2 == 'test_api.slf'
+    study.set('MODEL.RESULTFILE', res_name)
     # Initalization
     study.init_state_default()
     # Run all time steps
@@ -108,6 +116,7 @@ def main(recompile=True):
     # Instance delete
     del study
     chdir(pwd)
+
     return val
 
 if __name__ == "__main__":

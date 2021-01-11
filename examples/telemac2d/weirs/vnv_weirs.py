@@ -87,6 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
             'TRACER 1',
             res_vnv_1_t2dres, 'Tracer',
+            y_label='Concentration (-)',
             fig_size=(8, 4),
             poly=[[0, 0], [3000., 3000.0]],
             record=[0, 1, 2, 3, 4],

@@ -71,13 +71,13 @@ Compact the TELEMAC system files, into various archived:\n
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(root_dir)
+    version = CFGS.get_version()
+    svn_banner(root_dir, version=version)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
     CFGS.compute_zip_info()
     cfg = CFGS.configs[CFGS.cfgname]
-    version = cfg['version']
     zip_ext = cfg['ZIPPER']
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

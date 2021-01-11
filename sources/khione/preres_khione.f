@@ -57,6 +57,13 @@
 !     FOR EVERY TIME STEP
 !
 !=======================================================================
+!     COMPUTING TOTAL ICE THICKNESS
+!=======================================================================
+!
+      CALL OS( 'X=Y+Z   ', X=THIFEM,Y=THIFEMS,Z=THIFEMF )
+      CALL OS( 'X=X+Y   ', X=THIFEM,Y=HUN)
+!
+!=======================================================================
 !     COMPUTES THE EQUIVALENT SURFACE ELEVATION
 !=======================================================================
 !
@@ -65,7 +72,7 @@
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
           T3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
-     &      RHO_ICE/RO0 * ( THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I) )
+     &      RHO_ICE/RO0 * THIFEM%R(I)
         ENDDO
       ENDIF
 !
@@ -78,7 +85,7 @@
 !       TELSOR%ADR(6)%P: ZF
         DO I = 1,NPOIN
           T4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
-     &      ( THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I) )
+     &      THIFEM%R(I)
         ENDDO
       ENDIF
 !

@@ -123,15 +123,27 @@
       ENDDO
 !
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM2_SEG(COORD_G(1,1),
-     &                   COORD_G(1,2),
-     &                   COORD_G(1,2), ! NO EFFECT FOR THIS ONE
+        ALLOCATE(TMP_CMI1(NSEG))
+        ALLOCATE(TMP_CMI2(NSEG))
+        TMP_CMI1 = COORD_G(1:NSEG,1)
+        TMP_CMI2 = COORD_G(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+        COORD_G(1:NSEG,1) = TMP_CMI1
+        COORD_G(1:NSEG,2) = TMP_CMI2
 !
-        CALL PARCOM2_SEG(COORD_G(1,3),
-     &                   COORD_G(1,4),
-     &                   COORD_G(1,4), ! NO EFFECT FOR THIS ONE
+        TMP_CMI1 = COORD_G(1:NSEG,3)
+        TMP_CMI2 = COORD_G(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+        COORD_G(1:NSEG,3) = TMP_CMI1
+        COORD_G(1:NSEG,4) = TMP_CMI2
+        DEALLOCATE(TMP_CMI1)
+        DEALLOCATE(TMP_CMI2)
 
       ENDIF
 !
@@ -174,24 +186,6 @@
           ENDIF
         ENDDO
       ENDDO
-!
-!     FOR PARALLELISM
-!
-      IF(NCSIZE.GT.1) THEN
-!       TODO: Manually creating temporary array
-        ALLOCATE(TMP_CMI1(NSEG))
-        ALLOCATE(TMP_CMI2(NSEG))
-        TMP_CMI1 = CMI(1,1:NSEG)
-        TMP_CMI2 = CMI(2,1:NSEG)
-        CALL PARCOM2_SEG(TMP_CMI1,
-     &                   TMP_CMI2,
-     &                   CMI,
-     &                   NSEG,1,1,2,MESH,1,11)
-        CMI(1,1:NSEG) = TMP_CMI1
-        CMI(2,1:NSEG) = TMP_CMI2
-        DEALLOCATE(TMP_CMI1)
-        DEALLOCATE(TMP_CMI2)
-      ENDIF
 !
 ! BOUNDARY SEGMENTS
 !
