@@ -38,16 +38,16 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # LEGACY SCHEME
+        # INRIA LEGACY SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [1,1])
-        self.add_study('leg_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('inr_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('leg_par', 'telemac2d', casname, cas=cas)
+        self.add_study('inr_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
@@ -72,9 +72,9 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('tpf_par:T2DRES', 'r2d_cone_tpf.slf', eps=[1e-6])
         self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('leg_seq:T2DRES', 'r2d_cone_leg.slf', eps=[1e-6])
-        self.check_epsilons('leg_par:T2DRES', 'r2d_cone_leg.slf', eps=[1e-6])
-        self.check_epsilons('leg_seq:T2DRES', 'leg_par:T2DRES', eps=[1e-6])
+        self.check_epsilons('inr_seq:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
+        self.check_epsilons('inr_par:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
+        self.check_epsilons('inr_seq:T2DRES', 'inr_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):

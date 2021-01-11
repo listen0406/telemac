@@ -53,7 +53,11 @@
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
       DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
+! TODO
       DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
+      DOUBLE PRECISION XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
+      DOUBLE PRECISION XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
+! TODO
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       DEMI = 0.5D0
@@ -63,7 +67,7 @@
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
-!     LEGACY SCHEME
+!     INRIA LEGACY SCHEME (FRESHKISS)
       IF(MVIS.EQ.1) THEN
 !
 !     LOOP ON GLOBAL LIST OF TRIANGLES
@@ -100,7 +104,8 @@
 !
         ENDDO
 !
-!     TWO POINT FLUX
+!-----------------------------------------------------------------------
+!     TWO POINT FLUX SCHEME
       ELSEIF(MVIS.EQ.2) THEN
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -140,7 +145,8 @@
           ENDDO
         ENDDO
 
-!     IMPROVED TWO POINT FLUX
+!-----------------------------------------------------------------------
+!     ORTHOGONAL TWO POINT FLUX SCHEME (TODO)
       ELSEIF(MVIS.EQ.3) THEN
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -157,15 +163,105 @@
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
 !
-              ! TODO COMPUTE GOOD COORDINATES FOR IP AN JP NEW POINTS
-              XIP = X(NUBO1)
-              YIP = Y(NUBO1)
-              XJP = X(NUBO2)
-              YJP = Y(NUBO2)
-!
-              ! TODO INTERPOLATE VAR ON IP AND JP POINTS
-              VAR_IP = H%R(NUBO1)*VAR(NUBO1)
-              VAR_JP = H%R(NUBO2)*VAR(NUBO2)
+              IF(IFABOR(IEL,I).EQ.-1.OR. IFABOR(IEL,I).EQ. 0) THEN
+!               BOUNDARY EDGE, STANDARD TWO POINT FLUX
+!               --------------------------------------
+                XIP = X(NUBO1)
+                YIP = Y(NUBO1)
+                XJP = X(NUBO2)
+                YJP = Y(NUBO2)
+                VAR_IP = H%R(NUBO1)*VAR(NUBO1)
+                VAR_JP = H%R(NUBO2)*VAR(NUBO2)
+
+! TODO
+!              ELSE
+!!               ORTHOGONAL TWO POINT FLUX
+!!               -------------------------
+!!
+!!               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
+!                XA = MESH%COORDG%R(NSG,1)
+!                YA = MESH%COORDG%R(NSG,2)
+!                XB = MESH%COORDG%R(NSG,3)
+!                YB = MESH%COORDG%R(NSG,4)
+
+!!               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
+!!               INTERCECTION OF IJ AND AB
+!                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),
+!     &                                X(NUBO2),Y(NUBO2),
+!     &                                XA,YA,XB,YB,XM,YM)
+
+!!               COORDONATES OF TRIANGLES OPOSITE POINTS
+!!               (POINTS E AND F OF IJE AND IJF TRIANGLES)
+!                XF = MESH%COORDS%R(NSG,1)
+!                YF = MESH%COORDS%R(NSG,2)
+!                XE = MESH%COORDS%R(NSG,3)
+!                YE = MESH%COORDS%R(NSG,4)
+
+!!               COMPUTE COEF OF LINE (DM)
+!                AD = XB-XA
+!                BD = YB-YA
+!                CD = -AD*XM-BD*YM
+
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!               COMPUTE INTERCECTION OF LINE (DM)
+!!               WITH JE OR JF
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!                ! INTERCECTION OF (DM) AND JE
+!                CALL INTERCECTION(Y(NUBO2)-YE, XE-X(NUBO2),
+!     &                            XE*Y(NUBO2)-X(NUBO2)*YE,
+!     &                            AD,BD,CD,XTEMP1,YTEMP1)
+!!
+!                ! INTERCECTION OF (DM) AND JF
+!                CALL INTERCECTION(Y(NUBO2)-YF, XF-X(NUBO2),
+!     &                            XF*Y(NUBO2)-X(NUBO2)*YF,
+!     &                            AD,BD,CD,XTEMP2,YTEMP2)
+!!
+!                ! INTERCECT POINT CLOSEST TO M 
+!                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
+!                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
+!!
+!                IF (DIST1.LE.DIST2) THEN
+!                  XJP = XTEMP1
+!                  YJP = YTEMP1
+!                ELSE
+!                  XJP = XTEMP2
+!                  YJP = YTEMP2
+!                ENDIF
+!!
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!               COMPUTE INTERCECTION OF LINE (DM)
+!!               WITH IE OR IF
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!                ! INTERCECTION OF (DM) AND JE
+!                CALL INTERCECTION(Y(NUBO1)-YE, XE-X(NUBO1),
+!     &                            XE*Y(NUBO1)-X(NUBO1)*YE,
+!     &                            AD,BD,CD,XTEMP1,YTEMP1)
+!!
+!                ! INTERCECTION OF (DM) AND JF
+!                CALL INTERCECTION(Y(NUBO1)-YF, XF-X(NUBO1),
+!     &                            XF*Y(NUBO1)-X(NUBO1)*YF,
+!     &                            AD,BD,CD,XTEMP2,YTEMP2)
+!!
+!                ! INTERCECT POINT CLOSEST TO M 
+!                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
+!                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
+!!
+!                IF (DIST1.LE.DIST2) THEN
+!                  XIP = XTEMP1
+!                  YIP = YTEMP1
+!                ELSE
+!                  XIP = XTEMP2
+!                  YIP = YTEMP2
+!                ENDIF
+!!
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!                ! TODO INTERPOLATE VAR ON IP AND JP POINTS
+!!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!                VAR_IP = H%R(NUBO1)*VAR(NUBO1)
+!                VAR_JP = H%R(NUBO2)*VAR(NUBO2)
+! TODO
+
+              ENDIF
 !
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
               AUX = PROPNU*RNN/DIST
@@ -192,7 +288,8 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-
+!
+!-----------------------------------------------------------------------
 !     LIMITATION OF THE TIME STEP
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
@@ -229,3 +326,72 @@
 !
       RETURN
       END
+!
+!-----------------------------------------------------------------------
+!
+      SUBROUTINE  INTERCECTION_SEG
+!
+     &( xA1,yA1,xA2,yA2,  xB1,yB1,xB2,yB2,  xS,yS )
+!
+      IMPLICIT NONE
+!
+      DOUBLE PRECISION,INTENT(IN)  :: xA1,yA1, xA2,yA2 ! points: A1,A2
+      DOUBLE PRECISION,INTENT(IN)  :: xB1,yB1, xB2,yB2 ! points: B1,B2
+      DOUBLE PRECISION,INTENT(OUT) :: xS,yS            ! point:  S  (intesection)
+
+      DOUBLE PRECISION::  AAx, AAy, AAC ! equation coefficients   A1A2
+      DOUBLE PRECISION::  BBx, BBy, BBC ! equBtion coefficients   B1B2
+!
+      !       \       /
+      !        \     * A2    we have two lines each given by two points
+      !      B2 *   /        but we need the equation of a line in
+      !          \ /         general (or standard) form which is   "Ax + By = C"
+      !           S          thus we calculate the coefficients    "A    B    C"
+      !          / \
+      !         /   \
+      !     A1 *     \
+      !       /       * B1
+      !      /         \
+!
+      AAx = yA1 - yA2             ! coefficient  "A" of line A1A2
+      AAy = xA2 - xA1             ! coefficient  "B" of line A1A2
+      AAC = xA2*yA1 - xA1*yA2     ! coefficient  "C" of line A1A2
+!
+      BBx = yB1 - yB2             ! coefficient  "A" of line B1B2
+      BBy = xB2 - xB1             ! coefficient  "B" of line B1B2
+      BBC = xB2*yB1 - xB1*yB2     ! coefficient  "C" of line B1B2
+!
+      CALL INTERCECTION( AAx,AAy,AAC, BBx,BBy,BBC, xS,yS )
+
+      RETURN
+
+      END SUBROUTINE INTERCECTION_SEG
+!
+!-----------------------------------------------------------------------
+!
+      SUBROUTINE  INTERCECTION
+!
+     &( AAx,AAy,AAC, BBx,BBy,BBC, xS,yS )
+!
+      IMPLICIT NONE
+!
+      DOUBLE PRECISION,INTENT(IN)  :: AAx, AAy, AAC
+      DOUBLE PRECISION,INTENT(IN)  :: BBx, BBy, BBC 
+      DOUBLE PRECISION,INTENT(OUT) :: xS,yS ! point:  S  (intesection)
+      DOUBLE PRECISION::  D, Dx, Dy         ! determinants
+!
+      ! we write the system of equations
+      ! AAx + AAy = AAC   determinant D: |AAx AAy|  Dx: |AAC AAy|  Dy: |AAx AAC|
+      ! BBx + BBy = BBC                  |BBx BBy|      |BBC BBy|      |BBx BBC|
+      D  = AAx*BBy - AAy*BBx
+      Dx = AAC*BBy - AAy*BBC
+      Dy = AAx*BBC - AAC*BBx
+!
+      xS = Dx / D    ! x coordinate of intersection  S
+      yS = Dy / D    ! y coordinate of intersection  S
+!
+      RETURN
+
+      END SUBROUTINE INTERCECTION
+!
+!-----------------------------------------------------------------------
