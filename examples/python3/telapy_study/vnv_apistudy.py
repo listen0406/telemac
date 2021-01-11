@@ -52,10 +52,8 @@ class VnvStudy(AbstractVnvStudy):
                          'cd mascaret; python3 test_ens.py',
                          hpc=True)
 
-        self.add_command('telemac2d-run',
-                         hpc=True)
-
-        # Ensemble observations
+        # Telemac2d ensemble utils
+        # Ensemble fields
         self.add_command('telemac2d-ens-fld',
                          'cd telemac2d; python3 test_fld_dict.py',
                          hpc=True)
