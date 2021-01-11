@@ -1953,6 +1953,21 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE OPP_VAR
+     &(VAR,VAR1,VAR2,IKLE,ELTSEG,ORISEG)
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,NSEG
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: ORISEG(NELEM,3)
+      DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: VAR1(NSEG),VAR2(NSEG)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE OUTPUT_TELEMAC2D(TIME)
         IMPLICIT NONE
         DOUBLE PRECISION, INTENT(IN) :: TIME

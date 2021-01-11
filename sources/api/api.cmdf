@@ -1316,6 +1316,7 @@ files: friction_def.f
   valro.f
   caldt.f
   diffusion_flux_fv.f
+  opp_var.f
   diffusion_fv.f
   zerophi.f
   zeropsi.f
