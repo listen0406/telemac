@@ -60,9 +60,7 @@
       DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
       DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
-!
       DOUBLE PRECISION, PARAMETER :: DM = 0.5D0
-      LOGICAL, PARAMETER :: DEBUG = .FALSE.
 !
       DEMI = 0.5D0
 !
@@ -150,7 +148,7 @@
         ENDDO
 
 !-----------------------------------------------------------------------
-!     ORTHOGONAL TWO POINT FLUX SCHEME (TODO)
+!     ORTHOGONAL TWO POINT FLUX SCHEME
       ELSEIF(MVIS.EQ.3) THEN
 !
         CALL OPP_VAR(VAR,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,MESH%ORISEG%I,
@@ -224,32 +222,13 @@
 !               COMPUTE INTERSECTION OF LINE (DM)
 !               WITH JE OR JF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! TODO
-                IF (DEBUG.EQV..TRUE.) THEN
-                  WRITE(*,*) "======================="
-                  WRITE(*,*) "DD = [",AD,",",BD,",",CD,"]"
-                  WRITE(*,*) "I =[", X(NUBO1),",", Y(NUBO1), "]"
-                  WRITE(*,*) "J =[", X(NUBO2),",", Y(NUBO2), "]"
-                  WRITE(*,*) "A =[", XA,",", YA, "]"
-                  WRITE(*,*) "B =[", XB,",", YB, "]"
-                  WRITE(*,*) "E =[", XE,",", YE, "]"
-                  WRITE(*,*) "F =[", XF,",", YF, "]"
-                  WRITE(*,*) "M =[", XM,",", YM, "]"
-                ENDIF
-
                 ! INTERSECTION OF (DM) AND JE  
                 CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-!                CALL INTERSECTION(Y(NUBO2)-YE, XE-X(NUBO2),
-!     &                            XE*Y(NUBO2)-X(NUBO2)*YE,
-!     &                            AD,BD,CD,XTEMP1,YTEMP1)
 
                 ! INTERSECTION OF (DM) AND JF
                 CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-!                CALL INTERSECTION(Y(NUBO2)-YF, XF-X(NUBO2),
-!     &                            XF*Y(NUBO2)-X(NUBO2)*YF,
-!     &                            AD,BD,CD,XTEMP2,YTEMP2)
 !
                 ! INTERSECT POINT CLOSEST TO M
                 DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -261,24 +240,12 @@
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
                   VARJPP = OPP_VAR1(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
-                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
-                  ENDIF
-
                 ELSE
                   XJP = XTEMP2
                   YJP = YTEMP2
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
                   VARJPP = OPP_VAR2(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
-                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
-                  ENDIF
-
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -288,16 +255,10 @@
                 ! INTERSECTION OF (DM) AND IE
                 CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-!                CALL INTERSECTION(Y(NUBO1)-YE, XE-X(NUBO1),
-!     &                            XE*Y(NUBO1)-X(NUBO1)*YE,
-!     &                            AD,BD,CD,XTEMP1,YTEMP1)
 !
-               ! INTERSECTION OF (DM) AND IF
+                ! INTERSECTION OF (DM) AND IF
                 CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-!                CALL INTERSECTION(Y(NUBO1)-YF, XF-X(NUBO1),
-!     &                            XF*Y(NUBO1)-X(NUBO1)*YF,
-!     &                            AD,BD,CD,XTEMP2,YTEMP2)
 
                 ! INTERSECT POINT CLOSEST TO M
                 DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -309,23 +270,12 @@
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
                   VARIPP = OPP_VAR1(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
-                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
-                  ENDIF
-
                 ELSE
                   XIP = XTEMP2
                   YIP = YTEMP2
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
                   VARIPP = OPP_VAR2(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
-                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
-                  ENDIF
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
