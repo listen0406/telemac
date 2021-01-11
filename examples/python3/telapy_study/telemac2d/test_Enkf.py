@@ -34,7 +34,7 @@ def main():
     stochastic_EnKF = False
 
     # Verbosity
-    verbose_EnKF = True
+    verbose_EnKF = False
 
     # Debug mode
     debug_EnKF = False

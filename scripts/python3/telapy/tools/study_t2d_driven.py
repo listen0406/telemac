@@ -779,8 +779,8 @@ class Telemac2DStudy(object):
                     self.mesh_tri = np.concatenate([ik for ik in tri_list], axis=0)
             else:
                 self.mesh_tri = self.t2d.tri
-            self.mesh_x = self.t2d.mpi_get_array('MODEL.X')
-            self.mesh_y = self.t2d.mpi_get_array('MODEL.Y')
+            self.mesh_x = self.t2d.mpi_get_array('MODEL.X',root=0)
+            self.mesh_y = self.t2d.mpi_get_array('MODEL.Y',root=0)
             if self.t2d_mast:
                 self.t2d_mtri = mtri.Triangulation(self.mesh_x, self.mesh_y, self.mesh_tri)
             else:
