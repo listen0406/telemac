@@ -57,7 +57,7 @@
       DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
       DOUBLE PRECISION XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
       DOUBLE PRECISION XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
-      DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP
+      DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
       DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
@@ -192,7 +192,6 @@
 
 !               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
 !               INTERCECTION OF IJ AND AB
-                WRITE(*,*) "INTERCECTION_SEG"
                 CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),
      &                                X(NUBO2),Y(NUBO2),
      &                                XA,YA,XB,YB,XM,YM)
@@ -204,36 +203,37 @@
                 XE = COORD_S(NSG,3)
                 YE = COORD_S(NSG,4)
 
-!               COMPUTE COEF OF LINE (DM)
+!               COMPUTE COEF OF LINE (D)
                 AD = XB-XA
                 BD = YB-YA
                 CD = -AD*XM-BD*YM
+                XM0 = XM+0.5D0
+                YM0 = (-AD*XM0-CD)/BD
 
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               COMPUTE INTERCECTION OF LINE (DM)
 !               WITH JE OR JF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERCECTION OF (DM) AND JE
-                WRITE(*,*) "INTERCECTION JE"
-
+                ! TODO
                 IF (DEBUG.EQV..TRUE.) THEN
-                  WRITE(*,*) "I", X(NUBO1), Y(NUBO1)
-                  WRITE(*,*) "J", X(NUBO2), Y(NUBO2)
-                  WRITE(*,*) "A", XA, YA
-                  WRITE(*,*) "B", XB, YB
-                  WRITE(*,*) "E", XE, YE
-                  WRITE(*,*) "F", XF, YF
+                  WRITE(*,*) "======================="
+                  WRITE(*,*) "DD = [",AD,",",BD,",",CD,"]"
+                  WRITE(*,*) "I =[", X(NUBO1),",", Y(NUBO1), "]"
+                  WRITE(*,*) "J =[", X(NUBO2),",", Y(NUBO2), "]"
+                  WRITE(*,*) "A =[", XA,",", YA, "]"
+                  WRITE(*,*) "B =[", XB,",", YB, "]"
+                  WRITE(*,*) "E =[", XE,",", YE, "]"
+                  WRITE(*,*) "F =[", XF,",", YF, "]"
+                  WRITE(*,*) "M =[", XM,",", YM, "]"
                 ENDIF
-  
-                CALL INTERCECTION(Y(NUBO2)-YE, XE-X(NUBO2),
-     &                            XE*Y(NUBO2)-X(NUBO2)*YE,
-     &                            AD,BD,CD,XTEMP1,YTEMP1)
+
+                ! INTERCECTION OF (DM) AND JE  
+                CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
+     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 !
                 ! INTERCECTION OF (DM) AND JF
-                WRITE(*,*) "INTERCECTION JF"
-                CALL INTERCECTION(Y(NUBO2)-YF, XF-X(NUBO2),
-     &                            XF*Y(NUBO2)-X(NUBO2)*YF,
-     &                            AD,BD,CD,XTEMP2,YTEMP2)
+                CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XF,YF,
+     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 !
                 ! INTERCECT POINT CLOSEST TO M
                 DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -244,11 +244,23 @@
                   YJP = YTEMP1
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
+                  ! TODO
+                  IF (DEBUG.EQV..TRUE.) THEN
+                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
+                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
+                  ENDIF
+
                 ELSE
                   XJP = XTEMP2
                   YJP = YTEMP2
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
+                  ! TODO
+                  IF (DEBUG.EQV..TRUE.) THEN
+                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
+                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
+                  ENDIF
+
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,16 +268,12 @@
 !               WITH IE OR IF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERCECTION OF (DM) AND IE
-                WRITE(*,*) "INTERCECTION IE"
-                CALL INTERCECTION(Y(NUBO1)-YE, XE-X(NUBO1),
-     &                            XE*Y(NUBO1)-X(NUBO1)*YE,
-     &                            AD,BD,CD,XTEMP1,YTEMP1)
+                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XE,YE,
+     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 !
-                ! INTERCECTION OF (DM) AND IF
-                WRITE(*,*) "INTERCECTION IF"
-                CALL INTERCECTION(Y(NUBO1)-YF, XF-X(NUBO1),
-     &                            XF*Y(NUBO1)-X(NUBO1)*YF,
-     &                            AD,BD,CD,XTEMP2,YTEMP2)
+               ! INTERCECTION OF (DM) AND IF
+                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XF,YF,
+     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 !
                 ! INTERCECT POINT CLOSEST TO M
                 DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -274,13 +282,24 @@
                 IF (DIST1.LE.DIST2) THEN
                   XIP = XTEMP1
                   YIP = YTEMP1
-                  ALPHAJ = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
+                  ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
+                  ! TODO
+                  IF (DEBUG.EQV..TRUE.) THEN
+                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
+                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
+                  ENDIF
+
                 ELSE
                   XIP = XTEMP2
                   YIP = YTEMP2
-                  ALPHAJ = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
+                  ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
+                  ! TODO
+                  IF (DEBUG.EQV..TRUE.) THEN
+                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
+                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
+                  ENDIF
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -299,7 +318,7 @@
 !
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
               AUX = PROPNU*RNN/DIST
-!
+
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
                   AUX = DEMI*AUX
