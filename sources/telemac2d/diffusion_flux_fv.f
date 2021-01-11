@@ -53,6 +53,7 @@
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
       DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
+      DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       DEMI = 0.5D0
@@ -140,7 +141,7 @@
         ENDDO
 
 !     IMPROVED TWO POINT FLUX
-      IF(MVIS.EQ.3) THEN
+      ELSEIF(MVIS.EQ.3) THEN
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
         ENDDO
@@ -156,8 +157,17 @@
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
 !
-              DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
-     &                    (Y(NUBO2)-Y(NUBO1))**2)
+              ! TODO COMPUTE GOOD COORDINATES FOR IP AN JP NEW POINTS
+              XIP = X(NUBO1)
+              YIP = Y(NUBO1)
+              XJP = X(NUBO2)
+              YJP = Y(NUBO2)
+!
+              ! TODO INTERPOLATE VAR ON IP AND JP POINTS
+              VAR_IP = H%R(NUBO1)*VAR(NUBO1)
+              VAR_JP = H%R(NUBO2)*VAR(NUBO2)
+!
+              DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
               AUX = PROPNU*RNN/DIST
 !
               IF(NCSIZE.GT.1)THEN
@@ -166,14 +176,15 @@
                 ENDIF
               ENDIF
 !
-              CE(NUBO1) = CE(NUBO1) + AUX*(H%R(NUBO2)*VAR(NUBO2)-
-     &                                     H%R(NUBO1)*VAR(NUBO1))
-              CE(NUBO2) = CE(NUBO2) + AUX*(H%R(NUBO1)*VAR(NUBO1)-
-     &                                     H%R(NUBO2)*VAR(NUBO2))
+              CE(NUBO1) = CE(NUBO1) + AUX*(VAR_JP-VAR_IP)
+              CE(NUBO2) = CE(NUBO2) + AUX*(VAR_IP-VAR_JP)
 !
 !             FOR LIMITATION OF THE TIME STEP
               SAUX(NUBO1) = SAUX(NUBO1) + AUX
               SAUX(NUBO2) = SAUX(NUBO2) + AUX
+            ENDIF
+          ENDDO
+        ENDDO
 
       ELSE
         WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIS
