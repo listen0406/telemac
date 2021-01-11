@@ -43,7 +43,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         PROPNU)
+     &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
@@ -53,7 +53,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         PROPNU)
+     &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
@@ -67,7 +67,8 @@
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
-     &                           MVIST(ITRAC),DIFNU(ITRAC))
+     &                           MVIST(ITRAC),DIFNU(ITRAC),
+     &                           MESH%COORDG%R,MESH%COORDS%R)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)
           ENDDO
