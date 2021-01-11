@@ -1482,7 +1482,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._varunits.append(varunit)
         self._nvar += 1
 
-        if self._ntimestep is None:
+        if self._ntimestep is None or self._ntimestep == 0:
             self._ntimestep = 1
             self._times = np.array([0.0], dtype=np.float64)
 
@@ -1500,7 +1500,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         @param time (float)
         """
-        if self._ntimestep is None:
+        if self._ntimestep is None or self._ntimestep == 0:
             self._ntimestep = 1
             self._times = np.array([time], dtype=np.float64)
         else:
@@ -1619,7 +1619,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Adding values for a given variable and record in the class
         """
         var_idx = self.varnames.index(varname)
-
 
         # Define data to write from values type
         if isinstance(values, (int, float)):
@@ -1834,16 +1833,27 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self._ntimestep = src.get_data_ntimestep()
         self._nvar = src.get_data_nvar()
-        self._varnames, self._varunits = src.get_data_var_list()
+        if self._nvar > 0:
+            self._varnames, self._varunits = src.get_data_var_list()
+        else:
+            self._varnames = None
+            self._varunits = None
 
-        self._times = np.zeros((self._ntimestep), dtype=np.float64)
-        self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
-                                dtype=np.float64)
+        if self._ntimestep > 0:
+            self._times = np.zeros((self._ntimestep), dtype=np.float64)
+        else:
+            self._times = None
+        if self._ntimestep > 0 and self._nvar > 0:
+            self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
+                                    dtype=np.float64)
 
-        for i in range(self._ntimestep):
-            self._times[i] = src.get_data_time(i)
-            for j in range(self._nvar):
-                self._values[i, j] = src.get_data_value(self._varnames[j], i)
+            for i in range(self._ntimestep):
+                self._times[i] = src.get_data_time(i)
+                for j in range(self._nvar):
+                    self._values[i, j] = \
+                           src.get_data_value(self._varnames[j], i)
+        else:
+            self._values = None
 
     def write(self):
         """
@@ -2043,7 +2053,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         print()
 
         print("  - Number of records: {}".format(self.ntimestep))
-        print("  - Time range: [{}, {}]".format(self.times[0], self.times[-1]))
+        if self.ntimestep > 0:
+            print("  - Time range: [{}, {}]".format(self.times[0], self.times[-1]))
         print("  - Number of variables: {}".format(self.nvar))
 
         for name, unit in zip(self.varnames, self.varunits):
