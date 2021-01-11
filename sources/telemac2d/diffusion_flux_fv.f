@@ -138,6 +138,43 @@
             ENDIF
           ENDDO
         ENDDO
+
+!     IMPROVED TWO POINT FLUX
+      IF(MVIS.EQ.3) THEN
+        DO NSG=1,NSEG
+          YESNO(NSG)=.FALSE.
+        ENDDO
+        DO IEL=1,NELEM
+          DO I = 1,3
+            IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+              NSG = ELTSEG(IEL,I)
+              YESNO(NSG) = .TRUE.
+!
+!             RETRIEVE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!             WITH RESPECT TO THE NORMAL
+              NUBO1 = NUBO(1,NSG)
+              NUBO2 = NUBO(2,NSG)
+              RNN = VNOCL(3,NSG)
+!
+              DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
+     &                    (Y(NUBO2)-Y(NUBO1))**2)
+              AUX = PROPNU*RNN/DIST
+!
+              IF(NCSIZE.GT.1)THEN
+                IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
+                  AUX = DEMI*AUX
+                ENDIF
+              ENDIF
+!
+              CE(NUBO1) = CE(NUBO1) + AUX*(H%R(NUBO2)*VAR(NUBO2)-
+     &                                     H%R(NUBO1)*VAR(NUBO1))
+              CE(NUBO2) = CE(NUBO2) + AUX*(H%R(NUBO1)*VAR(NUBO1)-
+     &                                     H%R(NUBO2)*VAR(NUBO2))
+!
+!             FOR LIMITATION OF THE TIME STEP
+              SAUX(NUBO1) = SAUX(NUBO1) + AUX
+              SAUX(NUBO2) = SAUX(NUBO2) + AUX
+
       ELSE
         WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIS
         WRITE(LU,*)'NOT IMPLEMENTED'
