@@ -2,7 +2,7 @@
                     SUBROUTINE OPP_VAR
 !                   ******************
 !
-     &(VAR,VAR1,VAR2,IKLE,ELTSEG,ORISEG)
+     &(VAR,VAR1,VAR2,IKLE,ELTSEG,ORISEG,NUBO)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P3
@@ -30,12 +30,13 @@
       INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
       INTEGER, INTENT(IN)             :: ORISEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: VAR1(NSEG),VAR2(NSEG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,ISEG,IELEM
+      INTEGER I,ISEG,IELEM,I1,I2,I3,J,NB1,NB2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -45,12 +46,20 @@
       ENDDO
 !
       DO IELEM=1, NELEM
+        I1 = IKLE(IELEM,1)
+        I2 = IKLE(IELEM,2)
+        I3 = IKLE(IELEM,3)
         DO I = 1,3
           ISEG = ELTSEG(IELEM,I)
+          NB1=NUBO(1,ISEG)
+          NB2=NUBO(2,ISEG)
+          IF(I1.NE.NB1.AND.I1.NE.NB2) J=I1
+          IF(I2.NE.NB1.AND.I2.NE.NB2) J=I2
+          IF(I3.NE.NB1.AND.I3.NE.NB2) J=I3
           IF(ORISEG(IELEM,I).EQ.1)THEN
-            VAR1(ISEG) =VAR(IKLE(IELEM,I))*H%R(IKLE(IELEM,I))
+            VAR1(ISEG) =VAR(J)*H%R(J)
           ELSEIF(ORISEG(IELEM,I).EQ.2)THEN
-            VAR2(ISEG) =VAR(IKLE(IELEM,I))*H%R(IKLE(IELEM,I))
+            VAR2(ISEG) =VAR(J)*H%R(J)
           ENDIF
         ENDDO
       ENDDO

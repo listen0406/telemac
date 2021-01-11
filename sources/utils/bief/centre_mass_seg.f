@@ -84,7 +84,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ISEG,NB1,NB2,IELEM,I,I1,I2,I3
+      INTEGER ISEG,NB1,NB2,IELEM,I,I1,I2,I3,J
       DOUBLE PRECISION XEL,YEL,XG1,XG2,YG1,YG2,XSOM(3),YSOM(3)
       DOUBLE PRECISION X_MIDPOINT,Y_MIDPOINT,DET
       DOUBLE PRECISION, ALLOCATABLE :: TMP_CMI1(:), TMP_CMI2(:)
@@ -121,16 +121,21 @@
         YEL = (Y(I1)+Y(I2)+Y(I3))/3.0D0
         DO I = 1,3
           ISEG = ELTSEG(IELEM,I)
+          NB1=GLOSEG(ISEG,1)
+          NB2=GLOSEG(ISEG,2)
+          IF(I1.NE.NB1.AND.I1.NE.NB2) J=I1
+          IF(I2.NE.NB1.AND.I2.NE.NB2) J=I2
+          IF(I3.NE.NB1.AND.I3.NE.NB2) J=I3
           IF(ORISEG(IELEM,I).EQ.1)THEN ! G IS LEFT OF THE EDGE
             COORD_G(ISEG,1) =XEL
             COORD_G(ISEG,2) =YEL
-            COORD_S(ISEG,1) =X(IKLE(IELEM,I))
-            COORD_S(ISEG,2) =Y(IKLE(IELEM,I))
+            COORD_S(ISEG,1) =X(J)
+            COORD_S(ISEG,2) =Y(J)
           ELSEIF(ORISEG(IELEM,I).EQ.2)THEN ! G IS RIGHT OF THE EDGE
             COORD_G(ISEG,3) =XEL
             COORD_G(ISEG,4) =YEL
-            COORD_S(ISEG,3) =X(IKLE(IELEM,I))
-            COORD_S(ISEG,4) =Y(IKLE(IELEM,I))
+            COORD_S(ISEG,3) =X(J)
+            COORD_S(ISEG,4) =Y(J)
           ENDIF
         ENDDO
       ENDDO
