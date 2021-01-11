@@ -54,12 +54,10 @@
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
       DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
-! TODO
       DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
       DOUBLE PRECISION XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
       DOUBLE PRECISION XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
       DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP
-! TODO
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       DEMI = 0.5D0
@@ -174,7 +172,7 @@
                 YJP = Y(NUBO2)
                 VAR_IP = H%R(NUBO1)*VAR(NUBO1)
                 VAR_JP = H%R(NUBO2)*VAR(NUBO2)
-! TODO
+!
               ELSE
 !               ORTHOGONAL TWO POINT FLUX
 !               -------------------------
@@ -263,74 +261,18 @@
      &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
                 ENDIF
 !
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! TODO INTERPOLATE VAR ON IP AND JP POINTS
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!               INTERPOLATE VAR ON IP AND JP POINTS
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! TODO : DETERMINE VARIPP AND VARJPP
+                VARIPP = H%R(NUBO1)*VAR(NUBO1)
+                VARJPP = H%R(NUBO2)*VAR(NUBO2)
+
                 VAR_IP = ALPHAI*H%R(NUBO1)*VAR(NUBO1)
      &                 + (1.D0-ALPHAI)*VARIPP
                 VAR_JP = ALPHAJ*H%R(NUBO2)*VAR(NUBO2)
      &                 + (1.D0-ALPHAJ)*VARJPP
 !
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERCECTION OF LINE (DM)
-!               WITH JE OR JF
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERCECTION OF (DM) AND JE
-                CALL INTERCECTION(Y(NUBO2)-YE, XE-X(NUBO2),
-     &                            XE*Y(NUBO2)-X(NUBO2)*YE,
-     &                            AD,BD,CD,XTEMP1,YTEMP1)
-!
-                ! INTERCECTION OF (DM) AND JF
-                CALL INTERCECTION(Y(NUBO2)-YF, XF-X(NUBO2),
-     &                            XF*Y(NUBO2)-X(NUBO2)*YF,
-     &                            AD,BD,CD,XTEMP2,YTEMP2)
-!
-                ! INTERCECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XJP = XTEMP1
-                  YJP = YTEMP1
-                ELSE
-                  XJP = XTEMP2
-                  YJP = YTEMP2
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERCECTION OF LINE (DM)
-!               WITH IE OR IF
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERCECTION OF (DM) AND JE
-                CALL INTERCECTION(Y(NUBO1)-YE, XE-X(NUBO1),
-     &                            XE*Y(NUBO1)-X(NUBO1)*YE,
-     &                            AD,BD,CD,XTEMP1,YTEMP1)
-!
-                ! INTERCECTION OF (DM) AND JF
-                CALL INTERCECTION(Y(NUBO1)-YF, XF-X(NUBO1),
-     &                            XF*Y(NUBO1)-X(NUBO1)*YF,
-     &                            AD,BD,CD,XTEMP2,YTEMP2)
-!
-                ! INTERCECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XIP = XTEMP1
-                  YIP = YTEMP1
-                ELSE
-                  XIP = XTEMP2
-                  YIP = YTEMP2
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! TODO INTERPOLATE VAR ON IP AND JP POINTS
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                VAR_IP = H%R(NUBO1)*VAR(NUBO1)
-                VAR_JP = H%R(NUBO2)*VAR(NUBO2)
-! TODO
-
               ENDIF
 !
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
