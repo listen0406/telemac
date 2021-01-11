@@ -57,6 +57,7 @@
       DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
       DOUBLE PRECISION XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
       DOUBLE PRECISION XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
+      DOUBLE PRECISION ALPHAI,ALPHAJ
 ! TODO
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
@@ -172,8 +173,8 @@
                 YJP = Y(NUBO2)
                 VAR_IP = H%R(NUBO1)*VAR(NUBO1)
                 VAR_JP = H%R(NUBO2)*VAR(NUBO2)
-
-! TODO
+!
+!! TODO
 !              ELSE
 !!               ORTHOGONAL TWO POINT FLUX
 !!               -------------------------
@@ -223,9 +224,13 @@
 !                IF (DIST1.LE.DIST2) THEN
 !                  XJP = XTEMP1
 !                  YJP = YTEMP1
+!                  ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
+!     &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
 !                ELSE
 !                  XJP = XTEMP2
 !                  YJP = YTEMP2
+!                  ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
+!     &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
 !                ENDIF
 !!
 !!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -249,18 +254,24 @@
 !                IF (DIST1.LE.DIST2) THEN
 !                  XIP = XTEMP1
 !                  YIP = YTEMP1
+!                  ALPHAJ = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
+!     &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
 !                ELSE
 !                  XIP = XTEMP2
 !                  YIP = YTEMP2
+!                  ALPHAJ = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
+!     &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
 !                ENDIF
 !!
 !!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !                ! TODO INTERPOLATE VAR ON IP AND JP POINTS
 !!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!                VAR_IP = H%R(NUBO1)*VAR(NUBO1)
-!                VAR_JP = H%R(NUBO2)*VAR(NUBO2)
-! TODO
-
+!                ! TODO : DETERMINE VARIPP AND VARJPP
+!                VAR_IP = ALPHAI*H%R(NUBO1)*VAR(NUBO1) 
+!     &                 + (1.D0-ALPHAI)*VARIPP
+!                VAR_JP = ALPHAJ*H%R(NUBO2)*VAR(NUBO2)
+!     &                 + (1.D0-ALPHAJ)*VARJPP
+!!
               ENDIF
 !
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
