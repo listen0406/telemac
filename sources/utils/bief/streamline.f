@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF 7.3
+! BIEF
 !***********************************************************************
 !
 !brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
@@ -1400,7 +1400,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF
 !
 ! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
 ! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
@@ -3607,7 +3607,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -4336,7 +4336,7 @@
      &  SENS  , IFAPAR, NCHDIM ,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -6852,7 +6852,7 @@
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF
 !***********************************************************************
 !
 !brief    Computes characteristic pathlines and interpolates functions
@@ -7100,7 +7100,8 @@
           STOP
         ENDIF
 !
-        WRITE(LU,*) 'USING STREAMLINE VERSION 7.3 FOR CHARACTERISTICS'
+        WRITE(LU,*) 'USING STREAMLINE VERSION '//VERSION//
+     &              ' FOR CHARACTERISTICS'
 !
 !       NOW THE VERY NECESSARY INITIALISATION PROCEDURES
 !
