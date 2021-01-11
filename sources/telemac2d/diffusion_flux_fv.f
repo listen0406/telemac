@@ -61,6 +61,8 @@
       DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
+      LOGICAL, PARAMETER :: DEBUG = .TRUE.
+!
       DEMI = 0.5D0
 !
 !     INITIALISES CE
@@ -190,6 +192,7 @@
 
 !               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
 !               INTERCECTION OF IJ AND AB
+                WRITE(*,*) "INTERCECTION_SEG"
                 CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),
      &                                X(NUBO2),Y(NUBO2),
      &                                XA,YA,XB,YB,XM,YM)
@@ -211,11 +214,23 @@
 !               WITH JE OR JF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERCECTION OF (DM) AND JE
+                WRITE(*,*) "INTERCECTION JE"
+
+                IF (DEBUG.EQV..TRUE.) THEN
+                  WRITE(*,*) "I", X(NUBO1), Y(NUBO1)
+                  WRITE(*,*) "J", X(NUBO2), Y(NUBO2)
+                  WRITE(*,*) "A", XA, YA
+                  WRITE(*,*) "B", XB, YB
+                  WRITE(*,*) "E", XE, YE
+                  WRITE(*,*) "F", XF, YF
+                ENDIF
+  
                 CALL INTERCECTION(Y(NUBO2)-YE, XE-X(NUBO2),
      &                            XE*Y(NUBO2)-X(NUBO2)*YE,
      &                            AD,BD,CD,XTEMP1,YTEMP1)
 !
                 ! INTERCECTION OF (DM) AND JF
+                WRITE(*,*) "INTERCECTION JF"
                 CALL INTERCECTION(Y(NUBO2)-YF, XF-X(NUBO2),
      &                            XF*Y(NUBO2)-X(NUBO2)*YF,
      &                            AD,BD,CD,XTEMP2,YTEMP2)
@@ -240,12 +255,14 @@
 !               COMPUTE INTERCECTION OF LINE (DM)
 !               WITH IE OR IF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERCECTION OF (DM) AND JE
+                ! INTERCECTION OF (DM) AND IE
+                WRITE(*,*) "INTERCECTION IE"
                 CALL INTERCECTION(Y(NUBO1)-YE, XE-X(NUBO1),
      &                            XE*Y(NUBO1)-X(NUBO1)*YE,
      &                            AD,BD,CD,XTEMP1,YTEMP1)
 !
-                ! INTERCECTION OF (DM) AND JF
+                ! INTERCECTION OF (DM) AND IF
+                WRITE(*,*) "INTERCECTION IF"
                 CALL INTERCECTION(Y(NUBO1)-YF, XF-X(NUBO1),
      &                            XF*Y(NUBO1)-X(NUBO1)*YF,
      &                            AD,BD,CD,XTEMP2,YTEMP2)
@@ -394,18 +411,23 @@
 !
       DOUBLE PRECISION,INTENT(IN)  :: AAx, AAy, AAC
       DOUBLE PRECISION,INTENT(IN)  :: BBx, BBy, BBC
-      DOUBLE PRECISION,INTENT(OUT) :: xS,yS ! point:  S  (intesection)
-      DOUBLE PRECISION::  D, Dx, Dy         ! determinants
+      DOUBLE PRECISION,INTENT(OUT) :: xS,yS  ! point:  S  (intesection)
+      DOUBLE PRECISION::  DD, Dx, Dy         ! determinants
 !
       ! we write the system of equations
-      ! AAx + AAy = AAC   determinant D: |AAx AAy|  Dx: |AAC AAy|  Dy: |AAx AAC|
-      ! BBx + BBy = BBC                  |BBx BBy|      |BBC BBy|      |BBx BBC|
-      D  = AAx*BBy - AAy*BBx
+      ! AAx + AAy = AAC   determinant DD: |AAx AAy|  Dx: |AAC AAy|  Dy: |AAx AAC|
+      ! BBx + BBy = BBC                   |BBx BBy|      |BBC BBy|      |BBx BBC|
+      DD = AAx*BBy - AAy*BBx
       Dx = AAC*BBy - AAy*BBC
       Dy = AAx*BBC - AAC*BBx
+
+      IF (DD .EQ. 0.D0) THEN
+        WRITE(*,*) "ABORT INTERCECTION: COLINEAR SEGMENTS"
+        CALL PLANTE(1)
+      ENDIF
 !
-      xS = Dx / D    ! x coordinate of intersection  S
-      yS = Dy / D    ! y coordinate of intersection  S
+      xS = Dx / DD    ! x coordinate of intersection  S
+      yS = Dy / DD    ! y coordinate of intersection  S
 !
       RETURN
 

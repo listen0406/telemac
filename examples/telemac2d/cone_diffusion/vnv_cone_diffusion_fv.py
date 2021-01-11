@@ -63,6 +63,19 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('tpf_par', 'telemac2d', casname, cas=cas)
         del cas
 
+        #======================================================================
+        # ORTHOGONAL TWO POINT FLUX SCHEME
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [3,3])
+        self.add_study('tpfo_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('tpfo_par', 'telemac2d', casname, cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
