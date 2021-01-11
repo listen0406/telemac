@@ -629,7 +629,7 @@
      &                       MESH%IKLE%I,NPOIN,MESH%ELTSEG%I,
      &                       MESH%ORISEG%I,NELEM,MESH%NSEG,
      &                       MESH%JMI%I,MESH%CMI%R,MESH%GLOSEG%I,
-     &                       MESH%IFABOR%I,MESH)
+     &                       MESH%IFABOR%I,MESH%COORDS%R,MESH)
 !
       ENDIF
 !
