@@ -838,7 +838,22 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Interpolate xyz information on the TelemacFile mesh
         Additional position argument will be passed to the interpolator Interp2D
 
-        @param
+        @param xyz (np.darray) list of (x, y, values)
+        @param kind (str) Type of interpolation
+        @param poly (list) If given interpolation will be applied only within/without polygon
+        @param loc (str) Define if we apply interpolation 'inside' or 'outside' the polygon
+        @param init (float) initial values for points not within/without the polygon.
+            If None given will init to np.nan
+        @param px (int)
+            Number of partitions in x-direction. If None, a default is calculated
+            according to the number of blockpts
+        @param py (int)
+            Number of partitions in y-direction. If None, a default is calculated
+            according to the number of blockpts.
+        @param pe (float)
+            Proportion of block length to overlap on other blocks.
+            For example, if pe=0.25, the block will be extended 25% on both the
+            left and right sides of px to overlap on successive blocks.
         """
         from pretel.interpolator import Interp2D, Interp2DChunk
         # Mesh coordonate on which to interpolate data
@@ -869,7 +884,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # Interpolate data on mesh
         if poly is not None:
             if init is None:
-                data_full = np.nan((self.npoin2))
+                data_full = np.empty((self.npoin2))
+                data_full[:] = np.nan
             elif isinstance(init, (int, float)):
                 data_full = np.ones((self.npoin2), dtype=np.float64)*init
             elif isinstance(init, (np.ndarray, list)):
