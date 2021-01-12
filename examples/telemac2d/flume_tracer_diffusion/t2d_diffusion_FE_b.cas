@@ -10,7 +10,7 @@
 /
 FORTRAN FILE                    = 'user_fortran_b'
 GEOMETRY FILE                   = geo_flume_sym.slf
-BOUNDARY CONDITIONS FILE        = geo_flume_sym.cli
+BOUNDARY CONDITIONS FILE        = geo_flume_sym_dir.cli
 RESULTS FILE                    = r2d_flume.slf
 /
 /----------------------------------------------

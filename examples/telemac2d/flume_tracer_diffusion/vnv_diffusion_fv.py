@@ -200,7 +200,7 @@ class VnvStudy(AbstractVnvStudy):
                 markevery=15)
 
 
-def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.025,dt=None,sol="T1"):
+def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.05,dt=None,sol="T1"):
     """
     Euler explicit DF resolution of 1D diffusion equation
     """
