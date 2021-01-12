@@ -127,6 +127,7 @@
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
      &                    (Y(NUBO2)-Y(NUBO1))**2)
               AUX = PROPNU*RNN/DIST
+              HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
 !
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
@@ -134,10 +135,8 @@
                 ENDIF
               ENDIF
 !
-              CE(NUBO1) = CE(NUBO1) + AUX*(H%R(NUBO2)*VAR(NUBO2)-
-     &                                     H%R(NUBO1)*VAR(NUBO1))
-              CE(NUBO2) = CE(NUBO2) + AUX*(H%R(NUBO1)*VAR(NUBO1)-
-     &                                     H%R(NUBO2)*VAR(NUBO2))
+              CE(NUBO1) = CE(NUBO1) + AUX*HTT*(VAR(NUBO2)-VAR(NUBO1))
+              CE(NUBO2) = CE(NUBO2) + AUX*HTT*(VAR(NUBO1)-VAR(NUBO2))
 !
 !             FOR LIMITATION OF THE TIME STEP
               SAUX(NUBO1) = SAUX(NUBO1) + AUX
@@ -281,8 +280,8 @@
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               INTERPOLATE VAR ON IP AND JP POINTS
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                VARIPP = H%R(NUBO1)*VAR(NUBO1)
-                VARJPP = H%R(NUBO2)*VAR(NUBO2)
+                !VARIPP = H%R(NUBO1)*VAR(NUBO1)
+                !VARJPP = H%R(NUBO2)*VAR(NUBO2)
 !
                 VAR_IP = ALPHAI*H%R(NUBO1)*VAR(NUBO1)
      &                 + (1.D0-ALPHAI)*VARIPP
