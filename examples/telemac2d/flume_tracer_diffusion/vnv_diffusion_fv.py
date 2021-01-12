@@ -32,9 +32,9 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('fe_seq', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
+        self.add_study('fe_par', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
         del cas
 
         #======================================================================
@@ -125,7 +125,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 2D
-        records = [0, 2, 4, 6, 8, 10, -1]
+        records = [0, 10, -1]
 
         for j, res in  enumerate(res_list):
             for idx, record in enumerate(records):
@@ -164,16 +164,11 @@ class VnvStudy(AbstractVnvStudy):
 
         for idx, record in enumerate(records):
 
-            T1_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T1")
-            T2_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T2")
-
             vnv_plot1d_polylines(\
                 'TRACER 1',
                 res_list,
                 res_labels,
                 record=record,
-                ref_data=T1_ref,
-                ref_label="Reference",
                 fig_size=(8, 5),
                 y_label='tracer',
                 x_label='x',
@@ -187,8 +182,6 @@ class VnvStudy(AbstractVnvStudy):
                 'TRACER 2',
                 res_list,
                 res_labels,
-                ref_data=T2_ref,
-                ref_label="Reference",
                 record=record,
                 fig_size=(8, 5),
                 y_label='tracer',
@@ -198,37 +191,3 @@ class VnvStudy(AbstractVnvStudy):
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
-
-
-def reference(L=20.,T=10.,nu=1.,CFL=0.9,dx=0.05,dt=None,sol="T1"):
-    """
-    Euler explicit DF resolution of 1D diffusion equation
-    """
-    if dt is not None:
-        dt = min(dt, CFL*dx**2/(2*nu))
-    else:
-        dt = CFL*dx**2/(2*nu)
-    x = np.linspace(0, L, int(L/dx) + 1)
-    t = np.linspace(0, T, int(T/dt) + 1)
-    nx = len(x)
-    nt = len(t)
-    u  = np.zeros(nx)
-    un = np.zeros(nx)
-
-    for i in range(nx):
-        if sol=="T1":
-            un[i] = np.exp(-0.5*(x[i] -10.)**2)
-        elif sol=="T2":
-            if x[i] >= 7.5 and x[i] <=12.5:
-                un[i] = 1.
-            else:
-                un[i] = 0.
-
-    for n in range(nt):
-        un[0] = un[1]
-        un[-1] = un[-2]
-        for i in range(1, nx-1):
-            u[i] = un[i] + nu*dt*(un[i-1] - 2.*un[i] + un[i+1])/dx**2
-        un = u
-    return np.transpose(np.array([x, u]))
-

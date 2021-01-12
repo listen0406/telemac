@@ -21,11 +21,11 @@ TITLE : 'FLUME TRACER DIFFUSION EF'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*'
 /
-GRAPHIC PRINTOUT PERIOD         = 1
+GRAPHIC PRINTOUT PERIOD         = 10
 LISTING PRINTOUT PERIOD         = 100
 /
 DURATION                        = 10
-TIME STEP                       = 0.5
+TIME STEP                       = 0.1
 /
 /MASS-BALANCE                    = YES
 /
