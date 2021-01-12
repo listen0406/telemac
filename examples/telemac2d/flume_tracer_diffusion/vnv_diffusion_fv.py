@@ -89,6 +89,10 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('inr_par:T2DRES', 'f2d_flume_inr.slf', eps=[1e-6])
         self.check_epsilons('inr_seq:T2DRES', 'inr_par:T2DRES', eps=[1e-6])
 
+        self.check_epsilons('tpfo_seq:T2DRES', 'f2d_flume_tpfo.slf', eps=[1e-6])
+        self.check_epsilons('tpfo_par:T2DRES', 'f2d_flume_tpfo.slf', eps=[1e-6])
+        self.check_epsilons('tpfo_seq:T2DRES', 'tpfo_par:T2DRES', eps=[1e-6])
+
 
     def _post(self):
         """
@@ -145,19 +149,20 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 1D
+        vnv_plot1d_polylines(\
+            'FREE SURFACE',
+            res_list,
+            res_labels,
+            record=-1,
+            fig_size=(8, 5),
+            y_label='z',
+            x_label='x',
+            fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
+            plot_bottom=True)
+
         records = range(10)
 
         for idx, record in enumerate(records):
-#            vnv_plot1d_polylines(\
-#                'FREE SURFACE',
-#                res_list,
-#                res_labels,
-#                record=record,
-#                fig_size=(8, 5),
-#                y_label='z',
-#                x_label='x',
-#                fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
-#                plot_bottom=True)
 
             T1_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T1")
             T2_ref = reference(T=res_list[0].times[record], nu=self.nu, sol="T2")
