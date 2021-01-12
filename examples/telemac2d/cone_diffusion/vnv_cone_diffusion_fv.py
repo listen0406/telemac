@@ -72,8 +72,8 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [3,3])
         self.add_study('tpfo_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('tpfo_par', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('tpfo_par', 'telemac2d', casname, cas=cas)
         del cas
 
 
@@ -81,13 +81,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('tpf_seq:T2DRES', 'r2d_cone_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_par:T2DRES', 'r2d_cone_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
+#        self.check_epsilons('tpf_seq:T2DRES', 'r2d_cone_tpf.slf', eps=[1e-6])
+#        self.check_epsilons('tpf_par:T2DRES', 'r2d_cone_tpf.slf', eps=[1e-6])
+#        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('inr_seq:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
-        self.check_epsilons('inr_par:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
-        self.check_epsilons('inr_seq:T2DRES', 'inr_par:T2DRES', eps=[1e-6])
+#        self.check_epsilons('inr_seq:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
+#        self.check_epsilons('inr_par:T2DRES', 'r2d_cone_inr.slf', eps=[1e-6])
+#        self.check_epsilons('inr_seq:T2DRES', 'inr_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
