@@ -34,7 +34,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:MSK,MASKEL,T6,IND_SED,BILMAS,
      &                            RAIN,NPOIN,NTRAC,DT,PLUIE,SMTR,FLUXT,
-     &                            MESH,EPS_FV
+     &                            MESH,EPS_FV,HT
       USE DECLARATIONS_TELEMAC, ONLY:COUPLING
       USE DECLARATIONS_GAIA, ONLY:FLUDPT,FLUDP,NSUSP_TEL
       USE INTERFACE_TELEMAC2D, EX_FV_BALANCE => FV_BALANCE
@@ -110,7 +110,7 @@
 !
 !           COMPUTE T
             IF (H(I).GT.EPS_FV) THEN
-              T%ADR(ITRAC)%P%R(I) = T%ADR(ITRAC)%P%R(I) / H(I)
+              T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I) / H(I)
             ELSE
               T%ADR(ITRAC)%P%R(I) = 0.D0
             ENDIF

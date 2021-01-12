@@ -127,7 +127,7 @@
 !         TRACER UPDATE
           IF (NTRAC.GT.0) THEN
             DO ITRAC=1,NTRAC
-              T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+              HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &            + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
      &                   +SMTR%ADR(ITRAC)%P%R(I))
             ENDDO
@@ -169,7 +169,7 @@
 !           TRACER UPDATE
             IF (NTRAC.GT.0) THEN
               DO ITRAC=1,NTRAC
-                T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+                HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &              + FACT*(FLUXT%ADR(ITRAC)%P%R(I)
      &                     +SMTR%ADR(ITRAC)%P%R(I))
               ENDDO
@@ -189,7 +189,7 @@
 !           TRACER UPDATE
             IF (NTRAC.GT.0) THEN
               DO ITRAC=1,NTRAC
-                T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
+                HT%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I)
      &              + FACT*(UNMGAMMA*FLUXT_OLD%ADR(ITRAC)%P%R(I)
      &                     +GAMMA*FLUXT%ADR(ITRAC)%P%R(I)
      &                     +SMTR%ADR(ITRAC)%P%R(I))
