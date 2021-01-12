@@ -62,8 +62,6 @@
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
       DOUBLE PRECISION, PARAMETER :: DM = 0.5D0
 !
-      LOGICAL, PARAMETER :: DEBUG = .FALSE.
-!
       DEMI = 0.5D0
 !
 !
@@ -224,18 +222,6 @@
 !               COMPUTE INTERSECTION OF LINE (DM)
 !               WITH JE OR JF
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! TODO
-                IF (DEBUG.EQV..TRUE.) THEN
-                  WRITE(*,*) "======================="
-                  WRITE(*,*) "DD = [",AD,",",BD,",",CD,"]"
-                  WRITE(*,*) "I =[", X(NUBO1),",", Y(NUBO1), "]"
-                  WRITE(*,*) "J =[", X(NUBO2),",", Y(NUBO2), "]"
-                  WRITE(*,*) "A =[", XA,",", YA, "]"
-                  WRITE(*,*) "B =[", XB,",", YB, "]"
-                  WRITE(*,*) "E =[", XE,",", YE, "]"
-                  WRITE(*,*) "F =[", XF,",", YF, "]"
-                  WRITE(*,*) "M =[", XM,",", YM, "]"
-                ENDIF
                 ! INTERSECTION OF (DM) AND JE  
                 CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
@@ -254,22 +240,12 @@
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
                   VARJPP = OPP_VAR2(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
-                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
-                  ENDIF
                 ELSE
                   XJP = XTEMP2
                   YJP = YTEMP2
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
                   VARJPP = OPP_VAR1(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "JP =[", XJP,",", YJP, "]"
-                    WRITE(*,*) "ALPHAJ =[",ALPHAJ,"]"
-                  ENDIF
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -294,41 +270,19 @@
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
                   VARIPP = OPP_VAR2(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
-                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
-                  ENDIF
                 ELSE
                   XIP = XTEMP2
                   YIP = YTEMP2
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
                   VARIPP = OPP_VAR1(NSG)
-                  ! TODO
-                  IF (DEBUG.EQV..TRUE.) THEN
-                    WRITE(*,*) "IP =[", XIP,",", YIP, "]"
-                    WRITE(*,*) "ALPHAI =[",ALPHAI,"]"
-                  ENDIF
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               INTERPOLATE VAR ON IP AND JP POINTS
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                !VARIPP = VAR(NUBO1)
-                !VARJPP = VAR(NUBO2)
                 VAR_IP = ALPHAI*VARIPP+(1.D0-ALPHAI)*VAR(NUBO1)
                 VAR_JP = ALPHAJ*VARJPP+(1.D0-ALPHAJ)*VAR(NUBO2)
-                ! TODO
-                IF (DEBUG.EQV..TRUE.) THEN
-                  WRITE(*,*) "======================="
-                  WRITE(*,*) "VARI =[", VAR(NUBO1),"]"
-                  WRITE(*,*) "VARJ =[", VAR(NUBO2),"]"
-                  WRITE(*,*) "VARIPP =[", VARIPP,"]"
-                  WRITE(*,*) "VARJPP =[", VARJPP,"]"
-                  WRITE(*,*) "VAR_IP =[", VAR_IP,"]"
-                  WRITE(*,*) "VAR_JP =[", VAR_JP,"]"
-                ENDIF
 !
               ENDIF
 !
