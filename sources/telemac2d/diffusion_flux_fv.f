@@ -3,7 +3,7 @@
 !                   ****************************
 !
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
-     & MVIS,PROPNU,COORD_G,COORD_S)
+     & MVIS,PROPNU,COORD_G,COORD_S,LIVAR)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -12,22 +12,24 @@
 !brief    COMPUTES THE DIFFUSION TERMS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CE             |<--| DIFFUSION TERM
+!| CE             |<->| DIFFUSION TERM
 !| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
 !| IVIS           |-->| OPTION FOR DIFFUSION OF VELOCITY
 !| DX,DY          |<--| GRADIENTS AT NODES
 !| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| UA             |-->| UA(1,IS) = H,  UA(2,IS)=U  ,UA(3,IS)=V
 !| DT             |<->| TIME STEP
+!| LIVAR          |-->|  TYPES OF BOUNDARY CONDITION ON VAR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 V2DPAR,EPS_FV,NSEG,
+     &                                 V2DPAR,EPS_FV,NSEG,NPTFR,
      &                                 X,Y,AT,LT,PTINIG,TMAX,CFLWTD,H
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -38,6 +40,7 @@
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
+      INTEGER, INTENT(IN)             :: LIVAR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(IN)    :: COORD_G(NSEG,4),COORD_S(NSEG,4)
@@ -60,10 +63,9 @@
       DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
       DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
-      DOUBLE PRECISION, PARAMETER :: DM = 0.5D0
+      DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
 !
       DEMI = 0.5D0
-!
 !
 !     INITIALISES CE
       CALL OV('X=0     ',X=CE, DIM1=NPOIN)
@@ -191,7 +193,7 @@
 
 !               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
 !               INTERSECTION OF IJ AND AB
-                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),
+                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),
      &                                X(NUBO2),Y(NUBO2),
      &                                XA,YA,XB,YB,XM,YM)
 
@@ -220,14 +222,14 @@
 
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH JE OR JF
+!               WITH JE OR JF -> JP
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERSECTION OF (DM) AND JE  
-                CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
+                CALL INTERSECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 
                 ! INTERSECTION OF (DM) AND JF
-                CALL INTERCECTION_SEG(X(NUBO2),Y(NUBO2),XF,YF,
+                CALL INTERSECTION_SEG(X(NUBO2),Y(NUBO2),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 !
                 ! INTERSECT POINT CLOSEST TO M
@@ -250,14 +252,14 @@
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH IE OR IF
+!               WITH IE OR IF -> IP
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERSECTION OF (DM) AND IE
-                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XE,YE,
+                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 !
                 ! INTERSECTION OF (DM) AND IF
-                CALL INTERCECTION_SEG(X(NUBO1),Y(NUBO1),XF,YF,
+                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 
                 ! INTERSECT POINT CLOSEST TO M
@@ -305,7 +307,7 @@
             ENDIF
           ENDDO
         ENDDO
-
+!
       ELSE
         WRITE(LU,*)'MODEL FOR VELOCITY DIFFUSION',MVIS
         WRITE(LU,*)'NOT IMPLEMENTED'
@@ -353,7 +355,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE  INTERCECTION_SEG
+      SUBROUTINE  INTERSECTION_SEG
 !
      &( xA1,yA1,xA2,yA2,  xB1,yB1,xB2,yB2,  xS,yS )
 !
@@ -389,7 +391,7 @@
 
       RETURN
 
-      END SUBROUTINE INTERCECTION_SEG
+      END SUBROUTINE INTERSECTION_SEG
 !
 !-----------------------------------------------------------------------
 !
