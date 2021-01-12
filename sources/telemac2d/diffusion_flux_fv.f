@@ -317,8 +317,8 @@
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 !VARIPP = VAR(NUBO1)
                 !VARJPP = VAR(NUBO2)
-                VAR_IP = ALPHAI*VAR(NUBO1)+(1.D0-ALPHAI)*VARIPP
-                VAR_JP = ALPHAJ*VAR(NUBO2)+(1.D0-ALPHAJ)*VARJPP
+                VAR_IP = ALPHAI*VARIPP+(1.D0-ALPHAI)*VAR(NUBO1)
+                VAR_JP = ALPHAJ*VARJPP+(1.D0-ALPHAJ)*VAR(NUBO2)
                 ! TODO
                 IF (DEBUG.EQV..TRUE.) THEN
                   WRITE(*,*) "======================="
