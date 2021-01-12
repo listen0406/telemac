@@ -175,8 +175,8 @@
                 YIP = Y(NUBO1)
                 XJP = X(NUBO2)
                 YJP = Y(NUBO2)
-                VAR_IP = H%R(NUBO1)*VAR(NUBO1)
-                VAR_JP = H%R(NUBO2)*VAR(NUBO2)
+                VAR_IP = VAR(NUBO1)
+                VAR_JP = VAR(NUBO2)
 !
               ELSE
 !               ORTHOGONAL TWO POINT FLUX
@@ -238,13 +238,13 @@
                   YJP = YTEMP1
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
-                  VARJPP = OPP_VAR1(NSG)
+                  VARJPP = OPP_VAR2(NSG)
                 ELSE
                   XJP = XTEMP2
                   YJP = YTEMP2
                   ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
      &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
-                  VARJPP = OPP_VAR2(NSG)
+                  VARJPP = OPP_VAR1(NSG)
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -268,39 +268,38 @@
                   YIP = YTEMP1
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
-                  VARIPP = OPP_VAR1(NSG)
+                  VARIPP = OPP_VAR2(NSG)
                 ELSE
                   XIP = XTEMP2
                   YIP = YTEMP2
                   ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
      &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
-                  VARIPP = OPP_VAR2(NSG)
+                  VARIPP = OPP_VAR1(NSG)
                 ENDIF
 !
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               INTERPOLATE VAR ON IP AND JP POINTS
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                !VARIPP = H%R(NUBO1)*VAR(NUBO1)
-                !VARJPP = H%R(NUBO2)*VAR(NUBO2)
+                VARIPP = VAR(NUBO1)
+                VARJPP = VAR(NUBO2)
 !
-                VAR_IP = ALPHAI*H%R(NUBO1)*VAR(NUBO1)
-     &                 + (1.D0-ALPHAI)*VARIPP
-                VAR_JP = ALPHAJ*H%R(NUBO2)*VAR(NUBO2)
-     &                 + (1.D0-ALPHAJ)*VARJPP
+                VAR_IP = ALPHAI*VAR(NUBO1)+(1.D0-ALPHAI)*VARIPP
+                VAR_JP = ALPHAJ*VAR(NUBO2)+(1.D0-ALPHAJ)*VARJPP
 !
               ENDIF
 !
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
               AUX = PROPNU*RNN/DIST
-
+              HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
+!
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
                   AUX = DEMI*AUX
                 ENDIF
               ENDIF
 !
-              CE(NUBO1) = CE(NUBO1) + AUX*(VAR_JP-VAR_IP)
-              CE(NUBO2) = CE(NUBO2) + AUX*(VAR_IP-VAR_JP)
+              CE(NUBO1) = CE(NUBO1) + AUX*HTT*(VAR_JP-VAR_IP)
+              CE(NUBO2) = CE(NUBO2) + AUX*HTT*(VAR_IP-VAR_JP)
 !
 !             FOR LIMITATION OF THE TIME STEP
               SAUX(NUBO1) = SAUX(NUBO1) + AUX
