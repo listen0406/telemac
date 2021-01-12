@@ -149,6 +149,11 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 1D
+        vnv_plotbar_cpu_times(\
+             self.action_time,
+             fig_size=(7, 3),
+             fig_name='img/t2d_diffusiontracer_cpu_times')
+
         vnv_plot1d_polylines(\
             'FREE SURFACE',
             res_list,
