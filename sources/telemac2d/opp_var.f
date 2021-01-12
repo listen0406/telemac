@@ -21,7 +21,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,H,NSEG
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,NSEG
       USE INTERFACE_TELEMAC2D, EX_OPP_VAR => OPP_VAR
       IMPLICIT NONE
 !
@@ -57,9 +57,9 @@
           IF(I2.NE.NB1.AND.I2.NE.NB2) J=I2
           IF(I3.NE.NB1.AND.I3.NE.NB2) J=I3
           IF(ORISEG(IELEM,I).EQ.1)THEN
-            VAR1(ISEG) =VAR(J)*H%R(J)
+            VAR1(ISEG) =VAR(J)
           ELSEIF(ORISEG(IELEM,I).EQ.2)THEN
-            VAR2(ISEG) =VAR(J)*H%R(J)
+            VAR2(ISEG) =VAR(J)
           ENDIF
         ENDDO
       ENDDO
