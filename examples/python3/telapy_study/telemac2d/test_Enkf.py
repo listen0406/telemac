@@ -13,11 +13,15 @@ from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsFields, EnsObs
 from Garonne_1981 import Garonne
 
-
 def main():
     # Better  handling of MPI exceptions
     sys.excepthook = global_except_hook
 
+    # CHOICE OF THE CONFIGURATION
+    #
+    # configuration = 'Garonne_1981_flood'
+    configuration = 'Channel'
+    
     # ================================================
     # USER SETTINGS
     # ------------------------------------------------
@@ -25,10 +29,16 @@ def main():
     # ----
 
     # Ensemble size
-    ens_size = 10
+    if configuration == 'Garonne_1981_flood':
+        ens_size = 10
+    if configuration == 'Channel':
+        ens_size = 48
 
     # First position in the perturbation data base
     ens_first = 0
+
+    # Perturbation law ('Uniform' or 'Normal')
+    ens_sampling_law = 'Uniform'
 
     # Stochastic EnKF
     stochastic_EnKF = False
@@ -40,10 +50,16 @@ def main():
     debug_EnKF = False
 
     # Windows length
-    win_length = 43200.
+    if configuration == 'Garonne_1981_flood':
+        win_length = 43200.
+    if configuration == 'Channel':
+        win_length = 7200.
 
     # Spinup length for state/params balance (no assimilation during spinup)
-    win_spinup_length = 10800.
+    if configuration == 'Garonne_1981_flood':
+        win_spinup_length = 10800.
+    if configuration == 'Channel':
+        win_spinup_length = 1800.
 
     # Windows shift
     win_shift = win_length - win_spinup_length
@@ -55,21 +71,34 @@ def main():
     model_tuning = None
 
     # Study instanciation settings for all kinds of runs
-    settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
-                'mpi procs': 6,
-                'res file': 'sortie_gar.slf',
-                'user procedure': model_tuning,
-                'workdir prefix': os.path.join('workspace', 'test_study_ens')}
+    if configuration == 'Garonne_1981_flood':
+        settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
+                    'mpi procs': 6,
+                    'res file': 'sortie_gar.slf',
+                    'user procedure': model_tuning,
+                    'workdir prefix': os.path.join('workspace', 'test_study_ens')}
+    if configuration == 'Channel':
+         settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
+                    'mpi procs': 2,
+                    'res file': 'sortie_2dr.slf',
+                    'user procedure': model_tuning,
+                    'workdir prefix': os.path.join('workspace', 'test_study_2dr')}
 
     # ------------------------------------------------
     # Perturbations
     # -------------
 
     # User defined procedure for mapping perturbations (or increment)
+    
     ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
-    pert_config = Garonne(ks_area_file=ks_area_file,
-                          map_switch={'Ks': [True, True, True, True],
-                                      'Q': False})
+    if configuration == 'Garonne_1981_flood':
+        pert_config = Garonne(ks_area_file=ks_area_file,
+                              map_switch={'Ks': [True, True, True, True],
+                                          'Q': False})
+    if configuration == 'Channel':
+        pert_config = Garonne(ks_area_file=ks_area_file,
+                              map_switch={'Ks': [True],
+                                          'Q': False})
     pert_mapper = pert_config.static_ks_q
 
     # ------------------------------------------------
@@ -90,12 +119,19 @@ def main():
 
     # Observation network
 
-    pos = {'pos':[(437850.  , 234106.6 ),   #Tonneins
-                  (431641.5 , 236843.9 ),   #Mas d'agenais pont mineur
-                  (426633.21, 246704.33),   #Marmande Vigicrue
-                  (423811.  , 246509.  ),   #Flood Plain Marmande
-                  (417461.  , 249370.  ),   #Meilhan sur Garonne Lit Mineur
-                  (412138.  , 255882.  )]}  #La Reole
+    if configuration == 'Garonne_1981_flood':
+        pos = {'pos':[(437850.  , 234106.6 ),   #Tonneins
+                      (431641.5 , 236843.9 ),   #Mas d'agenais pont mineur
+                      (426633.21, 246704.33),   #Marmande Vigicrue
+                      (423811.  , 246509.  ),   #Flood Plain Marmande
+                      (417461.  , 249370.  ),   #Meilhan sur Garonne Lit Mineur
+                      (412138.  , 255882.  )]}  #La Reole
+    if configuration == 'Channel':
+        pos = {'pos':[( 500. , 50. ),
+                      (1500. , 50. ),   
+                      (2500. , 50. ),   
+                      (3500. , 50. ),   
+                      (4500. , 50. )]}  
     obs = {'H': {},
            'Properties': {'time origin': 'model'}
            # Time relative to model restart
@@ -124,31 +160,32 @@ def main():
     ens_pert = []  # Prepared empty on other processors (could be set to None)
     true_param = []  # Prepared empty on other processors (could be set to None)
     if study.master:
-        # Read in perturbations from precomputed base
-#        db_file = os.path.join('input_data', 'x_train.npy')
-#        pert_db_full = np.load(os.path.realpath(db_file))
-#        pert_select = np.hstack([pert_config.map_switch[v]
-#                                 for v in pert_config.map_switch])
-#        pert_db = pert_db_full[:,pert_select]
-#        if pert_db.shape[0] < ens_first + ens_size - 1:
-#            raise Exception("Perturbation data base {}\n".format(db_file),
-#                            "is too small for the required sample ({} to {})".
-#                            format(ens_first, ens_first + ens_size - 1),
-#                            " STOP")
-
-        # Choose "True parameters" as the large data base mean
-#        true_param = pert_db.mean(axis=0)
-        true_param = np.array([18, 48, 41, 43])
+        # Choose the "True parameters" for the nature run
+        if configuration == 'Garonne_1981_flood':
+            true_param = np.array([18., 48., 41., 43.])
+        if configuration == 'Channel':
+            true_param = np.array([35.])
         true_param = true_param[pert_config.map_switch['Ks']]
-        print ('true_param', true_param)
+        if debug_EnKF:
+            print ('true_param', true_param)
         # Create the perturbation set for the ensemble run
-#        ens_pert = pert_db[ens_first:ens_first + ens_size, :]
         nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
-        dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
-        min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
-        max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
-        ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
-        print ('ens_pert=', ens_pert)
+        if configuration == 'Garonne_1981_flood':
+            dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
+            mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
+        if configuration == 'Channel':
+            dists_U = np.array([(23.589, 37.589)])
+            mean_sigma_N = np.array([(30.589, 5.0)])
+        if ens_sampling_law == 'Uniform':
+            min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
+            max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
+            ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
+        if ens_sampling_law == 'Normal':
+            loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
+            sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
+            ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+        if debug_EnKF:
+            print ('ens_pert=', ens_pert)
         # Validate the pertubation
         if not pert_mapper(None, ens_pert[0], validate=True):
             raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
@@ -194,7 +231,8 @@ def main():
                         'results prefix': 'member',
                         'first member': ens_first,
                         'run length': win_length,
-                        'slf timelist': [win_shift],
+                        'slf freq': 900,
+                        #'slf timelist': [win_shift],
                         'slf final': False,
                         'png plots': False},
                        ens_pert,
