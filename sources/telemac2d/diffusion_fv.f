@@ -2,7 +2,7 @@
                     SUBROUTINE DIFFUSION_FV
 !                   ***********************
 !
-     &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS)
+     &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -16,9 +16,11 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KLOG,KSORT,
+     &                                KENT,KENTU
+      USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,NPTFR,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
-     &                                 DIFT,LIMTRA,LIUBOR,LIVBOR,
+     &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
      &                                 TBOR,UBOR,VBOR
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
@@ -32,47 +34,105 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-      INTEGER I,ITRAC
-      DOUBLE PRECISION FLUX(NPOIN)
 !
+      INTEGER I,ITRAC,K,IS
+      INTEGER CLT(NPTFR),LIDU(NPTFR),LIDV(NPTFR)
+      DOUBLE PRECISION FLUX(NPOIN)
+      DOUBLE PRECISION TDBOR(NPTFR)
+!
+!     ********************
+!     DIFFUSION ON U AND V 
+!     ********************
       IF(IVIS.NE.0.AND.PROPNU.NE.0.D0) THEN
 !
-!     DIFFUSION ON U
+!       SET BOUNDARY CONDITION FOR THE DIFFUSION OF VELOCITY 
+        DO K=1,NPTFR
+          LIDU(K) = KNEU
+          LIDV(K) = KNEU
 !
+!         IMPOSED VELOCITY AND INLET
+          IF((LIUBOR%I(K).EQ.KENT).OR.(LIUBOR%I(K).EQ.KENTU)) THEN
+            IF(FLBOR%R(K).LT.0.D0) THEN
+              LIDU(K) = KDIR
+              LIDV(K) = KDIR
+            ENDIF
+          ENDIF
+        ENDDO
+!
+!       COMPUTE DIFFUSION FLUX ON U
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
-     &                         LIUBOR%I,UBOR%R)
+     &                         LIDU,UBOR%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
-!
-!     DIFFUSION ON V
-!
+!       COMPUTE DIFFUSION FLUX ON V
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
-     &                         LIVBOR%I,VBOR%R)
+     &                         LIDV,VBOR%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
       ENDIF
 !
+!     **************
 !     DIFFUSION ON T
-!
+!     **************
       IF(NTRAC.GT.0.AND.DIFT) THEN
         DO ITRAC=1,NTRAC
+
+!         SET BOUNDARY CONDITION FOR THE DIFFUSION OF TRACERS
+          DO K=1,NPTFR
+            IS = MESH%NBOR%I(K)
+            CLT(K) = LITBOR%ADR(ITRAC)%P%I(K)
+            TDBOR(K) = TBOR%ADR(ITRAC)%P%R(K)
+!
+!           IMPOSED TRACER VALUE
+            IF(CLT(K).EQ.KENT) THEN
+!             IF OUTLET, FREE TRACER
+              IF(FLBOR%R(K).GT.0.D0) CLT(K) = KSORT
+!
+!           FREE TRACER VALUE
+            ELSEIF(CLT(K).EQ.KSORT) THEN
+!             IF INLET, TRACER IMPOSED AT THE LAST VALUE
+              IF(FLBOR%R(K).LT.0.D0) THEN
+                TDBOR(K) = TN%ADR(ITRAC)%P%R(IS)
+                CLT(K) = KENT
+              ENDIF
+            ENDIF
+!
+!           FROM PHYSICAL TO TECHNICAL CONDITIONS
+            IF(CLT(K).EQ.KENT ) THEN
+              LIMTRA%I(K) = KDIR
+            ELSEIF(CLT(K).EQ.KSORT) THEN
+              LIMTRA%I(K) = KDDL
+            ELSEIF(CLT(K).EQ.KLOG ) THEN
+              LIMTRA%I(K) = KNEU
+            ELSE
+!             ERROR, UNKNOWN VALUE OF LITBOR
+              WRITE(LU,12) K, CLT(K)
+12            FORMAT(1X,'DIFFIN: POINT ',1I6,' LITBOR= ',1I6,' ?????')
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+
+          ENDDO
+!
+!         COMPUTE DIFFUSION FLUX ON TRACER
           CALL DIFFUSION_FLUX_FV(IKLE%I,TN%ADR(ITRAC)%P%R,MESH%DPX%R,
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNU(ITRAC),
      &                           MESH%COORDG%R,MESH%COORDS%R,
-     &                           LIMTRA%I,TBOR%ADR(ITRAC)%P%R)
+     &                           LIMTRA%I,TDBOR)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)
           ENDDO

@@ -81,16 +81,16 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('tpf_seq:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_par:T2DRES', 'f2d_flume_tpf.slf', eps=[1e-6])
+        self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
+        self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
         self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('inr_seq:T2DRES', 'f2d_flume_inr.slf', eps=[1e-6])
-        self.check_epsilons('inr_par:T2DRES', 'f2d_flume_inr.slf', eps=[1e-6])
+        self.check_epsilons('inr_seq:T2DRES', 'f2d_diffusion_neu_inr.slf', eps=[1e-6])
+        self.check_epsilons('inr_par:T2DRES', 'f2d_diffusion_neu_inr.slf', eps=[1e-6])
         self.check_epsilons('inr_seq:T2DRES', 'inr_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('tpfo_seq:T2DRES', 'f2d_flume_tpfo.slf', eps=[1e-6])
-        self.check_epsilons('tpfo_par:T2DRES', 'f2d_flume_tpfo.slf', eps=[1e-6])
+        self.check_epsilons('tpfo_seq:T2DRES', 'f2d_diffusion_neu_tpfo.slf', eps=[1e-6])
+        self.check_epsilons('tpfo_par:T2DRES', 'f2d_diffusion_neu_tpfo.slf', eps=[1e-6])
         self.check_epsilons('tpfo_seq:T2DRES', 'tpfo_par:T2DRES', eps=[1e-6])
 
 
@@ -118,7 +118,7 @@ class VnvStudy(AbstractVnvStudy):
             '',
             geom,
             fig_size=(10, 2),
-            fig_name='img/diffusiontracer_mesh0',
+            fig_name='img/diffusion_mesh0',
             annotate_bnd=True,
             plot_mesh=True)
 
@@ -134,7 +134,7 @@ class VnvStudy(AbstractVnvStudy):
                     res,
                     record=record,
                     fig_size=(10, 2),
-                    fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
+                    fig_name='img/diffusion_neu_T1_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
                     plot_mesh=True)
 
@@ -143,7 +143,7 @@ class VnvStudy(AbstractVnvStudy):
                     res,
                     record=record,
                     fig_size=(10, 2),
-                    fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
+                    fig_name='img/diffusion_neu_T2_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
                     plot_mesh=True)
 
@@ -152,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar_cpu_times(\
              self.action_time,
              fig_size=(7, 3),
-             fig_name='img/t2d_diffusiontracer_cpu_times')
+             fig_name='img/t2d_diffusion_neu_cpu_times')
 
         vnv_plot1d_polylines(\
             'FREE SURFACE',
@@ -162,27 +162,27 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(8, 5),
             y_label='z',
             x_label='x',
-            fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
+            fig_name='img/t2d_diffusion_neu_h_{}'.format(record),
             plot_bottom=True)
 
         records = range(10)
 
         for idx, record in enumerate(records):
 
-            vnv_plot1d_polylines(\
-                'TRACER 1',
-                res_list,
-                res_labels,
-                record=record,
-                fig_size=(8, 5),
-                y_label='tracer',
-                x_label='x',
-                xlim=[0,1.],
-                ylim=[0,0.03],
-                fig_name='img/zoom_bnd_T1_{}'.format(record),
-                plot_bottom=True,
-                markers=True,
-                markevery=15)
+#            vnv_plot1d_polylines(\
+#                'TRACER 1',
+#                res_list,
+#                res_labels,
+#                record=record,
+#                fig_size=(8, 5),
+#                y_label='tracer',
+#                x_label='x',
+#                xlim=[0,1.],
+#                ylim=[0,0.03],
+#                fig_name='img/zoom_bnd_neu_T1_{}'.format(record),
+#                plot_bottom=True,
+#                markers=True,
+#                markevery=15)
 
             vnv_plot1d_polylines(\
                 'TRACER 1',
@@ -193,7 +193,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='tracer',
                 x_label='x',
                 ylim=[0,1],
-                fig_name='img/t2d_diffusiontracer_vf_T1_{}'.format(record),
+                fig_name='img/t2d_diffusion_neu_T1_{}'.format(record),
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
@@ -207,7 +207,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='tracer',
                 x_label='x',
                 ylim=[0,1],
-                fig_name='img/t2d_diffusiontracer_vf_T2_{}'.format(record),
+                fig_name='img/t2d_diffusion_neu_T2_{}'.format(record),
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
