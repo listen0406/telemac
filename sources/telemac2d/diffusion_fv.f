@@ -18,7 +18,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
-     &                                 DIFT,LIMTRA,LIUBOR,LIVBOR
+     &                                 DIFT,LIMTRA,LIUBOR,LIVBOR,
+     &                                 TBOR,UBOR,VBOR
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
@@ -44,7 +45,7 @@
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
-     &                         LIUBOR%I)
+     &                         LIUBOR%I,UBOR%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
@@ -55,7 +56,7 @@
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
-     &                         LIVBOR%I)
+     &                         LIVBOR%I,VBOR%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
@@ -71,7 +72,7 @@
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNU(ITRAC),
      &                           MESH%COORDG%R,MESH%COORDS%R,
-     &                           LIMTRA%I)
+     &                           LIMTRA%I,TBOR%ADR(ITRAC)%P%R)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)
           ENDDO

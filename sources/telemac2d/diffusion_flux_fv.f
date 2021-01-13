@@ -3,7 +3,7 @@
 !                   ****************************
 !
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
-     & MVIS,PROPNU,COORD_G,COORD_S,LIVAR)
+     & MVIS,PROPNU,COORD_G,COORD_S,LIVAR,VBORD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -19,12 +19,13 @@
 !| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
 !| DT             |<->| TIME STEP
 !| LIVAR          |-->|  TYPES OF BOUNDARY CONDITION ON VAR
+!| VBORD          |-->|  IMPOSED VALUE OF VARIABLE ON BOUNDARIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 V2DPAR,EPS_FV,NSEG,NPTFR,
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,
+     &                                 V2DPAR,NSEG,NPTFR,
      &                                 X,Y,AT,LT,PTINIG,TMAX,CFLWTD,H
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
@@ -48,39 +49,29 @@
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: PROPNU
+      DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL YESNO(NSEG),THEEND
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG,K
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
-      DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
-      DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
-      DOUBLE PRECISION XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
-      DOUBLE PRECISION XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
-      DOUBLE PRECISION XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
-      DOUBLE PRECISION ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
-      DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
-      DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
+      LOGICAL :: YESNO(NSEG),THEEND
+      INTEGER :: IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG,K
+      DOUBLE PRECISION :: AIRJ,HTT,AUX
+      DOUBLE PRECISION :: RNN,DIST,DEMI,DTD,RESTE
+      DOUBLE PRECISION :: SAUX(NPOIN),DJX,DJY
+      DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
+      DOUBLE PRECISION :: XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
+      DOUBLE PRECISION :: XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
+      DOUBLE PRECISION :: ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
+      DOUBLE PRECISION :: OPP_VAR1(NSEG),OPP_VAR2(NSEG)
+      DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR),VARBORD
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
-
-      INTEGER :: KPTFR(NPOIN)
 !
       DEMI = 0.5D0
 !
 !     INITIALISES CE
       CALL OV('X=0     ',X=CE, DIM1=NPOIN)
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
-!
-!     INITIALISATION FOR BOUNDARY CONDITIONS
-      KPTFR(:) = -1
-      IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
-      DO K=1,NPTFR
-        IS = MESH%NBOR%I(K)
-        KPTFR(IS) = K
-      ENDDO
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !     INRIA LEGACY SCHEME (FRESHKISS)
@@ -102,7 +93,7 @@
           DJY = VAR(NUBO1)*DPY(1,JT)+VAR(NUBO2)*DPY(2,JT)+
      &                   VAR(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
 !
-!         COMPUTES THE DIFFUSION TERMS
+!         COMPUTES THE DIFFUSION FLUX
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
           AUX = PROPNU*AIRJ*HTT
 !
@@ -138,6 +129,7 @@
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
 !
+!             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
      &                    (Y(NUBO2)-Y(NUBO1))**2)
               AUX = PROPNU*RNN/DIST
@@ -299,6 +291,7 @@
 !
               ENDIF
 !
+!             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
               AUX = PROPNU*RNN/DIST
               HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
@@ -327,6 +320,36 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+!     BOUNDARY CONDITIONS (WEAK)
+      IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
+      DO K=1,NPTFR
+        IS=MESH%NBOR%I(K)
+!
+        VNX=MESH%XNEBOR%R(K+NPTFR)
+        VNY=MESH%YNEBOR%R(K+NPTFR)
+        VNL(K)=SQRT(VNX**2+VNY**2)
+
+!       DIRICHLET
+        IF(LIVAR(K).EQ.KDIR) THEN
+          VARBORD = VBORD(K)
+!       NEUMAN
+        ELSE
+          VARBORD = VAR(IS)
+        ENDIF
+!
+!       COMPUTES THE DIFFUSION FLUX
+        AUX = PROPNU*VNL(K)/SQRT(V2DPAR%R(IS))
+        CE(IS) = CE(IS) + AUX*H%R(IS)*(VARBORD-VAR(IS))
+
+!       FOR LIMITATION OF THE TIME STEP
+        SAUX(IS) = SAUX(IS) + AUX
+!
+      ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     LIMITATION OF THE TIME STEP
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
