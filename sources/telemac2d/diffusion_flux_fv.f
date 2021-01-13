@@ -53,7 +53,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL YESNO(NSEG),THEEND
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG
+      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG,K
       DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX
       DOUBLE PRECISION PROD_SCAL,RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION SAUX(NPOIN),DJX,DJY,DIS1,DIS2,DIS3
@@ -64,12 +64,23 @@
       DOUBLE PRECISION OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
+
+      INTEGER :: KPTFR(NPOIN)
 !
       DEMI = 0.5D0
 !
 !     INITIALISES CE
       CALL OV('X=0     ',X=CE, DIM1=NPOIN)
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
+!
+!     INITIALISATION FOR BOUNDARY CONDITIONS
+      KPTFR(:) = -1
+      IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
+      DO K=1,NPTFR
+        IS = MESH%NBOR%I(K)
+        KPTFR(IS) = K
+      ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !     INRIA LEGACY SCHEME (FRESHKISS)
