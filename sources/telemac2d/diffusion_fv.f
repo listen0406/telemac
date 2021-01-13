@@ -21,7 +21,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,NPTFR,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
-     &                                 TBOR,UBOR,VBOR
+     &                                 TBOR,UBOR,VBOR,VISC
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
@@ -41,14 +41,14 @@
       INTEGER I,ITRAC,K,IS
       INTEGER CLT(NPTFR),LIDU(NPTFR),LIDV(NPTFR)
       DOUBLE PRECISION FLUX(NPOIN)
-      DOUBLE PRECISION TDBOR(NPTFR)
+      DOUBLE PRECISION TDBOR(NPTFR),DIFNUT(NPOIN)
 !
 !     ********************
-!     DIFFUSION ON U AND V 
+!     DIFFUSION ON U AND V
 !     ********************
       IF(IVIS.NE.0.AND.PROPNU.NE.0.D0) THEN
 !
-!       SET BOUNDARY CONDITION FOR THE DIFFUSION OF VELOCITY 
+!       SET BOUNDARY CONDITION FOR THE DIFFUSION OF VELOCITY
         DO K=1,NPTFR
           LIDU(K) = KNEU
           LIDV(K) = KNEU
@@ -66,7 +66,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
      &                         LIDU,UBOR%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
@@ -75,7 +75,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         PROPNU,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
      &                         LIDV,VBOR%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
@@ -87,6 +87,10 @@
 !     **************
       IF(NTRAC.GT.0.AND.DIFT) THEN
         DO ITRAC=1,NTRAC
+!
+          DO I=1,NPOIN
+            DIFNUT(I) = DIFNU(ITRAC)
+          ENDDO
 
 !         SET BOUNDARY CONDITION FOR THE DIFFUSION OF TRACERS
           DO K=1,NPTFR
@@ -130,7 +134,7 @@
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
-     &                           MVIST(ITRAC),DIFNU(ITRAC),
+     &                           MVIST(ITRAC),DIFNUT,
      &                           MESH%COORDG%R,MESH%COORDS%R,
      &                           LIMTRA%I,TDBOR)
           DO I=1,NPOIN

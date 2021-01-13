@@ -3,7 +3,7 @@
 !                   ****************************
 !
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
-     & MVIS,PROPNU,COORD_G,COORD_S,LIVAR,VBORD)
+     & MVIS,VISC,COORD_G,COORD_S,LIVAR,VBORD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -48,7 +48,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: PROPNU
+      DOUBLE PRECISION, INTENT(IN)    :: VISC(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
 !
@@ -56,7 +56,7 @@
 !
       LOGICAL :: YESNO(NSEG),THEEND
       INTEGER :: IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG,K
-      DOUBLE PRECISION :: AIRJ,HTT,AUX
+      DOUBLE PRECISION :: AIRJ,HTT,AUX,VISCTT
       DOUBLE PRECISION :: RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION :: SAUX(NPOIN),DJX,DJY
       DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
@@ -95,7 +95,8 @@
 !
 !         COMPUTES THE DIFFUSION FLUX
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
-          AUX = PROPNU*AIRJ*HTT
+          VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
+          AUX = VISCTT*AIRJ*HTT
 !
           CE(NUBO1)       = CE(NUBO1) -AUX*
      &    (DJX*DPX(1,JT)+DJY*DPY(1,JT))
@@ -132,7 +133,8 @@
 !             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
      &                    (Y(NUBO2)-Y(NUBO1))**2)
-              AUX = PROPNU*RNN/DIST
+              VISCTT = (VISC(NUBO2)+VISC(NUBO1))/2.D0
+              AUX = VISCTT*RNN/DIST
               HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
 !
               IF(NCSIZE.GT.1)THEN
@@ -227,7 +229,7 @@
 !               COMPUTE INTERSECTION OF LINE (DM)
 !               WITH JE OR JF -> JP
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERSECTION OF (DM) AND JE  
+                ! INTERSECTION OF (DM) AND JE
                 CALL INTERSECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 
@@ -293,7 +295,8 @@
 !
 !             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
-              AUX = PROPNU*RNN/DIST
+              VISCTT = (VISC(NUBO2)+VISC(NUBO1))/2.D0
+              AUX = VISCTT*RNN/DIST
               HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
 !
               IF(NCSIZE.GT.1)THEN
@@ -332,7 +335,7 @@
           VNY=MESH%YNEBOR%R(K+NPTFR)
           VNL(K)=SQRT(VNX**2+VNY**2)
 !
-          AUX = PROPNU*VNL(K)/SQRT(V2DPAR%R(IS))
+          AUX = VISC(K)*VNL(K)/SQRT(V2DPAR%R(IS))
           CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VAR(IS))
 !         FOR LIMITATION OF THE TIME STEP
           SAUX(IS) = SAUX(IS) + AUX
