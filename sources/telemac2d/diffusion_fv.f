@@ -105,8 +105,11 @@
 !
 !           IMPOSED TRACER VALUE
             IF(CLT(K).EQ.KENT) THEN
-!             IF OUTLET, FREE TRACER
-              IF(FLBOR%R(K).GT.0.D0) CLT(K) = KSORT
+!             IF OUTLET, TRACER IMPOSED AT THE LAST VALUE
+              IF(FLBOR%R(K).GT.0.D0) THEN
+                TDBOR(K) = TN%ADR(ITRAC)%P%R(IS)
+                CLT(K) = KENT
+              ENDIF
 !
 !           FREE TRACER VALUE
             ELSEIF(CLT(K).EQ.KSORT) THEN

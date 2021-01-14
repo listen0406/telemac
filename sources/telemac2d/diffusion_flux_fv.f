@@ -75,16 +75,43 @@
       DOUBLE PRECISION :: ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
       DOUBLE PRECISION :: OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR)
+      DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
+      LOGICAL, PARAMETER :: BNDSTR = .TRUE.
 !
       DEMI = 0.5D0
 !
-!     INITIALISES CE
+!     INITIALISATIONS
       CALL OV('X=0     ',X=CE, DIM1=NPOIN)
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
+      VARD(:) = VAR(:)
+      TMPF(:) = 1.D0
 !
 !-----------------------------------------------------------------------
-!     INRIA LEGACY SCHEME (FRESHKISS - EXPLICIT P1 FINITE ELEMENT)
+!
+!     BOUNDARY CONDITIONS (STRONG - DEFAULT)
+      IF(BNDSTR.EQV..TRUE.)THEN
+        IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
+        DO K=1,NPTFR
+          IS = MESH%NBOR%I(K)
+!         IF DIRICHLET
+          IF(LIVAR(K).EQ.KDIR) THEN
+            VARD(IS) = VBORD(K)
+            TMPF(IS) = 0.D0
+!         IF NEUMANN
+          ELSE
+            VARD(IS) = VAR(IS)
+            TMPF(IS) = 1.D0
+          ENDIF
+        ENDDO
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     EXPLICIT P1 FINITE ELEMENT (INRIA - FRESHKISS)
+!     **************************
+!
       IF(MVIS.EQ.1) THEN
 !
 !     LOOP ON GLOBAL LIST OF TRIANGLES
@@ -98,21 +125,21 @@
           AIRJ = MESH%SURFAC%R(JT)
 !
 !         COMPUTES THE GRADIENTS
-          DJX = VAR(NUBO1)*DPX(1,JT)+VAR(NUBO2)*DPX(2,JT)+
-     &                   VAR(NUBO3)*DPX(3,JT)! GRAD_X(U)|_Tk
-          DJY = VAR(NUBO1)*DPY(1,JT)+VAR(NUBO2)*DPY(2,JT)+
-     &                   VAR(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
+          DJX = VARD(NUBO1)*DPX(1,JT)+VARD(NUBO2)*DPX(2,JT)+
+     &                   VARD(NUBO3)*DPX(3,JT)! GRAD_X(U)|_Tk
+          DJY = VARD(NUBO1)*DPY(1,JT)+VARD(NUBO2)*DPY(2,JT)+
+     &                   VARD(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
 !
 !         COMPUTES THE DIFFUSION FLUX
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
           VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
           AUX = VISCTT*AIRJ
 !
-          CE(NUBO1) = CE(NUBO1) - AUX*HTT*
+          CE(NUBO1) = CE(NUBO1) - TMPF(NUBO1)*AUX*HTT*
      &    (DJX*DPX(1,JT)+DJY*DPY(1,JT))
-          CE(NUBO2) = CE(NUBO2) - AUX*HTT*
+          CE(NUBO2) = CE(NUBO2) - TMPF(NUBO2)*AUX*HTT*
      &    (DJX*DPX(2,JT)+DJY*DPY(2,JT))
-          CE(NUBO3) = CE(NUBO3) - AUX*HTT*
+          CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*HTT*
      &    (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
 !         FOR LIMITATION OF THE TIME STEP
@@ -123,7 +150,10 @@
         ENDDO
 !
 !-----------------------------------------------------------------------
+!
 !     TWO POINT FLUX SCHEME
+!     *********************
+!
       ELSEIF(MVIS.EQ.2) THEN
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -153,8 +183,10 @@
                 ENDIF
               ENDIF
 !
-              CE(NUBO1) = CE(NUBO1) + AUX*HTT*(VAR(NUBO2)-VAR(NUBO1))
-              CE(NUBO2) = CE(NUBO2) + AUX*HTT*(VAR(NUBO1)-VAR(NUBO2))
+              CE(NUBO1) = CE(NUBO1) + TMPF(NUBO1)*AUX*HTT*
+     &                                (VARD(NUBO2)-VARD(NUBO1))
+              CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
+     &                                (VARD(NUBO1)-VARD(NUBO2))
 !
 !             FOR LIMITATION OF THE TIME STEP
               SAUX(NUBO1) = SAUX(NUBO1) + AUX
@@ -165,10 +197,13 @@
         ENDDO
 
 !-----------------------------------------------------------------------
+!
 !     ORTHOGONAL TWO POINT FLUX SCHEME
+!     ********************************
+!
       ELSEIF(MVIS.EQ.3) THEN
 !
-        CALL OPP_VAR(VAR,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,MESH%ORISEG%I,
+        CALL OPP_VAR(VARD,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,MESH%ORISEG%I,
      &               NUBO)
 !
         DO NSG=1,NSEG
@@ -193,8 +228,8 @@
                 YIP = Y(NUBO1)
                 XJP = X(NUBO2)
                 YJP = Y(NUBO2)
-                VAR_IP = VAR(NUBO1)
-                VAR_JP = VAR(NUBO2)
+                VAR_IP = VARD(NUBO1)
+                VAR_JP = VARD(NUBO2)
 !
               ELSE
 !               ORTHOGONAL TWO POINT FLUX
@@ -298,8 +333,8 @@
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !               INTERPOLATE VAR ON IP AND JP POINTS
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                VAR_IP = ALPHAI*VARIPP+(1.D0-ALPHAI)*VAR(NUBO1)
-                VAR_JP = ALPHAJ*VARJPP+(1.D0-ALPHAJ)*VAR(NUBO2)
+                VAR_IP = ALPHAI*VARIPP+(1.D0-ALPHAI)*VARD(NUBO1)
+                VAR_JP = ALPHAJ*VARJPP+(1.D0-ALPHAJ)*VARD(NUBO2)
 !
               ENDIF
 !
@@ -315,8 +350,10 @@
                 ENDIF
               ENDIF
 !
-              CE(NUBO1) = CE(NUBO1) + AUX*HTT*(VAR_JP-VAR_IP)
-              CE(NUBO2) = CE(NUBO2) + AUX*HTT*(VAR_IP-VAR_JP)
+              CE(NUBO1) = CE(NUBO1) + TMPF(NUBO1)*AUX*HTT*
+     &                                (VAR_JP-VAR_IP)
+              CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
+     &                                (VAR_IP-VAR_JP)
 !
 !             FOR LIMITATION OF THE TIME STEP
               SAUX(NUBO1) = SAUX(NUBO1) + AUX
@@ -335,24 +372,26 @@
 !-----------------------------------------------------------------------
 !
 !     BOUNDARY CONDITIONS (WEAK)
-      IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
-      DO K=1,NPTFR
-        IS=MESH%NBOR%I(K)
+      IF(BNDSTR.EQV..FALSE.)THEN
+        IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
+        DO K=1,NPTFR
+          IS=MESH%NBOR%I(K)
 !
-!       IF DIRICHLET
-        IF(LIVAR(K).EQ.KDIR) THEN
-          VNX=MESH%XNEBOR%R(K+NPTFR)
-          VNY=MESH%YNEBOR%R(K+NPTFR)
-          VNL(K)=SQRT(VNX**2+VNY**2)
+!         IF DIRICHLET
+          IF(LIVAR(K).EQ.KDIR) THEN
+            VNX=MESH%XNEBOR%R(K+NPTFR)
+            VNY=MESH%YNEBOR%R(K+NPTFR)
+            VNL(K)=SQRT(VNX**2+VNY**2)
+!  
+            AUX = VISC(K)*VNL(K)/SQRT(V2DPAR%R(IS))
+            CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
+!           FOR LIMITATION OF THE TIME STEP
+            SAUX(IS) = SAUX(IS) + AUX
+          ENDIF
+!         IF NEUMANN -> NULL FLUX, NO UPDATE NEEDED
 !
-          AUX = VISC(K)*VNL(K)/SQRT(V2DPAR%R(IS))
-          CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VAR(IS))
-!         FOR LIMITATION OF THE TIME STEP
-          SAUX(IS) = SAUX(IS) + AUX
+        ENDDO
         ENDIF
-!       IF NEUMANN -> NULL FLUX, NO UPDATE NEEDED
-!
-      ENDDO
       ENDIF
 !
 !-----------------------------------------------------------------------

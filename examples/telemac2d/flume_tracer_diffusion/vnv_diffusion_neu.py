@@ -169,21 +169,6 @@ class VnvStudy(AbstractVnvStudy):
 
         for idx, record in enumerate(records):
 
-#            vnv_plot1d_polylines(\
-#                'TRACER 1',
-#                res_list,
-#                res_labels,
-#                record=record,
-#                fig_size=(8, 5),
-#                y_label='tracer',
-#                x_label='x',
-#                xlim=[0,1.],
-#                ylim=[0,0.03],
-#                fig_name='img/zoom_bnd_neu_T1_{}'.format(record),
-#                plot_bottom=True,
-#                markers=True,
-#                markevery=15)
-
             vnv_plot1d_polylines(\
                 'TRACER 1',
                 res_list,
