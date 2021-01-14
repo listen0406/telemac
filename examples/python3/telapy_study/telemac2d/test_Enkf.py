@@ -78,7 +78,7 @@ def main():
                     'user procedure': model_tuning,
                     'workdir prefix': os.path.join('workspace', 'test_study_ens')}
     if configuration == 'Channel':
-         settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
+        settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
                     'mpi procs': 2,
                     'res file': 'sortie_2dr.slf',
                     'user procedure': model_tuning,
@@ -231,8 +231,7 @@ def main():
                         'results prefix': 'member',
                         'first member': ens_first,
                         'run length': win_length,
-                        'slf freq': 900,
-                        #'slf timelist': [win_shift],
+                        'slf timelist': [win_shift],
                         'slf final': False,
                         'png plots': False},
                        ens_pert,
