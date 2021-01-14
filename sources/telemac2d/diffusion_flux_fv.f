@@ -12,24 +12,24 @@
 !brief    COMPUTES THE DIFFUSION TERMS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  IKLE       NUMBERING OF NODES IN THE TRIANGLE
-!>@param  [in,out]  VAR        PRIMITIVE VARIABLE FOR DIFFUSION
-!>@param  [in,out]  DPX        GRADIENTS OF AT NODES
-!>@param  [in,out]  DPY        GRADIENTS OF AT NODES
+!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
+!>@param  [in]      VAR        PRIMITIVE VARIABLE FOR DIFFUSION
+!>@param  [in]      DPX        GRADIENTS OF AT NODES
+!>@param  [in]      DPY        GRADIENTS OF AT NODES
 !>@param  [in,out]  CE         FLUX AT TIME N
-!>@param  [in,out]  VNOCL
-!>@param  [in,out]  ELTSEG
-!>@param  [in,out]  NUBO
-!>@param  [in,out]  IFABOR
+!>@param  [in]      VNOCL
+!>@param  [in]      ELTSEG
+!>@param  [in]      NUBO
+!>@param  [in]      IFABOR
 !>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
-!>@param  [in,out]  MVIS       DIFFUSION SCHEME
-!>@param  [in,out]  VISC       DIFFUSIVITY
-!>@param  [in,out]  COORD_G    COORDONATES OF TRIANGLES CENTERS
-!>@param  [in,out]  COORD_S    COORDONATES OF OPPOSITE NODES
-!>@param  [in,out]  LIVAR      TYPE OF BOUNDARY CONDITIONS
-!>@param  [in,out]  VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
+!>@param  [in]      MVIS       DIFFUSION SCHEME
+!>@param  [in]      VISC       DIFFUSIVITY
+!>@param  [in]      COORD_G    COORDONATES OF TRIANGLES CENTERS
+!>@param  [in]      COORD_S    COORDONATES OF OPPOSITE NODES
+!>@param  [in]      LIVAR      TYPE OF BOUNDARY CONDITIONS
+!>@param  [in]      VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
