@@ -11,8 +11,13 @@
 !brief    PARSER TO CALL THE DIFFUSION ROUTINE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CE             |<--| DIFFUSION TERM
-!| DT             |<->| TIME STEP
+!>@param  [in,out]  CE         FLUX AT TIME N
+!>@param  [in,out]  DT         TIME STEP
+!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
+!>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
+!>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
+!>@param  [in]      FLBOR      BOUNDARY MASS FLUXES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

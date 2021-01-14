@@ -12,21 +12,31 @@
 !brief    COMPUTES THE DIFFUSION TERMS.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CE             |<->| DIFFUSION TERM
-!| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
-!| IVIS           |-->| OPTION FOR DIFFUSION OF VELOCITY
-!| DX,DY          |<--| GRADIENTS AT NODES
-!| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| DT             |<->| TIME STEP
-!| LIVAR          |-->|  TYPES OF BOUNDARY CONDITION ON VAR
-!| VBORD          |-->|  IMPOSED VALUE OF VARIABLE ON BOUNDARIES
+!>@param  [in,out]  IKLE       NUMBERING OF NODES IN THE TRIANGLE
+!>@param  [in,out]  VAR        PRIMITIVE VARIABLE FOR DIFFUSION
+!>@param  [in,out]  DPX        GRADIENTS OF AT NODES
+!>@param  [in,out]  DPY        GRADIENTS OF AT NODES
+!>@param  [in,out]  CE         FLUX AT TIME N
+!>@param  [in,out]  VNOCL
+!>@param  [in,out]  ELTSEG
+!>@param  [in,out]  NUBO
+!>@param  [in,out]  IFABOR
+!>@param  [in,out]  DT         TIME STEP
+!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
+!>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!>@param  [in,out]  MVIS       DIFFUSION SCHEME
+!>@param  [in,out]  VISC       DIFFUSIVITY
+!>@param  [in,out]  COORD_G    COORDONATES OF TRIANGLES CENTERS
+!>@param  [in,out]  COORD_S    COORDONATES OF OPPOSITE NODES
+!>@param  [in,out]  LIVAR      TYPE OF BOUNDARY CONDITIONS
+!>@param  [in,out]  VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
-      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,
-     &                                 V2DPAR,NSEG,NPTFR,
-     &                                 X,Y,AT,LT,PTINIG,TMAX,CFLWTD,H
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
+     &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
+     &                                 CFLWTD,H
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
