@@ -114,7 +114,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 2D
-        records = [0, 2, 4, 6, 8, 10, -1]
+        records = [0, 10, -1]
 
         for j, res in  enumerate(res_list):
             for idx, record in enumerate(records):

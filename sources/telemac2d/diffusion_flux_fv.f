@@ -96,19 +96,19 @@
 !         COMPUTES THE DIFFUSION FLUX
           HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
           VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
-          AUX = VISCTT*AIRJ*HTT
+          AUX = VISCTT*AIRJ
 !
-          CE(NUBO1)       = CE(NUBO1) -AUX*
+          CE(NUBO1) = CE(NUBO1) - AUX*HTT*
      &    (DJX*DPX(1,JT)+DJY*DPY(1,JT))
-          CE(NUBO2)       = CE(NUBO2) -AUX*
+          CE(NUBO2) = CE(NUBO2) - AUX*HTT*
      &    (DJX*DPX(2,JT)+DJY*DPY(2,JT))
-          CE(NUBO3)       = CE(NUBO3) -AUX*
+          CE(NUBO3) = CE(NUBO3) - AUX*HTT*
      &    (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
 !         FOR LIMITATION OF THE TIME STEP
-          SAUX(NUBO1) = SAUX(NUBO1) + AUX/(HTT*AIRJ)
-          SAUX(NUBO2) = SAUX(NUBO2) + AUX/(HTT*AIRJ)
-          SAUX(NUBO3) = SAUX(NUBO3) + AUX/(HTT*AIRJ)
+          SAUX(NUBO1) = SAUX(NUBO1) + AUX/AIRJ
+          SAUX(NUBO2) = SAUX(NUBO2) + AUX/AIRJ
+          SAUX(NUBO3) = SAUX(NUBO3) + AUX/AIRJ
 !
         ENDDO
 !
