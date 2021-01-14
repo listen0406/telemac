@@ -54,6 +54,27 @@ VELOCITY DIFFUSIVITY            = 0.
 /
 /
 /----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+EQUATIONS                       = 'SAINT-VENANT FE'
+TREATMENT OF THE LINEAR SYSTEM  = 2 /1:PRIM 2:WAVE EQUATION
+/
+TYPE OF ADVECTION               = 14;5;14
+DISCRETIZATIONS IN SPACE        = 11;11
+/
+SOLVER                          = 1
+SOLVER ACCURACY                 = 1.E-5
+IMPLICITATION FOR DEPTH         = 1.0
+IMPLICITATION FOR VELOCITY      = 1.0
+/
+SUPG OPTION                     = 0;0;0 
+MASS-LUMPING ON H               = 1
+TIDAL FLATS                     = YES
+TREATMENT OF NEGATIVE DEPTHS    = 2
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+CONTINUITY CORRECTION           = YES
+/
+/----------------------------------------------
 /  TRACER
 /----------------------------------------------
 /
