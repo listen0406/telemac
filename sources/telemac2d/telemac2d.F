@@ -1293,7 +1293,7 @@
         CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
      &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,TN,MASSOU,FLUTENT,
      &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
+     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
      &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
      &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
      &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,

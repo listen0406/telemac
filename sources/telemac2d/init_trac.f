@@ -2,7 +2,7 @@
                     SUBROUTINE INIT_TRAC
 !                   ********************
 !
-     &(T,HTN,SMTR,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,FLUTENT,FLUTSOR,
+     &(T,HTN,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,FLUTSOR,
      & FLBOR,MESH)
 !
 !***********************************************************************
@@ -14,7 +14,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  FLBOR         BOUNDARY MASS FLUXES
 !>@param  [in,out]  FLUXT         FLUX FOR TRACER AT TIME N
-!>@param  [in,out]  FLUHBTEMP     BOUNDARY FLUX FOR TRACER
 !>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
 !>@param  [in,out]  FLUTENT       FLUX TRACER INLET
 !>@param  [in,out]  FLUTSOR       FLUX TRACER OUTLET
@@ -47,7 +46,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T,HTN
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: SMTR,FLUXT,FLUHTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
@@ -159,11 +158,6 @@
         DO NSG=1,NSEG
           FLUXT%ADR(ITRAC)%P%R(NSG)=0.D0
           FLUHTEMP%ADR(ITRAC)%P%R(NSG)=0.D0
-        ENDDO
-!
-!       INIT BOUNDARY FLUXES
-        DO IS=1,NPTFR
-          FLUHBTEMP%ADR(ITRAC)%P%R(IS)=0.D0
         ENDDO
 !
         CALL OS('X=Y     ',X=T%ADR(ITRAC)%P,Y=TN%ADR(ITRAC)%P)

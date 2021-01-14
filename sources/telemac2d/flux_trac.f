@@ -2,8 +2,8 @@
                     SUBROUTINE FLUX_TRAC
 !                   ********************
 !
-     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
-     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,LEO,DT,GPRDTIME)
+     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
+     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,LEO,DT,GPRDTIME,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -37,14 +37,14 @@
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,DIFT,NSEG,NPTFR,
+      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,NSEG,NPTFR,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
-     &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
-     &                                 H,TN,TBOR,FLUHTEMP,FLUHBTEMP,
+     &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
+     &                                 H,TN,TBOR,FLUHTEMP,
      &                                 MVIST
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL
+      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KENT
       USE INTERFACE_PARALLEL, ONLY : P_SUM
 !
       USE DECLARATIONS_SPECIAL
@@ -65,6 +65,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: GPRDTIME
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -375,20 +376,24 @@
         DO K=1,NPTFR
           IS=MESH%NBOR%I(K)
 !
-          FLUH = FLUHBTEMP%ADR(ITRAC)%P%R(K)
-!
-          IF(FLUH.GE.0.D0) THEN
-            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!         OUTLET
+          IF(FLBOR%R(K).GT.0.D0) THEN
+            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
+
+!         INTLET
           ELSE
-            IF (LIMTRA%I(K).EQ.KDIR) THEN
-              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
-            ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
-              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!           IMPOSED TRACER VALUE
+            IF (LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT) THEN
+              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLBOR%R(K)
+!           FREE TRACER VALUE, TRACER IMPOSED AT THE LAST VALUE
+            ELSE
+              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             ENDIF
             FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
+!         FINAL UPDATE OF BOUNDARY FLUX
           FLUXT%ADR(ITRAC)%P%R(IS) = FLUXT%ADR(ITRAC)%P%R(IS) - FLUT
 !
         ENDDO

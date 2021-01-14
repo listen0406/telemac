@@ -3,7 +3,7 @@
 !                       ******************
 !
      &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,DT,
-     & FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG,UBOR,VBOR)
+     & FLUHTEMP,LEO,GPRDTIME,NEISEG,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -17,7 +17,6 @@
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
 !>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
-!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR TRACER
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER
 !>@param  [in,out]  FLUENT     MASS FLUX INLET FROM TN TO TN+1
 !>@param  [in,out]  FLUSORT    MASS FLUX OUTLET FROM TN TO TN+1
@@ -54,7 +53,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUSORT,FLUENT
       DOUBLE PRECISION, INTENT(INOUT) :: DT,W(3,NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUHTEMP,FLUHBTEMP
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUHTEMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -72,10 +71,10 @@
       ENDIF
 !
       IF((ICIN.EQ.1).AND.(BNDCIN.EQ.1)) THEN
-        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP,
+        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,DT,
      &               UBOR,VBOR)
       ELSE
-        CALL CDL_FV(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,FLUHBTEMP,UBOR,
+        CALL CDL_FV(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,UBOR,
      &              VBOR)
       ENDIF
 !

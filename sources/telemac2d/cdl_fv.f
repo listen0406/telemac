@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,FLUHBTEMP,UBOR,VBOR)
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -15,7 +15,6 @@
 !>@param  [in,out]  CE         FLUX
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
@@ -37,7 +36,6 @@
       INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
@@ -452,13 +450,6 @@
         CE(IS,1)  = CE(IS,1) - FLX(K,1)
         CE(IS,2)  = CE(IS,2) - FLX(K,2)
         CE(IS,3)  = CE(IS,3) - FLX(K,3)
-!
-!       TRACERS
-        IF(NTRAC.GT.0) THEN
-          DO ITRAC=1,NTRAC
-            FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLX(K,1)
-          ENDDO
-        ENDIF
 !
       ENDDO
 !
