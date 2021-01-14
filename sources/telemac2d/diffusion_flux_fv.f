@@ -84,7 +84,7 @@
       CALL OV('X=0     ',X=SAUX, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
-!     INRIA LEGACY SCHEME (FRESHKISS)
+!     INRIA LEGACY SCHEME (FRESHKISS - EXPLICIT P1 FINITE ELEMENT)
       IF(MVIS.EQ.1) THEN
 !
 !     LOOP ON GLOBAL LIST OF TRIANGLES
