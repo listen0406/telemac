@@ -6412,14 +6412,16 @@ NIVEAU = 0
 AIDE =
 'Choix du modele de diffusion pour les volumes finis:
 \begin{itemize}
-\item 1: element par element,
-\item 2: flux a deux points.
+\item 1: elements finis P1 explicites,
+\item 2: flux a deux points,
+\item 3: flux a deux points orthogonaux.
 \end{itemize}'
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: edge based,
-\item 2: two points flux.
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
+\item 3: orthogonal two points flux.
 \end{itemize}'
 /
 NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES TRACEURS'
@@ -6438,14 +6440,16 @@ NIVEAU = 0
 AIDE =
 'Choix du modele de diffusion pour les volumes finis:
 \begin{itemize}
-\item 1: element par element,
-\item 2: flux a deux points.
+\item 1: elements finis P1 explicites,
+\item 2: flux a deux points,
+\item 3: flux a deux points orthogonaux.
 \end{itemize}'
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: edge based,
-\item 2: two points flux.
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
+\item 3: orthogonal two points flux.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
