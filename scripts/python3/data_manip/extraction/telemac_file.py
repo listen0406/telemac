@@ -838,7 +838,22 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         Interpolate xyz information on the TelemacFile mesh
         Additional position argument will be passed to the interpolator Interp2D
 
-        @param
+        @param xyz (np.darray) list of (x, y, values)
+        @param kind (str) Type of interpolation
+        @param poly (list) If given interpolation will be applied only within/without polygon
+        @param loc (str) Define if we apply interpolation 'inside' or 'outside' the polygon
+        @param init (float) initial values for points not within/without the polygon.
+            If None given will init to np.nan
+        @param px (int)
+            Number of partitions in x-direction. If None, a default is calculated
+            according to the number of blockpts
+        @param py (int)
+            Number of partitions in y-direction. If None, a default is calculated
+            according to the number of blockpts.
+        @param pe (float)
+            Proportion of block length to overlap on other blocks.
+            For example, if pe=0.25, the block will be extended 25% on both the
+            left and right sides of px to overlap on successive blocks.
         """
         from pretel.interpolator import Interp2D, Interp2DChunk
         # Mesh coordonate on which to interpolate data
@@ -869,7 +884,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # Interpolate data on mesh
         if poly is not None:
             if init is None:
-                data_full = np.nan((self.npoin2))
+                data_full = np.empty((self.npoin2))
+                data_full[:] = np.nan
             elif isinstance(init, (int, float)):
                 data_full = np.ones((self.npoin2), dtype=np.float64)*init
             elif isinstance(init, (np.ndarray, list)):
@@ -1466,7 +1482,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._varunits.append(varunit)
         self._nvar += 1
 
-        if self._ntimestep is None:
+        if self._ntimestep is None or self._ntimestep == 0:
             self._ntimestep = 1
             self._times = np.array([0.0], dtype=np.float64)
 
@@ -1484,7 +1500,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         @param time (float)
         """
-        if self._ntimestep is None:
+        if self._ntimestep is None or self._ntimestep == 0:
             self._ntimestep = 1
             self._times = np.array([time], dtype=np.float64)
         else:
@@ -1604,7 +1620,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         """
         var_idx = self.varnames.index(varname)
 
-
         # Define data to write from values type
         if isinstance(values, (int, float)):
             data = np.ones((self._npoin3), dtype=np.float64) * values
@@ -1639,6 +1654,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                        - a constant
                        - a array of npoin3 size
                        - a function of x and y that will be applied to the coordiantes of the points
+        @param loc (str) 'inside' will appyl to points inside the polygon
+                         'outside' will apply to points outside the polygon
         """
         points = np.column_stack((self.tri.x, self.tri.y))
 
@@ -1657,6 +1674,12 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # check that values is of proper size
         if isinstance(values, (int, float)):
             data = np.ones((coord_x.shape[0]), dtype=np.float64) * values
+        elif isinstance(values, (np.ndarray, list)):
+            if len(values) != self.npoin3:
+                raise TelemacException(
+                    "Values is of list/numpy type it is {} long is should be {}"
+                    .format(len(values), self.npoin3))
+            data = values[inloc]
         elif callable(values):
             # Check the function as two arguments
             import inspect
@@ -1810,16 +1833,27 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self._ntimestep = src.get_data_ntimestep()
         self._nvar = src.get_data_nvar()
-        self._varnames, self._varunits = src.get_data_var_list()
+        if self._nvar > 0:
+            self._varnames, self._varunits = src.get_data_var_list()
+        else:
+            self._varnames = None
+            self._varunits = None
 
-        self._times = np.zeros((self._ntimestep), dtype=np.float64)
-        self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
-                                dtype=np.float64)
+        if self._ntimestep > 0:
+            self._times = np.zeros((self._ntimestep), dtype=np.float64)
+        else:
+            self._times = None
+        if self._ntimestep > 0 and self._nvar > 0:
+            self._values = np.zeros((self._ntimestep, self._nvar, self._npoin3),
+                                    dtype=np.float64)
 
-        for i in range(self._ntimestep):
-            self._times[i] = src.get_data_time(i)
-            for j in range(self._nvar):
-                self._values[i, j] = src.get_data_value(self._varnames[j], i)
+            for i in range(self._ntimestep):
+                self._times[i] = src.get_data_time(i)
+                for j in range(self._nvar):
+                    self._values[i, j] = \
+                           src.get_data_value(self._varnames[j], i)
+        else:
+            self._values = None
 
     def write(self):
         """
@@ -2019,7 +2053,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         print()
 
         print("  - Number of records: {}".format(self.ntimestep))
-        print("  - Time range: [{}, {}]".format(self.times[0], self.times[-1]))
+        if self.ntimestep > 0:
+            print("  - Time range: [{}, {}]".format(self.times[0], self.times[-1]))
         print("  - Number of variables: {}".format(self.nvar))
 
         for name, unit in zip(self.varnames, self.varunits):
