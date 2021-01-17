@@ -68,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between results from calculated geometry and reference value.
         self.check_epsilons('vnv_1:WACRES',
                             'ref_tom_calc.slf',
-                             eps=[0.02, 19, 1e-8, 1e-8, 1e-8, 0.008, 0.01, 0.03])
+                             eps=[0.02, 19, 1e-8, 1e-8, 1e-8, 0.008, 0.01, 0.03, 1.E-7])
 #                            eps=[0.008, 0.3, 1e-8, 1e-8, 1e-8, 0.008, 0.006, 0.03])
 
         # Comparison between scalar and parallel.
@@ -79,7 +79,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between results from read geometry and reference run.
         self.check_epsilons('vnv_2:WACRES',
                             'ref_tom_spher.slf',
-                            eps=[0.05, 0.2, 1.E-7, 1.E-7, 1.E-7, 0.009, 0.009, 1.E-7])
+                            eps=[0.05, 0.2, 1.E-7, 1.E-7, 1.E-7, 0.009, 0.009, 1.E-7, 1.E-5])
 
         # Comparison between  scalar and parallel.
         self.check_epsilons('vnv_2:WACRES',
@@ -170,6 +170,15 @@ class VnvStudy(AbstractVnvStudy):
                    cmap_name='winter',
                    fig_size=(12, 7),
                    fig_name='img/directionref')
+
+        # Plotting WHITE CAPPING RATE at -1
+        vnv_plot2d('WHITE CAPING',
+                   res_vnv_1_wacres,
+                   record=-1,
+                   filled_contours=True,
+                   cmap_name='winter',
+                   fig_size=(12, 7),
+                   fig_name='img/whitecaping')
 
         # Closing files
         res_vnv_2_wacres.close()

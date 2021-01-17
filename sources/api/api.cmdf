@@ -1648,6 +1648,7 @@ files: declarations_tomawac.f
   tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
+  moudiss.f
 
 [waqtel]
 path: <root>|sources|waqtel
