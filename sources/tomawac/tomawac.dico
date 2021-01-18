@@ -4085,7 +4085,8 @@ CHOIX = 'M0="variance totale  (m2)"';
 'TPR5="Periode de pic de Read ordre 5  (s)"';
 'TPR8="Periode de pic de Read ordre 8  (s)"';
 'PRI="tableau prive  (?)"';
-'BETA="coefficient de deferlement  (-)"'
+'BETA="taux de deferlement  (-)"';
+'BETAWC="taux de moutonnement  (-)"'
 CHOIX1 = 'M0="Total variance  (m2)"';
 'HM0="Spectral significant wave height  (m)"';
 'DMOY="Mean wave direction  (deg)"';
@@ -4120,7 +4121,8 @@ CHOIX1 = 'M0="Total variance  (m2)"';
 'TPR5="Peak period by Read method of order 5  (s)"';
 'TPR8="Peak period by Read method of order 8  (s)"';
 'PRI="Private table  (?)"';
-'BETA="Breaking waves coefficient  (-)"'
+'BETA="Breaking waves rate (-)"';
+'BETAWC="White capping rate  (-)"'
 COMPOSE=','
 /APPARENCE = 'packing IS XmPACK_COLUMN';
 /    'numColumns IS 26';'LISTE IS EDITABLE'
@@ -4168,6 +4170,7 @@ TPR5 : Periode de pic de Read ordre 5
 TPR8 : Periode de pic de Read ordre 8
 PRI  : tableau prive
 BETA : coefficient de deferlement
+BETAWC : coefficient de moutonnement
 **Mots-cles associes :**
 FICHIER DES RESULTATS 2D
 NUMERO DE LA PREMIERE ITERATION POUR LES SORTIES GRAPHIQUES
@@ -4210,6 +4213,7 @@ RESULTS FILE. The available variables are as follows
 \item TPR8 : Peak period by Read method of order 8
 \item PRI  : Private table
 \item BETA : Breaking waves coefficient
+\item BETAWC : White Capping coefficient
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 2D RESULTS FILE\\
