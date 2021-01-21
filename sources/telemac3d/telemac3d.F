@@ -288,25 +288,13 @@
 !=======================================================================
 !
 !
-! TODO: temporary !!! Remove also in deall_telemac3d
+      ISUSP=0
       IF(.NOT.INCLUS(COUPLING,'GAIA  ').AND.PASS.LE.0) THEN
-        ISUSP=1
         SETDEP=-1
         NSUSP_TEL=0
-!
-        CALL ALLBLO(FLUDP, 'FLUDP ')
-        CALL ALLBLO(FLUDPT,'FLUDPT')
-        CALL ALLBLO(FLUER, 'FLUER ')
-!
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUDP,1,1,'FLUDP ',IELM2H,1,2,MESH2D)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUDPT,1,1,'FLUDPT',IELM2H,1,2,MESH2D)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUER,1,1,'FLUER ',IELM2H,1,2,MESH2D)
-!
-        ALLOCATE(NUM_ISUSP_ICLA(1))
-        NUM_ISUSP_ICLA(1)=1
-!
+        NUM_ISUSP_ICLA(1)=0
       ENDIF
-! temporary !!!
+!
 #if defined COMPAD
       CALL AD_TELEMAC3D_BEGIN
 #endif
