@@ -377,8 +377,8 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or not isinstance(self[v][t][f],
-                                                                          np.ndarray):
+                        if f == 'Members' or f == 'pos' or f == 'id' or f == 'loc'\
+                           or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
                             print("        {}:  shape {} Min {} Max {}".format(f, self[v][t][f].shape,
@@ -595,6 +595,52 @@ class EnsObs(EnsDict):
         """
         EnsDict.concatenate_from(self, pathfile, var, time, sort)
 
+    def join(self,dict):
+        """
+        Create a single EnsObs dictionary by taking in elements of a new EnsObs into
+        the current one.
+        Note: this is mainly needed for creating the input observation dictionary 
+        for assimilation by taking in different observations descriptions.
+        @param dict (EnsObs) input dict
+        """
+
+        for v in dict:
+            if v in self:
+                if v == 'Properties':
+                    if 'time origin' in self[v] and 'time origin' in dict[v]:
+                        if self[v]['time origin'] != dict[v]['time origin']:
+                            raise ValueError('Join error: different time origin')
+                    else:
+                        raise ValueError('Join error: one of the two EnsObs has no time origin')
+                    continue
+                for t in dict[v]:
+                    if t in self[v]:
+                        oldlen = len(self[v][t]['pos'])
+                        for f in dict[v][t]:
+                            if isinstance(dict[v][t][f],np.ndarray):
+                                if f not in self[v][t]:
+                                    self[v][t][f]=np.zeros(oldlen,
+                                                           dtype=dict[v][t][f].dtype)
+                                else:
+                                    if not isinstance(self[v][t][f],np.ndarray):
+                                        self[v][t][f]=np.array(self[v][t][f],
+                                                               dtype=dict[v][t][f].dtype) 
+                                self[v][t][f]=np.hstack((self[v][t][f],dict[v][t][f]))
+                            else:
+                                if f not in self[v][t]:
+                                    self[v][t][f]=[None for i in range(oldlen)]
+                                if isinstance(self[v][t][f],np.ndarray):
+                                    self[v][t][f]=np.hstack((self[v][t][f],
+                                                             np.array(dict[v][t][f],
+                                                                      dtype=self[v][t][f].dtype)))
+                                else:
+                                    self[v][t][f].extend(dict[v][t][f])                                
+                    else:
+                        self[v][t] = dict[v][t]
+            else:
+                self[v] = dict[v]
+        
+        
     def summary(self, label='', shapes=False, minmax=False):
         """
         Print out a minimal information on the fields of interest values

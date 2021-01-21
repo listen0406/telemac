@@ -268,8 +268,9 @@ class Telemac2DStudy(object):
         if self.t2d_user is not None:
             cdll.LoadLibrary(self.t2d_libu)
 
-        # Prepare the mesh triangulation storage
+        # Prepare the mesh triangulation storage and bottom elevation
         self.t2d_mtri = None
+        self.t2d_zref = None
 
         # Exchange buffers for results recollection
         if self.t2d_mast:
@@ -368,7 +369,12 @@ class Telemac2DStudy(object):
           - Times (int or float) : one dictionary per observation time
 
             Time entry in obs.var:
-            - 'pos' : list of 2-tuples of spatial coordinates (x, y)
+            - 'pos' : list of 2-tuples of spatial coordinates (x, y).
+                      In case of averaged observations it indicates a representative location for plotting purposes.
+            - 'loc' : list of interpolation positions associated to pos. It has to be a single tuple in case of
+                      in situ observations and a list of tuples in case of averaged observations.
+                      If no averaged observations are entered, 'loc' is automatically obtained as a copy of 'pos'
+            - 'id'  : optional list of observation descriptors (strings)
             - 'val' : optional list of observation values at positions
             - 'std' : optional list of observation rms at positions
 
@@ -768,7 +774,7 @@ class Telemac2DStudy(object):
             print('DEBUG:Telemac2DStudy: User defined telemac procedure\n   {}'
                   .format(self.t2d_tune(None, descr=True)))
 
-        # Preload the mesh triangulation on master only
+        # Preload the mesh triangulation and the bottom elevation on master only
         if self.t2d_mtri is None:
             self.t2d._set_parallel_array()
             _, _, _ = self.t2d.get_mesh()
@@ -786,7 +792,8 @@ class Telemac2DStudy(object):
             else:
                 self.mesh_tri = None
                 self.t2d_mtri = -1
-
+            self.t2d_zref = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
+                
         # Selafin output settings
         self.slf_times=[]
         if self.cust_slf:
@@ -1123,8 +1130,12 @@ class Telemac2DStudy(object):
                     nobs = self.obs[v][t_in]['pos']
                     trnd = self.dt * round(t / self.dt)
                     if trnd not in self.tobs[v]:
-                        self.tobs[v][trnd] = {'pos': [], 'val': [], 'std': [], 'time': []}
+                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'val': [], 'std': [], 'time': []}
                     self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
+                    if 'loc' in self.obs[v][t_in]:
+                        self.tobs[v][trnd]['loc'].extend(self.obs[v][t_in]['loc'])
+                    else:
+                        self.tobs[v][trnd]['loc'].extend([None for p in self.obs[v][t_in]['pos']])
                     if 'val' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
                     if 'std' in self.obs[v][t_in]:
@@ -1182,16 +1193,39 @@ class Telemac2DStudy(object):
                     field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
                 if var.upper() == 'Z':
                     fieldh = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
-                    field = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
                     if self.t2d_mast:
-                        field = field + fieldh
+                        field = fieldh + self.t2d_zref
                 if self.t2d_mast:
-                    points = slot[var]['pos']
                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
-                    self.Hx_inst[curr_time][var] = \
-                        deepcopy(np.array(fld_interp([pt[0] for pt in points],
-                                                     [pt[1] for pt in points]).tolist(),
-                                          dtype=np.float64))
+                    points = slot[var]['pos']
+                    locs   = slot[var]['loc']
+                    self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
+                    # Distinguish in situ observations from averaged observations
+                    ins_id = [i for i in range(len(points)) if (not locs[i] or points[i] == locs[i])]
+                    ave_id = [i for i in range(len(points)) if i not in ins_id]
+                    # Interpolate in situ observations
+                    ins_pos = [points[i] for i in ins_id]
+                    self.Hx_inst[curr_time][var][ins_id] = \
+                         np.array(fld_interp([pt[0] for pt in ins_pos],
+                                             [pt[1] for pt in ins_pos]).tolist(),
+                                  dtype=np.float64)
+                    # Interpolate averaged observations
+                    for i in ave_id:
+                        if var.upper() != 'H':
+                            mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                         [pt[1] for pt in locs[i]]).tolist(),
+                                              dtype=np.float64)
+                            self.Hx_inst[curr_time][var][i] = \
+                                    np.ma.array(fld_interp([pt[0] for pt in locs[i]],
+                                                           [pt[1] for pt in locs[i]]).tolist(),
+                                                mask=np.logical_or(np.isnan(mask_h), mask_h <= 0.),
+                                                dtype=np.float64).mean()
+                            del mask_h
+                        else:
+                            self.Hx_inst[curr_time][var][i] = \
+                                    np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                                   [pt[1] for pt in locs[i]]).tolist(),
+                                                        dtype=np.float64))
                     del fld_interp
 
     def gather_obs(self):

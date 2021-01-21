@@ -62,24 +62,34 @@ def main():
 
     # Observation locations dictionary
     # 'val' is optional could be of use for assimilation
-    obs = {}
+    obs = EnsObs()
     fields = {}
     if study.master:
-        obs = {'H': {898: {'pos': [(425697., 246914.),
-                                   (417461., 249370.),
-                                   (412138., 255882.)],
-                           'val': [14.5, 11.4, 10.6]},
-                     1202: {'pos': [(425697., 246914.),
-                                    (412138., 255880.)]}
-                     },
-               'Z': {600: {'pos': [(425697., 246914.),
-                                   (417461., 249370.)]},
-                     1199: {'pos': [(425697., 246914.),
-                                    (417461., 249370.),
-                                    (412138., 255882.)]}
-                     },
-               'Properties': {'time origin': 'model'}  # Time relative to model restart
-               }
+        obs = EnsObs({'H': {898: {'pos': [(425697., 246914.),
+                                          (417461., 249370.),
+                                          (412138., 255882.)],
+                                  'id': ['Marmande',
+                                         'Meilhan s.G.',
+                                         'La Reole'],
+                                  'val': [14.5, 11.4, 10.6]},
+                            1202: {'pos': [(425697., 246914.),
+                                           (412138., 255880.)]}
+                           },
+                      'Z': {600: {'pos': [(425697., 246914.),
+                                          (417461., 249370.)],
+                                  'id': ['Marmande',
+                                         'Meilhan s.G.'],
+                                  'val': [15.8, 13.5]},
+                            1199: {'pos': [(425697., 246914.),
+                                           (417461., 249370.),
+                                           (412138., 255882.)]}
+                           },
+                      'Properties': {'time origin': 'model'}  # Time relative to model restart
+                      })
+        # Include stored observation descriptions in the current one
+        obs.join(EnsObs.load(os.path.join('input_data','SWOT_Node_obs.pkl')))
+        obs.join(EnsObs.load(os.path.join('input_data','SWOT_Reach_obs.pkl')))
+
         fields = {'H': {'timelist': [898, 1800, 2700, 3600],
                         'timefreq': 10800.,
                         'final': True,

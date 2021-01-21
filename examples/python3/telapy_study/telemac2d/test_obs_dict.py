@@ -172,9 +172,10 @@ if a.members_list() is not None:
     print('Perturbation for member 1:', a.get_perturbation(1))
 
 # Example of plotting
+file1 = 'ens_obs_{:05d}_{:05d}_SWOT.pkl'.format(0, 2)
 a = EnsObs.load(os.path.join(datadir, file1))
-v = 'H'
-t = 898
+v = 'Z'
+t = 600
 p = 2
 ens_size = len(a['Properties']['Members'])
 lon = [pt[0] for pt in a[v][t]['pos']]
@@ -188,9 +189,18 @@ t2d_mtri = mtri.Triangulation(a['Properties']['Mesh x'],
 
 fig, ax = plt.subplots(1, 1, figsize=(8, 5.8), dpi=144)
 cmap_name = 'winter'
-data_name = 'water depth misfit (m) member {}/{} t {}'. \
+data_name = 'water surf elev misfit (m) member {}/{} t {}'. \
     format(p, ens_size, t)
 plot2d_triangle_mesh(ax, t2d_mtri, color='k', linewidth=0.01)
+for i,pt in enumerate(a[v][t]['pos']):
+    ax.annotate(a[v][t]['id'][i],pt,(pt[0]+1000.,pt[1]+1000.),
+                arrowprops={'arrowstyle':'->'},
+                fontsize=6)
+for i in range(len(a[v][t]['pos'])):
+    if a[v][t]['loc'][i]:
+        locx = [pt[0] for pt in a[v][t]['loc'][i]]
+        locy = [pt[1] for pt in a[v][t]['loc'][i]]
+        ax.scatter(locx, locy, s=0.005, alpha=0.1, facecolor='green')
 img = ax.scatter(lon, lat, c=obs, cmap='jet', vmin=vmin, vmax=vmax)
 cbar = fig.colorbar(img)
 cbar.set_label(data_name)
