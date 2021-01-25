@@ -8,9 +8,10 @@ import copy
 import time
 from mpi4py import MPI
 import numpy as np
+import datetime
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
-from telapy.tools.ensemble_utils import EnsFields, EnsObs
+from telapy.tools.ensemble_utils import EnsObs
 from Garonne_1981 import Garonne
 
 def main():
@@ -19,8 +20,8 @@ def main():
 
     # CHOICE OF THE CONFIGURATION
     #
-    # configuration = 'Garonne_1981_flood'
-    configuration = 'Channel'
+    configuration = 'Garonne_1981_flood'
+    #configuration = 'Channel'
     
     # ================================================
     # USER SETTINGS
@@ -105,11 +106,20 @@ def main():
     # Observations
     # ------------
 
+    generate_synthetic_obs = True
+    
+    assim_insitu       = True
+    assim_SWOT_Nodes   = True
+    assim_SWOT_Reaches = True
+    
     # Obs Err std  (computed as r = max(fraction*obs, fixed min)
     R_rms = {}
     R_rms['H'] = {}
     R_rms['H']['proportional'] = 0.02 # fraction of observed value
     R_rms['H']['fixed_min']    = 0.01 # absolute value in meters
+    R_rms['Z'] = {}
+    R_rms['Z']['proportional'] = 0.05 # fraction of observed value
+    R_rms['Z']['fixed_min']    = 0.02 # absolute value in meters
 
     # Observation frequency
     obs_freq = 900.
@@ -120,31 +130,53 @@ def main():
     # Observation network
 
     if configuration == 'Garonne_1981_flood':
-        pos = {'pos':[(437850.  , 234106.6 ),   #Tonneins
-                      (431641.5 , 236843.9 ),   #Mas d'agenais pont mineur
-                      (426633.21, 246704.33),   #Marmande Vigicrue
-                      (423811.  , 246509.  ),   #Flood Plain Marmande
-                      (417461.  , 249370.  ),   #Meilhan sur Garonne Lit Mineur
-                      (412138.  , 255882.  )]}  #La Reole
+        pos = {'pos':[(437850.  , 234106.6 ), 
+                      (431641.5 , 236843.9 ), 
+                      (426633.21, 246704.33), 
+                      (423811.  , 246509.  ), 
+                      (417461.  , 249370.  ), 
+                      (412138.  , 255882.  )],
+                'id': ["Tonneins",                      
+                       "Mas d'agenais pont mineur",      
+                       "Marmande Vigicrue",              
+                       "Flood Plain Marmande ",          
+                       "Meilhan sur Garonne Lit Min",
+                       "La Reole"],  
+               'flag':['valid','valid','assim','assim','valid','assim']}
+        time_ori = datetime.datetime(1981,12,12,0,0,0).isoformat()
     if configuration == 'Channel':
         pos = {'pos':[( 500. , 50. ),
                       (1500. , 50. ),   
                       (2500. , 50. ),   
                       (3500. , 50. ),   
-                      (4500. , 50. )]}  
-    obs = {'H': {},
-           'Properties': {'time origin': 'model'}
-           # Time relative to model restart
-       }
-    #AP NOTICE that rather than building the observation by entering in the
-    #AP dictionary only the ones in the window and after the spinup
-    #AP one could keep a generic full observation database but tell
-    #AP a t2d run not to load observations in the spinup time.
-    t = obs_first_time
-    while t <= win_length:
-        obs['H'][t] = copy.deepcopy(pos)
-        t += obs_freq
+                      (4500. , 50. )],
+               'flag':['valid','assim','valid','assim','valid']}
+        time_ori = 'model'
+    if assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
+        obs = EnsObs({'H': {},
+                      'Z': {}})
+    if assim_insitu and not (assim_SWOT_Nodes or assim_SWOT_Reaches):
+        obs = EnsObs({'H': {}})
+    if not assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
+        obs = EnsObs({'Z': {}})
+    
+    # Time reference
+    obs['Properties']={'time origin': time_ori}
+    if assim_insitu:
+        #AP NOTICE that rather than building the observation by entering in the
+        #AP dictionary only the ones in the window and after the spinup
+        #AP one could keep a generic full observation database but tell
+        #AP a t2d run not to load observations in the spinup time.
+        t = obs_first_time
+        while t <= win_length:
+            obs['H'][t] = copy.deepcopy(pos)
+            t += obs_freq
 
+    if configuration == 'Garonne_1981_flood':
+        if assim_SWOT_Nodes:
+            obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_990000.pkl')))
+        if assim_SWOT_Reaches:
+            obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_990000.pkl')))
     # ================================================
 
     # Study instance
@@ -198,32 +230,48 @@ def main():
     if study.master:
         fields = None
 
-    # Generate the reference for observations (perfect case)
-    study.single_run({'results dir': 'res_study_true',
-                      'run length': win_length,
-                      'slf freq': obs_freq},
-                     true_param,
-                     pert_mapper,
-                     fields,
-                     obs)
-
-    # Assign Obs val and rms
-    if study.master:
-        study.Hx.summary('Single run', shapes=True, minmax=True)
-        true_obs = copy.deepcopy(study.Hx)
-        for v in study.Hx.vars:
-            for t in study.Hx[v]:
-                if verbose_EnKF:
-                    print('True obs values for {} at {}\n'.format(v,t),\
-                          true_obs[v][t]['Hx'])
-                obs[v][t]['val'] = true_obs[v][t]['Hx']
-                obs[v][t]['std'] = np.maximum(R_rms[v]['proportional']*
-                                              np.abs(np.array(obs[v][t]['val'])),
-                                              np.full(len(obs[v][t]['val']),
-                                                      R_rms[v]['fixed_min'],
-                                                      dtype=np.float64))
-
-
+    if generate_synthetic_obs:
+        # Generate the reference for observations (perfect case)
+        # Remove previous values of yo and its rms
+        for v in obs:
+            for t in obs[v]:
+                if 'val' in obs[v][t]:
+                    del obs[v][t]['val']
+                if 'std' in obs[v][t]:
+                    del obs[v][t]['std']
+                
+        # Nature run
+        if study.master:
+            startti = time.time()
+        study.single_run({'results dir': 'res_study_true',
+                          'run length': win_length,
+                          'slf freq': obs_freq},
+                         true_param,
+                         pert_mapper,
+                         fields,
+                         obs)
+        if study.master:
+            print("Nature run took {:.3f} sec.".format(time.time() - startti))
+        
+        # Assign Obs val and rms
+        if study.master:
+            study.Hx.summary('Nature run', shapes=True, minmax=False)
+            true_obs = copy.deepcopy(study.Hx)
+            obs['Properties'] = copy.deepcopy(true_obs['Properties'])
+            for v in study.Hx.vars:
+                for t in study.Hx[v]:
+                    if verbose_EnKF:
+                        print('True obs values for {} at {}\n'.format(v,t),\
+                              true_obs[v][t]['Hx'])
+                    obs[v][t]['val'] = true_obs[v][t]['Hx']
+                    obs[v][t]['std'] = np.maximum(R_rms[v]['proportional']*
+                                                  np.abs(np.array(obs[v][t]['val'])),
+                                                  np.full(len(obs[v][t]['val']),
+                                                          R_rms[v]['fixed_min'],
+                                                          dtype=np.float64))
+            obs.save(os.path.join('res_study_true','synthetic_obs.pkl'))
+            obs.export(os.path.join('res_study_true','synthetic_obs.geojson'))
+        
     # Ensemble run with a list of perturbations
     if study.master:
         startti = time.time()
@@ -238,31 +286,37 @@ def main():
                        pert_mapper,
                        fields,
                        obs)
+
+    ana_param = []
     if study.master:
         print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
 
         study.Hx.summary('Ensemble obs', shapes=False)
-
-        #AP study.Hx.save(os.path.join('res_study_ens',
-        #AP                            'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first, ens_first + ens_size - 1)))
+        study.Hx.save(os.path.join('res_study_ens',
+                                   'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,
+                                                                      ens_first + ens_size - 1)))
+        study.Hx.export(os.path.join('res_study_ens',
+                                     'ens_obs_{:05d}_{:05d}.geojson'.format(ens_first,
+                                                                            ens_first + ens_size - 1)))
 
         #AP ens_obs are the observation related fields issued from an ensemble
         #AP In this test they are taken from a single ensemble run
         #AP but they could be loaded from one or more files if offline
         ens_obs = study.Hx
         Ne = len(ens_obs.members)
-        Nobs = ens_obs.full_size
+        Nobs = ens_obs.get_flagged_size(flag='assim')
+        print('Ensemble size is {}'.format(Ne))
+        print('Total obs vector size is {}'.format(Nobs))
 
         if verbose_EnKF:
-            print('Total obs vector size is {}'.format(Nobs))
-            print('flattened yo\n',ens_obs.flatten('val'))
-            print('flattened Hxb\n',ens_obs.flatten('Hx'))
+            print('flattened yo\n',ens_obs.flatten('val',flag='assim'))
+            print('flattened Hxb\n',ens_obs.flatten('Hx',flag='assim'))
 
-        Hxb = ens_obs.flatten('Hx')
-        Hxb_mean = ens_obs.flatten('Hx mean')
+        Hxb = ens_obs.flatten('Hx',flag='assim')
+        Hxb_mean = ens_obs.flatten('Hx mean',flag='assim')
         if verbose_EnKF:
             print('flattened Hx mean\n',Hxb_mean)
-            print('True obs\n',true_obs.flatten('Hx'))
+            print('True obs\n',true_obs.flatten('Hx',flag='assim'))
 
         HBHT = 0
         for s in range(Ne):
@@ -272,17 +326,17 @@ def main():
         if verbose_EnKF:
             print('HBHT\n',HBHT)
 
-        R = np.diag(np.power(ens_obs.flatten('std'),2))
+        R = np.diag(np.power(ens_obs.flatten('std',flag='assim'),2))
         if verbose_EnKF:
-            print ('flattened Obs std',ens_obs.flatten('std'))
+            print ('flattened Obs std',ens_obs.flatten('std',flag='assim'))
             print ('R matrix\n', R)
 
         Sinv = np.linalg.inv(HBHT+R)
         if verbose_EnKF:
             print ('S inverse matrix\n', Sinv)
 
-        xb = ens_pert
-        xb_mean = ens_pert.mean(axis=0)
+        xb = ens_obs['Properties']['Pert']
+        xb_mean = xb.mean(axis=0)
 
         BHT = 0
         for s in range(Ne):
@@ -295,7 +349,7 @@ def main():
             print ('K matrix\n',K)
 
         # Increments
-        d = ens_obs.flatten('Misfit')
+        d = ens_obs.flatten('Misfit',flag='assim')
         if stochastic_EnKF:
             print('Stochastic EnKF')
             eps_o = np.random.multivariate_normal([0]*Nobs, R, Ne)
@@ -313,7 +367,20 @@ def main():
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
 
+        ana_param = xa.mean(axis=0)
 
+    # Generate the Misfit for the analysis
+    study.single_run({'results dir': 'res_study_ana',
+                      'run length': win_length,
+                      'slf freq': obs_freq},
+                     ana_param,
+                     pert_mapper,
+                     fields,
+                     obs)
+    if study.master:
+        study.Hx.summary('Analysis', shapes=True, minmax=True)
+        study.Hx.save(os.path.join('res_study_ana','analysis_obs.pkl'))
+        study.Hx.export(os.path.join('res_study_ana','analysis_obs.geojson'))
 
 ##############################################
 

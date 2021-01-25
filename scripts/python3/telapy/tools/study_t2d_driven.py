@@ -13,6 +13,7 @@ from copy import deepcopy
 import os
 import glob
 import time
+import datetime
 
 import numpy as np
 
@@ -375,13 +376,17 @@ class Telemac2DStudy(object):
                       in situ observations and a list of tuples in case of averaged observations.
                       If no averaged observations are entered, 'loc' is automatically obtained as a copy of 'pos'
             - 'id'  : optional list of observation descriptors (strings)
+            - 'flag': optional list of classification of the observation. Can be 'assim' for assimilated observations
+                      'valid' for validation only observations, 'discard' for rejected observations.
+                      If missing or set to None the observations is considered both 'assim' and 'valid'
             - 'val' : optional list of observation values at positions
             - 'std' : optional list of observation rms at positions
 
           Properties in obs dict entries:
-          - 'time origin' : can be 'absolute'   i.e. times are taken as they are
-                                   'model'      i.e. times are relative to the beginning of
-                                                     the simulation [the default]
+          - 'time origin' : can be 'absolute' or 'event' i.e. times are taken as they are
+                                   'model'    or 'run'   i.e. times are relative to the beginning of
+                                                              the simulation [the default]
+                                   isodate string i.e. times are relative to the given date 
                                    int or float i.e. times are shifted of the given amount
                                                      of seconds
 
@@ -768,6 +773,9 @@ class Telemac2DStudy(object):
                 resfile.close()
                 del resfile
         self.t2d.init_state_default()
+        mardat = [self.t2d.get('MODEL.MARDAT',i) for i in range(3)]
+        martim = [self.t2d.get('MODEL.MARTIM',i) for i in range(3)]
+        self.ori_date = datetime.datetime(*mardat,*martim)
         self.dt = self.t2d.get('MODEL.DT')
         self.at0 = self.t2d.get('MODEL.AT')
         if self.t2d_tune is not None and self.log_lvl.upper() == 'DEBUG' and self.wmast:
@@ -813,10 +821,15 @@ class Telemac2DStudy(object):
                     if self.slf_tori is None:
                         self.slf_tori = self.at0
                     elif isinstance(self.slf_tori, str):
-                        if self.slf_tori.lower() == 'absolute':
-                            self.slf_tori = 0
-                        else:
-                            self.slf_tori = self.at0
+                        try:
+                            refdate = datetime.datetime.fromisoformat(self.slf_tori)
+                            self.slf_tori = (refdate - self.ori_date).total_seconds()
+                        except ValueError:
+                            if self.slf_tori.lower() == 'absolute' or \
+                               self.slf_tori.lower() == 'event':
+                                self.slf_tori = 0
+                            else:
+                                self.slf_tori = self.at0
                 self.slf_fld_tlist = []
                 for t in self.settings['slf timelist']:
                     self.slf_fld_tlist.append(t + self.slf_tori)
@@ -911,10 +924,15 @@ class Telemac2DStudy(object):
                     if self.fld_tori is None:
                         self.fld_tori = self.at0
                     elif isinstance(self.fld_tori, str):
-                        if self.fld_tori.lower() == 'absolute':
-                            self.fld_tori = 0
-                        else:
-                            self.fld_tori = self.at0
+                        try:
+                            refdate = datetime.datetime.fromisoformat(self.fld_tori)
+                            self.fld_tori = (refdate - self.ori_date).total_seconds()
+                        except ValueError:
+                            if self.fld_tori.lower() == 'absolute' or \
+                               self.fld_tori.lower() == 'event':
+                                self.fld_tori = 0
+                            else:
+                                self.fld_tori = self.at0
                 del self.in_fields['Properties']
             for v in self.in_fields:
                 if 'timelist' in self.in_fields[v]:
@@ -1113,14 +1131,22 @@ class Telemac2DStudy(object):
             self.obs_tori = self.at0
             if 'Properties' in self.obs:
                 if 'time origin' in self.obs['Properties']:
-                    self.obs_tori = self.obs['Properties']['time origin']
+                    self.obs_tori = deepcopy(self.obs['Properties']['time origin'])
                     if self.obs_tori is None:
                         self.obs_tori = self.at0
                     elif isinstance(self.obs_tori, str):
-                        if self.obs_tori.lower() == 'absolute':
-                            self.obs_tori = 0
-                        else:
-                            self.obs_tori = self.at0
+                        try:
+                            refdate = datetime.datetime.fromisoformat(self.obs_tori)
+                            self.obs_tori = (refdate - self.ori_date).total_seconds()
+                        except ValueError:
+                            if self.obs_tori.lower() == 'absolute' or \
+                               self.obs_tori.lower() == 'event':
+                                self.obs_tori = 0
+                                self.obs['Properties']['time origin'] = self.ori_date.isoformat()
+                            else:
+                                self.obs_tori = self.at0
+                                self.obs['Properties']['time origin'] = \
+                                    (self.ori_date+datetime.timedelta(seconds=self.at0)).isoformat()
 
             self.tobs = {}
             for v in self.obs.var_list():
@@ -1197,6 +1223,8 @@ class Telemac2DStudy(object):
                         field = fieldh + self.t2d_zref
                 if self.t2d_mast:
                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
+                    if var.upper() == 'Z':
+                        fldh_interp = mtri.LinearTriInterpolator(self.t2d_mtri, fieldh)
                     points = slot[var]['pos']
                     locs   = slot[var]['loc']
                     self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
@@ -1204,16 +1232,17 @@ class Telemac2DStudy(object):
                     ins_id = [i for i in range(len(points)) if (not locs[i] or points[i] == locs[i])]
                     ave_id = [i for i in range(len(points)) if i not in ins_id]
                     # Interpolate in situ observations
-                    ins_pos = [points[i] for i in ins_id]
-                    self.Hx_inst[curr_time][var][ins_id] = \
-                         np.array(fld_interp([pt[0] for pt in ins_pos],
-                                             [pt[1] for pt in ins_pos]).tolist(),
-                                  dtype=np.float64)
+                    if ins_id:
+                        ins_pos = [points[i] for i in ins_id]
+                        self.Hx_inst[curr_time][var][ins_id] = \
+                             np.array(fld_interp([pt[0] for pt in ins_pos],
+                                                 [pt[1] for pt in ins_pos]).tolist(),
+                                      dtype=np.float64)
                     # Interpolate averaged observations
                     for i in ave_id:
-                        if var.upper() != 'H':
-                            mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
-                                                         [pt[1] for pt in locs[i]]).tolist(),
+                        if var.upper() == 'Z':
+                            mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
+                                                          [pt[1] for pt in locs[i]]).tolist(),
                                               dtype=np.float64)
                             self.Hx_inst[curr_time][var][i] = \
                                     np.ma.array(fld_interp([pt[0] for pt in locs[i]],
@@ -1274,6 +1303,8 @@ class Telemac2DStudy(object):
                                 self.obs[v][t]['Misfit'][s, :] = np.array(self.obs[v][t]['val'],
                                                                           dtype=np.float64) -\
                                                                  self.obs[v][t]['Hx'][s, :]
+                            self.obs[v][t]['Misfit mean'] = self.obs[v][t]['Misfit'].mean(0)
+                            self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0)
         else:
             if self.wmast:
                 for t in self.Hx_inst:

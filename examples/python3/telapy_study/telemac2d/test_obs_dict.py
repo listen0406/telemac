@@ -191,16 +191,20 @@ fig, ax = plt.subplots(1, 1, figsize=(8, 5.8), dpi=144)
 cmap_name = 'winter'
 data_name = 'water surf elev misfit (m) member {}/{} t {}'. \
     format(p, ens_size, t)
+fcol=['yellow','blue','red','green','magenta','cyan']
 plot2d_triangle_mesh(ax, t2d_mtri, color='k', linewidth=0.01)
+pickany = 1 if len(a[v][t]['pos'])<=8 else int(len(a[v][t]['pos'])/8)+1
 for i,pt in enumerate(a[v][t]['pos']):
-    ax.annotate(a[v][t]['id'][i],pt,(pt[0]+1000.,pt[1]+1000.),
-                arrowprops={'arrowstyle':'->'},
-                fontsize=6)
+    if not a[v][t]['loc'][i] or i%pickany == 0:
+        delta = 1000. if pt[0] < 430000 else 430000-pt[0]
+        ax.annotate(a[v][t]['id'][i],pt,(pt[0]+delta,pt[1]+1000.),
+                    arrowprops={'arrowstyle':'->'},
+                    fontsize=6)
 for i in range(len(a[v][t]['pos'])):
     if a[v][t]['loc'][i]:
         locx = [pt[0] for pt in a[v][t]['loc'][i]]
         locy = [pt[1] for pt in a[v][t]['loc'][i]]
-        ax.scatter(locx, locy, s=0.005, alpha=0.1, facecolor='green')
+        ax.scatter(locx, locy, s=0.005, alpha=0.1, facecolor=fcol[i%6])
 img = ax.scatter(lon, lat, c=obs, cmap='jet', vmin=vmin, vmax=vmax)
 cbar = fig.colorbar(img)
 cbar.set_label(data_name)

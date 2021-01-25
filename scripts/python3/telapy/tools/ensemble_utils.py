@@ -8,8 +8,14 @@ import bz2
 import pickle
 from copy import deepcopy
 import numpy as np
-
-
+import datetime
+try:
+    import geojson as gj
+    has_geojson = True
+except ImportError:
+    has_geojson = False
+has_shapefile = False
+    
 class EnsDict(dict):
     """
     Overloading of dictionaries with save/read/merge functions for storing an
@@ -246,6 +252,8 @@ class EnsDict(dict):
                                                             dict[v][t]['Misfit']))
                     if sort:
                         d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
+                    d_out[v][t]['Misfit mean'] = d_out[v][t]['Misfit'].mean(0)
+                    d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0)
 
         self.__init__(d_out)
 
@@ -377,7 +385,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'id' or f == 'loc'\
+                        if f == 'Members' or f == 'pos' or f == 'id' or f == 'loc' or f == 'flag'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -604,41 +612,73 @@ class EnsObs(EnsDict):
         @param dict (EnsObs) input dict
         """
 
+        tshift = 0.
+        if 'Properties' in self and 'Properties' in dict:
+            v = 'Properties'
+            if 'time origin' in self[v] and 'time origin' in dict[v]:
+                if (self[v]['time origin'] == 'model' or self[v]['time origin'] == 'run') and \
+                   not (dict[v]['time origin'] == 'model' or dict[v]['time origin'] == 'run'):
+                    raise ValueError('Join error: different kind of time origin')
+                if (self[v]['time origin'] == 'absolute' or self[v]['time origin'] == 'event') and \
+                   not (dict[v]['time origin'] == 'absolute' or dict[v]['time origin'] == 'event'):
+                    raise ValueError('Join error: different kind of time origin')
+                if isinstance(self[v]['time origin'], str) and not isinstance(dict[v]['time origin'], str):
+                    raise ValueError('Join error: different kind of time origin')
+                if isinstance(dict[v]['time origin'], str) and not isinstance(self[v]['time origin'], str):
+                    raise ValueError('Join error: different kind of time origin')
+                if isinstance(self[v]['time origin'], str):
+                    if not (self[v]['time origin'] == 'model' or self[v]['time origin'] == 'run') and \
+                       not (self[v]['time origin'] == 'absolute' or self[v]['time origin'] == 'event'):
+                        try:
+                            sdate = datetime.datetime.fromisoformat(self[v]['time origin'])
+                        except ValueError:
+                            raise ValueError('Join error: wrong string for time origin {}'.format(self[v]['time origin']))
+                        try:
+                            ddate = datetime.datetime.fromisoformat(dict[v]['time origin'])
+                        except ValueError:
+                            raise ValueError('Join error: wrong string for time origin {}'.format(dict[v]['time origin']))
+                        tshift = (ddate-sdate).total_seconds()
+                else:
+                    tshift = dict[v]['time origin'] - self[v]['time origin']
+            else:
+                raise ValueError('Join error: one of the two EnsObs has no time origin')
+        else:
+            raise ValueError('Join error: one of the two EnsObs has no Properties')
+        
         for v in dict:
             if v in self:
                 if v == 'Properties':
-                    if 'time origin' in self[v] and 'time origin' in dict[v]:
-                        if self[v]['time origin'] != dict[v]['time origin']:
-                            raise ValueError('Join error: different time origin')
-                    else:
-                        raise ValueError('Join error: one of the two EnsObs has no time origin')
                     continue
-                for t in dict[v]:
+                for td in dict[v]:
+                    t = td + tshift
                     if t in self[v]:
                         oldlen = len(self[v][t]['pos'])
-                        for f in dict[v][t]:
-                            if isinstance(dict[v][t][f],np.ndarray):
+                        for f in dict[v][td]:
+                            if isinstance(dict[v][td][f],np.ndarray):
                                 if f not in self[v][t]:
                                     self[v][t][f]=np.zeros(oldlen,
-                                                           dtype=dict[v][t][f].dtype)
+                                                           dtype=dict[v][td][f].dtype)
                                 else:
                                     if not isinstance(self[v][t][f],np.ndarray):
                                         self[v][t][f]=np.array(self[v][t][f],
-                                                               dtype=dict[v][t][f].dtype) 
-                                self[v][t][f]=np.hstack((self[v][t][f],dict[v][t][f]))
+                                                               dtype=dict[v][td][f].dtype) 
+                                self[v][t][f]=np.hstack((self[v][t][f],dict[v][td][f]))
                             else:
                                 if f not in self[v][t]:
                                     self[v][t][f]=[None for i in range(oldlen)]
                                 if isinstance(self[v][t][f],np.ndarray):
                                     self[v][t][f]=np.hstack((self[v][t][f],
-                                                             np.array(dict[v][t][f],
+                                                             np.array(dict[v][td][f],
                                                                       dtype=self[v][t][f].dtype)))
                                 else:
-                                    self[v][t][f].extend(dict[v][t][f])                                
+                                    self[v][t][f].extend(dict[v][td][f])                                
                     else:
-                        self[v][t] = dict[v][t]
+                        self[v][t] = dict[v][td]
             else:
-                self[v] = dict[v]
+                self[v]={}
+                for td in dict[v]:
+                    t = td + tshift
+                    self[v][t] = dict[v][td]
         
         
     def summary(self, label='', shapes=False, minmax=False):
@@ -652,16 +692,23 @@ class EnsObs(EnsDict):
 
     @property
     def full_size(self):
-        return self.get_full_size()
-    
-    def get_full_size(self):
         """
         Returns the global size of the observations stored in the dictionary
+        """
+        return self.get_flagged_size()
+    
+    def get_flagged_size(self, flag=None):
+        """
+        Returns the size of the observations stored in the dictionary with given flag or not flagged
+        @param flag (str) optional value of the 'flag' field for subset selection
         """
         il_sz = 0
         for v in self.vars:
             for t in self[v]:
-                il_sz += len(self[v][t]['pos'])
+                if flag and 'flag' in self[v][t]:
+                    il_sz += sum(map(lambda x: x is None or x == flag, self[v][t]['flag']))
+                else:
+                    il_sz += len(self[v][t]['pos'])
         return il_sz
 
     def store_mean(self, field):
@@ -691,10 +738,11 @@ class EnsObs(EnsDict):
                                 self[v][t][str(field)] - \
                                 self[v][t][str(field)+' mean']
 
-    def flatten(self, field):
+    def flatten(self, field, flag=None):
         """
         Returns the values of the required field as a linearized numpy array
         @param field (str) label of the quantity to flatten
+        @param flag  (str) optional value of the 'flag' field for subset selection
         """
         fullField = True
         for v in self.vars:
@@ -709,17 +757,77 @@ class EnsObs(EnsDict):
         for t in firstVar:
             isEns = firstVar[t][str(field)].ndim > 1
             fieldType = firstVar[t][str(field)].dtype
-            #if isEns:
-            #    ensSz = firstVar[t][field].shape[0]
             break
-        if isEns:
-            flat = np.concatenate([np.array(self[v][t][str(field)],\
-                                            dtype=fieldType) \
-                                   for v in self.vars\
-                                   for t in self[v]], axis = 1)
-        else:
-            flat = np.concatenate([np.array(self[v][t][str(field)],\
-                                            dtype=fieldType) \
-                                   for v in self.vars\
-                                   for t in self[v]])
+        axis = 1 if isEns else 0
+        to_flatten = []
+        for v in self.vars:
+            for t in self[v]:
+                if flag and 'flag' in self[v][t]:
+                    to_del = [i for i, flv in enumerate(self[v][t]['flag']) if flv is not None and flv != flag]
+                    to_flatten.append(np.delete(np.array(self[v][t][str(field)],dtype=fieldType), to_del,
+                                                axis = axis))
+                else:
+                    to_flatten.append(np.array(self[v][t][str(field)],\
+                                               dtype=fieldType))
+        flat = np.concatenate(to_flatten, axis = axis)
         return flat
+
+    def export(self,filename):
+        """
+        Exports some information from an EnsObs dict to a geojson or a shapefile
+        @param filename (str) output file
+        """
+        fnam, fmt = os.path.splitext(filename)
+
+        isEns = 'Properties' in self
+        if isEns:
+            isEns = isEns and 'Run' in self['Properties']
+        if isEns:
+            isEns = isEns and self['Properties']['Run'].lower() == 'ensemble'
+
+        if fmt == '.geojson' and has_geojson:
+            has_refdate = 'Properties' in self
+            if has_refdate:
+                has_refdate = has_refdate and 'time origin' in self['Properties']
+            if has_refdate:
+                try:
+                   refdate = datetime.datetime.fromisoformat(self['Properties']['time origin'])
+                except ValueError:
+                    has_refdate = False
+                   
+            crs = {"type": "name",
+                   "properties": {"name": "urn:ogc:def:crs:EPSG::27563"}}
+            
+            Featlist = []           
+            for v in self:
+                if v != 'Properties':
+                    for t in self[v]:
+                        if has_refdate:
+                            ctime = refdate+datetime.timedelta(seconds=t)
+                        if 'flag' not in self[v][t]:
+                            self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
+                        for i in range(len(self[v][t]['pos'])):
+                            point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
+                            if has_refdate:
+                                properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
+                            else:
+                                properties = {"var":v,"time":t}
+                            for field in self[v][t]:
+                                if isEns and (field == 'Hx' or field == 'Misfit'):
+                                    continue
+                                if not self[v][t]['flag'][i]:
+                                    self[v][t]['flag'][i] = 'assim'
+                                if field != 'pos' and field != 'loc':
+                                    properties[field] = self[v][t][field][i]
+                            Featlist.append(gj.Feature(geometry=point, properties=properties))
+            
+            gjFeat=gj.FeatureCollection(Featlist,crs=crs)
+            with open(filename, 'w') as outfile:
+                gj.dump(gjFeat,outfile)
+
+        elif fmt == '.shp' and has_shapefile:
+            pass
+        else:
+            print("EnsObs export error: no export for {} format".format(fmt))
+            return
+        
