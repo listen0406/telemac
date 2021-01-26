@@ -27,30 +27,6 @@ class VnvStudy(AbstractVnvStudy):
         casname='t2d_diffusion_FV_b.cas'
 
         #======================================================================
-        # EF SCHEME
-        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
-        cas.set('DURATION', self.final_time)
-        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
-        del cas
-
-        #======================================================================
-        # INRIA LEGACY SCHEME
-        cas = TelemacCas(casname, get_dico('telemac2d'))
-        cas.set('DURATION', self.final_time)
-        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-        cas.set('FINITE VOLUME SCHEME', 1)
-        cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [1,1])
-        self.add_study('inr_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('inr_par', 'telemac2d', casname, cas=cas)
-        del cas
-
-        #======================================================================
         # TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('DURATION', self.final_time)
@@ -71,11 +47,34 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [3,3])
-        self.add_study('tpfo_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('otpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('tpfo_par', 'telemac2d', casname, cas=cas)
+        self.add_study('otpf_par', 'telemac2d', casname, cas=cas)
         del cas
 
+        #======================================================================
+        # EXPLICIT FINITE ELEMENT
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [1,1])
+        self.add_study('efe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('efe_par', 'telemac2d', casname, cas=cas)
+        del cas
+
+        #======================================================================
+        # EF SCHEME
+        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
+        del cas
 
     def _check_results(self):
         """
