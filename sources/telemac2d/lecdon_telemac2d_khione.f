@@ -35,7 +35,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER            :: K
+      INTEGER            :: K,I
       INTEGER            :: MOTINT(MAXKEYWORD)
       INTEGER            :: TROUVE(4,MAXKEYWORD)
       INTEGER            :: ADRESS(4,MAXKEYWORD)
@@ -120,7 +120,10 @@
       PREC = MOTLOG(ADRESS(3,6))
       NC_FRA = MOTINT(ADRESS(1,22))
       ITGM = MOTINT( ADRESS(1,11) )
-      MAXFRO = MOTINT( ADRESS(1,23) )
+!
+!----------------------------------------------------------------
+!
+      CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
 !
 !----------------------------------------------------------------
 !
@@ -131,7 +134,7 @@
         ALLOCATE(FRZL0(NC_FRA))
         ALLOCATE(DIFFRZLNU(NC_FRA))
         ALLOCATE(PREFRZL(NC_FRA*MAXFRO))
-        DO I=1,LOCAL_NSUSP_TEL
+        DO I=1,NC_FRA
 !         DEFAULT VALUE FOR ADVECTION SCHEME FOR FRAZIL: PSI SCHEME
           SCHADVFRZL(I)=5
 !         DEFAULT VALUE FOR ADVECTION SCHEME OPTION: LOCAL IMPLICIT SCHEME
@@ -205,7 +208,6 @@
             DIFFRZLNU(I) = MOTREA(ADRESS(2,9)+I-1)
           ENDIF
         ENDDO
-        ENDIF
 !       WARNING:COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL
 !       IS ONLY FOR 3D SIMULATIONS
         IF(TROUVE(2,44).EQ.2) THEN
@@ -215,10 +217,6 @@
           WRITE(LU,*)'SUSPENDED SEDIMENTS'
         ENDIF
       ENDIF
-!
-!----------------------------------------------------------------
-!
-      CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
 !
 !----------------------------------------------------------------
 !
