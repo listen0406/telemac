@@ -85,10 +85,10 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv1_seq:T2DRES',
                             'f2d_hydro_v01.slf',
-                            eps=[1.E-3])
+                            eps=[])
         self.check_epsilons('vnv1_seq:ICERES',
                             'fce_cover_v01.slf',
-                            eps=[1.E-3])
+                            eps=[])
 
 
     def _post(self):

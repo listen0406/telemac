@@ -44,7 +44,7 @@ COMPUTATION CONTINUED      = NO
 INITIAL CONDITIONS         = 'CONSTANT DEPTH'
 INITIAL DEPTH              = 3.535
 /
-INITIAL VALUES OF TRACERS  = 5.E-2 ; 0.0
+INITIAL VALUES OF TRACERS  = 5.E-2
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -56,8 +56,8 @@ VELOCITY PROFILES             = 1      ;  1
 /
 CONTINUITY CORRECTION      = YES
 /
-/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
-PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  5.E-2;0.0
+/ BOUND1 ( TEMPERATURE ); BOUND2 ...
+PRESCRIBED TRACERS VALUES  =     0.0   ;  5.E-2
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS

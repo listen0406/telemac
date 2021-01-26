@@ -42,7 +42,7 @@ ORIGINAL HOUR OF TIME      = 0;0;0
 COMPUTATION CONTINUED      = YES
 PREVIOUS COMPUTATION FILE  = 'ini_trapeze.slf'
 /
-INITIAL VALUES OF TRACERS  = 0.0 ; 0.0
+INITIAL VALUES OF TRACERS  = 0.0
 /
 /----------------------------------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -54,8 +54,8 @@ VELOCITY PROFILES             = 4      ;  4
 /
 CONTINUITY CORRECTION      = YES
 /
-/  BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
-PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  0.0;0.0
+/  BOUND1 ( TEMPERATURE ); BOUND2 ...
+PRESCRIBED TRACERS VALUES  =     0.0   ;  0.0
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS

@@ -29,6 +29,16 @@
 /----------------------------------------------------
 /
  ATMOSPHERE-WATER EXCHANGE MODEL = 0
+ PRESCRIBED FRAZIL CONCENTRATION VALUES  = 0.;0.
+ INITIAL FRAZIL CONCENTRATION VALUES = 0.
+/
+/----------------------------------------------------------------------
+/  NUMERICAL PROPERTIES ( THERMAL BUDGET )
+/----------------------------------------------------
+/
+ SCHEME FOR ADVECTION OF FRAZIL = 4
+ COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.
+ SCHEME OPTION FOR ADVECTION OF FRAZIL = 1
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS

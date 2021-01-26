@@ -502,7 +502,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: DIFFRZLNU(:)
 !
 !     NUMBER OF PRESCRIBED FRAZIL VALUES
-      DOUBLE PRECISION, ALLOCATABLE :: NPREFRZL
+      INTEGER NPREFRZL
 !
 !=======================================================================
 !

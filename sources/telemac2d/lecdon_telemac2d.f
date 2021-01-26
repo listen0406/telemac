@@ -174,7 +174,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,K,ERR,ITRAC,CPT1,CPTF,NFR,NTRACE1,NTRACET
+      INTEGER I,K,ERR,ITRAC,NFR,NTRACE1,NTRACET
       INTEGER NREJEX,NREJEY,NREJEV,NCRITE
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
@@ -970,7 +970,7 @@
           TRAC0(K)=0.D0
           IF(DIMEN(2,9).GE.K) THEN
             TRAC0(K) = MOTREA( ADRESS(2, 9) +K-1)
-          ELSEIF(IND_SED.EQ.0) THEN
+          ELSEIF(IND_SED.EQ.0.AND.INCLUS(COUPLING,'GAIA')) THEN
 !         IND_SED IS ZERO WHEN:
 !         1) COUPLING WITH GAIA AND JUST BEDLOAD (I.E. NO SUSPENDED SEDIMENTS)
 !         2) NO COUPLING WITH GAIA
@@ -1123,9 +1123,6 @@
         NTRACET = NTRACE / NFR + NC_FRA
 !       NUMBER OF TRACERS BEFORE KHIONE
         NTRACE1 = NTRACE / NFR
-!       INITIALIZATION OF COUNTERS
-        CPT1 = 1
-        CPTF = 1
 !       SAVE TRACER TABLE
         DO K=1,NTRACE
           TRACER_TMP(K) = TRACER(K)
@@ -1136,11 +1133,9 @@
 !         BOUNDARY WE ARE IN (STARTING AT 0)
           I = (K - 1) / NTRACET
           IF(K.LE.NTRACE1+NTRACET*I) THEN ! ORIGINAL TABLE
-            TRACER(K) = TRACER_TMP(CPT1)
-            CPT1 = CPT1 + 1
+            TRACER(K) = TRACER_TMP(K-I*(NTRACET-NTRACE1))
           ELSE ! FRAZIL VALUES
-            TRACER(K) = PREFRZL(CPTF)
-            CPTF = CPTF + 1
+            TRACER(K) = PREFRZL(K-(I+1)*NTRACE1)
           ENDIF
         ENDDO
       ENDIF
