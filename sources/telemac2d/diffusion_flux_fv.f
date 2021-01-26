@@ -36,7 +36,7 @@
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
      &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
-     &                                 CFLWTD,H
+     &                                 CFLWTD,H,EPS_FV
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
@@ -189,9 +189,16 @@
      &                                (VARD(NUBO1)-VARD(NUBO2))
 !
 !             FOR LIMITATION OF THE TIME STEP
-              SAUX(NUBO1) = SAUX(NUBO1) + AUX
-              SAUX(NUBO2) = SAUX(NUBO2) + AUX
-
+              IF (H%R(NUBO1).LE.EPS_FV)THEN
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/EPS_FV
+              ELSE
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
+              ENDIF
+              IF (H%R(NUBO2).LE.EPS_FV) THEN
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/EPS_FV
+              ELSE
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
+              ENDIF
             ENDIF
           ENDDO
         ENDDO
@@ -356,8 +363,16 @@
      &                                (VAR_IP-VAR_JP)
 !
 !             FOR LIMITATION OF THE TIME STEP
-              SAUX(NUBO1) = SAUX(NUBO1) + AUX
-              SAUX(NUBO2) = SAUX(NUBO2) + AUX
+              IF (H%R(NUBO1).LE.EPS_FV)THEN
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/EPS_FV
+              ELSE
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
+              ENDIF
+              IF (H%R(NUBO2).LE.EPS_FV) THEN
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/EPS_FV
+              ELSE
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
+              ENDIF
             ENDIF
           ENDDO
         ENDDO
