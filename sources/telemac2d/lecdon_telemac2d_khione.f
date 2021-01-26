@@ -198,7 +198,7 @@
         ENDDO
         NPREFRZL = DIMENS(2,6)
         IF(NPREFRZL.NE.0) THEN
-          DO I=1,NC_FRA
+          DO I=1,NPREFRZL
             PREFRZL(I)=MOTREA(ADRESS(2,6)+I-1)
           ENDDO
         ENDIF
