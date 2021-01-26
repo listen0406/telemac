@@ -501,6 +501,9 @@
 !     DIFFUSION COEFFICIENT OF FRAZIL
       DOUBLE PRECISION, ALLOCATABLE :: DIFFRZLNU(:)
 !
+!     NUMBER OF PRESCRIBED FRAZIL VALUES
+      DOUBLE PRECISION, ALLOCATABLE :: NPREFRZL
+!
 !=======================================================================
 !
 !       ?) ICE COVER RELATED PARAMETERS
