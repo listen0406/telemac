@@ -59,13 +59,8 @@ VELOCITY PROFILES             =   4    ;  4
 CONTINUITY CORRECTION         = YES
 / OPTION FOR LIQUID BOUNDARIES  =  2    ;  1
 /
-<<<<<<< HEAD
-/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ...
-PRESCRIBED TRACERS VALUES  =     0.0;0.0   ;  0.002 ; 0.
-=======
 / BOUND1 ( TEMPERATURE ); BOUND2 ...
 PRESCRIBED TRACERS VALUES  =     0.0  ;  0.002
->>>>>>> [vnv] change of border ice cas files
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
