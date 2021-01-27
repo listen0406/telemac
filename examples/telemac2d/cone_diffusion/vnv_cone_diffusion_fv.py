@@ -19,6 +19,17 @@ class VnvStudy(AbstractVnvStudy):
         self.tags = ['telemac2d', 'fv']
         self.final_time = 10.
         self.nu = 0.1
+        self.mesh_type = 1 #default = 2
+
+        if self.mesh_type==1:
+            self.geo_file = "geo_cone_unstruct.slf"
+            self.cli_file = "geo_cone_unstruct.cli"
+        elif self.mesh_type==2:
+            self.geo_file = "geo_cone.slf"
+            self.cli_file = "geo_cone.cli"
+        elif self.mesh_type==3:
+            self.geo_file = "geo_cone_def.slf"
+            self.cli_file = "geo_cone_def.cli"
 
     def _pre(self):
         """
@@ -29,6 +40,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -42,6 +55,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # ORTHOGONAL TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -55,6 +70,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # EXPLICIT FINITE ELEMENT
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -68,6 +85,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # DIFFUSION EF
         cas = TelemacCas('t2d_cone_diffusion_FE.cas', get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -80,17 +99,18 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
+        if self.mesh_type==2:
+            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('efe_seq:T2DRES', 'f2d_diffusion_efe.slf', eps=[1e-6])
-        self.check_epsilons('efe_par:T2DRES', 'f2d_diffusion_efe.slf', eps=[1e-6])
-        self.check_epsilons('efe_seq:T2DRES', 'efe_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('efe_seq:T2DRES', 'f2d_diffusion_efe.slf', eps=[1e-6])
+            self.check_epsilons('efe_par:T2DRES', 'f2d_diffusion_efe.slf', eps=[1e-6])
+            self.check_epsilons('efe_seq:T2DRES', 'efe_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('otpf_seq:T2DRES', 'f2d_diffusion_otpf.slf', eps=[1e-6])
-#        self.check_epsilons('otpf_par:T2DRES', 'f2d_diffusion_otpf.slf', eps=[1e-6])
-#        self.check_epsilons('otpf_seq:T2DRES', 'otpf_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('otpf_seq:T2DRES', 'f2d_diffusion_otpf.slf', eps=[1e-6])
+    #        self.check_epsilons('otpf_par:T2DRES', 'f2d_diffusion_otpf.slf', eps=[1e-6])
+    #        self.check_epsilons('otpf_seq:T2DRES', 'otpf_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
@@ -128,23 +148,36 @@ class VnvStudy(AbstractVnvStudy):
 
         for j, res in  enumerate(res_list):
             for idx, record in enumerate(records):
+                if record==-1:
+                    vmax1 = 0.6
+                    vmax2 = 0.9
+                else:
+                    vmax1 = 1.
+                    vmax2 = 1.
+
                 vnv_plot2d(\
                     'TRACER 1',
                     res,
                     record=record,
+                    vmin=0., vmax=vmax1, nv=11,
+                    cbar_extend='both',
                     fig_size=(10, 8),
                     fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
-                    plot_mesh=True)
+                    contours=True,
+                    plot_mesh=False)
 
                 vnv_plot2d(\
                     'TRACER 2',
                     res,
                     record=record,
+                    vmin=0., vmax=vmax2, nv=11,
+                    cbar_extend='both',
                     fig_size=(10, 8),
                     fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
-                    plot_mesh=True)
+                    contours=True,
+                    plot_mesh=False)
 
         #======================================================================
         # PLOT 1D

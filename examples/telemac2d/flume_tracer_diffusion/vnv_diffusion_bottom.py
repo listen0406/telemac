@@ -17,8 +17,19 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 1
         self.tags = ['telemac2d', 'fv']
-        self.final_time = 20.
+        self.final_time = 100.
         self.nu = 1.
+        self.mesh_type = 3
+
+        if self.mesh_type==1:
+            self.geo_file = "geo_flume_sym.slf"
+            self.cli_file = "geo_flume_sym_neu.cli"
+        elif self.mesh_type==2:
+            self.geo_file = "geo_flume.slf"
+            self.cli_file = "geo_flume_neu.cli"
+        elif self.mesh_type==3:
+            self.geo_file = "geo_flume_unstruct.slf"
+            self.cli_file = "geo_flume_unstruct_neu.cli"
 
     def _pre(self):
         """
@@ -29,6 +40,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -42,6 +55,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # ORTHOGONAL TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -55,6 +70,8 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # EXPLICIT FINITE ELEMENT
         cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
         cas.set('DURATION', self.final_time)
         cas.set('VELOCITY DIFFUSIVITY', self.nu)
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
@@ -65,16 +82,18 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('efe_par', 'telemac2d', casname, cas=cas)
         del cas
 
-        #======================================================================
-        # EF SCHEME
-        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
-        cas.set('DURATION', self.final_time)
-        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
-        del cas
+#        #======================================================================
+#        # EF SCHEME
+#        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
+#        cas.set('GEOMETRY FILE', self.geo_file)
+#        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
+#        cas.set('DURATION', self.final_time)
+#        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+#        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+#        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
+#        del cas
 
     def _check_results(self):
         """
@@ -142,13 +161,13 @@ class VnvStudy(AbstractVnvStudy):
             res_list,
             res_labels,
             record=-1,
-            fig_size=(8, 5),
+            fig_size=(8, 3),
             y_label='z',
             x_label='x',
             fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
             plot_bottom=True)
 
-        records = range(10)
+        records = [1,2,3,4,5,6,7,8,9,10,-1]
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\

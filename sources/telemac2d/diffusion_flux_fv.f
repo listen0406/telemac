@@ -77,7 +77,17 @@
       DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR)
       DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
-      LOGICAL, PARAMETER :: BNDSTR = .TRUE.
+      DOUBLE PRECISION, PARAMETER :: EPS_DTD = 1.D-8
+!
+!-----------------------------------------------------------------------
+!
+!     DIRICHLET BND CONDITION IMPOSITION TYPE (STRONG)
+      LOGICAL, PARAMETER :: BNDSTR = .TRUE. 
+!
+!     NEUMANN BND CONDITION AT DRY/WET INTERFACES
+      LOGICAL, PARAMETER :: DRYNEU = .TRUE.
+!
+!-----------------------------------------------------------------------
 !
       DEMI = 0.5D0
 !
@@ -122,30 +132,37 @@
           NUBO2 = IKLE(JT,2)
           NUBO3 = IKLE(JT,3)
 !
-          AIRJ = MESH%SURFAC%R(JT)
+!         DIFFUSION ONLY ON WET CELLS
+          IF (((H%R(NUBO1).GT.EPS_FV).AND.
+     &         (H%R(NUBO2).GT.EPS_FV).AND.
+     &         (H%R(NUBO3).GT.EPS_FV)).OR.
+     &         (DRYNEU.EQV..FALSE.)) THEN
+
+            AIRJ = MESH%SURFAC%R(JT)
 !
-!         COMPUTES THE GRADIENTS
-          DJX = VARD(NUBO1)*DPX(1,JT)+VARD(NUBO2)*DPX(2,JT)+
-     &                   VARD(NUBO3)*DPX(3,JT)! GRAD_X(U)|_Tk
-          DJY = VARD(NUBO1)*DPY(1,JT)+VARD(NUBO2)*DPY(2,JT)+
-     &                   VARD(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
+!           COMPUTES THE GRADIENTS
+            DJX = VARD(NUBO1)*DPX(1,JT)+VARD(NUBO2)*DPX(2,JT)+
+     &                     VARD(NUBO3)*DPX(3,JT)! GRAD_X(U)|_Tk
+            DJY = VARD(NUBO1)*DPY(1,JT)+VARD(NUBO2)*DPY(2,JT)+
+     &                     VARD(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
 !
-!         COMPUTES THE DIFFUSION FLUX
-          HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
-          VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
-          AUX = VISCTT*AIRJ
+!           COMPUTES THE DIFFUSION FLUX
+            HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
+            VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
+            AUX = VISCTT*AIRJ
 !
-          CE(NUBO1) = CE(NUBO1) - TMPF(NUBO1)*AUX*HTT*
-     &    (DJX*DPX(1,JT)+DJY*DPY(1,JT))
-          CE(NUBO2) = CE(NUBO2) - TMPF(NUBO2)*AUX*HTT*
-     &    (DJX*DPX(2,JT)+DJY*DPY(2,JT))
-          CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*HTT*
-     &    (DJX*DPX(3,JT)+DJY*DPY(3,JT))
+            CE(NUBO1) = CE(NUBO1) - TMPF(NUBO1)*AUX*HTT*
+     &                     (DJX*DPX(1,JT)+DJY*DPY(1,JT))
+            CE(NUBO2) = CE(NUBO2) - TMPF(NUBO2)*AUX*HTT*
+     &                     (DJX*DPX(2,JT)+DJY*DPY(2,JT))
+            CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*HTT*
+     &                     (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
-!         FOR LIMITATION OF THE TIME STEP
-          SAUX(NUBO1) = SAUX(NUBO1) + AUX/AIRJ
-          SAUX(NUBO2) = SAUX(NUBO2) + AUX/AIRJ
-          SAUX(NUBO3) = SAUX(NUBO3) + AUX/AIRJ
+!           FOR LIMITATION OF THE TIME STEP
+            SAUX(NUBO1) = SAUX(NUBO1) + AUX/AIRJ
+            SAUX(NUBO2) = SAUX(NUBO2) + AUX/AIRJ
+            SAUX(NUBO3) = SAUX(NUBO3) + AUX/AIRJ
+          ENDIF
 !
         ENDDO
 !
@@ -170,6 +187,11 @@
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
 !
+!             DIFFUSION ONLY ON WET CELLS
+              IF (((H%R(NUBO1).GT.EPS_FV).AND.
+     &             (H%R(NUBO2).GT.EPS_FV)).OR.
+     &             (DRYNEU.EQV..FALSE.)) THEN
+!
 !             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
      &                    (Y(NUBO2)-Y(NUBO1))**2)
@@ -184,25 +206,25 @@
               ENDIF
 !
               CE(NUBO1) = CE(NUBO1) + TMPF(NUBO1)*AUX*HTT*
-     &                                (VARD(NUBO2)-VARD(NUBO1))
+     &                               (VARD(NUBO2)-VARD(NUBO1))
               CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
-     &                                (VARD(NUBO1)-VARD(NUBO2))
+     &                               (VARD(NUBO1)-VARD(NUBO2))
 !
 !             FOR LIMITATION OF THE TIME STEP
-              IF (H%R(NUBO1).LE.EPS_FV)THEN
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/EPS_FV
-              ELSE
+              IF ((H%R(NUBO1).GT.EPS_FV).AND.
+     &            (H%R(NUBO2).GT.EPS_FV)) THEN
                 SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
-              ENDIF
-              IF (H%R(NUBO2).LE.EPS_FV) THEN
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/EPS_FV
-              ELSE
                 SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
+              ELSE
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX
               ENDIF
+!
+              ENDIF ! WET CELL
             ENDIF
           ENDDO
         ENDDO
-
+!
 !-----------------------------------------------------------------------
 !
 !     ORTHOGONAL TWO POINT FLUX SCHEME
@@ -227,6 +249,11 @@
               NUBO1 = NUBO(1,NSG)
               NUBO2 = NUBO(2,NSG)
               RNN = VNOCL(3,NSG)
+!
+!             DIFFUSION ONLY ON WET CELLS
+              IF (((H%R(NUBO1).GT.EPS_FV).AND.
+     &             (H%R(NUBO2).GT.EPS_FV)).OR.
+     &             (DRYNEU.EQV..FALSE.)) THEN
 !
               IF(IFABOR(IEL,I).EQ.-1.OR. IFABOR(IEL,I).EQ. 0) THEN
 !               BOUNDARY EDGE, STANDARD TWO POINT FLUX
@@ -363,16 +390,16 @@
      &                                (VAR_IP-VAR_JP)
 !
 !             FOR LIMITATION OF THE TIME STEP
-              IF (H%R(NUBO1).LE.EPS_FV)THEN
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/EPS_FV
-              ELSE
+              IF ((H%R(NUBO1).GT.EPS_FV).AND.
+     &            (H%R(NUBO2).GT.EPS_FV)) THEN
                 SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
-              ENDIF
-              IF (H%R(NUBO2).LE.EPS_FV) THEN
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/EPS_FV
-              ELSE
                 SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
+              ELSE
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX
               ENDIF
+!
+              ENDIF ! WET CELL
             ENDIF
           ENDDO
         ENDDO
@@ -416,7 +443,7 @@
         CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
       ENDIF
       DO I=1,NPOIN
-        DTD = CFLWTD*V2DPAR%R(I)/SAUX(I)
+        DTD = CFLWTD*V2DPAR%R(I)/MAX(SAUX(I), EPS_DTD)
         DT = MIN(DT, DTD)
       ENDDO
 !     FOR PARALLELISM

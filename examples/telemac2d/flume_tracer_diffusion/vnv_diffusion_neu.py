@@ -100,17 +100,18 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
-        self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
+        if self.mesh_type==1:
+            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_neu_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('efe_seq:T2DRES', 'f2d_diffusion_neu_efe.slf', eps=[1e-6])
-        self.check_epsilons('efe_par:T2DRES', 'f2d_diffusion_neu_efe.slf', eps=[1e-6])
-        self.check_epsilons('efe_seq:T2DRES', 'efe_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('efe_seq:T2DRES', 'f2d_diffusion_neu_efe.slf', eps=[1e-6])
+            self.check_epsilons('efe_par:T2DRES', 'f2d_diffusion_neu_efe.slf', eps=[1e-6])
+            self.check_epsilons('efe_seq:T2DRES', 'efe_par:T2DRES', eps=[1e-6])
 
-        self.check_epsilons('otpf_seq:T2DRES', 'f2d_diffusion_neu_otpf.slf', eps=[1e-6])
-        self.check_epsilons('otpf_par:T2DRES', 'f2d_diffusion_neu_otpf.slf', eps=[1e-6])
-        self.check_epsilons('otpf_seq:T2DRES', 'otpf_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('otpf_seq:T2DRES', 'f2d_diffusion_neu_otpf.slf', eps=[1e-6])
+            self.check_epsilons('otpf_par:T2DRES', 'f2d_diffusion_neu_otpf.slf', eps=[1e-6])
+            self.check_epsilons('otpf_seq:T2DRES', 'otpf_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
