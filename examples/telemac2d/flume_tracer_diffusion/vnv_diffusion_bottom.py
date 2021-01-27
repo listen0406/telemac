@@ -19,7 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         self.tags = ['telemac2d', 'fv']
         self.final_time = 100.
         self.nu = 1.
-        self.mesh_type = 3
+        self.mesh_type = 1
 
         if self.mesh_type==1:
             self.geo_file = "geo_flume_sym.slf"
@@ -82,18 +82,18 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('efe_par', 'telemac2d', casname, cas=cas)
         del cas
 
-#        #======================================================================
-#        # EF SCHEME
-#        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
-#        cas.set('GEOMETRY FILE', self.geo_file)
-#        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
-#        cas.set('DURATION', self.final_time)
-#        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-#        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-#        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
-#        del cas
+        #======================================================================
+        # EF SCHEME
+        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
+        del cas
 
     def _check_results(self):
         """
