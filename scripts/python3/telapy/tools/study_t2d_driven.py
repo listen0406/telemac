@@ -419,23 +419,21 @@ class Telemac2DStudy(object):
                     self.out_fields['Properties'] = {'Run': 'Single'}
                 else:
                     self.out_fields['Properties'] = {'Run': 'Ensemble'}
-                for v in self.in_fields:
-                    if v != 'Properties':
-                        self.out_fields[v] = {}
+                for v in self.in_fields.vars:
+                    self.out_fields[v] = {}
 
         # Observations
         self.has_obs = False
         if self.wmast:
             self.has_obs = obs is not None and len(obs) > 0
-            for v in obs:
-                if v != 'Properties':
-                    for t in obs[v]:
-                        if 'val' in obs[v][t]:
-                            if not isinstance(obs[v][t]['val'], np.ndarray):
-                                obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
-                        if 'std' in obs[v][t]:
-                            if not isinstance(obs[v][t]['std'], np.ndarray):
-                                obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
+            for v in obs.vars:
+                for t in obs[v]:
+                    if 'val' in obs[v][t]:
+                        if not isinstance(obs[v][t]['val'], np.ndarray):
+                            obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                    if 'std' in obs[v][t]:
+                        if not isinstance(obs[v][t]['std'], np.ndarray):
+                            obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs_t_init = False
@@ -643,9 +641,8 @@ class Telemac2DStudy(object):
             if self.wmast:
                 self.out_fields = EnsFields()
                 self.out_fields['Properties'] = {'Run': 'Unperturbed'}
-                for v in self.in_fields:
-                    if v != 'Properties':
-                        self.out_fields[v] = {}
+                for v in self.in_fields.vars:
+                    self.out_fields[v] = {}
         # Observations
         self.has_obs = False
         if self.wmast:

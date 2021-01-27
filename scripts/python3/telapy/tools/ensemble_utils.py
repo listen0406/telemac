@@ -799,27 +799,26 @@ class EnsObs(EnsDict):
                    "properties": {"name": "urn:ogc:def:crs:EPSG::27563"}}
             
             Featlist = []           
-            for v in self:
-                if v != 'Properties':
-                    for t in self[v]:
+            for v in self.vars:
+                for t in self[v]:
+                    if has_refdate:
+                        ctime = refdate+datetime.timedelta(seconds=t)
+                    if 'flag' not in self[v][t]:
+                        self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
+                    for i in range(len(self[v][t]['pos'])):
+                        point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
                         if has_refdate:
-                            ctime = refdate+datetime.timedelta(seconds=t)
-                        if 'flag' not in self[v][t]:
-                            self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
-                        for i in range(len(self[v][t]['pos'])):
-                            point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
-                            if has_refdate:
-                                properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
-                            else:
-                                properties = {"var":v,"time":t}
-                            for field in self[v][t]:
-                                if isEns and (field == 'Hx' or field == 'Misfit'):
-                                    continue
-                                if not self[v][t]['flag'][i]:
-                                    self[v][t]['flag'][i] = 'assim'
-                                if field != 'pos' and field != 'loc':
-                                    properties[field] = self[v][t][field][i]
-                            Featlist.append(gj.Feature(geometry=point, properties=properties))
+                            properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
+                        else:
+                            properties = {"var":v,"time":t}
+                        for field in self[v][t]:
+                            if isEns and (field == 'Hx' or field == 'Misfit'):
+                                continue
+                            if not self[v][t]['flag'][i]:
+                                self[v][t]['flag'][i] = 'assim'
+                            if field != 'pos' and field != 'loc':
+                                properties[field] = self[v][t][field][i]
+                        Featlist.append(gj.Feature(geometry=point, properties=properties))
             
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
             with open(filename, 'w') as outfile:

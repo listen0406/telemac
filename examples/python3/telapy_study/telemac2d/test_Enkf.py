@@ -38,6 +38,12 @@ def main():
     # First position in the perturbation data base
     ens_first = 0
 
+    # Run the ensemble or read the results from file
+    run_ensemble = True
+
+    # Run analysis (with the mean analysis ens. control)
+    run_analysis = True
+
     # Perturbation law ('Uniform' or 'Normal')
     ens_sampling_law = 'Uniform'
 
@@ -127,6 +133,10 @@ def main():
     # First observed time
     obs_first_time = win_spinup_length
 
+    # Rejection threshold in multiples of obs rms
+    #           set to None for deactivating quality control
+    obs_err_tshold = 8.
+    
     # Observation network
 
     if configuration == 'Garonne_1981_flood':
@@ -230,7 +240,7 @@ def main():
     if study.master:
         fields = None
 
-    if generate_synthetic_obs:
+    if generate_synthetic_obs and run_ensemble:
         # Generate the reference for observations (perfect case)
         # Remove previous values of yo and its rms
         for v in obs:
@@ -269,43 +279,64 @@ def main():
                                                   np.full(len(obs[v][t]['val']),
                                                           R_rms[v]['fixed_min'],
                                                           dtype=np.float64))
+                    # Simulate two faulty measurements to be discarded
+                    if configuration == 'Garonne_1981_flood':
+                        for i, id in enumerate(obs[v][t]['id']):
+                            if id == 'SWOT Node 23214100020011' or id == 'SWOT Node 23214100020351':
+                               obs[v][t]['val'][i] *= 10.
             obs.save(os.path.join('res_study_true','synthetic_obs.pkl'))
             obs.export(os.path.join('res_study_true','synthetic_obs.geojson'))
+
+    if run_ensemble:
+        # Ensemble run with a list of perturbations
+        if study.master:
+            startti = time.time()
+        study.ensemble_run({'results dir': 'res_study_ens',
+                            'results prefix': 'member',
+                            'first member': ens_first,
+                            'run length': win_length,
+                            'slf timelist': [win_shift],
+                            'slf final': False,
+                            'png plots': False},
+                           ens_pert,
+                           pert_mapper,
+                           fields,
+                           obs)
         
-    # Ensemble run with a list of perturbations
+        if study.master:
+            print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
+        
+            study.Hx.summary('Ensemble obs', shapes=False)
+            study.Hx.save(os.path.join('res_study_ens',
+                                       'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,
+                                                                          ens_first + ens_size - 1)))
+            study.Hx.export(os.path.join('res_study_ens',
+                                         'ens_obs_{:05d}_{:05d}.geojson'.format(ens_first,
+                                                                                ens_first + ens_size - 1)))
+            ens_obs = study.Hx
+    else:
+        # Load a previously computed ensemble
+        if study.master:
+            ens_obs = EnsObs.load(os.path.join('res_study_ens',
+                        'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,ens_first + ens_size - 1)))
+
+    # EnKf  
     if study.master:
-        startti = time.time()
-    study.ensemble_run({'results dir': 'res_study_ens',
-                        'results prefix': 'member',
-                        'first member': ens_first,
-                        'run length': win_length,
-                        'slf timelist': [win_shift],
-                        'slf final': False,
-                        'png plots': False},
-                       ens_pert,
-                       pert_mapper,
-                       fields,
-                       obs)
-
-    ana_param = []
-    if study.master:
-        print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-
-        study.Hx.summary('Ensemble obs', shapes=False)
-        study.Hx.save(os.path.join('res_study_ens',
-                                   'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,
-                                                                      ens_first + ens_size - 1)))
-        study.Hx.export(os.path.join('res_study_ens',
-                                     'ens_obs_{:05d}_{:05d}.geojson'.format(ens_first,
-                                                                            ens_first + ens_size - 1)))
-
-        #AP ens_obs are the observation related fields issued from an ensemble
-        #AP In this test they are taken from a single ensemble run
-        #AP but they could be loaded from one or more files if offline
-        ens_obs = study.Hx
         Ne = len(ens_obs.members)
-        Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Ensemble size is {}'.format(Ne))
+
+        # Reject observations with misfit larger than a multiple of the misfit
+        if obs_err_tshold:
+            for v in ens_obs.vars:
+                for t in ens_obs[v]:
+                    for i in range(len(ens_obs[v][t]['pos'])):
+                        if ens_obs[v][t]['flag'][i] == 'assim' and \
+                           abs(ens_obs[v][t]['Misfit mean'][i]) > obs_err_tshold*ens_obs[v][t]['std'][i]:
+                            print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(ens_obs[v][t]['id'][i],
+                                                                                                            t,abs(ens_obs[v][t]['Misfit mean'][i]),
+                                                                                                            ens_obs[v][t]['std'][i]))
+                            ens_obs[v][t]['flag'][i] = 'discard'
+        Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
 
         if verbose_EnKF:
@@ -367,20 +398,26 @@ def main():
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
 
-        ana_param = xa.mean(axis=0)
-
-    # Generate the Misfit for the analysis
-    study.single_run({'results dir': 'res_study_ana',
-                      'run length': win_length,
-                      'slf freq': obs_freq},
-                     ana_param,
-                     pert_mapper,
-                     fields,
-                     obs)
-    if study.master:
-        study.Hx.summary('Analysis', shapes=True, minmax=True)
-        study.Hx.save(os.path.join('res_study_ana','analysis_obs.pkl'))
-        study.Hx.export(os.path.join('res_study_ana','analysis_obs.geojson'))
+    if run_analysis:
+        # Generate the Misfit for the analysis
+        ana_param = []
+        if study.master:
+            ana_param = xa.mean(axis=0)
+            for v in obs.vars:
+                for t in obs[v]:
+                    obs[v][t]['flag'] = ens_obs[v][t]['flag']
+                        
+        study.single_run({'results dir': 'res_study_ana',
+                          'run length': win_length,
+                          'slf freq': obs_freq},
+                         ana_param,
+                         pert_mapper,
+                         fields,
+                         obs)
+        if study.master:
+            study.Hx.summary('Analysis', shapes=True, minmax=True)
+            study.Hx.save(os.path.join('res_study_ana','analysis_obs.pkl'))
+            study.Hx.export(os.path.join('res_study_ana','analysis_obs.geojson'))
 
 ##############################################
 
