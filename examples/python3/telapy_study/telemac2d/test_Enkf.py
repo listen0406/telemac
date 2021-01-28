@@ -9,6 +9,7 @@ import time
 from mpi4py import MPI
 import numpy as np
 import datetime
+import isodate
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
@@ -23,7 +24,7 @@ def main():
     configuration = 'Garonne_1981_flood'
     #configuration = 'Channel'
     
-    # ================================================
+    # ================================================================================== #
     # USER SETTINGS
     # ------------------------------------------------
     # EnKF
@@ -43,9 +44,14 @@ def main():
 
     # Run analysis (with the mean analysis ens. control)
     run_analysis = True
+    ensemble_analysis = False
 
     # Perturbation law ('Uniform' or 'Normal')
     ens_sampling_law = 'Uniform'
+
+    # Obs rejection threshold in multiples of obs rms
+    #     set to None for deactivating quality control
+    obs_err_tshold = 8.
 
     # Stochastic EnKF
     stochastic_EnKF = False
@@ -71,176 +77,203 @@ def main():
     # Windows shift
     win_shift = win_length - win_spinup_length
 
+
     # ------------------------------------------------
     # Model
     # -----
-    # User defined procedure for model tuning
-    model_tuning = None
-
-    # Study instanciation settings for all kinds of runs
-    if configuration == 'Garonne_1981_flood':
-        settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
-                    'mpi procs': 6,
-                    'res file': 'sortie_gar.slf',
-                    'user procedure': model_tuning,
-                    'workdir prefix': os.path.join('workspace', 'test_study_ens')}
-    if configuration == 'Channel':
-        settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
-                    'mpi procs': 2,
-                    'res file': 'sortie_2dr.slf',
-                    'user procedure': model_tuning,
-                    'workdir prefix': os.path.join('workspace', 'test_study_2dr')}
-
+   
+    if run_ensemble or run_analysis:
+        # User defined procedure for model tuning
+        model_tuning = None
+        
+        # Study instanciation settings for all kinds of runs
+        if configuration == 'Garonne_1981_flood':
+            settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
+                        'mpi procs': 6,
+                        'res file': 'sortie_gar.slf',
+                        'user procedure': model_tuning,
+                        'workdir prefix': os.path.join('workspace', 'test_study_ens')}
+            out_freq_ana  = 900.
+        if configuration == 'Channel':
+            settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
+                        'mpi procs': 2,
+                        'res file': 'sortie_2dr.slf',
+                        'user procedure': model_tuning,
+                        'workdir prefix': os.path.join('workspace', 'test_study_2dr')}
+            out_freq_ana  = 900.
+            
     # ------------------------------------------------
     # Perturbations
     # -------------
-
-    # User defined procedure for mapping perturbations (or increment)
-    
-    ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
-    if configuration == 'Garonne_1981_flood':
-        pert_config = Garonne(ks_area_file=ks_area_file,
-                              map_switch={'Ks': [True, True, True, True],
-                                          'Q': False})
-    if configuration == 'Channel':
-        pert_config = Garonne(ks_area_file=ks_area_file,
-                              map_switch={'Ks': [True],
-                                          'Q': False})
-    pert_mapper = pert_config.static_ks_q
+   
+    if run_ensemble or run_analysis:
+        # User defined procedure for mapping perturbations (or increment)
+        ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
+        if configuration == 'Garonne_1981_flood':
+            pert_config = Garonne(ks_area_file=ks_area_file,
+                                  map_switch={'Ks': [True, True, True, True],
+                                              'Q': False})
+        if configuration == 'Channel':
+            pert_config = Garonne(ks_area_file=ks_area_file,
+                                  map_switch={'Ks': [True],
+                                              'Q': False})
+        pert_mapper = pert_config.static_ks_q
 
     # ------------------------------------------------
     # Observations
     # ------------
 
-    generate_synthetic_obs = True
-    
-    assim_insitu       = True
-    assim_SWOT_Nodes   = True
-    assim_SWOT_Reaches = True
-    
-    # Obs Err std  (computed as r = max(fraction*obs, fixed min)
-    R_rms = {}
-    R_rms['H'] = {}
-    R_rms['H']['proportional'] = 0.02 # fraction of observed value
-    R_rms['H']['fixed_min']    = 0.01 # absolute value in meters
-    R_rms['Z'] = {}
-    R_rms['Z']['proportional'] = 0.05 # fraction of observed value
-    R_rms['Z']['fixed_min']    = 0.02 # absolute value in meters
+    if run_ensemble or run_analysis:
+        generate_synthetic_obs = True
+        
+        assim_insitu       = True
+        assim_SWOT_Nodes   = True
+        assim_SWOT_Reaches = True
+        
+        # Obs Err std  (computed as r = max(fraction*obs, fixed min)
+        R_rms = {}
+        R_rms['H'] = {}
+        R_rms['H']['proportional'] = 0.02 # fraction of observed value
+        R_rms['H']['fixed_min']    = 0.01 # absolute value in meters
+        R_rms['Z'] = {}
+        R_rms['Z']['proportional'] = 0.05 # fraction of observed value
+        R_rms['Z']['fixed_min']    = 0.02 # absolute value in meters
+        
+        # Observation frequency
+        obs_freq = 900.
+        
+        # First observed time
+        obs_first_time = win_spinup_length
+        
+        # Observation network
+        
+        if configuration == 'Garonne_1981_flood':
+            pos = {'pos':[(437850.  , 234106.6 ), 
+                          (431641.5 , 236843.9 ), 
+                          (426633.21, 246704.33), 
+                          (423811.  , 246509.  ), 
+                          (417461.  , 249370.  ), 
+                          (412138.  , 255882.  )],
+                    'id': ["Tonneins",                      
+                           "Mas d'agenais pont mineur",      
+                           "Marmande Vigicrue",              
+                           "Flood Plain Marmande ",          
+                           "Meilhan sur Garonne Lit Min",
+                           "La Reole"],  
+                   'flag':['valid','valid','assim','assim','valid','assim']}
+            time_ori = datetime.datetime(1981,12,12,0,0,0).isoformat()
+        if configuration == 'Channel':
+            pos = {'pos':[( 500. , 50. ),
+                          (1500. , 50. ),   
+                          (2500. , 50. ),   
+                          (3500. , 50. ),   
+                          (4500. , 50. )],
+                   'flag':['valid','assim','valid','assim','valid']}
+            time_ori = 'model'
+        if assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
+            obs = EnsObs({'H': {},
+                          'Z': {}})
+        if assim_insitu and not (assim_SWOT_Nodes or assim_SWOT_Reaches):
+            obs = EnsObs({'H': {}})
+        if not assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
+            obs = EnsObs({'Z': {}})
+        
+        # Time reference
+        obs['Properties']={'time origin': time_ori}
+        if assim_insitu:
+            #AP NOTICE that rather than building the observation by entering in the
+            #AP dictionary only the ones in the window and after the spinup
+            #AP one could keep a generic full observation database but tell
+            #AP a t2d run not to load observations in the spinup time.
+            t = obs_first_time
+            while t <= win_length:
+                obs['H'][t] = copy.deepcopy(pos)
+                t += obs_freq
+        
+        if configuration == 'Garonne_1981_flood':
+            if assim_SWOT_Nodes:
+                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_990000.pkl')))
+            if assim_SWOT_Reaches:
+                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_990000.pkl')))
 
-    # Observation frequency
-    obs_freq = 900.
-
-    # First observed time
-    obs_first_time = win_spinup_length
-
-    # Rejection threshold in multiples of obs rms
-    #           set to None for deactivating quality control
-    obs_err_tshold = 8.
-    
-    # Observation network
+    # ------------------------------------------------
+    # Current window
+    # --------------
+    curr_win = 1
 
     if configuration == 'Garonne_1981_flood':
-        pos = {'pos':[(437850.  , 234106.6 ), 
-                      (431641.5 , 236843.9 ), 
-                      (426633.21, 246704.33), 
-                      (423811.  , 246509.  ), 
-                      (417461.  , 249370.  ), 
-                      (412138.  , 255882.  )],
-                'id': ["Tonneins",                      
-                       "Mas d'agenais pont mineur",      
-                       "Marmande Vigicrue",              
-                       "Flood Plain Marmande ",          
-                       "Meilhan sur Garonne Lit Min",
-                       "La Reole"],  
-               'flag':['valid','valid','assim','assim','valid','assim']}
-        time_ori = datetime.datetime(1981,12,12,0,0,0).isoformat()
+        base_date = datetime.datetime(1981,12,12,0,0,0)
     if configuration == 'Channel':
-        pos = {'pos':[( 500. , 50. ),
-                      (1500. , 50. ),   
-                      (2500. , 50. ),   
-                      (3500. , 50. ),   
-                      (4500. , 50. )],
-               'flag':['valid','assim','valid','assim','valid']}
-        time_ori = 'model'
-    if assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
-        obs = EnsObs({'H': {},
-                      'Z': {}})
-    if assim_insitu and not (assim_SWOT_Nodes or assim_SWOT_Reaches):
-        obs = EnsObs({'H': {}})
-    if not assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
-        obs = EnsObs({'Z': {}})
+        base_date = datetime.datetime(2021,1,6,0,0,0)
+    base_date += datetime.timedelta(seconds=curr_win*win_length)
     
-    # Time reference
-    obs['Properties']={'time origin': time_ori}
-    if assim_insitu:
-        #AP NOTICE that rather than building the observation by entering in the
-        #AP dictionary only the ones in the window and after the spinup
-        #AP one could keep a generic full observation database but tell
-        #AP a t2d run not to load observations in the spinup time.
-        t = obs_first_time
-        while t <= win_length:
-            obs['H'][t] = copy.deepcopy(pos)
-            t += obs_freq
+    # ================================================================================== #
 
-    if configuration == 'Garonne_1981_flood':
-        if assim_SWOT_Nodes:
-            obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_990000.pkl')))
-        if assim_SWOT_Reaches:
-            obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_990000.pkl')))
-    # ================================================
+    tstamp = base_date.isoformat()
+    if win_spinup_length > 0:
+        tstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
+    tstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_length))
 
-    # Study instance
-    log_lvl = 'INFO'
-    if debug_EnKF:
-        verbose_EnKF = True
-        log_lvl = 'DEBUG'
-    study = Telemac2DStudy(settings,
-                           comm=MPI.COMM_WORLD,
-                           log_lvl=log_lvl)
-
-    # Generate sample perturbations only on master
-    ens_pert = []  # Prepared empty on other processors (could be set to None)
-    true_param = []  # Prepared empty on other processors (could be set to None)
-    if study.master:
-        # Choose the "True parameters" for the nature run
-        if configuration == 'Garonne_1981_flood':
-            true_param = np.array([18., 48., 41., 43.])
-        if configuration == 'Channel':
-            true_param = np.array([35.])
-        true_param = true_param[pert_config.map_switch['Ks']]
+    if run_ensemble or run_analysis:
+        # Study instance
+        log_lvl = 'INFO'
         if debug_EnKF:
-            print ('true_param', true_param)
-        # Create the perturbation set for the ensemble run
-        nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
-        if configuration == 'Garonne_1981_flood':
-            dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
-            mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
-        if configuration == 'Channel':
-            dists_U = np.array([(23.589, 37.589)])
-            mean_sigma_N = np.array([(30.589, 5.0)])
-        if ens_sampling_law == 'Uniform':
-            min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
-            max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
-            ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
-        if ens_sampling_law == 'Normal':
-            loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
-            sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
-            ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
-        if debug_EnKF:
-            print ('ens_pert=', ens_pert)
-        # Validate the pertubation
-        if not pert_mapper(None, ens_pert[0], validate=True):
-            raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
-                            "does not comply with mapper config",
-                            pert_mapper(None, None, descr=True),
-                            " STOP")
+            verbose_EnKF = True
+            log_lvl = 'DEBUG'
+        study = Telemac2DStudy(settings,
+                               comm=MPI.COMM_WORLD,
+                               log_lvl=log_lvl)
 
-    # EnsFields not used for EnKF
-    fields = {}
-    if study.master:
-        fields = None
+        # EnsFields not used for EnKF
+        fields = {}
+        if study.master:
+            fields = None
+        master_proc = study.master
+    else:
+        if MPI.COMM_WORLD.size > 1:
+            master_proc = MPI.COMM_WORLD.rank == 0
+        else:
+            master_proc = True
+            
+    if run_ensemble:
+        # Generate sample perturbations only on master
+        ens_pert = []  # Prepared empty on other processors (could be set to None)
+        true_param = []  # Prepared empty on other processors (could be set to None)
+        if study.master:
+            # Choose the "True parameters" for the nature run
+            if configuration == 'Garonne_1981_flood':
+                true_param = np.array([18., 48., 41., 43.])
+            if configuration == 'Channel':
+                true_param = np.array([35.])
+            true_param = true_param[pert_config.map_switch['Ks']]
+            if debug_EnKF:
+                print ('true_param', true_param)
+            # Create the perturbation set for the ensemble run
+            nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
+            if configuration == 'Garonne_1981_flood':
+                dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
+                mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
+            if configuration == 'Channel':
+                dists_U = np.array([(23.589, 37.589)])
+                mean_sigma_N = np.array([(30.589, 5.0)])
+            if ens_sampling_law == 'Uniform':
+                min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
+                max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
+                ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
+            if ens_sampling_law == 'Normal':
+                loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
+                sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
+                ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+            if debug_EnKF:
+                print ('ens_pert=', ens_pert)
+            # Validate the pertubation
+            if not pert_mapper(None, ens_pert[0], validate=True):
+                raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
+                                "does not comply with mapper config",
+                                pert_mapper(None, None, descr=True),
+                                " STOP")
 
-    if generate_synthetic_obs and run_ensemble:
+    if run_ensemble and generate_synthetic_obs:
         # Generate the reference for observations (perfect case)
         # Remove previous values of yo and its rms
         for v in obs:
@@ -251,9 +284,10 @@ def main():
                     del obs[v][t]['std']
                 
         # Nature run
+        resdir = os.path.join('res_'+configuration,'tru_'+tstamp)
         if study.master:
             startti = time.time()
-        study.single_run({'results dir': 'res_study_true',
+        study.single_run({'results dir': resdir,
                           'run length': win_length,
                           'slf freq': obs_freq},
                          true_param,
@@ -284,14 +318,15 @@ def main():
                         for i, id in enumerate(obs[v][t]['id']):
                             if id == 'SWOT Node 23214100020011' or id == 'SWOT Node 23214100020351':
                                obs[v][t]['val'][i] *= 10.
-            obs.save(os.path.join('res_study_true','synthetic_obs.pkl'))
-            obs.export(os.path.join('res_study_true','synthetic_obs.geojson'))
+            obs.save(os.path.join(resdir,'synthetic_obs.pkl'))
+            obs.export(os.path.join(resdir,'synthetic_obs.geojson'))
 
     if run_ensemble:
         # Ensemble run with a list of perturbations
+        resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
         if study.master:
             startti = time.time()
-        study.ensemble_run({'results dir': 'res_study_ens',
+        study.ensemble_run({'results dir': resdir,
                             'results prefix': 'member',
                             'first member': ens_first,
                             'run length': win_length,
@@ -307,21 +342,24 @@ def main():
             print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
         
             study.Hx.summary('Ensemble obs', shapes=False)
-            study.Hx.save(os.path.join('res_study_ens',
-                                       'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,
+            study.Hx.save(os.path.join(resdir,
+                                       'bkg_ens_{:05d}_{:05d}.pkl'.format(ens_first,
                                                                           ens_first + ens_size - 1)))
-            study.Hx.export(os.path.join('res_study_ens',
-                                         'ens_obs_{:05d}_{:05d}.geojson'.format(ens_first,
+            study.Hx.export(os.path.join(resdir,
+                                         'bkg_ens_{:05d}_{:05d}.geojson'.format(ens_first,
                                                                                 ens_first + ens_size - 1)))
             ens_obs = study.Hx
     else:
         # Load a previously computed ensemble
-        if study.master:
-            ens_obs = EnsObs.load(os.path.join('res_study_ens',
-                        'ens_obs_{:05d}_{:05d}.pkl'.format(ens_first,ens_first + ens_size - 1)))
+        if master_proc:
+            resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
+            ens_obs = EnsObs.load(os.path.join(resdir,
+                        'bkg_ens_{:05d}_{:05d}.pkl'.format(ens_first,ens_first + ens_size - 1)))
+        else:
+            ens_obs = {}
 
     # EnKf  
-    if study.master:
+    if master_proc:
         Ne = len(ens_obs.members)
         print('Ensemble size is {}'.format(Ne))
 
@@ -394,30 +432,61 @@ def main():
 
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
-        print('True parameters\n', true_param)
+        if run_ensemble:
+            print('True parameters\n', true_param)
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
 
     if run_analysis:
-        # Generate the Misfit for the analysis
-        ana_param = []
-        if study.master:
-            ana_param = xa.mean(axis=0)
-            for v in obs.vars:
-                for t in obs[v]:
-                    obs[v][t]['flag'] = ens_obs[v][t]['flag']
-                        
-        study.single_run({'results dir': 'res_study_ana',
-                          'run length': win_length,
-                          'slf freq': obs_freq},
-                         ana_param,
-                         pert_mapper,
-                         fields,
-                         obs)
-        if study.master:
-            study.Hx.summary('Analysis', shapes=True, minmax=True)
-            study.Hx.save(os.path.join('res_study_ana','analysis_obs.pkl'))
-            study.Hx.export(os.path.join('res_study_ana','analysis_obs.geojson'))
+        resdir = os.path.join('res_'+configuration,'ana_'+tstamp)
+        if ensemble_analysis:
+            if not study.master:
+                xa = []
+            if study.master:
+                startti = time.time()
+            study.ensemble_run({'results dir': resdir,
+                                'results prefix': 'member',
+                                'first member': ens_first,
+                                'run length': win_length,
+                                'slf freq': out_freq_ana,
+                                'slf timelist': [win_shift]},
+                               xa,
+                               pert_mapper,
+                               fields,
+                               obs)
+            
+            if study.master:
+                print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
+            
+                study.Hx.summary('Analysis', shapes=True, minmax=True)
+                study.Hx.save(os.path.join(resdir,
+                                           'ana_obs_{:05d}_{:05d}.pkl'.format(ens_first,
+                                                                              ens_first + ens_size - 1)))
+                study.Hx.export(os.path.join(resdir,
+                                             'ana_obs_{:05d}_{:05d}.geojson'.format(ens_first,
+                                                                                    ens_first + ens_size - 1)))
+                ens_obs = study.Hx
+        else:
+            # Generate the Misfit for the analysis
+            ana_param = []
+            if study.master:
+                ana_param = xa.mean(axis=0)
+                for v in obs.vars:
+                    for t in obs[v]:
+                        obs[v][t]['flag'] = ens_obs[v][t]['flag']
+                            
+            study.single_run({'results dir': resdir,
+                              'run length': win_length,
+                              'slf freq': out_freq_ana,
+                              'slf timelist': [win_shift]},
+                             ana_param,
+                             pert_mapper,
+                             fields,
+                             obs)
+            if study.master:
+                study.Hx.summary('Analysis', shapes=True, minmax=True)
+                study.Hx.save(os.path.join(resdir,'analysis_obs.pkl'))
+                study.Hx.export(os.path.join(resdir,'analysis_obs.geojson'))
 
 ##############################################
 
