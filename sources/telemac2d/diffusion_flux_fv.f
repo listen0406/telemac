@@ -119,8 +119,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     EXPLICIT P1 FINITE ELEMENT (INRIA - FRESHKISS)
-!     **************************
+!     EXPLICIT P1 FINITE ELEMENT WITH MASS LUMPING
+!     ********************************************
 !
       IF(MVIS.EQ.1) THEN
 !
@@ -147,21 +147,28 @@
      &                     VARD(NUBO3)*DPY(3,JT)! GRAD_Y(U)|_Tk
 !
 !           COMPUTES THE DIFFUSION FLUX
-            HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
+            AUX = ((H%R(NUBO1) +H%R(NUBO2) )*
+     &             (VISC(NUBO1)+VISC(NUBO2))+
+     &             (H%R(NUBO2) +H%R(NUBO3) )*
+     &             (VISC(NUBO2)+VISC(NUBO3))+
+     &             (H%R(NUBO3) +H%R(NUBO1) )*
+     &             (VISC(NUBO3)+VISC(NUBO1)))*AIRJ/12.D0
+
             VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
-            AUX = VISCTT*AIRJ
+!            HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
+!            AUX = VISCTT*HTT*AIRJ
 !
-            CE(NUBO1) = CE(NUBO1) - TMPF(NUBO1)*AUX*HTT*
+            CE(NUBO1) = CE(NUBO1) - TMPF(NUBO1)*AUX*
      &                     (DJX*DPX(1,JT)+DJY*DPY(1,JT))
-            CE(NUBO2) = CE(NUBO2) - TMPF(NUBO2)*AUX*HTT*
+            CE(NUBO2) = CE(NUBO2) - TMPF(NUBO2)*AUX*
      &                     (DJX*DPX(2,JT)+DJY*DPY(2,JT))
-            CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*HTT*
+            CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*
      &                     (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
 !           FOR LIMITATION OF THE TIME STEP
-            SAUX(NUBO1) = SAUX(NUBO1) + AUX/AIRJ
-            SAUX(NUBO2) = SAUX(NUBO2) + AUX/AIRJ
-            SAUX(NUBO3) = SAUX(NUBO3) + AUX/AIRJ
+            SAUX(NUBO1) = SAUX(NUBO1) + VISCTT
+            SAUX(NUBO2) = SAUX(NUBO2) + VISCTT
+            SAUX(NUBO3) = SAUX(NUBO3) + VISCTT
           ENDIF
 !
         ENDDO

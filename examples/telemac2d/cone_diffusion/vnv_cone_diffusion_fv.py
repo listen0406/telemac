@@ -19,7 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         self.tags = ['telemac2d', 'fv']
         self.final_time = 10.
         self.nu = 0.1
-        self.mesh_type = 1 #default = 2
+        self.mesh_type = 2 #default = 2
 
         if self.mesh_type==1:
             self.geo_file = "geo_cone_unstruct.slf"
