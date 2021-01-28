@@ -1291,8 +1291,7 @@ files: declarations_tomawac.f
   speini.f
   user_limwac.f
   limwac.f
-  moudiss1.f
-  moudiss2.f
+  moudiss.f
   conwac.f
   filt_sa.f
   rpi_intr.f

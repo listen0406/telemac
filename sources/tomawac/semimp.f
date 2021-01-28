@@ -14,26 +14,6 @@
 !brief    SOLVES THE INTEGRATION STEP OF THE SOURCE TERMS USING
 !+                A SCHEME WITH VARIABLE DEGREE OF IMPLICITATION.
 !
-!history  M. BENOIT
-!+        26/03/95
-!+        V1P0
-!+   CREATED
-!
-!history  M. BENOIT
-!+        07/11/96
-!+        V1P2
-!+   MODIFIED
-!
-!history
-!+        25/08/2000
-!+        V5P0
-!+   MODIFIED
-!
-!history  JMH
-!+        16/12/2008
-!+        V5P9
-!+   BETA HAS BEEN ADDED TO THE LIST OF ARGUMENTS AND
-!
 !history  N.DURAND (HRW), S.E.BOURBAN (HRW)
 !+        13/07/2010
 !+        V6P0

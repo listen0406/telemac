@@ -541,12 +541,9 @@
      &                 NPOIN2, XK, NDIRE, F, NF)
                   IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS3'
                 ENDIF
-                IF(SMOUT.EQ.1) THEN
-                  CALL MOUDISS1( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
-     &                 NPOIN2, XK, NDIRE, F, NF)
-                ELSEIF(SMOUT.EQ.2)THEN
-                  CALL MOUDISS2( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
-     &                 NPOIN2, XK, NDIRE, F, NF, T1, T2)
+                IF((SMOUT.EQ.1).OR.SMOUT.EQ.2) THEN
+                  CALL MOUDISS( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                  NPOIN2, XK, NDIRE, F, NF)
                 ENDIF
               ENDIF
 

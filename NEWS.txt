@@ -1,5 +1,13 @@
 Trunk
 ===========================
+
+GAIA: fix bug arising in cases where TELEMAC-3D is coupled with GAIA for
+bedload and other tracers are activated in TELEMAC-3D
+
+WAQTEL: fix bug reading of COEFFICIENTS OF AERATION FORMULA (THERMIC module)
+
+TOMAWAC: A new output is able, the white capping rate through the keyword BETAWC
+
 PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
