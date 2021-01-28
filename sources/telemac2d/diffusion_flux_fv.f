@@ -85,7 +85,7 @@
       LOGICAL, PARAMETER :: BNDSTR = .TRUE. 
 !
 !     NEUMANN BND CONDITION AT DRY/WET INTERFACES
-      LOGICAL, PARAMETER :: DRYNEU = .FALSE.
+      LOGICAL, PARAMETER :: DRYNEU = .TRUE.
 !
 !-----------------------------------------------------------------------
 !
