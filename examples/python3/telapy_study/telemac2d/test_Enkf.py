@@ -48,6 +48,7 @@ def main():
 
     # Perturbation law ('Uniform' or 'Normal')
     ens_sampling_law = 'Uniform'
+    draw_perturbations = True
 
     # Obs rejection threshold in multiples of obs rms
     #     set to None for deactivating quality control
@@ -199,7 +200,7 @@ def main():
     # ------------------------------------------------
     # Current window
     # --------------
-    curr_win = 1
+    curr_win = 0
 
     if configuration == 'Garonne_1981_flood':
         base_date = datetime.datetime(1981,12,12,0,0,0)
@@ -246,24 +247,33 @@ def main():
             if configuration == 'Channel':
                 true_param = np.array([35.])
             true_param = true_param[pert_config.map_switch['Ks']]
-            if debug_EnKF:
-                print ('true_param', true_param)
-            # Create the perturbation set for the ensemble run
-            nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
-            if configuration == 'Garonne_1981_flood':
-                dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
-                mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
-            if configuration == 'Channel':
-                dists_U = np.array([(23.589, 37.589)])
-                mean_sigma_N = np.array([(30.589, 5.0)])
-            if ens_sampling_law == 'Uniform':
-                min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
-                max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
-                ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
-            if ens_sampling_law == 'Normal':
-                loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
-                sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
-                ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+            if draw_perturbations:
+                if debug_EnKF:
+                    print ('true_param', true_param)
+                # Create the perturbation set for the ensemble run
+                nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
+                if configuration == 'Garonne_1981_flood':
+                    dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
+                    mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
+                if configuration == 'Channel':
+                    dists_U = np.array([(23.589, 37.589)])
+                    mean_sigma_N = np.array([(30.589, 5.0)])
+                if ens_sampling_law == 'Uniform':
+                    min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
+                    max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
+                    ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
+                if ens_sampling_law == 'Normal':
+                    loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
+                    sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
+                    ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+            else:
+                if configuration == 'Garonne_1981_flood':
+                    xb = np.array([17, 45, 38,40],dtype=np.float64)
+                    in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
+                if configuration == 'Channel':
+                    xb = np.array([30.589],dtype=np.float64)
+                    in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))                
+                ens_pert = xb + np.load(in_pert_file)
             if debug_EnKF:
                 print ('ens_pert=', ens_pert)
             # Validate the pertubation
@@ -340,21 +350,17 @@ def main():
         
         if study.master:
             print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-        
+            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
             study.Hx.summary('Ensemble obs', shapes=False)
-            study.Hx.save(os.path.join(resdir,
-                                       'bkg_ens_{:05d}_{:05d}.pkl'.format(ens_first,
-                                                                          ens_first + ens_size - 1)))
-            study.Hx.export(os.path.join(resdir,
-                                         'bkg_ens_{:05d}_{:05d}.geojson'.format(ens_first,
-                                                                                ens_first + ens_size - 1)))
+            study.Hx.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+            study.Hx.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
             ens_obs = study.Hx
     else:
         # Load a previously computed ensemble
         if master_proc:
             resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
-            ens_obs = EnsObs.load(os.path.join(resdir,
-                        'bkg_ens_{:05d}_{:05d}.pkl'.format(ens_first,ens_first + ens_size - 1)))
+            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+            ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
         else:
             ens_obs = {}
 
@@ -439,6 +445,15 @@ def main():
 
     if run_analysis:
         resdir = os.path.join('res_'+configuration,'ana_'+tstamp)
+        ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        if study.master:
+            if not os.path.exists(resdir):
+                os.makedirs(resdir)
+            np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
+            np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
+            np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
+            np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
+        
         if ensemble_analysis:
             if not study.master:
                 xa = []
@@ -457,14 +472,10 @@ def main():
             
             if study.master:
                 print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-            
+                ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
-                study.Hx.save(os.path.join(resdir,
-                                           'ana_obs_{:05d}_{:05d}.pkl'.format(ens_first,
-                                                                              ens_first + ens_size - 1)))
-                study.Hx.export(os.path.join(resdir,
-                                             'ana_obs_{:05d}_{:05d}.geojson'.format(ens_first,
-                                                                                    ens_first + ens_size - 1)))
+                study.Hx.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+                study.Hx.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
                 ens_obs = study.Hx
         else:
             # Generate the Misfit for the analysis
