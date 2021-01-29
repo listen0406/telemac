@@ -66,7 +66,7 @@ class Telemac2DStudy(object):
                              [default 'libuser_fortran.so' in current directory]
         - 'workdir prefix' : prefix for the working space of each member.
                              Actual working space name is completed by the member rank.
-                             [default 'study_wkdir' giving study_wkdir_000 study_wkdir_001 etc]
+                             [default 't2d_wkdir' giving t2d_wkdir_00000 t2d_wkdir_00001 etc]
         """
         # LOGGING
         self.log_lvl = log_lvl.upper()
@@ -88,7 +88,7 @@ class Telemac2DStudy(object):
         self.t2d_tune = None
         self.t2d_user = None
         self.t2d_libu = 'libuser_fortran.so'
-        self.t2d_wdir = 'study_wkdir'
+        self.t2d_wdir = 't2d_wkdir'
         # Make sure all the processes get the settings
         settings_dict = comm.bcast(settings_dict, root=0)
         # Import from dictionary and check
@@ -128,8 +128,9 @@ class Telemac2DStudy(object):
         # Workspace creation (one per simultaneous instance)
         self.t2d_wksp = os.path.realpath(self.t2d_wdir + '_' + str(self.t2d_inst).zfill(5))
         if self.t2d_mast:
-            if not os.path.exists(self.t2d_wksp):
-                os.makedirs(self.t2d_wksp)
+            if os.path.exists(self.t2d_wksp):
+                shutil.rmtree(self.t2d_wksp)
+            os.makedirs(self.t2d_wksp)
         # All the processors enter at once in the private work directory
         self.wcomm.Barrier()
         os.chdir(self.t2d_wksp)
@@ -303,7 +304,14 @@ class Telemac2DStudy(object):
                           [default 'results']
         - 'results prefix' : prefix of the directory for the results of each member
                              Actual directory name is completed by the member rank.
-                             [default is empty using just the rank (zero padded on 3 digits)]
+                             [default is empty using just the rank (zero padded on 5 digits)]
+        - 'restart dir' : path of the restart selafin files. If missing or set to None
+                          the .cas file setting is respected. 
+                          [default None i.e. use .cas settings]
+        - 'single restart' : If True, a single restart file is taken in 'results dir' for all 
+                             members. If False, the actual directory is completed with a member 
+                             subdirectory as for the results.
+                             [default False i.e. one restart subdirectory per member]
         - 'first member' : global numbering of the first member in this run counting from 0
                            [default 0]
         - 'restart time' : timestamp in sec. of the restart record in the restart file
@@ -398,12 +406,20 @@ class Telemac2DStudy(object):
         # Settings
         self.t2d_resp = None
         self.t2d_resd = 'results'
+        self.t2d_inpd = None
+        self.t2d_sglin = self.sgl_run
         self.settings = self.wcomm.bcast(settings, root=0)
         if 'results prefix' in self.settings:
             self.t2d_resp = self.settings['results prefix']
         if 'results dir' in self.settings:
             self.t2d_resd = self.settings['results dir']
+        if 'restart dir' in self.settings:
+            self.t2d_inpd = self.settings['restart dir']
+        if 'single restart' in self.settings:
+            self.t2d_sglin = self.settings['single restart']
         self.t2d_resd = os.path.realpath(self.t2d_resd)
+        if self.t2d_inpd:
+            self.t2d_inpd = os.path.realpath(self.t2d_inpd)
 
         # Fields of interest
         self.has_fields = False
@@ -533,9 +549,9 @@ class Telemac2DStudy(object):
                 # Creation of the result directory
                 if not self.sgl_run:
                     self.pidx = self.pidxsp[batch]
-                    resdir = self.t2d_resp + '_' + str(self.pidx[self.t2d_inst] + self.idx_ori).zfill(5) \
-                        if self.t2d_resp is not None \
-                        else str(self.pidx[self.t2d_inst] + self.idx_ori).zfill(5)
+                    resdir = str(self.pidx[self.t2d_inst] + self.idx_ori).zfill(5)
+                    if self.t2d_resp is not None:
+                        resdir = self.t2d_resp + '_' + resdir
                     self.t2d_ress = os.path.realpath(os.path.join(self.t2d_resd, resdir))
                 else:
                     self.t2d_ress = os.path.realpath(self.t2d_resd)
@@ -590,7 +606,7 @@ class Telemac2DStudy(object):
                    obs=None):
         """
         Perform a single run with application of an increment or pert
-        @param settings    (dict) settings dictionary
+        @param settings    (dict) settings dictionary (cf. comments of ensemble_run)
         @param pert        (list) single perturbation. It is a list only first el. used
         @param pert_mapper (func) mapper for applying the perturbations
         @param fields      (dict) fields of interest at given times and settings for plots
@@ -612,7 +628,7 @@ class Telemac2DStudy(object):
                         obs=None):
         """
         Perform a single run without perturbations
-        @param settings (dict) settings dictionary
+        @param settings (dict) settings dictionary (cf. comments of ensemble_run)
         @param fields   (dict) fields of interest at given times and settings for plots
         @param obs      (dict) location of the observations
         """
@@ -622,10 +638,16 @@ class Telemac2DStudy(object):
         # Settings
         self.sgl_run = True
         self.t2d_resd = '.'
+        self.t2d_inpd = None
+        self.t2d_sglin = True
         self.settings = self.wcomm.bcast(settings, root=0)
         if 'results dir' in self.settings:
             self.t2d_resd = self.settings['results dir']
+        if 'restart dir' in self.settings:
+            self.t2d_inpd = self.settings['restart dir']
         self.t2d_resd = os.path.realpath(self.t2d_resd)
+        if self.t2d_inpd:
+            self.t2d_inpd = os.path.realpath(self.t2d_inpd)
         self.ens_size = 1
         self.pert_mapper = None
 
@@ -755,6 +777,20 @@ class Telemac2DStudy(object):
 
         # TELEMAC SET UP
         os.chdir(self.t2d_wksp)
+        # Restart management
+        if self.t2d_inpd:
+            if self.t2d_sglin:
+                self.t2d_inps = os.path.realpath(self.t2d_inpd)
+            else:
+                inpdir = str(self.pidx[self.t2d_inst] + self.idx_ori).zfill(5)
+                if self.t2d_resp is not None:
+                    inpdir = self.t2d_resp + '_' + inpdir
+                self.t2d_inps = os.path.realpath(os.path.join(self.t2d_inpd, inpdir))
+            inpfile = os.path.join(self.t2d_inps,self.t2d_resf)
+            if self.t2d_mast:
+                os.remove('T2DPRE')
+                os.symlink(inpfile, 'T2DPRE')
+                
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
                              recompile=False, log_lvl=self.log_lvl, stdout=0)
         self.t2d.set_case()

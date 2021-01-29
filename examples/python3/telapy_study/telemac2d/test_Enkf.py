@@ -34,10 +34,13 @@ def main():
     if configuration == 'Garonne_1981_flood':
         ens_size = 10
     if configuration == 'Channel':
-        ens_size = 48
+        ens_size = 24
 
     # First position in the perturbation data base
     ens_first = 0
+
+    # Nature run for synthetic obs generation
+    generate_synthetic_obs = True
 
     # Run the ensemble or read the results from file
     run_ensemble = True
@@ -63,11 +66,21 @@ def main():
     # Debug mode
     debug_EnKF = False
 
-    # Windows length
+    # ------------------------------------------------
+    # Cycling
+    # --------------
     if configuration == 'Garonne_1981_flood':
-        win_length = 43200.
+        exp_ref_date = datetime.datetime(1981,12,12,0,0,0)
+        base_ref_date = datetime.datetime(1981,12,13,0,0,0)
     if configuration == 'Channel':
-        win_length = 7200.
+        exp_ref_date = datetime.datetime(2021,1,6,0,0,0)
+        base_ref_date = datetime.datetime(2021,1,7,0,0,0)
+
+    # Assim windows length
+    if configuration == 'Garonne_1981_flood':
+        win_assim_length = 43200.
+    if configuration == 'Channel':
+        win_assim_length = 7200.
 
     # Spinup length for state/params balance (no assimilation during spinup)
     if configuration == 'Garonne_1981_flood':
@@ -75,9 +88,17 @@ def main():
     if configuration == 'Channel':
         win_spinup_length = 1800.
 
-    # Windows shift
-    win_shift = win_length - win_spinup_length
+    # Total window length
+    win_length = win_spinup_length + win_assim_length
+        
+    # Hardcoded iterator for cycling. Should come from a driver
+    curr_win = 0
+    ini_win = curr_win == 0
 
+    base_date = base_ref_date + datetime.timedelta(seconds=curr_win*win_assim_length)
+    base_time = (base_date - exp_ref_date).total_seconds()
+    restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
+    restart_time = (restart_date - exp_ref_date).total_seconds()
 
     # ------------------------------------------------
     # Model
@@ -93,14 +114,14 @@ def main():
                         'mpi procs': 6,
                         'res file': 'sortie_gar.slf',
                         'user procedure': model_tuning,
-                        'workdir prefix': os.path.join('workspace', 'test_study_ens')}
+                        'workdir prefix': os.path.join('workspace', 'Garonne_Enkf')}
             out_freq_ana  = 900.
         if configuration == 'Channel':
             settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
                         'mpi procs': 2,
                         'res file': 'sortie_2dr.slf',
                         'user procedure': model_tuning,
-                        'workdir prefix': os.path.join('workspace', 'test_study_2dr')}
+                        'workdir prefix': os.path.join('workspace', 'Channel_Enkf')}
             out_freq_ana  = 900.
             
     # ------------------------------------------------
@@ -125,8 +146,6 @@ def main():
     # ------------
 
     if run_ensemble or run_analysis:
-        generate_synthetic_obs = True
-        
         assim_insitu       = True
         assim_SWOT_Nodes   = True
         assim_SWOT_Reaches = True
@@ -162,7 +181,6 @@ def main():
                            "Meilhan sur Garonne Lit Min",
                            "La Reole"],  
                    'flag':['valid','valid','assim','assim','valid','assim']}
-            time_ori = datetime.datetime(1981,12,12,0,0,0).isoformat()
         if configuration == 'Channel':
             pos = {'pos':[( 500. , 50. ),
                           (1500. , 50. ),   
@@ -170,7 +188,6 @@ def main():
                           (3500. , 50. ),   
                           (4500. , 50. )],
                    'flag':['valid','assim','valid','assim','valid']}
-            time_ori = 'model'
         if assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
             obs = EnsObs({'H': {},
                           'Z': {}})
@@ -180,41 +197,35 @@ def main():
             obs = EnsObs({'Z': {}})
         
         # Time reference
-        obs['Properties']={'time origin': time_ori}
+        obs['Properties']={'time origin': exp_ref_date.isoformat()}
         if assim_insitu:
             #AP NOTICE that rather than building the observation by entering in the
             #AP dictionary only the ones in the window and after the spinup
             #AP one could keep a generic full observation database but tell
             #AP a t2d run not to load observations in the spinup time.
-            t = obs_first_time
-            while t <= win_length:
+            t = base_time
+            while t <= base_time + win_assim_length:
                 obs['H'][t] = copy.deepcopy(pos)
                 t += obs_freq
         
         if configuration == 'Garonne_1981_flood':
             if assim_SWOT_Nodes:
-                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_990000.pkl')))
+                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_1076400.pkl')))
             if assim_SWOT_Reaches:
-                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_990000.pkl')))
+                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_1076400.pkl')))
 
-    # ------------------------------------------------
-    # Current window
-    # --------------
-    curr_win = 0
-
-    if configuration == 'Garonne_1981_flood':
-        base_date = datetime.datetime(1981,12,12,0,0,0)
-    if configuration == 'Channel':
-        base_date = datetime.datetime(2021,1,6,0,0,0)
-    base_date += datetime.timedelta(seconds=curr_win*win_length)
-    
     # ================================================================================== #
 
     tstamp = base_date.isoformat()
     if win_spinup_length > 0:
         tstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
-    tstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_length))
-
+    tstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
+    if not ini_win:
+        prevtstamp = (base_date-datetime.timedelta(seconds=win_assim_length)).isoformat()
+        if win_spinup_length > 0:
+            prevtstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
+        prevtstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
+    
     if run_ensemble or run_analysis:
         # Study instance
         log_lvl = 'INFO'
@@ -241,15 +252,16 @@ def main():
         ens_pert = []  # Prepared empty on other processors (could be set to None)
         true_param = []  # Prepared empty on other processors (could be set to None)
         if study.master:
-            # Choose the "True parameters" for the nature run
-            if configuration == 'Garonne_1981_flood':
-                true_param = np.array([18., 48., 41., 43.])
-            if configuration == 'Channel':
-                true_param = np.array([35.])
-            true_param = true_param[pert_config.map_switch['Ks']]
-            if draw_perturbations:
+            if generate_synthetic_obs:
+                # Choose the "True parameters" for the nature run
+                if configuration == 'Garonne_1981_flood':
+                    true_param = np.array([18., 48., 41., 43.])
+                if configuration == 'Channel':
+                    true_param = np.array([35.])
+                true_param = true_param[pert_config.map_switch['Ks']]
                 if debug_EnKF:
                     print ('true_param', true_param)
+            if draw_perturbations:
                 # Create the perturbation set for the ensemble run
                 nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
                 if configuration == 'Garonne_1981_flood':
@@ -268,12 +280,12 @@ def main():
                     ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
             else:
                 if configuration == 'Garonne_1981_flood':
-                    xb = np.array([17, 45, 38,40],dtype=np.float64)
+                    xb = np.array([17, 45, 38, 40],dtype=np.float64)
                     in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
                 if configuration == 'Channel':
                     xb = np.array([30.589],dtype=np.float64)
                     in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))                
-                ens_pert = xb + np.load(in_pert_file)
+                ens_pert = xb + np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
             if debug_EnKF:
                 print ('ens_pert=', ens_pert)
             # Validate the pertubation
@@ -295,9 +307,15 @@ def main():
                 
         # Nature run
         resdir = os.path.join('res_'+configuration,'tru_'+tstamp)
+        if ini_win:
+            inpdir = None
+        else:
+            inpdir = os.path.join('res_'+configuration,'tru_'+prevtstamp)
         if study.master:
             startti = time.time()
-        study.single_run({'results dir': resdir,
+        study.single_run({'restart time': restart_time,
+                          'restart dir': inpdir,
+                          'results dir': resdir,
                           'run length': win_length,
                           'slf freq': obs_freq},
                          true_param,
@@ -334,13 +352,20 @@ def main():
     if run_ensemble:
         # Ensemble run with a list of perturbations
         resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
+        if ini_win:
+            inpdir = None
+        else:
+            inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
         if study.master:
             startti = time.time()
-        study.ensemble_run({'results dir': resdir,
+        study.ensemble_run({'restart time': restart_time,
+                            'restart dir': inpdir,
+                            'single restart': not ensemble_analysis,
+                            'results dir': resdir,
                             'results prefix': 'member',
                             'first member': ens_first,
                             'run length': win_length,
-                            'slf timelist': [win_shift],
+                            'slf timelist': [win_assim_length],
                             'slf final': False,
                             'png plots': False},
                            ens_pert,
@@ -361,6 +386,11 @@ def main():
             resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
             ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
             ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+            if run_analysis:
+                for v in ens_obs.vars:
+                    for t in ens_obs[v]:
+                        obs[v][t]['val'] = ens_obs[v][t]['val']
+                        obs[v][t]['std'] = ens_obs[v][t]['std']
         else:
             ens_obs = {}
 
@@ -438,7 +468,7 @@ def main():
 
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
-        if run_ensemble:
+        if run_ensemble and generate_synthetic_obs:
             print('True parameters\n', true_param)
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
@@ -446,6 +476,10 @@ def main():
     if run_analysis:
         resdir = os.path.join('res_'+configuration,'ana_'+tstamp)
         ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        if ini_win:
+            inpdir = None
+        else:
+            inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
         if study.master:
             if not os.path.exists(resdir):
                 os.makedirs(resdir)
@@ -453,23 +487,27 @@ def main():
             np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
             np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
             np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
+            for v in obs.vars:
+                for t in obs[v]:
+                    obs[v][t]['flag'] = ens_obs[v][t]['flag']
         
         if ensemble_analysis:
             if not study.master:
                 xa = []
             if study.master:
                 startti = time.time()
-            study.ensemble_run({'results dir': resdir,
+            study.ensemble_run({'restart time': restart_time,
+                                'restart dir': inpdir,
+                                'results dir': resdir,
                                 'results prefix': 'member',
                                 'first member': ens_first,
                                 'run length': win_length,
                                 'slf freq': out_freq_ana,
-                                'slf timelist': [win_shift]},
+                                'slf timelist': [win_assim_length]},
                                xa,
                                pert_mapper,
                                fields,
                                obs)
-            
             if study.master:
                 print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
                 ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
@@ -478,18 +516,15 @@ def main():
                 study.Hx.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
                 ens_obs = study.Hx
         else:
-            # Generate the Misfit for the analysis
             ana_param = []
             if study.master:
                 ana_param = xa.mean(axis=0)
-                for v in obs.vars:
-                    for t in obs[v]:
-                        obs[v][t]['flag'] = ens_obs[v][t]['flag']
-                            
-            study.single_run({'results dir': resdir,
+            study.single_run({'restart time': restart_time,
+                              'restart dir': inpdir,
+                              'results dir': resdir,
                               'run length': win_length,
                               'slf freq': out_freq_ana,
-                              'slf timelist': [win_shift]},
+                              'slf timelist': [win_assim_length]},
                              ana_param,
                              pert_mapper,
                              fields,
