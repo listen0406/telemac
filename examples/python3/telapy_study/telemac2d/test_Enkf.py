@@ -24,6 +24,9 @@ def main():
     configuration = 'Garonne_1981_flood'
     #configuration = 'Channel'
     
+    # Hardcoded iterator for cycling. Should come from a driver
+    curr_win = 0
+    
     # ================================================================================== #
     # USER SETTINGS
     # ------------------------------------------------
@@ -49,9 +52,16 @@ def main():
     run_analysis = True
     ensemble_analysis = False
 
+    # Fraction of analysis variance to be used in new perturbations (in [0.,1.])
+    xa_anom_wgt = 0.3
+    
     # Perturbation law ('Uniform' or 'Normal')
     ens_sampling_law = 'Uniform'
     draw_perturbations = True
+    if configuration == 'Garonne_1981_flood' and ens_size not in [4,10,24,48]:
+        draw_perturbations = True
+    if configuration == 'Garonne_1981_flood' and ens_size not in [12,24,48,96]:
+        draw_perturbations = True
 
     # Obs rejection threshold in multiples of obs rms
     #     set to None for deactivating quality control
@@ -90,11 +100,9 @@ def main():
 
     # Total window length
     win_length = win_spinup_length + win_assim_length
-        
-    # Hardcoded iterator for cycling. Should come from a driver
-    curr_win = 0
-    ini_win = curr_win == 0
 
+    # Time references for cycling
+    ini_win = curr_win == 0
     base_date = base_ref_date + datetime.timedelta(seconds=curr_win*win_assim_length)
     base_time = (base_date - exp_ref_date).total_seconds()
     restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
@@ -250,26 +258,31 @@ def main():
     if run_ensemble:
         # Generate sample perturbations only on master
         ens_pert = []  # Prepared empty on other processors (could be set to None)
-        true_param = []  # Prepared empty on other processors (could be set to None)
         if study.master:
-            if generate_synthetic_obs:
-                # Choose the "True parameters" for the nature run
+            if curr_win == 0:
+                xa_anom_wgt = 0.
                 if configuration == 'Garonne_1981_flood':
-                    true_param = np.array([18., 48., 41., 43.])
+                    xb = np.array([17, 45, 38, 40],dtype=np.float64)
+                    xa_anom = np.array([0, 0, 0, 0],dtype=np.float64)
                 if configuration == 'Channel':
-                    true_param = np.array([35.])
-                true_param = true_param[pert_config.map_switch['Ks']]
-                if debug_EnKF:
-                    print ('true_param', true_param)
+                    xb = np.array([30.589],dtype=np.float64)
+                    xa_anom = np.array([0],dtype=np.float64)
+            else:
+                xa_anom_wgt = min(max(xa_anom_wgt,0.),1.)
+                inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+                ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+                xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
+                xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+                
             if draw_perturbations:
                 # Create the perturbation set for the ensemble run
                 nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
                 if configuration == 'Garonne_1981_flood':
-                    dists_U = np.array([(14, 20), (40, 50), (33, 43), (35,45)] )
-                    mean_sigma_N = np.array([(17, 3), (45, 5), (38, 5), (40, 5)])
+                    dists_U = np.array([(-3., 3.), (-5., 5.), (-5., 5.), (-5., 5.)] )
+                    mean_sigma_N = np.array([(0., 3.), (0, 5.), (0., 5.), (0., 5.)])
                 if configuration == 'Channel':
-                    dists_U = np.array([(23.589, 37.589)])
-                    mean_sigma_N = np.array([(30.589, 5.0)])
+                    dists_U = np.array([(-7., 7.)])
+                    mean_sigma_N = np.array([(0., 5.)])
                 if ens_sampling_law == 'Uniform':
                     min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
                     max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
@@ -285,7 +298,9 @@ def main():
                 if configuration == 'Channel':
                     xb = np.array([30.589],dtype=np.float64)
                     in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))                
-                ens_pert = xb + np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
+                    ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
+            # Add 0 centered anomalies to background state
+            ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
             if debug_EnKF:
                 print ('ens_pert=', ens_pert)
             # Validate the pertubation
@@ -296,6 +311,20 @@ def main():
                                 " STOP")
 
     if run_ensemble and generate_synthetic_obs:
+        true_param = []  # Prepared empty on other processors (could be set to None)
+        if study.master:
+            # Choose the "True parameters" for the nature run
+            if configuration == 'Garonne_1981_flood':
+                true_param_wins = [[18., 48., 41., 43.],
+                                   [16., 43., 39., 42.],
+                                   [20., 45., 42., 45.]]
+            if configuration == 'Channel':
+                true_param_wins = [[35.],[40.],[35.],[30.]]
+            true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
+                                  dtype=np.float64)
+            true_param = true_param[pert_config.map_switch['Ks']]
+            if debug_EnKF:
+                print ('true_param', true_param)
         # Generate the reference for observations (perfect case)
         # Remove previous values of yo and its rms
         for v in obs:
