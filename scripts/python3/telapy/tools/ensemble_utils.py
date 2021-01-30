@@ -108,6 +108,79 @@ class EnsDict(dict):
 
         return outd
 
+    def select_daterange(self, begin, end, set_time_origin=None):
+        """
+        Extract data on given time range
+        @param begin (datetime) begin of the extraction interval (included)
+        @param end   (datetime) end of the extraction interval (excluded)
+        @param set_time_origin (datetime) optional date reference in the resulting dictionary
+                                          it is mandatory if the input dict has no explicit origin
+        """
+        if not isinstance(begin,datetime.datetime) or not isinstance(end,datetime.datetime):
+            print("WARNING select_daterange: wrong format for begin or end date. No selection applied.")
+            return self
+        if set_time_origin:
+            if not isinstance(set_time_origin,datetime.datetime):
+                try:
+                    set_time_origin = datetime.datetime.fromisoformat(set_time_origin)
+                except ValueError:
+                    print("WARNING select_daterange: wrong format for set_time_origin date. No selection applied.")
+                    return self
+
+        if 'Properties' not in self:
+            print("WARNING select_daterange: no 'Properties' in input dict. No selection applied.")
+            return self
+            
+        if 'time origin' not in self['Properties']:
+            if not set_time_origin:
+                print("WARNING select_daterange: no time origin in input dict and no set_time_origin. No selection applied.")
+                return self
+            else:
+                tori = set_time_origin
+                tshift = 0
+        else:
+            if not isinstance(self['Properties']['time origin'],str):
+                if not set_time_origin:
+                    print("WARNING select_daterange: no explicit time origin in input dict and no set_time_origin. No selection applied.")
+                    return self
+                else:
+                    tori = set_time_origin
+                    tshift = self['Properties']['time origin']
+            else:
+                if '-' not in self['Properties']['time origin']:
+                    if not set_time_origin:
+                        print("WARNING select_daterange: no explicit time origin in input dict and no set_time_origin. No selection applied.")
+                        return self
+                    else:
+                        tori = set_time_origin
+                        tshift = 0
+                else:
+                    if not set_time_origin:
+                        try:
+                            tori = datetime.datetime.fromisoformat(self['Properties']['time origin'])
+                            tshift = 0
+                        except ValueError:
+                            raise ValueError('select_daterange error: wrong string for current time origin {}'.format(set_time_origin))
+                    else:
+                        try:
+                            oldtori = datetime.datetime.fromisoformat(self['Properties']['time origin'])
+                        except ValueError:
+                            raise ValueError('select_daterange error: wrong string for current time origin {}'.format(set_time_origin))
+                        tori = set_time_origin
+                        tshift = (tori - oldtori).total_seconds()
+            
+        outd = EnsDict({'Properties': self['Properties']})
+        outd['Properties']['time origin'] = tori.isoformat()
+        for v in self.var_list():
+            outd[v] = {}
+            for t in self[v]:
+                time = t - tshift
+                dt = tori+datetime.timedelta(seconds=time)
+                if dt >= begin and dt < end:
+                    outd[v][time] = self[v][t]
+
+        return outd
+
     def check_concat(self, dict):
         """
         Check if two dictionaries have the same layout so that they can be concatenated
@@ -448,6 +521,16 @@ class EnsFields(EnsDict):
         """
         return EnsFields(EnsDict.select(self, var, time))
 
+    def select_daterange(self, begin, end, set_time_origin=None):
+        """
+        Extract data on given time range from a fields of interest dict
+        @param begin (datetime) begin of the extraction interval (included)
+        @param end   (datetime) end of the extraction interval (excluded)
+        @param set_time_origin (datetime) optional date reference in the resulting dictionary
+                                          it is mandatory if the input dict has no explicit origin
+        """
+        return EnsFields(EnsDict.select_daterange(self, begin, end, set_time_origin))
+    
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -554,6 +637,16 @@ class EnsObs(EnsDict):
         """
         return EnsObs(EnsDict.select(self, var, time))
 
+    def select_daterange(self, begin, end, set_time_origin=None):
+        """
+        Extract data on given time range from an observations dict
+        @param begin (datetime) begin of the extraction interval (included)
+        @param end   (datetime) end of the extraction interval (excluded)
+        @param set_time_origin (datetime) optional date reference in the resulting dictionary
+                                          it is mandatory if the input dict has no explicit origin
+        """
+        return EnsObs(EnsDict.select_daterange(self, begin, end, set_time_origin))
+    
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -671,7 +764,7 @@ class EnsObs(EnsDict):
                                                              np.array(dict[v][td][f],
                                                                       dtype=self[v][t][f].dtype)))
                                 else:
-                                    self[v][t][f].extend(dict[v][td][f])                                
+                                    self[v][t][f].extend(dict[v][td][f])
                     else:
                         self[v][t] = dict[v][td]
             else:
