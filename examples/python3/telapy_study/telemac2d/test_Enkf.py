@@ -170,9 +170,6 @@ def main():
         # Observation frequency
         obs_freq = 900.
         
-        # First observed time
-        obs_first_time = win_spinup_length
-        
         # Observation network
         
         if configuration == 'Garonne_1981_flood':
@@ -197,30 +194,26 @@ def main():
                           (4500. , 50. )],
                    'flag':['valid','assim','valid','assim','valid']}
         if assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
-            obs = EnsObs({'H': {},
+            in_obs = EnsObs({'H': {},
                           'Z': {}})
         if assim_insitu and not (assim_SWOT_Nodes or assim_SWOT_Reaches):
-            obs = EnsObs({'H': {}})
+            in_obs = EnsObs({'H': {}})
         if not assim_insitu and (assim_SWOT_Nodes or assim_SWOT_Reaches):
-            obs = EnsObs({'Z': {}})
+            in_obs = EnsObs({'Z': {}})
         
         # Time reference
-        obs['Properties']={'time origin': exp_ref_date.isoformat()}
+        in_obs['Properties']={'time origin': exp_ref_date.isoformat()}
         if assim_insitu:
-            #AP NOTICE that rather than building the observation by entering in the
-            #AP dictionary only the ones in the window and after the spinup
-            #AP one could keep a generic full observation database but tell
-            #AP a t2d run not to load observations in the spinup time.
-            t = base_time
+            t = base_time - win_spinup_length
             while t <= base_time + win_assim_length:
-                obs['H'][t] = copy.deepcopy(pos)
+                in_obs['H'][t] = copy.deepcopy(pos)
                 t += obs_freq
         
         if configuration == 'Garonne_1981_flood':
             if assim_SWOT_Nodes:
-                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_1076400.pkl')))
+                in_obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Nodes_obs_1076400.pkl')))
             if assim_SWOT_Reaches:
-                obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_1076400.pkl')))
+                in_obs.join(EnsObs.load(os.path.join('Garonne_1981_flood','SWOT_Reaches_obs_1076400.pkl')))
 
     # ================================================================================== #
 
@@ -233,7 +226,19 @@ def main():
         if win_spinup_length > 0:
             prevtstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
         prevtstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
-    
+
+    # Select observations in window and deactivate assimilation in the spinup interval
+    obs = in_obs.select_daterange(begin = base_date-datetime.timedelta(seconds=win_spinup_length),
+                                  end = base_date,
+                                  set_time_origin = exp_ref_date)
+    for v in obs.vars:
+        for t in obs[v]:
+            obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
+
+    obs.join(in_obs.select_daterange(begin = base_date,
+                                     end = base_date+datetime.timedelta(seconds=win_assim_length),
+                                     set_time_origin = exp_ref_date))
+        
     if run_ensemble or run_analysis:
         # Study instance
         log_lvl = 'INFO'
@@ -315,9 +320,7 @@ def main():
         if study.master:
             # Choose the "True parameters" for the nature run
             if configuration == 'Garonne_1981_flood':
-                true_param_wins = [[18., 48., 41., 43.],
-                                   [16., 43., 39., 42.],
-                                   [20., 45., 42., 45.]]
+                true_param_wins = [[18., 48., 41., 43.]]
             if configuration == 'Channel':
                 true_param_wins = [[35.],[40.],[35.],[30.]]
             true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
