@@ -883,6 +883,8 @@ class Telemac2DStudy(object):
         # Initial field treatment
         if self.has_fields:
             self.store_field(self.at0, initial=True)
+        if self.has_obs and self.at0 in self.obs_srt:
+            self.apply_H(self.at0)
 
         # Main integration loop
         ntstp = self.t2d.get('MODEL.NTIMESTEPS')
