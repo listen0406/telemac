@@ -264,14 +264,13 @@ def main():
         # Generate sample perturbations only on master
         ens_pert = []  # Prepared empty on other processors (could be set to None)
         if study.master:
-            if curr_win == 0:
-                xa_anom_wgt = 0.
+            if ini_win:
                 if configuration == 'Garonne_1981_flood':
                     xb = np.array([17, 45, 38, 40],dtype=np.float64)
-                    xa_anom = np.array([0, 0, 0, 0],dtype=np.float64)
                 if configuration == 'Channel':
                     xb = np.array([30.589],dtype=np.float64)
-                    xa_anom = np.array([0],dtype=np.float64)
+                xa_anom_wgt = 0.
+                xa_anom = np.zeros(len(xb),dtype=np.float64)
             else:
                 xa_anom_wgt = min(max(xa_anom_wgt,0.),1.)
                 inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
@@ -296,14 +295,14 @@ def main():
                     loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
                     sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
                     ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+                # Recenter anomalies around 0
+                ens_pert = ens_pert - ens_pert.mean(0)
             else:
                 if configuration == 'Garonne_1981_flood':
-                    xb = np.array([17, 45, 38, 40],dtype=np.float64)
                     in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
                 if configuration == 'Channel':
-                    xb = np.array([30.589],dtype=np.float64)
-                    in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))                
-                    ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
+                    in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
+                ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
             # Add 0 centered anomalies to background state
             ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
             if debug_EnKF:
