@@ -19,6 +19,8 @@
 /
  GRAPHIC PRINTOUT PERIOD          = 360
  LISTING PRINTOUT PERIOD          = 360
+ HEAT BUDGET = NO
+ ICE COVER IMPACT ON HYDRODYNAMIC = YES
 /
 /----------------------------------------------------------------------
 /  ICE COVER PARAMETERS
@@ -30,8 +32,3 @@
 /
 /----------------------------------------------------------------------
 /
- PRESCRIBED FRAZIL CONCENTRATION VALUES  = 0.;0.
- INITIAL FRAZIL CONCENTRATION VALUES = 0.
- SCHEME FOR ADVECTION OF FRAZIL = 1
- COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.
- SCHEME OPTION FOR ADVECTION OF FRAZIL = 2

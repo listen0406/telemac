@@ -163,6 +163,7 @@
 !        ENDIF
 !        CALL OS( 'X=XY    ',X=DCOVX,Y=UNSV2D )
 !        CALL OS( 'X=XY    ',X=DCOVY,Y=UNSV2D )
+!
         IF(IFRIC.EQ.1) THEN ! ICE FRICTION ON THE TOTAL WATER DEPTH
 !
           CALL FRICTION_KHIONE(NPOIN,IFROT,GRAV,KARMAN,ICESTR,T1,H,U,V)
@@ -189,6 +190,7 @@
           ENDDO
 !
         ELSEIF(IFRIC.EQ.2) THEN!ICE AND BOTTOM FRICTION WITH RATIO(SHEN)
+!
 !         ONLY MANNING AND STRICKLER TAKEN INTO ACCOUNT
           IF((IFROT.NE.4.AND.IFROT.NE.3).OR.
      &       (KFROT.NE.4.AND.KFROT.NE.3)) THEN
@@ -197,6 +199,7 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+!
           DO I=1,NPOIN
 !           COMPUTE ICE MANNING
             IF(IFROT.EQ.3) THEN
@@ -234,27 +237,28 @@
 !
 !         COMPUTES DEPTH + EPS
 !
-          CALL OS( 'X=+(Y,C)', X=T3, Y=H, C=EPS )
           CALL OS( 'X=+(Y,C)', X=T4, Y=T4, C=EPS )
           CALL OS( 'X=+(Y,C)', X=T5, Y=T5, C=EPS )
 !
 !         COMPUTES FRICTION FORCES
 !
-          IF(T2%R(I).GT.EPS) THEN
-            SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
-            IF( H%R(I).LT.EPS ) SP_EAU =
-     &        MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
+          DO I=1,NPOIN
+            IF(T2%R(I).GT.EPS) THEN
+              SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
+              IF( H%R(I).LT.EPS ) SP_EAU =
+     &          MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
 !
-! ~~>       UPDATE SOURCE TERM WITH ICE COVER FRICTION
-            FU%R(I) = FU%R(I) - 0.5D0*T1%R(I)*SP_EAU*U%R(I) / T4%R(I)
-            FV%R(I) = FV%R(I) - 0.5D0*T1%R(I)*SP_EAU*V%R(I) / T4%R(I)
-! ~~>       UPDATE SOURCE TERM WITH BOTTOM FRICTION
-            FU%R(I) = FU%R(I) - 0.5D0*T6%R(I)*SP_EAU*U%R(I) / T5%R(I)
-            FV%R(I) = FV%R(I) - 0.5D0*T6%R(I)*SP_EAU*V%R(I) / T5%R(I)
-! ~~>       UPDATE COEFFICIENT WITH BOTTOM FRICTION CORRECTION
-            CF%R(I) = 0.D0
+! ~~>         UPDATE SOURCE TERM WITH ICE COVER FRICTION
+              FU%R(I) = FU%R(I) - 0.5D0*T1%R(I)*SP_EAU*U%R(I) / T4%R(I)
+              FV%R(I) = FV%R(I) - 0.5D0*T1%R(I)*SP_EAU*V%R(I) / T4%R(I)
+! ~~>         UPDATE SOURCE TERM WITH BOTTOM FRICTION
+              FU%R(I) = FU%R(I) - 0.5D0*T6%R(I)*SP_EAU*U%R(I) / T5%R(I)
+              FV%R(I) = FV%R(I) - 0.5D0*T6%R(I)*SP_EAU*V%R(I) / T5%R(I)
+! ~~>         UPDATE COEFFICIENT WITH BOTTOM FRICTION CORRECTION
+              CF%R(I) = 0.D0
 !
-          ENDIF
+            ENDIF
+          ENDDO
         ENDIF
 !
 ! ~~>     SEEPAGE (TODO)

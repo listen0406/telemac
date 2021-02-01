@@ -69,7 +69,7 @@ LAW OF BOTTOM FRICTION  = 4
 FRICTION COEFFICIENT    = 0.025
 /
 TURBULENCE MODEL        = 1
-VELOCITY DIFFUSIVITY    = 1.
+VELOCITY DIFFUSIVITY    = 1.E-2
 / OPTION FOR THE DIFFUSION OF VELOCITIES = 2
 /
 /----------------------------------------------------------------------

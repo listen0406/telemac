@@ -27,9 +27,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        # TODO: debug parallel cases
-        # TODO: debug partially ice covered test cases
-
         #----------------------------------------------------------------------
         # cas 1: totally covered channel
         cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
@@ -37,8 +34,21 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('KHIONE STEERING FILE', 'ice_cover_v01.cas')
         self.add_study('vnv1_seq', 'telemac2d', 't2d_cover.cas', cas)
         # cas 1 parallel
-        #cas.set('PARALLEL PROCESSORS', 4)
-        #self.add_study('vnv1_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv1_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
+        #----------------------------------------------------------------------
+        # cas 1: totally covered channel
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cask = TelemacCas('ice_cover_v01.cas', get_dico('khione'))
+        cask.set('MODEL FOR UNDER COVER FRICTION',2)
+        cask.write('ice_tmp.cas')
+        cas.set('RESULTS FILE', 'r2d_hydro_v01.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_tmp.cas')
+        self.add_study('vnv1_2_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 1 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv1_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
 
         #----------------------------------------------------------------------
@@ -47,9 +57,22 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('RESULTS FILE', 'r2d_hydro_v02.slf')
         cas.set('KHIONE STEERING FILE', 'ice_cover_v02.cas')
         self.add_study('vnv2_seq', 'telemac2d', 't2d_cover.cas', cas)
-        # cas 1 parallel
-        #cas.set('PARALLEL PROCESSORS', 4)
-        #self.add_study('vnv_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        # cas 2 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
+        #----------------------------------------------------------------------
+        # cas 2: partially covered channel (downstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cask = TelemacCas('ice_cover_v02.cas', get_dico('khione'))
+        cask.set('MODEL FOR UNDER COVER FRICTION',2)
+        cask.write('ice_tmp.cas')
+        cas.set('RESULTS FILE', 'r2d_hydro_v02.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_tmp.cas')
+        self.add_study('vnv2_2_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 2 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv2_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
 
         #----------------------------------------------------------------------
@@ -59,9 +82,22 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('KHIONE STEERING FILE', 'ice_cover_v03.cas')
         cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
         self.add_study('vnv3_seq', 'telemac2d', 't2d_cover.cas', cas)
-        # cas 1 parallel
-        #cas.set('PARALLEL PROCESSORS', 4)
-        #self.add_study('vnv_3_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        # cas 3 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv3_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
+        #----------------------------------------------------------------------
+        # cas 3: partially covered channel (upstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cask = TelemacCas('ice_cover_v03.cas', get_dico('khione'))
+        cask.set('MODEL FOR UNDER COVER FRICTION',2)
+        cask.write('ice_tmp.cas')
+        cas.set('RESULTS FILE', 'r2d_hydro_v03.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_tmp.cas')
+        self.add_study('vnv3_2_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 3 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv3_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
 
         #----------------------------------------------------------------------
@@ -72,11 +108,23 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('INITIAL DEPTH', 2.6265)
         cas.set('PRESCRIBED ELEVATIONS', [6.6265, 0.0])
         self.add_study('vnv4_seq', 'telemac2d', 't2d_cover.cas', cas)
-        # cas 1 parallel
-        #cas.set('PARALLEL PROCESSORS', 4)
-        #self.add_study('vnv_4_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        # cas 4 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv4_par', 'telemac2d', 't2d_cover.cas', cas=cas)
         del cas
-
+        #----------------------------------------------------------------------
+        # cas 4: partially covered channel with icejam (upstream)
+        cas = TelemacCas('t2d_cover.cas', get_dico('telemac2d'))
+        cask = TelemacCas('ice_cover_v04.cas', get_dico('khione'))
+        cask.set('MODEL FOR UNDER COVER FRICTION',2)
+        cask.write('ice_tmp.cas')
+        cas.set('RESULTS FILE', 'r2d_hydro_v04.slf')
+        cas.set('KHIONE STEERING FILE', 'ice_tmp.cas')
+        self.add_study('vnv4_2_seq', 'telemac2d', 't2d_cover.cas', cas)
+        # cas 4 parallel
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv4_2_par', 'telemac2d', 't2d_cover.cas', cas=cas)
+        del cas
 
     def _check_results(self):
         """
@@ -85,10 +133,178 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv1_seq:T2DRES',
                             'f2d_hydro_v01.slf',
-                            eps=[])
+                            eps=[1.e-6])
         self.check_epsilons('vnv1_seq:ICERES',
                             'fce_cover_v01.slf',
-                            eps=[])
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_par:T2DRES',
+                            'f2d_hydro_v01.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv1_par:ICERES',
+                            'fce_cover_v01.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_seq:T2DRES',
+                            'vnv1_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv1_seq:ICERES',
+                            'vnv1_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_2_seq:T2DRES',
+                            'f2d_hydro_v01_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv1_2_seq:ICERES',
+                            'fce_cover_v01_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_2_par:T2DRES',
+                            'f2d_hydro_v01_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv1_2_par:ICERES',
+                            'fce_cover_v01_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv1_2_seq:T2DRES',
+                            'vnv1_2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv1_2_seq:ICERES',
+                            'vnv1_2_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_seq:T2DRES',
+                            'f2d_hydro_v02.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_seq:ICERES',
+                            'fce_cover_v02.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_par:T2DRES',
+                            'f2d_hydro_v02.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_par:ICERES',
+                            'fce_cover_v02.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_seq:T2DRES',
+                            'vnv2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_seq:ICERES',
+                            'vnv2_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_2_seq:T2DRES',
+                            'f2d_hydro_v02_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_2_seq:ICERES',
+                            'fce_cover_v02_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_2_par:T2DRES',
+                            'f2d_hydro_v02_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_2_par:ICERES',
+                            'fce_cover_v02_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv2_2_seq:T2DRES',
+                            'vnv2_2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv2_2_seq:ICERES',
+                            'vnv2_2_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_seq:T2DRES',
+                            'f2d_hydro_v03.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_seq:ICERES',
+                            'fce_cover_v03.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_par:T2DRES',
+                            'f2d_hydro_v03.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_par:ICERES',
+                            'fce_cover_v03.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_seq:T2DRES',
+                            'vnv3_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_seq:ICERES',
+                            'vnv3_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_2_seq:T2DRES',
+                            'f2d_hydro_v03_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_2_seq:ICERES',
+                            'fce_cover_v03_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_2_par:T2DRES',
+                            'f2d_hydro_v03_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_2_par:ICERES',
+                            'fce_cover_v03_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv3_2_seq:T2DRES',
+                            'vnv3_2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv3_2_seq:ICERES',
+                            'vnv3_2_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_seq:T2DRES',
+                            'f2d_hydro_v04_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_seq:ICERES',
+                            'fce_cover_v04_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_par:T2DRES',
+                            'f2d_hydro_v04_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_par:ICERES',
+                            'fce_cover_v04_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_seq:T2DRES',
+                            'vnv4_2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_seq:ICERES',
+                            'vnv4_2_par:ICERES',
+                            eps=[1.e-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_seq:T2DRES',
+                            'f2d_hydro_v04_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_seq:ICERES',
+                            'fce_cover_v04_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_par:T2DRES',
+                            'f2d_hydro_v04_2.slf',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_par:ICERES',
+                            'fce_cover_v04_2.slf',
+                            eps=[1.e-6])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv4_2_seq:T2DRES',
+                            'vnv4_2_par:T2DRES',
+                            eps=[1.e-6])
+        self.check_epsilons('vnv4_2_seq:ICERES',
+                            'vnv4_2_par:ICERES',
+                            eps=[1.e-6])
 
 
     def _post(self):
@@ -175,7 +391,7 @@ class VnvStudy(AbstractVnvStudy):
                     'top ice cover', 'bottom ice cover']
 
         records = [0, -1]
-        n_cases = 1
+        n_cases = 8
 
         for record in records:
             # Plotting ice profiles:
