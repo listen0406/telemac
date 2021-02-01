@@ -1153,7 +1153,6 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  prosou_fv.f
   smagor.f
   spalallcl.f
   spalallin.f
@@ -1228,6 +1227,7 @@ files: friction_def.f
   gradnod.f
   gradz.f
   second_order.f
+  nonnewt_fv.f
   source_moment.f
   volfin.f
   wall_friction.f
@@ -1291,8 +1291,7 @@ files: declarations_tomawac.f
   speini.f
   user_limwac.f
   limwac.f
-  moudiss1.f
-  moudiss2.f
+  moudiss.f
   conwac.f
   filt_sa.f
   rpi_intr.f

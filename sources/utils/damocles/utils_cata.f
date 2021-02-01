@@ -347,6 +347,7 @@
      &       STRING(I:I).EQ.",".OR.
      &       STRING(I:I).EQ."(".OR.
      &       STRING(I:I).EQ.")".OR.
+     &       STRING(I:I).EQ.".".OR.
      &       STRING(I:I).EQ." ") THEN
             CATA_NAME(I:I) = "_"
           ELSE

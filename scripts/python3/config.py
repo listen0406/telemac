@@ -108,7 +108,7 @@ List active configurations:\n
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root())
+    svn_banner(CFGS.get_root(), version=CFGS.get_version())
 
     for cfgname in CFGS.configs:
         CFGS.cfgname = cfgname

@@ -230,7 +230,7 @@
         ENDDO
         NPRESED = DIMENS(2,13)
         IF(NPRESED.NE.0) THEN
-          DO I=1,LOCAL_NSUSP_TEL
+          DO I=1,NPRESED
             PRESED(I)=MOTREA(ADRESS(2,13)+I-1)
           ENDDO
         ENDIF

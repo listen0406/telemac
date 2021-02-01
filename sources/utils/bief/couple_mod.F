@@ -154,7 +154,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      ALLOCATE(CPLD(CID)%REQLIST(MAX(NCSIZE,1)-1),STAT=IERR)
+      ALLOCATE(CPLD(CID)%REQLIST(MAX(NCSIZE-1,1)),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'REQLIST')
 
       ALLOCATE (RECV_BUF(MAX(NCSIZE,1)),STAT=IERR)
@@ -413,6 +413,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL DEBUG_INFO('add_receiver: '//RECV_VAR,CID)
 
       NPOIN = MESH_RECV%NPOIN
       MAXP  = CPLD(CID)%MAXPOIN
@@ -690,6 +691,8 @@
       DEALLOCATE(TMP_LOG,STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'DEAL:TMPLOG')
 
+      !----------------------------------
+      CALL DEBUG_INFO('END: ADD RECEIVER')
 !
 !-----------------------------------------------------------------------
 !
@@ -864,7 +867,6 @@
 !
 ! TODO: CHECK THAT NUMBER OF VARIABLES SEND AND RECEIVED IS EQUAL
 
-      CALL DEBUG_INFO('RECVMAP-START')
 
 !     CHECK INPUT
       IF (NVAR.GT.MAXVAR) THEN
@@ -874,7 +876,7 @@
       IF (NVAR.EQ.0) THEN
         RETURN
       ENDIF
- 
+
 !     SET DEFAULT VALUES (IN CASE NO VALUE IS SPECIFIED)
       IF (PRESENT(DEFAULT_VAL)) THEN
         DEF_VAR =  DEFAULT_VAL
@@ -945,7 +947,6 @@
         CALL PLANTE(1)
       ENDIF
 
-      CALL DEBUG_INFO('END UNPACK')
 !
 !-----------------------------------------------------------------------
 !
