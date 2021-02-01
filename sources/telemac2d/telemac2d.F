@@ -1181,7 +1181,7 @@
      &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
      &            TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
      &            MAXSCE,NREG,PT_IN_POLY,
-     &            TNP,AREA_P,EQUA)
+     &            TNP,AREA_P,EQUA,CF)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
 !
 !  PROPAGATION.

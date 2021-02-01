@@ -541,6 +541,9 @@
 !     EQUIVALENT SURFACE ICE THCIKNESS (LAW FOR FRICTION COEFFICIENT=1)
       DOUBLE PRECISION THIE
 !
+!     UNDER COVER FRICTION MODEL
+      INTEGER IFRIC
+!
 !
 !=======================================================================
 !

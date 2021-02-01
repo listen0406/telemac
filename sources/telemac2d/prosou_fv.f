@@ -12,7 +12,7 @@
      & T2D_FILES,T2DBI1,BANDEC,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
      & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     & NREG,PT_IN_POLY,TNP,MAXSCE)
+     & NREG,PT_IN_POLY,TNP,MAXSCE,CF)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -141,10 +141,10 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
      &                                   RAIN_HDUR,CHESTR,KARMAN,
      &                                   SECCURRENTS,NTRAC,SEC_R,CN,
-     &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
+     &                                   SEC_TAU,T2,T3,T7,ROEAU,S,
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
      &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,
-     &                                   PROSOU_FV_DEJALU
+     &                                   PROSOU_FV_DEJALU,T5,T6,T4,KFROT
       USE INTERFACE_TELEMAC2D, EX_PROSOU_FV => PROSOU_FV
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
@@ -186,7 +186,7 @@
       LOGICAL          , INTENT(IN)    :: VENT,MAREE,SPHERI,MSK
       LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
       LOGICAL          , INTENT(INOUT) :: YASMH,YASMO
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE,CF
       TYPE(BIEF_FILE)  , INTENT(IN)    :: T2D_FILES(*)
 !
       INTEGER          , INTENT(IN)    :: NBUSE
@@ -680,7 +680,7 @@
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
-     &                     GRAV,KARMAN,CHESTR,DT,AT )
+     &                   GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF)
       ENDIF
 !
 !=======================================================================
