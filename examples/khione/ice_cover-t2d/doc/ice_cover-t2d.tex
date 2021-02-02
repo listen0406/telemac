@@ -32,52 +32,51 @@ A first simulation is carried out for the hydrodynamics only to get to a steady 
 An initial depth of 3.535m is set for all four variations of the test case. The free surface is subsequently corrected by \khione to account for the initial ice cover thickness, as read from the previous ice cover computation file.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%\subsection{Uniform ice cover}
-%The first variation of the test case is set with a uniform ice cover throughout the length of the channel.
-%
-%%\begin{figure}[H]
-%%    \begin{center}
-%%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-ini-cover_01.png}
-%%    \end{center}
-%%    \caption{Initial ice cover}
-%%    \label{fig:ini-cover_01}
-%%\end{figure}
-%
-%\subsection{Downstream ice cover}
-%The second variation is set with only a partial cover of uniform thickness, on the downstream part 4~[km] from the upstream boundary.
-%
-%%\begin{figure}[H]
-%%    \begin{center}
-%%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-ini-cover_02.png}
-%%    \end{center}
-%%    \caption{Initial ice cover}
-%%    \label{fig:ini-cover_02}
-%%\end{figure}
-%
-%\subsection{Upstream ice cover}
-%The third test case is also set with a partial ice cover but on the upstream part 4~[km] of the channel.
-%
-%%\begin{figure}[H]
-%%    \begin{center}
-%%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-ini-cover_03.png}
-%%    \end{center}
-%%    \caption{Initial ice cover}
-%%    \label{fig:ini-cover_03}
-%%\end{figure}
-%
-%\subsection{Representative ice jam}
-%Last but not least, the fourth variation of the test case is set with an ice jam, with an ice thickness varying along the length of the channel. The following  figure (Figure \ref{fig:ini-cover_04}) shows coloured contours of the chosen ice thickness for each test case variation.
-%
-%%\begin{figure}[H]
-%%    \begin{center}
-%%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-ini-cover_04.png}
-%%    \end{center}
-%%    \caption{Initial ice cover}
-%%    \label{fig:ini-cover_04}
-%%\end{figure}
-%
-%It is noted that ice thickness x ice density = water layer thickness x water density.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Uniform ice cover}
+The first variation of the test case is set with a uniform ice cover throughout the length of the channel.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas0_0.png}
+    \end{center}
+    \caption{Initial ice cover}
+    \label{fig:ini-cover_01}
+\end{figure}
+
+\subsubsection{Downstream ice cover}
+The second variation is set with only a partial cover of uniform thickness, on the downstream part 4~[km] from the upstream boundary.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas2_0.png}
+    \end{center}
+    \caption{Initial ice cover}
+    \label{fig:ini-cover_02}
+\end{figure}
+
+\subsubsection{Upstream ice cover}
+The third test case is also set with a partial ice cover but on the upstream part 4~[km] of the channel.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas4_0.png}
+    \end{center}
+    \caption{Initial ice cover}
+    \label{fig:ini-cover_03}
+\end{figure}
+
+\subsubsection{Representative ice jam}
+Last but not least, the fourth variation of the test case is set with an ice jam, with an ice thickness varying along the length of the channel. The following  figure (Figure \ref{fig:ini-cover_04}) shows coloured contours of the chosen ice thickness for each test case variation.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas6_0.png}
+    \end{center}
+    \caption{Initial ice cover}
+    \label{fig:ini-cover_04}
+\end{figure}
+
+It is noted that ice thickness x ice density = water layer thickness x water density.
 
 \subsection{Boundary definitions}
 There are two solid boundaries and 2 open boundaries.
@@ -86,7 +85,7 @@ The open boundaries are at (x=0) for the upstream and at (x=10,0000) for the dow
 
 \subsection{Physical parameters}
 %
-In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$ (within the \telemac2D steering file). 
+In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$ (within the \telemac2D steering file).
 
 Note that when ice cover is present, the flow can't be considered as a free surface flow anymore.
 This is a strong limitation that has not been overcome due to the complexity of modifying the shallow water equations to properly model constrained flows. Instead, hydrostatic assumption is still considered
@@ -114,6 +113,8 @@ It is also possible to increase linearly the roughness with the thickness of the
 
 with $t_i$ the ice cover thickness (in $m$), $t_{ic}$ the critical ice thickness (in $m$) which can be set with the keyword \textit{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The the range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \textit{MAXIMAL FRICTION COEFFICIENT}. This formula is only usable with a Manning friction law.
 
+For each of the four cases, two runs are made with different under cover friction models. The first model computes the under cover friction with a Manning law on the entire water column, the second computes ratios of the depth affected by the ice friction and the bottom friction. These are controled by the keyword \textit{MODEL FOR UNDER COVER FRICTION}.
+
 \subsection{Numerical parameters}
 Only two numerical parameters are essential to the simulation. These are defined in the \telemac2D steering file:
 \begin{itemize}
@@ -123,7 +124,11 @@ Only two numerical parameters are essential to the simulation. These are defined
 The total duration of the simulation is, therefore, 10~hours.
 
 \section{Results}
-The following figure shows a longitudinal profile of surface elevations along the full length of the flume, for the water surface (open water and under the ice), and the top of the ice surface, once the flow in the flume has reached a stationary state.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Uniform ice cover}
+Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (completely under the ice) and the ice cover.
+Figure \ref{fig:res-cover_01} shows the results with the total friction law and figure \ref{fig:res-cover_01_2} shows the figure with the ratio based law.
 
 \begin{figure}[H]
     \begin{center}
@@ -133,66 +138,79 @@ The following figure shows a longitudinal profile of surface elevations along th
     \label{fig:res-cover_01}
 \end{figure}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%\subsection{Uniform ice cover}
-%Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (completely under the ice) and the ice cover.
-%
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-res-cover_01.png}
-%    \end{center}
-%    \caption{Resulting free surface and ice cover}
-%    \label{fig:res-cover_01}
-%\end{figure}
-%
-%It is noted that, while the upstream boundary is a discharge boundary, the imposed level at the downstream boundary (less the ice cover thickness at the downstream boundary) sets the water level in the domain.
-%
-%\subsection{Downstream ice cover}
-%Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (partially under the ice) and the ice cover.
-%
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-res-cover_02.png}
-%    \end{center}
-%    \caption{Resulting free surface and ice cover}
-%    \label{fig:res-cover_02}
-%\end{figure}
-%
-%Again, the imposed level at the downstream boundary (less the ice cover thickness at the downstream boundary) sets the water level in the domain.
-%
-%\subsection{Upstream ice cover}
-%Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (partially under the ice) and the ice cover.
-%
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-res-cover_03.png}
-%    \end{center}
-%    \caption{Resulting free surface and ice cover}
-%    \label{fig:res-cover_03}
-%\end{figure}
-%
-%In this case, the water is free of ice on the downstream side, and the water is therefore set directly by the user.
-%
-%\subsection{Representative ice jam}
-%Similarly, once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (in the presence of an ice jam) and the ice cover.
-%
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[scale=0.50]}{../img/l-section-res-cover_04.png}
-%    \end{center}
-%    \caption{Resulting free surface and ice cover}
-%    \label{fig:res-cover_04}
-%\end{figure}
-%
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[scale=0.50]}{../img/frazil.png}
-%    \end{center}
-%    \caption{Water temperature and frazil growth along the flume}
-%    \label{fig:temp}
-%\end{figure}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas1_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_01_2}
+\end{figure}
 
+It is noted that, while the upstream boundary is a discharge boundary, the imposed level at the downstream boundary (less the ice cover thickness at the downstream boundary) sets the water level in the domain.
+
+\subsection{Downstream ice cover}
+Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (partially under the ice) and the ice cover.
+Figure \ref{fig:res-cover_02} shows the results with the total friction law and figure \ref{fig:res-cover_02_2} shows the figure with the ratio based law.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas2_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_02}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas3_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_02_2}
+\end{figure}
+
+Again, the imposed level at the downstream boundary (less the ice cover thickness at the downstream boundary) sets the water level in the domain.
+
+\subsection{Upstream ice cover}
+Once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (partially under the ice) and the ice cover.
+Figure \ref{fig:res-cover_03} shows the results with the total friction law and figure \ref{fig:res-cover_03_2} shows the figure with the ratio based law.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas4_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_03}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas5_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_03_2}
+\end{figure}
+
+In this case, the water is free of ice on the downstream side, and the water is therefore set directly by the user.
+
+\subsection{Representative ice jam}
+Similarly, once steady state is reached, longitudinal cross sectional profiles are extracted from the results for the free surface (in the presence of an ice jam) and the ice cover.
+Figure \ref{fig:res-cover_04} shows the results with the total friction law and figure \ref{fig:res-cover_04_2} shows the figure with the ratio based law.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas6_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_04}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[scale=0.50]}{../img/profile_ice_cas7_-1.png}
+    \end{center}
+    \caption{Resulting free surface and ice cover}
+    \label{fig:res-cover_04_2}
+\end{figure}
 
 \section{Conclusions}
 
