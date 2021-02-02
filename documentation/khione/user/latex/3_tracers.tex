@@ -37,66 +37,6 @@ The selection of the model depends on the number of classes selected with the ke
 \telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. If only one class is selected, the mono-class model is used,
 otherwise it is the multi-class model.
 
-\paragraph{Tracer management}
-
-The tracer management is different between the frazil concentration tracers and the others (temperature, salinity, and precipitation related). It is necessary to set the initial values and boundaries impositions in the \telemac{2D} or \telemac{3D} steering file, with the associated numerical parameters for all tracers. The frazil concentration tracers properties are set in the \khione streering file, with the following keywords:
-
-\begin{itemize}
-  \item \telkey{INITIAL FRAZIL CONCENTRATION VALUES}, one value by frazil class (default = 0 for all classes),
-  \item \telkey{PRESCRIBED FRAZIL CONCENTRATION VALUES}, one value by frazil class and by liquid boundary, first set all prescribed values for the first boundary, then all values for the second, etc...,
-  \item \telkey{SCHEME FOR ADVECTION OF FRAZIL}, one value by frazil class (default = 5 for all classes),
-    \begin{itemize}
-      \item 0 = no advection
-      \item 1 = characteristics
-      \item 2 = explicit SUPG
-      \item 3 = explicit Leo Postma
-      \item 4 = explicit MURD Scheme N
-      \item 5 = explicit MURD Scheme PSI
-      \item 13 = N-scheme for tidal flats LP
-      \item 14 = N-scheme for tidal flats
-      \item 15 = ERIA scheme only for 2D
-    \end{itemize}
-  \item \telkey{SCHEME OPTION FOR ADVECTION OF FRAZIL}, one value by frazil class, only for PSI or N schemes (default = 4 for all classes),
-    \begin{itemize}
-      \item 1 = explicit
-      \item 2 = predictor-corrector
-      \item 3 = predictor-corrector second-order
-      \item 4 = implicit
-    \end{itemize}
-  \item \telkey{SCHEME FOR DIFFUSION OF FRAZIL IN 3D} not used yet, %TODO update when used by the code
-  \item \telkey{SOLVER FOR DIFFUSION OF FRAZIL}, one value by frazil class (default = 1 for all classes),
-    \begin{itemize}
-      \item 1: conjugate gradient,
-      \item 2: conjugate residual,
-      \item 3: conjugate gradient on a normal equation,
-      \item 4: minimum error,
-      \item 5: squared conjugate gradient,
-      \item 6: CGSTAB,
-      \item 7: GMRES,
-      \item 8: direct solver.
-    \end{itemize}
-  \item \telkey{SOLVER OPTION FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 5),
-  \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR FRAZIL}, one value for all classes (default = 60),
-  \item \telkey{ACCURACY FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 10$^{-8}$),
-  \item \telkey{PRECONDITIONING FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 2),
-    \begin{itemize}
-      \item 0: no preconditioning,
-      \item 2: diagonal,
-      \item 3: diagonal with the condensed matrix in 3D,
-      \item 5: diagonal with absolute values in 3D,
-      \item 7: Crout,
-      \item 11: Gauss-Seidel EBE in 3D,
-      \item 13: matrix defined by the user in 3D,
-      \item 14: diagonal and Crout,
-      \item 17: direct solver on the vertical in 3D,
-      \item 21: diagonal condensed and Crout in 3D,
-      \item 34: diagonal and direct solver on the vertical in 3D.
-    \end{itemize}
-  \item \telkey{COEFFICIENT FOR DIFFUSION OF FRAZIL}, one value by frazil class (default = 10$^{-6}$ for all classes)
-  \item \telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL} not used yet, %TODO update when used by the code
-  \item \telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL} not used yet, %TODO update when used by the code
-\end{itemize}
-
 \paragraph{Mono-class model}
 The mono-class model relies on one tracer to model frazil ice volume fraction.
 The radius of frazil ice crystals is assumed to be constant and representative of the whole
