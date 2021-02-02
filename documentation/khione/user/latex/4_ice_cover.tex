@@ -11,7 +11,7 @@
 %===============================================================================
 
 %===============================================================================
-\section{Ice types}
+\section{Introduction on ice cover processes}
 %===============================================================================
 
 The ice cover can be characterized by the several physical variables which are:
@@ -21,21 +21,113 @@ The ice cover can be characterized by the several physical variables which are:
     \item the horizontal velocity $\vec{u}_i = [u_i,v_i]^T$, describing the ice cover dynamics.
 \end{itemize}
 
-The ice cover can also be described by its type.
-Ice accumulating on the surface of a water body can take many forms from slush ice to ice floes and ice pans.
-Ice cover can also result from the buoyancy of frazil flocs reaching the free surface or
-result from a direct growth from river banks known as border ice growth.
-Depending on the type of ice considered, the model that describes the evolution of the variables $t_i$, $C_i$
-and $\vec{u}_i$ may differ.
+To describe an ice cover, one might want to predict its formation (evolution of $C_i$), 
+its evolution in thickness (evolution of $t_i$) but also its motion ($\vec{u}_i$).
+One might also want to assess its impact on hydrodynamics to properly model the hydrodynamic flows 
+underneath the ice layer.
 
-\begin{WarningBlock}{Note:}
-    Ice dynamics is not yet implemented in \khione (no equations on $\vec{u}_i$).
-    As a consequence, only the border ice model is available.
-\end{WarningBlock}
+\
+
+Ice accumulating on the surface of a water body can take many forms from slush ice in its early 
+stage of formation to rigid ice floes.
+Eventually it can significantly grow to form a thick solid ice cover.
+Ice cover can result from the buoyancy of frazil flocs reaching the free surface or
+result from a direct growth from river banks known as border ice growth.
+This wide zoology of ice types and processes offers a large variety of approaches 
+when it comes to model the ice cover formation and dynamics.
+
+\
+
+In \khione two main types of ice cover are considered depending in wether it moves or is static.
+The models that are used to describe $t_i$, $C_i$ and $\vec{u}_i$ are either conservation equations
+in the first case or empirical relations. The models are described in the following sections:
+\begin{itemize}
+\item Dynamic ice cover models (see section \ref{section:dynamics_ice_cover})
+\item Static ice cover models (see section \ref{section:static_ice_cover})
+\end{itemize}
+Note that both type of ice cover can be activated in a simulation at the same time,
+in which case the different types of ice are considered to form distinct layers.
+The total ice thickness is then computed as the sum of all ice layers' thicknesses
+and the total surface fraction is considered as the max of all layers' surface fraction
+in first approximation.
+For both dynamic and static ice covers, several processes are still handled in a similar way, such as:
+\begin{itemize}
+\item Thermal growth of ice cover (see section \ref{section:thermal_growth_icover}) 
+%and thermal exchange when water
+\item Ice cover impact on hydrodynamics (see section \ref{section:impact_on_hydro})
+%\item Mass exchanges with suspended frazil ice
+\end{itemize}
+
 
 ~\newline
 %===============================================================================
-\section{Ice cover formation}
+\section{Dynamic ice cover models}
+\label{section:dynamics_ice_cover}
+%===============================================================================
+
+
+\subsection{Slush ice model}
+\label{prec}
+
+The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO). The precipitation is represented at the surface by:
+
+\begin{itemize}
+  \item its surface fraction $P$ (-), which is the volumic concentration of the precipited frazil at the surface, on a minimal thickness $t_{min}$ (m) which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001).
+ \item its thickness $t_i$ (m) which will grow only if $P$ becomes larger than 1.
+\end{itemize}
+
+\begin{equation}
+  \frac{\partial P}{\partial t} + \vec{u} . \nabla P = \nabla . \left( \nu  \nabla P \right) +  S_{P},
+\end{equation}
+
+in which,
+\begin{itemize}
+  \item $\vec{u}$ is the horizontal flow velocity vector,
+  \item $\nu$ is the frazil diffusivity,
+  \item $S_P$ is the precipitation source term.
+\end{itemize}
+
+The precipitation source term $S_P$ then writes:
+
+\begin{equation}
+  S_P=\dfrac{\sum^{N_c}_{k=1} S_P^k}{t_{min}},
+\end{equation}
+
+in which,
+\begin{itemize}
+  \item $N_c$ is the number of frazil class,
+  \item $S_P^k=C_k w_k$ the precipiation source term by class,
+  \item $C_k$ is the frazil concentration of class $k$,
+  \item $w_k$ is the buoyancy velocity of class $k$, see part \ref{buoyancy}.
+\end{itemize}
+
+\begin{WarningBlock}{Note:}
+The surface concentration $P$ can not exceed 1 and the mass conserversation will be ensured by increasing the slush ice thickness $t_i$.
+\end{WarningBlock}
+
+The ice thickness $t_i$ is governed by:
+
+\begin{equation}
+  \frac{\partial t_i}{\partial t} + \vec{u} . \nabla t_i = \nabla . \left( \nu  \nabla t_i \right) +  S_{t},
+\end{equation}
+
+where:
+
+\begin{equation}
+  S_t=\left\{
+    \begin{array}{l}
+      S_P \text{ if } P\geq1 \\
+      t_{min}(S_P+2P-1) \text{ if } P<1 \text{ and } P+S_P\geq1 \\
+      0 \text{ else}
+    \end{array}
+    \right..
+\end{equation}
+
+
+~\newline
+%===============================================================================
+\section{Static ice cover models}
+\label{section:static_ice_cover}
 %===============================================================================
 
 \subsection{Border ice}
@@ -43,10 +135,6 @@ and $\vec{u}_i$ may differ.
 As its name suggests, border ice is a type of ice that grows from the banks of a river, coastline or lake.
 This type of ice is always supposed to be stucked to the border of the computational domain, such that
 ice velocity is neglected i.e. $\vec{u}_i = 0$.
-
-%Border ice can be divided into two types: static border ice and dynamic border ice.
-
-\subsubsection{Static border ice}
 
 This process can be activated with the keyword \telkey{BORDER ICE COVER} = YES (default = NO).
 Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
@@ -241,8 +329,11 @@ in which,
 
 ~\newline
 %===============================================================================
-\section{Ice cover impact on the hydrodynamics}
+\section{Ice cover impact on hydrodynamics}
+\label{section:impact_on_hydro}
 %===============================================================================
+
+\subsection{Friction source term}
 
 A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
 
@@ -386,65 +477,6 @@ where $k=i$ for under cover friction and $k=b$ for bottom friction. The total fr
 %     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
 % \end{itemize}
 
-~\newline
-%===============================================================================
-\section{Frazil precipitation and slush ice formation}
-%===============================================================================
-\label{prec}
-
-The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO). The precipitation is represented at the surface by:
-
-\begin{itemize}
-  \item its surface fraction $P$ (-), which is the volumic concentration of the precipited frazil at the surface, on a minimal thickness $t_{min}$ (m) which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001).
- \item its thickness $t_i$ (m) which will grow only if $P$ becomes larger than 1.
-\end{itemize}
-
-\begin{equation}
-  \frac{\partial P}{\partial t} + \vec{u} . \nabla P = \nabla . \left( \nu  \nabla P \right) +  S_{P},
-\end{equation}
-
-in which,
-\begin{itemize}
-  \item $\vec{u}$ is the horizontal flow velocity vector,
-  \item $\nu$ is the frazil diffusivity,
-  \item $S_P$ is the precipitation source term.
-\end{itemize}
-
-The precipitation source term $S_P$ then writes:
-
-\begin{equation}
-  S_P=\dfrac{\sum^{N_c}_{k=1} S_P^k}{t_{min}},
-\end{equation}
-
-in which,
-\begin{itemize}
-  \item $N_c$ is the number of frazil class,
-  \item $S_P^k=C_k w_k$ the precipiation source term by class,
-  \item $C_k$ is the frazil concentration of class $k$,
-  \item $w_k$ is the buoyancy velocity of class $k$, see part \ref{buoyancy}.
-\end{itemize}
-
-\begin{WarningBlock}{Note:}
-The surface concentration $P$ can not exceed 1 and the mass conserversation will be ensured by increasing the slush ice thickness $t_i$.
-\end{WarningBlock}
-
-The ice thickness $t_i$ is governed by:
-
-\begin{equation}
-  \frac{\partial t_i}{\partial t} + \vec{u} . \nabla t_i = \nabla . \left( \nu  \nabla t_i \right) +  S_{t},
-\end{equation}
-
-where:
-
-\begin{equation}
-  S_t=\left\{
-    \begin{array}{l}
-      S_P \text{ if } P\geq1 \\
-      t_{min}(S_P+2P-1) \text{ if } P<1 \text{ and } P+S_P\geq1 \\
-      0 \text{ else}
-    \end{array}
-    \right..
-\end{equation}
 
 \renewcommand{\labelitemi}{\textbullet}
 
