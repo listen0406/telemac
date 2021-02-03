@@ -27,6 +27,7 @@ Since this collaboration EDF R\&D maintained the module, developed and integrate
 %===============================================================================
 ~\newline
 \section{Overview of ice processes}
+%===============================================================================
 
 Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in water affects the design and operation of coastal and riverine infrastructures and have an impact on ecological and environmental conditions of the river.
 An overview of the several ice processes that occur during a freeze-up period are 
@@ -103,8 +104,10 @@ ice cover as well as thermal expansion (or decay) of the ice cover. Additionally
 
 %===============================================================================
 \section{Running a simulation with \khione}
+%===============================================================================
 
 \subsection{\khione's steering file}
+%===============================================================================
 This file contains the necessary information for running a simulation with \khione, it also must include the values of parameters that are different from the default values (as specified in the dictionary file \texttt{khione.dico}):
 \begin{itemize}
 \item Input and output files 
@@ -152,10 +155,13 @@ This file contains the necessary information for running a simulation with \khio
 ...
 \end{lstlisting}
 
+%===============================================================================
 ~\newline
 \subsection{Activation of ice processes}
+\label{ice_processes_activation}
 
 \subsubsection{Heat budget module}
+
 
 \begin{itemize}
     \item When setting \telkey{HEAT BUDGET=YES} (default) the heat exchanges with the atmosphere
@@ -194,7 +200,7 @@ is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}
 (See chapter \ref{chapter:ice_cover}).
 \end{itemize}
 
-
+%===============================================================================
 \subsection{Coupling with \telemac{2D}}
 
 \khione, unlike other components of the \telemacsystem{}, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
@@ -218,34 +224,28 @@ with \khione and the \telemac{2D} steering file should include \telkey{COUPLING 
 ...
 \end{lstlisting}
 
+
+%===============================================================================
+%\subsection{Coupling with \telemac{3D}}
+% TODO
+
+
+%===============================================================================
 \subsection{Managing tracers}
 
 Depending on ice processes selected in the \khione steering file multiple tracers 
-are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac{2D} steering file
-with the keywords \telkey{INITIAL VALUES OF TRACERS} and \telkey{PRESCRIBED TRACERS VALUES}.
-Tracers are always stored in the same order, starting from water temperature followed by salinity and then by 
-frazil volume fractions (frazil classes being stored from the lowest to the widest radius).
-By default, only water temperature and frazil volume fraction are defined, in that case, 
-the user must provide the following information in the \telemac{2D} steering file:
-\lstset{language=TelemacCas,
-        basicstyle=\scriptsize\ttfamily}
-\begin{lstlisting}
-...
-/
-/ INITIAL CONDITIONS ( TEMPERATURE; FRAZIL )
- INITIAL VALUES OF TRACERS = 2.E-2; 0.
-/
-/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ( TEMPERATURE; FRAZIL )
- PRESCRIBED TRACERS VALUES = 0.0;0.0 ; 2.E-2;0.
-/
-...
-\end{lstlisting}
+are included in the simulation (see section \ref{ice_processes_activation}). 
+Tracers are always stored in the same order, starting from
+\telkey{TEMPERATURE} followed by \telkey{SALINITY} and then by frazil volume fractions \telkey{FRAZIL k} where $k$ is the class (frazil classes being stored from the lowest to the widest radius).
+If the number of class is equal to $1$, then the name of the frazil tracer is simply: \telkey{FRAZIL}.
 
-The default names for tracers are
-\telkey{TEMPERATURE}, \telkey{SALINITY} and \telkey{FRAZIL k} where $k$ is the class.
-If the number of class is equal to $1$, then the name of the frazil tracer is \telkey{FRAZIL}.
+\
 
-The tracer management is different between the frazil concentration tracers and the others (temperature, salinity, and precipitation related). It is necessary to set the initial values and boundaries impositions in the \telemac{2D} or \telemac{3D} steering file, with the associated numerical parameters for all tracers. The frazil concentration tracers properties are set in the \khione streering file, with the following keywords:
+Tracer initial and boundary conditions must be defined within the \telemac{2D} or \telemac{3D} 
+steering file with as well as the associated numerical parameters for the \telkey{TEMPERATURE} and \telkey{SALINITY} tracers. 
+
+On the other hand, all ice related tracers are managed whithin the \khione steering file.
+The frazil volume fraction tracers properties are set in the \khione streering file, with the following keywords:
 
 \begin{itemize}
   \item \telkey{INITIAL FRAZIL CONCENTRATION VALUES}, one value by frazil class (default = 0 for all classes),
