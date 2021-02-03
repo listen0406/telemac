@@ -80,7 +80,7 @@ def scan_parser(subparser):
 def diff_parser(subparser):
     """ Generate parser for diff """
     parser = subparser.add_parser('diff',\
-        help="Creates a file containing the difference betwenn two other files")
+        help="Creates a file containing the difference between two other files")
     parser.add_argument("tel_file1", help="File1")
     parser.add_argument("tel_file2", help="File2")
     parser.add_argument("diff_file", default=None, help="File2-file1")
@@ -103,7 +103,9 @@ def diff_ascii_parser(subparser):
 def alter_parser(subparser):
     """ Generate parser for alter """
     parser = subparser.add_parser('alter',\
-        help="Print comparaison between two files")
+        help="Makes modifications "
+             "(precision;endian,renaming variables,translate...) "
+             "to a TELEMAC-MASCARET file")
     parser.add_argument("input_file", help="Input file")
     parser.add_argument("output_file", help="Altered file")
     parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
