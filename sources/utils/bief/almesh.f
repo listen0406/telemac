@@ -156,7 +156,7 @@
 !
       INTEGER, ALLOCATABLE :: IPOBO(:)
 !
-      INTEGER IELB0V,IELB1V,I
+      INTEGER IELB0V,I
 !
       CHARACTER(LEN=80) TITLE
 !
@@ -324,7 +324,6 @@
 ! LATERAL BOUNDARY ELEMENTS (DIFFERENT FOR PRISMS)
 !
       IELB0V = IELBOR(IELM0,2)
-      IELB1V = IELBOR(IELM1,2)
 !
 !-----------------------------------------------------------------------
 !

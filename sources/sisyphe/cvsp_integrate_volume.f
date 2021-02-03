@@ -64,7 +64,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION TEMP,TEMPOLD, DHIG, DLOW, AT, SUMUP, FLOW, FHIG
+      DOUBLE PRECISION TEMP, DHIG, DLOW, AT, SUMUP, FLOW, FHIG
       DOUBLE PRECISION TEMP2, TEMP2MAX, SUMUP2,TEMP3, TEMP3MAX, SUMUP3
       DOUBLE PRECISION CHSUM
       INTEGER L_CNT, F_CNT, REVCNT, HELPER, LASTCASE, JG
@@ -102,7 +102,6 @@
 ! GOING THROUGH ALL SECTIONS
 !-----------------------------------------------------------------------
         DO L_CNT = 0,(PRO_MAX(J)-2)
-          TEMPOLD = TEMP
           REVCNT = PRO_MAX(J)-L_CNT
 !-----------------------------------------------------------------------
 ! DEPTH COORDINATES OF THE SECTION TO CHECK

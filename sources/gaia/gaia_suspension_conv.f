@@ -33,7 +33,6 @@
 !
       DOUBLE PRECISION R1,I1,I2,A,B,AUX,LAUX,LL,USTAR,ROUSE
       INTEGER I
-      LOGICAL GO
       INTEGER, POINTER, DIMENSION(:) :: GLOSEG1,GLOSEG2
 !
 !-----------------------------------------------------------------------
@@ -55,7 +54,6 @@
       GLOSEG2=>MESH%GLOSEG%I(MESH%GLOSEG%DIM1+1:2*MESH%GLOSEG%DIM1)
 !
       YAFLULIM_GAI=.FALSE.
-      GO=.FALSE.
 !
       IF(CORR_CONV.AND.(.NOT.SEDCO(J))) THEN
 !

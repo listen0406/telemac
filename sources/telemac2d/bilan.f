@@ -73,7 +73,7 @@
       USE INTERFACE_TELEMAC2D, EX_BILAN => BILAN
       USE DECLARATIONS_TELEMAC2D, ONLY : FLUX1_OLD,MASSE0,MASSE1,
      &                                   MASSE2,MASENT,MASSET,
-     &                                   FLUXN_OLD,NTRAC,TMAX
+     &                                   FLUXN_OLD
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_SUM

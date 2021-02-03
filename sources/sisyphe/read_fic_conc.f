@@ -68,9 +68,6 @@
 !
       CHARACTER(LEN=SIZELIGN) :: LIGNE
 !
-!
-      INTRINSIC ABS
-!
 !-----------------------------------------------------------------------
 !
 !     1) (AT FIRST CALL)

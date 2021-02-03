@@ -48,8 +48,6 @@
 !
       DOUBLE PRECISION FREQ, FREQ2, PONDER
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
-!
 !-----------------------------------------------------------------------
 !
 ! STRUCTURES

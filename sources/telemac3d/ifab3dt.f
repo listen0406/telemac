@@ -52,7 +52,6 @@
 !
       INTEGER IELEM2,IETAGE,IFACE,IT1,IT2,IT3,IT
       INTEGER I1,I2,ITET,IFAC
-      LOGICAL OK
 !
       INTEGER :: ISUI(3)
       PARAMETER ( ISUI = (/ 2,3,1 /) )
@@ -89,7 +88,6 @@
 !                   THE TWO POINTS OF THE 2D SEGMENT
                     I1=IKLE2(IELEM2,IFACE)
                     I2=IKLE2(IELEM2,ISUI(IFACE))
-                    OK=.FALSE.
 !                   TO BE TAKEN INTO ACCOUNT
 !                   THIS FACE MUST HAVE ALL POINTS ABOVE I1 OR I2
 !                   THE 3 POINTS OF THE TETRAHEDRON

@@ -46,11 +46,11 @@
       USE INTERFACE_GAIA_BEDLOAD, EX => CVSP_MAIN_GAIA
       USE DECLARATIONS_GAIA, ONLY: CVSMOUTPUT,CVSM_OUT,CVSM_OUT_FULL,
      &                                PRO_D,PRO_MAX,PRO_MAX_MAX,PERCOU,
-     &                                HN,LT,DT,MESH,Z,PRO_F,ZERO,ZR
+     &                                HN,LT,DT,MESH,Z,PRO_F,ZR
 !
       USE DECLARATIONS_SPECIAL
       USE CVSP_OUTPUTFILES_GAIA, ONLY: CP
-      USE INTERFACE_PARALLEL, ONLY: P_DSUM, P_ISUM
+      USE INTERFACE_PARALLEL, ONLY: P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -63,7 +63,7 @@
       INTEGER IAMCASE, ISICLA, JG
       LOGICAL RET
       INTEGER I,J,K,ARRET,ARRET2
-      DOUBLE PRECISION DZFCL,EVL,AT,DELTA,KORR,SUMF
+      DOUBLE PRECISION DZFCL,EVL,AT,DELTA,SUMF
       INTEGER KK,PROMAX
 !
 !-----------------------------------------------------------------------
@@ -85,7 +85,7 @@
       ENDDO
 !
 !-----------------------------------------------------------------------
-!     CHECK FOR RIGID BED ERRORS 
+!     CHECK FOR RIGID BED ERRORS
 !RK not needed anymore for gaia, only ES... calcultes the layer thickness
 !-----------------------------------------------------------------------
       DO J=1,NPOIN
@@ -262,16 +262,6 @@
 !-----------------------------------------------------------------------
 ! -- this is not needed in Gaia because the rigid bed is not supported anymore
 ! instead only es is used
-!      DO J=1,NPOIN
-!        IF (ZR%R(J).GT.ZF%R(J).OR.
-!     &      ABS(PRO_D(J,1,1)-ZR%R(J)).GT.0.D0) THEN
-!          WRITE(LU,*)'rigid bed  error',J,PRO_D(J,1,1),ZR%R(J),ZF%R(J)
-!          IF(CP)WRITE(LU,*) 'UHM_Z.LT.ZF ', I,AT,Z%R(J),ZF%R(J),
-!     &         HN%R(J),(Z%R(J)-ZF%R(J))-HN%R(J)
-!!          CALL CVSP_P_GAIA('./','Z_', J)
-!           STOP
-!        END IF
-!      ENDDO
 !
 !-----------------------------------------------------------------------
 ! PRINT OUT NEW LAYERS FOR SELECTED GLOBAL POINT NUMBERS
@@ -290,7 +280,7 @@
 !-----------------------------------------------------------------------
 !
       ARRET2=ARRET
-      IF(NCSIZE.GT.1) ARRET2=P_ISUM(ARRET)
+      IF(NCSIZE.GT.1) ARRET2=P_SUM(ARRET)
       IF(ARRET2.GT.0) THEN
         WRITE(LU,*) 'STOP AFTER AN ERROR IN LAYER'
         IF(ARRET.EQ.0) THEN

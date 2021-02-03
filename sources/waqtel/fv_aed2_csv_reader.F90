@@ -237,13 +237,11 @@ LOGICAL FUNCTION next_symbol(aedr, sym)
    INTEGER :: iostat, s1, e1, i, j
    CHARACTER :: quot
    CHARACTER(len=4) :: term
-   LOGICAL   :: endln
 !
 !-------------------------------------------------------------------------------
 !BEGIN
    IF ( ASSOCIATED(sym%sym) ) DEALLOCATE(sym%sym)
    next_symbol = .false.
-   endln = .false.
    quot=CNUL
 
    IF (aedr%buf_pos .GE. 0) THEN
