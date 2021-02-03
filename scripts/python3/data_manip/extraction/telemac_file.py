@@ -1862,6 +1862,16 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         # Header part
         self.logger.debug("Writting header information from class in file %s",
                           self.file_name)
+        # Case when there are no variables in mesh
+        if self._nvar is None and self._values is None and \
+           self._varnames is None and self._varunits is None and \
+           self._times is None and self._ntimestep is None:
+            self._nvar = 0
+            self._values = np.zeros((0, 0, self._npoin3))
+            self._varnames = []
+            self._varunits = []
+            self._times = np.zeros((0))
+            self._ntimestep = 0
         # Checking that variables are properly sets
         for variable in ['title', 'varnames', 'varunits', 'nvar']:
             if getattr(self, "_"+variable) is None:
@@ -1963,7 +1973,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         print('~> Generic info')
         print()
 
-        # TODO: print full title or without format ?
         print("  - Title: {}".format(self.title[:-8].strip()))
         date = self.datetime
         if any(date != 0):
