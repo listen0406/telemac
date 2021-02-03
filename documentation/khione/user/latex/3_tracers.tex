@@ -43,7 +43,7 @@ The radius of frazil ice crystals is assumed to be constant and representative o
 distribution of particles in the suspension. The mass balance equation of frazil ice reads:
 
 \begin{equation}
-  \frac{\partial C}{\partial t} + \vec{u} . \nabla C = \nabla . \left( \nu_{t,C}  \nabla C \right) +  S_{GM} + S_{SR} - S_{P},
+  \frac{\partial C}{\partial t} + \vec{u} . \nabla C = \dfrac{1}{h} \nabla . \left( h \nu_{t,C}  \nabla C \right) +  S_{GM} + S_{SR} - S_{P},
 \label{eq:model:frazil}
 \end{equation}
 in which,
@@ -471,21 +471,34 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
     to allow multiple successive freeze-up and melting sequences.
 \end{WarningBlock}
 
-%%---------------------------------------------------------------------------
-%\subsection{Gravitational removal}
-%\label{section:gravitational_removal}
+%---------------------------------------------------------------------------
+\subsection{Precipitation}
+\label{section:precipitation}
 
-%Frazil ice particles rise to the surface due to buoyancy effects.
-%Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover.
-%In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_p^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
-%Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. The thin surface layer is supposed to be convected with the same velocity as the suspended frazil ice.
-%The sink term for each class of frazil is therefore defined as
-%\begin{equation}
-%S_p^k=w_k C_k.
-%\end{equation}
+Frazil ice particles rise to the surface due to buoyancy effects.
+Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover.
+In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_P^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
+The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO).
 
-%Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil mass conservation. This can be achieved by either introducing a simple model for the convection of surface frazil ice or by coupling \khione with more advanced surface ice models.
-%% In this study the advection, diffusion and thermal balance of the surface frazil sublayer is neglected.
+Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. 
+The sink term for each class of frazil can be expressed as
+\begin{equation}
+S_P^k = \dfrac{1}{h} \int_{z_b}^{\eta} \dfrac{ \partial w_k \overline{C_k}}{ \partial z}  dz,
+\end{equation}
+in which
+\begin{itemize}
+	\item $z_b$ is the bottom elevation
+	\item $\eta$ is the free surface elevation
+	\item $\overline{C_k}$ is the vertical profile of frazil volume fraction
+\end{itemize}
+
+To properly describe the net flux of frazil ice accumulating at the free surface, assumptions  
+should be made on the vertical profile of frazil ice volume fraction and rise velocity. 
+In first approximation, we suppose that the net flux of frazil at the free surface reads: $S_P^k=w_k C_k /h$.
+
+\
+
+Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil ice mass conservation. This can be achieved by either introducing a model for the ice cover, descried in section \ref{section:dynamics_ice_cover}.
 
 %---------------------------------------------------------------------------
 \section{Thermal balance}
@@ -494,7 +507,7 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
 he water fraction of the water-ice mixture is characterized
 by a temperature, subject to a heat balance defined as:
 \begin{equation}
-\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \nabla .(\nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
+\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \dfrac{1}{h}  \nabla .(h \nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
 \label{eq:model:temperature_water_phase}
 \end{equation}
 where
@@ -533,15 +546,15 @@ where
 Therefore Equation \eqref{eq:model:temperature_water_phase} can be developed as:
 \begin{equation}
 (1-C)\frac{\partial T}{\partial t}+(1-C) \vec{u}. \nabla T =
-(1-C) \nabla .(\nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi_s }{h \rho c_{p}}
+\dfrac{1}{h}  (1-C) \nabla .(h \nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi_s }{h \rho c_{p}}
 - \delta_w \left( T - T_f + \frac{L_i}{ c_{p}} \right).
 \label{eq:model:temperature_water_phase_developped}
 \end{equation}
 Additionally, the term $2 \nu_{t} \nabla T. \nabla C$ in Equation \eqref{eq:model:temperature_water_phase_developped} can be neglected after \cite{holland_JFM_2005}, considering the hypothesis that $C\ll1$.
 Hence, the heat balance Equation \eqref{eq:model:temperature_v1} is obtained.
 \begin{equation}
-\frac{\partial T}{\partial t} + \vec{u}. \nabla T=
-\nabla .(\nu_{t,T} \nabla T)
+\frac{\partial T}{\partial t} + \vec{u}. \nabla T= \dfrac{1}{h} 
+\nabla .(h \nu_{t,T} \nabla T)
 +\frac{\phi_s }{h \rho c_{p} (1-C)}
 + \frac{ \rho_i}{ \rho (1-C)}
 \left(T - T_f + \frac{L_i}{ c_{p}} \right) \sum_{k=1}^{N_c} S^k_{GM}.
@@ -549,7 +562,7 @@ Hence, the heat balance Equation \eqref{eq:model:temperature_v1} is obtained.
 \end{equation}
 Equation \eqref{eq:model:temperature_v1} can be further simplified by considering $C\ll1$ and $T-Tf \ll \frac{L_i}{c_p}$, which leads to:
 \begin{equation}
-\frac{\partial T}{\partial t}+ \vec{u}. \nabla T= \nabla .(\nu_{t,T} \nabla T) + \frac{\phi_s }{h \rho c_{p}}
+\frac{\partial T}{\partial t}+ \vec{u}. \nabla T= \dfrac{1}{h} \nabla .( h\nu_{t,T} \nabla T) + \frac{\phi_s }{h \rho c_{p}}
 +\frac{\rho_i L_i}{\rho c_{p}} \sum_{k=1}^{N_c} S^k_{GM}.
 \label{eq:model:temperature_v2}
 \end{equation}
@@ -571,7 +584,7 @@ hold by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 The salinity can be activated in the model with the keyword \telkey{SALINITY}.
 If  \telkey{SALINITY=YES}, the salinity balance is given by:
 \begin{equation}
-\frac{\partial S}{\partial t} + \vec{u}. \nabla S = \nabla . \left( \nu_{t,S} \nabla S \right)
+\frac{\partial S}{\partial t} + \vec{u}. \nabla S = \dfrac{1}{h}  \nabla . \left( h \nu_{t,S} \nabla S \right)
 + S_{R} ,
 \label{eq:model:salinity}
 \end{equation}

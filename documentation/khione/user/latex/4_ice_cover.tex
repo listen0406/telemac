@@ -21,18 +21,21 @@ The ice cover can be characterized by the several physical variables which are:
     \item the horizontal velocity $\vec{u}_i = [u_i,v_i]^T$, describing the ice cover dynamics.
 \end{itemize}
 
-To describe an ice cover, one might want to predict its formation (evolution of $C_i$), 
+To model an ice cover, one might want to predict its formation (evolution of $C_i$), 
 its evolution in thickness (evolution of $t_i$) but also its motion ($\vec{u}_i$).
 One might also want to assess its impact on hydrodynamics to properly model the hydrodynamic flows 
-underneath the ice layer.
+underneath the ice layer as well as all other interactions the ice cover has with other tracers such as temperature (heat excahnges between ice cover and water, see section \ref{heat_exchanges_icover_and_water}) 
+and suspended frazil ice (mass exchanges between ice cover and suspended frazil ice,
+ see section \ref{section:precipitation}).
 
 \
 
 Ice accumulating on the surface of a water body can take many forms from slush ice in its early 
 stage of formation to rigid ice floes.
 Eventually it can significantly grow to form a thick solid ice cover.
-Ice cover can result from the buoyancy of frazil flocs reaching the free surface or
-result from a direct growth from river banks known as border ice growth.
+Initially, the ice cover can result from the buoyancy of frazil flocs reaching 
+and accumulating at free surface or
+result from a direct growth from river banks also known as border ice growth.
 This wide zoology of ice types and processes offers a large variety of approaches 
 when it comes to model the ice cover formation and dynamics.
 
@@ -40,7 +43,7 @@ when it comes to model the ice cover formation and dynamics.
 
 In \khione two main types of ice cover are considered depending in wether it moves or is static.
 The models that are used to describe $t_i$, $C_i$ and $\vec{u}_i$ are either conservation equations
-in the first case or empirical relations. The models are described in the following sections:
+in the dynamic case or empirical relations in the static case. The models are described in the following sections:
 \begin{itemize}
 \item Dynamic ice cover models (see section \ref{section:dynamics_ice_cover})
 \item Static ice cover models (see section \ref{section:static_ice_cover})
@@ -66,63 +69,59 @@ For both dynamic and static ice covers, several processes are still handled in a
 %===============================================================================
 
 
-\subsection{Slush ice model}
-\label{prec}
+\subsection{Simple ice cover model (Slush ice model)}
 
-The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO). The precipitation is represented at the surface by:
-
-\begin{itemize}
-  \item its surface fraction $P$ (-), which is the volumic concentration of the precipited frazil at the surface, on a minimal thickness $t_{min}$ (m) which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001).
- \item its thickness $t_i$ (m) which will grow only if $P$ becomes larger than 1.
-\end{itemize}
+A simple ice cover model consist in making the assumption that the ice cover is convected
+with the same velocity as the water column. The type of model relies on two conservation equation to describe the ice cover.
+One on the surface ice fraction and the second on the ice thickness.
+This model is best suited for the early stage of ice cover formation when it is mainly formed by slush ice also called grease ice. Note that a simple Newtonian rheology is supposed, which is no longer valid for solid ice cover.
+The governing equations for ice cover surface fraction and ice cover thickness read:
 
 \begin{equation}
-  \frac{\partial P}{\partial t} + \vec{u} . \nabla P = \nabla . \left( \nu  \nabla P \right) +  S_{P},
+  \frac{\partial C_i}{\partial t} + \vec{u} . \nabla C_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla C_i \right) +  S_{Pc},
 \end{equation}
-
-in which,
+and
+\begin{equation}
+  \frac{\partial t_i}{\partial t} + \vec{u} . \nabla t_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla t_i \right) +  S_{Pt} + S_{\phi},
+\end{equation}
+in which
 \begin{itemize}
-  \item $\vec{u}$ is the horizontal flow velocity vector,
-  \item $\nu$ is the frazil diffusivity,
-  \item $S_P$ is the precipitation source term.
+\item $C_i$ (-) is the surface fraction of ice at the surface,
+\item $t_i$ (m) is the ice cover thickness,
+\item $\nu_i$ is the ice cover diffusivity,
+\item $S_{Pc}$ and $S_{Pt}$ are the ice cover precipitation source term, which stands for the mass exchanges with the suspended frazil ice,
+\item $S_{\phi}$ is the ice cover thermal expansion source term defined in section \ref{section:thermal_growth_icover}.
 \end{itemize}
 
-The precipitation source term $S_P$ then writes:
+The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO). 
+The accumulation of frazil and its transformation into an ice cover is supposed to occur as follows:
+\begin{itemize}
+\item first, the ice cover thickness is supposed to be constant and equal to $t_{min}$ (m) which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001). The precipitation is therefore supposed to only increase the surface fraction of ice $C_i$ until it reaches its maximum value of $1$.
+\item Once $C_i=1$, slush ice can no longer accumulate horizontally, and therefore starts to accumulate underneath the ice layer, increasing the ice cover thickness.
+\end{itemize}
 
+The precipitation source term $S_{Pc}$ reads:
 \begin{equation}
-  S_P=\dfrac{\sum^{N_c}_{k=1} S_P^k}{t_{min}},
+  S_{Pc}=\dfrac{\sum^{N_c}_{k=1} S_P^k}{t_{min}},
 \end{equation}
-
 in which,
 \begin{itemize}
   \item $N_c$ is the number of frazil class,
-  \item $S_P^k=C_k w_k$ the precipiation source term by class,
+  \item $S_P^k$ is the precipiation source term by class, as defined in section \ref{section:precipitation},
   \item $C_k$ is the frazil concentration of class $k$,
-  \item $w_k$ is the buoyancy velocity of class $k$, see part \ref{buoyancy}.
+  \item $w_k$ is the buoyancy velocity of class $k$, as defined in section \ref{buoyancy}.
 \end{itemize}
 
-\begin{WarningBlock}{Note:}
-The surface concentration $P$ can not exceed 1 and the mass conserversation will be ensured by increasing the slush ice thickness $t_i$.
-\end{WarningBlock}
-
-The ice thickness $t_i$ is governed by:
-
+The precipitation source term $S_{Pt}$ reads:
 \begin{equation}
-  \frac{\partial t_i}{\partial t} + \vec{u} . \nabla t_i = \nabla . \left( \nu  \nabla t_i \right) +  S_{t},
-\end{equation}
-
-where:
-
-\begin{equation}
-  S_t=\left\{
+  S_{Pt}=\left\{
     \begin{array}{l}
-      S_P \text{ if } P\geq1 \\
-      t_{min}(S_P+2P-1) \text{ if } P<1 \text{ and } P+S_P\geq1 \\
+      S_{Pc} \text{ if } C_i \geq1 \\
+      t_{min}(S_{Pc}+ 2C_i -1) \text{ if } C_i<1 \text{ and } C_i+S_{Pc}\geq1 \\
       0 \text{ else}
     \end{array}
     \right..
 \end{equation}
-
 
 ~\newline
 %===============================================================================
@@ -134,7 +133,7 @@ where:
 
 As its name suggests, border ice is a type of ice that grows from the banks of a river, coastline or lake.
 This type of ice is always supposed to be stucked to the border of the computational domain, such that
-ice velocity is neglected i.e. $\vec{u}_i = 0$.
+ice velocity is neglected i.e. $\vec{u}_i = 0$.\newline
 
 This process can be activated with the keyword \telkey{BORDER ICE COVER} = YES (default = NO).
 Ice cover usually first appears as static border ice along banks. Static border ice growth is computed by proximity to border edges of the finite element mesh (either mesh boundaries or by accumulation of border ice where border ice has formed already).\newline
@@ -274,7 +273,7 @@ At steady state, \eqref{eq:temp_distibrution} gives a linear temperature distrib
 Time dependent ice thickness growth and decay can be determined by assuming one-dimensional quasi-steady state calculations at each time step. The thickness of the ice cover is supposed to be small compared to the horizontal dimensions of the ice sheet so that the heat exchanges at the boundaries can be neglected. The ice sheet is also supposed to grow from the bottom where its temperature is equal to $T_f$ at steady state. The rate of change of ice cover thickness can be calculated by
 
 \begin{equation} \label{eq:ice_snow}
-\rho_i L_i \dfrac{dt_i}{dt} = - \dfrac{\hat{\phi} + \beta (T_a-T_f) }{\beta r_{th}}  -\phi_{wi}
+\rho_i L_i S_{\phi} = - \dfrac{\hat{\phi} + \beta (T_a-T_f) }{\beta r_{th}}  -\phi_{wi}
 \end{equation}
 
 in which,
