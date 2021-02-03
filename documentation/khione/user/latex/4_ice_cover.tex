@@ -332,19 +332,31 @@ in which,
 \label{section:impact_on_hydro}
 %===============================================================================
 
+The presence of an ice cover leads to a increase in the surface pressure due to the weight of the ice cover.
+As for the atmospheric pressure, the gradient of ice cover thickness produces a moment source term that need to be taken into account.
+Additionally, the water column is affected by an under cover friction which also requires proper modeling.
+In this section, these two effects of ice cover on the hydrodynamics are addressed. These processes can be activated in \khione with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
+
 \subsection{Friction source term}
 
-A friction term of the ice on the flow can be activated with the keyword \telkey{ICE COVER IMPACT ON HYDRODYNAMIC} = YES (default = NO).
+Two under cover friction models can be chosen, using the keyword \telkey{MODEL FOR UNDER COVER FRICTION} (default = 1), with the following choices:
 
-The friction coefficient $n$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
+\begin{lstlisting}
+1 : FRICTION ON THE ENTIRE WATER COLUMN
+2 : FRICTION COMPUTED WITH RATIO
+\end{lstlisting}
+
+\begin{enumerate}
+\item When \telkey{MODEL FOR UNDER COVER FRICTION=1} the under cover friction is solved in a similar fashion as for the bottom friction considering the whole water column has an effect on both bottom and ice cover friction terms. 
+The friction coefficient of the ice cover $n_i$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
 
 \begin{itemize}
  \item 0: no friction,
- \item 1: Haaland friction law writes $S_f=\dfrac{\vec{u}|\vec{u}|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4h\vec{u}}\right)^3+\left(\frac{n}{14.8h}\right)^{3.33}\right)\right)^2}$,
- \item 2: Chézy friction law writes $S_f=\dfrac{g\vec{u}|\vec{u}|}{n^2h}$,
- \item 3: Strickler friction law writes $S_f=\dfrac{g\vec{u}|\vec{u}|}{n^2h^{4/3}}$,
- \item 4: Manning friction law writes $S_f=\dfrac{n^2g\vec{u}|\vec{u}|}{h^{4/3}}$,
- \item 5: Nikuradse friction law writes $S_f=\dfrac{k^2\vec{u}|\vec{u}|}{h\log^2\left(\frac{11.036h}{n}\right)}$.
+ \item 1: Haaland friction law writes $S_{fi}=\dfrac{\vec{u}|\vec{u}|}{8h\left(-0.6\log_{10}\left(\left(\frac{6.9\cdot10^{-6}}{4h\vec{u}}\right)^3+\left(\frac{n_i}{14.8h}\right)^{3.33}\right)\right)^2}$,
+ \item 2: Chézy friction law writes $S_{fi}=\dfrac{g\vec{u}|\vec{u}|}{n_i^2h}$,
+ \item 3: Strickler friction law writes $S_{fi}=\dfrac{g\vec{u}|\vec{u}|}{n_i^2h^{4/3}}$,
+ \item 4: Manning friction law writes $S_{fi}=\dfrac{n_i^2g\vec{u}|\vec{u}|}{h^{4/3}}$,
+ \item 5: Nikuradse friction law writes $S_{fi}=\dfrac{k^2\vec{u}|\vec{u}|}{h\log^2\left(\frac{11.036h}{n_i}\right)}$.
 \end{itemize}
 
 in which:
@@ -356,22 +368,16 @@ in which:
  \item $k$ is the von Karman constant (-).
 \end{itemize}
 
-It is also possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
-
+The total friction force is then computed as:
 \begin{equation}
- n_{eff}=\frac{t_i n}{t_{ic}},
-\end{equation}
+S_f=S_{fi}+S_{fb}.
+\end{equation} 
 
-with $t_i$ the ice cover thickness (in m), $t_{ic}$ the critical ice thickness (in m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The range $n_{eff}$ is kept between the prescribed value of $n$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula can only be used with a Manning friction law.
 
-Two under cover friction models can be chosen, using the keyword \telkey{MODEL FOR UNDER COVER FRICTION} (default = 1), with the following choices:
-
-\begin{itemize}
-  \item 1: friction on the entire water column,
-  \item 2: friction computed with ratio.
-\end{itemize}
-
-The first model solves explicitly the under cover friction with the friction above listed. The second model computes some ratio of the water depth affected by the bottom friction and the under cover friction. The ratio of the depth affected by the bottom friction $\alpha_b$ writes:
+\item When \telkey{MODEL FOR UNDER COVER FRICTION=2} the under cover friction as well as the bottom friction
+ are computed with ratios corresponding to the fraction of water depth that is affected by the under ice friction 
+ or the bottom friction respectively.
+ For a static ice cover, or for an ice cover with a velocity $\vec{u}_i = 0$, the ratio of the depth affected by the bottom friction $\alpha_b$ reads:
 
 \begin{equation}
   \alpha_b = \dfrac{1}{1+\left(\frac{n_i^2}{n_b^2}\right)^{3/4}},
@@ -385,10 +391,13 @@ with $n_i$ the under cover Manning's coefficient and $n_b$ the bottom Manning's 
 
 The Manning law then becomes:
 \begin{equation}
-  S_{fk}=\dfrac{n^2g\vec{u}|\vec{u}|}{(\alpha_k h)^{4/3}},
+  S_{fk}=\dfrac{n_k^2g\vec{u}|\vec{u}|}{(\alpha_k h)^{4/3}},
 \end{equation}
 
-where $k=i$ for under cover friction and $k=b$ for bottom friction. The total friction force is then $S_f=S_{fi}+S_{fb}$.
+where $k=i$ for under cover friction and $k=b$ for bottom friction. The total friction force is then computed as:
+\begin{equation}
+S_f=S_{fi}+S_{fb}.
+\end{equation} 
 
 \begin{WarningBlock}{Note:}
   If MODEL FOR UNDER COVER FRICTION = 2:
@@ -398,83 +407,22 @@ where $k=i$ for under cover friction and $k=b$ for bottom friction. The total fr
 \end{itemize}
 \end{WarningBlock}
 
-% The conventional hydrodynamic equations for free surface flow have been extended to include
-% the surface ice effects (\cite{shen2000sph}).
-% The continuity equation for the total water discharge can be written as:
-%
-% \begin{equation} \label{eq:continuity}
-% \dfrac{\delta \eta}{\delta t} + \dfrac{\delta q_{tx}}{\delta x} + \dfrac{\delta q_{ty}}{\delta y} = \dfrac{\delta}{\delta t} (C_a t'_i)
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item $q_{tx}=q_{lx}+q_{ux}$ and $q_{ty}=q_{ly}+q_{uy}$ are the components of total unit width water discharge,
-%     \item $q_{lx}$ and $q_{ly}$ are the components of unit width water discharge beneath the ice layer (lower),
-%     \item $q_{ux}=q_{ix}+q_{sx}$ and $q_{uy}=q_{iy}+q_{sy}$ are the components of unit width water discharge in the upper layer,
-%     \item $q_{ix}=u_i(\eta-\eta')(1-C_a)$ and $q_{iy}=u_i(\eta-\eta')(1-C_a)$ are the components of unit width water discharge carried by the ice,
-%     \item $q_{sx}$ and $q_{sy}$ are the components of unit width water discharge in the ice layer relative to the moving surface ice, or seepage discharge through the ice cover,
-%     \item $\eta$ is the water surface elevation and $\eta'$ is the elevation of the bottom of the ice cover,
-%     \item $C_a$ is the surface ice concentration, and
-%     \item $u_i$ and $v_i$ are the ice velocity components.
-% \end{itemize}
-%
-% The momentum equations are written as:
-%
-% \begin{equation} \label{eq:shallowater}
-% \begin{aligned}
-% \dfrac{\delta q_{tx}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q^2_{tx}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sx}-\tau_{bx}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xx}}{\delta x}+\dfrac{\delta T_{yx}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta x}  \\
-% \dfrac{\delta q_{ty}}{\delta t} + \dfrac{\delta}{\delta x}(~ \dfrac{q_{tx}q_{ty}}{H_t} ~) + \dfrac{\delta}{\delta y}(~ \dfrac{q^2_{ty}}{H_t} ~) &= \dfrac{1}{\rho}(\tau_{sy}-\tau_{by}) + \dfrac{1}{\rho}(~ \dfrac{\delta T_{xy}}{\delta x}+\dfrac{\delta T_{yy}}{\delta y} ~) - gH_t\dfrac{\delta \eta}{\delta y}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item one can generalise $T_{xy}=\varepsilon_{xy}(~ \delta q_{tx}/\delta y + \delta q_{ty}/\delta x ~)$ and $\varepsilon_{xy}$ are the eddy viscosity coefficients,
-%     \item $\tau_s$ and $\tau_{b}$ are the shear stresses at the ice-water interface and the bed respectively, and
-%     \item $H_t$ is the water depth underneath an equivalent ice-water interface computed from $H_t/H'=(q_t/q_l)^{3/5}$, with $H'$ the water depth beneath the ice layer.
-% \end{itemize}
-%
-% The seepage flow is estimated by
-%
-% \begin{equation} \label{eq:qs}
-% q_s = \lambda_s \dfrac{H_s}{(1-C_d)}S^{1/2}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item $H_s$ is the water depth in the ice layer, $=(\eta-\eta')(1-C_a)$, and
-%     \item $\lambda_s$ is a seepage coefficient ranging between 1.0 and 2.5~[m/s], and averaging around 1.6~[m/s] (\cite{beltaos1993numerical}, \cite{beltaos1999flow})
-% \end{itemize}
-%
-% The shear stress components at the bed can be expressed as:
-%
-% \begin{equation} \label{eq:shear_bed}
-% \begin{aligned}
-% \tau_bx &= C_f \rho \dfrac{q_x\sqrt{(q^2_x+q^2_y)}}{H'^2}  \\
-% \tau_by &= C_f \rho \dfrac{q_y\sqrt{(q^2_x+q^2_y)}}{H'^2}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$, and
-%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
-% \end{itemize}
-%
-% The shear stress components at the interface between the ice cover an the water can be expressed as:
-%
-% \begin{equation} \label{eq:shear_ice}
-% \begin{aligned}
-% \tau_x &= \rho c_{iw}   \\
-% \tau_y &= \rho c_{iw}
-% \end{aligned}
-% \end{equation}
-%
-% in which,
-% \begin{itemize}
-%     \item the friction coefficient, $C_f$, can be expressed in terms of Manning’s coefficient of the bed, $n_b$, as, $=g\frac{n^2_b}{(~ \alpha_b H' ~)^{1/3}}$, and
-%     \item $\alpha_b$ is the fraction of the water depth affected by the bed friction.
-% \end{itemize}
+\end{enumerate}
+
+
+In most cases the undercover roughness of ice is not constant an may vary depending on many factors, one of which being the ice cover thickness.
+In \khione it is possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
+
+\begin{equation}
+ n_{ieff}=\frac{t_i n_i}{t_{ic}},
+\end{equation}
+
+with $t_i$ the ice cover thickness (in m), $t_{ic}$ the critical ice thickness (in m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The range $n_{ieff}$ is kept between the prescribed value of $n_i$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula can only be used with a Manning friction law.
+
+
+\subsection{Moment source term due to Ice cover thickness gradient}
+
+TODO
 
 
 \renewcommand{\labelitemi}{\textbullet}
