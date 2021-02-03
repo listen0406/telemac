@@ -276,11 +276,13 @@
               SUMSRCP = 0.D0
               DO K=1,NC_FRA
                 J = IND_FRA+K-1
-                SRCP = - VBK(K) * TN%ADR(J)%P%R(I) * DT
+                SRCP = -VBK(K)*TN%ADR(J)%P%R(I)*DT
 ! ~~>           SOURCE TERM FOR FRAZIL ICE
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCP
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) 
+     &                             + SRCP/HPROP%R(I)
                 SUMSRCP = SRCP + SUMSRCP
               ENDDO
+!
               IF(TN%ADR(IND_PRE)%P%R(I).LT.1.D0) THEN
                 TEXP%ADR(IND_PRE)%P%R(I) = - SUMSRCP / PRE_MIN
                 IF(TN%ADR(IND_PRE)%P%R(I)+
