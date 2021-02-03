@@ -483,20 +483,22 @@ The frazil precipitation process can be activated with the keyword \telkey{FRAZI
 Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. 
 The sink term for each class of frazil can be expressed as
 \begin{equation}
-S_P^k = \dfrac{1}{h} \int_{z_b}^{\eta} \dfrac{ \partial w_k \overline{C_k}}{ \partial z}  dz,
+S_P^k = \dfrac{1}{h} \int_{z_b}^{\eta} \dfrac{ \partial w_k \overline{C_k}(z)}{ \partial z}  dz,
 \end{equation}
 in which
 \begin{itemize}
 	\item $z_b$ is the bottom elevation
 	\item $\eta$ is the free surface elevation
-	\item $\overline{C_k}$ is the vertical profile of frazil volume fraction
+	\item $\overline{C_k}(z)$ is the frazil volume fraction in the water column
 \end{itemize}
 
 To properly describe the net flux of frazil ice accumulating at the free surface, assumptions  
 should be made on the vertical profile of frazil ice volume fraction and rise velocity. 
-In first approximation, we suppose that the net flux of frazil at the free surface reads: $S_P^k=w_k C_k /h$.
-
-\
+In first approximation, we suppose a constant volume fraction profile and a constant buoyant rise velocity
+which leads to the following precipitation source term: 
+\begin{equation}
+S_P^k= \dfrac{w_k C_k}{h}.
+\end{equation}
 
 Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil ice mass conservation. This can be achieved by either introducing a model for the ice cover, descried in section \ref{section:dynamics_ice_cover}.
 
