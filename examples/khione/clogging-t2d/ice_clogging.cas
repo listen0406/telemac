@@ -36,9 +36,9 @@
 /  NUMERICAL PROPERTIES ( THERMAL BUDGET )
 /----------------------------------------------------
 /
- SCHEME FOR ADVECTION OF FRAZIL = 4
+ SCHEME FOR ADVECTION OF TRACERS = 4
  COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.
- SCHEME OPTION FOR ADVECTION OF FRAZIL = 1
+ SCHEME OPTION FOR ADVECTION OF TRACERS = 1
 /
 /----------------------------------------------------------------------
 /  CLOGGING ICE PARAMETERS
