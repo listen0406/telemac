@@ -48,6 +48,8 @@
       CHARACTER(LEN=72)  :: MOTCLE(4,MAXKEYWORD,2)
 
       INTEGER :: ID_DICO, ID_CAS
+      INTEGER NPRECONC,NPRETHI
+      DOUBLE PRECISION, ALLOCATABLE :: PREFRZL_TMP(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -130,7 +132,10 @@
       IF (NC_FRA.GT.0) THEN
         ALLOCATE(FRZL0(NC_FRA))
         ALLOCATE(DIFFRZLNU(NC_FRA))
-        ALLOCATE(PREFRZL(NC_FRA*MAXFRO))
+        ALLOCATE(PREFRZL((NC_FRA+2)*MAXFRO))
+        ALLOCATE(PREFRZL_TMP(NC_FRA*MAXFRO))
+        ALLOCATE(PRECONC(MAXFRO))
+        ALLOCATE(PRETHI(MAXFRO))
         ALLOCATE(SLVFRZL(1))
 !       DEFAULT VALUE FOR ADVECTION SCHEME FOR FRAZIL: PSI SCHEME
         SCHADVFRZL=MOTINT(ADRESS(1,5))
@@ -147,7 +152,7 @@
 !       CHOICE OF ACCURACY FOR SOLVER FOR DIFFUSION OF FRAZIL:
 !       ASSUMING A SINGLE VALUE FOR ALL SOLVERS
         SLVFRZL(1)%EPS= MOTREA(ADRESS(2,7))
-!
+
         DO I=1,NC_FRA
 !         INITIAL VALUES OF FRAZIL INITIALIZED TO ZERO
           FRZL0(I)=0.D0
@@ -168,6 +173,43 @@
             DIFFRZLNU(I) = MOTREA(ADRESS(2,9)+I-1)
           ENDIF
         ENDDO
+!
+        IF(PREC) THEN
+!         TRACERS KEYWORDS FOR PRECIPITATION
+          CONC0 = MOTREA(ADRESS(2,38))
+          THI0 = MOTREA(ADRESS(2,46))
+          NPRECONC = DIMENS(2,41)
+          NPRETHI = DIMENS(2,47)
+          IF(NPRECONC.GT.0) THEN
+            DO I=1,NPRECONC
+              PRECONC(I) = MOTREA(ADRESS(2,41)+I-1)
+            ENDDO
+          ENDIF
+          IF(NPRETHI.GT.0) THEN
+            DO I=1,NPRETHI
+              PRETHI(I) = MOTREA(ADRESS(2,47)+I-1)
+            ENDDO
+          ENDIF
+          DIFCONCNU = MOTREA(ADRESS(2,43))
+          DIFTHINU = MOTREA(ADRESS(2,48))
+!         SAVES PRESCRIBED VALUES OF PRECIPITATION TRACERS IN PREFRZL
+!         IN THE RIGHT ORDER BND1(T1;T2;...); BND2(T1....
+          DO K=1,NPREFRZL
+            PREFRZL_TMP(K) = PREFRZL(K)
+          ENDDO
+          NPREFRZL = NPREFRZL + NPRECONC + NPRETHI
+          DO K=1,NPREFRZL
+            I = (K - 1) / (NC_FRA + 2)
+            IF(K.LE.NC_FRA+(NC_FRA+2)*I) THEN
+              PREFRZL(K) = PREFRZL_TMP(K-I*2)
+            ELSEIF(K.EQ.(NC_FRA+1)+(NC_FRA+2)*I) THEN
+              PREFRZL(K) = PRECONC(I)
+            ELSE
+              PREFRZL(K) = PRETHI(I)
+            ENDIF
+          ENDDO
+        ENDIF
+!
 !       WARNING:COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL
 !       IS ONLY FOR 3D SIMULATIONS
         IF(TROUVE(2,44).EQ.2) THEN
@@ -177,6 +219,8 @@
           WRITE(LU,*)'FRAZIL'
         ENDIF
       ENDIF
+!
+      DEALLOCATE(PREFRZL_TMP)
 !
 !----------------------------------------------------------------
 !
