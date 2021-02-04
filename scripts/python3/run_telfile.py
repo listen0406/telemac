@@ -253,6 +253,13 @@ def alter_parser(subparser):
         dest="center", default=False,
         help="Apply rotation with center of mesh as rotation point")
 
+    group.add_argument(\
+        "--proj",
+        dest="proj", default=None,
+        help="Proj using pyproj format "
+             "(CRSCODE1/CRSCODE2 for example EPSG:4326/EPSG:27561)")
+
+
     return subparser
 
 def merge_parser(subparser):
@@ -369,6 +376,7 @@ def main():
               add_y=options.add_y, mul_y=options.mul_y,
               rotate=options.rotate, rot_pt=options.rot_pt,
               center=options.center,
+              proj=options.proj,
               sph2ll=sph2ll, ll2sph=ll2sph,
               longitude=longitude, latitude=latitude,
               utm2ll=utm2ll, ll2utm=ll2utm,

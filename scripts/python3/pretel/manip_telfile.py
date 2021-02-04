@@ -250,6 +250,7 @@ def alter(input_file, output_file,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
           rotate=None, rot_pt=[0, 0], center=False,
+          proj=None,
           sph2ll=False, ll2sph=False,
           longitude=None, latitude=None,
           utm2ll=False, ll2utm=False,
@@ -357,11 +358,28 @@ def alter(input_file, output_file,
         else:
             rot_x = rot_pt[0]
             rot_y = rot_pt[1]
+        print(" ~> Rotation of {} around ({},{})".format(rotate, rot_x, rot_y))
         angle = rotate * np.pi/180.
         x = np.cos(angle)*(meshx -rot_x) - np.sin(angle)*(meshy -rot_y)
         y = np.sin(angle)*(meshx -rot_x) + np.cos(angle)*(meshy -rot_y)
         meshx = x + rot_x
         meshy = y + rot_y
+
+    if proj is not None:
+        try:
+            import pyproj
+        except ImportError:
+            raise TelemacException("Pyproj is mandatory to do projection")
+
+        projs = proj.split("/")
+        if len(projs) != 2:
+            raise TelemacException("Wrong format for projection "
+                                   "it should de CRS1/CRS2")
+        in_proj = pyproj.CRS(projs[0])
+        out_proj = pyproj.CRS(projs[1])
+        print(" ~> Projecting from {} to {}".format(in_proj.name,
+                                                    out_proj.name))
+        meshx, meshy = pyproj.transform(in_proj, out_proj, meshx, meshy)
 
     # converter mesh coordinates
     if sph2ll:

@@ -169,6 +169,19 @@ def test_rotate():
 
     res.close()
 
+def test_proj():
+    """
+    Test of alter proj
+    """
+    print("\n ~> Testing alter proj")
+
+    # TODO: Better test that check results
+    file_name = "bts3d-v7-latlon.slf"
+    out_file = "test-lamber93.slf"
+
+    alter(file_name, out_file, proj="EPSG:4326/EPSG:2154", force=True)
+
+
 def test_ll2utm():
     """
     Test of alter ll2utm
@@ -386,6 +399,7 @@ class VnvStudy(AbstractVnvStudy):
         test_precision2()
         test_modif_coord()
         test_rotate()
+        test_proj()
         test_ll2utm()
         test_utm2ll()
         test_ll2sph()
