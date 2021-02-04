@@ -41,7 +41,7 @@ PREVIOUS COMPUTATION FILE                   = 'ini_stlawrence.slf'
 /
 INITIAL CONDITIONS                          ='CONSTANT ELEVATION'
 INITIAL ELEVATION                           = 75.0
-INITIAL VALUES OF TRACERS                   = 0.0 ; 0.0
+INITIAL VALUES OF TRACERS                   = 0.0
 /
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
