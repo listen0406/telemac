@@ -52,7 +52,7 @@ in which,
 	\item $\nu_{t,C}$ is diffusivity of frazil,
 	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
 	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
-  \item $S_P$ is the precipitation source term and can be activated with the keyword \telkey{FRAZIL PRECIPITATION} = YES (default = NO). 
+  \item $S_P$ is the precipitation source term and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
 \end{itemize}
 
 \paragraph{Multi-class model}
@@ -72,7 +72,7 @@ The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ cl
 	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION},
 	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP},
 	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
-  \item $S_P^k$ is the precipitation source term by class and can be activated with the keyword \telkey{FRAZIL PRECIPITATION} = YES (default = NO). 
+  \item $S_P^k$ is the precipitation source term by class and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
 \end{itemize}
 In this model, the total frazil volume fraction $C$ is computed as
 \begin{equation}
@@ -478,7 +478,6 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
 Frazil ice particles rise to the surface due to buoyancy effects.
 Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover.
 In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_P^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
-The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO).
 
 Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. 
 The sink term for each class of frazil can be expressed as
@@ -499,8 +498,13 @@ which leads to the following precipitation source term:
 \begin{equation}
 S_P^k= \dfrac{w_k C_k}{h}.
 \end{equation}
+This model can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} set to 1 (default = 0).
+\newline
 
-Additionally, a mass balance equation for the surface frazil ice layer needs to be introduced to ensure total frazil ice mass conservation. This can be achieved by either introducing a model for the ice cover, descried in section \ref{section:dynamics_ice_cover}.
+\begin{WarningBlock}{Note:}
+In addition to frazil conservation equations, a mass balance equation for the surface ice layer needs to be introduced to ensure total ice mass conservation. This can be achieved by introducing a dynamic ice cover model 
+with the keyword \telkey{DYNAMIC ICE COVER} = YES (default=NO) as described in section \ref{section:dynamics_ice_cover}.
+\end{WarningBlock}
 
 %---------------------------------------------------------------------------
 \section{Thermal balance}

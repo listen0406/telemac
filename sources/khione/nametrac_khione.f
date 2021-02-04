@@ -94,7 +94,7 @@
         ENDIF
 !
 !   ~~> DYNAMIC ICE COVER
-        IF(PREC) THEN
+        IF(DYN_ICOVER) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
      &      IND_DCI,.TRUE.,
      &      'FRACTION COUV.  ',

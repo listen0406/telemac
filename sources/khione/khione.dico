@@ -2945,22 +2945,54 @@ model,
 \item 2: values computed and given by \telemac{2D}.
 \end{itemize}'
 
-NOM = 'PRECIPITATION DU FRASIL'
-NOM1 = 'FRAZIL PRECIPITATION'
+NOM = 'COUVERT DE GLACE DYNAMIQUE'
+NOM1 = 'DYNAMIC ICE COVER'
 TYPE = LOGICAL
 INDEX = 6
 TAILLE = 0
 DEFAUT = NON
 DEFAUT1 = NO
-MNEMO = 'PREC'
+MNEMO = 'DYN_ICOVER'
+RUBRIQUE =
+'COUVERT DE GLACE'
+RUBRIQUE1 =
+'ICE COVER'
+NIVEAU = 1
+AIDE =
+'Prise en compte du calcul du couvert de glace dynamique'
+AIDE1 =
+'Computation of dynamic ice cover.'
+
+NOM = 'MODELE POUR LA PRECIPITATION DU FRASIL'
+NOM1 = 'MODEL FOR FRAZIL PRECIPITATION'
+TYPE = INTEGER
+INDEX = 25
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'IPREC'
 RUBRIQUE =
 'FRASIL';'PRECIPITATION'
 RUBRIQUE1 =
 'FRAZIL';'PRECIPITATION'
+CHOIX =
+'0="PAS DE PRECIPITATION "';
+'1="SIMPLE PRECIPITATION MODEL"'
+CHOIX1 =
+'0="NO PRECIPITATION"';
+'1="SIMPLE PRECIPITATION MODEL"'
 AIDE =
-'Prise en compte de le precipitation du frasil.'
+'Choix du modele de precipitation du frasil.
+\begin{itemize}
+\item 0 : pas de precipitation,
+\item 1 : modele simple avec flux net de deposition.
+\end{itemize}'
 AIDE1 =
-'Computation of the frazil precipitation.'
+'Choice for frazil precipitation model.
+\begin{itemize}
+\item 0 : no precipitation,
+\item 1 : simple model with net deposition flux.
+\end{itemize}'
 
 NOM = 'VALEUR MINIMAL DU COUVERT DE PRECIPITATION'
 NOM1 = 'MINIMAL VALUE FOR PRECIPITATION COVER'

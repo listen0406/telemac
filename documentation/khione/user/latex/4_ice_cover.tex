@@ -71,8 +71,11 @@ For both dynamic and static ice covers, several processes are still handled in a
 
 \subsection{Simple ice cover model (Slush ice model)}
 
-A simple ice cover model consist in making the assumption that the ice cover is convected
-with the same velocity as the water column. The type of model relies on two conservation equation to describe the ice cover.
+In this section, a simple dynamic ice cover model is presented. 
+It can be activated with the keyword \telkey{DYNAMIC ICE COVER} = YES (default = NO).
+The model consist in making the assumption that the ice cover is convected
+with the same velocity as the water column. 
+The type of model relies on two conservation equation to describe the ice cover.
 One on the surface ice fraction and the second on the ice thickness.
 This model is best suited for the early stage of ice cover formation when it is mainly formed by slush ice also called grease ice. Note that a simple Newtonian rheology is supposed, which is no longer valid for solid ice cover.
 The governing equations for ice cover surface fraction and ice cover thickness read:
@@ -93,7 +96,7 @@ in which
 \item $S_{\phi}$ is the ice cover thermal expansion source term defined in section \ref{section:thermal_growth_icover}.
 \end{itemize}
 
-The frazil precipitation process can be activated with the keyword \telkey{FRAZIL PRECIPITATION} set to YES (default = NO).
+The frazil precipitation source term can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} set to 1 (default = 0).
 The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, can be expressed as a function of the buoyancy velocity and suspended frazil ice volume fractions, such that:
 \begin{equation}
 \Delta V_i = \sum_{k=1}^{N_c} w_k C_k \Delta t \Delta S 

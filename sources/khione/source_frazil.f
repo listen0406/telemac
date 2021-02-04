@@ -44,8 +44,8 @@
      &                PHIH,PHIP,PHIW,ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,TMELT,TCR,BCH,CP_EAU,
      &                RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
-     &                SALINITY,INRJB,RK_FRZL,IND_DCI,VBK,PREC,IND_DTI,
-     &                PRE_MIN
+     &                SALINITY,INRJB,RK_FRZL,IND_DCI,VBK,IND_DTI,
+     &                PRE_MIN,DYN_ICOVER,IPREC
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -143,7 +143,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(PREC) THEN
+            IF(DYN_ICOVER) THEN
               THIFEMF = TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL ti = STATIC ICE ti + DYN. ICE ti
               THIFEM%R(I) = THIFEMS%R(I) + THIFEMF
@@ -287,10 +287,11 @@
               TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
             ENDDO
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       FRAZIL PRECIPITATION SOURCE TERM
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(PREC) THEN
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       PRECIPITATION SOURCE TERM
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~
+!           FRAZIL PRECIPITATION SINK TERM
+            IF(IPREC.EQ.1) THEN
               SUMSRCP = 0.D0
               DO K=1,NC_FRA
                 J = IND_FRA+K-1
@@ -301,19 +302,22 @@
                 SUMSRCP = SRCP + SUMSRCP
               ENDDO
 !
-              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-                TEXP%ADR(IND_DCI)%P%R(I) = - SUMSRCP / PRE_MIN
-                IF(TN%ADR(IND_DCI)%P%R(I)+
-     &             TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
-                  TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
-     &              (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
-     &              (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
-                  TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
-     &                                       TN%ADR(IND_DCI)%P%R(I)
+!             DYNAMIC ICE COVER PRECIPITATION SOURCE TERM
+              IF(DYN_ICOVER.EQ.1) THEN
+                IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
+                  TEXP%ADR(IND_DCI)%P%R(I) = - SUMSRCP / PRE_MIN
+                  IF(TN%ADR(IND_DCI)%P%R(I)+
+     &               TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
+                    TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
+     &                (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
+     &                (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
+                    TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
+     &                                         TN%ADR(IND_DCI)%P%R(I)
+                  ENDIF
+                ELSE
+                  TEXP%ADR(IND_DTI)%P%R(I) = -SUMSRCP
+                  TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
                 ENDIF
-              ELSE
-                TEXP%ADR(IND_DTI)%P%R(I) = -SUMSRCP
-                TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
               ENDIF
             ENDIF
 !
@@ -326,7 +330,7 @@
               CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
 !
-              IF((PREC).AND.(THIFEMS%R(I).LE.0.D0)) THEN
+              IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
                 IF( SRCTI.GT.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
                   TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &                                     + SRCTI
