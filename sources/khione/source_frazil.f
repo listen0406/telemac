@@ -303,7 +303,12 @@
               ENDDO
 !
 !             DYNAMIC ICE COVER PRECIPITATION SOURCE TERM
-              IF(DYN_ICOVER.EQ.1) THEN
+              IF(DYN_ICOVER) THEN
+!               MAX SURFACE FRACTION
+                IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
+                  TN%ADR(IND_DCI)%P%R(I) = 1.D0
+                ENDIF
+! ~~>           SOURCE TERM FOR ICE COVER
                 IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
                   TEXP%ADR(IND_DCI)%P%R(I) = - SUMSRCP / PRE_MIN
                   IF(TN%ADR(IND_DCI)%P%R(I)+
