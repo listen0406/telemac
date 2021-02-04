@@ -237,7 +237,7 @@ Depending on ice processes selected in the \khione steering file multiple tracer
 are included in the simulation (see section \ref{ice_processes_activation}).
 Tracers are always stored in the same order, starting from
 \telkey{TEMPERATURE} followed by \telkey{SALINITY} and then by frazil volume fractions \telkey{FRAZIL k} where $k$ is the class (frazil classes being stored from the lowest to the widest radius).
-If the number of class is equal to $1$, then the name of the frazil tracer is simply: \telkey{FRAZIL}.
+If the number of class is equal to $1$, then the name of the frazil tracer is simply: \telkey{FRAZIL}. Last, the tracers representing the dynamic ice cover are listed: \telkey{ICE COVER FRAC.} and \telkey{ICE COVER THICK.}.
 
 \
 
@@ -245,12 +245,10 @@ Tracer initial and boundary conditions must be defined within the \telemac{2D} o
 steering file with as well as the associated numerical parameters for the \telkey{TEMPERATURE} and \telkey{SALINITY} tracers.
 
 On the other hand, all ice related tracers are managed whithin the \khione steering file.
-The frazil volume fraction tracers properties are set in the \khione streering file, with the following keywords:
+The numerical tracers properties are set in the \khione streering file, with the following keywords:
 
 \begin{itemize}
-  \item \telkey{INITIAL FRAZIL CONCENTRATION VALUES}, one value by frazil class (default = 0 for all classes),
-  \item \telkey{PRESCRIBED FRAZIL CONCENTRATION VALUES}, one value by frazil class and by liquid boundary, first set all prescribed values for the first boundary, then all values for the second, etc...,
-  \item \telkey{SCHEME FOR ADVECTION OF FRAZIL}, one value for all classes (default = 5),
+  \item \telkey{SCHEME FOR ADVECTION OF TRACERS}, one value for all classes (default = 5),
     \begin{itemize}
       \item 0 = no advection
       \item 1 = characteristics
@@ -262,7 +260,7 @@ The frazil volume fraction tracers properties are set in the \khione streering f
       \item 14 = N-scheme for tidal flats
       \item 15 = ERIA scheme only for 2D
     \end{itemize}
-  \item \telkey{SCHEME OPTION FOR ADVECTION OF FRAZIL}, one value for all classes, only for PSI or N schemes (default = 4),
+  \item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS}, one value for all classes, only for PSI or N schemes (default = 4),
     \begin{itemize}
       \item 1 = explicit
       \item 2 = predictor-corrector
@@ -270,7 +268,7 @@ The frazil volume fraction tracers properties are set in the \khione streering f
       \item 4 = implicit
     \end{itemize}
   \item \telkey{SCHEME FOR DIFFUSION OF FRAZIL IN 3D} not used yet, %TODO update when used by the code
-  \item \telkey{SOLVER FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 1),
+  \item \telkey{SOLVER FOR DIFFUSION OF TRACERS}, one value for all classes (default = 1),
     \begin{itemize}
       \item 1: conjugate gradient,
       \item 2: conjugate residual,
@@ -281,10 +279,10 @@ The frazil volume fraction tracers properties are set in the \khione streering f
       \item 7: GMRES,
       \item 8: direct solver.
     \end{itemize}
-  \item \telkey{SOLVER OPTION FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 5),
-  \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR FRAZIL}, one value for all classes (default = 60),
-  \item \telkey{ACCURACY FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 10$^{-8}$),
-  \item \telkey{PRECONDITIONING FOR DIFFUSION OF FRAZIL}, one value for all classes (default = 2),
+  \item \telkey{SOLVER OPTION FOR DIFFUSION OF TRACERS}, one value for all classes (default = 5),
+  \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR TRACERS}, one value for all classes (default = 60),
+  \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS}, one value for all classes (default = 10$^{-8}$),
+  \item \telkey{PRECONDITIONING FOR DIFFUSION OF TRACERS}, one value for all classes (default = 2),
     \begin{itemize}
       \item 0: no preconditioning,
       \item 2: diagonal,
@@ -298,9 +296,22 @@ The frazil volume fraction tracers properties are set in the \khione streering f
       \item 21: diagonal condensed and Crout in 3D,
       \item 34: diagonal and direct solver on the vertical in 3D.
     \end{itemize}
-  \item \telkey{COEFFICIENT FOR DIFFUSION OF FRAZIL}, one value by frazil class (default = 10$^{-6}$ for all classes)
   \item \telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL} not used yet, %TODO update when used by the code
-  \item \telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL} not used yet, %TODO update when used by the code
+  \item \telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL} not used yet. %TODO update when used by the code
+\end{itemize}
+
+The physical properties of the tracers are then set individually in the \khione steering file, with the following keywords:
+
+\begin{itemize}
+  \item \telkey{INITIAL FRAZIL CONCENTRATION VALUES}, one value by frazil class (default = 0 for all classes),
+  \item \telkey{PRESCRIBED FRAZIL CONCENTRATION VALUES}, one value by frazil class and by liquid boundary, first set all prescribed values for the first boundary, then all values for the second, etc...,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF FRAZIL}, one value by frazil class (default = 10$^{-6}$ for all classes)
+  \item \telkey{INITIAL COVER CONCENTRATION VALUE} (default = 0),
+  \item \telkey{PRESCRIBED COVER CONCENTRATION VALUES}, one value by liquid boundary,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF COVER CONCENTRATION} (default = 0),
+  \item \telkey{INITIAL THICKNESS CONCENTRATION VALUE} (default = 0),
+  \item \telkey{PRESCRIBED THICKNESS CONCENTRATION VALUES}, one value by liquid boundary,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF COVER THICKNESS} (default = 0).
 \end{itemize}
 
 
