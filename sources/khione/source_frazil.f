@@ -42,7 +42,7 @@
      &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
      &                ICETYPEP,SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,
      &                PHIH,PHIP,PHIW,ANFEM,THETA0,THETA1,BETA1,VBB,
-     &                THIFEM,THIFEMS,THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,
+     &                THIFEM,THIFEMS,TMELT,TCR,BCH,CP_EAU,
      &                RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
      &                SALINITY,INRJB,RK_FRZL,IND_DCI,VBK,PREC,IND_DTI,
      &                PRE_MIN
@@ -89,6 +89,7 @@
       DOUBLE PRECISION            :: SRCTI
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,HWI,HIN
+      DOUBLE PRECISION            :: THIFEMF
 !
       INTRINSIC MAX
 !
@@ -143,11 +144,13 @@
 ! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(PREC) THEN
+              THIFEMF = TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL ti = STATIC ICE ti + DYN. ICE ti
-              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
+              THIFEM%R(I) = THIFEMS%R(I) + THIFEMF
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
             ELSE
+              THIFEMF = 0.D0
               THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
 !
@@ -180,7 +183,7 @@
             PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE 
+! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
@@ -276,7 +279,7 @@
               CALL EROSION_DEPOSITION(
      &          TN%ADR(J)%P%R(I),SRCF,
      &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
-     &          VBB%R(I),THIFEMF%R(I),HUN%R(I),
+     &          VBB%R(I),THIFEMF,
      &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
 !     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
 
@@ -293,7 +296,7 @@
                 J = IND_FRA+K-1
                 SRCP = -VBK(K)*TN%ADR(J)%P%R(I)*DT
 ! ~~>           SOURCE TERM FOR FRAZIL ICE
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) 
+                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCP/HPROP%R(I)
                 SUMSRCP = SRCP + SUMSRCP
               ENDDO

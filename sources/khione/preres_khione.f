@@ -60,8 +60,7 @@
 !     COMPUTING TOTAL ICE THICKNESS
 !=======================================================================
 !
-      CALL OS( 'X=Y+Z   ', X=THIFEM,Y=THIFEMS,Z=THIFEMF )
-      CALL OS( 'X=X+Y   ', X=THIFEM,Y=HUN)
+      CALL OS( 'X=Y     ', X=THIFEM,Y=THIFEMS)
 !
 !=======================================================================
 !     COMPUTES THE EQUIVALENT SURFACE ELEVATION

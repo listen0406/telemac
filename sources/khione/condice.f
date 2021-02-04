@@ -106,10 +106,6 @@
       CALL OS('X=C     ', X=THIFEM, C=0.D0 )
 !     SOLID ICE THICKNESS
       CALL OS('X=C     ', X=THIFEMS, C=0.D0 )
-!     FRAZIL ICE THICKNESS
-      CALL OS('X=C     ', X=THIFEMF, C=0.D0 )
-!     UNDERCOVER ICE THICKNESS
-      CALL OS('X=C     ', X=HUN, C=0.D0 )
 !
       CALL OS('X=C     ', X=ICESTR, C=FICE )
 !
@@ -142,7 +138,6 @@
 !     ADJUST INITIAL WATER DEPTH AS A RESULT OF ICE COVER
 !
       CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
-      CALL OS('X=X+CY  ', X=H, Y=THIFEMF, C=-RHO_ICE/RO0 )
 !
 !-----------------------------------------------------------------------
 !

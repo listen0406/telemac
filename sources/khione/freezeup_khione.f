@@ -913,7 +913,7 @@
                     SUBROUTINE EROSION_DEPOSITION
 !                   *****************************
 !
-     &  ( FRZL,SRCGM,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
+     &  ( FRZL,SRCGM,THETA0,THETA1,BETA1,VBB,THIFEMF,
      &    ANFEM,VMAG,DEPTH,ISBAR )
 !
 !***********************************************************************
@@ -928,7 +928,6 @@
 !| BETA1   |-->| RATE OF REENTRAINMENT OF SURFACE ICE PER UNIT AREA
 !| DEPTH   |-->| WATER DEPTH
 !| FRZL    |-->| FRAZIL CONCENTRATION
-!| HUN     |-->| UNCOVERED ICE THICKNESS
 !| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
 !| SRCGM    |<->| EXPLICIT SOURCE OF FRAZIL
 !| THETA0  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - OPEN WATER
@@ -946,7 +945,7 @@
       DOUBLE PRECISION, INTENT(IN)     :: FRZL,ANFEM
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM
       DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF,HUN
+      DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF
       LOGICAL, INTENT(IN)              :: ISBAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
