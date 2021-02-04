@@ -341,7 +341,7 @@
                     SUBROUTINE ICOVER_GROWTH
 !                   ************************
 !
-     &(SRCTI,TWAT,TMELT,SUMPH,ANFEM,THIFEM,HWI,DT)
+     &(SRCTI,TWAT,TMELT,SUMPH,THIFEM,HWI,DT)
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -369,7 +369,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: HWI
       DOUBLE PRECISION, INTENT(IN)    :: TWAT,TMELT,SUMPH
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: ANFEM,THIFEM
+      DOUBLE PRECISION, INTENT(IN)    :: THIFEM
       DOUBLE PRECISION, INTENT(INOUT) :: SRCTI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

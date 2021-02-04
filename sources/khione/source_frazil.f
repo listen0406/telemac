@@ -139,17 +139,29 @@
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE THICKNESS
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(PREC) THEN 
+              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_THI)%P%R(I)
+              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_PRE)%P%R(I))
+            ELSE
+              THIFEM%R(I) = THIFEMS%R(I)
+            ENDIF
+!
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       ATMOSPHERIC HEAT FLUXES
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
-            IF(ICETYPE%I(I).GT.1) THEN
+!            IF(ANFEM%R(I).GT. 0.D0) THEN
               CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
      &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
      &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
      &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
-            ENDIF
+!            ELSE
+!              SUMPH_ICE%R(I) = 0.D0
+!            ENDIF
 !
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
@@ -300,41 +312,33 @@
               ENDIF
             ENDIF
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       COMPUTING TOTAL ICE THICKNESS
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(PREC) THEN 
-              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_THI)%P%R(I)
-              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_PRE)%P%R(I))
-            ELSE
-              THIFEM%R(I) = THIFEMS%R(I)
-            ENDIF
-!
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !           COMPUTING ICE COVER THERMAL GROWTH
-            CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
-     &        TMELT%R(I),SUMPH%R(I),ANFEM%R(I),THIFEM%R(I),HWI,DT)
+!            IF(ANFEM%R(I).GT. 0.D0) THEN
+              CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
+     &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
 !
-            IF((PREC).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-              IF( SRCTI.GT.(-1.D0*TN%ADR(IND_THI)%P%R(I))) THEN
-                TEXP%ADR(IND_THI)%P%R(I) = TEXP%ADR(IND_THI)%P%R(I)
-     &                                   + SRCTI
-              ENDIF
-            ELSE
-              IF(ICETYPE%I(I).GT.1) THEN
-                IF( SRCTI.GT.(-1.D0*THIFEMS%R(I)) ) THEN
-                  THIFEMS%R(I) = THIFEMS%R(I) + SRCTI
-                ELSE
-                  THIFEMS%R(I) = 0.D0
+              IF((PREC).AND.(THIFEMS%R(I).LE.0.D0)) THEN
+                IF( SRCTI.GT.(-1.D0*TN%ADR(IND_THI)%P%R(I))) THEN
+                  TEXP%ADR(IND_THI)%P%R(I) = TEXP%ADR(IND_THI)%P%R(I)
+     &                                     + SRCTI
+                ENDIF
+              ELSE
+                IF(ICETYPE%I(I).GT.1) THEN
+                  IF( SRCTI.GT.(-1.D0*THIFEMS%R(I)) ) THEN
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI
+                  ELSE
+                    THIFEMS%R(I) = 0.D0
+                  ENDIF
                 ENDIF
               ENDIF
-            ENDIF
+!            ENDIF
 !
 ! ~~>       COMPLETE MELT DOWN
-            IF( THIFEMS%R(I).LE.0.D0 .OR.
+            IF( THIFEMS%R(I).LE.0.D0 .AND.
      &          ANFEM%R(I).LE.0.D0 ) THEN
               IT = ICETYPE%I(I)
               ITP = ICETYPEP%I(I)
