@@ -965,7 +965,7 @@
       ENDIF
 !
 !     EROSION / DEPOSITION SOURCE TERM
-      HE = ( 1.D0-SURF_EF ) * ( THIFEMF + HUN )
+      HE = ( 1.D0-SURF_EF ) * THIFEMF
       SRCGM = (BETA1*HE*ANFEM)/DEPTH - PV
 !
       RETURN

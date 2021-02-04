@@ -86,6 +86,7 @@
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP,SUMSRCP
+      DOUBLE PRECISION            :: SRCTI
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
       DOUBLE PRECISION            :: B2,B3,HWI,HIN
 !
@@ -294,26 +295,47 @@
      &                                       TN%ADR(IND_PRE)%P%R(I)
                 ENDIF
               ELSE
-                TEXP%ADR(IND_THI)%P%R(I) = - SUMSRCP
+                TEXP%ADR(IND_THI)%P%R(I) = -SUMSRCP
                 TEXP%ADR(IND_PRE)%P%R(I) = 0.D0
               ENDIF
+            ENDIF
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE THICKNESS
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(PREC) THEN 
+              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_THI)%P%R(I)
+              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_PRE)%P%R(I))
+            ELSE
+              THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(ICETYPE%I(I).GT.1) THEN
-!             COMPUTING ICE COVER THERMAL GROWTH
-              CALL ICOVER_GROWTH( TN%ADR(IND_T)%P%R(I),
-     &          TMELT%R(I),SUMPH%R(I),ANFEM%R(I),THIFEMS%R(I),HWI,DT)
 !
-!             COMPUTING TOTAL ICE THICKNESS
-              THIFEM%R(I) = THIFEMS%R(I) + THIFEMF%R(I) + HUN%R(I)
+!           COMPUTING ICE COVER THERMAL GROWTH
+            CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
+     &        TMELT%R(I),SUMPH%R(I),ANFEM%R(I),THIFEM%R(I),HWI,DT)
+!
+            IF((PREC).AND.(THIFEMS%R(I).LE.0.D0)) THEN
+              IF( SRCTI.GT.(-1.D0*TN%ADR(IND_THI)%P%R(I))) THEN
+                TEXP%ADR(IND_THI)%P%R(I) = TEXP%ADR(IND_THI)%P%R(I)
+     &                                   + SRCTI
+              ENDIF
+            ELSE
+              IF(ICETYPE%I(I).GT.1) THEN
+                IF( SRCTI.GT.(-1.D0*THIFEMS%R(I)) ) THEN
+                  THIFEMS%R(I) = THIFEMS%R(I) + SRCTI
+                ELSE
+                  THIFEMS%R(I) = 0.D0
+                ENDIF
+              ENDIF
             ENDIF
 !
 ! ~~>       COMPLETE MELT DOWN
-            IF( (THIFEMS%R(I)+THIFEMF%R(I)).LE.0.D0 .AND.
-     &           ANFEM%R(I).LE.0.D0 ) THEN
+            IF( THIFEMS%R(I).LE.0.D0 .OR.
+     &          ANFEM%R(I).LE.0.D0 ) THEN
               IT = ICETYPE%I(I)
               ITP = ICETYPEP%I(I)
               IL = ICELOC%I(I)
@@ -326,7 +348,9 @@
 !
           ELSE
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       ATMOSPHERIC HEAT FLUXES
+!           ~~~~~~~~~~~~~~~~~~~~~~~
             PHCL%R(I) = 0.D0
             PHRI%R(I) = 0.D0
             PHPS%R(I) = 0.D0

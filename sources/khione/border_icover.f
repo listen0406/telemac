@@ -28,7 +28,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMF,THIFEMS,
+      USE DECLARATIONS_KHIONE, ONLY:BD_ICE,ANFEM,THIFEMS,
      &                              ANFEM0,IT1,IT2,T1,
      &                              ICETYPE,VCRBOR,VCRBOM,TCR,VZ,
      &                              TC,TMELT,ICELOC,ICETYPEP,T2
@@ -84,7 +84,7 @@
 !         BUOYANT VELOCITY
           VB = MAX( 0.D0, -0.025D0*TCR%R(I) + 0.005D0 )
 !         BORDER ICE THICKNESS /!\ TODO: DOUBLE CHECK VALIDITY
-          THICK = THIFEMS%R(I)+THIFEMF%R(I)
+          THICK = THIFEMS%R(I)
 !         VELOCITY CRITERIA FOR DYNAMIC BORDER ICE GROWTH
           USTAR = MAX( 0.175D0, VMAG / MAX(VCRBOM,1.D-12) )
 !
@@ -200,7 +200,7 @@
 !
 !         SWITCH FROM GROWING DYNAMIC TO STATIC BORDER ICE
             ELSEIF( IL .GE. 3 ) THEN
-!           USE DWB TO COMPUTE THIFEMS, THIFEMF AND ANFEM ?
+!           USE DWB TO COMPUTE THIFEMS AND ANFEM ?
               IF(IL.EQ.3) ICELOC%I(I) = 1         !=> INSTANT SWITCH
               IF(IL.EQ.4) ICELOC%I(I) = 2         !=> INSTANT SWITCH
               ICETYPEP%I(I) = 2
@@ -210,7 +210,6 @@
 !           NOT PART OF THE DYNAMIC ICE COVER
               ICETYPEP%I(I) = 2         !=> INSTANT SWITCH
               THIFEMS%R(I) = 0.D0
-              THIFEMF%R(I) = 0.D0
               ANFEM%R(I) = ANFEM0
 !
             ENDIF
@@ -219,7 +218,6 @@
           ELSEIF( IT2%I(I).EQ.2 ) THEN
             IF( IL .LT. 3 ) THEN
               THIFEMS%R(I) = 0.D0
-              THIFEMF%R(I) = 0.D0
               ANFEM%R(I) = ANFEM0
               IF(IL.EQ.1) ICELOC%I(I) = 3         !=> INSTANT SWITCH
               IF(IL.EQ.2) ICELOC%I(I) = 4         !=> INSTANT SWITCH

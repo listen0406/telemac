@@ -341,7 +341,7 @@
                     SUBROUTINE ICOVER_GROWTH
 !                   ************************
 !
-     &(TWAT,TMELT,SUMPH,ANFEM,THIFEMS,HWI,DT)
+     &(SRCTI,TWAT,TMELT,SUMPH,ANFEM,THIFEM,HWI,DT)
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -350,11 +350,12 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| SRCTI   |<->| ICE COVER THICKNESS SOURCE TERM
 !| DT      |-->| TIME STEP
 !| HWI     |-->| WATERICE HEAT COEFFICIENT
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
-!| ANFEM   |<->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| THIFEMS |<->| SOLID ICE THICKNESS
+!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| THIFEM  |-->| TOTAL ICE COVER THICKNESS
 !| TMELT   |-->| FREEZING POINT OF WATER
 !| TWAT    |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -368,31 +369,19 @@
       DOUBLE PRECISION, INTENT(IN)    :: HWI
       DOUBLE PRECISION, INTENT(IN)    :: TWAT,TMELT,SUMPH
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,THIFEMS
+      DOUBLE PRECISION, INTENT(IN)    :: ANFEM,THIFEM
+      DOUBLE PRECISION, INTENT(INOUT) :: SRCTI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      DOUBLE PRECISION AUX,DH
+      DOUBLE PRECISION AUX
 !
 !-----------------------------------------------------------------------
 !
       AUX = DT/(RHO_ICE*LH_ICE)
-      DH = - AUX*SUMPH/(THIFEMS*LIN_ICEAIR/TC_BI + 1.D0)
-     &     - AUX*HWI*(TWAT-TMELT)
-!
-      IF( DH.GT.(-THIFEMS) ) THEN
-        THIFEMS = THIFEMS + DH
-      ELSE
-        THIFEMS = 0.D0
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     NOT ALLOWING NEGATIVE ICE COVER THICKNESS
-!
-      IF( THIFEMS.LE.0.D0 ) THIFEMS = 0.D0
-      IF( THIFEMS.LE.0.D0 ) ANFEM = 0.D0
+      SRCTI = - AUX*SUMPH/(THIFEM*LIN_ICEAIR/TC_BI + 1.D0)
+     &        - AUX*HWI*(TWAT-TMELT)
 !
 !-----------------------------------------------------------------------
 !
