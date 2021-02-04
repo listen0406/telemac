@@ -111,9 +111,9 @@ def test_precision2():
 
 def test_modif_coord():
     """
-    Test of alter precision
+    Test of alter coordinates
     """
-    print("\n ~> Testing alter precision")
+    print("\n ~> Testing alter modif_coord")
 
     file_name = "r2d_bowl_vf_gb_DoublePrecision_BigEndian.slf"
     out_file = "test-coord.slf"
@@ -136,6 +136,36 @@ def test_modif_coord():
         print(res.meshy-y)
         raise TelemacException(\
             "Test alter coord failed")
+
+    res.close()
+
+def test_rotate():
+    """
+    Test of alter rotate
+    """
+    print("\n ~> Testing alter rotate")
+
+    file_name = "r2d_gouttedo.slf"
+    out_file = "test-rotate.slf"
+
+    angle = 90 * np.pi/180.
+
+
+    res = TelemacFile(file_name)
+    x = np.cos(angle)*res.meshx - np.sin(angle)*res.meshy
+    y = np.sin(angle)*res.meshx + np.cos(angle)*res.meshy
+    res.close()
+
+    alter(file_name, out_file, rotate=90, force=True)
+
+    res = TelemacFile(out_file)
+
+    if np.any(np.abs((res.meshx-x)/max(np.abs(res.meshx))) > 1e-6) or \
+       np.any(np.abs((res.meshy-y)/max(np.abs(res.meshy))) > 1e-6):
+        print(res.meshx-x)
+        print(res.meshy-y)
+        raise TelemacException(\
+            "Test alter rotate failed")
 
     res.close()
 
@@ -355,6 +385,7 @@ class VnvStudy(AbstractVnvStudy):
         test_precision()
         test_precision2()
         test_modif_coord()
+        test_rotate()
         test_ll2utm()
         test_utm2ll()
         test_ll2sph()

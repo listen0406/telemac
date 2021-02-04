@@ -198,7 +198,7 @@ def alter_parser(subparser):
         help="scales the ATs")
 
 
-    group = parser.add_argument_group('Coordiantes modification')
+    group = parser.add_argument_group('Coordinates modification')
     # Change coordiantes
     group.add_argument(\
         "--sph2ll",
@@ -237,6 +237,21 @@ def alter_parser(subparser):
         "--Y*?",
         dest="mul_y", type=float, default=1.,
         help="scales the meshy")
+
+    group.add_argument(\
+            "--rotate",
+            dest="rotate", type=float,
+            default=None,
+            help="Angle of rotation (counter clockwise) to apply in degree")
+    group.add_argument(\
+            "--rotation-point",
+            dest="rot_pt", type=float, nargs=2,
+            default=[0, 0],
+            help="Point around which to do the rotation")
+    group.add_argument(\
+        "--center", action="store_true",
+        dest="center", default=False,
+        help="Apply rotation with center of mesh as rotation point")
 
     return subparser
 
@@ -352,6 +367,8 @@ def main():
               toogle_endian=options.toogle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
+              rotate=options.rotate, rot_pt=options.rot_pt,
+              center=options.center,
               sph2ll=sph2ll, ll2sph=ll2sph,
               longitude=longitude, latitude=latitude,
               utm2ll=utm2ll, ll2utm=ll2utm,

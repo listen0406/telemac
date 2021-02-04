@@ -249,6 +249,7 @@ def alter(input_file, output_file,
           toogle_precision=False,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
+          rotate=None, rot_pt=[0, 0], center=False,
           sph2ll=False, ll2sph=False,
           longitude=None, latitude=None,
           utm2ll=False, ll2utm=False,
@@ -273,6 +274,10 @@ def alter(input_file, output_file,
     @param mul_x (float) Value multiplicated to X coordiantes (X=mul_x*X+add_x)
     @param add_y (float) Value added to Y coordiantes (Y=mul_y*Y+add_y)
     @param mul_y (float) Value multiplicated to Y coordiantes (Y=mul_y*Y+add_y)
+    @param rotate (float) Angle for rotation (counter clockwise) in degree
+    @param rot_pt (float, float) Coordinates of the point arond which to do the
+    rotation (default (0,0))
+    @param center (bool) If True will use center of the mesh as rotation point
     @param sph2ll (bool) Converter coordiantes from spherical to long/lat
     @param ll2sph (bool) Converter coordiantes from long/lat to spherical
     @param longitude (int) longitude for conversion
@@ -337,12 +342,26 @@ def alter(input_file, output_file,
     else:
         date = inres.datetime
 
+
     if mul_x != 1. or add_x != 0.:
         print(" ~> modification of coord x: {}*x+{}".format(mul_x, add_x))
     meshx = inres.meshx*mul_x + add_x
     if mul_y != 1. or add_y != 0.:
         print(" ~> modification of coord y: {}*y+{}".format(mul_y, add_y))
     meshy = inres.meshy*mul_y + add_y
+
+    if rotate is not None:
+        if center:
+            rot_x = (np.max(meshx) - np.min(meshx))/2
+            rot_y = (np.max(meshy) - np.min(meshy))/2
+        else:
+            rot_x = rot_pt[0]
+            rot_y = rot_pt[1]
+        angle = rotate * np.pi/180.
+        x = np.cos(angle)*(meshx -rot_x) - np.sin(angle)*(meshy -rot_y)
+        y = np.sin(angle)*(meshx -rot_x) + np.cos(angle)*(meshy -rot_y)
+        meshx = x + rot_x
+        meshy = y + rot_y
 
     # converter mesh coordinates
     if sph2ll:
