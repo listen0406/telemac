@@ -93,17 +93,17 @@
      &      'VOLUME FRACTION ')
         ENDIF
 !
-!   ~~> FRAZIL PRECIPITATION
+!   ~~> DYNAMIC ICE COVER
         IF(PREC) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_PRE,.TRUE.,
-     &      'FRASIL PRECIPITA',
-     &      'FRAZIL PRECIPITA',
+     &      IND_DCI,.TRUE.,
+     &      'FRACTION COUV.  ',
+     &      'ICE COVER FRAC. ',
      &      'SURFAC FRACTION ')
           CALL ADDTRACER(NAMETRAC,NTRAC,
-     &      IND_THI,.TRUE.,
+     &      IND_DTI,.TRUE.,
      &      'EPAISSEUR COUV. ',
-     &      'COVER THICKNESS ',
+     &      'ICE COVER THICK.',
      &      '   M            ')
         ENDIF
 !

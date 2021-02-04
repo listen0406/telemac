@@ -137,7 +137,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plotting temperature map
         vnv_plot2d(\
-            'FRAZIL PRECIPITA',
+            'ICE COVER FRAC.',
             res_vnv_2,
             record=-1,
             filled_contours=True,
@@ -145,11 +145,11 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/Precipitation',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='Surface fraction (-)')
+            cbar_label='Ice cover fraction (-)')
 
         # Plotting temperature map
         vnv_plot2d(\
-            'COVER THICKNESS',
+            'ICE COVER THICK.',
             res_vnv_2,
             record=-1,
             filled_contours=True,
@@ -157,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/Thickness',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='Slush ice thickness (m)')
+            cbar_label='Ice cover thickness (m)')
 
 
         #----------------------------------------------------------------------

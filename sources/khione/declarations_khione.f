@@ -212,8 +212,8 @@
 !     SALINITY (DUPLICATED INDEX)
       INTEGER IND_S
 !
-!     FRAZIL PRECIPITATION (DUPLICATED INDEX)
-      INTEGER IND_PRE,IND_THI
+!     DYNAMIC ICE COVER (DUPLICATED INDEX)
+      INTEGER IND_DCI,IND_DTI
 !
 !=======================================================================
 !

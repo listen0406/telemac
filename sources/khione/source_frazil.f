@@ -44,7 +44,7 @@
      &                PHIH,PHIP,PHIW,ANFEM,THETA0,THETA1,BETA1,VBB,
      &                THIFEM,THIFEMS,THIFEMF,HUN,TMELT,TCR,BCH,CP_EAU,
      &                RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
-     &                SALINITY,INRJB,RK_FRZL,IND_PRE,VBK,PREC,IND_THI,
+     &                SALINITY,INRJB,RK_FRZL,IND_DCI,VBK,PREC,IND_DTI,
      &                PRE_MIN
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
@@ -144,9 +144,9 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(PREC) THEN
 !             TOTAL ti = STATIC ICE ti + DYN. ICE ti
-              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_THI)%P%R(I)
+              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
-              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_PRE)%P%R(I))
+              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
             ELSE
               THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
@@ -298,19 +298,19 @@
                 SUMSRCP = SRCP + SUMSRCP
               ENDDO
 !
-              IF(TN%ADR(IND_PRE)%P%R(I).LT.1.D0) THEN
-                TEXP%ADR(IND_PRE)%P%R(I) = - SUMSRCP / PRE_MIN
-                IF(TN%ADR(IND_PRE)%P%R(I)+
-     &             TEXP%ADR(IND_PRE)%P%R(I).GE.1.D0) THEN
-                  TEXP%ADR(IND_THI)%P%R(I) = PRE_MIN *
-     &              (TEXP%ADR(IND_PRE)%P%R(I)+TN%ADR(IND_PRE)%P%R(I)-
-     &              (1.D0 - TN%ADR(IND_PRE)%P%R(I)))
-                  TEXP%ADR(IND_PRE)%P%R(I) = 1.D0 -
-     &                                       TN%ADR(IND_PRE)%P%R(I)
+              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
+                TEXP%ADR(IND_DCI)%P%R(I) = - SUMSRCP / PRE_MIN
+                IF(TN%ADR(IND_DCI)%P%R(I)+
+     &             TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
+                  TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
+     &              (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
+     &              (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
+                  TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
+     &                                       TN%ADR(IND_DCI)%P%R(I)
                 ENDIF
               ELSE
-                TEXP%ADR(IND_THI)%P%R(I) = -SUMSRCP
-                TEXP%ADR(IND_PRE)%P%R(I) = 0.D0
+                TEXP%ADR(IND_DTI)%P%R(I) = -SUMSRCP
+                TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
               ENDIF
             ENDIF
 !
@@ -324,8 +324,8 @@
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
 !
               IF((PREC).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-                IF( SRCTI.GT.(-1.D0*TN%ADR(IND_THI)%P%R(I))) THEN
-                  TEXP%ADR(IND_THI)%P%R(I) = TEXP%ADR(IND_THI)%P%R(I)
+                IF( SRCTI.GT.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
+                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &                                     + SRCTI
                 ENDIF
               ELSE
