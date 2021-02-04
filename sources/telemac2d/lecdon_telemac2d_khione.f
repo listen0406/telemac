@@ -175,7 +175,7 @@
           ENDIF
         ENDDO
 !
-        IF(PREC) THEN
+        IF(DYN_ICOVER) THEN
 !         TRACERS KEYWORDS FOR PRECIPITATION
           CONC0 = MOTREA(ADRESS(2,38))
           THI0 = MOTREA(ADRESS(2,46))

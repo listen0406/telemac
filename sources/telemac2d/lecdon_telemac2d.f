@@ -150,7 +150,7 @@
      &                       NSEDSCE
       USE DECLARATIONS_KHIONE, ONLY: SCHADVFRZL,OPTADV_FRZL,SLVFRZL,
      &                               FRZL0,DIFFRZLNU,NPREFRZL,PREFRZL,
-     &                               IND_FRA,NC_FRA,PREC
+     &                               IND_FRA,NC_FRA,DYN_ICOVER
       USE INITIAL_DROGUES, ONLY: NDRG_CLSS,DRG_DENSITY
       USE ALGAE_TRANSP, ONLY:  NALG_CLSS
 !
@@ -1149,7 +1149,7 @@
       IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'KHIONE').AND.IND_FRA.GT.0
      &   .AND.NPREFRZL.GT.0) THEN
 !       TOTAL NUMBER OF TRACERS
-        IF(PREC) THEN
+        IF(DYN_ICOVER) THEN
 !         NUMBER OF BOUNDARIES
           NFR = NPREFRZL / (NC_FRA + 2)
           NTRACET = NTRACE / NFR + NC_FRA + 2
