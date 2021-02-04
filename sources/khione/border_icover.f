@@ -97,7 +97,7 @@
 !         --NOT-- BORDER ICE ALREADY, BUT ABOUT TO BE SWITCHED.
           IT1%I(I) = 0
 !
-!     > THRESHOLDS FOR STATIC BORDER ICE FORMATION
+!       > THRESHOLDS FOR STATIC BORDER ICE FORMATION
           IF( TCR%R(I).LE.(TC-TMELT%R(I)) .AND. ! THERMAL PROPERTY
      &        VB.GT.1.1D0*VZ%R(I) .AND.         ! BUOYANT VS. TURBULENCE
      &        VMAG.LT.VCRBOR ) THEN             ! CRITICAL VELOCITY
@@ -118,7 +118,7 @@
 !         --NOT-- BORDER ICE ALREADY, BUT ABOUT TO BE SWITCHED.
           IT2%I(I) = 0
 !
-!     > THRESHOLDS FOR DYNAMIC BORDER ICE FORMATION
+!       > THRESHOLDS FOR DYNAMIC BORDER ICE FORMATION
           IF( !THICK.GE.0.0D0 .AND.              ! CRITICAL THICKNESS
      &        USTAR.LE.1.D0 ) THEN              ! CRITICAL VELOCITY
             IF( IL .LT. 3.AND.ITP.NE.2  ) THEN
@@ -127,7 +127,7 @@
               IF( IL.EQ.2 ) IT2%I(I) = 2
 !
 !            ELSE !IF( IL.GE.3 ) THEN
-!     > FURTHER GROWING DYNAMIC ICE
+!        > FURTHER GROWING DYNAMIC ICE
 !              R = 14.1 * USTAR ** (-0.93) * ANFEM%R(I) ** 1.08
 !              DPHI = LIN_WATAIR*( TWAT%R(I) - TAIR%R(I) )
 !              DW = DPHI * R / ( ROEAU * LH_ICE )
@@ -178,43 +178,45 @@
 !
         ENDDO
 !
-!     ASSEMBLING THE MAX OF ALL VALUES - THE TWOS WILL BE SWITCHED
-!     CONVERSION BETWEEN INTEGER AND DOUBLE IS NECESSARY FOR PARCOM
+!       ASSEMBLING THE MAX OF ALL VALUES - THE TWOS WILL BE SWITCHED
+!       CONVERSION BETWEEN INTEGER AND DOUBLE IS NECESSARY FOR PARCOM
         IF(NCSIZE.GT.1)CALL PARCOM2I(IT1%I,IT2%I,IT2%I,NPOIN,1,3,2,MESH)
 !
 !-----------------------------------------------------------------------
 !
-!     SWITCHES BORDER NODES INTO STATIC BORDER ICE NODES
+!       SWITCHES BORDER NODES INTO STATIC BORDER ICE NODES
 !
         DO I = 1,NPOIN
           IT = ICETYPE%I(I)
           ITP = ICETYPEP%I(I)
           IL = ICELOC%I(I)
 !
+!       > STATIC BORDER ICE
           IF( IT1%I(I).EQ.2 ) THEN
-!     > STATIC BORDER ICE
-            ICETYPE%I(I) = 2           !=> INSTANT SWITCH
+            ICETYPE%I(I) = 2    !=> INSTANT SWITCH
+            THIFEMS%R(I) = 0.D0
+            ANFEM%R(I) = ANFEM0
 !
-!         SWITCH FROM SOLID DYNAMIC TO STATIC BORDER ICE
+!           SWITCH FROM SOLID DYNAMIC TO STATIC BORDER ICE
             IF( ITP .EQ. 2 ) THEN
 !
-!         SWITCH FROM GROWING DYNAMIC TO STATIC BORDER ICE
+!           SWITCH FROM GROWING DYNAMIC TO STATIC BORDER ICE
             ELSEIF( IL .GE. 3 ) THEN
 !           USE DWB TO COMPUTE THIFEMS AND ANFEM ?
               IF(IL.EQ.3) ICELOC%I(I) = 1         !=> INSTANT SWITCH
               IF(IL.EQ.4) ICELOC%I(I) = 2         !=> INSTANT SWITCH
               ICETYPEP%I(I) = 2
 !
-!         NEW STATIC BORDER ICE
+!           NEW STATIC BORDER ICE
             ELSE
-!           NOT PART OF THE DYNAMIC ICE COVER
-              ICETYPEP%I(I) = 2         !=> INSTANT SWITCH
+!             NOT PART OF THE DYNAMIC ICE COVER
+              ICETYPEP%I(I) = 2     !=> INSTANT SWITCH
               THIFEMS%R(I) = 0.D0
               ANFEM%R(I) = ANFEM0
 !
             ENDIF
 !
-!     > DYNAMIC BORDER ICE
+!       > DYNAMIC BORDER ICE
           ELSEIF( IT2%I(I).EQ.2 ) THEN
             IF( IL .LT. 3 ) THEN
               THIFEMS%R(I) = 0.D0

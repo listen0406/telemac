@@ -139,11 +139,13 @@
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       COMPUTING TOTAL ICE THICKNESS
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(PREC) THEN 
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(PREC) THEN
+!             TOTAL ti = STATIC ICE ti + DYN. ICE ti
               THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_THI)%P%R(I)
+!             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_PRE)%P%R(I))
             ELSE
               THIFEM%R(I) = THIFEMS%R(I)
@@ -153,15 +155,15 @@
 ! ~~>       ATMOSPHERIC HEAT FLUXES
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
-!            IF(ANFEM%R(I).GT. 0.D0) THEN
+            IF(ANFEM%R(I).GT. 0.D0) THEN
               CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
      &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
      &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
      &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
-!            ELSE
-!              SUMPH_ICE%R(I) = 0.D0
-!            ENDIF
+            ELSE
+              SUMPH_ICE%R(I) = 0.D0
+            ENDIF
 !
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
@@ -317,7 +319,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !           COMPUTING ICE COVER THERMAL GROWTH
-!            IF(ANFEM%R(I).GT. 0.D0) THEN
+            IF(ANFEM%R(I).GT.0.D0) THEN
               CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
 !
@@ -335,9 +337,9 @@
                   ENDIF
                 ENDIF
               ENDIF
-!            ENDIF
+            ENDIF
 !
-! ~~>       COMPLETE MELT DOWN
+! ~~>       COMPLETE MELT DOWN OF BORDER ICE
             IF( THIFEMS%R(I).LE.0.D0 .AND.
      &          ANFEM%R(I).LE.0.D0 ) THEN
               IT = ICETYPE%I(I)

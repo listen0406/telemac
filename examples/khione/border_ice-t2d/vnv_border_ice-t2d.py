@@ -148,7 +148,31 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$10^3$ $C_f$ (volume fraction)')
 
-            # Plotting ice cover thickness
+            # Plotting ice cover 
+            vnv_plot2d(\
+                'SOLID ICE CONC.',
+                res_ice_seq,
+                time=time,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/Ci-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$C_i$ (surface fraction)')
+
+            vnv_plot2d(\
+                'SOLID ICE THICK.',
+                res_ice_seq,
+                time=time,
+                filled_contours=True,
+                fig_size=fig_size,
+                fig_name='img/ti-2d_scalarmap_{}min'.format(minutes[idx]),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$t_i$ (mm)')
+
             vnv_plot2d(\
                 'TOTAL ICE THICK.',
                 res_ice_seq,
@@ -156,11 +180,11 @@ class VnvStudy(AbstractVnvStudy):
                 var_factor=1000.0,
                 filled_contours=True,
                 fig_size=fig_size,
-                fig_name='img/Hg-2d_scalarmap_{}min'.format(minutes[idx]),
+                fig_name='img/titot-2d_scalarmap_{}min'.format(minutes[idx]),
                 cmap_name='coolwarm',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$h_i$ $(mm)$')
+                cbar_label='$t_itot$ (mm)')
 
             # Plotting ice cover type
             vnv_plot2d(\
