@@ -34,7 +34,7 @@ describing the radius changes.
 On the other hand, the multi-class model consists in considering several classes, each one associated with a radius, noted $r_k$ for the $k^{\rm{th}}$ class.
 Thermal growth (or decay) is then modelled as mass exchanges between classes which also corresponds to particles increasing (or decreasing) in size.
 The selection of the model depends on the number of classes selected with the keyword
-\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE}. If only one class is selected, the mono-class model is used,
+\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE} (default = 1). If only one class is selected, the mono-class model is used,
 otherwise it is the multi-class model.
 
 \paragraph{Mono-class model}
@@ -51,7 +51,7 @@ in which,
 	\item $C$ is the frazil volume fraction,
 	\item $\nu_{t,C}$ is diffusivity of frazil,
 	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
-	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
+	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING} = 2 or 3 (default = 1).
   \item $S_P$ is the precipitation source term and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
 \end{itemize}
 
@@ -69,9 +69,9 @@ The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ cl
 	\item $C_k$ is the frazil volume fraction of the $k^{\rm{th}}$ class,
 	\item $\nu_{t,k}$ is diffusivity of frazil of the $k^{\rm{th}}$ class,
 	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
-	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION},
-	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP},
-	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING}.
+	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 1),
+	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} (default = 1),
+	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING} = 2 or 3 (default = 1).
   \item $S_P^k$ is the precipitation source term by class and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
 \end{itemize}
 In this model, the total frazil volume fraction $C$ is computed as
@@ -90,9 +90,9 @@ The number of particles per unit volume for each class is given by $n_k=C_k/V_k$
 %---------------------------------------------------------------------------
 \subsection{Shape of frazil crystals}
 Frazil crystals are supposed to have the same disk shaped geometry, as described in Figure \ref{fig:crystal_shape}, characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
-The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS}.
+The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS} (default = 1E-4).
 The thickness of each crytal is defined via the ratio $R$
-which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO}.
+which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO} (default = 10).
 
 \begin{figure}[H]
     \begin{center}
@@ -121,10 +121,10 @@ where
 \begin{itemize}
 	\item $K_w$ is the thermal conductivity of water,
 	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f$ which
-is either defined with the keyword \telkey{FREEZING POINT OF WATER} or
+is either defined with the keyword \telkey{FREEZING POINT OF WATER} (default = 0) or
 depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$ if \telkey{SALINITY=YES},
     \item $l_k$ is the characteristic length scale of the $k^{\rm{th}}$ class, supposed to be equal to $r_k$ as suggested in \cite{holland_JFM_2005, holland_2006},
-    \item $Nu_k$ is the Nusselt number associated with the $k^{\rm{th}}$ class. Different methods can be selected to estimate the Nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
+    \item $Nu_k$ is the Nusselt number associated with the $k^{\rm{th}}$ class. Different methods can be selected to estimate the Nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER} (default=1).
 \end{itemize}
 
 
@@ -201,15 +201,18 @@ considered in the case of the mono-class model.
 
 
 \paragraph{Nusslet number}
-The Nusselt number $Nu_k$ model can be chosen via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER}.
+The Nusselt number $Nu_k$ model can be chosen via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER} (default=1).
 The available models are:
 \begin{lstlisting}
-1 : WADIA (1974) & BATCHELOR (1980)
-2 : CONSTANT NUSSELT NUMBER
+1 : CONSTANT NUSSELT NUMBER
+2 : WADIA (1974) & BATCHELOR (1980)
 \end{lstlisting}
 
 \begin{enumerate}
-\item When \telkey{MODEL FOR THE NUSSELT NUMBER=1}
+\item When \telkey{MODEL FOR THE NUSSELT NUMBER=1}, the Nusselt number is set to a constant value for each class which can be adjusted
+with the keyword \telkey{NUSSELT NUMBER} (default $= 4$).
+
+\item When \telkey{MODEL FOR THE NUSSELT NUMBER=2}
 the Nusselt number $Nu_k$ is defined with the parametrization initially proposed in \cite{Batchelor_1980} and
 \cite{wadia_1974} and summerized in \cite{daly_1984} and \cite{holland_2006}.
 Let us define the Kolmogorov length scale
@@ -259,9 +262,6 @@ in which
   \caption{Nusselt number as a function of the ratio $m^{*}$}
   \label{fig:nusselt}
 \end{figure}
-
-\item When \telkey{MODEL FOR THE NUSSELT NUMBER=2}, the Nusselt number is set to a constant value for each class which can be adjusted
-with the keyword \telkey{NUSSELT NUMBER} (default $= 4$).
 \end{enumerate}
 
 \begin{WarningBlock}{Note:}
@@ -277,7 +277,7 @@ When frazil crystals collide, new nuclei are detached
 which increases the volume fraction of the smallest particles.
 This is known as the secondary nucleation process.
 There are two variants of secondary nucleation model implemented in \khione
-which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION}:
+which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 1):
 \begin{lstlisting}
 0 : NO SECONDARY NUCLEATION
 1 : SVENSSON & OMSTEDT (1994)
@@ -296,7 +296,7 @@ and $n_k$ the number of particles of class $k$ per unit volume.
 \label{eq:model:ssn:average_number_of_particle}
 \end{equation}
 $n_{max}$ is a parameter used to limit collisions impact which
-can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER}.
+can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER} (default = 1.E3).
 %A value of $n_{max}=10^3$ is suggested in \cite{Omstedt_1994}.
 The relative velocity is estimated from the rising and turbulent velocities such that
 \begin{equation}
@@ -306,7 +306,7 @@ w^r_k= \sqrt{ {U^t_k}^2+ w_k^2 },
 with
 \begin{itemize}
 	\item $U^t_k$ the turbulent velocity of crystals estimated by $U^t_k= 2 r_k \sqrt{ \frac{\epsilon}{15 \nu} }$,
-	\item $w_k$ the buoyant rise velocity of frail crystals. Different models can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}.
+	\item $w_k$ the buoyant rise velocity of frail crystals. Different models can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY} (default = 1).
 \end{itemize}
 Finally, volume fraction change rate due to secondary nucleation can be written as:
 \begin{equation}
@@ -331,7 +331,7 @@ Mass exchanges between classes due to the secondary nucleation process are schem
 \paragraph{Rise velocity of frazil crystals}
 \label{buoyancy}
 Different empirical approaches are proposed in the literature to estimate the rise velocity $w_k$.
-The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY}:
+The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY} (default = 1):
 \begin{lstlisting}
 1 : DALY (1984)
 2 : DALY INTERMEDIATE (1984)
@@ -360,7 +360,7 @@ in which
     \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration,
 	\item $K_v = 2 \pi /R$ is the volumetric shape factor.
 \end{itemize}
-\item This formulation was later simplified into $w_k=30r_k^{1.2}$ which only
+\item The previous formulation was later simplified into $w_k=30r_k^{1.2}$ which only
 takes into account the intermediate range (units for radius and rise velocity in this formulation
 are cm and cm/s).
 
@@ -393,7 +393,7 @@ All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C
 \label{section:flocculation}
 
 The flocculation model can be selected with the keyword
-\telkey{MODEL FOR THE FLOCCULATION AND BREAKUP}:
+\telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} (default = 1):
 \begin{lstlisting}
 0 : NO FLOCCULATION
 1 : SVENSSON AND OMSTEDT (1994)
@@ -425,7 +425,7 @@ supposed to be linearly dependent on radius:
 where
 \begin{itemize}
 	\item $a_{floc}$ represents the proportion of frazil crystals that move from class $k$ to $k+1$ per second,
-    which can be tuned with the keyword \telkey{FLOCCULATION AFLOC PARAMETER},
+    which can be tuned with the keyword \telkey{FLOCCULATION AFLOC PARAMETER} (default = 1.E3),
     \item $r_k$ is the radius of the $k^{\rm{th}}$ class,
     \item $r_1$ is the radius of the first class.
 \end{itemize}
@@ -439,7 +439,7 @@ where
 Modeling primary nucleation is still a major difficulty in frazil studies as the seeding process is
 not fully understood yet. It depends on atmospheric conditions (snow, mist) and water impurities.
 In \khione there are two ways to introduce primary nuclei in the media, which can be selected via the keyword
-\telkey{MODEL FOR FRAZIL SEEDING}:
+\telkey{MODEL FOR FRAZIL SEEDING} (default = 1):
 \begin{lstlisting}
 0 : NO SEEDING
 1 : MINIMUM CONC. THRESHOLD
@@ -478,6 +478,11 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
 Frazil ice particles rise to the surface due to buoyancy effects.
 Once enough particles have reach the surface, a thin layer of surface frazil ice starts to form, which can later transform into an ice cover.
 In the present model, the thin surface layer is supposed to be distinct from suspended frazil ice and a sink term $S_P^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended and surface frazil ice.
+Precipitation can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0):
+\begin{lstlisting}
+0 : PAS DE PRECIPITATION
+1 : SIMPLE PRECIPITATION MODEL
+\end{lstlisting}
 
 Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. 
 The sink term for each class of frazil can be expressed as
@@ -492,14 +497,17 @@ in which
 \end{itemize}
 
 To properly describe the net flux of frazil ice accumulating at the free surface, assumptions  
-should be made on the vertical profile of frazil ice volume fraction and rise velocity. 
-In first approximation, we suppose a constant volume fraction profile and a constant buoyant rise velocity
+should be made on the vertical profile of frazil ice volume fraction and rise velocity. \newline
+
+%\begin{enumerate}
+%\item 
+If \telkey{MODEL FOR FRAZIL PRECIPITATION=1} we suppose,
+in first approximation, a constant volume fraction profile and a constant buoyant rise velocity
 which leads to the following precipitation source term: 
 \begin{equation}
 S_P^k= \dfrac{w_k C_k}{h}.
 \end{equation}
-This model can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} set to 1 (default = 0).
-\newline
+%\end{enumerate}
 
 \begin{WarningBlock}{Note:}
 In addition to frazil conservation equations, a mass balance equation for the surface ice layer needs to be introduced to ensure total ice mass conservation. This can be achieved by introducing a dynamic ice cover model 
@@ -573,7 +581,7 @@ Equation \eqref{eq:model:temperature_v1} can be further simplified by considerin
 \label{eq:model:temperature_v2}
 \end{equation}
 Both Equations \eqref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} are implemented
-in \khione and can be selected via the keyword \telkey{ENERGY BALANCE VERSION}:
+in \khione and can be selected via the keyword \telkey{ENERGY BALANCE VERSION} (default = 1):
 \begin{lstlisting}
 1 : SIMPLIFIED ENERGY BALANCE
 2 : FULL ENERGY BALANCE
@@ -587,7 +595,7 @@ hold by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 \section{Salinity balance}
 \label{salinity_balance}
 
-The salinity can be activated in the model with the keyword \telkey{SALINITY}.
+The salinity can be activated in the model with the keyword \telkey{SALINITY} (default = NO).
 If  \telkey{SALINITY=YES}, the salinity balance is given by:
 \begin{equation}
 \frac{\partial S}{\partial t} + \vec{u}. \nabla S = \dfrac{1}{h}  \nabla . \left( h \nu_{t,S} \nabla S \right)
@@ -620,7 +628,7 @@ holds by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
 Turbulence parameters required to compute the different sources defined above
 can be estimated via different approaches selected via the keyword
-\telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS}:
+\telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS} (default = 0):
 \begin{lstlisting}
 0 : CONSTANT VALUES
 1 : MIXING LENGTH MODEL, SHEN (2010)
@@ -688,7 +696,7 @@ The growth of ice on the rack is predominately due to the deposition of suspende
 
 This physical process can be activated with the keyword \telkey{CLOGGING ON BARS} = YES (default is NO).\newline
 
-It is possible to activate this process on a liquid boundary, by specifying its number with the keyword \telkey{CLOGGED BOUNDARY NUMBERS}. If several boundary numbers are given, the clogging process appends on all of them.\newline
+It is possible to activate this process on a liquid boundary, by specifying its number with the keyword \telkey{CLOGGED BOUNDARY NUMBERS} (default = 0). If several boundary numbers are given, the clogging process appends on all of them.\newline
 
 It is also possible to simulate the clogging on sections in the middle of the computational domain. The keyword \telkey{CLOGGED SECTIONS} must then be given, with the nodes corresponding to the section extremity. For example, if one wants to compute the clogging on two sections, the first between nodes 125 and 256 and the second between nodes 267 and 52, the steering file should contain the keyword \telkey{CLOGGED SECTIONS} = 125;256 ; 267;52.\newline
 
@@ -717,7 +725,7 @@ It is estimated from Figure \ref{fig:vertical_clogging} that the angle $\alpha$ 
     \label{fig:bar_clogging}
 \end{figure}
 
-The frazil deposition is assumed to start from the front face of the bars, as shown in the blue colored arch within the angle $2\theta$ in Figure \ref{fig:bar_clogging} above, where $\theta$ is about $35^{\circ}= 90^{\circ}-55^{\circ}$ by default. The keyword \telkey{ANGLE OF ACCUMULATED ICE} allows to modify the value of $\theta$. The deposition efficiency of the frazil is assumed to be 1.0 to be conservative. \newline
+The frazil deposition is assumed to start from the front face of the bars, as shown in the blue colored arch within the angle $2\theta$ in Figure \ref{fig:bar_clogging} above, where $\theta$ is about $35^{\circ}= 90^{\circ}-55^{\circ}$ by default. The keyword \telkey{ANGLE OF ACCUMULATED ICE} (default = 35) allows to modify the value of $\theta$. The deposition efficiency of the frazil is assumed to be 1.0 to be conservative. \newline
 
 The volume of frazil ice accumulation on a bar can be expressed as
 

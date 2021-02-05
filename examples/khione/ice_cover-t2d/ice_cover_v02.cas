@@ -28,7 +28,7 @@
 /
 / FRICTION LAW FOR WATER-ICE INTERACTION:
  LAW OF ICE COVER FRICTION = 4 /(Manning)
- FRICTION COEFFICIENT   = 0.02
+ ICE FRICTION COEFFICIENT         = 0.02
 /
 /----------------------------------------------------------------------
 /

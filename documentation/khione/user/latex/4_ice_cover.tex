@@ -81,14 +81,15 @@ This model is best suited for the early stage of ice cover formation when it is 
 The governing equations for ice cover surface fraction and ice cover thickness read:
 
 \begin{equation}
-  \frac{\partial C_i}{\partial t} + \vec{u} . \nabla C_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla C_i \right) +  S_{Pc},
+  \frac{\partial C_i}{\partial t} + \vec{u}_i . \nabla C_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla C_i \right) +  S_{Pc},
 \end{equation}
 and
 \begin{equation}
-  \frac{\partial t_i}{\partial t} + \vec{u} . \nabla t_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla t_i \right) +  S_{Pt} + S_{\phi},
+  \frac{\partial t_i}{\partial t} + \vec{u}_i . \nabla t_i = \dfrac{1}{h} \nabla . \left( h \nu_i  \nabla t_i \right) +  S_{Pt} + S_{\phi},
 \end{equation}
 in which
 \begin{itemize}
+\item $\vec{u}_i$ (m/s) is the velocity of the ice layer, supposed to be equal to the water velocity $\vec{u}$ in this model,
 \item $C_i$ (-) is the surface fraction of ice at the surface,
 \item $t_i$ (m) is the ice cover thickness,
 \item $\nu_i$ is the ice cover diffusivity,
@@ -377,7 +378,7 @@ Two under cover friction models can be chosen, using the keyword \telkey{MODEL F
 
 \begin{enumerate}
 \item When \telkey{MODEL FOR UNDER COVER FRICTION=1} the under cover friction is solved in a similar fashion as for the bottom friction considering the whole water column has an effect on both bottom and ice cover friction terms. 
-The friction coefficient of the ice cover $n_i$ can be set with the keyword \telkey{FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
+The friction coefficient of the ice cover $n_i$ can be set with the keyword \telkey{ICE FRICTION COEFFICIENT} (default = 0.04) and is associated to the friction law set with the keyword \telkey{LAW OF ICE COVER FRICTION}. This is an interger between 0 and 5 to compute the following friction source terms:
 
 \begin{itemize}
  \item 0: no friction,
@@ -404,8 +405,7 @@ S_f=S_{fi}+S_{fb}.
 
 
 \item When \telkey{MODEL FOR UNDER COVER FRICTION=2} the under cover friction as well as the bottom friction
- are computed with ratios corresponding to the fraction of water depth that is affected by the under ice friction 
- or the bottom friction respectively.
+ are computed with ratios corresponding to the fraction of water depth that is affected by the ice or the bottom respectively.
  For a static ice cover, or for an ice cover with a velocity $\vec{u}_i = 0$, the ratio of the depth affected by the bottom friction $\alpha_b$ reads:
 
 \begin{equation}
