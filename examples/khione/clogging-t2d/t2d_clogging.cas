@@ -21,7 +21,7 @@ RESULTS FILE                 = 'r2d_clogging_v01.slf'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T*'
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1'
  GRAPHIC PRINTOUT PERIOD          = 36000
  LISTING PRINTOUT PERIOD          = 500
  MASS-BALANCE                     = YES

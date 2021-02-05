@@ -47,13 +47,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISATION PART
-!
-      IF( LT.EQ.0 ) THEN
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
 !     FOR EVERY TIME STEP
 !
 !=======================================================================
@@ -159,9 +152,29 @@
         CALL OS('X=Y     ', X=TEMP, Y=TN%ADR(IND_T)%P)
       ENDIF
 !
-      IF( (LEO.AND.SORLEO(22+2*NC_FRA+2))
-     &     .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2)) ) THEN
-        CALL OS('X=Y     ', X=SAL, Y=TN%ADR(IND_S)%P)
+      IF(SALINITY) THEN
+        IF( (LEO.AND.SORLEO(22+2*NC_FRA+2))
+     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2)) ) THEN
+          CALL OS('X=Y     ', X=SAL, Y=TN%ADR(IND_S)%P)
+        ENDIF
+      ENDIF
+!
+      IF(DYN_ICOVER) THEN
+        IF(SALINITY) THEN
+          I=1
+        ELSE
+          I=0
+        ENDIF
+      ENDIF
+
+      IF( (LEO.AND.SORLEO(22+2*NC_FRA+2+I))
+     &     .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2+I)) ) THEN
+        CALL OS('X=Y     ', X=DYNCOVC, Y=TN%ADR(IND_DCI)%P)
+      ENDIF
+!
+      IF( (LEO.AND.SORLEO(22+2*NC_FRA+3+I))
+     &     .OR.(IMP.AND.SORIMP(22+2*NC_FRA+3+I)) ) THEN
+        CALL OS('X=Y     ', X=DYNCOVT, Y=TN%ADR(IND_DTI)%P)
       ENDIF
 !
 !=======================================================================

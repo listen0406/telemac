@@ -16,7 +16,7 @@ RESULTS FILE                 = 'r2d_meltdown.slf'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T*'
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T1'
 /
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 60

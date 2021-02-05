@@ -38,8 +38,8 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-3])
-#        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-3])
+        self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-3])
+        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-3])
 
 
     def _post(self):
@@ -129,7 +129,7 @@ class VnvStudy(AbstractVnvStudy):
             aspect_ratio='equal')
 
         # Plot frazil
-        vnv_plot2d('FRAZIL', res, record=-1,
+        vnv_plot2d('FRAZIL', res_ice, record=-1,
             filled_contours=True,
             fig_size=(14, 8),
             fig_name='img/frazil',

@@ -192,6 +192,9 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:T2DRES', 'f2d_reservoir_multiclass.slf', eps=[1.E-6])
         self.check_epsilons('vnv_2:T2DRES', 'f2d_reservoir_multiclass.slf', eps=[1.E-6])
         self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_multiclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_multiclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
 
 
     def _post(self):

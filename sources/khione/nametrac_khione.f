@@ -112,6 +112,8 @@
 !
         FOUND = .TRUE.
 !
+        NC_FRA = 0
+!
 !   ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,
      &    IND_T,.TRUE.,

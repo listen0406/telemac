@@ -221,7 +221,7 @@
         ENDIF
       ENDIF
 !
-      DEALLOCATE(PREFRZL_TMP)
+      IF(NC_FRA.GT.0) DEALLOCATE(PREFRZL_TMP)
 !
 !----------------------------------------------------------------
 !

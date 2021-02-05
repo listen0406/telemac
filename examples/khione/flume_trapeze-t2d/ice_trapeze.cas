@@ -8,6 +8,12 @@
 /
  GEOMETRY FILE                = 'geo_trapeze.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_trapeze.cli'
+ RESULTS FILE                 = 'ice_trapeze.slf'
+/
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'F'
+/
+ GRAPHIC PRINTOUT PERIOD          = 10
+ LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PROPERTIES FOR HEAT EXCHANGES

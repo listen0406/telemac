@@ -66,6 +66,8 @@
      &                            IELMX,1,1,MESH)
         CALL BIEF_ALLVEC(1,TEMP,  'TEMP  ' ,IELMX,1,1,MESH)
         CALL BIEF_ALLVEC(1,SAL ,  'SAL   ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,DYNCOVC ,  'DYNCOC' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,DYNCOVT ,  'DYNCOT' ,IELMX,1,1,MESH)
       ENDIF
 !
 !     ICE CONCENTRATION AS COMPUTED FROM SURFACE ICE PARTICLES
@@ -207,7 +209,13 @@
           CALL ADDBLO(VARSOR,NBP%ADR(I)%P)
         ENDDO
         CALL ADDBLO(VARSOR,TEMP)
-        CALL ADDBLO(VARSOR,SAL)
+        IF(SALINITY) THEN
+          CALL ADDBLO(VARSOR,SAL)
+        ENDIF
+        IF(DYN_ICOVER) THEN
+          CALL ADDBLO(VARSOR,DYNCOVC)
+          CALL ADDBLO(VARSOR,DYNCOVT)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

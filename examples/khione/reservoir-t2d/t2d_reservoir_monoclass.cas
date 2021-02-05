@@ -16,7 +16,7 @@ RESULTS FILE                 = 'r2d_reservoir_monoclass.slf'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T*'
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1,T2'
 /
 GRAPHIC PRINTOUT PERIOD          = 60
 LISTING PRINTOUT PERIOD          = 600

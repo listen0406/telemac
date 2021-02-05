@@ -16,7 +16,7 @@ RESULTS FILE                 = 'r2d_hydro_v01.slf'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,B,F,H,S,T*'
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,B,F,H,S,T1'
 /
 GRAPHIC PRINTOUT PERIOD          = 360
 LISTING PRINTOUT PERIOD          = 360

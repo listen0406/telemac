@@ -137,7 +137,7 @@ class VnvStudy(AbstractVnvStudy):
             # Plotting frazil
             vnv_plot2d(\
                 'FRAZIL',
-                res_seq,
+                res_ice_seq,
                 var_factor=1000.0,
                 time=time,
                 filled_contours=True,
@@ -148,7 +148,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$10^3$ $C_f$ (volume fraction)')
 
-            # Plotting ice cover 
+            # Plotting ice cover
             vnv_plot2d(\
                 'SOLID ICE CONC.',
                 res_ice_seq,

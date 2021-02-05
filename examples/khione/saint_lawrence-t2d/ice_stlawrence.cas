@@ -17,7 +17,7 @@ RESULTS FILE                         = ice_stlawrence.slf
 /----------------------------------------------------------------------
 /
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'PHPS,PHIB,PHIE,PHIH,PHIP,ICETYPE,COV_THT'
+'PHPS,PHIB,PHIE,PHIH,PHIP,ICETYPE,COV_THT,F'
 /
 GRAPHIC PRINTOUT PERIOD         = 3600
 LISTING PRINTOUT PERIOD         = 3600

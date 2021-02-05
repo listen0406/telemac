@@ -11,6 +11,14 @@ BOUNDARY CONDITIONS FILE  = 'geo_reservoir.cli'
 RESULTS FILE              = 'ice_reservoir_monoclass.slf'
 /
 /----------------------------------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------------------------------
+/
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'F'
+/
+ GRAPHIC PRINTOUT PERIOD          = 60
+/
+/----------------------------------------------------------------------
 /  HEAT EXCHANGES
 /----------------------------------------------------------------------
 /

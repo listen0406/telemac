@@ -15,11 +15,14 @@
 /
  GEOMETRY FILE                = 'geo_slowflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_slowflume.cli'
+ RESULTS FILE                 = 'ice_clogging.slf'
  CLOGGING RESULTS FILE        = 'ice_clogging_v01.prn'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------
+/
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'F'
 /
  GRAPHIC PRINTOUT PERIOD          = 60
  LISTING PRINTOUT PERIOD          = 10

@@ -38,10 +38,14 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # Implicit thermal growth
+        # check T2D results
         self.check_epsilons('vnv_2:T2DRES', 'f2d_precipitation.slf', eps=[1.E-6])
         self.check_epsilons('vnv_3:T2DRES', 'f2d_precipitation.slf', eps=[1.E-6])
         self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
+        # check ice results
+        self.check_epsilons('vnv_2:ICERES', 'fce_precipitation.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:ICERES', 'fce_precipitation.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
 
 
     def _post(self):
@@ -57,6 +61,7 @@ class VnvStudy(AbstractVnvStudy):
         geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
         res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
+        res_ice_vnv_2 = TelemacFile(self.get_study_file('vnv_2:ICERES'))
 
         #======================================================================
         # DESCRIPTION PLOTS:
@@ -114,7 +119,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting frazil map
         vnv_plot2d(\
             'FRAZIL',
-            res_vnv_2,
+            res_ice_vnv_2,
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
@@ -138,7 +143,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting temperature map
         vnv_plot2d(\
             'ICE COVER FRAC.',
-            res_vnv_2,
+            res_ice_vnv_2,
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
@@ -150,7 +155,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting temperature map
         vnv_plot2d(\
             'ICE COVER THICK.',
-            res_vnv_2,
+            res_ice_vnv_2,
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
@@ -162,6 +167,7 @@ class VnvStudy(AbstractVnvStudy):
 
         #----------------------------------------------------------------------
         res_list = [res_vnv_2]
+        res_ice_list = [res_ice_vnv_2]
         res_labels = ['']
 
         for idx, res in enumerate(res_list):
@@ -171,6 +177,7 @@ class VnvStudy(AbstractVnvStudy):
             for x in xpos:
                 plot1d_history_TCf(\
                     res=res,
+                    res_ice=res_ice_list[idx],
                     points=[[x, 75.]],
                     xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
                           datetime.datetime(2016, 12, 2, 1, 0, 0)],
@@ -209,7 +216,7 @@ class VnvStudy(AbstractVnvStudy):
 
             vnv_plot1d_polylines(\
                 'FRAZIL',
-                res,
+                res_ice_list[idx],
                 legend_labels='',
                 time=times,
                 poly=[[0., 75.], [10000., 75.]],
@@ -239,7 +246,7 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1.close()
         res_vnv_2.close()
 
-def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
+def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
     """
     Plot 1d timeseries of temperature and frazil
     """
@@ -254,7 +261,7 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
     axb = ax.twinx()
     # get data values
     T = res.get_timeseries_on_points('TEMPERATURE', points)
-    C = res.get_timeseries_on_points('FRAZIL', points)
+    C = res_ice.get_timeseries_on_points('FRAZIL', points)
     # get datetimes
     datetimes = compute_datetimes(res.times,
                                   initial_date=res.datetime)

@@ -8,6 +8,16 @@
 /
  GEOMETRY FILE                = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
+ RESULTS FILE                 = 'ice_precipitation.slf'
+/
+/----------------------------------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------------------------------
+/
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,DYNCOVC,DYNCOVT'
+/
+ GRAPHIC PRINTOUT PERIOD          = 10
+ LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES
@@ -45,5 +55,5 @@
 /----------------------------------------------------------------------
 /
  DYNAMIC ICE COVER = YES
- MODEL FOR FRAZIL PRECIPITATION = 1 
+ MODEL FOR FRAZIL PRECIPITATION = 1
 /

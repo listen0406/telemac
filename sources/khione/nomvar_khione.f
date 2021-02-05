@@ -29,7 +29,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET
+      USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET,
+     &                               DYN_ICOVER
       USE INTERFACE_KHIONE, EX_NOMVAR_KHIONE => NOMVAR_KHIONE
       IMPLICIT NONE
 !
@@ -221,19 +222,28 @@
 !     FRAZIL CONCENTRATIONS
 !
       IF(THERMAL_BUDGET) THEN
-        DO I=1,NC_FRA
-          WRITE(CHAR2,'(I2)') I
-          TEXTE(ILAST+I)  = 'FRAZIL CLASS '
-     &                      //ADJUSTL(CHAR2)//''
-          TEXTPR(ILAST+I) = 'FRAZIL CLASS '
-     &                      //ADJUSTL(CHAR2)//''
-          MNEMO(ILAST+I)  = 'F'//ADJUSTL(CHAR2)//'   '
-          TEXTE(ILAST+I+NC_FRA)='NB PARTICLE '
-     &                          //ADJUSTL(CHAR2)//' '
-          TEXTPR(ILAST+I+NC_FRA)  = 'NB PARTICLE '
-     &                              //ADJUSTL(CHAR2)//' '
-          MNEMO(ILAST+I+NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'   '
-        ENDDO
+        IF(NC_FRA.EQ.1) THEN
+          TEXTE(ILAST+1) = 'FRAZIL       '
+          TEXTPR(ILAST+1) = 'FRAZIL       '
+          MNEMO(ILAST+1) = 'F       '
+          TEXTE(ILAST+2) = 'NB PARTICLE  '
+          TEXTPR(ILAST+2) = 'NB PARTICLE  '
+          MNEMO(ILAST+2) = 'N       '
+        ELSE
+          DO I=1,NC_FRA
+            WRITE(CHAR2,'(I2)') I
+            TEXTE(ILAST+I)  = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//''
+            TEXTPR(ILAST+I) = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//''
+            MNEMO(ILAST+I)  = 'F'//ADJUSTL(CHAR2)//'   '
+            TEXTE(ILAST+I+NC_FRA)='NB PARTICLE '
+     &                            //ADJUSTL(CHAR2)//' '
+            TEXTPR(ILAST+I+NC_FRA)  = 'NB PARTICLE '
+     &                                //ADJUSTL(CHAR2)//' '
+            MNEMO(ILAST+I+NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'   '
+          ENDDO
+        ENDIF
         TEXTE(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
         TEXTPR(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
         MNEMO(ILAST+2*NC_FRA+1) = 'TEMP    '
@@ -242,6 +252,19 @@
           TEXTPR(ILAST+2*NC_FRA+2) = 'SALINITY        '
           MNEMO(ILAST+2*NC_FRA+2) = 'SAL     '
         ENDIF
+        IF(DYN_ICOVER) THEN
+          IF(SALINITY) THEN
+            I=1
+          ELSE
+            I=0
+          ENDIF
+          TEXTE(ILAST+2*NC_FRA+I+2) = 'ICE COVER FRAC. '
+          TEXTPR(ILAST+2*NC_FRA+I+2) = 'ICE COVER FRAC. '
+          MNEMO(ILAST+2*NC_FRA+I+2) = 'DYNCOVC '
+          TEXTE(ILAST+2*NC_FRA+I+3) = 'ICE COVER THICK.'
+          TEXTPR(ILAST+2*NC_FRA+I+3) = 'ICE COVER THICK.'
+          MNEMO(ILAST+2*NC_FRA+I+3) = 'DYNCOVT '
+        ENDIF
       ENDIF
 
 
@@ -249,16 +272,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     DIFFERENTIATORS
+!     DIFFERENTIATORS !TODO FIX INDICES IF USED
 !
-      IF(NADVAR.GT.0) THEN
-        DO I=1,NADVAR
-          TEXTE(ILAST+I)  = NAMES_ADVAR(I)
-          TEXTPR(ILAST+I) = NAMES_ADVAR(I)
-          WRITE(CHAR2,'(I2)') I
-          MNEMO(ILAST+I) = 'AD'//ADJUSTL(CHAR2)//'    '
-        ENDDO
-      ENDIF
+!      IF(NADVAR.GT.0) THEN
+!        DO I=1,NADVAR
+!          TEXTE(ILAST+I)  = NAMES_ADVAR(I)
+!          TEXTPR(ILAST+I) = NAMES_ADVAR(I)
+!          WRITE(CHAR2,'(I2)') I
+!          MNEMO(ILAST+I) = 'AD'//ADJUSTL(CHAR2)//'    '
+!        ENDDO
+!      ENDIF
 !
 !-----------------------------------------------------------------------
 !

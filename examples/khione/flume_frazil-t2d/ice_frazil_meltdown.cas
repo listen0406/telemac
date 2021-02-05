@@ -8,6 +8,12 @@
 /
  GEOMETRY FILE                = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
+ RESULTS FILE                 = 'ice_growth.slf'
+/
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'F'
+/
+GRAPHIC PRINTOUT PERIOD          = 10
+LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES

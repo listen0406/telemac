@@ -36,6 +36,12 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        self.check_epsilons('vnv_1:T2DRES', 'f2d_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
 
     def _post(self):
         """
@@ -48,10 +54,12 @@ class VnvStudy(AbstractVnvStudy):
 
         geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
+        res_ice = TelemacFile(self.get_study_file('vnv_1:ICERES'))
 
         # Plot timeseries on points:
         plot1d_history_TCf(\
             res=res,
+            res_ice=res_ice,
             points=[[0., 0.]],
             fig_name='img/monoclass_TCf')
 
@@ -60,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         res.close()
 
 
-def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
+def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
     """
     Plot 1d timeseries of temperature and frazil
     """
@@ -78,7 +86,7 @@ def plot1d_history_TCf(res, points, xlim=None, fig_name=''):
 
     # get data values
     T = res.get_timeseries_on_points('TEMPERATURE', points)
-    C = res.get_timeseries_on_points('FRAZIL', points)
+    C = res_ice.get_timeseries_on_points('FRAZIL', points)
 
     # get datetimes
     #datetimes = compute_datetimes(res.times, initial_date=res.datetime)

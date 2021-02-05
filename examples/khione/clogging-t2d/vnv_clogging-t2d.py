@@ -78,6 +78,21 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T2DRES',
                             eps=[1.E-4])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:ICERES',
+                            'fce_clogging.slf',
+                            eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:ICERES',
+                            'fce_clogging.slf',
+                            eps=[1.E-4])
+
+        # Comparison between serial and parallel run.
+        self.check_epsilons('vnv_1:ICERES',
+                            'vnv_2:ICERES',
+                            eps=[1.E-4])
+
     def _post(self):
         """
         Post-treatment processes
@@ -90,6 +105,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # GET TELEMAC RESULT FILES:
         res, _ = self.get_study_res('vnv_1:T2DRES',load_bnd=True)
+        res_ice, _ = self.get_study_res('vnv_1:ICERES',load_bnd=True)
         clog_file = self.get_study_file('vnv_1:CLGRFO')
         clog_file_sec = self.get_study_file('vnv_3:CLGRFO')
         ice_cas = TelemacCas('ice_clogging_section.cas', get_dico('khione'))
@@ -134,7 +150,7 @@ class VnvStudy(AbstractVnvStudy):
         poly_points = [[0.,75.],[10000.,75.]]
         poly_number =[50]
         _, abs_curv, T = res.get_timeseries_on_polyline('TEMPERATURE', poly_points, poly_number)
-        _, abs_curv, F = res.get_timeseries_on_polyline('FRAZIL', poly_points, poly_number)
+        _, abs_curv, F = res_ice.get_timeseries_on_polyline('FRAZIL', poly_points, poly_number)
         fig, ax = plt.subplots(figsize=(10,3))
         ax.set_xlabel('x (m)')
         color = 'tab:red'
