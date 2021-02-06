@@ -93,9 +93,9 @@ def main():
     # --------------
     if reproductible_draws:
         if use_dapper:
-            set_seed(3000)
+            set_seed((curr_win+1)*3000)
         else:
-            np.random.seed(3000)
+            np.random.seed((curr_win+1)*3000)
             
     # ------------------------------------------------
     # Cycling
@@ -182,7 +182,7 @@ def main():
         # Obs Err std  (computed as r = max(fraction*obs, fixed min)
         R_rms = {}
         R_rms['H'] = {}
-        R_rms['H']['proportional'] = 0.02 # fraction of observed value
+        R_rms['H']['proportional'] = 0.05 # fraction of observed value
         R_rms['H']['fixed_min']    = 0.01 # absolute value in meters
         R_rms['Z'] = {}
         R_rms['Z']['proportional'] = 0.05 # fraction of observed value
@@ -308,14 +308,21 @@ def main():
                 if configuration == 'Channel':
                     dists_U = np.array([(-7., 7.)])
                     mean_sigma_N = np.array([(0., 5.)])
-                if ens_sampling_law == 'Uniform':
-                    min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
-                    max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
-                    ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
-                if ens_sampling_law == 'Normal':
-                    loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
-                    sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
-                    ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
+                if use_dapper:
+                    sigma_pert = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
+                    if ens_sampling_law == 'Uniform':
+                        ens_pert = UniRV(C=sigma_pert**2).sample(ens_size)
+                    if ens_sampling_law == 'Normal':
+                        ens_pert = GaussRV(C=sigma_pert**2).sample(ens_size)
+                else:
+                    if ens_sampling_law == 'Uniform':
+                        min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
+                        max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
+                        ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
+                    if ens_sampling_law == 'Normal':
+                        loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
+                        sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
+                        ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
                 # Recenter anomalies around 0
                 ens_pert = ens_pert - ens_pert.mean(0)
             else:
@@ -342,7 +349,7 @@ def main():
             if configuration == 'Garonne_1981_flood':
                 true_param_wins = [[18., 48., 41., 43.]]
             if configuration == 'Channel':
-                true_param_wins = [[35.],[40.],[35.],[30.]]
+                true_param_wins = [[35.],[35.],[35.],[37.],[40.]]
             true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
                                   dtype=np.float64)
             true_param = true_param[pert_config.map_switch['Ks']]
