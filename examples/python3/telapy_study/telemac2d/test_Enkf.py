@@ -13,6 +13,7 @@ import isodate
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
+from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed
 from Garonne_1981 import Garonne
 
 def main():
@@ -33,6 +34,9 @@ def main():
     # EnKF
     # ----
 
+    # Choice of the method
+    use_dapper = True
+    
     # Ensemble size
     if configuration == 'Garonne_1981_flood':
         ens_size = 10
@@ -44,6 +48,7 @@ def main():
 
     # Nature run for synthetic obs generation
     generate_synthetic_obs = True
+    noise_on_obs = 0.05 # Fraction of noise (None or 0.0 for perfect observations)
 
     # Run the ensemble or read the results from file
     run_ensemble = True
@@ -52,12 +57,19 @@ def main():
     run_analysis = True
     ensemble_analysis = False
 
+    # Update method: relevant only for dapper
+    # Choices:  'PertObs' 'DEnKF'
+    #           'Sqrt' 'Sqrt svd' 'Sqrt explicit' 'Sqrt sS' 'Sqrt other'
+    #           'Serial ' 'Serial Stoch', 'Serial ESOPS', 'Serial Var1' 
+    upd_ana = 'DEnKF'
+    
     # Fraction of analysis variance to be used in new perturbations (in [0.,1.])
     xa_anom_wgt = 0.3
     
     # Perturbation law ('Uniform' or 'Normal')
     ens_sampling_law = 'Uniform'
     draw_perturbations = True
+    reproductible_draws = True
     if configuration == 'Garonne_1981_flood' and ens_size not in [4,10,24,48]:
         draw_perturbations = True
     if configuration == 'Garonne_1981_flood' and ens_size not in [12,24,48,96]:
@@ -76,6 +88,15 @@ def main():
     # Debug mode
     debug_EnKF = False
 
+    # ------------------------------------------------
+    # Random setup
+    # --------------
+    if reproductible_draws:
+        if use_dapper:
+            set_seed(3000)
+        else:
+            np.random.seed(3000)
+            
     # ------------------------------------------------
     # Cycling
     # --------------
@@ -227,19 +248,19 @@ def main():
             prevtstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
         prevtstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
 
-    # Select observations in window and deactivate assimilation in the spinup interval
-    obs = in_obs.select_daterange(begin = base_date-datetime.timedelta(seconds=win_spinup_length),
-                                  end = base_date,
-                                  set_time_origin = exp_ref_date)
-    for v in obs.vars:
-        for t in obs[v]:
-            obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
-
-    obs.join(in_obs.select_daterange(begin = base_date,
-                                     end = base_date+datetime.timedelta(seconds=win_assim_length),
-                                     set_time_origin = exp_ref_date))
-        
     if run_ensemble or run_analysis:
+        # Select observations in window and deactivate assimilation in the spinup interval
+        obs = in_obs.select_daterange(begin = base_date-datetime.timedelta(seconds=win_spinup_length),
+                                      end = base_date,
+                                      set_time_origin = exp_ref_date)
+        for v in obs.vars:
+            for t in obs[v]:
+                obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
+        
+        obs.join(in_obs.select_daterange(begin = base_date,
+                                         end = base_date+datetime.timedelta(seconds=win_assim_length),
+                                         set_time_origin = exp_ref_date))
+        
         # Study instance
         log_lvl = 'INFO'
         if debug_EnKF:
@@ -360,13 +381,20 @@ def main():
         if study.master:
             study.Hx.summary('Nature run', shapes=True, minmax=False)
             true_obs = copy.deepcopy(study.Hx)
+            if noise_on_obs and noise_on_obs != 0.0:
+                ynoise = GaussRV(C=(np.abs(true_obs.flatten('Hx'))*noise_on_obs)**2)
+                ypert = ynoise.sample(N=1).squeeze()
+            else:
+                ypert = np.zeros(true_obs.full_size)
             obs['Properties'] = copy.deepcopy(true_obs['Properties'])
+            pos = 0
             for v in study.Hx.vars:
                 for t in study.Hx[v]:
                     if verbose_EnKF:
                         print('True obs values for {} at {}\n'.format(v,t),\
                               true_obs[v][t]['Hx'])
-                    obs[v][t]['val'] = true_obs[v][t]['Hx']
+                    obs[v][t]['val'] = true_obs[v][t]['Hx'] + ypert[pos:pos+true_obs[v][t]['Hx'].size]
+                    pos += true_obs[v][t]['Hx'].size
                     obs[v][t]['std'] = np.maximum(R_rms[v]['proportional']*
                                                   np.abs(np.array(obs[v][t]['val'])),
                                                   np.full(len(obs[v][t]['val']),
@@ -437,66 +465,86 @@ def main():
                     for i in range(len(ens_obs[v][t]['pos'])):
                         if ens_obs[v][t]['flag'][i] == 'assim' and \
                            abs(ens_obs[v][t]['Misfit mean'][i]) > obs_err_tshold*ens_obs[v][t]['std'][i]:
-                            print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(ens_obs[v][t]['id'][i],
+                            if 'id' in ens_obs[v][t]:
+                                obsid = ens_obs[v][t]['id'][i]
+                            else:
+                                obsid = 'of var {} nr {}'.format(v, i)
+                            print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
                                                                                                             t,abs(ens_obs[v][t]['Misfit mean'][i]),
                                                                                                             ens_obs[v][t]['std'][i]))
                             ens_obs[v][t]['flag'][i] = 'discard'
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
 
-        if verbose_EnKF:
-            print('flattened yo\n',ens_obs.flatten('val',flag='assim'))
-            print('flattened Hxb\n',ens_obs.flatten('Hx',flag='assim'))
-
-        Hxb = ens_obs.flatten('Hx',flag='assim')
-        Hxb_mean = ens_obs.flatten('Hx mean',flag='assim')
-        if verbose_EnKF:
-            print('flattened Hx mean\n',Hxb_mean)
-            print('True obs\n',true_obs.flatten('Hx',flag='assim'))
-
-        HBHT = 0
-        for s in range(Ne):
-            Hxb_an = Hxb[s,:] - Hxb_mean
-            HBHT += np.outer(Hxb_an,Hxb_an)
-        HBHT /= (Ne - 1)
-        if verbose_EnKF:
-            print('HBHT\n',HBHT)
-
-        R = np.diag(np.power(ens_obs.flatten('std',flag='assim'),2))
-        if verbose_EnKF:
-            print ('flattened Obs std',ens_obs.flatten('std',flag='assim'))
-            print ('R matrix\n', R)
-
-        Sinv = np.linalg.inv(HBHT+R)
-        if verbose_EnKF:
-            print ('S inverse matrix\n', Sinv)
-
         xb = ens_obs['Properties']['Pert']
-        xb_mean = xb.mean(axis=0)
+        Hxb = ens_obs.flatten('Hx',flag='assim')
+        yo = ens_obs.flatten('val',flag='assim')
+        y_rms = ens_obs.flatten('std',flag='assim')
 
-        BHT = 0
-        for s in range(Ne):
-            BHT += np.outer(xb[s,:] - xb_mean, Hxb[s,:] - Hxb_mean)
-        BHT /= (Ne - 1)
-
-        # Kalman gain
-        K = np.dot(BHT, Sinv)
         if verbose_EnKF:
-            print ('K matrix\n',K)
+            print('flattened yo\n',yo)
+            print('flattened Hxb\n',Hxb)
+            if run_ensemble and generate_synthetic_obs:
+                print('True obs\n',true_obs.flatten('Hx',flag='assim'))
+        
+        if use_dapper:
+            obserr = GaussRV(C=y_rms**2)
+            if verbose_EnKF:
+                print ('flattened Obs std',y_rms)
+                print ('R matrix\n', obserr.C)
 
-        # Increments
-        d = ens_obs.flatten('Misfit',flag='assim')
-        if stochastic_EnKF:
-            print('Stochastic EnKF')
-            eps_o = np.random.multivariate_normal([0]*Nobs, R, Ne)
-            d += eps_o
+            xa = EnKF_analysis(xb, Hxb, obserr, yo, upd_ana)
+            
+        else:
+            xb_mean = xb.mean(axis=0)
+            Hxb_mean = ens_obs.flatten('Hx mean',flag='assim')
+            if verbose_EnKF:
+                print('flattened Hx mean\n',Hxb_mean)
 
-        xa = np.copy(xb)
-        for s in range(Ne):
-            xa[s,:] += np.dot(K, d[s,:])
-        print('x_b\n',xb)
-        print('x_a\n',xa)
+            HBHT = 0
+            for s in range(Ne):
+                Hxb_an = Hxb[s,:] - Hxb_mean
+                HBHT += np.outer(Hxb_an,Hxb_an)
+            HBHT /= (Ne - 1)
+            if verbose_EnKF:
+                print('HBHT\n',HBHT)
+            
+            R = np.diag(np.power(y_rms,2))
+            if verbose_EnKF:
+                print ('flattened Obs std',y_rms)
+                print ('R matrix\n', R)
+            
+            Sinv = np.linalg.inv(HBHT+R)
+            if verbose_EnKF:
+                print ('S inverse matrix\n', Sinv)
+            
+            BHT = 0
+            for s in range(Ne):
+                BHT += np.outer(xb[s,:] - xb_mean, Hxb[s,:] - Hxb_mean)
+            BHT /= (Ne - 1)
+            
+            # Kalman gain
+            K = np.dot(BHT, Sinv)
+            if verbose_EnKF:
+                print ('K matrix\n',K)
+            
+            # Increments
+            d = ens_obs.flatten('Misfit',flag='assim')
+            if stochastic_EnKF:
+                print('Stochastic EnKF')
+                eps_o = np.random.multivariate_normal([0]*Nobs, R, Ne)
+                d += eps_o
+            
+            xa = np.copy(xb)
+            for s in range(Ne):
+                xa[s,:] += np.dot(K, d[s,:])
 
+        if verbose_EnKF:
+            print('x_b\n',xb)
+            print('x_a\n',xa)
+
+        if use_dapper:
+            print('\nx_a update method {}'.format(upd_ana))            
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
         if run_ensemble and generate_synthetic_obs:
@@ -504,20 +552,21 @@ def main():
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
 
-    if run_analysis:
         resdir = os.path.join('res_'+configuration,'ana_'+tstamp)
         ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        if not os.path.exists(resdir):
+            os.makedirs(resdir)
+        np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
+        np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
+        np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
+        np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))        
+
+    if run_analysis:
         if ini_win:
             inpdir = None
         else:
             inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
         if study.master:
-            if not os.path.exists(resdir):
-                os.makedirs(resdir)
-            np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
-            np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
-            np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
-            np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
             for v in obs.vars:
                 for t in obs[v]:
                     obs[v][t]['flag'] = ens_obs[v][t]['flag']
