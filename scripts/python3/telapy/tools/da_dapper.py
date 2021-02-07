@@ -992,7 +992,8 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
         D  = mean0(hnoise.sample(N))
         YC = mrdiv(Y, C)
         KG = A.T @ YC
-        HK = Y.T @ YC
+        if stats:
+            HK = Y.T @ YC
         dE = (KG @ (y - D - Eo).T).T
         E  = E + dE
 
@@ -1010,7 +1011,8 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
             # Implementation using inv (in ens space)
             Pw = sla.inv(Y @ R.inv @ Y.T + N1*eye(N))
             T  = sla.sqrtm(Pw) * sqrt(N1)
-            HK = R.inv @ Y.T @ Pw @ Y
+            if stats:
+                HK = R.inv @ Y.T @ Pw @ Y
             # KG = R.inv @ Y.T @ Pw @ A
         elif 'svd' in upd_a:
             # Implementation using svd of Y R^{-1/2}.
@@ -1019,7 +1021,8 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
             Pw      = (V * d**(-1.0)) @ V.T
             T       = (V * d**(-0.5)) @ V.T * sqrt(N1)
             # docs/snippets/trHK.jpg
-            trHK    = np.sum((s**2+N1)**(-1.0) * s**2)
+            if stats:
+                trHK    = np.sum((s**2+N1)**(-1.0) * s**2)
         elif 'sS' in upd_a:
             # Same as 'svd', but with slightly different notation
             # (sometimes used by Sakov) using the normalization sqrt(N1).
@@ -1029,13 +1032,15 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
             Pw      = (V * d**(-1.0))@V.T / N1  # = G/(N1)
             T       = (V * d**(-0.5))@V.T
             # docs/snippets/trHK.jpg
-            trHK    = np.sum((s**2 + 1)**(-1.0)*s**2)
+            if stats:
+                trHK    = np.sum((s**2 + 1)**(-1.0)*s**2)
         else:  # 'eig' in upd_a:
             # Implementation using eig. val. decomp.
             d, V   = sla.eigh(Y @ R.inv @ Y.T + N1*eye(N))
             T      = V@diag(d**(-0.5))@V.T * sqrt(N1)
             Pw     = V@diag(d**(-1.0))@V.T
-            HK     = R.inv @ Y.T @ (V @ diag(d**(-1)) @ V.T) @ Y
+            if stats:
+                HK     = R.inv @ Y.T @ (V @ diag(d**(-1)) @ V.T) @ Y
         w = dy @ R.inv @ Y.T @ Pw
         E = mu + w@A + T@A
 
@@ -1120,14 +1125,36 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
         C  = Y.T @ Y + R.full*N1
         YC = mrdiv(Y, C)
         KG = A.T @ YC
-        HK = Y.T @ YC
+        if stats:
+                HK = Y.T @ YC
         E  = E + KG@dy - 0.5*(KG@Y.T).T
+
+    elif 'Persist' in upd_a:
+        # Reuse previously computed anomalies (laborie)
+        A, mu = center(E)
+        C  = Y.T @ Y + R.full*N1
+        YC = mrdiv(Y, C)
+        KG = A.T @ YC
+        if stats:
+                HK = Y.T @ YC
+        if 'Sample' not in 'Persist':
+            upd_a = 'Persist Ident'
+        if 'Ident' in upd_a:
+            E = mu + KG@dy + A
+        if 'Sample' in upd_a:
+            var_pert = A.var(axis=0)
+            if 'Uniform' in upd_a:
+                E = mu + KG@dy + mean0(UniRV(C=var_pert).sample(ens_size))
+            elif 'Normal' in upd_a:
+                E = mu + KG@dy + mean0(GaussRV(C=var_pert).sample(ens_size))
+            else:
+                raise KeyError("No analysis update method found: '" + upd_a + "'.")
 
     else:
         raise KeyError("No analysis update method found: '" + upd_a + "'.")
 
     #AP
-    if stats:
+    if stats and kObs:
         # Diagnostic: relative influence of observations
         if 'trHK' in locals():
             stats.trHK[kObs] = trHK      / hnoise.M

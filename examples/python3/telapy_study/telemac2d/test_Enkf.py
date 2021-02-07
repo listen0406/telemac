@@ -13,7 +13,7 @@ import isodate
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
-from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed
+from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed, mean0
 from Garonne_1981 import Garonne
 
 def main():
@@ -58,7 +58,8 @@ def main():
     ensemble_analysis = False
 
     # Update method: relevant only for dapper
-    # Choices:  'PertObs' 'DEnKF'
+    # Choices:  'Persist' 'Persist Ident' 'Persist Sample [Uniform|Normal]'
+    #           'PertObs' 'DEnKF'
     #           'Sqrt' 'Sqrt svd' 'Sqrt explicit' 'Sqrt sS' 'Sqrt other'
     #           'Serial ' 'Serial Stoch', 'Serial ESOPS', 'Serial Var1' 
     upd_ana = 'DEnKF'
@@ -314,6 +315,8 @@ def main():
                         ens_pert = UniRV(C=sigma_pert**2).sample(ens_size)
                     if ens_sampling_law == 'Normal':
                         ens_pert = GaussRV(C=sigma_pert**2).sample(ens_size)
+                    # Recenter anomalies around 0 and account for N/(N-1) var. reduction
+                    ens_pert = mean0(ens_pert)
                 else:
                     if ens_sampling_law == 'Uniform':
                         min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
@@ -323,8 +326,9 @@ def main():
                         loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
                         sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
                         ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
-                # Recenter anomalies around 0
-                ens_pert = ens_pert - ens_pert.mean(0)
+                    # Recenter anomalies around 0 and account for N/(N-1) var. reduction
+                    ens_pert = ens_pert - ens_pert.mean(0)
+                    ens_pert *= np.sqrt(ens_size/(ens_size-1))
             else:
                 if configuration == 'Garonne_1981_flood':
                     in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
