@@ -404,7 +404,13 @@ def main():
                     if verbose_EnKF:
                         print('True obs values for {} at {}\n'.format(v,t),\
                               true_obs[v][t]['Hx'])
-                    obs[v][t]['val'] = true_obs[v][t]['Hx'] + ypert[pos:pos+true_obs[v][t]['Hx'].size]
+                    obs[v][t]['val'] = copy.deepcopy(true_obs[v][t]['Hx'])
+                    obspert = ypert[pos:pos+true_obs[v][t]['Hx'].size]
+                    if 'flag' in obs[v][t]:
+                        mask = np.where(np.array(obs[v][t]['flag'])!='valid')
+                        obs[v][t]['val'][mask] += obspert[mask]
+                    else:
+                        obs[v][t]['val'] += obspert
                     pos += true_obs[v][t]['Hx'].size
                     obs[v][t]['std'] = np.maximum(R_rms[v]['proportional']*
                                                   np.abs(np.array(obs[v][t]['val'])),
