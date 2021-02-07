@@ -16,7 +16,11 @@ from telapy.tools.ensemble_utils import EnsObs
 from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed, mean0
 from Garonne_1981 import Garonne
 
-def main():
+def main(first_win=0,last_win=0):
+    for curr_win in range(first_win, int(last_win+1)):
+        one_win(curr_win)
+    
+def one_win(curr_win=0):
     # Better  handling of MPI exceptions
     sys.excepthook = global_except_hook
 
@@ -24,9 +28,6 @@ def main():
     #
     configuration = 'Garonne_1981_flood'
     #configuration = 'Channel'
-    
-    # Hardcoded iterator for cycling. Should come from a driver
-    curr_win = 0
     
     # ================================================================================== #
     # USER SETTINGS
@@ -472,6 +473,7 @@ def main():
 
     # EnKf  
     if master_proc:
+        print('\nAssimilation starts at {}'.format(tstamp))
         Ne = len(ens_obs.members)
         print('Ensemble size is {}'.format(Ne))
 
@@ -634,4 +636,13 @@ def main():
 ##############################################
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) == 1:
+        first_win = 0
+        last_win = 0
+    elif len(sys.argv) == 2:
+        first_win = int(sys.argv[1])
+        last_win = int(sys.argv[1])
+    else:
+        first_win = int(sys.argv[1])
+        last_win = int(sys.argv[2])
+    main(first_win, last_win)

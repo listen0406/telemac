@@ -41,6 +41,14 @@ parser.add_argument(
     "-o", "--output", dest="hpc_out",
     default=None,
     help="Output file")
+parser.add_argument(
+    "-fw", "--first_win", dest="first_win",
+    default=0,
+    help="First assimilation win counter")
+parser.add_argument(
+    "-lw", "--last_win", dest="last_win",
+    default=0,
+    help="Last assimilation win counter")
 opt = parser.parse_args()
 
 workdir = os.path.join(os.path.expandvars('$HOMETEL'),
@@ -50,7 +58,7 @@ os.chdir(workdir)
 
 filename = os.path.join(os.path.expandvars('$HOMETEL'),
                         'examples', 'python3', 'telapy_study', 'telemac2d',
-                        'test_Enkf.py')
+                        'test_Enkf.py {} {}'.format(opt.first_win, opt.last_win))
 mpicmd = mpirun_cmd()
 
 try:
