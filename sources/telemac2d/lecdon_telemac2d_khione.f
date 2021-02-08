@@ -204,9 +204,9 @@
             IF(K.LE.NC_FRA+(NC_FRA+2)*I) THEN
               PREFRZL(K) = PREFRZL_TMP(K-I*2)
             ELSEIF(K.EQ.(NC_FRA+1)+(NC_FRA+2)*I) THEN
-              PREFRZL(K) = PRECONC(I)
+              PREFRZL(K) = PRECONC(I+1)
             ELSE
-              PREFRZL(K) = PRETHI(I)
+              PREFRZL(K) = PRETHI(I+1)
             ENDIF
           ENDDO
         ENDIF
