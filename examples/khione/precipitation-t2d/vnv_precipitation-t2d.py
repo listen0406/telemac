@@ -147,7 +147,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
-            fig_name='img/Precipitation',
+            fig_name='img/Ci-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
             cbar_label='Ice cover fraction (-)')
@@ -159,7 +159,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
-            fig_name='img/Thickness',
+            fig_name='img/ti-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
             cbar_label='Ice cover thickness (m)')

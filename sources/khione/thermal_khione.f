@@ -379,7 +379,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      AUX = DT/(RHO_ICE*LH_ICE)
+      AUX = 1.D0/(RHO_ICE*LH_ICE)
       SRCTI = - AUX*SUMPH/(THIFEM*LIN_ICEAIR/TC_BI + 1.D0)
      &        - AUX*HWI*(TWAT-TMELT)
 !

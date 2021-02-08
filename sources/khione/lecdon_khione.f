@@ -328,7 +328,7 @@
       IFRIC = MOTINT(ADRESS(1,24))      ! FRICTION MODEL
       FICE = MOTREA(ADRESS(2,4))        ! ICE COVER FRICTION COEFFICIENT
       FICE_MAX = MOTREA(ADRESS(2,52))   ! ICE COVER MAX FRICTION COEFFICIENT
-      THIE = MOTREA( ADRESS(2,75) )     ! EQUIVALENT SURFACE ICE THCIKNESS
+      THIE = MOTREA( ADRESS(2,75) )     ! EQUIVALENT SURFACE ICE THICKNESS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -438,16 +438,20 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!     FREEZEUP PARAMETERS INIT
+!     INIT OF FRAZIL CLASS SPECIFIC PARAMETERS
 !
       ALLOCATE(RK_FRZL(NC_FRA))
       ALLOCATE(EK_FRZL(NC_FRA))
       ALLOCATE(VK_FRZL(NC_FRA))
       ALLOCATE(NUSST(NC_FRA))
       ALLOCATE(VBK(NC_FRA))
+      ALLOCATE(DEPK(NC_FRA))
+      ALLOCATE(EROK(NC_FRA))
 !
       IF(NC_FRA.GT.0) THEN
         DO K=1,NC_FRA
+!
+!         PARTICLE GEOM PARAMETERS
           IF(DIMENS(2, 27).GE.K) THEN
             RK_FRZL(K) = MOTREA( ADRESS(2, 27) + K-1 )
           ELSE
@@ -459,11 +463,32 @@
             WRITE(LU,*) 'WARNING: THE VALUE OF FRAZIL CRISTAL RADIUS ',K
             WRITE(LU,*) ' IS NOT GIVEN, RADIUS IS SET TO ', RK_FRZL(K)
           ENDIF
-          NUSST(K) = NUSS
           PI = 4.D0*ATAN(1.D0)
           EK_FRZL(K) = 2.D0*RK_FRZL(K)/DE
           VK_FRZL(K) = 2.D0*PI*RK_FRZL(K)**3/DE
+!
+!         TURBULENT NUSSELT NUMBER INIT
+          NUSST(K) = NUSS
+!
+!         FRAZIL PARTICLE BUOYANCY VELOCITY
           VBK(K) = BUOYANCY_VELOCITY(RK_FRZL(K), EK_FRZL(K))
+!
+!         PROBABILITY OF DEPOSITION OF FRAZIL PARTICLES REACHING THE
+!           SURFACE LAYER - OPEN WATER
+          IF(DIMENS(2, 60).GE.K) THEN
+            DEPK(K) = MOTREA( ADRESS(2, 60) + K-1 )
+          ELSE
+            DEPK(K) = 1.D0 !WARNING: REPLACES DICO DEFAULT VALUE
+          ENDIF
+!
+!         COEFFICIENT QUANTIFYING THE RATE OF REENTRAINMENT OF SURFACE
+!           ICE PER UNIT AREA
+          IF(DIMENS(2, 61).GE.K) THEN
+            EROK(K) = MOTREA( ADRESS(2, 61) + K-1 )
+          ELSE
+            EROK(K) = 1.D-12 !WARNING: REPLACES DICO DEFAULT VALUE
+          ENDIF
+!
         ENDDO
       ENDIF
 !

@@ -2967,39 +2967,8 @@ AIDE =
 AIDE1 =
 'Computation of dynamic ice cover.'
 
-NOM = 'MODELE POUR LA PRECIPITATION DU FRASIL'
-NOM1 = 'MODEL FOR FRAZIL PRECIPITATION'
-TYPE = INTEGER
-INDEX = 25
-TAILLE = 0
-DEFAUT = 0
-DEFAUT1 = 0
-MNEMO = 'IPREC'
-RUBRIQUE =
-'FRASIL';'PRECIPITATION'
-RUBRIQUE1 =
-'FRAZIL';'PRECIPITATION'
-CHOIX =
-'0="PAS DE PRECIPITATION "';
-'1="SIMPLE PRECIPITATION MODEL"'
-CHOIX1 =
-'0="NO PRECIPITATION"';
-'1="SIMPLE PRECIPITATION MODEL"'
-AIDE =
-'Choix du modele de precipitation du frasil.
-\begin{itemize}
-\item 0 : pas de precipitation,
-\item 1 : modele simple avec flux net de deposition.
-\end{itemize}'
-AIDE1 =
-'Choice for frazil precipitation model.
-\begin{itemize}
-\item 0 : no precipitation,
-\item 1 : simple model with net deposition flux.
-\end{itemize}'
-
-NOM = 'VALEUR MINIMAL DU COUVERT DE PRECIPITATION'
-NOM1 = 'MINIMAL VALUE FOR PRECIPITATION COVER'
+NOM = 'EPAISSEUR MINIMALE DU COUVERT DE GLACE'
+NOM1 = 'MINIMAL THICKNESS OF ICE COVER'
 TYPE = REAL
 INDEX = 3
 TAILLE = 0
@@ -3009,9 +2978,9 @@ MNEMO = 'PRE\_MIN'
 RUBRIQUE = 'FRASIL';'PRECIPITATION'
 RUBRIQUE1 = 'FRAZIL';'PRECIPITATION'
 AIDE =
-'Valeur minimale de l''epaisseur du couvert forme par la precipitation'
+'Epaisseur minimale du couvert de glace'
 AIDE1 =
-'Minimal value precipitation induced ice cover'
+'Minimal thickness of the ice cover'
 /
 NOM = 'VALEUR INITIALE DE CONCENTRATION DU COUVERT'
 NOM1 = 'INITIAL COVER CONCENTRATION VALUE'
@@ -3148,3 +3117,71 @@ C'' est un scalaire.'
 AIDE1 =
 'Sets the value of the cover thickness diffusivity in 2D.
 It is a scalar.'
+
+NOM = 'MODELE POUR LES ECHANGES ENTRE FRASIL ET COUVERT'
+NOM1 = 'MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER'
+TYPE = INTEGER
+INDEX = 25
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'IPREC'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+CHOIX =
+'0="PAS D''ECHANGES "';
+'1="SIMPLE DEPOSITION"';
+'2="DEPOSITION AND EROSION"'
+CHOIX1 =
+'0="NO MASS EXCHANGE"';
+'1="SIMPLE DEPOSITION"';
+'2="DEPOSITION AND EROSION"'
+AIDE =
+'Choix du modele d''echange de masse entre frasil et couvert.
+\begin{itemize}
+\item 0 : pas d''echanges de masse,
+\item 1 : modele simple avec flux net de deposition.
+\item 2 : modele simple avec flux d''erosion et deposition.
+\end{itemize}'
+AIDE1 =
+'Choice for mass exchange model between frazil and ice cover.
+\begin{itemize}
+\item 0 : no mass exchange,
+\item 1 : simple model with net deposition flux.
+\item 2 : simple model with erosion and deposition flux.
+\end{itemize}'
+
+NOM = 'PROBABILITE DE DEPOSITION DE SOUS COUVERT DU FRAZIL'
+NOM1 = 'FRAZIL UNDER COVER DEPOSITION PROBABILITY'
+TYPE = REAL
+MNEMO = 'DEPK'
+INDEX = 60
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 0
+
+NOM = 'COEFFICIENT DE REENTRAINEMENT DU FRAZIL SOUS COUVERT'
+NOM1 = 'FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT'
+TYPE = REAL
+MNEMO = 'EROK'
+INDEX = 61
+TAILLE = 1
+DEFAUT = 1.E-12
+DEFAUT1 = 1.E-12
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 0
+

@@ -45,8 +45,8 @@ In \khione two main types of ice cover are considered depending in wether it mov
 The models that are used to describe $t_i$, $C_i$ and $\vec{u}_i$ are either conservation equations
 in the dynamic case or empirical relations in the static case. The models are described in the following sections:
 \begin{itemize}
-\item Dynamic ice cover models (see section \ref{section:dynamics_ice_cover})
-\item Static ice cover models (see section \ref{section:static_ice_cover})
+\item Dynamic ice cover (see section \ref{section:dynamics_ice_cover})
+\item Static ice cover (see section \ref{section:static_ice_cover})
 \end{itemize}
 Note that both type of ice cover can be activated in a simulation at the same time,
 in which case the different types of ice are considered to form distinct layers.
@@ -55,16 +55,15 @@ and the total surface fraction is considered as the max of all layers' surface f
 in first approximation.
 For both dynamic and static ice covers, several processes are still handled in a similar way, such as:
 \begin{itemize}
+\item Mass exchanges between suspended frazil ice and ice cover (see section \ref{section:mass_exchanges}) 
 \item Thermal growth of ice cover (see section \ref{section:thermal_growth_icover}) 
-%and thermal exchange when water
 \item Ice cover impact on hydrodynamics (see section \ref{section:impact_on_hydro})
-%\item Mass exchanges with suspended frazil ice
 \end{itemize}
 
 
 ~\newline
 %===============================================================================
-\section{Dynamic ice cover models}
+\section{Dynamic ice cover}
 \label{section:dynamics_ice_cover}
 %===============================================================================
 
@@ -93,69 +92,15 @@ in which
 \item $C_i$ (-) is the surface fraction of ice at the surface,
 \item $t_i$ (m) is the ice cover thickness,
 \item $\nu_i$ is the ice cover diffusivity,
-\item $S_{Pc}$ and $S_{Pt}$ are the ice cover precipitation source terms, which stands for the mass exchanges with the suspended frazil ice,
+\item $S_{Pc}$ and $S_{Pt}$ are the ice cover precipitation source terms, which stands for the mass exchanges with the suspended frazil ice, defined in section \ref{section:mass_exchanges},
 \item $S_{\phi}$ is the ice cover thermal expansion source term defined in section \ref{section:thermal_growth_icover}.
 \end{itemize}
 
-The frazil precipitation source term can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} set to 1 (default = 0).
-The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, can be expressed as a function of the buoyancy velocity and suspended frazil ice volume fractions, such that:
-\begin{equation}
-\Delta V_i = \sum_{k=1}^{N_c} w_k C_k \Delta t \Delta S 
-\end{equation}
-in which,
-\begin{itemize}
-  \item $N_c$ is the number of frazil class,
-  \item $C_k$ is the frazil concentration of class $k$,
-  \item $w_k$ is the buoyancy velocity of class $k$, as defined in section \ref{buoyancy}.
-\end{itemize}
-
-Noting $\Delta V_i = \Delta (C_i t_i) \Delta S$, the evolution of the ice cover due to precipitation 
-can therefore be expressed as:
-\begin{equation}
-\dfrac{\partial C_i t_i}{\partial t} = \sum_{k=1}^{N_c} w_k C_k
-\label{eq:prec}
-\end{equation}
- 
-To compute the source terms $S_{Pc}$ and $S_{Pt}$ from Equation \ref{eq:prec}, two phases are considered is the ice cover accumulation process:
-\begin{itemize}
-\item first, the ice cover thickness is supposed to be constant and equal to $t_{imin}$ (m) which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001). The precipitation is therefore supposed to only increase the surface fraction of ice $C_i$ until it reaches its maximum value of $1$.
-\item Once $C_i=1$, slush ice can no longer accumulate horizontally, and therefore starts to accumulate underneath the ice layer, increasing the ice cover thickness.
-\end{itemize}
-
-Finally, the precipitation source term $S_{Pc}$ reads:
-\begin{equation}
-  S_{Pc}=
-\left\{
-    \begin{array}{l}  
-  (\sum^{N_c}_{k=1} w_k C_k)/ t_{imin} \text{ if } C_i < 1 \\
-  0 \text{ else}
-    \end{array}
-    \right. ,
-\end{equation}
-in which,
-\begin{itemize}
-  \item $t_{imin}$ (m) is the minimal ice cover thickness which can be set with the keyword \telkey{MINIMAL VALUE FOR PRECIPITATION COVER} (default = 0.001).
-  \item this source term is consistent with the definition of $S_P^k$, as defined in section \ref{section:precipitation}, to ensure the mass conservation of ice.
-\end{itemize}
-
-The precipitation source term $S_{Pt}$ reads:
-\begin{equation}
-  S_{Pt}=\left\{
-    \begin{array}{l}
-      \sum^{N_c}_{k=1} w_k C_k  \text{ if } C_i \geq 1 \\
-      0 \text{ else}
-    \end{array}
-    \right..
-\end{equation}
-
-Additionally, a flux limitor is introduced to prevent the source term $S_{Pc}$ from leading to $C_i > 1$. 
-
-%t_{min}(S_{Pc}+ 2C_i -1) \text{ if } C_i<1 \text{ and } C_i+S_{Pc}\geq1 \\
 
 
 ~\newline
 %===============================================================================
-\section{Static ice cover models}
+\section{Static ice cover}
 \label{section:static_ice_cover}
 %===============================================================================
 
@@ -232,6 +177,19 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 \end{itemize}
 \renewcommand{\labelitemi}{$\triangleright$}
 
+Once the conditions are met for the formation of border ice, the surface concentration of the border ice cover is set to $C_i =1$. Additionally, the evolution of the ice cover thickness is governed by the following equation:
+
+\begin{equation}
+  \frac{\partial t_i}{\partial t} = S_{Pt} + S_{\phi},
+\end{equation}
+in which
+\begin{itemize}
+\item $t_i$ (m) is the ice cover thickness,
+\item $\nu_i$ is the ice cover diffusivity,
+\item $S_{Pc}$ is the ice cover precipitation source terms, which stands for the mass exchanges with the suspended frazil ice, defined in section \ref{section:mass_exchanges},
+\item $S_{\phi}$ is the ice cover thermal expansion source term defined in section \ref{section:thermal_growth_icover}.
+\end{itemize}
+
 %~\newline
 %\subsubsection{Dynamic border ice}
 %%TODO: NOT YET IMPLEMENTED
@@ -262,6 +220,119 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 %\frac{dh_i}{dt} = \frac{-\phi_R+\alpha+\beta(T_f-T_a)}{\rho_iL}
 %\end{equation}
 
+
+%===============================================================================
+\section{Mass exchange between suspended frazil ice and ice cover}
+\label{section:mass_exchanges}
+%===============================================================================
+
+
+The frazil precipitation source term can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0).
+\begin{lstlisting}
+0 : NO MASS EXCHANGE
+1 : SIMPLE DEPOSITION
+2 : DEPOSITION AND EROSION
+\end{lstlisting}
+
+\begin{enumerate}
+\item If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=1} only a net deposition flux is considered.
+The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, is expressed as a function of the buoyancy velocity and suspended frazil ice volume fractions, such that:
+\begin{equation}
+\Delta V_i = \sum_{k=1}^{N_c} D_k w_k C_k  \Delta t \Delta S 
+\end{equation}
+in which,
+\begin{itemize}
+  \item $N_c$ is the number of frazil class,
+  \item $C_k$ is the frazil volume fraction of class $k$,
+  \item $w_k$ is the buoyancy velocity of class $k$ in m.s$^{-1}$, as defined in section \ref{buoyancy},
+  \item $D_k$ is the probability of deposition of frazil particles reaching the surface for the class $k$ (between 0 and 1), which can be set via the keyword \telkey{FRAZIL UNDER COVER DEPOSITION PROBABILITY} (default = 1).
+\end{itemize}
+
+Noting $\Delta V_i = \Delta (C_i t_i) \Delta S$, the evolution of the ice cover due to precipitation 
+can therefore be expressed as:
+\begin{equation}
+\dfrac{\partial C_i t_i}{\partial t} = \sum_{k=1}^{N_c} S_{PI}^k
+\label{eq:prec}
+\end{equation}
+in which,
+\begin{itemize}
+  \item $C_i$ is the ice cover surface fraction,
+  \item $t_i$ is the ice cover thickness,
+  \item $S_{PI}^k$ is the ice cover precipitation source term defined as 
+\begin{equation}
+S_{PI}^k = \min \left( D_k w_k C_k, \dfrac{C_k h}{\Delta t} \right)
+\end{equation}
+\end{itemize}
+The threshold in the definition of $S_{PI}^k$ is designed such that the amount of frazil accumulating under the ice cover cannot be greater than the total suspended frazil volume in the water column at that time. Note that the frazil precipitation source term $S_{P}^k$ is derived from $S_{PI}^k$ such that $S_{P}^k = -S_{PI}^k / h$ (see section \ref{section:precipitation}).
+
+\item If \telkey{MODEL FOR FRAZIL PRECIPITATION=2} erosion and deposition are both considered.
+The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, can be expressed as:
+\begin{equation}
+\Delta V_i = \sum_{k=1}^{N_c} \left( D_k w_k C_k - E_k C_i t_i \right) \Delta t \Delta S 
+\end{equation}
+in which,
+\begin{itemize}
+  \item $N_c$ is the number of frazil class,
+  \item $C_k$ is the frazil concentration of class $k$,
+  \item $w_k$ is the buoyancy velocity of class $k$, as defined in section \ref{buoyancy},
+  \item $D_k$ is the probability of deposition of frazil particles reaching the surface for the class $k$ (between 0 and 1), which can be set via the keyword \telkey{FRAZIL UNDER COVER DEPOSITION PROBABILITY} (default = 1),
+  \item $E_k$ is the coefficient of re-entrainment rate of surface ice per unit area in s$^{-1}$ for the class $k$, which can be set via the keyword \telkey{FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT} (default = 1.E-12).
+\end{itemize}
+The source term $S_{PI}^k$ is then defined as previously explained. 
+%The evolution of the ice cover due to precipitation 
+%can therefore be expressed as:
+%\begin{equation}
+%\dfrac{\partial C_i t_i}{\partial t} = \sum_{k=1}^{N_c} S_{PI}^k
+%\label{eq:prec}
+%\end{equation}
+%in which,
+%\begin{itemize}
+%  \item $C_i$ is the ice cover surface fraction,
+%  \item $t_i$ is the ice cover thickness,
+%  \item $S_{PI}^k$ is the ice cover precipitation source term defined as 
+%\begin{equation}
+%S_{PI}^k = -\min \left( D_k w_k C_k, \dfrac{C_k h}{\Delta t} \right) + 
+%\min \left(  E_k C_i t_i, \dfrac{C_i t_i}{N_{c} \Delta t} \right)
+%\end{equation}
+%\end{itemize}
+
+\end{enumerate}
+
+To compute the source terms $S_{Pc}$ and $S_{Pt}$ from $S_{PI}^k$, two phases are considered is the ice cover accumulation process:
+\begin{itemize}
+\item first, the ice cover thickness is supposed to be constant and equal to $t_{imin}$ (m) which can be set with the keyword \telkey{MINIMAL THICKNESS OF ICE COVER} (default = 0.001). The precipitation is therefore supposed to only increase the surface fraction of ice $C_i$ until it reaches its maximum value of $1$.
+\item Once $C_i=1$, slush ice can no longer accumulate horizontally, and therefore starts to accumulate underneath the ice layer, increasing the ice cover thickness.
+\end{itemize}
+
+Finally, the precipitation source term $S_{Pc}$ reads:
+\begin{equation}
+  S_{Pc}=
+\left\{
+    \begin{array}{l}  
+  (\sum^{N_c}_{k=1} S_{PI}^k)/ t_{imin} \text{ if } C_i < 1 \\
+  0 \text{ else}
+    \end{array}
+    \right. ,
+\end{equation}
+in which,
+\begin{itemize}
+  \item $t_{imin}$ (m) is the minimal ice cover thickness which can be set with the keyword \telkey{MINIMAL THICKNESS OF ICE COVER} (default = 0.001).
+  \item this source term is consistent with the definition of $S_P^k$, as defined in section \ref{section:precipitation}, to ensure the mass conservation of ice.
+\end{itemize}
+
+The precipitation source term $S_{Pt}$ reads:
+\begin{equation}
+  S_{Pt}=\left\{
+    \begin{array}{l}
+      \sum^{N_c}_{k=1} S_{PI}^k  \text{ if } C_i \geq 1 \\
+      0 \text{ else}
+    \end{array}
+    \right..
+\end{equation}
+
+Additionally, a flux limitor is introduced to prevent the source term $S_{Pc}$ from leading to $C_i > 1$. 
+
+%t_{min}(S_{Pc}+ 2C_i -1) \text{ if } C_i<1 \text{ and } C_i+S_{Pc}\geq1 \\
 
 %===============================================================================
 \section{Thermal growth and decay of ice floes and ice cover}

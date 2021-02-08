@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles parallel hermes bief nestor ad sisyphe tomawac khione waqtel gaia telemac2d gretel partel telemac3d artemis api
+liborder: special damocles parallel hermes bief nestor ad sisyphe tomawac waqtel khione gaia telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]

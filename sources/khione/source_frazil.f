@@ -2,7 +2,7 @@
                     SUBROUTINE SOURCE_FRAZIL
 !                   ************************
 !
-     &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
+     &( NPOIN,TEXP,TIMP,TN,HN,U,V,T1,S,MESH,
      &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
 !
 !***********************************************************************
@@ -18,7 +18,7 @@
 !| DT         |-->| TIME STEP
 !| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
 !| GRAV       |-->| GRAVITY CONSTANT
-!| HPROP      |-->| PROPAGATION DEPTH
+!| HN         |-->| WATER DEPTH AT TIME N
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
 !| ITURB_TEL  |-->| T2D TURBULENCE MODEL
 !| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -41,11 +41,10 @@
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
      &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
      &                ICETYPEP,SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,
-     &                PHIH,PHIP,PHIW,ANFEM,THETA0,THETA1,BETA1,VBB,
-     &                THIFEM,THIFEMS,TMELT,TCR,BCH,CP_EAU,
-     &                RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,NUTGM,
-     &                SALINITY,INRJB,RK_FRZL,IND_DCI,VBK,IND_DTI,
-     &                PRE_MIN,DYN_ICOVER,IPREC
+     &                PHIH,PHIP,PHIW,ANFEM,THIFEM,THIFEMS,TMELT,TCR,BCH,
+     &                CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,
+     &                NUTGM,SALINITY,INRJB,IND_DCI,IND_DTI,
+     &                PRE_MIN,DYN_ICOVER
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -69,7 +68,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V,CF
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V,CF
       DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -79,15 +78,15 @@
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
-      DOUBLE PRECISION            :: SRCT,SRCF,SRCSR
+      DOUBLE PRECISION            :: SRCT,SRCSR
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
       DOUBLE PRECISION            :: SRCSE(NC_FRA)
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
-      DOUBLE PRECISION            :: SRCP,SUMSRCP
+      DOUBLE PRECISION            :: SRCP(NC_FRA)
       DOUBLE PRECISION            :: SRCTI
-      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
+      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM,SUM_SRCP
       DOUBLE PRECISION            :: B2,B3,HWI,HIN
       DOUBLE PRECISION            :: THIFEMF
 !
@@ -133,7 +132,7 @@
         DO I = 1,NPOIN
 !
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
-          IF( HPROP%R(I).GT.EPS ) THEN
+          IF( HN%R(I).GT.EPS ) THEN
 !
 ! ~~>       WIND SPEED
             WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
@@ -179,7 +178,7 @@
 ! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             HWI = WATERICE_HEAT_COEF(
-     &        HPROP%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
+     &        HN%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
             PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -187,7 +186,7 @@
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
-     &           + PHIW%R(I)*ANFEM%R(I) )/ HPROP%R(I)
+     &           + PHIW%R(I)*ANFEM%R(I) )/ HN%R(I)
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -195,7 +194,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 ! ~~>       TURBULENT PARAMETERS
-            CALL TURBULENT_PARAMETERS(I,VMAG,HPROP%R(I),
+            CALL TURBULENT_PARAMETERS(I,VMAG,HN%R(I),
      &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),
      &        CF%R(I),AK,EP,ITURB_TEL)
 !
@@ -216,6 +215,10 @@
             CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,
      &        LIMFLAG,MINFLAG)
 !
+! ~~>       EXCHANGE WITH ICE COVER (EROSION/DEPOSITION)
+            CALL EROSION_DEPOSITION(I,TN,DT,SRCP,SUM_SRCP,
+     &        HN%R(I),ANFEM%R(I),THIFEM%R(I),LIMFLAG,MINFLAG)
+!
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
             DO K=1,NC_FRA
               J = IND_FRA+K-1
@@ -223,12 +226,14 @@
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K) + SRCSE(K)
      &                             + SRCSN(K) + SRCFB(K)
+     &                             + SRCP(K)
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
      &                             + SRCGM_EXP(K) + SRCSE(K)
      &                             + SRCSN(K) + SRCFB(K)
+     &                             + SRCP(K)
                 TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
-     &                             + SRCGM_IMP(K)*HPROP%R(I)
+     &                             + SRCGM_IMP(K)*HN%R(I)
               ENDIF
 !
 !             POSITIVITY WARNING
@@ -260,7 +265,7 @@
               TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
      &                               + SRCT*TMELT%R(I)
               TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
-     &                               - SRCT*HPROP%R(I)
+     &                               - SRCT*HN%R(I)
             ENDIF
 !
 ! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
@@ -269,60 +274,29 @@
               TEXP%ADR(IND_S)%P%R(I) = TEXP%ADR(IND_S)%P%R(I) + SRCSR
             ENDIF
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       FRAZIL ICE SINK/SOURCE TERM DUE TO MASS EXCHANGES
-!           (DEPOSITION/EROSION) WITH ICE COVER
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!           TODO
-            DO K=1,NC_FRA
-              J = IND_FRA+K-1
-              CALL EROSION_DEPOSITION(
-     &          TN%ADR(J)%P%R(I),SRCF,
-     &          THETA0%R(I),THETA1%R(I),BETA1%R(I),
-     &          VBB%R(I),THIFEMF,
-     &          ANFEM%R(I),VMAG,HPROP%R(I),.FALSE.)
-!     &          ANFEM%R(I), VMAG,HPROP%R(I),(LIFCG%I(I).EQ.2))
-
-! ~~>         SOURCE TERM FOR FRAZIL ICE
-              TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I) + SRCF
-            ENDDO
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       PRECIPITATION SOURCE TERM
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~
-!           FRAZIL PRECIPITATION SINK TERM
-            IF(IPREC.EQ.1) THEN
-              SUMSRCP = 0.D0
-              DO K=1,NC_FRA
-                J = IND_FRA+K-1
-                SRCP = -VBK(K)*TN%ADR(J)%P%R(I)*DT
-! ~~>           SOURCE TERM FOR FRAZIL ICE
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
-     &                             + SRCP/HPROP%R(I)
-                SUMSRCP = SRCP + SUMSRCP
-              ENDDO
-!
-!             DYNAMIC ICE COVER PRECIPITATION SOURCE TERM
-              IF(DYN_ICOVER) THEN
-!               MAX SURFACE FRACTION
-                IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
-                  TN%ADR(IND_DCI)%P%R(I) = 1.D0
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
+!           THE ICE COVER (DEPOSITION/EROSION)
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(DYN_ICOVER) THEN
+!             MAX SURFACE FRACTION
+              IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
+                TN%ADR(IND_DCI)%P%R(I) = 1.D0
+              ENDIF
+! ~~>         SOURCE TERM FOR ICE COVER
+              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
+                TEXP%ADR(IND_DCI)%P%R(I) = -SUM_SRCP/PRE_MIN
+                IF(TN%ADR(IND_DCI)%P%R(I)+
+     &             TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
+                  TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
+     &              (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
+     &              (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
+                  TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
+     &                                       TN%ADR(IND_DCI)%P%R(I)
                 ENDIF
-! ~~>           SOURCE TERM FOR ICE COVER
-                IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-                  TEXP%ADR(IND_DCI)%P%R(I) = - SUMSRCP / PRE_MIN
-                  IF(TN%ADR(IND_DCI)%P%R(I)+
-     &               TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
-                    TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
-     &                (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
-     &                (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
-                    TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
-     &                                         TN%ADR(IND_DCI)%P%R(I)
-                  ENDIF
-                ELSE
-                  TEXP%ADR(IND_DTI)%P%R(I) = -SUMSRCP
-                  TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
-                ENDIF
+              ELSE
+                TEXP%ADR(IND_DTI)%P%R(I) = -SUM_SRCP
+                TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
               ENDIF
             ENDIF
 !
@@ -335,15 +309,18 @@
               CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
 !
+!             THERMAL EXPANSION/DECAY OF DYNAMIC ICE LAYER
               IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-                IF( SRCTI.GT.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
+                IF((SRCTI.GT.(-1.D0*TN%ADR(IND_DTI)%P%R(I))).AND.
+     &             (TEXP%ADR(IND_DTI)%P%R(I).GT.PRE_MIN)) THEN
                   TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &                                     + SRCTI
                 ENDIF
+!             THERMAL EXPANSION/DECAY OF STATIC ICE LAYER
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
                   IF( SRCTI.GT.(-1.D0*THIFEMS%R(I)) ) THEN
-                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI*DT
                   ELSE
                     THIFEMS%R(I) = 0.D0
                   ENDIF

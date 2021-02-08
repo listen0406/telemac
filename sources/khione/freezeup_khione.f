@@ -630,6 +630,142 @@
 !
 !=======================================================================
 !
+!                   *****************************
+                    SUBROUTINE EROSION_DEPOSITION
+!                   *****************************
+!
+     &  ( I, TN, DT, SRCP, SUM_SRCP, 
+     &   HN, ANFEM, THIFEM, LIMFLAG, MINFLAG )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes frazil ice sink/source term due to deposition/erosion
+!         under the ice cover
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I          |-->| CELL INDEX
+!| TN         |-->| TRACERS
+!| DT         |-->| TIME STEP
+!| SRCP       |<->| FRAZIL PRECIPITATION SOURCE TERM
+!| SUMSRCP    |<->| ICE COVER PRECIPITATION SOURCE TERM
+!| HN         |-->| WATER DEPTH
+!| ANFEM      |-->| SURFACE FRACTION OF ICE COVER
+!| THIFEM     |-->| ICE COVER THICKNESS
+!| LIMFLAG    |-->| LOGICAL FLAG TO DISABLE SRCP WHEN MAX SRCGM REACHED
+!| MINFLAG    |-->| LOGICAL FLAG TO DISABLE SRCP WHEN MIN CONC. REACHED
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, IPREC, VBK,
+     &                                DEPK, EROK, PRE_MIN
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      INTEGER, INTENT(IN)              :: I
+      LOGICAL, INTENT(IN)              :: LIMFLAG, MINFLAG
+      DOUBLE PRECISION, INTENT(IN)     :: DT,HN,ANFEM,THIFEM
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCP(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCP
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                          :: K,J
+      DOUBLE PRECISION                 :: AUXD,AUXE,HE
+      DOUBLE PRECISION                 :: THETA0,THETA1
+!
+!-----------------------------------------------------------------------
+!
+      SUM_SRCP = 0.D0
+!
+!     ~~~~~~~~~~~~~~~~
+!     NO PRECIPITATION
+!     ~~~~~~~~~~~~~~~~
+      IF(IPREC.EQ.0) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     SIMPLE DEPOSITION MODEL
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(IPREC.EQ.1) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+          J = IND_FRA+K-1
+!
+!         DEPOSITION NOT COMPUTED IF NO FRAZIL
+!         (DUE TO PREVIOUS SOURCES)
+          IF ((LIMFLAG.EQV..FALSE.).AND.
+     &        (MINFLAG.EQV..FALSE.)) THEN
+!           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
+!           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
+            SRCP(K) = MAX(-DEPK(K)*VBK(K)*TN%ADR(J)%P%R(I),
+     &                    -TN%ADR(J)%P%R(I)*HN/DT)
+          ENDIF
+
+!         SUM FOR THE DYN. ICE COVER SOURCE
+          SUM_SRCP = SUM_SRCP + SRCP(K)
+          SRCP(K) = SRCP(K)/HN
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     EROSION AND DEPOSITION MODEL (SHEN 2017)
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(IPREC.EQ.2) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+          J = IND_FRA+K-1
+!
+!         DEPOSITION NOT COMPUTED IF NO FRAZIL
+!         (DUE TO PREVIOUS SOURCES)
+          IF ((LIMFLAG.EQV..FALSE.).AND.
+     &        (MINFLAG.EQV..FALSE.)) THEN
+!           DEPOSITION PROBABILITY UNDER WATER SURFACE
+            THETA0 = DEPK(K)
+!           DEPOSITION PROBABILITY UNDER ICE COVERED SURFACE
+            THETA1 = DEPK(K)
+!           (NOTE: BOTH ARE SET EQUAL TO DEPK IN FIRST APPROX.)
+!
+!           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
+!           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
+           AUXD = MAX(-THETA0*VBK(K)*TN%ADR(J)%P%R(I)*(1.D0-ANFEM)
+     &                -THETA1*VBK(K)*TN%ADR(J)%P%R(I)*ANFEM,
+     &                -TN%ADR(J)%P%R(I)*HN/DT)
+          ENDIF
+!
+!         EROSION NOT COMPUTED IF NO ICE COVER
+          IF ((ANFEM.GT.0.D0).AND.(THIFEM.GT.PRE_MIN)) THEN
+            HE = THIFEM !*(1.D0-SURF_EF) FOR POROSITY OF ICE
+!           LIMITOR TO PREVENT THE SOURCE TERM TO BE GREATER THAN THE
+!           ICE COVER THICKNESS AVAILABLE AT THE FREE SURFACE
+            AUXE = MIN(EROK(K)*HE*ANFEM, THIFEM*ANFEM/(NC_FRA*DT))
+          ELSE
+            AUXE = 0.D0
+          ENDIF
+
+          SRCP(K) = AUXD + AUXE
+!
+!         SUM FOR THE DYN. ICE COVER SOURCE
+          SUM_SRCP = SUM_SRCP + SRCP(K)
+          SRCP(K) = SRCP(K)/HN
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE EROSION_DEPOSITION
+!
+!=======================================================================
+!
 !             *******************************
               SUBROUTINE TURBULENT_PARAMETERS
 !             *******************************
@@ -906,72 +1042,6 @@
 !-----------------------------------------------------------------------
 !
       END FUNCTION MELTING_POINT
-!
-!=======================================================================
-!
-!                   *****************************
-                    SUBROUTINE EROSION_DEPOSITION
-!                   *****************************
-!
-     &  ( FRZL,SRCGM,THETA0,THETA1,BETA1,VBB,THIFEMF,
-     &    ANFEM,VMAG,DEPTH,ISBAR )
-!
-!***********************************************************************
-! KHIONE   V7P2
-!***********************************************************************
-!
-!brief    Computes frazil ice sink/source term due to deposition/erosion
-!         under the ice cover
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| BETA1   |-->| RATE OF REENTRAINMENT OF SURFACE ICE PER UNIT AREA
-!| DEPTH   |-->| WATER DEPTH
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
-!| SRCGM    |<->| EXPLICIT SOURCE OF FRAZIL
-!| THETA0  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - OPEN WATER
-!| THETA1  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - ICE
-!| THIFEMF |-->| FRAZIL ICE THICKNESS
-!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_KHIONE, ONLY : AF, SURF_EF
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION, INTENT(IN)     :: FRZL,ANFEM
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM
-      DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF
-      LOGICAL, INTENT(IN)              :: ISBAR
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION HE,PV
-!
-!-----------------------------------------------------------------------
-!
-!     NODES ON THE BAR: NO DEPOSITION ON THE WATER SURFACE
-      IF( ISBAR ) THEN
-        PV = ( AF*VMAG )/DEPTH * FRZL
-!     NO BAR: DEPOSITION ON WATER SURFACE
-      ELSE
-        PV = ( (THETA0*VBB*(1.D0-ANFEM) ) +
-     &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
-      ENDIF
-!
-!     EROSION / DEPOSITION SOURCE TERM
-      HE = ( 1.D0-SURF_EF ) * THIFEMF
-      SRCGM = (BETA1*HE*ANFEM)/DEPTH - PV
-!
-      RETURN
-!
-!-----------------------------------------------------------------------
-!
-      END SUBROUTINE EROSION_DEPOSITION
 !
 !=======================================================================
 !
