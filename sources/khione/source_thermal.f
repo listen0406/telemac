@@ -123,12 +123,8 @@
 ! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
-!             TOTAL ti = STATIC ICE ti + DYN. ICE ti
-              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
-            ELSE
-              THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~

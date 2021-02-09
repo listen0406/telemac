@@ -126,6 +126,16 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(DYN_ICOVER) THEN
+!             TOTAL ti = STATIC ICE ti + DYN. ICE ti
+              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
+            ELSE
+              THIFEM%R(I) = THIFEMS%R(I)
+            ENDIF
+!
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
