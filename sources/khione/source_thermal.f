@@ -2,8 +2,7 @@
                     SUBROUTINE SOURCE_THERMAL
 !                   *************************
 !
-     &( NPOIN,TEXP,TIMP,TN,HN,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
+     &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -13,14 +12,10 @@
 !+        FROM FRAZIL ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AK         |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
 !| AT         |-->| TIME IN SECONDS
 !| DT         |-->| TIME STEP
-!| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
-!| GRAV       |-->| GRAVITY CONSTANT
 !| HN         |-->| WATER DEPTH AT TIME N
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
-!| ITURB_TEL  |-->| T2D TURBULENCE MODEL
 !| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
@@ -30,7 +25,6 @@
 !| S          |<->| VOID STRUCTURE
 !| T1         |<->| WORKING ARRAY
 !| TEXP       |<--| EXPLICIT SOURCE TERM.
-!| TIMP       |<--| IMPLICIT SOURCE TERM.
 !| TN         |-->| TRACERS AT TIME N
 !| U          |-->| X COMPONENT OF THE VELOCITY
 !| V          |-->| Y COMPONENT OF THE VELOCITY
@@ -38,13 +32,10 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
-     &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
-     &                ICETYPEP,SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,
-     &                PHIH,PHIP,PHIW,ANFEM,THIFEM,THIFEMS,TMELT,TCR,BCH,
-     &                CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,
-     &                NUTGM,SALINITY,INRJB,IND_DCI,IND_DTI,
-     &                PRE_MIN,DYN_ICOVER
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,IND_T,IND_S,
+     &                SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
+     &                PHIP,PHIW,ANFEM,THIFEM,THIFEMS,TMELT,TCR,BCH,
+     &                CP_EAU,RO0,IND_DCI,IND_DTI,DYN_ICOVER
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -52,41 +43,31 @@
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
      &  SEEDING,SECONDARY_NUCLEATION,FLOCCULATION_BREAKUP,
      &  TURBULENT_PARAMETERS,EROSION_DEPOSITION
-      USE INTERFACE_KHIONE, EX_SOURCE_FRAZIL => SOURCE_FRAZIL
+      USE INTERFACE_KHIONE, EX_SOURCE_THERMAL => SOURCE_THERMAL
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
+      INTEGER, INTENT(IN)            :: NPOIN
       INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
 !
-      DOUBLE PRECISION,INTENT(IN)    :: DT,AT,GRAV
+      DOUBLE PRECISION,INTENT(IN)    :: DT,AT
 !
-      TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V,CF
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V
       DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL                     :: LIMFLAG,MINFLAG
-      INTEGER                     :: I,IT,J,IL,ITP,K
+      INTEGER                     :: I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
-      DOUBLE PRECISION            :: SRCT,SRCSR
-      DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
-      DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
-      DOUBLE PRECISION            :: SRCSE(NC_FRA)
-      DOUBLE PRECISION            :: SRCSN(NC_FRA)
-      DOUBLE PRECISION            :: SRCFB(NC_FRA)
-      DOUBLE PRECISION            :: SRCP(NC_FRA)
-      DOUBLE PRECISION            :: SRCTI
-      DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM,SUM_SRCP
+      DOUBLE PRECISION            :: SRCT
       DOUBLE PRECISION            :: B2,B3,HWI,HIN
 !
       INTRINSIC MAX
@@ -185,6 +166,22 @@
             SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
      &           + PHIW%R(I)*ANFEM%R(I) )/ HN%R(I)
             TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+!
+          ELSE
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       ATMOSPHERIC HEAT FLUXES
+!           ~~~~~~~~~~~~~~~~~~~~~~~
+            PHCL%R(I) = 0.D0
+            PHRI%R(I) = 0.D0
+            PHPS%R(I) = 0.D0
+            PHIB%R(I) = 0.D0
+            PHIE%R(I) = 0.D0
+            PHIH%R(I) = 0.D0
+            PHIP%R(I) = 0.D0
+!
+            SUMPH%R(I) = 0.D0
+            SUMPH_ICE%R(I) = 0.D0
 !
           ENDIF
 !

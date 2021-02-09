@@ -2,8 +2,7 @@
                     SUBROUTINE SOURCE_FRAZIL
 !                   ************************
 !
-     &( NPOIN,TEXP,TIMP,TN,HN,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
+     &( NPOIN,TEXP,TIMP,TN,HN,U,V,T1,S,MESH,DT,CF,AK,EP,ITURB_TEL )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -17,7 +16,6 @@
 !| AT         |-->| TIME IN SECONDS
 !| DT         |-->| TIME STEP
 !| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
-!| GRAV       |-->| GRAVITY CONSTANT
 !| HN         |-->| WATER DEPTH AT TIME N
 !| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
 !| ITURB_TEL  |-->| T2D TURBULENCE MODEL
@@ -40,13 +38,11 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
      &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
-     &                ICETYPEP,SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,
-     &                PHIH,PHIP,PHIW,ANFEM,THIFEM,THIFEMS,TMELT,TCR,BCH,
-     &                CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,EPSGM,ALPGM,
-     &                NUTGM,SALINITY,INRJB,IND_DCI,IND_DTI,
+     &                ICETYPEP,SUMPH,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
+     &                TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,
+     &                EPSGM,ALPGM,NUTGM,SALINITY,INRJB,IND_DCI,IND_DTI,
      &                PRE_MIN,DYN_ICOVER
-      USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
-     &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
+      USE METEO_TELEMAC, ONLY : SYNC_METEO,WINDX,WINDY,TAIR
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
@@ -59,9 +55,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
-      INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
 !
-      DOUBLE PRECISION,INTENT(IN)    :: DT,AT,GRAV
+      DOUBLE PRECISION,INTENT(IN)    :: DT
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
@@ -69,7 +64,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V,CF
-      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -103,7 +97,6 @@
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
       HIN = 0.D0
-      CALL SYNC_METEO(AT-DT)
 !
 !=======================================================================
 !
@@ -311,22 +304,6 @@
               IF( ITP.EQ.2 ) ICETYPEP%I(I) = 1
 !
             ENDIF
-!
-          ELSE
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       ATMOSPHERIC HEAT FLUXES
-!           ~~~~~~~~~~~~~~~~~~~~~~~
-            PHCL%R(I) = 0.D0
-            PHRI%R(I) = 0.D0
-            PHPS%R(I) = 0.D0
-            PHIB%R(I) = 0.D0
-            PHIE%R(I) = 0.D0
-            PHIH%R(I) = 0.D0
-            PHIP%R(I) = 0.D0
-!
-            SUMPH%R(I) = 0.D0
-            SUMPH_ICE%R(I) = 0.D0
 !
           ENDIF
 !
