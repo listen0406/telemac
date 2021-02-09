@@ -169,7 +169,7 @@
           ENDDO
         ENDIF
         DO I=1,NC_FRA
-          DIFFRZLNU(I) = 0.D0
+          DIFFRZLNU(I) = 1.D-6
           IF(DIMENS(2,9).GE.I) THEN
             DIFFRZLNU(I) = MOTREA(ADRESS(2,9)+I-1)
           ENDIF

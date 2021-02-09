@@ -735,6 +735,7 @@ files: declarations_khione.f
   nametrac_khione.f
   ad_get_khione.F
   point_khione.f
+  condice.f
 
 [nestor]
 path: <root>|sources|nestor

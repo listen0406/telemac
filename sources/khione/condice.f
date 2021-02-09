@@ -2,7 +2,7 @@
                     SUBROUTINE CONDICE
 !                   ******************
 !
-     &( NPOIN,H,RECORD,AT,LISTIN )
+     &( NPOIN,RECORD,AT,LISTIN )
 !
 !***********************************************************************
 ! KHIONE    V7P3
@@ -12,7 +12,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |<->| TIME OF THE DATASET
-!| H              |<->| WATER DEPTH
 !| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
 !| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
 !| RECORD         |-->| TIME STEP OF THE DATASET
@@ -32,7 +31,6 @@
       INTEGER         , INTENT(IN)    :: NPOIN
       INTEGER         , INTENT(INOUT) :: RECORD
       DOUBLE PRECISION, INTENT(INOUT) :: AT
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: H
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
