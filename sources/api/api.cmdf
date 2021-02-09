@@ -864,6 +864,7 @@ files: declarations_khione.f
   borice.f
   thermal_khione.f
   source_frazil.f
+  source_thermal.f
   preres_khione.f
   output_khione.f
   friction_khione.f

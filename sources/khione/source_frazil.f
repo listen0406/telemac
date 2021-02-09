@@ -133,8 +133,6 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
-! ~~>       WIND SPEED
-            WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
@@ -152,49 +150,9 @@
                 TN%ADR(IND_DCI)%P%R(I) = 0.D0
               ENDIF
 !
-!             TOTAL ti = STATIC ICE ti + DYN. ICE ti
-              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
-            ELSE
-              THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       ATMOSPHERIC HEAT FLUXES
-!           ~~~~~~~~~~~~~~~~~~~~~~~
-!           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
-            IF(ANFEM%R(I).GT. 0.D0) THEN
-              CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
-     &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
-     &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
-     &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
-     &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
-            ELSE
-              SUMPH_ICE%R(I) = 0.D0
-            ENDIF
-!
-!           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
-            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
-     &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
-     &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
-     &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
-     &        DT,AT,MARDAT,MARTIM,LAMBD0,0)
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            HWI = WATERICE_HEAT_COEF(
-     &        HN%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
-            PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
-!
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
-!           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
-     &           + PHIW%R(I)*ANFEM%R(I) )/ HN%R(I)
-            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
@@ -290,7 +248,7 @@
 !             SURFACE FRACTION LOWER THAN MAXIMUM
 !             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
               IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-                TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I) 
+                TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
      &                                   - SUM_SRCP/PRE_MIN
                 TN%ADR(IND_DTI)%P%R(I) = PRE_MIN
 

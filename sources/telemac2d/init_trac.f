@@ -33,7 +33,7 @@
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,TN,TBOR,NBUSE,ENTBUS,
-     &                                  SORBUS,GRAV,AK,EP,ITURB
+     &                                  SORBUS,GRAV,AK,EP,ITURB,DEBUG
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
       USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_DCI,NC_FRA,IND_S
@@ -68,9 +68,16 @@
 !
         IF(INCLUS(COUPLING,'KHIONE')) THEN
 !
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_THERMAL'
+          CALL SOURCE_THERMAL
+     &      ( NPOIN,TEXP,S,TN,HN,U,V,T1,S,MESH,
+     &        DT,AT+DT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB,GRAV )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_THERMAL'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
           CALL SOURCE_FRAZIL
      &      ( NPOIN,TEXP,S,TN,HN,U,V,T1,S,MESH,
      &        DT,AT+DT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB,GRAV )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
         ENDIF
 !
       DO ITRAC=1,NTRAC
