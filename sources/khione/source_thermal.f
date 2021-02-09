@@ -34,8 +34,9 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,IND_T,IND_S,
      &                SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
-     &                PHIP,PHIW,ANFEM,THIFEM,THIFEMS,TMELT,TCR,BCH,
-     &                CP_EAU,RO0,IND_DCI,IND_DTI,DYN_ICOVER
+     &                PHIP,PHIW,ANFEM,TMELT,TCR,BCH,
+     &                CP_EAU,RO0,IND_DCI,IND_DTI,DYN_ICOVER,PRE_MIN,
+     &                HWI
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -68,7 +69,7 @@
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT
-      DOUBLE PRECISION            :: B2,B3,HWI,HIN
+      DOUBLE PRECISION            :: B2,B3,HIN
 !
       INTRINSIC MAX
 !
@@ -123,6 +124,16 @@
 ! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
+!             CHECK Ci AND ti VALUES
+              IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
+!               MAX SURFACE FRACTION
+                TN%ADR(IND_DCI)%P%R(I) = 1.D0
+              ENDIF
+              IF(TN%ADR(IND_DTI)%P%R(I).LT.PRE_MIN) THEN
+!               COMPLETE MELTDOWN
+                TN%ADR(IND_DCI)%P%R(I) = 0.D0
+              ENDIF
+!
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
             ENDIF
@@ -151,9 +162,9 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            HWI = WATERICE_HEAT_COEF(
+            HWI%R(I) = WATERICE_HEAT_COEF(
      &        HN%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
-            PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
+            PHIW%R(I) = - HWI%R(I)*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
