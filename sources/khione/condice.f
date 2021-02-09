@@ -135,8 +135,8 @@
 !
 !-----------------------------------------------------------------------
 !
-
-      CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
+!      NO MODIFICATION OF THE WATER DEPTH BY THE SOLID ICE COVER
+!      CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
 !
 !-----------------------------------------------------------------------
 !
