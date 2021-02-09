@@ -424,13 +424,12 @@ def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
 
     # get data values
     T = res.get_timeseries_on_points('TEMPERATURE', points)
-    C = []
+    Ci = []
     for i in range(1, ncfra+1):
-        Ci = res.get_timeseries_on_points('FRAZIL CLASS {}'.format(i), points)
-        C.append(Ci[0, :])
-    Ci = res.get_timeseries_on_points('TOTAL CONCENTRAT', points)
-    C.append(Ci[0, :])
+        C = res.get_timeseries_on_points('FRAZIL CLASS {}'.format(i), points)
+        Ci.append(C[0, :])
 
+    C = res.get_timeseries_on_points('TOTAL CONCENTRAT', points)
 
     # get datetimes
     #datetimes = compute_datetimes(res.times, initial_date=res.datetime)
@@ -439,8 +438,8 @@ def plot1d_history_TCf(res, points,  ncfra=10, xlim=None, fig_name=''):
     ax.plot(res.times, T[0, :], label='Temperature', color='#002d74')
     axb.grid()
     for i in range(ncfra):
-        axb.plot(res.times, C[i], label='Frazil class {}'.format(i+1))
-   # axb.plot(res.times, C[ncfra], label='Frazil total')
+        axb.plot(res.times, Ci[i], label='Frazil class {}'.format(i+1))
+    axb.plot(res.times, C[0, :], label='Frazil total')
 
     # set labels
     #ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
