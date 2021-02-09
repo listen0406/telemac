@@ -159,22 +159,22 @@
         ENDIF
       ENDIF
 !
-      IF(DYN_ICOVER) THEN
-        IF(SALINITY) THEN
-          I=1
-        ELSE
-          I=0
-        ENDIF
+      IF(SALINITY) THEN
+        I=1
+      ELSE
+        I=0
       ENDIF
 
-      IF( (LEO.AND.SORLEO(22+2*NC_FRA+2+I))
-     &     .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2+I)) ) THEN
-        CALL OS('X=Y     ', X=DYNCOVC, Y=TN%ADR(IND_DCI)%P)
-      ENDIF
+      IF(DYN_ICOVER) THEN
+        IF( (LEO.AND.SORLEO(22+2*NC_FRA+2+I))
+     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2+I)) ) THEN
+          CALL OS('X=Y     ', X=DYNCOVC, Y=TN%ADR(IND_DCI)%P)
+        ENDIF
 !
-      IF( (LEO.AND.SORLEO(22+2*NC_FRA+3+I))
-     &     .OR.(IMP.AND.SORIMP(22+2*NC_FRA+3+I)) ) THEN
-        CALL OS('X=Y     ', X=DYNCOVT, Y=TN%ADR(IND_DTI)%P)
+        IF( (LEO.AND.SORLEO(22+2*NC_FRA+3+I))
+     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+3+I)) ) THEN
+          CALL OS('X=Y     ', X=DYNCOVT, Y=TN%ADR(IND_DTI)%P)
+        ENDIF
       ENDIF
 !
 !=======================================================================
