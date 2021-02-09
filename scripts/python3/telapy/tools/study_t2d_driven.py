@@ -424,13 +424,13 @@ class Telemac2DStudy(object):
         # Fields of interest
         self.has_fields = False
         if self.wmast:
+            self.out_fields = EnsFields()
             self.has_fields = fields is not None and len(fields) > 0
         self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
         if self.has_fields:
             self.fld_t_init = False
-            self.in_fields = self.wcomm.bcast(fields, root=0)
+            self.in_fields = self.wcomm.bcast(EnsFields(fields), root=0)
             if self.wmast:
-                self.out_fields = EnsFields()
                 if self.sgl_run:
                     self.out_fields['Properties'] = {'Run': 'Single'}
                 else:
@@ -441,8 +441,9 @@ class Telemac2DStudy(object):
         # Observations
         self.has_obs = False
         if self.wmast:
+            self.obs = EnsObs()
             self.has_obs = obs is not None and len(obs) > 0
-            for v in obs.vars:
+            for v in EnsObs(obs).vars:
                 for t in obs[v]:
                     if 'val' in obs[v][t]:
                         if not isinstance(obs[v][t]['val'], np.ndarray):
@@ -654,20 +655,20 @@ class Telemac2DStudy(object):
         # Fields of interest
         self.has_fields = False
         if self.wmast:
+            self.out_fields = EnsFields()
             self.has_fields = fields is not None and len(fields) > 0
         self.has_fields = self.wcomm.bcast(self.has_fields, root=0)
         if self.has_fields:
             self.fld_t_init = False
-            self.in_fields = self.wcomm.bcast(fields, root=0)
-            self.in_fields = self.wcomm.bcast(fields, root=0)
+            self.in_fields = self.wcomm.bcast(EnsFields(fields), root=0)
             if self.wmast:
-                self.out_fields = EnsFields()
                 self.out_fields['Properties'] = {'Run': 'Unperturbed'}
                 for v in self.in_fields.vars:
                     self.out_fields[v] = {}
         # Observations
         self.has_obs = False
         if self.wmast:
+            self.obs = EnsObs()
             self.has_obs = obs is not None and len(obs) > 0
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:

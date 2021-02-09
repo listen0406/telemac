@@ -404,6 +404,10 @@ class EnsDict(dict):
         @param shapes (bool) whether to print sizing
         @param minmax (bool) whether to print statistics on field values
         """
+        if len(self.var_list()) == 0:
+            print('Empty {} {}'.format(kind, label))
+            return
+        
         print(kind + ":", label)
         prop = self['Properties']
         if 'Run' in prop:
