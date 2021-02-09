@@ -914,7 +914,12 @@ class EnsObs(EnsDict):
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
                             if field != 'pos' and field != 'loc':
-                                properties[field] = self[v][t][field][i]
+                                if self[v][t][field][i]:
+                                    if not isinstance(self[v][t][field][i],str):
+                                        if not np.isnan(self[v][t][field][i]):
+                                            properties[field] = self[v][t][field][i]
+                                    else:
+                                        properties[field] = self[v][t][field][i]
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
             
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
