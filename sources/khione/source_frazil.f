@@ -87,8 +87,7 @@
       DOUBLE PRECISION            :: SRCP(NC_FRA)
       DOUBLE PRECISION            :: SRCTI
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM,SUM_SRCP
-      DOUBLE PRECISION            :: B2,B3,HWI,HIN
-      DOUBLE PRECISION            :: THIFEMF
+      DOUBLE PRECISION            :: B2,B3,HWI,HIN,CIDIFF
 !
       INTRINSIC MAX
 !
@@ -143,13 +142,21 @@
 ! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
-              THIFEMF = TN%ADR(IND_DTI)%P%R(I)
+!             CHECK Ci AND ti VALUES
+              IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
+!               MAX SURFACE FRACTION
+                TN%ADR(IND_DCI)%P%R(I) = 1.D0
+              ENDIF
+              IF(TN%ADR(IND_DTI)%P%R(I).LT.PRE_MIN) THEN
+!               COMPLETE MELTDOWN
+                TN%ADR(IND_DCI)%P%R(I) = 0.D0
+              ENDIF
+!
 !             TOTAL ti = STATIC ICE ti + DYN. ICE ti
-              THIFEM%R(I) = THIFEMS%R(I) + THIFEMF
+              THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
             ELSE
-              THIFEMF = 0.D0
               THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
 !
@@ -276,35 +283,41 @@
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
-!           THE ICE COVER (DEPOSITION/EROSION)
+!           THE ICE COVER I.E. DEPOSITION AND EROSION
+!           (SOURCE TERM FOR ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
-!             MAX SURFACE FRACTION
-              IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
-                TN%ADR(IND_DCI)%P%R(I) = 1.D0
-              ENDIF
-! ~~>         SOURCE TERM FOR ICE COVER
+!             SURFACE FRACTION LOWER THAN MAXIMUM
+!             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
               IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-                TEXP%ADR(IND_DCI)%P%R(I) = -SUM_SRCP/PRE_MIN
-                IF(TN%ADR(IND_DCI)%P%R(I)+
-     &             TEXP%ADR(IND_DCI)%P%R(I).GE.1.D0) THEN
-                  TEXP%ADR(IND_DTI)%P%R(I) = PRE_MIN *
-     &              (TEXP%ADR(IND_DCI)%P%R(I)+TN%ADR(IND_DCI)%P%R(I)-
-     &              (1.D0 - TN%ADR(IND_DCI)%P%R(I)))
-                  TEXP%ADR(IND_DCI)%P%R(I) = 1.D0 -
-     &                                       TN%ADR(IND_DCI)%P%R(I)
+                TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I) 
+     &                                   - SUM_SRCP/PRE_MIN
+                TN%ADR(IND_DTI)%P%R(I) = PRE_MIN
+
+!               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
+!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
+                IF(TN%ADR(IND_DCI)%P%R(I) -
+     &             DT*SUM_SRCP/PRE_MIN.GE.1.D0) THEN
+                  CIDIFF = 1.D0 - TN%ADR(IND_DCI)%P%R(I)
+!                 SOURCE FOR ICE COVER FRACTION
+                  TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
+     &              + CIDIFF/DT
+!                 SOURCE FOR ICE COVER THICKNESS
+                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &              + PRE_MIN*(-SUM_SRCP/PRE_MIN - CIDIFF/DT)
                 ENDIF
+!
+!             SURFACE FRACTION AT MAXIMUM
+!             > SOURCE ON SURFACE THICKNESS
               ELSE
-                TEXP%ADR(IND_DTI)%P%R(I) = -SUM_SRCP
-                TEXP%ADR(IND_DCI)%P%R(I) = 0.D0
+                TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &                                   - SUM_SRCP
               ENDIF
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!           COMPUTING ICE COVER THERMAL GROWTH
             IF(ANFEM%R(I).GT.0.D0) THEN
               CALL ICOVER_GROWTH( SRCTI,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI,DT)
