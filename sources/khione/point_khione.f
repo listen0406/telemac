@@ -2,7 +2,7 @@
                     SUBROUTINE POINT_KHIONE
 !                   ***********************
 !
-     &( MESH,IELMX )
+     &( MESH,IELMX,MESH3D,IELM3 )
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -25,6 +25,8 @@
 !
       INTEGER,         INTENT(IN) :: IELMX
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
+      INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -49,26 +51,51 @@
       CALL BIEF_ALLVEC(1,SUMPH_ICE, 'SUMPH_ICE ',IELMX,1,1,MESH)
 !
 !     FRAZIL ICE
-      CALL BIEF_ALLVEC(1,SEED,  'SEED  ' ,IELMX,1,1,MESH)
-      CALL BIEF_ALLVEC(1,TMELT, 'TMELT ' ,IELMX,1,1,MESH)
-      CALL BIEF_ALLVEC(1,KGM,   'KGM   ' ,IELMX,1,1,MESH)
-      CALL BIEF_ALLVEC(1,EPSGM, 'EPSGM ' ,IELMX,1,1,MESH)
-      CALL BIEF_ALLVEC(1,ALPGM, 'ALPGM ' ,IELMX,1,1,MESH)
-      CALL BIEF_ALLVEC(1,NUTGM, 'NUTGM ' ,IELMX,1,1,MESH)
+      IF(PRESENT(MESH3D)) THEN
+        CALL BIEF_ALLVEC(1,SEED,  'SEED  ' ,IELM3,1,1,MESH3D)
+        CALL BIEF_ALLVEC(1,TMELT, 'TMELT ' ,IELM3,1,1,MESH3D)
+        CALL BIEF_ALLVEC(1,KGM,   'KGM   ' ,IELM3,1,1,MESH3D)
+        CALL BIEF_ALLVEC(1,EPSGM, 'EPSGM ' ,IELM3,1,1,MESH3D)
+        CALL BIEF_ALLVEC(1,ALPGM, 'ALPGM ' ,IELM3,1,1,MESH3D)
+        CALL BIEF_ALLVEC(1,NUTGM, 'NUTGM ' ,IELM3,1,1,MESH3D)
+        IF(THERMAL_BUDGET) THEN
+          CALL BIEF_ALLVEC(1,NTOT,  'NTOT  ' ,IELM3,1,1,MESH3D)
+          CALL BIEF_ALLVEC(1,CTOT,  'CTOT  ' ,IELM3,1,1,MESH3D)
+          CALL ALLBLO(FRZL      ,'FRAZIL')
+          CALL ALLBLO(NBP       ,'NBPART')
+          CALL BIEF_ALLVEC_IN_BLOCK(FRZL,NC_FRA,1,'F     ',
+     &                              IELM3,1,1,MESH3D)
+          CALL BIEF_ALLVEC_IN_BLOCK(NBP,NC_FRA,1,'NBFRZL',
+     &                              IELM3,1,1,MESH3D)
+          CALL BIEF_ALLVEC(1,TEMP,  'TEMP  ' ,IELM3,1,1,MESH3D)
+          CALL BIEF_ALLVEC(1,SAL ,  'SAL   ' ,IELM3,1,1,MESH3D)
+        ENDIF
+      ELSE
+        CALL BIEF_ALLVEC(1,SEED,  'SEED  ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,TMELT, 'TMELT ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,KGM,   'KGM   ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,EPSGM, 'EPSGM ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,ALPGM, 'ALPGM ' ,IELMX,1,1,MESH)
+        CALL BIEF_ALLVEC(1,NUTGM, 'NUTGM ' ,IELMX,1,1,MESH)
+        IF(THERMAL_BUDGET) THEN
+          CALL BIEF_ALLVEC(1,NTOT,  'NTOT  ' ,IELMX,1,1,MESH)
+          CALL BIEF_ALLVEC(1,CTOT,  'CTOT  ' ,IELMX,1,1,MESH)
+          CALL ALLBLO(FRZL      ,'FRAZIL')
+          CALL ALLBLO(NBP       ,'NBPART')
+          CALL BIEF_ALLVEC_IN_BLOCK(FRZL,NC_FRA,1,'F     ',
+     &                              IELMX,1,1,MESH)
+          CALL BIEF_ALLVEC_IN_BLOCK(NBP,NC_FRA,1,'NBFRZL',
+     &                              IELMX,1,1,MESH)
+          CALL BIEF_ALLVEC(1,TEMP,  'TEMP  ' ,IELMX,1,1,MESH)
+          CALL BIEF_ALLVEC(1,SAL ,  'SAL   ' ,IELMX,1,1,MESH)
+        ENDIF
+      ENDIF
+!
       IF(THERMAL_BUDGET) THEN
-        CALL ALLBLO(FRZL      ,'FRAZIL')
-        CALL ALLBLO(NBP       ,'NBPART')
-        CALL BIEF_ALLVEC(1,NTOT,  'NTOT  ' ,IELMX,1,1,MESH)
-        CALL BIEF_ALLVEC(1,CTOT,  'CTOT  ' ,IELMX,1,1,MESH)
-        CALL BIEF_ALLVEC_IN_BLOCK(FRZL,NC_FRA,1,'F     ',
-     &                            IELMX,1,1,MESH)
-        CALL BIEF_ALLVEC_IN_BLOCK(NBP,NC_FRA,1,'NBFRZL',
-     &                            IELMX,1,1,MESH)
-        CALL BIEF_ALLVEC(1,TEMP,  'TEMP  ' ,IELMX,1,1,MESH)
-        CALL BIEF_ALLVEC(1,SAL ,  'SAL   ' ,IELMX,1,1,MESH)
         CALL BIEF_ALLVEC(1,DYNCOVC ,  'DYNCOC' ,IELMX,1,1,MESH)
         CALL BIEF_ALLVEC(1,DYNCOVT ,  'DYNCOT' ,IELMX,1,1,MESH)
       ENDIF
+
 !
 !     ICE CONCENTRATION AS COMPUTED FROM SURFACE ICE PARTICLES
       CALL BIEF_ALLVEC(1,ANFEM , 'COVFC ',IELMX,1,1,MESH)

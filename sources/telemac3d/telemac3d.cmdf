@@ -728,6 +728,13 @@ files: interface_hermes.f
 [khione]
 path: <root>|sources|khione
 files: declarations_khione.f
+  freezeup_khione.f
+  interface_khione.f
+  nomvar_khione.f
+  lecdon_khione.f
+  nametrac_khione.f
+  ad_get_khione.F
+  point_khione.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -1013,6 +1020,7 @@ files: declarations_telemac3d.f
   gotm_coupling.F
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
+  lecdon_telemac3d_khione.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
