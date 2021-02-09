@@ -92,78 +92,58 @@ class VnvStudy(AbstractVnvStudy):
             cbar_label='Bottom (m)')
 
         #======================================================================
-        # FIRST OBSERVATION:
+        # 2D SCALAR MAPS:
         #
-        vnv_plot2d(\
-            'WATER DEPTH',
-            res_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/H-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$H$ $(m)$')
+        records = [0, int(len(res_vnv_2.times)/2.), -1]
 
-        vnv_plot2d(\
-            'VELOCITY U',
-            res_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/U-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$U$ $(m/s)$')
+        for record in records:
+            # Plotting frazil map
+            vnv_plot2d(\
+                'FRAZIL',
+                res_ice_vnv_2,
+                record=record,
+                filled_contours=True,
+                fig_size=(14, 2.5),
+                fig_name='img/Cf-2d_scalarmap_{}'.format(record),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$C_f$ (-)')
 
-        # Plotting frazil map
-        vnv_plot2d(\
-            'FRAZIL',
-            res_ice_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/Cf-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$C_f$ (volume fraction)')
+            # Plotting temperature map
+            vnv_plot2d(\
+                'TEMPERATURE',
+                res_vnv_2,
+                record=record,
+                filled_contours=True,
+                fig_size=(14, 2.5),
+                fig_name='img/T-2d_scalarmap_{}'.format(record),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$T$ $(^\circ C)$')
 
-        # Plotting temperature map
-        vnv_plot2d(\
-            'TEMPERATURE',
-            res_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/T-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$')
+            # Plotting temperature map
+            vnv_plot2d(\
+                'ICE COVER FRAC.',
+                res_ice_vnv_2,
+                record=record,
+                filled_contours=True,
+                fig_size=(14, 2.5),
+                fig_name='img/Ci-2d_scalarmap_{}'.format(record),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$C_i$ (-)')
 
-        # Plotting temperature map
-        vnv_plot2d(\
-            'ICE COVER FRAC.',
-            res_ice_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/Ci-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='Ice cover fraction (-)')
-
-        # Plotting temperature map
-        vnv_plot2d(\
-            'ICE COVER THICK.',
-            res_ice_vnv_2,
-            record=-1,
-            filled_contours=True,
-            fig_size=(14, 2.5),
-            fig_name='img/ti-2d_scalarmap',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            cbar_label='Ice cover thickness (m)')
-
+            # Plotting temperature map
+            vnv_plot2d(\
+                'ICE COVER THICK.',
+                res_ice_vnv_2,
+                record=record,
+                filled_contours=True,
+                fig_size=(14, 2.5),
+                fig_name='img/ti-2d_scalarmap_{}'.format(record),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                cbar_label='$t_i$ (m)')
 
         #----------------------------------------------------------------------
         res_list = [res_vnv_2]
@@ -180,7 +160,7 @@ class VnvStudy(AbstractVnvStudy):
                     res_ice=res_ice_list[idx],
                     points=[[x, 75.]],
                     xlim=[datetime.datetime(2016, 12, 2, 0, 0, 0),
-                          datetime.datetime(2016, 12, 2, 1, 0, 0)],
+                          datetime.datetime(2016, 12, 2, 3, 0, 0)],
                     fig_name='img/timeseries_TCf{}_at_xy={}_75'\
                         .format(res_labels[idx], int(x)))
 
@@ -199,7 +179,7 @@ class VnvStudy(AbstractVnvStudy):
                 plot_bottom=True)
 
             tf = res_vnv_2.times[-1]
-            times = [tf/2., tf]
+            times = [tf/4., tf/2., 3.*tf/4., tf]
 
             vnv_plot1d_polylines(\
                 'TEMPERATURE',
@@ -222,9 +202,35 @@ class VnvStudy(AbstractVnvStudy):
                 poly=[[0., 75.], [10000., 75.]],
                 poly_number=[150],
                 fig_size=(10, 4),
-                y_label='$C_f$ (volume fraction)',
+                y_label='$C_f$ (-)',
                 x_label='$x$ $(m)$',
                 fig_name='img/profile_Cf{}'.format(res_labels[idx]),
+                plot_bottom=False)
+
+            vnv_plot1d_polylines(\
+                'ICE COVER FRAC.',
+                res_ice_list[idx],
+                legend_labels='',
+                time=times,
+                poly=[[0., 75.], [10000., 75.]],
+                poly_number=[150],
+                fig_size=(10, 4),
+                y_label='$C_i$ (-)',
+                x_label='$x$ $(m)$',
+                fig_name='img/profile_Ci{}'.format(res_labels[idx]),
+                plot_bottom=False)
+
+            vnv_plot1d_polylines(\
+                'ICE COVER THICK.',
+                res_ice_list[idx],
+                legend_labels='',
+                time=times,
+                poly=[[0., 75.], [10000., 75.]],
+                poly_number=[150],
+                fig_size=(10, 4),
+                y_label='$t_i$ (m)',
+                x_label='$x$ $(m)$',
+                fig_name='img/profile_ti{}'.format(res_labels[idx]),
                 plot_bottom=False)
 
             if 'SALINITY' in res.varnames:
@@ -270,7 +276,7 @@ def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
     axb.grid()
     axb.plot(datetimes, C[0, :], label='Frazil', color='#e85113')
     # set labels
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H-%M"))
     if xlim is not None:
         ax.set_xlim(xlim[0], xlim[1])
     ax.set_xlabel('t (min)')

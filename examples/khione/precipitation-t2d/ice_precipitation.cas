@@ -16,7 +16,7 @@
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,DYNCOVC,DYNCOVT'
 /
- GRAPHIC PRINTOUT PERIOD          = 10
+ GRAPHIC PRINTOUT PERIOD          = 60
  LISTING PRINTOUT PERIOD          = 60
 /
 /----------------------------------------------------------------------

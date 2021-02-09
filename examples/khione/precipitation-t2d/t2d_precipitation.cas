@@ -18,11 +18,11 @@ RESULTS FILE                 = 'r2d_precipitation.slf'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T1'
 /
-GRAPHIC PRINTOUT PERIOD          = 10
+GRAPHIC PRINTOUT PERIOD          = 60
 LISTING PRINTOUT PERIOD          = 60
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
-NUMBER OF TIME STEPS             = 7200
+NUMBER OF TIME STEPS             = 10800
 INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
@@ -49,7 +49,7 @@ INITIAL VALUES OF TRACERS  = 2.E-2
 /  BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
 /
-PRESCRIBED FLOWRATES          = 0.0    ; 300
+PRESCRIBED FLOWRATES          = 0.0    ;  300
 PRESCRIBED ELEVATIONS         = 6.6265 ;  0.0
 VELOCITY PROFILES             = 1      ;  1
 /

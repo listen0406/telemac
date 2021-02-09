@@ -67,10 +67,7 @@ the \khione steering file:
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
 \end{itemize}
 
-Air temperature is set to a constant during the simulation:
-\begin{itemize}
-	\item\textit{AIR TEMPERATURE      = -25.0}
-\end{itemize}
+Air temperature is set to $-25 ^{\circ}C$ during the first half of the simulation then to $25 ^{\circ}C$.
 
 \subsection{Physical parameters}
 
@@ -87,7 +84,7 @@ In this test case, $N_u$, $r$, $R$ are defined as:
 The minimal value for the slush ice cover is its default value of 1 mm.
 
 \subsection{Numerical parameters}
-The time step is set to $1s$ and the number of timestep is set to $7200$ which leads to a simulation time of $2h$.
+The time step is set to $1s$ and the number of timestep is set to $10800$ which leads to a simulation time of $3h$.
 
 \section{Results}
 The figures \ref{fig:prec_temp} and \ref{fig:prec_Cf} show the temperature and the frazil concentration along the flume at different times. Steady state is reached after only several hours of simulation.
@@ -110,12 +107,28 @@ The figures \ref{fig:prec_temp} and \ref{fig:prec_Cf} show the temperature and t
     \label{fig:prec_Cf}
 \end{figure}
 
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_Ci.png}
+    \end{center}
+    \caption{Ice cover surface fraction along the flume.}
+    \label{fig:prec_Ci}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_ti.png}
+    \end{center}
+    \caption{Ice cover thickness along the flume.}
+    \label{fig:prec_ti}
+\end{figure}
+
 On figures \ref{fig:prec_2d_frazil} and \ref{fig:prec_2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:prec_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point
 (x=9000, y=75) located near the end of the flume.
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap.png}
+        \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap_-1.png}
     \end{center}
     \caption{Water temperature along the flume at final time.}
     \label{fig:prec_2d_temperature}
@@ -124,7 +137,7 @@ On figures \ref{fig:prec_2d_frazil} and \ref{fig:prec_2d_temperature} the frazil
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap.png}
+        \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap_-1.png}
     \end{center}
     \caption{Frazil ice concentration along the flume at final time.}
     \label{fig:prec_2d_frazil}
@@ -142,7 +155,7 @@ Figure \ref{fig:prec_prec} shows the surface fraction of the frazil at the final
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=\textwidth]}{../img/Precipitation.png}
+        \includegraphicsmaybe{[width=\textwidth]}{../img/Ci-2d_scalarmap_-1.png}
     \end{center}
     \caption{Frazil precipation surface fraction at final time.}
     \label{fig:prec_prec}
@@ -150,7 +163,7 @@ Figure \ref{fig:prec_prec} shows the surface fraction of the frazil at the final
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/Thickness.png}
+        \includegraphicsmaybe{[width=\textwidth]}{../img/ti-2d_scalarmap_-1.png}
     \end{center}
     \caption{Slush ice thickness at the final time.}
     \label{fig:prec_thick}

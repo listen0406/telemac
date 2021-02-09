@@ -18,7 +18,7 @@ RESULTS FILE                 = 'ini_longflume.slf'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S'
 /
-GRAPHIC PRINTOUT PERIOD          = 30
+GRAPHIC PRINTOUT PERIOD          = 60
 LISTING PRINTOUT PERIOD          = 60
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
