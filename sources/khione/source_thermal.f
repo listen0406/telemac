@@ -70,6 +70,7 @@
       DOUBLE PRECISION            :: VMAG,WMAG
       DOUBLE PRECISION            :: SRCT
       DOUBLE PRECISION            :: B2,B3,HIN
+      DOUBLE PRECISION            :: ANFEMD
 !
       INTRINSIC MAX
 !
@@ -124,18 +125,13 @@
 ! ~~>       COMPUTING TOTAL ICE COVER SURFACE FRACTION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
-!             CHECK Ci AND ti VALUES
-              IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
-!               MAX SURFACE FRACTION
-                TN%ADR(IND_DCI)%P%R(I) = 1.D0
+!             MAX SURFACE FRACTION
+              ANFEMD = MIN(TN%ADR(IND_DCI)%P%R(I), 1.D0)
+              IF(ANFEMD.LT.PRE_MIN) THEN
+                ANFEMD = 0.D0
               ENDIF
-              IF(TN%ADR(IND_DTI)%P%R(I).LT.PRE_MIN) THEN
-!               COMPLETE MELTDOWN
-                TN%ADR(IND_DCI)%P%R(I) = 0.D0
-              ENDIF
-!
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
-              ANFEM%R(I) = MAX(ANFEM%R(I), TN%ADR(IND_DCI)%P%R(I))
+              ANFEM%R(I) = MAX(ANFEM%R(I), ANFEMD)
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~

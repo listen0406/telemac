@@ -233,14 +233,11 @@
 !             SURFACE FRACTION LOWER THAN MAXIMUM
 !             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
               IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-                TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
-     &                                   - SUM_SRCP/PRE_MIN
-                TN%ADR(IND_DTI)%P%R(I) = PRE_MIN
 
 !               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
 !               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
                 IF(TN%ADR(IND_DCI)%P%R(I) -
-     &             DT*SUM_SRCP/PRE_MIN.GE.1.D0) THEN
+     &             DT*SUM_SRCP/PRE_MIN.GT.1.D0) THEN
                   CIDIFF = 1.D0 - TN%ADR(IND_DCI)%P%R(I)
 !                 SOURCE FOR ICE COVER FRACTION
                   TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
@@ -248,6 +245,14 @@
 !                 SOURCE FOR ICE COVER THICKNESS
                   TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &              + PRE_MIN*(-SUM_SRCP/PRE_MIN - CIDIFF/DT)
+!
+!               IF SOURCE GIVES SURFACE FRACTION LOWER THAN 1
+!               > GROWTH OF SURFACE FRACTION AT MINIMAL THICKNESS
+                ELSE
+                  TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
+     &                                     - SUM_SRCP/PRE_MIN
+                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &              + MAX(PRE_MIN-TN%ADR(IND_DTI)%P%R(I), 0.D0)/DT
                 ENDIF
 !
 !             SURFACE FRACTION AT MAXIMUM
