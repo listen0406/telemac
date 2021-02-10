@@ -272,18 +272,26 @@
 !
 !             THERMAL EXPANSION/DECAY OF DYNAMIC ICE LAYER
               IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-                IF((SRCTI.GT.(-1.D0*TN%ADR(IND_DTI)%P%R(I))).AND.
-     &             (TEXP%ADR(IND_DTI)%P%R(I).GT.PRE_MIN)) THEN
+!
+                IF(SRCTI.LE.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
+!                 COMPLETE MELTDOWN OF DYNAMIC ICE COVER
+                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &                                     - TN%ADR(IND_DTI)%P%R(I)/DT
+                ELSE
+!                 STANDARD THERMAL EXPANSION OR MELTING
                   TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &                                     + SRCTI
                 ENDIF
+!
 !             THERMAL EXPANSION/DECAY OF STATIC ICE LAYER
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
-                  IF( SRCTI.GT.(-1.D0*THIFEMS%R(I)) ) THEN
-                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI*DT
-                  ELSE
+                  IF( SRCTI.LE.(-1.D0*THIFEMS%R(I)) ) THEN
+!                   COMPLETE MELTDOWN OF STATIC ICE COVER
                     THIFEMS%R(I) = 0.D0
+                  ELSE
+!                   STANDARD THERMAL EXPANSION OR MELTING
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI*DT
                   ENDIF
                 ENDIF
               ENDIF
