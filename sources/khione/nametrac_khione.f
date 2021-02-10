@@ -11,11 +11,6 @@
 !
 !brief    Add tracers needed for the modelling of frazil ice
 !
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Fixed name and unit of frazil (conc to volumic fraction)
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NAMETRAC |<->| ARRAY OF NAMES OF TRACERS
 !| NTRAC    |<->| MODIFYING NUMBER OF TRACER IF NECESARY

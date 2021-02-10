@@ -11,11 +11,6 @@
 !brief    COMPUTES CONTRIBUTION TO MOMENTUM FORCES AND WATER LEVEL
 !+        TERMS RESULTING FROM ICE PROCESSES.
 !
-!history  F. SOUILLE (EDF)
-!+        30/10/2019
-!+        V8P0
-!+        Updated friction source term
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT         |-->| TIME IN SECONDS
 !| CF         |-->| ADIMENSIONNAL BOTTOM FRICTION

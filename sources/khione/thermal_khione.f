@@ -10,13 +10,6 @@
 !+        of thermal exchanges, at a node level.
 !+        To be joined up with THERMAL_WAQTEL.
 !
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added coefficients for full heat budget
-!+        Added freezing temperature
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL

@@ -15,11 +15,6 @@
 !+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
 !+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
 !
-!history  F.SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+   Added new outputs
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO        |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| NADVAR       |-->| NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION

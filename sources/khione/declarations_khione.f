@@ -8,12 +8,6 @@
 !
 !brief    DECLARATION OF PRINCIPAL KHIONE VARIABLES
 !
-!history  F.SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added new variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
