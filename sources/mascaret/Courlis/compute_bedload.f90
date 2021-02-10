@@ -148,15 +148,17 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   integer                                   :: NPt                                      ! Nombre de point de la section en travers i
   integer                                   :: NPtmax                                   ! Nombre de point max
   real(DOUBLE)                              :: NPtd                                     ! Nombre de points de la section en travers i (double)
-  real(DOUBLE)                              :: Rho, RhoS                                ! constantes du calcul  !, W52, W14
+  real(DOUBLE)                              :: Rho, RhoS, porosite, nu                  ! constantes du calcul  !, W52, W14
   real(DOUBLE)                              :: V, Sm, Rh, Rh13                          ! variables hydrauliques du profil !H13,Rh43,H,Zsl
   real(DOUBLE)                              :: V2
   real(DOUBLE)                              :: Kp, Kt, d50                              ! parametres sedimentaires de la couche affleurante ! Cf,M,Ps,Tce,W
   real(DOUBLE)                              :: d50m                                     ! diametre de grain moyen
-  real(DOUBLE)                              :: TaH, TauHMa, TauHMo !variables intermediaires de calcul
-  real(DOUBLE)                              :: TaE, TauEMo, TauEMa !, Ce, CeqMo ! variables intermediaires de calcul
+  real(DOUBLE)                              :: TaH, TauHMa, TauHMo                      !variables intermediaires de calcul
+  real(DOUBLE)                              :: TaE, TauEMo, TauEMa                      !, Ce, CeqMo ! variables intermediaires de calcul
   real(DOUBLE)                              :: HDepo                                    ! variables intermediaires de calcul (flux, volume, hauteur de depot) !Depo,VolDep
   real(DOUBLE), dimension(:)  , allocatable :: dxj                                      ! pas d'abscisse angulaire du profil
+  real(DOUBLE), dimension(:)  , allocatable :: penteJ                                   ! Pente de la ligne d'energie
+  real(DOUBLE), dimension(:)  , allocatable :: Q                                        ! Debit
   integer     , dimension(:)  , allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj                                    ! abscisse longitudinale
   real(DOUBLE)                              :: minZb1, minZb2                           ! Cote du point bas
@@ -187,6 +189,8 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE)                  :: NodeWidth, HEros, HErosPot, EroPot
   real(DOUBLE)                  :: SedWidth, LayerThick, VolAvail
 
+  integer                       :: bedload_transport_law
+
 !=========================================================================
 
   Erreur%Numero = 0
@@ -198,7 +202,9 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   RhoS = 2650._DOUBLE
   R    = (RhoS-Rho)/Rho
   RG   = R*Gpes
-
+  nu   = 1.09D-6
+  porosite = 0.25
+  bedload_transport_law = 1
 
 !=========================================================================
 ! Initialisation et allocation des tableaux locaux
@@ -222,6 +228,8 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
   Allocate(DZP(NbProfil),STAT=retour)
   Allocate(dxj(NbProfil),STAT=retour)
+  Allocate(Q(NbProfil),STAT=retour)
+  Allocate(penteJ(NbProfil),STAT=retour)
   Allocate(Hroe(NbProfil+1),STAT=retour)
   Allocate(Uroe(NbProfil+1),STAT=retour)
   Allocate(Fr(NbProfil+1),STAT=retour)
@@ -245,6 +253,32 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
       QApportSable(i) = W0
     Endif
   Enddo
+
+!TODO: ramener toutes les variables hydrauliques (RH, H, etc.) ici
+! et les stocker dans des tableaux pour eviter de repeter dans
+!d'autre routine comme celle du calcul de la pente de la ligne d'energie
+
+  Do i = 1, NbProfil
+    nb_pas = Profil(i)%NbPas
+    DZP(i) = Profil(i)%Pas
+    !Utilisation de CSUR pour interpoler la largeur au miroir au niveau d'eau actuel
+    B1 = CSUR (i                                    , &
+               ZSurf1(i)-(ProfilCourlis(i)%Zref(1)) , &
+               DZP                                  , &
+               ProfilPlan%B1                        , &
+               nb_pas                               , &
+               Erreur1                              )
+    dxj(i) = 1.D0 / B1 ! inverse de la Largeur au miroir (pour simplifier les formules de transport ??)
+    write(*,*) Sm1(i), Vit1(i)
+    Q(i) = Sm1(i) * Vit1(i)
+  Enddo
+
+  WRITE(*,*) Zsurf1(1)
+! Calcul charge hydraulique
+  if(bedload_transport_law == 2) Then
+    call calcul_pente_energie(Vit1, Zsurf1, Yj, NbProfil, penteJ)
+  endif
+
 
 !=========================================================================
 ! Calcul des termes sources par apport et conditions limites
@@ -383,12 +417,29 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
     !Attention NPtd = 1/NPtd // gestion d'un d50 different entre
     d50m = d50m * NPtd
 
-    ! MPM
-    if (TauEMoy(i) > 0.047_DOUBLE ) then
-      Qsed(i+1) =  (8_DOUBLE*sqrt( RG*d50m**3_DOUBLE ) * &
-                   (TauEMoy(i)-0.047_DOUBLE)**(3._DOUBLE/2._DOUBLE)) / dxj(i)
-    else
-      Qsed(i+1) =  w0
+    if (bedload_transport_law == 1) then
+      call bedload_mpm(TauEMoy(i) , &
+                       d50m       , &
+                       Rho        , &
+                       RhoS       , &
+                       dxj(i)     , &
+                       Qsed(i+1)  )
+
+    else if (bedload_transport_law == 2) then
+      call bedload_lefort_2014(dm        , &
+                               d84       , &
+                               d50       , &
+                               d16       , &
+                               Kt        , &
+                               kp        , &
+                               penteJ(i) , &
+                               nu        , &
+                               Rho       , &
+                               RhoS      , &
+                               dxj(i)    , &
+                               Q(i)      , &
+                               Qsed(i+1) , &
+                               porosite  )
     endif
 
     Deallocate ( Couche )
