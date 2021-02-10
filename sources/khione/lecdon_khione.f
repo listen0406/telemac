@@ -481,7 +481,7 @@
           IF(DIMENS(2, 61).GE.K) THEN
             EROK(K) = MOTREA( ADRESS(2, 61) + K-1 )
           ELSE
-            EROK(K) = 1.D-12 !WARNING: REPLACES DICO DEFAULT VALUE
+            EROK(K) = 1.D-4 !WARNING: REPLACES DICO DEFAULT VALUE
           ENDIF
 !
         ENDDO

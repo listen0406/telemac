@@ -732,9 +732,11 @@
 !
 !           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
 !           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
-           AUXD = MAX(-THETA0*VBK(K)*TN%ADR(J)%P%R(I)*(1.D0-ANFEM)
-     &                -THETA1*VBK(K)*TN%ADR(J)%P%R(I)*ANFEM,
-     &                -TN%ADR(J)%P%R(I)*HN/DT)
+            AUXD = MAX(-THETA0*VBK(K)*TN%ADR(J)%P%R(I)*(1.D0-ANFEM)
+     &                 -THETA1*VBK(K)*TN%ADR(J)%P%R(I)*ANFEM,
+     &                 -TN%ADR(J)%P%R(I)*HN/DT)
+          ELSE
+            AUXD = 0.D0
           ENDIF
 !
 !         EROSION NOT COMPUTED IF NO ICE COVER
