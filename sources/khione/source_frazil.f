@@ -126,9 +126,9 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE COVER THICKNESS
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
 !             TOTAL ti = STATIC ICE ti + DYN. ICE ti
               THIFEM%R(I) = THIFEMS%R(I) + TN%ADR(IND_DTI)%P%R(I)
@@ -298,50 +298,7 @@
             ENDIF
 !
           ENDIF
-!
         ENDDO
-!
-      ENDIF
-!
-!
-!=======================================================================
-!
-!     STATIC BORDER ICE GROWTH
-!
-!-----------------------------------------------------------------------
-!
-      IF( BD_ICE ) THEN
-!
-!-----------------------------------------------------------------------
-!       PREPARATION TO STATIC BORDER ICE GROWTH
-!
-!       AREA AROUND NODES
-!       TODO: CAN BE REPLACED BY VOLU2DPAR
-        CALL VECTOR( T1,'=','MASBAS          ',U%ELM,1.D0,
-     &                S,S,S,S,S,S,MESH,.FALSE.,S )
-!       /!\ TODO: PARALELISATION
-!
-        B2 = BCH - 5.87D0 * LOG(BCH)
-!
-        DO I = 1,NPOIN
-! ~~>     WIND SPEED EFFECTS ON ICE
-          WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
-!
-! ~~>     FLOW SPEED EFFECTS ON ICE
-          VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
-!
-! ~~>     CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
-          B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
-          TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
-     &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WMAG )
-          IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
-     &        ( TAIR%R(I).LT.0.0D0 ) ) THEN
-            TCR%R(I) = 0.3D0 * TAIR%R(I)
-          ENDIF
-          IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
-!
-        ENDDO
-!
       ENDIF
 !
 !-----------------------------------------------------------------------

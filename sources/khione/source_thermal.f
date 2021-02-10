@@ -120,9 +120,9 @@
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       COMPUTING TOTAL ICE COVER THICKNESS AND SURFACE FRACTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       COMPUTING TOTAL ICE COVER SURFACE FRACTION
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
 !             CHECK Ci AND ti VALUES
               IF(TN%ADR(IND_DCI)%P%R(I).GT.1.D0) THEN
