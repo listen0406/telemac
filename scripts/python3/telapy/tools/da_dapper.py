@@ -1137,18 +1137,7 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
         KG = A.T @ YC
         if stats:
                 HK = Y.T @ YC
-        if 'Sample' not in 'Persist':
-            upd_a = 'Persist Ident'
-        if 'Ident' in upd_a:
-            E = mu + KG@dy + A
-        if 'Sample' in upd_a:
-            var_pert = A.var(axis=0)
-            if 'Uniform' in upd_a:
-                E = mu + KG@dy + mean0(UniRV(C=var_pert).sample(ens_size))
-            elif 'Normal' in upd_a:
-                E = mu + KG@dy + mean0(GaussRV(C=var_pert).sample(ens_size))
-            else:
-                raise KeyError("No analysis update method found: '" + upd_a + "'.")
+        E = mu + KG@dy + A
 
     else:
         raise KeyError("No analysis update method found: '" + upd_a + "'.")

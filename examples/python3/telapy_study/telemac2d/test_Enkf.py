@@ -35,9 +35,6 @@ def one_win(curr_win=0):
     # EnKF
     # ----
 
-    # Choice of the method
-    use_dapper = True
-    
     # Ensemble size
     if configuration == 'Garonne_1981_flood':
         ens_size = 10
@@ -49,7 +46,7 @@ def one_win(curr_win=0):
 
     # Nature run for synthetic obs generation
     generate_synthetic_obs = True
-    noise_on_obs = 0.05 # Fraction of noise (None or 0.0 for perfect observations)
+    noise_on_obs = 0.02 # Rms as Fraction of value (None or 0.0 for perfect observations)
 
     # Run the ensemble or read the results from file
     run_ensemble = True
@@ -58,31 +55,28 @@ def one_win(curr_win=0):
     run_analysis = True
     ensemble_analysis = False
 
-    # Update method: relevant only for dapper
-    # Choices:  'Persist' 'Persist Ident' 'Persist Sample [Uniform|Normal]'
-    #           'PertObs' 'DEnKF'
-    #           'Sqrt' 'Sqrt svd' 'Sqrt explicit' 'Sqrt sS' 'Sqrt other'
-    #           'Serial ' 'Serial Stoch', 'Serial ESOPS', 'Serial Var1' 
+    # Update method: (cf the DAPPER documentation for all the possible choices
+    # Choices:  'Persist' update the ens mean, but use the same anomalies as in bkg
+    #           'PertObs' stochastic EnKF with R compliant obs perturbation
+    #           'DEnKF'   deterministic (sakov'08)
     upd_ana = 'DEnKF'
     
     # Fraction of analysis variance to be used in new perturbations (in [0.,1.])
-    xa_anom_wgt = 0.3
+    xa_anom_wgt = 1.0
     
-    # Perturbation law ('Uniform' or 'Normal')
-    ens_sampling_law = 'Uniform'
+    # Perturbation draws
     draw_perturbations = True
     reproductible_draws = True
-    if configuration == 'Garonne_1981_flood' and ens_size not in [4,10,24,48]:
-        draw_perturbations = True
-    if configuration == 'Garonne_1981_flood' and ens_size not in [12,24,48,96]:
-        draw_perturbations = True
+    if not draw_perturbations:
+        if configuration == 'Garonne_1981_flood':
+            in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
+        if configuration == 'Channel':
+            in_pert_file = os.path.join('2d_rect','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
+        draw_perturbations = not os.path.isfile(in_pert_file)
 
     # Obs rejection threshold in multiples of obs rms
     #     set to None for deactivating quality control
     obs_err_tshold = 8.
-
-    # Stochastic EnKF
-    stochastic_EnKF = False
 
     # Verbosity
     verbose_EnKF = False
@@ -93,11 +87,9 @@ def one_win(curr_win=0):
     # ------------------------------------------------
     # Random setup
     # --------------
+    # Should evolve into the 'once' 'any' choice from Smurf
     if reproductible_draws:
-        if use_dapper:
-            set_seed((curr_win+1)*3000)
-        else:
-            np.random.seed((curr_win+1)*3000)
+        set_seed((curr_win+1)*3000)
             
     # ------------------------------------------------
     # Cycling
@@ -131,6 +123,10 @@ def one_win(curr_win=0):
     restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
     restart_time = (restart_date - exp_ref_date).total_seconds()
 
+    # Should define a window shift other than the length
+
+    # Should consider sub-windows from Smurf (what are they?)
+    
     # ------------------------------------------------
     # Model
     # -----
@@ -166,11 +162,21 @@ def one_win(curr_win=0):
             pert_config = Garonne(ks_area_file=ks_area_file,
                                   map_switch={'Ks': [True, True, True, True],
                                               'Q': False})
+            sigma_pert = np.array([3.,5.,5.,5.])
+            law_pert  = ['Uniform','Uniform','Uniform','Uniform']
         if configuration == 'Channel':
             pert_config = Garonne(ks_area_file=ks_area_file,
                                   map_switch={'Ks': [True],
                                               'Q': False})
+            sigma_pert = np.array([5.])
+            law_pert  = ['Uniform']
+        sigma_pert = sigma_pert[pert_config.map_switch['Ks']]
+        law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
         pert_mapper = pert_config.static_ks_q
+
+    # Should define the std and law separately for each perturbation
+    # Its more like a control and B definition here
+    # Should indicate bounds of accepted control values
 
     # ------------------------------------------------
     # Observations
@@ -303,38 +309,19 @@ def one_win(curr_win=0):
                 
             if draw_perturbations:
                 # Create the perturbation set for the ensemble run
-                nb_Ks =  np.count_nonzero(np.array(pert_config.map_switch['Ks'], dtype=np.bool))
-                if configuration == 'Garonne_1981_flood':
-                    dists_U = np.array([(-3., 3.), (-5., 5.), (-5., 5.), (-5., 5.)] )
-                    mean_sigma_N = np.array([(0., 3.), (0, 5.), (0., 5.), (0., 5.)])
-                if configuration == 'Channel':
-                    dists_U = np.array([(-7., 7.)])
-                    mean_sigma_N = np.array([(0., 5.)])
-                if use_dapper:
-                    sigma_pert = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
-                    if ens_sampling_law == 'Uniform':
-                        ens_pert = UniRV(C=sigma_pert**2).sample(ens_size)
-                    if ens_sampling_law == 'Normal':
-                        ens_pert = GaussRV(C=sigma_pert**2).sample(ens_size)
-                    # Recenter anomalies around 0 and account for N/(N-1) var. reduction
-                    ens_pert = mean0(ens_pert)
-                else:
-                    if ens_sampling_law == 'Uniform':
-                        min_U_Ks = dists_U[pert_config.map_switch['Ks']][:,0]
-                        max_U_Ks = dists_U[pert_config.map_switch['Ks']][:,1]
-                        ens_pert = np.random.uniform(min_U_Ks, max_U_Ks,[ens_size, nb_Ks])
-                    if ens_sampling_law == 'Normal':
-                        loc_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,0]
-                        sca_N_Ks = mean_sigma_N[pert_config.map_switch['Ks']][:,1]
-                        ens_pert = np.random.normal(loc_N_Ks, sca_N_Ks,[ens_size, nb_Ks])
-                    # Recenter anomalies around 0 and account for N/(N-1) var. reduction
-                    ens_pert = ens_pert - ens_pert.mean(0)
-                    ens_pert *= np.sqrt(ens_size/(ens_size-1))
+                mask_uni = np.where(law_pert=='Uniform')[0]
+                nb_uni = len(mask_uni)
+                mask_norm = np.where(law_pert=='Normal')[0]
+                nb_norm = len(mask_norm)
+                ens_pert = np.zeros((ens_size,nb_uni+nb_norm))
+                a = UniRV(C=sigma_pert[mask_uni]**2).sample(ens_size)
+                if nb_uni > 0:
+                    ens_pert[:,mask_uni] = UniRV(C=sigma_pert[mask_uni]**2).sample(ens_size)
+                if nb_norm > 0:
+                    ens_pert[:,mask_norm] = GaussRV(C=sigma_pert[mask_norm]**2).sample(ens_size)
+                # Recenter anomalies around 0 and account for N/(N-1) var. reduction
+                ens_pert = mean0(ens_pert)
             else:
-                if configuration == 'Garonne_1981_flood':
-                    in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
-                if configuration == 'Channel':
-                    in_pert_file = os.path.join('2d_rect','fixed_Ks_'+ens_sampling_law+'_anomalies_{}_members.npy'.format(ens_size))
                 ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
             # Add 0 centered anomalies to background state
             ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
@@ -395,7 +382,7 @@ def one_win(curr_win=0):
             true_obs = copy.deepcopy(study.Hx)
             if noise_on_obs and noise_on_obs != 0.0:
                 ynoise = GaussRV(C=(np.abs(true_obs.flatten('Hx'))*noise_on_obs)**2)
-                ypert = ynoise.sample(N=1).squeeze()
+                ypert = mean0(ynoise.sample(N=1),axis=1,rescale=False).squeeze()
             else:
                 ypert = np.zeros(true_obs.full_size)
             obs['Properties'] = copy.deepcopy(true_obs['Properties'])
@@ -489,8 +476,8 @@ def one_win(curr_win=0):
                             else:
                                 obsid = 'of var {} nr {}'.format(v, i)
                             print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
-                                                                                                            t,abs(ens_obs[v][t]['Misfit mean'][i]),
-                                                                                                            ens_obs[v][t]['std'][i]))
+                                                  t,abs(ens_obs[v][t]['Misfit mean'][i]),
+                                                  ens_obs[v][t]['std'][i]))
                             ens_obs[v][t]['flag'][i] = 'discard'
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
@@ -506,64 +493,18 @@ def one_win(curr_win=0):
             if run_ensemble and generate_synthetic_obs:
                 print('True obs\n',true_obs.flatten('Hx',flag='assim'))
         
-        if use_dapper:
-            obserr = GaussRV(C=y_rms**2)
-            if verbose_EnKF:
-                print ('flattened Obs std',y_rms)
-                print ('R matrix\n', obserr.C)
+        obserr = GaussRV(C=y_rms**2)
+        if verbose_EnKF:
+            print ('flattened Obs std',y_rms)
+            print ('R matrix\n', obserr.C)
 
-            xa = EnKF_analysis(xb, Hxb, obserr, yo, upd_ana)
+        xa = EnKF_analysis(xb, Hxb, obserr, yo, upd_ana)
             
-        else:
-            xb_mean = xb.mean(axis=0)
-            Hxb_mean = ens_obs.flatten('Hx mean',flag='assim')
-            if verbose_EnKF:
-                print('flattened Hx mean\n',Hxb_mean)
-
-            HBHT = 0
-            for s in range(Ne):
-                Hxb_an = Hxb[s,:] - Hxb_mean
-                HBHT += np.outer(Hxb_an,Hxb_an)
-            HBHT /= (Ne - 1)
-            if verbose_EnKF:
-                print('HBHT\n',HBHT)
-            
-            R = np.diag(np.power(y_rms,2))
-            if verbose_EnKF:
-                print ('flattened Obs std',y_rms)
-                print ('R matrix\n', R)
-            
-            Sinv = np.linalg.inv(HBHT+R)
-            if verbose_EnKF:
-                print ('S inverse matrix\n', Sinv)
-            
-            BHT = 0
-            for s in range(Ne):
-                BHT += np.outer(xb[s,:] - xb_mean, Hxb[s,:] - Hxb_mean)
-            BHT /= (Ne - 1)
-            
-            # Kalman gain
-            K = np.dot(BHT, Sinv)
-            if verbose_EnKF:
-                print ('K matrix\n',K)
-            
-            # Increments
-            d = ens_obs.flatten('Misfit',flag='assim')
-            if stochastic_EnKF:
-                print('Stochastic EnKF')
-                eps_o = np.random.multivariate_normal([0]*Nobs, R, Ne)
-                d += eps_o
-            
-            xa = np.copy(xb)
-            for s in range(Ne):
-                xa[s,:] += np.dot(K, d[s,:])
-
         if verbose_EnKF:
             print('x_b\n',xb)
             print('x_a\n',xa)
 
-        if use_dapper:
-            print('\nx_a update method {}'.format(upd_ana))            
+        print('\nx_a update method {}'.format(upd_ana))            
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
         if run_ensemble and generate_synthetic_obs:
