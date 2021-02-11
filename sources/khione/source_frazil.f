@@ -2,7 +2,7 @@
                     SUBROUTINE SOURCE_FRAZIL
 !                   ************************
 !
-     &( NPOIN,TEXP,TIMP,TN,HN,U,V,T1,S,MESH,DT,CF,AK,EP,ITURB_TEL )
+     &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL )
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -22,27 +22,23 @@
 !| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
-!| MESH       |<->| MESH STRUCTURE
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH
 !| NTRAC      |-->| NUMBER OF TRACERS
-!| S          |<->| VOID STRUCTURE
-!| T1         |<->| WORKING ARRAY
 !| TEXP       |<--| EXPLICIT SOURCE TERM.
 !| TIMP       |<--| IMPLICIT SOURCE TERM.
-!| TN         |-->| TRACERS AT TIME N
 !| U          |-->| X COMPONENT OF THE VELOCITY
 !| V          |-->| Y COMPONENT OF THE VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,
      &                IND_FRA,IND_T,IND_S,NC_FRA,ICETYPE,ICELOC,
-     &                ICETYPEP,SUMPH,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
-     &                TMELT,TCR,BCH,CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,
+     &                ICETYPEP,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
+     &                TMELT,CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,
      &                EPSGM,ALPGM,NUTGM,SALINITY,INRJB,IND_DCI,IND_DTI,
      &                PRE_MIN,DYN_ICOVER,HWI
-      USE METEO_TELEMAC, ONLY : SYNC_METEO,WINDX,WINDY,TAIR
+      USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
@@ -61,8 +57,6 @@
       TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
-      TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V,CF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -71,7 +65,7 @@
       INTEGER                     :: I,IT,J,IL,ITP,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
-      DOUBLE PRECISION            :: VMAG,WMAG
+      DOUBLE PRECISION            :: VMAG
       DOUBLE PRECISION            :: SRCT,SRCSR
       DOUBLE PRECISION            :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION            :: SRCGM_IMP(NC_FRA)
@@ -82,7 +76,7 @@
       DOUBLE PRECISION            :: SRCTI_M,SRCCI_M
       DOUBLE PRECISION            :: SRCTI_P,SRCCI_P
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM,SUM_SRCP
-      DOUBLE PRECISION            :: B2,B3,HIN
+      DOUBLE PRECISION            :: HIN
       DOUBLE PRECISION            :: CIDIFF,TIDIFF
 !
       INTRINSIC MAX
