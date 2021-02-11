@@ -16,7 +16,7 @@ COUPLING PERIOD FOR TOMAWAC = 10
 SISYPHE STEERING FILE     = 'sis_littoral.cas'
 COUPLING PERIOD FOR SISYPHE = 10
 /
-FORTRAN FILE              = 'T2D_user_fortran'
+FORTRAN FILE              = 'user_fortran'
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
 GEOMETRY FILE             = 'geo_t2d_tel2tom_diff.slf'
 RESULTS FILE              = 't2d_littoral.slf'
