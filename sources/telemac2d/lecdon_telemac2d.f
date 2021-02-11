@@ -150,7 +150,8 @@
      &                       NSEDSCE
       USE DECLARATIONS_KHIONE, ONLY: SCHADVFRZL,OPTADV_FRZL,SLVFRZL,
      &                               FRZL0,DIFFRZLNU,NPREFRZL,PREFRZL,
-     &                               IND_FRA,NC_FRA,DYN_ICOVER
+     &                               IND_FRA,NC_FRA,DYN_ICOVER,IND_DCI,
+     &                               IND_DTI,CONC0,THI0
       USE INITIAL_DROGUES, ONLY: NDRG_CLSS,DRG_DENSITY
       USE ALGAE_TRANSP, ONLY:  NALG_CLSS
 !
@@ -1008,6 +1009,8 @@
           ISUSP=ITRAC-IND_FRA+1
           TRAC0(ITRAC)=FRZL0(ISUSP)
         ENDDO
+        IF(ITRAC.EQ.IND_DCI) TRAC0(ITRAC) = CONC0
+        IF(ITRAC.EQ.IND_DTI) TRAC0(ITRAC) = THI0
       ENDIF
 !
       IF(NTRAC.GT.0) THEN
