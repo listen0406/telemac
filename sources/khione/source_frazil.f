@@ -166,6 +166,7 @@
      &        HN%R(I),ANFEM%R(I),THIFEM%R(I),LIMFLAG,MINFLAG)
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
+!           ************************************************
             DO K=1,NC_FRA
               J = IND_FRA+K-1
               IF(ITGM.EQ.1) THEN
@@ -197,6 +198,7 @@
             ENDDO
 !
 ! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
+!           *********************************************
             IF (INRJB.EQ.1) THEN
               SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
             ELSE IF(INRJB.EQ.2) THEN
@@ -215,19 +217,22 @@
             ENDIF
 !
 ! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
+!           **************************************************
             IF (SALINITY) THEN
               SRCSR = RHO_ICE*TN%ADR(IND_S)%P%R(I)*SUM_SRCGM/RO0
               TEXP%ADR(IND_S)%P%R(I) = TEXP%ADR(IND_S)%P%R(I) + SRCSR
             ENDIF
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       DYNAMIC AND STATIC ICE COVER EVOLUTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
+!
+!=======================================================================
+!
+!     DYNAMIC AND STATIC ICE COVER EVOLUTION
+!
+!-----------------------------------------------------------------------
+!
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
 !           THE ICE COVER I.E. DEPOSITION AND EROSION
-!           (SOURCE TERM FOR DYNAMIC ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(DYN_ICOVER) THEN
 !             SURFACE FRACTION LOWER THAN MAXIMUM
@@ -267,13 +272,6 @@
                 ENDIF
 !
               ENDIF
-
-!             SOURCE FOR ICE COVER FRACTION
-              TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
-     &                                 + SRCCI_M
-!             SOURCE FOR ICE COVER THICKNESS
-              TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-     &                                 + SRCTI_M
 
             ENDIF
 !
@@ -346,6 +344,18 @@
               IF( IT.EQ.2 ) ICETYPE%I(I) = 1
               IF( IL.EQ.3 ) ICELOC%I(I) = 1
               IF( ITP.EQ.2 ) ICETYPEP%I(I) = 1
+            ENDIF
+!
+!
+! ~~>       EXPLICIT SOURCE TERM FOR THE ICE COVER
+!           **************************************
+            IF(DYN_ICOVER) THEN
+!             SOURCE FOR ICE COVER FRACTION
+              TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
+     &                                 + SRCCI_M
+!             SOURCE FOR ICE COVER THICKNESS
+              TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &                                 + SRCTI_M
             ENDIF
 !
           ENDIF

@@ -1,6 +1,6 @@
 
 """
-Validation script for thermal_budget
+Validation script for precipitation
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
