@@ -2,7 +2,8 @@
                     SUBROUTINE SOURCE_THERMAL
 !                   *************************
 !
-     &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0)
+     &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0,
+     &  NPOIN3)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -52,19 +53,20 @@
 !
       INTEGER, INTENT(IN)            :: NPOIN
       INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
+      INTEGER, INTENT(IN), OPTIONAL  :: NPOIN3
 !
       DOUBLE PRECISION,INTENT(IN)    :: DT,AT
 !
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
       TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V
-      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
+      TYPE(BIEF_OBJ), INTENT(IN)     :: U,V
+      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0,HN(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT):: TEXP(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I
+      INTEGER                     :: I,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG,WMAG
@@ -86,7 +88,14 @@
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
       HIN = 0.D0
-      CALL SYNC_METEO(AT-DT)
+      CALL SYNC_METEO(AT)
+!
+!     TEST IF COUPLING WITH T3D
+      IF(PRESENT(NPOIN3)) THEN
+        K = NPOIN3 - NPOIN
+      ELSE
+        K = 0
+      ENDIF
 !
 !=======================================================================
 !
@@ -96,7 +105,7 @@
 !
       IF( IND_S.NE.0 ) THEN
         DO I = 1,NPOIN
-          TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I) )
+          TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I+K) )
         ENDDO
       ENDIF
 !
@@ -114,12 +123,12 @@
         DO I = 1,NPOIN
 !
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
-          IF( HN%R(I).GT.EPS ) THEN
+          IF( HN(I).GT.EPS ) THEN
 !
 ! ~~>       WIND SPEED
             WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
 ! ~~>       FLOW SPEED
-            VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
+            VMAG = SQRT( U%R(I+K)**2 + V%R(I+K)**2 )
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       COMPUTING TOTAL ICE COVER SURFACE FRACTION
@@ -139,7 +148,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
             IF(ANFEM%R(I).GT. 0.D0) THEN
-              CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
+              CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
      &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
      &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
      &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
@@ -149,7 +158,7 @@
             ENDIF
 !
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
-            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I),
+            CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
      &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
      &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
      &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
@@ -159,16 +168,16 @@
 ! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             HWI%R(I) = WATERICE_HEAT_COEF(
-     &        HN%R(I),VMAG,TN%ADR(IND_T)%P%R(I),TMELT%R(I) )
-            PHIW%R(I) = - HWI%R(I)*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
+     &        HN(I),VMAG,TN%ADR(IND_T)%P%R(I+K),TMELT%R(I) )
+            PHIW%R(I) = - HWI%R(I)*(TN%ADR(IND_T)%P%R(I+K) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
-     &           + PHIW%R(I)*ANFEM%R(I) )/ HN%R(I)
-            TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
+     &           + PHIW%R(I)*ANFEM%R(I) )/ HN(I)
+            TEXP(I) = TEXP(I) + SRCT
 !
           ELSE
 !

@@ -735,6 +735,8 @@ files: declarations_khione.f
   nametrac_khione.f
   ad_get_khione.F
   point_khione.f
+  thermal_khione.f
+  source_thermal.f
   condice.f
 
 [nestor]
