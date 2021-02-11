@@ -284,41 +284,10 @@
 !
 !             THERMAL EXPANSION/DECAY OF DYNAMIC ICE LAYER
               IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-!
-!***********************************************************************
-! TODO: SPLITTED SOURCE FOR THERMAL GROWTH OF DYN ICE COVER
-!!
-!!               SURFACE FRACTION LOWER THAN MAXIMUM
-!!               > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
-!!               > ONLY MELTING IS ALLOWED
-!                IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-
-!!               SURFACE FRACTION AT MAXIMUM
-!!               > SOURCE ON SURFACE THICKNESS
-!!               > BOTH GROWTH OR MELTING ARE ALLOWED
-!                ELSE
-!                  IF(SRCTI_P.LE.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
-!!                   COMPLETE MELTDOWN OF DYNAMIC ICE COVER
-!                    TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-!       &                                     - TN%ADR(IND_DTI)%P%R(I)/DT
-!                  ELSE
-!!                   STANDARD THERMAL EXPANSION OR MELTING
-!                    TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-!       &                                     + SRCTI_P
-!                  ENDIF
-!                ENDIF
-!!
-! TODO: SPLITTED SOURCE FOR THERMAL GROWTH OF DYN ICE COVER
-!***********************************************************************
-!
+                SRCCI_P = 0.D0
                 IF(SRCTI_P.LE.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
 !                 COMPLETE MELTDOWN OF DYNAMIC ICE COVER
-                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-     &                                     - TN%ADR(IND_DTI)%P%R(I)/DT
-                ELSE
-!                 STANDARD THERMAL EXPANSION OR MELTING
-                  TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-     &                                     + SRCTI_P
+                  SRCTI_P = -TN%ADR(IND_DTI)%P%R(I)/DT
                 ENDIF
 !
 !             THERMAL EXPANSION/DECAY OF STATIC ICE LAYER
@@ -333,6 +302,10 @@
                   ENDIF
                 ENDIF
               ENDIF
+
+            ELSE
+              SRCCI_P = 0.D0
+              SRCTI_P = 0.D0
             ENDIF
 !
 !           COMPLETE MELT DOWN OF BORDER ICE
@@ -352,10 +325,10 @@
             IF(DYN_ICOVER) THEN
 !             SOURCE FOR ICE COVER FRACTION
               TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
-     &                                 + SRCCI_M
+     &                                 + SRCCI_M + SRCCI_P
 !             SOURCE FOR ICE COVER THICKNESS
               TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-     &                                 + SRCTI_M
+     &                                 + SRCTI_M + SRCTI_P
             ENDIF
 !
           ENDIF
