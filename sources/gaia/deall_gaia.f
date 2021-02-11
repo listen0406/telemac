@@ -328,6 +328,17 @@
       DEALLOCATE(NUM_ISAND_ICLA)
       DEALLOCATE(NUM_ICLA_ISAND)
       DEALLOCATE(NUM_ISUSP_ICLA)
+
+      ! from cvsp_init_gaia
+      IF(ALLOCATED(PRO_D)) THEN
+        DEALLOCATE(PRO_D)
+      ENDIF
+      IF(ALLOCATED(PRO_F)) THEN
+        DEALLOCATE(PRO_F)
+      ENDIF
+      IF(ALLOCATED(PRO_MAX)) THEN
+        DEALLOCATE(PRO_MAX)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -27,11 +27,6 @@
         use interface_telemac2d, dummy_sub=> t2d_read_case
         use declarations_telemac, only : coupling
         use bief
-        USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
-        USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
-        USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
-        USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
-        USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
         USE INTERFACE_GAIA, only: lecdon_gaia
         USE INTERFACE_sisyphe, only: lecdon_sisyphe
         USE INTERFACE_waqtel, only: lecdon_waqtel

@@ -765,6 +765,7 @@ def compile_princi_lib(princi_file, incs_flags, ld_flags):
         # Adding the other files
         for fle in list_files:
             if fle not in user_fortran and \
+                not re.match("^m[0-9]+.*", fle) and \
                 fle.lower().endswith((".f", ".f90")):
                 user_fortran.append(path.join(princi_file, fle))
     else:

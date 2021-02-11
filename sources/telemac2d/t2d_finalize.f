@@ -13,18 +13,19 @@
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      SUBROUTINE t2d_finalize(FINISH,IERR)
+      SUBROUTINE T2D_FINALIZE(FINISH,IERR)
 !
-        use bief
-        use interface_telemac2d, dummy => t2d_finalize
-        use declarations_telemac2d
-        use declarations_telemac, only: coupling
-        use declarations_special
+        USE BIEF
+        USE INTERFACE_TELEMAC2D, DUMMY => T2D_FINALIZE
+        USE DECLARATIONS_TELEMAC2D
+        USE DECLARATIONS_TELEMAC, ONLY: COUPLING
+        USE DECLARATIONS_SPECIAL
         USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
         USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
         USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
         USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
         USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
+        USE COUPLE_MOD
 
         implicit none
 
@@ -53,6 +54,7 @@
         IF(INCLUS(COUPLING,'TOMAWAC')) THEN
           CALL CONFIG_CODE(3)
           CALL BIEF_CLOSE_FILES(WAC_FILES,MAXLU_WAC,.FALSE.)
+          IF(INCLUS(COUPLING,'TOMAWAC2')) CALL END_COUPLE
           CALL DEALL_TOMAWAC()
         ENDIF
         IF(INCLUS(COUPLING,'WAQTEL')) THEN

@@ -109,6 +109,14 @@
       DEALLOCATE(VK_FRZL)
       DEALLOCATE(NUSST)
       DEALLOCATE(VBK)
+
+      ! section_khione
+      IF(ALLOCATED(LISTE_FS)) THEN
+        DEALLOCATE(LISTE_FS)
+      ENDIF
+      IF(ALLOCATED(NSEG_FS)) THEN
+        DEALLOCATE(NSEG_FS)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

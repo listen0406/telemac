@@ -84,8 +84,6 @@
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
 !
-        CHARACTER(LEN=250) FILE_DESC(4,INST%MAXKEYWORD)
-!
         IERR = 0
 !
         CALL BIEF_INIT(PATH,NCAR,INIT)

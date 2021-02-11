@@ -33,27 +33,27 @@
 !
       USE DECLARATIONS_GAIA
       USE CVSP_OUTPUTFILES_GAIA, ONLY: CP
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE INTERFACE_GAIA, EX => CVSP_INIT_GAIA
 !
       IMPLICIT NONE
 !
       INTEGER  I,J,K,L,M,ICLA
       DOUBLE PRECISION DEPTH
-      LOGICAL RET 
+      LOGICAL RET
 !
 !-----------------------------------------------------------------------
 !
       CP = .TRUE.
       IF(CP) WRITE(LU,*) 'CVSP_INIT_GAIA'
 
-!       !==== conversion of mass to thickness and fraction =============!                             
-        DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,                                
-          DO K=1,NOMBLAY 
+!       !==== conversion of mass to thickness and fraction =============!
+        DO ICLA = 1,NSICLA  ! convert for layer-1 for each sand class,
+          DO K=1,NOMBLAY
             DO I = 1,NPOIN
               IF(ES(I,K).GT.0.D0) THEN
-                AVAIL(I,K,ICLA)                                !>  for layer-1                      
-     &         = MASS_SAND(ICLA,K,I) * MPA2T(ICLA) / ES(I,K)   !   mass to fraction                 
+                AVAIL(I,K,ICLA)                                !>  for layer-1
+     &         = MASS_SAND(ICLA,K,I) * MPA2T(ICLA) / ES(I,K)   !   mass to fraction
               ELSE
                 AVAIL(I,K,ICLA) = 0.D0
               ENDIF
@@ -172,7 +172,7 @@
       ENDDO
       IF(NCSIZE.GT.1) THEN
         DO I=1,NSICLA
-          VOLTOT(I) = P_DSUM(VOLTOT(I))
+          VOLTOT(I) = P_SUM(VOLTOT(I))
         ENDDO
       ENDIF
 ! NO MASS BALANCE FOR THE CURRENT STATE

@@ -39,11 +39,8 @@
       IMPLICIT NONE
 !
       CHARACTER(LEN=PATH_LEN) DUMMY
-      logical :: computation_ended = .false.
-      integer :: nit_ori = 0
-      double precision :: dt_ori = 0.D0
 
-      integer :: ierr = -1
+      INTEGER :: IERR = -1
 !
 !-----------------------------------------------------------------------
 !
@@ -56,34 +53,34 @@
      &        DUMMY,DUMMY,
      &        DUMMY,DUMMY,
      &        .TRUE.,IERR)
-      call check_call(ierr, 't2d_read_case')
+      CALL CHECK_CALL(IERR, 'T2D_READ_CASE')
 !
 !-----------------------------------------------------------------------
 !
       CALL T2D_ALLOCATION(.FALSE.,IERR)
-      call check_call(ierr, 't2d_allocation')
+      CALL CHECK_CALL(IERR, 'T2D_ALLOCATION')
 !
 !-----------------------------------------------------------------------
 !
       CALL T2D_INIT(IERR)
-      call check_call(ierr, 't2d_init')
+      CALL CHECK_CALL(IERR, 'T2D_INIT')
 !
 !-----------------------------------------------------------------------
 !
-      DO WHILE(.not.T2D_COMPUTATION_ENDED())
+      DO WHILE(.NOT.T2D_COMPUTATION_ENDED())
 
-        CALL T2D_STEP(ierr)
-        call check_call(ierr, 't2d_step')
+        CALL T2D_STEP(IERR)
+        CALL CHECK_CALL(IERR, 'T2D_STEP')
 
         CALL T2D_WRITE_RES(ierr)
-        call check_call(ierr, 't2d_write_res')
+        CALL CHECK_CALL(IERR, 'T2D_WRITE_RES')
 
       ENDDO
 !
 !-----------------------------------------------------------------------
 !
-      call t2d_finalize(.TRUE.,ierr)
-      call check_call(ierr, 't2d_finalize')
+      CALL T2D_FINALIZE(.TRUE.,IERR)
+      CALL CHECK_CALL(IERR, 'T2D_FINALIZE')
 !
 !-----------------------------------------------------------------------
 !

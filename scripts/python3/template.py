@@ -114,7 +114,8 @@ def get_fortran_file(steering_file, module):
             cpl_with = cas.get('COUPLING WITH', '')
             if cpl_with == '':
                 return None
-            cpl_mods = cpl_with.lower().split(';')
+            sep = ';' if ',' not in cpl_with else ','
+            cpl_mods = cpl_with.lower().split(sep)
             for cpl_mod in cpl_mods:
                 cpl_dico = path.join(environ['HOMETEL'],
                                      'sources',
