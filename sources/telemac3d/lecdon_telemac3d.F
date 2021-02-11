@@ -155,7 +155,7 @@
      &                             NVERPROSED,VERPROSED,PRESED,SORTIS,
      &                             NSEDSCE,SEDSCE
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA,FRZL0,IND_FRA,IND_DTI,
-     &                               IND_DCI,CONC0,THI0
+     &                               IND_DCI,CONC0,THI0,DYN_ICOVER
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1182,8 +1182,12 @@
           ISUSP=ITRAC-IND_FRA+1
           TRAC0(ITRAC)=FRZL0(ISUSP)
         ENDDO
-        IF(ITRAC.EQ.IND_DCI) TRAC0(ITRAC) = CONC0
-        IF(ITRAC.EQ.IND_DTI) TRAC0(ITRAC) = THI0
+        IF(DYN_ICOVER) THEN
+          DO ITRAC=1,NTRAC
+            IF(ITRAC.EQ.IND_DCI) TRAC0(ITRAC) = CONC0
+            IF(ITRAC.EQ.IND_DTI) TRAC0(ITRAC) = THI0
+          ENDDO
+        ENDIF
       ENDIF
 !
       S3D_SLVDSE%EPS    = MOTREA(ADRESS(2,21))
