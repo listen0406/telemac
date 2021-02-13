@@ -896,7 +896,7 @@ class EnsObs(EnsDict):
             
             Featlist = []           
             for v in self.vars:
-                for t in self[v]:
+                for t in self.times_list(v):
                     if has_refdate:
                         ctime = refdate+datetime.timedelta(seconds=t)
                     if 'flag' not in self[v][t]:
@@ -913,7 +913,7 @@ class EnsObs(EnsDict):
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
                             if field != 'pos' and field != 'loc':
-                                if self[v][t][field][i]:
+                                if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if not np.isnan(self[v][t][field][i]):
                                             properties[field] = self[v][t][field][i]
