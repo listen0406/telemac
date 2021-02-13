@@ -753,8 +753,7 @@ class EnsObs(EnsDict):
                         for f in dict[v][td]:
                             if isinstance(dict[v][td][f],np.ndarray):
                                 if f not in self[v][t]:
-                                    self[v][t][f]=np.zeros(oldlen,
-                                                           dtype=dict[v][td][f].dtype)
+                                    self[v][t][f]=np.full(oldlen,np.nan)
                                 else:
                                     if not isinstance(self[v][t][f],np.ndarray):
                                         self[v][t][f]=np.array(self[v][t][f],
