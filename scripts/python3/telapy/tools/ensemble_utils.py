@@ -843,7 +843,11 @@ class EnsObs(EnsDict):
         fullField = True
         for v in self.vars:
             for t in self[v]:
-                fullField = fullField and str(field) in self[v][t]
+                if flag and 'flag' in self[v][t]:
+                    if flag in self[v][t]['flag']:
+                        fullField = fullField and str(field) in self[v][t]
+                else:
+                    fullField = fullField and str(field) in self[v][t]
         if not fullField:
             print("The field {} is not present for every variable and time".\
                   format(str(field)))
@@ -858,13 +862,14 @@ class EnsObs(EnsDict):
         to_flatten = []
         for v in self.vars:
             for t in self[v]:
-                if flag and 'flag' in self[v][t]:
-                    to_del = [i for i, flv in enumerate(self[v][t]['flag']) if flv is not None and flv != flag]
-                    to_flatten.append(np.delete(np.array(self[v][t][str(field)],dtype=fieldType), to_del,
-                                                axis = axis))
-                else:
-                    to_flatten.append(np.array(self[v][t][str(field)],\
-                                               dtype=fieldType))
+                if str(field) in self[v][t]:
+                    if flag and 'flag' in self[v][t]:
+                        to_del = [i for i, flv in enumerate(self[v][t]['flag']) if flv is not None and flv != flag]
+                        to_flatten.append(np.delete(np.array(self[v][t][str(field)],dtype=fieldType), to_del,
+                                                    axis = axis))
+                    else:
+                        to_flatten.append(np.array(self[v][t][str(field)],\
+                                                   dtype=fieldType))
         flat = np.concatenate(to_flatten, axis = axis)
         return flat
 
