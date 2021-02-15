@@ -72,7 +72,7 @@ TIDAL FLATS                       = NO
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_thermic.cas'
-ASCII ATMOSPHERIC DATA FILE  = 't3d_meteo_stlaurent.lqd'
+ASCII ATMOSPHERIC DATA FILE  = 't2d_meteo_stlaurent.lqd'
 /
 /----------------------------------------------------------------------
 /

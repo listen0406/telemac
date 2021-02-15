@@ -39,7 +39,7 @@
      &                CP_EAU,RO0,IND_DCI,IND_DTI,DYN_ICOVER,PRE_MIN,
      &                HWI
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
-     &                          WINDX,WINDY,TAIR,TDEW,CLDC,VISBI
+     &                          WINDS,TAIR,TDEW,CLDC,VISBI
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
       USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
@@ -69,7 +69,7 @@
       INTEGER                     :: I,K
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
-      DOUBLE PRECISION            :: VMAG,WMAG
+      DOUBLE PRECISION            :: VMAG
       DOUBLE PRECISION            :: SRCT
       DOUBLE PRECISION            :: B2,B3,HIN
       DOUBLE PRECISION            :: ANFEMD
@@ -125,8 +125,6 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN(I).GT.EPS ) THEN
 !
-! ~~>       WIND SPEED
-            WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
 ! ~~>       FLOW SPEED
             VMAG = SQRT( U%R(I+K)**2 + V%R(I+K)**2 )
 !
@@ -149,7 +147,7 @@
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND ICE COVER
             IF(ANFEM%R(I).GT. 0.D0) THEN
               CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
-     &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
+     &          TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
      &          RAINFALL%R(I),SUMPH_ICE%R(I),PHCL%R(I),PHRI%R(I),
      &          PHPS%R(I),PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),
      &          ANFEM%R(I),DT,AT,MARDAT,MARTIM,LAMBD0,1)
@@ -159,7 +157,7 @@
 !
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
-     &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WMAG,
+     &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
      &        RAINFALL%R(I),SUMPH%R(I),PHCL%R(I),PHRI%R(I),PHPS%R(I),
      &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
      &        DT,AT,MARDAT,MARTIM,LAMBD0,0)
@@ -223,7 +221,6 @@
 !
         DO I = 1,NPOIN
 ! ~~>     WIND SPEED EFFECTS ON ICE
-          WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
 !
 ! ~~>     FLOW SPEED EFFECTS ON ICE
           VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
@@ -231,7 +228,7 @@
 ! ~~>     CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
           B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
           TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
-     &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WMAG )
+     &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WINDS%R(I))
           IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
      &        ( TAIR%R(I).LT.0.0D0 ) ) THEN
             TCR%R(I) = 0.3D0 * TAIR%R(I)
