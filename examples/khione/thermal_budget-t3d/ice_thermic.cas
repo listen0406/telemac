@@ -18,8 +18,7 @@ RESULTS FILE              = 'ice_thermic.slf'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'PHPS,PHIB,PHIE,PHIH,PHIP'
 /
-GRAPHIC PRINTOUT PERIOD          = 1
-LISTING PRINTOUT PERIOD          = 1
+GRAPHIC PRINTOUT PERIOD          = 32
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS

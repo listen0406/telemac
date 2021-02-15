@@ -24,7 +24,7 @@
 !| MARTIM         |-->| START TIME
 !| MESH           |-->| MESH STRUCTURE
 !| NPOIN          |-->| NUMBER OF NODES
-!| TELSOR         |-->| OUTPUT FOR TELEMAC2D
+!| TELSOR         |-->| OUTPUT FOR TELEMAC
 !| TITLE          |-->| STUDY TITLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

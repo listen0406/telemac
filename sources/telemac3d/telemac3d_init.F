@@ -1421,11 +1421,51 @@
         CALL PLANTE(1)
 #endif
       ENDIF
+!-----------------------------------------------------------------------
+!
+!     PREPARES THE RESULTS FILE FOR KHIONE (OPTIONAL)
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+        CALL OUTPUT_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    NPOIN2,         ! LOCAL NUMBER OF POINTS
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH2D,
+     &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .TRUE.,        ! WHETHER TO WRITE THE FILE HEADER
+     &    .TRUE.,        ! WHETHER TO WRITE THE FILE MESH
+     &    .FALSE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    TA)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
+!
+      ENDIF
+!
 !
       IF(INCLUS(COUPLING,'KHIONE')) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CONDICE'
         CALL CONDICE(NPOIN3,START_RECORD,AT,LISTIN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CONDICE'
+      ENDIF
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+        CALL OUTPUT_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    NPOIN2,         ! LOCAL NUMBER OF POINTS
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH2D,
+     &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    TA)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
       ENDIF
 !
       END SUBROUTINE

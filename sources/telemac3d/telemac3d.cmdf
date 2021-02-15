@@ -738,6 +738,8 @@ files: declarations_khione.f
   thermal_khione.f
   source_thermal.f
   condice.f
+  preres_khione.f
+  output_khione.f
 
 [nestor]
 path: <root>|sources|nestor
