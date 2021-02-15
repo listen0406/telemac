@@ -314,7 +314,6 @@ def one_win(curr_win=0):
                 mask_norm = np.where(law_pert=='Normal')[0]
                 nb_norm = len(mask_norm)
                 ens_pert = np.zeros((ens_size,nb_uni+nb_norm))
-                a = UniRV(C=sigma_pert[mask_uni]**2).sample(ens_size)
                 if nb_uni > 0:
                     ens_pert[:,mask_uni] = UniRV(C=sigma_pert[mask_uni]**2).sample(ens_size)
                 if nb_norm > 0:
