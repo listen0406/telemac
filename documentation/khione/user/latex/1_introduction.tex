@@ -46,10 +46,10 @@ of most of these processes taking advantage of the quality and reliability of th
 Suspended frazil ice is the primary form of ice in water bodies.
 Modeling suspended frazil ice formation requires a good understanding of
 the physical processes that leads to the apparition of nuclei and thermal growth of the crystals
-(See \cite{daly_1984} and \cite{daly_1994}).
+(see \cite{daly_1984} and \cite{daly_1994}).
 That includes heat exchanges between water and the atmosphere which is a key aspect to properly
 predict the cooling rate of water and the supercooling phase that lead to the thermal growth
-of frazil disks (A typical supercooling curve is presented in Figure \ref{fig:supercooling}).
+of frazil disks (a typical supercooling curve is presented in Figure \ref{fig:supercooling}).
 
 \begin{figure}[H]
     \begin{center}
@@ -99,7 +99,7 @@ ice cover as well as thermal expansion (or decay) of the ice cover. Additionally
 
 \begin{WarningBlock}{Note:}
     The modeling of ice cover processes is still a work in progress in \khione.
-    Ice cover dynamics as well as mass/heat exchanges between tracers and ice cover are not yet fully included in \khione (V8P2). The coupling with external ice cover models is advised for ice cover related applications.
+    Ice cover dynamics is not yet fully implemented. The coupling with external ice cover models is advised for ice cover related applications.
 \end{WarningBlock}
 
 %===============================================================================
@@ -144,7 +144,7 @@ This file contains the necessary information for running a simulation with \khio
 /  METEOROLOGY
 /----------------------------------------------------------------------
 /
- ATMOSPHERE-WATER EXCHANGE MODEL = 2
+ ATMOSPHERE-WATER EXCHANGE MODEL = 1
 ...
 /----------------------------------------------------------------------
 /  FRAZIL ICE
@@ -164,7 +164,7 @@ This file contains the necessary information for running a simulation with \khio
 
 
 \begin{itemize}
-    \item When setting \telkey{HEAT BUDGET=YES} (default) the heat exchanges with the atmosphere
+    \item When setting \telkey{HEAT BUDGET=YES} (default = YES) the heat exchanges with the atmosphere
 are activated (See chapter \ref{chapter:heat_exchanges}) as well as the heat exchanges between
 water and the ice cover. This is activated by default as
 the heat fluxes computations are required to describe the evolution of water
@@ -173,7 +173,7 @@ temperature (and frazil ice) as well as the evolution of the ice cover thickness
 
 \subsubsection{Suspended Frazil ice module}
 \begin{itemize}
-    \item When setting \telkey{HEAT BUDGET=YES} (default) two tracers are defined, the first one being
+    \item When setting \telkey{HEAT BUDGET=YES} (default = YES) two tracers are defined, the first one being
 the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$
  (See chapter \ref{chapter:tracers}).
 Multiple classes of frazil can be selected, noted $C_k$, as described later on, in which case the number of tracer will
@@ -190,14 +190,13 @@ See chapter \ref{chapter:tracers} for additional details.
 \subsubsection{Ice cover module}
 
 \begin{itemize}
-    \item \khione only incorporates one type of surface ice at the moment i.e. static border ice,
-which model can be activated with \telkey{BORDER ICE COVER=YES}
-(See chapter \ref{chapter:ice_cover}).
-    \item If \telkey{HEAT BUDGET=YES} (default) the thermal expansion and decay of the ice cover
+	\item When setting \telkey{DYNAMIC ICE COVER=YES} (default = NO) a simple dynamic ice cover model is activated, which consists in two conservation equations on the ice cover surface fraction noted $C_i$ and the ice cover thickness noted $t_i$
+(See chapter \ref{section:dynamics_ice_cover}).
+    \item When setting \telkey{BORDER ICE COVER=YES} (default = NO) a static border ice model is activated, in which the evolution of the ice cover thickness $t_i$ is computed when a set of empirical formation criteria are met
+(See chapter \ref{section:static_ice_cover}).
+    \item If \telkey{HEAT BUDGET=YES} (default = YES) the thermal expansion and decay of the ice cover
 is modeled depending on heat exchanges with the atmosphere (See chapter \ref{chapter:ice_cover}).
-    \item  The effect of ice cover on hydrodynamics
-is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}
-(See chapter \ref{chapter:ice_cover}).
+    \item  The effect of ice cover on hydrodynamics can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES} (default = NO) in which case the under cover friction as well as the surface ice pressure gradient effects are taken into account (See chapter \ref{chapter:ice_cover}).
 \end{itemize}
 
 %===============================================================================

@@ -485,7 +485,7 @@ In the present model a sink term $S_M^k$ is introduced in Equation \ref{eq:model
 Deposition and erosion can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0):
 \begin{lstlisting}
 0 : NO MASS EXCHANGE
-1 : SIMPLE DEPOSITION
+1 : DEPOSITION ONLY
 2 : DEPOSITION AND EROSION
 \end{lstlisting}
 
@@ -539,7 +539,7 @@ with the keyword \telkey{DYNAMIC ICE COVER} = YES (default=NO) as described in s
 \section{Thermal balance}
 \label{thermal_balance}
 
-he water fraction of the water-ice mixture is characterized
+The water fraction of the water-ice mixture is characterized
 by a temperature, subject to a heat balance defined as:
 \begin{equation}
 \frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \dfrac{1}{h}  \nabla .(h \nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
@@ -564,7 +564,7 @@ in which
 	\item $C_i$ is the surface ice fraction (portion of free surface covered by ice),
 	\item $\phi_{iw}$ is the convective heat flux between the surface ice layer and the water column.
 \end{itemize}
-The heat source due to melting or freezing can be expressed as
+The heat source due to melting or freezing can be expressed as:
 \begin{equation}
 S_{L}= \rho L_i \delta_w - \rho c_p T_i \delta_w,
 \end{equation}
