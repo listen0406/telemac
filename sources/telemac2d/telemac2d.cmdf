@@ -748,6 +748,7 @@ files: declarations_khione.f
   section_khione.f
   borice.f
   thermal_khione.f
+  source_cover.f
   source_frazil.f
   source_thermal.f
   preres_khione.f

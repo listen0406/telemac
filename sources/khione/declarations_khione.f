@@ -524,6 +524,9 @@
 !     DYNAMIC ICE COVER THICKNESS OUTPUT
       TYPE(BIEF_OBJ), TARGET :: DYNCOVT
 !
+!     DYNAMIC ICE COVER SOURCE TERM
+      TYPE(BIEF_OBJ), TARGET :: SUM_SRCP
+!
 !=======================================================================
 !
 !       ?) ICE COVER RELATED PARAMETERS

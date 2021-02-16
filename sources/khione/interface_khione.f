@@ -185,6 +185,21 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE SOURCE_COVER
+     &(NPOIN,TEXP,TN,HN,DT)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NPOIN
+      DOUBLE PRECISION,INTENT(IN)    :: DT
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SOURCE_FRAZIL
      &( NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL )
       USE BIEF_DEF

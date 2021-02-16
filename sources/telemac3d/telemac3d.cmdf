@@ -432,6 +432,8 @@ files: bief_def.f
   maskbd.f
   ovbd.f
   read_bin_2d.f
+  write_header.f
+  write_mesh.f
   char_gauss.f
   char_weak.F
   gtsh11.f
@@ -490,8 +492,6 @@ files: bief_def.f
   voisin.f
   voisin31.f
   inbief.f
-  write_header.f
-  write_mesh.f
   dots.f
   read_partel_info.f
   leclim.f
@@ -737,9 +737,9 @@ files: declarations_khione.f
   point_khione.f
   thermal_khione.f
   source_thermal.f
-  condice.f
   preres_khione.f
   output_khione.f
+  condice.f
 
 [nestor]
 path: <root>|sources|nestor
