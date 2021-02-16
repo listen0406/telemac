@@ -183,11 +183,17 @@ def one_win(curr_win=0):
     # ------------
 
     if run_ensemble or run_analysis:
+
+        override_obs_std = None # Choices: None, 'Proportional', 'Fixed'
+        obs_proportional_std = 0.15  # 15% of the obs value
+        obs_min_std = 0.01           # min rms, 1cm
+        obs_fixed_std = 0.30         # in obs units, 30cm in this case
+
         assim_insitu       = True
         assim_SWOT_Nodes   = True
         assim_SWOT_Reaches = True
         
-        # Obs Err std  (computed as r = max(fraction*obs, fixed min)
+        # Obs Err std on synthetic observations (computed as r = max(fraction*obs, fixed min)
         R_rms = {}
         R_rms['H'] = {}
         R_rms['H']['proportional'] = 0.05 # fraction of observed value
@@ -417,13 +423,15 @@ def one_win(curr_win=0):
         resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
         if ini_win:
             inpdir = None
+            single_restart = True
         else:
             inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+            single_restart = not ensemble_analysis
         if study.master:
             startti = time.time()
         study.ensemble_run({'restart time': restart_time,
                             'restart dir': inpdir,
-                            'single restart': not ensemble_analysis,
+                            'single restart': single_restart,
                             'results dir': resdir,
                             'results prefix': 'member',
                             'first member': ens_first,
@@ -484,7 +492,15 @@ def one_win(curr_win=0):
         xb = ens_obs['Properties']['Pert']
         Hxb = ens_obs.flatten('Hx',flag='assim')
         yo = ens_obs.flatten('val',flag='assim')
-        y_rms = ens_obs.flatten('std',flag='assim')
+        if override_obs_std:
+            if override_obs_std == 'Fixed':
+                y_rms = np.full(yo.shape, obs_fixed_std, dtype=np.float64)
+            if override_obs_std == 'Proportional':
+                y_rms = np.maximum(obs_proportional_std*
+                                   np.abs(yo),
+                                   np.full(yo.shape, obs_min_std, dtype=np.float64))
+        else:
+            y_rms = ens_obs.flatten('std',flag='assim')
 
         if verbose_EnKF:
             print('flattened yo\n',yo)
@@ -523,8 +539,10 @@ def one_win(curr_win=0):
     if run_analysis:
         if ini_win:
             inpdir = None
+            single_restart = True
         else:
             inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+            single_restart = not ensemble_analysis
         if study.master:
             for v in obs.vars:
                 for t in obs[v]:
@@ -537,6 +555,7 @@ def one_win(curr_win=0):
                 startti = time.time()
             study.ensemble_run({'restart time': restart_time,
                                 'restart dir': inpdir,
+                                'single restart': single_restart,
                                 'results dir': resdir,
                                 'results prefix': 'member',
                                 'first member': ens_first,
