@@ -155,7 +155,8 @@
      &                             NVERPROSED,VERPROSED,PRESED,SORTIS,
      &                             NSEDSCE,SEDSCE
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA,FRZL0,IND_FRA,IND_DTI,
-     &                               IND_DCI,CONC0,THI0,DYN_ICOVER
+     &                               IND_DCI,CONC0,THI0,DYN_ICOVER,
+     &                               NPREFRZL,PREFRZL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -1428,6 +1429,38 @@
             ENDIF
           ENDDO
         ENDIF
+      ENDIF
+!
+!     PRESCRIBED FRAZIL AND ICE COVER VALUES
+!
+      IF(NTRAC.GT.0.AND.INCLUS(COUPLING,'KHIONE').AND.IND_FRA.GT.0
+     &   .AND.NPREFRZL.GT.0) THEN
+!       TOTAL NUMBER OF TRACERS
+        IF(DYN_ICOVER) THEN
+!         NUMBER OF BOUNDARIES
+          NFR = NPREFRZL / (NC_FRA + 2)
+          NTRACET = NTRACER / NFR + NC_FRA + 2
+        ELSE
+          NFR = NPREFRZL / NC_FRA
+          NTRACET = NTRACER / NFR + NC_FRA
+        ENDIF
+!       NUMBER OF TRACERS BEFORE KHIONE
+        NTRACE1 = NTRACER / NFR
+!       SAVE TRACER TABLE
+        DO K=1,NTRACER
+          TRACER_TMP(K) = TRACER(K)
+        ENDDO
+!       TOTAL NUMBER OF VALUES PRESCRIBED
+        NTRACER = NTRACER + NPREFRZL
+        DO K=1,NTRACER
+!         BOUNDARY WE ARE IN (STARTING AT 0)
+          I = (K - 1) / NTRACET
+          IF(K.LE.NTRACE1+NTRACET*I) THEN ! ORIGINAL TABLE
+            TRACER(K) = TRACER_TMP(K-I*(NTRACET-NTRACE1))
+          ELSE ! FRAZIL VALUES
+            TRACER(K) = PREFRZL(K-(I+1)*NTRACE1)
+          ENDIF
+        ENDDO
       ENDIF
       DEALLOCATE(TRACER_TMP)
 !
