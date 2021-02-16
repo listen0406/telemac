@@ -75,7 +75,6 @@
       CHARACTER(LEN=16), ALLOCATABLE :: VARNAME(:),VARUNIT(:)
       CHARACTER(LEN=80) :: TITLE
       INTEGER :: NVAR,IVAR
-      INTRINSIC SIZE
 !
 !-----------------------------------------------------------------------
 !

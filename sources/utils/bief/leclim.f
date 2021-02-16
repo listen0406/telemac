@@ -98,9 +98,6 @@
       INTEGER, ALLOCATABLE :: BOUNDARY_COLOUR2(:)
       INTEGER :: DIMUBOR, TYPE_BND_ELEM, NDP_BND, NELEBD
 !
-      CHARACTER(LEN=11) :: EXTENS
-      EXTERNAL EXTENS
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE_BND_ELEM = MESH%TYPELMBND

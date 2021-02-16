@@ -41,8 +41,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,SM1,SM2,GDT,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,FOURSUR3,PI,WROT
+      DOUBLE PRECISION AKAP,SM1,SM2,DETER
+      DOUBLE PRECISION A,A2SUR4,ASUR2,PI,WROT
 !
 !-----------------------------------------------------------------------
 !
@@ -70,8 +70,6 @@
 !
       A2SUR4    = 0.25D0*(A**2)
       ASUR2     = 0.5D0 *A
-      GDT       = GRAV*DT
-      FOURSUR3  = 4.D0/3.D0
       DO IS =1,NPOIN
 !       INITIALIZE SM1 AND SM2
         SM1 = UA(2,IS)

@@ -92,8 +92,6 @@
 ! INTEGERS
 !
       INTEGER LT,NPERBA,ITERMUR, I , LF
-      INTEGER NELBRD,NPFMAX,NELBRX
-!      INTEGER LPER,LDIR
       INTEGER RECORD
 !
 ! VARIABLE FOR SUBROUTINE DISMOY
@@ -103,7 +101,6 @@
 ! VARIABLES FOR CALLS TO TELEMAC-2D SUBROUTINES
 !
       DOUBLE PRECISION LAMBD0
-      LOGICAL RESU,FROVAR,PROLIN,TRAC
 !
 ! USED FOR DUMMY ARGUMENTS
 !
@@ -139,12 +136,6 @@
       NPMAX = NPOIN
 !     ELEMENTS
       NELMAX = NELEM
-!     BOUNDARY ELEMENTS
-      NELBRD = NPTFR
-!     BOUNDARY ELEMENTS (MAXIMUM NUMBER)
-      NPFMAX = NPTFR
-!     BOUNDARY NODES
-      NELBRX = NPTFR
 !
       IF(BALAYE) THEN
         NPERBA = INT((PERFIN-PERDEB)/PERPAS) + 1
@@ -152,11 +143,7 @@
 !
 !=======================================================================
 !
-      RESU   = .TRUE.
-      FROVAR = .FALSE.
-      PROLIN = .FALSE.
       SPHERI = .FALSE.
-      TRAC   = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
