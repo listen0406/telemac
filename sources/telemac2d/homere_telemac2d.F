@@ -53,34 +53,37 @@
      &        DUMMY,DUMMY,
      &        DUMMY,DUMMY,
      &        .TRUE.,IERR)
-      CALL CHECK_CALL(IERR, 'T2D_READ_CASE')
 !
 !-----------------------------------------------------------------------
 !
       CALL T2D_ALLOCATION(.FALSE.,IERR)
-      CALL CHECK_CALL(IERR, 'T2D_ALLOCATION')
 !
 !-----------------------------------------------------------------------
 !
-      CALL T2D_INIT(IERR)
-      CALL CHECK_CALL(IERR, 'T2D_INIT')
+      IF(ESTIME.NE.' ') THEN
 !
-!-----------------------------------------------------------------------
+        CALL HOMERE_ADJ_T2D()
 !
-      DO WHILE(.NOT.T2D_COMPUTATION_ENDED())
+      ELSE
+!
+        CALL T2D_INIT(IERR)
+!
+        DO WHILE(.NOT.T2D_COMPUTATION_ENDED())
+!
+          CALL T2D_STEP(IERR)
+!
+          CALL T2D_WRITE_RES(ierr)
+!
+        ENDDO
 
-        CALL T2D_STEP(IERR)
-        CALL CHECK_CALL(IERR, 'T2D_STEP')
+        IF(LISTIN) WRITE(LU,19)
+19      FORMAT(/,1X,'END OF TIME LOOP',////)
 
-        CALL T2D_WRITE_RES(ierr)
-        CALL CHECK_CALL(IERR, 'T2D_WRITE_RES')
-
-      ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
       CALL T2D_FINALIZE(.TRUE.,IERR)
-      CALL CHECK_CALL(IERR, 'T2D_FINALIZE')
 !
 !-----------------------------------------------------------------------
 !

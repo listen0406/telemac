@@ -50,6 +50,7 @@
       INTEGER IH,IU,IV
       INTEGER NLAGR,ILAGR,NPOINRES
       INTEGER NPLAN, X_ORIG, Y_ORIG
+      INTEGER IERR
 !
 !     TYPE REAL:
 !
@@ -295,7 +296,17 @@
      &14X,/////)
 !
       ADJO=.FALSE.
-      CALL TELEMAC2D(PASS= -1,ATDEP=0.D0,NITER=0,CODE='       ')
+
+      CALL T2D_INIT(IERR)
+      DO WHILE(.NOT.T2D_COMPUTATION_ENDED())
+
+        CALL T2D_STEP(IERR)
+
+        CALL T2D_WRITE_RES(ierr)
+
+      ENDDO
+      IF(LISTIN) WRITE(LU,19)
+19    FORMAT(/,1X,'END OF TIME LOOP',////)
 !
 !  /* TEMPORAL LOOP (COMPUTES THE COST FUNCTION) */
 !
@@ -483,8 +494,16 @@
 !       SERIES OF ADJOINT SYSTEMS
 !
         ADJO=.TRUE.
-        CALL TELEMAC2D(PASS= -1,ATDEP=0.D0,
-     &                 NITER=0,CODE='       ')
+        CALL T2D_INIT(IERR)
+        DO WHILE(LT.NE.NIT)
+
+          CALL T2D_STEP(IERR)
+
+          CALL T2D_WRITE_RES(ierr)
+
+        ENDDO
+        IF(LISTIN) WRITE(LU,20)
+20      FORMAT(/,1X,'END OF TIME LOOP',////)
 !
         IF(NZONE.GT.0) THEN
           DO I=1,NZONE

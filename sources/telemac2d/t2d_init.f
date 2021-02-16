@@ -14,6 +14,7 @@
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE t2d_init(IERR)
 !
+      use declarations_special
       use declarations_telemac
       use declarations_telemac2d
       use meteo_telemac
@@ -28,6 +29,8 @@
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_INIT
       USE INTERFACE_TOMAWAC, ONLY: WAC
+!     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
+      USE M_COUPLING_ESTEL3D, ONLY : INFILTRATION_INIT, DEPTH_FILL
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
       USE TEL4DEL, ONLY: TEL4DELWAQ
 
@@ -53,6 +56,7 @@
       DOUBLE PRECISION, PARAMETER :: RAD2DEG = 90.0D0/ACOS(0.0D0)
 !-----------------------------------------------------------------------
 !
+      WRITE(LU,*) 'INITIALIZING TELEMAC2D FOR ',NAMECODE
       IERR = 0
 !
 !-----------------------------------------------------------------------
@@ -1079,7 +1083,9 @@
 !
       IF(LISTIN) CALL ENTETE(1,AT,LT)
 !
-      IF(.NOT.ADJO) THEN
+!     NOTE THAT OUTPUTS ARE DONE WITHIN ESTEL3D IN COUPLED MODE)
+!
+      IF((.NOT.ADJO) .AND. (NAMECODE(1:7).NE.'ESTEL3D') ) THEN
 !
 ! CONTROL SECTIONS (0. IN PLACE OF DT)
 !
@@ -1416,19 +1422,28 @@
       ENDIF
 !
 !=======================================================================
+! INITIALISES INFILTRATION STRUCTURES FOR COUPLING WITH ESTEL3D
+!
+      CALL INFILTRATION_INIT(NPOIN,(NAMECODE(1:7).EQ.'ESTEL3D'))
 !
 !-----------------------------------------------------------------------
+!
+!     SAVES THE DEPTH CALCULATED BY TELEMAC2D FOR ESTEL3D
+!
+      IF(NAMECODE(1:7).EQ.'ESTEL3D') CALL DEPTH_FILL(H%R)
 !
 !     STORES DT FOR CASE WITH VARIABLE TIME-STEP
 !
       DTCAS = DT
 
-      if(tmax.eq.0.d0) then
-        if(duree.eq.0) then
-          tmax = at0 + dt*nit
-        else
-          tmax = at0 + duree
-        endif
-      endif
+      IF(TMAX.EQ.0.D0) THEN
+        IF(DUREE.EQ.0) THEN
+          TMAX = AT0 + DT*NIT
+        ELSE
+          TMAX = AT0 + DUREE
+        ENDIF
+      ENDIF
+
+      WRITE(LU,*) 'TELEMAC2D INITIALIZED'
 !
       END SUBROUTINE t2d_init
