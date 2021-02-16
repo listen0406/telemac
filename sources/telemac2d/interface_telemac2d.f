@@ -3096,36 +3096,36 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE t2d_allocation(USE_REAL_NAME,IERR)
-        implicit none
+        SUBROUTINE T2D_ALLOCATION(USE_REAL_NAME,IERR)
+        IMPLICIT NONE
         LOGICAL, INTENT(IN) :: USE_REAL_NAME
         INTEGER,            INTENT(OUT) :: IERR
-        end subroutine
+        END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-      SUBROUTINE t2d_finalize(FINISH,IERR)
-        implicit none
+      SUBROUTINE T2D_FINALIZE(FINISH,IERR)
+        IMPLICIT NONE
         LOGICAL,            INTENT(IN) :: FINISH
         INTEGER,            INTENT(OUT) :: IERR
-      END SUBROUTINE t2d_finalize
+      END SUBROUTINE T2D_FINALIZE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-      SUBROUTINE t2d_init(IERR)
-        implicit none
+      SUBROUTINE T2D_INIT(IERR)
+        IMPLICIT NONE
         INTEGER,            INTENT(OUT) :: IERR
-      END SUBROUTINE t2d_init
+      END SUBROUTINE T2D_INIT
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
-      interface
-      SUBROUTINE t2d_READ_CASE
+      INTERFACE
+      SUBROUTINE T2D_READ_CASE
      & (T2D_CAS, T2D_DICO,
      &  GAI_CAS, GAI_DICO,
      &  ICE_CAS, ICE_DICO,
@@ -3133,7 +3133,7 @@
      &  WAC_CAS, WAC_DICO,
      &  WAQ_CAS, WAQ_DICO,
      &  INIT, IERR)
-        implicit none
+        IMPLICIT NONE
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
         CHARACTER(LEN=250), INTENT(IN) :: T2D_CAS
@@ -3148,34 +3148,34 @@
         CHARACTER(LEN=250), INTENT(IN) :: WAC_DICO
         CHARACTER(LEN=250), INTENT(IN) :: WAQ_CAS
         CHARACTER(LEN=250), INTENT(IN) :: WAQ_DICO
-      END SUBROUTINE t2d_read_case
-      end interface
+      END SUBROUTINE T2D_READ_CASE
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
-      interface
-      SUBROUTINE t2d_step(IERR)
-        implicit none
+      INTERFACE
+      SUBROUTINE T2D_STEP(IERR)
+        IMPLICIT NONE
         INTEGER,            INTENT(OUT) :: IERR
-      END SUBROUTINE t2d_step
-      end interface
+      END SUBROUTINE T2D_STEP
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
-      interface
-      SUBROUTINE t2d_write_res(IERR)
-        implicit none
+      INTERFACE
+      SUBROUTINE T2D_WRITE_RES(IERR)
+        IMPLICIT NONE
         INTEGER,            INTENT(OUT) :: IERR
-      END SUBROUTINE t2d_write_res
-      end interface
+      END SUBROUTINE T2D_WRITE_RES
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
-      interface
-      LOGICAL function t2d_computation_ended()
-        implicit none
-      end function
-      end interface
+      INTERFACE
+      LOGICAL FUNCTION T2D_COMPUTATION_ENDED()
+        IMPLICIT NONE
+      END FUNCTION
+      END INTERFACE
 !
 !-----------------------------------------------------------------------
 !

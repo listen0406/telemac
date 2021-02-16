@@ -246,10 +246,10 @@
 !
       NOM_DIC=REPEAT(' ',PATH_LEN)
       NOM_CAS=REPEAT(' ',PATH_LEN)
-      IF(LEN_working_path.GT.0) THEN
+      IF(LEN_WORKING_PATH.GT.0) THEN
 !
-        NOM_DIC=working_path(1:LEN_working_path)//'T3DDICO'
-        NOM_CAS=working_path(1:LEN_working_path)//'T3DCAS'
+        NOM_DIC=WORKING_PATH(1:LEN_WORKING_PATH)//'T3DDICO'
+        NOM_CAS=WORKING_PATH(1:LEN_WORKING_PATH)//'T3DCAS'
 !
       ELSE
 !
@@ -544,7 +544,7 @@
 #if defined HAVE_AED2
 !     READING OF THE AED2 STEERING FILE
           CALL GET_FREE_ID(I)
-          CALL INIT_AED2_MODELS(I,working_path,NWQVARS,NWQBEN,NWQDIAGS)
+          CALL INIT_AED2_MODELS(I,WORKING_PATH,NWQVARS,NWQBEN,NWQDIAGS)
 #else
           WRITE(LU,*) 'ERROR: AED2 LIBRARY NOT COMPILED'
           CALL PLANTE(1)

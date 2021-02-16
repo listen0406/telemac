@@ -72,7 +72,7 @@
 !
           CALL T2D_STEP(IERR)
 !
-          CALL T2D_WRITE_RES(ierr)
+          CALL T2D_WRITE_RES(IERR)
 !
         ENDDO
 

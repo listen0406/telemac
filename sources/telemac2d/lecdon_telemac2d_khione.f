@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC2D_KHIONE
 !                   **********************************
 !
-     &(ice_cas,ice_dico)
+     &(ICE_CAS,ICE_DICO)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -26,8 +26,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     API
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ice_cas
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ice_dico
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: ICE_DICO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -69,10 +69,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(LEN_working_path.GT.0) THEN
+      IF(LEN_WORKING_PATH.GT.0) THEN
 !
-        NOM_DIC=working_path(1:LEN_working_path)//'ICEDICO'
-        NOM_CAS=working_path(1:LEN_working_path)//'ICECAS'
+        NOM_DIC=WORKING_PATH(1:LEN_WORKING_PATH)//'ICEDICO'
+        NOM_CAS=WORKING_PATH(1:LEN_WORKING_PATH)//'ICECAS'
 !
       ELSE
 !
@@ -80,10 +80,10 @@
         NOM_CAS='ICECAS'
 !
       ENDIF
-      IF((ice_cas(1:1).NE.' ').AND.(ice_dico(1:1).NE.' ')) THEN
+      IF((ICE_CAS(1:1).NE.' ').AND.(ICE_DICO(1:1).NE.' ')) THEN
         WRITE(LU,*) 'FIXED DICO AND STEERING FILE PRESENT'
-        NOM_DIC=ice_dico
-        NOM_CAS=ice_cas
+        NOM_DIC=ICE_DICO
+        NOM_CAS=ICE_CAS
         WRITE(LU,*) 'NOM_DIC',NOM_DIC
         WRITE(LU,*) 'NOM_CAS',NOM_CAS
       ENDIF

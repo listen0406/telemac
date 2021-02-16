@@ -12,14 +12,14 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE t2d_init(IERR)
+      SUBROUTINE T2D_INIT(IERR)
 !
-      use declarations_special
-      use declarations_telemac
-      use declarations_telemac2d
-      use meteo_telemac
+      USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC
       USE COUPLE_MOD
-      use interface_telemac2d, dummy => t2d_init
+      USE INTERFACE_TELEMAC2D, DUMMY => T2D_INIT
       USE FRICTION_DEF
 !     OIL SPILL MODEL
       USE OILSPILL
@@ -34,7 +34,7 @@
       USE INITIAL_DROGUES, ONLY : NDRG_CLSS
       USE TEL4DEL, ONLY: TEL4DELWAQ
 
-      implicit none
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1229,7 +1229,7 @@
         CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &              1.D0,HPROP,S,S,U,V,S,
      &              MESH,.TRUE.,MASK%ADR(8)%P)
-        CALL BILAN(MESH,H,T1,AT,DT,LT,nit,ENTET,
+        CALL BILAN(MESH,H,T1,AT,DT,LT,NIT,ENTET,
      &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
      &             MESH%NPTFR,FLBOR,
      &             FLUX_BOUNDARIES,NUMLIQ%I,NFRLIQ,GAMMA)
@@ -1241,7 +1241,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT'
             DO ITRAC=1,NTRAC
             MASSOU(ITRAC) = 0.D0
-            CALL BILANT(H,T2,T3,DT,LT,nit,LISTIN,
+            CALL BILANT(H,T2,T3,DT,LT,NIT,LISTIN,
      &                  T%ADR(ITRAC)%P,
      &                  AGGLOT,MASSOU(ITRAC),MASTR0(ITRAC),
      &                  MASTR2(ITRAC),MASTEN(ITRAC),
@@ -1258,7 +1258,7 @@
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BILANT1'
             DO ITRAC=1,NTRAC
             CALL BILANT1(H,UCONV,VCONV,HPROP,T3,T4,T5,T6,
-     &                   LT,nit,ENTET,MASKTR,
+     &                   LT,NIT,ENTET,MASKTR,
      &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
      &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
      &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
@@ -1446,4 +1446,4 @@
 
       WRITE(LU,*) 'TELEMAC2D INITIALIZED'
 !
-      END SUBROUTINE t2d_init
+      END SUBROUTINE T2D_INIT

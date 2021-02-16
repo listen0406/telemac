@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TELEMAC2D_GAIA
 !                   *********************************
 !
-     &(gai_cas,gai_dico,LOCAL_NSUSP_TEL)
+     &(GAI_CAS,GAI_DICO,LOCAL_NSUSP_TEL)
 !
 !***********************************************************************
 ! TELEMAC-2D
@@ -28,8 +28,8 @@
 !
       INTEGER, INTENT(INOUT)            :: LOCAL_NSUSP_TEL
 !     API
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: gai_cas
-      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: gai_dico
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_CAS
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: GAI_DICO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -77,10 +77,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(LEN_working_path.GT.0) THEN
+      IF(LEN_WORKING_PATH.GT.0) THEN
 !
-        NOM_DIC=working_path(1:LEN_working_path)//'GAIDICO'
-        NOM_CAS=working_path(1:LEN_working_path)//'GAICAS'
+        NOM_DIC=WORKING_PATH(1:LEN_WORKING_PATH)//'GAIDICO'
+        NOM_CAS=WORKING_PATH(1:LEN_WORKING_PATH)//'GAICAS'
 !
       ELSE
 !
@@ -88,10 +88,10 @@
         NOM_CAS='GAICAS'
 !
       ENDIF
-      IF((gai_cas(1:1).NE.' ').AND.(gai_dico(1:1).NE.' ')) THEN
+      IF((GAI_CAS(1:1).NE.' ').AND.(GAI_DICO(1:1).NE.' ')) THEN
         WRITE(LU,*) 'FIXED DICO AND STEERING FILE PRESENT'
-        NOM_DIC=gai_dico
-        NOM_CAS=gai_cas
+        NOM_DIC=GAI_DICO
+        NOM_CAS=GAI_CAS
         WRITE(LU,*) 'NOM_DIC',NOM_DIC
         WRITE(LU,*) 'NOM_CAS',NOM_CAS
       ENDIF

@@ -12,23 +12,23 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE t2d_allocation(USE_REAL_NAME, IERR)
+      SUBROUTINE T2D_ALLOCATION(USE_REAL_NAME, IERR)
 
-        use bief
-        use interface_telemac2d, dummy => t2d_allocation
-        use declarations_telemac2d
-        use declarations_telemac, only : coupling
-        use declarations_special
+        USE BIEF
+        USE INTERFACE_TELEMAC2D, DUMMY => T2D_ALLOCATION
+        USE DECLARATIONS_TELEMAC2D
+        USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+        USE DECLARATIONS_SPECIAL
         USE DECLARATIONS_WAQTEL,  ONLY : WAQ_FILES,MAXLU_WAQ
         USE DECLARATIONS_KHIONE,  ONLY : ICE_FILES,MAXLU_ICE
         USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
         USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
         USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC,
      &    WACGEO, MESH_TOM=>MESH, COUROU_TEL, VENT_TEL, COPSIS_TEL
-        USE INTERFACE_WAQTEL, only: point_waqtel
+        USE INTERFACE_WAQTEL, ONLY: POINT_WAQTEL
         USE COUPLE_MOD
 
-        implicit none
+        IMPLICIT NONE
 !
         LOGICAL, INTENT(IN) :: USE_REAL_NAME
         INTEGER,            INTENT(OUT) :: IERR
@@ -37,9 +37,9 @@
 !
 !       OPENS THE FILES FOR TELEMAC2D
 !
-        CALL BIEF_OPEN_FILES(code_TELEMAC2D,T2D_FILES,
+        CALL BIEF_OPEN_FILES(CODE_TELEMAC2D,T2D_FILES,
      &                       MAXLU_T2D,
-     &                       working_path,len_working_path,
+     &                       WORKING_PATH,LEN_WORKING_PATH,
      &                       1,USE_REAL_NAME)
 !
 !-----------------------------------------------------------------------
@@ -53,8 +53,8 @@
         ! SISYPHE Coupling
         IF(INCLUS(COUPLING,'SISYPHE')) THEN
 !
-          CALL BIEF_OPEN_FILES(CODE_sisyphe,SIS_FILES,MAXLU_SIS,
-     &                         working_path,len_working_path,
+          CALL BIEF_OPEN_FILES(CODE_SISYPHE,SIS_FILES,MAXLU_SIS,
+     &                         WORKING_PATH,LEN_WORKING_PATH,
      &                         2,USE_REAL_NAME)
 !
 !         RESETS TELEMAC2D CONFIGURATION
@@ -70,7 +70,7 @@
         IF(INCLUS(COUPLING,'GAIA')) THEN
 !
           CALL BIEF_OPEN_FILES(CODE_GAIA,GAI_FILES,MAXLU_GAI,
-     &                         working_path,len_working_path,
+     &                         WORKING_PATH,LEN_WORKING_PATH,
      &                         2,USE_REAL_NAME)
 !
 !         RESETS TELEMAC2D CONFIGURATION
@@ -86,7 +86,7 @@
         ! TOMAWAC Coupling
         IF(INCLUS(COUPLING,'TOMAWAC')) THEN
           CALL BIEF_OPEN_FILES(CODE_TOMAWAC,WAC_FILES,MAXLU_WAC,
-     &                         working_path,len_working_path,
+     &                         WORKING_PATH,LEN_WORKING_PATH,
      &                         3,USE_REAL_NAME)
 !
 !         RESETS TELEMAC2D CONFIGURATION
@@ -121,7 +121,7 @@
         IF(INCLUS(COUPLING,'WAQTEL')) THEN
 !
           CALL BIEF_OPEN_FILES(CODE_WAQTEL,WAQ_FILES,MAXLU_WAQ,
-     &                         working_path,len_working_path,
+     &                         WORKING_PATH,LEN_WORKING_PATH,
      &                         4,USE_REAL_NAME)
 !
 !         RESETS TELEMAC2D CONFIGURATION
@@ -137,7 +137,7 @@
         IF(INCLUS(COUPLING,'KHIONE')) THEN
 !
           CALL BIEF_OPEN_FILES(CODE_KHIONE,ICE_FILES,MAXLU_ICE,
-     &                         working_path,len_working_path,
+     &                         WORKING_PATH,LEN_WORKING_PATH,
      &                         5,USE_REAL_NAME)
 !
 !         RESETS TELEMAC2D CONFIGURATION
@@ -151,4 +151,4 @@
         ENDIF
 !
 !
-      END SUBROUTINE t2d_allocation
+      END SUBROUTINE T2D_ALLOCATION

@@ -271,10 +271,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(len_working_path.GT.0) THEN
+      IF(LEN_WORKING_PATH.GT.0) THEN
 !
-        NOM_DIC=working_path(1:len_working_path)//'T2DDICO'
-        NOM_CAS=working_path(1:len_working_path)//'T2DCAS'
+        NOM_DIC=WORKING_PATH(1:LEN_WORKING_PATH)//'T2DDICO'
+        NOM_CAS=WORKING_PATH(1:LEN_WORKING_PATH)//'T2DCAS'
 !
       ELSE
 !
@@ -282,9 +282,9 @@
         NOM_CAS='T2DCAS'
 !
       ENDIF
-      IF((t2d_cas(1:1).NE.' ').AND.(t2d_dico(1:1).NE.' ')) THEN
-        NOM_DIC=t2d_dico
-        NOM_CAS=t2d_cas
+      IF((T2D_CAS(1:1).NE.' ').AND.(T2D_DICO(1:1).NE.' ')) THEN
+        NOM_DIC=T2D_DICO
+        NOM_CAS=T2D_CAS
       ENDIF
 
 !
@@ -741,13 +741,13 @@
 !
 !     ADD TRACER CONTRIBUTION FOR ICE PROCESSES
       IF( INCLUS(COUPLING,'KHIONE') )THEN
-        CALL LECDON_TELEMAC2D_KHIONE(ice_cas,ice_dico)
+        CALL LECDON_TELEMAC2D_KHIONE(ICE_CAS,ICE_DICO)
       ENDIF
 !
       IND_SED = 0
       LOCAL_NSUSP_TEL=0
       IF( INCLUS(COUPLING,'GAIA') ) THEN
-        CALL LECDON_TELEMAC2D_GAIA(gai_cas,gai_dico,LOCAL_NSUSP_TEL)
+        CALL LECDON_TELEMAC2D_GAIA(GAI_CAS,GAI_DICO,LOCAL_NSUSP_TEL)
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-2D

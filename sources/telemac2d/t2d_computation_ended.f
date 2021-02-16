@@ -14,13 +14,12 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      LOGICAL function t2d_computation_ended()
-        use declarations_telemac2d
-        implicit none
+      LOGICAL FUNCTION T2D_COMPUTATION_ENDED()
+        USE DECLARATIONS_TELEMAC2D
+        IMPLICIT NONE
 
         ! check ig we reached last time step (NIT) of last time (TMAX)
-        t2d_computation_ended = LT.GE.NIT .OR. AT.GT.TMAX .OR.
+        T2D_COMPUTATION_ENDED = LT.GE.NIT .OR. AT.GT.TMAX .OR.
      &                      ((TMAX-AT)/TMAX).LT.1E-14
 
-      end function
-
+      END FUNCTION

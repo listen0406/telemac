@@ -20,11 +20,11 @@
       SUBROUTINE T2D_SET_CONFIG(U_LU, U_LNG, U_COMM,
      &                                U_STD_OUTPUT, IERR)
 
-        use declarations_special
-        use declarations_telemac
-        use declarations_parallel, only: comm
+        USE DECLARATIONS_SPECIAL
+        USE DECLARATIONS_TELEMAC
+        USE DECLARATIONS_PARALLEL, ONLY: COMM
 
-        implicit none
+        IMPLICIT NONE
 
         INTEGER,             INTENT(IN) :: U_LU, U_LNG, U_COMM
         LOGICAL,             INTENT(IN) :: U_STD_OUTPUT

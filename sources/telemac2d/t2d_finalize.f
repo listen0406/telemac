@@ -27,7 +27,7 @@
         USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
         USE COUPLE_MOD
 
-        implicit none
+        IMPLICIT NONE
 
         LOGICAL,            INTENT(IN) :: FINISH
         INTEGER,            INTENT(OUT) :: IERR
@@ -79,8 +79,8 @@
 !
 !       TIME OF END OF COMPUTATION
 !
-        CALL DATE_AND_TIME(VALUES=end_time)
-        CALL ELAPSE(start_time,end_time)
+        CALL DATE_AND_TIME(VALUES=END_TIME)
+        CALL ELAPSE(START_TIME,END_TIME)
 
         ! Closing log files
         IF(IPID.NE.0) THEN
@@ -89,4 +89,4 @@
           IF(.NOT.STD_OUTPUT) CLOSE(LU)
         ENDIF
 !
-      END SUBROUTINE t2d_finalize
+      END SUBROUTINE T2D_FINALIZE

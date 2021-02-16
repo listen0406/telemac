@@ -14,7 +14,7 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE t2d_READ_CASE(
+      SUBROUTINE T2D_READ_CASE(
      &  T2D_CAS, T2D_DICO,
      &  GAI_CAS, GAI_DICO,
      &  ICE_CAS, ICE_DICO,
@@ -23,17 +23,17 @@
      &  WAQ_CAS, WAQ_DICO,
      &  INIT, IERR)
 
-        use declarations_special
-        use interface_telemac2d, dummy_sub=> t2d_read_case
-        use declarations_telemac, only : coupling
-        use bief
-        USE INTERFACE_GAIA, only: lecdon_gaia
-        USE INTERFACE_sisyphe, only: lecdon_sisyphe
-        USE INTERFACE_waqtel, only: lecdon_waqtel
-        USE INTERFACE_khione, only: lecdon_khione
-        use couple_mod
+        USE DECLARATIONS_SPECIAL
+        USE INTERFACE_TELEMAC2D, DUMMY_SUB=> T2D_READ_CASE
+        USE DECLARATIONS_TELEMAC, ONLY : COUPLING
+        USE BIEF
+        USE INTERFACE_GAIA, ONLY: LECDON_GAIA
+        USE INTERFACE_SISYPHE, ONLY: LECDON_SISYPHE
+        USE INTERFACE_WAQTEL, ONLY: LECDON_WAQTEL
+        USE INTERFACE_KHIONE, ONLY: LECDON_KHIONE
+        USE COUPLE_MOD
 
-        implicit none
+        IMPLICIT NONE
 !
         LOGICAL,            INTENT(IN) :: INIT
         INTEGER,            INTENT(OUT) :: IERR
@@ -60,11 +60,11 @@
 !
 !       INITIAL TIME FOR COMPUTATION DURATION
 !
-        CALL DATE_AND_TIME(VALUES=start_time)
+        CALL DATE_AND_TIME(VALUES=START_TIME)
 !
 !       Initating bief
 !
-        CALL BIEF_INIT(working_path,len_working_path,INIT)
+        CALL BIEF_INIT(WORKING_PATH,LEN_WORKING_PATH,INIT)
 !
 !       PRINTS BANNER TO LISTING
 !
@@ -74,8 +74,8 @@
 !
 !       READS THE STEERING FILE
         CALL LECDON_TELEMAC2D(T2D_CAS,T2D_DICO,
-     &                        gai_cas,gai_dico,
-     &                        ice_cas,ice_dico)
+     &                        GAI_CAS,GAI_DICO,
+     &                        ICE_CAS,ICE_DICO)
 !
 !-----------------------------------------------------------------------
 !
@@ -119,4 +119,4 @@
           CALL LECDON_KHIONE(ICE_CAS,ICE_DICO)
         ENDIF
 !
-      END SUBROUTINE t2d_read_case
+      END SUBROUTINE T2D_READ_CASE

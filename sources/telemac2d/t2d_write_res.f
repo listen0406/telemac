@@ -12,17 +12,17 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE t2d_write_res(IERR)
+      SUBROUTINE T2D_WRITE_RES(IERR)
 !
-      use bief
-      use interface_telemac2d, dummy => t2d_write_res
-      use declarations_telemac2d
-      use declarations_telemac, only: coupling
-      use algae_transp
-      use gracestop
+      USE BIEF
+      USE INTERFACE_TELEMAC2D, DUMMY => T2D_WRITE_RES
+      USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_TELEMAC, ONLY: COUPLING
+      USE ALGAE_TRANSP
+      USE GRACESTOP
       USE TEL4DEL, ONLY: TEL4DELWAQ
 
-      implicit none
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -197,4 +197,4 @@
 !-----------------------------------------------------------------------
 !
 !
-      END SUBROUTINE t2d_write_res
+      END SUBROUTINE T2D_WRITE_RES

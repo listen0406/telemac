@@ -61,10 +61,10 @@
 
       ! Main program information
       ! Computation time
-      integer :: start_time(8), end_time(8)
+      INTEGER :: START_TIME(8), END_TIME(8)
       ! Path to the working directory
-      CHARACTER(LEN=MAXLENTMPDIR) :: working_PATH
-      integer :: len_working_path
+      CHARACTER(LEN=MAXLENTMPDIR) :: WORKING_PATH
+      INTEGER :: LEN_WORKING_PATH
 
       ! Names of the modules
       CHARACTER(LEN=24), PARAMETER ::

@@ -12,11 +12,11 @@
       !PARAM IERR      [OUT]    0 IF SUBROUTINE SUCCESSFULL,
       !+                        ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      SUBROUTINE t2d_step(IERR)
+      SUBROUTINE T2D_STEP(IERR)
 !
-      use declarations_telemac
-      use declarations_telemac2d
-      use interface_telemac2d, dummy => t2d_step
+      USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_TELEMAC2D, DUMMY => T2D_STEP
       USE COUPLE_MOD
       USE FRICTION_DEF
       USE GRACESTOP
@@ -38,8 +38,7 @@
 !     DELWAQ
       USE TEL4DEL, ONLY: TEL4DELWAQ
 
-      implicit none
-
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
       INTEGER,            INTENT(OUT) :: IERR
@@ -1428,5 +1427,4 @@
 !
       ENDIF
 
-
-      END SUBROUTINE t2d_step
+      END SUBROUTINE T2D_STEP

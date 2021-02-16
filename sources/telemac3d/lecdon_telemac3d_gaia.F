@@ -77,10 +77,10 @@
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(LEN_working_path.GT.0) THEN
+      IF(LEN_WORKING_PATH.GT.0) THEN
 !
-        NOM_DIC=working_path(1:LEN_working_path)//'GAIDICO'
-        NOM_CAS=working_path(1:LEN_working_path)//'GAICAS'
+        NOM_DIC=WORKING_PATH(1:LEN_WORKING_PATH)//'GAIDICO'
+        NOM_CAS=WORKING_PATH(1:LEN_WORKING_PATH)//'GAICAS'
 !
       ELSE
 !

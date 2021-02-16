@@ -77,7 +77,7 @@
 !
 ! INITIALISES FILES (ESPECIALLY IMPORTANT FOR A PARALLEL MACHINE)
 !
-      CALL BIEF_INIT(working_path,len_working_path,.TRUE.)
+      CALL BIEF_INIT(WORKING_PATH,LEN_WORKING_PATH,.TRUE.)
 !
 ! WRITES A BANNER TO THE LISTING
 !
@@ -92,7 +92,7 @@
 ! OPENS THE FILES
 !
       CALL BIEF_OPEN_FILES(CODE1,T3D_FILES,MAXLU_T3D,
-     &                     working_path,len_working_path,
+     &                     WORKING_PATH,LEN_WORKING_PATH,
      &                     1,.FALSE.)
 !
 !-----------------------------------------------------------------------
@@ -115,7 +115,7 @@
      &                      DUMMY,DUMMY)
 !
         CALL BIEF_OPEN_FILES(CODE2,SIS_FILES,MAXLU_SIS,
-     &                       working_path,len_working_path,
+     &                       WORKING_PATH,LEN_WORKING_PATH,
      &                       2,.FALSE.)
 !
 !       RESETS TELEMAC3D CONFIGURATION
@@ -141,7 +141,7 @@
      &                   DUMMY,DUMMY)
 !
         CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,
-     &                       working_path,len_working_path,
+     &                       WORKING_PATH,LEN_WORKING_PATH,
      &                       2,.FALSE.)
 !
 !       RESETS TELEMAC3D CONFIGURATION
@@ -165,7 +165,7 @@
         CALL T3D_WAC_CPL_UPDATE(NIT)
         CALL LECDON_TOMAWAC(DUMMY,DUMMY)
         CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,
-     &                       working_path,len_working_path,
+     &                       WORKING_PATH,LEN_WORKING_PATH,
      &                       3,.FALSE.)
 !
 !     RESETS TELEMAC3D CONFIGURATION
@@ -188,7 +188,7 @@
 !
       CALL LECDON_WAQTEL(DUMMY,DUMMY)
       CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,
-     &                     working_path,len_working_path,
+     &                     WORKING_PATH,LEN_WORKING_PATH,
      &                     4,.FALSE.)
 !
 !     NAMETRAC IS NOW CALLED IN LECDON_TELEMAC3D
