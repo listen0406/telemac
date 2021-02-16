@@ -184,7 +184,7 @@ class VnvStudy(AbstractVnvStudy):
                 cmap_name='coolwarm',
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$t_itot$ (mm)')
+                cbar_label='$t_{itot}$ (mm)')
 
             # Plotting ice cover type
             vnv_plot2d(\

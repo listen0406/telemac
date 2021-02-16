@@ -216,13 +216,14 @@ Based on past ice modelling studies (for instance the freeze up of the upper St.
 Once the conditions are met for the formation of border ice, the surface concentration of the border ice cover is set to $C_i =1$. Additionally, the evolution of the ice cover thickness is governed by the following equation:
 
 \begin{equation}
-  \frac{\partial t_i}{\partial t} = S_{\phi},
+  \frac{\partial t_i}{\partial t} = S_{\phi} + \sum_{k=1}^{N_c} S_{MI}^k,
 \end{equation}
 in which
 \begin{itemize}
 \item $t_i$ (m) is the ice cover thickness,
 \item $\nu_i$ is the ice cover diffusivity,
 \item $S_{\phi}$ is the ice cover thermal expansion source term defined in section \ref{section:thermal_growth_icover}.
+\item $S_{MI}^k$ are the mass exchanges with suspended frazil ice defined in section \ref{section:mass_exchanges}
 \end{itemize}
 
 %~\newline

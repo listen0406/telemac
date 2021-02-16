@@ -54,9 +54,9 @@
 !
       INTEGER                     :: I,IT,IL,ITP
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
-      DOUBLE PRECISION            :: SRCTI_M,SRCCI_M
-      DOUBLE PRECISION            :: SRCTI_P,SRCCI_P
-      DOUBLE PRECISION            :: SRCTI,SRCCI,SRCTI_TMP
+      DOUBLE PRECISION            :: SRCCI_P,SRCCI_M,SRCCI
+      DOUBLE PRECISION            :: SRCTI_P,SRCTI_M,SRCTI
+      DOUBLE PRECISION            :: SRCTI_TMP,SRCTI_BDI
       DOUBLE PRECISION            :: CIDIFF,TIDIFF
 !
       INTRINSIC MAX
@@ -74,7 +74,9 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
-! ~~>       INIT DYN. ICE COVER SOURCES
+! ~~>       INIT ICE COVER SOURCES
+            SRCTI_TMP = 0.D0
+            SRCTI_BDI = 0.D0
             IF(DYN_ICOVER) THEN
               SRCCI_M = 0.D0
               SRCTI_M = 0.D0
@@ -86,12 +88,20 @@
 ! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
 !           THE ICE COVER I.E. DEPOSITION AND EROSION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF((DYN_ICOVER).AND.(IPREC.GT.0)) THEN
-              IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
-     &           (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
-                SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
+            IF(IPREC.GT.0)THEN
+!             DYNAMIC ICE LAYER
+              IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
+                IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
+     &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+                  SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
+                ELSE
+                  SRCTI_M = -SUM_SRCP%R(I)
+                ENDIF
+!             STATIC ICE LAYER (BORDER ICE)
               ELSE
-                SRCTI_M = -SUM_SRCP%R(I)
+                IF(ICETYPE%I(I).GT.1) THEN
+                  SRCTI_BDI = -SUM_SRCP%R(I)
+                ENDIF
               ENDIF
             ENDIF
 !
@@ -116,12 +126,13 @@
 !             STATIC ICE LAYER (BORDER ICE)
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
-                  IF( SRCTI_TMP.LE.(-1.D0*THIFEMS%R(I)) ) THEN
+                  SRCTI_BDI = SRCTI_BDI + SRCTI_TMP
+                  IF( SRCTI_BDI.LE.(-1.D0*THIFEMS%R(I)) ) THEN
 !                   COMPLETE MELTDOWN OF STATIC ICE COVER
                     THIFEMS%R(I) = 0.D0
                   ELSE
 !                   STANDARD THERMAL EXPANSION OR MELTING
-                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI_TMP*DT
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI_BDI*DT
                   ENDIF
                 ENDIF
               ENDIF
