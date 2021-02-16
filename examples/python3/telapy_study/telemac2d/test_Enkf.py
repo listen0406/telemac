@@ -103,23 +103,32 @@ def one_win(curr_win=0):
 
     # Assim windows length
     if configuration == 'Garonne_1981_flood':
-        win_assim_length = 43200.
+        win_assim_length = 12 * 3600.
     if configuration == 'Channel':
-        win_assim_length = 7200.
+        win_assim_length = 2 * 3600.
+
+    # Assim windows shift
+    if configuration == 'Garonne_1981_flood':
+        win_assim_shift = 6 * 3600
+    if configuration == 'Channel':
+        win_assim_shift = win_assim_length
 
     # Spinup length for state/params balance (no assimilation during spinup)
     if configuration == 'Garonne_1981_flood':
-        win_spinup_length = 10800.
+        win_spinup_length = 3* 3600
     if configuration == 'Channel':
-        win_spinup_length = 1800.
+        win_spinup_length = 0.5 * 3600.
 
     # Total window length
     win_length = win_spinup_length + win_assim_length
 
     # Time references for cycling
     ini_win = curr_win == 0
-    base_date = base_ref_date + datetime.timedelta(seconds=curr_win*win_assim_length)
+    win_assim_shift = min(win_assim_shift, win_assim_length)
+    base_date = base_ref_date + datetime.timedelta(seconds=curr_win*win_assim_shift)
     base_time = (base_date - exp_ref_date).total_seconds()
+    analysis_date = base_date + datetime.timedelta(seconds=win_assim_shift)
+    analysis_time = (analysis_date - exp_ref_date).total_seconds()
     restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
     restart_time = (restart_date - exp_ref_date).total_seconds()
 
@@ -257,7 +266,7 @@ def one_win(curr_win=0):
         tstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
     tstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
     if not ini_win:
-        prevtstamp = (base_date-datetime.timedelta(seconds=win_assim_length)).isoformat()
+        prevtstamp = (base_date-datetime.timedelta(seconds=win_assim_shift)).isoformat()
         if win_spinup_length > 0:
             prevtstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
         prevtstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
@@ -561,17 +570,23 @@ def one_win(curr_win=0):
                                 'first member': ens_first,
                                 'run length': win_length,
                                 'slf freq': out_freq_ana,
-                                'slf timelist': [win_assim_length]},
+                                'slf timelist': [win_assim_shift]},
                                xa,
                                pert_mapper,
                                fields,
                                obs)
             if study.master:
                 print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
+                for v in study.Hx.vars:
+                    for t in study.Hx.times_list(v):
+                        if t >= base_time and t <= analysis_time:
+                            study.Hx[v][t]['flag'] = ['analysis']*len(study.Hx[v][t]['flag'])
+                        
                 ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
                 study.Hx.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
                 study.Hx.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
+                print("Completed Analysis Run for window {}".format(curr_win),flush=True)
                 ens_obs = study.Hx
         else:
             ana_param = []
@@ -582,15 +597,20 @@ def one_win(curr_win=0):
                               'results dir': resdir,
                               'run length': win_length,
                               'slf freq': out_freq_ana,
-                              'slf timelist': [win_assim_length]},
+                              'slf timelist': [win_assim_shift]},
                              ana_param,
                              pert_mapper,
                              fields,
                              obs)
             if study.master:
+                for v in study.Hx.vars:
+                    for t in study.Hx.times_list(v):
+                        if t >= base_time and t <= analysis_time:
+                            study.Hx[v][t]['flag'] = ['analysis']*len(study.Hx[v][t]['flag'])
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
                 study.Hx.save(os.path.join(resdir,'analysis_obs.pkl'))
                 study.Hx.export(os.path.join(resdir,'analysis_obs.geojson'))
+                print("Completed Analysis Run for window {}".format(curr_win),flush=True)
 
 ##############################################
 
