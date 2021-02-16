@@ -29,7 +29,7 @@
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,IND_T,ICETYPE,
      &                ICELOC,ICETYPEP,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
      &                TMELT,IND_DCI,IND_DTI,PRE_MIN,DYN_ICOVER,HWI,
-     &                SUM_SRCP
+     &                SUM_SRCP,IPREC
       USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
@@ -56,6 +56,7 @@
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: SRCTI_M,SRCCI_M
       DOUBLE PRECISION            :: SRCTI_P,SRCCI_P
+      DOUBLE PRECISION            :: SRCTI,SRCCI,SRCTI_TMP
       DOUBLE PRECISION            :: CIDIFF,TIDIFF
 !
       INTRINSIC MAX
@@ -73,82 +74,57 @@
 ! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
+! ~~>       INIT DYN. ICE COVER SOURCES
+            IF(DYN_ICOVER) THEN
+              SRCCI_M = 0.D0
+              SRCTI_M = 0.D0
+              SRCCI_P = 0.D0
+              SRCTI_P = 0.D0
+            ENDIF
+!
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
 !           THE ICE COVER I.E. DEPOSITION AND EROSION
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            IF(DYN_ICOVER) THEN
-!             SURFACE FRACTION LOWER THAN MAXIMUM
-!             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
-              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
-!
-!               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
-!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
-                IF(TN%ADR(IND_DCI)%P%R(I) -
-     &             DT*SUM_SRCP%R(I)/PRE_MIN.GT.1.D0) THEN
-                  CIDIFF = 1.D0 - TN%ADR(IND_DCI)%P%R(I)
-                  SRCTI_M = PRE_MIN*(-SUM_SRCP%R(I)/PRE_MIN - CIDIFF/DT)
-                  SRCCI_M = CIDIFF/DT
-!               IF SOURCE GIVES SURFACE FRACTION LOWER THAN 1
-!               > UPDATE OF SURFACE FRACTION AT MINIMAL THICKNESS
-                ELSE
-                  SRCTI_M = MAX(PRE_MIN-TN%ADR(IND_DTI)%P%R(I),
-     &                          0.D0)/DT
-                  SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
-                ENDIF
-!
-!             SURFACE FRACTION AT MAXIMUM
-!             > SOURCE ON SURFACE THICKNESS
+            IF((DYN_ICOVER).AND.(IPREC.GT.0)) THEN
+              IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
+     &           (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+                SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
               ELSE
-!               IF SOURCE GIVES LOWER THICKNESS THAN PRE_MIN
-!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
-                IF(TN%ADR(IND_DTI)%P%R(I) -
-     &             DT*SUM_SRCP%R(I).LT.PRE_MIN) THEN
-                  TIDIFF = PRE_MIN - TN%ADR(IND_DTI)%P%R(I)
-                  SRCTI_M = TIDIFF/DT
-                  SRCCI_M = (-SUM_SRCP%R(I) - TIDIFF/DT)/PRE_MIN
-!               IF SOURCE GIVES GREATER THICKNESS THAN PRE_MIN
-!               > UPDATE OF THICKNESS AT MAXIMAL SURFACE FRACTION
-                ELSE
-                  SRCTI_M = -SUM_SRCP%R(I)
-                  SRCCI_M = 0.D0
-                ENDIF
-!
+                SRCTI_M = -SUM_SRCP%R(I)
               ENDIF
-
             ENDIF
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(ANFEM%R(I).GT.0.D0) THEN
-              CALL ICOVER_GROWTH( SRCTI_P,TN%ADR(IND_T)%P%R(I),
+              CALL ICOVER_GROWTH( SRCTI_TMP,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I),DT)
 !
-!             THERMAL EXPANSION/DECAY OF DYNAMIC ICE LAYER
+!             DYNAMIC ICE LAYER
               IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-                SRCCI_P = 0.D0
-                IF(SRCTI_P.LE.(-1.D0*TN%ADR(IND_DTI)%P%R(I))) THEN
-!                 COMPLETE MELTDOWN OF DYNAMIC ICE COVER
-                  SRCTI_P = -TN%ADR(IND_DTI)%P%R(I)/DT
+                IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
+     &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+                  IF (SRCTI_TMP.LE.0.D0) THEN
+                    SRCCI_P = SRCTI_TMP/PRE_MIN
+                  ENDIF
+                ELSE
+                  SRCTI_P = SRCTI_TMP
                 ENDIF
 !
-!             THERMAL EXPANSION/DECAY OF STATIC ICE LAYER
+!             STATIC ICE LAYER (BORDER ICE)
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
-                  IF( SRCTI_P.LE.(-1.D0*THIFEMS%R(I)) ) THEN
+                  IF( SRCTI_TMP.LE.(-1.D0*THIFEMS%R(I)) ) THEN
 !                   COMPLETE MELTDOWN OF STATIC ICE COVER
                     THIFEMS%R(I) = 0.D0
                   ELSE
 !                   STANDARD THERMAL EXPANSION OR MELTING
-                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI_P*DT
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI_TMP*DT
                   ENDIF
                 ENDIF
               ENDIF
-
-            ELSE
-              SRCCI_P = 0.D0
-              SRCTI_P = 0.D0
             ENDIF
 !
 !           COMPLETE MELT DOWN OF BORDER ICE
@@ -162,19 +138,60 @@
               IF( ITP.EQ.2 ) ICETYPEP%I(I) = 1
             ENDIF
 !
-!
 ! ~~>       EXPLICIT SOURCE TERM FOR THE ICE COVER
 !           **************************************
             IF(DYN_ICOVER) THEN
-!             SOURCE FOR ICE COVER FRACTION
+              SRCCI = SRCCI_M + SRCCI_P
+              SRCTI = SRCTI_M + SRCTI_P
+!
+! ~~>         SPLITING OF THE SOURCES
+!
+!             SURFACE FRACTION LOWER THAN MAXIMUM
+!             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
+              IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
+     &           (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+!               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
+!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
+                IF(TN%ADR(IND_DCI)%P%R(I) +
+     &             DT*SRCCI.GT.1.D0) THEN
+                  CIDIFF = 1.D0 - TN%ADR(IND_DCI)%P%R(I)
+                  SRCTI = PRE_MIN*(SRCCI - CIDIFF/DT)
+                  SRCCI = CIDIFF/DT
+!               IF SOURCE GIVES SURFACE FRACTION LOWER THAN 1
+!               > UPDATE OF SURFACE FRACTION AT MINIMAL THICKNESS
+                ELSE
+                  SRCTI = MAX(PRE_MIN-TN%ADR(IND_DTI)%P%R(I),0.D0)/DT
+                ENDIF
+!             SURFACE FRACTION AT MAXIMUM
+!             > SOURCE ON SURFACE THICKNESS
+              ELSE
+!               IF SOURCE GIVES LOWER THICKNESS THAN PRE_MIN
+!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
+                IF(TN%ADR(IND_DTI)%P%R(I) +
+     &             DT*SRCTI.LT.PRE_MIN) THEN
+                  TIDIFF = PRE_MIN - TN%ADR(IND_DTI)%P%R(I)
+                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN
+                  SRCTI = TIDIFF/DT
+!               IF SOURCE GIVES GREATER THICKNESS THAN PRE_MIN
+!               > UPDATE OF THICKNESS AT MAXIMAL SURFACE FRACTION
+                ELSE
+                  SRCCI = 0.D0
+                ENDIF
+              ENDIF
+!
+! ~~>         COMPLETE MELTDOWN OF DYNAMIC ICE COVER (MIN LIMITORS)
+              SRCTI = MAX(SRCTI, -TN%ADR(IND_DTI)%P%R(I)/DT)
+              SRCCI = MAX(SRCCI, -TN%ADR(IND_DCI)%P%R(I)/DT)
+!
+! ~~>         SOURCE FOR ICE COVER FRACTION
               TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
-     &                                 + SRCCI_M + SRCCI_P
-!             SOURCE FOR ICE COVER THICKNESS
+     &                                 + SRCCI
+! ~~>         SOURCE FOR ICE COVER THICKNESS
               TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
-     &                                 + SRCTI_M + SRCTI_P
+     &                                 + SRCTI
             ENDIF
 !
-          ENDIF
+          ENDIF !HN.GT.EPS
         ENDDO
       ENDIF
 !
