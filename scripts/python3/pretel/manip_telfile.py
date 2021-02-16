@@ -594,21 +594,24 @@ def utm2longlat(x, y, zone, zone_letter):
 
     return meshx, meshy
 
-def merge(input_files, output_file, kind='time', force=False):
+def merge(input_files, output_file, bnd_file, kind='time', force=False):
     """
     Merge times ot variables of files into one.
 
     @param input_files (list) List of input files to merge
+    @param bnd_file (str) Boundary file
     @param output_file (sre) Name of output file
     @param kind (str) - 'time' All files must have the same
-                        variables and it will merge the times (in incresing order)
-                      - 'var' All files must have the same times ands it will merge the variables
+                        variables and it will merge the times (in incresing
+                        order)
+                      - 'var' All files must have the same times ands it will
+                        merge the variables
     @param force (bool) Will remove output file if it already exist
     """
 
     # First check that the mesh are identical
     in_ress = OrderedDict()
-    in_res0 = TelemacFile(input_files[0])
+    in_res0 = TelemacFile(input_files[0], bnd_file=bnd_file)
 
     for ffile in input_files[1:]:
         in_ress[ffile] = TelemacFile(ffile)
@@ -719,6 +722,8 @@ def merge(input_files, output_file, kind='time', force=False):
             out_res.add_data_value(var, record, value)
 
     out_res.write()
+
+    out_res.import_group_info(in_res0)
 
     out_res.close()
     in_res0.close()
