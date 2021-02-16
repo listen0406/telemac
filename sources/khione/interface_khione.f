@@ -185,7 +185,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE SOURCE_COVER
+        SUBROUTINE SOURCE_ICOVER
      &(NPOIN,TEXP,TN,HN,DT)
       USE BIEF_DEF
       IMPLICIT NONE
@@ -216,7 +216,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE SOURCE_ICOVER
+        SUBROUTINE SOURCE_HYDRO_ICOVER
      &(NPOIN,FU,FV,H,U,V,T1,T2,T3,GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,
      & T6,CF)
       USE BIEF_DEF

@@ -863,13 +863,13 @@ files: declarations_khione.f
   section_khione.f
   borice.f
   thermal_khione.f
-  source_cover.f
   source_frazil.f
+  source_icover.f
   source_thermal.f
   preres_khione.f
   output_khione.f
   friction_khione.f
-  source_icover.f
+  source_hydro_icover.f
   condice.f
 
 [nestor]
