@@ -134,9 +134,6 @@
             IF(DYN_ICOVER) THEN
 !             MAX SURFACE FRACTION
               ANFEMD = MIN(TN%ADR(IND_DCI)%P%R(I), 1.D0)
-              IF(ANFEMD.LT.PRE_MIN) THEN
-                ANFEMD = 0.D0
-              ENDIF
 !             TOTAL Ci = MAX(STATIC ICE Ci, DYN. ICE Ci)
               ANFEM%R(I) = MAX(ANFEM%R(I), ANFEMD)
             ENDIF

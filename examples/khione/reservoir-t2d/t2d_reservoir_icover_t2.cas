@@ -10,7 +10,7 @@ TITLE = 'THERMAL BUDGET PROCESSES IN A BOX'
 /
 GEOMETRY FILE                = 'geo_reservoir.slf'
 BOUNDARY CONDITIONS FILE     = 'geo_reservoir.cli'
-RESULTS FILE                 = 'r2d_reservoir_precipitation.slf'
+RESULTS FILE                 = 'r2d_reservoir_icover.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -22,7 +22,7 @@ GRAPHIC PRINTOUT PERIOD          = 60
 LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 /
-DURATION                         = 600
+DURATION                         = 1200
 TIME STEP                        = 0.1
 /
 /----------------------------------------------------------------------
@@ -66,7 +66,9 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /----------------------------------------------------------------------
 /
 COUPLING WITH                = 'KHIONE'
-KHIONE STEERING FILE         = 'ice_reservoir_precipitation_m.cas'
+KHIONE STEERING FILE         = 'ice_reservoir_icover_t2.cas'
+/
+AIR TEMPERATURE = 30.
 /
 /----------------------------------------------------------------------
 /

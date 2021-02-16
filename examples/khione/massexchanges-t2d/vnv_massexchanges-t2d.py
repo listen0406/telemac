@@ -25,27 +25,27 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # initial steady state
-        self.add_study('vnv_1', 'telemac2d', 't2d_precipitation_ini.cas')
+        self.add_study('vnv_1', 'telemac2d', 't2d_massexchanges_ini.cas')
 
         # explicit thermal growth
-        self.add_study('vnv_2', 'telemac2d', 't2d_precipitation.cas')
-        cas = TelemacCas('t2d_precipitation.cas', get_dico('telemac2d'))
+        self.add_study('vnv_2', 'telemac2d', 't2d_massexchanges.cas')
+        cas = TelemacCas('t2d_massexchanges.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_3', 'telemac2d', 't2d_precipitation_par.cas', cas=cas)
+        self.add_study('vnv_3', 'telemac2d', 't2d_massexchanges_par.cas', cas=cas)
         del cas
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-        # check T2D results
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:T2DRES', 'f2d_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
-        # check ice results
-        self.check_epsilons('vnv_2:ICERES', 'fce_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:ICERES', 'fce_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
+#        # check T2D results
+#        self.check_epsilons('vnv_2:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
+#        self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
+#        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
+#        # check ice results
+#        self.check_epsilons('vnv_2:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
+#        self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
+#        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
 
 
     def _post(self):

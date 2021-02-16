@@ -10,7 +10,7 @@ TITLE = 'WATER FLOWING DOWN A LONG FLUME'
 /
 GEOMETRY FILE                = 'geo_longflume.slf'
 BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
-RESULTS FILE                 = 'r2d_precipitation.slf'
+RESULTS FILE                 = 'r2d_massexchanges.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -96,8 +96,8 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /----------------------------------------------------------------------
 /
 COUPLING WITH                = 'KHIONE'
-KHIONE STEERING FILE         = 'ice_precipitation.cas'
-ASCII ATMOSPHERIC DATA FILE  = 't2d_precipitation_meteo.lqd'
+KHIONE STEERING FILE         = 'ice_massexchanges.cas'
+ASCII ATMOSPHERIC DATA FILE  = 't2d_massexchanges_meteo.lqd'
 /
 /----------------------------------------------------------------------
 /

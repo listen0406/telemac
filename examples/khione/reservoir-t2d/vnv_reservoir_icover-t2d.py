@@ -1,6 +1,6 @@
 
 """
-Validation script for precipitation
+Validation script for ice cover 
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -23,41 +23,72 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # precipitation with simple deposition (monoclass, serial)
-        self.add_study('vnv_1', 'telemac2d', 't2d_reservoir_precipitation.cas')
+        #=======================================================================
+        # undercover deposition (monoclass, serial)
+        self.add_study('vnv_1', 'telemac2d', 't2d_reservoir_icover.cas')
 
-        # precipitation with simple deposition (monoclass, parallel)
-        cas = TelemacCas('t2d_reservoir_precipitation.cas', get_dico('telemac2d'))
+        # undercover deposition (monoclass, parallel)
+        cas = TelemacCas('t2d_reservoir_icover.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_2', 'telemac2d', 't2d_reservoir_precipitation_par.cas', cas=cas)
+        self.add_study('vnv_2', 'telemac2d', 't2d_reservoir_icover_par.cas', cas=cas)
         del cas
 
-        # precipitation with simple deposition (monoclass, serial)
-        self.add_study('vnv_3', 'telemac2d', 't2d_reservoir_precipitation_m.cas')
+        #=======================================================================
+        # undercover deposition (multiclass, serial)
+        self.add_study('vnv_3', 'telemac2d', 't2d_reservoir_icover_m.cas')
 
-        # precipitation with simple deposition (monoclass, parallel)
-        cas = TelemacCas('t2d_reservoir_precipitation_m.cas', get_dico('telemac2d'))
+        # undercover deposition (multiclass, parallel)
+        cas = TelemacCas('t2d_reservoir_icover_m.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_4', 'telemac2d', 't2d_reservoir_precipitation_m_par.cas', cas=cas)
+        self.add_study('vnv_4', 'telemac2d', 't2d_reservoir_icover_m_par.cas', cas=cas)
         del cas
+
+        #=======================================================================
+        # thermal expansion of ice cover
+        self.add_study('vnv_5', 'telemac2d', 't2d_reservoir_icover_t1.cas')
+
+        # thermal expansion of ice cover
+        cas = TelemacCas('t2d_reservoir_icover_t1.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_6', 'telemac2d', 't2d_reservoir_icover_t1_par.cas', cas=cas)
+        del cas
+
+        #=======================================================================
+        # thermal decay of ice cover
+        self.add_study('vnv_7', 'telemac2d', 't2d_reservoir_icover_t2.cas')
+
+        # thermal decay of ice cover
+        cas = TelemacCas('t2d_reservoir_icover_t2.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_8', 'telemac2d', 't2d_reservoir_icover_t2_par.cas', cas=cas)
+        del cas
+
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-        self.check_epsilons('vnv_1:T2DRES', 'f2d_reservoir_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_reservoir_precipitation.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T2DRES', 'f2d_reservoir_icover.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_reservoir_icover.slf', eps=[1.E-6])
         self.check_epsilons('vnv_1:T2DRES', 'vnv_2:T2DRES', eps=[1.E-6])
-        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_precipitation.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_precipitation.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_icover.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_icover.slf', eps=[1.E-6])
         self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
 
-        self.check_epsilons('vnv_3:T2DRES', 'f2d_reservoir_precipitation_m.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_4:T2DRES', 'f2d_reservoir_precipitation_m.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_reservoir_icover_m.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:T2DRES', 'f2d_reservoir_icover_m.slf', eps=[1.E-6])
         self.check_epsilons('vnv_3:T2DRES', 'vnv_4:T2DRES', eps=[1.E-6])
-        self.check_epsilons('vnv_3:ICERES', 'fce_reservoir_precipitation_m.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_4:ICERES', 'fce_reservoir_precipitation_m.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:ICERES', 'fce_reservoir_icover_m.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:ICERES', 'fce_reservoir_icover_m.slf', eps=[1.E-6])
         self.check_epsilons('vnv_3:ICERES', 'vnv_4:ICERES', eps=[1.E-6])
+
+        self.check_epsilons('vnv_5:ICERES', 'fce_reservoir_icover_t1.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_6:ICERES', 'fce_reservoir_icover_t1.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:ICERES', 'vnv_6:ICERES', eps=[1.E-6])
+
+        self.check_epsilons('vnv_7:ICERES', 'fce_reservoir_icover_t2.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_8:ICERES', 'fce_reservoir_icover_t2.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_7:ICERES', 'vnv_8:ICERES', eps=[1.E-6])
 
     def _post(self):
         """
@@ -68,6 +99,7 @@ class VnvStudy(AbstractVnvStudy):
         import datetime
         import matplotlib.pyplot as plt
 
+        #=======================================================================
         # monoclass
         geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
         res = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
@@ -77,7 +109,7 @@ class VnvStudy(AbstractVnvStudy):
             res=res,
             res_ice=res_ice,
             points=[[0., 0.]],
-            fig_name='img/precipitation_TCf')
+            fig_name='img/icover_monoclass_TCf')
 
         tf = res.times[-1]
         times = [tf/4., tf/2., 3.*tf/4., tf]
@@ -90,7 +122,7 @@ class VnvStudy(AbstractVnvStudy):
             points_labels=['[0., 0.]'],
             fig_size=(10, 4),
             y_label='$C_f$ (-)',
-            fig_name='img/precipitation_Cf')
+            fig_name='img/icover_monoclass_Cf')
 
         vnv_plot1d_history(\
             'ICE COVER FRAC.',
@@ -100,7 +132,7 @@ class VnvStudy(AbstractVnvStudy):
             points_labels=['[0., 0.]'],
             fig_size=(10, 4),
             y_label='$C_i$ (-)',
-            fig_name='img/precipitation_Ci')
+            fig_name='img/icover_monoclass_Ci')
 
         vnv_plot1d_history(\
             'ICE COVER THICK.',
@@ -110,12 +142,13 @@ class VnvStudy(AbstractVnvStudy):
             points=[[0., 0.]],
             fig_size=(10, 4),
             y_label='$t_i$ (m)',
-            fig_name='img/precipitation_ti')
+            fig_name='img/icover_monoclass_ti')
 
         geo.close()
         res.close()
         res_ice.close()
 
+        #=======================================================================
         # multiclass
         geo, _ = self.get_study_res('vnv_3:T2DGEO', load_bnd=True)
         res = TelemacFile(self.get_study_file('vnv_3:T2DRES'))
@@ -124,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
         plot1d_history_TCf_m(\
             res=res_ice,
             points=[[0., 0.]],
-            fig_name='img/precipitation_m_TCf')
+            fig_name='img/icover_multiclass_TCf')
 
         tf = res.times[-1]
         times = [tf/4., tf/2., 3.*tf/4., tf]
@@ -137,7 +170,7 @@ class VnvStudy(AbstractVnvStudy):
             points_labels=['[0., 0.]'],
             fig_size=(10, 4),
             y_label='$C_i$ (-)',
-            fig_name='img/precipitation_m_Ci')
+            fig_name='img/icover_multiclass_Ci')
 
         vnv_plot1d_history(\
             'ICE COVER THICK.',
@@ -147,7 +180,85 @@ class VnvStudy(AbstractVnvStudy):
             points=[[0., 0.]],
             fig_size=(10, 4),
             y_label='$t_i$ (m)',
-            fig_name='img/precipitation_m_ti')
+            fig_name='img/icover_multiclass_ti')
+
+        geo.close()
+        res.close()
+        res_ice.close()
+
+        #=======================================================================
+        # thermal growth
+        geo, _ = self.get_study_res('vnv_5:T2DGEO', load_bnd=True)
+        res = TelemacFile(self.get_study_file('vnv_5:T2DRES'))
+        res_ice = TelemacFile(self.get_study_file('vnv_5:ICERES'))
+
+        plot1d_history_TCf(\
+            res=res,
+            res_ice=res_ice,
+            points=[[0., 0.]],
+            fig_name='img/icover_thermal_growth_TCf')
+
+        tf = res.times[-1]
+        times = [tf/4., tf/2., 3.*tf/4., tf]
+
+        vnv_plot1d_history(\
+            'ICE COVER FRAC.',
+            res_ice,
+            legend_labels='',
+            points=[[0., 0.]],
+            points_labels=['[0., 0.]'],
+            fig_size=(10, 4),
+            y_label='$C_i$ (-)',
+            fig_name='img/icover_thermal_growth_Ci')
+
+        vnv_plot1d_history(\
+            'ICE COVER THICK.',
+            res_ice,
+            legend_labels='',
+            points_labels=['[0., 0.]'],
+            points=[[0., 0.]],
+            fig_size=(10, 4),
+            y_label='$t_i$ (m)',
+            fig_name='img/icover_thermal_growth_ti')
+
+        geo.close()
+        res.close()
+        res_ice.close()
+
+        #=======================================================================
+        # thermal melting
+        geo, _ = self.get_study_res('vnv_7:T2DGEO', load_bnd=True)
+        res = TelemacFile(self.get_study_file('vnv_7:T2DRES'))
+        res_ice = TelemacFile(self.get_study_file('vnv_7:ICERES'))
+
+        plot1d_history_TCf(\
+            res=res,
+            res_ice=res_ice,
+            points=[[0., 0.]],
+            fig_name='img/icover_thermal_melting_TCf')
+
+        tf = res.times[-1]
+        times = [tf/4., tf/2., 3.*tf/4., tf]
+
+        vnv_plot1d_history(\
+            'ICE COVER FRAC.',
+            res_ice,
+            legend_labels='',
+            points=[[0., 0.]],
+            points_labels=['[0., 0.]'],
+            fig_size=(10, 4),
+            y_label='$C_i$ (-)',
+            fig_name='img/icover_thermal_melting_Ci')
+
+        vnv_plot1d_history(\
+            'ICE COVER THICK.',
+            res_ice,
+            legend_labels='',
+            points_labels=['[0., 0.]'],
+            points=[[0., 0.]],
+            fig_size=(10, 4),
+            y_label='$t_i$ (m)',
+            fig_name='img/icover_thermal_melting_ti')
 
         geo.close()
         res.close()

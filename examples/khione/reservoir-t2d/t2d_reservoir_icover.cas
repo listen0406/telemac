@@ -10,7 +10,7 @@ TITLE = 'THERMAL BUDGET PROCESSES IN A BOX'
 /
 GEOMETRY FILE                = 'geo_reservoir.slf'
 BOUNDARY CONDITIONS FILE     = 'geo_reservoir.cli'
-RESULTS FILE                 = 'r2d_reservoir_precipitation.slf'
+RESULTS FILE                 = 'r2d_reservoir_icover.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -66,7 +66,7 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /----------------------------------------------------------------------
 /
 COUPLING WITH                = 'KHIONE'
-KHIONE STEERING FILE         = 'ice_reservoir_precipitation.cas'
+KHIONE STEERING FILE         = 'ice_reservoir_icover.cas'
 /
 /----------------------------------------------------------------------
 /

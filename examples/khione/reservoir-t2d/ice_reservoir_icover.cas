@@ -8,7 +8,7 @@
 /
 GEOMETRY FILE             = 'geo_reservoir.slf'
 BOUNDARY CONDITIONS FILE  = 'geo_reservoir.cli'
-RESULTS FILE              = 'ice_reservoir_precipitation.slf'
+RESULTS FILE              = 'ice_reservoir_icover.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -47,7 +47,7 @@ COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.
 SCHEME OPTION FOR ADVECTION OF TRACERS = 1
 /
 /----------------------------------------------------------------------
-/  DYNAMIC ICE COVER AND FRAZIL PRECIPITATION
+/  DYNAMIC ICE COVER
 /----------------------------------------------------------------------
 /
  DYNAMIC ICE COVER = YES

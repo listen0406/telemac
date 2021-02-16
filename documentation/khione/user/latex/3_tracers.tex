@@ -43,7 +43,7 @@ The radius of frazil ice crystals is assumed to be constant and representative o
 distribution of particles in the suspension. The mass balance equation of frazil ice reads:
 
 \begin{equation}
-  \frac{\partial C}{\partial t} + \vec{u} . \nabla C = \dfrac{1}{h} \nabla . \left( h \nu_{t,C}  \nabla C \right) +  S_{GM} + S_{SR} + S_{P},
+  \frac{\partial C}{\partial t} + \vec{u} . \nabla C = \dfrac{1}{h} \nabla . \left( h \nu_{t,C}  \nabla C \right) +  S_{GM} + S_{SR} + S_M,
 \label{eq:model:frazil}
 \end{equation}
 in which,
@@ -52,7 +52,7 @@ in which,
 	\item $\nu_{t,C}$ is diffusivity of frazil,
 	\item $S_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
 	\item $S_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING} = 2 or 3 (default = 1).
-  \item $S_P$ is the precipitation source term and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
+  \item $S_M$ is the mass exchange source term (deposition/erosion under the ice cover) and can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0).
 \end{itemize}
 
 \paragraph{Multi-class model}
@@ -61,7 +61,7 @@ a discrete radius distribution to describe suspended frazil ice in which
 a number of classes (noted $N_c$) are used to model the suspension.
 The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ class is given by
 \begin{equation}
-\frac{\partial C_{k}}{\partial t} + \vec{u} . \nabla C_{k} = \dfrac{1}{h}  \nabla . \left( h\nu_{t,k}  \nabla C_k \right) +  S_{GM}^{k} + S_{SN}^{k} + S_{FB}^{k} + S_{SR}^{k} + S_P^k,
+\frac{\partial C_{k}}{\partial t} + \vec{u} . \nabla C_{k} = \dfrac{1}{h}  \nabla . \left( h\nu_{t,k}  \nabla C_k \right) +  S_{GM}^{k} + S_{SN}^{k} + S_{FB}^{k} + S_{SR}^{k} + S_M^k,
 \label{eq:model:frazil}
 \end{equation}
 
@@ -72,7 +72,7 @@ The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ cl
 	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 1),
 	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} (default = 1),
 	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING} = 2 or 3 (default = 1).
-  \item $S_P^k$ is the precipitation source term by class and can be activated with the keyword \telkey{MODEL FOR FRAZIL PRECIPITATION} (default = 0).
+  \item $S_M^k$ is the mass exchange source term by class (deposition/erosion under the ice cover) and can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0).
 \end{itemize}
 In this model, the total frazil volume fraction $C$ is computed as
 \begin{equation}
@@ -472,7 +472,7 @@ The seeding rate $\tau_{seeding}$ can be adjusted with the keyword \telkey{FRAZI
 \end{WarningBlock}
 
 %---------------------------------------------------------------------------
-\subsection{Precipitation}
+\subsection{Deposition and erosion under the ice cover}
 \label{section:precipitation}
 
 Suspended frazil particles growing in size, may cluster
@@ -481,8 +481,8 @@ of the ice cover, or attach on the bottom of ice pans. This upward movement is c
 buoyancy velocity of the frazil ice particles and the strength of turbulence mixing. The ice flocs
 on the water surface can also be entrained into the river flow when the turbulence intensity is
 strong enough to overcome their buoyancy.
-In the present model a sink term $S_P^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended frazil ice and the ice cover.
-Precipitation can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0):
+In the present model a sink term $S_M^k$ is introduced in Equation \ref{eq:model:frazil} to model mass transfer between suspended frazil ice and the ice cover.
+Deposition and erosion can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0):
 \begin{lstlisting}
 0 : NO MASS EXCHANGE
 1 : SIMPLE DEPOSITION
@@ -492,7 +492,7 @@ Precipitation can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE 
 Frazil ice particles rise to the surface at a rate which depends on concentration and on the rise velocity defined in Equation \ref{eq:rise_velocity}. 
 The sink term for each class of frazil can be expressed as
 \begin{equation}
-S_P^k = -\dfrac{1}{h} \int_{z_b}^{\eta} \dfrac{ \partial w_k \overline{C_k}(z)}{ \partial z}  dz,
+S_M^k = -\dfrac{1}{h} \int_{z_b}^{\eta} \dfrac{ \partial w_k \overline{C_k}(z)}{ \partial z}  dz,
 \end{equation}
 in which
 \begin{itemize}
@@ -507,11 +507,11 @@ should be made on the vertical profile of frazil ice volume fraction and rise ve
 \begin{enumerate}
 \item 
 If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=1} only a net deposition flux is considered.
-The source term $S_P^k$ is defined such that $S_{P}^k = -S_{PI}^k / h$ where $S_{PI}^k$ is defined is the section \ref{section:mass_exchanges}.
+The source term $S_M^k$ is defined such that $S_M^k = -S_{MI}^k / h$ where $S_{MI}^k$ is defined is the section \ref{section:mass_exchanges}.
 A constant volume fraction profile and a constant buoyant rise velocity are considered
-leading to the following precipitation source term: 
+leading to the following deposition/erosion source term: 
 \begin{equation}
-S_P^k= -\min \left( \dfrac{ D_k w_k C_k}{h} , \dfrac{C_k}{\Delta t} \right).
+S_M^k= -\min \left( \dfrac{ D_k w_k C_k}{h} , \dfrac{C_k}{\Delta t} \right).
 \end{equation}
 in which
 \begin{itemize}
@@ -520,8 +520,8 @@ in which
 \end{itemize}
 
 \item 
-If \telkey{MODEL FOR FRAZIL PRECIPITATION=2} erosion and deposition are both considered. 
-The source term $S_P^k$ is defined such that $S_{P}^k = -S_{PI}^k / h$ where $S_{PI}^k$ is defined is the section \ref{section:mass_exchanges}.
+If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=2} erosion and deposition are both considered. 
+The source term $S_M^k$ is defined such that $S_M^k = -S_{MI}^k / h$ where $S_{MI}^k$ is defined is the section \ref{section:mass_exchanges}.
 %The key parameters of the model are:
 %\begin{itemize}
 %    \item $D_k$ is the probability of deposition of frazil particles reaching the surface for the class $k$ (between 0 and 1), which can be set via the keyword \telkey{FRAZIL UNDER COVER DEPOSITION PROBABILITY} (default = 1)
@@ -677,23 +677,6 @@ are estimated using the $k$-$\epsilon$ solver from \telemac{2D}.
 \end{enumerate}
 
 Turbulent viscosities are then computed as $\nu_{t} = C_{\mu} \frac{k^2}{\epsilon}$.
-
-
-%---------------------------------------------------------------------------
-%\section{Frazil precipitation}
-
-%A frazil precipitation model has also been implemented in \khione. It consists in creating a sublayer in order to distinguish frazil present in the water column from frazil rising to the surface during the simulation. This model is inspired by \cite{holland_JFM_2005}'s work and is described as follow:
-%\begin{equation}
-%\frac{\partial C_{s}}{\partial t} + \vec{u}. \nabla C_{s} = \nabla . \left( \nu_{t,k} \nabla C_{s} \right)
-%+ \dfrac{\sum^n_{k=1} S_p^k}{t_{min}},
-%\end{equation}
-%where $t_{min}$ is the minimal thickness from which one consider an ice cover is formed, $C_{s}$ is the volumic concentration in the sublayer of the flow limited by $t_{min}$.
-%If the concentration of the sublayer $C_p$ reaches 1, the model consider that a ice cover is formed and its thickness $t_p$ is represented with the equation:
-%\begin{equation}
-%\frac{\partial t_p}{\partial t} + \vec{u}. \nabla t_{p} = \nabla . \left( \nu_{t,k} \nabla t_{p} \right)
-%+ \sum^n_{k=1} S_p^k.
-%\end{equation}
-%As the bouyancy velocity and the frazil concentration is always positive, this model only considers the growth of the sublayer concentration and the ice cover thickness. One can also note that it does not interact with the thermal balance equations, which is one main improving perspective of this representation.
 
 %---------------------------------------------------------------------------
 \section{Clogging or frazil accretion on racks}
