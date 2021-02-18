@@ -132,8 +132,6 @@ def one_win(curr_win=0):
     restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
     restart_time = (restart_date - exp_ref_date).total_seconds()
 
-    # Should define a window shift other than the length
-
     # Should consider sub-windows from Smurf (what are they?)
     
     # ------------------------------------------------
@@ -183,7 +181,6 @@ def one_win(curr_win=0):
         law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
         pert_mapper = pert_config.static_ks_q
 
-    # Should define the std and law separately for each perturbation
     # Its more like a control and B definition here
     # Should indicate bounds of accepted control values
 
@@ -580,7 +577,7 @@ def one_win(curr_win=0):
                 for v in study.Hx.vars:
                     for t in study.Hx.times_list(v):
                         if t >= base_time and t <= analysis_time:
-                            study.Hx[v][t]['flag'] = ['analysis']*len(study.Hx[v][t]['flag'])
+                            study.Hx[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in study.Hx[v][t]['flag']]
                         
                 ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
@@ -606,7 +603,7 @@ def one_win(curr_win=0):
                 for v in study.Hx.vars:
                     for t in study.Hx.times_list(v):
                         if t >= base_time and t <= analysis_time:
-                            study.Hx[v][t]['flag'] = ['analysis']*len(study.Hx[v][t]['flag'])
+                            study.Hx[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in study.Hx[v][t]['flag']]
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
                 study.Hx.save(os.path.join(resdir,'analysis_obs.pkl'))
                 study.Hx.export(os.path.join(resdir,'analysis_obs.geojson'))

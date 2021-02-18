@@ -789,8 +789,13 @@ class Telemac2DStudy(object):
                 self.t2d_inps = os.path.realpath(os.path.join(self.t2d_inpd, inpdir))
             inpfile = os.path.join(self.t2d_inps,self.t2d_resf)
             if self.t2d_mast:
-                os.remove('T2DPRE')
+                if os.path.exists('T2DPRE'):
+                    if os.path.islink('T2DPRE'):
+                        os.unlink('T2DPRE')
+                    else:
+                        os.remove('T2DPRE')
                 os.symlink(inpfile, 'T2DPRE')
+            self.wcomm.Barrier()
                 
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
                              recompile=False, log_lvl=self.log_lvl, stdout=0)
