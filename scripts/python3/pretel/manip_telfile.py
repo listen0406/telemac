@@ -723,7 +723,8 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
 
     out_res.write()
 
-    out_res.import_group_info(in_res0)
+    if bnd_file is not None:
+        out_res.import_group_info(in_res0)
 
     out_res.close()
     in_res0.close()
