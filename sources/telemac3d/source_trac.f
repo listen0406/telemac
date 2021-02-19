@@ -121,8 +121,8 @@
 !
         CALL SOURCE_FRAZIL
 !                  TEXP,TIMP,TN
-     &    ( NPOIN2,S0TA,S1TA,TA,HPROP,U,V,
-     &      DT, CF, AK, EP, ITURBH)
+     &    ( NPOIN2,S0TA,S1TA,TRN,HPROP,U,V,
+     &      DT, CF, AK, EP, ITURBH,NPLAN)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
 !

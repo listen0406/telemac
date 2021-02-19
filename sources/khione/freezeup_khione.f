@@ -634,7 +634,7 @@
                     SUBROUTINE EROSION_DEPOSITION
 !                   *****************************
 !
-     &  ( I, TN, DT, SRCP, SUM_SRCP, 
+     &  ( I, TN, DT, SRCP, SUM_SRCP,
      &   HN, ANFEM, THIFEM, LIMFLAG, MINFLAG )
 !
 !***********************************************************************
