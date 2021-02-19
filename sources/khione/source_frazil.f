@@ -2,7 +2,7 @@
                     SUBROUTINE SOURCE_FRAZIL
 !                   ************************
 !
-     &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL )
+     &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL,NPLAN)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -50,6 +50,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
+      INTEGER, INTENT(IN), OPTIONAL  :: NPLAN
 !
       DOUBLE PRECISION,INTENT(IN)    :: DT
 !
@@ -61,7 +62,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL                     :: LIMFLAG,MINFLAG
-      INTEGER                     :: I,J,K
+      INTEGER                     :: I,J,K,II,PLAN,IPLAN
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
       DOUBLE PRECISION            :: VMAG
@@ -73,42 +74,31 @@
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
-      DOUBLE PRECISION            :: HIN
 !
       INTRINSIC MAX
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!-----------------------------------------------------------------------
-!
-!=======================================================================
-!
-!     FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
-!
-!-----------------------------------------------------------------------
-!
-!     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
-      HIN = 0.D0
-!
-!=======================================================================
-!
-!     MELTING POINT
-!
-!-----------------------------------------------------------------------
-!
-      IF( IND_S.NE.0 ) THEN
-        DO I = 1,NPOIN
-          TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I) )
-        ENDDO
-      ENDIF
-!
-!=======================================================================
 !
 !     THERMAL BALANCE, SUPERCOOLING AND FRAZIL GROWTH
 !
 !-----------------------------------------------------------------------
 !
       IF( THERMAL_BUDGET ) THEN
+!
+!     TEST IF COUPLING WITH T3D
+      IF(PRESENT(NPLAN)) THEN
+        PLAN = NPLAN
+        TEXP%ADR(IND_T)%P%TYPR='Q'
+        TIMP%ADR(IND_T)%P%TYPR='Q'
+        IF(SALINITY) THEN
+          TEXP%ADR(IND_S)%P%TYPR='Q'
+        ENDIF
+        DO I=1,NC_FRA
+          TEXP%ADR(IND_FRA+I-1)%P%TYPR='Q'
+        ENDDO
+      ELSE
+        PLAN = 1
+      ENDIF
 !
 !       MAJORATED RADIATION
         CONSTSS = 1.D0/(RO0*CP_EAU)
@@ -128,100 +118,108 @@
               THIFEM%R(I) = THIFEMS%R(I)
             ENDIF
 !
-! ~~>       FLOW SPEED
-            VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
+            DO IPLAN=1,PLAN
+              II = NPOIN*(IPLAN-1)
 !
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       SUPER COOLING AND FRAZIL ICE EVOLUTION
-!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>         FLOW SPEED
+              VMAG = SQRT( U%R(I+II)**2 + V%R(I+II)**2 )
 !
-! ~~>       TURBULENT PARAMETERS
-            CALL TURBULENT_PARAMETERS(I,VMAG,HN%R(I),
-     &        KGM%R(I),EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),
-     &        CF%R(I),AK,EP,ITURB_TEL)
+!             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>         SUPER COOLING AND FRAZIL ICE EVOLUTION
+!             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! ~~>       SEEDING
-            CALL SEEDING(I,TN,TMELT%R(I),SRCSE,MINFLAG)
+! ~~>         TURBULENT PARAMETERS
+              CALL TURBULENT_PARAMETERS(I+II,VMAG,HN%R(I),
+     &          KGM%R(I+II),EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),
+     &          CF%R(I),AK,EP,ITURB_TEL)
 !
-! ~~>       COMPUTE THERMAL GROWTH/DECAY
-            CALL THERMAL_GROWTH(I,TN,TMELT%R(I),DT,
-     &        SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &        EPSGM%R(I),ALPGM%R(I),NUTGM%R(I),CONSTSS,
-     &        LIMFLAG)
+! ~~>         SEEDING
+              CALL SEEDING(I+II,TN,TMELT%R(I+II),SRCSE,MINFLAG)
+!
+! ~~>         COMPUTE THERMAL GROWTH/DECAY
+              CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,
+     &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
+     &          EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),CONSTSS,
+     &          LIMFLAG)
 
-! ~~>       COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
-            CALL SECONDARY_NUCLEATION(I,TN,DT,SRCSN,
-     &        EPSGM%R(I),LIMFLAG,MINFLAG)
+! ~~>         COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
+              CALL SECONDARY_NUCLEATION(I+II,TN,DT,SRCSN,
+     &          EPSGM%R(I+II),LIMFLAG,MINFLAG)
 !
-! ~~>       COMPUTE FLOCCULATION AND BREAKUP
-            CALL FLOCCULATION_BREAKUP(I,TN,DT,SRCFB,
-     &        LIMFLAG,MINFLAG)
+! ~~>         COMPUTE FLOCCULATION AND BREAKUP
+              CALL FLOCCULATION_BREAKUP(I+II,TN,DT,SRCFB,
+     &          LIMFLAG,MINFLAG)
 !
-! ~~>       EXCHANGE WITH ICE COVER (EROSION/DEPOSITION)
-            CALL EROSION_DEPOSITION(I,TN,DT,SRCP,SUM_SRCP%R(I),
-     &        HN%R(I),ANFEM%R(I),THIFEM%R(I),LIMFLAG,MINFLAG)
+! ~~>         EXCHANGE WITH ICE COVER (EROSION/DEPOSITION)
+              CALL EROSION_DEPOSITION(I+II,TN,DT,SRCP,SUM_SRCP%R(I),
+     &          HN%R(I),ANFEM%R(I),THIFEM%R(I),LIMFLAG,MINFLAG)
 !
-! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
-!           ************************************************
-            DO K=1,NC_FRA
-              J = IND_FRA+K-1
+! ~~>         EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
+!             ************************************************
+              DO K=1,NC_FRA
+                J = IND_FRA+K-1
+                IF(ITGM.EQ.1) THEN
+                  TEXP%ADR(J)%P%R(I+II) = TEXP%ADR(J)%P%R(I+II)
+     &                               + SRCGM_EXP(K) + SRCSE(K)
+     &                               + SRCSN(K) + SRCFB(K)
+     &                               + SRCP(K)
+                ELSE IF(ITGM.EQ.2) THEN
+                  TEXP%ADR(J)%P%R(I+II) = TEXP%ADR(J)%P%R(I+II)
+     &                               + SRCGM_EXP(K) + SRCSE(K)
+     &                               + SRCSN(K) + SRCFB(K)
+     &                               + SRCP(K)
+                  TIMP%ADR(J)%P%R(I+II) = TIMP%ADR(J)%P%R(I+II)
+     &                               + SRCGM_IMP(K)*HN%R(I)
+                ENDIF
+!
+!               POSITIVITY WARNING
+                IF(TEXP%ADR(J)%P%R(I+II).LT.(-TN%ADR(J)%P%R(I+II)/DT))
+     &          THEN
+                  WRITE(LU,*) ''
+                  WRITE(LU,*) 'POSITIVITY OF FRAZIL CONC. '
+                  WRITE(LU,*) 'MAY BE COMPROMISED '
+                  WRITE(LU,*) ''
+                  WRITE(LU,*) 'CHECK TIME STEP '
+                  WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
+                  WRITE(LU,*) ''
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
+              ENDDO
+!
+! ~~>         EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
+!             *********************************************
+              IF (INRJB.EQ.1) THEN
+                SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
+              ELSE IF(INRJB.EQ.2) THEN
+                SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1.D0-SUM_FRZL)
+     &               + SUM_SRCGM*RHO_ICE*(TN%ADR(IND_T)%P%R(I+II)-
+     &                 TMELT%R(I+II))
+     &                 /(RO0*(1.D0-SUM_FRZL))
+              ENDIF
+!
               IF(ITGM.EQ.1) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
-     &                             + SRCGM_EXP(K) + SRCSE(K)
-     &                             + SRCSN(K) + SRCFB(K)
-     &                             + SRCP(K)
+                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II) +
+     &           SRCT
               ELSE IF(ITGM.EQ.2) THEN
-                TEXP%ADR(J)%P%R(I) = TEXP%ADR(J)%P%R(I)
-     &                             + SRCGM_EXP(K) + SRCSE(K)
-     &                             + SRCSN(K) + SRCFB(K)
-     &                             + SRCP(K)
-                TIMP%ADR(J)%P%R(I) = TIMP%ADR(J)%P%R(I)
-     &                             + SRCGM_IMP(K)*HN%R(I)
+                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
+     &                                 + SRCT*TMELT%R(I+II)
+                TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
+     &                                 - SRCT*HN%R(I)
               ENDIF
 !
-!             POSITIVITY WARNING
-              IF(TEXP%ADR(J)%P%R(I).LT.(-TN%ADR(J)%P%R(I)/DT))THEN
-                WRITE(LU,*) ''
-                WRITE(LU,*) 'POSITIVITY OF FRAZIL CONC. '
-                WRITE(LU,*) 'MAY BE COMPROMISED '
-                WRITE(LU,*) ''
-                WRITE(LU,*) 'CHECK TIME STEP '
-                WRITE(LU,*) 'OR CHECK MODEL PARAMETERS '
-                WRITE(LU,*) ''
-                CALL PLANTE(1)
-                STOP
+! ~~>         EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
+!             **************************************************
+              IF (SALINITY) THEN
+                SRCSR = RHO_ICE*TN%ADR(IND_S)%P%R(I+II)*SUM_SRCGM/RO0
+                TEXP%ADR(IND_S)%P%R(I+II) = TEXP%ADR(IND_S)%P%R(I+II)
+     &                                      + SRCSR
               ENDIF
-            ENDDO
-!
-! ~~>       EXPLICIT/IMPLICIT SOURCE TERM FOR TEMPERATURE
-!           *********************************************
-            IF (INRJB.EQ.1) THEN
-              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS
-            ELSE IF(INRJB.EQ.2) THEN
-              SRCT = SUM_SRCGM*RHO_ICE*LH_ICE*CONSTSS/(1.D0-SUM_FRZL)
-     &             + SUM_SRCGM*RHO_ICE*(TN%ADR(IND_T)%P%R(I)-TMELT%R(I))
-     &               /(RO0*(1.D0-SUM_FRZL))
-            ENDIF
-!
-            IF(ITGM.EQ.1) THEN
-              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) + SRCT
-            ELSE IF(ITGM.EQ.2) THEN
-              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
-     &                               + SRCT*TMELT%R(I)
-              TIMP%ADR(IND_T)%P%R(I) = TIMP%ADR(IND_T)%P%R(I)
-     &                               - SRCT*HN%R(I)
-            ENDIF
-!
-! ~~>       EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
-!           **************************************************
-            IF (SALINITY) THEN
-              SRCSR = RHO_ICE*TN%ADR(IND_S)%P%R(I)*SUM_SRCGM/RO0
-              TEXP%ADR(IND_S)%P%R(I) = TEXP%ADR(IND_S)%P%R(I) + SRCSR
-            ENDIF
+            ENDDO !NPLAN
 !
           ENDIF !HN.GT.EPS
-        ENDDO
-      ENDIF
+        ENDDO !NPOIN
+      ENDIF !THERMAL_BUDGET
 !
 !-----------------------------------------------------------------------
 !

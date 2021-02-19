@@ -739,6 +739,7 @@ files: declarations_khione.f
   source_thermal.f
   preres_khione.f
   output_khione.f
+  source_frazil.f
   condice.f
 
 [nestor]
