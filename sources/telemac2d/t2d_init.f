@@ -461,7 +461,8 @@
       IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CORNOR'
       CALL CORNOR(MESH%XNEBOR%R,MESH%YNEBOR%R,
      &            MESH%XSGBOR%R,MESH%YSGBOR%R,NPTFR,KLOG,LIHBOR%I,
-     &            T1,T2,MESH,MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX)
+     &            T1,T2,MESH,MESH%IKLBOR%I,MESH%NELEB,MESH%NELEBX,
+     &            VNX1,VNY1,YESNOFR)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CORNOR'
 !
 !=======================================================================

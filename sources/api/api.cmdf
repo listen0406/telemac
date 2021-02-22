@@ -609,12 +609,12 @@ files: bief_def.f
   gregtim.f
   jultim.f
   bilant.f
+  proxim.f
   inclu2.f
   read_bin_2d.f
   lubksb.f
   ludcmp.f
   invmtx.f
-  proxim.f
   read_drogues.f
   topogr.f
   utimp_drogues.f
@@ -761,9 +761,8 @@ files: declarations_gaia.f
   cvsp_main_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
-  read_fic_conc_gaia.f
-  cgl_gaia.f
   disimp_gaia.f
+  read_fic_conc_gaia.f
   qgl_gaia.f
   conlit_gaia.f
   corstr_gaia.f
@@ -856,10 +855,10 @@ files: declarations_khione.f
   point_khione.f
   yasmi_khione.f
   deall_khione.f
-  freezeup_khione.f
   condice.f
   preres_khione.f
   output_khione.f
+  freezeup_khione.f
   nomvar_khione.f
   lecdon_khione.f
   nametrac_khione.f
@@ -1311,8 +1310,6 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  smagor.f
-  prosou_fv.f
   spalallcl.f
   spalallin.f
   spalart_allmaras.F
