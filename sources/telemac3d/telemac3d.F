@@ -2130,7 +2130,8 @@
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
      &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
-     &    TA)
+     &    TA,
+     &    NPOIN3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
       ENDIF
 !
