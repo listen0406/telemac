@@ -34,7 +34,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J,II
+      INTEGER I,J,II,IPLAN,NPLAN
       LOGICAL IMP,LEO
 !
 !-----------------------------------------------------------------------
@@ -56,6 +56,7 @@
 !=======================================================================
 !
       CALL OS( 'X=Y     ', X=THIFEM,Y=THIFEMS)
+      print*, SORLEO(25)
 !
 !=======================================================================
 !     COMPUTES THE EQUIVALENT SURFACE ELEVATION
@@ -109,22 +110,136 @@
 !
       IF(PRESENT(NPOIN3)) THEN
 !
+!       MEAN
+!
         IF( (LEO.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22)) ) THEN
+          CALL OS('X=0     ', X=CTOT)
+          NPLAN = NPOIN3 / NPOIN
+          DO I = 1,NPOIN3
+            IPLAN = I / NPOIN
+            II = I - IPLAN * NPOIN
+            CTOT%R(II) = CTOT%R(II) + TN%ADR(IND_FRA)%P%R(I)
+          ENDDO
+          IF(NC_FRA.GT.1) THEN
+            DO I = 2,NC_FRA
+              DO J = 1,NPOIN3
+                IPLAN = J / NPOIN
+                II = J - NPOIN * IPLAN
+                CTOT%R(II) = CTOT%R(II) + TN%ADR(IND_FRA+I-1)%P%R(J)
+              ENDDO
+            ENDDO
+          ENDIF
+          DO I = 1,NPOIN
+            CTOT%R(I) = CTOT%R(I) / NPLAN
+          ENDDO
+        ENDIF
+!
+        IF( (LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21)) ) THEN
+          CALL OS('X=0     ', X=NTOT)
+          NPLAN = NPOIN3 / NPOIN
+          DO I = 1,NPOIN3
+            IPLAN = I / NPOIN
+            II = I - IPLAN * NPOIN
+            NTOT%R(II) = NTOT%R(II) +
+     &                   TN%ADR(IND_FRA)%P%R(I) / VK_FRZL(1)
+          ENDDO
+          IF(NC_FRA.GT.1) THEN
+            DO I = 2,NC_FRA
+              DO J = 1,NPOIN3
+                IPLAN = J / NPOIN
+                II = J - NPOIN * IPLAN
+                NTOT%R(II) = NTOT%R(II) + TN%ADR(IND_FRA+I-1)%P%R(J) /
+     &                      VK_FRZL(I)
+              ENDDO
+            ENDDO
+          ENDIF
+          DO I = 1,NPOIN
+            NTOT%R(I) = NTOT%R(I) / NPLAN
+          ENDDO
+        ENDIF
+!
+        CALL OS('X=0     ', X=FRZL)
+        DO I=1,NC_FRA
+          IF( (LEO.AND.SORLEO(24+I)).OR.(IMP.AND.SORIMP(24+I)) ) THEN
+            NPLAN = NPOIN3 / NPOIN
+            DO J = 1, NPOIN3
+              IPLAN = J / NPOIN
+              II = J - NPOIN * IPLAN
+              FRZL%ADR(I)%P%R(II) = FRZL%ADR(I)%P%R(II) +
+     &                              TN%ADR(IND_FRA+I-1)%P%R(J)
+            ENDDO
+            DO J = 1,NPOIN
+              FRZL%ADR(I)%P%R(J) = FRZL%ADR(I)%P%R(J) / NPLAN
+            ENDDO
+          ENDIF
+        ENDDO
+!
+        CALL OS('X=0     ', X=NBP)
+        DO I=1,NC_FRA
+          IF( (LEO.AND.SORLEO(24+I+NC_FRA))
+     &         .OR.(IMP.AND.SORIMP(24+I+NC_FRA)) ) THEN
+            NPLAN = NPOIN3 / NPOIN
+            DO J = 1,NPOIN3
+              IPLAN = J / NPOIN
+              II = J - NPOIN * IPLAN
+              NBP%ADR(I)%P%R(II) = NBP%ADR(I)%P%R(II) +
+     &                             TN%ADR(IND_FRA+I-1)%P%R(J) *
+     &                             VK_FRZL(I)
+            ENDDO
+            DO J = 1,NPOIN
+              NBP%ADR(I)%P%R(J) = NBP%ADR(I)%P%R(J) / NPLAN
+            ENDDO
+          ENDIF
+        ENDDO
+!
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+1))
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+1)) ) THEN
+          CALL OS('X=0     ', X=TEMP)
+          NPLAN = NPOIN3 / NPOIN
+          DO I = 1,NPOIN3
+            IPLAN = I / NPOIN
+            II = I - NPOIN * IPLAN
+            TEMP%R(II) = TEMP%R(II) + TN%ADR(IND_T)%P%R(I)
+          ENDDO
+          DO I = 1,NPOIN
+            TEMP%R(I) = TEMP%R(I) / NPLAN
+          ENDDO
+        ENDIF
+!
+        IF(SALINITY) THEN
+          IF( (LEO.AND.SORLEO(24+4*NC_FRA+3))
+     &         .OR.(IMP.AND.SORIMP(24+4*NC_FRA+3)) ) THEN
+            CALL OS('X=0     ', X=TEMP)
+            NPLAN = NPOIN3 / NPOIN
+            DO I = 1,NPOIN3
+              IPLAN = I / NPOIN
+              II = I - NPOIN * IPLAN
+              SAL%R(II) = SAL%R(II) + TN%ADR(IND_S)%P%R(I)
+            ENDDO
+            DO I = 1,NPOIN
+              SAL%R(I) = SAL%R(I) / NPLAN
+            ENDDO
+          ENDIF
+        ENDIF
+!
+!       SURFACE
+!
+        IF( (LEO.AND.SORLEO(24)).OR.(IMP.AND.SORIMP(24)) ) THEN
           DO I = 1,NPOIN
             II = NPOIN3 - NPOIN + I
-            CTOT%R(I) = TN%ADR(IND_FRA)%P%R(II)
+            CTOTS%R(I) = TN%ADR(IND_FRA)%P%R(II)
           ENDDO
           IF(NC_FRA.GT.1) THEN
             DO I = 2,NC_FRA
               DO J = 1,NPOIN
                 II = NPOIN3 - NPOIN + J
-                CTOT%R(J) = CTOT%R(J) + TN%ADR(IND_FRA+I-1)%P%R(II)
+                CTOTS%R(J) = CTOTS%R(J) + TN%ADR(IND_FRA+I-1)%P%R(II)
               ENDDO
             ENDDO
           ENDIF
         ENDIF
 !
-        IF( (LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21)) ) THEN
+        IF( (LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23)) ) THEN
           DO I = 1,NPOIN
             II = NPOIN3 - NPOIN + I
             NTOT%R(I) = TN%ADR(IND_FRA)%P%R(II) / VK_FRZL(1)
@@ -133,7 +248,7 @@
             DO I = 2,NC_FRA
               DO J = 1,NPOIN
                 II = NPOIN3 - NPOIN + J
-                NTOT%R(J) = NTOT%R(J) + TN%ADR(IND_FRA+I-1)%P%R(II) /
+                NTOTS%R(J) = NTOTS%R(J) + TN%ADR(IND_FRA+I-1)%P%R(II) /
      &                      VK_FRZL(I)
               ENDDO
             ENDDO
@@ -141,39 +256,40 @@
         ENDIF
 !
         DO I=1,NC_FRA
-          IF( (LEO.AND.SORLEO(22+I)).OR.(IMP.AND.SORIMP(22+I)) ) THEN
+          IF( (LEO.AND.SORLEO(24+I+2*NC_FRA)).OR.
+     &        (IMP.AND.SORIMP(24+I+2*NC_FRA)) ) THEN
             DO J = 1, NPOIN
               II = NPOIN3 - NPOIN + J
-              FRZL%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II)
+              FRZLS%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II)
             ENDDO
           ENDIF
         ENDDO
 !
         DO I=1,NC_FRA
-          IF( (LEO.AND.SORLEO(22+I+NC_FRA))
-     &         .OR.(IMP.AND.SORIMP(22+I+NC_FRA)) ) THEN
+          IF( (LEO.AND.SORLEO(24+I+3*NC_FRA))
+     &         .OR.(IMP.AND.SORIMP(24+I+3*NC_FRA)) ) THEN
             DO J = 1,NPOIN
               II = NPOIN3 - NPOIN + J
-              NBP%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II) *
+              NBPS%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II) *
      &                            VK_FRZL(I)
             ENDDO
           ENDIF
         ENDDO
 !
-        IF( (LEO.AND.SORLEO(22+2*NC_FRA+1))
-     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+1)) ) THEN
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+2))
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+2)) ) THEN
           DO I = 1,NPOIN
             II = NPOIN3 - NPOIN + J
-            TEMP%R(I) = TN%ADR(IND_T)%P%R(II)
+            TEMPS%R(I) = TN%ADR(IND_T)%P%R(II)
           ENDDO
         ENDIF
 !
         IF(SALINITY) THEN
-          IF( (LEO.AND.SORLEO(22+2*NC_FRA+2))
-     &         .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2)) ) THEN
+          IF( (LEO.AND.SORLEO(24+4*NC_FRA+4))
+     &         .OR.(IMP.AND.SORIMP(24+2*NC_FRA+4)) ) THEN
             DO I = 1,NPOIN
               II = NPOIN3 - NPOIN + J
-              SAL%R(I) = TN%ADR(IND_S)%P%R(II)
+              SALS%R(I) = TN%ADR(IND_S)%P%R(II)
             ENDDO
           ENDIF
         ENDIF
@@ -201,28 +317,28 @@
         ENDIF
 !
         DO I=1,NC_FRA
-          IF( (LEO.AND.SORLEO(22+I)).OR.(IMP.AND.SORIMP(22+I)) ) THEN
+          IF( (LEO.AND.SORLEO(24+I)).OR.(IMP.AND.SORIMP(24+I)) ) THEN
             CALL OS('X=Y     ', X=FRZL%ADR(I)%P,
      &                          Y=TN%ADR(IND_FRA+I-1)%P)
           ENDIF
         ENDDO
 !
         DO I=1,NC_FRA
-          IF( (LEO.AND.SORLEO(22+I+NC_FRA))
-     &         .OR.(IMP.AND.SORIMP(22+I+NC_FRA)) ) THEN
+          IF( (LEO.AND.SORLEO(24+I+NC_FRA))
+     &         .OR.(IMP.AND.SORIMP(24+I+NC_FRA)) ) THEN
             CALL OS('X=CY    ', X=NBP%ADR(I)%P, Y=TN%ADR(IND_FRA+I-1)%P,
      &                          C=VK_FRZL(I))
           ENDIF
         ENDDO
 !
-        IF( (LEO.AND.SORLEO(22+2*NC_FRA+1))
-     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+1)) ) THEN
+        IF( (LEO.AND.SORLEO(24+2*NC_FRA+1))
+     &       .OR.(IMP.AND.SORIMP(24+2*NC_FRA+1)) ) THEN
           CALL OS('X=Y     ', X=TEMP, Y=TN%ADR(IND_T)%P)
         ENDIF
 !
         IF(SALINITY) THEN
-          IF( (LEO.AND.SORLEO(22+2*NC_FRA+2))
-     &         .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2)) ) THEN
+          IF( (LEO.AND.SORLEO(24+2*NC_FRA+2))
+     &         .OR.(IMP.AND.SORIMP(24+2*NC_FRA+2)) ) THEN
             CALL OS('X=Y     ', X=SAL, Y=TN%ADR(IND_S)%P)
           ENDIF
         ENDIF
@@ -230,19 +346,19 @@
       ENDIF
 !
       IF(SALINITY) THEN
-        I=1
+        I=2
       ELSE
         I=0
       ENDIF
 
       IF(DYN_ICOVER) THEN
-        IF( (LEO.AND.SORLEO(22+2*NC_FRA+2+I))
-     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+2+I)) ) THEN
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+3+I))
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+3+I)) ) THEN
           CALL OS('X=Y     ', X=DYNCOVC, Y=TN%ADR(IND_DCI)%P)
         ENDIF
 !
-        IF( (LEO.AND.SORLEO(22+2*NC_FRA+3+I))
-     &       .OR.(IMP.AND.SORIMP(22+2*NC_FRA+3+I)) ) THEN
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+4+I))
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+4+I)) ) THEN
           CALL OS('X=Y     ', X=DYNCOVT, Y=TN%ADR(IND_DTI)%P)
         ENDIF
       ENDIF
