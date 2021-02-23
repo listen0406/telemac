@@ -109,7 +109,7 @@
 !
       IF(PRESENT(NPOIN3)) THEN
 !
-!       MEAN
+!       AVERAGE
 !
         IF( (LEO.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22)) ) THEN
           CALL OS('X=0     ', X=CTOT)
@@ -287,7 +287,7 @@
           ENDIF
         ENDIF
 !
-      ELSE
+      ELSE !T2D
 !
         IF( (LEO.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22)) ) THEN
           CALL OS('X=Y     ', X=CTOT, Y=TN%ADR(IND_FRA)%P)
@@ -309,10 +309,22 @@
           ENDIF
         ENDIF
 !
+        IF( (LEO.AND.SORLEO(24)).OR.(IMP.AND.SORIMP(24)) ) THEN
+          CALL OS('X=Y     ', X=CTOTS, Y=CTOT)
+        ENDIF
+!
+        IF( (LEO.AND.SORLEO(23)).OR.(IMP.AND.SORIMP(23)) ) THEN
+          CALL OS('X=Y     ', X=NTOTS, Y=NTOT)
+        ENDIF
+!
         DO I=1,NC_FRA
           IF( (LEO.AND.SORLEO(24+I)).OR.(IMP.AND.SORIMP(24+I)) ) THEN
             CALL OS('X=Y     ', X=FRZL%ADR(I)%P,
      &                          Y=TN%ADR(IND_FRA+I-1)%P)
+          ENDIF
+          IF( (LEO.AND.SORLEO(24+I+2*NC_FRA)).OR.
+     &        (IMP.AND.SORIMP(24+I+2*NC_FRA)) ) THEN
+            CALL OS('X=Y     ', X=FRZLS%ADR(I)%P, Y=FRZL%ADR(I)%P)
           ENDIF
         ENDDO
 !
@@ -322,17 +334,30 @@
             CALL OS('X=CY    ', X=NBP%ADR(I)%P, Y=TN%ADR(IND_FRA+I-1)%P,
      &                          C=VK_FRZL(I))
           ENDIF
+          IF( (LEO.AND.SORLEO(24+I+3*NC_FRA))
+     &         .OR.(IMP.AND.SORIMP(24+I+3*NC_FRA)) ) THEN
+            CALL OS('X=Y     ', X=NBPS%ADR(I)%P, Y=NBP%ADR(I)%P)
+          ENDIF
         ENDDO
 !
-        IF( (LEO.AND.SORLEO(24+2*NC_FRA+1))
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+1))
      &       .OR.(IMP.AND.SORIMP(24+2*NC_FRA+1)) ) THEN
           CALL OS('X=Y     ', X=TEMP, Y=TN%ADR(IND_T)%P)
         ENDIF
 !
+        IF( (LEO.AND.SORLEO(24+4*NC_FRA+2))
+     &       .OR.(IMP.AND.SORIMP(24+2*NC_FRA+2)) ) THEN
+          CALL OS('X=Y     ', X=TEMPS, Y=TEMP)
+        ENDIF
+!
         IF(SALINITY) THEN
-          IF( (LEO.AND.SORLEO(24+2*NC_FRA+2))
-     &         .OR.(IMP.AND.SORIMP(24+2*NC_FRA+2)) ) THEN
+          IF( (LEO.AND.SORLEO(24+4*NC_FRA+3))
+     &         .OR.(IMP.AND.SORIMP(24+4*NC_FRA+3)) ) THEN
             CALL OS('X=Y     ', X=SAL, Y=TN%ADR(IND_S)%P)
+          ENDIF
+          IF( (LEO.AND.SORLEO(24+4*NC_FRA+4))
+     &         .OR.(IMP.AND.SORIMP(24+4*NC_FRA+4)) ) THEN
+            CALL OS('X=Y     ', X=SALS, Y=SAL)
           ENDIF
         ENDIF
 !
@@ -354,7 +379,8 @@
      &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+4+I)) ) THEN
           CALL OS('X=Y     ', X=DYNCOVT, Y=TN%ADR(IND_DTI)%P)
         ENDIF
-      ENDIF
+!
+      ENDIF !WHICH CALLING TELEMAC
 !
 !=======================================================================
 !
