@@ -74,7 +74,7 @@
       INTEGER LISPRD
 !     MAXIMUM NUMBER OF OUTPUT VARIABLES
 !
-      INTEGER, PARAMETER :: MAXVAR = 50
+      INTEGER, PARAMETER :: MAXVAR = 100
 !
 !     TO KNOW IF A VARIABLE WILL BE EXITED ON FILE, ON LISTING
 !
@@ -103,6 +103,8 @@
       PARAMETER ( ALIRE = (/
 !         1,2,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0,1,2,3,4,5,6,7,8,9,0,
      &    0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,
+     &    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+     &    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
      &    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 /) )
 !
 !     TITLE OF STUDY

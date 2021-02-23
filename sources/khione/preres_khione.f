@@ -341,12 +341,12 @@
         ENDDO
 !
         IF( (LEO.AND.SORLEO(24+4*NC_FRA+1))
-     &       .OR.(IMP.AND.SORIMP(24+2*NC_FRA+1)) ) THEN
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+1)) ) THEN
           CALL OS('X=Y     ', X=TEMP, Y=TN%ADR(IND_T)%P)
         ENDIF
 !
         IF( (LEO.AND.SORLEO(24+4*NC_FRA+2))
-     &       .OR.(IMP.AND.SORIMP(24+2*NC_FRA+2)) ) THEN
+     &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+2)) ) THEN
           CALL OS('X=Y     ', X=TEMPS, Y=TEMP)
         ENDIF
 !
