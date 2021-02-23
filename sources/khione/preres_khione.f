@@ -2,7 +2,7 @@
                       SUBROUTINE PRERES_KHIONE
 !                     ************************
 !
-     &(NPOIN,LT,TELSOR,TN,NPOIN3)
+     &(NPOIN,LT,TELSOR,TN,NPOIN3,NPLAN)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -30,11 +30,11 @@
 !
       INTEGER,               INTENT(IN) :: LT,NPOIN
       TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR,TN
-      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3
+      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J,II,IPLAN,NPLAN
+      INTEGER I,J,II,IPLAN
       LOGICAL IMP,LEO
 !
 !-----------------------------------------------------------------------
@@ -113,16 +113,15 @@
 !
         IF( (LEO.AND.SORLEO(22)).OR.(IMP.AND.SORIMP(22)) ) THEN
           CALL OS('X=0     ', X=CTOT)
-          NPLAN = NPOIN3 / NPOIN
           DO I = 1,NPOIN3
-            IPLAN = I / NPOIN
+            IPLAN = (I-1) / NPOIN
             II = I - IPLAN * NPOIN
             CTOT%R(II) = CTOT%R(II) + TN%ADR(IND_FRA)%P%R(I)
           ENDDO
           IF(NC_FRA.GT.1) THEN
             DO I = 2,NC_FRA
               DO J = 1,NPOIN3
-                IPLAN = J / NPOIN
+                IPLAN = (J-1) / NPOIN
                 II = J - NPOIN * IPLAN
                 CTOT%R(II) = CTOT%R(II) + TN%ADR(IND_FRA+I-1)%P%R(J)
               ENDDO
@@ -135,9 +134,8 @@
 !
         IF( (LEO.AND.SORLEO(21)).OR.(IMP.AND.SORIMP(21)) ) THEN
           CALL OS('X=0     ', X=NTOT)
-          NPLAN = NPOIN3 / NPOIN
           DO I = 1,NPOIN3
-            IPLAN = I / NPOIN
+            IPLAN = (I-1) / NPOIN
             II = I - IPLAN * NPOIN
             NTOT%R(II) = NTOT%R(II) +
      &                   TN%ADR(IND_FRA)%P%R(I) / VK_FRZL(1)
@@ -145,7 +143,7 @@
           IF(NC_FRA.GT.1) THEN
             DO I = 2,NC_FRA
               DO J = 1,NPOIN3
-                IPLAN = J / NPOIN
+                IPLAN = (J-1) / NPOIN
                 II = J - NPOIN * IPLAN
                 NTOT%R(II) = NTOT%R(II) + TN%ADR(IND_FRA+I-1)%P%R(J) /
      &                      VK_FRZL(I)
@@ -160,9 +158,8 @@
         CALL OS('X=0     ', X=FRZL)
         DO I=1,NC_FRA
           IF( (LEO.AND.SORLEO(24+I)).OR.(IMP.AND.SORIMP(24+I)) ) THEN
-            NPLAN = NPOIN3 / NPOIN
             DO J = 1, NPOIN3
-              IPLAN = J / NPOIN
+              IPLAN = (J-1) / NPOIN
               II = J - NPOIN * IPLAN
               FRZL%ADR(I)%P%R(II) = FRZL%ADR(I)%P%R(II) +
      &                              TN%ADR(IND_FRA+I-1)%P%R(J)
@@ -177,9 +174,8 @@
         DO I=1,NC_FRA
           IF( (LEO.AND.SORLEO(24+I+NC_FRA))
      &         .OR.(IMP.AND.SORIMP(24+I+NC_FRA)) ) THEN
-            NPLAN = NPOIN3 / NPOIN
             DO J = 1,NPOIN3
-              IPLAN = J / NPOIN
+              IPLAN = (J-1) / NPOIN
               II = J - NPOIN * IPLAN
               NBP%ADR(I)%P%R(II) = NBP%ADR(I)%P%R(II) +
      &                             TN%ADR(IND_FRA+I-1)%P%R(J) *
@@ -194,9 +190,8 @@
         IF( (LEO.AND.SORLEO(24+4*NC_FRA+1))
      &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+1)) ) THEN
           CALL OS('X=0     ', X=TEMP)
-          NPLAN = NPOIN3 / NPOIN
           DO I = 1,NPOIN3
-            IPLAN = I / NPOIN
+            IPLAN = (I-1) / NPOIN
             II = I - NPOIN * IPLAN
             TEMP%R(II) = TEMP%R(II) + TN%ADR(IND_T)%P%R(I)
           ENDDO
@@ -209,9 +204,8 @@
           IF( (LEO.AND.SORLEO(24+4*NC_FRA+3))
      &         .OR.(IMP.AND.SORIMP(24+4*NC_FRA+3)) ) THEN
             CALL OS('X=0     ', X=TEMP)
-            NPLAN = NPOIN3 / NPOIN
             DO I = 1,NPOIN3
-              IPLAN = I / NPOIN
+              IPLAN = (I-1) / NPOIN
               II = I - NPOIN * IPLAN
               SAL%R(II) = SAL%R(II) + TN%ADR(IND_S)%P%R(I)
             ENDDO

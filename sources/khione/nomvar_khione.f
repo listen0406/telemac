@@ -238,10 +238,10 @@
           MNEMO(ILAST+2) = 'N       '
           TEXTE(ILAST+3) = 'FRAZIL S     '
           TEXTPR(ILAST+3) = 'FRAZIL S     '
-          MNEMO(ILAST+3) = 'FS      '
+          MNEMO(ILAST+3) = 'SF      '
           TEXTE(ILAST+4) = 'NB PARTICLE S'
           TEXTPR(ILAST+4) = 'NB PARTICLE S'
-          MNEMO(ILAST+4) = 'NS      '
+          MNEMO(ILAST+4) = 'SN      '
         ELSE
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') I
@@ -259,12 +259,12 @@
      &                        //ADJUSTL(CHAR2)//'S'
             TEXTPR(ILAST+I+2*NC_FRA) = 'FRAZIL CLASS '
      &                        //ADJUSTL(CHAR2)//'S'
-            MNEMO(ILAST+I+2*NC_FRA)  = 'F'//ADJUSTL(CHAR2)//'S  '
+            MNEMO(ILAST+I+2*NC_FRA)  = 'SF'//ADJUSTL(CHAR2)//'  '
             TEXTE(ILAST+I+3*NC_FRA)='NB PARTICLE '
      &                            //ADJUSTL(CHAR2)//' '
             TEXTPR(ILAST+I+3*NC_FRA)  = 'NB PARTICLE '
      &                                //ADJUSTL(CHAR2)//'S'
-            MNEMO(ILAST+I+3*NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'S  '
+            MNEMO(ILAST+I+3*NC_FRA)  = 'SN'//ADJUSTL(CHAR2)//'  '
           ENDDO
         ENDIF
         TEXTE(ILAST+4*NC_FRA+1) = 'TEMPERATURE        '
@@ -272,7 +272,7 @@
         MNEMO(ILAST+4*NC_FRA+1) = 'TEMP    '
         TEXTE(ILAST+4*NC_FRA+2) = 'TEMPERATURE S      '
         TEXTPR(ILAST+4*NC_FRA+2) = 'TEMPERATURE S      '
-        MNEMO(ILAST+4*NC_FRA+2) = 'TEMP S  '
+        MNEMO(ILAST+4*NC_FRA+2) = 'TEMPS   '
         IF(SALINITY) THEN
           TEXTE(ILAST+4*NC_FRA+3) = 'SALINITY        '
           TEXTPR(ILAST+4*NC_FRA+3) = 'SALINITY        '

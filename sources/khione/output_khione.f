@@ -3,7 +3,7 @@
 !                     ************************
 !
      &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
-     & TN,NPOIN3)
+     & TN,NPOIN3,NPLAN)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -46,7 +46,7 @@
       DOUBLE PRECISION,      INTENT(IN) :: AT
       INTEGER,               INTENT(IN) :: LT,NPOIN
       LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
-      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3
+      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -89,7 +89,7 @@
 !
 !       PREPARES THE RESULTS
         IF (PRESENT(NPOIN3)) THEN
-          CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN,NPOIN3)
+          CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN,NPOIN3,NPLAN)
         ELSE
           CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN)
         ENDIF

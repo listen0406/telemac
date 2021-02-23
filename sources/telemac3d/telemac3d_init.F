@@ -1440,7 +1440,7 @@
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE MESH
      &    .FALSE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
      &    TA,
-     &    NPOIN3)
+     &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
 !
       ENDIF
@@ -1466,7 +1466,7 @@
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
      &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
      &    TA,
-     &    NPOIN3)
+     &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
       ENDIF
 !
