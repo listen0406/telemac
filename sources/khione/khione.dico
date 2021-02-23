@@ -28,7 +28,7 @@
 / INTEGER INDEX USED: 1-24,49-52 OUT OF  28
 / REAL INDEX USED: 1-48,50-50,52-52,56-59,62-65,67-67,69-71,73-75,98 OUT OF  66
 / LOGICAL INDEX USED: 1-6,9-9,16-17 OUT OF   9
-/ STRING INDEX USED: 1-8,10-16,25-26,35-37 OUT OF  20
+/ STRING INDEX USED: 1-18,25-26,35-37 OUT OF  20
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -247,7 +247,7 @@ TYPE = STRING
 INDEX = 7
 MNEMO = 'ICE\_FILES(ICERES)\%NAME'
 TAILLE = 0
-SUBMIT = 'ICERES-WRITE;ICERES;FACUL;BIN;ECR;SELAFIN'
+SUBMIT = 'ICERES-WRIT3DICERES;FACUL;BIN;ECR;SELAFIN'
 /DEFAUT = ''
 /DEFAUT1 = ''
 NIVEAU = 1
@@ -262,8 +262,7 @@ calcul avec la periodicite donnee par le mot cle \telkey{PERIODE DE
 SORTIES DES GLACES}.'
 AIDE1 =
 'Name of the file into which the computation results
-are written with a periodicity given by the keyword
-\telkey{ICE PRINTOUT PERIOD}.'
+are written with a periodicity given by TELEMAC'
 
 NOM = 'FORMAT DU FICHIER DES RESULTATS'
 NOM1 = 'RESULTS FILE FORMAT'
@@ -271,6 +270,67 @@ TYPE = STRING
 INDEX = 37
 TAILLE = 1
 MNEMO = 'ICE\_FILES(ICERES)\%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+CHOIX =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DES RESULTATS}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{RESULTS FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+
+NOM = 'FICHIER DES RESULTATS 3D'
+NOM1 = '3D RESULTS FILE'
+TYPE = STRING
+INDEX = 9
+MNEMO = 'ICE\_FILES(ICER3D)\%NAME'
+TAILLE = 0
+SUBMIT = 'ICER3D-WRITE;ICER3D;FACUL;BIN;ECR;SELAFIN'
+/DEFAUT = ''
+/DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats du
+calcul avec la periodicite donnee par TELEMAC'
+AIDE1 =
+'Name of the file into which the computation results
+are written with a periodicity given by the keyword
+\telkey{ICE PRINTOUT PERIOD}.'
+
+NOM = 'FORMAT DU FICHIER DES RESULTATS 3D'
+NOM1 = '3D RESULTS FILE FORMAT'
+TYPE = STRING
+INDEX = 17
+TAILLE = 1
+MNEMO = 'ICE\_FILES(ICER3D)\%FMT'
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
 NIVEAU = 2
@@ -618,6 +678,45 @@ Le choix des separateurs est libre.'
 AIDE1 =
 'Names of variables that may be written in the
 \telkey{ICE RESULTS FILE}.
+Every variable is represented by a group of letters with
+any separator between them , ; or blank.'
+
+NOM = 'VARIABLES 3D POUR LES SORTIES GRAPHIQUES'
+NOM1 = '3D VARIABLES FOR GRAPHIC PRINTOUTS'
+TYPE = STRING
+MNEMO = 'VARD3D'
+INDEX = 18
+TAILLE = 1
+DEFAUT = ''
+DEFAUT1 = ''
+APPARENCE = 'LISTE IS EDITABLE'
+CHOIX =
+'NTOT="TOTAL NUMBER OF PARTICLES"';
+'CTOT="TOTAL CONCENTRATION OF FRAZIL"';
+'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
+'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
+'TEMP="WATER TEMPERATURE"';
+'SAL="SALINITY OF WATER"';
+CHOIX1 =
+'NTOT="TOTAL NUMBER OF PARTICLES"';
+'CTOT="TOTAL CONCENTRATION OF FRAZIL"';
+'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
+'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
+'TEMP="WATER TEMPERATURE"';
+'SAL="SALINITY OF WATER"';
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Noms des variables que l''utilisateur veut ecrire dans
+le \telkey{FICHIER DES RESULTATS}.
+Chaque variable est representee par une lettre.
+Le choix des separateurs est libre.'
+AIDE1 =
+'Names of variables that may be written in the
+\telkey{RESULTS FILE}.
 Every variable is represented by a group of letters with
 any separator between them , ; or blank.'
 /

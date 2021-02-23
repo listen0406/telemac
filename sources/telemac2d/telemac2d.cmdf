@@ -756,6 +756,7 @@ files: declarations_khione.f
   friction_khione.f
   source_hydro_icover.f
   condice.f
+  nomvar3d_khione.f
   nomvar_khione.f
   lecdon_khione.f
   nametrac_khione.f

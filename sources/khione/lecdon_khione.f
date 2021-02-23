@@ -34,6 +34,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=8) ::   MNEMO(MAXVAR)
+      CHARACTER(LEN=8) ::   MNEMO3(MAXVAR)
       INTEGER          ::   K,I
       DOUBLE PRECISION ::   ANG
       CHARACTER(LEN=2) CHAR2
@@ -150,6 +151,8 @@
           ICEBLK=I
         ELSEIF(ICE_FILES(I)%TELNAME.EQ.'CLGRFO') THEN
           CLGRFO=I
+        ELSEIF(ICE_FILES(I)%TELNAME.EQ.'ICER3D') THEN
+          ICER3D=I
         ENDIF
       ENDDO
 !
@@ -197,6 +200,8 @@
       ICE_FILES(ICEREF)%FMT=MOTCAR( ADRESS(4,36) )(1:8)
       ICE_FILES(ICERES)%NAME=MOTCAR( ADRESS(4,7 ) )
       ICE_FILES(ICERES)%FMT=MOTCAR( ADRESS(4,37) )(1:8)
+      ICE_FILES(ICER3D)%NAME=MOTCAR( ADRESS(4,9 ) )
+      ICE_FILES(ICER3D)%FMT=MOTCAR( ADRESS(4,17) )(1:8)
       ! PREVIOUS ICE COVER FILE
       ICE_FILES(ICECOV)%NAME=MOTCAR( ADRESS(4,8) )
       ICE_FILES(ICECOV)%FMT=MOTCAR( ADRESS(4,14) )(1:8)
@@ -211,13 +216,18 @@
 !     UPDATE OF MNEMO AND NOMVARS
       DO I=1,MAXVAR
         MNEMO(I) = '        '
+        MNEMO3(I) = '        '
       ENDDO
       CALL NOMVAR_KHIONE( TEXTE,TEXTPR,MNEMO,NADVAR,NAMES_ADVAR )
+      CALL NOMVAR3D_KHIONE( TEXTE3,TEXTPR3,MNEMO3 )
 !     __________________________________________________________________
 !     GRAPHICAL OUTPUT VARIABLES
       VARDES = MOTCAR( ADRESS(4, 10) )(1:72)
       CALL MAJUS( VARDES )
       CALL SORTIE( VARDES , MNEMO , MAXVAR , SORLEO )
+      VARD3D = MOTCAR( ADRESS(4, 18) )(1:72)
+      CALL MAJUS( VARD3D )
+      CALL SORTIE( VARD3D , MNEMO3 , MAXVAR , SORLEO )
       VARIMP = MOTCAR( ADRESS(4, 11) )(1:72)
       CALL MAJUS( VARIMP )
       CALL SORTIE( VARIMP , MNEMO , MAXVAR , SORIMP )

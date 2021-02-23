@@ -730,6 +730,7 @@ path: <root>|sources|khione
 files: declarations_khione.f
   freezeup_khione.f
   interface_khione.f
+  nomvar3d_khione.f
   nomvar_khione.f
   lecdon_khione.f
   nametrac_khione.f

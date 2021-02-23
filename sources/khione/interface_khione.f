@@ -123,6 +123,17 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE NOMVAR3D_KHIONE
+     &(TEXTE,TEXTPR,MNEMO)
+      IMPLICIT NONE
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
+      CHARACTER(LEN=8),  INTENT(INOUT) :: MNEMO(*)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE OUTPUT_KHIONE
      &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
      & TN,NPOIN3)
