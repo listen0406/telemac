@@ -236,12 +236,12 @@
           TEXTE(ILAST+2) = 'NB PARTICLE  '
           TEXTPR(ILAST+2) = 'NB PARTICLE  '
           MNEMO(ILAST+2) = 'N       '
-          TEXTE(ILAST+1) = 'FRAZIL S     '
-          TEXTPR(ILAST+1) = 'FRAZIL S     '
-          MNEMO(ILAST+1) = 'FS      '
-          TEXTE(ILAST+2) = 'NB PARTICLE S'
-          TEXTPR(ILAST+2) = 'NB PARTICLE S'
-          MNEMO(ILAST+2) = 'NS      '
+          TEXTE(ILAST+3) = 'FRAZIL S     '
+          TEXTPR(ILAST+3) = 'FRAZIL S     '
+          MNEMO(ILAST+3) = 'FS      '
+          TEXTE(ILAST+4) = 'NB PARTICLE S'
+          TEXTPR(ILAST+4) = 'NB PARTICLE S'
+          MNEMO(ILAST+4) = 'NS      '
         ELSE
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') I
