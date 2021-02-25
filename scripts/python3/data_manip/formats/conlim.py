@@ -4,7 +4,6 @@ r"""@author TELEMAC-MASCARET Consortium
     Tools for handling boundary conditions files
 """
 
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

@@ -39,7 +39,6 @@ r"""@author Sebastien E. Bourban
             mixed set can be stored into one I2S/I3S file. To use this
             feature, type must be absent from the putInS call.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

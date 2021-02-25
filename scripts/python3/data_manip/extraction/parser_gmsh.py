@@ -6,7 +6,6 @@ r"""@author Sebastien E. Bourban
     @details
         Contains read/write functions for binary and asci MSH files
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

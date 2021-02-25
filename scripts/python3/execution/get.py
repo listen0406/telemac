@@ -1,7 +1,6 @@
 r""" @brief collection of get methods for runcode.py
 """
 
-from __future__ import print_function
 from os import path
 
 

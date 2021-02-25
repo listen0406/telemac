@@ -2,7 +2,6 @@ r"""@author TELEMAC-MASCARET Consortium
 
     Conversion of the i2s/i3s => shape files.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

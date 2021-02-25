@@ -17,7 +17,6 @@ r"""@author TELEMAC-MASCARET Consortium
             correctly fill-in the ipobO and the ikle in both 2D and 3D
             based on fancy numpy programing.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
