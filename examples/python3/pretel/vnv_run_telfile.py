@@ -174,6 +174,11 @@ def test_proj():
     Test of alter proj
     """
     print("\n ~> Testing alter proj")
+    try:
+        import pyproj
+    except ImportError:
+        print("Pyproj not Avaialable doing nothing")
+        return
 
     # TODO: Better test that check results
     file_name = "bts3d-v7-latlon.slf"
