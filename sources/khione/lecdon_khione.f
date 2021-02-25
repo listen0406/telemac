@@ -231,6 +231,7 @@
       VARIMP = MOTCAR( ADRESS(4, 11) )(1:72)
       CALL MAJUS( VARIMP )
       CALL SORTIE( VARIMP , MNEMO , MAXVAR , SORIMP )
+      CALL SORTIE( VARIMP , MNEMO3 , MAXVAR , SORIMP3 )
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

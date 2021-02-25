@@ -742,6 +742,8 @@ files: declarations_khione.f
   output_khione.f
   source_frazil.f
   condice.f
+  preres3d_khione.f
+  output3d_khione.f
 
 [nestor]
 path: <root>|sources|nestor

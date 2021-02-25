@@ -78,7 +78,8 @@
 !
 !     TO KNOW IF A VARIABLE WILL BE EXITED ON FILE, ON LISTING
 !
-      LOGICAL SORLEO(MAXVAR),SORIMP(MAXVAR),SORLEO3(MAXVAR)
+      LOGICAL SORLEO(MAXVAR),SORIMP(MAXVAR)
+      LOGICAL SORIMP3(MAXVAR),SORLEO3(MAXVAR)
 !
 !     BLOCK OF VARIABLES FOR OUTPUT
 !
@@ -1138,7 +1139,7 @@
 !
 !     BLOCK OF WORKING ARRAYS
 !
-      TYPE(BIEF_OBJ), TARGET :: TB
+      TYPE(BIEF_OBJ), TARGET :: TB,TB3
 !
 !=======================================================================
 !
@@ -1150,6 +1151,7 @@
 !     TARGETS ARE DEFINED IN POINT_KHIONE.
 !
       TYPE(BIEF_OBJ),POINTER :: T1,T2,T3,T4,T5,T6
+      TYPE(BIEF_OBJ),POINTER :: T1_3,T2_3
 !
 !=======================================================================
 !

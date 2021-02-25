@@ -871,6 +871,8 @@ files: declarations_khione.f
   friction_khione.f
   source_hydro_icover.f
   condice.f
+  preres3d_khione.f
+  output3d_khione.f
 
 [nestor]
 path: <root>|sources|nestor

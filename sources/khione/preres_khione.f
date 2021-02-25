@@ -178,7 +178,7 @@
               IPLAN = (J-1) / NPOIN
               II = J - NPOIN * IPLAN
               NBP%ADR(I)%P%R(II) = NBP%ADR(I)%P%R(II) +
-     &                             TN%ADR(IND_FRA+I-1)%P%R(J) *
+     &                             TN%ADR(IND_FRA+I-1)%P%R(J) /
      &                             VK_FRZL(I)
             ENDDO
             DO J = 1,NPOIN
@@ -263,7 +263,7 @@
      &         .OR.(IMP.AND.SORIMP(24+I+3*NC_FRA)) ) THEN
             DO J = 1,NPOIN
               II = NPOIN3 - NPOIN + J
-              NBPS%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II) *
+              NBPS%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(II) /
      &                            VK_FRZL(I)
             ENDDO
           ENDIF
@@ -332,7 +332,7 @@
           IF( (LEO.AND.SORLEO(24+I+NC_FRA))
      &         .OR.(IMP.AND.SORIMP(24+I+NC_FRA)) ) THEN
             CALL OS('X=CY    ', X=NBP%ADR(I)%P, Y=TN%ADR(IND_FRA+I-1)%P,
-     &                          C=VK_FRZL(I))
+     &                          C=1.D0/VK_FRZL(I))
           ENDIF
           IF( (LEO.AND.SORLEO(24+I+3*NC_FRA))
      &         .OR.(IMP.AND.SORIMP(24+I+3*NC_FRA)) ) THEN

@@ -154,6 +154,26 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE OUTPUT3D_KHIONE
+     &(TITLE,AT,LT,MESH,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
+     & TN,NPOIN3,NPLAN)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      CHARACTER(LEN=72),     INTENT(IN) :: TITLE
+      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TN
+      INTEGER, DIMENSION(3), INTENT(IN) :: DATE
+      INTEGER, DIMENSION(3), INTENT(IN) :: MARTIM
+      DOUBLE PRECISION,      INTENT(IN) :: AT
+      INTEGER,               INTENT(IN) :: LT
+      LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
+      INTEGER,               INTENT(IN) :: NPOIN3,NPLAN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE POINT_KHIONE
      &( MESH,IELMX, MESH3D,IELM3 )
       USE BIEF_DEF
@@ -175,6 +195,19 @@
       INTEGER,               INTENT(IN) :: LT,NPOIN
       TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR,TN
       INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE PRERES3D_KHIONE
+     &(LT,TN,NPOIN3)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER,               INTENT(IN) :: LT
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TN
+      INTEGER,               INTENT(IN) :: NPOIN3
         END SUBROUTINE
       END INTERFACE
 !

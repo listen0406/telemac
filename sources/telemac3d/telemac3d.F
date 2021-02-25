@@ -2133,6 +2133,19 @@
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT3D_KHIONE'
+        CALL OUTPUT3D_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH3D,
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    TA,
+     &    NPOIN3,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'
       ENDIF
 !
 !=======================================================================
