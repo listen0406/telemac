@@ -27,8 +27,8 @@ def one_win(curr_win=0):
 
     # CHOICE OF THE CONFIGURATION
     #
-    #configuration = 'Garonne_1981_flood'
-    configuration = 'Channel'
+    configuration = 'Garonne_1981_flood'
+    #configuration = 'Channel'
     
     # ================================================================================== #
     # USER SETTINGS
@@ -164,18 +164,27 @@ def one_win(curr_win=0):
     # -------------
    
     if run_ensemble or run_analysis:
-        # User defined procedure for mapping perturbations (or increment)
-        ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
         if configuration == 'Garonne_1981_flood':
+            # Initial parameters values
+            xb = np.array([17, 45, 38, 40],dtype=np.float64)
+            
+            # User defined procedure for mapping perturbations (or increment)
+            ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
             pert_config = Garonne(ks_area_file=ks_area_file,
                                   map_switch={'Ks': [True, True, True, True],
-                                              'Q': [False, False, False]})
+                                              'Q': [False, False, False]},
+                                  valid_range={'Ks': [(8.,34),(15.,60.),(15.,60.),(15.,60.)],
+                                              'Q': [(0.4,2.5),(-300,300),(-7200,7200)]})
             sigma_pert = np.array([3.,5.,5.,5.])
             law_pert  = ['Uniform','Uniform','Uniform','Uniform']
             sigma_pert = sigma_pert[pert_config.map_switch['Ks']]
             law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
             pert_mapper = pert_config.static_ks_dyn_q
         if configuration == 'Channel':
+            # Initial parameters values
+            xb = np.array([30.589],dtype=np.float64)            
+            
+            # User defined procedure for mapping perturbations (or increment)
             pert_config = Channel()
             sigma_pert = np.array([5.])
             law_pert  = np.array(['Uniform'])
@@ -306,10 +315,6 @@ def one_win(curr_win=0):
         ens_pert = []  # Prepared empty on other processors (could be set to None)
         if study.master:
             if ini_win:
-                if configuration == 'Garonne_1981_flood':
-                    xb = np.array([17, 45, 38, 40],dtype=np.float64)
-                if configuration == 'Channel':
-                    xb = np.array([30.589],dtype=np.float64)
                 xa_anom_wgt = 0.
                 xa_anom = np.zeros(len(xb),dtype=np.float64)
             else:
@@ -336,6 +341,8 @@ def one_win(curr_win=0):
                 ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
             # Add 0 centered anomalies to background state
             ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
+            if hasattr(pert_config, "enforce_range"):
+                ens_pert = pert_config.enforce_range(ens_pert)
             if debug_EnKF:
                 print ('ens_pert=', ens_pert)
             # Validate the pertubation
@@ -350,12 +357,14 @@ def one_win(curr_win=0):
         if study.master:
             # Choose the "True parameters" for the nature run
             if configuration == 'Garonne_1981_flood':
-                true_params = [[18., 48., 41., 43.]]
+                true_params = np.array([18., 48., 41., 43.])
                 true_param = true_params[pert_config.map_switch['Ks']]
             if configuration == 'Channel':
                 true_param_wins = [[35.],[35.],[35.],[37.],[40.]]
                 true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
                                       dtype=np.float64)
+            if hasattr(pert_config, "enforce_range"):
+                true_param = pert_config.enforce_range(true_param)
             if debug_EnKF:
                 print ('true_param', true_param)
         # Generate the reference for observations (perfect case)
@@ -520,7 +529,10 @@ def one_win(curr_win=0):
             print ('R matrix\n', obserr.C)
 
         xa = EnKF_analysis(xb, Hxb, obserr, yo, upd_ana)
-            
+         
+        if hasattr(pert_config, "enforce_range"):
+            xa = pert_config.enforce_range(xa)
+
         if verbose_EnKF:
             print('x_b\n',xb)
             print('x_a\n',xa)
