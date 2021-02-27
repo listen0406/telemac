@@ -34,7 +34,6 @@ r"""@author Sebastien E. Bourban
          mesh to these.
          - It should be parallelised fairly easily.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

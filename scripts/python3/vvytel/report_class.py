@@ -4,7 +4,6 @@ r"""@author TELEMAC-MASCARET Consortium
                  TELEMAC-MASCARET consortium members
     @brief Report class for validation
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

@@ -2,7 +2,6 @@
 """@author TELEMAC-MASCARET Consortium
     @brief runcode is the execution launcher for all TELEMAC modules
 """
-from __future__ import print_function
 # _____             ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

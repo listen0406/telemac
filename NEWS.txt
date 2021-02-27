@@ -1,5 +1,6 @@
 Trunk
 ===========================
+ARTEMIS : reading of the correct names of variables in a tomawac output spectrum results file.
 
 GAIA: fix bug reading PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES
 in 2D and 3D and when reading COEFFICIENT FOR HORIZONTAL / VERTICAL DIFFUSION

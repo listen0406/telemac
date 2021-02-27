@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE NONNEWT_FV
-!                    *********************
+!                   *********************
+                    SUBROUTINE NONNEWT_FV
+!                   *********************
 !
      &(IS,UA,AKAP)
 !
@@ -56,7 +56,7 @@
 !
       IF((HN%R(IS).LE.1.D-12).OR.
      &   (UA(1,IS).LE.1.D-12)) THEN
-         AKAP=AKAP    ! WE DO NOTHING
+        AKAP=AKAP    ! WE DO NOTHING
       ELSE
 !
 !
@@ -100,7 +100,7 @@
         IF(OPTBGHM.EQ.1) THEN
           M = 1.D3
 !
-!		  COMPUTES STRAIN RATE DU/DZ = K/8*U/H
+!         COMPUTES STRAIN RATE DU/DZ = K/8*U/H
 !         DEFAULT K=24, PARABOLIC PROFILE FOR LAMINAR FLOW
           SRXY = MAX(NN_K,24.D0) * VNORM / (8.D0 * HN%R(IS))
 !
@@ -115,11 +115,11 @@
           MUZERO = AA*NN_VISC
           KB = MUZERO / MAX(NN_YIELD,1.D-6)
 !
-!		  COMPUTES STRAIN RATE DU/DZ = K/8*U/H
+!         COMPUTES STRAIN RATE DU/DZ = K/8*U/H
 !         DEFAULT K=24, PARABOLIC PROFILE FOR LAMINAR FLOW
           SRXY = MAX(NN_K,24.D0) * VNORM / (8.D0 * HN%R(IS))
 !
-!		  COMPUTES EFFECTIVE VISCSITY WITH CROSS FORMULATION
+!         COMPUTES EFFECTIVE VISCSITY WITH CROSS FORMULATION
           MUEFF = (MUZERO + NN_VISC*KB*SRXY) / (1.D0 + KB*SRXY)
 !
           AKAP = AKAP + DT * SRXY * MUEFF /
@@ -128,21 +128,21 @@
 !
 !       OPTION 3: CUBIC EQUATION FOR SHEAR STRESS (RICKENMANN, 1990)
         ELSEIF(OPTBGHM.EQ.3) THEN
-         ACOF = 2.D0
-         BCOF =-3.D0*(NN_YIELD+2.D0*NN_VISC*MAX(VNORM,VMIN)/HN%R(IS))
-         CCOF = 0.D0
-         DCOF = NN_YIELD**3
-         CALL CUBEEQUATION(ACOF,BCOF,CCOF,DCOF,REALS,UNKWN)
-         IF(REALS.EQ.1) TAU0 = UNKWN(1)
-         IF(REALS.EQ.3) THEN
-!          SELECTING THE POSITIVE ROOT CLOSEST FROM THEORETICAL TAU0
-           UNKWN_DIFF = (/9.9D99,9.99D99,9.99D99/)
-           THEOVAL = NN_YIELD+3.D0*MAX(VNORM,VMIN)/HN%R(IS)*NN_VISC
-           DO I=1,3
-             IF(UNKWN(I).GT.0.D0) UNKWN_DIFF(I)=ABS(UNKWN(I)-THEOVAL)
-           ENDDO
-           TAU0 = UNKWN(MINLOC(UNKWN_DIFF,1))
-         ENDIF
+          ACOF = 2.D0
+          BCOF =-3.D0*(NN_YIELD+2.D0*NN_VISC*MAX(VNORM,VMIN)/HN%R(IS))
+          CCOF = 0.D0
+          DCOF = NN_YIELD**3
+          CALL CUBEEQUATION(ACOF,BCOF,CCOF,DCOF,REALS,UNKWN)
+          IF(REALS.EQ.1) TAU0 = UNKWN(1)
+          IF(REALS.EQ.3) THEN
+!           SELECTING THE POSITIVE ROOT CLOSEST FROM THEORETICAL TAU0
+            UNKWN_DIFF = (/9.9D99,9.99D99,9.99D99/)
+            THEOVAL = NN_YIELD+3.D0*MAX(VNORM,VMIN)/HN%R(IS)*NN_VISC
+            DO I=1,3
+              IF(UNKWN(I).GT.0.D0) UNKWN_DIFF(I)=ABS(UNKWN(I)-THEOVAL)
+            ENDDO
+            TAU0 = UNKWN(MINLOC(UNKWN_DIFF,1))
+          ENDIF
 !         RAISE ERROR IF NO POSITIVE ROOT
           IF(TAU0.LT.0.D0) THEN
             WRITE(LU,*) ' '
@@ -175,7 +175,7 @@
 !       USES PAPANASTASIOU'S EXPONENTIAL REGULARIZATION (1987)
         M = 1.D3
 !
-!		COMPUTES STRAIN RATE DU/DZ = K/8*U/H
+!       COMPUTES STRAIN RATE DU/DZ = K/8*U/H
 !       DEFAULT K=24, PARABOLIC PROFILE FOR LAMINAR FLOW
         SRXY = MAX(NN_K,24.D0) * VNORM / (8.D0 * HN%R(IS))
 !

@@ -22,7 +22,7 @@
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
 /
-/ INTEGER INDEX USED: 1-5 OUT OF   5
+/ INTEGER INDEX USED: 1-6 OUT OF   6
 / REAL INDEX USED: 1-10 OUT OF  10
 / LOGICAL INDEX USED: 1-15 OUT OF  15
 / STRING INDEX USED: 3-11,14-18,22-31 OUT OF  24
@@ -796,6 +796,26 @@ en joignant les milieux des aretes.'
 AIDE1 =
 'Cuts every element of the mesh in four homothetic elements
 by joigning the middle points of each side.'
+/
+NOM = 'MAX DE SEGMENTS PAR POINT'
+NOM1 = 'MAX SEGMENTS PER POINT'
+TYPE = INTEGER
+INDEX = 6
+TAILLE = 1
+DEFAUT = 11
+DEFAUT1 = 11
+MNEMO = 'MAX_SEG_PER_POINT'
+RUBRIQUE =
+'TRAITEMENT';'RAFFINEMENT';''
+RUBRIQUE1 =
+'TREATMENT';'REFINEMENT';''
+NIVEAU = 1
+AIDE =
+'Nombre max de segments qui contiennent le meme point.
+Cette valeur est à incrémentée si le code le demande.'
+AIDE1 =
+'Max number of segments containing the same point.
+This is to be increased if the code asks for it.'
 /
 NOM = 'NOMBRE DE SOMMETS DU POLYGONE DE RAFFINEMENT'
 NOM1 = 'NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH'

@@ -18,7 +18,6 @@ r"""@author Sebastien E. Bourban
           the SPG file are extracted only at the nodes where the SPONGE mask
           value is more than 0.5.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
