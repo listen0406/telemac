@@ -14,7 +14,8 @@ from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
 from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed, mean0
-from Garonne_1981 import Garonne
+from Garonne_EnKF import Garonne
+from Channel_EnKF import Channel
 
 def main(first_win=0,last_win=0):
     for curr_win in range(first_win, int(last_win+1)):
@@ -26,8 +27,8 @@ def one_win(curr_win=0):
 
     # CHOICE OF THE CONFIGURATION
     #
-    configuration = 'Garonne_1981_flood'
-    #configuration = 'Channel'
+    #configuration = 'Garonne_1981_flood'
+    configuration = 'Channel'
     
     # ================================================================================== #
     # USER SETTINGS
@@ -71,7 +72,7 @@ def one_win(curr_win=0):
         if configuration == 'Garonne_1981_flood':
             in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
         if configuration == 'Channel':
-            in_pert_file = os.path.join('2d_rect','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
+            in_pert_file = os.path.join('Channel','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
         draw_perturbations = not os.path.isfile(in_pert_file)
 
     # Obs rejection threshold in multiples of obs rms
@@ -151,7 +152,7 @@ def one_win(curr_win=0):
                         'workdir prefix': os.path.join('workspace', 'Garonne_Enkf')}
             out_freq_ana  = 900.
         if configuration == 'Channel':
-            settings = {'cas file': os.path.join('2d_rect', 'T2DCAS'),
+            settings = {'cas file': os.path.join('Channel', 'T2DCAS'),
                         'mpi procs': 2,
                         'res file': 'sortie_2dr.slf',
                         'user procedure': model_tuning,
@@ -168,18 +169,17 @@ def one_win(curr_win=0):
         if configuration == 'Garonne_1981_flood':
             pert_config = Garonne(ks_area_file=ks_area_file,
                                   map_switch={'Ks': [True, True, True, True],
-                                              'Q': False})
+                                              'Q': [False, False, False]})
             sigma_pert = np.array([3.,5.,5.,5.])
             law_pert  = ['Uniform','Uniform','Uniform','Uniform']
+            sigma_pert = sigma_pert[pert_config.map_switch['Ks']]
+            law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
+            pert_mapper = pert_config.static_ks_dyn_q
         if configuration == 'Channel':
-            pert_config = Garonne(ks_area_file=ks_area_file,
-                                  map_switch={'Ks': [True],
-                                              'Q': False})
+            pert_config = Channel()
             sigma_pert = np.array([5.])
-            law_pert  = ['Uniform']
-        sigma_pert = sigma_pert[pert_config.map_switch['Ks']]
-        law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
-        pert_mapper = pert_config.static_ks_q
+            law_pert  = np.array(['Uniform'])
+            pert_mapper = pert_config.static_ks
 
     # Its more like a control and B definition here
     # Should indicate bounds of accepted control values
@@ -350,12 +350,12 @@ def one_win(curr_win=0):
         if study.master:
             # Choose the "True parameters" for the nature run
             if configuration == 'Garonne_1981_flood':
-                true_param_wins = [[18., 48., 41., 43.]]
+                true_params = [[18., 48., 41., 43.]]
+                true_param = true_params[pert_config.map_switch['Ks']]
             if configuration == 'Channel':
                 true_param_wins = [[35.],[35.],[35.],[37.],[40.]]
-            true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
-                                  dtype=np.float64)
-            true_param = true_param[pert_config.map_switch['Ks']]
+                true_param = np.array(true_param_wins[curr_win % len(true_param_wins)],
+                                      dtype=np.float64)
             if debug_EnKF:
                 print ('true_param', true_param)
         # Generate the reference for observations (perfect case)
