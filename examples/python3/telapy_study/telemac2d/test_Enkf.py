@@ -133,8 +133,6 @@ def one_win(curr_win=0):
     restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
     restart_time = (restart_date - exp_ref_date).total_seconds()
 
-    # Should consider sub-windows from Smurf (what are they?)
-    
     # ------------------------------------------------
     # Model
     # -----
