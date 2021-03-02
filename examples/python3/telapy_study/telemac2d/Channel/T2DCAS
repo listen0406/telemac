@@ -4,8 +4,8 @@
 TITRE : 'TELEMAC-2D Rectangular channel'
 DATE DE L'ORIGINE DES TEMPS = 2021;01;06
 HEURE DE L'ORIGINE DES TEMPS = 0;0;0
-FICHIER DES CONDITIONS AUX LIMITES = '../../Channel/T2DCLI'
-FICHIER DE GEOMETRIE = '../../Channel/T2DGEO'
+FICHIER DES CONDITIONS AUX LIMITES = '../../T2DCLI'
+FICHIER DE GEOMETRIE = '../../T2DGEO'
 FICHIER DES RESULTATS = 'T2D_Resultats.slf'
 VARIABLES POUR LES SORTIES GRAPHIQUES             = 'U,V,S,B,H,Q'
 VARIABLES A IMPRIMER                              = ''
@@ -18,7 +18,7 @@ PERIODE DE SORTIE LISTING                         = 900
 //                    CONDITIONS INITIALES
 //----------------------------------------------------------------------
 SUITE DE CALCUL : OUI
-FICHIER DU CALCUL PRECEDENT = '../../Channel/WaterLineInit_84600.slf'
+FICHIER DU CALCUL PRECEDENT = '../../WaterLineInit_84600.slf'
 //----------------------------------------------------------------------
 //                    CONDITIONS AUX LIMITES
 //----------------------------------------------------------------------

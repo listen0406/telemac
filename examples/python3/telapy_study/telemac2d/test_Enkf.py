@@ -150,7 +150,7 @@ def one_win(curr_win=0):
                         'workdir prefix': os.path.join('workspace', 'Garonne_Enkf')}
             out_freq_ana  = 900.
         if configuration == 'Channel':
-            settings = {'cas file': os.path.join('Channel', 'T2DCAS'),
+            settings = {'cas file': os.path.join('Channel', 'T2DCAS_test'),
                         'mpi procs': 2,
                         'res file': 'sortie_2dr.slf',
                         'user procedure': model_tuning,
@@ -386,7 +386,8 @@ def one_win(curr_win=0):
                           'restart dir': inpdir,
                           'results dir': resdir,
                           'run length': win_length,
-                          'slf freq': obs_freq},
+                          'slf freq': obs_freq,
+                          'slf timelist': [win_assim_shift]},
                          true_param,
                          pert_mapper,
                          fields,
@@ -618,6 +619,9 @@ def one_win(curr_win=0):
                 study.Hx.save(os.path.join(resdir,'analysis_obs.pkl'))
                 study.Hx.export(os.path.join(resdir,'analysis_obs.geojson'))
                 print("Completed Analysis Run for window {}".format(curr_win),flush=True)
+
+    if run_ensemble or run_analysis:
+        del study
 
 ##############################################
 

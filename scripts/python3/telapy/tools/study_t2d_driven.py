@@ -146,6 +146,13 @@ class Telemac2DStudy(object):
         # Back to caller directory
         os.chdir(caller_cwd)
 
+    def __del__(self):
+        """
+        Final cleaning of MPI communicators
+        """
+        self.t2d_comm.Free()
+        self.wcomm.Free()
+        
     def parallel_setup(self, comm):
         """
         Create the parallel environment for running simultaneous
@@ -154,7 +161,7 @@ class Telemac2DStudy(object):
 
         # Store the reference overall communicator and its features
         # Prefix w as in world
-        self.wcomm = comm
+        self.wcomm = comm.Dup()
         self.wsize = self.wcomm.Get_size()
         self.wrank = self.wcomm.Get_rank()
         self.wmast = self.wrank == 0
@@ -795,7 +802,7 @@ class Telemac2DStudy(object):
                     else:
                         os.remove('T2DPRE')
                 os.symlink(inpfile, 'T2DPRE')
-            self.wcomm.Barrier()
+            self.t2d_comm.Barrier()
                 
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
                              recompile=False, log_lvl=self.log_lvl, stdout=0)
