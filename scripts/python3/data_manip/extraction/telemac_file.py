@@ -1855,13 +1855,24 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         else:
             self._values = None
 
-    def write(self):
+
+    def write_mesh(self):
         """
-        Writting data from class into file
+        Writting mesh from class into file
         """
         # Header part
         self.logger.debug("Writting header information from class in file %s",
                           self.file_name)
+        # Case when there are no variables in mesh
+        if self._nvar is None and self._values is None and \
+           self._varnames is None and self._varunits is None and \
+           self._times is None and self._ntimestep is None:
+            self._nvar = 0
+            self._values = np.zeros((0, 0, self._npoin3))
+            self._varnames = []
+            self._varunits = []
+            self._times = np.zeros((0))
+            self._ntimestep = 0
         # Checking that variables are properly sets
         for variable in ['title', 'varnames', 'varunits', 'nvar']:
             if getattr(self, "_"+variable) is None:
@@ -1881,7 +1892,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         self.set_header(self._title, self._nvar, self._varnames,
                         self._varunits)
-
         # Mesh part
         date2 = np.zeros((3), dtype=np.int32)
         time2 = np.zeros((3), dtype=np.int32)
@@ -1924,6 +1934,10 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                          lihbor, liubor, livbor, hbor, ubor, vbor, chbord,
                          litbor, tbor, atbor, btbor, color)
 
+    def write_data(self):
+        """
+        Writting data from class into file
+        """
         # Data part
         self.logger.debug("Writting data information from class in file %s",
                           self.file_name)
@@ -1953,6 +1967,13 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             for j in range(self._nvar):
                 self.add_data(self._varnames[j], self._varunits[j],
                               time, i, j == 0, self._values[i, j])
+    def write(self):
+        """
+        Writting data from class into file
+        """
+        self.write_mesh()
+        self.write_data()
+
 
     def print_info(self, full=False):
         """
@@ -1963,7 +1984,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         print('~> Generic info')
         print()
 
-        # TODO: print full title or without format ?
         print("  - Title: {}".format(self.title[:-8].strip()))
         date = self.datetime
         if any(date != 0):

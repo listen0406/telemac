@@ -394,8 +394,7 @@
      & HW, THETAC, TOBCW_MEAN, TOBCW_MAX, CSTAEQ)
 !
       USE BIEF_DEF
-      USE DECLARATIONS_GAIA, ONLY : NOMBLAY,MASS_SAND,NSAND,
-     &                                 NUM_ICLA_ISAND
+      USE DECLARATIONS_GAIA, ONLY : NOMBLAY,NSAND
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -822,7 +821,7 @@
 !
       !================================================================!
       LOGICAL RECURSIVE FUNCTION CVSP_CHECK_F_GAIA
-     &(J,K, SOMETEXT) 
+     &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT
@@ -832,7 +831,7 @@
 !
       !================================================================!
       LOGICAL RECURSIVE FUNCTION CVSP_CHECK_L_GAIA
-     &(J,K, SOMETEXT) 
+     &(J,K, SOMETEXT)
       INTEGER,          INTENT(IN) :: J
       INTEGER,          INTENT(IN) :: K
       CHARACTER(LEN=10),INTENT(IN) :: SOMETEXT

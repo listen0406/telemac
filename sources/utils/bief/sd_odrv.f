@@ -159,7 +159,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER V,L,HEAD,TMP,Q,NEXT,MAXU
+      INTEGER V,L,HEAD,TMP,Q,MAXU
       LOGICAL DFLAG
 !
 !-----------------------------------------------------------------------
@@ -176,7 +176,6 @@
       V    = 1
       L    = V     +  MAXU
       HEAD = L     +  MAXU
-      NEXT = HEAD  +  N
       IF(MAXU.LT.N) GO TO 110
 !
       CALL SD_MD(N,IA,JA,MAXU,ISP(V),ISP(L),ISP(HEAD),P,IP,ISP(V),FLAG)

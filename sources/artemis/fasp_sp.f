@@ -43,8 +43,7 @@
       INTEGER N1,N2,N3,N4
 !
       DOUBLE PRECISION DIST1,DIST2,DIST3,DIST4
-      DOUBLE PRECISION ZCADR1,ZCADR2,ZCADR3,ZCADR4
-      DOUBLE PRECISION DIFX,DIFY,DIST,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+      DOUBLE PRECISION DIFX,DIFY,DIST
       DOUBLE PRECISION ZNUM,ZDEN
 !
       LOGICAL OK1,OK2,OK3,OK4
@@ -63,11 +62,6 @@
       OK3 = .FALSE.
       OK4 = .FALSE.
 !
-      ZCADR1=0.D0
-      ZCADR2=0.D0
-      ZCADR3=0.D0
-      ZCADR4=0.D0
-!
       INUM = 0
 !
 !     LOOP ON THE SET OF TOMAWAC SPECTRA POINTS (THERE ARE NP)
@@ -82,8 +76,6 @@
 ! ->QUADRANT 1 :
         IF( DIFX.LE.0.D0 .AND. DIFY.LE.0.D0) THEN
           IF(DIST.LE.DIST1)THEN
-            IF(DEBUG.GT.0) X1=XRELV(N)
-            IF(DEBUG.GT.0) Y1=YRELV(N)
             DIST1=DIST
             N1=N
             OK1 = .TRUE.
@@ -92,8 +84,6 @@
 ! ->QUADRANT 2 :
         ELSEIF( DIFX.GE.0.D0 .AND. DIFY.LE.0.D0) THEN
           IF(DIST.LE.DIST2)THEN
-            IF(DEBUG.GT.0) X2=XRELV(N)
-            IF(DEBUG.GT.0) Y2=YRELV(N)
             DIST2=DIST
             N2=N
             OK2 = .TRUE.
@@ -102,8 +92,6 @@
 ! ->QUADRANT 3 :
         ELSEIF( DIFX.GE.0.D0 .AND. DIFY.GE.0.D0) THEN
           IF(DIST.LE.DIST3)THEN
-            IF(DEBUG.GT.0) X3=XRELV(N)
-            IF(DEBUG.GT.0) Y3=YRELV(N)
             DIST3=DIST
             N3=N
             OK3 = .TRUE.
@@ -112,8 +100,6 @@
 ! ->QUADRANT 4 :
         ELSEIF( DIFX.LE.0.D0 .AND. DIFY.GE.0.D0) THEN
           IF(DIST.LE.DIST4)THEN
-            IF(DEBUG.GT.0) X4=XRELV(N)
-            IF(DEBUG.GT.0) Y4=YRELV(N)
             DIST4=DIST
             N4=N
             OK4 = .TRUE.
@@ -138,22 +124,18 @@
           ZNUM = 0.D0
           ZDEN = 0.D0
           IF(OK1) THEN
-!        IF(DEBUG.GT.0) WRITE(LU,*) IDIR,'OK1'
             ZNUM = ZNUM + ZRELV(N1,IDIR)/DIST1
             ZDEN = ZDEN + 1.D0/DIST1
           ENDIF
           IF(OK2) THEN
-!        IF(DEBUG.GT.0) WRITE(LU,*) IDIR,'OK2'
             ZNUM = ZNUM + ZRELV(N2,IDIR)/DIST2
             ZDEN = ZDEN + 1.D0/DIST2
           ENDIF
           IF(OK3) THEN
-!        IF(DEBUG.GT.0) WRITE(LU,*) IDIR,'OK3'
             ZNUM = ZNUM + ZRELV(N3,IDIR)/DIST3
             ZDEN = ZDEN + 1.D0/DIST3
           ENDIF
           IF(OK4) THEN
-!        IF(DEBUG.GT.0) WRITE(LU,*) IDIR,'OK4'
             ZNUM = ZNUM + ZRELV(N4,IDIR)/DIST4
             ZDEN = ZDEN + 1.D0/DIST4
           ENDIF

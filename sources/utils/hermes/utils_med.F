@@ -1806,6 +1806,17 @@
           ! Skipping non boundary elements
           IF(.NOT.MED_OBJ_TAB(MED_ID)%IS_BND(I)) CYCLE
           NELEBD = NELEBD + 1
+          IF (NELEBD.GT.NPTFR) THEN
+            IERR = 1
+            ERROR_MESSAGE = 'ERROR IN '//
+     &         TRIM(MED_OBJ_TAB(MED_ID)%FILE_NAME)//': '//
+     &         'ISSUE WITH BOUNDARY CONDITION: '//NEW_LINE('(A)')//
+     &         'MISSING A GROUP '//NEW_LINE('(A)')//
+     &         'OR ELEMENTS ARE IN MULTIPLE GROUPS '//NEW_LINE('(A)')//
+     &         'OR NON BOUNDARY ELEMENTS IN BND FILE'
+            RETURN
+          ENDIF
+
           TRAV1(NELEBD,1) = IKLE(I)
           TRAV1(NELEBD,2) = IKLE(I+NELEM)
         ENDDO
@@ -1952,8 +1963,8 @@
 !
 !           OTHERWISE IT IS AN ERROR
             WRITE(ERROR_MESSAGE,4500) TRAV1(I-1,2)
-4500        FORMAT(1X,'ERROR IN THE EDGE SEGMENTS MISSING SEGMENT',/,
-     &             1X,'FOR THE NODE ',I5)
+4500        FORMAT('ERROR IN THE EDGE SEGMENTS MISSING SEGMENT',
+     &             ' FOR THE NODE ',I0)
             IERR = -1
             RETURN
           ENDIF
@@ -1972,8 +1983,8 @@
 !       WE VERIFY THAT THE LAST ISLAND IS CLOSED
         IF (TRAV1(NILE,1).NE.TRAV1(NPTFR,2)) THEN
           WRITE(ERROR_MESSAGE,5000) TRAV1(NILE,1),TRAV1(NPTFR,2)
-5000      FORMAT(1X,'ERROR, THE BOUNDARY IS NOT CLOSED :',/,
-     &           1X,'FIRST POINT :',I5,2X,'LAST POINT : ',I5)
+5000      FORMAT('ERROR, THE BOUNDARY IS NOT CLOSED :',
+     &           'FIRST POINT :',I0,'LAST POINT : ',I0)
           IERR = -1
           RETURN
         ENDIF

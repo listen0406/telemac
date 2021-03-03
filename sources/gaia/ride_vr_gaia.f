@@ -34,12 +34,11 @@
 !
 ! LOCAL VARIABLES
 !
-      DOUBLE PRECISION AI,ZERO,KSCR,KSCD,KSCMR,MOB,FES,FFS
+      DOUBLE PRECISION AI,KSCR,KSCD,KSCMR,MOB,FES,FFS
       DOUBLE PRECISION DSAND,DGRAVEL,DSILT
 !
 !---------------------------------------------------------------------
 !
-      ZERO=1.D-6
       DSILT=0.000032D0
       DGRAVEL=0.002D0
       DSAND=0.000062D0

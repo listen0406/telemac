@@ -209,7 +209,7 @@ class HermesFile():
             self.logger.error("Hermes API error:\n%s",
                               HermesFile._hermes.get_error_message())
             raise TelemacException("Hermes API error:\n{}".format(
-                HermesFile._hermes.get_error_message()))
+                HermesFile._hermes.get_error_message().decode('utf-8')))
         self._error = 0
 
     def close(self):
@@ -786,8 +786,8 @@ class HermesFile():
         tmp_var_name = var_name.encode('utf-8') + b' '*(16-len(var_name)) +\
             var_unit.encode('utf-8') + b' '*(16-len(var_unit))
 
-        self.logger.debug("Writing data for %s at record %d",
-                          tmp_var_name, record)
+        self.logger.debug("Writing data for %s at record %d time %f",
+                          tmp_var_name, record, time)
         self.error = HermesFile._hermes.add_data(
             self._fformat, self.my_id,
             tmp_var_name, time, record,

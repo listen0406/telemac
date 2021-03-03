@@ -14,7 +14,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !                    *****************
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, SINTET, COSTET,
-     &DEUPI, VARIAN, FMOY, XKMOY, GRAVIT, PROINF, BETAWC
+     &DEUPI, BETAWC
 !
       IMPLICIT NONE
 !

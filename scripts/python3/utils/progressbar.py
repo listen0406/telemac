@@ -28,7 +28,6 @@ r"""
     should probably play around with them before moving on to create your own
     widgets.
 """
-from __future__ import print_function
 import sys
 import time
 import signal

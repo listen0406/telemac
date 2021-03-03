@@ -80,7 +80,7 @@ def scan_parser(subparser):
 def diff_parser(subparser):
     """ Generate parser for diff """
     parser = subparser.add_parser('diff',\
-        help="Creates a file containing the difference betwenn two other files")
+        help="Creates a file containing the difference between two other files")
     parser.add_argument("tel_file1", help="File1")
     parser.add_argument("tel_file2", help="File2")
     parser.add_argument("diff_file", default=None, help="File2-file1")
@@ -103,7 +103,9 @@ def diff_ascii_parser(subparser):
 def alter_parser(subparser):
     """ Generate parser for alter """
     parser = subparser.add_parser('alter',\
-        help="Print comparaison between two files")
+        help="Makes modifications "
+             "(precision;endian,renaming variables,translate...) "
+             "to a TELEMAC-MASCARET file")
     parser.add_argument("input_file", help="Input file")
     parser.add_argument("output_file", help="Altered file")
     parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
@@ -196,7 +198,7 @@ def alter_parser(subparser):
         help="scales the ATs")
 
 
-    group = parser.add_argument_group('Coordiantes modification')
+    group = parser.add_argument_group('Coordinates modification')
     # Change coordiantes
     group.add_argument(\
         "--sph2ll",
@@ -236,6 +238,28 @@ def alter_parser(subparser):
         dest="mul_y", type=float, default=1.,
         help="scales the meshy")
 
+    group.add_argument(\
+            "--rotate",
+            dest="rotate", type=float,
+            default=None,
+            help="Angle of rotation (counter clockwise) to apply in degree")
+    group.add_argument(\
+            "--rotation-point",
+            dest="rot_pt", type=float, nargs=2,
+            default=[0, 0],
+            help="Point around which to do the rotation")
+    group.add_argument(\
+        "--center", action="store_true",
+        dest="center", default=False,
+        help="Apply rotation with center of mesh as rotation point")
+
+    group.add_argument(\
+        "--proj",
+        dest="proj", default=None,
+        help="Proj using pyproj format "
+             "(CRSCODE1/CRSCODE2 for example EPSG:4326/EPSG:27561)")
+
+
     return subparser
 
 def merge_parser(subparser):
@@ -250,12 +274,13 @@ def merge_parser(subparser):
         "-k", "--kind", dest="kind", default='time', choices=MERGE_KINDS,
         help="Type of merge: {}".format(MERGE_KINDS))
 
+    parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
+
     parser.add_argument("--force", action='store_true',
                         help="Remove output file if it exists")
 
 
     return subparser
-
 
 def main():
     """
@@ -350,6 +375,9 @@ def main():
               toogle_endian=options.toogle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
+              rotate=options.rotate, rot_pt=options.rot_pt,
+              center=options.center,
+              proj=options.proj,
               sph2ll=sph2ll, ll2sph=ll2sph,
               longitude=longitude, latitude=latitude,
               utm2ll=utm2ll, ll2utm=ll2utm,
@@ -367,8 +395,8 @@ def main():
               .format(", ".join(list_files),
                       options.output_file,
                       options.kind))
-        merge(options.input_files, options.output_file, kind=options.kind,
-              force=options.force)
+        merge(options.input_files, options.output_file, options.bnd_file,
+              kind=options.kind, force=options.force)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '

@@ -54,7 +54,7 @@
 !
       DOUBLE PRECISION DHTEST
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
+      INTRINSIC SQRT
 !
 !-----------------------------------------------------------------------
 !

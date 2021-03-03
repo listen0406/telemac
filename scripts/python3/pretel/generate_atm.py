@@ -18,7 +18,6 @@ r"""@author Sebastien E. Bourban
     @history 16/12/2014 -- Sebastien E. Bourban
         Created from convertINI.py and createBND.py
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

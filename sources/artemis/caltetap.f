@@ -50,7 +50,7 @@
 !
       DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+      INTRINSIC COS, SIN
 !
 !-----------------------------------------------------------------------
 !

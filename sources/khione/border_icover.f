@@ -43,7 +43,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          I,J,K,N1,N2,IT,NPOIN,NELEM,NELMAX,IL,ITP
-      DOUBLE PRECISION THICK, USTAR,VMAG,VB
+      DOUBLE PRECISION USTAR,VMAG,VB
+!     DOUBLE PRECISION THICK
 !
 !-----------------------------------------------------------------------
 !
@@ -84,7 +85,7 @@
 !         BUOYANT VELOCITY
           VB = MAX( 0.D0, -0.025D0*TCR%R(I) + 0.005D0 )
 !         BORDER ICE THICKNESS /!\ TODO: DOUBLE CHECK VALIDITY
-          THICK = THIFEMS%R(I)+THIFEMF%R(I)
+!         THICK = THIFEMS%R(I)+THIFEMF%R(I)
 !         VELOCITY CRITERIA FOR DYNAMIC BORDER ICE GROWTH
           USTAR = MAX( 0.175D0, VMAG / MAX(VCRBOM,1.D-12) )
 !

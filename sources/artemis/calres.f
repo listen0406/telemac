@@ -49,7 +49,7 @@
 !
       INTEGER I
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+      INTRINSIC ATAN2
 !
 !-----------------------------------------------------------------------
 !

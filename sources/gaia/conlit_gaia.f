@@ -24,7 +24,6 @@
       INTEGER I,K,IFRLIQ,ISAND
       INTEGER YADEB(MAXFRO)
 !
-      DOUBLE PRECISION, EXTERNAL :: CGL_GAIA
       DOUBLE PRECISION, EXTERNAL :: QGL_GAIA
 !
 !-----------------------------------------------------------------------

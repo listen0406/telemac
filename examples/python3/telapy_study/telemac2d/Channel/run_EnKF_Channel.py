@@ -49,7 +49,7 @@ def one_win(curr_win=0):
 
     # Run analysis (with the mean analysis ens. control)
     run_analysis = True
-    ensemble_analysis = False
+    ensemble_analysis = True
 
     # Update method: (cf the DAPPER documentation for all the possible choices
     # Choices:  'Persist' update the ens mean, but use the same anomalies as in bkg

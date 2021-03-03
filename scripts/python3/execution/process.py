@@ -1,7 +1,6 @@
 r""" @brief collection of processing methods for runcode.py
 """
 
-from __future__ import print_function
 import shutil
 from os import path, chdir, listdir, getcwd, mkdir, remove
 from utils.files import symlink_file, get_file_content,\

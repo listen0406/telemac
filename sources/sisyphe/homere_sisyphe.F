@@ -45,7 +45,7 @@
 !
       IMPLICIT NONE
 !
-      INTEGER TDEB,TFIN,IFLOT,NCAR,DUMINT
+      INTEGER TDEB,TFIN,NCAR,DUMINT
       LOGICAL DUMLOG, DUMLOG2, DUMLOG3, DUMLOG4
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='SISYPHE                 '
@@ -89,7 +89,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE,SIS_FILES,MAXLU_SIS,
      &                     PATH,NCAR,2,.FALSE.)
 !

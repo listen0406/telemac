@@ -245,7 +245,7 @@
         ELSEIF(DIMM.EQ.3)THEN
 !         SOURCE TERMS (VOLUME)
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS3D_THERMICV'
-          IF(ATMOSEXCH.EQ.2) THEN 
+          IF(ATMOSEXCH.EQ.2) THEN
             CALL CALCS3D_THERMICV(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,
      &                            TN,TEXP,LONGIT,LATIT,
      &                            AT,MARDAT,MARTIM)
@@ -267,6 +267,7 @@
 #if defined HAVE_AED2
         IF(.NOT.DEJA_SW) THEN
           ALLOCATE(EXTCAED2(NPOIN2,NPLAN),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'EXTCAED2')
           DEJA_SW = .TRUE.
         ENDIF
         IF(DIMM.EQ.3)THEN
