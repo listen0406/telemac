@@ -8,11 +8,10 @@ import copy
 import time
 from mpi4py import MPI
 import numpy as np
-import datetime
-import isodate
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
+from telapy.tools.enkf_utils import AssimWin
 from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed, mean0
 from Channel_EnKF import Channel
 
@@ -87,30 +86,13 @@ def one_win(curr_win=0):
     # ------------------------------------------------
     # Cycling
     # --------------
-    exp_ref_date = datetime.datetime(2021,1,6,0,0,0)
-    base_ref_date = datetime.datetime(2021,1,7,0,0,0)
-
-    # Assim windows length
-    win_assim_length = 2 * 3600.
-
-    # Assim windows shift
-    win_assim_shift = win_assim_length
-
-    # Spinup length for state/params balance (no assimilation during spinup)
-    win_spinup_length = 0.5 * 3600.
-
-    # Total window length
-    win_length = win_spinup_length + win_assim_length
-
-    # Time references for cycling
-    ini_win = curr_win == 0
-    win_assim_shift = min(win_assim_shift, win_assim_length)
-    base_date = base_ref_date + datetime.timedelta(seconds=curr_win*win_assim_shift)
-    base_time = (base_date - exp_ref_date).total_seconds()
-    analysis_date = base_date + datetime.timedelta(seconds=win_assim_shift)
-    analysis_time = (analysis_date - exp_ref_date).total_seconds()
-    restart_date = base_date - datetime.timedelta(seconds=win_spinup_length)
-    restart_time = (restart_date - exp_ref_date).total_seconds()
+    assim_win = AssimWin({"Time origin" : '2021-01-06T00:00:00',
+                          "First date"  : '2021-01-07T00:00:00',
+                          "Assimilation length" : 'PT2H',
+                          "Balance length" : 'PT30M'})
+    
+    # Time references for current cycle
+    assim_win.atCycle(curr_win)
 
     # ------------------------------------------------
     # Model
@@ -179,36 +161,26 @@ def one_win(curr_win=0):
                          'Z': {}})
         
         # Time reference
-        in_obs['Properties']={'time origin': exp_ref_date.isoformat()}
-        t = base_time - win_spinup_length
-        while t <= base_time + win_assim_length:
+        in_obs['Properties']={'time origin': assim_win.time_origin.isoformat()}
+        t = assim_win.run_time_range[0]
+        while t <= assim_win.run_time_range[1]:
             in_obs['H'][t] = copy.deepcopy(pos)
             t += obs_freq
         
     # ================================================================================== #
 
-    tstamp = base_date.isoformat()
-    if win_spinup_length > 0:
-        tstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
-    tstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
-    if not ini_win:
-        prevtstamp = (base_date-datetime.timedelta(seconds=win_assim_shift)).isoformat()
-        if win_spinup_length > 0:
-            prevtstamp += '-'+isodate.duration_isoformat(datetime.timedelta(seconds=win_spinup_length))
-        prevtstamp += '+'+isodate.duration_isoformat(datetime.timedelta(seconds=win_assim_length))
-
     if run_ensemble or run_analysis:
         # Select observations in window and deactivate assimilation in the spinup interval
-        obs = in_obs.select_daterange(begin = base_date-datetime.timedelta(seconds=win_spinup_length),
-                                      end = base_date,
-                                      set_time_origin = exp_ref_date)
+        obs = in_obs.select_daterange(begin = assim_win.balance_range[0],
+                                      end = assim_win.balance_range[1],
+                                      set_time_origin = assim_win.time_origin)
         for v in obs.vars:
             for t in obs[v]:
                 obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
         
-        obs.join(in_obs.select_daterange(begin = base_date,
-                                         end = base_date+datetime.timedelta(seconds=win_assim_length),
-                                         set_time_origin = exp_ref_date))
+        obs.join(in_obs.select_daterange(begin = assim_win.assim_range[0],
+                                         end = assim_win.assim_range[1],
+                                         set_time_origin = assim_win.time_origin))
         
         # Study instance
         log_lvl = 'INFO'
@@ -234,12 +206,12 @@ def one_win(curr_win=0):
         # Generate sample perturbations only on master
         ens_pert = []  # Prepared empty on other processors (could be set to None)
         if study.master:
-            if ini_win:
+            if assim_win.ini_cycle:
                 xa_anom_wgt = 0.
                 xa_anom = np.zeros(len(xb),dtype=np.float64)
             else:
                 xa_anom_wgt = min(max(xa_anom_wgt,0.),1.)
-                inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+                inpdir = os.path.join('res_'+configuration,'ana_'+assim_win.prevtstamp)
                 ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
                 xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
                 xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
@@ -293,19 +265,19 @@ def one_win(curr_win=0):
                     del obs[v][t]['std']
                 
         # Nature run
-        resdir = os.path.join('res_'+configuration,'tru_'+tstamp)
-        if ini_win:
+        resdir = os.path.join('res_'+configuration,'tru_'+assim_win.tstamp)
+        if assim_win.ini_cycle:
             inpdir = None
         else:
-            inpdir = os.path.join('res_'+configuration,'tru_'+prevtstamp)
+            inpdir = os.path.join('res_'+configuration,'tru_'+assim_win.prevtstamp)
         if study.master:
             startti = time.time()
-        study.single_run({'restart time': restart_time,
+        study.single_run({'restart time': assim_win.restart_time,
                           'restart dir': inpdir,
                           'results dir': resdir,
-                          'run length': win_length,
+                          'run length': assim_win.run_length,
                           'slf freq': obs_freq,
-                          'slf timelist': [win_assim_shift]},
+                          'slf timelist': [assim_win.analysis_length]},
                          true_param,
                          pert_mapper,
                          fields,
@@ -347,23 +319,23 @@ def one_win(curr_win=0):
 
     if run_ensemble:
         # Ensemble run with a list of perturbations
-        resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
-        if ini_win:
+        resdir = os.path.join('res_'+configuration,'bkg_'+assim_win.tstamp)
+        if assim_win.ini_cycle:
             inpdir = None
             single_restart = True
         else:
-            inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+            inpdir = os.path.join('res_'+configuration,'ana_'+assim_win.prevtstamp)
             single_restart = not ensemble_analysis
         if study.master:
             startti = time.time()
-        study.ensemble_run({'restart time': restart_time,
+        study.ensemble_run({'restart time': assim_win.restart_time,
                             'restart dir': inpdir,
                             'single restart': single_restart,
                             'results dir': resdir,
                             'results prefix': 'member',
                             'first member': ens_first,
-                            'run length': win_length,
-                            'slf timelist': [win_assim_length],
+                            'run length': assim_win.run_length,
+                            'slf timelist': [assim_win.assim_length],
                             'slf final': False,
                             'png plots': False},
                            ens_pert,
@@ -381,7 +353,7 @@ def one_win(curr_win=0):
     else:
         # Load a previously computed ensemble
         if master_proc:
-            resdir = os.path.join('res_'+configuration,'bkg_'+tstamp)
+            resdir = os.path.join('res_'+configuration,'bkg_'+assim_win.tstamp)
             ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
             ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
             if run_analysis:
@@ -394,7 +366,7 @@ def one_win(curr_win=0):
 
     # EnKf  
     if master_proc:
-        print('\nAssimilation starts at {}'.format(tstamp))
+        print('\nAssimilation starts at {}'.format(assim_win.tstamp))
         Ne = len(ens_obs.members)
         print('Ensemble size is {}'.format(Ne))
 
@@ -457,7 +429,7 @@ def one_win(curr_win=0):
         print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
 
-        resdir = os.path.join('res_'+configuration,'ana_'+tstamp)
+        resdir = os.path.join('res_'+configuration,'ana_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
         if not os.path.exists(resdir):
             os.makedirs(resdir)
@@ -467,11 +439,11 @@ def one_win(curr_win=0):
         np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))        
 
     if run_analysis:
-        if ini_win:
+        if assim_win.ini_cycle:
             inpdir = None
             single_restart = True
         else:
-            inpdir = os.path.join('res_'+configuration,'ana_'+prevtstamp)
+            inpdir = os.path.join('res_'+configuration,'ana_'+assim_win.prevtstamp)
             single_restart = not ensemble_analysis
         if study.master:
             for v in obs.vars:
@@ -483,15 +455,15 @@ def one_win(curr_win=0):
                 xa = []
             if study.master:
                 startti = time.time()
-            study.ensemble_run({'restart time': restart_time,
+            study.ensemble_run({'restart time': assim_win.restart_time,
                                 'restart dir': inpdir,
                                 'single restart': single_restart,
                                 'results dir': resdir,
                                 'results prefix': 'member',
                                 'first member': ens_first,
-                                'run length': win_length,
+                                'run length': assim_win.run_length,
                                 'slf freq': out_freq_ana,
-                                'slf timelist': [win_assim_shift]},
+                                'slf timelist': [assim_win.analysis_length]},
                                xa,
                                pert_mapper,
                                fields,
@@ -500,7 +472,7 @@ def one_win(curr_win=0):
                 print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
                 for v in study.Hx.vars:
                     for t in study.Hx.times_list(v):
-                        if t >= base_time and t <= analysis_time:
+                        if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                             study.Hx[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in study.Hx[v][t]['flag']]
                         
                 ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
@@ -513,12 +485,12 @@ def one_win(curr_win=0):
             ana_param = []
             if study.master:
                 ana_param = xa.mean(axis=0)
-            study.single_run({'restart time': restart_time,
+            study.single_run({'restart time': assim_win.restart_time,
                               'restart dir': inpdir,
                               'results dir': resdir,
-                              'run length': win_length,
+                              'run length': assim_win.run_length,
                               'slf freq': out_freq_ana,
-                              'slf timelist': [win_assim_shift]},
+                              'slf timelist': [assim_win.analysis_length]},
                              ana_param,
                              pert_mapper,
                              fields,
@@ -526,7 +498,7 @@ def one_win(curr_win=0):
             if study.master:
                 for v in study.Hx.vars:
                     for t in study.Hx.times_list(v):
-                        if t >= base_time and t <= analysis_time:
+                        if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                             study.Hx[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in study.Hx[v][t]['flag']]
                 study.Hx.summary('Analysis', shapes=True, minmax=True)
                 study.Hx.save(os.path.join(resdir,'analysis_obs.pkl'))
