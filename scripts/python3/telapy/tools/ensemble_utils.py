@@ -360,7 +360,10 @@ class EnsDict(dict):
         in an EnsDict
         @param var (str) identifier of a variable
         """
-        return sorted(self[var].keys())
+        if var in self:
+            return sorted(self[var].keys())
+        else:
+            return []
 
     @property
     def members(self):
@@ -462,7 +465,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'id' or f == 'loc' or f == 'flag'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'loc' or f == 'flag'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -906,6 +909,8 @@ class EnsObs(EnsDict):
                         ctime = refdate+datetime.timedelta(seconds=t)
                     if 'flag' not in self[v][t]:
                         self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
+                    if 'instr' not in self[v][t]:
+                        self[v][t]['instr'] = ['in situ' for i in range(len(self[v][t]['pos']))]
                     for i in range(len(self[v][t]['pos'])):
                         point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
                         if has_refdate:
@@ -917,6 +922,8 @@ class EnsObs(EnsDict):
                                 continue
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
+                            if not self[v][t]['instr'][i]:
+                                self[v][t]['instr'][i] = 'in situ'
                             if field != 'pos' and field != 'loc':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
@@ -936,3 +943,49 @@ class EnsObs(EnsDict):
             print("EnsObs export error: no export for {} format".format(fmt))
             return
         
+    def clean_values(self):
+        """
+        Remove the observation values and rmse from an EnsObs object
+        """
+        for v in self.vars:
+            for t in self.times_list(v):
+                if 'val' in self[v][t]:
+                    del self[v][t]['val']
+                if 'std' in self[v][t]:
+                    del self[v][t]['std']
+                if 'Hx' in self[v][t]:
+                    del self[v][t]['Hx']
+                if 'Hx mean' in self[v][t]:
+                    del self[v][t]['Hx mean']
+                if 'Misfit' in self[v][t]:
+                    del self[v][t]['Misfit']
+                if 'Misfit mean' in self[v][t]:
+                    del self[v][t]['Misfit mean']
+
+
+    def values_from(self,in_obs):
+        """
+        Inherit the observation values and optionally rmse from an EnsObs object
+        @param in_obs 
+        """
+        for v in self.vars:
+            if v in in_obs.vars:
+                for t in self.times_list(v):
+                    if t in in_obs.times_list(v):
+                        if 'val' in in_obs[v][t]:
+                            self[v][t]['val'] = in_obs[v][t]['val']
+                        if 'std' in in_obs[v][t]:
+                            self[v][t]['std'] = in_obs[v][t]['std']
+
+
+    def flags_from(self,in_obs):
+        """
+        Inherit the observation flags from an EnsObs object
+        @param in_obs 
+        """
+        for v in self.vars:
+            if v in in_obs.vars:
+                for t in self.times_list(v):
+                    if t in in_obs.times_list(v):
+                        if 'flag' in in_obs[v][t]:
+                            self[v][t]['flag'] = in_obs[v][t]['flag']

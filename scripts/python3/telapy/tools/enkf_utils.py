@@ -8,7 +8,7 @@ import numpy as np
 import datetime as dt
 import isodate
 import copy
-
+from telapy.tools.da_dapper import GaussRV, CovMat, set_seed, mean0
 
 def read_date_(indate):
     """
@@ -104,7 +104,9 @@ class AssimWin:
             self.forecast_length = None
             
         self.first_time = (self.first_date - self.time_origin).total_seconds()
-        self.run_length = self.balance_length + self.assim_length
+        self.bkg_run_length = self.balance_length + self.assim_length
+        self.tru_run_length = self.balance_length + self.assim_length
+        self.ana_run_length = self.balance_length + self.analysis_length
 
     def atDate(self, date):
         """
@@ -158,33 +160,285 @@ class AssimWin:
         if self.forecast_length:
             self.forecast_range = (self.forecast_date, self.end_fct_date)
 
+
+class ObsErr:
+    """
+    Description of the rms on the observations.
+    No covariance is taken into account for the moment
+    """
+    def __init__(self, R_rms):
+        """
+        The class constructor
+        @param R_rms (dict) dictionary of specifications
+        """
+        if not isinstance(R_rms, dict):
+            raise ValueError("Error the ObsErr constructors takes a dict argument")
+
+        R_rms = {' '.join(k.lower().split()): v for k, v in R_rms.items()}
+        for v in R_rms:
+            for t in R_rms[v]:
+                R_rms[v][t] = {' '.join(k.lower().split()): v for k, v in R_rms[v][t].items()}
+
+        self.R_rms = copy.deepcopy(R_rms)
+
+
+class EnKF:
+    """
+    Object that generates the settings for a given type of run on given assimilation window
+    or the methods for selecting the observations accordingly to the run type
+    """
+    def __init__(self,settings_dict={}):
+        """
+        Constructor of the class
+        @param settings_dirc (dict) dictionary with cycling settings
+        """
+
+        # Reformat keys to lowercase single spacing
+        sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
+        
+        if "results directory" in sd:
+            self.top_resdir = sd["results directory"]
+        else:
+            self.top_resdir = 'enkf_results'
+
+        if "ensemble analysis" in sd:
+            self.ensemble_analysis = sd["ensemble analysis"]
+        else:
+            self.ensemble_analysis = True
+
+        if "initial input dir" in sd:
+            self.ini_inpdir = sd["initial input dir"]
+        else:
+            self.ini_inpdir = None
+
+        if "analysis output frequency" in sd:
+            self.out_freq_ana = sd["analysis output frequency"]
+        else:
+            self.out_freq_ana = None
+
+        if "verbosity" in sd:
+            self.verbosity = sd["verbosity"]
+        else:
+            self.verbosity = 'TERSE'
+        self.verbose = self.verbosity == 'VERBOSE' or self.verbosity == 'DEBUG'
+        self.debug = self.verbosity == 'DEBUG'
+
+    def background_run_settings(self,assim_win):
+        """
+        Create the run settings dictionary for an ensemble background run
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+        if assim_win.ini_cycle:
+            inpdir = self.ini_inpdir
+            single_restart = True
+        else:
+            inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.prevtstamp)
+            single_restart = not self.ensemble_analysis
+
+        settings = {'restart time': assim_win.restart_time,
+                    'restart dir': inpdir,
+                    'single restart': single_restart,
+                    'results dir': resdir,
+                    'results prefix': 'member',
+                    'run length': assim_win.bkg_run_length,
+                    'slf timelist': [assim_win.assim_length],
+                    'slf final': False}
+        return settings
             
+    def analysis_run_settings(self,assim_win):
+        """
+        Create the run settings dictionary for an analysis run
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        if assim_win.ini_cycle:
+            inpdir = self.ini_inpdir
+            single_restart = True
+        else:
+            inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.prevtstamp)
+            single_restart = not self.ensemble_analysis
+
+        settings = {'restart time': assim_win.restart_time,
+                    'restart dir': inpdir,
+                    'results dir': resdir,
+                    'run length': assim_win.ana_run_length,
+                    'slf freq': self.out_freq_ana,
+                    'slf timelist': [assim_win.analysis_length]}
+
+        if self.ensemble_analysis:
+            settings['single restart'] = single_restart
+            settings['results prefix'] =  'member'
+
+        return settings
+    
+    def nature_run_settings(self,assim_win):
+        """
+        Create the run settings dictionary for a nature run
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        resdir = os.path.join(self.top_resdir,'tru_'+assim_win.tstamp)
+        if assim_win.ini_cycle:
+            inpdir = self.ini_inpdir
+        else:
+            inpdir = os.path.join(self.top_resdir,'tru_'+assim_win.prevtstamp)
+
+        settings = {'restart time': assim_win.restart_time,
+                    'restart dir': inpdir,
+                    'results dir': resdir,
+                    'run length': assim_win.tru_run_length,
+                    'slf timelist': [assim_win.analysis_length]}
+        
+        return settings
+
+    def select_obs_in_win(self,in_obs,assim_win):
+        """
+        Select observations in assimilation window and flag to validation the
+        observations in the balance range
+        @params in_obs (EnsObs) ensemble observation dictionary
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        # Select observations in window and deactivate assimilation in the spinup interval
+        obs = in_obs.select_daterange(begin = assim_win.balance_range[0],
+                                      end = assim_win.balance_range[1],
+                                      set_time_origin = assim_win.time_origin)
+        for v in obs.vars:
+            for t in obs[v]:
+                obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
+        
+        obs.join(in_obs.select_daterange(begin = assim_win.assim_range[0],
+                                         end = assim_win.assim_range[1],
+                                         set_time_origin = assim_win.time_origin))
+
+        return obs
+
+    def save_analysis_obs(self,in_obs,assim_win,ens_first=0,ens_size=0,file_format='geojson'):
+        """
+        Set the analysis flag on observations in the analysis range
+        and export the observation files
+        @params in_obs (EnsObs) ensemble observation dictionary
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        @param ens_first (int) first member of the ensemble current range
+        @param ens_size (int) size of the ensemble current range
+        @param file_format (str) format of the output file ('geojson' or 'shp')
+        """
+        for v in in_obs.vars:
+            for t in in_obs.times_list(v):
+                if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
+                    in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
+        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        if self.ensemble_analysis:
+            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+            in_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+            in_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
+        else:
+            in_obs.save(os.path.join(resdir,'analysis_obs.pkl'))
+            in_obs.export(os.path.join(resdir,'analysis_obs.'+file_format))
+
+        return in_obs
+            
+    def save_background_obs(self,in_obs,assim_win,ens_first=0,ens_size=0,file_format='geojson'):
+        """
+        Set the analysis flag on observations in the analysis range
+        and export the observation files
+        @params in_obs (EnsObs) ensemble observation dictionary
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        @param ens_first (int) first member of the ensemble current range
+        @param ens_size (int) size of the ensemble current range
+        @param file_format (str) format of the output file ('geojson' or 'shp')
+        """
+        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        in_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+        in_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.'+file_format))
+
+        return in_obs
+
+    def set_obs_err(self,ens_obs,obs_err,assim_win):
+        """
+        Update the obs rms if prescribed and discard observations if required
+        @params ens_obs (EnsObs) ensemble observation dictionary
+        @params obs_err (ObsErr) observation error parameters
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        for v in ens_obs.vars:
+            for t in ens_obs.times_list(v):
+                if 'std' not in ens_obs[v][t]:
+                    ens_obs[v][t]['std'] = np.full(len(ens_obs[v][t]['pos']),0.,dtype=np.float64)
+                for i, instr in enumerate(ens_obs[v][t]['instr']):
+                    instr = ' '.join(instr.lower().split())
+                    if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
+                        ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
+                                                      abs(ens_obs[v][t]['val'][i]),
+                                                      obs_err.R_rms[instr][v]['fixed min'])
+                    elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
+                        ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
+                    if 'misfit threshold' in obs_err.R_rms[instr][v]:
+                        thr = obs_err.R_rms[instr][v]['misfit threshold']
+                        if 'Misfit mean' in ens_obs[v][t]:
+                            msf = abs(ens_obs[v][t]['Misfit mean'][i])
+                        else:
+                            msf = abs(ens_obs[v][t]['Misfit'][i])
+                        if thr and thr != 0.0:
+                            if ens_obs[v][t]['flag'][i] == 'assim' and msf > thr*ens_obs[v][t]['std'][i]:
+                                if 'id' in ens_obs[v][t]:
+                                    obsid = ens_obs[v][t]['id'][i]
+                                else:
+                                    obsid = 'of var {} nr {}'.format(v, i)
+                                print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
+                                       t,msf,ens_obs[v][t]['std'][i]))
+                                ens_obs[v][t]['flag'][i] = 'discard'
+                            
+        return ens_obs
+
+    def assign_osse_obs(self,true_obs,assim_win,osse_noise=None,file_format='geojson'):
+        """
+        Create a perturbed EnsObs from a nature run output to be used for OSSE
+        @param true_obs (EnsObs) the output of a nature run
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        @param osse_noise (float) fraction of obs value used as sigma of a Gaussian perturbation
+        @param file_format (str) format of the output file (None, 'geojson' or 'shp')
+        """
+        if osse_noise and osse_noise != 0.0:
+            ynoise = GaussRV(C=(np.abs(true_obs.flatten('Hx'))*osse_noise)**2)
+            ypert = mean0(ynoise.sample(N=1),axis=1,rescale=False).squeeze()
+        else:
+            ypert = np.zeros(true_obs.full_size)
+        pos = 0
+        for v in true_obs.vars:
+            for t in true_obs.times_list(v):
+                if self.verbose:
+                    print('True obs values for {} at {}\n'.format(v,t),true_obs[v][t]['Hx'])
+                true_obs[v][t]['val'] = copy.deepcopy(true_obs[v][t]['Hx'])
+                del true_obs[v][t]['Hx']
+                if 'Misfit' in true_obs[v][t]: del true_obs[v][t]['Misfit']
+                obspert = ypert[pos:pos+true_obs[v][t]['val'].size]
+                if 'flag' in true_obs[v][t]:
+                    mask = np.where(np.array(true_obs[v][t]['flag'])!='valid')
+                    true_obs[v][t]['val'][mask] += obspert[mask]
+                else:
+                    true_obs[v][t]['val'] += obspert
+                pos += true_obs[v][t]['val'].size
+        true_obs.save(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.pkl'))
+        if file_format:
+            true_obs.export(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.'+file_format))
+        return true_obs
+    
 """
 
 Classes and Functions:
 
 TO DO:
 
-Run setting:
+Rename EnKF run and move it out the if's in applications
 
-get an updated window object
-    the top results directory
-    the single or ensemble analysis switch (ens by default)
-    etc.
-computes
-    analysis restart dir
-    analysis results directory
-    ensemble restart dir
-    ensemble results dir
-    forecast restart dir
-    forecast results dir
-    etc. 
+Obs rms (after having introduced obs instr)
 
-returns the dict settings for run or ana [or tru] [[or fct]]
-
+Obs nature
 
 Perturbations:
-- 
+- need to access pert_mapper and check if it has a map_switch 
 
+Distinguish total ens_size from split runs first and last members
 
 """

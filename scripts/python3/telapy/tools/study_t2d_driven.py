@@ -70,7 +70,7 @@ class Telemac2DStudy(object):
         """
         # LOGGING
         self.log_lvl = log_lvl.upper()
-        if self.log_lvl == 'INFO':
+        if self.log_lvl == 'INFO' or self.log_lvl == 'TERSE' or self.log_lvl == 'VERBOSE':
             logging.basicConfig(stream=sys.stdout, level=logging.INFO)
         elif self.log_lvl == 'DEBUG':
             logging.basicConfig(level=logging.DEBUG)
@@ -89,6 +89,8 @@ class Telemac2DStudy(object):
         self.t2d_user = None
         self.t2d_libu = 'libuser_fortran.so'
         self.t2d_wdir = 't2d_wkdir'
+        # Reformat keys to lowercase single spacing
+        settings_dict = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
         # Make sure all the processes get the settings
         settings_dict = comm.bcast(settings_dict, root=0)
         # Import from dictionary and check
@@ -390,6 +392,8 @@ class Telemac2DStudy(object):
             - 'loc' : list of interpolation positions associated to pos. It has to be a single tuple in case of
                       in situ observations and a list of tuples in case of averaged observations.
                       If no averaged observations are entered, 'loc' is automatically obtained as a copy of 'pos'
+            - 'instr' : optional list of instrument identifiers (e.g. 'in situ', 'SWOT') (strings)
+                        If missing, defaulting to 'in situ'
             - 'id'  : optional list of observation descriptors (strings)
             - 'flag': optional list of classification of the observation. Can be 'assim' for assimilated observations
                       'valid' for validation only observations, 'discard' for rejected observations.
@@ -415,6 +419,8 @@ class Telemac2DStudy(object):
         self.t2d_resd = 'results'
         self.t2d_inpd = None
         self.t2d_sglin = self.sgl_run
+        # Reformat keys to lowercase single spacing
+        settings = {' '.join(k.lower().split()): v for k, v in settings.items()}
         self.settings = self.wcomm.bcast(settings, root=0)
         if 'results prefix' in self.settings:
             self.t2d_resp = self.settings['results prefix']
@@ -648,6 +654,8 @@ class Telemac2DStudy(object):
         self.t2d_resd = '.'
         self.t2d_inpd = None
         self.t2d_sglin = True
+        # Reformat keys to lowercase single spacing
+        settings = {' '.join(k.lower().split()): v for k, v in settings.items()}
         self.settings = self.wcomm.bcast(settings, root=0)
         if 'results dir' in self.settings:
             self.t2d_resd = self.settings['results dir']
@@ -1204,12 +1212,16 @@ class Telemac2DStudy(object):
                     nobs = self.obs[v][t_in]['pos']
                     trnd = self.dt * round(t / self.dt)
                     if trnd not in self.tobs[v]:
-                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'val': [], 'std': [], 'time': []}
+                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'instr': [], 'val': [], 'std': [], 'time': []}
                     self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
                     if 'loc' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['loc'].extend(self.obs[v][t_in]['loc'])
                     else:
                         self.tobs[v][trnd]['loc'].extend([None for p in self.obs[v][t_in]['pos']])
+                    if 'instr' in self.obs[v][t_in]:
+                        self.tobs[v][trnd]['instr'].extend(self.obs[v][t_in]['instr'])
+                    else:
+                        self.tobs[v][trnd]['instr'].extend(['in situ' for p in self.obs[v][t_in]['pos']])
                     if 'val' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
                     if 'std' in self.obs[v][t_in]:
@@ -1273,12 +1285,13 @@ class Telemac2DStudy(object):
                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
                     if var.upper() == 'Z':
                         fldh_interp = mtri.LinearTriInterpolator(self.t2d_mtri, fieldh)
+                    instrs = [' '.join(k.lower().split()) for k in slot[var]['instr']]
                     points = slot[var]['pos']
                     locs   = slot[var]['loc']
                     self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
                     # Distinguish in situ observations from averaged observations
-                    ins_id = [i for i in range(len(points)) if (not locs[i] or points[i] == locs[i])]
-                    ave_id = [i for i in range(len(points)) if i not in ins_id]
+                    ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
+                    ave_id = [i for i in range(len(points)) if 'swot' in instrs[i]]
                     # Interpolate in situ observations
                     if ins_id:
                         ins_pos = [points[i] for i in ins_id]
