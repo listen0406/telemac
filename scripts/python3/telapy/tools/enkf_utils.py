@@ -365,29 +365,30 @@ class EnKF:
             for t in ens_obs.times_list(v):
                 if 'std' not in ens_obs[v][t]:
                     ens_obs[v][t]['std'] = np.full(len(ens_obs[v][t]['pos']),0.,dtype=np.float64)
-                for i, instr in enumerate(ens_obs[v][t]['instr']):
-                    instr = ' '.join(instr.lower().split())
-                    if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
-                        ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
-                                                      abs(ens_obs[v][t]['val'][i]),
-                                                      obs_err.R_rms[instr][v]['fixed min'])
-                    elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
-                        ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
-                    if 'misfit threshold' in obs_err.R_rms[instr][v]:
-                        thr = obs_err.R_rms[instr][v]['misfit threshold']
-                        if 'Misfit mean' in ens_obs[v][t]:
-                            msf = abs(ens_obs[v][t]['Misfit mean'][i])
-                        else:
-                            msf = abs(ens_obs[v][t]['Misfit'][i])
-                        if thr and thr != 0.0:
-                            if ens_obs[v][t]['flag'][i] == 'assim' and msf > thr*ens_obs[v][t]['std'][i]:
-                                if 'id' in ens_obs[v][t]:
-                                    obsid = ens_obs[v][t]['id'][i]
-                                else:
-                                    obsid = 'of var {} nr {}'.format(v, i)
-                                print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
-                                       t,msf,ens_obs[v][t]['std'][i]))
-                                ens_obs[v][t]['flag'][i] = 'discard'
+                for i, (flag,instr) in enumerate(zip(ens_obs[v][t]['flag'],ens_obs[v][t]['instr'])):
+                    if flag == 'assim':
+                        instr = ' '.join(instr.lower().split())
+                        if obs_err.R_rms[instr][v]['kind'].lower() == 'proportional':
+                            ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
+                                                          abs(ens_obs[v][t]['val'][i]),
+                                                          obs_err.R_rms[instr][v]['fixed min'])
+                        elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
+                            ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
+                        if 'misfit threshold' in obs_err.R_rms[instr][v]:
+                            thr = obs_err.R_rms[instr][v]['misfit threshold']
+                            if 'Misfit mean' in ens_obs[v][t]:
+                                msf = abs(ens_obs[v][t]['Misfit mean'][i])
+                            else:
+                                msf = abs(ens_obs[v][t]['Misfit'][i])
+                            if thr and thr != 0.0:
+                                if msf > thr*ens_obs[v][t]['std'][i]:
+                                    if 'id' in ens_obs[v][t]:
+                                        obsid = ens_obs[v][t]['id'][i]
+                                    else:
+                                        obsid = 'of var {} nr {}'.format(v, i)
+                                    print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
+                                           t,msf,ens_obs[v][t]['std'][i]))
+                                    ens_obs[v][t]['flag'][i] = 'discard'
                             
         return ens_obs
 
