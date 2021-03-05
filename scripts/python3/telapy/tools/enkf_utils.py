@@ -8,7 +8,7 @@ import numpy as np
 import datetime as dt
 import isodate
 import copy
-from telapy.tools.da_dapper import GaussRV, CovMat, set_seed, mean0
+from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0
 
 def read_date_(indate):
     """
@@ -219,6 +219,21 @@ class EnKF:
         else:
             self.out_freq_ana = None
 
+        if "update method" in sd:
+            self.upd_ana = sd["update method"]
+        else:
+            self.upd_ana = 'Persist'
+
+        if "fraction of analysis anomalies" in sd:
+            self.xa_anom_wgt = min(max(sd["fraction of analysis anomalies"],0.),1.)
+        else:
+            self.xa_anom_wgt = 1.0
+
+        if "draw perturbations" in sd:
+            self.draw_perturbations = sd["draw perturbations"]
+        else:
+            self.draw_perturbations = True
+
         if "random seed" in sd:
             if sd["random seed"] is None:
                 self.random_seed = 'no'
@@ -381,6 +396,8 @@ class EnKF:
         """
         if not assim_win:
             assim_win = self.assim_win
+        if ens_size == 0:
+            ens_size = self.ens_size
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
@@ -408,6 +425,8 @@ class EnKF:
         """
         if not assim_win:
             assim_win = self.assim_win
+        if ens_size == 0:
+            ens_size = self.ens_size
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
         in_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
@@ -488,7 +507,111 @@ class EnKF:
             true_obs.export(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.'+file_format))
         return true_obs
 
+    def perturbed_control(self,ctrl,assim_win=None):
+        """
+        Provides the perturbed control for the current window
+        @param ctrl (Control) the description of the control and its perturbations
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        if not assim_win:
+            assim_win = self.assim_win
+        if assim_win.ini_cycle:
+            xb = ctrl.xb
+            xa_anom_wgt = 0.
+            xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
+        else:
+            xa_anom_wgt = self.xa_anom_wgt
+            inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.prevtstamp)
+            ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+            xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
+            xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+    
+        if self.draw_perturbations:
+            # Create the perturbation set for the ensemble run
+            mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
+            nb_uni = len(mask_uni)
+            mask_norm = np.where(ctrl.pert_law=='Normal')[0]
+            nb_norm = len(mask_norm)
+            ens_pert = np.zeros((self.ens_size,nb_uni+nb_norm))
+            if nb_uni > 0:
+                ens_pert[:,mask_uni] = UniRV(C=ctrl.pert_sigma[mask_uni]**2).sample(self.ens_size)
+            if nb_norm > 0:
+                ens_pert[:,mask_norm] = GaussRV(C=ctrl.pert_sigma[mask_norm]**2).sample(self.ens_size)
+            # Recenter anomalies around 0 and account for N/(N-1) var. reduction
+            ens_pert = mean0(ens_pert)
+        else:
+            ens_pert = np.load(self.in_pert_file)[0:self.ens_size,:]
+        # Add 0 centered anomalies to background state
+        ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
+        if hasattr(ctrl.pert_config, "enforce_range"):
+            ens_pert = ctrl.pert_config.enforce_range(ens_pert)
+        if self.debug:
+            print ('ens_pert=', ens_pert)
+        # Validate the pertubation
+        if not ctrl.pert_mapper(None, ens_pert[0], validate=True):
+            raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
+                            "does not comply with mapper config",
+                            ctrl.pert_mapper(None, None, descr=True),
+                            " STOP")
+        return ens_pert
 
+    def enkf_analysis(self,ens_obs,ctrl,assim_win=None):
+        """
+        EnKF update of the control
+        @param ens_obs (EnsObs) the result of an ensemble background run
+        @param ctrl (Control) the description of the control and its perturbations
+        @param assim_win (AssimWin) the assimilation window settings for the current cycle
+        """
+        if not assim_win:
+            assim_win = self.assim_win
+        print('Assimilation starts at {}'.format(assim_win.tstamp))
+        Ne = len(ens_obs.members)
+        print('Ensemble size is {}'.format(Ne))
+        Nobs = ens_obs.get_flagged_size(flag='assim')
+        print('Total obs vector size is {}'.format(Nobs))
+
+        xb = ens_obs['Properties']['Pert']
+        Hxb = ens_obs.flatten('Hx',flag='assim')
+        yo = ens_obs.flatten('val',flag='assim')
+        y_rms = ens_obs.flatten('std',flag='assim')
+
+        if self.verbose:
+            print('flattened yo\n',yo)
+            print('flattened Hxb\n',Hxb)
+
+        obserr = GaussRV(C=y_rms**2)
+        if self.verbose:
+            print ('flattened Obs std',y_rms)
+            print ('R matrix\n', obserr.C)
+
+        xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
+         
+        if hasattr(ctrl.pert_config, "enforce_range"):
+            xa = ctrl.pert_config.enforce_range(xa)
+
+        if self.verbose:
+            print('\nx_b\n',xb)
+            print('x_a\n',xa)
+
+        print('\nx_b mean\n',xb.mean(axis=0))
+        print('x_a mean\n',xa.mean(axis=0))
+        print('\nx_a update method {}'.format(self.upd_ana))            
+        print('x_b std\n',xb.std(axis=0))
+        print('x_a std\n',xa.std(axis=0))
+        print('\n')
+
+        resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        if not os.path.exists(resdir):
+            os.makedirs(resdir)
+        np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
+        np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
+        np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
+        np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
+
+        return xa
+
+    
 class Control:
     """
     Handler of the control and its perturbations for the EnKF applications
@@ -505,7 +628,7 @@ class Control:
         self.full_size = None
         self.map_switch = None
         self.valid_range = None
-        self.ens_size = 0
+        self.in_pert_file = None
         
         if 'perturbations configuration' in sd:
             self.pert_config = sd['perturbations configuration']
@@ -562,3 +685,5 @@ class Control:
         else:
             self.active_size = self.full_size
 
+        if 'stored perturbations file' in sd:
+            self.in_pert_file = sd['stored perturbations file']
