@@ -46,6 +46,12 @@ class Garonne:
             self.q_law = np.array(val)
             f.close()
 
+        self.map_switch_Ks = [self.map_switch[i] for i,id in enumerate(self.ctrl_id) if 'Ks' in id]
+        self.map_switch_Q = [self.map_switch[i] for i,id in enumerate(self.ctrl_id) if 'Q' in id]
+
+        self.valid_range_Ks = [self.valid_range[i] for i,id in enumerate(self.ctrl_id) if 'Ks' in id]
+        self.valid_range_Q = [self.valid_range[i] for i,id in enumerate(self.ctrl_id) if 'Q' in id]
+
     def enforce_range(self, x_val):
         """
         Enforce valid ranges on active control parameters and returns modified parameters
@@ -57,19 +63,19 @@ class Garonne:
 
         def enforce_single(self, pert):
             # Start with Ks
-            if sum(self.map_switch['Ks']) > 0:
+            if sum(self.map_switch_Ks) > 0:
                 i = 0
-                for num_zone in range(len(self.map_switch['Ks'])):
-                    if self.map_switch['Ks'][num_zone]:
-                        pert[i] = min(max(pert[i],self.valid_range['Ks'][num_zone][0]),self.valid_range['Ks'][num_zone][1])
+                for num_zone in range(len(self.map_switch_Ks)):
+                    if self.map_switch_Ks[num_zone]:
+                        pert[i] = min(max(pert[i],self.valid_range_Ks[num_zone][0]),self.valid_range_Ks[num_zone][1])
                         i+=1
                 
             # Go on with Q law coefficients
-            if sum(self.map_switch['Q']) > 0:
-                i = sum(self.map_switch['Ks'])
-                for num_coeff in range(len(self.map_switch['Q'])):
-                    if self.map_switch['Q'][num_coeff]:
-                        pert[i] = min(max(pert[i],self.valid_range['Q'][num_coeff][0]),self.valid_range['Q'][num_coeff][1])
+            if sum(self.map_switch_Q) > 0:
+                i = sum(self.map_switch_Ks)
+                for num_coeff in range(len(self.map_switch_Q)):
+                    if self.map_switch_Q[num_coeff]:
+                        pert[i] = min(max(pert[i],self.valid_range_Q[num_coeff][0]),self.valid_range_Q[num_coeff][1])
                         i+=1
             
             return pert
@@ -96,7 +102,7 @@ class Garonne:
         """
 
         if descr:
-            return "Garonne.static_ks_q mapper with switches {}".format(str(self.map_switch))
+            return "Garonne.static_ks_dyn_q mapper with switches {}".format(str(self.map_switch))
 
         def validate_pert(self, pert):
             """
@@ -104,10 +110,7 @@ class Garonne:
             @param self (mapper) reference to the outer fct in inner fct
             @param pert (list or array) for a single perturbation
             """
-            pcount = 0
-            for v in self.map_switch:
-                pcount += np.count_nonzero(np.array(self.map_switch[v], dtype=np.bool))
-            return len(pert) == pcount
+            return len(pert) == sum(self.map_switch)
 
         if validate:
             return validate_pert(self, x_val)
@@ -127,7 +130,7 @@ class Garonne:
         if lt == 0:
             # Perturbations on Strickler - friction coeff at each node ############
             coord_x, coord_y, mesh_tri = t2d.get_mesh()
-            if sum(self.map_switch['Ks']) > 0:
+            if sum(self.map_switch_Ks) > 0:
                 for i_pts in range(t2d.get('MODEL.NPOIN')):
                     p_xy = Point(coord_x[i_pts], coord_y[i_pts])
                     if p_xy.within(self.ks_zones[0]):
@@ -138,23 +141,23 @@ class Garonne:
                         num_zone = 3  # lit mineur aval
                     else:
                         num_zone = 0  # lit majeur
-                    if self.map_switch['Ks'][num_zone]:
-                        val_ks = x_val[sum(self.map_switch['Ks'][0:num_zone + 1]) - 1]
+                    if self.map_switch_Ks[num_zone]:
+                        val_ks = x_val[sum(self.map_switch_Ks[0:num_zone + 1]) - 1]
                         t2d.set("MODEL.CHESTR", val_ks, i=i_pts)
         # Time dependent perturbation on upstream flow rate #################################
-        if sum(self.map_switch['Q']) > 0:
-            i = sum(self.map_switch['Ks'])
-            if self.map_switch['Q'][0]:
+        if sum(self.map_switch_Q) > 0:
+            i = sum(self.map_switch_Ks)
+            if self.map_switch_Q[0]:
                 a_q = x_val[i]
                 i += 1
             else:
                 a_q = 1.0
-            if self.map_switch['Q'][1]:
+            if self.map_switch_Q[1]:
                 b_q = x_val[i]
                 i += 1
             else:
                 b_q = 0.0
-            if self.map_switch['Q'][2]:
+            if self.map_switch_Q[2]:
                 c_q = x_val[i]
             else:
                 c_q = 0.0

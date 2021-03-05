@@ -11,7 +11,7 @@ import numpy as np
 from telapy.tools.study_t2d_driven import Telemac2DStudy
 from telapy.tools.driven_utils import global_except_hook
 from telapy.tools.ensemble_utils import EnsObs
-from telapy.tools.enkf_utils import AssimWin, EnKF, ObsErr
+from telapy.tools.enkf_utils import AssimWin, EnKF, ObsErr, Control
 from telapy.tools.da_dapper import GaussRV, UniRV, CovMat, EnKF_analysis, set_seed, mean0
 from Garonne_EnKF import Garonne
 
@@ -33,9 +33,6 @@ def one_win(curr_win=0):
     # EnKF
     # ----
 
-    # Ensemble size
-    ens_size = 10
-
     # First position in the perturbation data base
     ens_first = 0
 
@@ -47,8 +44,10 @@ def one_win(curr_win=0):
 
     # Run analysis (with the mean analysis ens. control)
     run_analysis = True
-    ensemble_analysis = False
 
+    # Perturbation draws
+    draw_perturbations = True
+    
     # Update method: (cf the DAPPER documentation for all the possible choices)
     # Choices:  'Persist' update the ens mean, but use the same anomalies as in bkg
     #           'PertObs' stochastic EnKF with R compliant obs perturbation
@@ -58,39 +57,26 @@ def one_win(curr_win=0):
     # Fraction of analysis variance to be used in new perturbations (in [0.,1.])
     xa_anom_wgt = 1.0
     
-    # Perturbation draws
-    draw_perturbations = True
-    reproductible_draws = True
-    if not draw_perturbations:
-        in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(ens_size))
-        draw_perturbations = not os.path.isfile(in_pert_file)
-
-    # ------------------------------------------------
-    # Random setup
-    # --------------
-    # Should evolve into the 'once' 'any' choice from Smurf
-    if reproductible_draws:
-        set_seed((curr_win+1)*3000)
-
     # ------------------------------------------------
     # EnKF
     # --------------
         
-    enkf = EnKF({"Results directory" : 'res_'+configuration,
-                 "Ensemble analysis" : ensemble_analysis,
+    enkf = EnKF({"Ensemble size": 10,
+                 "Cycling" : {"Time origin" : '1981-12-12T00:00:00',
+                              "First date"  : '1981-12-13T00:00:00',
+                              "Assimilation length" : 'PT12H',
+                              "Analysis length" : 'PT6H',
+                              "Balance length" : 'PT3H'},
+                 "Random seed" : 'every window',
+                 "Results directory" : 'res_'+configuration,
+                 "Ensemble analysis" : False,
                  "Analysis output frequency" : 900.})
             
     # ------------------------------------------------
     # Cycling
     # --------------
-    assim_win = AssimWin({"Time origin" : '1981-12-12T00:00:00',
-                          "First date"  : '1981-12-13T00:00:00',
-                          "Assimilation length" : 'PT12H',
-                          "Analysis length" : 'PT6H',
-                          "Balance length" : 'PT3H'})
 
-    # Time references for current cycle
-    assim_win.atCycle(curr_win)
+    assim_win = enkf.window_at_cycle(curr_win)
 
     # ------------------------------------------------
     # Observation error (compulsory in case of nature run)
@@ -110,36 +96,35 @@ def one_win(curr_win=0):
     # -----
    
     if run_ensemble or run_analysis:
-        # User defined procedure for model tuning
-        model_tuning = None
-        
         # Study instanciation settings for all kinds of runs
         settings = {'cas file': os.path.join('Garonne_1981_flood', 't2d_garonne_zonal.cas'),
                     'mpi procs': 6,
                     'res file': 'sortie_gar.slf',
-                    'user procedure': model_tuning,
+                    'user procedure': None,
                     'workdir prefix': os.path.join('workspace', 'Garonne_Enkf')}
 
     # ------------------------------------------------
-    # Perturbations
-    # -------------
+    # Control and its perturbations
+    # -----------------------------
    
     if run_ensemble or run_analysis:
-        # Initial parameters values
-        xb = np.array([17, 45, 38, 40],dtype=np.float64)
-            
-        # User defined procedure for mapping perturbations (or increment)
         ks_area_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'ks_area.txt'))
+        liquid_boundary_file = os.path.realpath(os.path.join('Garonne_1981_flood', 'Hydro_Tonneins_1981.txt'))
         pert_config = Garonne(ks_area_file=ks_area_file,
-                              map_switch={'Ks': [True, True, True, True],
-                                          'Q': [False, False, False]},
-                              valid_range={'Ks': [(8.,34),(15.,60.),(15.,60.),(15.,60.)],
-                                           'Q': [(0.4,2.5),(-300,300),(-7200,7200)]})
-        sigma_pert = np.array([3.,5.,5.,5.])
-        law_pert  = ['Uniform','Uniform','Uniform','Uniform']
-        sigma_pert = sigma_pert[pert_config.map_switch['Ks']]
-        law_pert = np.array(law_pert)[pert_config.map_switch['Ks']]
-        pert_mapper = pert_config.static_ks_dyn_q
+                              liquid_boundary_file=liquid_boundary_file,
+                              ctrl_id =  ['Ks', 'Ks', 'Ks', 'Ks', 'Q',   'Q',   'Q'],
+                              map_switch=[True, True, True, True, False, False, False],
+                              valid_range=[(8.,34),(15.,60.),(15.,60.),(15.,60.), (0.4,2.5),(-300,300),(-7200,7200)])
+
+        ctrl = Control({'initial background': [17, 45, 38, 40, 1.0, 0.0, 0.0],
+                        'perturbations configuration': pert_config,
+                        'perturbations mapper': pert_config.static_ks_dyn_q,
+                        'perturbations law': ['Uniform','Uniform','Uniform','Uniform','Normal','Normal','Normal'],
+                        'perturbations sigma': [3., 5., 5., 5., 0.06, 100, 900]})
+
+    if not draw_perturbations:
+        in_pert_file = os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))
+        draw_perturbations = not os.path.isfile(in_pert_file)
 
     # ------------------------------------------------
     # Observations
@@ -193,7 +178,7 @@ def one_win(curr_win=0):
 
     if run_ensemble or run_analysis:
         # Select observations in window and deactivate assimilation in the spinup interval
-        obs = enkf.select_obs_in_win(in_obs,assim_win)
+        obs = enkf.select_obs_in_win(in_obs)
         
         # Study instance
         study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
@@ -204,6 +189,9 @@ def one_win(curr_win=0):
     if run_ensemble:
         # Generate sample perturbations only on master
         ens_pert = []  # Prepared empty on other processors (could be set to None)
+        xb = ctrl.xb
+        law_pert = ctrl.pert_law
+        sigma_pert = ctrl.pert_sigma
         if study.master:
             if assim_win.ini_cycle:
                 xa_anom_wgt = 0.
@@ -211,7 +199,7 @@ def one_win(curr_win=0):
             else:
                 xa_anom_wgt = min(max(xa_anom_wgt,0.),1.)
                 inpdir = os.path.join('res_'+configuration,'ana_'+assim_win.prevtstamp)
-                ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+                ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + enkf.ens_size - 1)
                 xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
                 xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
                 
@@ -221,15 +209,15 @@ def one_win(curr_win=0):
                 nb_uni = len(mask_uni)
                 mask_norm = np.where(law_pert=='Normal')[0]
                 nb_norm = len(mask_norm)
-                ens_pert = np.zeros((ens_size,nb_uni+nb_norm))
+                ens_pert = np.zeros((enkf.ens_size,nb_uni+nb_norm))
                 if nb_uni > 0:
-                    ens_pert[:,mask_uni] = UniRV(C=sigma_pert[mask_uni]**2).sample(ens_size)
+                    ens_pert[:,mask_uni] = UniRV(C=sigma_pert[mask_uni]**2).sample(enkf.ens_size)
                 if nb_norm > 0:
-                    ens_pert[:,mask_norm] = GaussRV(C=sigma_pert[mask_norm]**2).sample(ens_size)
+                    ens_pert[:,mask_norm] = GaussRV(C=sigma_pert[mask_norm]**2).sample(enkf.ens_size)
                 # Recenter anomalies around 0 and account for N/(N-1) var. reduction
                 ens_pert = mean0(ens_pert)
             else:
-                ens_pert = np.load(in_pert_file)[ens_first:ens_first+ens_size,:]
+                ens_pert = np.load(in_pert_file)[ens_first:ens_first+enkf.ens_size,:]
             # Add 0 centered anomalies to background state
             ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
             if hasattr(pert_config, "enforce_range"):
@@ -237,18 +225,18 @@ def one_win(curr_win=0):
             if enkf.debug:
                 print ('ens_pert=', ens_pert)
             # Validate the pertubation
-            if not pert_mapper(None, ens_pert[0], validate=True):
+            if not ctrl.pert_mapper(None, ens_pert[0], validate=True):
                 raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
                                 "does not comply with mapper config",
-                                pert_mapper(None, None, descr=True),
+                                ctrl.pert_mapper(None, None, descr=True),
                                 " STOP")
 
     if run_ensemble and generate_synthetic_obs:
         true_param = []  # Prepared empty on other processors (could be set to None)
         if study.master:
             # Choose the "True parameters" for the nature run
-            true_params = np.array([18., 48., 41., 43.])
-            true_param = true_params[pert_config.map_switch['Ks']]
+            true_params = np.array([18., 48., 41., 43., 1., 0., 0.])
+            true_param = true_params[pert_config.map_switch]
             if hasattr(pert_config, "enforce_range"):
                 true_param = pert_config.enforce_range(true_param)
             if enkf.debug:
@@ -257,7 +245,7 @@ def one_win(curr_win=0):
         # Nature run
         if study.master:
             startti = time.time()
-        study.single_run(enkf.nature_run_settings(assim_win), true_param, pert_mapper, obs=obs)
+        study.single_run(enkf.nature_run_settings(), true_param, ctrl.pert_mapper, obs=obs)
         if study.master:
             print("Nature run took {:.3f} sec.".format(time.time() - startti))
             study.Hx.summary('Nature run', shapes=True, minmax=False)
@@ -269,27 +257,27 @@ def one_win(curr_win=0):
                 for i, id in enumerate(study.Hx['Z'][t]['id']):
                     if id == 'SWOT Node 23214100020011' or id == 'SWOT Node 23214100020351':
                         study.Hx['Z'][t]['Hx'][i] *= 10.
-            obs = enkf.assign_osse_obs(study.Hx,assim_win,osse_noise=0.02)
+            obs = enkf.assign_osse_obs(study.Hx,osse_noise=0.02)
 
     if run_ensemble:
         # Ensemble run with a list of perturbations
         if study.master:
             startti = time.time()
             
-        settings = enkf.background_run_settings(assim_win)
+        settings = enkf.background_run_settings()
         settings['first member'] = ens_first
-        study.ensemble_run(settings, ens_pert, pert_mapper, obs=obs)
+        study.ensemble_run(settings, ens_pert, ctrl.pert_mapper, obs=obs)
         
         if study.master:
             print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-            ens_obs = enkf.save_background_obs(study.Hx,assim_win,ens_first,ens_size)
+            ens_obs = enkf.save_background_obs(study.Hx,ens_first,enkf.ens_size)
             ens_obs.summary('Ensemble obs', shapes=False)
     else:
         # Load a previously computed ensemble
         ens_obs = {}
         if master_proc:
             resdir = os.path.join('res_'+configuration,'bkg_'+assim_win.tstamp)
-            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + enkf.ens_size - 1)
             ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
             if run_analysis:
                 obs.values_from(ens_obs)
@@ -301,7 +289,7 @@ def one_win(curr_win=0):
         print('Ensemble size is {}'.format(Ne))
 
         # Update the obs rms if prescribed and discard observations if required
-        ens_obs = enkf.set_obs_err(ens_obs,obs_err,assim_win)
+        ens_obs = enkf.set_obs_err(ens_obs,obs_err)
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
 
@@ -339,7 +327,7 @@ def one_win(curr_win=0):
         print('x_a std\n',xa.std(axis=0))
 
         resdir = os.path.join('res_'+configuration,'ana_'+assim_win.tstamp)
-        ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + enkf.ens_size - 1)
         if not os.path.exists(resdir):
             os.makedirs(resdir)
         np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
@@ -352,24 +340,24 @@ def one_win(curr_win=0):
             # Inherit the observation flags from the ensemble run with discarded observations
             obs.flags_from(ens_obs)
             
-        settings = enkf.analysis_run_settings(assim_win)
+        settings = enkf.analysis_run_settings()
         ana_param = []
         if study.master:
             startti = time.time()
             
-        if ensemble_analysis:
+        if enkf.ensemble_analysis:
             if study.master:
                 ana_param = xa
             settings['first member'] = ens_first
-            study.ensemble_run(settings, ana_param, pert_mapper, obs=obs)
+            study.ensemble_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
             if study.master:
-                ana_obs = enkf.save_analysis_obs(study.Hx,assim_win,ens_first,ens_size)
+                ana_obs = enkf.save_analysis_obs(study.Hx,ens_first,enkf.ens_size)
         else:
             if study.master:
                 ana_param = xa.mean(axis=0)
-            study.single_run(settings, ana_param, pert_mapper, obs=obs)
+            study.single_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
             if study.master:
-                ana_obs = enkf.save_analysis_obs(study.Hx,assim_win)
+                ana_obs = enkf.save_analysis_obs(study.Hx)
 
         if study.master:
             print("Analysis run took {:.3f} sec.".format(time.time() - startti))

@@ -110,7 +110,7 @@ class AssimWin:
 
     def atDate(self, date):
         """
-        Update the assimilation widow for a given date, rounded to the closest assimilation date
+        Update the assimilation window for a given date, rounded to the closest assimilation date
         @param date (list or str or datetime) candidate assimilation date
         """
         indate = read_date_(date)
@@ -196,6 +196,9 @@ class EnKF:
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
         
+        if  "ensemble size" in sd:
+            self.ens_size = sd["ensemble size"]
+            
         if "results directory" in sd:
             self.top_resdir = sd["results directory"]
         else:
@@ -216,6 +219,20 @@ class EnKF:
         else:
             self.out_freq_ana = None
 
+        if "random seed" in sd:
+            if sd["random seed"] is None:
+                self.random_seed = 'no'
+            else:
+                sd["random seed"] = ' '.join(sd["random seed"].lower().split())
+                if sd["random seed"] == 'no' or sd["random seed"] == 'never':
+                    self.random_seed = 'no'
+                if sd["random seed"] == 'once' or sd["random seed"] == 'constant':
+                    self.random_seed = 'once'
+                if 'any' in sd["random seed"] or 'window' in sd["random seed"]:
+                    self.random_seed = 'any'
+        else:
+            self.random_seed = 'no'
+            
         if "verbosity" in sd:
             self.verbosity = sd["verbosity"]
         else:
@@ -223,11 +240,45 @@ class EnKF:
         self.verbose = self.verbosity == 'VERBOSE' or self.verbosity == 'DEBUG'
         self.debug = self.verbosity == 'DEBUG'
 
-    def background_run_settings(self,assim_win):
+        if "cycling" in sd:
+            self.assim_win = AssimWin(sd["cycling"])
+            self.seed_set = False
+
+    def window_at_date(self, date):
+        """
+        Set up the assimilation window for a given date, rounded to the closest assimilation date
+        @param date (list or str or datetime) candidate assimilation date
+        """
+        self.assim_win.atDate(date)
+        if not self.seed_set:
+            if self.random_seed == 'once':
+                set_seed(3000)
+            if self.random_seed == 'any':
+                set_seed((self.assim_win.cycle)+1*3000)
+            self.seed_set = True
+        return self.assim_win
+
+    def window_at_cycle(self, cycle):
+        """
+        Set up the assimilation window for a given cycle counter
+        @param cycle (int) cycle counter
+        """
+        self.assim_win.atCycle(cycle)
+        if not self.seed_set:
+            if self.random_seed == 'once':
+                set_seed(3000)
+            if self.random_seed == 'any':
+                set_seed((self.assim_win.cycle)+1*3000)
+            self.seed_set = True
+        return self.assim_win
+
+    def background_run_settings(self,assim_win=None):
         """
         Create the run settings dictionary for an ensemble background run
         @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
+        if not assim_win:
+            assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -246,11 +297,13 @@ class EnKF:
                     'slf final': False}
         return settings
             
-    def analysis_run_settings(self,assim_win):
+    def analysis_run_settings(self,assim_win=None):
         """
         Create the run settings dictionary for an analysis run
         @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
+        if not assim_win:
+            assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -272,11 +325,13 @@ class EnKF:
 
         return settings
     
-    def nature_run_settings(self,assim_win):
+    def nature_run_settings(self,assim_win=None):
         """
         Create the run settings dictionary for a nature run
         @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
+        if not assim_win:
+            assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'tru_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -291,13 +346,15 @@ class EnKF:
         
         return settings
 
-    def select_obs_in_win(self,in_obs,assim_win):
+    def select_obs_in_win(self,in_obs,assim_win=None):
         """
         Select observations in assimilation window and flag to validation the
         observations in the balance range
         @params in_obs (EnsObs) ensemble observation dictionary
         @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
+        if not assim_win:
+            assim_win = self.assim_win
         # Select observations in window and deactivate assimilation in the spinup interval
         obs = in_obs.select_daterange(begin = assim_win.balance_range[0],
                                       end = assim_win.balance_range[1],
@@ -312,7 +369,7 @@ class EnKF:
 
         return obs
 
-    def save_analysis_obs(self,in_obs,assim_win,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_analysis_obs(self,in_obs,assim_win=None,ens_first=0,ens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
@@ -322,6 +379,8 @@ class EnKF:
         @param ens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
+        if not assim_win:
+            assim_win = self.assim_win
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
@@ -337,7 +396,7 @@ class EnKF:
 
         return in_obs
             
-    def save_background_obs(self,in_obs,assim_win,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_background_obs(self,in_obs,assim_win=None,ens_first=0,ens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
@@ -347,6 +406,8 @@ class EnKF:
         @param ens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
+        if not assim_win:
+            assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
         in_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
@@ -354,7 +415,7 @@ class EnKF:
 
         return in_obs
 
-    def set_obs_err(self,ens_obs,obs_err,assim_win):
+    def set_obs_err(self,ens_obs,obs_err):
         """
         Update the obs rms if prescribed and discard observations if required
         @params ens_obs (EnsObs) ensemble observation dictionary
@@ -392,7 +453,7 @@ class EnKF:
                             
         return ens_obs
 
-    def assign_osse_obs(self,true_obs,assim_win,osse_noise=None,file_format='geojson'):
+    def assign_osse_obs(self,true_obs,assim_win=None,osse_noise=None,file_format='geojson'):
         """
         Create a perturbed EnsObs from a nature run output to be used for OSSE
         @param true_obs (EnsObs) the output of a nature run
@@ -400,6 +461,8 @@ class EnKF:
         @param osse_noise (float) fraction of obs value used as sigma of a Gaussian perturbation
         @param file_format (str) format of the output file (None, 'geojson' or 'shp')
         """
+        if not assim_win:
+            assim_win = self.assim_win
         if osse_noise and osse_noise != 0.0:
             ynoise = GaussRV(C=(np.abs(true_obs.flatten('Hx'))*osse_noise)**2)
             ypert = mean0(ynoise.sample(N=1),axis=1,rescale=False).squeeze()
@@ -424,22 +487,78 @@ class EnKF:
         if file_format:
             true_obs.export(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.'+file_format))
         return true_obs
-    
-"""
 
-Classes and Functions:
 
-TO DO:
+class Control:
+    """
+    Handler of the control and its perturbations for the EnKF applications
+    """
+    def __init__(self,settings_dict):
+        """
+        The class constructor
+        $param settings_dict (dict) The dictionary of the settings
+        """
 
-Rename EnKF run and move it out the if's in applications
+        # Reformat keys to lowercase single spacing
+        sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
 
-Obs rms (after having introduced obs instr)
+        self.full_size = None
+        self.map_switch = None
+        self.valid_range = None
+        self.ens_size = 0
+        
+        if 'perturbations configuration' in sd:
+            self.pert_config = sd['perturbations configuration']
+        else:
+            raise ValueError("Missing 'perturbations configuration' in control settings")
 
-Obs nature
+        if 'perturbations mapper' in sd:
+            self.pert_mapper = sd['perturbations mapper']
+        else:
+            raise ValueError("Missing 'perturbations mapper' in control settings")
+        
+        if 'perturbations law' in sd:
+            self.pert_law = np.asarray(sd['perturbations law'])
+            self.full_size = len(self.pert_law)
+        else:
+            raise ValueError("Missing 'perturbations law' in control settings")
+        
+        if 'perturbations sigma' in sd:
+            if len(sd['perturbations sigma']) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
+        else:
+            raise ValueError("Missing 'perturbations sigma' in control settings")
+        
+        if hasattr(self.pert_config,'ctrl_id'):
+            if len(self.pert_config.ctrl_id) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.ctrl_id = self.pert_config.ctrl_id
 
-Perturbations:
-- need to access pert_mapper and check if it has a map_switch 
+        if hasattr(self.pert_config,'map_switch'):
+            if len(self.pert_config.map_switch) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.map_switch = self.pert_config.map_switch
+            
+        if hasattr(self.pert_config,'valid_range'):
+            if len(self.pert_config.valid_range) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.valid_range = np.asarray(self.pert_config.valid_range)
+            
+        if 'initial background' in sd:
+            if len(sd['initial background']) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.xb = np.asarray(sd['initial background'],dtype=np.float64)
+        else:
+            self.xb = np.full(self.full_size,0.,dtype=np.float64)
 
-Distinguish total ens_size from split runs first and last members
+        if self.map_switch:
+            self.active_size = sum(self.map_switch)
+            self.pert_sigma = self.pert_sigma[self.map_switch]
+            self.pert_law = self.pert_law[self.map_switch]
+            self.xb = self.xb[self.map_switch]
+            if self.valid_range is not None:
+                self.valid_range = self.valid_range[self.map_switch]
+        else:
+            self.active_size = self.full_size
 
-"""
