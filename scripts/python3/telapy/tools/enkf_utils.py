@@ -287,13 +287,11 @@ class EnKF:
             self.seed_set = True
         return self.assim_win
 
-    def background_run_settings(self,assim_win=None):
+    def background_run_settings(self):
         """
         Create the run settings dictionary for an ensemble background run
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -312,13 +310,11 @@ class EnKF:
                     'slf final': False}
         return settings
             
-    def analysis_run_settings(self,assim_win=None):
+    def analysis_run_settings(self):
         """
         Create the run settings dictionary for an analysis run
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -340,13 +336,11 @@ class EnKF:
 
         return settings
     
-    def nature_run_settings(self,assim_win=None):
+    def nature_run_settings(self):
         """
         Create the run settings dictionary for a nature run
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'tru_'+assim_win.tstamp)
         if assim_win.ini_cycle:
             inpdir = self.ini_inpdir
@@ -361,15 +355,13 @@ class EnKF:
         
         return settings
 
-    def select_obs_in_win(self,in_obs,assim_win=None):
+    def select_obs_in_win(self,in_obs):
         """
         Select observations in assimilation window and flag to validation the
         observations in the balance range
         @params in_obs (EnsObs) ensemble observation dictionary
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         # Select observations in window and deactivate assimilation in the spinup interval
         obs = in_obs.select_daterange(begin = assim_win.balance_range[0],
                                       end = assim_win.balance_range[1],
@@ -384,18 +376,16 @@ class EnKF:
 
         return obs
 
-    def save_analysis_obs(self,in_obs,assim_win=None,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_analysis_obs(self,in_obs,ens_first=0,ens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         @param ens_first (int) first member of the ensemble current range
         @param ens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         if ens_size == 0:
             ens_size = self.ens_size
         for v in in_obs.vars:
@@ -413,18 +403,16 @@ class EnKF:
 
         return in_obs
             
-    def save_background_obs(self,in_obs,assim_win=None,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_background_obs(self,in_obs,ens_first=0,ens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         @param ens_first (int) first member of the ensemble current range
         @param ens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         if ens_size == 0:
             ens_size = self.ens_size
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
@@ -439,7 +427,6 @@ class EnKF:
         Update the obs rms if prescribed and discard observations if required
         @params ens_obs (EnsObs) ensemble observation dictionary
         @params obs_err (ObsErr) observation error parameters
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
         for v in ens_obs.vars:
             for t in ens_obs.times_list(v):
@@ -472,16 +459,13 @@ class EnKF:
                             
         return ens_obs
 
-    def assign_osse_obs(self,true_obs,assim_win=None,osse_noise=None,file_format='geojson'):
+    def assign_osse_obs(self,true_obs,osse_noise=None,file_format='geojson'):
         """
         Create a perturbed EnsObs from a nature run output to be used for OSSE
         @param true_obs (EnsObs) the output of a nature run
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         @param osse_noise (float) fraction of obs value used as sigma of a Gaussian perturbation
         @param file_format (str) format of the output file (None, 'geojson' or 'shp')
         """
-        if not assim_win:
-            assim_win = self.assim_win
         if osse_noise and osse_noise != 0.0:
             ynoise = GaussRV(C=(np.abs(true_obs.flatten('Hx'))*osse_noise)**2)
             ypert = mean0(ynoise.sample(N=1),axis=1,rescale=False).squeeze()
@@ -502,19 +486,17 @@ class EnKF:
                 else:
                     true_obs[v][t]['val'] += obspert
                 pos += true_obs[v][t]['val'].size
-        true_obs.save(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.pkl'))
+        true_obs.save(os.path.join(self.nature_run_settings()['results dir'],'synthetic_obs.pkl'))
         if file_format:
-            true_obs.export(os.path.join(self.nature_run_settings(assim_win)['results dir'],'synthetic_obs.'+file_format))
+            true_obs.export(os.path.join(self.nature_run_settings()['results dir'],'synthetic_obs.'+file_format))
         return true_obs
 
-    def perturbed_control(self,ctrl,assim_win=None):
+    def perturbed_control(self,ctrl):
         """
         Provides the perturbed control for the current window
         @param ctrl (Control) the description of the control and its perturbations
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         if assim_win.ini_cycle:
             xb = ctrl.xb
             xa_anom_wgt = 0.
@@ -555,15 +537,13 @@ class EnKF:
                             " STOP")
         return ens_pert
 
-    def enkf_analysis(self,ens_obs,ctrl,assim_win=None):
+    def enkf_analysis(self,ens_obs,ctrl):
         """
         EnKF update of the control
         @param ens_obs (EnsObs) the result of an ensemble background run
         @param ctrl (Control) the description of the control and its perturbations
-        @param assim_win (AssimWin) the assimilation window settings for the current cycle
         """
-        if not assim_win:
-            assim_win = self.assim_win
+        assim_win = self.assim_win
         print('Assimilation starts at {}'.format(assim_win.tstamp))
         Ne = len(ens_obs.members)
         print('Ensemble size is {}'.format(Ne))
@@ -598,7 +578,6 @@ class EnKF:
         print('\nx_a update method {}'.format(self.upd_ana))            
         print('x_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
-        print('\n')
 
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)

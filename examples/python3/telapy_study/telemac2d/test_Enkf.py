@@ -14,11 +14,11 @@ from telapy.tools.ensemble_utils import EnsObs
 from telapy.tools.enkf_utils import EnKF, ObsErr, Control
 from Garonne_EnKF import Garonne
 
-def main(first_win=0,last_win=0):
-    for curr_win in range(first_win, int(last_win+1)):
-        one_win(curr_win)
-    
-def one_win(curr_win=0):
+def enkf_window(curr_win=0):
+    """
+    Run a single EnKF window with T2D
+    @param curr win (int or date) current window identifier
+    """
     # Better  handling of MPI exceptions
     sys.excepthook = global_except_hook
 
@@ -100,8 +100,11 @@ def one_win(curr_win=0):
     # ------------------------------------------------
     # Cycling
     # -------
-     
-    assim_win = enkf.window_at_cycle(curr_win)
+
+    if isinstance(curr_win, int):
+        assim_win = enkf.window_at_cycle(curr_win)
+    else:
+        assim_win = enkf.window_at_date(curr_win)
 
     # ------------------------------------------------
     # Observations
@@ -162,7 +165,11 @@ def one_win(curr_win=0):
         master_proc = study.master
     else:
         master_proc = MPI.COMM_WORLD.rank == 0
-            
+
+    if master_proc:
+        print("\nEnKF assimilation window {} at {}\n ".format(enkf.assim_win.cycle,
+                                                         enkf.assim_win.current_date.isoformat()))
+
     if run_ensemble:
         # Generate sample perturbations only on master
         ens_pert = []  # Prepared empty on other processors (could be set to None)
@@ -186,7 +193,7 @@ def one_win(curr_win=0):
         study.single_run(enkf.nature_run_settings(), true_param, ctrl.pert_mapper, obs=obs)
         if study.master:
             print("Nature run took {:.3f} sec.".format(time.time() - startti))
-            study.Hx.summary('Nature run', shapes=True, minmax=False)
+            study.Hx.summary('Nature run', shapes=False, minmax=False)
         
         # Assign Obs val and rms
         if study.master:
@@ -257,8 +264,8 @@ def one_win(curr_win=0):
 
         if study.master:
             print("Analysis run took {:.3f} sec.".format(time.time() - startti))
-            ana_obs.summary('Analysis', shapes=True, minmax=True)
-            print("\nCompleted Analysis Run for window {}".format(curr_win),flush=True)
+            ana_obs.summary('Analysis', shapes=False, minmax=True)
+            print("\nCompleted Analysis Run for window {}\n".format(curr_win),flush=True)
 
     if run_ensemble or run_analysis:
         del study
@@ -275,4 +282,5 @@ if __name__ == '__main__':
     else:
         first_win = int(sys.argv[1])
         last_win = int(sys.argv[2])
-    main(first_win, last_win)
+    for curr_win in range(first_win, int(last_win+1)):
+        enkf_window(curr_win)
