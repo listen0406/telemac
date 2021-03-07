@@ -588,6 +588,15 @@ class EnKF:
         np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
         np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
         np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
+        with open(os.path.join(resdir,'ana_summary_'+ensstr+'.txt'), 'w') as fi:
+            print('Assimilation starts at {}'.format(assim_win.tstamp), file=fi)
+            print('Ensemble size is {}'.format(Ne), file=fi)
+            print('Total obs vector size is {}'.format(Nobs), file=fi)
+            print('\nx_b mean\n',xb.mean(axis=0), file=fi)
+            print('x_a mean\n',xa.mean(axis=0), file=fi)
+            print('\nx_a update method {}'.format(self.upd_ana), file=fi)            
+            print('x_b std\n',xb.std(axis=0), file=fi)
+            print('x_a std\n',xa.std(axis=0), file=fi)
 
         return xa
 
