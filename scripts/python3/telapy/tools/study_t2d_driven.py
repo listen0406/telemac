@@ -461,6 +461,9 @@ class Telemac2DStudy(object):
                     if 'val' in obs[v][t]:
                         if not isinstance(obs[v][t]['val'], np.ndarray):
                             obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                    if 'tru' in obs[v][t]:
+                        if not isinstance(obs[v][t]['tru'], np.ndarray):
+                            obs[v][t]['tru'] = np.array(obs[v][t]['tru'], dtype=np.float64)
                     if 'std' in obs[v][t]:
                         if not isinstance(obs[v][t]['std'], np.ndarray):
                             obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
@@ -1224,6 +1227,10 @@ class Telemac2DStudy(object):
                         self.tobs[v][trnd]['instr'].extend(['in situ' for p in self.obs[v][t_in]['pos']])
                     if 'val' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
+                    if 'tru' in self.obs[v][t_in]:
+                        if 'tru' not in self.tobs[v][trnd]:
+                            self.tobs[v][trnd]['tru'] = []
+                        self.tobs[v][trnd]['tru'].extend(self.obs[v][t_in]['tru'])
                     if 'std' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['std'].extend(self.obs[v][t_in]['std'])
                     self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
@@ -1246,6 +1253,9 @@ class Telemac2DStudy(object):
                         self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
                         if not self.obs_srt[t][v]['val']:
                             del self.obs_srt[t][v]['val']
+                        if 'tru' in self.obs_srt[t][v]:
+                            if not self.obs_srt[t][v]['tru']:
+                                del self.obs_srt[t][v]['tru']
                         if not self.obs_srt[t][v]['std']:
                             del self.obs_srt[t][v]['std']
 
@@ -1366,6 +1376,15 @@ class Telemac2DStudy(object):
                                                                  self.obs[v][t]['Hx'][s, :]
                             self.obs[v][t]['Misfit mean'] = self.obs[v][t]['Misfit'].mean(0)
                             self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0)
+                        if 'tru' in self.obs[v][t]:
+                            self.obs[v][t]['Nature misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
+                                                                       dtype=np.float64)
+                            for s in range(self.obs[v][t]['Hx'].shape[0]):
+                                self.obs[v][t]['Nature misfit'][s, :] = np.array(self.obs[v][t]['tru'],
+                                                                                 dtype=np.float64) -\
+                                                                        self.obs[v][t]['Hx'][s, :]
+                            self.obs[v][t]['Nature misfit mean'] = self.obs[v][t]['Nature misfit'].mean(0)
+                            self.obs[v][t]['Nature misfit std'] = self.obs[v][t]['Nature misfit'].std(0)
         else:
             if self.wmast:
                 for t in self.Hx_inst:
@@ -1383,6 +1402,10 @@ class Telemac2DStudy(object):
                             self.obs[v][t]['Misfit'] = np.array(self.obs[v][t]['val'],
                                                                 dtype=np.float64) - \
                                                        self.obs[v][t]['Hx']
+                        if 'tru' in self.obs[v][t]:
+                            self.obs[v][t]['Nature misfit'] = np.array(self.obs[v][t]['tru'],
+                                                                       dtype=np.float64) - \
+                                                              self.obs[v][t]['Hx']
 
         if self.wmast and self.log_lvl == 'DEBUG':
             print('DEBUG:Telemac2DStudy: Output observations')

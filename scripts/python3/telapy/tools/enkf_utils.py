@@ -477,6 +477,7 @@ class EnKF:
                 if self.verbose:
                     print('True obs values for {} at {}\n'.format(v,t),true_obs[v][t]['Hx'])
                 true_obs[v][t]['val'] = copy.deepcopy(true_obs[v][t]['Hx'])
+                true_obs[v][t]['tru'] = copy.deepcopy(true_obs[v][t]['Hx'])
                 del true_obs[v][t]['Hx']
                 if 'Misfit' in true_obs[v][t]: del true_obs[v][t]['Misfit']
                 obspert = ypert[pos:pos+true_obs[v][t]['val'].size]

@@ -327,6 +327,13 @@ class EnsDict(dict):
                         d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
                     d_out[v][t]['Misfit mean'] = d_out[v][t]['Misfit'].mean(0)
                     d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0)
+                if 'Nature misfit' in d_out[v][t]:
+                    d_out[v][t]['Nature misfit'] = np.concatenate((d_out[v][t]['Nature misfit'],
+                                                                   dict[v][t]['Nature misfit']))
+                    if sort:
+                        d_out[v][t]['Nature misfit'] = d_out[v][t]['Nature misfit'][perm, :]
+                    d_out[v][t]['Nature misfit mean'] = d_out[v][t]['Nature misfit'].mean(0)
+                    d_out[v][t]['Nature misfit std'] = d_out[v][t]['Nature misfit'].std(0)
 
         self.__init__(d_out)
 
@@ -918,7 +925,7 @@ class EnsObs(EnsDict):
                         else:
                             properties = {"var":v,"time":t}
                         for field in self[v][t]:
-                            if isEns and (field == 'Hx' or field == 'Misfit'):
+                            if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit'):
                                 continue
                             if not self[v][t]['flag'][i]:
                                 self[v][t]['flag'][i] = 'assim'
@@ -951,6 +958,8 @@ class EnsObs(EnsDict):
             for t in self.times_list(v):
                 if 'val' in self[v][t]:
                     del self[v][t]['val']
+                if 'tru' in self[v][t]:
+                    del self[v][t]['tru']
                 if 'std' in self[v][t]:
                     del self[v][t]['std']
                 if 'Hx' in self[v][t]:
@@ -961,6 +970,10 @@ class EnsObs(EnsDict):
                     del self[v][t]['Misfit']
                 if 'Misfit mean' in self[v][t]:
                     del self[v][t]['Misfit mean']
+                if 'Nature misfit' in self[v][t]:
+                    del self[v][t]['Nature misfit']
+                if 'Nature misfit mean' in self[v][t]:
+                    del self[v][t]['Nature misfit mean']
 
 
     def values_from(self,in_obs):
@@ -974,6 +987,8 @@ class EnsObs(EnsDict):
                     if t in in_obs.times_list(v):
                         if 'val' in in_obs[v][t]:
                             self[v][t]['val'] = in_obs[v][t]['val']
+                        if 'tru' in in_obs[v][t]:
+                            self[v][t]['tru'] = in_obs[v][t]['tru']
                         if 'std' in in_obs[v][t]:
                             self[v][t]['std'] = in_obs[v][t]['std']
 
