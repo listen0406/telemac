@@ -84,7 +84,7 @@ def enkf_window(curr_win=0):
                         'perturbations mapper': pert_config.static_ks,
                         'perturbations law': ['Uniform'],
                         'perturbations sigma': [5.],
-                        'stored perturbations file': os.path.join('.','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
+                        'perturbations anomalies file': os.path.join('.','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------
     # Cycling

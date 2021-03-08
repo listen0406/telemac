@@ -42,7 +42,7 @@ def enkf_window(curr_win=0):
                  "Cycling" : {"Time origin" : '1981-12-12T00:00:00',
                               "First date"  : '1981-12-13T00:00:00',
                               "Assimilation length" : 'PT12H',
-                              "Analysis length" : 'PT6H',
+                              "Analysis length" : 'PT12H',
                               "Balance length" : 'PT3H'},
                  "Update method" : 'DEnKF',
                  "Fraction of analysis anomalies" : 1.0,
@@ -95,7 +95,7 @@ def enkf_window(curr_win=0):
                         'perturbations mapper': pert_config.static_ks_dyn_q,
                         'perturbations law': ['Uniform','Uniform','Uniform','Uniform','Normal','Normal','Normal'],
                         'perturbations sigma': [3., 5., 5., 5., 0.06, 100, 900],
-                        'stored perturbations file': os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
+                        'perturbations anomalies file': os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------
     # Cycling

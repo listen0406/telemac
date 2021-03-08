@@ -232,7 +232,10 @@ class EnKF:
         if "draw perturbations" in sd:
             self.draw_perturbations = sd["draw perturbations"]
         else:
-            self.draw_perturbations = True
+            if "read perturbations" in sd:
+                self.draw_perturbations = not sd["read perturbations"]
+            else:
+                self.draw_perturbations = True
 
         if "random seed" in sd:
             if sd["random seed"] is None:
@@ -508,7 +511,13 @@ class EnKF:
             ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
             xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
             xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
-    
+
+        if not self.draw_perturbations:
+            if os.path.isfile(self.in_pert_file):
+                ens_pert = np.load(self.in_pert_file)[0:self.ens_size,:]
+            else:
+                self.draw_perturbations = True
+
         if self.draw_perturbations:
             # Create the perturbation set for the ensemble run
             mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
@@ -522,8 +531,11 @@ class EnKF:
                 ens_pert[:,mask_norm] = GaussRV(C=ctrl.pert_sigma[mask_norm]**2).sample(self.ens_size)
             # Recenter anomalies around 0 and account for N/(N-1) var. reduction
             ens_pert = mean0(ens_pert)
-        else:
-            ens_pert = np.load(self.in_pert_file)[0:self.ens_size,:]
+            # Store the anomalies in the bkg result directory
+            outfile = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp,
+                                   'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
+            np.save(outfile, ens_pert)
+
         # Add 0 centered anomalies to background state
         ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
         if hasattr(ctrl.pert_config, "enforce_range"):
@@ -674,5 +686,5 @@ class Control:
         else:
             self.active_size = self.full_size
 
-        if 'stored perturbations file' in sd:
-            self.in_pert_file = sd['stored perturbations file']
+        if 'perturbations anomalies file' in sd:
+            self.in_pert_file = sd['perturbations anomalies file']
