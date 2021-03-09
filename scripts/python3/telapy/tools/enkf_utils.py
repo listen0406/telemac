@@ -100,6 +100,8 @@ class AssimWin:
 
         if "forecast length" in sd:
             self.forecast_length = read_duration_(sd["forecast length"])
+            if self.forecast_length == 0:
+                self.forecast_length = None
         else:
             self.forecast_length = None
             
@@ -148,6 +150,8 @@ class AssimWin:
             self.prevtstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length))
         else:
             self.prevtstamp = None
+        if self.forecast_length:
+            self.fct_tstamp = self.forecast_date.isoformat()+'+'+isodate.duration_isoformat(dt.timedelta(seconds=self.forecast_length))
         self.run_range = (self.restart_date, self.end_assim_date)
         self.run_time_range = (self.restart_time, self.end_assim_time)
         self.balance_time_range = (self.restart_time, self.current_time)
@@ -218,6 +222,11 @@ class EnKF:
             self.out_freq_ana = sd["analysis output frequency"]
         else:
             self.out_freq_ana = None
+
+        if "forecast output frequency" in sd:
+            self.out_freq_fct = sd["forecast output frequency"]
+        else:
+            self.out_freq_fct = None
 
         if "update method" in sd:
             self.upd_ana = sd["update method"]
@@ -337,6 +346,30 @@ class EnKF:
             settings['single restart'] = single_restart
             settings['results prefix'] =  'member'
 
+        if assim_win.forecast_length:
+            settings['slf final'] = True
+
+        return settings
+    
+    def forecast_run_settings(self):
+        """
+        Create the run settings dictionary for a forecast run
+        """
+        assim_win = self.assim_win
+        resdir = os.path.join(self.top_resdir,'fct_'+assim_win.fct_tstamp)
+        inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        single_restart = not self.ensemble_analysis
+
+        settings = {'restart time': assim_win.end_ana_time,
+                    'restart dir': inpdir,
+                    'results dir': resdir,
+                    'run length': assim_win.forecast_length,
+                    'slf freq': self.out_freq_fct}
+
+        if self.ensemble_analysis:
+            settings['single restart'] = single_restart
+            settings['results prefix'] =  'member'
+
         return settings
     
     def nature_run_settings(self):
@@ -354,7 +387,7 @@ class EnKF:
                     'restart dir': inpdir,
                     'results dir': resdir,
                     'run length': assim_win.tru_run_length,
-                    'slf timelist': [assim_win.analysis_length]}
+                    'slf timelist': [assim_win.analysis_length]} #AP is it the final state? Otherwise slf final if fct
         
         return settings
 
@@ -532,8 +565,10 @@ class EnKF:
             # Recenter anomalies around 0 and account for N/(N-1) var. reduction
             ens_pert = mean0(ens_pert)
             # Store the anomalies in the bkg result directory
-            outfile = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp,
-                                   'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
+            resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+            if not os.path.exists(resdir):
+                os.makedirs(resdir)
+            outfile = os.path.join(resdir,'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
             np.save(outfile, ens_pert)
 
         # Add 0 centered anomalies to background state

@@ -456,17 +456,18 @@ class Telemac2DStudy(object):
         if self.wmast:
             self.obs = EnsObs()
             self.has_obs = obs is not None and len(obs) > 0
-            for v in EnsObs(obs).vars:
-                for t in obs[v]:
-                    if 'val' in obs[v][t]:
-                        if not isinstance(obs[v][t]['val'], np.ndarray):
-                            obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
-                    if 'tru' in obs[v][t]:
-                        if not isinstance(obs[v][t]['tru'], np.ndarray):
-                            obs[v][t]['tru'] = np.array(obs[v][t]['tru'], dtype=np.float64)
-                    if 'std' in obs[v][t]:
-                        if not isinstance(obs[v][t]['std'], np.ndarray):
-                            obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
+            if self.has_obs:
+                for v in EnsObs(obs).vars:
+                    for t in obs[v]:
+                        if 'val' in obs[v][t]:
+                            if not isinstance(obs[v][t]['val'], np.ndarray):
+                                obs[v][t]['val'] = np.array(obs[v][t]['val'], dtype=np.float64)
+                        if 'tru' in obs[v][t]:
+                            if not isinstance(obs[v][t]['tru'], np.ndarray):
+                                obs[v][t]['tru'] = np.array(obs[v][t]['tru'], dtype=np.float64)
+                        if 'std' in obs[v][t]:
+                            if not isinstance(obs[v][t]['std'], np.ndarray):
+                                obs[v][t]['std'] = np.array(obs[v][t]['std'], dtype=np.float64)
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs_t_init = False

@@ -33,6 +33,8 @@ def enkf_window(curr_win=0):
     run_ensemble = True
     # Run analysis (with the mean analysis ens. control)
     run_analysis = True
+    # Run forecast (with the mean analysis ens. control)
+    run_forecast = True
 
     # ------------------------------------------------
     # EnKF
@@ -42,6 +44,8 @@ def enkf_window(curr_win=0):
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
+                              "Analysis length" : 'PT1H',
+                              "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
@@ -50,6 +54,7 @@ def enkf_window(curr_win=0):
                  "Results directory" : 'res_Channel',
                  "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
+                 "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
     
     # ------------------------------------------------
@@ -65,7 +70,7 @@ def enkf_window(curr_win=0):
     # Model
     # -----
    
-    if run_ensemble or run_analysis:
+    if run_ensemble or run_analysis or run_forecast:
         # Study instanciation settings for all kinds of runs
         settings = {'cas file': os.path.join('.', 'T2DCAS'),
                     'mpi procs': 2,
@@ -77,7 +82,7 @@ def enkf_window(curr_win=0):
     # Control and its perturbations
     # -----------------------------
    
-    if run_ensemble or run_analysis:
+    if run_ensemble or run_analysis or run_forecast:
         pert_config = Channel()
         ctrl = Control({'initial background': [30.589],
                         'perturbations configuration': pert_config,
@@ -127,6 +132,7 @@ def enkf_window(curr_win=0):
         # Select observations in window and deactivate assimilation in the spinup interval
         obs = enkf.select_obs_in_win(in_obs)
         
+    if run_ensemble or run_analysis or run_forecast:
         # Study instance
         study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
         master_proc = study.master
@@ -229,7 +235,26 @@ def enkf_window(curr_win=0):
             ana_obs.summary('Analysis', shapes=False, minmax=True)
             print("\nCompleted Analysis Run for window {}\n".format(curr_win),flush=True)
 
-    if run_ensemble or run_analysis:
+    if run_forecast:
+        settings = enkf.forecast_run_settings()
+        fct_param = []
+        if study.master:
+            startti = time.time()
+            
+        if enkf.ensemble_analysis:
+            if study.master:
+                fct_param = xa
+            study.ensemble_run(settings, fct_param, ctrl.pert_mapper)
+        else:
+            if study.master:
+                fct_param = xa.mean(axis=0)
+            study.single_run(settings, fct_param, ctrl.pert_mapper)
+
+        if study.master:
+            print("Forecast run took {:.3f} sec.".format(time.time() - startti))
+            print("\nCompleted Forecast Run for window {}\n".format(curr_win),flush=True)
+
+    if run_ensemble or run_analysis or run_forecast:
         del study
 
 ##############################################
