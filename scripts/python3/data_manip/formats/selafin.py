@@ -431,7 +431,7 @@ class Selafin(object):
             vars_indexes = self.varindex
         # ~~ Ordering the nodes ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         # This assumes that nodes starts at 1
-        onodes = np.sort(np.array(zip(range(len(nodes)), nodes),
+        onodes = np.sort(np.array(list(zip(range(len(nodes)), nodes)),
                                   dtype=[('0', int), ('1', int)]),
                          order='1')
         # ~~ Extract time profiles ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
