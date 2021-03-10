@@ -89,7 +89,7 @@ def enkf_window(curr_win=0):
                         'perturbations mapper': pert_config.static_ks,
                         'perturbations law': ['Uniform'],
                         'perturbations sigma': [5.],
-                        'perturbations anomalies file': os.path.join('.','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
+                        'perturbations anomalies file': os.path.join('.','anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------
     # Cycling
@@ -115,6 +115,7 @@ def enkf_window(curr_win=0):
                       (2500. , 50. ),   
                       (3500. , 50. ),   
                       (4500. , 50. )],
+               'id':['500 mt','1500 mt', '2500 mt', '3500 mt',  '4500 mt'],
                'flag':['valid','assim','valid','assim','valid']}
         in_obs = EnsObs({'H': {},
                          'Z': {}})
