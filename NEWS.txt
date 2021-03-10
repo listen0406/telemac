@@ -1,6 +1,7 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+WAQTEL: fix bug reading of COEFFICIENTS OF AERATION FORMULA (THERMIC module)
 
 
 Release V8P2R0 (01/12/20)
