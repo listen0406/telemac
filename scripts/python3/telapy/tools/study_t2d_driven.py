@@ -1366,6 +1366,8 @@ class Telemac2DStudy(object):
                                     treated_times.append(time)
                 for v in self.obs.var_list():
                     for t in self.obs[v]:
+                        if 'instr' not in self.obs[v][t]:
+                            self.obs[v][t]['instr'] = ['in situ' for p in self.obs[v][t]['pos']]
                         self.obs[v][t]['Hx mean'] = self.obs[v][t]['Hx'].mean(0)
                         self.obs[v][t]['Hx std'] = self.obs[v][t]['Hx'].std(0)
                         if 'val' in self.obs[v][t]:
@@ -1399,6 +1401,8 @@ class Telemac2DStudy(object):
                                 treated_times.append(time)
                 for v in self.obs.var_list():
                     for t in self.obs[v]:
+                        if 'instr' not in self.obs[v][t]:
+                            self.obs[v][t]['instr'] = ['in situ' for p in self.obs[v][t]['pos']]
                         if 'val' in self.obs[v][t]:
                             self.obs[v][t]['Misfit'] = np.array(self.obs[v][t]['val'],
                                                                 dtype=np.float64) - \

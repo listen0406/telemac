@@ -46,7 +46,6 @@ def enkf_window(curr_win=0):
                               "Balance length" : 'PT3H'},
                  "Update method" : 'DEnKF',
                  "Fraction of analysis anomalies" : 1.0,
-                 "Draw perturbations" : True,
                  "Random seed" : 'every window',
                  "Results directory" : 'res_Garonne_1981_flood',
                  "Ensemble analysis" : False,
@@ -94,8 +93,7 @@ def enkf_window(curr_win=0):
                         'perturbations configuration': pert_config,
                         'perturbations mapper': pert_config.static_ks_dyn_q,
                         'perturbations law': ['Uniform','Uniform','Uniform','Uniform','Normal','Normal','Normal'],
-                        'perturbations sigma': [3., 5., 5., 5., 0.06, 100, 900],
-                        'perturbations anomalies file': os.path.join('Garonne_1981_flood','fixed_Ks_anomalies_{}_members.npy'.format(enkf.ens_size))})
+                        'perturbations sigma': [3., 5., 5., 5., 0.06, 100, 900]})
         
     # ------------------------------------------------
     # Cycling
@@ -129,7 +127,7 @@ def enkf_window(curr_win=0):
                 'id': ["Tonneins",                      
                        "Mas d'agenais pont mineur",      
                        "Marmande Vigicrue",              
-                       "Flood Plain Marmande ",          
+                       "Flood Plain Marmande",          
                        "Meilhan sur Garonne Lit Min",
                        "La Reole"],  
                'flag':['valid','valid','assim','assim','valid','assim']}

@@ -40,7 +40,7 @@ def enkf_window(curr_win=0):
     # EnKF
     # ----
         
-    enkf = EnKF({"Ensemble size": 24,
+    enkf = EnKF({"Ensemble size": 12,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
@@ -49,7 +49,6 @@ def enkf_window(curr_win=0):
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
-                 "Draw perturbations" : True,
                  "Random seed" : 'every window',
                  "Results directory" : 'res_Channel',
                  "Ensemble analysis" : True,
@@ -89,7 +88,8 @@ def enkf_window(curr_win=0):
                         'perturbations mapper': pert_config.static_ks,
                         'perturbations law': ['Uniform'],
                         'perturbations sigma': [5.],
-                        'perturbations anomalies file': os.path.join('.','anomalies_{}_members.npy'.format(enkf.ens_size))})
+                        'draw perturbations' : True,
+                        'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------
     # Cycling
@@ -105,28 +105,30 @@ def enkf_window(curr_win=0):
     # ------------
 
     if run_ensemble or run_analysis:
-        
-        # Observation frequency
-        obs_freq = 900.
-        
-        # Observation network
-        pos = {'pos':[( 500. , 50. ),
-                      (1500. , 50. ),   
-                      (2500. , 50. ),   
-                      (3500. , 50. ),   
-                      (4500. , 50. )],
-               'id':['500 mt','1500 mt', '2500 mt', '3500 mt',  '4500 mt'],
-               'flag':['valid','assim','valid','assim','valid']}
-        in_obs = EnsObs({'H': {},
-                         'Z': {}})
-        
-        # Time reference
-        in_obs['Properties']={'time origin': assim_win.time_origin.isoformat()}
-        t = assim_win.run_time_range[0]
-        while t <= assim_win.run_time_range[1]:
-            in_obs['H'][t] = copy.deepcopy(pos)
-            t += obs_freq
-        
+        if generate_synthetic_obs:
+            # Observation frequency
+            obs_freq = 900.
+            
+            # Observation network
+            pos = {'pos':[( 500. , 50. ),
+                          (1500. , 50. ),   
+                          (2500. , 50. ),   
+                          (3500. , 50. ),   
+                          (4500. , 50. )],
+                   'id':['500 mt','1500 mt', '2500 mt', '3500 mt',  '4500 mt'],
+                   'flag':['valid','assim','valid','assim','valid']}
+            in_obs = EnsObs({'H': {},
+                             'Z': {}})
+            
+            # Time reference
+            in_obs['Properties']={'time origin': assim_win.time_origin.isoformat()}
+            t = assim_win.run_time_range[0]
+            while t <= assim_win.run_time_range[1]:
+                in_obs['H'][t] = copy.deepcopy(pos)
+                t += obs_freq
+        else:
+            in_obs=EnsObs.load(os.path.join('.','synthetic_obs_win{}.pkl'.format(assim_win.cycle)))
+                
     # ================================================================================== #
 
     if run_ensemble or run_analysis:

@@ -238,14 +238,6 @@ class EnKF:
         else:
             self.xa_anom_wgt = 1.0
 
-        if "draw perturbations" in sd:
-            self.draw_perturbations = sd["draw perturbations"]
-        else:
-            if "read perturbations" in sd:
-                self.draw_perturbations = not sd["read perturbations"]
-            else:
-                self.draw_perturbations = True
-
         if "random seed" in sd:
             if sd["random seed"] is None:
                 self.random_seed = 'no'
@@ -299,9 +291,10 @@ class EnKF:
             self.seed_set = True
         return self.assim_win
 
-    def background_run_settings(self):
+    def background_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for an ensemble background run
+        @param first_member (int) optional counter of the first member in the current run
         """
         assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
@@ -320,11 +313,15 @@ class EnKF:
                     'run length': assim_win.bkg_run_length,
                     'slf timelist': [assim_win.assim_length],
                     'slf final': False}
+        if first_member:
+            settings['first member'] = first_member
+
         return settings
             
-    def analysis_run_settings(self):
+    def analysis_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for an analysis run
+        @param first_member (int) optional counter of the first member in the current run
         """
         assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
@@ -349,11 +346,15 @@ class EnKF:
         if assim_win.forecast_length:
             settings['slf final'] = True
 
+        if first_member:
+            settings['first member'] = first_member
+
         return settings
     
-    def forecast_run_settings(self):
+    def forecast_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for a forecast run
+        @param first_member (int) optional counter of the first member in the current run
         """
         assim_win = self.assim_win
         resdir = os.path.join(self.top_resdir,'fct_'+assim_win.fct_tstamp)
@@ -369,6 +370,9 @@ class EnKF:
         if self.ensemble_analysis:
             settings['single restart'] = single_restart
             settings['results prefix'] =  'member'
+
+        if first_member:
+            settings['first member'] = first_member
 
         return settings
     
@@ -412,25 +416,25 @@ class EnKF:
 
         return obs
 
-    def save_analysis_obs(self,in_obs,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_analysis_obs(self,in_obs,first_member=0,subens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
-        @param ens_first (int) first member of the ensemble current range
-        @param ens_size (int) size of the ensemble current range
+        @param first_member (int) first member of the ensemble current range
+        @param subens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
         assim_win = self.assim_win
-        if ens_size == 0:
-            ens_size = self.ens_size
+        if subens_size == 0:
+            subens_size = self.ens_size
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                     in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         if self.ensemble_analysis:
-            ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
             in_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
             in_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
         else:
@@ -439,20 +443,20 @@ class EnKF:
 
         return in_obs
             
-    def save_background_obs(self,in_obs,ens_first=0,ens_size=0,file_format='geojson'):
+    def save_background_obs(self,in_obs,first_member=0,subens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
-        @param ens_first (int) first member of the ensemble current range
-        @param ens_size (int) size of the ensemble current range
+        @param first_member (int) first member of the ensemble current range
+        @param subens_size (int) size of the ensemble current range
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
         assim_win = self.assim_win
-        if ens_size == 0:
-            ens_size = self.ens_size
+        if subens_size == 0:
+            subens_size = self.ens_size
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
-        ensstr = '{:05d}_{:05d}'.format(ens_first,ens_first + ens_size - 1)
+        ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
         in_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
         in_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.'+file_format))
 
@@ -528,12 +532,16 @@ class EnKF:
             true_obs.export(os.path.join(self.nature_run_settings()['results dir'],'synthetic_obs.'+file_format))
         return true_obs
 
-    def perturbed_control(self,ctrl):
+    def perturbed_control(self,ctrl,first_member=0,subens_size=0):
         """
         Provides the perturbed control for the current window
         @param ctrl (Control) the description of the control and its perturbations
+        @param first_member (int) optional counter of the first member in the current run
+        @param subens_size (int) size of the ensemble current range
         """
         assim_win = self.assim_win
+        if subens_size == 0:
+            subens_size = self.ens_size
         if assim_win.ini_cycle:
             xb = ctrl.xb
             xa_anom_wgt = 0.
@@ -544,14 +552,15 @@ class EnKF:
             ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
             xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
             xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+            xa_anom = xa_anom[first_member:first_member+subens_size,:]
 
-        if not self.draw_perturbations:
-            if os.path.isfile(self.in_pert_file):
-                ens_pert = np.load(self.in_pert_file)[0:self.ens_size,:]
+        if not ctrl.draw_perturbations:
+            if os.path.isfile(ctrl.in_pert_file):
+                ens_pert = np.load(ctrl.in_pert_file)[first_member:first_member+subens_size,:]
             else:
-                self.draw_perturbations = True
+                ctrl.draw_perturbations = True
 
-        if self.draw_perturbations:
+        if ctrl.draw_perturbations:
             # Create the perturbation set for the ensemble run
             mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
             nb_uni = len(mask_uni)
@@ -585,7 +594,37 @@ class EnKF:
                             " STOP")
         return ens_pert
 
-    def enkf_analysis(self,ens_obs,ctrl):
+    def analysis_control(self,ctrl,first_member=0,subens_size=0):
+        """
+        Provides the control as computed from the assimilation for the current window
+        @param ctrl (Control) the description of the control and its perturbations
+        @param first_member (int) optional counter of the first member in the current run
+        @param subens_size (int) size of the ensemble current range
+        """
+        assim_win = self.assim_win
+        if subens_size == 0:
+            subens_size = self.ens_size
+        inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
+        xa_mean = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
+        xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+        xa_anom = xa_anom[first_member:first_member+subens_size,:]
+
+        # Add 0 centered anomalies to background state
+        ens_pert = xa_mean + xa_anom
+        if hasattr(ctrl.pert_config, "enforce_range"):
+            ens_pert = ctrl.pert_config.enforce_range(ens_pert)
+        if self.debug:
+            print ('ens_pert=', ens_pert)
+        # Validate the pertubation
+        if not ctrl.pert_mapper(None, ens_pert[0], validate=True):
+            raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
+                            "does not comply with mapper config",
+                            ctrl.pert_mapper(None, None, descr=True),
+                            " STOP")
+        return ens_pert
+
+    def enkf_analysis(self,ens_obs,ctrl=None):
         """
         EnKF update of the control
         @param ens_obs (EnsObs) the result of an ensemble background run
@@ -613,9 +652,10 @@ class EnKF:
             print ('R matrix\n', obserr.C)
 
         xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
-         
-        if hasattr(ctrl.pert_config, "enforce_range"):
-            xa = ctrl.pert_config.enforce_range(xa)
+
+        if ctrl:
+            if hasattr(ctrl.pert_config, "enforce_range"):
+                xa = ctrl.pert_config.enforce_range(xa)
 
         if self.verbose:
             print('\nx_b\n',xb)
@@ -664,7 +704,10 @@ class Control:
         self.full_size = None
         self.map_switch = None
         self.valid_range = None
+        self.draw_perturbations = True
         self.in_pert_file = None
+        self.pert_law = None
+        self.pert_sigma = None
         
         if 'perturbations configuration' in sd:
             self.pert_config = sd['perturbations configuration']
@@ -676,18 +719,37 @@ class Control:
         else:
             raise ValueError("Missing 'perturbations mapper' in control settings")
         
-        if 'perturbations law' in sd:
-            self.pert_law = np.asarray(sd['perturbations law'])
-            self.full_size = len(self.pert_law)
+        if "draw perturbations" in sd:
+            self.draw_perturbations = sd["draw perturbations"]
         else:
-            raise ValueError("Missing 'perturbations law' in control settings")
-        
-        if 'perturbations sigma' in sd:
-            if len(sd['perturbations sigma']) != self.full_size:
-                raise ValueError("Inconsistent length of control fields")
-            self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
-        else:
-            raise ValueError("Missing 'perturbations sigma' in control settings")
+            if "read perturbations" in sd:
+                self.draw_perturbations = not sd["read perturbations"]
+            else:
+                self.draw_perturbations = True
+
+        if not self.draw_perturbations:
+            if 'perturbations anomalies file' in sd:
+                self.in_pert_file = sd['perturbations anomalies file']
+                if os.path.isfile(self.in_pert_file):
+                    self.full_size = np.load(self.in_pert_file).shape[1]
+                else:
+                    self.draw_perturbations = True
+            else:
+                self.draw_perturbations = True
+
+        if self.draw_perturbations:
+            if 'perturbations law' in sd:
+                self.pert_law = np.asarray(sd['perturbations law'])
+                self.full_size = len(self.pert_law)
+            else:
+                raise ValueError("Missing 'perturbations law' in control settings")
+            
+            if 'perturbations sigma' in sd:
+                if len(sd['perturbations sigma']) != self.full_size:
+                    raise ValueError("Inconsistent length of control fields")
+                self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
+            else:
+                raise ValueError("Missing 'perturbations sigma' in control settings")
         
         if hasattr(self.pert_config,'ctrl_id'):
             if len(self.pert_config.ctrl_id) != self.full_size:
@@ -721,5 +783,3 @@ class Control:
         else:
             self.active_size = self.full_size
 
-        if 'perturbations anomalies file' in sd:
-            self.in_pert_file = sd['perturbations anomalies file']
