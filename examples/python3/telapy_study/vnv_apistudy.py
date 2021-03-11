@@ -68,6 +68,16 @@ class VnvStudy(AbstractVnvStudy):
                          'cd telemac2d; python3 launch_test_ens.py',
                          hpc=True)
 
+        # Telemac2d EnKF on a rectangular domain
+        self.add_command('telemac2d-enkf',
+                         'cd telemac2d; cd Channel; python3 launch_EnKF.py -lw 1',
+                         hpc=True)
+
+        # Telemac2d EnKF on a rectangular domain
+        self.add_command('telemac2d-enkf-off',
+                         'cd telemac2d; cd Channel; python3 launch_EnKF_offline.py -lw 1',
+                         hpc=True)
+
     def _check_results(self):
         """
         Post-treatment processes
