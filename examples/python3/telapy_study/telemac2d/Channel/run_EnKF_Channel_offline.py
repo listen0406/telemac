@@ -14,7 +14,79 @@ from telapy.tools.ensemble_utils import EnsObs
 from telapy.tools.enkf_utils import EnKF, ObsErr, Control
 from Channel_EnKF import Channel
 
-def enkf_bkg_subset(curr_win=0,first_member=0,subens_size=0):
+def main_script(curr_win):
+    """
+    Drives an offline EnKF by executing the ensemble runs per subsets
+    Every step could be executed independently
+    @param curr win (int or date) current window identifier
+    """
+    # Better  handling of MPI exceptions
+    sys.excepthook = global_except_hook
+    master_proc = MPI.COMM_WORLD.rank == 0
+
+    # -----------------------------------------------------------------------
+    
+    # Settings
+    ens_size = 12    # Size of the overall ensemble
+    subset_size = 6  # Size of every subset
+    
+    # Background ensemble run per independent subsets
+    first_member = 0
+    while first_member <= ens_size - 1:
+        subens_size = min(subset_size, ens_size - first_member)
+        resdir = enkf_bkg_subset(curr_win,ens_size,first_member,subens_size)
+        first_member += subens_size
+
+    # Ensemble output recombined by concatenation
+    if master_proc:
+        first_member = 0
+        while first_member <= ens_size - 1:
+            subens_size = min(subset_size, ens_size - first_member)
+            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+            if first_member == 0:
+                ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+            else:
+                ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl')))
+            first_member += subens_size
+        ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
+        ens_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+        ens_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
+    
+    # Offline EnKF analysis
+    enkf_analysis(curr_win,ens_size)
+    
+    MPI.COMM_WORLD.Barrier()
+    
+    # Analysis ensemble run per independent subsets
+    first_member = 0
+    while first_member <= ens_size - 1:
+        subens_size = min(subset_size, ens_size - first_member)
+        resdir = enkf_ana_subset(curr_win,ens_size,first_member,subens_size)
+        first_member += subens_size
+        
+    # Ensemble output recombined by concatenation
+    if master_proc:
+        first_member = 0
+        while first_member <= ens_size - 1:
+            subens_size = min(subset_size, ens_size - first_member)
+            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+            if first_member == 0:
+                ens_obs = EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+            else:
+                ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl')))
+            first_member += subens_size
+        ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
+        ens_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+        ens_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
+    
+    # Forecast ensemble run per independent subsets
+    first_member = 0
+    while first_member <= ens_size - 1:
+        subens_size = min(subset_size, ens_size - first_member)
+        resdir = enkf_fct_subset(curr_win,ens_size,first_member,subens_size)
+        first_member += subens_size
+    
+def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     """
     Run a subset of a background ensemble run on a given assimilation window
     @param curr win (int or date) current window identifier
@@ -31,7 +103,7 @@ def enkf_bkg_subset(curr_win=0,first_member=0,subens_size=0):
     # EnKF
     # ----
         
-    enkf = EnKF({"Ensemble size": 12,
+    enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
@@ -40,9 +112,9 @@ def enkf_bkg_subset(curr_win=0,first_member=0,subens_size=0):
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 #Irrelevant "Random seed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
-                 "Ensemble analysis" : True,
+                 #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
@@ -120,7 +192,7 @@ def enkf_bkg_subset(curr_win=0,first_member=0,subens_size=0):
 
     # ================================================================================== #
 
-def enkf_analysis(curr_win=0):
+def enkf_analysis(curr_win=0,ens_size=12):
     """
     Run a single EnKF window with T2D
     @param curr win (int or date) current window identifier
@@ -136,7 +208,7 @@ def enkf_analysis(curr_win=0):
     # EnKF
     # ----
         
-    enkf = EnKF({"Ensemble size": 12,
+    enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
@@ -145,9 +217,9 @@ def enkf_analysis(curr_win=0):
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 #Irrelevant "Random seed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
-                 "Ensemble analysis" : True,
+                 #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
@@ -185,7 +257,7 @@ def enkf_analysis(curr_win=0):
 
     # ================================================================================== #
 
-def enkf_ana_subset(curr_win=0,first_member=0,subens_size=0):
+def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     """
     Run a subset of a background ensemble run on a given assimilation window
     @param curr win (int or date) current window identifier
@@ -202,7 +274,7 @@ def enkf_ana_subset(curr_win=0,first_member=0,subens_size=0):
     # EnKF
     # ----
         
-    enkf = EnKF({"Ensemble size": 12,
+    enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
@@ -211,9 +283,9 @@ def enkf_ana_subset(curr_win=0,first_member=0,subens_size=0):
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 #Irrelevant "Random seed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
-                 "Ensemble analysis" : True,
+                 #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
@@ -282,23 +354,14 @@ def enkf_ana_subset(curr_win=0,first_member=0,subens_size=0):
     settings = enkf.analysis_run_settings(first_member=first_member)
     ana_param = []
     if study.master:
-        xa = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
+        ana_param = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
 
     if study.master:
         startti = time.time()
         
-    if enkf.ensemble_analysis:
-        if study.master:
-            ana_param = xa
-        study.ensemble_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
-        if study.master:
-            ana_obs = enkf.save_analysis_obs(study.Hx,first_member=first_member,subens_size=subens_size)
-    else:
-        if study.master:
-            ana_param = xa.mean(axis=0)
-        study.single_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
-        if study.master:
-            ana_obs = enkf.save_analysis_obs(study.Hx,first_member=first_member,subens_size=subens_size)
+    study.ensemble_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
+    if study.master:
+        ana_obs = enkf.save_analysis_obs(study.Hx,first_member=first_member,subens_size=subens_size)
 
     if study.master:
         print("Analysis run took {:.3f} sec.".format(time.time() - startti))
@@ -309,7 +372,7 @@ def enkf_ana_subset(curr_win=0,first_member=0,subens_size=0):
         
     # ================================================================================== #
         
-def enkf_fct_subset(curr_win=0,first_member=0,subens_size=0):
+def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     """
     Run a subset of a background ensemble run on a given assimilation window
     @param curr win (int or date) current window identifier
@@ -326,7 +389,7 @@ def enkf_fct_subset(curr_win=0,first_member=0,subens_size=0):
     # EnKF
     # ----
         
-    enkf = EnKF({"Ensemble size": 12,
+    enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
                               "Assimilation length" : 'PT2H',
@@ -335,9 +398,9 @@ def enkf_fct_subset(curr_win=0,first_member=0,subens_size=0):
                               "Balance length" : 'PT30M'},
                  "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
                  "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 #Irrelevant "Random seed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
-                 "Ensemble analysis" : True,
+                 #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
@@ -388,19 +451,12 @@ def enkf_fct_subset(curr_win=0,first_member=0,subens_size=0):
     settings = enkf.forecast_run_settings(first_member=first_member)
     fct_param = []
     if study.master:
-        xa = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
+        fct_param = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
 
     if study.master:
         startti = time.time()
-        
-    if enkf.ensemble_analysis:
-        if study.master:
-            fct_param = xa
-        study.ensemble_run(settings, fct_param, ctrl.pert_mapper)
-    else:
-        if study.master:
-            fct_param = xa.mean(axis=0)
-        study.single_run(settings, ana_param, ctrl.pert_mapper)
+
+    study.ensemble_run(settings, fct_param, ctrl.pert_mapper)
 
     if study.master:
         print("Forecast run took {:.3f} sec.".format(time.time() - startti))
@@ -422,46 +478,5 @@ if __name__ == '__main__':
     else:
         first_win = int(sys.argv[1])
         last_win = int(sys.argv[2])
-    master_proc = MPI.COMM_WORLD.rank == 0
     for curr_win in range(first_win, int(last_win+1)):
-        # Background ensemble run in two independent subsets
-        # Ensemble output recombined by concatenation
-        subens_size = 6
-        first_member = 0
-        resdir = enkf_bkg_subset(curr_win,first_member=first_member,subens_size=subens_size)
-        if master_proc:
-            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
-        first_member += subens_size
-        resdir = enkf_bkg_subset(curr_win,first_member=first_member,subens_size=subens_size)
-        if master_proc:
-            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl')))
-            ensstr = '{:05d}_{:05d}'.format(0, 2*subens_size - 1)
-            ens_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
-            ens_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
-        # Offline EnKF analysis
-        enkf_analysis(curr_win)
-        MPI.COMM_WORLD.Barrier()
-        # Analysis ensemble run in two independent subsets
-        # Ensemble output recombined by concatenation
-        subens_size = 6
-        first_member = 0
-        resdir = enkf_ana_subset(curr_win,first_member=first_member,subens_size=subens_size)
-        if master_proc:
-            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            ens_obs = EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
-        first_member += subens_size
-        resdir = enkf_ana_subset(curr_win,first_member=first_member,subens_size=subens_size)
-        if master_proc:
-            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl')))
-            ensstr = '{:05d}_{:05d}'.format(0, 2*subens_size - 1)
-            ens_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
-            ens_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
-        # Forecast ensemble run in two independent subsets
-        subens_size = 6
-        first_member = 0
-        resdir = enkf_fct_subset(curr_win,first_member=first_member,subens_size=subens_size)
-        first_member += subens_size
-        resdir = enkf_fct_subset(curr_win,first_member=first_member,subens_size=subens_size)
+        main_script(curr_win)
