@@ -1286,7 +1286,7 @@ class Telemac2DStudy(object):
                     field = self.t2d.mpi_get_array('MODEL.VELOCITYU', root=0)
                 if var.upper() == 'V':
                     field = self.t2d.mpi_get_array('MODEL.VELOCITYV', root=0)
-                if var.upper() == 'H':
+                if var.upper()[0] == 'H':
                     field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
                 if var.upper() == 'Z':
                     fieldh = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
@@ -1303,6 +1303,7 @@ class Telemac2DStudy(object):
                     # Distinguish in situ observations from averaged observations
                     ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
                     ave_id = [i for i in range(len(points)) if 'swot' in instrs[i]]
+                    flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
                     # Interpolate in situ observations
                     if ins_id:
                         ins_pos = [points[i] for i in ins_id]
@@ -1327,6 +1328,21 @@ class Telemac2DStudy(object):
                                     np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
                                                                    [pt[1] for pt in locs[i]]).tolist(),
                                                         dtype=np.float64))
+                    # Count flood observations
+                    for i in flo_id:
+                        v = var.lower()
+                        if v[0] == 'H' and 'cm' in v:
+                            wet_threshold = 0.01*float(v[1:].replace('cm',''))
+                        elif v[0] == 'H' and 'mt' in v:
+                            wet_threshold = float(v[1:].replace('mt',''))
+                        else:
+                            wet_threshold = 0.0
+                        mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                     [pt[1] for pt in locs[i]]).tolist(),
+                                          dtype=np.float64)
+                        self.Hx_inst[curr_time][var][i] = \
+                                    np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum()                      
+                        del mask_h
                     del fld_interp
 
     def gather_obs(self):
