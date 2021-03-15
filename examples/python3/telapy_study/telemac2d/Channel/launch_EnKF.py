@@ -42,6 +42,10 @@ parser.add_argument(
     default=None,
     help="Output file")
 parser.add_argument(
+    "-d", "--depend", dest="depend",
+    default=None,
+    help="Launch after job xxx completes")
+parser.add_argument(
     "-fw", "--first_win", dest="first_win",
     default=0,
     help="First assimilation win counter")
@@ -107,6 +111,11 @@ else:
         if '<walltime>' in li:
             if opt.hpc_walltime:
                 stdls[pos] = li.replace('<walltime>', opt.hpc_walltime)
+            else:
+                stdls[pos] = ''
+        if '<jobid>' in li:
+            if opt.depend:
+                stdls[pos] = li.replace('<jobid>', opt.depend)
             else:
                 stdls[pos] = ''
         if '<nctile>' in li:

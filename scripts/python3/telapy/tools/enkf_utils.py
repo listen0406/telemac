@@ -432,6 +432,7 @@ class EnKF:
             for t in in_obs.times_list(v):
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                     in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
+                    in_obs[v][t]['flag'] = [i if i != 'valid' else 'validation' for i in in_obs[v][t]['flag']]
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         if self.ensemble_analysis:
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)

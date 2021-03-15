@@ -7,7 +7,7 @@ import os
 import shlex
 import subprocess
 from configuration.cfg import Config
-from execution.get import get_mpi_cmd, get_hpc_cmd
+from execution.get import get_mpi_cmd, get_hpc_cmd, get_hpc_depend
 import re
 
 
@@ -107,6 +107,32 @@ def hpc_cmd():
     else:
         raise Exception("ERROR: hpc section not found in config file")
     return cmd, jobfile, stdin
+
+
+def hpc_dep():
+    """
+    returns the batch dependency option
+    """
+    CFGS = Config()
+    python_dir = os.path.dirname(os.path.realpath(__file__))
+    root_dir = os.environ.get('HOMETEL')
+    cfg_name = os.environ.get('USETELCFG')
+    cfg_file = os.environ.get('SYSTELCFG')
+    try:
+        CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
+        CFGS.compute_execution_info()
+        cfghpc = CFGS.configs[CFGS.cfgname]['HPC']
+    except Exception:
+        cfghpc = {}
+
+    if cfghpc != {}:
+        dep = get_hpc_depend(CFGS.configs[CFGS.cfgname]['HPC'])
+    else:
+        raise Exception("ERROR: hpc section not found in config file")
+    if dep == '':
+        return None
+    else:
+        return dep
 
 
 # Global error handler

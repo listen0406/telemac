@@ -35,12 +35,16 @@ parser.add_argument(
     help="Limit on walltime")
 parser.add_argument(
     "-J", "--job-name", dest="hpc_job",
-    default="test_Enkf",
+    default="test_Enkf_off,
     help="Job name")
 parser.add_argument(
     "-o", "--output", dest="hpc_out",
     default=None,
     help="Output file")
+parser.add_argument(
+    "-d", "--depend", dest="depend",
+    default=None,
+    help="Launch after job xxx completes")
 parser.add_argument(
     "-fw", "--first_win", dest="first_win",
     default=0,
@@ -107,6 +111,11 @@ else:
         if '<walltime>' in li:
             if opt.hpc_walltime:
                 stdls[pos] = li.replace('<walltime>', opt.hpc_walltime)
+            else:
+                stdls[pos] = ''
+        if '<jobid>' in li:
+            if opt.depend:
+                stdls[pos] = li.replace('<jobid>', opt.depend)
             else:
                 stdls[pos] = ''
         if '<nctile>' in li:
