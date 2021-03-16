@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=84
+        INTEGER, PARAMETER :: NB_VAR_T2D=90
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -130,6 +130,18 @@
           VALEUR = INST%VOLU2D%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PROPNU') THEN
           VALEUR = INST%PROPNU
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MPM') THEN
+          VALEUR = INST%MPM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETA2') THEN
+          VALEUR = INST%BETA2
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PHISED') THEN
+          VALEUR = INST%PHISED
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          VALEUR = INST%ALPHA
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          VALEUR = INST%XKV0(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
+          VALEUR = INST%KSPRATIO
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -233,6 +245,18 @@
           INST%VOLU2D%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PROPNU') THEN
           INST%PROPNU = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MPM') THEN
+          INST%MPM = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETA2') THEN
+          INST%BETA2 = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PHISED') THEN
+          INST%PHISED = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          INST%ALPHA = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          INST%XKV0(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
+          INST%KSPRATIO = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -310,6 +334,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
           VALEUR(1:SIZE(INST%DCLA)) =
      &     INST%DCLA(1:SIZE(INST%DCLA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          VALEUR(1:SIZE(INST%XKV0)) =
+     &     INST%XKV0(1:SIZE(INST%XKV0))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
           VALEUR(1:SIZE(INST%AC)) =
      &     INST%AC(1:SIZE(INST%AC))
@@ -426,6 +453,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DCLA') THEN
           INST%DCLA(1:SIZE(INST%DCLA)) =
      &     VALEUR(1:SIZE(INST%DCLA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          INST%XKV0(1:SIZE(INST%XKV0)) =
+     &     VALEUR(1:SIZE(INST%XKV0))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SHIELDS') THEN
           INST%AC(1:SIZE(INST%AC)) =
      &     VALEUR(1:SIZE(INST%AC))
@@ -1157,6 +1187,8 @@
           DIM1 = SIZE(INST%MARTIM)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VOLU2D') THEN
           DIM1 = INST%VOLU2D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          DIM1 = SIZE(INST%XKV0)
         ! <get_var_size>
         ENDIF
 !
@@ -1736,6 +1768,42 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.MPM') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETA2') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.PHISED') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ALPHA') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.KSPRATIO') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -2055,6 +2123,24 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.PROPNU'
           VINFO_T2D(I) = 'DIFFUSION COEFFICIENT OF VELOCITY'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.MPM'
+          VINFO_T2D(I) = 'MEYER PETER MUELLER-COEFFICIENT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.BETA2'
+          VINFO_T2D(I) = 'PARAMETER FOR DEVIATION'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.PHISED'
+          VINFO_T2D(I) = 'FRICTION ANGLE OF THE SEDIMENT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.ALPHA'
+          VINFO_T2D(I) = 'SECONDARY CURRENT ALPHA COEFFICIENT'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.XKV0'
+          VINFO_T2D(I) = 'INITIAL POROSITY BY LAYERS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.KSPRATIO'
+          VINFO_T2D(I) = 'RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
