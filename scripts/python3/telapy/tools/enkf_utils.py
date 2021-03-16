@@ -256,7 +256,7 @@ class EnKF:
         if "fraction of analysis anomalies in background" in sd:
             self.xa_anom_wgt = min(max(sd["fraction of analysis anomalies in background"],0.),1.)
         else:
-            self.xa_anom_wgt = 1.0
+            self.xa_anom_wgt = 0.0
 
         if "random seed prescribed" in sd:
             if sd["random seed prescribed"] is None:
@@ -683,6 +683,8 @@ class EnKF:
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
         print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
+        if self.bkg_anomalies_from == 'random':
+            print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt))
         print('x_a update method {}'.format(self.upd_ana))
         if self.infl_ana:
             print('x_a inflation factor {}'.format(self.infl_ana))
@@ -733,6 +735,8 @@ class EnKF:
             print('Ensemble size is {}'.format(Ne), file=fi)
             print('Total obs vector size is {}'.format(Nobs), file=fi)
             print('x_b anomalies from {}'.format(self.bkg_anomalies_from), file=fi)
+            if self.bkg_anomalies_from == 'random':
+                print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt), file=fi)
             print('x_a update method {}'.format(self.upd_ana), file=fi)
             if self.infl_ana:
                 print('x_a inflation factor {}'.format(self.infl_ana), file=fi)
