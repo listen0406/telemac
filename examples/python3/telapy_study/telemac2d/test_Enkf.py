@@ -44,13 +44,24 @@ def enkf_window(curr_win=0):
                               "Assimilation length" : 'PT12H',
                               "Analysis length" : 'PT12H',
                               "Balance length" : 'PT3H'},
-                 "Update method" : 'DEnKF',
-                 "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF',
+                 "Analysis anomalies inflation factor" : None,
+                 "Background anomalies from" : 'Persistence',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Garonne_1981_flood',
                  "Ensemble analysis" : False,
                  "Analysis output frequency" : 900.})
             
+    # ------------------------------------------------
+    # Cycling
+    # -------
+
+    if isinstance(curr_win, int):
+        assim_win = enkf.window_at_cycle(curr_win)
+    else:
+        assim_win = enkf.window_at_date(curr_win)
+
     # ------------------------------------------------
     # Observation error (compulsory in case of nature run)
     # -----------------
@@ -95,15 +106,6 @@ def enkf_window(curr_win=0):
                         'perturbations law': ['Uniform','Uniform','Uniform','Uniform','Normal','Normal','Normal'],
                         'perturbations sigma': [3., 5., 5., 5., 0.06, 100, 900]})
         
-    # ------------------------------------------------
-    # Cycling
-    # -------
-
-    if isinstance(curr_win, int):
-        assim_win = enkf.window_at_cycle(curr_win)
-    else:
-        assim_win = enkf.window_at_date(curr_win)
-
     # ------------------------------------------------
     # Observations
     # ------------
@@ -230,6 +232,7 @@ def enkf_window(curr_win=0):
             print('True parameters\n', true_param)
             if enkf.verbose:
                 print('True obs\n',obs.flatten('Hx',flag='assim'))
+            print('')
         
     if master_proc:
         # Update the obs rms if prescribed and discard observations if required

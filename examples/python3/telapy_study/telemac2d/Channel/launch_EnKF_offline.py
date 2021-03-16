@@ -35,7 +35,7 @@ parser.add_argument(
     help="Limit on walltime")
 parser.add_argument(
     "-J", "--job-name", dest="hpc_job",
-    default="test_Enkf_off,
+    default="test_Enkf_off",
     help="Job name")
 parser.add_argument(
     "-o", "--output", dest="hpc_out",

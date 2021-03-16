@@ -110,15 +110,26 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Fraction of analysis anomalies" : 1.0,
-                 #Irrelevant "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : 1.75,
+                 "Background anomalies from" : 'file',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 #Irrelevant "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
                  #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
     
+    # ------------------------------------------------
+    # Cycling
+    # -------
+
+    if isinstance(curr_win, int):
+        assim_win = enkf.window_at_cycle(curr_win)
+    else:
+        assim_win = enkf.window_at_date(curr_win)
+
     # ------------------------------------------------
     # Model
     # -----
@@ -137,18 +148,8 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
-                    'draw perturbations' : False,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
-    # ------------------------------------------------
-    # Cycling
-    # -------
-
-    if isinstance(curr_win, int):
-        assim_win = enkf.window_at_cycle(curr_win)
-    else:
-        assim_win = enkf.window_at_date(curr_win)
-
     # ------------------------------------------------
     # Observations
     # ------------
@@ -215,9 +216,11 @@ def enkf_analysis(curr_win=0,ens_size=12):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Fraction of analysis anomalies" : 1.0,
-                 #Irrelevant "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : 1.75,
+                 "Background anomalies from" : 'file',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 #Irrelevant "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
                  #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
@@ -281,9 +284,11 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Fraction of analysis anomalies" : 1.0,
-                 #Irrelevant "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : 1.75,
+                 "Background anomalies from" : 'file',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 #Irrelevant "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
                  #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
@@ -308,7 +313,6 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
-                    'draw perturbations' : False,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------
@@ -396,9 +400,11 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Fraction of analysis anomalies" : 1.0,
-                 #Irrelevant "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : 1.75,
+                 "Background anomalies from" : 'file',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 #Irrelevant "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel_offline',
                  #Default "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
@@ -423,7 +429,6 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
-                    'draw perturbations' : False,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
     # ------------------------------------------------

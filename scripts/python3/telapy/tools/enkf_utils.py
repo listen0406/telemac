@@ -8,7 +8,7 @@ import numpy as np
 import datetime as dt
 import isodate
 import copy
-from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0
+from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0, post_process
 
 def read_date_(indate):
     """
@@ -228,26 +228,46 @@ class EnKF:
         else:
             self.out_freq_fct = None
 
-        if "update method" in sd:
-            self.upd_ana = sd["update method"]
+        if "analysis anomalies update method" in sd:
+            self.upd_ana = sd["analysis anomalies update method"]
         else:
             self.upd_ana = 'Persist'
 
-        if "fraction of analysis anomalies" in sd:
-            self.xa_anom_wgt = min(max(sd["fraction of analysis anomalies"],0.),1.)
+        if "analysis anomalies inflation factor" in sd:
+            self.infl_ana = sd["analysis anomalies inflation factor"]
+        else:
+            self.infl_ana = None
+
+        if 'background anomalies from' in sd:
+            self.bkg_anomalies_from = sd["background anomalies from"].lower()
+            if 'draw' in self.bkg_anomalies_from or 'pert' in self.bkg_anomalies_from or 'rand' in self.bkg_anomalies_from:
+                self.bkg_anomalies_from = 'random'
+            if 'persist' in self.bkg_anomalies_from:
+                self.bkg_anomalies_from = 'persist'
+            if 'ana' in self.bkg_anomalies_from:
+                self.bkg_anomalies_from = 'analysis'
+                if not self.infl_ana or self.infl_ana <= 1.0:
+                    print("WARNING: background analysis taken from analysis without inflation")
+            if 'file' in self.bkg_anomalies_from or 'precom' in self.bkg_anomalies_from:
+                self.bkg_anomalies_from = 'file'
+        else:
+            self.bkg_anomalies_from = 'random'
+
+        if "fraction of analysis anomalies in background" in sd:
+            self.xa_anom_wgt = min(max(sd["fraction of analysis anomalies in background"],0.),1.)
         else:
             self.xa_anom_wgt = 1.0
 
-        if "random seed" in sd:
-            if sd["random seed"] is None:
+        if "random seed prescribed" in sd:
+            if sd["random seed prescribed"] is None:
                 self.random_seed = 'no'
             else:
-                sd["random seed"] = ' '.join(sd["random seed"].lower().split())
-                if sd["random seed"] == 'no' or sd["random seed"] == 'never':
+                sd["random seed prescribed"] = ' '.join(sd["random seed prescribed"].lower().split())
+                if sd["random seed prescribed"] == 'no' or sd["random seed prescribed"] == 'never':
                     self.random_seed = 'no'
-                if sd["random seed"] == 'once' or sd["random seed"] == 'constant':
+                if sd["random seed prescribed"] == 'once' or sd["random seed prescribed"] == 'constant':
                     self.random_seed = 'once'
-                if 'any' in sd["random seed"] or 'window' in sd["random seed"]:
+                if 'any' in sd["random seed prescribed"] or 'window' in sd["random seed prescribed"]:
                     self.random_seed = 'any'
         else:
             self.random_seed = 'no'
@@ -543,25 +563,45 @@ class EnKF:
         assim_win = self.assim_win
         if subens_size == 0:
             subens_size = self.ens_size
+
+        bkg_anomalies_from = copy.deepcopy(self.bkg_anomalies_from)
+        
+        # Assign the analysis  mean to the control mean but on the very first cycle
         if assim_win.ini_cycle:
             xb = ctrl.xb
-            xa_anom_wgt = 0.
-            xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
         else:
-            xa_anom_wgt = self.xa_anom_wgt
             inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.prevtstamp)
             ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
             xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
-            xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
-            xa_anom = xa_anom[first_member:first_member+subens_size,:]
-
-        if not ctrl.draw_perturbations:
+                    
+        if bkg_anomalies_from == 'file':
             if os.path.isfile(ctrl.in_pert_file):
                 ens_pert = np.load(ctrl.in_pert_file)[first_member:first_member+subens_size,:]
             else:
-                ctrl.draw_perturbations = True
+                bkg_anomalies_from = 'random'
 
-        if ctrl.draw_perturbations:
+        if bkg_anomalies_from == 'analysis':
+            if assim_win.ini_cycle:
+                bkg_anomalies_from = 'random'
+            else:
+                ens_pert = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+                ens_pert = ens_pert[first_member:first_member+subens_size,:]
+                
+        if bkg_anomalies_from == 'persist':
+            if assim_win.ini_cycle:
+                bkg_anomalies_from = 'random'
+            else:
+                ens_pert = np.load(os.path.join(inpdir,'bkg_anomalies_'+ensstr+'.npy'))
+                ens_pert = ens_pert[first_member:first_member+subens_size,:]
+                
+        if bkg_anomalies_from == 'random':
+            if assim_win.ini_cycle:
+                xa_anom_wgt = 0.
+                xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
+            else:
+                xa_anom_wgt = self.xa_anom_wgt
+                xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy')).std(axis=0)
+
             # Create the perturbation set for the ensemble run
             mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
             nb_uni = len(mask_uni)
@@ -569,20 +609,25 @@ class EnKF:
             nb_norm = len(mask_norm)
             ens_pert = np.zeros((self.ens_size,nb_uni+nb_norm))
             if nb_uni > 0:
-                ens_pert[:,mask_uni] = UniRV(C=ctrl.pert_sigma[mask_uni]**2).sample(self.ens_size)
+                uni_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_uni] + \
+                            xa_anom_wgt * xa_anom[mask_uni]
+                ens_pert[:,mask_uni] = UniRV(C=uni_sigma**2).sample(self.ens_size)
             if nb_norm > 0:
-                ens_pert[:,mask_norm] = GaussRV(C=ctrl.pert_sigma[mask_norm]**2).sample(self.ens_size)
+                norm_sigma = (1.-xa_anom_wgt) * ctrl.pert_sigma[mask_norm] + \
+                             xa_anom_wgt * xa_anom[mask_norm]
+                ens_pert[:,mask_norm] = GaussRV(C=norm_sigma**2).sample(self.ens_size)
             # Recenter anomalies around 0 and account for N/(N-1) var. reduction
             ens_pert = mean0(ens_pert)
-            # Store the anomalies in the bkg result directory
-            resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
-            if not os.path.exists(resdir):
-                os.makedirs(resdir)
-            outfile = os.path.join(resdir,'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
-            np.save(outfile, ens_pert)
+
+        # Store the anomalies in the bkg result directory
+        resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
+        if not os.path.exists(resdir):
+            os.makedirs(resdir)
+        outfile = os.path.join(resdir,'ensemble_anomalies_{}_members.npy'.format(self.ens_size))
+        np.save(outfile, ens_pert)
 
         # Add 0 centered anomalies to background state
-        ens_pert = xb + xa_anom_wgt * xa_anom + (1.-xa_anom_wgt) * ens_pert 
+        ens_pert = xb + ens_pert 
         if hasattr(ctrl.pert_config, "enforce_range"):
             ens_pert = ctrl.pert_config.enforce_range(ens_pert)
         if self.debug:
@@ -637,6 +682,10 @@ class EnKF:
         print('Ensemble size is {}'.format(Ne))
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
+        print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
+        print('x_a update method {}'.format(self.upd_ana))
+        if self.infl_ana:
+            print('x_a inflation factor {}'.format(self.infl_ana))
 
         xb = ens_obs['Properties']['Pert']
         Hxb = ens_obs.flatten('Hx',flag='assim')
@@ -654,6 +703,9 @@ class EnKF:
 
         xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
 
+        if self.infl_ana:
+            xa = post_process(xa, self.infl_ana, rot=None)
+
         if ctrl:
             if hasattr(ctrl.pert_config, "enforce_range"):
                 xa = ctrl.pert_config.enforce_range(xa)
@@ -664,9 +716,9 @@ class EnKF:
 
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
-        print('\nx_a update method {}'.format(self.upd_ana))            
-        print('x_b std\n',xb.std(axis=0))
+        print('\nx_b std\n',xb.std(axis=0))
         print('x_a std\n',xa.std(axis=0))
+        print('')
 
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
@@ -680,10 +732,13 @@ class EnKF:
             print('Assimilation starts at {}'.format(assim_win.tstamp), file=fi)
             print('Ensemble size is {}'.format(Ne), file=fi)
             print('Total obs vector size is {}'.format(Nobs), file=fi)
+            print('x_b anomalies from {}'.format(self.bkg_anomalies_from), file=fi)
+            print('x_a update method {}'.format(self.upd_ana), file=fi)
+            if self.infl_ana:
+                print('x_a inflation factor {}'.format(self.infl_ana), file=fi)
             print('\nx_b mean\n',xb.mean(axis=0), file=fi)
             print('x_a mean\n',xa.mean(axis=0), file=fi)
-            print('\nx_a update method {}'.format(self.upd_ana), file=fi)            
-            print('x_b std\n',xb.std(axis=0), file=fi)
+            print('\nx_b std\n',xb.std(axis=0), file=fi)
             print('x_a std\n',xa.std(axis=0), file=fi)
 
         return xa
@@ -705,7 +760,6 @@ class Control:
         self.full_size = None
         self.map_switch = None
         self.valid_range = None
-        self.draw_perturbations = True
         self.in_pert_file = None
         self.pert_law = None
         self.pert_sigma = None
@@ -720,36 +774,26 @@ class Control:
         else:
             raise ValueError("Missing 'perturbations mapper' in control settings")
         
-        if "draw perturbations" in sd:
-            self.draw_perturbations = sd["draw perturbations"]
+        if 'perturbations anomalies file' in sd:
+            self.in_pert_file = sd['perturbations anomalies file']
+            if os.path.isfile(self.in_pert_file):
+                self.full_size = np.load(self.in_pert_file).shape[1]
+            else:
+                self.in_pert_file = None
+
+        if 'perturbations law' in sd:
+            self.pert_law = np.asarray(sd['perturbations law'])
+            self.full_size = len(self.pert_law)
         else:
-            if "read perturbations" in sd:
-                self.draw_perturbations = not sd["read perturbations"]
-            else:
-                self.draw_perturbations = True
-
-        if not self.draw_perturbations:
-            if 'perturbations anomalies file' in sd:
-                self.in_pert_file = sd['perturbations anomalies file']
-                if os.path.isfile(self.in_pert_file):
-                    self.full_size = np.load(self.in_pert_file).shape[1]
-                else:
-                    self.draw_perturbations = True
-            else:
-                self.draw_perturbations = True
-
-        if self.draw_perturbations:
-            if 'perturbations law' in sd:
-                self.pert_law = np.asarray(sd['perturbations law'])
-                self.full_size = len(self.pert_law)
-            else:
+            if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations law' in control settings")
-            
-            if 'perturbations sigma' in sd:
-                if len(sd['perturbations sigma']) != self.full_size:
-                    raise ValueError("Inconsistent length of control fields")
-                self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
-            else:
+        
+        if 'perturbations sigma' in sd:
+            if len(sd['perturbations sigma']) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
+        else:
+            if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations sigma' in control settings")
         
         if hasattr(self.pert_config,'ctrl_id'):

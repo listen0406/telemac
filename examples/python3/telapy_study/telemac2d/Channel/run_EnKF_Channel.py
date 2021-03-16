@@ -47,15 +47,26 @@ def enkf_window(curr_win=0):
                               "Analysis length" : 'PT1H',
                               "Forecast length" : 'PT3H',
                               "Balance length" : 'PT30M'},
-                 "Update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
-                 "Fraction of analysis anomalies" : 1.0,
-                 "Random seed" : 'every window',
+                 "Analysis anomalies update method" : 'DEnKF', # cf the tools/da_dapper.py documentation
+                 "Analysis anomalies inflation factor" : 1.75,
+                 "Background anomalies from" : 'analysis',
+                 #Irrelevant "Fraction of analysis anomalies in background" : 1.0,
+                 "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel',
                  "Ensemble analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
     
+    # ------------------------------------------------
+    # Cycling
+    # -------
+
+    if isinstance(curr_win, int):
+        assim_win = enkf.window_at_cycle(curr_win)
+    else:
+        assim_win = enkf.window_at_date(curr_win)
+
     # ------------------------------------------------
     # Observation error (compulsory in case of nature run)
     # -----------------
@@ -88,18 +99,8 @@ def enkf_window(curr_win=0):
                         'perturbations mapper': pert_config.static_ks,
                         'perturbations law': ['Uniform'],
                         'perturbations sigma': [5.],
-                        'draw perturbations' : True,
                         'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
         
-    # ------------------------------------------------
-    # Cycling
-    # -------
-
-    if isinstance(curr_win, int):
-        assim_win = enkf.window_at_cycle(curr_win)
-    else:
-        assim_win = enkf.window_at_date(curr_win)
-
     # ------------------------------------------------
     # Observations
     # ------------
@@ -203,6 +204,7 @@ def enkf_window(curr_win=0):
             print('True parameters\n', true_param)
             if enkf.verbose:
                 print('True obs\n',obs.flatten('Hx',flag='assim'))
+            print('')
         
     if master_proc:
         # Update the obs rms if prescribed and discard observations if required
