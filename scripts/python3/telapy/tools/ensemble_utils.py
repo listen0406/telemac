@@ -759,6 +759,7 @@ class EnsObs(EnsDict):
                 for td in dict[v]:
                     t = td + tshift
                     if t in self[v]:
+                        newlen = len(dict[v][td]['pos'])
                         oldlen = len(self[v][t]['pos'])
                         for f in dict[v][td]:
                             if isinstance(dict[v][td][f],np.ndarray):
@@ -778,6 +779,13 @@ class EnsObs(EnsDict):
                                                                       dtype=self[v][t][f].dtype)))
                                 else:
                                     self[v][t][f].extend(dict[v][td][f])
+                        for f in self[v][t]:
+                            if f not in dict[v][td]:
+                                if isinstance(self[v][t][f],np.ndarray):
+                                    self[v][t][f]=np.hstack((self[v][t][f],
+                                                             np.full(newlen,np.nan)))
+                                else:
+                                    self[v][t][f]+=[None for i in range(newlen)]
                     else:
                         self[v][t] = dict[v][td]
             else:
