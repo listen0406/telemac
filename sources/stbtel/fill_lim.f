@@ -69,7 +69,6 @@
           EXIT
         ENDIF
       ENDDO
-      write(lu,*) 'reorder', reorder
 
       ALLOCATE(CONV(NPTFR))
 
@@ -84,10 +83,10 @@
               EXIT
             ENDIF
           ENDDO
-          IF(.not.found) then
-            write(lu,*) 'Could not find', j, node1, node2
-            call plante(1)
-          endif
+          IF(.NOT.FOUND) THEN
+            WRITE(LU,*) 'COULD NOT FIND', J, NODE1, NODE2
+            CALL PLANTE(1)
+          ENDIF
           CONV(I) = J
         ENDDO
       ELSE

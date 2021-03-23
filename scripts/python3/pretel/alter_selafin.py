@@ -1,7 +1,6 @@
 r"""@author TELEMAC-MASCARET Consortium
 
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

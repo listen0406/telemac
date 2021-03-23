@@ -35,6 +35,7 @@
 !
       INTEGER NBAT,LGVEC,NSOM,NSOM2,NBFOND,IHAUT,INOP5,NSEC2,NSEC3
       INTEGER NSEC11,NSEC12
+      INTEGER MAX_SEG_PER_POINT
 !
 !-----------------------------------------------------------------------
 !

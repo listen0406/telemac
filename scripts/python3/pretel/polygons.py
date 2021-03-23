@@ -5,7 +5,6 @@ r"""@author Sebastien E. Bourban
     @brief
         Tools for trivial polygon operations
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

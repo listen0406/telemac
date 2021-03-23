@@ -43,7 +43,6 @@ Move of the compilation to new python3 structure
 
 @brief
 """
-from __future__ import print_function
 
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/

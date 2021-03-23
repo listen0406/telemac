@@ -190,7 +190,7 @@ subroutine  REZO    ( &
    logical                           , intent(in   ) :: OptionCasier
    type(CASIER_T)       , dimension(:)  , pointer, intent(inout) :: Casier
    type(LIAISON_T)      , dimension(:)  , pointer , intent(inout) :: Liaison
-   type(APPORT_PLUIE_T ), dimension(:)  , pointer, intent(in   ) :: ApportPluie
+   type(APPORT_PLUIE_T ), dimension(:)  , pointer, intent(inout   ) :: ApportPluie
    ! Flag calcul particulier
    logical                           , intent(in   ) :: NoConvection
    integer                           , intent(in   ) :: CQMV
