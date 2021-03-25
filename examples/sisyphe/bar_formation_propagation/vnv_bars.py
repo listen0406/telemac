@@ -25,16 +25,16 @@ class VnvStudy(AbstractVnvStudy):
         # bars T2D+SIS scalar mode
         self.add_study('vnv_1',
                        'telemac2d',
-                       'Bar_Test_Random_T2d.cas')
+                       't2d_Bar_Test_Random.cas')
 
 
         # bars T2D+SIS parallel mode
-        cas = TelemacCas('Bar_Test_Random_T2d.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_Bar_Test_Random.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
                        'telemac2d',
-                       'Bar_Test_Random_T2d_par.cas',
+                       't2d_Bar_Test_Random_par.cas',
                        cas=cas)
 
         del cas
@@ -48,12 +48,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:SISRES',
-                            'Bar_Test_Random_Fis.slf',
+                            'fis_Bar_Test_Random.slf',
                             eps=[0.02, 0.03, 0.007, 0.006, 0.004, 0.2, 0.009])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:SISRES',
-                            'Bar_Test_Random_Fis.slf',
+                            'fis_Bar_Test_Random.slf',
                             eps=[1.8e-0])
 
         # Comparison between sequential and parallel run.
@@ -63,12 +63,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
-                            'Bar_Test_Random_f2d_T2d.slf',
+                            'f2d_Bar_Test_Random.slf',
                             eps=[0.02, 0.03, 0.007, 0.003, 0.009])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
-                            'Bar_Test_Random_f2d_T2d.slf',
+                            'f2d_Bar_Test_Random.slf',
                             eps=[1.5e-0])
 
         # Comparison between sequential and parallel run.
