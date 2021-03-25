@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=90
+        INTEGER, PARAMETER :: NB_VAR_T2D=111
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -366,16 +366,79 @@
           ENDIF
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.FLBOR') THEN
           VALEUR(1:SIZE(INST%FLBOR%R)) =
-     &     INST%FLBOR%R(1:SIZE(INST%FLBOR%R))
+     &       INST%FLBOR%R(1:SIZE(INST%FLBOR%R))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TOB') THEN
           VALEUR(1:SIZE(INST%TOB%R)) =
-     &     INST%TOB%R(1:SIZE(INST%TOB%R))
+     &       INST%TOB%R(1:SIZE(INST%TOB%R))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.EVOLUTION') THEN
           VALEUR(1:SIZE(INST%E%R)) =
-     &     INST%E%R(1:SIZE(INST%E%R))
+     &       INST%E%R(1:SIZE(INST%E%R))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VOLU2D') THEN
           VALEUR(1:SIZE(INST%VOLU2D%R)) =
-     &     INST%VOLU2D%R(1:SIZE(INST%VOLU2D%R))
+     &       INST%VOLU2D%R(1:SIZE(INST%VOLU2D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1D') THEN
+          VALEUR(1:SIZE(INST%AM1%D%R)) =
+     &       INST%AM1%D%R(1:SIZE(INST%AM1%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1X') THEN
+          VALEUR(1:SIZE(INST%AM1%X%R)) =
+     &       INST%AM1%X%R(1:SIZE(INST%AM1%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2D') THEN
+          VALEUR(1:SIZE(INST%AM2%D%R)) =
+     &       INST%AM2%D%R(1:SIZE(INST%AM2%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2X') THEN
+          VALEUR(1:SIZE(INST%AM2%X%R)) =
+     &       INST%AM2%X%R(1:SIZE(INST%AM2%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3D') THEN
+          VALEUR(1:SIZE(INST%AM3%D%R)) =
+     &       INST%AM3%D%R(1:SIZE(INST%AM3%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3X') THEN
+          VALEUR(1:SIZE(INST%AM3%X%R)) =
+     &       INST%AM3%X%R(1:SIZE(INST%AM3%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1D') THEN
+          VALEUR(1:SIZE(INST%BM1%D%R)) =
+     &       INST%BM1%D%R(1:SIZE(INST%BM1%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1X') THEN
+          VALEUR(1:SIZE(INST%BM1%X%R)) =
+     &       INST%BM1%X%R(1:SIZE(INST%BM1%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2D') THEN
+          VALEUR(1:SIZE(INST%BM2%D%R)) =
+     &       INST%BM2%D%R(1:SIZE(INST%BM2%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2X') THEN
+          VALEUR(1:SIZE(INST%BM2%X%R)) =
+     &       INST%BM2%X%R(1:SIZE(INST%BM2%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM1D') THEN
+          VALEUR(1:SIZE(INST%CM1%D%R)) =
+     &       INST%CM1%D%R(1:SIZE(INST%CM1%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM1X') THEN
+          VALEUR(1:SIZE(INST%CM1%X%R)) =
+     &       INST%CM1%X%R(1:SIZE(INST%CM1%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM2D') THEN
+          VALEUR(1:SIZE(INST%CM2%D%R)) =
+     &       INST%CM2%D%R(1:SIZE(INST%CM2%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM2X') THEN
+          VALEUR(1:SIZE(INST%CM2%X%R)) =
+     &       INST%CM2%X%R(1:SIZE(INST%CM2%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A23D') THEN
+          VALEUR(1:SIZE(INST%A23%D%R)) =
+     &       INST%A23%D%R(1:SIZE(INST%A23%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A23X') THEN
+          VALEUR(1:SIZE(INST%A23%X%R)) =
+     &       INST%A23%X%R(1:SIZE(INST%A23%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A32D') THEN
+          VALEUR(1:SIZE(INST%A32%D%R)) =
+     &       INST%A32%D%R(1:SIZE(INST%A32%D%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A32X') THEN
+          VALEUR(1:SIZE(INST%A32%X%R)) =
+     &       INST%A32%X%R(1:SIZE(INST%A32%X%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV1') THEN
+          VALEUR(1:SIZE(INST%CV1%R)) =
+     &       INST%CV1%R(1:SIZE(INST%CV1%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV2') THEN
+          VALEUR(1:SIZE(INST%CV2%R)) =
+     &       INST%CV2%R(1:SIZE(INST%CV2%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV3') THEN
+          VALEUR(1:SIZE(INST%CV3%R)) =
+     &       INST%CV3%R(1:SIZE(INST%CV3%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1187,6 +1250,48 @@
           DIM1 = SIZE(INST%MARTIM)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VOLU2D') THEN
           DIM1 = INST%VOLU2D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1D') THEN
+          DIM1 = INST%AM1%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1X') THEN
+          DIM1 = INST%AM1%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2D') THEN
+          DIM1 = INST%AM2%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2X') THEN
+          DIM1 = INST%AM2%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3D') THEN
+          DIM1 = INST%AM3%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3X') THEN
+          DIM1 = INST%AM3%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1D') THEN
+          DIM1 = INST%BM1%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1X') THEN
+          DIM1 = INST%BM1%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2D') THEN
+          DIM1 = INST%BM2%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2X') THEN
+          DIM1 = INST%BM2%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM1D') THEN
+          DIM1 = INST%CM1%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM1X') THEN
+          DIM1 = INST%CM1%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM2D') THEN
+          DIM1 = INST%CM2%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CM2X') THEN
+          DIM1 = INST%CM2%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A23D') THEN
+          DIM1 = INST%A23%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A23X') THEN
+          DIM1 = INST%A23%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A32D') THEN
+          DIM1 = INST%A32%D%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.A32X') THEN
+          DIM1 = INST%A32%X%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV1') THEN
+          DIM1 = INST%CV1%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV2') THEN
+          DIM1 = INST%CV2%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV3') THEN
+          DIM1 = INST%CV3%DIM1   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.XKV0') THEN
           DIM1 = SIZE(INST%XKV0)
         ! <get_var_size>
@@ -1762,6 +1867,84 @@
           NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1D') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM1X') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2D') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM2X') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3D') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AM3X') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1D') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM1X') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2D') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BM2X') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV1') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV2') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.CV3') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .TRUE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION  
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PROPNU') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -2120,6 +2303,69 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.VOLU2D'
           VINFO_T2D(I) = 'INTEGRAL OF BASES DOUBLE BIEF_OBJ'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM1D'
+          VINFO_T2D(I) = 'DIAGONAL OF AM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM1X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF AM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM2D'
+          VINFO_T2D(I) = 'DIAGONAL OF AM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM2X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF AM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM3D'
+          VINFO_T2D(I) = 'DIAGONAL OF AM3 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.AM3X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF AM3 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.BM1D'
+          VINFO_T2D(I) = 'DIAGONAL OF BM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.BM1X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF BM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.BM2D'
+          VINFO_T2D(I) = 'DIAGONAL OF BM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.BM2X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF BM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CM1D'
+          VINFO_T2D(I) = 'DIAGONAL OF CM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CM1X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF CM1 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CM2D'
+          VINFO_T2D(I) = 'DIAGONAL OF CM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CM2X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF CM2 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.A32D'
+          VINFO_T2D(I) = 'DIAGONAL OF A32 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.A32X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF A32 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.A23D'
+          VINFO_T2D(I) = 'DIAGONAL OF A23 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.A23X'
+          VINFO_T2D(I) = 'EXTRA-DIAGONAL TERMS OF A23 MATRIX'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CV1'
+          VINFO_T2D(I) = 'TERMS OF CV1 VECTOR'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CV2'
+          VINFO_T2D(I) = 'TERMS OF CV2 VECTOR'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.CV3'
+          VINFO_T2D(I) = 'TERMS OF CV3 VECTOR'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.PROPNU'
           VINFO_T2D(I) = 'DIFFUSION COEFFICIENT OF VELOCITY'
