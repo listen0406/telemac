@@ -25,6 +25,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      CALL BIEF_DEALLOBJ(VARSOR)
 !     THERMAL BUDGET
       CALL BIEF_DEALLOBJ(PHCL)
       CALL BIEF_DEALLOBJ(PHRI)
@@ -88,7 +89,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_DEALLOBJ(VARSOR)
 
       !lecdon_khione
       IF(NTOTCLOG.GT.0) THEN
