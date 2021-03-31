@@ -1,6 +1,10 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+GAIA: fix bug reading PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES
+in 2D and 3D and when reading COEFFICIENT FOR HORIZONTAL / VERTICAL DIFFUSION
+OF SUSPENDED SEDIMENTS in 3D
+
 GAIA: fix bug arising in cases where TELEMAC-3D is coupled with GAIA for
 bedload and other tracers are activated in TELEMAC-3D
 
