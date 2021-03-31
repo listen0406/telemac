@@ -298,6 +298,19 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       WRITE(*,"(A,E10.4)")" absolute clipping = ", absolute_clip
     ENDIF
 
+    bedload_transport_law = MOTINT(ADRESS(1,672))
+    write(*,*) bedload_transport_law
+    IF (bedload_transport_law .EQ. 1) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" bedload transport law is Meyer-Peter-Mueller "
+    ELSEIF (bedload_transport_law .EQ. 2) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" bedload transport law is Lefort 2014 "
+    ELSEIF (bedload_transport_law .EQ. 3) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" bedload transport law is Recking 2011 "
+    ENDIF
+
     !coefficient de diffusion
     !------------------------
     CnuxV    = MOTREA(ADRESS(2,618))

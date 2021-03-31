@@ -14,6 +14,7 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: suspension_option                ! bedload option
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: clipping_option                  ! planim clipping option
+  integer      :: bedload_transport_law            ! bedload transport law
 
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes
