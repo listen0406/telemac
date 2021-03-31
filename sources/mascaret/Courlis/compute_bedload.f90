@@ -94,6 +94,8 @@ use M_Diffu_I
 
 use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
+use M_CALCUL_PENTE_ENERGIE_I
+
 
 !=========================================================================
 ! DECLARATIONS
@@ -189,8 +191,6 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   real(DOUBLE)                  :: NodeWidth, HEros, HErosPot, EroPot
   real(DOUBLE)                  :: SedWidth, LayerThick, VolAvail
 
-  integer                       :: bedload_transport_law
-
 !=========================================================================
 
   Erreur%Numero = 0
@@ -204,7 +204,6 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
   RG   = R*Gpes
   nu   = 1.09D-6
   porosite = 0.25
-  bedload_transport_law = 1
 
 !=========================================================================
 ! Initialisation et allocation des tableaux locaux
@@ -269,11 +268,10 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
                nb_pas                               , &
                Erreur1                              )
     dxj(i) = 1.D0 / B1 ! inverse de la Largeur au miroir (pour simplifier les formules de transport ??)
-    write(*,*) Sm1(i), Vit1(i)
+    !write(*,*) Sm1(i), Vit1(i)
     Q(i) = Sm1(i) * Vit1(i)
   Enddo
 
-  WRITE(*,*) Zsurf1(1)
 ! Calcul charge hydraulique
   if(bedload_transport_law == 2) Then
     call calcul_pente_energie(Vit1, Zsurf1, Yj, NbProfil, penteJ)
