@@ -14,10 +14,10 @@
 /       COMPUTER INFORMATIONS                                         /
 /---------------------------------------------------------------------/
 /                                                                     /
-GEOMETRY FILE                     : Bar_Test_Random.slf
-BOUNDARY CONDITIONS FILE          : Bar_Test_Random.cli
-RESULTS FILE                      : Bar_Test_Random_r2d_T2d.slf
-SISYPHE STEERING FILE             : Bar_Test_Random_Sis.cas
+GEOMETRY FILE                     : geo_Bar_Test_Random.slf
+BOUNDARY CONDITIONS FILE          : geo_Bar_Test_Random.cli
+RESULTS FILE                      : r2d_Bar_Test_Random.slf
+SISYPHE STEERING FILE             : sis_Bar_Test_Random.cas
 FORTRAN FILE                      : 'user_fortran'
 /
 /---------------------------------------------------------------------/

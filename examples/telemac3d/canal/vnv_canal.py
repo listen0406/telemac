@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac3d', 'telemac2d']
+        self.tags = ['telemac3d', 'telemac2d', 'postel3d']
 
     def _pre(self):
         """
@@ -139,6 +139,11 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+
+        # post-treatment
+        self.add_study('p3d',
+                       'postel3d',
+                       'p3d_canal.cas')
 
 
     def _check_results(self):

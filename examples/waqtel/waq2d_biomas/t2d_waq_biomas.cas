@@ -46,5 +46,5 @@ INITIAL VALUES OF TRACERS      = 0.5;3.;1.1;0.2;4.9
 /  WATER QUALITY
 /************************************
 COUPLING WITH         = 'WAQTEL'
-WAQTEL STEERING FILE  = 'biomass_steer.cas'
+WAQTEL STEERING FILE  = 'waq_biomass_steer.cas'
 WATER QUALITY PROCESS = 3

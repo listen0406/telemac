@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 3
-        self.tags = ['telemac3d']
+        self.tags = ['telemac3d', 'postel3d']
         # For vnv_1
         self.walltime = "12:00:00"
 
@@ -42,6 +42,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # Test of postel3d post-treatment
+        self.add_study('p3d',
+                       'postel3d',
+                       'p3d_nonlinearwave.cas')
 
 
     def _check_results(self):

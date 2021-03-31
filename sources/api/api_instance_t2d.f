@@ -122,7 +122,21 @@
         TYPE(BIEF_OBJ), POINTER :: H0
         TYPE(BIEF_OBJ), POINTER :: T
         INTEGER, POINTER :: NTRAC
-
+        !     
+        ! Element of system solved in propag
+        !     
+        TYPE(BIEF_OBJ), POINTER :: AM1
+        TYPE(BIEF_OBJ), POINTER :: AM2
+        TYPE(BIEF_OBJ), POINTER :: AM3
+        TYPE(BIEF_OBJ), POINTER :: BM1
+        TYPE(BIEF_OBJ), POINTER :: BM2
+        TYPE(BIEF_OBJ), POINTER :: CM1
+        TYPE(BIEF_OBJ), POINTER :: CM2
+        TYPE(BIEF_OBJ), POINTER :: A23
+        TYPE(BIEF_OBJ), POINTER :: A32
+        TYPE(BIEF_OBJ), POINTER :: CV1
+        TYPE(BIEF_OBJ), POINTER :: CV2
+        TYPE(BIEF_OBJ), POINTER :: CV3
         !
         ! Gaia parameters
         !
@@ -340,6 +354,19 @@
         INSTANCE_LIST_T2D(ID)%H0 => H0
         INSTANCE_LIST_T2D(ID)%T => T
         INSTANCE_LIST_T2D(ID)%NTRAC => NTRAC
+        !Matrix of solved system in propag
+        INSTANCE_LIST_T2D(ID)%AM1 => AM1
+        INSTANCE_LIST_T2D(ID)%AM2 => AM2
+        INSTANCE_LIST_T2D(ID)%AM3 => AM3
+        INSTANCE_LIST_T2D(ID)%BM1 => BM1
+        INSTANCE_LIST_T2D(ID)%BM2 => BM2
+        INSTANCE_LIST_T2D(ID)%CM1 => CM1
+        INSTANCE_LIST_T2D(ID)%CM2 => CM2
+        INSTANCE_LIST_T2D(ID)%A23 => A23
+        INSTANCE_LIST_T2D(ID)%A32 => A32
+        INSTANCE_LIST_T2D(ID)%CV1 => CV1
+        INSTANCE_LIST_T2D(ID)%CV2 => CV2
+        INSTANCE_LIST_T2D(ID)%CV3 => CV3
         ! GAIA
         INSTANCE_LIST_T2D(ID)%GAI_FILES => GAI_FILES
         INSTANCE_LIST_T2D(ID)%MAXLU_GAI = MAXLU_GAI

@@ -48,5 +48,5 @@ DIFFUSION OF TRACERS                 = NO
 /  WATER QUALITY
 /************************************
 COUPLING WITH         = 'WAQTEL'
-WAQTEL STEERING FILE  = 'o2_waq_steer.cas'
+WAQTEL STEERING FILE  = 'waq_o2_steer.cas'
 WATER QUALITY PROCESS = 2

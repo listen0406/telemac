@@ -9,9 +9,9 @@
 /       COMPUTER INFORMATIONS                                         /
 /---------------------------------------------------------------------/
 /                                                                     /
-GEOMETRY FILE                     : Bar_Test_Random.slf
-BOUNDARY CONDITIONS FILE          : Bar_Test_Random.cli
-RESULTS FILE                      : Bar_Test_Random_Sis.slf
+GEOMETRY FILE                     : geo_Bar_Test_Random.slf
+BOUNDARY CONDITIONS FILE          : geo_Bar_Test_Random.cli
+RESULTS FILE                      : sis_Bar_Test_Random.slf
 /
 /---------------------------------------------------------------------/
 /       GENERAL INFORMATIONS                                          /
