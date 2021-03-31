@@ -1,5 +1,8 @@
 Trunk
 ===========================
+
+all modules with meteo data: fix bug for y component of wind in METEO_TELEMAC module
+
 ARTEMIS : fix bug reading of the correct names of variables in a tomawac output spectrum results file.
 
 GAIA: fix bug reading PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES
