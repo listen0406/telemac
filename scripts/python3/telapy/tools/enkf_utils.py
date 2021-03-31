@@ -600,7 +600,7 @@ class EnKF:
                 xa_anom = np.zeros(len(ctrl.xb),dtype=np.float64)
             else:
                 xa_anom_wgt = self.xa_anom_wgt
-                xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy')).std(axis=0)
+                xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy')).std(axis=0,ddof=1)
 
             # Create the perturbation set for the ensemble run
             mask_uni = np.where(ctrl.pert_law=='Uniform')[0]
@@ -718,8 +718,8 @@ class EnKF:
 
         print('\nx_b mean\n',xb.mean(axis=0))
         print('x_a mean\n',xa.mean(axis=0))
-        print('\nx_b std\n',xb.std(axis=0))
-        print('x_a std\n',xa.std(axis=0))
+        print('\nx_b std\n',xb.std(axis=0,ddof=1))
+        print('x_a std\n',xa.std(axis=0,ddof=1))
         print('')
 
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
@@ -742,8 +742,8 @@ class EnKF:
                 print('x_a inflation factor {}'.format(self.infl_ana), file=fi)
             print('\nx_b mean\n',xb.mean(axis=0), file=fi)
             print('x_a mean\n',xa.mean(axis=0), file=fi)
-            print('\nx_b std\n',xb.std(axis=0), file=fi)
-            print('x_a std\n',xa.std(axis=0), file=fi)
+            print('\nx_b std\n',xb.std(axis=0,ddof=1), file=fi)
+            print('x_a std\n',xa.std(axis=0,ddof=1), file=fi)
 
         return xa
 

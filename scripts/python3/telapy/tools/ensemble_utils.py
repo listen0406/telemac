@@ -312,28 +312,28 @@ class EnsDict(dict):
                     if sort:
                         d_out[v][t]['Ensemble'] = d_out[v][t]['Ensemble'][perm, :]
                     d_out[v][t]['Ens mean'] = d_out[v][t]['Ensemble'].mean(0)
-                    d_out[v][t]['Ens std'] = d_out[v][t]['Ensemble'].std(0)
+                    d_out[v][t]['Ens std'] = d_out[v][t]['Ensemble'].std(0,ddof=1)
                 if 'Hx' in d_out[v][t]:
                     d_out[v][t]['Hx'] = np.concatenate((d_out[v][t]['Hx'],
                                                         dict[v][t]['Hx']))
                     if sort:
                         d_out[v][t]['Hx'] = d_out[v][t]['Hx'][perm, :]
                     d_out[v][t]['Hx mean'] = d_out[v][t]['Hx'].mean(0)
-                    d_out[v][t]['Hx std'] = d_out[v][t]['Hx'].std(0)
+                    d_out[v][t]['Hx std'] = d_out[v][t]['Hx'].std(0,ddof=1)
                 if 'Misfit' in d_out[v][t]:
                     d_out[v][t]['Misfit'] = np.concatenate((d_out[v][t]['Misfit'],
                                                             dict[v][t]['Misfit']))
                     if sort:
                         d_out[v][t]['Misfit'] = d_out[v][t]['Misfit'][perm, :]
                     d_out[v][t]['Misfit mean'] = d_out[v][t]['Misfit'].mean(0)
-                    d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0)
+                    d_out[v][t]['Misfit std'] = d_out[v][t]['Misfit'].std(0,ddof=1)
                 if 'Nature misfit' in d_out[v][t]:
                     d_out[v][t]['Nature misfit'] = np.concatenate((d_out[v][t]['Nature misfit'],
                                                                    dict[v][t]['Nature misfit']))
                     if sort:
                         d_out[v][t]['Nature misfit'] = d_out[v][t]['Nature misfit'][perm, :]
                     d_out[v][t]['Nature misfit mean'] = d_out[v][t]['Nature misfit'].mean(0)
-                    d_out[v][t]['Nature misfit std'] = d_out[v][t]['Nature misfit'].std(0)
+                    d_out[v][t]['Nature misfit std'] = d_out[v][t]['Nature misfit'].std(0,ddof=1)
 
         self.__init__(d_out)
 

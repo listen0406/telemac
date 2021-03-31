@@ -1113,7 +1113,7 @@ class Telemac2DStudy(object):
                 for v in self.out_fields.var_list():
                     for t in self.out_fields[v]:
                         self.out_fields[v][t]['Ens mean'] = self.out_fields[v][t]['Ensemble'].mean(0)
-                        self.out_fields[v][t]['Ens std'] = self.out_fields[v][t]['Ensemble'].std(0)
+                        self.out_fields[v][t]['Ens std'] = self.out_fields[v][t]['Ensemble'].std(0,ddof=1)
                         self.plot_field(v, self.out_fields[v][t]['Ens mean'], t, mean_plot=True)
                         self.plot_field(v, self.out_fields[v][t]['Ens std'], t, std_plot=True)
 
@@ -1385,7 +1385,7 @@ class Telemac2DStudy(object):
                         if 'instr' not in self.obs[v][t]:
                             self.obs[v][t]['instr'] = ['in situ' for p in self.obs[v][t]['pos']]
                         self.obs[v][t]['Hx mean'] = self.obs[v][t]['Hx'].mean(0)
-                        self.obs[v][t]['Hx std'] = self.obs[v][t]['Hx'].std(0)
+                        self.obs[v][t]['Hx std'] = self.obs[v][t]['Hx'].std(0,ddof=1)
                         if 'val' in self.obs[v][t]:
                             self.obs[v][t]['Misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
                                                                 dtype=np.float64)
@@ -1394,7 +1394,7 @@ class Telemac2DStudy(object):
                                                                           dtype=np.float64) -\
                                                                  self.obs[v][t]['Hx'][s, :]
                             self.obs[v][t]['Misfit mean'] = self.obs[v][t]['Misfit'].mean(0)
-                            self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0)
+                            self.obs[v][t]['Misfit std'] = self.obs[v][t]['Misfit'].std(0,ddof=1)
                         if 'tru' in self.obs[v][t]:
                             self.obs[v][t]['Nature misfit'] = np.zeros(self.obs[v][t]['Hx'].shape,
                                                                        dtype=np.float64)
@@ -1403,7 +1403,7 @@ class Telemac2DStudy(object):
                                                                                  dtype=np.float64) -\
                                                                         self.obs[v][t]['Hx'][s, :]
                             self.obs[v][t]['Nature misfit mean'] = self.obs[v][t]['Nature misfit'].mean(0)
-                            self.obs[v][t]['Nature misfit std'] = self.obs[v][t]['Nature misfit'].std(0)
+                            self.obs[v][t]['Nature misfit std'] = self.obs[v][t]['Nature misfit'].std(0,ddof=1)
         else:
             if self.wmast:
                 for t in self.Hx_inst:
