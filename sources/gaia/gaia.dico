@@ -733,6 +733,8 @@ TYPE = STRING
 INDEX = 42
 TAILLE = 2
 MNEMO = 'NAMES\_PRIVE'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'ENTREES-SORTIES, FICHIERS';'NOMS';''
 RUBRIQUE1 =
@@ -1410,9 +1412,9 @@ CHOIX =
 'QSi="debit solide pour la classe i"';
 'CSi="concentration massique pour la classe i"';
 'C2DSi="concentration massique pour la classe i pour les sortie 2D"';
-'SVXi="viscosites pour les sediments suivant l axe des x (m2/s) - 3D"';
-'SVYi="viscosites pour les sediments suivant l axe des y (m2/s) - 3D"';
-'SVZi="viscosites pour les sediments suivant l axe des z (m2/s) - 3D"';
+'SVXi="viscosites pour le sediment i suivant l axe des x (m2/s) - 3D"';
+'SVYi="viscosites pour le sediment i suivant l axe des y (m2/s) - 3D"';
+'SVZi="viscosites pour le sediment i suivant l axe des z (m2/s) - 3D"';
 'QSBL="taux de transport par charriage"';
 'QSBLX="taux de transport par charriage selon l axe des x"';
 'QSBLY="taux de transport par charriage selon l axe des y"';
@@ -1454,9 +1456,9 @@ CHOIX1 =
 'QSi="solid transport load of class i"';
 'CSi="mass concentration of class i"';
 'C2DSi="mass concentration of class i for 2D graphic printouts"';
-'SVXi="sediment viscosity along x axis (m2/s) - only 3D"';
-'SVYi="sediment viscosity along y axis (m2/s) - only 3D"';
-'SVZi="sediment viscosity along z axis (m2/s) - only 3D"';
+'SVXi="sediment i viscosity along x axis (m2/s) - only 3D"';
+'SVYi="sediment i viscosity along y axis (m2/s) - only 3D"';
+'SVZi="sediment i viscosity along z axis (m2/s) - only 3D"';
 'QSBL="bed load transport rate (kg/(m*s))"';
 'QSBLX="bed load transport rate x axis"';
 'QSBLY="bed load transport rate y axis"';
@@ -3741,8 +3743,6 @@ TAILLE = 1
 DEFAUT = '0;0;0;0;0;0;0;0;0;0;0;0;0'
 DEFAUT1 = '0;0;0;0;0;0;0;0;0;0;0;0;0'
 MNEMO = 'CVSMOUTPUT'
-APPARENCE=
-'DYNLIST'
 RUBRIQUE =
 'GRANULOMETRIE';'C-VSM';''
 RUBRIQUE1 =

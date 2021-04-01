@@ -9112,7 +9112,8 @@ CHOIX =
 'WAQTEL';
 'KHIONE';
 'GAIA';
-'DELWAQ'
+'DELWAQ';
+''
 CHOIX1 =
 'SISYPHE';
 'TOMAWAC';
@@ -9120,14 +9121,15 @@ CHOIX1 =
 'WAQTEL';
 'KHIONE';
 'GAIA';
-'DELWAQ'
+'DELWAQ';
+''
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
 'COUPLAGE';'';''
 RUBRIQUE1 =
 'COUPLING';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
@@ -9767,7 +9769,7 @@ RUBRIQUE1 =
 'COUPLING';'NESTOR INFO';''
 COMPORT =
 'DISPLAY %NESTOR% = OUI'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier de reprise de \nestor.'
 AIDE1 =

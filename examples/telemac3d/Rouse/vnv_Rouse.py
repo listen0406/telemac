@@ -40,6 +40,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # postel3d post_treatment
+        self.add_study('p3d',
+                       'postel3d',
+                       'p3d_rouse.cas')
 
 
     def _check_results(self):

@@ -241,7 +241,7 @@ RUBRIQUE =
 'TRAITEMENT';'';''
 RUBRIQUE1 =
 'TREATMENT';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Format du fichier qui contiendra le maillage, et qui servira pour
 les calculs \telemac{2D}. Si aucun format n''est donné il prendra
@@ -373,7 +373,7 @@ RUBRIQUE =
 'TRAITEMENT';'';''
 RUBRIQUE1 =
 'TREATMENT';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier construit par le mailleur, a partir duquel \stbtel va
 travailler.'
@@ -554,7 +554,7 @@ RUBRIQUE =
 'TRAITEMENT';'FOND';''
 RUBRIQUE1 =
 'TREATMENT';'BOTTOM';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier contenant la bathymetrie (au standard SINUSX), qui
 servira pour la definition, par interpolation, de la profondeur en
@@ -1339,6 +1339,8 @@ SUBMIT = 'INUTILE;INUTILE;FACUL;ASC;LIT;FORTRAN'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = ''
+APPARENCE =
+'FILE_OR_FOLDER'
 RUBRIQUE =
 'PARAMETRES';'';''
 RUBRIQUE1 =
@@ -1346,7 +1348,7 @@ RUBRIQUE1 =
 COMPORT =
 'Foreground ("ENTREES-SORTIES, FICHIERS*NOMS")
 IS VALEUR (red)'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier Fortran a soumettre.
 Il ne sert a priori qu''a dimensionner les tableaux utilises par
