@@ -44,13 +44,13 @@ def main_script(curr_win):
             subens_size = min(subset_size, ens_size - first_member)
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
             if first_member == 0:
-                ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+                bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
             else:
-                ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl')))
+                bkg_ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl')))
             first_member += subens_size
         ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
-        ens_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
-        ens_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
+        bkg_ens_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+        bkg_ens_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
     
     # Offline EnKF analysis
     enkf_analysis(curr_win,ens_size)
@@ -71,13 +71,13 @@ def main_script(curr_win):
             subens_size = min(subset_size, ens_size - first_member)
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
             if first_member == 0:
-                ens_obs = EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+                ana_ens_obs = EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
             else:
-                ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl')))
+                ana_ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl')))
             first_member += subens_size
         ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
-        ens_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
-        ens_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
+        ana_ens_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+        ana_ens_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
     
     # Forecast ensemble run per independent subsets
     first_member = 0
@@ -185,8 +185,8 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
         
     if study.master:
         print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
-        ens_obs = enkf.save_background_obs(study.Hx,first_member=first_member,subens_size=subens_size)
-        ens_obs.summary('Ensemble obs', shapes=False)
+        bkg_ens_obs = enkf.save_background_obs(study.Hx,first_member=first_member,subens_size=subens_size)
+        bkg_ens_obs.summary('Ensemble obs', shapes=False)
 
     del study
     return os.path.abspath(settings['results dir'])
@@ -251,12 +251,12 @@ def enkf_analysis(curr_win=0,ens_size=12):
         resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
         # Load a previously computed ensemble
-        ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+        bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
 
         # Update the obs rms if prescribed and discard observations if required
-        ens_obs = enkf.set_obs_err(ens_obs,obs_err)
+        bkg_ens_obs = enkf.set_obs_err(bkg_ens_obs,obs_err)
         # Compute the analysis
-        xa = enkf.enkf_analysis(ens_obs)
+        xa = enkf.enkf_analysis(bkg_ens_obs)
 
     # ================================================================================== #
 
@@ -332,13 +332,13 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
     ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
     # Load a previously computed ensemble
-    ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+    bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
         
     # ================================================================================== #
 
     obs = enkf.select_obs_in_win(in_obs)
     # Inherit the observation flags from the ensemble run with discarded observations
-    obs.flags_from(ens_obs)
+    obs.flags_from(bkg_ens_obs)
        
     # Study instance
     study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
@@ -353,7 +353,7 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
 
     if study.master:
         # Inherit the observation flags from the ensemble run with discarded observations
-        obs.flags_from(ens_obs)
+        obs.flags_from(bkg_ens_obs)
         
     settings = enkf.analysis_run_settings(first_member=first_member)
     ana_param = []
