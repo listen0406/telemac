@@ -9,6 +9,11 @@ import datetime as dt
 import isodate
 import copy
 from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0, post_process
+try:
+    import yaml
+    has_yaml = True
+except ImportError:
+    has_yaml = False
 
 def read_date_(indate):
     """
@@ -197,6 +202,9 @@ class EnKF:
         @param settings_dirc (dict) dictionary with cycling settings
         """
 
+        # Store the user settings
+        self.settings_dict = settings_dict
+        
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
         
@@ -744,6 +752,13 @@ class EnKF:
             print('x_a mean\n',xa.mean(axis=0), file=fi)
             print('\nx_b std\n',xb.std(axis=0,ddof=1), file=fi)
             print('x_a std\n',xa.std(axis=0,ddof=1), file=fi)
+            if has_yaml:
+                print('\nUser settings for EnKF:\n', file=fi)
+                print(yaml.dump(self.settings_dict, sort_keys=False, default_flow_style=False), file=fi)
+                if ctrl:
+                    if hasattr(ctrl, "settings_dict"):
+                        print('User settings for Control:\n', file=fi)
+                        print(yaml.dump(ctrl.settings_dict, sort_keys=False, default_flow_style=False), file=fi)
 
         return xa
 
@@ -757,6 +772,10 @@ class Control:
         The class constructor
         $param settings_dict (dict) The dictionary of the settings
         """
+
+        # Store the user settings
+        self.settings_dict = settings_dict
+        
 
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
