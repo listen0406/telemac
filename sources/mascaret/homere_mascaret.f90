@@ -2774,8 +2774,10 @@ program HOMERE_MASCARET
     ! testtps : phase init courlis
     ! call CPU_TIME (tc1)
 
+    If (suspension_option) Then
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
+    Endif
       QVase(:)                  = W0
       QSable(:)                 = W0
       QVaseCouche(:,:)          = W0

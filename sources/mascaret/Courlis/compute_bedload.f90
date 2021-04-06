@@ -209,13 +209,6 @@ use M_CALCUL_PENTE_ENERGIE_I
 ! Initialisation et allocation des tableaux locaux
 !=========================================================================
 
-  If(TempsCourlis == TempsInitial) THEN
-    write(*,*)
-    write(*,*)
-    write(*,*) "Loi de transport utilisee : MPM Fonds durs"
-    write(*,*)
-  Endif
-
   NbProfil = size(ProfilCourlis)
   NbCouche = size(CoucheSed)
   NbApport = size(Apport)
@@ -281,7 +274,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 !=========================================================================
 ! Calcul des termes sources par apport et conditions limites
 !=========================================================================
-  num_loi = CL_Sable%NumeroLoi
+  num_loi = 1
 
   call INTERPOLATION_S ( CL_Sable%Conc                , &
                          TempsCourlis                 , &
@@ -495,7 +488,6 @@ use M_CALCUL_PENTE_ENERGIE_I
     else
     !Gestion de la porosite
       HDepo = dAz(i) * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportesa
-      write(*,*) i, dAz(i), Qsed(i), Qsed(i+1), Qsed(i+2)
     endif
 
     Vsed(i) = HDepo

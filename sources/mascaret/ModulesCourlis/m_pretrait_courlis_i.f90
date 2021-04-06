@@ -89,6 +89,7 @@ Subroutine  PRETRAIT_COURLIS  ( &
 !  DECLARATIONS
 !======================================================================
 
+use M_MY_GLOBAL_VAR_SED
 use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
 use M_CONSTANTES_CALCUL_C ! Constantes num, phys et info
 

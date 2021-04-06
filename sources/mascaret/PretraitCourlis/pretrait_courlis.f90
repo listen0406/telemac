@@ -85,6 +85,7 @@ Subroutine  PRETRAIT_COURLIS ( &
 ! DECLARATIONS
 !======================================================================
 
+use M_MY_GLOBAL_VAR_SED
 use M_PRECISION           ! Definition de la precision DOUBLE ou SIMPLE
 use M_CONSTANTES_CALCUL_C ! Constantes num, phys et info
 
@@ -465,44 +466,50 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
     Abscisse(:) = ProfilCourlis(:)%Abs
 
-    call LecConcIni ( &
-      UniteListing      , & ! Unite du fichier d'impression des parametres
-      ImpressionConcIni , & ! Choix d'impression des concentrations initiales
-      FicCMESIni        , & ! Fichier des concentrations de sable et vase
-                            ! presentes initialement dans la retenue
-      Abscisse          , & ! Abscisses curvilignes des sections de calcul
-      NbProfCourlis     , & ! Nombre de sections de calcul
-      OptionCourlis     , & ! commutateur : VRAI si calcul COURLIS
-      Traceurs0         , & ! Concentrations initiales des traceurs
-                            ! Lecture des mots du dictionnaires
-      MOTINT            , &
-      MOTREA            , &
-      MOTCAR            , &
-      ADRESS            , &
-      Erreur            ) ! Traitement des erreurs
 
-    If (Erreur%numero /= 0)  return
+    WRITE(*,*)"Ici"
+    If (suspension_option) Then
+      call LecConcIni ( &
+        UniteListing      , & ! Unite du fichier d'impression des parametres
+        ImpressionConcIni , & ! Choix d'impression des concentrations initiales
+        FicCMESIni        , & ! Fichier des concentrations de sable et vase
+                              ! presentes initialement dans la retenue
+        Abscisse          , & ! Abscisses curvilignes des sections de calcul
+        NbProfCourlis     , & ! Nombre de sections de calcul
+        OptionCourlis     , & ! commutateur : VRAI si calcul COURLIS
+        Traceurs0         , & ! Concentrations initiales des traceurs
+                              ! Lecture des mots du dictionnaires
+        MOTINT            , &
+        MOTREA            , &
+        MOTCAR            , &
+        ADRESS            , &
+        Erreur            ) ! Traitement des erreurs
 
-    allocate(CVaseIni(NbProfCourlis), STAT = retour)
-    If (retour /= 0) Then
-      Erreur%Numero = 5
-      Erreur%ft   = err_5
-      Erreur%ft_c = err_5c
-      call TRAITER_ERREUR (Erreur, 'CVaseIni')
-      return
-    End if
+      If (Erreur%numero /= 0)  return
 
-    allocate(CSableIni(NbProfCourlis), STAT = retour)
-    If (retour /= 0) Then
-      Erreur%Numero = 5
-      Erreur%ft   = err_5
-      Erreur%ft_c = err_5c
-      call TRAITER_ERREUR (Erreur, 'CSableIni')
-      return
-    End if
 
-    CVaseIni(:)  = Traceurs0(1,:)
-    CSableIni(:) = Traceurs0(2,:)
+
+      allocate(CVaseIni(NbProfCourlis), STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'CVaseIni')
+        return
+      End if
+
+      allocate(CSableIni(NbProfCourlis), STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'CSableIni')
+        return
+      End if
+
+      CVaseIni(:)  = Traceurs0(1,:)
+      CSableIni(:) = Traceurs0(2,:)
+    Endif
 
 !=========================================================================
 ! LECTURE DES CHRONIQUES DE CONCENTRATION
@@ -523,6 +530,7 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
       Erreur            )
 
     If (Erreur%numero /= 0)  return
+    WRITE(*,*)"la"
 
 !=========================================================================
 ! LECTURE DES CARACTERISTIQUES DES APPORTS
