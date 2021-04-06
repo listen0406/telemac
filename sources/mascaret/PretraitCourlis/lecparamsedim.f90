@@ -434,20 +434,21 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 !============================================================================
 ! VERIFICATION SUR LE POURCENTAGE DE SABLE DES PREMIERES COUCHES DE SEDIMENTS
 !============================================================================
-
-  If (CoucheSed(1)%Psable /= 0.) Then
-    Erreur%ft   = err_408
-    Erreur%ft_c = err_408c
-    call TRAITER_ERREUR (Erreur, 'Le % de sable de la couche 1 ', &
-                                 '(depot des vases) egal a 0.')
-    return
-  ElseIf (CoucheSed(2)%Psable /= 100.) Then
-    Erreur%Numero = 408
-    Erreur%ft   = err_408
-    Erreur%ft_c = err_408c
-    call TRAITER_ERREUR (Erreur, 'Le % de sable de la couche 2 ', &
-                                 '(depot des sables) egal a 100.')
-    return
+  If (suspension_option) Then
+    If (CoucheSed(1)%Psable /= 0.) Then
+      Erreur%ft   = err_408
+      Erreur%ft_c = err_408c
+      call TRAITER_ERREUR (Erreur, 'Le % de sable de la couche 1 ', &
+                                   '(depot des vases) egal a 0.')
+      return
+    ElseIf (CoucheSed(2)%Psable /= 100.) Then
+      Erreur%Numero = 408
+      Erreur%ft   = err_408
+      Erreur%ft_c = err_408c
+      call TRAITER_ERREUR (Erreur, 'Le % de sable de la couche 2 ', &
+                                   '(depot des sables) egal a 100.')
+      return
+    Endif
   Endif
 
 !=========================================================================

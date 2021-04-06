@@ -95,6 +95,7 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
 ! Boucle sur les profils
 !-----------------------
+  write(*,*) NbInterfaces
   boucle_profils: Do iProf = 1, NbProfCourlis
 
     NbPoints    = size(Profil    (iProf)%X(:))

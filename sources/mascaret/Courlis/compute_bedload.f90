@@ -383,8 +383,8 @@ use M_CALCUL_PENTE_ENERGIE_I
           d50 = CoucheSed(k)%D50
         Else
           Kp  = CoucheSed(1)%Kp
-          Kt  = CoucheSed(2)%Kt
-          d50 = CoucheSed(2)%D50
+          Kt  = CoucheSed(1)%Kt
+          d50 = CoucheSed(1)%D50
         Endif
 
         ! Contrainte de frottement pour les vases
@@ -494,7 +494,8 @@ use M_CALCUL_PENTE_ENERGIE_I
       HDepo = w0
     else
     !Gestion de la porosite
-      HDepo = dAz(i) * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportes
+      HDepo = dAz(i) * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportesa
+      write(*,*) i, dAz(i), Qsed(i), Qsed(i+1), Qsed(i+2)
     endif
 
     Vsed(i) = HDepo
