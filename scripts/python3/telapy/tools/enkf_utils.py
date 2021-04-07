@@ -461,6 +461,8 @@ class EnKF:
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                     in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
                     in_obs[v][t]['flag'] = [i if i != 'valid' else 'validation' for i in in_obs[v][t]['flag']]
+        in_obs['Properties']['Assimilation length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.assim_length))
+        in_obs['Properties']['Analysis length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.analysis_length))
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         if self.ensemble_analysis:
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)

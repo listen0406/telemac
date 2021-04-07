@@ -424,6 +424,10 @@ class EnsDict(dict):
             print(' Run is {}'.format(prop['Run']))
         else:
             print(' Data dictionnary not from a Run')
+        if 'Assimilation length' in prop:
+            print(' Assimilation window length {}'.format(prop['Assimilation length']))
+        if 'Analysis length' in prop:
+            print(' Analysis run length {}'.format(prop['Analysis length']))
         if 'Mapper' in prop:
             print(' Perturbation mapper is', prop['Mapper'])
             if 'Pert' in prop and shapes and minmax:
