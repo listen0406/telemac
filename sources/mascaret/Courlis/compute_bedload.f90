@@ -416,6 +416,7 @@ use M_CALCUL_PENTE_ENERGIE_I
                        Qsed(i+1)  )
 
     else if (bedload_transport_law == 2) then
+
       call bedload_lefort_2014(dm        , &
                                d84       , &
                                d50       , &
@@ -430,6 +431,25 @@ use M_CALCUL_PENTE_ENERGIE_I
                                Q(i)      , &
                                Qsed(i+1) , &
                                porosite  )
+
+      Write(*,*) "Profil n°", i
+      Write(*,*)
+      Write(*,*) "dm", dm
+      Write(*,*) "d84", d84
+      Write(*,*) "d50", d50
+      Write(*,*) "d16", d16
+      Write(*,*) "Kt", Kt
+      Write(*,*) "kp", kp
+      Write(*,*) "penteJ(i)", penteJ(i)
+      Write(*,*) "nu", nu
+      Write(*,*) "Rho", Rho
+      Write(*,*) "RhoS", RhoS
+      Write(*,*) "dxj(i)", dxj(i)
+      Write(*,*) "Q(i)", Q(i)
+      Write(*,*) "Qsed(i+1)", Qsed(i+1)
+      Write(*,*) "porosite", porosite
+      Write(*,*)
+
     endif
 
     Deallocate ( Couche )
