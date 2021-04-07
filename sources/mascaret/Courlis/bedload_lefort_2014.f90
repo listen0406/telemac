@@ -12,7 +12,8 @@ Subroutine bedload_lefort_2014 (  &
         width_inv       ,  & ! Inverse de la largeur du profil
         Q               ,  & ! Debit
         Qsed            ,  & ! Flux de sediment (> 0 depot, < 0 erosion)
-        porosite           & ! Porsite
+        porosite        ,  & ! Porosite
+        qstar_option       &
                                   )
 
 !*************************************************************************
@@ -44,10 +45,25 @@ Subroutine bedload_lefort_2014 (  &
   real(DOUBLE), intent(in)  :: penteJ, nu, Rho, RhoS, width_inv, Q
   real(DOUBLE), intent(in)  :: porosite
   real(DOUBLE)              :: S, dm_star, cd, Q0, n, cor
-  real(DOUBLE)              :: q_star, MM, z, F, m
+  real(DOUBLE)              :: q_star, MM, z, F, m, KsOverKr
   real(DOUBLE), intent(out) :: Qsed
 
-  if (penteJ > 0.D0) Then
+  logical     , intent(in)  :: qstar_option
+
+  If (penteJ > 0.D0) Then
+
+    q_star = Q * width_inv / sqrt(Gpes * penteJ * dm**3)
+
+    If (qstar_option) Then
+      If (q_star .LT. 200) Then
+        KsOverKr = 0.75 * (q_star / 200) ** 0.23
+      Else
+        KsOverKr = 0.75
+      Endif
+    Else
+      KsOverKr = Ks / Kr
+    Endif
+
     S = RhoS / Rho
 
     dm_star = dm * (Gpes * (S - 1) / nu**2)**W13
@@ -56,15 +72,16 @@ Subroutine bedload_lefort_2014 (  &
 
     n = 1.6 + 0.06 * log10(penteJ)
     Q0 = sqrt(Gpes * ((S - 1) * dm)**3) * cd * (dm * width_inv)**W13 &
-         * (Ks / Kr)**(-0.5) * penteJ**(-n) / width_inv
+         * (KsOverKr)**(-0.5) * penteJ**(-n) / width_inv
 
-    if (Ks / Kr .LT. 0.63 .AND. dm_star < 14) Then
-      cor = 1 - 1.4 * exp(-0.9 * (-(Ks / Kr)**2 * sqrt(Q/Q0)))
+    Write(*,*) "Debit de mise en mouvement Q0", Q0
+
+    if (KsOverKr .LT. 0.63 .AND. dm_star < 14) Then
+      cor = 1 - 1.4 * exp(-0.9 * ((KsOverKr)**2 * sqrt(Q/Q0)))
     else
       cor = 1
     endif
 
-    q_star = Q * width_inv / sqrt(Gpes * penteJ * dm**3)
 
     if (q_star .LT. 200) Then
       MM = (q_star + 2.5) / 200

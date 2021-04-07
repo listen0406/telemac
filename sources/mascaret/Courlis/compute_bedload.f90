@@ -416,22 +416,6 @@ use M_CALCUL_PENTE_ENERGIE_I
                        Qsed(i+1)  )
 
     else if (bedload_transport_law == 2) then
-
-      call bedload_lefort_2014(dm        , &
-                               d84       , &
-                               d50       , &
-                               d16       , &
-                               Kt        , &
-                               kp        , &
-                               penteJ(i) , &
-                               nu        , &
-                               Rho       , &
-                               RhoS      , &
-                               dxj(i)    , &
-                               Q(i)      , &
-                               Qsed(i+1) , &
-                               porosite  )
-
       Write(*,*) "Profil n°", i
       Write(*,*)
       Write(*,*) "dm", dm
@@ -446,8 +430,25 @@ use M_CALCUL_PENTE_ENERGIE_I
       Write(*,*) "RhoS", RhoS
       Write(*,*) "dxj(i)", dxj(i)
       Write(*,*) "Q(i)", Q(i)
-      Write(*,*) "Qsed(i+1)", Qsed(i+1)
       Write(*,*) "porosite", porosite
+
+      call bedload_lefort_2014(dm        , &
+                               d84       , &
+                               d50       , &
+                               d16       , &
+                               Kt        , &
+                               kp        , &
+                               penteJ(i) , &
+                               nu        , &
+                               Rho       , &
+                               RhoS      , &
+                               dxj(i)    , &
+                               Q(i)      , &
+                               Qsed(i+1) , &
+                               porosite  , &
+                               qstar_option)
+
+      Write(*,*) "Qsed(i+1)", Qsed(i+1)
       Write(*,*)
 
     endif
@@ -463,9 +464,11 @@ use M_CALCUL_PENTE_ENERGIE_I
   ! Conditions limites
   !-------------------
   If (without_voids) Then
-    Qsed(1)          = porosite * (CL_Sable%Conc)*Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+    Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / (RhoS * (1 - porosite))  ! Cs*Q1/Rho
+    WRITE(*,*) "Debit solide amont", Qsed(1)
+    WRITE(*,*)
   Else
-    Qsed(1)          = (CL_Sable%Conc)*Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+    Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
   Endif
 
   Qsed(NbProfil+2) = Qsed(NbProfil+1)

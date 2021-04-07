@@ -466,8 +466,6 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
     Abscisse(:) = ProfilCourlis(:)%Abs
 
-
-    WRITE(*,*)"Ici"
     If (suspension_option) Then
       call LecConcIni ( &
         UniteListing      , & ! Unite du fichier d'impression des parametres
@@ -530,7 +528,6 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
       Erreur            )
 
     If (Erreur%numero /= 0)  return
-    WRITE(*,*)"la"
 
 !=========================================================================
 ! LECTURE DES CARACTERISTIQUES DES APPORTS

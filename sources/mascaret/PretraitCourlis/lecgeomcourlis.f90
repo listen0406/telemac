@@ -245,8 +245,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
   NbProfCourlis = iProf
 
-  write(*,*) NbProfCourlis
-
   allocate(ProfilCourlis(NbProfCourlis),STAT=retour)
   If (retour /= 0) Then
     Erreur%Numero = 5

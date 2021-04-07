@@ -15,6 +15,7 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: clipping_option                  ! planim clipping option
   logical      :: without_voids                    ! planim clipping option
+  logical      :: qstar_option                     ! option for Lefort2014 (Ks over Krwith qstar or not)
   integer      :: bedload_transport_law            ! bedload transport law
 
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
