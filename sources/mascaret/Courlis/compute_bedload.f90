@@ -150,7 +150,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   integer                                   :: NPt                                      ! Nombre de point de la section en travers i
   integer                                   :: NPtmax                                   ! Nombre de point max
   real(DOUBLE)                              :: NPtd                                     ! Nombre de points de la section en travers i (double)
-  real(DOUBLE)                              :: Rho, RhoS, porosite, nu                  ! constantes du calcul  !, W52, W14
+  real(DOUBLE)                              :: Rho, RhoS, nu                            ! constantes du calcul  !, W52, W14
   real(DOUBLE)                              :: V, Sm, Rh, Rh13                          ! variables hydrauliques du profil !H13,Rh43,H,Zsl
   real(DOUBLE)                              :: V2
   real(DOUBLE)                              :: Kp, Kt, d50                              ! parametres sedimentaires de la couche affleurante ! Cf,M,Ps,Tce,W
@@ -203,7 +203,6 @@ use M_CALCUL_PENTE_ENERGIE_I
   R    = (RhoS-Rho)/Rho
   RG   = R*Gpes
   nu   = 1.09D-6
-  porosite = 0.25
 
 !=========================================================================
 ! Initialisation et allocation des tableaux locaux
@@ -443,7 +442,11 @@ use M_CALCUL_PENTE_ENERGIE_I
 
   ! Conditions limites
   !-------------------
-  Qsed(1)          = (CL_Sable%Conc)*Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+  If (without_voids) Then
+    Qsed(1)          = porosite * (CL_Sable%Conc)*Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+  Else
+    Qsed(1)          = (CL_Sable%Conc)*Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+  Endif
 
   Qsed(NbProfil+2) = Qsed(NbProfil+1)
 

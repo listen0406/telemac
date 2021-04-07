@@ -240,6 +240,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     dm  = MOTREA(ADRESS(2,665))
     d16 = MOTREA(ADRESS(2,666))
 
+
     IF (d84 == 0.0) THEN
       d84 = 2.1 * CoucheSed(1)%D50
       warning = 1
@@ -255,6 +256,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       warning = 1
     ENDIF
 
+    porosite = MOTREA(ADRESS(2,673))
+    without_voids = MOTLOG(ADRESS(3,674))
     WRITE(*,*)
 
     IF (warning == 1) THEN
