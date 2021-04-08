@@ -414,6 +414,7 @@ use M_CALCUL_PENTE_ENERGIE_I
                        RhoS       , &
                        dxj(i)     , &
                        Qsed(i+1)  )
+      Qsed(i+1) = Qsed(i+1) / (1 - porosite)
 
     else if (bedload_transport_law == 2) then
       Write(*,*) "Profil n°", i
@@ -513,7 +514,7 @@ use M_CALCUL_PENTE_ENERGIE_I
       HDepo = w0
     else
     !Gestion de la porosite
-      HDepo = dAz(i) * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportesa
+      HDepo = dAz(i) ! * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportesa
     endif
 
     Vsed(i) = HDepo
