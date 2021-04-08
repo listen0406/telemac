@@ -258,6 +258,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     qstar_option = MOTLOG(ADRESS(3,675))
     porosite = MOTREA(ADRESS(2,673))
     without_voids = MOTLOG(ADRESS(3,674))
+    debug_bedload = MOTLOG(ADRESS(3,676))
     WRITE(*,*)
 
     IF (warning == 1) THEN

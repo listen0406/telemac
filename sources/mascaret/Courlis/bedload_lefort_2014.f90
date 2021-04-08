@@ -13,7 +13,8 @@ Subroutine bedload_lefort_2014 (  &
         Q               ,  & ! Debit
         Qsed            ,  & ! Flux de sediment (> 0 depot, < 0 erosion)
         porosite        ,  & ! Porosite
-        qstar_option       &
+        qstar_option    ,  &
+        debug_bedload      &
                                   )
 
 !*************************************************************************
@@ -49,6 +50,7 @@ Subroutine bedload_lefort_2014 (  &
   real(DOUBLE), intent(out) :: Qsed
 
   logical     , intent(in)  :: qstar_option
+  logical     , intent(in)  :: debug_bedload
 
   If (penteJ > 0.D0) Then
 
@@ -73,8 +75,9 @@ Subroutine bedload_lefort_2014 (  &
     n = 1.6 + 0.06 * log10(penteJ)
     Q0 = sqrt(Gpes * ((S - 1) * dm)**3) * cd * (dm * width_inv)**W13 &
          * (KsOverKr)**(-0.5) * penteJ**(-n) / width_inv
-
-    Write(*,*) "Debit de mise en mouvement Q0", Q0
+    if (debug_bedload) then
+      Write(*,*) "Debit de mise en mouvement Q0", Q0
+    endif
 
     if (KsOverKr .LT. 0.63 .AND. dm_star < 14) Then
       cor = 1 - 1.4 * exp(-0.9 * ((KsOverKr)**2 * sqrt(Q/Q0)))

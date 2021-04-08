@@ -14,7 +14,8 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: suspension_option                ! bedload option
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: clipping_option                  ! planim clipping option
-  logical      :: without_voids                    ! planim clipping option
+  logical      :: without_voids                    ! prise en compte de la porosite
+  logical      :: debug_bedload                    ! debug bedload
   logical      :: qstar_option                     ! option for Lefort2014 (Ks over Krwith qstar or not)
   integer      :: bedload_transport_law            ! bedload transport law
 
