@@ -259,6 +259,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     porosite = MOTREA(ADRESS(2,673))
     without_voids = MOTLOG(ADRESS(3,674))
     debug_bedload = MOTLOG(ADRESS(3,676))
+    equilibrium_slope_option = MOTLOG(ADRESS(3,677))
+    equilibrium_slope = MOTREA(ADRESS(2,678))
+
     WRITE(*,*)
 
     IF (warning == 1) THEN

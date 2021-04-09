@@ -435,21 +435,21 @@ use M_CALCUL_PENTE_ENERGIE_I
         Write(*,*) "porosite", porosite
      endif
 
-      call bedload_lefort_2014(dm        , &
-                               d84       , &
-                               d50       , &
-                               d16       , &
-                               Kt        , &
-                               kp        , &
-                               penteJ(i) , &
-                               nu        , &
-                               Rho       , &
-                               RhoS      , &
-                               dxj(i)    , &
-                               Q(i)      , &
-                               Qsed(i+1) , &
-                               porosite  , &
-                               qstar_option, &
+      call bedload_lefort_2014(dm           , &
+                               d84          , &
+                               d50          , &
+                               d16          , &
+                               Kt           , &
+                               kp           , &
+                               penteJ(i)    , &
+                               nu           , &
+                               Rho          , &
+                               RhoS         , &
+                               dxj(i)       , &
+                               Q(i)         , &
+                               Qsed(i+1)    , &
+                               porosite     , &
+                               qstar_option , &
                                debug_bedload)
       if (debug_bedload) then
         Write(*,*) "Qsed(i+1)", Qsed(i+1)
@@ -468,15 +468,39 @@ use M_CALCUL_PENTE_ENERGIE_I
 
   ! Conditions limites
   !-------------------
-  If (without_voids) Then
-    Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / (RhoS * (1 - porosite))  ! Cs*Q1/Rho
-    if (debug_bedload) then
-      WRITE(*,*) "Debit solide amont", Qsed(1)
-      WRITE(*,*)
-    endif
+  If (equilibrium_slope_option) then
+      call bedload_lefort_2014(dm                 , &
+                               d84                , &
+                               d50                , &
+                               d16                , &
+                               Kt                 , &
+                               kp                 , &
+                               equilibrium_slope  , &
+                               nu                 , &
+                               Rho                , &
+                               RhoS               , &
+                               dxj(1)             , &
+                               Q(1)               , &
+                               Qsed(1)            , &
+                               porosite           , &
+                               qstar_option       , &
+                               .false.)
+
+      WRITE(*,*) equilibrium_slope_option, equilibrium_slope, dxj(1), Q(1), Qsed(1)
   Else
-    Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+
+    If (without_voids) Then
+      Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / (RhoS * (1 - porosite))  ! Cs*Q1/Rho
+    Else
+      Qsed(1)          = CL_Sable%Conc * Vit1(1)*Sm1(1) / RhoS  ! Cs*Q1/RhoS
+    Endif
+
   Endif
+
+  if (debug_bedload) then
+    WRITE(*,*) "Debit solide amont", Qsed(1)
+    WRITE(*,*)
+  endif
 
   Qsed(NbProfil+2) = Qsed(NbProfil+1)
 

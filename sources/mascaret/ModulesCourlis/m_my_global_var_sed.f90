@@ -19,6 +19,9 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: qstar_option                     ! option for Lefort2014 (Ks over Krwith qstar or not)
   integer      :: bedload_transport_law            ! bedload transport law
 
+  logical      :: equilibrium_slope_option         ! option cl amont calcule avec la formule de transport et une pente
+  real(DOUBLE) :: equilibrium_slope                ! valeur de la pente d'equilibre pour l'option cl amont avec formule
+
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes
   real(DOUBLE), dimension(:)  , pointer :: myZsl  => null()      ! Cote de la surface libre
