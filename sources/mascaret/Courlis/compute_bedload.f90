@@ -486,7 +486,6 @@ use M_CALCUL_PENTE_ENERGIE_I
                                qstar_option       , &
                                .false.)
 
-      WRITE(*,*) equilibrium_slope_option, equilibrium_slope, dxj(1), Q(1), Qsed(1)
   Else
 
     If (without_voids) Then
