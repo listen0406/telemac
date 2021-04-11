@@ -1744,8 +1744,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             raise TelemacException("type {} is not handled for values"
                                    .format(type(values)))
 
-        self.add_data(varname, self.varunits[var_idx], record,
-                      self.times[record], var_idx == 0, data)
+        self.add_data(varname, self.varunits[var_idx], self.times[record],
+                      record, var_idx == 1, data)
 
     ###
     # Loading/Dumping functions
