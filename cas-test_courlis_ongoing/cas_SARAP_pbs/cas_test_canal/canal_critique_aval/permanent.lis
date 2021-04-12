@@ -1,0 +1,940 @@
+
+                  *************************************
+                  *        SYSTEME MASCARET           *
+                  *         VERSION   V8P2R0           *
+                  * DATE :  8 AVRIL 2021,  9 H  1     *
+                  *************************************
+
+
+
+
+PARAMETRES GENERAUX
+-------------------
+
+Noyau de calcul utilise                         : SARAP   
+Nom du fichier des mots-cles                    : permanent.xcas
+Nom du fichier du programme principal           : princi.f
+Sauvegarde du modele                            : NON
+Presence de casier                              : NON
+Calcul auto des pertes de charge aux confluents : NON
+Perte automatique aux elargissements transcritique : NON
+Type de validation :   1
+
+MODELISATION PHYSIQUE
+---------------------
+
+Modelisation du lit                               : Debord
+Frottement sur les parois verticales              : NON
+Debordement progressif dans le lit majeur         : NON
+Debordement progressif dans les zones de stockage : NON
+Elevation de cote signalant l'arrivee du front    :        0.050
+Froude limite pour les conditions aux limites     :     1000.000
+Type de frottement                                : EXPLICITATION DU FROTTEMENT
+Implicitation du noyau transcritique              : EXPLICITATION DU SOLVEUR
+Interpolation lineaire des Coeff de frottement    : NON
+
+PARAMETRES TEMPORELS
+--------------------
+
+Pas de temps                           :      360.000
+Temps initial                          :        0.000
+Critere d'arret du calcul              : NOMBRE DE PAS TEMPS MAXIMUM
+Nombre de pas de temps du calcul       :          2
+Pas de temps variable                  : NON
+Nombre de Courant objectif             :        0.800
+
+IMPRESSION-RESULTATS
+--------------------
+
+Titre du calcul                        : Permanent_depot                                                                                                                                                                                                                                                
+Impression de la geometrie             : NON
+Impression du planimetrage             : NON
+Impression du reseau                   : NON
+Impression des lois hydrauliques       : NON
+Impression de la ligne d'eau initiale  : NON
+Impression en phase calcul             : OUI
+
+Premier pas de temps a stocker         :     1
+Pas de stockage                        :     1
+Pas d'impression                       :     1
+
+Fichier resultats                      : permanent_ecr.opt                                                                                                                                                                                                                                              
+Post-processeur utilise                : OPTHYCA
+Format du fichier Resultats            : OPTHYCA
+Fichier listing                        : permanent.lis                                                                                                                                                                                                                                                  
+Fichier de reprise en ecriture         : permanent_ecr.rep                                                                                                                                                                                                                                              
+
+Ecart entre branches                   :        1.000
+
+GEOMETRIE
+---------
+
+Nom du fichier geometrie    : permanent.geo                                                                                                                                                                                                                                                  
+Format du fichier geometrie : FORMAT LIDO 3.0
+
+<<ATTENTION>> : DETECTION DE PAROIS VERTICALES SUR LESQUELLES
+ AUCUN FROTTEMENT NE SERA PRIS EN COMPTE
+********************************************************************************
+
+   SUR LE PROFIL NUMERO       1   (18          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       2   (174         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       3   (173         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       4   (172         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       5   (171         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       6   (17          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       7   (164         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       8   (163         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO       9   (162         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      10   (161         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      11   (16          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      12   (154         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      13   (153         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      14   (152         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      15   (151         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      16   (15          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      17   (144         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      18   (143         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      19   (142         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      20   (141         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      21   (14          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      22   (134         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      23   (133         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      24   (132         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      25   (131         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      26   (13          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      27   (124         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      28   (123         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      29   (122         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      30   (121         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      31   (12          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      32   (114         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      33   (113         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      34   (112         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      35   (111         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      36   (11          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      37   (104         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      38   (103         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      39   (102         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      40   (101         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      41   (10          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      42   (94          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      43   (93          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      44   (92          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      45   (91          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      46   (9           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      47   (84          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      48   (83          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      49   (82          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      50   (81          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      51   (8           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      52   (74          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      53   (73          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      54   (72          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      55   (71          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      56   (7           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      57   (64          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      58   (63          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      59   (62          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      60   (61          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      61   (6           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      62   (54          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      63   (53          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      64   (52          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      65   (51          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      66   (5           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      67   (44          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      68   (43          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      69   (42          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      70   (41          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      71   (4           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      72   (34          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      73   (33          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      74   (32          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      75   (31          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      76   (3           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      77   (24          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      78   (23          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      79   (22          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      80   (21          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      81   (2           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      82   (14          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      83   (13          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      84   (12          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      85   (11          )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      86   (1           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      87   (103         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      88   (102         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      89   (101         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      90   (100         )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+   SUR LE PROFIL NUMERO      91   (0           )
+     ENTRE LES POINTS       1    2
+     ENTRE LES POINTS       2    3
+     ENTRE LES POINTS       4    5
+     ENTRE LES POINTS       5    6
+
+LOIS HYDRAULIQUES
+-----------------
+
+Nombre de points   =   2
+Nombre de points   =   2
+
+MAILLAGE
+---------
+
+Mode de saisie du maillage : PAR CLAVIER
+Type de calcul du maillage : AUX PROFILS
+
+Sauvegarde du maillage : NON
+
+PLANIMETRAGE
+------------
+
+Nombre de pas de planimetrage   : 250
+Nombre de zones de planimetrage :   1
+
+Zone :   1 Profil debut :     1 Profil fin :    91 Pas :        0.010
+
+CONDITIONS INITIALES
+--------------------
+
+Reprise de calcul                        : NON
+
+Presence d'une ligne d'eau initiale     : NON
+
+Option de stockage                   : A toutes les sections
+
+FROTTEMENT
+----------
+
+Nombre de zones de Frottement :   1
+
+Zones   1 Branche n0   1 Abscisse debut :        0.000 Abscisse fin :      900.000
+Coefficient mineur :       25.000 Coefficient majeur :       25.000
+
+ZONES DE STOCKAGE
+-----------------
+
+Nombre de profil avec zones de stockage :   0
+
+
+ZONES SECHES
+------------
+
+Nombre de zones seches :   0
+
+
+SINGULARITES
+------------
+
+Nombre de singularites :   0
+
+PERTES DE CHARGE SINGULIERE
+---------------------------
+
+Nombre de pertes de charge singulieres :   0
+
+
+APPORTS
+-------
+
+Nombre d'apports :   0
+
+DEVERSOIRS
+----------
+
+Nombre de deversoirs :   0
+
+CONFLUENTS
+----------
+
+Nombre de confluents :   0
+1
+ RESULTATS DU MODELE SARAP  EN NP =      0 T =          0.0
+ -------------------------------------------------------
+
+
+ BIEF NUMERO  1      I1 =    1 I2 =   91
+ =======================================
+
+
+
+  I     X        ZREF     Z        QMIN     QMAJ     KMIN     KMAJ     FR       Q    
+    1       0.001000.0000 1000.875  100.000    0.000    25.    25.  0.78057  100.000
+    2      10.00 999.9000 1000.775  100.000    0.000    25.    25.  0.78057  100.000
+    3      20.00 999.8000 1000.675  100.000    0.000    25.    25.  0.78057  100.000
+    4      30.00 999.7000 1000.575  100.000    0.000    25.    25.  0.78057  100.000
+    5      40.00 999.6000 1000.475  100.000    0.000    25.    25.  0.78057  100.000
+    6      50.00 999.5000 1000.375  100.000    0.000    25.    25.  0.78057  100.000
+    7      60.00 999.4000 1000.275  100.000    0.000    25.    25.  0.78057  100.000
+    8      70.00 999.3000 1000.175  100.000    0.000    25.    25.  0.78057  100.000
+    9      80.00 999.2000 1000.075  100.000    0.000    25.    25.  0.78057  100.000
+   10      90.00 999.1000  999.975  100.000    0.000    25.    25.  0.78057  100.000
+   11     100.00 999.0000  999.875  100.000    0.000    25.    25.  0.78057  100.000
+   12     110.00 998.9000  999.775  100.000    0.000    25.    25.  0.78057  100.000
+   13     120.00 998.8000  999.675  100.000    0.000    25.    25.  0.78057  100.000
+   14     130.00 998.7000  999.575  100.000    0.000    25.    25.  0.78056  100.000
+   15     140.00 998.6000  999.475  100.000    0.000    25.    25.  0.78055  100.000
+   16     150.00 998.5000  999.375  100.000    0.000    25.    25.  0.78052  100.000
+   17     160.00 998.4000  999.275  100.000    0.000    25.    25.  0.78044  100.000
+   18     170.00 998.3000  999.175  100.000    0.000    25.    25.  0.78020  100.000
+   19     180.00 998.2000  999.075  100.000    0.000    25.    25.  0.77951  100.000
+   20     190.00 998.1000  998.977  100.000    0.000    25.    25.  0.77756  100.000
+   21     200.00 998.0000  998.881  100.000    0.000    25.    25.  0.77224  100.000
+   22     210.00 997.9000  998.791  100.000    0.000    25.    25.  0.75903  100.000
+   23     220.00 997.8000  998.713  100.000    0.000    25.    25.  0.73169  100.000
+   24     230.00 997.7000  998.652  100.000    0.000    25.    25.  0.68748  100.000
+   25     240.00 997.6000  998.608  100.000    0.000    25.    25.  0.63129  100.000
+   26     250.00 997.5000  998.577  100.000    0.000    25.    25.  0.57141  100.000
+   27     260.00 997.4500  998.527  100.000    0.000    25.    25.  0.57141  100.000
+   28     270.00 997.4000  998.477  100.000    0.000    25.    25.  0.57141  100.000
+   29     280.00 997.3500  998.427  100.000    0.000    25.    25.  0.57141  100.000
+   30     290.00 997.3000  998.377  100.000    0.000    25.    25.  0.57141  100.000
+   31     300.00 997.2500  998.327  100.000    0.000    25.    25.  0.57141  100.000
+   32     310.00 997.2000  998.277  100.000    0.000    25.    25.  0.57141  100.000
+   33     320.00 997.1500  998.227  100.000    0.000    25.    25.  0.57141  100.000
+   34     330.00 997.1000  998.177  100.000    0.000    25.    25.  0.57141  100.000
+   35     340.00 997.0500  998.127  100.000    0.000    25.    25.  0.57141  100.000
+   36     350.00 997.0000  998.077  100.000    0.000    25.    25.  0.57141  100.000
+   37     360.00 996.9500  998.027  100.000    0.000    25.    25.  0.57141  100.000
+   38     370.00 996.9000  997.977  100.000    0.000    25.    25.  0.57141  100.000
+   39     380.00 996.8500  997.927  100.000    0.000    25.    25.  0.57141  100.000
+   40     390.00 996.8000  997.877  100.000    0.000    25.    25.  0.57142  100.000
+   41     400.00 996.7500  997.827  100.000    0.000    25.    25.  0.57142  100.000
+   42     410.00 996.7000  997.777  100.000    0.000    25.    25.  0.57142  100.000
+   43     420.00 996.6500  997.727  100.000    0.000    25.    25.  0.57142  100.000
+   44     430.00 996.6000  997.677  100.000    0.000    25.    25.  0.57142  100.000
+   45     440.00 996.5500  997.627  100.000    0.000    25.    25.  0.57142  100.000
+   46     450.00 996.5000  997.577  100.000    0.000    25.    25.  0.57142  100.000
+   47     460.00 996.4500  997.527  100.000    0.000    25.    25.  0.57142  100.000
+   48     470.00 996.4000  997.477  100.000    0.000    25.    25.  0.57142  100.000
+   49     480.00 996.3500  997.427  100.000    0.000    25.    25.  0.57142  100.000
+   50     490.00 996.3000  997.377  100.000    0.000    25.    25.  0.57142  100.000
+   51     500.00 996.2500  997.327  100.000    0.000    25.    25.  0.57143  100.000
+   52     510.00 996.2000  997.277  100.000    0.000    25.    25.  0.57143  100.000
+   53     520.00 996.1500  997.227  100.000    0.000    25.    25.  0.57143  100.000
+   54     530.00 996.1000  997.177  100.000    0.000    25.    25.  0.57143  100.000
+   55     540.00 996.0500  997.127  100.000    0.000    25.    25.  0.57144  100.000
+   56     550.00 996.0000  997.077  100.000    0.000    25.    25.  0.57145  100.000
+   57     560.00 995.9500  997.027  100.000    0.000    25.    25.  0.57145  100.000
+   58     570.00 995.9000  996.977  100.000    0.000    25.    25.  0.57146  100.000
+   59     580.00 995.8500  996.927  100.000    0.000    25.    25.  0.57147  100.000
+   60     590.00 995.8000  996.877  100.000    0.000    25.    25.  0.57149  100.000
+   61     600.00 995.7500  996.827  100.000    0.000    25.    25.  0.57151  100.000
+   62     610.00 995.7000  996.777  100.000    0.000    25.    25.  0.57153  100.000
+   63     620.00 995.6500  996.727  100.000    0.000    25.    25.  0.57156  100.000
+   64     630.00 995.6000  996.677  100.000    0.000    25.    25.  0.57159  100.000
+   65     640.00 995.5500  996.627  100.000    0.000    25.    25.  0.57164  100.000
+   66     650.00 995.5000  996.577  100.000    0.000    25.    25.  0.57169  100.000
+   67     660.00 995.4500  996.526  100.000    0.000    25.    25.  0.57177  100.000
+   68     670.00 995.4000  996.476  100.000    0.000    25.    25.  0.57185  100.000
+   69     680.00 995.3500  996.426  100.000    0.000    25.    25.  0.57197  100.000
+   70     690.00 995.3000  996.376  100.000    0.000    25.    25.  0.57211  100.000
+   71     700.00 995.2500  996.326  100.000    0.000    25.    25.  0.57229  100.000
+   72     710.00 995.2000  996.275  100.000    0.000    25.    25.  0.57251  100.000
+   73     720.00 995.1500  996.225  100.000    0.000    25.    25.  0.57280  100.000
+   74     730.00 995.1000  996.175  100.000    0.000    25.    25.  0.57316  100.000
+   75     740.00 995.0500  996.124  100.000    0.000    25.    25.  0.57362  100.000
+   76     750.00 995.0000  996.073  100.000    0.000    25.    25.  0.57419  100.000
+   77     760.00 994.9500  996.022  100.000    0.000    25.    25.  0.57493  100.000
+   78     770.00 994.9000  995.971  100.000    0.000    25.    25.  0.57586  100.000
+   79     780.00 994.8500  995.920  100.000    0.000    25.    25.  0.57705  100.000
+   80     790.00 994.8000  995.868  100.000    0.000    25.    25.  0.57858  100.000
+   81     800.00 994.7500  995.816  100.000    0.000    25.    25.  0.58053  100.000
+   82     810.00 994.7000  995.762  100.000    0.000    25.    25.  0.58306  100.000
+   83     820.00 994.6500  995.709  100.000    0.000    25.    25.  0.58635  100.000
+   84     830.00 994.6000  995.653  100.000    0.000    25.    25.  0.59067  100.000
+   85     840.00 994.5500  995.597  100.000    0.000    25.    25.  0.59644  100.000
+   86     850.00 994.5000  995.537  100.000    0.000    25.    25.  0.60426  100.000
+   87     860.00 994.4500  995.475  100.000    0.000    25.    25.  0.61518  100.000
+   88     870.00 994.4000  995.408  100.000    0.000    25.    25.  0.63108  100.000
+   89     880.00 994.3500  995.332  100.000    0.000    25.    25.  0.65595  100.000
+   90     890.00 994.3000  995.240  100.000    0.000    25.    25.  0.70089  100.000
+   91     900.00 994.2500  994.991  100.000    0.000    25.    25.  1.00055  100.000
+
+
+ BILAN VOLUMIQUE DU BIEF :
+------------------------  
+ VOLUME DANS LE LIT ACTIF   =       45770. M3
+ VOLUME STOCKE              =           0. M3
+ VOLUME TOTAL               =       45770. M3
+
+1
+ RESULTATS DU MODELE SARAP  EN NP =      1 T =          0.0
+ -------------------------------------------------------
+
+
+ BIEF NUMERO  1      I1 =    1 I2 =   91
+ =======================================
+
+
+
+  I     X        ZREF     Z        QMIN     QMAJ     KMIN     KMAJ     FR       Q    
+    1       0.001000.0000 1000.875  100.000    0.000    25.    25.  0.78057  100.000
+    2      10.00 999.9000 1000.775  100.000    0.000    25.    25.  0.78057  100.000
+    3      20.00 999.8000 1000.675  100.000    0.000    25.    25.  0.78057  100.000
+    4      30.00 999.7000 1000.575  100.000    0.000    25.    25.  0.78057  100.000
+    5      40.00 999.6000 1000.475  100.000    0.000    25.    25.  0.78057  100.000
+    6      50.00 999.5000 1000.375  100.000    0.000    25.    25.  0.78057  100.000
+    7      60.00 999.4000 1000.275  100.000    0.000    25.    25.  0.78057  100.000
+    8      70.00 999.3000 1000.175  100.000    0.000    25.    25.  0.78057  100.000
+    9      80.00 999.2000 1000.075  100.000    0.000    25.    25.  0.78057  100.000
+   10      90.00 999.1000  999.975  100.000    0.000    25.    25.  0.78057  100.000
+   11     100.00 999.0000  999.875  100.000    0.000    25.    25.  0.78057  100.000
+   12     110.00 998.9000  999.775  100.000    0.000    25.    25.  0.78057  100.000
+   13     120.00 998.8000  999.675  100.000    0.000    25.    25.  0.78057  100.000
+   14     130.00 998.7000  999.575  100.000    0.000    25.    25.  0.78056  100.000
+   15     140.00 998.6000  999.475  100.000    0.000    25.    25.  0.78055  100.000
+   16     150.00 998.5000  999.375  100.000    0.000    25.    25.  0.78052  100.000
+   17     160.00 998.4000  999.275  100.000    0.000    25.    25.  0.78044  100.000
+   18     170.00 998.3000  999.175  100.000    0.000    25.    25.  0.78020  100.000
+   19     180.00 998.2000  999.075  100.000    0.000    25.    25.  0.77951  100.000
+   20     190.00 998.1000  998.977  100.000    0.000    25.    25.  0.77756  100.000
+   21     200.00 998.0000  998.881  100.000    0.000    25.    25.  0.77224  100.000
+   22     210.00 997.9000  998.791  100.000    0.000    25.    25.  0.75903  100.000
+   23     220.00 997.8000  998.713  100.000    0.000    25.    25.  0.73169  100.000
+   24     230.00 997.7000  998.652  100.000    0.000    25.    25.  0.68748  100.000
+   25     240.00 997.6000  998.608  100.000    0.000    25.    25.  0.63129  100.000
+   26     250.00 997.5000  998.577  100.000    0.000    25.    25.  0.57141  100.000
+   27     260.00 997.4500  998.527  100.000    0.000    25.    25.  0.57141  100.000
+   28     270.00 997.4000  998.477  100.000    0.000    25.    25.  0.57141  100.000
+   29     280.00 997.3500  998.427  100.000    0.000    25.    25.  0.57141  100.000
+   30     290.00 997.3000  998.377  100.000    0.000    25.    25.  0.57141  100.000
+   31     300.00 997.2500  998.327  100.000    0.000    25.    25.  0.57141  100.000
+   32     310.00 997.2000  998.277  100.000    0.000    25.    25.  0.57141  100.000
+   33     320.00 997.1500  998.227  100.000    0.000    25.    25.  0.57141  100.000
+   34     330.00 997.1000  998.177  100.000    0.000    25.    25.  0.57141  100.000
+   35     340.00 997.0500  998.127  100.000    0.000    25.    25.  0.57141  100.000
+   36     350.00 997.0000  998.077  100.000    0.000    25.    25.  0.57141  100.000
+   37     360.00 996.9500  998.027  100.000    0.000    25.    25.  0.57141  100.000
+   38     370.00 996.9000  997.977  100.000    0.000    25.    25.  0.57141  100.000
+   39     380.00 996.8500  997.927  100.000    0.000    25.    25.  0.57141  100.000
+   40     390.00 996.8000  997.877  100.000    0.000    25.    25.  0.57142  100.000
+   41     400.00 996.7500  997.827  100.000    0.000    25.    25.  0.57142  100.000
+   42     410.00 996.7000  997.777  100.000    0.000    25.    25.  0.57142  100.000
+   43     420.00 996.6500  997.727  100.000    0.000    25.    25.  0.57142  100.000
+   44     430.00 996.6000  997.677  100.000    0.000    25.    25.  0.57142  100.000
+   45     440.00 996.5500  997.627  100.000    0.000    25.    25.  0.57142  100.000
+   46     450.00 996.5000  997.577  100.000    0.000    25.    25.  0.57142  100.000
+   47     460.00 996.4500  997.527  100.000    0.000    25.    25.  0.57142  100.000
+   48     470.00 996.4000  997.477  100.000    0.000    25.    25.  0.57142  100.000
+   49     480.00 996.3500  997.427  100.000    0.000    25.    25.  0.57142  100.000
+   50     490.00 996.3000  997.377  100.000    0.000    25.    25.  0.57142  100.000
+   51     500.00 996.2500  997.327  100.000    0.000    25.    25.  0.57143  100.000
+   52     510.00 996.2000  997.277  100.000    0.000    25.    25.  0.57143  100.000
+   53     520.00 996.1500  997.227  100.000    0.000    25.    25.  0.57143  100.000
+   54     530.00 996.1000  997.177  100.000    0.000    25.    25.  0.57143  100.000
+   55     540.00 996.0500  997.127  100.000    0.000    25.    25.  0.57144  100.000
+   56     550.00 996.0000  997.077  100.000    0.000    25.    25.  0.57145  100.000
+   57     560.00 995.9500  997.027  100.000    0.000    25.    25.  0.57145  100.000
+   58     570.00 995.9000  996.977  100.000    0.000    25.    25.  0.57146  100.000
+   59     580.00 995.8500  996.927  100.000    0.000    25.    25.  0.57147  100.000
+   60     590.00 995.8000  996.877  100.000    0.000    25.    25.  0.57149  100.000
+   61     600.00 995.7500  996.827  100.000    0.000    25.    25.  0.57151  100.000
+   62     610.00 995.7000  996.777  100.000    0.000    25.    25.  0.57153  100.000
+   63     620.00 995.6500  996.727  100.000    0.000    25.    25.  0.57156  100.000
+   64     630.00 995.6000  996.677  100.000    0.000    25.    25.  0.57159  100.000
+   65     640.00 995.5500  996.627  100.000    0.000    25.    25.  0.57164  100.000
+   66     650.00 995.5000  996.577  100.000    0.000    25.    25.  0.57169  100.000
+   67     660.00 995.4500  996.526  100.000    0.000    25.    25.  0.57177  100.000
+   68     670.00 995.4000  996.476  100.000    0.000    25.    25.  0.57185  100.000
+   69     680.00 995.3500  996.426  100.000    0.000    25.    25.  0.57197  100.000
+   70     690.00 995.3000  996.376  100.000    0.000    25.    25.  0.57211  100.000
+   71     700.00 995.2500  996.326  100.000    0.000    25.    25.  0.57229  100.000
+   72     710.00 995.2000  996.275  100.000    0.000    25.    25.  0.57251  100.000
+   73     720.00 995.1500  996.225  100.000    0.000    25.    25.  0.57280  100.000
+   74     730.00 995.1000  996.175  100.000    0.000    25.    25.  0.57316  100.000
+   75     740.00 995.0500  996.124  100.000    0.000    25.    25.  0.57362  100.000
+   76     750.00 995.0000  996.073  100.000    0.000    25.    25.  0.57419  100.000
+   77     760.00 994.9500  996.022  100.000    0.000    25.    25.  0.57493  100.000
+   78     770.00 994.9000  995.971  100.000    0.000    25.    25.  0.57586  100.000
+   79     780.00 994.8500  995.920  100.000    0.000    25.    25.  0.57705  100.000
+   80     790.00 994.8000  995.868  100.000    0.000    25.    25.  0.57858  100.000
+   81     800.00 994.7500  995.816  100.000    0.000    25.    25.  0.58053  100.000
+   82     810.00 994.7000  995.762  100.000    0.000    25.    25.  0.58306  100.000
+   83     820.00 994.6500  995.709  100.000    0.000    25.    25.  0.58635  100.000
+   84     830.00 994.6000  995.653  100.000    0.000    25.    25.  0.59067  100.000
+   85     840.00 994.5500  995.597  100.000    0.000    25.    25.  0.59644  100.000
+   86     850.00 994.5000  995.537  100.000    0.000    25.    25.  0.60426  100.000
+   87     860.00 994.4500  995.475  100.000    0.000    25.    25.  0.61518  100.000
+   88     870.00 994.4000  995.408  100.000    0.000    25.    25.  0.63108  100.000
+   89     880.00 994.3500  995.332  100.000    0.000    25.    25.  0.65595  100.000
+   90     890.00 994.3000  995.240  100.000    0.000    25.    25.  0.70089  100.000
+   91     900.00 994.2500  994.991  100.000    0.000    25.    25.  1.00055  100.000
+
+
+ BILAN VOLUMIQUE DU BIEF :
+------------------------  
+ VOLUME DANS LE LIT ACTIF   =       45770. M3
+ VOLUME STOCKE              =           0. M3
+ VOLUME TOTAL               =       45770. M3
+
+1
+ RESULTATS DU MODELE SARAP  EN NP =      2 T =        360.0
+ -------------------------------------------------------
+
+
+ BIEF NUMERO  1      I1 =    1 I2 =   91
+ =======================================
+
+
+
+  I     X        ZREF     Z        QMIN     QMAJ     KMIN     KMAJ     FR       Q    
+    1       0.001000.0000 1000.875  100.000    0.000    25.    25.  0.78057  100.000
+    2      10.00 999.9000 1000.775  100.000    0.000    25.    25.  0.78057  100.000
+    3      20.00 999.8000 1000.675  100.000    0.000    25.    25.  0.78057  100.000
+    4      30.00 999.7000 1000.575  100.000    0.000    25.    25.  0.78057  100.000
+    5      40.00 999.6000 1000.475  100.000    0.000    25.    25.  0.78057  100.000
+    6      50.00 999.5000 1000.375  100.000    0.000    25.    25.  0.78057  100.000
+    7      60.00 999.4000 1000.275  100.000    0.000    25.    25.  0.78057  100.000
+    8      70.00 999.3000 1000.175  100.000    0.000    25.    25.  0.78057  100.000
+    9      80.00 999.2000 1000.075  100.000    0.000    25.    25.  0.78057  100.000
+   10      90.00 999.1000  999.975  100.000    0.000    25.    25.  0.78057  100.000
+   11     100.00 999.0000  999.875  100.000    0.000    25.    25.  0.78057  100.000
+   12     110.00 998.9000  999.775  100.000    0.000    25.    25.  0.78057  100.000
+   13     120.00 998.8000  999.675  100.000    0.000    25.    25.  0.78057  100.000
+   14     130.00 998.7000  999.575  100.000    0.000    25.    25.  0.78056  100.000
+   15     140.00 998.6000  999.475  100.000    0.000    25.    25.  0.78055  100.000
+   16     150.00 998.5000  999.375  100.000    0.000    25.    25.  0.78052  100.000
+   17     160.00 998.4000  999.275  100.000    0.000    25.    25.  0.78044  100.000
+   18     170.00 998.3000  999.175  100.000    0.000    25.    25.  0.78020  100.000
+   19     180.00 998.2000  999.075  100.000    0.000    25.    25.  0.77951  100.000
+   20     190.00 998.1000  998.977  100.000    0.000    25.    25.  0.77756  100.000
+   21     200.00 998.0000  998.881  100.000    0.000    25.    25.  0.77224  100.000
+   22     210.00 997.9000  998.791  100.000    0.000    25.    25.  0.75903  100.000
+   23     220.00 997.8000  998.713  100.000    0.000    25.    25.  0.73169  100.000
+   24     230.00 997.7000  998.652  100.000    0.000    25.    25.  0.68748  100.000
+   25     240.00 997.6000  998.608  100.000    0.000    25.    25.  0.63129  100.000
+   26     250.00 997.5000  998.577  100.000    0.000    25.    25.  0.57141  100.000
+   27     260.00 997.4500  998.527  100.000    0.000    25.    25.  0.57141  100.000
+   28     270.00 997.4000  998.477  100.000    0.000    25.    25.  0.57141  100.000
+   29     280.00 997.3500  998.427  100.000    0.000    25.    25.  0.57141  100.000
+   30     290.00 997.3000  998.377  100.000    0.000    25.    25.  0.57141  100.000
+   31     300.00 997.2500  998.327  100.000    0.000    25.    25.  0.57141  100.000
+   32     310.00 997.2000  998.277  100.000    0.000    25.    25.  0.57141  100.000
+   33     320.00 997.1500  998.227  100.000    0.000    25.    25.  0.57141  100.000
+   34     330.00 997.1000  998.177  100.000    0.000    25.    25.  0.57141  100.000
+   35     340.00 997.0500  998.127  100.000    0.000    25.    25.  0.57141  100.000
+   36     350.00 997.0000  998.077  100.000    0.000    25.    25.  0.57141  100.000
+   37     360.00 996.9500  998.027  100.000    0.000    25.    25.  0.57141  100.000
+   38     370.00 996.9000  997.977  100.000    0.000    25.    25.  0.57141  100.000
+   39     380.00 996.8500  997.927  100.000    0.000    25.    25.  0.57141  100.000
+   40     390.00 996.8000  997.877  100.000    0.000    25.    25.  0.57142  100.000
+   41     400.00 996.7500  997.827  100.000    0.000    25.    25.  0.57142  100.000
+   42     410.00 996.7000  997.777  100.000    0.000    25.    25.  0.57142  100.000
+   43     420.00 996.6500  997.727  100.000    0.000    25.    25.  0.57142  100.000
+   44     430.00 996.6000  997.677  100.000    0.000    25.    25.  0.57142  100.000
+   45     440.00 996.5500  997.627  100.000    0.000    25.    25.  0.57142  100.000
+   46     450.00 996.5000  997.577  100.000    0.000    25.    25.  0.57142  100.000
+   47     460.00 996.4500  997.527  100.000    0.000    25.    25.  0.57142  100.000
+   48     470.00 996.4000  997.477  100.000    0.000    25.    25.  0.57142  100.000
+   49     480.00 996.3500  997.427  100.000    0.000    25.    25.  0.57142  100.000
+   50     490.00 996.3000  997.377  100.000    0.000    25.    25.  0.57142  100.000
+   51     500.00 996.2500  997.327  100.000    0.000    25.    25.  0.57143  100.000
+   52     510.00 996.2000  997.277  100.000    0.000    25.    25.  0.57143  100.000
+   53     520.00 996.1500  997.227  100.000    0.000    25.    25.  0.57143  100.000
+   54     530.00 996.1000  997.177  100.000    0.000    25.    25.  0.57143  100.000
+   55     540.00 996.0500  997.127  100.000    0.000    25.    25.  0.57144  100.000
+   56     550.00 996.0000  997.077  100.000    0.000    25.    25.  0.57145  100.000
+   57     560.00 995.9500  997.027  100.000    0.000    25.    25.  0.57145  100.000
+   58     570.00 995.9000  996.977  100.000    0.000    25.    25.  0.57146  100.000
+   59     580.00 995.8500  996.927  100.000    0.000    25.    25.  0.57147  100.000
+   60     590.00 995.8000  996.877  100.000    0.000    25.    25.  0.57149  100.000
+   61     600.00 995.7500  996.827  100.000    0.000    25.    25.  0.57151  100.000
+   62     610.00 995.7000  996.777  100.000    0.000    25.    25.  0.57153  100.000
+   63     620.00 995.6500  996.727  100.000    0.000    25.    25.  0.57156  100.000
+   64     630.00 995.6000  996.677  100.000    0.000    25.    25.  0.57159  100.000
+   65     640.00 995.5500  996.627  100.000    0.000    25.    25.  0.57164  100.000
+   66     650.00 995.5000  996.577  100.000    0.000    25.    25.  0.57169  100.000
+   67     660.00 995.4500  996.526  100.000    0.000    25.    25.  0.57177  100.000
+   68     670.00 995.4000  996.476  100.000    0.000    25.    25.  0.57185  100.000
+   69     680.00 995.3500  996.426  100.000    0.000    25.    25.  0.57197  100.000
+   70     690.00 995.3000  996.376  100.000    0.000    25.    25.  0.57211  100.000
+   71     700.00 995.2500  996.326  100.000    0.000    25.    25.  0.57229  100.000
+   72     710.00 995.2000  996.275  100.000    0.000    25.    25.  0.57251  100.000
+   73     720.00 995.1500  996.225  100.000    0.000    25.    25.  0.57280  100.000
+   74     730.00 995.1000  996.175  100.000    0.000    25.    25.  0.57316  100.000
+   75     740.00 995.0500  996.124  100.000    0.000    25.    25.  0.57362  100.000
+   76     750.00 995.0000  996.073  100.000    0.000    25.    25.  0.57419  100.000
+   77     760.00 994.9500  996.022  100.000    0.000    25.    25.  0.57493  100.000
+   78     770.00 994.9000  995.971  100.000    0.000    25.    25.  0.57586  100.000
+   79     780.00 994.8500  995.920  100.000    0.000    25.    25.  0.57705  100.000
+   80     790.00 994.8000  995.868  100.000    0.000    25.    25.  0.57858  100.000
+   81     800.00 994.7500  995.816  100.000    0.000    25.    25.  0.58053  100.000
+   82     810.00 994.7000  995.762  100.000    0.000    25.    25.  0.58306  100.000
+   83     820.00 994.6500  995.709  100.000    0.000    25.    25.  0.58635  100.000
+   84     830.00 994.6000  995.653  100.000    0.000    25.    25.  0.59067  100.000
+   85     840.00 994.5500  995.597  100.000    0.000    25.    25.  0.59644  100.000
+   86     850.00 994.5000  995.537  100.000    0.000    25.    25.  0.60426  100.000
+   87     860.00 994.4500  995.475  100.000    0.000    25.    25.  0.61518  100.000
+   88     870.00 994.4000  995.408  100.000    0.000    25.    25.  0.63108  100.000
+   89     880.00 994.3500  995.332  100.000    0.000    25.    25.  0.65595  100.000
+   90     890.00 994.3000  995.240  100.000    0.000    25.    25.  0.70089  100.000
+   91     900.00 994.2500  994.991  100.000    0.000    25.    25.  1.00055  100.000
+
+
+ BILAN VOLUMIQUE DU BIEF :
+------------------------  
+ VOLUME DANS LE LIT ACTIF   =       45770. M3
+ VOLUME STOCKE              =           0. M3
+ VOLUME TOTAL               =       45770. M3
+
