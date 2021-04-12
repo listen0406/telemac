@@ -1,9 +1,11 @@
 Subroutine calcul_pente_energie (  &
-        Vit             ,  & ! Vitesse moyenne
-        Zsurf           ,  & ! Cote surface libre
-        Y               ,  & ! Abscisse longitudinale
-        NbProfil        ,  & ! Nombre de profils
-        penteJ          & ! pente de la ligne d'energie
+        Vit                ,  & ! Vitesse moyenne
+        Zsurf              ,  & ! Cote surface libre
+        Y                  ,  & ! Abscisse longitudinale
+        NbProfil           ,  & ! Nombre de profils
+        penteJ             ,  & ! pente de la ligne d'energie
+        round_slope_option ,  & ! option arrondi pente
+        round_precision       & ! precision option arrondi pente
                                   )
 
 !*************************************************************************
@@ -32,8 +34,12 @@ Subroutine calcul_pente_energie (  &
 
 ! Variables d'entree
   real(DOUBLE), dimension(:), intent(in)   :: Vit, Zsurf, Y
-  integer     ,                      intent(in)   :: NbProfil
+  integer     ,               intent(in)   :: NbProfil
   real(DOUBLE), dimension(:), intent(out)  :: penteJ
+
+  logical     ,               intent(in)   :: round_slope_option
+  integer     ,               intent(in)   :: round_precision
+
 
 ! Variables locales
   integer :: i, j, k
@@ -74,6 +80,12 @@ Subroutine calcul_pente_energie (  &
   do i = 1, NbProfil - 1
 
     penteJ(i) = -(charge(i) - charge(i+1)) / (Y(i) - Y(i+1))
+
+    if (round_slope_option) then
+      WRITE(*,*) penteJ(i) * 10 ** (round_precision), ANINT(penteJ(i) * 10 ** (round_precision))
+      penteJ(i) = ANINT(penteJ(i) * 10 ** (round_precision)) &
+                                  / 10 ** (round_precision)
+    endif
 
   enddo
 

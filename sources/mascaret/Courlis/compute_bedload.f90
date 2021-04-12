@@ -266,7 +266,14 @@ use M_CALCUL_PENTE_ENERGIE_I
 
 ! Calcul charge hydraulique
   if(bedload_transport_law == 2) Then
-    call calcul_pente_energie(Vit1, Zsurf1, Yj, NbProfil, penteJ)
+    call calcul_pente_energie(Vit1               , &
+                              Zsurf1             , &
+                              Yj                 , &
+                              NbProfil           , &
+                              penteJ             , &
+                              round_slope_option , &
+                              round_precision)
+
   endif
 
 

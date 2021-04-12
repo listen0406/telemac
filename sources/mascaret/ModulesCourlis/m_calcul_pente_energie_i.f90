@@ -3,12 +3,14 @@ Module M_calcul_pente_energie_I
 Interface
 
 Subroutine calcul_pente_energie (  &
-        Vit             ,  & ! Vitesse moyenne
-        Zsurf           ,  & ! Cote surface libre
-        Y               ,  & ! Abscisse longitudinale
-        NbProfil        ,  & ! Nombre de profils
-        penteJ          & ! pente de la ligne d'energie
-                                  )
+        Vit                ,  & ! Vitesse moyenne
+        Zsurf              ,  & ! Cote surface libre
+        Y                  ,  & ! Abscisse longitudinale
+        NbProfil           ,  & ! Nombre de profils
+        penteJ             ,  & ! pente de la ligne d'energie
+        round_slope_option ,  & ! option arrondi pente
+        round_precision       & ! precision option arrondi pente
+                                )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           M. Secher
@@ -38,6 +40,9 @@ Subroutine calcul_pente_energie (  &
   real(DOUBLE), dimension(:), intent(in)   :: Vit, Zsurf, Y
   integer     ,               intent(in)   :: NbProfil
   real(DOUBLE), dimension(:), intent(out)  :: penteJ
+
+  logical     ,               intent(in)   :: round_slope_option
+  integer     ,               intent(in)   :: round_precision
 
 End subroutine calcul_pente_energie
 
