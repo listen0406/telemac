@@ -82,7 +82,6 @@ Subroutine calcul_pente_energie (  &
     penteJ(i) = -(charge(i) - charge(i+1)) / (Y(i) - Y(i+1))
 
     if (round_slope_option) then
-      WRITE(*,*) penteJ(i) * 10 ** (round_precision), ANINT(penteJ(i) * 10 ** (round_precision))
       penteJ(i) = ANINT(penteJ(i) * 10 ** (round_precision)) &
                                   / 10 ** (round_precision)
     endif
