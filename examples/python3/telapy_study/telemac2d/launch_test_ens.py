@@ -50,7 +50,7 @@ os.chdir(workdir)
 
 filename = os.path.join(os.path.expandvars('$HOMETEL'),
                         'examples', 'python3', 'telapy_study', 'telemac2d',
-                        'test_ens.py')
+                        'test_unperturbed_run_GIN1981.py')
 mpicmd = mpirun_cmd()
 
 try:
