@@ -22,6 +22,7 @@ Module M_MY_GLOBAL_VAR_SED
   real(DOUBLE) :: equilibrium_slope                ! valeur de la pente d'equilibre pour l'option cl amont avec formule
   logical      :: equilibrium_slope_option         ! option cl amont calcule avec la formule de transport et une pente
 
+  logical      :: strickler_slope_option           ! option Strickler pente energie
   logical      :: round_slope_option               ! option arrondi pente energie
   integer      :: round_precision
 

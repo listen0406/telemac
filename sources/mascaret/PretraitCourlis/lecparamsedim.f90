@@ -262,6 +262,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     equilibrium_slope_option = MOTLOG(ADRESS(3,677))
     equilibrium_slope = MOTREA(ADRESS(2,678))
 
+    strickler_slope_option = MOTLOG(ADRESS(3,663))
     round_slope_option = MOTLOG(ADRESS(3,679))
     round_precision = MOTINT(ADRESS(1,680))
 

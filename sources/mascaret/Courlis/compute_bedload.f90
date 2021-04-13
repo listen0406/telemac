@@ -266,13 +266,17 @@ use M_CALCUL_PENTE_ENERGIE_I
 
 ! Calcul charge hydraulique
   if(bedload_transport_law == 2) Then
-    call calcul_pente_energie(Vit1               , &
-                              Zsurf1             , &
-                              Yj                 , &
-                              NbProfil           , &
-                              penteJ             , &
-                              round_slope_option , &
-                              round_precision)
+    call calcul_pente_energie(Vit1                   , &
+                              Zsurf1                 , &
+                              Yj                     , &
+                              NbProfil               , &
+                              penteJ                 , &
+                              round_slope_option     , &
+                              round_precision        , &
+                              strickler_slope_option , &
+                              CoucheSed(1)%Kt        , &
+                              Sm1                    , &
+                              Pm1                    )
 
   endif
 
@@ -504,8 +508,23 @@ use M_CALCUL_PENTE_ENERGIE_I
   Endif
 
   if (debug_bedload) then
-    WRITE(*,*) "Debit solide amont", Qsed(1)
-    WRITE(*,*)
+     if (debug_bedload) then
+        Write(*,*) "dm", dm
+        Write(*,*) "d84", d84
+        Write(*,*) "d50", d50
+        Write(*,*) "d16", d16
+        Write(*,*) "Kt", Kt
+        Write(*,*) "kp", kp
+        Write(*,*) "pente_quilibre", equilibrium_slope
+        Write(*,*) "nu", nu
+        Write(*,*) "Rho", Rho
+        Write(*,*) "RhoS", RhoS
+        Write(*,*) "dxj(1)", dxj(1)
+        Write(*,*) "Q(1)", Q(1)
+        Write(*,*) "porosite", porosite
+     endif
+     WRITE(*,*) "Debit solide amont", Qsed(1)
+     WRITE(*,*)
   endif
 
   Qsed(NbProfil+2) = Qsed(NbProfil+1)
@@ -549,71 +568,50 @@ use M_CALCUL_PENTE_ENERGIE_I
     if (abs(dAz(i)) < 1.E-10) then
       HDepo = w0
     else
-    !Gestion de la porosite
-      HDepo = dAz(i) ! * Rhos / CoucheSed(1)%Cfond ! * dxj(i) ! Volume de sediments transportesa
+      HDepo = dAz(i) * dxj(i)
     endif
 
-    Vsed(i) = HDepo
+    Vsed(i) = dAz(i)
 
     NPt = ProfilCourlis(i)%NbPoint
     Zsl = Zsurf1(i)
 
-    If (HDepo > 0.D0) then  ! Cas Depot
-      Tiro = CSURM1( HDepo, Profil(i)%Pas, ProfilPlan%S1(i,:), Erreur1 )
+    !Deposit Case
+    If (dAz(i) > 0.D0) then
+    !Height of sediment deposit calculate with planim curve of wet section
+    !Deposit mode : flat deposit
+      Tiro = CSURM1( dAz(i), Profil(i)%Pas, ProfilPlan%S1(i,:), Erreur1 )
 
       If (Tiro < 0.D0)  Then
         Tiro    = 0.D0
         Vsed(i) = 0.D0
       Endif
 
-      HDepo = HDepo * dxj(i)
-
       Do j = 1, NPt
-        Z2 = ProfilCourlis(i)%ZRef(1)+Tiro
+        Z2 = ProfilCourlis(i)%ZRef(1) + Tiro
 
+        !flat deposit (only profile points below deposit height are modified)
         if (ProfilCourlis(i)%Z(1,j)<Z2) then
           ProfilCourlis(i)%Z(1,j) = Z2
-          ProfilCourlis(i)%Z(2,j) = Z2
         endif
 
         minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-        minZb2 = min(ProfilCourlis(i)%Z(2,j),minZb2)
 
       Enddo
 
       DeltaH(1,i) = HDepo
       Hsed(i) = Tiro
 
-    Else If (HDepo < 0.D0) then ! Cas Erosion
+    ! Erosion Case
+    Else If (dAz(i) < 0.D0) then
       SedWidth = 0.D0
+      ! First check is there is available sediment
       Do j = LimiteDepotG(i), LimiteDepotD(i)
+        !sediment vertical thickness at the profile point (lateral profile discretization)
         LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                          ProfilCourlis(i)%Z(NbCouche+1,j))
 
-        If (j == 1) Then
-          NodeWidth  = Abs((ProfilCourlis(i)%X(2) - &
-                            ProfilCourlis(i)%X(1)) / W2)
-        Else If (j == NPt) Then
-          NodeWidth  = Abs((ProfilCourlis(i)%X(NPt) - &
-                            ProfilCourlis(i)%X(NPt-1)) / W2)
-        Else
-          NodeWidth  = Abs((ProfilCourlis(i)%X(j+1) - &
-                            ProfilCourlis(i)%X(j-1)) / W2)
-        Endif
-        If(LayerThick > EPS5)Then
-          SedWidth = SedWidth + NodeWidth
-        Endif
-      Enddo
-      !MS2019 ajout en cas d'absence de sediment
-      IF (SedWidth .GT. 0) THEN
-        HErosPot = - HDepo / SedWidth
-      ELSE
-        HErosPot = 0
-      ENDIF
-
-
-      Do j = LimiteDepotG(i), LimiteDepotD(i)
-
+        !geometrical width around one profile point (lateral profile discretization)
         If (j == 1) Then
           NodeWidth  = (ProfilCourlis(i)%X(2) - &
                         ProfilCourlis(i)%X(1)) / W2
@@ -625,40 +623,69 @@ use M_CALCUL_PENTE_ENERGIE_I
                         ProfilCourlis(i)%X(j-1)) / W2
         Endif
 
+        !for check of available sediment and to calculate ratio between
+        If(LayerThick > EPS5)Then
+          SedWidth = SedWidth + NodeWidth
+        Endif
+      Enddo
+      !If there is no sediment HErosPot is null
+      IF (SedWidth .GT. 0) THEN
+        HErosPot = - dAz(i) / SedWidth
+      ELSE
+        HErosPot = 0
+      ENDIF
+
+
+      Do j = LimiteDepotG(i), LimiteDepotD(i)
+
+        !geometrical width around one profile point (lateral profile discretization)
+        If (j == 1) Then
+          NodeWidth  = (ProfilCourlis(i)%X(2) - &
+                        ProfilCourlis(i)%X(1)) / W2
+        Else If (j == NPt) Then
+          NodeWidth  = (ProfilCourlis(i)%X(NPt) - &
+                        ProfilCourlis(i)%X(NPt-1)) / W2
+        Else
+          NodeWidth  = (ProfilCourlis(i)%X(j+1) - &
+                        ProfilCourlis(i)%X(j-1)) / W2
+        Endif
+        !transform erosion height into surface
         EroPot = HErosPot * NodeWidth
+
+        !surface available of sediment
         LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                          ProfilCourlis(i)%Z(NbCouche+1,j))
         VolAvail = LayerThick * NodeWidth
 
-        If (EroPot > VolAvail)  EroPot = VolAvail ! Erosion limited by layer thickness
+        !If there is not enough sediment on the profile point, the erosion is limited
+        !by the sediment available
+        If (EroPot > VolAvail)  EroPot = VolAvail
+        !TODO: check HEros equal thickness of the layer
 
+        !Actual height of erosion (taking account of available sediment)
         HEros = EroPot / NodeWidth
 
         if (ProfilCourlis(i)%Z(1,j)<Zsl) then
           ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) - HEros
-          ProfilCourlis(i)%Z(2,j) = ProfilCourlis(i)%Z(2,j) - HEros
         endif
 
         minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-        minZb2 = min(ProfilCourlis(i)%Z(2,j),minZb2)
-
 
       Enddo
 
-      HDepo = HDepo * dxj(i)
-      DeltaH(1,i) = HDepo
-      Hsed(i) = HDepo
+      !Erosion height regarding surface width
+      DeltaH(1,i) = dAz(i) * dxj(i)
+      !Actual erosion height
+      Hsed(i) = HEros
 
     Else
 
       minZb1 = ProfilCourlis(i)%Zref(1)
-      minZb2 = ProfilCourlis(i)%Zref(2)
       Hsed(i) = 0.0D0
 
     Endif
 
     ProfilCourlis(i)%Zref(1) = minZb1
-    ProfilCourlis(i)%Zref(2) = minZb2
 
   Enddo
 

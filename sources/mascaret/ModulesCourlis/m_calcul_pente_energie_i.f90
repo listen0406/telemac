@@ -3,14 +3,18 @@ Module M_calcul_pente_energie_I
 Interface
 
 Subroutine calcul_pente_energie (  &
-        Vit                ,  & ! Vitesse moyenne
-        Zsurf              ,  & ! Cote surface libre
-        Y                  ,  & ! Abscisse longitudinale
-        NbProfil           ,  & ! Nombre de profils
-        penteJ             ,  & ! pente de la ligne d'energie
-        round_slope_option ,  & ! option arrondi pente
-        round_precision       & ! precision option arrondi pente
-                                )
+        Vit                      ,  & ! Vitesse moyenne
+        Zsurf                    ,  & ! Cote surface libre
+        Y                        ,  & ! Abscisse longitudinale
+        NbProfil                 ,  & ! Nombre de profils
+        penteJ                   ,  & ! pente de la ligne d'energie
+        round_slope_option       ,  & ! option arrondi pente
+        round_precision          ,  & ! precision option arrondi pente
+        strickler_slope_option   ,  & ! option to choose Strickler method
+        Ks                       ,  & ! Strickler
+        Sm                       ,  & ! Surface mouillee
+        Pm                          & ! Rayon hydraulique
+                                  )
 
 !*************************************************************************
 !  PROGICIEL : COURLIS           M. Secher
@@ -42,7 +46,12 @@ Subroutine calcul_pente_energie (  &
   real(DOUBLE), dimension(:), intent(out)  :: penteJ
 
   logical     ,               intent(in)   :: round_slope_option
+  logical     ,               intent(in)   :: strickler_slope_option
   integer     ,               intent(in)   :: round_precision
+
+  real(DOUBLE),               intent(in)   :: Ks
+  real(DOUBLE), dimension(:), intent(in)   :: Sm, Pm
+
 
 End subroutine calcul_pente_energie
 
