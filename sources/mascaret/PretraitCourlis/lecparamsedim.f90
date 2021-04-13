@@ -319,7 +319,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       WRITE(*,"(A)")" bedload transport law is Lefort 2014 "
     ELSEIF (bedload_transport_law .EQ. 3) then
       WRITE(*,*)
-      WRITE(*,"(A)")" bedload transport law is Recking 2011 "
+      WRITE(*,"(A)")" bedload transport law is Recking 2013 "
     ENDIF
 
     !coefficient de diffusion

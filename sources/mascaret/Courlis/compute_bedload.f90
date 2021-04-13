@@ -265,7 +265,8 @@ use M_CALCUL_PENTE_ENERGIE_I
   Enddo
 
 ! Calcul charge hydraulique
-  if(bedload_transport_law == 2) Then
+  if(bedload_transport_law == 2 .OR. &
+     bedload_transport_law == 3) Then
     call calcul_pente_energie(Vit1                   , &
                               Zsurf1                 , &
                               Yj                     , &
@@ -467,6 +468,37 @@ use M_CALCUL_PENTE_ENERGIE_I
         Write(*,*)
       endif
 
+    else if (bedload_transport_law == 3) then
+      if (debug_bedload) then
+        Write(*,*) "Profil n°", i
+        Write(*,*)
+        Write(*,*) "dm", dm
+        Write(*,*) "d84", d84
+        Write(*,*) "d50", d50
+        Write(*,*) "penteJ(i)", penteJ(i)
+        Write(*,*) "Rho", Rho
+        Write(*,*) "RhoS", RhoS
+        Write(*,*) "dxj(i)", dxj(i)
+        Write(*,*) "Q(i)", Q(i)
+        Write(*,*) "porosite", porosite
+     endif
+
+      call bedload_recking_2013(dm           , &
+                                d84          , &
+                                d50          , &
+                                penteJ(i)    , &
+                                Rho          , &
+                                RhoS         , &
+                                dxj(i)       , &
+                                Q(i)         , &
+                                Qsed(i+1)    , &
+                                porosite     )
+
+      if (debug_bedload) then
+        Write(*,*) "Qsed(i+1)", Qsed(i+1)
+        Write(*,*)
+      endif
+
     endif
 
     Deallocate ( Couche )
@@ -480,6 +512,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   ! Conditions limites
   !-------------------
   If (equilibrium_slope_option) then
+    If (bedload_transport_law == 2) then
       call bedload_lefort_2014(dm                 , &
                                d84                , &
                                d50                , &
@@ -495,7 +528,22 @@ use M_CALCUL_PENTE_ENERGIE_I
                                Qsed(1)            , &
                                porosite           , &
                                qstar_option       , &
-                               .false.)
+                               .false.            )
+
+    Else if (bedload_transport_law == 3) then
+
+      call bedload_recking_2013(dm                 , &
+                                d84                , &
+                                d50                , &
+                                equilibrium_slope  , &
+                                Rho                , &
+                                RhoS               , &
+                                dxj(1)             , &
+                                Q(1)               , &
+                                Qsed(1)            , &
+                                porosite           )
+
+    Endif
 
   Else
 

@@ -45,12 +45,17 @@ Subroutine bedload_lefort_2014 (  &
   real(DOUBLE), intent(in)  :: dm, d84, d50, d16, Ks, Kr
   real(DOUBLE), intent(in)  :: penteJ, nu, Rho, RhoS, width_inv, Q
   real(DOUBLE), intent(in)  :: porosite
-  real(DOUBLE)              :: S, dm_star, cd, Q0, n, cor
-  real(DOUBLE)              :: q_star, MM, z, F, m, KsOverKr
   real(DOUBLE), intent(out) :: Qsed
 
   logical     , intent(in)  :: qstar_option
   logical     , intent(in)  :: debug_bedload
+
+! Variables locales
+  real(DOUBLE)              :: S, dm_star, cd, Q0, n, cor
+  real(DOUBLE)              :: q_star, MM, z, F, m, KsOverKr
+
+  !densite
+  S = RhoS / Rho
 
   If (penteJ > 0.D0) Then
 
@@ -65,8 +70,6 @@ Subroutine bedload_lefort_2014 (  &
     Else
       KsOverKr = Ks / Kr
     Endif
-
-    S = RhoS / Rho
 
     dm_star = dm * (Gpes * (S - 1) / nu**2)**W13
 
