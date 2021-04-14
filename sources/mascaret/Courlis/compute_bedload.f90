@@ -608,6 +608,9 @@ use M_CALCUL_PENTE_ENERGIE_I
 
   Endif
 
+  !sortie dans listingcourlis (provisoire)
+  QVase(1) = Qsed(1)
+
   if (debug_bedload) then
      if (debug_bedload) then
         Write(*,*) "dm", dm
@@ -794,10 +797,10 @@ use M_CALCUL_PENTE_ENERGIE_I
 ! -------------------------
   Do i = 1, NbProfil
     Do k = 1, NbCouche
-      QSable(i) = Qsed(i+1)*1.E6
+      QSable(i) = Qsed(i+1)
     Enddo
     If (NbApport /= 0) Then
-      QSable(i) = Qsed(i+1)*1.E6
+      QSable(i) = Qsed(i+1)
     Endif
   Enddo
 
