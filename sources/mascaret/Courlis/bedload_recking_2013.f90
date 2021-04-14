@@ -45,7 +45,7 @@ Subroutine bedload_recking_2013 (  &
 ! Variables locales
   real(DOUBLE)              :: TauM_star, q_star, p, Tau84_star, S, phi
 
-  !densite
+  !relative density
   S = RhoS / Rho
 
   if (dm .GT. 0.002) Then

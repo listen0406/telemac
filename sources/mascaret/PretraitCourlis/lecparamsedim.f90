@@ -320,7 +320,14 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ELSEIF (bedload_transport_law .EQ. 3) then
       WRITE(*,*)
       WRITE(*,"(A)")" bedload transport law is Recking 2013 "
+    ELSEIF (bedload_transport_law .EQ. 4) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" bedload transport law is Recking 2015 "
     ENDIF
+
+    recking_morpho = MOTINT(ADRESS(1,681))
+    recking_q_star_option = MOTLOG(ADRESS(3,682))
+
 
     !coefficient de diffusion
     !------------------------

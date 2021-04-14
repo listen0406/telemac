@@ -266,7 +266,8 @@ use M_CALCUL_PENTE_ENERGIE_I
 
 ! Calcul charge hydraulique
   if(bedload_transport_law == 2 .OR. &
-     bedload_transport_law == 3) Then
+     bedload_transport_law == 3 .OR. &
+     bedload_transport_law == 4 ) Then
     call calcul_pente_energie(Vit1                   , &
                               Zsurf1                 , &
                               Yj                     , &
@@ -499,6 +500,42 @@ use M_CALCUL_PENTE_ENERGIE_I
         Write(*,*)
       endif
 
+    else if (bedload_transport_law == 4) then
+      if (debug_bedload) then
+        Write(*,*) "Profil n°", i
+        Write(*,*)
+        Write(*,*) "dm", dm
+        Write(*,*) "d84", d84
+        Write(*,*) "d50", d50
+        Write(*,*) "penteJ(i)", penteJ(i)
+        Write(*,*) "Rho", Rho
+        Write(*,*) "RhoS", RhoS
+        Write(*,*) "dxj(i)", dxj(i)
+        Write(*,*) "Q(i)", Q(i)
+        Write(*,*) "porosite", porosite
+     endif
+
+      call bedload_recking_2015(dm                    , &
+                                d84                   , &
+                                d50                   , &
+                                penteJ(i)             , &
+                                Rho                   , &
+                                RhoS                  , &
+                                dxj(i)                , &
+                                Q(i)                  , &
+                                Qsed(i+1)             , &
+                                porosite              , &
+                                recking_morpho        , &
+                                recking_q_star_option , &
+                                Sm1(i)                , &
+                                Pm1(i)                )
+
+      if (debug_bedload) then
+        Write(*,*) "Qsed(i+1)", Qsed(i+1)
+        Write(*,*)
+      endif
+
+
     endif
 
     Deallocate ( Couche )
@@ -543,6 +580,22 @@ use M_CALCUL_PENTE_ENERGIE_I
                                 Qsed(1)            , &
                                 porosite           )
 
+    Else if (bedload_transport_law == 4) then
+
+      call bedload_recking_2015(dm                    , &
+                                d84                   , &
+                                d50                   , &
+                                equilibrium_slope     , &
+                                Rho                   , &
+                                RhoS                  , &
+                                dxj(1)                , &
+                                Q(1)                  , &
+                                Qsed(1)               , &
+                                porosite              , &
+                                recking_morpho        , &
+                                recking_q_star_option , &
+                                Sm1(1)                , &
+                                Pm1(1)                )
     Endif
 
   Else
@@ -601,11 +654,11 @@ use M_CALCUL_PENTE_ENERGIE_I
   Do i = 1,NbProfil
 
     if ( (Fr(i)>1._DOUBLE).AND.(Fr(i+1)>1._DOUBLE) ) then
-      dAz(i) = - DtCourlis*(Qsed(i+2)-Qsed(i+1))/(Yi(i+1)-Yi(i))
+      dAz(i) = - DtCourlis * (Qsed(i+2) - Qsed(i+1)) / (Yi(i+1)-Yi(i))
     else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)<1._DOUBLE) ) then
-      dAz(i) = - DtCourlis*(Qsed(i+1)-Qsed(i))/(Yi(i+1)-Yi(i))
+      dAz(i) = - DtCourlis * (Qsed(i+1) - Qsed(i)) / (Yi(i+1)-Yi(i))
     else if ( (Fr(i)<1._DOUBLE).AND.(Fr(i+1)>1._DOUBLE) ) then
-      dAz(i) = - DtCourlis*0.5D0*(Qsed(i+2)-Qsed(i))/((Yi(i+1)-Yi(i)))
+      dAz(i) = - DtCourlis * 0.5D0 * (Qsed(i+2) - Qsed(i)) / (Yi(i+1)-Yi(i))
     else
       dAz(i) = w0
     endif

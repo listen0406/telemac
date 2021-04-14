@@ -54,7 +54,7 @@ Subroutine bedload_lefort_2014 (  &
   real(DOUBLE)              :: S, dm_star, cd, Q0, n, cor
   real(DOUBLE)              :: q_star, MM, z, F, m, KsOverKr
 
-  !densite
+  !relative density
   S = RhoS / Rho
 
   If (penteJ > 0.D0) Then

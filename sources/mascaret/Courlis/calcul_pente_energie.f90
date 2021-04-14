@@ -9,7 +9,7 @@ Subroutine calcul_pente_energie (  &
         strickler_slope_option   ,  & ! option to choose Strickler method
         Ks                       ,  & ! Strickler
         Sm                       ,  & ! Surface mouillee
-        Pm                          & ! Rayon hydraulique
+        Pm                          & ! Perimetre mouillee
                                   )
 
 !*************************************************************************
@@ -40,6 +40,7 @@ Subroutine calcul_pente_energie (  &
   real(DOUBLE), dimension(:), intent(in)   :: Vit, Zsurf, Y
   integer     ,               intent(in)   :: NbProfil
   real(DOUBLE), dimension(:), intent(out)  :: penteJ
+  real(DOUBLE), dimension(:), intent(in)   :: Sm, Pm
 
   logical     ,               intent(in)   :: round_slope_option
   logical     ,               intent(in)   :: strickler_slope_option
@@ -47,13 +48,12 @@ Subroutine calcul_pente_energie (  &
 
 
   real(DOUBLE),               intent(in)   :: Ks
-  real(DOUBLE)                             :: Rh, Q
-  real(DOUBLE), dimension(:), intent(in)   :: Sm, Pm
 
 ! Variables locales
   integer :: i, j, k
   real(DOUBLE) :: Pente, OrdAbs
   real(DOUBLE), dimension(:), allocatable :: charge
+  real(DOUBLE)                            :: Rh, Q
 
   if (strickler_slope_option) then
 

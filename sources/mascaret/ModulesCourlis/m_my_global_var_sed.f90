@@ -19,6 +19,9 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: qstar_option                     ! option for Lefort2014 (Ks over Krwith qstar or not)
   integer      :: bedload_transport_law            ! bedload transport law
 
+  integer      :: recking_morpho                   ! option for type of morphology river (1 for pool-riffle, 2 for others)
+  logical      :: recking_q_star_option            ! option to use expression of Tau with Q (True) or with Rh (false)
+
   real(DOUBLE) :: equilibrium_slope                ! valeur de la pente d'equilibre pour l'option cl amont avec formule
   logical      :: equilibrium_slope_option         ! option cl amont calcule avec la formule de transport et une pente
 
