@@ -24,6 +24,7 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 
 from telapy.api.t2d import Telemac2d
+from telapy.tools.driven_utils import shell_cmd
 from telapy.tools.ensemble_utils import EnsFields, EnsObs
 from execution.telemac_cas import TelemacCas
 from data_manip.extraction.telemac_file import TelemacFile
@@ -55,6 +56,10 @@ class Telemac2DStudy(object):
                              [default 'T2DCAS' in current directory]
         - 'mpi procs'      : number of processors for each telemac instance
                              [default the number of physical cores of a computing node]
+        - 'mpi align'      : optimal mpi placement alignment (use hwloc wording machine, numa, socket, L3Cache
+                             [default machine]
+        - 'mpi adjust'     : toggle on or off the automatic adjustment of the number of MPI processes
+                             [default True, the number of processes is adjusted]
         - 'res file'       : name of the members selafin result file (only the basename is relevant)
                              [default 't2d_study.slf']
         - 'user procedure' : python procedure applied to a t2d instance before every timestep
@@ -84,6 +89,8 @@ class Telemac2DStudy(object):
         # Default settings
         self.t2d_casf = 'T2DCAS'
         self.t2d_proc = 0
+        self.mpi_adjust = True
+        self.mpi_align = 'machine'
         self.t2d_resf = 't2d_study.slf'
         self.t2d_tune = None
         self.t2d_user = None
@@ -102,6 +109,10 @@ class Telemac2DStudy(object):
                             "EXECUTION STOPS.\n".format(self.t2d_casf))
         if 'mpi procs' in settings_dict:
             self.t2d_proc = settings_dict['mpi procs']
+        if 'mpi adjust' in settings_dict:
+            self.mpi_adjust = settings_dict['mpi adjust']
+        if 'mpi align' in settings_dict:
+            self.mpi_align = settings_dict['mpi align']
         if 'res file' in settings_dict:
             self.t2d_resf = os.path.basename(settings_dict['res file'])
         if 'user procedure' in settings_dict:
@@ -174,34 +185,57 @@ class Telemac2DStudy(object):
         # Detect the configuration of the computational nodes
         # recruted in the overall communicator (no need of storage)
         # Prefix n as in node
-        ncomm = self.wcomm.Split_type(MPI.COMM_TYPE_SHARED)
-        nsize = ncomm.Get_size()
         self.nname = MPI.Get_processor_name()  # Stored for debug logs
+        ncomm = self.wcomm.Split_type(MPI.COMM_TYPE_SHARED)
+        nodesize = ncomm.Get_size()
 
         # Processes per t2d_instance (defaulting to a full node)
-        ncsize = nsize
+        ncsize = nodesize
         if self.t2d_proc > 0:
             ncsize = self.t2d_proc
 
-        # Match the node architecture and the user requirements
-        if ncsize > self.wsize:
-            if self.wmast:
-                self.logger.info(' Lowering nr of t2d processes to nr of cores')
-            ncsize = self.wsize
-        self.t2d_size = ncsize
-        if ncsize > nsize and ncsize % nsize != 0:
-            if self.wmast:
-                self.logger.info(' Rounding nr of t2d processes to a multiple of the nr of cores')
-            self.t2d_size = ncsize // nsize * nsize
-        if ncsize < nsize and nsize % ncsize != 0:
-            if self.wmast:
-                self.logger.info(' Rounding nr of t2d processes to a factor of the nr of cores')
-            for self.t2d_size in range(ncsize, 1, -1):
-                if nsize % self.t2d_size == 0:
-                    break
+        if self.mpi_adjust:
+            # Detect the number of physical cores per placement alignment.
+            # Default to node in case of error
+            nsize = -1
+            try:
+                cmd = '/data/softs/perf/hwloc/2.0.1/bin/hwloc-calc '+self.mpi_align.strip()+':0 --number-of core'
+                cpl, err = shell_cmd(cmd)
+                if err == 0:
+                    nsize = int(cpl)
+            except:
+                nsize = -1
+            if nsize == -1:
+                nsize = nodesize
+            # Match the node architecture and the user requirements
+            if ncsize > self.wsize:
+                if self.wmast:
+                    self.logger.info(' Lowering nr of t2d processes to nr of cores')
+                ncsize = self.wsize
+            self.t2d_size = ncsize
+            if ncsize > nsize and ncsize % nsize != 0:
+                if self.wmast:
+                    self.logger.info(' Rounding nr of t2d processes to a multiple of the nr of cores')
+                self.t2d_size = ncsize // nsize * nsize
+            if ncsize < nsize and nsize % ncsize != 0:
+                if self.wmast:
+                    self.logger.info(' Rounding nr of t2d processes to a factor of the nr of cores')
+                for self.t2d_size in range(ncsize, 1, -1):
+                    if nsize % self.t2d_size == 0:
+                        break
+        else:
+            # Match the node architecture and the user requirements
+            if ncsize > self.wsize:
+                raise Exception('ERROR: Number of t2d processes per instance larger that total number of resources')
+            self.t2d_size = ncsize
+            
         self.par_inst = self.wsize // self.t2d_size
         if self.wmast:
-            self.logger.info(' Number of processes per node is {}'.format(nsize))
+            if self.mpi_adjust:
+                if nsize != nodesize:
+                    self.logger.info(' Number of processes per {} is {}'.format(self.mpi_align, nsize))
+                else:
+                    self.logger.info(' Number of processes per node is {}'.format(nodesize))
             self.logger.info(' Number of t2d processes per instance is {}'.format(self.t2d_size))
             self.logger.info(' Number of simultaneous t2d instances is {}'.format(self.par_inst))
 
