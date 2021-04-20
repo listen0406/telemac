@@ -203,7 +203,7 @@
         IF(SALINITY) THEN
           IF( (LEO.AND.SORLEO(24+4*NC_FRA+3))
      &         .OR.(IMP.AND.SORIMP(24+4*NC_FRA+3)) ) THEN
-            CALL OS('X=0     ', X=TEMP)
+            CALL OS('X=0     ', X=SAL)
             DO I = 1,NPOIN3
               IPLAN = (I-1) / NPOIN
               II = I - NPOIN * IPLAN
