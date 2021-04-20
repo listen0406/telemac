@@ -21,7 +21,7 @@ def main():
     }
 
     study = MascaretStudy(settings_dict, log_lvl='INFO', iprint=1,
-                          working_directory='study_test_run_gpsampler')
+                          working_directory='study_test_run_addperturb')
 
     my_name = 'debit_tonneins'
     my_bc = study.bc[my_name]
@@ -52,7 +52,7 @@ def main():
     print("\n[PLOT] You can open the file 'Bathymetry_from_script.pdf' which contains"
           " a plot of the bathymetry level at final time.")
     # Save output files and del study
-    study.save(out_name='test_run_Gpsampler')
+    study.save(out_name='test_run_addperturb')
     del study
 
 
