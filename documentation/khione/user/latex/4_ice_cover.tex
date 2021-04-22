@@ -33,13 +33,13 @@ The ice cover can be characterized by the several physical variables which are:
 To model an ice cover, one might want to predict its formation (evolution of $C_i$), 
 its evolution in thickness (evolution of $t_i$) but also its motion ($\vec{u}_i$).
 One might also want to assess its impact on hydrodynamics to properly model the hydrodynamic flows 
-underneath the ice layer as well as all other interactions the ice cover has with other tracers such as temperature (heat excahnges between ice cover and water, see section \ref{heat_exchanges_icover_and_water}) 
+underneath the ice layer as well as all other interactions the ice cover has with other tracers such as temperature (heat exchanges between ice cover and water, see section \ref{heat_exchanges_icover_and_water}) 
 and suspended frazil ice (mass exchanges between ice cover and suspended frazil ice,
  see section \ref{section:precipitation}).
 
 \
 
-In \khione two main types of ice cover are considered depending in wether it moves or is static.
+In \khione two main types of ice cover are considered depending on wether it moves or is static.
 The models that are used to describe $t_i$, $C_i$ and $\vec{u}_i$ are either conservation equations
 in the dynamic case or a mix of empirical relations and deterministic equations in the static case.
 The models are described in the following sections:
@@ -73,7 +73,7 @@ A simple dynamic ice cover model can be activated with the keyword
  \telkey{DYNAMIC ICE COVER} = YES (default = NO).
 The model consist in making the assumption that the ice cover is convected
 with the same velocity as the water column. 
-The type of model relies on two conservation equation to describe the ice cover.
+The type of model relies on two conservation equations to describe the ice cover.
 One on the surface ice fraction and the second on the ice thickness.
 This model is best suited for the early stage of ice cover formation when it is mainly formed by slush ice or grease ice.
 The governing equations for ice cover surface fraction and ice cover thickness read:
@@ -87,7 +87,7 @@ and
 \end{equation}
 in which
 \begin{itemize}
-\item $\vec{u}_i$ (m/s) is the velocity of the ice layer, supposed to be equal to the water velocity $\vec{u}$ in this model,
+\item $\vec{u}_i$ (m/s) is the velocity of the ice layer, supposed to be equal to the water velocity $\vec{u}$,
 \item $C_i$ (-) is the surface fraction of ice at the surface,
 \item $t_i$ (m) is the ice cover thickness,
 \item $\nu_i$ is the ice cover diffusivity,
@@ -131,8 +131,8 @@ The deposition/erosion source term $S_{M}^t$ reads:
     \right..
 \end{equation}
 
-The sources $S_{\phi}^c$ and $S_{\phi}^t$ are defined similarly with the addition of the assumption
-that $S_{\phi}^c$ is taken into account only if melting i.e. if $S_{\phi}<0$.
+The sources $S_{\phi}^c$ and $S_{\phi}^t$ are defined similarly, adding the assumption
+that $S_{\phi}^c$ is only taken into account if melting i.e. if $S_{\phi}<0$.
 Finally, flux limiters are introduced to prevent the source terms from leading to $C_i > 1$, $C_i < 0$ or $t_i < t_{imin}$. 
 
 
