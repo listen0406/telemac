@@ -7503,8 +7503,8 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Fixe la valeur des traceurs aux sources.
-Toutes les sources pour le premier traceur
-puis toutes les sources du deuxieme traceur, etc.
+Tous les traceurs pour la premiere source
+puis tous les traceurs pour la deuxieme source, etc.
 (cf. manuel utilisateur).
 Par exemple, s''il y a 3 traceurs (T1, T2 et T3) et 2 sources
 (S1 et S2), la syntaxe suivante est utilisee :\\
@@ -7512,8 +7512,8 @@ S1\_T1;S1\_T2;S1\_T3;S2\_T1;S2\_T2;S2\_T3\\
 10.0; 10.0; 0.0;  0.0; 10.0; 10.0'
 AIDE1 =
 'Sets the value of the tracers at the sources.
-All sources for the first tracer, then
-all sources for the second tracer, etc.
+All tracers for the first source, then
+all tracers for the second source, etc.
 (see user manual).
 For example, if there are 3 tracers (T1, T2 and T3)
 and 2 sources (S1 and S2), the following syntax is used:\\
