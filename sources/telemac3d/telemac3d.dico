@@ -5511,12 +5511,10 @@ DEFAUT1 = 1
 MNEMO = 'OPTBAN'
 CHOIX =
 '1="EQUATIONS RESOLUES PARTOUT, CORRECTION SUR LES BANCS DECOUVRANTS"';
-'2="GEL DES ELEMENTS DECOUVRANTS"';
-'3="COMME 1 MAIS AVEC POROSITE (METHODE DEFINA)"'
+'2="GEL DES ELEMENTS DECOUVRANTS"'
 CHOIX1 =
 '1="EQUATIONS SOLVED EVERYWHERE WITH CORRECTION ON TIDAL FLATS"';
-'2="DRY ELEMENTS FROZEN"';
-'3="LIKE 1 BUT WITH POROSITY (DEFINA METHOD)"'
+'2="DRY ELEMENTS FROZEN"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'INFO BANCS DECOUVRANTS';''
 RUBRIQUE1 =
@@ -5530,8 +5528,8 @@ Les choix possibles sont :
 sur les bancs decouvrants (correction du gradient de surface libre) ;
 \item 2 : gel des elements decouvrants (zones de bancs decouvrants
 sont masquees).
-Attention : la conservation de la masse peut etre alteree ;
-\item 3 : comme 1 mais avec porosite (methode defina).
+Attention : la conservation de la masse peut etre alteree.
+Ne fonctionne qu en calcul scalaire.
 \end{itemize}'
 AIDE1 =
 'Used if \telkey{TIDAL FLATS} is YES.
@@ -5540,8 +5538,8 @@ Possible choices are:
 \item 1: equations solved everywhere with correction on tidal flats
 (corrected free surface gradient),
 \item 2: dry elements are frozen (tidal flats area are masked).
-Warning: mass-conservation may be altered,
-\item 3: like 1 but with porosity (defina method).
+Warning: mass-conservation may be altered.
+Only works in serial computation.
 \end{itemize}'
 /
 NOM = 'TRAITEMENT DES HAUTEURS NEGATIVES'
