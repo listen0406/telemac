@@ -488,8 +488,8 @@ class EnKF:
             subens_size = self.ens_size
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-        in_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
-        in_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.'+file_format))
+        in_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
+        in_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
 
         return in_obs
 

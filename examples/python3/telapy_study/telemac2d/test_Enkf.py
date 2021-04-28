@@ -222,7 +222,7 @@ def enkf_window(curr_win=0):
         if master_proc:
             resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
             ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
-            ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+            ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
             if run_analysis:
                 obs.values_from(ens_obs)
 

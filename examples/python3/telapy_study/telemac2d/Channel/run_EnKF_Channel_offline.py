@@ -44,13 +44,13 @@ def main_script(curr_win):
             subens_size = min(subset_size, ens_size - first_member)
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
             if first_member == 0:
-                bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+                bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
             else:
-                bkg_ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl')))
+                bkg_ens_obs.concatenate(EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl')))
             first_member += subens_size
         ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
-        bkg_ens_obs.save(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
-        bkg_ens_obs.export(os.path.join(resdir,'bkg_ens_'+ensstr+'.geojson'))
+        bkg_ens_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
+        bkg_ens_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.geojson'))
     
     # Offline EnKF analysis
     enkf_analysis(curr_win,ens_size)
@@ -251,7 +251,7 @@ def enkf_analysis(curr_win=0,ens_size=12):
         resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
         # Load a previously computed ensemble
-        bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+        bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
 
         # Update the obs rms if prescribed and discard observations if required
         bkg_ens_obs = enkf.set_obs_err(bkg_ens_obs,obs_err)
@@ -332,7 +332,7 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     resdir = os.path.join(enkf.top_resdir,'bkg_'+assim_win.tstamp)
     ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
     # Load a previously computed ensemble
-    bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_ens_'+ensstr+'.pkl'))
+    bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
         
     # ================================================================================== #
 
