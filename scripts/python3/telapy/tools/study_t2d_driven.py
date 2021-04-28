@@ -1365,9 +1365,9 @@ class Telemac2DStudy(object):
                     # Count flood observations
                     for i in flo_id:
                         v = var.lower()
-                        if v[0] == 'H' and 'cm' in v:
+                        if v[0] == 'h' and 'cm' in v:
                             wet_threshold = 0.01*float(v[1:].replace('cm',''))
-                        elif v[0] == 'H' and 'mt' in v:
+                        elif v[0] == 'h' and 'mt' in v:
                             wet_threshold = float(v[1:].replace('mt',''))
                         else:
                             wet_threshold = 0.0

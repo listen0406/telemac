@@ -301,7 +301,7 @@ class EnKF:
             if self.random_seed == 'once':
                 set_seed(3000)
             if self.random_seed == 'any':
-                set_seed((self.assim_win.cycle)+1*3000)
+                set_seed((self.assim_win.cycle+1)*3000)
             self.seed_set = True
         return self.assim_win
 
