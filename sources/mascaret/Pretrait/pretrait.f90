@@ -22,6 +22,7 @@ subroutine  PRETRAIT                                       ( &
   OptionCasier                                             , &
   OptionCourlis, FichierMotCleCourlis, FichierDicoCourlis  , &
   OndeSubm                                                 , &
+  decentrement                                             , &
   CalculValidation, TypeValidation                         , &
   Regime, ModeleLit                                        , &
   FrottParoiVerticale, PerteChargeConfluent                , &
@@ -152,6 +153,7 @@ subroutine  PRETRAIT                                       ( &
    type(FICHIER_T), intent(inout) :: FichierDicoCourlis
    type(FICHIER_T), intent(inout) :: FichierMotCleCourlis
    logical        , intent(  out) :: OndeSubm
+   logical        , intent(  out) :: decentrement
    logical        , intent(  out) :: CalculValidation
    logical        , intent(  out) :: PerteChargeConfluent
    integer        , intent(  out) :: TypeValidation
@@ -521,6 +523,14 @@ subroutine  PRETRAIT                                       ( &
    if( OndeSubm ) then
       write(UniteListing,10050)
    endif
+
+   ! option de decentrement SARAP
+   if (Noyau == NOYAU_SARAP) then
+     pathNode = 'parametresNumeriques/decentrement'
+     line = xcasReader(unitNum, pathNode)
+     read(unit=line, fmt=*) decentrement
+   endif
+
    !
    ! Modelisation de type Boussinesq
    ! -------------------------------

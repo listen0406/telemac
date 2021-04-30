@@ -31,6 +31,7 @@ module M_PRETRAIT_I
       OptionCasier                                             , &
       OptionCourlis, FichierMotCleCourlis, FichierDicoCourlis  , &
       OndeSubm                                                 , &
+      decentrement                                             , &
       CalculValidation, TypeValidation                         , &
       Regime, ModeleLit                                        , &
       FrottParoiVerticale, PerteChargeConfluent                , &
@@ -158,6 +159,7 @@ module M_PRETRAIT_I
    type(FICHIER_T), intent(inout) :: FichierMotCleCourlis
    type(FICHIER_T), intent(inout) :: FichierDicoCourlis
    logical        , intent(  out) :: OndeSubm
+   logical        , intent(  out) :: decentrement
    logical        , intent(  out) :: CalculValidation
    logical        , intent(  out) :: PerteChargeConfluent
    integer        , intent(  out) :: TypeValidation

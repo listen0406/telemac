@@ -40,6 +40,7 @@ subroutine PERMAT ( &
      Temps        , & ! Temps
      LoiFrottement, & ! Loi de frottement
      CQMV         , & ! apport de debit dans la quantite de mvt
+     decentrement , & ! option decentrement
      Erreur         ) !/ERREUR/)
 
 ! *********************************************************************
@@ -184,6 +185,7 @@ subroutine PERMAT ( &
    integer            ,                 intent(in)    :: LoiFrottement
    integer            ,                 intent(in)    :: Nbsect
    integer             ,                intent(in)    :: CQMV
+   logical            ,                 intent(in)    :: decentrement
    type(ERREUR_T)     ,                 intent(inout) :: Erreur
    !.. Constantes ..
    !----------------
@@ -609,7 +611,11 @@ subroutine PERMAT ( &
       endif
 
       SAM   = SS1 + SS2
-      JAVAM = sign(Q(J)**2, Q(J)) / ( 0.5_DOUBLE * ( DEBAV**2 + DEBAM**2 ) )
+      if (decentrement) then
+        JAVAM = sign(Q(J)**2, Q(J)) / ( DEBAV**2 + DEBAM**2 )
+      else
+        JAVAM = sign(Q(J)**2, Q(J)) / ( 0.5_DOUBLE * ( DEBAV**2 + DEBAM**2 ) )
+      endif
       VAM2  = VAM**2
 
       !---------------------

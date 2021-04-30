@@ -205,6 +205,7 @@ program HOMERE_MASCARET
    type(FICHIER_T) :: FichierMotCleCourlis
    type(FICHIER_T) :: FichierDicoCourlis
    logical         :: OndeSubm
+   logical         :: decentrement
    logical         :: CalculValidation
    integer         :: TypeValidation
    ! Modelisation physique
@@ -651,6 +652,7 @@ program HOMERE_MASCARET
      OptionCasier                                                        , &
      OptionCourlis, FichierMotCleCourlis , FichierDicoCourlis            , &
      OndeSubm                                                            , &
+     decentrement                                                        , &
      CalculValidation, TypeValidation                                    , &
      Regime, ModeleLit                                                   , &
      FrottParoiVerticale, PerteChargeConfluent                           , &
@@ -2212,6 +2214,7 @@ program HOMERE_MASCARET
                      LoiFrottement       , & ! Type de lois de frottement utilisee
                      PerteChargeConfluent, & ! Flag de perte de charge auto aux confluents
                      CQMV                , & ! qmv debits d'apport
+                     decentrement , &
                      Erreur                & ! Erreur
                                 )
 

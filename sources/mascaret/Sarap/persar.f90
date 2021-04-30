@@ -43,6 +43,7 @@ subroutine PERSAR (   &
      LoiFrottement  , & ! Loi de frottement
      PerteChargeConfluent, & ! Perte de charge automatique aux confluents
      CQMV                , &
+     decentrement   , &
      Erreur           & !/Erreur/
      )
 
@@ -173,6 +174,7 @@ subroutine PERSAR (   &
    integer                            , intent(in)    :: LoiFrottement
    logical                            , intent(in)    :: PerteChargeConfluent
    integer                            , intent(in)    :: CQMV
+   logical                            , intent(in)    :: decentrement
    type(ERREUR_T)                     , intent(inout) :: Erreur
    !.. Constantes ..
    !----------------
@@ -362,8 +364,9 @@ subroutine PERSAR (   &
              Temps                          , &
              LoiFrottement                  , &
              CQMV                           , &
+             decentrement                   , &
              Erreur                   ) !Erreur
-                     
+
 
             if( Erreur%Numero /= 0 ) then
                return
