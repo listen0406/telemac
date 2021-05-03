@@ -85,7 +85,9 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
     return coord_index, interp_coef
 
 
-def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
+def connect_tel2tom(tel_file, tom_file,
+                    tel_bnd=None, tom_bnd=None,
+                    contour_tom=None, contour_tel=None):
     """
     connectTelTom(telFile,tomFile,contourTom,contourTel)
 
@@ -95,8 +97,9 @@ def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
     - contourTel, contourTom: i2s files with contours that should
     not be taken into account
     """
-    t2d = TelemacFile(tel_file)
-    tom = TelemacFile(tom_file)
+    print(tel_bnd, tom_bnd)
+    t2d = TelemacFile(tel_file, bnd_file=tel_bnd)
+    tom = TelemacFile(tom_file, bnd_file=tom_bnd)
 
     x_t2d = t2d.meshx
     y_t2d = t2d.meshy
@@ -114,15 +117,25 @@ def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
         mask = np.zeros(len(x_tom), dtype=np.bool)
         mask[:] = True
 
-    res_file = path.splitext(tom_file)[0]+'-tel2tom.slf'
     root, ext = path.splitext(tom_file)
+    bnd_ext = ".cli" if ext == ".slf" else ".bnd"
+
     res_file = root+'-tel2tom'+ext
+    res_bnd_file = root+'-tel2tom'+bnd_ext
+
     if path.exists(res_file):
         remove(res_file)
-    res = TelemacFile(res_file, access='w')
+    if path.exists(res_bnd_file):
+        remove(res_bnd_file)
+
+    if tel_bnd is None or tom_bnd is None:
+        res_bnd_file = None
+
+    print(res_file, res_bnd_file)
+    res = TelemacFile(res_file, bnd_file=res_bnd_file, access='w')
     connect_send_recv('TEL2TOM', mask, t2d, tom, res)
     res.close()
-    print("  - Created {}".format(res_file))
+    print("  - Created {} and {}".format(res_file, res_bnd_file))
 
     # tom2tel
     print("  ~> Building tom2tel")
@@ -134,13 +147,23 @@ def connect_tel2tom(tel_file, tom_file, contour_tom=None, contour_tel=None):
         mask[:] = True
 
     root, ext = path.splitext(tel_file)
+    bnd_ext = ".cli" if ext == ".slf" else ".bnd"
+
     res_file = root+'-tom2tel'+ext
+    res_bnd_file = root+'-tom2tel'+bnd_ext
+
     if path.exists(res_file):
         remove(res_file)
-    res = TelemacFile(res_file, access='w')
+    if path.exists(res_bnd_file):
+        remove(res_bnd_file)
+
+    if tel_bnd is None or tom_bnd is None:
+        res_bnd_file = None
+
+    res = TelemacFile(res_file, bnd_file=res_bnd_file, access='w')
     connect_send_recv('TOM2TEL', mask, tom, t2d, res)
     res.close()
-    print("  - Created {}".format(res_file))
+    print("  - Created {} and {}".format(res_file, res_bnd_file))
 
 
     t2d.close()
