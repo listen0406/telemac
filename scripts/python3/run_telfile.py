@@ -239,6 +239,11 @@ def alter_parser(subparser):
         help="scales the meshy")
 
     group.add_argument(\
+        "--orig",
+        dest="orig", type=int, default=[0, 0], nargs=2,
+        help="Origin of coordinates (X_ORIG, Y_ORIG in file)")
+
+    group.add_argument(\
             "--rotate",
             dest="rotate", type=float,
             default=None,
@@ -375,6 +380,7 @@ def main():
               toogle_endian=options.toogle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
+              orig=options.orig,
               rotate=options.rotate, rot_pt=options.rot_pt,
               center=options.center,
               proj=options.proj,

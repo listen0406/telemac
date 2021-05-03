@@ -186,6 +186,31 @@ def test_proj():
 
     alter(file_name, out_file, proj="EPSG:4326/EPSG:2154", force=True)
 
+def test_orig():
+    """
+    Test of alter orig
+    """
+    print("\n ~> Testing alter orig")
+
+
+    file_name = "r2d_gouttedo.slf"
+    out_file = "test-orig.slf"
+    x_orig = 2000
+    y_orig = 6000
+
+    alter(file_name, out_file, orig=[x_orig, y_orig], force=True)
+
+    res = TelemacFile(out_file)
+
+    if res.x_orig != x_orig:
+        raise TelemacException(\
+            "Test x_orig:\nres: *{}*\nini: *{}*".format(res.x_orig, x_orig))
+    if res.y_orig != y_orig:
+        raise TelemacException(\
+            "Test y_orig:\nres: *{}*\nini: *{}*".format(res.y_orig, y_orig))
+
+    res.close()
+
 
 def test_ll2utm():
     """
@@ -405,6 +430,7 @@ class VnvStudy(AbstractVnvStudy):
         test_modif_coord()
         test_rotate()
         test_proj()
+        test_orig()
         test_ll2utm()
         test_utm2ll()
         test_ll2sph()
