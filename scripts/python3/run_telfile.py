@@ -28,10 +28,12 @@ def tel2tom_parser(subparser):
             help="Compute weight for each node and index to interpolate from "
                  "telemac2d file to tomawac file and reverse")
     parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
-    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File", help="First file boundary file")
+    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File", required=True,
+                        help="First file boundary file")
 
     parser.add_argument("tom_file", metavar="Tomawac File", help="Second file")
-    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File", help="Second file boundary file")
+    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File", required=True,
+                        help="Second file boundary file")
 
     parser.add_argument("--t2d-contour", default=None,
                         help="Polygon to apply to Telemac2d file")

@@ -6,10 +6,11 @@ import numpy as np
 import matplotlib.tri as mtri
 from data_manip.extraction.telemac_file import TelemacFile
 from utils.polygon import points_in_poly
+from scipy.spatial import cKDTree
 
 def interp_triangle_area(xtri, ytri, x, y):
     """
-     performs barycentrix interpolation (similar to bilinear)
+    performs barycentrix interpolation (similar to bilinear)
     xTri: x-coordinates of triangle (Nx3)
     yTri: y-coordinates of triangle (Nx3)
      x = x coordinates for interpolation (Nx1)
@@ -27,7 +28,7 @@ def interp_triangle_area(xtri, ytri, x, y):
 
 
 def interp_triangle_prepare(connection, xtri, ytri, x, y,
-                            tree=None, extrap=False):
+                            extrap=False):
     """
      This function determines all preprocessing for trainagle interpolation
 
@@ -39,7 +40,6 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
        - connection: coordinate number for interpolation (Kx3)
        - x = x coordinates for interpolation (Nx1)
        - y = y coordinates for interpolation (Nx1)
-       - haveWaitBar: logical to determine wethre a waitbar is shown(optional)
        - extrap: logical to determine whether nearest neighbour interpolation
                  is done (optional)
 
@@ -76,6 +76,7 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
     interp_coef = interp_triangle_area(coordx, coordy, x, y)
 
     if extrap:
+        tree = cKDTree(np.column_stack((xtri, ytri)))
         extrap_x = np.array([[xx, yy] for xx, yy in zip(x, y)])
         _, index = tree.query(extrap_x[nomask, :])
         coord_index[nomask, :] = [0, -1, -1]
@@ -165,14 +166,13 @@ def connect_tel2tom(tel_file, tom_file,
     res.close()
     print("  - Created {} and {}".format(res_file, res_bnd_file))
 
-
     t2d.close()
     tom.close()
 
 
 def connect_send_recv(var_name, mask, send, recv, out):
     """
-     computed connectivity list between telemac and tomowac
+    computed connectivity list between telemac and tomowac
 
     connectSendRecv(varName,mask,sctSend,sctRecv,outFile)
 
@@ -202,8 +202,7 @@ def connect_send_recv(var_name, mask, send, recv, out):
     coord_index, interp_coef = interp_triangle_prepare(\
             send.ikle2, send.meshx, send.meshy,
             recv.meshx[mask], recv.meshy[mask],
-            tree=send.tree, extrap=True)
-
+            extrap=True)
     out.read(recv)
 
     for i in range(1, 4):
