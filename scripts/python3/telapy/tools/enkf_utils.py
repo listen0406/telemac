@@ -45,7 +45,7 @@ def read_date_(indate):
 def read_duration_(inperiod):
     """
     Input a duration in seconds or as an iso duration
-    @ param inperiod (int or float or str) input duration
+    @param inperiod (int or float or str) input duration
     """
     valid_duration = False
     if isinstance(inperiod, int) or isinstance(inperiod, float):
