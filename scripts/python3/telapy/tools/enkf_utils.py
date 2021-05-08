@@ -145,8 +145,10 @@ class AssimWin:
         self.restart_date = self.current_date - dt.timedelta(seconds=self.balance_length)
         self.restart_time = (self.restart_date - self.time_origin).total_seconds()
         self.tstamp = self.current_date.isoformat()
+        self.gp_kl_tstamp = self.current_date.isoformat()
         if self.balance_length > 0:
             self.tstamp += '-'+isodate.duration_isoformat(dt.timedelta(seconds=self.balance_length))
+            self.gp_kl_tstamp += '-'+isodate.duration_isoformat(dt.timedelta(seconds=self.balance_length))
         self.tstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length))
         if cycle > 0:
             self.prevtstamp = (self.current_date-dt.timedelta(seconds=self.analysis_length)).isoformat()
@@ -157,6 +159,9 @@ class AssimWin:
             self.prevtstamp = None
         if self.forecast_length:
             self.fct_tstamp = self.forecast_date.isoformat()+'+'+isodate.duration_isoformat(dt.timedelta(seconds=self.forecast_length))
+            self.gp_kl_tstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length+self.forecast_length))
+        else:
+            self.gp_kl_tstamp += '+'+isodate.duration_isoformat(dt.timedelta(seconds=self.assim_length))
         self.run_range = (self.restart_date, self.end_assim_date)
         self.run_time_range = (self.restart_time, self.end_assim_time)
         self.balance_time_range = (self.restart_time, self.current_time)
@@ -166,8 +171,11 @@ class AssimWin:
         self.assim_time_range = (self.current_time, self.end_assim_time)
         self.analysis_range = (self.current_date, self.end_ana_date)
         self.analysis_time_range = (self.current_time, self.end_ana_time)
+        self.gp_kl_time_range = self.run_time_range
         if self.forecast_length:
             self.forecast_range = (self.forecast_date, self.end_fct_date)
+            self.forecast_time_range = (self.forecast_time, self.end_fct_time)
+            self.gp_kl_time_range = (self.restart_time, self.end_fct_time)
 
 
 class ObsErr:

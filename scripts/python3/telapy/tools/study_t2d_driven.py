@@ -198,13 +198,19 @@ class Telemac2DStudy(object):
             # Detect the number of physical cores per placement alignment.
             # Default to node in case of error
             nsize = -1
+            has_hwloc = False
             try:
-                cmd = '/data/softs/perf/hwloc/2.0.1/bin/hwloc-calc '+self.mpi_align.strip()+':0 --number-of core'
+                cmd = 'hwloc-calc '+self.mpi_align.strip()+':0 --number-of core 2>&1 > /dev/null'
+                cpl, err = shell_cmd(cmd)
+                if err == 0:
+                    has_hwloc = True
+            except:
+                has_hwloc = False
+            if has_hwloc:
+                cmd = 'hwloc-calc '+self.mpi_align.strip()+':0 --number-of core'
                 cpl, err = shell_cmd(cmd)
                 if err == 0:
                     nsize = int(cpl)
-            except:
-                nsize = -1
             if nsize == -1:
                 nsize = nodesize
             # Match the node architecture and the user requirements

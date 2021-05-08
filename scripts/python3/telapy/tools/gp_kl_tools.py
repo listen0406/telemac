@@ -57,10 +57,10 @@ class GpKL:
         self.tstep = float(sampling_step)
         self.t_nodes = np.arange(self.tmin, self.tmax+self.tstep, self.tstep)
         self.n_nodes = len(self.t_nodes)
-        self.correlation_length = correlation_length
+        self.matern_scale = matern_scale
         self.matern_nu = matern_nu
         self.random_seed = random_seed
-        self.kernel = kernels.Matern(self.correlation_length, nu=self.matern_nu)
+        self.kernel = kernels.Matern(self.matern_scale, nu=self.matern_nu)
         self.sample_size = 10000
         gp = GaussianProcessRegressor(kernel=self.kernel)
         sample_y = gp.sample_y(self.t_nodes.reshape(-1,1),
