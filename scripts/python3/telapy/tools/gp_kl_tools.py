@@ -95,7 +95,7 @@ class GpKL:
         Store the basis of the modes in a numpy file
         @param file (filename) output .npy file
         """
-        np.save(file,self.pca.components_)
+        np.save(file,np.vstack((self.t_nodes,self.pca.components_)))
         
 
     def full2reduced(self,full):
