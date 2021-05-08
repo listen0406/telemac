@@ -78,13 +78,14 @@ class GpKL:
         Summary of Gp and its Karhunen Loeve decomposition.
         """
         summary = ("GpKL:\n"
+                   "- Time range = ({}, {})\n"
                    "- Number of time nodes = {}\n"
                    "- Kernel = {}\n"
                    "- Learning sample size = {}\n"
                    "- Number of modes = {}\n"
                    "- Threshold for the KLd = {}")
 
-        format_ = [self.n_nodes, self.kernel, self.sample_size,
+        format_ = [self.tmin, self.tmax, self.n_nodes, self.kernel, self.sample_size,
                    self.n_modes, self.var_threshold]
 
         return summary.format(*format_)
