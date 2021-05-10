@@ -612,7 +612,7 @@ subroutine PERMAT ( &
 
       SAM   = SS1 + SS2
       if (decentrement) then
-        JAVAM = sign(Q(J)**2, Q(J)) / ( DEBAV**2 + DEBAM**2 )
+        JAVAM = sign(Q(J)**2, Q(J)) / ( DEBAM**2 )
       else
         JAVAM = sign(Q(J)**2, Q(J)) / ( 0.5_DOUBLE * ( DEBAV**2 + DEBAM**2 ) )
       endif
