@@ -1,6 +1,10 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+WAQTEL: fix bug wrong reading of the 2nd component of the keywords 2 keywords
+COEFFICIENTS OF ALGAL MORTALITY AT 20C and ALGAL TOXICITY COEFFICIENTS
+(for BIOMASS and EUTRO models)
+
 all modules with meteo data: fix bug for y component of wind in METEO_TELEMAC module
 
 ARTEMIS : fix bug reading of the correct names of variables in a tomawac output spectrum results file.

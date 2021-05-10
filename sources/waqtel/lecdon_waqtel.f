@@ -207,7 +207,8 @@
       IK     = MOTREA( ADRESS(2, 54) )
       KP     = MOTREA( ADRESS(2, 57) )
       KN     = MOTREA( ADRESS(2, 60) )
-      CTOXIC = MOTREA( ADRESS(2, 63) )
+      CTOXIC(1)= MOTREA( ADRESS(2, 63) )
+      CTOXIC(2)= MOTREA( ADRESS(2, 63)+1 )
       TRESPIR= MOTREA( ADRESS(2, 66) )
       PROPHOC= MOTREA( ADRESS(2, 69) )
       DTP    = MOTREA( ADRESS(2, 71) )
@@ -231,7 +232,8 @@
         STOP
       ENDIF
       K360   = MOTREA( ADRESS(2, 79) )
-      CMORALG= MOTREA( ADRESS(2, 81) )
+      CMORALG(1)= MOTREA( ADRESS(2, 81) )
+      CMORALG(2)= MOTREA( ADRESS(2, 81)+1 )
       WLOR   = MOTREA( ADRESS(2, 85) )
       K1     = MOTREA( ADRESS(2, 90) )
       K44    = MOTREA( ADRESS(2, 93) )
