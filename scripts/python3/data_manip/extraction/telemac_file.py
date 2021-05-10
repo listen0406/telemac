@@ -1744,8 +1744,8 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             raise TelemacException("type {} is not handled for values"
                                    .format(type(values)))
 
-        self.add_data(varname, self.varunits[var_idx], record,
-                      self.times[record], var_idx == 0, data)
+        self.add_data(varname, self.varunits[var_idx], self.times[record],
+                      record, var_idx == 1, data)
 
     ###
     # Loading/Dumping functions
@@ -1864,9 +1864,12 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self.logger.debug("Writting header information from class in file %s",
                           self.file_name)
         # Case when there are no variables in mesh
-        if self._nvar is None and self._values is None and \
-           self._varnames is None and self._varunits is None and \
-           self._times is None and self._ntimestep is None:
+        if self._nvar in [None, 0] and \
+           self._values is None and \
+           self._varnames is None and \
+           self._varunits is None and \
+           self._times is None and \
+           self._ntimestep in [None, 0]:
             self._nvar = 0
             self._values = np.zeros((0, 0, self._npoin3))
             self._varnames = []

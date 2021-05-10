@@ -1,5 +1,11 @@
 Trunk
 ===========================
+
+GAIA: fix for suspension in 2D. Advection field for suspension is now selected
+according to SOLSYS.
+
+all modules with meteo data: fix bug for y component of wind in METEO_TELEMAC module
+
 ARTEMIS : fix bug reading of the correct names of variables in a tomawac output spectrum results file.
 
 GAIA: fix bug reading PRESCRIBED SUSPENDED SEDIMENTS CONCENTRATION VALUES
@@ -16,7 +22,7 @@ TOMAWAC: A new output is able, the white capping rate through the keyword BETAWC
 PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
-Release V8P2R0 (XX/XX/XX)
+Release V8P2R0 (01/12/20)
 ===========================
 
 WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes

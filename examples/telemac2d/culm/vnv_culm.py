@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                             eps=[0.046, 0.054, 0.012, 0.012, 1.E-8])
+                             eps=[0.046, 0.055, 0.012, 0.012, 1.E-8])
 
     def _post(self):
         """
