@@ -2,11 +2,10 @@
                         SUBROUTINE ADDTRACER
 !                       ********************
 !
-     &  (NAMETRAC,MTRAC,ITRAC,ADD,NAME1,NAME2,UNIT0)
-!
+     &  (NAMETRAC,MTRAC,MAXTRA,ITRAC,ADD,NAME1,NAME2,UNIT0)
 !
 !***********************************************************************
-! BIEF      V7P3
+! BIEF      V8P3
 !***********************************************************************
 !
 !brief    adds tracer to the existing list of tracers
@@ -25,6 +24,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITRAC          |<--| FINAL INDEX OF THE TRACER
+!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
 !| MTRAC          |<->| TOTAL NUMBER OF TRACERS, COULD VARY HERE
 !| NAME1,NAME2    |-->| NAMES IN FRENCH AND ENGLISH OF THE TRACER TO ADD
 !| NAMETRAC       |<->| TABLE CONTAINING TRACERS' NAMES
@@ -41,6 +41,7 @@
 !
 !
       INTEGER,           INTENT(INOUT):: MTRAC,ITRAC
+      INTEGER,           INTENT(IN)   :: MAXTRA
       CHARACTER(LEN=32), INTENT(INOUT):: NAMETRAC(*)
       CHARACTER(LEN=16), INTENT(IN)   :: NAME1,NAME2,UNIT0
       LOGICAL,           INTENT(IN)   :: ADD
@@ -61,6 +62,13 @@
       IF( ITRAC.EQ.0 .AND. ADD) THEN
         MTRAC = MTRAC + 1
         ITRAC = MTRAC
+        IF(MTRAC.GT.MAXTRA) THEN
+          WRITE(LU,*) 'ADDTRACER: TRACERS NUMBER BIGGER THAN MAX NUMBER'
+          WRITE(LU,*) '           INCREASE THE VALUE OF THE KEYWORD '//
+     &                'MAXIMUM NUMBER OF TRACERS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         IF(LNG.EQ.LNG_FR)THEN
           NAMETRAC(ITRAC) = NAME1 // UNIT0
         ELSE

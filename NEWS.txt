@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-2D, TELEMAC-3D, GAIA, WAQTEL, KHIONE: fix no check between
+number of tracers and MAXIMUM NUMBER OF TRACERS
+
 GAIA: fix for suspension in 2D. Advection field for suspension is now selected
 according to SOLSYS.
 
