@@ -28,7 +28,13 @@ def tel2tom_parser(subparser):
             help="Compute weight for each node and index to interpolate from "
                  "telemac2d file to tomawac file and reverse")
     parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
+    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File", required=True,
+                        help="First file boundary file")
+
     parser.add_argument("tom_file", metavar="Tomawac File", help="Second file")
+    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File", required=True,
+                        help="Second file boundary file")
+
     parser.add_argument("--t2d-contour", default=None,
                         help="Polygon to apply to Telemac2d file")
     parser.add_argument("--tom-contour", default=None,
@@ -239,6 +245,11 @@ def alter_parser(subparser):
         help="scales the meshy")
 
     group.add_argument(\
+        "--orig",
+        dest="orig", type=int, default=[0, 0], nargs=2,
+        help="Origin of coordinates (X_ORIG, Y_ORIG in file)")
+
+    group.add_argument(\
             "--rotate",
             dest="rotate", type=float,
             default=None,
@@ -311,6 +322,8 @@ def main():
 
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
+                        tel_bnd=options.t2d_bnd,
+                        tom_bnd=options.tom_bnd,
                         contour_tom=options.tom_contour,
                         contour_tel=options.t2d_contour)
     elif options.command == 'contour':
@@ -375,6 +388,7 @@ def main():
               toogle_endian=options.toogle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
+              orig=options.orig,
               rotate=options.rotate, rot_pt=options.rot_pt,
               center=options.center,
               proj=options.proj,

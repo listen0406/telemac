@@ -427,7 +427,7 @@
           J = FIND_NAME( 'WINDX', CHOIX, METEO_MAXVALUE )
           INC_WINDX = INC_WINDX .OR. ( J.NE.0 )
           J = FIND_NAME( 'WINDY', CHOIX, METEO_MAXVALUE )
-          INC_WINDY = INC_WINDY .AND. ( J.NE.0 )
+          INC_WINDY = INC_WINDY .OR. ( J.NE.0 )
           J = FIND_NAME( 'WINDS', CHOIX, METEO_MAXVALUE )
           INC_WINDS = INC_WINDS .OR. ( J.NE.0 )
           J = FIND_NAME( 'WINDD', CHOIX, METEO_MAXVALUE )
@@ -1387,6 +1387,12 @@
       X1 = 0.D0
       Y1 = 0.D0
 !
+      METEO_REF_DATE(1) = 0
+      METEO_REF_DATE(2) = 0
+      METEO_REF_DATE(3) = 0
+      METEO_REF_DATE(4) = 0
+      METEO_REF_DATE(5) = 0
+      METEO_REF_DATE(6) = 0
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
