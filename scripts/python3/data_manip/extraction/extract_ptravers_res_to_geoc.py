@@ -12,6 +12,7 @@ from data_manip.formats.mascaretgeo_file import MascaretGeoFile
 import os
 import shutil
 import datetime
+import copy
 
 
 def extract_ptravers_res_to_geoc(name,
@@ -75,7 +76,7 @@ def extract_ptravers_res_to_geoc(name,
                                            record,
                                            courlis_ptravers.times[record]))
 
-
+        courlis_geo = []
         courlis_geo = MascaretGeoFile(output_name, mode='write')
 
         _, layers_elevation = courlis_ptravers.get_values(
@@ -98,7 +99,7 @@ def extract_ptravers_res_to_geoc(name,
 
         for i in range(courlis_ptravers.nsections):
 
-            section = courlis_ptravers.reaches[1].sections[i+1]
+            section = copy.deepcopy(courlis_ptravers.reaches[1].sections[i+1])
             dist = layers_elevation[1][i][0]
             z_list = layers_elevation[1][i][1]
             section.set_points_from_trans(dist, z_list)
@@ -106,13 +107,16 @@ def extract_ptravers_res_to_geoc(name,
             for j in range(nlayers):
                 thickness_table = layers_elevation[1][i][j+1] - \
                                   layers_elevation[1][i][j+2]
+                print(j, len(thickness_table))
                 section.add_layer(thickness_table)
 
             reach.add_section(section)
 
         courlis_geo.add_reach(reach)
+        print(reach)
 
         courlis_geo.save(output_name)
+        del(reach)
         del(courlis_geo)
 
 def extrac_ptraver_parser(subparser):
