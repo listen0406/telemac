@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
+schemes ICONVFT
+
 TELEMAC-2D, TELEMAC-3D, GAIA, WAQTEL, KHIONE: fix no check between
 number of tracers and MAXIMUM NUMBER OF TRACERS
 
