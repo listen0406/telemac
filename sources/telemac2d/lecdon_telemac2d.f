@@ -776,17 +776,8 @@
 !             WAQTEL AND AFTER RICED2D
 !     CHANGES DUE TO SECCURENTS (OMEGA: NEW TRACER - LAST ONE)
       IF(SECCURRENTS) THEN
-        NTRAC = NTRAC + 1
-        IF(NTRAC.GT.MAXTRA) THEN
-          WRITE(LU,*) 'LECDON: TRACERS NUMBER         =',NTRAC
-          WRITE(LU,*) '        BIGGER THAN MAX NUMBER =',MAXTRA
-          WRITE(LU,*) '        INCREASE THE VALUE OF THE KEYWORD '//
-     &                'MAXIMUM NUMBER OF TRACERS'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        IND_SEC = NTRAC
-        NAMETRAC(IND_SEC) = 'OMEGA           NA              '
+        CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,IND_SEC,.TRUE.,
+     &         'OMEGA           ','OMEGA           ','NA              ')
       ENDIF
 !     NON-NEWTONIAN MODEL
       NONNEWTMODEL = MOTINT(ADRESS(1,4))
@@ -801,17 +792,8 @@
 !     TRACER FOR MIXING NON-NEWTONIAN MODEL
 !
       IF(NONNEWTMODEL.GT.0.AND.NN_BIPHASIC) THEN
-        NTRAC = NTRAC + 1
-        IF(NTRAC.GT.MAXTRA) THEN
-          WRITE(LU,*) 'LECDON: TRACERS NUMBER         =',NTRAC
-          WRITE(LU,*) '        BIGGER THAN MAX NUMBER =',MAXTRA
-          WRITE(LU,*) '        INCREASE THE VALUE OF THE KEYWORD '//
-     &                'MAXIMUM NUMBER OF TRACERS'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        IND_NN = NTRAC
-        NAMETRAC(IND_NN) = 'NON-NEWTON MIX  M3/M3           '
+        CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,IND_NN,.TRUE.,
+     &         'MELANGE NON-NEWT','NON-NEWTON MIX  ','M3/M3           ')
       ENDIF
 !
 !     CHECKING THE MAX TRACER NUMBER
