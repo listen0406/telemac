@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF VERSION 8.3
 !***********************************************************************
 !
 !brief    INTERFACES OF BIEF PUBLIC SUBROUTINES
@@ -50,8 +50,9 @@
         END SUBROUTINE
 !
         SUBROUTINE ADDTRACER
-     &  (NAMETRAC,MTRAC,ITRAC,ADD,NAME1,NAME2,UNIT0)
+     &  (NAMETRAC,MTRAC,MAXTRA,ITRAC,ADD,NAME1,NAME2,UNIT0)
           INTEGER,           INTENT(INOUT):: MTRAC,ITRAC
+          INTEGER,           INTENT(IN)   :: MAXTRA
           CHARACTER(LEN=32), INTENT(INOUT):: NAMETRAC(*)
           CHARACTER(LEN=16), INTENT(IN)   :: NAME1,NAME2,UNIT0
           LOGICAL,           INTENT(IN)   :: ADD

@@ -3,7 +3,7 @@
 !                   ******************************
 !
      &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,LITBOR,TBOR,TN,KENT,FLBOR_W,
-     & HN_TEL)
+     & HN_TEL,MASSOU)
 !
 !***********************************************************************
 ! GAIA
@@ -27,6 +27,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_GAIA
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -37,6 +38,7 @@
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: HN_TEL
       INTEGER, INTENT(IN) :: ICONVF,SOLSYS,J,LITBOR(NPTFR),KENT
       DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),TN(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -147,6 +149,8 @@
       ENDIF
 !
 !     Allocation des variables pour utilisation dans telemac2d
+!     Be aware: HN is in fact H in Telemac-2D or 3D (except if
+!     HN<HMIN)
 !
       CALL OS('X=Y     ',X=HN_GAI,Y=HN)
       CALL OS('X=Y     ',X=FLUER_ADV,Y=FLUER%ADR(J)%P)
@@ -174,6 +178,15 @@
         HOLD=>HN_TEL
       ENDIF
 !
+!     MASS ADDED BY EXPLICIT TERMS
+!     THE MASS ADDED BY IMPLICIT TERMS IS COMPUTED IN CVDFTR
+
+      MASSOU = 0.D0
+      DO I=1,NPOIN
+        MASSOU=MASSOU+HN%R(I)*FLUER_ADV%R(I)*VOLU2D%R(I)
+      ENDDO
+      MASSOU=MASSOU*DT
+      IF(NCSIZE.GT.1) MASSOU=P_SUM(MASSOU)
 !======================================================================!
 !======================================================================!
 !

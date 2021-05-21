@@ -1,6 +1,19 @@
 Trunk
 ===========================
 
+GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
+schemes ICONVFT
+
+TELEMAC-2D, TELEMAC-3D, GAIA, WAQTEL, KHIONE: fix no check between
+number of tracers and MAXIMUM NUMBER OF TRACERS
+
+GAIA: fix for suspension in 2D. Advection field for suspension is now selected
+according to SOLSYS.
+
+WAQTEL: fix bug wrong reading of the 2nd component of the keywords 2 keywords
+COEFFICIENTS OF ALGAL MORTALITY AT 20C and ALGAL TOXICITY COEFFICIENTS
+(for BIOMASS and EUTRO models)
+
 all modules with meteo data: fix bug for y component of wind in METEO_TELEMAC module
 
 ARTEMIS : fix bug reading of the correct names of variables in a tomawac output spectrum results file.
