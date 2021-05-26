@@ -1,6 +1,6 @@
 
 """
-Validation script for flume_frazil
+Validation script for vnv_massexchanges-t2d
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 1
         self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
@@ -27,11 +27,11 @@ class VnvStudy(AbstractVnvStudy):
         # initial steady state
         self.add_study('vnv_1', 'telemac2d', 't2d_massexchanges_ini.cas')
 
-        # explicit thermal growth
-        self.add_study('vnv_2', 'telemac2d', 't2d_massexchanges.cas')
-        cas = TelemacCas('t2d_massexchanges.cas', get_dico('telemac2d'))
+        # frazil ice growth and mass-exchanges with ice cover
+        self.add_study('vnv_2', 'telemac2d', 't2d_massexchanges_1.cas')
+        cas = TelemacCas('t2d_massexchanges_1.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_3', 'telemac2d', 't2d_massexchanges_par.cas', cas=cas)
+        self.add_study('vnv_3', 'telemac2d', 't2d_massexchanges_1_par.cas', cas=cas)
         del cas
 
     def _check_results(self):
@@ -97,7 +97,7 @@ class VnvStudy(AbstractVnvStudy):
         records = [0, int(len(res_vnv_2.times)/2.), -1]
 
         for record in records:
-            # Plotting frazil map
+
             vnv_plot2d(\
                 'FRAZIL',
                 res_ice_vnv_2,
@@ -109,7 +109,6 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$C_f$ (-)')
 
-            # Plotting temperature map
             vnv_plot2d(\
                 'TEMPERATURE',
                 res_vnv_2,
@@ -121,7 +120,6 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$T$ $(^\circ C)$')
 
-            # Plotting temperature map
             vnv_plot2d(\
                 'ICE COVER FRAC.',
                 res_ice_vnv_2,
@@ -133,7 +131,6 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 cbar_label='$C_i$ (-)')
 
-            # Plotting temperature map
             vnv_plot2d(\
                 'ICE COVER THICK.',
                 res_ice_vnv_2,
@@ -144,6 +141,14 @@ class VnvStudy(AbstractVnvStudy):
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label='$t_i$ (m)')
+
+            # Check ice cover bounds
+#            ci_temp = res_ice_vnv_2.get_data_value('ICE COVER FRAC.', record)
+#            ti_temp = res_ice_vnv_2.get_data_value('ICE COVER THICK.', record)
+#            print(" MAX CI = ", max(ci_temp))
+#            print(" MAX TI = ", max(ti_temp))
+#            print(" MIN CI = ", min(ci_temp))
+#            print(" MIN TI = ", min(ti_temp))
 
         #----------------------------------------------------------------------
         res_list = [res_vnv_2]

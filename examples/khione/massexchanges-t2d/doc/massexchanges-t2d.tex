@@ -8,7 +8,8 @@
 %
 \section{Purpose}
 
-The aim of this test case is to test the implementation of the frazil deposition and erosion. It should represent the accumulation of frazil at the surface and the formation of slush ice with a associated thickness.
+The aim of this test case is to test the implementation of the frazil buoyancy velocity and deposition at the free surface. 
+The accumulation of frazil at the surface and the formation of slush ice is modeled and described with its thickness and surface ice fraction.
 
 \section{Description}
 
@@ -67,7 +68,7 @@ the \khione steering file:
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
 \end{itemize}
 
-Air temperature is set to $-25 ^{\circ}C$ during the first half of the simulation then to $25 ^{\circ}C$.
+Air temperature is set to $-20 ^{\circ}C$.
 
 \subsection{Physical parameters}
 
@@ -81,15 +82,25 @@ In this test case, $N_u$, $r$, $R$ are defined as:
 	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO  = 8.}
 \end{itemize}
 
-The minimal value for the slush ice cover is its default value of 1 mm.
+Physical properties related to the mass-exchanges between suspended frazil ice and the ice cover are defined as: 
+\begin{itemize}
+	\item\textit{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER = 1}
+	\item\textit{FRAZIL UNDER COVER DEPOSITION PROBABILITY = 1.}
+\end{itemize}
+Finally, the ice cover parameters are set as:
+\begin{itemize}
+	\item\textit{DYNAMIC ICE COVER = YES}
+	\item\textit{INITIAL COVER CONCENTRATION VALUE = 0.}
+	\item\textit{INITIAL COVER THICKNESS VALUE = 0.}
+	\item\textit{PRESCRIBED COVER CONCENTRATION VALUES = 0.;0.}
+	\item\textit{PRESCRIBED COVER THICKNESS VALUES = 0.;0.}
+\end{itemize}
 
 \subsection{Numerical parameters}
 The time step is set to $1s$ and the number of timestep is set to $10800$ which leads to a simulation time of $3h$.
 
 \section{Results}
-The figures \ref{fig:prec_temp} and \ref{fig:prec_Cf} show the temperature and the frazil concentration along the flume at different times. Steady state is reached after only several hours of simulation.
-
-%Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil cristal size: $r$, $R$.
+The figures \ref{fig:prec_temp} and \ref{fig:prec_Cf} show the temperature and the frazil concentration along the flume at different times. The surface ice fraction and thickness are also plotted along the flume in figures \ref{fig:prec_Ci} and \ref{fig:prec_ti}.
 
 \begin{figure}[H]
     \begin{center}
@@ -123,8 +134,8 @@ The figures \ref{fig:prec_temp} and \ref{fig:prec_Cf} show the temperature and t
     \label{fig:prec_ti}
 \end{figure}
 
-On figures \ref{fig:prec_2d_frazil} and \ref{fig:prec_2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:prec_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point
-(x=9000, y=75) located near the end of the flume.
+On figures \ref{fig:prec_2d_frazil} and \ref{fig:prec_2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. 
+Figure \ref{fig:prec_prec} shows the surface fraction of the ice cover at the final time, and \ref{fig:prec_thick} shows the thickness of the ice cover.
 
 \begin{figure}[H]
     \begin{center}
@@ -145,19 +156,9 @@ On figures \ref{fig:prec_2d_frazil} and \ref{fig:prec_2d_temperature} the frazil
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/timeseries_TCf_at_xy=9000_75.png}
-    \end{center}
-    \caption{Water temperature and frazil growth against time at ($x=9000$, $y=75$).}
-    \label{fig:prec_Cf_timeseries}
-\end{figure}
-
-Figure \ref{fig:prec_prec} shows the surface fraction of the frazil at the final time, and \ref{fig:prec_thick} shows the thickness of the slush ice created by the deposition.
-
-\begin{figure}[H]
-    \begin{center}
         \includegraphicsmaybe{[width=\textwidth]}{../img/Ci-2d_scalarmap_-1.png}
     \end{center}
-    \caption{Frazil precipation surface fraction at final time.}
+    \caption{Ice cover surface fraction at final time.}
     \label{fig:prec_prec}
 \end{figure}
 
@@ -165,12 +166,12 @@ Figure \ref{fig:prec_prec} shows the surface fraction of the frazil at the final
     \begin{center}
         \includegraphicsmaybe{[width=\textwidth]}{../img/ti-2d_scalarmap_-1.png}
     \end{center}
-    \caption{Slush ice thickness at the final time.}
+    \caption{Ice cover thickness at the final time.}
     \label{fig:prec_thick}
 \end{figure}
 
 \section{Conclusions}
 
-\khione{} is able to create surface slush ice due to deposition and to represent its thickness.
+\khione{} is able to simulate the deposition of suspended frazil ice at the free surface (slush ice formation). 
 
 \renewcommand{\labelitemi}{\textbullet}
