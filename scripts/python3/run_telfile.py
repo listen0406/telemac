@@ -12,6 +12,7 @@ from argparse import ArgumentParser
 from os import path
 # ~~> dependencies towards other modules
 from pretel.compute_weight import connect_tel2tom
+from data_manip.computation.amp2wave import amp2wave
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
 from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
@@ -21,6 +22,38 @@ from utils.exceptions import TelemacException
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
 #
+
+def amp2wave_parser(subparser):
+    """
+    Add arguments for a conversion of amp2wave
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'amp2wave',
+        help='Computing wave surface file from amplitude ans phase file')
+    parser.add_argument(
+        "amp_file",
+        help="path of the amplitude and phase file.")
+    parser.add_argument(
+        "wave_file",
+        help="path of the wave file.")
+    parser.add_argument(
+        "--start-time", default=2066.07, type=float,
+        help="Time from which the wave file will start.")
+    parser.add_argument(
+        "--time-step", default=0.34, type=float,
+        help="Time step for the wave file.")
+    parser.add_argument(
+        "--end-time", default=2018.75, type=float,
+        help="Time for which the wave file will end.")
+    parser.add_argument(
+        "--force", default=False, action='store_true',
+        help="Overwrite wave file if it exists")
+
+    return subparser
 
 def tel2tom_parser(subparser):
     """ Generate parser for tel2tom """
@@ -307,6 +340,7 @@ def main():
             help='run_telfile commands to do', dest='command')
 
     subparser = tel2tom_parser(subparser)
+    subparser = amp2wave_parser(subparser)
     subparser = contour_parser(subparser)
     subparser = clc_parser(subparser)
     subparser = scan_parser(subparser)
@@ -411,6 +445,10 @@ def main():
                       options.kind))
         merge(options.input_files, options.output_file, options.bnd_file,
               kind=options.kind, force=options.force)
+    elif options.command == 'amp2wave':
+        amp2wave(options.amp_file, options.wave_file,
+                 options.start_time, options.time_step, options.end_time,
+                 force=options.force)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '
