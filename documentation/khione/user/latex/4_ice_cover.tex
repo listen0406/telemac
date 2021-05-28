@@ -73,7 +73,7 @@ A simple dynamic ice cover model can be activated with the keyword
  \telkey{DYNAMIC ICE COVER} = YES (default = NO).
 The model consist in making the assumption that the ice cover is convected
 with the same velocity as the water column. 
-The type of model relies on two conservation equations to describe the ice cover.
+This model rely on two conservation equations to describe the ice cover.
 One on the surface ice fraction and the second on the ice thickness.
 This model is best suited for the early stage of ice cover formation when it is mainly formed by slush ice or grease ice.
 The governing equations for ice cover surface fraction and ice cover thickness read:
@@ -434,7 +434,7 @@ In this section, these two effects of ice cover on the hydrodynamics are address
 
 \subsection{Friction source term}
 
-Two under cover friction models can be chosen, using the keyword \telkey{MODEL FOR UNDER COVER FRICTION} (default = 1), with the following choices:
+Two under cover friction models can be chosen, using the keyword \telkey{MODEL FOR UNDER COVER FRICTION} (default = 2), with the following choices:
 
 \begin{lstlisting}
 1 : FRICTION ON THE ENTIRE WATER COLUMN
