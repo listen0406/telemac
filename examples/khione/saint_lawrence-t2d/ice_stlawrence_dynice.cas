@@ -1,0 +1,91 @@
+/----------------------------------------------------------------------
+/
+/ SAINT LAWRENCE RIVER TEST CASE
+/
+/ Steering file for= KHIONE
+/
+/----------------------------------------------------------------------
+/ FILES
+/----------------------------------------------------------------------
+/
+GEOMETRY FILE                        = geo_stlawrence.slf
+BOUNDARY CONDITIONS FILE             = geo_stlawrence.cli
+RESULTS FILE                         = ice_stlawrence.slf
+/
+/----------------------------------------------------------------------
+/ GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------------------------------
+/
+VARIABLES FOR GRAPHIC PRINTOUTS =
+'PHPS,PHIB,PHIE,PHIH,PHIP,ICETYPE,COV_THT,F,DYNCOVC,DYNCOVT'
+/
+GRAPHIC PRINTOUT PERIOD         = 3600
+LISTING PRINTOUT PERIOD         = 3600
+/
+/----------------------------------------------------------------------
+/ HEAT EXCHANGES
+/----------------------------------------------------------------------
+ATMOSPHERE-WATER EXCHANGE MODEL                          = 1
+/
+/COEFFICIENT FOR CALIBRATION OF BACK RADIATION               = 1.
+/COEFFICIENT FOR CALIBRATION OF EVAPORATIVE HEAT TRANSFERT   = 1.
+/COEFFICIENT FOR CALIBRATION OF CONDUCTIVE HEAT TRANSFERT    = 1.
+/COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT = 1.
+/
+/----------------------------------------------------------------------
+/ PHYSICAL PARAMETERS FOR SUSPENDED FRAZIL ICE
+/----------------------------------------------------------------------
+/
+ NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
+ FRAZIL CRYSTALS RADIUS                     = 1.E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO   = 10.
+/
+/ NUSSELT PARAMETERS
+ MODEL FOR THE NUSSELT NUMBER       = 2
+ NUSSELT NUMBER                     = 1.           /USE WITH MODEL = 2
+/ MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 2 /USE WITH MODEL = 1
+/
+/ FRAZIL SEEDING PARAMETERS
+ MODEL FOR FRAZIL SEEDING           = 1
+ FRAZIL SEEDING RATE                = 0.  /USE WITH MODEL = 2 OR 3
+ MINIMUM NUMBER OF FRAZIL CRYSTALS  = 300 /USE WITH MODEL = 1 OR 3
+/
+/ NUMERICAL PARAMETERS
+ SCHEME FOR ADVECTION OF TRACERS = 14
+ COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.
+ SCHEME OPTION FOR THERMAL GROWTH = 1
+/
+/ MASS EXCHANGES WITH ICE COVER PARAMETERS
+ MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER = 1
+ FRAZIL UNDER COVER DEPOSITION PROBABILITY = 1.
+/
+/----------------------------------------------------------------------
+/ PHYSICAL PROPERTIES FOR STATIC BORDER ICE
+/----------------------------------------------------------------------
+/
+ BORDER ICE COVER                                         = NO
+ ICE COVER IMPACT ON HYDRODYNAMIC                         = NO
+/
+ CRITICAL VELOCITY FOR STATIC BORDER ICE                  = 0.07
+ CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE         = -1.1
+ CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE = 25.
+/
+/----------------------------------------------------------------------
+/ PHYSICAL PROPERTIES FOR DYNCAMIC ICE COVER
+/----------------------------------------------------------------------
+/
+ DYNAMIC ICE COVER = YES
+/
+ INITIAL COVER CONCENTRATION VALUE = 0.
+ INITIAL COVER THICKNESS VALUE = 0.
+/ PRESCRIBED COVER CONCENTRATION VALUES = 0.;0.
+/ PRESCRIBED COVER THICKNESS VALUES = 0.;0.
+/
+/----------------------------------------------------------------------
+/ PHYSICAL PROPERTIES FOR INTERACTIONS BETWEEN WATER AND SURFACE ICE
+/----------------------------------------------------------------------
+/
+/ FRICTION LAW FOR WATER-ICE INTERACTION
+ MODEL FOR UNDER COVER FRICTION   = 2 /(H.T. Shen)
+ LAW OF ICE COVER FRICTION        = 4 /(Manning)
+ ICE FRICTION COEFFICIENT         = 0.02

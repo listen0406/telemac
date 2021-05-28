@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 3
+        self.rank = 4
         self.tags = ['telemac2d', 'khione']
 
     def _pre(self):
@@ -27,10 +27,19 @@ class VnvStudy(AbstractVnvStudy):
         # sequentiel
         self.add_study('vnv1_seq', 'telemac2d', 't2d_stlawrence.cas')
         # parallel
-#        cas = TelemacCas('t2d_stlawrence.cas', get_dico('telemac2d'))
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv1_par', 'telemac2d', 't2d_stlawrence.cas', cas=cas)
-#        del cas
+        cas = TelemacCas('t2d_stlawrence.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv1_par', 'telemac2d', 't2d_stlawrence.cas', cas=cas)
+        del cas
+
+        #----------------------------------------------------------------------
+        # sequentiel
+        self.add_study('vnv2_seq', 'telemac2d', 't2d_stlawrence_dynice.cas')
+        # parallel
+        cas = TelemacCas('t2d_stlawrence_dynice.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv2_par', 'telemac2d', 't2d_stlawrence_dynice.cas', cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -38,8 +47,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-3])
-        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-3])
 
 
     def _post(self):
@@ -49,131 +56,159 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
 
-        #======================================================================
-        # GET TELEMAC RESULT FILES:
-        #
-        geo, _ = self.get_study_res('vnv1_seq:T2DGEO', load_bnd=True)
-        res, _ = self.get_study_res('vnv1_seq:T2DRES')
+        #cases = [1, 2]
+        cases = [2]
 
-        res_ice = TelemacFile(self.get_study_file('vnv1_seq:ICERES'))
+        for case in cases:
+            #==================================================================
+            # GET TELEMAC RESULT FILES:
+            #
+            geo, _ = self.get_study_res('vnv{}_seq:T2DGEO'.format(case), load_bnd=True)
+            res, _ = self.get_study_res('vnv{}_seq:T2DRES'.format(case))
 
-        #======================================================================
-        # DESCRIPTION PLOTS:
-        #
-        # Plot mesh
-        vnv_plot2d('BOTTOM', geo, record=0,
-            plot_mesh=True,
-            filled_contours=False,
-            annotate_bnd=True,
-            fig_size=(14, 9),
-            fig_name='img/mesh',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            res_ice = TelemacFile(self.get_study_file('vnv{}_seq:ICERES'.format(case)))
 
-        vnv_plot2d('BOTTOM', geo, record=0,
-            plot_mesh=True,
-            filled_contours=False,
-            annotate_liq_bnd=True,
-            fig_size=(14, 9),
-            fig_name='img/mesh2',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            #==================================================================
+            # DESCRIPTION PLOTS:
+            #
+            # Plot mesh
+            vnv_plot2d('BOTTOM', geo, record=0,
+                plot_mesh=True,
+                filled_contours=False,
+                annotate_bnd=True,
+                fig_size=(14, 9),
+                fig_name='img/mesh',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        # Plot bottom
-        vnv_plot2d('BOTTOM', geo, record=0,
-            plot_mesh=False,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/bottom',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            vnv_plot2d('BOTTOM', geo, record=0,
+                plot_mesh=True,
+                filled_contours=False,
+                annotate_liq_bnd=True,
+                fig_size=(14, 9),
+                fig_name='img/mesh2',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        # Plot strikler zones
-        vnv_plot2d('ZONES', geo, record=0,
-            plot_mesh=False,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/zones',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            # Plot bottom
+            vnv_plot2d('BOTTOM', geo, record=0,
+                plot_mesh=False,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/bottom',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        del geo
+            # Plot strikler zones
+            vnv_plot2d('ZONES', geo, record=0,
+                plot_mesh=False,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/zones',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        #======================================================================
-        # HYDRO & TRACERS
-        #
-        # Plot water depth
-        vnv_plot2d('WATER DEPTH', res, record=-1,
-            plot_mesh=False,
-            plot_only_dry_mesh=False,
-            mask_tidal_flats=False,
-            tidal_flats_threshold=0.01,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/water_depth',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            del geo
 
-        # Plot temperature
-        vnv_plot2d('TEMPERATURE', res, record=-1,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/temperature',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            #==================================================================
+            # HYDRO & TRACERS
+            #
+            # Plot water depth
+            vnv_plot2d('WATER DEPTH', res, record=-1,
+                plot_mesh=False,
+                plot_only_dry_mesh=False,
+                mask_tidal_flats=False,
+                tidal_flats_threshold=0.01,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/water_depth_{}'.format(case),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        # Plot frazil
-        vnv_plot2d('FRAZIL', res_ice, record=-1,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/frazil',
-            cmap_name='Blues_r',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            # Plot temperature
+            vnv_plot2d('TEMPERATURE', res, record=-1,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/temperature_{}'.format(case),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                vmin=-0.0005,
+                vmax=0.0,
+                cbar_extend="both",
+                aspect_ratio='equal')
 
-        # Plot velocity
-        vnv_plot2d('VELOCITY', res, record=-1,
-            filled_contours=True,
-            vectors=True,
-            vectors_scale=40,
-            fig_size=(14, 8),
-            grid_resolution=[75, 75],
-            fig_name='img/velocity',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            # Plot frazil
+            vnv_plot2d('FRAZIL', res_ice, record=-1,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/frazil_{}'.format(case),
+                cmap_name='Blues_r',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        del res
+            # Plot velocity
+            vnv_plot2d('VELOCITY', res, record=-1,
+                filled_contours=True,
+                vectors=True,
+                vectors_scale=40,
+                fig_size=(14, 8),
+                grid_resolution=[75, 75],
+                fig_name='img/velocity_{}'.format(case),
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        #======================================================================
-        # ICE COVER
-        #
-        # Plot ice charac
-        vnv_plot2d('CHARACTERISTICS ', res_ice, record=-1,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/ice_type',
-            cmap_name='coolwarm',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            del res
 
-        # Plot ice thickness
-        vnv_plot2d('TOTAL ICE THICK.', res_ice, record=-1,
-            filled_contours=True,
-            fig_size=(14, 8),
-            fig_name='img/ice_thickness',
-            cmap_name='coolwarm',
-            x_label='$x$ $(m)$',
-            y_label='$y$ $(m)$',
-            aspect_ratio='equal')
+            #==================================================================
+            # ICE COVER
+            #
+            # Plot ice charac
+            vnv_plot2d('CHARACTERISTICS ', res_ice, record=-1,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/ice_type_{}'.format(case),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
 
-        del res_ice
+            # Plot ice thickness
+            vnv_plot2d('TOTAL ICE THICK.', res_ice, record=-1,
+                filled_contours=True,
+                fig_size=(14, 8),
+                fig_name='img/ice_titot_{}'.format(case),
+                cmap_name='coolwarm',
+                x_label='$x$ $(m)$',
+                y_label='$y$ $(m)$',
+                aspect_ratio='equal')
+
+            if case == 2:
+                # Plot ice charac
+                vnv_plot2d('ICE COVER FRAC.', res_ice, record=-1,
+                    filled_contours=True,
+                    fig_size=(14, 8),
+                    fig_name='img/ice_Ci_{}'.format(case),
+                    cmap_name='coolwarm',
+                    x_label='$x$ $(m)$',
+                    y_label='$y$ $(m)$',
+                    aspect_ratio='equal')
+
+                # Plot ice thickness
+                vnv_plot2d('ICE COVER THICK.', res_ice, record=-1,
+                    filled_contours=True,
+                    fig_size=(14, 8),
+                    fig_name='img/ice_ti_{}'.format(case),
+                    cmap_name='coolwarm',
+                    x_label='$x$ $(m)$',
+                    y_label='$y$ $(m)$',
+                    aspect_ratio='equal')
+
+            del res_ice
 

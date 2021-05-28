@@ -18,7 +18,7 @@ RESULTS FILE                                = 'r2d_stlawrence.slf'
 TITLE = 'ST LAWRENCE RIVER'
 VARIABLES FOR GRAPHIC PRINTOUTS             = 'U,V,S,B,H,W,T1'
 TIME STEP                                   = 1.
-NUMBER OF TIME STEPS                        = 7200 /21600
+NUMBER OF TIME STEPS                        = 86400
 GRAPHIC PRINTOUT PERIOD                     = 3600
 LISTING PRINTOUT PERIOD                     = 3600
 /
@@ -48,11 +48,13 @@ INITIAL VALUES OF TRACERS                   = 0.0
 /----------------------------------------------------------------------
 / INLET; OUTLET
 /PRESCRIBED ELEVATIONS                      = 74.322; 0.
-/PRESCRIBED FLOWRATES                       = 0.; 7647.
+/PRESCRIBED FLOWRATES                       = 0.; 6400.0
+LIQUID BOUNDARIES FILE                      = 'bnd_stlawrence.txt'
+OPTION FOR LIQUID BOUNDARIES                = 1;1;1;1
+VELOCITY PROFILES                           = 1;1;1;1
+/
 / BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ....
 /PRESCRIBED TRACERS VALUES                  = 0.0;0.0 ; 0.0;0.0
-/
-LIQUID BOUNDARIES FILE                      = 'bnd_stlawrence.txt'
 /
 /----------------------------------------------------------------------
 /                       TURBULENCE MODEL
@@ -64,7 +66,7 @@ VELOCITY DIFFUSIVITY                        = .01
 /                      FRICTION PARAMETERS
 /----------------------------------------------------------------------
 LAW OF BOTTOM FRICTION                      = 4
-FRICTION COEFFICIENT                        = .024
+FRICTION COEFFICIENT                        = .025
 /
 /----------------------------------------------------------------------
 /                       NUMERICAL OPTIONS
