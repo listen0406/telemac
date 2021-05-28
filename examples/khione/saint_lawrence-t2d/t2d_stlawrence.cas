@@ -18,7 +18,7 @@ RESULTS FILE                                = 'r2d_stlawrence.slf'
 TITLE = 'ST LAWRENCE RIVER'
 VARIABLES FOR GRAPHIC PRINTOUTS             = 'U,V,S,B,H,W,T1'
 TIME STEP                                   = 1.
-NUMBER OF TIME STEPS                        = 86400
+NUMBER OF TIME STEPS                        = 14400 /86400
 GRAPHIC PRINTOUT PERIOD                     = 3600
 LISTING PRINTOUT PERIOD                     = 3600
 /

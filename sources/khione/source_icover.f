@@ -90,7 +90,7 @@
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(IPREC.GT.0)THEN
 !             DYNAMIC ICE LAYER
-              IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
+              IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
                 IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
      &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
                   SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
@@ -113,9 +113,8 @@
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I),DT)
 !
 !             DYNAMIC ICE LAYER
-              IF((DYN_ICOVER).AND.(THIFEMS%R(I).LE.0.D0)) THEN
-                IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
-     &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+              IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
+                IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
                   IF (SRCTI_TMP.LE.0.D0) THEN
                     SRCCI_P = SRCTI_TMP/PRE_MIN
                   ENDIF
@@ -159,8 +158,7 @@
 !
 !             SURFACE FRACTION LOWER THAN MAXIMUM
 !             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
-              IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
-     &           (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
 !               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
 !               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
                 IF(TN%ADR(IND_DCI)%P%R(I) +
@@ -171,17 +169,18 @@
 !               IF SOURCE GIVES SURFACE FRACTION LOWER THAN 1
 !               > UPDATE OF SURFACE FRACTION AT MINIMAL THICKNESS
                 ELSE
-                  SRCTI = MAX(PRE_MIN-TN%ADR(IND_DTI)%P%R(I),0.D0)/DT
+                  SRCTI = 0.D0
                 ENDIF
 !             SURFACE FRACTION AT MAXIMUM
 !             > SOURCE ON SURFACE THICKNESS
               ELSE
 !               IF SOURCE GIVES LOWER THICKNESS THAN PRE_MIN
 !               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
-                IF(TN%ADR(IND_DTI)%P%R(I) +
-     &             DT*SRCTI.LT.PRE_MIN) THEN
-                  TIDIFF = PRE_MIN - TN%ADR(IND_DTI)%P%R(I)
-                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN
+                IF(MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN) + 
+     &             DT*SRCTI.LT.PRE_MIN) THEN 
+                  TIDIFF = PRE_MIN - MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN)
+                  ! HERE SRCTI<0 AND -TIDIFF>0
+                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN 
                   SRCTI = TIDIFF/DT
 !               IF SOURCE GIVES GREATER THICKNESS THAN PRE_MIN
 !               > UPDATE OF THICKNESS AT MAXIMAL SURFACE FRACTION

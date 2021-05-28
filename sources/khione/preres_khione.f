@@ -55,7 +55,12 @@
 !     COMPUTING TOTAL ICE THICKNESS
 !=======================================================================
 !
-      CALL OS( 'X=Y     ', X=THIFEM,Y=THIFEMS)
+      IF(DYN_ICOVER) THEN
+!       TOTAL ti = STATIC ICE ti + DYN. ICE ti
+        CALL OS( 'X=Y+Z   ', X=THIFEM,Y=THIFEMS,Z=TN%ADR(IND_DTI)%P)
+      ELSE
+        CALL OS( 'X=Y     ', X=THIFEM,Y=THIFEMS)
+      ENDIF
 !
 !=======================================================================
 !     COMPUTES THE EQUIVALENT SURFACE ELEVATION

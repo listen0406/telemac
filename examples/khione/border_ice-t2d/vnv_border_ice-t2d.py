@@ -66,7 +66,7 @@ class VnvStudy(AbstractVnvStudy):
         geo, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
         #res_ini = TelemacFile(self.get_study_file('vnv_ini:T2DRES'))
         res_seq = TelemacFile(self.get_study_file('vnv_seq:T2DRES'))
-        res_ice_seq = TelemacFile(self.get_study_file('vnv_seq:ICERES'))
+        res_ice_seq = TelemacFile(self.get_study_file('vnv_par:ICERES'))
 
         #======================================================================
         # DESCRIPTION PLOTS:
@@ -165,6 +165,7 @@ class VnvStudy(AbstractVnvStudy):
                 'SOLID ICE THICK.',
                 res_ice_seq,
                 time=time,
+                var_factor=1000.0,
                 filled_contours=True,
                 fig_size=fig_size,
                 fig_name='img/ti-2d_scalarmap_{}min'.format(minutes[idx]),

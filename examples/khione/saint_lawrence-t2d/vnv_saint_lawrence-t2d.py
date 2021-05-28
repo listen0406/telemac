@@ -27,19 +27,19 @@ class VnvStudy(AbstractVnvStudy):
         # sequentiel
         self.add_study('vnv1_seq', 'telemac2d', 't2d_stlawrence.cas')
         # parallel
-        cas = TelemacCas('t2d_stlawrence.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv1_par', 'telemac2d', 't2d_stlawrence.cas', cas=cas)
-        del cas
+#        cas = TelemacCas('t2d_stlawrence.cas', get_dico('telemac2d'))
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('vnv1_par', 'telemac2d', 't2d_stlawrence.cas', cas=cas)
+#        del cas
 
         #----------------------------------------------------------------------
         # sequentiel
         self.add_study('vnv2_seq', 'telemac2d', 't2d_stlawrence_dynice.cas')
         # parallel
-        cas = TelemacCas('t2d_stlawrence_dynice.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv2_par', 'telemac2d', 't2d_stlawrence_dynice.cas', cas=cas)
-        del cas
+#        cas = TelemacCas('t2d_stlawrence_dynice.cas', get_dico('telemac2d'))
+#        cas.set('PARALLEL PROCESSORS', 4)
+#        self.add_study('vnv2_par', 'telemac2d', 't2d_stlawrence_dynice.cas', cas=cas)
+#        del cas
 
 
     def _check_results(self):
@@ -47,7 +47,10 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-
+        self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-6])
+        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-6])
+        self.check_epsilons('vnv2_seq:T2DRES', 'f2d_stlawrence_dynice.slf', eps=[1.E-6])
+        self.check_epsilons('vnv2_seq:ICERES', 'fce_stlawrence_dynice.slf', eps=[1.E-6])
 
     def _post(self):
         """
