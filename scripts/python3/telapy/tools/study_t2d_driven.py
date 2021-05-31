@@ -1384,6 +1384,8 @@ class Telemac2DStudy(object):
                                     np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum()                      
                         del mask_h
                     del fld_interp
+                    if var.upper() == 'Z':
+                        del fldh_interp
 
     def gather_obs(self):
         """
