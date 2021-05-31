@@ -9,15 +9,13 @@ import json
 import math
 import os
 import re
-import subprocess
-import tempfile
 import time
-from shutil import copy2, rmtree, move, copystat
-from config import CFGS, update_config
+from shutil import copy2, rmtree, move
+from config import CFGS
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.study import Study
 from execution.telemac_cas import TelemacCas
-from pretel.chop_selafin import ChopSelafin
+from pretel.manip_telfile import alter
 from telapy.tools.driven_utils import shell_cmd, mpirun_cmd
 
 
@@ -611,7 +609,7 @@ class LongCplDriver:
             if tdeb + freq < tfinal:
                 #    # ~~~ Creation 2D reprise files ~~~~~
                 chop_step = int(freq / (self.param['freq_res'] *
-                                self.param['dt_couplage']) + 1)
+                                self.param['dt_couplage']) )
 
                 if self.param['Run_type_2D'].lower() == 'parallele':
                     prepath_para = os.path.join(self.cas_file_tmp, 'T2DPRE')
@@ -619,8 +617,9 @@ class LongCplDriver:
                     for file in glob.glob(globpattern):
                         os.remove(file)
 
-                slf = ChopSelafin('T2DRES', (chop_step, chop_step, chop_step))
-                slf.put_content('T2DPRE')
+                alter('T2DRES', 'T2DPRE', bnd_file='T2DCLI',
+                      tfrom=chop_step, tstep=chop_step, tend=chop_step,
+                      force=True)
 
             #    # ~~~ Creation result files ~~~~~
             #    # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

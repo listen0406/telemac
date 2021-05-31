@@ -1745,7 +1745,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                    .format(type(values)))
 
         self.add_data(varname, self.varunits[var_idx], self.times[record],
-                      record, var_idx == 1, data)
+                      record, var_idx == 0, data)
 
     ###
     # Loading/Dumping functions

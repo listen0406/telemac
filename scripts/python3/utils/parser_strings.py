@@ -85,8 +85,7 @@ def parse_array_frame(string, size=-1):
     if string == '[]':
         if size >= 0:
             return [range(size)]
-        else:
-            return [[0, -1, 1]]
+        return [[0, -1, 1]]
 
     # ~~ Identify individual frames ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for node in re.findall(SIMPLE, string + ','):
@@ -186,8 +185,7 @@ def parse_array_point(string, size=-1):
     if string == '':
         if size >= 0:
             return [([], range(size))]
-        else:
-            return [([], [0])]
+        return [([], [0])]
 
     # ~~ Identify individual points ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for node in re.findall(COMPLX, string + ','):
@@ -313,7 +311,7 @@ def parse_array_grid(string, size):
                      (x_o + n_x * dist / 2.0, y_o + n_y * dist / 2.0),
                      [n_x, n_y]]]
         # TODO: make sure you can suport this option
-        elif len(size) == 2 and len(size[0]) == 3:
+        if len(size) == 2 and len(size[0]) == 3:
             z_o = (maxz + minz) / 2.0
             n_z = 10
             dizt = (maxx - minx) / (1.0 * n_z)  # arbitrary value of 10 points
@@ -322,11 +320,10 @@ def parse_array_grid(string, size):
                      (x_o + n_x * dist / 2.0, y_o + n_y * dist / 2.0, z_o\
                       + n_z * dizt / 2.0),
                      [n_x, n_y, n_z]]]
-        else:
-            return [[(x_o - n_x * dist / 2.0, y_o - n_y * dist / 2.0),
-                     (x_o + n_x * dist / 2.0, y_o + n_y * dist / 2.0),
-                     range(minp, maxp),
-                     [n_x, n_y, n_z]]]
+        return [[(x_o - n_x * dist / 2.0, y_o - n_y * dist / 2.0),
+                 (x_o + n_x * dist / 2.0, y_o + n_y * dist / 2.0),
+                 range(minp, maxp),
+                 [n_x, n_y, n_z]]]
 
     # ~~ Decoding of user entrance ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     s2g = parse_array_point(string)
