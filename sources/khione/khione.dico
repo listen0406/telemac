@@ -2947,12 +2947,12 @@ RUBRIQUE1 =
 CHOIX =
 '0="PAS D''ENSEMENCEMENT"';
 '1="SEUIL MINIMUM DE CONC."';
-'2="TAUX D''ENSEMENCEMENT CONSTANT"';
+'2="TAUX D''ENSEMENCEMENT SURFACIQUE CONSTANT"';
 '3="OPTIONS 1 AND 2"'
 CHOIX1 =
 '0="NO SEEDING"';
 '1="MINIMUM CONC. THRESHOLD"';
-'2="CONSTANT SEEDING RATE"';
+'2="CONSTANT SURFACIC SEEDING RATE"';
 '3="BOTH OPTIONS 1 AND 2"'
 AIDE =
 'Choix du modele d''ensemencement du frasil.'
@@ -2973,9 +2973,9 @@ RUBRIQUE1 =
 'FRAZIL';'PHYSICAL PARAMETERS'
 NIVEAU = 2
 AIDE =
-'Nombre de cristaux par unite de volume ajoutees par seconde.'
+'Nombre de cristaux par unite de surface ajoutees par seconde.'
 AIDE1 =
-'Number of crystals per unit volume added per second.'
+'Number of crystals per unit surface added per second.'
 
 NOM = 'NOMBRE MINIMUM DE CRISTAUX DE FRASIL'
 NOM1 = 'MINIMUM NUMBER OF FRAZIL CRYSTALS'

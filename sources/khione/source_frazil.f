@@ -105,7 +105,8 @@
 !
         DO I = 1,NPOIN
 !
-! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
+! ~~>     DOES NOT APPLY HEAT EXCHANGES AND FRAZIL SOURCES
+!         ON DRY BANKS
           IF( HN%R(I).GT.EPS ) THEN
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -134,7 +135,7 @@
      &          CF%R(I),AK,EP,ITURB_TEL)
 !
 ! ~~>         SEEDING
-              CALL SEEDING(I+II,TN,TMELT%R(I+II),SRCSE,MINFLAG)
+              CALL SEEDING(I+II,HN%R(I),TN,TMELT%R(I+II),SRCSE,MINFLAG)
 !
 ! ~~>         COMPUTE THERMAL GROWTH/DECAY
               CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,

@@ -300,7 +300,7 @@
                       SUBROUTINE SEEDING
 !                     ******************
 !
-     &  ( I, TN, TFRZ, SRCSE, MINFLAG )
+     &  ( I, HN, TN, TFRZ, SRCSE, MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -310,6 +310,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| I          |-->| CELL INDEX
+!| HN         |-->| WATER DEPTH
 !| TN         |<->| TRACERS
 !| TFRZ       |-->| FREEZING TEMPERATURE
 !| SRCSE      |<->| EXPLICIT SOURCE OF FRAZIL
@@ -326,7 +327,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)    :: TN
       LOGICAL, INTENT(INOUT)           :: MINFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSE(NC_FRA)
-      DOUBLE PRECISION, INTENT(IN)     :: TFRZ
+      DOUBLE PRECISION, INTENT(IN)     :: HN,TFRZ
       INTEGER, INTENT(IN)              :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -376,7 +377,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF((ISEED.EQ.2).OR.(ISEED.EQ.3)) THEN
         DO K=1,NC_FRA
-          SRCSE(K) = VK_FRZL(K)*SEEDR
+          SRCSE(K) = VK_FRZL(K)*SEEDR/HN
         ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~
