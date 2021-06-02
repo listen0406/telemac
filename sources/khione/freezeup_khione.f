@@ -706,6 +706,8 @@
 !           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
             SRCP(K) = MAX(-DEPK(K)*VBK(K)*TN%ADR(J)%P%R(I),
      &                    -TN%ADR(J)%P%R(I)*HN/DT)
+          ELSE
+            SRCP(K) = 0.D0
           ENDIF
 
 !         SUM FOR THE DYN. ICE COVER SOURCE
