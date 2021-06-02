@@ -18,7 +18,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 4
+        self.rank = 3
         self.tags = ['telemac2d', 'fv']
         self.refinement_levels = 3
         self.temporary_files = []
@@ -31,7 +31,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Numerical schemes tested:
         self.FE_schemes = []
-        self.FV_schemes = ['TPF', 'OTPF', 'EFE']
+        self.FV_schemes = ['TPF', 'RTPF', 'HEFE']
 
         self.schemes = self.FE_schemes + self.FV_schemes
 
@@ -39,13 +39,15 @@ class VnvStudy(AbstractVnvStudy):
         if scheme == 'TPF':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 2)
-        elif scheme == 'OTPF':
+            cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        elif scheme == 'RTPF':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
-        elif scheme == 'EFE':
+            cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        elif scheme == 'HEFE':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 1)
-
+            cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
 
     def _pre(self):
         """

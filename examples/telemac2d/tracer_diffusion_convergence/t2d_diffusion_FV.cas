@@ -11,7 +11,7 @@
 FORTRAN FILE                    = 'user_fortran'
 GEOMETRY FILE                   = geo_flume_sym.slf
 BOUNDARY CONDITIONS FILE        = geo_flume_sym.cli
-RESULTS FILE                    = r2d_flume.slf
+RESULTS FILE                    = r2d_diffusion.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

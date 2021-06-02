@@ -32,7 +32,6 @@ class VnvStudy(AbstractVnvStudy):
             self.geo_file = "geo_flume_unstruct.slf"
             self.cli_file = "geo_flume_unstruct.cli"
 
-
     def _pre(self):
         """
         Defining the studies
@@ -49,13 +48,14 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 2)
+        cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
         self.add_study('tpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('tpf_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
-        # ORTHOGONAL TWO POINT FLUX SCHEME
+        # RECONSTRUCTED TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -64,13 +64,14 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
-        self.add_study('otpf_seq', 'telemac2d', casname, cas=cas)
+        cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        self.add_study('rtpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('otpf_par', 'telemac2d', casname, cas=cas)
+        self.add_study('rtpf_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
-        # EXPLICIT FINITE ELEMENT
+        # HIBRID EXPLICIT FINITE ELEMENT
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -79,30 +80,28 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 1)
-        self.add_study('efe_seq', 'telemac2d', casname, cas=cas)
+        cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        self.add_study('hefe_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('efe_par', 'telemac2d', casname, cas=cas)
+        self.add_study('hefe_par', 'telemac2d', casname, cas=cas)
         del cas
-
-#        #======================================================================
-#        # EF SCHEME
-#        cas = TelemacCas('t2d_diffusion_FE.cas', get_dico('telemac2d'))
-#        cas.set('GEOMETRY FILE', self.geo_file)
-#        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
-#        cas.set('DURATION', self.final_time)
-#        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-#        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
-#        self.add_study('fe_seq', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('fe_par', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
-#        del cas
-
 
     def _check_results(self):
         """
         Post-treatment processes
         """
+        if self.mesh_type==1:
+            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
+            self.check_epsilons('hefe_seq:T2DRES', 'f2d_diffusion_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[1e-6])
+
+            self.check_epsilons('rtpf_seq:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_par:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_seq:T2DRES', 'rtpf_par:T2DRES', eps=[1e-6])
 
     def _post(self):
         """
