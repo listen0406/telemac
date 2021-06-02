@@ -1411,6 +1411,10 @@
 !
       INTEGER, ALLOCATABLE :: MVIST(:)
 !
+!     OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION
+!
+      INTEGER BNDTYP
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

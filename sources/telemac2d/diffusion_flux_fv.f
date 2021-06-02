@@ -36,7 +36,7 @@
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
      &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
-     &                                 CFLWTD,H,EPS_FV
+     &                                 CFLWTD,H,EPS_FV,BNDTYP
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
@@ -78,16 +78,9 @@
       DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
       DOUBLE PRECISION, PARAMETER :: EPS_DTD = 1.D-8
-!
-!-----------------------------------------------------------------------
-!     ADVANCED NUMERICAL PARAMETERS (TODO: DEFINE KEYWORDS)
-!
-!     DIRICHLET BND CONDITION IMPOSITION TYPE (.TRUE.=>STRONG)
-      LOGICAL, PARAMETER :: BNDSTR = .TRUE. 
-!     RELAXATION PARAMETER FOR WEAK IMPOSITION OF DIRICHLET BC
-      DOUBLE PRECISION, PARAMETER :: RELAX = 0.5D0
-!
-!     NEUMANN BND CONDITION AT DRY/WET INTERFACES
+!     RELAXATION PARAMETER FOR WEAK IMPOSITION OF DIRICHLET BC:
+      DOUBLE PRECISION, PARAMETER :: RELAX = 0.25D0
+!     NEUMANN BND CONDITION AT DRY/WET INTERFACES:
       LOGICAL, PARAMETER :: DRYNEU = .TRUE.
 !
 !-----------------------------------------------------------------------
@@ -102,8 +95,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     BOUNDARY CONDITIONS (STRONG - DEFAULT)
-      IF(BNDSTR.EQV..TRUE.)THEN
+!     BOUNDARY CONDITIONS (STRONG)
+      IF(BNDTYP.EQ.2)THEN
         IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
         DO K=1,NPTFR
           IS = MESH%NBOR%I(K)
@@ -424,7 +417,7 @@
 !-----------------------------------------------------------------------
 !
 !     BOUNDARY CONDITIONS (WEAK)
-      IF(BNDSTR.EQV..FALSE.)THEN
+      IF(BNDTYP.EQ.1)THEN
         IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
         DO K=1,NPTFR
           IS=MESH%NBOR%I(K)
