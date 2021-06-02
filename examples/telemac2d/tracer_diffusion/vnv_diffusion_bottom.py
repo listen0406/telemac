@@ -35,7 +35,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        casname='t2d_diffusion_FV_b.cas'
+        casname='t2d_diffusion_FV_bottom.cas'
 
         #======================================================================
         # TWO POINT FLUX SCHEME
@@ -82,23 +82,22 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('hefe_par', 'telemac2d', casname, cas=cas)
         del cas
 
-        #======================================================================
-        # EF SCHEME
-        cas = TelemacCas('t2d_diffusion_FE_b.cas', get_dico('telemac2d'))
-        cas.set('GEOMETRY FILE', self.geo_file)
-        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
-        cas.set('DURATION', self.final_time)
-        cas.set('VELOCITY DIFFUSIVITY', self.nu)
-        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
-        self.add_study('fe_seq', 'telemac2d', casname, cas=cas)
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('fe_par', 'telemac2d', casname, cas=cas)
-        del cas
-
     def _check_results(self):
         """
         Post-treatment processes
         """
+        if self.mesh_type==1:
+            self.check_epsilons('tpf_seq:T2DRES', 'f2d_diffusion_bot_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_bot_tpf.slf', eps=[1e-6])
+            self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
+
+            self.check_epsilons('hefe_seq:T2DRES', 'f2d_diffusion_bot_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_bot_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[1e-6])
+
+            self.check_epsilons('rtpf_seq:T2DRES', 'f2d_diffusion_bot_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_par:T2DRES', 'f2d_diffusion_bot_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_seq:T2DRES', 'rtpf_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
@@ -118,43 +117,6 @@ class VnvStudy(AbstractVnvStudy):
         res,  _ = self.get_study_res('tpf_seq:T2DRES')
 
         #======================================================================
-        # DESCRIPTION PLOTS:
-        #
-        # Plot mesh
-        vnv_plot2d(\
-            '',
-            geom,
-            fig_size=(10, 2),
-            fig_name='img/diffusiontracer_mesh0',
-            annotate_bnd=True,
-            plot_mesh=True)
-
-
-        #======================================================================
-        # PLOT 2D
-        records = [0, 10, -1]
-
-        for j, res in  enumerate(res_list):
-            for idx, record in enumerate(records):
-                vnv_plot2d(\
-                    'TRACER 1',
-                    res,
-                    record=record,
-                    fig_size=(10, 2),
-                    fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
-                    filled_contours=True,
-                    plot_mesh=True)
-
-                vnv_plot2d(\
-                    'TRACER 2',
-                    res,
-                    record=record,
-                    fig_size=(10, 2),
-                    fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
-                    filled_contours=True,
-                    plot_mesh=True)
-
-        #======================================================================
         # PLOT 1D
         vnv_plot1d_polylines(\
             'FREE SURFACE',
@@ -167,7 +129,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
             plot_bottom=True)
 
-        records = [1,2,3,4,5,6,7,8,9,10,-1]
+        records = [0,-1]
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\

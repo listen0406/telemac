@@ -8,9 +8,9 @@
 /
 /DEBUGGER = 1
 /
-FORTRAN FILE                    = 'user_fortran_b'
+FORTRAN FILE                    = 'user_fortran_advection'
 GEOMETRY FILE                   = geo_flume_sym.slf
-BOUNDARY CONDITIONS FILE        = geo_flume_sym_dir.cli
+BOUNDARY CONDITIONS FILE        = geo_flume_sym_neu.cli
 RESULTS FILE                    = r2d_flume.slf
 /
 /----------------------------------------------
@@ -21,10 +21,10 @@ TITLE : 'FLUME TRACER DIFFUSION FV'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N,O'
 /
-GRAPHIC PRINTOUT PERIOD         = 1
-LISTING PRINTOUT PERIOD         = 100
+GRAPHIC PRINTOUT PERIOD         = 10
+LISTING PRINTOUT PERIOD         = 10
 /
-DURATION                        = 10
+DURATION                        = 7.5
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
 /
@@ -41,7 +41,7 @@ INITIAL ELEVATION               = 1.0
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED FLOWRATES            = 0.0;0.0
+PRESCRIBED FLOWRATES            = 0.0;2.0
 PRESCRIBED ELEVATIONS           = 1.0;1.0
 /
 /----------------------------------------------
