@@ -53,7 +53,7 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # ORTHOGONAL TWO POINT FLUX SCHEME
+        # RECONSTRUCTED TWO POINT FLUX SCHEME
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -62,13 +62,13 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [3,3])
-        self.add_study('otpf_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('rtpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('otpf_par', 'telemac2d', casname, cas=cas)
+        self.add_study('rtpf_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
-        # EXPLICIT FINITE ELEMENT
+        # HYBRID EXPLICIT FINITE ELEMENT
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -77,9 +77,9 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [1,1])
-        self.add_study('efe_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('hefe_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('efe_par', 'telemac2d', casname, cas=cas)
+        self.add_study('hefe_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
@@ -105,13 +105,13 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons('tpf_par:T2DRES', 'f2d_diffusion_dir_tpf.slf', eps=[1e-6])
             self.check_epsilons('tpf_seq:T2DRES', 'tpf_par:T2DRES', eps=[1e-6])
 
-            self.check_epsilons('efe_seq:T2DRES', 'f2d_diffusion_dir_efe.slf', eps=[1e-6])
-            self.check_epsilons('efe_par:T2DRES', 'f2d_diffusion_dir_efe.slf', eps=[1e-6])
-            self.check_epsilons('efe_seq:T2DRES', 'efe_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('hefe_seq:T2DRES', 'f2d_diffusion_dir_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_dir_hefe.slf', eps=[1e-6])
+            self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[1e-6])
 
-            self.check_epsilons('otpf_seq:T2DRES', 'f2d_diffusion_dir_otpf.slf', eps=[1e-6])
-            self.check_epsilons('otpf_par:T2DRES', 'f2d_diffusion_dir_otpf.slf', eps=[1e-6])
-            self.check_epsilons('otpf_seq:T2DRES', 'otpf_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('rtpf_seq:T2DRES', 'f2d_diffusion_dir_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_par:T2DRES', 'f2d_diffusion_dir_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf_seq:T2DRES', 'rtpf_par:T2DRES', eps=[1e-6])
 
 
     def _post(self):
