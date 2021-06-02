@@ -476,7 +476,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'loc' or f == 'flag'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'loc' or f == 'flag' or f == 'mod bias'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -768,7 +768,10 @@ class EnsObs(EnsDict):
                         for f in dict[v][td]:
                             if isinstance(dict[v][td][f],np.ndarray):
                                 if f not in self[v][t]:
-                                    self[v][t][f]=np.full(oldlen,np.nan)
+                                    if f != 'mod bias':
+                                        self[v][t][f]=np.full(oldlen,np.nan)
+                                    else:
+                                        self[v][t][f]=np.full(oldlen,0.0,dtype=np.float64)
                                 else:
                                     if not isinstance(self[v][t][f],np.ndarray):
                                         self[v][t][f]=np.array(self[v][t][f],
@@ -786,8 +789,12 @@ class EnsObs(EnsDict):
                         for f in self[v][t]:
                             if f not in dict[v][td]:
                                 if isinstance(self[v][t][f],np.ndarray):
-                                    self[v][t][f]=np.hstack((self[v][t][f],
-                                                             np.full(newlen,np.nan)))
+                                    if f != 'mod bias':
+                                        self[v][t][f]=np.hstack((self[v][t][f],
+                                                                 np.full(newlen,np.nan)))
+                                    else:
+                                        self[v][t][f]=np.hstack((self[v][t][f],
+                                                                 np.full(newlen,0.0,dtype=np.float64)))
                                 else:
                                     self[v][t][f]+=[None for i in range(newlen)]
                     else:

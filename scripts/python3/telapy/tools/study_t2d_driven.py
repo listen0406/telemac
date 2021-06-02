@@ -440,6 +440,7 @@ class Telemac2DStudy(object):
                       If missing or set to None the observations is considered both 'assim' and 'valid'
             - 'val' : optional list of observation values at positions
             - 'std' : optional list of observation rms at positions
+            - 'mod bias' : optional list of estimated model bias at obs position for in situ instr.
 
           Properties in obs dict entries:
           - 'time origin' : can be 'absolute' or 'event' i.e. times are taken as they are
@@ -1256,7 +1257,7 @@ class Telemac2DStudy(object):
                     nobs = self.obs[v][t_in]['pos']
                     trnd = self.dt * round(t / self.dt)
                     if trnd not in self.tobs[v]:
-                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'instr': [], 'val': [], 'std': [], 'time': []}
+                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'instr': [], 'val': [], 'std': [], 'mod bias': [], 'time': []}
                     self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
                     if 'loc' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['loc'].extend(self.obs[v][t_in]['loc'])
@@ -1274,6 +1275,10 @@ class Telemac2DStudy(object):
                         self.tobs[v][trnd]['tru'].extend(self.obs[v][t_in]['tru'])
                     if 'std' in self.obs[v][t_in]:
                         self.tobs[v][trnd]['std'].extend(self.obs[v][t_in]['std'])
+                    if 'mod bias' in self.obs[v][t_in]:
+                        self.tobs[v][trnd]['mod bias'].extend(self.obs[v][t_in]['mod bias'])
+                    else:
+                        self.tobs[v][trnd]['mod bias'].extend([0.0 for p in self.obs[v][t_in]['pos']])
                     self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
                     if 'Hx' not in self.obs[v][t_in]:
                         shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
@@ -1347,10 +1352,13 @@ class Telemac2DStudy(object):
                     # Interpolate in situ observations
                     if ins_id:
                         ins_pos = [points[i] for i in ins_id]
+                        ins_bias = np.array([slot[var]['mod bias'][i] if 'mod bias' in slot[var]
+                                             else 0.0 for i in ins_id],
+                                            dtype=np.float64)
                         self.Hx_inst[curr_time][var][ins_id] = \
                              np.array(fld_interp([pt[0] for pt in ins_pos],
                                                  [pt[1] for pt in ins_pos]).tolist(),
-                                      dtype=np.float64)
+                                      dtype=np.float64) + ins_bias
                     # Interpolate averaged observations
                     for i in ave_id:
                         if var.upper() == 'Z':
