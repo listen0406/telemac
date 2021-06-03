@@ -700,35 +700,39 @@ class EnKF:
         print('Ensemble size is {}'.format(Ne))
         Nobs = ens_obs.get_flagged_size(flag='assim')
         print('Total obs vector size is {}'.format(Nobs))
-        print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
-        if self.bkg_anomalies_from == 'random':
-            print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt))
-        print('x_a update method {}'.format(self.upd_ana))
-        if self.infl_ana:
-            print('x_a inflation factor {}'.format(self.infl_ana))
-
-        xb = ens_obs['Properties']['Pert']
-        Hxb = ens_obs.flatten('Hx',flag='assim')
-        yo = ens_obs.flatten('val',flag='assim')
-        y_rms = ens_obs.flatten('std',flag='assim')
-
-        if self.verbose:
-            print('flattened yo\n',yo)
-            print('flattened Hxb\n',Hxb)
-
-        obserr = GaussRV(C=y_rms**2)
-        if self.verbose:
-            print ('flattened Obs std',y_rms)
-            print ('R matrix\n', obserr.C)
-
-        xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
-
-        if self.infl_ana:
-            xa = post_process(xa, self.infl_ana, rot=None)
-
-        if ctrl:
-            if hasattr(ctrl.pert_config, "enforce_range"):
-                xa = ctrl.pert_config.enforce_range(xa)
+        if Nobs == 0:
+            print('No valid observations on current window: xa will be a copy of xb')
+            xa = copy.deepcopy(xb)
+        else:
+            print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
+            if self.bkg_anomalies_from == 'random':
+                print('fraction of x_a in x_b anomalies {}'.format(self.xa_anom_wgt))
+            print('x_a update method {}'.format(self.upd_ana))
+            if self.infl_ana:
+                print('x_a inflation factor {}'.format(self.infl_ana))
+            
+            xb = ens_obs['Properties']['Pert']
+            Hxb = ens_obs.flatten('Hx',flag='assim')
+            yo = ens_obs.flatten('val',flag='assim')
+            y_rms = ens_obs.flatten('std',flag='assim')
+            
+            if self.verbose:
+                print('flattened yo\n',yo)
+                print('flattened Hxb\n',Hxb)
+            
+            obserr = GaussRV(C=y_rms**2)
+            if self.verbose:
+                print ('flattened Obs std',y_rms)
+                print ('R matrix\n', obserr.C)
+            
+            xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
+            
+            if self.infl_ana:
+                xa = post_process(xa, self.infl_ana, rot=None)
+            
+            if ctrl:
+                if hasattr(ctrl.pert_config, "enforce_range"):
+                    xa = ctrl.pert_config.enforce_range(xa)
 
         if self.verbose:
             print('\nx_b\n',xb)
