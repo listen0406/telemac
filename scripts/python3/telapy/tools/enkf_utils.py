@@ -702,6 +702,7 @@ class EnKF:
         print('Total obs vector size is {}'.format(Nobs))
         if Nobs == 0:
             print('No valid observations on current window: xa will be a copy of xb')
+            xb = ens_obs['Properties']['Pert']
             xa = copy.deepcopy(xb)
         else:
             print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
