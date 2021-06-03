@@ -118,17 +118,6 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # PLOT 1D
-        vnv_plot1d_polylines(\
-            'FREE SURFACE',
-            res_list,
-            res_labels,
-            record=-1,
-            fig_size=(8, 3),
-            y_label='z',
-            x_label='x',
-            fig_name='img/t2d_diffusiontracer_vf_h_{}'.format(record),
-            plot_bottom=True)
-
         records = [0,-1]
 
         for idx, record in enumerate(records):
