@@ -1336,6 +1336,7 @@
 !     AGGLOT   = MOTREA( ADRESS(2,49) )
       AGGLOT   = AGGLOC
       CFLWTD   = MOTREA( ADRESS(2,50) )
+      FWTD     = MOTREA( ADRESS(2,91) )
       NPERIAF   = DIMEN(2,51)
       IF(NPERIAF.GT.0) THEN
         DO K=1,MAX(NPERIAF,50)

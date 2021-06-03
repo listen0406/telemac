@@ -27,6 +27,7 @@ LISTING PRINTOUT PERIOD         = 100
 DURATION                        = 10
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.9
+DESIRED FOURIER NUMBER          = 0.9
 /
 /MASS-BALANCE                    = YES
 /

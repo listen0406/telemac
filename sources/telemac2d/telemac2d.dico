@@ -4594,6 +4594,24 @@ AIDE =
 AIDE1 =
 'Desired Courant number when \telkey{VARIABLE TIME-STEP} is set to YES.'
 /
+NOM = 'NOMBRE DE FOURIER SOUHAITE'
+NOM1 = 'DESIRED FOURIER NUMBER'
+TYPE = REAL
+INDEX = 91
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'FWTD'
+RUBRIQUE =
+'PARAMETRES GENERAUX';'TEMPS';''
+RUBRIQUE1 =
+'GENERAL PARAMETERS';'TIME';''
+NIVEAU = 0
+AIDE =
+'Nombre de Fourier souhaite en cas de pas de temps variable.'
+AIDE1 =
+'Desired Fourier number when \telkey{VARIABLE TIME-STEP} is set to YES.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 3.2-LOCATION
 ////////////////////////////////////////////////////////////////////////
@@ -6077,13 +6095,13 @@ AIDE =
 'Choix du type de condition limite de dirichlet:
 \begin{itemize}
 \item 1: weak,
-\item 2: strong,
+\item 2: strong.
 \end{itemize}'
 AIDE1 =
 'Choice of the dirichlet boundary condition type:
 \begin{itemize}
 \item 1: weak,
-\item 2: strong,
+\item 2: strong.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////

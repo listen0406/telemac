@@ -82,6 +82,21 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('hefe_par', 'telemac2d', casname, cas=cas)
         del cas
 
+        #======================================================================
+        # EF SCHEME
+        cas = TelemacCas('t2d_diffusion_FE_bottom.cas', get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
+        cas.set('OPTION FOR THE DIFFUSION OF TRACERS', 2)
+        self.add_study('fe_seq', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('fe_par', 'telemac2d', 't2d_diffusion_FE.cas', cas=cas)
+        del cas
+
+
     def _check_results(self):
         """
         Post-treatment processes

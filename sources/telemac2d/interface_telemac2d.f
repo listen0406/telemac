@@ -642,7 +642,7 @@
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
      &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
-     &                                 CFLWTD,H,EPS_FV,BNDTYP
+     &                                 FWTD,H,EPS_FV,BNDTYP
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
