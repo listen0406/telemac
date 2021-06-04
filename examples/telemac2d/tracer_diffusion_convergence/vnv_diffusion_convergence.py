@@ -80,6 +80,7 @@ class VnvStudy(AbstractVnvStudy):
             cas.set('RESULTS FILE', "r2d_flume0.slf")
             cas.set('VARIABLE TIME-STEP', self.variable_timestep)
             cas.set('DESIRED COURANT NUMBER', self.CFL)
+            cas.set('DESIRED FOURIER NUMBER', self.CFL)
             cas.set('DURATION', self.final_time)
             cas.set('VELOCITY DIFFUSIVITY', self.nu)
             cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
@@ -144,7 +145,7 @@ class VnvStudy(AbstractVnvStudy):
         res_list, res_labels = self.get_study_res(module='T2D')
 
         if self.variable_timestep:
-            time_label = "$CFL = {}$".format(self.CFL)
+            time_label = "$Fourier = {}$".format(self.CFL)
         else:
             time_label = "$\\Delta t = {:0.3f}$".format(self.timestep)
 

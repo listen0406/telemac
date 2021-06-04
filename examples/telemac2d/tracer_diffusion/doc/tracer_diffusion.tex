@@ -71,7 +71,7 @@ The schemes are selected via the keyword \telkey{FINITE VOLUME SCHEME FOR TRACER
 \subsection{Computation time}
 
 Simulation times for each of these cases with sequential and parallel runs
-(using 4 processors) are shown in figure ~\ref{fig:tracerdiffusion:cputime}
+(using 4 processors) are shown in Figure ~\ref{fig:tracerdiffusion:cputime}
 
 \begin{figure}[H]
   \centering
@@ -81,6 +81,10 @@ Simulation times for each of these cases with sequential and parallel runs
 
 
 \subsection{Comparison of diffusion schemes}
+
+The evolution of both tracers are plotted against time at the centerline of the flume
+in Figures ~\ref{fig:tracerdiffusion:T1_dir} and ~\ref{fig:tracerdiffusion:T2_dir} 
+respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 
 \begin{figure}[h!]
 \begin{minipage}[t]{0.5\textwidth}
@@ -115,16 +119,51 @@ Simulation times for each of these cases with sequential and parallel runs
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T1_9.png}
 \end{minipage}
-  \caption{Diffusion of the first tracer with Dirichlet boundary conditions (left) and Neumann boundaru conditions (right)}
+  \caption{Diffusion of the first tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right)}
   \label{fig:tracerdiffusion:T1_dir}
 \end{figure}
 
-
+\begin{figure}[h!]
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_0.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_0.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_3.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_3.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_6.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_6.png}
+\end{minipage}
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_9.png}
+\end{minipage}%
+\begin{minipage}[t]{0.5\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_9.png}
+\end{minipage}
+  \caption{Diffusion of the second tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right)}
+  \label{fig:tracerdiffusion:T2_dir}
+\end{figure}
 
 %--------------------------------------------------------------------------------------------------
 
 \section{Conclusion}
-\telemac{2D} is able to model passive scalar diffusion problems in shallow water flows with finite volume diffusion scheme.
+\telemac{2D} is able to model passive scalar diffusion problems in shallow water flows with finite volume diffusion schemes.
 
 
 
