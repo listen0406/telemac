@@ -137,14 +137,22 @@ class VnvStudy(AbstractVnvStudy):
             '',
             geom,
             fig_size=(10, 10),
-            fig_name='img/diffusiontracer_mesh0',
+            fig_name='img/diffusiontracer_mesh0_type{}'.format(self.mesh_type),
             annotate_bnd=True,
             plot_mesh=True)
 
+        vnv_plot2d(\
+            '',
+            geom,
+            fig_size=(10, 10),
+            xlim=[9.,11.],
+            ylim=[9.,11.],
+            fig_name='img/diffusiontracer_mesh0_zoom_type{}'.format(self.mesh_type),
+            plot_mesh=True)
 
         #======================================================================
         # PLOT 2D
-        records = [0, 2, 4, 6, 8, 10, -1]
+        records = [0, -1]
 
         for j, res in  enumerate(res_list):
             for idx, record in enumerate(records):
@@ -162,7 +170,8 @@ class VnvStudy(AbstractVnvStudy):
                     vmin=0., vmax=vmax1, nv=11,
                     cbar_extend='both',
                     fig_size=(10, 8),
-                    fig_name='img/diffusiontracer_T1_{}_{}'.format(res_labels[j], record),
+                    fig_name='img/diffusiontracer_T1_type{}_{}_{}'
+                              .format(self.mesh_type, res_labels[j], record),
                     filled_contours=True,
                     contours=True,
                     plot_mesh=False)
@@ -174,7 +183,8 @@ class VnvStudy(AbstractVnvStudy):
                     vmin=0., vmax=vmax2, nv=11,
                     cbar_extend='both',
                     fig_size=(10, 8),
-                    fig_name='img/diffusiontracer_T2_{}_{}'.format(res_labels[j], record),
+                    fig_name='img/diffusiontracer_T2_type{}_{}_{}'
+                             .format(self.mesh_type, res_labels[j], record),
                     filled_contours=True,
                     contours=True,
                     plot_mesh=False)
@@ -184,9 +194,10 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plotbar_cpu_times(\
              self.action_time,
              fig_size=(7, 3),
-             fig_name='img/t2d_diffusiontracer_cpu_times')
+             fig_name='img/t2d_diffusiontracer_cpu_times_type{}'
+                      .format(self.mesh_type))
 
-        records = range(10)
+        records = [0, -1]
 
         for idx, record in enumerate(records):
             vnv_plot1d_polylines(\
@@ -198,7 +209,8 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='tracer',
                 x_label='x',
                 ylim=[0,1],
-                fig_name='img/t2d_diffusiontracer_vf_T1_{}'.format(record),
+                fig_name='img/t2d_diffusiontracer_vf_T1_type{}_{}'
+                         .format(self.mesh_type, record),
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
@@ -212,7 +224,8 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='tracer',
                 x_label='x',
                 ylim=[0,1],
-                fig_name='img/t2d_diffusiontracer_vf_T2_{}'.format(record),
+                fig_name='img/t2d_diffusiontracer_vf_T2_type{}_{}'
+                         .format(self.mesh_type, record),
                 plot_bottom=True,
                 markers=True,
                 markevery=15)
