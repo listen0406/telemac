@@ -63,7 +63,6 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : INPOLY
       USE BIEF_DEF
       IMPLICIT  NONE
 !
@@ -158,6 +157,7 @@
      &                   TMP_CMI2,
      &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+
         COORD_G(1:NSEG,3) = TMP_CMI1
         COORD_G(1:NSEG,4) = TMP_CMI2
 !

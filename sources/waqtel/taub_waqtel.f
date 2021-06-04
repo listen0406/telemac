@@ -44,8 +44,6 @@
       INTEGER I
       DOUBLE PRECISION CC
 !
-      INTRINSIC SQRT
-!
 !-----------------------------------------------------------------------
 !
 !     TOB=0.5*RHO*CF*U^2

@@ -89,7 +89,8 @@
         TEXTE (32) = 'PEAK PERIOD TPR5S               '
         TEXTE (33) = 'PEAK PERIOD TPR8S               '
         TEXTE (34) = 'WAVE POWER      KW/M            '
-        TEXTE (35) = 'BETA                            '
+        TEXTE (35) = 'BREAKING RAT                    '
+        TEXTE (36) = 'WHITE CAPING                    '
 !-----------------------------------------------------------------------
 !
 !  FRENCH OR OTHER
@@ -130,7 +131,8 @@
         TEXTE (32) = 'PERIODE PIC TPR5S               '
         TEXTE (33) = 'PERIODE PIC TPR8S               '
         TEXTE (34) = 'PUISSANCE HOULE KW/M            '
-        TEXTE (35) = 'BETA                            '
+        TEXTE (35) = 'TAUX DEFERLEMENT                '
+        TEXTE (36) = 'TAUX MOUTONEMENT                '
       ENDIF
 !-----------------------------------------------------------------------
 !
@@ -171,6 +173,7 @@
       MNEMO(33)   = 'TPR8    '
       MNEMO(34)   = 'POW     '
       MNEMO(35)   = 'BETA    '
+      MNEMO(36)   = 'BETAWC  '
 !
 !-----------------------------------------------------------------------
 !

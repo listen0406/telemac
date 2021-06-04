@@ -70,7 +70,7 @@
 !     LOCAL VARIABLES
       INTEGER                     :: I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      DOUBLE PRECISION            :: CC
+!     DOUBLE PRECISION            :: CC
 !
 !-----------------------------------------------------------------------
 !
@@ -136,7 +136,8 @@
 !     &                     C=KDESORP                                   )
       CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
-      CC =-KDESORP*CDISTRIB
+!     CC =-KDESORP*CDISTRIB
+!     #TODO:
 !  warning: the following term causes divergence of the code, it should
 !           be traited implicitly- it is commented: to be investigated
 !           more in depth

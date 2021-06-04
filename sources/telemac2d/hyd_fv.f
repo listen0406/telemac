@@ -55,13 +55,11 @@
 !
       DOUBLE PRECISION H1,H2,FLXG(3),FLXD(3),DEMI
       DOUBLE PRECISION DX,HGZ1,HGZ2,HL_UP,HR_UP,VL_UP,VR_UP
-      LOGICAL          ROT
       LOGICAL   YESNO(NSEG)
 !
 !-----------------------------------------------------------------------
 !
       DEMI=0.5D0
-      ROT =.TRUE.
 !
 !-----------------------------------------------------------------------
 !

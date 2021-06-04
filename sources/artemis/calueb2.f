@@ -35,8 +35,6 @@
 !
       DOUBLE PRECISION DEUKD,KD,UI
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
-!
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10

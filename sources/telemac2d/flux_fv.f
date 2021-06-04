@@ -55,6 +55,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUHTEMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

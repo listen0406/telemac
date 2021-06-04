@@ -20,7 +20,6 @@ r"""@author Juliette C.E. Parisi and Sebastien E. Bourban
     Complete re-write of the work prototype by Laure Grignon, including
     the production of 2D and 3D Selafin files.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

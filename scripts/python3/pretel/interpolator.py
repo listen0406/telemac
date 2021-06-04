@@ -2,9 +2,12 @@
 """
 Functions to interpolation bathymetry into a file
 """
+import inspect
 from functools import wraps
 import numpy as np
 from scipy import interpolate
+
+from utils.exceptions import TelemacException
 
 def lazy_property(fn):
     """
@@ -80,6 +83,12 @@ class Interp2D(object):
         @return values (array of shape (m, n)) interpolated values of points.
         """
         points = np.column_stack((self.x, self.y))
+        list_args = inspect.getfullargspec(self._template_interp)
+        for name in self.kwargs:
+            if name not in list_args[0]:
+                raise TelemacException(
+                    'keyword {} not available with kind="{}"'
+                    .format(name, self.kind))
         interp = self._template_interp(points, self.z, **self.kwargs)
 
         return interp(np.column_stack((x, y)))

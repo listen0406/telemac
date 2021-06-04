@@ -88,7 +88,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVAR,I,IREF,IRES,IERMAX
+      INTEGER IVAR,I,IREF,IRES
 !
       DOUBLE PRECISION TIMEREF,TIMERES,ERMAX,ERR
 !
@@ -141,12 +141,10 @@
           IF(FINDREF(IVAR).EQ.1.AND.FINDRES(IVAR).EQ.1) THEN
 !
             ERMAX = 0.D0
-            IERMAX = 1
             DO I = 1 , NP
               ERR=ABS(VARREF%ADR(IVAR)%P%R(I)-VARRES%ADR(IVAR)%P%R(I))
               IF(ERR.GT.ERMAX) THEN
                 ERMAX=ERR
-                IERMAX=I
               ENDIF
             ENDDO
 !

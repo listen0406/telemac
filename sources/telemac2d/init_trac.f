@@ -124,7 +124,7 @@
           ISUSP=ITRAC-IND_SED+1
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
-     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN)
+     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,S%R)
 
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=

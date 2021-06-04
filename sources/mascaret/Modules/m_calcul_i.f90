@@ -114,7 +114,7 @@ subroutine CALCUL ( &
   type(REZOMAT_T)             , intent(inout) :: Matrice             ! Matrice du reseau
   type(LIAISON_T), dimension(:), pointer, intent(inout) :: Liaison
   type(CASIER_T) , dimension(:), pointer, intent(inout) :: Casier
-  type(APPORT_PLUIE_T), dimension(:), pointer, intent(in   ) :: ApportPluie
+  type(APPORT_PLUIE_T), dimension(:), pointer, intent(inout   ) :: ApportPluie
 
 end subroutine CALCUL
 

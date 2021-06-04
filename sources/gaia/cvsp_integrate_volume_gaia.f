@@ -31,7 +31,7 @@
 !!        max. number of fractions
 !
 !>@history  R. KOPMANN (BAW)
-!!        25/02/2019 
+!!        25/02/2019
 !!        V7P2
 !!   Removing 1/NSICLA
 !!   no correction of truncation error moved to new subroutine cvsp_check_mass_bilan
@@ -62,12 +62,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION TEMP,TEMPOLD, DHIG, DLOW, AT, SUMUP, FLOW, FHIG
+      DOUBLE PRECISION TEMP, DHIG, DLOW, AT, SUMUP, FLOW, FHIG
       DOUBLE PRECISION TEMP2, TEMP2MAX, SUMUP2,TEMP3, TEMP3MAX, SUMUP3
-      DOUBLE PRECISION CORRECT, CHSUM
-      INTEGER L_CNT, F_CNT, REVCNT, HELPER, LASTCASE, JG, K
+      DOUBLE PRECISION CHSUM
+      INTEGER L_CNT, F_CNT, REVCNT, HELPER, LASTCASE, JG
       INTEGER(KIND=K8) :: MYCASE
-      LOGICAL RET
 !
 !-----------------------------------------------------------------------
 !
@@ -101,7 +100,6 @@
 ! GOING THROUGH ALL SECTIONS
 !-----------------------------------------------------------------------
         DO L_CNT = 0,(PRO_MAX(J)-2)
-          TEMPOLD = TEMP
           REVCNT = PRO_MAX(J)-L_CNT
 !-----------------------------------------------------------------------
 ! DEPTH COORDINATES OF THE SECTION TO CHECK
@@ -243,7 +241,7 @@
       IF (CVSP_INTEGRATE_VOLUME_GAIA < 0.D0) THEN
         CALL CVSP_P_GAIA('./','IVK0',JG)
         WRITE(*,FMT='(A,2(I11),14(G20.10))')'INTEGRATE_VOL_ER:<0:'
-     &       ,JG, I, AT, CVSP_INTEGRATE_VOLUME_GAIA, 
+     &       ,JG, I, AT, CVSP_INTEGRATE_VOLUME_GAIA,
      &       MYCASE ,Z_HIGH,Z_LOW,
      &       SUMUP,SUMUP2,SUMUP3,CHSUM,A(1),A(2),A(3),A(4),A(5)
         CALL PLANTE(1)

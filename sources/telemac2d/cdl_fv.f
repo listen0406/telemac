@@ -55,7 +55,6 @@
       LOGICAL          :: ROT,DEJA
 !
       DEJA =.FALSE.
-      ROT = .TRUE.
 !
 !     CORRECTION OF U/VBOR IF NECESSARY
 !

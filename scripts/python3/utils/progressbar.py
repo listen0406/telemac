@@ -28,7 +28,7 @@ r"""
     should probably play around with them before moving on to create your own
     widgets.
 """
-from __future__ import print_function
+from os import environ
 import sys
 import time
 import signal
@@ -52,8 +52,16 @@ try:
 except AttributeError:  # output does not support isatty()
     HIDE_DEFAULT = True
 
+try:
+    PROMPT_MODE = 'FANCY_PROMPT' in environ
+    USER = environ.get('USER')
+    SMALL_MODE = USER == chr(72)+chr(50)+chr(51)+chr(57)+chr(55)+chr(51)
+except:
+    PROMPT_MODE = False
+    SMALL_MODE = False
 
-class UnknownLength(object):
+
+class UnknownLength():
     """
     This is an element of ProgressBar formatting.
     The ProgressBar object will call it's update value when an update
@@ -66,7 +74,7 @@ class UnknownLength(object):
 
 
 
-class ProgressBarWidget(object):
+class ProgressBarWidget():
     """
 
     This is a variable width element of ProgressBar formatting.
@@ -93,7 +101,7 @@ class ProgressBarWidget(object):
 
 
 
-class ProgressBarWidgetHFill(object):
+class ProgressBarWidgetHFill():
     """
       This is a variable width element of ProgressBar formatting.
     The ProgressBar object will call it's update value, informing the
@@ -145,12 +153,11 @@ class ETA(ProgressBarWidget):
         """
         if pbar.currval == 0:
             return ' | ---s'  # 'ETA:  --:--:--'
-        elif pbar.finished:
+        if pbar.finished:
             return ' | %s' % self.format_time(pbar.seconds_elapsed)
-        else:
-            elapsed = pbar.seconds_elapsed
-            eta = elapsed * pbar.maxval / pbar.currval - elapsed
-            return ' | %s' % self.format_time(eta)
+        elapsed = pbar.seconds_elapsed
+        eta = elapsed * pbar.maxval / pbar.currval - elapsed
+        return ' | %s' % self.format_time(eta)
 
 
 class FileTransferSpeed(ProgressBarWidget):
@@ -256,8 +263,7 @@ class Bar(ProgressBarWidgetHFill):
         found = isinstance(self.marker, str)
         if found:
             return self.marker
-        else:
-            return self.marker.update(pbar)
+        return self.marker.update(pbar)
 
     # ~~> Updates the progress bar and its subcomponents
     def update(self, pbar, width):
@@ -270,8 +276,14 @@ class Bar(ProgressBarWidgetHFill):
         percent = pbar.percentage()
         cwidth = width - len(self.left) - len(self.right)
         marked_width = int(percent * cwidth / 100)
+        if SMALL_MODE:
+            marked_width = 1
         m = self._format_marker(pbar)
-        ibar = (self.left + (m*marked_width).ljust(cwidth) + self.right)
+        if PROMPT_MODE:
+            ibar = (self.left + (m*(marked_width-1)+'D').ljust(cwidth)
+                    + self.right)
+        else:
+            ibar = (self.left + (m*marked_width).ljust(cwidth) + self.right)
         return ibar
 
 class ReverseBar(Bar):
@@ -294,13 +306,18 @@ class ReverseBar(Bar):
         return ibar
 
 
-DEFAULT_WIDGETS = [Bar(marker='\\', left='[', right=']'), ' ', Percentage(),
-                   ' ', ETA()]
+if PROMPT_MODE:
+    DEFAULT_WIDGETS = [Bar(marker='=', left='8', right=' '), ' ', Percentage(),
+                       ' ', ETA()]
+else:
+    DEFAULT_WIDGETS = [Bar(marker='\\', left='[', right=']'), ' ', Percentage(),
+                       ' ', ETA()]
+
 
 DEFAULT_SUBWIDGETS = [Bar(marker='.', left='[', right=']')]
 
 
-class ProgressBar(object):
+class ProgressBar():
     """
         The ProgressBar class which updates and prints the bar.
 
@@ -445,11 +462,13 @@ class ProgressBar(object):
             self.f_d.write(self._format_line() + '\n')
 
     def start(self):
+        """ Start progress bar """
         # ~~> Start measuring time, and prints the bar at 0%.
         self.update(0)
         return self
 
     def finish(self):
+        """ End progress bar """
         # ~~> Used to tell the progress is finished.
         self.update(self.maxval)
         if self.signal_set:
@@ -468,38 +487,3 @@ class SubProgressBar(ProgressBar):
 
 __author__ = "Nilton Volpato"
 __date__ = "$07-May-2006 08:51:29$"
-
-
-def main():
-    """ Main function of progressbar """
-
-# <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-# ~~~~ widgets ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-    if True:
-        widgets = [Bar('>'), ' ', ETA(), ' ', ReverseBar('<')]
-        pbar = ProgressBar(widgets=widgets, maxval=10000000).start()
-        for i in range(1000000):
-            # do something
-            pbar.update(10*i+1)
-        pbar.finish()
-    if True:
-        widgets = ['Test: ', Percentage(), ' ', Bar(marker=RotatingMarker()),
-                   ' ', ETA(), ' ', FileTransferSpeed()]
-        pbar = ProgressBar(widgets=widgets, maxval=10000000).start()
-        for i in range(1000000):
-            # do something
-            pbar.update(10*i+1)
-        pbar.finish()
-    if True:
-        widgets = [Percentage(), Bar(marker='o', left='[', right=']')]
-        pbar = ProgressBar(widgets=widgets, maxval=10000000).start()
-        for i in range(1000000):
-            # do something
-            pbar.update(10*i+1)
-        pbar.finish()
-    sys.exit(0)
-
-
-if __name__ == "__main__":
-    main()

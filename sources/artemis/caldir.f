@@ -35,7 +35,7 @@
       DOUBLE PRECISION A1, A2 ,ALPHA0, D1, D2, PHI, PHI1, PHI2 ,MODPHI
       DOUBLE PRECISION TETA01, XU1 ,XU2, XV1, XV2, WT0
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+      INTRINSIC SQRT, ATAN2, MOD, COS, SIN, ATAN
 !
 !-----------------------------------------------------------------------
 !

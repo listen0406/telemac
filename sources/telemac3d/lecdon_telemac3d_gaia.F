@@ -18,7 +18,8 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC3D, ONLY: NAMETRAC, NTRAC, IND_SED, MAXSCE
+      USE DECLARATIONS_TELEMAC3D, ONLY: NAMETRAC,NTRAC,IND_SED,MAXSCE,
+     &    MAXTRA
       USE DECLARATIONS_GAIA
 !
       USE DECLARATIONS_SPECIAL
@@ -137,7 +138,7 @@
             WRITE(CHAR2,'(I2)') ICO
             ICO = ICO + 1
             LOCAL_NSUSP_TEL = LOCAL_NSUSP_TEL + 1
-            CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,K,.TRUE.,
      &                       'SEDIMENT COH' //ADJUSTL(CHAR2)//'  ',
      &                       'COH SEDIMENT' //ADJUSTL(CHAR2)//'  ',
      &                       'g/l             ')
@@ -146,7 +147,7 @@
               WRITE(CHAR2,'(I2)') INCO
               INCO = INCO + 1
               LOCAL_NSUSP_TEL = LOCAL_NSUSP_TEL + 1
-              CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+              CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,K,.TRUE.,
      &                       'SEDIMENT NCOH' //ADJUSTL(CHAR2)//' ',
      &                       'NCOH SEDIMENT' //ADJUSTL(CHAR2)//' ',
      &                       'g/l             ')
@@ -276,7 +277,7 @@
         ENDIF
 !       HORIZONTAL AND VERTICAL DIFFUSION COEFFICIENTS
         IF(TROUVE(2,44).EQ.2.AND.DIMENS(2,44).EQ.LOCAL_NSUSP_TEL) THEN
-          DO I=1,NTRAC
+          DO I=1,LOCAL_NSUSP_TEL
             DNUSEDH(I) = MOTREA(ADRESS(2,44)+I-1)
           ENDDO
         ELSEIF(TROUVE(2,44).EQ.2.AND.DIMENS(2,44).LT.LOCAL_NSUSP_TEL
@@ -291,7 +292,7 @@
           ENDDO
         ENDIF
         IF(TROUVE(2,45).EQ.2.AND.DIMENS(2,45).EQ.LOCAL_NSUSP_TEL) THEN
-          DO I=1,NTRAC
+          DO I=1,LOCAL_NSUSP_TEL
             DNUSEDV(I) = MOTREA(ADRESS(2,45)+I-1)
           ENDDO
         ELSEIF(TROUVE(2,45).EQ.2.AND.DIMENS(2,45).LT.LOCAL_NSUSP_TEL

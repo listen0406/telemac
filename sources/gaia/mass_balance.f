@@ -70,7 +70,7 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IFRLQ,IPTFR,ICLA,K
+      INTEGER I,IFRLQ,IPTFR,ICLA
       DOUBLE PRECISION LOST,RELATI,DENOM
       DOUBLE PRECISION FLUXTCLA
       DOUBLE PRECISION RMASCLA(NSICLM)
@@ -121,7 +121,6 @@
 !
         DO ICLA=1,NSICLA
 !
-          K = NUM_ICLA_ISAND(ICLA)
 !         COMPUTES THE EVOLUTION PER CLASS
 !
           RMASCLA(ICLA) = 0.D0

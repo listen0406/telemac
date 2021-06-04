@@ -363,7 +363,6 @@
 !
       CALL RANBO(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,
      &           NCOLFR,NDP,NPOIN,NELEM,NELMAX,MESH)
-      write(lu,*) count(ncolfr.ne.0)
 !
 !=======================================================================
 ! Setting boudnary info after a refinement

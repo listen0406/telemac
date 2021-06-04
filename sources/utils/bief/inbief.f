@@ -677,11 +677,10 @@
 !     CHECKING THE MESH
 !
       IF(CHECK_MESH) THEN
-        CALL CHECKMESH(MESH,NPOIN)
+        CALL CHECKMESH(MESH,NPOIN2)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

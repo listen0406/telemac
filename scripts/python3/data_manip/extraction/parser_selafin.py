@@ -7,7 +7,6 @@ r"""@author Christopher J. Cawthorn and Sebastien E. Bourban
         binary (big-endian) SELAFIN files
 
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

@@ -69,25 +69,23 @@ def filter_message(dic, excpt=None, bypass=True):
                 return c_d
             raise Exception(repr_message([c_d]))
 
-        elif isinstance(excpt.args, type([])):
+        if isinstance(excpt.args, type([])):
             message = []
             for i in excpt.args:
                 message.append(i)
             c_d.update({'tree': message})
             raise Exception(c_d)  # > This should never happend
-        else:
-            c_d.update({'tree': [repr(excpt.args)]})
-            raise Exception(c_d)  # > This should never happend
+
+        c_d.update({'tree': [repr(excpt.args)]})
+        raise Exception(c_d)  # > This should never happend
     # ~~> case without
-    else:
-        if isinstance(dic, type({})):
-            if bypass:
-                return dic.copy()
-            raise Exception(repr_message([dic]))
-        else:
-            c_d = {'name': 'uncontroled error from python:',
-                   'msg': repr(dic)}
-            raise Exception(c_d)# > This should never happend or maybe ?
+    if isinstance(dic, type({})):
+        if bypass:
+            return dic.copy()
+        raise Exception(repr_message([dic]))
+    c_d = {'name': 'uncontroled error from python:',
+           'msg': repr(dic)}
+    raise Exception(c_d)# > This should never happend or maybe ?
 
 
 def repr_message(items):
@@ -115,7 +113,7 @@ def repr_message(items):
 #
 
 
-class Messages(object):
+class Messages():
     """
     Managment messages class
     """
@@ -200,7 +198,7 @@ class Messages(object):
         """
         i = len(tasks)
         messages = []
-        while 0 < i:
+        while i > 0:
             task, (exe, _, tail, code), memo = tasks[i-1]
             if not task.is_alive():
                 tasks.pop(i-1)
@@ -211,8 +209,7 @@ class Messages(object):
                                      code.value, memo])
                     self.clear_cmd(tasks)
                     break
-                else:
-                    messages.append([exe, '', '', code.value, memo])
+                messages.append([exe, '', '', code.value, memo])
             i -= 1
         return messages
 
@@ -358,7 +355,7 @@ def svn_banner(root_dir, version='trunk'):
             print('\n'.join(banner('rev. #' + svnrev)))
 
 
-class Letters(object):
+class Letters():
     """
        Translate text to characters set inspired from Glenn Chappell
     """
@@ -1145,8 +1142,8 @@ class Letters(object):
         @return lines (list) list of characters set inspired from Glenn Chappell
         """
         lines = [' ' for i in self.ascii[32][self.size]]
-        for char in range(len(text)):
-            i = ord(text[char])
+        for char in text:
+            i = ord(char)
             for j in range(len(self.ascii[i][self.size])):
                 lines[j] += self.ascii[i][self.size][j][1:]
         return lines

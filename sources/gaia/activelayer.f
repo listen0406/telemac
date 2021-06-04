@@ -17,11 +17,11 @@
 
       IMPLICIT NONE
 
-      INTEGER :: ICLA, IPOIN, I, K, DMIN_I(1)
+      INTEGER :: IPOIN, I, K, DMIN_I(1)
       DOUBLE PRECISION :: TAUC,DMAX,SUMME,DSTAR,FMAX,DENS,DMIN
       DOUBLE PRECISION :: ACMIN
 
-!CALCULATION OF THE ACTIVE LAYER THICKNESS                                                                                          
+!CALCULATION OF THE ACTIVE LAYER THICKNESS
       SELECT CASE (ALT_MODEL)
       CASE (0)
         DO IPOIN=1,NPOIN
@@ -32,7 +32,7 @@
 !-----------------------------------------------------------------------
 !
       CASE (1)
-! In the first time step the active layer is only virtual and the values in the 
+! In the first time step the active layer is only virtual and the values in the
 ! first layer are zero
         K=1
         IF(LT.LE.1) K=2
@@ -42,10 +42,10 @@
 ! ALL CLASSES MUST BE NON-COHESIVE
 !-----------------------------------------------------------------------
           FMAX = 0.99D0*MASS_SAND_TOT(K,IPOIN)
-          SUMME = MASS_SAND(1,K,IPOIN) 
+          SUMME = MASS_SAND(1,K,IPOIN)
           DMAX = 0.D0
           IF (SUMME.GE.FMAX) THEN
-            DMAX = DCLA(1) 
+            DMAX = DCLA(1)
           ELSE
             DO I=2,NSAND
               IF(MASS_SAND(I,K,IPOIN).GT.0.D0) THEN
@@ -77,7 +77,7 @@
 !
 !-----------------------------------------------------------------------
 ! FREDSOE & DEIGAARD 1992
-! DENSITY IS TAKEN FROM THE FIRST CLASS 
+! DENSITY IS TAKEN FROM THE FIRST CLASS
 !-----------------------------------------------------------------------
 !
       CASE (2)
@@ -104,7 +104,7 @@
           IF(TAUC.GT.0.D0) THEN
             IF(TOB%R(IPOIN).GT.TAUC) THEN
               DENS = (XMVS0(1) - XMVE) / XMVE
-              DSTAR = ACLADM%R(IPOIN)*(GRAV*DENS/VCE**2)**(1.D0/3.D0) 
+              DSTAR = ACLADM%R(IPOIN)*(GRAV*DENS/VCE**2)**(1.D0/3.D0)
               ELAY%R(IPOIN) = 0.3D0*(DSTAR**0.7D0)*
      &           ((TOB%R(IPOIN)-TAUC)/TAUC)**0.5*ACLADM%R(IPOIN)
             ENDIF
@@ -118,7 +118,7 @@
 !-----------------------------------------------------------------------
       CASE (4)
         CALL MEAN_GRAIN_SIZE_GAIA
-        DMIN = MINVAL(DCLA(1:NSICLA)) 
+        DMIN = MINVAL(DCLA(1:NSICLA))
         DO IPOIN=1,NPOIN
           IF((TOB%R(IPOIN)/(XMVS0(1)-XMVE)/GRAV/
      &       DMIN).LT.0.0549D0) THEN
@@ -142,7 +142,7 @@
 ! D90 - ONLY FIRST APPROXIMATION!
 ! ALL CLASSES MUST BE NON-COHESIVE
 !-----------------------------------------------------------------------
-! In the first time step the active layer is only virtual and the values in the 
+! In the first time step the active layer is only virtual and the values in the
 ! first layer are zero
         K=1
         IF(LT.LE.1) K=2
@@ -158,7 +158,7 @@
                 SUMME = MASS_SAND(I,K,IPOIN) + SUMME
                 IF(SUMME.GE.FMAX.AND.D90.EQ.0.D0) THEN
                   D90 = DCLA(I-1) + ( (DCLA(I)-DCLA(I-1)) /
-     &            MASS_SAND(I,K,IPOIN)) * 
+     &            MASS_SAND(I,K,IPOIN)) *
      &            (FMAX-(SUMME-MASS_SAND(I,K,IPOIN)))
                 ENDIF
               ENDIF
@@ -175,7 +175,7 @@
           ENDIF
           ELAY%R(IPOIN) = 0.D0
           IF(TAUC.GT.0.D0)
-     &         ELAY%R(IPOIN) = D90 / (1.D0-XKV0(1)) * 
+     &         ELAY%R(IPOIN) = D90 / (1.D0-XKV0(1)) *
      &           MAX(1.D0,TOB%R(IPOIN)/TAUC)
         ENDDO
 !-----------------------------------------------------------------------

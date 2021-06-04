@@ -172,15 +172,15 @@ class VnvStudy(AbstractVnvStudy):
                             'f2d_init_cin.slf',
                             eps=[0.062, 0.022, 4.E-3, 4.E-3, 1.E-15, 2.E-3, 4.E-4, 2.E-3, 0.059])
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_cin-par:T2DRES',
-#                            'f2d_init_cin.slf',
-#                            eps=[0.12, 0.047, 0.013, 0.013, 1.E-15, 4.E-3, 5.E-4, 3.E-3, 0.087])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_cin-par:T2DRES',
+                            'f2d_init_cin.slf',
+                            eps=[0.12, 0.047, 0.013, 0.013, 1.E-15, 4.E-3, 5.E-4, 3.E-3, 0.087])
 
-#        # Comparison between sequential and parallel run.
-#        self.check_epsilons('vnv_cin-seq:T2DRES',
-#                            'vnv_cin-par:T2DRES',
-#                            eps=[0.063, 0.037, 0.011, 0.011, 1.E-15, 2.E-3, 2.E-4, 2.E-3, 0.043])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_cin-seq:T2DRES',
+                            'vnv_cin-par:T2DRES',
+                            eps=[0.094, 0.046, 0.014, 0.014, 1.E-15, 2.E-3, 3.E-4, 2.E-3, 0.068])
 
 #        # Comparison with the last time frame of the reference file.
 #        self.check_epsilons('vnv_cin-src-seq:T2DRES',
@@ -192,10 +192,10 @@ class VnvStudy(AbstractVnvStudy):
 #                            'vnv_cin-par:T2DRES',
 #                            eps=[0.022, 0.016, 0.040, 0.040, 1.E-15, 1.E-4, 2.E-5, 2.E-4, 91.])
 
-#        # Comparison between sequential and parallel run.
-#        self.check_epsilons('vnv_cin-src-seq:T2DRES',
-#                            'vnv_cin-src-par:T2DRES',
-#                            eps=[0.063, 0.037, 0.011, 0.011, 1.E-15, 2.E-3, 2.E-4, 2.E-3, 3.8])
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_cin-src-seq:T2DRES',
+                            'vnv_cin-src-par:T2DRES',
+                            eps=[0.094, 0.046, 0.014, 0.014, 1.E-15, 2.E-3, 3.E-4, 2.E-3, 4.1])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_restart-seq:T2DRES',

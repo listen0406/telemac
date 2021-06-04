@@ -18,7 +18,8 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D, ONLY: NAMETRAC,NTRAC,IND_SED,MAXSCE
+      USE DECLARATIONS_TELEMAC2D, ONLY: NAMETRAC,NTRAC,IND_SED,MAXSCE,
+     &    MAXTRA
       USE DECLARATIONS_GAIA
 !
       USE DECLARATIONS_SPECIAL
@@ -135,7 +136,7 @@
             WRITE(CHAR2,'(I2)') ICO
             ICO = ICO + 1
             LOCAL_NSUSP_TEL = LOCAL_NSUSP_TEL + 1
-            CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,K,.TRUE.,
      &                       'SEDIMENT COH' //ADJUSTL(CHAR2)//'  ',
      &                       'COH SEDIMENT' //ADJUSTL(CHAR2)//'  ',
      &                       'g/l             ')
@@ -144,7 +145,7 @@
               WRITE(CHAR2,'(I2)') INCO
               INCO = INCO + 1
               LOCAL_NSUSP_TEL = LOCAL_NSUSP_TEL + 1
-              CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+              CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,K,.TRUE.,
      &                       'SEDIMENT NCOH' //ADJUSTL(CHAR2)//' ',
      &                       'NCOH SEDIMENT' //ADJUSTL(CHAR2)//' ',
      &                       'g/l             ')
@@ -230,7 +231,7 @@
         ENDDO
         NPRESED = DIMENS(2,13)
         IF(NPRESED.NE.0) THEN
-          DO I=1,LOCAL_NSUSP_TEL
+          DO I=1,NPRESED
             PRESED(I)=MOTREA(ADRESS(2,13)+I-1)
           ENDDO
         ENDIF
