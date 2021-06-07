@@ -445,7 +445,17 @@ computational costs are.
 \subsection{Finite volumes}
 
 When using the finite volume scheme, the primitive equations written
-in conservative form are solved. 
+in conservative form are solved. The finite volume schemes use control volumes
+which are centered around the triangular mesh nodes and are also referred to as 
+the dual mesh cells. The dual mesh is defined from
+the barycentre of the primal mesh triangles (cf. Figure \ref{fv:dual_mesh}).
+
+\begin{figure}[h!]
+\centering
+\includegraphics*[width=0.45\textwidth]{./graphics/vf_cell.pdf}
+\caption{Triangular mesh (black) and finite volume dual mesh (red)}
+\label{fv:dual_mesh}
+\end{figure}
 
 \subsubsection{Numerical schemes for the hyperbolic part}
 
@@ -471,7 +481,7 @@ which is one the most frequently used scheme in the literature
 For more details about this scheme, see \cite{Ata2012}.
 \end{itemize}
 
-The algorithm of finite volume schemes is explicit and means that
+The algorithm of finite volume schemes is explicit which means that
 the Courant number must be inferior or equal to 1 to ensure stability.
 It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER}
 to 0.9. This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
@@ -482,6 +492,17 @@ The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
 from the control listing.
 
+The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
+enables to choose the option for hydrostatic reconstruction for the
+Kinetic, HLLC and WAF schemes.
+The 2 possible choices are:
+\begin{itemize}
+\item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
+\item 2: Chen and Noelle improvement \cite{Chen2017},
+which is useful for rain induced runoff (work only with first
+order in space schemes).
+\end{itemize}
+
 The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
 use of second order reconstructions which gives second order accuracy for
 spatial schemes.
@@ -490,6 +511,18 @@ The 2 possible choices are:
 \item 1: First order (default value),
 \item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
 Kinetic and HLLC schemes).
+\end{itemize}
+
+When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
+\telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
+allow the user to switch between several second order TVD flux limitors for
+the reconstructions of free surface, velocities and tracers.
+The available choices are:
+\begin{itemize}
+\item 1:  Minmod (default value for H+Z),
+\item 2:  Van Albala (default value for U, V and tracers),
+\item 3:  MC (Monotonized Central)
+\item 4:  Generalized minmod
 \end{itemize}
 
 Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
@@ -503,29 +536,6 @@ The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
 gives the possibility to change the Newmark scheme integration parameter.
 When set to 1 the Newmark scheme is equivalent to the Euler
 explicit time scheme.
-
-The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
-enables to choose the option for hydrostatic reconstruction for the
-Kinetic, HLLC and WAF schemes.
-The 2 possible choices are:
-\begin{itemize}
-\item 1: Audusse \textit{et al.} \cite{audusse2004fast} (default),
-\item 2: Chen and Noelle improvement \cite{Chen2017},
-which is useful for rain induced runoff (work only with first
-order in space schemes).
-\end{itemize}
-
-When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
-\telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
-allow user to switch between several second order TVD flux limitors for
-the reconstructions of free surface, velocities and tracers.
-The available choices are:
-\begin{itemize}
-\item 1:  Minmod (default value for H+Z),
-\item 2:  Van Albala (default value for U, V and tracers),
-\item 3:  MC (Monotonized Central)
-\item 4:  Generalized minmod
-\end{itemize}
 
 \subsubsection{Numerical schemes for the parabolic part}
 
@@ -556,7 +566,7 @@ The current implementation uses a simple reconstruction
 based on gradients on adjacent triangles of the interfaces wich gives a 
 first order accuracy for the parabolic part.
 
-For each scheme, both Neumann and Dirichlet boundary conditions have been implemented.
+For each scheme, both Neumann and Dirichlet boundary conditions are implemented.
 For the Dirichlet boundary condition, it is possible to chose the type of imposition
 (weak or strong) with the keyword \telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}
 The available possibilities are:
@@ -566,9 +576,9 @@ The available possibilities are:
 \end{itemize}
 
 The numerical schemes implemented for the diffusion being all explicit,
-the resolution requires to fullfill a condition on time step namely 
+the resolution requires to fullfill a condition on the time step, namely 
 the Fourier condition (similar to the CFL condition). 
-It means that the Fourier number must be set 
+As a consequence, the Fourier number must be set 
 via the keyword \telkey{DESIRED FOURIER NUMBER} 
 to a value inferior or equal to 1 to ensure stability.
 This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
