@@ -24,16 +24,16 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # cavity scalar mode
-#        self.add_study('vnv_1',
-#                       'telemac2d',
-#                       't2d_cavity_fv.cas')
+        self.add_study('vnv_1',
+                       'telemac2d',
+                       't2d_cavity_fv.cas')
 
 
         # cavity parallel mode
         cas = TelemacCas('t2d_cavity_fv.cas', get_dico('telemac2d'))
-        cas.set('PARALLEL PROCESSORS', 10)
+        cas.set('PARALLEL PROCESSORS', 4)
 
-        self.add_study('vnv_1',
+        self.add_study('vnv_2',
                        'telemac2d',
                        't2d_cavity_fv_par.cas',
                        cas=cas)
@@ -45,20 +45,20 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_1:T2DRES',
-#                            'f2d_cavity_fv.slf',
-#                            eps=[1.e-8])
-#
-#        # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_2:T2DRES',
-#                            'f2d_cavity_fv.slf',
-#                            eps=[1.e-8])
-#
-#        # Comparison between sequential and parallel run.
-#        self.check_epsilons('vnv_1:T2DRES',
-#                            'vnv_2:T2DRES',
-#                            eps=[1.e-8])
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'f2d_cavity_fv.slf',
+                            eps=[1.e-8])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_2:T2DRES',
+                            'f2d_cavity_fv.slf',
+                            eps=[1.e-8])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_1:T2DRES',
+                            'vnv_2:T2DRES',
+                            eps=[1.e-8])
 
 
     def _post(self):
@@ -100,8 +100,8 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    fig_size=(6, 5),
-                   xlim=[1, 2],
-                   ylim=[1, 2],
+                   xlim=[11, 17],
+                   ylim=[3, 6],
                    record=0,
                    filled_contours=True,
                    fig_name='img/VelocityROIt0_fv',
@@ -111,8 +111,8 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    fig_size=(6, 5),
-                   xlim=[1, 2],
-                   ylim=[1, 2],
+                   xlim=[11, 17],
+                   ylim=[3, 6],
                    record=-1,
                    filled_contours=True,
                    fig_name='img/VelocityROItf_fv',
