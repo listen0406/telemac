@@ -101,7 +101,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: QSXC,QSYC
 !
-!>    Water depth
+!>    Water depth: HN is H in Telemac-2D or 3d,
+!!    it is modified in case of HN<HMIN
+!!    (see gaia_prepare_step);
+!!    HN_GAI is a copy of HN, sent to Telemac-2D
 !
       TYPE(BIEF_OBJ), TARGET :: HN,HN_GAI
 !

@@ -249,6 +249,7 @@ def alter(input_file, output_file,
           toogle_precision=False,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
+          orig=[0 ,0],
           rotate=None, rot_pt=[0, 0], center=False,
           proj=None,
           sph2ll=False, ll2sph=False,
@@ -275,6 +276,7 @@ def alter(input_file, output_file,
     @param mul_x (float) Value multiplicated to X coordiantes (X=mul_x*X+add_x)
     @param add_y (float) Value added to Y coordiantes (Y=mul_y*Y+add_y)
     @param mul_y (float) Value multiplicated to Y coordiantes (Y=mul_y*Y+add_y)
+    @param orig (int, int) Origin of coordiantes (x_orig, y_orig in file)
     @param rotate (float) Angle for rotation (counter clockwise) in degree
     @param rot_pt (float, float) Coordinates of the point arond which to do the
     rotation (default (0,0))
@@ -343,6 +345,12 @@ def alter(input_file, output_file,
     else:
         date = inres.datetime
 
+
+    # Defining origin
+    out_orig = [inres.x_orig, inres.y_orig]
+
+    if orig != [0, 0]:
+        out_orig = orig
 
     if mul_x != 1. or add_x != 0.:
         print(" ~> modification of coord x: {}*x+{}".format(mul_x, add_x))
@@ -480,13 +488,13 @@ def alter(input_file, output_file,
 
     outres.add_mesh(meshx, meshy, inres.ikle3,
                     z=None, nplan=inres.nplan,
-                    orig=(inres.x_orig, inres.y_orig))
+                    orig=(out_orig[0], out_orig[1]))
 
     # Adding boundary information
     outres._nptfr = inres.nptfr
     outres._ipob3 = inres.ipob3
     if bnd_file is not None:
-        outres.typ_bnd_elem = inres.typ_bnd_elem
+        outres._typ_bnd_elem = inres.typ_bnd_elem
         outres._nelebd = inres.nelebd
         outres._bnd_info = inres.bnd_info
         outres._ikle_bnd = inres.ikle_bnd

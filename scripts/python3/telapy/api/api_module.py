@@ -1530,7 +1530,7 @@ class ApiModule():
         vartype = self.get_var_type(varname)
         ndim = self.get_var_ndim(varname)
         # If we have a string the first dimension is the size of the string
-        if vartype != b'DOUBLE':
+        if vartype.strip() != b'DOUBLE':
             raise TelemacException(
                 "mpi_get only works with double")
 
@@ -1550,7 +1550,7 @@ class ApiModule():
         if local_i != -1:
             self._error = \
                  self.api_inter.set_double(
-                     self.my_id, self.name.upper(), varname, value, False,
+                     self.my_id, self.name.upper(), varname, value,
                      local_i+1, 0, 0)
 
     def mpi_get_npoin(self):

@@ -687,7 +687,7 @@ class HermesFile():
         else:
             rrecord = record
 
-        self.logger.debug("Getting data for %s at %d",
+        self.logger.debug("Getting data for %s at record %d",
                           var_name2, record)
         self.error = HermesFile._hermes.get_data_value(
             self._fformat,

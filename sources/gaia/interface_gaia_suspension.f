@@ -135,9 +135,10 @@
       !----------------------------------------------------------------!
 !
      &(UCONV_TEL,VCONV_TEL,ICONVF,SOLSYS,J,LITBOR,TBOR,TN,KENT,FLBOR_W,
-     & HN_TEL)
+     & HN_TEL,MASSOU)
 !
       USE BIEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_GAIA
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -145,6 +146,7 @@
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: HN_TEL
       INTEGER, INTENT(IN) :: ICONVF,SOLSYS,J,LITBOR(NPTFR),KENT
       DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),TN(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
 !
       END SUBROUTINE PREP_ADVECTION_GAIA
       !================================================================!

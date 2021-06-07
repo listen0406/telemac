@@ -303,12 +303,17 @@ The reader's attention is drawn to the fact that in earlier releases of
 \telemac{2D} and under certain conditions,
 the value of some parameters could be arbitrarily set in the code regardless
 of the specified keywords value.
-Thus, when using the wave equation (2 value of the keyword
-\telkey{TREATMENT OF THE LINEAR SYSTEM}), the implicitation of the depth and
-velocity was imposed to 1 in release 6.0.
-In release 6.1, only \telkey{IMPLICITATION FOR DEPTH} was still imposed to 1.
-As a result, the transition from one release to another can provide
-different results if the \telkey{STEERING FILE} has not been updated.
+%
+%Following lines were relevant for an old release as 6.2, but should not be
+%written now, commented for history
+%
+%Thus, when using the wave equation (2 value of the keyword
+%\telkey{TREATMENT OF THE LINEAR SYSTEM}), the implicitation of the depth and
+%velocity was imposed to 1 in release 6.0.
+%In release 6.1, only \telkey{IMPLICITATION FOR DEPTH} was still imposed to 1.
+%As a result, the transition from one release to another can provide
+%different results if the \telkey{STEERING FILE} has not been updated.
+%
 %For example, if a calculation has been performed in release 6.0
 %using the wave equation, the \telkey{STEERING FILE} must be adapted
 %in the following way to get the same results:

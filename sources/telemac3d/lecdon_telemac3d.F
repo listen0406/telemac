@@ -6,7 +6,7 @@
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P3
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -511,6 +511,15 @@
 !     INITIALISES AND READS THE NAMES OF TRACERS
       NTRTOT=DIMEN(4,56)
       IF( NTRTOT.GT.NTRAC ) NTRAC = NTRTOT
+!     CHECKING THE MAX TRACER NUMBER WITH INITIAL NTRAC
+      IF(NTRAC.GT.MAXTRA) THEN
+        WRITE(LU,*) 'LECDON: TRACERS NUMBER         =',NTRAC
+        WRITE(LU,*) '        BIGGER THAN MAX NUMBER =',MAXTRA
+        WRITE(LU,*) '        INCREASE THE VALUE OF THE KEYWORD '//
+     &              'MAXIMUM NUMBER OF TRACERS'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
       IF( NTRAC.GT.0 ) THEN
         DO I=1,NTRAC
           WRITE(CHAR2,'(I2)') I
@@ -534,7 +543,7 @@
 !     TODO: DO THE SAME WITH S3D_SEDI
 !
       WAQPROCESS = MOTINT( ADRESS(1,127) )
-      CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,1 )
+      CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,MAXTRA,1 )
 !
 !     SPECIFIC RULES BETWEEN PROCESSES OF WAQPROCESS
 !
@@ -557,7 +566,7 @@
 !
       IF( INCLUS(COUPLING,'WAQTEL') ) THEN
         IF( WAQPROCESS.NE.1 ) THEN
-          CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,WAQPROCESS )
+          CALL NAMETRAC_WAQTEL( NAMETRAC,NTRAC,MAXTRA,WAQPROCESS )
         ELSE
           WRITE(LU,*) 'COUPLING WITH WAQTEL IS ACTIVE AND YET'
           WRITE(LU,*) ' THE PROCESS NUMBER IS NOT DEFINED'
@@ -579,6 +588,17 @@
         ! It will also set ind_sed (which points to the first gaia
         ! tracer)
         CALL LECDON_TELEMAC3D_GAIA(DUMMY,DUMMY2,LOCAL_NSUSP_TEL)
+      ENDIF
+!
+!     CHECKING THE MAX TRACER NUMBER
+!
+      IF(NTRAC.GT.MAXTRA) THEN
+        WRITE(LU,*) 'LECDON: TRACERS NUMBER         =',NTRAC
+        WRITE(LU,*) '        BIGGER THAN MAX NUMBER =',MAXTRA
+        WRITE(LU,*) '        INCREASE THE VALUE OF THE KEYWORD '//
+     &              'MAXIMUM NUMBER OF TRACERS'
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !     LOCATING TRACERS OF IMPORTANCE TO TELEMAC-3D
@@ -1385,7 +1405,7 @@
 !           BOUNDARY WE ARE IN (STARTING AT 0)
             I = (K - 1) / NTRACET
             IF(K.LE.NTRACE1+NTRACET*I) THEN ! ORIGINAL TABLE
-              TRACER(K) = TRACER_TMP(K-I*(NTRACET-NTRACE1))
+              TRACER(K) = TRACER_TMP(K-I*LOCAL_NSUSP_TEL)
             ELSE ! SEDIMENT VALUES
               TRACER(K) = PRESED(K-(I+1)*NTRACE1)
             ENDIF
