@@ -27,11 +27,9 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-FORTRAN FILE                    = 'user_fortran'
-BOUNDARY CONDITIONS FILE        = geo_cavity.cli
-GEOMETRY FILE                   = geo_cavity.slf
+BOUNDARY CONDITIONS FILE        = geo_cavity_fv.cli
+GEOMETRY FILE                   = geo_cavity_fv.slf
 RESULTS FILE                    = r2d_cavity.slf
-PREVIOUS COMPUTATION FILE       = ini_cavity.slf
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -40,7 +38,7 @@ PREVIOUS COMPUTATION FILE       = ini_cavity.slf
 TITLE                           = 'CAVITY'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,B,S,D'
 GRAPHIC PRINTOUT PERIOD         = 1000
-LISTING PRINTOUT PERIOD         = 50
+LISTING PRINTOUT PERIOD         = 1000
 TIME STEP                       = 0.2
 DURATION                        = 200
 MASS-BALANCE                    = YES
@@ -51,27 +49,28 @@ DESIRED COURANT NUMBER          = 0.9
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED            = YES
+INITIAL CONDITIONS            = 'CONSTANT ELEVATION'
+INITIAL ELEVATION            = 1.
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED FLOWRATES             = 0. ; 0.155
-PRESCRIBED ELEVATIONS            = 0.445 ; 0.
+PRESCRIBED FLOWRATES             = 0. ; 0.01
+PRESCRIBED ELEVATIONS            = 1. ; 0.
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
 /
-LAW OF BOTTOM FRICTION           = 4
-FRICTION COEFFICIENT             = 0.015D0
+LAW OF BOTTOM FRICTION           = 3
+FRICTION COEFFICIENT             = 70
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
 EQUATIONS = 'SAINT-VENANT FV'
-DIFFUSION OF VELOCITY = YES
+DIFFUSION OF VELOCITY = NO
 VELOCITY DIFFUSIVITY = 0.1
-FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION = 2
+FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION = 1
