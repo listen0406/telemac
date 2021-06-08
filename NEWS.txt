@@ -1,6 +1,8 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
+
 TELEMAC-3D: fix arguments mismatch for advection of sediment with settling velocity
 
 all modules with binary meteo data: error of index when initialising BINARY ATMOSPHERIC DATA FILE
