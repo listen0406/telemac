@@ -481,7 +481,11 @@ subroutine PERMAT ( &
    endif
 
    SC     = SS1 + SS2
-   JAVC   = Q(J)**2 / ( 0.5_DOUBLE * ( DEBAV**2 + DEBC**2 ) )
+   if (decentrement) then
+     JAVC   = Q(J)**2 / (DEBC**2 )
+   else
+     JAVC   = Q(J)**2 / ( 0.5_DOUBLE * ( DEBAV**2 + DEBC**2 ) )
+   endif
    JAVC   = sign(JAVC, Q(J))
    VC2    = VC**2
    HC     = ZCRIT + 0.5_DOUBLE * BETAC * VC2 / GPES
