@@ -1,6 +1,9 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+all modules with binary meteo data: error of index when initialising BINARY ATMOSPHERIC DATA FILE
+in METEO_TELEMAC module
+
 GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
 schemes ICONVFT
 
