@@ -1,11 +1,11 @@
 Trunk
 ===========================
-PYTHON :  bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
-(r16607 & r16609)
 
-TOMAWAC : Type INTEGER for variable HDC could not stock number of hour in a date. It has been  changed to KIND=K8.(r16626)
+PYTHON: bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
 
-          TEL2TOM fix solves a segfault (probably only important with one processor) by A BREUGEM.
+TOMAWAC: Type INTEGER for variable HDC could not stock number of hour in a date. It has been changed to KIND=K8.
+
+TEL2TOM fix solves a segfault (probably only important with one processor).
 
 TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
 
