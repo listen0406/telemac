@@ -1,6 +1,9 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
+schemes ICONVFT
+
 TELEMAC-2D, TELEMAC-3D: partial fix no check between number of tracers and MAXIMUM NUMBER OF TRACERS
 
 GAIA: fix for suspension in 2D. Advection field for suspension is now selected

@@ -1524,12 +1524,12 @@
 !
         ISUSP=ITRAC-IND_SED+1
         IF(SOLSYS.EQ.1) THEN
-          CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),
+          CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVFT(ITRAC),
      &                             SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
      &                            TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
      &                             KENT,FLBOR,HN)
         ELSEIF(SOLSYS.EQ.2) THEN
-          CALL PREP_ADVECTION_GAIA(UDEL,VDEL,ICONVF(ITRAC),
+          CALL PREP_ADVECTION_GAIA(UDEL,VDEL,ICONVFT(ITRAC),
      &                             SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
      &                            TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
      &                             KENT,FLBOR,HN)
