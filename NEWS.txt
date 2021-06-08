@@ -1,6 +1,19 @@
 Trunk
 ===========================
 
+TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
+
+TELEMAC-3D: fix arguments mismatch for advection of sediment with settling velocity
+
+all modules with binary meteo data: error of index when initialising BINARY ATMOSPHERIC DATA FILE
+in METEO_TELEMAC module
+
+GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
+schemes ICONVFT
+
+TELEMAC-2D, TELEMAC-3D, GAIA, WAQTEL, KHIONE: fix no check between
+number of tracers and MAXIMUM NUMBER OF TRACERS
+
 GAIA: fix for suspension in 2D. Advection field for suspension is now selected
 according to SOLSYS.
 

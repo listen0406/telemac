@@ -1083,9 +1083,9 @@
           VALEUR = INST%DEBUG
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
           IF(INST%RAZTIM) THEN
-            VALEUR = 0
-          ELSE
             VALEUR = 1
+          ELSE
+            VALEUR = 0
           ENDIF
         ! <get_boolean>
         ELSE

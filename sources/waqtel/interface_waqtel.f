@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D 6.2
+! WAQTEL      V8P3
 !***********************************************************************
 !
 !
@@ -284,9 +284,9 @@
 !
       INTERFACE
         SUBROUTINE NAMETRAC_WAQTEL
-     &  (NAMETRAC,NTRAC,PROCESS)
+     &  (NAMETRAC,NTRAC,MAXTRA,PROCESS)
         IMPLICIT NONE
-      INTEGER          , INTENT(IN   )::  PROCESS
+      INTEGER          , INTENT(IN   )::  PROCESS,MAXTRA
       INTEGER          , INTENT(INOUT)::  NTRAC
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
         END SUBROUTINE
