@@ -37,6 +37,7 @@ bedload and other tracers are activated in TELEMAC-3D
 
 WAQTEL: fix bug reading of COEFFICIENTS OF AERATION FORMULA (THERMIC module)
 
+GAIA: fix deallocation issue with advection velocity
 
 Release V8P2R0 (01/12/20)
 ===========================
