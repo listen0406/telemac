@@ -22,8 +22,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
-      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
-     &                           NPOIN,MESH,HBOR,ZF,GRAV,DT,
+      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,
+     &                           NPOIN,MESH,HBOR,ZF,GRAV,
      &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR,NFRLIQ,
      &                           NDEBIT,T2D_FILES,T2DIMP
       USE INTERFACE_TELEMAC2D, EX_CDL_FV => CDL_FV
@@ -41,7 +41,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,IDRY,ITRAC,IFRLIQ
+      INTEGER IS,K,IDRY,IFRLIQ
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
@@ -52,7 +52,7 @@
       DOUBLE PRECISION :: VNL1(NPTFR)
       DOUBLE PRECISION :: OUTFLOW,REGIME,DX,Q2(NFRLIQ)
       LOGICAL          :: YESNODW(NPTFR)
-      LOGICAL          :: ROT,DEJA
+      LOGICAL          :: DEJA
 !
       DEJA =.FALSE.
 !

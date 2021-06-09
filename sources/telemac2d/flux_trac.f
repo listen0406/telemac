@@ -3,7 +3,7 @@
 !                   ********************
 !
      &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
-     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,LEO,DT,GPRDTIME,FLBOR)
+     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -42,8 +42,7 @@
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
      &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
-     &                                 H,TN,TBOR,FLUHTEMP,
-     &                                 MVIST
+     &                                 H,TN,TBOR,FLUHTEMP
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KENT
       USE INTERFACE_PARALLEL, ONLY : P_SUM
 !
@@ -52,27 +51,24 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),IKLE(NELMAX,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
       INTEGER, INTENT(IN)             :: IFABOR(NELMAX,3)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*),DT
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUTENT(*),FLUTSOR(*)
       DOUBLE PRECISION, INTENT(IN)    :: DSZ(2,*)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELMAX),DPY(3,NELMAX)
       DOUBLE PRECISION, INTENT(IN)    :: CMI(2,*),AIRST(2,*)
       DOUBLE PRECISION, INTENT(INOUT) :: DJXT(*),DJYT(*),DXT(*),DYT(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
-      DOUBLE PRECISION, INTENT(IN)    :: GPRDTIME
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,K,NSG,NUBO1,NUBO2,J,ERR,I,IEL,ITRAC
 !
-      DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
+      DOUBLE PRECISION ZF1,ZF2,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
       DOUBLE PRECISION DEMI,PROD_SCAL,DSH
 !

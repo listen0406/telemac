@@ -2,7 +2,7 @@
                         SUBROUTINE MAJZZ
 !                       ****************
 !
-     &  (W,FLUX,FLUX_OLD,QU,QV,LIMPRO,T)
+     &  (W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -42,7 +42,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in]      FLUX      FLUX AT TIME N
 !>@param  [in]      FLUX_OLD  FLUX AT TIME N-1
-!>@param  [in,out]  T         TRACER AT TIME N+1
 !>@param  [in]      LIMPRO    BC TYPE
 !>@param  [in,out]  QU        HU AT TIME TN
 !>@param  [in,out]  QV        HV AT TIME TN
@@ -55,11 +54,10 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,LT,NPTFR,NTRAC,ICIN,
      &                            TORDER,MESH,RAIN,DT,GAMMA,V2DPAR,HN,
      &                            GRAV,PLUIE,H,FLUXT_OLD,SMTR,FLUXT,
-     &                            SMH,HT,EPS_FV
+     &                            SMH,EPS_FV
       USE DECLARATIONS_TELEMAC, ONLY: KNEU
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-!
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -67,13 +65,12 @@
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),FLUX(NPOIN,3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: HT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,K,ITRAC
       DOUBLE PRECISION FACT,UNMGAMMA,UGN,W1,XNC
-!
 !
 !=======================
 !---- TEST FOR DT

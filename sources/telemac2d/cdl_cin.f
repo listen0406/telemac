@@ -48,7 +48,7 @@
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
-     &                            CFLWTD,MESH,NTRAC,EPS_FV,NUMLIQ,
+     &                            CFLWTD,MESH,EPS_FV,NUMLIQ,
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
      &                            LIUBOR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
@@ -66,7 +66,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,NIT,ITRAC,IFRLIQ
+      INTEGER IS,K,NIT,IFRLIQ
 !
       DOUBLE PRECISION RA3,RA32,RA33, ALP,ALP2,ALP3,SG,SQ2
       DOUBLE PRECISION VNX,VNY,VNX1,VNY1,VNL,H,U,V,RUN
