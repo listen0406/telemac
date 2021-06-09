@@ -1,6 +1,8 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+TEL2TOM fix solves a segfault (probably only important with one processor).
+
 TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
 
 TELEMAC-3D: fix arguments mismatch for advection of sediment with settling velocity
