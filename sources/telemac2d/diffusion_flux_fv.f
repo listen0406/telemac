@@ -280,7 +280,7 @@
 
 !               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
 !               INTERSECTION OF IJ AND AB
-                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),
      &                                X(NUBO2),Y(NUBO2),
      &                                XA,YA,XB,YB,XM,YM)
 
@@ -312,11 +312,11 @@
 !               WITH JE OR JF -> JP
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERSECTION OF (DM) AND JE
-                CALL INTERSECTION_SEG(X(NUBO2),Y(NUBO2),XE,YE,
+                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 
                 ! INTERSECTION OF (DM) AND JF
-                CALL INTERSECTION_SEG(X(NUBO2),Y(NUBO2),XF,YF,
+                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 !
                 ! INTERSECT POINT CLOSEST TO M
@@ -342,11 +342,11 @@
 !               WITH IE OR IF -> IP
 !               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 ! INTERSECTION OF (DM) AND IE
-                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),XE,YE,
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XE,YE,
      &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
 !
                 ! INTERSECTION OF (DM) AND IF
-                CALL INTERSECTION_SEG(X(NUBO1),Y(NUBO1),XF,YF,
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XF,YF,
      &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
 
                 ! INTERSECT POINT CLOSEST TO M
@@ -480,74 +480,77 @@
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE  INTERSECTION_SEG
+      SUBROUTINE  INTERSECT_SEG
 !
-     &( xA1,yA1,xA2,yA2,  xB1,yB1,xB2,yB2,  xS,yS )
+     &( X_A1,Y_A1,X_A2,Y_A2,  X_B1,Y_B1,X_B2,Y_B2,  X_S,Y_S )
 !
       IMPLICIT NONE
 !
-      DOUBLE PRECISION,INTENT(IN)  :: xA1,yA1, xA2,yA2 ! points: A1,A2
-      DOUBLE PRECISION,INTENT(IN)  :: xB1,yB1, xB2,yB2 ! points: B1,B2
-      DOUBLE PRECISION,INTENT(OUT) :: xS,yS            ! point:  S  (intesection)
+      DOUBLE PRECISION,INTENT(IN)  :: X_A1,Y_A1, X_A2,Y_A2 ! POINTS: A1,A2
+      DOUBLE PRECISION,INTENT(IN)  :: X_B1,Y_B1, X_B2,Y_B2 ! POINTS: B1,B2
+      DOUBLE PRECISION,INTENT(OUT) :: X_S,Y_S              ! POINT:  S  
 
-      DOUBLE PRECISION::  AAx, AAy, AAC ! equation coefficients   A1A2
-      DOUBLE PRECISION::  BBx, BBy, BBC ! equBtion coefficients   B1B2
+      DOUBLE PRECISION::  AAX, AAy, AAC ! EQUATION COEFFICIENTS A1A2
+      DOUBLE PRECISION::  BBX, BBy, BBC ! EQUATION COEFFICIENTS B1B2
 !
-      !       \       /
-      !        \     * A2    we have two lines each given by two points
-      !      B2 *   /        but we need the equation of a line in
-      !          \ /         general (or standard) form which is   "Ax + By = C"
-      !           S          thus we calculate the coefficients    "A    B    C"
-      !          / \
-      !         /   \
-      !     A1 *     \
-      !       /       * B1
-      !      /         \
+!       \       /
+!        \     * A2  WE HAVE TWO LINES EACH GIVEN BY TWO POINTS
+!      B2 *   /      BUT WE NEED THE EQUATION OF A LINE IN
+!          \ /       GENERAL (OR STANDARD) FORM WHICH IS   "A*X+B*Y=C"
+!           S        THUS WE CALCULATE THE COEFFICIENTS    "A   B   C"
+!          / \
+!         /   \
+!     A1 *     \
+!       /       * B1
+!      /         \
 !
-      AAx = yA1 - yA2             ! coefficient  "A" of line A1A2
-      AAy = xA2 - xA1             ! coefficient  "B" of line A1A2
-      AAC = xA2*yA1 - xA1*yA2     ! coefficient  "C" of line A1A2
+      AAX = Y_A1 - Y_A2           ! COEFFICIENT  "A" OF LINE A1A2
+      AAY = X_A2 - X_A1           ! COEFFICIENT  "B" OF LINE A1A2
+      AAC = X_A2*Y_A1 - X_A1*Y_A2 ! COEFFICIENT  "C" OF LINE A1A2
 !
-      BBx = yB1 - yB2             ! coefficient  "A" of line B1B2
-      BBy = xB2 - xB1             ! coefficient  "B" of line B1B2
-      BBC = xB2*yB1 - xB1*yB2     ! coefficient  "C" of line B1B2
+      BBX = Y_B1 - Y_B2           ! COEFFICIENT  "A" OF LINE B1B2
+      BBY = X_B2 - X_B1           ! COEFFICIENT  "B" OF LINE B1B2
+      BBC = X_B2*Y_B1 - X_B1*Y_B2 ! COEFFICIENT  "C" OF LINE B1B2
 !
-      CALL INTERSECTION( AAx,AAy,AAC, BBx,BBy,BBC, xS,yS )
+      CALL INTERSECT( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S )
 
       RETURN
 
-      END SUBROUTINE INTERSECTION_SEG
+      END SUBROUTINE INTERSECT_SEG
 !
 !-----------------------------------------------------------------------
 !
-      SUBROUTINE  INTERSECTION
+      SUBROUTINE  INTERSECT
 !
-     &( AAx,AAy,AAC, BBx,BBy,BBC, xS,yS )
+     &( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S )
 !
       IMPLICIT NONE
 !
-      DOUBLE PRECISION,INTENT(IN)  :: AAx, AAy, AAC
-      DOUBLE PRECISION,INTENT(IN)  :: BBx, BBy, BBC
-      DOUBLE PRECISION,INTENT(OUT) :: xS,yS  ! point:  S  (intesection)
-      DOUBLE PRECISION::  DD, Dx, Dy         ! determinants
+      DOUBLE PRECISION,INTENT(IN)  :: AAX, AAY, AAC
+      DOUBLE PRECISION,INTENT(IN)  :: BBX, BBY, BBC
+      DOUBLE PRECISION,INTENT(OUT) :: X_S,Y_S  ! POINT:  S
+      DOUBLE PRECISION::  DD, DX, DY           ! DETERMINANTS
 !
-      ! we write the system of equations
-      ! AAx + AAy = AAC   determinant DD: |AAx AAy|  Dx: |AAC AAy|  Dy: |AAx AAC|
-      ! BBx + BBy = BBC                   |BBx BBy|      |BBC BBy|      |BBx BBC|
-      DD = AAx*BBy - AAy*BBx
-      Dx = AAC*BBy - AAy*BBC
-      Dy = AAx*BBC - AAC*BBx
+!     WE WRITE THE SYSTEM OF EQUATIONS
+!     AAX + AAY = AAC   
+!     BBX + BBY = BBC
+!     DETERMINANT DD: |AAX AAY|  DX: |AAC AAY|  DY: |AAX AAC|
+!                     |BBX BBY|      |BBC BBY|      |BBX BBC|
+!
+      DD = AAX*BBY - AAY*BBX
+      DX = AAC*BBY - AAY*BBC
+      DY = AAX*BBC - AAC*BBX
 
       IF (DD .EQ. 0.D0) THEN
         WRITE(*,*) "ABORT INTERSECTION: COLINEAR SEGMENTS"
         CALL PLANTE(1)
       ENDIF
 !
-      xS = Dx / DD    ! x coordinate of intersection  S
-      yS = Dy / DD    ! y coordinate of intersection  S
+      X_S = DX / DD ! X COORDONATE OF INTERSECTION  S
+      Y_S = DY / DD ! Y COORDONATE OF INTERSECTION  S
 !
       RETURN
 
-      END SUBROUTINE INTERSECTION
+      END SUBROUTINE INTERSECT
 !
 !-----------------------------------------------------------------------
