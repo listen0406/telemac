@@ -1,6 +1,8 @@
 Release V8P2R1 (XX/XX/21)
 ===========================
 
+TOMAWAC: Type INTEGER for variable HDC could not stock number of hour in a date. It has been changed to KIND=K8.
+
 TEL2TOM fix solves a segfault (probably only important with one processor).
 
 TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
