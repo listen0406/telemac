@@ -1,4 +1,4 @@
-Release V8P2R1 (XX/XX/21)
+Release V8P2R1 (10/06/21)
 ===========================
 
 PYTHON: bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
