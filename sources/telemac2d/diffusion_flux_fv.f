@@ -230,8 +230,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ORTHOGONAL TWO POINT FLUX SCHEME
-!     ********************************
+!     RECONSTRUCTED TWO POINT FLUX SCHEME
+!     ***********************************
 !
       ELSEIF(MVIS.EQ.3) THEN
 !
@@ -269,8 +269,8 @@
                 VAR_JP = VARD(NUBO2)
 !
               ELSE
-!               ORTHOGONAL TWO POINT FLUX
-!               -------------------------
+!               RECONSTRUCTED TWO POINT FLUX
+!               ----------------------------
 !
 !               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
                 XA = COORD_G(NSG,1)
