@@ -446,7 +446,7 @@ computational costs are.
 
 When using the finite volume scheme, the primitive equations written
 in conservative form are solved. The finite volume schemes use control volumes
-which are centered around the triangular mesh nodes and are also referred to as 
+which are centered around the triangular mesh nodes and are also referred to as
 the dual mesh cells. The dual mesh is defined from
 the barycentre of the primal mesh triangles (cf. Figure \ref{fv:dual_mesh}).
 
@@ -542,7 +542,8 @@ explicit time scheme.
 To solve the parabolic part of the shallow water system i.e. the diffusion of velocities
 and tracers the keywords \telkey{FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION} as well as
 \telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION} can be used
-to specifies the type of schemes used.
+to specifies the type of schemes used. For the tracer diffusion scheme choice, one value
+by tracer must be set.
 The available possibilities are:
 \begin{itemize}
 \item 1: Explicit P1 finite element scheme (default value),
@@ -550,25 +551,25 @@ The available possibilities are:
 \item 3: RTPF (Reconstructed Two Points Flux) finite volume scheme.
 \end{itemize}
 
-The first scheme is a finite element P1 explicit scheme with mass lumping which 
-does not require the resolution of a linear system. 
-The scheme gives a second order accuracy for the parabolic part and 
-has specifically been implemented to work alongside finite volume 
+The first scheme is a finite element P1 explicit scheme with mass lumping which
+does not require the resolution of a linear system.
+The scheme gives a second order accuracy for the parabolic part and
+has specifically been implemented to work alongside finite volume
 hyperbolic schemes.
 
-The second option correspond to the finite volume two point flux scheme (TPF) which is 
-not consistant in the case of the \telemac{2D} dual mesh. 
+The second option correspond to the finite volume two point flux scheme (TPF) which is
+not consistant in the case of the \telemac{2D} dual mesh.
 It is available for comparison purposes but should be used carefully.
 Instead of the classic two point flux scheme, the third option is advised.
-The finite volume reconstructed two point flux scheme (RTPF) consists in 
-reconstructing the fields to ensure consistency of the diffusion flux. 
-The current implementation uses a simple reconstruction 
-based on gradients on adjacent triangles of the interfaces wich gives a 
+The finite volume reconstructed two point flux scheme (RTPF) consists in
+reconstructing the fields to ensure consistency of the diffusion flux.
+The current implementation uses a simple reconstruction
+based on gradients on adjacent triangles of the interfaces wich gives a
 first order accuracy for the parabolic part.
 
 For each scheme, both Neumann and Dirichlet boundary conditions are implemented.
 For the Dirichlet boundary condition, it is possible to chose the type of imposition
-(weak or strong) with the keyword \telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}
+(weak or strong) with the keyword \telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}.
 The available possibilities are:
 \begin{itemize}
 \item 1: weak (default value),
@@ -576,10 +577,10 @@ The available possibilities are:
 \end{itemize}
 
 The numerical schemes implemented for the diffusion being all explicit,
-the resolution requires to fullfill a condition on the time step, namely 
-the Fourier condition (similar to the CFL condition). 
-As a consequence, the Fourier number must be set 
-via the keyword \telkey{DESIRED FOURIER NUMBER} 
+the resolution requires to fullfill a condition on the time step, namely
+the Fourier condition (similar to the CFL condition).
+As a consequence, the Fourier number must be set
+via the keyword \telkey{DESIRED FOURIER NUMBER}
 to a value inferior or equal to 1 to ensure stability.
 This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
 set to YES (default: NO).

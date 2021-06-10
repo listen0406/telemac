@@ -1,4 +1,4 @@
-\chapter{Diffusion of tracers in a flume}
+\chapter{Tracer\_diffusion}
 %
 
 \section{Purpose}
@@ -16,7 +16,7 @@ The mesh is made from a regular grid from which all squares are cut in half.
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/diffusion_mesh0.png}
-\caption{2D domain and mesh of the flume\_tracer test case}
+\caption{2D domain and mesh of the tracer\_diffusion test case}
 \label{t2d:tracerdiffusion:mesh}
 \end{figure}
 
@@ -55,15 +55,16 @@ The stability of the explicit finite volume diffusion schemes is garanted by cho
 	\item\textit{DESIRED FOURIER NUMBER = 0.9}
 \end{itemize}
 
+The simulation time is set to 10~s.
+
 \subsection{Numerical parameters}
 
-The simulation time is set to 10~s.
 For tracers diffusion, all numerical schemes available in \telemac{2D} finite volume solver are tested
-i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux) scheme, 
-the explicit P1 
+i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux) scheme,
+the explicit P1
 finite element scheme with mass lumping, designed to work alongside finite volume hyperbolic solvers (noted here HEFE for Hybrid Explicit Finite Element).
-Additionally the standard implicit finite element method of \telemac{2D} is computated for the purpose of comparison.
 The schemes are selected via the keyword \telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION}.
+Additionally the standard implicit finite element method of \telemac{2D} is computated for the purpose of comparison.
 
 %--------------------------------------------------------------------------------------------------
 \section{Results}
@@ -71,7 +72,7 @@ The schemes are selected via the keyword \telkey{FINITE VOLUME SCHEME FOR TRACER
 \subsection{Computation time}
 
 Simulation times for each of these cases with sequential and parallel runs
-(using 4 processors) are shown in Figure ~\ref{fig:tracerdiffusion:cputime}
+(using 4 processors) are shown in Figure~\ref{fig:tracerdiffusion:cputime}.
 
 \begin{figure}[H]
   \centering
@@ -79,11 +80,10 @@ Simulation times for each of these cases with sequential and parallel runs
   \caption{CPU times (Dirichlet conditions case)}\label{fig:tracerdiffusion:cputime}
 \end{figure}
 
-
 \subsection{Comparison of diffusion schemes}
 
 The evolution of both tracers are plotted against time at the centerline of the flume
-in Figures ~\ref{fig:tracerdiffusion:T1_dir} and ~\ref{fig:tracerdiffusion:T2_dir} 
+in Figures ~\ref{fig:tracerdiffusion:T1_dir} and ~\ref{fig:tracerdiffusion:T2_dir}
 respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 
 \begin{figure}[h!]

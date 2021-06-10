@@ -22,7 +22,7 @@ TITLE : 'FLUME TRACER DIFFUSION EF'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*'
 /
 GRAPHIC PRINTOUT PERIOD         = 100
-LISTING PRINTOUT PERIOD         = 100
+LISTING PRINTOUT PERIOD         = 1000
 /
 DURATION                        = 10
 TIME STEP                       = 0.01
@@ -66,7 +66,7 @@ SOLVER ACCURACY                 = 1.E-5
 IMPLICITATION FOR DEPTH         = 1.0
 IMPLICITATION FOR VELOCITY      = 1.0
 /
-SUPG OPTION                     = 0;0;0 
+SUPG OPTION                     = 0;0;0
 MASS-LUMPING ON H               = 1
 TIDAL FLATS                     = YES
 TREATMENT OF NEGATIVE DEPTHS    = 2
