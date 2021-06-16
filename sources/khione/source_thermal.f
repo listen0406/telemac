@@ -103,9 +103,15 @@
 !-----------------------------------------------------------------------
 !
       IF( IND_S.NE.0 ) THEN
-        DO I = 1,NPOIN
-          TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I+K) )
-        ENDDO
+        IF(PRESENT(NPOIN3)) THEN
+          DO I = 1,NPOIN3
+            TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I) )
+          ENDDO
+        ELSE
+          DO I = 1,NPOIN
+            TMELT%R(I) = MELTING_POINT( TN%ADR(IND_S)%P%R(I) )
+          ENDDO
+        ENDIF
       ENDIF
 !
 !=======================================================================
