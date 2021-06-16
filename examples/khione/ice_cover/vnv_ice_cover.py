@@ -127,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
             'FREE SURFACE',
             res_list[0],
             legend_labels='free surface',
-            record=-1, 
+            record=-1,
             poly=[[0., 75.], [10000., 75.]],
             poly_number=[50],
             fig_size=(10, 3),
@@ -169,7 +169,7 @@ class VnvStudy(AbstractVnvStudy):
                 vnv_plot1d_polylines(\
                     var_plt, res_plt1,
                     legend_labels=lab_plt,
-                    record=record, 
+                    record=record,
                     poly=[[0., 75.], [10000., 75.]],
                     poly_number=[50],
                     fig_size=(10, 3),
