@@ -166,22 +166,6 @@ class VnvStudy(AbstractVnvStudy):
             cbar_label='$T$ $(^\circ C)$',
             plane=4)
 
-        #----------------------------------------------------------------------
-        # Plotting difference between scal and parallel run
-        fig, ax = plt.subplots(1, 1, figsize=(14, 2.5))
-
-        val_scal = res_ice_vnv_2.get_data_value('FRAZIL', -1)
-        val_par = res_ice_vnv_3.get_data_value('FRAZIL', -1)
-        diff = val_scal - val_par
-
-        plot2d_scalar_filled_contour(fig, ax, res_vnv_2.tri, diff,
-                                     data_name='$C_f$ (volume fraction)')
-
-        print(" "*8+"~> Plotting img/Cf-dif")
-        plt.savefig('img/Cf-dif')
-        plt.close('all')
-
-
         # Closing files
         geo.close()
         res_vnv_2.close()
