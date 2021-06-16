@@ -21,8 +21,8 @@ VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'U,V,Z,TA*'
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 60
 MASS-BALANCE                     = YES
-TIME STEP                        = 2.
-NUMBER OF TIME STEPS             = 1800
+TIME STEP                        = 1.
+NUMBER OF TIME STEPS             = 3600
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
 /

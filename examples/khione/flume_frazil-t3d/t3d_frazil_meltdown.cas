@@ -16,13 +16,13 @@ BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'U,V,Z,TA*'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'U,V,Z'
 /
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 60
 MASS-BALANCE                     = YES
-TIME STEP                        = 2.
-NUMBER OF TIME STEPS             = 5400
+TIME STEP                        = 1.
+NUMBER OF TIME STEPS             = 10800
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
 /
