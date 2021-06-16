@@ -205,7 +205,6 @@ program HOMERE_MASCARET
    type(FICHIER_T) :: FichierMotCleCourlis
    type(FICHIER_T) :: FichierDicoCourlis
    logical         :: OndeSubm
-   logical         :: decentrement
    logical         :: CalculValidation
    integer         :: TypeValidation
    ! Modelisation physique

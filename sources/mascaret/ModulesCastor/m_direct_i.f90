@@ -24,7 +24,7 @@ module M_DIRECT_I
 !***********************************************************************
    interface
 
-   SUBROUTINE DIRECT( & 
+   SUBROUTINE DIRECT( &
               FCOUTI , &
                Z_CAL , &   ! Variables propres au calage
                    Z , &   ! Cote de la surface libre
@@ -32,7 +32,7 @@ module M_DIRECT_I
               Qinjec , &   ! Qinjecte
               PCSing , &   ! Pertes de charge singulieres
                ZINIT , &
-                  ic   &   ! Numero de la crue   
+                  ic   &   ! Numero de la crue
                )
 
 ! *********************************************************************
@@ -126,7 +126,7 @@ module M_DIRECT_I
    real(DOUBLE)  , dimension(:) ,      intent(inout)  :: Z_cal
    real(DOUBLE)                 ,      intent(inout)  :: FCOUTI
 
- 
+
    end subroutine DIRECT
 
    end interface

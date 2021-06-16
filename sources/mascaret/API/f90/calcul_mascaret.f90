@@ -781,6 +781,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
          Modele%LoiFrottement       , & ! Type de lois de frottement utilisee
          Modele%PerteChargeConfluent, & ! Flag de perte de charge auto aux confluents
          Modele%CQMV          , & ! qmv des debits d'apports
+         Modele%decentrement  , & ! option decentrement
          Erreur                & ! Erreur
               )
 
