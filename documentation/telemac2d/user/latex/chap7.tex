@@ -526,7 +526,7 @@ The available choices are:
 \end{itemize}
 
 Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
-gives the possiblity to use second order accurate temporal scheme.
+gives the possibility to use second order accurate temporal scheme.
  The 2 possible choices are:
 \begin{itemize}
 \item 1: Euler explicit scheme (default value),
@@ -542,7 +542,7 @@ explicit time scheme.
 To solve the parabolic part of the shallow water system i.e. the diffusion of velocities
 and tracers the keywords \telkey{FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION} as well as
 \telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION} can be used
-to specifies the type of schemes used. For the tracer diffusion scheme choice, one value
+to specify the type of schemes used. For the tracer diffusion scheme choice, one value
 by tracer must be set.
 The available possibilities are:
 \begin{itemize}
@@ -557,19 +557,20 @@ The scheme gives a second order accuracy for the parabolic part and
 has specifically been implemented to work alongside finite volume
 hyperbolic schemes.
 
-The second option correspond to the finite volume two point flux scheme (TPF) which is
-not consistant in the case of the \telemac{2D} dual mesh.
+The second option corresponds to the finite volume two point flux scheme (TPF)
+which is not consistent in the case of the \telemac{2D} dual mesh.
 It is available for comparison purposes but should be used carefully.
 Instead of the classic two point flux scheme, the third option is advised.
 The finite volume reconstructed two point flux scheme (RTPF) consists in
 reconstructing the fields to ensure consistency of the diffusion flux.
 The current implementation uses a simple reconstruction
-based on gradients on adjacent triangles of the interfaces wich gives a
+based on gradients on adjacent triangles of the interfaces which gives a
 first order accuracy for the parabolic part.
 
 For each scheme, both Neumann and Dirichlet boundary conditions are implemented.
-For the Dirichlet boundary condition, it is possible to chose the type of imposition
-(weak or strong) with the keyword \telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}.
+For the Dirichlet boundary condition, it is possible to choose the type of
+imposition (weak or strong) with the keyword
+\telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}.
 The available possibilities are:
 \begin{itemize}
 \item 1: weak (default value),
