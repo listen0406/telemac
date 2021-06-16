@@ -2,7 +2,7 @@
                       SUBROUTINE PRERES3D_KHIONE
 !                     **************************
 !
-     &(LT,TN,NPOIN3)
+     &(LT,TN,NPOIN3,MESH)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -13,6 +13,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LT             |-->| CURRENT NUMBER OF OF TIME STEP
+!| MESH           |-->| MESH STRUCTURE
 !| NPOIN          |-->| NUMBER OF NODES
 !| TN             |-->| TELEMAC3D TRACER VALUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -29,6 +30,7 @@
       INTEGER,               INTENT(IN) :: LT
       TYPE(BIEF_OBJ),        INTENT(IN) :: TN
       INTEGER,               INTENT(IN) :: NPOIN3
+      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -79,9 +81,16 @@
           ENDDO
         ENDIF
       ENDIF
+
+      IF( (LEO.AND.SORLEO3(3)).OR.(IMP.AND.SORIMP3(3)) ) THEN
+        DO I = 1,NPOIN3
+          ELEZ%R(I) = MESH%Z%R(I)
+        ENDDO
+      ENDIF
+
 !
       DO I=1,NC_FRA
-        IF( (LEO.AND.SORLEO3(2+I)).OR.(IMP.AND.SORIMP3(2+I)) ) THEN
+        IF( (LEO.AND.SORLEO3(3+I)).OR.(IMP.AND.SORIMP3(3+I)) ) THEN
           DO J = 1, NPOIN3
             FRZL3%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(J)
           ENDDO
@@ -89,8 +98,8 @@
       ENDDO
 !
       DO I=1,NC_FRA
-        IF( (LEO.AND.SORLEO3(2+I+NC_FRA))
-     &       .OR.(IMP.AND.SORIMP3(2+I+NC_FRA)) ) THEN
+        IF( (LEO.AND.SORLEO3(3+I+NC_FRA))
+     &       .OR.(IMP.AND.SORIMP3(3+I+NC_FRA)) ) THEN
           DO J = 1,NPOIN3
             NBP3%ADR(I)%P%R(J) = TN%ADR(IND_FRA+I-1)%P%R(J) /
      &                            VK_FRZL(I)
@@ -98,16 +107,16 @@
         ENDIF
       ENDDO
 !
-      IF( (LEO.AND.SORLEO3(2+2*NC_FRA+1))
-     &     .OR.(IMP.AND.SORIMP3(2+2*NC_FRA+1)) ) THEN
+      IF( (LEO.AND.SORLEO3(3+2*NC_FRA+1))
+     &     .OR.(IMP.AND.SORIMP3(3+2*NC_FRA+1)) ) THEN
         DO I = 1,NPOIN3
           TEMP3%R(I) = TN%ADR(IND_T)%P%R(I)
         ENDDO
       ENDIF
 !
       IF(SALINITY) THEN
-        IF( (LEO.AND.SORLEO3(2+2*NC_FRA+2))
-     &       .OR.(IMP.AND.SORIMP3(2+2*NC_FRA+2)) ) THEN
+        IF( (LEO.AND.SORLEO3(3+2*NC_FRA+2))
+     &       .OR.(IMP.AND.SORIMP3(3+2*NC_FRA+2)) ) THEN
           DO I = 1,NPOIN3
             SAL3%R(I) = TN%ADR(IND_S)%P%R(I)
           ENDDO

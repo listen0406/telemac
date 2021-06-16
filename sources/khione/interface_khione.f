@@ -202,12 +202,13 @@
 !
       INTERFACE
         SUBROUTINE PRERES3D_KHIONE
-     &(LT,TN,NPOIN3)
+     &(LT,TN,NPOIN3,MESH)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER,               INTENT(IN) :: LT
       TYPE(BIEF_OBJ),        INTENT(IN) :: TN
       INTEGER,               INTENT(IN) :: NPOIN3
+      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
         END SUBROUTINE
       END INTERFACE
 !

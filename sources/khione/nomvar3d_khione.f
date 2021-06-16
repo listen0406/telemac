@@ -47,6 +47,8 @@
         TEXTE (2 ) = 'TOTAL CONCENTRATION OF FRAZIL   '
         TEXTPR(1 ) = 'PARTICLES NUMBER                '
         TEXTPR(2 ) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTE (3 ) = 'ELEVATION Z                     '
+        TEXTPR(3 ) = 'ELEVATION Z                     '
 
       ELSE
 !
@@ -54,6 +56,8 @@
         TEXTE (2 ) = 'TOTAL CONCENTRATION OF FRAZIL   '
         TEXTPR(1 ) = 'PARTICLES NUMBER                '
         TEXTPR(2 ) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTE (3 ) = 'ELEVATION Z                     '
+        TEXTPR(3 ) = 'ELEVATION Z                     '
 
       ENDIF
 !
@@ -61,8 +65,10 @@
       MNEMO(1 )  = 'NTOT    '
 !     TOTAL CONCENTRATION
       MNEMO(2 )  = 'CTOT    '
+!     TOTAL CONCENTRATION
+      MNEMO(3 )  = 'Z       '
 !
-      ILAST = 2
+      ILAST = 3
 !
 !     FRAZIL CONCENTRATIONS
 !
