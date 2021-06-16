@@ -9,8 +9,9 @@
  GEOMETRY FILE                = 'geo_longflume.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
  RESULTS FILE                 = 'ice_growth.slf'
+ 3D RESULTS FILE              = 'i3d_growth.slf'
 /
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,SF,TEMP,TEMPS'
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,SF,TEMP,TEMPS,SAL,SALS'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'F,TEMP'
 /
 GRAPHIC PRINTOUT PERIOD          = 10

@@ -75,8 +75,8 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_6:T3DRES', 'vnv_7:T3DRES', eps=[1.E-5])
         # Implicit thermal growth with salinity
         self.check_epsilons('vnv_6:ICERES', 'fce_growth_salinity.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_7:ICERES', 'fce_growth_salinity.slf', eps=[1.E-5])
-        self.check_epsilons('vnv_6:ICERES', 'vnv_7:ICERES', eps=[1.E-5])
+        self.check_epsilons('vnv_7:ICERES', 'fce_growth_salinity.slf', eps=[1.E-4])
+        self.check_epsilons('vnv_6:ICERES', 'vnv_7:ICERES', eps=[1.E-4])
 
 
     def _post(self):
@@ -143,7 +143,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting frazil map
         vnv_plot2d(\
             'FRAZIL',
-            res_vnv_2,
+            res_ice_vnv_2,
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
@@ -156,7 +156,7 @@ class VnvStudy(AbstractVnvStudy):
         # Plotting temperature map
         vnv_plot2d(\
             'TEMPERATURE',
-            res_vnv_2,
+            res_ice_vnv_2,
             record=-1,
             filled_contours=True,
             fig_size=(14, 2.5),
@@ -166,46 +166,44 @@ class VnvStudy(AbstractVnvStudy):
             cbar_label='$T$ $(^\circ C)$',
             plane=4)
 
+        # Plotting frazil map
+        vnv_plot2d(\
+            'FRAZIL S',
+            res_ice_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/Cf-surface_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$C_f$ (volume fraction)',
+            plane=4)
+
+        # Plotting temperature map
+        vnv_plot2d(\
+            'TEMPERATURE S',
+            res_ice_vnv_2,
+            record=-1,
+            filled_contours=True,
+            fig_size=(14, 2.5),
+            fig_name='img/T-surface_scalarmap',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',
+            cbar_label='$T$ $(^\circ C)$',
+            plane=4)
+
+        vnv_plot1d_polylines(\
+                'TEMPERATURE S',
+                [res_ice_vnv_2,res_ice_vnv_6],
+                record=-1,
+                fig_name='img/temperature_salinity',
+                legend_labels=['Pure water','Saline water'])
+
+
+
         # Closing files
         geo.close()
         res_vnv_2.close()
         res_vnv_3.close()
         res_vnv_6.close()
 
-def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
-    """
-    Plot 1d timeseries of temperature and frazil
-    """
-    import matplotlib.dates as mdates
-    import matplotlib.pyplot as plt
-    from postel.deco_vnv import decoVNV, decoVNV_1d
-    # plot initialization
-    plt.style.use('default')
-    plt.rcParams.update(decoVNV)
-    plt.rcParams.update(decoVNV_1d)
-    fig, ax = plt.subplots(1, 1, figsize=(10, 4))
-    axb = ax.twinx()
-    # get data values
-    T = res.get_timeseries_on_points('TEMPERATURE', points)
-    C = res.get_timeseries_on_points('FRAZIL', points)
-    # get datetimes
-    datetimes = compute_datetimes(res.times,
-                                  initial_date=res.datetime)
-    # plot both T and Cf
-    ax.plot(datetimes, T[0, :], label='Temperature', color='#002d74')
-    axb.grid()
-    axb.plot(datetimes, C[0, :], label='Frazil', color='#e85113')
-    # set labels
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
-    if xlim is not None:
-        ax.set_xlim(xlim[0], xlim[1])
-    ax.set_xlabel('t (min)')
-    ax.set_ylabel(r'$T$ $(\degree C)$')
-    axb.set_ylabel('$C_f$ (volume fraction)')
-    ax.legend(loc=3)
-    axb.legend(loc=4)
-    # save figure:
-    print(" "*8+"~> Plotting {}".format(fig_name))
-    fig.savefig(fig_name)
-    # Close figure:
-    plt.close('all')
