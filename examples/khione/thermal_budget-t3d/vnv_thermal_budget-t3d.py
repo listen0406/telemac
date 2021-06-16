@@ -94,6 +94,8 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         import matplotlib.dates as mdates
         import numpy as np
+        from data_manip.computation.triangulation import triangulation_from_data
+        from postel.plot2d import plot2d_scalar_filled_contour
 
         # Getting res files
         geo, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module='T3D')
@@ -147,7 +149,7 @@ class VnvStudy(AbstractVnvStudy):
             # Close figure:
             plt.close('all')
 
-        #Plotting comparison with CRISSP2D
+        #Plotting Temperature
         exp = np.loadtxt('data/ref_crissp2d.prn')
         values1 = res_vnv_1.get_timeseries_on_nodes('TEMPERATURE', [288])
         values2 = res_vnv_1.get_timeseries_on_nodes('TEMPERATURE', [95])
@@ -155,7 +157,6 @@ class VnvStudy(AbstractVnvStudy):
         fig, ax = plt.subplots(1, 1, figsize=(10, 3))
         datetimes_exp = compute_datetimes(exp[:, 0], initial_date=res_ice_1.datetime)
         datetimes = compute_datetimes(res_vnv_1.times, initial_date=res_ice_1.datetime)
-        plot1d(ax, datetimes_exp, exp[:, 1], marker='o', plot_label='CRISSP2D', lw=2)
         plot1d(ax, datetimes, values[0, :], plot_label='KHIONE', lw=2)
         ax.set_xlabel('$t$ $(h)$')
         ax.set_ylabel('$T$ $(\degree C)$')
@@ -164,6 +165,27 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+"~> Plotting img/temperature")
         plt.savefig('img/temperature')
         # Close figure:
+        plt.close('all')
+
+        # Plotting vertical slices
+        poly_points = [[-2., 0.], [2., 0.]]
+        poly_number=[10]
+        _, abs_curv, values_poly_Z1=res_vnv_1.get_data_on_vertical_plane('ELEVATION Z', 23, poly_points, poly_number)
+        _, _, values_poly_Z2=res_vnv_1.get_data_on_vertical_plane('ELEVATION Z', -1, poly_points, poly_number)
+        _, _, T1= res_vnv_1.get_data_on_vertical_plane('TEMPERATURE', 23, poly_points, poly_number)
+        _, _, T2= res_vnv_1.get_data_on_vertical_plane('TEMPERATURE', -1, poly_points, poly_number)
+        mesh = triangulation_from_data(abs_curv, values_poly_Z1)
+        temp1 = T1.flatten()
+        temp2 = T2.flatten()
+        fig, axes = plt.subplots(figsize=(10, 4))
+        plot2d_scalar_filled_contour(fig, axes, mesh, temp1, data_name='Temperature (degC)',x_label="Distance (m)", y_label="Z (m)")
+        print(" "*8+"~> Plotting img/temperature_T1")
+        plt.savefig('img/temperature_T1')
+        plt.close('all')
+        fig, axes = plt.subplots(figsize=(10, 4))
+        plot2d_scalar_filled_contour(fig, axes, mesh, temp2, data_name='Temperature (degC)',x_label="Distance (m)", y_label="Z (m)")
+        print(" "*8+"~> Plotting img/temperature_T2")
+        plt.savefig('img/temperature_T2')
         plt.close('all')
 
         # Closing files
