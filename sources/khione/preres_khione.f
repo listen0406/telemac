@@ -277,7 +277,7 @@
         IF( (LEO.AND.SORLEO(24+4*NC_FRA+2))
      &       .OR.(IMP.AND.SORIMP(24+4*NC_FRA+2)) ) THEN
           DO I = 1,NPOIN
-            II = NPOIN3 - NPOIN + J
+            II = NPOIN3 - NPOIN + I
             TEMPS%R(I) = TN%ADR(IND_T)%P%R(II)
           ENDDO
         ENDIF
@@ -286,7 +286,7 @@
           IF( (LEO.AND.SORLEO(24+4*NC_FRA+4))
      &         .OR.(IMP.AND.SORIMP(24+2*NC_FRA+4)) ) THEN
             DO I = 1,NPOIN
-              II = NPOIN3 - NPOIN + J
+              II = NPOIN3 - NPOIN + I
               SALS%R(I) = TN%ADR(IND_S)%P%R(II)
             ENDDO
           ENDIF
