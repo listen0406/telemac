@@ -2,7 +2,7 @@
                     SUBROUTINE GRADNODT
 !                   *******************
 !
-     &(NS,NT,NU,AIRT,AIRS,H,T,DPX,DPY,DJX,DJY,DX,DY,MESH)
+     &(NS,NT,NU,AIRT,AIRS,T,DPX,DPY,DJX,DJY,DX,DY,MESH)
 !
 !!***********************************************************************
 ! TELEMAC2D   V6P3                                   21/07/2013
@@ -44,7 +44,6 @@
 !| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
 !| DT             |<->| TIME STEP
 !| DX,DY          |<--| GRADIENTS AT NODES
-!| H              |-->| WATER DEPTH
 !| MVIST          |-->| MODEL FOR TRACER DIFFUSION
 !| NS             |-->| TOTAL NUMER OF NODES IN THE MESH
 !| NT             |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
@@ -64,7 +63,7 @@
       INTEGER, INTENT(IN)             :: NS,NT
       INTEGER, INTENT(IN)             :: NU(NT,3)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NT),DPY(3,NT)
-      DOUBLE PRECISION, INTENT(IN)    :: AIRT(NT),AIRS(NS),H(NS),T(NS)
+      DOUBLE PRECISION, INTENT(IN)    :: AIRT(NT),AIRS(NS),T(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(NT),DJY(NT),DX(NS),DY(NS)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
@@ -76,6 +75,7 @@
       TIERS = 1.0D0/3.0D0
 !-----------------------------------------------------------------------
 !
+
 !     INITIALISES THE HERMITIAN NODAL GRADIENTS
 !
       CALL OV('X=0     ',X=DX, DIM1=NS)

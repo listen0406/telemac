@@ -3,7 +3,7 @@
 !                   ****************************
 !
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
-     & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD)
+     & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD,DX,DY)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P3                                            16/06/2021
@@ -30,6 +30,8 @@
 !>@param  [in]      COORD_S    COORDONATES OF OPPOSITE NODES
 !>@param  [in]      LIVAR      TYPE OF BOUNDARY CONDITIONS
 !>@param  [in]      VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
+!>@param  [in]      DX         GRADIENTS AT NODES
+!>@param  [in]      DY         GRADIENTS AT NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -60,6 +62,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: VISC(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
+      DOUBLE PRECISION, INTENT(IN)    :: DX(NPOIN),DY(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -77,14 +80,21 @@
       DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR)
       DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
       DOUBLE PRECISION, PARAMETER :: EPS_DTD = 1.D-8
+!
+!-----------------------------------------------------------------------
+!     ADVANCED NUMERICAL PARAMETERS:
+!
 !     RELAXATION PARAMETER FOR WEAK IMPOSITION OF DIRICHLET BC:
       DOUBLE PRECISION, PARAMETER :: RELAX = 0.25D0
 !     NEUMANN BND CONDITION AT DRY/WET INTERFACES:
       LOGICAL, PARAMETER :: DRYNEU = .TRUE.
 !     OPTION FOR FIELD RECONSTRUCTION IN RTPF2 SCHEME
 !     1: RECONSTRUCTION USING CELL GRADIENTS
-!     2: RECONSTRUCTION USING FACE GRADIENT
+!     2: RECONSTRUCTION USING FACE GRADIENT (DEFAULT)
       INTEGER, PARAMETER :: OPTGRD = 2
+!     FORCE FIRST ORDER GRADIENT REC. IN RTPF2 SCHEME
+!     (WITH THIS OPTION RTPF2 <=> RTPF1)
+      LOGICAL, PARAMETER :: RTPF2ORD1 = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -240,8 +250,8 @@
 !
       IF(OPTRTPF.EQ.1) THEN ! OPT FOR RTPF SCHEME
 !
-        CALL OPP_VAR(VARD,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,MESH%ORISEG%I,
-     &               NUBO)
+        CALL OPP_VAR(VARD,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,
+     &               MESH%ORISEG%I,NUBO)
 !
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -279,7 +289,7 @@
 !               ----------------------------
                 VARIPP = ALPHA_R(NSG,2) * OPP_VAR2(NSG) 
      &            +(1.D0-ALPHA_R(NSG,2))* OPP_VAR1(NSG)
-                VARJPP = ALPHA_R(NSG,4) * OPP_VAR2(NSG) 
+                VARJPP = ALPHA_R(NSG,4) * OPP_VAR2(NSG)
      &            +(1.D0-ALPHA_R(NSG,4))* OPP_VAR1(NSG)
 !
                 VAR_IP = ALPHA_R(NSG,1) * VARIPP
@@ -328,9 +338,11 @@
 !
       ELSEIF(OPTRTPF.EQ.2) THEN ! OPT FOR RTPF SCHEME
 !
-!       GRADIENTS COMPUTATION
-        CALL OPP_GRD(VARD,OPP_DJX1,OPP_DJY1,OPP_DJX2,OPP_DJY2,
-     &               IKLE,ELTSEG,MESH%ORISEG%I,NUBO,DPX,DPY)
+!       FIRST ORDER GRADIENTS COMPUTATION
+        IF(RTPF2ORD1) THEN
+          CALL OPP_GRD(VARD,OPP_DJX1,OPP_DJY1,OPP_DJX2,OPP_DJY2,
+     &                 IKLE,ELTSEG,MESH%ORISEG%I,NUBO,DPX,DPY)
+        ENDIF
 !
         DO NSG=1,NSEG
           YESNO(NSG)=.FALSE.
@@ -366,15 +378,30 @@
 !               RECONSTRUCTED TWO POINT FLUX
 !               ----------------------------
                 IF (OPTGRD.EQ.1) THEN
-                  GRDREC = OPP_DJX2(NSG)*(XJP-X(NUBO2))
-     &                   + OPP_DJY2(NSG)*(YJP-Y(NUBO2))
-     &                   - OPP_DJX1(NSG)*(XIP-X(NUBO1))
-     &                   - OPP_DJY1(NSG)*(YIP-Y(NUBO1))
+                  IF(RTPF2ORD1) THEN
+                    GRDREC = OPP_DJX2(NSG)*(XJP-X(NUBO2))
+     &                     + OPP_DJY2(NSG)*(YJP-Y(NUBO2))
+     &                     - OPP_DJX1(NSG)*(XIP-X(NUBO1))
+     &                     - OPP_DJY1(NSG)*(YIP-Y(NUBO1))
+                  ELSE
+                    GRDREC = DX(NUBO2)*(XJP-X(NUBO2))
+     &                     + DY(NUBO2)*(YJP-Y(NUBO2))
+     &                     - DX(NUBO1)*(XIP-X(NUBO1))
+     &                     - DY(NUBO2)*(YIP-Y(NUBO1))
+                  ENDIF
+!
                 ELSE IF (OPTGRD.EQ.2) THEN
-                  GRDREC = DEMI*(OPP_DJX2(NSG)+OPP_DJX1(NSG))
-     &                         *(XJP-X(NUBO2)-(XIP-X(NUBO1)))
-     &                    +DEMI*(OPP_DJY2(NSG)+OPP_DJY1(NSG))
-     &                         *(YJP-Y(NUBO2)-(YIP-Y(NUBO1)))
+                  IF(RTPF2ORD1) THEN
+                    GRDREC = DEMI*(OPP_DJX2(NSG)+OPP_DJX1(NSG))
+     &                           *(XJP-X(NUBO2)-(XIP-X(NUBO1)))
+     &                     + DEMI*(OPP_DJY2(NSG)+OPP_DJY1(NSG))
+     &                           *(YJP-Y(NUBO2)-(YIP-Y(NUBO1)))
+                  ELSE
+                    GRDREC = DEMI*(DX(NUBO2)+DX(NUBO1))
+     &                           *(XJP-X(NUBO2)-(XIP-X(NUBO1)))
+     &                     + DEMI*(DY(NUBO2)+DY(NUBO1))
+     &                           *(YJP-Y(NUBO2)-(YIP-Y(NUBO1)))
+                  ENDIF
                 ENDIF
               ENDIF
 !

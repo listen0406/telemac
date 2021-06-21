@@ -2,7 +2,8 @@
                     SUBROUTINE DIFFUSION_FV
 !                   ***********************
 !
-     &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR)
+     &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
+     & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P3                                            16/06/2021
@@ -26,7 +27,8 @@
       USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,NPTFR,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
-     &                                 TBOR,UBOR,VBOR,VISC,ALRTPF
+     &                                 TBOR,UBOR,VBOR,VISC,ALRTPF,
+     &                                 V2DPAR,NELMAX,OPTRTPF
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
@@ -35,6 +37,11 @@
 !
       LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN)             :: IVIS
+      DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NPOIN),DJY(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DXT(NPOIN),DYT(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NPOIN),DJYT(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
@@ -67,12 +74,17 @@
           ENDIF
         ENDDO
 !
+!       FOR SECOND ORDER
+        IF(OPTRTPF.EQ.2) THEN 
+          CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
+        ENDIF
+!
 !       COMPUTE DIFFUSION FLUX ON U
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDU,UBOR%R)
+     &                         LIDU,UBOR%R,DX(2,:),DY(2,:))
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
@@ -81,7 +93,7 @@
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDV,VBOR%R)
+     &                         LIDV,VBOR%R,DX(3,:),DY(3,:))
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
@@ -119,12 +131,12 @@
 !                CLT(K) = KENT
 !              ENDIF
 !            ENDIF
-!
+!!
 !           FROM PHYSICAL TO TECHNICAL CONDITIONS
             IF(CLT(K).EQ.KENT ) THEN
               LIMTRA%I(K) = KDIR
             ELSEIF(CLT(K).EQ.KSORT) THEN
-              LIMTRA%I(K) = KDIR !KDDL
+              LIMTRA%I(K) = KDIR ! KDDL
             ELSEIF(CLT(K).EQ.KLOG ) THEN
               LIMTRA%I(K) = KNEU
             ELSE
@@ -137,6 +149,13 @@
 
           ENDDO
 !
+!         FOR SECOND ORDER
+          IF(OPTRTPF.EQ.2) THEN 
+            CALL GRADNODT(NPOIN,NELMAX,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
+     &                    TN%ADR(ITRAC)%P%R,MESH%DPX%R,MESH%DPY%R,
+     &                    DJXT,DJYT,DXT,DYT,MESH)
+          ENDIF
+!
 !         COMPUTE DIFFUSION FLUX ON TRACER
           CALL DIFFUSION_FLUX_FV(IKLE%I,TN%ADR(ITRAC)%P%R,MESH%DPX%R,
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
@@ -144,7 +163,7 @@
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNUT,
      &                           MESH%COORDR%R,ALRTPF%R,
-     &                           LIMTRA%I,TDBOR)
+     &                           LIMTRA%I,TDBOR,DXT,DYT)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)
           ENDDO
