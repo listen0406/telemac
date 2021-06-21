@@ -36,7 +36,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D, ONLY: MVISUV,MVIST,NTRAC
+      USE DECLARATIONS_TELEMAC2D, ONLY: MESH,MVISUV,MVIST,NTRAC
       IMPLICIT  NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -54,26 +54,32 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL :: YESNO(NSEG)
-      INTEGER :: I,IELEM,NUBO1,NUBO2,NSG,ISC,MVISTTA,ITRAC
+      INTEGER :: I,IELEM,NUBO1,NUBO2,NSG,ISC,MVISTRAC,ITRAC
       DOUBLE PRECISION :: XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD,XM0,YM0
       DOUBLE PRECISION :: XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_COM1(:), TMP_COM2(:)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
 !
 !-----------------------------------------------------------------------
 !
 !     INITIALIZATION OF VARIABLES
-      DO I=1,NSEG
-        YESNO(I)=.FALSE.
+      DO NSG=1,NSEG
+        ALPHA_IJP(NSG,1) = 0.D0
+        ALPHA_IJP(NSG,2) = 0.D0
+        ALPHA_IJP(NSG,3) = 0.D0
+        ALPHA_IJP(NSG,4) = 0.D0
+        YESNO(NSG)=.FALSE.
       ENDDO
 !
 !     ONLY COMPUTE COORD IN CASE OF RTPF SCHEMES
-      MVISTTA = 0
+      MVISTRAC = 1
       DO ITRAC=1,NTRAC
         IF (MVIST(ITRAC).EQ.3) THEN
-          MVISTTA = 3
+          MVISTRAC = 3
         ENDIF
       ENDDO
-      IF ((MVISUV.EQ.3).OR.(MVISTTA.EQ.3)) THEN
+!
+      IF ((MVISUV.EQ.3).OR.(MVISTRAC.EQ.3)) THEN
 !
 !     COMPUTE COORDINATES COORD_IJP
       DO IELEM=1,NELEM
@@ -139,6 +145,7 @@
               IF (DIST1.LE.DIST2) THEN
                 COORD_IJP(NSG,3) = XTEMP1
                 COORD_IJP(NSG,4) = YTEMP1
+!
                 ALPHA_IJP(NSG,4) = 1.D0
                 ALPHA_IJP(NSG,3) = SQRT((XTEMP1-X(NUBO2))**2
      &                                + (YTEMP1-Y(NUBO2))**2)
@@ -147,6 +154,7 @@
               ELSE
                 COORD_IJP(NSG,3) = XTEMP2
                 COORD_IJP(NSG,4) = YTEMP2
+!
                 ALPHA_IJP(NSG,4) = 0.D0
                 ALPHA_IJP(NSG,3) = SQRT((XTEMP2-X(NUBO2))**2 
      &                                + (YTEMP2-Y(NUBO2))**2)
@@ -169,6 +177,7 @@
               IF (DIST1.LE.DIST2) THEN
                 COORD_IJP(NSG,1) = XTEMP1
                 COORD_IJP(NSG,2) = YTEMP1
+!
                 ALPHA_IJP(NSG,2) = 1.D0
                 ALPHA_IJP(NSG,1) = SQRT((XTEMP1-X(NUBO1))**2 
      &                                + (YTEMP1-Y(NUBO1))**2)
@@ -177,6 +186,7 @@
               ELSE
                 COORD_IJP(NSG,1) = XTEMP2
                 COORD_IJP(NSG,2) = YTEMP2
+!
                 ALPHA_IJP(NSG,2) = 0.D0
                 ALPHA_IJP(NSG,1) = SQRT((XTEMP2-X(NUBO1))**2
      &                                + (YTEMP2-Y(NUBO1))**2)
@@ -188,6 +198,51 @@
 !
         ENDDO
       ENDDO
+!
+!     FOR PARALLELISM
+      IF(NCSIZE.GT.1) THEN
+        ALLOCATE(TMP_COM1(NSEG))
+        ALLOCATE(TMP_COM2(NSEG))
+!
+        TMP_COM1 = COORD_IJP(1:NSEG,1)
+        TMP_COM2 = COORD_IJP(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_COM1,
+     &                   TMP_COM2,
+     &                   TMP_COM2,
+     &                   NSEG,1,1,2,MESH,1,11)
+        COORD_IJP(1:NSEG,1) = TMP_COM1
+        COORD_IJP(1:NSEG,2) = TMP_COM2
+!
+        TMP_COM1 = COORD_IJP(1:NSEG,3)
+        TMP_COM2 = COORD_IJP(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_COM1,
+     &                   TMP_COM2,
+     &                   TMP_COM2,
+     &                   NSEG,1,1,2,MESH,1,11)
+        COORD_IJP(1:NSEG,3) = TMP_COM1
+        COORD_IJP(1:NSEG,4) = TMP_COM2
+!
+        TMP_COM1 = ALPHA_IJP(1:NSEG,1)
+        TMP_COM2 = ALPHA_IJP(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_COM1,
+     &                   TMP_COM2,
+     &                   TMP_COM2,
+     &                   NSEG,1,1,2,MESH,1,11)
+        ALPHA_IJP(1:NSEG,1) = TMP_COM1
+        ALPHA_IJP(1:NSEG,2) = TMP_COM2
+!
+        TMP_COM1 = ALPHA_IJP(1:NSEG,3)
+        TMP_COM2 = ALPHA_IJP(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_COM1,
+     &                   TMP_COM2,
+     &                   TMP_COM2,
+     &                   NSEG,1,1,2,MESH,1,11)
+        ALPHA_IJP(1:NSEG,3) = TMP_COM1
+        ALPHA_IJP(1:NSEG,4) = TMP_COM2
+!
+        DEALLOCATE(TMP_COM1)
+        DEALLOCATE(TMP_COM2)
+      ENDIF
 !
       ENDIF ! RTPF SCHEME CHECK
 !

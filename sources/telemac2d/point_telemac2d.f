@@ -1043,6 +1043,7 @@
         CALL BIEF_ALLVEC(1,CORR_UR,'COR_UR',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,CORR_VL,'COR_VL',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,CORR_VR,'COR_VR',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ALRTPF ,'ALRTPF',4*NSEG,1,0,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------

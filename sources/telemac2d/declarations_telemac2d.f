@@ -588,6 +588,11 @@
       TYPE(BIEF_OBJ),TARGET :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
       TYPE(BIEF_OBJ),TARGET :: CORR_VL,CORR_VR
 !
+!     INTERPOLATION WEIGHTS FOR FIELD 
+!     RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
+!
+      TYPE(BIEF_OBJ),TARGET :: ALRTPF
+!
 !-----------------------------------------------------------------------
 !
 !       2) MATRICES
