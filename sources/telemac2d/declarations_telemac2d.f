@@ -1418,6 +1418,10 @@
 !
       INTEGER BNDTYP
 !
+!     OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS
+!
+      INTEGER OPTRTPF
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES

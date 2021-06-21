@@ -1982,6 +1982,24 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE OPP_GRD 
+     &(VAR,DJX1,DJY1,DJX2,DJY2,IKLE,ELTSEG,ORISEG,NUBO,DPX,DPY)
+      USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,NSEG
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: ORISEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJX1(NSEG),DJX2(NSEG)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJY1(NSEG),DJY2(NSEG)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE OUTPUT_TELEMAC2D(TIME)
         IMPLICIT NONE
         DOUBLE PRECISION, INTENT(IN) :: TIME

@@ -6011,11 +6011,13 @@ MNEMO = 'MVISUV'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';
-'3="flux a deux points reconstruit"'
+'3="flux a deux points reconstruit"';
+'4="flux a deux points reconstruit 2"'
 CHOIX1 =
 '1="explicit P1 finite element"';
 '2="two points flux"';
-'3="reconstructed two points flux"'
+'3="reconstructed two points flux"';
+'4="reconstructed two points flux 2"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'DIFFUSION';''
 RUBRIQUE1 =
@@ -6026,14 +6028,16 @@ AIDE =
 \begin{itemize}
 \item 1: elements finis P1 explicites,
 \item 2: flux a deux points,
-\item 3: flux a deux points reconstruit.
+\item 3: flux a deux points reconstruit,
+\item 4: flux a deux points reconstruit 2.
 \end{itemize}'
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
 \item 1: explicit P1 finite element,
 \item 2: two points flux,
-\item 3: reconstructed two points flux.
+\item 3: reconstructed two points flux,
+\item 4: reconstructed two points flux 2.
 \end{itemize}'
 /
 NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES TRACEURS'
@@ -6047,11 +6051,13 @@ MNEMO = 'MVIST'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';
-'3="flux a deux points reconstruit"'
+'3="flux a deux points reconstruit"';
+'4="flux a deux points reconstruit 2"'
 CHOIX1 =
 '1="explicit P1 finite element"';
 '2="two points flux"';
-'3="reconstructed two points flux"'
+'3="reconstructed two points flux"';
+'4="reconstructed two points flux 2"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'DIFFUSION';''
 RUBRIQUE1 =
@@ -6062,14 +6068,48 @@ AIDE =
 \begin{itemize}
 \item 1: elements finis P1 explicites,
 \item 2: flux a deux points,
-\item 3: flux a deux points reconstruit.
+\item 3: flux a deux points reconstruit,
+\item 4: flux a deux points reconstruit 2.
 \end{itemize}'
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
 \item 1: explicit P1 finite element,
 \item 2: two points flux,
-\item 3: reconstructed two points flux.
+\item 3: reconstructed two points flux,
+\item 4: reconstructed two points flux 2.
+\end{itemize}'
+/
+NOM = 'OPTION POUR LA RECONSTRUCTION DU SCHEMA RTPF'
+NOM1 = 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
+TYPE = INTEGER
+INDEX = 120
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTRTPF'
+CHOIX =
+'1="option 1"';
+'2="option 2"'
+CHOIX1 =
+'1="option 1"';
+'2="option 2"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du type de reconstruction pour le schema RTPF :
+\begin{itemize}
+\item 1:option 1,
+\item 2:option 2.
+\end{itemize}'
+AIDE1 =
+'Choice of the reconstruction method for the RTPF scheme:
+\begin{itemize}
+\item 1:option 1,
+\item 2:option 2.
 \end{itemize}'
 /
 NOM = 'OPTION DE LA CONDITION DE DIRICHLET POUR LA DIFFUSION VF'

@@ -36,7 +36,7 @@
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
      &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
-     &                                 FWTD,H,EPS_FV,BNDTYP
+     &                                 FWTD,H,EPS_FV,BNDTYP,OPTRTPF
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
@@ -69,11 +69,13 @@
       DOUBLE PRECISION :: AIRJ,HTT,AUX,VISCTT
       DOUBLE PRECISION :: RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION :: SAUX(NPOIN),DJX,DJY
-      DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP
+      DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP,GRDREC
       DOUBLE PRECISION :: XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
       DOUBLE PRECISION :: XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
       DOUBLE PRECISION :: ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
       DOUBLE PRECISION :: OPP_VAR1(NSEG),OPP_VAR2(NSEG)
+      DOUBLE PRECISION :: OPP_DJX1(NSEG),OPP_DJX2(NSEG)
+      DOUBLE PRECISION :: OPP_DJY1(NSEG),OPP_DJY2(NSEG)
       DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR)
       DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
       DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
@@ -82,6 +84,10 @@
       DOUBLE PRECISION, PARAMETER :: RELAX = 0.25D0
 !     NEUMANN BND CONDITION AT DRY/WET INTERFACES:
       LOGICAL, PARAMETER :: DRYNEU = .TRUE.
+!     OPTION FOR FIELD RECONSTRUCTION IN RTPF2 SCHEME
+!     1: RECONSTRUCTION USING CELL GRADIENTS
+!     2: RECONSTRUCTION USING FACE GRADIENT
+      INTEGER, PARAMETER :: OPTGRD = 1
 !
 !-----------------------------------------------------------------------
 !
@@ -230,10 +236,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!     RECONSTRUCTED TWO POINT FLUX SCHEME
-!     ***********************************
+!     RECONSTRUCTED TWO POINT FLUX SCHEME  (OPTION 1)
+!     ***********************************************
 !
-      ELSEIF(MVIS.EQ.3) THEN
+      ELSEIF(MVIS.EQ.3) THEN  ! RTPF SCHEME
+!
+      IF(OPTRTPF.EQ.1) THEN ! OPT FOR RTPF SCHEME
 !
         CALL OPP_VAR(VARD,OPP_VAR1,OPP_VAR2,IKLE,ELTSEG,MESH%ORISEG%I,
      &               NUBO)
@@ -272,6 +280,9 @@
 !               RECONSTRUCTED TWO POINT FLUX
 !               ----------------------------
 !
+! TODO!
+!                IF(LT.EQ.1) THEN ! ONLY AT FIRST ITERATION
+! TODO!
 !               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
                 XA = COORD_G(NSG,1)
                 YA = COORD_G(NSG,2)
@@ -407,6 +418,184 @@
           ENDDO
         ENDDO
 !
+!-----------------------------------------------------------------------
+!
+!     RECONSTRUCTED TWO POINT FLUX SCHEME (OPTION 2)
+!     **********************************************
+!
+      ELSEIF(OPTRTPF.EQ.2) THEN ! OPT FOR RTPF SCHEME
+!
+!       GRADIENTS COMPUTATION
+        CALL OPP_GRD(VARD,OPP_DJX1,OPP_DJY1,OPP_DJX2,OPP_DJY2,
+     &               IKLE,ELTSEG,MESH%ORISEG%I,NUBO,DPX,DPY)
+!
+        DO NSG=1,NSEG
+          YESNO(NSG)=.FALSE.
+        ENDDO
+        DO IEL=1,NELEM
+          DO I = 1,3
+            IF(.NOT.YESNO(ELTSEG(IEL,I)))THEN
+              NSG = ELTSEG(IEL,I)
+              YESNO(NSG) = .TRUE.
+!
+!             RETRIEVE NODES OF THE EDGE WITH THE GOOD ORIENTATION
+!             WITH RESPECT TO THE NORMAL
+              NUBO1 = NUBO(1,NSG)
+              NUBO2 = NUBO(2,NSG)
+              RNN = VNOCL(3,NSG)
+!
+!             DIFFUSION ONLY ON WET CELLS
+              IF (((H%R(NUBO1).GT.EPS_FV).AND.
+     &             (H%R(NUBO2).GT.EPS_FV)).OR.
+     &             (DRYNEU.EQV..FALSE.)) THEN
+!
+              IF(IFABOR(IEL,I).EQ.-1.OR. IFABOR(IEL,I).EQ. 0) THEN
+!               BOUNDARY EDGE, STANDARD TWO POINT FLUX
+!               --------------------------------------
+                XIP = X(NUBO1)
+                YIP = Y(NUBO1)
+                XJP = X(NUBO2)
+                YJP = Y(NUBO2)
+                GRDREC = 0.D0
+!
+              ELSE
+!               RECONSTRUCTED TWO POINT FLUX
+!               ----------------------------
+!
+!               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
+                XA = COORD_G(NSG,1)
+                YA = COORD_G(NSG,2)
+                XB = COORD_G(NSG,3)
+                YB = COORD_G(NSG,4)
+
+!               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
+!               INTERSECTION OF IJ AND AB
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),
+     &                                X(NUBO2),Y(NUBO2),
+     &                                XA,YA,XB,YB,XM,YM)
+
+!               COORDONATES OF TRIANGLES OPOSITE POINTS
+!               (POINTS E AND F OF IJE AND IJF TRIANGLES)
+                XF = COORD_S(NSG,1)
+                YF = COORD_S(NSG,2)
+                XE = COORD_S(NSG,3)
+                YE = COORD_S(NSG,4)
+
+!               COMPUTE COEF OF LINE (D)
+                AD = XB-XA
+                BD = YB-YA
+                CD = -AD*XM-BD*YM
+
+                IF(BD.EQ.0.D0) THEN
+                  XM0 = XM
+                  YM0 = YM + DM
+                ELSE IF(AD.EQ.0.D0) THEN
+                  XM0 = XM + DM
+                  YM0 = YM
+                ELSE
+                  XM0 = XM + DM
+                  YM0 = (-AD*XM0-CD)/BD
+                ENDIF
+
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!               COMPUTE INTERSECTION OF LINE (DM)
+!               WITH JE OR JF -> JP
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ! INTERSECTION OF (DM) AND JE
+                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XE,YE,
+     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
+
+                ! INTERSECTION OF (DM) AND JF
+                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XF,YF,
+     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
+!
+                ! INTERSECT POINT CLOSEST TO M
+                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
+                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
+!
+                IF (DIST1.LE.DIST2) THEN
+                  XJP = XTEMP1
+                  YJP = YTEMP1
+                ELSE
+                  XJP = XTEMP2
+                  YJP = YTEMP2
+                ENDIF
+!
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!               COMPUTE INTERSECTION OF LINE (DM)
+!               WITH IE OR IF -> IP
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                ! INTERSECTION OF (DM) AND IE
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XE,YE,
+     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
+!
+                ! INTERSECTION OF (DM) AND IF
+                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XF,YF,
+     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
+
+                ! INTERSECT POINT CLOSEST TO M
+                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
+                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
+!
+                IF (DIST1.LE.DIST2) THEN
+                  XIP = XTEMP1
+                  YIP = YTEMP1
+                ELSE
+                  XIP = XTEMP2
+                  YIP = YTEMP2
+                ENDIF
+!
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!               RECONSTRUCTIONS WITH VAR GRADIENTS
+!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                IF (OPTGRD.EQ.1) THEN
+                  GRDREC = OPP_DJX2(NSG)*(XJP-X(NUBO2))
+     &                   + OPP_DJY2(NSG)*(YJP-Y(NUBO2))
+     &                   - OPP_DJX1(NSG)*(XIP-X(NUBO1))
+     &                   - OPP_DJY1(NSG)*(YIP-Y(NUBO1))
+                ELSE IF (OPTGRD.EQ.2) THEN
+                  GRDREC = DEMI*(OPP_DJX2(NSG)+OPP_DJX1(NSG))
+     &                         *(XJP-X(NUBO2)-(XIP-X(NUBO1)))
+     &                    +DEMI*(OPP_DJY2(NSG)+OPP_DJY1(NSG))
+     &                         *(YJP-Y(NUBO2)-(YIP-Y(NUBO1)))
+                ENDIF
+              ENDIF
+!
+!             COMPUTES THE DIFFUSION FLUX
+              DIST = SQRT((XJP-XIP)**2 + (YJP-YIP)**2)
+              VISCTT = (VISC(NUBO2)+VISC(NUBO1))/2.D0
+              AUX = VISCTT*RNN/DIST
+              HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
+!
+              IF(NCSIZE.GT.1)THEN
+                IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
+                  AUX = DEMI*AUX
+                ENDIF
+              ENDIF
+!
+              CE(NUBO1) = CE(NUBO1) + TMPF(NUBO1)*AUX*HTT*
+     &                    (VARD(NUBO2)-VARD(NUBO1)+GRDREC)
+              CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
+     &                    (VARD(NUBO1)-VARD(NUBO2)-GRDREC)
+!
+!             FOR LIMITATION OF THE TIME STEP
+              IF ((H%R(NUBO1).GT.EPS_FV).AND.
+     &            (H%R(NUBO2).GT.EPS_FV)) THEN
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
+              ELSE
+                SAUX(NUBO1) = SAUX(NUBO1) + AUX
+                SAUX(NUBO2) = SAUX(NUBO2) + AUX
+              ENDIF
+!
+              ENDIF ! WET CELL
+            ENDIF
+          ENDDO
+        ENDDO
+!
+!-----------------------------------------------------------------------
+!
+      ENDIF ! OPT FOR RTPF SCHEME
       ELSE
         WRITE(LU,*)'MODEL FOR DIFFUSION',MVIS
         WRITE(LU,*)'NOT IMPLEMENTED'
