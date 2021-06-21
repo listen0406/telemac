@@ -224,7 +224,7 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 fig_size=(8, 5),
                 y_label='tracer',
-                x_label='x',
+                x_label='x (m)',
                 ylim=[0,1],
                 fig_name='img/t2d_diffusiontracer_vf_T1_type{}_{}'
                          .format(self.mesh_type, record),
@@ -239,7 +239,7 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 fig_size=(8, 5),
                 y_label='tracer',
-                x_label='x',
+                x_label='x (m)',
                 ylim=[0,1],
                 fig_name='img/t2d_diffusiontracer_vf_T2_type{}_{}'
                          .format(self.mesh_type, record),

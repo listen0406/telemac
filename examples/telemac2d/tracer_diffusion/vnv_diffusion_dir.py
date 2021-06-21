@@ -204,8 +204,8 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             record=-1,
             fig_size=(8, 5),
-            y_label='z',
-            x_label='x',
+            y_label='z (m)',
+            x_label='x (m)',
             fig_name='img/t2d_diffusion_dir_h_{}'.format(record),
             plot_bottom=True)
 
@@ -220,7 +220,7 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 fig_size=(5, 3.5),
                 y_label='tracer',
-                x_label='x',
+                x_label='x (m)',
                 ylim=[0,1],
                 fig_name='img/t2d_diffusion_dir_T1_{}'.format(record),
                 plot_bottom=True,
@@ -234,7 +234,7 @@ class VnvStudy(AbstractVnvStudy):
                 record=record,
                 fig_size=(5, 3.5),
                 y_label='tracer',
-                x_label='x',
+                x_label='x (m)',
                 ylim=[0,1],
                 fig_name='img/t2d_diffusion_dir_T2_{}'.format(record),
                 plot_bottom=True,
