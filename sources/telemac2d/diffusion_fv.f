@@ -62,6 +62,8 @@
       INTEGER CLT(NPTFR),LIDU(NPTFR),LIDV(NPTFR)
       DOUBLE PRECISION FLUX(NPOIN)
       DOUBLE PRECISION TDBOR(NPTFR),DIFNUT(NPOIN)
+      DOUBLE PRECISION DXUTEMP(NPOIN),DYUTEMP(NPOIN)
+      DOUBLE PRECISION DXVTEMP(NPOIN),DYVTEMP(NPOIN)
 !
 !     ********************
 !     DIFFUSION ON U AND V
@@ -86,13 +88,19 @@
         IF(OPTRTPF.EQ.2) THEN 
           CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
         ENDIF
+        DO I=1,NPOIN
+          DXUTEMP(I) = DX(2,I)
+          DYUTEMP(I) = DY(2,I)
+          DXVTEMP(I) = DX(3,I)
+          DYVTEMP(I) = DY(3,I)
+        ENDDO
 !
 !       COMPUTE DIFFUSION FLUX ON U
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDU,UBOR%R,DX(2,:),DY(2,:))
+     &                         LIDU,UBOR%R,DXUTEMP,DYUTEMP)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
@@ -101,7 +109,7 @@
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDV,VBOR%R,DX(3,:),DY(3,:))
+     &                         LIDV,VBOR%R,DXVTEMP,DYVTEMP)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
