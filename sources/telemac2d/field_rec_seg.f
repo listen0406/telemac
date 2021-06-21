@@ -104,7 +104,7 @@
 !
 !             COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
 !             INTERSECTION OF IJ AND AB
-              CALL INTERSECT2_SEG(X(NUBO1),Y(NUBO1),
+              CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),
      &                            X(NUBO2),Y(NUBO2),
      &                            XA,YA,XB,YB,XM,YM,ISC)
 !
@@ -134,9 +134,9 @@
 !             COMPUTE INTERSECTION OF LINE (DM)
 !             WITH JE OR JF -> JP
 !             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              CALL INTERSECT2_SEG(X(NUBO2),Y(NUBO2),XE,YE,XM,YM,
+              CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XE,YE,XM,YM,
      &                            XM0,YM0,XTEMP1,YTEMP1,ISC)
-              CALL INTERSECT2_SEG(X(NUBO2),Y(NUBO2),XF,YF,XM,YM,
+              CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XF,YF,XM,YM,
      &                            XM0,YM0,XTEMP2,YTEMP2,ISC)
 !
               DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -166,9 +166,9 @@
 !             COMPUTE INTERSECTION OF LINE (DM)
 !             WITH IE OR IF -> IP
 !             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-              CALL INTERSECT2_SEG(X(NUBO1),Y(NUBO1),XE,YE,XM,YM,
+              CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XE,YE,XM,YM,
      &                            XM0,YM0,XTEMP1,YTEMP1,ISC)
-              CALL INTERSECT2_SEG(X(NUBO1),Y(NUBO1),XF,YF,XM,YM,
+              CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XF,YF,XM,YM,
      &                            XM0,YM0,XTEMP2,YTEMP2,ISC)
 !
               DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
@@ -253,9 +253,9 @@
 
 !-----------------------------------------------------------------------
 !
-!                      **************************
-                       SUBROUTINE  INTERSECT2_SEG
-!                      **************************
+!                       *************************
+                        SUBROUTINE  INTERSECT_SEG
+!                       *************************
 !
      &(X_A1,Y_A1,X_A2,Y_A2,X_B1,Y_B1,X_B2,Y_B2,X_S,Y_S,INFO)
 !
@@ -307,16 +307,16 @@
       BBY = X_B2 - X_B1           ! COEFFICIENT  "B" OF LINE B1B2
       BBC = X_B2*Y_B1 - X_B1*Y_B2 ! COEFFICIENT  "C" OF LINE B1B2
 !
-      CALL INTERSECT2( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S, INFO)
+      CALL INTERSECT( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S, INFO)
 !
       RETURN
-      END SUBROUTINE INTERSECT2_SEG
+      END SUBROUTINE INTERSECT_SEG
 !
 !-----------------------------------------------------------------------
 !
-!                        **********************
-                         SUBROUTINE  INTERSECT2
-!                        **********************
+!                       *********************
+                        SUBROUTINE  INTERSECT
+!                       *********************
 !
      &(AAX,AAY,AAC,BBX,BBY,BBC,X_S,Y_S,INFO)
 !
@@ -368,6 +368,6 @@
       ENDIF
 !
       RETURN
-      END SUBROUTINE INTERSECT2
+      END SUBROUTINE INTERSECT
 !
 !-----------------------------------------------------------------------

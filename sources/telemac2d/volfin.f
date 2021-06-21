@@ -156,7 +156,7 @@
       USE INTERFACE_TELEMAC2D, EX_VOLFIN => VOLFIN
       USE DECLARATIONS_TELEMAC2D, ONLY : NPOIN,NTRAC,LIMPRO,
      &                                   HC,NEISEG,ICIN,SORDER,
-     &                                   IKLE,DIFT
+     &                                   IKLE
       USE DECLARATIONS_TELEMAC, ONLY : KDDL,KDIR,KNEU
 !
       USE DECLARATIONS_SPECIAL
@@ -215,7 +215,6 @@
       CALL CALDT(DT,DTN,LEO)
 !
       IF(SORDER.EQ.2) THEN
-!
         CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
      &                    DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
      &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,

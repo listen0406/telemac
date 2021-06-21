@@ -69,8 +69,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TEMPOR,TIERS
+      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,NSG
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,TEMPOR,TIERS
 !
       TIERS = 1.0D0/3.0D0
 !-----------------------------------------------------------------------
