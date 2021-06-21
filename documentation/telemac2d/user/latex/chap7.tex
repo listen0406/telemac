@@ -563,9 +563,13 @@ It is available for comparison purposes but should be used carefully.
 Instead of the classic two point flux scheme, the third option is advised.
 The finite volume reconstructed two point flux scheme (RTPF) consists in
 reconstructing the fields to ensure consistency of the diffusion flux.
-The current implementation uses a simple reconstruction
+
+Two options are available for the reconstructions of the RTPF scheme, which 
+can be selected via the keyword \telkey{OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS}.
+The first option (default value) uses a simple linear reconstruction
 based on gradients on adjacent triangles of the interfaces which gives a
-first order accuracy for the parabolic part.
+first order accuracy for the parabolic part. The second option uses dual mesh
+cell gradients.
 
 For each scheme, both Neumann and Dirichlet boundary conditions are implemented.
 For the Dirichlet boundary condition, it is possible to choose the type of
