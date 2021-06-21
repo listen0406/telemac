@@ -2,8 +2,10 @@
 %
 
 \section{Purpose}
-This test shows the performance of the finite volume diffusion schemes of \telemac{2D} for passive scalar in a time dependent case.
-It shows the diffusion of a tracer (or any other passive scalar) in a flume with both Dirichlet and Neumann boundary conditions.
+This test shows the performance of the finite volume diffusion schemes of
+\telemac{2D} for passive scalar in a time dependent case.
+It shows the diffusion of a tracer (or any other passive scalar) in a flume with
+both Dirichlet and Neumann boundary conditions.
 
 %--------------------------------------------------------------------------------------------------
 \section{Description}
@@ -22,8 +24,10 @@ The mesh is made from a regular grid from which all squares are cut in half.
 
 \subsection{Initial condition}
 
-The water depth is constant in time and in space, equal to 1~m. The streamwise velocity $u$ is constant and equal to 0~m/s.
-Two tracers are defined in the domain for which initial conditions are a Gaussian and a Crenel.
+The water depth is constant in time and in space, equal to 1~m.
+The streamwise velocity $u$ is constant and equal to 0~m/s.
+Two tracers are defined in the domain for which initial conditions are
+a Gaussian and a Crenel.
 
 \begin{figure}[h!]
 \centering
@@ -41,30 +45,36 @@ Two tracers are defined in the domain for which initial conditions are a Gaussia
 
 \subsection{Boundary conditions}
 
-All the tests are carried out with both Dirichlet and Neumann boundary conditions at the inlet and outlet of the domain.
+All the tests are carried out with both Dirichlet and Neumann boundary
+conditions at the inlet and outlet of the domain.
 
 \subsection{Physical parameters}
 
-Tracer diffusion is activated nd the following keywords are set:
+Tracer diffusion is activated and the following keywords are set:
 \begin{itemize}
-	\item\textit{DIFFUSION OF TRACERS = True}
-	\item\textit{COEFFICIENT FOR DIFFUSION OF TRACERS = 1.;1.}
+	\item\telkey{DIFFUSION OF TRACERS} = TRUE
+	\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
 \end{itemize}
-The stability of the explicit finite volume diffusion schemes is garanted by choosing:
+The stability of the explicit finite volume diffusion schemes is garanted by
+choosing:
 \begin{itemize}
-	\item\textit{DESIRED FOURIER NUMBER = 0.9}
+	\item\telkey{DESIRED FOURIER NUMBER} = 0.9
 \end{itemize}
-
-The simulation time is set to 10~s.
 
 \subsection{Numerical parameters}
 
-For tracers diffusion, all numerical schemes available in \telemac{2D} finite volume solver are tested
-i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux) scheme,
+The simulation time is set to 10~s.
+For tracers diffusion, all numerical schemes available in \telemac{2D} finite
+volume solver are tested
+i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux)
+scheme,
 the explicit P1
-finite element scheme with mass lumping, designed to work alongside finite volume hyperbolic solvers (noted here HEFE for Hybrid Explicit Finite Element).
-The schemes are selected via the keyword \telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION}.
-Additionally the standard implicit finite element method of \telemac{2D} is computated for the purpose of comparison.
+finite element scheme with mass lumping, designed to work alongside finite
+volume hyperbolic solvers (noted here HEFE for Hybrid Explicit Finite Element).
+The schemes are selected via the keyword
+\telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION}.
+Additionally the standard implicit finite element method of \telemac{2D} is
+computed for the purpose of comparison.
 
 %--------------------------------------------------------------------------------------------------
 \section{Results}
@@ -163,7 +173,5 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 %--------------------------------------------------------------------------------------------------
 
 \section{Conclusion}
-\telemac{2D} is able to model passive scalar diffusion problems in shallow water flows with finite volume diffusion schemes.
-
-
-
+\telemac{2D} is able to model passive scalar diffusion problems in shallow water
+flows with finite volume diffusion schemes.
