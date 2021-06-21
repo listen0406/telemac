@@ -2,7 +2,8 @@
 %
 
 \section{Purpose}
-This test shows the performance of the finite volume diffusion schemes of \telemac{2D} for passive scalar in a time dependent case.
+This test shows the performance of the finite volume diffusion schemes of
+\telemac{2D} for passive scalar in a time dependent case.
 A convergence study is carried out using a simple 1D analytical solution.
 
 %--------------------------------------------------------------------------------------------------
@@ -22,41 +23,49 @@ The mesh is made from a regular grid from which all squares are cut in half.
 
 \subsection{Initial condition}
 
-The water depth is constant in time and in space, equal to 1~m. The streamwise velocity $u$ is constant and equal to 0~m/s.
+The water depth is constant in time and in space, equal to 1~m.
+The streamwise velocity $u$ is constant and equal to 0~m/s.
 The tracer is initially set to 1 in all the domain.
 
 \subsection{Boundary conditions}
 
-At the begining of the test, a Dirichlet boundary condition with a tracer value of 0 is imposed on the left side
+At the begining of the test, a Dirichlet boundary condition with a tracer value
+of 0 is imposed on the left side
 boundary.
 
 \subsection{Physical parameters}
 
-Tracer diffusion is activated nd the following keywords are set:
+Tracer diffusion is activated and the following keywords are set:
 \begin{itemize}
-	\item\textit{DIFFUSION OF TRACERS = True}
-	\item\textit{COEFFICIENT FOR DIFFUSION OF TRACERS = 1.;1.}
+	\item\telkey{DIFFUSION OF TRACERS} = TRUE
+	\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
 \end{itemize}
-The stability of the explicit finite volume diffusion schemes is garanted by choosing:
+The stability of the explicit finite volume diffusion schemes is garanted by
+choosing:
 \begin{itemize}
-	\item\textit{DESIRED FOURIER NUMBER = 0.9}
+	\item\telkey{DESIRED FOURIER NUMBER} = 0.9
 \end{itemize}
 
 \subsection{Numerical parameters}
 
 The simulation time is set to 10~s.
-For tracers diffusion, all numerical schemes available in \telemac{2D} finite volume solver are tested
-i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux) scheme, 
+For tracers diffusion, all numerical schemes available in \telemac{2D} finite
+volume solver are tested
+i.e. the TPF (Two Point Flux) scheme, the RTPF (Reconstructed Two Point Flux)
+scheme, 
 the explicit P1 
-finite element scheme with mass lumping, designed to work alongside finite volume hyperbolic solvers (noted here HEFE for Hybrid Explicit Finite Element).
-The schemes are selected via the keyword \telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION}.
+finite element scheme with mass lumping, designed to work alongside finite
+volume hyperbolic solvers (noted here HEFE for Hybrid Explicit Finite Element).
+The schemes are selected via the keyword
+\telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION}.
 
 %--------------------------------------------------------------------------------------------------
 \section{Results}
 
 \subsection{First observation}
 
-The evolution of the tracer is plotted against time at the centerline of the flume
+The evolution of the tracer is plotted against time at the centerline of the
+flume
 in Figure ~\ref{fig:tracerdiffusion:T}
 respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 
@@ -64,14 +73,14 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
  \centering
  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/t2d_diffusion_T1_0.png}
  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/t2d_diffusion_T1_9.png}
- \caption{Diffusion of the tracer at the centerline of the flume (0s, 9s)}
+ \caption{Diffusion of the tracer at the centerline of the flume (0~s, 9~s)}
  \label{fig:tracerdiffusion:T}
 \end{figure}
 
 \subsection{Computation time}
 
 Simulation times for each of these cases with sequential and parallel runs
-(using 4 processors) are shown in Figure ~\ref{fig:tracerdiffusion:cputime}
+(using 4 processors) are shown in Figure ~\ref{fig:tracerdiffusion:cputime}.
 
 \begin{figure}[H]
   \centering
@@ -81,9 +90,12 @@ Simulation times for each of these cases with sequential and parallel runs
 
 \subsection{Convergence}
 
-In this section a mesh convergence is carried out to assess the accuracy of the schemes. 
-From a starting mesh we divide by 4 each triangles recursively to generate new meshes.
-The meshes used in the convergence study are presented on figure ~\ref{t2d:tracerdiffusion:meshes}.
+In this section a mesh convergence is carried out to assess the accuracy of the
+schemes. 
+From a starting mesh we divide by 4 each triangles recursively to generate new
+meshes.
+The meshes used in the convergence study are presented in Figure
+~\ref{t2d:tracerdiffusion:meshes}.
 
 \begin{figure}[h!]
  \centering
@@ -95,16 +107,20 @@ The meshes used in the convergence study are presented on figure ~\ref{t2d:trace
  \label{t2d:tracerdiffusion:meshes}
 \end{figure}
 
-With decreasing space step we use a variable time step to ensure a constant Fourier number
+With decreasing space step we use a variable time step to ensure a constant
+Fourier number
 for each mesh increment.
 
-Convergence errors in L2 norm are plotted in Figure ~\ref{fig:tracerdiffusion:ErrNumT_convergence} 
+Convergence errors in L2 norm are plotted in Figure
+~\ref{fig:tracerdiffusion:ErrNumT_convergence} 
 and errors at final time are compared for the finest mesh in Figure
 ~\ref{fig:tracerdiffusion:ErrNumT_convergence_mesh3}.
 
-The results show that the TPF (Two Point Flux) finite volume scheme does not converge 
+The results show that the TPF (Two Point Flux) finite volume scheme does not
+converge 
 (this scheme is not consistent)
-whereas the RTPF (Reconstructed Two Point Flux) finite volume scheme gives a first order convergence rate.
+whereas the RTPF (Reconstructed Two Point Flux) finite volume scheme gives a
+first order convergence rate.
 Finally the HEFE (explicit P1 finite element scheme with mass lumping)
 scheme converges with a second order convergence rate.
 
@@ -135,7 +151,8 @@ scheme converges with a second order convergence rate.
 %--------------------------------------------------------------------------------------------------
 
 \section{Conclusion}
-\telemac{2D} is able to model passive scalar diffusion problems in shallow water flows with finite volume diffusion schemes.
+\telemac{2D} is able to model passive scalar diffusion problems in shallow water
+flows with finite volume diffusion schemes.
 
 
 
