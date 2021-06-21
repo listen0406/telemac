@@ -55,7 +55,7 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # RECONSTRUCTED TWO POINT FLUX SCHEME
+        # RECONSTRUCTED TWO POINT FLUX SCHEME (OPTION 1)
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -64,10 +64,28 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
+        cas.set('OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS', 1)
         cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
-        self.add_study('rtpf_seq', 'telemac2d', casname, cas=cas)
+        self.add_study('rtpf1_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('rtpf_par', 'telemac2d', casname, cas=cas)
+        self.add_study('rtpf1_par', 'telemac2d', casname, cas=cas)
+        del cas
+
+        #======================================================================
+        # RECONSTRUCTED TWO POINT FLUX SCHEME (OPTION 2)
+        cas = TelemacCas(casname, get_dico('telemac2d'))
+        cas.set('GEOMETRY FILE', self.geo_file)
+        cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
+        cas.set('DURATION', self.final_time)
+        cas.set('VELOCITY DIFFUSIVITY', self.nu)
+        cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', self.nu)
+        cas.set('FINITE VOLUME SCHEME', 1)
+        cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
+        cas.set('OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS', 2)
+        cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        self.add_study('rtpf2_seq', 'telemac2d', casname, cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('rtpf2_par', 'telemac2d', casname, cas=cas)
         del cas
 
         #======================================================================
@@ -99,9 +117,13 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons('hefe_par:T2DRES', 'f2d_diffusion_hefe.slf', eps=[1e-6])
             self.check_epsilons('hefe_seq:T2DRES', 'hefe_par:T2DRES', eps=[1e-6])
 
-            self.check_epsilons('rtpf_seq:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
-            self.check_epsilons('rtpf_par:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
-            self.check_epsilons('rtpf_seq:T2DRES', 'rtpf_par:T2DRES', eps=[1e-6])
+            self.check_epsilons('rtpf1_seq:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf1_par:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf1_seq:T2DRES', 'rtpf1_par:T2DRES', eps=[1e-6])
+
+            self.check_epsilons('rtpf2_seq:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf2_par:T2DRES', 'f2d_diffusion_rtpf.slf', eps=[1e-6])
+            self.check_epsilons('rtpf2_seq:T2DRES', 'rtpf2_par:T2DRES', eps=[1e-6])
 
     def _post(self):
         """

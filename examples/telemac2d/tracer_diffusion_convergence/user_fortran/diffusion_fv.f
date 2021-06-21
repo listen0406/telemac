@@ -5,7 +5,7 @@
      &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    PARSER TO CALL THE DIFFUSION ROUTINE.
@@ -26,7 +26,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY:MESH,IKLE,U,V,TN,NPOIN,NPTFR,
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
-     &                                 TBOR,UBOR,VBOR,VISC
+     &                                 TBOR,UBOR,VBOR,VISC,ALRTPF
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
@@ -71,7 +71,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
      &                         LIDU,UBOR%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
@@ -80,7 +80,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
      &                         LIDV,VBOR%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
@@ -103,10 +103,9 @@
             CLT(K) = LITBOR%ADR(ITRAC)%P%I(K)
             TDBOR(K) = TBOR%ADR(ITRAC)%P%R(K)
 !
-! TODO
 !!           IMPOSED TRACER VALUE
 !            IF(CLT(K).EQ.KENT) THEN
-!             IF OUTLET, TRACER IMPOSED AT THE LAST VALUE
+!!             IF OUTLET, TRACER IMPOSED AT THE LAST VALUE
 !              IF(FLBOR%R(K).GT.0.D0) THEN
 !                TDBOR(K) = TN%ADR(ITRAC)%P%R(IS)
 !                CLT(K) = KENT
@@ -120,17 +119,12 @@
 !                CLT(K) = KENT
 !              ENDIF
 !            ENDIF
-! TODO
 !
 !           FROM PHYSICAL TO TECHNICAL CONDITIONS
             IF(CLT(K).EQ.KENT ) THEN
               LIMTRA%I(K) = KDIR
-!
             ELSEIF(CLT(K).EQ.KSORT) THEN
-! TODO
               LIMTRA%I(K) = KDIR !KDDL
-! TODO
-!
             ELSEIF(CLT(K).EQ.KLOG ) THEN
               LIMTRA%I(K) = KNEU
             ELSE
@@ -149,7 +143,7 @@
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNUT,
-     &                           MESH%COORDG%R,MESH%COORDS%R,
+     &                           MESH%COORDR%R,ALRTPF%R,
      &                           LIMTRA%I,TDBOR)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)

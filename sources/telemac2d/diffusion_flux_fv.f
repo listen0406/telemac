@@ -84,7 +84,7 @@
 !     OPTION FOR FIELD RECONSTRUCTION IN RTPF2 SCHEME
 !     1: RECONSTRUCTION USING CELL GRADIENTS
 !     2: RECONSTRUCTION USING FACE GRADIENT
-      INTEGER, PARAMETER :: OPTGRD = 1
+      INTEGER, PARAMETER :: OPTGRD = 2
 !
 !-----------------------------------------------------------------------
 !

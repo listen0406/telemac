@@ -31,7 +31,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Numerical schemes tested:
         self.FE_schemes = []
-        self.FV_schemes = ['TPF', 'RTPF', 'HEFE']
+        self.FV_schemes = ['TPF', 'RTPF1', 'RTPF2', 'HEFE']
 
         self.schemes = self.FE_schemes + self.FV_schemes
 
@@ -40,9 +40,15 @@ class VnvStudy(AbstractVnvStudy):
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 2)
             cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
-        elif scheme == 'RTPF':
+        elif scheme == 'RTPF1':
             cas.set('FINITE VOLUME SCHEME', 1)
             cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
+            cas.set('OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS', 1)
+            cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
+        elif scheme == 'RTPF2':
+            cas.set('FINITE VOLUME SCHEME', 1)
+            cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', 3)
+            cas.set('OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS', 2)
             cas.set('OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION', 2)
         elif scheme == 'HEFE':
             cas.set('FINITE VOLUME SCHEME', 1)

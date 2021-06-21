@@ -53,7 +53,7 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # RECONSTRUCTED TWO POINT FLUX SCHEME
+        # RECONSTRUCTED TWO POINT FLUX SCHEME (OPTION 1)
         cas = TelemacCas(casname, get_dico('telemac2d'))
         cas.set('GEOMETRY FILE', self.geo_file)
         cas.set('BOUNDARY CONDITIONS FILE', self.cli_file)
@@ -62,6 +62,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('COEFFICIENT FOR DIFFUSION OF TRACERS', [self.nu, self.nu])
         cas.set('FINITE VOLUME SCHEME', 1)
         cas.set('FINITE VOLUME SCHEME FOR TRACER DIFFUSION', [3,3])
+        cas.set('OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS', 1)
         self.add_study('rtpf_seq', 'telemac2d', casname, cas=cas)
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('rtpf_par', 'telemac2d', casname, cas=cas)
