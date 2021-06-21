@@ -6,7 +6,7 @@
      & IFABOR,COORD_S,COORD_IJP,ALPHA_IJP)
 !
 !***********************************************************************
-! BIEF   V8P3                                                 16/06/2021
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    COMPUTE COORDINATES OF POINTS USED IN FIELD RECONSTRUCTIONS 
@@ -22,17 +22,19 @@
 !           ALPHA_IJP(NSG,4) => SIDE_ALPHAJ
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NSEG           |-->| NUMBER OF SEGMENTS
-!| NUBO           |-->| NUMBER OF NODE COMPOSING A SEGMENT
-!| ELTSEG         |-->| SEGMENTS FORMING AN ELEMENT
-!| COORD_G        |-->| CENTER OF MASS OF ELEMENTS NEIGHBORS OF AN EDGE
-!| COORD_S        |-->| OPPOSITE NODE OF ELEMENTS NEIGHBORS OF AN EDGE
-!| COORD_IJP      |<->| COORDONATES OF FIELD RECONSTRUCTION
-!| ALPHA_IJP      |<->| LINEAR RECONSTRUCTION WEIGHTS
+!>@param  [in]      X          ABSCISSAE OF POINTS IN THE MESH
+!>@param  [in]      Y          ORDINATES OF POINTS IN THE MESH
+!>@param  [in]      NELEM      NUMBER OF ELEMENTS
+!>@param  [in]      NPOIN      NUMBER OF POINTS
+!>@param  [in]      NSEG       NUMBER OF SEGMENTS
+!>@param  [in]      NUBO       NUMBER OF NODE COMPOSING A SEGMENT
+!>@param  [in]      ELTSEG     SEGMENTS FORMING AN ELEMENT
+!>@param  [in]      COORD_G    CENTER OF MASS OF ELEMENTS 
+!                              NEIGHBORS OF AN EDGE
+!>@param  [in]      COORD_S    OPPOSITE NODE OF ELEMENTS
+!                              NEIGHBORS OF AN EDGE
+!>@param  [in,out]  COORD_IJP  COORDONATES OF FIELD RECONSTRUCTION
+!>@param  [in,out]  ALPHA_IJP  LINEAR RECONSTRUCTION WEIGHTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
@@ -260,18 +262,18 @@
      &(X_A1,Y_A1,X_A2,Y_A2,X_B1,Y_B1,X_B2,Y_B2,X_S,Y_S,INFO)
 !
 !***********************************************************************
-! BIEF   V8P3                                                 16/06/2021
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    COMPUTE INTERSECTION POINT OF TWO SEGMENTS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X_A1, Y_A1     |-->| COORDINATES OF POINT A1
-!| X_A2, Y_A2     |-->| COORDINATES OF POINT A2
-!| X_B1, Y_B1     |-->| COORDINATES OF POINT B1
-!| X_B2, Y_B2     |-->| COORDINATES OF POINT B2
-!| X_S,  Y_S      |<--| COORDINATES OF INTERSECTION POINT S
-!| INFO           |<--| INFO: 0 ABORT / 1 SUCCESS
+!>@param  [in]      X_A1, Y_A1   COORDINATES OF POINT A1
+!>@param  [in]      X_A2, Y_A2   COORDINATES OF POINT A2
+!>@param  [in]      X_B1, Y_B1   COORDINATES OF POINT B1
+!>@param  [in]      X_B2, Y_B2   COORDINATES OF POINT B2
+!>@param  [out]     X_S,  Y_S    COORDINATES OF INTERSECTION POINT S
+!>@param  [out]     INFO         INFO: 0 ABORT / 1 SUCCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       \       /
 !        \     * A2  WE HAVE TWO LINES EACH GIVEN BY TWO POINTS
@@ -321,16 +323,16 @@
      &(AAX,AAY,AAC,BBX,BBY,BBC,X_S,Y_S,INFO)
 !
 !***********************************************************************
-! BIEF   V8P3                                                 16/06/2021
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    COMPUTE INTERSECTION POINT OF TWO SEGMENTS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AAX,AAY,AAC     |-->| SYSTEM COEFFICIENTS (FIRST ROW)
-!| BBX,BBY,BBC     |-->| SYSTEM COEFFICIENTS (SECOND ROW)
-!| X_S,  Y_S       |<--| COORDINATES OF INTERSECTION POINT S
-!| INFO            |<--| INFO: 0 ABORT / 1 SUCCESS
+!>@param  [in]      AAX,AAY,AAC  SYSTEM COEFFICIENTS (FIRST ROW)
+!>@param  [in]      BBX,BBY,BBC  SYSTEM COEFFICIENTS (SECOND ROW)
+!>@param  [out]     X_S,  Y_S    COORDINATES OF INTERSECTION POINT S
+!>@param  [out]     INFO         INFO: 0 ABORT / 1 SUCCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     WE WRITE THE SYSTEM OF EQUATIONS
 !     AAX + AAY = AAC   
