@@ -3,10 +3,10 @@
 !                   ****************************
 !
      &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
-     & MVIS,VISC,COORD_G,COORD_S,LIVAR,VBORD)
+     & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    COMPUTES THE DIFFUSION TERMS.
@@ -54,7 +54,7 @@
       INTEGER, INTENT(IN)             :: LIVAR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: COORD_G(NSEG,4),COORD_S(NSEG,4)
+      DOUBLE PRECISION, INTENT(IN)    :: COORD_R(NSEG,4),ALPHA_R(NSEG,4)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VAR(NPOIN)
@@ -70,15 +70,12 @@
       DOUBLE PRECISION :: RNN,DIST,DEMI,DTD,RESTE
       DOUBLE PRECISION :: SAUX(NPOIN),DJX,DJY
       DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP,GRDREC
-      DOUBLE PRECISION :: XA,YA,XB,YB,XM,YM,XE,YE,XF,YF,AD,BD,CD
-      DOUBLE PRECISION :: XTEMP1,YTEMP1,XTEMP2,YTEMP2,DIST1,DIST2
-      DOUBLE PRECISION :: ALPHAI,ALPHAJ,VARIPP,VARJPP,XM0,YM0
+      DOUBLE PRECISION :: VARIPP,VARJPP
       DOUBLE PRECISION :: OPP_VAR1(NSEG),OPP_VAR2(NSEG)
       DOUBLE PRECISION :: OPP_DJX1(NSEG),OPP_DJX2(NSEG)
       DOUBLE PRECISION :: OPP_DJY1(NSEG),OPP_DJY2(NSEG)
       DOUBLE PRECISION :: VNX,VNY,VNL(NPTFR)
       DOUBLE PRECISION :: VARD(NPOIN),TMPF(NPOIN)
-      DOUBLE PRECISION, PARAMETER :: DM = 0.1D0
       DOUBLE PRECISION, PARAMETER :: EPS_DTD = 1.D-8
 !     RELAXATION PARAMETER FOR WEAK IMPOSITION OF DIRICHLET BC:
       DOUBLE PRECISION, PARAMETER :: RELAX = 0.25D0
@@ -239,7 +236,7 @@
 !     RECONSTRUCTED TWO POINT FLUX SCHEME  (OPTION 1)
 !     ***********************************************
 !
-      ELSEIF(MVIS.EQ.3) THEN  ! RTPF SCHEME
+      ELSEIF(MVIS.EQ.3) THEN ! RTPF SCHEME
 !
       IF(OPTRTPF.EQ.1) THEN ! OPT FOR RTPF SCHEME
 !
@@ -266,123 +263,29 @@
      &             (H%R(NUBO2).GT.EPS_FV)).OR.
      &             (DRYNEU.EQV..FALSE.)) THEN
 !
+              XIP = COORD_R(NSG,1)
+              YIP = COORD_R(NSG,2)
+              XJP = COORD_R(NSG,3)
+              YJP = COORD_R(NSG,4)
+!
               IF(IFABOR(IEL,I).EQ.-1.OR. IFABOR(IEL,I).EQ. 0) THEN
 !               BOUNDARY EDGE, STANDARD TWO POINT FLUX
 !               --------------------------------------
-                XIP = X(NUBO1)
-                YIP = Y(NUBO1)
-                XJP = X(NUBO2)
-                YJP = Y(NUBO2)
                 VAR_IP = VARD(NUBO1)
                 VAR_JP = VARD(NUBO2)
 !
               ELSE
 !               RECONSTRUCTED TWO POINT FLUX
 !               ----------------------------
+                VARIPP = ALPHA_R(NSG,2) * OPP_VAR2(NSG) 
+     &            +(1.D0-ALPHA_R(NSG,2))* OPP_VAR1(NSG)
+                VARJPP = ALPHA_R(NSG,4) * OPP_VAR2(NSG) 
+     &            +(1.D0-ALPHA_R(NSG,4))* OPP_VAR1(NSG)
 !
-! TODO!
-!                IF(LT.EQ.1) THEN ! ONLY AT FIRST ITERATION
-! TODO!
-!               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
-                XA = COORD_G(NSG,1)
-                YA = COORD_G(NSG,2)
-                XB = COORD_G(NSG,3)
-                YB = COORD_G(NSG,4)
-
-!               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
-!               INTERSECTION OF IJ AND AB
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),
-     &                                X(NUBO2),Y(NUBO2),
-     &                                XA,YA,XB,YB,XM,YM)
-
-!               COORDONATES OF TRIANGLES OPOSITE POINTS
-!               (POINTS E AND F OF IJE AND IJF TRIANGLES)
-                XF = COORD_S(NSG,1)
-                YF = COORD_S(NSG,2)
-                XE = COORD_S(NSG,3)
-                YE = COORD_S(NSG,4)
-
-!               COMPUTE COEF OF LINE (D)
-                AD = XB-XA
-                BD = YB-YA
-                CD = -AD*XM-BD*YM
-
-                IF(BD.EQ.0.D0) THEN
-                  XM0 = XM
-                  YM0 = YM + DM
-                ELSE IF(AD.EQ.0.D0) THEN
-                  XM0 = XM + DM
-                  YM0 = YM
-                ELSE
-                  XM0 = XM + DM
-                  YM0 = (-AD*XM0-CD)/BD
-                ENDIF
-
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH JE OR JF -> JP
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERSECTION OF (DM) AND JE
-                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XE,YE,
-     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-
-                ! INTERSECTION OF (DM) AND JF
-                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XF,YF,
-     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-!
-                ! INTERSECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XJP = XTEMP1
-                  YJP = YTEMP1
-                  ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
-     &                   / SQRT((XE -X(NUBO2))**2 + (YE -Y(NUBO2))**2)
-                  VARJPP = OPP_VAR2(NSG)
-                ELSE
-                  XJP = XTEMP2
-                  YJP = YTEMP2
-                  ALPHAJ = SQRT((XJP-X(NUBO2))**2 + (YJP-Y(NUBO2))**2)
-     &                   / SQRT((XF -X(NUBO2))**2 + (YF -Y(NUBO2))**2)
-                  VARJPP = OPP_VAR1(NSG)
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH IE OR IF -> IP
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERSECTION OF (DM) AND IE
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XE,YE,
-     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-!
-                ! INTERSECTION OF (DM) AND IF
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XF,YF,
-     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-
-                ! INTERSECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XIP = XTEMP1
-                  YIP = YTEMP1
-                  ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
-     &                   / SQRT((XE -X(NUBO1))**2 + (YE -Y(NUBO1))**2)
-                  VARIPP = OPP_VAR2(NSG)
-                ELSE
-                  XIP = XTEMP2
-                  YIP = YTEMP2
-                  ALPHAI = SQRT((XIP-X(NUBO1))**2 + (YIP-Y(NUBO1))**2)
-     &                   / SQRT((XF -X(NUBO1))**2 + (YF -Y(NUBO1))**2)
-                  VARIPP = OPP_VAR1(NSG)
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               INTERPOLATE VAR ON IP AND JP POINTS
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                VAR_IP = ALPHAI*VARIPP+(1.D0-ALPHAI)*VARD(NUBO1)
-                VAR_JP = ALPHAJ*VARJPP+(1.D0-ALPHAJ)*VARD(NUBO2)
+                VAR_IP = ALPHA_R(NSG,1) * VARIPP
+     &            +(1.D0-ALPHA_R(NSG,1))* VARD(NUBO1)
+                VAR_JP = ALPHA_R(NSG,3) * VARJPP
+     &            +(1.D0-ALPHA_R(NSG,3))* VARD(NUBO2)
 !
               ENDIF
 !
@@ -449,105 +352,19 @@
      &             (H%R(NUBO2).GT.EPS_FV)).OR.
      &             (DRYNEU.EQV..FALSE.)) THEN
 !
+              XIP = COORD_R(NSG,1)
+              YIP = COORD_R(NSG,2)
+              XJP = COORD_R(NSG,3)
+              YJP = COORD_R(NSG,4)
+!
               IF(IFABOR(IEL,I).EQ.-1.OR. IFABOR(IEL,I).EQ. 0) THEN
 !               BOUNDARY EDGE, STANDARD TWO POINT FLUX
 !               --------------------------------------
-                XIP = X(NUBO1)
-                YIP = Y(NUBO1)
-                XJP = X(NUBO2)
-                YJP = Y(NUBO2)
                 GRDREC = 0.D0
 !
               ELSE
 !               RECONSTRUCTED TWO POINT FLUX
 !               ----------------------------
-!
-!               COORDONATES OF FV CELL INTERFACE POINTS (A,B)
-                XA = COORD_G(NSG,1)
-                YA = COORD_G(NSG,2)
-                XB = COORD_G(NSG,3)
-                YB = COORD_G(NSG,4)
-
-!               COORDONATES OF FLUX IMPOSITION M (BETWEEN A AND B)
-!               INTERSECTION OF IJ AND AB
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),
-     &                                X(NUBO2),Y(NUBO2),
-     &                                XA,YA,XB,YB,XM,YM)
-
-!               COORDONATES OF TRIANGLES OPOSITE POINTS
-!               (POINTS E AND F OF IJE AND IJF TRIANGLES)
-                XF = COORD_S(NSG,1)
-                YF = COORD_S(NSG,2)
-                XE = COORD_S(NSG,3)
-                YE = COORD_S(NSG,4)
-
-!               COMPUTE COEF OF LINE (D)
-                AD = XB-XA
-                BD = YB-YA
-                CD = -AD*XM-BD*YM
-
-                IF(BD.EQ.0.D0) THEN
-                  XM0 = XM
-                  YM0 = YM + DM
-                ELSE IF(AD.EQ.0.D0) THEN
-                  XM0 = XM + DM
-                  YM0 = YM
-                ELSE
-                  XM0 = XM + DM
-                  YM0 = (-AD*XM0-CD)/BD
-                ENDIF
-
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH JE OR JF -> JP
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERSECTION OF (DM) AND JE
-                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XE,YE,
-     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-
-                ! INTERSECTION OF (DM) AND JF
-                CALL INTERSECT_SEG(X(NUBO2),Y(NUBO2),XF,YF,
-     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-!
-                ! INTERSECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XJP = XTEMP1
-                  YJP = YTEMP1
-                ELSE
-                  XJP = XTEMP2
-                  YJP = YTEMP2
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               COMPUTE INTERSECTION OF LINE (DM)
-!               WITH IE OR IF -> IP
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-                ! INTERSECTION OF (DM) AND IE
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XE,YE,
-     &                                XM,YM,XM0,YM0,XTEMP1,YTEMP1)
-!
-                ! INTERSECTION OF (DM) AND IF
-                CALL INTERSECT_SEG(X(NUBO1),Y(NUBO1),XF,YF,
-     &                                XM,YM,XM0,YM0,XTEMP2,YTEMP2)
-
-                ! INTERSECT POINT CLOSEST TO M
-                DIST1 = SQRT((XTEMP1-XM)**2 + (YTEMP1-YM)**2)
-                DIST2 = SQRT((XTEMP2-XM)**2 + (YTEMP2-YM)**2)
-!
-                IF (DIST1.LE.DIST2) THEN
-                  XIP = XTEMP1
-                  YIP = YTEMP1
-                ELSE
-                  XIP = XTEMP2
-                  YIP = YTEMP2
-                ENDIF
-!
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!               RECONSTRUCTIONS WITH VAR GRADIENTS
-!               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
                 IF (OPTGRD.EQ.1) THEN
                   GRDREC = OPP_DJX2(NSG)*(XJP-X(NUBO2))
      &                   + OPP_DJY2(NSG)*(YJP-Y(NUBO2))
@@ -666,80 +483,3 @@
 !
       RETURN
       END
-!
-!-----------------------------------------------------------------------
-!
-      SUBROUTINE  INTERSECT_SEG
-!
-     &( X_A1,Y_A1,X_A2,Y_A2,  X_B1,Y_B1,X_B2,Y_B2,  X_S,Y_S )
-!
-      IMPLICIT NONE
-!
-      DOUBLE PRECISION,INTENT(IN)  :: X_A1,Y_A1, X_A2,Y_A2 ! POINTS: A1,A2
-      DOUBLE PRECISION,INTENT(IN)  :: X_B1,Y_B1, X_B2,Y_B2 ! POINTS: B1,B2
-      DOUBLE PRECISION,INTENT(OUT) :: X_S,Y_S              ! POINT:  S  
-
-      DOUBLE PRECISION::  AAX, AAy, AAC ! EQUATION COEFFICIENTS A1A2
-      DOUBLE PRECISION::  BBX, BBy, BBC ! EQUATION COEFFICIENTS B1B2
-!
-!       \       /
-!        \     * A2  WE HAVE TWO LINES EACH GIVEN BY TWO POINTS
-!      B2 *   /      BUT WE NEED THE EQUATION OF A LINE IN
-!          \ /       GENERAL (OR STANDARD) FORM WHICH IS   "A*X+B*Y=C"
-!           S        THUS WE CALCULATE THE COEFFICIENTS    "A   B   C"
-!          / \
-!         /   \
-!     A1 *     \
-!       /       * B1
-!      /         \
-!
-      AAX = Y_A1 - Y_A2           ! COEFFICIENT  "A" OF LINE A1A2
-      AAY = X_A2 - X_A1           ! COEFFICIENT  "B" OF LINE A1A2
-      AAC = X_A2*Y_A1 - X_A1*Y_A2 ! COEFFICIENT  "C" OF LINE A1A2
-!
-      BBX = Y_B1 - Y_B2           ! COEFFICIENT  "A" OF LINE B1B2
-      BBY = X_B2 - X_B1           ! COEFFICIENT  "B" OF LINE B1B2
-      BBC = X_B2*Y_B1 - X_B1*Y_B2 ! COEFFICIENT  "C" OF LINE B1B2
-!
-      CALL INTERSECT( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S )
-
-      RETURN
-
-      END SUBROUTINE INTERSECT_SEG
-!
-!-----------------------------------------------------------------------
-!
-      SUBROUTINE  INTERSECT
-!
-     &( AAX,AAY,AAC, BBX,BBY,BBC, X_S,Y_S )
-!
-      IMPLICIT NONE
-!
-      DOUBLE PRECISION,INTENT(IN)  :: AAX, AAY, AAC
-      DOUBLE PRECISION,INTENT(IN)  :: BBX, BBY, BBC
-      DOUBLE PRECISION,INTENT(OUT) :: X_S,Y_S  ! POINT:  S
-      DOUBLE PRECISION::  DD, DX, DY           ! DETERMINANTS
-!
-!     WE WRITE THE SYSTEM OF EQUATIONS
-!     AAX + AAY = AAC   
-!     BBX + BBY = BBC
-!     DETERMINANT DD: |AAX AAY|  DX: |AAC AAY|  DY: |AAX AAC|
-!                     |BBX BBY|      |BBC BBY|      |BBX BBC|
-!
-      DD = AAX*BBY - AAY*BBX
-      DX = AAC*BBY - AAY*BBC
-      DY = AAX*BBC - AAC*BBX
-
-      IF (DD .EQ. 0.D0) THEN
-        WRITE(*,*) "ABORT INTERSECTION: COLINEAR SEGMENTS"
-        CALL PLANTE(1)
-      ENDIF
-!
-      X_S = DX / DD ! X COORDONATE OF INTERSECTION  S
-      Y_S = DY / DD ! Y COORDONATE OF INTERSECTION  S
-!
-      RETURN
-
-      END SUBROUTINE INTERSECT
-!
-!-----------------------------------------------------------------------

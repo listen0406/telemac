@@ -600,6 +600,7 @@
         DTINI=DT
         CALL OS('X=YZ    ', X=QU, Y=U, Z=H)
         CALL OS('X=YZ    ', X=QV, Y=V, Z=H)
+!
 !       PREPARES SIMULATION TIME WHEN DURATION =0
         IF(DUREE.EQ.0.D0) THEN
           IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
@@ -616,6 +617,13 @@
         TMAX =DUREE+AT0
         DTINI=DT
         EPS_FV=1.D-6
+!
+!       COMPUTE COORDINATES OF POINTS TO USE FOR FIELD 
+!       RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
+        CALL FIELD_REC_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
+     &                     NPOIN,MESH%ELTSEG%I,NELEM,MESH%NSEG,
+     &                     MESH%NUBO%I,MESH%IFABOR%I,MESH%COORDS%R,
+     &                     MESH%COORDR%R,MESH%ALRTPF%R)
 !
       ENDIF
 !

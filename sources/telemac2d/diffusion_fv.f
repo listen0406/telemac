@@ -5,7 +5,7 @@
      &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V8P3                                            16/06/2021
 !***********************************************************************
 !
 !brief    PARSER TO CALL THE DIFFUSION ROUTINE.
@@ -71,7 +71,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDR%R,MESH%ALRTPF%R,
      &                         LIDU,UBOR%R)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
@@ -80,7 +80,7 @@
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
-     &                         VISC%R,MESH%COORDG%R,MESH%COORDS%R,
+     &                         VISC%R,MESH%COORDR%R,MESH%ALRTPF%R,
      &                         LIDV,VBOR%R)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
@@ -143,7 +143,7 @@
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
      &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
      &                           MVIST(ITRAC),DIFNUT,
-     &                           MESH%COORDG%R,MESH%COORDS%R,
+     &                           MESH%COORDR%R,MESH%ALRTPF%R,
      &                           LIMTRA%I,TDBOR)
           DO I=1,NPOIN
             FLUXT%ADR(ITRAC)%P%R(I) = FLUXT%ADR(ITRAC)%P%R(I) + FLUX(I)

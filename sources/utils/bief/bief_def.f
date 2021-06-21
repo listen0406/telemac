@@ -504,6 +504,10 @@
 !
           TYPE(BIEF_OBJ), POINTER :: COORDG,COORDS
 !
+!         FIELD RECONSTRUCTION PARAMETERS FOR VF DIFFUSION RTPF SCHEME
+!
+          TYPE(BIEF_OBJ), POINTER :: COORDR,ALRTPF
+!
         END TYPE BIEF_MESH
 !
 !=======================================================================

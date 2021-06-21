@@ -1290,6 +1290,7 @@ files: friction_def.f
   cornor.f
   user_def_zones.f
   def_zones.f
+  field_rec_seg.f
   user_href.f
   href.f
   initstr.f
@@ -1314,9 +1315,9 @@ files: friction_def.f
   trsce.f
   valro.f
   caldt.f
-  diffusion_flux_fv.f
   opp_grd.f
   opp_var.f
+  diffusion_flux_fv.f
   diffusion_fv.f
   zerophi.f
   zeropsi.f
