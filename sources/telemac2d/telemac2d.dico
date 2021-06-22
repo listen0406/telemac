@@ -6134,8 +6134,8 @@ NIVEAU = 0
 AIDE =
 'Choix du type de condition limite de dirichlet:
 \begin{itemize}
-\item 1: weak,
-\item 2: strong.
+\item 1: faible,
+\item 2: fort.
 \end{itemize}'
 AIDE1 =
 'Choice of the dirichlet boundary condition type:

@@ -8,7 +8,7 @@
 ! TELEMAC2D   V8P3
 !***********************************************************************
 !
-!brief    FINDS VALLUES OF THE OPPOSITE NODE OF A SEGMENT
+!brief    FINDS VALUES OF THE OPPOSITE NODE OF A SEGMENT
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELTSEG         |-->| SEGMENTS COMPOSING AN ELEMENT
@@ -18,6 +18,7 @@
 !| VAR            |-->| VARIABLE TO FIND
 !| VAR1           |<--| VARIABLE AT THE LEFT POINT OF THE SEGMENT
 !| VAR2           |<--| VARIABLE AT THE RIGHT POINT OF THE SEGMENT
+!| NUBO           |-->| GLOBAL INDICES OF EDGE EXTREMITIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

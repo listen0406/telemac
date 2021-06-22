@@ -26,8 +26,8 @@
 !>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in]      MVIS       DIFFUSION SCHEME
 !>@param  [in]      VISC       DIFFUSIVITY
-!>@param  [in]      COORD_G    COORDONATES OF TRIANGLES CENTERS
-!>@param  [in]      COORD_S    COORDONATES OF OPPOSITE NODES
+!>@param  [in]      COORD_G    COORDINATES OF TRIANGLES CENTERS
+!>@param  [in]      COORD_S    COORDINATES OF OPPOSITE NODES
 !>@param  [in]      LIVAR      TYPE OF BOUNDARY CONDITIONS
 !>@param  [in]      VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
 !>@param  [in]      DX         GRADIENTS AT NODES
@@ -145,7 +145,7 @@
           IF (((H%R(NUBO1).GT.EPS_FV).AND.
      &         (H%R(NUBO2).GT.EPS_FV).AND.
      &         (H%R(NUBO3).GT.EPS_FV)).OR.
-     &         (DRYNEU.EQV..FALSE.)) THEN
+     &         (.NOT.DRYNEU)) THEN
 
             AIRJ = MESH%SURFAC%R(JT)
 !
@@ -206,7 +206,7 @@
 !             DIFFUSION ONLY ON WET CELLS
               IF (((H%R(NUBO1).GT.EPS_FV).AND.
      &             (H%R(NUBO2).GT.EPS_FV)).OR.
-     &             (DRYNEU.EQV..FALSE.)) THEN
+     &             (.NOT.DRYNEU)) THEN
 !
 !             COMPUTES THE DIFFUSION FLUX
               DIST = SQRT((X(NUBO2)-X(NUBO1))**2 +
@@ -271,7 +271,7 @@
 !             DIFFUSION ONLY ON WET CELLS
               IF (((H%R(NUBO1).GT.EPS_FV).AND.
      &             (H%R(NUBO2).GT.EPS_FV)).OR.
-     &             (DRYNEU.EQV..FALSE.)) THEN
+     &             (.NOT.DRYNEU)) THEN
 !
               XIP = COORD_R(NSG,1)
               YIP = COORD_R(NSG,2)
@@ -362,7 +362,7 @@
 !             DIFFUSION ONLY ON WET CELLS
               IF (((H%R(NUBO1).GT.EPS_FV).AND.
      &             (H%R(NUBO2).GT.EPS_FV)).OR.
-     &             (DRYNEU.EQV..FALSE.)) THEN
+     &             (.NOT.DRYNEU)) THEN
 !
               XIP = COORD_R(NSG,1)
               YIP = COORD_R(NSG,2)

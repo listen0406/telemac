@@ -122,7 +122,7 @@
 !
 !       NORMALS TO SOLID HALF EDGE
 !       (LIQUID NEXT TO SOLID BND)
-        IF(YESNOFR(K).EQV..TRUE.) THEN
+        IF(YESNOFR(K)) THEN
           VNL1(K)=SQRT(VNX1(K)**2+VNY1(K)**2)
           XNN1=VNX1(K)/VNL1(K)
           YNN1=VNY1(K)/VNL1(K)
@@ -374,7 +374,7 @@
 !         WALL BOUNDARY CONDITION ON HALF EDGES
 !         (LIQUID NODES CONNECTED TO SOLID BOUNDARIES)
 !         ============================================
-          IF(YESNOFR(K).EQV..TRUE.) THEN
+          IF(YESNOFR(K)) THEN
             YESNODW(K) = .TRUE.
             HG_DW = H1
             U1_DW = U1

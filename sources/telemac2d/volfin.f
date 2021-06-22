@@ -139,6 +139,7 @@
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
 !>@param  [in,out]  SMTR       SOURCE TERMS FOR TRACEUR
 !>@param  [in,out]  T          TRACER UPDATED
+!>@param  [in,out]  HT         WATER DEPTH*TRACER UPDATED
 !>@param  [in,out]  T1         WORKING TABLE
 !>@param  [in,out]  T2         WORKING TABLE
 !>@param  [in,out]  T3         WORKING TABLE
@@ -157,8 +158,6 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : NPOIN,NTRAC,LIMPRO,
      &                                   HC,NEISEG,ICIN,SORDER,
      &                                   IKLE
-      USE DECLARATIONS_TELEMAC, ONLY : KDDL,KDIR,KNEU
-!
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       IMPLICIT NONE

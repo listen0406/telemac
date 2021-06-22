@@ -55,4 +55,3 @@
 !
       RETURN
       END SUBROUTINE INTERSECT
-

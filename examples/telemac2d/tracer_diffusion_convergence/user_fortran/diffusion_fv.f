@@ -19,6 +19,14 @@
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in]      FLBOR      BOUNDARY MASS FLUXES
+!>@param  [in,out]  DJX        GRADIENT PER TRIANGLE
+!>@param  [in,out]  DJY        GRADIENT PER TRIANGLE
+!>@param  [in,out]  DX         GRADIENTS AT NODES
+!>@param  [in,out]  DY         GRADIENTS AT NODES
+!>@param  [in,out]  DJXT       TRACER GRADIENTS PER TRIANGLES
+!>@param  [in,out]  DJYT       TRACER GRADIENTS PER TRIANGLES
+!>@param  [in,out]  DXT        TRACER GRADIENTS AT THE NODES
+!>@param  [in,out]  DYT        TRACER GRADIENTS AT THE NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -54,6 +62,8 @@
       INTEGER CLT(NPTFR),LIDU(NPTFR),LIDV(NPTFR)
       DOUBLE PRECISION FLUX(NPOIN)
       DOUBLE PRECISION TDBOR(NPTFR),DIFNUT(NPOIN)
+      DOUBLE PRECISION DXUTEMP(NPOIN),DYUTEMP(NPOIN)
+      DOUBLE PRECISION DXVTEMP(NPOIN),DYVTEMP(NPOIN)
 !
 !     ********************
 !     DIFFUSION ON U AND V
@@ -78,13 +88,19 @@
         IF(OPTRTPF.EQ.2) THEN 
           CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
         ENDIF
+        DO I=1,NPOIN
+          DXUTEMP(I) = DX(2,I)
+          DYUTEMP(I) = DY(2,I)
+          DXVTEMP(I) = DX(3,I)
+          DYVTEMP(I) = DY(3,I)
+        ENDDO
 !
 !       COMPUTE DIFFUSION FLUX ON U
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDU,UBOR%R,DX(2,:),DY(2,:))
+     &                         LIDU,UBOR%R,DXUTEMP,DYUTEMP)
         DO I=1,NPOIN
           CE(I,2) = CE(I,2) + FLUX(I)
         ENDDO
@@ -93,7 +109,7 @@
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
      &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
-     &                         LIDV,VBOR%R,DX(3,:),DY(3,:))
+     &                         LIDV,VBOR%R,DXVTEMP,DYVTEMP)
         DO I=1,NPOIN
           CE(I,3) = CE(I,3) + FLUX(I)
         ENDDO
@@ -131,12 +147,12 @@
 !                CLT(K) = KENT
 !              ENDIF
 !            ENDIF
-!!
+!
 !           FROM PHYSICAL TO TECHNICAL CONDITIONS
             IF(CLT(K).EQ.KENT ) THEN
               LIMTRA%I(K) = KDIR
             ELSEIF(CLT(K).EQ.KSORT) THEN
-              LIMTRA%I(K) = KDIR ! KDDL
+              LIMTRA%I(K) = KDIR !KDDL
             ELSEIF(CLT(K).EQ.KLOG ) THEN
               LIMTRA%I(K) = KNEU
             ELSE

@@ -62,11 +62,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,TIERS,TEMPOR,DEMI
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,TIERS,TEMPOR
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       TIERS = 1.0D0/3.0D0
-      DEMI = 0.5D0
 !
 !-----------------------------------------------------------------------
 !

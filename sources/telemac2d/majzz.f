@@ -46,6 +46,7 @@
 !>@param  [in,out]  QU        HU AT TIME TN
 !>@param  [in,out]  QV        HV AT TIME TN
 !>@param  [in,out]  W         (H,HU,HV)
+!>@param  [in,out]  HT        HT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF

@@ -33,6 +33,7 @@
 !>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
 !>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      VNOCL       NORMAL VECTOR TO THE INTERFACE
+!>@param  [in]      FLBOR       BOUNDARY MASS FLUXES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
@@ -43,9 +44,7 @@
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
      &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
      &                                 H,TN,TBOR,FLUHTEMP
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL,KENT
-      USE INTERFACE_PARALLEL, ONLY : P_SUM
-!
+      USE DECLARATIONS_TELEMAC, ONLY: KENT
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !

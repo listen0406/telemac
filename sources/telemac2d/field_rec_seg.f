@@ -27,12 +27,12 @@
 !>@param  [in]      NELEM      NUMBER OF ELEMENTS
 !>@param  [in]      NPOIN      NUMBER OF POINTS
 !>@param  [in]      NSEG       NUMBER OF SEGMENTS
-!>@param  [in]      NUBO       NUMBER OF NODE COMPOSING A SEGMENT
+!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      ELTSEG     SEGMENTS FORMING AN ELEMENT
 !>@param  [in]      COORD_G    CENTER OF MASS OF ELEMENTS 
-!                              NEIGHBORS OF AN EDGE
+!+                             NEIGHBORS OF AN EDGE
 !>@param  [in]      COORD_S    OPPOSITE NODE OF ELEMENTS
-!                              NEIGHBORS OF AN EDGE
+!+                             NEIGHBORS OF AN EDGE
 !>@param  [in,out]  COORD_IJP  COORDONATES OF FIELD RECONSTRUCTION
 !>@param  [in,out]  ALPHA_IJP  LINEAR RECONSTRUCTION WEIGHTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

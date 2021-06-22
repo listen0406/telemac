@@ -21,6 +21,7 @@
 !| DJY1           |<--| GRADIENT Y ON THE LEFT TRIANGLE
 !| DJX2           |<--| GRADIENT X ON THE RIGHT TRIANGLE
 !| DJY2           |<--| GRADIENT Y ON THE RIGHT TRIANGLE
+!| NUBO           |-->| GLOBAL INDICES OF EDGE EXTREMITIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

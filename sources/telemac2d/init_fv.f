@@ -105,9 +105,9 @@
         CALL OV('X=YZ    ', X=QU, Y=HN%R, Z=U%R, DIM1=NPOIN)
         CALL OV('X=YZ    ', X=QV, Y=HN%R, Z=V%R, DIM1=NPOIN)
         DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
+          FLUX_OLD(I,1) = 0.D0
+          FLUX_OLD(I,2) = 0.D0
+          FLUX_OLD(I,3) = 0.D0
         ENDDO
       ENDIF
 !
@@ -116,9 +116,9 @@
 !     ==================================================================
 !
       DO I=1,NPOIN
-        FLUX(I,1) = 0.0D0
-        FLUX(I,2) = 0.0D0
-        FLUX(I,3) = 0.0D0
+        FLUX(I,1) = 0.D0
+        FLUX(I,2) = 0.D0
+        FLUX(I,3) = 0.D0
       ENDDO
 !
 !     ==================================================================
