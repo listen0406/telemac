@@ -1290,6 +1290,8 @@ files: friction_def.f
   cornor.f
   user_def_zones.f
   def_zones.f
+  intersect.f
+  intersect_seg.f
   field_rec_seg.f
   user_href.f
   href.f
@@ -1318,6 +1320,8 @@ files: friction_def.f
   opp_grd.f
   opp_var.f
   diffusion_flux_fv.f
+  gradnod.f
+  gradnodt.f
   diffusion_fv.f
   zerophi.f
   zeropsi.f
@@ -1335,7 +1339,6 @@ files: friction_def.f
   hyd_fv.f
   flux_fv.f
   exlim.f
-  gradnodt.f
   flux_trac.f
   fv_balance.f
   seg_neighbors.f
@@ -1343,7 +1346,6 @@ files: friction_def.f
   init_trac.f
   cdlproj.f
   majzz.f
-  gradnod.f
   gradz.f
   second_order.f
   nonnewt_fv.f
