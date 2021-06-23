@@ -153,7 +153,7 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
           IF(NC_FRA.EQ.1) THEN
-            SRCGM_EXP(K) = MAX(-TN%ADR(J)%P%R(I)/DT, SRCGM(K))
+            SRCGM_EXP(K) = SRCGM(K)
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
@@ -185,11 +185,12 @@
               SRCGM_EXP(K) = 0.D0
             ENDIF
 !
-!           LIMITOR
-            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
-              LIMFLAG = .TRUE.
-              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
-            ENDIF
+          ENDIF ! MONO/MULTI-CLASS
+!
+!         LIMITOR
+          IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
+            LIMFLAG = .TRUE.
+            SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
           ENDIF
 !
 !         RATE OF TOTAL VOLUME FRACTION CHANGE
@@ -243,11 +244,12 @@
               SRCGM_IMP(K) = 0.D0
             ENDIF
 !
-!           LIMITOR
-            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
-              LIMFLAG = .TRUE.
-              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
-            ENDIF
+          ENDIF
+
+!         LIMITOR
+          IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
+            LIMFLAG = .TRUE.
+            SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
           ENDIF
 !
 !         RATE OF TOTAL VOLUME FRACTION CHANGE

@@ -172,7 +172,6 @@
                   TIMP%ADR(J)%P%R(I+II) = TIMP%ADR(J)%P%R(I+II)
      &                               + SRCGM_IMP(K)*HN%R(I)
                 ENDIF
-
 !
 !               POSITIVITY WARNING
                 IF(TEXP%ADR(J)%P%R(I+II).LT.(-TN%ADR(J)%P%R(I+II)/DT))
