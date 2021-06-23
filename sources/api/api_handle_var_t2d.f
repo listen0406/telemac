@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=115
+        INTEGER, PARAMETER :: NB_VAR_T2D=116
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
