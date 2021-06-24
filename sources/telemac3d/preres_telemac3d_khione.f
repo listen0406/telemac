@@ -16,8 +16,10 @@
       USE BIEF
       USE DECLARATIONS_KHIONE
       USE DECLARATIONS_TELEMAC3D, ONLY:TA,Z,OPTBAN,T3_01,T3_02,T3_03,
-     &                                 NPOIN2
+     &                                 NPOIN2,NPLAN,LT
+      IMPLICIT NONE
       LOGICAL IMP,LEO
+      INTEGER I,J
       DOUBLE PRECISION CTOT_TMP(NPOIN2)
 
       IMP = .FALSE.
@@ -34,9 +36,9 @@
           CALL VERMOY(CTOT_TMP,CTOT_TMP,
      &                TA%ADR(IND_FRA+J-1)%P%R,
      &                TA%ADR(IND_FRA+J-1)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
-          DO I=1,NPOIN
+          DO I=1,NPOIN2
             CTOT%R(I) = CTOT%R(I) + CTOT_TMP(I)
           ENDDO
         ENDDO
@@ -48,9 +50,9 @@
           CALL VERMOY(CTOT_TMP,CTOT_TMP,
      &                TA%ADR(IND_FRA+J-1)%P%R,
      &                TA%ADR(IND_FRA+J-1)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
-          DO I=1,NPOIN
+          DO I=1,NPOIN2
             NTOT%R(I) = NTOT%R(I) + CTOT_TMP(I) / VK_FRZL(J)
           ENDDO
         ENDDO
@@ -61,7 +63,7 @@
           CALL VERMOY(FRZL%ADR(I)%P%R,FRZL%ADR(I)%P%R,
      &                TA%ADR(IND_FRA+I-1)%P%R,
      &                TA%ADR(IND_FRA+I-1)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
         ENDIF
       ENDDO
@@ -72,9 +74,9 @@
           CALL VERMOY(FRZL%ADR(I)%P%R,FRZL%ADR(I)%P%R,
      &                TA%ADR(IND_FRA+I-1)%P%R,
      &                TA%ADR(IND_FRA+I-1)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
-          DO J = 1,NPOIN
+          DO J = 1,NPOIN2
             NBP%ADR(I)%P%R(J) = FRZL%ADR(I)%P%R(J) / VK_FRZL(I)
           ENDDO
         ENDIF
@@ -85,7 +87,7 @@
           CALL VERMOY(TEMP%R,TEMP%R,
      &                TA%ADR(IND_T)%P%R,
      &                TA%ADR(IND_T)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
       ENDIF
 !
@@ -95,7 +97,7 @@
           CALL VERMOY(SAL%R,SAL%R,
      &                TA%ADR(IND_S)%P%R,
      &                TA%ADR(IND_S)%P%R,1,Z,
-     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN,
+     &                T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                NPLAN,OPTBAN)
         ENDIF
       ENDIF
