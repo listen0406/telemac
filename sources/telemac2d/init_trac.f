@@ -17,7 +17,7 @@
 !>@param  [in,out]  FLUHTEMP      FLUX FOR TRACER
 !>@param  [in,out]  FLUTENT       FLUX TRACER INLET
 !>@param  [in,out]  FLUTSOR       FLUX TRACER OUTLET
-!>@param  [in,out]  HT            TRACER*DEPTH 
+!>@param  [in,out]  HT            TRACER*DEPTH
 !>@param  [in,out]  MASSOU        ADDED TRACER MASS BY SOURCE TERM
 !>@param  [in,out]  SMTR          SOURCE TERMS FOR TRACEUR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,7 +52,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR
-      DOUBLE PRECISION SMTRAC
+      DOUBLE PRECISION SMTRAC,EMPT
 !
       DO ITRAC=1,NTRAC
 !       INIT GLOBAL BALANCE
@@ -129,7 +129,7 @@
           ISUSP=ITRAC-IND_SED+1
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
-     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,S%R)
+     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,EMPT)
 
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=
