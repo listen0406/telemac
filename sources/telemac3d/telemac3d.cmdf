@@ -738,12 +738,12 @@ files: declarations_khione.f
   point_khione.f
   thermal_khione.f
   source_thermal.f
+  preres3d_khione.f
+  output3d_khione.f
   preres_khione.f
   output_khione.f
   source_frazil.f
   condice.f
-  preres3d_khione.f
-  output3d_khione.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -1118,8 +1118,9 @@ files: declarations_telemac3d.f
   wstarw.f
   preadv.f
   phstat.f
-  user_preres_telemac3d.f
   vermoy.f
+  preres_telemac3d_khione.f
+  user_preres_telemac3d.f
   preres_telemac3d.f
   sacl3.f
   sapicl.f

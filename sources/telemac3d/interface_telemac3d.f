@@ -1828,6 +1828,17 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE PRERES_TELEMAC3D_KHIONE()
+          USE BIEF
+          USE DECLARATIONS_KHIONE
+          USE DECLARATIONS_TELEMAC3D, ONLY:TA,Z,OPTBAN,T3_01,T3_02,T3_03
+          IMPLICIT NONE
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE USER_PRERES_TELEMAC3D(LEO)
           IMPLICIT NONE
           LOGICAL, INTENT(IN) :: LEO
