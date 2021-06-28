@@ -33,7 +33,7 @@
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,TN,TBOR,NBUSE,ENTBUS,
-     &                                  SORBUS,GRAV,AK,EP,ITURB,S
+     &                                  SORBUS,GRAV,AK,EP,ITURB
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
       USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_PRE,NC_FRA,IND_S
@@ -54,7 +54,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,I,II,TTL,IREG,NSG,ITRAC,ISUSP,IR
-      DOUBLE PRECISION SMTRAC
+      DOUBLE PRECISION SMTRAC,EMPT
 !
 !
       DO ITRAC=1,NTRAC
@@ -125,7 +125,7 @@
           ISUSP=ITRAC-IND_SED+1
           CALL PREP_ADVECTION_GAIA(U,V,0,1,
      &         ISUSP,LITBOR%ADR(ITRAC)%P%I,TBOR%ADR(ITRAC)%P%R,
-     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,S%R)
+     &         TN%ADR(ITRAC)%P%R,KENT,FLBOR,HN,EMPT)
 
           DO IS=1,NPOIN
             SMTR%ADR(ITRAC)%P%R(IS)=

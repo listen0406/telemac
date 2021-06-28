@@ -524,9 +524,25 @@ ENDDO
 
 %\pagebreak
 %-------------------------------------------------------------------------------
-%\section{Define the soil stratigraphy (init\_compo)}
+\section{Define the soil stratigraphy (\texttt{user\_bed\_init})}
 %-------------------------------------------------------------------------------
-%TODO
+In case of several layers with different sediment ratios, the subroutine \texttt{user\_bed\_init} must be used. \\
+Here different layer thickness (\texttt{ESTRATUM}) and different mass ratios (\texttt{RATIO\_INIT}) for each sediment can be set.
+For example for 2 layers and 4 sediments:
+\begin{lstlisting}[frame=trBL]
+      DO IPOIN=1,NPOIN
+        ESTRATUM(1,IPOIN) = 0.12D0
+        RATIO_INIT(1,1,IPOIN) = 0.5D0
+        RATIO_INIT(2,1,IPOIN) = 0.5D0
+        RATIO_INIT(3,1,IPOIN) = 0.D0
+        RATIO_INIT(4,1,IPOIN) = 0.D0
+        ESTRATUM(2,IPOIN) = 2.D0
+        RATIO_INIT(1,2,IPOIN) = 0.D0
+        RATIO_INIT(2,2,IPOIN) = 0.D0
+        RATIO_INIT(3,2,IPOIN) = 0.5D0
+        RATIO_INIT(4,2,IPOIN) = 0.5D0
+      ENDDO
+\end{lstlisting}
 
 %\pagebreak
 %-------------------------------------------------------------------------------
@@ -559,46 +575,8 @@ At for example intertidal wetlands with flooding and drying or tidal areas, the 
 %-------------------------------------------------------------------------------
 \section{Set a non-erodible bottom}
 %-------------------------------------------------------------------------------
-\subsection{By defining a variable in the geometry file (e.g. BlueKenue)}
-\begin{enumerate}
-\item Create a new variable in your geometry file, for example \texttt{NOER}
-\item Set the following keywords in the \gaia steering file:
-\begin{lstlisting}[frame=trBL]
-NUMBER OF PRIVATE ARRAYS = 1
-NAMES OF PRIVATE VARIABLES= 'NOER            M               '
-\end{lstlisting}
-\item The above private variable can be accessed via the \texttt{PRIVE} structure, for example with the \texttt{PRIVE\%ADR(1)\%P\%R} for the (private) variable number $1$.
-\item Modify the subroutine \texttt{noerod.f} as follows:
-  \begin{itemize}
-    \item Add the following line just below \texttt{USE BIEF}:
-      \begin{lstlisting}[frame=trBL]
-        USE DECLARATIONS_GAIA, ONLY: PRIVE
-      \end{lstlisting}
-    \item Replace for example the default \texttt{CALL OV} that sets the erodible bed 100 m below the river bottom \texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)} by the following:
-      \begin{lstlisting}[frame=trBL]
-       CALL OV('X=Y-Z   ',ZR,ZF,PRIVE\%ADR(1)\%P\%R,0.D0,NPOIN)
-      \end{lstlisting}
-  \end{itemize}
-\item Do not forget to call this subroutine from the keyword \texttt{FORTRAN FILE} in the steering file
-\end{enumerate}
-
- \begin{WarningBlock}{Warning:}
-The \texttt{X=Y-Z} function, here it works when \texttt{NOER} (that is to say \texttt{PRIVE\%ADR(1)\%P\%R}) is the \textbf{thickness of the erodible bed}, not the elevation of the non-erodible bed.
- \end{WarningBlock}
-
- \subsection{Non-erodible bed everywhere}
-Replace in \texttt{noerod.f} the line of code:
-\begin{lstlisting}[frame=trBL]
-  CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
-\end{lstlisting}
-with
-\begin{lstlisting}[frame=trBL]
-\texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,0.D0,NPOIN)}
-\end{lstlisting}
-
-
-{\footnotesize Thanks to Pilou1253, Jos\'e Diaz and Costas (Cyamin) for this contribution in the Forum}
-
+The non-erodible bottom (or rigid bed) can be set using the keyword \telkey{LAYERS INITIAL THICKNESS} which is equal to $100$~m by default, in case of a single layer. \\
+For more complex set-up (e.g. rigid bed variable in space), the subroutine \texttt{user\_bed\_init} can be used. Here the variable \texttt{ESTRATUM} which states the thickness of the erodible bed, needs to be modify.
 %\pagebreak
 %-------------------------------------------------------------------------------
 \section{Modify the bottom from the subroutine corfon}
@@ -633,11 +611,8 @@ These files are described in detail in the \nestor User Manual.
 
 
 %-------------------------------------------------------------------------------
-\section{Set-up a graded sediment problem with only one layer}
+%\section{Set-up a graded sediment problem with only one layer}
 %-----------------------------------------------------------------------------
-It is not possible to have only 1 layer for the graded sediments (see \texttt{init\_sediment.f}: the second layer is hard coded e.g. \texttt{AVAIL(J,2,K)}). So you need to initialise at least 2 layers. For the conservation example only 1 layer is needed, so the active layer thickness must be larger than the first layer $+$ the expected sedimentation. You can get this with no definition of active layer, because the default value is \texttt{1000}. And the last layer must be initialise by zero (which was missing), while the first layer must be initialised by \texttt{ZF-ZR}. As long as the active layer thickness is bigger than the first layer, no exchange with the 2nd layer will occur.
-
-{\footnotesize Thanks to Rebekka Kopmann}
 
 
 
