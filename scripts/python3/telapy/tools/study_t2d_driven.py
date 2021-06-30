@@ -261,7 +261,6 @@ class Telemac2DStudy(object):
         Setup the input files for each private instance.
         Pretreat the cas file to adjust path
            but for the result file, delaeyed to the run phase.
-        Precompile the user fortran library
         Recover the mesh triangulation from the geometry file
            for later use in interpolations
         """
@@ -291,33 +290,21 @@ class Telemac2DStudy(object):
             if 'PREVIOUS COMPUTATION FILE' in cas.values.keys():
                 shutil.copy2(cas.values['PREVIOUS COMPUTATION FILE'], 'T2DPRE')
                 cas.set('PREVIOUS COMPUTATION FILE', 'T2DPRE')
+            if 'SOURCES FILE' in cas.values.keys():
+                shutil.copy2(cas.values['SOURCES FILE'], 'T2DVEF')
+                cas.set('SOURCES FILE', 'T2DVEF')
+            if 'SECTIONS INPUT FILE' in cas.values.keys():
+                shutil.copy2(cas.values['SECTIONS INPUT FILE'], 'T2DSEC')
+                cas.set('SECTIONS INPUT FILE', 'T2DSEC')
+            if 'WEIRS DATA FILE' in cas.values.keys():
+                shutil.copy2(cas.values['WEIRS DATA FILE'], 'T2DSEU')
+                cas.set('WEIRS DATA FILE', 'T2DSEU')
+            if 'CULVERTS DATA FILE' in cas.values.keys():
+                shutil.copy2(cas.values['CULVERTS DATA FILE'], 'T2DBUS')
+                cas.set('CULVERTS DATA FILE', 'T2DBUS')
 
             cas.write(filecas)
         self.wcomm.Barrier()
-
-        # Recompile the user lib if needed and make it available to all instances
-        if self.wmast:
-            recompile = False
-            if self.t2d_user is not None:
-                recompile = not os.path.isfile(self.t2d_libu) \
-                            or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
-                if recompile:
-                    libdir = os.path.dirname(self.t2d_libu)
-                    if not os.path.exists(libdir):
-                        os.makedirs(libdir)
-                    self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
-                    t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user,
-                                    comm=MPI.COMM_SELF, recompile=recompile, stdout=0)
-                    t2d.finalize()
-                    del t2d
-                    newlib = sorted(glob.glob('libuser_fortran.*'),
-                                    key=os.path.getmtime)[-1]
-                    shutil.copy2(newlib, self.t2d_libu)
-                else:
-                    self.logger.info(' Reusing provided user lib '.format(self.t2d_libu))
-        self.wcomm.Barrier()
-        if self.t2d_user is not None:
-            cdll.LoadLibrary(self.t2d_libu)
 
         # Prepare the mesh triangulation storage and bottom elevation
         self.t2d_mtri = None
@@ -857,8 +844,32 @@ class Telemac2DStudy(object):
                 os.symlink(inpfile, 'T2DPRE')
             self.t2d_comm.Barrier()
                 
+        recompile = None
+        if self.wmast:
+            recompile = False
+            if self.t2d_user is not None:
+                recompile = not os.path.isfile(self.t2d_libu) \
+                            or os.path.getmtime(self.t2d_user) > os.path.getmtime(self.t2d_libu)
+                if recompile:
+                    libdir = os.path.dirname(self.t2d_libu)
+                    if os.path.isfile(self.t2d_libu):
+                        os.remove(self.t2d_libu)
+                    if not os.path.exists(libdir):
+                        os.makedirs(libdir)
+                    self.logger.info(' Recompiling user lib from user file {}'.format(os.path.basename(self.t2d_user)))
+                else:
+                    self.logger.info(' Reusing provided user lib {}'.format(os.path.basename(self.t2d_libu)))
+                    shutil.copy2(self.t2d_libu, 'libuser_fortran.so')
+        dorecompile = self.wcomm.bcast(recompile, root=0)
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
-                             recompile=False, log_lvl=self.log_lvl, stdout=0)
+                             recompile=dorecompile, log_lvl=self.log_lvl, stdout=0)
+        if dorecompile:
+            self.wcomm.Barrier()
+            if self.wmast:
+                newlib = sorted(glob.glob('libuser_fortran.*'),
+                                key=os.path.getmtime)[-1]
+                shutil.copy2(newlib, self.t2d_libu)
+        
         self.t2d.set_case()
         if 'restart time' in self.settings:
             if self.settings['restart time'] is not None and self.settings['restart time'] >= 0:
