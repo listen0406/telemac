@@ -22,7 +22,7 @@ GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 60
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
-NUMBER OF TIME STEPS             = 10800
+NUMBER OF TIME STEPS             = 7200
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
 /
