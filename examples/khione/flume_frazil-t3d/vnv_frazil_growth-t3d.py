@@ -31,13 +31,13 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_3', 'telemac3d', 't3d_frazil_growth.cas', cas=cas)
         del cas
 
-#        # implicit thermal growth
-#        cas = TelemacCas('t2d_frazil_growth.cas', get_dico('telemac2d'))
-#        cas.set('KHIONE STEERING FILE', 'ice_frazil_growth_implicit.cas')
-#        self.add_study('vnv_4', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
-#        cas.set('PARALLEL PROCESSORS', 4)
-#        self.add_study('vnv_5', 'telemac2d', 't2d_frazil_growth.cas', cas=cas)
-#        del cas
+        # implicit thermal growth
+        cas = TelemacCas('t3d_frazil_growth.cas', get_dico('telemac3d'))
+        cas.set('KHIONE STEERING FILE', 'ice_frazil_growth_implicit.cas')
+        self.add_study('vnv_4', 'telemac3d', 't3d_frazil_growth.cas', cas=cas)
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_5', 'telemac3d', 't3d_frazil_growth.cas', cas=cas)
+        del cas
 
         # thermal growth with salinity
         cas = TelemacCas('t3d_frazil_growth_sal.cas', get_dico('telemac3d'))
@@ -60,14 +60,14 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:ICERES', 'fce_growth_explicit.slf', eps=[1.E-4])
         self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-4])
 
-#        # Implicit thermal growth
-#        self.check_epsilons('vnv_4:T3DRES', 'f3d_growth_implicit.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_5:T3DRES', 'f3d_growth_implicit.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_4:T3DRES', 'vnv_5:T3DRES', eps=[1.E-6])
-#        # Implicit thermal growth
-#        self.check_epsilons('vnv_4:ICERES', 'fce_growth_implicit.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_5:ICERES', 'fce_growth_implicit.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_4:ICERES', 'vnv_5:ICERES', eps=[1.E-6])
+        # Implicit thermal growth
+        self.check_epsilons('vnv_4:T3DRES', 'f3d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:T3DRES', 'f3d_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:T3DRES', 'vnv_5:T3DRES', eps=[1.E-6])
+        # Implicit thermal growth
+        self.check_epsilons('vnv_4:ICERES', 'fce_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_5:ICERES', 'fce_growth_implicit.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:ICERES', 'vnv_5:ICERES', eps=[1.E-6])
 
         # Implicit thermal growth with salinity
         self.check_epsilons('vnv_6:T3DRES', 'f3d_growth_salinity.slf', eps=[1.E-6])
