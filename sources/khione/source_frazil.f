@@ -95,6 +95,7 @@
         ENDIF
         DO I=1,NC_FRA
           TEXP%ADR(IND_FRA+I-1)%P%TYPR='Q'
+          TIMP%ADR(IND_FRA+I-1)%P%TYPR='Q'
         ENDDO
       ELSE
         PLAN = 1
@@ -169,8 +170,13 @@
      &                               + SRCGM_EXP(K) + SRCSE(K)
      &                               + SRCSN(K) + SRCFB(K)
      &                               + SRCP(K)
-                  TIMP%ADR(J)%P%R(I+II) = TIMP%ADR(J)%P%R(I+II)
-     &                               + SRCGM_IMP(K)*HN%R(I)
+                  IF(PLAN.GT.1) THEN
+                    TIMP%ADR(J)%P%R(I+II) = TIMP%ADR(J)%P%R(I+II)
+     &                                 - SRCGM_IMP(K)
+                  ELSE
+                    TIMP%ADR(J)%P%R(I+II) = TIMP%ADR(J)%P%R(I+II)
+     &                                 + SRCGM_IMP(K)*HN%R(I)
+                  ENDIF
                 ENDIF
 !
 !               POSITIVITY WARNING
@@ -205,8 +211,13 @@
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
      &                                 + SRCT*TMELT%R(I+II)
-                TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
-     &                                 - SRCT*HN%R(I)
+                IF(PLAN.GT.1) THEN
+                  TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
+     &                                   + SRCT
+                ELSE
+                  TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
+     &                                   - SRCT*HN%R(I)
+                ENDIF
               ENDIF
 !
 ! ~~>         EXPLICIT SOURCE TERM FOR SALINITY (SALT REJECTION)
