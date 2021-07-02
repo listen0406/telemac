@@ -942,6 +942,12 @@ class Telemac2DStudy(object):
                                 self.slf_tori = self.at0
                 self.slf_fld_tlist = []
                 for t in self.settings['slf timelist']:
+                    if isinstance(t, str):
+                        try:
+                            tdate = datetime.datetime.fromisoformat(t)
+                            t = (tdate - self.ori_date).total_seconds()
+                        except ValueError:
+                            t = float(t)
                     self.slf_fld_tlist.append(t + self.slf_tori)
 
 
