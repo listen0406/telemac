@@ -357,10 +357,10 @@ class Telemac2DStudy(object):
                             [default False i.e. use freq]
         - 'slf freq' : frequency for selafin output
                        [default use freq from the .cas]
-        - 'slf timelist' : add specific output times (in sec. since the run start)
+        - 'slf timelist' : add specific output times (as isodates or in sec. since the 'slf origin')
                            to the output at freq.
                            [default None]
-        - 'slf origin' : only applies to 'slf timelist'
+        - 'slf origin' : only applies to numeric values in 'slf timelist'
                          can be 'absolute'   i.e. times are taken as they are
                                 'model'      i.e. times are relative to the beginning of
                                                   the simulation [the default]
