@@ -873,6 +873,7 @@ files: declarations_khione.f
   condice.f
   preres3d_khione.f
   output3d_khione.f
+  source_rad.f
 
 [nestor]
 path: <root>|sources|nestor

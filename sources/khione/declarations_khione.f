@@ -320,6 +320,9 @@
 !     ALBEDO OF ICE
       DOUBLE PRECISION ALBE
 !
+!     LIGHT EXTINCTION COEFFICIENT
+      DOUBLE PRECISION EXTINC
+!
 !
 !=======================================================================
 !

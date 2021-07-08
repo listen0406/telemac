@@ -280,6 +280,20 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE SOURCE_RAD
+     & (NPOIN3,NPOIN2,NPLAN,Z,RHOT3D,TEXP)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: RHOT3D(NPOIN3)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SOURCE_THERMAL
      &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0,
      &  NPOIN3)

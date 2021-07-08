@@ -164,6 +164,11 @@
      &        PHIB%R(I),PHIE%R(I),PHIH%R(I),PHIP%R(I),ANFEM%R(I),
      &        DT,AT,MARDAT,MARTIM,LAMBD0,0)
 !
+!           RADIATIVE FLUX REMOVED FROM THE BALANCE IF COUPLING WITH 3D
+            IF(PRESENT(NPOIN3)) THEN
+              SUMPH%R(I) = SUMPH%R(I) - PHPS%R(I)
+            ENDIF
+!
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
