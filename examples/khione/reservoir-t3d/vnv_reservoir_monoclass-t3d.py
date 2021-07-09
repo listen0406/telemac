@@ -36,12 +36,12 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-#        self.check_epsilons('vnv_1:T3DRES', 'f3d_reservoir_monoclass.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_2:T3DRES', 'f3d_reservoir_monoclass.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_1:T3DRES', 'vnv_2:T3DRES', eps=[1.E-6])
-#        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
-#        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T3DRES', 'f3d_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T3DRES', 'f3d_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T3DRES', 'vnv_2:T3DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'fce_reservoir_monoclass.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
 
     def _post(self):
         """
