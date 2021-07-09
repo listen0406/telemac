@@ -1,6 +1,6 @@
 /----------------------------------------------------------------------
 /
-/ Steering file for the hydrodynamics: TELEMAC-2D
+/ Steering file for the hydrodynamics: TELEMAC-3D
 /
 TITLE = 'THERMAL BUDGET PROCESSES IN A BOX'
 /
@@ -10,13 +10,13 @@ TITLE = 'THERMAL BUDGET PROCESSES IN A BOX'
 /
 GEOMETRY FILE                = 'geo_reservoir.slf'
 BOUNDARY CONDITIONS FILE     = 'geo_reservoir.cli'
-RESULTS FILE                 = 'r2d_reservoir_multiclass.slf'
+3D RESULT FILE               = 'r3d_reservoir_monoclass.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1,T2'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'U,V,Z'
 /
 GRAPHIC PRINTOUT PERIOD          = 60
 LISTING PRINTOUT PERIOD          = 600
@@ -24,14 +24,8 @@ MASS-BALANCE                     = YES
 /
 DURATION                         = 600
 TIME STEP                        = 0.1
+NUMBER OF HORIZONTAL LEVELS      = 5
 /
-/----------------------------------------------------------------------
-/  TRACER(S)
-/----------------------------------------------------------------------
-/
-/
-DIFFUSION OF TRACERS                 = NO
-/COEFFICIENT FOR DIFFUSION OF TRACERS = 0.
 /
 /----------------------------------------------------------------------
 /  INITIAL CONDITIONS
@@ -40,7 +34,7 @@ DIFFUSION OF TRACERS                 = NO
 INITIAL CONDITIONS         = 'CONSTANT ELEVATION'
 INITIAL ELEVATION          = 1.
 /
-INITIAL VALUES OF TRACERS  = 0.; 0.
+INITIAL VALUES OF TRACERS  = 0.0 ; 0.
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -53,10 +47,7 @@ LATITUDE OF ORIGIN POINT         = 44.73
 /  NUMERICAL PARAMETERS
 /----------------------------------------------------------------------
 /
-DISCRETIZATIONS IN SPACE          = 11;11
-TYPE OF ADVECTION                 = 1;5;4
 TIDAL FLATS                       = NO
-CONTINUITY CORRECTION             = YES
 /
 /----------------------------------------------------------------------
 /  THERMIC PROCESS

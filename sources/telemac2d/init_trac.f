@@ -33,7 +33,7 @@
      &                                  NPTFR,NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,TN,TBOR,NBUSE,ENTBUS,
-     &                                  SORBUS,AK,EP,ITURB,DEBUG
+     &                                  SORBUS,AK,EP,ITURB,DEBUG,LT
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
       USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_DCI,NC_FRA,IND_S
@@ -76,7 +76,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
           CALL SOURCE_FRAZIL
      &      ( NPOIN,TEXP,S,TN,HN,U,V,
-     &        DT,CF,AK,EP,ITURB)
+     &        DT,CF,AK,EP,ITURB,LT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_ICOVER'
           CALL SOURCE_ICOVER

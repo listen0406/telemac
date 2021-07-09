@@ -11,6 +11,7 @@
  RESULTS FILE              = 'ice_reservoir_multiclass.slf'
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'CTOT,F*,TEMP'
  GRAPHIC PRINTOUT PERIOD = 360
+LISTING PRINTOUT PERIOD          = 600
 /
 /----------------------------------------------------------------------
 /  METEOROLOGY PARAMETERS
@@ -61,9 +62,7 @@
 /
 /----------------------------------------------------------------------
 /
+ACCURACY FOR DIFFUSION OF TRACERS = 1e-12
 INITIAL FRAZIL CONCENTRATION VALUES =
 0.001;0.001;0.001;0.001;0.001;
 0.001;0.001;0.001;0.001;0.001
-SCHEME FOR ADVECTION OF TRACERS = 4
-COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0.;0.
-SCHEME OPTION FOR ADVECTION OF TRACERS = 1

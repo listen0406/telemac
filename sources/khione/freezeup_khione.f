@@ -33,7 +33,7 @@
 !                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG)
+     &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG,IMP)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -67,6 +67,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
+      LOGICAL, INTENT(IN)              :: IMP
       LOGICAL, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
       DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
@@ -277,7 +278,7 @@
           MAXDT0 = 1.D0/(SRGMSTB*MAX(EPS0, ABS(TW)))
         ENDIF
 !
-        IF( DT.GT.MAXDT0) THEN
+        IF( DT.GT.MAXDT0.AND.IMP) THEN
           WRITE(LU,*) ''
           WRITE(LU,*) 'STABILITY OF THERMAL GROWTH '
           WRITE(LU,*) 'OR POSITIVITY OF FRAZIL CONC. '

@@ -2,7 +2,7 @@
                     SUBROUTINE SOURCE_FRAZIL
 !                   ************************
 !
-     &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL,NPLAN)
+     &(NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL,LT,NPLAN)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -13,7 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK         |-->| TURBULENT KINETIC ENERGY K AT TIME T(N+1)
-!| AT         |-->| TIME IN SECONDS
 !| DT         |-->| TIME STEP
 !| EP         |-->| TURBULENT ENERGY DISSIPATION AT TIME T(N+1)
 !| HN         |-->| WATER DEPTH AT TIME N
@@ -36,7 +35,7 @@
      &                IND_T,IND_S,NC_FRA,ANFEM,THIFEM,THIFEMS,
      &                TMELT,CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,
      &                EPSGM,ALPGM,NUTGM,SALINITY,INRJB,IND_DTI,
-     &                DYN_ICOVER,SUM_SRCP
+     &                DYN_ICOVER,SUM_SRCP,LISPRD
       USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
@@ -49,7 +48,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
+      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL,LT
       INTEGER, INTENT(IN), OPTIONAL  :: NPLAN
 !
       DOUBLE PRECISION,INTENT(IN)    :: DT
@@ -61,7 +60,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL                     :: LIMFLAG,MINFLAG
+      LOGICAL                     :: LIMFLAG,MINFLAG,IMP
       INTEGER                     :: I,J,K,II,PLAN,IPLAN
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
@@ -82,6 +81,9 @@
 !     THERMAL BALANCE, SUPERCOOLING AND FRAZIL GROWTH
 !
 !-----------------------------------------------------------------------
+!
+      IMP = .FALSE.
+      IF( LT.EQ.(LT/LISPRD)*LISPRD ) IMP = .TRUE.
 !
       IF( THERMAL_BUDGET ) THEN
 !
@@ -142,7 +144,7 @@
               CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,
      &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
      &          EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),CONSTSS,
-     &          LIMFLAG)
+     &          LIMFLAG,IMP)
 
 ! ~~>         COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
               CALL SECONDARY_NUCLEATION(I+II,TN,DT,SRCSN,
