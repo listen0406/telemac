@@ -56,6 +56,19 @@ class VnvStudy(AbstractVnvStudy):
         res = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
         res_ice = TelemacFile(self.get_study_file('vnv_1:ICERES'))
 
+        #Plotting the mesh
+        vnv_plot2d(\
+            'BOTTOM',
+            geo,
+            record=0,
+            plot_mesh=True,
+            annotate_bnd=True,
+            filled_contours=False,
+            fig_size=(6, 6),
+            fig_name='img/mesh',
+            x_label='$x$ $(m)$',
+            y_label='$y$ $(m)$',)
+
         # Plot timeseries on points:
         plot1d_history_TCf(\
             res=res,

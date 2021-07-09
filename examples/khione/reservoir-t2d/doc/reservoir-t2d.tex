@@ -8,17 +8,25 @@
 %
 \section{Purpose}
 This test case demonstrates that \khione is capable of correctly reproduce
-supercooling and frazil ice growth in a reservoir and with sereval classes of frazil particles.
+supercooling and frazil ice growth in a reservoir and with several classes of frazil particles.
 
 \section{Description}
 
-\subsection{Geometry, mesh and bathymetry}
+\subsection{Mesh, bathymetry and boundary conditions}
 
+The bathymetry is set to zero at all points of the domain. The mesh and the boundary conditions are represented in Figure \ref{fig:res_mesh}.
 
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.5\textwidth]}{../img/mesh.png}
+    \end{center}
+    \caption{Domain mesh}
+    \label{fig:res_mesh}
+\end{figure}
 
 \subsection{Initial conditions}
 
-\subsection{Boundary conditions}
+The initial condition is a constant elevation of 1 m and no velocity. The value of tracer in \telemac{2D} are set to 0 at the initial time. For thermal growth, the initial concentration of frazil is nil, and for melting, it is set to 0.001.
 
 \subsection{Atmospheric drivers}
 
@@ -67,10 +75,198 @@ The time step is set to $0.1$ s and the duration is set to 600 s for the thermal
 
 \section{Results}
 
+The result of the monoclass test is presented in Figure \ref{fig:monoclass_TCf}.
 
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/monoclass_TCf.png}
+    \end{center}
+    \caption{Temperature and frazil concentration for monoclass run}
+    \label{fig:monoclass_TCf}
+\end{figure}
+
+Figure \ref{fig:multiclass_TCf} shows the results for the multiclass thermal growth with default parameters.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/multiclass_TCf.png}
+    \end{center}
+    \caption{Temperature and frazil concentration for multiclass run}
+    \label{fig:multiclass_TCf}
+\end{figure}
+
+Figure \ref{fig:multiclass_TCf_melt} shows the results for the multiclass melting case.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/multiclass_TCf_melt.png}
+    \end{center}
+    \caption{Temperature and frazil concentration for multiclass run in case of melting}
+    \label{fig:multiclass_TCf_melt}
+\end{figure}
+
+Figure \ref{fig:seed_fra} and \ref{fig:seed_temp} show the influence of the chosen seeding model in the frazil concentration and temperature values.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/seed_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run depending on the seeding model chosen}
+    \label{fig:seed_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/seed_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the seeding model chosen}
+    \label{fig:seed_temp}
+\end{figure}
+
+Figure \ref{fig:seeding_rate_fra} and \ref{fig:seeding_rate_temp} show the influence of the chosen seeding rate in the frazil concentration and temperature values.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/seeding_rate_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run depending on the seeding rate}
+    \label{fig:seeding_rate_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/seeding_rate_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the seeding rate}
+    \label{fig:seeding_rate_temp}
+\end{figure}
+
+Figure \ref{fig:min_part_fra} and \ref{fig:min_part_temp} show the influence of the minimum particle value given for the seeding on the frazil concentration and temperature in the multiclass model.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/min_part_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run depending on the minimal particle given for seeding}
+    \label{fig:min_part_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/min_part_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the minimal particle given for seeding}
+    \label{fig:min_part_temp}
+\end{figure}
+
+Figure \ref{fig:floc_model_fra}, \ref{fig:floc_model_temp} and \ref{fig:multiclass_TCf_nofloc} show the influence of the activation of the floculation model in the temperature and frazil concentration values for the multiclass model.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/floc_model_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run whether the floculation model is activated or not}
+    \label{fig:floc_model_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/floc_model_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run whether the floculation model is activated or not}
+    \label{fig:floc_model_temp}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/multiclass_TCf_nofloc.png}
+    \end{center}
+    \caption{Temperature and frazil concentration for multiclass run without floculation}
+    \label{fig:multiclass_TCf_nofloc}
+\end{figure}
+
+Figure \ref{fig:floc_alpha_fra} and \ref{fig:floc_alpha_temp} show the sensitivity of the model to the variation of the afloc parameter in the floculation model.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/floc_alpha_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run depending on the chosen afloc parameter}
+    \label{fig:floc_alpha_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/floc_alpha_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the chosen afloc parameter}
+    \label{fig:floc_alpha_temp}
+\end{figure}
+
+Figure \ref{fig:nmax_fra} and \ref{fig:nmax_temp} show the sensitivity of the model to the variation of the nmax parameter in the nucleation model.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/nmax_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run depending on the chosen nmax parameter}
+    \label{fig:nmax_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/nmax_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the chosen nmax parameter}
+    \label{fig:nmax_temp}
+\end{figure}
+
+Figure \ref{fig:nuc_model_fra}, \ref{fig:nuc_model_temp} and \ref{fig:multiclass_TCf_nonuc} show the influence of the activation of the nucleation model in the temperature and frazil concentration values for the multiclass model.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/nuc_model_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass run whether the secondary nucleation model is activated or not}
+    \label{fig:nuc_model_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/nuc_model_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run whether the secondary nucleation model is activated or not}
+    \label{fig:nuc_model_temp}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/multiclass_TCf_nonuc.png}
+    \end{center}
+    \caption{Temperature and frazil concentration for multiclass run without secondary nucleation}
+    \label{fig:multiclass_TCf_nonuc}
+\end{figure}
+
+Figure \ref{fig:buo_fra} and \ref{fig:buo_temp} show the influence of the buoyancy velocity model chosen in the concentration and temperature values.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/buo_fra.png}
+    \end{center}
+    \caption{Frazil concentration for multiclass depending on the buoyancy model chosen}
+    \label{fig:buo_fra}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/buo_temp.png}
+    \end{center}
+    \caption{Temperature for multiclass run depending on the buoyancy model chosen}
+    \label{fig:buo_temp}
+\end{figure}
 
 \section{Conclusions}
 
-
+The model is able to reproduce the super cooling and formation of frazil with several classes. A small analysis shows that the equilibrium between the secondary nucleation parameter and the floculation model parameter must be found in order to have a good repartition of the frazil classes in the total concentration.
 
 \renewcommand{\labelitemi}{\textbullet}

@@ -281,7 +281,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [min100,min200,res,min500,min1000],
-            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            legend_labels=['Min 100','Min 200','Min 300','Min 500','Min 1000'],
             points=[[0., 0.]],
             fig_name='img/min_part_fra')
 
