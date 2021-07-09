@@ -1,0 +1,76 @@
+\renewcommand{\labelitemi}{$\triangleright$}
+
+\chapter{Frazil formation in a reservoir}
+%
+% - Purpose & Problem description:
+%     These first two parts give reader short details about the test case,
+%     the physical phenomena involved and specify how the numerical solution will be validated
+%
+\section{Purpose}
+This test case demonstrates that \khione is capable of correctly reproduce
+supercooling and frazil ice growth in a reservoir and with sereval classes of frazil particles.
+
+\section{Description}
+
+\subsection{Geometry, mesh and bathymetry}
+
+
+
+\subsection{Initial conditions}
+
+\subsection{Boundary conditions}
+
+\subsection{Atmospheric drivers}
+
+For this test case, linear heat exchanges are used i.e. within the \khione steering file:
+\begin{itemize}
+	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 0}
+\end{itemize}
+
+With this model, the net heat flux received by water trought the water/air interface is expressed as:
+\begin{equation}
+\phi^* = \phi_R + \alpha + \beta (T_{air} - T_{water})
+\end{equation}
+where $\phi_R$ the net solar radiation flux, which depends on the solar constant $I_{so}$ and the latitude but
+also atmospheric properties like the nebulosity and the visibility. $\alpha$ and $\beta$ are two coefficient that
+are set to $50W.m^{-2}$ and $20W.m^{-2}.K^{-1}$ by default. $I_{so}$, $\alpha$ and $\beta$ are adjusted within
+the \khione steering file:
+\begin{itemize}
+	\item\textit{SOLAR CONSTANT = 0.}
+	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -1400.}
+	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.}
+\end{itemize}
+
+\subsection{Physical parameters}
+
+Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
+the expression of the frazil thermal growth source term i.e. $S_{GM}$:
+\begin{equation}
+S_{GM} = \dfrac{q a_0 N}{\rho_i L_i}
+\end{equation}
+where $a_0$ is the surface area of frazil particles normal to the a-axis, $N$ is the number of frazil crystals
+per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
+defined by:
+\begin{equation}
+q = \dfrac{K_w N_u}{e} (T_f-T)
+\end{equation}
+with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $K_w$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r e$ with $r$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N=C/V_0$ with $V_0=\pi e r^2$ and $C$ the volume fraction of frazil ice.
+In this test case, $N_u$, $r$, $R$ are defined as:
+\begin{itemize}
+	\item\textit{NUSSELT NUMBER = 4.}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 1.0E-4}
+	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO  = 10.}
+\end{itemize}
+
+\subsection{Numerical parameters}
+The time step is set to $0.1$ s and the duration is set to 600 s for the thermal growth cases and 1800 s for melting tests.
+
+\section{Results}
+
+
+
+\section{Conclusions}
+
+
+
+\renewcommand{\labelitemi}{\textbullet}
