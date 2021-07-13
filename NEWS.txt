@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+PYTHON: tel2tom deals with exclusion of contour in the construction of interpolation. new tests cases added to test it in case littoral.
+
 PYTHON: bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
 
 TOMAWAC: Type INTEGER for variable HDC could not stock number of hour in a date. It has been changed to KIND=K8.
