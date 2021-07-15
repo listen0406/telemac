@@ -242,7 +242,7 @@ class EnKF:
         if "forecast output frequency" in sd:
             self.out_freq_fct = sd["forecast output frequency"]
         else:
-            self.out_freq_fct = None
+            self.out_freq_fct = self.out_freq_ana
 
         if "analysis anomalies update method" in sd:
             self.upd_ana = sd["analysis anomalies update method"]
@@ -372,8 +372,10 @@ class EnKF:
                     'restart dir': inpdir,
                     'results dir': resdir,
                     'run length': assim_win.ana_run_length,
-                    'slf freq': self.out_freq_ana,
                     'slf timelist': [assim_win.analysis_length]}
+
+        if self.out_freq_ana:	
+            settings['slf freq'] = self.out_freq_ana,
 
         if self.ensemble_analysis:
             settings['single restart'] = single_restart
@@ -400,8 +402,10 @@ class EnKF:
         settings = {'restart time': assim_win.end_ana_time,
                     'restart dir': inpdir,
                     'results dir': resdir,
-                    'run length': assim_win.forecast_length,
-                    'slf freq': self.out_freq_fct}
+                    'run length': assim_win.forecast_length}
+
+        if self.out_freq_fct:
+            settings'[slf freq'] = self.out_freq_fct
 
         if self.ensemble_analysis:
             settings['single restart'] = single_restart
