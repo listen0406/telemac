@@ -902,7 +902,7 @@ class EnsObs(EnsDict):
         flat = np.concatenate(to_flatten, axis = axis)
         return flat
 
-    def export(self,filename):
+    def export(self,filename,epsg=27563):
         """
         Exports some information from an EnsObs dict to a geojson or a shapefile
         @param filename (str) output file
@@ -926,7 +926,7 @@ class EnsObs(EnsDict):
                     has_refdate = False
                    
             crs = {"type": "name",
-                   "properties": {"name": "urn:ogc:def:crs:EPSG::27563"}}
+                   "properties": {"name": "urn:ogc:def:crs:EPSG::{}".format(epsg)}}
             
             Featlist = []           
             for v in self.vars:
