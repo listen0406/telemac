@@ -689,21 +689,23 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                     out_vars[var] = (unit, in_res)
 
         # Times dont matter here
-        out_times = []
+        out_times = {}
         for record, time in enumerate(in_res0.times):
-            out_times.append((time, record, None))
+            out_times[time] = (record, None)
 
     elif kind == 'time':
         # Initialise with variables from in_res0
-        out_times = []
+        out_times = {}
         for record, time in enumerate(in_res0.times):
-            out_times.append((time, record, in_res0))
+            out_times[time] = (record, in_res0)
 
         # Identify new variable and in which file they are
         for in_res in in_ress.values():
             for record, time in enumerate(in_res.times):
-                out_times.append((time, record, in_res))
-        # TODO: sort times
+                if time not in out_times:
+                    out_times[time] = (record, in_res)
+                else:
+                    print("Skipping duplicate time {} from file {}".format(time,in_res.file_name))
 
         # Var dont matter here
         out_vars = OrderedDict()
@@ -714,19 +716,22 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             "Unknown option for kind: {} should be within {}"
             .format(kind, MERGE_KINDS))
 
-    for time, _, _ in out_times:
+    for time in sorted(out_times.keys()):
         out_res.add_time_step(time)
     for var, (unit, _) in out_vars.items():
         out_res.add_variable(var, unit)
 
-    for record, (time, record, time_res) in enumerate(out_times):
+    record = -1
+    for time in sorted(out_times.keys()):
+        record = record + 1
+        (in_record, time_res) = out_times[time]
         if kind == 'time':
             in_res = time_res
         for var, (unit, var_res) in out_vars.items():
             if kind == 'var':
                 in_res = var_res
 
-            value = in_res.get_data_value(var, record)
+            value = in_res.get_data_value(var, in_record)
             out_res.add_data_value(var, record, value)
 
     out_res.write()
