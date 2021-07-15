@@ -257,7 +257,8 @@
                 ELSE
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
-                IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
+!AP                IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
+                IF(S1.GE.(RD2+H2).AND.S2.LT.(RD2+H2)) THEN
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
      &              /(1.D0+CE1+L))
                 ELSE
