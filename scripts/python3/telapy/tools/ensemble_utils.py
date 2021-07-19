@@ -779,7 +779,10 @@ class EnsObs(EnsDict):
                                 self[v][t][f]=np.hstack((self[v][t][f],dict[v][td][f]))
                             else:
                                 if f not in self[v][t]:
-                                    self[v][t][f]=[None for i in range(oldlen)]
+                                    if f != 'mod bias':
+                                        self[v][t][f]=[None for i in range(oldlen)]
+                                    else:
+                                        self[v][t][f]=[0.0 for i in range(oldlen)]
                                 if isinstance(self[v][t][f],np.ndarray):
                                     self[v][t][f]=np.hstack((self[v][t][f],
                                                              np.array(dict[v][td][f],
@@ -796,7 +799,10 @@ class EnsObs(EnsDict):
                                         self[v][t][f]=np.hstack((self[v][t][f],
                                                                  np.full(newlen,0.0,dtype=np.float64)))
                                 else:
-                                    self[v][t][f]+=[None for i in range(newlen)]
+                                    if f != 'mod bias':
+                                        self[v][t][f]+=[None for i in range(newlen)]
+                                    else:
+                                        self[v][t][f]+=[0.0 for i in range(newlen)]
                     else:
                         self[v][t] = dict[v][td]
             else:
