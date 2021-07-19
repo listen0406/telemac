@@ -1369,7 +1369,10 @@ class Telemac2DStudy(object):
                     # Interpolate in situ observations
                     if ins_id:
                         ins_pos = [points[i] for i in ins_id]
-                        ins_bias = np.array([slot[var]['mod bias'][i] if 'mod bias' in slot[var]
+                        ins_bias = np.array([inobs[var][t]['mod bias'][i]
+                                             if ('mod bias' in inobs[var][t] and
+                                                 inobs[var][t]['mod bias'][i] is not None and
+                                                 not np.isnan(inobs[var][t]['mod bias'][i]))
                                              else 0.0 for i in ins_id],
                                             dtype=np.float64)
                         self.Hx_inst[curr_time][var][ins_id] = \
