@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+TOMAWAC: changing lecdon_tomawac to have more than 72 characters to define variables of output (250). 
+
 PYTHON: tel2tom deals with exclusion of contour in the construction of interpolation. new tests cases added to test it in case littoral.
 
 PYTHON: bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
