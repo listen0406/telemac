@@ -375,7 +375,7 @@ class EnKF:
                     'slf timelist': [assim_win.analysis_length]}
 
         if self.out_freq_ana:	
-            settings['slf freq'] = self.out_freq_ana,
+            settings['slf freq'] = self.out_freq_ana
 
         if self.ensemble_analysis:
             settings['single restart'] = single_restart
