@@ -1,7 +1,8 @@
 Trunk
 ===========================
+GAIA: fix bug in active layer concentration for mud.
 
-TOMAWAC: changing lecdon_tomawac to have more than 72 characters to define variables of output (250). 
+TOMAWAC: changing lecdon_tomawac to have more than 72 characters to define variables of output (250).
 
 PYTHON: tel2tom deals with exclusion of contour in the construction of interpolation. new tests cases added to test it in case littoral.
 
