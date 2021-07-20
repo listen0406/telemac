@@ -959,8 +959,15 @@ class EnsObs(EnsDict):
                             if field != 'pos' and field != 'loc':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
-                                        if not np.isnan(self[v][t][field][i]):
-                                            properties[field] = self[v][t][field][i]
+                                        if isinstance(self[v][t][field],np.ndarray) and \
+                                                      self[v][t][field].ndim == 2:
+                                            for j in range(self[v][t][field].shape[0]):
+                                                if not np.isnan(self[v][t][field][j,i]):
+                                                    properties[field+'_'+str(j).zfill(5)] = \
+                                                    self[v][t][field][j,i]
+                                        else:
+                                            if not np.isnan(self[v][t][field][i]):
+                                                properties[field] = self[v][t][field][i]
                                     else:
                                         properties[field] = self[v][t][field][i]
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
