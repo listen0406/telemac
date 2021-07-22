@@ -41,7 +41,7 @@
 !
       USE INTERFACE_GAIA, EX_BEDLOAD_SOLVS_VF => BEDLOAD_SOLVS_VF_GAIA
       USE BIEF
-      USE DECLARATIONS_GAIA, ONLY : HN,HMIN_BEDLOAD,DVF
+      USE DECLARATIONS_GAIA, ONLY : HN,HMIN_BEDLOAD,DVF,U2D,V2D,GRAV
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -62,7 +62,8 @@
 !
       INTEGER          :: ISEGIN,K,N,IEL,IEL1,IEL2,IELEM,NELEM,ERR
       DOUBLE PRECISION :: QSMOY1,QSMOY2,QSP,VNOIN1,VNOIN2,RNORM,XN,YN
-      DOUBLE PRECISION :: EVCL_MDIR,PROD_SCAL
+      DOUBLE PRECISION :: EVCL_MDIR,PROD_SCAL,HL,HR,UL,VL,UR,VR,U0
+      DOUBLE PRECISION :: HIN,UIN,VIN,FR
       LOGICAL, ALLOCATABLE :: YESNO(:)
 !
       NELEM = MESH%NELEM
@@ -109,27 +110,80 @@
 !
             QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
 !
-!           4 - UPWIND SCHEME OR CENTRED SCHEME
+!           4 - UPWIND SCHEME (TUC2020 REVILLON ET AL.)
+!               OR CENTRED SCHEME (GAIA)
 !
-            IF(QSP.GT.0.D0) THEN
-!             NODE WITH A "PROBLEM": UPWIND
-              IF(BREACH%I(IEL1).EQ.1) THEN
-                QSMOY1 = QSX%R(IEL1)
-                QSMOY2 = QSY%R(IEL1)
+            IF(DVF.EQ.1.D0) THEN
+!
+!             SAVE RIGHT AND LEFT STATES
+!
+              HL = HN%R(IEL1)
+              HR = HN%R(IEL2)
+              UL = U2D%R(IEL1)
+              VL = V2D%R(IEL1)
+              UR = U2D%R(IEL2)
+              VR = V2D%R(IEL2)
+!
+!             ROTATION
+!
+              U0 = UL
+              UL = VNOIN1*U0+VNOIN2*VL
+              VL =-VNOIN2*U0+VNOIN1*VL
+!
+              U0 = UR
+              UR = VNOIN1*U0+VNOIN2*VR
+              VR =-VNOIN2*U0+VNOIN1*VR
+!
+!             COMPUTES FROUDE AT THE INTERFACE USING ROE AVERAGES
+!
+              HIN = SQRT(HL*HR)
+              UIN  = (SQRT(HL)*UL +SQRT(HR)*UR)/(SQRT(HL)+SQRT(HR))
+              VIN  = (SQRT(HL)*VL +SQRT(HR)*VR)/(SQRT(HL)+SQRT(HR))
+              FR = SQRT(UIN*UIN + VIN*VIN)/SQRT(GRAV*HIN)
+!
+!             UPWINDING
+!
+              IF (FR.GT.1.D0) THEN
+                IF(QSP.GT.0.D0)THEN
+                  QSMOY1 = QSX%R(IEL2)
+                  QSMOY2 = QSY%R(IEL2)
+                ELSE
+                  QSMOY1 = QSX%R(IEL1)
+                  QSMOY2 = QSY%R(IEL1)
+                ENDIF
               ELSE
-!             UPWIND OR CENTRED ACCORDING TO DVF
-                QSMOY1 = DVF*QSX%R(IEL1) + (1.D0-DVF)*QSX%R(IEL2)
-                QSMOY2 = DVF*QSY%R(IEL1) + (1.D0-DVF)*QSY%R(IEL2)
+                IF(QSP.GT.0.D0)THEN
+                  QSMOY1 = QSX%R(IEL1)
+                  QSMOY2 = QSY%R(IEL1)
+                ELSE
+                  QSMOY1 = QSX%R(IEL2)
+                  QSMOY2 = QSY%R(IEL2)
+                ENDIF
               ENDIF
-            ELSE !QSP.LE.0.D0
-!             NODES WITH A "PROBLEM": UPWIND
-              IF(BREACH%I(IEL2).EQ.1) THEN
-                QSMOY1 = QSX%R(IEL2)
-                QSMOY2 = QSY%R(IEL2)
-              ELSE
+!
+            ELSE
+
+              IF(QSP.GT.0.D0) THEN
+!               NODE WITH A "PROBLEM": UPWIND
+                IF(BREACH%I(IEL1).EQ.1) THEN
+                  QSMOY1 = QSX%R(IEL1)
+                  QSMOY2 = QSY%R(IEL1)
+                ELSE
 !               UPWIND OR CENTRED ACCORDING TO DVF
-                QSMOY1 = (1.D0-DVF)*QSX%R(IEL1) + DVF*QSX%R(IEL2)
-                QSMOY2 = (1.D0-DVF)*QSY%R(IEL1) + DVF*QSY%R(IEL2)
+                  QSMOY1 = DVF*QSX%R(IEL1) + (1.D0-DVF)*QSX%R(IEL2)
+                  QSMOY2 = DVF*QSY%R(IEL1) + (1.D0-DVF)*QSY%R(IEL2)
+                ENDIF
+!
+              ELSE !QSP.LE.0.D0
+!               NODES WITH A "PROBLEM": UPWIND
+                IF(BREACH%I(IEL2).EQ.1) THEN
+                  QSMOY1 = QSX%R(IEL2)
+                  QSMOY2 = QSY%R(IEL2)
+                ELSE
+!                 UPWIND OR CENTRED ACCORDING TO DVF
+                  QSMOY1 = (1.D0-DVF)*QSX%R(IEL1) + DVF*QSX%R(IEL2)
+                  QSMOY2 = (1.D0-DVF)*QSY%R(IEL1) + DVF*QSY%R(IEL2)
+                ENDIF
               ENDIF
             ENDIF
             QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
