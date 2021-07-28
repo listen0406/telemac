@@ -54,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_heat_exchange_rain_wind.slf',
-                            eps=[4.E-5, 8.E-3, 8.E-3, 4.E-4, 0.10])
+                            eps=[4.E-5, 8.E-3, 9.E-3, 4.E-4, 0.10])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:T3DRES',
