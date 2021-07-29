@@ -53,7 +53,7 @@ subroutine CRITIQ ( &
 ! !    NOM      !TYPE!MODE!                   ROLE
 ! !_____________!____!____!______________________________________________
 ! ! ZCRIT       ! R  !<-- ! COTE CRITIQUE
-! ! Section           ! I  ! -->! SECTION DU CALCUL DE LA COTE CRITIQUE
+! ! Section     ! I  ! -->! SECTION DU CALCUL DE LA COTE CRITIQUE
 ! ! ZREF        ! R  ! -->! COTE DU FOND
 ! ! Q           ! R  ! -->! DEBIT GLOBAL
 ! ! CF1         ! R  ! -->! COEF. DE FROTTEMENT , LIT MINEUR
