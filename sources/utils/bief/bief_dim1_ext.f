@@ -1,6 +1,6 @@
-!                    ******************************
-                     INTEGER FUNCTION BIEF_DIM1_EXT
-!                    ******************************
+!                   ******************************
+                    INTEGER FUNCTION BIEF_DIM1_EXT
+!                   ******************************
 !
      &(IELM1,IELM2,STO,TYPEXT,MESH)
 !
@@ -87,9 +87,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,100) STO
-        IF(LNG.EQ.2) WRITE(LU,101) STO
-100     FORMAT(1X,'BIEF_DIM1_EXT : STOCKAGE NON PREVU : ',1I6)
+        WRITE(LU,101) STO
 101     FORMAT(1X,'BIEF_DIM1_EXT : UNKNOWN TYPE OF STORAGE: ',1I6)
         CALL PLANTE(1)
         STOP

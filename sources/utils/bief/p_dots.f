@@ -1,6 +1,6 @@
-!                    ********************************
-                     DOUBLE PRECISION FUNCTION P_DOTS
-!                    ********************************
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION P_DOTS
+!                   ********************************
 !
      &( X , Y , MESH )
 !
@@ -48,6 +48,12 @@
 !+        V7P3
 !+      ADD MODASS=3
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MESH           |-->| MESH STRUCTURE
 !| X              |-->| BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
@@ -58,9 +64,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM, P_DSUMERR
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM, P_DSUMERR
       IMPLICIT NONE
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -71,11 +75,6 @@
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       INTEGER NPX,IBL,TYPX
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM, P_DSUMERR
-!      EXTERNAL         P_DSUM, P_DSUMERR
-!##< JR @ RWTH
       DOUBLE PRECISION PAIR(2),P_ERR
 !
 !-----------------------------------------------------------------------
@@ -133,13 +132,9 @@
         NPX = X%DIM1
 !
         IF(Y%DIM1.NE.NPX) THEN
-          IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-          IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-          IF (LNG.EQ.1) WRITE(LU,52) X%DIM1,Y%DIM1
-          IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-          IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-          IF (LNG.EQ.2) WRITE(LU,62) X%DIM1,Y%DIM1
-52        FORMAT(1X,'TAILLES DIFFERENTES : ',1I6,' ET ',1I6)
+          WRITE(LU,60) X%NAME,X%TYPE
+          WRITE(LU,61) Y%NAME,Y%TYPE
+          WRITE(LU,62) X%DIM1,Y%DIM1
 62        FORMAT(1X,'DIFFERENT SIZES: ',1I6,' AND ',1I6)
           CALL PLANTE(1)
           STOP
@@ -168,15 +163,9 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-        IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-        IF (LNG.EQ.1) WRITE(LU,53)
-        IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-        IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-        IF (LNG.EQ.2) WRITE(LU,63)
-50      FORMAT(1X,'P_DOTS (BIEF) : NOM DE X : ',A6,'  TYPE : ',1I6)
-51      FORMAT(1X,'                NOM DE Y : ',A6,'  TYPE : ',1I6)
-53      FORMAT(1X,'                CAS NON PREVU')
+        WRITE(LU,60) X%NAME,X%TYPE
+        WRITE(LU,61) Y%NAME,Y%TYPE
+        WRITE(LU,63)
 60      FORMAT(1X,'P_DOTS (BIEF) : NAME OF X : ',A6,'  TYPE : ',1I6)
 61      FORMAT(1X,'                NAME OF Y : ',A6,'  TYPE : ',1I6)
 63      FORMAT(1X,'                NOT IMPLEMENTED')
@@ -190,7 +179,7 @@
 ! FINAL SUM ON ALL THE SUB-DOMAINS
 !
       IF (MODASS .EQ. 1) THEN
-        IF(NCSIZE.GT.1) P_DOTS = P_DSUM(P_DOTS)
+        IF(NCSIZE.GT.1) P_DOTS = P_SUM(P_DOTS)
       ELSEIF (MODASS .EQ. 3) THEN
         IF(NCSIZE.GT.1) P_DOTS = P_DSUMERR(PAIR)
       ENDIF

@@ -1,6 +1,6 @@
-!                    **********************************
-                     SUBROUTINE READ_SECTIONS_TELEMAC2D
-!                    **********************************
+!                   **********************************
+                    SUBROUTINE READ_SECTIONS_TELEMAC2D
+!                   **********************************
 !
 !
 !***********************************************************************
@@ -51,7 +51,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER :: NSEC, IHOWSEC, I, N, ERR, INP
+      INTEGER :: NSEC, IHOWSEC, I, N, ERR, INP, TMP(2)
       DOUBLE PRECISION :: XA, YA, DISTB, DISTE, DMINB, DMINE
 !
 !-----------------------------------------------------------------------
@@ -94,12 +94,9 @@
       CASE (0) ! SECTION TERMINAL POINTS PROVIDED BY COORDINATES
         DO N=1,NSEC
           READ (INP,*) CHAIN(N)%DESCR
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
           READ (INP,*)
      &         ( CHAIN(N)%XYBEG(I), I=1, SIZE(CHAIN(N)%XYBEG,1) ),
      &         ( CHAIN(N)%XYEND(I), I=1, SIZE(CHAIN(N)%XYEND,1) )
-!          READ (INP,*) CHAIN(N)%XYBEG(:), CHAIN(N)%XYEND(:)
-!< JR @ RWTH!! COMPAD-DCO  BEGIN  JR2016
           CHAIN(N)%NPAIR(:)=0
           CHAIN(N)%NSEG=-1
           NULLIFY(CHAIN(N)%LISTE)
@@ -145,7 +142,8 @@
               STOP
             ENDIF
             DO I=1,CHAIN(N)%NSEG
-              READ(INP,*) CHAIN(N)%LISTE(I,:)
+              READ(INP,*) TMP
+              CHAIN(N)%LISTE(I,:) = TMP
               CHAIN(N)%NPAIR=-1 ! HM...
               CHAIN(N)%XYBEG=0.0D0
               CHAIN(N)%XYEND=0.0D0

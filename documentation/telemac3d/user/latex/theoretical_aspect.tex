@@ -150,7 +150,7 @@ Lastly, the computation of the $U$ and $V$ velocities is simply achieved
 through a combination of the equations linking the velocities. Finally, the
 vertical velocity $W$ is computed from the continuity equation.
 
-\subsection{Non-hydrostatic navier-stokes equations}
+\subsection{Non-hydrostatic Navier-Stokes equations}
 
 The following system (with an equation for $W$ which is similar to those
 for $U$ and $V$ is then to be solved:
@@ -203,7 +203,7 @@ being taken into account in the computation.
 The \textbf{first law} is written as:
 
 \begin{align}
-\rho =\rho _{ref} \left[1-\left(T\left(T-T_{ref} \right)^{2} -750S\right)10^{-6} \right]
+\rho =\rho _{ref} \left[1-\left(7\left(T-T_{ref} \right)^{2} -750S\right)10^{-6} \right]
 \end{align}
 With $T_{ref} $ as a reference temperature of 4${}^\circ$C and $\rho _{ref} $
 as a reference density at that temperature when the salinity $S$ is
@@ -347,14 +347,15 @@ numberings a detailed account of which is given below.
 \label{sec:2dmesh}
 
 The two-dimensional mesh, which is made of triangles, can be prepared using a
-mesh generator software compatible with the TELEMAC system (MATISSE,
-Blue Kenue, Janet\dots).
+mesh generator software compatible with the TELEMAC system (SALOME-HYDRO,
+Janet, Blue Kenue, MATISSE\dots).
 
 Using a mesh generator that does not belong to the TELEMAC chain involves
 converting the resulting file, through the \stbtel interface for instance, to
-the serafin format, which can be read by TELEMAC as well as by the RUBENS, Blue
-Kenue or FUDAA-PREPRO post-processors. In addition, \stbtel checks such
-things as the proper orientation of the local numbering of the mesh elements.
+the SERAFIN format, which can be read by \tel as well as by ParaView,
+FUDAA-PREPRO, Tecplot 360, Blue Kenue, RUBENS post-processors.
+In addition, \stbtel checks such things as the proper orientation of the local
+numbering of the mesh elements.
 
 The two-dimensional mesh (included in the \telkey{GEOMETRY FILE}) consists of
 \telfile{NELEM2} elements and \telfile{NPOIN2} vertices of elements which are

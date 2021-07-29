@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE SOURCE
-!                    *****************
+!                   *****************
+                    SUBROUTINE SOURCE
+!                   *****************
 !
      & (S0U,S0V,S0W,S1U,S1V,S1W,
      &  UN3,VN3,WSN3,WN3,
@@ -107,6 +107,12 @@
         S0W%TYPR='0'
         S1W%TYPR='0'
       ENDIF
+
+      CALL USER_SOURCE
+     & (S0U,S0V,S0W,S1U,S1V,S1W,
+     &  UN3,VN3,WSN3,WN3,
+     &  VOLU,VOLUN,T3,NPOIN3,NTRAC,LT,AT,DT,PRIVE,NONHYD,
+     &  NPOIN2,NSCE,ISCE,KSCE,QSCE,USCE,VSCE,MAXSCE)
 !
 !-----------------------------------------------------------------------
 !

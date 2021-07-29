@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -36,7 +36,7 @@ Subroutine Diffu_tracer( &
 !*****************************************************************************
 ! PROGICIEL : TRACER         Ch. BERTIER - M. LUCK
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !*****************************************************************************
 !=========================================================================
 !
@@ -78,7 +78,7 @@ Subroutine Diffu_tracer( &
    integer     , intent(in)                  :: type_cl_amont
    integer     , intent(in)                  :: type_cl_aval
    ! Variables de sortie
-   real(DOUBLE), dimension(:), intent(  out)	:: Conc
+   real(DOUBLE), dimension(:), intent(  out)  :: Conc
    ! Variables locales
    integer :: i ! Compteur
    real(DOUBLE), dimension(:), allocatable :: AAA, BBB, CCC, DDD ! coefficients de la matrice
@@ -90,7 +90,6 @@ Subroutine Diffu_tracer( &
    ! Traitement des erreurs
    type(ERREUR_T), intent(inout) :: Erreur
    integer :: retour ! Code de retour de la fonction read, allocate
-   character(132) :: arbredappel_old ! Ancien arbre d'appel
 
 
    !=========================================================================

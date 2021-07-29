@@ -6,27 +6,27 @@
 !***                                              ********************************************
 !***                                              ********************************************
      & ( A )
-
+!
       USE m_TypeDefs_Nestor
       USE m_Nestor, ONLY : nActions, nGrainClass
-
-
+!
+!
       IMPLICIT NONE
-
+!
       !INTEGER,        INTENT(IN) :: m   ! index to define element of array A
       TYPE(t_Action), INTENT(IN) :: A
-
-
-
+!
+!
+!
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
-
+!
       INTEGER :: i
-
+!
 !
 !663   FORMAT(' ?>',2(/,' ?>'))            ! 3 lines like "?>         "
 !      dbug WRITE(6,*)'?>-------  SR WriteDigAction ---------------'
-
+!
 !       801   FORMAT(A2, 2("|",I6), "|", A40, "|",I5)
 !       802   FORMAT(A2, 2("|",I6), "|", A40, "|",I5)
 !       803   FORMAT(A2, 2("|",I6), "|", A40, "|",A32)
@@ -46,8 +46,8 @@
 !             WRITE(6 ,803)" s", 21, 1, "ReferezLevel ",   A%ReferenceLevel
 !               :
 !             stop
-
-
+!
+!
       WRITE(6,*)'?> ============================================='
       WRITE(6,*)'?> A(i)%ActionType      =',A%ActionType
       WRITE(6,*)'?> ============================================='
@@ -118,11 +118,11 @@
       !WRITE(6,*)'?> A(i)%     =',A%
       !WRITE(6,*)'?> ============================================='
  !      dbug WRITE(6,*)'?>-------  SR WriteDigAction End -----------'
-
+!
        RETURN
 !***                                              ********************************************
 !***                                              ********************************************
-#endif /* NESTOR_INTERFACES                         !***************************************** */
+#endif
       END SUBROUTINE WriteDigAction              !********************************************
 !**                                               ********************************************
 !**                                               ********************************************

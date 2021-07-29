@@ -1,59 +1,51 @@
-!                       *****************
-                        SUBROUTINE CORFON
-!                       *****************
+!                   *****************
+                    SUBROUTINE CORFON
+!                   *****************
+!
 !
 !***********************************************************************
-! PROGICIEL : TELEMAC-2D 5.0          01/03/90    J-M HERVOUET
+! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!  USER SUBROUTINE CORFON
+!brief    MODIFIES THE BOTTOM TOPOGRAPHY.
 !
-!  FUNCTION  : MODIFICATION OF THE BOTTOM TOPOGRAPHY
+!history  J-M HERVOUET (LNHE)
+!+        01/03/1990
+!+        V5P2
+!+
 !
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        13/07/2010
+!+        V6P0
+!+   Translation of French comments within the FORTRAN sources into
+!+   English comments
 !
-!-----------------------------------------------------------------------
-!  ARGUMENTS USED IN THE EXAMPLE
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|_______________________________________________
-! |      ZF        |<-->| FOND A MODIFIER.
-! |      X,Y,(Z)   | -->| COORDONNEES DU MAILLAGE (Z N'EST PAS EMPLOYE).
-! |      A         |<-- | MATRICE
-! |      T1,2      | -->| TABLEAUX DE TRAVAIL (DIMENSION NPOIN)
-! |      W1        | -->| TABLEAU DE TRAVAIL (DIMENSION 3 * NELEM)
-! |      NPOIN     | -->| NOMBRE DE POINTS DU MAILLAGE.
-! |      PRIVE     | -->| TABLEAU PRIVE POUR L'UTILISATEUR.
-! |      LISFON    | -->| NOMBRE DE LISSAGES DU FOND.
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
+!+        21/08/2010
+!+        V6P0
+!+   Creation of DOXYGEN tags for automated documentation and
+!+   cross-referencing of the FORTRAN sources
 !
-! PROGRAMME APPELANT :
-! PROGRAMMES APPELES : RIEN EN STANDARD
-!
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER I,J
       DOUBLE PRECISION ZM
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
 !     REMARQUE JMH : 5023 POINTS DANS LE FICHIER MAIS NPOIN = 5007 ?????
       DOUBLE PRECISION ZZM(5023)
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
       LOGICAL MAS
       INTEGER ID
 !
 !-----------------------------------------------------------------------
-!
-!  LISSAGES EVENTUELS DU FOND
+!  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
       IF(LISFON.GT.0) THEN
 !
@@ -61,6 +53,18 @@
         CALL FILTER(ZF,MAS,T1,T2,AM1,'MATMAS          ',
      &              1.D0,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL,LISFON)
 !
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -101,4 +105,3 @@
 !
       RETURN
       END
-

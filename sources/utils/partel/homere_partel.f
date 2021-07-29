@@ -1,6 +1,6 @@
-!                    *********************
-                     PROGRAM HOMERE_PARTEL
-!                    *********************
+!                   *********************
+                    PROGRAM HOMERE_PARTEL
+!                   *********************
 !
 !
 !***********************************************************************
@@ -34,6 +34,9 @@
 !+       V7P2
 !+       Modification to add the weir file management
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,18 +46,18 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      CHARACTER(LEN=MAXLENHARD) :: NAMEINP,NAMEGEO
-      CHARACTER(LEN=MAXLENHARD) :: NAMECLI
+      CHARACTER(LEN=PATH_LEN) :: NAMEINP,NAMEGEO
+      CHARACTER(LEN=PATH_LEN) :: NAMECLI
       INTEGER :: NPARTS
       INTEGER :: PMETHOD
-      CHARACTER(LEN=MAXLENHARD) :: NAMESEC
-      CHARACTER(LEN=MAXLENHARD) :: NAMEZFI
-      CHARACTER(LEN=MAXLENHARD) :: NAMESEU
+      CHARACTER(LEN=PATH_LEN) :: NAMESEC
+      CHARACTER(LEN=PATH_LEN) :: NAMEZFI
+      CHARACTER(LEN=PATH_LEN) :: NAMESEU
       CHARACTER(LEN=8) :: GEOFORMAT,INPFORMAT
+      CHARACTER(LEN=3) :: CONCATSTR
 !
       LOGICAL :: RES_ONLY
       LOGICAL :: IS
-      INTEGER I
       INTEGER I_LENCLI, I_LENINP, I_LENGEO
 !
       CHARACTER(LEN=11) :: EXTENS
@@ -113,6 +116,10 @@
         WRITE (LU,*)' FILE DOES NOT EXIST: ',TRIM(NAMEINP)
         CALL PLANTE(1)
         STOP
+      ENDIF
+
+      IF (CODE(1:1).EQ.' ') THEN
+        CODE = NAMEINP(1:3)
       ENDIF
 !
       WRITE(LU,*)
@@ -258,9 +265,31 @@
         WRITE(LU,*) ' INPUT: ', GEOFORMAT
       ENDIF
 !
+!     Concatenate files
+!
+      WRITE(LU,*) '--CONCATENATE FILES <YES-NO>: '
+      READ(LI,*) CONCATSTR
+!
+      IF (CONCATSTR.NE.'YES'.AND.CONCATSTR.NE.'NO') THEN
+        WRITE (LU,*) 'DONT KNOW IF I SHOUD CONCATENATE:'
+     &               //TRIM(CONCATSTR)
+        CALL PLANTE(1)
+        STOP
+      ELSE
+        WRITE(LU,*) 'CONCATENATE: ',TRIM(CONCATSTR)
+        IF(CONCATSTR=='YES')THEN
+          PARTEL_CONCAT=.TRUE.
+        ELSE
+          PARTEL_CONCAT=.FALSE.
+        ENDIF
+      ENDIF
+!
       ! Check if the geometry has already been partitionned
-      INQUIRE(FILE=TRIM(NAMEGEO)//EXTENS(NPARTS-1,0),
-     &        EXIST=RES_ONLY)
+      IF(PARTEL_CONCAT)THEN
+        INQUIRE(FILE=TRIM(NAMEGEO)//'-CONCAT', EXIST=RES_ONLY)
+      ELSE
+        INQUIRE(FILE=TRIM(NAMEGEO)//EXTENS(NPARTS-1,0), EXIST=RES_ONLY)
+      ENDIF
       IF(NAMEGEO.EQ.NAMEINP) RES_ONLY = .FALSE.
 
 !
@@ -268,12 +297,12 @@
 !
       I_LENINP = LEN(TRIM(NAMEINP))
 !
-      IF (I_LENINP > MAXLENSOFT) THEN
+      IF (I_LENINP > PATH_LEN) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE INPUT FILE:'
         WRITE(LU,*) NAMEINP
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
+        WRITE(LU,*) 'IS LONGER THAN ',PATH_LEN,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)
@@ -284,12 +313,12 @@
 !
       I_LENCLI = LEN(TRIM(NAMECLI))
 !
-      IF (I_LENCLI > MAXLENSOFT) THEN
+      IF (I_LENCLI > PATH_LEN) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE BOUNDARY CONDITIONS FILE:'
         WRITE(LU,*) NAMECLI
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
+        WRITE(LU,*) 'IS LONGER THAN ',PATH_LEN,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)
@@ -300,12 +329,12 @@
 !
       I_LENGEO = LEN(TRIM(NAMEGEO))
 !
-      IF (I_LENGEO > MAXLENSOFT) THEN
+      IF (I_LENGEO > PATH_LEN) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE GEOMETRY FILE:'
         WRITE(LU,*) NAMEGEO
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
+        WRITE(LU,*) 'IS LONGER THAN ',PATH_LEN,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)

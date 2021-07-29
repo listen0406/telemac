@@ -351,7 +351,7 @@ It is well known that it is not necessary to assemble a finite element matrix
 to multiply it by a vector. On a mesh of NELEM elements, a matrix M is written
 as a function of the elementary matrices $M_{e}$ on each of the elements according
 to the following:
-\[M=\prod _{e=1}^{NELEM}P_{e} M_{e} P_{e}^{t}  \]
+\[M=\sum _{e=1}^{NELEM}P_{e} M_{e} P_{e}^{t}  \]
 where $P_{e}$ is a transfer matrix between the element and the general mesh.
 $P_{e}$ is constructed using the connectivity table. For example, for a
 triangle P1 with element number IELEM and vertices with general numbers NG1,
@@ -386,7 +386,7 @@ $P_{IELEME}=\left(
 $
 
 
-If X is a vector, the product M.X becomes:$MX=\prod _{e=1}^{NELEM}(P_{e} M_{e}
+If X is a vector, the product M.X becomes:$MX=\sum _{e=1}^{NELEM}(P_{e} M_{e}
 P_{e}^{t} )X $
 
 which is the same as multiplying $M_{e}$ by the components of X associated with the
@@ -401,8 +401,8 @@ the diagonal terms as shown below.
 
 Let $D_{e}$ and $E_{e}$ the diagonal and off-diagonal parts of $M_{e}$ ($M_{e}
 = D_{e} + E_{e}$), then:
-\[MX=\prod _{e=1}^{NELEM}(P_{e} D_{e} P_{e}^{t} )X+\prod _{e=1}^{NELEM}(P_{e}
-E_{e} P_{e}^{t} )X  =DX+\prod _{e=1}^{NELEM}(P_{e} E_{e} P_{e}^{t} )X \]
+\[MX=\sum _{e=1}^{NELEM}(P_{e} D_{e} P_{e}^{t} )X+\sum _{e=1}^{NELEM}(P_{e}
+E_{e} P_{e}^{t} )X  =DX+\sum _{e=1}^{NELEM}(P_{e} E_{e} P_{e}^{t} )X \]
 
 where D is the diagonal of M, obtained by assembling the diagonals De.
 
@@ -871,7 +871,7 @@ M(i,j) & = &\int _{T1}f(\Psi _{j}^{T1} ,\varphi _{i}^{T1} ,F,...)d\Omega & + & \
 \end{array}
 \]
 
-Unlike the situation encountered in b), the restrictions of the functions ? to
+Unlike the situation encountered in b), the restrictions of the functions $\varphi$ to
 the sub-triangles no longer correspond to the base functions P1 on these
 sub-triangles. In fact, what we have is:
 
@@ -2244,7 +2244,7 @@ When $M$ is symmetrical, it is preferable to choose an $LU$ breakdown in which
 $L$ and $U$ are each transposed from the other. In the case of $LU = L^{t}L$
 iterative methods such as that of the conjugate gradient (see
 Solvers may be adapted to produce only one inversion by
-$(L^{t}L)^{-1}$ . See \citet{Hervouet1911} on this subject.
+$(L^{t}L)^{-1}$ . See \citet{Hervouet1991} on this subject.
 
 \subsection{CROUT preconditioning}
 

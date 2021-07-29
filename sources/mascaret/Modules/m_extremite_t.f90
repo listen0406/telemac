@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_EXTREMITE_T
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
@@ -99,22 +99,22 @@ contains
       MessageErreur         = ""
 
 
-       if ( NomVar == 'Model.Boundary.Name') then
+       if ( index(NomVar, 'Model.Boundary.Name') > 0) then
           TypeVar = 'STRING'
           dimVar                = 0
-       else if ( NomVar == 'Model.Boundary.Slope') then
+       else if ( index(NomVar, 'Model.Boundary.Slope') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
-       else if ( NomVar == 'Model.Boundary.GraphNum') then
+       else if ( index(NomVar, 'Model.Boundary.GraphNum') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Boundary.Type') then
+       else if ( index(NomVar, 'Model.Boundary.Type') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Boundary.PtZ') then
+       else if ( index(NomVar, 'Model.Boundary.PtZ') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 1
-       else if ( NomVar == 'Model.Boundary.PtQ') then
+       else if ( index(NomVar, 'Model.Boundary.PtQ') > 0) then
           TypeVar = 'TABDOUBLE'
           dimVar                = 1
       else
@@ -130,7 +130,7 @@ contains
     end function GET_TYPE_VAR_EXTREMITE
 
 ! .................................................................................................................................
-! Permet d'acceder a la taille des valeurs des differents champs du type 
+! Permet d'acceder a la taille des valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -150,23 +150,23 @@ contains
       taille3                = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.Name') then
+      if ( index(NomVar, 'Model.Boundary.Name') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Boundary.Slope') then
+      else if ( index(NomVar, 'Model.Boundary.Slope') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Boundary.GraphNum') then
+      else if ( index(NomVar, 'Model.Boundary.GraphNum') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Boundary.Type') then
+      else if ( index(NomVar, 'Model.Boundary.Type') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Boundary.PtZ') then
+      else if ( index(NomVar, 'Model.Boundary.PtZ') > 0) then
          if (ASSOCIATED(Instance%PtZ)) then
             taille1 = size(Instance%PtZ)
          else
@@ -174,7 +174,7 @@ contains
          endif
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Boundary.PtQ') then
+      else if (index(NomVar, 'Model.Boundary.PtQ') > 0) then
          if (ASSOCIATED(Instance%PtQ)) then
             taille1 = size(Instance%PtQ)
          else
@@ -192,7 +192,7 @@ contains
    end function GET_TAILLE_VAR_EXTREMITE
 
 ! .................................................................................................................................
-! Permet de modifier la taille les variables de type pointeurs fortran 
+! Permet de modifier la taille les variables de type pointeurs fortran
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -218,7 +218,7 @@ contains
       !----------------------------------------------------------
       ! Modification de la taille des pointers de types primitifs
       !----------------------------------------------------------
-      if ( NomVar == 'Model.Boundary.PtZ') then
+      if ( index(NomVar, 'Model.Boundary.PtZ') > 0) then
         if (ASSOCIATED(Instance%PtZ)) then
            t1 = size(Instance%PtZ)
            if (t1 /= NewT1) then
@@ -238,7 +238,7 @@ contains
               return
            endif
         endif
-      else if ( NomVar == 'Model.Boundary.PtQ') then
+      else if ( index(NomVar, 'Model.Boundary.PtQ') > 0) then
         if (ASSOCIATED(Instance%PtQ)) then
            t1 = size(Instance%PtQ)
            if (t1 /= NewT1) then
@@ -269,7 +269,7 @@ contains
    end function SET_TAILLE_VAR_EXTREMITE
 
 ! .................................................................................................................................
-! Accesseurs permettant d'acceder aux valeurs des differents champs du type 
+! Accesseurs permettant d'acceder aux valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -288,11 +288,11 @@ contains
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.Slope') then
+      if ( index(NomVar, 'Model.Boundary.Slope') > 0) then
          valeur = Instance%PenteFond
-      else if ( NomVar == 'Model.Boundary.PtZ') then
+      else if ( index(NomVar, 'Model.Boundary.PtZ') > 0) then
          valeur = Instance%PtZ(index1)
-      else if ( NomVar == 'Model.Boundary.PtQ') then
+      else if ( index(NomVar, 'Model.Boundary.PtQ') > 0) then
          valeur = Instance%PtQ(index1)
       else
          GET_DOUBLE_EXTREMITE = 1
@@ -317,9 +317,9 @@ contains
       valeur                = -9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.GraphNum') then
+      if ( index(NomVar, 'Model.Boundary.GraphNum') > 0) then
          valeur = Instance%NumeroLoi
-      else if ( NomVar == 'Model.Boundary.Type') then
+      else if ( index(NomVar, 'Model.Boundary.Type') > 0) then
          valeur = Instance%Type
       else
          GET_INT_EXTREMITE = 1
@@ -344,7 +344,7 @@ contains
       valeur                = ""
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.Name') then
+      if ( index(NomVar, 'Model.Boundary.Name') > 0) then
          valeur = Instance%Nom
       else
          GET_STRING_EXTREMITE = 1
@@ -374,11 +374,11 @@ contains
       SET_DOUBLE_EXTREMITE = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.Slope') then
+      if ( index(NomVar, 'Model.Boundary.Slope') > 0) then
          Instance%PenteFond = valeur
-      else if ( NomVar == 'Model.Boundary.PtZ') then
+      else if ( index(NomVar, 'Model.Boundary.PtZ') > 0) then
          Instance%PtZ(index1) = valeur
-      else if ( NomVar == 'Model.Boundary.PtQ') then
+      else if ( index(NomVar, 'Model.Boundary.PtQ') > 0) then
          Instance%PtQ(index1) = valeur
       else
          SET_DOUBLE_EXTREMITE = 1
@@ -401,9 +401,9 @@ contains
       SET_INT_EXTREMITE = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.GraphNum') then
+      if ( index(NomVar, 'Model.Boundary.GraphNum') > 0) then
          Instance%NumeroLoi = valeur
-      else if ( NomVar == 'Model.Boundary.Type') then
+      else if ( index(NomVar, 'Model.Boundary.Type') > 0) then
          Instance%Type = valeur
       else
          SET_INT_EXTREMITE = 1
@@ -426,8 +426,8 @@ contains
       SET_STRING_EXTREMITE = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Boundary.Name') then
-         Instance%Nom = valeur
+      if ( index(NomVar, 'Model.Boundary.Name') > 0) then
+         Instance%Nom = valeur(1:30)
       else
          SET_STRING_EXTREMITE = 1
          MessageErreur         = "SET_STRING_EXTREMITE - Unknown variable name"
@@ -449,8 +449,6 @@ contains
 
       integer                            :: taille
       integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       DESALLOUE_EXTREMITE = 0
       MessageErreur       = ""
       err                 = 0
@@ -499,10 +497,6 @@ contains
       type(EXTREMITE_T),      intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       NULLIFIER_EXTREMITE = 0
       MessageErreur          = ""
 

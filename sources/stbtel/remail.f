@@ -87,7 +87,7 @@
             ENDIF
           ENDDO
         ELSE
-           PTELI = .TRUE.
+          PTELI = .TRUE.
         ENDIF
       ENDDO
 !
@@ -244,15 +244,7 @@
 !  SORTIE LISTING
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,130) NPTELI,NELELI,NPOIN,NELEM
-      IF (LNG.EQ.2) WRITE(LU,3130) NPTELI,NELELI,NPOIN,NELEM
- 130  FORMAT(//,1X,'MISE AU STANDARD TELEMAC',
-     &        /,1X,'------------------------',/,
-     &        /,1X,'RENUMEROTATION EFFECTUEE :',
-     &        /,6X,I9,' POINTS ELIMINES',
-     &        /,6X,I9,' ELEMENTS ELIMINES',
-     &        /,1X,'NOUVEAU NOMBRE DE POINTS   :',I9,
-     &        /,1X,'NOUVEAU NOMBRE D''ELEMENTS  :',I9)
+      WRITE(LU,3130) NPTELI,NELELI,NPOIN,NELEM
  3130 FORMAT(//,1X,'SETTING TELEMAC STANDARD',
      &        /,1X,'------------------------',/,
      &        /,1X,'RENUMBERING DONE :',

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE UPWIND
-!                    *****************
+!                   *****************
+                    SUBROUTINE UPWIND
+!                   *****************
 !
      &(M,WCC,DELTA,MESH2D,MESH3D,NPLAN)
 !
@@ -50,6 +50,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_UPWIND => UPWIND
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -68,27 +69,19 @@
       IF(M%STO.EQ.1.AND.WCC%ELM.EQ.41) THEN
         CALL UPWINDEBE(M%D%R,M%X%R,MESH3D%IKLE%I,
      &                 MESH3D%NELMAX,
-     &                 MESH3D%NELEM,MESH2D%NELEM,
+     &                 MESH2D%NELEM,
      &                 MESH2D%SURFAC%R,NPLAN,WCC%R,M%TYPEXT,DELTA)
       ELSEIF(M%STO.EQ.3.AND.WCC%ELM.EQ.41) THEN
         CALL UPWINDSEG(M%D%R,M%X%R,
      &                 MESH3D%IKLE%I,MESH3D%NELMAX,
-     &                 MESH3D%NELEM,MESH2D%NELEM,MESH2D%SURFAC%R,
+     &                 MESH2D%NELEM,MESH2D%SURFAC%R,
      &                 NPLAN,WCC%R,MESH2D%NSEG,MESH3D%NSEG,M%TYPEXT,
      &                 DELTA)
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'UPWIND : STOCKAGE DE M INCONNU : ',M%STO
-          WRITE(LU,*) '         SEULS 1 ET 3 SONT TRAITES'
-          WRITE(LU,*) 'OU LE MAILLAGE A DES ELEMENTS DE TYPE ',WCC%ELM
-          WRITE(LU,*) 'CE DEVRAIT ETRE 41 (PRISMES)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UPWIND: UNEXPECTED STORAGE FOR MATRIX M:',M%STO
-          WRITE(LU,*) '        ONLY 1 AND 3 ARE TREATED'
-          WRITE(LU,*) 'OR THE MESH HAS ELEMENTS OF TYPE:',WCC%ELM
-          WRITE(LU,*) 'IT SHOULD BE 41 (PRISMS)'
-        ENDIF
+        WRITE(LU,*) 'UPWIND: UNEXPECTED STORAGE FOR MATRIX M:',M%STO
+        WRITE(LU,*) '        ONLY 1 AND 3 ARE TREATED'
+        WRITE(LU,*) 'OR THE MESH HAS ELEMENTS OF TYPE:',WCC%ELM
+        WRITE(LU,*) 'IT SHOULD BE 41 (PRISMS)'
         CALL PLANTE(1)
         STOP
       ENDIF

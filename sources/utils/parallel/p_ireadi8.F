@@ -1,11 +1,11 @@
-!                    ********************
-                     SUBROUTINE P_IREADI8
-!                    ********************
+!                   ********************
+                    SUBROUTINE P_IREADI8
+!                   ********************
 !
      &(BUFFER,NVAL,SOURCE,ITAG,IREQ)
 !
 !***********************************************************************
-! PARALLEL   V7P0                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief
@@ -18,7 +18,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BUFFER         |-->| BUFFER IN INTEGER 8 BYTES.
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_IRECV
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_IRECV
 !| ITAG           |-->| MESSAGE TAG
 !| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
 !| SOURCE         |-->| ORIGINE DES DONNEES
@@ -28,14 +28,12 @@
       USE DECLARATIONS_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)  :: NVAL,SOURCE,ITAG,IREQ
+      INTEGER, INTENT(IN)  :: NVAL,SOURCE,ITAG
+      INTEGER, INTENT(INOUT) :: IREQ
       INTEGER(KIND=K8), INTENT(OUT) :: BUFFER(NVAL)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -54,16 +52,14 @@
      &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IREADI8: ERREUR IN MPI_IRECV'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IREADI8: ERROR IN MPI_IRECV'
+        WRITE(LU,*) 'P_IREADI8: ERROR IN MPI_IRECV'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
       BUFFER(1) = 0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IREADI8 VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IREADI8 IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IREADI8 IN ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

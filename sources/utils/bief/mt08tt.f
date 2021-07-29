@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MT08TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT08TT
+!                   *****************
 !
-     &( T,XM,XMUL,X,Y,Z,SF,F,IKLE,NELEM,NELMAX)
+     &( T,XM,XMUL,X,Y,SF,F,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
 ! BIEF   V6P1                                  21/08/2010
@@ -49,7 +49,6 @@
 !| SF             |-->| STRUCTURE OF FUNCTIONS F
 !| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| Z              |-->| ELEVATIONS OF POINTS
 !| XM             |<->| OFF-DIAGONAL TERMS
 !| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -67,7 +66,7 @@
       DOUBLE PRECISION,INTENT(INOUT) :: T(NELMAX,4),XM(NELMAX,12)
 !
       DOUBLE PRECISION,INTENT(IN) :: XMUL
-      DOUBLE PRECISION,INTENT(IN) :: F(*),X(*),Y(*),Z(*)
+      DOUBLE PRECISION,INTENT(IN) :: F(*),X(*),Y(*)
 !
 !     STRUCTURE OF F
 !
@@ -86,9 +85,7 @@
       XSUR120 = XMUL/120.D0
 !
       IF(SF%ELM.NE.31.AND.SF%ELM.NE.51) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM
-1000    FORMAT(1X,'MT08TT (BIEF) : TYPE DE F NON PREVU : ',I6)
+        WRITE(LU,1001) SF%ELM
 1001    FORMAT(1X,'MT08TT (BIEF): TYPE OF F NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP

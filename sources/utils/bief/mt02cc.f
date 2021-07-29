@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT02CC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT02CC
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 , A15, A16,
      &        A22 , A23 , A24 , A25, A26,
@@ -422,9 +422,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,10) IELMNU,ISO
-        IF (LNG.EQ.2) WRITE(LU,11) IELMNU,ISO
-10    FORMAT(1X,'MT02CC (BIEF) :TYPE DE VISCOSITE NON PREVU: ',2I6)
+        WRITE(LU,11) IELMNU,ISO
 11    FORMAT(1X,'MT02CC (BIEF) :TYPE OF VISCOSITY NOT AVAILABLE: ',2I6)
         CALL PLANTE(1)
         STOP

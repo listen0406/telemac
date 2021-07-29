@@ -23,14 +23,17 @@
       INTEGER TEL4DEL_NPTFR2                    !  NUMBER OF 2D BOUNDARY POINTS
       INTEGER MBND                      ! COUNTER OPEN BOUNDARIES
       INTEGER NOQ1 , NOQ3 , NOQ         !  NUMBER OF FLOWS IN 3 DIRECTIONS    LP 05/04/2009
+      INTEGER ITSTRT            ! O  STARTTIME
+      INTEGER ISTEPA            ! I  ITERATION NUMBER FOR TIME AGGREGATION
+      INTEGER, PARAMETER :: STATIO = 0 !  IF 1, THEN STATIONARY OUTPUT
 
 
       CONTAINS
-!                    *********************
-                     SUBROUTINE TEL4DELWAQ
-!                    *********************
+!                   *********************
+                    SUBROUTINE TEL4DELWAQ
+!                   *********************
 !
-     &(NPOIN,NPOIN2,NELEM,NSEG,IKLE,ELTSEG,GLOSEG,ORISEG,MAXSEG,
+     &(NPOIN,NPOIN2,NSEG,IKLE,ELTSEG,GLOSEG,MAXSEG,
      & X,Y,NPTFR,LIHBOR,NBOR,NOLAY,AAT,DDT,LLT,NNIT,HNEW,HPROP,ZNEW,
      & U,V,SALI,TEMP,VISC,TITRE,NOMGEO,NOMLIM,NSTEPA,
      & NNSOU,NNMAB,NNCOU,NNINI,NNVEB,NNMAF,NNCOB,NNSAL,NNTEM,NNVEL,
@@ -178,7 +181,6 @@
 !| NMAB           |-->| AREA CANAL
 !| NMAF           |-->| NODE DISTANCE CANAL
 !| NOLAY          |-->| NUMBER OF PLANES
-!| NOMCOB         |-->| DELWAQ STEERING FILE
 !| NOMCOU         |-->| FLUX FILE
 !| NOMGEO         |-->| RESULT FILE OF THE SIMULATION
 !| NOMLIM         |-->| BOUNDARY FILE OF THE SIMULATION
@@ -202,7 +204,6 @@
 !| NVEB           |-->| NODE EXCHANGE CANAL
 !| NVEL           |-->| VELOCITY CANAL
 !| NVIS           |-->| DIFFUSION CANAL
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS FORMING AN ELEMENT
 !| SALI           |-->| SALINITY (IF SALI_DEL)
 !| SALI_DEL       |-->| IF YES, THERE IS SALINITY
 !| TEMP           |-->| TEMPERATURE (IF TEMP_DEL)
@@ -226,15 +227,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NPOIN,NPOIN2,NELEM,NSEG,NPTFR
+      INTEGER, INTENT(IN)            :: NPOIN,NPOIN2,NSEG,NPTFR
       INTEGER, INTENT(IN)            :: NOLAY,LLT,NNIT,NELEM2
       INTEGER, INTENT(IN)            :: MAXSEG,MARDAT(3),MARTIM(3)
       INTEGER, INTENT(INOUT)         :: NSTEPA
       INTEGER, INTENT(IN)            :: IKLE(NELEM2,3),LIHBOR(*)
       INTEGER, INTENT(IN)            :: ELTSEG(NELEM2,3)
-      INTEGER, INTENT(IN)            :: ORISEG(NELEM2,3)
       INTEGER, INTENT(IN)            :: GLOSEG(MAXSEG,2)
-      INTEGER, INTENT(IN)            :: NBOR(*),KNOLG(NPOIN2)
+      INTEGER, INTENT(IN)            :: NBOR(*),KNOLG(*)
       INTEGER, INTENT(IN)            :: NNSOU,NNMAB,NNCOU,NNINI,NNVEL
       INTEGER, INTENT(IN)            :: NNVIS
       INTEGER, INTENT(IN)            :: NNVEB,NNMAF,NNCOB,NNSAL,NNTEM
@@ -247,7 +247,7 @@
 !                                               NSEG EN 2D, NOQ EN 3D
       DOUBLE PRECISION  , INTENT(INOUT) :: FLOW(*)
       CHARACTER(LEN=72) , INTENT(IN) :: TITRE
-      CHARACTER(LEN=144), INTENT(IN) :: NOMGEO,NOMLIM
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: NOMGEO,NOMLIM
       LOGICAL           , INTENT(IN) :: INFOGR,SALI_DEL,TEMP_DEL
       LOGICAL           , INTENT(IN) :: VELO_DEL,DIFF_DEL
       TYPE(BIEF_FILE), INTENT(IN)    :: TEL_FILES(*)
@@ -255,16 +255,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER NSOU,NMAB,NCOU,NINI,NVEL,NVIS,NVEB,NMAF,NCOB,NSAL,NTEM
-      CHARACTER(LEN=144) NOMSOU,NOMMAB,NOMCOU,NOMINI
-      CHARACTER(LEN=144) NOMVEB,NOMMAF,NOMCOB,NOMSAL
-      CHARACTER(LEN=144) NOMTEM,NOMVEL,NOMVIS
+      CHARACTER(LEN=PATH_LEN) NOMSOU,NOMMAB,NOMCOU,NOMINI
+      CHARACTER(LEN=PATH_LEN) NOMVEB,NOMMAF,NOMSAL
+      CHARACTER(LEN=PATH_LEN) NOMTEM,NOMVEL,NOMVIS
 !
       INTEGER ERR
-      INTEGER ISTEPA            ! I  ITERATION NUMBER FOR TIME AGGREGATION
 !
-      INTEGER ITSTRT            ! O  STARTTIME
       INTEGER ITSTOP            ! O  STOPTIME
-      INTEGER ITSTEP            ! O  TIMESTEPSIZE
 !
       LOGICAL TRICK             ! I  IF TRUE, TRICK FOR DDT
 !
@@ -285,7 +282,6 @@
 !     DOUBLE PRECISION MASINI
       DOUBLE PRECISION X2, Y2, X3, Y3
       DOUBLE PRECISION SURFACC
-      INTEGER STATIO                    !  IF 1, THEN STATIONARY OUTPUT
 !
       INTEGER ITOLD
 !
@@ -313,8 +309,6 @@
       NOMINI=TEL_FILES(NNINI)%NAME
       NOMVEB=TEL_FILES(NNVEB)%NAME
       NOMMAF=TEL_FILES(NNMAF)%NAME
-!     NOMCOB NOT USED ???
-      NOMCOB=TEL_FILES(NNCOB)%NAME
       NOMSAL=TEL_FILES(NNSAL)%NAME
       NOMTEM=TEL_FILES(NNTEM)%NAME
       NOMVEL=TEL_FILES(NNVEL)%NAME
@@ -399,12 +393,11 @@
           ALLOCATE( SUMVISC(NPOIN),STAT=ERR)
           SUMVISC = 0.D0
         ENDIF
+        CALL CHECK_ALLOCATE(ERR, 'TEL4DEL')
 !
       ENDIF
 !
       IF(LLT.EQ.0) THEN
-!
-        STATIO = 0
 !
 !       COMPUTES THE AREA ASSOCIATED WITH EACH NODE
 !       AS 1/3 OF EVERY NEIGHBOURING TRIANGLE
@@ -437,7 +430,7 @@
 !       ENDDO
 !       WRITE(LU,*) 'INITIAL MASS=',MASINI
 !
-        IF(NCSIZE.GT.0) THEN
+        IF(NCSIZE.GT.1) THEN
           WRITE(NINI) 'AREA2D '
           WRITE(NINI) NOLAY
         ENDIF
@@ -445,7 +438,7 @@
         WRITE(NINI) NPOIN2,0,NPOIN2,NPOIN2,NPOIN2,0
         WRITE(NINI) (REAL(V2DPAR(I)),I=1,NPOIN2)
 !
-        IF(NCSIZE.GT.0) THEN
+        IF(NCSIZE.GT.1) THEN
           WRITE(NVEB) 'IFRMTO '
           WRITE(NVEB) NOLAY
           WRITE(NMAF) 'LENGTH '
@@ -560,8 +553,8 @@
 !
         DO NLAY = 1 , NOLAY-1
 !  LP 05/04/2009
-           AREAWQ( (NOLAY*(NSEG+MBND))+(NLAY-1)*NPOIN2+1 :
-     &             (NOLAY*(NSEG+MBND))+ NLAY   *NPOIN2     ) = V2DPAR
+          AREAWQ( (NOLAY*(NSEG+MBND))+(NLAY-1)*NPOIN2+1 :
+     &            (NOLAY*(NSEG+MBND))+ NLAY   *NPOIN2     ) = V2DPAR
         ENDDO
 !
         IF(TRICK) THEN
@@ -569,15 +562,14 @@
 !    *          "TIME STEP: ",DDT," SMALLER THAN ONE SECOND !"
 !          WRITE ( 4 , * )
 !    *          "SYSTEM WILL COMPUTE IN TIMESTEPS AND M3/TIMESTEP"
-           ITSTRT = 0
-           ITSTEP = 1
+          ITSTRT = 0
         ELSE
-           ITSTRT = INT(AAT)
+          ITSTRT = INT(AAT)
         ENDIF
 !
         ISTEPA=0
 !
-        IF(NCSIZE.GT.0) THEN
+        IF(NCSIZE.GT.1) THEN
 !
           WRITE(NSOU) NPOIN ! VOLUMES
           WRITE(NSOU) NOLAY
@@ -682,7 +674,6 @@
 !
 !
 !
-      IF (.NOT.TRICK) ITSTEP = INT(DDT)
       IF (.NOT.TRICK .AND. DDT < 1.D0 )
      &     STOP "DT CHANGED FROM BIGGER THAN 1 TO SMALLER THAN 1"
       IF (       TRICK .AND. DDT > 1.D0 )
@@ -753,13 +744,13 @@
         DO I = 1,3
           ISEG  = ELTSEG(IELEM,I)
           ISEGL = ISEG + (NOLAY-NLAY)*(NSEG+MBND) ! WAQ ORDER         !  LP 05/04/2009
-!         JMH 27/03/2009 : NOT SURE, I DID NOT UNDERSTAND THE FORMULA
+!         TODO: NOT SURE, I DID NOT UNDERSTAND THE FORMULA
 !                          USED IN VERSION 5.8
 !         IT WAS :
 !         AREAWQ(ISEGL) = AREAWQ(ISEGL) + DIST(I,IELEM)*H*F(NLAY)
 !         WITH H=(HOLD(ND1)+HOLD(ND2)+HOLD(ND3))/3. AVERAGE DEPTH
 !         OF A TRIANGLE
-!*LEO        DIST IS THE DISTANCE OF THE GRAVITY POINT TO THIS SEGMENT
+!            DIST IS THE DISTANCE OF THE GRAVITY POINT TO THIS SEGMENT
 !                 SEE LINE 322 IN THIS CODE. THIS DISTANCE TIMES THE
 !                 AVERAGE THICKNESS OF THE SLICE (H*F(NLAY)) IS THE
 !                 AREA AS USED IN THE DIFFUSION TERM D*A/DL IN M3/S
@@ -768,12 +759,12 @@
 !                 ADDED. IF YOU WANT TO DO SOMETHING SIMILAR THEN YOU COULD
 !                 DO SOMETHING LIKE:
 !         IF ( I .EQ. 1 ) H = ( HOLD(GLOSEG(ISEG,1)*F(GLOSEG(ISEG,1),NLAY) +
-!    *                          HOLD(GLOSEG(ISEG,2)*F(GLOSEG(ISEG,2),NLAY) +
-!    *                          HOLD(GLOSEG(ISEG,3)*F(GLOSEG(ISEG,3),NLAY) ) / 3
+!    &                          HOLD(GLOSEG(ISEG,2)*F(GLOSEG(ISEG,2),NLAY) +
+!    &                          HOLD(GLOSEG(ISEG,3)*F(GLOSEG(ISEG,3),NLAY) ) / 3
 !         AREAWQ(ISEGL) = AREAWQ(ISEGL) + DIST(I,IELEM)*H
 !         YOUR FORMULA IS SLIGHTLY DIFFERENT, BUT IT IS NOT SO CRITICAL.
 !         HORIZONTAL DIFFUSION IS GENERALLY NOT A SENSITIVE PROCESS IN 3D.
-!*LEO     PLEASE REMOVE THESE LINES AFTER READING (JMH: READ BUT NOT REMOVED)
+!         PLEASE REMOVE THESE LINES AFTER READING (JMH: READ BUT NOT REMOVED)
           AREAWQ(ISEGL) = AREAWQ(ISEGL) +
      &    DIST(I,IELEM)*(HPROP(GLOSEG(ISEG,1))+HPROP(GLOSEG(ISEG,2)))*
      &        ( F(GLOSEG(ISEG,1),NLAY)+F(GLOSEG(ISEG,2),NLAY) )*0.25D0
@@ -954,13 +945,8 @@
           ENDIF
         ENDDO
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'TEL4DEL : ERREUR DE MASSE MAXIMUM:',SSUM
-        WRITE(LU,*) '          SOMME SUR LES POINTS INTERIEURS:',ERRTOT
-        ELSE
         WRITE(LU,*) 'TEL4DEL: MAXIMUM MASS ERROR:',SSUM
         WRITE(LU,*) '         SUM OF ERRORS ON INTERNAL POINTS:',ERRTOT
-        ENDIF
         WRITE(LU,*) ' '
       ENDIF
 !
@@ -1075,7 +1061,7 @@
 !
 !     WRITES A COMMAND FILE FOR DELWAQ
 !
-      IF(NCSIZE.GT.0) THEN
+      IF(NCSIZE.GT.1) THEN
         WRITE(NCOB,'(I6)') NOLAY
         WRITE(NCOB,'(I3)') LEN_TRIM(TITRE)
         WRITE(NCOB,'(A)') TITRE(1:LEN_TRIM(TITRE))
@@ -1130,7 +1116,7 @@
         ENDDO
       ENDIF
 !
-      CALL WRIHYD( TITRE  , ITSTRT , ITSTOP , ITSTEP , NPOIN2, MBND   ,
+      CALL WRIHYD( TITRE  , ITSTRT , ITSTOP , NPOIN2, MBND   ,
      &             NSEG   , NOLAY  , NOMGEO , NOMLIM ,
      &             F      , NSTEPA ,
      &             NOMSOU , NOMMAB , NOMCOU , NOMINI , NOMVEB,
@@ -1141,9 +1127,9 @@
 !
       RETURN
       END SUBROUTINE TEL4DELWAQ
-!                    **************************
-                     SUBROUTINE DEALLOC_TEL4DEL
-!                    **************************
+!                   **************************
+                    SUBROUTINE DEALLOC_TEL4DEL
+!                   **************************
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                  21/08/2010

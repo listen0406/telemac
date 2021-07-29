@@ -54,7 +54,7 @@
       INTEGER, INTENT(INOUT) :: NPTFR
       INTEGER, INTENT(INOUT) :: NBOR(*),KP1BOR(*),NCOLFR(*)
       INTEGER, INTENT(INOUT) :: TRAV1(NPOIN,2)
-      INTEGER, INTENT(IN)    :: IFABOR(NELMAX,*),IKLE(NELMAX,4)
+      INTEGER, INTENT(IN)    :: IFABOR(NELMAX,*),IKLE(NELMAX,NDP)
       INTEGER, INTENT(IN)    :: NCOLOR(*)
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
 !
@@ -68,10 +68,7 @@
       LOGICAL SWAP
 !
       INTEGER :: SOMSUI(4) = (/ 2 , 3 , 4 , 0 /)
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
 !
 !=======================================================================
 ! INITIALISATION
@@ -79,9 +76,7 @@
 !
       SOMSUI(NDP) = 1
       IF (MESH.NE.2.AND.MESH.NE.3) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) MESH
-        IF (LNG.EQ.2) WRITE(LU,4000) MESH
-1000    FORMAT(/,1X,'RANBO : CAS DE MAILLAGE NON PREVU, MESH = ',I4,/)
+        WRITE(LU,4000) MESH
 4000    FORMAT(/,1X,'RANBO : MESH NOT ALLOWED , MESH = ',I4,/)
         CALL PLANTE(1)
         STOP
@@ -117,19 +112,14 @@
         ENDDO
         IF (I1.NE.2) THEN
           IERROR = IERROR + 1
-          IF (LNG.EQ.1) WRITE(LU,1010) X(TRAV1(I,1)),Y(TRAV1(I,1)),I1
-          IF (LNG.EQ.2) WRITE(LU,1020) X(TRAV1(I,1)),Y(TRAV1(I,1)),I1
+          WRITE(LU,1020) X(TRAV1(I,1)),Y(TRAV1(I,1)),I1
         ENDIF
         IF (I2.NE.2) THEN
           IERROR = IERROR + 1
-          IF (LNG.EQ.1) WRITE(LU,1010) X(TRAV1(I,2)),Y(TRAV1(I,2)),I2
-          IF (LNG.EQ.2) WRITE(LU,1020) X(TRAV1(I,2)),Y(TRAV1(I,2)),I2
+          WRITE(LU,1020) X(TRAV1(I,2)),Y(TRAV1(I,2)),I2
         ENDIF
       ENDDO
 !
-1010  FORMAT(1X,'ERREUR SUR LE POINT DE BORD :',/,
-     &       1X,'X=',F13.3,'  Y=',F13.3,/,
-     &       1X,'IL EST CONTENU DANS',I2,' ARETE(S) DE BORD')
 1020  FORMAT(1X,'ERROR ON BOUNDARY NODE :',/,
      &       1X,'X=',F13.3,'  Y=',F13.3,/,
      &       1X,'IT BELONGS TO',I2,' BOUNDARY SEGMENT(S)')
@@ -220,10 +210,7 @@
 ! SINON IL Y A ERREUR
 !=======================================================================
 !
-          IF (LNG.EQ.1) WRITE(LU,1500) TRAV1(I-1,2)
-          IF (LNG.EQ.2) WRITE(LU,4500) TRAV1(I-1,2)
-1500      FORMAT(1X,'ERREUR LORS DU RANGEMENT DES ARETES DE BORD',/,
-     &           1X,'POUR LE NOEUD ',I5)
+          WRITE(LU,4500) TRAV1(I-1,2)
 4500      FORMAT(1X,'ERROR IN STORING THE EDGE SEGMENTS',/,
      &           1X,'FOR THE NODE ',I5)
           CALL PLANTE(1)
@@ -242,10 +229,7 @@
 !=======================================================================
 !
       IF (TRAV1(NILE,1).NE.TRAV1(NPTFR,2)) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) TRAV1(NILE,1),TRAV1(NPTFR,2)
-        IF (LNG.EQ.2) WRITE(LU,5000) TRAV1(NILE,1),TRAV1(NPTFR,2)
-2000    FORMAT(1X,'ERREUR, LE CONTOUR N''EST PAS FERME :',/,
-     &         1X,'PREMIER POINT :',I5,2X,'DERNIER POINT : ',I5)
+        WRITE(LU,5000) TRAV1(NILE,1),TRAV1(NPTFR,2)
 5000    FORMAT(1X,'ERROR, THE BOUNDARY IS NOT CLOSED :',/,
      &         1X,'FIRST POINT :',I5,2X,'LAST POINT : ',I5)
         CALL PLANTE(1)
@@ -255,13 +239,9 @@
       KP1BOR(NILE+NPTFR) = NPTFR
       KP1BOR(NPTFR) = NILE
 !
-      IF (LNG.EQ.1) WRITE(LU,2500) NPTFR
-      IF (LNG.EQ.2) WRITE(LU,5500) NPTFR
-      IF (LNG.EQ.1) WRITE(LU,2600) IILE
-      IF (LNG.EQ.2) WRITE(LU,5600) IILE
- 2500 FORMAT(1X,'NOMBRE DE POINTS FRONTIERE     : ',I5)
+      WRITE(LU,5500) NPTFR
+      WRITE(LU,5600) IILE
  5500 FORMAT(1X,'NUMBER OF BOUNDARY POINTS      : ',I5)
- 2600 FORMAT(1X,'NOMBRE D''ILE(S)                : ',I5)
  5600 FORMAT(1X,'NUMBER OF ISLANDS              : ',I5)
 !
 !=======================================================================

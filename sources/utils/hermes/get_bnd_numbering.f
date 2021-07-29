@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE GET_BND_NUMBERING
-!                    ************************
+!                   ************************
+                    SUBROUTINE GET_BND_NUMBERING
+!                   ************************
 !
      &(FFORMAT,FID,TYP_BND_ELEM,NPTFR,NBOR,IERR)
 !
@@ -28,6 +28,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -47,15 +48,13 @@
           CALL GET_BND_NUMBERING_SRF(FID,TYP_BND_ELEM,NPTFR,NBOR,IERR)
         CASE ('MED    ')
           CALL GET_BND_NUMBERING_MED(FID,TYP_BND_ELEM,NPTFR,NBOR,IERR)
+        CASE ('CGNS   ')
+          CALL GET_BND_NUMBERING_CGNS(FID,TYP_BND_ELEM,NPTFR,NBOR,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_NUMBERING : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_NUMBERING: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &         'GET_BND_NUMBERING: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

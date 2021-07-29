@@ -21,19 +21,16 @@
 /
 /   HP C3700 compilateur HP          : 2 s  24/05/2012
 /
-FORTRAN FILE                    : 'user_fortran'
+FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_vasque.cli
-GEOMETRY FILE               : geo_vasque.slf
-/
-RESULTS FILE              : r2d_vasque.slf
+GEOMETRY FILE            : geo_vasque.slf
+RESULTS FILE             : r2d_vasque.slf
 /
 /----------------------------------------------------------------------/
 /                     OPTIONS GENERALES
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : DECOUVREMENT SUR UNE VASQUE$'
-COMPUTATION CONTINUED : NO
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,B,S'
-VARIABLES TO BE PRINTED : ''
 TIME STEP = 1.
 NUMBER OF TIME STEPS = 300
 GRAPHIC PRINTOUT PERIOD : 100
@@ -48,12 +45,8 @@ SOLVER ACCURACY = 1.E-4
 IMPLICITATION FOR DEPTH = 0.6
 IMPLICITATION FOR VELOCITY = 0.6
 MASS-BALANCE : YES
-H CLIPPING : NO
 SOLVER : 3
-PRECONDITIONING : 2
-INITIAL GUESS FOR H : 1
 TYPE OF ADVECTION : 1;5
-SUPG OPTION     : 1;2
 /
 / VALEUR FACTICE, VOIR FONCTION SL
 PRESCRIBED ELEVATIONS : 0.
@@ -62,3 +55,6 @@ PRESCRIBED ELEVATIONS : 0.
 /
 /CONDITIONS INITIALES : 'COTE CONSTANTE'
 /COTE INITIALE : -0.4
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

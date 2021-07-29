@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE UPDATE_DATA_MESH
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE UPDATE_DATA_MESH
+!                   ***************************
 !
      &(FFORMAT,FILE_ID,TIME,RECORD,NB_DIM_MESH,NPOIN,COORD,IERR)
 !
@@ -48,17 +48,13 @@
           WRITE(LU,*)'NO NEED TO UPDATE MESH COORDINATES FOR SLF FORMAT'
         CASE ('MED    ')
 ! Do nothing for now as the option is not available in Paravis
-!          CALL UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
-!     &                               NPOIN,COORD,IERR)
+          RETURN
+          CALL UPDATE_DATA_MESH_MED (FILE_ID,TIME,RECORD,NB_DIM_MESH,
+     &                               NPOIN,COORD,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ADD_DATA : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*) 'ADD_DATA: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

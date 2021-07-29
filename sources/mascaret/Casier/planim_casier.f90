@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -21,7 +21,7 @@ subroutine PLANIM_CASIER( Casier , Icasier , Option , Erreur )
 ! ******************************************************************
 ! PROGICIEL : MASCARET                     C. RISSOAN
 !
-! VERSION : 8.1.3                  EDF-CEREMA
+! VERSION : V8P2R0                  EDF-CEREMA
 !
 ! PLANIMETRAGE AUTOMATIQUE DE LA VARIABLE CASIER
 ! ******************************************************************
@@ -56,8 +56,7 @@ subroutine PLANIM_CASIER( Casier , Icasier , Option , Erreur )
               iinterieur         , &  ! compteur sur le nombre de points interieurs
               compteur           , &  ! compteur quelconque
               stock              , &  ! variable de stockage
-              icote              , &  ! compteur sur le nombre de cotes de planimetrage
-              NbPoint                 ! argument de la fonction AIRE
+              icote                   ! compteur sur le nombre de cotes de planimetrage
    integer , dimension(:) , allocatable :: rangement_cote ! rangement des cotes par ordre croissant
    !character(132) :: !arbredappel_old
    real(DOUBLE) :: surface_max        , &  ! surface maximale du casier

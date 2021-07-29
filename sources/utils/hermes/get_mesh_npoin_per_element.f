@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE GET_MESH_NPOIN_PER_ELEMENT
+!                   ***********************
 !
      &(FFORMAT,FID,TYP_ELEM,NDP,IERR)
 !
@@ -25,6 +25,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -44,17 +45,13 @@
           CALL GET_MESH_NPOIN_PER_ELEMENT_SRF(FID, TYP_ELEM, NDP, IERR)
         CASE ('MED    ')
           CALL GET_MESH_NPOIN_PER_ELEMENT_MED(TYP_ELEM, NDP, IERR)
+        CASE ('CGNS   ')
+          CALL GET_MESH_NPOIN_PER_ELEMENT_CGNS(FID, TYP_ELEM, NDP, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_NPOIN_PER_ELEMENT : ',
-     &                  'MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_NPOIN_PER_ELEMENT: ',
-     &                  'BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_MESH_NPOIN_PER_ELEMENT: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

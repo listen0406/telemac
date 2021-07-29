@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE ASTRO
-!                    ****************
+!                   ****************
+                    SUBROUTINE ASTRO
+!                   ****************
 !
      &(YEAR,MONTH,DAY,HOUR,MINU,SEC,AT,ARL,ARS,DL,DS,AL,AS)
 !
@@ -140,10 +140,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PI  = ACOS (-1.D0)
-!< SEB @ HRW
       API = PI / 180.D0
       I0  = 5.145576994D0 * API
       E   = 0.05490D0

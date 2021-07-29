@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ROTNE0
-!                    *****************
+!                   *****************
+                    SUBROUTINE ROTNE0
+!                   *****************
 !
      &(MESH,M1,A11,A12,A21,A22,SMU,SMV,UN,VN,H0,MSK,MASKEL,S,DT)
 !
@@ -99,8 +99,8 @@
 !
 !     ADDITION TO A11 MATRIX
 !
-      IF(A11%TYPEXT.EQ.'S') CALL OM( 'M=X(M)  ' ,A11,A11,S,C,MESH)
-      CALL OM( 'M=M+N   ' , A11 , M1 , S , C , MESH )
+      IF(A11%TYPEXT.EQ.'S') CALL OM('M=X(M)  ', M=A11, MESH=MESH)
+      CALL OM('M=M+N   ', M=A11, N=M1, MESH=MESH)
 !
 !     SECOND MEMBER SMU
 !
@@ -130,7 +130,7 @@
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
      &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
 !
-      CALL OM( 'M=N     ' , A12 , M1 , S , C , MESH )
+      CALL OM('M=N     ', M=A12, N=M1, MESH=MESH)
 !
 !     SECOND MEMBER SMU
 !
@@ -162,8 +162,8 @@
 !
 !     ADDITION TO A22 MATRIX
 !
-      IF(A22%TYPEXT.EQ.'S') CALL OM( 'M=X(M)  ' ,A22,A22,S,C,MESH)
-      CALL OM( 'M=M+N   ' , A22 , M1 , S , C , MESH )
+      IF(A22%TYPEXT.EQ.'S') CALL OM('M=X(M)  ', M=A22, MESH=MESH)
+      CALL OM('M=M+N   ', M=A22, N=M1, MESH=MESH)
 !
 !     SECOND MEMBER SMV
 !
@@ -193,7 +193,7 @@
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
      &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
 !
-      CALL OM( 'M=N     ' , A21 , M1 , S , C , MESH )
+      CALL OM('M=N     ', M=A21, N=M1, MESH=MESH)
 !
 !     SECOND MEMBER SMV
 !

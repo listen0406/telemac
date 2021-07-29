@@ -1,10 +1,9 @@
-!                    *****************
-                     SUBROUTINE TRANSF
-!                    *****************
+!                   *****************
+                    SUBROUTINE TRANSF
+!                   *****************
 !
-     &( FA    , FR    , FREQ  , DFREQ , COSTET, SINTET, UC    , VC    ,
-     &  XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 , NPOIN2, NPLAN ,
-     &  NF    , RAISF , LT    , GRADEB, GRAPRD)
+     &( FA    , FR    , XK    , KNEW  , NEWF  , NEWF1 , TAUX1 , TAUX2 ,
+     &  NPOIN2, NDIRE , NF   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -49,7 +48,7 @@
 !| NEWF           |<->| WORK TABLE
 !| NEWF1          |<->| WORK TABLE
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| RAISF          |-->| RAISON FREQUENTIELLE
 !| SINTET         |-->| SINE OF TETA ANGLE
@@ -60,51 +59,42 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : USDPI
+      USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, COSTET, SINTET,
+     &       USDPI, UC, VC, RAISF
+      USE BIEF, ONLY: OV
 !
       USE INTERFACE_TOMAWAC, EX_TRANSF => TRANSF
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    :: NPOIN2, NPLAN, NF, LT, GRADEB, GRAPRD
+      INTEGER, INTENT(IN)    :: NPOIN2, NDIRE, NF
       INTEGER, INTENT(INOUT) :: KNEW(NPOIN2),NEWF(NPOIN2), NEWF1(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: RAISF,FR(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DFREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN),SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: UC(NPOIN2),VC(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FR(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),TAUX2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FA(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: FA(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
-      INTEGER          IP    , JP    , JF    , NEWM  , NEWM1 , KH
-      DOUBLE PRECISION F0    , UK    , AUXI , Y(1) , Z
+      INTEGER          IP    , JP    , JF   , NEWM  , NEWM1 , KH
+      DOUBLE PRECISION F0    , UK    , AUXI , Z
       DOUBLE PRECISION FNEW  , UNSLRF
-      LOGICAL          IMP
 !
 !-----------------------------------------------------------------------
 !     CHANGES ONLY THE END DATES
 !-----------------------------------------------------------------------
-!
-      IMP=.FALSE.
-      IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) IMP=.TRUE.
-      IF(.NOT.IMP) RETURN
-!
+!!
 !-----------------------------------------------------------------------
 !
       F0=FREQ(1)
       UNSLRF=1.D0/LOG(RAISF)
 !
-      CALL OV('X=C     ',FA,Y,Y,0.D0,NPOIN2*NPLAN*NF)
+      CALL OV('X=C     ', X=FA, C=0.D0, DIM1=NPOIN2*NDIRE*NF)
 !
       DO JF=1,NF
-!
-        DO JP=1,NPLAN
-!
+        DO JP=1,NDIRE
           DO IP=1,NPOIN2
-!
 !           ---------------------------------------------------------
 !           COMPUTES THE DIFFERENCE BETWEEN ABSOLUTE AND RELATIVE FREQUENCIES
 !                                            -> ->
@@ -132,7 +122,7 @@
               IF(FNEW.GT.0.D0) THEN
                 KNEW(IP)=JP
               ELSE
-                KNEW(IP)=1+MOD(JP+NPLAN/2-1,NPLAN)
+                KNEW(IP)=1+MOD(JP+NDIRE/2-1,NDIRE)
                 FNEW=0.D0
               ENDIF
 !

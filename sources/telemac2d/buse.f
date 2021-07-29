@@ -1,17 +1,17 @@
-!                    ***************
-                     SUBROUTINE BUSE
-!                    ***************
+!                   ***************
+                    SUBROUTINE BUSE
+!                   ***************
 !
      &(RELAXB,NBUSE,ENTBUS,SORBUS,GRAV,
      & H,ZF,DBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,
      & NTRAC,T,TBUS,UBUS,VBUS,U,V,ENTET,
      & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,
-     & CIRC,OPTBUSE,V2DPAR,DT,SECBUS,MAXSOURCE,
+     & CIRC,DELBUS,OPTBUSE,V2DPAR,DT,SECBUS,MAXSOURCE,
      & NPTSCE,NPOIN2,KSCE)
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   23/05/2012
+! TELEMAC2D   V7P3
 !***********************************************************************
 !
 !Brief    TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
@@ -45,6 +45,18 @@
 !+        V7P2
 !+     Adding more variables and more equations, more types of flows
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!History A. LEROY (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+     Correct the formulation 1 (Carlier) so that it falls back to a
+!+     siphon formula when necessary
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
 !| ANGBUS         |-->| ANGLE OF CULVERTS WITH AXIS OX.
@@ -63,6 +75,7 @@
 !| CV             |-->| HEAD LOSS COEFFICIENT OF VALVE
 !| CV5            |-->| CORRECTION COEFFICIENT FOR FLOW TYPE 5
 !| DBUS           |<->| DISCHARGE OF CULVERTS
+!| DELBUS         |-->| ANGLE OF THE PIPES WITH THE VERTICAL-0:HOR/90:VER
 !| DT             |-->| TIME STEP
 !| ENTET          |-->| IF YES, PRINTING INFORMATION ON LISTING
 !| ENTBUS         |-->| INDICES OF ENTRY OF CULVERTS IN GLOBAL NUMBERING
@@ -91,9 +104,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -110,6 +121,7 @@
       DOUBLE PRECISION , INTENT(IN)    :: ALTBUS(NBUSE,2)
       DOUBLE PRECISION , INTENT(IN)    :: LRGBUS(NBUSE),HAUBUS(NBUSE,2)
       INTEGER          , INTENT(IN)    :: CLPBUS(NBUSE),CIRC(NBUSE)
+      DOUBLE PRECISION , INTENT(IN)    :: DELBUS(NBUSE,2)
       DOUBLE PRECISION , INTENT(IN)    :: H(*),ZF(*),U(*),V(*)
       TYPE(BIEF_OBJ)   , INTENT(IN)    :: T
       DOUBLE PRECISION , INTENT(IN)    :: CV(NBUSE),C56(NBUSE)
@@ -135,13 +147,9 @@
 !
       DOUBLE PRECISION PI
       DOUBLE PRECISION TWOTHIRDS,FOURTHIRDS
+      DOUBLE PRECISION D1,D2,H1,H2
 !
       INTRINSIC SQRT,COS,SIN,MIN,MAX,ABS,ACOS
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -179,10 +187,10 @@
         ENDIF
 !       CASE WHERE ONE OF THE ENDS IS NOT IN THE SUB-DOMAIN
         IF(NCSIZE.GT.1) THEN
-          S1=P_DMAX(S1)+P_DMIN(S1)
-          S2=P_DMAX(S2)+P_DMIN(S2)
-          QMAX1=P_DMAX(QMAX1)+P_DMIN(QMAX1)
-          QMAX2=P_DMAX(QMAX2)+P_DMIN(QMAX2)
+          S1=P_MAX(S1)+P_MIN(S1)
+          S2=P_MAX(S2)+P_MIN(S2)
+          QMAX1=P_MAX(QMAX1)+P_MIN(QMAX1)
+          QMAX2=P_MAX(QMAX2)+P_MIN(QMAX2)
         ENDIF
 !
 !       COEFFICIENTS FOR COMPUTATION OF PRESSURE LOSS
@@ -209,6 +217,10 @@
         CORR5=C5(N)
         CIR=CIRC(N)
         HAUT=MIN(HAUT1,HAUT2)
+        D1=DELBUS(N,1)
+        D2=DELBUS(N,2)
+        H1=HAUT1*COS(D1)
+        H2=HAUT2*COS(D2)
 !
 !       COMPUTES THE FLOW ACCORDING TO DELTAH
 !       IF THE LINEAR PRESSURE LOSS IS NEGLIGIBLE, COULD HAVE DIFFERENT
@@ -221,20 +233,33 @@
 !
             IF(S1.GT.RD1.AND.S1.GT.RD2) THEN
 !
-              IF(S1.LT.(RD1+HAUT1).AND.S1.LT.(RD2+HAUT1)) THEN
+              IF(S1.LT.(RD1+H1).AND.S1.LT.(RD2+H2)) THEN
 !             FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S2.GT.(TWOTHIRDS*(S1-RD))+RD) THEN
-                  Q = LARG*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2))*(S2-RD2)
-                  SECBUS(N) = (S2-RD2) * LARG
+                  IF(CIR.GT.0.D0) THEN
+                    SECBUS(N) = PI*0.5D0*RADI2*(S2-RD2)
+                  ELSE
+                    SECBUS(N) = LARG*(S2-RD2)
+                  ENDIF
+                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2))
                 ELSE
-                  Q = LARG*SQRT(2.D0*GRAV)*SQRT((S1-RD1)**3)*0.385D0
-                  SECBUS(N) = (S1-RD1) * LARG
+                  IF(CIR.GT.0.D0) THEN
+                    SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
+                  ELSE
+                    SECBUS(N) = LARG*(S1-RD1)
+                  ENDIF
+                  Q = SECBUS(N)*SQRT(2.D0*GRAV)*SQRT((S1-RD1))*0.385D0
                 ENDIF
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
-                SECBUS(N) = LARG * HAUT1
-                IF(S1.GE.(RD1+HAUT1)) THEN
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L))
+                IF(CIR.GT.0.D0) THEN
+                  SECBUS(N) = PI*RADI1**2.D0
+                ELSE
+                  SECBUS(N) = LARG*HAUT1
+                ENDIF
+                IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
+                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
+     &              /(1.D0+CE1+L))
                 ELSE
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF
@@ -247,22 +272,35 @@
 !
             IF(S2.GT.RD1.AND.S2.GT.RD2) THEN
 
-              IF(S2.LT.(RD1+HAUT1).AND.S2.LT.(RD2+HAUT1)) THEN
+              IF(S2.LT.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S1.GT.(TWOTHIRDS*(S2-RD1)+RD1)) THEN
-                  Q = -LARG*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+CS1))*(S1-RD1)
-                  SECBUS(N) = (S1-RD1) * LARG
+                  IF(CIR.GT.0.D0) THEN
+                    SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
+                  ELSE
+                    SECBUS(N) = LARG*(S1-RD1)
+                  ENDIF
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+CS1))
                 ELSE
-                  Q = - LARG*SQRT(2.D0*GRAV)*SQRT((S2-RD2)**3)*0.385D0
-                  SECBUS(N) = (S2-RD2) * LARG
+                  IF(CIR.GT.0.D0) THEN
+                    SECBUS(N) = PI*0.5D0*RADI1*(S2-RD2)
+                  ELSE
+                    SECBUS(N) = LARG*(S2-RD2)
+                  ENDIF
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV)*SQRT((S2-RD2))*0.385D0
                 ENDIF
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
-                SECBUS(N) = LARG * HAUT1
-                IF(S2.GE.(RD2+HAUT1)) THEN
-                  Q = - SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L))
+                IF(CIR.GT.0.D0) THEN
+                  SECBUS(N) = PI*RADI1**2.D0
                 ELSE
-                  Q = - SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
+                  SECBUS(N) = LARG*HAUT1
+                ENDIF
+                IF(S2.GE.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
+     &              /(1.D0+CE2+L))
+                ELSE
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
                 ENDIF
               ENDIF
             ELSE
@@ -284,7 +322,7 @@
             IF(S1.GT.RD1.AND.S1.GT.RD2) THEN
 !
 !             FREE SURFACE FLOW
-              IF((S1-RD1).LT.1.5D0*HAUT1.AND.S2.LE.(RD2+HAUT2)) THEN
+              IF((S1-RD1).LT.1.5D0*H1.AND.S2.LE.(RD2+H2)) THEN
 !
 !               SUBMERGED WEIR - FLOW TYPE 3
                 IF(S2.GT.(TWOTHIRDS*(S1-RD1)+RD2)) THEN
@@ -320,13 +358,13 @@
                     ELSEIF((S1-RD1).EQ.RADI1) THEN
                       SECBUS(N) = PI*(RADI1**2)*0.5D0
                     ELSEIF((S1-RD1).GT.RADI1
-     &                .AND.(S1-RD1).LT.HAUT1) THEN
+     &                .AND.(S1-RD1).LT.H1) THEN
                       TETA = 2.D0*ACOS(((S1-RD1)-RADI1)/RADI1)
                       SECBUS(N) = (PI*(RADI1**2))-(ACOS(((S1-RD1)-RADI1)
      &                          / RADI1)*(RADI1**2)
      &                          - 0.5D0*RADI1*SIN(TETA/2)
      &                          *((S1-RD1)-RADI1))
-                    ELSEIF((S1-RD1).GE.HAUT1) THEN
+                    ELSEIF((S1-RD1).GE.H1) THEN
                       SECBUS(N) = PI*(RADI1**2)
                     ENDIF
                   ELSE
@@ -338,8 +376,7 @@
                 ENDIF
 !
 !             PRESSURE FLOW --> ORIFICE LAW
-              ELSEIF((S1-RD1).GE.1.5D0*HAUT1.AND.
-     &           S2.LE.(RD2+HAUT2)) THEN
+              ELSEIF((S1-RD1).GE.1.5D0*H1.AND.S2.LE.(RD2+H2)) THEN
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT1) THEN
                   FTYP=6
@@ -367,7 +404,7 @@
                   Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD)/(CORR5*CE1+TRASH))
                 ENDIF
 !           FLOW TYPE 4 SUBMERGED OUTLET
-              ELSEIF(S1.GT.(RD1+HAUT1).AND.S2.GT.(RD2+HAUT2)) THEN
+              ELSEIF(S1.GT.(RD1+H1).AND.S2.GT.(RD2+H2)) THEN
                 FTYP=4
                 HAST = HAUT1
                 RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
@@ -389,7 +426,7 @@
           ELSE
             IF(S2.GT.RD2.AND.S2.GT.RD1) THEN
 !             FREE SURFACE FLOW
-              IF((S2-RD2).LT.1.5D0*HAUT2.AND.S1.LE.(RD1+HAUT1)) THEN
+              IF((S2-RD2).LT.1.5D0*H2.AND.S1.LE.(RD1+H1)) THEN
 !               SUBMERGED WEIR - FLOW TYPE 3
                 IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
                   FTYP=-3
@@ -420,12 +457,12 @@
                     ELSEIF((S2-RD2).EQ.RADI2) THEN
                       SECBUS(N) = PI*(RADI2**2)*0.5D0
                     ELSEIF((S2-RD2).GT.RADI2
-     &                .AND.(S2-RD2).LT.HAUT2) THEN
+     &                .AND.(S2-RD2).LT.H2) THEN
                       TETA = 2.D0*ACOS(((S2-RD2)-RADI2)/RADI2)
                       SECBUS(N) = (PI*(RADI2**2))-(ACOS(((S2-RD2)-RADI2)
      &                          / RADI2)*(RADI2**2)- 0.5D0*RADI2
      &                          *SIN(TETA/2)*((S2-RD2)-RADI2))
-                    ELSEIF((S2-RD2).GE.HAUT2) THEN
+                    ELSEIF((S2-RD2).GE.H2) THEN
                       SECBUS(N) = PI*(RADI2**2)
                     ENDIF
                   ELSE
@@ -436,7 +473,7 @@
      &                               /(CE2+VALVE+L+CS1+TRASH))
                 ENDIF
 !             PRESSURE FLOW --> ORIFICE LAW
-              ELSEIF((S2-RD2).GE.1.5D0*HAUT2.AND.S1.LE.(RD1+HAUT1)) THEN
+              ELSEIF((S2-RD2).GE.1.5D0*H2.AND.S1.LE.(RD1+H1)) THEN
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT2) THEN
                   FTYP=-6
@@ -465,7 +502,7 @@
      &                                  /(CORR5*CE2+CORRV5*VALVE+TRASH))
                 ENDIF
 !             FLOW TYPE 4 SUBMERGED OUTLET
-              ELSEIF(S2.GT.(RD2+HAUT2).AND.S1.GT.(RD1+HAUT1)) THEN
+              ELSEIF(S2.GT.(RD2+H2).AND.S1.GT.(RD1+H1)) THEN
                 FTYP=-4
                 HAST = HAUT2
                 RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
@@ -486,12 +523,7 @@
           ENDIF
 !       WRONG CHOICE OF OPTBUSE VALUE
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR DE LA VARIABLE OPTBUSE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WRONG CHOICE OF OPTBUSE VALUE'
-          ENDIF
+          WRITE(LU,*) 'WRONG CHOICE OF OPTBUSE VALUE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -521,48 +553,51 @@
      &     (CLPBUS(N).EQ.3))
      &     DBUS(N) = 0.D0
 !
-! THIS WOULD GENERATE TOO MUCH TEXT IN THE OUTPUT FILE WHEN USING A LOT OF CULVERTS
-!        IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
-!          WRITE(LU,*) ' '
-!          IF(LNG.EQ.1) THEN
-!            WRITE(LU,*) 'BUSE ',N,' DEBIT DE ',DBUS(N),' M3/S'
-!          ENDIF
-!          IF(LNG.EQ.2) THEN
-!            WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
-!          ENDIF
-!          WRITE(LU,*) ' '
-!        ENDIF
+!       PRINT FLOW RATES VALUES FOR EACH ACTIVE CULVERT
+        IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
+          WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
+        ENDIF
 !
 !  TREATS THE VELOCITIES AT THE SOURCES
 !  SAME APPROACH FOR VELOCITY AND TRACER
 !
         IF(DBUS(N).GT.0.D0) THEN
-          UBUS(2,N) = (DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,2))
-          VBUS(2,N) = (DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,2))
+          UBUS(2,N) = (COS(D2)*DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,2))
+          VBUS(2,N) = (COS(D2)*DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,2))
           IF(I1.GT.0) THEN
-            UBUS(1,N) = U(I1)
-            VBUS(1,N) = V(I1)
+            IF (PRESENT(KSCE)) THEN
+              VOFFSET = (KSCE(NPTSCE+N)-1)*NPOIN2
+            ELSE
+              VOFFSET = 0
+            ENDIF
+            UBUS(1,N) = U(I1+VOFFSET)
+            VBUS(1,N) = V(I1+VOFFSET)
           ELSE
             UBUS(1,N) = 0.D0
             VBUS(1,N) = 0.D0
           ENDIF
           IF(NCSIZE.GT.1) THEN
-            UBUS(1,N) = P_DMAX(UBUS(1,N))+P_DMIN(UBUS(1,N))
-            VBUS(1,N) = P_DMAX(VBUS(1,N))+P_DMIN(VBUS(1,N))
+            UBUS(1,N) = P_MAX(UBUS(1,N))+P_MIN(UBUS(1,N))
+            VBUS(1,N) = P_MAX(VBUS(1,N))+P_MIN(VBUS(1,N))
           ENDIF
         ELSEIF(DBUS(N).LT.0.D0) THEN
-          UBUS(1,N) = (DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,1))
-          VBUS(1,N) = (DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,1))
+          UBUS(1,N) = (COS(D1)*DBUS(N)/SECBUS(N)) * COS(ANGBUS(N,1))
+          VBUS(1,N) = (COS(D1)*DBUS(N)/SECBUS(N)) * SIN(ANGBUS(N,1))
           IF(I2.GT.0) THEN
-            UBUS(2,N) = U(I2)
-            VBUS(2,N) = V(I2)
+            IF (PRESENT(KSCE)) THEN
+              VOFFSET = (KSCE(NPTSCE+NBUSE+N)-1)*NPOIN2
+            ELSE
+              VOFFSET = 0
+            ENDIF
+            UBUS(2,N) = U(I2+VOFFSET)
+            VBUS(2,N) = V(I2+VOFFSET)
           ELSE
             UBUS(2,N) = 0.D0
             VBUS(2,N) = 0.D0
           ENDIF
           IF(NCSIZE.GT.1) THEN
-            UBUS(2,N) = P_DMAX(UBUS(2,N))+P_DMIN(UBUS(2,N))
-            VBUS(2,N) = P_DMAX(VBUS(2,N))+P_DMIN(VBUS(2,N))
+            UBUS(2,N) = P_MAX(UBUS(2,N))+P_MIN(UBUS(2,N))
+            VBUS(2,N) = P_MAX(VBUS(2,N))+P_MIN(VBUS(2,N))
           ENDIF
         ELSEIF(DBUS(N).EQ.0.D0) THEN
           UBUS(1,N) = 0.D0
@@ -570,10 +605,10 @@
           UBUS(2,N) = 0.D0
           VBUS(2,N) = 0.D0
           IF(NCSIZE.GT.1) THEN
-            UBUS(1,N) = P_DMAX(UBUS(1,N))+P_DMIN(UBUS(1,N))
-            VBUS(1,N) = P_DMAX(VBUS(1,N))+P_DMIN(VBUS(1,N))
-            UBUS(2,N) = P_DMAX(UBUS(2,N))+P_DMIN(UBUS(2,N))
-            VBUS(2,N) = P_DMAX(VBUS(2,N))+P_DMIN(VBUS(2,N))
+            UBUS(1,N) = P_MAX(UBUS(1,N))+P_MIN(UBUS(1,N))
+            VBUS(1,N) = P_MAX(VBUS(1,N))+P_MIN(VBUS(1,N))
+            UBUS(2,N) = P_MAX(UBUS(2,N))+P_MIN(UBUS(2,N))
+            VBUS(2,N) = P_MAX(VBUS(2,N))+P_MIN(VBUS(2,N))
           ENDIF
         ENDIF
 !
@@ -604,7 +639,7 @@
               IF(I2.GT.0) THEN
                 IF (PRESENT(KSCE)) THEN
                   VOFFSET = (KSCE(NPTSCE+NBUSE+N)-1)*NPOIN2
-              ELSE
+                ELSE
                   VOFFSET = 0
                 ENDIF
                 TBUS%ADR(ITRAC)%P%R(N)       = T%ADR(ITRAC)%P%R(I2
@@ -618,11 +653,11 @@
             ENDIF
             IF(NCSIZE.GT.1) THEN
               TBUS%ADR(ITRAC)%P%R(NBUSE+N)=
-     &          P_DMAX(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
-     &         +P_DMIN(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
+     &          P_MAX(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
+     &         +P_MIN(TBUS%ADR(ITRAC)%P%R(NBUSE+N))
               TBUS%ADR(ITRAC)%P%R(N)      =
-     &          P_DMAX(TBUS%ADR(ITRAC)%P%R(N))
-     &         +P_DMIN(TBUS%ADR(ITRAC)%P%R(N))
+     &          P_MAX(TBUS%ADR(ITRAC)%P%R(N))
+     &         +P_MIN(TBUS%ADR(ITRAC)%P%R(N))
             ENDIF
           ENDDO
         ENDIF

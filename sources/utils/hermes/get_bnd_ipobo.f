@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE GET_BND_IPOBO
-!                    ************************
+!                   ************************
+                    SUBROUTINE GET_BND_IPOBO
+!                   ************************
 !
      &(FFORMAT,FID,NPOIN,NELEBD,TYP_BND_ELEM,IPOBO,IERR)
 !
@@ -29,13 +29,15 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
-      INTEGER,          INTENT(IN)  :: FID, NPOIN, NELEBD, TYP_BND_ELEM
+      INTEGER,          INTENT(IN)  :: FID, NPOIN, TYP_BND_ELEM
+      INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(INOUT) :: IPOBO(NPOIN)
       INTEGER,          INTENT(OUT) :: IERR
 !
@@ -48,19 +50,16 @@
 !
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
-          CALL GET_BND_IPOBO_SRF(FID, TYP_BND_ELEM,NPOIN,IPOBO, IERR)
+          CALL GET_BND_IPOBO_SRF(FID, NPOIN,IPOBO, IERR)
         CASE ('MED    ')
-          CALL GET_BND_IPOBO_MED(FID,TYP_BND_ELEM,NPOIN,NELEBD,IPOBO,
-     &      IERR)
+          CALL GET_BND_IPOBO_MED(FID,TYP_BND_ELEM,NPOIN,IPOBO,IERR)
+        CASE ('CGNS   ')
+          CALL GET_BND_IPOBO_CGNS(FID, TYP_BND_ELEM,NPOIN,IPOBO, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_IPOBO : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_BND_IPOBO: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

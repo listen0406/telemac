@@ -1,8 +1,8 @@
-!                    *******************
-                     SUBROUTINE RECEDING
-!                    *******************
+!                   *******************
+                    SUBROUTINE RECEDING
+!                   *******************
 !
-     &(H,ZF,HREC,V2DPAR,VOLU2D,IKLE,NPOIN,NELEM,NELMAX,DELTAH,HITS,
+     &(H,ZF,HREC,V2DPAR,IKLE,NPOIN,NELEM,NELMAX,DELTAH,HITS,
      & MESH,W1,YAFLODEL,FLODEL,DT)
 !
 !***********************************************************************
@@ -25,7 +25,6 @@
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS OF DEPTH
-!| VOLU2D         |-->| INTEGRAL OF BASES, NOT ASSEMBLED IN PARALLEL
 !| V2DPAR         |-->| INTEGRAL OF BASES, ASSEMBLED IN PARALLEL
 !| W1             |<->| WORK ARRAY FOR ELEMENTS IN A BIEF_OBJ STRUCTURE
 !| ZF             |-->| BOTTOM ELEVATION
@@ -42,7 +41,6 @@
       INTEGER,          INTENT(IN)    :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN)    :: HREC,DT
       DOUBLE PRECISION, INTENT(IN)    :: V2DPAR(NPOIN),ZF(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: VOLU2D(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),W1(NELEM,3)
       LOGICAL,          INTENT(IN)    :: YAFLODEL
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DELTAH,HITS,FLODEL
@@ -248,7 +246,7 @@
 !
 !       TAKES THESE FLUXES TO CORRECT FLODEL
 !
-        CALL FLUX_EF_VF(FLODEL%R,W1,MESH%NSEG,MESH%NELEM,
+        CALL FLUX_EF_VF(FLODEL%R,W1,MESH%NSEG,MESH%NELEM,MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.FALSE.,2)
 !

@@ -1,23 +1,23 @@
-!                    *****************
-                     SUBROUTINE PROPAG
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROPAG
+!                   *****************
 !
      &(U,V,H,UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
      & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,
      & SMH,MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,A23,A32,MBOR,
-     & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
-     & TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,
-     & LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     & TETAH,TETAHC,TETAU,TETAD,
+     & CV1,CV2,CV3,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
+     & TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T8,
+     & LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,DT,
+     & TETAH,TETAU,TETAD,
      & AGGLOH,AGGLOU,KDIR,INFOGR,KFROT,ICONVF,
-     & PRIVE,ISOUSI,BILMAS,MASSES,MASS_RAIN,YASMH,OPTBAN,CORCON,
+     & ISOUSI,BILMAS,MASSES,MASS_RAIN,YASMH,OPTBAN,CORCON,
      & OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
-     & MAT,RHS,UNK,TB,S,BD,PRECCU,SOLSYS,CFLMAX,OPDVIT,OPTSOU,
+     & MAT,RHS,UNK,TB,S,PRECCU,SOLSYS,OPDVIT,OPTSOU,
      & NFRLIQ,SLVPRO,EQUA,VERTIC,ADJO,ZFLATS,TETAZCOMP,UDEL,VDEL,DM1,
-     & ZCONV,COUPLING,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
+     & ZCONV,FLBOR,BM1S,BM2S,CV1S,VOLU2D,V2DPAR,UNSV2D,
      & NDGA1,NDGB1,NWEIRS,NPSING,HFROT,FLULIM,YAFLULIM,
      & FLULIMEBE,YAFLULIMEBE,RAIN,PLUIE,
-     & MAXADV,OPTADV_VI)
+     & MAXADV,OPTADV_VI,IKLE,NELMAX)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -148,7 +148,7 @@
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        17/04/2014
 !+        V7P0
-!+   Correction for weirs. The function P_DSUM for weirs must be called
+!+   Correction for weirs. The function P_SUM for weirs must be called
 !+   in all processors, so it must be called outside the test:
 !+   IF(MESH%NPTFR.GT0) where it was in previous versions.
 !
@@ -160,7 +160,7 @@
 !history  R.NHEILI (Univerte de Perpignan, DALI)
 !+        24/02/2016
 !+        V7
-!+        Compensated assembly of the interface node 
+!+        Compensated assembly of the interface node
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        15/03/2016
@@ -180,6 +180,12 @@
 !+   Adaptation to splitting of cvtrvf_pos into cvtrvf_nerd and
 !+   cvtrvf_eria.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A23            |<->| MATRIX
 !| A32            |<->| MATRIX
@@ -189,17 +195,14 @@
 !| AM1            |<->| MATRIX APPLYING TO H
 !| AM2            |<->| MATRIX APPLYING TO U
 !| AM3            |<->| MATRIX APPLYING TO V
-!| AT             |-->| TIME IN SECONDS
 !| ATMOS          |-->| IF YES, ATMOSPHERIC PRESSURE IN PATMOS
 !| AUBOR          |<--| LAW OF FRICTION ON BOUNDARIES
 !|                |   | NUT*DU/DN=AUBOR*U+BUBOR
-!| BD             |---| ??????  NOT USED
 !| BILMAS         |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
 !| BM1S           |<->| MATRIX
 !| BM2            |<->| MATRIX
 !| BM2S           |<->| MATRIX
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFLMAX         |<--| MAXIMUM CFL NUMBER (OBSERVED IN CURRENT TIME STEP)
 !| CM1            |<->| MATRIX
 !| CM2            |<->| MATRIX
 !| CONVV          |-->| ARRAY OF LOGICAL GIVING THE VARIABLES TO BE
@@ -207,7 +210,6 @@
 !|                |   | CONVV(1):U,V CONVV(2):H
 !| CORCON         |-->| CONTINUITY CORRECTION ON POINTS WITH
 !|                |   | IMPOSED DEPTH (COMPATIBLE FLUX IS COMPUTED)
-!| COUPLING       |-->| STRING WITH THE LIST OF COUPLED PROGRAMMES
 !| CV1            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV2            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV3            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
@@ -238,6 +240,7 @@
 !|                |   | ICONVF(2) : H (MANDATORY VALUE = 5)
 !|                |   | ICONVF(3) : TRACERS
 !|                |   | ICONVF(4) : K AND EPSILON
+!| IKLE           |-->| CONNECTIVITY TABLE
 !| INFOGR         |-->| IF YES, INFORMATION ON GRADIENT
 !| IORDRH         |-->| ORDER OF INITIAL GUESS OF H
 !| IORDRU         |-->| ORDER OF INITIAL GUESS OF U
@@ -266,6 +269,7 @@
 !| MBOR           |<--| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPSING         |-->| NUMBER OF POINTS FOR EVERY SINGULARITY.
 !| NDGA1          |-->| NDGA1%ADR(I)%I(NP) : BOUNDARY NUMBER OF POINT NP
@@ -281,7 +285,6 @@
 !| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| PLUIE          |-->| RAIN OR EVAPORATION IN M/S IN A BIEF_OBJ
 !| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING'
-!| PRIVE          |-->| BLOCK OF WORK BIEF_OBJ STRUCTURES
 !| RAIN           |-->| IF YES, RAIN OR EVAPORATION
 !| RHS            |<->| BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
 !| RO             |-->| WATER DENSITY IF VARIABLE
@@ -297,7 +300,6 @@
 !| T4             |<->| WORK BIEF_OBJ STRUCTURE
 !| T5             |<->| WORK BIEF_OBJ STRUCTURE
 !| T6             |<->| WORK BIEF_OBJ STRUCTURE
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
 !| T8             |<->| WORK BIEF_OBJ STRUCTURE
 !| TB             |<->| BLOCK WITH T1,T2,...
 !| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
@@ -307,7 +309,6 @@
 !| TE5            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TETAD          |-->| IMPLICITATION ON DIFFUSION
 !| TETAH          |-->| IMPLICITATION OF H IN U EQUATION
-!| TETAHC         |-->| IMPLICITATION OF H IN CONTINUITY
 !| TETAU          |-->| IMPLICITATION OF U AND
 !| TM1            |<->| MATRIX
 !| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
@@ -351,26 +352,25 @@
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4),NWEIRS
+      INTEGER, INTENT(IN) :: NELMAX
       INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
       INTEGER, INTENT(IN) :: OPDVIT,NFRLIQ,HFROT,MAXADV,OPTADV_VI
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,3)
       DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOH,AGGLOU
-      DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU
+      DOUBLE PRECISION, INTENT(IN)    :: DT,GRAV,ROEAU
       DOUBLE PRECISION, INTENT(IN)    :: TETAZCOMP
-      DOUBLE PRECISION, INTENT(INOUT) :: CFLMAX,MASSES,MASS_RAIN
+      DOUBLE PRECISION, INTENT(INOUT) :: MASSES,MASS_RAIN
       LOGICAL, INTENT(IN) :: BILMAS,ATMOS,DIFVIT,INFOGR,CONVV(4),MSK
       LOGICAL, INTENT(IN) :: YASMH,ROVAR,PRECCU,VERTIC,ADJO,CORCON
       LOGICAL, INTENT(IN) :: YAFLULIM,RAIN,YAFLULIMEBE
       TYPE(SLVCFG), INTENT(INOUT)     :: SLVPRO
       CHARACTER(LEN=20),  INTENT(IN)  :: EQUA
-      CHARACTER(LEN=*) ,  INTENT(IN)  :: COUPLING
 !
 !  STRUCTURES OF VECTORS
 !
@@ -379,7 +379,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)    :: VOLU2D,V2DPAR,UNSV2D,FLULIM
       TYPE(BIEF_OBJ), INTENT(INOUT) :: RO,UDEL,VDEL,DM1,ZCONV,FLBOR
       TYPE(BIEF_OBJ), INTENT(IN)    :: UTILD,VTILD,PATMOS,CF
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: U,V,H,CV1,CV2,CV3,PRIVE,DH,DHN
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: U,V,H,CV1,CV2,CV3,DH,DHN
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CV1S
       TYPE(BIEF_OBJ), INTENT(INOUT) :: DU,DV,FU,FV,VISC,VISC_S,HTILD
       TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR,HBOR,AUBOR,LIMPRO
@@ -389,8 +389,7 @@
 !     TE : BY ELEMENT               TE4,TE5 ONLY IF OPTBAN=3
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TE1,TE2,TE3,TE4,TE5,ZFLATS
 !     T  : BY POINT
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: W1
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T8
 !     DUMMY STRUCTURE
       TYPE(BIEF_OBJ), INTENT(IN)    :: S
 !
@@ -405,7 +404,7 @@
 !
 !  STRUCTURES OF BLOCKS
 !
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: MASK,MAT,RHS,UNK,TB,BD,DIRBOR
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: MASK,MAT,RHS,UNK,TB,DIRBOR
 !
 !-----------------------------------------------------------------------
 !
@@ -419,11 +418,6 @@
       INTEGER I1,I2,I3,DIMLIM,DIMGLO,N,IOPT,DISCLIN
 !
       DOUBLE PRECISION Z(1),SL1,SL1U,C,FL1,FL2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
       LOGICAL MSKGRA
 !
@@ -527,7 +521,7 @@
 !
         IF(OPDVIT.EQ.2) THEN
 !         SAVES DIFFUSION
-          CALL OS('X=Y     ',VISC_S,VISC,VISC,C)
+          CALL OS('X=Y     ',X=VISC_S,Y=VISC)
 !         MULTIPLIES DIFFUSION BY HPROP
           CALL OV_2('X=XY    ',VISC%R,1,HPROP%R,1,Z,1,C,
      &                         VISC%MAXDIM1,VISC%DIM1)
@@ -555,19 +549,18 @@
             ENDIF
           ENDDO
           IF(T4%ELM.NE.IELMU) CALL CHGDIS(T4,T4%ELM,IELMU,MESH)
-          CALL OM( 'M=X(M)  ' , TM1 , TM1 , S  , C , MESH )
-          CALL OM( 'M=DM    ' , TM1 , TM1 , T4 , C , MESH )
+          CALL OM('M=X(M)  ', M=TM1, MESH=MESH)
+          CALL OM('M=DM    ', M=TM1, D=T4, MESH=MESH)
 !         RESTORES DIFFUSION
-          CALL OS('X=Y     ',VISC,VISC_S,VISC_S,C)
+          CALL OS('X=Y     ',X=VISC,Y=VISC_S)
         ENDIF
 !
-!       'IF' ADDED ON 23/07/2002 BY JMH (MAY HAPPEN IN PARALLEL MODE)
-!
+        ! NELEB MAY BE NUL IN PARALLEL MODE
         IF(MESH%NELEB.GT.0) THEN
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
      &                IELBOR(IELMU,1),IELBOR(IELMU,1),
      &               -1.D0,AUBOR,S,S,S,S,S,MESH,.TRUE.,MASK%ADR(UNEU)%P)
-          CALL OM( 'M=M+N   ' , TM1 , MBOR , S , C , MESH )
+          CALL OM('M=M+N   ', M=TM1, N=MBOR, MESH=MESH)
         ENDIF
 !
 !       EXPLICIT PART DEALT WITH IN THE NEXT IF(DIFVIT...
@@ -578,7 +571,7 @@
 !
 !  COMPUTES THE FREE SURFACE ELEVATION (IN T8)
 !
-      CALL OS( 'X=Y+Z   ' , T8 , HN , ZF , C )
+      CALL OS('X=Y+Z   ', X=T8, Y=HN, Z=ZF)
 !
 !  OPTION 1 FOR THE TREATMENT OF TIDAL FLATS
 !  A MASK MAY BE USED FOR TIDAL FLATS ALTHOUGH THIS
@@ -621,7 +614,7 @@
         MSKGRA = .TRUE.
 !       IF OPTBAN=1 THE MASK USED HERE SHOULD HAVE VALUES
         IF(OPTBAN.NE.1.AND.OPTBAN.NE.3) THEN
-          CALL OV('X=Y     ',TE3%R,MASKEL%R,MASKEL%R,C,TE3%DIM1)
+          CALL OV('X=Y     ', X=TE3%R, Y=MASKEL%R, DIM1=TE3%DIM1)
         ENDIF
       ELSE
         MSKGRA = .FALSE.
@@ -640,7 +633,7 @@
 !
       IF(ROVAR) THEN
 !
-        CALL OS( 'X=X+C   ' , RO , S , S , -ROEAU )
+        CALL OS( 'X=X+C   ' , X=RO , C=-ROEAU )
 !
 !       PRESSURE BAROCLINE
 !
@@ -648,7 +641,7 @@
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
         CALL VECTOR(CV3,'+','GGRADF         Y',IELMU,
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
-        CALL OS( 'X=X+C   ' , RO , S , S , +ROEAU )
+        CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
 !
       ENDIF
 !
@@ -683,7 +676,7 @@
 !
 !                           OPTBAN.NE.3 TO AVOID POROSITY IN AM2
       IF(IELMU.EQ.IELMH.AND.OPTBAN.NE.3) THEN
-        CALL OM( 'M=N     ' , AM2 , AM1 , S , C , MESH )
+        CALL OM('M=N     ', M=AM2, N=AM1, MESH=MESH)
       ELSE
         CALL MATRIX(AM2,'M=N     ',FORMUL,IELMU,IELMU,
      &              SL1,TE3,S,S,S,S,S,MESH,MSK,MASKEL)
@@ -691,8 +684,8 @@
 !     MASS-LUMPING OF AM2 :
       IF(AGGLOU.GT.0.001D0) THEN
         CALL LUMP(T2,AM2,MESH,AGGLOU)
-        CALL OM( 'M=CN    ' , AM2 , AM2 , S  , 1.D0-AGGLOU , MESH )
-        CALL OM( 'M=M+D   ' , AM2 , AM2 , T2 , C           , MESH )
+        CALL OM('M=CM    ', M=AM2, C=1.D0-AGGLOU, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM2, D=T2, MESH=MESH)
       ENDIF
 !
       ELSEIF(SOLSYS.EQ.2) THEN
@@ -712,8 +705,8 @@
 !
       IF(AGGLOH.GT.0.001D0) THEN
         CALL LUMP(T1,AM1,MESH,AGGLOH)
-        CALL OM( 'M=CN    ' , AM1 , AM1 , S , 1.D0-AGGLOH , MESH )
-        CALL OM( 'M=M+D   ' , AM1 , AM1 , T1 , C          , MESH )
+        CALL OM('M=CM    ', M=AM1, C=1.D0-AGGLOH, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T1, MESH=MESH)
       ENDIF
 !
 ! END OF MASS-LUMPING
@@ -722,7 +715,7 @@
 ! FOR THE COMPUTATION OF THE TERMS FROM TIME DERIVATIVES
 !
       IF(SOLSYS.EQ.1) THEN
-        CALL OM( 'M=N     ' , AM3 , AM2 , S , C , MESH )
+        CALL OM('M=N     ', M=AM3, N=AM2, MESH=MESH)
       ELSEIF(SOLSYS.EQ.2) THEN
         CALL OS('X=Y     ',X=AM3%D,Y=AM2%D)
         AM3%TYPDIA=AM2%TYPDIA
@@ -776,7 +769,7 @@
           IF(BILMAS) MASSES = DT * BIEF_SUM(SMH)
         ENDIF
 !       THE FOLLOWING LINE GOES IN BILAN
-!       IF (NCSIZE.GT.1) MASSES=P_DSUM (MASSES)
+!       IF (NCSIZE.GT.1) MASSES=P_SUM (MASSES)
       ENDIF
 !
 !     SAME THING WITH RAIN-EVAPORATION (LIKE OPTSOU=1)
@@ -846,9 +839,9 @@
 !       MATRIX : AM2 HAS A NON-SYMMETRICAL STRUCTURE
 !
         IF(AM2%TYPEXT.NE.'Q') THEN
-          CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+          CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
         ENDIF
-        CALL OM( 'M=M+CN  ' , AM2 , CM2 , S , TETAU , MESH )
+        CALL OM('M=M+CN  ', M=AM2, N=CM2, C=TETAU, MESH=MESH)
 !
         CALL OS( 'X=X+Y   ' , X=T1 , Y=UN )
         CALL OS( 'X=X+Y   ' , X=T2 , Y=VN )
@@ -878,26 +871,28 @@
           IT1%I(I)=LIMPRO%I(DIMLIM+I)
           IT2%I(I)=LIMPRO%I(2*DIMLIM+I)
         ENDDO
-        CALL CVTRVF(T1,UN,S,.FALSE.,.TRUE.,H,HN,
+        CALL CVTRVF(T1,UN,S,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
-     &              1,S,S,FU,S,.FALSE.,S,.FALSE.,UBOR,MASK,MESH,
-     &              AGGLOH,TE1,DT,INFOGR,BILMAS,
-     &              1,MSK,MASKEL,S,C,1,IT1%I,
+     &              1,FU,S,.FALSE.,S,.FALSE.,UBOR,MASK,MESH,
+     &              AGGLOH,DT,INFOGR,
+     &              MSK,MASKEL,S,C,1,IT1%I,
      &              KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVPRO)
-        CALL CVTRVF(T2,VN,S,.FALSE.,.TRUE.,H,HN,
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVPRO)
+        CALL CVTRVF(T2,VN,S,H,HN,
      &              HPROP,UCONV,VCONV,S,S,
-     &              1,S,S,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
-     &              AGGLOH,TE1,DT,INFOGR,BILMAS,
-     &              1,MSK,MASKEL,S,C,1,IT2%I,
+     &              1,FV,S,.FALSE.,S,.FALSE.,VBOR,MASK,MESH,
+     &              AGGLOH,DT,INFOGR,
+     &              MSK,MASKEL,S,C,1,IT2%I,
      &              KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,TB%ADR(12)%P,MASKPT,
      &              RAIN,PLUIE,0.D0,OPTADV_VI,TB,13,BM1S,TB2,NCO_DIST,
      &              NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVPRO)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVPRO)
         IF(IELMU.NE.11) THEN
           CALL CHGDIS(T1,DISCLIN,IELMU,MESH)
           CALL CHGDIS(T2,DISCLIN,IELMU,MESH)
@@ -927,21 +922,21 @@
         IF(ICONVF(1).EQ.ADV_LPO_TF.OR.ICONVF(1).EQ.ADV_NSC_TF) THEN
 !         THIS IS EQUIVALENT TO TWO SUCCESSIVE CALLS TO CVTRVF_NERD
 !         FOR U AND V
-          CALL CVTRVF_NERD_2(T1,UN,S,T2,VN,S,.FALSE.,.TRUE.,H,HN,
+          CALL CVTRVF_NERD_2(T1,UN,S,T2,VN,S,H,HN,
      &        HPROP,UCONV,VCONV,S,S,
-     &        1,S,S,FU,FV,S,.FALSE.,S,S,.FALSE.,UBOR,VBOR,MASK,MESH,
+     &        1,FU,FV,S,.FALSE.,S,S,.FALSE.,UBOR,VBOR,MASK,MESH,
      &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
      &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,
      &        TB%ADR(22)%P,
-     &        AGGLOH,TE1,DT,INFOGR,BILMAS,1,MSK,MASKEL,S,C,1,
+     &        DT,INFOGR,MSK,MASKEL,1,
      &        LIMPRO%I(1+DIMLIM:2*DIMLIM),
      &        LIMPRO%I(1+2*DIMLIM:3*DIMLIM),
      &        KDIR,KDDL,MESH%NPTFR,FLBOR,.FALSE.,
-     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
+     &        UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,
      &        MESH%GLOSEG%I(       1:  DIMGLO),
      &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
-     &        MESH%NBOR%I,FLULIM%R,YAFLULIM,RAIN,PLUIE,0.D0,0.D0,
+     &        MESH%NBOR%I,RAIN,PLUIE,0.D0,0.D0,
      &        MAXADV)
 !                       2: HARDCODED OPTION
         ELSE
@@ -992,9 +987,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,2002) ICONVF(1)
-        IF(LNG.EQ.2) WRITE(LU,2003) ICONVF(1)
-2002    FORMAT(1X,'PROPAG : FORME DE LA CONVECTION DE U INCONNUE :',1I6)
+        WRITE(LU,2003) ICONVF(1)
 2003    FORMAT(1X,'PROPAG : UNKNOWN TYPE OF ADVECTION FOR U: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -1034,16 +1027,16 @@
         CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.TRUE.,TE3)
 !
-        CALL OS( 'X=XY    ' , X=T3 , Y=T2 )
-        CALL OS( 'X=XY    ' , X=T4 , Y=T2 )
+        CALL OS('X=XY    ', X=T3 , Y=T2 )
+        CALL OS('X=XY    ', X=T4 , Y=T2 )
 !
         IF(VERTIC) THEN
           CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &              -1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
-          CALL OS( 'X=XY    ' , T5 , T2 , S , C )
-          CALL OS( 'X=XY    ' , T6 , T2 , S , C )
-          CALL OS( 'X=X+Y   ' , T3 , T5 , S , C )
-          CALL OS( 'X=X+Y   ' , T4 , T6 , S , C )
+          CALL OS('X=XY    ', X=T5, Y=T2)
+          CALL OS('X=XY    ', X=T6, Y=T2)
+          CALL OS('X=X+Y   ', X=T3, Y=T5)
+          CALL OS('X=X+Y   ', X=T4, Y=T6)
         ENDIF
 !
       ELSE
@@ -1108,9 +1101,9 @@
           IF(TETAD.LT.0.9999D0) THEN
             IF(TETAD.GT.0.0001D0) THEN
               IF(AM2%TYPEXT.EQ.'S'.AND.TM1%TYPEXT.EQ.'Q') THEN
-                CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+                CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
               ENDIF
-              CALL OM( 'M=M+CN  ' , AM2 , TM1 , S , TETAD , MESH )
+              CALL OM('M=M+CN  ', M=AM2, N=TM1, C=TETAD, MESH=MESH)
             ENDIF
 !           EXPLICIT PART :
             CALL MATVEC( 'X=X+CAY ',CV2,TM1,UN,TETAD-1.D0,MESH)
@@ -1118,15 +1111,14 @@
           ELSE
 !           ENTIRELY IMPLICIT
             IF(AM2%TYPEXT.EQ.'S'.AND.TM1%TYPEXT.EQ.'Q') THEN
-              CALL OM( 'M=X(M)  ' , AM2 , AM2 , S , C , MESH )
+              CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
             ENDIF
-            CALL OM( 'M=M+N   ' , AM2 , TM1 , S , C , MESH )
+            CALL OM('M=M+N   ', M=AM2, N=TM1, MESH=MESH)
           ENDIF
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,*) 'PROPAG : MAUVAIS CHOIX POUR SOLSYS'
-          IF(LNG.EQ.2) WRITE(LU,*) 'PROPAG : WRONG CHOICE FOR SOLSYS'
+          WRITE(LU,*) 'PROPAG : WRONG CHOICE FOR SOLSYS'
           CALL PLANTE(1)
           STOP
 !
@@ -1137,7 +1129,7 @@
 !    AM3 = AM2 (DIFFUSION HAS BEEN ADDED TO AM2, NOT TO AM3)
 !
       IF(SOLSYS.EQ.1) THEN
-        CALL OM( 'M=N     ' , AM3 , AM2 , S , C , MESH )
+        CALL OM('M=N     ', M=AM3, N=AM2, MESH=MESH)
       ELSEIF(SOLSYS.EQ.2) THEN
         CALL OS('X=Y     ',X=AM3%D,Y=AM2%D)
       ENDIF
@@ -1157,8 +1149,8 @@
 !       MASS-LUMPING :
         IF(AGGLOH.GT.0.001D0) THEN
           CALL LUMP(T1,TM1,MESH,AGGLOH)
-          CALL OM( 'M=CN    ' , TM1 , TM1 , S , 1.D0-AGGLOH , MESH )
-          CALL OM( 'M=M+D   ' , TM1 , TM1 , T1 , C          , MESH )
+          CALL OM('M=CM    ', M=TM1, C=1.D0-AGGLOH, MESH=MESH)
+          CALL OM('M=M+D   ', M=TM1, D=T1, MESH=MESH)
         ENDIF
         CALL MATVEC('X=X+AY  ',CV1,TM1,HN,C,MESH)
       ENDIF
@@ -1167,8 +1159,8 @@
 !
 !  TAKES THE IMPLICIT SOURCE TERMS INTO ACCOUNT:
 !
-      CALL OM( 'M=M+D   ' , AM2,AM2 , T3 , C , MESH )
-      CALL OM( 'M=M+D   ' , AM3,AM3 , T4 , C , MESH )
+      CALL OM('M=M+D   ', M=AM2, D=T3, MESH=MESH)
+      CALL OM('M=M+D   ', M=AM3, D=T4, MESH=MESH)
 !
 !=======================================================================
 !
@@ -1245,8 +1237,8 @@
             ENDIF
 !           IN PARALLEL ASSEMBLED FLUXES
             IF(NCSIZE.GT.1) THEN
-              FL1=P_DSUM(FL1)
-              FL2=P_DSUM(FL2)
+              FL1=P_SUM(FL1)
+              FL2=P_SUM(FL2)
             ENDIF
 !           MULTIPLICATION FACTOR SO THAT BOTH FLUXES ARE EQUAL
             IF(ABS(FL1).GT.1.D-4.AND.ABS(FL2).GT.1.D-4) THEN
@@ -1316,17 +1308,15 @@
           CALL OS( 'X=0     ' , X=DH )
           CALL OS( 'X=0     ' , X=DHN)
         ENDIF
-        IF (LT.GT.2) CALL OS( 'X=CX    ' , DH , S , S , 2.D0 )
-        CALL OS( 'X=X-Y   ' , DH , DHN , S , C )
+        IF (LT.GT.2) CALL OS('X=CX    ' , X=DH , C=2.D0 )
+        CALL OS( 'X=X-Y   ' , X=DH , Y=DHN)
 !       STORES DH(N) IN DH(N-1)
-        CALL OS( 'X=X+Y   ' , DHN , DH   , S , C     )
-        CALL OS( 'X=CX    ' , DHN , DHN  , S , 0.5D0 )
+        CALL OS( 'X=X+Y   ' , X=DHN , Y=DH)
+        CALL OS( 'X=CX    ' , X=DHN , C=0.5D0 )
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,30) IORDRH
-        IF(LNG.EQ.2) WRITE(LU,31) IORDRH
-30      FORMAT(1X,'PROPAG : IORDRH=',1I6,' VALEUR NON PREVUE')
+        WRITE(LU,31) IORDRH
 31      FORMAT(1X,'PROPAG : IORDRH=',1I6,' VALUE OUT OF RANGE')
         CALL PLANTE(1)
         STOP
@@ -1355,9 +1345,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,32) IORDRU
-        IF(LNG.EQ.2) WRITE(LU,33) IORDRU
-32      FORMAT(1X,'PROPAG : IORDRU=',1I6,' VALEUR NON PREVUE')
+        WRITE(LU,33) IORDRU
 33      FORMAT(1X,'PROPAG : IORDRU=',1I6,' VALUE OUT OF RANGE')
         CALL PLANTE(1)
         STOP
@@ -1384,8 +1372,10 @@
           AM3%D%E=0.D0
         ENDIF
 !       INVERSION OF AM2%D AND AM3%D (WILL BE USED AGAIN AT A LATER STAGE)
-        CALL OS( 'X=1/Y   ' , AM2%D , AM2%D , AM2%D , C ,2,0.D0,1.D-6)
-        CALL OS( 'X=1/Y   ' , AM3%D , AM3%D , AM3%D , C ,2,0.D0,1.D-6)
+        CALL OS('X=1/Y   ', X=AM2%D, Y=AM2%D,
+     &                      IOPT=2,INFINI=0.D0,ZERO=1.D-6)
+        CALL OS('X=1/Y   ', X=AM3%D, Y=AM3%D,
+     &                      IOPT=2,INFINI=0.D0,ZERO=1.D-6)
 !
 !       ADDS THE "DIFFUSION" MATRIX TO AM1
 !
@@ -1519,9 +1509,9 @@
         IF(CORCON.AND.NFRLIQ.GT.0) THEN
 !
 !         SAVES THE CONTINUITY EQUATION
-          CALL OM( 'M=N     ' , TM1  , AM1 , S , C , MESH )
-          CALL OM( 'M=N     ' , BM1S , BM1 , S , C , MESH )
-          CALL OM( 'M=N     ' , BM2S , BM2 , S , C , MESH )
+          CALL OM('M=N     ', M=TM1 , N=AM1, MESH=MESH)
+          CALL OM('M=N     ', M=BM1S, N=BM1, MESH=MESH)
+          CALL OM('M=N     ', M=BM2S, N=BM2, MESH=MESH)
           CALL OS( 'X=Y     ' ,X=CV1S,Y=CV1)
 !
         ENDIF
@@ -1561,19 +1551,19 @@
 !
 !     PRECONDITIONING FOR AM1
 !
-      IF(AM1%TYPEXT.EQ.'S') CALL OM( 'M=X(M)  ' , AM1,AM1 ,S,C,MESH )
-      CALL OM( 'M=DM    ' , AM1 , AM1 , T1    , C , MESH )
-      CALL OM( 'M=MD    ' , AM1 , AM1 , HTILD , C , MESH )
+      IF(AM1%TYPEXT.EQ.'S') CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
+      CALL OM('M=DM    ', M=AM1, D=T1   , MESH=MESH)
+      CALL OM('M=MD    ', M=AM1, D=HTILD, MESH=MESH)
 !
 !     PRECONDITIONING FOR BM1 AND BM2 :
 !
-      CALL OM( 'M=DM    ' , BM1 , BM1 , T1 , C , MESH )
-      CALL OM( 'M=DM    ' , BM2 , BM2 , T1 , C , MESH )
+      CALL OM('M=DM    ', M=BM1, D=T1, MESH=MESH)
+      CALL OM('M=DM    ', M=BM2, D=T1, MESH=MESH)
 !
 !     PRECONDITIONING FOR CM1 AND CM2 :
 !
-      CALL OM( 'M=MD    ' , CM1 , CM1 , HTILD , C , MESH )
-      CALL OM( 'M=MD    ' , CM2 , CM2 , HTILD , C , MESH )
+      CALL OM('M=MD    ', M=CM1, D=HTILD, MESH=MESH)
+      CALL OM('M=MD    ', M=CM2, D=HTILD, MESH=MESH)
 !
       ENDIF
 !
@@ -1596,13 +1586,13 @@
             A32%TYPDIA='Q'
             A23%TYPEXT='Q'
             A32%TYPEXT='Q'
-            CALL OM( 'M=0     ' , A23,A23 , S,C , MESH )
-            CALL OM( 'M=0     ' , A32,A32 , S,C , MESH )
+            CALL OM('M=0     ', M=A23, MESH=MESH)
+            CALL OM('M=0     ', M=A32, MESH=MESH)
             IF (AM2%TYPEXT.EQ.'S') THEN
-             CALL OM( 'M=X(M)  ' , AM2,AM2 , S,C , MESH )
+              CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
             ENDIF
             IF (AM3%TYPEXT.EQ.'S') THEN
-             CALL OM( 'M=X(M)  ' , AM3,AM3 , S,C , MESH )
+              CALL OM('M=X(M)  ', M=AM3, MESH=MESH)
             ENDIF
           ENDIF
         ENDIF
@@ -1623,13 +1613,11 @@
 !       CALL APPDOTS(CV2,MESH)
 !       CALL APPDOTS(CV3,MESH)
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
         CALL SOLVE(UNK,MAT,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #endif
-!< SEB @ HRW
 !
       ELSEIF(SOLSYS.EQ.2) THEN
 !
@@ -1640,24 +1628,22 @@
 !       STORES AM1 IN BM1 AND CV1 IN BM2%D
 !
         IF(CORCON.AND.NFRLIQ.GT.0) THEN
-          CALL OM('M=N     ',BM1,AM1,S,C,MESH)
-          CALL OS('X=Y     ',X=BM2%D,Y=CV1)
+          CALL OM('M=N     ', M=BM1, N=AM1, MESH=MESH)
+          CALL OS('X=Y     ', X=BM2%D, Y=CV1)
         ENDIF
 !
         CALL DIRICH(DH,AM1,CV1,HBOR,LIMPRO%I,TB,MESH,KDIR,MSK,MASKPT)
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
         CALL SOLVE(DH,AM1,CV1,TB,SLVPRO,INFOGR,MESH,TM1)
 #endif
-!< SEB @ HRW
 !
         NELEM=MESH%NELEM
         DO IELEM=1,NELEM
-          ZCONV%R(IELEM        )=DH%R(MESH%IKLE%I(IELEM        ))
-          ZCONV%R(IELEM+  NELEM)=DH%R(MESH%IKLE%I(IELEM+  NELEM))
-          ZCONV%R(IELEM+2*NELEM)=DH%R(MESH%IKLE%I(IELEM+2*NELEM))
+          ZCONV%R(IELEM        )=DH%R(IKLE(IELEM,1))
+          ZCONV%R(IELEM+  NELEM)=DH%R(IKLE(IELEM,2))
+          ZCONV%R(IELEM+2*NELEM)=DH%R(IKLE(IELEM,3))
         ENDDO
         IF(ABS(1.D0-TETAZCOMP).GT.1.D-6) THEN
           C=(1.D0-TETAZCOMP)/TETAH
@@ -1667,9 +1653,9 @@
           ELSE
 !           FREE SURFACE LINEAR
             DO IELEM=1,NELEM
-              I1=MESH%IKLE%I(IELEM        )
-              I2=MESH%IKLE%I(IELEM+  NELEM)
-              I3=MESH%IKLE%I(IELEM+2*NELEM)
+              I1=IKLE(IELEM,1)
+              I2=IKLE(IELEM,2)
+              I3=IKLE(IELEM,3)
               ZCONV%R(IELEM        )=ZCONV%R(IELEM        )+
      &        C*(T8%R(I1))
               ZCONV%R(IELEM+  NELEM)=ZCONV%R(IELEM+  NELEM)+

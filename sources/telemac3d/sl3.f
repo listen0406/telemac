@@ -1,11 +1,11 @@
-!                    *****************************
-                     DOUBLE PRECISION FUNCTION SL3
-!                    *****************************
+!                   *****************************
+                    DOUBLE PRECISION FUNCTION SL3
+!                   *****************************
 !
      &( I , TIME , N , ENTET )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    PRESCRIBES THE FREE SURFACE ELEVATION FOR LEVEL
@@ -37,6 +37,11 @@
 !+        28/09/2015
 !+        V7P1
 !+   Removing hardcoded array OK.
+!
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_SL3 User Fortran where the modifications are done
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
@@ -80,10 +85,8 @@
           WRITE(FCT(4:5),FMT='(I2)') I
           FCT(6:6)=')'
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,*) 'SL3 NE PEUT PAS GERER PLUS
-     &                               DE 99 FRONTIERES'
-          IF (LNG.EQ.2) WRITE(LU,*) 'SL3 NOT PROGRAMMED FOR MORE
-     &                               THAN 99 BOUNDARIES'
+          WRITE(LU,*) 'SL3 NOT PROGRAMMED FOR MORE
+     &                 THAN 99 BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -94,10 +97,12 @@
 !
       IF(.NOT.OKSL3(I).OR.T3D_FILES(T3DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     SL IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         SL3 = COTIMP(I)
+!
+        ! USER UPDATE OF VALUE
+        CALL USER_SL3(I, TIME, N, ENTET, SL3)
 !
       ENDIF
 !

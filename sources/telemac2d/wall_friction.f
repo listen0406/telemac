@@ -1,9 +1,9 @@
-!                    ************************
-                     SUBROUTINE WALL_FRICTION
-!                    ************************
+!                   ************************
+                    SUBROUTINE WALL_FRICTION
+!                   ************************
 !
      &(UETUTA,AUBOR,CFBOR,DISBOR,UN,VN,LIMPRO,NBOR,NPTFR,
-     & KARMAN,PROPNU,LISRUG,KNEU,KDIR,KENT,KENTU,KADH,KLOG,IELMU,IKLBOR,
+     & KARMAN,PROPNU,LISRUG,KNEU,IELMU,IKLBOR,
      & NELEB,NELEBX)
 !
 !***********************************************************************
@@ -40,12 +40,7 @@
 !| CFBOR          |-->| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARIES
 !| DISBOR         |-->| DISTANCE BETWEEN BOUNDARY AND NEAREST POINTS INSIDE
 !| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
 !| KARMAN         |-->| VON KARMAN CONSTANT
-!| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
-!| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
 !| LIMPRO         |-->| BOUNDARY CONDITIONS FOR PROPAGATION (SEE PROPIN)
 !| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
@@ -61,7 +56,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,LISRUG,KNEU,KDIR,KENT,KADH,KLOG,KENTU
+      INTEGER, INTENT(IN) :: NPTFR,LISRUG,KNEU
       INTEGER, INTENT(IN) :: IELMU,NELEB,NELEBX
       INTEGER, INTENT(IN) :: LIMPRO(NPTFR,6),NBOR(NPTFR)
       INTEGER, INTENT(IN) :: IKLBOR(NELEBX,2)
@@ -130,9 +125,7 @@
       ELSE
 !     ****
 !
-        IF(LNG.EQ.1) WRITE(LU,400) LISRUG
-        IF(LNG.EQ.2) WRITE(LU,401) LISRUG
-400     FORMAT(1X,'WALL_FRICTION : REGIME DE TURBULENCE INCONNU :',1I6)
+        WRITE(LU,401) LISRUG
 401     FORMAT(1X,'WALL_FRICTION: UNKNOWN TURBULENCE MODEL : ',1I6)
         CALL PLANTE(1)
         STOP

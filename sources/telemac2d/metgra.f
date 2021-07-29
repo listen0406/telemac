@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE METGRA
-!                    *****************
+!                   *****************
+                    SUBROUTINE METGRA
+!                   *****************
 !
-     &(RO,ESTIME,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,RSTART,R02,R03)
+     &(RO,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,RSTART,R02,R03)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DESC           |<--| VECTOR USED TO CHANGE THE SET OF STRICKLERS'
-!| ESTIME         |---| ?????? NOT USED
 !| GRADJ          |-->| GRADIENT OF COST FUNCTION (ITERATION K)
 !| GRADJN         |-->| GRADIENT OF COST FUNCTION (ITERATION K-1)
 !| JCOUT1         |-->| COST FUNCTION
@@ -54,7 +53,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER , INTENT(IN)             :: NPARAM,OPTID
-      CHARACTER(LEN=72)                :: ESTIME
       DOUBLE PRECISION , INTENT(IN)    :: JCOUT1
       LOGICAL , INTENT(IN)             :: RSTART
       TYPE(BIEF_OBJ) , INTENT(IN)      :: GRADJ,GRADJN
@@ -77,8 +75,7 @@
       ENDDO
 !
       IF(DENOM.LT.1.D-12) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'METGRA : GRADIENT TROP PETIT, ARRET'
-        IF(LNG.EQ.2) WRITE(LU,*) 'METGRA: GRADIENT TOO SMALL, STOP'
+        WRITE(LU,*) 'METGRA: GRADIENT TOO SMALL, STOP'
         WRITE(LU,*) 'DENOM = ',DENOM
         CALL PLANTE(1)
         STOP
@@ -96,7 +93,7 @@
 !
 !       COMPUTES THE DIRECTION OF INITIAL DESCENT
 !
-        CALL OV('X=Y     ',DESC%R,GRADJ%R,GRADJ%R,0.D0,NPARAM)
+        CALL OV('X=Y     ', X=DESC%R, Y=GRADJ%R, DIM1=NPARAM)
 !
 !-----------------------------------------------------------------------
 !
@@ -108,11 +105,12 @@
 !
 !       COMPUTES THE DIRECTION OF DESCENT
 !
-        CALL OV('X=Y+CZ  ',DESC%R,GRADJ%R,DESC%R,R1,NPARAM)
+        CALL OV('X=Y+CZ  ', X=DESC%R, Y=GRADJ%R, Z=DESC%R, C=R1,
+     &          DIM1=NPARAM)
 !
         DENOM=0.D0
         DO I=1,NPARAM
-           DENOM=DENOM+GRADJ%R(I)*DESC%R(I)
+          DENOM=DENOM+GRADJ%R(I)*DESC%R(I)
         ENDDO
         R03 = - JCOUT1/DENOM
         RO =R03

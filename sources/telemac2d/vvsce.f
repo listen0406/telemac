@@ -1,6 +1,6 @@
-!                    *******************************
-                     DOUBLE PRECISION FUNCTION VVSCE
-!                    *******************************
+!                   *******************************
+                    DOUBLE PRECISION FUNCTION VVSCE
+!                   *******************************
 !
      &( TIME , I )
 !
@@ -11,8 +11,6 @@
 !brief    GIVES THE VALUE OF VELOCITY ALONG Y AT SOURCES.
 !+                ALLOWS TO DEFINE VELOCITIES THAT ARE VARIABLE IN
 !+                TIME AND IN THE VERTICAL.
-!
-!warning  USER SUBROUTINE
 !
 !history  J-M HERVOUET (LNH)
 !+        17/08/1994
@@ -50,6 +48,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       VVSCE = VSCE(I)
+
+      CALL USER_VVSCE(VVSCE, TIME, I)
 !
 !-----------------------------------------------------------------------
 !

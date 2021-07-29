@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE RUNOFF_SCS_CN
-!                    ************************
+!                   ************************
+                    SUBROUTINE RUNOFF_SCS_CN
+!                   ************************
 !
 !
      & (PLUIE,ACCFA,ACCIA,ACCROFF,ACCROF_OLD,RAIN_MPS,AMC,CN,ZF,ZFSLOP,
@@ -53,8 +53,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,T5,T6,T7,T8,T9,T10,
-     &                                  IASCNOPT,ENTET,T2DFO1
+      USE DECLARATIONS_TELEMAC2D, ONLY: DT,LT,AT,HN,POTMAXRET,IABST,
+     &                                  ACCR,T8,T9,T10,IASCNOPT,ENTET,
+     &                                  T2DFO1
       USE INTERFACE_TELEMAC2D, EX_RUNOFF_SCS_CN => RUNOFF_SCS_CN
 !
       IMPLICIT NONE
@@ -88,14 +89,14 @@
 !
 !     INITIALIZATION
       IF(LT.EQ.1)THEN
-        CALL OV('X=C     ',T5%R,T5%R,T5%R,0.D0,NPOIN)
-        CALL OV('X=C     ',T6%R,T6%R,T6%R,0.D0,NPOIN)
-        CALL OV('X=C     ',T7%R,T7%R,T7%R,0.D0,NPOIN)
-        CALL OV('X=C     ',ACCROF_OLD%R,ACCROFF,ACCROFF,0.D0,NPOIN)
+        CALL OV('X=C     ', X=POTMAXRET%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=IABST%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=ACCR%R, C=0.D0, DIM1=NPOIN)
+        CALL OV('X=C     ', X=ACCROF_OLD%R, C=0.D0, DIM1=NPOIN)
       ENDIF
-      CALL OV('X=C     ',ACCIA,ACCIA,ACCIA,0.D0,NPOIN)
-      CALL OV('X=C     ',ACCFA,ACCFA,ACCFA,0.D0,NPOIN)
-      CALL OV('X=C     ',ACCROFF,ACCROFF,ACCROFF,0.D0,NPOIN)
+      CALL OV('X=C     ', X=ACCIA, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=ACCFA, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=ACCROFF, C=0.D0, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !
@@ -131,14 +132,8 @@
 !
         IF(LT.EQ.1) THEN
           RF_HDUR = RAIN_HDUR * A / (RAIN_HDUR**B + C)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN: VOLUME TOTAL DE PRECIPITATION'
-            WRITE(LU,*) '               D''APRES DONNEES UTILISATEUR:'
-            WRITE(LU,*)                 RF_HDUR, 'MM'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN: TOTAL RAINFALL VOLUME ACCORDING'
-            WRITE(LU,*) '               TO USER DATA:', RF_HDUR, 'MM'
-          ENDIF
+          WRITE(LU,*) 'RUNOFF_SCS_CN: TOTAL RAINFALL VOLUME ACCORDING'
+          WRITE(LU,*) '               TO USER DATA:', RF_HDUR, 'MM'
         ENDIF
 !
 !       PEAK DECENTERING PARAMETER R, 0. =< R =< 1.
@@ -202,13 +197,8 @@
 !
         IF(AT.LT.AT1) THEN
           WRITE(LU,*)' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : DEBUT TARDIF DU FICHIER'
-            WRITE(LU,*)'                HYETOGRAMME'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : LATE BEGINNING OF HYETOGRAPH'
-            WRITE(LU,*)'                FILE'
-          ENDIF
+          WRITE(LU,*)'RUNOFF_SCS_CN : LATE BEGINNING OF HYETOGRAPH'
+          WRITE(LU,*)'                FILE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -224,23 +214,13 @@
 !
 100       CONTINUE
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : ERREUR DANS LE FICHIER'
-            WRITE(LU,*)'                HYETOGRAMME'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : ERROR IN THE HYETOGRAPH FILE'
-          ENDIF
+          WRITE(LU,*)'RUNOFF_SCS_CN : ERROR IN THE HYETOGRAPH FILE'
           CALL PLANTE(1)
           STOP
 !
 200       CONTINUE
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : FIN PREMATUREE DU FICHIER'
-            WRITE(LU,*)'                HYETOGRAMME'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*)'RUNOFF_SCS_CN : HYETOGRAPH FILE TOO SHORT'
-          ENDIF
+          WRITE(LU,*)'RUNOFF_SCS_CN : HYETOGRAPH FILE TOO SHORT'
           CALL PLANTE(1)
           STOP
 !
@@ -249,13 +229,8 @@
 !     RAINFALL DEFINITION OPTION NOT IMPLEMENTED
       ELSE
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'RUNOFF_SCS_CN : OPTION POUR LA DEFINITION DE LA'
-          WRITE(LU,*)'                PLUIE NON VALIDE               '
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'RUNOFF_SCS_CN : OPTION OF RAIN DEFINITION NOT'
-          WRITE(LU,*)'                IMPLEMENTED YET              '
-        ENDIF
+        WRITE(LU,*)'RUNOFF_SCS_CN : OPTION OF RAIN DEFINITION NOT'
+        WRITE(LU,*)'                IMPLEMENTED YET              '
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -264,15 +239,9 @@
 !     CHECK THAT RAINFALL IS POSITIVE (EVAPORATION NOT SUPPORTED)
       IF(RFM.LT.0.D0) THEN
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'RUNOFF_SCS_CN : PRECIPITATION NEGATIVE'
-          WRITE(LU,*)'                TROUVEE AU TEMPS', AT
-          WRITE(LU,*)'                EVAPORATION NON PRISE EN COMPTE'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'RUNOFF_SCS_CN : NEGATIVE RAINFALL FOUND'
-          WRITE(LU,*)'                AT TIME', AT
-          WRITE(LU,*)'                EVAPORATION NOT SUPPORTED'
-        ENDIF
+        WRITE(LU,*)'RUNOFF_SCS_CN : NEGATIVE RAINFALL FOUND'
+        WRITE(LU,*)'                AT TIME', AT
+        WRITE(LU,*)'                EVAPORATION NOT SUPPORTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -299,25 +268,18 @@
 !             IN THE EXAMPLE BELOW CN IS READ FROM PRIVE%ADR(1)%P%R:
 !
 !      IF(LT.EQ.1) THEN
-!        CALL OV('X=Y     ',CN%R,PRIVE%ADR(1)%P%R,PRIVE%ADR(1)%P%R,
-!     &                     0.D0,NPOIN)
+!        CALL OV('X=Y     ',X=CN%R,PRIVE%ADR(1)%P%R, Y=PRIVE%ADR(1)%P%R,
+!     &                     DIM1=NPOIN)
 !      ENDIF
 !
 !     CHECK THAT CN IS NOT GREATER THAN 100
       DO I=1,NPOIN
         IF((CN%R(I)-100.D0).GT.1.D-6) THEN
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN : IL Y A AU MOINS UN NOEUD'
-            WRITE(LU,*) '                AVEC CN > 100 DANS DONNEES'
-            WRITE(LU,*) '                D''ENTREE. PAR EXEMPLE:'
-            WRITE(LU,*) '                NOEUD:',I,'WITH CN=',CN%R(I)
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN : AT LEAST ONE NODE WITH'
-            WRITE(LU,*) '                CN VALUE > 100 FOUND IN'
-            WRITE(LU,*) '                INPUT DATA. FOR INSTANCE:'
-            WRITE(LU,*) '                NODE:',I,'WITH CN=',CN%R(I)
-          ENDIF
+          WRITE(LU,*) 'RUNOFF_SCS_CN : AT LEAST ONE NODE WITH'
+          WRITE(LU,*) '                CN VALUE > 100 FOUND IN'
+          WRITE(LU,*) '                INPUT DATA. FOR INSTANCE:'
+          WRITE(LU,*) '                NODE:',I,'WITH CN=',CN%R(I)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -325,17 +287,10 @@
 !     CHECK THAT CN IS NOT NEGATIVE
         IF(CN%R(I).LT.0.D0) THEN
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN : IL Y A AU MOINS UN NOEUD'
-            WRITE(LU,*) '                AVEC CN NEGATIF DANS DONNEES'
-            WRITE(LU,*) '                D''ENTREE. PAR EXEMPLE:'
-            WRITE(LU,*) '                NOEUD:',I,'WITH CN=',CN%R(I)
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'RUNOFF_SCS_CN : AT LEAST ONE NODE WITH'
-            WRITE(LU,*) '                NEGATIVE CN VALUE FOUND IN'
-            WRITE(LU,*) '          INPUT DATA. FOR INSTANCE:'
-            WRITE(LU,*) '                NODE:',I,'WITH CN=',CN%R(I)
-          ENDIF
+          WRITE(LU,*) 'RUNOFF_SCS_CN : AT LEAST ONE NODE WITH'
+          WRITE(LU,*) '                NEGATIVE CN VALUE FOUND IN'
+          WRITE(LU,*) '          INPUT DATA. FOR INSTANCE:'
+          WRITE(LU,*) '                NODE:',I,'WITH CN=',CN%R(I)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -411,15 +366,9 @@
         ENDIF
       ELSE
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'RUNOFF_SCS_CN : OPTION POUR RATIO DES PERTES'
-          WRITE(LU,*) '                INITIALES INCORRECTE: ', IASCNOPT
-          WRITE(LU,*) '                CHOIX POSSIBLES: 1 OU 2'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'RUNOFF_SCS_CN : INVALID OPTION FOR INITIAL'
-          WRITE(LU,*) '                ABSTRACTION RATIO: ', IASCNOPT
-          WRITE(LU,*) '                AVAILABLE OPTIONS: 1 OR 2'
-        ENDIF
+        WRITE(LU,*) 'RUNOFF_SCS_CN : INVALID OPTION FOR INITIAL'
+        WRITE(LU,*) '                ABSTRACTION RATIO: ', IASCNOPT
+        WRITE(LU,*) '                AVAILABLE OPTIONS: 1 OR 2'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -448,29 +397,24 @@
         ENDDO
       ELSE
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'RUNOFF_SCS_CN : OPTION AMC INCORRECTE: ',AMC
-          WRITE(LU,*) '                CHOIX POSSIBLES: 1, 2 OU 3'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'RUNOFF_SCS_CN : INVALID AMC OPTION: ',AMC
-          WRITE(LU,*) '                AVAILABLE OPTIONS: 1, 2 OR 3'
-        ENDIF
+        WRITE(LU,*) 'RUNOFF_SCS_CN : INVALID AMC OPTION: ',AMC
+        WRITE(LU,*) '                AVAILABLE OPTIONS: 1, 2 OR 3'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       ENDIF
 !
-!     POTENTIAL MAXIMAL RETENTION (POTMAXRET), M (STOCKED IN T5)
-!     INITIAL ABSTRACTION IA, M (STOCKED IN T6)
+!     POTENTIAL MAXIMAL RETENTION (POTMAXRET), M (STOCKED IN POTMAXRET)
+!     INITIAL ABSTRACTION IA, M (STOCKED IN IABST)
 !
       CC=25.4D0/1000.D0
 !
       DO I=1,NPOIN
 !       POTMAXRET(I) = 25.4D0*(1000.D0/CN%R(I)-10.D0)/1000.D0
 !       IA(I) = POTMAXRET(I) * IA_S
-        T5%R(I)=CC*(1000.D0/MAX(CN%R(I),EPS)-10.D0)
-        T6%R(I)=IA_S*T5%R(I)
+        POTMAXRET%R(I)=CC*(1000.D0/MAX(CN%R(I),EPS)-10.D0)
+        IABST%R(I)=IA_S*POTMAXRET%R(I)
       ENDDO
 !
 !
@@ -499,37 +443,37 @@
 !          runoff (ACCROFF = ACCRF - ACCIA - ACCFA).
 !
 !
-!     ACCUMULATED RAINFALL AT TIME AT (ACCRF), M (ACCRF STOCKED IN  T7)
+!     ACCUMULATED RAINFALL AT TIME AT (ACCRF), M (ACCRF STOCKED IN  ACCR)
 !     ACCRF = ACCRF + RFM
-      CALL OV('X=X+C   ',T7%R,T7%R,T7%R,RFM,NPOIN)
+      CALL OV('X=X+C   ', X=ACCR%R, C=RFM, DIM1=NPOIN)
 !
 !     ACCUMULATED INITIAL ABSTRACTION AT TIME AT (ACCIA), M
 !
       DO I=1,NPOIN
-        IF(T7%R(I).LT.T6%R(I)) THEN !IF ACCRF<IA
+        IF(ACCR%R(I).LT.IABST%R(I)) THEN !IF ACCRF<IA
 !         ACCIA = ACCRF
-          ACCIA(I) = T7%R(I)
+          ACCIA(I) = ACCR%R(I)
         ELSE
 !         ACCIA = IA
-          ACCIA(I) = T6%R(I)
+          ACCIA(I) = IABST%R(I)
         ENDIF
       ENDDO
 !
 !     ACCUMULATED FA AT TIME AT (ACCFA), M
       DO I=1,NPOIN
-        IF(T7%R(I).GT.T6%R(I)) THEN !IF ACCRF>IA
+        IF(ACCR%R(I).GT.IABST%R(I)) THEN !IF ACCRF>IA
 !         ACCFA = POTMAXRET * (ACCRF - IA) / (ACCRF - IA + POTMAXRET)
-          ACCFA(I)=T5%R(I)*(T7%R(I)-T6%R(I))/
-     &            (T7%R(I)-T6%R(I)+T5%R(I))
+          ACCFA(I)=POTMAXRET%R(I)*(ACCR%R(I)-IABST%R(I))/
+     &            (ACCR%R(I)-IABST%R(I)+POTMAXRET%R(I))
         ELSE
           ACCFA(I) = 0.D0
         ENDIF
       ENDDO
 !
 !     ACCUMULATED RUNOFF AT TIME AT (ACCROFF), M
-!     ACCROFF = ACCRF (=T7) - ACCIA - ACCFA
-      CALL OV('X=Y-Z   ',ACCROFF,T7%R,ACCIA,0.D0,NPOIN)
-      CALL OV('X=X-Y   ',ACCROFF,ACCFA,ACCFA,0.D0,NPOIN)
+!     ACCROFF = ACCRF (=ACCR) - ACCIA - ACCFA
+      CALL OV('X=Y-Z   ', X=ACCROFF, Y=ACCR%R, Z=ACCIA, DIM1=NPOIN)
+      CALL OV('X=X-Y   ', X=ACCROFF, Y=ACCFA, DIM1=NPOIN)
 !
 !     HYETOGRAPH RAIN_MPS_GEO, M/S
       DO I=1,NPOIN
@@ -540,22 +484,16 @@
 !     ACCUMULATED RAINFALL PRINTED TO THE LISTING (INDEPENDENT OF NODE NUMBER)
       IF(ENTET) THEN
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,40)T7%R(1)
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,50)T7%R(1)
-        ENDIF
+        WRITE(LU,50)ACCR%R(1)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
 !     KEEP ACCROFF IN ACCROF_OLD
-      CALL OV('X=Y     ',ACCROF_OLD%R,ACCROFF,ACCROFF,0.D0,NPOIN)
+      CALL OV('X=Y     ', X=ACCROF_OLD%R, Y=ACCROFF, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !
-40    FORMAT(/,80('-'),/,5X,'RUNOFF_SCS_CN : PLUIE BRUTE CUMULEE : ',
-     &        G16.7,' M'/,80('-'),/)
 50    FORMAT(/,80('-'),/,5X,'RUNOFF_SCS_CN : ACCUMULATED RAINFALL : ',
      &        G16.7,' M'/,80('-'),/)
 !

@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE TAUTOT
-!                    *****************
+!                   *****************
+                    SUBROUTINE TAUTOT
+!                   *****************
 !
-     &( TAUT  , UVENT , TAUW  , CDRAG , ALPHA , XKAPPA, ZVENT , SEUIL ,
-     &  GRAVIT, ITR   , ITRMIN, ITRMAX)
+     &( TAUT  , UVENT , TAUW  , SEUIL ,
+     &  ITR   , ITRMIN, ITRMAX)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   28/06/2011
@@ -49,9 +49,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALPHA          |-->| CHARNOCK CONSTANT
-!| CDRAG          |-->| WIND DRAG COEFFICIENT
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| ITR            |<--| NOMBRE D'ITERATIONS EFFECTUES
 !| ITRMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| ITRMIN         |-->| MINIMUM NUMBER OF ITERATIONS
@@ -59,10 +56,10 @@
 !| TAUT           |<--| TOTAL STRESS
 !| TAUW           |-->| STRESS DUE TO THE WAVES
 !| UVENT          |-->| WIND SPEED AT HEIGHT ZVENT
-!| XKAPPA         |-->| VON KARMAN CONSTANT
-!| ZVENT          |-->| WIND MEASUREMENT LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, XKAPPA, ALPHA, CDRAG,
+     &                ZVENT
       USE INTERFACE_TOMAWAC, EX_TAUTOT => TAUTOT
       IMPLICIT NONE
 !
@@ -70,16 +67,18 @@
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  ITRMIN, ITRMAX
       INTEGER, INTENT(INOUT) ::  ITR
-      DOUBLE PRECISION, INTENT(IN)    :: UVENT , TAUW  , ALPHA , XKAPPA
-      DOUBLE PRECISION, INTENT(IN)    :: ZVENT
-      DOUBLE PRECISION, INTENT(IN)    :: SEUIL , CDRAG , GRAVIT
+      DOUBLE PRECISION, INTENT(IN)    :: UVENT , TAUW
+      DOUBLE PRECISION, INTENT(IN)    :: SEUIL
       DOUBLE PRECISION, INTENT(INOUT) :: TAUT
+! Variables in TOMAWAC MODULE
+!   XKAPPA          VON KARMAN CONSTANT
+!   ALPHA           CHARNOCK CONSTANT
+!   ZVENT    ELEVATION FOR WIND MEASUREMENTS
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       DOUBLE PRECISION TAUMIN, XNUAIR, AUX   , USTO  , TAUO   , TAUN
       DOUBLE PRECISION USTN  , X     , ZE    , DIFF  , FOLD   , DFOLD
-!
 !
       ITR   =0
       TAUMIN=1.D-5
@@ -89,7 +88,6 @@
 !     """"""""""""""""""
       USTO  =UVENT*SQRT(CDRAG)
       TAUO  =MAX(USTO**2,TAUW+TAUMIN)
-!
   190 CONTINUE
       ITR   = ITR+1
 !
@@ -97,6 +95,13 @@
 !     """""""""""""""""""""""""""""""""""
       USTO  = SQRT(TAUO)
       X     = TAUW/TAUO
+      IF(ABS(1.D0-X).LT.1.D-30) THEN
+        WRITE(LU,*) 'IN ROUTINE TAUTOT I DIVIDE BY 1-X'
+        WRITE(LU,*) 'AND X=',X,' WIND MODELE =1 ?'
+        WRITE(LU,*) 'MAY BE YOU CAN TRY WITH MODELE=2 ?'
+        CALL PLANTE(3)
+        STOP
+      ENDIF
       ZE    = MAX(0.1D0*XNUAIR/USTO,ALPHA*TAUO/(GRAVIT*SQRT(1.D0-X)))
       AUX   = LOG(ZVENT/ZE)
       FOLD  = USTO-XKAPPA*UVENT/AUX

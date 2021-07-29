@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE MT06FT2
-!                    ******************
+!                   ******************
+                    SUBROUTINE MT06FT2
+!                   ******************
 !
      &( A11 , A12 , A13 ,
      &        A22 , A23 ,
@@ -168,11 +168,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME,SG%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME,SG%NAME
-100     FORMAT(1X,'MT06FT2 (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &         1X,'NOM REELS : ',A6,' ET ',A6)
+        WRITE(LU,101) IELMF,SF%NAME,SG%NAME
 101     FORMAT(1X,'MT06FT2 (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6,' AND ',A6)

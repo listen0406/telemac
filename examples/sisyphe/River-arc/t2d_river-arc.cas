@@ -22,78 +22,73 @@
 /
 /----------------------------------------------------------------------
 /
-GEOMETRY FILE               = geo_arc6.slf
-BOUNDARY CONDITIONS FILE = geo_arc6.cli
+GEOMETRY FILE             = geo_arc6.slf
+BOUNDARY CONDITIONS FILE  = geo_arc6.cli
 RESULTS FILE              = r2d_river-arc.slf
-PREVIOUS COMPUTATION FILE        = ini_river-arc.slf
+PREVIOUS COMPUTATION FILE = ini_river-arc.slf
 LIQUID BOUNDARIES FILE    = t2d_river-arc.qsl
-FORTRAN FILE                    = 'user_fortran'
+FORTRAN FILE              = 'user_fortran'
 /
-SISYPHE STEERING FILE  = sis_river-arc.cas
+SISYPHE STEERING FILE     = sis_river-arc.cas
 /
 /----------------------------------------------------------------------
 / OPTIONS GENERALES
 /----------------------------------------------------------------------
 COUPLING WITH = 'SISYPHE'
-/PERIODE DE COUPLAGE = 1
 /
 TITLE = 'arc hydro 1er essai'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,L,F,W'
-INFORMATION ABOUT SOLVER           = YES
-MASS-BALANCE                        = YES
+MASS-BALANCE = YES
 /
 /----------------------------------------------------------------------/
 /
-COMPUTATION CONTINUED                       = YES
-INITIAL TIME SET TO ZERO                = YES
-/NOMBRE DE PAS DE TEMPS                = 200000
-NUMBER OF TIME STEPS                = 1000
-TIME STEP                          = 0.25
-GRAPHIC PRINTOUT PERIOD   = 100
-LISTING PRINTOUT PERIOD             = 100
+COMPUTATION CONTINUED    = YES
+INITIAL TIME SET TO ZERO = YES
+/NOMBRE DE PAS DE TEMPS   = 200000
+NUMBER OF TIME STEPS     = 1000
+TIME STEP                = 0.25
+GRAPHIC PRINTOUT PERIOD  = 100
+LISTING PRINTOUT PERIOD  = 100
 /
-INITIAL CONDITIONS = 'COTE CONSTANTE'
+INITIAL CONDITIONS = 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 455.
 /----------------------------------------------------------------------
 /
-LAW OF BOTTOM FRICTION         = 5
-FRICTION COEFFICIENT             = 0.15
+LAW OF BOTTOM FRICTION   = 5
+FRICTION COEFFICIENT     = 0.15
 /
-PRESCRIBED FLOWRATES                        = 9.;0.
-PRESCRIBED ELEVATIONS                        = 0;447
-VELOCITY PROFILES		      = 4;4;4
-TIDAL FLATS                     = YES
+PRESCRIBED FLOWRATES     = 9.;0.
+PRESCRIBED ELEVATIONS    = 0;447
+VELOCITY PROFILES        = 4;4;4
+TIDAL FLATS              = YES
 /
 /----------------------------------------------------------------------/
 / PARAMETRES NUMERIQUES
 /----------------------------------------------------------------------
 /
-PRECONDITIONING                    = 2
 NUMBER OF SUB-ITERATIONS FOR NON-LINEARITIES = 1
-TYPE OF ADVECTION                = 2;5
+TYPE OF ADVECTION          = 2;5
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER  = 100
-DISCRETIZATIONS IN SPACE             = 12;11
-SOLVER                               = 7
-SOLVER OPTION                     = 2
-SOLVER ACCURACY                  = 1e-06
-MASS-LUMPING ON H                    = 1.0
-MASS-LUMPING ON VELOCITY           = 0.9
-IMPLICITATION FOR DEPTH         = 0.6
-IMPLICITATION FOR VELOCITY         = 0.6
+DISCRETIZATIONS IN SPACE   = 12;11
+SOLVER                     = 7
+SOLVER OPTION              = 2
+SOLVER ACCURACY            = 1e-06
+MASS-LUMPING ON H          = 1.
+MASS-LUMPING ON VELOCITY   = 0.9
+IMPLICITATION FOR DEPTH    = 0.6
+IMPLICITATION FOR VELOCITY = 0.6
 /
 /----------------------------------------------------------------------
 / EQUATIONS
 /----------------------------------------------------------------------/
-/ attention ! Quel modèle de turbulence ?
+/ attention ! Quel modele de turbulence ?
 /
 TURBULENCE MODEL = 2
-PROPAGATION                           = YES
 VELOCITY DIFFUSIVITY = 1E-6
-DIFFUSION OF VELOCITY                = YES
-ADVECTION                            = YES
-ADVECTION OF U AND V                  = YES
-ADVECTION OF H                       = YES
-H CLIPPING                         = NO
+H CLIPPING                 = NO
 /SECTIONS DE CONTROLE = 212;1878;1878;224;103;270;270;1878
 /NOMBRE DE TABLEAUX PRIVES = 2
 /COEFFICIENTS ADIMENSIONNELS DE DISPERSION = 6.,0.6
+/
+/ DEFAULT VALUE UNTIL V8P1 MANDATORY WITH SUPG
+TREATMENT OF THE LINEAR SYSTEM = 1

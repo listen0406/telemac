@@ -1,14 +1,14 @@
-!                    ************************
-                     SUBROUTINE CVTRVF_NERD_2
-!                    ************************
+!                   ************************
+                    SUBROUTINE CVTRVF_NERD_2
+!                   ************************
 !
-     &(F1,F1N,F1SCEXP,F2,F2N,F2SCEXP,DIFT,CONV,H,HN,HPROP,UDEL,VDEL,DM1,
-     & ZCONV,SOLSYS,VISC,VISC_S,SM1,SM2,SMH,YASMH,SMI1,SMI2,YASMI,
-     & F1BOR,F2BOR,MASKTR,MESH,T1,T2,T3,T4,T5,T6,T7,T8,HNT,HT,AGGLOH,
-     & TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
-     & LIMTRA1,LIMTRA2,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,V2DPAR,UNSV2D,IOPT,
-     & FLBORTRA1,FLBORTRA2,MASKPT,GLOSEG1,GLOSEG2,NBOR,
-     & FLULIM,YAFLULIM,RAIN,PLUIE,TRAIN1,TRAIN2,NITMAX)
+     &(F1,F1N,F1SCEXP,F2,F2N,F2SCEXP,H,HN,HPROP,UDEL,VDEL,DM1,
+     & ZCONV,SOLSYS,SM1,SM2,SMH,YASMH,SMI1,SMI2,YASMI,
+     & F1BOR,F2BOR,MASKTR,MESH,T1,T2,T3,T4,T5,T6,T7,T8,HT,
+     & DT,ENTET,MSK,MASKEL,OPTSOU,
+     & LIMTRA1,LIMTRA2,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,UNSV2D,IOPT,
+     & FLBORTRA1,FLBORTRA2,GLOSEG1,GLOSEG2,NBOR,
+     & RAIN,PLUIE,TRAIN1,TRAIN2,NITMAX)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -59,11 +59,13 @@
 !+        V7P1
 !+   Adaptation to the fact that MESH%FAC is now replaced by MESH%IFAC.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AGGLOH         |-->| MASS-LUMPING UTILISE DANS L'EQUATION DE CONTINUITE
-!| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
-!| CONV           |-->| LOGICAL, IF YES THERE IS ADVECTION OF F
-!| DIFT           |-->| LOGICAL, IF YES THERE IS DIFFUSION OF F
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !| DT             |-->| TIME STEP
@@ -84,7 +86,7 @@
 !| F2SCEXP        |-->| EXPLICIT PART OF THE F1 SOURCE TERM
 !| GLOSEG1        |-->| FIRST POINT OF SEGMENTS
 !| GLOSEG2        |-->| SECOND POINT OF SEGMENTS
-!| HNT,HT         |<--| WORK ARRAYS (MODIFIED DEPTHS TO TAKE MASS-LUMPING
+!| HT             |<--| WORK ARRAYS (MODIFIED DEPTHS TO TAKE MASS-LUMPING
 !|                |   | INTO ACCOUNT)
 !| HPROP          |-->| PROPAGATION DEPTH (DONE IN CVDFTR).
 !| IOPT           |-->| OPTIONS FOR COMPUTATION (NUMBER BETWEEN 0 AND 13)
@@ -102,20 +104,15 @@
 !| LIMTRA2        |-->| BOUNDARY CONDITIONS OF F2 ON BOUNDARY POINTS
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MASKPT         |-->| MASKING PER POINT.
-!| MASSOU         |-->| MASS OF TRACER ADDED BY SOURCE TERM
-!|                |   | SEE DIFSOU
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
 !| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !| PLUIE          |-->| RAIN OR EVAPORATION IN MM/S IN A BIEF_OBJ
 !| RAIN           |-->| IF YES, RAIN OR EVAPORATION
-!| S              |-->| VOID STRUCTURE
 !| SM1            |-->| SOURCE TERMS OF F1.
 !| SM2            |-->| SOURCE TERMS OF F2.
 !| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
@@ -130,18 +127,11 @@
 !| T6             |<->| WORK BIEF_OBJ STRUCTURE
 !| T7             |<->| WORK BIEF_OBJ STRUCTURE
 !| T8             |<->| WORK BIEF_OBJ STRUCTURE
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TRAIN1         |-->| VALUE OF TRACER 1 IN THE RAIN
 !| TRAIN2         |-->| VALUE OF TRACER 2 IN THE RAIN
 !| UDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
 !| UNSV2D         |-->| INVERSE OF V2DPAR
-!| V2DPAR         |-->| INTEGRAL OF 2D TEST FUNCTIONS, ASSEMBLED
-!|                |   | IN PARALLEL.
 !| VDEL           |-->| X-COMPONENT OF ADVECTION VELOCITY
-!| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
-!|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
-!| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
 !| YASMI          |-->| IF YES, SMI MUST BE TAKEN INTO ACCOUNT
@@ -153,42 +143,33 @@
       USE DECLARATIONS_TELEMAC, ONLY : DEJA_CPOS2, INDIC_CPOS2
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_DMIN,P_DMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM,P_MIN,P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: OPDTRA,OPTSOU,KDIR,NPTFR,SOLSYS
+      INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
       INTEGER, INTENT(IN)             :: KDDL,IOPT,NITMAX
       INTEGER, INTENT(IN)             :: GLOSEG1(*),GLOSEG2(*)
       INTEGER, INTENT(IN)             :: LIMTRA1(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: LIMTRA2(NPTFR)
-!                                                         NSEG
-      DOUBLE PRECISION, INTENT(IN)    :: DT,AGGLOH,FLULIM(*)
+      DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: TRAIN1,TRAIN2
-      DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
-      LOGICAL, INTENT(IN)             :: BILAN,CONV,YASMH,YAFLBOR,RAIN
-      LOGICAL, INTENT(IN)             :: DIFT,MSK,ENTET,YASMI,YAFLULIM
-      TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,H,HN,DM1,ZCONV,MASKPT
-      TYPE(BIEF_OBJ), INTENT(IN)      :: V2DPAR,UNSV2D,HPROP
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F1,SM1,F2,SM2,HNT,HT
+      LOGICAL, INTENT(IN)             :: YASMH,YAFLBOR,RAIN
+      LOGICAL, INTENT(IN)             :: MSK,ENTET,YASMI
+      TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,H,HN,DM1,ZCONV
+      TYPE(BIEF_OBJ), INTENT(IN)      :: UNSV2D,HPROP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F1,SM1,F2,SM2,HT
       TYPE(BIEF_OBJ), INTENT(IN)      :: F1BOR,UDEL,VDEL,F1N,SMI1,SMH
       TYPE(BIEF_OBJ), INTENT(IN)      :: F2BOR,F2N,SMI2
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,FLBORTRA1,FLBORTRA2
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBORTRA1,FLBORTRA2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ), INTENT(IN)      :: F1SCEXP,F2SCEXP,S,MASKTR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: F1SCEXP,F2SCEXP,MASKTR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBOR
-      TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
+      TYPE(BIEF_OBJ), INTENT(IN)      :: PLUIE
       TYPE(BIEF_MESH)                 :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM,P_DMIN,P_DMAX
-!      EXTERNAL         P_DSUM,P_DMIN,P_DMAX
-!##< JR @ RWTH
 !
       INTEGER I,IOPT1,IOPT2,NPOIN,IPTFR,I1,I2,NITER,REMAIN_SEG,NEWREMAIN
       INTEGER IR
@@ -196,7 +177,7 @@
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION C,CPREV,CINIT,HFL1,HFL2,TET
-      DOUBLE PRECISION H1N,H2N,HSEG1,HSEG2
+      DOUBLE PRECISION HSEG1,HSEG2
       CHARACTER(LEN=16) FORMUL
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT
       LOGICAL, PARAMETER :: TESTING = .FALSE.
@@ -224,22 +205,12 @@
       IOPT2=IOPT/10
       IOPT1=IOPT-10*IOPT2
       IF(IOPT1.LT.0.OR.IOPT1.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD_2 : OPTION IOPT1 INCONNUE : ',IOPT1
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD_2: OPTION IOPT1 UNKNOWN: ',IOPT1
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD_2: OPTION IOPT1 UNKNOWN: ',IOPT1
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD_2 : OPTION IOPT2 INCONNUE : ',IOPT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD_2: OPTION IOPT2 UNKNOWN: ',IOPT2
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD_2: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -256,8 +227,8 @@
           CINIT=MIN(CINIT,HN%R(I))
         ENDDO
         IF(NCSIZE.GT.1) THEN
-          C=P_DMIN(C)
-          CINIT=P_DMIN(CINIT)
+          C=P_MIN(C)
+          CINIT=P_MIN(CINIT)
         ENDIF
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, H MIN=',C
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, HN MIN=',CINIT
@@ -278,7 +249,7 @@
 ! DIFFERENT OPTIONS TO COMPUTE THE FLUXES
 !----------------------------------------
 !
-      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,MESH%NELMAX,
      &                MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,IOPT1)
 !
@@ -317,7 +288,7 @@
       DO I=1,MESH%NSEG
         CPREV=CPREV+ABS(FXMAT(I))
       ENDDO
-      IF(NCSIZE.GT.1) CPREV=P_DSUM(CPREV)
+      IF(NCSIZE.GT.1) CPREV=P_SUM(CPREV)
       CINIT=CPREV
       IF(TESTING) WRITE(LU,*) 'SOMME INITIALE DES FLUX=',CPREV
 !
@@ -638,7 +609,7 @@
         ENDDO
       ENDIF
 !
-      IF(NCSIZE.GT.1) C=P_DSUM(C)
+      IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
       IF(C.NE.CPREV.AND.ABS(C-CPREV).GT.CINIT*1.D-9
      &             .AND.C.NE.0.D0) THEN
@@ -708,20 +679,20 @@
           C=C+(HT%R(I)-H%R(I))**2
         ENDDO
 !                       FAUX MAIS PAS GRAVE SI 0.
-        IF(NCSIZE.GT.1) C=P_DSUM(C)
+        IF(NCSIZE.GT.1) C=P_SUM(C)
         WRITE(LU,*) 'DIFFERENCE ENTRE H ET HT =',C
 !
         C=1.D99
         DO I=1,NPOIN
           C=MIN(C,F1%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMIN(C)
+        IF(NCSIZE.GT.1) C=P_MIN(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR 1 MIN=',C
         C=-1.D99
         DO I=1,NPOIN
           C=MAX(C,F1%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMAX(C)
+        IF(NCSIZE.GT.1) C=P_MAX(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR 1 MAX=',C
       ENDIF
 !
@@ -746,12 +717,17 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) NITER
-        IF(LNG.EQ.2) WRITE(LU,102) NITER
+        WRITE(LU,102) NITER
       ENDIF
 !
-101   FORMAT(' CVTRVF_POS_2 (SCHEMA 13 OU 14) : ',1I3,' ITERATIONS')
-102   FORMAT(' CVTRVF_POS_2 (SCHEME 13 OR 14): ',1I3,' ITERATIONS')
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,103) NITER
+      ENDIF
+!
+102   FORMAT(' CVTRVF_NERD_2 (SCHEME 13 OR 14): ',1I3,' ITERATIONS')
+103   FORMAT(' CVTRVF_NERD_2 (SCHEME NERD, 13 OR 14): ',1I3,
+     &  ' ITERATIONS = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !

@@ -1,13 +1,12 @@
-!                    *********************
-                     SUBROUTINE TVF_IMP_3D
-!                    *********************
+!                   *********************
+                    SUBROUTINE TVF_IMP_3D
+!                   *********************
 !
      &(F,FC,FXMAT,FXMATPAR,DT,VOLUNP1MT,NSEG3,NPOIN3,FLUEXT,FLUEXTPAR,
      & NPTFR3,NBOR3,SIZGLO,GLOSEG,
      & TETAF,PSIEXP,FBOR,MESH3D,ICOR,NCOR,PREDICTOR,CORRECTOR,
-     & INFOGT,SF,SM,AM2,SLVPSI,IELEM3,BB,RAIN,TRAIN,
-     & PLUIE,VOLU2D,NPOIN2,OPTSOU,NSCE,ISCE,KSCE,FSCE,SOURCES,BEDBOU,
-     & BEDFLU)
+     & INFOGT,SF,SM,AM2,SLVPSI,BB,RAIN,TRAIN,
+     & PLUIE,NPOIN2,OPTSOU,NSCE,ISCE,KSCE,FSCE,SOURCES)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -66,23 +65,22 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NSEG3,NPOIN3,NPTFR3,NPOIN2
-      INTEGER, INTENT(IN)             :: SIZGLO,IELEM3,OPTSOU,NSCE
+      INTEGER, INTENT(IN)             :: SIZGLO,OPTSOU,NSCE
       INTEGER, INTENT(IN)             :: ICOR,NCOR
       INTEGER, INTENT(IN)             :: GLOSEG(SIZGLO,2),NBOR3(NPTFR3)
       INTEGER, INTENT(IN)             :: ISCE(NSCE),KSCE(NSCE)
       DOUBLE PRECISION, INTENT(IN)    :: VOLUNP1MT(NPOIN3),DT,TRAIN
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXT(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXTPAR(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN)    :: TETAF(NPOIN3),VOLU2D(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: TETAF(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(NSEG3),FXMATPAR(NSEG3)
       DOUBLE PRECISION, INTENT(IN)    :: PSIEXP(NPOIN3),FBOR(NPTFR3)
-      DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN3),PLUIE(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN3),PLUIE(*)
       DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN3)
       LOGICAL, INTENT(IN)             :: PREDICTOR,CORRECTOR,INFOGT,RAIN
-      LOGICAL, INTENT(IN)             :: BEDBOU
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: SF,SM,AM2,BB
-      TYPE(BIEF_OBJ),  INTENT(IN)     :: SOURCES,BEDFLU
+      TYPE(BIEF_OBJ),  INTENT(IN)     :: SOURCES
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
       TYPE(SLVCFG),    INTENT(INOUT)  :: SLVPSI
 !
@@ -132,8 +130,8 @@
         FMAX=MAX(FMAX,TRAIN)
       ENDIF
       IF(NCSIZE.GT.1) THEN
-        FMIN=P_DMIN(FMIN)
-        FMAX=P_DMAX(FMAX)
+        FMIN=P_MIN(FMIN)
+        FMAX=P_MAX(FMAX)
       ENDIF
 !
 !     IF RISK OF EVAPORATION, ARBITRARY GLOBAL MAXIMUM
@@ -363,13 +361,11 @@
         ENDDO
       ELSE
         IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH3D,AM2)
 #else
           CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH3D,AM2)
 #endif
-!< SEB @ HRW
         ELSE
 !         IF NOT GMRES OR DIRECT, JACOBI SOLUTION
           N=0
@@ -427,30 +423,20 @@
           IF(INFOGT) THEN
             IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ELSE
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ENDIF

@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -27,7 +27,7 @@ function FPERD( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DU PERIMETRE HYDRAULIQUE
 !                     AUX INTERFACES DE CELLULE
@@ -104,6 +104,7 @@ function FPERD( &
    JG  = int( Y / DZD(NOEUD) ) + 1
    JD  = JG + 1
    if( JD > NMLARG ) then
+      FPERD = 0.
       Erreur%Numero = 100
       Erreur%ft   = err_100
       Erreur%ft_c = err_100c

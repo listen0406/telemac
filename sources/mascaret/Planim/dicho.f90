@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -26,7 +26,7 @@ subroutine DICHO              ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET         N. GOUTAL       F. MAUREL
 !
-! VERSION : 8.1.3                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !
 ! FONCTION :        RECHERCHE PAR DICHOTOMIE DES BORNES DE L'INTERVALLE
@@ -75,7 +75,7 @@ subroutine DICHO              ( &
    integer        :: nombre_pas
    integer        :: pas_milieu      ! MILIEU DE L'INTERVALLE [PasBas,PasHaut]
    integer        :: NMAX            ! NOMBRE MAXIMAL D'ITERATION POUR LA DICHOTOMIE
-   integer        :: NT,JGP1,i
+   integer        :: NT,JGP1
    real(DOUBLE)   :: SurfaceMouilleeBasse ! surface mouillee pas bas
    !character(132) :: !arbredappel_old ! arbre dappel en entree
 

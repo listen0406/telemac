@@ -1,15 +1,15 @@
-!                    *****************
-                     SUBROUTINE MURD3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE MURD3D
+!                   *****************
 !
      &(SFC,FC,FN,VOLU,VOLUN,VOLU2,SVOLU2,B,DB,XB,DIM1XB,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
-     & NELEM3,NPOIN3,DT,SCHCF,LV,MSK,MASKEL,INFOR,CALFLU,FLUX,FLUEXT,
-     & S0F,NSCE,ISCE,KSCE,SOURCES,
+     & NELEM3,NELMAX,NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,
+     & FLUEXT,S0F,NSCE,ISCE,KSCE,SOURCES,
      & FSCE,RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,MINFC,MAXFC,MASKPT,
      & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
      & NPTFR3,NBOR3,FLUEXTPAR,FBORL,ZN,FI_I,ZSTART,ZEND,FINSUB,
-     & T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST,NSP_DIST)
+     & T2_01,BEDBOU,BEDFLU,OPTADV,NCO_DIST)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
@@ -128,6 +128,22 @@
 !+        V7P2
 !+   Other IF(OPTSOU.EQ.1).. ELSEIF(OPTSOU.EQ.2).. with actions swapped.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Corrections when NELMAX is different from NELEM3.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/10/2017
+!+        V7P3
+!+   Treatment of explicit source terms moved at the end, after the
+!+   corrector. Otherwise the corrector cancels it.
+!+   Correction of the stability criterion of predictor-correctors (due
+!+   to error corrected in the previous theory, as done in 2D).
+!+   Diagonal of MURD matrix always recomputed (may be different
+!+   depending on the scheme option, currently not even assembled in
+!+   matriy.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| B              |-->| MATRIX
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
@@ -140,25 +156,22 @@
 !| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUX           |<->| FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| SOURCE
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
 !| IELM3          |-->| TYPE OF ELEMENT (41:PRISM, ETC.)
 !| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
 !| INFOR          |-->| INFORMATIONS FOR SOLVERS
-!| LV             |-->| VECTOR LENGTH OF THE MACHINE
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASKPT         |-->| MASKING PER POINT.
 !|                |   | =1. : NORMAL   =0. : MASKED
 !| MAXFC          |<->| MAXIMUM VALUE FOR FC
 !| MESH2D         |<->| 2D MESH
 !| MESH3D         |<->| 3D MESH
 !| MINFC          |<->| MINIMUM VALUE FOR FC
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
-!| NSP_DIST       |-->| NUMBER OF SUB-ITERATIONS OF DISTRIBUTIVE SCHEMES
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
@@ -196,32 +209,35 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : MAXFRO,NUMLIQ
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,LV,NPOIN2
+      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,NPOIN2
       INTEGER, INTENT(IN)             :: IELM3,DIM1XB,OPTSOU,NPTFR3
+      INTEGER, INTENT(IN)             :: NELMAX
 !                                                     6 OR 4
-      INTEGER, INTENT(IN)             :: IKLE3(NELEM3,*),NSCE,OPTBAN
+      INTEGER, INTENT(IN)             :: IKLE3(NELMAX,*),NSCE,OPTBAN
       INTEGER, INTENT(IN)             :: NSEG,NPLAN,DIMGLO,NBOR3(NPTFR3)
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
       INTEGER, INTENT(IN)             :: ISCE(NSCE),KSCE(NSCE)
-      INTEGER, INTENT(IN)             :: OPTADV,NCO_DIST,NSP_DIST
+      INTEGER, INTENT(IN)             :: OPTADV,NCO_DIST
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3),FBORL(NPTFR3)
       DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN)    :: MASKEL(NELEM3),FLUEXT(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: FLUEXT(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXTPAR(NPOIN3)
 !
       DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE),MASKPT(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE),MASKPT(*)
       DOUBLE PRECISION, INTENT(IN)    :: DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU2(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3),TRA03(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
       DOUBLE PRECISION, INTENT(INOUT) :: FINSUB(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: ZSTART(NPOIN3),ZEND(NPOIN3)
@@ -237,7 +253,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: FLODEL(*),FLOPAR(*)
       DOUBLE PRECISION, INTENT(IN)    :: ZN(NPOIN3)
 !
-      LOGICAL, INTENT(IN)             :: MSK,INFOR,CALFLU,RAIN,BEDBOU
+      LOGICAL, INTENT(IN)             :: INFOR,CALFLU,RAIN,BEDBOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -247,20 +263,27 @@
       DOUBLE PRECISION F1MF2,F1MF3,F1MF4,F2MF3,F2MF4,F3MF4,ALFALOC
       DOUBLE PRECISION TETA
 !
-      INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR
+      INTEGER IELEM,IPOIN,NITER,IS,IGUILT,IIS,IPTFR3,ICOR,ILIQ
       INTEGER I1,I2,I3,I4,I5,I6,OPT,ISEG3D,NSEGH,NSEGV
 !
       LOGICAL PRECOR
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: EPS
-!      DATA EPS /1.D-6/
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
-!##< JR @ RWTH
 !
       INTRINSIC MIN,MAX
+!
+!-----------------------------------------------------------------------
+!
+!     CONTROL OF OPTION OPTADV
+!
+      IF(OPTADV.LT.1.OR.OPTADV.GT.3) THEN
+        WRITE(LU,*) 'MURD3D: SCHEME OPTION FOR ADVECTION ',OPTADV,
+     &              ' NOT TREATED HERE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -275,8 +298,7 @@
 !
 !     SELECTING THE IMPLICITATION COEFFICIENT
 !
-      IF((SCHCF.EQ.ADV_NSC.OR.SCHCF.EQ.ADV_PSI).AND.
-     &    OPTADV.EQ.3) THEN
+      IF((SCHCF.EQ.ADV_NSC.OR.SCHCF.EQ.ADV_PSI).AND.OPTADV.EQ.3) THEN
 !       2ND ORDER PREDICTOR CORRECTOR SCHEME
         TETA=0.5D0
       ELSE
@@ -295,11 +317,11 @@
       NITER = 0
       DTJ = DT
 !
-      CALL OV ('X=Y     ',FC,FN,FN,C,NPOIN3)
+      CALL OV('X=Y     ', X=FC, Y=FN, DIM1=NPOIN3)
 !
 !     TRA01 WILL BE THE CURRENT VOLUME AT THE END OF THE SUB-ITERATION
 !
-      CALL OV ('X=Y     ',TRA01, VOLUN, VOLUN, C, NPOIN3)
+      CALL OV ('X=Y     ', X=TRA01, Y=VOLUN, DIM1=NPOIN3)
       IF(NCSIZE.GT.1) CALL PARCOM(STRA01,2,MESH3D)
 !
 !     ZEND WILL BE THE FINAL MESH AT THE END OF THE SUB-ITERATION
@@ -320,7 +342,7 @@
 !
 !     VOLU2: VOLUME AT THE END OF THE FULL TIME STEP
 !
-      CALL OV ('X=Y     ',VOLU2, VOLU, VOLU, C, NPOIN3)
+      CALL OV('X=Y     ', X=VOLU2, Y=VOLU, DIM1=NPOIN3)
       IF(NCSIZE.GT.1) CALL PARCOM(SVOLU2,2,MESH3D)
 !
 10    CONTINUE
@@ -537,23 +559,65 @@
               TRA02(I6)=TRA02(I6)+XB(30,IELEM)*ALFA*(FC(I5)-FC(I6))
             ENDIF
           ENDIF
-!
-!         DB COMPUTED WITH LAMBDA N AND NOT PSI!!
-!
-          DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
-     &                 -XB(04,IELEM)-XB(05,IELEM)
-          DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
-     &                 -XB(08,IELEM)-XB(09,IELEM)
-          DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
-     &                 -XB(11,IELEM)-XB(12,IELEM)
-          DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
-     &                 -XB(13,IELEM)-XB(14,IELEM)
-          DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
-     &                 -XB(28,IELEM)-XB(15,IELEM)
-          DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
-     &                 -XB(29,IELEM)-XB(30,IELEM)
-!
         ENDDO
+!
+        IF(PRECOR) THEN
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            I5 = IKLE3(IELEM,5)
+            I6 = IKLE3(IELEM,6)
+!           DB COMPUTED WITH LAMBDA N AND NOT PSI!!
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+     &                   -XB(04,IELEM)-XB(05,IELEM)
+     &                   -XB(16,IELEM)-XB(17,IELEM)-XB(18,IELEM)
+     &                   -XB(19,IELEM)-XB(20,IELEM)
+            DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
+     &                   -XB(08,IELEM)-XB(09,IELEM)
+     &                   -XB(01,IELEM)-XB(21,IELEM)-XB(22,IELEM)
+     &                   -XB(23,IELEM)-XB(24,IELEM)
+            DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
+     &                   -XB(11,IELEM)-XB(12,IELEM)
+     &                   -XB(02,IELEM)-XB(06,IELEM)-XB(25,IELEM)
+     &                   -XB(26,IELEM)-XB(27,IELEM)
+            DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
+     &                   -XB(13,IELEM)-XB(14,IELEM)
+     &                   -XB(03,IELEM)-XB(07,IELEM)-XB(10,IELEM)
+     &                   -XB(28,IELEM)-XB(29,IELEM)
+            DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
+     &                   -XB(28,IELEM)-XB(15,IELEM)
+     &                   -XB(04,IELEM)-XB(08,IELEM)-XB(11,IELEM)
+     &                   -XB(13,IELEM)-XB(30,IELEM)
+            DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
+     &                   -XB(29,IELEM)-XB(30,IELEM)
+     &                   -XB(05,IELEM)-XB(09,IELEM)-XB(12,IELEM)
+     &                   -XB(14,IELEM)-XB(15,IELEM)
+          ENDDO
+        ELSE
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            I5 = IKLE3(IELEM,5)
+            I6 = IKLE3(IELEM,6)
+!           DB COMPUTED WITH LAMBDA N AND NOT PSI!!
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+     &                   -XB(04,IELEM)-XB(05,IELEM)
+            DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
+     &                   -XB(08,IELEM)-XB(09,IELEM)
+            DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
+     &                   -XB(11,IELEM)-XB(12,IELEM)
+            DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
+     &                   -XB(13,IELEM)-XB(14,IELEM)
+            DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
+     &                   -XB(28,IELEM)-XB(15,IELEM)
+            DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
+     &                   -XB(29,IELEM)-XB(30,IELEM)
+          ENDDO
+        ENDIF
 !
         ELSEIF(IELM3.EQ.51) THEN
 !
@@ -667,7 +731,92 @@
 !                         +(SUM ON J (LAMBDA(I,J)*(FC(J)) WHICH IS XB * FC
 !       IT IS EQUIVALENT TO A MATRIX-VECTOR PRODUCT...
 !
+!       RETRIEVING THE DIAGONAL FROM THE OFF-DIAGONAL TERMS
+!       THIS IS NOT DONE BY MATRIY, SEE CALLS TO MT14PP AND MT14TT
+!
+        DO IPOIN=1,NPOIN3
+          DB(IPOIN)=0.D0
+        ENDDO
+        IF(IELM3.EQ.41) THEN
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            I5 = IKLE3(IELEM,5)
+            I6 = IKLE3(IELEM,6)
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+     &                   -XB(04,IELEM)-XB(05,IELEM)
+            DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
+     &                   -XB(08,IELEM)-XB(09,IELEM)
+            DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
+     &                   -XB(11,IELEM)-XB(12,IELEM)
+            DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
+     &                   -XB(13,IELEM)-XB(14,IELEM)
+            DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
+     &                   -XB(28,IELEM)-XB(15,IELEM)
+            DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
+     &                   -XB(29,IELEM)-XB(30,IELEM)
+          ENDDO
+        ELSEIF(IELM3.EQ.51) THEN
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+            DB(I2)=DB(I2)-XB(04,IELEM)-XB(05,IELEM)-XB(07,IELEM)
+            DB(I3)=DB(I3)-XB(06,IELEM)-XB(08,IELEM)-XB(10,IELEM)
+            DB(I4)=DB(I4)-XB(09,IELEM)-XB(11,IELEM)-XB(12,IELEM)
+          ENDDO
+        ENDIF
         CALL MATVEC('X=AY     ',STRA02,B,SFC,0.D0,MESH3D)
+        IF(PRECOR) THEN
+!         DB HAS TO BE COMPLETED (COMPARE THE IMPLEMENTATIONS FOR THE PSI
+!         SCHEME ABOVE, DEPENDING ON PRECOR). IT IS HERE IN FACT REDONE
+          IF(IELM3.NE.41) THEN
+            WRITE(LU,*) 'MURD3D: ELEMENT ',IELM3,' NOT IMPLEMENTED'
+            WRITE(LU,*) 'WITH SCHEME ',SCHCF,' AND PREDICTOR-CORRECTOR'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          DO IPOIN=1,NPOIN3
+            DB(IPOIN)=0.D0
+          ENDDO
+          DO IELEM = 1,NELEM3
+            I1 = IKLE3(IELEM,1)
+            I2 = IKLE3(IELEM,2)
+            I3 = IKLE3(IELEM,3)
+            I4 = IKLE3(IELEM,4)
+            I5 = IKLE3(IELEM,5)
+            I6 = IKLE3(IELEM,6)
+!           DB COMPUTED WITH LAMBDA N AND NOT PSI!!
+            DB(I1)=DB(I1)-XB(01,IELEM)-XB(02,IELEM)-XB(03,IELEM)
+     &                   -XB(04,IELEM)-XB(05,IELEM)
+     &                   -XB(16,IELEM)-XB(17,IELEM)-XB(18,IELEM)
+     &                   -XB(19,IELEM)-XB(20,IELEM)
+            DB(I2)=DB(I2)-XB(16,IELEM)-XB(06,IELEM)-XB(07,IELEM)
+     &                   -XB(08,IELEM)-XB(09,IELEM)
+     &                   -XB(01,IELEM)-XB(21,IELEM)-XB(22,IELEM)
+     &                   -XB(23,IELEM)-XB(24,IELEM)
+            DB(I3)=DB(I3)-XB(17,IELEM)-XB(21,IELEM)-XB(10,IELEM)
+     &                   -XB(11,IELEM)-XB(12,IELEM)
+     &                   -XB(02,IELEM)-XB(06,IELEM)-XB(25,IELEM)
+     &                   -XB(26,IELEM)-XB(27,IELEM)
+            DB(I4)=DB(I4)-XB(18,IELEM)-XB(22,IELEM)-XB(25,IELEM)
+     &                   -XB(13,IELEM)-XB(14,IELEM)
+     &                   -XB(03,IELEM)-XB(07,IELEM)-XB(10,IELEM)
+     &                   -XB(28,IELEM)-XB(29,IELEM)
+            DB(I5)=DB(I5)-XB(19,IELEM)-XB(23,IELEM)-XB(26,IELEM)
+     &                   -XB(28,IELEM)-XB(15,IELEM)
+     &                   -XB(04,IELEM)-XB(08,IELEM)-XB(11,IELEM)
+     &                   -XB(13,IELEM)-XB(30,IELEM)
+            DB(I6)=DB(I6)-XB(20,IELEM)-XB(24,IELEM)-XB(27,IELEM)
+     &                   -XB(29,IELEM)-XB(30,IELEM)
+     &                   -XB(05,IELEM)-XB(09,IELEM)-XB(12,IELEM)
+     &                   -XB(14,IELEM)-XB(15,IELEM)
+          ENDDO
+        ENDIF
 !
       ELSEIF(SCHCF.EQ.ADV_LPO) THEN
 !
@@ -689,17 +838,31 @@
 !       HORIZONTAL AND VERTICAL FLUXES ONLY
 !       BEWARE : FLUXES FROM POINT 2 TO 1 IN SEGMENT
 !                WITH POINTS 1 AND 2 (SEE PRECON AND FLUX3D)
-        DO ISEG3D = 1,NSEGH+NSEGV
-          I1=GLOSEG(ISEG3D,1)
-          I2=GLOSEG(ISEG3D,2)
-          IF(FLOPAR(ISEG3D).GT.0.D0) THEN
-            DB(I1)   = DB(I1)   -FLODEL(ISEG3D)
-            TRA02(I1)= TRA02(I1)-FLODEL(ISEG3D)*(FC(I1)-FC(I2))
-          ELSEIF(FLOPAR(ISEG3D).LT.0.D0) THEN
-            DB(I2)   = DB(I2)   +FLODEL(ISEG3D)
-            TRA02(I2)= TRA02(I2)+FLODEL(ISEG3D)*(FC(I2)-FC(I1))
-          ENDIF
-        ENDDO
+        IF(PRECOR) THEN
+          DO ISEG3D = 1,NSEGH+NSEGV
+            I1=GLOSEG(ISEG3D,1)
+            I2=GLOSEG(ISEG3D,2)
+            DB(I1) = DB(I1)-ABS(FLODEL(ISEG3D))
+            DB(I2) = DB(I2)-ABS(FLODEL(ISEG3D))
+            IF(FLOPAR(ISEG3D).GT.0.D0) THEN
+              TRA02(I1)=TRA02(I1)-FLODEL(ISEG3D)*(FC(I1)-FC(I2))
+            ELSEIF(FLOPAR(ISEG3D).LT.0.D0) THEN
+              TRA02(I2)=TRA02(I2)+FLODEL(ISEG3D)*(FC(I2)-FC(I1))
+            ENDIF
+          ENDDO
+        ELSE
+          DO ISEG3D = 1,NSEGH+NSEGV
+            I1=GLOSEG(ISEG3D,1)
+            I2=GLOSEG(ISEG3D,2)
+            IF(FLOPAR(ISEG3D).GT.0.D0) THEN
+              DB(I1)   = DB(I1)   -FLODEL(ISEG3D)
+              TRA02(I1)= TRA02(I1)-FLODEL(ISEG3D)*(FC(I1)-FC(I2))
+            ELSEIF(FLOPAR(ISEG3D).LT.0.D0) THEN
+              DB(I2)   = DB(I2)   +FLODEL(ISEG3D)
+              TRA02(I2)= TRA02(I2)+FLODEL(ISEG3D)*(FC(I2)-FC(I1))
+            ENDIF
+          ENDDO
+        ENDIF
 !
       ELSE
         WRITE(LU,*) 'MURD3D: UNKNOWN ADVECTION SCHEME: ',SCHCF
@@ -883,17 +1046,29 @@
 !
 !     TRA03 : COEFFICIENT OF FC(I), THAT MUST REMAIN POSITIVE FOR MONOTONICITY
 !     HERE TRA03 WILL BE ASSEMBLED IN PARALLEL AT THE END
-      CALL OV('X=Y+CZ  ',TRA03, VOLU, DB, DTJ, NPOIN3)
+!     IF(PRECOR.AND.NCO_DIST.GT.0) THEN
+!       CALL OV('X=Y+CZ  ',TRA03, VOLU, DB, 2.D0*DTJ, NPOIN3)
+!     ELSE
+        CALL OV('X=Y+CZ  ',TRA03, VOLU, DB, DTJ, NPOIN3)
+!     ENDIF
 !
 !     NEGATIVE BOUNDARY TERMS (ENTERING FLUXES)
 !
-      DO IPOIN = 1,NPOIN3
-        IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
-          TRA03(IPOIN)=TRA03(IPOIN)+DTJ*FLUEXT(IPOIN)
-        ENDIF
-      ENDDO
+      IF(PRECOR) THEN
+        DO IPOIN = 1,NPOIN3
+          TRA03(IPOIN)=TRA03(IPOIN)-DTJ*ABS(FLUEXT(IPOIN))
+        ENDDO
+      ELSE
+        DO IPOIN = 1,NPOIN3
+!            WITH PARCOM
+          IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+!                                         WITHOUT PARCOM
+            TRA03(IPOIN)=TRA03(IPOIN)+DTJ*FLUEXT(IPOIN)
+          ENDIF
+        ENDDO
+      ENDIF
 !
-!     POSITIVE SOURCES CHANGE THE MONOTONICITY CRITERION
+!     SOURCES CHANGE THE MONOTONICITY CRITERION
 !
       IF(NSCE.GT.0) THEN
         IF(OPTSOU.EQ.1) THEN
@@ -903,16 +1078,23 @@
 !           HERE IN PARALLEL SOURCES WITHOUT PARCOM
 !           ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
             IF(NCSIZE.GT.1) IIS=IIS+NSCE
-            DO IPOIN=1,NPOIN3
-!                            WITH PARCOM
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+            IF(PRECOR) THEN
+              DO IPOIN=1,NPOIN3
                 TRA03(IPOIN)=TRA03(IPOIN)
-     &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
-!                                            WITHOUT PARCOM
-              ENDIF
-            ENDDO
+     &                      -DTJ*ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
+              ENDDO
+            ELSE
+              DO IPOIN=1,NPOIN3
+!                              WITH PARCOM
+                IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
+                  TRA03(IPOIN)=TRA03(IPOIN)
+     &                        -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                              WITHOUT PARCOM
+                ENDIF
+              ENDDO
+            ENDIF
           ENDDO
-        ELSE IF(OPTSOU.EQ.2) THEN
+        ELSEIF(OPTSOU.EQ.2) THEN
 !         SOURCE CONSIDERED AS A DIRAC
           DO IS=1,NSCE
             IF(ISCE(IS).GT.0) THEN
@@ -921,11 +1103,16 @@
 !             ARE STORED AT ADRESSES IS+NSCE (SEE SOURCES_SINKS.F)
               IF(NCSIZE.GT.1) IIS=2
               IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-!                            WITH PARCOM
-              IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+              IF(PRECOR) THEN
                 TRA03(IPOIN)=TRA03(IPOIN)
-     &                      -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
-!                                            WITHOUT PARCOM
+     &                      -DTJ*ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
+              ELSE
+!                              WITH PARCOM
+                IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
+                  TRA03(IPOIN)=TRA03(IPOIN)
+     &                        -DTJ*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                              WITHOUT PARCOM
+                ENDIF
               ENDIF
             ENDIF
           ENDDO
@@ -933,14 +1120,21 @@
       ENDIF
 !
       IF(RAIN) THEN
-        DO IPOIN=1,NPOIN2
-!            WITH PARCOM
-          IF(PARAPLUIE%R(IPOIN).GT.0.D0) THEN
+        IF(PRECOR) THEN
+          DO IPOIN=1,NPOIN2
             IS=NPOIN3-NPOIN2+IPOIN
-!                                   WITHOUT PARCOM
-            TRA03(IS)=TRA03(IS)-DTJ*PLUIE%R(IPOIN)
-          ENDIF
-        ENDDO
+            TRA03(IS)=TRA03(IS)-DTJ*ABS(PLUIE%R(IPOIN))
+          ENDDO
+        ELSE
+          DO IPOIN=1,NPOIN2
+!              WITH PARCOM
+            IF(PARAPLUIE%R(IPOIN).GT.0.D0) THEN
+              IS=NPOIN3-NPOIN2+IPOIN
+!                                     WITHOUT PARCOM
+              TRA03(IS)=TRA03(IS)-DTJ*PLUIE%R(IPOIN)
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF
 !
 !     POSITIVE BED FLUXES CHANGE THE MONOTONICITY CRITERION
@@ -950,17 +1144,19 @@
         CALL CPSTVC(BEDFLU,T2_01)
         CALL OS('X=Y     ',X=T2_01,Y=BEDFLU)
         IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
-        DO IPOIN=1,NPOIN2
-!            WITH PARCOM
-          IF(T2_01%R(IPOIN).GT.0.D0) THEN
-            TRA03(IPOIN)=TRA03(IPOIN)-DTJ*BEDFLU%R(IPOIN)
-!                                         WITHOUT PARCOM
-          ENDIF
-        ENDDO
-      ENDIF
-!
-      IF(PRECOR.AND.NCO_DIST.GT.0) THEN
-        CALL OV('X=Y+CZ  ',TRA03, VOLU, DB, 2.D0*DTJ, NPOIN3)
+        IF(PRECOR) THEN
+          DO IPOIN=1,NPOIN2
+            TRA03(IPOIN)=TRA03(IPOIN)-DTJ*ABS(BEDFLU%R(IPOIN))
+          ENDDO
+        ELSE
+          DO IPOIN=1,NPOIN2
+!              WITH PARCOM
+            IF(T2_01%R(IPOIN).GT.0.D0) THEN
+              TRA03(IPOIN)=TRA03(IPOIN)-DTJ*BEDFLU%R(IPOIN)
+!                                           WITHOUT PARCOM
+            ENDIF
+          ENDDO
+        ENDIF
       ENDIF
 !
       IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3D)
@@ -1014,7 +1210,7 @@
 !     SAVING THE LOCAL ALFA (IN CASE OF MAXIMUM ITERATION REACHED
 !                            TO KNOW THE MOST GUILTY PROCESSOR)
       ALFALOC=ALFA
-      IF(NCSIZE.GT.1) ALFA = P_DMIN(ALFA)
+      IF(NCSIZE.GT.1) ALFA = P_MIN(ALFA)
       DTJALFA=DTJ*ALFA
 !
 !     COMPUTES VOLU AFTER AN EXTRA ALFA*DTJ
@@ -1050,6 +1246,19 @@
           ENDIF
         ENDDO
 !
+        DO IPTFR3 = 1,NPTFR3
+          IPOIN=NBOR3(IPTFR3)
+          ILIQ=NUMLIQ%I(IPTFR3)
+          IF(ILIQ.GT.0) THEN
+            IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DTJALFA*FLUEXT(IPOIN)*FBORL(IPTFR3)
+            ELSE
+              FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*FC(IPOIN)
+            ENDIF
+          ENDIF
+        ENDDO
+!
 !       SOURCES
 !
         IF(NSCE.GT.0) THEN
@@ -1066,8 +1275,14 @@
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                   WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
+     &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                    WITHOUT PARCOM
                 ENDIF
@@ -1085,8 +1300,14 @@
                   FLUX=FLUX
      &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                   WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                   WITHOUT PARCOM
                 ELSE
                   FLUX=FLUX
+     &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+!                                                    WITHOUT PARCOM
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &                -DTJALFA*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
 !                                                    WITHOUT PARCOM
                 ENDIF
@@ -1101,6 +1322,8 @@
           DO IPOIN=1,NPOIN2
             IF(T2_01%R(IPOIN).LE.0.D0) THEN
               FLUX=FLUX-DTJALFA*FC(IPOIN)*T2_01%R(IPOIN)
+              FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                            -DTJALFA*FC(IPOIN)*T2_01%R(IPOIN)
             ENDIF
           ENDDO
         ENDIF
@@ -1227,36 +1450,20 @@
         ENDDO
       ENDIF
 !
-!     FLUXES AND SOURCE TERMS
+!     FLUXES
 !
-      IF(S0F%TYPR.NE.'0') THEN
+      IF(OPTBAN.EQ.2) THEN
         DO IPOIN=1,NPOIN3
-          IF(OPTBAN.EQ.2) THEN
-            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*
-     &                   (S0F%R(IPOIN)+TRA02(IPOIN))/TRA01(IPOIN)
-            ENDIF
-          ELSE
-            IF(TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*
-     &                   (S0F%R(IPOIN)+TRA02(IPOIN))/TRA01(IPOIN)
-            ENDIF
+          IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
+            FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
           ENDIF
         ENDDO
       ELSE
-        IF(OPTBAN.EQ.2) THEN
-          DO IPOIN=1,NPOIN3
-            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
-            ENDIF
-          ENDDO
-        ELSE
-          DO IPOIN=1,NPOIN3
-            IF(TRA01(IPOIN).GT.EPS) THEN
-              FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
-            ENDIF
-          ENDDO
-        ENDIF
+        DO IPOIN=1,NPOIN3
+          IF(TRA01(IPOIN).GT.EPS) THEN
+            FC(IPOIN)=FC(IPOIN)+DTJALFA*TRA02(IPOIN)/TRA01(IPOIN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !-----------------------------------------------
@@ -1428,7 +1635,8 @@
 !
 !                                                    DFDT
           CALL FLUX_COR(FC,FINSUB,FI_I%R,ZSTART,ZEND,TRA02,XB,DIM1XB,
-     &                  TETA,IKLE3,MESH3D,NELEM3,NPOIN3,IELM3,SCHCF)
+     &                  TETA,IKLE3,MESH3D,NELEM3,NELMAX,NPOIN3,IELM3,
+     &                  SCHCF)
           CALL PARCOM(FI_I,2,MESH3D)
 !
 !         MODIFICATIONS OF BOUNDARY FLUXES FOR PRED COR
@@ -1439,11 +1647,20 @@
 !
             DO IPTFR3=1,NPTFR3
               IPOIN=NBOR3(IPTFR3)
+              ILIQ=NUMLIQ%I(IPTFR3)
               IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
                 FLUX=FLUX+DTJALFA*FLUEXT(IPOIN)*FBORL(IPTFR3)
+                IF(ILIQ.GT.0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*
+     &                        FBORL(IPTFR3)
+                ENDIF
               ELSE
                 FLUX=FLUX+DTJALFA*FLUEXT(IPOIN)*
      &          ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                IF(ILIQ.GT.0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+DTJALFA*FLUEXT(IPOIN)*
+     &            ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                ENDIF
               ENDIF
             ENDDO
 !
@@ -1457,8 +1674,13 @@
                   IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                     FLUX=FLUX
      &             -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                    FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &             -DTJALFA*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
                   ELSE
                     FLUX=FLUX
+     &             -DTJALFA*SOURCES%ADR(IIS)%P%R(IPOIN)*
+     &             ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
+                    FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
      &             -DTJALFA*SOURCES%ADR(IIS)%P%R(IPOIN)*
      &             ((1.D0-TETA)*FINSUB(IPOIN)+TETA*FC(IPOIN))
                   ENDIF
@@ -1490,7 +1712,7 @@
             ENDDO
           ENDIF
 !
-!         SOURCES TO ADD
+!         FLUXES FROM THE CORRECTOR
 !
           DO IPOIN=1,NPOIN3
             IF(TRA01(IPOIN).GT.EPS) THEN
@@ -1501,6 +1723,24 @@
         ENDDO
       ENDIF  ! IF(PREDICOR.AND.NCO_DIST.GT.1)
 !
+!     EXPLICIT SOURCE TERMS, TREATED A POSTERIORI
+!
+      IF(S0F%TYPR.NE.'0') THEN
+        DO IPOIN=1,NPOIN3
+          IF(OPTBAN.EQ.2) THEN
+            IF(MASKPT(IPOIN).GT.0.5D0.AND.TRA01(IPOIN).GT.EPS) THEN
+              FC(IPOIN)=FC(IPOIN)+DTJALFA*S0F%R(IPOIN)/TRA01(IPOIN)
+            ENDIF
+          ELSE
+            IF(TRA01(IPOIN).GT.EPS) THEN
+              FC(IPOIN)=FC(IPOIN)+DTJALFA*S0F%R(IPOIN)/TRA01(IPOIN)
+            ENDIF
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!
+!
 !     DTJ WAS THE REMAINING TIME, ALFA*DTJ HAS BEEN DONE, THE REST IS:
       DTJ = DTJ * (1.D0-ALFA)
       NITER = NITER + 1
@@ -1510,9 +1750,9 @@
 !         GLOBAL NUMBERING IF THERE IS A GUILTY POINT
           IF(IGUILT.GT.0) IGUILT=MESH3D%KNOLG%I(IGUILT)
 !         ONLY THE MORE GUILTY PROCESSOR IS KEPT
-          IF(ALFALOC.NE.P_DMIN(ALFALOC)) IGUILT=0
+          IF(ALFALOC.NE.P_MIN(ALFALOC)) IGUILT=0
 !         RETRIEVING THE CORRESPONDING POINT
-          IGUILT=P_IMAX(IGUILT)
+          IGUILT=P_MAX(IGUILT)
         ENDIF
         WRITE(LU,*) 'ALFA = ',ALFA,' GUILTY POINT = ',IGUILT
         CALL PLANTE(1)
@@ -1531,14 +1771,13 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOR) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) SCHCF,NITER
-        IF(LNG.EQ.2) WRITE(LU,102) SCHCF,NITER
+        WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
-101   FORMAT(' MURD3D OPTION : ',1I2,'    ',1I4,' ITERATIONS')
 102   FORMAT(' MURD3D OPTION: ',1I2,'    ',1I4,' ITERATIONS')
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

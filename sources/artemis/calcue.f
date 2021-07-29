@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CALCUE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALCUE
+!                   *****************
 !
 !
 !***********************************************************************
@@ -42,10 +42,6 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      DOUBLE PRECISION BID
-!
-      INTRINSIC ABS,EXP
-!
       CALL VECTOR(U0 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHIR , SBID , SBID , SBID , SBID , SBID ,
      &            MESH , MSK  , MASKEL )
@@ -72,24 +68,24 @@
      &            1.D0 , C , C , C , C , C , C ,
      &            MESH , MSK  , MASKEL )
 !
-      CALL OS( 'X=Y/Z   ' , U0 , U0 , T4 , BID )
-      CALL OS( 'X=Y/Z   ' , V0 , V0 , T4 , BID )
-      CALL OS( 'X=Y/Z   ' , T1 , T1 , T4 , BID )
-      CALL OS( 'X=Y/Z   ' , T2 , T2 , T4 , BID )
+      CALL OS('X=Y/Z   ', X=U0, Y=U0, Z=T4)
+      CALL OS('X=Y/Z   ', X=V0, Y=V0, Z=T4)
+      CALL OS('X=Y/Z   ', X=T1, Y=T1, Z=T4)
+      CALL OS('X=Y/Z   ', X=T2, Y=T2, Z=T4)
 !
 !--------------------------------------------------------------
 !             COMPUTES UE
 !--------------------------------------------------------------
 !
-      CALL OS( 'X=C     ' , T4 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=YZ    ' , T4 , U0 , U0 , 0.D0 )
-      CALL OS( 'X=X+YZ  ' , T4 , V0 , V0 , 0.D0 )
-      CALL OS( 'X=X+YZ  ' , T4 , T1 , T1 , 0.D0 )
-      CALL OS( 'X=X+YZ  ' , T4 , T2 , T2 , 0.D0 )
+      CALL OS('X=C     ', X=T4 , C=0.D0)
+      CALL OS('X=YZ    ', X=T4 , Y=U0 , Z=U0)
+      CALL OS('X=X+YZ  ', X=T4 , Y=V0 , Z=V0)
+      CALL OS('X=X+YZ  ', X=T4 , Y=T1 , Z=T1)
+      CALL OS('X=X+YZ  ', X=T4 , Y=T2 , Z=T2)
 !
-      CALL OS( 'X=CX    ' , T4 , SBID , SBID  , 0.5D0 )
-      CALL OS( 'X=SQR(Y)' , T1 , T4   , SBID  , BID   )
-      CALL OS( 'X=CY    ' , T4 , T1   , SBID  , 1.2D0 )
+      CALL OS('X=CX    ', X=T4 , C=0.5D0)
+      CALL OS('X=SQR(Y)', X=T1 , Y=T4)
+      CALL OS('X=CY    ', X=T4 , Y=T1, C=1.2D0 )
 !
       RETURN
       END

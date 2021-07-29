@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE ELEB3DT
-!                    ******************
+!                   ******************
+                    SUBROUTINE ELEB3DT
+!                   ******************
 !
      &(IKLE3,NBOR,NELBOR,NELBOR2D,IKLBOR,NELEB,NELEBX,NULONE,
      & NELEM2,NPOIN2,NPLAN,NETAGE,NPTFR,IKLBOR2D,NELEB2D,NELEBX2D)
@@ -112,17 +112,12 @@
       INTEGER IETAGE,IPTFR,IL1,IL2,IL3,IL4,IG(2,2,3),IL(2,2,3),IPLAN
       INTEGER :: IG1,IG2,IG3,IG4,NUM1(12),NUM2(12),NUM3(12),K,L,M,N
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA NUM1 / 1 , 2 , 4 , 1 , 3 , 2 , 2 , 3 , 4 , 3 , 1 , 4 /
-!      DATA NUM2 / 2 , 4 , 1 , 3 , 2 , 1 , 3 , 4 , 2 , 1 , 4 , 3 /
-!      DATA NUM3 / 4 , 1 , 2 , 2 , 1 , 3 , 4 , 2 , 3 , 4 , 3 , 1 /
       PARAMETER ( NUM1 = (/
      &    1 , 2 , 4 , 1 , 3 , 2 , 2 , 3 , 4 , 3 , 1 , 4 /) )
       PARAMETER ( NUM2 = (/
      &    2 , 4 , 1 , 3 , 2 , 1 , 3 , 4 , 2 , 1 , 4 , 3 /) )
       PARAMETER ( NUM3 = (/
      &    4 , 1 , 2 , 2 , 1 , 3 , 4 , 2 , 3 , 4 , 3 , 1 /) )
-!##< SEB @ HRW
 !
 !***********************************************************************
 !

@@ -1,6 +1,6 @@
-!                    ******************************
-                     DOUBLE PRECISION FUNCTION DOTS
-!                    ******************************
+!                   ******************************
+                    DOUBLE PRECISION FUNCTION DOTS
+!                   ******************************
 !
      &( X , Y )
 !
@@ -79,15 +79,9 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-        IF(LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-        IF(LNG.EQ.1) WRITE(LU,53)
-        IF(LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-        IF(LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-        IF(LNG.EQ.2) WRITE(LU,63)
-50      FORMAT(1X,'DOTS (BIEF) : NOM DE X : ',A6,'  TYPE : ',1I6)
-51      FORMAT(1X,'              NOM DE Y : ',A6,'  TYPE : ',1I6)
-53      FORMAT(1X,'              CAS NON PREVU')
+        WRITE(LU,60) X%NAME,X%TYPE
+        WRITE(LU,61) Y%NAME,Y%TYPE
+        WRITE(LU,63)
 60      FORMAT(1X,'DOTS (BIEF) : NAME OF X : ',A6,'  TYPE : ',1I6)
 61      FORMAT(1X,'              NAME OF Y : ',A6,'  TYPE : ',1I6)
 63      FORMAT(1X,'              NOT IMPLEMENTED')

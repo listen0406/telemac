@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE PREADV
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREADV
+!                   *****************
 !
      &(W,WS,ZPROP,ISOUSI,LT,VOLU,VOLUN)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    PREPARES THE ADVECTION STEP BY COMPUTING THE
@@ -98,6 +98,12 @@
 !+   Adding a banner when TRIDW3 is called, to understand where
 !+   information on a solver comes from.
 !
+!history  J-M HERVOUET (LNHE)
+!+        06/10/2017
+!+        V7P3
+!+   Formula for calling MAMURD matrix simplified, N and PSI are no
+!+   longer distinguished.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ISOUSI         |-->| RANK OF CURRENT SUB-ITERATION
 !| LT             |-->| CURRENT TIME STEP NUMBER
@@ -114,7 +120,7 @@
      &                                   FLUEXTPAR,UCONV,VCONV,T3_01,
      &                                   T3_02,T3_03,T3_04,T3_05,
      &                                   NETAGE,NPLAN,Z,OPTSUP,FN3D,
-     &                                   NELEM3,IELM3,IELM2H,IELM2V,
+     &                                   NELEM3,IELM3,IELM2V,
      &                                   SVIDE,MSK,MASKEL,MASK_3D,
      &                                   LIHBOR,NPTFR2,DT,MESH2D,GRAPRD,
      &                                   SIGMAG,T2_01,NPOIN2,NPOIN3,
@@ -128,7 +134,8 @@
      &                                   NELEM2,MSUPG,UNSV2D,NSCE,
      &                                   SOURCES,SEM2D,UNSV3D,GRADZF,
      &                                   SEM3D,DSSUDT,OPTBAN,INFOGR,
-     &                                   SLVPRO,AGGLOW,NGAUSS,OPTCHA,
+     &                                   SLVPRO,S3D_AGGLOW,NGAUSS,
+     &                                   OPTCHA,
      &                                   U,UN,V,VN,WN,NSOUSI,OPTSOU,
      &                                   ITURBH
 !
@@ -167,13 +174,13 @@
 !=======================================================================
 !
       CALL FLUX3D
-     & (FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,T3_01,T3_02,T3_03,MESH3D%W,
-     &  NETAGE,NPLAN,NELEM3,IELM3,IELM2H,IELM2V,SVIDE,MESH3D,
+     & (FLUINT,FLUEXT,FLUEXTPAR,UCONV,VCONV,T3_02,
+     &  NPLAN,IELM3,IELM2V,SVIDE,MESH3D,
      &  MSK,MASKEL,MASK_3D,LIHBOR%I,KENT,NPTFR2,DT,VOLU,VOLUN,MESH2D,
-     &  GRAPRD,SIGMAG,T2_01,NPOIN2,NPOIN3,DM1,GRAZCO,FLBOR,
+     &  SIGMAG,NPOIN2,NPOIN3,DM1,GRAZCO,FLBOR,
      &  PLUIE,RAIN,FLODEL,OPT_HNEG,FLULIM,
      &  (N_ADV(ADV_LPO).GT.0.OR.N_ADV(ADV_LPO_TF).GT.0),
-     &  LT,BYPASS,N_ADV,WEL)
+     &  BYPASS,N_ADV,WEL)
 !
 !=======================================================================
 !   COMPUTES (DZW*)JH,IV+1/2 AND ACCUMULATES IN WSCONV
@@ -195,7 +202,7 @@
 !       OTHERWISE WCONV DONE IN WAVE_EQUATION
         IF(LT.EQ.0) CALL OS('X=Y     ',X=WCONV,Y=W)
         IF(INFOGR) CALL MITTIT(22,AT,LT)
-        CALL TRIDW3(WSCONV,T3_01,T3_02,T3_03,T3_04,T3_05,MTRA1%D,LT,
+        CALL TRIDW3(WSCONV,T3_01,T3_02,T3_03,T3_04,T3_05,MTRA1%D,
      &              VOLU,VOLUN,U,UCONV,VCONV,WCONV,DT,NPOIN3,SIGMAG,
      &              OPTBAN,MESH3D,MTRA1,MASKEL,NPOIN2,T2_01,NPLAN,
      &              FLUEXT,NSCE,SOURCES,RAIN,PLUIE,FLUINT,NETAGE,UNSV2D,
@@ -224,15 +231,7 @@
 !
       IF(N_ADV(ADV_NSC).GT.0.OR.N_ADV(ADV_PSI).GT.0) THEN
 !
-!       NOTE: THE MATRIX IS THE SAME IN N-SCHEME OR PSI-SCHEME BUT
-!             WITH PSI SCHEME THE DIAGONAL IS NOT ASSEMBLED BECAUSE
-!             IT IS ASSEMBLED IN MURD3D.
-!
-        IF(N_ADV(ADV_NSC).GT.0) THEN
-          FORMUL = 'MAMURD 2     N  '
-        ELSE
-          FORMUL = 'MAMURD 2     PSI'
-        ENDIF
+        FORMUL = 'MAMURD 2        '
         CALL MATRIX
 !                                                           !!!
      &  (MMURD,'M=N     ',FORMUL,IELM3,IELM3,1.D0,DM1,ZCONV,WEL,
@@ -242,9 +241,10 @@
 !       IF(BYPASS) THEN
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.IELM3.EQ.41) THEN
 !         NOT PROGRAMMED YET FOR TETRAHEDRA !!!!!!!!!!
-          CALL BYPASS_CRUSHED_POINTS_EBE(VOLU%R,VOLU,VOLUN%R,VOLUN,
-     &                                   MMURD%X%R,T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,NELEM2,NELEM3,NPLAN,
+          CALL BYPASS_CRUSHED_POINTS_EBE(VOLU,VOLUN,
+     &                                   MMURD%X%R,T3_01,MESH3D,
+     &                                   NELEM2,NELEM3,
+     &                                   MESH3D%NELMAX,NPLAN,
      &                                   MESH3D%IKLE%I)
 !         OFF-DIAGONAL TERMS MODIFIED, SO DIAGONAL CHANGED ACCORDINGLY
           CALL DIAG_MURD(MMURD%D%R,MMURD%X%R,NELEM3,MESH3D%NELMAX,
@@ -262,10 +262,7 @@
 !
       IF(N_ADV(ADV_NSC_TF).GT.0) THEN
 !
-!       NOTE: THE MATRIX IS THE SAME IN BOTH CASES BUT
-!             WITH PSI SCHEME THE DIAGONAL IS NOT ASSEMBLED
-!             IT IS WHAT WE WANT HERE
-        FORMUL = 'MAMURD 2     PSI'
+        FORMUL = 'MAMURD 2        '
         CALL MATRIX
 !                                                             !!!
      &  (MURD_TF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,DM1,ZCONV,WEL,
@@ -279,10 +276,10 @@
         ENDDO
 !       CALL BYPASS: OPTIONAL BUT SAVES ITERATIONS
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.BYPASS) THEN
-          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU%R,VOLU,VOLUN%R,VOLUN,
+          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU,VOLUN,
      &                                   MURD_TF%X%R,
-     &                                   T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,ADV_NSC_TF,NPOIN2,
+     &                                   T3_01,MESH3D,
+     &                                   ADV_NSC_TF,NPOIN2,
      &                                   MESH3D%GLOSEG%I,
      &                                   MESH3D%GLOSEG%DIM1,
      &                                   MESH2D%NSEG,NPLAN)
@@ -290,10 +287,9 @@
         IF(NCSIZE.GT.1) THEN
 !         ASSEMBLED FORM OF FLUXES STORED IN SECOND PART
 !         OF MATRIX WHICH OTHERWISE IS NOT USED
-          CALL OV('X=Y     ',MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
-     &                       MURD_TF%X%R(       1:  NSEG3D),
-     &                       MURD_TF%X%R(       1:  NSEG3D),
-     &                       0.D0,NSEG3D)
+          CALL OV('X=Y     ',X=MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
+     &                       Y=MURD_TF%X%R(       1:  NSEG3D),
+     &                       DIM1=NSEG3D)
           CALL PARCOM2_SEG(MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
      &                     MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
      &                     MURD_TF%X%R(NSEG3D+1:2*NSEG3D),
@@ -329,10 +325,10 @@
         ENDDO
 !       CALL BYPASS: OPTIONAL BUT SAVES ITERATIONS
         IF((OPT_HNEG.EQ.2.OR.SIGMAG).AND.BYPASS) THEN
-          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU%R,VOLU,VOLUN%R,VOLUN,
+          CALL BYPASS_CRUSHED_POINTS_SEG(VOLU,VOLUN,
      &                                   FLODEL%R,
-     &                                   T3_01,MESH2D,MESH3D,
-     &                                   NPOIN3,ADV_LPO_TF,NPOIN2,
+     &                                   T3_01,MESH3D,
+     &                                   ADV_LPO_TF,NPOIN2,
      &                                   MESH3D%GLOSEG%I,
      &                                   MESH3D%GLOSEG%DIM1,
      &                                   MESH2D%NSEG,NPLAN)
@@ -343,7 +339,9 @@
           CALL PARCOM2_SEG(FLOPAR%R,FLOPAR%R,FLOPAR%R,
      &                     MESH2D%NSEG,NPLAN,2,1,MESH2D,1,IELM3)
         ELSE
-          FLOPAR%R=>FLODEL%R
+          DO I=1,FLOPAR%DIM1
+            FLOPAR%R(I) = FLODEL%R(I)
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -368,17 +366,14 @@
      &     SVIDE,UCONV,VCONV,WSCONV,MESH3D,MSK,MASKEL)
 !         MSUPG IS NOT SYMMETRICAL
         ELSEIF(OPTSUP(1).NE.0) THEN
-          IF (LNG.EQ.1) WRITE(LU,*) 'VALEUR NON PREVU DE OPTSUP
-     &                               AND PREADV'
-          IF (LNG.EQ.2) WRITE(LU,*) 'UNEXPECTED VALUE OF OPTSUP
-     &                               ET PREADV'
+          WRITE(LU,*) 'UNEXPECTED VALUE OF OPTSUP AND PREADV'
           CALL PLANTE(1)
           STOP
         ENDIF
 !
 !       MSUPG TRANSFORMED INTO NON SYMMETRICAL MATRIX
         IF(OPTSUP(1).EQ.2) THEN
-          CALL OM('M=X(M)  ',MSUPG,MSUPG,SVIDE,0.D0,MESH3D)
+          CALL OM('M=X(M)  ', M=MSUPG, MESH=MESH3D)
           OPER='M=M+N   '
         ELSEIF(OPTSUP(1).EQ.1) THEN
           OPER='M=M+N   '
@@ -475,10 +470,10 @@
 !
         CALL CHARAC(FN3D,FC3D,FC3D%N,UCONVC,VCONVC,WS,WS,ZCHAR,ZCHAR,
      &              DT,MESH3D%IFABOR,IELM3,NPOIN2,NPLAN,1,1,
-     &              MSK,MASKEL,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
+     &              MSK,MTRA2%X,MTRA2%D,MTRA2%D,TRAV3,
      &              IT1%I,IT2%I,IT2%I,IT3%I,IT4%I,IT2%I,
      &              MESH3D,NELEM2,MESH2D%NELMAX,IKLE2,MESH2D%SURDET,
-     &              MTRA1,SEM3D,SLVPRO,AGGLOW,INFOGR,NGAUSS,UNSV3D,
+     &              MTRA1,SEM3D,SLVPRO,S3D_AGGLOW,INFOGR,NGAUSS,UNSV3D,
      &              OPTCHA,SIGMA=.TRUE.)
 !
       ENDIF

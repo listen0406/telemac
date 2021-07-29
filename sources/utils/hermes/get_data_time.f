@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE GET_DATA_TIME
-!                    ************************
+!                   ************************
+                    SUBROUTINE GET_DATA_TIME
+!                   ************************
 !
      &(FFORMAT,FID,RECORD,TIME,IERR)
 !
@@ -25,6 +25,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -44,15 +45,13 @@
           CALL GET_DATA_TIME_SRF(FID,RECORD,TIME,IERR)
         CASE ('MED    ')
           CALL GET_DATA_TIME_MED(FID,RECORD,TIME,IERR)
+        CASE ('CGNS   ')
+          CALL GET_DATA_TIME_CGNS(FID,RECORD,TIME,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_DATA_TIME : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_DATA_TIME: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_DATA_TIME: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

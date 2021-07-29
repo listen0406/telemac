@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DCPLDU
-!                    *****************
+!                   *****************
+                    SUBROUTINE DCPLDU
+!                   *****************
 !
      &(B,A,MESH,COPY,LV)
 !
@@ -87,11 +87,9 @@
       ELSEIF(A%TYPE.EQ.4) THEN
         SA = A%N
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,300) A%TYPE
-        IF (LNG.EQ.2) WRITE(LU,400) A%TYPE
-300     FORMAT(1X,'DCPLDU (BIEF) :',1I6,' TYPE DE A NON PREVU.')
+        WRITE(LU,400) A%TYPE
 400     FORMAT(1X,'DCPLDU (BIEF) :',1I6,' UNEXPECTED TYPE FOR A.')
-        CALL PLANTE(0)
+        CALL PLANTE(1)
         STOP
       ENDIF
 !
@@ -100,11 +98,9 @@
       ELSEIF(B%TYPE.EQ.4) THEN
         SB = B%N
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,301) B%TYPE
-        IF (LNG.EQ.2) WRITE(LU,401) B%TYPE
-301     FORMAT(1X,'DCPLDU (BIEF) :',1I6,' TYPE DE B NON PREVU.')
+        WRITE(LU,401) B%TYPE
 401     FORMAT(1X,'DCPLDU (BIEF) :',1I6,' UNEXPECTED TYPE FOR B.')
-        CALL PLANTE(0)
+        CALL PLANTE(1)
         STOP
       ENDIF
 !
@@ -131,11 +127,9 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,302)
-        IF (LNG.EQ.2) WRITE(LU,402)
-302     FORMAT(1X,'DCPLDU (BIEF) : CAS NON PREVU')
+        WRITE(LU,402)
 402     FORMAT(1X,'DCPLDU (BIEF) : UNEXPECTED CASE')
-        CALL PLANTE(0)
+        CALL PLANTE(1)
         STOP
 !
       ENDIF

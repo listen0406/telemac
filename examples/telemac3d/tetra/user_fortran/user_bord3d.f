@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE USER_BORD3D
-!                    **********************
+!                   **********************
+                    SUBROUTINE USER_BORD3D
+!                   **********************
 !
 !
 !***********************************************************************
@@ -21,7 +21,7 @@
 !+   Specific boundary conditions for H, U, V and P for lateral
 !+   boundaries for NonLinearWave case
 !+   Specific boundary conditions for U, V, temp, epsilon for Viollet
-!+   
+!+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -63,6 +63,27 @@
 !
 !     BEGIN OF PART SPECIFIC TO TETRA OR STRATIFICATION CASE
 !
+!      DO K=1,NPTFR2
+!        DO NP=1,NPLAN
+!          IBORD = (NP-1)*NPTFR2+K
+!          IF(LITABL%ADR(1)%P%I(IBORD).EQ.KENT) THEN
+!! BEGINNING OF SPECIFIC TO TETRA CASE
+!!            IF(NP.LE.4) THEN
+!!              TABORL%ADR(1)%P%R(IBORD) = 40.D0
+!!            ELSE
+!!              TABORL%ADR(1)%P%R(IBORD) = 30.D0
+!!            ENDIF
+!! END OF SPECIFIC TO TETRA CASE
+!!
+!! BEGINNING OF SPECIFIC TO STRATIFICATION CASE
+!!           STRATIFICATION PUT AT THE ENTRANCE
+!!            IF(NP.GT.18) THEN
+!!              TABORL%ADR(1)%P%R(IBORD) = 28.D0
+!!            ENDIF
+!! END OF SPECIFIC TO STRATIFICATION CASE
+!          ENDIF
+!        ENDDO
+!      ENDDO
       DO K=1,NPTFR2
         DO NP=1,NPLAN
           IBORD = (NP-1)*NPTFR2+K
@@ -91,14 +112,14 @@
 !
 !     BEGIN OF PART SPECIFIC TO NONLINEARWAVE CASE
 !
-!      PI=3.1415926535897932384626433D0
+!      PI=4.D0*ATAN(1.D0)
 !      PER=1.01D0
 !      HEIGHT=0.041D0
 !      DEPTH=0.43D0
 !      OMEGA=2.D0*PI/PER
 !      L=1.D0
 !      DO I=1,100
-!        L=9.81D0*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
+!        L=GRAV*PER**2/2.D0/PI*TANH(2.D0*PI*DEPTH/L)
 !      ENDDO
 !      KK=2.D0*PI/L
 !!     TPS=AT+PER/2.D0
@@ -124,7 +145,7 @@
 !     & +3.D0/16.D0*OMEGA*KK*HEIGHT**2*COSH(2.D0*KK*(ZZ+DEPTH))/
 !     &      SINH(KK*DEPTH)**4*COS(2.D0*OMEGA*TPS)
 !            VBORL%R(IBORD)=0.D0
-!            PBORL%R(IBORD)=DT*9.81D0*HEIGHT*COS(OMEGA*TPS)/2.D0*
+!            PBORL%R(IBORD)=DT*GRAV*HEIGHT*COS(OMEGA*TPS)/2.D0*
 !     &                 (COSH(KK*(ZZ+DEPTH))/COSH(KK*DEPTH)-1.D0)
 !!
 !            UBORL%R(IBORD)=UBORL%R(IBORD)*MIN(1.D0,AT)
@@ -176,7 +197,7 @@
 !          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            STEP PROFILE
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
 !            DZ=2.D0*H_MF/DBLE(NPLAN-1.D0)
 !
 !            IF(NP.GT.(NPLAN+1)/2) THEN
@@ -214,7 +235,7 @@
 !!
 !!          IF(VERPROVEL(IFRLIQ).NE.1) THEN
 !!            PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-!!     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+!!     &                       NP,INFOGR,VERPROVEL(IFRLIQ))
 !!            UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
 !!            VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
 !!         U AND V INITIALISED WITH PRESCRIBED VALUES (FOR DEBIMP3D)
@@ -250,12 +271,7 @@
 !     &                     MESH3D%NELEB)
 !          ENDIF
 !        ELSE
-!          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-!400       FORMAT(1X,'USER_BORD3D : DEBITS IMPOSES',/,
-!     &           1X,'              EN NOMBRE INSUFFISANT',/,
-!     &           1X,'              DANS LE FICHIER DES PARAMETRES',/,
-!     &           1X,'              IL EN FAUT AU MOINS : ',1I6)
-!          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+!          WRITE(LU,401) IFRLIQ
 !401       FORMAT(1X,'USER_BORD3D: MORE PRESCRIBED FLOWRATES',/,
 !     &           1X,'             ARE REQUIRED IN THE STEERING FILE',/,
 !     &           1X,'             AT LEAST ',1I6,' MUST BE GIVEN')
@@ -295,7 +311,7 @@
 !        TEMP1 = 20.2009931D0
 !      ELSE
 !        TEMP1 = 4.D0+SQRT((TEMP0-4.D0)**2
-!     &                    +0.0333D0**2/(9.81D0*7.D-6*0.1D0*FROUD**2))
+!     &                    +0.0333D0**2/(GRAV*7.D-6*0.1D0*FROUD**2))
 !      ENDIF
 !!
 !      DO K=1,NPTFR2

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_EXIT
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_EXIT
+!                   *****************
 !
 !
 !***********************************************************************
@@ -41,9 +41,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 #if defined HAVE_MPI
@@ -52,8 +49,7 @@
 !-----------------------------------------------------------------------
 !
       WRITE(LU,*) ' '
-      IF(LNG.EQ.1) WRITE(LU,*) 'SORTIE DE MPI'
-      IF(LNG.EQ.2) WRITE(LU,*) 'EXITING MPI'
+      WRITE(LU,*) 'EXITING MPI'
       WRITE(LU,*) ' '
 !
 !     AVOIDS EXITING BEFORE EVERYTHING IS DONE IN OTHER PROCESSORS
@@ -62,23 +58,19 @@
 !
 !     EXITS
 !
-!##> JR @ RWTH:
 #  ifdef COMPAD
       CALL AMPI_FINALIZE(IER)
 #  else
       CALL MPI_FINALIZE(IER)
 #  endif
-!##< JR @ RWTH
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_EXIT: ERREUR DANS MPI_FINALIZE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_EXIT: ERROR IN MPI_FINALIZE'
+        WRITE(LU,*) 'P_EXIT: ERROR IN MPI_FINALIZE'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_EXIT VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_EXIT IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_EXIT IN ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

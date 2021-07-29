@@ -1,6 +1,6 @@
-!                    ******************************
-                     DOUBLE PRECISION FUNCTION VIT3
-!                    ******************************
+!                   ******************************
+                    DOUBLE PRECISION FUNCTION VIT3
+!                   ******************************
 !
      &( I , TIME , N , ENTET )
 !
@@ -80,9 +80,7 @@
           WRITE(FCT(5:6),FMT='(I2)') I
           FCT(7:7)=')'
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,*) 'VIT3 NE PEUT PAS GERER PLUS
-     &                               DE 99 FRONTIERES'
-          IF (LNG.EQ.2) WRITE(LU,*) 'VIT3 NOT PROGRAMMED FOR MORE
+          WRITE(LU,*) 'VIT3 NOT PROGRAMMED FOR MORE
      &                               THAN 99 BOUNDARIES'
           CALL PLANTE(1)
           STOP
@@ -94,10 +92,12 @@
 !
       IF(.NOT.OKVIT3(I).OR.T3D_FILES(T3DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     SL IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         VIT3 = VITIMP(I)
+
+        ! USER UPDATE
+        CALL USER_VIT3(VIT3, I, TIME, N, ENTET)
 !
       ENDIF
 !

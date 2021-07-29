@@ -1,6 +1,6 @@
-!                    ***********************
-                     PROGRAM GREDELMET_AUTOP
-!                    ***********************
+!                   ***********************
+                    PROGRAM GREDELMET_AUTOP
+!                   ***********************
 !
 !
 !***********************************************************************
@@ -58,7 +58,7 @@
       INTEGER I_S, I_SP, I_LEN
       INTEGER IDUM, NPTFR
       INTEGER IELM,NELEM2,NELMAX2,NPTFR2,NSEG2,KLOG
-      INTEGER MAXNVOIS,ISEG
+      INTEGER ISEG
       INTEGER IELEM,ND1,ND2,ND3,MBND,IFROM,ITO,IFRM1,ITOP1,KNOLG(1)
 !
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: NPOIN,IPOBO,NOQ,NSEG
@@ -68,8 +68,8 @@
 !
 !
       REAL   , DIMENSION(:)  , ALLOCATABLE :: XORIG,YORIG
-      REAL   , DIMENSION(:)  , ALLOCATABLE :: AREA
-      REAL   , DIMENSION(:,:), ALLOCATABLE :: LENGTH
+      DOUBLE PRECISION, DIMENSION(:)  , ALLOCATABLE :: AREA
+      DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: LENGTH
 !
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: IKLE       ! IKLE(SIZIKL,*) OU IKLE(NELMAX,*)
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: IFABOR     ! IFABOR(NELMAX,*) OU IFABOR(NELMAX2,*)
@@ -90,7 +90,7 @@
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: IFROM1,ITOPL1
 !
       REAL RDUM
-      REAL X2,X3,Y2,Y3,SURFACC,DX,DY
+      DOUBLE PRECISION X2,X3,Y2,Y3,SURFACC,DX,DY
 !
       LOGICAL IS
 !
@@ -318,17 +318,17 @@
 !     WITH PRISMS, DIFFERENT FROM 2D VALUES, OTHERWISE
 !
       IELM = 11 ! WARNING: IS HARD-CODED !!!
-        NELEM2  =NELEM
-        NELMAX2 =NELEM
-        NPTFR2  =NPTFR
+      NELEM2  =NELEM
+      NELMAX2 =NELEM
+      NPTFR2  =NPTFR
 !
 !     NEIGHBOURS OF THE BOUNDARY SIDES FOR TRIANGULAR MESH
 !
-        DO J=1,NELEM
-          DO I=1,3
-            IKLE(J,I)=IKLESA(I,J)
-          ENDDO
+      DO J=1,NELEM
+        DO I=1,3
+          IKLE(J,I)=IKLESA(I,J)
         ENDDO
+      ENDDO
       NCSIZE = 1
       IF(IELM.EQ.11.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
         ! DUMMY ARRAY
@@ -340,7 +340,6 @@
      &              NPOIN2,NACHB,NBOR,NPTFR,IADR,NVOIS)
 !
         DEALLOCATE(NACHB)
-        MAXNVOIS = MAXVAL(NVOIS)/2
 !
       ELSE
         WRITE(LU,*) 'UNEXPECTED ELEMENT IN INBIEF:',IELM
@@ -360,9 +359,10 @@
      &             IKLBOR,NELEM2,NELMAX2,
      &             NPOIN2,NPTFR2,IELM,
      &             LIHBOR,KLOG,
-     &             IFANUM,1,ISEGF,
-     &             IADR,NVOIS,T3,NPTFR2,NPTFR2)
-!                                NELEBX, NELEB (HERE EQUAL TO NPTFR2)
+     &             ISEGF,
+     &             IADR,NVOIS,T3,NPTFR2,IDUM)
+!                                NELEBX,NELEB (HERE EQUAL TO NPTFR2)
+!                                       NELEB IS INOUT => DUMMY
         DEALLOCATE(IFANUM)
         DEALLOCATE(ISEGF)
       ELSE
@@ -404,19 +404,19 @@
           ND1 = IKLE(IELEM,1)
           ND2 = IKLE(IELEM,2)
           ND3 = IKLE(IELEM,3)
-          X2=XORIG(ND2)-XORIG(ND1)
-          X3=XORIG(ND3)-XORIG(ND1)
-          Y2=YORIG(ND2)-YORIG(ND1)
-          Y3=YORIG(ND3)-YORIG(ND1)
-          SURFACC=0.5D0*(X2*Y3-X3*Y2)
-          AREA(ND1)=AREA(ND1)+SURFACC/3.D0
-          AREA(ND2)=AREA(ND2)+SURFACC/3.D0
-          AREA(ND3)=AREA(ND3)+SURFACC/3.D0
+          X2 = DBLE(XORIG(ND2))-DBLE(XORIG(ND1))
+          X3 = DBLE(XORIG(ND3))-DBLE(XORIG(ND1))
+          Y2 = DBLE(YORIG(ND2))-DBLE(YORIG(ND1))
+          Y3 = DBLE(YORIG(ND3))-DBLE(YORIG(ND1))
+          SURFACC = 0.5D0*(X2*Y3-X3*Y2)
+          AREA(ND1) = AREA(ND1)+SURFACC/3.D0
+          AREA(ND2) = AREA(ND2)+SURFACC/3.D0
+          AREA(ND3) = AREA(ND3)+SURFACC/3.D0
         ENDDO
       ELSEIF(FILETYPE(1:6).EQ.'LENGTH') THEN
         DO ISEG=1,NSEG2
-          DX = XORIG(GLOSEG(ISEG,1)) - XORIG(GLOSEG(ISEG,2))
-          DY = YORIG(GLOSEG(ISEG,1)) - YORIG(GLOSEG(ISEG,2))
+          DX = DBLE(XORIG(GLOSEG(ISEG,1))) - DBLE(XORIG(GLOSEG(ISEG,2)))
+          DY = DBLE(YORIG(GLOSEG(ISEG,1))) - DBLE(YORIG(GLOSEG(ISEG,2)))
           LENGTH(1,ISEG) = SQRT(DX**2+DY**2)*0.5D0
           LENGTH(2,ISEG) = LENGTH(1,ISEG)
         ENDDO

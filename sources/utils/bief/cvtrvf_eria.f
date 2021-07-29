@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE CVTRVF_ERIA
-!                    **********************
+!                   **********************
+                    SUBROUTINE CVTRVF_ERIA
+!                   **********************
 !
      &(F,FN,FSCEXP,H,HN,HPROP,UDEL,VDEL,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
@@ -37,6 +37,11 @@
 !+        02/01/2017
 !+        V7P3
 !+   Second order in time added.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        09/09/2017
+!+        V7P3
+!+   Treating cases where NELMAX is not equal to NELEM.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
@@ -132,9 +137,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN
-      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG,ISEG
-      INTEGER OPTPRE,OPTCOR,ISEG1,ISEG2,ISEG3
+      INTEGER I,IOPT2,NPOIN,IPTFR,I1,I2,I3,NITER,NEWREMAIN,NELMAX
+      INTEGER IR,N,NELEM,IELEM,REMAIN,NSEG
+      INTEGER OPTPRE
 !
 !-----------------------------------------------------------------------
 !
@@ -157,6 +162,7 @@
 !     INDIC_CPOS WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !
       NELEM=MESH%NELEM
+      NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
       NPOIN=H%DIM1
       SURDT=1.D0/DT
@@ -188,7 +194,7 @@
 !
 !     VARIANTS (1 OR 2, DIFFERENT IMPLEMENTATION FOR SHARING VOLUMES
 !               AT PREDICTOR LEVEL).
-!     
+!
 !     OPTPRE MUST BE EQUAL TO ITS VALUE IN POSITIVE_DEPTHS_ERIA !!!!!!!!
       OPTPRE=1
 !
@@ -198,12 +204,7 @@
 !
       IOPT2=IOPT/10
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_ERIA : OPTION IOPT2 INCONNUE : ',IOPT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_ERIA: OPTION IOPT2 UNKNOWN: ',IOPT2
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_ERIA: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -220,8 +221,8 @@
           CINIT=MIN(CINIT,HN%R(I))
         ENDDO
         IF(NCSIZE.GT.1) THEN
-          C=P_DMIN(C)
-          CINIT=P_DMIN(CINIT)
+          C=P_MIN(C)
+          CINIT=P_MIN(CINIT)
         ENDIF
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, H MIN=',C
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, HN MIN=',CINIT
@@ -285,13 +286,13 @@
 !     COPYING EBE FLUXES INTO FLOPOINT
       DO I=1,NELEM
         FLOP1(I)=MESH%W%R(I)
-        FLOP2(I)=MESH%W%R(I+NELEM)
-        FLOP3(I)=MESH%W%R(I+2*NELEM)
+        FLOP2(I)=MESH%W%R(I+NELMAX)
+        FLOP3(I)=MESH%W%R(I+2*NELMAX)
       ENDDO
 !     ASSEMBLING EBE FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !     HARDCODED OPTION 2 (MUST BE THE SAME AS IN POSITIVE_DEPTHS)
 !     FXMAT IS NOT ASSEMBLED IN //
-      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+      CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
      &                MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,2)
 !     ASSEMBLING FXMAT IN PARALLEL
@@ -385,7 +386,7 @@
       DO IR=1,NELEM
         CPREV=CPREV+ABS(FLOP1(IR))+ABS(FLOP2(IR))+ABS(FLOP3(IR))
       ENDDO
-      IF(NCSIZE.GT.1) CPREV=P_DSUM(CPREV)
+      IF(NCSIZE.GT.1) CPREV=P_SUM(CPREV)
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF FLUXES=',CPREV
       CINIT=CPREV
 !
@@ -401,8 +402,8 @@
       DO IR=1,REMAIN
         I=INDIC_CPOS(IR)
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !       A PRIORI AVAILABLE VOLUMES
         VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
         VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
@@ -435,8 +436,8 @@
       DO IR=1,REMAIN
         I=INDIC_CPOS(IR)
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !       A PRIORI AVAILABLE VOLUMES
         VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
         VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
@@ -466,8 +467,8 @@
         I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !       A PRIORI AVAILABLE VOLUMES FOR THIS ELEMENT
 !
@@ -618,8 +619,8 @@
         FMAX=MAX(FMAX,F%R(I))
       ENDDO
       IF(NCSIZE.GT.1) THEN
-        FMIN=P_DMIN(FMIN)
-        FMAX=P_DMAX(FMAX)
+        FMIN=P_MIN(FMIN)
+        FMAX=P_MAX(FMAX)
       ENDIF
 !
 !     PREDICTOR
@@ -629,8 +630,8 @@
         I=INDIC_CPOS(IR)
 !
         I1=MESH%IKLE%I(I        )
-        I2=MESH%IKLE%I(I  +NELEM)
-        I3=MESH%IKLE%I(I+2*NELEM)
+        I2=MESH%IKLE%I(I  +NELMAX)
+        I3=MESH%IKLE%I(I+2*NELMAX)
 !
         FP1=FLOP1(I)*DTLIM1(I)
         FP2=FLOP2(I)*DTLIM2(I)
@@ -731,8 +732,8 @@
           I=INDIC_CPOS(IR)
 !
           I1=MESH%IKLE%I(I        )
-          I2=MESH%IKLE%I(I  +NELEM)
-          I3=MESH%IKLE%I(I+2*NELEM)
+          I2=MESH%IKLE%I(I  +NELMAX)
+          I3=MESH%IKLE%I(I+2*NELMAX)
 !         LIMITED VOLUMES TRAVELLING BETWEEN POINTS
           FP1=FLOP1(I)*DTLIM1(I)
           FP2=FLOP2(I)*DTLIM2(I)
@@ -771,8 +772,8 @@
           I=INDIC_CPOS(IR)
 !
           I1=MESH%IKLE%I(I        )
-          I2=MESH%IKLE%I(I  +NELEM)
-          I3=MESH%IKLE%I(I+2*NELEM)
+          I2=MESH%IKLE%I(I  +NELMAX)
+          I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !         LIMITED VOLUMES BETWEEN POINTS
 !
@@ -865,8 +866,8 @@
             DO IR=1,REMAIN
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
               LOCALMIN=MIN( F%R(I1), F%R(I2), F%R(I3),
      &                     T3%R(I1),T3%R(I2),T3%R(I3))
               LOCALMAX=MAX( F%R(I1), F%R(I2), F%R(I3),
@@ -898,8 +899,8 @@
 !
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !             LIMITED VOLUMES BETWEEN POINTS
 !
@@ -927,7 +928,6 @@
               FIP3=+MAX(FP2,0.D0)*(F%R(I2)-F%R(I3))
      &             -MIN(FP3,0.D0)*(F%R(I1)-F%R(I3))
 !
-!             GO TO 1000
 !             THIS EXTRA PSI REDUCTION IS NOT NECESSARY
 !             BUT GIVES SLIGHTLY BETTER RESULTS
               FITOT=FIP1+FIP2+FIP3
@@ -952,7 +952,6 @@
               ELSE
 !               NO REDUCTION
               ENDIF
-1000          CONTINUE
 !
 !             ADDING TO FINAL CONTRIBUTIONS THAT WILL BE REDUCED AGAIN
 !
@@ -1000,8 +999,8 @@
 !
               I=INDIC_CPOS(IR)
               I1=MESH%IKLE%I(I        )
-              I2=MESH%IKLE%I(I  +NELEM)
-              I3=MESH%IKLE%I(I+2*NELEM)
+              I2=MESH%IKLE%I(I  +NELMAX)
+              I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !             LIMITED VOLUMES BETWEEN POINTS
 !
@@ -1033,7 +1032,7 @@
               FS2=MAX(FS2     ,F%R(I2)+A2*(F%R(I2)-T7%R(I2)))
               FS3=MIN(T3%R(I3),F%R(I3)+A3*(F%R(I3)-T1%R(I3)))
               FS3=MAX(FS3     ,F%R(I3)+A3*(F%R(I3)-T7%R(I3)))
-! 
+!
               FIP1=0.5D0*(-MIN(FP1,0.D0)*(FS2-F%R(I1)+F%R(I2)-F%R(I1))
      &                    +MAX(FP3,0.D0)*(FS3-F%R(I1)+F%R(I3)-F%R(I1))
      &                    -MAX(FP1,0.D0)*(FS1-F%R(I1))
@@ -1113,12 +1112,7 @@
             ENDDO
 !
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'OPTION INCONNUE DANS CVTRVF_ERIA: ',OPTADV
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'UNKNOWN OPTION IN CVTRVF_ERIA: ',OPTADV
-            ENDIF
+            WRITE(LU,*) 'UNKNOWN OPTION IN CVTRVF_ERIA: ',OPTADV
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1171,7 +1165,7 @@
         ENDIF
       ENDDO
 !
-      IF(NCSIZE.GT.1) C=P_DSUM(C)
+      IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
 !
       REMAIN=NEWREMAIN
@@ -1247,20 +1241,20 @@
           C=C+(HT%R(I)-H%R(I))**2
         ENDDO
 !                       FAUX MAIS PAS GRAVE SI 0.
-        IF(NCSIZE.GT.1) C=P_DSUM(C)
+        IF(NCSIZE.GT.1) C=P_SUM(C)
         WRITE(LU,*) 'DIFFERENCE ENTRE H ET HT =',C
 !
         C=1.D99
         DO I=1,NPOIN
           C=MIN(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMIN(C)
+        IF(NCSIZE.GT.1) C=P_MIN(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MIN=',C
         C=-1.D99
         DO I=1,NPOIN
           C=MAX(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMAX(C)
+        IF(NCSIZE.GT.1) C=P_MAX(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MAX=',C
       ENDIF
 !
@@ -1301,12 +1295,17 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) NITER
-        IF(LNG.EQ.2) WRITE(LU,102) NITER
+        WRITE(LU,102) NITER
       ENDIF
 !
-101   FORMAT(' CVTRVF_ERIA (SCHEMA ERIA, 15) : ',1I3,' ITERATIONS')
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,103) NITER
+      ENDIF
+!
 102   FORMAT(' CVTRVF_ERIA (SCHEME ERIA, 15): ',1I3,' ITERATIONS')
+103   FORMAT(' CVTRVF_ERIA (SCHEME ERIA, 15): ',1I3,' ITERATIONS',
+     &  ' = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !

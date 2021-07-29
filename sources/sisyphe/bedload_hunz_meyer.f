@@ -1,6 +1,6 @@
-!                    *****************************
-                     SUBROUTINE BEDLOAD_HUNZ_MEYER
-!                    *****************************
+!                   *****************************
+                    SUBROUTINE BEDLOAD_HUNZ_MEYER
+!                   *****************************
 !
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DM, AC,
      &    TETAP, AHUNZI, ACP, HIDING, QSC)
@@ -97,22 +97,18 @@
       C2 = 5.D0*SQRT(GRAV*DENS*DM**3)
       CALL OS('X=CYZ   ', X=TETAP, Y=TOB, Z=MU, C=C1)
 !
-!     CHANGED BY JMH ON 28/10/2009 AFTER MODIFICATIONS BY
-!     REBEKKA KOPMANN TRANSMITTED BY JACEK JANKOWSKI
-!     CALL OS('X=+(Y,C)', X=TETAP , Y=TETAP, C= 1.D-06 )
       CALL OS('X=+(Y,C)', X=TETAP , Y=TETAP, C= 1.D-02 )
 !
       CALL OS('X=Y**C  ', X=AHUNZI, Y=TETAP, C=-1.5D0  )
       CALL OS('X=CX    ', X=AHUNZI, C= 0.011D0)
       CALL OS('X=X+C   ', X=AHUNZI, C=-0.3D0  )
 !
-! RK COMMENT:
 ! BEWARE: AHUNZI CAN BECOME SO LARGE THAT THE HIDING FACTOR BECOMES
 ! INFINITE; HUNZIKER HIMSELF SUGGESTS THAT IT BE CAPPED TO 2.3.
 ! THIS INITIALLY ADOPTS A LIMIT OF APPROXIMATELY 10.
 ! (WHICH IS APPARENT IN TETAP BEING SET TO VALUES .GE. 0.01)
 !
-!     REMARK BY JMH: I WOULD STRONGLY RECOMMEND A SINGLE LOOP
+!     TODO: REMARK BY JMH: I WOULD STRONGLY RECOMMEND A SINGLE LOOP
 !                    WITH THE WHOLE FORMULA, INSTEAD OF PILING
 !                    UP CALLS TO OS
 !

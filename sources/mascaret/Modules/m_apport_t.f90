@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_APPORT_T
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
@@ -94,28 +94,28 @@ module M_APPORT_T
       MessageErreur         = ""
 
 
-      if ( NomVar == 'Model.Inflow.Name') then
+      if ( index(NomVar, 'Model.Inflow.Name') > 0) then
           TypeVar = 'STRING'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.ReachNum') then
+       else if ( index(NomVar, 'Model.Inflow.ReachNum') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.RelAbscissa') then
+       else if ( index(NomVar, 'Model.Inflow.RelAbscissa') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.Length') then
+       else if ( index(NomVar, 'Model.Inflow.Length') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.UpNode') then
+       else if ( index(NomVar, 'Model.Inflow.UpNode') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.DownNode') then
+       else if ( index(NomVar, 'Model.Inflow.DownNode') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.GraphNum') then
+       else if ( index(NomVar, 'Model.Inflow.GraphNum') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Inflow.Discharge') then
+       else if ( index(NomVar, 'Model.Inflow.Discharge') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
       else
@@ -131,7 +131,7 @@ module M_APPORT_T
     end function GET_TYPE_VAR_APPORT
 
 ! .................................................................................................................................
-! Permet d'acceder a la taille des valeurs des differents champs du type 
+! Permet d'acceder a la taille des valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -151,35 +151,35 @@ module M_APPORT_T
       taille3                = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.Name') then
+      if ( index(NomVar, 'Model.Inflow.Name') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.ReachNum') then
+      else if ( index(NomVar, 'Model.Inflow.ReachNum') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.RelAbscissa') then
+      else if ( index(NomVar, 'Model.Inflow.RelAbscissa') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.Length') then
+      else if ( index(NomVar, 'Model.Inflow.Length') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.UpNode') then
+      else if ( index(NomVar, 'Model.Inflow.UpNode') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.DownNode') then
+      else if ( index(NomVar, 'Model.Inflow.DownNode') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.GraphNum') then
+      else if ( index(NomVar, 'Model.Inflow.GraphNum') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Inflow.Discharge') then
+      else if ( index(NomVar, 'Model.Inflow.Discharge') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -193,7 +193,7 @@ module M_APPORT_T
    end function GET_TAILLE_VAR_APPORT
 
 ! .................................................................................................................................
-! Permet de modifier la taille les variables de type pointeurs fortran 
+! Permet de modifier la taille les variables de type pointeurs fortran
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -214,7 +214,7 @@ module M_APPORT_T
    end function SET_TAILLE_VAR_APPORT
 
 ! .................................................................................................................................
-! Accesseurs permettant d'acceder aux valeurs des differents champs du type 
+! Accesseurs permettant d'acceder aux valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -233,11 +233,11 @@ module M_APPORT_T
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.RelAbscissa') then
+      if ( index(NomVar, 'Model.Inflow.RelAbscissa') > 0) then
          valeur = Instance%AbscisseRel
-      else if ( NomVar == 'Model.Inflow.Length') then
+      else if ( index(NomVar, 'Model.Inflow.Length') > 0) then
          valeur = Instance%Longueur
-      else if ( NomVar == 'Model.Inflow.Discharge') then
+      else if ( index(NomVar, 'Model.Inflow.Discharge') > 0) then
          valeur = Instance%Debit
       else
          GET_DOUBLE_APPORT = 1
@@ -262,13 +262,13 @@ module M_APPORT_T
       valeur                = -9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.ReachNum') then
+      if ( index(NomVar, 'Model.Inflow.ReachNum') > 0) then
          valeur = Instance%NumBranche
-      else if ( NomVar == 'Model.Inflow.UpNode') then
+      else if ( index(NomVar, 'Model.Inflow.UpNode') > 0) then
          valeur = Instance%SectionAm
-      else if ( NomVar == 'Model.Inflow.DownNode') then
+      else if ( index(NomVar, 'Model.Inflow.DownNode') > 0) then
          valeur = Instance%SectionAv
-      else if ( NomVar == 'Model.Inflow.GraphNum') then
+      else if ( index(NomVar, 'Model.Inflow.GraphNum') > 0) then
          valeur = Instance%NumeroLoi
       else
          GET_INT_APPORT = 1
@@ -293,7 +293,7 @@ module M_APPORT_T
       valeur                = ""
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.Name') then
+      if ( index(NomVar, 'Model.Inflow.Name') > 0) then
          valeur = Instance%Nom
       else
          GET_STRING_APPORT = 1
@@ -323,11 +323,11 @@ module M_APPORT_T
       SET_DOUBLE_APPORT = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.RelAbscissa') then
+      if ( index(NomVar, 'Model.Inflow.RelAbscissa') > 0) then
          Instance%AbscisseRel = valeur
-      else if ( NomVar == 'Model.Inflow.Length') then
+      else if ( index(NomVar, 'Model.Inflow.Length') > 0) then
          Instance%Longueur = valeur
-      else if ( NomVar == 'Model.Inflow.Discharge') then
+      else if ( index(NomVar, 'Model.Inflow.Discharge') > 0) then
          Instance%Debit = valeur
       else
          SET_DOUBLE_APPORT = 1
@@ -350,13 +350,13 @@ module M_APPORT_T
       SET_INT_APPORT = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.ReachNum') then
+      if ( index(NomVar, 'Model.Inflow.ReachNum') > 0) then
          Instance%NumBranche = valeur
-      else if ( NomVar == 'Model.Inflow.UpNode') then
+      else if ( index(NomVar, 'Model.Inflow.UpNode') > 0) then
          Instance%SectionAm = valeur
-      else if ( NomVar == 'Model.Inflow.DownNode') then
+      else if ( index(NomVar, 'Model.Inflow.DownNode') > 0) then
          Instance%SectionAv = valeur
-      else if ( NomVar == 'Model.Inflow.GraphNum') then
+      else if ( index(NomVar, 'Model.Inflow.GraphNum') > 0) then
          Instance%NumeroLoi = valeur
       else
          SET_INT_APPORT = 1
@@ -379,8 +379,8 @@ module M_APPORT_T
       SET_STRING_APPORT = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Inflow.Name') then
-         Instance%Nom = valeur
+      if ( index(NomVar, 'Model.Inflow.Name') > 0) then
+         Instance%Nom = valeur(1:30)
       else
          SET_STRING_APPORT = 1
          MessageErreur         = "SET_STRING_APPORT - Unknown variable name"
@@ -400,10 +400,6 @@ module M_APPORT_T
       type(APPORT_T),         intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       DESALLOUE_APPORT = 0
       MessageErreur          = ""
 
@@ -420,10 +416,6 @@ module M_APPORT_T
       type(APPORT_T),         intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       NULLIFIER_APPORT = 0
       MessageErreur          = ""
 

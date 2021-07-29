@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE NOMVAR_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE NOMVAR_TELEMAC2D
+!                   ***************************
 !
      &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
      & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
@@ -55,6 +55,11 @@
 !+   Elder model of turbulence is asked, the name of viscosity is
 !+   replaced by longitudinal dispersion.
 !
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   add variable 35 with Referenz Level (ZRL) for Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MNEMO          |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| N_NAMES_PRIV   |-->| NUMBER OF NAMES OF PRIVATE VARIABLES GIVEN
@@ -68,7 +73,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB
+      USE DECLARATIONS_TELEMAC2D, ONLY : IND_SEC,ITURB,ADR_TRAC,NVAR_T2D
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -90,7 +95,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'VELOCITY U      M/S             '
       TEXTE (2 ) = 'VELOCITY V      M/S             '
@@ -130,6 +135,7 @@
       TEXTE (32) = 'TAU_S           NA              '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'WALLDIST        M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -174,6 +180,7 @@
       TEXTPR (32) = 'TAU_S           NA              '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'WALLDIST        M               '
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
 !
 !-----------------------------------------------------------------------
 !
@@ -219,6 +226,7 @@
       TEXTE (32) = 'TAU_S           NA              '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'DIST PAROI      M               '
+      TEXTE (35) = 'REFERENCE LEVEL M               '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -262,7 +270,7 @@
       TEXTPR (32) = 'TAU_S           NA              '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'DIST PAROI      M               '
-!
+      TEXTPR (35) = 'REFERENCE LEVEL M               '
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -339,19 +347,23 @@
 !     WALL DISTANCE
       MNEMO(34)   = 'WDIST   '
 !
-!     THE LAST RANK 34
+!     REFERENCE LEVEL FOR NESTOR
+      MNEMO(35)   = 'ZRL     '
 !
-      ILAST = 34
+      NVAR_T2D = 35
+
+      ADR_TRAC = NVAR_T2D
+      ILAST = NVAR_T2D
       INEXT = ILAST+1
 !
 !-----------------------------------------------------------------------
 !
-!     FOURIER ANALYSES
+!     FOURIER ANALYSIS
 !
       IF(NPERIAF.GT.0) THEN
         DO I=1,NPERIAF
           WRITE(CHAR2,'(I2)') I
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             TEXTE(INEXT+NTRAC+2*(I-1))    =  'AMPLI PERIODE '
      &                         //ADJUSTL(CHAR2)
      &                         //'M               '
@@ -423,6 +435,11 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL USER_NOMVAR_TELEMAC2D
+     &(TEXTE,TEXTPR,MNEMO,NPERIAF,NTRAC,NAMETRAC,N_NAMES_PRIV,
+     & NAMES_PRIVE,SECCURRENTS,NADVAR,NAMES_ADVAR)
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

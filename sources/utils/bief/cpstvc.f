@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CPSTVC
-!                    *****************
+!                   *****************
+                    SUBROUTINE CPSTVC
+!                   *****************
 !
      &( X , Y )
 !
@@ -61,11 +61,7 @@
 !-----------------------------------------------------------------------
 !
       IF(Y%TYPE.NE.2.OR.X%TYPE.NE.2) THEN
-        IF(LNG.EQ.1) WRITE(LU,200) X%NAME,X%TYPE,Y%NAME,Y%TYPE
-        IF(LNG.EQ.2) WRITE(LU,201) X%NAME,X%TYPE,Y%NAME,Y%TYPE
- 200    FORMAT(1X,'CPSTVC : CAS NON PREVU POUR X ET Y :',/,1X,
-     &            'X=',A6,' TYPE :',1I6                 ,/,1X,
-     &            'Y=',A6,' TYPE :',1I6)
+        WRITE(LU,201) X%NAME,X%TYPE,Y%NAME,Y%TYPE
  201    FORMAT(1X,'CPSTVC : FORBIDDEN CASE FOR X AND Y:',/,1X,
      &            'X=',A6,' TYPE :',1I6                 ,/,1X,
      &            'Y=',A6,' TYPE :',1I6)
@@ -77,11 +73,7 @@
       SIZEY = Y%MAXDIM1*Y%MAXDIM2
 !
       IF(SIZEX.GT.SIZEY) THEN
-        IF(LNG.EQ.1) WRITE(LU,300) X%NAME,SIZEX,Y%NAME,SIZEY
-        IF(LNG.EQ.2) WRITE(LU,301) X%NAME,SIZEX,Y%NAME,SIZEY
- 300    FORMAT(1X,'CPSTVC : CAS NON PREVU POUR X ET Y:',/,1X,
-     &            'X=',A6,' TAILLE         :',1I8,/,1X,
-     &            'Y=',A6,' TAILLE MAXIMUM :',1I8)
+        WRITE(LU,301) X%NAME,SIZEX,Y%NAME,SIZEY
  301    FORMAT(1X,'CPSTVC : FORBIDDEN CASE FOR X AND Y:',/,1X,
      &            'X=',A6,' SIZE        :',1I8,/,1X,
      &            'Y=',A6,' MAXIMUM SIZE:',1I8)
@@ -91,10 +83,7 @@
 !
 !     DISCRETISATION
       IF(Y%ELM.NE.X%ELM.AND.Y%STATUS.EQ.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,400) X%NAME,Y%NAME
-        IF(LNG.EQ.2) WRITE(LU,401) X%NAME,Y%NAME
-400     FORMAT(1X,'CPSTVC : COPIE DE ',A6,' INTERDITE SUR ',A6,
-     &  ' CAR SON STATUT EST 1')
+        WRITE(LU,401) X%NAME,Y%NAME
 401     FORMAT(1X,'CPSTVC : COPY OF ',A6,' FORBIDDEN ON ',A6,
      &  ' BECAUSE ITS STATUS IS 1')
         CALL PLANTE(1)

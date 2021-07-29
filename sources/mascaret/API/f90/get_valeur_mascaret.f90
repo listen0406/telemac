@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 ! *********************************************************************
    ! .................................................................................................................................
    ! Accesseurs permettant d'acceder aux valeurs d'une instance du modele ou de l'etat
@@ -39,7 +39,9 @@
      character(LEN=256) MessageErreur
      character(LEN=40)  NomVarTrim
      real(DOUBLE)       v
+     integer ind1,taille1,taille2,taille3
 
+     ind1   = index1
      Erreur = 0
      valeur = -99999.99999
 
@@ -48,6 +50,18 @@
         RETURN
      end if
 
+     CALL GET_TAILLE_VAR_MASCARET(Erreur, Identifiant, NomVar, ind1, taille1, taille2, taille3)
+     if(Erreur.ne.0) then
+        return
+     else
+        if(((index1.lt.0).or.(index1.eq.0.and.taille1.ne.0)).or.((index2.lt.0).or.(index2.eq.0.and.taille2.ne.0)).or. &
+           ((index3.lt.0).or.(index3.eq.0.and.taille3.ne.0)).or.(index1.gt.taille1).or. &
+           (index2.gt.taille2).or.(index3.gt.taille3)) then
+              ptrMsgsErreurs(Identifiant) = 'GET_DOUBLE_MASCARET - invalid index'
+              Erreur = 1
+              return
+        endif
+     endif
 
      NomVarTrim = TRIM(NomVar)
 
@@ -76,7 +90,9 @@
      character(LEN=256) MessageErreur
      character(LEN=40)  NomVarTrim
      integer            v
+     integer ind1,taille1,taille2,taille3
 
+     ind1   = 0
      Erreur = 0
      valeur = -99999
 
@@ -85,6 +101,18 @@
         RETURN
      end if
 
+     CALL GET_TAILLE_VAR_MASCARET(Erreur, Identifiant, NomVar, ind1, taille1, taille2, taille3)
+     if(Erreur.ne.0) then
+        return
+     else
+        if(((index1.lt.0).or.(index1.eq.0.and.taille1.ne.0)).or.((index2.lt.0).or.(index2.eq.0.and.taille2.ne.0)).or. &
+           ((index3.lt.0).or.(index3.eq.0.and.taille3.ne.0)).or.(index1.gt.taille1).or. &
+           (index2.gt.taille2).or.(index3.gt.taille3)) then
+              ptrMsgsErreurs(Identifiant) = 'GET_INT_MASCARET - invalid index'
+              Erreur = 1
+              return
+        endif
+     endif
 
      NomVarTrim = TRIM(NomVar)
 
@@ -113,7 +141,9 @@
      character(LEN=256) MessageErreur
      character(LEN=40)  NomVarTrim
      logical            v
+     integer ind1,taille1,taille2,taille3
 
+     ind1   = 0
      Erreur = 0
      valeur = .FALSE.
 
@@ -121,6 +151,19 @@
      if (Erreur > 0 ) then
         RETURN
      end if
+
+     CALL GET_TAILLE_VAR_MASCARET(Erreur, Identifiant, NomVar, ind1, taille1, taille2, taille3)
+     if(Erreur.ne.0) then
+        return
+     else
+        if(((index1.lt.0).or.(index1.eq.0.and.taille1.ne.0)).or.((index2.lt.0).or.(index2.eq.0.and.taille2.ne.0)).or. &
+           ((index3.lt.0).or.(index3.eq.0.and.taille3.ne.0)).or.(index1.gt.taille1).or. &
+           (index2.gt.taille2).or.(index3.gt.taille3)) then
+              ptrMsgsErreurs(Identifiant) = 'GET_BOOL_MASCARET - invalid index'
+              Erreur = 1
+              return
+        endif
+     endif
 
      NomVarTrim = TRIM(NomVar)
 
@@ -150,7 +193,9 @@
      character(LEN=256) MessageErreur
      character(LEN=40)  NomVarTrim
      character(LEN=256) v
+     integer ind1,taille1,taille2,taille3
 
+     ind1   = 0
      Erreur = 0
      valeur = ''
 
@@ -158,6 +203,20 @@
      if (Erreur > 0 ) then
         RETURN
      end if
+
+     CALL GET_TAILLE_VAR_MASCARET(Erreur, Identifiant, NomVar, ind1, taille1, taille2, taille3)
+     if(Erreur.ne.0) then
+        return
+     else
+        if(((index1.lt.0).or.(index1.eq.0.and.taille1.ne.0)).or.((index2.lt.0).or.(index2.eq.0.and.taille2.ne.0)).or. &
+           ((index3.lt.0).or.(index3.eq.0.and.taille3.ne.0)).or.(index1.gt.taille1).or. &
+           (index2.gt.taille2).or.(index3.gt.taille3)) then
+              ptrMsgsErreurs(Identifiant) = 'GET_STRING_MASCARET - invalid index'
+              Erreur = 1
+              return
+        endif
+     endif
+
 
      NomVarTrim = TRIM(NomVar)
 

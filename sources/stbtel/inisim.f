@@ -115,18 +115,17 @@
         NDP  = 3
         TYPELE = 'TRIANGLES  '
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100)
-        IF (LNG.EQ.2) WRITE(LU,3100)
+        WRITE(LU,3100)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       GOTO 20
 !
- 110  IF (LNG.EQ.1) WRITE(LU,1100)
-      IF (LNG.EQ.2) WRITE(LU,4100)
- 120  IF (LNG.EQ.1) WRITE(LU,1200)
-      IF (LNG.EQ.2) WRITE(LU,4200)
+ 110  CONTINUE
+      WRITE(LU,4100)
+ 120  CONTINUE
+      WRITE(LU,4200)
 !
 20    CONTINUE
 !
@@ -134,23 +133,13 @@
 ! IMPRESSION DES RESULTATS
 !=======================================================================
 !
- 100  FORMAT(/,'*******************************************************'
-     &      ,/,'INISIM : TELEMAC NE TRAITE PAS LES MAILLAGES COMPORTANT'
-     &      ,/,'         A LA FOIS DES TRIANGLES ET DES QUADRANGLES',
-     &      /,'*******************************************************')
  3100 FORMAT(/,'*************************************************'
      &      ,/,'INISIM : TELEMAC DOESN''T WORK WITH MESHES MIXING '
      &      ,/,'         TRIANGLES AND QUADRILATERALS',
      &      /,'**************************************************')
- 1100 FORMAT(//,'**********************************************',/,
-     &          'INISIM : ERREUR A LA LECTURE DU FICHIER SIMAIL',/,
-     &          '**********************************************',//)
  4100 FORMAT(//,'*************************************',/,
      &          'INISIM : ERROR IN READING FILE SIMAIL',/,
      &          '*************************************',//)
- 1200 FORMAT(//,'*****************************************',/,
-     &          'INISIM : FIN PREMATUREE DU FICHIER SIMAIL',/,
-     &          '*****************************************',//)
  4200 FORMAT(//,'*************************************************',/,
      &          'INISIM : ATTEMPT TO READ AFTER END OF FILE SIMAIL',/,
      &          '*************************************************',//)

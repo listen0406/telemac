@@ -1,10 +1,10 @@
-!                    **************************
-                     SUBROUTINE TIDAL_MODEL_T2D
-!                    **************************
+!                   **************************
+                    SUBROUTINE TIDAL_MODEL_T2D
+!                   **************************
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    FINDS TIDAL BOUNDARY CONDITIONS AT THE OPEN SEA BOUNDARIES
@@ -103,6 +103,7 @@
 !     T2DBDD: TIDE DATA BASE
 !     T2DHAR: HARMONIC CONSTANTS FILE
 !     T2DTID: TIDAL MODEL FILE
+!     T2DL93: CONVERSION GRID FOR LAMBERT 93
 !
 !-----------------------------------------------------------------------
 !
@@ -111,132 +112,93 @@
       IF(TIDALDB.EQ.1) THEN
         IF(TIDALBCGEN) THEN
           IF(T2D_FILES(T2DBDD)%NAME(1:1).EQ.' ') THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POUR GENERER LE FICHIER DES CONSTANTES'
-              WRITE(LU,*) 'HARMONIQUES POUR LA BASE DE DONNEES DE JMJ,'
-              WRITE(LU,*) 'DONNER LE FICHIER'
-              WRITE(LU,*) 'BASE ASCII DE DONNEES DE MAREE.'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'TO GENERATE THE HARMONIC CONTANTS FILE'
-              WRITE(LU,*) 'FOR JMJ DATA BASE, PLEASE GIVE'
-              WRITE(LU,*) 'ASCII DATABASE FOR TIDE FILE.'
-            ENDIF
+            WRITE(LU,*) 'TO GENERATE THE HARMONIC CONTANTS FILE'
+            WRITE(LU,*) 'FOR JMJ DATA BASE, PLEASE GIVE'
+            WRITE(LU,*) 'ASCII DATABASE FOR TIDE FILE.'
             CALL PLANTE(1)
             STOP
           ENDIF
           IF(T2D_FILES(T2DTID)%NAME(1:1).EQ.' ') THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'POUR GENERER LE FICHIER DES CONSTANTES'
-              WRITE(LU,*) 'HARMONIQUES POUR LA BASE DE DONNEES DE JMJ,'
-              WRITE(LU,*) 'DONNER LE FICHIER DU MODELE DE MAREE.'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'TO GENERATE THE HARMONIC CONTANTS FILE'
-              WRITE(LU,*) 'FOR JMJ DATA BASE, PLEASE GIVE'
-              WRITE(LU,*) 'THE TIDAL MODEL FILE'
-            ENDIF
+            WRITE(LU,*) 'TO GENERATE THE HARMONIC CONTANTS FILE'
+            WRITE(LU,*) 'FOR JMJ DATA BASE, PLEASE GIVE'
+            WRITE(LU,*) 'THE TIDAL MODEL FILE'
             CALL PLANTE(1)
             STOP
           ENDIF
           IF(T2D_FILES(T2DHAR)%NAME(1:1).EQ.' ') THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'DONNER LE FICHIER DES CONSTANTES HARMONIQUES'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
-            ENDIF
+            WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          IF(     GEOSYST.EQ.4.AND.NUMZONE.EQ.93
+     &       .AND.T2D_FILES(T2DL93)%NAME(1:1).EQ.' ') THEN
+            WRITE(LU,*) 'PLEASE GIVE THE LAMBERT 93 CONVERSION FILE'
             CALL PLANTE(1)
             STOP
           ENDIF
           CALL BORD_TIDAL_BC(MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
      &                       NPTFR,KENT,KENTU,
-     &                       MESH,GEOSYST,NUMZONE,LAMBD0,PHI0,
+     &                       MESH,GEOSYST,NUMZONE,
+     &                       T2D_FILES(T2DL93)%LU,LAMBD0,PHI0,
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T2D_FILES(T2DBDD)%LU,
-     &                       T2D_FILES(T2DTID)%LU,
-     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA)
+     &                       T2D_FILES(T2DTID)%FMT,T2D_FILES(T2DTID)%LU,
+     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA,
+     &                       I_ORIG,J_ORIG)
         ENDIF
 !
         IF(T2D_FILES(T2DHAR)%NAME(1:1).EQ.' ') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'DONNER LE FICHIER DES CONSTANTES HARMONIQUES.'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
-          ENDIF
+          WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
           CALL PLANTE(1)
           STOP
         ENDIF
         CALL BORD_TIDE(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                 NPOIN,NPTFR,AT,DT,NCOTE,NVITES,
+     &                 NPOIN,NPTFR,AT,DT,
      &                 NUMLIQ%I,KENT,KENTU,
-     &                 T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
+     &                 TIDALTYPE,
      &                 CTIDE,MSL,CTIDEV,NODALCORR,T2D_FILES(T2DHAR)%LU,
      &                 BOUNDARY_COLOUR,
      &                 HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,
      &                 MARDAT,MARTIM,TM2S2N2EQUAL)
       ELSEIF(TIDALDB.EQ.2) THEN
         CALL BORD_TIDE_TPXO(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                      NPOIN,NPTFR,AT,NCOTE,NVITES,
-     &                      NUMLIQ%I,KENT,KENTU,MESH,
-     &                      T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
-     &                      CTIDE,MSL,CTIDEV,NODALCORR,
+     &                      NPOIN,NPTFR,AT,
+     &                      NUMLIQ%I,KENT,KENTU,
+     &                      TIDALTYPE,
+     &                      CTIDE,MSL,CTIDEV,
      &                      BOUNDARY_COLOUR,
-     &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWG,
+     &                      HBTIDE,UBTIDE,VBTIDE,ICALHWG,
      &                      MARDAT,MARTIM,T2D_FILES,T2DBB1,T2DBB2,
-     &                      X,Y,GEOSYST,NUMZONE,LAMBD0,PHI0,INTMICON)
+     &                      X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
+     &                      I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
       ELSEIF(TIDALDB.EQ.3) THEN
         IF(T2D_FILES(T2DHAR)%NAME(1:1).EQ.' ') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'DONNER LE FICHIER DES CONSTANTES HARMONIQUES.'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
-          ENDIF
+          WRITE(LU,*) 'PLEASE GIVE THE HARMONIC CONTANTS FILE.'
           CALL PLANTE(1)
           STOP
         ENDIF
         CALL BORD_TIDE_MISC(ZF%R,MESH%NBOR%I,LIHBOR%I,LIUBOR%I,
-     &                      NPOIN,NPTFR,AT,DT,NCOTE,NVITES,
+     &                      NPOIN,NPTFR,AT,DT,
      &                      NUMLIQ%I,KENT,KENTU,
-     &                      T2D_FILES(T2DIMP)%NAME,TIDALTYPE,
+     &                      TIDALTYPE,
      &                      CTIDE,MSL,CTIDEV,NODALCORR,
      &                      T2D_FILES(T2DHAR)%LU,BOUNDARY_COLOUR,
      &                      HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHWB,
      &                      MARDAT,MARTIM)
       ELSEIF(TIDALDB.EQ.-1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VALEUR PAR DEFAUT INCORRECTE POUR LA BASE'
-          WRITE(LU,*) 'DE DONNEES DE MAREE. CHOIX POSSIBLES :'
-          WRITE(LU,*) '  1 : JMJ ;'
-          WRITE(LU,*) '  2 : TPXO ;'
-          WRITE(LU,*) '  3 : DIVERS (LEGOS-NEA, FES20XX, PREVIMER...).'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR TIDAL DATA BASE.'
-          WRITE(LU,*) 'POSSIBLE CHOICES:'
-          WRITE(LU,*) '  1: JMJ,'
-          WRITE(LU,*) '  2: TPXO,'
-          WRITE(LU,*) '  3: MISC (LEGOS-NEA, FES20XX, PREVIMER...).'
-        ENDIF
+        WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR TIDAL DATA BASE.'
+        WRITE(LU,*) 'POSSIBLE CHOICES:'
+        WRITE(LU,*) '  1: JMJ,'
+        WRITE(LU,*) '  2: TPXO,'
+        WRITE(LU,*) '  3: MISC (LEGOS-NEA, FES20XX, PREVIMER...).'
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'BASE DE DONNEES DE MAREE NON TRAITEE.'
-          WRITE(LU,*) 'CHOIX POSSIBLES :'
-          WRITE(LU,*) '  1 : JMJ ;'
-          WRITE(LU,*) '  2 : TPXO ;'
-          WRITE(LU,*) '  3 : DIVERS (LEGOS-NEA, FES20XX, PREVIMER...).'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TIDAL DATA BASE NOT TAKEN INTO ACCOUNT.'
-          WRITE(LU,*) 'POSSIBLE CHOICES:'
-          WRITE(LU,*) '  1: JMJ,'
-          WRITE(LU,*) '  2: TPXO,'
-          WRITE(LU,*) '  3: MISC (LEGOS-NEA, FES20XX, PREVIMER...).'
-        ENDIF
+        WRITE(LU,*) 'TIDAL DATA BASE NOT TAKEN INTO ACCOUNT.'
+        WRITE(LU,*) 'POSSIBLE CHOICES:'
+        WRITE(LU,*) '  1: JMJ,'
+        WRITE(LU,*) '  2: TPXO,'
+        WRITE(LU,*) '  3: MISC (LEGOS-NEA, FES20XX, PREVIMER...).'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -247,23 +209,23 @@
         IFRLIQ=NUMLIQ%I(K)
 !       TEST ON NUMTIDE PROBABLY NO LONGER USEFUL
         IF(NUMTIDE%I(K).GT.0.AND.IFRLIQ.GT.0) THEN
-        IF(BND_TIDE(IFRLIQ).GT.0) THEN
-!         POSSIBLE SMOOTHING AT THE BEGINNING
-          IF(AT.LT.1800.D0) THEN
-            UBTIDE%R(K) = UBTIDE%R(K)*(AT/1800.D0)
-            VBTIDE%R(K) = VBTIDE%R(K)*(AT/1800.D0)
+          IF(BND_TIDE(IFRLIQ).GT.0) THEN
+!           POSSIBLE SMOOTHING AT THE BEGINNING
+            IF(AT.LT.1800.D0) THEN
+              UBTIDE%R(K) = UBTIDE%R(K)*(AT/1800.D0)
+              VBTIDE%R(K) = VBTIDE%R(K)*(AT/1800.D0)
+            ENDIF
+            IF(LIUBOR%I(K).EQ.KENTU) THEN
+              UBOR%R(K) = UBTIDE%R(K)
+              VBOR%R(K) = VBTIDE%R(K)
+              U%R(MESH%NBOR%I(K)) = UBOR%R(K)
+              V%R(MESH%NBOR%I(K)) = VBOR%R(K)
+            ENDIF
+            IF(LIHBOR%I(K).EQ.KENT) THEN
+              HBOR%R(K) = HBTIDE%R(K)
+              H%R(MESH%NBOR%I(K)) = HBOR%R(K)
+            ENDIF
           ENDIF
-          IF(LIUBOR%I(K).EQ.KENTU) THEN
-            UBOR%R(K) = UBTIDE%R(K)
-            VBOR%R(K) = VBTIDE%R(K)
-            U%R(MESH%NBOR%I(K)) = UBOR%R(K)
-            V%R(MESH%NBOR%I(K)) = VBOR%R(K)
-          ENDIF
-          IF(LIHBOR%I(K).EQ.KENT) THEN
-            HBOR%R(K) = HBTIDE%R(K)
-            H%R(MESH%NBOR%I(K)) = HBOR%R(K)
-          ENDIF
-        ENDIF
         ENDIF
       ENDDO
 !
@@ -271,4 +233,3 @@
 !
       RETURN
       END
-

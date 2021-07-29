@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ASSEX3
-!                    *****************
+!                   *****************
+                    SUBROUTINE ASSEX3
+!                   *****************
 !
      &(XM,STO,NAME,IELM1,IELM2,TYPEXT,XMT,DIM1XMT,DIM2XMT,STOXMT,
      & MESH,NELMAX,ELTSEG,ORISEG)
@@ -85,10 +85,7 @@
 !
       STOM = STO
       IF(STOM.NE.1) THEN
-        IF (LNG.EQ.1) WRITE(LU,500) NAME,STOM
-        IF (LNG.EQ.2) WRITE(LU,501) NAME,STOM
-500     FORMAT(1X,'ASSEX3 (BIEF) : MATRICE M (NOM REEL : ',A6,')',/,1X,
-     &            '                STOCKAGE NON PREVU : ',1I6)
+        WRITE(LU,501) NAME,STOM
 501     FORMAT(1X,'ASSEX3 (BIEF) : MATRIX  M (REAL NAME:',A6,')',/,1X,
      &            '                UNEXPECTED STORAGE: ',1I6)
         CALL PLANTE(1)
@@ -100,12 +97,9 @@
       IF( (DIMENS(IELM1).NE.MESH%DIM1) .AND.
      &   (IELM1.NE.81.AND.IELM2.NE.81) ) THEN
 !       BOUNDARY MATRIX : NOT TREATED HERE
-        IF (LNG.EQ.1) WRITE(LU,100) NAME
-        IF (LNG.EQ.2) WRITE(LU,101) NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-        IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,301)
+        WRITE(LU,101) NAME
+        WRITE(LU,201) IELM1,IELM2
+        WRITE(LU,301)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -261,12 +255,9 @@
 !
 !       IELM1 / IELM2 COMBINATION NOT IMPLEMENTED: ERROR
 !
-        IF (LNG.EQ.1) WRITE(LU,100) NAME
-        IF (LNG.EQ.2) WRITE(LU,101) NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELM1,IELM2
-        IF (LNG.EQ.2) WRITE(LU,201) IELM1,IELM2
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,301)
+        WRITE(LU,101) NAME
+        WRITE(LU,201) IELM1,IELM2
+        WRITE(LU,301)
         CALL PLANTE(1)
         STOP
 !
@@ -279,10 +270,6 @@
       STO=3
 !
 !-----------------------------------------------------------------------
-!
-100   FORMAT(1X,'ASSEX3 (BIEF) : MATRICE M (NOM REEL : ',A6,')')
-200   FORMAT(1X,'                IELM1 = ',1I6,' IELM2 = ',1I6)
-300   FORMAT(1X,'                CAS NON PREVU')
 !
 101   FORMAT(1X,'ASSEX3 (BIEF) : MATRIX  M (REAL NAME:',A6,')')
 201   FORMAT(1X,'                IELM1 = ',1I6,' IELM2 = ',1I6)

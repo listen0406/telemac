@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE P_MPI_TYPE_GET_EXTENT
-!                    ********************************
+!                   ********************************
+                    SUBROUTINE P_MPI_TYPE_GET_EXTENT
+!                   ********************************
 !
      &(DATATYPE,LOWER_BOUND,EXTENT,IERR)
 !
@@ -28,22 +28,18 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DATATYPE             |-->|  DATATYPE
-!| LOWER_BOUND             |<--|  LOWER BOUND OF THE DATATYPE
-!| EXTENT             |<--|  EXTENT OF THE DATATYPE
+!| DATATYPE       |-->|  DATATYPE
+!| LOWER_BOUND    |<--|  LOWER BOUND OF THE DATATYPE
+!| EXTENT         |<--|  EXTENT OF THE DATATYPE
 !| IERR           |<--|  ERROR VALUE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(INOUT)
       INTEGER(KIND=MY_ADDRESS_KIND), INTENT(INOUT) :: LOWER_BOUND,EXTENT
       INTEGER, INTENT(IN)                          :: DATATYPE
       INTEGER, INTENT(OUT)                         :: IERR
@@ -62,10 +58,8 @@
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_GET_EXTENT '//
-     &                         'VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_GET_EXTENT IN '//
-     &                         'ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_GET_EXTENT IN '//
+     &            'ITS VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

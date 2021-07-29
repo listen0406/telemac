@@ -1,8 +1,8 @@
-!                    *******************************
-                     SUBROUTINE SUSPENSION_BILAN_COH
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE SUSPENSION_BILAN_COH
+!                   *******************************
 !
-     &(MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,
+     &(MESH,CST,HN,MASKEL,IELMT,ITRA,LT,NIT,DT,
      & XMVS,MS_VASE, NOMBLAY,NPOIN,
      & MASSOU,MASED0,MSK,ENTET,MASTEN,MASTOU,MASINI,T1,T2,
      & T3,MASFIN,MASDEPT,MASDEP,AGGLOT,
@@ -25,6 +25,12 @@
 !+        V6P3
 !+   Correction bug NUMLIQ(NPTFR)
 !+
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOT         |-->| COEFFICIENT OF MASS-LUMPING
@@ -58,7 +64,6 @@
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
 !| VOLU2D         |-->| INTEGRAL OF BASES
 !| XMVS           |-->| SOLID DENSITY
-!| ZFCL_S         |<->| BED EVOLUTION PER CLASS, DUE TO SUSPENDED SEDIMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE,EX_SUSPENSION_BILAN_COH
@@ -70,15 +75,13 @@
       USE DECLARATIONS_SISYPHE, ONLY: MASS0, MASST
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(IN)    :: HN,CST
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: ZFCL_S,MASKEL,FLBORTRA
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,FLBORTRA
       TYPE(BIEF_OBJ),   INTENT(IN)    :: VOLU2D
       INTEGER,          INTENT(IN)    :: IELMT,ITRA,LT,NIT,NFRLIQ,NPTFR
       INTEGER,          INTENT(IN)    :: NUMLIQ(NPTFR), NOMBLAY,NPOIN
@@ -96,11 +99,6 @@
       DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT, MASS_INIT
 !     HERE 300 IS MAXFRO, THE MAXIMUM NUMBER OF LIQUID BOUNDARIES
       DOUBLE PRECISION FLT_BOUND(300)
-      ! 4/ EXTERNAL FUNCTION
-      ! --------------------
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !======================================================================!
 !======================================================================!
@@ -238,29 +236,16 @@
       ! X - LISTING !
       ! *********** !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1005) ITRA,MASINI*XMVS
-          WRITE(LU,1100) ITRA,MASFIN*XMVS
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,1110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)*XMVS
-            ENDDO
-          ENDIF
-          IF (ABS(MASDEPT) > 1.D-8) WRITE(LU,1115) MASDEPT
-          IF (ABS(MASSOU ) > 1.D-8) WRITE(LU,1116) MASSOU*XMVS
-          WRITE(LU,1120) ERREUR
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,2005) ITRA,MASINI*XMVS
-          WRITE(LU,2100) ITRA,MASFIN*XMVS
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,2110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)*XMVS
-            ENDDO
-          ENDIF
-          IF(ABS(MASDEPT) > 1.D-8) WRITE(LU,2115) MASDEPT
-          IF(ABS(MASSOU ) > 1.D-8) WRITE(LU,2116) MASSOU*XMVS
-          WRITE(LU,2120) ERREUR
+        WRITE(LU,2005) ITRA,MASINI*XMVS
+        WRITE(LU,2100) ITRA,MASFIN*XMVS
+        IF(NFRLIQ.GT.0) THEN
+          DO IFRLIQ=1,NFRLIQ
+            WRITE(LU,2110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)*XMVS
+          ENDDO
         ENDIF
+        IF(ABS(MASDEPT) > 1.D-8) WRITE(LU,2115) MASDEPT
+        IF(ABS(MASSOU ) > 1.D-8) WRITE(LU,2116) MASSOU*XMVS
+        WRITE(LU,2120) ERREUR
       ENDIF
       ! ************************************** !
       ! XI - LISTING OF THE FINAL MASS-BALANCE !
@@ -278,22 +263,12 @@
 !              + MASTOU*XMVS
         ENDIF
 
-        IF(LNG.EQ.1) THEN
-!
-          WRITE(LU,3000) ITRA
-          WRITE(LU,1160) ITRA, MASED0*XMVS, MASFIN*XMVS
-          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,1161) MASTEN*XMVS
-          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,1164) MASTOU*XMVS
-          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,1167) MASDEP
-          WRITE(LU,1166) PERDUE
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,3100) ITRA
-          WRITE(LU,2160) ITRA,MASED0*XMVS, MASFIN*XMVS
-          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN*XMVS
-          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU*XMVS
-          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
-          WRITE(LU,2166) PERDUE
-        ENDIF
+        WRITE(LU,3100) ITRA
+        WRITE(LU,2160) ITRA,MASED0*XMVS, MASFIN*XMVS
+        IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN*XMVS
+        IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU*XMVS
+        IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
+        WRITE(LU,2166) PERDUE
       ENDIF
       ! *************************** !
       ! XII - UPDATES INITIAL MASS  !
@@ -302,45 +277,12 @@
       MASINI = MASFIN
 
       !----------------------------------------------------------------!
-
-1005  FORMAT(/,1X,'QUANTITE DE LA CLASSE    ',I2
-     &         ,' EN SUSPENSION AU TEMPS T    : ',G20.11,' KG')
-1100  FORMAT(1X,'QUANTITE DE LA CLASSE    ',I2
-     &         ,' EN SUSPENSION AU TEMPS T+DT : ',G20.11,' KG')
-1110  FORMAT(1X,'FRONTIERE ',1I3,' FLUX TRACEUR ',1I2,' = ',G16.7,
-     &          ' ( >0 : ENTRANT  <0 : SORTANT )')
-!1112  FORMAT(1X,'FLUX IMPOSE DE LA CLASSE ',I2
-!     &         ,'                             : ',G20.11,' KG/S')
-!1113  FORMAT(1X,'FLUX LIBRE  DE LA CLASSE ',I2
-!     &         ,'                             : ',G20.11,' KG/S')
-!1114  FORMAT(1X,'FLUX DE LA CLASSE        ',I2
-!     &         ,' PAR ONDE INCIDENTE          : ',G20.11,' KG/S')
-1115  FORMAT(1X,'MASSE DEPOSEE SUR LE FOND  : ',G20.11,' KG')
-1116  FORMAT(1X,'VOLUME CREE PAR TERME SOURCE  '
-     &         ,   '                          : ',G20.11,' KG')
-1120  FORMAT(1X,'ERREUR SUR LA MASSE PAR PAS DE TEMPS: ',G20.11,'KG')
-1160  FORMAT(1X,'QUANTITE INITIALE DE ',I2,'               : ',G20.11
-     &         ,' KG',
-     &     /,1X,'QUANTITE FINALE                       : ',G20.11,' KG')
-1161  FORMAT(1X,'QUANTITE ENTREE AUX FRONT. LIQUID.    : ',G20.11,' KG')
-1164  FORMAT(1X,'QUANTITE CREEE PAR TERME SOURCE       : ',G20.11,' KG')
-1166  FORMAT(1X,'QUANTITE TOTALE PERDUE                : ',G20.11,' KG',
-     &                                                                /)
-1167  FORMAT(1X,'VOLUME TOTAL DEPOSE SUR LE FOND       : ',G20.11,' KG')
-3000  FORMAT(/,1X,'        *** ','BILAN FINAL DE LA CLASSE ',I2,' ***')
-      !----------------------------------------------------------------!
 2005  FORMAT(/,1X,'QUANTITY OF CLASS                 ',I2
      &         ,' IN SUSPENSION AT TIME T    : ',G20.11,' KG')
 2100  FORMAT(1X,'QUANTITY OF CLASS                 ',I2
      &         ,' IN SUSPENSION AT TIME T+DT : ',G20.11,' KG')
 2110  FORMAT(1X,'BOUNDARY ',1I3,' FLUX TRACER ',1I2,' = ',G20.11,
      &          ' ( >0 : ENTERING  <0 : EXITING )')
-!2112  FORMAT(1X,'PRESCRIBED SEDIMENT FLUX OF CLASS ',I2
-!     &         ,'                            : ',G20.11,' KG/S')
-!2113  FORMAT(1X,'FREE FLUX OF CLASS                ',I2
-!     &         ,'                            : ',G20.11,' KG/S')
-!2114  FORMAT(1X,'FLUX OF SEDIMENT CLASS            ',I2
-!     &         ,' ADDED BY INCIDENT WAVE     : ',G20.11,' KG/S')
 2115  FORMAT(1X,'VOLUME OF DEPOSIT           : ',G20.11,' KG')
 2116  FORMAT(1X,'VOLUME CREATED BY SOURCE TERM       '
      &         ,'                            : ',G20.11,' KG')

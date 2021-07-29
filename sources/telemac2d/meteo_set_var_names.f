@@ -1,6 +1,6 @@
-!                    **********************************
-                     SUBROUTINE METEO_SET_VAR_NAMES
-!                    **********************************
+!                   **********************************
+                    SUBROUTINE METEO_SET_VAR_NAMES
+!                   **********************************
      &(U_NAME,V_NAME,P_NAME,T_NAME)
 !
 !
@@ -36,7 +36,7 @@
 !
       U_NAME ='WIND VELOCITY U '
       V_NAME ='WIND VELOCITY V '
-      P_NAME ='PRESSURE        '
+      P_NAME ='SURFACE PRESSURE'
       T_NAME ='AIR TEMPERATURE '
 !
 !-----------------------------------------------------------------------

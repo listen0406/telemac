@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FRONT2
-!                    *****************
+!                   *****************
+                    SUBROUTINE FRONT2
+!                   *****************
 !
      &(NFRLIQ,LIHBOR,LIUBOR,
      & X,Y,NBOR,KP1BOR,DEJAVU,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ,MAXFRO)
@@ -82,7 +82,7 @@
 !
       LOGICAL SOLF,LIQF,SOLD,LIQD
 !
-      DOUBLE PRECISION MINNS,MAXNS,EPS,YMIN,NS,DIST
+      DOUBLE PRECISION MINNS,MAXNS,EPS,YMIN,NS
       DOUBLE PRECISION, PARAMETER :: EPSS=1.D-6
       INTEGER :: MAXFROLIQ
       INTEGER :: MAXFROSOL
@@ -346,14 +346,12 @@
         ENDIF
       ELSEIF(L1.EQ.KLOG.AND.L2.NE.KLOG.AND.L3.EQ.KLOG) THEN
 !     ERROR IN THE DATA
-        IF(LNG.EQ.1) WRITE(LU,102) K
-        IF(LNG.EQ.2) WRITE(LU,103) K
+        WRITE(LU,103) K, NBOR(K)
         CALL PLANTE(1)
         STOP
       ELSEIF(L1.NE.KLOG.AND.L2.EQ.KLOG.AND.L3.NE.KLOG) THEN
 !     ERROR IN THE DATA
-        IF(LNG.EQ.1) WRITE(LU,104) K
-        IF(LNG.EQ.2) WRITE(LU,105) K
+        WRITE(LU,105) K, NBOR(K)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -402,11 +400,8 @@
           DEBLIQ(LIQ1) = IDEP
           FINLIQ(LIQ1) = IDEP
         ELSE
-          IF(LISTIN.AND.LNG.EQ.1) THEN
-           WRITE(LU,'(1X,A)') 'CAS IMPOSSIBLE DANS FRONT2'
-          ENDIF
-          IF(LISTIN.AND.LNG.EQ.2) THEN
-           WRITE(LU,'(1X,A)') 'IMPOSSIBLE CASE IN FRONT2'
+          IF(LISTIN) THEN
+            WRITE(LU,'(1X,A)') 'IMPOSSIBLE CASE IN FRONT2'
           ENDIF
           CALL PLANTE(1)
           STOP
@@ -435,12 +430,10 @@
 !
 !  PRINTS OUT THE RESULTS AND COMPUTES NUMLIQ
 !
-      IF(NILE.NE.0.AND.LISTIN.AND.LNG.EQ.1) WRITE(LU,69) NILE
-      IF(NILE.NE.0.AND.LISTIN.AND.LNG.EQ.2) WRITE(LU,169) NILE
+      IF(NILE.NE.0.AND.LISTIN) WRITE(LU,169) NILE
 !
       IF(NFRLIQ.NE.0) THEN
-        IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,70) NFRLIQ
-        IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,170) NFRLIQ
+        IF(LISTIN) WRITE(LU,170) NFRLIQ
         DO K = 1, NFRLIQ
 !
 !  MARKS THE NUMBERS OF THE LIQUID BOUNDARIES
@@ -453,33 +446,22 @@
 !
 !  END OF MARKING
 !
-          IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,90)
-     &                            K,DEBLIQ(K),NBOR(DEBLIQ(K)),
-     &                            X(NBOR(DEBLIQ(K))),Y(NBOR(DEBLIQ(K))),
-     &                            FINLIQ(K),NBOR(FINLIQ(K)),
-     &                            X(NBOR(FINLIQ(K))),Y(NBOR(FINLIQ(K)))
-          IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,190)
-     &                            K,DEBLIQ(K),NBOR(DEBLIQ(K)),
-     &                            X(NBOR(DEBLIQ(K))),Y(NBOR(DEBLIQ(K))),
-     &                            FINLIQ(K),NBOR(FINLIQ(K)),
-     &                            X(NBOR(FINLIQ(K))),Y(NBOR(FINLIQ(K)))
+          IF(LISTIN) WRITE(LU,190)
+     &                K,DEBLIQ(K),NBOR(DEBLIQ(K)),
+     &                X(NBOR(DEBLIQ(K))),Y(NBOR(DEBLIQ(K))),
+     &                FINLIQ(K),NBOR(FINLIQ(K)),
+     &                X(NBOR(FINLIQ(K))),Y(NBOR(FINLIQ(K)))
         ENDDO ! K
       ENDIF
 !
       IF(NFRSOL.NE.0) THEN
-        IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,100) NFRSOL
-        IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,101) NFRSOL
+        IF(LISTIN) WRITE(LU,101) NFRSOL
         DO K = 1, NFRSOL
-          IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,90)
-     &                            K,DEBSOL(K),NBOR(DEBSOL(K)),
-     &                            X(NBOR(DEBSOL(K))),Y(NBOR(DEBSOL(K))),
-     &                            FINSOL(K),NBOR(FINSOL(K)),
-     &                            X(NBOR(FINSOL(K))),Y(NBOR(FINSOL(K)))
-          IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,190)
-     &                            K,DEBSOL(K),NBOR(DEBSOL(K)),
-     &                            X(NBOR(DEBSOL(K))),Y(NBOR(DEBSOL(K))),
-     &                            FINSOL(K),NBOR(FINSOL(K)),
-     &                            X(NBOR(FINSOL(K))),Y(NBOR(FINSOL(K)))
+          IF(LISTIN) WRITE(LU,190)
+     &                K,DEBSOL(K),NBOR(DEBSOL(K)),
+     &                X(NBOR(DEBSOL(K))),Y(NBOR(DEBSOL(K))),
+     &                FINSOL(K),NBOR(FINSOL(K)),
+     &                X(NBOR(FINSOL(K))),Y(NBOR(FINSOL(K)))
         ENDDO ! K
       ENDIF
 !
@@ -491,27 +473,15 @@
 !
 !  FORMATS
 !
-69    FORMAT(/,1X,'IL Y A ',1I5,' ILE(S) DANS LE DOMAINE')
 169   FORMAT(/,1X,'THERE IS ',1I5,' ISLAND(S) IN THE DOMAIN')
-70    FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) LIQUIDE(S) :')
 170   FORMAT(/,1X,'THERE IS ',1I5,' LIQUID BOUNDARIES:')
-100   FORMAT(/,1X,'IL Y A ',1I5,' FRONTIERE(S) SOLIDE(S) :')
 101   FORMAT(/,1X,'THERE IS ',1I5,' SOLID BOUNDARIES:')
-102   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
-     &       /,1X,'         POINT LIQUIDE ENTRE DEUX POINTS SOLIDES')
 103   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
+     &       /,1X,'         LOCAL NUMBER ',1I8,
      &       /,1X,'         LIQUID POINT BETWEEN TWO SOLID POINTS')
-104   FORMAT(/,1X,'FRONT2 : ERREUR AU POINT DE BORD ',1I8,
-     &       /,1X,'         POINT SOLIDE ENTRE DEUX POINTS LIQUIDES')
 105   FORMAT(/,1X,'FRONT2 : ERROR AT BOUNDARY POINT ',1I8,
+     &       /,1X,'         LOCAL NUMBER ',1I8,
      &       /,1X,'         SOLID POINT BETWEEN TWO LIQUID POINTS')
-90    FORMAT(/,1X,'FRONTIERE ',1I4,' : ',/,1X,
-     &            ' DEBUT AU POINT DE BORD ',1I8,
-     &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
-     &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7,
-     &       /,1X,' FIN AU POINT DE BORD ',1I8,
-     &            ' , DE NUMERO GLOBAL ',1I9,/,1X,
-     &            ' ET DE COORDONNEES : ',G16.7,3X,G16.7)
 190   FORMAT(/,1X,'BOUNDARY ',1I4,' : ',/,1X,
      &            ' BEGINS AT BOUNDARY POINT: ',1I8,
      &            ' , WITH GLOBAL NUMBER: ',1I9,/,1X,

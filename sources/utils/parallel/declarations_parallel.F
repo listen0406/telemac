@@ -11,7 +11,7 @@
 !+   The variables defined in the MPI module / include are also
 !+   declared with dummy values when used in scalar mode.
 !
-!history  JAN RIEHME  (RWTH-ADAWARE)
+!history  JAN RIEHME  (ADJOINTWARE)
 !+
 !+        V7P3
 !+   Allowing for a switch from the include 'mpif.h'
@@ -23,7 +23,7 @@
 !+   Further simplifying the switch with USE MPI and debugging the
 !+     use in scalar mode.
 !
-!warning  JAN RIEHME  (RWTH-ADJOINTWARE )
+!warning  JAN RIEHME  (ADJOINTWARE )
 !+   For a system-wide installed OpenMPI the parameter MPI_ADDRESS_KIND
 !+     has a compiler dependent value (for instance, gfortran :8).
 !+   This value might not be invalid for others, so it is no good idea
@@ -38,7 +38,6 @@
 !
 #if defined HAVE_MPI
 !
-!##> JR @ RWTH: ALLOW THE USE OF THE MPI MODULE
 #  if defined HAVE_MPI_MOD
         USE MPI
         IMPLICIT NONE
@@ -46,35 +45,30 @@
 #  else
         IMPLICIT NONE
         INCLUDE 'mpif.h'
-!##> JR @ RWTH: DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
-!        INTEGER, PARAMETER :: MY_ADDRESS_KIND = MPI_ADDRESS_KIND
+!       DEFINE 4-BYTE INTEGER KIND (PORTABLE) FOR MPI ADDRESSES
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
 #  endif
-!##< JR @ RWTH
 !
         INTEGER WAIT_REQ_PARACO(MPI_STATUS_SIZE,100)
         INTEGER :: COMM = MPI_COMM_WORLD
+        CHARACTER(LEN=MPI_MAX_ERROR_STRING):: MPI_ERROR_MSG
+        INTEGER MPI_ERROR_LEN
 #else
         IMPLICIT NONE
-!##> SEB @ HRW: DECALRING MY_ADDRESS_KIND IS REQUIRED FOR SCALAR MODE
         INTEGER, PARAMETER :: MY_ADDRESS_KIND = SELECTED_INT_KIND(16)
-!##< SEB @ HRW
         INTEGER, PARAMETER :: MPI_INTEGER = 0
         INTEGER, PARAMETER :: MPI_DOUBLE_PRECISION = 0
         INTEGER, PARAMETER :: MPI_UB = 0
         INTEGER, PARAMETER :: MPI_COMM_WORLD = -1
         INTEGER, PARAMETER :: MPI_SUCCESS =0
         INTEGER :: COMM=0
-!!
-!! COMPAD-DCO  BEGIN  JR2017
-!!  Define AMPI_TYPE parameter for non-MPI compilation,
-!!    only required for oil_org_charac_type.F (there is
-!!      a  #ifdef HAVE_MPI missing ...)
+!
+!   Define AMPI_TYPE parameter for non-MPI compilation,
+!     only required for oil_org_charac_type.F (there is
+!       a  #ifdef HAVE_MPI missing ...)
 #  ifdef COMPAD
         INTEGER, PARAMETER :: AMPI_TYPE = -333
 #  endif
-!! COMPAD-DCO  original code
-!! COMPAD-DCO  END    JR2017
 #endif
 !
 !------------------------------------------------------------------------
@@ -102,11 +96,14 @@
           INTEGER :: NEPID ! THE NEIGHBOUR PARTITION THE TRACEBACK ENTERS TO
           INTEGER :: IGLOB  ! THE GLOBAL NUMBER OF THE PARTICLES
           INTEGER :: FLAG  ! USED TO ALIGN FIELDS
+          INTEGER :: ICLASS ! THE ALGAE CLASS
+          INTEGER :: DISLODGE ! 0 : NOT DISLODGED. 1 : DISLODGED.
           DOUBLE PRECISION :: VX,VY,VZ  ! THE (X,Y,Z) PARTICLE VELOCITY
           DOUBLE PRECISION :: UX,UY,UZ  ! THE (X,Y,Z) FLUID VELOCITY
           DOUBLE PRECISION :: UX_AV,UY_AV,UZ_AV  ! THE (X,Y,Z) AVERAGE FLUID VELOCITY
           DOUBLE PRECISION :: K_AV,EPS_AV  ! THE VALUES OF K AND EPS
           DOUBLE PRECISION :: H_FLU  ! THE WATER DEPTH AT POSITION OF VELOCITY
+          DOUBLE PRECISION :: TEFF ! EFFECTIVE TIME OF ALGAE DEGRADATION
           DOUBLE PRECISION :: PSI(3*101) ! VARIABLE PSI USED FOR THE BASSET FORCE
         END TYPE ALG_TYPE
 !

@@ -1,6 +1,6 @@
-!                    *************
-                     SUBROUTINE OS
-!                    *************
+!                   *************
+                    SUBROUTINE OS
+!                   *************
 !
      & ( OP , X , Y , Z , C , IOPT , INFINI , ZERO )
 !
@@ -155,9 +155,7 @@
         CC=C
       ELSE
         IF(YAC) THEN
-          IF (LNG.EQ.1) WRITE(LU,1) OP
-          IF (LNG.EQ.2) WRITE(LU,2) OP
-1         FORMAT(1X,'OS (BIEF) : C ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,2) OP
 2         FORMAT(1X,'OS (BIEF) : C MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -168,9 +166,7 @@
         IF(PRESENT(Y)) THEN
           YY=>Y
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,10) OP
-          IF (LNG.EQ.2) WRITE(LU,11) OP
-10        FORMAT(1X,'OS (BIEF) : Y ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,11) OP
 11        FORMAT(1X,'OS (BIEF) : Y MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -190,10 +186,7 @@
 !       COMPARES TYPES OF Y AND Z
 !
         IF(.NOT.CMPOBJ(Y,Z)) THEN
-          IF (LNG.EQ.1) WRITE(LU,40) Y%NAME,Y%ELM,Z%NAME,Z%ELM
-          IF (LNG.EQ.2) WRITE(LU,41) Y%NAME,Y%ELM,Z%NAME,Z%ELM
-40        FORMAT(1X,'OS (BIEF) : TYPES DIFFERENTS POUR ',A6,' (',1I2,
-     &              ') ET ',A6,' (',1I2,')')
+          WRITE(LU,41) Y%NAME,Y%ELM,Z%NAME,Z%ELM
 41        FORMAT(1X,'OS (BIEF) : DIFFERENT TYPES FOR ',A6,' (',1I2,
      &              ') AND ',A6,' (',1I2,')')
           CALL PLANTE(1)
@@ -202,9 +195,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,20) OP
-          IF (LNG.EQ.2) WRITE(LU,21) OP
-20        FORMAT(1X,'OS (BIEF) : Z ABSENT ET OPERATION ',A8,' DEMANDEE')
+          WRITE(LU,21) OP
 21        FORMAT(1X,'OS (BIEF) : Z MISSING AND OPERATION ',A8,' ASKED')
           CALL PLANTE(1)
           STOP
@@ -231,9 +222,7 @@
 !       CHECKS MEMORY
 !
         IF(X%DIM1.GT.X%MAXDIM1) THEN
-          IF (LNG.EQ.1) WRITE(LU,100) X%NAME
-          IF (LNG.EQ.2) WRITE(LU,101) X%NAME
-100       FORMAT(1X,'OS (BIEF) : DEPASSEMENT DE MEMOIRE SUR : ',A6)
+          WRITE(LU,101) X%NAME
 101       FORMAT(1X,'OS (BIEF) : BEYOND ALLOWED MEMORY IN: ',A6)
           CALL PLANTE(1)
           STOP
@@ -296,11 +285,8 @@
           N = X%ADR(IBL)%P%DIM1
           NMAX = X%ADR(IBL)%P%MAXDIM1
           IF(N.GT.NMAX) THEN
-            IF (LNG.EQ.1) WRITE(LU,100) X%ADR(IBL)%P%NAME
-            IF (LNG.EQ.2) WRITE(LU,101) X%ADR(IBL)%P%NAME
-            IF (LNG.EQ.1) WRITE(LU,200) X%NAME
-            IF (LNG.EQ.2) WRITE(LU,201) X%NAME
-200         FORMAT(1X,'            CE VECTEUR EST DANS LE BLOC : ',A6)
+            WRITE(LU,101) X%ADR(IBL)%P%NAME
+            WRITE(LU,201) X%NAME
 201         FORMAT(1X,'            THIS VECTOR IS IN BLOCK: ',A6)
             CALL PLANTE(1)
             STOP
@@ -354,10 +340,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) X%TYPE,X%NAME
-        IF (LNG.EQ.2) WRITE(LU,1001) X%TYPE,X%NAME
-1000    FORMAT(1X,'OS (BIEF) : TYPE D''OBJET NON TRAITE: ',1I3,/,
-     &         1X,'NOM : ',1A6)
+        WRITE(LU,1001) X%TYPE,X%NAME
 1001    FORMAT(1X,'OS (BIEF): OBJECT TYPE NOT IMPLEMENTED: ',1I3,/,
      &         1X,'NAME: ',1A6)
         CALL PLANTE(1)

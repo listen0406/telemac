@@ -64,7 +64,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       DO I=1,NTRAC
         TEXTE = 'ACTIVE TRACER '
@@ -74,7 +74,7 @@
 !
 !  EXAMPLE
 !
-!      NOMTAC(1)='TEMPERATURE     ³C              '
+!      NOMTAC(1)='TEMPERATURE     C               '
 !      NOMTAC(2)='SALINITY        G/L             '
 !
 !-----------------------------------------
@@ -91,7 +91,7 @@
 !
 !  EXEMPLE
 !
-!      NOMTAC(1)='TEMPERATURE     ³C              '
+!      NOMTAC(1)='TEMPERATURE     C               '
 !      NOMTAC(2)='SALINITE        G/L             '
 !
 !
@@ -105,7 +105,7 @@
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       DO I=1,NTRPA
         TEXTE = 'PASSIVE TRACER '

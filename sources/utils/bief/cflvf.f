@@ -1,14 +1,14 @@
-!                    ****************
-                     SUBROUTINE CFLVF
-!                    ****************
+!                   ****************
+                    SUBROUTINE CFLVF
+!                   ****************
 !
-     &(DTMAX,HSTART,H,FXMAT,FXMATPAR,MAS,DT,FXBOR,SMH,YASMH,TAB1,NSEG,
+     &(DTMAX,HSTART,FXMAT,FXMATPAR,MAS,DT,FXBOR,SMH,YASMH,TAB1,NSEG,
      & NPOIN,NPTFR,GLOSEG,SIZGLO,MESH,MSK,MASKPT,RAIN,PLUIE,FC,
      & NELEM,IKLE,LIMTRA,KDIR,KDDL,FBOR,FSCEXP,TRAIN,NBOR,MINFC,MAXFC,
-     & SECU,OPT)
+     & SECU,OPT,WITHABS)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES THE MAXIMUM TIMESTEP THAT ENABLES
@@ -85,6 +85,13 @@
 !+   Coefficients COEMIN and COESOU non longer useful. Stability is
 !+   done here only for the N scheme.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        29/09/2017
+!+        V7P3
+!+   Argument WITHABS added to have a new computation of the stability
+!+   condition for all predictor-corrector based schemes. This corrects
+!+   a possible hack in monotonicity (which never occurred in tests).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME STEP
 !| DTMAX          |<--| MAXIMUM TIME STEP FOR STABILITY
@@ -92,7 +99,6 @@
 !| FXMAT          |-->| FLUXES
 !| FXMATPAR       |-->| FLUXES ASSEMBLED IN PARALLEL
 !| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT
-!| H              |-->| H AT THE END OF FULL TIME STEP
 !| HSTART         |-->| H AT BEGINNING OF SUB TIME STEP
 !| MAS            |-->| INTEGRAL OF TEST FUNCTIONS (=AREA AROUND POINTS)
 !| MASKPT         |-->| ARRAY FOR MASKING POINTS
@@ -108,6 +114,8 @@
 !| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| SMH            |-->| RIGHT HAND SIDE OF CONTINUITY EQUATION
 !| TAB1           |-->| WORK ARRAY
+!| WITHABS        |-->| IF YES, STABILITY COMPUTED WITH ABSOLUTE VALUE
+!|                |   | OF FLUXES.
 !| YASMH          |-->| IF YES, TAKE SHM INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -124,15 +132,15 @@
       INTEGER, INTENT(IN)             :: LIMTRA(NPTFR),KDIR,KDDL
       DOUBLE PRECISION, INTENT(INOUT) :: DTMAX
       DOUBLE PRECISION, INTENT(IN)    :: DT,HSTART(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: H(NPOIN),MAS(NPOIN),SMH(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: MAS(NPOIN),SMH(*)
+      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*)
 !                                              NOT NPTFR, SEE TRACVF
       DOUBLE PRECISION, INTENT(IN)    :: FXBOR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(NSEG),FXMATPAR(NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(*)
       DOUBLE PRECISION, INTENT(IN)    :: FBOR(NPTFR),TRAIN,SECU
-      LOGICAL, INTENT(IN)             :: YASMH,MSK,RAIN
+      LOGICAL, INTENT(IN)             :: YASMH,MSK,RAIN,WITHABS
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TAB1,MINFC,MAXFC
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKPT
@@ -231,21 +239,32 @@
 !
       IF(OPT.EQ.1) THEN
 !
-!       CLASSICAL CRITERION
+!       CLASSICAL CRITERION, WITH ALTERNATE OPTION IF WITHABS=.TRUE.
+!       WITHABS=.FALSE. : MAX(FLUX,0.D0) TAKEN, OR -MIN(FLUX,0.D0)
+!       WITHABS=.TRUE. : ABS(FLUX) TAKEN (FOR PREDICTOR-CORRECTOR AND LIPS)
 !
         DO I = 1,NPOIN
           TAB1%R(I) = 0.D0
         ENDDO
 !
-        DO I = 1,NSEG
-          IF(FXMATPAR(I).GT.0.D0) THEN
-!           FXMAT(I) POSITIVE = MAX(...,0.D0) FOR 1
-            TAB1%R(GLOSEG(I,1)) = TAB1%R(GLOSEG(I,1)) + FXMAT(I)
-          ELSE
-!           - FXMAT(I) POSITIVE = MAX(...,0.D0) FOR 2
-            TAB1%R(GLOSEG(I,2)) = TAB1%R(GLOSEG(I,2)) - FXMAT(I)
-          ENDIF
-        ENDDO
+        IF(WITHABS) THEN
+          DO I = 1,NSEG
+!           HERE WILL BE WRONG IN // IF THE 2 FLUXES OF A SAME SEGMENT
+!           ARE CROSSING. THIS IS FORBIDDEN ANYWAY.
+            TAB1%R(GLOSEG(I,1)) = TAB1%R(GLOSEG(I,1)) + ABS(FXMAT(I))
+            TAB1%R(GLOSEG(I,2)) = TAB1%R(GLOSEG(I,2)) + ABS(FXMAT(I))
+          ENDDO
+        ELSE
+          DO I = 1,NSEG
+            IF(FXMATPAR(I).GT.0.D0) THEN
+!             FXMAT(I) POSITIVE = MAX(...,0.D0) FOR 1
+              TAB1%R(GLOSEG(I,1)) = TAB1%R(GLOSEG(I,1)) + FXMAT(I)
+            ELSE
+!             - FXMAT(I) POSITIVE = MAX(...,0.D0) FOR 2
+              TAB1%R(GLOSEG(I,2)) = TAB1%R(GLOSEG(I,2)) - FXMAT(I)
+            ENDIF
+          ENDDO
+        ENDIF
 !
         IF(NCSIZE.GT.1) CALL PARCOM(TAB1,2,MESH)
 !
@@ -262,22 +281,47 @@
 !       H FINAL = HSTART + DTMAX/DT *(H-HSTART)
 !
         IF(YASMH.AND.RAIN) THEN
-          DO I = 1,NPOIN
-            TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)
-     &                         -MIN(SMH(I)+PLUIE(I),0.D0)
-          ENDDO
+          IF(WITHABS) THEN
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+ABS(FXBOR(I))
+     &                           +ABS(SMH(I)+PLUIE(I))
+            ENDDO
+          ELSE
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)
+     &                           -MIN(SMH(I)+PLUIE(I),0.D0)
+            ENDDO
+          ENDIF
         ELSEIF(YASMH) THEN
-          DO I = 1,NPOIN
-            TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)-MIN(SMH(I),0.D0)
-          ENDDO
+          IF(WITHABS) THEN
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+ABS(FXBOR(I))+ABS(SMH(I))
+            ENDDO
+          ELSE
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)-MIN(SMH(I),0.D0)
+            ENDDO
+          ENDIF
         ELSEIF(RAIN) THEN
-          DO I = 1,NPOIN
-            TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)-MIN(PLUIE(I),0.D0)
-          ENDDO
+          IF(WITHABS) THEN
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+ABS(FXBOR(I))+ABS(PLUIE(I))
+            ENDDO
+          ELSE
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)-MIN(PLUIE(I),0.D0)
+            ENDDO
+          ENDIF
         ELSE
-          DO I = 1,NPOIN
-            TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)
-          ENDDO
+          IF(WITHABS) THEN
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+ABS(FXBOR(I))
+            ENDDO
+          ELSE
+            DO I = 1,NPOIN
+              TAB1%R(I)=TAB1%R(I)+MAX(FXBOR(I),0.D0)
+            ENDDO
+          ENDIF
         ENDIF
 !
         DO I = 1,NPOIN

@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE SD_SOLVE_4
-!                    *********************
+!                   *********************
+                    SUBROUTINE SD_SOLVE_4
+!                   *********************
 !
      &(NPOIN,NSEGB,GLOSEGB,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & XX1,XX2,CVB1,CVB2,INFOGR,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4)
@@ -139,7 +139,7 @@
 !     2. BUILDS SEGMENT STORAGE MATRIX BLOCK (OF 4)
 !     =====================================================
 !
-      CALL SD_STRSG4(NPOIN,NSEGB,GLOSEGB,NPBLK,NSEGBLK,GLOSEG4_SS4)
+      CALL SD_STRSG4(NPOIN,NSEGB,GLOSEGB,NSEGBLK,GLOSEG4_SS4)
 !
       CALL SD_FABSG4(NPOIN,NSEGB,DAB1,DAB2,DAB3,DAB4,
      &               XAB1,XAB2,XAB3,XAB4,NPBLK,NSEGBLK,DA_SS4,XA_SS4,

@@ -1,26 +1,24 @@
-!                    *********************
-                     SUBROUTINE PROPAG_ADJ
-!                    *********************
+!                   *********************
+                    SUBROUTINE PROPAG_ADJ
+!                   *********************
 !
-     &(UCONV,VCONV,CONVV,H0,PATMOS,ATMOS,
-     & HPROP,UN,VN,HN,UTILD,VTILD,HTILD,DH,DU,DV,DHN,VISC,VISC_S,FU,FV,
-     & SMH,MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,A23,A32,MBOR,
-     & CV1,CV2,CV3,W1,UBOR,VBOR,AUBOR,HBOR,DIRBOR,
-     & TE1,TE2,TE3,TE4,TE5,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
-     & LIMPRO,MASK,GRAV,ROEAU,CF,DIFVIT,IORDRH,IORDRU,LT,AT,DT,
-     & TETAH,TETAHC,TETAU,TETAD,
-     & AGGLOC,AGGLOU,KDIR,INFOGR,KFROT,ICONVF,
-     & PRIVE,ISOUSI,BILMAS,MASSES,YASMH,OPTBAN,CORCON,
-     & OPTSUP,MSK,MASKEL,MASKPT,RO,ROVAR,
-     & MAT,RHS,UNK,TB,S,BD,PRECCU,SOLSYS,CFLMAX,OPDVIT,OPTSOU,
-     & NFRLIQ,SLVPRO,EQUA,VERTIC,
-     & ADJO,UD,VD,HD,U,V,H,UU,VV,HH,UIT1,VIT1,HIT1,PP,QQ,RR,
+     &(UN,VN,HN,
+     & MESH,ZF,AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1,
+     & CV1,CV2,CV3,
+     & TE3,T1,T2,T3,T4,T5,T6,T7,T10,T11,
+     & LIMPRO,MASK,GRAV,CF,LT,AT,DT,
+     & TETAH,TETAU,
+     & KDIR,INFOGR,KFROT,
+     & MSK,MASKEL,MASKPT,
+     & RHS,TB,SOLSYS,
+     & SLVPRO,VERTIC,
+     & U,V,H,UU,VV,HH,UIT1,VIT1,HIT1,PP,QQ,RR,
      & TAM1,TAM2,TAM3,TBM1,TBM2,TCM1,
-     & TCM2,MATADJ,UNKADJ,ALPHA1,ALPHA2,ALPHA3,ADJDIR,ESTIME,OPTCOST,
-     & NIT,NVARRES,VARSOR,
-     & NRES,NREF,ALIRE,TROUVE,MAXVAR,VARCL,VARCLA,
-     & TEXTE,TEXREF,TEXRES,W,CHESTR,KARMAN,NDEF,
-     & ITURB,LISRUG,LINDNER,SB,DP,SP,CHBORD,CFBOR,HFROT,UNSV2D)
+     & TCM2,MATADJ,UNKADJ,ADJDIR,ESTIME,OPTCOST,
+     & NIT,VARSOR,
+     & ALIRE,TROUVE,MAXVAR,
+     & TEXTE,CHESTR,KARMAN,NDEF,
+     & LISRUG,CHBORD,CFBOR,HFROT,UNSV2D)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -71,77 +69,40 @@
 !+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A23            |<->| MATRIX
-!| A32            |<->| MATRIX
 !| ADJDIR         |<--| DIRICHLET CONDITIONS FOR ADJOINT VARIABLES
-!| ADJO           |-->| IF YES : ADJOINT MODE
-!| AGGLOC         |-->| KEYWORD: 'MASS-LUMPING ON H'
-!| AGGLOU         |-->| KEYWORD: 'MASS-LUMPING ON VELOCITY'
 !| ALIRE          |<--| INTEGER ARRAY STATING WHICH VARIABLES MUST BE READ
-!| ALPHA1         |<--| WEIGHT FUNCTION FOR COMPUTING THE COST FUNCTION
-!| ALPHA2         |<--| WEIGHT FUNCTION FOR COMPUTING THE COST FUNCTION
-!| ALPHA3         |<--| WEIGHT FUNCTION FOR COMPUTING THE COST FUNCTION
 !| AM1            |<->| MATRIX APPLYING TO H
 !| AM2            |<->| MATRIX APPLYING TO U
 !| AM3            |<->| MATRIX APPLYING TO V
 !| AT             |-->| TIME IN SECONDS
-!| ATMOS          |-->| IF YES, ATMOSPHERIC PRESSURE IN PATMOS
-!| AUBOR          |<--| LAW OF FRICTION ON BOUNDARIES
-!|                |   | NUT*DU/DN=AUBOR*U+BUBOR
-!| BD             |---| ??????  NOT USED
-!| BILMAS         |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
 !| BM2            |<->| MATRIX
 !| CF             |<--| ADIMENSIONAL FRICTION COEFFICIENT
 !| CFBOR          |<--| ADIMENSIONAL FRICTION COEFFICIENT ON BOUNDARY
-!| CFLMAX         |<--| MAXIMUM CFL NUMBER (OBSERVED IN CURRENT TIME STEP)
 !| CHBORD         |<--| FRICTION COEFFICIENT ON BOUNDARY
 !| CHESTR         |-->| FRICTION COEFFICIENT ON BOTTOM
 !| CM1            |<->| MATRIX
 !| CM2            |<->| MATRIX
-!| CONVV          |-->| ARRAY OF LOGICAL GIVING THE VARIABLES TO BE
-!|                |   | ADVECTED
-!|                |   | CONVV(1):U,V CONVV(2):H
-!| CORCON         |-->| CONTINUITY CORRECTION ON POINTS WITH
-!|                |   | IMPOSED DEPTH (COMPATIBLE FLUX IS COMPUTED)
 !| CV1            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV2            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
 !| CV3            |<->| RIGHT-HAND SIDE OF LINEAR SYSTEM
-!| DH             |<--| H(N+1)-H(N)
-!| DHN            |<--| H(N)-H(N-1)
-!| DIFVIT         |-->| IF YES, DIFFUSION OF VELOCITY
 !| DIRBOR         |<--| BLOCK WITH DIRICHLET BOUNDARY CONDITIONS
-!| DP             |-->| DIAMETER OF ROUGHNESS ELEMENT
 !| DT             |-->| TIME STEP
-!| DU             |<--| U(N+1)-U(N)
-!| DV             |<--| V(N+1)-V(N)
-!| EQUA           |-->| KEYWORD: 'EQUATIONS'
 !| ESTIME         |---| ???? NOT USED ()
-!| FU             |<->| SOURCE TERMS ON VELOCITY U
-!| FV             |<->| SOURCE TERMS ON VELOCITY V
 !| GRAV           |-->| GRAVITY
-!| H0             |-->| REFERENCE DEPTH
-!| HBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON DEPTH
-!| HD             |---| ????? NOT USED
 !| HFROT          |-->| KEYWORD: 'DEPTH IN FRICTION TERMS'
 !| HH             |<--| ADJOINT H
 !| HIT1           |-->| DIRECT H AT TIME IT+1
 !| HN             |-->| DEPTH AT TIME T(N)
-!| HPROP          |-->| HAUTEUR DE PROPAGATION
-!| HTILD          |-->| DEPTH AFTER ADVECTION
 !| ICONVF         |-->| TYPE OF ADVECTION: 4 INTEGERS
 !|                |   | ICONVF(1) : U AND V
 !|                |   | ICONVF(2) : H (MANDATORY VALUE = 5)
 !|                |   | ICONVF(3) : TRACERS
 !|                |   | ICONVF(4) : K AND EPSILON
 !| INFOGR         |-->| IF YES, INFORMATION ON GRADIENT
-!| IORDRH         |-->| ORDER OF INITIAL GUESS OF H
-!| IORDRU         |-->| ORDER OF INITIAL GUESS OF U
-!| ISOUSI         |-->| NUMBER OF SUB-ITERATION IN THE TIME-STEP
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| KFROT          |-->| KEYWORD: 'LAW OF BOTTOM FRICTION'
 !| LIMPRO         |-->| BOUNDARY CONDITIONS FOR H, U V PER POINTS
 !|                |   | AND SEGMENTS
-!| LINDNER        |-->| IF YES, THERE IS NON-SUBMERGED VEGETATION FRICTION
 !| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
 !| LT             |-->| ITERATION NUMBER
 !| MASK           |-->| BLOCK OF MASKS FOR SEGMENTS :
@@ -156,40 +117,22 @@
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASKPT         |-->| MASKING PER POINT.
 !|                |   | =1. : NORMAL   =0. : MASKED
-!| MASSES         |-->| MASS OF WATER ADDED BY SOURCE TERM
-!| MAT            |<--| BLOCK OF MATRICES
 !| MATADJ         |<--| BLOCK OF MATRICES FOR ADJOINT SYSTEM
 !| MAXVAR         |-->| MAXIMUM NUMBER OF VARIABLES
-!| MBOR           |<--| BOUNDARY MATRIX
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NDEF           |-->| DEFAULT MANNING
-!| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NIT            |-->| TOTAL NUMBER OF ITERATIONS
 !| NREF           |-->| LOGICAL UNIT OF REFERENCE FILE
-!| NRES           |-->| LOGICAL UNIT OF RESULTS FILE
-!| NVARRES        |<--| NUMBER OF VARIABLES IN RESULTS FILE
-!| OPDVIT         |-->| OPTION FOR DIFFUSION OF VELOCITIES
-!| OPTBAN         |-->| KEYWORD: 'OPTION FOR THE TREATMENT OF TIDAL FLATS'
 !| OPTCOST        |-->| OPTION FOR COMPUTING THE COST FUNCTION
-!| OPTSOU         |-->| KEYWORD: 'TYPE OF SOURCES'
-!| OPTSUP         |-->| KEYWORD: 'SUPG OPTION'
-!| PATMOS         |-->| ATMOSPHERIC PRESSURE
 !| PP             |<--| ADJOINT H
-!| PRECCU         |-->| KEYWORD: 'C-U PRECONDITIONING'
-!| PRIVE          |-->| BLOCK OF WORK BIEF_OBJ STRUCTURES
 !| QQ             |<--| ADJOINT U
 !| RHS            |<->| BLOCK OF PRIVATE BIEF_OBJ STRUCTURES
-!| RO             |-->| WATER DENSITY IF VARIABLE
-!| ROEAU          |-->| WATER DENSITY
-!| ROVAR          |-->| IF YES, VARIABLE WATER DENSITY.
 !| RR             |<--| ADJOINT R
 !| S              |-->| VOID STRUCTURE
 !| SB             |---| NOT USED !!!!!!!!!!!!!!!!!!!!!!
 !| SLVPRO         |-->| SOLVER STRUCTURE FOR PROPAGATION
-!| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
 !| SOLSYS         |-->| KEYWORD: 'TREATMENT OF THE LINEAR SYSTEM'
-!| SP             |-->| SPACING OF ROUGHNESS ELEMENT
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
@@ -197,8 +140,6 @@
 !| T5             |<->| WORK BIEF_OBJ STRUCTURE
 !| T6             |<->| WORK BIEF_OBJ STRUCTURE
 !| T7             |<->| WORK BIEF_OBJ STRUCTURE
-!| T8             |<->| WORK BIEF_OBJ STRUCTURE
-!| T9             |<->| WORK BIEF_OBJ STRUCTURE
 !| T10            |<->| WORK BIEF_OBJ STRUCTURE
 !| TAM1           |<->| MATRIX FOR ADJOINT SYSTEM
 !| TAM2           |<->| MATRIX FOR ADJOINT SYSTEM
@@ -208,54 +149,30 @@
 !| TBM2           |<->| MATRIX FOR ADJOINT SYSTEM
 !| TCM1           |<->| MATRIX FOR ADJOINT SYSTEM
 !| TCM2           |<->| MATRIX FOR ADJOINT SYSTEM
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TE2            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| TE3            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TE4            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TE5            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
-!| TETAD          |-->| IMPLICITATION ON DIFFUSION
 !| TETAH          |-->| IMPLICITATION OF H IN U EQUATION
 !| TETAHC         |-->| IMPLICITATION OF H IN CONTINUITY
 !| TETAU          |-->| IMPLICITATION OF U AND
-!| TEXREF         |<--| NAMES AND UNITS OF VARIABLES IN REFERENCE FILE
-!| TEXRES         |<--| NAMES AND UNITS OF VARIABLES IN RESULTS FILE
 !| TEXTE          |<--| WORK STRINGS, LIKE TEXREF
 !| TM1            |<->| MATRIX
 !| TROUVE         |<--| INTEGER ARRAY SAYING IF A VARIABLE HAS BEEN FOUND
-!| UBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
-!| VBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| UCONV          |-->| X-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VCONV          |-->| Y-COMPONENT OF ADVECTION VELOCITY FIELD
-!| UD             |---| ???? NOT USED
 !| UIT1           |<--| DIRECT U AT TIME IT+1
 !| UN             |<->| X-COMPONENT OF VELOCITY AT TIME T(N)
 !| VN             |<->| Y-COMPONENT OF VELOCITY AT TIME T(N)
-!| UNK            |<->| BLOCK OF UNKNOWNS OF DIRECT SYSTEM
 !| UNKADJ         |<->| BLOCK OF UNKNOWNS OF ADJOINT SYSTEM
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| UTILD          |-->| VELOCITY U IF ADVECTED BY CHARACTERISTICS
 !| UU             |<--| ADJOINT U
-!| VARCL          |<->| BLOCK OF CLANDESTINE VARIABLES
-!| VARCLA         |-->| NAMES OF CLANDESTINE VARIABLES
 !| VARSOR         |<->| BLOCK OF VARIABLES IN RESULT FILE
-!| VD             |---| ???? NOT USED
 !| VERTIC         |-->| IF YES, THERE ARE VERTICAL STRUCTURES
-!| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
-!|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
-!| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| VIT1           |<--| DIRECT V AT TIME IT+1
-!| VTILD          |-->| VELOCITY V AFTER ADVECTION
 !| VV             |<->| ADJOINT V
-!| W              |<--| REAL WORK ARRAY
-!| W1             |<->| WORK ARRAY
-!| YASMH          |-->| IF YES, SMH TAKEN INTO ACCOUNT
 !| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_PROPAG_ADJ => PROPAG_ADJ
-      USE DECLARATIONS_TELEMAC2D, ONLY : KFROTL,T2D_FILES,T2DRES,LISTIN
+      USE DECLARATIONS_TELEMAC2D, ONLY : KFROTL,T2D_FILES,T2DRES,LISTIN,
+     &    FRICOU,ORBVEL
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
@@ -263,66 +180,52 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT,OPTSUP(4),KDIR,KFROT,ICONVF(4)
-      INTEGER, INTENT(IN) :: IORDRH,IORDRU,ISOUSI,OPTBAN,OPTSOU,SOLSYS
-      INTEGER, INTENT(IN) :: OPDVIT,NFRLIQ,LISRUG,ITURB,OPTCOST
-      INTEGER, INTENT(IN)    :: NIT,NRES,NREF,MAXVAR,HFROT
-      INTEGER, INTENT(INOUT) :: NVARRES,TROUVE(*),ALIRE(*)
-      LOGICAL, INTENT(IN)    :: BILMAS,ATMOS,DIFVIT,INFOGR,CONVV(4),MSK
-      LOGICAL, INTENT(IN)    :: YASMH,ROVAR,PRECCU,VERTIC,ADJO,CORCON
-      LOGICAL, INTENT(IN)    :: LINDNER
-      DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAD,TETAH,AGGLOC,AGGLOU
-      DOUBLE PRECISION, INTENT(IN)    :: TETAHC,AT,DT,GRAV,ROEAU,CFLMAX
-      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,NDEF,DP,SP
-      DOUBLE PRECISION, INTENT(INOUT) :: MASSES,SB
+      INTEGER, INTENT(IN) :: LT,KDIR,KFROT
+      INTEGER, INTENT(IN) :: SOLSYS
+      INTEGER, INTENT(IN) :: LISRUG,OPTCOST
+      INTEGER, INTENT(IN)    :: NIT,MAXVAR,HFROT
+      INTEGER, INTENT(INOUT) :: TROUVE(*),ALIRE(*)
+      LOGICAL, INTENT(IN)    :: INFOGR,MSK
+      LOGICAL, INTENT(IN)    :: VERTIC
+      DOUBLE PRECISION, INTENT(IN)    :: TETAU,TETAH
+      DOUBLE PRECISION, INTENT(IN)    :: AT,DT,GRAV
+      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,NDEF
       TYPE(SLVCFG), INTENT(INOUT)     :: SLVPRO
-      CHARACTER(LEN=20), INTENT(IN)   :: EQUA
-      TYPE(BIEF_OBJ), INTENT(IN)      :: UCONV,VCONV,SMH,UN,VN,HN
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: RO
-      TYPE(BIEF_OBJ), INTENT(IN)      :: UTILD,VTILD,PATMOS,CF,UNSV2D
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: U,V,H,CV1,CV2,CV3,PRIVE,DH,DHN
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: DU,DV,FU,FV,VISC,VISC_S,HTILD
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBOR,VBOR,HBOR,AUBOR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: UN,VN,HN
+      TYPE(BIEF_OBJ), INTENT(IN)      :: CF,UNSV2D
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: U,V,H,CV1,CV2,CV3
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,MASKPT,ZF
-      TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP,H0,LIMPRO
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,T5,T6,T7,T8,T9,T10
+      TYPE(BIEF_OBJ), INTENT(IN)      :: LIMPRO
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,T5,T6,T7,T10
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T11
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,TE2,TE3,TE4,TE5
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE3
 !     STRUCTURES OF MATRICES
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TAM1,TAM2,TAM3,TBM1
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TBM2,TCM1,TCM2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: AM1,AM2,AM3,BM1,BM2,CM1,CM2,TM1
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: A23,A32,MBOR
 !
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MASK,MAT,RHS,UNK,TB,BD,DIRBOR
+      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MASK,RHS,TB
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: CHESTR
-      TYPE (BIEF_OBJ), INTENT(INOUT)  :: HD,UD,VD,ALPHA1,ALPHA2,ALPHA3
       TYPE (BIEF_OBJ), INTENT(INOUT)  :: HH,UU,VV,UIT1,VIT1,HIT1
       TYPE (BIEF_OBJ), INTENT(INOUT)  :: PP,QQ,RR,CHBORD,CFBOR
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: W1
-      TYPE(BIEF_OBJ), INTENT(IN)      :: S
-      REAL,  INTENT(INOUT)            :: W(*)
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: VARSOR
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MATADJ,UNKADJ,ADJDIR,VARCL
+      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MATADJ,UNKADJ,ADJDIR
       CHARACTER(LEN=72), INTENT(IN)   :: ESTIME
-      CHARACTER(LEN=32), INTENT(INOUT):: VARCLA(10),TEXTE(*)
-      CHARACTER(LEN=32), INTENT(INOUT):: TEXREF(*),TEXRES(*)
+      CHARACTER(LEN=32), INTENT(INOUT):: TEXTE(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITER,I,IELMU,IELMH,NPOIN,IERR
+      INTEGER ITER,IELMU,IELMH,NPOIN,IERR
       INTEGER UDIR,UDDL,VDIR,VDDL
 !
-      DOUBLE PRECISION C,AT1,HIST(1)
+      DOUBLE PRECISION C,AT1
 !
       CHARACTER(LEN=16) FORMULE
 !
 !-----------------------------------------------------------------------
 !
-! FH-FRDATA
       DOUBLE PRECISION, PARAMETER :: VK = 1.D-6
-! FH-FRDATA
 !-----------------------------------------------------------------------
 !
       IELMH=HH%ELM
@@ -338,14 +241,8 @@
 !-----------------------------------------------------------------------
 !
       IF(SOLSYS.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TRAITEMENT DU SYSTEME LINEAIRE : ',SOLSYS
-          WRITE(LU,*) 'CAS NON PREVU EN MODE ESTIMATION'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TREATMENT OF THE LINEAR SYSTEM : ',SOLSYS
-          WRITE(LU,*) 'UNEXPECTED CASE IN ESTIMATION MODE'
-        ENDIF
+        WRITE(LU,*) 'TREATMENT OF THE LINEAR SYSTEM : ',SOLSYS
+        WRITE(LU,*) 'UNEXPECTED CASE IN ESTIMATION MODE'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -354,13 +251,13 @@
 !
 !     COMPUTES MATRIX FOR ADJOINT SYSTEM
 !
-      CALL OM( 'M=TN    ' , TAM1, AM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TAM2, AM2, S, C, MESH )
-      CALL OM( 'M=TN    ' , TAM3, AM3, S, C, MESH )
-      CALL OM( 'M=TN    ' , TBM1, BM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TBM2, BM2, S, C, MESH )
-      CALL OM( 'M=TN    ' , TCM1, CM1, S, C, MESH )
-      CALL OM( 'M=TN    ' , TCM2, CM2, S, C, MESH )
+      CALL OM('M=TN    ', M=TAM1, N=AM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TAM2, N=AM2, MESH=MESH)
+      CALL OM('M=TN    ', M=TAM3, N=AM3, MESH=MESH)
+      CALL OM('M=TN    ', M=TBM1, N=BM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TBM2, N=BM2, MESH=MESH)
+      CALL OM('M=TN    ', M=TCM1, N=CM1, MESH=MESH)
+      CALL OM('M=TN    ', M=TCM2, N=CM2, MESH=MESH)
 !
 !=======================================================================
 !
@@ -400,10 +297,9 @@
       CALL CPSTVC(CF,T2)
 !
 !FH-FRDATA
-!     CALL COEFRO(T2,HH,UU,VV,KARMAN,KFROT,CHESTR,GRAV,MESH,T1)
-      CALL FRICTION_UNIF(MESH,HH,UU,VV,CHESTR,S,KFROT,KFROTL,0,LISRUG,
-     &                   .FALSE.,SB,NDEF,DP,SP,VK,KARMAN,GRAV,
-     &                   T1,T2,CHBORD,T2,CFBOR)
+      CALL FRICTION_UNIF(MESH,HH,UU,VV,CHESTR,KFROT,KFROTL,LISRUG,
+     &                   .FALSE.,NDEF,VK,KARMAN,GRAV,
+     &                   T1,T3,CHBORD,T2,CFBOR,FRICOU,MESH%NPOIN,ORBVEL)
 !FH-FRDATA
 !
       CALL FRICTI(T11,T3,T4,T5,UU,VV,HH,T2,MESH,T6,T7,VERTIC,UNSV2D,
@@ -411,11 +307,11 @@
 !     CALL FRICTI(T11,T3,T4,T5,UU,VV,HH,CF,MESH,T6,VERTIC)
 !
 !     FINAL FU OF PHD IN T11
-      CALL OS('X=XY    ', T11 , T10 , T10 , C )
+      CALL OS('X=XY    ', X=T11, Y=T10)
 !
 !     T1 : 0 VECTOR
       CALL CPSTVC(HH,T1)
-      CALL OS('X=C     ' , T1 , T1 , T1 , 0.D0)
+      CALL OS('X=C     ', X=T1, C=0.D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -521,36 +417,29 @@
 !          IT+1   IT+1    IT+1    IT+1
 !     T3= U    * Q     + V     * R
 !
-      CALL OS('X=YZ    ', T3 , UIT1 , QQ , C )
-      CALL OS('X=X+YZ  ', T3 , VIT1 , RR , C )
+      CALL OS('X=YZ    ', X=T3, Y=UIT1, Z=QQ)
+      CALL OS('X=X+YZ  ', X=T3, Y=VIT1, Z=RR)
 !
 !     T4=-(4/3)/H OR -1/H
-      CALL OS('X=1/Y   ', T4 , HH , HH , C ,2,0.D0,1.D-6)
+      CALL OS('X=1/Y   ', X=T4, Y=HH, IOPT=2, INFINI=0.D0, ZERO=1.D-6)
       IF(KFROT.EQ.3) THEN
-        CALL OS('X=CX    ', T4 , T4 , T4 , -4.D0/3.D0)
+        CALL OS('X=CX    ', X=T4, C=-4.D0/3.D0)
       ELSEIF(KFROT.EQ.2) THEN
-        CALL OS('X=CX    ', T4 , T4 , T4 , -1.D0     )
+        CALL OS('X=CX    ', X=T4 , C=-1.D0)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'LOI NON TRAITEE POUR L''ESTIMATION'
-        IF(LNG.EQ.2) WRITE(LU,*) 'WRONG FRICTION LAW FOR ESTIMATION'
+        WRITE(LU,*) 'WRONG FRICTION LAW FOR ESTIMATION'
         CALL PLANTE(1)
         STOP
       ENDIF
-      CALL OS('X=XY    ', T4 , T11 , T11 , C )
+      CALL OS('X=XY    ', X=T4 , Y=T11)
 !     AND IF T3 IS QUASI-BUBBLE?
-      CALL OS('X=X+YZ  ', CV1 , T4 , T3  , C )
+      CALL OS('X=X+YZ  ', X=CV1 , Y=T4 , Z=T3)
 !
 !-----------------------------------------------------------------------
 !  TERM T16
 !-----------------------------------------------------------------------
 !
-!     TERM 2C OF AL
-!     VERSION EB+AL, NOTE JMH : DON'T AGREE
-!     CALL MATRIX(BM2,'M=N     ','MATGRF         Y',IELMH,IELMH,
-!    *            -TETAU,VN,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
-!     CALL MATVEC('X=X+AY  ', CV1 , BM2 , PN , C , MESH)
-!     VERSION JMH+CC
-!                        START OF FORMULATION MADE FOR T11_3
+!     START OF FORMULATION MADE FOR T11_3
       FORMULE(16:16)='Y'
       CALL MATRIX(BM2,'M=N     ',FORMULE,IELMH,IELMU,
      &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
@@ -572,8 +461,6 @@
       CALL MATRIX(BM1,'M=N     ',FORMULE,IELMH,IELMU,
      &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+CTAY',CV2,BM1,PP,TETAU-1.D0,MESH)
-! OLD PROGRAMMING (TBM1 FROM HN AT AN INCORRECT TIMESTEP)
-!     CALL MATVEC('X=X+CAY ',CV2,TBM1,PP,(TETAU-1.D0)/TETAU,MESH)
 !
 !                           U
 !  T21_3 : BOUNDARY TERM TB1
@@ -664,19 +551,19 @@
 !-----------------------------------------------------------------------
 !
 !     T5=U/(U^2+V^2)  C     T6=V/(U^2+V^2)
-      CALL OS('X=YZ    ', T7 , UU , UU , C    )
-      CALL OS('X=X+YZ  ', T7 , VV , VV , C    )
-      CALL OS('X=+(Y,C)', T7 , T7 , T7 , 1.D-6)
-      CALL OS('X=Y/Z   ', T5 , UU , T7 , C    )
-      CALL OS('X=Y/Z   ', T6 , VV , T7 , C    )
+      CALL OS('X=YZ    ', X=T7 , Y=UU , Z=UU)
+      CALL OS('X=X+YZ  ', X=T7 , Y=VV , Z=VV)
+      CALL OS('X=+(Y,C)', X=T7 , Y=T7 , C=1.D-6)
+      CALL OS('X=Y/Z   ', X=T5 , Y=UU , Z=T7)
+      CALL OS('X=Y/Z   ', X=T6 , Y=VV , Z=T7)
 !
 !     ADD TERMS TO CV2, CV3
 !
 !     T3=U*Q+V*R (ALREADY DONE)
-      CALL OS('X=XY    ', T5 , T11 , T11 , C )
-      CALL OS('X=XY    ', T6 , T11 , T11 , C )
-      CALL OS('X=X+YZ  ', CV2 , T5 , T3  , C )
-      CALL OS('X=X+YZ  ', CV3 , T6 , T3  , C )
+      CALL OS('X=XY    ', X=T5 , Y=T11)
+      CALL OS('X=XY    ', X=T6 , Y=T11)
+      CALL OS('X=X+YZ  ', X=CV2 ,Y=T5 , Z=T3)
+      CALL OS('X=X+YZ  ', X=CV3 ,Y=T6 , Z=T3)
 !
 !=======================================================================
 !
@@ -686,17 +573,15 @@
 !
 !
 !     DIRICHLET CONDITIONS FOR ADJOINT VARIABLES
-      CALL OS ('X=C     ',ADJDIR,ADJDIR,ADJDIR,0.D0)
+      CALL OS('X=C     ',X=ADJDIR,C=0.D0)
       CALL DIRICH(UNKADJ,MATADJ,RHS,ADJDIR,LIMPRO%I,
      &            TB,MESH,KDIR,MSK,MASKPT)
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SOLVE(UNKADJ,MATADJ,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #else
       CALL SOLVE(UNKADJ,MATADJ,RHS,TB,SLVPRO,INFOGR,MESH,TM1)
 #endif
-!< SEB @ HRW
 !
 !     CONTRIBUTION TO COST FUNCTION
 !
@@ -704,9 +589,9 @@
 !
 !     PREPARES NEXT TIMESTEP
 !
-      CALL OS( 'X=Y     ' , HIT1 , HH  , HH  , C )
-      CALL OS( 'X=Y     ' , UIT1 , UU  , UU  , C )
-      CALL OS( 'X=Y     ' , VIT1 , VV  , VV  , C )
+      CALL OS('X=Y     ', X=HIT1, Y=HH)
+      CALL OS('X=Y     ', X=UIT1, Y=UU)
+      CALL OS('X=Y     ', X=VIT1, Y=VV)
 !
       IF(     INCLU2(ESTIME,'PERMANENT')
      &    .OR.INCLU2(ESTIME,'STEADY'   )  ) THEN
@@ -714,13 +599,10 @@
 !       STEADY STATE : DOES NOT UPDATE DATA AND RESULTS,
 !                      ONLY LAST TIMESTEP CONSIDERED
 !
-!       CALL OS( 'X=C     ' , ALPHA1 , ALPHA1 , ALPHA1 , 0.D0 )
-!       CALL OS( 'X=C     ' , ALPHA2 , ALPHA2 , ALPHA2 , 0.D0 )
-!       CALL OS( 'X=C     ' , ALPHA3 , ALPHA3 , ALPHA3 , 0.D0 )
 !       U AND V MODIFIED BY BORD, RESET HERE (H USEFUL ??)
-        CALL OS( 'X=Y     ' , H , HN  , HN  , C )
-        CALL OS( 'X=Y     ' , U , UN  , UN  , C )
-        CALL OS( 'X=Y     ' , V , VN  , VN  , C )
+        CALL OS('X=Y     ', X=H, Y=HN)
+        CALL OS('X=Y     ', X=U, Y=UN)
+        CALL OS('X=Y     ', X=V, Y=VN)
 !
       ELSE
 !
@@ -729,9 +611,9 @@
         IF(LT.LT.NIT) THEN
 !
 !         HIT,.., HH,.. IN INITIAL CONDITIONS, SEE PROPIN_ADJ
-          CALL OS( 'X=Y     ' , HH , HN  , HN  , C )
-          CALL OS( 'X=Y     ' , UU , UN  , UN  , C )
-          CALL OS( 'X=Y     ' , VV , VN  , VN  , C )
+          CALL OS('X=Y     ', X=HH, Y=HN)
+          CALL OS('X=Y     ', X=UU, Y=UN)
+          CALL OS('X=Y     ', X=VV, Y=VN)
 !
 !         READS TELEMAC2D RESULTS (RESULTS FILE - UNIT NRES)
 !         SEE ALSO CONDIN_ADJ

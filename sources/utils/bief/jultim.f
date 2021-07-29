@@ -1,6 +1,6 @@
-!                    ********************************
-                     DOUBLE PRECISION FUNCTION JULTIM
-!                    ********************************
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION JULTIM
+!                   ********************************
 !
      &(YEAR,MONTH,DAY,HOUR,MINU,SEC,AT)
 !
@@ -65,8 +65,7 @@
 !
       YEAR2=YEAR
       IF(YEAR2.EQ.0) THEN
-        IF (LNG.EQ.1) WRITE (LU,100)
-        IF(LNG.EQ.2)  WRITE (LU,101)
+        WRITE (LU,101)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -89,11 +88,6 @@
 !
 !---------------------------------------------------------------
 !
-100   FORMAT (//,10X,'**********************************',
-     &         /,10X,'       FONCTION JULTIM',
-     &         /,10X,' LA VALEUR DE L''ANNEE EST NULLE',
-     &         /,10X,' CALCUL IMPOSSIBLE ...'
-     &         /,10X,'**********************************')
 101   FORMAT (//,10X,'**********************************',
      &         /,10X,'       JULTIM FUNCTION',
      &         /,10X,' THE VALUE FOR THE YEAR IS ZERO',

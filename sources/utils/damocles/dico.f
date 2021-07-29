@@ -1,8 +1,8 @@
-!                    ***************
-                     SUBROUTINE DICO
-!                    ***************
+!                   ***************
+                    SUBROUTINE DICO
+!                   ***************
 !
-     &( ITYP   , NUMERO , ILONG  , CHAINE , MOTCLE , NMOT2   , MOTPRO ,
+     &( ITYP   , NUMERO , ILONG  , CHAINE , MOTCLE , MOTPRO ,
      &  LONPRO , SIZE   , UTINDX , LANGUE , AIDLNG , MOTIGN , NIGN   ,
      &  LUIGN  , TYPIGN , LONIGN , NFICDA , NBLANG , NMAXR )
 !
@@ -68,11 +68,6 @@
 !| NFICDA         |-->| NUMERO DE CANAL DU FICHIER DES DONNEES
 !| NIGN           |-->| NOMBRE DE MOTS CLES DUS A EDAMOX A IGNORER
 !| NMAXR          |-->| TABLEAU DES INDEX MAXIMUM REELS PAR TYPES
-!| NMOT2          |<->| TABLEAU DU NOMBRE DE MOTS CLES PAR TYPE
-!|                |   | NMOT2(1) ENTIERS
-!|                |   | NMOT2(2) REELS
-!|                |   | NMOT2(3) LOGIQUES
-!|                |   | NMOT2(4) CARACTERES
 !| NUMERO         |<--| ORDRE DU MOT-CLE PARMI CEUX DE SON TYPE
 !| SIZE           |-->| TABLEAU DES LONGUEURS DES MOTS CLES
 !| TYPIGN         |-->| TABLEAU DES TYPES DES MOTS EDAMOX A IGNORER
@@ -83,7 +78,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER       NMOT2(4),SIZE(4,*),ITYP,NUMERO,ILONG,NBLANG,NMAXR(4)
+      INTEGER       SIZE(4,*),ITYP,NUMERO,ILONG,NBLANG,NMAXR(4)
       INTEGER     :: NIGN,NFICDA,TYPIGN(100),LONIGN(100),LONPRO(15)
       LOGICAL       UTINDX(4,*),LANGUE,LUIGN,AIDLNG
       CHARACTER(LEN=*) MOTCLE(4,*),MOTPRO(*),CHAINE
@@ -219,17 +214,10 @@
  910  CONTINUE
       ERREUR = .TRUE.
       ITYP = 0
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'*************************************************'
-        WRITE(LU,*)'A LA LIGNE ',NLIGN,' LE MOT CLE SUIVANT : ',
-     &              CHAINE(1:ILONG),' EST INCONNU ...'
-        WRITE(LU,*)'*************************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)'*************************************************'
-        WRITE(LU,*)'AT LINE    ',NLIGN,' THE KEY-WORD       : ',
-     &              CHAINE(1:ILONG),' IS UNKNOWN...'
-        WRITE(LU,*)'*************************************************'
-      ENDIF
+      WRITE(LU,*)'*************************************************'
+      WRITE(LU,*)'AT LINE    ',NLIGN,' THE KEY-WORD       : ',
+     &            CHAINE(1:ILONG),' IS UNKNOWN...'
+      WRITE(LU,*)'*************************************************'
 !
 1000  CONTINUE
 !

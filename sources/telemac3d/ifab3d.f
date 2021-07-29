@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE IFAB3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE IFAB3D
+!                   *****************
 !
      &(IFABOR,LIUBOF,LIUBOL,LIUBOS,KP1BOR,NELBOR,NULONE,
-     & IKLE2,NELEM2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
+     & IKLE2,NELEM2,NELMAX2,NPOIN2,NPTFR,NPLAN,NETAGE,KLOG,TRANSF)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -46,6 +46,7 @@
 !| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
 !|                |   | ELEMENT.
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NETAGE         |-->| NUMBER OF PLANES - 1
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
@@ -66,11 +67,11 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)          :: NELEM2,NPOIN2,NETAGE,NPLAN,TRANSF
-      INTEGER, INTENT(IN)          :: NPTFR,KLOG
-      INTEGER, INTENT(INOUT)       :: IFABOR(NELEM2,5,NETAGE)
+      INTEGER, INTENT(IN)          :: NPTFR,KLOG,NELMAX2
+      INTEGER, INTENT(INOUT)       :: IFABOR(NELMAX2,5,NETAGE)
       INTEGER, INTENT(IN)          :: LIUBOF(NPOIN2),LIUBOS(NPOIN2)
       INTEGER, INTENT(IN)          :: LIUBOL(NPTFR,NPLAN)
-      INTEGER, INTENT(IN)          :: IKLE2(NELEM2,3)
+      INTEGER, INTENT(IN)          :: IKLE2(NELMAX2,3)
       INTEGER, INTENT(IN)          :: NULONE(NPTFR,2)
       INTEGER, INTENT(IN)          :: KP1BOR(NPTFR), NELBOR(NPTFR)
 !
@@ -89,8 +90,7 @@
 !
 !     IF(TRANSF.EQ.1.OR.TRANSF.EQ.2.OR.TRANSF.EQ.3) THEN
 !
-!     JMH ON 18/02/2010: WITH A FIXED PLANE
-!                        THE VELOCITY MUST BE RECOMPUTED
+!     WITH A FIXED PLANE THE VELOCITY MUST BE RECOMPUTED
       IF(TRANSF.EQ.1.OR.TRANSF.EQ.2) THEN
         LOC = 1
       ELSEIF(TRANSF.EQ.0.OR.TRANSF.EQ.3.OR.TRANSF.EQ.5) THEN
@@ -104,10 +104,6 @@
 !  IFABOR ON THE VERTICAL FACES OF THE ELEMENTS OF THE FIRST LAYER
 !
       DO IELEM2 = 1,NELEM2
-!       ALREADY DONE BY 2D
-!       IFABOR(IELEM2,1,IETAGE) = IFABOR(IELEM2,1,1)
-!       IFABOR(IELEM2,2,IETAGE) = IFABOR(IELEM2,2,1)
-!       IFABOR(IELEM2,3,IETAGE) = IFABOR(IELEM2,3,1)
         IFABOR(IELEM2,4,1) = LOC
         IFABOR(IELEM2,5,1) = LOC
       ENDDO ! IELEM2

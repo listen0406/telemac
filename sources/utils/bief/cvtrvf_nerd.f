@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE CVTRVF_NERD
-!                    **********************
+!                   **********************
+                    SUBROUTINE CVTRVF_NERD
+!                   **********************
 !
      &(F,FN,FSCEXP,H,HN,HPROP,UDEL,VDEL,DM1,ZCONV,SOLSYS,
      & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
@@ -8,7 +8,7 @@
      & MSK,MASKEL,OPTSOU,LIMTRA,KDIR,KDDL,NPTFR,FLBOR,
      & YAFLBOR,UNSV2D,IOPT,FLBORTRA,GLOSEG1,GLOSEG2,NBOR,
      & FLULIM,YAFLULIM,RAIN,PLUIE,TRAIN,GIVEN_FLUX,FLUX_GIVEN,
-     & NITMAX,OPTADV)
+     & NITMAX)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -70,7 +70,6 @@
 !| NBOR           |-->| GLOBAL NUMBERS OF BOUNDARY POINTS
 !| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTADV         |-->| NOT USED
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -109,7 +108,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
-      INTEGER, INTENT(IN)             :: KDDL,IOPT,NITMAX,OPTADV
+      INTEGER, INTENT(IN)             :: KDDL,IOPT,NITMAX
       INTEGER, INTENT(IN)             :: GLOSEG1(*),GLOSEG2(*)
       INTEGER, INTENT(IN)             :: NBOR(NPTFR)
       INTEGER, INTENT(INOUT)          :: LIMTRA(NPTFR)
@@ -132,7 +131,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,IOPT1,IOPT2,NPOIN,IPTFR,I1,I2,NITER,NEWREMAIN
-      INTEGER IR,N,NELEM,REMAIN,NSEG
+      INTEGER IR,N,NELEM,NELMAX,REMAIN,NSEG
 !
 !-----------------------------------------------------------------------
 !
@@ -146,6 +145,7 @@
 !-----------------------------------------------------------------------
 !
       NELEM=MESH%NELEM
+      NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
       NPOIN=H%DIM1
 !
@@ -169,22 +169,12 @@
       IOPT2=IOPT/10
       IOPT1=IOPT-10*IOPT2
       IF(IOPT1.LT.0.OR.IOPT1.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD : OPTION IOPT1 INCONNUE : ',IOPT1
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT1 UNKNOWN: ',IOPT1
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT1 UNKNOWN: ',IOPT1
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF_NERD : OPTION IOPT2 INCONNUE : ',IOPT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT2 UNKNOWN: ',IOPT2
-        ENDIF
+        WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -201,8 +191,8 @@
           CINIT=MIN(CINIT,HN%R(I))
         ENDDO
         IF(NCSIZE.GT.1) THEN
-          C=P_DMIN(C)
-          CINIT=P_DMIN(CINIT)
+          C=P_MIN(C)
+          CINIT=P_MIN(CINIT)
         ENDIF
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, H MIN=',C
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, HN MIN=',CINIT
@@ -267,7 +257,7 @@
 !                   BUT TO GET THE NON ASSEMBLED FORM MESH%W
 !       COMPUTING FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !       FXMAT IS NOT ASSEMBLED IN //
-        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1)
 !       LIMITATION OF FLUXES (IF REQUESTED, E.G. USED BY SISYPHE)
@@ -359,7 +349,7 @@
       DO I=1,MESH%NSEG
         CPREV=CPREV+ABS(FXMAT(I))
       ENDDO
-      IF(NCSIZE.GT.1) CPREV=P_DSUM(CPREV)
+      IF(NCSIZE.GT.1) CPREV=P_SUM(CPREV)
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF FLUXES=',CPREV
       CINIT=CPREV
 !
@@ -556,7 +546,7 @@
         ENDDO
       ENDIF
 !
-      IF(NCSIZE.GT.1) C=P_DSUM(C)
+      IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
 !
       REMAIN=NEWREMAIN
@@ -630,20 +620,20 @@
           C=C+(HT%R(I)-H%R(I))**2
         ENDDO
 !                       FAUX MAIS PAS GRAVE SI 0.
-        IF(NCSIZE.GT.1) C=P_DSUM(C)
+        IF(NCSIZE.GT.1) C=P_SUM(C)
         WRITE(LU,*) 'DIFFERENCE ENTRE H ET HT =',C
 !
         C=1.D99
         DO I=1,NPOIN
           C=MIN(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMIN(C)
+        IF(NCSIZE.GT.1) C=P_MIN(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MIN=',C
         C=-1.D99
         DO I=1,NPOIN
           C=MAX(C,F%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMAX(C)
+        IF(NCSIZE.GT.1) C=P_MAX(C)
         WRITE(LU,*) 'APRES TRAITEMENT TRACEUR MAX=',C
       ENDIF
 !
@@ -685,12 +675,17 @@
 !-----------------------------------------------------------------------
 !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,201) NITER
-        IF(LNG.EQ.2) WRITE(LU,202) NITER
+        WRITE(LU,202) NITER
       ENDIF
 !
-201   FORMAT('CVTRVF_NERD (SCHEMA NERD, 13 OU 14) : ',1I3,' ITERATIONS')
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,203) NITER
+      ENDIF
+!
 202   FORMAT('CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS')
+203   FORMAT(' CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS',
+     &  ' = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !

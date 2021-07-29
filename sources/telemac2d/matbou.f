@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MATBOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE MATBOU
+!                   *****************
 !
      &(MESH,M1,M2,A11,A12,A21,A22,SMU,SMV,VR,VS,H0,MSK,MASKEL,S)
 !
@@ -144,7 +144,7 @@
 !
 !     ADDS THE MASS MATRIX
 !
-      CALL OM( 'M=M+N   ' , A11 , M1 , S , C , MESH )
+      CALL OM('M=M+N   ', M=A11, N=M1, MESH=MESH)
 !
 !------------------------------------------------------------------
 !
@@ -211,7 +211,7 @@
 !
 !     ADDS THE MASS MATRIX
 !
-      CALL OM( 'M=M+N   ' , A22 , M2 , S , C , MESH )
+      CALL OM('M=M+N   ', M=A22, N=M2, MESH=MESH)
 !
 !------------------------------------------------------------------
 !

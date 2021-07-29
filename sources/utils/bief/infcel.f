@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE INFCEL
-!                    *****************
+!                   *****************
+                    SUBROUTINE INFCEL
+!                   *****************
 !
      &(XX,YY,NUBO,VNOIN,NPOIN,NELEM,NSEG,CMI,AIRST,
      & GLOSEG,COORD_G,ELTSEG,ORISEG,IFABOR)
@@ -92,12 +92,7 @@
 !
       LOGICAL, ALLOCATABLE :: YESNO(:)
       ALLOCATE(YESNO(NSEG),STAT=IER)
-      IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'INFCEL: ERREUR D''ALLOCATION DE YESNO'
-        IF(LNG.EQ.2) WRITE(LU,*) 'INFCEL: ALLOCATION ERROR OF YESNO'
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(IER, 'INFCEL')
 !
 !-----------------------------------------------------------------------
 !
@@ -162,15 +157,9 @@
               VNOIN(3,ISEG) = RNORM
             ELSE
               WRITE(LU,*)'**************************************'
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*)'INFCEL: LONGUEUR D INTERFACE NULLE',RNORM
-                WRITE(LU,*)'POUR LE SEGMENT',ISEG
-                WRITE(LU,*)'AVEC LES NOEUDS GLOBAUX',NB1,NB2
-              ELSE
-                WRITE(LU,*)'INFCEL: INTERFACE LENGTH NIL',RNORM
-                WRITE(LU,*)'FOR SEGMENT',ISEG
-                WRITE(LU,*)'WITH GLOBAL NODES',NB1,NB2
-              ENDIF
+              WRITE(LU,*)'INFCEL: INTERFACE LENGTH NIL',RNORM
+              WRITE(LU,*)'FOR SEGMENT',ISEG
+              WRITE(LU,*)'WITH GLOBAL NODES',NB1,NB2
               WRITE(LU,*)'**************************************'
               CALL PLANTE(1)
               STOP

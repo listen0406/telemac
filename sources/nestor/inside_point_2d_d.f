@@ -18,7 +18,7 @@
 !     ZU DEN KOORDINATEN IN FELD  Y X  GILT ------>
 !     P%Pt(I)%y = HOCHWERT
 !     P%Pt(I)%x = RECHTSWERT IN EINEM BELIEBIGEN RECHTW. KOORDINATENSYSTEM
-
+!
 !
 !     DIE  N  ECKPUNKTE MUESSEN IN FELD  Y X  -  UMFAHRUNGSSINN BELIEBIG -
 !     IN DER STRENGEN FOLGE DER PERIPHERIE ABGELEGT SEIN.
@@ -61,17 +61,17 @@
 !
 !      USE m_TypeDefs_Nestor, ONLY : R8
       USE m_TypeDefs_Nestor
-
+!
       IMPLICIT NONE
 !
       !INTEGER,        INTENT(IN)    :: NYX               original
       !REAL (KIND=R8), INTENT(IN)    :: YX(2,NYX),XP, YP    original
-
+!
       REAL (KIND=R8), INTENT(IN)    :: XP, YP
       TYPE(t_Polygon), INTENT(IN)   :: P
       LOGICAL,        INTENT(INOUT) :: LFIT
       LOGICAL,        INTENT(IN)    :: LRINC
-
+!
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
 !
@@ -80,7 +80,7 @@
       LOGICAL            :: TRIN,TQXIJ,TQXI,TQYJ,TQXJ
       REAL (KIND=R8)     :: DXP, DYP, DYX1J,DYX2J,DYX1I,DYX2I,DYX1NA
      &                     ,DYX2NA,DYS
-
+!
 !
 !     PROGRAMMBEGINN
 !     ==============
@@ -98,7 +98,7 @@
 !     Debug-gl
 !     Debug-gl      WRITE(6,*)'  TestPunkt x  = ', XP
 !     Debug-gl      WRITE(6,*)'  TestPunkt y  = ', YP
-
+!
 !      YX(2,I)    -->   P%Pt(I)%x
 !      YX(2,J)    -->   P%Pt(J)%x
 !      YX(2,NA)   -->   P%Pt(NA)%x
@@ -114,13 +114,13 @@
       NA=1
       NP=0
       NS=0
-      IF(NYX.LT.1)GOTO 10
+      IF(NYX <  1)GOTO 10
       NP=NA
       DYX1NA=P%Pt(NA)%y
       DYX2NA=P%Pt(NA)%x
-
-
-      IF(DYX1NA.EQ.DYP.AND.DYX2NA.EQ.DXP)GOTO 10
+!
+!
+      IF(DYX1NA == DYP.AND.DYX2NA.EQ.DXP)GOTO 10
       !
       !     GLEICHE PUNKTE AM ENDE NICHT GELTEN LASSEN
       !     ------------------------------------------
@@ -130,11 +130,11 @@
          DYX2NA=P%Pt(NA)%x
          DYX1I=P%Pt(I)%y
          DYX2I=P%Pt(I)%x
-
-
-
-
-         IF (DYX1I.NE.DYX1NA.OR.DYX2I.NE.DYX2NA) GOTO 20
+!
+!
+!
+!
+         IF (DYX1I /= DYX1NA.OR.DYX2I.NE.DYX2NA) GOTO 20
 15    CONTINUE
       !
       NP=0
@@ -150,7 +150,7 @@
       !
       DO 25 K=NA,N
          J=K+1
-         IF(K.EQ.N)J=NA
+         IF(K == N)J=NA
          !
          !
          !     MIT VORGAENGER IDENTISCHE ECKPUNKTE UEBERGEHEN
@@ -160,11 +160,11 @@
          DYX2I=P%Pt(I)%x
          DYX1J=P%Pt(J)%y
          DYX2J=P%Pt(J)%x
-
-
-
-
-         IF(DYX1J.EQ.DYX1I.AND.DYX2J.EQ.DYX2I)GOTO 25
+!
+!
+!
+!
+         IF(DYX1J == DYX1I.AND.DYX2J.EQ.DYX2I)GOTO 25
          !
          !
          !     ALLE  N-ECK-SEITEN  MIT ECKPUNKTKOORDINATEN < YP
@@ -175,12 +175,12 @@
          DYX2I=P%Pt(I)%x
          DYX1J=P%Pt(J)%y
          DYX2J=P%Pt(J)%x
-
-
-
-
-         IF(DYX1I.LT.DYP.AND.DYX1J.LT.DYP.OR.
-     &      DYX2I.LT.DXP.AND.DYX2J.LT.DXP)GOTO 35
+!
+!
+!
+!
+         IF(DYX1I <  DYP.AND.DYX1J.LT.DYP.OR.
+     &      DYX2I <  DXP.AND.DYX2J.LT.DXP)GOTO 35
          !
          !
          !     IDENTITAET MIT PUNKT  YP/XP  FESTSTELLEN
@@ -190,10 +190,10 @@
          NS=0
          DYX1J=P%Pt(J)%y
          DYX2J=P%Pt(J)%x
-
-
-         TQYJ=DYX1J.EQ.DYP
-         TQXJ=DYX2J.EQ.DXP
+!
+!
+         TQYJ=DYX1J == DYP
+         TQXJ=DYX2J == DXP
          IF(TQYJ.AND.TQXJ)GOTO 10
          !
          !
@@ -205,17 +205,17 @@
          DYX2I=P%Pt(I)%x
          DYX1J=P%Pt(J)%y
          DYX2J=P%Pt(J)%x
-
-
-
-
-         IF(DYX2I.GE.DXP.AND.DYX2J.GT.DXP.OR.
-     &      DYX2I.GT.DXP.AND.DYX2J.GE.DXP)GOTO 35
+!
+!
+!
+!
+         IF(DYX2I >= DXP.AND.DYX2J >  DXP.OR.
+     &      DYX2I >  DXP.AND.DYX2J >= DXP)GOTO 35
          NP=0
          NS=K
          DYX2J=P%Pt(I)%x
-
-         TQXI=DYX2I.EQ.DXP
+!
+         TQXI=DYX2I == DXP
          TQXIJ=TQXI.AND.TQXJ
          !
          !
@@ -225,9 +225,9 @@
          IF(.NOT.(TQXI.OR.TQXJ))GOTO 45
          DYX1I=P%Pt(I)%y
          DYX1J=P%Pt(J)%y
-
-
-         IF(TQXIJ.AND.(DYX1I.LT.DYP.OR.DYX1J.LT.DYP))GOTO 10
+!
+!
+         IF(TQXIJ.AND.(DYX1I <  DYP.OR.DYX1J.LT.DYP))GOTO 10
          IF(TQXIJ)GOTO 35
          !
          !
@@ -236,9 +236,9 @@
          !
          DYX1I=P%Pt(I)%y
          DYX1J=P%Pt(J)%y
-
-
-         IF(TQXI.AND.DYX1I.GT.DYP.OR.TQXJ.AND.DYX1J.GT.DYP)GOTO 40
+!
+!
+         IF(TQXI.AND.DYX1I >  DYP.OR.TQXJ.AND.DYX1J.GT.DYP)GOTO 40
          GOTO 35
          !
          !
@@ -247,21 +247,21 @@
          !
 45       CONTINUE
          DYX1I=P%Pt(I)%y
-
-         IF(DYX1I.EQ.DYP.AND.TQYJ)GOTO 10
+!
+         IF(DYX1I == DYP.AND.TQYJ)GOTO 10
          !                                        <--- ECKPUNKTSEITE LIEGT IN YP
          !
          DYX1I=P%Pt(I)%y
          DYX2I=P%Pt(I)%x
          DYX1J=P%Pt(J)%y
          DYX2J=P%Pt(J)%x
-
-
-
-
+!
+!
+!
+!
          DYS=(DYX1J*(DXP-DYX2I)+DYX1I*(DYX2J-DXP))/(DYX2J-DYX2I)
-         IF(DYS.EQ.DYP)GOTO 10
-         IF(DYS.LT.DYP)GOTO 35
+         IF(DYS == DYP)GOTO 10
+         IF(DYS <  DYP)GOTO 35
          !
 40       TRIN=.NOT.TRIN
          !
@@ -280,16 +280,16 @@
       !
 10    LFIT=.FALSE.
       IF(LRINC) THEN
-         IF(NP.GT.0.OR.NS.GT.0) LFIT=.TRUE.
+         IF(NP >  0.OR.NS.GT.0) LFIT=.TRUE.
       ELSE
-         IF(NP.GT.0.AND.NS.GT.0) LFIT=.TRUE.
+         IF(NP >  0.AND.NS.GT.0) LFIT=.TRUE.
       ENDIF
 !     Debug-gl      WRITE(6,*)'END SR: inside_point_2d_d'
-
-
+!
+!
 !***                                              ********************************************
 !***                                              ********************************************
-#endif /* NESTOR_INTERFACES                         !***************************************** */
+#endif
       END SUBROUTINE inside_point_2d_d           !********************************************
 !**                                               ********************************************
 !**                                               ********************************************

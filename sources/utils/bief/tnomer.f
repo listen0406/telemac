@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE TNOMER
-!                    *****************
+!                   *****************
+                    SUBROUTINE TNOMER
+!                   *****************
 !
      &(X, XA,TYPEXA,B,IKLE,NELEM,NELMAX,NPOIN,IELM,DITR,COPY,LV)
 !
@@ -97,13 +97,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,Z(1)
 !
 !-----------------------------------------------------------------------
 !
 ! 1) INITIALISES : X = SECOND MEMBER
 !
-      IF(COPY) CALL OV( 'X=Y     ' , X , B , Z , C , NPOIN )
+      IF(COPY) CALL OV('X=Y     ', X=X, Y=B, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !
@@ -137,9 +136,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELM
-        IF (LNG.EQ.2) WRITE(LU,101) IELM
-100     FORMAT(1X,'TNOMER (BIEF) : IELM = ',1I6,' ELEMENT NON PREVU')
+        WRITE(LU,101) IELM
 101     FORMAT(1X,'TNOMER (BIEF) : IELM = ',1I6,
      &         ' ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
@@ -175,8 +172,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELM
-        IF (LNG.EQ.2) WRITE(LU,101) IELM
+        WRITE(LU,101) IELM
         CALL PLANTE(1)
         STOP
 !
@@ -185,9 +181,7 @@
 !     2.3) CASE NOT IMPLEMENTED
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,200) TYPEXA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,201) TYPEXA(1:1)
-200     FORMAT(1X,'TNOMER (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
+        WRITE(LU,201) TYPEXA(1:1)
 201     FORMAT(1X,'TNOMER (BIEF) : UNEXPECTED TYPE OF MATRIX :',A1)
         CALL PLANTE(1)
         STOP

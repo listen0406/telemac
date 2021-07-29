@@ -1,17 +1,16 @@
-! CV :XKV not used - à supprimer
-!                    **************************
-                     SUBROUTINE BEDLOAD_FORMULA
-!                    **************************
+!                   **************************
+                    SUBROUTINE BEDLOAD_FORMULA
+!                   **************************
 !
      &(U2D,V2D,UCMOY,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,
      & ACLADM, UNLADM,KSP,KSR,AVA,NPOIN,ICF,HIDFAC,XMVS,XMVE,
      & DM,GRAV,VCE,HMIN,XWC,D90,KARMAN,ZERO,
      & PI,SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      & T11,TETAP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
-     & COEFPN,CALFA,SALFA,BIJK,HOULE)
+     & COEFPN,CALFA,SALFA,BIJK,HOULE, SANFRA)
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   12/09/2018
 !***********************************************************************
 !
 !brief    COMPUTES THE BED-LOAD TRANSPORT.
@@ -52,10 +51,16 @@
 !+        27/02/2012
 !+        V6P2
 !+  ALPHA suppressed, was no longer used
+!
 !history  R KOPMANN (BAW)
 !+        10/05/2016
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
+!
+!history  F.CORDIER & P.TASSI (EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  PARSING of SANFRA for the formula of WILCOCK and CROWE (2003)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| SHIELDS PARAMETER
@@ -83,6 +88,7 @@
 !| PI             |-->| PI
 !| QSC            |<->| BED LOAD TRANSPORT RATE (m2/S)
 !| QSS            |<->| SUSPENDED LOAD TRANSPORT RATE (M2/S)
+!| SANFRA         |-->| SAND FRACTION (WILCOCK AND CROWE, 2003)
 !| SECCURRENT     |-->| EFFECT OF SECUNDARY CURRENTS
 !| SLOPEFF        |-->| FORMULA FOR SLOPING BED EFFECTS
 !| SUSP           |-->| SUSPENSION TREATMENT
@@ -135,10 +141,11 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10,T11
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP ! WORK ARRAY T12
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFPN, CALFA, SALFA
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEFPN, CALFA, SALFA
       INTEGER,          INTENT(IN)    :: SLOPEFF
 !
       DOUBLE PRECISION, INTENT (IN) :: BIJK,AVA(NPOIN)
+      DOUBLE PRECISION, INTENT (IN) :: SANFRA(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -146,7 +153,7 @@
       DOUBLE PRECISION            :: DENS,DSTAR
       DOUBLE PRECISION, PARAMETER :: ZERO_LOCAL = 1.D-6
       DOUBLE PRECISION            :: C1
-!
+
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
@@ -199,11 +206,11 @@
       !          FOR TOTAL TRANSPORT        !
       ! =================================== !
       ELSEIF(ICF == 30) THEN
-! V6P0 MU IS USED INSTEAD OF CF
-! BEWARE: DIFFERENCES
-!         CALL BEDLOAD_ENGEL(TETAP,DENS,GRAV,DM,QSC)
-! BACK TO EARLIER VERSION OF BEDLOAD_ENGEL
-        CALL BEDLOAD_ENGEL(TOB,CF,DENS,GRAV,DM,XMVE,T1,QSC)
+!       V6P0 MU IS USED INSTEAD OF CF
+!       BEWARE: DIFFERENCES
+!       CALL BEDLOAD_ENGEL(TETAP,DENS,GRAV,DM,QSC)
+!       BACK TO EARLIER VERSION OF BEDLOAD_ENGEL
+        CALL BEDLOAD_ENGEL(TOB,CF,DENS,GRAV,DM,XMVE,QSC)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
@@ -242,7 +249,7 @@
       ! ============================== !
       ELSEIF (ICF == 5) THEN
         CALL BEDLOAD_SOULSBY
-     &       (UCMOY,HN,UW,NPOIN,DENS,GRAV,DM,DSTAR,HMIN,
+     &       (UCMOY,HN,UW,NPOIN,DENS,GRAV,DM,DSTAR,
      &        D90,QSC,QSS)
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
@@ -268,8 +275,7 @@
       ELSEIF (ICF == 7) THEN
 !
         CALL BEDLOAD_VANRIJN
-!     &       (TOB,MU,NPOIN,DM,DENS,GRAV,DSTAR,AC,QSC)
-     &       (TETAP,MU,NPOIN,DM,DENS,GRAV,DSTAR,AC,QSC)
+     &       (TETAP,NPOIN,DM,DENS,GRAV,DSTAR,AC,QSC)
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
         ENDDO
@@ -298,11 +304,21 @@
         CALL BEDLOAD_DIBWAT
      &       (U2D,V2D,UCMOY, CF, TOB, TOBW, UW, TW, FW, THETAW,
      &        NPOIN, XMVE, DENS, GRAV, DM, XWC, PI, T1, T2, T3, T4,
-     &        T5, T6, T7, T8, T9, T10, T11, QSC,HOULE)
+     &        T5, T6, T7, T8, T9, T10, T11, QSC)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
         ENDDO
+!
+      ! ======================================= !
+      ! IV(10) - WILCOCK AND CROWE 2003 FORMULATION!
+      !         NON-UNIFORM TRANSPORT           !
+      ! ======================================= !
+      ELSEIF(ICF == 10) THEN
+!
+        CALL BEDLOAD_WILCOCK_CROWE
+     & (TOB, MU, ACLADM, DM, AVA, GRAV, XMVE, XMVS, SANFRA, QSC, AC, T1,
+     &  SLOPEFF, COEFPN)
 !
       ! ============================================ !
       ! IV(0) - USER-DEFINED FORMULATION             !
@@ -312,16 +328,14 @@
      &       (U2D, V2D, TOB, HN, XMVE, TETAP, MU, NPOIN, DM,
      &       DENS, GRAV, DSTAR, AC, QSC, QSS)
         DO I=1,NPOIN
-           QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
-           QSS%R(I)=QSS%R(I)*AVA(I)*HIDING%R(I)
+          QSC%R(I)=QSC%R(I)*AVA(I)*HIDING%R(I)
+          QSS%R(I)=QSS%R(I)*AVA(I)*HIDING%R(I)
         ENDDO
       ! ================= !
       ! IV(ELSE) - ERROR  !
       ! ================= !
       ELSE
-        IF(LNG == 1) WRITE(LU,200) ICF
-        IF(LNG == 2) WRITE(LU,201) ICF
-200     FORMAT(1X,'TRANSP : FORMULE DE TRANSPORT INCONNUE :',1I6)
+        WRITE(LU,201) ICF
 201     FORMAT(1X,'TRANSP : TRANSPORT FORMULA UNKNOWN:',1I6)
         CALL PLANTE(1)
         STOP
@@ -338,7 +352,7 @@
             QSC%R(I) = QSC%R(I) + QSS%R(I)
           ENDDO
         ELSE
-!         NOTE JMH: IS THIS REALLY USEFUL ???
+!         TODO: NOTE JMH: IS THIS REALLY USEFUL ???
           DO I = 1,NPOIN
             QSS%R(I) = 0.D0
           ENDDO

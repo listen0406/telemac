@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE SD_FABSG4
-!                    ********************
+!                   ********************
+                    SUBROUTINE SD_FABSG4
+!                   ********************
 !
      &(NPOIN,NSEG,DAB1,DAB2,DAB3,DAB4,XAB1,XAB2,XAB3,XAB4,
      & NPBLK,NSEGBLK,DA,XA,TYPEXT1,TYPEXT2,TYPEXT3,TYPEXT4)
@@ -120,8 +120,7 @@
 
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'SD_FABSG4 : CAS NON PREVU'
-        IF(LNG.EQ.2) WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
+        WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
         WRITE(LU,*) 'TYPEXT1=',TYPEXT1
         CALL PLANTE(1)
         STOP
@@ -160,8 +159,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'SD_FABSG4 : CAS NON PREVU'
-        IF(LNG.EQ.2) WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
+        WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
         WRITE(LU,*) 'TYPEXT2=',TYPEXT2,' TYPEXT3=',TYPEXT3
         CALL PLANTE(1)
         STOP
@@ -189,8 +187,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'SD_FABSG4 : CAS NON PREVU'
-        IF(LNG.EQ.2) WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
+        WRITE(LU,*) 'SD_FABSG4: UNEXPECTED CASE'
         WRITE(LU,*) 'TYPEXT4=',TYPEXT4
         CALL PLANTE(1)
         STOP

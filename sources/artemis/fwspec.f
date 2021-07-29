@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FWSPEC
-!                    *****************
+!                   *****************
+                    SUBROUTINE FWSPEC
+!                   *****************
 !
      &(FW,FWCOEF,X,Y,NPOIN,PRIVE,ZF)
 !
@@ -10,13 +10,6 @@
 !
 !brief    SPECIFIES THE BOTTOM FRICTION COEFFICIENT
 !+                IF IT IS VARIABLE IN SPACE.
-!
-!warning  THIS SUBROUTINE IS MERELY AN EXAMPLE;
-!+            MUST BE CODED BY THE USER
-!code
-!+  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
-!+
-!+     CALL OV( 'X=C     ' , FW , X , X , FWCOEF , NPOIN )
 !
 !history  J-M HERVOUET (LNH)
 !+
@@ -55,18 +48,24 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPOIN
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION FW(NPOIN),X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION ZF(NPOIN),FWCOEF
+      INTEGER, INTENT(IN) :: NPOIN
+      DOUBLE PRECISION, INTENT(INOUT) :: FW(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: ZF(NPOIN),FWCOEF
+      TYPE(BIEF_OBJ), INTENT(IN) :: PRIVE
 !
-      TYPE(BIEF_OBJ) :: PRIVE
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !
 !-----------------------------------------------------------------------
 !
-!  IN THIS EXAMPLE THE FRICTION COEFFICIENT IS CONSTANT
+!     HERE THE FRICTION COEFFICIENT IS CONSTANT
 !
-      CALL OV( 'X=C     ' , FW , X , X , FWCOEF , NPOIN )
+      CALL OV('X=C     ', X=FW, C=FWCOEF, DIM1=NPOIN)
+!
+      CALL USER_FWSPEC(FW,FWCOEF,X,Y,NPOIN,PRIVE,ZF)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,6 +1,6 @@
-!                    *********************
-                     PROGRAM HOMERE_GRETEL
-!                    *********************
+!                   *********************
+                    PROGRAM HOMERE_GRETEL
+!                   *********************
 !
 !
 !***********************************************************************
@@ -19,16 +19,16 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_PARTEL
-      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !-------------------------------------------------------------------------
 !
       LOGICAL IS
-      CHARACTER(LEN=250) :: GEO
+      CHARACTER(LEN=PATH_LEN) :: GEO
+      CHARACTER(LEN=PATH_LEN) :: BND
       CHARACTER(LEN=8)   :: GEOFORMAT,RESFORMAT
-      CHARACTER(LEN=250) :: RES
-      INTEGER            :: NPARTS, NPLAN
+      CHARACTER(LEN=PATH_LEN) :: RES
+      INTEGER            :: NPARTS, NPLAN, METHOD
 !
 !-------------------------------------------------------------------------
 !
@@ -89,6 +89,24 @@
         WRITE(LU,*) ' INPUT: ', GEOFORMAT
       ENDIF
 !
+      WRITE (LU,*) '--GLOBAL BOUNDARY FILE: '
+      READ(LI,*) BND
+!
+      IF (BND.EQ.' ') THEN
+        WRITE (LU,*) ' NO FILENAME '
+        CALL PLANTE(1)
+        STOP
+      ELSE
+        WRITE(LU,*) 'INPUT: ',TRIM(BND)
+      ENDIF
+
+      INQUIRE (FILE=BND,EXIST=IS)
+      IF (.NOT.IS) THEN
+        WRITE (LU,*)' FILE DOES NOT EXIST: ',TRIM(BND)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
       WRITE(LU,*) '--RESULT FILE: '
       READ(LI,*) RES
 !
@@ -129,8 +147,13 @@
       WRITE (LU,*) '--NUMBER OF PLANES: '
       READ (LI,*) NPLAN
       WRITE (LU,*) ' INPUT: ',NPLAN
+
+      WRITE (LU,*) '--METHOD (1: min memory, 2:max memory): '
+      READ (LI,*) METHOD
+      WRITE (LU,*) ' INPUT: ',METHOD
 !
-      CALL GRETEL_AUTOP(GEO,GEOFORMAT,RES,RESFORMAT,NPARTS,NPLAN)
+      CALL GRETEL_AUTOP(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPARTS,NPLAN,
+     &                  METHOD)
 !
       STOP 0
       END PROGRAM

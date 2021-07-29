@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ELEB3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE ELEB3D
+!                   *****************
 !
      &(IKLE3,NBOR,NELBOR,IKLBOR,NELEB,NELEBX,NULONE,
      & NELEM2,NPOIN2,NPLAN,NETAGE,NPTFR)
@@ -131,8 +131,7 @@
             NULONE(IELEB3,3) = 4
             NULONE(IELEB3,4) = 6
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,101) IPOIN,I1,I2,I3,K1,IELEM
-            IF(LNG.EQ.2) WRITE(LU,102) IPOIN,I1,I2,I3,K1,IELEM
+            WRITE(LU,102) IPOIN,I1,I2,I3,K1,IELEM
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -147,8 +146,6 @@
 !
 !-----------------------------------------------------------------------
 !
-101   FORMAT(' ELEB3D : PROBLEME A LA CONSTRUCTION DE NULONE, IPOIN =',
-     &  I6,'   I1,2,3=',I6,1X,I6,1X,I6,' K1=',I6,' IELEM=',I6)
 102   FORMAT(' ELEB3D: PROBLEM WHEN BUILDING NULONE, IPOIN =',
      &  I6,'   I1,2,3=',I6,1X,I6,1X,I6,' K1=',I6,' IELEM=',I6)
 !

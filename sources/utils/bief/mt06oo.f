@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT06OO
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT06OO
+!                   *****************
 !
      &(A11,A12,A22,XMUL,SF,F,LGSEG,IKLE1,IKLE2,NBOR,NELEM,NELMAX)
 !
@@ -152,11 +152,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-100     FORMAT(1X,'MT0600 (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &         1X,'NOM REEL : ',A6)
+        WRITE(LU,101) IELMF,SF%NAME
 101     FORMAT(1X,'MT0600 (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6)

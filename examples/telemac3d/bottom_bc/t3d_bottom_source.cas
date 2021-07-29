@@ -29,10 +29,6 @@ WATER DISCHARGE OF SOURCES = 10000.
 /----------------------------------------------------------------------/
 SCHEME FOR ADVECTION OF VELOCITIES : 4
 /----------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF VELOCITIES = 300
-MAXIMUM NUMBER OF ITERATIONS FOR VERTICAL VELOCITY = 300
-ACCURACY FOR VERTICAL VELOCITY : 1.E-8
-/----------------------------------------------------------------------/
 HORIZONTAL TURBULENCE MODEL : 1
 VERTICAL TURBULENCE MODEL : 2
 LAW OF BOTTOM FRICTION : 5
@@ -49,13 +45,13 @@ INITIAL ELEVATION : 0.0
 /----------------------------------------------------------------------/
 /  NON-HYDROSTATIC PART
 /----------------------------------------------------------------------/
-MAXIMUM NUMBER OF ITERATIONS FOR PPE = 500
 ACCURACY FOR PPE = 1.E-6
 NON-HYDROSTATIC VERSION : YES
 /----------------------------------------------------------------------/
 /  WAVE EQUATION
 /----------------------------------------------------------------------/
-SOLVER FOR PROPAGATION : 2
 ACCURACY FOR PROPAGATION = 1.E-8
-MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION = 300
-&FIN
+/
+/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
+SCHEME OPTION FOR ADVECTION OF VELOCITIES = 1
+IMPLICITATION FOR VELOCITIES = 1.

@@ -1,8 +1,8 @@
-!                    ************************************
-                     DOUBLE PRECISION FUNCTION VEL_PROF_Z
-!                    ************************************
+!                   ************************************
+                    DOUBLE PRECISION FUNCTION VEL_PROF_Z
+!                   ************************************
 !
-     &( I , IPOIN2 , TIME , LT , IPLAN , ENTET , IOPT )
+     &( I , IPOIN2 , IPLAN , IOPT )
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -31,13 +31,10 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| IF YES, LISTING PRINTOUTS ALLOWED
 !| I              |-->| NUMBER OF THE LIQUID BOUNDARY.
 !| IOPT           |-->| OPTION FOR THE VELOCITY PROFILE
 !| IPLAN          |-->| PLAN NUMBER
 !| IPOIN2         |-->| 2D GLOBAL NUMBER OF POINT CONSIDERED
-!| LT             |-->| ITERATION NUMBER
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -49,9 +46,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT,LT
-      DOUBLE PRECISION , INTENT(IN) :: TIME
-      LOGICAL          , INTENT(IN) :: ENTET
+      INTEGER          , INTENT(IN) :: I,IPOIN2,IPLAN,IOPT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -61,9 +56,9 @@
 !
       IF(IOPT.EQ.0) THEN
 !
-        WRITE(LU,*) 'USER DEFINE PROFILE MISSING IN VEL_PROF_Z'
-        CALL PLANTE(1)
-        STOP
+        ! USER DEFINED
+        CALL USER_VEL_PROF_Z
+     &( VEL_PROF_Z, I , IPOIN2 , IPLAN , IOPT )
 !
       ELSEIF(IOPT.EQ.2) THEN
 !
@@ -102,14 +97,8 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VEL_PROF_Z : OPTION INCONNUE POUR LE PROFIL'
-          WRITE(LU,*) 'IOPT=',IOPT,' 0 ET 2 POSSIBLES SEULEMENT'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'VEL_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
-          WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
-        ENDIF
+        WRITE(LU,*) 'VEL_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
+        WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
         CALL PLANTE(1)
         STOP
 !

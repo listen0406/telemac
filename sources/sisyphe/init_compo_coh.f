@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE INIT_COMPO_COH
-!                    *************************
+!                 *************************
+                  SUBROUTINE INIT_COMPO_COH
+!                 *************************
 !
      &(ES,CONC_VASE,CONC,NPOIN,NOMBLAY,NSICLA,AVAIL,AVA0)
 !
@@ -11,7 +11,6 @@
 !brief    INITIAL FRACTION DISTRIBUTION, STRATIFICATION,
 !+                VARIATION IN SPACE.
 !
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER
 !!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AVA0           |-->| VOLUME PERCENT
 !| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS
@@ -46,28 +45,14 @@
       INTEGER I,J
 !
 !-----------------------------------------------------------------------
-!    EXAMPLE FOR NOMBLAY = 10
 !
-!     EPAI_VASE(1)=0.0525D0
-!     EPAI_VASE(2)=0.0385D0
-!     EPAI_VASE(3)=0.03995D0
-!     EPAI_VASE(4)=0.0437D0
-!     EPAI_VASE(5)=0.0517D0
-!     EPAI_VASE(6)=0.1259D0
-!     EPAI_VASE(7)=0.4889D0
-!     EPAI_VASE(8)=1.5071D0
-!     EPAI_VASE(9)=0.86410D0
-!     EPAI_VASE(9)=0.80D0
-!
-!
-!     HERE A CONSTANT
-!
-      DO J= 1,NOMBLAY
-        EPAI_VASE(J) = 0.1D0
-        IF(NSICLA.GT.1) THEN
-          EPAI_SABLE(J) = AVA0(1)/AVA0(2)*EPAI_VASE(J)
-        ENDIF
-      ENDDO
+      ! INITIALISING LOCAL VARIABLES
+      EPAI_VASE(:) = 0.D0
+      EPAI_SABLE(:) = 0.D0
+      ! USER FUNTION
+      CALL USER_INIT_COMPO_COH
+     &(ES,CONC_VASE,CONC,NPOIN,NOMBLAY,NSICLA,AVAIL,AVA0,
+     & EPAI_VASE, EPAI_SABLE)
 !-----------------------------------------------------------------------
 !
 !     INITIALISING OF LAYER THICKNESS AND CONC
@@ -87,7 +72,7 @@
           IF(NSICLA.GT.1) THEN
             ES(I,J)= ES(I,J) + EPAI_SABLE(J)
             IF(ES(I,J).GE.1.D-6) THEN
-! Class 1 is for sand, class 2 is mud
+!             Class 1 is for sand, class 2 is mud
               AVAIL(I,J,1)= EPAI_SABLE(J)/ES(I,J)
               AVAIL(I,J,2)= EPAI_VASE(J)/ES(I,J)
             ELSE

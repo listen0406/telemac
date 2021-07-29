@@ -1,30 +1,12 @@
-!                    *****************
-                     SUBROUTINE ANAMAR
-!                    *****************
-!
-     &( UC  , VC  , ZM  , ZM1 , ZM2 , DZHDT , X  , Y  , NPOIN2 ,
-     &  AT  , DDC , LT  )
-!
+!                   *****************
+                    SUBROUTINE ANAMAR
+!                   *****************
 !***********************************************************************
 ! TOMAWAC   V6P3                                   08/06/2011
 !***********************************************************************
 !
 !brief    SPECIFIES AN ANALYTICAL TIDE :
 !+                WATER LEVEL AND CURRENT SPEED ARE VARIABLE IN TIME.
-!
-!warning  User subroutine; Must be coded by the user; Here only an example
-!+        Now depth is requested, unlike free surface elevation in
-!+        versions up to 6.2  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!code
-!+      UCONST=0.D0
-!+      VCONST=0.D0
-!+
-!+      DO IP=1,NPOIN2
-!+        UC(IP)   = UCONST
-!+        VC(IP)   = VCONST
-!+        ZM(IP)   = 0.D0
-!+        DZHDT(IP)= 0.D0
-!+      ENDDO ! IP
 !
 !history
 !+
@@ -72,34 +54,13 @@
       USE INTERFACE_TOMAWAC, EX_ANAMAR => ANAMAR
       IMPLICIT NONE
 !
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,LT
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2),Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZM1(NPOIN2),ZM2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC(NPOIN2),VC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZHDT(NPOIN2),ZM(NPOIN2)
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER          IP
-      DOUBLE PRECISION UCONST, VCONST
 !
 !-----------------------------------------------------------------------
-!     EXAMPLE 1
-!-----------------------------------------------------------------------
 !
-      UCONST=0.D0
-      VCONST=0.D0
-!
-      DO IP=1,NPOIN2
-        UC(IP)   = UCONST
-        VC(IP)   = VCONST
-        ZM(IP)   = 3.D0
-        DZHDT(IP)= 0.D0
-      ENDDO ! IP
+      ! USER FUNCTION
+      CALL USER_ANAMAR
 !
 !-----------------------------------------------------------------------
 !

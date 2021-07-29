@@ -61,7 +61,7 @@ SEDIMENT DENSITY                           = 2650.0
 WATER VISCOSITY                            = 1.04646E-06
 NUMBER OF SIZE-CLASSES OF BED MATERIAL     = 1
 INITIAL FRACTION FOR PARTICULAR SIZE CLASS = 1.0
-COHESIVE SEDIMENTS                         = NO
+COHESIVE SEDIMENTS                         = False
 MEAN DIAMETER OF THE SEDIMENT              = 1E-6
 /
 ZERO                                       = 1e-12

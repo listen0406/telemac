@@ -1,11 +1,11 @@
-!                    ********************
-                     SUBROUTINE NUMLIQ_3D
-!                    ********************
+!                   ********************
+                    SUBROUTINE NUMLIQ_3D
+!                   ********************
 !
      &(NUMLIQ,NUMLIQ_ELM,NPLAN,NPTFR2,IKLBOR,NELEB,NELEBX)
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   19/03/2014
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    EXTRUDES THE 2D ARRAY NUMLIQ TO 3D, FOR POINTS AND ELEMENTS
@@ -19,6 +19,15 @@
 !+        V7P0
 !+   Boundary segments have now their own numbering, independent of
 !+   boundary points numbering.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        11/10/2017
+!+        V7P3
+!+   The previous modification was not taken into account for
+!+   tetrahedrons, it was visible only in parallelism.
+!+   For prisms et tetrahedrons, NUMLIQ_ELM was not initialised
+!+   everywhere, which caused so far no bug given the current use of
+!+   this array in debimp_3d.f
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLBOR         |-->| CONNECTIVITY OF BOUNDARY SEGMENTS IN 2D
@@ -65,13 +74,17 @@
 !       QUADRILATERAL ON THE LATERAL BOUNDARIES
 !
         DO IELEB = 1,NELEB
-          NUMLIQ_ELM%I(IELEB)=0
           K  =IKLBOR(IELEB,1)
           KP1=IKLBOR(IELEB,2)
-!         ELEMENTS BETWEEN TWO POINTS OF THE SAME BOUNDARY
           IF(NUMLIQ(K).EQ.NUMLIQ(KP1)) THEN
+!           ELEMENTS BETWEEN TWO POINTS OF THE SAME BOUNDARY
             DO IETAGE = 1,NPLAN-1
               NUMLIQ_ELM%I((IETAGE-1)*NELEB+IELEB)=NUMLIQ(K)
+            ENDDO
+          ELSE
+!           OTHER CASES, 0
+            DO IETAGE = 1,NPLAN-1
+              NUMLIQ_ELM%I((IETAGE-1)*NELEB+IELEB)=0
             ENDDO
           ENDIF
         ENDDO
@@ -81,14 +94,19 @@
 !       TRIANGLES ON THE LATERAL BOUNDARIES
 !
         DO IELEB = 1,NELEB
-          NUMLIQ_ELM%I(IELEB)=0
           K  =IKLBOR(IELEB,1)
           KP1=IKLBOR(IELEB,2)
-!         ELEMENTS BETWEEN TWO POINTS OF THE SAME BOUNDARY
           IF(NUMLIQ(K).EQ.NUMLIQ(KP1)) THEN
+!           ELEMENTS BETWEEN TWO POINTS OF THE SAME BOUNDARY
             DO IETAGE = 1,NPLAN-1
-              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+K      )=NUMLIQ(K)
-              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+K+NELEB)=NUMLIQ(K)
+              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+IELEB      )=NUMLIQ(K)
+              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+IELEB+NELEB)=NUMLIQ(K)
+            ENDDO
+          ELSE
+!           OTHER CASES, 0
+            DO IETAGE = 1,NPLAN-1
+              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+IELEB      )=0
+              NUMLIQ_ELM%I((IETAGE-1)*2*NELEB+IELEB+NELEB)=0
             ENDDO
           ENDIF
         ENDDO

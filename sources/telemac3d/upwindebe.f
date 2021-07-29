@@ -1,8 +1,8 @@
-!                    ********************
-                     SUBROUTINE UPWINDEBE
-!                    ********************
+!                   ********************
+                    SUBROUTINE UPWINDEBE
+!                   ********************
 !
-     &(D,X,IKLE,NELMAX,NELEM3,NELEM2,SURFAC,NPLAN,WCC,EXT,DELTA)
+     &(D,X,IKLE,NELMAX,NELEM2,SURFAC,NPLAN,WCC,EXT,DELTA)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -43,7 +43,6 @@
 !|                |   | TYPEXT = '0' : ZERO
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D MESH
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPLAN          |-->| NUMBER OF PLANES ON THE VERTICAL
 !| SURFAC         |-->| AREA OF TRIANGLES
@@ -59,7 +58,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELMAX,NELEM3,NELEM2,NPLAN
+      INTEGER, INTENT(IN)             :: NELMAX,NELEM2,NPLAN
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,6)
       DOUBLE PRECISION, INTENT(IN   ) :: SURFAC(NELMAX),WCC(*),DELTA
       DOUBLE PRECISION, INTENT(INOUT) :: D(*),X(NELMAX,30)
@@ -142,9 +141,7 @@
       ENDDO
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,1000) EXT
-        IF (LNG.EQ.2) WRITE(LU,1001) EXT
-1000    FORMAT(1X,'UPWINDEBE : VALEUR DE EXT NON PREVUE : ',A1)
+        WRITE(LU,1001) EXT
 1001    FORMAT(1X,'UPWINDEBE: UNEXPECTED VALUE OF EXT: ',A1)
         CALL PLANTE(1)
         STOP

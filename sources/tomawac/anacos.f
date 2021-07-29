@@ -1,24 +1,11 @@
-!                    *****************
-                     SUBROUTINE ANACOS
-!                    *****************
-!
-     &( UC    , VC    , X     , Y     , NPOIN2 )
-!
+!                   *****************
+                    SUBROUTINE ANACOS
+!                   *****************
 !***********************************************************************
 ! TOMAWAC   V6P1                                   09/06/2011
 !***********************************************************************
 !
 !brief    SPECIFIES A ! STATIONARY ! ANALYTICAL CURRENT.
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
-!code
-!+      UCONST=0.D0
-!+      VCONST=0.D0
-!+
-!+      DO IP=1,NPOIN2
-!+        UC(IP)=UCONST
-!+        VC(IP)=VCONST
-!+    ENDDO ! IP
 !
 !history
 !+        07/06/2001
@@ -51,15 +38,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY : UC, VC, NPOIN2
       USE INTERFACE_TOMAWAC, EX_ANACOS => ANACOS
       IMPLICIT NONE
-!
-!
-!.....VARIABLES IN ARGUMENT
-!     """"""""""""""""""""
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    ::  X (NPOIN2) , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) ::  UC(NPOIN2) , VC(NPOIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -75,5 +56,7 @@
         VC(IP)=VCONST
       ENDDO ! IP
 !
+      ! USER FUNCTION
+      CALL USER_ANACOS
       RETURN
       END

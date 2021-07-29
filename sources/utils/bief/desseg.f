@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DESSEG
-!                    *****************
+!                   *****************
+                    SUBROUTINE DESSEG
+!                   *****************
 !
      &(X, XA,TYPEXA,B,GLOSEG,NSEG,NPOIN,DITR,COPY)
 !
@@ -76,7 +76,7 @@
 !
 ! 1) INITIALISES : X = SECOND MEMBER
 !
-      IF(COPY) CALL OV( 'X=Y     ' , X , B , B , 0.D0 , NPOIN )
+      IF(COPY) CALL OV('X=Y     ', X=X, Y=B, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

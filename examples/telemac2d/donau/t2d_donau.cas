@@ -1,6 +1,8 @@
 /
 /  DONAU : TESTING NEW POSSIBILITIES ON FRICTION
 /          DEVELOPPED AT BAW
+/ NEW CASE: START FROM STEADY STATE, TESTING ALSO WALL FRICTION
+/ OLD CASE:
 /          Note JMH: the duration is far from giving a steady state
 /                    only both ends get some velocity.
 /
@@ -30,8 +32,10 @@
 /
 BOUNDARY CONDITIONS FILE                     : geo_donau.cli
 GEOMETRY FILE                                : geo_donau.slf
-FORTRAN FILE                                 : 'user_fortran'
 RESULTS FILE                                 : r2d_donau.slf
+CHECKING THE MESH = YES
+PREVIOUS COMPUTATION FILE                    : donau_restart.slf
+COMPUTATION CONTINUED                       : YES
 /
 /----------------------------------------------------------------------
 /                        GENERAL OPTIONS
@@ -39,14 +43,13 @@ RESULTS FILE                                 : r2d_donau.slf
 /
 TITLE : 'donau_00'
 /
-VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,Q,M,W'
+VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,B,H,M,W'
 /
 TIME STEP                                   : 0.5
-NUMBER OF TIME STEPS                        : 900
-GRAPHIC PRINTOUT PERIOD                     : 900
-LISTING PRINTOUT PERIOD                     : 100
-/
-COMPUTATION CONTINUED                       : NO
+
+NUMBER OF TIME STEPS                        :  1200
+GRAPHIC PRINTOUT PERIOD                     :  1200
+LISTING PRINTOUT PERIOD                     :  100
 /
 /----------------------------------------------------------------------
 /                    BOUNDARY CONDITIONS
@@ -74,11 +77,7 @@ SOLVER					    : 7
 SOLVER OPTION				    : 5
 SOLVER ACCURACY                             : 1.D-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER     : 70
-PRECONDITIONING			            : 2
 TYPE OF ADVECTION                           : 1;5
-SUPG OPTION                                 : 2;2
-DISCRETIZATIONS IN SPACE                    : 11; 11
-MATRIX STORAGE				    : 3
 IMPLICITATION FOR DEPTH                     : 1.
 IMPLICITATION FOR VELOCITY                  : 0.55
 /
@@ -87,7 +86,6 @@ IMPLICITATION FOR VELOCITY                  : 0.55
 /----------------------------------------------------------------------
 /
 TURBULENCE MODEL                            : 2
-VELOCITY DIFFUSIVITY                        : 10.
 /
 /--------------------------------------------------------/
 /   FRICTION PARAMETERS                                  /
@@ -96,7 +94,15 @@ LAW OF BOTTOM FRICTION            = 0
 /
 FRICTION DATA                      = YES
 FRICTION DATA FILE                 = roughness.tbl
-ZONES FILE                         = gitter_09_tbl.bfr
+ZONES FILE                         = geo_donau.bfr
 MAXIMUM NUMBER OF FRICTION DOMAINS = 10
-NON-SUBMERGED VEGETATION FRICTION  = NO
-&FIN
+VEGETATION FRICTION = NO
+LAW OF FRICTION ON LATERAL BOUNDARIES = 5
+ROUGHNESS COEFFICIENT OF BOUNDARIES = 0.01
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 2
+CONTINUITY CORRECTION = YES 
+TREATMENT OF NEGATIVE DEPTHS : 2
+MASS-LUMPING ON H = 1.0
+SUPG OPTION = 2;0

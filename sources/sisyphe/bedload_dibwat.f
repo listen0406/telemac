@@ -1,10 +1,10 @@
-!                    ***************************
-                     SUBROUTINE BEDLOAD_DIBWAT !
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BEDLOAD_DIBWAT !
+!                   ***************************
 !
      &(U2D,V2D,UCMOY, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DM, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
-     & UW1, UW2, TW1, TW2, THETAC, FCW, QSC,HOULE)
+     & UW1, UW2, TW1, TW2, THETAC, FCW, QSC)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -48,7 +48,6 @@
 !| FCW            |-->| WAVE-CURRENT FRICTION FACTOR
 !| FW             |-->| WAVE FRICTION FACTOR
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HOULE          |-->| LOGICAL, FOR WAVE EFFECTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| PI             |-->| PI
 !| QSC            |<->| BED LOAD TRANSPORT
@@ -84,7 +83,6 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
       INTEGER,          INTENT(IN)    :: NPOIN
-      LOGICAL,          INTENT(IN)    :: HOULE
       DOUBLE PRECISION, INTENT(IN)    :: XMVE, DENS, GRAV, DM, XWC, PI
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW          ! WORK ARRAY T1
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2, T3          !

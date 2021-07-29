@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CNTPRE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CNTPRE
+!                   *****************
 !
      &(DAM,NPOIN,IPRECO,IPREC2)
 !
@@ -67,9 +67,15 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPOIN,IPRECO,IPREC2,I
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION DAM(NPOIN)
+      INTEGER, INTENT(IN) :: NPOIN
+      INTEGER, INTENT(INOUT) :: IPRECO, IPREC2
+      DOUBLE PRECISION, INTENT(IN) :: DAM(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER I
 !
 !-----------------------------------------------------------------------
 !
@@ -86,10 +92,7 @@
             DO WHILE(MOD(IPREC2,3).EQ.0)
               IPREC2 = IPREC2/3
             ENDDO
-            IF (LNG.EQ.1) WRITE(LU,100)
-            IF (LNG.EQ.2) WRITE(LU,101)
-100     FORMAT(1X,'CNTPRE (ARTEMIS) : PRECONDITIONNEMENT DIAGONAL NON AP
-     &PLIQUE (UN ELEMENT DIAGONAL DE LA MATRICE EST NEGATIF OU NUL)')
+            WRITE(LU,101)
 101     FORMAT(1X,'CNTPRE (ARTEMIS) : DIAGONAL SCALING NOT APPLIED (ONE
      &COEFFICIENT OF THE MATRIX DIAGONAL IS NEGATIVE OR ZERO)')
             EXIT
@@ -103,10 +106,7 @@
             DO WHILE(MOD(IPREC2,5).EQ.0)
               IPREC2 = IPREC2/5
             ENDDO
-            IF (LNG.EQ.1) WRITE(LU,200)
-            IF (LNG.EQ.2) WRITE(LU,201)
-200     FORMAT(1X,'CNTPRE (ARTEMIS) : PRECONDITIONNEMENT DIAGONAL NON AP
-     &PLIQUE (UN ELEMENT DIAGONAL DE LA MATRICE EST NUL)')
+            WRITE(LU,201)
 201     FORMAT(1X,'CNTPRE (ARTEMIS) : DIAGONAL SCALING NOT APPLIED (ONE
      &COEFFICIENT OF THE MATRIX DIAGONAL IS ZERO)')
             EXIT
@@ -120,7 +120,7 @@
 !     IPREC2 MAY HAVE BEEN CHANGED IN ANOTHER PROCESSOR, BUT ALWAYS
 !     IN THE SENSE OF A REDUCTION
 !
-      IF(NCSIZE.GT.1) IPREC2=P_IMIN(IPREC2)
+      IF(NCSIZE.GT.1) IPREC2=P_MIN(IPREC2)
 !
 !-----------------------------------------------------------------------
 !

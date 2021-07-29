@@ -1,16 +1,16 @@
-!                    ******************
-                     SUBROUTINE SISYPHE
-!                    ******************
+!                   ******************
+                    SUBROUTINE SISYPHE
+!                   ******************
 !
      &(PART,LOOPCOUNT,GRAFCOUNT,LISTCOUNT,TELNIT,
-     & U_TEL,V_TEL,H_TEL,HN_TEL,HPROP_TEL,ZF_TEL,UETCAR,CF_TEL,KS_TEL,
+     & U_TEL,V_TEL,H_TEL,HN_TEL,ZF_TEL,UETCAR,CF_TEL,KS_TEL,
      & CONSTFLOW,NSIS_CFD,SISYPHE_CFD,CODE,PERICOU,
      & U3D,V3D,T_TEL,VISC_TEL,DT_TEL,CHARR_TEL,SUSP_TEL,
      & FLBOR_TEL,SOLSYS,DM1,UCONV_TEL,VCONV_TEL,ZCONV,
-     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,API_ITER)
+     & THETAW_TEL,HW_TEL,TW_TEL,UW_TEL,YAGOUT,API_ITER,GRCOMP)
 !
 !***********************************************************************
-! SISYPHE   V7P2
+! SISYPHE   V7P3
 !***********************************************************************
 !
 !brief  The real main program of Sisyphe, with the time loop.
@@ -144,6 +144,23 @@
 !+       V7P2
 !+   Adding differentiated variables
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!
+!history  N. HUYBRECHTS & P. TASSI
+!+        December 2017
+!+        V7P3
+!+   Correction of input argument for the subroutine TASSEMENT_2
+!+   ES replaced by ES_VASE
+!
+!history  B.GLANDER (BAW)
+!+        06/12/2018
+!+        V7P2
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF_TEL         |<->| QUADRATIC FRICTION COEFFICIENT FROM TELEMAC
 !| CHARR_TEL      |<->| LOGICAL, BED LOAD OR NOT: Sent to TELEMAC-2D
@@ -155,6 +172,7 @@
 !| DT_TEL         |-->| TIME STEP FROM TELEMAC
 !| FLBOR_TEL      |-->| FLOW FLUXES AT BOUNDARIES
 !| GRAFCOUNT      |-->| PERIOD OF GRAPHICAL OUTPUTS
+!| GRCOMP         |-->| COUNTER FOR GRAPHICAL OUTPUTS
 !| HN_TEL         |-->| WATER DEPTH FROM TEL HN
 !| H_TEL          |-->| WATER DEPTH FROM TEL H (N+1)
 !| H_PROP         |-->| WATER DEPTH FROM DIVERGENCE TERM IN CONTINUITY.
@@ -183,6 +201,7 @@
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !| ZF_TEL         |<->| BOTTOM ELEVATION OF THE CALLING TELEMAC
 !| API_ITER       |<->| OPTIONAL - CURRENT ITERATION NUMBER IN THE API_SISYPHE
+!| YAGOUT         |-->| LOGICAL: IF YES GRAPHIC OUTPUT (STEERED BY T2D)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE, EX_SISYPHE => SISYPHE
@@ -192,9 +211,7 @@
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -203,7 +220,6 @@
       INTEGER,           INTENT(IN)    :: LISTCOUNT,TELNIT,PERICOU
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U_TEL,V_TEL,H_TEL,HN_TEL
-      TYPE(BIEF_OBJ),    INTENT(IN)    :: HPROP_TEL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
       INTEGER,           INTENT(INOUT) :: NSIS_CFD
       LOGICAL,           INTENT(INOUT) :: CONSTFLOW,SISYPHE_CFD
@@ -217,15 +233,10 @@
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UCONV_TEL,VCONV_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: THETAW_TEL,HW_TEL,TW_TEL
       TYPE(BIEF_OBJ),    INTENT(IN)    :: UW_TEL
-      INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER
+      LOGICAL,           INTENT(IN)    :: YAGOUT
+      INTEGER, OPTIONAL, INTENT(IN)    :: API_ITER,GRCOMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER                        P_IMAX
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
 !
       INTEGER, PARAMETER :: NHIST = 0
       INTEGER, PARAMETER :: NSOR = 100
@@ -237,7 +248,6 @@
       DOUBLE PRECISION   :: DTS,BID,XMA,XMI
       DOUBLE PRECISION   :: XMIN,XMAX
       DOUBLE PRECISION   :: AT,AT2
-      DOUBLE PRECISION   :: HIST(1)
       LOGICAL            :: ENTETS,YAZR
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZF,SAVEQU,SAVEQV
@@ -250,7 +260,6 @@
 !     SAVES LOCAL VARIABLES
 !     NUMEN0 : 1ST RECORD TO READ
       INTEGER :: NUMEN0
-      INTEGER :: RECORD
       INTEGER :: DEBUT,FIN
 !
 !     VARIABLES TO READ IF COMPUTATION IS CONTINUED
@@ -259,29 +268,15 @@
 !     1 : READ  (SEE SUBROUTINE NOMVAR)
 !
 !     HYDRO + EVOLUTION
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRE(MAXVAR) =
      &         (/ (1,I=1,9),(0,I=10,MAXVAR) /)
-!      DATA ALIRE /1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
 !   WAVES ONLY
       INTEGER :: ALIRH(MAXVAR) =
      &         (/ (0,I=1,11),(1,I=12,14),(0,I=15,MAXVAR) /)
-!      DATA ALIRH /0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400*0/
-!##< SEB @ HRW
 !
 !    FOR VALIDATION, EACH VARIABLE IN THE FILE IS COMPARED
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRV(MAXVAR) = (/ (1,I=1,MAXVAR) /)
-!      DATA ALIRV /500*1/
-!##< SEB @ HRW
-
 !
 !======================================================================!
 !======================================================================!
@@ -289,12 +284,10 @@
 !======================================================================!
 !======================================================================!
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_BEGIN
       CALL AD_SISYPHE_INITIALISATION_BEGIN
 #endif
-!< JR @ RWTH
 !
 !------------------------------------------------------------------
 !     PART 1 : INITIALISATION
@@ -330,25 +323,27 @@
           ALIRE(19)=1
           ALIRE(20)=1
           ALIRE(21)=1
+!         TO READ REFERENCE LEVEL ZRL FOR NESTOR IN THE RESTART FILE
+          IF(NESTOR)  ALIRE(23)=1
 !         READS AVAI FROM THE PREVIOUS COMPUTATION FILE
           DO I=1,NSICLA*NOMBLAY
-            ALIRE(22+I)=1
+            ALIRE(23+I)=1
           ENDDO
 !         READS CS (CONCENTRATION) FROM THE PREVIOUS COMPUTATION FILE
           IF(SUSP) THEN
             DO I=1,NSICLA
-             ALIRE(22+(NOMBLAY+1)*NSICLA+I)=1
+              ALIRE(23+(NOMBLAY+1)*NSICLA+I)=1
             ENDDO
           ENDIF
 !         READS THE LAYER THICKNESSES
           DO I=1,NOMBLAY
-            ALIRE(28+(NOMBLAY+4)*NSICLA+I)=1
+            ALIRE(29+(NOMBLAY+4)*NSICLA+I)=1
           ENDDO
         ENDIF
 !       V6P2 CV lecture concentration des couches
         IF(TASS) THEN
           DO I=1,NOMBLAY
-            ALIRE(28+(NOMBLAY+4)*NSICLA+I+NOMBLAY)=1
+            ALIRE(29+(NOMBLAY+4)*NSICLA+I+NOMBLAY)=1
           ENDDO
         ENDIF
 !
@@ -360,10 +355,10 @@
           MASDEPT(I)=0.D0
         ENDDO
 !
-!> SBO @ HRW: DIFFERENTIATED VARIABLES
-!     FOR READING GRADIENTS IN SELAFIN FILES
+!       DIFFERENTIATED VARIABLES
+!       FOR READING GRADIENTS IN SELAFIN FILES
 !
-        K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
+        K = 29+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
         IF(NADVAR.GT.0) THEN
           DO IVAR=1,NADVAR
 !           SEE NOMVAR_SISYPHE
@@ -371,10 +366,13 @@
           ENDDO
         ENDIF
 !
-!< SEB @ HRW
 ! --------  INITIALISES (SETS TO 0) THE ARRAYS
 !
         CALL INIT_ZERO
+!
+!       -- INITIALISES THE REFERENCE LEVEL ZRL FOR NESTOR
+!          IT MUST BE EXACLY 123456789.0D0
+        ZRL%R(:) = 123456789.0D0
 !
 ! --------  END OF INITIALISATION
 !
@@ -429,22 +427,14 @@
           DO I=1,NPTFR
             NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
           ENDDO
-          NFRLIQ=P_IMAX(NFRLIQ)
+          NFRLIQ=P_MAX(NFRLIQ)
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) WRITE(LU,*) 'FRONTIERES LIQUIDES :',NFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,*) 'LIQUID BOUNDARIES:',NFRLIQ
+          WRITE(LU,*) 'LIQUID BOUNDARIES:',NFRLIQ
 !         NFRLIQ CHECKED (NFRSOL NOT USED IN PARALLEL)
           IF(NFRLIQ.GT.MAXFRO) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'AUGMENTER LE NOMBRE MAXIMUM DE FRONTIERES'
-              WRITE(LU,*) 'QUI EST ACTUELLEMENT DE ',MAXFRO
-              WRITE(LU,*) 'A LA VALEUR ',NFRLIQ
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'INCREASE THE MAXIMUM NUMBER OF BOUNDARIES'
-              WRITE(LU,*) 'CURRENTLY AT ',MAXFRO
-              WRITE(LU,*) 'TO THE VALUE ',NFRLIQ
-            ENDIF
+            WRITE(LU,*) 'INCREASE THE MAXIMUM NUMBER OF BOUNDARIES'
+            WRITE(LU,*) 'CURRENTLY AT ',MAXFRO
+            WRITE(LU,*) 'TO THE VALUE ',NFRLIQ
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -457,22 +447,12 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRONT2'
         ENDIF
         IF(NFRLIQ.GT.MAXFRO) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-            WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
-            WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
-            WRITE(LU,*) '         DANS LE CODE APPELANT'
-            WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
-            WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-            WRITE(LU,*) '        INCREASE THE KEYWORD'
-            WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
-            WRITE(LU,*) '        IN THE CALLING PROGRAM'
-            WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
-            WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
-          ENDIF
+          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+          WRITE(LU,*) '        INCREASE THE KEYWORD'
+          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+          WRITE(LU,*) '        IN THE CALLING PROGRAM'
+          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -502,6 +482,22 @@
         RADSEC%R=0.D0
         CALL FIND_VARIABLE(SIS_FILES(SISGEO)%FMT,SIS_FILES(SISGEO)%LU,
      &   'RADSEC          ', RADSEC%R,NPOIN,IERR)
+!
+!-----------------------------------------------------------------------
+!       LOOKS FOR RFERENCE LEVEL FOR NESTOR IN THE GEOMETRY FILE :
+!-----------------------------------------------------------------------
+!       REFERENCE LEVEL IS LANGUAGE INDEPENDENT
+!     Initialising
+        CALL FIND_VARIABLE(SIS_FILES(SISGEO)%FMT,SIS_FILES(SISGEO)%LU,
+     &   'REFERENCE LEVEL ', ZRL%R,NPOIN,IERR)
+        IF( IERR == 0 ) THEN
+          WRITE(6,*)'-------------------------------------------'
+          WRITE(6,*)
+     &    'Found REFERENCE LEVEL (ZRL) for Nestor in Sis Geometry file'
+          WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+          WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+          WRITE(6,*)'-------------------------------------------'
+        ENDIF
 !
 !-----------------------------------------------------------------------
 
@@ -534,7 +530,11 @@
      &                  MESH,
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
-     &                  MARTIM)        ! START TIME
+     &                  MARTIM,        ! START TIME
+     &                  T1,T2,
+     &                  NCSIZE.GT.1, NPTIR,
+     &                  NGEO=SIS_FILES(SISGEO)%LU,
+     &                  GEOFORMAT=SIS_FILES(SISGEO)%FMT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_WRITE_MESH'
 !
 !   --- FILLS IN MASKEL BY DEFAULT
@@ -574,7 +574,7 @@
 !                      TIMESTEP                          : DT
 !
 !
-        ! INITIALIZING IN CASE OF COUPLING
+!       INITIALIZING IN CASE OF COUPLING
         IF(PART.EQ.0.OR.(PART.EQ.2.AND.CODE(1:7).EQ.'TELEMAC')) THEN
           AT0=T_TEL
           DT = DT_TEL
@@ -623,8 +623,7 @@
             DT = AT - AT2
             NIDT =  NINT ( PMAREE / DT + 0.1D0 )
             IF(ABS(NIDT*DT-PMAREE) > 1.D-3) THEN
-              IF (LNG == 1) WRITE(LU,101) NIDT*DT
-              IF (LNG == 2) WRITE(LU,102) NIDT*DT
+              WRITE(LU,102) NIDT*DT
             ENDIF
             NIT  = NCALCU * NIDT
           ENDIF
@@ -634,9 +633,6 @@
 !
         VALNIT = NIT
 !
-101     FORMAT(/,'ATTENTION : LA PERIODE DE CALCUL NE CORRESPOND PAS A',
-     &       /,'UN MULTIPLE DE LA PERIODE DE SORTIE HYDRODYNAMIQUE.',
-     &       /,'LE CALCUL S''EFFECTUERA DONC SUR ',G16.7,'SECONDES')
 102     FORMAT(/,
      &         'CAUTION : THE PERIOD OF COMPUTATION IS NOT A MULTIPLE',
      &         /,'OF THE HYDRODYNAMIC FILE PRINTOUT PERIOD.',/,
@@ -700,7 +696,7 @@
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_READ_DATASET'
             IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE'
-            CALL RESCUE_SISYPHE(QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,ZF%R,
+            CALL RESCUE_SISYPHE(HN%R,Z%R,ZF%R,
      &                        ZR%R,ES,HW%R,TW%R,THETAW%R,NPOIN,NOMBLAY,
      &                        NSICLA,TROUVE,ALIRE,PASS,ICF,.TRUE.,
      &                        MAXVAR)
@@ -729,10 +725,22 @@
           CALL READ_DATASET(SIS_FILES(SISPRE)%FMT,SIS_FILES(SISPRE)%LU,
      &                      VARSOR,NPOIN,NUMENX,AT0,TEXTPR,TROUVE,ALIRE,
      &                      .TRUE.,.TRUE.,MAXVAR)
+!
+          IF( TROUVE(23) == 1 ) THEN  ! found REFERENCE LEVEL for Nestor in sis previous comp. file
+            WRITE(6,*)'-------------------------------------------'
+            WRITE(6,*)
+     &      'Found REFERENCE LEVEL (ZRL) for Nestor in the '
+            WRITE(6,*)
+     &      'Sisyphe restart file.'
+            WRITE(6,*)'          max value of ZRL = ',MAXVAL(ZRL%R)
+            WRITE(6,*)'          min value of ZRL = ',MINVAL(ZRL%R)
+            WRITE(6,*)'-------------------------------------------'
+          ENDIF
+!
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_READ_DATASET'
 !
           IF(DEBUG.GT.0) WRITE(LU,*) 'RESCUE_SISYPHE'
-          CALL RESCUE_SISYPHE(QU%R,QV%R,Q%R,U2D%R,V2D%R,HN%R,Z%R,ZF%R,
+          CALL RESCUE_SISYPHE(HN%R,Z%R,ZF%R,
      &                        ZR%R,ES,HW%R,TW%R,THETAW%R,NPOIN,NOMBLAY,
      &                        NSICLA,TROUVE,ALIRE,PASS,ICF,.TRUE.,
      &                        MAXVAR)
@@ -743,7 +751,7 @@
 !
           IF(SUSP.AND.UNIT) THEN
             DO I=1,NSICLA
-              IF(TROUVE(22+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
+              IF(TROUVE(23+(NOMBLAY+1)*NSICLA+I).EQ.1) THEN
                 CALL OS('X=CX    ',X=CS%ADR(I)%P,C=1.D0/XMVS)
               ENDIF
             ENDDO
@@ -783,11 +791,11 @@
 !         OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
 !         IT IS A HIDDEN DISCRETISATION CHANGE
 !
-          CALL OV( 'X=Y     ', U2D%R, U_TEL%R, U_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', HN%R , H_TEL%R, H_TEL%R, 0.D0, NPOIN)
+          CALL OV('X=Y     ', X=U2D%R, Y=U_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=V2D%R, Y=V_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=HN%R, Y=H_TEL%R, DIM1=NPOIN)
 !         BOTTOM GIVEN BY CALLING PROGRAMME
-          CALL OS( 'X=Y     ', X=ZF,Y=ZF_TEL)
+          CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
 !
 !         CLIPS NEGATIVE DEPTHS
 !
@@ -805,13 +813,13 @@
 !
           IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !           incident wave direction
-            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+            CALL OS('X=Y     ',X=THETAW,Y=THETAW_TEL)
 !           Wave period
-            CALL OS( 'X=Y     ', TW, TW_TEL)
+            CALL OS( 'X=Y     ', X=TW, Y=TW_TEL)
 !           significant wave height
-            CALL OS( 'X=Y     ', HW , HW_TEL)
+            CALL OS( 'X=Y     ', X=HW , Y=HW_TEL)
 !           Bottom orbital velocity
-            CALL OS( 'X=Y     ', UW , UW_TEL)
+            CALL OS( 'X=Y     ', X=UW , Y=UW_TEL)
             HW%TYPR='Q'
             TW%TYPR='Q'
             THETAW%TYPR='Q'
@@ -859,14 +867,13 @@
      &      THETAW%TYPR.NE.'Q') THEN
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'DONNEES DE HOULE MANQUANTES'
+            WRITE(LU,*) 'MISSING WAVE DATA'
+            IF(LNG.EQ.LNG_FR) THEN
               IF(HW%TYPR.NE.'Q') WRITE(LU,*) 'HAUTEUR HM0'
               IF(TW%TYPR.NE.'Q') WRITE(LU,*) 'PERIODE PIC TPR5'
               IF(THETAW%TYPR.NE.'Q') WRITE(LU,*) 'DIRECTION MOY'
             ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MISSING WAVE DATA'
+            IF(LNG.EQ.LNG_EN) THEN
               IF(HW%TYPR.NE.'Q') WRITE(LU,*) 'WAVE HEIGHT HM0'
               IF(TW%TYPR.NE.'Q') WRITE(LU,*) 'PEAK PERIOD TPR5'
               IF(THETAW%TYPR.NE.'Q') WRITE(LU,*) 'MEAN DIRECTION'
@@ -916,7 +923,7 @@
      &                     NCOUCH_TASS,CONC_VASE,
      &                     MS_SABLE, MS_VASE,ACLADM,
      &                     UNLADM,TOCE_SABLE,
-     &                     CONC,NLAYER,DEBU,MIXTE)
+     &                     CONC,DEBU,MIXTE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_SEDIMENT'
 !
 !
@@ -951,15 +958,15 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_TRANSPORT'
         CALL INIT_TRANSPORT(TROUVE,DEBU,HIDING,NSICLA,NPOIN,
-     &     T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T14,
+     &     T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,
      &     CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,COEFPN,SLOPEFF,
      &     SUSP,QS_S,QS,QSCL,QSCL_C,QSCL_S,QSCLXS,QSCLYS,
      &     UNORM,U2D,V2D,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,HOULE,
      &     AVAIL,ACLADM,UNLADM,KSP,KSR,KS,
      &     ICF,HIDFAC,XMVS,XMVE,GRAV,VCE,HMIN,KARMAN,
      &     ZERO,PI,AC,IMP_INFLOW_C,ZREF,ICQ,CSTAEQ,CSRATIO,
-     &     CMAX,CS,CS0,UCONV,VCONV,CORR_CONV,SECCURRENT,BIJK,
-     &     IELMT,MESH,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
+     &     CMAX,CS,CS0,SECCURRENT,BIJK,
+     &     IELMT,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
      &     U3D,V3D,CODE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END INIT_TRANSPORT'
 !
@@ -971,15 +978,16 @@
 ! CONCENTRATION OUTPUT IN G/L
 !
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=XMVS)
-        CALL PREDES(0,AT0)
+        CALL PREDES(0,AT0,.TRUE.,CODE)
 !
 !       PRINTS OUT THE RESULTS
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'BIEF_DESIMP'
         CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
-     &                   NPOIN,SIS_FILES(SISRES)%LU,'STD',
+     &                   NPOIN,SIS_FILES(SISRES)%LU,
      &                   AT0,0,LISPR,LEOPR,SORLEO,SORIMP,MAXVAR,
-     &                   TEXTE,PTINIG,PTINIL)
+     &                   TEXTE,PTINIG,PTINIL,
+     &                   ILEO=YAGOUT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END BIEF_DESIMP'
 !
         IF(UNIT) CALL OS('X=CX    ',X=CS,C=1.D0/XMVS)
@@ -991,13 +999,11 @@
         IF(NESTOR) THEN
           LEOPR = GRAFCOUNT
           CALL NESTOR_INTERFACE(1)
-          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC NESTOR'
-          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH NESTOR'
+          WRITE(LU,*) 'SISYPHE COUPLED WITH NESTOR'
         ENDIF
 !
         IF(CODE(1:7).NE.'SISYPHE') THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'SISYPHE COUPLE AVEC : ',CODE
-          IF(LNG.EQ.2) WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
+          WRITE(LU,*) 'SISYPHE COUPLED WITH: ',CODE
         ENDIF
 !
 !      COUPLING WITH TELEMAC-2D OR 3D
@@ -1020,11 +1026,9 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_INITIALISATION_END
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
 !
@@ -1046,10 +1050,7 @@
 !----   STOPS THE COMPUTATION WHEN THE REQUIRED NUMBER OF ITERATIONS IS 0
 !
         IF(NIT == 0) THEN
-          IF (LNG == 1) WRITE(LU,200)
-          IF (LNG == 2) WRITE(LU,201)
-200       FORMAT(' ARRET DANS SISYPHE, NOMBRE D''ITERATIONS',/,
-     &         ' DEMANDE NUL')
+          WRITE(LU,201)
 201       FORMAT(' STOP IN SISYPHE, NUMBER OF ITERATIONS EQ.0')
           CALL PLANTE(1)
           STOP
@@ -1064,10 +1065,8 @@
 !
         IF(CODE(1:7) == 'TELEMAC') THEN
 !         VALNIT WILL BE USED FOR CALLING VALIDA
-!         JMH ON 21/06/2016: IT SEEMS THAT THE FORMULA ON NEXT LINE IS OUTDATED...
-!         VALNIT = (TELNIT/PERICOU)*PERICOU-PERICOU+1
           VALNIT = (TELNIT/PERICOU)*PERICOU
-!         MODIFICATION JMH + CV: TO AVOID 2 SUCCESSIVE CALLS TO VALIDA
+!         TO AVOID 2 SUCCESSIVE CALLS TO VALIDA
 !         WHEN BEDLOAD AND SUSPENSION
           IF(GRAFCOUNT.GT.TELNIT) VALNIT=NIT+1
 !         CHARR, SUSP AND TIME STEP MONITORED BY CALLING PROGRAM
@@ -1080,14 +1079,15 @@
 !
         DO MN = 1, NCALCU
 !
-          IF(PART.EQ.3.AND.API_ITER.GT.1) GOTO 111
+          IF(PART.EQ.3) THEN
+            ! API_ITER optional argument is only present when ipart.eq.3
+            IF(API_ITER.GT.1) GOTO 111
+          ENDIF
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_TIMESTEP_BEGIN
 #endif
-!< JR @ RWTH
 !
 !------------------------------------------------------------------
 !
@@ -1097,9 +1097,7 @@
 !           FILE
             NUMDEB=NUMEN0
             IF(NUMDEB+NIDT > NUMEN) THEN
-              IF (LNG == 1) WRITE(LU,202)
-              IF (LNG == 2) WRITE(LU,203)
-202           FORMAT(1X,'FICHIER HYDRODYNAMIQUE PAS ASSEZ LONG')
+              WRITE(LU,203)
 203           FORMAT(1X,'THE HYDRODYNAMIC FILE IS NOT LONG ENOUGH')
               CALL PLANTE(1)
             ENDIF
@@ -1108,11 +1106,11 @@
 !         LOOP ON THE RECORDS (IF PERMA NIDT=1)
 !         ------------------------------
 111       IF(PART.EQ.3.AND.CODE(1:7).NE.'TELEMAC') THEN
-             DEBUT=API_ITER
-             FIN=MIN(API_ITER,NIDT) !LIMITED BY HYDRO FILE LAST ITERATION
+            DEBUT=API_ITER
+            FIN=MIN(API_ITER,NIDT) !LIMITED BY HYDRO FILE LAST ITERATION
           ELSE
-             DEBUT=1
-             FIN=NIDT
+            DEBUT=1
+            FIN=NIDT
           ENDIF
           DO MT = DEBUT, FIN
 !          DO MT = 1, NIDT
@@ -1153,6 +1151,7 @@
 !
 !  ----     PRINTOUTS TO C-VSP !!! UHM
 !
+            IF(CVSMPPERIOD.EQ.0) CVSMPPERIOD = LEOPR
             CVSM_OUT  = .FALSE.
             IF(CVSMPPERIOD*(LT/CVSMPPERIOD).EQ.LT) CVSM_OUT = .TRUE.
 !
@@ -1270,12 +1269,12 @@
 !         OPERATES ONLY ON THE (1:NPOIN) RANGE OF THE TELEMAC FIELDS
 !         IT IS A HIDDEN DISCRETISATION CHANGE
 !
-          CALL OV( 'X=Y     ',U2D%R, U_TEL%R, U_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ',V2D%R, V_TEL%R, V_TEL%R, 0.D0, NPOIN)
-          CALL OV( 'X=Y     ', HN%R, H_TEL%R, H_TEL%R, 0.D0, NPOIN)
-!         ADDED BY JMH 01/07/2004 (ZF MAY BE MODIFIED BY CALLING PROGRAM)
+          CALL OV('X=Y     ', X=U2D%R, Y=U_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=V2D%R, Y=V_TEL%R, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=HN%R, Y=H_TEL%R, DIM1=NPOIN)
+!         ZF MAY BE MODIFIED BY CALLING PROGRAM
           CALL OS('X=Y     ', X=ZF, Y=ZF_TEL)
-!         ELAY MUST BE UPDATED CONSEQUENTLY (ADDED BY JMH 02/05/2014)
+!         ELAY MUST BE UPDATED CONSEQUENTLY
 !         IF COUPLED WITH TELEMAC3D, NO BOTTOM CHANGE FROM TELEMAC2D
           IF(CODE(1:9).EQ.'TELEMAC3D') THEN
             CALL OS('X=Y-Z   ',X=ELAY,Y=ZF,Z=ZR)
@@ -1293,17 +1292,17 @@
 !         FREE SURFACE
           CALL OS('X=Y+Z   ', X=Z, Y=ZF, Z=HN)
 !
-!         CV: COPY OF TOMAWAC VARIABLES
+!         COPY OF TOMAWAC VARIABLES
 !
           IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !           INCIDENT WAVE DIRECTION
-            CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+            CALL OS( 'X=Y     ', X=THETAW, Y=THETAW_TEL)
 !           Wave period
-            CALL OS( 'X=Y     ', TW, TW_TEL)
+            CALL OS( 'X=Y     ', X=TW, Y=TW_TEL)
 !           SIGNIFICANT HEIGHT
-            CALL OS( 'X=Y     ', HW , HW_TEL)
+            CALL OS( 'X=Y     ', X=HW, Y=HW_TEL)
 !           SIGNIFICANT HEIGHT
-            CALL OS( 'X=Y     ', UW , UW_TEL)
+            CALL OS( 'X=Y     ', X=UW, Y=UW_TEL)
             HW%TYPR='Q'
             TW%TYPR='Q'
             THETAW%TYPR='Q'
@@ -1333,13 +1332,6 @@
      &                  NELEM,NPOIN)
           ENDIF
 !
-!        JMH 17/12/2009
-!
-!        ELSEIF(OPTBAN.EQ.1) THEN
-!
-!          CANCELS Q QU AND QV IF HN.LE.0.D0
-!          CALL MASKAB(HN%R,Q%R,QU%R,QV%R,NPOIN)
-!
         ENDIF
 !
 ! ----   BUILDS THE MASK OF THE POINTS FROM THE MASK OF THE ELEMENTS
@@ -1348,7 +1340,7 @@
         IF(MSK) CALL MASKTO(MASKEL%R,MASKPT,IFAMAS%I,
      &                      MESH%IKLE%I,
      &                      MESH%IFABOR%I,MESH%ELTSEG%I,MESH%NSEG,
-     &                      NELEM,NPOIN,IELMT,MESH)
+     &                      NELEM,IELMT,MESH)
 !
 ! ------------------------------------------------------------------
 !  START OF SUB-ITERATIONS IN UNSTEADY STATE
@@ -1422,20 +1414,20 @@
           CALL BEDLOAD_MAIN
      &        (ACLADM,KSP,KSR,VOLU2D,UNSV2D,
      &         CF,EBOR,FW,HN,LIQBOR,MASK,MASKEL,
-     &         MASKPT,Q,QBOR,U2D,V2D,S,UNLADM,UW,THETAW,
+     &         MASKPT,QBOR,U2D,V2D,S,UNLADM,UW,THETAW,
      &         MU,TOB,TOBW,TW,ZF,DEBUG,HIDFAC,ICF,
-     &         IELMT,ISOUS,KDDL,KDIR,KENT,KINC,KLOG,KNEU,KSORT,
-     &         LOADMETH,LT,NPOIN,NPTFR,NSICLA,
-     &         OPTBAN,LS0,BETA,FD90,FDM,GRAV,HIDI,HMIN,
+     &         IELMT,KDDL,KDIR,KENT,KLOG,KNEU,KSORT,
+     &         NPOIN,NPTFR,NSICLA,
+     &         OPTBAN,BETA,FD90,FDM,GRAV,HIDI,HMIN,
      &         VCE,CSF_SABLE,XMVE,XMVS,XWC,PI,KARMAN,ZERO,
-     &         KARIM_HOLLY_YANG,MSK,SUSP,VF,ENTET,
-     &         CONST_ALAYER,LCONDIS,LGRAFED,MESH,
+     &         KARIM_HOLLY_YANG,MSK,SUSP,VF,
+     &         MESH,
      &         ELAY,LIEBOR,LIMTEC,MASKTR,
      &         IT1,T1,T2,T3,T4,T5,T6,T7,T8,T9,
-     &         T10,T11,T12,T13,UNORM,AC,AT0,DTS,ELAY0,FRACSED_GF,
-     &         AVAIL,BREACH,CALFA_CL,COEFPN,DZF_GF,HIDING,
+     &         T10,T11,T12,T13,UNORM,AC,DTS,
+     &         AVAIL,BREACH,CALFA_CL,COEFPN,HIDING,
      &         QSCL_C,QSCL_S,QS_C,QSCLXC,QSXC,QSCLYC,
-     &         QSYC,SALFA_CL,ZF_C,ZFCL_C,NSOUS,ENTETS,
+     &         QSYC,SALFA_CL,ZF_C,ZFCL_C,ENTETS,
      &         SECCURRENT,SLOPEFF,PHISED,DEVIA,BETA2,BIJK,
      &         SEDCO,HOULE,U3D,V3D,CODE,FLBCLA,MAXADV)
 !
@@ -1454,11 +1446,9 @@
             IF(VSMTYPE.EQ.0) THEN
               CALL LAYER(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
      &                   ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                   AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+     &                   AVAIL,CONST_ALAYER,T2%R,IT1%I)
             ELSE
-              CALL CVSP_MAIN(ZFCL_C,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                       ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                       AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+              CALL CVSP_MAIN(ZFCL_C,ZF,NSICLA,NPOIN)
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
           ELSE
@@ -1477,12 +1467,12 @@
      & VOLU2D,V2DPAR,UNSV2D,AFBOR,BFBOR,ZF,LICBOR,
      & IFAMAS,MASKEL,MASKPT,U2D,V2D,NSICLA,
      & NPOIN,NPTFR,IELMT,OPTDIF,RESOL,LT,NIT,OPTBAN,OPTADV,
-     & OPDTRA,KENT,KSORT,KLOG,KINC,KNEU,KDIR,KDDL,
+     & OPDTRA,KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
      & DEBUG,DTS,CSF_SABLE,ZERO,GRAV,XKX,XKY,
-     & KARMAN,XMVE,XMVS,VCE,HMIN,XWC,VITCD,VITCE,PARTHENIADES,
+     & KARMAN,XMVE,XMVS,VCE,HMIN,XWC,VITCD,PARTHENIADES,
      & BILMA,MSK,CHARR,IMP_INFLOW_C,MESH,ZF_S,CS,
-     & CST,CTILD,CBOR,DISP,IT1,IT2,IT3,IT4,TB,T1,T2,T3,T4,T5,T6,
-     & T7,T8,T9,T10,T11,T12,T14,W1,TE1,CLT,TE2,TE3,S,AM1_S,AM2_S,MBOR,
+     & CST,CTILD,CBOR,DISP,IT1,IT2,IT3,IT4,TB,T1,T2,T3,T4,
+     & T8,T9,T10,T11,T12,T14,TE1,CLT,TE2,TE3,S,AM1_S,AM2_S,MBOR,
      & ELAY,LIMDIF,MASKTR,TETA_SUSP,AC,MASED0,MASINI,MASTEN,MASTOU,
      & ES,ES_SABLE, ES_VASE,AVAIL,ENTETS,PASS_SUSP,
      & ZFCL_S,HPROP,FLUDPT,FLUDP,FLUER,DISP_C,KX,KY,KZ,UCONV,
@@ -1491,7 +1481,7 @@
      & ZREF,SEDCO,VISC_TEL,CODE,DIFT,DM1,UCONV_TEL,VCONV_TEL,
      & ZCONV,SOLSYS,FLBOR_TEL,FLBOR_SIS,FLBORTRA,NUMLIQ%I,NFRLIQ,
      & MIXTE,NCOUCH_TASS,CONC,TOCE_VASE,TOCE_SABLE,
-     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,TASS,DIRFLU,MAXADV)
+     & FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE,DIRFLU,MAXADV)
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_SUSPENSION_MAIN'
 !
 !      UPDATES THE BOTTOM
@@ -1512,11 +1502,9 @@
             IF(VSMTYPE.EQ.0) THEN
               CALL LAYER(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
      &                   ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                   AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+     &                   AVAIL,CONST_ALAYER,T2%R,IT1%I)
             ELSE
-              CALL CVSP_MAIN(ZFCL_S,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                       ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                       AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+              CALL CVSP_MAIN(ZFCL_S,ZF,NSICLA,NPOIN)
             ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
           ELSE
@@ -1566,11 +1554,9 @@
           IF(VSMTYPE.EQ.0) THEN
             CALL LAYER(ZFCL_MS,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
      &                 ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                 AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+     &                 AVAIL,CONST_ALAYER,T2%R,IT1%I)
           ELSE
-            CALL CVSP_MAIN(ZFCL_MS,NLAYER,ZR,ZF,ESTRAT,ELAY,VOLU2D,
-     &                     ACLADM,NSICLA,NPOIN,ELAY0,VOLTOT,ES,
-     &                     AVAIL,CONST_ALAYER,DTS,T2%R,IT1%I)
+            CALL CVSP_MAIN(ZFCL_MS,ZF,NSICLA,NPOIN)
           ENDIF
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_LAYER'
         ELSE
@@ -1594,13 +1580,13 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TASSEMENT'
         IF(ITASS.EQ.1) THEN
-          CALL TASSEMENT(ZF,NPOIN,DTS,ELAY,T3,T2,LT,AVAIL,NSICLA,
+          CALL TASSEMENT(NPOIN,DTS,ELAY,T3,T2,AVAIL,NSICLA,
      &                 ES,XMVS,XKV,TRANS_MASS,CONC_VASE,NCOUCH_TASS,
      &                 MS_SABLE%R,MS_VASE%R)
         ELSEIF(ITASS.EQ.2.OR.ITASS.EQ.3) THEN
 !!!! ONLY FOR ONE CLASS
-          CALL TASSEMENT_2(ZF,NPOIN,DTS,ELAY,T3,T2,LT,XMVS,XMVE,GRAV,
-     &        NOMBLAY,ES,CONC_VASE,MS_VASE%R,XWC(1),
+          CALL TASSEMENT_2(NPOIN,DTS,ELAY,T3,T2,LT,XMVS,XMVE,
+     &        NOMBLAY,ES_VASE,CONC_VASE,MS_VASE%R,XWC(1),
      &        COEF_N,CONC_GEL,CONC_MAX)
 !        ELSEIF(ITASS.EQ.3) THEN
 !!!! ONLY FOR ONE CLASS
@@ -1613,12 +1599,9 @@
 !
 !       UPDATES ZF (ELAY HAS BEEN UPDATED IN TASSEMENT)
 !
-! mak:
         IF(.NOT.STAT_MODE) THEN
-           CALL OS('X=X+Y   ',X=ZF,Y=T3)
+          CALL OS('X=X+Y   ',X=ZF,Y=T3)
         ENDIF
-! end mak
-!        CALL OS('X=X+Y   ',X=ZF,Y=T3)
 !
       ENDIF
 !
@@ -1681,7 +1664,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'ARRET'
           CALL SIS_ARRET(ESOMT,EMAX,HN,VARSOR,NPOIN,MN,
      &                   SIS_FILES(SISRES)%LU,SIS_FILES(SISRES)%FMT,
-     &                   MAXVAR,AT0,RC,HIST,BINRESSIS,TEXTE,
+     &                   MAXVAR,AT0,RC,TEXTE,
      &                   SORLEO,SORIMP,T1,T2)
           IF(DEBUG.GT.0) WRITE(LU,*) 'END_ARRET'
         ENDIF
@@ -1705,11 +1688,11 @@
 ! not valid for cohesif or mixte
           IF(.NOT.MIXTE.AND.(.NOT.SEDCO(1))) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'BILAN_SISYPHE'
-          CALL BILAN_SISYPHE(E,ESOMT,MESH,MSK,MASKEL,T1,T2,S,
-     &                       IELMU_SIS,VCUMU,DTS,NPTFR,ENTETS,
+          CALL BILAN_SISYPHE(E,ESOMT,T1,
+     &                       VCUMU,DTS,NPTFR,ENTETS,
      &                       ZFCL_C,ZFCL_S,ZFCL_MS,
-     &                       QSCLXC,QSCLYC,NSICLA,VOLTOT,DZF_GF,MASS_GF,
-     &                       LGRAFED,NUMLIQ%I,NFRLIQ,FLBCLA,VF,LT,NIT,
+     &                       NSICLA,VOLTOT,
+     &                       NUMLIQ%I,NFRLIQ,FLBCLA,LT,NIT,
      &                       NPOIN,VOLU2D,CSF_SABLE,MASDEP,MASDEPT,
      &                       CHARR,SUSP,SLIDE)
           ENDIF
@@ -1766,11 +1749,9 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SISYPHE_SUBITERATION_END
 #endif
-!< JR @ RWTH
 !
 !------------------------------------------------------------------
 !
@@ -1786,62 +1767,52 @@
           WRITE(LU,*)
           CALL MAXI(XMAX,IMAX,E%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMA=P_DMAX(XMAX)
+            XMA=P_MAX(XMAX)
             IF(XMAX.EQ.XMA) THEN
               IMA=MESH%KNOLG%I(IMAX)
             ELSE
               IMA=0
             ENDIF
-            IMA=P_IMAX(IMA)
+            IMA=P_MAX(IMA)
           ELSE
             IMA=IMAX
             XMA=XMAX
           ENDIF
-          IF(LNG.EQ.1) WRITE(LU,371) XMA,IMA
-          IF(LNG.EQ.2) WRITE(LU,372) XMA,IMA
-371       FORMAT(' EVOLUTION MAXIMUM        : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,372) XMA,IMA
 372       FORMAT(' MAXIMAL EVOLUTION        : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,E%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMI=P_DMIN(XMIN)
+            XMI=P_MIN(XMIN)
             IF(XMIN.EQ.XMI) THEN
               IMI=MESH%KNOLG%I(IMIN)
             ELSE
               IMI=0
             ENDIF
-            IMI=P_IMAX(IMI)
+            IMI=P_MAX(IMI)
           ELSE
             IMI=IMIN
             XMI=XMIN
           ENDIF
-          IF(LNG.EQ.1) WRITE(LU,373) XMI,IMI
-          IF(LNG.EQ.2) WRITE(LU,374) XMI,IMI
-373       FORMAT(' EVOLUTION MINIMUM        : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,374) XMI,IMI
 374       FORMAT(' MINIMAL EVOLUTION        : ',G16.7,' NODE  : ',I6)
 !
           IF(CONST_ALAYER) THEN
             IF(NSICLA.GT.1.AND.XMI.LT.-0.5D0*ELAY0) THEN
-              IF(LNG.EQ.1) WRITE(LU,885)
-              IF(LNG.EQ.2) WRITE(LU,886)
-885           FORMAT(' EROSION SUPERIEURE A EPAISSEUR DE COUCHE !')
+              WRITE(LU,886)
 886           FORMAT(' EROSION GREATER THAN ONE LAYER THICKNESS !')
             ENDIF
             IF(NSICLA.GT.1.AND.XMA.GT.ELAY0) THEN
-              IF(LNG.EQ.1) WRITE(LU,887)
-              IF(LNG.EQ.2) WRITE(LU,888)
-887           FORMAT(' DEPOT SUPERIEUR A EPAISSEUR DE COUCHE !')
+              WRITE(LU,888)
 888           FORMAT(' DEPOSITION MORE THAN ONE LAYER THICKNESS !')
             ENDIF
           ELSE
             DO J=1,NPOIN
               ELAY0 = 3.D0*ACLADM%R(J)
               IF(NSICLA.GT.1.AND.E%R(J).LT.-0.5D0*ELAY0) THEN
-                IF(LNG.EQ.1) WRITE(LU,885)
-                IF(LNG.EQ.2) WRITE(LU,886)
+                WRITE(LU,886)
               ENDIF
               IF(NSICLA.GT.1.AND.E%R(J).GT.ELAY0) THEN
-                IF(LNG.EQ.1) WRITE(LU,887)
-                IF(LNG.EQ.2) WRITE(LU,888)
+                WRITE(LU,888)
               ENDIF
             ENDDO
           ENDIF
@@ -1849,37 +1820,33 @@
         IF(ENTET) THEN
           CALL MAXI(XMAX,IMAX,ESOMT%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMA=P_DMAX(XMAX)
+            XMA=P_MAX(XMAX)
             IF(XMAX.EQ.XMA) THEN
               IMA=MESH%KNOLG%I(IMAX)
             ELSE
               IMA=0
             ENDIF
-            IMA=P_IMAX(IMA)
+            IMA=P_MAX(IMA)
           ELSE
             IMA=IMAX
             XMA=XMAX
           ENDIF
-          IF (LNG.EQ.1) WRITE(LU,881) XMA,IMA
-          IF (LNG.EQ.2) WRITE(LU,882) XMA,IMA
-881       FORMAT(' EVOLUTION MAXIMUM TOTALE : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,882) XMA,IMA
 882       FORMAT(' TOTAL MAXIMAL EVOLUTION  : ',G16.7,' NODE  : ',I6)
           CALL MINI(XMIN,IMIN,ESOMT%R,NPOIN)
           IF(NCSIZE.GT.1) THEN
-            XMI=P_DMIN(XMIN)
+            XMI=P_MIN(XMIN)
             IF(XMIN.EQ.XMI) THEN
               IMI=MESH%KNOLG%I(IMIN)
             ELSE
               IMI=0
             ENDIF
-            IMI=P_IMAX(IMI)
+            IMI=P_MAX(IMI)
           ELSE
             IMI=IMIN
             XMI=XMIN
           ENDIF
-          IF (LNG.EQ.1) WRITE(LU,883) XMI,IMI
-          IF (LNG.EQ.2) WRITE(LU,884) XMI,IMI
-883       FORMAT(' EVOLUTION MINIMUM TOTALE : ',G16.7,' NOEUD : ',I6)
+          WRITE(LU,884) XMI,IMI
 884       FORMAT(' TOTAL MINIMAL EVOLUTION  : ',G16.7,' NODE  : ',I6)
         ENDIF
 !
@@ -1891,13 +1858,21 @@
         IF(UNIT) CALL OS('X=CX    ', X=CS, C= XMVS)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREDES'
-        CALL PREDES(LT,AT0)
+        CALL PREDES(LT,AT0,YAGOUT,CODE)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREDES'
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP'
-        CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
-     &                   NPOIN,SIS_FILES(SISRES)%LU,
-     &                   'STD',AT0,LT,LISPR,LEOPR,
-     &                   SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
+        IF(PRESENT(GRCOMP))THEN
+          CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
+     &                     NPOIN,SIS_FILES(SISRES)%LU,
+     &                     AT0,LT,LISPR,LEOPR,
+     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
+     &                     ILEO=YAGOUT,COMPGRAPH=GRCOMP+1)
+        ELSE
+          CALL BIEF_DESIMP(SIS_FILES(SISRES)%FMT,VARSOR,
+     &                     NPOIN,SIS_FILES(SISRES)%LU,
+     &                     AT0,LT,LISPR,LEOPR,
+     &                     SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE BIEF_DESIMP'
 !
         IF(UNIT) CALL OS('X=CX    ', X=CS,  C= 1.D0/XMVS)
@@ -1905,7 +1880,7 @@
 !       SENDS THE NEW ZF TO TELEMAC-2D OR 3D
 !
         IF(CODE(1:7).EQ.'TELEMAC') THEN
-          CALL OV ('X=Y     ', ZF_TEL%R, ZF%R, ZF%R, 0.D0, NPOIN)
+          CALL OV ('X=Y     ', X=ZF_TEL%R, Y=ZF%R, DIM1=NPOIN)
         ENDIF
 !
 !       THE SUBROUTINE VALIDA FROM THE LIBRARY IS STANDARD
@@ -1914,11 +1889,9 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_LOOPRECORDS_END
 #endif
-!< JR @ RWTH
 !
 !------------------------------------------------------------------
 !
@@ -1937,11 +1910,9 @@
 !
 !------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SISYPHE_TIMESTEP_END
 #endif
-!< JR @ RWTH
 !
 !=======================================================================
 !
@@ -1956,14 +1927,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_END
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

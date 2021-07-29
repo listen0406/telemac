@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE DAMOC
-!                    ****************
+!                   ****************
+                    SUBROUTINE DAMOC
+!                   ****************
 !
      &( ADRESS , DIMENS , NMAX   , DOC    , LLNG   , LLU    ,
      &  MOTINT , MOTREA , MOTLOG , MOTCAR , MOTATT ,
@@ -102,13 +102,13 @@
       INTEGER            INDIC(4,*),TROUVE(4,*)
       LOGICAL            MOTLOG(*),DEFLOG(*),USRLOG(*),UTINDX(4,*),DOC
       CHARACTER(LEN=72)  MOTCLE(4,*)
-      CHARACTER(LEN=144) MOTATT(4,*),DEFATT(*),USRATT(*)
-      CHARACTER(LEN=144) MOTCAR(*),DEFCAR(*),USRCAR(*)
+      CHARACTER(LEN=PATH_LEN) MOTATT(4,*),DEFATT(*),USRATT(*)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(*),DEFCAR(*),USRCAR(*)
       DOUBLE PRECISION   MOTREA(*),DEFREA(*),USRREA(*)
 !
       INTEGER            INTLU,NEXT,PREV,PREVAL,LONGLU
       LOGICAL            LOGLU
-      CHARACTER(LEN=144) CARLU,PARAM2
+      CHARACTER(LEN=PATH_LEN) CARLU,PARAM2
       DOUBLE PRECISION   REALU
 !
 !-----------------------------------------------------------------------
@@ -122,7 +122,7 @@
       CHARACTER(LEN=1)   PTVIRG,QUOTE
       CHARACTER(LEN=9) :: MOTPRO(15),TYPE
       CHARACTER(LEN=72)  MOTIGN(100),LIGNE
-      CHARACTER(LEN=144) NULCAR,TYPE2
+      CHARACTER(LEN=PATH_LEN) NULCAR,TYPE2
       DOUBLE PRECISION   NULREA
 !
 !-----------------------------------------------------------------------
@@ -131,16 +131,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA MOTPRO /
       PARAMETER ( MOTPRO = (/
      &  'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
      &  'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
      &  'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
 !     LENGTH OF THE PROTECTED WORDS
-!      DATA LONPRO /3,4,5,6,6,4,5,8,6,5,7,7,8,9,6/
       PARAMETER ( LONPRO =(/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
-!##< SEB @ HRW
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING
@@ -246,8 +242,8 @@
 !
       IF(LNG.LT.1.OR.LNG.GT.NBLANG) THEN
         WRITE(LU,*) ' '
-        WRITE(LU,*) ' CHOIX DE LA LANGUE = ',LNG,' INVALIDE.'
-        WRITE(LU,*) ' ARRET DE DAMOCLES'
+        WRITE(LU,*) ' CHOICE FOR LANGAGE = ',LNG,' INVALID.'
+        WRITE(LU,*) ' DAMOCLES STOPS'
         WRITE(LU,*) ' '
         CALL PLANTE(1)
         STOP
@@ -296,16 +292,15 @@
         IF (NFIC.EQ.NFICMO.AND.INDX.LE.0) LUIGN = .TRUE.
 !
         CALL DICO(ITYP,NUMERO,ILONG,LIGNE(ICOL:JCOL),
-     &       MOTCLE,NMOT,MOTPRO,LONPRO,TAILLE,UTINDX,LANGUE,
+     &       MOTCLE,MOTPRO,LONPRO,TAILLE,UTINDX,LANGUE,
      &       AIDLNG,MOTIGN,NIGN,LUIGN,TYPIGN,LONIGN,NFICDA,
      &       NBLANG,NMAXR)
 !
         IF(ERREUR) THEN
-                       WRITE(LU,*)
-                       WRITE(LU,*)'************************'
-          IF(LNG.EQ.1) WRITE(LU,*)'* ARRET DE DAMOCLES    *'
-          IF(LNG.EQ.2) WRITE(LU,*)'* DAMOCLES STOPPED     *'
-                       WRITE(LU,*)'************************'
+          WRITE(LU,*)
+          WRITE(LU,*)'************************'
+          WRITE(LU,*)'* DAMOCLES STOPPED     *'
+          WRITE(LU,*)'************************'
           GO TO 900
         ENDIF
 !
@@ -342,15 +337,9 @@
             IVAL = 1
             IF (TROUVE(NTYP,INDX).EQ.2.OR.TROUVE(NTYP,INDX).EQ.8) THEN
               WRITE(LU,*) ' '
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'LE MOT CLE : ',MOTCLE(NTYP,INDX)(1:ILONG)
-                WRITE(LU,*) 'EST CITE AU MOINS 2 FOIS, SEULE LA',
-     &                      ' DERNIERE VALEUR EST CONSERVEE...'
-              ELSEIF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'THE KEY-WORD: ',MOTCLE(NTYP,INDX)(1:ILONG)
-                WRITE(LU,*) 'APPPEARS AT LEAST TWICE , THE LAST',
-     &                      ' VALUE WILL BE KEPT...'
-              ENDIF
+              WRITE(LU,*) 'THE KEY-WORD: ',MOTCLE(NTYP,INDX)(1:ILONG)
+              WRITE(LU,*) 'APPPEARS AT LEAST TWICE , THE LAST',
+     &                    ' VALUE WILL BE KEPT...'
               WRITE(LU,*) ' '
             ENDIF
           ENDIF
@@ -368,11 +357,9 @@
      &                             NFICDA,LEN(DEFCAR(IVAL)))
             ENDIF
 !
-!           JMH CORRECTION 01/03/05
 !           SUBMIT FOR A CHARACTER ARRAY
 !           THERE IS ONLY ONE; WHEREAS IT WAS PREVIOUSLY ASSUMED
 !           THAT THERE WERE AS MANY AS CHARACTER STRINGS ?
-!           DEFATT(IVAL) = MOTATT(NTYP,ADD+IVAL-1)
             DEFATT(IVAL) = MOTATT(NTYP,ADD)
 !
 !           CASE OF THE OPTIONAL EMPTY SUBMIT: REMAINS OPTIONAL
@@ -551,13 +538,13 @@
 ! COMING FROM THE PRECEDING WORD, SORTS IT BEFORE READING THE FOLLOWING
 ! SINCE ALL THE INFORMATION ON THE PRECEDING WORD IS AVAILABLE
 !
-           IF (NBMOT.GT.1 .AND. (.NOT.(VUMOT)) ) THEN
-             IF (INDX.GT.NMAXR(NTYP)) NMAXR(NTYP)=INDX
-             CALL CLASSE(DIMENS,TAILLE,MOTCLE,UTINDX,NMAX,
-     &                   OFFSET,ADRESS,INDIC,LUIGN,
-     &                   MOTINT,MOTREA,MOTLOG,MOTCAR,MOTATT ,
-     &                   DEFCAR,DEFINT,DEFLOG,DEFREA,DEFATT )
-           ENDIF
+            IF (NBMOT.GT.1 .AND. (.NOT.(VUMOT)) ) THEN
+              IF (INDX.GT.NMAXR(NTYP)) NMAXR(NTYP)=INDX
+              CALL CLASSE(DIMENS,TAILLE,MOTCLE,UTINDX,NMAX,
+     &                    OFFSET,ADRESS,INDIC,LUIGN,
+     &                    MOTINT,MOTREA,MOTLOG,MOTCAR,MOTATT ,
+     &                    DEFCAR,DEFINT,DEFLOG,DEFREA,DEFATT )
+            ENDIF
 !
 ! SIGNALS THAT THIS NEW KEYWORD WAS ALREADY ENCOUNTERED IN ANOTHER LANGUAGE
             IF (.NOT.(VUMOT)) VUMOT=.TRUE.
@@ -570,8 +557,8 @@
               PARAM=PARAM2(1:MIN(72,LONGU))
             ELSE
 ! READS THE NAME OF A NON-REQUESTED LANGUAGE (NOT USED)
-                 NULCAR = CARLU(LCAR,ICOL,LIGNE,QUOTE,MOTCLE,TAILLE,
-     &                          MOTIGN,LONIGN,NMAXR,NFICDA,LEN(NULCAR))
+              NULCAR = CARLU(LCAR,ICOL,LIGNE,QUOTE,MOTCLE,TAILLE,
+     &                       MOTIGN,LONIGN,NMAXR,NFICDA,LEN(NULCAR))
             ENDIF
 !
             ICOL = NEXT(ICOL+1,LIGNE)
@@ -601,9 +588,7 @@
               NTYP = 4
             ELSE
 !           ERROR: UNKNOWN TYPE
-              IF(LNG.EQ.1) WRITE (LU,1002) LIGNE
-              IF(LNG.EQ.2) WRITE (LU,1003) LIGNE
-1002          FORMAT(1X,A72,/,1X,'TYPE INCONNU SUR CETTE LIGNE')
+              WRITE (LU,1003) LIGNE
 1003          FORMAT(1X,A72,/,1X,'UNKNOWN TYPE ON THIS LINE')
               CALL PLANTE(1)
               STOP
@@ -623,13 +608,8 @@
             IF (INDX.EQ.-1) THEN
               NIGN = NIGN + 1
               IF (NIGN.GT.100) THEN
-                IF (LNG.EQ.1) THEN
-                  WRITE(LU,*) 'TROP DE MOTS RESERVES POUR EDAMOX',
-     &                        ' (100 AU MAXIMUM)'
-                ELSEIF (LNG.EQ.2) THEN
-                  WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
-     &                        ' (MAX=100)'
-                ENDIF
+                WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
+     &                      ' (MAX=100)'
                 ERREUR = .TRUE.
                 GO TO 900
               ENDIF
@@ -774,23 +754,13 @@
         WRITE(LU,*)' '
         IF(NFIC.EQ.NFICMO) THEN
           WRITE(LU,*)'-------------------------------'
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'- ERREUR DANS LE DICTIONNAIRE -'
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*)'- ERROR IN THE DICTIONARY     -'
-          ENDIF
           WRITE(LU,*)'-------------------------------'
           CALL PLANTE(1)
           STOP
         ELSE
           WRITE(LU,*)'-----------------------------------------'
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'- ERREUR DANS LE FICHIER DES PARAMETRES -'
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*)'- ERROR IN THE STEERING FILE            -'
-          ENDIF
           WRITE(LU,*)'-----------------------------------------'
           RETRY=RETRY+1
         ENDIF
@@ -821,15 +791,9 @@
 !
 1515  CONTINUE
       WRITE(LU,*)'*********************************************'
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'ADRESSE SUPERIEURE A NMAX = ',NMAX
-        WRITE(LU,*)'TROP DE VALEURS DE TYPE : ',NTYP,' DECLAREES.'
-        WRITE(LU,*)'ARRET DE DAMOCLES AU MOT-CLE D''INDEX : ',INDX
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)'ADRESS GREATER THAN NMAX = ',NMAX
-        WRITE(LU,*)'TOO MANY VALUES OF TYPE : ',NTYP,' DECLARED.'
-        WRITE(LU,*)'STOP OF DAMOCLES AT KEY-WORD NUMBER: ',INDX
-      ENDIF
+      WRITE(LU,*)'ADRESS GREATER THAN NMAX = ',NMAX
+      WRITE(LU,*)'TOO MANY VALUES OF TYPE : ',NTYP,' DECLARED.'
+      WRITE(LU,*)'STOP OF DAMOCLES AT KEY-WORD NUMBER: ',INDX
       WRITE(LU,*)'*********************************************'
       CALL PLANTE(1)
       STOP
@@ -867,13 +831,8 @@
 ! CASE OF EMPTY ALLOCATIONS FOR NON ARRAYS
 !
           IF (NVAL.EQ.0.AND.INDIC(4,K).EQ.2) THEN
-            IF (LNG.EQ.1) THEN
-              WRITE(LU,*) 'AFFECTATION VIDE NON ADMISE POUR LE ',
-     &                    'MOT CLE : ', PARAM(1:LONGU)
-            ELSEIF (LNG.EQ.2) THEN
-              WRITE(LU,*) 'EMPTY ALLOCATION NOT ALLOWED FOR ',
-     &                    'THE KEY WORD : ', PARAM(1:LONGU)
-            ENDIF
+            WRITE(LU,*) 'EMPTY ALLOCATION NOT ALLOWED FOR ',
+     &                  'THE KEY WORD : ', PARAM(1:LONGU)
             WRITE(LU,*)
             ARRET = .TRUE.
             GO TO 1300
@@ -929,10 +888,7 @@
             ELSE
               WRITE(LU,*)'----------------------------------------'
               ARRET= .TRUE.
-      IF(LNG.EQ.1) WRITE(LU,1101) MOTCLE(K,INDX)(1:TAILLE(K,INDX))
-      IF(LNG.EQ.2) WRITE(LU,1102) MOTCLE(K,INDX)(1:TAILLE(K,INDX))
- 1101         FORMAT(1X,'ATTENTION, LE MOT-CLE :',1X,A,/,1X,
-     &        'N''A PAS RECU DE VALEUR')
+              WRITE(LU,1102) MOTCLE(K,INDX)(1:TAILLE(K,INDX))
  1102         FORMAT(1X,'BEWARE, THE KEY-WORD:',1X,A,/,1X,
      &        'HAS BEEN GIVEN NO VALUE')
             ENDIF
@@ -949,8 +905,7 @@
 1300  CONTINUE
       IF(ARRET) THEN
         WRITE(LU,*)  ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'INTERRUPTION DU SOUS-PROGRAMME DAMOC'
-        IF(LNG.EQ.2) WRITE(LU,*) 'DAMOC IS STOPPED'
+        WRITE(LU,*) 'DAMOC IS STOPPED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -961,16 +916,9 @@
 !
 1500  ERREUR=.TRUE.
       WRITE(LU,'(/,1X,A72,/)') LIGNE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'A LA LIGNE ',NLIGN,
-     &               ', ORDRE DE DEFINITION OBLIGATOIRE NON RESPECTE'
-        WRITE(LU,*)
-        WRITE(LU,*) 'L''ORDRE ATTENDU EST LE SUIVANT :'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
-        WRITE(LU,*)
-        WRITE(LU,*) 'EXPECTED ORDER IS :'
-      ENDIF
+      WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
+      WRITE(LU,*)
+      WRITE(LU,*) 'EXPECTED ORDER IS :'
       WRITE(LU,*) 'NOM, TYPE, INDEX, (TAILLE), (SUBMIT), (DEFAUT)'
       GOTO 900
 !

@@ -105,8 +105,7 @@
 !
       IF (FONTRI) THEN
         IF (MAILLE.EQ.'TRIGRID') THEN
-          IF (LNG.EQ.1) WRITE (LU,1040)
-          IF (LNG.EQ.2) WRITE (LU,4040)
+          WRITE (LU,4040)
           REWIND (NGEO)
           READ (NGEO,'(//)')
 1         CONTINUE
@@ -118,14 +117,12 @@
             GOTO 1
 9000      CONTINUE
           NP(1) = NPT
-          IF (LNG.EQ.1) WRITE (LU,1050) NPT
-          IF (LNG.EQ.2) WRITE (LU,4050) NPT
+          WRITE (LU,4050) NPT
         ELSEIF (MAILLE.EQ.'FASTTABS') THEN
 !
 ! Ajout PCt - FASTTABS - le 11/07/1996
 !
-          IF (LNG.EQ.1) WRITE (LU,1060)
-          IF (LNG.EQ.2) WRITE (LU,4070)
+          WRITE (LU,4070)
           REWIND (NGEO)
 2         CONTINUE
             READ (NGEO,'(A)',END=9010,ERR=8000) LIGNE
@@ -150,12 +147,7 @@
             BACKSPACE ( UNIT = NFOND(I) )
             NP(I)=NP(I)+1
             NPT  =NPT +1
-            IF (NPT.GT.NBAT.AND.LNG.EQ.1) THEN
-              WRITE(LU,1020) NBAT
-              CALL PLANTE(1)
-              STOP
-            ENDIF
-            IF (NPT.GT.NBAT.AND.LNG.EQ.2) THEN
+            IF (NPT.GT.NBAT) THEN
               WRITE(LU,4020) NBAT
               CALL PLANTE(1)
               STOP
@@ -163,20 +155,15 @@
 !
 ! LECTURE FICHIER SINUSX SIMPLE PRECISION PUIS -> DOUBLE PRECISION
 !
-             READ (NFOND(I),*) XSP,YSP,ZSP
-             XRELV(NPT) = DBLE(XSP)
-             YRELV(NPT) = DBLE(YSP)
-             ZRELV(NPT) = DBLE(ZSP)
+            READ (NFOND(I),*) XSP,YSP,ZSP
+            XRELV(NPT) = DBLE(XSP)
+            YRELV(NPT) = DBLE(YSP)
+            ZRELV(NPT) = DBLE(ZSP)
 !
           ENDIF
           GOTO 30
 40        CONTINUE
-          IF (NP(I).EQ.0.AND.LNG.EQ.1) THEN
-            WRITE(LU,1030) I
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          IF (NP(I).EQ.0.AND.LNG.EQ.2) THEN
+          IF (NP(I).EQ.0) THEN
             WRITE(LU,4030) I
             CALL PLANTE(1)
             STOP
@@ -189,12 +176,7 @@
 !
       RETURN
  8000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4000)
-      IF (LNG.EQ.2) WRITE (LU,4001)
- 4000 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECFON : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER DE MAILLAGE FASTTABS.'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4001)
  4001 FORMAT (//,1X,'****************************'
      &        ,/,1X,'SUBROUTINE LECFON :'
      &        ,/,1X,'ERROR READING FASTTABS FILE.'
@@ -205,12 +187,6 @@
 !-----------------------------------------------------------------------
 !
 1000  FORMAT(A1)
-1020  FORMAT(/,'****************************************************',/,
-     &         'LE NOMBRE DE POINTS DE BATHYMETRIE EST   ',           /,
-     &         'SUPERIEUR A :',                                   1I6,/,
-     &         'MODIFIER LE PARAMETRE SUIVANT DU FICHIER CAS : '     ,/,
-     &         'NOMBRE MAXIMUM DE POINTS DE BATHYMETRIE'             ,/,
-     &         '****************************************************')
 4020  FORMAT(/,'****************************************************',/,
      &         'THE NUMBER OF BATHYMETRY POINTS IS     ',/,
      &         'GREATER THAN :',                                  1I6,/,
@@ -218,34 +194,18 @@
      &         'IN THE STEERING FILE : ',/,
      &         'NUMBER OF BATHYMETRY POINTS '             ,/,
      &         '****************************************************')
-1030  FORMAT(/,'********************************',/,
-     &         'LE FICHIER FOND ',I1,' EST VIDE |',/,
-     &         '********************************',/)
 4030  FORMAT(/,'******************************************',/,
      &         'THE BOTTOM TOPOGRAPHY FILE ',I1,' IS EMPTY|',/,
      &         '******************************************',/)
-1040  FORMAT(/,'**********************************************',/,
-     &         'SOUS-PROGRAMME LECFON',/,
-     &         'LA BATHYMETRIE EST LUE DANS LE FICHIER TRIGRID',/
-     &         '**********************************************',/)
 4040  FORMAT(/,'****************************************',/,
      &         'SUBROUTINE LECFON',/,
      &         'READING BATHYMETRY IN TRIGRID MESH FILE',/
      &         '****************************************',/)
-1050  FORMAT(/,'**********************************************',/,
-     &         'SOUS-PROGRAMME LECFON',/,
-     &         'NOMBRE DE POINTS LUS DANS LE FICHIER TRIGRID : ',
-     &         I5,/
-     &         '**********************************************',/)
 4050  FORMAT(/,'****************************************',/,
      &         'SUBROUTINE LECFON',/,
      &         'NUMBER OF BATHYMETRIC POINTS IN TRIGRID FILE : ',
      &         I5,/
      &         '****************************************',/)
-1060  FORMAT(/,'**********************************************',/,
-     &         'SOUS-PROGRAMME LECFON',/,
-     &         'LA BATHYMETRIE EST LUE DANS LE FICHIER FASTTABS',/
-     &         '**********************************************',/)
 4070  FORMAT(/,'****************************************',/,
      &         'SUBROUTINE LECFON',/,
      &         'NUMBER OF BATHYMETRIC POINTS IN FASTTABS FILE : ',

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MV0403
-!                    *****************
+!                   *****************
+                    SUBROUTINE MV0403
+!                   *****************
 !
      &(OP, X , DA,TYPDIA,
      & XA12,XA13,XA21,XA23,XA31,XA32,XA41,XA42,XA43,
@@ -126,12 +126,10 @@
         ELSEIF(TYPDIA(1:1).EQ.'0') THEN
           CALL OV ('X=C     ', X , Y , Z  , 0.D0 , NPOIN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
-!
 !   CONTRIBUTION OF EXTRADIAGONAL TERMS:
 !
         IF(TYPEXT(1:1).EQ.'Q') THEN
@@ -159,8 +157,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -179,8 +176,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'0') THEN
           CALL OV ('X=C     ', X , Y , Z  , 0.D0 , NPOIN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -212,8 +208,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -241,8 +236,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -255,8 +249,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X+Y   ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -283,8 +276,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -297,8 +289,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X-Y   ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -329,8 +320,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -343,8 +333,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X+CY   ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -362,8 +351,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'0') THEN
           CALL OV ('X=C     ', X , Y , DA , 0.D0 , NPOIN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -392,8 +380,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -427,8 +414,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -443,8 +429,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'0') THEN
           CALL OV ('X=C     ', X , Y , DA , 0.D0 , NPOIN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -471,8 +456,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -485,8 +469,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X+Y   ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -513,8 +496,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -527,8 +509,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X-Y   ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -558,8 +539,7 @@
 !
         ELSEIF(TYPEXT(1:1).NE.'0') THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-          IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+          WRITE(LU,1001) TYPEXT
           CALL PLANTE(0)
           STOP
 !
@@ -572,8 +552,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X+CY  ', X , Y , Z  , C  , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -582,8 +561,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,3000) OP
-        IF (LNG.EQ.2) WRITE(LU,3001) OP
+        WRITE(LU,3001) OP
         CALL PLANTE(0)
         STOP
 !
@@ -595,11 +573,8 @@
 !
       RETURN
 !
-1000  FORMAT(1X,'MV0403 (BIEF) : TERMES EXTRADIAG. TYPE INCONNU: ',A1)
 1001  FORMAT(1X,'MV0403 (BIEF) : EXTRADIAG. TERMS  UNKNOWN TYPE : ',A1)
-2000  FORMAT(1X,'MV0403 (BIEF) : DIAGONALE : TYPE INCONNU: ',A1)
 2001  FORMAT(1X,'MV0403 (BIEF) : DIAGONAL : UNKNOWN TYPE : ',A1)
-3000  FORMAT(1X,'MV0403 (BIEF) : OPERATION INCONNUE : ',A8)
 3001  FORMAT(1X,'MV0403 (BIEF) : UNKNOWN OPERATION : ',A8)
 !
 !-----------------------------------------------------------------------

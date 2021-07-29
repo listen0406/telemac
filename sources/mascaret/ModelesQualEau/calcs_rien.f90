@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -24,7 +24,7 @@ SUBROUTINE CALCS_RIEN( RNU , S , &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION :
@@ -56,7 +56,6 @@ SUBROUTINE CALCS_RIEN( RNU , S , &
 !  RESULTATS------------------------------------------------------------
 ! !  RNUV     ! TR ! D  ! TERMES SOURCES VOLUMIQUES IMPLICITES         !
 ! !  RNUS     ! TR ! D  ! TERME SOURCE SURFACIQUE IMPLICITES           !
-! !  SV       ! TR ! D  ! TERMES SOURCES  EXPLICITES                   !
 ! !           !                                                        !
 ! !___________!____!____!______________________________________________!
 !                               COMMON
@@ -89,7 +88,6 @@ SUBROUTINE CALCS_RIEN( RNU , S , &
    !
    ! VARIABLES LOCALES
    !
-   REAL(DOUBLE), Dimension (Nbsect,nbtra) :: RNUS , SS , SSA , SV
    INTEGER I, K
 
    DO K = 1 , Nbtra

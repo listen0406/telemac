@@ -1,17 +1,17 @@
-!                    *************************
-                     SUBROUTINE INIT_TRANSPORT
-!                    *************************
+!                   *************************
+                    SUBROUTINE INIT_TRANSPORT
+!                   *************************
 !
      &(TROUVE,DEBU,HIDING,NSICLA,NPOIN,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T14,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,
      & CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,COEFPN,SLOPEFF,
      & SUSP,QS_S,QS,QSCL,QSCL_C,QSCL_S,QSCLXS,QSCLYS,
      & UNORM,U2D,V2D,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,HOULE,
      & AVAIL,ACLADM,UNLADM,KSP,KSR,KS,
      & ICF,HIDFAC,XMVS,XMVE,GRAV,VCE,HMIN,KARMAN,
      & ZERO,PI,AC,IMP_INFLOW_C,ZREF,ICQ,CSTAEQ,CSRATIO,
-     & CMAX,CS,CS0,UCONV,VCONV,CORR_CONV,SECCURRENT,BIJK,
-     & IELMT,MESH,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
+     & CMAX,CS,CS0,SECCURRENT,BIJK,
+     & IELMT,FDM,XWC,FD90,SEDCO,VITCE,PARTHENIADES,VITCD,
      & U3D,V3D,CODE)
 !
 !***********************************************************************
@@ -67,7 +67,7 @@
 !+        V6P2
 !+  Include CSRATIO
 !
-!history  PAT (LNHE)
+!history  P TASSI (LNHE)
 !+        18/06/2012
 !+        V6P2
 !+   updated version with HRW's development for Soulsby-van Rijn's concentration
@@ -76,6 +76,13 @@
 !+        10/05/2016
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
+!
+!history  F.CORDIER & P.TASSI (EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  CALCULATION OF SAND FRACTION CONTENT AT EACH NODE
+!+  FOR WILCOCK AND CROWE FORMULA (2003)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -86,7 +93,6 @@
 !| CHARR          |-->| BEDLOAD
 !| CMAX           |---| MAX(PARTHENIADES/SETTLING VELOCITY)
 !| COEFPN         |<->| CORRECTION OF TRANSORT FOR SLOPING BED EFFECT
-!| CORR_CONV      |-->| CORRECTION ON CONVECTION VELOCITY
 !| CS             |<->| CONCENTRATION AT TIME N
 !| CS0            |-->| CONCENTRATION AT TIME 0
 !| CSTAEQ         |<->| EQUILIBRIUM CONCENTRATION
@@ -109,7 +115,6 @@
 !| KS             |-->| BED ROUGHNESS
 !| KSP            |-->| BED SKIN ROUGHNESS
 !| KSR            |-->| RIPPLE BED ROUGHNESS
-!| MESH           |<->| MESH STRUCTURE
 !| MU             |<->| CORRECTION FACTOR FOR BED ROUGHNESS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NSICLA         |-->| NUMBER OF SEDIMENT CLASSES
@@ -148,13 +153,11 @@
 !| TOBW           |-->| WAVE INDUCED SHEAR STRESS
 !| TW             |-->| WAVE PERIOD
 !| U2D            |<->| MEAN FLOW VELOCITY X-DIRECTION
-!| UCONV          |<->| X-COMPONENT ADVECTION FIELD (TELEMAC)
 !| UNLADM         |-->| MEAN DIAMETER OF ACTIVE STRATUM LAYER
 !| UNORM          |<->| NORM OF THE MEAN FLOW VELOCITY
 !| UW             |-->| ORBITAL WAVE VELOCITY
 !| V2D            |<->| MEAN FLOW VELOCITY Y-DIRECTION
 !| VCE            |-->| WATER VISCOSITY
-!| VCONV          |<->| Y-COMPONENT ADVECTION FIELD
 !| VITCD          |-->| CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION
 !| VITCE          |-->| CRITICAL EROSION SHEAR VELOCITY OF THE MUD
 !| XMVE           |-->| FLUID DENSITY
@@ -177,7 +180,7 @@
       INTEGER, INTENT(IN)              :: NSICLA,NPOIN,TROUVE(*),ICQ
       INTEGER, INTENT(IN)              :: ICF,HIDFAC,IELMT,SLOPEFF
       LOGICAL, INTENT(IN)              :: CHARR,DEBU,SUSP,IMP_INFLOW_C
-      LOGICAL, INTENT(IN)              :: CORR_CONV,SECCURRENT,SEDCO(*)
+      LOGICAL, INTENT(IN)              :: SECCURRENT,SEDCO(*)
       LOGICAL, INTENT(IN)              :: HOULE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U2D,V2D,UNORM,HN,CF
       TYPE(BIEF_OBJ),    INTENT(IN)    :: MU,TOB,TOBW,UW,TW,THETAW,FW
@@ -186,13 +189,12 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS_C, QSXC, QSYC
       TYPE(BIEF_OBJ),    INTENT(INOUT) ::  CALFA_CL,SALFA_CL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12,T14
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZREF,CSTAEQ,CSRATIO
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CS,UCONV,VCONV
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: CS
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS_S,QS,QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: COEFPN
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QSCLXS,QSCLYS,QSCL
-      TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH
       DOUBLE PRECISION,  INTENT(IN)    :: XMVS,XMVE,GRAV,VCE
       DOUBLE PRECISION,  INTENT(IN)    :: HMIN,KARMAN,ZERO,PI
       DOUBLE PRECISION,  INTENT(IN)    :: PARTHENIADES,BIJK,XWC(NSICLA)
@@ -207,8 +209,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,J
-      DOUBLE PRECISION AT0,AAA,USTARP,U3DNORM
+      DOUBLE PRECISION AAA,USTARP,U3DNORM
       LOGICAL NEED_CS
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      DOUBLE PRECISION SANFRA(NPOIN)
+      INTEGER K
 !
 !======================================================================!
 !======================================================================!
@@ -223,6 +229,18 @@
 !     RK in case of coupling with T3D, the direction should
 !     come from the bottom velocity
 !
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSICLA
+            IF (FDM(I).LT.2D-3) THEN
+              SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+!
       IF(CODE(1:9).EQ.'TELEMAC3D') THEN
         DO I=1,NPOIN
           U3DNORM=SQRT(U3D%R(I)*U3D%R(I)+V3D%R(I)*V3D%R(I))
@@ -235,10 +253,10 @@
           ENDIF
         ENDDO
       ELSE
-        CALL OS('X=Y/Z   ',CALFA_CL%ADR(1)%P, U2D, UNORM,
-     &           0.D0, 2, 1.D0, 1.D-12)
-        CALL OS('X=Y/Z   ',SALFA_CL%ADR(1)%P, V2D, UNORM,
-     &           0.D0, 2, 0.D0, 1.D-12)
+        CALL OS('X=Y/Z   ',X=CALFA_CL%ADR(1)%P, Y=U2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=1.D0, ZERO=1.D-12)
+        CALL OS('X=Y/Z   ',X=SALFA_CL%ADR(1)%P, Y=V2D, Z=UNORM,
+     &           C=0.D0, IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
       IF(NSICLA.GT.1) THEN
         DO I=2,NSICLA
@@ -265,7 +283,7 @@
 !
           IF(SEDCO(I)) THEN
 !           IF COHESIVE: NO BEDLOAD TRANSPORT
-            CALL OS('X=0     ', QSCL_C%ADR(I)%P)
+            CALL OS('X=0     ', X=QSCL_C%ADR(I)%P)
           ELSE
 !           IF NON COHESIVE
             CALL BEDLOAD_FORMULA
@@ -277,7 +295,9 @@
      &        T11,T12,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
      &        IELMT,SECCURRENT,SLOPEFF,
      &        COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
-     &        BIJK,HOULE)
+! FC
+     &        BIJK,HOULE,SANFRA)
+! ENDFC
 !
           ENDIF
 !         SUM ON ALL CLASSES
@@ -310,8 +330,6 @@
           CALL OS('X=CY    ', X=ZREF, Y=KS,C=0.5D0)
         ENDIF
 !
-!       CORRECTION JMH 15/01/2013: 21 CHANGED INTO 22
-!
 !       FOR RANK OF CS IN TROUVE SEE POINT_SISYPHE, NOMVAR_SISYPHE
 !       22+I+(NOMBLAY+1)*NSICLA IS THE ADDRESS OF CONCENTRATIONS
 !
@@ -324,7 +342,7 @@
 !
         IF(.NOT.DEBU.OR.NEED_CS) THEN
 !
-          CALL CONDIM_SUSP(CS,CS0,NSICLA,MESH%X%R,MESH%Y%R,AT0,NPOIN)
+          CALL CONDIM_SUSP(CS,CS0,NSICLA)
 !
 !         END MODIFICATIONS (CV)
 !         OPTION: IMPOSED INFLOW CONCENTRATIONS ...
@@ -347,25 +365,25 @@
 !
                 IF(ICQ.EQ.1) THEN
                   CALL SUSPENSION_FREDSOE( FDM(I) ,T8,NPOIN,
-     &                GRAV, XMVE, XMVS, ZERO, AC(I),  CSTAEQ )
+     &                GRAV, XMVE, XMVS, AC(I),  CSTAEQ )
                 ELSEIF(ICQ.EQ.2) THEN
-                  CALL SUSPENSION_BIJKER(T8,HN,NPOIN,CHARR,QS_C,ZREF,
-     &                                   ZERO,HMIN,CSTAEQ,XMVE)
+                  CALL SUSPENSION_BIJKER(T8,NPOIN,CHARR,QS_C,ZREF,
+     &                                   ZERO,CSTAEQ,XMVE)
                 ELSEIF(ICQ.EQ.3) THEN
                   CALL SUSPENSION_VANRIJN(FDM(I),T8,NPOIN,
      &               GRAV,XMVE,XMVS,VCE,ZERO,AC(I), CSTAEQ,ZREF)
                 ELSEIF(ICQ.EQ.4) THEN
                   CSRATIO%R=1D0
-                  CALL SUSPENSION_SANDFLOW(FDM(I),FD90(I),T8,NPOIN,
-     &                                     GRAV,XMVE,XMVS,ZERO,AC(I),
-     &                                     CSTAEQ,ZREF,HN,U2D,V2D,
+                  CALL SUSPENSION_SANDFLOW(FDM(I),FD90(I),NPOIN,
+     &                                     GRAV,XMVE,XMVS,ZERO,
+     &                                     CSTAEQ,HN,U2D,V2D,
      &                                     CSRATIO)
                 ENDIF
 !               ROUSE CONCENTRATION PROFILE IS ASSUMED BASED ON TOTAL FRICTION
 !               VELOCITY
 !
                 CALL SUSPENSION_ROUSE(T9,HN,NPOIN,
-     &                             KARMAN,HMIN,ZERO,XWC(I),ZREF,T12)
+     &                             KARMAN,ZERO,XWC(I),ZREF,T12)
 !
                 DO J=1,NPOIN
                   CSTAEQ%R(J)=CSTAEQ%R(J)*AVAIL(J,1,I)
@@ -452,14 +470,8 @@
 !     COMPUTES THE TRANSPORT FOR EACH CLASS (IF NOT RESTART OR IF
 !                                              DATA NOT FOUND)
       DO I=1, NSICLA
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'QSCL REINITIALISE DANS INIT_TRANSPORT'
-          WRITE(LU,*) 'POUR LA CLASSE ',I
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'QSCL REINITIALISED IN INIT_TRANSPORT'
-          WRITE(LU,*) 'FOR CLASS ',I
-        ENDIF
+        WRITE(LU,*) 'QSCL REINITIALISED IN INIT_TRANSPORT'
+        WRITE(LU,*) 'FOR CLASS ',I
         IF(CHARR.AND.SUSP) THEN
           CALL OS('X=Y+Z   ', X=QSCL%ADR(I)%P,
      &            Y=QSCL_S%ADR(I)%P, Z=QSCL_C%ADR(I)%P)
@@ -472,12 +484,7 @@
 !
 !     COMPUTES TOTAL TRANSPORT QS
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'QS REINITIALISE DANS INIT_TRANSPORT'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'QS REINITIALISED IN INIT_TRANSPORT'
-      ENDIF
+      WRITE(LU,*) 'QS REINITIALISED IN INIT_TRANSPORT'
       IF(CHARR.AND.SUSP) THEN
         CALL OS('X=Y+Z   ',X=QS,Y=QS_C,Z=QS_S)
       ELSEIF(CHARR) THEN

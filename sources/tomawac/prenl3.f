@@ -2,12 +2,6 @@
                         SUBROUTINE PRENL3
 !                       *****************
 !
-     &( NF    , NT    , RAISF , TAILF , FREQ  , TB_SCA, LBUF  , DIMBUF,
-     &  F_POIN, F_COEF, T_POIN, F_PROJ, IQ_OM1, NQ_TE1, NQ_OM2, NF1   ,
-     &  NT1   , K_IF1 , K_IF2 , K_IF3 , TB_V14, TB_V24, TB_V34, K_1P  ,
-     &  K_1M  , K_1P2P, K_1P3M, K_1P2M, K_1P3P, K_1M2P, K_1M3M, K_1M2M,
-     &  K_1M3P, TB_TPM, TB_TMP, TB_FAC, SEUIL1, SEUIL2, ELIM  , NCONF ,
-     &  NCONFM, IDCONF)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   24/06/2011
@@ -90,50 +84,12 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : PI,DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PRENL3 => PRENL3
       IMPLICIT NONE
 !
-!.....VARIABLES IN ARGUMENT
-      INTEGER, INTENT(IN)   ::NF    , NT
-      DOUBLE PRECISION, INTENT(IN)   :: RAISF , TAILF , FREQ(NF)
-!.....Variables for the spectro-angular interpolation of the spectrum
-      INTEGER, INTENT(IN)   ::LBUF  , DIMBUF
-      INTEGER, INTENT(INOUT)::F_POIN(DIMBUF), T_POIN(DIMBUF)
-      DOUBLE PRECISION, INTENT(INOUT):: F_COEF(DIMBUF), F_PROJ(DIMBUF)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_SCA(DIMBUF)
-!.....Variables related to the Gaussian quadratures
-      INTEGER, INTENT(IN)   ::IQ_OM1 , NQ_TE1, NQ_OM2
-!
-!.....Variables related to freq. F1 et direc. THETA1
-! TF : INOUT FOR DIMENSION IS NOT LOGICAL BUT NF1 CHANGES IN F1F1F1
-      INTEGER, INTENT(INOUT)   :: NF1
-      INTEGER, INTENT(IN)   :: NT1
-      INTEGER, INTENT(INOUT)::K_IF1(NF1), K_1P(NT1,NF1), K_1M(NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_V14(NF1)
-!.....Variables related to freq. F2 et F3 et direc. THETA2 et THETA3
-      INTEGER, INTENT(INOUT)::K_IF2 (NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_IF3 (NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1P2P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1P3M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1P2M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1P3P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1M2P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1M3M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1M2M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(INOUT)::K_1M3P(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_V24(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_V34(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_TPM(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_TMP(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(INOUT):: TB_FAC(NQ_OM2,NT1,NF1)
-!.....Variables related to the configuration selection
-      DOUBLE PRECISION, INTENT(IN)   :: SEUIL1, SEUIL2
-      DOUBLE PRECISION, INTENT(INOUT):: ELIM
-      INTEGER, INTENT(IN)   ::NCONFM
-      INTEGER, INTENT(INOUT)::NCONF , IDCONF(NCONFM,3)
 !
 !
 !.....LOCAL VARIABLES
@@ -159,11 +115,13 @@
 !.....Variables related to the configuration selection
       DOUBLE PRECISION  TEST1 , TEST2
       DOUBLE PRECISION, ALLOCATABLE :: MAXCLA(:)
+      INTEGER NT 
 !
 !.....External functions (USE INTERFACE)
 !      DOUBLE PRECISION  COUPLE
 !      EXTERNAL          COUPLE
 !
+      NT=NDIRE
       DTETAR=DEUPI/DBLE(NT)
 !
 !=======================================================================
@@ -379,11 +337,9 @@
               XK3M = RK3*(C_D0AP*C_GA3P+S_D0AP*S_GA3P)
               YK3M = RK3*(S_D0AP*C_GA3P-C_D0AP*S_GA3P)
               TB_TPM(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  )
               TB_TMP(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  )
 !
 !.........Computes the multiplicative coefficient for QNL4
               DENO=2.D0*SQRT( (0.5D0*(1.D0+EPSI_A/2.D0)-W2)
@@ -468,11 +424,9 @@
               XK3M = RK3*(C_D0AP*C_GA3P+S_D0AP*S_GA3P)
               YK3M = RK3*(S_D0AP*C_GA3P-C_D0AP*S_GA3P)
               TB_TPM(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2P  , YK2P  , XK3M  , YK3M  )
               TB_TMP(IQ_OM2,JT1,JF1)=COUPLE
-     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  ,
-     &  GRAVIT, PI    )
+     &( XK0   , YK0   , XK1   , YK1   , XK2M  , YK2M  , XK3P  , YK3P  )
 !
 !.........Computes the multiplicative coefficient for QNL4
               DENO=2.D0*SQRT( (0.5D0*(1.D0+EPSI_A/2.D0)-W2)

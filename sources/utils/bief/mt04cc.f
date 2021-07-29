@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT04CC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT04CC
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 , A15 , A16 ,
      &        A22 , A23 , A24 , A25 , A26 ,
@@ -1306,17 +1306,11 @@
 !
       ELSE
         IF(IELMU.EQ.IELMV) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) IELMU
-        IF (LNG.EQ.2) WRITE(LU,101) IELMU
-100     FORMAT(1X,'MT04CC (BIEF) :',/,
-     &         1X,'DISCRETISATION DE U ET V : ',1I6,' NON PREVUE')
+        WRITE(LU,101) IELMU
 101     FORMAT(1X,'MT04CC (BIEF) :',/,
      &         1X,'DISCRETIZATION OF U AND V : ',1I6,' NOT AVAILABLE')
         ELSE
-        IF (LNG.EQ.1) WRITE(LU,200) IELMU,IELMV
-        IF (LNG.EQ.2) WRITE(LU,201) IELMU,IELMV
-200     FORMAT(1X,'MT04CC (BIEF) :',/,
-     &         1X,'U ET V DE DISCRETISATIONS DIFFERENTES :',1I6,3X,1I6)
+        WRITE(LU,201) IELMU,IELMV
 201     FORMAT(1X,'MT04CC (BIEF) :',/,
      &         1X,'U AND V OF A DIFFERENT DISCRETISATION:',1I6,3X,1I6)
         ENDIF

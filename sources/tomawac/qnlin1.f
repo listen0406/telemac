@@ -1,10 +1,9 @@
-!                    *****************
-                     SUBROUTINE QNLIN1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QNLIN1
+!                   *****************
 !
-     &( TSTOT , TSDER , IANGNL, COEFNL, NF    , NPLAN , F1    , RAISF ,
-     &  TAILF , PROINF, NPOIN2, F     , DEPTH , XKMOY , TAUX1 , TAUX2 ,
-     &  TAUX3 , TAUX4 , TAUX5 , DFINI )
+     &( TSTOT , TSDER , IANGNL, NF    , NDIRE , NPOIN2, F     ,
+     &  XKMOY , TAUX1 , TAUX2 , TAUX3 , TAUX4 , TAUX5 , DFINI )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   24/06/2011
@@ -69,11 +68,10 @@
 !| F1             |-->| FIRST DISCRETIZED FREQUENCY
 !| IANGNL         |-->| ANGULAR INDICES TABLE
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| RAISF          |-->| FREQUENTIAL RATIO
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !| TAUX1          |<->| WORK TABLE
 !| TAUX2          |<->| WORK TABLE
 !| TAUX3          |<->| WORK TABLE
@@ -85,23 +83,21 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN1 => QNLIN1
+      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, COEFNL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NPLAN,NF
-      INTEGER, INTENT(IN)             :: IANGNL(NPLAN,8)
-      DOUBLE PRECISION, INTENT(IN)    :: F1,RAISF,TAILF
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF),COEFNL(16)
+      INTEGER, INTENT(IN)             :: NPOIN2,NDIRE,NF
+      INTEGER, INTENT(IN)             :: IANGNL(NDIRE,8)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),TAUX2(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX3(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX4(NPOIN2),TAUX5(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: DFINI(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -177,11 +173,11 @@
 !       LIMITS THE INDICES TO NF AND TAKES INTO ACCOUNT ANALYTICALLY
 !       THE SPECTRUM TAIL (DECREASE IN -TAILF).
 !
-        CALL CQUEUE( NF , RAISF , TAILF , JFP1 , JBP1 , COEFP1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JFP0 , JBP0 , COEFP0 )
-        CALL CQUEUE( NF , RAISF , TAILF , JF   , JB   , COEFJF )
-        CALL CQUEUE( NF , RAISF , TAILF , JFM1 , JBM1 , COEFM1 )
-        CALL CQUEUE( NF , RAISF , TAILF , JFM0 , JBM0 , COEFM0 )
+        CALL CQUEUE( JFP1 , JBP1 , COEFP1 )
+        CALL CQUEUE( JFP0 , JBP0 , COEFP0 )
+        CALL CQUEUE( JF   , JB   , COEFJF )
+        CALL CQUEUE( JFM1 , JBM1 , COEFM1 )
+        CALL CQUEUE( JFM0 , JBM0 , COEFM0 )
 !
 !       INTERPOLATION COEFFICIENTS FOR THE MODIFIED SPECTRUM
 !
@@ -216,7 +212,7 @@
 !
 !         THIRD LOOP ON THE DIRECTIONS
 !
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
 !
             JPP0 = IANGNL(JP,KAUX+1)
             JPP1 = IANGNL(JP,KAUX+2)
@@ -253,25 +249,25 @@
                 IF (JBP0.EQ.JFP0) THEN
 !
                   DO IP=1,NPOIN2
-                   TSTOT(IP,JPP0,JFP0)=TSTOT(IP,JPP0,JFP0)+TAUX2(IP)*C1
-                   TSTOT(IP,JPP1,JFP0)=TSTOT(IP,JPP1,JFP0)+TAUX2(IP)*C2
-                   TSDER(IP,JPP0,JFP0)=TSDER(IP,JPP0,JFP0)
-     &                                +TAUX5(IP)*C1SQ
-                   TSDER(IP,JPP1,JFP0)=TSDER(IP,JPP1,JFP0)
-     &                                +TAUX5(IP)*C2SQ
+                    TSTOT(IP,JPP0,JFP0)=TSTOT(IP,JPP0,JFP0)+TAUX2(IP)*C1
+                    TSTOT(IP,JPP1,JFP0)=TSTOT(IP,JPP1,JFP0)+TAUX2(IP)*C2
+                    TSDER(IP,JPP0,JFP0)=TSDER(IP,JPP0,JFP0)
+     &                                 +TAUX5(IP)*C1SQ
+                    TSDER(IP,JPP1,JFP0)=TSDER(IP,JPP1,JFP0)
+     &                                 +TAUX5(IP)*C2SQ
                   ENDDO ! IP
 !
                   IF (JBP1.EQ.JFP1) THEN
 !
                     DO IP=1,NPOIN2
-                     TSTOT(IP,JPP0,JFP1)=TSTOT(IP,JPP0,JFP1)
-     &                                  +TAUX2(IP)*C3
-                     TSTOT(IP,JPP1,JFP1)=TSTOT(IP,JPP1,JFP1)
-     &                                  +TAUX2(IP)*C4
-                     TSDER(IP,JPP0,JFP1)=TSDER(IP,JPP0,JFP1)
-     &                                  +TAUX5(IP)*C3SQ
-                     TSDER(IP,JPP1,JFP1)=TSDER(IP,JPP1,JFP1)
-     &                                  +TAUX5(IP)*C4SQ
+                      TSTOT(IP,JPP0,JFP1)=TSTOT(IP,JPP0,JFP1)
+     &                                   +TAUX2(IP)*C3
+                      TSTOT(IP,JPP1,JFP1)=TSTOT(IP,JPP1,JFP1)
+     &                                   +TAUX2(IP)*C4
+                      TSDER(IP,JPP0,JFP1)=TSDER(IP,JPP0,JFP1)
+     &                                   +TAUX5(IP)*C3SQ
+                      TSDER(IP,JPP1,JFP1)=TSDER(IP,JPP1,JFP1)
+     &                                   +TAUX5(IP)*C4SQ
                     ENDDO ! IP
 !
                   ENDIF

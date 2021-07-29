@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE PERALE
-!                    *****************
+!                   *****************
+                    SUBROUTINE PERALE
+!                   *****************
 !
-     &(PALE,GAMMA,PERPIC,NPALE,TRA01,NPOIN,PRIVE,NPRIV,PMIN,PMAX)
+     &(PALE,GAMMA,PERPIC,NPALE,PMIN,PMAX)
 !
 !***********************************************************************
 ! ARTEMIS   V6P3                                  21/08/2010
@@ -37,14 +37,10 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GAMMA          |-->| COEFFICIENT IN THE SPECTRUM FORMULA
 !| NPALE          |-->| NUMBER OF DISCRETISATION PERIOD
-!| NPOIN          |-->| NUMBER OF POINTS
-!| NPRIV          |<->| NUMBER OF PRIVATE TABLES
 !| PALE           |<--| PERIODS FOR SPECTRUM DISCRETISATION
 !| PERPIC         |-->| PEAK PERIOD FOR SPECTRUM
 !| PMAX           |-->| MAXIMUM FREQUENCY FOR SPECTRUM
 !| PMIN           |-->| MINIMUM FREQUENCY FOR SPECTRUM
-!| PRIVE          |<->| USER PRIVATE TABLE
-!| TRA01          |<->| WORK STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, ONLY: SPE
@@ -54,14 +50,20 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPALE,NPOIN,NPRIV,NPAS,I,K
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
-      DOUBLE PRECISION PALE(NPALE),TRA01(NPOIN)
-      DOUBLE PRECISION PERPIC,GAMMA ,SUMB  ,SUMICI   ,DF    ,VAR
-      DOUBLE PRECISION PMIN  ,PMAX  ,FMIN  ,FMAX
+      INTEGER, INTENT(IN) :: NPALE
+      DOUBLE PRECISION, INTENT(INOUT) :: PALE(NPALE)
+      DOUBLE PRECISION, INTENT(IN) :: PERPIC,GAMMA
+      DOUBLE PRECISION, INTENT(IN) :: PMIN  ,PMAX
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER NPAS,I,K
+!
+      DOUBLE PRECISION SUMB  ,SUMICI   ,DF    ,VAR
+      DOUBLE PRECISION FMIN  ,FMAX
       DOUBLE PRECISION B     ,B1    ,B2
-!
-      TYPE(BIEF_OBJ) :: PRIVE
 !
       INTRINSIC LOG,FLOAT
 !

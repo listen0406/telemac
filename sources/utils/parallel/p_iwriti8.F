@@ -1,11 +1,11 @@
-!                    ********************
-                     SUBROUTINE P_IWRITI8
-!                    ********************
+!                   ********************
+                    SUBROUTINE P_IWRITI8
+!                   ********************
 !
      &(BUFFER,NVAL,DEST,ITAG,IREQ)
 !
 !***********************************************************************
-! PARALLEL   V7P0                                   21/08/2010
+! PARALLEL   V8P0
 !***********************************************************************
 !
 !brief    EXCHANGES VALUES BETWEEN PROCESSORS.
@@ -20,21 +20,19 @@
 !| BUFFER         |-->| BUFFER / PUFFERFELD
 !| DEST           |-->| DESTINATION DES DONNEES
 !|                |   | TID OF THE DEST.  / KNOTEN-ID DES EMPFAENGERS
-!| IREQ           |-->| NUMERO DE REQUEST POUR MPI_ISEND
+!| IREQ           |<->| NUMERO DE REQUEST POUR MPI_ISEND
 !| ITAG           |-->| MESSAGE TAG
 !| NVAL           |-->| NUMBER OF VALUES TO BE TRANSMITTED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NVAL,DEST,ITAG,IREQ
+      INTEGER, INTENT(IN) :: NVAL,DEST,ITAG
+      INTEGER, INTENT(INOUT) :: IREQ
       INTEGER(KIND=K8), INTENT(IN) :: BUFFER(NVAL)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -49,14 +47,12 @@
      &               COMM,IREQ,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_IWRITI8: ERREUR IN MPI_ISEND'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_IWRITI8: ERROR IN MPI_ISEND'
+        WRITE(LU,*) 'P_IWRITI8: ERROR IN MPI_ISEND'
         WRITE(LU,*) 'MPI ERROR ',IER
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_IWRITI8 VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_IWRITI8 IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_IWRITI8 IN ITS VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

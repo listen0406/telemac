@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE INIT_CONSTANT
-!                    ************************
+!                   ************************
+                    SUBROUTINE INIT_CONSTANT
+!                   ************************
 !
      &(KARIM_HOLLY_YANG,KARMAN,PI)
 !
@@ -62,10 +62,7 @@
 ! PI
 ! --
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PI  = ACOS (-1.D0)
-!< SEB @ HRW
 !
 !======================================================================!
 !

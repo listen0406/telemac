@@ -38,7 +38,7 @@
 \definecolor{PantonePurple}{RGB}{137,79,191}
 \definecolor{PantoneGreen}{RGB}{0,153,124}
 \definecolor{PantonePink}{RGB}{214,2,112}
-
+\definecolor{Corail}{RGB}{231,62,1}
 %\colorlet{ColorBase1}{EdfBlue}
 
 % Please refer to http://www.colorhexa.com
@@ -48,9 +48,14 @@
 \definecolor{LightOceanGreen}{RGB}{90, 225, 146}
 \definecolor{BostonUniversityRed}{RGB}{204, 0, 0}
 \definecolor{LightGreen}{RGB}{87, 151, 47}
+\definecolor{LimeGreen}{RGB}{44, 85, 66}
 \definecolor{ZinnwalditeBrown}{RGB}{44, 22, 8}
-\definecolor{Peridot}{RGB}{233, 214, 0}
+\definecolor{Salmon}{RGB}{250, 128, 114}
 \definecolor{T3D}{RGB}{165, 57, 76}
+\definecolor{White}{RGB}{180, 180, 255}
+\definecolor{LightPastelPurple}{RGB}{69,61,85}
+%\definecolor{Orchid}{RGB}{85,44,84}
+%\definecolor{Wine}{RGB}{45,18,22}
 
 %----------------------------------------------------------------------------------------
 %	DEFINE CLASS OPTIONS
@@ -59,13 +64,18 @@
 \DeclareOption{Telemac2D}{\colorlet{ColorBase1}{EdfBlue}}
 \DeclareOption{Telemac3D}{\colorlet{ColorBase1}{T3D}}
 \DeclareOption{Sisyphe}{\colorlet{ColorBase1}{Sand}}
+\DeclareOption{Gaia}{\colorlet{ColorBase1}{Sand}}
+\DeclareOption{Nestor}{\colorlet{ColorBase1}{Sand}}
 \DeclareOption{Tomawac}{\colorlet{ColorBase1}{OceanWaveBlue}}
 \DeclareOption{Artemis}{\colorlet{ColorBase1}{LightOceanGreen}}
 \DeclareOption{Postel3D}{\colorlet{ColorBase1}{BostonUniversityRed}}
 \DeclareOption{Stbtel}{\colorlet{ColorBase1}{LightGreen}}
+\DeclareOption{Khione}{\colorlet{ColorBase1}{White}}
 \DeclareOption{Waqtel}{\colorlet{ColorBase1}{ZinnwalditeBrown}}
-\DeclareOption{Misc}{\colorlet{ColorBase1}{Peridot}}
-
+\DeclareOption{Misc}{\colorlet{ColorBase1}{Salmon}}
+\DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
+\DeclareOption{Coupling}{\colorlet{ColorBase1}{LimeGreen}}
+\DeclareOption{Mascaret}{\colorlet{ColorBase1}{LightPastelPurple}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
@@ -91,7 +101,7 @@
 	\usepackage[T1]{fontenc}
 	\newcommand{\og}{\guillemotleft}
 	\newcommand{\fg}{\guillemotright\xspace}
-	
+
 }
 
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{book}}
@@ -101,6 +111,9 @@
 %	DEFINE CODE NAMES
 %----------------------------------------------------------------------------------------
 
+\newcommand{\telmaversion}{trunk}
+
+\newcommand{\telma}{{\scshape Telemac-Mascaret}\xspace}
 \newcommand{\telemacsystem}{{\scshape Telemac-Mascaret system}\xspace}
 \newcommand{\telemac}[1]{{\scshape Telemac-#1}\xspace}
 \newcommand{\sisyphe}{{\scshape Sisyphe}\xspace}
@@ -113,11 +126,37 @@
 \newcommand{\postel}{{\scshape Postel-3D}\xspace}
 \newcommand{\Special}{{\scshape Special}\xspace}
 \newcommand{\mascaret}{{\scshape Mascaret}\xspace}
+\newcommand{\casier}{{\scshape Casier}\xspace}
+\newcommand{\SARAP}{{\scshape SARAP}\xspace}
+\newcommand{\REZO}{{\scshape REZO}\xspace}
+\newcommand{\courlis}{{\scshape Courlis}\xspace}
 \newcommand{\waqtel}{{\scshape Waqtel}\xspace}
+\newcommand{\khione}{{\scshape Khione}\xspace}
 \newcommand{\tel}{{\scshape Telemac}\xspace}
 \newcommand{\estel}{{\scshape Estel-3D}\xspace}
 \newcommand{\damocles}{{\scshape Damocles}\xspace}
+\newcommand{\TelApy}{{\scshape TelApy}\xspace}
+\newcommand{\Coupling}{{\scshape Telemac2D-Mascaret Coupling}\xspace}
 \newcommand{\salome}{{\scshape Salome}\xspace}
+\newcommand{\gaia}{{\scshape Gaia}\xspace}
+\newcommand{\nestor}{{\scshape Nestor}\xspace}
+
+\newcommand{\fortran}{Fortran\xspace}
+\newcommand{\python}{Python\xspace}
+\newcommand{\doxygen}{Doxygen\xspace}
+\newcommand{\bequ}{\begin{equation}}
+\newcommand{\eequ}{\end{equation}}
+\newcommand{\barr}{\begin{array}}
+\newcommand{\earr}{\end{array}}
+\newcommand{\dsp}{\displaystyle}
+\newcommand{\demi}{\frac{1}{2}}
+%\newcommand{\demi}{1/2}
+\newcommand{\dt}{\Delta t}
+\def\supen{\mbox{\sl $\geq$ \kern-2em \vspace*{1cm}{\Large $\bigcirc$} }}
+\def\supe{\mbox{\sl {\raise -0.5ex \hbox{\huge $\bigcirc$ }} \hspace*{-2.5em}{$\geq$} }}
+\def\RR{\mbox{{\sl {\rm I}\kern-.18em{\rm R}}}}
+\def\CC{{ \hbox{C\kern -.45em {\raise .4ex \hbox{{\sl $\scriptstyle |$}}}
+        \kern-.55em {\raise .4ex \hbox{{\sl $\scriptstyle |$}}} }}}
 
 %----------------------------------------------------------------------------------------
 %	VARIOUS REQUIRED PACKAGES
@@ -149,7 +188,7 @@
 
 \RequirePackage{eso-pic} % Required for specifying an image background in the title page
 
-\RequirePackage{amsmath,amsfonts,amssymb,amsthm,bm} % For math equations, theorems, symbols, etc
+\RequirePackage{amsmath,amsfonts,amssymb,amsthm,bm,amsbsy} % For math equations, theorems, symbols, etc
 
 % Figures
 \RequirePackage{float}
@@ -158,6 +197,8 @@
 \RequirePackage{caption}
 \RequirePackage{import}
 
+% sout package
+\RequirePackage[normalem]{ulem}
 
 % Tables
 \RequirePackage{booktabs,multirow}
@@ -188,6 +229,12 @@
 % For Bibliography
 \usepackage{bibentry} %full citation
 \nobibliography* %tells bibentry to (re)use the bibliographic data from the standard BibTeX setup
+
+% For todo lists
+\usepackage{enumitem,amssymb}
+\newlist{todolist}{enumerate}{2}
+\setlist[todolist]{label={\arabic* $\square$}}
+\usepackage{adjustbox}
 
 %----------------------------------------------------------------------------------------
 %	MATHEMATICAL SHORTCUT
@@ -338,6 +385,7 @@
 	\end{tikzpicture}
 	\end{titlepage}%
 }
+
 \makeatother
 
 
@@ -346,35 +394,6 @@
 %----------------------------------------------------------------------------------------
 
 \newcommand{\TelemacCopyright}{%
-\vspace*{2cm}
-\begin{center}
-\section*{AVERTISSEMENT / CAUTION}
-\end{center}
-
-\bigskip
-
-L'acc\`{e}s \`{a} ce document, ainsi que son utilisation, sont strictement limit\'{e}s aux personnes express\'{e}ment habilit\'{e}es par EDF.
-
-EDF ne pourra \^{e}tre tenu responsable, au titre d'une action en responsabilit\'{e} contractuelle, en responsabilit\'{e} d\'{e}lictuelle ou de tout autre action, de tout dommage direct ou indirect, ou de quelque nature qu'il soit, ou de tout pr\'{e}judice, notamment, de nature financier ou commercial, r\'{e}sultant de l'utilisation d'une quelconque information contenue dans ce document.
-
-Les donn\'{e}es et informations contenues dans ce document sont fournies "en l'\'{e}tat" sans aucune garantie expresse ou tacite de quelque nature que ce soit.
-
-Toute modification, reproduction, extraction d'\'{e}l\'{e}ments, r\'{e}utilisation de tout ou partie de ce document sans autorisation pr\'{e}alable \'{e}crite d'EDF ainsi que toute diffusion externe \`{a} EDF du pr\'{e}sent document ou des informations qu'il contient est strictement interdite sous peine de sanctions.
-
-\bigskip
-
-\begin{center}
-\--\--\--\--\--\--\--
-\end{center}
-
-The access to this document and its use are strictly limited to the persons expressly authorized to do so by EDF.
-
-EDF shall not be deemed liable as a consequence of any action, for any direct or indirect damage, including, among others, commercial or financial loss arising from the use of any information contained in this document.
-
-This document and the information contained therein are provided "as are" without any warranty of any kind, either expressed or implied.
-
-Any total or partial modification, reproduction, new use, distribution or extraction of elements of this document or its content, without the express and prior written consent of EDF is strictly forbidden. Failure to comply to the above provisions will expose to sanctions.
-\clearpage
 }
 
 %----------------------------------------------------------------------------------------
@@ -709,12 +728,12 @@ Any total or partial modification, reproduction, new use, distribution or extrac
 %lengths
 \newlength{\BlockBoxWidth}
 \setlength{\BlockBoxWidth}{\textwidth}
-\addtolength{\BlockBoxWidth}{-40pt}
+\addtolength{\BlockBoxWidth}{-20pt}
 
 
 \newlength{\BlockTextWidth}
 \setlength{\BlockTextWidth}{\BlockBoxWidth}
-\addtolength{\BlockTextWidth}{-40pt}
+\addtolength{\BlockTextWidth}{-20pt}
 
 % text command
 \newcommand{\BlockTitle}{}

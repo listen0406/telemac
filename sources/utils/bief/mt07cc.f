@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT07CC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT07CC
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 , A15 , A16 ,
      &        A22 , A23 , A24 , A25 , A26 ,
@@ -146,11 +146,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) SF%ELM,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) SF%ELM,SF%NAME
-100     FORMAT(1X,'MT07CC (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &         1X,'NOM REEL : ',A6)
+        WRITE(LU,101) SF%ELM,SF%NAME
 101     FORMAT(1X,'MT07CC (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6)

@@ -1,8 +1,8 @@
-!                    *********************************
-                     SUBROUTINE SUSPENSION_EROSION_COH
-!                    *********************************
+!                   *********************************
+                    SUBROUTINE SUSPENSION_EROSION_COH
+!                   *********************************
 !
-     &(TAUP,NPOIN,XMVS,PARTHENIADES,ZERO,
+     &(TAUP,NPOIN,XMVS,PARTHENIADES,
      & FLUER,TOCE_VASE,NOMBLAY,DT,MS_VASE)
 !
 !***********************************************************************
@@ -46,7 +46,6 @@
 !| TAUP           |-->| SKIN FRICTION
 !| TOCE_VASE      |-->| CRITICAL BED SHEAR STRESS OF THE MUDPER LAYER
 !| XMVS           |-->| DENSITY OF SOLID
-!| ZERO           |-->| ZERO
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_SISYPHE, EX_SUSPENSION_EROSION_COH=>
@@ -62,7 +61,7 @@
       INTEGER,          INTENT(IN)    :: NOMBLAY
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: XMVS
-      DOUBLE PRECISION, INTENT(IN)    :: ZERO,PARTHENIADES
+      DOUBLE PRECISION, INTENT(IN)    :: PARTHENIADES
       DOUBLE PRECISION,  INTENT(INOUT) :: MS_VASE(NPOIN,NOMBLAY)
       DOUBLE PRECISION, INTENT(IN)     :: TOCE_VASE(NOMBLAY), DT
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: FLUER
@@ -91,8 +90,8 @@
         DO I = 1, NPOIN
 
           IF(TAUP%R(I).GT.TOCE_VASE(1)) THEN
-!            AUX = MAX(((USTARP/VITCE)**2 - 1.D0),0.D0)
-             AUX=((TAUP%R(I)/MAX(TOCE_VASE(1),1.D-08))-1.D0)
+!           AUX = MAX(((USTARP/VITCE)**2 - 1.D0),0.D0)
+            AUX=((TAUP%R(I)/MAX(TOCE_VASE(1),1.D-08))-1.D0)
           ELSE
             AUX = 0.D0
           ENDIF
@@ -135,14 +134,6 @@
             ENDIF
           ENDDO
 !
-!          IF(LNG.EQ.1) THEN
-!            WRITE(LU,*) 'ATTENTION TOUTES LES COUCHES SONT VIDES'
-!          ENDIF
-!          IF(LNG.EQ.2) THEN
-!            WRITE(LU,*) 'BEWARE, ALL LAYERS EMPTY'
-!          ENDIF
-!          CALL PLANTE(1)
-!          STOP
 10        CONTINUE
 !
 

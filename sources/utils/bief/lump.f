@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE LUMP
-!                    ***************
+!                   ***************
+                    SUBROUTINE LUMP
+!                   ***************
 !
      &(DIAG,A,MESH,XMUL)
 !
@@ -57,9 +57,7 @@
 !-----------------------------------------------------------------------
 !
       IF(A%ELMLIN.NE.A%ELMCOL) THEN
-        IF (LNG.EQ.1) WRITE(LU,50)
-        IF (LNG.EQ.2) WRITE(LU,51)
-50      FORMAT(1X,'LUMP (BIEF) : A N''EST PAS UNE MATRICE CARREE')
+        WRITE(LU,51)
 51      FORMAT(1X,'LUMP (BIEF) : A IS NOT A SQUARE MATRIX')
         CALL PLANTE(1)
         STOP

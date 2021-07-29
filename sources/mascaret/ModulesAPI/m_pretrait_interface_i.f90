@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_PRETRAIT_INTERFACE_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
 interface
@@ -30,6 +30,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   VersionCode, Noyau                                       , &
   FichierModele, FichierMotCle                             , &
   OptionCasier                                             , &
+  OptionCourlis, FichierMotCleCourlis, FichierDicoCourlis  , &
   OndeSubm                                                 , &
   CalculValidation, TypeValidation                         , &
   Regime, ModeleLit                                        , &
@@ -40,6 +41,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   PerteElargissementTrans, Boussinesq, NoConvection ,CQMV  , &
   ProfAbs, HEPS                                            , &
   DT, TempsInitial, CritereArret, NbPasTemps, TempsMaximum , &
+  Section_controle,Cote_max_controle                       , &
   PasTempsVariable, CourantObj                             , &
   FichierGeom, FormatGeom, Profil, PresenceZoneStockage    , &
   X, IDT, XDT                                              , &
@@ -134,7 +136,7 @@ use M_LEC_APPORT_PLUIE_I    ! interface du sous-programme Lec_Apport_Pluie
 
 use M_CONSTANTES_CASIER_C   ! constantes de calcul propres a CASIER
 !use M_MESSAGE_CASIER_C      ! messages d erreur propres a CASIER
-use Fox_dom                 ! parser XML Fortran
+use M_XCAS_S
 
 !.. Implicit Declarations ..
   implicit none
@@ -146,6 +148,9 @@ use Fox_dom                 ! parser XML Fortran
   type(FICHIER_T), intent(inout) :: FichierModele
   type(FICHIER_T), intent(inout) :: FichierMotCle
   logical        , intent(  out) :: OptionCasier
+  logical        , intent(  out) :: OptionCourlis
+  type(FICHIER_T), intent(  out) :: FichierMotCleCourlis
+  Type(FICHIER_T), intent(  out) :: FichierDicoCourlis
   logical        , intent(  out) :: OndeSubm
   logical        , intent(  out) :: CalculValidation
   logical        , intent(  out) :: PerteChargeConfluent
@@ -178,6 +183,8 @@ use Fox_dom                 ! parser XML Fortran
   integer     , intent(  out) :: CritereArret
   integer     , intent(  out) :: NbPasTemps
   real(DOUBLE), intent(  out) :: TempsMaximum
+  integer     , intent(  out) :: Section_controle
+  real(DOUBLE), intent(  out) :: Cote_max_controle
   logical     , intent(  out) :: PasTempsVariable
   real(DOUBLE), intent(  out) :: CourantObj
 

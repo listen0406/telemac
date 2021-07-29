@@ -22,12 +22,12 @@ LIQUID BOUNDARIES FILE   = t2d_pildepon.lqd
 FORTRAN FILE             = 'user_fortran'
 RESULTS FILE             = r2d_pildepon_cin.slf
 FORMATTED RESULTS FILE   = force.txt
+FORMATTED RESULTS FILE 1 = massb_A.txt
 /
 /-------------------------------------------------------------------/
 /   GENERAL CONFIGURATION
 /-------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : RIVIERE AVEC DEUX PILES DE PONT$'
-COMPUTATION CONTINUED   = NO
 NUMBER OF TIME STEPS    = 12000
 GRAPHIC PRINTOUT PERIOD = 1
 LISTING PRINTOUT PERIOD = 5000
@@ -40,15 +40,14 @@ LAW OF BOTTOM FRICTION = 3
 FRICTION COEFFICIENT   = 40.
 TURBULENCE MODEL       = 1
 VELOCITY DIFFUSIVITY   = 0.021
-INITIAL CONDITIONS     = 'COTE NULLE'
+INITIAL CONDITIONS     = 'ZERO ELEVATION'
 /--------------------------------------------------------------------/
 /   NUMERICAL OPTIONS
 /--------------------------------------------------------------------/
-EQUATIONS              = 'SAINT-VENANT VF'
-FINITE VOLUME SCHEME   = 2
+EQUATIONS              = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME   = 1
+FINITE VOLUME SCHEME SPACE ORDER = 2
 VARIABLE TIME-STEP     = YES
 DURATION               = 1200.
 TIME STEP              = 0.1
 DESIRED COURANT NUMBER = 0.8
-/----------------------------------------------------------------------/
-&FIN

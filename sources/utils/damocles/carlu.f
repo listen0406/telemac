@@ -1,6 +1,6 @@
-!                    *********************************
-                     CHARACTER(LEN=144) FUNCTION CARLU
-!                    *********************************
+!                   *********************************
+                    CHARACTER(LEN=PATH_LEN) FUNCTION CARLU
+!                   *********************************
 !
      &( LCAR   , ICOL  , LIGNE  , EXTREM , MOTCLE , SIZE , MOTIGN ,
      &  LONIGN , NMAXR , NFICDA , LGVAR  )
@@ -87,7 +87,7 @@
       CHARACTER(LEN=1)   QUOTE,TABUL
       CHARACTER(LEN=9)   :: MOTPRO(15)
       CHARACTER(LEN=72)  LIGNE2
-      CHARACTER(LEN=144) LIGNED
+      CHARACTER(LEN=PATH_LEN) LIGNED
 !
 !-----------------------------------------------------------------------
 !
@@ -95,20 +95,14 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA MOTPRO/
       PARAMETER ( MOTPRO = (/
      &  'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
      &  'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
      &  'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
-!##< SEB @ HRW
 !
 !     LENGTH OF PROTECTED WORDS
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA LONPRO /3,4,5,6,6,4,5,8,6,5,7,7,8,9,6/
       PARAMETER ( LONPRO = (/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
-!##< SEB @ HRW
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING
@@ -206,15 +200,11 @@
             ELSE
               LIGNED = LIGNE2(1:ICOL2)
             ENDIF
-            IF(LGLU.GT.0) WRITE(LU,'(1X,A)') LIGNED(1:MIN(LGLU,144))
+            IF(LGLU.GT.0) WRITE(LU,'(1X,A)')
+     &               LIGNED(1:MIN(LGLU,PATH_LEN))
             WRITE(LU,*) ' '
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,'(1X,A6,I4,1X,A27)') 'LIGNE: ',NLIGN,
-     &                'ERREUR : CHAINE TROP LONGUE'
-            ELSEIF (LNG.EQ.2) THEN
-              WRITE(LU,'(1X,A5,I4,1X,A23)') 'LINE: ',NLIGN,
-     &                'ERROR : STRING TOO LONG'
-            ENDIF
+            WRITE(LU,'(1X,A5,I4,1X,A23)') 'LINE: ',NLIGN,
+     &              'ERROR : STRING TOO LONG'
             ICOL = ICOL -1
             GO TO 1000
           ELSE
@@ -253,15 +243,8 @@
             IF (NLIGN2.NE.NLIGN.AND.(.NOT.(LUFIC)))
      &             WRITE(LU,'(1X,A)') LIGNE2(1:LONGLI)
             IF (LGLU.GT.0) WRITE(LU,'(1X,A)') LIGNED(1:LGLU)
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,'(1X,A6,I4,A45,A)') 'LIGNE: ',NLIGN,
-     &        ' ERREUR : CARACTERE INTERDIT DANS UNE CHAINE ',
-     &        'SANS APOSTROPHES'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-                WRITE(LU,'(1X,A5,I4,A)') 'LINE: ',NLIGN,
+              WRITE(LU,'(1X,A5,I4,A)') 'LINE: ',NLIGN,
      &       ' ERROR: UNEXPECTED CHARACTER IN A STRING WITHOUT QUOTES'
-            ENDIF
             ERREUR = .TRUE.
             GO TO 1000
           ENDIF
@@ -365,16 +348,9 @@
  910      CONTINUE
           WRITE(LU,'(1X,A)') LIGNED(1:MAX(1,MIN(LGLU,LGVAR)))
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,'(1X,A6,I4,A)') 'LIGNE: ',NLIGN,
-     &      ' ERREUR : COTE MANQUANTE EN FIN DE CHAINE DE CARACTERES'
-            WRITE(LU,*)'OU CHAINE TROP LONGUE ... '
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,'(1X,A5,I4,A)') 'LINE: ',NLIGN,
-     &      ' ERROR: QUOTE MISSING AT THE END OF THE STRING'
-            WRITE(LU,*)'OR STRING TOO LONG ... '
-          ENDIF
+          WRITE(LU,'(1X,A5,I4,A)') 'LINE: ',NLIGN,
+     &    ' ERROR: QUOTE MISSING AT THE END OF THE STRING'
+          WRITE(LU,*)'OR STRING TOO LONG ... '
           ERREUR = .TRUE.
           ICOL = LONGLI
           GO TO 1000
@@ -424,9 +400,7 @@
       RETURN
 !
 998   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,999) NFIC,NLIGN+1
-      IF(LNG.EQ.2) WRITE(LU,1999) NFIC,NLIGN+1
-999   FORMAT(1X,'UNITE LOGIQUE ',1I2,'   ERREUR LIGNE ',1I6)
+      WRITE(LU,1999) NFIC,NLIGN+1
 1999  FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR LINE ',1I6)
       RETOUR = .TRUE.
       RETURN

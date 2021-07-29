@@ -1,9 +1,9 @@
-!                    **************************
-                     SUBROUTINE COMP_NH_COM_SEG
-!                    **************************
+!                   **************************
+                    SUBROUTINE COMP_NH_COM_SEG
+!                   **************************
 !
-     &(ELTSEG,NELEM,NH_COM_SEG,DIM1NHCOM,NB_NEIGHB_SEG,NB_NEIGHB_PT_SEG,
-     & GLOSEG,DIMGLO,KNOLG,NPOIN)
+     &(ELTSEG,DIM1ELTSEG,NH_COM_SEG,DIM1NHCOM,NB_NEIGHB_SEG,
+     & NB_NEIGHB_PT_SEG,GLOSEG,DIMGLO,KNOLG,NPOIN)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -18,11 +18,6 @@
 !+                GLOBAL NUMBER OF THE FIRST AND SECOND POINT OF
 !+                EVERY SEGMENT, SO THAT THE PROCESSORS SHARE THE
 !+                INFORMATION ON THE SAME SEGMENTS.
-!
-!history  J-M HERVOUET (LNHE)
-!+
-!+        V5P9
-!+
 !
 !history  C. DENIS
 !+        22/07/2009
@@ -41,7 +36,14 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET
+!+        09/09/2017
+!+        V7P3
+!+   Local NELEM renamed DIM1ELTSEG, it is not always equal to NELEM,
+!+   it is in fact NELMAX.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| DIM1ELTSEG     |-->| FIRST DIMENSION OF ELTSEG
 !| DIM1NHCOM      |-->| FIRST DIMENSION OF NH_COM_SEG
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| ELTSEG         |-->| GIVES THE SEGMENT NUMBER OF EDGES OF ELEMENTS
@@ -50,7 +52,6 @@
 !| KNOLG          |-->| GLOBAL NUMBERS (WHOLE MESH) FUNCTION OF
 !|                |   | LOCAL NUMBERS OF POINTS
 !| NB_NEIGHB_SEG  |-->| NUMBER OF NEIGHBOUR PROCESSOR (FOR SEGMENTS)
-!| NELEM          |-->| NUMBER OF ELEMENTS
 !| NH_COM_SEG     |-->| ADDRESSES OF INTERFACE SEGMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -60,10 +61,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: NELEM,DIM1NHCOM,NB_NEIGHB_SEG,DIMGLO
-      INTEGER, INTENT(IN)    :: NPOIN
+      INTEGER, INTENT(IN)    :: DIM1ELTSEG,DIM1NHCOM,NB_NEIGHB_SEG
+      INTEGER, INTENT(IN)    :: DIMGLO,NPOIN
       INTEGER, INTENT(INOUT) :: NH_COM_SEG(DIM1NHCOM,NB_NEIGHB_SEG)
-      INTEGER, INTENT(IN)    :: ELTSEG(NELEM,3),GLOSEG(DIMGLO,2)
+      INTEGER, INTENT(IN)    :: ELTSEG(DIM1ELTSEG,3),GLOSEG(DIMGLO,2)
       INTEGER, INTENT(IN)    :: NB_NEIGHB_PT_SEG(NB_NEIGHB_SEG)
       INTEGER, INTENT(IN)    :: KNOLG(NPOIN)
 !
@@ -120,3 +121,4 @@
 !
       RETURN
       END
+

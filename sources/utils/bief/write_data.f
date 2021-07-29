@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE WRITE_DATA
-!                    *********************
+!                   *********************
+                    SUBROUTINE WRITE_DATA
+!                   *********************
 !
      &(FFORMAT,FILERES,NVARS,TIME,TIMESTEP,OUTVAR,NOMVAR,BVARSOR,N,MESH)
 !
@@ -112,16 +112,9 @@
             CALL CHECK_CALL(IERR,'WRITE_DATASET:ADD_DATA')
             FIRST_VAR = .FALSE.
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'WRITE_DATA : VARIABLE NO : ',I
-              WRITE(LU,*) '        PAS OU MAL ALLOUEE'
-              WRITE(LU,*) '        OU POINTEUR NON ASSOCIE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'WRITE_DATA: VARIABLE NO: ',I
-              WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
-              WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
-            ENDIF
+            WRITE(LU,*) 'WRITE_DATA: VARIABLE NO: ',I
+            WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
+            WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
           ENDIF
         ENDIF
       ENDDO

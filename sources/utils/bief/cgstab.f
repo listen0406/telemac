@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CGSTAB
-!                    *****************
+!                   *****************
+                    SUBROUTINE CGSTAB
+!                   *****************
 !
      &(X, A,B , MESH, P,Q,R,S,T,V, CFG,INFOGR,AUX)
 !
@@ -89,11 +89,7 @@
 !
       LOGICAL RELAT,CROUT
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: RMIN
-!      DATA RMIN/1.D-15/
       DOUBLE PRECISION, PARAMETER :: RMIN = 1.D-15
-!##< SEB @ HRW
 !
       INTRINSIC SQRT
 !
@@ -149,7 +145,7 @@
         ENDIF
         CALL DOWNUP(R, AUX , B , 'D' , MESH)
       ELSE
-        CALL OS( 'X=Y     ' , R , B , B , C )
+        CALL OS('X=Y     ', X=R, Y=B)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -165,10 +161,10 @@
         CALL DOWNUP(V, AUX , V , 'D' , MESH)
       ENDIF
 !
-      CALL OS( 'X=X-Y   ' , R , V , V , C )
-      CALL OS( 'X=Y     ' , P , R , R , C )
-      CALL OS( 'X=0     ' , X=V )
-      CALL OS( 'X=0     ' , X=Q )
+      CALL OS('X=X-Y   ', X=R, Y=V)
+      CALL OS('X=Y     ', X=P, Y=R)
+      CALL OS('X=0     ', X=V )
+      CALL OS('X=0     ', X=Q )
 !
       ALFA  = 1.D0
       BETA  = 1.D0
@@ -186,8 +182,8 @@
       OMEG  = OMEG2/ALFA
       BETA  = BETA1
 !
-      CALL OS( 'X=Y+CZ  ' , Q , R    , Q ,  OMEG )
-      CALL OS( 'X=X+CY  ' , Q , V    , V , -OMEG2)
+      CALL OS('X=Y+CZ  ', X=Q, Y=R, Z=Q, C= OMEG )
+      CALL OS('X=X+CY  ', X=Q, Y=V, Z=V, C=-OMEG2)
 !
       CALL MATRBL( 'X=AY    ',V,A,Q,C,  MESH)
 !
@@ -203,7 +199,7 @@
       OMEG1 = P_DOTS(P,V,MESH)
       OMEG1 = BETA1/OMEG1
 !
-      CALL OS( 'X=Y+CZ  ' , S , R    , V , -OMEG1)
+      CALL OS('X=Y+CZ  ', X=S, Y=R, Z=V, C=-OMEG1)
 !
       CALL MATRBL( 'X=AY    ',T,A,S,C,  MESH)
 !
@@ -220,10 +216,10 @@
       ALFA1 = P_DOTS(T,T,MESH)
       ALFA  = ALFA/ALFA1
 !
-      CALL OS( 'X=X+CY  ' , X , Q , Q ,  OMEG1)
-      CALL OS( 'X=X+CY  ' , X , S , S ,  ALFA )
+      CALL OS('X=X+CY  ', X=X, Y=Q, C=OMEG1)
+      CALL OS('X=X+CY  ', X=X, Y=S, C=ALFA )
 !
-      CALL OS( 'X=Y+CZ  ' , R , S , T , -ALFA )
+      CALL OS('X=Y+CZ  ', X=R, Y=S, Z=T, C=-ALFA )
 !
       RMRM   = P_DOTS(R,R,MESH)
 !
@@ -238,11 +234,9 @@
 !     IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF(RELAT) THEN
-          IF (LNG.EQ.1) WRITE(LU,102) M,TESTL
-          IF (LNG.EQ.2) WRITE(LU,104) M,TESTL
+          WRITE(LU,104) M,TESTL
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,202) M,TESTL
-          IF (LNG.EQ.2) WRITE(LU,204) M,TESTL
+          WRITE(LU,204) M,TESTL
         ENDIF
 !     ENDIF
       GO TO 1000
@@ -254,11 +248,9 @@
       IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF(RELAT) THEN
-          IF (LNG.EQ.1) WRITE(LU,101) M,TESTL
-          IF (LNG.EQ.2) WRITE(LU,103) M,TESTL
+          WRITE(LU,103) M,TESTL
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,201) M,TESTL
-          IF (LNG.EQ.2) WRITE(LU,203) M,TESTL
+          WRITE(LU,203) M,TESTL
         ENDIF
       ENDIF
 !
@@ -268,20 +260,12 @@
 !
 !   FORMATS
 !
-101   FORMAT(1X,'CGSTAB (BIEF) : ',1I8,' ITERATIONS',
-     &          ' PRECISION RELATIVE: ',G16.7)
 103   FORMAT(1X,'CGSTAB (BIEF) : ',1I8,' ITERATIONS',
      &          ' RELATIVE PRECISION: ',G16.7)
-201   FORMAT(1X,'CGSTAB (BIEF) : ',1I8,' ITERATIONS',
-     &          ' PRECISION ABSOLUE: ',G16.7)
 203   FORMAT(1X,'CGSTAB (BIEF) : ',1I8,' ITERATIONS',
      &          ' ABSOLUTE PRECISION: ',G16.7)
-102   FORMAT(1X,'CGSTAB (BIEF) : MAX D''ITERATIONS ATTEINT ',1I8,
-     &          ' PRECISION RELATIVE: ',G16.7)
 104   FORMAT(1X,'CGSTAB (BIEF) : EXCEEDING MAXIMUM ITERATIONS ',1I8,
      &          ' RELATIVE PRECISION: ',G16.7)
-202   FORMAT(1X,'CGSTAB (BIEF) : MAX D''ITERATIONS ATTEINT ',1I8,
-     &          ' PRECISION ABSOLUE: ',G16.7)
 204   FORMAT(1X,'CGSTAB (BIEF) : EXCEEDING MAXIMUM ITERATIONS',1I8,
      &          ' ABSOLUTE PRECISION:',G16.7)
 !

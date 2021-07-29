@@ -1,9 +1,9 @@
-!                    ************************************
-                     SUBROUTINE BYPASS_CRUSHED_POINTS_SEG
-!                    ************************************
+!                   ************************************
+                    SUBROUTINE BYPASS_CRUSHED_POINTS_SEG
+!                   ************************************
 !
-     &(VOLU,SVOLU,VOLUN,SVOLUN,FLUX,TRA01,MESH2,MESH3,
-     & NPOIN3,SCHCF,NPOIN2,GLOSEG,DIMGLO,NSEG,NPLAN)
+     &(SVOLU,SVOLUN,FLUX,TRA01,MESH3,
+     & SCHCF,NPOIN2,GLOSEG,DIMGLO,NSEG,NPLAN)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -47,18 +47,14 @@
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| FLUX           |<->| FLUXES TO BE CHANGED
 !| GLOSEG         |-->| 3D LIST OF SEGMENTS POINTS
-!| MESH2          |<->| 2D MESH
 !| MESH3          |<->| 3D MESH
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS IN 2D
 !| SCHCF          |-->| ADVECTION SCHEME
 !| SVOLU          |-->| BIEF_OBJ STRUCTURE, WITH SVOLU%R=VOLU
 !| SVOLUN         |-->| BIEF_OBJ STRUCTURE, WITH SVOLUN%R=VOLUN
 !| TRA01          |<->| WORK BIEF_OBJ STRUCTURE
-!| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| VOLUN          |-->| VOLUME AROUND POINTS AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -69,15 +65,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: SCHCF,NPOIN3,NPOIN2
+      INTEGER, INTENT(IN)             :: SCHCF,NPOIN2
       INTEGER, INTENT(IN)             :: NSEG,NPLAN,DIMGLO
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
-!
       TYPE(BIEF_OBJ), INTENT(IN)      :: SVOLU,SVOLUN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TRA01
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2,MESH3
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(*)
 !
@@ -88,11 +82,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: EPS_VOLUME
-!      DATA EPS_VOLUME /1.D-14/
       DOUBLE PRECISION, PARAMETER :: EPS_VOLUME = 1.D-14
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

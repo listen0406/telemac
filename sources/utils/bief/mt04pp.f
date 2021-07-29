@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MT04PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT04PP
+!                   *****************
 !
-     &( T,XM,XMUL,SU,SV,SW,U,V,W,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
+     &( T,XM,XMUL,SU,SV,SW,U,V,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,FORMUL)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -74,7 +74,6 @@
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
 !| U              |-->| FUNCTION USED IN THE FORMULA
 !| V              |-->| FUNCTION USED IN THE FORMULA
-!| W              |-->| FUNCTION USED IN THE FORMULA
 !| X              |-->| ABSCISSAE OF POINTS, PER ELEMENT
 !| Y              |-->| ORDINATES OF POINTS, PER ELEMENT
 !| Z              |-->| ELEVATIONS OF POINTS, STILL PER POINTS !!!
@@ -96,7 +95,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*)
+      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*)
 !
 !     STRUCTURES OF      U, V, W
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW
@@ -119,26 +118,20 @@
 !**********************************************************************
 !
       IF(SU%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM
-1000    FORMAT(1X,'MT04PP (BIEF) : TYPE DE U NON PREVU : ',I6)
+        WRITE(LU,1001) SU%ELM
 1001    FORMAT(1X,'MT04PP (BIEF) : TYPE OF U NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SV%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) SV%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SV%ELM
-2000    FORMAT(1X,'MT04PP (BIEF) : TYPE DE V NON PREVU : ',I6)
+        WRITE(LU,2001) SV%ELM
 2001    FORMAT(1X,'MT04PP (BIEF) : TYPE OF V NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
 !     HERE WSCONV WHICH IS IN FACT DEFINED PER LAYER
       IF(SW%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,3000) SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,3001) SW%ELM
-3000    FORMAT(1X,'MT04PP (BIEF) : TYPE DE W NON PREVU : ',I6)
+        WRITE(LU,3001) SW%ELM
 3001    FORMAT(1X,'MT04PP (BIEF) : TYPE OF W NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -274,9 +267,7 @@
       ENDDO
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,4000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,4001) FORMUL
-4000    FORMAT(1X,'MT04PP (BIEF) : FORMULE NON PREVUE : ',A16)
+        WRITE(LU,4001) FORMUL
 4001    FORMAT(1X,'MT04PP (BIEF) : UNEXPECTED FORMULA: ',A16)
         CALL PLANTE(1)
         STOP

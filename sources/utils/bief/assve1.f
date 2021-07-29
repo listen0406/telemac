@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ASSVE1
-!                    *****************
+!                   *****************
+                    SUBROUTINE ASSVE1
+!                   *****************
 !
      &(X, IKLE,W, NELEM,NELMAX,LV,MSK,MASKEL)
 !
@@ -48,7 +48,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(*)
       INTEGER         , INTENT(IN)    :: NELEM,NELMAX,LV
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX)
-      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX),MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: W(NELMAX),MASKEL(*)
       LOGICAL         , INTENT(IN)    :: MSK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

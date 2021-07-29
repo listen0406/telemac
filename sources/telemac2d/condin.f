@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE CONDIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONDIN
+!                   *****************
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P3                                   21/08/2010
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    INITIALISES THE PHYSICAL PARAMETERS H, U, V ETC.
@@ -38,6 +38,16 @@
 !+        V7P1
 !+   Change in the number of arguments when calling CONDI_TPXO
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        01/08/2017
+!+        V7P3
+!+   Change in the number of arguments when calling CONDI_TPXO
+!
+!history  B.GLANDER (BAW)
+!+        06/12/2017
+!+        V7P2
+!+   initialise ZRL variableReferenz Level for Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -69,6 +79,8 @@
 !
       CALL OS('X=0     ',X=U)
       CALL OS('X=0     ',X=V)
+      ! USER MODIFICATION
+      CALL USER_CONDIN_UV
 !
 !-----------------------------------------------------------------------
 !
@@ -76,52 +88,36 @@
 !
       IF(CDTINI(1:10).EQ.'COTE NULLE'.OR.
      &   CDTINI(1:14).EQ.'ZERO ELEVATION') THEN
-        CALL OS( 'X=0     ' , X=H )
-        CALL OS( 'X=X-Y   ' , X=H , Y=ZF )
+        CALL OS('X=0     ' , X=H )
+        CALL OS('X=X-Y   ' , X=H , Y=ZF )
       ELSEIF(CDTINI(1:14).EQ.'COTE CONSTANTE'.OR.
      &       CDTINI(1:18).EQ.'CONSTANT ELEVATION') THEN
-        CALL OS( 'X=C     ' , H , H  , H , COTINI )
-        CALL OS( 'X=X-Y   ' , H , ZF , H , 0.D0   )
+        CALL OS('X=C     ' , X=H, C=COTINI )
+        CALL OS('X=X-Y   ' , X=H, Y=ZF)
       ELSEIF(CDTINI(1:13).EQ.'HAUTEUR NULLE'.OR.
      &       CDTINI(1:10).EQ.'ZERO DEPTH') THEN
-        CALL OS( 'X=C     ' , H , H  , H , 0.D0  )
+        CALL OS( 'X=C     ' , X=H, C=0.D0  )
       ELSEIF(CDTINI(1:17).EQ.'HAUTEUR CONSTANTE'.OR.
      &       CDTINI(1:14).EQ.'CONSTANT DEPTH') THEN
-        CALL OS( 'X=C     ' , H , H  , H , HAUTIN )
+        CALL OS( 'X=C     ' , X=H , C=HAUTIN )
       ELSEIF(CDTINI(1:25).EQ.'ALTIMETRIE SATELLITE TPXO'.OR.
      &       CDTINI(1:24).EQ.'TPXO SATELLITE ALTIMETRY') THEN
         CALL OS('X=-Y    ',X=H,Y=ZF)
         CALL CONDI_TPXO(NPOIN,MESH%NPTFR,MESH%NBOR%I,
      &                  X,Y,H%R,U%R,V%R,
      &                  LIHBOR%I,LIUBOR%I,KENT,KENTU,
-     &                  GEOSYST,NUMZONE,LAMBD0,PHI0,
+     &                  GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
      &                  T2D_FILES,T2DBB1,T2DBB2,
      &                  MARDAT,MARTIM,INTMICON,MSL,
-     &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG)
+     &                  TIDALTYPE,BOUNDARY_COLOUR,ICALHWG,
+     &                  I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
       ELSEIF(CDTINI(1:13).EQ.'PARTICULIERES'.OR.
      &       CDTINI(1:10).EQ.'PARTICULAR'.OR.
      &       CDTINI(1:07).EQ.'SPECIAL') THEN
-!
-!  TO BE MODIFIED BY USER IF SPECIAL INITIAL CONDITIONS
-!
-        IF(LNG.EQ.1) WRITE(LU,10)
-        IF(LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'CONDIN : AVEC DES CONDITIONS INITIALES PARTICULIERES'
-     &         ,/,'         VOUS DEVEZ MODIFIER CONDIN')
-11      FORMAT(1X,'CONDIN : WITH SPECIAL INITIAL CONDITIONS'
-     &         ,/,'         YOU HAVE TO MODIFY CONDIN')
-        CALL PLANTE(1)
-        STOP
-!
-!  END OF CODE TO BE MODIFIED BY USER
-!
+        ! USER MODIFICATION
+        CALL USER_CONDIN_H
       ELSE
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'CONDIN : CONDITION INITIALE NON PREVUE : ',CDTINI
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'CONDIN: INITIAL CONDITION UNKNOWN: ',CDTINI
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -143,14 +139,24 @@
           CALL OS('X=C     ',X=T%ADR(ITRAC)%P,C=TRAC0(ITRAC))
         ENDDO
       ENDIF
+      ! USER MODIFICATION
+      CALL USER_CONDIN_TRAC
+
 !
 !-----------------------------------------------------------------------
 !
-! INITIALISES THE VISCOSITY
+!   INITIALISES THE VISCOSITY
 !
       CALL OS('X=C     ',X=VISC,C=PROPNU)
 !
 !-----------------------------------------------------------------------
 !
+!   INITIALISES THE REFERENCE LEVEL FOR NESTOR
+!
+      CALL OS('X=C     ',X=ZRL,C=123456789.0D0 )
+!-----------------------------------------------------------------------
+!
+      ! USER MODIFICATION
+      CALL USER_CONDIN
       RETURN
       END

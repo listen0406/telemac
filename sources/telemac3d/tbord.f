@@ -1,15 +1,15 @@
-!                    ****************
-                     SUBROUTINE TBORD
-!                    ****************
+!                   ****************
+                    SUBROUTINE TBORD
+!                   ****************
 !
-     & (AUBORL,LIUBOL,
-     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELEM2,
+     & (AUBORL,
+     &  RUGOL,DISBOR,NELBOR,NULONE,IKLE,NELMAX2,
      &  U,V,W,NBOR,NPOIN2,NPLAN,NPTFR,
      &  DNUVIH,DNUVIV,KARMAN,LISRUL,KFROTL,
-     &  KENT,KENTU,KSORT,KADH,KLOG,UETCAL,NONHYD,UTANG,MESH2D)
+     &  UETCAL,NONHYD,UTANG,MESH2D)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES U STAR AND AUBOR.
@@ -41,26 +41,25 @@
 !+        V7P1
 !+   Avoiding divisions by 0 in the smooth regime section.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Adding the argument NELMAX2 for dimensioning IKLE.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AUBORL         |---|
 !| DISBOR         |-->| DISTANCE AU BORD DES POINTS VOISINS DU BORD
 !| DNUVIH         |-->| COEFFICIENT DE DIFFUSION HORIZONTALE
 !| DNUVIV         |-->| COEFFICIENT DE DIFFUSION VERTICALE
 !| IKLE           |---|
-!| KADH           |-->| CONVENTION POUR UNE PAROI AVEC ADHERENCE
 !| KARMAN         |-->| CONSTANTE DE KARMAN
-!| KENT           |-->| CONVENTION POUR UN POINT A VALEUR IMPOSEE
-!| KENTU          |---|
 !| KFROTL         |-->| LOI DE FROTTEMENT
-!| KLOG           |-->| CONVENTION POUR UNE PAROI LOGARITHMIQUE
-!| KSORT          |-->| CONVENTION POUR UN POINT A VALEUR LIBRE
 !| LISRUL         |-->| REGIME DE TURBULENCE 1: LISSE
 !|                |   | DES BORDS            2: RUGUEUX
-!| LIUBOL         |---|
 !| MESH2D         |---|
 !| NBOR           |-->| ADRESSES DES POINTS DE BORD
 !| NELBOR         |---|
-!| NELEM2         |---|
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH.
 !| NONHYD         |---|
 !| NPLAN          |-->| NOMBRE DE PLANS  DU MAILLAGE 3D
 !| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE 2D
@@ -79,16 +78,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,KENTU,NELEM2
-      INTEGER, INTENT(IN) :: LISRUL,KENT,KSORT,KADH,KLOG,KFROTL
-!
-      INTEGER, INTENT(INOUT) :: LIUBOL(NPTFR,NPLAN)
+      INTEGER, INTENT(IN) :: NPTFR,NPLAN,NPOIN2,NELMAX2
+      INTEGER, INTENT(IN) :: LISRUL,KFROTL
 !
       INTEGER, INTENT(IN) :: NBOR(NPTFR),NELBOR(NPTFR),NULONE(NPTFR)
-      INTEGER, INTENT(IN) :: IKLE(NELEM2,3)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX2,3)
 !
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN) :: W(NPOIN2,NPLAN)
@@ -250,9 +246,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,201) KFROTL
-          IF(LNG.EQ.2) WRITE(LU,202) KFROTL
-201       FORMAT('TBORD : FROTTEMENT SUR LES PAROIS INCONNU : ',I6)
+          WRITE(LU,202) KFROTL
 202       FORMAT('TBORD: UNKNOWN FRICTION ON BOUNDARIES : ',I6)
           CALL PLANTE(1)
           STOP
@@ -263,9 +257,7 @@
       ELSE
 !     ****
 !
-        IF (LNG.EQ.1) WRITE(LU,101) LISRUL
-        IF (LNG.EQ.2) WRITE(LU,102) LISRUL
-101     FORMAT('TBORD : REGIME DE TURBULENCE INCONNU : ',I6)
+        WRITE(LU,102) LISRUL
 102     FORMAT('TBORD: UNKNOWN TURBULENCE MODEL : ',I6)
         CALL PLANTE(1)
         STOP

@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE SOLVE
-!                    ****************
+!                   ****************
+                    SUBROUTINE SOLVE
+!                   ****************
 !
      &(X, A,B,TB,CFG,INFOGR,MESH,AUX)
 !
@@ -119,6 +119,12 @@
 !+   Arguments added to PRE4_MUMPS, to correct a bug when it calls
 !+   SD_FABSG4.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| A              |-->| MATRIX OF THE SYSTEM (OR BLOCK OF MATRICES)
 !| AUX            |-->| MATRIX FOR PRECONDITIONING.
@@ -139,9 +145,7 @@
       USE DECLARATIONS_TELEMAC, ONLY : TBB, BB, BX, FIRST_SOLVE
       USE DECLARATIONS_SPECIAL
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -168,14 +172,8 @@
       INTEGER PRESTO,IG,LV,S,NBL,I
       INTEGER IT1,IT2,IT3,IT4,IT5,IT6,IT7,IBL1,IBL2,K,IAD,ITB,ITBB
 !
-      DOUBLE PRECISION C
-!
       LOGICAL DIADON,PREXSM
       INTEGER NPOIN_TOT
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      EXTERNAL P_IMAX
-!      INTEGER  P_IMAX
-!##< JR @ RWTH
 !
       INTRINSIC MAX
 !
@@ -201,7 +199,9 @@
         IF(TBB%N.NE.0) THEN
           DO I=1,TBB%N
             DEALLOCATE(TBB%ADR(I)%P%ADR)
+            NULLIFY(TBB%ADR(I)%P%ADR)
             DEALLOCATE(TBB%ADR(I)%P)
+            NULLIFY(TBB%ADR(I)%P)
           ENDDO
         ENDIF
         TBB%N=0
@@ -247,10 +247,7 @@
       IF(CFG%SLV.EQ.8) THEN
 !
         IF(NCSIZE.GT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,2018)
-          IF(LNG.EQ.2) WRITE(LU,2019)
-2018      FORMAT(1X,'UTILISER LE SOLVEUR DIRECT PARALLEL MUMPS,',/,1X,
-     &              'SOLVEUR = 9',///)
+          WRITE(LU,2019)
 2019      FORMAT(1X,'USE THE PARALLEL DIRECT SOLVER MUMPS,',/,1X,
      &              'SOLVER = 9',///)
           CALL PLANTE(1)
@@ -259,16 +256,9 @@
 !
         IF(S.EQ.0) THEN
           IF(A%TYPEXT.NE.'S'.AND.A%TYPEXT.NE.'Q') THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'SOLVE (BIEF) : TERMES EXTRA-DIAGONAUX'
-              WRITE(LU,*) '               DE TYPE ',A%TYPEXT
-              WRITE(LU,*) '               NON TRAITE'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'SOLVE (BIEF): OFF-DIAGONAL TERMS'
-              WRITE(LU,*) '              OF TYPE ',A%TYPEXT
-              WRITE(LU,*) '              NOT IMPLEMENTED'
-            ENDIF
+            WRITE(LU,*) 'SOLVE (BIEF): OFF-DIAGONAL TERMS'
+            WRITE(LU,*) '              OF TYPE ',A%TYPEXT
+            WRITE(LU,*) '              NOT IMPLEMENTED'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -277,14 +267,8 @@
      &                    A%D%R,A%X%R,X%R,B%R,INFOGR,A%TYPEXT)
         ELSEIF(S.EQ.1) THEN
           IF(A%ADR(1)%P%TYPEXT.NE.'S'.AND.A%ADR(1)%P%TYPEXT.NE.'Q') THEN
-            IF(LNG.EQ.1) THEN
-             WRITE(LU,*) 'SOLVE (BIEF) : SOLVEUR DIRECT POUR LES'
-             WRITE(LU,*) '               SYSTEMES SYMETRIQUES SEULEMENT'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-             WRITE(LU,*) 'SOLVE (BIEF): DIRECT SOLVER FOR SYMMETRIC'
-             WRITE(LU,*) '              SYSTEMS ONLY'
-            ENDIF
+            WRITE(LU,*) 'SOLVE (BIEF): DIRECT SOLVER FOR SYMMETRIC'
+            WRITE(LU,*) '              SYSTEMS ONLY'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -304,9 +288,7 @@
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT)
 !       ELSEIF(S.EQ.3) THEN
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,301) S
-          IF(LNG.EQ.2) WRITE(LU,401) S
-301       FORMAT(1X,'SOLVE (BIEF) : S=',1I6,' CAS NON PREVU')
+          WRITE(LU,401) S
 401       FORMAT(1X,'SOLVE (BIEF): S=',1I6,' CASE NOT IMPLEMENTED')
           CALL PLANTE(1)
           STOP
@@ -321,10 +303,7 @@
 !----------------
 !
         IF(NCSIZE.LT.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,3018)
-          IF(LNG.EQ.2) WRITE(LU,3019)
-3018      FORMAT(1X,'MUMPS NON DISPONIBLE POUR DES TESTS SEQUENTIELS',
-     &         /,1X,'UTILISER LE SOLVEUR SEQUENTIEL (SOLVEUR =8)',///)
+          WRITE(LU,3019)
 3019      FORMAT(1X,'MUMPS ARE NOT AVAILABLE FOR SEQUENTIAL RUNS,',/,1X,
      &         'USE SEQUENITAL DIRECT SOLVER (SOLVER = 8) ',///)
           CALL PLANTE(1)
@@ -338,25 +317,19 @@
           DO I=1,MESH%NPOIN
             NPOIN_TOT=MAX(MESH%KNOLG%I(I),NPOIN_TOT)
           ENDDO
-          NPOIN_TOT=P_IMAX(NPOIN_TOT)
+          NPOIN_TOT=P_MAX(NPOIN_TOT)
         ELSE
           NPOIN_TOT=MESH%NPOIN
         ENDIF
 !
         IF(S.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,302) S
-          IF(LNG.EQ.2) WRITE(LU,402) S
-302       FORMAT(1X,'SOLVE (BIEF) : S=',1I6,1X,
-     &              'CAS NON ENCORE PREVU POUR MUMPS')
+          WRITE(LU,402) S
 402       FORMAT(1X,'SOLVE (BIEF): S=',1I6,1X,
      &              'CASE NOT YET MPLEMENTED FOR MUMPS')
           CALL PLANTE(1)
           STOP
         ELSEIF(S.EQ.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,3011) S
-          IF(LNG.EQ.2) WRITE(LU,4011) S
- 3011     FORMAT(1X,'SOLVE (BIEF) : S=',1I6,' CAS NON ENCORE PREVU
-     &           POUR MUMPS')
+          WRITE(LU,4011) S
  4011     FORMAT(1X,'SOLVE (BIEF): S=',1I6,' CASE NOT YET
      &           IMPLEMENTED FOR MUMPS')
           CALL PLANTE(1)
@@ -368,13 +341,12 @@
      &                    A%ADR(1)%P%X%R,A%ADR(2)%P%X%R,
      &                    A%ADR(3)%P%X%R,A%ADR(4)%P%X%R,
      &                    X%ADR(1)%P%R,X%ADR(2)%P%R,
-     &                    B%ADR(1)%P%R,B%ADR(2)%P%R,INFOGR,
+     &                    B%ADR(1)%P%R,B%ADR(2)%P%R,
      &                    A%ADR(1)%P%TYPEXT,A%ADR(2)%P%TYPEXT,
      &                    A%ADR(3)%P%TYPEXT,A%ADR(4)%P%TYPEXT,
      &                    MESH%KNOLG%I,NPOIN_TOT)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,301) S
-          IF(LNG.EQ.2) WRITE(LU,401) S
+          WRITE(LU,401) S
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -522,7 +494,7 @@
         ENDIF
 !
         IF(AUX%STO.EQ.1) THEN
-          CALL PREVEREBE(AUX%X%R,A%D%R,A%X%R,A%TYPDIA,A%TYPEXT,
+          CALL PREVEREBE(AUX%X%R,A%X%R,A%TYPDIA,A%TYPEXT,
      &                   MESH%IKLE%I,MESH%NPOIN,MESH%NELEM,
      &                   MESH%NELMAX,MESH,MESH%TYPELM)
         ELSE
@@ -619,9 +591,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,300) CFG%SLV
-        IF (LNG.EQ.2) WRITE(LU,400) CFG%SLV
-300     FORMAT(1X,'SOLVE (BIEF) :',1I6,' METHODE NON PREVUE :')
+        WRITE(LU,400) CFG%SLV
 400     FORMAT(1X,'SOLVE (BIEF) :',1I6,' METHOD NOT AVAILABLE :')
         CALL PLANTE(1)
         STOP
@@ -637,7 +607,7 @@
       IF(2*(CFG%PRECON/2).EQ.CFG%PRECON.OR.
      &   3*(CFG%PRECON/3).EQ.CFG%PRECON.OR.
      &   5*(CFG%PRECON/5).EQ.CFG%PRECON    ) THEN
-        CALL OS( 'X=XY    ' , PX , TBB%ADR(IT1)%P , PX , C )
+        CALL OS('X=XY    ', X=PX, Y=TBB%ADR(IT1)%P)
       ENDIF
 !
       IF(3*(CFG%PRECON/3).EQ.CFG%PRECON.AND.(S.EQ.2.OR.S.EQ.3)) THEN

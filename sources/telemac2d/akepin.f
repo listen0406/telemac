@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE AKEPIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE AKEPIN
+!                   *****************
 !
-     &(AK,EP,U,V,H,NPOIN,KFROT,CMU,C2,ESTAR,SCHMIT,KMIN,EMIN,CF)
+     &(AK,EP,U,V,H,NPOIN,KFROT,CMU,C2,ESTAR,SCHMIT,EMIN,CF)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !| H              |-->| WATER DEPTH
 !| KFROT          |-->| KEY-WORD: "LAW OF BOTTOM FRICTION"
 !|                |   | 1:CHEZY 2:LINEAIRE 3:STRICKLER
-!| KMIN           |-->| MINIMUM K IF CLIPPING
 !| NPOIN          |-->| NUMBER OF POINTS
 !| SCHMIT         |-->| SCHMITT NUMBER
 !| U              |-->| X-COMPONENT OF VELOCITY
@@ -66,20 +65,18 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,KFROT
       DOUBLE PRECISION, INTENT(INOUT) :: AK(NPOIN),EP(NPOIN)
-      DOUBLE PRECISION, INTENT(IN) :: KMIN,EMIN,CMU,C2,ESTAR,SCHMIT
+      DOUBLE PRECISION, INTENT(IN) :: EMIN,CMU,C2,ESTAR,SCHMIT
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN),V(NPOIN),H(NPOIN),CF(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K
 !
-      DOUBLE PRECISION TIERS,HAUT,USTAR,CEPS
+      DOUBLE PRECISION HAUT,USTAR,CEPS
 !
       INTRINSIC SQRT,MAX
 !
 !-----------------------------------------------------------------------
-!
-      TIERS = 1.D0/3.D0
 !
 !     INITIALISATION OF K AND EPSILON
 !
@@ -87,9 +84,7 @@
       IF(KFROT.EQ.0) THEN
 !     *******************
 !
-        IF(LNG.EQ.1) WRITE(LU,100)
-        IF(LNG.EQ.2) WRITE(LU,101)
-100     FORMAT(1X,'AKEPIN N''EST PAS PREVU SANS FROTTEMENT SUR LE FOND')
+        WRITE(LU,101)
 101     FORMAT(1X,'AKEPIN IS NOT PROVIDED WITHOUT BOTTOM FRICTION')
         CALL PLANTE(1)
         STOP
@@ -99,11 +94,11 @@
 !     ****
 !
         DO K=1,NPOIN
-           HAUT  = MAX(H(K),1.D-4)
-           USTAR = SQRT( 0.5D0 * CF(K) * ( U(K)**2 + V(K)**2 ) )
-           CEPS  = C2*SQRT(CMU)/SQRT(ESTAR*SCHMIT)/(0.5D0*CF(K))**0.75D0
-           AK(K) = C2*USTAR**2/(0.5D0*CF(K)*CEPS)
-           EP(K) = MAX( USTAR**3/(HAUT*SQRT(0.5D0*CF(K))) , EMIN )
+          HAUT  = MAX(H(K),1.D-4)
+          USTAR = SQRT( 0.5D0 * CF(K) * ( U(K)**2 + V(K)**2 ) )
+          CEPS  = C2*SQRT(CMU)/SQRT(ESTAR*SCHMIT)/(0.5D0*CF(K))**0.75D0
+          AK(K) = C2*USTAR**2/(0.5D0*CF(K)*CEPS)
+          EP(K) = MAX( USTAR**3/(HAUT*SQRT(0.5D0*CF(K))) , EMIN )
         ENDDO
 !
 !     *****

@@ -1,9 +1,9 @@
-!                    *********************
-                     SUBROUTINE FLUX_IMP3D
-!                    *********************
+!                   *********************
+                    SUBROUTINE FLUX_IMP3D
+!                   *********************
 !
-     &(DIM1XB,XM,NELEM3,ELTSEG,ORISEG,FXMATPAR,NSEG3,IKLE,NPOIN3,FN,
-     & FI_I,SURFAC,DFDT,TETA,ZN,ZP,SUR2VOL)
+     &(NELEM3,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG3,IKLE,
+     & NPOIN3,FN,FI_I,SURFAC,DFDT,TETA,ZN,ZP,SUR2VOL)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -22,8 +22,12 @@
 !+   Simplification, height of prism no longer taken into account when
 !+   computing SUR2VOL. Corresponding modification in MURD3D_LIPS.
 !
+!history J-M HERVOUET (EDF LAB, LNHE)
+!+     10/09/2017
+!+     V7P3
+!+   Adding argument NELMAX for dimensioning arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| DIM1XB         |-->| FIRST DIMENSION OF XB
 !| DFDT           |-->| DF/DT
 !| ELTSEG         |-->| GIVES THE SEGMENTS IN A TRIANGLE
 !| FI_I           |<--| CONTRIBUTIONS TO POINTS
@@ -32,6 +36,7 @@
 !| FXMARPAR       |-->| FLUXES ASSEMBLED IN //
 !| IKLE           |-->| GLOBAL 3D CONNECTIVITY
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D
 !| NSEG3          |-->| NUMBER OF SEGMENTS IN 3D
 !| NSEG2          |-->| NUMBER OF SEGMENTS IN 2D
@@ -39,7 +44,6 @@
 !| OPT_HNEG       |-->| OPTION FOR THE TREATMENT OF TIDAL FLATS
 !| SURFAC         |-->| SURFACE OF TRIANGLES
 !| TETA           |-->| LOCAL IMPLICITATION
-!| XM             |-->| NOT SYMMETRIC MURD MATRIX OPTION N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -51,11 +55,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM3,NPOIN3,NSEG3,DIM1XB
-      INTEGER, INTENT(IN)             :: IKLE(NELEM3,6)
-      INTEGER, INTENT(IN)             :: ELTSEG(NELEM3,15)
-      INTEGER, INTENT(IN)             :: ORISEG(NELEM3,15)
-      DOUBLE PRECISION, INTENT(IN)    :: XM(DIM1XB,NELEM3),TETA(NPOIN3)
+      INTEGER, INTENT(IN)             :: NELEM3,NPOIN3,NSEG3
+      INTEGER, INTENT(IN)             :: NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,6)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,15)
+      INTEGER, INTENT(IN)             :: ORISEG(NELMAX,15)
+      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FXMATPAR(NSEG3)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELEM3),DFDT(NPOIN3)

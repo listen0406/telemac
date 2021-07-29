@@ -1,9 +1,9 @@
-!                    ***************************
-                     SUBROUTINE FLUSEC_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE FLUSEC_TELEMAC2D
+!                   ***************************
 !
-     &(U,V,H,IKLE,XEL,YEL,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
-     & MSKSEC,BM1,BM2,T1,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
+     &(U,V,H,IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS,
+     & MSKSEC,BM1,BM2,HPROP,MESH,S,CV1,IFABOR,COMFLU,CUMFLO)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   21/08/2010
@@ -87,10 +87,9 @@
       INTEGER, INTENT(IN) :: IKLE(NELMAX,*)
       INTEGER, INTENT(IN) :: IFABOR(NELMAX,*)
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),TPS,DT
-      DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*),YEL(NELMAX,*)
       LOGICAL, INTENT(IN) :: INFO,COMFLU,CUMFLO
       TYPE(BIEF_OBJ), INTENT(IN)    :: HPROP,S,U,V,H
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: BM1,BM2,T1,MSKSEC,CV1
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: BM1,BM2,MSKSEC,CV1
       TYPE(BIEF_MESH) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -121,22 +120,14 @@
       ALLOCATE(VOLPOS_FS(NCP)          ,STAT=ERR)
       ALLOCATE(NSEG_FS(NCP)            ,STAT=ERR)
       ALLOCATE(LISTE_FS(NCP,NSEMAX,2)  ,STAT=ERR)
-!
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,100) ERR
-        IF(LNG.EQ.2) WRITE(LU,200) ERR
-100     FORMAT(1X,'FLUSEC : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
-200     FORMAT(1X,'FLUSEC: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
-     &            'ERROR CODE: ',1I6)
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR, "FLUSEC:LISTE_FS")
 !
       IF (.NOT.ALLOCATED(CHAIN)) OLD_METHOD_FS=.TRUE.
       DO ISEC =1,NSEC
-!!JAJ #### IN THE SERIAL CASE, OR "CLASSICAL" IN PARALLEL,
+!     IN THE SERIAL CASE, OR "CLASSICAL" IN PARALLEL,
 !     FOLLOW THE ALGORITHM OF FINDING SEGMENT CHAINS
 !
-! NOTE: IF YOU CHANGE THE ALGORITHM, CHANGE IT IN PARTEL AS WELL
+!     NOTE: IF YOU CHANGE THE ALGORITHM, CHANGE IT IN PARTEL AS WELL
 !
         IF (NCSIZE.LE.1 .OR. OLD_METHOD_FS) THEN
 !
@@ -203,9 +194,7 @@
         ENDDO ! IELEM
 !
         IF(IGBEST.EQ.PT) THEN
-          IF(LNG.EQ.1) WRITE(LU,32)
-          IF(LNG.EQ.2) WRITE(LU,33)
-32        FORMAT(1X,'FLUSEC_TELEMAC2D : BLOCAGE DE L''ALGORITHME')
+          WRITE(LU,33)
 33        FORMAT(1X,'FLUSEC_TELEMAC2D : ALGORITHM FAILED')
           CALL PLANTE(1)
           STOP
@@ -213,14 +202,8 @@
           PT = IGBEST
           ISEG = ISEG + 1
           IF(ISEG.GT.NSEMAX) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FLUSEC_TELEMAC2D : TROP DE SEGMENTS DANS UNE'
-              WRITE(LU,*) '                   SECTION. AUGMENTER NSEMAX'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'FLUSEC_TELEMAC2D: TOO MANY SEGMENTS IN A   '
-              WRITE(LU,*) '                  SECTION. INCREASE  NSEMAX'
-            ENDIF
+            WRITE(LU,*) 'FLUSEC_TELEMAC2D: TOO MANY SEGMENTS IN A   '
+            WRITE(LU,*) '                  SECTION. INCREASE  NSEMAX'
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -231,9 +214,9 @@
 !
         NSEG_FS(ISEC) = ISEG
 !
-!JAJ #### THIS PART TO BE DONE IN THE PARALLEL CASE; FILL LISTE_FS
-! WITH READY SEGMENT CHAINS PROVIDED BY PARTEL: SEE READ_SECTIONS
-! NOTE: FUTURE OPTIMISATION - USE CHAIN STRUCTURE IN THE WHOLE ROUTINE
+!       THIS PART TO BE DONE IN THE PARALLEL CASE; FILL LISTE_FS
+!       WITH READY SEGMENT CHAINS PROVIDED BY PARTEL: SEE READ_SECTIONS
+!       NOTE: FUTURE OPTIMISATION - USE CHAIN STRUCTURE IN THE WHOLE ROUTINE
 !
         ELSE
 !
@@ -313,8 +296,6 @@
      &                           MSKSEC%ADR(ISEC)%P%R(IELEM)
                   ENDIF
                 ENDIF
-!               CORRECTION JMH 11/01/2008
-!               IF(MSKSEC%ADR(ISEC)%P%R(IEL).LT.0.5D0) OK=.FALSE.
                 IF(ABS(MSKSEC%ADR(ISEC)%P%R(IEL)).LT.0.5D0) OK=.FALSE.
               ENDIF
             ENDDO
@@ -390,7 +371,7 @@
           NY = X2-X1
           UN1= U%R(I1)*NX + V%R(I1)*NY
           UN2= U%R(I2)*NX + V%R(I2)*NY
-          VLX_FS(ISEC) = VLX_FS(ISEC) 
+          VLX_FS(ISEC) = VLX_FS(ISEC)
      &                  + ((H1+H2)*(UN1+UN2)+H2*UN2+H1*UN1)*SUR6
         ENDDO
 !

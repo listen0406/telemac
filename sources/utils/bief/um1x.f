@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE UM1X
-!                    ***************
+!                   ***************
+                    SUBROUTINE UM1X
+!                   ***************
 !
      &(X,D,S)
 !
@@ -88,9 +88,7 @@
 !
 !  ERROR
 !
-        IF(LNG.EQ.1) WRITE(LU,100) S
-        IF(LNG.EQ.2) WRITE(LU,200) S
-100     FORMAT(1X,'UM1X (BIEF) : S NON PREVU :',1I6)
+        WRITE(LU,200) S
 200     FORMAT(1X,'UM1X (BIEF) : UNEXPECTED S :',1I6)
         CALL PLANTE(1)
         STOP

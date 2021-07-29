@@ -4,8 +4,7 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-GEOMETRY FILE = './geo_OceanicMesh.med'
-GEOMETRY FILE FORMAT = 'MED     '
+GEOMETRY FILE = './geo_OceanicMesh.slf'
 BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
 2D RESULTS FILE = './r2d_OceanicResults.slf'
 /*------------------------------------------------------------------*/
@@ -20,7 +19,7 @@ FILE WITH COORDINATES OF SPECTRA TO WRITE =
 TITLE = 'OCEANIC MESH'
 PERIOD FOR GRAPHIC PRINTOUTS = 100
 PERIOD FOR LISTING PRINTOUTS = 10
-VARIABLES FOR 2D GRAPHIC PRINTOUTS = 
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 'HM0,DMOY,SPD,TMOY,TPR5'
 /*------------------------------------------------------------------*/
 /* DISCRETISATION                                                   */
@@ -53,7 +52,6 @@ WAVE GROWTH LIMITER = 2
 /* INITIAL CONDITIONS
 /*------------------------------------------------------------------*/
 INITIAL STILL WATER LEVEL=5.
-/TYPE OF INITIAL DIRECTIONAL SPECTRUM = 0
 /*------------------------------------------------------------------*/
 /* CONDITIONS AUX LIMITES                                           */
 /*------------------------------------------------------------------*/

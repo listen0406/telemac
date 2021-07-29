@@ -1,10 +1,10 @@
-!                    ********************
-                     SUBROUTINE MESH_PROP
-!                    ********************
+!                   ********************
+                    SUBROUTINE MESH_PROP
+!                   ********************
 !
      &(HPROP,HN,H,PROLIN,HAULIN,TETA,NSOUSI,ZPROP,
      & IPBOT,NPOIN2,NPLAN,OPTBAN,SIGMAG,OPT_HNEG,
-     & MDIFF,MESH3D,VOLU3D,VOLU3DPAR,UNSV3D,MSK,MASKEL,IELM3)
+     & MESH3D,VOLU3D,VOLU3DPAR,UNSV3D,MASKEL,IELM3)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -50,9 +50,7 @@
 !| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MDIFF          |<->| MASS MATRIX
 !| MESH3D         |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NSOUSI         |-->| SUB-ITERATIONS NUMBER
@@ -69,7 +67,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY : AGGLOH
+      USE DECLARATIONS_TELEMAC3D, ONLY : AGGLOH,MINIMUM_VOLUME
+      USE INTERFACE_TELEMAC3D, EX_MESH_PROP => MESH_PROP
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -78,19 +77,17 @@
 !
       INTEGER, INTENT(IN)            :: NSOUSI,NPOIN2,NPLAN,OPT_HNEG
       INTEGER, INTENT(IN)            :: OPTBAN,IELM3
-      LOGICAL, INTENT(IN)            :: PROLIN,SIGMAG,MSK
+      LOGICAL, INTENT(IN)            :: PROLIN,SIGMAG
       DOUBLE PRECISION, INTENT(IN)   :: TETA,HAULIN
       TYPE(BIEF_OBJ),   INTENT(IN)   :: HN,H,MASKEL
       TYPE(BIEF_OBJ),   INTENT(INOUT):: IPBOT
-      TYPE(BIEF_OBJ),  INTENT(INOUT) :: HPROP,ZPROP,MDIFF,UNSV3D,VOLU3D
+      TYPE(BIEF_OBJ),  INTENT(INOUT) :: HPROP,ZPROP,UNSV3D,VOLU3D
       TYPE(BIEF_OBJ),  INTENT(INOUT) :: VOLU3DPAR
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
-      DOUBLE PRECISION MINIMUM_VOLUME
-      MINIMUM_VOLUME=1.D-6
 !
 !-----------------------------------------------------------------------
 !

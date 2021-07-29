@@ -7,7 +7,7 @@
      & NNEIGH,MCOEFF,MESH2D,MESH3D)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   25/05/2011
+! TELEMAC3D   V8P1
 !***********************************************************************
 !
 !brief    This subroutine, called from CALCOT, is designed to adaptively
@@ -44,6 +44,27 @@
 !+        Further development of the AMR method so it works with
 !+        wetting and drying (bypassing method based on HMIN)
 !+        Note: suppressed by JMH (HMIN not used and missing in call)
+!+
+!
+!history  C-T Pham (LNHE)
+!+        24/10/2017
+!+        V7P3
+!+        One argument has changed since V7P1 in MULT_INTERFACE_SEG,
+!+        the penultimate one (before NSEG)
+!+
+!
+!history  J-M Hervouet (jubilado)
+!+        26/10/2017
+!+        V7P3
+!+        A number of nested loops inverted to minimise strides (not a
+!+        digit changed in results).
+!
+!history  C-T Pham (LNHE)
+!+        24/09/2019
+!+        V8P1
+!+        Change for the loop through segments in 2D mesh to find
+!+        neighbours
+!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
@@ -98,8 +119,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          :: IPOIN,IPLAN,JPLAN,P1,P2,ISEG,IEXTR,ITERS,LASTJ
+      INTEGER NELEM,K,IELEM,ERR
       DOUBLE PRECISION :: DSDZ,MINDIST,ZL,ZR,SL,SR
-      DOUBLE PRECISION, POINTER :: COEF(:)
+!      DOUBLE PRECISION, POINTER :: COEF(:)
+      LOGICAL, ALLOCATABLE :: YESNO(:)
 !
 ! -----------------------------
 !     HARD-CODED PARAMETERS
@@ -119,17 +142,26 @@
 !     PREPARING AN EDGE-BASED COEFFICIENT = 0.5 ON INTERFACE SEGMENTS
 !                                     AND = 1.  ELSEWHERE
 !
-      IF(NCSIZE.GT.1) THEN
-!       MEMORY SPACE TAKEN IN MESH2D EDGE-BASED WORK MATRIX
-        COEF=>MESH2D%MSEG%X%R(1:NSEG2)
-        DO ISEG=1,NSEG2
-          COEF(ISEG)=1.D0
-        ENDDO
-        CALL MULT_INTERFACE_SEG(COEF,MESH2D%NH_COM_SEG%I,
-     &                          MESH2D%NH_COM_SEG%DIM1,
-     &                          MESH2D%NB_NEIGHB_SEG,
-     &                          MESH2D%NB_NEIGHB_PT_SEG%I,0.5D0,NSEG2)
-      ENDIF
+      NELEM = MESH2D%NELEM
+      ALLOCATE(YESNO(NSEG2),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'YESNO')
+!     INITIALIZATION OF YESNO
+      DO K=1,NSEG2
+        YESNO(K)=.FALSE.
+      ENDDO
+!
+!      IF(NCSIZE.GT.1) THEN
+!!       MEMORY SPACE TAKEN IN MESH2D EDGE-BASED WORK MATRIX
+!        COEF=>MESH2D%MSEG%X%R(1:NSEG2)
+!        DO ISEG=1,NSEG2
+!          COEF(ISEG)=1.D0
+!        ENDDO
+!        CALL MULT_INTERFACE_SEG(COEF,MESH2D%NH_COM_SEG%I,
+!     &                          MESH2D%NH_COM_SEG%DIM1,
+!     &                          MESH2D%NB_NEIGHB_SEG,
+!     &                          MESH2D%NB_NEIGHB_PT_SEG%I,
+!     &                          MESH2D%LIST_SEND_SEG%I,NSEG2)
+!      ENDIF
 !
 ! --------------------------------------------------------------------
 ! COPY ZVALS TO Z0, OBJSOL TO INTSOL, AND ZVALS TO NEWZ
@@ -140,7 +172,7 @@
           Z0(IPOIN,IPLAN)     = ZVALS(IPOIN,IPLAN)
           NEWZ(IPOIN,IPLAN)   = ZVALS(IPOIN,IPLAN)
           INTSOL(IPOIN,IPLAN) = OBJSOL(IPOIN,IPLAN)
-        ENDDO                 ! IPOIN = 1,NPOIN2
+        ENDDO                  ! IPOIN = 1,NPOIN2
       ENDDO                    ! IPLAN = 1,NPLAN
 !
 ! --------------------------------------------------------------------
@@ -157,8 +189,8 @@
      &       (S1.GT.S2.AND.S3.GT.S2) ) THEN
             NEXTR(IPOIN) = NEXTR(IPOIN) + 1
             ZEXT(IPOIN,NEXTR(IPOIN)) = Z0(IPOIN,IPLAN)
-          ENDIF              ! LOCAL EXTREMUM FOUND
-        ENDDO                 ! IPLAN = 2,NPLAN-1
+          ENDIF                ! LOCAL EXTREMUM FOUND
+        ENDDO                  ! IPLAN = 2,NPLAN-1
       ENDDO                    ! IPOIN = 1,NPOIN2
 !
 ! --------------------------------------------------------------------
@@ -178,8 +210,8 @@
             IF(ABS(DSDZ).GT.MCOEFF(IPOIN)) THEN
               MCOEFF(IPOIN) = ABS(DSDZ)
             ENDIF
-          ENDDO              ! IPLAN = 1,NPLAN-1
-          IF( MCOEFF(IPOIN).GT.(0.01) ) THEN
+          ENDDO               ! IPLAN = 1,NPLAN-1
+          IF( MCOEFF(IPOIN).GT.0.01D0 ) THEN
             MCOEFF(IPOIN) = 100.D0/(MCOEFF(IPOIN)**2)
           ENDIF
         ENDDO                 ! IPOIN = 1,NPOIN2
@@ -208,8 +240,8 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
         IF(REFTYPE.EQ.'A') THEN ! ARC LENGTH
-          DO IPOIN = 1,NPOIN2
-            DO IPLAN = 1,NPLAN-1
+          DO IPLAN = 1,NPLAN-1
+            DO IPOIN = 1,NPOIN2
               DSDZ = (INTSOL(IPOIN,IPLAN+1)-INTSOL(IPOIN,IPLAN)) /
      &               (ZVALS(IPOIN,IPLAN+1)-ZVALS(IPOIN,IPLAN))
               MONITOR(IPOIN,IPLAN)=SQRT(1.D0+MCOEFF(IPOIN)*DSDZ**2)
@@ -235,18 +267,20 @@
 !
 !        < VERTICAL SMOOTHING >
 !
-        DO IPOIN = 1,NPOIN2
-          DO IPLAN = 2,NPLAN-2
-            SMONITOR(IPOIN,IPLAN) = 0.25*(MONITOR(IPOIN,IPLAN-1) +
-     &                                  2*MONITOR(IPOIN,IPLAN  ) +
-     &                                    MONITOR(IPOIN,IPLAN+1))
-          ENDDO              ! IPLAN = 2,NPLAN-2
-        ENDDO                 ! IPOIN = 1,NPOIN2
-        DO IPOIN = 1,NPOIN2
-          DO IPLAN = 2,NPLAN-2
+
+        DO IPLAN = 2,NPLAN-2
+          DO IPOIN = 1,NPOIN2
+            SMONITOR(IPOIN,IPLAN) = 0.25D0*(MONITOR(IPOIN,IPLAN-1) +
+     &                                    2*MONITOR(IPOIN,IPLAN  ) +
+     &                                      MONITOR(IPOIN,IPLAN+1))
+          ENDDO
+        ENDDO
+!
+        DO IPLAN = 2,NPLAN-2
+          DO IPOIN = 1,NPOIN2
             MONITOR(IPOIN,IPLAN) = SMONITOR(IPOIN,IPLAN)
-          ENDDO              ! IPLAN = 2,NPLAN-2
-        ENDDO                 ! IPOIN = 1,NPOIN2
+          ENDDO
+        ENDDO
 !
 !       < HORIZONTAL SMOOTHING >
 !
@@ -254,7 +288,10 @@
 !
         DO IPOIN = 1,NPOIN2
           NNEIGH(IPOIN) = 0.D0
-          DO IPLAN = 1,NPLAN
+        ENDDO
+!
+        DO IPLAN = 1,NPLAN
+          DO IPOIN = 1,NPOIN2
             SMONITOR(IPOIN,IPLAN) = 0.D0
           ENDDO
         ENDDO
@@ -263,17 +300,47 @@
 !       AND COMPUTE A WEIGHTED MEAN OF THE MONITOR FUNCTION ON EACH NODE
 !
         IF(NCSIZE.GT.1) THEN
-          DO ISEG = 1,NSEG2
-            P1 = GLOSEG(ISEG,1)
-            P2 = GLOSEG(ISEG,2)
-!           A SEGMENT MAY APPEAR TWICE IN PARALLEL, HENCE COEF
-            NNEIGH(P1) = NNEIGH(P1)+COEF(ISEG)
-            NNEIGH(P2) = NNEIGH(P2)+COEF(ISEG)
-            DO IPLAN = 1,NPLAN
-              SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)
-     &                           + COEF(ISEG)*MONITOR(P2,IPLAN)
-              SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)
-     &                           + COEF(ISEG)*MONITOR(P1,IPLAN)
+!          DO ISEG = 1,NSEG2
+!            P1 = GLOSEG(ISEG,1)
+!            P2 = GLOSEG(ISEG,2)
+!!           A SEGMENT MAY APPEAR TWICE IN PARALLEL, HENCE COEF
+!            NNEIGH(P1) = NNEIGH(P1)+COEF(ISEG)
+!            NNEIGH(P2) = NNEIGH(P2)+COEF(ISEG)
+!            DO IPLAN = 1,NPLAN
+!              SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)
+!     &                           + COEF(ISEG)*MONITOR(P2,IPLAN)
+!              SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)
+!     &                           + COEF(ISEG)*MONITOR(P1,IPLAN)
+!            ENDDO
+!          ENDDO
+          DO IELEM=1,NELEM
+            DO K=1,3
+              ISEG = MESH2D%ELTSEG%I(IELEM+(K-1)*NELEM)
+              IF(.NOT.YESNO(ISEG)) THEN
+                P1 = GLOSEG(ISEG,1)
+                P2 = GLOSEG(ISEG,2)
+!               A SEGMENT MAY APPEAR TWICE IN PARALLEL
+                IF(MESH2D%IFABOR%I(IELEM+(K-1)*NELEM).NE.-2) THEN
+                  NNEIGH(P1) = NNEIGH(P1)+1.D0
+                  NNEIGH(P2) = NNEIGH(P2)+1.D0
+                  DO IPLAN = 1,NPLAN-1
+                    SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)
+     &                                 + MONITOR(P2,IPLAN)
+                    SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)
+     &                                 + MONITOR(P1,IPLAN)
+                  ENDDO
+                ELSE
+                  NNEIGH(P1) = NNEIGH(P1)+0.5D0
+                  NNEIGH(P2) = NNEIGH(P2)+0.5D0
+                  DO IPLAN = 1,NPLAN-1
+                    SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)
+     &                                 + 0.5D0*MONITOR(P2,IPLAN)
+                    SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)
+     &                                 + 0.5D0*MONITOR(P1,IPLAN)
+                  ENDDO
+                ENDIF
+                YESNO(ISEG)=.TRUE.
+              ENDIF
             ENDDO
           ENDDO
 !         THE POINT ITSELF (MAY APPEAR SEVERAL TIMES IN PARALLEL, HENCE IFAC)
@@ -288,16 +355,35 @@
           CALL PARCOM(SNNEIGH  ,2,MESH2D)
           CALL PARCOM(SSMONITOR,2,MESH3D)
         ELSE
-          DO ISEG = 1,NSEG2
-            P1 = GLOSEG(ISEG,1)
-            P2 = GLOSEG(ISEG,2)
-            NNEIGH(P1) = NNEIGH(P1)+1.D0
-            NNEIGH(P2) = NNEIGH(P2)+1.D0
-            DO IPLAN = 1,NPLAN-1
-              SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)+MONITOR(P2,IPLAN)
-              SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)+MONITOR(P1,IPLAN)
-            ENDDO              ! IPLAN = 1,NPLAN-1
-          ENDDO                ! ISEG = 1,NSEG2
+!          DO ISEG = 1,NSEG2
+!            P1 = GLOSEG(ISEG,1)
+!            P2 = GLOSEG(ISEG,2)
+!            NNEIGH(P1) = NNEIGH(P1)+1.D0
+!            NNEIGH(P2) = NNEIGH(P2)+1.D0
+!            DO IPLAN = 1,NPLAN-1
+!              SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)+MONITOR(P2,IPLAN)
+!              SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)+MONITOR(P1,IPLAN)
+!            ENDDO              ! IPLAN = 1,NPLAN-1
+!          ENDDO                ! ISEG = 1,NSEG2
+!
+          DO IELEM=1,NELEM
+            DO K=1,3
+              ISEG = MESH2D%ELTSEG%I(IELEM+(K-1)*NELEM)
+              IF(.NOT.YESNO(ISEG)) THEN
+                P1 = GLOSEG(ISEG,1)
+                P2 = GLOSEG(ISEG,2)
+                NNEIGH(P1) = NNEIGH(P1)+1.D0
+                NNEIGH(P2) = NNEIGH(P2)+1.D0
+                DO IPLAN = 1,NPLAN-1
+                  SMONITOR(P1,IPLAN) = SMONITOR(P1,IPLAN)
+     &                               +  MONITOR(P2,IPLAN)
+                  SMONITOR(P2,IPLAN) = SMONITOR(P2,IPLAN)
+     &                               +  MONITOR(P1,IPLAN)
+                ENDDO
+                YESNO(ISEG)=.TRUE.
+              ENDIF
+            ENDDO
+          ENDDO
 !         THE POINT ITSELF
           DO IPOIN = 1,NPOIN2
             NNEIGH(IPOIN)=NNEIGH(IPOIN)+1.D0
@@ -310,8 +396,8 @@
 !
 !       FINAL AVERAGING
 !
-        DO IPOIN = 1,NPOIN2
-          DO IPLAN = 2,NPLAN-2
+        DO IPLAN = 2,NPLAN-2
+          DO IPOIN = 1,NPOIN2
             MONITOR(IPOIN,IPLAN)=SMONITOR(IPOIN,IPLAN)/NNEIGH(IPOIN)
           ENDDO
         ENDDO
@@ -323,14 +409,14 @@
 !         OF A GAUSS-SIEDEL TYPE METHOD
 !      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        DO IPOIN = 1,NPOIN2
-          DO IPLAN = 2,NPLAN-1
+        DO IPLAN = 2,NPLAN-1
+          DO IPOIN = 1,NPOIN2
             NEWZ(IPOIN,IPLAN) = (1.D0-RR)*ZVALS(IPOIN,IPLAN) +
      &        RR*( MONITOR(IPOIN,IPLAN  )*ZVALS(IPOIN,IPLAN+1) +
      &             MONITOR(IPOIN,IPLAN-1)*ZVALS(IPOIN,IPLAN-1) ) /
      &            (MONITOR(IPOIN,IPLAN)+MONITOR(IPOIN,IPLAN-1))
-          ENDDO              ! IPLAN = 2,NPLAN-1
-        ENDDO                 ! IPOIN = 1,NPOIN2
+          ENDDO
+        ENDDO
 !
 !      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !      4. FOR EACH EXTREMUM, MOVE NEAREST NEW MESH POINT
@@ -339,17 +425,17 @@
 !
         DO IPOIN = 1,NPOIN2
           DO IEXTR = 1,NEXTR(IPOIN)
-            MINDIST = 1.E10
+            MINDIST = 1.D10
             JPLAN = 0
             DO IPLAN = 2,NPLAN-1
               IF( ABS(NEWZ(IPOIN,IPLAN)-ZEXT(IPOIN,IEXTR))
      &                                     .LT. MINDIST ) THEN
                 MINDIST = ABS(NEWZ(IPOIN,IPLAN)-ZEXT(IPOIN,IEXTR))
                 JPLAN = IPLAN
-              ENDIF        ! POINT IPLAN IS NEAREST YET TO EXTREMUM
+              ENDIF         ! POINT IPLAN IS NEAREST YET TO EXTREMUM
             ENDDO           ! IPLAN = 2,NPLAN-1
             NEWZ(IPOIN,JPLAN) = ZEXT(IPOIN,IEXTR)
-          ENDDO              ! IEXTR = 1,NEXTR(IPOIN)
+          ENDDO               ! IEXTR = 1,NEXTR(IPOIN)
         ENDDO                 ! IPOIN = 1,NPOIN2
 !
 !      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -386,17 +472,17 @@
             LASTJ=JPLAN
           ENDDO               ! IPLAN = 1,NPLAN
 !
-        ENDDO               ! IPOIN = 1,NPOIN2
+        ENDDO                 ! IPOIN = 1,NPOIN2
 !
 !      ~~~~~~~~~~~~~~~~~~~
 !      6. SET ZVALS = NEWZ
 !      ~~~~~~~~~~~~~~~~~~~
 !
-        DO IPOIN = 1,NPOIN2
-          DO IPLAN = 1,NPLAN
+        DO IPLAN = 1,NPLAN
+          DO IPOIN = 1,NPOIN2
             ZVALS(IPOIN,IPLAN) = NEWZ(IPOIN,IPLAN)
-          ENDDO              ! IPLAN = 1,NPLAN
-        ENDDO                ! IPOIN = 1,NPOIN2
+          ENDDO
+        ENDDO
 !
 !-----------------------------------------------------------------------
 !
@@ -410,5 +496,10 @@
 !
 !-----------------------------------------------------------------------
 !
+      DEALLOCATE(YESNO)
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
+

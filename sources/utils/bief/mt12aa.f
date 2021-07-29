@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT12AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT12AA
+!                   *****************
 !
      &(  A11 , A12 , A13 ,
      &   A21 , A22 , A23 ,
@@ -213,10 +213,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
-200       FORMAT(1X,'MT12AA (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &              1I6,' VERIFIER ICOORD')
+          WRITE(LU,201) ICOORD
 201       FORMAT(1X,'MT12AA (BIEF) : IMPOSSIBLE COMPONENT ',
      &              1I6,' CHECK ICOORD')
           CALL PLANTE(0)
@@ -339,8 +336,7 @@
       ENDDO ! IELEM
 !
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+          WRITE(LU,201) ICOORD
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -350,10 +346,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,IELMU
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,IELMU
-100     FORMAT(1X,'MT12AA (BIEF) :',/,
-     &         1X,'COMBINAISON DE F ET U: ',1I6,2X,1I6,' NON PREVUE')
+        WRITE(LU,101) IELMF,IELMU
 101     FORMAT(1X,'MT12AA (BIEF) :',/,
      &        1X,'COMBINATION OF F AND U: ',1I6,2X,1I6,' NOT AVAILABLE')
         CALL PLANTE(0)

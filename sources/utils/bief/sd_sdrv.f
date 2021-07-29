@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE SD_SDRV
-!                    ******************
+!                   ******************
+                    SUBROUTINE SD_SDRV
+!                   ******************
 !
      &(N,P,IP,IA,JA,A,B,Z,NSP,ISP,RSP,ESP,PATH,FLAG)
 !
@@ -198,7 +198,7 @@
       INTEGER, INTENT(IN)    :: N,NSP,PATH
       INTEGER, INTENT(INOUT) :: FLAG,P(N),IP(*),IA(*),JA(*),ISP(*),ESP
       DOUBLE PRECISION, INTENT(IN)    :: B(N)
-      DOUBLE PRECISION, INTENT(INOUT) :: A(1),Z(N),RSP(NSP)
+      DOUBLE PRECISION, INTENT(INOUT) :: A(*),Z(N),RSP(NSP)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

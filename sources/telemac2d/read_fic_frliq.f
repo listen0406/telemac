@@ -1,8 +1,8 @@
-!                    *************************
-                     SUBROUTINE READ_FIC_FRLIQ
-!                    *************************
+!                   *************************
+                    SUBROUTINE READ_FIC_FRLIQ
+!                   *************************
 !
-     &( Q , WHAT , AT , NFIC , LISTIN , FOUND )
+     &( Q , WHAT , AT , NFIC , LISTIN , FOUND)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -60,13 +60,17 @@
 !| Q              |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
 !| WHAT           |-->| VARIABLE TO LOOK FOR IN 9 CHARACTERS
+!| MARDAT         |-->| REFERENCE DATE OF THE SIMUMATION
+!| MARTIM         |-->| REFERENCE TIME OF THE SIMULATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC2D, ONLY : INFIC_RFF,TIME_RFF,CHOIX_RFF,
      &                                   IL1_RFF,IL2_RFF,TL1_RFF,
      &                                   TL2_RFF,NVALUE_RFF,
      &                                   LASTWHAT_RFF,LASTAT_RFF,
-     &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF
+     &                                   NLIG_RFF,MAXVALUE_RFF,DEJA_RFF,
+     &                                   LIQ_REF_DATE, LIQ_TEL_OFFSET
+      USE BIEF, ONLY : DATE_MJD2SEC
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -91,6 +95,9 @@
       DOUBLE PRECISION, PARAMETER :: TOL = 1.D-3
 !
       CHARACTER(LEN=SIZELIGN) :: LIGNE
+
+      DOUBLE PRECISION OFFSET
+      DOUBLE PRECISION AT_DATE
 !
       INTRINSIC ABS,CHAR
 !
@@ -102,28 +109,29 @@
 !
       IF(.NOT.DEJA_RFF) THEN
         REWIND(NFIC)
+        LIQ_REF_DATE = 0
 !       SKIPS COMMENTS
 1       READ(NFIC,FMT='(A)',ERR=10) LIGNE
         GO TO 20
 10      CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DE LECTURE DANS LE'
-          WRITE(LU,*) 'FICHIER DES FRONTIERES LIQUIDES'
-          WRITE(LU,*) 'SANS DOUTE UN PROBLEME DE FORMAT DE FICHIER'
-          WRITE(LU,*) 'RETOURS CHARRIOTS WINDOWS SUR UNIX OU LINUX'
-          WRITE(LU,*) 'LIGNE FAUTIVE :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READ ERROR IN THE'
-          WRITE(LU,*) 'LIQUID BOUNDARIES FILE'
-          WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-          WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
-          WRITE(LU,*) 'GUILTY LINE:'
-        ENDIF
+        WRITE(LU,*) 'READ ERROR IN THE'
+        WRITE(LU,*) 'LIQUID BOUNDARIES FILE'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+        WRITE(LU,*) 'GUILTY LINE:'
         WRITE(LU,*) LIGNE
         CALL PLANTE(1)
         STOP
 20      CONTINUE
+        IF(LIGNE(1:8).EQ.'#REFDATE') THEN
+          CALL READ_REF_DATE(LIGNE, LIQ_REF_DATE)
+          IF (TEL_OFFSET.LE.1.D-16) THEN
+            WRITE(LU,*) 'REFERENCE DATE IN LIQ BND FILE'
+            WRITE(LU,*) 'MISSING ORIGINAL DATE OF TIME IN STEERING FILE'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
         IF(LIGNE(1:1).EQ.'#') GO TO 1
 !
 !       FINDS OUT WHAT AND HOW MANY VALUES ARE GIVEN IN THE FILE
@@ -153,20 +161,11 @@
         NVALUE_RFF = NVALUE_RFF + 1
         IF(NVALUE_RFF.EQ.0) THEN
           IF(LIGNE(IDEB:IFIN-1).NE.'T') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LA PREMIERE VARIABLE DOIT ETRE LE TEMPS T'
-            WRITE(LU,*) 'DANS LE FICHIER DES FRONTIERES LIQUIDES'
-            WRITE(LU,*) 'AUTRE CAUSE POSSIBLE :'
-            WRITE(LU,*) 'IL Y A DES TABULATIONS DANS LE FICHIER'
-            WRITE(LU,*) 'CHANGER LES TABULATIONS EN ESPACES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FIRST VALUE MUST BE TIME_RFF, DENOTED T'
-            WRITE(LU,*) 'IN FILE OF LIQUID BOUNDARIES'
-            WRITE(LU,*) 'OTHER POSSIBLE CAUSE:'
-            WRITE(LU,*) 'THERE ARE TABS IN THE FILE'
-            WRITE(LU,*) 'CHANGE TABS INTO SPACES'
-          ENDIF
+          WRITE(LU,*) 'FIRST VALUE MUST BE TIME_RFF, DENOTED T'
+          WRITE(LU,*) 'IN FILE OF LIQUID BOUNDARIES'
+          WRITE(LU,*) 'OTHER POSSIBLE CAUSE:'
+          WRITE(LU,*) 'THERE ARE TABS IN THE FILE'
+          WRITE(LU,*) 'CHANGE TABS INTO SPACES'
           CALL PLANTE(1)
           STOP
           ENDIF
@@ -174,12 +173,7 @@
           CHOIX_RFF(NVALUE_RFF)='         '
           CHOIX_RFF(NVALUE_RFF)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AUGMENTER MAXVALUE_RFF DANS READ_FIC_FRLIQ'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'INCREASE MAXVALUE_RFF IN READ_FIC_FRLIQ'
-          ENDIF
+          WRITE(LU,*) 'INCREASE MAXVALUE_RFF IN READ_FIC_FRLIQ'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -195,16 +189,9 @@
         IF(LIGNE(1:1).NE.'#') NLIG_RFF=NLIG_RFF+1
         GO TO 998
 999     CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DE LECTURE SUR LE FICHIER DES FRONTIERES'
-          WRITE(LU,*) 'LIQUIDES A LA LIGNE DE DONNEES : ',NLIG_RFF
-          WRITE(LU,*) '(COMMENTAIRES NON COMPTES)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READING ERROR ON THE LIQUID BOUNDARIES FILE'
-          WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFF
-          WRITE(LU,*) '(COMMENTS EXCLUDED)'
-        ENDIF
+        WRITE(LU,*) 'READING ERROR ON THE LIQUID BOUNDARIES FILE'
+        WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFF
+        WRITE(LU,*) '(COMMENTS EXCLUDED)'
         CALL PLANTE(1)
         STOP
 1000    CONTINUE
@@ -239,6 +226,19 @@
         CLOSE(NFIC)
         DEJA_RFF = .TRUE.
 !
+        ! If reference date is available adding offset (from date in
+        ! file)
+        IF (ANY(LIQ_REF_DATE.NE.0)) THEN
+          OFFSET = DATE_MJD2SEC(LIQ_REF_DATE(1:3), LIQ_REF_DATE(4:6))
+          TIME_RFF = TIME_RFF + OFFSET
+          LIQ_TEL_OFFSET = TEL_OFFSET
+          WRITE(LU,*) 'USING REFERENCE DATE FOR LIQUID BOUNDARIES:'
+          WRITE(LU,666) LIQ_REF_DATE
+666       FORMAT(5X,1I4,'-',1I0.2,'-',1I0.2,' ',
+     &           1I0.2,':',1I0.2,':',1I0.2)
+        ELSE
+          LIQ_TEL_OFFSET = 0.D0
+        ENDIF
         IL1_RFF = 1
         IL2_RFF = 2
         TL1_RFF = TIME_RFF(1)
@@ -247,14 +247,8 @@
         LASTWHAT_RFF = '         '
         LASTAT_RFF = 0.D0
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE FICHIER DES FRONTIERES LIQUIDES CONTIENT'
-          WRITE(LU,*) NLIG_RFF,' LIGNES AVEC :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
-          WRITE(LU,*) NLIG_RFF,' LINES WITH:'
-        ENDIF
+        WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
+        WRITE(LU,*) NLIG_RFF,' LINES WITH:'
         WRITE(LU,*) (CHOIX_RFF(IVALUE),IVALUE=1,NVALUE_RFF)
 !
       ENDIF
@@ -270,6 +264,9 @@
 !-----------------------------------------------------------------------
 !
 !
+      ! using at_date in case we have an offset from the liq reference
+      ! date
+      AT_DATE = AT + LIQ_TEL_OFFSET
 !     WHICH VARIABLE ?
       IWHAT = 0
       DO J=1,NVALUE_RFF
@@ -280,28 +277,21 @@
         RETURN
       ENDIF
 !
-70    IF(AT.GE.TL1_RFF-TOL.AND.AT.LE.TL2_RFF+TOL) THEN
+70    IF(AT_DATE.GE.TL1_RFF-TOL.AND.AT_DATE.LE.TL2_RFF+TOL) THEN
         IF(TL2_RFF.GT.TL1_RFF) THEN
-          TETA = (AT-TL1_RFF)/(TL2_RFF-TL1_RFF)
+          TETA = (AT_DATE-TL1_RFF)/(TL2_RFF-TL1_RFF)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ERREUR, LE TEMPS ',TL2_RFF
-            WRITE(LU,*) 'EST INFERIEUR OU EGAL A CELUI'
-            WRITE(LU,*) 'DE LA LIGNE PRECEDENTE : ',TL1_RFF
-            WRITE(LU,*) 'DANS LE FICHIER DES FRONTIERES LIQUIDES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ERROR, TIME ',TL2_RFF
-            WRITE(LU,*) 'IS LESS OR EQUAL TO THE TIME'
-            WRITE(LU,*) 'OF THE PREVIOUS LINE: ',TL1_RFF
-            WRITE(LU,*) 'IN THE FILE OF LIQUID BOUNDARIES'
-          ENDIF
+          WRITE(LU,*) 'ERROR, TIME ',TL2_RFF
+          WRITE(LU,*) 'IS LESS OR EQUAL TO THE TIME'
+          WRITE(LU,*) 'OF THE PREVIOUS LINE: ',TL1_RFF
+          WRITE(LU,*) 'IN THE FILE OF LIQUID BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
       ELSE
         DO J=1,NLIG_RFF-1
-          IF(AT.GE.TIME_RFF(J)-TOL.AND.AT.LE.TIME_RFF(J+1)+TOL) THEN
+          IF(AT_DATE.GE.TIME_RFF(J)-TOL.AND.
+     &       AT_DATE.LE.TIME_RFF(J+1)+TOL) THEN
             TL1_RFF=TIME_RFF(J)
             TL2_RFF=TIME_RFF(J+1)
             IL1_RFF=J
@@ -312,21 +302,11 @@
         IL1_RFF=IL2_RFF
         IL2_RFF=IL2_RFF+1
         IF(IL2_RFF.GT.NLIG_RFF) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'T=',AT,' HORS LIMITES'
-            WRITE(LU,*) 'DU FICHIER DES FRONTIERES LIQUIDES'
-            WRITE(LU,*) 'NOMBRE DE LIGNES : ',NLIG_RFF
-            WRITE(LU,*) 'SUR CERTAINS COMPILATEURS'
-            WRITE(LU,*) 'IL FAUT AJOUTER UNE LIGNE VIDE'
-            WRITE(LU,*) 'A LA FIN DU FICHIER'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
-            WRITE(LU,*) 'OF THE FILE OF LIQUID BOUNDARIES'
-            WRITE(LU,*) 'NUMBER OF LINES : ',NLIG_RFF
-            WRITE(LU,*) 'SOME COMPILERS REQUIRE AN'
-            WRITE(LU,*) 'EMPTY LINE AT THE END OF THE FILE'
-          ENDIF
+          WRITE(LU,*) 'T=',AT_DATE,' OUT OF RANGE'
+          WRITE(LU,*) 'OF THE FILE OF LIQUID BOUNDARIES'
+          WRITE(LU,*) 'NUMBER OF LINES : ',NLIG_RFF
+          WRITE(LU,*) 'SOME COMPILERS REQUIRE AN'
+          WRITE(LU,*) 'EMPTY LINE AT THE END OF THE FILE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -343,12 +323,11 @@
 !     PRINTS ONLY IF NEW TIME_RFF OR NEW VALUE IS ASKED
 !
       IF(LISTIN) THEN
-        IF(ABS(AT-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'FRONTIERE LIQUIDE : ',WHAT,'=',Q
-          IF(LNG.EQ.2) WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',Q
+        IF(ABS(AT_DATE-LASTAT_RFF).GT.TOL.OR.LASTWHAT_RFF.NE.WHAT) THEN
+          WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',Q
         ENDIF
       ENDIF
-      LASTAT_RFF=AT
+      LASTAT_RFF=AT_DATE
       LASTWHAT_RFF=WHAT
 !
 !-----------------------------------------------------------------------

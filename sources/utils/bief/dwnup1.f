@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DWNUP1
-!                    *****************
+!                   *****************
+                    SUBROUTINE DWNUP1
+!                   *****************
 !
      &(X, A,B ,DITR,MESH)
 !
@@ -103,8 +103,6 @@
 !
       INTEGER IELM,NPOIN,NELEM,NELMAX
 !
-      DOUBLE PRECISION C
-!
       CHARACTER(LEN=1) TYPD,TYPX
 !
 !-----------------------------------------------------------------------
@@ -134,7 +132,7 @@
 ! 2) RESUMES INVERSIONS OF DIAGONAL MATRICES
 !
       IF(TYPD(1:1).NE.'I') THEN
-        CALL OV( 'X=XY    ' , X%R , A%D%R , X%R , C , NPOIN )
+        CALL OV('X=XY    ', X=X%R, Y=A%D%R, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------

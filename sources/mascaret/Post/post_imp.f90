@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -70,7 +70,7 @@ subroutine POST_IMP( &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :   IMPRESSION DES VALEURS DES VARIABLES SUR LISTING
 !  --------
@@ -208,7 +208,6 @@ subroutine POST_IMP( &
    integer      :: nb_tab      ! Nombre de tableaux d'impression
    integer      :: nb_col      ! Nombre de colonnes par tableau
    integer      :: decal       ! Decalage d'indice pour le tableau de variable
-   character(6) :: fmt_var_lst ! Format des variables a sortir sur listing
    real(DOUBLE) :: vol_apporte        ! Volume apporte dans un bief pendant un pas de temps
    real(DOUBLE) :: vol_bief_precedent ! Volume du bief au temps precedent
    real(DOUBLE) :: vol_bief_total     ! Volume total du bief
@@ -276,7 +275,7 @@ subroutine POST_IMP( &
    if( Regime == REGIME_NON_PERMANENT ) then
       call CONVERSION_TEMPS( jour , heure , minute , seconde , Temps )
       write(UniteListing, &
-          '(" DT = ",F6.2  ,/, &
+          '(" DT = ",F10.2  ,/, &
           & " JOUR = ",I4," HEURE = ",I3," MINUTE = ",I3," SECONDE = ",I3,/)') &
           DT, jour, heure, minute, seconde
    endif

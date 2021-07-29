@@ -8,9 +8,7 @@
 %	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
 %----------------------------------------------------------------------------------------
 \documentclass[Tomawac]{../../data/TelemacDoc} % Default font size and left-justified equations
-%\documentclass[Telemac2D,french]{TelemacDoc} % Default font size and left-justified equations in french
-\include{header}
- 
+
 \begin{document}
 
 \let\cleardoublepage\clearpage
@@ -18,10 +16,9 @@
 %----------------------------------------------------------------------------------------
 %	TITLE PAGE
 %----------------------------------------------------------------------------------------
-\title{Tomawac}
+\title{\tomawac}
 \subtitle{User Manual}
-\version{7.2}
-\author{Thomas Awk}
+\version{\telmaversion}
 \date{\today}
 \maketitle
 \clearpage
@@ -37,10 +34,9 @@
 
 \TelemacCopyright{}
 
-
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 %	TABLE OF CONTENTS
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 
 
 \pagestyle{empty} % No headers
@@ -51,9 +47,9 @@
 
 \pagestyle{fancy} % Print headers again
 
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 %	CHAPTER 1: Introduction
-%----------------------------------------------------------------------------------------
+%-------------------------------------------------------------------------------
 
 \input{latex/introduction}
 \input{latex/representingwaves}
@@ -63,13 +59,8 @@
 \input{latex/numerical}
 \input{latex/io}
 \input{latex/controlling}
-%---------------------------------------------------------------------------
-% Bibliography
-%---------------------------------------------------------------------------
-\bibliographystyle{plainnat}
-
-\bibliography{biblio}
-\newpage 
+\input{latex/api}
+\newpage
 \appendix
 \chapter{appendix}
 \input{latex/outputvariable}
@@ -78,5 +69,11 @@
 \input{latex/filestrust}
 \input{latex/parall}
 
+%---------------------------------------------------------------------------
+% Bibliography
+%---------------------------------------------------------------------------
+\bibliographystyle{plainnat}
+
+\bibliography{../../data/biblio}
 
 \end{document}

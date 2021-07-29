@@ -12,7 +12,7 @@ RESULTS FILE                ='r2d_friction_2.slf'
 /
 BOUNDARY CONDITIONS FILE    ='geo_friction.cli'
 /
-FORTRAN FILE                = f90_2
+FORTRAN FILE                = f90
 /
 GEOMETRY FILE               ='geo_friction.slf'
 /
@@ -37,7 +37,7 @@ GAMMA : 3.3
 WAVE HEIGHTS SMOOTHING          = NO
 /
 VARIABLES FOR GRAPHIC PRINTOUTS =
-'HS,ZF,ZS,INC,D, FX,FY,SXX,SXY,SYY,T01,T02,TM'
+'HS,ZF,ZS,INC,D,FX,FY,SXX,SXY,SYY,T01,T02,TM'
 NUMBER OF PRIVATE VARIABLES     = 4
 /
 /---------------------------------------------------------------------

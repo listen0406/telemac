@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -45,7 +45,7 @@ subroutine  KSING                       ( &
 !                             P. CHERUBINI
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION :
 !   --------
@@ -148,6 +148,7 @@ subroutine  KSING                       ( &
    integer             :: ipoint       ! Compteur
    integer :: nb_point, nb_q_ref, nb_z_ref
    integer :: type   ! Type de la singularite
+   integer :: epaisseur_seuil
    real(DOUBLE)   :: ALPHA,BETA   ! Coefficients de discretisation de la loi d'une
    real(DOUBLE)   :: GAMMA, DELTA ! singularite definie au moyen d'une famille de courbes
    real(DOUBLE)   :: cote_amont, cote_aval
@@ -159,6 +160,7 @@ subroutine  KSING                       ( &
    real(DOUBLE)   :: x_loc, y_loc
    real(DOUBLE)   :: largeur, ZBASSE,ZHAUTE
    real(DOUBLE)   :: cote_crete, coeff_debit
+   real(DOUBLE)   :: debit_usine
    !character(132) :: arbredappel_old
    integer        :: num_section     ! numero d'une section
    integer        :: num_bief        ! numero du bief correspondant
@@ -282,6 +284,8 @@ subroutine  KSING                       ( &
             nb_point    = size(Singularite(NumSeuil)%PtX)
             cote_crete  = Singularite(NumSeuil)%CoteCrete
             coeff_debit = Singularite(NumSeuil)%Coeffdebit
+            epaisseur_seuil = Singularite(NumSeuil)%Epaisseur_Seuil
+            debit_usine = singularite(Numseuil)%Debit
 
             if( ZAM > cote_crete .or. ZAV > cote_crete ) then
 
@@ -292,13 +296,17 @@ subroutine  KSING                       ( &
                      Singularite(NumSeuil)%PtX    , &
                      Singularite(NumSeuil)%PtY    , &
                      coeff_debit                  , &
-            Singularite(NumSeuil)%Epaisseur_Seuil , &
+                     epaisseur_seuil              , &
                      Erreur                         &
                                           )
 
                if( Erreur%Numero /= 0 ) then
                   return
                end if
+            else
+               DQDZAM = 0._DOUBLE
+               DQDZAV = 0._DOUBLE
+               QSING  = debit_usine
             end if
 
          case( SINGULARITE_TYPE_CRETE_COEFF )
@@ -306,6 +314,8 @@ subroutine  KSING                       ( &
             sing        = Singularite(NumSeuil)
             cote_crete  = Singularite(NumSeuil)%CoteCrete
             coeff_debit = Singularite(NumSeuil)%Coeffdebit
+            epaisseur_seuil = Singularite(NumSeuil)%Epaisseur_Seuil
+            debit_usine = singularite(Numseuil)%Debit
 
             call RHSBP_SECTION_S      ( &
                largeur                , &
@@ -335,13 +345,17 @@ subroutine  KSING                       ( &
                      sing%PtX                     , &
                      sing%PtY                     , &
                      coeff_debit                  , &
-            Singularite(NumSeuil)%Epaisseur_Seuil , &
+                     epaisseur_seuil              , &
                      Erreur                         &
                                           )
 
                if( Erreur%Numero /= 0 ) then
                   return
                end if
+            else
+               DQDZAM = 0._DOUBLE
+               DQDZAV = 0._DOUBLE
+               QSING  = debit_usine
             end if
 
          case( SINGULARITE_TYPE_Z_T )

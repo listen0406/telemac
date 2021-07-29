@@ -1,9 +1,9 @@
-!                    ***************************
-                     SUBROUTINE BEDLOAD_SOLVS_VF
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BEDLOAD_SOLVS_VF
+!                   ***************************
 !
      &(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,BREACH,NSEG,NPTFR,NPOIN,
-     & KENT,KDIR,KDDL,DT,T10,ZFCL,FLUX,CSF_SABLE,FLBCLA,AVA,LIQBOR,QBOR,
+     & KENT,KDIR,KDDL,DT,ZFCL,FLUX,CSF_SABLE,FLBCLA,AVA,LIQBOR,QBOR,
      & NUBO,VNOIN)
 !
 !***********************************************************************
@@ -78,7 +78,6 @@
 !| QBOR           |-->| PRESCRIBED BEDLOAD DISCHARGES
 !| QSX            |<->| BEDLOAD TRANSPORT RATE X-DIRECTION
 !| QSY            |<->| BEDLOAD TRANSPORT RATE Y-DIRECTION
-!| T10            |<->| WORK BIEF_OBJ STRUCTURE
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| VNOIN          |-->| OUTWARD UNIT NORMALS
 !| ZFCL           |<->| BEDLOAD EVOLUTION FOR EACH SEDIMENT CLASS
@@ -97,16 +96,16 @@
       INTEGER,          INTENT(IN)    :: NSEG,NPTFR,NPOIN,KENT,KDIR,KDDL
       DOUBLE PRECISION, INTENT(IN)    :: DT,CSF_SABLE
       DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN)
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T10,FLBCLA,ZFCL,FLUX
-! RA
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FLBCLA,ZFCL,FLUX
       INTEGER, INTENT(IN)             :: NUBO(2,NSEG)
       DOUBLE PRECISION, INTENT(IN)    :: VNOIN(3,NSEG)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: ISEGIN,K,N,IEL,IEL1,IEL2
+      INTEGER          :: ISEGIN,K,N,IEL,IEL1,IEL2,IELEM,NELEM,ERR
       DOUBLE PRECISION :: QSMOY1,QSMOY2,QSP,VNOIN1,VNOIN2,RNORM,XN,YN
       DOUBLE PRECISION :: ZFCLDIR,PROD_SCAL
+      LOGICAL, ALLOCATABLE :: YESNO(:)
 !
 !======================================================================!
 !======================================================================!
@@ -114,86 +113,134 @@
 !======================================================================!
 !======================================================================!
 !
-!     INTIALISES THE DIVERGENCE
+      NELEM = MESH%NELEM
+      ALLOCATE(YESNO(NSEG),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'YESNO')
+!     INITIALIZATION OF YESNO
+      DO K=1,NSEG
+        YESNO(K)=.FALSE.
+      ENDDO
+!
+!     INITIALISES THE DIVERGENCE
 !
       CALL OS('X=0     ', X=FLUX)
 !
 !     DETERMINES THE OUTGOING FLUX FOR EACH CELL
 !
-      DO ISEGIN = 1, NSEG
-!
-        IEL1 = NUBO(1,ISEGIN)
-        IEL2 = NUBO(2,ISEGIN)
-!
-        ! II.1 - SEGMENT LENGTH (RNORM)
-        ! ----------------------------------
-        VNOIN1 = VNOIN(1,ISEGIN)
-        VNOIN2 = VNOIN(2,ISEGIN)
-        RNORM  = VNOIN(3,ISEGIN)
-        PROD_SCAL= (MESH%X%R(IEL2)-MESH%X%R(IEL1))*VNOIN1+
-     &             (MESH%Y%R(IEL2)-MESH%Y%R(IEL1))*VNOIN2
-        IF(PROD_SCAL.LT.0.D0)THEN
-          IEL1 = NUBO(2,ISEGIN)
-          IEL2 = NUBO(1,ISEGIN)
-        ENDIF
-        ! II.2 - QS FOR THE SEGMENT, BROKEN UP ACCORDING TO X AND Y
-        ! ---------------------------------------------
-        QSMOY1 = 0.5D0*(QSX%R(IEL1) + QSX%R(IEL2))
-        QSMOY2 = 0.5D0*(QSY%R(IEL1) + QSY%R(IEL2))
-        ! II.3 - PROJECTS QS FOR THE SEGMENT ONTO THE SEGMENT NORMAL
-        ! ------------------------------------------------------------
-        QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
-        ! II.4 - UPWIND SCHEME ON NODES WITH A "PROBLEM"
-        ! ----------------------------------------------
-        IF(BREACH%I(IEL1).EQ.1.AND.QSP.GT.0.D0) THEN
-          QSMOY1 = QSX%R(IEL1)
-          QSMOY2 = QSY%R(IEL1)
-        ENDIF
-        IF(BREACH%I(IEL2).EQ.1.AND.QSP.LT.0.D0) THEN
-          QSMOY1 = QSX%R(IEL2)
-          QSMOY2 = QSY%R(IEL2)
-        ENDIF
-        QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
-        ! II.5 - INTEGRATES BY THE SEGMENT LENGTH
-        ! ---------------------------------------------
-        FLUX%R(IEL1) = FLUX%R(IEL1) + RNORM*QSP
-        FLUX%R(IEL2) = FLUX%R(IEL2) - RNORM*QSP
+      DO IELEM=1,NELEM
+        DO K=1,3
+          ISEGIN = MESH%ELTSEG%I(IELEM+(K-1)*NELEM)
+          IF(.NOT.YESNO(ISEGIN)) THEN
+            IEL1 = NUBO(1,ISEGIN)
+            IEL2 = NUBO(2,ISEGIN)
+            ! II.1 - SEGMENT LENGTH (RNORM)
+            ! -----------------------------
+            VNOIN1 = VNOIN(1,ISEGIN)
+            VNOIN2 = VNOIN(2,ISEGIN)
+            RNORM  = VNOIN(3,ISEGIN)
+            PROD_SCAL= (MESH%X%R(IEL2)-MESH%X%R(IEL1))*VNOIN1+
+     &                 (MESH%Y%R(IEL2)-MESH%Y%R(IEL1))*VNOIN2
+            IF(PROD_SCAL.LT.0.D0) THEN
+              IEL1 = NUBO(2,ISEGIN)
+              IEL2 = NUBO(1,ISEGIN)
+            ENDIF
+            ! II.2 - QS FOR THE SEGMENT, BROKEN UP ACCORDING TO X AND Y
+            ! ---------------------------------------------------------
+            QSMOY1 = 0.5D0*(QSX%R(IEL1) + QSX%R(IEL2))
+            QSMOY2 = 0.5D0*(QSY%R(IEL1) + QSY%R(IEL2))
+            ! II.3 - PROJECTS QS FOR THE SEGMENT ONTO THE SEGMENT NORMAL
+            ! ----------------------------------------------------------
+            QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
+            ! II.4 - UPWIND SCHEME ON NODES WITH A "PROBLEM"
+            ! ----------------------------------------------
+            IF(BREACH%I(IEL1).EQ.1.AND.QSP.GT.0.D0) THEN
+              QSMOY1 = QSX%R(IEL1)
+              QSMOY2 = QSY%R(IEL1)
+            ENDIF
+            IF(BREACH%I(IEL2).EQ.1.AND.QSP.LT.0.D0) THEN
+              QSMOY1 = QSX%R(IEL2)
+              QSMOY2 = QSY%R(IEL2)
+            ENDIF
+            QSP = VNOIN1*QSMOY1 + VNOIN2*QSMOY2
+            ! II.5 - INTEGRATES BY THE SEGMENT LENGTH
+            ! ---------------------------------------
+            IF(MESH%IFABOR%I(IELEM+(K-1)*NELEM).NE.-2) THEN
+              FLUX%R(IEL1) = FLUX%R(IEL1) + RNORM*QSP
+              FLUX%R(IEL2) = FLUX%R(IEL2) - RNORM*QSP
+            ELSE
+!           IF IT IS AN INTERFACE EDGE IN PARALLEL, ONLY HALF
+              FLUX%R(IEL1) = FLUX%R(IEL1) + 0.5D0*RNORM*QSP
+              FLUX%R(IEL2) = FLUX%R(IEL2) - 0.5D0*RNORM*QSP
+            ENDIF
+            YESNO(ISEGIN)=.TRUE.
+          ENDIF
+        ENDDO
       ENDDO
 !
 !     BOUNDARIES
 !
-      DO K = 1 , NPTFR
-        IEL = MESH%NBOR%I(K)
-!       VECTOR NORMAL TO A BOUNDARY NODE
-!       VERSION WHICH IS NOT NORMED
-        XN = MESH%XNEBOR%R(K+NPTFR)
-        YN = MESH%YNEBOR%R(K+NPTFR)
+      IF(NCSIZE.LE.1) THEN
+        DO K = 1 , NPTFR
+          IEL = MESH%NBOR%I(K)
+!         VECTOR NORMAL TO A BOUNDARY NODE
+!         VERSION WHICH IS NOT NORMED
+          XN = MESH%XNEBOR%R(K+NPTFR)
+          YN = MESH%YNEBOR%R(K+NPTFR)
 !
-!       ADDING BOUNDARY FLUX AT OPEN BOUNDARIES
-!       QBOR HAS PRIORITY HERE, SO IN CASE OF LIQBOR=KENT
-!       LIMTEC=KDIR WILL NOT BE CONSIDERED, SEE BEDLOAD_SOLVS_FE
-!       FOR MORE EXPLANATIONS
+!         ADDING BOUNDARY FLUX AT OPEN BOUNDARIES
+!         QBOR HAS PRIORITY HERE, SO IN CASE OF LIQBOR=KENT
+!         LIMTEC=KDIR WILL NOT BE CONSIDERED, SEE BEDLOAD_SOLVS_FE
+!         FOR MORE EXPLANATIONS
 !
-        IF(LIQBOR%I(K).EQ.KENT) THEN
-          FLBCLA%R(K) = QBOR%R(K)
-          FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)
-        ELSEIF(LIMTEC%I(K).EQ.KDDL.OR.LIMTEC%I(K).EQ.KDIR) THEN
-!         IF KDIR WILL BE UPDATED LATER
-          FLBCLA%R(K)= QSX%R(IEL)*XN + QSY%R(IEL)*YN
-!         ADDS THE CONTRIBUTION OF THE FLUX ON THE BOUNDARY SEGMENT
-          FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)
-        ELSE
-!         NO SEDIMENT FLUX ACCROSS SOLID BOUNDARIES
-          FLBCLA%R(K)=0.D0
-        ENDIF
-      ENDDO
+          IF(LIQBOR%I(K).EQ.KENT) THEN
+            FLBCLA%R(K) = QBOR%R(K)
+            FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)
+          ELSEIF(LIMTEC%I(K).EQ.KDDL.OR.LIMTEC%I(K).EQ.KDIR) THEN
+!           IF KDIR WILL BE UPDATED LATER
+            FLBCLA%R(K)= QSX%R(IEL)*XN + QSY%R(IEL)*YN
+!           ADDS THE CONTRIBUTION OF THE FLUX ON THE BOUNDARY SEGMENT
+            FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)
+          ELSE
+!           NO SEDIMENT FLUX ACCROSS SOLID BOUNDARIES
+            FLBCLA%R(K)=0.D0
+          ENDIF
+        ENDDO
+      ELSE
+!       COMPUTED ONLY ONCE WHEN THE LIQUID BOUNDARY NODE BELONGS TO
+!       2 SUBDDOMAINS
+        DO K = 1 , NPTFR
+          IEL = MESH%NBOR%I(K)
+!         VECTOR NORMAL TO A BOUNDARY NODE
+!         VERSION WHICH IS NOT NORMED
+          XN = MESH%XNEBOR%R(K+NPTFR)
+          YN = MESH%YNEBOR%R(K+NPTFR)
+!
+!         ADDING BOUNDARY FLUX AT OPEN BOUNDARIES
+!         QBOR HAS PRIORITY HERE, SO IN CASE OF LIQBOR=KENT
+!         LIMTEC=KDIR WILL NOT BE CONSIDERED, SEE BEDLOAD_SOLVS_FE
+!         FOR MORE EXPLANATIONS
+!
+          IF(LIQBOR%I(K).EQ.KENT) THEN
+            FLBCLA%R(K) = QBOR%R(K)
+            FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)*MESH%IFAC%I(IEL)
+          ELSEIF(LIMTEC%I(K).EQ.KDDL.OR.LIMTEC%I(K).EQ.KDIR) THEN
+!           IF KDIR WILL BE UPDATED LATER
+            FLBCLA%R(K)= QSX%R(IEL)*XN + QSY%R(IEL)*YN
+!           ADDS THE CONTRIBUTION OF THE FLUX ON THE BOUNDARY SEGMENT
+            FLUX%R(IEL) = FLUX%R(IEL) + FLBCLA%R(K)*MESH%IFAC%I(IEL)
+          ELSE
+!           NO SEDIMENT FLUX ACCROSS SOLID BOUNDARIES
+            FLBCLA%R(K)=0.D0
+          ENDIF
+        ENDDO
+      ENDIF
 !
 !     ASSEMBLING IN PARALLEL
 !
       IF(NCSIZE.GT.1) CALL PARCOM(FLUX, 2, MESH)
 !
 !     SOLVING, NEGATIVE SIGN BECAUSE OUTGOING FLUX IS POSITIVE
-!     NOTE JMH: FLUX MUST BE HERE DIV(QS)
+!     TODO: NOTE JMH: FLUX MUST BE HERE DIV(QS)
 !
       CALL OS('X=CYZ   ', X=ZFCL, Y=FLUX, Z=UNSV2D, C=-DT)
 !
@@ -211,6 +258,8 @@
         ENDIF
 !
       ENDDO
+!
+      DEALLOCATE(YESNO)
 !
 !======================================================================!
 !======================================================================!

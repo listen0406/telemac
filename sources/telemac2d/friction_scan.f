@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_SCAN
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_SCAN
+!                   ************************
 !
      &(NCOF,NOMCOF,TYP,LINE)
 !
@@ -47,7 +47,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,       INTENT(IN)    :: NCOF
-      CHARACTER(LEN=144), INTENT(IN)    :: NOMCOF
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: NOMCOF
       INTEGER,       INTENT(INOUT) :: LINE
       INTEGER,       INTENT(OUT)   :: TYP
 !
@@ -86,28 +86,15 @@
 ! -------------------------------------------------------------- !
 !
 989   CONTINUE
-      IF (LNG.EQ.1) THEN
-        WRITE(LU,*) 'FICHIER DE DONNEES POUR LE FROTTEMENT : ',NOMCOF
-        WRITE(LU,*) 'FIN DE FICHIER ANORMALE'
-      ENDIF
-      IF (LNG.EQ.2) THEN
-        WRITE(LU,*) 'FRICTION DATA FILE : ',NOMCOF
-        WRITE(LU,*) 'ABNORMAL END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'FRICTION DATA FILE : ',NOMCOF
+      WRITE(LU,*) 'ABNORMAL END OF FILE'
       CALL PLANTE(1)
       STOP
 !
 988   CONTINUE
-      IF (LNG.EQ.1) THEN
-        WRITE(LU,*) 'FICHIER DE DONNEES POUR LE FROTTEMENT : ',NOMCOF
-        WRITE(LU,*) 'ERREUR DE LECTURE'
-        WRITE(LU,*) 'ERREUR LORS DE LA LECTURE DE : ',C
-      ENDIF
-      IF (LNG.EQ.2) THEN
-        WRITE(LU,*) 'FRICTION DATA FILE : ',NOMCOF
-        WRITE(LU,*) 'READ ERROR'
-        WRITE(LU,*) 'ERROR WHEN READING: ',C
-      ENDIF
+      WRITE(LU,*) 'FRICTION DATA FILE : ',NOMCOF
+      WRITE(LU,*) 'READ ERROR'
+      WRITE(LU,*) 'ERROR WHEN READING: ',C
       CALL PLANTE(1)
       STOP
 !

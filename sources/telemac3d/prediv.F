@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREDIV
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREDIV
+!                   *****************
 !
      & ( PD, UP, VP, WP, INFO , BC , OPT, DIRSUR, DIRBOT, DIRLAT)
 !
@@ -128,7 +128,7 @@
 !
         IF(BC) THEN
           CALL FLUPRI(SEM3D%R,1.D0,UP%R,VP%R,WP%R,
-     &                X,Y,Z,IKLE3%I,MESH3D%NELEM,
+     &                X,Y,Z,IKLE3%I,
      &                MESH3D%NELMAX,NELEM2,NPOIN2,NPOIN3,
      &                MESH2D%W%R(         1:  NELEM2),
      &                MESH2D%W%R(  NELEM2+1:2*NELEM2),
@@ -136,8 +136,8 @@
 !         TERME EN D(ZS)/DT (MAIS ATTENTION DSSUDT=(H-HN)/DT)
           CALL VECTOR(T2_01,'=', 'MASVEC          ',IELM2H,-1.D0,DSSUDT,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
-          CALL OV('X=X+Y   ',SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       T2_01%R,T2_01%R,0.D0,NPOIN2)
+          CALL OV('X=X+Y   ', X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=T2_01%R, DIM1=NPOIN2)
 !         MANQUE LE TERME EN D(ZF)/DT
         ENDIF
 !
@@ -182,8 +182,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'OPTION INCONNUE DANS PREDIV: ',OPT
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN OPTION IN PREDIV: ',OPT
+        WRITE(LU,*) 'UNKNOWN OPTION IN PREDIV: ',OPT
         CALL PLANTE(1)
         STOP
 !
@@ -351,7 +350,6 @@
         IS=SLVPOI%PRECON
         IF(17*(IS/17).EQ.IS) SLVPOI%PRECON=IS/17
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(PD,MDIFF,SEM3D,TRAV2,SLVPOI,INFO,MESH2D,
      &             MAT2D%ADR(1)%P)
@@ -359,7 +357,6 @@
         CALL SOLVE(PD,MDIFF,SEM3D,TRAV2,SLVPOI,INFO,MESH2D,
      &             MAT2D%ADR(1)%P)
 #endif
-!< SEB @ HRW
 !
 !       RESTORING POSSIBLE PRECONDITIONING 17
         SLVPOI%PRECON=IS
@@ -377,13 +374,11 @@
 !
 !       REAL 3D PROBLEM
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(PD,MDIFF,SEM3D,TRAV3,SLVPOI,INFO,MESH3D,MTRA2)
 #else
         CALL SOLVE(PD,MDIFF,SEM3D,TRAV3,SLVPOI,INFO,MESH3D,MTRA2)
 #endif
-!< SEB @ HRW
 !
       ENDIF
 !

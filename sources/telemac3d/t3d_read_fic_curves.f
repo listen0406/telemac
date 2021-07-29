@@ -1,11 +1,11 @@
-!                    ******************************
-                     SUBROUTINE T3D_READ_FIC_CURVES
-!                    ******************************
+!                   ******************************
+                    SUBROUTINE T3D_READ_FIC_CURVES
+!                   ******************************
 !
      &(NFIC,NFRLIQ,STA_DIS_CURVES,PTS_CURVES)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    READS STAGE-DISCHARGE CURVES IN THEIR FILE.
@@ -59,17 +59,27 @@
 !
       INTRINSIC CHAR
 !
+      LOGICAL FIRST
+!
 !-----------------------------------------------------------------------
 !
       NMAXPTS=0
 !     FILE WILL BE READ TWICE, THE FIRST TIME (PASS=0) TO COUNT DATA
 !                              THE SECOND TIME (PASS=1) TO READ THEM
       PASS=0
+      FIRST=.TRUE.
 !
 10    CONTINUE
       REWIND(NFIC)
 !     SKIPS COMMENTS
-1     READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
+1     CONTINUE
+      IF(FIRST) THEN
+        READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
+      ELSE
+!       FOR SOME COMPILERS READING AFTER END IS AN ERROR
+!       SO HERE ERROR IS TREATED AS END
+        READ(NFIC,FMT='(A)',END=1000,ERR=1000) LIGNE
+      ENDIF
       IF(LIGNE(1:1).EQ.'#') GO TO 1
 !
 !     NOW A LINE ANNOUNCING Q(??) OR Z(??)
@@ -94,14 +104,8 @@
 3       IF(LIGNE(IFIN:IFIN).NE.')') THEN
           IFIN=IFIN+1
           IF(IFIN.GT.144) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'ERREUR DANS LE FICHIER DES COURBES DE TARAGE'
-              WRITE(LU,*) 'MANQUE PARENTHESE DANS LA LIGNE :',LIGNE
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
-              WRITE(LU,*) 'MISSING PARENTHESIS IN LINE:',LIGNE
-            ENDIF
+            WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
+            WRITE(LU,*) 'MISSING PARENTHESIS IN LINE:',LIGNE
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -111,8 +115,10 @@
 !       SKIPS UNITS (UNITS NOT CHECKED)
         READ(NFIC,FMT='(A)',END=1000,ERR=999) LIGNE
         PTS_CURVES(ICURVE)=0
-4       READ(NFIC,FMT='(A)',END=1001,ERR=999) LIGNE
-        IF(LIGNE(1:1).NE.'#') THEN
+        WRITE(LU,*) 'INITIALISATION ICURVE=',ICURVE
+4       CONTINUE
+        READ(NFIC,FMT='(A)',END=1001,ERR=999) LIGNE
+        IF(LIGNE(1:1).NE.'#'.AND.LIGNE.NE.'') THEN
           PTS_CURVES(ICURVE)=PTS_CURVES(ICURVE)+1
           IF(PASS.EQ.1) THEN
 !           READS AND STORES
@@ -130,29 +136,18 @@
 !       END OF BLOCK FOR CURVE ICURVE
 1001    NMAXPTS=MAX(NMAXPTS,PTS_CURVES(ICURVE))
 !       TREATS THE NEXT CURVE
+        FIRST=.FALSE.
         GO TO 1
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DANS LE FICHIER DES COURBES DE TARAGE'
-          WRITE(LU,*) 'LA PREMIERE LIGNE APRES COMMENTAIRES :',LIGNE
-          WRITE(LU,*) 'DOIT ANNONCER Q(..) ET Z(..)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
-          WRITE(LU,*) 'THE FIRST LINE AFTER COMMENTS:',LIGNE
-          WRITE(LU,*) 'MUST ANNOUNCE Q(..) AND Z(..)'
-        ENDIF
+        WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
+        WRITE(LU,*) 'THE FIRST LINE AFTER COMMENTS:',LIGNE
+        WRITE(LU,*) 'MUST ANNOUNCE Q(..) AND Z(..)'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 999   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'ERREUR DANS LE FICHIER DES COURBES DE TARAGE'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
-      ENDIF
+      WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
       CALL PLANTE(1)
       STOP
 1000  CONTINUE
@@ -161,14 +156,8 @@
 !
       DO ICURVE=1,NFRLIQ
         IF(STA_DIS_CURVES(ICURVE).GT.0.AND.PTS_CURVES(ICURVE).EQ.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ERREUR DANS LE FICHIER DES COURBES DE TARAGE'
-            WRITE(LU,*) 'COURBE :',ICURVE,' MANQUANTE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
-            WRITE(LU,*) 'CURVE:',ICURVE,' MISSING'
-          ENDIF
+          WRITE(LU,*) 'ERROR IN THE STAGE-DISCHARGE CURVES FILE'
+          WRITE(LU,*) 'CURVE:',ICURVE,' MISSING'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -184,17 +173,16 @@
           STOP
         ENDIF
         PASS=1
-!       SHOOT AGAIN
+!       SHOOT AGAIN WITH PASS = 1
         GO TO 10
       ENDIF
 !
 !     REPORTS IN LISTING
 !
       DO ICURVE=1,NFRLIQ
-        IF(PTS_CURVES(ICURVE).GT.0) THEN
+        IF(STA_DIS_CURVES(ICURVE).GT.0) THEN
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) WRITE(LU,*) 'COURBE DE TARAGE :',ICURVE
-          IF(LNG.EQ.2) WRITE(LU,*) 'STAGE-DISCHARGE CURVE:',ICURVE
+          WRITE(LU,*) 'STAGE-DISCHARGE CURVE:',ICURVE
           WRITE(LU,*) ' '
           DO I=1,PTS_CURVES(ICURVE)
             WRITE(LU,*) 'Q=',QZ(1,ICURVE,I),' Z=',QZ(2,ICURVE,I)

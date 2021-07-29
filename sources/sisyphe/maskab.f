@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MASKAB
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASKAB
+!                   *****************
 !
      &(HN , Q , QU , QV , NPOIN)
 !
@@ -9,8 +9,6 @@
 !***********************************************************************
 !
 !brief    ELIMINATES NEGATIVE WATER DEPTHS.
-!
-!warning  USER SUBROUTINE
 !
 !history  E. PELTIER; C. LENORMANT; J.-M. HERVOUET
 !+        11/09/95
@@ -53,7 +51,6 @@
 !
 ! CAPS WATER DEPTHS
 !
-!
       DO I=1,NPOIN
 !
 !  TREATS NEGATIVE VALUES IN THE DOMAIN
@@ -64,6 +61,8 @@
           QV(I) = 0.D0
         ENDIF
       ENDDO
+
+      CALL USER_MASKAB (HN , Q , QU , QV , NPOIN)
 !
 !-----------------------------------------------------------------------
 !

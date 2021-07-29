@@ -1,8 +1,8 @@
-!                    ******************************
-                     SUBROUTINE CORRECTION_DEPTH_2D
-!                    ******************************
+!                   ******************************
+                    SUBROUTINE CORRECTION_DEPTH_2D
+!                   ******************************
 !
-     &(GLOSEG,DIMGLO,YAFLODEL,YASMH,YAFLULIM,YAFLULIMEBE)
+     &(GLOSEG,DIMGLO,YASMH)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P3
@@ -60,12 +60,15 @@
 !+   Call to positive_depths changed (FLULIMEBE, etc.). Now, depending
 !+   on OPT_HNEG, either FLULIM or FLULIMEBE will be produced.
 !
+!history  R. ATA (LNHE)
+!+        10/03/2018
+!+        V7P3
+!+   fixing a bug with fluxline. flodel was not computed in some cases
+!+   even though DOFLUX is YES
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
-!| YAFLODEL       |<--| IF YES, FLODEL HAS BEEN COMPUTED
-!| YAFLULIM       |<->| IF YES, FLULIM WILL BE APPLIED TO SEGMENT FLUXES
-!|                |   | WHEN CALLING CVDFTR
 !| YASMH          |-->| THE RIGHT-HAND SIDE SMH HAS TO BE TAKEN
 !|                |   | INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,7 +87,6 @@
       INTEGER, INTENT(IN)    :: DIMGLO
       INTEGER, INTENT(IN)    :: GLOSEG(DIMGLO,2)
       LOGICAL, INTENT(IN)    :: YASMH
-      LOGICAL, INTENT(INOUT) :: YAFLULIM,YAFLODEL,YAFLULIMEBE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -94,14 +96,8 @@
 !-----------------------------------------------------------------------
 !
       IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
-        ENDIF
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -124,7 +120,7 @@
 !
 !     CASES OF COMPUTATION OF FLODEL
 !
-      IF(  INCLUS(COUPLING,'DELWAQ')  .OR.
+      IF(  INCLUS(COUPLING,'DELWAQ')  .OR.DOFLUX.OR.
      &   ((OPTBAN.EQ.1.OR.OPTBAN.EQ.3).AND.OPT_HNEG.GE.2) ) THEN
         FORMUL='HUGRADP         '
         IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
@@ -140,7 +136,7 @@
 !       COMPUTING FLODEL, SO FAR IOPT1 HARDCODED OPTION
         IOPT1=2
         CALL FLUX_EF_VF(FLODEL%R,MESH%W%R,MESH%NSEG,MESH%NELEM,
-     &                  MESH%ELTSEG%I,MESH%ORISEG%I,
+     &                  MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1)
         YAFLODEL=.TRUE.
       ENDIF
@@ -157,18 +153,30 @@
         IF(OPT_HNEG.EQ.2) YAFLULIM=.TRUE.
         IF(OPT_HNEG.EQ.3) YAFLULIMEBE=.TRUE.
 !
-        CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
-     &                       FLBOR,DT,UNSV2D,
-     &                       NPOIN,GLOSEG(1:DIMGLO,1),
-     &                       GLOSEG(1:DIMGLO,2),
-     &                       MESH%NBOR%I,MESH%NPTFR,
-     &                       SMH,YASMH,PLUIE,RAIN,
-     &                       OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,ENTET,
-     &                       MESH%W%R,NAMECODE,OPTPOS,MAXADV,
-     &                       DOFLULIM=YAFLULIM,FLULIMEBE=FLULIMEBE%R,
-     &                       DOFLULIMEBE=YAFLULIMEBE)
-!                                              OPTION
-!                                              FOR POSITIVE DEPTH ALGORITHM
+        IF(YAFLULIMEBE) THEN
+          CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
+     &                         FLBOR,DT,UNSV2D,
+     &                         NPOIN,GLOSEG(1:DIMGLO,1),
+     &                         GLOSEG(1:DIMGLO,2),
+     &                         MESH%NBOR%I,MESH%NPTFR,
+     &                         SMH,YASMH,PLUIE,RAIN,
+     &                         OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,
+     &                         ENTET,
+     &                         MESH%W%R,NAMECODE,OPTPOS,MAXADV,
+     &                         DOFLULIM=YAFLULIM,FLULIMEBE=FLULIMEBE%R,
+     &                         DOFLULIMEBE=YAFLULIMEBE)
+        ELSE
+          CALL POSITIVE_DEPTHS(T1,T2,T3,T4,H,HN,MESH,FLODEL,.FALSE.,
+     &                         FLBOR,DT,UNSV2D,
+     &                         NPOIN,GLOSEG(1:DIMGLO,1),
+     &                         GLOSEG(1:DIMGLO,2),
+     &                         MESH%NBOR%I,MESH%NPTFR,
+     &                         SMH,YASMH,PLUIE,RAIN,
+     &                         OPTSOU,FLULIM%R,LIMPRO%I,HBOR%R,KDIR,
+     &                         ENTET,
+     &                         MESH%W%R,NAMECODE,OPTPOS,MAXADV,
+     &                         DOFLULIM=YAFLULIM)
+        ENDIF
 !
       ELSEIF(OPT_HNEG.EQ.1) THEN
 !
@@ -214,12 +222,13 @@
 !     RECEDING PROCEDURE, TO PREVENT SPURIOUS OVERWHELMING OF DYKES
 !     WHEN MESH TOO COARSE...
 !
-      IF(HREC.GT.0.D0.AND.OPT_HNEG.GE.2.AND.
-     &    (OPTBAN.EQ.1.OR.OPTBAN.EQ.3)) THEN
+      IF((HREC.GT.0.D0.AND.DOFLUX).OR.
+     &    (HREC.GT.0.D0.AND.OPT_HNEG.GE.2.AND.
+     &    (OPTBAN.EQ.1.OR.OPTBAN.EQ.3))) THEN
 !       HERE FLODEL HAS ALREADY BEEN BUILT, IT WILL BE MODIFIED
         CALL CPSTVC(H,T1)
         CALL CPSTVC(H,T2)
-        CALL RECEDING(H%R,ZF%R,HREC,V2DPAR%R,VOLU2D%R,MESH%IKLE%I,
+        CALL RECEDING(H%R,ZF%R,HREC,V2DPAR%R,MESH%IKLE%I,
      &                NPOIN,MESH%NELEM,MESH%NELMAX,T1,T2,MESH,
      &                W1%R,YAFLODEL,FLODEL,DT)
       ENDIF
@@ -235,8 +244,7 @@
 !     OPTIONAL FLUXLINE
 !
       IF(DOFLUX) THEN
-        CALL FLUSEC_T2D(GLOSEG,DIMGLO,MESH%NSEG,NPOIN,DT,
-     &                  MESH,UNSV2D,FLODEL,H,ENTET)
+        CALL FLUSEC_T2D(GLOSEG,DIMGLO,DT,MESH,FLODEL,ENTET)
       ENDIF
 !
 !-----------------------------------------------------------------------

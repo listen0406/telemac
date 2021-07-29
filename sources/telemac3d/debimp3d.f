@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE DEBIMP3D
-!                    *******************
+!                   *******************
+                    SUBROUTINE DEBIMP3D
+!                   *******************
 !
      &(Q,UBOR,VBOR,WBOR,U,V,H,NUMLIQ,IFRLIQ,
      & T3_01,T3_02,T3_03,
@@ -54,6 +54,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FORMUL         |---| 'FLUBOR          ' ONLY IN PRACTICE
 !| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
@@ -82,9 +88,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -113,10 +117,6 @@
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !=======================================================================
 !     COMPUTES THE FLUX
@@ -170,18 +170,13 @@
 !
       Q1 = - BIEF_SUM(T3_02)
 !
-      IF(NCSIZE.GT.1) Q1=P_DSUM(Q1)
+      IF(NCSIZE.GT.1) Q1=P_SUM(Q1)
 !
 !  ZERO FLOW: WARNING MESSAGE
 !
       IF(ABS(Q1).LT.1.D-10) THEN
         IF(ABS(Q).GT.1.D-10) THEN
-          IF(LNG.EQ.1) WRITE(LU,30) IFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,31) IFRLIQ
-30        FORMAT(1X,'DEBIMP3D : PROBLEME SUR LA FRONTIERE ',1I6,/,1X,
-     &     '         DONNER UN PROFIL DE VITESSES        ',/,1X,
-     &     '         DANS LE FICHIER DES CONDITIONS AUX LIMITES',/,1X,
-     &     '         OU VERIFIER LES HAUTEURS D''EAU')
+          WRITE(LU,31) IFRLIQ
 31        FORMAT(1X,'DEBIMP3D : PROBLEM ON BOUNDARY NUMBER ',1I6,/,1X,
      &     '         GIVE A VELOCITY PROFILE  ',/,1X,
      &     '         IN THE BOUNDARY CONDITIONS FILE',/,1X,

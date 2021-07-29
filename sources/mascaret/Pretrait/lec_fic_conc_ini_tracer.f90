@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -27,7 +27,7 @@ subroutine LEC_FIC_CONC_INI_TRACER( &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - M. LUCK
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION :   LECTURE DU FICHIER D'UNE LIGNE D'EAU INITIALE
@@ -88,9 +88,8 @@ subroutine LEC_FIC_CONC_INI_TRACER( &
    character(2) :: CU
    character(3) :: CD
 
-   character(132) :: arbredappel_old ! arbre d'appel precedant
 
-   !============================ Instructions ============================== 
+   !============================ Instructions ==============================
    !INITIALISATION
    !==============
    Erreur%Numero = 0
@@ -169,13 +168,13 @@ subroutine LEC_FIC_CONC_INI_TRACER( &
          ! la colonne X etant toujours placee a la meme position
          !------------------------------------------------------
          do j = 1 , nb_trac
-		    if( j.lt.10 ) then
-              CU = 'C'//j_in_letter(j)
-			  rang = index( chaine ,CU)
-			else
-			  CD = 'C'//j_in_letter(j)
-              rang = index( chaine ,CD)
-			endif
+            if( j.lt.10 ) then
+               CU = 'C'//j_in_letter(j)(1:1)
+               rang = index( chaine ,CU)
+            else
+               CD = 'C'//j_in_letter(j)
+               rang = index( chaine ,CD)
+            endif
             if( rang /= 0 ) then
                pos_c(j) = ivar
             endif

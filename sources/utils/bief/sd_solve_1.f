@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE SD_SOLVE_1
-!                    *********************
+!                   *********************
+                    SUBROUTINE SD_SOLVE_1
+!                   *********************
 !
      &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT)
 !
@@ -236,12 +236,7 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOGR) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) '                       RESOLUTION DIRECTE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) '                      DIRECT SYSTEM SOLVER'
-        ENDIF
+        WRITE(LU,*) '                      DIRECT SYSTEM SOLVER'
       ENDIF
 !
       NPBLK=NPOIN
@@ -355,13 +350,8 @@
       ELSE
 !
         IF(2*NSP.LT.NSP) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'PLUS GRAND ENTIER      ',HUGE(1)
-            WRITE(LU,*) 'DEPASSE PAR 2*NSP, NSP=',NSP
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SIZE OF LARGEST INTEGER  ',HUGE(1)
-            WRITE(LU,*) 'TRESPASSED BY 2*NSP, NSP=',NSP
-          ENDIF
+          WRITE(LU,*) 'SIZE OF LARGEST INTEGER  ',HUGE(1)
+          WRITE(LU,*) 'TRESPASSED BY 2*NSP, NSP=',NSP
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -416,13 +406,8 @@
 !                                   PERM,INVP
 !
       IF(FLAG.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-           WRITE(LU,*) 'AUGMENTER LE FACTEUR MEMOIRE (MEMFACTOR)',
-     &                 ' DANS LA ROUTINE SD_SOLVE_1'
-        ELSEIF(LNG.EQ.2)THEN
-           WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
-     &                 ' IN_SS1 THE ROUTINE SD_SOLVE_1'
-        ENDIF
+        WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
+     &              ' IN_SS1 THE ROUTINE SD_SOLVE_1'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -445,21 +430,11 @@
       IF(FLAG.NE.0) THEN
         IERR=FLAG-8*NPBLK
         IF(IERR.GT.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MATRICE AVEC PIVOT NUL A LA LIGNE'
-            WRITE(LU,*) IERR
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
-            WRITE(LU,*) IERR
-          ENDIF
+          WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
+          WRITE(LU,*) IERR
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AUGMENTER LE FACTEUR MEMOIRE (MEMFACTOR)',
-     &                  ' DE 1 DANS LA ROUTINE SD_SOLVE_1'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ADD 1 TO THE MEMORY FACTOR (MEMFACTOR)',
-     &                  ' IN_SS1 SUBROUTINE SD_SOLVE_1'
-          ENDIF
+          WRITE(LU,*) 'ADD 1 TO THE MEMORY FACTOR (MEMFACTOR)',
+     &                ' IN_SS1 SUBROUTINE SD_SOLVE_1'
         ENDIF
         CALL PLANTE(1)
         STOP
@@ -484,21 +459,11 @@
         IERR=INT(FLAG/NPBLK)
         IF(IERR.EQ.3.OR.IERR.EQ.5.OR.IERR.EQ.8) THEN
           IERRK=FLAG-IERR*NPBLK
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MATRICE AVEC PIVOT NUL A LA LIGNE'
-            WRITE(LU,*) IERRK
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
-            WRITE(LU,*) IERRK
-          ENDIF
+          WRITE(LU,*) 'MATRIX WITH ZERO PIVOT AT ROW'
+          WRITE(LU,*) IERRK
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AUGMENTER LE FACTEUR MEMOIRE (MEMFACTOR)',
-     &                  ' DANS LE SOUS-PROGRAMME SD_SOLVE_1'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
-     &                  ' IN_SS1 SUBROUTINE SD_SOLVE_1'
-          ENDIF
+          WRITE(LU,*) 'INCREASE THE MEMORY FACTOR (MEMFACTOR)',
+     &                ' IN_SS1 SUBROUTINE SD_SOLVE_1'
         ENDIF
         CALL PLANTE(1)
         STOP

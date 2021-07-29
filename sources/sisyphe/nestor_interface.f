@@ -5,15 +5,14 @@
      &(OPTION)
 !
 !***********************************************************************
-! SISYPHE VERSION 6.0      02/02/2009 J-M HERVOUET (LNHE) 01 30 87 80 18
+! SISYPHE VERSION
 !
-! COPYRIGHT EDF
+!
 !***********************************************************************
 !
 !  FUNCTION: THIS IS THE INTERFACE TO NESTOR, CONTAINING ALL
 !            DEPENDENCIES TO NESTOR LIBRARIES
 !
-!  FOR REAL INTERFACING WITH NESTOR, COMMENTS "!" MUST BE REMOVED
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -22,77 +21,74 @@
 ! |________________|____|______________________________________________
 ! |   OPTION       | -->| 1 : INITIALISATION (CALLED IN SISYPHE)
 ! |                |    | 2 : CALLED EVERY TIME STEP (FROM
-! |                |    |     BEDLOAD_POSTTREATMENT)
-! |                |    | 3 : END  (CALLED IN SISYPHE)
+! |                |    |     BEDLOAD_MAIN)
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
-! PROGRAMME APPELANT : SISYPHE, BEDLOAD_POSTTREATMENT
+! PROGRAMME APPELANT : SISYPHE, BEDLOAD_MAIN
 ! PROGRAMMES APPELES :
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,DT,NPOIN,NSICLA,DZF_GF,
-     &                                 ZFCL_C,AVAIL,MESH,SIS_FILES,
-     &                                 SISMAF,SISGEO,ZF, MSK, MASKEL,
-     &                                 MESH,T13,T14,IELMH_SIS,NELEM,
-     &                                 NLAYER,E,ZR,HN,FDM,LEOPR,
-     &                                 PTINIG,LT,MARDAT,MARTIM,XKV,XMVS,
-     &                                 DEBU,MOFAC,DT,NSOUS,AT0,ELAY0
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NPOIN,IELMH_SIS
+     &                                ,SIS_FILES,SINACT,SINPOL
+     &                                ,SINREF,SINRST
+     &                                ,ZF, HN
+     &                                ,MESH
+     &                                ,LT, DT, AT0, LEOPR
+     &                                ,MARDAT, MARTIM
+     &                                ,ZFCL_C,AVAIL
+     &                                ,ZRL
+     &                                ,ZR, NSICLA, NOMBLAY
+     &                                ,MOFAC, DT, NSOUS, ES, VOLU2D
 !
-!      USE DECLARATIONS_TELEMAC2D, ONLY : LEOPRD
+      USE M_INTERFACES_NESTOR, ONLY: INTERFACEINITNESTOR,
+     &                               INTERFACERUNNESTOR
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: OPTION
-      DOUBLE PRECISION :: DTS
+      DOUBLE PRECISION    :: DTS
+      LOGICAL             :: CALLEDBY_T2D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-
 !-----------------------------------------------------------------------
 !
-
       IF(OPTION.EQ.1) THEN
 !
 !     INITIALISATION
 !
-
-!      _____________________________________________________________________
-!     /________ calculation of Node-areas for all nodes of grid ___________/
-      ! calculation of Node-areas in T13      !  for parallel: here the
-      ! interface-nodes                                                                                                         !> node-area is allready reduced
-      CALL VECTOR(T13,'=','MASBAS          '
-     &      ,IELMH_SIS,1.D0,T14,T14,T14,T14,T14,T14,MESH,MSK,MASKEL)
-!RK warum ist das hier auskommentiert?!?
-!         IF(NCSIZE.GT.1) CALL PARCOM(T13,2,MESH)
-
-      CLOSE( SIS_FILES(SISMAF)%LU )
-      !> Close the SimuDig steering file (e.g. _DigActions.dat )
-
-
-      CALL INTERFACEINITNESTOR(
-     &                             NCSIZE, IPID, NPOIN
-     &                           , NSICLA
-     &                           , MARDAT, MARTIM ! Sis start: date , time
-     &                           , MOFAC    ! morphological factor
-     &                           , LEOPR  ! period of graphical outputs
-     &                        , MESH%X%R
-     &                        , MESH%Y%R
-     &                        , T13%R
-     &                        , MAXVAL( MESH%KNOLG%I(:) )
-     &                                       )
-
-
+      CALLEDBY_T2D = .FALSE.
+!
+!
+      CALL INTERFACEINITNESTOR(  NCSIZE, IPID, NPOIN
+     &                         , NSICLA
+     &                         , MARDAT, MARTIM ! Sis start: date , time
+     &                         , MOFAC          ! morphological factor
+     &                         , LEOPR          ! period of graphical outputs
+     &                         , MESH%X%R
+     &                         , MESH%Y%R
+     &                         , VOLU2D%R                 ! node area
+     &                         , MAXVAL( MESH%KNOLG%I(:) )
+     &                         , ZF%R                     !  bottom at time 0 [m+NN]
+     &                         , LU                       ! logical unit for standard output
+     &                         , SIS_FILES(SINACT)%LU     ! logical unit to NESTOR ACTION FILE
+     &                         , SIS_FILES(SINPOL)%LU     ! logical unit to NESTOR POLYGON FILE
+     &                         , SIS_FILES(SINREF)%LU     ! logical unit to NESTOR SURFACE REFERENCE FILE
+     &                         , SIS_FILES(SINRST)%LU     ! logical unit to NESTOR RESTART FILE
+     &                         , CALLEDBY_T2D
+     &                         , ZRL%R                    ! reference level [m+NN]
+     &                        )
+!
+!
 ! LEOPRD aus T2D, GRAFCOUNT in sisyphe.f
 ! LEOPR = GRAFCOUNT in sisyphe.F
 !
-      WRITE(6,*)' --------  end nestor ----------'
-
-
+!
 ! NO QUASI BUBBLE SUPPORTED
         IF(IELMH_SIS.NE.11) THEN
           WRITE(*,*)'ONLY LINEAR 2D ELEMENTS ARE SUPPORTED'
@@ -102,7 +98,7 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-
+!
 !
       !#########################################
       !
@@ -114,28 +110,35 @@
 !     CALL FROM WITHIN BEDLOAD_MAIN
 !
         IF (NESTOR.EQV..TRUE.) THEN
+!
+          IF( NSICLA .EQ. 1) THEN           !> in case of single grain simulation
+            ES(:,1) = ZF%R(:) - ZR%R(:)     !  layer thickness is not set by sisyphe
+          ENDIF
+!
           DTS = DT/NSOUS
-          CALL INTERFACERUNNESTOR(   NPOIN      !  NUMBER OF POINTS (NODES)
-     &                           , NSICLA     !  number of SIze CLAsses
-     &                           , LT         !  Telemac time step
-     &                           , DTS        !  duration of Sisyphe time step
-     &                           , AT0        !  time
-     &                           , ELAY0      !  active layer thickness [m]
-     &                           , ZF%R       !  bottom [m+NN]
-     &                           , ZFCL_C     !  evolution per class per time step [m]
-     &                           , AVAIL(1:NPOIN,1,1:NSICLA)    !
-     &                           , MESH%KNOLG%I    ! index list: Local to Global node index
-     &                         )
+          CALL INTERFACERUNNESTOR(  NPOIN      !  Number of POINts (NODES)
+     &                            , NOMBLAY    !  Number of LAYers
+     &                            , NSICLA     !  Number of SIze CLAsses
+     &                            , LT         !  Telemac time step
+     &                            , DTS        !  duration of Sisyphe time step
+     &                            , AT0        !  time
+     &                            , ES(1:NPOIN,1)   !(non const.) thickness of active laver [m]
+     &                            , ZF%R       !  bottom [m+NN]
+     &                            , ZFCL_C     !  evolution per class per time step [m]
+     &                            , AVAIL      !  grain composition (part of grainClass per node per layer)
+     &                            , MESH%KNOLG%I    ! index list: Local to Global node index
+     &                            , HN%R       !  water depth [m]
+     &                            , ZR%R       !  ridged bed  [m+NN]
+     &                            , ZRL%R      !  reference level [m+NN]
+     &                           )
         ENDIF
-
 !
 !
       ELSE
 !
 !     ERROR
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'MAUVAISE OPTION POUR NESTOR'
-        IF(LNG.EQ.2) WRITE(LU,*) 'BAD OPTION FOR NESTOR'
+        WRITE(LU,*) 'BAD OPTION FOR NESTOR'
         CALL PLANTE(1)
         STOP
 !

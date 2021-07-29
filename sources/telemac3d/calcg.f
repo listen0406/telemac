@@ -1,8 +1,8 @@
-!                    ****************
-                     SUBROUTINE CALCG
-!                    ****************
+!                   ****************
+                    SUBROUTINE CALCG
+!                   ****************
 !
-     & (TRAV2,TRAV3,U,V,UETCAR,NPOIN2,NPLAN)
+     & (TRAV2,TRAV3,UETCAR,NPOIN2,NPLAN)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -44,9 +44,7 @@
 !| NPOIN2         |-->| NOMBER OF POINTS IN THE 2D MESH
 !| TRAV2          |-->| WORK ARRAYS
 !| TRAV3          |<->| WORK ARRAYS
-!| U              |-->| COMPONENT OF VELOCITY
 !| UETCAR         |-->| USTAR**2
-!| V              |-->| COMPONENT OF VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -54,7 +52,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NPOIN2,NPLAN
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2),V(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: UETCAR(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: TRAV2(NPOIN2*NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: TRAV3(NPOIN2*NPLAN)

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE WRITESELLIM
-!                    *****************
+!                   *****************
+                    SUBROUTINE WRITESELLIM
+!                   *****************
 !
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
      & CHBORD,NBOR,NPMAX,NPTFR)
@@ -26,6 +26,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_STBTEL, ONLY: OUT_FORMAT, TYP_BND_ELEM
 !
       IMPLICIT NONE
 !
@@ -44,14 +45,18 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I, IERR
-!
+      INTEGER, ALLOCATABLE :: NCOLOR(:)
+
+      ALLOCATE(NCOLOR(NPTFR))
       DO I=1,NPTFR
-        WRITE(NLIM,*,IOSTAT=IERR)
-     &         LIHBOR(I),LIUBOR(I),LIVBOR(I),
-     &         HBOR(I)  ,UBOR(I)  ,VBOR(I),
-     &         CHBORD(I) ,LIHBOR(I),
-     &         0.0,0.0,0.0,
-     &         NBOR(I),I
+        NCOLOR(I) = I
       ENDDO
+!
+      CALL SET_BND(OUT_FORMAT, NLIM, TYP_BND_ELEM, NPTFR, 1, NBOR,
+     &             NPTFR, LIHBOR, LIUBOR, LIVBOR, HBOR, UBOR, VBOR,
+     &             CHBORD, LIHBOR, HBOR, HBOR, HBOR, NCOLOR, IERR)
+      CALL CHECK_CALL(IERR, 'WRITESELLIM:SET_BND')
+
+      DEALLOCATE(NCOLOR)
 !
       END SUBROUTINE

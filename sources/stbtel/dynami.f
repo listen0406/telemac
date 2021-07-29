@@ -37,6 +37,8 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_HERMES
+      USE DECLARATIONS_STBTEL, ONLY: OUT_FORMAT, TYP_BND_ELEM
 !
       IMPLICIT NONE
 !
@@ -48,9 +50,10 @@
 !
       INTEGER ILOG , IADH , IENT , IENTU , IINC , ISORT
 !
-      INTEGER J
+      INTEGER I,J,IERR
 !
-      DOUBLE PRECISION HBOR , UBOR , VBOR , AUBOR , TBOR , ATBOR ,BTBOR
+      DOUBLE PRECISION, ALLOCATABLE :: ZEROS(:)
+      INTEGER, ALLOCATABLE :: NCOLOR(:)
 !
 !
 !***********************************************************************
@@ -187,34 +190,25 @@
 !
       ENDDO
 !
-      DO J=1,NPTFR
-!
-        HBOR = 0.D0
-        UBOR = 0.D0
-        VBOR = 0.D0
-        AUBOR = 0.D0
-        TBOR = 0.D0
-        ATBOR = 0.D0
-        BTBOR = 0.D0
-!
-        WRITE(NLIM,30) LIHBOR(J),LIUBOR(J),LIVBOR(J),HBOR,UBOR,VBOR,
-     &                   AUBOR,LITBOR(J),TBOR,ATBOR,BTBOR,NBOR(J),J
-!
+      ALLOCATE(NCOLOR(NPTFR))
+      ALLOCATE(ZEROS(NPTFR))
+      DO I=1,NPTFR
+        NCOLOR(I) = I
       ENDDO
+      ZEROS = 0.D0
 !
-      IF (LNG.EQ.1.AND.MAILLE(1:8).NE.'SUPERTAB'.AND.
-     &                 MAILLE(1:7).NE.'TRIGRID') WRITE(LU,40) MAILLE
-      IF (LNG.EQ.2.AND.MAILLE(1:8).NE.'SUPERTAB'.AND.
-     &                 MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE
+      CALL SET_BND(OUT_FORMAT, NLIM, TYP_BND_ELEM, NPTFR, 1, NBOR,NPTFR,
+     &             LIHBOR, LIUBOR, LIVBOR, ZEROS, ZEROS, ZEROS, ZEROS,
+     &             LITBOR, ZEROS, ZEROS, ZEROS, NCOLOR, IERR)
+      CALL CHECK_CALL(IERR, 'DYNAMI:SET_BND')
+
+      DEALLOCATE(NCOLOR)
+      DEALLOCATE(ZEROS)
+!
+      IF (MAILLE(1:8).NE.'SUPERTAB'.AND.
+     &    MAILLE(1:7).NE.'TRIGRID') WRITE(LU,3040) MAILLE
 !
 !-----------------------------------------------------------------------
-!
- 40   FORMAT(/,
-     & ' *********************************************************',/,
-     & ' ATTENTION : LE FICHIER UNIVERSEL EST AU FORMAT ',A8,/,
-     & '             IL FAUDRA VERIFIER LES CONDITIONS AUX LIMITES',/,
-     & '             DANS LE FICHIER DES CONDITIONS AUX LIMITES',/,
-     & ' *********************************************************',/)
 !
  3040 FORMAT(/,
      & ' **************************************************',/,
@@ -222,9 +216,6 @@
      & '         BOUNDARY CONDITIONS WILL HAVE TO BE',/,
      & '         CHECKED IN THE BOUNDARY CONDITIONS FILE',/,
      & ' **************************************************',/)
-!
- 30   FORMAT(1X,I2,1X,2(I1,1X),3(F6.3,1X),1X,
-     &                    F3.1,3X,I1,1X,3(F6.3,1X),1I9,1X,1I9)
 !
 !-----------------------------------------------------------------------
 !

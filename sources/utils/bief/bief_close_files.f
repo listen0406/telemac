@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE BIEF_CLOSE_FILES
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BIEF_CLOSE_FILES
+!                   ***************************
 !
-     &(CODE,FILES,NFILES,PEXIT)
+     &(FILES,NFILES,PEXIT)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -33,7 +33,6 @@
 !+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| THE CALLING PROGRAM
 !| FILES          |-->| ARRAY OF BIEF_FILE STRUCTURES
 !| NFILES         |-->| TOTAL NUMBER OF FILES
 !| PEXIT          |-->| LOGICAL, IF YES, P_EXIT WILL BE CALLED
@@ -51,7 +50,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN)     :: NFILES
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       LOGICAL, INTENT(IN)               :: PEXIT
       TYPE(BIEF_FILE)   , INTENT(INOUT) :: FILES(NFILES)
 !
@@ -71,7 +69,7 @@
           IF((FILES(I)%FMT(1:7).EQ.'SERAFIN')
      &       .OR.(FILES(I)%FMT.EQ.'MED     ')) THEN
             IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-              IF(IPID.EQ.0.OR.FILES(I)%ACTION(5:9).NE.'WRITE') THEN
+              IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:4).EQ.'READ') THEN
                 CALL CLOSE_BND(FILES(I)%FMT, FILES(I)%LU, IERR)
                 CALL CHECK_CALL(IERR,'BIEF_CLOSE_FILE:CLOSE_BND')
                 CALL CLOSE_MESH(FILES(I)%FMT, FILES(I)%LU, IERR)

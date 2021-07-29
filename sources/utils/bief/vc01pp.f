@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC01PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC01PP
+!                   *****************
 !
      &( XMUL,SF,F,Z,SURFAC,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
@@ -159,11 +159,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,102) IELMF,SF%NAME
-101     FORMAT(1X,'VC01PP (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE F : ',A6)
+        WRITE(LU,102) IELMF,SF%NAME
 102     FORMAT(1X,'VC01PP (BIEF) :',/,
      &         1X,'DISCRETISATION OF F : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF F: ',A6)

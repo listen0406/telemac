@@ -1,28 +1,28 @@
-!                    ***********************
-                     SUBROUTINE BEDLOAD_MAIN
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE BEDLOAD_MAIN
+!                   ***********************
 !
      &(ACLADM,KSP,KSR, V2DPAR,UNSV2D,CF,EBOR,FW,HN,LIQBOR,
-     & MASK, MASKEL, MASKPT, Q, QBOR, U2D,
+     & MASK, MASKEL, MASKPT, QBOR, U2D,
      & V2D, S,UNLADM,UW,THETAW,MU,TOB,TOBW,TW,ZF,
-     & DEBUG, HIDFAC, ICF, IELMT, ISOUS, KDDL, KDIR,
-     & KENT, KINC, KLOG, KNEU, KSORT, LOADMETH, LT,
-     & NPOIN, NPTFR, NSICLA, OPTBAN, LS0, BETA, FD90, FDM,
+     & DEBUG, HIDFAC, ICF, IELMT, KDDL, KDIR,
+     & KENT, KLOG, KNEU, KSORT,
+     & NPOIN, NPTFR, NSICLA, OPTBAN, BETA, FD90, FDM,
      & GRAV, HIDI, HMIN, VCE, CSF_SABLE, XMVE, XMVS, XWC,
      & PI, KARMAN, ZERO, KARIM_HOLLY_YANG,MSK, SUSP, VF,
-     & ENTET, CONST_ALAYER, LCONDIS, LGRAFED, MESH,
+     & MESH,
      & ELAY, LIEBOR, LIMTEC, MASKTR,
      & IT1, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
-     & T12,T13,UNORM,AC, AT0, DTS, ELAY0, FRACSED_GF,
-     &   AVAIL, BREACH, CALFA_CL, COEFPN,
-     & DZF_GF, HIDING, QSCL_C, QSCL_S, QS_C,
-     & QSCLXC, QSXC, QSCLYC, QSYC, SALFA_CL, ZF_C, ZFCL_C, NSOUS,
+     & T12,T13,UNORM,AC, DTS,
+     & AVAIL, BREACH, CALFA_CL, COEFPN,
+     & HIDING, QSCL_C, QSCL_S, QS_C,
+     & QSCLXC, QSXC, QSCLYC, QSYC, SALFA_CL, ZF_C, ZFCL_C,
      & ENTETS, SECCURRENT, SLOPEFF,
      & PHISED, DEVIA, BETA2, BIJK,SEDCO,HOULE,
      & U3D,V3D,CODE,FLBCLA,MAXADV)
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   12/09/2018
 !***********************************************************************
 !
 !brief    MAIN SUBROUTINE FOR THE BEDLOAD TRANSPORT.
@@ -64,10 +64,19 @@
 !+        V7P2
 !+ CALFA,SALFA dependent of grain classes
 !
+!history  F.CORDIER & P. TASSI(EDF-LNHE)
+!+        12/09/2018
+!+        V8P0
+!+  Calculation of SANFRA for the formula of WILCOCK and CROWE (2003)
+!
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+  Calculating mass changes from Nestor
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
-!| AT0            |<->| TIME IN S
 !| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS
 !| BETA           |-->| COEFFICIENT FOR SLOPING BED EFFECT ( KOCH AND FLOKSTRA)
 !| BETA2          |-->| COEFFICIENT FOR THE DEVIATION  (TALMON ET AL.)
@@ -77,20 +86,15 @@
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT
 !| CODE           |-->| HYDRODYNAMIC CODE IN CASE OF COUPLING
 !| COEFPN         |<->| CORRECTION OF TRANSORT FOR SLOPING BED EFFECT
-!| CONST_ALAYER   |-->| CONSTANT ACTIVE LAYER THICKNESS OR NOT
 !| DEBUG          |-->| FLAG FOR DEBUGGING
 !| DEVIA          |-->| SLOPE EFFECT FORMULA FOR DEVIATION
 !| DTS            |<->| TIME STEP FOR SUSPENSION
-!| DZF_GF         |<->| (A SUPPRIMER)
 !| EBOR           |<->| IMPOSED BOUNDARY CONDITION FOR BED EVOLUTION (DIRICHLET)
 !| ELAY           |<->| THICKNESS OF SURFACE LAYER
-!| ELAY0          |<->| ACTIVE LAYER THICKNESS
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS CONSERVATION
 !| ENTETS         |<->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS CONSERVATION FOR SUSPENSION
 !| FD90           |-->| DIAMETER D90
 !| FDM            |-->| DIAMETER DM FOR EACH CLASS
 !| FLBCLA         |-->| BLOCK OF FLUXES AT BOUNDARY FOR EACH CLASS
-!| FRACSED_GF     |<->| (A SUPPRIMER)
 !| FW             |-->| WAVE FRICTION FACTOR
 !| GRAV           |-->| ACCELERATION OF GRAVITY
 !| HIDFAC         |-->| HIDING FACTOR FORMULAS
@@ -101,26 +105,19 @@
 !| HOULE          |-->| LOGICAL, FOR WAVE EFFECTS
 !| ICF            |-->| BED-LOAD OR TOTAL LOAD TRANSPORT FORMULAS
 !| IELMT          |-->| NUMBER OF ELEMENTS
-!| ISOUS          |-->| SUB-ITERATIONS
 !| IT1            |<->| INTEGER WORK ARRAY IN A BIEF_OBJ STRUCTURE
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| KINC           |-->| CONVENTION FOR INCIDENT WAVE BOUNDARY CONDITION
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
 !| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
 !| KSORT          |-->| CONVENTION FOR FREE OUTPUT
 !| KSP            |-->| BED SKIN ROUGHNESS
 !| KSR            |-->| RIPPLE BED ROUGHNESS
-!| LCONDIS        |-->| LOGICAL, CONSTANT FLOW DISCHARGE
-!| LGRAFED        |-->| (A SUPPRIMER)
 !| LIEBOR         |<->| TYPE OF BOUNDARY CONDITIONS FOR BED EVOLUTION
 !| LIMTEC         |<->| TECHNICAL BOUNDARY CONDITION (NEUMAN...)
 !| LIQBOR         |-->| TYPE OF BOUNDARY CONDITION FOR QS
-!| LOADMETH       |-->| (A SUPPRIMER)
-!| LS0            |-->| (A SUPPRIMER)
-!| LT             |-->| ITERATION
 !| MASK           |-->| BLOCK OF MASKS, EVERY ONE FOR A TYPE OF BOUNDARY
 !|                |   | SEE DIFFIN.F IN LIBRARY BIEF.
 !| MASKEL         |-->| MASKING OF ELEMENTS
@@ -132,11 +129,9 @@
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NSICLA         |-->| NUMBER OF SIZE CLASSES FOR BED MATERIALS
-!| NSOUS          |<->| NUMBER OF SUB-ITERATIONS
 !| OPTBAN         |-->| OPTION FOR TIDAL FLATS
 !| PHISED         |-->| ANGLE OF REPOSE OF THE SEDIMENT
 !| PI             |-->| PI
-!| Q              |-->| FLOW DISCHARGE
 !| QBOR           |-->| BOUNDARY CONDITION FOR TRANSPORT RATE
 !| QSCLXC         |<->| TRANSPORT RATE FOR EACH CLASS X-DIRECTION
 !| QSCLYC         |<->| TRANSPORT RATE FOR EACH CLASS Y-DIRECTION
@@ -147,6 +142,7 @@
 !| QS_C           |<->| BEDLOAD TRANSPORT RATE
 !| S              |-->| VOID STRUCTURE
 !| SALFA          |<->| SINUS OF THE ANGLE BETWEEN TRANSPORT RATE AND CURRENT
+!| SANFRA         |-->| SAND FRACTION (WILCOCK AND CROWE, 2003)
 !| SECCURRENT     |-->| LOGICAL, PARAMETRISATION FOR SECONDARY CURRENTS
 !| SEDCO          |-->| LOGICAL, SEDIMENT COHESIVE OR NOT
 !| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT
@@ -191,8 +187,10 @@
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_BEDLOAD_MAIN => BEDLOAD_MAIN
-      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,NOMBLAY,SANFRA
+      USE DECLARATIONS_SISYPHE, ONLY : VOLU2D,VOLNESTORCL,VOLNESTORCLA
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -200,41 +198,37 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM, KSR,V2DPAR,UNSV2D
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CF,FW,KSP,HN,LIQBOR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASK, MASKEL, MASKPT
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: Q, QBOR
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: QBOR
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: U2D,V2D,TOB,MU,UNORM,EBOR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: S,UNLADM
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, THETAW,  TOBW, TW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF
       INTEGER,          INTENT(IN)    :: DEBUG, HIDFAC, ICF,MAXADV
-      INTEGER,          INTENT(IN)    :: IELMT, ISOUS, KDDL, KDIR, KENT
-      INTEGER,          INTENT(IN)    :: KINC, KLOG, KNEU, KSORT
-      INTEGER,          INTENT(IN)    :: LOADMETH, LT,NPOIN, NPTFR
+      INTEGER,          INTENT(IN)    :: IELMT, KDDL, KDIR, KENT
+      INTEGER,          INTENT(IN)    :: KLOG, KNEU, KSORT
+      INTEGER,          INTENT(IN)    :: NPOIN, NPTFR
       INTEGER,          INTENT(IN)    :: NSICLA, OPTBAN
-      DOUBLE PRECISION, INTENT(IN)    :: LS0, BETA, FD90(NSICLA)
+      DOUBLE PRECISION, INTENT(IN)    :: BETA, FD90(NSICLA)
       DOUBLE PRECISION, INTENT(IN)    :: FDM(NSICLA),GRAV
       DOUBLE PRECISION, INTENT(IN)    :: HIDI(NSICLA),HMIN,VCE
       DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE,XMVE,XMVS,XWC(NSICLA)
       DOUBLE PRECISION, INTENT(IN)    :: PI,KARMAN,ZERO
       DOUBLE PRECISION, INTENT(IN)    :: KARIM_HOLLY_YANG
       LOGICAL,          INTENT(IN)    :: MSK, SUSP, VF
-      LOGICAL,          INTENT(IN)    :: ENTET, CONST_ALAYER
-      LOGICAL,          INTENT(IN)    :: LCONDIS, LGRAFED,SECCURRENT
+      LOGICAL,          INTENT(IN)    :: SECCURRENT
       LOGICAL,          INTENT(IN)    :: SEDCO(NSICLA),HOULE
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ELAY,FLBCLA
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: LIEBOR, LIMTEC, MASKTR
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: IT1,T1,T2,T3,T4,T5,T6,T7
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8,T9,T10,T11,T12,T13
-      DOUBLE PRECISION, INTENT(INOUT) :: AC(NSICLA), AT0, DTS, ELAY0
-      DOUBLE PRECISION, INTENT(INOUT) :: FRACSED_GF(NSICLA)
+      DOUBLE PRECISION, INTENT(INOUT) :: AC(NSICLA), DTS
       DOUBLE PRECISION, INTENT(INOUT) :: AVAIL(NPOIN,NOMBLAY,NSICLA)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH, CALFA_CL, COEFPN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZF_GF
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QS_C, QSCLXC, QSXC, QSCLYC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSYC, SALFA_CL, ZF_C, ZFCL_C
-      INTEGER,          INTENT(INOUT) :: NSOUS
       LOGICAL,          INTENT(INOUT) :: ENTETS
       DOUBLE PRECISION,   INTENT(IN)  :: BETA2, PHISED
       INTEGER, INTENT (IN)            :: SLOPEFF, DEVIA
@@ -244,8 +238,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
-!
+      INTEGER I,K,J
 !
 !======================================================================!
 !======================================================================!
@@ -254,6 +247,20 @@
 !======================================================================!
 !
 !
+! FC
+!     Calculation of sand fraction content at each node (Wilcock and Crowe, 2003)
+      IF (ICF == 10) THEN
+        DO K = 1, NPOIN
+          SANFRA(K) = 0.0D0
+          DO I = 1, NSICLA
+            IF (FDM(I).LT.2.D-3) THEN
+              SANFRA(K) = SANFRA(K) + AVAIL(K,1,I)
+            ENDIF
+          ENDDO
+        ENDDO
+      ENDIF
+! ENDFC
+
 !     INITIALISES TECHNICAL BOUNDARY CONDITIONS
 !
       IF (DEBUG > 0) WRITE(LU,*) 'BEDLOAD_DIFFIN'
@@ -274,7 +281,7 @@
      &       (MESH, U2D, V2D, UNORM,HN, TW, UW, MU,TOB,CF,
      &         TOBW,FW,THETAW,AVAIL(1:NPOIN,1,I),
      &         MASKPT, MASKEL, ACLADM,
-     &         UNLADM,KSP,KSR, LIQBOR, QBOR%ADR(I)%P, DEBUG, NPOIN,
+     &         UNLADM,KSP,KSR, LIQBOR, DEBUG, NPOIN,
      &         NPTFR, IELMT, ICF, KENT, OPTBAN, HIDFAC, GRAV,
      &         FDM(I), FD90(I), XWC(I), XMVE, XMVS, VCE, HMIN,
      &         HIDI(I),KARMAN,ZERO,PI,
@@ -285,11 +292,11 @@
      &         CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &         BETA,ZF,S,
      &         DEVIA, BETA2 , SECCURRENT, BIJK,HOULE,UNSV2D,
-     &         U3D,V3D,CODE)
+     &         U3D,V3D,CODE,SANFRA)
           IF(DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_SOLIDISCHARGE'
         ELSE
 !         FOR COHESIVE SEDIMENT: ZERO BEDLOAD TRANSPORT RATE
-!         JMH: IS THIS USEFUL ???
+!         TODO: IS THIS USEFUL ???
           CALL OS('X=0     ',X=QSCL_C%ADR(I)%P)
           CALL OS('X=0     ',X=QSCLXC%ADR(I)%P)
           CALL OS('X=0     ',X=QSCLYC%ADR(I)%P)
@@ -304,16 +311,16 @@
         IF(.NOT.SEDCO(I)) THEN
 !
           IF (DEBUG > 0) WRITE(LU,*) 'BEDLOAD_EVOL : ',I,'/',NSICLA
-          CALL BEDLOAD_EVOL(HN,Q,S,ELAY,ACLADM,AVAIL(1:NPOIN,1,I),
+          CALL BEDLOAD_EVOL(S,ELAY,AVAIL(1:NPOIN,1,I),
      &                      COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &                      LIMTEC,
      &                      EBOR%ADR(I)%P,MASKEL,MASK,
      &                      V2DPAR,UNSV2D,DEBUG,NPOIN,NPTFR,IELMT,
-     &                      KENT,KDIR,KDDL,LOADMETH,
-     &                      DTS,FDM(I),FD90(I),HMIN,LS0,GRAV,XMVS,XMVE,
-     &                      VCE,VF,ENTETS,MSK,CONST_ALAYER,
-     &                      LCONDIS,MESH,QSCL_C%ADR(I)%P,
-     &                      T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,
+     &                      KENT,KDIR,KDDL,
+     &                      DTS,
+     &                      VF,ENTETS,MSK,
+     &                      MESH,QSCL_C%ADR(I)%P,
+     &                      T1,T2,T3,T4,T8,T11,T12,
      &                      T13,CSF_SABLE,BREACH,QSCLXC%ADR(I)%P,
      &                      QSCLYC%ADR(I)%P,ZFCL_C%ADR(I)%P,SLOPEFF,
      &                      I,FLBCLA,LIQBOR,QBOR%ADR(I)%P,MAXADV)
@@ -321,11 +328,11 @@
 !
 !         NOW DIVIDING BY CSF_SABLE TO GET THE EVOLUTION OF BED
 !         INCLUDING VOIDS
-!         NOTE JMH: IN BEDLOAD_EVOL THERE IS A PRELIMINARY MULTIPLICATION BY
+!         TODO: NOTE JMH: IN BEDLOAD_EVOL THERE IS A PRELIMINARY MULTIPLICATION BY
 !                   CSF_SABLE, SO THIS COULD BE SIMPLIFIED, BUT FOR THE
 !                   FINITE ELEMENT OPTION ONLY, THE FINITE VOLUME IMPLEMENTATION
 !                   SEEMS MORE COMPLICATED TO SORT OUT.
-!                  
+!
           CALL OS('X=CX    ',X= ZFCL_C%ADR(I)%P,C=1.D0/CSF_SABLE)
 !
         ELSE
@@ -337,7 +344,28 @@
 !
       ENDDO
 !
-      IF(NESTOR) CALL NESTOR_INTERFACE(2)
+      IF(NESTOR) THEN
+        DO I = 1,NSICLA
+            T8%R(I) = 0.D0
+          DO J=1,NPOIN
+            T8%R(I) = T8%R(I) + ZFCL_C%ADR(I)%P%R(J)*VOLU2D%R(J)
+          END DO
+          IF(NCSIZE>1) T8%R(I) = P_DSUM(T8%R(I))
+          VOLNESTORCLA(I) = T8%R(I)
+        END DO
+        CALL NESTOR_INTERFACE(2)
+        DO I = 1,NSICLA
+          T9%R(I) = 0.D0
+          DO J=1,NPOIN
+            T9%R(I) = T9%R(I) + ZFCL_C%ADR(I)%P%R(J)*VOLU2D%R(J)
+          END DO
+          IF(NCSIZE>1) T9%R(I) = P_DSUM(T9%R(I))
+!         CUMULATED NESTOR CHANGES PER CLASS
+          VOLNESTORCL(I) = VOLNESTORCL(I)+T9%R(I)-VOLNESTORCLA(I)
+!          NESTOR CHANGES PER TIME STEP AND CLASS
+          VOLNESTORCLA(I) = T9%R(I)-VOLNESTORCLA(I)
+        END DO
+      ENDIF
 !
       ! *********************************************** !
       ! II - EVOLUTIONS AND QS FOR EACH CLASS ARE ADDED !
@@ -355,23 +383,17 @@
         IF(.NOT.SEDCO(I)) THEN
           CALL OS('X=X+Y   ', X=QS_C, Y=QSCL_C%ADR(I)%P)
           CALL OS('X=X+Y   ', X=ZF_C, Y=ZFCL_C%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P, 
-     &                               Z=CALFA_CL%ADR(I)%P)
-           CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P, 
-     &                               Z=SALFA_CL%ADR(I)%P)
+          CALL OS('X=X+YZ  ', X=QSXC, Y=QSCL_C%ADR(I)%P,
+     &                              Z=CALFA_CL%ADR(I)%P)
+          CALL OS('X=X+YZ  ', X=QSYC, Y=QSCL_C%ADR(I)%P,
+     &                              Z=SALFA_CL%ADR(I)%P)
 
         ENDIF
       ENDDO
 !
-!     TIDAL FLATS WITH MASKING     JMH ON 27/07/2006
+!     TIDAL FLATS WITH MASKING
 !
       IF(OPTBAN.EQ.2) CALL OS('X=XY    ',X=ZF_C,Y=MASKPT)
-!
-      ! II.3 - SLOPE EFFECT FOR THE SUM OF THE QS
-      ! -----------------------------------------
-      ! QS : COEFPN AND CALFA, SALFA ALREADY ADDED IN QSCL_C
-!      CALL OS('X=YZ    ', X=QSXC, Y=QS_C, Z=CALFA)
-!      CALL OS('X=YZ    ', X=QSYC, Y=QS_C, Z=SALFA)
 !
 !======================================================================!
 !======================================================================!

@@ -1,6 +1,6 @@
-!                      ******************************
-                       MODULE DECLARATIONS_POSTEL3D
-!                      ******************************
+!                     ******************************
+                      MODULE DECLARATIONS_POSTEL3D
+!                     ******************************
 !
 !***********************************************************************
 !  POSTEL3D VERSION 6.0
@@ -105,15 +105,9 @@
 ! (7) strings
 !-----------------------------------------------------------------------
 !
-! previous mitcar
-! changes: nomsui -> nompre ; nomr3d -> nomres ; nomr2d -> nomrbi
-!     (see module for Telemac definitions)
-! consequently binr3d -> binres ;  binsui -> binpre ; binr2d -> binrbi
 !
-!th  on laisse tout en attendant
 !
       CHARACTER(LEN=72) TITCAS, SORT3D, SORT2D, VARIMP
-      CHARACTER(LEN=3)  BINGEO, BINRES, BINPRE, BINRBI , BINR3D , BINCOU
 !
       CHARACTER(LEN=20) EQUA
       CHARACTER(LEN=32) VARCLA(10), TEXTE(MAXVAR), TEXTPR(MAXVAR)
@@ -167,6 +161,8 @@
 ! real field pointers for node coordinates
 !
       DOUBLE PRECISION, DIMENSION(:), POINTER :: X,Y,Z
+      ! COORDINATES OFFSET
+      INTEGER X_ORIG,Y_ORIG
 !
 ! a number of extremely useful integers describing the mesh structure
 ! see almesh.f and point_telemac3d.f
@@ -194,11 +190,7 @@
       INTEGER POSPRE,POSHOR,POSVER,POSGEO
 !
 !-----------------------------------------------------------------------
-! save all - important
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: HMIN, COTINT, HREF, DISTOR, X2DV, Y2DV
-!##< JR @ RWTH
+      SAVE
 !
       END MODULE DECLARATIONS_POSTEL3D

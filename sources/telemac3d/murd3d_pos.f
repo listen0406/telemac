@@ -1,26 +1,21 @@
-!                    *********************
-                     SUBROUTINE MURD3D_POS
-!                    *********************
+!                   *********************
+                    SUBROUTINE MURD3D_POS
+!                   *********************
 !
-     &(FC,FN,VOLU,SVOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
+     &(FC,FN,VOLU,VOLUN,SVOLUN,VOLU2,SVOLU2,RMASS,
      & TRA01,TRA02,TRA03,STRA01,STRA02,STRA03,MESH2,MESH3,
-     & NELEM3,NPOIN3,DT,SCHCF,MSK,MASKEL,INFOR,CALFLU,FLUX,FLUEXT,
+     & NPOIN3,DT,SCHCF,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,
      & FLUEXTPAR,FBORL,NPTFR3,NBOR3,
      & S0F,NSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,
-     & OPTBAN,FLODEL,FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,
+     & FLOPAR,GLOSEG,DIMGLO,NSEG,NPLAN,
      & T5,FLUX_REMOVED,SAVED_VOLU2,SAVED_F,OPTION,IELM3,NITMAX,OPTSOU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P3
 !***********************************************************************
 !
-!brief    ADVECTION OF A VARIABLE WITH AN UPWIND FINITE
-!+                VOLUME SCHEME.
-!+
-!+           (THE ADVECTION IS DONE EDGE BY EDGE, WHICH ENABLES
-!+                LOCAL DEPTHS EQUAL TO ZERO).
+!brief    ADVECTION OF A TRACER WITH THE NERD SCHEME
 !
-!warning  HERE FLUXES IN FLODEL ARE FROM POINT 2 TO POINT 1.
 !+
 !+        SEE FLUX3D (HORIZONTAL FLUXES BASED ON FLUINT)
 !+            AND PRECON (VERTICAL FLUXES BASED ON WSCONV)
@@ -75,30 +70,48 @@
 !+   Stricter allowances, and more prints in TESTING mode. In 3D to
 !+   avoid mass losses, the NERD scheme should transmit all the fluxes.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        31/08/2017
+!+        V7P3
+!+   Divisions by 0 secured, due to the fact that some compilers handle
+!+   numbers smaller than TINY(1.D0).
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        04/09/2017
+!+        V7P3
+!+   Now two options, 1 as before, 2: final volumes changed to get an
+!+   exact mass-conservation of tracer. 2 should not be mixed with other
+!+   advection schemes (they would give mass errors).
+!+   The sum of the new volumes is equal to the sum of the old volumes,
+!+   so the mass balance of water is unchanged (and anyway is computed
+!+   with the depths which are unchanged).
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
 !| DIMGLO         |-->| FIRST DIMENSION OF ARRAY GLOSEG
 !| DT             |-->| TIME STEP
 !| FBORL          |<->| DIRICHLET CONDITIONS ON F ON LATERAL BOUNDARIES
 !| FC             |<->| VARIABLE AFTER CONVECTION
-!| FLODEL         |-->| FLUXES BY SEGMENT
 !| FLOPAR         |-->| FLUXES BY SEGMENT, ASSEMBLED IN PARALLEL
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE ASSEMBLED IN //
 !| FLUX_REMOVED   |<->| TOTAL FLUX REMOVED OF EACH POINT
 !| FLUX           |<->| GLOBAL FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| DIRICHLET BOUNDARY CONDITIONS OF F
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
 !| IELM3          |-->| TYPE OF ELEMENT (41: PRISM, ETC.)
 !| INFOR          |-->| INFORMATIONS FOR SOLVERS
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH2          |<->| 2D MESH
 !| MESH3          |<->| 3D MESH
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NBOR3          |-->| GLOBAL ADDRESS OF LATERAL BOUNDARY NODES
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NITMAX         |-->| MAXIMUM NUMBER OF ITERATIONS
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
@@ -106,8 +119,6 @@
 !| NPTFR3         |-->| NUMBER OF LATERAL BOUNDARY POINTS
 !| NSCE           |-->| NUMBER OF GIVEN POINTS FOR SOURCES
 !| NSEG           |-->| NUMBER OF SEGMENTS
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
 !| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
 !| RAIN           |-->| IF YES, THERE IS RAIN OR EVAPORATION
 !| RMASS          |<->| REMAINING MASSES
@@ -119,7 +130,6 @@
 !| STRA01         |<->| STRUCTURE OF TRA01
 !| STRA02         |<->| STRUCTURE OF TRA02
 !| STRA03         |<->| STRUCTURE OF TRA03
-!| SVOLU          |-->| STRUCTURE OF VOLU
 !| SVOLU2         |<->| STRUCTURE OF VOLU2
 !| SVOLUN         |-->| STRUCTURE OF VOLUN
 !| T5             |<->| WORK ARRAY
@@ -138,32 +148,32 @@
       USE DECLARATIONS_TELEMAC3D, ONLY : DEJA_MURD3D_POS,
      &                                   INDIC_MURD3D_POS,
      &                                   SIZEINDIC_MURD3D_POS,
-     &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE
+     &                                   BEDBOU,BEDFLU,T2_18,KSCE,ISCE,
+     &                                   MAXFRO,NUMLIQ
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,NPOIN2
-      INTEGER, INTENT(IN)             :: NSCE,OPTBAN,NSEG,NPLAN,DIMGLO
+      INTEGER, INTENT(IN)             :: SCHCF,NPOIN3,NPOIN2
+      INTEGER, INTENT(IN)             :: NSCE,NSEG,NPLAN,DIMGLO
       INTEGER, INTENT(IN)             :: OPTION,IELM3
       INTEGER, INTENT(IN)             :: NITMAX,OPTSOU,NPTFR3
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2),NBOR3(NPTFR3)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3),PLUIE(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3),PLUIE(*)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: MASKEL(NELEM3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXT(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXTPAR(NPOIN3)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: VOLU(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: VOLU2(NPOIN3),FBORL(NPTFR3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3),FLUX
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: TRA03(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: DT,TRAIN,FSCE(NSCE)
@@ -171,34 +181,27 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SVOLU2
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUX_REMOVED
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SAVED_VOLU2,SAVED_F,T5
-      TYPE(BIEF_OBJ), INTENT(IN)      :: SOURCES,S0F,SVOLU,SVOLUN
+      TYPE(BIEF_OBJ), INTENT(IN)      :: SOURCES,S0F,SVOLUN
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: STRA01,STRA02,STRA03
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2,MESH3
 !
-!     DIMENSION OF FLODEL AND FLOPAR=NSEG2D*NPLAN+NPOIN2*NETAGE
-      DOUBLE PRECISION, INTENT(IN)    :: FLODEL(*),FLOPAR(*)
+!     DIMENSION OF FLOPAR=NSEG2D*NPLAN+NPOIN2*NETAGE
+      DOUBLE PRECISION, INTENT(IN)    :: FLOPAR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: RMASS(*)
 !                                        SIZE IN MEMORY = 30*NELEM
 !                                        THIS IS ENOUGH
 !
-      LOGICAL, INTENT(IN)             :: MSK,INFOR,CALFLU,RAIN
+      LOGICAL, INTENT(IN)             :: INFOR,CALFLU,RAIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPOIN,NITER,IS,IIS,I,NSEGH,NSEGV,OPT,IR
+      INTEGER IPOIN,NITER,IS,IIS,I,NSEGH,NSEGV,OPT,IR,ILIQ
       INTEGER I1,I2,IPLAN,ISEG3D,I2D,I3D,IPTFR
       INTEGER REMAIN_SEG,NEWREMAIN,REMAIN_TOT
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
-      DOUBLE PRECISION RINIT,C,NEWVOL,RFLUX,RFLUX_OLD
+      DOUBLE PRECISION RINIT,RFLUX,RFLUX_OLD
       DOUBLE PRECISION VOLSEG1,VOLSEG2
 !
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
@@ -215,15 +218,14 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPTION.NE.2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OPTION INCONNUE DANS MURD3D_POS : ',OPTION
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN OPTION IN MURD3D_POS: ',OPTION
-        ENDIF
-        CALL PLANTE(1)
-        STOP
+      IF(OPTION.NE.1.AND.OPTION.NE.2) THEN
+        WRITE(LU,*) 'UNKNOWN OPTION IN MURD3D_POS: ',OPTION
+        WRITE(LU,*) 'OPTION 1 TAKEN INSTEAD'
+        WRITE(LU,*) 'FOR THE KEYWORD:'
+        WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF TRACERS'
+        WRITE(LU,*) 'AVAILABLE OPTIONS: 1 AND 2'
+!       CALL PLANTE(1)
+!       STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -275,7 +277,7 @@
 !
 !***********************************************************************
 !
-!     COPIES FLUXES FROM FLODEL TO ARRAY RMASS (REMAINING MASSES
+!     COPIES FLUXES FROM FLOPAR TO ARRAY RMASS (REMAINING MASSES
 !     TO BE TRANSFERRED AND THEIR ADDRESS IN INDIC_MURD3D_POS)
 !
       DO I=1,REMAIN_SEG
@@ -300,17 +302,17 @@
       DO I=1,REMAIN_SEG
         RFLUX_OLD=RFLUX_OLD+ABS(RMASS(I))
       ENDDO
-      IF(NCSIZE.GT.1) RFLUX_OLD=P_DSUM(RFLUX_OLD)
+      IF(NCSIZE.GT.1) RFLUX_OLD=P_SUM(RFLUX_OLD)
       RINIT=RFLUX_OLD
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF ABS(FLUX)=',RINIT/DT
 !
 !     INITIAL VALUE OF TRACER = FN
 !
-      CALL OV ('X=Y     ',FC,FN,FN,C,NPOIN3)
+      CALL OV('X=Y     ', X=FC, Y=FN, DIM1=NPOIN3)
 !
 !     VOLU2 WILL BE THE VOLUME CHANGING PROGRESSIVELY FROM VOLUN TO VOLU
 !
-      CALL OS ('X=Y     ',X=SVOLU2,Y=SVOLUN)
+      CALL OS('X=Y     ', X=SVOLU2, Y=SVOLUN)
 !
 !     VOLU2 ASSEMBLED IN PARALLEL
 !
@@ -358,6 +360,8 @@
               DO IPOIN=1,NPOIN3
                 IF(SOURCES%ADR(IS)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)-DT*FSCE(IS)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
             ELSE IF(OPTSOU.EQ.2) THEN
@@ -370,6 +374,8 @@
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).GT.0.D0) THEN
                   FLUX=FLUX-DT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)-DT*FSCE(IS)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDIF
             ENDIF
@@ -449,6 +455,27 @@
           DO I = 1,NPTFR3
             IPOIN=NBOR3(I)
             FLUX = FLUX + DT*FBORL(I)*MIN(FLUEXT(IPOIN),0.D0)
+          ENDDO
+        ENDIF
+!
+        IF(NCSIZE.GT.1) THEN
+          DO I = 1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+                FLUXB(ILIQ)=FLUXB(ILIQ)+DT*FBORL(I)*FLUEXT(IPOIN)
+              ENDIF
+            ENDIF
+          ENDDO
+        ELSE
+          DO I = 1,NPTFR3
+            IPOIN=NBOR3(I)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DT*FBORL(I)*MIN(FLUEXT(IPOIN),0.D0)
+            ENDIF
           ENDDO
         ENDIF
       ENDIF
@@ -573,7 +600,8 @@
           IF(SAVED_VOLU2%R(I1).GT.0.D0) THEN
             I2=GLOSEG(I,2)
 !           SHARING ON DEMAND: RMASS(I)/FLUX_REMOVED%R(I1) IS A PERCENTAGE
-            VOLSEG1=SAVED_VOLU2%R(I1)*RMASS(I)/FLUX_REMOVED%R(I1)
+!                              PARENTHESIS ADDED TO FORCE THE ORDER
+            VOLSEG1=SAVED_VOLU2%R(I1)*(RMASS(I)/FLUX_REMOVED%R(I1))
 !           END OF SHARING ON DEMAND
             IF(RMASS(I).GE.VOLSEG1) THEN
 !             ALL VOLSEG1 WILL BE TRANSFERED TO POINT2
@@ -584,7 +612,7 @@
               T5%R(I2)=T5%R(I2)+VOLSEG1*SAVED_F%R(I1)
 !             THIS MAY BE DONE SEVERAL TIMES FOR THE SAME POINT
 !             BUT THE LAST ONE WILL BE THE GOOD ONE
-              FC(I2)=T5%R(I2)/VOLU2(I2)
+              FC(I2)=T5%R(I2)/MAX(VOLU2(I2),1.D-300)
               RFLUX=RFLUX+RMASS(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_MURD3D_POS(NEWREMAIN)=I
@@ -609,7 +637,7 @@
           IF(SAVED_VOLU2%R(I2).GT.0.D0) THEN
             I1=GLOSEG(I,1)
 !           SHARING ON DEMAND
-            VOLSEG2=-SAVED_VOLU2%R(I2)*RMASS(I)/FLUX_REMOVED%R(I2)
+            VOLSEG2=-SAVED_VOLU2%R(I2)*(RMASS(I)/FLUX_REMOVED%R(I2))
 !           END OF SHARING ON DEMAND
             IF(-RMASS(I).GE.VOLSEG2) THEN
 !             ALL VOLSEG2 WILL BE TRANSFERED TO POINT 1
@@ -617,7 +645,7 @@
               VOLU2(I1)=VOLU2(I1)+VOLSEG2
               RMASS(I) =RMASS(I) +VOLSEG2
               T5%R(I1)=T5%R(I1)+VOLSEG2*SAVED_F%R(I2)
-              FC(I1)=T5%R(I1)/VOLU2(I1)
+              FC(I1)=T5%R(I1)/MAX(VOLU2(I1),1.D-300)
               RFLUX=RFLUX-RMASS(I)
               NEWREMAIN=NEWREMAIN+1
               INDIC_MURD3D_POS(NEWREMAIN)=I
@@ -670,9 +698,9 @@
 !
       REMAIN_TOT=REMAIN_SEG
       IF(NCSIZE.GT.1) THEN
-        RFLUX=P_DSUM(RFLUX)
+        RFLUX=P_SUM(RFLUX)
 !       WILL NOT SUM CORRECTLY IN PARALLEL, BUT ONLY TEST IF .EQ.0
-        REMAIN_TOT=P_ISUM(REMAIN_TOT)
+        REMAIN_TOT=P_SUM(REMAIN_TOT)
         IF(TESTING) THEN
           WRITE(LU,*) 'NITER=',NITER,' SUM OF ABS(FLUX)=',RFLUX/DT,
      &                ' REMAINING SEGMENTS: ',REMAIN_TOT
@@ -710,6 +738,8 @@
               DO IPOIN=1,NPOIN3
                 IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
                   FLUX=FLUX-DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DT*FC(IPOIN)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDDO
             ENDDO
@@ -723,6 +753,8 @@
                 IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                 IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
                   FLUX=FLUX-DT*FC(IPOIN)*SOURCES%ADR(IIS)%P%R(IPOIN)
+                  FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DT*FC(IPOIN)
+     &                                      *SOURCES%ADR(IIS)%P%R(IPOIN)
                 ENDIF
               ENDIF
             ENDDO
@@ -734,6 +766,8 @@
           DO IPOIN=1,NPOIN2
             IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
               FLUX=FLUX-DT*FC(IPOIN)*BEDFLU%R(IPOIN)
+              FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                            -DT*FC(IPOIN)*BEDFLU%R(IPOIN)
             ENDIF
           ENDDO
         ENDIF
@@ -741,47 +775,45 @@
 !
 !     UPDATING VOLUME (FOR CONTROLS AND EVAPORATION THAT COMES AFTER)
 !
-      IF(TESTING.OR.RAIN) THEN
-!       EXITING SOURCES (WITH FC UNCHANGED)
-        IF(NSCE.GT.0) THEN
-          IF(OPTSOU.EQ.1) THEN
-!           SOURCE NOT CONSIDERED AS A DIRAC
-            DO IS=1,NSCE
-              DO IPOIN=1,NPOIN3
-!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-                IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                  VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                        DT*SOURCES%ADR(IS)%P%R(IPOIN)
-                ENDIF
-              ENDDO
-            ENDDO
-          ELSEIF(OPTSOU.EQ.2) THEN
-!           SOURCE CONSIDERED AS A DIRAC
-            DO IS=1,NSCE
-              IF(ISCE(IS).GT.0) THEN
-                IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-!               HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
-                IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
-                  VOLU2(IPOIN)=VOLU2(IPOIN)+
-     &                        DT*SOURCES%ADR(1)%P%R(IPOIN)
-                ENDIF
+!     EXITING SOURCES (WITH VOLU2 CHANGED AND FC UNCHANGED)
+      IF(NSCE.GT.0) THEN
+        IF(OPTSOU.EQ.1) THEN
+!         SOURCE NOT CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+            DO IPOIN=1,NPOIN3
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                      DT*SOURCES%ADR(IS)%P%R(IPOIN)
               ENDIF
             ENDDO
-          ENDIF
-        ENDIF
-!       EXITING BEDFLUXES (WITH FC UNCHANGED)
-        IF(BEDBOU) THEN
-          DO IPOIN=1,NPOIN2
-!           HERE VERSION OF BEDFLU ASSEMBLED IN PARALLEL
-!             IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
-!               VOLU2(IPOIN)=VOLU2(IPOIN)+
-!      &                    DT*BEDFLU%R(IPOIN)
-!             ENDIF
-            IF(T2_18%R(IPOIN).LT.0.D0) THEN
-              VOLU2(IPOIN)=VOLU2(IPOIN)+DT*T2_18%R(IPOIN)
+          ENDDO
+        ELSEIF(OPTSOU.EQ.2) THEN
+!         SOURCE CONSIDERED AS A DIRAC
+          DO IS=1,NSCE
+            IF(ISCE(IS).GT.0) THEN
+              IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
+!             HERE VERSION OF SOURCES ASSEMBLED IN PARALLEL
+              IF(SOURCES%ADR(1)%P%R(IPOIN).LT.0.D0) THEN
+                VOLU2(IPOIN)=VOLU2(IPOIN)+
+     &                      DT*SOURCES%ADR(1)%P%R(IPOIN)
+              ENDIF
             ENDIF
           ENDDO
         ENDIF
+      ENDIF
+!     EXITING BEDFLUXES (WITH FC UNCHANGED)
+      IF(BEDBOU) THEN
+        DO IPOIN=1,NPOIN2
+!         HERE VERSION OF BEDFLU ASSEMBLED IN PARALLEL
+!           IF(BEDFLU%R(IPOIN).LT.0.D0) THEN
+!             VOLU2(IPOIN)=VOLU2(IPOIN)+
+!      &                  DT*BEDFLU%R(IPOIN)
+!           ENDIF
+          IF(T2_18%R(IPOIN).LT.0.D0) THEN
+            VOLU2(IPOIN)=VOLU2(IPOIN)+DT*T2_18%R(IPOIN)
+          ENDIF
+        ENDDO
       ENDIF
 !
 !     RAIN-EVAPORATION (HERE ONLY EVAPORATION, NOT RAIN, HENCE
@@ -816,33 +848,87 @@
             FLUX = FLUX + DT*FC(IPOIN)*MAX(FLUEXT(IPOIN),0.D0)
           ENDDO
         ENDIF
-      ENDIF
 !
-!     EXITING FLUXES (NO EFFECT ON THE TRACER, JUST MASS BALANCE, BUT NECESSARY
-!                     FOR CONTROLS OR FOR RAIN)
-!
-      IF(TESTING) THEN
         IF(NCSIZE.GT.1) THEN
-          DO I = 1,NPTFR3
+          DO I=1,NPTFR3
             IPOIN=NBOR3(I)
-            VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXTPAR(IPOIN),0.D0)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              IF(FLUEXTPAR(IPOIN).GT.0.D0) THEN
+                FLUXB(ILIQ)=FLUXB(ILIQ)+DT*FC(IPOIN)*FLUEXT(IPOIN)
+              ENDIF
+            ENDIF
           ENDDO
         ELSE
-          DO I = 1,NPTFR3
+          DO I=1,NPTFR3
             IPOIN=NBOR3(I)
-            VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXT(IPOIN),0.D0)
+            ILIQ=NUMLIQ%I(I)
+            IF(ILIQ.GT.0) THEN
+              FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                   +DT*FC(IPOIN)*MAX(FLUEXT(IPOIN),0.D0)
+            ENDIF
           ENDDO
         ENDIF
+      ENDIF
+!
+!     EXITING FLUXES (NO EFFECT ON TRACER, JUST TO GET THE RIGHT VOLUME)
+!
+      IF(NCSIZE.GT.1) THEN
+        DO I = 1,NPTFR3
+          IPOIN=NBOR3(I)
+          VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXTPAR(IPOIN),0.D0)
+        ENDDO
+      ELSE
+        DO I = 1,NPTFR3
+          IPOIN=NBOR3(I)
+          VOLU2(IPOIN)=VOLU2(IPOIN)-DT*MAX(FLUEXT(IPOIN),0.D0)
+        ENDDO
+      ENDIF
+!
+!     CORRECTING FINAL VOLUMES
+!
+      DO I=1,NPOIN3
+        TRA02(I)=VOLUN(I)
+        TRA03(I)=VOLU(I)
+      ENDDO
+!     TRA02: VOLUN ASSEMBLED IN // TRA03: VOLU ASSEMBLED IN //.
+      IF(NCSIZE.GT.1) THEN
+        CALL PARCOM(STRA02,2,MESH3)
+        CALL PARCOM(STRA03,2,MESH3)
+      ENDIF
+!
+!     WATCHOUT DYNAMITE !!!!!!!
+!     WITH THIS OPTION THE DEPTHS WILL NO LONGER CORRESPOND TO THE VOLUMES !!!
+!
+      IF(OPTION.EQ.2) THEN
+!
+!       RETRIEVING A NON ASSEMBLED NEW VOLU BASED ON THE ASSEMBLED VOLU2
+!
+        DO I=1,NPOIN3
+          IF(TRA03(I).GT.1.D-20) THEN
+            VOLU(I)=VOLU(I)*(VOLU2(I)/TRA03(I))
+          ELSEIF(TRA02(I).GT.1.D-20) THEN
+            VOLU(I)=VOLU2(I)*(VOLUN(I)/TRA02(I))
+          ELSE
+!           IFAC USED, HERE A 3D IFAC WOULD BE USEFUL
+            IPOIN=1+MOD(I-1,NPOIN2)
+            VOLU(I)=VOLU2(I)*MESH2%IFAC%I(IPOIN)
+          ENDIF
+        ENDDO
+!
+      ENDIF
+!
+!     CONTROL OF FINAL VOLUMES
+!
+      IF(TESTING) THEN
         DO I=1,NPOIN3
           TRA03(I)=VOLU(I)
         ENDDO
         IF(NCSIZE.GT.1) CALL PARCOM(STRA03,2,MESH3)
         CALL OS('X=X-Y   ',X=STRA03,Y=SVOLU2)
 !       CHECKS EQUALITY OF ASSEMBLED VOLUMES
-!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION
         TMP1 = P_DOTS(STRA03,STRA03,MESH3)
         WRITE(LU,*) 'ERROR ON VOLUMES = ',TMP1
-!##< JR @ RWTH
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -864,14 +950,20 @@
 !-----------------------------------------------------------------------
 !
       IF(INFOR) THEN
-        IF(LNG.EQ.1) WRITE(LU,101) SCHCF,NITER
-        IF(LNG.EQ.2) WRITE(LU,102) SCHCF,NITER
+        WRITE(LU,102) SCHCF,NITER
       ENDIF
 !
-101   FORMAT(1X,'MURD3D_POS OPTION: ',1I4,'  ',1I4,' ITERATIONS')
-102   FORMAT(1X,'MURD3D_POS OPTION: ',1I4,'  ',1I4,' ITERATIONS')
+      IF(NITER.EQ.NITMAX) THEN
+        WRITE(LU,103) SCHCF,NITER
+      ENDIF
+!
+102   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS')
+103   FORMAT(1X,'MURD3D_POS SCHEME: ',1I4,'  ',1I4,' ITERATIONS',
+     &  ' = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
+

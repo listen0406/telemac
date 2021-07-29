@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   12/03/2013
+! SISYPHE   V7P2                                   16/05/2017
 !***********************************************************************
 !
 !brief    COMPRESSES A VERTICAL SORTING PROFILE IN POINT J TO PREVENT
@@ -31,39 +31,39 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history  R. KOPMANN (BAW)
+!+        25/02/2019 
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE
 !
       USE DECLARATIONS_SPECIAL
+      USE CVSP_OUTPUTFILES, ONLY: CP
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: J
-      DOUBLE PRECISION Z_LOW ,Z_HIGH, SECHIGHT
+      DOUBLE PRECISION Z_LOW ,Z_HIGH, SECHIGHT,DUMMY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 ! USING T1 INSTEAD, ASSUMING THAT NUMBER OF NODES ALWAYS BIGGER THAN NUMBER OF GRAIN SIZE CLASSES
 !
       INTEGER NEWPRO_MAX, K, I, JG
-      LOGICAL DB,RET
-      LOGICAL, EXTERNAL          :: CVSP_CHECK_F
-      DOUBLE PRECISION, EXTERNAL :: CVSP_INTEGRATE_VOLUME
+      DOUBLE PRECISION H,L,M
+      LOGICAL RET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!TEMPORARY VERTICAL SORTING PROFILE: FRACTION FOR EACH LAYER, CLASS, POINT
+!TEMPORARY VERTICAL SORTING PROFILE: FRACTION + DEPTH FOR EACH LAYER, CLASS, POINT
 !
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::PRO_FNEW
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!TEMPORARY VERTICAL SORTING PROFILE: DEPTH FOR EACH LAYER, CLASS, POINT
-!
       DOUBLE PRECISION,DIMENSION(:,:),TARGET,ALLOCATABLE::PRO_DNEW
 !
 !-----------------------------------------------------------------------
@@ -73,7 +73,15 @@
 
       JG = J
       IF(NCSIZE.GT.1) JG = MESH%KNOLG%I(J)
-      IF(DB(JG,0)) CALL CVSP_P('./','BRUA',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','BRUA',JG)
+!
+!-----------------------------------------------------------------------
+! REMOVES NUMERIC INSTABILITIES
+!-----------------------------------------------------------------------
+      DO K = 1, PRO_MAX(J)
+        RET = CVSP_CHECK_F(J,K,'BeforeBRUT:   ')
+      ENDDO
+      CALL CVSP_CHECK_STEADY(J)
 !
 !-----------------------------------------------------------------------
 ! WORKS LIKE THE MAKE_ACT LAYER ROUTINE BUT FOR VSP
@@ -85,21 +93,73 @@
 ! NEW VSP SECTION HEIGHT
 !-----------------------------------------------------------------------
 !
-      SECHIGHT = (PRO_D(J,PRO_MAX(J),1)-PRO_D(J,1,1)) / (NEWPRO_MAX - 1)
+      H=PRO_D(J,PRO_MAX(J),1) !High
+      L=PRO_D(J,1,1)          !Low
+      M=H-L                   !Mighty
 !
-      DO K = 1, NEWPRO_MAX
+!SECTION THICKNESS
+      SECHIGHT = M / (NEWPRO_MAX - 1)
+      SECHIGHT = MAX(SECHIGHT,FDM(1))
+      NEWPRO_MAX=INT(M/SECHIGHT+1)
+      NEWPRO_MAX=MAX(2,NEWPRO_MAX)
+      SECHIGHT = M / (NEWPRO_MAX - 1)
+!
+!VERY THIN SECTION
+      IF (M.LE.SECHIGHT) THEN
+        NEWPRO_MAX = 3
+        Z_LOW  = L
+        Z_HIGH = H
         DO I = 1, NSICLA
-          PRO_DNEW(K,I) = (K-1)*SECHIGHT + PRO_D(J,1,1)
+          PRO_DNEW(1,I) = L
+          PRO_DNEW(2,I) = L
+          PRO_DNEW(3,I) = H
+        ENDDO
+        IF (M.GT.0.D0) THEN
+          DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
+     &          (Z_HIGH-Z_LOW)
+          DO I = 1, NSICLA
+            PRO_FNEW(1,I) = T1%R(I) / SECHIGHT
+            PRO_FNEW(2,I) = T1%R(I) / SECHIGHT
+            PRO_FNEW(3,I) = T1%R(I) / SECHIGHT
+          ENDDO
+        ELSE
+          DO I = 1, NSICLA
+            PRO_FNEW(1,I) = 0.D0
+            PRO_FNEW(2,I) = 0.D0
+            PRO_FNEW(3,I) = 0.D0
+          ENDDO
+        ENDIF
+!
+!     LESS THIN SECTIONS
+      ELSE
+        DO K = 1, NEWPRO_MAX
+          PRO_DNEW(K,1) = (K-1)*SECHIGHT + PRO_D(J,1,1)
           Z_LOW  = PRO_DNEW(K,1) - 0.5D0*SECHIGHT
           Z_HIGH = PRO_DNEW(K,1) + 0.5D0*SECHIGHT
-          IF(K.EQ.1) Z_LOW = PRO_D(J,1,1)
-          IF(K.EQ.NEWPRO_MAX) Z_HIGH = PRO_D(J,PRO_MAX(J),1)
-          PRO_FNEW(K,I)=CVSP_INTEGRATE_VOLUME(J,I, Z_HIGH, Z_LOW,T1%R)
-     &         / SECHIGHT
-          IF(K.EQ.1) PRO_FNEW(K,I) = PRO_FNEW(K,I) * 2.0D0
-          IF(K.EQ.NEWPRO_MAX) PRO_FNEW(K,I) = PRO_FNEW(K,I) * 2.0D0
+          IF(K.EQ.1)  Z_LOW = L
+          IF(K.EQ.NEWPRO_MAX) Z_HIGH = H
+          DUMMY=CVSP_INTEGRATE_VOLUME(J,1,Z_HIGH,Z_LOW,T1%R)/
+     &          SECHIGHT
+          DO I = 1, NSICLA
+            PRO_DNEW(K,I) = (K-1)*SECHIGHT + PRO_D(J,1,1)
+            IF (Z_HIGH-Z_LOW.LE.ZERO) THEN
+              PRO_FNEW(K,I) = 0.D0
+            ELSE
+              PRO_FNEW(K,I) = T1%R(I) / SECHIGHT
+            ENDIF
+!
+!           UPPER AND LOWER SECTIONS ARE ONLY HALF STRENGTH
+            IF(K.EQ.1) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
+            IF(K.EQ.NEWPRO_MAX) PRO_FNEW(K,I) = PRO_FNEW(K,I)*2
+            IF (PRO_FNEW(K,I).GE.1.0D0) THEN
+              IF(CP) PRINT*,'JKI,F,SECHIGHT,M,NEWPMAX',
+     &        J,K,I,PRO_FNEW(K,I),SECHIGHT,M,NEWPRO_MAX
+              IF(CP) PRINT*,'L,H,Z_LOW,Z_HIGH',
+     &        L,H,Z_LOW,Z_HIGH,T1%R(1),T1%R(2)
+            ENDIF
+          ENDDO
         ENDDO
-      ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 ! RESUBSTITUTE
@@ -120,7 +180,7 @@
         STOP
       ENDIF
 !
-      IF(DB(JG,0)) CALL CVSP_P('./','BRUE',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','BRUE',JG)
 !
 !-----------------------------------------------------------------------
 !
@@ -131,13 +191,13 @@
 ! REMOVES NUMERIC INSTABILITIES
 !-----------------------------------------------------------------------
 !
+      CALL CVSP_CHECK_STEADY(J)
+      RET = .TRUE.
       DO K = 1, PRO_MAX(J)
         RET = CVSP_CHECK_F(J,K,'AFTERBRUT:   ')
       ENDDO
-      CALL CVSP_CHECK_STEADY(J)
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END SUBROUTINE CVSP_COMPRESS_BRUT
-

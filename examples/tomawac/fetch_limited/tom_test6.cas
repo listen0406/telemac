@@ -24,14 +24,12 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS = 254698.640625; 258180.75 ;
 / DISCRETISATION
 /--------------------------------------------------------------------
 TIME STEP = 900
-/NUMBER OF TIME STEP = 192
 NUMBER OF TIME STEP = 30
-/NOMBRE DE PAS DE TEMPS = 1
 NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
 NUMBER OF DIRECTIONS = 36
 MINIMAL FREQUENCY = 0.04
-FREQUENTIAL RATIO = 1.05
-NUMBER OF FREQUENCIES = 50
+FREQUENTIAL RATIO = 1.1
+NUMBER OF FREQUENCIES = 25
 /--------------------------------------------------------------------
 / OPTIONS DU CALCUL
 /--------------------------------------------------------------------
@@ -43,7 +41,6 @@ STATIONARY WIND = YES
 CONSIDERATION OF PROPAGATION = YES
 CONSIDERATION OF SOURCE TERMS = YES
 WAVE GROWTH LIMITER = 2
-/DEBUGGER = 1
 /--------------------------------------------------------------------
 / SPECTRE INITIAL
 /--------------------------------------------------------------------

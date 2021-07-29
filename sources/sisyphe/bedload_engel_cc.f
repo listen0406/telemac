@@ -1,11 +1,11 @@
-!                    ***************************
-                     SUBROUTINE BEDLOAD_ENGEL_CC
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BEDLOAD_ENGEL_CC
+!                   ***************************
 !
      &(TETAP,CF,NPOIN,GRAV,DM,DENS,TETA,QSC)
 !
 !***********************************************************************
-! SISYPHE   V6P1                                   21/07/2011
+! SISYPHE   V7P3                                   10/01/2018
 !***********************************************************************
 !
 !brief    ENGELUND-HANSEN BEDLOAD TRANSPORT FORMULATION.
@@ -44,6 +44,11 @@
 !+        V6P1
 !+  Name of variables
 !+
+!history  P.TASSI (EDF-LNHE)
+!+        10/01/2018
+!+        V7P3
+!+ Correction of the coefficient of the Engelund and Hansen formula
+!+ (thanks to Alexander Breugem)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| QUADRATIC FRICTION COEFFICIENT
@@ -101,7 +106,7 @@
 !
 !     BEDLOAD TRANSPORT
 !
-      CENGEL = 0.1D0*SQRT(DENS*GRAV*DM**3)
+      CENGEL = 0.05D0*SQRT(DENS*GRAV*DM**3)
       DO I=1,NPOIN
         QSC%R(I)=CENGEL*SQRT(TETA%R(I)**5)/MAX(CF%R(I),1.D-6)
       ENDDO

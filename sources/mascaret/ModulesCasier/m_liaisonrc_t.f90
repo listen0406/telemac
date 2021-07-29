@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_LIAISONRC_T
 !***********************************************************************
 ! PROGICIEL : MASCARET       C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
@@ -88,22 +88,22 @@ module M_LIAISONRC_T
       MessageErreur         = ""
 
 
-      if ( NomVar == 'Model.Link.StoR.NumS') then
+      if ( index(NomVar, 'Model.Link.StoR.NumS') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Link.StoR.Abscissa') then
+       else if ( index(NomVar, 'Model.Link.StoR.Abscissa') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
-       else if ( NomVar == 'Model.Link.StoR.Node') then
+       else if ( index(NomVar, 'Model.Link.StoR.Node') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Link.StoR.ReachNum') then
+       else if ( index(NomVar, 'Model.Link.StoR.ReachNum') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.Link.StoR.DQDZsto') then
+       else if ( index(NomVar, 'Model.Link.StoR.DQDZsto') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
-       else if ( NomVar == 'Model.Link.StoR.DQDZriv') then
+       else if ( index(NomVar, 'Model.Link.StoR.DQDZriv') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
       else
@@ -119,7 +119,7 @@ module M_LIAISONRC_T
     end function GET_TYPE_VAR_LIAISONRC
 
 ! .................................................................................................................................
-! Permet d'acceder a la taille des valeurs des differents champs du type 
+! Permet d'acceder a la taille des valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -139,27 +139,27 @@ module M_LIAISONRC_T
       taille3                = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Link.StoR.NumS') then
+      if ( index(NomVar, 'Model.Link.StoR.NumS') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Link.StoR.Abscissa') then
+      else if ( index(NomVar, 'Model.Link.StoR.Abscissa') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Link.StoR.Node') then
+      else if ( index(NomVar, 'Model.Link.StoR.Node') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Link.StoR.ReachNum') then
+      else if ( index(NomVar, 'Model.Link.StoR.ReachNum') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Link.StoR.DQDZsto') then
+      else if (index(NomVar, 'Model.Link.StoR.DQDZsto') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.Link.StoR.DQDZriv') then
+      else if ( index(NomVar, 'Model.Link.StoR.DQDZriv') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -173,7 +173,7 @@ module M_LIAISONRC_T
    end function GET_TAILLE_VAR_LIAISONRC
 
 ! .................................................................................................................................
-! Permet de modifier la taille les variables de type pointeurs fortran 
+! Permet de modifier la taille les variables de type pointeurs fortran
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -194,7 +194,7 @@ module M_LIAISONRC_T
    end function SET_TAILLE_VAR_LIAISONRC
 
 ! .................................................................................................................................
-! Accesseurs permettant d'acceder aux valeurs des differents champs du type 
+! Accesseurs permettant d'acceder aux valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -213,11 +213,11 @@ module M_LIAISONRC_T
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Link.StoR.Abscissa') then
+      if ( index(NomVar, 'Model.Link.StoR.Abscissa') > 0) then
          valeur = Instance%Abscisse
-      else if ( NomVar == 'Model.Link.StoR.DQDZsto') then
+      else if ( index(NomVar, 'Model.Link.StoR.DQDZsto') > 0) then
          valeur = Instance%DQDZcasier
-      else if ( NomVar == 'Model.Link.StoR.DQDZriv') then
+      else if ( index(NomVar, 'Model.Link.StoR.DQDZriv') > 0) then
          valeur = Instance%DQDZriviere
       else
          GET_DOUBLE_LIAISONRC = 1
@@ -242,11 +242,11 @@ module M_LIAISONRC_T
       valeur                = -9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Link.StoR.NumS') then
+      if ( index(NomVar, 'Model.Link.StoR.NumS') > 0) then
          valeur = Instance%NumCasier
-      else if ( NomVar == 'Model.Link.StoR.Node') then
+      else if ( index(NomVar, 'Model.Link.StoR.Node') > 0) then
          valeur = Instance%Section
-      else if ( NomVar == 'Model.Link.StoR.ReachNum') then
+      else if ( index(NomVar, 'Model.Link.StoR.ReachNum') > 0) then
          valeur = Instance%NumBief
       else
          GET_INT_LIAISONRC = 1
@@ -276,11 +276,11 @@ module M_LIAISONRC_T
       SET_DOUBLE_LIAISONRC = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Link.StoR.Abscissa') then
+      if ( index(NomVar, 'Model.Link.StoR.Abscissa') > 0) then
          Instance%Abscisse = valeur
-      else if ( NomVar == 'Model.Link.StoR.DQDZsto') then
+      else if ( index(NomVar, 'Model.Link.StoR.DQDZsto') > 0) then
          Instance%DQDZcasier = valeur
-      else if ( NomVar == 'Model.Link.StoR.DQDZriv') then
+      else if ( index(NomVar, 'Model.Link.StoR.DQDZriv') > 0) then
          Instance%DQDZriviere = valeur
       else
          SET_DOUBLE_LIAISONRC = 1
@@ -303,11 +303,11 @@ module M_LIAISONRC_T
       SET_INT_LIAISONRC = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.Link.StoR.NumS') then
+      if ( index(NomVar, 'Model.Link.StoR.NumS') > 0) then
          Instance%NumCasier = valeur
-      else if ( NomVar == 'Model.Link.StoR.Node') then
+      else if ( index(NomVar, 'Model.Link.StoR.Node') > 0) then
          Instance%Section = valeur
-      else if ( NomVar == 'Model.Link.StoR.ReachNum') then
+      else if ( index(NomVar, 'Model.Link.StoR.ReachNum') > 0) then
          Instance%NumBief = valeur
       else
          SET_INT_LIAISONRC = 1
@@ -328,10 +328,6 @@ module M_LIAISONRC_T
       type(LIAISONRC_T),      intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       DESALLOUE_LIAISONRC = 0
       MessageErreur          = ""
 
@@ -348,10 +344,6 @@ module M_LIAISONRC_T
       type(LIAISONRC_T),      intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       NULLIFIER_LIAISONRC = 0
       MessageErreur          = ""
 

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE COSASA
-!                    *****************
+!                   *****************
+                    SUBROUTINE COSASA
+!                   *****************
 !
      &(SIGMANU,NUMIN,NUMAX)
 !
@@ -35,8 +35,8 @@
 !
 !     RANGE OF VALUES USED TO CLIP SA VISCOSITY
 !
-      NUMIN = 1.D-8
-      NUMAX = 1.D10
+      NUMIN = 1.D-6
+      NUMAX = 1.D6
 !    TO BE CONTINUED : BRING HERE CONSTANTS FROM ROUTINE SPALART-ALMARAS.F
 !
 !-----------------------------------------------------------------------

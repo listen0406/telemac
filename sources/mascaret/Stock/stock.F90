@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -75,7 +75,7 @@ subroutine STOCK ( X               , &
 !                             S. MANDELKERN
 !                             D. POIZAT
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------
@@ -619,8 +619,14 @@ subroutine STO_OPTHYCA( &
                write(fmt_precision,'("("";""f",I2,".",I1,")")') &
                   var_nom(ivar)%Precision + 9 , &
                   var_nom(ivar)%Precision
-               write(ul, fmt_precision,advance='NO') &
-                  REAL(gdr(ivar)%Valeur(num_sect), kind=SIMPLE)
+
+               if(ivar==1) then
+                  write(ul, fmt_precision,advance='NO') &
+                     gdr(ivar)%Valeur(num_sect)
+               else
+                  write(ul, fmt_precision,advance='NO') &
+                     REAL(gdr(ivar)%Valeur(num_sect), kind=SIMPLE)
+               endif
 
             end if
 
@@ -653,8 +659,13 @@ subroutine STO_OPTHYCA( &
                   var_nom(ivar)%Precision + 9 , &
                   var_nom(ivar)%Precision
 
-               write(ul, fmt_precision,advance='NO') &
-                  REAL(gdr(ivar)%Valeur(num_sect), kind=SIMPLE)
+               if(ivar==1) then
+                  write(ul, fmt_precision,advance='NO') &
+                     gdr(ivar)%Valeur(num_sect)
+               else
+                  write(ul, fmt_precision,advance='NO') &
+                     REAL(gdr(ivar)%Valeur(num_sect), kind=SIMPLE)
+               endif
 
             end if
 
@@ -730,9 +741,6 @@ subroutine STO_LIDOP  ( &
    !character(132) :: !arbredappel_old           ! Arbre d'appel d'avant l'entree dans la procedure
    character(33)  :: chaine_date                 ! Chaine contenant la date
    character :: tab
-#ifndef __NAG__
-   equivalence (tab, i9)
-#endif
 
    !============================ Instructions ==============================
    ! INITIALISATION
@@ -742,11 +750,8 @@ subroutine STO_LIDOP  ( &
    !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>STO_LIDOP'
    ul = FichierResultat%Unite
 
-#ifdef __NAG__
-   tab = char(9)   
-#else
+   tab = transfer(i9, tab)
    i9 = 9
-#endif
 
    if( PhaseSimulation == PHASE_INITIALISATION ) then
 

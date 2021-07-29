@@ -1,12 +1,12 @@
-!                    *******************
-                     SUBROUTINE OIL_FLOT
-!                    *******************
+!                   *******************
+                    SUBROUTINE OIL_FLOT
+!                   *******************
 !
      &(PARTICULES,NFLOT,NFLOT_MAX,MESH,LT,VOLDEV,RHO_OIL,NB_COMPO,
      &NB_HAP,FMCOMPO,TBCOMPO,FMHAP,TBHAP,SOLU,ETAL,AREA,NPLAN,GRAV)
 !
 !***********************************************************************
-! TELEMAC2D & TELEMAC3D   V6P3                               21/08/2010
+! TELEMAC2D & TELEMAC3D  V7P0                               21/08/2010
 !***********************************************************************
 !
 !brief    THE USER MUST GIVE :
@@ -20,53 +20,42 @@
 !+
 !+   3) THE INITIAL POSITION OF THE FLOATING BODY AT THE TIME OF RELEASE.
 !
-!history  J-M JANIN (LNH)
-!+        17/08/1994
-!+        V5P2
-!+
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        13/07/2010
-!+        V6P0
-!+   Translation of French comments within the FORTRAN sources into
-!+   English comments
-!
-!history  N.DURAND (HRW), S.E.BOURBAN (HRW)
-!+        21/08/2010
-!+        V6P0
-!+   Creation of DOXYGEN tags for automated documentation and
-!+   cross-referencing of the FORTRAN sources
-!
 !history  CEDRIC GOEURY (LHSV)
 !+        28/06/2013
 !+        V6P3
 !+   First version
 !+
 !
+!history  CEDRIC GOEURY (LHSV)
+!+        23/05/2014
+!+        V7P0
+!+   Second version
+!+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
-!| ETAFLO         |<->| LEVELS WHERE ARE THE FLOATS
-!| LT             |-->| CURRENT TIME STEP
-!| MESH           |<->| MESH STRUCTURE
-!| NFLOT          |-->| NUMBER OF FLOATS
+!| PARTICLES      |<->| STRUCTURE OF THE OIL PARTICLE
+!| NFLOT          |<->| NUMBER OF FLOATS
 !| NFLOT_MAX      |-->| MAXIMUM NUMBER OF FLOATS
-!| NIT            |-->| NUMBER OF TIME STEPS
+!| MESH           |<->| MESH STRUCTURE
+!| LT             |-->| CURRENT TIME STEP
+!| VOLDEV         |-->| VOLUME OF THE OIL SPILL
+!| RHO_OIL        |-->| OIL DENSITY
+!| NB_COMPO       |-->| NUMBER OF UNSOLUBLE COMPOUND IN OIL
+!| NB_HAP         |-->| NUMBER OF SOLUBLE COMPOUND IN OIL
+!| FMCOMPO        |-->| MASS FRACTION OF UNSOLUBLE COMPOUND IN OIL
+!| TBCOMPO        |-->| BOILING POINT OF UNSOLUBLE COMPOUND IN OIL
+!| FMHAP          |-->| MASS FRACTION OF SOLUBLE COMPOUND IN OIL
+!| TBHAP          |-->| BOILING POINT OF SOLUBLE COMPOUND IN OIL
+!| SOLU           |-->| SOLUBILITY OF SOLUBLE COMPOUND IN OIL
+!| ETAL           |-->| NUMBER OF THE SPREADING MODEL
+!| AREA           |-->| AREA OF OIL PARTICLE IF ETAL = 3
 !| NPLAN          |-->| NUMBER OF PLANES
-!| NPOIN          |-->| NUMBER OF POINTS IN THE MESH
-!| SHPFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR
-!|                |   | ELEMENTS.
-!| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS IN THEIR LEVEL
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| Z              |-->| ELEVATIONS OF POINTS IN THE MESH
-!| XFLOT          |<->| ABSCISSAE OF FLOATING BODIES
-!| YFLOT          |<->| ORDINATES OF FLOATING BODIES
-!| ZFLOT          |<->| ELEVATIONS OF FLOATING BODIES
+!| GRAV           |-->| GRAVITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE STREAMLINE, ONLY : ADD_PARTICLE
+      USE INTERFACE_TELEMAC2D, EX_OIL_FLOT => OIL_FLOT
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -89,30 +78,24 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                         :: K,J,NUM_GLO,NUM_LOC,NUM_MAX,I
-      INTEGER                         :: NFLOT_OIL
-      DOUBLE PRECISION                :: RHO_EAU,PI,COEF1
-      DOUBLE PRECISION                :: COEF2,DELTA,NU,NU2
-      DOUBLE PRECISION                :: COORD_X, COORD_Y
-      DOUBLE PRECISION                :: XFLOT(1), YFLOT(1),ZFLOT(1)
-      DOUBLE PRECISION                :: SHPFLO(3,1)
-      DOUBLE PRECISION                :: SHZFLO(1)
-      INTEGER                         :: TAGFLO(1)
-      INTEGER                         :: ELTFLO(1)
-      INTEGER                         :: ETAFLO(1)
+      INTEGER K,J,NUM_GLO,NUM_LOC,NUM_MAX,I,NFLOT_OIL
+      INTEGER TAGFLO(1),CLSFLO(1),ELTFLO(1),ETAFLO(1)
+      DOUBLE PRECISION RHO_EAU,PI,COEF1,COEF2,DELTA,NU,NU2,COORD_X
+      DOUBLE PRECISION COORD_Y,XFLOT(1), YFLOT(1),ZFLOT(1),SHPFLO(3,1)
+      DOUBLE PRECISION SHZFLO(1)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     THIS IS AN EXAMPLE !!!!!!!!!!!!!!!!!!!!
 !
       RHO_EAU=1000.D0
-      PI=ACOS(-1.D0)
+      PI = 4.D0 * ATAN( 1.D0 )
 !     HARDCODED WATER MOLECULAR VISCOSITY
       NU=1.D-6
       NU2=NU**2
 !
       COEF1=1.21D0**4
-      COEF2=COEF1/1.53**2
+      COEF2=COEF1/1.53D0**2
       DELTA=(RHO_EAU-RHO_OIL)/(RHO_EAU)
 !
       IF(LT.EQ.100) THEN
@@ -129,13 +112,15 @@
             NUM_GLO=NUM_GLO+1
             NFLOT_OIL = 0
             IF(MESH%DIM1.EQ.3)THEN
-              CALL ADD_PARTICLE(COORD_X,COORD_Y,COORD_Y,NUM_GLO,
-     &           NFLOT_OIL,1,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
-     &           ELTFLO,ETAFLO,MESH,NPLAN,0.D0,0.D0,0.D0,0.D0,0,0)
+              CALL ADD_PARTICLE(COORD_X,COORD_Y,COORD_Y,NUM_GLO,1,
+     &                    NFLOT_OIL,1,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+     &                    SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,
+     &                    0.D0,0.D0,0.D0,0.D0,0,0)
             ELSEIF(MESH%DIM1.EQ.2)THEN
-              CALL ADD_PARTICLE(COORD_X,COORD_Y,0.D0,NUM_GLO,
-     &           NFLOT_OIL,1,XFLOT,YFLOT,YFLOT,TAGFLO,SHPFLO,SHPFLO,
-     &           ELTFLO,ELTFLO,MESH,NPLAN,0.D0,0.D0,0.D0,0.D0,0,0)
+              CALL ADD_PARTICLE(COORD_X,COORD_Y,0.D0,NUM_GLO,1,
+     &                    NFLOT_OIL,1,XFLOT,YFLOT,YFLOT,TAGFLO,CLSFLO,
+     &                    SHPFLO,SHPFLO,ELTFLO,ELTFLO,MESH,1,
+     &                    0.D0,0.D0,0.D0,0.D0,0,0)
             END IF
             IF(NFLOT_OIL.EQ.1)THEN
               NUM_LOC = NUM_LOC+1
@@ -145,6 +130,7 @@
               PARTICULES(NUM_LOC)%XOIL = XFLOT(1)
               PARTICULES(NUM_LOC)%YOIL = YFLOT(1)
               PARTICULES(NUM_LOC)%ID = TAGFLO(1)
+              PARTICULES(NUM_LOC)%CLS = CLSFLO(1)
               PARTICULES(NUM_LOC)%SHPOIL(1) = SHPFLO(1,1)
               PARTICULES(NUM_LOC)%SHPOIL(2) = SHPFLO(2,1)
               PARTICULES(NUM_LOC)%SHPOIL(3) = SHPFLO(3,1)
@@ -162,28 +148,23 @@
               PARTICULES(NUM_LOC)%TPSECH=0
               IF(ETAL.EQ.1)THEN
                 PARTICULES(NUM_LOC)%SURFACE=PI*COEF2*
-     &               (DELTA*GRAV/(VOLDEV*NU2))**(1.D0/6.D0)
-     &               *VOLDEV/NFLOT_MAX
-              ELSEIF(ETAL.EQ.3)THEN
-                PARTICULES(NUM_LOC)%SURFACE = AREA
+     &                           (DELTA*GRAV/(VOLDEV*NU2))**(1.D0/6.D0)*
+     &                           VOLDEV/DBLE(NFLOT_MAX)
               ELSEIF(ETAL.EQ.2) THEN
                 PARTICULES(NUM_LOC)%SURFACE = 0.D0
+              ELSEIF(ETAL.EQ.3)THEN
+                PARTICULES(NUM_LOC)%SURFACE = AREA
               ELSE
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'ETAL=',ETAL,' INCONNU DANS OIL_FLOT'
-                ENDIF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'ETAL=',ETAL,' UNKNOWN IN OIL_FLOT'
-                ENDIF
+                WRITE(LU,*) 'ETAL=',ETAL,' UNKNOWN IN OIL_FLOT'
                 CALL PLANTE(1)
                 STOP
               END IF
-              PARTICULES(NUM_LOC)%MASS0 = (VOLDEV*RHO_OIL)/NFLOT_MAX
+              PARTICULES(NUM_LOC)%MASS0=(VOLDEV*RHO_OIL)/DBLE(NFLOT_MAX)
               PARTICULES(NUM_LOC)%MASS_EVAP=0.D0
               PARTICULES(NUM_LOC)%MASS_DISS=0.D0
               DO I=1,NB_COMPO
                 PARTICULES(NUM_LOC)%COMPO(I)%MASS=
-     &               PARTICULES(NUM_LOC)%MASS0*FMCOMPO(I)
+     &                PARTICULES(NUM_LOC)%MASS0*FMCOMPO(I)
                 PARTICULES(NUM_LOC)%COMPO(I)%TB=TBCOMPO(I)
                 PARTICULES(NUM_LOC)%COMPO(I)%SOL=0.D0
                 PARTICULES(NUM_LOC)%MASS=PARTICULES(NUM_LOC)%MASS+
@@ -191,9 +172,9 @@
               END DO
               DO I=1,NB_HAP
                 PARTICULES(NUM_LOC)%HAP(I)%MASS=
-     &               PARTICULES(NUM_LOC)%MASS0*FMHAP(I)
+     &                PARTICULES(NUM_LOC)%MASS0*FMHAP(I)
                 PARTICULES(NUM_LOC)%HAP(I)%TB=TBHAP(I)
-                 PARTICULES(NUM_LOC)%HAP(I)%SOL=SOLU(I)
+                PARTICULES(NUM_LOC)%HAP(I)%SOL=SOLU(I)
                 PARTICULES(NUM_LOC)%MASS=PARTICULES(NUM_LOC)%MASS+
      &               PARTICULES(NUM_LOC)%HAP(I)%MASS
               END DO

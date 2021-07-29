@@ -1,9 +1,9 @@
-!                    *************************
-                     SUBROUTINE READ_MESH_INFO
-!                    *************************
+!                   *************************
+                    SUBROUTINE READ_MESH_INFO
+!                   *************************
 !
      &(FFORMAT,NFIC,TITLE,NVAR,NPOIN,TYP_ELEM,NELEM,NPTFR,NPTIR,
-     & NDP,NPLAN,TYP_BND_ELEM,NELEBD)
+     & NDP,NPLAN,X_ORIG,Y_ORIG,TYP_BND_ELEM,NELEBD)
 !
 !***********************************************************************
 ! HERMES   V6P3                                   21/08/2010
@@ -31,6 +31,8 @@
 !| NPTFR        |<--| NUMBER OF BOUNDARY NODES
 !| NPTIR        |<--| NUMBER OF INTERFACES
 !| NFIC         |<--| FILE TO READ
+!| X_ORIG       |<--| Off set of the X coordinates
+!| Y_ORIG       |<--| Off set of the Y coordinates
 !| TYP_BND_ELEM |<--| TYPE OF BOUNDARY ELEMENTS
 !| NELEBD       |<--| NUMBER OF BOUNDARY ELEMENTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -53,6 +55,8 @@
       INTEGER, INTENT(OUT)           :: NPLAN  ! NUMBER OF PLAN
       INTEGER, INTENT(OUT)           :: NPTFR  ! NUMBER OF BOUNDARY NODES
       INTEGER, INTENT(OUT)           :: NPTIR  ! NUMBER OF INTERFACES
+      INTEGER, INTENT(OUT)           :: X_ORIG  ! X ORIGIN
+      INTEGER, INTENT(OUT)           :: Y_ORIG  ! Y_ORIGIN
       INTEGER, INTENT(IN)            :: NFIC   ! FILE TO READ
       INTEGER,OPTIONAL,INTENT(OUT)   :: TYP_BND_ELEM ! TYPE OF BND ELEMENTS
       INTEGER,OPTIONAL,INTENT(OUT)   :: NELEBD ! NUMBER OF BOUNDARY ELEMENTS
@@ -126,6 +130,7 @@
       ELSE
         ! TEST FOR EDGE
         TYP_BND = EDGE_BND_ELT_TYPE
+        IF(NCSIZE.GT.1) TYP_BND = POINT_BND_ELT_TYPE
         CALL GET_BND_NELEM(FFORMAT,NFIC,TYP_BND,NNELEBD,IERR)
         CALL CHECK_CALL(IERR,
      &                  'READ_MESH_INFO:GET_MESH_NELEM:EDGE')
@@ -155,6 +160,10 @@
       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPLAN')
 !
       ! Getting the number of boundary points
+      ! If we are in parallel partel will have compute boundary on node
+      IF(NCSIZE.GT.1) THEN
+        TYP_BND = POINT_BND_ELT_TYPE
+      ENDIF
       CALL GET_BND_NPOIN(FFORMAT,NFIC,TYP_BND,NPTFR,IERR)
       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPOIN:NPTFR')
 !
@@ -164,60 +173,44 @@
         CALL GET_MESH_NPTIR(FFORMAT,NFIC,NPTIR,IERR)
         CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NPTIR')
       ENDIF
+
+      CALL GET_MESH_ORIG(FFORMAT,NFIC,X_ORIG,Y_ORIG,IERR)
+      CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_ORIG')
 !
 !     IF(PRESENT(NELEBD).AND.) THEN
 !       CALL GET_MESH_NELEM(FFORMAT,NFIC,TYP_BND,NELEBD,IERR)
 !       CALL CHECK_CALL(IERR,'READ_MESH_INFO:GET_MESH_NELEM:BND_ELEM')
 !     ENDIF
 !
-!  PRINTOUT FORMATS: (SEB@HRW - THIS CANNOT BE CERTAIN)
+!  PRINTOUT FORMATS:
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,300) TITLE(1:72)
-        WRITE(LU,500) NELEM,NPOIN
-        IF(TITLE(73:80).EQ.'SERAFIN ') THEN
-          WRITE(LU,*) '           FORMAT SIMPLE PRECISION (R4)'
-        ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
-          WRITE(LU,*) '           FORMAT DOUBLE PRECISION (R8)'
-        ELSE
-          WRITE(LU,*) '           FORMAT NON PRECISE DANS LE TITRE'
-        ENDIF
-        WRITE(LU,*) ' '
+      WRITE(LU,301) TITLE(1:72)
+      WRITE(LU,501) NELEM,NPOIN
+      WRITE(LU,601) TYP2STR(TYP), TYP2STR(TYP_BND)
+      IF(TITLE(73:80).EQ.'SERAFIN ') THEN
+        WRITE(LU,*) '           SINGLE PRECISION FORMAT (R4)'
+      ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
+        WRITE(LU,*) '           DOUBLE PRECISION FORMAT (R8)'
+      ELSE
+        WRITE(LU,*) '           FORMAT NOT INDICATED IN TITLE'
       ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,301) TITLE(1:72)
-        WRITE(LU,501) NELEM,NPOIN
-        IF(TITLE(73:80).EQ.'SERAFIN ') THEN
-          WRITE(LU,*) '           SINGLE PRECISION FORMAT (R4)'
-        ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
-          WRITE(LU,*) '           DOUBLE PRECISION FORMAT (R8)'
-        ELSE
-          WRITE(LU,*) '           FORMAT NOT INDICATED IN TITLE'
-        ENDIF
-        WRITE(LU,*) ' '
-      ENDIF
+      WRITE(LU,*) ' '
 !
       IF(NPOIN.LT.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) NPOIN
-        IF(LNG.EQ.2) WRITE(LU,24) NPOIN
+        WRITE(LU,24) NPOIN
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-23    FORMAT(1X,'READ_MESH_INFO : NOMBRE DE POINTS DU MAILLAGE : ',
-     &       1I9,/,1X,
-     &          '           NOMBRE DE POINTS DE FRONTIERE: ',1I8,/,1X,
-     &          '           DONNEES ERRONEES, ARRET DU PROGRAMME')
 24    FORMAT(1X,'READ_MESH_INFO : NUMBER OF POINTS IN THE MESH: ',
      &       1I9,/,1X,
      &          '           NUMBER OF BOUNDARY POINTS: ',1I8,/,1X,
      &          '           WRONG DATA, PROGRAMME STOPPED')
-300   FORMAT(1X,//,1X,'READ_MESH_INFO : TITRE= ',A72)
 301   FORMAT(1X,//,1X,'READ_MESH_INFO: TITLE= ',A72)
-500   FORMAT(12X,'NOMBRE D''ELEMENTS:',1I9,/,
-     &       12X,'NOMBRE REEL DE POINTS:',1I9,/)
 501   FORMAT(12X,'NUMBER OF ELEMENTS:',1I9,/,
      &       12X,'NUMBER OF POINTS:',1I9,/)
+601   FORMAT(12X,'TYPE OF ELEMENT: ',1A,/,
+     &       12X,'TYPE OF BND ELEMENT: ',1A,/)
 !
 !-----------------------------------------------------------------------
 !

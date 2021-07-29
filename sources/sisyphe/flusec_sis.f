@@ -1,16 +1,15 @@
-!                    *********************
-                     SUBROUTINE FLUSEC_SIS
-!                    *********************
+!                   *********************
+                    SUBROUTINE FLUSEC_SIS
+!                   *********************
 !
-     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,FLULIM,HZ,
-     & ICLA,DOPLOT)
+     &(GLOSEG,DIMGLO,DT,MESH,FLODEL,ICLA,DOPLOT)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
 !***********************************************************************
 !
 !brief  COMPUTES FLUXES OVER LINES (FLUXLINES/CONTROL SECTIONS) VIA
-!+      FLODEL/FLULIM
+!+      FLODEL
 !+
 !+      THE FLUXES OF THE SEGMENTS ARE ALLREADY COMPUTED IN THE POSITIVE
 !+      DEPTHS ROUTINE (BIEF)
@@ -29,18 +28,21 @@
 !+   New way of computing discharges through control sections.
 !+   First version.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME_FLUSEC2 STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
-!| FLULIM         |<--| LIMITATION OF FLUXES
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
 !| ICLA           |-->| SEDIMENT CLASS
 !|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID
 !|                |   | BOUNDARY
-!| HZ             |<--| NEW AVAILABLE LAYER OF SEDIMENT
 !| MESH           |-->| MESH STRUCTURE
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,20 +56,17 @@
      &                                NUMBEROFLINES_FLUSEC2,
      &                                TIME_FLUSEC2
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NSEG,ICLA,NPOIN
+      INTEGER, INTENT(IN) :: ICLA
       INTEGER, INTENT(IN)    :: DIMGLO
       INTEGER, INTENT(IN)    :: GLOSEG(DIMGLO,2)
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_MESH) :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D, HZ
-      DOUBLE PRECISION, INTENT(IN) :: FLULIM(NSEG)
+      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -93,12 +92,6 @@
       DOUBLE PRECISION :: SEGXMIN,SEGXMAX
       DOUBLE PRECISION :: SEGYMIN,SEGYMAX
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES (:,:)
-!
-!     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !----------------------------------------------------------------------
 !
@@ -149,10 +142,7 @@
         ENDDO
 !
         IF(IERR.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,100) IERR
-          IF(LNG.EQ.2) WRITE(LU,200) IERR
-100       FORMAT(1X,'FLUSEC_SIS : ERREUR A L''ALLOCATION
-     &               DE MEMOIRE : ',/,1X,'CODE D''ERREUR : ',1I6)
+          WRITE(LU,200) IERR
 200       FORMAT(1X,'FLUSEC_SIS: ERROR DURING ALLOCATION
      &              OF MEMORY: ',/,1X,'ERROR CODE: ',1I6)
         ENDIF
@@ -232,10 +222,7 @@
 !
                     MYPOS = FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS + 1
                     IF(MYPOS.EQ.MAXEDGES) THEN
-                      IF(LNG.EQ.1) WRITE(LU,52)
-                      IF(LNG.EQ.2) WRITE(LU,53)
-52                    FORMAT(/,1X,' STOP :',/
-     &                ,1X,' LIMITE MAXIMUM ATTEINT DES BORDS')
+                      WRITE(LU,53)
 53                    FORMAT(/,1X,'SISYPHE IS STOPPED : ',/
      &                ,1X,' REACHED MAXIMUM LIMIT OF EDGES')
                       CALL PLANTE(1)
@@ -249,15 +236,6 @@
                       FLUXLINEDATA_FLUSEC2(ISEC)%DIRECTION(MYPOS) = -1
                     ENDIF
                     FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS = MYPOS
-!
-!                   FOR DEBUGGING
-!
-!                   WRITE(LU,*) 'ADDED SEGMENTS ',
-!    &                          I,GLOSEG(I,1),GLOSEG(I,2)
-!                   WRITE(LU,*) 'AT COORDINATES ',
-!    &                          SEG1(1),SEG1(2),SEG2(1),SEG2(2)
-!                   WRITE(LU,*) 'SECTIONS FOUND ',
-!    &                          FLUXLINEDATA_FLUSEC2(ISEC)%NOFSECTIONS
                 ENDIF
             ENDIF
           ENDDO

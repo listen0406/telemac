@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE SLOPES
-!                    *****************
+!                   *****************
+                    SUBROUTINE SLOPES
+!                   *****************
 !
      &(COEF,Z,MESH)
 !
@@ -78,9 +78,7 @@
         CALL SLOP10(COEF%R,MESH%XEL%R,MESH%YEL%R,
      &              Z%R,MESH%IKLE%I,NELEM,NELMAX)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,300) MESH%TYPELM
-        IF(LNG.EQ.2) WRITE(LU,301) MESH%TYPELM
-300     FORMAT(1X,'SLOPES (BIEF) : ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,301) MESH%TYPELM
 301     FORMAT(1X,'SLOPES (BIEF) : UNKNOWN ELEMENT:',1I6)
         CALL PLANTE(0)
         STOP

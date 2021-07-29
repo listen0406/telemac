@@ -21,7 +21,7 @@ RESULTS FILE                      : sis_FSF_02.slf
 TITLE            : 'F.S.F. in a fixed rectangular channel with a bump'
 /CORRECTION ON CONVECTION VELOCITY              : YES
 /TYPE OF ADVECTION                              : 1
-VARIABLES FOR GRAPHIC PRINTOUTS                : 'H,U,V,Q,B,E,QSBL,QS'
+VARIABLES FOR GRAPHIC PRINTOUTS                : 'H,U,V,Q,B,E,QSBL'
 MASS-BALANCE                                   : YES
 ZERO                                           : 1e-12
 /TETA                                           : 0.5
@@ -38,7 +38,7 @@ PRESCRIBED SOLID DISCHARGES : 0.   ; 1.0E-5   ; 5.0E-6
 NON COHESIVE BED POROSITY : 0.40
 BED LOAD                                   : YES
 SHIELDS PARAMETERS                         : 0.047
-BED-LOAD TRANSPORT FORMULA                 : 1/ MPM
+BED-LOAD TRANSPORT FORMULA                 : 1 / MPM
 MEAN DIAMETER OF THE SEDIMENT              : 0.0001
 /SEDIMENT DIAMETERS                             : 0.00048
 /

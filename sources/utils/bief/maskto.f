@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE MASKTO
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASKTO
+!                   *****************
 !
      &(MASKEL,MASKPT,IFAMAS,IKLE,IFABOR,ELTSEG,NSEG,
-     & NELEM,NPOIN,IELM,MESH)
+     & NELEM,IELM,MESH)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !|                |   | =1. : NORMAL   =0. : MASKED
 !| MESH           |-->| MESH STRUCTURE
 !| NELEM          |-->| NUMBER OF ELEMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -63,7 +62,7 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-      INTEGER, INTENT(IN)    :: NELEM,NPOIN,IELM,NSEG
+      INTEGER, INTENT(IN)    :: NELEM,IELM,NSEG
       INTEGER, INTENT(IN)    :: IKLE(NELEM,3),IFABOR(NELEM,3)
       INTEGER, INTENT(IN)    :: ELTSEG(NELEM,3)
       INTEGER, INTENT(INOUT) :: IFAMAS(NELEM,3)
@@ -148,9 +147,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,1000) IELM
-        IF(LNG.EQ.2) WRITE(LU,1100) IELM
-1000    FORMAT(1X,'MASKTO: TYPE D''ELEMENT INCONNU :',1I6)
+        WRITE(LU,1100) IELM
 1100    FORMAT(1X,'MASKTO: UNKNOWN TYPE OF ELEMENT :',1I6)
         CALL PLANTE(1)
         STOP

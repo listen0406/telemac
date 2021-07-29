@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE PROXIM
-!                    *****************
+!                   *****************
+                    SUBROUTINE PROXIM
+!                   *****************
 !
      &(IP,XP,YP,X,Y,NP,NPOIN,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    IDENTIFIES THE POINTS OF THE MESH CLOSEST TO A SET
@@ -52,6 +52,13 @@
 !+   Reverting to the original algorithm in sequential mode, for parallel
 !+   also: choosing the nearest point in the mesh. In case of parallelism
 !+   the nearest of all points in all sub-domains is chosen.
+!
+!history  J-M HERVOUET (LNHE)
+!+        29/10/2017
+!+        V7P3
+!+   Once a processor has found a source point, it must be communicated
+!+   to others in case this point is on an interface. This is done by
+!+   simply comparing the coordinates.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |-->| CONNECTIVITY TABLE.
@@ -128,16 +135,11 @@
 !       IF YES PRINTING THE COORDINATES OF THE NEAREST POINT FOUND
 !
         I=IP(K)
-        IF(NCSIZE.GT.1) I=P_IMAX(I)
+        IF(NCSIZE.GT.1) I=P_MAX(I)
         IF(I.EQ.0) THEN
 !         THE POINT IS NOT IN THE DOMAIN
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT SOURCE OU SPECTRE ',K,' HORS DOMAINE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SPECTRUM OR SOURCE POINT ',K,' OUTSIDE DOMAIN'
-          ENDIF
+          WRITE(LU,*) 'SPECTRUM OR SOURCE POINT ',K,' OUTSIDE DOMAIN'
           CALL PLANTE(1)
           STOP
         ELSE
@@ -146,27 +148,25 @@
           X1=XX
           Y1=YY
           IF(NCSIZE.GT.1) THEN
-            IF(DIST2.NE.P_DMIN(DIST2)) THEN
+            IF(DIST2.NE.P_MIN(DIST2)) THEN
               X1=0.D0
               Y1=0.D0
             ENDIF
-            X1=P_DMIN(X1)+P_DMAX(X1)
-            Y1=P_DMIN(Y1)+P_DMAX(Y1)
+            X1=P_MIN(X1)+P_MAX(X1)
+            Y1=P_MIN(Y1)+P_MAX(Y1)
+!           ALL PROCESSORS HAVING THE POINT MUST KNOW IT
+!           YET POINTS WITHIN A TRIANGLE IN ANOTHER PROCESSOR
+!           AND FALLEN BACK ON AN INTERFACE HAVE BEEN OVERLOOKED
+!           SO FAR BY OTHER PROCESSORS.
+            DO I=1,NPOIN
+              IF(X(I).EQ.X1.AND.Y(I).EQ.Y1) IP(K)=I
+            ENDDO
           ENDIF
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT SOURCE ',K
-            WRITE(LU,*) 'ASSIMILE AU POINT DE COORDONNEES'
-            WRITE(LU,*) X1,' ET ',Y1
-            D2 = SQRT(P_DMIN(DIST2))
-            WRITE(LU,*) 'SITUE A ',D2,' METRES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SOURCE POINT ',K,'PUT ON POINT'
-            WRITE(LU,*) X1,' AND ',Y1
-            D2 = SQRT(P_DMIN(DIST2))
-            WRITE(LU,*) 'LOCATED AT ',D2,' METRES'
-          ENDIF
+          WRITE(LU,*) 'SOURCE POINT ',K,'PUT ON POINT'
+          WRITE(LU,*) X1,' AND ',Y1
+          D2 = SQRT(P_MIN(DIST2))
+          WRITE(LU,*) 'LOCATED AT ',D2,' METRES'
 !         LINE FEED FOR THE LISTING
           IF(K.EQ.NP) WRITE(LU,*)
         ENDIF
@@ -177,4 +177,3 @@
 !
       RETURN
       END
-

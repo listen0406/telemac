@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE NUWAVE_P0
-!                    ********************
+!                   ********************
+                    SUBROUTINE NUWAVE_P0
+!                   ********************
 !
      &(NUWAVE,DM1,Z,DZ,IKLE,NPOIN2,NPLAN,NELEM,NELMAX,NELEM2,XMUL,IELM3,
      & X,Y,SURFAC)
@@ -80,13 +80,14 @@
 !
 !     COMPUTES DELTA(Z) FOR ALL THE LEVELS : IN DZ
 !
-      CALL OV('X=Y-Z   ',DZ,Z(1+NPOIN2),Z(1),0.D0,NPOIN2*(NPLAN-1))
+      CALL OV('X=Y-Z   ', X=DZ, Y=Z(1+NPOIN2), Z=Z(1),
+     &        DIM1=NPOIN2*(NPLAN-1))
 !
 !     SUMS AVERAGE DZ*DM1 FOR EACH LEVEL
 !     AVERAGE DZ*DM1 = INTEGRAL OF DZ*DM1 ON THE TRIANGLE
 !     DIVIDED BY THE TRIANGLE AREA
 !
-      CALL OV('X=C     ',NUWAVE,NUWAVE,NUWAVE,0.D0,NELEM2)
+      CALL OV('X=C     ', X=NUWAVE, C=0.D0, DIM1=NELEM2)
 !
 !-----------------------------------------------------------------------
 !
@@ -153,7 +154,7 @@
 !
       ENDDO
 !
-      CALL OV('X=Y/Z   ',NUWAVE,NUWAVE,SURFAC,0.D0,NELEM2)
+      CALL OV('X=Y/Z   ', X=NUWAVE, Y=NUWAVE, Z=SURFAC, DIM1=NELEM2)
 !
 !-----------------------------------------------------------------------
 !

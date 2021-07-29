@@ -1,6 +1,6 @@
-!                    ********************************
-                     DOUBLE PRECISION FUNCTION P_DMIN
-!                    ********************************
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION P_DMIN
+!                   ********************************
 !
      &(MYPART)
 !
@@ -43,9 +43,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -59,7 +56,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> JR @ RWTH:
 #  ifdef COMPAD
       P_DMIN=0.D0
       CALL AMPI_ALLREDUCE(MYPART,P_DMIN,1,AMPI_TYPE,AMPI_OP_MIN,
@@ -68,11 +64,9 @@
       CALL MPI_ALLREDUCE(MYPART,P_DMIN,1,MPI_DOUBLE_PRECISION,MPI_MIN,
      &                   COMM,IER)
 #  endif
-!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_DMIN: ERREUR DANS MPI_ALLREDUCE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_DMIN: ERROR IN MPI_ALLREDUCE'
+        WRITE(LU,*) 'P_DMIN: ERROR IN MPI_ALLREDUCE'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP

@@ -1,12 +1,12 @@
-!                    *******************
-                     SUBROUTINE FLUX_COR
-!                    *******************
+!                   *******************
+                    SUBROUTINE FLUX_COR
+!                   *******************
 !
      &(FC,FINSUB,FI_I,ZSTART,ZEND,DFDT,XB,DIM1XB,TETA,IKLE3,
-     & MESH3,NELEM3,NPOIN3,IELM3,SCHCF)
+     & MESH3,NELEM3,NELMAX,NPOIN3,IELM3,SCHCF)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    Computation of fluxes with PSI limitation for the corrector step.
@@ -25,6 +25,11 @@
 !+    N fluxes used instead of PSI fluxes when computing the flux
 !+    contribution to be added to the derivative in time.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+    Adding argument NELMAX for dimensioning IKLE3.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DFDT           |-->| DERIVATIVE IN TIME (F*-FN/DT) FOR THE ACTUAL TIME-STEP
 !| DIM1XB         |-->| FIRST DIMENSION OF XB
@@ -35,6 +40,7 @@
 !| IKLE3          |-->| GLOBAL 3D CONNECTIVITY
 !| MESH3          |<->| 3D MESH
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| SCHCF          |-->| ADVECTION SCHEME FOR F
 !| TETA           |-->| IMPLICITATION COEFFICIENT
@@ -52,10 +58,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3
+      INTEGER, INTENT(IN)             :: SCHCF,NELEM3,NPOIN3,NELMAX
       INTEGER, INTENT(IN)             :: IELM3,DIM1XB
 !                                                     6 OR 4
-      INTEGER, INTENT(IN)             :: IKLE3(NELEM3,*)
+      INTEGER, INTENT(IN)             :: IKLE3(NELMAX,*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN3),FINSUB(NPOIN3)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN3)
@@ -69,7 +75,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION H1N,H2N,H3N,H1,H2,H3,COEF
-      DOUBLE PRECISION W1,W2,W3,AUX1,AUX2,AUX3,AUX4,AUX5,AUX6
+      DOUBLE PRECISION W1,W2,W3
       DOUBLE PRECISION FINCOR1,FINCOR2,FINCOR3,FINCOR4,FINCOR5
       DOUBLE PRECISION FINCOR6,BETA1,BETA2,BETA3,BETA4,BETA5,BETA6
       DOUBLE PRECISION PHITCOR,SUMAX,BETA1PSI,BETA2PSI,BETA3PSI
@@ -77,10 +83,7 @@
 !
       INTEGER IELEM,IPOIN,I1,I2,I3,I4,I5,I6
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSPHI/1.D-30/
       DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-30
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

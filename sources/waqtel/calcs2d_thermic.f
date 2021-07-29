@@ -1,11 +1,12 @@
-!                    ***************************
+!                     **************************
                       SUBROUTINE CALCS2D_THERMIC
-!                    ***************************
-     & (NPOIN,TN,TEXP,HPROP,PATMOS,IND_T,LISTIN)
+!                     **************************
+!
+     & (NPOIN,TN,TEXP,HPROP,PATMOS)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                        21/09/2014
+! WAQTEL   V8P1
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR  WAQ THERMIC PROCESS
@@ -15,13 +16,36 @@
 !+        V7P0
 !+       CREATION
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
+!
+!history  C.-T. PHAM
+!+        17/01/2018
+!+        V7P3
+!+        The calculation of P_VAP_SAT has been moved before used in
+!+        the calculation of PATMC
+!
+!history  C.-T. PHAM
+!+        13/11/2019
+!+        V8P1
+!+        The calculation of HA is to be done with P_VAP, not P_VAP_SAT
+!+        so PATMC is not to used for HA, only for HA_SAT
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DT             |-->| TIME STEP
 !| DIMM           |-->| 2D OR 3D
 !| HPROP          |-->| PROPAGATION DEPTH
-!| IND_T          |-->| INDEX OF THE TEMPERATURE IN THE TRACER TABLE
-!| LISTIN         |-->| LOGICAL FOR LISTING
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
@@ -44,9 +68,9 @@
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_WAQTEL,ONLY:COEF_K,EMA,CFAER,PVAP,RAY3,
-     &                             TAIR,NEBU,NWIND,BOLTZ,CP_EAU,CP_AIR,
-     &                             EMI_EAU,EMA,RO0
+      USE DECLARATIONS_WAQTEL,ONLY: COEF_K,EMA,CFAER,BOLTZ,CP_EAU,
+     &                              CP_AIR,EMI_EAU,RO0,IND_T
+      USE METEO_TELEMAC, ONLY: TAIR,PVAP,RAY3,WINDS,CLDC
 !      USE EXCHANGE_WITH_ATMOSPHERE
       USE INTERFACE_WAQTEL, EX_CALCS2D_THERMIC => CALCS2D_THERMIC
       IMPLICIT NONE
@@ -58,8 +82,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: TEXP
       TYPE(BIEF_OBJ), INTENT(IN)      :: HPROP
       TYPE(BIEF_OBJ), INTENT(IN)      :: PATMOS
-      INTEGER,        INTENT(IN)      :: IND_T
-      LOGICAL,        INTENT(IN)      :: LISTIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -79,8 +101,6 @@
 !
 !     SOME OPTIMIZATION
       CONSTRE = EMI_EAU*BOLTZ
-      CONSTCV = CP_AIR*(CFAER(1)+CFAER(2)*NWIND)
-      CONSTCE = CFAER(1)+CFAER(2)*NWIND
 !
 !     MAJORATED RADIATION
 !
@@ -89,22 +109,24 @@
 !     LOOP OVER ALL MESH POINTS
 !
       DO I=1,NPOIN
+        CONSTCV = CP_AIR*(CFAER(1)+CFAER(2)*WINDS%R(I))
+        CONSTCE = CFAER(1)+CFAER(2)*WINDS%R(I)
         TEMPER = TN%ADR(IND_T)%P%R(I)
+!       PRESSURE OF EVAPORATION
+        P_VAP_SAT = 6.11D0*EXP(17.27D0*TEMPER /(TEMPER+237.3D0))
 !       AIR DENSITY
         ROA = 100.D0*PATMOS%R(I)/((TAIR%R(I)+273.15D0)*287.D0)
 !       AIR SPECIFIC MOISTURE
         PATMC=PATMOS%R(I)-0.378D0*P_VAP_SAT
-        HA  = 0.622D0*PVAP/(MAX(PATMC,EPS))
+        HA  = 0.622D0*PVAP%R(I)/(MAX(PATMOS%R(I)-0.378D0*PVAP%R(I),EPS))
 !       RADIATION ON WATER SURFACE
         RE = CONSTRE*(TEMPER+273.15D0)**4
 !       ADVECTIVE HEAT FLUX
-        CV = ROA*CONSTCV*(TEMPER-TAIR%R(I)) ! WIND IS CONSIDERED CONST IN SPACE !
+        CV = ROA*CONSTCV*(TEMPER-TAIR%R(I))
 !       VAPOR LATENT HEAT
         L_VAP = 2500900.D0 - 2365.D0*TEMPER
-!       PRESSURE OF EVAPORATION
-        P_VAP_SAT = 6.11D0*EXP(17.27D0*TEMPER /(TEMPER+237.3D0))
 !       AIR MOISTURE AT SATURATION
-        IF(ABS(PATMC).GT.EPS)THEN
+        IF(ABS(PATMC).GT.EPS) THEN
           HA_SAT = 0.622D0*P_VAP_SAT/PATMC
         ELSE
           HA_SAT = 0.D0
@@ -113,15 +135,15 @@
         CE = ROA*L_VAP*CONSTCE*(HA_SAT-HA)
 !       ATMOSPHERIC RADIATION
         CONSTRA = EMA*BOLTZ *(TAIR%R(I)+273.15D0)**4 *
-     &            (1.D0+COEF_K*(NEBU/8.D0)**2)
-        IF(HA_SAT.LT.HA)THEN
+     &            (1.D0+COEF_K*(CLDC%R(I)/8.D0)**2)
+        IF(HA_SAT.LT.HA) THEN
           RA = 1.8D0*CONSTRA
         ELSE
           RA = CONSTRA
         ENDIF
 !       READY TO INTRODUCE SOURCE TERM
-        TEXP%ADR(IND_T)%P%R(I) = CONSTSS*(RAY3+RA-RE-CV-CE)/
-     &                           MAX(HPROP%R(I),EPS)
+        TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I) +
+     &            CONSTSS*(RAY3%R(I)+RA-RE-CV-CE) / MAX(HPROP%R(I),EPS)
       ENDDO
 !
 !-----------------------------------------------------------------------

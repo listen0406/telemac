@@ -2,12 +2,13 @@
 /                       INFORMATIC ENVIRONMENT
 /----------------------------------------------------------------------/
 /
+TITLE : 'TIDE JMJ TYPE MED TEST CASE'
 FORTRAN FILE                       : 'user_fortran'
 BOUNDARY CONDITIONS FILE           : geo_tide.clm
 GEOMETRY FILE                      : geo_tide.med
 GEOMETRY FILE FORMAT               : MED
 HARMONIC CONSTANTS FILE            : har_tide-jmj.txt
-RESULTS FILE                       : t2d_tide-jmj_type.med
+RESULTS FILE                       : r2d_tide-jmj_type.med
 RESULTS FILE FORMAT                : MED
 /
 /----------------------------------------------------------------------/
@@ -61,7 +62,6 @@ CORIOLIS COEFFICIENT                            : 1.10E-4
 /----------------------------------------------------------------------/
 /
 DISCRETIZATIONS IN SPACE                        : 11 ; 11
-MATRIX STORAGE                                  : 3
 FREE SURFACE GRADIENT COMPATIBILITY             : 0.5
 /
 TREATMENT OF THE LINEAR SYSTEM                  : 2
@@ -70,12 +70,10 @@ TYPE OF ADVECTION                               : 1;5
 SUPG OPTION                                     : 0;0
 /
 SOLVER                                          : 1
-SOLVER ACCURACY                                 : 1.E-4
+SOLVER ACCURACY                                 : 1.E-6
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER         : 500
-PRECONDITIONING                                 : 2
 /
 /BOTTOM SMOOTHINGS                              : 0
-ZERO                                            : 1.E-10
 TIDAL FLATS                                     : YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS         : 1
 /
@@ -84,5 +82,4 @@ OPTION FOR THE TREATMENT OF TIDAL FLATS         : 1
 MASS-LUMPING ON H                               : 1.
 CONTINUITY CORRECTION                           : YES
 TREATMENT OF NEGATIVE DEPTHS                    : 2
-/
-&FIN
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES : 50

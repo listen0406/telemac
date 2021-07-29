@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE BEDLOAD_SOLVS_FE
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE BEDLOAD_SOLVS_FE
+!                   ***************************
 !
      &(MESH,S,EBOR,MASKEL,MASK,QSX,QSY,IELMT,NPOIN,NPTFR,KENT,KDIR,KDDL,
      & LIMTEC,DT,MSK,ENTET,T1,T2,T3,T4,T8,ZFCL,HZ,HZN,GLOSEG,DIMGLO,
@@ -198,10 +198,10 @@
 !
 !     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
-!     NEW SECTION JMH 10/06/2016: FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
+!     FLODEL COMPUTED HERE, NOT IN POSITIVE_DEPTHS
 !
       CALL FLUX_EF_VF(FLODEL%R,MESH%W%R,MESH%NSEG,MESH%NELEM,
-     &                MESH%ELTSEG%I,MESH%ORISEG%I,
+     &                MESH%NELMAX,MESH%ELTSEG%I,MESH%ORISEG%I,
      &                MESH%IKLE%I,.TRUE.,2)
 !
 !     CANCELLING THE FLUXES TO AND FROM DRY POINTS
@@ -240,8 +240,8 @@
 !     NEW FLUXES ACROSS CROSS-SECTIONS
 !
       IF(DOFLUX) THEN
-        CALL FLUSEC_SIS(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,
-     &                  FLODEL,FLULIM,HZ,ICLA,ENTET)
+        CALL FLUSEC_SIS(GLOSEG,DIMGLO,DT,MESH,
+     &                  FLODEL,ICLA,ENTET)
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE RIDE
-!                    ***************
+!                   ***************
+                    SUBROUTINE RIDE
+!                   ***************
 !
      &(KS,TW,UW,UNORM,GRAV,XMVE,XMVS,VCE,NPOIN,KSPRATIO,ACLADM)
 !
@@ -111,9 +111,8 @@
           A0=UW(I)*TW(I)/(2.D0*PI)
           S=ACLADM(I)*SQRT(AI)/4.D0/VCE
           LRA=535.D0*ACLADM(I)
-!JMB***************************************************
-!JMB LINE OF CODE MOVED SO ALPHA COMPUTED BEFORE VAR1
-!JMB TANNAKA AND DANG (1996)
+!         LINE OF CODE MOVED SO ALPHA COMPUTED BEFORE VAR1
+!         TANNAKA AND DANG (1996)
           UC=UNORM(I)
           IF(UW(I).GT.ZERO) THEN
             ALPHA=(TANH(0.3D0*S**(2.D0/3.D0)))**2.5D0
@@ -121,7 +120,6 @@
           ELSE
             ALPHA=1.D0
           ENDIF
-!JMB*******************************************************
           VAR1=LOG(ALPHA*2.D0*A0/LRA)
           DD=MAX((BB-CC*VAR1),0.D0)
           DHRA=EXP(AA-SQRT(DD))
@@ -139,7 +137,6 @@
             VAR1=LOG(LRA)+VAR1*(LOG(LRO)-LOG(LRA))
             LAMBDA=EXP(VAR1)
             VAR1=LOG(ALPHA*2.D0*A0/LAMBDA)
-!CV 25/05               ETA=ALPHA*2.D0*A0/EXP(AA-SQRT(BB-CC*VAR1))
             DD=MAX((BB-CC*VAR1),0.D0)
             ETA=ALPHA*2.D0*A0/EXP(AA-SQRT(DD))
           ELSE

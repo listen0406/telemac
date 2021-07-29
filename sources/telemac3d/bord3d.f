@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE BORD3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE BORD3D
+!                   *****************
 !
-     &(TIME,LT,ENTET,NPTFR2_DIM,NFRLIQ)
+     &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -61,49 +61,51 @@
 !+        V7P2
 !+   TRACERS VERTICAL PROFILES had an option 4 not recognised by bord3d.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        04/04/2017
+!+        V7P3
+!+   Call of USER_BORD3D at the end of the subroutine for user FORTRAN
+!+   to compute specific boundary conditions without dealing with the
+!+   full BORD3D subroutine (some examples are commented)
+!
+!history  C.-T. PHAM (EDF, LNHE)
+!+        24/07/2017
+!+        V7P3
+!+   Keyword to compute the wind drag coefficient more accurately
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS
-!|                |   | CONSERVATION.
-!| LT             |-->| CURRENT TIME STEP NUMBER
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
-!| NPTFR2_DIM     |-->| NPTFR2? NOT USED
-!| TIME           |-->| TIME OF TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
+      USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: ATMOSEXCH,WAQPROCESS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_DMIN,P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     TIME AND ENTET ARE AT AND INFOGR (NOW IN DECLARATIONS_TELEMAC3D)
-      DOUBLE PRECISION, INTENT(IN)    :: TIME
-      INTEGER         , INTENT(IN)    :: LT
-      LOGICAL         , INTENT(IN)    :: ENTET
-      INTEGER         , INTENT(IN)    :: NPTFR2_DIM
       INTEGER         , INTENT(IN)    :: NFRLIQ
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IDEB,IFRLIQ,IPROF,K,N
+      INTEGER IPOIN2,NP,IBORD,IVIT,ICOT,IFRLIQ,IPROF,K,N
       INTEGER IPTFR,ITRAC,IPLAN,I3D
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
-      DOUBLE PRECISION ROEAU,ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
+      DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN,P_DSUM
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX,P_DMIN,P_DSUM
-!##< JR @ RWTH
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -231,7 +233,7 @@
         ENDDO
         IF(NCSIZE.GT.1) THEN
           DO IFRLIQ=1,NFRLIQ
-            ZMIN(IFRLIQ)=P_DMIN(ZMIN(IFRLIQ))
+            ZMIN(IFRLIQ)=P_MIN(ZMIN(IFRLIQ))
           ENDDO
         ENDIF
       ENDIF
@@ -244,7 +246,6 @@
         ENDDO
       ENDIF
 !
-      IDEB=0
       ICOT=0
       IVIT=0
 !
@@ -257,7 +258,7 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'ELEVATION Z     ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_Z)
+     &    READ_BIN_Z)
       ELSE
         READ_BIN_Z = .FALSE.
       ENDIF
@@ -283,37 +284,28 @@
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
           N=IPOIN2
-          IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(N)
+          IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2)
           IF(READ_BIN_Z) THEN
             ! GET THE ELEVATION Z FROM THE LIQUID BOUNDARY BINARY FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
-     &                     LE FICHIER BINAIRE'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
-     &                     IN THE BINARY FILE'
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                    'IN THE BINARY FILE'
               DEJA = .TRUE.
             ENDIF
-            HBOR%R(K) = T3_01%R(N+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
+!           SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+            HBOR%R(K) = T3_01%R(IPOIN2+(NPLAN-1)*NPOIN2)-ZF%R(IPOIN2)
           ELSE
             ! GET THE ELEVATION Z FROM THE ASCII FILE
             IF(INFOGR.AND..NOT.DEJA) THEN
-              IF(LNG.EQ.1) WRITE(LU,*) 'COTES AUX FRONTIERES LUES DANS
-     &                     LE FICHIER ASCII'
-              IF(LNG.EQ.2) WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ
-     &                     IN THE ASCII FILE'
+              WRITE(LU,*) 'ELEVATION AT THE BOUNDARY READ'//
+     &                    'IN THE ASCII FILE'
               DEJA = .TRUE.
             ENDIF
             HBOR%R(K) = SL3(ICOT,AT,N,INFOGR)-ZF%R(IPOIN2)
           ENDIF
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,100) NUMLIQ%I(K)
-100       FORMAT(1X,'BORD3D : COTES IMPOSEES EN NOMBRE INSUFFISANT',/,
-     &           1X,'         DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'         IL EN FAUT AU MOINS : ',1I6,/,
-     &           1X,'         AUTRE POSSIBILITE :',/,
-     &           1X,'         FICHIER DES COURBES DE TARAGE MANQUANT')
-          IF(LNG.EQ.2) WRITE(LU,101) NUMLIQ%I(K)
+          WRITE(LU,101) NUMLIQ%I(K)
 101       FORMAT(1X,'BORD3D: MORE PRESCRIBED ELEVATIONS ARE REQUIRED',/,
      &           1X,'        IN THE PARAMETER FILE',/,
      &           1X,'        AT LEAST ',1I6,' MUST BE GIVEN',/,
@@ -322,6 +314,10 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+!     IF PRESCRIBED ELEVATION GIVEN IN BC FILE (NCOTE = 0) AND COUPLING
+!     WITH TOMAWACT3D, RECALL HBORCLI VALUES AS ADDITIONNAL WAVE EFFECT
+      ELSEIF(LIHBOR%I(K).EQ.KENT.AND.INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        HBOR%R(K) = HBORCLI%R(K)
 !
       ENDIF
 !
@@ -374,7 +370,7 @@
 !         CASE OF A VERTICAL PROFILE
           IF(VERPROVEL(IFRLIQ).NE.1) THEN
             PROFZ=VEL_PROF_Z(IFRLIQ,NBOR2%I(K),
-     &                       AT,LT,NP,INFOGR,VERPROVEL(IFRLIQ))
+     &                       NP,VERPROVEL(IFRLIQ))
             UBORL%R(IJK) = UBORL%R(IJK)*PROFZ
             VBORL%R(IJK) = VBORL%R(IJK)*PROFZ
           ENDIF
@@ -398,17 +394,14 @@
         CALL READ_BIN_FRLIQ
      &   (T3_01%R,'VELOCITY U      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_U)
+     &    READ_BIN_U)
         ! GET V FROM THE BINARY BOUNDARY DATA FILE
         CALL READ_BIN_FRLIQ
      &   (T3_02%R,'VELOCITY V      ',
      &    AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &    ENTET,READ_BIN_V)
+     &    READ_BIN_V)
         IF(.NOT.READ_BIN_U.OR..NOT.READ_BIN_V) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
-     &                 "VITESSE U OU V MANQUANTE DANS LE",
-     &                 "FICHIER T3DBND"
-          IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
+          WRITE(LU,*) "BORD3D: ",
      &                 "VELOCITY U OR V IS MISSING",
      &                 "IN THE FILE T3DBND"
           CALL PLANTE(1)
@@ -431,19 +424,18 @@
         IF(NVIT.GE.IVIT) THEN
           DO NP=1,NPLAN
             IBORD = (NP-1)*NPTFR2+K
-            IF(NCSIZE.GT.1) THEN
-              N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-            ELSE
-              N=NBOR3%I(IBORD)
-            ENDIF
             IF(READ_BIN_U.AND.READ_BIN_V) THEN
               ! GET U AND V FROM THE BINARY BOUNDARY DATA FILE
               IF(INFOGR.AND..NOT.DEJA) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
-     &                       LE FICHIER BINAIRE'
-                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
-     &                       IN THE BINARY FILE'
+                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
+     &                      ' IN THE BINARY FILE'
                 DEJA = .TRUE.
+              ENDIF
+!             SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+              IF(NCSIZE.GT.1) THEN
+                N=NBOR2%I(K)+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=T3_01%R(N)
               VBORL%R(IBORD)=T3_02%R(N)
@@ -452,11 +444,14 @@
               ! THE NORM OF THE VELOCITY IS SET
               ! VELOCITY ORIENTED ALONG THE NORMAL TO THE BOUNDARY
               IF(INFOGR.AND..NOT.DEJA) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'U,V AUX FRONTIERES LUES DANS
-     &                       LE FICHIER ASCII'
-                IF(LNG.EQ.2) WRITE(LU,*) 'U,V AT THE BOUNDARIES READ
-     &                       IN THE ASCII FILE'
+                WRITE(LU,*) 'U,V AT THE BOUNDARIES READ'//
+     &                      ' IN THE ASCII FILE'
                 DEJA = .TRUE.
+              ENDIF
+              IF(NCSIZE.GT.1) THEN
+                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+              ELSE
+                N=NBOR3%I(IBORD)
               ENDIF
               UBORL%R(IBORD)=-MESH2D%XNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
               VBORL%R(IBORD)=-MESH2D%YNEBOR%R(K)*VIT3(IVIT,AT,N,INFOGR)
@@ -464,17 +459,23 @@
             ENDIF
           ENDDO
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,200) NUMLIQ%I(K)
-200       FORMAT(1X,'BORD3D : VITESSES IMPOSEES EN NOMBRE INSUFFISANT',
-     &           /,1X,'       DANS LE FICHIER DES PARAMETRES',
-     &           /,1X,'       IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,201) NUMLIQ%I(K)
+          WRITE(LU,201) NUMLIQ%I(K)
 201       FORMAT(1X,'BORD3D : MORE PRESCRIBED VELOCITIES ARE REQUIRED',
      &           /,1X,'       IN THE PARAMETER FILE',
      &           /,1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
           CALL PLANTE(1)
           STOP
         ENDIF
+!     IF PRESCRIBED VELOCITY GIVEN IN BC FILE (NVIT = 0) AND COUPLING
+!     WITH TOMAWACT3D, RECALL UBORCLI AND VBORCLI VALUES AS ADDITIONNAL
+!     WAVE EFFECT
+      ELSEIF(LIUBOL%I(K).EQ.KENTU.AND.INCLUS(COUPLING,'TOMAWACT3D'))THEN
+        DO NP=1,NPLAN
+          IBORD = (NP-1)*NPTFR2+K
+          UBORL%R(IBORD) = UBORCLI%R(K)
+          VBORL%R(IBORD) = VBORCLI%R(K)
+          WBORL%R(IBORD) = 0.D0
+        ENDDO
       ENDIF
 !
       ENDDO
@@ -492,17 +493,13 @@
           CALL READ_BIN_FRLIQ
      &    (T3_01%R,NAMETRAC(ITRAC)(1:16),
      &     AT,T3D_FILES(T3DBND)%LU,T3D_FILES(T3DBND)%FMT,
-     &     ENTET,READ_BIN_TR)
-           IF(.NOT.READ_BIN_TR) THEN
-             IF(LNG.EQ.1) WRITE(LU,*) "BORD3D : ",
-     &                    "VALEUR DU TRACEUR ",ITRAC,
-     &                    "MANQUANTE DANS LE FICHIER T3DBND.",
-     &                    "SA VALEUR EST PRISE DANS LE FICHIER ASCII"
-             IF(LNG.EQ.2) WRITE(LU,*) "BORD3D: ",
-     &                    "THE TRACER ", ITRAC, " IS MISSING",
-     &                    "IN THE FILE T3DBND. ITS VALUE IS TAKEN",
-     &                    "IN THE ASCII FILE."
-           ENDIF
+     &     READ_BIN_TR)
+          IF(.NOT.READ_BIN_TR) THEN
+            WRITE(LU,911) ITRAC
+911         FORMAT(1X,'BORD3D: THE TRACER ',1I6,' IS MISSING ',/,
+     &             1X,'        IN THE BINARY BOUNDARY DATA FILE.',/,
+     &             1X,'        ITS VALUE IS TAKEN IN THE ASCII FILE')
+          ENDIF
         ELSE
           READ_BIN_TR = .FALSE.
         ENDIF
@@ -513,11 +510,7 @@
           IF(LITABL%ADR(ITRAC)%P%I(IBORD).EQ.KENT) THEN
             IFRLIQ=NUMLIQ%I(K)
             IF(IFRLIQ.EQ.0) THEN
-              IF(LNG.EQ.1) WRITE(LU,298) IBORD
-298           FORMAT(1X,'BORD3D : VALEURS IMPOSEES DU TRACEUR',/,
-     &               1X,'         SUR PAROI SOLIDE',/,
-     &               1X,'         AU POINT DE BORD ',1I6)
-              IF(LNG.EQ.2) WRITE(LU,299) IBORD
+              WRITE(LU,299) IBORD
 299           FORMAT(1X,'BORD3D: PRESCRIBED TRACER VALUE',/,
      &               1X,'        ON A SOLID BOUNDARY',/,
      &               1X,'        AT BOUNDARY POINT ',1I6)
@@ -525,56 +518,54 @@
               STOP
             ENDIF
             IF(NTRACER.GE.IFRLIQ*NTRAC) THEN
-              IF(NCSIZE.GT.1) THEN
-                N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
-              ELSE
-                N=NBOR3%I(IBORD)
-              ENDIF
-              IF (READ_BIN_TR) THEN
+              IF(READ_BIN_TR) THEN
                 ! GET ITRAC VALUES FROM THE BINARY BOUNDARY DATA FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
-                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
-     &                         'AUX FRONTIERES LUES DANS LE FICHIER
-     &                          BINAIRE'
-                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
-     &                         'AT THE BOUNDARIES READ IN THE
-     &                          BINARY FILE'
+                  WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+     &                         'AT THE BOUNDARIES READ IN THE'//
+     &                         ' BINARY FILE'
                   DEJA = .TRUE.
+                ENDIF
+!               SIZE OF T3_01 ARRAY = NPOIN3 WITH LOCAL INDEX NOT GLOBAL
+                IF(NCSIZE.GT.1) THEN
+                  N=NBOR2%I(K)+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= T3_01%R(N)
               ELSE
                 ! GET ITRAC VALUES FROM THE STEERING FILE
                 IF(INFOGR.AND..NOT.DEJA) THEN
-                  IF(LNG.EQ.1) WRITE(LU,*) 'VALEUR DU TRACEUR', ITRAC,
-     &                         'AUX FRONTIERES LUES DANS LE FICHIER
-     &                          ASCII'
-                  IF(LNG.EQ.2) WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
-     &                         'AT THE BOUNDARIES READ IN THE
-     &                          ASCII FILE'
+                  WRITE(LU,*) 'VALUE OF THE TRACER', ITRAC,
+     &                         'AT THE BOUNDARIES READ IN THE'//
+     &                         ' ASCII FILE'
                   WRITE(LU,*) INFOGR
                   DEJA = .TRUE.
+                ENDIF
+                IF(NCSIZE.GT.1) THEN
+                  N=MESH2D%KNOLG%I(NBOR2%I(K))+(NP-1)*NPOIN2
+                ELSE
+                  N=NBOR3%I(IBORD)
                 ENDIF
                 TABORL%ADR(ITRAC)%P%R(IBORD)= TR3(IFRLIQ,ITRAC,
      &                                            N,AT,INFOGR)
               ENDIF
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,300) NUMLIQ%I(K)*NTRAC
-300           FORMAT(1X,'BORD3D : VALEURS IMPOSEES DU TRACEUR',/,
-     &               1X,'         EN NOMBRE INSUFFISANT',/,
-     &               1X,'         DANS LE FICHIER DES PARAMETRES',/,
-     &               1X,'         IL EN FAUT AU MOINS : ',1I6)
-              IF(LNG.EQ.2) WRITE(LU,301) NUMLIQ%I(K)
+              WRITE(LU,301) NUMLIQ%I(K)
 301           FORMAT(1X,'BORD3D: MORE PRESCRIBED TRACER VALUES',/,
      &               1X,'        ARE REQUIRED IN THE PARAMETER FILE',/,
      &               1X,'        AT LEAST ',1I6,' MUST BE GIVEN')
               CALL PLANTE(1)
               STOP
             ENDIF
+!
+!           TRACER IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
+!           (FIRST THE NTRAC VALUES OF LIQUID BOUNDARY 1, ETC.)
 !           CASE OF A PROFILE ON THE VERTICAL
             IPROF=VERPROTRA(ITRAC+(IFRLIQ-1)*NTRAC)
             IF(IPROF.NE.1) THEN
-              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),AT,LT,NP,
-     &                         INFOGR,IPROF,ITRAC)
+              PROFZ=TRA_PROF_Z(IFRLIQ,NBOR2%I(K),NP,
+     &                         IPROF,ITRAC)
               IF(IPROF.EQ.2.OR.IPROF.EQ.4.OR.IPROF.EQ.0) THEN
 !               Rouse concentrations profiles (IPROF=2 or 4) or given by user (IPROF=0)
                 TABORL%ADR(ITRAC)%P%R(IBORD)=PROFZ
@@ -584,14 +575,8 @@
      &          TABORL%ADR(ITRAC)%P%R(IBORD)*PROFZ
               ELSE
                 WRITE(LU,*) 'BORD3D : IPROF=',IPROF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'OPTION INCONNUE POUR LES'
-                  WRITE(LU,*) 'PROFILS DES TRACEURS SUR LA VERTICALE'
-                ENDIF
-                IF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
-                  WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
-                ENDIF
+                WRITE(LU,*) 'UNKNOWN OPTION FOR THE'
+                WRITE(LU,*) 'TRACERS VERTICAL PROFILES'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -628,22 +613,15 @@
 !
         IF(NCSIZE.GT.1) THEN
           DO IFRLIQ = 1 , NBEDFLO
-            BEDQAREA(IFRLIQ)=P_DSUM(BEDQAREA(IFRLIQ))
+            BEDQAREA(IFRLIQ)=P_SUM(BEDQAREA(IFRLIQ))
           ENDDO
         ENDIF
 !
         DO IFRLIQ = 1 , NBEDFLO
           IF(BEDQAREA(IFRLIQ).LE.0.D0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'BORD3D : FRONTIERE DU FOND ',IFRLIQ
-              WRITE(LU,*) '         AVEC SURFACE EGALE A : ',
-     &                              BEDQAREA(IFRLIQ)
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
-              WRITE(LU,*) '        WITH AREA EQUAL TO : ',
-     &                             BEDQAREA(IFRLIQ)
-            ENDIF
+            WRITE(LU,*) 'BORD3D: BOUNDARY ON THE BOTTOM: ',IFRLIQ
+            WRITE(LU,*) '        WITH AREA EQUAL TO : ',
+     &                           BEDQAREA(IFRLIQ)
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -656,6 +634,39 @@
 !     AUTOMATIC TIDAL BOUNDARY CONDITIONS
 !
       IF(TIDALTYPE.GE.1) CALL TIDAL_MODEL_T3D()
+!
+!     PRESCRIBED VELOCITIES AND WATER LEVEL AT OPEN BOUNDARIES
+!     FOR VORTEX FORCE FORMALISM
+!
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+        DO K=1,NPTFR2
+          IF((LIUBOL%I(K).EQ.KENTU.OR.LIVBOL%I(K).EQ.KENTU)
+     &         .AND.LIHBOR%I(K).EQ.KENT) THEN
+            DO NP=1,NPLAN
+              IJK=(NP-1)*NPTFR2+K
+              IPOIN2=NBOR2%I(K)
+              UBORL%R(IJK) = UBORL%R(IJK)+XNEBOR2%R(K)*US2D%R(IPOIN2)
+              VBORL%R(IJK) = VBORL%R(IJK)+YNEBOR2%R(K)*VS2D%R(IPOIN2)
+            ENDDO
+            HBOR%R(K) = HBOR%R(K)-WIP%R(NBOR2%I(K))/GRAV
+          ENDIF
+        ENDDO
+
+!       MOMENTUM LOST BY WAVES DUE TO BREAKING IS ADDED
+!       AS A SURFACE STRESS
+        DO IPOIN2 = 1,NPOIN2
+          BUBORS%R(IPOIN2) = -(FDX%R(IPOIN2) + FWX%R(IPOIN2))*GRAV
+          BVBORS%R(IPOIN2) = -(FDY%R(IPOIN2) + FWY%R(IPOIN2))*GRAV
+        ENDDO
+!       IF BOTTOM LAYER IS SOLVED THE MOMENTUM LOST BY
+!       WAVES DUE TO BOTTOM FRICTION IS ADDED
+        IF(BOT_MOMENT) THEN
+          DO IPOIN2 = 1,NPOIN2
+            BUBORF%R(IPOIN2) = -FBX%R(IPOIN2)*GRAV
+            BVBORF%R(IPOIN2) = -FBY%R(IPOIN2)*GRAV
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -671,22 +682,17 @@
 !
         MSK1=1
         IF(NDEBIT.GE.IFRLIQ) THEN
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
-           IF(YADEB(IFRLIQ).EQ.1) THEN
-           CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
-     &                    UBORL%R,VBORL%R,WBORL%R,
-     &                    U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
-     &                    NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
-     &                    MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
-     &                    MESH3D%NELEB)
-           ENDIF
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
+            IF(YADEB(IFRLIQ).EQ.1) THEN
+            CALL DEBIMP_3D(Q3(IFRLIQ,AT,INFOGR),
+     &                     UBORL%R,VBORL%R,
+     &                     U,V,NUMLIQ%I,NUMLIQ_ELM%I,IFRLIQ,T3_02,
+     &                     NPTFR2,NETAGE,MASK_3D%ADR(MSK1)%P,
+     &                     MESH3D,EQUA,IELM2V,SVIDE,MASKTR,
+     &                     MESH3D%NELEB)
+            ENDIF
           ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) IFRLIQ
-400       FORMAT(1X,'BORD3D : DEBITS IMPOSES',/,
-     &           1X,'       EN NOMBRE INSUFFISANT',/,
-     &           1X,'       DANS LE FICHIER DES PARAMETRES',/,
-     &           1X,'       IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) IFRLIQ
+          WRITE(LU,401) IFRLIQ
 401       FORMAT(1X,'BORD3D : MORE PRESCRIBED FLOWRATES',/,
      &           1X,'       ARE REQUIRED IN THE PARAMETER FILE',/,
      &           1X,'       AT LEAST ',1I6,' MUST BE GIVEN')
@@ -778,26 +784,28 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
       IF(VENT) THEN
-        ROEAU = 1000.D0
+!       ROEAU = 1000.D0
         ROAIR = 1.3D0
         DO IPOIN2 = 1,NPOIN2
 !         RELATIVE WIND
-          WINDRELX=WIND%ADR(1)%P%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
-          WINDRELY=WIND%ADR(2)%P%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELX=WINDX%R(IPOIN2)-U%R(NPOIN3-NPOIN2+IPOIN2)
+          WINDRELY=WINDY%R(IPOIN2)-V%R(NPOIN3-NPOIN2+IPOIN2)
           VITV=SQRT(WINDRELX**2+WINDRELY**2)
-!         A MORE ACCURATE TREATMENT
-!         IF(VITV.LE.5.D0) THEN
-!           FAIR = ROAIR/ROEAU*0.565D-3
-!         ELSEIF (VITV.LE.19.22D0) THEN
-!           FAIR = ROAIR/ROEAU*(-0.12D0+0.137D0*VITV)*1.D-3
-!         ELSE
-!           FAIR = ROAIR/ROEAU*2.513D-3
-!         ENDIF
+          IF(FAIRACCU) THEN
+!           A MORE ACCURATE TREATMENT
+            IF(VITV.LE.5.D0) THEN
+              FAIR = ROAIR/RHO0*0.565D-3
+            ELSEIF (VITV.LE.19.22D0) THEN
+              FAIR = ROAIR/RHO0*(-0.12D0+0.137D0*VITV)*1.D-3
+            ELSE
+              FAIR = ROAIR/RHO0*2.513D-3
+            ENDIF
+          ENDIF
 !         BEWARE : BUBORS IS VISCVI*DU/DN, NOT DU/DN
           IF(H%R(IPOIN2).GT.HWIND) THEN
 !           EXPLICIT PART
-            BUBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(1)%P%R(IPOIN2)
-            BVBORS%R(IPOIN2) =  FAIR*VITV*WIND%ADR(2)%P%R(IPOIN2)
+            BUBORS%R(IPOIN2) =  FAIR*VITV*WINDX%R(IPOIN2)
+            BVBORS%R(IPOIN2) =  FAIR*VITV*WINDY%R(IPOIN2)
 !           IMPLICIT PART
             AUBORS%R(IPOIN2) = -FAIR*VITV
             AVBORS%R(IPOIN2) = -FAIR*VITV
@@ -823,24 +831,22 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
-!                 LINES BELOW ARE AN EXAMPLE
-!                                    =======
-!    TO BE GIVEN :
+!     EXCHANGE WITH ATMOSPHERE CORRESPONDS NOW TO WAQPROCESS =* 11,13
 !
-!    TAIR  = AIR TEMPERATURE WHICH MAY VARY WITH TIME
-!    SAL   = SALINITY WHICH MAY VARY WITH TIME
+!      IF( INCLUS(COUPLING,'WAQTEL') ) THEN
+
+        IF( 11*INT(WAQPROCESS/11).EQ.WAQPROCESS .OR.
+     &      13*INT(WAQPROCESS/13).EQ.WAQPROCESS ) THEN
+!         IMPORTANT: STATES THAT ATABOS AND BTABOS ARE NOT ZERO
+!         (SEE LIMI3D AND DIFF3D) OTHERWISE THEY WILL NOT BE CONSIDERED
+          ATABOS%ADR(IND_T)%P%TYPR='Q'
+          BTABOS%ADR(IND_T)%P%TYPR='Q'
 !
-!     EXCHANGE WITH ATMOSPHERE CORRESPONDS NOW TO WAQPROCESS=5
-      IF(INCLUS(COUPLING,'WAQTEL').AND.WAQPROCESS.EQ.5)THEN
-!       IMPORTANT:
-!       STATES THAT ATABOS AND BTABOS ARE NOT ZERO (SEE LIMI3D AND DIFF3D)
-!       OTHERWISE THEY WILL NOT BE CONSIDERED
-        ATABOS%ADR(IND_T)%P%TYPR='Q'
-        BTABOS%ADR(IND_T)%P%TYPR='Q'
+          CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,TA,ATABOS,
+     &                          BTABOS,PATMOS,ATMOSEXCH,WINDX,WINDY,RHO)
 !
-        CALL CALCS3D_THERMICS(NPOIN2,NPOIN3,IND_T,IND_S,TA,ATABOS,
-     &                        BTABOS,PATMOS,ATMOSEXCH,WIND,LISTIN)
-      ENDIF
+        ENDIF
+!      ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++
@@ -878,8 +884,21 @@
         BVBORS%TYPR='0'
       ENDIF
 !
+      IF(INCLUS(COUPLING,'TOMAWACT3D')) THEN
+!       IF BOTTOM LAYER IS SOLVED BUBORF='Q'
+        IF(BOT_MOMENT) THEN
+          BUBORF%TYPR='Q'
+          BVBORF%TYPR='Q'
+        ENDIF
+        BUBORS%TYPR='Q'
+        BVBORS%TYPR='Q'
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      CALL USER_BORD3D
+!
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

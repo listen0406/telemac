@@ -1,11 +1,12 @@
-!                    ***********************
-                     SUBROUTINE FLUX_EF_VF_2
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE FLUX_EF_VF_2
+!                   ***********************
 !
-     &(PHIEL,NELEM,IKLE,IOPT,NPOIN,FN,FI_I,FSTAR,HN,H,SU,TETA,DFDT)
+     &(PHIEL,NELEM,NELMAX,IKLE,IOPT,NPOIN,FN,FI_I,FSTAR,HN,H,SU,TETA,
+     & DFDT)
 !
 !***********************************************************************
-! BIEF   V7P2
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    Equivalent of FLUX_EF_VF, the result is given in terms of
@@ -23,6 +24,11 @@
 !+   Simplification, N fluxes taken instead of PSI fluxes to be
 !+   added to the derivative in time when option PSI is asked. IOPT
 !+   is thus no longer used here.
+!
+!history  J-M HERVOUET (jubilado)
+!+        09/09/2017
+!+        V7P3
+!+   Argument NELMAX added, for dimensioning arrays IKLE and PHIEL.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FI_I           |<--| ASSEMBLED CONTRIBUTIONS
@@ -48,10 +54,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: IOPT,NELEM
-      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
+      INTEGER, INTENT(IN)             :: IOPT,NELEM,NELMAX
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
       INTEGER, INTENT(IN)             :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELEM,3)
+      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELMAX,3)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FN
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FSTAR(NPOIN),H(NPOIN),HN(NPOIN)
@@ -63,16 +69,13 @@
       DOUBLE PRECISION K1,K2,K3,TIERS,FN1,FN2,FN3,FS1,FS2,FS3
       DOUBLE PRECISION BETA1,BETA2,BETA3,BETA1PSI,BETA2PSI,BETA3PSI
       DOUBLE PRECISION FINCORR1,FINCORR2,FINCORR3
-      DOUBLE PRECISION FI,PHITCOR,SUMAX,H1,H2,H3,COEF
+      DOUBLE PRECISION PHITCOR,SUMAX,H1,H2,H3,COEF
 !     N FLUXES
       DOUBLE PRECISION FP21,FP32,FP13,FP12,FP23,FP31
 !
       INTRINSIC MIN,MAX,ABS
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSPHI/1.D-12/
       DOUBLE PRECISION, PARAMETER :: EPSPHI = 1.D-12
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -161,14 +164,8 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_2 :'
-          WRITE(LU,*) 'OPTION INCONNUE : ',IOPT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_2:'
-          WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
-        ENDIF
+        WRITE(LU,*) 'FLUX_EF_VF_2:'
+        WRITE(LU,*) 'UNKNOWN OPTION: ',IOPT
         CALL PLANTE(1)
         STOP
 !

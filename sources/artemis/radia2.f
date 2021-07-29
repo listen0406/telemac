@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE RADIA2
-!                    *****************
+!                   *****************
+                    SUBROUTINE RADIA2
+!                   *****************
 !
      &(LISHHO)
 !
@@ -48,11 +48,13 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: LISHHO
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      INTEGER LISHHO
-!
-      DOUBLE PRECISION BID
 !
 ! INTERNAL VARIABLES FOR RADIA2
 !
@@ -68,7 +70,7 @@
 !     RADIATION STRESSES........METHOD 2 (IDENTICAL TO THAT USED IN TOMAWAC)
 !=======================================================================
 !
-      CALL OS('X=Y     ',T3,HHO,SBID,BID)
+      CALL OS('X=Y     ',X=T3,Y=HHO)
 !
 ! -------------------------------------------------------------
 ! SMOOTHES THE WAVE HEIGHT TO ELIMINATE PARASITIC
@@ -82,13 +84,13 @@
      &              MESH,MSK,MASKEL,LISHHO)
       ENDIF
 !
-      CALL OS('X=Y     ',HHO,T3,SBID,BID)
+      CALL OS('X=Y     ',X=HHO,Y=T3)
 !
 ! -------------------------------------------------------------
 ! COMPUTES STRESSES SXX, SXY AND SYY
 ! -------------------------------------------------------------
 !
-      CALL OS('X=Y/Z   ' , T1 , CG , C  , BID )
+      CALL OS('X=Y/Z   ', X=T1 , Y=CG , Z=C)
       DO I=1,NPOIN
         COCO=COS(INCI%R(I))*COS(INCI%R(I))
         COSI=COS(INCI%R(I))*SIN(INCI%R(I))
@@ -114,32 +116,32 @@
 !
       LISRAD = 3
 !
-      CALL OS('X=Y     ',T3,SXX,SBID,BID)
+      CALL OS('X=Y     ',X=T3,Y=SXX)
       IF(LISRAD.GT.0) THEN
         MAS = .TRUE.
         CALL FILTER(T3,MAS,T1,T2,AM1,'MATMAS          ',
      &              1.D0,SBID,SBID,SBID,SBID,SBID,SBID,
      &              MESH,MSK,MASKEL,LISRAD)
       ENDIF
-      CALL OS('X=Y     ',SXX,T3,SBID,BID)
+      CALL OS('X=Y     ',X=SXX,Y=T3)
 !
-      CALL OS('X=Y     ',T3,SXY,SBID,BID)
+      CALL OS('X=Y     ',X=T3,Y=SXY)
       IF(LISRAD.GT.0) THEN
         MAS = .TRUE.
         CALL FILTER(T3,MAS,T1,T2,AM1,'MATMAS          ',
      &              1.D0,SBID,SBID,SBID,SBID,SBID,SBID,
      &              MESH,MSK,MASKEL,LISRAD)
       ENDIF
-      CALL OS('X=Y     ',SXY,T3,SBID,BID)
+      CALL OS('X=Y     ',X=SXY,Y=T3)
 !
-      CALL OS('X=Y     ',T3,SYY,SBID,BID)
+      CALL OS('X=Y     ',X=T3,Y=SYY)
       IF(LISRAD.GT.0) THEN
         MAS = .TRUE.
         CALL FILTER(T3,MAS,T1,T2,AM1,'MATMAS          ',
      &              1.D0,SBID,SBID,SBID,SBID,SBID,SBID,
      &              MESH,MSK,MASKEL,LISRAD)
       ENDIF
-      CALL OS('X=Y     ',SYY,T3,SBID,BID)
+      CALL OS('X=Y     ',X=SYY,Y=T3)
 !
 ! END OF RADIATION STRESS SMOOTHING(S)
 ! -------------------------------------------------------
@@ -155,17 +157,17 @@
       CALL VECTOR
      & (T2,'=','GRADF          X',IELM,1.D0,SXX,T4,T4,T4,T4,T4,
      &  MESH , MSK , MASKEL )
-      CALL OS('X=Y/Z   ',T2,T2,T1,BID)
+      CALL OS('X=Y/Z   ',X=T2,Y=T2,Z=T1)
 !
       CALL VECTOR
      & (T3,'=','GRADF          Y',IELM,1.D0,SXY,T4,T4,T4,T4,T4,
      &  MESH , MSK , MASKEL )
-      CALL OS('X=Y/Z   ',T3,T3,T1,BID)
+      CALL OS('X=Y/Z   ',X=T3,Y=T3,Z=T1)
 !     ------------------------------------
 !     FORCE FX = - (DSXX/DX + DSXY/DY) / H
 !     ------------------------------------
-      CALL OS('X=Y+Z   ',FX,T2,T3,BID)
-      CALL OS('X=CY/Z  ',FX,FX,H,-1.D0)
+      CALL OS('X=Y+Z   ',X=FX,Y=T2,Z=T3)
+      CALL OS('X=CY/Z  ',X=FX,Y=FX,Z=H,C=-1.D0)
 !
 !     ------------------------------------
 !
@@ -176,18 +178,18 @@
       CALL VECTOR
      & (T2,'=','GRADF          X',IELM,1.D0,SXY,T4,T4,T4,T4,T4,
      &  MESH , MSK , MASKEL )
-      CALL OS('X=Y/Z   ',T2,T2,T1,BID)
+      CALL OS('X=Y/Z   ',X=T2,Y=T2,Z=T1)
 !
       CALL VECTOR
      & (T3,'=','GRADF          Y',IELM,1.D0,SYY,T4,T4,T4,T4,T4,
      &  MESH , MSK , MASKEL )
-      CALL OS('X=Y/Z   ',T3,T3,T1,BID)
+      CALL OS('X=Y/Z   ',X=T3,Y=T3,Z=T1)
 !
 !     ------------------------------------
 !     FORCE FY = - (DSXY/DX + DSYY/DY) / H
 !     ------------------------------------
-      CALL OS('X=Y+Z   ',FY,T2,T3,BID)
-      CALL OS('X=CY/Z  ',FY,FY,H,-1.D0)
+      CALL OS('X=Y+Z   ',X=FY,Y=T2,Z=T3)
+      CALL OS('X=CY/Z  ',X=FY,Y=FY,Z=H,C=-1.D0)
 !
 !=======================================================================
 !

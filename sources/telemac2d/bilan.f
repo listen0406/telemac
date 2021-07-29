@@ -1,8 +1,8 @@
-!                    ****************
-                     SUBROUTINE BILAN
-!                    ****************
+!                   ****************
+                    SUBROUTINE BILAN
+!                   ****************
 !
-     &(MESH,H,WORK,MASK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
+     &(MESH,H,WORK,AT,DT,LT,NIT,INFO,MASSES,MSK,MASKEL,EQUA,POROSS,
      & OPTBAN,NPTFR,FLBOR,FLUX_BOUNDARIES,NUMLIQ,NFRLIQ,GAMMA)
 !
 !***********************************************************************
@@ -53,7 +53,6 @@
 !| H              |-->| DEPTH AT TIME N+1.
 !| INFO           |-->| IF YES, PRINTING INFORMATIONS
 !| LT             |-->| TIME STEP NUMBER
-!| MASK           |-->| BLOCK OF MASKS FOR DIFFERENT BOUNDARY CONDITIONS
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MASSES         |-->| MASS OF TRACER ADDED BY SOURCE TERM
@@ -73,12 +72,11 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_BILAN => BILAN
       USE DECLARATIONS_TELEMAC2D, ONLY : FLUX1_OLD,MASSE0,MASSE1,
-     &                                   MASSE2,MASENT,MASSET
+     &                                   MASSE2,MASENT,MASSET,
+     &                                   FLUXN_OLD
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -92,18 +90,13 @@
       LOGICAL, INTENT(IN)            :: INFO,MSK
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: WORK,FLBOR
-      TYPE(BIEF_OBJ), INTENT(IN)     :: H,MASKEL,POROSS,MASK
+      TYPE(BIEF_OBJ), INTENT(IN)     :: H,MASKEL,POROSS
       DOUBLE PRECISION, INTENT(IN)   :: AT,DT,GAMMA
       DOUBLE PRECISION, INTENT(INOUT):: MASSES,FLUX_BOUNDARIES(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
       DOUBLE PRECISION ERREUR,FLUX1,PERDUE,DENOM,RELATI
 !
@@ -129,7 +122,7 @@
       ENDIF
       MASSE2 = BIEF_SUM(WORK)
 !
-      IF(NCSIZE.GT.1) MASSE2 = P_DSUM(MASSE2)
+      IF(NCSIZE.GT.1) MASSE2 = P_SUM(MASSE2)
 !
       IF(LT.EQ.0) THEN
 !       INITIALISATION
@@ -137,9 +130,10 @@
         MASSE1 = MASSE2
         MASENT = 0.D0
         MASSET = 0.D0
+        FLUXN_OLD = 0.D0
       ELSE
 !       SOURCE TERMS ADDED TO MASS
-        IF(NCSIZE.GT.1) MASSES = P_DSUM(MASSES)
+        IF(NCSIZE.GT.1) MASSES = P_SUM(MASSES)
         MASSET = MASSET + MASSES
       ENDIF
 !
@@ -162,7 +156,7 @@
         ENDIF
         IF(NCSIZE.GT.1) THEN
           DO I=1,NFRLIQ
-            FLUX_BOUNDARIES(I)=P_DSUM(FLUX_BOUNDARIES(I))
+            FLUX_BOUNDARIES(I)=P_SUM(FLUX_BOUNDARIES(I))
           ENDDO
         ENDIF
       ENDIF
@@ -218,41 +212,27 @@
         IF(LT.EQ.0) THEN
 !
           CALL ENTETE(7,AT,LT)
-          IF(LNG.EQ.1) WRITE(LU,1000) MASSE0
-          IF(LNG.EQ.2) WRITE(LU,2000) MASSE0
+          WRITE(LU,2000) MASSE0
 !
         ELSE
 !
           CALL ENTETE(7,AT,LT)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,1010) MASSE2
-            IF(NFRLIQ.GT.0) THEN
-              DO I=1,NFRLIQ
-                WRITE(LU,3020) I,-FLUX_BOUNDARIES(I)
-              ENDDO
-            ENDIF
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,2010) MASSE2
-            IF(NFRLIQ.GT.0) THEN
-              DO I=1,NFRLIQ
-                WRITE(LU,4020) I,-FLUX_BOUNDARIES(I)
-              ENDDO
-            ENDIF
+          WRITE(LU,2010) MASSE2
+          IF(NFRLIQ.GT.0) THEN
+            DO I=1,NFRLIQ
+              WRITE(LU,4020) I,-FLUX_BOUNDARIES(I)
+            ENDDO
           ENDIF
           IF(ABS(MASSES).GT.1.D-6) THEN
-            IF(LNG.EQ.1) WRITE(LU,1031) MASSES
-            IF(LNG.EQ.2) WRITE(LU,2031) MASSES
+            WRITE(LU,2031) MASSES
           ENDIF
 !         CALCULATES THE RELATIVE OR ABSOLUTE ERROR
           DENOM = MAX(MASSE2,ABS(FLUX1*DT))
           IF(DENOM.GT.1.D-8) THEN
             ERREUR = ERREUR / DENOM
-            IF(LNG.EQ.1) WRITE(LU,1040) AT,ERREUR
-            IF(LNG.EQ.2) WRITE(LU,2040) AT,ERREUR
+            WRITE(LU,2040) AT,ERREUR
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1050) AT,ERREUR
-            IF(LNG.EQ.2) WRITE(LU,2050) AT,ERREUR
+            WRITE(LU,2050) AT,ERREUR
           ENDIF
 !
         ENDIF
@@ -271,27 +251,15 @@
         DENOM = MAX( MASSE0 , MASSE2 , ABS(MASENT) )
         IF(DENOM.GT.1.D-8) THEN
           RELATI = PERDUE / DENOM
-          IF(LNG.EQ.1) WRITE(LU,1060) RELATI
-          IF(LNG.EQ.2) WRITE(LU,2060) RELATI
+          WRITE(LU,2060) RELATI
         ELSE
           RELATI = PERDUE
-          IF(LNG.EQ.1) WRITE(LU,1070) RELATI
-          IF(LNG.EQ.2) WRITE(LU,2070) RELATI
+          WRITE(LU,2070) RELATI
         ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1080) MASSE0,MASSE2
-          IF(ABS(MASENT).GT.1.D-8) WRITE(LU,1081) MASENT
-          IF(ABS(MASSET).GT.1.D-8) WRITE(LU,1082) MASSET
-!         IF(ABS(MASAJT).GT.1.D-8) WRITE(LU,1083) MASAJT
-          WRITE(LU,1084) PERDUE
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,2080) MASSE0,MASSE2
-          IF(ABS(MASENT).GT.1.D-8) WRITE(LU,2081) MASENT
-          IF(ABS(MASSET).GT.1.D-8) WRITE(LU,2082) MASSET
-!         IF(ABS(MASAJT).GT.1.D-8) WRITE(LU,2083) MASAJT
-          WRITE(LU,2084) PERDUE
-        ENDIF
+        WRITE(LU,2080) MASSE0,MASSE2
+        IF(ABS(MASENT).GT.1.D-8) WRITE(LU,2081) MASENT
+        IF(ABS(MASSET).GT.1.D-8) WRITE(LU,2082) MASSET
+        WRITE(LU,2084) PERDUE
 !
       ENDIF
 !
@@ -301,42 +269,26 @@
 !
 !  PRINT FORMATS:
 !
-1000  FORMAT(5X,'VOLUME D''EAU INITIAL DANS LE DOMAINE: ',G16.7,' M3')
 2000  FORMAT(5X,'INITIAL WATER VOLUME IN THE DOMAIN: ',G16.7,' M3')
 !
-1010  FORMAT(5X,'VOLUME DANS LE DOMAINE :',G16.7,' M3')
 2010  FORMAT(5X,'VOLUME IN THE DOMAIN :',G16.7,' M3')
 !
-1031  FORMAT(5X,'VOLUME AJOUTE PAR TERME SOURCE : ',G16.7,' M3')
 2031  FORMAT(5X,'ADDITIONAL VOLUME DUE TO SOURCE TERMS: ',G16.7,' M3')
 !
-1040  FORMAT(5X,'ERREUR RELATIVE EN VOLUME A T = ',G16.4,' S : ',G16.7)
 2040  FORMAT(5X,'RELATIVE ERROR IN VOLUME AT T = ',G16.4,' S : ',G16.7)
 !
-1050  FORMAT(5X,'ERREUR ABSOLUE EN VOLUME A T = ',G16.4,' S: ',G16.7)
 2050  FORMAT(5X,'ABSOLUTE ERROR IN VOLUME AT T = ',G16.4,'S: ',G16.7)
 !
-1060  FORMAT(/,5X,'ERREUR RELATIVE CUMULEE SUR LE VOLUME : ',G16.7)
 2060  FORMAT(/,5X,'RELATIVE ERROR CUMULATED ON VOLUME: ',G16.7)
 !
-1070  FORMAT(/,5X,'ERREUR ABSOLUE CUMULEE SUR LE VOLUME : ',G16.7)
 2070  FORMAT(/,5X,'ABSOLUTE ERROR CUMULATED ON VOLUME: ',G16.7)
 !
-1080  FORMAT(/,5X,'VOLUME INITIAL              : ',G16.7,' M3',
-     &       /,5X,'VOLUME FINAL                : ',G16.7,' M3')
-1081  FORMAT(  5X,'VOLUME ENTRE AUX FRONTIERES : ',G16.7,' M3',
-     &            '  ( SI <0 VOLUME SORTI )')
-1082  FORMAT(  5X,'VOLUME AJOUTE ( SOURCES   ) : ',G16.7,' M3')
-!1083  FORMAT(  5X,'VOLUME AJOUTE ( CDT. LIM. ) : ',G16.7,' M3')
-1084  FORMAT(  5X,'VOLUME TOTAL PERDU          : ',G16.7,' M3')
 2080  FORMAT(/,5X,'INITIAL VOLUME              : ',G16.7,' M3',
      &       /,5X,'FINAL VOLUME                : ',G16.7,' M3')
 2081  FORMAT(  5X,'VOLUME THAT ENTERED THE DOMAIN: ',G16.7,' M3',
      &            '  ( IF <0 EXIT )')
 2082  FORMAT(  5X,'VOLUME ADDED BY SOURCE TERM   : ',G16.7,' M3')
 2084  FORMAT(  5X,'TOTAL VOLUME LOST             : ',G16.7,' M3')
-3020  FORMAT(5X,'FLUX FRONTIERE ',I4,' : ', G16.7 ,' M3/S',
-     &          '  ( >0 : ENTRANT  <0 : SORTANT )')
 4020  FORMAT(5X,'FLUX BOUNDARY ',I4,': ', G16.7 ,' M3/S',
      &          '  ( >0 : ENTERING  <0 : EXITING )')
 !

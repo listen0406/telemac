@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE CHAR_GAUSS
-!                    *********************
+!                   *********************
+                    SUBROUTINE CHAR_GAUSS
+!                   *********************
 !
      &(XCONV,YCONV,ZCONV,SHP,SHZ,ELT,ETA,X,Y,IKLE,NPOIN,NELEM,NELMAX,
      & NG,NGAUSS,IELM,NPLAN,ZSTAR)
@@ -51,9 +51,9 @@
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN*NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN*NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: ZSTAR(NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: XCONV(NG),YCONV(NG),ZCONV(NG)
+      DOUBLE PRECISION, INTENT(INOUT) :: XCONV(NG),YCONV(NG),ZCONV(*)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NG)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NG)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -64,22 +64,12 @@
 !-----------------------------------------------------------------------
 !
       IF(NG.NE.NELEM*NGAUSS.AND.IELM.EQ.11) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHAR_GAUSS : MAUVAIS NOMBRE DE POINTS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
-        ENDIF
+        WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
         WRITE(LU,*) 'NG=',NG,' NELEM=',NELEM,' NGAUSS=',NGAUSS
         CALL PLANTE(1)
         STOP
       ELSEIF(NG.NE.NELEM*(NPLAN-1)*NGAUSS.AND.IELM.EQ.41) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHAR_GAUSS : MAUVAIS NOMBRE DE POINTS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
-        ENDIF
+        WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
         WRITE(LU,*) 'NG=',NG,' NELEM=',NELEM,' NGAUSS=',NGAUSS
         WRITE(LU,*) 'NPLAN=',NPLAN
         CALL PLANTE(1)
@@ -385,12 +375,7 @@
       ELSEIF(NGAUSS.EQ.6.AND.IELM.EQ.41) THEN
 !
         IF(NG.NE.6*NELEM*(NPLAN-1)) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CHAR_GAUSS : MAUVAIS NOMBRE DE POINTS'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
-          ENDIF
+          WRITE(LU,*) 'CHAR_GAUSS: BAD NUMBER OF POINTS'
           WRITE(LU,*) 'NG=',NG
           WRITE(LU,*) '6*NELEM*(NPLAN-1)=',6*NELEM*NPLAN
           CALL PLANTE(1)
@@ -547,10 +532,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) NGAUSS,IELM
-        IF(LNG.EQ.2) WRITE(LU,11) NGAUSS,IELM
-10      FORMAT(1X,'CHAR_GAUSS : OPTION NON PREVUE :'    ,I6,
-     &            ' AVEC IELM=',I6)
+        WRITE(LU,11) NGAUSS,IELM
 11      FORMAT(1X,'CHAR_GAUSS: OPTION NOT IMPLEMENTED:',I6,
      &            ' WITH IELM=',I6)
         CALL PLANTE(1)

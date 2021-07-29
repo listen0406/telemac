@@ -5,7 +5,7 @@
      &(J)
 !
 !***********************************************************************
-! SISYPHE   V6P3                                  12/03/2013
+! SISYPHE   V7P2                                  16/05/2017
 !***********************************************************************
 !
 !brief   CHECKS VERTICAL SORTING PROFILE TO BE STEADY IN PRO_D
@@ -20,13 +20,17 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history UWE MERKEL, R KOPMANN (BAW)
+!+       18/06/2016, 2017
+!+       V6P3, V7P2
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SISYPHE
-!
-      USE DECLARATIONS_SPECIAL
+
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -49,6 +53,7 @@
           WRITE(LU,*) 'ERR: UNSTEADY VSP! ,J,K,AT',
      &           JG, K, AT, PRO_D(J,K+1,1), PRO_D(J,K,1)
           CALL CVSP_P('./','UNSTEADY_',JG)
+          CALL LAYERS_P('./','UNSTEADY_', JG)
           CALL PLANTE(1)
           STOP
         ENDIF

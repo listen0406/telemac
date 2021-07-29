@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE FINDKSCE
-!                    *******************
+!                   *******************
+                    SUBROUTINE FINDKSCE
+!                   *******************
 !
      &(NPOIN2,NPLAN,Z,NSCE,ISCE,ZSCE,KSCE,INFO)
 !
@@ -85,11 +85,7 @@
 !
 !-----------------------------------------------------------------------
 !
-          IF(INFO.AND.LNG.EQ.1) THEN
-            WRITE(LU,*) 'POINT SOURCE ',I,' ASSIMILE AU PLAN ',KSCE(I)
-            WRITE(LU,*) 'SITUE A ',DISTANCE,' METRES'
-          ENDIF
-          IF(INFO.AND.LNG.EQ.2) THEN
+          IF(INFO) THEN
             WRITE(LU,*) 'SOURCE POINT ',I,' PUT ON PLANE ',KSCE(I)
             WRITE(LU,*) 'LOCATED AT ',DISTANCE,' METRES'
           ENDIF

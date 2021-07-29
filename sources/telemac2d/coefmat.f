@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE COEFMAT
-!                    ******************
+!                   ******************
+                    SUBROUTINE COEFMAT
+!                   ******************
 !
      &(PERIAF,DT,M,AM,NPERIAF)
 !
@@ -56,14 +56,11 @@
       DOUBLE PRECISION A,B,C,D,AA,BB
       INTEGER I,J
 !
-      INTRINSIC COS,SIN,ACOS
+      INTRINSIC COS,SIN
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!< SEB @ HRW, JR @ RWTH
 !
       DO I = 1, NPERIAF
         W(I)=2.D0*PI/PERIAF(I)

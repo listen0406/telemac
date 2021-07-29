@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -27,7 +27,7 @@ function AKIV( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 !                CALCUL DE L'INVARIANT DE RIEMMAN
 !                EN FONCTION DE LA SURFACE MOUILLEE SUR MAILLAGE INITIAL
@@ -102,6 +102,7 @@ function AKIV( &
    ! RECHERCHE DE L'INTERVALLE CONTENANT SURF PAR DICHOTOMIE
    call DICHO( JG , JD , SURF , SGEO(NOEUD,:) , ERREUR )
    if( Erreur%Numero /= 0 ) then
+       AKIV = 0.
       return
    endif
 

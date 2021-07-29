@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE INITAB
-!                    *****************
+!                   *****************
+                    SUBROUTINE INITAB
+!                   *****************
 !
      &(IBOR1,IFABOR1,NELEM2_DIM,PART)
 !
@@ -77,14 +77,14 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLAN,IPOIN,IELEM2,IFREQ
-      DOUBLE PRECISION AUXI,C
+      INTEGER IDIRE,IPOIN,IELEM2,IFREQ
+      DOUBLE PRECISION AUXI
 !
 !-----------------------------------------------------------------------
 !
-      DO IPLAN = 1,NPLAN
-        COSTET(IPLAN) = COS(TETA(IPLAN))
-        SINTET(IPLAN) = SIN(TETA(IPLAN))
+      DO IDIRE = 1, NDIRE
+        COSTET(IDIRE) = COS(TETA(IDIRE))
+        SINTET(IDIRE) = SIN(TETA(IDIRE))
       ENDDO
 !
       AUXI=(RAISF-1.D0)/2.D0
@@ -114,10 +114,11 @@
         IBOR1(IELEM2,7)=1
       ENDDO
 !
-!     INITIALISES THE VARIABLE BETA
+!     INITIALISES THE VARIABLE BETABR AND BETAWC
 !
       DO IPOIN=1,NPOIN2
-        BETA(IPOIN)=0.D0
+        BETABR(IPOIN)=0.D0
+        BETAWC(IPOIN)=0.D0
       ENDDO
 !
 !     INITIALISES THE GRADIENTS OF DEPTH, U AND V
@@ -125,11 +126,11 @@
 !
 !     INVERSE OF INTEGRAL OF TEST FUNCTIONS
 !
-      IF(.NOT.PROINF.OR.COURAN.OR.PART.EQ.0) THEN
+      IF(.NOT.PROINF.OR.COURAN.OR.PART.EQ.WAC_CPL_INIT) THEN
         CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,MESH%X,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=1/Y   ',ST0%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=1/Y   ', X=ST0%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
 !     NOW PROJECTED GRADIENTS DIVIDED BY INTEGRALS OF TEST FUNCTIONS
@@ -141,11 +142,11 @@
         CALL VECTOR(SDZY,'=','GRADF          Y',IELM2,1.D0,SDEPTH,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
-        CALL OV('X=XY    ',SDZX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDZY%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=XY    ', X=SDZX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDZY%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
-      IF(COURAN.OR.PART.EQ.0) THEN
+      IF(COURAN.OR.PART.EQ.WAC_CPL_INIT) THEN
         CALL VECTOR(SDUX,'=','GRADF          X',IELM2,1.D0,SUC,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDVX,'=','GRADF          X',IELM2,1.D0,SVC,
@@ -154,10 +155,10 @@
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDVY,'=','GRADF          Y',IELM2,1.D0,SVC,
      &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
-        CALL OV('X=XY    ',SDUX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDVX%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDUY%R,ST0%R,ST0%R,C,NPOIN2)
-        CALL OV('X=XY    ',SDVY%R,ST0%R,ST0%R,C,NPOIN2)
+        CALL OV('X=XY    ', X=SDUX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDVX%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDUY%R, Y=ST0%R, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=SDVY%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -1,6 +1,6 @@
-!                    *********************
-                     INTEGER FUNCTION NEXT
-!                    *********************
+!                   *********************
+                    INTEGER FUNCTION NEXT
+!                   *********************
 !
      &( ICOL , LIGNE )
 !
@@ -86,29 +86,27 @@
 !
 !-----------------------------------------------------------------------
 !
-!          DOES NOT CONSIDER THE COMMENTED LINES:
+!       DOES NOT CONSIDER THE COMMENTED LINES:
 !
-!          IF ( LIGNE(I:I).NE.'/'.OR.I.GE.LONGLI ) THEN
-           IF (LIGNE(I:I).NE.'/') THEN
-                NEXT = I
-                GO TO 1000
-           ELSE
-                DO J = I+1 , LONGLI
-                     IF ( LIGNE(J:J).EQ.'/' ) THEN
-                          I = J
-                          GO TO 100
-                     ENDIF
-                ENDDO ! J
-                I = LONGLI
-                GO TO 100
+!       IF ( LIGNE(I:I).NE.'/'.OR.I.GE.LONGLI ) THEN
+        IF (LIGNE(I:I).NE.'/') THEN
+          NEXT = I
+          GO TO 1000
+        ELSE
+          DO J = I+1 , LONGLI
+            IF ( LIGNE(J:J).EQ.'/' ) THEN
+              I = J
+              GO TO 100
             ENDIF
+          ENDDO ! J
+          I = LONGLI
+          GO TO 100
+        ENDIF
 !
 !-----------------------------------------------------------------------
 !
 998   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,999) NFIC,NLIGN
-      IF(LNG.EQ.2) WRITE(LU,1999) NFIC,NLIGN
-999   FORMAT(1X,'UNITE LOGIQUE ',1I2,'   ERREUR LIGNE ',1I6)
+      WRITE(LU,1999) NFIC,NLIGN
 1999  FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR LINE ',1I6)
 900   CONTINUE
       RETOUR = .TRUE.

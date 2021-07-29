@@ -1,7 +1,7 @@
-!                    ********************
-                     SUBROUTINE GRETEL_AUTOP
-!                    ********************
-     &(GEO,GEOFORMAT,RES,RESFORMAT,NPROC,NPLAN_RES)
+!                   ***********************
+                    SUBROUTINE GRETEL_AUTOP
+!                   ***********************
+     &(GEO,GEOFORMAT,BND,RES,RESFORMAT,NPROC,NPLAN_RES,METHOD)
 !
 !
 !***********************************************************************
@@ -16,40 +16,55 @@
 !+        02/09/2014
 !+
 !+   Creation of the file
-!+   This version of gretel now handles multiple format and has a better memory organisation
+!+   This version of gretel now handles multiple format and has a better
+!+   memory organisation
 !+   It also uses the hermes module for I/O
 !
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param[in] GEO Name of the geometry file
+!>@param[in,out] GEOFORMAT Format of the geometry file
+!>@param[in] BND Name of the boudnary file
+!>@param[in] RES Name of the result file
+!>@param[in,out] RESFORMAT Format of the result file
+!>@param[in] NPROC Number of processors
+!>@param[in] NPLAN_RES Number of planes for the result file
+!>@param[in] METHOD method for merging data information:
+!!                  1: No more dans npoin*nvar in memory loop on time
+!!                  2: Max memory npoin*nvar*ntimestep loop on files
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
+      USE BIEF, ONLY: READ_MESH_INFO
 !
       IMPLICIT NONE
-      CHARACTER(LEN=250), INTENT(IN) :: GEO
-      CHARACTER(LEN=250), INTENT(IN) :: RES
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: GEO
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: BND
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: RES
       CHARACTER(LEN=8),   INTENT(INOUT) :: GEOFORMAT,RESFORMAT
       INTEGER,            INTENT(IN) :: NPROC
       INTEGER,            INTENT(INOUT) :: NPLAN_RES
+      INTEGER,            INTENT(IN) :: METHOD
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       INTEGER IPID
       INTEGER I,J,IELEM
       INTEGER NPLAN_GEO,NELEM_GEO,NDP,NELEBD, NPTFR, NPTIR
-      INTEGER :: NDIM
+      INTEGER :: NDIM, X_ORIG, Y_ORIG
 !
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: IPOBO_GEO,IPOBO3D
       INTEGER, DIMENSION(:), ALLOCATABLE :: KNOLG, TMP2
       INTEGER, DIMENSION(:), ALLOCATABLE :: IKLE_GEO,IKLE3D
+      INTEGER, DIMENSION(:), ALLOCATABLE :: IKLE_BND
 !
-      DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: RESDATA
       DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: TMP, X, Y
 !
-      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: X3D, Y3D
-!
-      DOUBLE PRECISION AT
-!
-      LOGICAL IS
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: X3D, Y3D, Z3D
 !
       CHARACTER(LEN=300) :: RESPAR
 !
@@ -59,7 +74,6 @@
       CHARACTER(LEN=16) :: VARNAME
       CHARACTER(LEN=11) EXTENS
       EXTERNAL  EXTENS
-      INTRINSIC REAL
 !
       INTEGER IERR, NRES, NRESPAR, NGEO
       INTEGER TYP_ELEM, TYP_BND_ELEM
@@ -67,16 +81,11 @@
       INTEGER NTIMESTEP_RES
       INTEGER NPOIN_GEO, NPOIN_RES, NPOIN_PAR
       INTEGER NVAR_RES,NVAR_GEO
-      INTEGER IVAR, ITIME
       INTEGER NPOIN3D, NELEM3D
       INTEGER DATE_TMP(6)
 !
 !-------------------------------------------------------------------------
 !
-      LI=5
-      LU=6
-      LNG=2
-
 !
 !|==================================================================|
 !|                                                                  |
@@ -87,14 +96,16 @@
 ! READS FILE NAMES AND THE NUMBER OF PROCESSORS / PARTITIONS
 !
 !
-      CALL OPEN_MESH(RESFORMAT,RES,NRES,'READWRITE',IERR)
-      CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RES")
 !
 !     Header information
 !
       RESPAR = TRIM(RES) // EXTENS(NPROC-1,0)
       CALL OPEN_MESH(RESFORMAT,RESPAR,NRESPAR,'READ     ',IERR)
       CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RESPAR")
+!     Opening result file after so that it will be the same endianess as
+!     the partitionned result files
+      CALL OPEN_MESH(RESFORMAT,RES,NRES,'WRITE    ',IERR)
+      CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RES")
 !
       ! GET THE MESH TITLE
       CALL GET_MESH_TITLE(RESFORMAT,NRESPAR,TITSEL,IERR)
@@ -145,10 +156,14 @@
       CALL OPEN_MESH(GEOFORMAT,GEO,NGEO,'READ     ',IERR)
       CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:GEO")
 !
-      ! TODO: HANDLE BOUNDARY CONDITION AS WELL FOR MED ?
+
+!     Boundary file
+      CALL OPEN_BND(GEOFORMAT,BND,NGEO,'READ     ',IERR)
+      CALL CHECK_CALL(IERR,"GRETEL:OPEN_BND:GEO")
+
       CALL READ_MESH_INFO(GEOFORMAT,NGEO,TITSEL,NVAR_GEO,NPOIN_GEO,
      &                    TYP_ELEM,NELEM_GEO,NPTFR,NPTIR,NDP,NPLAN_GEO,
-     &                    TYP_BND_ELEM,NELEBD)
+     &                    X_ORIG,Y_ORIG,TYP_BND_ELEM,NELEBD)
 !
       WRITE(LU,*) 'GEO MESH INFORMATIONS:'
       WRITE(LU,*) 'NELEM=',NELEM_GEO
@@ -174,15 +189,13 @@
       CALL CHECK_ALLOCATE(IERR,'GRETEL:X')
       ALLOCATE(Y(NPOIN_GEO),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'GRETEL:Y')
+      ALLOCATE(Z3D(NPOIN_GEO*NPLAN_RES),STAT=IERR)
+      CALL CHECK_ALLOCATE(IERR,'GRETEL:Z3D')
       ! GET MESH COORDINATES FROM THE GEO MESH
       CALL GET_MESH_COORD(GEOFORMAT,NGEO,1,2,NPOIN_GEO,X,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:X:GEO')
       CALL GET_MESH_COORD(GEOFORMAT,NGEO,2,2,NPOIN_GEO,Y,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_COORD:Y:GEO')
-
-      CALL CLOSE_MESH(GEOFORMAT,NGEO,IERR)
-      CALL CHECK_CALL(IERR,'GRETEL:CLOSE_MESH:GEO')
-
       !
       ! Update coordiantes with coordinates from the partitionned files
       ! as they could have been modified by corrxy
@@ -214,6 +227,15 @@
         DO I=1,NPOIN_PAR/(MAX(NPLAN_RES,1))
           Y(KNOLG(I)) = TMP(I)
         ENDDO
+        ! If 3d getting Z from result file (First variable at time=0.0)
+        IF(NDIM.EQ.3) THEN
+          VARNAME = TEXTELU(1)(1:16)
+          CALL GET_DATA_VALUE(RESFORMAT,NRESPAR,0,VARNAME,TMP,
+     &                        NPOIN_PAR,IERR)
+          DO I=1,NPOIN_PAR
+            Z3D(KNOLG(I)) = TMP(I)
+          ENDDO
+        ENDIF
         ! Getting the date from result file
         CALL GET_MESH_DATE(RESFORMAT,NRESPAR,DATE_TMP,IERR)
         CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_DATE;RESPAR')
@@ -243,7 +265,8 @@
 
         CALL SET_MESH(RESFORMAT,NRES,2,TYP_ELEM,NDP,NPTFR,NPTIR,
      &                NELEM_GEO,NPOIN_GEO,TMP2,IPOBO_GEO,IPOBO_GEO,X,Y,
-     &                NPLAN_RES,DATE,TIME,IERR)
+     &                NPLAN_RES,DATE,TIME,X_ORIG,Y_ORIG,IERR,
+     &                IN_PLACE=.TRUE.)
         CALL CHECK_CALL(IERR,'GRETEL:SET_MESH:RES')
         DEALLOCATE(IKLE_GEO)
         DEALLOCATE(TMP2)
@@ -282,7 +305,6 @@
      &                    IKLE_GEO((J-1)*3+3) + (I)*NPOIN_GEO
           ENDDO
         ENDDO
-        ! TODO: BOUNDARY TO HANDLE FOR MED ?
         ! DEFAULT IPOBO
         DO I=1,NPOIN3D
           IPOBO3D(I) = 0
@@ -308,88 +330,46 @@
         TIME = (/0,0,0/)
         CALL SET_MESH(RESFORMAT,NRES,3,TYP_ELEM,NDP,NPTFR,NPTIR,NELEM3D,
      &                NPOIN3D,IKLE3D,IPOBO3D,IPOBO3D,X3D,Y3D,
-     &                NPLAN_RES,DATE,TIME,IERR)
+     &                NPLAN_RES,DATE,TIME,X_ORIG,Y_ORIG,IERR,
+     &                Z=Z3D,IN_PLACE=.TRUE.)
         CALL CHECK_CALL(IERR,'GRETEL:SET_MESH:RES')
         DEALLOCATE(IKLE3D)
         DEALLOCATE(IPOBO3D)
         DEALLOCATE(X3D)
         DEALLOCATE(Y3D)
+        DEALLOCATE(Z3D)
+
+
+      ENDIF
+      ! Transfering boundary information
+      ! Getting boundary connectivity
+      IF(GEOFORMAT.EQ.RESFORMAT) THEN
+        ALLOCATE(IKLE_BND(NELEBD*2), STAT=IERR)
+        CALL GET_BND_CONNECTIVITY(GEOFORMAT, NGEO, TYP_BND_ELEM, NELEBD,
+     &                            2, IKLE_BND, IERR)
+        CALL CHECK_CALL(IERR,'GRETEL:GET_BND_CONNECTIVITY:GEO')
+
+        CALL TRANSFER_GROUP_INFO(GEOFORMAT, NGEO, NRES, TYP_ELEM,
+     &   TYP_BND_ELEM,IKLE_BND,NELEBD,2,.TRUE.,.TRUE.,IERR)
+        CALL CHECK_CALL(IERR,'GRETEL:TRANSFER_GROUP_INFO:GEO')
+        DEALLOCATE(IKLE_BND)
       ENDIF
 !
 !     Read results informations from partitioned files
 !
-      ! TODO: SEE IF LOOP ON ALL FILE OR LOOP ON TIMESTEPS
-      ALLOCATE(RESDATA(NPOIN_RES,NVAR_RES),STAT=IERR)
-      CALL CHECK_ALLOCATE(IERR,'GRETEL:RES')
-      ! LOOP ON ALL THE PARTITIONNED FILES
-      DO ITIME=0,NTIMESTEP_RES-1
-        DO IPID = 0, NPROC-1
-!
-          RESPAR = TRIM(RES) // EXTENS(NPROC-1,IPID)
-          CALL OPEN_MESH(RESFORMAT,RESPAR,NRESPAR,'READ     ',IERR)
-          CALL CHECK_CALL(IERR,"GRETEL:OPEN_MESH:RESPAR2")
-!
-          CALL GET_MESH_NPOIN(RESFORMAT,NRESPAR,TYP_ELEM,NPOIN_PAR,IERR)
-          CALL CHECK_CALL(IERR,"GRETEL:GET_MESH_NPOIN:RESPAR")
-!
-          ALLOCATE(KNOLG(NPOIN_PAR),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'GRETEL:KNOLG')
-          ALLOCATE(TMP(NPOIN_PAR),STAT=IERR)
-          CALL CHECK_ALLOCATE(IERR,'GRETEL:TMP')
-          ! GET THE TIME OF THE TIMSTEP
-          IF(IPID.EQ.0) THEN
-            CALL GET_DATA_TIME(RESFORMAT,NRESPAR,ITIME,AT,IERR)
-            CALL CHECK_CALL(IERR,'GRETEL:GET_DATA_TIME:RESPAR')
-          ENDIF
-!
-          CALL GET_MESH_L2G_NUMBERING(RESFORMAT,NRESPAR,KNOLG,
-     &                                NPOIN_PAR,IERR)
-          CALL CHECK_CALL(IERR,'GRETEL:GET_MESH_L2G_NUMBERING:RESPAR')
-!
-          ! LOOP ON ALL THE VARIABLE FOR THE TIMESTEP ITIME
-          DO IVAR=1,NVAR_RES
-            VARNAME = TEXTELU(IVAR)(1:16)
-            CALL GET_DATA_VALUE(RESFORMAT,NRESPAR,ITIME,
-     &                          VARNAME,TMP,
-     &                          NPOIN_PAR,IERR)
-            CALL CHECK_CALL(IERR,'GRETEL:GET_DATA_VALUE')
-            IF(NDIM.EQ.2) THEN
-              ! 2D
-              DO I=1,NPOIN_PAR
-                RESDATA(KNOLG(I),IVAR) = TMP(I)
-              ENDDO
-            ELSE
-              ! 3D
-              DO I=1,NPOIN_PAR/NPLAN_RES
-                DO J=1,NPLAN_RES
-                  RESDATA(KNOLG(I) + (J-1)*NPOIN_GEO, IVAR) =
-     &                       TMP(I + (J-1)*NPOIN_PAR/NPLAN_RES)
-                ENDDO
-              ENDDO
-            ENDIF
-          ENDDO ! IVAR
-          CALL CLOSE_MESH(RESFORMAT,NRESPAR,IERR)
-          CALL CHECK_CALL(IERR,'GRETEL:CLOSEMESH:RESPAR')
-          DEALLOCATE(TMP)
-          DEALLOCATE(KNOLG)
-        ENDDO ! IPID
-        ! WRITING TIME STEP
-        WRITE(LU,*)'WRITING DATASET NO.',ITIME,' TIME =',REAL(AT)
-        !
-        DO I=1,NVAR_RES
-          CALL ADD_DATA(RESFORMAT,NRES,TEXTELU(I),AT,ITIME,I.EQ.1,
-     &                  RESDATA(:,I),NPOIN_RES,IERR)
-          CALL CHECK_CALL(IERR,'GRETEL:ADD_DATA:RES')
-        ENDDO
-
-      ENDDO ! ITIME
+      CALL MERGE_DATA
+     &(NPOIN_RES, NVAR_RES, NTIMESTEP_RES, NPROC, RESFORMAT, NRES,
+     & TYP_ELEM, TEXTELU, RES, NDIM, NPLAN_RES, NPOIN_GEO, METHOD)
 
       ! DONE
       CALL CLOSE_MESH(RESFORMAT,NRES,IERR)
       CALL CHECK_CALL(IERR,'GRETEL:CLOSEMESH:RES')
+      CALL CLOSE_BND(GEOFORMAT,NGEO,IERR)
+      CALL CHECK_CALL(IERR,'GRETEL:CLOSE_BND:GEO')
+      CALL CLOSE_MESH(GEOFORMAT,NGEO,IERR)
+      CALL CHECK_CALL(IERR,'GRETEL:CLOSE_MESH:GEO')
 
       DEALLOCATE(TEXTELU)
-      DEALLOCATE(RESDATA)
       WRITE(LU,*) 'END OF PROGRAM, ',NTIMESTEP_RES,' DATASETS FOUND'
 
       END SUBROUTINE GRETEL_AUTOP

@@ -1,9 +1,9 @@
-!                    *************************
-                     SUBROUTINE BORD_TIDE_MISC
-!                    *************************
+!                   *************************
+                    SUBROUTINE BORD_TIDE_MISC
+!                   *************************
 !
-     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,DT,NCOTE,NVITES,
-     & NUMLIQ,KENT,KENTU,NOMIMP,TIDALTYPE,CTIDE,MSL,
+     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,DT,
+     & NUMLIQ,KENT,KENTU,TIDALTYPE,CTIDE,MSL,
      & CTIDEV,NODALCORR,NFOT,
      & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,NUMTIDE,ICALHW,
      & MARDAT,MARTIM)
@@ -33,6 +33,13 @@
 !+        V7P1
 !+   Schematic tides
 !
+!history  C-T PHAM (LNHE)
+!+        13/07/2017
+!+        V7P3
+!+   Adding 7 extra harmonic constituents, for FES2014 (L.LEBALLEUR).
+!+   Because of the addition of M3 between M2 and M4, OMEGA_BTM cannot
+!+   taken for index 19 for quarter diurnal constituents
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BOUNDARY_COLOUR|-->| AN INTEGER LINKED TO BOUNDARY POINTS
 !|                |   | BY DEFAULT THE LAST LINE OF BOUNDARY CONDITIONS
@@ -53,18 +60,13 @@
 !| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
 !| MSL            |-->| COEFFICIENT TO CALIBRATE THE SEA LEVEL
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
-!|                |   | AS GIVEN IN THE PARAMETER FILE
 !| NFOT           |-->| LOGICAL UNIT OF HARMONIC CONSTANTS FILE
 !| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION F
-!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
 !| NUMTIDE        |<->| NUMBER OF THE TIDAL BOUNDARY
 !|                |   | ASSOCIATED TO EACH POINT OF THE BOUNDARY
-!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
 !| TEMPS          |-->| TIME IN SECONDS
 !| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
 !| UBTIDE         |<->| VELOCITY ON TIDAL BOUNDARY CONDITIONS
@@ -87,7 +89,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,NPTFR,NCOTE,NVITES,NFOT
+      INTEGER, INTENT(IN)             :: NPOIN,NPTFR,NFOT
       INTEGER, INTENT(IN)             :: KENT,KENTU,NODALCORR
       INTEGER, INTENT(IN)             :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),NBOR(NPTFR)
@@ -97,7 +99,6 @@
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: NUMTIDE,UBTIDE,VBTIDE,HBTIDE
-      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -122,18 +123,10 @@
 !
       IF(.NOT.DEJA_BTM) THEN
         IF(TIDALTYPE.LT.1.OR.TIDALTYPE.GT.6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR POUR TIDALTYPE =',TIDALTYPE
-            WRITE(LU,*) 'ELLE DOIT ETRE COMPRISE ENTRE 1 ET 6'
-            WRITE(LU,*) 'ACTUELLEMENT'
-            WRITE(LU,*) 'AVEC LES BASES DE DONNEES DE MAREE MISC'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
-            WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
-            WRITE(LU,*) 'CURRENTLY'
-            WRITE(LU,*) 'WITH MISC TIDAL DATA BASES'
-          ENDIF
+          WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
+          WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
+          WRITE(LU,*) 'CURRENTLY'
+          WRITE(LU,*) 'WITH MISC TIDAL DATA BASES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -157,19 +150,10 @@
         READ(NFOT,*,END=2) NPTFRL_BTM,NWAVES_BTM,TEXT
 !
         IF(NWAVES_BTM.GT.MISC_NCMX_BTM) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'NOMBRE D ONDES PRESENTES DANS LE FICHIER DE'
-            WRITE(LU,*) 'CONSTANTES HARMONIQUES SUPERIEUR A',
-     &                   MISC_NCMX_BTM
-            WRITE(LU,*) 'CERTAINES ONDES NE SONT PAS PREVUES.'
-            WRITE(LU,*) 'LE FICHIER EST A AJUSTER'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'NUMBER OF WAVES IN THE HARMONIC CONSTITUENTS'
-            WRITE(LU,*) 'FILE GREATER THAN',MISC_NCMX_BTM
-            WRITE(LU,*) 'SOME WAVES ARE NOT EXPECTED. THE FILE IS TO'
-            WRITE(LU,*) 'BE ADJUSTED'
-          ENDIF
+          WRITE(LU,*) 'NUMBER OF WAVES IN THE HARMONIC CONSTITUENTS'
+          WRITE(LU,*) 'FILE GREATER THAN',MISC_NCMX_BTM
+          WRITE(LU,*) 'SOME WAVES ARE NOT EXPECTED. THE FILE IS TO'
+          WRITE(LU,*) 'BE ADJUSTED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -199,6 +183,7 @@
         ALLOCATE(UPV_BTM(MISC_NCMX_BTM),STAT=IERR)
         ALLOCATE(FF_BTM(MISC_NCMX_BTM),STAT=IERR)
         ALLOCATE(OMEGA_BTM(MISC_NCMX_BTM),STAT=IERR)
+        CALL CHECK_ALLOCATE(IERR, 'bord_tide_misc')
       ENDIF
 !
 !  COMPUTE THE FIRST AND LAST INDICES OF THE OPEN LIQUID BOUNDARY WITH TIDE TO PRESCRIBE
@@ -217,7 +202,7 @@
         SHIFTTIDE_BTM(1) = 0
 !
         DO I=2,NTIDE_BTM
-          SHIFTTIDE_BTM(I) = LASTTIDE_BTM(I-1) - FIRSTTIDE_BTM(I-1) + 1 
+          SHIFTTIDE_BTM(I) = LASTTIDE_BTM(I-1) - FIRSTTIDE_BTM(I-1) + 1
      &                 + SHIFTTIDE_BTM(I-1)
         ENDDO
 !
@@ -245,14 +230,8 @@
               ENDIF
             ENDDO
             IF(INDW_BTM(K).EQ.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'MISC : ATTENTION :' //
-     &           'COMPOSANTE ID ',NAMEWAVE_BTM(K),' N''EST PAS PERMISE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'MISC : WARNING:' //
-     &           'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
-              ENDIF
+              WRITE(LU,*) 'MISC : WARNING:' //
+     &         'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -269,14 +248,8 @@
               ENDIF
             ENDDO
             IF(INDW_BTM(K).EQ.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'MISC : ATTENTION :' //
-     &           'COMPOSANTE ID ',NAMEWAVE_BTM(K),' N''EST PAS PERMISE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'MISC : WARNING:' //
-     &           'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
-              ENDIF
+              WRITE(LU,*) 'MISC : WARNING:' //
+     &         'CONSTITUENT ID ',NAMEWAVE_BTM(K),' IS NOT ALLOWED'
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -285,12 +258,7 @@
 !  TREATMENTS FOR SCHEMATIC TIDES
 !
           I = 0
-          IF(LNG.EQ.1) THEN
-             WRITE(LU,*) 'ONDES DISPONIBLES POUR MAREES SCHEMATIQUES :'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-             WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
-          ENDIF
+          WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
 !
           IF(TIDALTYPE.EQ.2.OR.TIDALTYPE.EQ.6) THEN
             DO K = 1,NWAVES_BTM
@@ -327,11 +295,8 @@
             ENDDO
           ENDIF
           NWAVES2_BTM = I
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE ONDES DISPONIBLES ' //
-     &                             'POUR MAREES SCHEMATIQUES :',
-     &                              NWAVES2_BTM
-          IF(LNG.EQ.2) WRITE(LU,*) 'AVAILABLE CONSTITUENTS ' //
-     &                             'FOR SCHEMATIC TIDES:',NWAVES2_BTM
+          WRITE(LU,*) 'AVAILABLE CONSTITUENTS ' //
+     &                'FOR SCHEMATIC TIDES:',NWAVES2_BTM
 !  INDW2_BTM: INDICES IN MISC_CONSTID_BTM NUMBER (POSSIBLE CONSTITUENTS)
 !  INDW3_BTM: INDICES IN THE HARMONIC CONSTANTS FILE NUMBER
           ALLOCATE(INDW2_BTM(NWAVES2_BTM))
@@ -451,10 +416,12 @@
           CALL NODALUPV_SCHUREMAN(UPV_BTM,OMEGA_BTM,MARDAT,MARTIM)
 !  TEMPS-DT RATHER THAN TEMPS BECAUSE THE FIRST CALL TO BORD_TIDE_MISC
 !  IS AT THE FIRST TIME STEP
-          CALL NODALF_SCHUREMAN(FF_BTM,NODALCORR,TEMPS-DT,DEJA_BTM,
+          CALL NODALF_SCHUREMAN(FF_BTM,TEMPS-DT,DEJA_BTM,
      &                          MARDAT,MARTIM)
 !
 !  JUST TO COMPUTE OMEGA_BTM FOR EVERY WAVE FOR SCHEMATIC TIDES ONLY
+!  BEWARE!!! 18 IS FOR M2. BE CAREFUL IF AN EXTRA CONSTITUENT IS
+!  INTRODUCED BEFORE M2
 !
         ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
           CALL NODALUPV_SCHUREMAN(UPV_BTM,OMEGA_BTM,MARDAT,MARTIM)
@@ -466,7 +433,7 @@
             ELSEIF(    MISC_CONSTID_BTM(I)(2:2).EQ.'4'
      &             .OR.MISC_CONSTID_BTM(I)(3:3).EQ.'4'
      &             .OR.MISC_CONSTID_BTM(I)(4:4).EQ.'4') THEN
-              OMEGA_BTM(I) = OMEGA_BTM(19)
+              OMEGA_BTM(I) = OMEGA_BTM(18)*2.D0
             ELSEIF(    MISC_CONSTID_BTM(I)(2:2).EQ.'1'
      &             .OR.MISC_CONSTID_BTM(I)(3:3).EQ.'1'
      &             .OR.MISC_CONSTID_BTM(I)(4:4).EQ.'1') THEN
@@ -480,7 +447,7 @@
       ENDIF
 !
       IF(TIDALTYPE.EQ.1.AND.NODALCORR.EQ.0) THEN
-        CALL NODALF_SCHUREMAN(FF_BTM,NODALCORR,TEMPS,DEJA_BTM,
+        CALL NODALF_SCHUREMAN(FF_BTM,TEMPS,DEJA_BTM,
      &                        MARDAT,MARTIM)
       ENDIF
 !

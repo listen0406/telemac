@@ -1,14 +1,14 @@
 !                       ***********************
                         SUBROUTINE YASMI_WAQ
 !                       ***********************
-     &  (NTRAC,YASMI)
+     &  (YASMI)
 !
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0
 !***********************************************************************
 !
-!brieF tells which rtacers will have implicit source terms
+!brieF tells which tracers will have implicit source terms
 !
 !
 !history  R.ATA
@@ -16,8 +16,18 @@
 !+        V7P2
 !+        CREATION
 !
+!         R. ATA
+!+        07/07/2016
+!+        V7P3
+!+        ADAPTATION FOR THE NEW MANAGEMENT OF TRACERS
+!
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        WAQPROCESS is now a prime number, so that multiple processes
+!+        can be called by multiplication of the prime numbers.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NTRAC          |-->| ACTUAL NUMBER OF TRACER (OLD TRACER + ADDTR)
 !| YASMI          |<--| LOGICS FOR IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -31,97 +41,148 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER          , INTENT(IN   )::  NTRAC
       LOGICAL          , INTENT(INOUT)::  YASMI(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-
-      INTEGER :: NTRAC1
+      INTEGER :: I
+      LOGICAL :: FOUND
+      FOUND = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
-      NTRAC1 = NTRAC - ADDTR
-      SELECT CASE(WAQPROCESS)
+!     O2 MODULE
 !
-!       O2 MODULE
+      IF( 2*INT(WAQPROCESS/2).EQ.WAQPROCESS ) THEN
 !
-        CASE(1)
-!         DISSOLVED O2
-          YASMI(NTRAC1+1)=.FALSE.
-!         ORGANIC LOAD
-          YASMI(NTRAC1+2)=.TRUE.
-!         NH4 LOAD
-          YASMI(NTRAC1+3)=.TRUE.
+!       DISSOLVED O2
+        YASMI(IND_O2) = YASMI(IND_O2) .OR. .FALSE.
+!       ORGANIC LOAD
+        YASMI(IND_OL) = .TRUE.
+!       NH4 LOAD
+        YASMI(IND_NH4) = .TRUE.
 !
-!       BIOMASS MODULE
+        FOUND = .TRUE.
+      ENDIF
 !
-        CASE(2)
-!         PHYTO BIOMASS
-          YASMI(NTRAC1+1)=.FALSE.
-!         DISSOLVED PO4
-          YASMI(NTRAC1+2)=.FALSE.
-!         POR NON ASSIM
-          YASMI(NTRAC1+3)=.FALSE.
-!         DISSOLVED NO3
-          YASMI(NTRAC1+4)=.FALSE.
-!         NO3 NON ASSIM
-          YASMI(NTRAC1+5)=.FALSE.
-!
-!       EUTRO MODULE
-!
-        CASE(3)
-!         PHYTO BIOMASS
-          YASMI(NTRAC1+1)=.FALSE.
-!         DISSOLVED PO4
-          YASMI(NTRAC1+2)=.FALSE.
-!         POR NON ASSIM
-          YASMI(NTRAC1+3)=.FALSE.
-!         DISSOLVED NO3
-          YASMI(NTRAC1+4)=.FALSE.
-!         NOR NON ASSIM
-          YASMI(NTRAC1+5)=.FALSE.
-!         CHARGE NH4
-          YASMI(NTRAC1+6)=.TRUE.
-!         ORGANIC LOAD
-          YASMI(NTRAC1+7)=.TRUE.
-!         DISSOLVED O2
-          YASMI(NTRAC1+8)=.FALSE.
-!
-!       MICROPOL MODULE
-!
-        CASE(4)
-!         SUSPENDED LOAD
-          YASMI(NTRAC1+1)=.FALSE.
-!         BED SEDIMENTS
-          YASMI(NTRAC1+2)=.FALSE.
-!         MICRO POLLUTANT
-          YASMI(NTRAC1+3)=.TRUE.
-!         ABS. SUSP. LOAD
-          YASMI(NTRAC1+4)=.TRUE.
-!         ABSORB. BED SED
-          YASMI(NTRAC1+5)=.FALSE.
-!
-!      THERMIC MODULE
-!
-        CASE(5)
-          YASMI(NTRAC1+1)=.FALSE.
-        CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,10)WAQPROCESS
-          ELSE
-            WRITE(LU,20)WAQPROCESS
-          ENDIF
-          CALL PLANTE(1)
-          STOP
-
-      END SELECT
-!
-      RETURN
 !-----------------------------------------------------------------------
-!     MESSAGES
-10    FORMAT(1X,'YASMI_WAQ: MODULE WAQ INCONNU : ',I4)
-20    FORMAT(1X,'YASMI_WAQ: UNKNOWN WAQ MODULE : ',I4)
+!
+!     BIOMASS MODULE
+!
+      IF( 3*INT(WAQPROCESS/3).EQ.WAQPROCESS ) THEN
+!
+!       PHYTO BIOMASS
+        YASMI(IND_PHY) = YASMI(IND_PHY) .OR. .FALSE.
+!       DISSOLVED PO4
+        YASMI(IND_PO4) = YASMI(IND_PO4) .OR. .FALSE.
+!       POR NON ASSIM
+        YASMI(IND_POR) = YASMI(IND_POR) .OR. .FALSE.
+!       DISSOLVED NO3
+        YASMI(IND_NO3) = YASMI(IND_NO3) .OR. .FALSE.
+!       NO3 NON ASSIM
+        YASMI(IND_NOR) = YASMI(IND_NOR) .OR. .FALSE.
+!
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     EUTRO MODULE
+!
+      IF( 5*INT(WAQPROCESS/5).EQ.WAQPROCESS ) THEN
+!
+!       PHYTO BIOMASS
+        YASMI(IND_PHY) = YASMI(IND_PHY) .OR. .FALSE.
+!       DISSOLVED PO4
+        YASMI(IND_PO4) = YASMI(IND_PO4) .OR. .FALSE.
+!       POR NON ASSIM
+        YASMI(IND_POR) = YASMI(IND_POR) .OR. .FALSE.
+!       DISSOLVED NO3
+        YASMI(IND_NO3) = YASMI(IND_NO3) .OR. .FALSE.
+!       NOR NON ASSIM
+        YASMI(IND_NOR) = YASMI(IND_NOR) .OR. .FALSE.
+!       CHARGE NH4
+        YASMI(IND_NH4) = .TRUE.
+!       ORGANIC LOAD
+        YASMI(IND_OL) = .TRUE.
+!       DISSOLVED O2
+        YASMI(IND_O2) = YASMI(IND_O2) .OR. .FALSE.
+!
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     MICROPOL MODULE
+!
+      IF( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) THEN
+!
+!       SUSPENDED LOAD
+        YASMI(IND_SS) = YASMI(IND_SS) .OR. .FALSE.
+!       BED SEDIMENTS
+        YASMI(IND_SF) = YASMI(IND_SF) .OR. .FALSE.
+!       MICRO POLLUTANT
+        YASMI(IND_C) = .TRUE.
+!       ADSORBED SUSPENSION LOAD
+        YASMI(IND_CSS) = .TRUE.
+!       ADSORBED BED SED
+        YASMI(IND_CSF) = .TRUE.
+!
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     THERMIC MODULE
+!
+      IF( 11*INT(WAQPROCESS/11).EQ.WAQPROCESS ) THEN
+!
+!       CONSIDERED IMPLICIT BECAUSE ATABOS AND BTABOS ARE IMPLICIT
+        YASMI(IND_T) = .TRUE.
+!
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     AED2 COUPLING
+!
+      IF( 13*INT(WAQPROCESS/13).EQ.WAQPROCESS ) THEN
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     DEGRADATION LAW
+!
+      IF( 17*INT(WAQPROCESS/17).EQ.WAQPROCESS ) THEN
+        FOUND = .TRUE.
+!
+        DO I = 1,NWAQ_DEGRA
+          YASMI(RANK_DEGRA(I)) = .TRUE.
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     GHOST PROCESS IN WAITING FOR THE MERGE WITH ICE PROCESS
+!
+      IF( 19*INT(WAQPROCESS/19).EQ.WAQPROCESS ) THEN
+        FOUND = .TRUE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!      UNKNOWN PROCESS
+!
+      IF( .NOT.FOUND ) THEN
+        WRITE(LU,20) WAQPROCESS
+20    FORMAT(1X,'YASMI_WAQ: UNKNOWN WAQ MODULE: ',I4)
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 !-----------------------------------------------------------------------
 !
       RETURN

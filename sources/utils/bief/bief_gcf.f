@@ -1,6 +1,6 @@
-!                        *******************
-                         SUBROUTINE BIEF_GCF
-!                        *******************
+!                       *******************
+                        SUBROUTINE BIEF_GCF
+!                       *******************
 !
      &(GAMMCF,A,X,GLN)
 !
@@ -83,12 +83,7 @@
           GOLD   = G
         ENDIF
       ENDDO
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'BIEF_GCF : ERREUR'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'BIEF_GCF: FATAL ERROR'
-      ENDIF
+      WRITE(LU,*) 'BIEF_GCF: FATAL ERROR'
       CALL PLANTE(1)
       STOP
 110   CONTINUE

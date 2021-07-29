@@ -28,9 +28,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,20)
-      IF(LNG.EQ.2) WRITE(LU,21)
- 20   FORMAT(1X,/,1X,'POINT_TELEMAC3D: ALLOCATION DE LA MEMOIRE',/)
+      WRITE(LU,21)
  21   FORMAT(1X,/,1X,'POINT_TELEMAC3D: MEMORY ALLOCATION',/)
 !
 !-----------------------------------------------------------------------
@@ -65,8 +63,6 @@
 !
       EQUA = 'NO_EQUATION_IS_GIVEN'
 !
-      write(*,*) POS_FILES(POSGEO)%TELNAME
-      write(*,*) POS_FILES(POSGEO)%FMT
       CALL ALMESH(MESH2D,'MESH2D',IELMX,SPHERI,CFG,
      &            POS_FILES(POSGEO)%FMT,NGEO,
      &            EQUA,0,NPLAN=1)
@@ -136,30 +132,9 @@
       MXELVS3 => MESH3D%MXELVS
 !
 !
-      IF (LNG.EQ.1) WRITE(LU,31)
+      WRITE(LU,32)
      &           TYPELM2,NPOIN2,NELEM2,NPTFR2,TYPELM3,NPOIN3,NELEM3,
      &           NPLAN,NELEB,NPTFR3+2*NPOIN2,NPTFR3,NPOIN2,NPOIN2
-      IF (LNG.EQ.2) WRITE(LU,32)
-     &           TYPELM2,NPOIN2,NELEM2,NPTFR2,TYPELM3,NPOIN3,NELEM3,
-     &           NPLAN,NELEB,NPTFR3+2*NPOIN2,NPTFR3,NPOIN2,NPOIN2
-!
- 31   FORMAT(/,' MAILLAGE 2D',/,
-     &         ' -----------',//,
-     &         ' 2D ELEMENT TYPE                : ',I8,/,
-     &         ' NOMBRE DE POINTS 2D            : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS 2D           : ',I8,/,
-     &         ' NOMBRE DE POINTS DE BORD 2D    : ',I8,///,
-     &         ' MAILLAGE 3D',/,
-     &         ' -----------',//,
-     &         ' 3D ELEMENT TYPE                : ',I8,/,
-     &         ' NOMBRE DE POINTS 3D            : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS 3D           : ',I8,/,
-     &         ' NOMBRE DE PLANS                : ',I8,/,
-     &         ' NOMBRE D''ELEMENTS DE BORD      : ',I8,/,
-     &         ' NOMBRE TOTAL DE POINTS DE BORD : ',I8,/,
-     &         ' DONT            COTES LATERAUX : ',I8,/,
-     &         '                        SURFACE : ',I8,/,
-     &         '                           FOND : ',I8,/)
 !
  32   FORMAT(/,' 2D MESH',/,
      &         ' -------',//,
@@ -196,11 +171,7 @@
 !
 ! IMPRESSIONS :
 !
-      IF(LNG.EQ.1) WRITE(LU,22)
-      IF(LNG.EQ.2) WRITE(LU,23)
-22    FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
+      WRITE(LU,23)
 23    FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)

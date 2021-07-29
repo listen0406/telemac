@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PRECD9
-!                    *****************
+!                   *****************
+                    SUBROUTINE PRECD9
+!                   *****************
 !
      &(X1,X2,X3,A11,A12,A13,A21,A22,A23,A31,A32,A33,
      & B1,B2,B3,D1,D2,D3,MESH,PRECON,PREXSM,DIADON)
@@ -89,7 +89,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -140,9 +139,12 @@
 !  COMPUTES THE INVERSE OF THE SQUARE ROOTS OF THE DIAGONALS
 !  THIS GIVES BACK TRUE D1,D2,D3 AND NOT D1,D2,D3 INVERTED
 !
-        CALL OS( 'X=1/Y   ' , D1 , D1 , D1 , C , 2 , 1.D0 , 1.D-10)
-        CALL OS( 'X=1/Y   ' , D2 , D2 , D2 , C , 2 , 1.D0 , 1.D-10)
-        CALL OS( 'X=1/Y   ' , D3 , D3 , D3 , C , 2 , 1.D0 , 1.D-10)
+        CALL OS( 'X=1/Y   ', X=D1, Y=D1, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
+        CALL OS( 'X=1/Y   ', X=D2, Y=D2, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
+        CALL OS( 'X=1/Y   ', X=D3, Y=D3, IOPT=2,
+     &                       INFINI=1.D0, ZERO=1.D-10)
 !
       ELSE
 !
@@ -161,61 +163,61 @@
 ! PRECONDITIONING OF A11 :
 !=======================================================================
 !
-      CALL OM( 'M=DMD   ' , A11,A11 ,D1,C,MESH)
+      CALL OM('M=DMD   ', M=A11, D=D1, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A12 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A12,A12 ,D1,C,MESH)
-      CALL OM( 'M=MD    ' , A12,A12 ,D2,C,MESH)
+      CALL OM('M=DM    ', M=A12, D=D1, MESH=MESH)
+      CALL OM('M=MD    ', M=A12, D=D2, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A13 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A13,A13 ,D1,C,MESH)
-      CALL OM( 'M=MD    ' , A13,A13 ,D3,C,MESH)
+      CALL OM('M=DM    ', M=A13, D=D1, MESH=MESH)
+      CALL OM('M=MD    ', M=A13, D=D3, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A21 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A21,A21 ,D2,C,MESH)
-      CALL OM( 'M=MD    ' , A21,A21 ,D1,C,MESH)
+      CALL OM('M=DM    ', M=A21, D=D2, MESH=MESH)
+      CALL OM('M=MD    ', M=A21, D=D1, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A22 :
 !=======================================================================
 !
-      CALL OM( 'M=DMD   ' , A22,A22 ,D2,C,MESH)
+      CALL OM('M=DMD   ', M=A22, D=D2, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A23 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A23,A23 ,D2,C,MESH)
-      CALL OM( 'M=MD    ' , A23,A23 ,D3,C,MESH)
+      CALL OM('M=DM    ', M=A23, D=D2, MESH=MESH)
+      CALL OM('M=MD    ', M=A23, D=D3, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A31 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A31,A31 ,D3,C,MESH)
-      CALL OM( 'M=MD    ' , A31,A31 ,D1,C,MESH)
+      CALL OM('M=DM    ', M=A31, D=D3, MESH=MESH)
+      CALL OM('M=MD    ', M=A31, D=D1, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A32 :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A32,A32 ,D3,C,MESH)
-      CALL OM( 'M=MD    ' , A32,A32 ,D2,C,MESH)
+      CALL OM('M=DM    ', M=A32, D=D3, MESH=MESH)
+      CALL OM('M=MD    ', M=A32, D=D2, MESH=MESH)
 !
 !=======================================================================
 ! PRECONDITIONING OF A33 :
 !=======================================================================
 !
-      CALL OM( 'M=DMD   ' , A33,A33 ,D3,C,MESH)
+      CALL OM('M=DMD   ', M=A33, D=D3, MESH=MESH)
 !
 !=======================================================================
 !

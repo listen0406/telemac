@@ -1,6 +1,6 @@
-!                    *******************
-                     PROGRAM PARTEL_PARA
-!                    *******************
+!                   *******************
+                    PROGRAM PARTEL_PARA
+!                   *******************
 !
 !***********************************************************************
 ! PARALLEL   V6P2                                   20/02/2012
@@ -74,23 +74,23 @@
 !+    Arguments added to the call elebd.
 !+    Note that all the history before this is wrong...
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY : BIEF_NCSIZE => NCSIZE, NBMAXNSHARE, IPID, FRONT2
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_TIME
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_TIME, P_MAX_ARRAY
       IMPLICIT NONE
 !
       ! MAX PARTITION NUMBER [00000..99999]
       INTEGER, PARAMETER :: MAXNPROC = 100000
-      ! SOFT MAX FILE NAME LENGTH
-      INTEGER, PARAMETER :: MAXLENSOFT = 144
-      ! HARD MAX FILE NAME LENGTH
-      INTEGER, PARAMETER :: MAXLENHARD = 250
       ! MAX ADDED SUFFIX LENGTH
       INTEGER, PARAMETER :: MAXADDCH = 10
       ! MAX NUMBER OF VARIABLES
@@ -128,7 +128,7 @@
 !
       CHARACTER(LEN=80)  :: TITLE
       CHARACTER(LEN=32)  :: VARI, VARIABLE(MAXVAR)
-      CHARACTER(LEN=MAXLENHARD)  :: NAMEINP, NAMECLI, NAMEOUT, NAMECLM
+      CHARACTER(LEN=PATH_LEN)  :: NAMEINP, NAMECLI, NAMEOUT, NAMECLM
       CHARACTER(LEN=15)  :: FMT4
 !
       INTEGER  MAX_N_NEIGH
@@ -148,8 +148,7 @@
 !
       ! MAX NUMBER OF BOUNDARIES
       INTEGER, PARAMETER :: MAXFRO = 3000
-      INTEGER NFRLIQ, NFRSOL, DEBLIQ(MAXFRO), FINLIQ(MAXFRO)
-      INTEGER DEBSOL(MAXFRO), FINSOL(MAXFRO)
+      INTEGER NFRLIQ
       INTEGER, ALLOCATABLE :: DEJAVU(:), KP1BOR(:,:)
       INTEGER, ALLOCATABLE :: NACHB(:,:)
       DOUBLE PRECISION, ALLOCATABLE :: X_D(:), Y_D(:)
@@ -202,10 +201,6 @@
 !
 !   FOR SCOTCH
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      EXTERNAL P_TIME
-!      DOUBLE PRECISION P_TIME
-!##< JR @ RWTH
       CHARACTER(LEN=MAXLENTMPDIR) :: PATH
       INTEGER :: NCAR, NCSIZE
       INTEGER :: ID_INPUT
@@ -295,12 +290,12 @@
       I_LEN=I_SP - I
       I_LENINP = I_LEN
 !
-      IF (I_LENINP > MAXLENSOFT) THEN
+      IF (I_LENINP > PATH_LEN) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE INPUT FILE:'
         WRITE(LU,*) NAMEINP
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
+        WRITE(LU,*) 'IS LONGER THAN ',PATH_LEN,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC'
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)
@@ -490,12 +485,12 @@
       I_LEN=I_SP - I
       I_LENCLI = I_LEN
 !
-      IF (I_LENINP > MAXLENSOFT) THEN
+      IF (I_LENINP > PATH_LEN) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) 'ATTENTION:'
         WRITE(LU,*) 'THE NAME OF THE BOUNDARY CONDITIONS FILE:'
         WRITE(LU,*) NAMECLI
-        WRITE(LU,*) 'IS LONGER THAN ',MAXLENSOFT,' CHARACTERS'
+        WRITE(LU,*) 'IS LONGER THAN ',PATH_LEN,' CHARACTERS'
         WRITE(LU,*) 'WHICH IS THE LONGEST APPLICABLE NAME FOR TELEMAC '
         WRITE(LU,*) 'INPUT AND OUTPUT FILES. STOPPED. '
         CALL PLANTE(1)
@@ -595,19 +590,14 @@
 !
       CALL ELEBD (NELBOR, NULONE, KP1BOR, IFABOR, NBOR(1:NPTFR), IKLE,
      &                   NELEM2, IKLBOR, NELEM2, NELEM2,
-     &                   NPOIN2, NPTFR, 11, LIHBOR, 2, IFANUM,
-     &                   1, ISEGF, IT1, IT2, IT3 ,
+     &                   NPOIN2, NPTFR, 11, LIHBOR, 2,
+     &                   ISEGF, IT1, IT2, IT3 ,
      &                   NPTFR ,NPTFR)
 !                        NELEBX,NELEB (EQUAL NPTFR HERE)
 !
 !      WRITE(LU,'(/,'' BOUNDARY TYPE NUMBERING USING FRONT2'')')
 !
       NFRLIQ = 0
-      NFRSOL = 0
-      DEBSOL(:) = 0
-      FINSOL(:) = 0
-      DEBLIQ(:) = 0
-      FINLIQ(:) = 0
       DO I=1,NPOIN2
         X_D(I) = DBLE(F(I,1))
         Y_D(I) = DBLE(F(I,2))
@@ -898,7 +888,7 @@
       NB_INTER_GLOB=0
       ! IF (IPID. EQ. 0) WRITE(89,*) SORT
       ! CUT=0
-      CALL P_IMAX_ARRAY(SORT,CUT,NPOIN2,IER)
+      CALL P_MAX_ARRAY(SORT,CUT,NPOIN2,IER)
 !
       DO J=1,NPOIN2
         IF (CUT(J) .NE. 0) THEN
@@ -1070,41 +1060,25 @@
 !   NBOR_P CANNOT BE USED, IT IS NOT FULLY FILLED WITH DATA
 !
           ISO = 0
-!   MODIF JMH ON 10/03/2003 : CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
+!         CHECKING IF THE ADJACENT ELEMENT IS NOT IN THE
 !                           SUB-DOMAIN
           IF (EPART(NELBOR(K)).NE.I) THEN
-!   THIS WAS A TEST : IF NEXT BOUNDARY POINT NOT IN THE SUBDOMAIN
-!   BUT IT CAN BE IN WHEREAS THE SEGMENT IS NOT.
-!      IF ( KNOGL(NBOR(M)) == 0 ) THEN
-!                  WRITE(LU,*)
-!     &                 'GLOBAL BOUNDARY LEAVES @NODE (#G,#L): ',
-!     &                 NBOR(K), KNOGL(NBOR(K)),
-!     &                 ' --> (#G) ', NBOR(M)
 !
-          ISEG = NBOR(M)
-          XSEG = F(ISEG,1)
-          YSEG = F(ISEG,2)
-!            NPTIR = NPTIR + 1
-!            CUT(NPTIR) = IRAND_P(KNOGL(NBOR(K)))
-           ISO = ISO + 1
+            ISEG = NBOR(M)
+            XSEG = F(ISEG,1)
+            YSEG = F(ISEG,2)
+            ISO = ISO + 1
           ENDIF
 !
           M = KP1BOR(K,2)
 !
-!     MODIF JMH ON 10/03/2003 : SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
+!         SAME AS ABOVE, BUT PREVIOUS SEGMENT ,THUS M, NOT K
           IF (EPART(NELBOR(M)).NE.I) THEN
-!     IF ( KNOGL(NBOR(M) ) == 0 ) THEN
-!               WRITE(LU,*)
-!     &              'GLOBAL BOUNDARY ENTERS @NODE (#G,#L): ',
-!!     &              NBOR(K), KNOGL(NBOR(K)),
-!     &              ' <-- (#G) ', NBOR(M)
 !
             ISEG = -NBOR(M)
             XSEG = F(-ISEG,1)
             YSEG = F(-ISEG,2)
             ISO = ISO + 1
-!               NPTIR = NPTIR + 1
-!               CUT(NPTIR) = IRAND_P(KNOGL(NBOR(K)))
           ENDIF
 !
 !     WHEN BOTH NEIGHBOURS BOUNDARY NODES BELONG TO ANOTHER PARTITION
@@ -1112,20 +1086,14 @@
           IF (ISO == 2) THEN
             ISEG = -9999
             ISO = 0
-!               WRITE(LU,*) 'ISOLATED BOUNDARY POINT',
-!     &              NBOR(K), KNOGL(NBOR(K))
           ENDIF
 !
           WRITE (NCLM,4000)
      &         LIHBOR(K), LIUBOR(K), LIVBOR(K),
      &         HBOR(K), UBOR(K), VBOR(K),
      &          AUBOR(K), LITBOR(K), TBOR(K), ATBOR(K), BTBOR(K),
-!     JMH 16/06/2008: INITIAL LINE NUMBER OR COLOUR
      &          NBOR(K),CHECK(K), ISEG, XSEG, YSEG, NUMLIQ(K)
-!     &          NBOR(K),    J   , ISEG, XSEG, YSEG, NUMLIQ(K)
 
-!     19/10/2007 ER+JMH SUR RECOMMANDATION CHARLES MOULINEC
-!     MAIS XSEG ET YSEG NE SONT PLUS UTILISES
  4000       FORMAT (1X,I2,1X,2(I1,1X),3(F24.12,1X),1X,
      &           F24.12,3X,I1,1X,3(F24.12,1X),1I15,1X,1I15,
      &           1X,I15,1X,2(F27.15,1X),I15)

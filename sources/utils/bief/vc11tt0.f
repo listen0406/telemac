@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE VC11TT0
-!                    ******************
+!                   ******************
+                    SUBROUTINE VC11TT0
+!                   ******************
 !
      &( XMUL,SF,SG,F,G,X,Y,Z,IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NPOIN,
      &  W,ICOORD)
@@ -99,13 +99,13 @@
 !
 ! LOCAL VARIABLES
 !
-      INTEGER          :: IELEM,IELMF,IELMG  ! ELEMENT TYPES
-      DOUBLE PRECISION :: F1,F2,F3,F4        ! THE 4 VALUES OF F AT THE
-                                             ! NODES OF AN ELEMENT
-      DOUBLE PRECISION :: X2,X3,X4,Y2,Y3,Y4  ! DELTA_X, DELTA_Y
-      DOUBLE PRECISION :: X1, Y1             ! COORD OF THE FIRST NODE
-      INTEGER          :: I1,I2,I3,I4        ! THE NUMBERS OF THE NODES
-                                             ! OF AN ELEMENT
+      INTEGER          :: IELEM,IELMF,IELMG ! ELEMENT TYPES
+      DOUBLE PRECISION :: F1,F2,F3,F4       ! THE 4 VALUES OF F AT THE
+                                            ! NODES OF AN ELEMENT
+      DOUBLE PRECISION :: X2,X3,X4,Y2,Y3,Y4 ! DELTA_X, DELTA_Y
+      DOUBLE PRECISION :: X1, Y1            ! COORD OF THE FIRST NODE
+      INTEGER          :: I1,I2,I3,I4       ! THE NUMBERS OF THE NODES
+                                            ! OF AN ELEMENT
 !
       DOUBLE PRECISION, DIMENSION(:), POINTER :: PX, PY ! POINTER TO
                                                         ! THE COORD
@@ -137,10 +137,7 @@
           PX => X
           PY => Y
         CASE DEFAULT
-          IF (LNG.EQ.1) WRITE(LU,202) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,203) ICOORD
- 202      FORMAT(1X,'VC11TT0 (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &         1I6,' VERIFIER ICOORD')
+          WRITE(LU,203) ICOORD
  203      FORMAT(1X,'VC11TT0 (BIEF) : IMPOSSIBLE COMPONENT ',
      &         1I6,' CHECK ICOORD')
           CALL PLANTE(1)
@@ -188,20 +185,11 @@
       ELSE
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,1100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,1200) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,1300)
-        IF (LNG.EQ.2) WRITE(LU,1101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,1201) IELMG,SG%NAME
-        IF (LNG.EQ.2) WRITE(LU,1301)
+        WRITE(LU,1101) IELMF,SF%NAME
+        WRITE(LU,1201) IELMG,SG%NAME
+        WRITE(LU,1301)
         CALL PLANTE(1)
         STOP
- 1100   FORMAT(1X,'VC11TT0 (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
- 1200   FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &         1X,'NOM REEL : ',A6)
- 1300   FORMAT(1X,'CAS NON PREVU')
  1101   FORMAT(1X,'VC11TT0 (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

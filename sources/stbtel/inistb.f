@@ -53,7 +53,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
       IMPLICIT NONE
 !
       INTEGER, INTENT(INOUT) :: NPOIN1
@@ -167,16 +167,14 @@
         GOTO 10
       ENDIF
 !
- 110  IF (LNG.EQ.1) WRITE(LU,1100)
-      IF (LNG.EQ.2) WRITE(LU,4100)
+ 110  CONTINUE
+      WRITE(LU,4100)
       CALL PLANTE(1)
       STOP
 !
  120  CONTINUE
-      IF ((INDI11.NE.1.AND.INDI12.NE.1).AND.(LNG.EQ.1)) WRITE(LU,1200)
-      IF ((INDI11.NE.1.AND.INDI12.NE.1).AND.(LNG.EQ.2)) WRITE(LU,4200)
-      IF ((INDI12.NE.1).AND.(LNG.EQ.1)) WRITE(LU,1300)
-      IF ((INDI12.NE.1).AND.(LNG.EQ.2)) WRITE(LU,4300)
+      IF (INDI11.NE.1.AND.INDI12.NE.1) WRITE(LU,4200)
+      IF (INDI12.NE.1) WRITE(LU,4300)
       STOP
 !
  60   CONTINUE
@@ -205,10 +203,7 @@
         NDP  = 3
         TYPELE = 'TRIANGLES  '
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,140) MESH
-        IF (LNG.EQ.2) WRITE(LU,3140) MESH
- 140    FORMAT(' INISTB : TYPE DE MAILLAGE NON PREVU DANS TELEMAC,
-     &           MESH = ',I4)
+        WRITE(LU,3140) MESH
  3140   FORMAT(' INISTB : TYPE OF MESH NOT AVAILABLE IN TELEMAC,
      &           MESH = ',I4)
       ENDIF
@@ -217,21 +212,12 @@
 ! IMPRESSION DES RESULTATS
 !=======================================================================
 !
- 1100 FORMAT(//,'*************************************************',/,
-     &          'ERREUR A LA LECTURE DU FICHIER UNIVERSEL (INISTB)',/,
-     &          '*************************************************')
  4100 FORMAT(//,'****************************************',/,
      &          'ERROR IN READING UNIVERSAL FILE (INISTB)',/,
      &          '****************************************')
- 1200 FORMAT(//,'*************************************************',/,
-     &          'FIN DU FICHIER UNIVERSEL : PAS DE NOEUDS (INISTB)',/,
-     &          '*************************************************')
  4200 FORMAT(//,'********************************************',/,
      &          'END OF THE UNIVERSAL FILE : NO NODE (INISTB)',/,
      &          '********************************************')
- 1300 FORMAT(//,'**************************************************',/,
-     &          'FIN DU FICHIER UNIVERSEL : PAS D''ELEMENTS (INISTB)',/,
-     &          '**************************************************')
  4300 FORMAT(//,'***********************************************',/,
      &          'END OF THE UNIVERSAL FILE : NO ELEMENT (INISTB)',/,
      &          '***********************************************')

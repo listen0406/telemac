@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT11BB
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT11BB
+!                   *****************
 !
      &(  A11 , A12 , A13 , A14 ,
      &   A21 , A22 , A23 , A24 ,
@@ -224,8 +224,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+          WRITE(LU,201) ICOORD
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -331,8 +330,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+          WRITE(LU,201) ICOORD
           CALL PLANTE(0)
           STOP
         ENDIF
@@ -340,18 +338,13 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF
-100     FORMAT(1X,'MT11BB (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' NON PREVUE')
+        WRITE(LU,101) IELMF
 101     FORMAT(1X,'MT11BB (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F : ',1I6,' NOT AVAILABLE')
         CALL PLANTE(0)
         STOP
       ENDIF
 !
-200       FORMAT(1X,'MT11BB (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &              1I6,' VERIFIER ICOORD')
 201       FORMAT(1X,'MT11BB (BIEF) : IMPOSSIBLE COMPONENT ',
      &              1I6,' CHECK ICOORD')
 !

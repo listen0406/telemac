@@ -1,8 +1,8 @@
-!                    ****************************
-                     SUBROUTINE SUSPENSION_BIJKER
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE SUSPENSION_BIJKER
+!                   ****************************
 !
-     &(TAUP,HN,NPOIN,CHARR,QSC,ZREF,ZERO,HMIN,CSTAEQ,XMVE)
+     &(TAUP,NPOIN,CHARR,QSC,ZREF,ZERO,CSTAEQ,XMVE)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -42,8 +42,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHARR          |-->| BEDLOAD
 !| CSTAEQ         |<->| EQUILIBRIUM CONCENTRATION
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
-!| HN             |-->| WATER DEPTH
 !| NPOIN          |-->| NUMBER OF POINTS
 !| QSC            |-->| BED LOAD TRANSPPORT RATE
 !| TAUP           |-->| SKIN FROCTION
@@ -59,11 +57,11 @@
 !
       ! 2/ GLOBAL VARIABLES
       ! -------------------
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: TAUP,QSC,HN
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TAUP,QSC
       TYPE (BIEF_OBJ),  INTENT(IN)    :: ZREF
       INTEGER,          INTENT(IN)    :: NPOIN
       LOGICAL,          INTENT(IN)    :: CHARR
-      DOUBLE PRECISION, INTENT(IN)    :: HMIN,ZERO,XMVE
+      DOUBLE PRECISION, INTENT(IN)    :: ZERO,XMVE
 !
       TYPE(BIEF_OBJ),   INTENT(INOUT)   ::  CSTAEQ
 !
@@ -74,10 +72,7 @@
 !
 !     MAXIMUM CONCENTRATION CORRESPONDING TO DENSE PACKING
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA CMAX/0.6D0/
       DOUBLE PRECISION, PARAMETER :: CMAX = 0.6D0
-!##< JR @ RWTH
 !
 !======================================================================!
 !======================================================================!

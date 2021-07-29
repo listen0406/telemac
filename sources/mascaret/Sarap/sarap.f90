@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -70,7 +70,7 @@ subroutine SARAP ( &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 ! FONCTION :                                                          .
 ! .          CALCUL EN REGIME PERMANENT A L'AIDE DU CODE SARA         .
@@ -135,10 +135,10 @@ subroutine SARAP ( &
    real(DOUBLE) ,dimension (:,:)    , intent(in   ) :: F1
    ! Debits d apports
    type(APPORT_T), dimension(:)     , intent(in   ) :: Apport
-   real(DOUBLE)	, dimension(:)     , intent(inout) :: Qdeverse
+   real(DOUBLE) , dimension(:)     , intent(inout) :: Qdeverse
    real(DOUBLE)     , dimension(:) , intent(inout):: QInjec
    ! Pertes de charge singulieres
-   real(DOUBLE), dimension(:)       , intent(in   ) :: PCSing
+   real(DOUBLE), dimension(:)       , intent(inout) :: PCSing
    ! Table du connectivite du reseau
    type(CONNECT_T)                  , intent(in   ) :: Connect
    ! Algorithme de resolution
@@ -162,7 +162,6 @@ subroutine SARAP ( &
    !.. Local Scalars ..
    real(DOUBLE) :: VMOY
    real(DOUBLE) :: DEB
-   integer      :: iinj      ! Compteur sur les debits d'apport
    integer      :: isec      ! Compteur sur les sections
    integer      :: num_bief  ! Numero du bief
    real(DOUBLE) :: absc_rel  ! abscisse relative d'une section
@@ -270,6 +269,7 @@ subroutine SARAP ( &
           CF2(isec)   , &
           ModeleLit    , &
           LoiFrottement, &
+          Profil(IDT(isec))%Nom, &
           Erreur        &
           )
 

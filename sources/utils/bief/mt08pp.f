@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT08PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT08PP
+!                   *****************
 !
      &( T,XM,XMUL,SF,F,SURFAC,IKLE,NELEM,NELMAX)
 !
@@ -89,9 +89,7 @@
       XSU360 = XMUL/360.D0
 !
       IF(SF%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM
-1000    FORMAT(1X,'MT08PP (BIEF) : TYPE DE F NON PREVU : ',I6)
+        WRITE(LU,1001) SF%ELM
 1001    FORMAT(1X,'MT08PP (BIEF) : TYPE OF F NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP

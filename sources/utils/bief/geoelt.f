@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE GEOELT
-!                    *****************
+!                   *****************
+                    SUBROUTINE GEOELT
+!                   *****************
 !
      &(SURDET,SURFAC,XEL,YEL,NELEM,NELMAX,IELM)
 !
@@ -55,11 +55,11 @@
 !
       DOUBLE PRECISION XSOM(4,2)
 !
-      DOUBLE PRECISION T12,T13,T22,T23,DET,Z(1)
+      DOUBLE PRECISION T12,T13,T22,T23,DET
 !
 !-----------------------------------------------------------------------
 !
-      CALL SURVOL(SURFAC, XEL,YEL,Z,NELEM,NELMAX,IELM)
+      CALL SURVOL(SURFAC, XEL,YEL,NELEM,NELMAX,IELM)
 !
       IF(IELM.EQ.11) THEN
 !
@@ -80,9 +80,7 @@
         DET = T12*T23 - T22*T13
 !
         IF(DET.LT.1.D-20) THEN
-          IF(LNG.EQ.1) WRITE(LU,98) IELEM
-          IF(LNG.EQ.2) WRITE(LU,99) IELEM
-98        FORMAT(1X,'GEOELT: ELEMENT ',1I6,' : DETERMINANT NEGATIF')
+          WRITE(LU,99) IELEM
 99        FORMAT(1X,'GEOELT: ELEMENT ',1I6,' : NEGATIVE DETERMINANT')
           CALL PLANTE(1)
           STOP
@@ -94,9 +92,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) IELM
-        IF(LNG.EQ.2) WRITE(LU,11) IELM
-10      FORMAT(1X,'GEOELT: TYPE D''ELEMENT INCONNU :',1I6)
+        WRITE(LU,11) IELM
 11      FORMAT(1X,'GEOELT: UNKNOWN TYPE OF ELEMENT :',1I6)
         CALL PLANTE(1)
         STOP

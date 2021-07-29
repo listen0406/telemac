@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ERRMIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE ERRMIN
+!                   *****************
 !
      &(X, A,B , MESH, D,AD,G,R, CFG,INFOGR,AUX)
 !
@@ -125,7 +125,7 @@
 !
       CALL MATRBL( 'X=AY    ',R,A,X,  C,MESH)
 !
-      CALL OS( 'X=X-Y   ' , R , B , B , C )
+      CALL OS('X=X-Y   ', X=R, Y=B)
       RMRM   = P_DOTS(R,R,MESH)
       GMGM   = RMRM
 !
@@ -179,7 +179,7 @@
 !
 ! COMPUTES X1 = X0 - RO  * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -191,7 +191,7 @@
 ! COMPUTES THE RESIDUAL : R(M) = R(M-1) - RO(M-1) A D(M-1)
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=X+CY  ' , R , AD , AD , -RO )
+      CALL OS('X=X+CY  ', X=R, Y=AD, C=-RO)
 !
 !  SOME VALUES WILL CHANGE IN CASE OF PRECONDITIONING
 !
@@ -234,10 +234,10 @@
 !
       BETA = GMGM/GM1GM1
 !
-      CALL OS( 'X=CX    ' , D , D , D , BETA )
+      CALL OS('X=CX    ', X=D, C=BETA)
 !
 !                               AD IS HERE TAG
-      CALL OS( 'X=X+Y   ' , D , AD , AD , C   )
+      CALL OS('X=X+Y   ', X=D, Y=AD)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES A D :
@@ -254,7 +254,7 @@
 !
 ! COMPUTES X(M) = X(M-1) - RO * D
 !
-      CALL OS( 'X=X+CY  ' , X , D , D , -RO )
+      CALL OS('X=X+CY  ', X=X, Y=D, C=-RO)
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
 !
@@ -263,11 +263,9 @@
 !     IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,103) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,104) M,TESTL
+          WRITE(LU,104) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,203) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,204) M,TESTL
+          WRITE(LU,204) M,TESTL
         ENDIF
 !     ENDIF
       GO TO 1000
@@ -279,11 +277,9 @@
       IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,101) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,102) M,TESTL
+          WRITE(LU,102) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,201) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,202) M,TESTL
+          WRITE(LU,202) M,TESTL
         ENDIF
       ENDIF
 !
@@ -293,20 +289,12 @@
 !
 !   FORMATS
 !
-101   FORMAT(1X,'ERRMIN (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION RELATIVE:',G16.7)
 102   FORMAT(1X,'ERRMIN (BIEF) : ',
      &                     1I8,' ITERATIONS, RELATIVE PRECISION:',G16.7)
-201   FORMAT(1X,'ERRMIN (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION ABSOLUE :',G16.7)
 202   FORMAT(1X,'ERRMIN (BIEF) : ',
      &                     1I8,' ITERATIONS, ABSOLUTE PRECISION:',G16.7)
-103   FORMAT(1X,'ERRMIN (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION RELATIVE:',G16.7)
 104   FORMAT(1X,'ERRMIN (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' RELATIVE PRECISION:',G16.7)
-203   FORMAT(1X,'ERRMIN (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION ABSOLUE :',G16.7)
 204   FORMAT(1X,'ERRMIN (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' ABSOLUTE PRECISON:',G16.7)
 !

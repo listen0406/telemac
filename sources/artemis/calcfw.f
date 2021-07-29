@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE CALCFW
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALCFW
+!                   *****************
 !
-     &(I,H,C,CG,K,HMU,
+     &(I,H,K,HMU,
      & NPOIN,OMEGA,GRAV,
      & VISCO,DIAM90,DIAM50,MVSED,MVEAU,
-     & FORMFR,REGIDO,RICOEF,
+     & REGIDO,RICOEF,
      & ENTREG,ENTRUG,FFW)
 !
 !***********************************************************************
@@ -39,8 +39,6 @@
 !
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| PHASE VELOCITY
-!| CG             |-->| GROUP VELOCITY
 !| DIAM50         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 50% OF THE
 !|                |   | TOTAL WEIGTH OF SEDIMENT
 !| DIAM90         |-->| MAXIMUM GRAIN DIAMETER WHICH DEFINES 90% OF THE
@@ -50,7 +48,6 @@
 !| ENTRUG         |-->| LOGICAL USED TO RESTRICT THE TOTAL ROUGHNESS TO
 !|                |   | THE SKIN ROUGHNESS (FOR FRICTION CALCULATION)
 !| FFW            |<--| FRICTION FACTOR
-!| FORMFR         |-->| FRICTION LAW
 !| GRAV           |-->| GRAVITY
 !| H              |-->| WATER HEIGHT
 !| HMU            |-->| WAVE HEIGHT
@@ -71,30 +68,40 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER NPOIN,I
-      INTEGER REGIME, REGIDO
-      INTEGER FORMFR
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C(NPOIN),CG(NPOIN)
-      DOUBLE PRECISION K(NPOIN)
-      DOUBLE PRECISION HMU(NPOIN)
+      INTEGER, INTENT(IN) :: NPOIN
+      INTEGER, INTENT(IN) :: I
+      DOUBLE PRECISION, INTENT(IN) :: H(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: K(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: HMU(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: GRAV
+      DOUBLE PRECISION, INTENT(IN) :: OMEGA
+      DOUBLE PRECISION, INTENT(IN) :: VISCO
+      DOUBLE PRECISION, INTENT(IN) :: DIAM90
+      DOUBLE PRECISION, INTENT(IN) :: DIAM50
+      DOUBLE PRECISION, INTENT(IN) :: MVSED
+      DOUBLE PRECISION, INTENT(IN) :: MVEAU
+      DOUBLE PRECISION, INTENT(IN) :: RICOEF
+      INTEGER, INTENT(IN) :: REGIDO
+      LOGICAL, INTENT(IN) :: ENTREG
+      LOGICAL, INTENT(IN) :: ENTRUG
+      DOUBLE PRECISION, INTENT(INOUT) :: FFW
 !
-      DOUBLE PRECISION H(NPOIN)
-      DOUBLE PRECISION GRAV,OMEGA
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION VISCO, DIAM90, DIAM50
-      DOUBLE PRECISION MVSED, MVEAU, RICOEF
-      DOUBLE PRECISION KSRUGO, AEX, UEX, FFW
+      INTEGER REGIME
+!
+      DOUBLE PRECISION KSRUGO, AEX, UEX
       DOUBLE PRECISION RAP1, RAP2
       DOUBLE PRECISION LL1
       DOUBLE PRECISION RMAX1, RMIN1, RMAX2, RMIN2
       DOUBLE PRECISION SP, PSI, KS1, RH, RS, KS2
       DOUBLE PRECISION DIAMAD, TETACR, TAUCR
 !
-      LOGICAL ENTREG,ENTRUG
 !
 !
-      INTRINSIC ABS,EXP
+      INTRINSIC EXP
 !
 !
 !  COMPUTES FW OVER THE WHOLE DOMAIN
@@ -152,8 +159,7 @@
           LL1 = 0.0322D0*RAP1+3.33D0
           IF (RAP2 .GE. LL1) THEN
             REGIME = 1
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST LAMINAIRE'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS LAMINAR'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS LAMINAR'
           ENDIF
         ENDIF
 !
@@ -161,8 +167,7 @@
           LL1 = 0.009792D0*RAP1+208.33D0
           IF (RAP2 .GE. LL1) THEN
             REGIME = 2
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT LISSE'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS SMOOTH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS SMOOTH TURBULENT'
           ENDIF
         ENDIF
 !
@@ -170,8 +175,7 @@
           LL1 = 0.026D0*RAP1-12.D0
           IF (RAP2 .LE. LL1) THEN
             REGIME = 3
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT RUGUEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
           ENDIF
         ENDIF
 !
@@ -179,15 +183,13 @@
           LL1 = 0.00099D0*RAP1+30.30D0
           IF (RAP2 .LE. LL1) THEN
             REGIME = 3
-!             WRITE(*,*) 'LE REGIME HYDRAULIQUE EST TURBULENT RUGUEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!           WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
           ENDIF
         ENDIF
 !
         IF (REGIME .EQ. 0) THEN
           REGIME = 3
-!           WRITE(*,*) 'LE REGIME EST TURBULENT RUGEUX'
-!             WRITE(*,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
+!         WRITE(LU,*) 'THE HYDRAULIC REGIME IS ROUGH TURBULENT'
         ENDIF
 !
       ENDIF

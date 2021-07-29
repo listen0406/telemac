@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE QMOUT1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QMOUT1
+!                   *****************
 !
-     &( TSTOT , TSDER , F     , XK    , ENRJ  , FREQ  , FMOY  , XKMOY ,
-     &  PROINF, CMOUT1, CMOUT2, NF  , NPLAN , NPOIN2, TAUX1   , BETA  )
+     &( TSTOT , TSDER , F     , XK    , ENRJ  , FMOY  , XKMOY ,
+     &  NF  , NDIRE , NPOIN2, TAUX1   )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   23/06/2011
@@ -42,15 +42,11 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE
-!| CMOUT1         |-->| WHITE CAPPING DISSIPATION COEFFICIENT
-!| CMOUT2         |-->| WHITE CAPPING WEIGHTING COEFFICIENT
 !| ENRJ           |-->| SPECTRUM VARIANCE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FMOY           |-->| MEAN SPECTRAL FRQUENCY FMOY
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| TAUX1          |<--| WORK TABLE
@@ -60,23 +56,25 @@
 !| XKMOY          |-->| AVERAGE WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
+     &                                 PROINF, FREQ, BETAWC
+
+! Variables in TOMAWAC MODULE
+! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
+! CMOUT2         WHITE CAPPING WEIGHTING COEFFICIENT
 !
       USE INTERFACE_TOMAWAC, EX_QMOUT1 => QMOUT1
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CMOUT1,CMOUT2
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: XKMOY(NPOIN2),ENRJ(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),BETA(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),FMOY(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      LOGICAL, INTENT(IN)             :: PROINF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,17 +102,15 @@
 !
           DO IP=1,NPOIN2
             AUX = (FREQ(JF)/FMOY(IP))**2
-            BETA(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            BETAWC(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            DO JP=1,NDIRE
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETAWC(IP)*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETAWC(IP)
+            ENDDO
           ENDDO
 !
 !         TAKES THE SOURCE TERM INTO ACCOUNT
 !
-          DO JP=1,NPLAN
-            DO IP=1,NPOIN2
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
-            ENDDO
-          ENDDO
 !
         ENDDO
 !
@@ -136,18 +132,14 @@
 !
           DO IP=1,NPOIN2
             AUX = XK(IP,JF) / XKMOY(IP)
-            BETA(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
-          ENDDO
-!
-!         TAKES THE SOURCE TERM INTO ACCOUNT
-!
-          DO JP=1,NPLAN
-            DO IP=1,NPOIN2
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
+            BETAWC(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            DO JP=1,NDIRE
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETAWC(IP)*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETAWC(IP)
             ENDDO
           ENDDO
         ENDDO
+
 !
       ENDIF
 !

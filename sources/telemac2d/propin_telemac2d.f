@@ -1,10 +1,10 @@
-!                    ***************************
-                     SUBROUTINE PROPIN_TELEMAC2D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE PROPIN_TELEMAC2D
+!                   ***************************
 !
      &(LIMPRO,LIMDIM,MASK,LIUBOR,LIVBOR,LIHBOR,NBOR,NPTFR,
      & KENT,KENTU,KSORT,KADH,KLOG,KNEU,KDIR,KDDL,
-     & CLH,CLU,CLV,IELMU,U,V,GRAV,H,LT,NPOIN,NELBOR,NELMAX,MSK,MASKEL,
+     & CLH,CLU,CLV,IELMU,U,V,GRAV,H,NPOIN,NELBOR,MSK,MASKEL,
      & NFRLIQ,THOMFR,NUMLIQ,FRTYPE,XNEBOR,YNEBOR,IKLBOR,ENTET,
      & NELEBX,NELEB)
 !
@@ -76,7 +76,6 @@
 !|                |   | PER SEGMENT :    .4:H  .5:U  .6:V
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON U
 !| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON V
-!| LT             |-->| CURRENT TIME STEP
 !| MASK           |<--| BLOCK OF MASKS FOR SEGMENTS :
 !|                |   | MASK(NPTFR,1) : 1. IF KDIR ON U 0. SINON
 !|                |   | MASK(NPTFR,2) : 1. IF KDIR ON V 0. SINON
@@ -97,7 +96,6 @@
 !|                |   | ELEMENT.
 !| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
 !| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -113,7 +111,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN,NELMAX,NPTFR,KENTU,LT,NFRLIQ
+      INTEGER, INTENT(IN) :: NPOIN,NPTFR,KENTU,NFRLIQ
       INTEGER, INTENT(IN) :: KENT,KSORT,KADH,KLOG,KNEU,KDIR,KDDL
       INTEGER, INTENT(IN) :: LIMDIM,IELMU,NELEBX,NELEB
       INTEGER, INTENT(IN) :: NELBOR(NELEBX),LIVBOR(NPTFR),LIHBOR(NPTFR)
@@ -125,7 +123,7 @@
       LOGICAL, INTENT(IN) :: MSK,THOMFR,ENTET
       DOUBLE PRECISION, INTENT(IN)   :: XNEBOR(NPTFR),YNEBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)   :: U(NPOIN),V(NPOIN),H(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)   :: GRAV,MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)   :: GRAV,MASKEL(*)
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: MASK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -210,29 +208,15 @@
       ENDDO
 !
       IF(ALERTE1.AND.ENTET) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'PROBLEME MAL POSE, VITESSE LIBRE ENTRANTE'
-          WRITE(LU,*) 'PAR EXEMPLE AU POINT DE BORD NUMERO ',IGUILT1
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ILL-POSED PROBLEM, ENTERING FREE VELOCITY'
-          WRITE(LU,*) 'FOR EXAMPLE AT BOUNDARY POINT NUMBER ',IGUILT1
-        ENDIF
+        WRITE(LU,*) 'ILL-POSED PROBLEM, ENTERING FREE VELOCITY'
+        WRITE(LU,*) 'FOR EXAMPLE AT BOUNDARY POINT NUMBER ',IGUILT1
       ENDIF
 !
       IF(ALERTE2.AND.ENTET) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'PROBLEME MAL POSE, HAUTEUR LIBRE'
-          WRITE(LU,*) 'SUR FRONTIERE AVEC VITESSE ENTRANTE'
-          WRITE(LU,*) 'ET ECOULEMENT TORRENTIEL'
-          WRITE(LU,*) 'PAR EXEMPLE AU POINT DE BORD NUMERO ',IGUILT2
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ILL-POSED PROBLEM, FREE DEPTH'
-          WRITE(LU,*) 'ON BOUNDARY WITH ENTERING VELOCITY'
-          WRITE(LU,*) 'AND SUPERCRITICAL FLOW'
-          WRITE(LU,*) 'FOR EXAMPLE AT BOUNDARY POINT NUMBER ',IGUILT2
-        ENDIF
+        WRITE(LU,*) 'ILL-POSED PROBLEM, FREE DEPTH'
+        WRITE(LU,*) 'ON BOUNDARY WITH ENTERING VELOCITY'
+        WRITE(LU,*) 'AND SUPERCRITICAL FLOW'
+        WRITE(LU,*) 'FOR EXAMPLE AT BOUNDARY POINT NUMBER ',IGUILT2
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -251,8 +235,7 @@
         ELSEIF(CLH(K).EQ.KLOG ) THEN
           LIMPRO(K,1) = KNEU
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,10) K
-          IF(LNG.EQ.2) WRITE(LU,11) K
+          WRITE(LU,11) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -263,8 +246,7 @@
         ELSEIF(CLU(K).EQ.KLOG) THEN
           LIMPRO(K,2) = KNEU
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,20) K
-          IF(LNG.EQ.2) WRITE(LU,21) K
+          WRITE(LU,21) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -275,8 +257,7 @@
         ELSEIF(CLV(K).EQ.KLOG) THEN
           LIMPRO(K,3) = KNEU
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,30) K
-          IF(LNG.EQ.2) WRITE(LU,31) K
+          WRITE(LU,31) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -305,8 +286,7 @@
         ELSEIF(CLH(KP1).EQ.KSORT) THEN
           MASK%ADR(HDDL)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,10) K
-          IF(LNG.EQ.2) WRITE(LU,11) K
+          WRITE(LU,11) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -318,8 +298,7 @@
         ELSEIF(CLH(KP1).EQ.KENT) THEN
           MASK%ADR(HDDL)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,10) K
-          IF(LNG.EQ.2) WRITE(LU,11) K
+          WRITE(LU,11) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -339,8 +318,7 @@
         ELSEIF(CLU(KP1).EQ.KSORT) THEN
           MASK%ADR(UDDL)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,20) K
-          IF(LNG.EQ.2) WRITE(LU,21) K
+          WRITE(LU,21) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -358,8 +336,7 @@
         ELSEIF(CLU(KP1).EQ.KADH) THEN
           MASK%ADR(UNEU)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,20) K
-          IF(LNG.EQ.2) WRITE(LU,21) K
+          WRITE(LU,21) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -379,8 +356,7 @@
         ELSEIF(CLV(KP1).EQ.KSORT) THEN
           MASK%ADR(VDDL)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,30) K
-          IF(LNG.EQ.2) WRITE(LU,31) K
+          WRITE(LU,31) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -398,8 +374,7 @@
         ELSEIF(CLV(KP1).EQ.KADH) THEN
           MASK%ADR(VDDL)%P%R(ISEG)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,30) K
-          IF(LNG.EQ.2) WRITE(LU,31) K
+          WRITE(LU,31) K
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -485,11 +460,8 @@
 !
 !-----------------------------------------------------------------------
 !
-10    FORMAT(1X,'PROPIN : POINT DE BORD',1I5,' CAS NON PREVU SUR H')
 11    FORMAT(1X,'PROPIN: BOUNDARY POINT',1I5,' UNKNOWN PARAMETER FOR H')
-20    FORMAT(1X,'PROPIN : POINT DE BORD',1I5,' CAS NON PREVU SUR U')
 21    FORMAT(1X,'PROPIN: BOUNDARY POINT',1I5,' UNKNOWN PARAMETER FOR U')
-30    FORMAT(1X,'PROPIN : POINT DE BORD',1I5,' CAS NON PREVU SUR V')
 31    FORMAT(1X,'PROPIN: BOUNDARY POINT',1I5,' UNKNOWN PARAMETER FOR V')
 !
 !-----------------------------------------------------------------------

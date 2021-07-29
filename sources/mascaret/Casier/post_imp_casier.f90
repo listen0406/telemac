@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -29,7 +29,7 @@ subroutine POST_IMP_CASIER( &
 ! PROGICIEL : MASCARET
 !
 !
-! VERSION : 8.1.3                  EDF-CEREMA
+! VERSION : V8P2R0                  EDF-CEREMA
 !
 !  FONCTION :   IMPRESSION DES VALEURS DES VARIABLES CASIER ET LIAISON
 !  --------     SUR LISTING
@@ -63,10 +63,10 @@ subroutine POST_IMP_CASIER( &
 
 !.. Variables locales
    !character(132) :: arbredappel_old
-   integer :: ull, ulc, retour
+   integer :: ull, ulc
    integer :: icasier, nb_casier, iliaison, nb_liaison
 
-!============================ Instructions ============================== 
+!============================ Instructions ==============================
 
    ! INITIALISATION
    ! --------------
@@ -76,7 +76,7 @@ subroutine POST_IMP_CASIER( &
    ulc = FichierListingCasier%Unite
    ull = FichierListingLiaison%Unite
 
-   ! ECRITURE DES DONNEES INITIALES CASIER 
+   ! ECRITURE DES DONNEES INITIALES CASIER
    ! =====================================
    if( PhaseSimulation == PHASE_INITIALISATION ) then
       write(ulc,'(A)') "/* caracteristiques des casiers : resultats */"
@@ -99,7 +99,7 @@ subroutine POST_IMP_CASIER( &
    write (ulc,"('******** TEMPS ******** = ',f12.1,' s')") TEMPS
    write(ulc,*)
    do icasier = 1 , nb_casier
-      write(ulc,"('""CAS',i3,'""',';',f8.5,';',f12.2,';',f12.2)") &
+      write(ulc,"('""CAS',i3,'""',';',f9.5,';',f12.2,';',f12.2)") &
          icasier, Casier(icasier)%Cote, Casier(icasier)%Surface , Casier(icasier)%Volume
       write(ulc,"(A,i3,f12.3)") "BILAN VOLUME CASIER", icasier , Casier(icasier)%Bilan
       write(ulc,"(A,i3,g15.9)") "ERREUR VOLUME CASIER", icasier, Casier(icasier)%BilanErreur

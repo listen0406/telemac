@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE P_MPI_TYPE_COMMIT
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE P_MPI_TYPE_COMMIT
+!                   ****************************
 !
      &(DATA_TYPE,IERR)
 !
@@ -34,17 +34,11 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER, INTENT(INOUT)  :: DATA_TYPE
-!      INTEGER, INTENT(IN)  :: DATA_TYPE
-!##< JR @ RWTH
       INTEGER, INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,8 +56,7 @@
       RETURN
 #else
       IERR = 0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_TYPE_COMMIT VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_COMMIT VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_COMMIT VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

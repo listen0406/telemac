@@ -1,10 +1,10 @@
-!                    ****************
-                     SUBROUTINE TVF_2
-!                    ****************
+!                   ****************
+                    SUBROUTINE TVF_2
+!                   ****************
 !
      &(F,FSTAR,FC,VOLU2D,UNSV2D,DT,FXBOR,FXBORPAR,FBOR,SMH,YASMH,FSCEXP,
      & NPOIN,NPTFR,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,HLIN,
-     & IOPT2,FLBORTRA,SURNIT,RAIN,PLUIE,TRAIN,PHI_I,OPTADV,TETAFCOR,
+     & IOPT2,FLBORTRA,SURNIT,RAIN,PLUIE,TRAIN,PHI_I,TETAFCOR,
      & MASS_BAL,MASSOU)
 !
 !***********************************************************************
@@ -51,7 +51,6 @@
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| OPTADV         |-->| OPTION OF THE ADVECTION SCHEME
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -75,7 +74,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,NPTFR,KDIR,KDDL
-      INTEGER, INTENT(IN)             :: OPTSOU,IOPT2,OPTADV
+      INTEGER, INTENT(IN)             :: OPTSOU,IOPT2
       INTEGER, INTENT(IN)             :: NBOR(NPTFR),LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,SURNIT,TRAIN,TETAFCOR
       DOUBLE PRECISION, INTENT(INOUT) :: FLBORTRA(NPTFR),MASSOU
@@ -84,7 +83,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN),HLIN(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: SMH(NPOIN),UNSV2D(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: VOLU2D(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*)
       DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(NPOIN),FSTAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: FBOR(NPTFR),FXBORPAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: PHI_I(NPOIN)
@@ -97,12 +96,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IOPT2.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TVF_2 : OPTION IOPT2 INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TVF_2: UNKNOWN IOPT2 OPTION'
-        ENDIF
+        WRITE(LU,*) 'TVF_2: UNKNOWN IOPT2 OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -131,7 +125,7 @@
           ENDDO
         ELSEIF(OPTSOU.EQ.2) THEN
           DO I=1,NPOIN
-           F(I)=F(I)+DT/HLIN(I)*UNSV2D(I)*SMH(I)
+            F(I)=F(I)+DT/HLIN(I)*UNSV2D(I)*SMH(I)
      &          *(FSCEXP(I)-TETAFCOR*FSTAR(I)-(1.D0-TETAFCOR)*FC(I))
           ENDDO
         ENDIF

@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -43,7 +43,7 @@ subroutine Intersect( &
 ! ******************************************************************
 ! PROGICIEL : MASCARET             S. MANDELKERN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 ! CALCUL DU BILAN ENTREE - SORTIE DANS UN CASIER
 !*******************************************************************
@@ -104,7 +104,6 @@ subroutine Intersect( &
    real(DOUBLE) :: delta_zref
    logical      :: debut_bief          ! indicateur de debut de bief
    integer      :: borne_prof          ! point de depart de la boucle
-   integer      :: nb_prof_m1, iprof1
    logical      :: v2p0_pas_assoc      ! flag
    integer      :: retour              ! code de retour d'erreur
    !character(132) :: !arbredappel_old ! arbre d'appel precedent

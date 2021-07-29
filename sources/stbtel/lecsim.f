@@ -51,7 +51,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(INOUT) :: X(*) , Y(*)
@@ -77,10 +77,7 @@
       ALLOCATE(Y1(NPOIN),STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,7000) ERR
-        IF(LNG.EQ.2) WRITE(LU,8000) ERR
-7000    FORMAT(1X,'LECSIM : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+        WRITE(LU,8000) ERR
 8000    FORMAT(1X,'LECSIM: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
       ENDIF
@@ -170,8 +167,7 @@
 ! NNO : NOMBRE DE NOEUDS PAR ELEMENT
         IF ( (NNO.EQ.4.AND.MESH.NE.2) .OR. (NNO.EQ.3.AND.MESH.NE.3) )
      &  THEN
-          IF (LNG.EQ.1) WRITE(LU,1000)
-          IF (LNG.EQ.2) WRITE(LU,4000)
+          WRITE(LU,4000)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -208,10 +204,10 @@
 !
       GOTO 80
 !
- 110  IF (LNG.EQ.1) WRITE(LU,1100)
-      IF (LNG.EQ.2) WRITE(LU,4100)
- 120  IF (LNG.EQ.1) WRITE(LU,1200)
-      IF (LNG.EQ.2) WRITE(LU,4200)
+ 110  CONTINUE
+      WRITE(LU,4100)
+ 120  CONTINUE
+      WRITE(LU,4200)
 !
  80   CONTINUE
 !
@@ -222,23 +218,13 @@
 !
 !=======================================================================
 !
-1000  FORMAT(//,'*********************************************',/,
-     &          'LECSIM : IL N''Y A PAS DE LIEN ENTRE LE NOMBRE ',/,
-     &          'DE POINTS PAR ELEMENT ET LE TYPE DES ELEMENTS ',/,
-     &          '**********************************************',//)
 4000  FORMAT(//,'*********************************************',/,
      &          'LECSIM : THERE IS NO LINK BETWEEN THE NUMBER  ',/,
      &          'OF POINTS BY ELEMENT AND THE TYPE OF ELEMENTS ',/,
      &          '**********************************************',//)
-1100  FORMAT(//,'**********************************************',/,
-     &          'LECSIM : ERREUR A LA LECTURE DU FICHIER SIMAIL',/,
-     &          '**********************************************',//)
 4100  FORMAT(//,'**********************************************',/,
      &          'LECSIM : ERROR IN READING FILE SIMAIL         ',/,
      &          '**********************************************',//)
-1200  FORMAT(//,'*****************************************',/,
-     &          'LECSIM : FIN PREMATUREE DU FICHIER SIMAIL',/,
-     &          '*****************************************',//)
 4200  FORMAT(//,'*************************************************',/,
      &          'LECSIM : ATTEMPT TO READ AFTER END OF FILE SIMAIL ',/,
      &          '*************************************************',//)

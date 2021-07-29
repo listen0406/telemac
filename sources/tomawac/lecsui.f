@@ -1,10 +1,8 @@
-!                    *****************
-                     SUBROUTINE LECSUI
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECSUI
+!                   *****************
 !
-     &(F,NPLAN,NF,NPOIN2,AT,UC,VC,UC1,VC1,UC2,VC2,
-     & UV,VV,UV1,VV1,UV2,VV2,VENT,TV1,TV2,COURAN,NPRE,FFORMAT,DEPTH,
-     & TC1,TC2,ZM1,ZM2,DZHDT,TM1,TM2,MAREE,TRA01)
+     &(F,NDIRE,NF,NPOIN2,VENT, COURAN,NPRE,FFORMAT,MAREE,TRA01)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -50,56 +48,32 @@
 !+       Modification to comply with the hermes module
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| DEPTH          |<--| WATER DEPTH
-!| DZHDT          |<--| WATER DEPTH DERIVATIVE WITH RESPECT TO T
 !| F              |<--| DIRECTIONAL SPECTRUM
 !| MAREE          |-->| LOGICAL INDICATING CONSIDERATION OF TIDE
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NPRE           |-->| LOIGCAL UNIT NUMBER OF PREVIOUS COMPUTATION FILE
-!| TC1            |<--| TIME T1 OF CURRENT IN PREVIOUS COMPUTATION FILE
-!| TC2            |<--| TIME T2 OF CURRENT IN PREVIOUS COMPUTATION FILE
-!| TM1            |<--| TIME T1 OF TIDE IN PREVIOUS COMPUTATION FILE
-!| TM2            |<--| TIME T2 OF TIDE IN PREVIOUS COMPUTATION FILE
-!| TRA01          |<--| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NPLAN
-!| TV1            |<--| TIME T1 OF WIND IN PREVIOUS COMPUTATION FILE
-!| TV2            |<--| TIME T2 OF WIND IN PREVIOUS COMPUTATION FILE
-!| UC, VC         |<--| CURRENT VELOCITY COMPONENTS
-!| UC1, VC1       |<--| CURRENT VELOCITY COMPONENTS AT TC1
-!| UC2, VC2       |<--| CURRENT VELOCITY COMPONENTS AT TC2
-!| UV,VV          |<--| WIND VELOCITY COMPONENTS
-!| UV1, VV1       |<--| WIND VELOCITY COMPONENTS AT TV1
-!| UV2, VV2       |<--| WIND VELOCITY COMPONENTS AT TV2
+!| TRA01          |<--| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
 !| VENT           |-->| LOGICAL INDICATING IF THERE IS A WIND
-!| ZM1            |<--| WATER DEPTH AT TM1
-!| ZM2            |<--| WATER DEPTH AT TM2
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY : NAMVEB, NAMVEF,
+     & AT, TV1, TV2, TC1, TC2, TM1, TM2, ZM1 ,ZM2, DEPTH, DZHDT,
+     & UC, VC, UV, VV,  UV1, VV1, UV2, VV2, UC1, VC1, UC2, VC2
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPRE,NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF),AT
-      DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2,TC1,TC2,TM1,TM2
-      DOUBLE PRECISION, INTENT(INOUT) :: UC(NPOIN2),VC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UV(NPOIN2),VV(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UV1(NPOIN2),VV1(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UV2(NPOIN2),VV2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC1(NPOIN2),VC1(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC2(NPOIN2),VC2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZM1(NPOIN2),ZM2(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZHDT(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2*NPLAN)
+      INTEGER, INTENT(IN)             :: NPRE,NF,NDIRE,NPOIN2
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2*NDIRE)
       LOGICAL, INTENT(IN)             :: COURAN,VENT,MAREE
       CHARACTER(LEN=8), INTENT(IN)    :: FFORMAT
 !
@@ -107,46 +81,29 @@
 !
       INTEGER I,ISTAT,NPOIN,NVAR,NPL
       INTEGER NELEM, NPTFR, NPTIR2, NDP, TYP_ELEM
-      INTEGER NTIMESTEP
+      INTEGER NTIMESTEP, X_ORIG, Y_ORIG
       CHARACTER(LEN=80) CAR
 !
       INTEGER NVA3
       CHARACTER(LEN=16),ALLOCATABLE :: VAR_NAME(:),VAR_UNIT(:)
-!, VAR_UNIT(:)
-!      INTEGER, PARAMETER :: NFMAX = 200
-!      CHARACTER(LEN=32) TEXTE(NFMAX+2)
-!
-      DOUBLE PRECISION Z(1)
 !
 !***********************************************************************
 !
       CALL READ_MESH_INFO(FFORMAT,NPRE,CAR,NVAR,NPOIN,TYP_ELEM,
-     &                    NELEM,NPTFR,NPTIR2,NDP,NPL)
+     &                    NELEM,NPTFR,NPTIR2,NDP,NPL,X_ORIG,Y_ORIG)
 !
-      IF(NPL.NE.NPLAN) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSUI : MAUVAIS NOMBRE DE PLANS DANS LE FICHIER'
-          WRITE(LU,*) '         DU CALCUL PRECEDENT : ',NPL,' TROUVE'
-          WRITE(LU,*) '                               ',NPLAN,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSUI: BAD NUMBER OF PLANES IN THE PREVIOUS'
-          WRITE(LU,*) '        COMPUTATION FILE : ',NPL,' FOUND'
-          WRITE(LU,*) '                           ',NPLAN,' EXPECTED'
-        ENDIF
+      IF(NPL.NE.NDIRE) THEN
+        WRITE(LU,*) 'LECSUI: BAD NUMBER OF PLANES IN THE PREVIOUS'
+        WRITE(LU,*) '        COMPUTATION FILE : ',NPL,' FOUND'
+        WRITE(LU,*) '                           ',NDIRE,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-      IF(NPOIN.NE.NPLAN*NPOIN2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'LECSUI : MAUVAIS NOMBRE DE POINTS DANS LE FICHIER'
-          WRITE(LU,*)'         DU CALCUL PRECEDENT : ',NPOIN,' TROUVE'
-          WRITE(LU,*)'                               ',NPOIN2,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'LECSUI: BAD NUMBER OF POINTS IN THE PREVIOUS'
-          WRITE(LU,*)'        COMPUTATION FILE : ',NPOIN,' FOUND'
-          WRITE(LU,*)'                           ',NPOIN2,' EXPECTED'
-        ENDIF
+      IF(NPOIN.NE.NDIRE*NPOIN2) THEN
+        WRITE(LU,*)'LECSUI: BAD NUMBER OF POINTS IN THE PREVIOUS'
+        WRITE(LU,*)'        COMPUTATION FILE : ',NPOIN,' FOUND'
+        WRITE(LU,*)'                           ',NPOIN2,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -158,17 +115,10 @@
       ENDIF
 !
       IF(I.NE.NF) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSUI : MAUVAIS NOMBRE DE FREQUENCES'
-          WRITE(LU,*) '         DANS LE FICHIER'
-          WRITE(LU,*) '         DU CALCUL PRECEDENT : ',I,' TROUVE'
-          WRITE(LU,*) '                               ',NF,' ATTENDU'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSUI : BAD NUMBER OF FREQUENCIES'
-          WRITE(LU,*) '         IN THE PREVIOUS'
-          WRITE(LU,*) '         COMPUTATION FILE : ',I,' FOUND'
-          WRITE(LU,*) '                            ',NF,' EXPECTED'
-        ENDIF
+        WRITE(LU,*) 'LECSUI : BAD NUMBER OF FREQUENCIES'
+        WRITE(LU,*) '         IN THE PREVIOUS'
+        WRITE(LU,*) '         COMPUTATION FILE : ',I,' FOUND'
+        WRITE(LU,*) '                            ',NF,' EXPECTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -176,15 +126,9 @@
 !     PRINTS TITLE
 !
       WRITE(LU,*) ' '
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '**** SUITE DE CALCUL ****'
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'TITRE DU CALCUL PRECEDENT : ',CAR
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '**** FOLLOWING COMPUTATION ****'
-        WRITE(LU,*) ' '
-        WRITE(LU,*) 'TITLE OF THE PREVIOUS COMPUTATION :',CAR
-      ENDIF
+      WRITE(LU,*) '**** FOLLOWING COMPUTATION ****'
+      WRITE(LU,*) ' '
+      WRITE(LU,*) 'TITLE OF THE PREVIOUS COMPUTATION :',CAR
 !
 !     READS TIME
 !
@@ -193,11 +137,7 @@
       CALL GET_DATA_TIME(FFORMAT,NPRE,NTIMESTEP-1,AT,ISTAT)
       CALL CHECK_CALL(ISTAT,'LECSUI:GET_DATA_TIME')
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '- REPRISE DE CALCUL AU TEMPS  ',AT
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '- COMPUTATIONAL RESUMPTION AT TIME ',AT
-      ENDIF
+      WRITE(LU,*) '- COMPUTATIONAL RESUMPTION AT TIME ',AT
 !
 !
 ! Get the number of variables
@@ -226,16 +166,16 @@
 !        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(I),F(1,1,I),NPOIN2,
         CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
-        CALL OV('X=Y     ',DEPTH,TRA01(       1:  NPOIN2),Z,0.D0,NPOIN2)
-        
+        CALL OV('X=Y     ', X=DEPTH, Y=TRA01(1:NPOIN2), DIM1=NPOIN2)
+
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TM1=AT
         TM2=AT
-        CALL OV( 'X=Y     ' , ZM1 , DEPTH , Z , 0.D0   , NPOIN2)
-        CALL OV( 'X=Y     ' , ZM2 , DEPTH , Z , 0.D0   , NPOIN2)
-        CALL OV( 'X=C     ' , DZHDT , DEPTH , Z , 0.D0 , NPOIN2)
+        CALL OV('X=Y     ', X=ZM1, Y=DEPTH, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=ZM2, Y=DEPTH, DIM1=NPOIN2)
+        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
       ELSE
-        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,1,
+        CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
         CALL CHECK_CALL(ISTAT,'LECSUI:FIND_VARIABLE')
       ENDIF
@@ -255,27 +195,33 @@
       ENDIF
 !
       IF(COURAN) THEN
-        CALL OV('X=Y     ',UC,TRA01(       1:  NPOIN2),Z,0.D0,NPOIN2)
-        CALL OV('X=Y     ',VC,TRA01(NPOIN2+1:2*NPOIN2),Z,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=UC, Y=TRA01(       1:  NPOIN2),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC, Y=TRA01(NPOIN2+1:2*NPOIN2),
+     &          DIM1=NPOIN2)
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TC1=AT
         TC2=AT
-        CALL OV( 'X=Y     ' , UC1 , UC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , UC2 , UC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VC1 , VC , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VC2 , VC , Z , 0.D0 , NPOIN2)
+        CALL OV('X=Y     ', X=UC1, Y=UC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=UC2, Y=UC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC1, Y=VC, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC2, Y=VC, DIM1=NPOIN2)
       ENDIF
 !
       IF(VENT) THEN
-        CALL OV('X=Y     ',UV,TRA01(2*NPOIN2+1:3*NPOIN2),Z,0.D0,NPOIN2)
-        CALL OV('X=Y     ',VV,TRA01(3*NPOIN2+1:4*NPOIN2),Z,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=UV, Y=TRA01(2*NPOIN2+1:3*NPOIN2),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VV, Y=TRA01(3*NPOIN2+1:4*NPOIN2),
+     &          DIM1=NPOIN2)
 !       SETS TRIPLETS U,V,TV1 AND 2 TO UV,VV,AT
         TV1=AT
         TV2=AT
-        CALL OV( 'X=Y     ' , UV1 , UV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , UV2 , UV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VV1 , VV , Z , 0.D0 , NPOIN2)
-        CALL OV( 'X=Y     ' , VV2 , VV , Z , 0.D0 , NPOIN2)
+        IF (NAMVEB.NE.' '.OR.NAMVEF.NE.' ') THEN
+          CALL OV('X=Y     ', X=UV1, Y=UV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=UV2, Y=UV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV1, Y=VV, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV2, Y=VV, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

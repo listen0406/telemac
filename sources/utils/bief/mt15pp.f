@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MT15PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT15PP
+!                   *****************
 !
-     &(T,XM,PPQ,XMUL,SF,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
+     &(T,XM,XMUL,F,ZPT,SURFAC,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
 ! BIEF   V7P0                                  03/06/2014
@@ -24,8 +24,6 @@
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
-!| PPQ            |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
 !| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
 !| XM             |<->| OFF-DIAGONAL TERMS
@@ -41,14 +39,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NELEM,NELMAX
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,6),PPQ(6,6)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,6)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(NELMAX,30)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL
       DOUBLE PRECISION, INTENT(IN) :: F(*),ZPT(*)
-!
-      TYPE(BIEF_OBJ), INTENT(IN) :: SF
 !
       DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELMAX)
 !

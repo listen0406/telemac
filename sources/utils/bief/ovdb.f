@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE OVDB
-!                    ***************
+!                   ***************
+                    SUBROUTINE OVDB
+!                   ***************
 !
      & ( OP , X , Y , Z , C , NBOR , NPTFR )
 !
@@ -137,9 +137,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) OP
-        IF (LNG.EQ.2) WRITE(LU,1001) OP
-1000    FORMAT(1X,'OVDB (BIEF) : OPERATION INCONNUE: ',A8)
+        WRITE(LU,1001) OP
 1001    FORMAT(1X,'OVDB (BIEF) : UNKNOWN OPERATION: ',A8)
         CALL PLANTE(1)
         STOP

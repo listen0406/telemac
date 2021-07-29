@@ -1,11 +1,11 @@
-!                    *****************************
-                     DOUBLE PRECISION FUNCTION SPD
-!                    *****************************
+!                   *****************************
+                    DOUBLE PRECISION FUNCTION SPD
+!                   *****************************
 !
      &(TETA)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES THE ENERGY DENSITY BASED ON GODA.
@@ -43,27 +43,28 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEGRAD now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TETA           |-->| ANGLE FOR CONSIDERED WAVE PROPAGATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_SPD => SPD
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_ARTEMIS, ONLY: EXPO
+      USE DECLARATIONS_ARTEMIS, ONLY: EXPO, DEGRAD
       IMPLICIT NONE
 !
-      DOUBLE PRECISION TETA,PI,DEGRAD
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      DOUBLE PRECISION, INTENT(IN) :: TETA
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
 !
       INTRINSIC COS
-!
-!-----------------------------------------------------------------------
-!
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-      DEGRAD = PI / 180.D0
-!      PARAMETER( PI = 3.1415926535897932384626433D0 ,
-!     &           DEGRAD = PI/180.D0 )
-!< SEB @ HRW!
 !
 !-----------------------------------------------------------------------
 !

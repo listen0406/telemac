@@ -4,22 +4,19 @@
 /--------------------------------------------------------------------
 /             FICHIER DES PARAMETRES DE TOMAWAC
 /--------------------------------------------------------------------
-/MODE TROISIEME GENERATION = YES
-/--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
 GEOMETRY FILE = 'geo_TW.slf'
 BOUNDARY CONDITIONS FILE = 'geo_TW.cli'
 /
 2D RESULTS FILE = 'r2d_turningwind.slf'
-PUNCTUAL RESULTS FILE = 'turningwind.spe'
+PUNCTUAL RESULTS FILE = 'spe_turningwind.slf'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
-TITLE = 'CAS TEST DE VENT DE 20 M/S TOURNANT BRUSQUEMENT DE 60 DEG '
+TITLE = 'CAS TEST DE VENT DE 20 M/S TOURNANT BRUSQUEMENT DE 60 DEG'
 PERIOD FOR GRAPHIC PRINTOUTS = 1
-VARIABLES FOR 2D GRAPHIC PRINTOUTS = HM0,DMOY,FM01,FPD,VX,VY
-/VARIABLES POUR LES SORTIES GRAPHIQUES 2D = VX,VY
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'HM0,DMOY,FM01,FPD,VX,VY,CD'
 PERIOD FOR LISTING PRINTOUTS = 2
 ABSCISSAE OF SPECTRUM PRINTOUT POINTS = 0.
 ORDINATES OF SPECTRUM PRINTOUT POINTS = 0.
@@ -28,8 +25,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS = 0.
 /--------------------------------------------------------------------
 TIME STEP = 900.
 NUMBER OF TIME STEP = 128
-/PAS DE TEMPS = 4.
-/NOMBRE DE PAS DE TEMPS = 28800
+/NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 3
 NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
 NUMBER OF DIRECTIONS = 12
 MINIMAL FREQUENCY = 0.04177248

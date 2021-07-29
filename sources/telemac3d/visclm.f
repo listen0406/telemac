@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE VISCLM
-!                    *****************
+!                   *****************
+                    SUBROUTINE VISCLM
+!                   *****************
 !
-     &(VISCVI,VISCTA,RI,U,V,DELTAR,X,Y,Z,HN,TRAV1,TRAV2,TRAV3,
-     & TRAV4,TRAV5,TRAV6,TRAV7,SVIDE,MESH3D,IELM3,GRAV,
-     & NPLAN,NPOIN3,NPOIN2,NTRAC,MSK,MASKEL,TA,MIXING,
-     & DAMPING,IND_T,DNUVIV,DNUTAV,KARMAN,PRANDTL,UETCAR,KFROT,
+     &(VISCVI,VISCTA,RI,U,V,DELTAR,Z,HN,TRAV1,TRAV2,TRAV3,
+     & TRAV4,TRAV5,TRAV7,MESH3D,IELM3,GRAV,
+     & NPLAN,NPOIN3,NPOIN2,NTRAC,MSK,MASKEL,MIXING,
+     & DAMPING,DNUVIV,DNUTAV,KARMAN,PRANDTL,KFROT,
      & RUGOF,ZF,LINLOG,IPBOT)
 !
 !***********************************************************************
@@ -66,7 +66,6 @@
 !| GRAV           |-->| GRAVITY ACCELERATION
 !| HN             |-->| WATER DEPTH
 !| IELM3          |-->| TYPE OF 3D DISCRETISATION
-!| IND_T          |-->| INDEX FOR TEMPERATURE
 !| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
 !| KARMAN         |-->| KARMAN CONSTANT
 !| KFROT          |-->| LAW OF BOTTOM FRICTION
@@ -84,22 +83,16 @@
 !| PRANDTL        |-->| PRANDTL NUMBER
 !| RI             |<->| RICHARDSON NUMBER
 !| RUGOF          |-->| FRICTION COEFFICIENT
-!| SVIDE          |<->| VOID STRUCTURE
-!| TA             |-->| ACTIVE TRACERS CONCENTRATION
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
 !| TRAV3          |<->| WORK ARRAY
 !| TRAV4          |<->| WORK ARRAY
 !| TRAV5          |<->| WORK ARRAY
-!| TRAV6          |<->| WORK ARRAY
 !| TRAV7          |<->| WORK ARRAY
 !| U              |-->| HORIZONTAL COMPONENT OF VELOCITY
-!| UETCAR         |-->| USTAR**2 FOR BOTTOM
 !| V              |-->| HORIZONTAL COMPONENT OF VELOCITY
 !| VISCTA         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR TRACERS
 !| VISCVI         |<->| DYNAMIC VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| X              |-->| MESH COORDINATES
-!| Y              |-->| MESH COORDINATES
 !| Z              |-->| MESH COORDINATES
 !| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -115,19 +108,18 @@
 !
       INTEGER, INTENT(IN)            :: NPOIN3, NPOIN2,NPLAN,KFROT
       INTEGER, INTENT(IN)            :: NTRAC,DAMPING,LINLOG
-      INTEGER, INTENT(IN)            :: IELM3, MIXING,IND_T
+      INTEGER, INTENT(IN)            :: IELM3, MIXING
       INTEGER, INTENT(IN)            :: IPBOT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: GRAV,DNUVIV,DNUTAV(NTRAC),KARMAN
       DOUBLE PRECISION, INTENT(IN)   :: PRANDTL
       LOGICAL, INTENT(IN)            :: MSK
       TYPE (BIEF_OBJ), INTENT(INOUT) :: VISCVI, VISCTA
-      TYPE (BIEF_OBJ), INTENT(IN)    :: TA,UETCAR,RUGOF,ZF
+      TYPE (BIEF_OBJ), INTENT(IN)    :: RUGOF,ZF
       TYPE (BIEF_OBJ), INTENT(INOUT) :: RI
-      TYPE (BIEF_OBJ), INTENT(IN)    :: U, V, DELTAR, X, Y, Z, HN
+      TYPE (BIEF_OBJ), INTENT(IN)    :: U, V, DELTAR, Z, HN
       TYPE (BIEF_OBJ), INTENT(INOUT) :: TRAV1, TRAV2, TRAV3, TRAV4
-      TYPE (BIEF_OBJ), INTENT(INOUT) :: TRAV5, TRAV6, TRAV7
+      TYPE (BIEF_OBJ), INTENT(INOUT) :: TRAV5, TRAV7
       TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL
-      TYPE (BIEF_OBJ), INTENT(INOUT) :: SVIDE
       TYPE (BIEF_MESH)               :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -354,17 +346,11 @@
 !
 !                           TRAV7 IS STILL THE HEIGHT ABOVE BOTTOM
         CALL LONGML(TRAV2%R,TRAV7%R,HN%R,NPOIN3,NPOIN2,
-     &              NPLAN,MIXING,KARMAN,ZF%R)
+     &              NPLAN,MIXING,KARMAN)
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'MODELE INCONNU DANS VISCLM : ',MIXING
-          IF(MIXING.EQ.4) WRITE(LU,*) 'LE MODELE DE JET A ETE SUPPRIME'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN MODEL IN VISCLM : ',MIXING
-          IF(MIXING.EQ.4) WRITE(LU,*) 'THE JET MODEL HAS BEEN REMOVED'
-        ENDIF
+        WRITE(LU,*) 'UNKNOWN MODEL IN VISCLM : ',MIXING
+        IF(MIXING.EQ.4) WRITE(LU,*) 'THE JET MODEL HAS BEEN REMOVED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -392,11 +378,7 @@
 !       MUNK ET ANDERSON
         CALL DRICV(TRAV5%R,TRAV3%R,RI%R,NPOIN3)
       ELSEIF(DAMPING.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FCT. D''AMORTISSEMENT INCONNUE DANS VISCLM : ',
-     &                DAMPING
-        ENDIF
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN DUMPING FUNCTION IN VISCLM: ',
+        WRITE(LU,*) 'UNKNOWN DUMPING FUNCTION IN VISCLM: ',
      &                DAMPING
         CALL PLANTE(1)
         STOP
@@ -451,7 +433,7 @@
 !         DIVIDING BY THE PRANDTL NUMBER
 !
           IF(ABS(PRANDTL-1.D0).GT.1.D-4) THEN
-            CALL OS('X=CX    ',VISCTA%ADR(ITRAC)%P%ADR(3)%P,
+            CALL OS('X=CX    ',X=VISCTA%ADR(ITRAC)%P%ADR(3)%P,
      &                         C=1.D0/PRANDTL)
           ENDIF
 !

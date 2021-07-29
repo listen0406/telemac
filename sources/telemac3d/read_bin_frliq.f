@@ -1,8 +1,8 @@
-!                    *************************
-                     SUBROUTINE READ_BIN_FRLIQ
-!                    *************************
+!                   *************************
+                    SUBROUTINE READ_BIN_FRLIQ
+!                   *************************
 !
-     &(Q,VARNAME,AT,NFIC,FFORMAT,LISTIN,FOUND)
+     &(Q,VARNAME,AT,NFIC,FFORMAT,FOUND)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2                                        02/09/2016
@@ -18,7 +18,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| FFORMAT        |-->| FORMAT OF THE FILE
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| Q              |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -27,6 +26,7 @@
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : NPOIN3,NPLAN,NPOIN2,MESH2D,
      &                                   NBOR2,NPTFR2,Z,NUMLIQ
+      USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_HERMES
 !
@@ -37,15 +37,14 @@
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN3)
       INTEGER         , INTENT(IN)       :: NFIC
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES RELATIVE TO THE BINARY FILE
       INTEGER :: NPOINBND,NPOIN2BND,NPLANBND,NVAR,IZ
-      INTEGER :: I,J,K,JINF,JSUP,IVAR,KK,IERR
-      INTEGER :: IPOIN2,IPOIN3,IPOB,IPTFR,JSF,JJ
+      INTEGER :: J,JINF,JSUP,IVAR,KK,IERR
+      INTEGER :: IPOIN2,IPOIN3,IPOB,IPTFR,JSF,JJ,N
       DOUBLE PRECISION ZINF,ZSUP,COEFF,ZSF,ZF
       CHARACTER(LEN=16), ALLOCATABLE :: BNAMES(:)
       CHARACTER(LEN=16), ALLOCATABLE :: BUNIT(:)
@@ -90,15 +89,9 @@
 !     STORE THE VARIABLE VALUES IN VARVALUE
 !
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,VARVALUE,NPOINBND,IERR,
-     &                   TIME=AT,EPS_TIME=1.D-6)
+     &                   TIME=AT,EPS_TIME=1.D-6,OFFSET=TEL_OFFSET)
       IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
-        IF(LNG.EQ.1) WRITE(LU,102) VARNAME
-102     FORMAT(1X,'WARNING :',/,
-     &    1X,'   READ_BIN_FRLIQ : LA VARIABLE ',A16,/,
-     &    1X,'   EST MANQUANTE DANS ',/,
-     &    1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE.',/,
-     &    1X,'   SA VALEUR EST PRISE DANS LE FICHIER ASCII')
-        IF(LNG.EQ.2) WRITE(LU,103) VARNAME
+        WRITE(LU,103) VARNAME
 103     FORMAT(1X,'WARNING:',/,
      &    1X,'   READ_BIN_FRLIQ: THE VARIABLE ',A16,/,
      &    1X,'   IS MISSING IN THE BINARY BOUNDARY DATA FILE.',/,
@@ -170,15 +163,12 @@
       ENDDO
 
       IF( IZ.EQ.0 ) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) "READ_BIN_FRILQ : ",
-     &               "COTE Z MANQUANTE DANS LE FICHIER"
-        IF(LNG.EQ.2) WRITE(LU,*) "READ_BIN_FRILQ : ",
-     &               "ELEVATION Z IS MISSING"
+        WRITE(LU,*) "READ_BIN_FRILQ : "//ZNAME//" Z IS MISSING"
         CALL PLANTE(1)
         STOP
       ENDIF
       CALL FIND_VARIABLE(FFORMAT,NFIC,ZNAME,ZVALUE,NPOINBND,IERR,
-     &                   TIME=AT,EPS_TIME=1.D-6)
+     &                   TIME=AT,EPS_TIME=1.D-6,OFFSET=TEL_OFFSET)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: FIND_VARIABLE Z")
 
 !-----------------------------------------------------------------------
@@ -189,24 +179,21 @@
       IF(VARNAME(1:11).EQ.'ELEVATION Z'.AND.IZ.NE.0) THEN
         ! LOOP ON THE 2D BOUNDARY POINTS
         DO IPTFR=1,NPTFR2
-          IF(NUMLIQ%I(IPTFR).EQ.0) EXIT
+          IF(NUMLIQ%I(IPTFR).EQ.0) CYCLE
           IPOIN2 = NBOR2%I(IPTFR)
-          IF(NCSIZE.GT.1) IPOIN2=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
+          N=IPOIN2
+          IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
           ! FIND THE CORRESPONDING BOTTOM POINT IPOB
           ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IPOBO
           IPOB = 0
           DO KK = 1,NPOIN2BND
-            IF(IPOBO(KK).EQ.IPOIN2) THEN
+            IF(IPOBO(KK).EQ.N) THEN
               IPOB = KK
               EXIT
             ENDIF
           ENDDO
           IF( IPOB.EQ.0 ) THEN
-            IF(LNG.EQ.1) WRITE(LU,104) IPOIN2
-104         FORMAT(1X,'READ_BIN_FRLIQ : NOEUD ',I8,/,
-     &      1X,'   MANQUANT DANS ',/,
-     &      1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE')
-            IF(LNG.EQ.2) WRITE(LU,105) IPOIN2
+            WRITE(LU,105) N
 105         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')
@@ -226,22 +213,19 @@
         DO IPTFR=1,NPTFR2
           IF(NUMLIQ%I(IPTFR).EQ.0) CYCLE
           IPOIN2 = NBOR2%I(IPTFR)
-          IF(NCSIZE.GT.1) IPOIN2=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
+          N=IPOIN2
+          IF(NCSIZE.GT.1) N=MESH2D%KNOLG%I(IPOIN2) ! 2D NODE NUMBER
           ! FIND THE CORRESPONDING BOTTOM POINT IPOB
           ! THE BOUNDARY FILE: IT HAS THE FIRST MATCHING IPOBO
           IPOB = 0
           DO KK = 1,NPOIN2BND
-            IF(IPOBO(KK).EQ.IPOIN2) THEN
+            IF(IPOBO(KK).EQ.N) THEN
               IPOB = KK
               EXIT
             ENDIF
           ENDDO
           IF( IPOB.EQ.0 ) THEN
-            IF(LNG.EQ.1) WRITE(LU,106) IPOIN2
-106         FORMAT(1X,'READ_BIN_FRLIQ : NOEUD ',I8,/,
-     &      1X,'   MANQUANTE DANS ',/,
-     &      1X,'   LE FICHIER BINAIRE DES DONNEES DE FRONTIERE')
-            IF(LNG.EQ.2) WRITE(LU,107) IPOIN2
+            WRITE(LU,107) N
 107         FORMAT(1X,'READ_BIN_FRLIQ: NODE',I8,/,
      &      1X,'   MISSING IN',/,
      &      1X,'   THE BINARY BOUNDARY DATA FILE')
@@ -283,6 +267,12 @@
           ENDDO
         ENDDO
       ENDIF
+
+      DEALLOCATE(VARVALUE)
+      DEALLOCATE(ZVALUE)
+      DEALLOCATE(BNAMES)
+      DEALLOCATE(BUNIT)
+      DEALLOCATE(IPOBO)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE WSTARW
-!                    *****************
+!                   *****************
+                    SUBROUTINE WSTARW
+!                   *****************
 !
      & (WW,WSS,WUP,WDOWN,SOMMEW)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    ENSURES THE TRANSFER OF THE AVERAGE PER LAYER
@@ -86,6 +86,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J-M HERVOUET (jubilado)
+!+        10/09/2017
+!+        V7P3
+!+   Adaptation to cases where MESH3D%NELMAX is not equal to NELEM3.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| SOMMEW         |<->|
 !| WDOWN          |<->|
@@ -109,9 +114,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPLAN, IPLANINF, IPLANSUP
-      INTEGER IAD,  IADINF, IADSUP
-      INTEGER IELEM2, IELEM3, I1, I2, I3
+      INTEGER IPLAN,IPLANINF,IPLANSUP,NELMAX,IAD,IADINF,IADSUP
+      INTEGER IELEM2,IELEM3,I1,I2,I3
 !
       DOUBLE PRECISION :: SURDT,SURNPLANMU
 !
@@ -121,6 +125,7 @@
 !
 !=======================================================================
 !
+      NELMAX=MESH3D%NELMAX
       SURDT=1.D0/DT
       SURNPLANMU=1.D0/(NPLAN-1)
 !
@@ -153,9 +158,11 @@
 !
 !     DOES NOT CONSIDER DIRICHLET ON W FOR THE TIME BEING
 !
-      CALL OV ('X=YZ    ',WW%R,GRADZF%ADR(1)%P%R,U%R,0.D0,NPOIN2)
-      CALL OV ('X=X+YZ  ',WW%R,GRADZF%ADR(2)%P%R,V%R,0.D0,NPOIN2)
-      CALL OV ('X=Y     ',WUP,WW%R,V%R,0.D0,NPOIN2)
+      CALL OV('X=YZ    ', X=WW%R, Y=GRADZF%ADR(1)%P%R, Z=U%R,
+     &        DIM1=NPOIN2)
+      CALL OV('X=X+YZ  ', X=WW%R, Y=GRADZF%ADR(2)%P%R, Z=V%R,
+     &        DIM1=NPOIN2)
+      CALL OV('X=Y     ', X=WUP, Y=WW%R, DIM1=NPOIN2)
 !
 !-----------------------------------------------------------------------
 !
@@ -167,14 +174,14 @@
 !
       IAD = NPLAN*NPOIN2  ! LAST NODE FROM NPLAN
 !
-      CALL OV ('X=YZ    ', WW%R(IAD-NPOIN2+1:IAD), GRADZS%ADR(1)%P%R,
-     &         U%R(IAD-NPOIN2+1:IAD), 0.D0, NPOIN2)
-      CALL OV ('X=X+YZ  ', WW%R(IAD-NPOIN2+1:IAD), GRADZS%ADR(2)%P%R,
-     &         V%R(IAD-NPOIN2+1:IAD), 0.D0, NPOIN2)
-      CALL OV ('X=X+Y   ', WW%R(IAD-NPOIN2+1:IAD), DSSUDT%R,
-     &         T2_02%R, 0.D0, NPOIN2)
-      CALL OV ('X=Y     ',WDOWN(IAD-NPOIN2+1:IAD),
-     &                    WW%R(IAD-NPOIN2+1:IAD),V%R,0.D0,NPOIN2)
+      CALL OV('X=YZ    ', X=WW%R(IAD-NPOIN2+1:IAD), Y=GRADZS%ADR(1)%P%R,
+     &        Z=U%R(IAD-NPOIN2+1:IAD), DIM1=NPOIN2)
+      CALL OV('X=X+YZ  ', X=WW%R(IAD-NPOIN2+1:IAD), Y=GRADZS%ADR(2)%P%R,
+     &        Z=V%R(IAD-NPOIN2+1:IAD), DIM1=NPOIN2)
+      CALL OV('X=X+Y   ', X=WW%R(IAD-NPOIN2+1:IAD), Y=DSSUDT%R,
+     &        DIM1=NPOIN2)
+      CALL OV('X=Y     ',X=WDOWN(IAD-NPOIN2+1:IAD),
+     &                   Y=WW%R(IAD-NPOIN2+1:IAD), DIM1=NPOIN2)
 !
 !=======================================================================
 !
@@ -190,16 +197,16 @@
 !
       DO IPLAN=1,NPLAN-1
         IAD = IPLAN*NPOIN2  ! LAST NODE FROM IPLAN
-        CALL OV( 'X=C     ',T3_01%R(IAD-NPOIN2+1:IAD),SVIDE%R,SVIDE%R,
-     &          0.D0,NPOIN2)
+        CALL OV('X=C     ', X=T3_01%R(IAD-NPOIN2+1:IAD), C=0.D0,
+     &          DIM1=NPOIN2)
         DO IELEM2 = 1, NELEM2
-           IELEM3 = (IPLAN-1) * NELEM2 + IELEM2
-           I1=MESH3D%IKLE%I(IELEM3)
-           I2=MESH3D%IKLE%I(IELEM3+NELEM3)
-           I3=MESH3D%IKLE%I(IELEM3+2*NELEM3)
-           T3_01%R(I1)=T3_01%R(I1)+MESH3D%W%R(IELEM3)
-           T3_01%R(I2)=T3_01%R(I2)+MESH3D%W%R(IELEM3+NELEM3)
-           T3_01%R(I3)=T3_01%R(I3)+MESH3D%W%R(IELEM3+2*NELEM3)
+          IELEM3 = (IPLAN-1) * NELEM2 + IELEM2
+          I1=MESH3D%IKLE%I(IELEM3)
+          I2=MESH3D%IKLE%I(IELEM3+NELMAX)
+          I3=MESH3D%IKLE%I(IELEM3+2*NELMAX)
+          T3_01%R(I1)=T3_01%R(I1)+MESH3D%W%R(IELEM3)
+          T3_01%R(I2)=T3_01%R(I2)+MESH3D%W%R(IELEM3+NELMAX)
+          T3_01%R(I3)=T3_01%R(I3)+MESH3D%W%R(IELEM3+2*NELMAX)
         ENDDO
       ENDDO
 !
@@ -213,58 +220,59 @@
 !
       DO IPLAN = 1,NPLAN-1
 !
-           IPLANINF = IPLAN
-           IPLANSUP = IPLAN+1
-           IADINF = IPLANINF * NPOIN2
-           IADSUP = IPLANSUP * NPOIN2
+        IPLANINF = IPLAN
+        IPLANSUP = IPLAN+1
+        IADINF = IPLANINF * NPOIN2
+        IADSUP = IPLANSUP * NPOIN2
 !
-!          1. 2*AVERAGE [DZ W*] FOR LAYER [IPLAN_INF,IPLAN_SUP]
-!             T2_02 SHOULD BE HERE OF TYPE 11 (LINEAR TRIANGLE)
-           CALL CPSTVC(H,T2_02)
-           CALL OV('X=CY    ',T2_02%R,WSS%R(IADINF-NPOIN2+1:IADINF),
-     &              WSS%R(IADINF-NPOIN2+1:IADINF),2.D0, NPOIN2)
+!       1. 2*AVERAGE [DZ W*] FOR LAYER [IPLAN_INF,IPLAN_SUP]
+!          T2_02 SHOULD BE HERE OF TYPE 11 (LINEAR TRIANGLE)
+        CALL CPSTVC(H,T2_02)
+        CALL OV('X=CY    ', X=T2_02%R,
+     &          Y=WSS%R(IADINF-NPOIN2+1:IADINF),
+     &          C=2.D0, DIM1=NPOIN2)
 !
-!          2. (1/DT) * [Z(N+1)-Z(N)]PLAN_SUP + [Z(N+1)-Z(N)]PLAN_INF
+!       2. (1/DT) * [Z(N+1)-Z(N)]PLAN_SUP + [Z(N+1)-Z(N)]PLAN_INF
 !
-!          2.1. PLAN_SUP
+!       2.1. PLAN_SUP
 !
-           CALL OV('X=X+CY  ', T2_02%R,
-     &              Z3%R(IADSUP-NPOIN2+1:IADSUP),
-     &              Z3%R(IADSUP-NPOIN2+1:IADSUP),SURDT,NPOIN2)
+        CALL OV('X=X+CY  ', X=T2_02%R,
+     &           Y=Z3%R(IADSUP-NPOIN2+1:IADSUP),
+     &           C=SURDT, DIM1=NPOIN2)
 !
-           CALL OV('X=X+CY  ', T2_02%R,
-     &              ZPROP%R(IADSUP-NPOIN2+1:IADSUP),
-     &              ZPROP%R(IADSUP-NPOIN2+1:IADSUP),-SURDT,NPOIN2)
+        CALL OV('X=X+CY  ', X=T2_02%R,
+     &           Y=ZPROP%R(IADSUP-NPOIN2+1:IADSUP),
+     &           C=-SURDT, DIM1=NPOIN2)
 !
-!          2.2. PLAN_INF
+!       2.2. PLAN_INF
 !
-           CALL OV('X=X+CY  ', T2_02%R,
-     &              Z3%R(IADINF-NPOIN2+1:IADINF),
-     &              Z3%R(IADINF-NPOIN2+1:IADINF),SURDT,NPOIN2)
+        CALL OV('X=X+CY  ', X=T2_02%R,
+     &           Y=Z3%R(IADINF-NPOIN2+1:IADINF),
+     &           C=SURDT, DIM1=NPOIN2)
 !
-           CALL OV('X=X+CY  ', T2_02%R,
-     &              ZPROP%R(IADINF-NPOIN2+1:IADINF),
-     &              ZPROP%R(IADINF-NPOIN2+1:IADINF),-SURDT,NPOIN2)
+        CALL OV('X=X+CY  ', X=T2_02%R,
+     &           Y=ZPROP%R(IADINF-NPOIN2+1:IADINF),
+     &           C=-SURDT, DIM1=NPOIN2)
 !
-!          3. MULTIPLIES BY THE MASS
+!       3. MULTIPLIES BY THE MASS
 !
-           CALL OS('X=YZ    ',X=SEM2D%ADR(1)%P,Y=MAT2D%ADR(1)%P%D,
-     &                        Z=T2_02)
+        CALL OS('X=YZ    ',X=SEM2D%ADR(1)%P,Y=MAT2D%ADR(1)%P%D,
+     &                     Z=T2_02)
 !
-!          4. ADDS PSIH * UCONV GRAD(Z)
+!       4. ADDS PSIH * UCONV GRAD(Z)
 !
-           CALL OV( 'X=X+CY  ', SEM2D%ADR(1)%P%R,
-     &              T3_01%R(IADINF-NPOIN2+1:IADINF),
-     &              SVIDE%R , 2.D0, NPOIN2 )
+        CALL OV('X=X+CY  ', X=SEM2D%ADR(1)%P%R,
+     &           Y=T3_01%R(IADINF-NPOIN2+1:IADINF),
+     &           C=2.D0, DIM1=NPOIN2)
 !
-!          5. SOLVES THE SYSTEM
+!       5. SOLVES THE SYSTEM
 !
-           IF(NCSIZE.GT.1) CALL PARCOM(SEM2D%ADR(1)%P,2,MESH2D)
+        IF(NCSIZE.GT.1) CALL PARCOM(SEM2D%ADR(1)%P,2,MESH2D)
 !
-!          SOLUTION IN (SOMMEW)PLAN_INF
+!       SOLUTION IN (SOMMEW)PLAN_INF
 !
-           CALL OV('X=YZ    ',SOMMEW(IADINF-NPOIN2+1:IADINF),
-     &             SEM2D%ADR(1)%P%R,T2_01%R,0.D0,NPOIN2)
+        CALL OV('X=YZ    ',SOMMEW(IADINF-NPOIN2+1:IADINF),
+     &          SEM2D%ADR(1)%P%R,T2_01%R,0.D0,NPOIN2)
 !
       ENDDO
 !
@@ -274,14 +282,14 @@
 !     NOTE FROM ASTRID: 2 TO NPLAN-1 WOULD BE ENOUGH
       DO IPLAN = 2,NPLAN
 !
-           IADSUP = IPLAN * NPOIN2         ! LAST NODE FROM IPLAN
-           IADINF = (IPLAN-1) * NPOIN2     ! LAST NODE FROM (IPLAN-1)
+        IADSUP = IPLAN * NPOIN2         ! LAST NODE FROM IPLAN
+        IADINF = (IPLAN-1) * NPOIN2     ! LAST NODE FROM (IPLAN-1)
 !
-!          [ WUP ] IPLAN = - [ WUP ] IPLAN-1 + [(W) IPLAN + (W) IPLAN-1]
-!                        = - [ WUP ] IPLAN-1 + [ SOMMEW ] IPLAN-1
-           CALL OV('X=Y+CZ  ', WUP(IADSUP-NPOIN2+1:IADSUP),
-     &            SOMMEW(IADINF-NPOIN2+1:IADINF),
-     &            WUP(IADINF-NPOIN2+1:IADINF),-1.D0, NPOIN2)
+!       [ WUP ] IPLAN = - [ WUP ] IPLAN-1 + [(W) IPLAN + (W) IPLAN-1]
+!                     = - [ WUP ] IPLAN-1 + [ SOMMEW ] IPLAN-1
+        CALL OV('X=Y+CZ  ', X=WUP(IADSUP-NPOIN2+1:IADSUP),
+     &         Y=SOMMEW(IADINF-NPOIN2+1:IADINF),
+     &         Z=WUP(IADINF-NPOIN2+1:IADINF), C=-1.D0, DIM1=NPOIN2)
 !
       ENDDO
 !
@@ -292,17 +300,18 @@
 !     NOTE FROM ASTRID : 1 TO NPLAN - 2 WOULD BE ENOUGH
       DO IPLAN = 1,NPLAN-1
 !
-!          PLAN_SUP = (NPLAN-IPLAN+1)
-!          PLAN_INF = (NPLAN-IPLAN)
+!       PLAN_SUP = (NPLAN-IPLAN+1)
+!       PLAN_INF = (NPLAN-IPLAN)
 !
-           IADSUP = (NPLAN-IPLAN+1) * NPOIN2   ! LAST NODE FROM PLAN_SUP
-           IADINF = (NPLAN-IPLAN) * NPOIN2     ! LAST NODE FROM PLAN_INF
+        IADSUP = (NPLAN-IPLAN+1) * NPOIN2   ! LAST NODE FROM PLAN_SUP
+        IADINF = (NPLAN-IPLAN) * NPOIN2     ! LAST NODE FROM PLAN_INF
 !
-!          [ WDOWN ] PLAN_INF  = - [ WDOWN ] PLAN_SUP + [(W) PLAN_SUP + (W) PLAN_INF]
-!                        = - [ WDOWN ] PLAN_SUP  + [ SOMMEW ] PLAN_INF
-           CALL OV('X=Y+CZ  ', WDOWN(IADINF-NPOIN2+1:IADINF),
-     &            SOMMEW(IADINF-NPOIN2+1:IADINF),
-     &             WDOWN(IADSUP-NPOIN2+1:IADSUP),-1.D0, NPOIN2)
+!       [ WDOWN ] PLAN_INF  = - [ WDOWN ] PLAN_SUP + [(W) PLAN_SUP + (W) PLAN_INF]
+!                     = - [ WDOWN ] PLAN_SUP  + [ SOMMEW ] PLAN_INF
+        CALL OV('X=Y+CZ  ', X=WDOWN(IADINF-NPOIN2+1:IADINF),
+     &          Y=SOMMEW(IADINF-NPOIN2+1:IADINF),
+     &          Z=WDOWN(IADSUP-NPOIN2+1:IADSUP), C=-1.D0,
+     &          DIM1=NPOIN2)
 !
       ENDDO
 !
@@ -312,12 +321,12 @@
 !
       DO IPLAN=2,NPLAN-1
         IAD = IPLAN * NPOIN2  ! LAST NODE FROM IPLAN
-        CALL OV('X=CY    ',WW%R(IAD-NPOIN2+1:IAD),
-     &          WDOWN(IAD-NPOIN2+1:IAD),
-     &          WDOWN(IAD-NPOIN2+1:IAD),(IPLAN-1.D0)*SURNPLANMU,NPOIN2)
-        CALL OV('X=X+CY  ',WW%R(IAD-NPOIN2+1:IAD),
-     &          WUP(IAD-NPOIN2+1:IAD),
-     &          WUP(IAD-NPOIN2+1:IAD),SURNPLANMU*(NPLAN-IPLAN),NPOIN2)
+        CALL OV('X=CY    ', X=WW%R(IAD-NPOIN2+1:IAD),
+     &          Y=WDOWN(IAD-NPOIN2+1:IAD),
+     &          C=(IPLAN-1.D0)*SURNPLANMU, DIM1=NPOIN2)
+        CALL OV('X=X+CY  ', X=WW%R(IAD-NPOIN2+1:IAD),
+     &          Y=WUP(IAD-NPOIN2+1:IAD),
+     &          C=SURNPLANMU*(NPLAN-IPLAN), DIM1=NPOIN2)
       ENDDO
 !
 !=======================================================================

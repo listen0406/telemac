@@ -1,8 +1,8 @@
-!                    **********************
-                     SUBROUTINE BIEF_DESIMP
-!                    **********************
+!                   **********************
+                    SUBROUTINE BIEF_DESIMP
+!                   **********************
 !
-     &(FORMAT_RES,VARSOR,N,NRES,STD,AT,LT,LISPRD,LEOPRD,
+     &(FORMAT_RES,VARSOR,N,NRES,AT,LT,LISPRD,LEOPRD,
      & SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,MESH,
      & IIMP,ILEO,COMPGRAPH)
 !
@@ -58,7 +58,6 @@
 !|                |   | IN THE LISTING
 !| SORLEO         |-->| ARRAY OF LOGICAL SAYING IF VARIABLES MUST BE PUT
 !|                |   | IN THE RESULTS FILE
-!| STD            |-->| BINARY OF RESULTS FILE (IBM,I3E,STD)
 !| TEXTE          |-->| NAMES AND UNITS OF VARIABLES
 !| VARSOR         |-->| BLOCK WITH VARIABLES TO BE PRINTED OR COPIED
 !| MESH (OPTIONAL)|-->| MESH STRUCTURE
@@ -81,7 +80,6 @@
       INTEGER          , INTENT(IN) :: MAXVAR
       DOUBLE PRECISION , INTENT(IN) :: AT
       CHARACTER(LEN=32), INTENT(IN) :: TEXTE(*)
-      CHARACTER(LEN=3) , INTENT(IN) :: STD
       LOGICAL          , INTENT(IN) :: SORLEO(MAXVAR),SORIMP(MAXVAR)
       TYPE(BIEF_MESH)  , INTENT(IN), OPTIONAL :: MESH
       LOGICAL          , INTENT(IN), OPTIONAL :: IIMP,ILEO
@@ -97,18 +95,15 @@
 !
 ! LOGICAL THAT DEFINE THE OUTPUTS
 !
-      IF(PRESENT(IIMP).AND.PRESENT(ILEO))THEN
-        IMP=IIMP
-        LEO=ILEO
-      ELSE
-        IMP=.FALSE.
-        LEO=.FALSE.
-        LTT=(LT/LISPRD)*LISPRD
-        IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
-        LTT=(LT/LEOPRD)*LEOPRD
-        IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
-        IF(LT.EQ.0) LEO=.TRUE.
-      ENDIF
+      IMP=.FALSE.
+      LEO=.FALSE.
+      LTT=(LT/LISPRD)*LISPRD
+      IF(LT.EQ.LTT.AND.LT.GE.PTINIL) IMP=.TRUE.
+      LTT=(LT/LEOPRD)*LEOPRD
+      IF(LT.EQ.LTT.AND.LT.GE.PTINIG) LEO=.TRUE.
+      IF(LT.EQ.0) LEO=.TRUE.
+      IF(PRESENT(IIMP))IMP=IIMP
+      IF(PRESENT(ILEO))LEO=ILEO
 !
 !-----------------------------------------------------------------------
 !
@@ -143,16 +138,9 @@
             IF(ASSOCIATED(VARSOR%ADR(K)%P%R)) THEN
               CALL IMPVEC(VARSOR%ADR(K)%P%R,TEXTE(K),N)
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'DESIMP: VARIABLE NUMERO: ',K
-                WRITE(LU,*) '        PAS OU MAL ALLOUEE'
-                WRITE(LU,*) '        OU POINTEUR NON ASSOCIE'
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'DESIMP: VARIABLE NUMBER: ',K
-                WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
-                WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
-              ENDIF
+              WRITE(LU,*) 'DESIMP: VARIABLE NUMBER: ',K
+              WRITE(LU,*) '        NOT OR NOT WELL ALLOCATED'
+              WRITE(LU,*) '        OR POINTER NOT ASSOCIATED '
 !             CALL PLANTE(1)
 !             STOP
             ENDIF

@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE GET_MESH_L2G_NUMBERING
-!                    *************************
+!                   *************************
+                    SUBROUTINE GET_MESH_L2G_NUMBERING
+!                   *************************
 !
      &(FFORMAT,FID,KNOLG,NPOIN,IERR)
 !
@@ -25,6 +25,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -43,17 +44,13 @@
           CALL GET_MESH_L2G_NUMBERING_SRF(FID, KNOLG, NPOIN, IERR)
         CASE ('MED    ')
           CALL GET_MESH_L2G_NUMBERING_MED(FID, KNOLG, NPOIN, IERR)
+        CASE ('CGNS   ')
+          CALL GET_MESH_L2G_NUMBERING_CGNS(FID, KNOLG, NPOIN, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_L2G_NUMBERING : MAUVAIS FORMAT : ',
-     &                   FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_L2G_NUMBERING: BAD FILE FORMAT: ',
-     &                   FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &       'GET_MESH_L2G_NUMBERING: BAD FILE FORMAT: ', FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

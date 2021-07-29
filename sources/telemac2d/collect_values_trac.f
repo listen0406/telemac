@@ -21,6 +21,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -32,12 +33,7 @@
 !
       INTEGER IK,IL,II,I,J,K,IP
 !
-      INTRINSIC ABS
-!
       INTEGER SEND_REQ(100),RECV_REQ(100)
-      INTEGER, SAVE :: MSG_TAG = 5000
-!
-      SAVE SEND_REQ, RECV_REQ
 !
 !-----------------------------------------------------------------------
 !
@@ -48,10 +44,10 @@
 !
 !       MESSAGE TAG UPDATE
 !
-        IF(MSG_TAG.LT.1000000) THEN
-          MSG_TAG = MSG_TAG + 1
+        IF(MSG_TAG_TRA.LT.1000000) THEN
+          MSG_TAG_TRA = MSG_TAG_TRA + 1
         ELSE
-          MSG_TAG = 5001
+          MSG_TAG_TRA = 5001
         ENDIF
 !
 !
@@ -60,12 +56,9 @@
         DO IL=1,N_NGHB_W_NODES
           IP = WNODES_PROC(IL)%NUM_NEIGH
           IK = WNODES_PROC(IL)%NB_NODES
-!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK,8,
-     &                 IP,MSG_TAG,RECV_REQ(IL))
-!          CALL P_IREAD(WT_BUF_RECV(1,IL),NTRAC*IK*8,
-!     &                 IP,MSG_TAG,RECV_REQ(IL))
-!##< JR @ RWTH
+!         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+          CALL P_READ(WT_BUF_RECV(1:LEN_WT_BUF,IL),NTRAC*IK,8,
+     &                 IP,MSG_TAG_TRA,RECV_REQ(IL))
         ENDDO
 !
 !== SEND STEP
@@ -80,16 +73,13 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              W_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
+              WT_BUF_SEND(K+J-1,IL) = T%ADR(J)%P%R(II)
             ENDDO
             K = K+NTRAC
           ENDDO
-!!##> JR @ RWTH: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
-          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK,8,
-     &                 IP,MSG_TAG,SEND_REQ(IL))
-!          CALL P_IWRIT(WT_BUF_SEND(1,IL),NTRAC*IK*8,
-!     &                 IP,MSG_TAG,SEND_REQ(IL))
-!##< JR @ RWTH
+!         AD: DISTINGUISHING THE NUMBER OF ELEMENTS AND THEIR SIZE
+          CALL P_WRITE(WT_BUF_SEND(1:LEN_WT_BUF,IL),NTRAC*IK,8,
+     &                 IP,MSG_TAG_TRA,SEND_REQ(IL))
 !
         ENDDO
 !
@@ -105,8 +95,7 @@
           DO I=1,IK
             II = WNODES_PROC(IL)%LIST_NODES(I)
             DO J=1, NTRAC
-              IF (ABS(WT_BUF_RECV(K+J-1,IL)).GT.ABS(WNODES(II)%TRAC(J)))
-     &           WNODES(II)%TRAC(J)=WT_BUF_RECV(K+J-1,IL)
+              WNODES(II)%TRAC0(J)=WT_BUF_RECV(K+J-1,IL)
             ENDDO
             K = K + NTRAC
           ENDDO
@@ -124,7 +113,7 @@
           DO I=1,IK
             II = WN_SEND_PROC(IL)%NUM_LOC(I)
             DO J=1, NTRAC
-              WNODES(I)%TRAC(J) = T%ADR(J)%P%R(II)
+              WNODES(I)%TRAC0(J) = T%ADR(J)%P%R(II)
             ENDDO
           ENDDO
         ENDDO

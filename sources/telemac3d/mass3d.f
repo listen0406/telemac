@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MASS3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASS3D
+!                   *****************
 !
-     &(INFO,LT)
+     &(INFO)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -32,37 +32,30 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| INFO           |-->| LOGICAL TO INDICATE IF PRINTINGS MUST BE DONE
-!| LT             |-->| CURRENT TIME STEP NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT
       LOGICAL, INTENT(IN) :: INFO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER ITRAC,I
-!
-!***********************************************************************
-!
-! FUNCTIONS
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL P_DSUM
-!##< JR @ RWTH
 !
 !***********************************************************************
 !
@@ -74,17 +67,11 @@
      &  SVIDE, SVIDE, SVIDE, MESH2D, MSK, MASKEL)
       MASSE_WATER = BIEF_SUM(T2_01)
 !
-      IF(NCSIZE.GT.1) MASSE_WATER = P_DSUM(MASSE_WATER)
+      IF(NCSIZE.GT.1) MASSE_WATER = P_SUM(MASSE_WATER)
 !
       IF(INFO.AND.LT.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'MASSE D''EAU INITIALE DANS LE DOMAINE :',
-     &                MASSE_WATER
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INITIAL MASS OF WATER IN THE DOMAIN :',
-     &                MASSE_WATER
-        ENDIF
+        WRITE(LU,*) 'INITIAL MASS OF WATER IN THE DOMAIN :',
+     &              MASSE_WATER
       ENDIF
 !
 !   TRACERS MASS
@@ -118,7 +105,7 @@
 !
 !         END OF MODIFICATION BETWEEN 5.4 AND 5.5
 !
-          IF(NCSIZE.GT.1) MASSE%R(5+ITRAC) = P_DSUM(MASSE%R(5+ITRAC))
+          IF(NCSIZE.GT.1) MASSE%R(5+ITRAC) = P_SUM(MASSE%R(5+ITRAC))
 !
         ENDDO
 !

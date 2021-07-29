@@ -1,9 +1,9 @@
-!                    **********************
-                     SUBROUTINE SIS_ARRET !
-!                    **********************
+!                   **********************
+                    SUBROUTINE SIS_ARRET !
+!                   **********************
 !
-     &(ESM,EMAX,HN,VARSOR,NPOIN,MN,NRES,FMTRES,MAXVAR,AT0,RC,HIST,
-     & BINRESSIS,TEXTE,SORLEO,SORIMP,T1,T2)
+     &(ESM,EMAX,HN,VARSOR,NPOIN,MN,NRES,FMTRES,MAXVAR,AT0,RC,
+     & TEXTE,SORLEO,SORIMP,T1,T2)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -46,11 +46,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT0            |-->|TIME
-!| BINRESSIS      |-->| BINARY OF RESULTS FILE (IBM,I3E,STD)
 !| EMAX           |-->|MAXIMUM BED EVOLUTION
 !| ESM            |-->|CUMULATED BED EVOLUTION
 !| FMTRES         |-->|FORMAT OF RESULT FILE
-!| HIST           |-->| SEQUENCE OF VALUES BEGINNING BY TIME
 !| HN             |-->| WATER DEPTH
 !| MAXVAR         |-->| MAXIMUM NUMBER OF VARIABLES
 !| MN             |-->| NUMBER OF TIME STEP
@@ -76,8 +74,7 @@
 !
       TYPE(BIEF_OBJ),    INTENT(IN)    :: ESM, EMAX, HN, VARSOR
       INTEGER,           INTENT(IN)    :: NPOIN, MN, NRES, MAXVAR
-      DOUBLE PRECISION,  INTENT(IN)    :: AT0, RC, HIST(1)
-      CHARACTER(LEN=3),  INTENT(IN)    :: BINRESSIS
+      DOUBLE PRECISION,  INTENT(IN)    :: AT0, RC
       CHARACTER(LEN=32), INTENT(IN)    :: TEXTE(MAXVAR)
       CHARACTER(LEN=8),  INTENT(IN)    :: FMTRES
       LOGICAL,           INTENT(IN)    :: SORLEO(*), SORIMP(*)
@@ -111,47 +108,26 @@
       IF (XMIN < 0.D0) THEN
         ! IV.1 - PRINTS THE VALUES
         ! --------------------------
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,400) MN
-          WRITE(LU,*) ' '
-          WRITE(LU,402) IMIN
-          WRITE(LU,404) HN%R(IMIN)
-          WRITE(LU,406) RC
-          WRITE(LU,408) EMAX%R(IMIN)
-          WRITE(LU,410) ESM%R(IMIN)
-          WRITE(LU,412) AT0
-          WRITE(LU,*) ' '
-          WRITE(LU,*) 'DERNIER RESULTAT SAUVEGARDE'
-        ELSE IF(LNG.EQ.2) THEN
-          WRITE(LU,401) MN
-          WRITE(LU,*) ' '
-          WRITE(LU,403) IMIN
-          WRITE(LU,405) HN%R(IMIN)
-          WRITE(LU,407) RC
-          WRITE(LU,409) EMAX%R(IMIN)
-          WRITE(LU,411) ESM%R(IMIN)
-          WRITE(LU,413) AT0
-          WRITE(LU,*) ' '
-          WRITE(LU,*) 'LAST RESULT SAVED'
-        ENDIF
+        WRITE(LU,401) MN
+        WRITE(LU,*) ' '
+        WRITE(LU,403) IMIN
+        WRITE(LU,405) HN%R(IMIN)
+        WRITE(LU,407) RC
+        WRITE(LU,409) EMAX%R(IMIN)
+        WRITE(LU,411) ESM%R(IMIN)
+        WRITE(LU,413) AT0
+        WRITE(LU,*) ' '
+        WRITE(LU,*) 'LAST RESULT SAVED'
 !
         ! IV.2 - SAVES THE LAST RESULT
         ! -----------------------------
-        CALL PREDES(1,AT0)
-        CALL BIEF_DESIMP(FMTRES,VARSOR,NPOIN,NRES,BINRESSIS,AT0,
+        CALL PREDES(1,AT0,.TRUE.,'TELEMAC2D               ')
+        CALL BIEF_DESIMP(FMTRES,VARSOR,NPOIN,NRES,AT0,
      &                   1,1,1,SORLEO,SORIMP,MAXVAR,TEXTE,1,1)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-      !----------------------------------------------------------------!
-400   FORMAT(1X,/,' EVOLUTION TROP FORTE AU CALCUL  : ',1I6)
-402   FORMAT(' NOEUD NUMERO                    : ',1I6)
-404   FORMAT(' HAUTEUR D''EAU                  : ',G16.7)
-406   FORMAT(' RAPPORT D''EVOLUTION CRITIQUE   : ',G16.7)
-408   FORMAT(' EVOLUTION MAXIMALE ADMISSIBLE   : ',G16.7)
-410   FORMAT(' EVOLUTION CUMULEE CALCULEE      : ',G16.7)
-412   FORMAT(' TEMPS                           : ',G16.7)
       !----------------------------------------------------------------!
 401   FORMAT(1X,/,' TOO MUCH EVOLUTION AT COMPUTATION: ',1I6)
 403   FORMAT(' NODE NUMBER                     : ',1I6)

@@ -1,11 +1,10 @@
-!                    ***************************
-                     SUBROUTINE PRERES_TELEMAC3D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE PRERES_TELEMAC3D
+!                   ***************************
 !
-     &(LT)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1                                   21/08/2010
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    PREPARES THE VARIABLES WHICH WILL BE WRITTEN TO
@@ -55,6 +54,12 @@
 !+   Variables for clean restart mode must be built for initial
 !+   conditions.
 !
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_PRERES_TELEMAC3D User Fortran where the modifications
+!+   are done
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LT             |-->| ITERATION NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -68,19 +73,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL LEO
 !
-      INTEGER LTT,I,IPLAN,I3
+      INTEGER LTT,I,IPLAN,I3,J
       DOUBLE PRECISION DELTAZ,U_0,U_1,V_0,V_1,C_0,C_1,XMAX
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       LOGICAL :: DEJA = .FALSE.
-!      DATA DEJA/.FALSE./
-!##< SEB @ HRW
 !
       INTRINSIC SQRT,MAX
 !
@@ -135,7 +136,8 @@
 !
       LEO=.FALSE.
       LTT=(LT/GRAPRD)*GRAPRD
-      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.(LT.GE.GRADEB.OR.LT.EQ.0)) THEN
+      IF((LT.EQ.LTT.OR.LT.EQ.NIT).AND.
+     &   (LT.GE.GRADEB.OR.LT.EQ.0)) THEN
         LEO=.TRUE.
       ENDIF
 !
@@ -165,7 +167,7 @@
 !=======================================================================
 !
       IF(LEO.AND.SORG2D(5)) THEN
-        CALL OS( 'X=Y+Z   ' , T2_01 , H  , ZF , 0.D0 )
+        CALL OS('X=Y+Z   ', X=T2_01, Y=H, Z=ZF)
       ENDIF
 !
 !=======================================================================
@@ -217,9 +219,15 @@
 ! FIRST TIMESTEP : SETS HERE TO 0 IF LT=0
 !=======================================================================
 !
-!      IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=EPAI)
-      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUER)
-      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) CALL OS( 'X=0     ' , X=FLUDP)
+!     IF(LEO.AND.SORG2D(24).AND.LT.EQ.0) THEN
+!       CALL OS( 'X=0     ' , X=S3D_EPAI)
+!     ENDIF
+      IF(LEO.AND.SORG2D(25).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=S3D_FLUER)
+      ENDIF
+      IF(LEO.AND.SORG2D(26).AND.LT.EQ.0) THEN
+        CALL OS( 'X=0     ' , X=S3D_FLUDP)
+      ENDIF
 !
 !=======================================================================
 ! FRICTION VELOCITY
@@ -260,8 +268,8 @@
           ENDDO
         ENDDO
 !       SOLID DISCHARGE IN M2/S (AS IN SISYPHE, FOR COMPARISON)
-        CALL OS('X=CX    ',X=T2_12,C=1.D0/RHOS)
-        CALL OS('X=CX    ',X=T2_13,C=1.D0/RHOS)
+        CALL OS('X=CX    ',X=T2_12,C=1.D0/S3D_RHOS)
+        CALL OS('X=CX    ',X=T2_13,C=1.D0/S3D_RHOS)
 !       QS AS NORM OF QSX AND QSY
         IF(SORG2D(32)) THEN
           CALL OS( 'X=N(Y,Z)' , X=T2_11 , Y=T2_12 , Z=T2_13 )
@@ -269,16 +277,60 @@
       ENDIF
 !
 !=======================================================================
-! DEPTH-AVERAGED TRACERS (VARIABLES 39 TO 38+NTRAC)
+! DEPTH-AVERAGED TRACERS (VARIABLES ADR_TRAC_2D TO ADR_TRAC_2D+NTRAC-1)
 !=======================================================================
 !
       IF(NTRAC.GT.0) THEN
         DO I=1,NTRAC
-          IF(LEO.AND.SORG2D(38+I)) THEN
-            CALL VERMOY(TRAV2%ADR(13+I)%P%R,TRAV2%ADR(13+I)%P%R,
+          IF(LEO.AND.SORG2D(ADR_TRAC_2D+I-1)) THEN
+            CALL VERMOY(TRAV2%ADR(ADR_TRAV2+I)%P%R,
+     &                  TRAV2%ADR(ADR_TRAV2+I)%P%R,
      &                  TA%ADR(I)%P%R,TA%ADR(I)%P%R,1,Z,
      &                  T3_01%R,T3_02%R,T3_03%R,1,NPLAN,NPOIN2,
      &                  NPLAN,OPTBAN)
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!=======================================================================
+! VELOCITY COMPONENTS AT THE SURFACE
+!=======================================================================
+!
+      IF(LEO.AND.SORG2D(39)) THEN
+        DO I=1,NPOIN2
+          T2_14%R(I) = U%R(I+NPOIN3-NPOIN2)
+        ENDDO
+      ENDIF
+!
+      IF(LEO.AND.SORG2D(40)) THEN
+        DO I=1,NPOIN2
+          T2_15%R(I) = V%R(I+NPOIN3-NPOIN2)
+        ENDDO
+      ENDIF
+!
+      IF(LEO.AND.SORG2D(41)) THEN
+        DO I=1,NPOIN2
+          T2_16%R(I) = W%R(I+NPOIN3-NPOIN2)
+        ENDDO
+      ENDIF
+!
+      IF(LEO.AND.SORG2D(42)) THEN
+        DO I=1,NPOIN2
+          T2_17%R(I) = SQRT(T2_14%R(I)**2+T2_15%R(I)**2+T2_16%R(I)**2)
+        ENDDO
+      ENDIF
+!
+!=======================================================================
+! TRACERS AT THE SURFACE (VARIABLES ADR_TRAC_2D TO ADR_TRAC_2D+NTRAC-1)
+!=======================================================================
+!
+      IF(NTRAC.GT.0) THEN
+        DO I=1,NTRAC
+          IF(LEO.AND.SORG2D(ADR_TRAC_2D+NTRAC+I-1)) THEN
+            DO J=1,NPOIN2
+              TRAV2%ADR(ADR_TRAV2+NTRAC+I)%P%R(J) =
+     &        TA%ADR(I)%P%R(J+NPOIN3-NPOIN2)
+            ENDDO
           ENDIF
         ENDDO
       ENDIF
@@ -296,7 +348,7 @@
 !
       IF(NONHYD.AND.LEO.AND.SORG3D(12)) THEN
         CALL PHSTAT(PH%R,DELTAR%R,Z,T3_01%R,T3_02%R,RHO0,GRAV,
-     &              NPOIN3,NPOIN2,NPLAN,PRIVE)
+     &              NPOIN3,NPOIN2,NPLAN)
       ENDIF
 !
 !=======================================================================
@@ -319,6 +371,8 @@
 !
 !=======================================================================
 !
+      ! USER FUNCTION
+      CALL USER_PRERES_TELEMAC3D(LEO)
 1000  CONTINUE
 !
 !-----------------------------------------------------------------------

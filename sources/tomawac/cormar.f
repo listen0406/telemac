@@ -1,12 +1,11 @@
-!                    *****************
-                     SUBROUTINE CORMAR
-!                    *****************
+!                   *****************
+                    SUBROUTINE CORMAR
+!                   *****************
 !
-     &( AT    , LT    , TC1   , TC2   , TM1   , TM2   ,
-     &  NVHMA , NVCOU , PART  , U_TEL , V_TEL , H_TEL )
+     &( PART, UTEL, VTEL, HTEL )
 !
 !***********************************************************************
-! TOMAWAC   V7P0                                   14/06/2011
+! TOMAWAC   V7P3                                   27/07/2017
 !***********************************************************************
 !
 !brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
@@ -50,7 +49,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| H_TEL          |-->| TELEMAC WATER DEPTH
+!| HTEL          |-->| TELEMAC WATER DEPTH
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !| NVCOU          |<--| NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
 !| NVHMA          |<--| N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
@@ -59,13 +58,14 @@
 !| TC2            |<--| TIME T2 IN THE CURRENT FILE
 !| TM1            |<--| TIME T1 IN THE WATER LEVEL FILE
 !| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
-!| U_TEL          |-->| X-AXIS TELEMAC CURRENT SPEED
-!| V_TEL          |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| UTEL          |-->| X-AXIS TELEMAC CURRENT SPEED
+!| VTEL          |-->| Y-AXIS TELEMAC CURRENT SPEED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TOMAWAC
+!
       USE INTERFACE_TOMAWAC, EX_CORMAR => CORMAR
 !
       USE DECLARATIONS_SPECIAL
@@ -74,13 +74,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             ::LT
-      INTEGER, INTENT(INOUT)             :: NVHMA
-      INTEGER, INTENT(INOUT)          :: NVCOU
-      DOUBLE PRECISION, INTENT(IN)    :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: TC1,TC2,TM1,TM2
       INTEGER, INTENT(IN)        :: PART
-      TYPE(BIEF_OBJ), INTENT(IN) :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -95,121 +90,110 @@
 !
 !     UPDATES THE CURRENT AT TIME 'AT'
 !
-      IF(WAC_FILES(WACCOB)%NAME(1:1).NE.' '.OR.
-     &   WAC_FILES(WACCOF)%NAME(1:1).NE.' '    ) THEN
+      IF(NAMCOB(1:1).NE.' '.OR. NAMCOF(1:1).NE.' ' ) THEN
 !
-        IF(WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
-          UL=WAC_FILES(WACCOB)%LU
-          FMTCOU=WAC_FILES(WACCOB)%FMT
+        IF(NAMCOB(1:1).NE.' ') THEN
+          UL=LUCOB
+          FMTCOU=FMTCOB
         ELSE
-          UL=WAC_FILES(WACCOF)%LU
-          FMTCOU=WAC_FILES(WACCOF)%FMT
+          UL=LUCOF
+          FMTCOU=FMTCOF
         ENDIF
-        CALL NOUDON(UC,NAMEU, 'VELOCITY U      M/S             ',2,
-     &              VC,NAMEV, 'VELOCITY V      M/S             ',2,
-     &              DEPTH,NAMEH, 'WATER DEPTH     M               ',1,
-     &              X, Y, NPOIN2,
-     &              UL,FMTCOU,NBOR,NPTFR,AT,DDC,TC1,TC2,
-     &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIC,
-     &              'COURANT',NVCOU,TEXCOB,TROUVE,UNITCOB,PHASCOB)
+        CALL NOUDON(UC,NAMEU, 2, VC,NAMEV ,2, DEPTH,NAMEH,1, NPOIN2,
+     &              UL,FMTCOU,AT,TC1,TC2, UC1, UC2, VC1, VC2, ZM1, ZM2,
+     &              INDIC,'COURANT',NVCOU,TEXCOB,TROUVE,UNITCOB,PHASCOB)
         IF(TROUVE(3)) THEN
-          CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
-          CALL OV('X=CX    ',DZHDT, DZHDT, DZHDT, 1.D0/(TC2-TC1),NPOIN2)
+          CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+          CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
         ENDIF
 !
-      ELSEIF (PART.EQ.-1) THEN
+      ELSEIF ((PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT).AND.
+     &    (NAMMAB(1:1).EQ.' ')) THEN
 !
-        CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &              DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+        CALL ANAMAR
 !
       ENDIF
 !
-      IF(PART.EQ.1) THEN
-        CALL OV('X=Y     ',UC, U_TEL%R, U_TEL%R, 0.D0, NPOIN2)
-        CALL OV('X=Y     ',VC, V_TEL%R, V_TEL%R, 0.D0, NPOIN2)
+      IF(PART.EQ.WAC_CPL_RUN) THEN
+        CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
+        CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE
 !
-      IF(.NOT.TROUVE(3)) THEN
-      IF(WAC_FILES(WACMAB)%NAME(1:1).NE.' '.OR.
-     &   WAC_FILES(WACMAF)%NAME(1:1).NE.' ') THEN
+!      IF(.NOT.TROUVE(3)) THEN
+      IF(NAMMAB(1:1).NE.' '.OR.NAMMAF(1:1).NE.' ') THEN
 !
-        IF(WAC_FILES(WACMAB)%NAME(1:1).NE.' ') THEN
-          UL=WAC_FILES(WACMAB)%LU
-          FMTMAR=WAC_FILES(WACMAB)%FMT
+        IF(NAMMAB(1:1).NE.' ') THEN
+          UL=LUMAB
+          FMTMAR=FMTMAB
         ELSE
-          UL=WAC_FILES(WACMAF)%LU
-          FMTMAR=WAC_FILES(WACMAF)%FMT
+          UL=LUMAF
+          FMTMAR=FMTMAF
         ENDIF
 !
-        CALL NOUDON(UC,NAMEU, 'VELOCITY U      M/S             ',0,
-     &              VC,NAMEV, 'VELOCITY V      M/S             ',0,
-     &              DEPTH,NAMEH,  'WATER DEPTH     M               ',2,
-     &              X, Y, NPOIN2,
-     &              UL,FMTMAR,NBOR,NPTFR,AT,DDC,TM1,TM2,
-     &              UC1, UC2, VC1, VC2, ZM1, ZM2, INDIM,
-     &              'HAUTEUR',NVHMA,TEXMAB,TROUVE,UNITMAB,PHASMAB)
-        CALL OV('X=Y-Z   ',DZHDT, ZM2, ZM1, 0.D0, NPOIN2)
-        CALL OV('X=CX    ',DZHDT,DZHDT,DZHDT,1.D0/(TM2-TM1),NPOIN2)
+        CALL NOUDON(UC,NAMEU,0, VC,NAMEV,0, DEPTH,NAMEH,2, NPOIN2,
+     &              UL,FMTMAR, AT, TM1, TM2, UC1, UC2, VC1, VC2,
+     &              ZM1, ZM2, INDIM, 'HAUTEUR', NVHMA, TEXMAB,
+     &              TROUVE,UNITMAB,PHASMAB)
+        CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
+        CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TM2-TM1), DIM1=NPOIN2)
 !
-      ELSEIF (PART.EQ.-1) THEN
+      ELSEIF (PART.EQ.WAC_FULL_RUN.OR.PART.GE.WAC_API_INIT) THEN
 !
-        IF(WAC_FILES(WACCOF)%NAME(1:1).NE.' '.OR.
-     &     WAC_FILES(WACCOB)%NAME(1:1).NE.' ') THEN
-          CALL ANAMAR(UC, VC, DEPTH, ZM1, ZM2,
-     &                DZHDT, X, Y, NPOIN2, AT, DDC, LT)
+        IF(NAMCOF(1:1).NE.' '.OR.NAMCOB(1:1).NE.' ') THEN
+          CALL ANAMAR
         ENDIF
 !
       ENDIF
-      ENDIF
+!      ENDIF
 !
-      IF(PART.EQ.1) THEN
+      IF(PART.EQ.WAC_CPL_RUN) THEN
 !       water depth time gradient is updated
 !       SDEPTH has still water depth values of the previous time step)
         DO IP=1,NPOIN2
-          DZHDT(IP)=(H_TEL%R(IP)-DEPTH(IP))/DT
+          DZHDT(IP)=(HTEL%R(IP)-DEPTH(IP))/(NIT*DT)
         ENDDO
 !       water depth is updated
-        CALL OV('X=Y     ',DEPTH,H_TEL%R,H_TEL%R,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=DEPTH, Y=HTEL%R, DIM1=NPOIN2)
       ENDIF
 !
 !     UPDATES THE CURRENT AND WATER DEPTH GRADIENTS AT TIME 'AT'
 !
       IF(.NOT.PROINF) THEN
         CALL VECTOR(SDZX,'=','GRADF          X',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
         CALL VECTOR(SDZY,'=','GRADF          Y',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       ENDIF
 !
       CALL VECTOR(SDUX,'=','GRADF          X',IELM2,1.D0,SUC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       CALL VECTOR(SDUY,'=','GRADF          Y',IELM2,1.D0,SUC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
       CALL VECTOR(SDVX,'=','GRADF          X',IELM2,1.D0,SVC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
       CALL VECTOR(SDVY,'=','GRADF          Y',IELM2,1.D0,SVC,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
 !     INTEGRAL OF TEST FUNCTIONS
 !
-      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST0,
-     &            ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+      CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,ST1,
+     &            ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,ASSPAR=.TRUE.)
 !
-      CALL OV('X=1/Y   ',T0 ,T0, T0, 0.D0, NPOIN2)
+      CALL OV('X=1/Y   ', X=T0 ,Y=T0, DIM1=NPOIN2)
 !
 !     DIVISION BY INTEGRAL OF TEST FUNCTIONS TO GET NODAL VALUES
 !
       IF(.NOT.PROINF) THEN
-        CALL OV('X=XY    ',DZX, T0, T0, 0.D0, NPOIN2)
-        CALL OV('X=XY    ',DZY, T0, T0, 0.D0, NPOIN2)
+        CALL OV('X=XY    ', X=DZX, Y=T0, DIM1=NPOIN2)
+        CALL OV('X=XY    ', X=DZY, Y=T0, DIM1=NPOIN2)
       ENDIF
-      CALL OV('X=XY    ',DUX, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DVX, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DUY, T0, T0, 0.D0, NPOIN2)
-      CALL OV('X=XY    ',DVY, T0, T0, 0.D0, NPOIN2)
+      CALL OV('X=XY    ', X=DUX, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DVX, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DUY, Y=T0, DIM1=NPOIN2)
+      CALL OV('X=XY    ', X=DVY, Y=T0, DIM1=NPOIN2)
 !
 !-----------------------------------------------------------------------
 !

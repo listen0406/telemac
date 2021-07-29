@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE FRICTION_CALC
-!                    ************************
+!                   ************************
+                    SUBROUTINE FRICTION_CALC
+!                   ************************
 !
      &(N_START, N_END, KFROT, NDEF, VK, GRAV,
      & KARMAN, CHESTR, DW_MESH, HC, VRES, CF)
@@ -27,7 +27,6 @@
 !
 !history  F. HUVELIN
 !+        20/04/2004
-!+
 !+
 !
 !history  J-M HERVOUET (LNHE)
@@ -76,19 +75,15 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                       :: I, ITER
-      DOUBLE PRECISION, PARAMETER   :: TIERS = 1.D0/3.D0
-      DOUBLE PRECISION, PARAMETER   :: SUR30 = 1.D0/30.D0
+      DOUBLE PRECISION              :: TIERS
       DOUBLE PRECISION              :: UNORM, INLOG, AUX
       DOUBLE PRECISION              :: OLDUST, OLDCF
       DOUBLE PRECISION              :: RE, UST, DW, DWPLUS
       DOUBLE PRECISION              :: TERM1,TERM2
 !
-!=======================================================================!
-!=======================================================================!
-!                               PROGRAMME                               !
-!=======================================================================!
-!=======================================================================!
+!-----------------------------------------------------------------------
 !
+      TIERS = 1.D0/3.D0
       SELECT CASE (KFROT)
 !
 ! NO FRICTION
@@ -284,17 +279,14 @@
 !
       CASE DEFAULT
 !
-        IF (LNG.EQ.1) WRITE(LU,1) KFROT
-1       FORMAT(I5,' : LOI DE FROTTEMENT INCONNUE')
-        IF (LNG.EQ.2) WRITE(LU,2) KFROT
+        WRITE(LU,2) KFROT
 2       FORMAT(I5,' : UNKNOWN FRICTION LAW')
         CALL PLANTE(1)
         STOP
 !
       END SELECT
 !
-!=======================================================================!
-!=======================================================================!
+!-----------------------------------------------------------------------
 !
       RETURN
       END

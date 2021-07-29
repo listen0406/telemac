@@ -1,9 +1,9 @@
-!                    ****************
-                     SUBROUTINE ELEBD
-!                    ****************
+!                   ****************
+                    SUBROUTINE ELEBD
+!                   ****************
 !
      &(NELBOR,NULONE,KP1BOR,IFABOR,NBOR,IKLE,SIZIKL,IKLBOR,NELEM,NELMAX,
-     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,IFANUM,OPTASS,ISEG,T1,T2,T3,NELEBX,
+     & NPOIN,NPTFR,IELM,LIHBOR,KLOG,ISEG,T1,T2,T3,NELEBX,
      & NELEB)
 !
 !***********************************************************************
@@ -70,7 +70,6 @@
 !|                |   | 11 : TRIANGLES.
 !|                |   | 21 : QUADRILATERES.
 !| IFABOR         |-->| TABLEAU DES VOISINS DES FACES.
-!| IFANUM         |---|
 !| IKLBOR         |<--| CONNECTIVITY TABLE OF BOUNDARY ELEMENTS
 !| IKLE           |-->| NUMEROS GLOBAUX DES POINTS DE CHAQUE ELEMENT.
 !| ISEG           |---|
@@ -85,8 +84,6 @@
 !| NPTFR          |-->| NOMBRE DE POINTS FRONTIERES.
 !| NULONE         |<--| NUMERO LOCAL D'UN POINT DE BORD DANS
 !|                |   | L'ELEMENT ADJACENT DONNE PAR NELBOR
-!| OPTASS         |-->| OPTION FOR MATRIX STORAGE
-!|                |   | 1: EBE  3:EDGE-BASED
 !| SIZIKL         |-->| FIRST DIMENSION OF IKLE
 !| T2             |---|
 !| T3             |---|
@@ -101,7 +98,7 @@
 !
       INTEGER, INTENT(IN)    :: KLOG,NELMAX,NELEM,SIZIKL,NELEBX
       INTEGER, INTENT(INOUT) :: NELEB
-      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,IELM,OPTASS
+      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,IELM
       INTEGER, INTENT(INOUT) :: NELBOR(NELEBX),NULONE(NELEBX,2)
       INTEGER, INTENT(INOUT) :: KP1BOR(NPTFR,2)
       INTEGER, INTENT(INOUT) :: NBOR(*)
@@ -109,8 +106,7 @@
       INTEGER, INTENT(IN)    :: IKLE(SIZIKL,*)
       INTEGER, INTENT(IN)    :: LIHBOR(NPTFR)
       INTEGER, INTENT(INOUT) :: IKLBOR(NELEBX,2)
-      INTEGER, INTENT(INOUT) :: IFANUM(NELMAX,*)
-      INTEGER, INTENT(IN)    :: ISEG(NPTFR)
+      INTEGER, INTENT(IN)    :: ISEG(*)
       INTEGER, INTENT(INOUT) :: T1(NPOIN),T2(NPOIN),T3(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -131,9 +127,7 @@
         NPT = 3
         KEL = 1
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,900) IELM
-        IF(LNG.EQ.2) WRITE(LU,901) IELM
-900     FORMAT(1X,'ELEBD : IELM=',1I6,' TYPE D''ELEMENT INCONNU')
+        WRITE(LU,901) IELM
 901     FORMAT(1X,'ELEBD: IELM=',1I6,' UNKNOWN TYPE OF ELEMENT')
         CALL PLANTE(1)
         STOP
@@ -157,18 +151,10 @@
       ENDDO
       DO I = 1, NPOIN
         IF(T1(I).GT.1) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ELEBD : LE POINT ',I
-            WRITE(LU,*) 'APPARAIT SUR ',T1(I)
-            WRITE(LU,*) 'FRONTIERES DIFFERENTES'
-            WRITE(LU,*) 'MAILLAGE NON CONFORME'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'ELEBD: POINT ',I
-            WRITE(LU,*) 'APPEARS ON ',T1(I)
-            WRITE(LU,*) 'DIFFERENT BOUNDARIES'
-            WRITE(LU,*) 'WRONG MESH'
-          ENDIF
+          WRITE(LU,*) 'ELEBD: POINT ',I
+          WRITE(LU,*) 'APPEARS ON ',T1(I)
+          WRITE(LU,*) 'DIFFERENT BOUNDARIES'
+          WRITE(LU,*) 'WRONG MESH'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -202,30 +188,16 @@
                   IFABOR(IELEM,IFACE)=0
                 ENDIF
               ELSE
-                IF(LNG.EQ.1) THEN
-                  IF(T3(I1).EQ.0) THEN
-                    WRITE(LU,*) 'LE POINT ',I1,' EST SUR UN BORD'
-                  ENDIF
-                  IF(T3(I2).EQ.0) THEN
-                    WRITE(LU,*) 'LE POINT ',I2,' EST SUR UN BORD'
-                  ENDIF
-                  WRITE(LU,*) 'MAIS PAS DANS LA LISTE DES POINTS DE'
-                  WRITE(LU,*) 'BORD OU BIEN LE NOMBRE DE LIGNES DU'
-                  WRITE(LU,*) 'FICHIER DES CONDITIONS AUX LIMITES'
-                  WRITE(LU,*) 'EST PLUS GRAND QUE :',NPTFR
-                  WRITE(LU,*) 'TROUVE DANS LE FICHIER DE GEOMETRIE'
-                ELSEIF(LNG.EQ.2) THEN
-                  IF(T3(I1).EQ.0) THEN
-                    WRITE(LU,*) 'POINT ',I1,' IS ON A BOUNDARY'
-                  ENDIF
-                  IF(T3(I2).EQ.0) THEN
-                    WRITE(LU,*) 'POINT ',I2,' IS ON A BOUNDARY'
-                  ENDIF
-                  WRITE(LU,*) 'BUT NOT IN THE LIST OF BOUNDARY POINTS'
-                  WRITE(LU,*) 'OR THE NUMBER OF LINES IN THE BOUNDARY'
-                  WRITE(LU,*) 'CONDITIONS FILE IS GREATER THAN:',NPTFR
-                  WRITE(LU,*) 'NUMBER TAKEN IN THE GEOMETRY FILE'
+                IF(T3(I1).EQ.0) THEN
+                  WRITE(LU,*) 'POINT ',I1,' IS ON A BOUNDARY'
                 ENDIF
+                IF(T3(I2).EQ.0) THEN
+                  WRITE(LU,*) 'POINT ',I2,' IS ON A BOUNDARY'
+                ENDIF
+                WRITE(LU,*) 'BUT NOT IN THE LIST OF BOUNDARY POINTS'
+                WRITE(LU,*) 'OR THE NUMBER OF LINES IN THE BOUNDARY'
+                WRITE(LU,*) 'CONDITIONS FILE IS GREATER THAN:',NPTFR
+                WRITE(LU,*) 'NUMBER TAKEN IN THE GEOMETRY FILE'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -300,15 +272,7 @@
       ENDDO
 !
       IF(I1.EQ.0.OR.I2.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,810) IPT,K1,IEL
-        IF(LNG.EQ.2) WRITE(LU,811) IPT,K1,IEL
-810     FORMAT(1X,'ELEBD: ERREUR AU POINT : ',I10                    ,/,
-     &         1X,'       LE POINT DE BORD :',I10                    ,/,
-     &         1X,'       N''APPARTIENT PAS A L''ELEMENT : ',I10     ,/,
-     &         1X,'       CAUSES POSSIBLES :  '                      ,/,
-     &         1X,'       LE FICHIER DES CONDITIONS AUX LIMITES NE'  ,/,
-     &         1X,'       CORRESPOND PAS AU FICHIER DE GEOMETRIE  '  ,/,
-     &         1X,'       OU LE MAILLAGE A UNE TOPOLOGIE DEFECTUEUSE')
+        WRITE(LU,811) IPT,K1,IEL
 811     FORMAT(1X,'ELEBD: ERROR AT POINT:',    I10                   ,/,
      &         1X,'       THE BOUNDARY POINT:',I10                   ,/,
      &         1X,'       DOES NOT BELONG TO ELEMENT : ',I10         ,/,

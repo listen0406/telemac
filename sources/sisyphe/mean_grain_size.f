@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE MEAN_GRAIN_SIZE
-!                    **************************
+!                   **************************
+                    SUBROUTINE MEAN_GRAIN_SIZE
+!                   **************************
 !
 !
 !***********************************************************************
@@ -8,8 +8,6 @@
 !***********************************************************************
 !
 !brief    GEOMETRIC MEAN GRAIN SIZES OF ACTIVE-LAYER AND UNDER-LAYER.
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
 !
 !history  BUI MINH DUC
 !+        **/11/2002
@@ -60,6 +58,8 @@
         IF(ACLADM%R(J).LE.0.D0) ACLADM%R(J) = FDM(1)
         IF(UNLADM%R(J).LE.0.D0) UNLADM%R(J) = ACLADM%R(J)
       ENDDO
+
+      CALL USER_MEAN_GRAIN_SIZE
 !
 !-----------------------------------------------------------------------
 !

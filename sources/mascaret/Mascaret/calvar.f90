@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -19,7 +19,7 @@
 subroutine CALVAR( &
                 QMIN , &
                 QMAJ , &
-                SMIN , & 
+                SMIN , &
                 SMAJ , &
                 BETA , &
                XFRON , &
@@ -50,7 +50,7 @@ subroutine CALVAR( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL , N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 ! FONCTION :
@@ -160,10 +160,9 @@ subroutine CALVAR( &
 
    !.. Variables locales ..
    !-----------------------
-   real(DOUBLE)   :: DELTAZ,NRJ,ZSEUIL,Surf_basse,surf_haute,SD,SG,ALD,ALG,ALARG
-   real(DOUBLE)   :: hauteur_basse,hauteur_haute,Y,SurfaceMouilleeBasse
-   real(DOUBLE)   :: Toto,DIFF
-   integer        :: NOEUD,IBIEF,PasHaut,PasBas,Pas_Milieu,nombre_Pas,NT,NMAX,JGP1
+   real(DOUBLE)   :: DELTAZ,ZSEUIL,Surf_basse,surf_haute,SD,SG,ALD,ALG,ALARG
+   real(DOUBLE)   :: hauteur_basse,hauteur_haute
+   integer        :: NOEUD,IBIEF,PasHaut
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
    !============================= Instructions ===========================

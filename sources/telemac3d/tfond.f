@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE TFOND
-!                    ****************
+!                   ****************
+                    SUBROUTINE TFOND
+!                   ****************
 !
      &(AUBOR,CF,U2D,V2D,U3D,V3D,W3D,KARMAN,LISRUF,PROPNU,Z,NPOIN,KFROT,
      & RUGOF,UETCAR,NONHYD,OPTBAN,HN,GRAV,IPBOT,NPLAN)
@@ -165,9 +165,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,402) KFROT
-          IF(LNG.EQ.2) WRITE(LU,403) KFROT
-402       FORMAT(1X,'TFOND : LOI DE FROTTEMENT INCONNUE : ',1I6)
+          WRITE(LU,403) KFROT
 403       FORMAT(1X,'TFOND : UNKNOWN LAW OF FRICTION : ',1I6)
           CALL PLANTE(1)
           STOP
@@ -178,9 +176,7 @@
       ELSE
 !     ****
 !
-        IF(LNG.EQ.1) WRITE(LU,400) LISRUF
-        IF(LNG.EQ.2) WRITE(LU,401) LISRUF
-400     FORMAT(1X,'TFOND : REGIME DE TURBULENCE INCONNU : ',1I6)
+        WRITE(LU,401) LISRUF
 401     FORMAT(1X,'TFOND : UNKNOWN TURBULENCE MODEL : ',1I6)
         CALL PLANTE(1)
         STOP

@@ -1,14 +1,14 @@
-!                    *****************
-                     SUBROUTINE DIFSOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIFSOU
+!                   *****************
 !
-     &(TEXP,TIMP,YASMI,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
-     & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NSIPH,ENTSIP,SORSIP,
-     & DSIP,TSIP,NBUSE,ENTBUS,SORBUS,DBUS,TBUS,NWEIRS,TYPSEUIL,
-     & N_NGHB_W_NODES,NDGA1,NDGB1,TWEIRA,TWEIRB)
+     &(TEXP,TIMP,TSCEXP,HPROP,TN,TETAT,NREJET,ISCE,DSCE,TSCE,
+     & MAXSCE,MAXTRA,AT,DT,MASSOU,NTRAC,FAC,NBUSE,ENTBUS,SORBUS,
+     & DBUS,TBUS,NWEIRS,TYPSEUIL,N_NGHB_W_NODES,
+     & NREG,PT_IN_POLY,TNP,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2
+! TELEMAC2D   V8P0
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -54,7 +54,7 @@
 !history  J-M HERVOUET (LNHE)
 !+        26/07/2012
 !+        V6P2
-!+   In parallel, P_DSUM on MASSOU must be done once at the end
+!+   In parallel, P_SUM on MASSOU must be done once at the end
 !
 !history  C.COULET (ARTELIA)
 !+        14/06/2013
@@ -94,14 +94,18 @@
 !+        V7P2
 !+   Tentative update for weirs type 2 (parallel treatment)
 !
+!history  S.E.BOURBAN (HRW)
+!+        20/01/2018
+!+        V7P4
+!+   Removal of local YASMI setup, now done in POINT_TELEMAC2D, ahead
+!+   of logical YESIMP for the memory allocation of implicit arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
 !| DBUS           |-->| DISCHARGE OF TUBES.
 !| DSCE           |-->| DISCHARGE OF POINT SOURCES
-!| DSIP           |-->| DISCHARGE OF CULVERT.
 !| DT             |-->| TIME STEP
 !| ENTBUS         |-->| INDICES OF ENTRY OF TUBES IN GLOBAL NUMBERING
-!| ENTSIP         |-->| INDICES OF ENTRY OF PIPE IN GLOBAL NUMBERING
 !| FAC            |-->| IN PARALLEL :
 !|                |   | 1/(NUMBER OF SUB-DOMAINS OF THE POINT)
 !| HPROP          |-->| PROPAGATION DEPTH
@@ -109,13 +113,11 @@
 !| MASSOU         |<--| MASS OF TRACER ADDED BY SOURCE TERM
 !| MAXSCE         |-->| MAXIMUM NUMBER OF SOURCES
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
-!| NBUSE          |-->| NUMBER OF TUBES
+!| NBUSE          |-->| NUMBER OF CULVERTS
 !| NREJET         |-->| NUMBER OF POINT SOURCES.
-!| NSIPH          |-->| NUMBER OF CULVERTS
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| NWEIRS         |-->| NUMBER OF WEIRS
 !| SORBUS         |-->| INDICES OF TUBES EXITS IN GLOBAL NUMBERING
-!| SORSIP         |-->| INDICES OF PIPES EXITS IN GLOBAL NUMBERING
 !| TBUS           |-->| VALUES OF TRACERS AT TUBES EXTREMITY
 !| TETAT          |-->| COEFFICIENT OF IMPLICITATION FOR TRACERS.
 !| TEXP           |-->| EXPLICIT SOURCE TERM.
@@ -125,25 +127,23 @@
 !| TSCEXP         |<--| EXPLICIT SOURCE TERM OF POINT SOURCES
 !|                |   | IN TRACER EQUATION, EQUAL TO:
 !|                |   | TSCE - ( 1 - TETAT ) TN
-!| TSIP           |-->| VALUES OF TRACERS AT CULVERT EXTREMITY
 !| TWEIRA         |-->| VALUES OF TRACERS ON SIDE A OF WEIR
 !| TWEIRB         |-->| VALUES OF TRACERS ON SIDE B OF WEIR
 !| TYPSEUIL       |-->| TYPE OF WEIRS (IF = 2, WEIRS TREATED AS SOURCES POINTS)
-!| YASMI          |<--| IF YES, THERE ARE IMPLICIT SOURCE TERMS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_TELEMAC2D, ONLY: LOITRAC, COEF1TRAC, QWA, QWB,
-     &  MAXNPS,U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
+      USE DECLARATIONS_WAQTEL, ONLY: WAQTR,RANKTR
+      USE DECLARATIONS_TELEMAC2D, ONLY:
+     &  U,V,UNSV2D,V2DPAR,VOLU2D,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &  T11,T12,MESH,MSK,
-     &  IELMU,S,NPOIN,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,IND_T,LT,
-     &  ICONVFT,OPTADV_TR,PATMOS,LISTIN,GRAV,ZF,DEBUG,IND_S,MASKEL,
+     &  IELMU,S,CF,H,SECCURRENTS,SEC_AS,SEC_DS,SEC_R,
+     &  ICONVFT,DEBUG,MASKEL,
      &  MARDAT,MARTIM,LAMBD0,PHI0,
-     &  WNODES_PROC,WNODES
-      USE DECLARATIONS_WAQTEL,ONLY: FORMRS,O2SATU,ADDTR,WAQPROCESS,
-     &  WATTEMP,RSW,ABRS,RAYEFF
+     &  WNODES_PROC,WNODES,AK,EP,ITURB,GRAV
+      USE METEO_TELEMAC, ONLY: PATMOS
       USE INTERFACE_WAQTEL
 !
       USE DECLARATIONS_SPECIAL
@@ -152,31 +152,30 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN)    :: ISCE(*),NREJET,NTRAC
-      INTEGER          , INTENT(IN)    :: NSIPH,NBUSE,NWEIRS
+      INTEGER          , INTENT(IN)    :: NBUSE,NWEIRS
       INTEGER          , INTENT(IN)    :: N_NGHB_W_NODES
-      INTEGER          , INTENT(IN)    :: ENTSIP(NSIPH),SORSIP(NSIPH)
       INTEGER          , INTENT(IN)    :: ENTBUS(NBUSE),SORBUS(NBUSE)
       INTEGER          , INTENT(IN)    :: MAXSCE,MAXTRA,TYPSEUIL
       INTEGER          , INTENT(IN)    :: FAC(*)
-      LOGICAL          , INTENT(INOUT) :: YASMI(*)
+      INTEGER          , INTENT(IN)    :: NPOIN,NREG
+      INTEGER          , INTENT(IN)    :: TNP(NREG)
+      INTEGER          , INTENT(IN)    :: PT_IN_POLY(MAXSCE,*)
       DOUBLE PRECISION , INTENT(IN)    :: AT,DT,TETAT,DSCE(*)
-      DOUBLE PRECISION , INTENT(IN)    :: DSIP(NSIPH),DBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(IN)    :: DBUS(NBUSE)
       DOUBLE PRECISION , INTENT(IN)    :: TSCE(MAXSCE,MAXTRA)
       DOUBLE PRECISION , INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: TN,HPROP,TSIP,TBUS
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: TWEIRA,TWEIRB
-      TYPE(BIEF_OBJ)   , INTENT(IN)    :: NDGA1,NDGB1
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(IN)    :: HPROP,TBUS
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TSCEXP,TEXP,TIMP,TN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,K,IR,ITRAC,N,INDIC,NTRA
+      INTEGER I,J,K,IR,ITRAC,N,NTRA
+      INTEGER TTL,IREG,II
       LOGICAL DISTRI
 !
       DOUBLE PRECISION DEBIT,TRASCE
       DOUBLE PRECISION DENOM,NUMER,NORM2,SEC_RMAX,RMAX
 !
-      DOUBLE PRECISION H1,H2,TRUP,TRDO,AB,DZ
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-6
 !
       INTRINSIC SQRT
@@ -195,57 +194,9 @@
       DO ITRAC=1,NTRA
         CALL OS('X=0     ',X=TSCEXP%ADR(ITRAC)%P)
         CALL OS('X=0     ',X=TEXP%ADR(ITRAC)%P)
+        CALL OS('X=0     ',X=TIMP%ADR(ITRAC)%P)
         MASSOU(ITRAC) = 0.D0
       ENDDO
-!
-!-----------------------------------------------------------------------
-!     INITIALIALIZATION OF YASMI
-      IF(LT.EQ.1)THEN
-        DO ITRAC=1,NTRA   
-          IF(LOITRAC(ITRAC).EQ.0) THEN
-            YASMI(ITRAC)=.FALSE.
-          ELSEIF(LOITRAC(ITRAC).EQ.1) THEN
-            YASMI(ITRAC)=.TRUE.
-          ELSE
-            IF(LNG.EQ.1) WRITE(LU,*) 'DIFSOU : LOI NON PROGRAMMEE'
-            IF(LNG.EQ.2) WRITE(LU,*) 'DIFSOU : LAW NOT IMPLEMENTED'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDDO
-!       WHEN COUPLING WITH WAQTEL, PREPARE IMPLICIT SOURCE TERMS
-!
-        IF(INCLUS(COUPLING,'WAQTEL')) THEN
-          CALL YASMI_WAQ(NTRA,YASMI)
-        ENDIF
-      ENDIF
-!
-!     IMPLICIT SOURCE TERMS (DEPENDING ON THE LAW CHOSEN)
-!
-      DO ITRAC=1,NTRA
-        IF(LOITRAC(ITRAC).EQ.1) THEN
-          CALL OS('X=CY    ',X=TIMP%ADR(ITRAC)%P,Y=HPROP,
-     &            C=-2.3D0/COEF1TRAC(ITRAC)/3600.D0)
-        ENDIF
-      ENDDO
-!
-!                                   N+1
-!     EXAMPLE WHERE WE ADD -0.0001 F      IN THE RIGHT HAND-SIDE
-!     OF THE TRACER EQUATION THAT BEGINS WITH DF/DT=...
-!     (T12=SMI WILL BE DIVIDED BY HPROP IN CVDFTR, THE EQUATION IS:
-!     DT/DT=...+SMI*T(N+1)/H
-!
-!     HERE THIS IS DONE FOR TRACER 3 ONLY IN A RECTANGULAR ZONE
-!
-!     CALL OS('X=0     ',X=TIMP%ADR(3)%P)
-!     DO I=1,HPROP%DIM1
-!       IF(X(I).GE.263277.D0.AND.X(I).LE.265037.D0) THEN
-!       IF(Y(I).GE.379007.D0.AND.Y(I).LE.380326.D0) THEN
-!         TIMP%ADR(3)%P%R(I)=-0.00001D0*HPROP%R(I)
-!       ENDIF
-!       ENDIF
-!     ENDDO
-!     YASMI(3)=.TRUE.
 !
 !-----------------------------------------------------------------------
 !
@@ -255,7 +206,7 @@
 !
       DO ITRAC=1,NTRA
 !
-        IF(NREJET.GT.0) THEN
+        IF(NREJET.GT.0.AND.NREG.EQ.0) THEN
 !
           DO I = 1 , NREJET
 !
@@ -283,7 +234,7 @@
 !               SOURCE TERM ADDED TO THE MASS OF TRACER
                 IF(NCSIZE.GT.1) THEN
 !                 FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!                 (SEE CALL TO P_DSUM BELOW)
+!                 (SEE CALL TO P_SUM BELOW)
                   MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(IR)
                 ELSE
                   MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
@@ -299,42 +250,55 @@
 !
           ENDDO
 !
-        ENDIF
+        ELSEIF(NREG.NE.0) THEN
 !
-        IF(NSIPH.GT.0) THEN
-          DO I = 1 , NSIPH
-            IR = ENTSIP(I)
-            IF(IR.GT.0) THEN
-              IF(NCSIZE.GT.1) THEN
-!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
-                MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(I)*FAC(IR)
-              ELSE
-                MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(I)
-              ENDIF
-              TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &           TSIP%ADR(ITRAC)%P%R(I) -
-     &           (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+          DO IREG = 1 , NREG
+!
+            TTL = TNP(IREG)
+!           TEST USEFUL FOR PARALLEL MODE
+            IF(TTL.NE.0) THEN
+              DO I=1,TTL
+                II=PT_IN_POLY(IREG,I)
+                DEBIT=DSCE(IREG)
+                IF(DEBIT.GT.0.D0) THEN
+                  TRASCE = TSCE(IREG,ITRAC)
+                ELSE
+!                 THE VALUE AT THE SOURCE IS TN IF THE FLOW IS OUTGOING
+!                 IT WILL BE WRONG BUT NOT CONSIDERED FOR LOCALLY IMPLICIT
+!                 SCHEMES
+                  TRASCE = TN%ADR(ITRAC)%P%R(II)
+                ENDIF
+!
+!               SCHEME SENSITIVE, HERE NOT FOR LOCALLY IMPLICIT SCHEMES
+!               BECAUSE THEY WILL DO THE JOB THEMSELVES
+!
+                DISTRI=.FALSE.
+                IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE.
+                IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE.
+!
+                IF(.NOT.DISTRI) THEN
+!                 SOURCE TERM ADDED TO THE MASS OF TRACER
+                  IF(NCSIZE.GT.1) THEN
+!                   FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!                   (SEE CALL TO P_SUM BELOW)
+                    MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE*FAC(II)
+                  ELSE
+                    MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DEBIT*TRASCE
+                  ENDIF
+                  TRASCE = TRASCE -(1.D0-TETAT) * TN%ADR(ITRAC)%P%R(II)
+                ENDIF
+                TSCEXP%ADR(ITRAC)%P%R(II) = TSCEXP%ADR(ITRAC)%P%R(II)
+     &                                    + TRASCE
+!
+!               THE IMPLICIT PART OF THE TERM - T * SCE
+!               IS DEALT WITH IN CVDFTR.
+              ENDDO
+!
             ENDIF
-            IR = SORSIP(I)
-            IF(IR.GT.0) THEN
-              IF(NCSIZE.GT.1) THEN
-!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(NSIPH+I)*FAC(IR)
-              ELSE
-                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DSIP(I)*
-     &                        TSIP%ADR(ITRAC)%P%R(NSIPH+I)
-              ENDIF
-              TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &           TSIP%ADR(ITRAC)%P%R(NSIPH+I) -
-     &           (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
+!
           ENDDO
-        ENDIF
+!
+        ENDIF !NREJET ET NREG
 !
         IF(NBUSE.GT.0) THEN
           DO I = 1 , NBUSE
@@ -342,7 +306,7 @@
             IF(IR.GT.0) THEN
               IF(NCSIZE.GT.1) THEN
 !               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
+!               (SEE CALL TO P_SUM BELOW)
                 MASSOU(ITRAC)=MASSOU(ITRAC)-DT*DBUS(I)*
      &                        TBUS%ADR(ITRAC)%P%R(I)*FAC(IR)
               ELSE
@@ -357,7 +321,7 @@
             IF(IR.GT.0) THEN
               IF(NCSIZE.GT.1) THEN
 !               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!               (SEE CALL TO P_DSUM BELOW)
+!               (SEE CALL TO P_SUM BELOW)
                 MASSOU(ITRAC)=MASSOU(ITRAC)+DT*DBUS(I)*
      &                        TBUS%ADR(ITRAC)%P%R(NBUSE+I)*FAC(IR)
               ELSE
@@ -371,80 +335,39 @@
           ENDDO
         ENDIF
 !
-        IF(NWEIRS.GT.0.AND.TYPSEUIL.EQ.2) THEN
-          DO N=1,N_NGHB_W_NODES
-            IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
-          ENDDO
-50        CONTINUE
-          DO I=1, WNODES_PROC(N)%NB_NODES
-            IR = WNODES_PROC(N)%NUM_LOC(I)
-            K  = WNODES_PROC(N)%LIST_NODES(I)
-            IF(NCSIZE.GT.1) THEN
-!             FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
-!             (SEE CALL TO P_DSUM BELOW)
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)*FAC(IR)
-            ELSE
-              MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
-     &                      WNODES(K)%TRAC(ITRAC)
-            ENDIF
-            WRITE(LU,*) 'difsou ',I,IR,K,TSCEXP%ADR(ITRAC)%P%R(IR),
-     &         WNODES(K)%TRAC(ITRAC)
-            IF(WNODES(K)%QN.GT.0.D0) THEN
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ELSE
-            TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
-     &         WNODES(K)%TRAC(ITRAC) -
-     &         (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
-            ENDIF
+        IF(TYPSEUIL.EQ.2) THEN
+          IF(N_NGHB_W_NODES.GT.0) THEN
+            DO N=1,N_NGHB_W_NODES
+              IF(WNODES_PROC(N)%NUM_NEIGH.EQ.IPID) GOTO 50
+            ENDDO
+50          CONTINUE
+            DO I=1, WNODES_PROC(N)%NB_NODES
+              IR = WNODES_PROC(N)%NUM_LOC(I)
+              K  = WNODES_PROC(N)%LIST_NODES(I)
+              IF(NCSIZE.GT.1) THEN
+!               FAC TO AVOID COUNTING THE POINT SEVERAL TIMES
+!               (SEE CALL TO P_SUM BELOW)
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)*FAC(IR)
+              ELSE
+                MASSOU(ITRAC)=MASSOU(ITRAC)+DT*WNODES(K)%QN*
+     &                        WNODES(K)%TRAC(ITRAC)
+              ENDIF
+              IF((WNODES(K)%QN.GT.0.D0).OR.(WNODES(K)%QN.LT.0.D0)) THEN
+                TSCEXP%ADR(ITRAC)%P%R(IR)=TSCEXP%ADR(ITRAC)%P%R(IR) +
+     &              WNODES(K)%TRAC(ITRAC) -
+!             The computation of discharge and by consequence the tracer is done explicitly
+!             thus TETAT should be equal to 0 in the following term (forced in lecdon)
+     &              (1.D0 - TETAT) * TN%ADR(ITRAC)%P%R(IR)
+              ENDIF
 !
-!              H1 = 0.D0
-!              TRUP = 0.D0
-!              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!     &                                            WAQPROCESS.EQ.3))THEN
-!                  H1   = HPROP%R(IR)
-!                  TRUP = TN%ADR(NTRAC-ADDTR+1)%P%R(IR)
-!                  IF(NCSIZE.GT.1)THEN 
-!                    H1   = P_DMIN(H1  )+P_DMAX(H1  )
-!                    TRUP = P_DMIN(TRUP)+P_DMAX(TRUP)
-!                  ENDIF
-!                ENDIF
-!              ENDIF
-!              H2   = 0.D0
-!              TRDO = 0.D0
-!              IF(IR.GT.0) THEN
-!!               RECUPERATE H FOR WAQ (O2 OR EUTRO)
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!     &                                            WAQPROCESS.EQ.3))THEN
-!                  H2  = HPROP%R(IR)
-!                  IF(NCSIZE.GT.1)THEN 
-!                    H2   = P_DMIN(H2  )+P_DMAX(H2  )
-!                  ENDIF
-!                ENDIF
-!!               CONTRIBUTION TO WAQ
-!                IF(INCLUS(COUPLING,'WAQTEL').AND.(WAQPROCESS.EQ.1.OR.
-!    &                                             WAQPROCESS.EQ.3))THEN                  DZ= ABS(H2-H1)
-!       warning: this process is a bit strange and then difficult to
-!                implement: impose that tracer TN increases spontaneously
-!                under the effect of "nothing" (sources,boundary conditions... )
-!                needs to think more about it.
-!                  CALL REAER_WEIR (FORMRS,H1,H2,ABRS,WATTEMP,EPS,
-!     &                             O2SATU,TRUP,TN,ADDTR,WAQPROCESS,
-!     &                             IR,NTRAC)
-
-!                ENDIF
-!              ENDIF               
-          ENDDO
+            ENDDO
+          ENDIF
         ENDIF
 !
         IF(NCSIZE.GT.1.AND.
-     &     (NREJET.GT.0.OR.NSIPH.GT.0.OR.NBUSE.GT.0.OR.
-     &     (NWEIRS.GT.0.AND.TYPSEUIL.EQ.2))) THEN
-           MASSOU(ITRAC)=P_DSUM(MASSOU(ITRAC))
+     &     (NREJET.GT.0.OR.NBUSE.GT.0.OR.TYPSEUIL.EQ.2)) THEN
+          MASSOU(ITRAC)=P_SUM(MASSOU(ITRAC))
         ENDIF
 !
       ENDDO
@@ -452,15 +375,37 @@
 !     WATER QUALITY CONTRIBUTION TO TRACER SOURCES
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
-      IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
         CALL SOURCE_WAQ
-     & (NPOIN,NPOIN,TEXP,TIMP,TN,NTRAC,WAQPROCESS,RAYEFF,IND_T,IND_S,H,
-     &  HPROP,U,V,CF,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T1,T2,T3,
-     &  PATMOS,LISTIN,GRAV,ZF,DEBUG,MASSOU,DT,2,VOLU2D,1,LAMBD0,PHI0,
-     &  AT,MARDAT,MARTIM,MESH%X)
-      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
+     & (NPOIN,NPOIN,TEXP,TIMP,TN,HPROP,U,V,CF,
+     &  T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T1,T2,T3,
+     &  PATMOS,2,1,
+     &  LAMBD0,PHI0,AT,MARDAT,MARTIM,MESH%X)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
       ENDIF
-
+!
+!     ICE CONTRIBUTION TO TRACER SOURCES
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
+        CALL SOURCE_FRAZIL
+     &    ( NPOIN,TEXP,TIMP,TN,HPROP,U,V, T1,S,MESH,
+     &      DT,AT,MARDAT,MARTIM, LAMBD0, CF, AK, EP, ITURB, GRAV)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
+      ENDIF
+!
+!     TOTAL CONTRIBUTION OF TEXP AND TIMP
+!
+      IF( INCLUS(COUPLING,'WAQTEL').OR.INCLUS(COUPLING,'KHIONE')) THEN
+        DO J = 1,WAQTR
+          ITRAC = RANKTR(J)
+          DO I = 1,NPOIN
+            MASSOU(ITRAC) = MASSOU(ITRAC)
+     &                  + DT*H%R(I)*TEXP%ADR(ITRAC)%P%R(I)*VOLU2D%R(I)
+          ENDDO
+          IF(NCSIZE.GT.0) MASSOU(ITRAC) = P_SUM(MASSOU(ITRAC))
+        ENDDO
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -486,7 +431,7 @@
 !       INITIALISATIONS
 !
         CALL OS('X=0     ',X=TSCEXP%ADR(NTRAC)%P)
-        YASMI(NTRAC)=.TRUE.
+!        YASMI(NTRAC)=.TRUE.
 !
 !       SOURCE TERMS
 !
@@ -521,7 +466,7 @@
      &                 +H%R(K)*TEXP%ADR(NTRAC)%P%R(K)*VOLU2D%R(K)
         ENDDO
         MASSOU(NTRAC)=MASSOU(NTRAC)*DT
-        IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_DSUM(MASSOU(NTRAC))
+        IF(NCSIZE.GT.1) MASSOU(NTRAC)=P_SUM(MASSOU(NTRAC))
 !
       ENDIF
 !

@@ -1,11 +1,11 @@
-!                    *******************
-                     SUBROUTINE HYDROMAP
-!                    *******************
+!                   *******************
+                    SUBROUTINE HYDROMAP
+!                   *******************
 !
      &(CN,X,Y,NPOIN,NCN,NBOR,KP1BOR,NPTFR)
 !
 !***********************************************************************
-! BIEF   V7P2                                         
+! BIEF   V7P2
 !***********************************************************************
 !
 !brief    INTERPOLATE CN (CURVE NUMBER, RUNOFF PARAMETER) ON THE MESH
@@ -24,10 +24,10 @@
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
-!| CN             |<--| INTERPOLATED CN VALUES 
+!| CN             |<--| INTERPOLATED CN VALUES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, EX_HYDROMAP => HYDROMAP 
+      USE BIEF, EX_HYDROMAP => HYDROMAP
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
@@ -54,7 +54,7 @@
 !                      FROM LOGICAL UNIT NCN
 !-----------------------------------------------------------------------
 !
-      CALL OV('X=C     ',CN,CN,CN,0.D0,NPOIN)
+      CALL OV('X=C     ',X=CN, C=0.D0, DIM1=NPOIN)
 !
 !  ASSESSES THE EXTENT OF DATA
 !
@@ -68,11 +68,7 @@
       ENDIF
       GO TO 20
 124   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,18) NP
-      IF(LNG.EQ.2) WRITE(LU,19) NP
-18    FORMAT(1X,'HYDROMAP (BIEF):'
-     &      ,/,1X,'ERREUR DANS LE FICHIER DES COEFFICIENTS CN'
-     &      ,/,1X,'A LA LIGNE ',I7)
+      WRITE(LU,19) NP
 19    FORMAT(1X,'HYDROMAP (BIEF):'
      &      ,/,1X,'ERROR IN THE CURVE NUMBERS FILE'
      &      ,/,1X,'AT LINE ',I7)
@@ -87,11 +83,7 @@
       ALLOCATE(LUCN(NP) ,STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,10) NP
-        IF(LNG.EQ.2) WRITE(LU,11) NP
-10      FORMAT(1X,'HYDROMAP (BIEF):'
-     &      ,/,1X,'ERREUR A L''ALLOCATION DE 3 TABLEAUX'
-     &      ,/,1X,'DE TAILLE ',I7)
+        WRITE(LU,11) NP
 11      FORMAT(1X,'HYDROMAP (BIEF):'
      &      ,/,1X,'ERROR DURING ALLOCATION OF 3 ARRAYS'
      &      ,/,1X,'OF SIZE ',I7)
@@ -109,14 +101,10 @@
         NP = NP + 1
         READ(NCN,*) XRELV(NP) , YRELV(NP) , LUCN(NP)
       ENDIF
-      GO TO 23 
+      GO TO 23
 !
 122   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,12) NP
-      IF(LNG.EQ.2) WRITE(LU,13) NP
-12    FORMAT(1X,'HYDROMAP (BIEF):'
-     &      ,/,1X,'ERREUR DANS LE FICHIER DES '
-     &      ,/,1X,'COEFFICIENTS CN, A LA LIGNE ',I7)
+      WRITE(LU,13) NP
 13    FORMAT(1X,'HYDROMAP (BIEF):'
      &      ,/,1X,'ERROR IN THE CURVE NUMBERS FILE'
      &      ,/,1X,'AT LINE ',I7)
@@ -125,12 +113,7 @@
 !
 22    CONTINUE
 !
-      IF(LNG.EQ.1) WRITE(LU,112) NP
-      IF(LNG.EQ.2) WRITE(LU,113) NP
-112   FORMAT(1X,'HYDROMAP (BIEF):'
-     &      ,/,1X,'NOMBRE DE POINTS DANS LE FICHIER DES'
-     &      ,/,1X,'COEFFICIENTS CN : ',I7
-     &      ,/,1X,'INTERPOLATION EN COURS ........')
+      WRITE(LU,113) NP
 113   FORMAT(1X,'HYDROMAP (BIEF):'
      &      ,/,1X,'NUMBER OF POINTS IN THE CURVE NUMBERS FILE:',I7
      &      ,/,1X,'INTERPOLATING ........')

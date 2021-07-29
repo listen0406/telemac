@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -26,7 +26,7 @@ function CELE( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DE LA SURFACE MOUILLEE
 !                     EN FONCTION DU TIRANT D'EAU SUR MAILLAGE INITIAL
@@ -103,6 +103,7 @@ function CELE( &
    call DICHO( JG , JD , SURF , SGEO(NOEUD,:) , ERREUR )
 
    if( Erreur%Numero /= 0 ) then
+      CELE = 0.
       return
    endif
 
@@ -120,6 +121,7 @@ function CELE( &
       Erreur%ft_c   = err_104c
       !arbredappel_old    = trim(!Erreur%arbredappel)
       !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>CELE'
+      CELE = 0.
       call TRAITER_ERREUR( Erreur , ALARG , NOEUD , JG , JD )
       return
    endif

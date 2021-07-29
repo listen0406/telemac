@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE TOB_SISYPHE
-!                    **********************
+!                   **********************
+                    SUBROUTINE TOB_SISYPHE
+!                   **********************
 !
      & (TOB, TOBW, MU, KS,KSP, KSR,CF,FW,CHESTR,UETCAR,
      &  CF_TEL,KS_TEL,CODE,
@@ -47,6 +47,12 @@
 !+        V7P2
 !+  Changing the constant 12.D0 into 11.036D0 because in the rest of the
 !+  code the Karman constant has been changed from 0.41 to 0.40.
+!
+!history  RIADH ATA
+!+        12/03/2018
+!+        V8P0
+!+  Change the call of OS by a call of OV since, when coupling, this
+!+  subroutine can be called by vectors and not structures (arguments)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -140,9 +146,10 @@
 !
         CALL KS_SISYPHE(IKS,KS,KSP,KSR,KSPRATIO,HOULE,
      &                  GRAV,XMVE,XMVS,VCE,
-     &                  HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
+     &                  HN,ACLADM,UNORM,UW,TW,NPOIN)
         CALL COEFRO_SISYPHE(CF,HN,KFROT,KS,GRAV,NPOIN,HMIN,KARMAN)
-        IF(CODE(1:7).EQ.'TELEMAC') CALL OS('X=Y     ', X=KS_TEL, Y=KS)
+        IF(CODE(1:7).EQ.'TELEMAC')
+     &   CALL OV( 'X=Y     ', KS_TEL%R, KS%R, KS%R, 0.D0, NPOIN)
 !
       ELSE
 !
@@ -151,7 +158,7 @@
 ! -- > from the steering file of Sisyphe
 !
         IF(CODE(1:7).EQ.'TELEMAC') THEN
-          CALL OV('X=Y     ',CF%R,CF_TEL%R,CF_TEL%R,0.D0,CF%DIM1)
+          CALL OV('X=Y     ', X=CF%R, Y=CF_TEL%R, DIM1=CF%DIM1)
         ELSE
           CALL COEFRO_SISYPHE(CF,HN,KFROT,CHESTR,GRAV,NPOIN,HMIN,KARMAN)
         ENDIF

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE IMPVEC
-!                    *****************
+!                   *****************
+                    SUBROUTINE IMPVEC
+!                   *****************
 !
      &(VEC,NOM,NPOIN)
 !
@@ -50,12 +50,10 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1.OR.LNG.EQ.2) WRITE(LU,'(//,1X,A32,//)') NOM
+      WRITE(LU,'(//,1X,A32,//)') NOM
 !
-      IF(LNG.EQ.1.OR.LNG.EQ.2) THEN
-        WRITE(LU,40) (IPOIN,VEC(IPOIN),IPOIN=1,NPOIN)
-40      FORMAT(7(1X,1I5,':',G13.5))
-      ENDIF
+      WRITE(LU,40) (IPOIN,VEC(IPOIN),IPOIN=1,NPOIN)
+40    FORMAT(7(1X,1I5,':',G13.5))
 !
 !-----------------------------------------------------------------------
 !

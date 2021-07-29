@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE EXACTE
-!                    *****************
+!                   *****************
+                    SUBROUTINE EXACTE
+!                   *****************
 !
      &(H,X,NPOIN)
 !
@@ -29,6 +29,7 @@
 !**********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
       IMPLICIT NONE
 !
       INTEGER I,J,NPOIN
@@ -66,7 +67,7 @@
 !
 ! CRITICAL WATER DEPTH
 !
-      YC=(Q**2/9.81D0)**UNT
+      YC=(Q**2/GRAV)**UNT
 !
 ! WATER DEPTH FOR UNIFORM REGIME
 !
@@ -130,7 +131,7 @@
         G=ALFA2*(ATAN(F1)-ATAN(F4))-ALFA1*(ATAN(F2)-ATAN(F3))
      &    +(1.D0/40.0D0)*(BETA2*(LOG(ABS(Z1))+LOG(ABS(Z4)))
      &    +BETA1*(LOG(ABS(Z2))+LOG(ABS(Z3))))
-     &    -UNDIX*(LOG(ABS(ETA**UNT-1.D0))-LOG(ABS(ETA**UNT+1.D0)))
+     &    -UNDIX*(LOG(ABS(ETA**UNT-1.D0))+LOG(ABS(ETA**UNT+1.D0)))
 !
         FT=ALFA1*(ATAN(F1T)+ATAN(F4T))-ALFA2*(ATAN(F2T)+ATAN(F3T))
      &    +(1.D0/40.D0)*(BETA1*(LOG(ABS(Z1T))-LOG(ABS(Z4T)))
@@ -140,7 +141,7 @@
         GT=ALFA2*(ATAN(F1T)-ATAN(F4T))-ALFA1*(ATAN(F2T)-ATAN(F3T))
      &    +(1.D0/40.0D0)*(BETA2*(LOG(ABS(Z1))+LOG(ABS(Z4)))
      &    +BETA1*(LOG(ABS(Z2T))+LOG(ABS(Z3T))))
-     &    -UNDIX*(LOG(ABS(ETAT**UNT-1.D0))-LOG(ABS(ETAT**UNT+1.D0)))
+     &    -UNDIX*(LOG(ABS(ETAT**UNT-1.D0))+LOG(ABS(ETAT**UNT+1.D0)))
 !
         GAMMA=ETA-ETAT+3.D0*(FT-F)+3.D0*(ETAC**3)*(G-GT)
         XIN(I)=XOUT+(YN/S)*GAMMA
@@ -161,9 +162,9 @@
         DO J=1,ITMAX-1
 !
           IF(X(I).LT.XIN(J).AND.X(I).GT.XIN(J+1))THEN
-             DXIN=XIN(J)-XIN(J+1)
-             H(I)=(1.D0/DXIN)*((XIN(J)-X(I))*YIN(J+1)+
-     &                         (X(I)-XIN(J+1))*YIN(J))
+            DXIN=XIN(J)-XIN(J+1)
+            H(I)=(1.D0/DXIN)*((XIN(J)-X(I))*YIN(J+1)+
+     &                        (X(I)-XIN(J+1))*YIN(J))
             CYCLE
 !           DEBUG
             IF(H(I).LE.0.D0)THEN
@@ -176,10 +177,6 @@
           ENDIF
         ENDDO
       ENDDO
-! DEBUG RIADH
-!      CALL PLANTE(1)
-!      STOP
-! END DEBUG
 !
 !-----------------------------------------------------------------------
 !

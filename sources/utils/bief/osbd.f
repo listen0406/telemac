@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE OSBD
-!                    ***************
+!                   ***************
+                    SUBROUTINE OSBD
+!                   ***************
 !
      & ( OP , X , Y , Z , C , MESH )
 !
@@ -75,9 +75,7 @@
 !-----------------------------------------------------------------------
 !
       IF(X%TYPE.NE.2.OR.Y%TYPE.NE.2) THEN
-        IF (LNG.EQ.1) WRITE(LU,100)
-        IF (LNG.EQ.2) WRITE(LU,101)
-100     FORMAT(1X,'OSBD (BIEF) : X ET Y NE SONT PAS DES VECTEURS')
+        WRITE(LU,101)
 101     FORMAT(1X,'OSBD (BIEF) : X AND Y ARE NOT VECTORS')
         CALL PLANTE(1)
         STOP
@@ -88,9 +86,7 @@
 !
       IF((DIMENS(IELMX).NE.1.OR.DIMENS(IELMY).NE.2).AND.
      &   (DIMENS(IELMX).NE.2.OR.DIMENS(IELMY).NE.3)) THEN
-        IF (LNG.EQ.1) WRITE(LU,102)
-        IF (LNG.EQ.2) WRITE(LU,103)
-102     FORMAT(1X,'OSBD (BIEF) : X ET Y ONT DE MAUVAISES DIMENSIONS')
+        WRITE(LU,103)
 103     FORMAT(1X,'OSBD (BIEF) : X AND Y HAVE WRONG DIMENSIONS')
         CALL PLANTE(1)
         STOP
@@ -111,22 +107,8 @@
 !       ARRAY NBOR
         CALL OVBD( OP , X%R , Y%R , Z%R , C , MESH%NBOR%I , NPTFR )
 !
-!  JMH 23/06/2008: TEMPORARY: TO SEE WHO NEEDS IT
-!                  CREATES AN ERROR IN PARALLEL MODE BECAUSE
-!                  NELBOR CAN BE 0
-!
-!     ELSEIF(IELMY.EQ.10.OR.
-!    *       IELMY.EQ.20.OR.
-!    *       IELMY.EQ.30.OR.
-!    *       IELMY.EQ.70.OR.
-!    *       IELMY.EQ.40.OR.
-!    *       IELMY.EQ.50     ) THEN
-!       ARRAY NELBOR
-!       CALL OVBD( OP , X%R , Y%R , Z%R , C , MESH%NELBOR%I , NPTFR )
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,104)
-        IF (LNG.EQ.2) WRITE(LU,105)
-104     FORMAT(1X,'OSBD (BIEF) : DISCRETISATIONS NON PREVUES')
+        WRITE(LU,105)
 105     FORMAT(1X,'OSBD (BIEF) : DISCRETIZATIONS NOT IMPLEMENTED')
         CALL PLANTE(1)
         STOP

@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE STOSEG31
-!                    *******************
+!                   *******************
+                    SUBROUTINE STOSEG31
+!                   *******************
 !
      &(NPOIN,NELEM,NELEB,NELMAX,IELM,MXELVS,IKLE,IKLBOR,
      & NBOR,NPTFR,
@@ -74,9 +74,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IELM.NE.31) THEN
-        IF (LNG.EQ.1) WRITE(LU,500) IELM
-        IF (LNG.EQ.2) WRITE(LU,501) IELM
-500     FORMAT(1X,'STOSEG31 (BIEF) : ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,501) IELM
 501     FORMAT(1X,'STOSEG31 (BIEF) : UNEXPECTED ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -181,14 +179,8 @@
             I2=NBOR(IKLBOR(IELEB,ISEGT(ISEG,2)))
 !
             IF(I1.EQ.I2) THEN
-              IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'STOSEG31 : BORDER SEGMENT AVEC UN SEUL POINT'
-            WRITE(LU,*) '         ELEMENT ',IELEB,' SEGMENT ',ISEG
-              ENDIF
-              IF(LNG.EQ.2) THEN
             WRITE(LU,*) 'STOSEG31 : BORDER EDGE MADE OF ONLY ONE POINT'
-            WRITE(LU,*) '         ELEMENT ',IELEB,' SEGMENT ',ISEG
-              ENDIF
+              WRITE(LU,*) '         ELEMENT ',IELEB,' SEGMENT ',ISEG
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -265,20 +257,11 @@
 !
 !     VERTICE NOT FOUND, THIS IS AN ERROR
                   IF (.NOT. FOUND) THEN
-                    IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'STOSEG31 : MAILLAGE DEFECTUEUX'
-              WRITE(LU,*) '         ELEMENTS ',IELEB,' ET ',IVOISB
-              WRITE(LU,*) '         LIES PAR LES POINTS ',I1,' ET ',I2
-              WRITE(LU,*) '         MAIS CES POINTS NE FONT PAS UN'
-              WRITE(LU,*) '         SEGMENT DE L''ELEMENT ',IVOISB
-                    ENDIF
-                    IF(LNG.EQ.2) THEN
               WRITE(LU,*) 'STOSEG31 : WRONG MESH'
               WRITE(LU,*) '         ELEMENTS ',IELEB,' AND ',IVOISB
               WRITE(LU,*) '         LINKED BY POINTS ',I1,' AND ',I2
               WRITE(LU,*) '         BUT THESE POINTS ARE NOT AN EDGE'
               WRITE(LU,*) '         OF ELEMENT ',IVOISB
-                    ENDIF
                     CALL PLANTE(1)
                     STOP
                   ENDIF   ! IF .NOT. FOUND
@@ -370,14 +353,8 @@
             I2=IKLE(IELEM,ISEGT(ISEG,2))
 !
             IF(I1.EQ.I2) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'STOSEG31 : SEGMENT AVEC UN SEUL POINT'
-                WRITE(LU,*) '         ELEMENT ',IELEM,' SEGMENT ',ISEG
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'STOSEG31 : EDGE MADE OF ONLY ONE POINT'
-                WRITE(LU,*) '         ELEMENT ',IELEM,' SEGMENT ',ISEG
-              ENDIF
+              WRITE(LU,*) 'STOSEG31 : EDGE MADE OF ONLY ONE POINT'
+              WRITE(LU,*) '         ELEMENT ',IELEM,' SEGMENT ',ISEG
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -470,9 +447,9 @@
 !
 !     SEGMENT ORIENTED LOWER RANK TO HIGHER RANK
                       IF(IG1.LT.IG2) THEN
-                         ORISEG(IVOIS,JSEG) = 1
+                        ORISEG(IVOIS,JSEG) = 1
                       ELSE
-                         ORISEG(IVOIS,JSEG) = 2
+                        ORISEG(IVOIS,JSEG) = 2
                       ENDIF
 !
                       FOUND = .TRUE.
@@ -484,20 +461,11 @@
 !
 !     VERTICE NOT FOUND, THIS IS AN ERROR
                   IF (.NOT. FOUND) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'STOSEG31 : MAILLAGE DEFECTUEUX'
-              WRITE(LU,*) '         ELEMENTS ',IELEM,' ET ',IVOIS
-              WRITE(LU,*) '         LIES PAR LES POINTS ',I1,' ET ',I2
-              WRITE(LU,*) '         MAIS CES POINTS NE FONT PAS UN'
-              WRITE(LU,*) '         SEGMENT DE L''ELEMENT ',IVOIS
-            ENDIF
-            IF(LNG.EQ.2) THEN
               WRITE(LU,*) 'STOSEG31 : WRONG MESH'
               WRITE(LU,*) '         ELEMENTS ',IELEM,' AND ',IVOIS
               WRITE(LU,*) '         LINKED BY POINTS ',I1,' AND ',I2
               WRITE(LU,*) '         BUT THESE POINTS ARE NOT AN EDGE'
               WRITE(LU,*) '         OF ELEMENT ',IVOIS
-            ENDIF
             CALL PLANTE(1)
             STOP
                   ENDIF   ! IF .NOT. FOUND
@@ -518,10 +486,7 @@
 !
 !      IF(NSEG.NE.NSE) THEN
       IF(NSEG.LT.NSE) THEN
-        IF (LNG.EQ.1) WRITE(LU,502) NSE,NSEG
-        IF (LNG.EQ.2) WRITE(LU,503) NSE,NSEG
-502     FORMAT(1X,'STOSEG31 (BIEF) : MAUVAIS NB DE SEGMENTS : ',1I12,
-     &  ' AU LIEU DE ',1I12,' ESTIMES')
+        WRITE(LU,503) NSE,NSEG
 503     FORMAT(1X,'STOSEG31 (BIEF): WRONG NUMBER OF SEGMENTS : ',1I12,
      &  ' INSTEAD OF ',1I12,' ESTIMATED')
 !        CALL PLANTE(1)
@@ -531,10 +496,7 @@
 !
 !      IF(NSEGBOR.NE.NSEBOR) THEN
       IF(NSEGBOR.LT.NSEBOR) THEN
-        IF (LNG.EQ.1) WRITE(LU,504) NSEBOR,NSEGBOR
-        IF (LNG.EQ.2) WRITE(LU,505) NSEBOR,NSEGBOR
-504    FORMAT(1X,'STOSEG31 (BIEF) : MAUVAIS NB DE SEGMENTS DE BORDS : ',
-     &  1I12,' AU LIEU DE ',1I12,' ESTIMES')
+        WRITE(LU,505) NSEBOR,NSEGBOR
 505    FORMAT(1X,'STOSEG31 (BIEF): WRONG NUMBER OF BORDER SEGMENTS : ',
      &  1I12,' INSTEAD OF ',1I12,' ESTIMATED')
 !        CALL PLANTE(1)

@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE CVSP_ADD_SECTION
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE CVSP_ADD_SECTION
+!                   ***************************
 !
      &(J)
 !
@@ -21,6 +21,10 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!history  R. KOPMANN (BAW)
+!+        25/02/2019
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,9 +47,9 @@
 !
       DO I=1,NSICLA
         PRO_D(J,PRO_MAX(J),I) = PRO_D(J,PRO_MAX(J)-2,I)
-        PRO_F(J,PRO_MAX(J),I) = 1.D0 / NSICLA
+        PRO_F(J,PRO_MAX(J),I) = 0.D0
         PRO_D(J,PRO_MAX(J)-1,I) = PRO_D(J,PRO_MAX(J)-2,I)
-        PRO_F(J,PRO_MAX(J)-1,I) = 1.D0 / NSICLA
+        PRO_F(J,PRO_MAX(J)-1,I) = 0.D0
       ENDDO
 !
 !-----------------------------------------------------------------------

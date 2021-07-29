@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FSGRAD
-!                    *****************
+!                   *****************
+                    SUBROUTINE FSGRAD
+!                   *****************
 !
      &(GRADZS,ZFLATS,Z,ZF,IELM2H,MESH2D,MSK,MASKEL,UNSV2D,T2_01,
      & NPOIN2,OPTBAN,S)
@@ -55,7 +55,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : ATMOS,RHO0,GRAV,HN,TE3,T2_02,
-     &                                   PATMOS,NELEM2,SVIDE
+     &                                   NELEM2,SVIDE
+      USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -74,16 +75,18 @@
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVE_T2_01
       DOUBLE PRECISION C
       LOGICAL MSKGRA
-      INTEGER I,IELEM,I1,I2,I3,IAD1,IAD2,IAD3
+      INTEGER I,IELEM,I1,I2,I3,IAD1,IAD2,IAD3,NELMAX2
 !
 !-----------------------------------------------------------------------
+!
+      NELMAX2=MESH2D%NELMAX
 !
       IF(OPTBAN.EQ.1) THEN
 !
 !       COMPUTES THE FREE SURFACE GRADIENT AS IN TELEMAC-2D
 !
         CALL CRSL11(ZFLATS%R,Z,
-     &              ZF%R,MESH2D%IKLE%I,MESH2D%NELEM,MESH2D%NELMAX)
+     &              ZF%R,MESH2D%IKLE%I,MESH2D%NELEM,NELMAX2)
         CALL VECTOR(GRADZS%ADR(1)%P,'=','GRADF          X',IELM2H,
      &              1.D0,ZFLATS,S,S,S,S,S,MESH2D,MSK,MASKEL)
         CALL VECTOR(GRADZS%ADR(2)%P,'=','GRADF          Y',IELM2H,
@@ -96,7 +99,7 @@
 !
         CALL CPSTVC(ZF,T2_01)
 !       THIS COPY IS REPLACED WITH T2_01%R POINTING TO Z
-!       CALL OV('X=Y     ',T2_01%R,Z,T2_01%R,0.D0,NPOIN2)
+!       CALL OV('X=Y     ', X=T2_01%R, Y=Z, DIM1=NPOIN2)
         CALL VECTOR(GRADZS%ADR(1)%P,'=','GRADF          X',IELM2H,
      &              1.D0,T2_01,S,S,S,S,S,MESH2D,MSK,MASKEL)
         CALL VECTOR(GRADZS%ADR(2)%P,'=','GRADF          Y',IELM2H,
@@ -146,8 +149,8 @@
           DO IELEM=1,NELEM2
             IF(TE3%R(IELEM).GT.0.5D0) THEN
               IAD1=IELEM
-              IAD2=IAD1+NELEM2
-              IAD3=IAD2+NELEM2
+              IAD2=IAD1+NELMAX2
+              IAD3=IAD2+NELMAX2
               I1=MESH2D%IKLE%I(IAD1)
               I2=MESH2D%IKLE%I(IAD2)
               I3=MESH2D%IKLE%I(IAD3)

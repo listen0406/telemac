@@ -1,6 +1,6 @@
-!                    *******************************
-                     DOUBLE PRECISION FUNCTION TRSCE
-!                    *******************************
+!                   *******************************
+                    DOUBLE PRECISION FUNCTION TRSCE
+!                   *******************************
 !
      &( TIME , I , ITRAC )
 !
@@ -42,7 +42,7 @@
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY: AT,ENTET,NTRAC,TSCE,NREJET,
+      USE DECLARATIONS_TELEMAC2D, ONLY: AT,ENTET,TSCE,
      &                                  T2D_FILES,T2DVEF,OKTRSCE
 !
       IMPLICIT NONE
@@ -104,11 +104,13 @@
       IF(.NOT.OKTRSCE(I,ITRAC).OR.
      &   T2D_FILES(T2DVEF)%NAME(1:1).EQ.' ') THEN
 !
-!       PROGRAMMABLE PART
 !       TSCE IS TAKEN FROM THE STEERING FILE
 !
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-2D
         TRSCE = TSCE(I,ITRAC)
+!
+        ! USER UPDATE OF VALUE
+        CALL USER_TRSCE(TIME, I, ITRAC, TRSCE)
 !
       ENDIF
 !

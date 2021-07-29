@@ -1,11 +1,11 @@
-!                    ************************
-                     SUBROUTINE BILAN_SISYPHE
-!                    ************************
+!                   ************************
+                    SUBROUTINE BILAN_SISYPHE
+!                   ************************
 !
-     &(E,ESOMT,MESH,MSK,MASKEL,T1,T2,S,IELMU,VCUMU,DT,NPTFR,
+     &(E,ESOMT,T1,VCUMU,DT,NPTFR,
      & INFO,ZFCL_C,ZFCL_S,ZFCL_MS,
-     & QSCLXC,QSCLYC,NSICLA,VOLTOT,DZF_GF,MASS_GF,LGRAFED,
-     & NUMLIQ,NFRLIQ,FLBCLA,VF,LT,NIT,NPOIN,VOLU2D,CSF_SABLE,MASDEP,
+     & NSICLA,VOLTOT,
+     & NUMLIQ,NFRLIQ,FLBCLA,LT,NIT,NPOIN,VOLU2D,CSF_SABLE,MASDEP,
      & MASDEPT,CHARR,SUSP,SLIDE)
 !
 !***********************************************************************
@@ -46,25 +46,33 @@
 !+  computation: flux given as argument, mass computed differently,
 !+  and coefficient CSF_SABLE.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+   Adding mass balance per class
+!+   incorporating nestor volumes in mass balance
+!+   Adding mass balance with total volume (initial volume - final volume)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CSF_SABLE      |-->| 1-POROSITY
 !| DT             |-->| TIME STEP
-!| DZF_GF         |---| A SUPPRIMER
 !| E              |-->| BED EVOLUTION AT A GIVEN TIME STEP
 !| ESOMT          |-->| CUMULATED BED EVOLUTION
 !| FLBCLA         |-->| BLOCK OF FLUXES AT BOUNDARY FOR EACH CLASS
-!| IELMU          |-->| NUMER OF ELEMENTS
 !| INFO           |-->| IF YES : INFORMATION IS PRINTED
-!| LGRAFED        |---| A SUPPRIMER
 !| LT             |-->| CURRENT TIME STEP
 !| MASDEP         |-->| VOLUME DEPOSITED ON THE BOTTOM FOR EACH CLASS
 !|                |   | FROM THE BEGINNING
 !| MASDEPT        |-->| VOLUME DEPOSITED ON THE BOTTOM FOR EACH CLASS
 !|                |   | FOR THIS TIME STEP
 !| MASKEL         |-->| MASKING OF ELEMENTS
-!| MASS_GF        |---|A SUPPRIMER
 !| MESH           |<->| MESH STRUCTURE
-!| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NIT            |-->| NUMBER OF TIME STEPS
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -87,22 +95,21 @@
 !
       USE BIEF
       USE DECLARATIONS_SISYPHE, ONLY : NSICLM,MAXFRO
+      USE DECLARATIONS_SISYPHE, ONLY : NESTOR,ZF,ZR,VOLINI,
+     &     VCUMUCL,RMASCL,VOLNESTORCL,VOLNESTORCLA
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,IELMU,NSICLA,LT,NIT
+      INTEGER, INTENT(IN)          :: NPTFR,NFRLIQ,NSICLA,LT,NIT
       INTEGER, INTENT(IN)          :: NPOIN,NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(IN) :: DT
-      LOGICAL, INTENT(IN)          :: MSK,INFO,VF,SUSP,SLIDE,CHARR
+      LOGICAL, INTENT(IN)          :: INFO,SUSP,SLIDE,CHARR
 !
-      LOGICAL, INTENT(IN)          :: LGRAFED
-      DOUBLE PRECISION, INTENT(INOUT) :: MASS_GF,VCUMU
+      DOUBLE PRECISION, INTENT(INOUT) :: VCUMU
       DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE,VOLTOT(NSICLA)
       DOUBLE PRECISION, INTENT(IN)    :: MASDEP(NSICLA)
       DOUBLE PRECISION, INTENT(INOUT) :: MASDEPT(NSICLA)
@@ -111,29 +118,19 @@
 !
 !     VECTOR STRUCTURES
 !
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,ZFCL_C,QSCLXC,QSCLYC
-      TYPE(BIEF_OBJ), INTENT(IN)    :: E,ESOMT,DZF_GF,VOLU2D,ZFCL_S
+      TYPE(BIEF_OBJ), INTENT(IN)    :: ZFCL_C
+      TYPE(BIEF_OBJ), INTENT(IN)    :: E,ESOMT,VOLU2D,ZFCL_S
       TYPE(BIEF_OBJ), INTENT(IN)    :: ZFCL_MS
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,FLBCLA
-!
-!-----------------------------------------------------------------------
-!
-!     MESH STRUCTURES
-!
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,FLBCLA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IFRLIQ,IPTFR,ICLA
+      INTEGER I,IFRLIQ,IPTFR,ICLA,J
       DOUBLE PRECISION RMASSE,RCUMU,RMASCLA(NSICLM)
       DOUBLE PRECISION VCUMUCLA(NSICLM),FLUXT,FLUXTCLA,VOLDEP
-!     DOUBLE PRECISION MASST
       DOUBLE PRECISION FLT_BOUND(MAXFRO),VOLDEPC
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
+      DOUBLE PRECISION VOLNESTOR,VOLLOSTPERC,VOLTOT1
+      DOUBLE PRECISION VOLINI1,VCUMU1,VOLNESTOR1
 !
 !-----------------------------------------------------------------------
 !
@@ -250,6 +247,8 @@
           ENDDO
         ENDIF
         IF(NCSIZE.GT.1) RMASCLA(ICLA) = P_DSUM(RMASCLA(ICLA))
+        RMASCL(ICLA) = RMASCL(ICLA)+RMASCLA(ICLA)
+
 !
 !       COMPUTES THE FREE FLUXES BY CLASS
 !
@@ -267,6 +266,7 @@
         ENDIF
 !
         VCUMUCLA(ICLA) = - FLUXTCLA*DT/CSF_SABLE
+        VCUMUCL(ICLA) = VCUMUCL(ICLA)- FLUXTCLA*DT/CSF_SABLE
 !
         ENDDO
 !
@@ -275,14 +275,6 @@
 !=======================================================================
 !
 !     GRAIN-FEEDING
-!     IF (LGRAFED) THEN
-!        CALL VECTOR(T1,'=','MASVEC          ',IELMU,
-!    &               1.D0,DZF_GF,S,S,S,S,S,MESH,MSK,MASKEL)
-!        MASST = BIEF_SUM(T1)
-!        IF(NCSIZE.GT.1) MASST = P_DSUM(MASST)
-!        MASS_GF = MASS_GF + MASST
-!     ENDIF
-!     IF(NESTOR) ...   ?????
 !
       VOLDEPC=0.D0
       IF(SUSP) THEN
@@ -299,59 +291,39 @@
 !       GLOBAL BALANCE
 !
         WRITE(LU,*)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1000)
-          WRITE(LU,1010) RMASSE
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,1110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
-            ENDDO
-            WRITE(LU,1111) -FLUXT/CSF_SABLE
-            IF(SUSP) WRITE(LU,1112) VOLDEPC
-          ENDIF
-          WRITE(LU,1033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,2000)
-          WRITE(LU,2010) RMASSE
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
-            ENDDO
-            WRITE(LU,2111) -FLUXT/CSF_SABLE
-            IF(SUSP) WRITE(LU,2112) VOLDEPC
-          ENDIF
-          WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC
+        WRITE(LU,2000)
+        WRITE(LU,2010) RMASSE
+        IF(NFRLIQ.GT.0) THEN
+          DO IFRLIQ=1,NFRLIQ
+            WRITE(LU,2110) IFRLIQ,-FLT_BOUND(IFRLIQ)/CSF_SABLE
+          ENDDO
+          WRITE(LU,2111) -FLUXT/CSF_SABLE
+          IF(SUSP) WRITE(LU,2112) VOLDEPC
         ENDIF
-!
+        VOLNESTOR = 0.D0
+        IF(NESTOR) THEN
+          DO I=1,NSICLA
+            VOLNESTOR = VOLNESTOR + VOLNESTORCLA(I)
+          END DO
+          WRITE(LU,*)'NESTOR VOLUME CHANGE      =   ', VOLNESTOR
+        ENDIF
+        WRITE(LU,2033) RMASSE+DT*FLUXT/CSF_SABLE-VOLDEPC-VOLNESTOR
 !       BALANCE PER CLASS
 !
         IF(NSICLA.GT.1) THEN
           DO I=1,NSICLA
             WRITE(LU,*)
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'BILAN POUR LA CLASSE DE SEDIMENT :',I
-              WRITE(LU,*) 'VOLUME TOTAL DE LA CLASSE :',VOLTOT(I)
-              WRITE(LU,3011) RMASCLA(I)
-              WRITE(LU,3032) VCUMUCLA(I)
-              IF(SUSP) THEN
-                WRITE(LU,3033) MASDEPT(I)/CSF_SABLE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-     &                                   -MASDEPT(I)/CSF_SABLE
-              ELSE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-              ENDIF
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
-              WRITE(LU,*) 'TOTAL VOLUME:',VOLTOT(I)
-              WRITE(LU,3010) RMASCLA(I)
-              WRITE(LU,3031) VCUMUCLA(I)
-              IF(SUSP) THEN
-                WRITE(LU,3034) MASDEPT(I)/CSF_SABLE
-                WRITE(LU,1033) RMASCLA(I)-VCUMUCLA(I)
-     &                                   -MASDEPT(I)/CSF_SABLE
-              ELSE
-                WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
-              ENDIF
+            WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
+            WRITE(LU,*) 'TOTAL VOLUME:',VOLTOT(I)
+            WRITE(LU,3010) RMASCLA(I)
+            WRITE(LU,3031) VCUMUCLA(I)
+            WRITE(LU,*) 'NESTOR VOLUME PER CLASS: ',VOLNESTORCLA(I)
+            IF(SUSP) THEN
+              WRITE(LU,3034) MASDEPT(I)/CSF_SABLE
+              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)
+     &                                 -MASDEPT(I)/CSF_SABLE
+            ELSE
+              WRITE(LU,2033) RMASCLA(I)-VCUMUCLA(I)-VOLNESTORCLA(I)
             ENDIF
           ENDDO
         ENDIF
@@ -359,63 +331,104 @@
 !       FINAL GLOBAL BALANCE
 !
         IF(LT.EQ.NIT) THEN
+          WRITE(LU,*)
+          WRITE(LU,*)'---------------------------'
+          WRITE(LU,*)'FINAL SEDIMENT MASS BALANCE'
+          WRITE(LU,*)'---------------------------'
           VOLDEP=0.D0
+          VOLNESTOR = 0.D0
           DO I=1,NSICLA
             VOLDEP=VOLDEP+MASDEP(I)
           ENDDO
+          IF(NESTOR) THEN
+            DO I=1,NSICLA
+              VOLNESTOR=VOLNESTOR+VOLNESTORCL(I)
+            ENDDO
+          ENDIF
           VOLDEP=VOLDEP/CSF_SABLE
           WRITE(LU,*)
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,1030) RCUMU
-            WRITE(LU,1031) VCUMU
-            IF(SUSP) WRITE(LU,1032) VOLDEP
-            WRITE(LU,1033) RCUMU-VCUMU-VOLDEP
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,2030) RCUMU
-            WRITE(LU,2031) VCUMU
-            IF(SUSP) WRITE(LU,2032) VOLDEP
-            WRITE(LU,2033) RCUMU-VCUMU-VOLDEP
+          WRITE(LU,2030) RCUMU
+          WRITE(LU,2031) VCUMU
+          IF(SUSP) WRITE(LU,2032) VOLDEP
+          IF(NESTOR) WRITE(LU,*)'CUMULATED NESTOR VOLUME:        :',
+     &        VOLNESTOR
+          WRITE(LU,2033) RCUMU-VCUMU-VOLDEP-VOLNESTOR
+          IF(NSICLA.EQ.1) THEN
+            VOLINI1 = VOLINI(1)
+            VOLTOT1 = 0.D0
+            DO J=1,NPOIN
+              VOLTOT1 = VOLTOT1 + (ZF%R(J)-ZR%R(J))*VOLU2D%R(J)
+            ENDDO
+            IF(NCSIZE>1)VOLTOT1 = P_DSUM(VOLTOT1)
+            VOLNESTOR1 = VOLNESTOR
+            VCUMU1 = VCUMU
+          ELSE ! NSICLA >1
+            VOLINI1 = 0.D0
+            VOLTOT1 = 0.D0
+            VOLNESTOR1 = 0.D0
+            VCUMU1 = 0.D0
+            DO I=1,NSICLA
+              VOLINI1 = VOLINI1+VOLINI(I)
+              VOLTOT1 = VOLTOT1+VOLTOT(I)
+              VOLNESTOR1 = VOLNESTOR1+VOLNESTORCL(I)
+              VCUMU1 = VCUMU1+VCUMUCL(I)
+            END DO
           ENDIF
-        ENDIF
+
+          WRITE(LU,*)'INITIAL VOLUME                  :',VOLINI1
+          WRITE(LU,*)'FINAL VOLUME                    :',VOLTOT1
+          IF(VOLINI1.GT.0.D0) THEN
+            VOLLOSTPERC = (VOLTOT1-VOLINI1-VCUMU1-
+     &              VOLNESTOR)*100.D0/VOLINI1
+          ELSE
+            VOLLOSTPERC = 0.D0
+          ENDIF
+          WRITE(LU,*)'TOTAL VOLUME LOST               :',
+     &        VOLTOT1-VOLINI1-VCUMU1-VOLNESTOR
+          WRITE(LU,*)'                                :'
+     &               ,VOLLOSTPERC,'%'
+          IF(NSICLA>1) THEN
+            DO I=1,NSICLA
+              WRITE(LU,*)
+              WRITE(LU,*) 'MASS BALANCE FOR SEDIMENT CLASS :',I
+              WRITE(LU,*)'VOLUME THAT ENTERED THE DOMAIN PER CLASS   ',
+     &                    VCUMUCL(I)
+              WRITE(LU,*)'SUM OF THE CUMULATED EVOLUTIONS PER CLASS  ',
+     &                    RMASCL(I)
+              WRITE(LU,*)'BALANCE FLUXES AND EVOLUTIONS PER CLASS    ',
+     &                    RMASCL(I)-VCUMUCL(I)
+              WRITE(LU,*) ''
+              WRITE(LU,*)'INITIAL VOLUME PER CLASS OVER ALL LAYERS   ',
+     &                    VOLINI(I)
+              WRITE(LU,*)'FINAL VOLUME  PER CLASS OVER ALL LAYERS    ',
+     &                    VOLTOT(I)
+              IF(NESTOR)
+     &           WRITE(LU,*)
+     &          'DREDGED/DISPOSED VOLUME PER CLASS          ',
+     &                    VOLNESTORCL(I)
+              IF(VOLINI(I).GT.0.D0) THEN
+                VOLLOSTPERC = (VOLTOT(I)-VOLINI(I)-VCUMUCL(I)-
+     &           VOLNESTORCL(I))*100.D0/VOLINI(I)
+              ELSE
+                VOLLOSTPERC = 0.D0
+              ENDIF
+              WRITE(LU,*)'TOTAL VOLUME LOST PER CLASS OVER ALL LAYERS',
+     &                    VOLTOT(I)-VOLINI(I)-VCUMUCL(I)-VOLNESTORCL(I)
+              WRITE(LU,*)'                                           '
+     &            ,VOLLOSTPERC,'%'
+            END DO
+          ENDIF
+        ENDIF ! lt==nit
 !
 !       IF(LGRAFED) THEN
-!         IF(LNG.EQ.1) THEN
-!           WRITE(LU, 4000) MASST
-!           WRITE(LU, 4010) MASS_GF
-!         ENDIF
-!         IF(LNG.EQ.2) THEN
-!           WRITE(LU, 4001) MASST
-!           WRITE(LU, 4011) MASS_GF
-!         ENDIF
+!         WRITE(LU, 4001) MASST
+!         WRITE(LU, 4011) MASS_GF
 !       ENDIF
 !
       ENDIF
 !
-1000  FORMAT(1X,'BILAN DE MASSE (EN VOLUME, VIDES INCLUS) : ')
-1010  FORMAT(1X,'SOMME DES EVOLUTIONS : ',G16.7,' M3')
-!1020  FORMAT(1X,'FLUX IMPOSE          : ', G16.7,' M3/S'
-!     &         ,'  ( M3/S  >0 = ENTRANT )')
-!1021  FORMAT(1X,'FLUX LIBRE           : ', G16.7,' M3/S'
-!     &         ,'  ( M3/S  >0 = ENTRANT )')
-1030  FORMAT(1X,'SOMME DES EVOLUTIONS CUMULEES : ',G16.7)
-1031  FORMAT(1X,'VOLUME ENTRE AUX FRONTIERES   : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME SORTI )')
-1032  FORMAT(1X,'VOLUME DEPOSE SUR LE FOND     : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME ERODE )')
-1033  FORMAT(1X,'VOLUME PERDU                  : ',G16.7,' M3'
-     &         ,'  ( SI <0 VOLUME SORTI )')
-1110  FORMAT(1X,'FRONTIERE ',1I3,' FLUX EN CHARRIAGE = ',G16.7,
-     &          ' M3/S >0=ENTRANT, AVEC VIDES')
-1111  FORMAT(1X,'TOTAL         FLUX EN CHARRIAGE = ',G16.7,
-     &          ' M3/S >0=ENTRANT, AVEC VIDES')
-1112  FORMAT(1X,'DEPOT DE SUSPENSION SUR LE FOND = ',G16.7,
-     &          ' ( M3/S )')
 2000  FORMAT(1X,'MASS-BALANCE (IN VOLUME, INCLUDING VOID): ')
 2010  FORMAT(1X,'SUM OF THE EVOLUTIONS : ',G16.7,' M3')
-!2020  FORMAT(1X,'PRESCRIBED FLOW       : ',G16.7,' M3/S'
-!     &         ,'  M3/S >0=ENTERING, WITH VOIDS')
-!2021  FORMAT(1X,'FREE FLOW             : ',G16.7,' M3/S'
-!     &         ,'  M3/S >0=ENTERING, WITH VOIDS')
 2030  FORMAT(1X,'SUM OF THE CUMULATED EVOLUTIONS : ',G16.7)
 2031  FORMAT(1X,'VOLUME THAT ENTERED THE DOMAIN  : ',G16.7,' M3'
      &         ,'  ( IF <0 EXIT )')
@@ -434,15 +447,6 @@
      &       ,G16.7,' M3')
 3034  FORMAT(1X,'VOLUME DEPOSITED ON BOTTOM FOR THIS CLASS:     '
      &       ,G16.7,' M3')
-3011  FORMAT(1X,'SOMME DES EVOLUTIONS POUR CETTE CLASSE : ',G16.7)
-3032  FORMAT(1X,'VOLUME ENTRE DANS LE DOMAINE POUR CETTE CLASSE : '
-     &       ,G16.7,' M3')
-3033  FORMAT(1X,'VOLUME DEPOSE SUR LE FOND POUR CETTE CLASSE    : '
-     &       ,G16.7,' M3')
-!4000  FORMAT(1X,'GRAIN-FEEDING A CET INSTANT       : ',G16.7)
-!4010  FORMAT(1X,'GRAIN-FEEDING JUSQU''A MAINTENANT : ',G16.7)
-!4001  FORMAT(1X,'GRAIN-FEEDING THIS MOMENT : ',G16.7)
-!4011  FORMAT(1X,'GRAIN-FEEDING UNTIL NOW   : ',G16.7)
 !
 !-----------------------------------------------------------------------
 !

@@ -1,11 +1,9 @@
-!                    *****************
-                     SUBROUTINE RADIAT
-!                    *****************
+!                   *****************
+                    SUBROUTINE RADIAT
+!                   *****************
 !
-     &     ( FX1    , FY1, XK1   ,FS, CG1   ,
-!                     , SXX   , SXY   , SYY   , XK1   , FS    , CG1   ,
-!     &     DEPTH1, 
-     &  CGSUC1,DSXXDX, DSXYDX, DSXYDY, DSYYDY )
+     &     ( FX1    , FY1, XK1   ,FS, CG1,
+     &  CGSUC1,DSXXDX, DSXYDX, DSXYDY, DSYYDY)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -55,6 +53,11 @@
 !+        V7P0
 !+   Cancellation of radiation stresses below a given depth hmin.
 !
+!history T. Fouquet (made by C Raoul)
+!        01/02/2018
+!        V7P3
+!        Forces calculated in spherical coordinates
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CG1            |-->| DISCRETIZED GROUP VELOCITY
 !| CGSUC1         |<--| WORK TABLE
@@ -74,14 +77,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC  
+      USE DECLARATIONS_TOMAWAC
 !
       USE INTERFACE_TOMAWAC, EX_RADIAT => RADIAT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)    :: FS(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: FS(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CG1(NPOIN2,NF),XK1(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: CGSUC1(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FX1(NPOIN2),FY1(NPOIN2)
@@ -91,7 +94,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER JP,JF,IP
-      DOUBLE PRECISION COEF,COEF2,COCO,SISI,SICO,OMEGA,DTETAR,C
+      DOUBLE PRECISION COEF,COEF2,COCO,SISI,SICO,OMEGA,DTETAR
 !
 !     CV: MINIMUM WATER DEPTH FOR TIDAL FLATS TREATMENT
 !     NEW KEYWORD IS NEEDED
@@ -102,7 +105,7 @@
 !
       HMIN=0.1D0
 !
-      DTETAR=DEUPI/NPLAN
+      DTETAR=DEUPI/NDIRE
 !
       DO IP=1,NPOIN2
         SXX(IP) = 0.D0
@@ -122,7 +125,7 @@
 !     COMPUTES THE RADIATION STRESSES INTEGRATED OVER THE SPECTRUM
 !     SUMS UP THE DISCRETISED PART OF THE SPECTRUM
 !
-      DO JP=1,NPLAN
+      DO JP=1,NDIRE
         COCO=COSTET(JP)**2
         SISI=SINTET(JP)**2
         SICO=SINTET(JP)*COSTET(JP)
@@ -143,51 +146,85 @@
 !     INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,
-     &            ST0,ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &            ST1,ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
      &            ASSPAR=.TRUE.)
       CALL OS('X=1/Y   ',X=ST0,Y=ST0)
 !
 !     DERIVATIVE IN X
 !
-      CALL OV('X=Y     ',T4,SXX,T3,C,NPOIN2)
+      CALL OV('X=Y     ',X=T4,Y=SXX,DIM1=NPOIN2)
+
       CALL VECTOR
      & (ST1,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
+      CALL OV('X=Y     ',X=T4,Y=SXY,DIM1=NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          X',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ',DSXXDX, T1, T0, C, NPOIN2)
-      CALL OV('X=YZ    ',DSXYDX, T2, T0, C, NPOIN2)
+      CALL OV('X=YZ    ',X=DSXXDX, Y=T1, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ',X=DSXYDX, Y=T2, Z=T0, DIM1=NPOIN2)
 !
 !     DERIVATIVE IN Y
 !
-      CALL OV('X=Y     ',T4,SYY,T3,C,NPOIN2)
+      CALL OV('X=Y     ',X=T4, Y=SYY, DIM1=NPOIN2)
       CALL VECTOR
      & (ST1,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=Y     ',T4,SXY,T3,C,NPOIN2)
+      CALL OV('X=Y     ',X=T4, Y=SXY, DIM1=NPOIN2)
       CALL VECTOR
      & (ST2,'=','GRADF          Y',IELM2,1.D0,ST4,
      &  ST3,ST3,ST3,ST3,ST3,MESH,.FALSE.,ST3,ASSPAR=.TRUE.)
 !
-      CALL OV('X=YZ    ',DSYYDY, T1, T0, C, NPOIN2)
-      CALL OV('X=YZ    ',DSXYDY, T2, T0, C, NPOIN2)
+      CALL OV('X=YZ    ',X=DSYYDY, Y=T1, Z=T0, DIM1=NPOIN2)
+      CALL OV('X=YZ    ',X=DSXYDY, Y=T2, Z=T0, DIM1=NPOIN2)
 !
 !     COMPUTES THE DRIVING FORCES FOR WAVE-INDUCED CURRENTS
+
+      IF (.NOT.SPHE) THEN
+!                               +-----------------------------+
+!.............................. ! CARTESIAN COORDINATE SYSTEM !
+!                               +-----------------------------+
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).GE.HMIN) THEN
+            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))/DEPTH(IP)
+            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))/DEPTH(IP)
+          ELSE
+            FX1(IP)=0.D0
+            FY1(IP)=0.D0
+          ENDIF
+        ENDDO
 !
-      DO IP=1,NPOIN2
-        IF(DEPTH(IP).GE.HMIN) THEN
-          FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))/DEPTH(IP)
-          FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))/DEPTH(IP)
-        ELSE
-          FX1(IP)=0.D0
-          FY1(IP)=0.D0
-        ENDIF
-      ENDDO
+      ELSE
+!                               +-----------------------------+
+!.............................. ! SPHERICAL COORDINATE SYSTEM !
+!                               +-----------------------------+
+        DO IP=1,NPOIN2
+          TRA31(IP)=1.0D0/COSF(IP)
+        ENDDO
+        CALL OV('X=CYZ    ',X=DSXXDX, Y=DSXXDX, Z=TRA31, C=SR,
+     &          DIM1=NPOIN2)
+        CALL OV('X=CYZ    ',X=DSXYDX, Y=DSXYDX, Z=TRA31, C=SR,
+     &          DIM1=NPOIN2)
+        CALL OV('X=CY     ',X=DSYYDY, Y=DSYYDY, C=SR, DIM1=NPOIN2)
+        CALL OV('X=CY     ',X=DSXYDY, Y=DSXYDY, C=SR, DIM1=NPOIN2)
+
+        DO IP=1,NPOIN2
+          IF(DEPTH(IP).GE.HMIN) THEN
+            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))*GRADEG/DEPTH(IP)
+            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))*GRADEG/DEPTH(IP)
+          ELSE
+            FX1(IP)=0.D0
+            FY1(IP)=0.D0
+          ENDIF
+        ENDDO
+      ENDIF
+
+
+!
+
 !
 !-----------------------------------------------------------------------
 !

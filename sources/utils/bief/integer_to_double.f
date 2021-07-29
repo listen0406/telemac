@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE INTEGER_TO_DOUBLE
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE INTEGER_TO_DOUBLE
+!                   ****************************
 !
      &(OP,IX,X,N,QT)
 !
@@ -55,12 +55,7 @@
           X(I)=X(I)+DBLE(IX(I))*QT
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INTEGER_TO_DOUBLE : OPERATION ',OP,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INTEGER_TO_DOUBLE: OPERATION ',OP,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'INTEGER_TO_DOUBLE: OPERATION ',OP,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF

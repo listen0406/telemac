@@ -1,6 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_PARTEL
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_PARTEL
+!                   ***************************
 !
 !
 !***********************************************************************
@@ -25,14 +25,13 @@
       INTEGER, PARAMETER :: NBMAXHALO=100000
 !
       INTEGER, PARAMETER :: MAXNPROC = 100000 ! MAX PARTITION NUMBER [00000..99999]
-      INTEGER, PARAMETER :: MAXLENSOFT = 144 ! SOFT MAX FILE NAME LENGTH
-      INTEGER, PARAMETER :: MAXLENHARD = 250 ! HARD MAX FILE NAME LENGTH
       INTEGER, PARAMETER :: MAXADDCH = 10 ! MAX ADDED SUFFIX LENGTH
       INTEGER, PARAMETER :: MAXVAR = 100  ! MAX NUMBER OF VARIABLES
-
+      ! Coordinates offset
+      INTEGER X_ORIG, Y_ORIG
+!
       CHARACTER(LEN=3) :: CODE = '   '
 !
 !-----------------------------------------------------------------------
 !
       END MODULE DECLARATIONS_PARTEL
-

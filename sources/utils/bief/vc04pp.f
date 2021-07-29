@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VC04PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC04PP
+!                   *****************
 !
-     &( XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,X,Y,Z,
+     &( XMUL,SU,SV,SW,U,V,W,F,H,X,Y,Z,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      &  W1,W2,W3,W4,W5,W6,SPECAD,FORMUL,NELEM2)
 !
@@ -71,7 +71,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE VECTOR FORMULA
-!| G              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| H              |-->| FUNCTION USED IN THE VECTOR FORMULA
 !| FORMUL         |-->| STRING WITH FORMULA OF VECTOR
 !| IKLE1          |-->| FIRST POINT OF PRISMS
@@ -83,9 +82,6 @@
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPLAN          |-->| NUMBER OF PLANES IN THE MESH OF PRISMS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
 !| SPECAD         |-->| IF YES, SPECIAL ADVECTION FIELD, SEE ABOVE
 !| SU             |-->| BIEF_OBJ STRUCTURE OF U
 !| SV             |-->| BIEF_OBJ STRUCTURE OF V
@@ -126,8 +122,8 @@
 !
 !     STRUCTURES AND THEIR REAL DATA
 !
-      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW,SF,SG,SH
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
+      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW
+      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*)
       DOUBLE PRECISION, INTENT(IN) :: H(NELEM2,2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -299,11 +295,7 @@
 !
 !-----------------------------------------------------------------------
 !
-          IF (LNG.EQ.1) WRITE(LU,101) IELMU,SU%NAME
-          IF (LNG.EQ.2) WRITE(LU,102) IELMU,SU%NAME
-101       FORMAT(1X,'VC04PP (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U ET V : ',1I6,' CAS NON PREVU',/,
-     &        1X,'NOM REEL DE U : ',A6)
+          WRITE(LU,102) IELMU,SU%NAME
 102       FORMAT(1X,'VC04PP (BIEF) :',/,
      &        1X,'DISCRETISATION OF U ET V : ',1I6,' NOT IMPLEMENTED',/,
      &        1X,'REAL NAME OF U : ',A6)
@@ -493,11 +485,7 @@
 !
 !-----------------------------------------------------------------------
 !
-          IF (LNG.EQ.1) WRITE(LU,301) IELMU,SU%NAME
-          IF (LNG.EQ.2) WRITE(LU,302) IELMU,SU%NAME
-301       FORMAT(1X,'VC04PP (BIEF) :',/,
-     &         1X,'DISCRETISATION DE U,V,W : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE U : ',A6)
+          WRITE(LU,302) IELMU,SU%NAME
 302       FORMAT(1X,'VC04PP (BIEF) :',/,
      &         1X,'DISCRETISATION OF U,V,W : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF U : ',A6)
@@ -512,10 +500,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,201) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,202) FORMUL
-201     FORMAT(1X,'VC04PP (BIEF) :',/,
-     &         1X,'IL MANQUE HOR OU TOT EN FIN DE FORMULE : ',A16)
+        WRITE(LU,202) FORMUL
 202     FORMAT(1X,'VC04PP (BIEF) :',/,
      &         1X,'HOR OR TOT LACKING AT THE END OF THE FORMULA : ',A16)
         CALL PLANTE(1)

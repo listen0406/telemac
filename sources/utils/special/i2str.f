@@ -6,7 +6,7 @@
       INTEGER, INTENT(IN) :: I
       CHARACTER(LEN=10) :: STR
 
-      STR = REPEAT(' ',20)
+      STR = REPEAT(' ',10)
       IF (I.LT.10) THEN
         WRITE(STR,'(I1)') I
       ELSE IF (I.LT.100) THEN

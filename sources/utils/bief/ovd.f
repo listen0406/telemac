@@ -1,6 +1,6 @@
-!                    **************
-                     SUBROUTINE OVD
-!                    **************
+!                   **************
+                    SUBROUTINE OVD
+!                   **************
 !
      & ( OP , X , Y , Z , C , NPOIN , IOPT , D , EPS )
 !
@@ -21,7 +21,7 @@
 !+   THE RESULT IS VECTOR X.
 !+
 !+   OP = 'X=1/Y   '     :  COPIES INVERSE OF Y IN X
-!+   OP = 'X=C/Y   '     :  DIVIDES C BY Y 
+!+   OP = 'X=C/Y   '     :  DIVIDES C BY Y
 !+   OP = 'X=Y/Z   '     :  DIVIDES Y BY Z
 !+   OP = 'X=CY/Z  '     :  DIVIDES C.Y BY Z
 !+   OP = 'X=CXY/Z '     :  DIVIDES C.X.Y BY Z
@@ -108,8 +108,7 @@
           IF (ABS(Y(I)).GT.EPS) THEN
             X(I) = 1.D0/Y(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -161,8 +160,7 @@
           IF (ABS(Y(I)).GT.EPS) THEN
             X(I) = C/Y(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -214,14 +212,12 @@
           IF (ABS(Z(I)).GT.EPS) THEN
             X(I) = Y(I) / Z(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
 !
         ENDDO ! I
-!>>>>
         ELSEIF(IOPT.EQ.4) THEN
 !
         DO I=1,NPOIN
@@ -237,7 +233,6 @@
           ENDIF
 !
         ENDDO ! I
-!<<<<
 !
         ENDIF
 !
@@ -270,14 +265,13 @@
           IF (ABS(Z(I)).GT.EPS) THEN
             X(I) = C*Y(I) / Z(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
 !
         ENDDO ! I
-!>>>>
+!
         ELSEIF(IOPT.EQ.4) THEN
 !
         DO I=1,NPOIN
@@ -293,7 +287,7 @@
           ENDIF
 !
         ENDDO ! I
-!<<<<
+!
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -325,14 +319,13 @@
           IF (ABS(Z(I)).GT.EPS) THEN
             X(I) = C*X(I)*Y(I) / Z(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
 !
         ENDDO ! I
-!>>>>
+!
         ELSEIF(IOPT.EQ.4) THEN
 !
         DO I=1,NPOIN
@@ -348,7 +341,7 @@
           ENDIF
 !
         ENDDO ! I
-!<<<<
+!
 !
         ENDIF
 !
@@ -381,14 +374,13 @@
           IF (ABS(Z(I)).GT.EPS) THEN
             X(I) = X(I) + C * Y(I) / Z(I)
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) I,OP,EPS
-            IF(LNG.EQ.2) WRITE(LU,2000) I,OP,EPS
+            WRITE(LU,2000) I,OP,EPS
             CALL PLANTE(1)
             STOP
           ENDIF
 !
         ENDDO ! I
-!>>>>
+!
         ELSEIF(IOPT.EQ.4) THEN
 !
         DO I=1,NPOIN
@@ -404,7 +396,6 @@
           ENDIF
 !
         ENDDO ! I
-!<<<<
 !
         ENDIF
 !
@@ -412,8 +403,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,3000) OP
-        IF (LNG.EQ.2) WRITE(LU,4000) OP
+        WRITE(LU,4000) OP
         CALL PLANTE(1)
         STOP
 !
@@ -421,13 +411,9 @@
 !
 !-----------------------------------------------------------------------
 !
-1000  FORMAT(1X,'OVD (BIEF) : DIVISION PAR ZERO AU POINT ',1I6,
-     &          ' LORS DE L''OPERATION ',A8,/,1X,
-     &          'LE CRITERE EST ',G16.7)
 2000  FORMAT(1X,'OVD (BIEF) : DIVIDE BY ZERO AT POINT ',1I6,
      &          ' FOR OPERATION ',A8,/,1X,
      &          'THE CRITERION IS ',G16.7)
-3000  FORMAT(1X,'OVD (BIEF) : OPERATION INCONNUE : ',A8)
 4000  FORMAT(1X,'OVD (BIEF) : UNKNOWN OPERATION: ',A8)
 !
 !-----------------------------------------------------------------------

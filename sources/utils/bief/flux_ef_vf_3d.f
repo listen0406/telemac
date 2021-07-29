@@ -1,12 +1,12 @@
-!                    ************************
-                     SUBROUTINE FLUX_EF_VF_3D
-!                    ************************
+!                   ************************
+                    SUBROUTINE FLUX_EF_VF_3D
+!                   ************************
 !
-     &(FLOW,W2D,W3D,NSEG2D,NSEG3D,NELEM2,NELEM3,MESH2D,INIFLO,
+     &(FLOW,W2D,W3D,NSEG2D,NELEM2,NELMAX2,MESH2D,INIFLO,
      & IOPT,SENS,IELM3,NPLAN,IKLE,NELMAX,KNOLG)
 !
 !***********************************************************************
-! BIEF   V6P2                                   21/08/2010
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    The 3D Element By Element fluxes leaving points are grouped
@@ -50,6 +50,11 @@
 !+        V6P2
 !+   Computation of fluxes and assembly swapped in intermediate planes.
 !
+!history  J.-M. HERVOUET (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+   Argument NELMAX2 added for dimensioning arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FLOW           |<--| FLUX
 !| IELM3          |-->| DISCRETISATION IN 3D
@@ -62,11 +67,10 @@
 !|                |   | UP TO NPOIN2)
 !| MESH2D         |-->| 2D MESH
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
+!| NELMAX2        |-->| MAXIMUM NUMBER OF ELEMENTS IN 2D
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS (SEE IKLE)
-!| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH
 !| NSEG2D         |-->| NUMBER OF SEGMENTS IN 2D
-!| NSEG3D         |-->| NUMBER OF SEGMENTS IN 3D
 !| SENS           |-->| IF 1: HORIZONTAL FLUXES FROM BOTTOM TO TOP
 !|                |   | IF 2: HORIZONTAL FLUXES FROM TOP TO BOTTOM
 !| W2D            |<--| NON ASSEMBLED FLUXES LEAVING POINTS,PER TRIANGLE
@@ -81,17 +85,18 @@
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-      INTEGER, INTENT(IN)             :: NSEG2D,NSEG3D,NELEM2,NELEM3
+      INTEGER, INTENT(IN)             :: NSEG2D,NELEM2
 !                                             *=NSEG2D*NPLAN+NPOIN2*NETAGE
       INTEGER, INTENT(IN)             :: IOPT,SENS,IELM3,NPLAN,NELMAX
+      INTEGER, INTENT(IN)             :: NELMAX2
 !                                                    6 IF IELM3=41
 !                                                    4 IF IELM3=51
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,*),KNOLG(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLOW(NSEG3D)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLOW(*)
 !                                                   6 IF IELM3=41
 !                                                   4 IF IELM3=51
-      DOUBLE PRECISION, INTENT(IN)    :: W3D(NELEM3,*)
-      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3)
+      DOUBLE PRECISION, INTENT(IN)    :: W3D(NELMAX,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELMAX2,3)
       LOGICAL, INTENT(IN)             :: INIFLO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D
 !
@@ -111,21 +116,14 @@
 !-----------------------------------------------------------------------
 !
       IF(SENS.NE.1.AND.SENS.NE.2) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FLUX_EF_VF_3D : SENS INCONNU = ',SENS
-        IF(LNG.EQ.2) WRITE(LU,*) 'FLUX_EF_VF_3D: UNKNOWN SENS = ',SENS
+        WRITE(LU,*) 'FLUX_EF_VF_3D: UNKNOWN SENS = ',SENS
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(SENS.EQ.2.AND..NOT.INIFLO) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_3D : SENS = 2 ET INIFLO = .FALSE.'
-          WRITE(LU,*) '                OPTIONS INCOMPATIBLES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX_EF_VF_3D: SENS = 2 AND INIFLO = .FALSE.'
-          WRITE(LU,*) '               INCOMPATIBLE OPTIONS'
-        ENDIF
+        WRITE(LU,*) 'FLUX_EF_VF_3D: SENS = 2 AND INIFLO = .FALSE.'
+        WRITE(LU,*) '               INCOMPATIBLE OPTIONS'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -165,7 +163,7 @@
             W2D(IELEM,2)=W3D(IELEM,2)
             W2D(IELEM,3)=W3D(IELEM,3)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
         ELSEIF(IPLAN.EQ.NPLAN) THEN
@@ -176,7 +174,7 @@
             W2D(IELEM,2)=W3D(N3+IELEM,5)
             W2D(IELEM,3)=W3D(N3+IELEM,6)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
         ELSE
@@ -188,7 +186,7 @@
             W2D(IELEM,2)=W3D(N3+IELEM,5)
             W2D(IELEM,3)=W3D(N3+IELEM,6)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,INIFLO,IOPT)
 !         POINTS 1, 2, 3 OF UPPER LEVEL
@@ -198,7 +196,7 @@
             W2D(IELEM,2)=W3D(N4+IELEM,2)
             W2D(IELEM,3)=W3D(N4+IELEM,3)
           ENDDO
-          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,
+          CALL FLUX_EF_VF(FLOW(N1:N2),W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                    MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                    MESH2D%IKLE%I,.FALSE.,IOPT)
 !                                       !!!!!!!
@@ -315,7 +313,7 @@
 !
 !     HERE 2D FLUXES !!!!!!!!!!!!!
 !
-      CALL FLUX_EF_VF(FLOW,W2D,NSEG2D,NELEM2,
+      CALL FLUX_EF_VF(FLOW,W2D,NSEG2D,NELEM2,MESH2D%NELMAX,
      &                MESH2D%ELTSEG%I,MESH2D%ORISEG%I,
      &                MESH2D%IKLE%I,INIFLO,IOPT)
 !

@@ -1,7 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_TOMAWAC
-!                    ***************************
-!
+!                   ***************************
+                    MODULE DECLARATIONS_TOMAWAC
+!                   ***************************
 !
 !***********************************************************************
 ! TOMAWAC   V7P0                                  25/06/2012
@@ -95,33 +94,102 @@
       TYPE (BIEF_OBJ), TARGET ::SCT,SCF,SSHF,SXK,SCG ,
      & SZF,SDEPTH,SUC,SVC,SUC1,SVC1,SUC2,SVC2,SDZHDT,SDZX ,
      & SDZY,SDF_LIM,SUV,SVV,SUV1,SVV1,SUV2,SVV2,SZM1,SZM2,
-     & SCOSF,STGF,SDUX,SDUY,SDVX,SDVY,STETA,SCOSTE,SSINTE,SSURDE,
-     & SFBOR,AM1,STSDER,STSTOT,ST0,ST1,ST2,ST3,ST4,BST1,VARSOR,STRA40,
-     & BOUNDARY_COLOUR
+     & SCOSF,STGF,SDUX,SDUY,SDVX,SDVY,STETA,SCOSTE,SSINTE,
+     & SFBOR,AM1,STSDER,STSTOT,ST0,ST1,ST2,ST3,ST4,BST1,VARSOR,
+     & SBOUNDARY_COLOUR
 !
-      TYPE (BIEF_OBJ), TARGET :: STRA01, STOLD , STNEW,STRA31,
-     & STRA32, STRA33, STRA34, STRA35, STRA36, STRA37, STRA38, STRA39,
-     & STAUWA, SUSOLD, STWOLD, SZ0OLD, FORCEX, FORCEY, CONTXX, CONTXY,
-     & CONTYY, PFREA5, PFREA8, SCDRA2, SVIFON, SPOWER, SPTMOY, SPTM01,
-     & SPTM02, SPPTPD, PPREA5, PPREA8, SPRIVE, SIBOR ,
-     & SLIFBR, SLIQ, SELT, SETA, SFRE, SIAGNL, SITR11, SITR12,
-     & SITR13, SITR01, SITR31,SITR32, SITR33, SBETA,SISUB
+      TYPE (BIEF_OBJ), TARGET :: STRA01, STOLD , STNEW, STRA31,
+     & STRA32, STRA34, STRA35, STRA36, STRA37, STRA38, STRA39
+!
+!     Variance
+      TYPE(BIEF_OBJ), TARGET :: SVARIA
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: VARIAN
+!
+!     Mean Wave number
+      TYPE(BIEF_OBJ), TARGET :: SXKMOY
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: XKMOY
+!
+!     Mean frequency
+      TYPE(BIEF_OBJ), TARGET :: SFMOY
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: FMOY
+!
+!     Wave stress
+      TYPE(BIEF_OBJ), TARGET :: STAUWA
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TAUWAV
+!
+!     FRICTION VELOCITY
+      TYPE(BIEF_OBJ), TARGET :: SUSOLD, SUSNEW
+      DOUBLE PRECISION, DIMENSION(:), POINTER ::  USOLD, USNEW
+!
+!     SURFACE ROUGHNESS
+      TYPE(BIEF_OBJ), TARGET :: SZ0OLD
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: Z0OLD
+!
+!     WIND DIRECTION
+      TYPE(BIEF_OBJ), TARGET :: STWOLD
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: TWOLD
+!
+!     DRIVING FORCE
+      TYPE(BIEF_OBJ), TARGET :: FORCEX, FORCEY
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: FX, FY
+!
+!     RADIATION STRESS
+      TYPE(BIEF_OBJ), TARGET :: CONTXX, CONTXY, CONTYY
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: SXX, SXY, SYY
+!
+!     Peak Frequency by read method of order 5
+      TYPE(BIEF_OBJ), TARGET :: PFREA5
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA5
+!
+!     Peak Frequency by read method of order 8
+      TYPE(BIEF_OBJ), TARGET :: PFREA8
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: FREA8
+!
+!     DRAG COEFFICIENT
+      TYPE(BIEF_OBJ), TARGET :: SCDRA2
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: CDRA2
+!
+!     MAXIMUM ORBITAL VELOCITY NEAR THE BOTTOM
+      TYPE(BIEF_OBJ), TARGET :: SVIFON
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: VIFOND
+!
+!     POWER PER UNIT LENGTH
+      TYPE(BIEF_OBJ), TARGET :: SPOWER
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: POWER
+!
+!     MEAN PERIOD Tmoy
+      TYPE(BIEF_OBJ), TARGET :: SPTMOY
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PTMOY
+!
+!     MEAN PERIOD Tm01
+      TYPE(BIEF_OBJ), TARGET :: SPTM01
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PTM01
+!
+!     MEAN PERIOD Tm02
+      TYPE(BIEF_OBJ), TARGET :: SPTM02
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PTM02
+!
+!     Discrete peak period
+      TYPE(BIEF_OBJ), TARGET :: SPPTPD
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PPTPD
+!
+!     Discrete peak period
+      TYPE(BIEF_OBJ), TARGET :: PPREA5
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PREA5
+!
+!     Discrete peak period
+      TYPE(BIEF_OBJ), TARGET :: PPREA8
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: PREA8
 
-!MARIA
-      TYPE (BIEF_OBJ), TARGET ::STRA67,STRA68,STRA69,STRA70,STRA71,
-     &     STRA72,STRA73, STRA74, STRA75, STRA76, STRA77,STRA78,SITR03
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER ::TRA67, TRA68, TRA69,
-     & TRA70,TRA71,TRA72,TRA73, TRA74,TRA75,TRA76,TRA77, TRA78
+      TYPE(BIEF_OBJ), TARGET :: SPRIVE, SIBOR, SLIFBR,
+     & SLIQ,   SELT,   SETA,   SFRE,   SIAGNL, SITR11, SITR12, SITR13,
+     & SITR01, SITR31, SITR32, SITR33, SBETBR, SBETWC, SISUB,
+     & SAMORP
+
 !     DU vieux
-      TYPE (BIEF_OBJ), TARGET :: STRA02,SSHP2,SSHP3,SCX,SCY,SXRELC,
-     & SYRELC,SXRELM,SYRELM,SXRELV,SYRELV,SW1,SELI, SKELGL,SITRB1,SKNI,
-     & SKNOGL,ST5,ST6,ST7,STRA15,STRA16,STRAB1
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CX,CY
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHP1,SHP2,SHP3
-      INTEGER, DIMENSION(:), POINTER :: ITRB1,ITR03,KNOGL,KNI,ELI, KELGL
-      INTEGER NPOIN2_G,NPOIN3_G
-      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T5,T6,T7,TRA02,TRAB1,
-     & W1,XRELC, XRELM, XRELV, YRELC,YRELM, YRELV
+      TYPE (BIEF_OBJ), TARGET :: SXRELC, SYRELC, SXRELV, SYRELV
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: XRELC, XRELV, YRELC,
+     & YRELV
 !     FIN DU vieux
 
 !     BLOCK OF BIEF_OBJ STRUCTURES
@@ -139,21 +207,21 @@
 !
 !     MESH STRUCTURES FOR 2D AND 3D
 !
-      TYPE(BIEF_MESH) :: MESH,MESH3D
+      TYPE(BIEF_MESH), TARGET :: MESH,MESH3D
 !
 !     DIFFRACTION
 !
       TYPE(BIEF_OBJ), TARGET :: SA, SA_RMSE, SCCG, SDELTA, SDDX, SDDY
       TYPE(BIEF_OBJ), TARGET :: SDIV, SNB_CLOSE, SNEIGB
       TYPE(BIEF_OBJ), TARGET :: SRK, SRX, SRXX, SRY, SRYY, SXKONPT
-!
+
 !-----------------------------------------------------------------------
 !     KEYWORDS AND PARAMETERS
 !-----------------------------------------------------------------------
 !
 !     NUMBER OF DISCRETISED DIRECTIONS
 !
-      INTEGER NPLAN
+      INTEGER NDIRE
 !
 !     NUMBER OF DISCRETISED FREQUENCIES
 !
@@ -169,7 +237,7 @@
 !
 !     NUMBER OF TIME STEP
 !
-      INTEGER NIT
+      INTEGER, TARGET :: NIT
 !
 !     TIDE REFRESHING PERIOD
 !
@@ -303,6 +371,10 @@
 !
       INTEGER FRABL
 !
+!     GODA CONSTANT FOR THE ANGULAR DISTRIBUTION FUNCTION
+!
+      DOUBLE PRECISION SMAX
+!
 !     NUMBER OF POINTS FOR WHICH WE WANT TO WRITE THEIR SPECTRUM
 !
       INTEGER NPLEO
@@ -314,10 +386,6 @@
 !     DEBUGGER
 !
       INTEGER DEBUG
-!
-!     ?????
-!
-      INTEGER SORG2D
 !
 !     COORDINATES OF THE ORIGIN IN (X, Y)
 !
@@ -365,7 +433,7 @@
 !
 !     TIME STEP
 !
-      DOUBLE PRECISION DT
+      DOUBLE PRECISION, TARGET :: DT
 !
 !     MINIMAL FREQUENCY
 !
@@ -491,6 +559,10 @@
 !
       DOUBLE PRECISION RFMLTA
 !
+!     TRIADS 2 (SPB) NUMBER OF CONFIGURATIONS
+!
+      INTEGER NBD
+!
 !     TRIADS 2 (SPB) COEFFICIENT K
 !
       DOUBLE PRECISION KSPB
@@ -502,6 +574,9 @@
 !     TRIADS 2 (SPB) UPPER DIRECTIONAL BOUNDARY
 !
       DOUBLE PRECISION BDSSPB
+      ! TRIAD QT2
+      INTEGER, ALLOCATABLE :: QINDI(:)
+      LOGICAL :: DEJA_QT2 = .FALSE.
 !
 !     SIGNIFICANT WAVE HEIGHT
 !
@@ -614,10 +689,6 @@
 !     BOUNDARY PEAK FACTOR
 !
       DOUBLE PRECISION GAMMAL
-!
-!     ?????
-!
-      DOUBLE PRECISION ALF1, GAM1, GAM2
 !
 !     WIND VELOCITY ALONG X AND Y
 !
@@ -767,6 +838,10 @@
 !
       LOGICAL VEGETATION
 !
+!     POROUS MEDIA TAKEN INTO ACCOUNT
+!
+      LOGICAL POROUS
+!
 !     SOURCE TERMS CALCULATED ON IMPOSED BOUNDARIES
 !
       LOGICAL SOURCE_ON_BND
@@ -777,18 +852,9 @@
 !
 !     VARIABLES FOR 2D GRAPHIC PRINTOUTS
 !
-      CHARACTER(LEN=72) :: SORT2D
+      CHARACTER(LEN=PATH_LEN) :: SORT2D
 !
-!     RELEASE
-!
-      CHARACTER(LEN=4) VERS
-!> @brief
-      INTEGER NDP
-!> @brief
-! standard du fichier de geometrie
-      INTEGER STDGEO
-!> @brief
-      INTEGER, PARAMETER :: MAXVAR = 35
+      INTEGER, PARAMETER :: MAXVAR = 36
 !
 !     EQUATION SOLVED
 !
@@ -806,7 +872,7 @@
 !
       INTEGER IELM2,IELM3
 !
-!     NPOIN2*NPLAN
+!     NPOIN2*NDIRE
 !
       INTEGER NPOIN3
 !
@@ -859,7 +925,6 @@
 !> @brief NAME
 ! description
       INTEGER, PARAMETER :: MAXNSP = 30
-      INTEGER, PARAMETER :: NRD = 30
       INTEGER :: NRK_C
 !V6P2 End diffraction
 !
@@ -870,32 +935,13 @@
 !> @brief
 ! nom des variables
       CHARACTER(LEN=32) TEXTE(MAXVAR)
-!> @brief
-! nom des variables du calcul precedent
-      CHARACTER(LEN=32) TEXTPR(MAXVAR)
-!     7 VARIABLES HAVE BEEN USED FOR VALIDATION
-!          SIGNIFICANT WAVE HEIGHT    HM0       ( 2)
-!          MEAN DIRECTION             DMOY      ( 3)
-!          DIRECTIONAL SPREADING      SPD       ( 4)
-!          DRIVING FORCE ALONG X      FX        (11)
-!          DRIVING FORCE ALONG Y      FY        (12)
-!          MEAN FREQUENCY FM-10       FMOY      (18)
-!          MEAN FREQUENCY FM01        FM01      (19)
-!> @brief
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-      DOUBLE PRECISION :: HIST(1)
-      PARAMETER ( HIST = (/ 9999.D0 /) )
-!##< JR @ RWTH
-!
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: ALIRE(MAXVAR)
 !      DATA ALIRE /
 !     BE ABSOLUTLY SURE THAT ALIRE IS SIZE MAXVAR
       PARAMETER ( ALIRE = (/
      &    0,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,
-     &    0,0,0,0,0,0,0,0 /) )
-!##< SEB @ HRW
+     &    0,0,0,0,0,0,0,0,0 /) )
 !
 !-----------------------------------------------------------------------
 !   DECLARES POINTERS FOR ALIASES
@@ -930,178 +976,177 @@
       INTEGER, POINTER:: NPTFR
 !> @brief NUMBER OF POINTS IN THE 2D MESH
 ! nombre de points du maillage 2d
-      INTEGER, POINTER:: NPOIN2
+      INTEGER, POINTER :: NPOIN2
 !> @brief
 ! spectre directionnel de variance
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: F
 !> @brief
 ! champ convecteur selon teta
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CT
 !> @brief
 ! champ convecteur selon freq. relat.
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CF
 !> @brief
 ! coordonnees barycentriques suivant z des noeuds dans leurs etages "eta" associes
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHZ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SHZ
 !> @brief
 ! coordonnees barycentriques suivant f des noeuds dans leurs frequences "fre" associees
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SHF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SHF
 !> @brief
 ! jacobien passage de n(kx,ky) a f(fr,teta)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  B
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: B
 !> @brief
 ! nombres d'onde
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  XK
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: XK
 !> @brief
 ! vitesses de groupe
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  CG
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: CG
 !> @brief BOTTOM ELEVATION
 ! cote du fond
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZF
 !> @brief
 ! profondeur
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DEPTH
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DEPTH
 !> @brief
 ! composantes ouest-est du courant (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC
 !> @brief
 ! composantes sud-nord du courant (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC
 !> @brief
 ! composantes ouest-est du courant (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC1
 !> @brief
 ! composantes sud-nord du courant (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC1
 !> @brief
 ! composantes ouest-est du courant (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UC2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UC2
 !> @brief
 ! composantes sud-nord du courant (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VC2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VC2
 !> @brief
 ! variation temporelle de la profondeur
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZHDT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZHDT
 !> @brief
 ! gradient de profondeur par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZX
 !> @brief
 ! gradient de profondeur par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DZY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DZY
 !> @brief
 ! tableau utilise pour le limiteur de croissance
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DF_LIM
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DF_LIM
 !> @brief
 ! composantes ouest-est du vent (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV
 !> @brief
 ! composantes sud-nord du vent (a t)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV
 !> @brief
 ! composantes ouest-est du vent (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV1
 !> @brief
 ! composantes sud-nord du vent (a t1)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV1
 !> @brief
 ! composantes ouest-est du vent (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  UV2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: UV2
 !> @brief
 ! composantes sud-nord du vent (a t2)
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  VV2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: VV2
 !> @brief
 ! hauteur de la maree par rapport a zrepos a t1
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZM1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZM1
 !> @brief
 ! hauteur de la maree par rapport a zrepos a t2
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  ZM2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: ZM2
 !> @brief
 ! frequences de discretisation
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FREQ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FREQ
 !> @brief
 ! pas de frequence
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DFREQ
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DFREQ
 !> @brief
 ! VARIANCE DENSITY FREQUENCY SPECTRUM
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SPEC
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SPEC
 !> @brief
 ! DIRECTIONAL SPREADING FUNCTION VALUES
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FRA
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FRA
 !> @brief
 ! coefficients de calcul pour dia
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COEFNL
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COEFNL
 !> @brief
 ! cosinus des latitudes des points 2d
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COSF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COSF
 !> @brief
 ! tangentes des latitudes des points 2d
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TGF
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TGF
 !> @brief
 ! gradient de courant u  par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DUX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DUX
 !> @brief
 ! gradient de courant u  par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DUY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DUY
 !> @brief
 ! gradient de courant v  par rapport a x
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DVX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DVX
 !> @brief
 ! gradient de courant v  par rapport a y
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  DVY
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: DVY
 !> @brief
 ! directions de discretisation
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TETA
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TETA
 !> @brief
 ! cosinus des directions
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  COSTET
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: COSTET
 !> @brief
 ! sinus des directions
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  SINTET
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: SINTET
 !> @brief
 ! densite spectrale au bord
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  FBOR
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: FBOR
 !> @brief
 ! contribution terme source - partie derivee
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TSDER
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TSDER
 !> @brief
 ! contribution terme source - partie totale
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TSTOT
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TSTOT
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T0
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T0
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T1
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T1
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T2
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T2
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T3
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T3
 !> @brief WORKING ARRAY
 ! tableau de travail structures
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  T4
-!> @brief
-      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TRA40
-!> @brief
-! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  BETA
-!> @brief
-! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TOLD
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: T4
+! BREAKING WAVE RATIO (CALCULATED IN QBREAK AND USED IN FDISS3D AND FDISSK)
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: BETABR
+! WHITE CAPPING BREAKING WAVE RATIO (CALCULATED IN QMOUT)
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: BETAWC
 !> @brief
 ! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  TNEW
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TOLD
+!> @brief
+! tableau de travail
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TNEW
+!> @brief
+! AMORTISSEMENT DE MILIEU POREUX
+      DOUBLE PRECISION, DIMENSION(:) , POINTER ::  AMORP
 !> @brief
 !
-      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TRA32,TRA33,
-     & TRA34 , TRA35 , TRA36 , TRA37 , TRA38 , TRA39 , TAUWAV,USOLD,
-     & TWOLD , Z0OLD , FX , FY , SXX , SXY , SYY ,FREA5,
-     & FREA8 , CDRA2 , VIFOND , POWER , PTMOY , PTM01 , PTM02,PPTPD,
-     & PREA5 , PREA8
+      DOUBLE PRECISION, DIMENSION(:) ,POINTER :: TRA31, TRA32,
+     & TRA34, TRA35, TRA36 , TRA37 , TRA38 , TRA39
 !> @brief
 ! tableau de travail
-      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TRA01,TRA31
+      DOUBLE PRECISION, DIMENSION(:) , POINTER :: TRA01
 !> @brief
 ! tableau utilisateur
       DOUBLE PRECISION, DIMENSION(:) , POINTER :: PRIVE
@@ -1114,6 +1159,9 @@
 !> @brief
 ! type des conditions a la limite sur f(libre / impose)
       INTEGER, DIMENSION(:), POINTER :: LIFBOR
+!> @brief
+! COLOUR OF BOUNDARY POINT (DEFAULT: ITS RANK)
+      INTEGER, DIMENSION(:), POINTER :: BOUNDARY_COLOUR
 !> @brief
 ! numeros des elements 2d choisis pour chaque noeud
       INTEGER, DIMENSION(:), POINTER :: ELT
@@ -1141,12 +1189,12 @@
 !     Diffraction
 !
       INTEGER, DIMENSION(:), POINTER ::   NB_CLOSE, NEIGB
-      DOUBLE PRECISION, DIMENSION(:), POINTER :: A, A_RMSE, CCG, DELTA,
-     &                DIV, DDX, DDY, RK, RX, RXX, RY, RYY, XKONPT
+      DOUBLE PRECISION, DIMENSION(:), POINTER :: AMPLI, A_RMSE, CCG,
+     &               DELTA, DIV, DDX, DDY, RK, RX, RXX, RY, RYY, XKONPT
 !
 !     GEOMETRY FILE
 !
-      INTEGER :: WACGEO
+      INTEGER, TARGET :: WACGEO
 !
 !     STEERING FILE
 !
@@ -1154,7 +1202,7 @@
 !
 !     BOUNDARY CONDITIONS FILE
 !
-      INTEGER :: WACCLI
+      INTEGER, TARGET :: WACCLI
 !
 !     BOTTOM TOPOGRAPHY FILE
 !
@@ -1162,7 +1210,7 @@
 !
 !     2D RESULTS FILE
 !
-      INTEGER :: WACRES
+      INTEGER, TARGET :: WACRES
 !
 !     1D SPECTRA RESULTS FILE
 !
@@ -1234,7 +1282,17 @@
 !
 !     BIEF_FILES STRUCTURES
 !
-      TYPE(BIEF_FILE) :: WAC_FILES(MAXLU_WAC)
+      TYPE(BIEF_FILE), TARGET :: WAC_FILES(MAXLU_WAC)
+!     THOSE POINTER WILL DIRECTLY ADDRESS LOGICAL UNIT, NAME, AND FORMAT
+      INTEGER, POINTER :: LUGEO, LURES, LUPRE, LUBI1, LUFO1,
+     &    LUFON, LULEO, LUSPE, LUWXY, LUIXY, LUVEB, LUVEF, LUREF, LURBI,
+     &    LUCOB, LUCOF, LUMAB, LUMAF
+      CHARACTER(LEN=PATH_LEN), POINTER :: NAMFON, NAMRES, NAMLEO,
+     &NAMSPE, NAMWXY, NAMIXY, NAMVEB, NAMVEF, NAMCOB, NAMCOF, NAMMAF,
+     &NAMMAB
+      CHARACTER(LEN=8), POINTER :: FMTGEO, FMTRES, FMTPRE, FMTBI1,
+     & FMTLEO, FMTVEB, FMTVEF, FMTREF, FMTRBI, FMTCOB, FMTCOF,
+     & FMTMAF, FMTMAB
 !
 !     TOMAWAC CONSTANTS (INITIALISED INTO TOMAWAC_CONSTANTS)
 !
@@ -1288,29 +1346,108 @@
       ! rpi_intr
       DOUBLE PRECISION, ALLOCATABLE :: WU_OM_RPI(:)
       LOGICAL :: DEJA_RPI_INTR = .FALSE.
-      ! wac
-      INTEGER, ALLOCATABLE :: QINDI_WAC(:)
-      LOGICAL :: DEJA_WAC = .FALSE.
       DOUBLE PRECISION DTSI
-!
+      ! Time step informations
+      DOUBLE PRECISION, TARGET :: AT
+      INTEGER, TARGET :: LT
+!     NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
+      INTEGER NVCOU
+!     TIME T1 AND T2 IN THE CURRENT FILE
+      DOUBLE PRECISION TC1,TC2
+!     N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
+      INTEGER NVHMA
+!     TIME T1 AND T2 IN THE WATER LEVEL FILE
+      DOUBLE PRECISION TM1,TM2
+!     N.OF VARIABLES OF THE WIND FILE
+      INTEGER NVWIN
+!     TIME T1 AND T2 IN THE WIND FILE
+      DOUBLE PRECISION TV1,TV2
+!     SAY IF WE TAKE BOUNDARY CONDITION BEFORE OR AFTER THE TIMESTEP
+!     true limwac at the beginning of the loop in time
+      LOGICAL AVANT
+!     SAY IF WE USE ECRETE FUNCTION FOR THE SPECTRUM.
+      LOGICAL ECRET
+      ! Coupling informations
+      TYPE CPL_WAC_DATA_OBJ
+        ! Number of telemac time steps
+        INTEGER :: NIT_TEL
+        ! Coupling period with telemac
+        INTEGER :: PERCOU_WAC
+        ! Current velocity along x in telemac model
+        TYPE(BIEF_OBJ), POINTER :: U_TEL
+        ! Current velocity along y in telemac model
+        TYPE(BIEF_OBJ), POINTER :: V_TEL
+        ! Telemac model water depth
+        TYPE(BIEF_OBJ), POINTER :: H_TEL
 
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-!    TF : NO NEED TO HAVE SAVE IN A MODULE      
-!      SAVE :: PI, DEUPI, GRAVIT, PISUR2, GRADEG, DEGRAD, SR, R2,
-!     &     USDPI, UNITCOB, UNITMAB, UNITVEB, PHASCOB, PHASMAB, PHASVEB,
-!     &     DT, F1, RAISF, DDC, CFROT1, CMOUT1, CMOUT2, ROAIR, ROEAU,
-!     &     BETAM, XKAPPA, ALPHA, DECAL, ZVENT, CDRAG, ALFABJ, GAMBJ1,
-!     &     GAMBJ2, BORETG, GAMATG, ALFARO, GAMARO, GAM2RO, BETAIH,
-!     &     EM2SIH, COEFHS, XDTBRK, XLAMD, CIMPLI, ZREPOS, ALFLTA,
-!     &     RFMLTA, KSPB, BDISPB, BDSSPB, HM0, FPIC, GAMMA, SIGMAA,
-!     &     SIGMAB, ALPHIL, FETCH, FREMAX, TETA1, SPRED1, TETA2, SPRED2,
-!     &     XLAMDA, TAILF, E2FMIN, HM0L, FPICL, SIGMAL, SIGMBL, APHILL,
-!     &     FETCHL, FPMAXL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
-!     &     GAMMAL, ALF1, GAM1, GAM2, VX_CTE, VY_CTE, PROMIN, XLEO, YLEO,
-!     &     COEFWD, COEFWE, COEFWF, COEFWH, CMOUT3, CMOUT4, CMOUT5,
-!     &     CMOUT6, SEUIL, SEUIL1, SEUIL2, F2DIFM, CDSCUR, ELIM,
-!     &     F_COEF, F_PROJ, TB_SCA
-!##< JR @ RWTH
+        ! Mean direction of wave
+        TYPE(BIEF_OBJ), POINTER :: DIRMOY_TEL
+        ! Significant wave height
+        TYPE(BIEF_OBJ), POINTER :: HM0_TEL
+        ! Peak Period order 5th
+        TYPE(BIEF_OBJ), POINTER :: TPR5_TEL
+
+        ! Orbital velocity
+        TYPE(BIEF_OBJ), POINTER :: ORBVEL_TEL
+        ! Driving force along x passed to telemac
+        TYPE(BIEF_OBJ), POINTER :: FX_WAC
+        ! Driving force along y passed to telemac
+        TYPE(BIEF_OBJ), POINTER :: FY_WAC
+        ! Wind velocity along x in tomawac model
+        TYPE(BIEF_OBJ), POINTER :: UV_WAC
+        ! Wind velocity along y in tomawac model
+        TYPE(BIEF_OBJ), POINTER :: VV_WAC
+        ! Telemac model time step
+        DOUBLE PRECISION :: DT_TEL
+        ! Computation time of telemac model
+        DOUBLE PRECISION :: AT_TEL
+        LOGICAL :: COUPL3D
+!       WAVE INDUCED PRESSURE AND ITS DERIVATIVES
+        TYPE(BIEF_OBJ),POINTER :: WIPW, WIPDXW, WIPDYW
+!       STOKES VELOCITY
+        TYPE(BIEF_OBJ),POINTER :: USTW, VSTW, WSTW
+!       ELEVATION
+        TYPE(BIEF_OBJ),POINTER :: ZTELW
+        INTEGER :: NZW
+!       SURFACES STRESS DUE TO DEPTH INDUCED WAVE BREAKING
+        TYPE(BIEF_OBJ),POINTER :: FDXW, FDYW
+!       DISSIPATION DUE TO BOTTOM FRICTION
+        TYPE(BIEF_OBJ),POINTER :: FBXW, FBYW
+!       MODIFIED FRICTION COEFFICIENT DUE TO WAVES + CURRENTS
+        TYPE(BIEF_OBJ),POINTER :: CFWCW
+!       MODIFIED TURBULENT WAVES VISCOSITY DUE TO BREAKING
+        TYPE(BIEF_OBJ),POINTER :: FDKW
+!       FORCES DUE TO WIND
+        TYPE(BIEF_OBJ),POINTER :: FWX, FWY
+      END TYPE
+
+      TYPE(CPL_WAC_DATA_OBJ) :: CPL_WAC_DATA
+      INTEGER, PARAMETER :: WAC_FULL_RUN = -1
+      INTEGER, PARAMETER :: WAC_CPL_INIT = 0
+      INTEGER, PARAMETER :: WAC_CPL_RUN = 1
+      INTEGER, PARAMETER :: WAC_API_INIT = 2
+      INTEGER, PARAMETER :: WAC_API_RUN = 3
+
+      SAVE
 !
+!     COUPLING VARIABLES
+      TYPE(BIEF_OBJ), TARGET :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ), TARGET :: DIRMOY_TEL,HM0_TEL,TPR5_TEL
+      TYPE(BIEF_OBJ), TARGET :: COSDIR_TEL,SINDIR_TEL
+      TYPE(BIEF_OBJ), TARGET :: ORBVEL_TEL
+      TYPE(BIEF_OBJ), TARGET :: FX_WAC,FY_WAC
+      TYPE(BIEF_OBJ), TARGET :: UV_WAC,VV_WAC
+
+      ! NUMBER OF VARIABLES TO COMMUNICATE
+      INTEGER :: NVARTOM2TEL
+      INTEGER :: NVARTEL2TOM
+
+      ! BLOCK FOR COMMUNICATION
+      TYPE(BIEF_OBJ)   :: TEL2TOM, TOM2TEL
+
+      ! COPIES OF TELEMAC VARIABLES
+      LOGICAL :: COUROU_TEL, VENT_TEL, COPSIS_TEL
+
+
+
       END MODULE DECLARATIONS_TOMAWAC

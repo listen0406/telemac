@@ -1,8 +1,7 @@
 /-------------------------------------------------------------------/
 / TELEMAC-2D       -  VALIDATION TEST CASE NUMBER  -                /
-/                       SWASH SOLUTION                   /
+/                            SWASH SOLUTION                         /
 /-------------------------------------------------------------------/
-/
 /
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
@@ -18,21 +17,18 @@ RESULTS FILE                    = r2d_swash.slf
 /----------------------------------------------
 /
 TITLE                           = 'SWASH SOLUTION'
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,N'
 GRAPHIC PRINTOUT PERIOD         = 100
 LISTING PRINTOUT PERIOD         = 1000
 TIME STEP                       = 0.01
 NUMBER OF TIME STEPS            = 150
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.8
-DURATION                        = 12
+DURATION                        = 12.
 MASS-BALANCE                    = YES
-INFORMATION ABOUT SOLVER        = YES
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
-/
-COMPUTATION CONTINUED           = NO
 /
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -40,7 +36,7 @@ COMPUTATION CONTINUED           = NO
 /
 LAW OF BOTTOM FRICTION          = 0
 TURBULENCE MODEL                = 1
-VELOCITY DIFFUSIVITY            = 0
+VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
@@ -53,19 +49,16 @@ OPTION FOR LIQUID BOUNDARIES    = 2
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-EQUATIONS                       = 'SAINT-VENANT VF'
-FINITE VOLUME SCHEME            = 2
+EQUATIONS                       = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME            = 1
+FINITE VOLUME SCHEME SPACE ORDER = 2
 NUMBER OF PRIVATE ARRAYS        = 1
-TIDAL FLATS                     = YES
-TYPE OF ADVECTION               = 1;5
-SUPG OPTION                     = 2;2
-DISCRETIZATIONS IN SPACE        = 11;11
-SOLVER ACCURACY                 = 1.E-4
-SOLVER                          = 7
-SOLVER OPTION                   = 3
-PRECONDITIONING                 = 2
-IMPLICITATION FOR DEPTH         = 1.
-IMPLICITATION FOR VELOCITY      = 0.6
-INITIAL GUESS FOR H             = 1
 /
-&FIN
+/  KEYWORDS COMMENTED BECAUSE FV SCHEMES ARE USED
+/
+/TIDAL FLATS                     = YES
+/SOLVER ACCURACY                 = 1.E-4
+/SOLVER                          = 7
+/SOLVER OPTION                   = 3
+/IMPLICITATION FOR DEPTH         = 1.
+/IMPLICITATION FOR VELOCITY      = 0.6

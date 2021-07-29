@@ -58,7 +58,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NPOIN,NELMAX
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(INOUT) :: X(*) , Y(*)
@@ -173,9 +173,7 @@
             READ(NGEO,4000,ERR=110,END=120) IKLE(I,1),IKLE(I,2),
      &                                       IKLE(I,3)
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,1400) MESH
-            IF (LNG.EQ.2) WRITE(LU,4400) MESH
- 1400       FORMAT(2X,'TYPE DE MAILLAGE NON PREVU : MESH = ',I3)
+            WRITE(LU,4400) MESH
  4400       FORMAT(2X,'TYPE OF MESH NOT AVAILABLE : MESH = ',I3)
             CALL PLANTE(1)
             STOP
@@ -191,12 +189,12 @@
         GOTO 10
       ENDIF
 !
- 110  IF (LNG.EQ.1) WRITE(LU,1100)
-      IF (LNG.EQ.2) WRITE(LU,4100)
+ 110  CONTINUE
+      WRITE(LU,4100)
       CALL PLANTE(1)
       STOP
- 120  IF (LNG.EQ.1) WRITE(LU,1200)
-      IF (LNG.EQ.2) WRITE(LU,4200)
+ 120  CONTINUE
+      WRITE(LU,4200)
       CALL PLANTE(1)
       STOP
 !
@@ -204,15 +202,9 @@
 !
  2000 FORMAT(I10)
  4000 FORMAT(4I10)
- 1100 FORMAT(/,'*************************************************',/,
-     &         'ERREUR A LA LECTURE DU FICHIER UNIVERSEL (LECSTB)',/,
-     &         '*************************************************')
  4100 FORMAT(/,'****************************************',/,
      &         'ERROR IN READING UNIVERSAL FILE (LECSTB)',/,
      &         '****************************************')
- 1200 FORMAT(/,'******************************************',/,
-     &         'FIN DU FICHIER UNIVERSEL : ERREUR (LECSTB)',/,
-     &         '******************************************')
  4200 FORMAT(/,'******************************************',/,
      &         'END OF THE UNIVERSAL FILE : ERROR (LECSTB)',/,
      &         '******************************************')

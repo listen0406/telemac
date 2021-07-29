@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC04AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC04AA
+!                   *****************
 !
      &(XMUL,SU,SV,U,V,XEL,YEL,
      & IKLE1,IKLE2,IKLE3,NELEM,NELMAX,W1,W2,W3,SPECAD)
@@ -113,13 +113,7 @@
 !     VELOCITY WITH LINEAR COMPONENTS U AND V
 !
         IF(IELMU.NE.11.OR.IELMV.NE.11) THEN
-          IF(LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-          IF(LNG.EQ.1) WRITE(LU,300)
-          IF(LNG.EQ.2) WRITE(LU,201) IELMU,SU%NAME
-          IF(LNG.EQ.2) WRITE(LU,301)
-200       FORMAT(1X,'VC04AA : DISCRETISATION DE U : ',1I6,
-     &           1X,'NOM REEL : ',A6)
-300       FORMAT(1X,'CAS NON PREVU')
+          WRITE(LU,201) IELMU,SU%NAME
 201       FORMAT(1X,'VC04AA: DISCRETIZATION OF U:',1I6,
      &           1X,'REAL NAME: ',A6)
 301       FORMAT(1X,'CASE NOT IMPLEMENTED')
@@ -264,11 +258,8 @@
         ENDIF
 !
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,500) SV%DIMDISC
-          IF(LNG.EQ.1) WRITE(LU,300)
-          IF(LNG.EQ.2) WRITE(LU,501) SV%DIMDISC
-          IF(LNG.EQ.2) WRITE(LU,301)
-500       FORMAT(1X,'VC04AA : V%DIMDISC= ',1I6)
+          WRITE(LU,501) SV%DIMDISC
+          WRITE(LU,301)
 501       FORMAT(1X,'VC04AA: V%DIMDISC=',1I6)
           CALL PLANTE(1)
           STOP

@@ -1,9 +1,8 @@
-!                    *****************
-                     SUBROUTINE DEBIMP
-!                    *****************
+!                   *****************
+                    SUBROUTINE DEBIMP
+!                   *****************
 !
-     &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH,
-     & KP1BOR)
+     &(Q,UBOR,VBOR,U,V,H,NUMLIQ,IFRLIQ,WORK1,WORK2,NPTFR,MASK,MESH)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P0                                   19/03/2014
@@ -46,9 +45,14 @@
 !+   Boundary segments have now their own numbering, independent of
 !+   boundary points numbering.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFRLIQ         |-->| RANK OF LIQUID BOUNDARY
-!| KP1BOR         |-->| GIVES THE NEXT BOUNDARY POINT IN A CONTOUR
 !| MASK           |-->| BLOCK OF MASKS FOR BOUNDARY CONDITIONS
 !| MESH           |-->| MESH STRUCTURE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -66,15 +70,13 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPTFR,IFRLIQ
-      INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),KP1BOR(NPTFR,2)
+      INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(NPTFR),VBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: MASK(*),Q
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
@@ -88,11 +90,6 @@
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !=======================================================================
 !     COMPUTES FLUX
@@ -118,25 +115,14 @@
 !     FOR THE USER: POSITIVE DISCHARGE = ENTERING
 !     FOR THE CODE: U.N < 0 = ENTERING
       Q1 = - BIEF_SUM(WORK2)
-      IF(NCSIZE.GT.1) Q1 = P_DSUM(Q1)
+      IF(NCSIZE.GT.1) Q1 = P_SUM(Q1)
 !
       IF(ABS(Q1).LT.1.D-10) THEN
 !
 !       ZERO FLUX: WARNING MESSAGE
 !
         IF(ABS(Q).GT.1.D-10) THEN
-          IF(LNG.EQ.1) WRITE(LU,30) IFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,31) IFRLIQ
-30        FORMAT(1X,'DEBIMP : PROBLEME SUR LA FRONTIERE ',1I6     ,/,1X,
-     &              '         DONNER UN PROFIL DE VITESSES       ',/,1X,
-     &              '         DANS LE :                          ',/,1X,
-     &              '         FICHIER DES CONDITIONS AUX LIMITES ',/,1X,
-     &              '         OU VERIFIER LES HAUTEURS D''EAU.   ',/,1X,
-     &              '         AUTRE CAUSE POSSIBLE :             ',/,1X,
-     &              '         ENTREE TORRENTIELLE A HAUTEUR LIBRE',/,1X,
-     &              '         METTRE UNE HAUTEUR NON NULLE       ',/,1X,
-     &              '         DANS LES CONDITIONS INITIALES      ',/,1X,
-     &              '         OU IMPOSER LA HAUTEUR D''EAU EN ENTREE.')
+          WRITE(LU,31) IFRLIQ
 31        FORMAT(1X,'DEBIMP: PROBLEM ON BOUNDARY NUMBER ',1I6     ,/,1X,
      &              '        GIVE A VELOCITY PROFILE             ',/,1X,
      &              '        IN THE BOUNDARY CONDITIONS FILE     ',/,1X,

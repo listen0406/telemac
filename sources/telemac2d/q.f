@@ -1,6 +1,6 @@
-!                    ***************************
-                     DOUBLE PRECISION FUNCTION Q
-!                    ***************************
+!                   ***************************
+                    DOUBLE PRECISION FUNCTION Q
+!                   ***************************
 !
      &(I)
 !
@@ -97,18 +97,15 @@
 !
       IF(.NOT.OKQ(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     Q IS TAKEN FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         IF(NDEBIT.GE.I) THEN
           Q = DEBIT(I)
+!
+          ! USER UPDATE OF VALUE
+          CALL USER_Q(I, Q)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,400) I
-400       FORMAT(1X,/,1X,'Q : DEBITS IMPOSES',/,
-     &                1X,'    EN NOMBRE INSUFFISANT',/,
-     &                1X,'    DANS LE FICHIER DES PARAMETRES',/,
-     &                1X,'    IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,401) I
+          WRITE(LU,401) I
 401       FORMAT(1X,/,1X,'Q : MORE PRESCRIBED FLOWRATES',/,
      &                1X,'    ARE REQUIRED IN THE PARAMETER FILE',/,
      &                1X,'    AT LEAST ',1I6,' MUST BE GIVEN')

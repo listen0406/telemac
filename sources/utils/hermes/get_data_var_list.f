@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE GET_DATA_VAR_LIST
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE GET_DATA_VAR_LIST
+!                   ****************************
 !
      &(FFORMAT,FID,NVAR,VARLIST,UNITLIST,IERR)
 !
@@ -26,6 +26,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -49,15 +50,13 @@
           CALL GET_DATA_VAR_LIST_SRF(FID, NVAR, VARLIST, UNITLIST, IERR)
         CASE ('MED    ')
           CALL GET_DATA_VAR_LIST_MED(FID, NVAR, VARLIST, UNITLIST,IERR)
+        CASE ('CGNS   ')
+          CALL GET_DATA_VAR_LIST_CGNS(FID, NVAR, VARLIST, UNITLIST,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_DATA_VAR_LIST : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_DATA_VAR_LIST: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_DATA_VAR_LIST: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

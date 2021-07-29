@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -71,7 +71,7 @@ subroutine POST( TAUF                      , &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !  FONCTION :
 !  --------
@@ -281,7 +281,8 @@ subroutine POST( TAUF                      , &
 
 !   if( PhaseSimulation == PHASE_INITIALISATION ) then
       ! Allocations
-      if(.not.associated(ZInitial)) then
+      if (VarCalc(VAR_TOND) ) then
+       if(.not.associated(ZInitial)) then
          allocate( ZInitial(nb_sect) , STAT = retour )
          if( retour /= 0 ) then
             Erreur%Numero = 5
@@ -291,6 +292,7 @@ subroutine POST( TAUF                      , &
             return
          end if
          ZInitial(:) = Z(:)
+       endif
       endif
 
       if( VarCalc(VAR_Y) ) then
@@ -708,8 +710,9 @@ subroutine POST( TAUF                      , &
 
    if( PhaseSimulation == PHASE_INITIALISATION ) then
 
-      ZInitial(:) = Z(:)
-
+      if (VarCalc(VAR_TOND) ) then
+       ZInitial(:) = Z(:)
+      endif 
       !
       ! relecture des variables max stockees
       !

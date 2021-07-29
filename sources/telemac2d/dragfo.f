@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DRAGFO
-!                    *****************
+!                   *****************
+                    SUBROUTINE DRAGFO
+!                   *****************
 !
      &(FUDRAG,FVDRAG)
 !
@@ -36,6 +36,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FUDRAG         |<--| DRAG FORCE ALONG X
 !| FVDRAG         |<--| DRAG FORCE ALONG Y
@@ -45,9 +51,7 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,11 +66,6 @@
       DOUBLE PRECISION, PARAMETER :: CD=1.34D0,DIAM=2.D0
       INTEGER, PARAMETER :: N=1
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
-!
 !-----------------------------------------------------------------------
 !
 !     COMPUTES THE MASSE INTEGRALS
@@ -76,8 +75,8 @@
 !
       CALL CPSTVC(UN,FUDRAG)
       CALL CPSTVC(VN,FVDRAG)
-      CALL OS('X=C     ',FUDRAG,FUDRAG,FUDRAG,0.D0)
-      CALL OS('X=C     ',FVDRAG,FVDRAG,FVDRAG,0.D0)
+      CALL OS('X=C     ',X=FUDRAG,C=0.D0)
+      CALL OS('X=C     ',X=FVDRAG,C=0.D0)
 !
 !-----------------------------------------------------------------------
 !
@@ -134,15 +133,14 @@
 !
 !     IN PARALLEL THE AREA MAY BE SPLIT INTO SEVERAL SUB-DOMAINS
 !
-      IF(NCSIZE.GT.0) AIRE=P_DSUM(AIRE)
+      IF(NCSIZE.GT.0) AIRE=P_SUM(AIRE)
 !
 !     NOW PREPARING THE DIVISION
 !
       IF(AIRE.GT.1.D-6) THEN
         SOM = 1.D0 / AIRE
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'DRAGFO : AIRE DE LA ZONE NULLE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'DRAGFO: AREA OF ZONE EQUAL TO ZERO'
+        WRITE(LU,*) 'DRAGFO: AREA OF ZONE EQUAL TO ZERO'
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -1,10 +1,9 @@
-!                    ***********************
-                     SUBROUTINE FLUX_EF_VF_3
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE FLUX_EF_VF_3
+!                   ***********************
 !
-     &(PHIEL,NELEM,ELTSEG,ORISEG,FXMATPAR,NSEG,IKLE,IOPT,NPOIN,
-     & FN,FI_I,SU,HDFDT,TETA,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
-     & FSTAR)
+     &(PHIEL,NELEM,NELMAX,ELTSEG,ORISEG,FXMATPAR,NSEG,IKLE,NPOIN,
+     & FN,FI_I,SU,HDFDT,TETA,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -27,18 +26,22 @@
 !+        V7P3
 !+   Now two options of flux limitation offered.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        09/09/2017
+!+        V7P3
+!+   Argument NELMAX added for correctly dimensioning arrays.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ELTSEG         |-->| GIVES THE SEGMENTS IN A TRIANGLE
 !| FI_I           |<--| CONTRIBUTIONS TO POINTS
 !| FLULIM         |-->| LIMITATION OF FLUXES BY SEGMENT
 !| FLULIMEBE      |-->| LIMITATION OF FLUXES BY SEGMENT BUT EBE
 !| FN             |-->| TRACER AT TIME T(N)
-!| FSTAR          |-->| PREDICTOR VALUE OF TRACER AT TIME T(N)
 !| FXMARPAR       |-->| FLUXES ASSEMBLED IN //
 !| HDFDT          |-->| DEPTH*DH/DT
 !| IKLE           |-->| CONNECTIVITY TABLE
-!| IOPT           |-->| OPTION : 2=N  3=PSI
 !| NELEM          |-->| NUMBER OF ELEMENTS
+!| NELEM          |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
 !| ORISEG         |-->| GIVES THE ORIENTATION OF SEGMENTS IN A TRIANGLE
@@ -56,17 +59,17 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM,NPOIN,IOPT,NSEG
-      INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
-      INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
-      INTEGER, INTENT(IN)             :: ORISEG(NELEM,3)
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN,NSEG
+      INTEGER, INTENT(IN)             :: IKLE(NELMAX,3)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,3)
+      INTEGER, INTENT(IN)             :: ORISEG(NELMAX,3)
       LOGICAL, INTENT(IN)             :: YAFLULIM,YAFLULIMEBE
-      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELEM,3),TETA(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(NELEM,3)
-      DOUBLE PRECISION, INTENT(IN)    :: FXMATPAR(NSEG),FLULIM(NSEG)
+      DOUBLE PRECISION, INTENT(IN)    :: PHIEL(NELMAX,3),TETA(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(*)
+      DOUBLE PRECISION, INTENT(IN)    :: FXMATPAR(NSEG),FLULIM(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FI_I(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: SU(NELEM),HDFDT(NPOIN)
-      TYPE(BIEF_OBJ), INTENT(IN)      :: FN,FSTAR
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -112,12 +115,12 @@
 !         FIJ HERE LIKE LAMBDA(I,J) IN BOOK
 !         I.E. FIJ>0 MEANS FLUX FROM J TO I !!!!!
 !
-          FP12=MAX(MIN(K1,-K2),0.D0)*FLULIMEBE(IELEM,1)
-          FP23=MAX(MIN(K2,-K3),0.D0)*FLULIMEBE(IELEM,2)
-          FP31=MAX(MIN(K3,-K1),0.D0)*FLULIMEBE(IELEM,3)
-          FP21=MAX(MIN(K2,-K1),0.D0)*FLULIMEBE(IELEM,1)
-          FP32=MAX(MIN(K3,-K2),0.D0)*FLULIMEBE(IELEM,2)
-          FP13=MAX(MIN(K1,-K3),0.D0)*FLULIMEBE(IELEM,3)
+          FP12=MAX(MIN(K1,-K2),0.D0)*FLULIMEBE((1-1)*NELMAX+IELEM)
+          FP23=MAX(MIN(K2,-K3),0.D0)*FLULIMEBE((2-1)*NELMAX+IELEM)
+          FP31=MAX(MIN(K3,-K1),0.D0)*FLULIMEBE((3-1)*NELMAX+IELEM)
+          FP21=MAX(MIN(K2,-K1),0.D0)*FLULIMEBE((1-1)*NELMAX+IELEM)
+          FP32=MAX(MIN(K3,-K2),0.D0)*FLULIMEBE((2-1)*NELMAX+IELEM)
+          FP13=MAX(MIN(K1,-K3),0.D0)*FLULIMEBE((3-1)*NELMAX+IELEM)
 !
 !         CORRECTING THE FLUXES WHEN THEIR SIGN IS NOT THE SAME
 !         AS THE ASSEMBLED VALUE, KNOWING THAT ALL THE FPIJ ARE

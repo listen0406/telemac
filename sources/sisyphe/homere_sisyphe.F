@@ -1,6 +1,6 @@
-!                    **********************
-                     PROGRAM HOMERE_SISYPHE
-!                    **********************
+!                   **********************
+                    PROGRAM HOMERE_SISYPHE
+!                   **********************
 !
 !
 !***********************************************************************
@@ -45,29 +45,27 @@
 !
       IMPLICIT NONE
 !
-      INTEGER TDEB,TFIN,IFLOT,NCAR,DUMINT
-      LOGICAL DUMLOG
+      INTEGER TDEB,TFIN,NCAR,DUMINT
+      LOGICAL DUMLOG, DUMLOG2, DUMLOG3, DUMLOG4
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='SISYPHE                 '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=144) DUMMY
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
 !
       INTEGER  TIME_IN_SECONDS
       EXTERNAL TIME_IN_SECONDS
 !
 !======================================================================
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_INIT
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
       TDEB = TIME_IN_SECONDS()
 !
@@ -85,15 +83,12 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_AFTER_LECDON_SISYPHE
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-      IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE,SIS_FILES,MAXLU_SIS,
      &                     PATH,NCAR,2,.FALSE.)
 !
@@ -112,40 +107,37 @@
 !     INOUT VARIABLES IN SISYPHE CANNOT BE HARD-CODED
       DUMINT=1
       DUMLOG=.FALSE.
+      DUMLOG2=.FALSE.
+      DUMLOG3=.FALSE.
+      DUMLOG4=.FALSE.
 !
-      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,T1,
-     &             DUMLOG,DUMINT,DUMLOG,CODE,1,
-     &             T1,T1,0.D0,T1,0.D0,DUMLOG,DUMLOG,
-     &             T1,1,T1,T1,T1,T1,T1,T1,T1,T1)
+      CALL SISYPHE(-1,0,0,0,0,T1,T1,T1,T1,T1,T1,T1,T1,
+     &             DUMLOG,DUMINT,DUMLOG4,CODE,1,
+     &             T1,T1,0.D0,T1,0.D0,DUMLOG3,DUMLOG2,
+     &             T1,1,T1,T1,T1,T1,T1,T1,T1,T1,.TRUE.)
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_CLOSE_FILES(CODE,SIS_FILES,MAXLU_SIS,.TRUE.)
+      CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.TRUE.)
+
+      CALL DEALL_SISYPHE
+      CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SISYPHE_MAIN_FINALIZE
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,10)
-      IF(LNG.EQ.2) WRITE(LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+      WRITE(LU,11)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
 !
       TFIN = TIME_IN_SECONDS()
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'DUREE DU CALCUL : ',TFIN-TDEB,' SECONDES'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
-      ENDIF
+      WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
 !
 !-----------------------------------------------------------------------
 !

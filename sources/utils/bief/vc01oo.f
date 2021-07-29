@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC01OO
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC01OO
+!                   *****************
 !
      &(XMUL,SF,F,LGSEG,IKLE1,IKLE2,NBOR,NELEM,NELMAX,W1,W2)
 !
@@ -64,7 +64,7 @@
       INTEGER, INTENT(IN) :: NBOR(*)
 !
       DOUBLE PRECISION, INTENT(INOUT) :: W1(NELMAX),W2(NELMAX)
-      DOUBLE PRECISION, INTENT(IN)    :: LGSEG(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: LGSEG(*)
       DOUBLE PRECISION, INTENT(IN)    :: XMUL
 !
 !     STRUCTURE OF F AND REAL DATA
@@ -134,11 +134,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-100     FORMAT(1X,'VC01OO (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &         1X,'NOM REEL : ',A6)
+        WRITE(LU,101) IELMF,SF%NAME
 101     FORMAT(1X,'VC01OO (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6)

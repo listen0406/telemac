@@ -1,12 +1,11 @@
-!                    *****************
-                     SUBROUTINE SOUKOM
-!                    *****************
+!                   *****************
+                    SUBROUTINE SOUKOM
+!                   *****************
 !
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
      & DKDX,DKDY,DKDZ,DODX,DODY,DODZ,ROTAT,
-     & AK,EP,ALPHA,BETA,BETAS,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
-     & PRANDTL)
+     & AK,EP,ALPHA,BETA,BETAS,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -70,7 +69,6 @@
 !| MESH3D         |<->| 3D MESH
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
-!| PRANDTL        |-->| PRANDTL NUMBER
 !| ROTAT          |<->| KIND OF L1 NORM OF VORTICITY
 !| S              |-->| BIEF_OBJ
 !| S1E            |<->| BETA*OMEGA
@@ -103,7 +101,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: DTADZ,TR
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,U,V,W,DELTAR,S
 !
-      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ALPHA,BETA,BETAS,PRANDTL
+      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ALPHA,BETA,BETAS
 !
       LOGICAL, INTENT(IN)             :: MSK
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
@@ -174,7 +172,7 @@
         CALL PARCOM(TR,2,MESH3D)
       ENDIF
 !
-      CALL OS('X=1/Y   ',TR,TR,TR,0.D0,2,1.D0,1.D-10)
+      CALL OS('X=1/Y   ',X=TR,Y=TR,IOPT=2,INFINI=1.D0,ZERO=1.D-10)
       CALL OS('X=XY    ',X=DKDX,Y=TR)
       CALL OS('X=XY    ',X=DKDY,Y=TR)
       CALL OS('X=XY    ',X=DKDZ,Y=TR)

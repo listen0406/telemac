@@ -1,8 +1,8 @@
-!                    *******************
-                     SUBROUTINE SED_FALL
-!                    *******************
+!                   *******************
+                    SUBROUTINE SED_FALL
+!                   *******************
 !
-     &(FC,FN,WCC,MESH2D,MESH3D,DT,VOLU,IPBOT,NPOIN2,NPOIN3,NPLAN,T1)
+     &(FC,FN,WCHU,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P0                                    04/06/2014
@@ -11,7 +11,7 @@
 !brief    Advection of sediment with settling velocity, with a method
 !+        inspired from the weak form of characteristics. The mass of
 !+        sediment carried by a point is just shifted below with the
-!+        settling velocity and put on nearby points. At the end the
+!+        settling velocity and put on nearby points. At the end it
 !+        is translated into local concentration.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
@@ -28,15 +28,13 @@
 !| DT             |-->| TIME STEP
 !| FC             |<->| VARIABLE AFTER CONVECTION
 !| FN             |<->| VARIABLE F AFTER ADVECTION WITH VELOCITY BUT WC
-!| IPBOT          |-->| PLANE NUMBER OF LAST CRUSHED PLANE (0 IF NONE)
-!| MESH2D         |<->| 2D MESH
 !| MESH3D         |<->| 3D MESH
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 2D MESH
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
 !| NPOIN3         |-->| NUMBER OF POINTS IN THE 3D MESH
 !| T1             |<->| WORK ARRAY IN BIEF_OBJ
 !| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
-!| WCC            |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
+!| WCHU            |-->| VELOCITY (POSITIVE IF SEDIMENT SETTLING VELOCITY)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -48,11 +46,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: NPOIN2,NPOIN3,NPLAN
-      INTEGER         , INTENT(IN)    :: IPBOT(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCC,VOLU
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCHU,VOLU
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: FC,T1
-      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D,MESH2D
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -84,8 +81,8 @@
           ZBOT=MESH3D%Z%R(I2D)
 !         DEPARTURE POINT
           ZDEP=MESH3D%Z%R(I3D)
-!         ARRIVAL POINT (WCC>0)
-          ZARR=MAX(ZDEP-WCC%R(I3D)*DT,ZBOT)
+!         ARRIVAL POINT (WCHU>0)
+          ZARR=MAX(ZDEP-WCHU%R(I3D)*DT,ZBOT)
 !         LOCATING THE ARRIVAL POINT
           IINF=IPLAN-1
           ISUP=IPLAN

@@ -256,7 +256,7 @@ The choice for the scheme for the treatment of the advection terms can be done w
 
 \begin{WarningBlock}{Note:}
   It is recommended to use the schemes {\ttfamily 4} or {\ttfamily 14} for a good compromise between accuracy and computational time (specially if tidal flats are present). It is also suggested to active
-  the keyword \texttt{CONTINUITY CORRECTION = YES}.
+  the keyword \texttt{CONTINUITY CORRECTION = YES} in the steering file of \telemac{2D} or \telemac{3D}.
 \end{WarningBlock}
 
 A brief description of the numerical schemes implemented in \sisyphe{} is given below:
@@ -293,7 +293,7 @@ schemes \texttt{4, 14} but larger CPU time
 \item Works for tidal flats
 \end{itemize}  
 \end{itemize}
-For further information about these schemes, refer to \telemac{2d} user's manual.
+For further information about these schemes, refer to \telemac{2D} user's manual.
 
 \subsection{Correction of the convection velocity}
 As most of the sediment transport processes occur near the bed, it often exhibits an over-estimation of suspended sand transport.

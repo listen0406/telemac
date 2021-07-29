@@ -1,8 +1,8 @@
-!                    **********************
-                     SUBROUTINE READ_SUBMIT
-!                    **********************
+!                   **********************
+                    SUBROUTINE READ_SUBMIT
+!                   **********************
 !
-     &(FILES,NFILES,CODE,SUBMIT,NMOT)
+     &(FILES,NFILES,SUBMIT,NMOT)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -32,7 +32,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILES          |<--| FILES STRUCTURES
 !| NFILES         |-->| NUMBER OF FILES IN ARRAY FILES
 !| NMOT           |-->| SECOND DIMENSION OF SUBMIT AND MOTCAR
@@ -49,8 +48,7 @@
 !
       INTEGER           , INTENT(IN) :: NFILES,NMOT
       TYPE(BIEF_FILE), INTENT(INOUT) :: FILES(NFILES)
-      CHARACTER(LEN=24) , INTENT(IN) :: CODE
-      CHARACTER(LEN=144), INTENT(IN) :: SUBMIT(4,NMOT)
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: SUBMIT(4,NMOT)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -58,15 +56,15 @@
 !
       CHARACTER(LEN=9) :: LITECR
 !
-      INTEGER  PREVAL,INTLU
-      EXTERNAL PREVAL,INTLU
+      INTEGER  PREVAL
+      EXTERNAL PREVAL
 !
 !-----------------------------------------------------------------------
 !
       DO I=1,NFILES
         FILES(I)%LU=0
-        FILES(I)%TELNAME='      '
-        FILES(I)%NAME(1:1)=' '
+        FILES(I)%TELNAME=REPEAT(' ', 6)
+        FILES(I)%NAME(1:PATH_LEN)= REPEAT(' ', PATH_LEN)
       ENDDO
       CANAL = 0
 !
@@ -91,14 +89,8 @@
 !         READS THE CHANNEL AFTER THE - SIGN
           CANAL = CANAL + 1
           IF(CANAL.GT.NFILES) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'READ_SUBMIT : NFILES TROP PETIT : ',NFILES
-              WRITE(LU,*) '              IL FAUT AU MOINS ',CANAL
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'READ_SUBMIT: NFILES TOO SMALL : ',NFILES
-              WRITE(LU,*) '             IT SHOULD BE AT LEAST ',CANAL
-            ENDIF
+            WRITE(LU,*) 'READ_SUBMIT: NFILES TOO SMALL : ',NFILES
+            WRITE(LU,*) '             IT SHOULD BE AT LEAST ',CANAL
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -115,7 +107,8 @@
 !         NOTE : SUBMIT(4,I)(ICOL+5:ICOL+7) CONTAINS LIT OU ECR
 !                NOT USED HERE
 !         MODE SELAFIN-GEOM, PARAL, SCAL, ETC.
-          FILES(CANAL)%TYPE=TRIM(SUBMIT(4,I)(ICOL+9:MIN(144,ICOL+20)))
+          FILES(CANAL)%TYPE=
+     &       TRIM(SUBMIT(4,I)(ICOL+9:MIN(PATH_LEN,ICOL+20)))
 !
         ENDIF
 !

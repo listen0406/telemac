@@ -1,61 +1,100 @@
+/----------------------------------------------------------------------/
+/ TELEMAC-2D + SISYPHE: propagation of a bump with mixed sediments     /
+/----------------------------------------------------------------------/
 /
-FORTRAN FILE : 'user_fortran'
+/----------------------------------------------------------------------/
+/  FILES                                                               /
+/----------------------------------------------------------------------/
 /
-SISYPHE STEERING FILE  :  sis_bosse_mixte-t2d.cas
-COUPLING WITH : 'SISYPHE' COUPLING PERIOD FOR SISYPHE = 1
+/ --- GEOMETRY ---
+GEOMETRY FILE				= 'geo_bosse_mixte-t2d.slf'
+BOUNDARY CONDITIONS FILE		= 'geo_bosse_mixte-t2d.cli'
 /
-BOUNDARY CONDITIONS FILE :  geo_bosse_mixte-t2d.cli
-GEOMETRY FILE               :  geo_bosse_mixte-t2d.slf
-RESULTS FILE              : r2d_bosse_mixte-t2d.slf
-PREVIOUS COMPUTATION FILE        : r2d_init_bosse_mixte-t2d.slf
-COMPUTATION CONTINUED  = YES
+/ --- CODE ---
+FORTRAN FILE                            = 'user_fortran'
 /
-TITLE :' Telemac2d-Sisyphe'
+/ --- RESULTS ---
+RESULTS FILE				= 'r2d_bosse_mixte-t2d.slf'
 /
-INITIAL TIME SET TO ZERO = YES
-NUMBER OF TIME STEPS = 1000
-GRAPHIC PRINTOUT PERIOD = 100
-LISTING PRINTOUT PERIOD = 10
-TIME STEP= 0.10
+/----------------------------------------------------------------------/
+/  GENERAL INFORMATIONS - OUTPUTS                                      /
+/----------------------------------------------------------------------/
 /
-VARIABLES FOR GRAPHIC PRINTOUTS = U,V,H,S,B,US,Q,L
-MASS-BALANCE = VRAI
+TITLE                   = 'Propagation of a bump with mixed sediments'
+LISTING PRINTOUT PERIOD                 = 500
+GRAPHIC PRINTOUT PERIOD                 = 500
+VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H,S,B,US,Q,L'
 /
+/----------------------------------------------------------------------/
+/  TIME DISCRETISATION                                                 /
+/----------------------------------------------------------------------/
 /
-/ PARAMETRES NUMERIQUES
-/ ---------------------
-TIDAL FLATS = NO
+INITIAL TIME SET TO ZERO                = YES
+TIME STEP			        = 0.10
+NUMBER OF TIME STEPS                    = 5000
 /
-MASS-LUMPING ON H : 1.
-TREATMENT OF NEGATIVE DEPTHS : 2
-FREE SURFACE GRADIENT COMPATIBILITY : 0.9
-CONTINUITY CORRECTION : YES
+/----------------------------------------------------------------------/
+/  COUPLING WITH SISYPHE                                               /
+/----------------------------------------------------------------------/
 /
-TYPE OF ADVECTION = 1;5
-SUPG OPTION         = 0;0
-SOLVER ACCURACY = 1.E-6
+COUPLING WITH                            = 'SISYPHE'
+SISYPHE STEERING FILE                    = 'sis_bosse_mixte-t2d.cas'
+COUPLING PERIOD FOR SISYPHE              = 1
 /
-/ TURBULENCE - LOI DE FROTTEMENT
-/---------------------------------
-LAW OF BOTTOM FRICTION = 3
-FRICTION COEFFICIENT = 50.
-TURBULENCE MODEL = 1
-VELOCITY DIFFUSIVITY = 0.1
+/---------------------------------------------------------------------
+/ INITIAL CONDITIONS
+/---------------------------------------------------------------------
 /
-/ CONDITIONS INITIALES - AUX LIMITES
-/ ----------------------------------
-PRESCRIBED FLOWRATES = 0.;0.25
-PRESCRIBED ELEVATIONS = 0.6;0.
-/COTE INITIALE = 0.6
-/CONDITIONS INITIALES = 'COTE CONSTANTE'
-OPTION FOR LIQUID BOUNDARIES : 1;1
+COMPUTATION CONTINUED             = YES
+PREVIOUS COMPUTATION FILE         = 'r2d_init_bosse_mixte-t2d.slf'
 /
-/DISCRETISATIONS EN ESPACE : 12;11
-DISCRETIZATIONS IN SPACE : 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
+/---------------------------------------------------------------------
+/ BOUNDARY CONDITIONS
+/---------------------------------------------------------------------
 /
-/ equation d'onde
-TREATMENT OF THE LINEAR SYSTEM : 2 SOLVER : 1
+PRESCRIBED FLOWRATES              = 0.;0.25
+PRESCRIBED ELEVATIONS             = 0.6;0.
+OPTION FOR LIQUID BOUNDARIES      = 1;1
 /
+/----------------------------------------------------------------------/
+/  BOTTOM FRICTION                                                     /
+/----------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION            = 3
+FRICTION COEFFICIENT              = 50.
+/
+/----------------------------------------------------------------------/
+/  TURBULENCE                                                          /
+/----------------------------------------------------------------------/
+/
+TURBULENCE MODEL                  = 1
+VELOCITY DIFFUSIVITY              = 0.1D0
+/
+/----------------------------------------------------------------------/
+/  TIDAL FLATS                                                         /
+/----------------------------------------------------------------------/
+/
+TIDAL FLATS                             = NO
+/
+/----------------------------------------------------------------------/
+/  NUMERICAL PARAMETERS                                                /
+/----------------------------------------------------------------------/
+/
+MASS-BALANCE				= YES
+MASS-LUMPING ON H                       = 1.
+/TREATMENT OF NEGATIVE DEPTHS            = 2
+FREE SURFACE GRADIENT COMPATIBILITY     = 0.9
+CONTINUITY CORRECTION                   = YES
+TYPE OF ADVECTION                       = 1;5
+SUPG OPTION                             = 0;0
+SOLVER ACCURACY                         = 1.E-6
+DISCRETIZATIONS IN SPACE                = 11;11
+MATRIX STORAGE                          = 3
+MATRIX-VECTOR PRODUCT                   = 1
+TREATMENT OF THE LINEAR SYSTEM          = 2
+SOLVER                                  = 1
+/
+/---------------------------------------------------------------------
+/ END OF FILE
+/---------------------------------------------------------------------
 /

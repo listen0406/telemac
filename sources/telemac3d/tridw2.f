@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE TRIDW2
-!                    *****************
+!                   *****************
+                    SUBROUTINE TRIDW2
+!                   *****************
 !
      &(WSCONV,VOLU,VOLUN,SEM2D,FLUINT,FLUEXT,SOURCES,NSCE,NETAGE,NPOIN2,
      & DT,UNSV2D,MESH2D,OPTSOU)
@@ -206,42 +206,11 @@
         ENDDO
       ENDIF
 !
-!  LAST LEVEL : WSCONV = 0 (JMH : NOT USEFUL, BECAUSE INITIALISED AT 0,
+!  TODO: LAST LEVEL : WSCONV = 0 (NOT USEFUL, BECAUSE INITIALISED AT 0,
 !                           AT THE BEGINNING OF TELEMAC3D.F
 !                           HOWEVER WSCONV IS MODIFIED AFTER BECAUSE WSTAR
 !                           IS COPIED INTO IT, BUT IN FACT SET TO 0. ALSO)
 !
-!     CALL OV ('X=C     ',WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    WSCONV%R((NPLAN-1)*NPOIN2+1:NPLAN*NPOIN2),
-!    &                    0.D0, NPOIN2 )
-!
-!=======================================================================
-!
-! DIRICHLET CONDITIONS ON LATERAL BOUNDARIES
-!     WSCONV = WSBORL
-!
-!=======================================================================
-! FORTRAN77:
-!
-! THE WAY IN WHICH THE EQUATIONS ARE TREATED DOES NOT ALLOW TAKING INTO
-! ACCOUNT SUCH CONDITIONS (OR MASS ERRORS)
-!
-!     DO IPTFR = 1,NPTFR
-!        IPOIN2 = NBOR(IPTFR)
-!        DO IETAGE = 1,NETAGE
-!           C = 0.D0
-!           IF (LIWBOL(IPTFR,IETAGE).EQ.KENT.OR.
-!    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
-!    *          C = 0.5D0*(WSBORL(IPTFR,IETAGE  )-WS(IPOIN2,IETAGE))
-!           IF (LIWBOL(IPTFR,IETAGE).EQ.KENT.OR.
-!    *          LIWBOL(IPTFR,IETAGE).EQ.KADH)
-!    *          C = 0.5D0*(WSBORL(IPTFR,IETAGE+1)-WS(IPOIN2,IETAGE)) + C
-!           WS(IPOIN2,IETAGE) = WS(IPOIN2,IETAGE) + C
-!        ENDDO ! IETAGE
-!     ENDDO ! IPTFR
-!
-!     WRITE(LU,*)'WSCONV=',DOTS(WSCONV,WSCONV)
 !
 !-----------------------------------------------------------------------
 !

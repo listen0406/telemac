@@ -22,9 +22,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!                    **********************
-                     SUBROUTINE CONDI_OKADA
-!                    **********************
+!                   **********************
+                    SUBROUTINE CONDI_OKADA
+!                   **********************
 !
      &(NPOIN,X,Y,H,COEFS,LAMBD0,PHI0)
 !
@@ -106,7 +106,7 @@
       DOUBLE PRECISION HALFL, MINOR,MAJOR, XSPH0,YSPH0
       DOUBLE PRECISION CS2,SN2,DIST, XSPH,YSPH
       DOUBLE PRECISION DEL_X, DEL_Y, DS, DD, SN, CS
-      DOUBLE PRECISION XI, YJ, YY, XX, X1, X2, X3, P
+      DOUBLE PRECISION XI, YJ, YY, XX, X1, X2, P
       DOUBLE PRECISION F1, F2, F3, F4, G1, G2, G3, G4
       DOUBLE PRECISION US, UD
       DOUBLE PRECISION PI, LAT0, LONG0, CONST,CONST0
@@ -155,7 +155,7 @@
 !
 ! FOCAL DEPTH USED FOR OKADA'S MODEL
 !
-      HH = HH+W*SIN(DL)
+      HH = HH+0.5D0*W*SIN(DL)
 !
 ! DISPLACEMENT DUE TO DIFFERENT EPICENTER DEFINITION
 !
@@ -181,17 +181,16 @@
           X1 = (XX-DEL_X)*SIN(TH)+(YY+DEL_Y)*COS(TH)
           X2 = (XX-DEL_X)*COS(TH)-(YY+DEL_Y)*SIN(TH)
           X2 = -X2
-          X3 = ZERO
           P = X2*CS+HH*SN
 !
-          F1 = OKADA_STRIKE_SLIP( X1,X2,X3,X1+HALFL,P,DL,HH )
-          F2 = OKADA_STRIKE_SLIP( X1,X2,X3,X1+HALFL,P-W,DL,HH )
-          F3 = OKADA_STRIKE_SLIP( X1,X2,X3,X1-HALFL,P,DL,HH )
-          F4 = OKADA_STRIKE_SLIP( X1,X2,X3,X1-HALFL,P-W,DL,HH )
-          G1 = OKADA_DIP_SLIP( X1,X2,X3,X1+HALFL,P,DL,HH )
-          G2 = OKADA_DIP_SLIP( X1,X2,X3,X1+HALFL,P-W,DL,HH )
-          G3 = OKADA_DIP_SLIP( X1,X2,X3,X1-HALFL,P,DL,HH )
-          G4 = OKADA_DIP_SLIP( X1,X2,X3,X1-HALFL,P-W,DL,HH )
+          F1 = OKADA_STRIKE_SLIP(X2,X1+HALFL,P,DL,HH )
+          F2 = OKADA_STRIKE_SLIP(X2,X1+HALFL,P-W,DL,HH )
+          F3 = OKADA_STRIKE_SLIP(X2,X1-HALFL,P,DL,HH )
+          F4 = OKADA_STRIKE_SLIP(X2,X1-HALFL,P-W,DL,HH )
+          G1 = OKADA_DIP_SLIP(X2,X1+HALFL,P,DL,HH )
+          G2 = OKADA_DIP_SLIP(X2,X1+HALFL,P-W,DL,HH )
+          G3 = OKADA_DIP_SLIP(X2,X1-HALFL,P,DL,HH )
+          G4 = OKADA_DIP_SLIP(X2,X1-HALFL,P-W,DL,HH )
 !
           US = (F1-F2-F3+F4)*DS
           UD = (G1-G2-G3+G4)*DD
@@ -207,7 +206,7 @@
               DOUBLE PRECISION FUNCTION OKADA_STRIKE_SLIP
 !             *******************************************
 !
-     &(X1,X2,X3,Y1,Y2,DP,DD)
+     &(X2,Y1,Y2,DP,DD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   06/12/2011
@@ -226,7 +225,6 @@
 !+        Generalised for interfacing with TELEMAC-2D AND 3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X1,X2,X3       |-->|
 !| Y1,Y2          |-->|
 !| DP             |-->|
 !| DD             |-->|
@@ -238,7 +236,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: X1,X2,X3,Y1,Y2,DP,DD
+      DOUBLE PRECISION, INTENT(IN) :: X2,Y1,Y2,DP,DD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -265,7 +263,7 @@
               DOUBLE PRECISION FUNCTION OKADA_DIP_SLIP
 !             ****************************************
 !
-     &(X1,X2,X3,Y1,Y2,DP,DD)
+     &(X2,Y1,Y2,DP,DD)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   06/12/2011
@@ -284,7 +282,7 @@
 !+        Generalised for interfacing with TELEMAC-2D AND 3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X1,X2,X3       |-->|
+!| X2             |-->|
 !| Y1,Y2          |-->|
 !| DP             |-->|
 !| DD             |-->|
@@ -295,7 +293,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: X1,X2,X3,Y1,Y2,DP,DD
+      DOUBLE PRECISION, INTENT(IN) :: X2,Y1,Y2,DP,DD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

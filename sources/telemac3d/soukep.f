@@ -1,14 +1,14 @@
-!                    *****************
-                     SUBROUTINE SOUKEP
-!                    *****************
+!                   *****************
+                    SUBROUTINE SOUKEP
+!                   *****************
 !
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,RI,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
-     & AK,EP,C1,C2,CMU,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,DT,
-     & VENT,WIND,H,EBORS,NPOIN2,KMIN,EMIN,PRANDTL)
+     & AK,EP,C1,C2,CMU,GRAV,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
+     & VENT,WINDX,WINDY,NPOIN2,KMIN,PRANDTL)
 !
 !***********************************************************************
-! TELEMAC3D   V6P3                                   21/08/2010
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCE TERMS IN THE DIFFUSION EQUATION OF
@@ -53,6 +53,12 @@
 !+   Gradients done with ZPROP, which enables the use of UNSV3D: cheaper
 !+   and avoids a hidden parameter, see MINIMUM_VOLUME in MESH_PROP.
 !
+!history  C.-T. PHAM (EDF, LNHE)
+!+        24/07/2017
+!+        V7P3
+!+   The relative velocity is used (not the absolute one) for the wind
+!+   treatment (coefficient of wind drag FAIR)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AK             |<->| TURBULENT ENERGY K
 !| C1             |-->| CONSTANT FOR K-EPSILON MODEL
@@ -61,7 +67,6 @@
 !| CV1            |<->| SOURCE TERM FOR K AND EPSILON
 !| CV2            |<->| SOURCE TERM FOR K AND EPSILON
 !| DELTAR         |-->| DELTA(RHO)/RHO
-!| DT             |-->| TIME STEP
 !| DTADZ          |<->| DERIVATIVE OF TRACEUR N0 1 WITH RESPECT TO Z
 !| DUDX           |<->| DU/DX
 !| DUDY           |<->| DU/DY
@@ -72,11 +77,8 @@
 !| DWDX           |<->| DW/DX
 !| DWDY           |<->| DW/DY
 !| DWDZ           |<->| DW/DZ
-!| EBORS          |<->| EPSILON AT SURFACE
-!| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
 !| EP             |<->| TURBULENT DISSIPATION EPSILON
 !| GRAV           |-->| GRAVITY ACCELERATION
-!| H              |-->| WATER DEPTH
 !| IELM3          |---| TYPE OF ELEMENT
 !| KMIN           |-->| MINIMUM VALUE FOR K WHEN CLIPPING
 !| MASKEL         |-->| MASKING OF ELEMENTS
@@ -90,12 +92,12 @@
 !| S              |-->| BIEF_OBJ
 !| S1E            |<->| C2*EPSILON/K
 !| S1K            |<->| EPSILON/K
-!| TR             |<->| TABLEAU DE TRAVAIL PAR POINTS
 !| U              |-->| VELOCITY COMPONENT
 !| V              |-->| VELOCITY COMPONENT
 !| VENT           |-->| LOGICAL FOR WIND
 !| W              |-->| VELOCITY COMPONENT
-!| WIND           |-->| STRUCTURE FOR WIND
+!| WINDX          |-->| STRUCTURE FOR WIND, X COMPONENT
+!| WINDY          |-->| STRUCTURE FOR WIND, Y COMPONENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -119,11 +121,11 @@
 !
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DUDX,DUDY,DUDZ
       TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DVDX,DVDY,DVDZ
-      TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DWDX,DWDY,DWDZ,DTADZ,TR
-      TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL,U,V,W,DELTAR,S,WIND,H
-      TYPE (BIEF_OBJ), INTENT(INOUT) :: EBORS
+      TYPE (BIEF_OBJ), INTENT(INOUT), TARGET :: DWDX,DWDY,DWDZ,DTADZ
+      TYPE (BIEF_OBJ), INTENT(IN)     :: MASKEL,U,V,W,DELTAR,S
+      TYPE (BIEF_OBJ), INTENT(IN)     :: WINDX,WINDY
 !
-      DOUBLE PRECISION, INTENT(IN)    :: C1,C2,CMU,GRAV,DT,KMIN,EMIN
+      DOUBLE PRECISION, INTENT(IN)    :: C1,C2,CMU,GRAV,KMIN
       DOUBLE PRECISION, INTENT(IN)    :: PRANDTL
 !
       LOGICAL, INTENT(IN)             :: MSK,VENT
@@ -131,7 +133,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION VISC,G,S1,VITV,FAIR
+      DOUBLE PRECISION VISC,G,S1,VITV,FAIR,WINDRELX,WINDRELY
       DOUBLE PRECISION TAU,A12LOG,LL,YY,YP,ROAIR
       DOUBLE PRECISION SURPRAN,UNSURTAU,SQRCMU
       INTEGER N,N2D
@@ -288,21 +290,15 @@
           PROD%R(N) = S2%R(N) * VISC
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
-          WRITE(LU,*) '         NON PROGRAMMEE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
-          WRITE(LU,*) '         NON PROGRAMMEE'
-        ENDIF
+        WRITE(LU,*) 'SOUKEP : VALEUR DE OPTPROD : ',OPTPROD
+        WRITE(LU,*) '         NON PROGRAMMEE'
       ENDIF
 !
 !-----------------------------------------------------------------------
 !              LIMITING EPSILON WITH PHYSICAL CRITERIA
 !-----------------------------------------------------------------------
 !
-!     JMH 24/12/2009 (XMAS!): SOMETIMES AK IS "NORMAL" AND EP IS
+!     SOMETIMES AK IS "NORMAL" AND EP IS
 !     EMIN, HENCE VERY HIGH VALUES OF VISC. EP SHOULD NEVER BE FAR
 !     FROM PROD, HENCE THE LIMITATION (EP AT LEAST
 !     THE TENTH OF PRODUCTION ACCORDING TO DOMINIQUE LAURENCE)
@@ -322,7 +318,10 @@
       IF(VENT.AND.WSIK) THEN
         DO N2D=1,NPOIN2
           N=NPOIN3-NPOIN2+N2D
-          VITV=SQRT(WIND%ADR(1)%P%R(N2D)**2+WIND%ADR(2)%P%R(N2D)**2)
+!         RELATIVE WIND LIKE IN BORD3D
+          WINDRELX=WINDX%R(N2D)-U%R(N)
+          WINDRELY=WINDY%R(N2D)-V%R(N)
+          VITV=SQRT(WINDRELX**2+WINDRELY**2)
 !         SEE BORD3D, USER MAY HAVE CHANGED THE FORMULATION...
 !         A SOLUTION WOULD BE TO STORE FAIR IN AN ARRAY
           IF(VITV.LE.5.D0) THEN

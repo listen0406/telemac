@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE POINT_TOMAWAC
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_TOMAWAC
+!                   ************************
 !
 !
 !***********************************************************************
@@ -44,6 +44,12 @@
 !+   Conditional allocation of SUC1, SVC1, SUC2, SVC2 changed because
 !+   they are used by lecsui.f in case of restart.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -52,32 +58,21 @@
       USE DECLARATIONS_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !
-      INTEGER IELBT,IELM0,IELB1,CFG(2),NC,NS
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
+      INTEGER IELBT,IELB1,CFG(2),NC,NS
 !
 !***********************************************************************
 !
-      IF (LNG.EQ.1) WRITE(LU,20)
-      IF (LNG.EQ.2) WRITE(LU,40)
-20    FORMAT(1X,///,21X,'*******************************',/,
-     &21X,              '* CONSTRUCTION DES POINTEURS: *',/,
-     &21X,              '*******************************',/)
+      WRITE(LU,40)
 40    FORMAT(1X,///,21X,'*******************************',/,
      &21X,              '*     MEMORY ORGANISATION     *',/,
      &21X,              '*******************************',/)
 !
 !-----------------------------------------------------------------------
 !
-      IELM0 = 10
       IELM2 = 11
       IELM3 = 41
       IELB1 = IELBOR(IELM2,1)
@@ -88,15 +83,13 @@
 !
 !     ALLOCATES THE 2D MESH STRUCTURE
 !
-      CALL ALMESH(MESH,'MESH  ',IELM2,SPHE,CFG,
-     &            WAC_FILES(WACGEO)%FMT,WAC_FILES(WACGEO)%LU,
+      CALL ALMESH(MESH,'MESH  ',IELM2,SPHE,CFG, FMTGEO, LUGEO,
      &            EQUA,0)
 !
 !     ALLOCATES THE 3D MESH STRUCTURE
 !
-      CALL ALMESH(MESH3D,'MESH3D',IELM3,SPHE,CFG,
-     &            WAC_FILES(WACGEO)%FMT,WAC_FILES(WACGEO)%LU,
-     &            EQUA,0,NPLAN=NPLAN)
+      CALL ALMESH(MESH3D,'MESH3D',IELM3,SPHE,CFG, FMTGEO, LUGEO,
+     &            EQUA,0,NPLAN=NDIRE)
 !
 !     ALIAS FOR CERTAIN COMPONENTS OF MESH
 !
@@ -116,14 +109,12 @@
 !
       IELBT = IELBOR(IELM2,1)
 !
-      NPOIN3=NPOIN2*NPLAN
+      NPOIN3=NPOIN2*NDIRE
 !
 !-----------------------------------------------------------------------
 !
-! JMH 05/10/2012 :
-!
       IF(NCSIZE.GT.1) THEN
-        CALL BIEF_ALLVEC(2,IKLE_EXT,'IK_EXT',P_IMAX(NELEM2),3,0,MESH)
+        CALL BIEF_ALLVEC(2,IKLE_EXT,'IK_EXT',P_MAX(NELEM2),3,0,MESH)
       ELSE
 !       HERE POINTING IKLE_EXT%I ON IKLE2 WOULD WORK ALSO...
         CALL BIEF_ALLVEC(2,IKLE_EXT,'IK_EXT',NELEM2,3,0,MESH)
@@ -153,7 +144,7 @@
 !
 !     ARRAY OF DIRECTIONAL SPREADING FUNCTION VALUES
 !
-      CALL BIEF_ALLVEC(1,SFRA,'SFRA  ',NPLAN , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SFRA,'SFRA  ',NDIRE , 1 , 0 ,MESH)
       FRA    =>SFRA%R
 !
 !     "PHYSICAL" VARIABLES OF SIZE NPOIN3
@@ -166,6 +157,14 @@
       CALL BIEF_ALLVEC(1,STSDER ,'STSDER' ,NF*NPOIN3 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STSTOT ,'STSTOT' ,NF*NPOIN3 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,SDF_LIM,'SDF_LIM',IELM2     , 1 , 2 ,MESH)
+
+      IF (POROUS) THEN
+        CALL BIEF_ALLVEC(1,SAMORP,'SAMORP',NPOIN2*NF, 1 , 0 ,MESH)
+      ELSE
+        CALL BIEF_ALLVEC(1,SAMORP,'SAMORP',1,1,0,MESH)
+      ENDIF
+      AMORP => SAMORP%R
+
 !
       TSDER   => STSDER%R
       TSTOT   => STSTOT%R
@@ -173,7 +172,7 @@
 !
 !     FOR THE BOUNDARY CONDITIONS
 !
-      CALL BIEF_ALLVEC(1,SFBOR,'SFBOR ',IELBT, NPLAN*NF , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,SFBOR,'SFBOR ',IELBT, NDIRE*NF , 2 ,MESH)
 !
 !     ARRAYS FOR NON-LINEAR INTERACTIONS
 !
@@ -236,12 +235,11 @@
       CALL BIEF_ALLVEC(1,SDEPTH,'SDEPTH',IELM2 , 1 , 2 ,MESH)
       DEPTH =>SDEPTH%R
 !
-!     ADDED BY JMH 16/12/2008 (MAYBE NOT ALWAYS USED)
+      CALL BIEF_ALLVEC(1,SBETBR,'SBETBR',IELM2,1,2,MESH)
+      BETABR => SBETBR%R
 !
-      CALL BIEF_ALLVEC(1,SBETA,'SBETA ',IELM2,1,2,MESH)
-      BETA => SBETA%R
-!
-!     END OF JMH ADDITION
+      CALL BIEF_ALLVEC(1,SBETWC,'SBETWC',IELM2,1,2,MESH)
+      BETAWC => SBETWC%R
 !
       IF(.NOT.PROINF) THEN
         CALL BIEF_ALLVEC(1,SDZX  ,'SDZX  ',IELM2 , 1 , 2 ,MESH)
@@ -279,8 +277,7 @@
       DUY     =>SDUY%R
       DVX     =>SDVX%R
       DVY     =>SDVY%R
-!     NOTE JMH: WE SHOULD SET COURAN=.TRUE. WHEN COUPLING
-!               THIS WOULD SIMPLIFY TESTS
+!
       IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
         CALL BIEF_ALLVEC(1,SVC1,'SVC1  ',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,SUC1,'SUC1  ',IELM2 , 1 , 2 ,MESH)
@@ -307,8 +304,7 @@
       IF (VENT) THEN
         CALL BIEF_ALLVEC(1,SUV,'SUV   ',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,SVV,'SVV   ',IELM2 , 1 , 2 ,MESH)
-        IF (WAC_FILES(WACVEB)%NAME.NE.' '.OR.
-     &      WAC_FILES(WACVEF)%NAME.NE.' ') THEN
+        IF (NAMVEB.NE.' '.OR.NAMVEB.NE.' ') THEN
           CALL BIEF_ALLVEC(1,SVV1,'SVV1  ',IELM2 , 1 , 2 ,MESH)
           CALL BIEF_ALLVEC(1,SUV1,'SUV1  ',IELM2 , 1 , 2 ,MESH)
           CALL BIEF_ALLVEC(1,SVV2,'SVV2  ',IELM2 , 1 , 2 ,MESH)
@@ -349,9 +345,9 @@
 !
 !     ARRAYS WITH THE RELATIVE POSITIONS OF THE DIRECTION PLANES,
 !     AND WITH THE COS AND SIN TETA
-      CALL BIEF_ALLVEC(1,STETA,'STETA ',NPLAN+1 , 1 , 0 ,MESH)
-      CALL BIEF_ALLVEC(1,SCOSTE,'SCOSTE',NPLAN , 1 , 0 ,MESH)
-      CALL BIEF_ALLVEC(1,SSINTE,'SSINTE',NPLAN , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,STETA,'STETA ',NDIRE+1 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SCOSTE,'SCOSTE',NDIRE , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SSINTE,'SSINTE',NDIRE , 1 , 0 ,MESH)
       TETA     =>STETA%R
       COSTET   =>SCOSTE%R
       SINTET   =>SSINTE%R
@@ -376,28 +372,32 @@
 !
       CALL BIEF_ALLVEC(1,STRA31,'STRA31',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA32,'STRA32',NPOIN2 , 1 , 0 ,MESH)
-      CALL BIEF_ALLVEC(1,STRA33,'STRA33',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA34,'STRA34',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA35,'STRA35',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA36,'STRA36',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA37,'STRA37',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA38,'STRA38',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STRA39,'STRA39',NPOIN2 , 1 , 0 ,MESH)
-      CALL BIEF_ALLVEC(1,STRA40,'STRA40',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STAUWA,'STAUWA',NPOIN2 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,SUSOLD,'SUSOLD',NPOIN2 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SUSNEW,'SUSNEW',NPOIN2 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SFMOY ,'SFMOY ',NPOIN2 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SVARIA,'SVARIA',NPOIN2 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SXKMOY,'SXKMOY',NPOIN2 , 1 , 0 ,MESH)
       TRA31   => STRA31%R
       TRA32   => STRA32%R
-      TRA33   => STRA33%R
       TRA34   => STRA34%R
       TRA35   => STRA35%R
       TRA36   => STRA36%R
       TRA37   => STRA37%R
       TRA38   => STRA38%R
       TRA39   => STRA39%R
-      TRA40   => STRA40%R
       TAUWAV  => STAUWA%R
       USOLD   => SUSOLD%R
+      USNEW   => SUSNEW%R
+      FMOY    => SFMOY%R
+      XKMOY   => SXKMOY%R
+      VARIAN  => SVARIA%R
 !
 !     VARIOUS WORK ARRAYS
 !
@@ -424,7 +424,7 @@
       CALL BIEF_ALLVEC(1,SPRIVE,'SPRIVE',NPOIN2*NPRIV,1,0,MESH)
       PRIVE => SPRIVE%R
 !
-!     ADDED BY JMH FOR CHARACTERISTICS
+!     ADDED FOR CHARACTERISTICS
 !
       CALL ALLBLO(TB, 'TB    ')
       CALL BIEF_ALLVEC_IN_BLOCK(TB,10,1,'TB    ',IELM3,1,2,MESH3D)
@@ -442,7 +442,7 @@
 !
 !     ONLY FOR OUTPUTS, ALLOCATED WITHOUT MEMORY, THE MEMORY WILL
 !     BE TAKEN IN ARRAYS OF BLOCK TB
-!                        
+!
       CALL BIEF_ALLVEC(1,FORCEX,'FORCEX',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,FORCEY,'FORCEY',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,CONTXX,'CONTXX',1, 1, 0 ,MESH)
@@ -458,25 +458,41 @@
       CALL BIEF_ALLVEC(1,SPTM02,'SPTM02',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,SPPTPD,'SPPTPD',1, 1, 0 ,MESH)
       CALL BIEF_ALLVEC(1,PPREA5,'PPREA5',1, 1, 0 ,MESH)
-      CALL BIEF_ALLVEC(1,PPREA5,'PPREA8',1, 1, 0 ,MESH)
+      CALL BIEF_ALLVEC(1,PPREA8,'PPREA8',1, 1, 0 ,MESH)
 !
 !     NOW MEMORY TAKEN IN TB
 !
+      DEALLOCATE(FORCEX%R)
       FORCEX%R=>T3_01%R(1:NPOIN2)
+      DEALLOCATE(FORCEY%R)
       FORCEY%R=>T3_02%R(1:NPOIN2)
+      DEALLOCATE(CONTXX%R)
       CONTXX%R=>T3_03%R(1:NPOIN2)
+      DEALLOCATE(CONTXY%R)
       CONTXY%R=>T3_04%R(1:NPOIN2)
+      DEALLOCATE(CONTYY%R)
       CONTYY%R=>T3_05%R(1:NPOIN2)
+      DEALLOCATE(PFREA5%R)
       PFREA5%R=>T3_06%R(1:NPOIN2)
+      DEALLOCATE(PFREA8%R)
       PFREA8%R=>T3_07%R(1:NPOIN2)
+      DEALLOCATE(SCDRA2%R)
       SCDRA2%R=>T3_08%R(1:NPOIN2)
+      DEALLOCATE(SVIFON%R)
       SVIFON%R=>T3_09%R(1:NPOIN2)
+      DEALLOCATE(SPOWER%R)
       SPOWER%R=>T3_10%R(1:NPOIN2)
+      DEALLOCATE(SPTMOY%R)
       SPTMOY%R=>T3_01%R(NPOIN2+1:2*NPOIN2)
+      DEALLOCATE(SPTM01%R)
       SPTM01%R=>T3_02%R(NPOIN2+1:2*NPOIN2)
+      DEALLOCATE(SPTM02%R)
       SPTM02%R=>T3_03%R(NPOIN2+1:2*NPOIN2)
+      DEALLOCATE(SPPTPD%R)
       SPPTPD%R=>T3_04%R(NPOIN2+1:2*NPOIN2)
+      DEALLOCATE(PPREA5%R)
       PPREA5%R=>T3_05%R(NPOIN2+1:2*NPOIN2)
+      DEALLOCATE(PPREA8%R)
       PPREA8%R=>T3_06%R(NPOIN2+1:2*NPOIN2)
 !
       FX    => FORCEX%R
@@ -499,8 +515,8 @@
 !     BLOCK FOR GRAPHICAL OUTPUTS: VARSOR
 !
       CALL ALLBLO(VARSOR,'VARSOR')
-!     1:
-      CALL ADDBLO(VARSOR,STRA37)
+!     1: M0
+      CALL ADDBLO(VARSOR,SVARIA)
 !     2: HM0
       CALL ADDBLO(VARSOR,STRA38)
 !     3: MEAN DIRECTION
@@ -534,7 +550,7 @@
 !     17:
       CALL ADDBLO(VARSOR,SPRIVE)
 !     18:
-      CALL ADDBLO(VARSOR,STRA33)
+      CALL ADDBLO(VARSOR,SFMOY)
 !     19:
       CALL ADDBLO(VARSOR,STRA34)
 !     20:
@@ -547,7 +563,7 @@
       CALL ADDBLO(VARSOR,PFREA8)
 !     24: USTAR
       CALL ADDBLO(VARSOR,SUSOLD)
-!     25: CDRAG      
+!     25: CDRAG
       CALL ADDBLO(VARSOR,SCDRA2)
       CALL ADDBLO(VARSOR,SZ0OLD)
       CALL ADDBLO(VARSOR,STAUWA)
@@ -558,8 +574,10 @@
       CALL ADDBLO(VARSOR,PPREA5)
       CALL ADDBLO(VARSOR,PPREA8)
       CALL ADDBLO(VARSOR,SPOWER)
-!     VARIABLE 35
-      CALL ADDBLO(VARSOR,SBETA)
+!     VARIABLE 35 WAVE BREAKING RATION
+      CALL ADDBLO(VARSOR,SBETBR)
+!     VARIABLE 36 WHITE CAPPING RATION
+      CALL ADDBLO(VARSOR,SBETWC)
 !
 !.....BLOCK FOR VALIDATION
 !
@@ -620,7 +638,7 @@
         CALL BIEF_ALLVEC(1,SXKONPT ,'SXKONPT',1, 1, 0, MESH)
       ENDIF
 !
-      A         =>SA%R
+      AMPLI     =>SA%R
       CCG       =>SCCG%R
       DIV       =>SDIV%R
       DELTA     =>SDELTA%R
@@ -661,9 +679,11 @@
 !
       CALL BIEF_ALLVEC(2,SLIFBR,'SLIFBR',IELB1, 1 , 1 ,MESH)
       CALL BIEF_ALLVEC(2,SIBOR,'SIBOR ',NELEM2, 7 , 0 ,MESH)
-      CALL BIEF_ALLVEC(2,BOUNDARY_COLOUR,'BNDCOL',IELB1,1,1,MESH)
+      CALL BIEF_ALLVEC(2,SBOUNDARY_COLOUR,'BNDCOL',IELB1,1,1,MESH)
       LIFBOR  => SLIFBR%I
       IBOR    => SIBOR%I
+      BOUNDARY_COLOUR => SBOUNDARY_COLOUR%I
+
 !
 ! FOOT OF THE CHARACTERISTICS
 !
@@ -693,9 +713,9 @@
 !
 ! WORKING ARRAYS USED IN THE CALL TO INBIEF AND INIPIE
 !
-      CALL BIEF_ALLVEC(2,SITR31,'SITR31',IELM0 , 1 , 1 ,MESH)
-      CALL BIEF_ALLVEC(2,SITR32,'SITR32',IELM0 , 1 , 1 ,MESH)
-      CALL BIEF_ALLVEC(2,SITR33,'SITR33',IELM0 , 1 , 1 ,MESH)
+      CALL BIEF_ALLVEC(2,SITR31,'SITR31',IELM2 , 1 , 1 ,MESH)
+      CALL BIEF_ALLVEC(2,SITR32,'SITR32',IELM2 , 1 , 1 ,MESH)
+      CALL BIEF_ALLVEC(2,SITR33,'SITR33',IELM2 , 1 , 1 ,MESH)
       ITR31   => SITR31%I
       ITR32   => SITR32%I
       ITR33   => SITR33%I
@@ -708,7 +728,7 @@
 !.....NON-LINEAR INTERACTIONS
 !
       IF(STRIF.EQ.1) THEN
-        CALL BIEF_ALLVEC(2,SIAGNL,'SIAGNL',8*NPLAN,1,0,MESH)
+        CALL BIEF_ALLVEC(2,SIAGNL,'SIAGNL',8*NDIRE,1,0,MESH)
       ELSE
         CALL BIEF_ALLVEC(2,SIAGNL,'SIAGNL',1,1,0,MESH)
       ENDIF
@@ -720,7 +740,7 @@
       IF(STRIF.EQ.2) THEN
         ALLOCATE(XLAMDI(1:MDIA))
         ALLOCATE(XMUMDI(1:MDIA))
-        ALLOCATE(IANMDI(1:NPLAN,1:16,1:MDIA))
+        ALLOCATE(IANMDI(1:NDIRE,1:16,1:MDIA))
         ALLOCATE(COEMDI(1:32,1:MDIA))
       ELSE
         ALLOCATE(XLAMDI(1))
@@ -803,16 +823,112 @@
 !
       NEIGB  => SNEIGB%I
       NB_CLOSE => SNB_CLOSE%I
+
+!-----------------------------------------------------------------------
+!
+! NEW TELEMAC TO TOMAWAC COUPLING
+
+
+      !COUPLING VARIABLES
+      IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+!                                                       WAC2
+      ! TODO SOMETHING FOR QUASI BUBBLE DISCRETISATION
+        CALL BIEF_ALLVEC(1,U_TEL ,     'U_TEL ',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,V_TEL ,     'H_TEL ',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,H_TEL ,     'H_TEL ',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,ORBVEL_TEL ,'ORBVEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,FX_WAC ,    'FX_WAC',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,FY_WAC ,    'FY_WAC',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,UV_WAC ,    'UV_WAC',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,VV_WAC ,    'VV_WAC',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,DIRMOY_TEL ,'DIRTEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,COSDIR_TEL ,'COSTEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,SINDIR_TEL ,'SINTEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,HM0_TEL ,   'HM0TEL',IELM2 , 1 , 2 ,MESH)
+        CALL BIEF_ALLVEC(1,TPR5_TEL ,  'TPRTEL',IELM2 , 1 , 2 ,MESH)
+
+!        NVARTOM2TEL = 0
+!        NVARTEL2TOM = 0
+
+        ! SENDING TEST VARIABLES
+!        CALL ALLBLO(TEL2TOM ,'TEL2TO')
+!        CALL ADDBLO(TEL2TOM,SPRIVE)
+!        CALL ALLBLO(TOM2TEL ,'TOM2TE')
+!        CALL ADDBLO(TOM2TEL,SPRIVE)
+!        CALL ADDBLO(TOM2TEL,SPRIVE)
+!        NVARTOM2TEL = 2
+!        NVARTEL2TOM = 1
+!        CALL OS('X=0     ',X=U_TEL)
+!        CALL OS('X=0     ',X=V_TEL)
+!        CALL OS('X=C     ',X=H_TEL,C=-10.0D0)
+
+        ! SENDING VARIABLES TO TOMAWAC
+        CALL ALLBLO(TEL2TOM ,'TEL2TO')
+        CALL ADDBLO(TEL2TOM,U_TEL)
+        CALL ADDBLO(TEL2TOM,V_TEL)
+        CALL ADDBLO(TEL2TOM,H_TEL)
+        NVARTEL2TOM = 3
+        ! RECEIVING VARIABLES FROM TOMAWAC
+        NVARTOM2TEL = 0
+        CALL ALLBLO(TOM2TEL ,'TOM2TE')
+        IF (COPSIS_TEL) THEN
+          CALL ADDBLO(TOM2TEL,COSDIR_TEL)
+          CALL ADDBLO(TOM2TEL,SINDIR_TEL)
+          CALL ADDBLO(TOM2TEL,HM0_TEL)
+          CALL ADDBLO(TOM2TEL,TPR5_TEL)
+          CALL ADDBLO(TOM2TEL,ORBVEL_TEL)
+          ORBVEL_TEL%R = 0.0D0
+          TPR5_TEL%R   = 0.0D0
+          HM0_TEL%R    = 0.0D0
+          COSDIR_TEL%R = 0.0D0
+          SINDIR_TEL%R = 0.0D0
+          NVARTOM2TEL  = NVARTOM2TEL + 5
+        ENDIF
+        IF (COUROU_TEL) THEN
+          CALL ADDBLO(TOM2TEL,FX_WAC)
+          CALL ADDBLO(TOM2TEL,FY_WAC)
+          FX_WAC%R = 0.0D0
+          FY_WAC%R = 0.0D0
+          NVARTOM2TEL = NVARTOM2TEL + 2
+        ENDIF
+        ! WIND CHECK IS THIS IS POSSIBLE
+        IF (VENT_TEL) THEN
+          CALL ADDBLO(TOM2TEL,UV_WAC)
+          CALL ADDBLO(TOM2TEL,VV_WAC)
+          UV_WAC%R = 0.0D0
+          VV_WAC%R = 0.0D0
+          NVARTOM2TEL = NVARTOM2TEL + 2
+        ENDIF
+
+!
+!-----------------------------------------------------------------------
+      ELSEIF (.NOT.INCLUS(COUPLING,'TOMAWAC') ) THEN
+      ! Dummy association for stand alone tomawac
+        CPL_WAC_DATA%U_TEL => SZF
+        CPL_WAC_DATA%V_TEL => SZF
+        CPL_WAC_DATA%H_TEL => SZF
+        CPL_WAC_DATA%WIPDXW => SZF
+        CPL_WAC_DATA%WIPDYW => SZF
+        CPL_WAC_DATA%USTW => SZF
+        CPL_WAC_DATA%VSTW => SZF
+        CPL_WAC_DATA%ZTELW => SZF
+        CPL_WAC_DATA%WSTW => SZF
+        CPL_WAC_DATA%WIPW => SZF
+        CPL_WAC_DATA%FDXW => SZF
+        CPL_WAC_DATA%FDYW => SZF
+        CPL_WAC_DATA%FBXW => SZF
+        CPL_WAC_DATA%FBYW => SZF
+        CPL_WAC_DATA%CFWCW => SZF
+        CPL_WAC_DATA%FDKW => SZF
+        CPL_WAC_DATA%FWX => SZF
+        CPL_WAC_DATA%FWY => SZF
+      ENDIF
 !
 !***********************************************************************
 !
 ! CHECKS AND WRITES OUT
 !
-      IF (LNG.EQ.1) WRITE(LU,22)
-      IF (LNG.EQ.2) WRITE(LU,23)
-   22 FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
+      WRITE(LU,23)
    23 FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)

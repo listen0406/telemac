@@ -1,8 +1,8 @@
 !                    ***************************
                       SUBROUTINE CALCS3D_MICROPOL
 !                    **************************
-     & (NPOIN3,NPOIN2,NPLAN,NTRAC,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T2_3,T3_1,DEBUG)
+     & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
+     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
 !
 !
 !***********************************************************************
@@ -17,6 +17,19 @@
 !+        V7P0
 !+       REAL CREATION
 !
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CCSEDIM        |-->| CONSTANT OF EXPONENTIAL DESINTEGRATION
 !| CDISTRIB       |-->| COEFFICIENT OF DISTRIBUTION (KD)
@@ -25,7 +38,6 @@
 !| ERO            |-->| EROSION RATE
 !| KDESORP        |-->| KINETIC CONSTANT OF  DESORPTION
 !| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
-!| NTRAC          |-->| NUMBER OF TRACERS
 !| TAUB           |-->| BED SHEAR
 !| TAUS           |-->| CRITICAL STRESS OF RESUSPENSION
 !| TAUR           |-->| SEDIMENTATION CRITICAL STRESS
@@ -39,50 +51,34 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,CDISTRIB,
-     &                             RO0,KDESORP,CCSEDIM
+     &  RO0,KDESORP,CCSEDIM,
+     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
       USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOL => CALCS3D_MICROPOL
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3,NTRAC
-      INTEGER          , INTENT(IN   ) :: NPLAN,DEBUG
+      INTEGER          , INTENT(IN   ) :: NPOIN2
+      INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,T2_1,T2_2,T2_3,T3_1
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: RANKTR1,RANKTR2,RANKTR3,RANKTR4
-      INTEGER                     :: RANKTR5,I
-      INTEGER         , PARAMETER :: ADDTR = 5
+      INTEGER                     :: I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      DOUBLE PRECISION            :: CC
+!     DOUBLE PRECISION            :: CC
 !
 !-----------------------------------------------------------------------
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 0'
+!
 !     =======================================
 !     PRELIMINARY COMPUTATIONS
 !     =======================================
-!
-      RANKTR1 = NTRAC-ADDTR+1  ! SS (SUSPENDED LOAD KG/M3)
-      RANKTR2 = RANKTR1+1      ! SF (BED SEDIMENTS KG/M2)
-      RANKTR3 = RANKTR2+1      ! C (MICROPOLLUTANT DENSITY KG/M3 OR Bq/M3)
-      RANKTR4 = RANKTR3+1      ! CSS (ABSORBED POLLUTANT BY SUSP. LOAD)
-      RANKTR5 = NTRAC          ! CFF (ABSORBED POLLUTANT BY BED SEDIMENT)
-!
-!     INITIALISATION
-!
-      CALL OS( 'X=0     ',X=TEXP%ADR(RANKTR1)%P)
-      CALL OS( 'X=0     ',X=TEXP%ADR(RANKTR2)%P)
-      CALL OS( 'X=0     ',X=TEXP%ADR(RANKTR3)%P)
-      CALL OS( 'X=0     ',X=TEXP%ADR(RANKTR4)%P)
-      CALL OS( 'X=0     ',X=TEXP%ADR(RANKTR5)%P)
-!
-      CALL OS( 'X=0     ',X=TIMP%ADR(RANKTR3)%P)
-      CALL OS( 'X=0     ',X=TIMP%ADR(RANKTR4)%P)
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 1'
 !
@@ -92,11 +88,11 @@
 !
 !     DEPOTION PROBABILITY (SED): STOCKED IN T2_2==>2D TABLE
 !
-      CALL DEPOS_FX(T2_2,T2_1,TN%ADR(RANKTR1)%P,TAUS,VITCHU,NPOIN2)
+      CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
 !
 !     EROSION FLUX (RS): STOCKED IN T2_3 ==> 2D TABLE
 !
-      CALL EROSION_FX(T2_3,T2_1,TN%ADR(RANKTR2)%P,TAUR,ERO,1.D-10,
+      CALL EROSION_FX(T2_3,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
      &                NPOIN2)
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 4'
@@ -106,82 +102,80 @@
 !     LET'S NOW COMPUTE SOURCE TERMS
 !     =======================================
 !
-!     FIRST TRACER: SUSPENDED LOAD [SS] (RANKTR1)
+!     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
 !     BED SOURCES
-      DO I=1,NPOIN2
-        TEXP%ADR(RANKTR1)%P%R(I)=T2_3%R(I)-T2_2%R(I)
-      ENDDO
-      CALL OVD('X=Y/Z   ',TEXP%ADR(RANKTR1)%P%R,TEXP%ADR(RANKTR1)%P%R,
-     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                          )
+!      DO I=1,NPOIN2
+!        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
+!      ENDDO
+!      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
+!     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
+      CALL OS ('X=Y-Z   ', X=T2_1,Y=T2_3,Z=T2_2                     )
+      CALL OVD('X=X+CY/Z',TEXP%ADR(IND_SS)%P%R,T2_1%R,
+     &         ZPROP%R,1.D0,NPOIN2,2,0.D0,EPS                       )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 5'
 !
-!     SECOND TRACER: BED SEDIMENT [SF] (RANKTR2)
+!     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
       DO I=1,NPOIN2
-        TEXP%ADR(RANKTR2)%P%R(I)=T2_2%R(I)-T2_3%R(I)
+!        TEXP%ADR(IND_SF)%P%R(I)=T2_2%R(I)-T2_3%R(I)
+        TEXP%ADR(IND_SF)%P%R(I) = TEXP%ADR(IND_SF)%P%R(I) +
+     &        T2_2%R(I) - T2_3%R(I)
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 6'
 !
-!     THIRD TRACER: POLLUTANT DENSITY [C] (RANKTR3)
+!     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
 !
 !     implicit part
-      CALL OS( 'X=C     ' ,X=TIMP%ADR(RANKTR3)%P,C=CCSEDIM             )
+      CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_C)%P,C=CCSEDIM            )
 !     explicit part
-      CALL OS( 'X=CY    ' ,X=TEXP%ADR(RANKTR3)%P,Y=TN%ADR(RANKTR4)%P,
-     &                     C=KDESORP                                   )
-      CC =-KDESORP*CDISTRIB
+!      CALL OS( 'X=CY    ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_CSS)%P,
+!     &                     C=KDESORP                                   )
+      CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
+      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
+!     CC =-KDESORP*CDISTRIB
+!     #TODO:
 !  warning: the following term causes divergence of the code, it should
 !           be traited implicitly- it is commented: to be investigated
 !           more in depth
-!      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(RANKTR3)%P,Y=TN%ADR(RANKTR3)%P,
-!     &                     Z=TN%ADR(RANKTR1)%P             ,C=CC       )
+!      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_C)%P,
+!     &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
 !
 !
-!     FORTH TRACER: ABSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (RANKTR4)
+!     FORTH TRACER: ABSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
 !
 !     implicit part
-      CALL OS( 'X=C     ' ,X=TIMP%ADR(RANKTR4)%P,C=CCSEDIM             )
+      CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM          )
 !     explicit part
-      CALL OS( 'X=-Y    ' ,X=TEXP%ADR(RANKTR4)%P,Y=TEXP%ADR(RANKTR3)%P )
+!      CALL OS( 'X=-Y    ' ,X=TEXP%ADR(IND_CSS)%P,Y=TEXP%ADR(IND_C)%P )
+      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
       DO I=1,NPOIN2
-        T3_1%R(I)=T2_3%R(I)*TN%ADR(RANKTR5)%P%R(I)-
-     &            T2_2%R(I)*TN%ADR(RANKTR4)%P%R(I)
+        T3_1%R(I) = T2_3%R(I)*TN%ADR(IND_CSF)%P%R(I) -
+     &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)
       ENDDO
       CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
-     &                     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS              )
-      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(RANKTR4)%P,Y=T3_1                )
+     &                     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
+      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 8'
 !
-!     FIFTH TRACER: ABSORBED POLLUTANT BY BED SEDIMENT [CFF] (RANKTR5)
+!     FIFTH TRACER: ABSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
 !
       DO I=1,NPOIN2
-        TEXP%ADR(RANKTR5)%P%R(I)=T2_2%R(I)*TN%ADR(RANKTR4)%P%R(I)-
-     &                           T2_3%R(I)*TN%ADR(RANKTR5)%P%R(I)
+        TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +
+     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
+     &                           T2_3%R(I)*TN%ADR(IND_CSF)%P%R(I)
       ENDDO
-      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(RANKTR5)%P,Y=TN%ADR(RANKTR5)%P,
-     &                     C=-CCSEDIM                                  )
+      CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
+     &                     C=-CCSEDIM                               )
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 9'
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
 !                   (IMPLICIT PART IS ADDED IN CVDFTR)
-!
-!     ACTIVATE BIEF_OBJ FOR FURTHER CALCULATIONS
-!
-      TEXP%ADR(RANKTR1)%P%TYPR='Q'
-      TEXP%ADR(RANKTR2)%P%TYPR='Q'
-      TEXP%ADR(RANKTR3)%P%TYPR='Q'
-      TEXP%ADR(RANKTR4)%P%TYPR='Q'
-      TEXP%ADR(RANKTR5)%P%TYPR='Q'
-!
-      TIMP%ADR(RANKTR3)%P%TYPR='Q'
-      TIMP%ADR(RANKTR4)%P%TYPR='Q'
-
 !
 !-----------------------------------------------------------------------
 !

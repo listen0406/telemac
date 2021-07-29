@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE CHECK_DIGITS
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE CHECK_DIGITS
+!                   ***********************
 !
      &(F,T1,MESH)
 !
@@ -28,6 +28,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| BIEF_OBJ STRUCTURE TO BE CHECKED
 !| MESH           |-->| MESH STRUCTURE
@@ -37,9 +43,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -52,11 +56,6 @@
 !
       INTEGER I,ISTOP
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
-!
 !-----------------------------------------------------------------------
 !
       CALL OS('X=Y     ',X=T1,Y=F)
@@ -64,34 +63,19 @@
       ISTOP=0
       DO I=1,T1%DIM1
         IF(T1%R(I).NE.F%R(I)) THEN
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : DIFFERENCE DANS ',F%NAME
-          WRITE(LU,*) '               AU POINT LOCAL ',I
-          WRITE(LU,*) '               =  POINT GLOBAL ',MESH%KNOLG%I(I)
-          WRITE(LU,*) '               VALEUR ',F%R(I)
-          WRITE(LU,*) '               MINIMUM ',T1%R(I)
-          WRITE(LU,*) '            DIFFERENCE ',F%R(I)-T1%R(I)
-          ENDIF
-          IF(LNG.EQ.2) THEN
           WRITE(LU,*) 'CHECK_DIGITS : DIFFERENCE IN ',F%NAME
           WRITE(LU,*) '               AT LOCAL POINT ',I
           WRITE(LU,*) '               =  GLOBAL POINT ',MESH%KNOLG%I(I)
           WRITE(LU,*) '               VALUE ',F%R(I)
           WRITE(LU,*) '               MINIMUM ',T1%R(I)
           WRITE(LU,*) '            DIFFERENCE ',F%R(I)-T1%R(I)
-          ENDIF
           ISTOP=I
         ENDIF
       ENDDO
 !
-      IF(NCSIZE.GT.1) ISTOP=P_IMAX(ISTOP)
+      IF(NCSIZE.GT.1) ISTOP=P_MAX(ISTOP)
       IF(ISTOP.GT.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : ERREUR SUR VECTEUR ',F%NAME
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHECK_DIGITS : ERROR ON VECTOR ',F%NAME
-        ENDIF
+        WRITE(LU,*) 'CHECK_DIGITS : ERROR ON VECTOR ',F%NAME
         CALL PLANTE(1)
         STOP
       ENDIF

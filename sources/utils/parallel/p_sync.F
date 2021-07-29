@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_SYNC
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_SYNC
+!                   *****************
 !
 !
 !***********************************************************************
@@ -54,9 +54,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
       INTEGER IER
@@ -68,16 +65,14 @@
       CALL MPI_BARRIER(COMM,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_SYNC : ERREUR DANS MPI_BARRIER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_SYNC: ERROR IN MPI_BARRIER'
+        WRITE(LU,*) 'P_SYNC: ERROR IN MPI_BARRIER'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_SYNC VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_SYNC IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_SYNC IN ITS VOID VERSION'
       STOP
 #endif
 !

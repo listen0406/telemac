@@ -20,7 +20,7 @@ NUMBER OF SUB ITERATIONS FOR NON LINEARITIES : 1
 /
 /  HP C3700 compilateur HP      : 39 s  24/05/2012
 /
-TITLE = 'Solitary wave in a long channel '
+TITLE = 'Solitary wave in a long channel'
 /
 FORTRAN FILE             = 'user_fortran'
 GEOMETRY FILE            = geo_solit.slf
@@ -56,7 +56,6 @@ INFORMATION ABOUT MASS-BALANCE FOR EACH LISTING PRINTOUT : NO
 /
 /PRECONDITIONING FOR PPE = 7  SOLVER FOR PPE = 6
 ACCURACY FOR PPE = 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR PPE = 500
 /
 MASS-LUMPING FOR DEPTH : 1.
 /

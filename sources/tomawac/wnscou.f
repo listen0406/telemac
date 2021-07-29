@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE WNSCOU
-!                    *****************
+!                   *****************
+                    SUBROUTINE WNSCOU
+!                   *****************
 !
      &( CK2   , FREQ  , DEPTH )
 !
@@ -64,15 +64,10 @@
       DOUBLE PRECISION :: P(9)  , XK0   , XK0D
       DOUBLE PRECISION :: AUX   , A     , Y     , YI    , OM
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPS/0.0001D0/
-!      DATA P/0.66667D0,0.35550D0,0.16084D0,0.06320D0,0.02174D0,
-!     &       0.00654D0,0.00171D0,0.00039D0,0.00011D0/
       DOUBLE PRECISION, PARAMETER :: EPS = 0.0001D0
       PARAMETER ( P   = (/
      &       0.66667D0,0.35550D0,0.16084D0,0.06320D0,0.02174D0,
      &       0.00654D0,0.00171D0,0.00039D0,0.00011D0 /) )
-!##< JR @ RWTH
 !
 !.....COMPUTES THE ANGULAR FREQUENCY (OM), K0 AND K0D
       OM=FREQ*DEUPI

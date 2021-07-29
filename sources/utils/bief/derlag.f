@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DERLAG
-!                    *****************
+!                   *****************
+                    SUBROUTINE DERLAG
+!                   *****************
 !
      &(U,V,DT,X,Y,LT,IELM,IELMU,NDP,NPOIN,NELEM,NELMAX,XLAG,YLAG,DX,DY,
      & NSP,SHPLAG,DEBLAG,FINLAG,ELTLAG,NLAG,RESUX,RESUY,ISPDONE,MESH)
@@ -110,18 +110,13 @@
       INTEGER ILAG,JLAG,LTT,IPOIN,ETA(1),SENS,NPLAN,FRE(1),FREBUF(1),NRK
       TYPE(BIEF_OBJ) :: SVOID
 !
-      DOUBLE PRECISION ZSTAR(1),ZCONV(1),SHZ(1),Z(1),C,SHF(1)
+      DOUBLE PRECISION ZSTAR(1),ZCONV(1),SHZ(1),Z(1),SHF(1)
       DOUBLE PRECISION SHPBUF(3,1),SHZBUF(1)
 !
 !-----------------------------------------------------------------------
 !
       IF(NCSIZE.GT.1) THEN
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'DERIVES LAGRANGIENNES NON PROGRAMMEES EN PARALLELE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*) 'LAGRANGIAN DRIFTS NOT PROGRAMMED IN PARALLEL'
-        ENDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -165,19 +160,14 @@
 !
           ELSE
 !
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) IELM,' : ELEMENT NON PREVU DANS DERLAG'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) IELM,': ELEMENT NOT IMPLEMENTED IN DERLAG'
-            ENDIF
+            WRITE(LU,*) IELM,': ELEMENT NOT IMPLEMENTED IN DERLAG'
             CALL PLANTE(1)
             STOP
 !
           ENDIF
 !
-          CALL OV( 'X=Y     ' , XLAG(1,ILAG) , X , Z , C , NPOIN )
-          CALL OV( 'X=Y     ' , YLAG(1,ILAG) , Y , Z , C , NPOIN )
+          CALL OV('X=Y     ', X=XLAG(1,ILAG), Y=X, DIM1=NPOIN)
+          CALL OV('X=Y     ', X=YLAG(1,ILAG), Y=Y, DIM1=NPOIN)
 !
         ELSEIF(LT.GT.DEBLAG(ILAG).AND.LT.LE.FINLAG(ILAG)) THEN
 !
@@ -195,7 +185,7 @@
      &                 MESH%SURDET%R,
      &                 DT,MESH%IKLE%I,MESH%IFABOR%I,ELTLAG(1,ILAG),
      &                 ETA,FRE,NSP,ISPDONE,IELM,IELMU,NELEM,NELMAX,
-     &                 0,NPOIN,NPOIN,NDP,NRK,NPLAN,1,
+     &                 0,NPOIN,NDP,NRK,NPLAN,1,
      &                 MESH,NPOIN,BIEF_NBPTS(IELMU,MESH),SENS,
 !                      PROVISIONAL, THIS WILL NOT WORK IN PARALLEL
      &                 SHPBUF,SHZBUF,SHZBUF,FREBUF,1,
@@ -232,8 +222,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL OV( 'X=C     ' , RESUX , Y , Z , 0.D0 , NPOIN )
-      CALL OV( 'X=C     ' , RESUY , Y , Z , 0.D0 , NPOIN )
+      CALL OV('X=C     ', X=RESUX, C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', X=RESUY, C=0.D0, DIM1=NPOIN)
       LTT=0
       JLAG=1
       DO ILAG=1,NLAG
@@ -243,8 +233,8 @@
         ENDIF
       ENDDO
       IF(LTT.NE.0) THEN
-        CALL OV( 'X=Y-Z   ' , RESUX , XLAG(1,JLAG) , X , C , NPOIN )
-        CALL OV( 'X=Y-Z   ' , RESUY , YLAG(1,JLAG) , Y , C , NPOIN )
+        CALL OV('X=Y-Z   ', X=RESUX, Y=XLAG(1,JLAG), Z=X, DIM1=NPOIN)
+        CALL OV('X=Y-Z   ', X=RESUY, Y=YLAG(1,JLAG), Z=Y, DIM1=NPOIN)
       ENDIF
 !
 !-----------------------------------------------------------------------

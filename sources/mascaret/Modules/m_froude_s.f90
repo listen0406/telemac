@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -21,7 +21,7 @@ module M_FROUDE_S
 ! PROGICIEL : MASCARET
 !                     A. LEBOSSE    P. CHERUBINI    S. MANDELKERN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
    contains
 
@@ -91,8 +91,6 @@ module M_FROUDE_S
    !.. Variables locales ..
    !-----------------------
    !character(132) :: !arbredappel_old
-   integer        :: num_bief
-   real(DOUBLE)   :: absc_rel
 
    !============================= Instructions ===========================
    Erreur%Numero = 0

@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -21,13 +21,13 @@ subroutine BILVOL( Casier , Liaison , dt , Erreur )
 ! ******************************************************************
 ! PROGICIEL : MASCARET                                   C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
-! CALCUL DU BILAN ENTREE - SORTIE DANS UN CASIER  
+! CALCUL DU BILAN ENTREE - SORTIE DANS UN CASIER
 !*******************************************************************
 !
 !   FICHIERS ENTREE/SORTIE :  --
-!   ----------------------      
+!   ----------------------
 !   SOUS PROGRAMMES APPELANTS : - CALCCASIER
 !   ---------------------------
 !   SOUS PROGRAMMES APPELES :    --
@@ -55,7 +55,7 @@ subroutine BILVOL( Casier , Liaison , dt , Erreur )
    integer      :: iliaison
    !character(132) :: arbredappel_old ! Arbre d'appel precedent l'entree du sous programme
 
-   !========================== Instructions ==============================   
+   !========================== Instructions ==============================
    !
    ! INITIALISATIONS
    ! ---------------
@@ -72,7 +72,8 @@ subroutine BILVOL( Casier , Liaison , dt , Erreur )
    enddo
 
    Casier%Bilan = Casier%Bilan + 0.5_DOUBLE * ( debit + debit_precedent ) * dt
-   if( Casier%Volume.gt.EPS6 ) then
+   !MS2019 replacement of .gt. by .lt. (must be confirmed)
+   if( Casier%Volume.lt.EPS6 ) then
       Casier%BilanErreur = 0
    else
       Casier%BilanErreur = dabs( 100.D0 - ( 100.D0 * Casier%Bilan ) / Casier%Volume )

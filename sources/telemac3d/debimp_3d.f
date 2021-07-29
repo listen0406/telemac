@@ -1,8 +1,8 @@
-!                    ********************
-                     SUBROUTINE DEBIMP_3D
-!                    ********************
+!                   ********************
+                    SUBROUTINE DEBIMP_3D
+!                   ********************
 !
-     &(Q,UBOR,VBOR,WBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
+     &(Q,UBOR,VBOR,U,V,NUMLIQ,NUMLIQ_ELM,IFRLIQ,T3_02,
      & NPTFR,NETAGE,MASK,MESH,FORMUL,IELM2V,SVIDE,MASKBR,NELEB)
 !
 !***********************************************************************
@@ -44,6 +44,12 @@
 !+   Boundary segments have now their own numbering, independent of
 !+   boundary points numbering.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| FORMUL         |---| 'FLUBOR          ' ONLY IN PRACTICE
 !| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
@@ -63,15 +69,12 @@
 !| UBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY U
 !| V              |-->| Y-COMPONENT OF VELOCITY
 !| VBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY V
-!| WBOR           |<->| INLET PRESCRIBED BOUNDARY CONDITION ON VELOCITY W
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -79,7 +82,7 @@
       INTEGER, INTENT(IN) :: NPTFR,NETAGE,IFRLIQ,NELEB
       INTEGER, INTENT(IN) :: NUMLIQ(NPTFR),NUMLIQ_ELM(NELEB)
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(*),VBOR(*),WBOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: UBOR(*),VBOR(*)
       DOUBLE PRECISION, INTENT(IN) :: Q
 !
       CHARACTER(LEN=16) FORMUL
@@ -94,14 +97,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER K,IETAGE,IPTFR,I3D,IELEB
+      INTEGER IETAGE,IPTFR,I3D,IELEB
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !=======================================================================
 !     COMPUTES THE FLUX OBTAINED IF UBOR AND VBOR ARE UNCHANGED
@@ -139,20 +138,13 @@
 !
       Q1 = - BIEF_SUM(T3_02)
 !
-      IF(NCSIZE.GT.1) Q1=P_DSUM(Q1)
+      IF(NCSIZE.GT.1) Q1=P_SUM(Q1)
 !
 !     ZERO FLOW: WARNING MESSAGE
 !
       IF(ABS(Q1).LT.1.D-10) THEN
         IF(ABS(Q).GT.1.D-10) THEN
-          IF(LNG.EQ.1) WRITE(LU,30) IFRLIQ
-          IF(LNG.EQ.2) WRITE(LU,31) IFRLIQ
-30        FORMAT(1X,'DEBIMP_3D : PROBLEME SUR LA FRONTIERE ',1I6,/,1X,
-     &     '         DONNER UN PROFIL DE VITESSES        ',/,1X,
-     &     '         DANS LE FICHIER DES CONDITIONS AUX LIMITES',/,1X,
-     &     '         OU VERIFIER LES HAUTEURS D''EAU',/,1X,
-     &     '         AUTRE CAUSE POSSIBLE :',/,1X,
-     &     '         ENTREE TORRENTIELLE A HAUTEUR LIBRE')
+          WRITE(LU,31) IFRLIQ
 31        FORMAT(1X,'DEBIMP_3D: PROBLEM ON BOUNDARY NUMBER ',1I6,/,1X,
      &     '         GIVE A VELOCITY PROFILE  ',/,1X,
      &     '         IN THE BOUNDARY CONDITIONS FILE',/,1X,
@@ -167,7 +159,7 @@
       ENDIF
 !
 !=======================================================================
-!   NORMALISES UBOR VBOR WBOR
+!   NORMALISES UBOR VBOR
 !=======================================================================
 !
       DO IPTFR=1,NPTFR
@@ -176,10 +168,6 @@
             I3D=(IETAGE-1)*NPTFR+IPTFR
             UBOR(I3D) = UBOR(I3D) * Q / Q1
             VBOR(I3D) = VBOR(I3D) * Q / Q1
-!           U%R(MESH%NBOR%I(I3D))=UBOR(I3D)
-!           V%R(MESH%NBOR%I(I3D))=VBOR(I3D)
-!           SEE BORD3D
-!           WBOR(I3D) = 0.D0
           ENDDO
         ENDIF
       ENDDO

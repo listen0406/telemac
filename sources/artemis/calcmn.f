@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CALCMN
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALCMN
+!                   *****************
 !
 !
 !***********************************************************************
@@ -48,10 +48,6 @@
 !
       DOUBLE PRECISION FREQ, FREQ2, PONDER
 !
-      DOUBLE PRECISION BID
-!
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
-!
 !-----------------------------------------------------------------------
 !
 ! STRUCTURES
@@ -67,42 +63,42 @@
 ! M1 = INTEGRAL OF ( F * S(F) * DF )
 !=======================================================================
 !
-      CALL OS( 'X=YZ    ', X=T1 , Y=HHO  , Z=HHO )
-      CALL OS( 'X=CY    ', T2, T1  , SBID , FREQ )
-      CALL OS( 'X=CX    ', T2, SBID , SBID , PONDER )
-      CALL OS( 'X=X+Y   ', T01, T2 , SBID , 1.D0 )
+      CALL OS('X=YZ    ', X=T1 , Y=HHO  , Z=HHO)
+      CALL OS('X=CY    ', X=T2, Y=T1, C=FREQ)
+      CALL OS('X=CX    ', X=T2, C=PONDER)
+      CALL OS('X=X+Y   ', X=T01, Y=T2)
 !
 !=======================================================================
 ! M2 = INTEGRAL OF ( F**2 * S(F) * DF )
 !=======================================================================
 !
-      CALL OS( 'X=CY    ', T2, T1  , SBID , FREQ2 )
-      CALL OS( 'X=CX    ', T2, SBID , SBID , PONDER )
-      CALL OS( 'X=X+Y   ', T02, T2 , SBID , 1.D0 )
+      CALL OS( 'X=CY    ', X=T2, Y=T1  , C=FREQ2 )
+      CALL OS( 'X=CX    ', X=T2, C=PONDER )
+      CALL OS( 'X=X+Y   ', X=T02, Y=T2)
 !
 !=======================================================================
 ! MT1 = INTEGRAL OF ( T * S(F) * DF )
 !=======================================================================
 !
-      CALL OS( 'X=CY    ', T2 , T1  , SBID , PER )
-      CALL OS( 'X=CX    ', T2 , SBID , SBID , PONDER )
-      CALL OS( 'X=X+Y   ', TM , T2  , SBID , BID )
+      CALL OS( 'X=CY    ', X=T2 , Y=T1  , C=PER )
+      CALL OS( 'X=CX    ', X=T2 , C=PONDER )
+      CALL OS( 'X=X+Y   ', X=TM , Y=T2)
 !
 !=======================================================================
 ! MCOS = INTEGRAL OF ( COS(INCI) * S(F) * DF )
 !=======================================================================
 !
-      CALL OS( 'X=COS(Y)',  T2 , INCI , SBID , BID )
-      CALL OS( 'X=CXY   ',  T2 , T1   , SBID , PONDER )
-      CALL OS( 'X=X+Y   ', MCOS, T2   , SBID , BID )
+      CALL OS( 'X=COS(Y)',  X=T2 , Y=INCI)
+      CALL OS( 'X=CXY   ',  X=T2 , Y=T1  , C=PONDER )
+      CALL OS( 'X=X+Y   ', X=MCOS, Y=T2  )
 !
 !=======================================================================
 ! MSIN = INTEGRAL OF ( SIN(INCI) * S(F) * DF )
 !=======================================================================
 !
-      CALL OS( 'X=SIN(Y)',  T2 , INCI , SBID , BID )
-      CALL OS( 'X=CXY   ',  T2 , T1   , SBID , PONDER )
-      CALL OS( 'X=X+Y   ', MSIN, T2   , SBID , BID )
+      CALL OS('X=SIN(Y)',  X=T2 , Y=INCI)
+      CALL OS('X=CXY   ',  X=T2 , Y=T1   , C=PONDER )
+      CALL OS('X=X+Y   ', X=MSIN, Y=T2)
 !
       RETURN
       END

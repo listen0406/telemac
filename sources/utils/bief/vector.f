@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VECTOR
-!                    *****************
+!                   *****************
+                    SUBROUTINE VECTOR
+!                   *****************
 !
      &(VEC,OP,FORMUL,IELM1,XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL,LEGO,ASSPAR)
 !
@@ -125,10 +125,7 @@
 ! MIGHT HAVE SURPRISES OTHERWISE !!!!
 !
       IF(VEC%STATUS.EQ.1.AND.VEC%ELM.NE.IELM1) THEN
-        IF(LNG.EQ.1) WRITE(LU,1001) VEC%NAME,VEC%ELM,IELM1
-        IF(LNG.EQ.2) WRITE(LU,1002) VEC%NAME,VEC%ELM,IELM1
-1001    FORMAT(1X,'VECTOR : CHANGEMENT DE DISCRETISATION IMPOSSIBLE',
-     &  ' POUR VECTEUR ',A6,' : ',1I6,' <=> ',1I6)
+        WRITE(LU,1002) VEC%NAME,VEC%ELM,IELM1
 1002    FORMAT(1X,'VECTOR: CHANGING DISCRETIZATION FORBIDDEN',
      &  ' FOR THE VECTOR ',A6,' : ',1I6,' <=> ',1I6)
         CALL PLANTE(1)
@@ -138,18 +135,10 @@
         NPT = BIEF_NBPTS(IELM1,MESH)
         VEC%ELM = IELM1
         IF(NPT.GT.VEC%MAXDIM1) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE VECTEUR ',VEC%NAME
-            WRITE(LU,*) 'A UNE DIMENSION TROP PETITE : ',VEC%MAXDIM1
-            WRITE(LU,*) 'IL NE PEUT ETRE UTILISE DANS VECTOR'
-            WRITE(LU,*) 'POUR UNE TAILLE DE ',NPT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'VECTOR ',VEC%NAME
-            WRITE(LU,*) 'HAS A FIRST DIMENSION OF: ',VEC%MAXDIM1
-            WRITE(LU,*) 'IT CANNOT BE USED IN VECTOR'
-            WRITE(LU,*) 'FOR A SIZE OF ',NPT
-          ENDIF
+          WRITE(LU,*) 'VECTOR ',VEC%NAME
+          WRITE(LU,*) 'HAS A FIRST DIMENSION OF: ',VEC%MAXDIM1
+          WRITE(LU,*) 'IT CANNOT BE USED IN VECTOR'
+          WRITE(LU,*) 'FOR A SIZE OF ',NPT
           CALL PLANTE(1)
           STOP
         ELSE
@@ -157,14 +146,8 @@
           IF(VEC%STATUS.EQ.0) VEC%STATUS=2
         ENDIF
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE VECTEUR ',VEC%NAME,' A UN STATUT EGAL A',
-     &                VEC%STATUS,' IL NE PEUT ETRE UTILISE DANS VECTOR'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'VECTOR ',VEC%NAME,' HAS A STATUS ',VEC%STATUS,
-     &                ' IT CANNOT BE USED IN SUBROUTINE VECTOR'
-        ENDIF
+        WRITE(LU,*) 'VECTOR ',VEC%NAME,' HAS A STATUS ',VEC%STATUS,
+     &              ' IT CANNOT BE USED IN SUBROUTINE VECTOR'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -203,11 +186,11 @@
         CALL VECTOS(VEC,VEC%R,OP,FORMUL,XMUL,
      &              F%R,G%R,H%R,U%R,V%R,W%R,
      &              F,G,H,U,V,W,MESH%W%R,LLEGO,
-     &              MESH%XEL%R   , MESH%YEL%R   , MESH%ZEL%R  ,
+     &              MESH%XEL%R   , MESH%YEL%R   ,
      &              MESH%X%R     , MESH%Y%R     , MESH%Z%R    ,
      &              MESH%SURFAC%R, MESH%LGSEG%R ,
      &              MESH%IKLE%I  , MESH%IKLBOR%I, MESH%NBOR%I ,
-     &              MESH%XSGBOR%R, MESH%YSGBOR%R, MESH%ZSGBOR%R,
+     &              MESH%XSGBOR%R, MESH%YSGBOR%R,
      &              NPT,MESH%NELEM,MESH%NELEB,
      &              MESH%NELMAX,MESH%NELEBX,
      &              IELM1,MESH%LV,MSK,MASKEL%R,MESH,DIM1T,

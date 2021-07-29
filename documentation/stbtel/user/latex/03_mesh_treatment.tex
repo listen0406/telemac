@@ -16,7 +16,7 @@ way).
 boundary points table
 \item Overstressed elements elimination (if required by the user)
 \item Re-numbering of the nodes used for the optimisation of the matrix storage
-on the \telemac{2} software (if required by the user)
+on the \telemac{2D} software (if required by the user)
 \item Elimination of backward dependencies (if required by the user)
 \item Interpolation of the bathymetry on the mesh
 \item Building of the geometry file
@@ -47,7 +47,7 @@ Within a mesh, the three nodes of some triangles can be boundary nodes. In this
 case, the computation codes can generate wrong results. This type of elements
 called overstressed triangles, must be eliminated when the mesh is being
 treated. This action is done with the logical keyword \telkey{OVERSTRESSED
-TRIANGLES ELIMINATION} and which the default value in NO. This action is done
+TRIANGLES CUTTING} and which the default value in NO. This action is done
 by \stbtel.\\
 It adds a point at the inertia center of the triangle, in order to
 create three more elements. Sometimes, this action can generate flat triangles.
@@ -70,7 +70,7 @@ elimination is drawn up with the listing printout.
 
 When the mesh is treated, \stbtel allows the elimination of the points that
 have a distance value lower at a special value. The user must indicate this
-value with the keyword \telkey{MINIMAL DISTANCE BETWEEN TWO POINTS}. This
+value with the keyword \telkey{MINIMUM DISTANCE BETWEEN TWO POINTS}. This
 default value is 0 (no elimination). If the value indicated by the user
 eliminates lots of points, \stbtel could be not able to re-build the mesh. In
 this case, the computation is automatically interrupted.
@@ -134,6 +134,6 @@ keyword \telkey{ELIMINATION OF THE BACKWARD DEPENDENCIES} and indicates the
 length of the vector with the keyword \telkey{VECTOR LENGTH}, with a default
 value 1, which means a scalar machine.\\
 At least, the use of the assembled elementary storage method for the matrix
-storage in \telemac{2} requires a special point numbering that could be done by
+storage in \telemac{2D} requires a special point numbering that could be done by
 \stbtel. This action is completed with the logical keyword \telkey{NODES
 RENUMBERING} (default value NO).

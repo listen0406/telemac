@@ -1,8 +1,8 @@
-!                    ********************
-                     SUBROUTINE BIEF_INIT
-!                    ********************
+!                   ********************
+                    SUBROUTINE BIEF_INIT
+!                   ********************
 !
-     &(CODE,CHAINE,NCAR,PINIT)
+     &(CHAINE,NCAR,PINIT)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -42,7 +42,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
       LOGICAL, INTENT(IN)               :: PINIT
       CHARACTER(LEN=MAXLENTMPDIR), INTENT(INOUT) :: CHAINE
       INTEGER, INTENT(INOUT)            :: NCAR
@@ -61,6 +60,11 @@
 !     LANGUAGE AND LOGICAL UNIT FOR OUTPUTS
 !
       CALL READ_CONFIG(CHAINE,NCAR)
+
+#if defined BOGUS
+      ! Bogus call so that they are added when running rescan
+      CALL INPOLY
+#endif
 !
 !-----------------------------------------------------------------------
 !

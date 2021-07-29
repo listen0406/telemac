@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE SET_HEADER
-!                    *******************
+!                   *******************
+                    SUBROUTINE SET_HEADER
+!                   *******************
 !
      &(FFORMAT,FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
 !
@@ -26,6 +26,8 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_VTK
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -42,18 +44,20 @@
 !
       SELECT CASE (FFORMAT(1:7))
         CASE ('SERAFIN')
-          CALL SET_HEADER_SRF(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
+          ! Forcing end of title to be format
+          CALL SET_HEADER_SRF(FILE_ID,TITLE(1:72)//FFORMAT,
+     &                        NVAR,VAR_NAME,IERR)
         CASE ('MED    ')
           CALL SET_HEADER_MED(FILE_ID,TITLE,IERR)
+        CASE ('VTK    ')
+          CALL SET_HEADER_VTK(FILE_ID,TITLE,NVAR,IERR)
+        CASE ('CGNS   ')
+          CALL SET_HEADER_CGNS(FILE_ID,TITLE,NVAR,VAR_NAME,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SET_HEADER : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &       'SET_HEADER: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

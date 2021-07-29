@@ -1,6 +1,6 @@
-!                    **********************
-                     LOGICAL FUNCTION LOGLU
-!                    **********************
+!                   **********************
+                    LOGICAL FUNCTION LOGLU
+!                   **********************
 !
      &( ICOL , LIGNE )
 !
@@ -152,14 +152,8 @@
         WRITE(LU,'(1X,A)') LIGNE(1:LONGLI)
         IF(LUFIC) WRITE(LU,'(1X,A)') LIGNE2(1:LONGLI)
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,'(1X,A6,I4,A)') 'LOGLU (UTILE) : LIGNE: ',NLIGN,
-     &                             ' ERREUR, LOGIQUE MAL CODE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,'(1X,A6,I4,A)') 'LOGLU (UTILE) : LINE: ',NLIGN,
-     &                             ' WRONG LOGICAL VALUE'
-        ENDIF
+        WRITE(LU,'(1X,A6,I4,A)') 'LOGLU (UTILE) : LINE: ',NLIGN,
+     &                           ' WRONG LOGICAL VALUE'
         LOGLU = .FALSE.
         GO TO 1000
 !
@@ -187,9 +181,7 @@
       RETURN
 !
 998   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,999) NFIC,NLIGN+1
-      IF(LNG.EQ.2) WRITE(LU,1999) NFIC,NLIGN+1
-999   FORMAT(1X,'UNITE LOGIQUE ',1I2,'   ERREUR LIGNE ',1I6)
+      WRITE(LU,1999) NFIC,NLIGN+1
 1999  FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR LINE ',1I6)
       RETOUR = .TRUE.
 !

@@ -6,30 +6,30 @@
 !***                                              ********************************************
 !***                                              ********************************************
      &( A, m )
-
+!
       USE m_TypeDefs_Nestor
       USE m_Nestor, ONLY : ipid
-
-!#ifndef  NESTOR_INTERFACES
-!      USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop
-!#endif  /* NESTOR_INTERFACES */
+!
+#ifndef  NESTOR_INTERFACES
+      USE m_Interfaces_Nestor, ONLY :  ErrMsgAndStop
+#endif
+!
       IMPLICIT NONE
-
+!
       TYPE(t_Action), INTENT(IN) :: A   ! one element of array A
       INTEGER, INTENT(IN)        :: m   ! index to define element of array A
-
-
+!
+!
 #ifndef NESTOR_INTERFACES
       !--------------------- local variables ---------------
-
+!
       INTEGER                    :: sL
       CHARACTER (128)            :: str
       TYPE(t_String_Length)      :: SRname    ! name of current Subroutine
-
+!
 !      dbug WRITE(6,*)'?>-------  SR IsActionCompletelyDefined ----'
       SRname%s = "IsActionCompletelyDefined"     ! subroutine name
-      SRname%i =  25                             ! length of name string
-
+!
       str = "#####"
       SELECT CASE( A%ActionType ) !=====================================
        CASE( 1 )    !------------- Dig_by_time ------------------------
@@ -49,36 +49,23 @@
             str = "DigVolume"
             GOTO 123
           ENDIF
-          IF(      A%DigPlanar                        !> only if DigPlanar = true
-     &       .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF(      A%DigPlanar                               !> only if DumpPlanar = true
+     &       .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
-
+!
           IF( A%FieldDumpID  > 0  )THEN  ! dumping is ordered
-            IF( A%DumpRate < 0.0D0   )THEN
-              str = "DumpRate"
-              GOTO 123
-            ENDIF
-            IF(      A%DigPlanar                        !> only if DigPlanar = true
-     &         .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &         .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-              str = "ReferenceLevel"
+            IF(      A%DumpPlanar                              !> only if DumpPlanar = true
+     &         .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+              str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
               GOTO 123
             ENDIF
           ENDIF   ! dumping is ordered  in this context
-
-          IF( A%DumpPlanar ) THEN
-            Call ErrMsgAndStop( "while read the Action file       ",33
-     &      ,"         reason: Sorry in this context NESTOR is    ",52
-     &      ,"                 not able to do DumpPlanar = TRUE   ",52
-     &      ,"occured in Action: ", 19, m, SRname, ipid      )
-          ENDIF
-
-
-
-
+!
+!
+!
+!
        CASE( 2 )    !------------- Dump_by_time ------------------------
           IF( A%TimeEnd      < -10.0D32)THEN
             str = "TimeEnd"
@@ -96,17 +83,19 @@
             str = "DumpVolume"
             GOTO 123
           ENDIF
-         !IF( A%DumpRate     < 0.0D0   )THEN
-         !  str = "DumpRate"
-         !  GOTO 123
-         !ENDIF
-          IF(      A%DumpPlanar                       !> only if DumpPlanar = true
-     &       .AND. A%ReferenceLevel(1:1) == "-"       !  we need a ReferenzLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          
+          IF( A%DumpRate     > 0.0D0  ) THEN  
+            Call ErrMsgAndStop( "while read the Action file   "
+     &      ,"         reason: DumpRate is not allowed here ! "
+     &      ,"                 Remove the Keyword !           "
+     &      ,"occured in Action: ", m, SRname, ipid      )
+          ENDIF
+          IF(      A%DumpPlanar                              !> only if DumpPlanar = true
+     &       .AND. A%ReferenceLevel(1:6) == "-1aaaa" )THEN   !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
-
+!
        CASE( 3 )    !------------- Dig_by_criterion --------------------
           IF( A%TimeEnd      < -10.0D32)THEN
             str = "TimeEnd"
@@ -128,6 +117,10 @@
             str = "DigRate"
             GOTO 123
           ENDIF
+          IF( A%CritDepth     < -10000.0D0 )THEN
+            str = "CritDepth"
+            GOTO 123
+          ENDIF
           IF( A%DigDepth     < -10000.0D0 )THEN
             str = "DigDepth"
             GOTO 123
@@ -140,9 +133,8 @@
             str = "MinVolumeRadius"
             GOTO 123
           ENDIF
-          IF(      A%ReferenceLevel(1:1) == "-"         !  we need a ReferenceLevel file
-     &       .AND. A%ReferenceLevel(2:2) == "1" )THEN   !  the default name string = "-1aaaa"
-            str = "ReferenceLevel"
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
             GOTO 123
           ENDIF
           IF(       A%FieldDumpID  > 0                 !> the dug material will be dumped
@@ -150,28 +142,89 @@
             str = "DumpRate"
             GOTO 123
           ENDIF
-
-       CASE DEFAULT !------------- No ActionType -----------------------
+!
+       CASE( 4 )    !------------- Reset_bottom ------------------------
+          IF( A%TimeEnd      < -10.0D32)THEN
+            str = "TimeEnd"
+            GOTO 123
+          ENDIF
+          IF( A%TimeStart    < -10.0D32)THEN
+            str = "TimeStart"
+            GOTO 123
+          ENDIF
+          IF( A%FieldDumpID  < 0       )THEN
+            str = "FieldDump"               ! FieldDumpID is an internal value
+            GOTO 123
+          ENDIF
+         !IF( A%DumpRate     < 0.0D0   )THEN
+         !  str = "DumpRate"
+         !  GOTO 123
+         !ENDIF
+!
+       CASE( 5 )    !------------- Save_water_level ---------------------
+          IF( A%TimeStart    < -10.0D32)THEN
+            str = "TimeStart"
+            GOTO 123
+          ENDIF
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
+            GOTO 123
+          ENDIF
+          !IF( A%TimeEnd      < -10.0D32)THEN
+          !  str = "TimeEnd"
+          !  GOTO 123
+          !ENDIF
+!
+       CASE( 6 )    !------------- Backfill_to_level -------------------
+          IF( A%ReferenceLevel(1:6) == "-1aaaa"   )THEN      !> we need a type of reference level
+            str = "ReferenceLevel"                           !  the default name string = "-1aaaa"
+            GOTO 123
+          ENDIF
+          IF( A%TimeEnd      < -10.0D32)THEN
+            str = "TimeEnd"
+            GOTO 123
+          ENDIF
+          IF( A%TimeStart    < -10.0D32)THEN
+            str = "TimeStart"
+            GOTO 123
+          ENDIF
+          IF( A%FieldDumpID  < 0       )THEN
+            str = "FieldDump"               ! FieldDumpID is an internal value
+            GOTO 123
+          ENDIF
+          IF( A%CritDepth     < -10000.0D0 )THEN
+            str = "CritDepth"
+            GOTO 123
+          ENDIF
+         !IF( A%DumpRate     < 0.0D0   )THEN
+         !  str = "DumpRate"
+         !  GOTO 123
+         !ENDIF
+!
+!
+!
+!
+        CASE DEFAULT !------------- No ActionType -----------------------
           str = "ActionType"
           GOTO 123
-
+!
       END SELECT    !===================================================
-
-
+!
+!
   123 CONTINUE   !
       IF( str(1:1) /= "#" ) THEN  ! value of str is no more "#####"  ==> error occured
         sL  = LEN_TRIM(str)
-        Call ErrMsgAndStop( "while read the Action file        ",34
-     &  ,"         reason: An Action is not completely defined ",53
-     &  ,"                 missing proper values at: "//str(:sL),43+sL
-     &  ,"occured in Action: ", 19, m, SRname, ipid      )
+        Call ErrMsgAndStop( "while read the Action file        "
+     &  ,"         reason: An Action is not completely defined "
+     &  ,"                 missing proper values at: "//str(:sL)
+     &  ,"occured in Action: ", m, SRname, ipid      )
       ENDIF
-
+!
 !      dbug WRITE(6,*)'?>-------  SR IsActionCompletelyDefined End '
       RETURN
 !***                                              ********************************************
 !***                                              ********************************************
-#endif /* NESTOR_INTERFACES                         !***************************************** */
+#endif
       END SUBROUTINE IsActionCompletelyDefined   !********************************************
 !***                                              ********************************************
 !***                                              ********************************************

@@ -1,9 +1,9 @@
-!                    *********************
-                     SUBROUTINE T3D_STRESS
-!                    *********************
+!                   *********************
+                    SUBROUTINE T3D_STRESS
+!                   *********************
 !
      &(SEM3D,OP,T2,T3,BFBORL,BFBORF,BFBORS,NPOIN2,NPOIN3,MESH2D,
-     & MESH3D,IELM3,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
+     & MESH3D,IELM2H,IELM2V,SV,MSK,MASKBR,MASKEL,IPBOT,SIGMAG,
      & OPTBAN,NPLAN)
 !
 !***********************************************************************
@@ -42,6 +42,13 @@
 !+        V7P0
 !+   Tidal flats and crushed planes treated.
 !
+!history  J. FONTAINE (EDF LAB, LNHE)
+!+        19/11/2019
+!+        V8P1
+!+   Fix inconsistency between treatment of implicit and explicit
+!+   boundary conditions (MASVEC was used here instead of MASBAS used
+!+   in the matrix.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BFBORF         |---| LOGARITHMIC LAW FOR COMPONENT ON THE BOTTOM:
 !|                |---|  NU*DF/DN = AFBORF*U + BFBORF
@@ -52,7 +59,6 @@
 !|                |---| NU*DF/DN = AFBORS*U + BFBORS
 !| IELM2H         |-->| DISCRETISATION TYPE FOR 2D HORIZONTAL MESH
 !| IELM2V         |-->| DISCRETISATION TYPE FOR 2D VERTICAL MESH
-!| IELM3          |-->| TYPE OF ELEMENT IN 3D
 !| IPBOT          |-->| IPBOT(I)+1 IS THE FIRST FREE PLANE ABOVE
 !|                |   | 2D POINT I.
 !| MASKBR         |<->| 3D MASK ON LATERAL BOUNDARIES
@@ -86,7 +92,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T3,T2
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH3D
       INTEGER, INTENT(IN)             :: NPOIN2,NPOIN3,OPTBAN
-      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,IELM3,NPLAN
+      INTEGER, INTENT(IN)             :: IELM2H,IELM2V,NPLAN
       INTEGER, INTENT(IN)             :: IPBOT(NPOIN2)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: SEM3D
       LOGICAL, INTENT(IN)             :: MSK,SIGMAG
@@ -98,11 +104,16 @@
 !
 !-----------------------------------------------------------------------
 !
+!     BE CAREFUL! BFBOR* HAVE TO BE ADDED IN THE RHS AS THE
+!     SAME WAY THAN AFBOR* IN THE MATRIX (E.G. IN  DIFF3D.F)
+!     USE OF MASVEC INSTEAD OF MASBAS COULD BE TESTED
+!
 !     LATERAL BOUNDARIES
 !
       IF(BFBORL%TYPR.NE.'0') THEN
-        CALL VECTOR(T3,'=','MASVEC          ',IELM2V,1.D0,BFBORL,
+        CALL VECTOR(T3,'=','MASBAS          ',IELM2V,1.D0,SV,
      &              SV,SV,SV,SV,SV,MESH3D,MSK,MASKBR)
+        CALL OS('X=XY    ',X=T3,Y=BFBORL)
         CALL OSDB(OP,SEM3D,T3,T3,1.D0,MESH3D)
       ENDIF
 !
@@ -111,7 +122,7 @@
       IF(BFBORF%TYPR.NE.'0') THEN
         CALL VECTOR(T2,'=','MASBAS          ',IELM2H,1.D0,
      &              SV,SV,SV,SV,SV,SV,MESH2D,MSK,MASKEL)
-        CALL OV('X=XY    ',T2%R,BFBORF%R,BFBORF%R,0.D0,NPOIN2)
+        CALL OV('X=XY    ', X=T2%R, Y=BFBORF%R, DIM1=NPOIN2)
         IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
           IF(OP.EQ.'X=X+Y   ') THEN
             DO I=1,NPOIN2
@@ -138,17 +149,18 @@
             STOP
           ENDIF
         ELSE
-          CALL OV(OP,SEM3D%R(1:NPOIN2),T2%R,T2%R,0.D0,NPOIN2)
+          CALL OV(OP, X=SEM3D%R(1:NPOIN2) ,Y=T2%R, DIM1=NPOIN2)
         ENDIF
       ENDIF
 !
 !     FREE SURFACE
 !
       IF(BFBORS%TYPR.NE.'0') THEN
-        CALL VECTOR(T2,'=','MASVEC          ',IELM2H,1.D0,BFBORS,
+        CALL VECTOR(T2,'=','MASBAS          ',IELM2H,1.D0,SV,
      &              SV,SV,SV,SV,SV,MESH2D,MSK,MASKEL)
-        CALL OV(OP,SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &          T2%R,T2%R,0.D0,NPOIN2)
+        CALL OS('X=XY    ',X=T2,Y=BFBORS)
+        CALL OV(OP, X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          Y=T2%R, Z=T2%R, DIM1=NPOIN2)
       ENDIF
 !
 !=======================================================================

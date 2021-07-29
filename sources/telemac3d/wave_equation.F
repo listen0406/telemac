@@ -1,8 +1,8 @@
-!                    ************************
-                     SUBROUTINE WAVE_EQUATION
-!                    ************************
+!                   ************************
+                    SUBROUTINE WAVE_EQUATION
+!                   ************************
 !
-     &(LT,ISOUSI)
+     &(ISOUSI)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -97,13 +97,14 @@
       USE INTERFACE_TELEMAC3D, EX_WAVE_EQUATION => WAVE_EQUATION
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
+      USE METEO_TELEMAC, ONLY: PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: LT,ISOUSI
+      INTEGER, INTENT(IN) :: ISOUSI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -152,7 +153,7 @@
 !=======================================================================
 !
       FORMUL='MATDIF          '
-!     NOTE JMH, NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
+!     TODO: NEXT LINE TO TEST, IT WOULD BE CONSISTENT WITH W IN CVDF3D
 !     FORMUL='MATDIF       MON'
       IF(INCHYD) FORMUL(7:7)='2'
 !     NOTE: COULD BE OPTIMISED IF SCHDVI=0
@@ -181,11 +182,11 @@
 !
       CALL T3D_STRESS(T3_01,'X=X-Y   ',T2_02,T3_04,
      &                BUBORL,BUBORF,BUBORS,NPOIN2,NPOIN3,MESH2D,
-     &                MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
+     &                MESH3D,IELM2H,IELM2V,SVIDE,
      &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
       CALL T3D_STRESS(T3_02,'X=X-Y   ',T2_02,T3_04,
      &                BVBORL,BVBORF,BVBORS,NPOIN2,NPOIN3,MESH2D,
-     &                MESH3D,IELM3,IELM2H,IELM2V,SVIDE,
+     &                MESH3D,IELM2H,IELM2V,SVIDE,
      &                MSK,MASKBR,MASKEL,IPBOT%I,SIGMAG,OPTBAN,NPLAN)
 !
 !     REQUIRES REAL VALUES IN PARALLEL MODE
@@ -292,8 +293,8 @@
 !     SURFACE (MASS-LUMPED FORM):
 !
       IF(AUBORS%TYPR.NE.'0') THEN
-        CALL OV('X=X-YZ  ',T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                     AUBORS%R,VOLU2D%R,C,NPOIN2)
+        CALL OV('X=X-YZ  ', X=T3_04%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                     Y=AUBORS%R, Z=VOLU2D%R, DIM1=NPOIN2)
       ENDIF
 !
       IF(NCSIZE.GT.1) CALL PARCOM(T3_04,2,MESH3D)
@@ -357,8 +358,7 @@
 !
 !     STORES THIS MATRIX FOR THE COMPUTATION OF FLINT2
 !
-      CALL OM('M=N     ',MAT2D%ADR(2)%P,MAT2D%ADR(1)%P,
-     &        SVIDE,0.D0,MESH2D)
+      CALL OM('M=N     ',M=MAT2D%ADR(2)%P,N=MAT2D%ADR(1)%P,MESH=MESH2D)
 !
 !     SEM2D%ADR(1)%P = SEM2D%ADR(1)%P + INTEGRAL ON OMEGA3D
 !
@@ -380,8 +380,8 @@
         CALL CPSTVC(UN,T3_04)
         CALL CPSTVC(VN,T3_05)
         CALL CPSTVC(WD,T3_06)
-        CALL OV('X=Y     ',T3_04%R,UAUX,UAUX,0.D0,NPOIN3)
-        CALL OV('X=Y     ',T3_05%R,VAUX,VAUX,0.D0,NPOIN3)
+        CALL OV('X=Y     ', X=T3_04%R, Y=UAUX, DIM1=NPOIN3)
+        CALL OV('X=Y     ', X=T3_05%R, Y=VAUX, DIM1=NPOIN3)
         CALL OS('X=Y     ',X=T3_06,Y=WD)
 !       NON COMPATIBLE PART OF FREE SURFACE GRADIENT
 !      (WHICH IS NOT IN UAUX, SEE ALSO FINAL COMPUTATION OF U AND V)
@@ -444,7 +444,7 @@
         CALL CPSTVC(WD,MTRA2%D)
         CALL VELRES(MTRA1%D,MTRA2%D,WD,DP,
      &              T3_08,T3_09,T3_10,MSK,MASKEL,MESH3D,
-     &              SVIDE,IELM3,NPLAN,OPTBAN,UNSV3D,.FALSE.,
+     &              SVIDE,IELM3,OPTBAN,UNSV3D,.FALSE.,
      &              NPOIN3,NPOIN2,
      &              SIGMAG,IPBOT%I,AGGLOH,KSORT,NPTFR3,LIUBOL,CONCOR)
 !
@@ -484,7 +484,7 @@
      &            1.D0,SVIDE,SVIDE,SVIDE,UCONV,VCONV,SVIDE,
      &            MESH3D,.TRUE.,MASK_3D%ADR(8)%P)
 !
-      CALL SUMVER(FLBOR%R,T3_06%R,NPOIN2,NPLAN,MESH2D%NPTFR)
+      CALL SUMVER(FLBOR%R,T3_06%R,NPLAN,MESH2D%NPTFR)
 !
       CALL OSDB( 'X=X-Y   ',SEM2D%ADR(1)%P,FLBOR,FLBOR,C,MESH2D)
 !
@@ -564,10 +564,9 @@
      &            SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
      &            MESH2D,MSK,MASKEL)
       CALL LUMP(T2_01,MAT2D%ADR(3)%P,MESH2D,AGGLOH)
-      CALL OM('M=M+CN  ',MAT2D%ADR(1)%P,MAT2D%ADR(3)%P,
-     &        SVIDE,1.D0-AGGLOH,MESH2D)
-      CALL OM('M=M+D   ',MAT2D%ADR(1)%P,MAT2D%ADR(1)%P,
-     &        T2_01,C,MESH2D)
+      CALL OM('M=M+CN  ', M=MAT2D%ADR(1)%P, N=MAT2D%ADR(3)%P,
+     &        C=1.D0-AGGLOH, MESH=MESH2D)
+      CALL OM('M=M+D   ', M=MAT2D%ADR(1)%P, D=T2_01, MESH=MESH2D)
 !
 !     INITIAL GUESS FOR DH
 !
@@ -577,9 +576,7 @@
 !       DONE IN TELEMAC3D.F
 !       IF(LT.EQ.1.AND.ISOUSI.EQ.1) CALL OS('X=0     ',X=DH)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,30) IORDRH
-        IF(LNG.EQ.2) WRITE(LU,31) IORDRH
-30      FORMAT(1X,'WAVE_EQUATION : IORDRH=',1I6,' VALEUR NON PREVUE')
+        WRITE(LU,31) IORDRH
 31      FORMAT(1X,'WAVE_EQUATION: IORDRH=',1I6,' VALUE OUT OF RANGE')
         CALL PLANTE(1)
         STOP
@@ -588,8 +585,8 @@
 !     SAVES THE ORIGINAL MATRIX, BEFORE DIRICHLETS AND PRECONDITIONING
 !
       IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2.AND.NPTFR2.GT.0) THEN
-        CALL OM('M=N     ',MAT2D%ADR(3)%P,MAT2D%ADR(1)%P,
-     &          SVIDE,0.D0,MESH2D)
+        CALL OM('M=N     ', M=MAT2D%ADR(3)%P, N=MAT2D%ADR(1)%P,
+     &          MESH=MESH2D)
       ENDIF
 !
 !     DIRICHLET + SOLVES THE SYSTEM
@@ -597,7 +594,6 @@
       CALL OSBD( 'X=X-Y   ' , HBOR , HN , HN , C , MESH2D )
       CALL DIRICH(DH,MAT2D%ADR(1)%P,SEM2D%ADR(1)%P,
      &            HBOR,LIHBOR%I,TRAV2,MESH2D,KENT,MSK,MASKPT)
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SOLVE(DH,MAT2D%ADR(1)%P,SEM2D%ADR(1)%P,
      &           TRAV2,SLVPRO,INFOGR,MESH2D,MAT2D%ADR(2)%P)
@@ -605,7 +601,6 @@
       CALL SOLVE(DH,MAT2D%ADR(1)%P,SEM2D%ADR(1)%P,
      &           TRAV2,SLVPRO,INFOGR,MESH2D,MAT2D%ADR(2)%P)
 #endif
-!< SEB @ HRW
       CALL OSBD( 'X=X+Y   ' , HBOR , HN , HN , C , MESH2D )
 !
 !     RECOVERS THE NEW DEPTH
@@ -637,7 +632,7 @@
 !=======================================================================
 !
       CALL MAKE_ZCONV(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,
-     &                NELEM2,OPTBAN,MESH2D%IKLE%I,MESH2D)
+     &                NELEM2,NELMAX2,OPTBAN,MESH2D%IKLE%I,MESH2D)
 !
 !=======================================================================
 !     COMPUTES NEW VELOCITIES
@@ -728,14 +723,16 @@
       IF(NONHYD.AND.DPWAVEQ) THEN
 !       BOUNDARY CONDITION ON FREE SURFACE STRONGLY ENFORCED
         IF(CLDYN) THEN
-          CALL OV('X=Y     ',W%R(NPOIN3-NPOIN2+1:NPOIN3),DSSUDT%R,
-     &                       DSSUDT%R,0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(1)%P%R,
-     &                       U%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
-          CALL OV('X=X+YZ  ',W%R(NPOIN3-NPOIN2+1:NPOIN3),
-     &                       GRADZS%ADR(2)%P%R,
-     &                       V%R(NPOIN3-NPOIN2+1:NPOIN3),0.D0,NPOIN2)
+          CALL OV('X=Y     ', X=W%R(NPOIN3-NPOIN2+1:NPOIN3), Y=DSSUDT%R,
+     &                       DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(1)%P%R,
+     &                       Z=U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       DIM1=NPOIN2)
+          CALL OV('X=X+YZ  ',X=W%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       Y=GRADZS%ADR(2)%P%R,
+     &                       Z=V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &                       DIM1=NPOIN2)
         ENDIF
 !       BOUNDARY CONDITION ON BOTTOM STRONGLY ENFORCED
         IF(VELPROBOT) THEN

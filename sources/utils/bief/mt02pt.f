@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT02PT
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT02PT
+!                   *****************
 !
      &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,INCHYD)
 !
@@ -114,16 +114,13 @@
 !
 !     STORAGE CONVENTION FOR THE PRISM EXTRADIAGONAL TERMS
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA STO /
-      PARAMETER ( STO = (/
+      PARAMETER ( STO = RESHAPE((/
      &           00 , 01 , 02 , 03 , 04 , 05 ,
      &           01 , 00 , 06 , 07 , 08 , 09 ,
      &           02 , 06 , 00 , 10 , 11 , 12 ,
      &           03 , 07 , 10 , 00 , 13 , 14 ,
      &           04 , 08 , 11 , 13 , 00 , 15 ,
-     &           05 , 09 , 12 , 14 , 15 , 00 /) )
-!##< SEB @ HRW
+     &           05 , 09 , 12 , 14 , 15 , 00 /), (/6,6/)) )
 !
 !***********************************************************************
 !
@@ -582,8 +579,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM,SG%ELM,SH%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM,SG%ELM,SH%ELM
+        WRITE(LU,1001) SF%ELM,SG%ELM,SH%ELM
 1000    FORMAT(1X,'MT02PT (BIEF) : MAUVAIS TYPE DE F,G OU H : ',
      &  I6,1X,I6,1X,I6)
 1001    FORMAT(1X,'MT02PT (BIEF) : WRONG TYPE OF F,G OR H: ',

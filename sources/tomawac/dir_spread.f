@@ -1,9 +1,8 @@
-!                    *********************
-                     SUBROUTINE DIR_SPREAD
-!                    *********************
+!                   *********************
+                    SUBROUTINE DIR_SPREAD
+!                   *********************
 !
-     &( DIRSPR, F     , COSTET, SINTET, NPLAN , FREQ  , DFREQ , NF    ,
-     &  NPOIN2, TAILF)
+     &( DIRSPR, F, NDIRE , NF, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V7P2                                   05/06/2016
@@ -47,35 +46,28 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COSMOY         |<--| WORK TABLE
-!| COSTET         |<--| WORK TABLE
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| DIRSPR         |<--| MEAN DIRECTIONAL SPREAD
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| SINMOY         |<--| WORK TABLE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| TAILF          |-->| SPECTRUM QUEUE FACTOR
 !| TAUXC          |<--| WORK TABLE
 !| TAUXE          |<--| WORK TABLE
 !| TAUXS          |<--| WORK TABLE
 !| VARIAN         |<--| WORK TABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRADEG, FREQ, DFREQ, TAILF,
+     &                                 COSTET, SINTET
 !
       USE INTERFACE_TOMAWAC, EX_DIR_SPREAD => DIR_SPREAD
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    :: NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN) , SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DFREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    :: NF    , NDIRE , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: DIRSPR(NPOIN2)
 !
 !.....LOCAL VARIABLES
@@ -84,24 +76,27 @@
       DOUBLE PRECISION AUXC  , AUXS  , DFDTET, DTETAR, AUXI
       DOUBLE PRECISION SEUIL , COEFT
       DOUBLE PRECISION SINMOY, COSMOY
-      DOUBLE PRECISION VARIAN, TAUXE 
-      DOUBLE PRECISION TAUXS, TAUXC 
+      DOUBLE PRECISION VARIAN, TAUXE
+      DOUBLE PRECISION TAUXS, TAUXC
 !
 !
       SEUIL=1.D-20
-      DTETAR=DEUPI/DBLE(NPLAN)
+      DTETAR=DEUPI/DBLE(NDIRE)
 !
       DO IP=1,NPOIN2
         COSMOY=0.D0
         SINMOY=0.D0
         VARIAN=0.D0
+!-----C-------------------------------------------------------C
+!-----C  SUMS UP THE DISCRETISED PART OF THE SPECTRUM         C
+!-----C-------------------------------------------------------C
         DO JF=1,NF
 !
           TAUXC=0.D0
           TAUXS=0.D0
           TAUXE=0.D0
           DFDTET=DFREQ(JF)*DTETAR
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
             AUXC=COSTET(JP)*DFDTET
             AUXS=SINTET(JP)*DFDTET
             TAUXC=TAUXC+F(IP,JP,JF)*AUXC
@@ -112,12 +107,18 @@
           SINMOY=SINMOY+TAUXS
           VARIAN=VARIAN+TAUXE
         ENDDO                    ! JF
+!-----C-------------------------------------------------------------C
+!-----C  TAKES INTO ACCOUNT THE HIGH FREQUENCY PART (OPTIONAL)      C
+!-----C-------------------------------------------------------------C
         IF (TAILF.GT.1.D0) THEN
-           COEFT=FREQ(NF)/((TAILF-1.D0)*DFREQ(NF))
-           COSMOY=COSMOY+TAUXC*COEFT
-           SINMOY=SINMOY+TAUXS*COEFT
-           VARIAN=VARIAN+TAUXE*COEFT
+          COEFT=FREQ(NF)/((TAILF-1.D0)*DFREQ(NF))
+          COSMOY=COSMOY+TAUXC*COEFT
+          SINMOY=SINMOY+TAUXS*COEFT
+          VARIAN=VARIAN+TAUXE*COEFT
         ENDIF
+!-----C-------------------------------------------------------------C
+!-----C  COMPUTES THE DIRECTIONAL WIDTH                             C
+!-----C-------------------------------------------------------------C
         IF (VARIAN.GT.SEUIL) THEN
           AUXS=SINMOY/VARIAN
           AUXC=COSMOY/VARIAN

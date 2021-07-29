@@ -1,10 +1,10 @@
-!                    ************************
-                     SUBROUTINE SOURCES_SINKS
-!                    ************************
+!                   ************************
+                    SUBROUTINE SOURCES_SINKS
+!                   ************************
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    BUILDS THE SOURCE TERMS TO ADD IN 2D AND 3D
@@ -72,13 +72,21 @@
 !+   was swapped compared to OPTSOU=1. It is now aloke for both options.
 !+   This triggered a mistake when a source was on an interface point.
 !
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        29/10/2017
+!+        V7P3
+!+   In case OPTSOU=2 the address of assembled sources was wrong, 2 was
+!+   taken in parallel instead of 1.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL
+      USE DECLARATIONS_WAQTEL, ONLY: RO0,ATMOSEXCH,C_ATMOS,CFAER,
+     &    N_C_ATMOS
+      USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR,HREL,RAINFALL
       USE EXCHANGE_WITH_ATMOSPHERE
       USE DECLARATIONS_SPECIAL
 !
@@ -89,7 +97,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,I,IP,IAD
+      INTEGER IS,I,IP
 !     HEAT EXCHANGE WITH ATMOSPHERE
       DOUBLE PRECISION WW,TREEL,SAL,RO,WW2,FLUX_EVAP,FLUX_SENS,DEBEVAP
 !
@@ -160,12 +168,10 @@
           CALL CPSTVC(SMH,T2_01)
           CALL OS('X=0     ',X=T2_01)
 !         SMH IS ASSEMBLED IN PARALLEL, WE TAKE THE ASSEMBLED ARRAY
-          IAD=1
-          IF(NCSIZE.GT.1) IAD=2
           DO IP=1,NPLAN
             DO I=1,NPOIN2
               T2_01%R(I)=
-     &        T2_01%R(I)+SOURCES%ADR(IAD)%P%R(I+NPOIN2*(IP-1))
+     &        T2_01%R(I)+SOURCES%ADR(1)%P%R(I+NPOIN2*(IP-1))
             ENDDO
           ENDDO
           CALL OS('X=X+Y   ',X=SMH,Y=T2_01)
@@ -181,7 +187,7 @@
       IF(RAIN) THEN
         IF(ATMOSEXCH.NE.1.AND.ATMOSEXCH.NE.2) THEN
 !         PLUIE MUST BE NON ASSEMBLED IN PARALLEL
-          CALL OS('X=C     ',X=PLUIE,C=RAIN_MMPD/86400000.D0)
+          CALL OS('X=C     ',X=PLUIE,C=CST_RAINFALL/86400000.D0)
         ELSEIF(ATMOSEXCH.EQ.1.OR.ATMOSEXCH.EQ.2) THEN
           DO I=1,NPOIN2
 !           TEMPERATURE AND SALINITY AT THE SURFACE
@@ -191,25 +197,32 @@
             ELSE
               SAL = TA%ADR(IND_S)%P%R(NPOIN3-NPOIN2+I)
             ENDIF
-            WW = SQRT(WIND%ADR(1)%P%R(I)**2 + WIND%ADR(2)%P%R(I)**2)
-!           LOG LAW FOR WIND AT 2 METERS
-!           WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
-!           DIRECTLY WRITTEN BELOW
-            WW2 = WW * LOG(1.D4)/LOG(5.D4)
-!           ALTERNATIVE LAW FOR WIND AT 2 METERS
-!           WW2 = 0.6D0*WW
+            WW = SQRT(WINDX%R(I)**2 + WINDY%R(I)**2)
+!
+            IF(N_C_ATMOS.EQ.2.AND.ATMOSEXCH.EQ.2) THEN
+              WW2 = WW
+            ELSE
+!             LOG LAW FOR WIND AT 2 METERS
+!             WW2 = WW * LOG(2.D0/0.0002D0)/LOG(10.D0/0.0002D0)
+!             DIRECTLY WRITTEN BELOW
+              WW2 = WW * LOG(1.D4)/LOG(5.D4)
+!             ALTERNATIVE LAW FOR WIND AT 2 METERS
+!             WW2 = 0.6D0*WW
+            ENDIF
+!
             RO = RO0*(1.D0-(7.D0*(TREEL-4.D0)**2-750.D0*SAL)*1.D-6)
-            CALL EVAPO(TREEL,TAIR%R(I),WW2,PATMOS%R(I),HREL,RO,
-     &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS)
+            CALL EVAPO(TREEL,TAIR%R(I),WW2,PATMOS%R(I),HREL%R(I),RO,
+     &                 FLUX_EVAP,FLUX_SENS,DEBEVAP,C_ATMOS,CFAER(1),
+     &                 CFAER(2))
 !           WATER FLUXES = RAIN - EVAPORATION
 !           CONVERSION FROM MM/S TO M/S --> *1.D-3
-            PLUIE%R(I) = RAINFALL*1.D-3-DEBEVAP
+            PLUIE%R(I) = RAINFALL%R(I)*1.D-3-DEBEVAP
           ENDDO
         ENDIF
 !
 !       MULTIPLICATION BY VOLU2D
 !
-        CALL OS('X=XY    ',X=PLUIE,Y=VOLU2D)      
+        CALL OS('X=XY    ',X=PLUIE,Y=VOLU2D)
 !
 !       COMPUTING A PARALLEL ASSEMBLED FORM OF PLUIE, CALLED PARAPLUIE
 !       AND ADDING IT TO SMH

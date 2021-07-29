@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_LEC_SING_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
    interface
 
@@ -36,7 +36,7 @@ module M_LEC_SING_I
              AbscRelExtFinBief, & ! Abscisse rel de l'extremite debut du bief
              Noyau            , & ! Noyau de calcul utilise
              UlLst            , & ! Unite logique fichier listing
-             document         , & ! Pointeur vers document XML
+             unitNum          , & ! Unite logique .xcas
              Erreur             & ! Erreur
                       )
 
@@ -52,7 +52,7 @@ module M_LEC_SING_I
    use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
    use M_ABS_ABS_S           ! Calcul de l'abscisse absolue
    use M_XINDIC_S            ! Calc de l'indice corresp a une absc
-   use Fox_dom               ! parser XML Fortran
+   use M_XCAS_S
 
    implicit none
 
@@ -68,7 +68,7 @@ module M_LEC_SING_I
    real(DOUBLE)      , dimension(:)  , intent(in   ) :: AbscRelExtFinBief
    integer                           , intent(in   ) :: Noyau
    integer                           , intent(in   ) :: UlLst
-   type(Node), pointer, intent(in)                   :: document
+   integer, intent(in)                               :: unitNum
 
    ! Traitement des erreurs
    type(ERREUR_T), intent(inout) :: Erreur

@@ -1,15 +1,16 @@
-!                    *****************
-                     SUBROUTINE FONVAS
-!                    *****************
+!                   *****************
+                    SUBROUTINE FONVAS
+!                   *****************
 !
-     &(IVIDE   , EPAI   , CONC   , TREST , TEMP   , HDEP   ,
-     & FLUDP   , FLUDPT , FLUER  , ZF    , TA     , WC     ,
-     & TRA01   , TRA02  , TRA03  , NPOIN2, NPOIN3 , NPFMAX ,
-     & NCOUCH  , NPF    , LT     , DT    , DTC    , GRAV   ,
-     & RHOS    , CFMAX  , TASSE  , ITASS , ZF_S   , ESOMT  ,
-     & VOLU2D  , MASDEP , SETDEP , ZR    , TS     , FLUDPTC,
-     & FLUDPTNC, FLUERC , FLUERNC, MIXTE , FLUDPC , FLUDPNC,
-     & PVSCO   , PVSNCO , CFDEP  , EPAICO, EPAINCO)
+     &(S3D_EPAI, S3D_CONC, S3D_HDEP,
+     & S3D_FLUDP, S3D_FLUDPT, S3D_FLUER, ZF    , TA     ,
+     & NPOIN2, NPOIN3 ,
+     & S3D_NCOUCH, DT    ,
+     & S3D_ZF_S, S3D_ESOMT,
+     & VOLU2D  , S3D_MASDEP, S3D_SETDEP, ZR    , TS     , S3D_FLUDPTC,
+     & S3D_FLUDPTNC, S3D_FLUERC, S3D_FLUERNC, S3D_MIXTE, S3D_FLUDPC,
+     & S3D_FLUDPNC, S3D_PVSCO, S3D_PVSNCO, S3D_CFDEP, S3D_EPAICO,
+     & S3D_EPAINCO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2                                   21/08/2010
@@ -43,21 +44,21 @@
 !+        27/02/2014
 !+        V7P0
 !+   New developments in sediment merged on 25/02/2014.
-!+   ZR not used anymore, ZF_S and ESOMT added.
+!+   ZR not used anymore, S3D_ZF_Sand S3D_ESOMTadded.
 !+   (note JMH: not a good idea, see next but one history)
-!+   MASDEP computed: total deposited mass.
+!+   S3D_MASDEPcomputed: total deposited mass.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        30/04/2014
 !+        V7P0
-!+   IF(SETDEP.EQ.0) changed into IF(SETDEP.NE.1) to allow options
+!+   IF(S3D_SETDEP.EQ.0) changed into IF(S3D_SETDEP.NE.1) to allow options
 !+   other than 0 and 1.
 !
 !history  J-M HERVOUET (EDF LAB, LNHE)
 !+        02/05/2014
 !+        V7P0
 !+   Argument ZR added again. It is important to write:
-!+   ZF=ZR+HDEP, not ZF=ZF+evolution, otherwise we find cases where
+!+   ZF=ZR+S3D_HDEP, not ZF=ZF+evolution, otherwise we find cases where
 !+   ZF<ZR, due to truncation errors.
 !
 !history  G. ANTOINE & M. JODEAU & J.M. HERVOUET (EDF - LNHE)
@@ -73,59 +74,39 @@
 !+   Clipping on concentrations removed (they are data and are not 0).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFDEP          |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
-!| CFMAX          |<->| CONCENTRATION OF CONSOLIDATED MUD (G/L)
-!| CONC           |-->| MUD BED LAYER CONCENTRATION
-!|                |   | (MULTILAYER MODEL)
 !| DT             |-->| HYDRAULIC TIME STEP
-!| DTC            |-->| TIME STEP FOR CONSOLIDATION PHENOMENON
-!| EPAI           |<->| THICKNESS OF SOLID FRACTION OF THE BED LAYER
-!|                |   | (EPAI=DZ/(1+IVIDE), DZ BED LAYER THICKNESS
-!| EPAICO         |<->| THICKNESS OF COHESIVE SUB-LAYER
-!| EPAINCO        |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
-!| ESOMT          |<->| CUMULATED BED EVOLUTION
-!| FLUDP          |<->| DEPOSITION FLUX
-!| FLUDPC         |<->| DEPOSITION FLUX FOR COHESIVE SEDIMENT IN 2D
-!| FLUDPNC        |<->| DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
-!| FLUDPT         |<--| IMPLICIT DEPOSITION FLUX
-!| FLUDPTC        |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
-!| FLUDPTNC       |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
-!| FLUER          |<--| EROSION FLUX FOR POINTS IN 2D
-!| FLUERC         |<--| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
-!| FLUERNC        |<--| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
-!| GRAV           |-->| GRAVITY ACCELERATION
-!| HDEP           |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| IVIDE          |<->| VOID RATIO
-!|                |   | (GIBSON MODEL ONLY)
-!| ITASS          |-->| INDEX OF MODEL CHOICE
-!| LT             |-->| CURRENT TIME STEP NUMBER
-!| MASDEP         |<->| DEPOSITED MASS
-!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (GIBSON MULTILAYER SETTLING MODEL)
-!| NPF            |-->| NUMBER OF POINTS OF THE BOTTOM ON ONE VERTICAL
-!| NPFMAX         |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES
-!|                |   | DISCRETIZATION OF MUD BED (GIBSON MODEL)
 !| NPOIN2         |-->| NUMBER OF POINTS  (2D MESH)
 !| NPOIN3         |-->| NUMBER OF POINTS  (3D MESH)
-!| PVSCO          |<->| PERCENTAGE OF MUD
-!| PVSNCO         |<->| PERCENTAGE OF SAND
-!| RHOS           |-->| SEDIMENT DENSITY
-!| SETDEP         |-->| CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
-!| TA             |-->| ACTIVE TRACOR
-!| TASSE          |-->| MULTILAYER SETTLING MODEL LOGICAL
-!| TEMP           |<->| TIME COUNTER FOR CONSOLIDATION MODEL
+!| S3D_CFDEP      |-->| CONCENTRATION OF MUD DEPOSIT (G/L)
+!| S3D_CONC       |-->| MUD BED LAYER CONCENTRATION
 !|                |   | (MULTILAYER MODEL)
+!| S3D_EPAI       |<->| THICKNESS OF SOLID FRACTION OF THE BED LAYER
+!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ BED LAYER THICKNESS
+!| S3D_EPAICO     |<->| THICKNESS OF COHESIVE SUB-LAYER
+!| S3D_EPAINCO    |<->| THICKNESS OF NON-COHESIVE SUB-LAYER
+!| S3D_ESOMT      |<->| CUMULATED BED EVOLUTION
+!| S3D_FLUDP      |<->| DEPOSITION FLUX
+!| S3D_FLUDPC     |<->| DEPOSITION FLUX FOR COHESIVE SEDIMENT IN 2D
+!| S3D_FLUDPNC    |<->| DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!| S3D_FLUDPT     |<--| IMPLICIT DEPOSITION FLUX
+!| S3D_FLUDPTC    |<--| IMPLICIT DEPOSITION FLUX FOR COHESIVE SEDIMENT
+!| S3D_FLUDPTNC   |<--| IMPLICIT DEPOSITION FLUX FOR NON-COHESIVE SEDIMENT
+!| S3D_FLUER      |<--| EROSION FLUX FOR POINTS IN 2D
+!| S3D_FLUERC     |<--| EROSION FLUX FOR COHESIVE SEDIMENT IN 2D
+!| S3D_FLUERNC    |<--| EROSION FLUX FOR NON-COHESIVE SEDIMENT IN 2D
+!| S3D_HDEP       |<->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!| S3D_MASDEP     |<->| DEPOSITED MASS
+!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
+!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
+!|                |   | (S3D_GIBSONMULTILAYER SETTLING MODEL)
+!| S3D_PVSCO      |<->| PERCENTAGE OF MUD
+!| S3D_PVSNCO     |<->| PERCENTAGE OF SAND
+!| S3D_SETDEP     |-->| CHOICE OF ADVECTION SCHEME FOR VERTICAL SETTLING
+!| S3D_ZF_S       |<->| BED EVOLUTION
+!| TA             |-->| ACTIVE TRACOR
 !| TS             |-->| SAND CONCENTRATION
-!| TRA01          |<->| WORK ARRAY
-!| TRA02          |<->| WORK ARRAY
-!| TRA03          |<->| WORK ARRAY
-!| TREST          |<->| CONSOLIDATION TIME SCALE
-!|                |   | (ONLY FOR MULTILAYER MODEL)
 !| VOLU2D         |-->|  INTEGRAL OF TEST FUNCTIONS IN 2D (SURFACE OF ELEMENTS)
-!| WC             |-->| SETTLING VELOCITY
 !| ZF             |<->| BOTTOM ELEVATION
-!| ZF_S           |<->| BED EVOLUTION
 !| ZR             |-->| RIGID BED LEVEL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -140,97 +121,95 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) ::  LT,NPOIN2,NPOIN3
-      INTEGER, INTENT(IN) ::  NCOUCH,NPFMAX
+      INTEGER, INTENT(IN) ::  NPOIN2,NPOIN3
+      INTEGER, INTENT(IN) ::  S3D_NCOUCH
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: IVIDE(NPOIN2,NCOUCH+1)
-      DOUBLE PRECISION, INTENT(INOUT) :: TREST(NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: TEMP(NCOUCH,NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: HDEP(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_HDEP(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAICO(NPOIN2), EPAINCO(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAICO(*), S3D_EPAINCO(*)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH),ZR(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_CONC(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: ZR(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: ZF(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3),WC(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)    :: TA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: TS(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPFMAX,6)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPFMAX),TRA03(NPFMAX)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUDPT(NPOIN2),FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTC(NPOIN2),FLUERC(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUDPTNC(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FLUERNC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUDP(NPOIN2),ZF_S(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUDPC(NPOIN2), FLUDPNC(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: PVSCO(NPOIN2), PVSNCO(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: ESOMT(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUDPT(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUDPTC(*),S3D_FLUERC(*)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUDPTNC(*)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_FLUERNC(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_FLUDP(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_ZF_S(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_FLUDPC(*), S3D_FLUDPNC(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_PVSCO(*), S3D_PVSNCO(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_ESOMT(NPOIN2)
 !
-      DOUBLE PRECISION, INTENT(IN)    :: DT,RHOS,GRAV,DTC, CFDEP
-      DOUBLE PRECISION, INTENT(INOUT) :: CFMAX,MASDEP
+      DOUBLE PRECISION, INTENT(IN)    :: DT
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_CFDEP
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_MASDEP
 !
-      INTEGER, INTENT(INOUT) ::  NPF(NPOIN2)
 !
-      LOGICAL, INTENT(IN) :: TASSE, MIXTE
-      INTEGER, INTENT(IN) :: SETDEP
-      INTEGER, INTENT(IN) :: ITASS
+      LOGICAL, INTENT(IN) :: S3D_MIXTE
+      INTEGER, INTENT(IN) :: S3D_SETDEP
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: VOLU2D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,TOTMASS,QERODE,QS,DELTAF,FLUX,SEDBED,MASTMP
+      DOUBLE PRECISION TOTMASS,QERODE,QS,DELTAF,FLUX,SEDBED,MASTMP
       DOUBLE PRECISION QERODEC,QSC,QERODENC,QSNC
       INTEGER IPOIN,IC
 !
 !=======================================================================
 ! FIRST STEP
 !     COMPUTES THE DEPOSITED QUANTITY (IN MATERIAL COORDINATES)
-!     CFDEP=CONC(NCOUCH)
+!     S3D_CFDEP=S3D_CONC(S3D_NCOUCH)
 !     COMPUTES THE ERODED QUANTITY
 !=======================================================================
 !
 ! Multi layer model
 ! +++++++++++++++++++
 ! deposition in the first top layer
-! calculate the layers thicknesses and deposited thicknes:  HDEP = sum ( EPAI)
+! calculate the layers thicknesses and deposited thicknes:
+!  S3D_HDEP = sum(S3D_EPAI)
 !
       FLUX=0.D0
 !
-      IF(MIXTE) THEN
+      IF(S3D_MIXTE) THEN
 !
-        IF(SETDEP.NE.1) THEN
+        IF(S3D_SETDEP.NE.1) THEN
           IF(OPTBAN.EQ.1) THEN
             DO IPOIN=1,NPOIN2
               IF(IPBOT%I(IPOIN).NE.NPLAN-1) THEN
 !         COMPUTES FIRST THE DEPOSIT FLUX OF COHESIVE SEDIMENTS
-                FLUDPC(IPOIN)=FLUDPTC(IPOIN)*
+                S3D_FLUDPC(IPOIN)=S3D_FLUDPTC(IPOIN)*
      &          TA(IPBOT%I(IPOIN)*NPOIN2+IPOIN)
-                FLUDPC(IPOIN)=MAX(FLUDPC(IPOIN),0.D0)
+                S3D_FLUDPC(IPOIN)=MAX(S3D_FLUDPC(IPOIN),0.D0)
 !         THEN COMPUTES THE DEPOSIT FLUX OF NON COHESIVE SEDIMENTS
-                FLUDPNC(IPOIN)=FLUDPTNC(IPOIN)*
+                S3D_FLUDPNC(IPOIN)=S3D_FLUDPTNC(IPOIN)*
      &          TS(IPBOT%I(IPOIN)*NPOIN2+IPOIN)
-                FLUDPNC(IPOIN)=MAX(FLUDPNC(IPOIN),0.D0)
+                S3D_FLUDPNC(IPOIN)=MAX(S3D_FLUDPNC(IPOIN),0.D0)
 !         THE GLOBAL DEPOSITION FLUX IS THE SUMM OF BOTH C & NC
-                FLUDP(IPOIN)=FLUDPC(IPOIN)+FLUDPNC(IPOIN)
-                FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+                S3D_FLUDP(IPOIN)=S3D_FLUDPC(IPOIN)+S3D_FLUDPNC(IPOIN)
+                S3D_FLUDP(IPOIN)=MAX(S3D_FLUDP(IPOIN),0.D0)
               ELSE
-                FLUDPC(IPOIN) = 0.D0
-                FLUDPNC(IPOIN)= 0.D0
-                FLUDP(IPOIN)  = 0.D0
+                S3D_FLUDPC(IPOIN) = 0.D0
+                S3D_FLUDPNC(IPOIN)= 0.D0
+                S3D_FLUDP(IPOIN)  = 0.D0
               ENDIF
             ENDDO
           ELSE
             DO IPOIN=1,NPOIN2
 !             COMPUTES FIRST THE DEPOSIT FLUX OF COHESIVE SEDIMENTS
-              FLUDPC(IPOIN)=FLUDPTC(IPOIN)*TA(IPOIN)
-              FLUDPC(IPOIN)=MAX(FLUDPC(IPOIN),0.D0)
+              S3D_FLUDPC(IPOIN)=S3D_FLUDPTC(IPOIN)*TA(IPOIN)
+              S3D_FLUDPC(IPOIN)=MAX(S3D_FLUDPC(IPOIN),0.D0)
 !             THEN COMPUTES THE DEPOSIT FLUX OF NON COHESIVE SEDIMENTS
-              FLUDPNC(IPOIN)=FLUDPTNC(IPOIN)*TS(IPOIN)
-              FLUDPNC(IPOIN)=MAX(FLUDPNC(IPOIN),0.D0)
+              S3D_FLUDPNC(IPOIN)=S3D_FLUDPTNC(IPOIN)*TS(IPOIN)
+              S3D_FLUDPNC(IPOIN)=MAX(S3D_FLUDPNC(IPOIN),0.D0)
 !             THE GLOBAL DEPOSITION FLUX IS THE SUM OF BOTH C & NC
-              FLUDP(IPOIN)=FLUDPC(IPOIN)+FLUDPNC(IPOIN)
-              FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+              S3D_FLUDP(IPOIN)=S3D_FLUDPC(IPOIN)+S3D_FLUDPNC(IPOIN)
+              S3D_FLUDP(IPOIN)=MAX(S3D_FLUDP(IPOIN),0.D0)
             ENDDO
           ENDIF
         ENDIF
@@ -241,73 +220,76 @@
 !
 !         COMPUTES QERODE FOR COHESIVE SEDIMENTS
 !
-          QERODEC  = FLUERC(IPOIN)*DT
+          QERODEC  = S3D_FLUERC(IPOIN)*DT
 !
 !         COMPUTES QERODE FOR NON-COHESIVE SEDIMENT
 !
-          QERODENC  = FLUERNC(IPOIN)*DT
+          QERODENC  = S3D_FLUERNC(IPOIN)*DT
 !
 !         COMPUTES QERODE FOR ALL THE SEDIMENTS
 !
-          DELTAF  = FLUDP(IPOIN)-FLUER(IPOIN)
+          DELTAF  = S3D_FLUDP(IPOIN)-S3D_FLUER(IPOIN)
           FLUX    = FLUX+DELTAF*VOLU2D%R(IPOIN)
-          QERODE  = FLUER(IPOIN)*DT
+          QERODE  = S3D_FLUER(IPOIN)*DT
 !
-          QSC  = CONC(IPOIN,1)*EPAICO(IPOIN)
-          QSNC = CFDEP*EPAINCO(IPOIN)
+          QSC  = S3D_CONC(IPOIN,1)*S3D_EPAICO(IPOIN)
+          QSNC = S3D_CFDEP*S3D_EPAINCO(IPOIN)
           QS   = QSC + QSNC
 !
 !         check if we have eroded enough entire layers
 !
           IF(QSC.LT.QERODEC) THEN
-            EPAICO(IPOIN) = 0.D0
+            S3D_EPAICO(IPOIN) = 0.D0
           ELSE
             QSC           = QSC - QERODEC
-            EPAICO(IPOIN) = QSC/CONC(IPOIN,1)
+            S3D_EPAICO(IPOIN) = QSC/S3D_CONC(IPOIN,1)
           ENDIF
 !
           IF(QSNC.LT.QERODENC) THEN
-            EPAINCO(IPOIN) = 0.D0
+            S3D_EPAINCO(IPOIN) = 0.D0
           ELSE
             QSNC           = QSNC - QERODENC
-            EPAINCO(IPOIN) = QSNC/CFDEP
+            S3D_EPAINCO(IPOIN) = QSNC/S3D_CFDEP
           ENDIF
 !
 !         DEPOSITION IN THE TOP LAYER
 !
-          EPAICO(IPOIN)  = EPAICO(IPOIN)+FLUDPC(IPOIN)*DT/CONC(IPOIN,1)
-          EPAINCO(IPOIN) = EPAINCO(IPOIN)+FLUDPNC(IPOIN)*DT/CFDEP
-          EPAI(IPOIN,1)  = EPAICO(IPOIN) + EPAINCO(IPOIN)
+          S3D_EPAICO(IPOIN)  = S3D_EPAICO(IPOIN)+
+     &                         S3D_FLUDPC(IPOIN)*DT/S3D_CONC(IPOIN,1)
+          S3D_EPAINCO(IPOIN) = S3D_EPAINCO(IPOIN)+
+     &                         S3D_FLUDPNC(IPOIN)*DT/S3D_CFDEP
+          S3D_EPAI(IPOIN,1)  = S3D_EPAICO(IPOIN) + S3D_EPAINCO(IPOIN)
 !
 !         UPDATES PERCENTAGES OF EACH CLASSE
 !
-          IF(EPAI(IPOIN, 1).GT.0.D0) THEN
-            PVSCO(IPOIN)  = EPAICO(IPOIN)/EPAI(IPOIN,1)
-            PVSNCO(IPOIN) = 1.D0-PVSCO(IPOIN)
+          IF(S3D_EPAI(IPOIN, 1).GT.0.D0) THEN
+            S3D_PVSCO(IPOIN)  = S3D_EPAICO(IPOIN)/S3D_EPAI(IPOIN,1)
+            S3D_PVSNCO(IPOIN) = 1.D0-S3D_PVSCO(IPOIN)
           ELSE
-            PVSCO(IPOIN)  = 0.D0
-            PVSNCO(IPOIN) = 0.D0
+            S3D_PVSCO(IPOIN)  = 0.D0
+            S3D_PVSNCO(IPOIN) = 0.D0
           ENDIF
 !
 !         EVOLUTION OBTAINED FROM OLD AND NEW SEDIMENT HEIGHT
 !
-          ZF_S(IPOIN) = EPAI(IPOIN,1)-HDEP(IPOIN)
+          S3D_ZF_S(IPOIN) = S3D_EPAI(IPOIN,1)-S3D_HDEP(IPOIN)
 !
 !         SEDIMENT HEIGHT UPDATED
 !
-          HDEP(IPOIN) = EPAI(IPOIN,1)
+          S3D_HDEP(IPOIN) = S3D_EPAI(IPOIN,1)
 !
         ENDDO
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-!     UPDATE THE CUMULATED BED EVOLUTION : ESOMT
+!     UPDATE THE CUMULATED BED EVOLUTION : S3D_ESOMT
 !     BOTTOM ELEVATION : ZF
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-        CALL OV( 'X=Y+Z   ',ESOMT,ESOMT,ZF_S,C,NPOIN2)
-        CALL OV( 'X=Y+Z   ', ZF  ,   ZR,HDEP,C,NPOIN2)
+        CALL OV('X=Y+Z   ', X=S3D_ESOMT, Y=S3D_ESOMT, Z=S3D_ZF_S,
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y+Z   ', X=ZF, Y=ZR, Z=S3D_HDEP, DIM1=NPOIN2)
 !
 !***********************************************************
 ! PREVIOUS CASE NON MIXED
@@ -315,29 +297,29 @@
 !
       ELSE
 
-!       EXPLICIT SCHEME (SETDEP=1) FLUDP COMPUTED IN SET_DIF
+!       EXPLICIT SCHEME (S3D_SETDEP=1) S3D_FLUDPCOMPUTED IN SET_DIF
 !
-!       OTHER SCHEMES : FLUDP BUILT HERE
+!       OTHER SCHEMES : S3D_FLUDPBUILT HERE
 !
-        IF(SETDEP.NE.1) THEN
+        IF(S3D_SETDEP.NE.1) THEN
           IF(OPTBAN.EQ.1) THEN
             DO IPOIN=1,NPOIN2
 !             correction for tidal flats: take the first point above crushed planes
 !             IPBOT =0  :  no tidal flats  IPBOT = NPLAN-1 : dry element
               IF(IPBOT%I(IPOIN).NE.NPLAN-1) THEN
-                FLUDP(IPOIN)=FLUDPT(IPOIN)*
+                S3D_FLUDP(IPOIN)=S3D_FLUDPT(IPOIN)*
      &          TA(IPBOT%I(IPOIN)*NPOIN2+IPOIN)
-                FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+                S3D_FLUDP(IPOIN)=MAX(S3D_FLUDP(IPOIN),0.D0)
               ELSE
-                FLUDP(IPOIN)=0.D0
+                S3D_FLUDP(IPOIN)=0.D0
               ENDIF
             ENDDO
           ELSE
             DO IPOIN=1,NPOIN2
-              FLUDP(IPOIN)=FLUDPT(IPOIN)*TA(IPOIN)
-!             FLUDP MUST BE POSITIVE, EVEN IF TA<0 DUE TO TRUNCATION ERRORS
+              S3D_FLUDP(IPOIN)=S3D_FLUDPT(IPOIN)*TA(IPOIN)
+!             S3D_FLUDPMUST BE POSITIVE, EVEN IF TA<0 DUE TO TRUNCATION ERRORS
 !             PROBLEM SEEN WITH TA=-1.D-87 !!!!!
-              FLUDP(IPOIN)=MAX(FLUDP(IPOIN),0.D0)
+              S3D_FLUDP(IPOIN)=MAX(S3D_FLUDP(IPOIN),0.D0)
             ENDDO
           ENDIF
         ENDIF
@@ -346,25 +328,25 @@
 !
         DO IPOIN=1,NPOIN2
 !
-          DELTAF=FLUDP(IPOIN)-FLUER(IPOIN)
+          DELTAF=S3D_FLUDP(IPOIN)-S3D_FLUER(IPOIN)
           FLUX=FLUX+DELTAF*VOLU2D%R(IPOIN)
           TOTMASS=0.D0
-          QERODE = FLUER(IPOIN)*DT
+          QERODE = S3D_FLUER(IPOIN)*DT
 !
-          DO IC=1,NCOUCH
+          DO IC=1,S3D_NCOUCH
 !
-            QS = CONC(IPOIN,IC)*EPAI(IPOIN,IC)
+            QS = S3D_CONC(IPOIN,IC)*S3D_EPAI(IPOIN,IC)
 !
             TOTMASS = TOTMASS + QS
 !           check if we have eroded enough entire layers
             IF(TOTMASS.LT.QERODE) THEN
-              EPAI(IPOIN,IC) = 0.D0
+              S3D_EPAI(IPOIN,IC) = 0.D0
             ELSE
 !             we have got to the correct layer.
 !             How much of it do we need to erode?
               QS = TOTMASS - QERODE
 !             calculate new thickness
-              EPAI(IPOIN,IC) = QS/CONC(IPOIN,IC)
+              S3D_EPAI(IPOIN,IC) = QS/S3D_CONC(IPOIN,IC)
 !             jump out of layer loop
               EXIT
             ENDIF
@@ -373,120 +355,60 @@
 !
 !         Then Deposition in Top layer
 !
-          EPAI(IPOIN,1)=EPAI(IPOIN,1)+FLUDP(IPOIN)*DT/CONC(IPOIN,1)
+          S3D_EPAI(IPOIN,1)=S3D_EPAI(IPOIN,1)+
+     &                      S3D_FLUDP(IPOIN)*DT/S3D_CONC(IPOIN,1)
 !
 !         COMPUTING THE NEW SEDIMENT BED THICKNESS
 !
           SEDBED= 0.D0
-          DO IC=1,NCOUCH
-            SEDBED=SEDBED+EPAI(IPOIN,IC)
+          DO IC=1,S3D_NCOUCH
+            SEDBED=SEDBED+S3D_EPAI(IPOIN,IC)
           ENDDO
 !
 !         EVOLUTION OBTAINED FROM OLD AND NEW SEDIMENT HEIGHT
 !
-          ZF_S(IPOIN)=SEDBED-HDEP(IPOIN)
+          S3D_ZF_S(IPOIN)=SEDBED-S3D_HDEP(IPOIN)
 !
 !         SEDIMENT HEIGHT UPDATED
 !
-          HDEP(IPOIN) = SEDBED
+          S3D_HDEP(IPOIN) = SEDBED
 !
         ENDDO
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-!     UPDATE THE CUMULATED BED EVOLUTION : ESOMT
+!     UPDATE THE CUMULATED BED EVOLUTION : S3D_ESOMT
 !     BOTTOM ELEVATION : ZF
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-        CALL OV( 'X=Y+Z   ',ESOMT,ESOMT,ZF_S,C,NPOIN2)
+        CALL OV('X=Y+Z   ', X=S3D_ESOMT, Y=S3D_ESOMT, Z=S3D_ZF_S,
+     &          DIM1=NPOIN2)
 !
-!       NOTE JMH: THIS WAY OF WRITING THE NEW ZF ENSURES
-!                 THAT ZF ABOVE ZR EVEN WITH TRUNCATION
-!                 ERRORS, IF HDEP >0, THIS IS IMPORTANT
+!       THIS WAY OF WRITING THE NEW ZF ENSURES
+!       THAT ZF ABOVE ZR EVEN WITH TRUNCATION
+!       ERRORS, IF S3D_HDEP>0, THIS IS IMPORTANT
 !
-!       CALL OV( 'X=Y+Z   ' , ZF   ,   ZF, ZF_S, C, NPOIN2)
-        CALL OV( 'X=Y+Z   ' , ZF   ,   ZR, HDEP, C, NPOIN2)
+        CALL OV('X=Y+Z   ', X=ZF, Y=ZR, Z=S3D_HDEP, DIM1=NPOIN2)
 !
       ENDIF
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! TASSEMENT HERE
 ! ---> add the other models here
-!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
-!
-!      IF (TASS) THEN
-!
-!     -----CHECKS THE TIMESTEP TO TAKE CONSOLIDATION-----
-!     -----              INTO ACCOUNT               -----
-!
-!         IF(ITASS.EQ.2)
-!
-!         IF (MOD(LT*DT,DTC).LT.1.D-8) THEN
-!
-!     -----MANAGES THE DEPOSITED QUANTITY : CREATES-----
-!     -----     NEW LAYERS NEAR THE MUDDY BED      -----
-!
-!            CALL GESTDP( IVIDE  , EPAI   , HDEP    ,
-!     &                  NPOIN2 , NPFMAX , NPF     ,
-!     &                  EPAI0  , CONC(1)  , RHOS    )
-!
-!     -----CONSOLIDATES THE MUDDY BED-----
-!     -----    (GIBSON EQUATION)     -----
-!
-!           CALL TASSEM( IVIDE , EPAI ,
-!     &                  NPOIN2, NPFMAX, NPF  ,
-!     &                  GRAV  , RHOS  , DTC  , CFMAX ,
-!     &                  TRA01 , TRA02 ,TRA03 )
-!
-!         ENDIF
-!
-!     -----UPDATES THE BOTTOM ELEVATION-----
-!
-!         CALL ACTUZF(IVIDE,EPAI,ZF,NPOIN2,NPFMAX,NPF)
-!
-! Will have to be rewritten
-!          CALL GIBSON(ZF,NPOIN2,DT,ELAY,
-!     &               T3,T2,LT,XMVS,XMVE,GRAV,NOMBLAY,
-!     &               ES,CONC_VASE,CONC,IVIDE,MS_VASE%R,XWC(1),
-!     &                 TRA01,TRA02,TRA03,CGEL,COEF_N,CFMAX)
-!      ELSEIF(ITASS.EQ.1) THEN
-!
-!     -----MODELS CONSOLIDATION (SIMPLE)-----
-!
-!         IF (MOD(LT*DT,DTC).LT.1.D-8)
-!     &    CALL TASSEC( CONC   , EPAI , TREST , TEMP , DTC ,
-!     &                 NPOIN2 , NCOUCH )
-!
-!
-!
-!     -----UPDATES THE BOTTOM ELEVATION-----
-!
-!          DO IPOIN = 1 , NPOIN2
-!            HDEP(IPOIN)=0.D0
-!            DO IC = 1 , NCOUCH
-!              HDEP(IPOIN)= HDEP(IPOIN) + EPAI(IPOIN,IC)
-!            ENDDO
-!            ZF(IPOIN) = ZR(IPOIN) + HDEP(IPOIN)
-!          ENDDO
-!
-!      ENDIF
-!      ENDIF
 !
 !!+++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ! COMPUTES HERE DEPOSITED MASS
 !
-!     TOTAL DEPOSITED MASS --> MASDEP
+!     TOTAL DEPOSITED MASS --> S3D_MASDEP
 !
-!##>TBE - fixed bug...add up the deposition flux for all partitions (MASDEP)
-!       MASDEP = MASDEP + FLUX*DT
+!       fixed bug...add up the deposition flux for all partitions (S3D_MASDEP)
+!       S3D_MASDEP= S3D_MASDEP+ FLUX*DT
         MASTMP = FLUX*DT
-        IF(NCSIZE.GT.1) MASTMP=P_DSUM(MASTMP)
-        MASDEP = MASDEP + MASTMP
-!##<TBE
+        IF(NCSIZE.GT.1) MASTMP=P_SUM(MASTMP)
+        S3D_MASDEP= S3D_MASDEP+ MASTMP
 !
 !=======================================================================
 !
       RETURN
       END
-

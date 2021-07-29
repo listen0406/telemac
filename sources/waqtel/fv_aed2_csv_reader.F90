@@ -21,6 +21,7 @@
 
 MODULE fv_aed2_csv_reader
 
+   USE DECLARATIONS_SPECIAL
    IMPLICIT NONE
 
 !-------------------------------------------------------------------------------
@@ -28,10 +29,11 @@ MODULE fv_aed2_csv_reader
    PRIVATE     ! by default, make everything private
 !
 ! TODO: MAKE THIS BELOW GENERIC TO ALL COMPILERS /!\
+!
 #if defined SINGLE
-#  define AED_REAL real(4)
+#define AED_REAL real(KIND=R4)
 #else
-#  define AED_REAL real(8)
+#define AED_REAL real(KIND=R8)
 #endif
 
    INTEGER,PARAMETER :: bufsize=2048
@@ -235,13 +237,11 @@ LOGICAL FUNCTION next_symbol(aedr, sym)
    INTEGER :: iostat, s1, e1, i, j
    CHARACTER :: quot
    CHARACTER(len=4) :: term
-   LOGICAL   :: endln
 !
 !-------------------------------------------------------------------------------
 !BEGIN
    IF ( ASSOCIATED(sym%sym) ) DEALLOCATE(sym%sym)
    next_symbol = .false.
-   endln = .false.
    quot=CNUL
 
    IF (aedr%buf_pos .GE. 0) THEN
@@ -449,8 +449,8 @@ INTEGER FUNCTION aed_csv_read_header(fname, names, ncols)
    NULLIFY(aedr)
 
    IF ( .NOT. init_parser(fname, aedr) ) THEN
-      print*, "Failed to open file '",fname,"'"
-      RETURN
+      write(lu, *) "Failed to open file '",fname,"'"
+      call plante(1)
    ENDIF
    DO i=1,10
       IF ( .NOT. ASSOCIATED(units(i)%p) ) THEN
@@ -480,7 +480,7 @@ LOGICAL FUNCTION aed_csv_read_row(unit, values)
 !
 !LOCALS
    TYPE(AED_READER),POINTER :: aedr
-   INTEGER :: i, j, ncols
+   INTEGER :: i, ncols
    TYPE(AED_SYMBOL) :: sym
 !
 !-------------------------------------------------------------------------------
@@ -496,7 +496,7 @@ LOGICAL FUNCTION aed_csv_read_row(unit, values)
       IF ( i <= ncols ) values(i) = extract_number(sym)
    ENDDO
    IF ( i > 0 .AND. i /= ncols ) &
-      print *, "data row had ", i, " columns : expecting ", ncols
+      write(lu,*) "data row had ", i, " columns : expecting ", ncols
 
    aed_csv_read_row = (i > 0)
 END FUNCTION aed_csv_read_row

@@ -21,13 +21,13 @@
 /
 /
 /
-FORTRAN FILE			   : 'user_fortran'
+FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_bosse-t2d.cli
-GEOMETRY FILE               : geo_bosse-t2d.slf
-RESULTS FILE              : r2d_bosse-t2d.slf
-SISYPHE STEERING FILE  : sis_bosse-t2d.cas
+GEOMETRY FILE            : geo_bosse-t2d.slf
+RESULTS FILE             : r2d_bosse-t2d.slf
+SISYPHE STEERING FILE    : sis_bosse-t2d.cas
 /----------------------------------------------------------------------/
-/                       OPTIONS GENERALES
+/                       GENERAL OPTIONS
 /----------------------------------------------------------------------/
 TITLE = 'TELEMAC 2D : Cas5'
 COUPLING WITH : 'SISYPHE'
@@ -35,41 +35,42 @@ COUPLING PERIOD FOR SISYPHE= 1
 TIME STEP = 0.1
 NUMBER OF TIME STEPS = 100000
 MASS-BALANCE : YES
-INFORMATION ABOUT SOLVER : YES
 GRAPHIC PRINTOUT PERIOD = 10000
-LISTING PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 1000
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,F,H,L'
 /----------------------------------------------------------------------
-/                      SCHEMA NUMERIQUE ET SOLVEUR
+/                      NUMERICAL SCHEME AND SOLVER
 /----------------------------------------------------------------------/
-SOLVER : 7/ gmres
-SOLVER OPTION :3/ dimension de l'espace de Krilov
+SOLVER : 7 / gmres
+SOLVER OPTION :3 / Krylov space dimension
 SOLVER ACCURACY = 1.E-6
 IMPLICITATION FOR DEPTH = 0.6
 IMPLICITATION FOR VELOCITY = 0.6
-DISCRETIZATIONS IN SPACE : 11 ; 11/triangle lineaire
-MASS-LUMPING ON H : 1./ stabilité + efficacité
-TYPE OF ADVECTION = 1;5/ 1 characteristiques (u et v); 5 schema Psi conservatif (h)
-SUPG OPTION         = 1;0/ 1 supg classique (u et v);
-FREE SURFACE GRADIENT COMPATIBILITY : 0.9/ supression d'oscillations
+DISCRETIZATIONS IN SPACE : 11 ; 11 /triangle lineaire
+MASS-LUMPING ON H : 1. / stability + efficiency
+TYPE OF ADVECTION = 1;5 / 1 characteristics (u + v)
+SUPG OPTION         = 1;0 / 1 supg classical (u + v)
+FREE SURFACE GRADIENT COMPATIBILITY : 0.9 / supression oscillations
 /
 /----------------------------------------------------------------------
-/                    EQUATIONS ET PARAMETRES
+/                    EQUATIONS AND PARAMETERS
 /----------------------------------------------------------------------/
-WATER DENSITY = 1000
-LAW OF BOTTOM FRICTION = 2/Chézy
-FRICTION COEFFICIENT = 45.57
-TURBULENCE MODEL = 1/viscosite constante
+WATER DENSITY = 1000.
+LAW OF BOTTOM FRICTION = 3 /Strickler
+FRICTION COEFFICIENT = 50
+TURBULENCE MODEL = 1 /constant viscosity
 VELOCITY DIFFUSIVITY = 1.E-5
-EQUATIONS : 'SAINT-VENANT EF'
-MINIMUM VALUE OF DEPTH = 0.1
+EQUATIONS : 'SAINT-VENANT FE'
+/MINIMUM VALUE OF DEPTH = 0.1
 /
 /----------------------------------------------------------------------
-/               CONDITIONS INITIALES ET AUX LIMITES
+/               INITIAL CONDITIONS AND BOUNDARY CONDITIONS
 /----------------------------------------------------------------------/
-INITIAL CONDITIONS : 'COTE CONSTANTE'
+INITIAL CONDITIONS : 'CONSTANT ELEVATION'
 INITIAL ELEVATION = 0.6
 PRESCRIBED FLOWRATES : 0.25 ; 0.25
 PRESCRIBED ELEVATIONS = 0.6
 /----------------------------------------------------------------------/
-&FIN
+/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

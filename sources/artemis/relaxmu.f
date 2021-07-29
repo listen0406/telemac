@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE RELAXMU
-!                    *****************
+!                   ******************
+                    SUBROUTINE RELAXMU
+!                   ******************
      &(ECRHMU,MODHMU,ITERMU)
 !
 !
@@ -16,6 +16,12 @@
 !+        V7P0
 !+        NEW SUBROUTINE CREATED / IMPLEMENTED
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ITERMU             |-->| INDICE OF THE CURRENT CALCULATION
 !| ECRHMU             |-->| ERROR ON WAVE HEIGHT BETWEEN 2 ITERATIONS
@@ -27,20 +33,20 @@
       USE DECLARATIONS_ARTEMIS
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
-      INTEGER I,ITERMU
-      DOUBLE PRECISION ECRHMU,MODHMU
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER, INTENT(INOUT) :: ITERMU
+      DOUBLE PRECISION, INTENT(INOUT) :: ECRHMU,MODHMU
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
+!
+      INTEGER I
 !-----------------------------------------------------------------------
 !
-      INTRINSIC ABS,MIN,MAX,LOG
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL P_DMAX
-!##< JR @ RWTH
+      INTRINSIC ABS,MAX
 !
 !----------------------------------------------------------------------
 !
@@ -80,15 +86,12 @@
       ENDIF
 !
       IF (NCSIZE .GT. 1) THEN
-        ECRHMU = P_DMAX(ECRHMU)
-        MODHMU = P_DMAX(MODHMU)
+        ECRHMU = P_MAX(ECRHMU)
+        MODHMU = P_MAX(MODHMU)
       END IF
-      IF (LNG.EQ.1) WRITE(LU,*) 'ECART ENTRE DEUX
-     &        SOUS-ITERATIONS (%)',
-     &        100*ECRHMU/MODHMU
-      IF (LNG.EQ.2) WRITE(LU,*) 'DIFF. BETWEEN TWO
-     &        SUB-ITERATIONS (%) ',
-     &        100*ECRHMU/MODHMU
+      WRITE(LU,*) 'DIFF. BETWEEN TWO
+     &             SUB-ITERATIONS (%) ',
+     &             100*ECRHMU/MODHMU
       ITERMU = ITERMU + 1
 !
 !
@@ -99,10 +102,7 @@
 !     -----------------------------------------------------------
 !
       IF(ITERMU.GE.NITDIS) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) ITERMU
-        IF (LNG.EQ.2) WRITE(LU,101) ITERMU
- 100    FORMAT(/,1X,'BERKHO (ARTEMIS): NOMBRE DE SOUS-ITERATIONS',
-     & 1X,'MAXIMUM ATTEINT :',1X,I3)
+        WRITE(LU,101) ITERMU
  101    FORMAT(/,1X,'BERKHO (ARTEMIS): YOU REACHED THE MAXIMUM',
      & 1X,'NUMBER OF SUB-ITERATIONS :)',1X,I3)
             ECRHMU = EPSDIS*MODHMU/10.D0

@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE P_WAIT_PARACO
-!                    ************************
+!                   ************************
+                    SUBROUTINE P_WAIT_PARACO
+!                   ************************
 !
      &(IBUF,NB)
 !
@@ -35,17 +35,12 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER,INTENT(INOUT) :: IBUF(*)
       INTEGER,INTENT(IN)    :: NB
-!##< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -61,13 +56,11 @@
         STOP
       ENDIF
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
 #  if defined COMPAD
       CALL AMPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
 #  else
       CALL MPI_WAITALL(NB,IBUF,WAIT_REQ_PARACO,IER)
 #  endif
-!##< JR @ RWTH
 !
       IF(IER.NE.0) THEN
         WRITE(LU,*) 'WAIT_PARACO:'
@@ -76,8 +69,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_WAIT_PARACO VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_WAIT_PARACO IN VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_WAIT_PARACO IN VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

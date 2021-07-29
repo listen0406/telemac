@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE DLDUSEG
-!                    ******************
+!                   ******************
+                    SUBROUTINE DLDUSEG
+!                   ******************
 !
      &(DB,XB,TYPDIA,XA,TYPEXA,GLOSEG,NSEG,NPOIN,COPY)
 !
@@ -75,11 +75,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NSEG,NPOIN
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
-!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NSEG,*)
-!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NSEG,*)
-!< JR @ RWTH
       DOUBLE PRECISION, INTENT(IN)  :: XA(NSEG,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: GLOSEG(NSEG,2)
@@ -89,16 +85,12 @@
 !
       INTEGER ISEG
 !
-      DOUBLE PRECISION Z(1),C
-!
 !-----------------------------------------------------------------------
 !
 ! REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY (EXCEPT IN PARALLEL MODE)
 !
       IF(TYPDIA(1:1).NE.'I'.AND.NCSIZE.LE.1) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) TYPDIA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,101) TYPDIA(1:1)
-100     FORMAT(1X,'DLDUSEG (BIEF) : DIAGONALE DE A NON IDENTITE :',A1)
+        WRITE(LU,101) TYPDIA(1:1)
 101     FORMAT(1X,'DLDUSEG (BIEF) : DIAGONAL OF A NOT IDENTITY :',A1)
         CALL PLANTE(1)
         STOP
@@ -109,7 +101,7 @@
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
         IF(COPY) THEN
-          CALL OV('X=Y     ' , XB , XA , Z , C , NSEG )
+          CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NSEG)
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -117,15 +109,13 @@
       ELSEIF(TYPEXA(1:1).EQ.'Q') THEN
 !
         IF(COPY) THEN
-          CALL OV('X=Y     ' , XB , XA , Z , C , 2*NSEG )
+          CALL OV('X=Y     ', X=XB , Y=XA, DIM1=2*NSEG)
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,200) TYPEXA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,201) TYPEXA(1:1)
-200     FORMAT(1X,'DLDUSEG (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
+        WRITE(LU,201) TYPEXA(1:1)
 201     FORMAT(1X,'DLDUSEG (BIEF) : TYPE OF MATRIX NOT TREATED:',A1)
         CALL PLANTE(1)
         STOP
@@ -136,7 +126,7 @@
 !  MULTIPLICATIVE ASSEMBLY OF THE DIAGONAL WITH INITIALISATION
 !  OF DB TO 1
 !
-      CALL OV('X=C     ' , DB , DB , DB , 1.D0 , NPOIN )
+      CALL OV('X=C     ' , X=DB, C=1.D0, DIM1=NPOIN)
 !
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
@@ -155,7 +145,7 @@
 !
 !  INVERTS DB (COULD DIVIDE BY 0)
 !
-      CALL OV( 'X=1/Y   ' , DB , DB , Z , C , NPOIN )
+      CALL OV('X=1/Y   ', X=DB, Y=DB, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

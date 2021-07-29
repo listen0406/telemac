@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC16AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC16AA
+!                   *****************
 !
      &( XMUL,SF,SG,SU,SV,F,G,U,V,
      &  XEL,YEL,SURFAC,
@@ -144,18 +144,9 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,201) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,301)
-100     FORMAT(1X,'VC16AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,201) IELMU,SU%NAME
+        WRITE(LU,301)
 101     FORMAT(1X,'VC16AA (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

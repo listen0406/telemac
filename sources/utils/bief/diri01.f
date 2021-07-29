@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIRI01
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIRI01
+!                   *****************
 !
      &(F, S, SM ,FBOR,LIMDIR,WORK1,WORK2,MESH,KDIR,MSK,MASKPT)
 !
@@ -70,7 +70,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,Z(1)
+      DOUBLE PRECISION C
 !
       INTEGER IELMSM,IELMFB
 !
@@ -122,9 +122,9 @@
 !               IS SET FOR THE DIAGONAL COEFFICIENT PRES
 !
       IF(MSK) THEN
-        CALL OV( 'X=XY    ', SM%R   ,MASKPT%R ,Z,C,   SM%DIM1)
-        CALL OV( 'X=XY    ', F%R    ,MASKPT%R ,Z,C,    F%DIM1)
-        CALL OV( 'X=XY    ', WORK2%R,MASKPT%R ,Z,C,WORK2%DIM1)
+        CALL OV('X=XY    ', X=SM%R   , Y=MASKPT%R, DIM1=SM%DIM1)
+        CALL OV('X=XY    ', X=F%R    , Y=MASKPT%R, DIM1=F%DIM1)
+        CALL OV('X=XY    ', X=WORK2%R, Y=MASKPT%R, DIM1=WORK2%DIM1)
       ENDIF
 !
 !----------------------------------------------------------------------
@@ -136,7 +136,7 @@
 !
       OLDDIA=S%TYPDIA
       S%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , S , S , WORK2 , C , MESH )
+      CALL OM('M=DMD   ', M=S, D=WORK2, MESH=MESH)
       S%TYPDIA=OLDDIA
 !
 !----------------------------------------------------------------------

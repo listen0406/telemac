@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE GETTRIEBE
-!                    ********************
+!                   ********************
+                    SUBROUTINE GETTRIEBE
+!                   ********************
 !
      &(XAUX,AD,AX,TETA,IKLE,NPOIN,NELEM,NELMAX,MESH,IELM3,NELEM2,NPLAN,
      & KNOLG)
@@ -92,14 +92,11 @@
 !     EBE SYMMETRIC STORAGE OF OFF-DIAGONAL TERMS FOR TETRAHEDRONS
 !     0 ARE PUT FOR DIAGONALS
       INTEGER :: STO(4,4)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA STO /
       PARAMETER ( STO = RESHAPE( (/
      &           0, 1, 2, 3,
      &           1, 0, 4, 5,
      &           2, 4, 0, 6,
      &           3, 5, 6, 0 /), SHAPE=(/ 4,4 /) ) )
-!##< SEB @ HRW
 !     CORRESPONDING OFF-DIAGONAL TERMS
 !     DATA STO /1-1,2-1,3-1,4-1,
 !    &          1-2,2-2,3-2,4-2,
@@ -120,11 +117,11 @@
 !     INITIALISES THE DIAGONAL AND OFF-DIAGONAL TERMS
 !-----------------------------------------------------------------------
 !
-      CALL OV('X=C     ',XAUX(1,1),AD,AD,0.D0,NPOIN)
-      CALL OV('X=CY    ',XAUX(1,2),AD,AD,TETA,NPOIN)
-      CALL OV('X=C     ',XAUX(1,3),AD,AD,0.D0,NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,1), C=0.D0, DIM1=NPOIN)
+      CALL OV('X=CY    ', X=XAUX(1,2), Y=AD, C=TETA, DIM1=NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,3), C=0.D0, DIM1=NPOIN)
 !
-      CALL OV('X=CX    ',AD,AD,AD,1.D0-TETA,NPOIN)
+      CALL OV('X=CX    ',X=AD, C=1.D0-TETA, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !     ADDS TRIDIAGONAL TERMS

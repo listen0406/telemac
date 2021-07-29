@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VENUTI
-!                    *****************
+!                   *****************
+                    SUBROUTINE VENUTI
+!                   *****************
 !
-     &(X,Y,NPOIN,NVEN,FMTVEN,NBOR,NPTFR,AT,DDC,TV1,TV2,U1,V1,U2,V2)
+     &(NVEN,FMTVEN)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                  29/06/2011
@@ -27,8 +27,6 @@
 !+
 !+    THE OTHER PASSES OCCUR WHEN A NEW RECORD IS REQUIRED (AT>TV2).
 !+        IN THIS CASE TV2,U2,V2 ONLY ARE TO BE COMPUTED.
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER TO READ IN THE WIND FILE
 !
 !history  F.MARCOS (LNH)
 !+        30/08/95
@@ -68,50 +66,25 @@
 !| FMTVEN         |-->| WIND FILE FORMAT
 !| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NPOIN          |-->| NUMBER OF POINTS IN 2D MESH
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NVEN           |-->| LOGICAL UNIT NUMBER OF THE WIND DATA FILE
-!| TV1            |-->| TIME T1 IN THE WIND FILE
-!| TV2            |-->| TIME T2 IN THE WIND FILE
-!| U1,V1          |<->| WIND VALUES AT TIME T1 IN THE CURRENTS FILE
-!| U2,V2          |<->| WIND VALUES AT TIME T2 IN THE CURRENTS FILE
-!| X              |-->| ABSCISSAE OF POINTS IN THE MESH
-!| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+!     USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2, X, Y, DDC, AT,
+!    &    TV1,TV2,UV1,UV2,VV1,VV2,VV1,VV2, NBOR, NPTFR
       USE INTERFACE_TOMAWAC, EX_VENUTI => VENUTI
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NVEN,NPOIN,NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: U1(NPOIN),V1(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: U2(NPOIN),V2(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC
-      DOUBLE PRECISION, INTENT(INOUT) :: TV1,TV2
+      INTEGER, INTENT(IN)             :: NVEN
       CHARACTER(LEN=8), INTENT(IN)    :: FMTVEN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '  VOUS FAITES APPEL A LA PROCEDURE VENUTI    '
-        WRITE(LU,*) '    (FORMAT DU FICHIER DES VENTS = 4)        '
-        WRITE(LU,*) '     MAIS VOUS NE L''AVEZ PAS MODIFIEE       '
-        WRITE(LU,*) '*********************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '      YOU ARE CALLING SUBROUTINE VENUTI      '
-        WRITE(LU,*) '            (WINDS FILE FORMAT = 4)          '
-        WRITE(LU,*) '           BUT YOU DID NOT MODIFY IT         '
-        WRITE(LU,*) '*********************************************'
-      ENDIF
-      CALL PLANTE(1)
-      STOP
+      CALL USER_WIND(NVEN,FMTVEN)
 !
 !-----------------------------------------------------------------------
 !

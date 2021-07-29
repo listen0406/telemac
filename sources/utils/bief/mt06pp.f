@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT06PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT06PP
+!                   *****************
 !
      &( T,XM,XMUL,SF,F,Z,SURFAC,IKLE,NELEM,NELMAX)
 !
@@ -96,10 +96,7 @@
 !
       IELMF=SF%ELM
       IF(IELMF.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF
-100     FORMAT(1X,'MT06PP (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' NON PREVUE')
+        WRITE(LU,101) IELMF
 101     FORMAT(1X,'MT06PP (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F : ',1I6,' NOT AVAILABLE')
         CALL PLANTE(1)

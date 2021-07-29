@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREBOR
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREBOR
+!                   *****************
 !
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,HN,T,NBOR,NPOIN,NPTFR,NTRAC,NFRLIQ,
      & FRTYPE,NUMLIQ)
@@ -73,8 +73,6 @@
 !
       INTEGER K,ITRAC,IFRLIQ
 !
-      DOUBLE PRECISION C
-!
 !-----------------------------------------------------------------------
 !
 !  LOOP ON THE LIQUID BOUNDARIES
@@ -99,7 +97,7 @@
 !
       ENDIF
 !
-      CALL OV( 'X=Y     ' , HN , H , H , C , NPOIN )
+      CALL OV('X=Y     ', X=HN, Y=H, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

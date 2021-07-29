@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE COUUTI
-!                    *****************
+!                   *****************
+                    SUBROUTINE COUUTI
+!                   *****************
 !
-     &(X,Y,NPOIN,NCOU,FMTCOU,NBOR,NPTFR,AT,DDC,TC1,TC2,UC1,VC1,UC2,VC2)
+     &(NCOU,FMTCOU)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   14/06/2011
@@ -27,8 +27,6 @@
 !+
 !+    THE OTHER PASSES OCCUR WHEN A NEW RECORD IS REQUIRED (AT>TC2).
 !+        IN THIS CASE TC2,UC2,VC2 ONLY ARE TO BE COMPUTED.
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER TO READ IN THE CURRENT FILE
 !
 !history  F.MARCOS (LNH)
 !+        30/08/95
@@ -76,6 +74,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_COUUTI => COUUTI
+!     USE DECLARATIONS_TOMAWAC, ONLY : NPTFR, NBOR
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -83,31 +82,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NCOU,NPOIN,NPTFR
-      INTEGER, INTENT(IN)             :: NBOR(NPTFR,2)
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC1(NPOIN),VC1(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: UC2(NPOIN),VC2(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: AT,DDC,TC1,TC2
+      INTEGER, INTENT(IN)             :: NCOU
       CHARACTER(LEN=8), INTENT(IN)    :: FMTCOU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '  VOUS FAITES APPEL A LA PROCEDURE COUUTI    '
-        WRITE(LU,*) '    (FORMAT DU FICHIER DES COURANTS = 3)     '
-        WRITE(LU,*) '     MAIS VOUS NE L''AVEZ PAS MODIFIEE       '
-        WRITE(LU,*) '*********************************************'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) '*********************************************'
-        WRITE(LU,*) '       YOU CALL THE SUBROUTINE COUUTI        '
-        WRITE(LU,*) '        (CURRENTS FILE FORMAT = 3)           '
-        WRITE(LU,*) '       BUT YOU DID NOT MODIFIED IT           '
-        WRITE(LU,*) '*********************************************'
-      ENDIF
-      CALL PLANTE(1)
-      STOP
+      CALL USER_CURRENT(NCOU,FMTCOU)
 !
 !-----------------------------------------------------------------------
 !

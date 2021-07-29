@@ -1,6 +1,6 @@
-!                    ***********************
-                     LOGICAL FUNCTION INPOLY
-!                    ***********************
+!                   ***********************
+                    LOGICAL FUNCTION INPOLY
+!                   ***********************
 !
      &( X , Y , XSOM , YSOM , NSOM )
 !
@@ -77,9 +77,7 @@
 !
       DOUBLE PRECISION A,B,ANGLE,XDEP,YDEP,XARR,YARR,DET,MU,LAMBDA,EPS
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION PI
-!< SEB @ HRW
       INTRINSIC COS,SIN,ABS,MOD
 !
 !-----------------------------------------------------------------------
@@ -96,13 +94,9 @@
         INPOLY=.TRUE.
         RETURN
       ENDIF
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
       A = COS( ANGLE*PI/180.D0 )
       B = SIN( ANGLE*PI/180.D0 )
-!      A = COS(ANGLE*3.141592653D0/180.D0)
-!      B = SIN(ANGLE*3.141592653D0/180.D0)
-!< SEB @ HRW
       NSECT=0
 !
 ! LOOP ON ALL THE SEGMENTS OF THE POLYGON
@@ -126,26 +120,13 @@
       IF(ABS(XDEP-XARR)+ABS(YDEP-YARR).LT.EPS) THEN
         WRITE(LU,*) ' '
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'INPOLY : POINTS CONFONDUS DANS LE POLYGONE'
-          WRITE(LU,*) 'AU POINT DE COORDONNEES : ',XDEP,'  ET  ',YDEP
-          WRITE(LU,*) 'DE NUMERO ',N
-          IF(N.EQ.NSOM) THEN
-            WRITE(LU,*) 'LE DERNIER POINT NE DOIT PAS ETRE EGAL AU'
-            WRITE(LU,*) 'PREMIER (POUR UN TRIANGLE, PAR EXEMPLE,'
-            WRITE(LU,*) 'IL FAUT DONNER TROIS POINTS ET NON QUATRE)'
-          ENDIF
-          WRITE(LU,*) 'INPOLY EST PROBABLEMENT CALLED BY FILPOL'
+        WRITE(LU,*) 'INPOLY: SUPERIMPOSED POINTS IN THE POLYGON'
+        WRITE(LU,*) 'AT POINT: ',XDEP,'  AND  ',YDEP,' WITH NUMBER ',N
+        IF(N.EQ.NSOM) THEN
+          WRITE(LU,*) 'THE LAST POINT MUST NOT BE EQUAL TO THE FIRST'
+          WRITE(LU,*) 'FOR EXAMPLE, GIVE 3 POINTS FOR A TRIANGLE'
         ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INPOLY: SUPERIMPOSED POINTS IN THE POLYGON'
-          WRITE(LU,*) 'AT POINT: ',XDEP,'  AND  ',YDEP,' WITH NUMBER ',N
-          IF(N.EQ.NSOM) THEN
-            WRITE(LU,*) 'THE LAST POINT MUST NOT BE EQUAL TO THE FIRST'
-            WRITE(LU,*) 'FOR EXAMPLE, GIVE 3 POINTS FOR A TRIANGLE'
-          ENDIF
-          WRITE(LU,*) 'INPOLY IS PROBABLY CALLED BY FILPOL'
-        ENDIF
+        WRITE(LU,*) 'INPOLY IS PROBABLY CALLED BY FILPOL'
         WRITE(LU,*) ' '
         WRITE(LU,*) ' '
         CALL PLANTE(1)

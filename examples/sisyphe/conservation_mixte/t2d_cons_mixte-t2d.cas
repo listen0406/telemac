@@ -1,83 +1,89 @@
-/
-/DEBUGGER : 1
-/
-/  CAS GOUTTEDO DE TELEMAC-2D + TRANSPORT DE SEDIMENT
-/  POUR VERIFICATION DE LA CONSERVATION DE LA MASSE
-/  AVEC LE CONVECTEUR VOLUMES FINIS DE SISYPHE
-/  ICI SOLVEUR DIRECT (SOLVEUR : 8) POUR
-/  AVOIR LA PRECISION DE LA MACHINE
-/
-SOLVER : 8
-/
-MASS-LUMPING ON H : 1.
-/
-/ mixte
-SISYPHE STEERING FILE : sis_cons_mixte-t2d.cas
-COUPLING WITH : 'SISYPHE'
-/
-/ Version 5.9
-/
-/ Dell 2.8 GHz Linux, compilateur pgi   :  ?  s
-/ Dell 2.8 GHz Linux, compilateur Intel :  7  s JMH 29/12/2008
-/ HP C3700, compilateur HP              : 16  s JMH 29/12/2008
-/ HP C3700, compilateur Nag             :  ?  s
-/
-/ Version 6.0
-/
-/ Dell 2.8 GHz Linux, compilateur Intel :  5  s JMH 10/12/2009
-/ HP C3700, compilateur HP              : 14  s JMH 10/12/2009
-/ HP C3700, compilateur Nag             : 27  s JMH 08/12/2009
-/
-/ Dell 2.8 GHz Linux, compilateur Intel :  7  s  CV 06/06/2010
-/
-/ Version 6.1
-/
-/ HP C3700, compilateur HP              : 15  s JMH 26/04/2011 (reference)
-/ Dell 2.8 GHz Linux, compilateur Intel :  7  s  CV 22/03/2011
-/ HP C3700, compilateur Nag             : 26  s  CV 13/04/2011
-/ HP Z600 Linux, compilateur Intel	:  6  s	 MS 21/07/2011
-/
-FORTRAN FILE                    : 'user_fortran'
-BOUNDARY CONDITIONS FILE : geo_cons_mixte-t2d.cli
-GEOMETRY FILE               : geo_cons_mixte-t2d.slf
-RESULTS FILE              : r2d_cons_mixte-t2d.slf
+/----------------------------------------------------------------------/
+/ TELEMAC-2D + SISYPHE                                                 /
+/                                                                      /
+/  GOUTTEDO CASE OF TELEMAC-2D + MIXED SEDIMENT TRANSPORT              /
+/  FOR VERIFICATION OF THE MASS CONSERVATION                           /
+/                                                                      /
+/----------------------------------------------------------------------/
 /
 /----------------------------------------------------------------------/
-/                     OPTIONS GENERALES
+/  FILES                                                               /
 /----------------------------------------------------------------------/
-TITLE = 'TELEMAC 2D : GOUTTE D''EAU DANS UN BASSIN$'
-COMPUTATION CONTINUED : NO
-VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,T'
-VARIABLES TO BE PRINTED : ''
-TIME STEP = 0.04
-NUMBER OF TIME STEPS = 1000
-GRAPHIC PRINTOUT PERIOD : 100
-LISTING FOR PRINTOUT PERIOD =100
 /
-/NUMBER OF TIME STEPS = 2
-/GRAPHIC PRINTOUT PERIOD : 1
+/ --- GEOMETRY ---
 /
-LISTING FOR PRINTOUT PERIOD =1
+GEOMETRY FILE				= 'geo_cons_mixte-t2d.slf'
+BOUNDARY CONDITIONS FILE		= 'geo_cons_mixte-t2d.cli'
 /
+/ --- CODE ---
+FORTRAN FILE                           = 'user_fortran'
 /
-LAW OF BOTTOM FRICTION : 3
-FRICTION COEFFICIENT = 40.
+/ --- RESULTS ---
+RESULTS FILE				= 'r2d_cons_mixte-t2d.slf'
+/
 /----------------------------------------------------------------------/
-/     PROPAGATION
+/  GENERAL INFORMATIONS - OUTPUTS                                      /
 /----------------------------------------------------------------------/
-TURBULENCE MODEL : 1
-VELOCITY DIFFUSIVITY = 0.D0
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
-SOLVER ACCURACY = 1.E-4
-IMPLICITATION FOR DEPTH = 0.6
-IMPLICITATION FOR VELOCITY = 0.6
-PRECONDITIONING : 2
-/---------------------------------------------------------------
-MASS-BALANCE : YES
-INITIAL CONDITIONS : PARTICULAR
-MATRIX STORAGE : 3
-/ POUR EQUATION D'ONDE :
-TREATMENT OF THE LINEAR SYSTEM : 2
-TYPE OF ADVECTION:1;5
-SUPG OPTION      : 2;0
+/
+TITLE        = 'GOUTTEDO CASE OF TELEMAC-2D + MIXED SEDIMENT TRANSPORT'
+LISTING PRINTOUT PERIOD                 = 100
+GRAPHIC PRINTOUT PERIOD                 = 100
+VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,H'
+/
 /----------------------------------------------------------------------/
+/  TIME DISCRETISATION                                                 /
+/----------------------------------------------------------------------/
+/
+TIME STEP			        = 0.04
+NUMBER OF TIME STEPS                    = 1000
+/
+/----------------------------------------------------------------------/
+/  COUPLING WITH SISYPHE                                               /
+/----------------------------------------------------------------------/
+/
+COUPLING WITH                            = 'SISYPHE'
+SISYPHE STEERING FILE                    = 'sis_cons_mixte-t2d.cas'
+COUPLING PERIOD FOR SISYPHE              = 1
+/
+/---------------------------------------------------------------------
+/ INITIAL CONDITIONS
+/---------------------------------------------------------------------
+/
+COMPUTATION CONTINUED             = NO
+/PREVIOUS COMPUTATION FILE         = ''
+INITIAL CONDITIONS                = PARTICULAR
+/
+/---------------------------------------------------------------------
+/ BOUNDARY CONDITIONS
+/---------------------------------------------------------------------
+/
+/----------------------------------------------------------------------/
+/  BOTTOM FRICTION                                                     /
+/----------------------------------------------------------------------/
+/
+LAW OF BOTTOM FRICTION			= 3
+FRICTION COEFFICIENT			= 40.
+/
+/----------------------------------------------------------------------/
+/  TURBULENCE                                                          /
+/----------------------------------------------------------------------/
+/
+TURBULENCE MODEL			= 1
+VELOCITY DIFFUSIVITY			= 0.D0
+/
+/----------------------------------------------------------------------/
+/  NUMERICAL PARAMETERS                                                /
+/----------------------------------------------------------------------/
+/
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 100
+SOLVER ACCURACY                         = 1.E-4
+IMPLICITATION FOR DEPTH                 = 0.6
+IMPLICITATION FOR VELOCITY              = 0.6
+PRECONDITIONING                         = 2
+SOLVER                                  = 8
+MASS-LUMPING ON H                       = 1.
+MASS-BALANCE                            = YES
+MATRIX STORAGE                          = 3
+TREATMENT OF THE LINEAR SYSTEM          = 2 / for wave equation
+TYPE OF ADVECTION                       = 1;5
+SUPG OPTION                             = 2;0

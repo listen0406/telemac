@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE LECSNG2
-!                    ******************
+!                   ******************
+                    SUBROUTINE LECSNG2
+!                   ******************
 !
      &(IOPTAN,IFIC)
 !
@@ -16,18 +16,28 @@
 !+        V7P1
 !+   Creation
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  C.COULET (ARTELIA)
+!+        18/09/2019
+!+        V8P2
+!+   Some complementary parameters to consider wave overtopping
+!+   and breaches or whatever the user want (2 integer, 2 real)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFIC           |-->| LOGICAL UNIT OF FORMATED DATA FILE 1
 !| IOPTAN         |<--| OPTION FOR TANGENTIAL VELOCITIES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -37,22 +47,29 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N, NB, I, IPTFR, K, L, ERROR, NB16
+      INTEGER N, NN, NB, NW, I, K, L, ERROR, NB16
+      INTEGER DEB, FIN
       DOUBLE PRECISION XDIG1, XDIG2, YDIG1, YDIG2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
+      CHARACTER(LEN=255) CBID
+      CHARACTER(LEN=10) FMT1
 !
       INTEGER, DIMENSION(:), ALLOCATABLE :: TMP_NODES
 !
 !-----------------------------------------------------------------------
 !
-!     COMMENT LINE
+!     READ THE FILE A FIRST TIME TO COUNT THE TOTAL NUMBER OL ELEMENTS
+      NWEIRS = 0
       READ(IFIC,*,END=900,ERR=900)
-!     NUMBER OF WEIRS, OPTION FOR TANGENTIAL VELOCITY
-      READ(IFIC,*,END=900,ERR=998) NWEIRS,IOPTAN
+      READ(IFIC,*,END=900,ERR=998) NN
+      DO I=1, NN
+        READ(IFIC,*,END=900,ERR=900)
+        READ(IFIC,*,END=900,ERR=998) K
+        NWEIRS = NWEIRS + K
+        DO L=1, K+3
+          READ(IFIC,*,END=900, ERR=900) CBID
+        ENDDO
+      ENDDO
+      REWIND (IFIC)
 !
       IF(LNG.EQ.1) THEN
         WRITE(LU,*)'LECSNG2 : NOMBRE DE DIGUES :',NWEIRS
@@ -77,22 +94,93 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+!
+! ALLOCATION OF A MAXIMUM OF 10 BREACHES GENERATED AT THE SAME TIME
+! ARBITRARY CHOICE TO LIMIT MEMORY USE. COULD BE CHANGED IF NECESSARY
+!
+        ALLOCATE(WEIR_BREACH_START(10 * NCSIZE),STAT=ERROR)
+        IF (ERROR /= 0) THEN
+          WRITE(LU,*) 'LECSNG2: ERROR ALLOC WEIR_BREACH_START:',ERROR
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        ALLOCATE(WEIR_BREACH_END(10 * NCSIZE),STAT=ERROR)
+        IF (ERROR /= 0) THEN
+          WRITE(LU,*) 'LECSNG2: ERROR ALLOC WEIR_BREACH_END:',ERROR
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
-      DO N=1,NWEIRS
-        READ(IFIC,*,ERR=990) WEIRS(N)%NUM_GLO,
-     &                       XDIG1,YDIG1,WEIRS(N)%Z1,
-     &                       WEIRS(N)%N_1A_1,WEIRS(N)%N_1A_2,
-     &                       WEIRS(N)%N_1B_1,WEIRS(N)%N_1B_2,
-     &                       XDIG2,YDIG2,WEIRS(N)%Z2,
-     &                       WEIRS(N)%N_2A_1,WEIRS(N)%N_2A_2,
-     &                       WEIRS(N)%N_2B_1,WEIRS(N)%N_2B_2
-        WEIRS(N)%WIDTH = DSQRT((XDIG2-XDIG1)**2+
-     &                         (YDIG2-YDIG1)**2)
-        WEIRS(N)%Q0 = 0.D0
+!     START THE OFFICIAL READ
+!
+!     COMMENT LINE
+      READ(IFIC,*,END=900,ERR=900)
+!     NUMBER OF WEIRS, OPTION FOR TANGENTIAL VELOCITY, RELAXATION COEFFICIENT
+      READ(IFIC,*,END=900,ERR=998) NN,IOPTAN,RELAXS
+!
+      N = 0
+      DO I=1, NN
+!       COMMENT LINE
+        READ(IFIC,*,END=900,ERR=900)
+!       NUMBER OF WEIRS
+        READ(IFIC,*,END=900,ERR=998) NW
+!
+!       COMMENT LINE
+        READ(IFIC,*,END=900,ERR=900)
+        READ(IFIC,*,END=900,ERR=900)
+        READ(IFIC,*,END=900,ERR=900)
+        DEB = N+1
+        FIN = N+NW
+        DO L=1,NW
+          N = N + 1
+          IF(NCSIZE.GT.1) THEN
+            READ(IFIC,*,ERR=990) WEIRS(N)%NUM_GLO,
+     &                           XDIG1, YDIG1, WEIRS(N)%Z1,
+     &                           WEIRS(N)%N_1A_1, WEIRS(N)%N_1A_2,
+     &                           WEIRS(N)%N_1B_1, WEIRS(N)%N_1B_2,
+     &                           XDIG2, YDIG2, WEIRS(N)%Z2,
+     &                           WEIRS(N)%N_2A_1, WEIRS(N)%N_2A_2,
+     &                           WEIRS(N)%N_2B_1, WEIRS(N)%N_2B_2,
+     &                           WEIRS(N)%IP1, WEIRS(N)%IP2,
+     &                           WEIRS(N)%RP1, WEIRS(N)%RP2,
+     &                           WEIRS(N)%DEB, WEIRS(N)%FIN
+          ELSE
+            READ(IFIC,*,ERR=990) WEIRS(N)%NUM_GLO,
+     &                           XDIG1, YDIG1, WEIRS(N)%Z1,
+     &                           WEIRS(N)%N_1A_1, WEIRS(N)%N_1A_2,
+     &                           WEIRS(N)%N_1B_1, WEIRS(N)%N_1B_2,
+     &                           XDIG2, YDIG2, WEIRS(N)%Z2,
+     &                           WEIRS(N)%N_2A_1, WEIRS(N)%N_2A_2,
+     &                           WEIRS(N)%N_2B_1, WEIRS(N)%N_2B_2,
+     &                           WEIRS(N)%IP1, WEIRS(N)%IP2,
+     &                           WEIRS(N)%RP1, WEIRS(N)%RP2
+            WEIRS(N)%DEB = DEB
+            WEIRS(N)%FIN = FIN
+          ENDIF
+          WEIRS(N)%WIDTH = DSQRT((XDIG2-XDIG1)**2+
+     &                        (YDIG2-YDIG1)**2)
+          WEIRS(N)%Q0  = 0.D0
+          WEIRS(N)%QW0 = 0.D0
+          WEIRS(N)%RUPT = 0
+        ENDDO
       ENDDO
 !
+!     WRITE THE HEADER OF THE OUTFILE IF ASKED
+!
+      IF(T2D_FILES(T2DWOP)%NAME(1:1).NE.' ') THEN
+        WRITE(T2D_FILES(T2DWOP)%LU,'(I0)') NWEIRS
+        IF(NWEIRS.GT.0) THEN
+          WRITE(FMT1,'(I0)') NWEIRS
+          WRITE(T2D_FILES(T2DWOP)%LU,
+     &          '(A,'//ADJUSTL(FMT1)//'(A1,1X,I0))')
+     &      'TIME',
+     &      (',',WEIRS(N)%NUM_GLO, N=1, NWEIRS)
+        ENDIF
+      ENDIF
+!
 !     READING THE PARALLEL REPARTITION OF WEIRS COMPUTATION
+!     DEALING WITH PART /1/ OF FILE
 !
       IF(NCSIZE.GT.1) THEN
 !
@@ -105,6 +193,9 @@
             READ(IFIC,*,ERR=996) (WEIRS(N)%LIST_NEIGH(L),L=1,NB)
           ENDIF
         ENDDO
+!
+!     READING THE PARALLEL REPARTITION OF WEIRS COMPUTATION
+!     DEALING WITH PART /2/ OF FILE
 !
         READ(IFIC,*,END=900,ERR=900)
         READ(IFIC,*,ERR=996) N_NGHB_WEIRS
@@ -142,6 +233,7 @@
       ENDIF
 !
 !     READING THE PARALLEL INFORMATIONS OF NODES IF NEEDED (RECEIVE)
+!     DEALING WITH PART /3/ OF FILE
 !
       IF(NCSIZE.GT.1) THEN
 !
@@ -262,21 +354,38 @@
         ELSE
           NB16 = NB16*4 + 4
         ENDIF
-        ALLOCATE(W_BUF_RECV(2*NB16,NCSIZE),STAT=ERROR)
-!        ALLOCATE(W_BUF_RECV(NB16,NCSIZE),STAT=ERROR)
+        LEN_W_BUF = 2*NB16
+        ALLOCATE(W_BUF_RECV(LEN_W_BUF,NCSIZE),STAT=ERROR)
         IF (ERROR /= 0) THEN
           WRITE(LU,*)
      &      'LECSNG2: ERROR ALLOC W_BUF_RECV:',ERROR
           CALL PLANTE(1)
           STOP
         ENDIF
-        ALLOCATE(W_BUF_SEND(2*NB16,NCSIZE),STAT=ERROR)
-!        ALLOCATE(W_BUF_SEND(NB16,NCSIZE),STAT=ERROR)
+        ALLOCATE(W_BUF_SEND(LEN_W_BUF,NCSIZE),STAT=ERROR)
         IF (ERROR /= 0) THEN
           WRITE(LU,*)
      &      'LECSNG2: ERROR ALLOC W_BUF_SEND:',ERROR
           CALL PLANTE(1)
           STOP
+        ENDIF
+!
+        IF(INCLUS(COUPLING,'TOMAWAC')) THEN
+          LEN_WH_BUF = 3*NB16
+          ALLOCATE(WH_BUF_RECV(LEN_WH_BUF,NCSIZE),STAT=ERROR)
+          IF (ERROR /= 0) THEN
+            WRITE(LU,*)
+     &        'LECSNG2: ERROR ALLOC WH_BUF_RECV:',ERROR
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          ALLOCATE(WH_BUF_SEND(LEN_WH_BUF,NCSIZE),STAT=ERROR)
+          IF (ERROR /= 0) THEN
+            WRITE(LU,*)
+     &        'LECSNG2: ERROR ALLOC WH_BUF_SEND:',ERROR
+            CALL PLANTE(1)
+            STOP
+          ENDIF
         ENDIF
 !
         IF(NTRAC.GT.0) THEN
@@ -288,17 +397,23 @@
               CALL PLANTE(1)
               STOP
             ENDIF
+            ALLOCATE(WNODES(N)%TRAC0(NTRAC),STAT=ERROR)
+            IF (ERROR /= 0) THEN
+              WRITE(LU,*)
+     &          'LECSNG2: ERROR ALLOC WNODES%TRAC0:',ERROR
+              CALL PLANTE(1)
+              STOP
+            ENDIF
           ENDDO
-          ALLOCATE(WT_BUF_RECV(NTRAC*NB16,NCSIZE),STAT=ERROR)
-!          ALLOCATE(WT_BUF_RECV(NB16,NCSIZE),STAT=ERROR)
+          LEN_WT_BUF = NTRAC*NB16
+          ALLOCATE(WT_BUF_RECV(LEN_WT_BUF,NCSIZE),STAT=ERROR)
           IF (ERROR /= 0) THEN
             WRITE(LU,*)
      &        'LECSNG2: ERROR ALLOC WT_BUF_RECV:',ERROR
             CALL PLANTE(1)
             STOP
           ENDIF
-          ALLOCATE(WT_BUF_SEND(NTRAC*NB16,NCSIZE),STAT=ERROR)
-!          ALLOCATE(W_BUF_SEND(NB16,NCSIZE),STAT=ERROR)
+          ALLOCATE(WT_BUF_SEND(LEN_WT_BUF,NCSIZE),STAT=ERROR)
           IF (ERROR /= 0) THEN
             WRITE(LU,*)
      &        'LECSNG2: ERROR ALLOC WT_BUF_SEND:',ERROR
@@ -409,7 +524,8 @@
         ENDDO
       ENDIF
 !
-!     READING THE PARALLEL INFORMATIONS OF NODES IF NEEDED (RECEIVE) - 3rd part
+!     READING THE PARALLEL INFORMATIONS OF NODES IF NEEDED (RECEIVE)
+!     DEALING WITH PART /4/ OF FILE
 !
       IF(NCSIZE.GT.1) THEN
         READ(IFIC,*,END=900,ERR=900)
@@ -522,6 +638,7 @@
       ENDIF
 !
 !     READING THE PARALLEL INFORMATIONS OF NODES IF NEEDED (SEND)
+!     DEALING WITH PART /5/ OF FILE
 !
       IF(NCSIZE.GT.1) THEN
 !
@@ -562,6 +679,7 @@
 !
       ENDIF
 !
+!     DEALING WITH PART /6/ OF FILE
       IF(NCSIZE.GT.1) THEN
         READ(IFIC,*,END=900,ERR=900)
         READ(IFIC,*,ERR=996) N_NGHB_WN_SEND
@@ -677,150 +795,48 @@
 !-----------------------------------------------------------------------
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          2EME LIGNE DU FICHIER NON CONFORME.'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          AT LINE 2'
-      ENDIF
+      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
+      WRITE(LU,*) '          WEIRS DATA FILE'
+      WRITE(LU,*) '          AT LINE 2'
       GO TO 2000
 !
 997   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LES'
-        WRITE(LU,*) '          DONNEES PARALLELES DU FICHIER'
-        WRITE(LU,*) '          DES SEUILS'
-        WRITE(LU,*) '          NOMBRE DE POINTS ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          PARALLEL DATA OF THE'
-        WRITE(LU,*) '          WEIR FILE'
-        WRITE(LU,*) '          THE NUMBER OF POINTS CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
+      WRITE(LU,*) '          PARALLEL DATA OF THE'
+      WRITE(LU,*) '          WEIR FILE'
+      WRITE(LU,*) '          THE NUMBER OF POINTS CANNOT BE READ'
       GO TO 2000
 !
 996   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LA'
-        WRITE(LU,*) '          DONNEE PARALLELE',N
-        WRITE(LU,*) '          DU FICHIER DES SEUILS'
-        WRITE(LU,*) '          DONNEES ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          PARALLEL DATA',N
-        WRITE(LU,*) '          OF THE WEIR FILE'
-        WRITE(LU,*) '          DATA CANNOT BE READ'
-      ENDIF
-      GO TO 2000
-!
-994   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          POUR LA SINGULARITE ',N
-        WRITE(LU,*) '          NUMDIGS DES POINTS ILLISIBLE'
-        WRITE(LU,*) '          POUR LE COTE 2'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '          THE NUMBER OF THE POINTS CANNOT BE READ'
-        WRITE(LU,*) '          FOR SIDE NUMBER 2'
-      ENDIF
-      GO TO 2000
-!
-992   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          POUR LA SINGULARITE ',N
-        WRITE(LU,*) '          COTES SUR LA DIGUE ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '          ELEVATIONS ON THE WEIR CANNOT BE READ'
-      ENDIF
-      GO TO 1000
-!
-991   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          POUR LA SINGULARITE ',N
-        WRITE(LU,*) '          COEFFICIENTS DE DEBIT ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '          DISCHARGE COEFFICIENTS CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
+      WRITE(LU,*) '          PARALLEL DATA',N
+      WRITE(LU,*) '          OF THE WEIR FILE'
+      WRITE(LU,*) '          DATA CANNOT BE READ'
       GO TO 2000
 !
 990   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          POUR LA SINGULARITE ',N
-        WRITE(LU,*) '          DESCRIPTION DU SEUIL ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '          WEIR DESCRIPTION CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
+      WRITE(LU,*) '          WEIRS DATA FILE'
+      WRITE(LU,*) '          FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '          WEIR DESCRIPTION CANNOT BE READ'
       GO TO 2000
 !
 900   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG2 : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '          FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '          FIN DE FICHIER PREMATUREE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
-        WRITE(LU,*) '          WEIRS DATA FILE'
-        WRITE(LU,*) '          UNEXPECTED END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'LECSNG2 : READ ERROR ON THE'
+      WRITE(LU,*) '          WEIRS DATA FILE'
+      WRITE(LU,*) '          UNEXPECTED END OF FILE'
 !
 2000  CONTINUE
 !
       NWEIRS = 0
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)
-        WRITE(LU,*)'LECSNG2 : ERREUR DE LECTURE'
-        WRITE(LU,*)'          AUCUNE SINGULARITE NE SERA'
-        WRITE(LU,*)'          PRISE EN COMPTE.'
-        WRITE(LU,*)
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)
-        WRITE(LU,*)'LECSNG2 : READ ERROR'
-        WRITE(LU,*)'          NO SINGULARITY WILL BE TAKEN'
-        WRITE(LU,*)'          INTO ACCOUNT'
-        WRITE(LU,*)
-      ENDIF
+      WRITE(LU,*)
+      WRITE(LU,*)'LECSNG2 : READ ERROR'
+      WRITE(LU,*)'          NO SINGULARITY WILL BE TAKEN'
+      WRITE(LU,*)'          INTO ACCOUNT'
+      WRITE(LU,*)
 !
 1000  CONTINUE
-!
-!      DO N=1, NWEIRS
-!        CALL OS('X=0     ',X=QP0%ADR(N)%P)
-!      ENDDO
-!      CALL ALLBLO(TWEIRA,'TWEIRA')
-!      CALL ALLBLO(TWEIRB,'TWEIRA')
-!      IF(NTRAC.GT.0) THEN
-!        CALL BIEF_ALLVEC_IN_BLOCK(TWEIRA,NTRAC,1,'TWEIRA',
-!     &                            NWEIRS,MAXNPS,0,MESH)
-!        CALL BIEF_ALLVEC_IN_BLOCK(TWEIRB,NTRAC,1,'TWEIRB',
-!     &                            NWEIRS,MAXNPS,0,MESH)
-!      ELSE
-!        CALL BIEF_ALLVEC_IN_BLOCK(TWEIRA,1    ,1,'TWEIRA',
-!     &                            NWEIRS,MAXNPS,0,MESH)
-!        CALL BIEF_ALLVEC_IN_BLOCK(TWEIRB,1    ,1,'TWEIRB',
-!     &                            NWEIRS,MAXNPS,0,MESH)
-!      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -1,6 +1,6 @@
-!                    ******************************
-                     SUBROUTINE TRANSFER_GROUP_INFO
-!                    ******************************
+!                   ******************************
+                    SUBROUTINE TRANSFER_GROUP_INFO
+!                   ******************************
 !
      &(FFORMAT,FID,FID2,TYPE_ELT,TYPE_BND_ELT,IKLE_BND,NELEBD,NDP,
      & TRANS_ELEM,TRANS_POINT,IERR)
@@ -39,7 +39,7 @@
       INTEGER,          INTENT(IN)  :: FID, FID2
       INTEGER,          INTENT(IN)  :: NELEBD
       INTEGER,          INTENT(IN)  :: NDP
-      INTEGER,          INTENT(IN)  :: IKLE_BND(NELEBD*NDP)
+      INTEGER,          INTENT(IN)  :: IKLE_BND(*)
       INTEGER,          INTENT(IN)  :: TYPE_ELT
       INTEGER,          INTENT(IN)  :: TYPE_BND_ELT
       LOGICAL,          INTENT(IN)  :: TRANS_ELEM
@@ -57,14 +57,10 @@
      &                                 TYPE_BND_ELT,IKLE_BND,NELEBD,NDP,
      &                                 TRANS_ELEM,TRANS_POINT,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)'TRANSFER_GROUP_INFO : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &         'TRANSFER_GROUP_INFO: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

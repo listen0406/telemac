@@ -1,11 +1,11 @@
-!                    *******************
-                     SUBROUTINE MT02AA_2
-!                    *******************
+!                   *******************
+                    SUBROUTINE MT02AA_2
+!                   *******************
 !
      &( A11 , A12 , A13 ,
      &        A22 , A23 ,
      &              A33 ,
-     &  XMUL,SU,SV,U,V,
+     &  XMUL,SU,SV,
      &  XEL,YEL,SURFAC,NELEM,NELMAX)
 !
 !***********************************************************************
@@ -52,8 +52,6 @@
 !| SU             |-->| BIEF_OBJ STRUCTURE OF U
 !| SURFAC         |-->| AREA OF TRIANGLES
 !| SV             |-->| BIEF_OBJ STRUCTURE OF V
-!| U              |-->| FUNCTION U USED IN THE FORMULA
-!| V              |-->| FUNCTION V USED IN THE FORMULA
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !| XMUL           |-->| MULTIPLICATION FACTOR
@@ -71,7 +69,6 @@
       DOUBLE PRECISION, INTENT(INOUT) ::        A22(*),A23(*)
       DOUBLE PRECISION, INTENT(INOUT) ::               A33(*)
       DOUBLE PRECISION, INTENT(IN) :: XMUL
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*)
 !     STRUCTURE OF U AND V
       TYPE(BIEF_OBJ)  , INTENT(IN) :: SU,SV
       DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,3),YEL(NELMAX,3)
@@ -152,9 +149,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,10)
-        IF (LNG.EQ.2) WRITE(LU,11)
-10      FORMAT(1X,'MT02AA_2 (BIEF) : TYPES NON PREVUS')
+        WRITE(LU,11)
 11      FORMAT(1X,'MT02AA_2 (BIEF) : TYPES NOT AVAILABLE')
         CALL PLANTE(1)
         STOP

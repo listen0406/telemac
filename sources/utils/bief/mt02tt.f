@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MT02TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT02TT
+!                   *****************
 !
-     &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,INCHYD,NPOIN2)
+     &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,IKLE,NELEM,NELMAX,NPOIN2)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   21/08/2010
@@ -96,8 +96,6 @@
 !
       DOUBLE PRECISION, INTENT(IN) :: X(*),Y(*),Z(*)
 !
-      LOGICAL, INTENT(IN) :: INCHYD
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     SPECIFIC DECLARATIONS
@@ -112,11 +110,7 @@
       DOUBLE PRECISION AUX,AUXX,AUXXX
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,AUX5,AUX6,AUX7,AUX8,AUX9
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: CHOUIA
-!      DATA CHOUIA/1.D-4/
       DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-4
-!##< JR @ RWTH
 !
 !***********************************************************************
 !
@@ -133,9 +127,7 @@
 !       P0 VERTICAL VISCOSITY ON THE VERTICAL (SEE II4,5,6)
 !       NPOU0=0
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,4000) SH%DIMDISC
-        IF (LNG.EQ.2) WRITE(LU,4001) SH%DIMDISC
-4000    FORMAT(1X,'MT02TT (BIEF) : DIMDISC DE H NON PREVU : ',I6)
+        WRITE(LU,4001) SH%DIMDISC
 4001    FORMAT(1X,'MT02TT (BIEF): DIMDISC OF H NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -530,48 +522,13 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM,SG%ELM,SH%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM,SG%ELM,SH%ELM
-1000    FORMAT(1X,'MT02TT (BIEF) : MAUVAIS TYPE DE F,G OU H : ',
-     &  I6,1X,I6,1X,I6)
+        WRITE(LU,1001) SF%ELM,SG%ELM,SH%ELM
 1001    FORMAT(1X,'MT02TT (BIEF) : WRONG TYPE OF F,G OR H: ',
      &  I6,1X,I6,1X,I6)
         CALL PLANTE(1)
         STOP
 !
       ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!  TREATMENT OF HYDROSTATIC INCONSISTENCIES
-!
-!     IF(INCHYD) THEN
-!
-!     DO IELEM=1,NELEM
-!
-!        I1=IKLE(IELEM,1)
-!        I2=IKLE(IELEM,2)
-!        I3=IKLE(IELEM,3)
-!        I4=IKLE(IELEM,4)
-!
-!        IF(MAX(Z(I1),Z(I2),Z(I3)).GT.MIN(Z(I4),Z(I5),Z(I6))) THEN
-!
-!          T(IELEM,1)  =0.D0
-!          T(IELEM,2)  =0.D0
-!          T(IELEM,3)  =0.D0
-!          T(IELEM,4)  =0.D0
-!          XM(IELEM, 1)=0.D0
-!          XM(IELEM, 2)=0.D0
-!          XM(IELEM, 3)=0.D0
-!          XM(IELEM, 4)=0.D0
-!          XM(IELEM, 5)=0.D0
-!          XM(IELEM, 6)=0.D0
-!
-!        ENDIF
-!
-!      ENDDO ! IELEM
-!
-!     ENDIF
 !
 !-----------------------------------------------------------------------
 !

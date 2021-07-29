@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -24,7 +24,7 @@ SUBROUTINE CALCS_THERMIC( RNU , S , &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : MODELE DE THERMIQUE EN RIVIERE
@@ -197,3 +197,204 @@ SUBROUTINE CALCS_THERMIC( RNU , S , &
    RETURN
 
 END SUBROUTINE CALCS_THERMIC
+
+subroutine GET_TAB_VAR_CALCS_THERMIC(i, tabNomVar, tabDescriptionVar)
+   integer , intent(inout)                                  :: i                 ! indiceTableaux
+   character(len= 40), dimension(*)                :: tabNomVar         ! Tableau des noms de variable du modele ou de l'etat
+   character(len=110), dimension(*)                :: tabDescriptionVar ! Tableau des description de variable du modele ou de l'etat
+
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.RO"
+   tabDescriptionVar(i) ="Water Quality THERMIC: masse volumique de l'eau"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.CPE"
+   tabDescriptionVar(i) ="Water Quality THERMIC: chaleur specifique de l'eau"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.CPA"
+   tabDescriptionVar(i) ="Water Quality THERMIC: chaleur specifique de l'air"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.COEF_A"
+   tabDescriptionVar(i) ="Water Quality THERMIC: coef.A de la formule d'aeration A+UB"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.COEF_B"
+   tabDescriptionVar(i) ="Water Quality THERMIC: coef.B de la formule d'aeration A+UB"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.COEF_K"
+   tabDescriptionVar(i) ="Water Quality THERMIC: coef. repr. de la couverture nuageuse"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.EMA"
+   tabDescriptionVar(i) ="Water Quality THERMIC: coef. de calage du rayonnt atmosph."
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.THERMIC.EME"
+   tabDescriptionVar(i) ="Water Quality THERMIC: coef. de calage du rayonnt du plan d'eau"
+   i=i+1
+
+end subroutine GET_TAB_VAR_CALCS_THERMIC
+
+function GET_TYPE_VAR_CALCS_THERMIC(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+   implicit none
+
+   integer                          :: GET_TYPE_VAR_CALCS_THERMIC ! different de 0 si erreur
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   character(LEN=10), intent(out)   :: TypeVar                  ! "INT" ou "DOUBLE" ou "BOOL" ou "STRING" ou "TABINT" ou "TABDOUBLE" ou "TABBOOL"
+   character(LEN=10), intent(out)   :: Categorie                ! "MODEL" ou "STATE"
+   logical          , intent(out)   :: Modifiable               ! Si vrai alors on peut utiliser une fonction SET_XXXX_TRACER sur la variable
+   integer          , intent(out)   :: dimVar                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TYPE_VAR_CALCS_THERMIC = 0
+   TypeVar               = ""
+   Categorie             = "MODEL"
+   Modifiable            = .TRUE.
+   dimVar                = 0
+   MessageErreur         = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.RO') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPE') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPA') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_A') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_B') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_K') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EMA') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EME') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else
+      GET_TYPE_VAR_CALCS_THERMIC = 1
+      TypeVar = "?"
+      Categorie             = "MODEL"
+      Modifiable            = .false.
+      dimVar                = -1
+      MessageErreur         = "GET_TYPE_VAR_CALCS_THERMIC - Unknown variable name"
+   end if
+
+end function GET_TYPE_VAR_CALCS_THERMIC
+
+function GET_TAILLE_VAR_CALCS_THERMIC(ParQual_Eau, NomVar, taille1, MessageErreur)
+
+   use M_PRECISION 
+
+   implicit none
+
+   integer                          :: GET_TAILLE_VAR_CALCS_THERMIC ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in):: ParQual_Eau
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   integer          , intent(out)   :: taille1                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TAILLE_VAR_CALCS_THERMIC = 0
+   taille1                 = 0
+   MessageErreur           = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.RO') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPE') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPA') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_A') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_B') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_K') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EMA') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EME') then
+      taille1 = 0
+   else
+      GET_TAILLE_VAR_CALCS_THERMIC = 1
+      taille1                 = 0
+      MessageErreur           = "GET_TAILLE_VAR_CALCS_THERMIC - Unknown variable name"
+   end if
+
+end function GET_TAILLE_VAR_CALCS_THERMIC
+
+function GET_DOUBLE_CALCS_THERMIC(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: GET_DOUBLE_CALCS_THERMIC    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_DOUBLE_CALCS_THERMIC = 0
+   valeur                = -9999999.9999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.RO') then
+      valeur = ParQual_Eau(1)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPE') then
+      valeur = ParQual_Eau(2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPA') then
+      valeur = ParQual_Eau(3)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_A') then
+      valeur = ParQual_Eau(4)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_B') then
+      valeur = ParQual_Eau(5)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_K') then
+      valeur = ParQual_Eau(6)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EMA') then
+      valeur = ParQual_Eau(7)
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EME') then
+      valeur = ParQual_Eau(8)
+   else
+      GET_DOUBLE_CALCS_THERMIC = 1
+      valeur                = -9999999.9999
+      MessageErreur         = "GET_DOUBLE_CALCS_THERMIC - Unknown variable name"
+   end if
+end function GET_DOUBLE_CALCS_THERMIC
+
+function SET_DOUBLE_CALCS_THERMIC(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+   
+   implicit none
+   integer                            :: SET_DOUBLE_CALCS_THERMIC    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_DOUBLE_CALCS_THERMIC = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.RO') then
+      ParQual_Eau(1) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPE') then
+      ParQual_Eau(2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.CPA') then
+      ParQual_Eau(3) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_A') then
+      ParQual_Eau(4) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_B') then
+      ParQual_Eau(5) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.COEF_K') then
+      ParQual_Eau(6) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EMA') then
+      ParQual_Eau(7) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.THERMIC.EME') then
+      ParQual_Eau(8) = valeur
+   else
+      SET_DOUBLE_CALCS_THERMIC = 1
+      MessageErreur         = "SET_DOUBLE_CALCS_THERMIC - Unknown variable name"
+   end if
+end function SET_DOUBLE_CALCS_THERMIC

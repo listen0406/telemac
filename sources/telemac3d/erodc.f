@@ -1,10 +1,10 @@
-!                    ****************
-                     SUBROUTINE ERODC
-!                    ****************
+!                   ****************
+                    SUBROUTINE ERODC
+!                   ****************
 !
-     &( CONC  , EPAI   , FLUER  , TOB    , DENSI  ,
-     &  MPART , DT     , NPOIN2 , NCOUCH ,TOCE, HN, HMIN,
-     &  MIXTE, EPAICO)
+     &( S3D_CONC, S3D_EPAI, S3D_FLUER, TOB    ,
+     &  S3D_MPART, DT     , NPOIN2 , S3D_NCOUCH,S3D_TOCE, HN, HMIN,
+     &  S3D_MIXTE, S3D_EPAICO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -59,26 +59,25 @@
 !history  J.M. HERVOUET (EDF-LNHE)
 !+        30/05/2016
 !+        V7P2
-!+   Formulas TOB/MAX(TOCE,1.D-10)-1.D0 secured, they could be negative
-!+   They are replaced by (TOB_TOCE)/MAX(TOCE,1.D_20)
+!+   Formulas TOB/MAX(S3D_TOCE,1.D-10)-1.D0 secured, they could be negative
+!+   They are replaced by (TOB_TOCE)/MAX(S3D_TOCE,1.D_20)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CONC           |-->| CONCENTRATION OF BED LAYER
-!| DENSI          |-->| FLUID DENSITY
 !| DT             |-->| TIME STEP
-!| EPAI           |<->| THICKNESS OF SOLID BED LAYER
-!|                |   | (EPAI=DZ/(1+IVIDE), DZ total bed thickness)
-!| EPAICO         |-->| THICKNESS OF COHESIVE SUB-LAYER
-!| FLUER          |<->| EROSION  FLUX
 !| HN             |-->| DEPTH AT TIME N
 !| HMIN           |-->| MINIMAL VALUE FOR DEPTH
-!| MIXTE          |-->| LOGICAL, MIXED SEDIMENTS OR NOT
-!| MPART          |-->| EMPIRICAL COEFFICIENT (PARTHENIADES)
-!| NCOUCH         |-->| NUMBER OF LAYERS WITHIN THE BED
-!|                |   | (GIBSON MODEL)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
+!| S3D_CONC       |-->| CONCENTRATION OF BED LAYER
+!| S3D_EPAI       |<->| THICKNESS OF SOLID BED LAYER
+!|                |   | (S3D_EPAI=DZ/(1+S3D_IVIDE), DZ total bed thickness)
+!| S3D_EPAICO     |-->| THICKNESS OF COHESIVE SUB-LAYER
+!| S3D_FLUER      |<->| EROSION  FLUX
+!| S3D_MIXTE      |-->| LOGICAL, MIXED SEDIMENTS OR NOT
+!| S3D_MPART      |-->| EMPIRICAL COEFFICIENT (PARTHENIADES)
+!| S3D_NCOUCH     |-->| NUMBER OF LAYERS WITHIN THE BED
+!|                |   | (S3D_GIBSONMODEL)
+!| S3D_TOCE       |-->| CRITICAL EROSION SHEAR STRESS
 !| TOB            |-->| BOTTOM FRICTION
-!| TOCE           |-->| CRITICAL EROSION SHEAR STRESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -88,15 +87,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN)    :: NPOIN2,NCOUCH
-      DOUBLE PRECISION, INTENT(IN)    :: CONC(NPOIN2,NCOUCH), HN(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TOCE(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(INOUT) :: EPAI(NPOIN2,NCOUCH)
-      DOUBLE PRECISION, INTENT(IN)    :: EPAICO(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2),DENSI(NPOIN2)
-      LOGICAL,          INTENT(IN)    :: MIXTE
-      DOUBLE PRECISION, INTENT(IN)    :: MPART,DT,HMIN
+      INTEGER,          INTENT(IN)    :: NPOIN2,S3D_NCOUCH
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_CONC(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: HN(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_TOCE(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_EPAI(NPOIN2,S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_EPAICO(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: S3D_FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: TOB(NPOIN2)
+      LOGICAL,          INTENT(IN)    :: S3D_MIXTE
+      DOUBLE PRECISION, INTENT(IN)    :: S3D_MPART,DT,HMIN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -106,48 +106,45 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(MIXTE) THEN
+      IF(S3D_MIXTE) THEN
 !
         DO IPOIN=1,NPOIN2
           IF(HN(IPOIN).LT.HMIN) THEN
             QERODE=0.D0
-          ELSEIF(TOB(IPOIN).GT.TOCE(IPOIN,1)) THEN
+          ELSEIF(TOB(IPOIN).GT.S3D_TOCE(IPOIN,1)) THEN
 !           EROSION OF TOP LAYER IF TOB > CRITICAL SHEAR STRESS
-            FLUER_LOC=MPART*(TOB(IPOIN)-TOCE(IPOIN,1))/
-     &                              MAX(TOCE(IPOIN,1),1.D-20)
+            FLUER_LOC=S3D_MPART*(TOB(IPOIN)-S3D_TOCE(IPOIN,1))/
+     &                              MAX(S3D_TOCE(IPOIN,1),1.D-20)
 !           LIMITING LARGE VALUES IN VIEW OF AVAILABLE SEDIMENT
-            QERODE=MIN(FLUER_LOC*DT,CONC(IPOIN,1)*EPAICO(IPOIN))
+            QERODE=MIN(FLUER_LOC*DT,S3D_CONC(IPOIN,1)*S3D_EPAICO(IPOIN))
           ELSE
             QERODE=0.D0
           ENDIF
-          FLUER(IPOIN)=QERODE/DT
+          S3D_FLUER(IPOIN)=QERODE/DT
         ENDDO
 !
       ELSE
 !
         DO IPOIN=1,NPOIN2
 !
-          FLUER(IPOIN) = 0.D0
+          S3D_FLUER(IPOIN) = 0.D0
           IF(HN(IPOIN).LT.HMIN) CYCLE
 !
 !         TEMPS: TIME COUNTER FOR EROSION
           TEMPS=DT
           QERODE=0.D0
 !
-          DO IC=1, NCOUCH
+          DO IC=1, S3D_NCOUCH
             IF(TEMPS.LE.1.D-12) EXIT
 !           EROSION OF TOP LAYER IF TOB > CRITICAL SHEAR STRESS
-            IF(TOB(IPOIN).GT.TOCE(IPOIN,IC)) THEN
-              FLUER_LOC=MPART*(TOB(IPOIN)-TOCE(IPOIN,IC))/
-     &                                MAX(TOCE(IPOIN,IC),1.D-20)
-!CV ..        LAYER THICKNESS AFTER EROSION ----
-!             EPAI(IC,IPOIN)=MAX(0.D0,EPAI(IC,IPOIN)-
-!     &                             (FLUER(IPOIN)*TEMPS/CONC(IC)))
-!CV :         done in fonvas
-              QS=MIN(FLUER_LOC*TEMPS,CONC(IPOIN,IC)*EPAI(IPOIN,IC))
+            IF(TOB(IPOIN).GT.S3D_TOCE(IPOIN,IC)) THEN
+              FLUER_LOC=S3D_MPART*(TOB(IPOIN)-S3D_TOCE(IPOIN,IC))/
+     &                                MAX(S3D_TOCE(IPOIN,IC),1.D-20)
+!             LAYER THICKNESS AFTER EROSION ----
+              QS=MIN(FLUER_LOC*TEMPS,S3D_CONC(IPOIN,IC)*
+     &               S3D_EPAI(IPOIN,IC))
               QERODE=QERODE+QS
-!             TEMPS= TEMPS-(QS/MAX(FLUER_LOC,1.D-10))
-!             PROPOSITION JMH
+!
               IF(QS.GT.1.D-20) THEN
                 TEMPS=TEMPS*(1.D0-QS/(FLUER_LOC*TEMPS))
               ELSE
@@ -158,7 +155,7 @@
 !
 !         END OF THE EROSION STEP
 !
-          FLUER(IPOIN)=QERODE/DT
+          S3D_FLUER(IPOIN)=QERODE/DT
 !
         ENDDO
 !

@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE INFLU
-!                    ****************
+!                   ****************
+                    SUBROUTINE INFLU
+!                   ****************
 !
      &( ICOL   , LIGNE  , DEFATT , TROUVE , LUIGN , MOTCLE , SIZE,
      &  MOTIGN , LONIGN , NMAXR  , NFICDA , GESTD )
@@ -79,11 +79,11 @@
       INTEGER       LONIGN(100)
       LOGICAL       LUIGN,GESTD
       CHARACTER(LEN=72)  MOTIGN(100),MOTCLE(4,*)
-      CHARACTER(LEN=144) DEFATT(*)
+      CHARACTER(LEN=PATH_LEN) DEFATT(*)
       CHARACTER(LEN=*) LIGNE
 !
       INTEGER       NEXT,PRECAR,LONGLU
-      CHARACTER(LEN=144) CARLU
+      CHARACTER(LEN=PATH_LEN) CARLU
 !
 !-----------------------------------------------------------------------
 !
@@ -95,7 +95,7 @@
       CHARACTER(LEN=1)   PTVIRG,QUOTE,GUILLT
       CHARACTER(LEN=53)  :: MESERR(2*NBCHP1)
       CHARACTER(LEN=10)  :: MOTCH1(NBCHP1)
-      CHARACTER(LEN=144) NULATT,ANALYS,FIELD,FIELD0
+      CHARACTER(LEN=PATH_LEN) NULATT,ANALYS,FIELD,FIELD0
 !
 !-----------------------------------------------------------------------
 !
@@ -114,30 +114,30 @@
 !      DATA NOCHMP /1,2,3,4,5,6,7,8,9,10,11,12/
 ! ERROR MESSAGES ASSOCIATED WITH THE FIELD NUMBERS
       PARAMETER ( MESERR = (/
-     &  'PAS D''ALLOCATION DE FICHIER D''ENTREE !!               ',
-     &  'NO ALLOCATION FOR INPUT FILE !!                       ',
-     &  'PAS D''ALLOCATION DE FICHIER DE SORTIE !!              ',
-     &  'NO ALLOCATION FOR OUTPUT FILE !!                      ',
-     &  'PAS D''ALLOCATION POUR LE FICHIER CAS !!               ',
-     &  'NO ALLOCATION FOR THE STEERING FILE !!                ',
-     &  'PAS D''ALLOCATION POUR LE DICTIONNAIRE !!              ',
-     &  'NO ALLOCATION FOR THE DICTIONARY !!                   ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE LIBRAIRIE !!                                   ',
-     &  'NO LIBRARY !!                                         ',
-     &  'PAS DE VALEUR POUR LE REPERTOIRE FORTRAN !!           ',
-     &  'NO VALUE FOR THE FORTRAN DIRECTORY !!                 ',
-     &  'PAS DE VALEUR POUR LE REPERTOIRE DE SORTIE !!         ',
-     &  'NO VALUE FOR THE OUTPUT DIRECTORY !!                  ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE COMMANDE CRAY !!                               ',
-     &  'NO INSTRUCTION FOR CRAY !!                            ',
-     &  'PAS DE COMMANDE PRE !!                                ',
-     &  'NO INSTRUCTION FOR PRE !!                             ',
-     &  'PAS DE COMMANDE POST !!                               ',
-     &  'NO INSTRUCTION FOR POST !!                            ' /) )
+     &  'PAS D''ALLOCATION DE FICHIER D''ENTREE !!              ',
+     &  'NO ALLOCATION FOR INPUT FILE !!                      ',
+     &  'PAS D''ALLOCATION DE FICHIER DE SORTIE !!             ',
+     &  'NO ALLOCATION FOR OUTPUT FILE !!                     ',
+     &  'PAS D''ALLOCATION POUR LE FICHIER CAS !!              ',
+     &  'NO ALLOCATION FOR THE STEERING FILE !!               ',
+     &  'PAS D''ALLOCATION POUR LE DICTIONNAIRE !!             ',
+     &  'NO ALLOCATION FOR THE DICTIONARY !!                  ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE LIBRAIRIE !!                                  ',
+     &  'NO LIBRARY !!                                        ',
+     &  'PAS DE VALEUR POUR LE REPERTOIRE FORTRAN !!          ',
+     &  'NO VALUE FOR THE FORTRAN DIRECTORY !!                ',
+     &  'PAS DE VALEUR POUR LE REPERTOIRE DE SORTIE !!        ',
+     &  'NO VALUE FOR THE OUTPUT DIRECTORY !!                 ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE COMMANDE CRAY !!                              ',
+     &  'NO INSTRUCTION FOR CRAY !!                           ',
+     &  'PAS DE COMMANDE PRE !!                               ',
+     &  'NO INSTRUCTION FOR PRE !!                            ',
+     &  'PAS DE COMMANDE POST !!                              ',
+     &  'NO INSTRUCTION FOR POST !!                           ' /) )
 !
 !***********************************************************************
 !                                    RCS AND SCCS MARKING
@@ -169,13 +169,8 @@
 !
       IF (DEFLU .LT. ITAI) THEN
         ERREUR = .TRUE.
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-          WRITE(LU,*)'PAS ASSEZ DE VALEURS DEFINIES POUR SUBMIT...'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-          WRITE(LU,*)'NOT ENOUGH DATAS DEFINED FOR SUBMIT...'
-        ENDIF
+        WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+        WRITE(LU,*)'NOT ENOUGH DATAS DEFINED FOR SUBMIT...'
         WRITE(LU,*)' '
         GO TO 1300
       ENDIF
@@ -201,15 +196,9 @@
           ENDIF
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE PREMIER CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO FIRST FIELD !!'
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO FIRST FIELD !!'
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -249,15 +238,9 @@
           ENDIF
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE DEUXIEME CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO SECOND FIELD !! '
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO SECOND FIELD !! '
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -266,7 +249,7 @@
         FIELD = FIELD0
         CALL MAJUS(FIELD)
 !
-!  NOTE JMH 13/11/2001 : SUPPRESSION OF AN OBSOLETE CONTROL
+!  SUPPRESSION OF AN OBSOLETE CONTROL
 !  THE 2ND SUBMIT FIELD CAN BE DIFFERENT FROM FOR...
 !  (CASE OF SUBIEF)
 !
@@ -274,28 +257,14 @@
           CHAMP(2) = 1
         ELSEIF (FIELD(1:3).EQ.'REQ') THEN
           CHAMP(2) = 2
-!       ELSEIF (FIELD(1:3).EQ.'FOR') THEN
         ELSE
           CHAMP(2) = 3
-!       ELSE
-!         ERREUR = .TRUE.
-!         IF (LNG.EQ.1) THEN
-!           WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-!           WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-!           WRITE(LU,*)'DEUXIEME CHAMP INCONNU : ',FIELD0(1:LCAR)
-!         ELSEIF (LNG.EQ.2) THEN
-!           WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-!           WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-!           WRITE(LU,*)'SECOND FIELD UNKNOWN : ',FIELD0(1:LCAR)
-!         ENDIF
-!         GO TO 1300
         ENDIF
 !
 ! ASSIGNS THE INITIAL VALUE TO TROUVE ACCORDING TO CHAMP(1)
         IF (ITAI.LE.1.AND.I.LE.MAX(ITAI,1)) THEN
           IF (CHAMP(2) .EQ. 1) TROUVE(NTYP,INDX)=3
           IF (CHAMP(2) .EQ. 3) TROUVE(NTYP,INDX)=6
-!         IF (CHAMP(1) .EQ. 3) TROUVE(NTYP,INDX)=10
           IF (CHAMP(1) .EQ. 4) TROUVE(NTYP,INDX)=9
         ENDIF
 !
@@ -307,15 +276,9 @@
 !
         ICOLA = JCOLA
         IF (JCOLA.GE.LONGLI) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'PAS DE TROISIEME CHAMP !!'
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-            WRITE(LU,*)'NO THIRD FIELD !! '
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
+          WRITE(LU,*)'NO THIRD FIELD !! '
           ERREUR = .TRUE.
           GO TO 1300
         ENDIF
@@ -327,19 +290,14 @@
         IF (ICOLA.GE.LONGLI) THEN
           LCAR = 0
         ELSEIF (ANALYS(ICOLA+1:ICOLA+1).EQ.';') THEN
-           LCAR = 0
+          LCAR = 0
         ELSE
-           JCOLA = PRECAR(ICOLA+1,ANALYS,';',';',';')
-           LCAR = LONGLU(ANALYS(ICOLA+1:JCOLA-1))
+          JCOLA = PRECAR(ICOLA+1,ANALYS,';',';',';')
+          LCAR = LONGLU(ANALYS(ICOLA+1:JCOLA-1))
         ENDIF
         IF (LCAR.LE.0) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*)'POUR LE MOT CLE : ',PARAM(1:LONGU)
-            WRITE(LU,*)'SUBMIT INCORRECT : ',ANALYS(1:LGA)
-          ELSEIF (LNG.EQ.2) THEN
-            WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
-            WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
-          ENDIF
+          WRITE(LU,*)'FOR THE KEY-WORD : ', PARAM(1:LONGU)
+          WRITE(LU,*)'INVALID SUBMIT : ',ANALYS(1:LGA)
           ERREUR = .TRUE.
 !
 ! WRITES THE CORRESPONDING ERROR MESSAGE

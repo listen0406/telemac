@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CHPCONV
-!                    *****************
+!                   *****************
+                    SUBROUTINE CHPCONV
+!                   *****************
 !
      &(UCONV,VCONV,U,V,UN,VN,TETAU)
 !
@@ -52,10 +52,10 @@
 !
 !     CREATES CONVECTION ARRAYS UCONV AND VCONV
 !
-      CALL OS( 'X=CY    ' , UCONV , UN , U , 1.D0-TETAU )
-      CALL OS( 'X=X+CY  ' , UCONV , U  , U ,      TETAU )
-      CALL OS( 'X=CY    ' , VCONV , VN , U , 1.D0-TETAU )
-      CALL OS( 'X=X+CY  ' , VCONV , V  , U ,      TETAU )
+      CALL OS('X=CY    ', X=UCONV, Y=UN , C=1.D0-TETAU )
+      CALL OS('X=X+CY  ', X=UCONV, Y=U  , C=     TETAU )
+      CALL OS('X=CY    ', X=VCONV, Y=VN , C=1.D0-TETAU )
+      CALL OS('X=X+CY  ', X=VCONV, Y=V  , C=     TETAU )
 !
 !-----------------------------------------------------------------------
 !

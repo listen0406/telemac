@@ -32,7 +32,8 @@ The computation case title is specified by the keyword \textit{TITLE}
 \[f_{k} =f_{0} \; r^{k-1} \quad (k=1,NF)\]
 where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL RATIO}   NF is the \textit{NUMBER OF FREQUENCIES}
 
- In order to take the contribution of high frequencies (higher than the maximum discretised frequency) into account in the computations, it is assumed that the decay of the spectrum follows a law that is of the type f-n. The keyword \textit{SPECTRUM TAIL FACTOR }corresponds to the value of n.
+We can choose how to treat the high frequencies. If we want to impose the frequencies higher than the frequency cut off to decay with a law of the type $f^{-n}$, then we set the \textit{OPTION FOR DIAGNOSTIC TAIL} to 1, and the \textit{SPECTRUM TAIL FACTOR }corresponds to the value of n. The frequency cut off is the max of 4 Pierson-Moskowitz frequency and 2.5 mean frequency. 
+The Pierson-Moskowitz frequency is defined as $\frac{g}{2\pi 28 u^*}$ where $ u^*$ is the friction wind velocity.  
 
 
 \subsection{ Release}
@@ -68,29 +69,30 @@ where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL 
 
  \tomawac can also take into account a current provided in a binary or formatted file. The keyword \textit{BINARY CURRENTS FILE }or\textit{ FORMATTED CURRENTS FILE} should then be given a value (the name of the file). Three different formats are available to read this data. The value corresponds to the keyword \textit{CURRENTS FILE FORMAT} (see \ref{se:currentfile}). When the currents file is taken from TELEMACTELEMAC-2D, then an additional keyword should be specified, namely the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE.} This locates the desired record.
 
- If the predefined formats cannot be used, the COUUTI.f subroutine can be included in the FORTRAN and modified accordingly, specifying the format 4 for the INDIC FORTRAN variable in the CAS file. The current data are read from the file and are interpolated onto the nodes of the computation mesh.
+ If the predefined formats cannot be used, the USER\_CURRENT.f subroutine can be included in the FORTRAN and modified accordingly, specifying the format 4 for the INDIC FORTRAN variable in the CAS file. The current data are read from the file and are interpolated onto the nodes of the computation mesh.
 
 
 \subsection{ Taking a wind into account}
 \label{se:wind}
- Consideration of a wind is specified by the logical keyword \textit{CONSIDERATION OF A WIND}. The wind may be either stationary or variable in time and is specified by means of the logical keyword \textit{STATIONARY WIND}.
+Consideration of a wind is specified by the logical keyword \textit{CONSIDERATION OF A WIND}. The wind may be either stationary or variable in time and is specified by means of the logical keyword \textit{STATIONARY WIND}.
 
- When the wind can be described analytically, the user subroutine ANAVEN.f can be used. The wind is fully specified when the keywords \textit{FORMATTED WINDS FILE} and \textit{BINARY WINDS FILE} do not have any value, whereas the keyword \textit{CONSIDERATION OF A WIND }is "TRUE".
+To Specify a constant wind in space, one can use keyword \textit{WIND VELOCITY ALONG X} and \textit{WIND VELOCITY ALONG Y}
+
+ When the wind can be described analytically, the user subroutine USER\_ANAVEN.f can be used. The wind is fully specified when the keywords \textit{FORMATTED WINDS FILE} and \textit{BINARY WINDS FILE} do not have any value, whereas the keyword \textit{CONSIDERATION OF A WIND }is "TRUE".
 
  \tomawac can also take into account a wind given in a binary or formatted file. In this case a value (the name of the file) should be assigned to the keyword \textit{FORMATTED WINDS FILE }or \textit{BINARY WINDS FILE}. The available formats for reading out these data correspond to the keyword \textit{WINDS FILE FORMAT} (see in section \ref{se:windfile} and \ref{se:desformat}).
 
- When these predefined formats cannot be used, the subroutine VENUTI.f can be included in the FORTRAN file and modified accordingly, specifying the format 4 for the INDIV FORTRAN variable. On completion of reading the winds file, the wind components are used as such if provided on the computational mesh, or interpolated over that mesh in provided on a different grid.
+ When these predefined formats cannot be used, the subroutine USER\_WIND.f can be included in the FORTRAN file and modified accordingly, specifying the format 4 for the INDIV FORTRAN variable. On completion of reading the winds file, the wind components are used as such if provided on the computational mesh, or interpolated over that mesh in provided on a different grid.
 
  NOTE: an interpolation between two different meshes of equivalent sizes is usually computationally very expensive. Although possible, it is highly inadvisable, particularly as regards to the wind, since this is a time-varying data item. In such cases a pre-interpolation over the computation mesh, e.g using STBTEL is recommended, followed by the reading of the wind data in format 3. Alternatively this pre-interpolation can be performed by means of the FASP subroutine from the utils library.
 
 
 \subsection{ Recovering a TELEMAC data item}
 \label{se:telemacdata}
- Recovering a 2D result data item from a TELEMAC-2D hydrodynamic computation might be of interest, e.g. the value of wind-driven surge at every point. To avoid an increase in the number of files the \textit{BINARY CURRENTS FILE} is used to specify this input file. The keyword \textit{CURRENTS FILE FORMAT} should then be set to 3. This option is further specified using the logical keyword \textit{RECOVERY OF TELEMAC DATA ITEM}. The data item is located within the file through the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE} and the \textit{RANK OF THE TELEMAC DATA ITEM TO BE RECOVERED} that corresponds to desired variable's sequence number in the record. is the needed data are read from the file and interpolated over the computation mesh.
+ Recovering a 2D result data item from a TELEMAC-2D hydrodynamic computation might be of interest, e.g. the value of wind-driven surge at every point. To avoid an increase in the number of files the \textit{BINARY CURRENTS FILE} is used to specify this input file. The keyword \textit{CURRENTS FILE FORMAT} should then be set to 3. This option is further specified using the logical keyword \textit{RECOVERY OF TELEMAC DATA ITEM}. The data item is located within the file through the \textit{TIME INCREMENT NUMBER IN TELEMAC FILE}.
 
  NOTE: a TELEMAC data item and the components of a current can both be read simultaneously provided that they occur in the same file at the same record.
 
- The recovered variable, which is interpolated over the mesh, can be utilised in the subroutine VARTEL.
 
 
 \subsection{ Taking the tide into account}
@@ -99,11 +101,11 @@ where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL 
 
  In order to take tide into account, a current and a tide water depth that is referenced in relation to the "INITIAL STILL WATER LEVEL" must be specified. These data can be initialized in various ways:
 
- Should the tide be easy to describe analytically, the ANAMAR.f subroutine, can be included in the FORTRAN file and modified accordingly. In the subroutine the terms UC and VC, ZM and DZHDT are NPOIN2-sized (number of points in the horizontal mesh) vectors and correspond to the current components along the X and Y axes, the tidal water level in relation to the "INITIAL STILL WATER LEVEL" and the water depth variation in time, respectively. An analytical expression must be assigned to all of these vectors.
+ Should the tide be easy to describe analytically, the USER\_ANAMAR.f subroutine, can be included in the FORTRAN file and modified accordingly. In the subroutine the terms UC and VC, ZM and DZHDT are NPOIN2-sized (number of points in the horizontal mesh) vectors and correspond to the current components along the X and Y axes, the tidal water level in relation to the "INITIAL STILL WATER LEVEL" and the water depth variation in time, respectively. An analytical expression must be assigned to all of these vectors.
 
- \tomawac can also take into account a current that is given in a binary or formatted file. A value (the name of the currents file) should be assigned to the keyword \textit{BINARY CURRENTS FILE} or\textit{ FORMATTED CURRENTS FILE}. Two different formats are available for reading these data. This format is specified using the keyword \textit{CURRENTS FILE FORMAT} (see \ref{se:currentfile}). When these predefined formats cannot be used, the user subroutine COUUTI.f can be included in the FORTRAN file and modified accordingly. In such cases the \textit{CURRENTS FILE FORMAT} (FORTRAN variable INDIC) must be set to 4 in the CAS file. Once the data of the currents file are read, the current components are interpolated over the computation mesh.
+ \tomawac can also take into account a current that is given in a binary or formatted file. A value (the name of the currents file) should be assigned to the keyword \textit{BINARY CURRENTS FILE} or\textit{ FORMATTED CURRENTS FILE}. Two different formats are available for reading these data. This format is specified using the keyword \textit{CURRENTS FILE FORMAT} (see \ref{se:currentfile}). When these predefined formats cannot be used, the user subroutine USER\_CURRENT.f can be included in the FORTRAN file and modified accordingly. In such cases the \textit{CURRENTS FILE FORMAT} (FORTRAN variable INDIC) must be set to 4 in the CAS file. Once the data of the currents file are read, the current components are interpolated over the computation mesh.
 
- The tidal water level can be also provided in a binary or formatted file. A value (the name of the water level file) should be assigned to the keyword \textit{BINARY TIDAL WATER LEVEL FILE} or\textit{ FORMATTED TIDAL WATER LEVEL FILE}. Two different predefined formats are available for reading this data. The format type is specified using the keyword \textit{TIDAL WATER LEVEL FILE FORMAT} (refer to \ref{se:tidalfile}). If the user chooses the Serafin format (i.e. TELEMAC-2D format), then the \textit{RANK OF THE WATER LEVEL DATA IN THE TELEMAC FILE} must also be specified. When the predefined formats cannot be used, the user subroutine MARUTI.f file can be included in the FORTRAN file and modified accordingly. In such cases the \textit{TIDAL WATER LEVEL FILE FORMAT} (the INDIM FORTRAN variable) must be set to 4 in the CAS file.
+ The tidal water level can be also provided in a binary or formatted file. A value (the name of the water level file) should be assigned to the keyword \textit{BINARY TIDAL WATER LEVEL FILE} or\textit{ FORMATTED TIDAL WATER LEVEL FILE}. Two different predefined formats are available for reading this data. The format type is specified using the keyword \textit{TIDAL WATER LEVEL FILE FORMAT} (refer to \ref{se:tidalfile}). If the user chooses the Serafin format (i.e. TELEMAC-2D format), then the \textit{RANK OF THE WATER LEVEL DATA IN THE TELEMAC FILE} must also be specified. When the predefined formats cannot be used, the user subroutine USER\_TIDE.f file can be included in the FORTRAN file and modified accordingly. In such cases the \textit{TIDAL WATER LEVEL FILE FORMAT} (the INDIM FORTRAN variable) must be set to 4 in the CAS file.
 
  Both currents and tidal water levels will be updated upon each \textit{TIDE REFRESHING PERIOD}. This keyword corresponds to an integer multiple of the propagation \textit{TIME STEP}, i.e. the currents and tidal levels cannot be specified at time steps less than the model TIME STEPS\textit{.}
 
@@ -130,7 +132,7 @@ where $f_{0} $ is the \textit{MINIMUM FREQUENCY }  r is the \textit{FREQUENTIAL 
 \item  the driving force along X and Y (\textit{FX}, \textit{FY}) must be set among the 2D output variables in the steering file
 \end{itemize}
 
- In case of direct coupling TELEMAC-\tomawac, TELEMAC is the main programme and calls the \tomawac subroutine WAC.f, which is the main subroutine of \tomawac and solves the equation of generation and propagation of the directional wave spectrum.
+ In case of direct coupling TELEMAC-\tomawac, TELEMAC is the main programme and calls the \tomawac subroutine WAC, which is the main subroutine of \tomawac and solves the equation of generation and propagation of the directional wave spectrum.
 
  The TELEMAC-\tomawac coupling is set via four keywords in the TELEMAC steering file:
 
@@ -236,7 +238,7 @@ Four keywords can be used to parameterize the representation of diffraction in \
 
  In \tomawac three wind generation models and a linear wave growth model are available (see section 4.2.3.2 for details).
 
- If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value (1, 2, \dots ) is chosen, the corresponding wind input formulation will be taken into account.
+ If the keyword \textit{WIND GENERATION} is set to 0, no wind input will be taken into account. If, on the other hand, a strictly positive value is chosen, the corresponding wind input formulation will be taken into account.
 
  \underline{ The Janssen formulation} is activated using the value 1 for the WIND GENERATION keyword. Janssen's formulation requires several additional data, specified by the following keywords:
  
@@ -289,7 +291,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  In \tomawac two whitecapping dissipation models are available (see section 4.2.3.2 for details).
 
- If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is selected, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{WHITE CAPPING DISSIPATIO} is set to 0, this source term will be ignored. If a strictly positive value is selected, the corresponding formulation will be taken into account.
 
  \underline{  The Komen's formulation} corresponds to the value 1 of the \textit{WHITE CAPPING DISSIPATION} keyword. This formulation requires two complementary data, specified by the following keywords:   
 
@@ -317,7 +319,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
 \paragraph{ Bottom friction dissipation}
 
- If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
+ If the integer keyword \textit{BOTTOM FRICTION DISSIPATION} is set to 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account. This source term is only taken account if the keyword \textit{INFINITE DEPTH} is set to "FALSE".
 
  The only formulation implemented is from Hasselmann (see section 4.2.3.4 for details) This formulation is specified by setting the \textit{BOTTOM FRICTION DISSIPATION} keyword to 1. This formulation requires the specification of the keyword:
 
@@ -330,7 +332,7 @@ As a general rule, the default values for these keywords shall not be modified.
 
  Three non-linear quadruplet interactions models are available in \tomawac (see in section 4.2.3.6). The non-linear quadruplet interactions are activated through the keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} in the steering file; the keyword can take four values.
 
- If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value (1, 2, ...) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} is set to 0, this source term will not be taken into account. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  \underline{  The DIA method} (formulation from \cite{Hasselmann1985_1}) corresponds to the value 1 for the \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} keyword. This formulation does not require any additional data to be specified by the user.
 
@@ -371,7 +373,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave breaking dissipation}
 
- If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value (1, 2, \dots ) is chosen, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} is taken as 0, this source term will be ignored. If a strictly positive value is chosen, the corresponding formulation will be taken into account.
 
  Four formulations have been implemented (see section 4.2.3.5 for details):
 
@@ -435,7 +437,7 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Triad interactions}
 
- If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value (1, 2, ...) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive value is specified, the corresponding formulation will be taken into account.
 
  Two formulations (see section 4.2.3.7) have been implemented.
 
@@ -464,9 +466,9 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
 \paragraph{ Wave blocking }
 
- If the integer keyword \textit{DISSIPATION BY STRONG CURRENT TRIAD INTERACTIONS} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
+ If the integer keyword \textit{DISSIPATION BY STRONG CURRENT} is set to 0, this source term will be ignored. If a strictly positive (1 or 2) is specified, the corresponding formulation will be taken into account.
 
- \textbf{\underbar{1: Upper limit for spectrum}} : Phillips's constant is fixed to 0.0081
+ \textbf{\underbar{1: Upper limit for spectrum}} : We locally use a Phillips's constant of 0.0081 to build a limit spectrum. This does not change the value of Phillip's constant in the entire code.  
 
  \textbf{\underbar{2: Westhuysen formulation :}}
 
@@ -483,8 +485,15 @@ dt${}_{i+1 }$= q dt${}_{i}$
 
  If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
 
+\paragraph{ Vegetation dissipation}
 
-\section{ Prescribing the initial conditions}
+ If logical keyword \textit{VEGETATION TAKEN INTO ACCOUNT} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QVEG. }In this subroutine the user will give the value $\tilde{C}_{D} $, the vegetation drag coefficient, \textit{b${}_{v}$} [m] the stem diameter of cylinder (plant), \textit{N${}_{v}$} [-] the number of plants per square meter and $\alpha $the ratio between vegetation height and water depth.
+
+\paragraph{Porous Media}
+
+If logical keyword \textit{POROUS MEDIA} is set to true, then vegetation is taken into account. As the parameters are case-specific, the parameters should be modified through the fortran user subroutine \textit{QPOROS}. In this subroutine the user will give the value of porosity rate, (\textit{TAU}), the damping mass coefficient (\textit{CA}),  the linearised friction coefficient (\textit{coeff}) and the thickness rate of the porous medium (\textit{alpha}).
+
+ \section{ Prescribing the initial conditions}
 \label{se:initcond}
  Initial conditions can be prescribed using the integer keyword \textit{TYPE OF INITIAL DIRECTIONAL SPECTRUM}.
 
@@ -510,13 +519,17 @@ must be specified.
 
  Three angular distribution functions may be chosen using the keyword \textit{INITIAL ANGULAR DISTRIBUTION FUNCTION}, which correspond to the following options:
 
- 1:  model in $\cos ^{2s} (\theta -\theta _{0} )$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
+ 1: model in $\cos ^{2s} (\theta -\theta _{0} )$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 2:  model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
+ 2: model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ Mitsuyasu \cite{Mitsuyasu1975}
+ 3: model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ Mitsuyasu \cite{Mitsuyasu1975}
 
- with $\theta_{0}$ being the main sea-state propagation direction and \textit{s} being the directional spread.
+ 4: same than 3 but with
+ $ s=\left\{ \barr{l} s_{max} \left(\frac{f}{f_p} \right)^5 : f\le f_p \\
+ s_{max} \left(\frac{f}{f_p} \right)^{-2.5} : f > f_p \earr\right. $ as proposed by Goda et al. \cite{Goda1975}. 
+ 
+ with $\theta_{0}$ being the main sea-state propagation direction and \textit{s} being the directional spread. According to \cite{Goda1975}, $s_{max}$ should be 10, 25 and 75 for wind waves, swell with short decay distance, and swell with long decay distance.
 
  The forementioned constants can be specified using the following of keywords:
 
@@ -646,7 +659,11 @@ word  &  & Spectrum & Constants  being used \\
 
  2:  model in $\exp \left(-0.5\left(\left(\theta -\theta _{0} \right)/s\right)^{2} \right)$~; $\theta \in \left[\theta _{0} -\pi /2\; ;\; \theta _{0} +\pi /2\right]$
 
- 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$ [Mitsuyasu et al., 1975]
+ 3:  model in $\cos ^{2s} \left(\left(\theta -\theta _{0} \right)/2\right)$ ; $\theta \in \left[\theta _{0} -\pi \; ;\; \theta _{0} +\pi \right]$  \cite{Mitsuyasu1975}
+
+ 4: same than 3 but with $ s=\left\{ \barr{l} s_{max} \left(\frac{f}{f_p} \right)^5 : f\le f_p \\
+ s_{max} \left(\frac{f}{f_p} \right)^{-2.5} : f > f_p \earr\right. $ as proposed by Goda et al. \cite{Goda1975}
+ 
 
  Since the boundary spectrum computation procedures are similar to those for the initial spectrum, refer to section \ref{se:initcond} for further details.
 
@@ -693,25 +710,24 @@ evolution of the boundary if the imposed values are too far appart.
 \section{ Some useful subroutines}
 
 
-\subsection{ Modification of bottom topography: CORFON subroutine}
+\subsection{ Modification of bottom topography: USER\_TOM\_CORFON subroutine}
 \label{se:corfon}
  The seabed levels can be modified in two different ways, as already stated in section \ref{se:bathydata}
 
- The seabed levels can be modifed at the beginning of the computation using the CORFON subroutine, which is called once at the beginning of the computation. This subroutine allows the value of the ZF variable to be modified at each mesh point. For this purpose, a number of variables such as, for instance, the point coordinates, the element area values, the connectivity table, etc., are provided.
+ The seabed levels can be modifed at the beginning of the computation using the USER\_TOM\_CORFON subroutine, which is called once at the beginning of the computation. This subroutine allows the value of the ZF variable to be modified at each mesh point. For this purpose, a number of variables such as, for instance, the point coordinates, the element area values, the connectivity table, etc., are provided.
 
- By default, the CORFON subroutine performs the same number of bottom smoothing iterations as LISFON, i.e. the same value as specified by the integer keyword \textit{BOTTOM SMOOTHINGS.}
+ By default, the USER\_TOM\_CORFON subroutine performs the same number of bottom smoothing iterations as LISFON, i.e. the same value as specified by the integer keyword \textit{BOTTOM SMOOTHINGS.}
 
- Note that the CORFON subroutine is not called in case the computation is initialized with the result of a former \tomawac run (``hot start'').
+ Note that the USER\_TOM\_CORFON subroutine is not called in case the computation is initialized with the result of a former \tomawac run (``hot start'').
 
- This subroutine is part of theTELEMAC-2D library and is listed in \ref{se:usefulsub}
+ This subroutine is listed in \ref{se:usefulsub}
 
 
-\subsection{ Modifying the co-ordinates: CORRXY subroutine }
+\subsection{ Modifying the co-ordinates: USER\_CORRXY subroutine }
 
  \tomawac allows the mesh point co-ordinates to be modified at the beginning of the computation, so that an up-scaling (switching from a small scale model to a full-size model), a rotation or a translation can be performed.
 
  Such changes are made using the CORRXY subroutine from the BIEF library, which is called in at the beginning of the computation. This subroutine is void by default and provides, in the form of a comment, an example of programming relevant to a change of scale and origin. It is part of the TELEMAC-2D library and is listed in \ref{se:usefulsub}
-
 
 \subsection{ Operations on vectors: OVOV subroutine }
 
@@ -726,4 +742,3 @@ evolution of the boundary if the imposed values are too far appart.
  Example:  CALL OVOV('X=X+Y ', X, Y, Z, C, NPOIN)  Y is added to X, the result will be stored in X.
 
  A full list of available operations are given in the Guide to programming in the Telemac system version 6.0.
-

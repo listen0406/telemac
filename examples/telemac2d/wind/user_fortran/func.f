@@ -24,19 +24,19 @@
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !----------------------------------------------------------------------
 !
-      DOUBLE PRECISION A1,A2,LCANAL,X,FVENT,HINI,GRAV
+      USE DECLARATIONS_TELEMAC2D, ONLY: GRAV
+!
+      DOUBLE PRECISION A1,A2,LCANAL,X,FVENT,HINI
 !
       COMMON/FORFUN/FVENT,LCANAL,HINI
 !
 !----------------------------------------------------------------------
 !
-      GRAV = 9.81D0
       A1 = 2.D0 * FVENT * LCANAL / GRAV
       A2 = 3.D0 * FVENT * HINI * LCANAL / GRAV
-      FUNC =  (A1+X*X)**1.5D0 - X**3 - A2
+      FUNC = SQRT((A1+X*X)**3) - X**3 - A2
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

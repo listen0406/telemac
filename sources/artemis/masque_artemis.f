@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE MASQUE_ARTEMIS
-!                    *************************
+!                   *************************
+                    SUBROUTINE MASQUE_ARTEMIS
+!                   *************************
 !
 !
 !***********************************************************************
@@ -55,11 +55,11 @@
 !
 !     INITIALISES (SETS TO 0) ALL MASKING VECTORS
 !
-      CALL OS( 'X=C     ' , MASK1 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , MASK2 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , MASK3 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , MASK4 , SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , MASK5 , SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=MASK1, C=0.D0)
+      CALL OS('X=C     ', X=MASK2, C=0.D0)
+      CALL OS('X=C     ', X=MASK3, C=0.D0)
+      CALL OS('X=C     ', X=MASK4, C=0.D0)
+      CALL OS('X=C     ', X=MASK5, C=0.D0)
 !
       DO IK=1,NPTFR
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC00PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC00PP
+!                   *****************
 !
      &(XMUL,Z,SURFAC,IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
      & W1,W2,W3,W4,W5,W6,FORMUL)
@@ -146,8 +146,7 @@
       ELSE
 !
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'FORMULE INCONNUE DANS VC00PP :',FORMUL
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN FORMULA IN VC00PP:',FORMUL
+        WRITE(LU,*) 'UNKNOWN FORMULA IN VC00PP:',FORMUL
         CALL PLANTE(1)
         STOP
 !

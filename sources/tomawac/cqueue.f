@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE CQUEUE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CQUEUE
+!                   *****************
 !
-     &( NF    , RAISF , TAILF , JFRE  , JBIS  , COEF1 )
+     &( JFRE  , JBIS  , COEF1 )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   14/06/2011
@@ -47,12 +47,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_CQUEUE => CQUEUE
+      USE DECLARATIONS_TOMAWAC, ONLY : NF , RAISF , TAILF
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """""""""""""""""""""
-      INTEGER, INTENT(IN)             :: NF    , JFRE
-      DOUBLE PRECISION, INTENT(IN)    :: RAISF , TAILF
+      INTEGER, INTENT(IN)             :: JFRE
       DOUBLE PRECISION, INTENT(INOUT) :: COEF1
       INTEGER, INTENT(INOUT)          :: JBIS
 !

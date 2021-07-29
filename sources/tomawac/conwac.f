@@ -1,10 +1,8 @@
-!                    *****************
-                     SUBROUTINE CONWAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONWAC
+!                   *****************
 !
-     &( CX    , CY    , CT    , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZX   , DZY   , FREQ  , COSTET, SINTET, NPOIN2, NPLAN , JF    ,
-     &  NF    , PROINF, SPHE  , PROMIN, TRA01 )
+     &( CX, CY, CT, XK, CG, NPOIN2, NDIRE , JF    , NF    )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   14/068/2011
@@ -39,34 +37,32 @@
 !history  J-M HERVOUET (EDF-LNHE)
 !+        27/11/2012
 !+        V6P3
-!+   Optimisation (loops on NPOIN2 and NPLAN swapped to get smaller
+!+   Optimisation (loops on NPOIN2 and NDIRE swapped to get smaller
 !+   strides, work array TRA01 differently used, etc.).
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
 !| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| COSTET         |-->| COSINE OF TETA ANGLE
 !| CY             |<--| ADVECTION FIELD ALONG X(OR PHI)
 !| CX             |<--| ADVECTION FIELD ALONG Y(OR LAMBDA)
 !| CT             |<--| ADVECTION FIELD ALONG TETA
-!| DEPTH          |-->| WATER DEPTH
 !| DZY            |-->| SEA BOTTOM SLOPE ALONG X
 !| DZX            |-->| SEA BOTTOM SLOPE ALONG Y
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| JF             |-->| INDEX OF THE FREQUENCX
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
-!| SINTET         |-->| SINE OF TETA ANGLE
 !| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
 !| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
 !| TRA01          |<->| WORK TABLE
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT, PROINF,
+     &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
+     & COSF  , TGF   , DZX   , DZY, TRA01
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONWAC => CONWAC
@@ -75,19 +71,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2,JF
-      DOUBLE PRECISION, INTENT(IN)    :: PROMIN
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DZY(NPOIN2),DZX(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: COSF(NPOIN2),TGF(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN),SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2)
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2,JF
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN)
-      LOGICAL, INTENT(IN)             :: PROINF,SPHE
+      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NDIRE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -108,7 +96,7 @@
 !       ... AND IN CARTESIAN COORDINATE SYSTEM
 !       ----------------------------------------------------------------
 !
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
             TR1=GSQP/FREQ(JF)*COSTET(JP)
             TR2=GSQP/FREQ(JF)*SINTET(JP)
             DO IP=1,NPOIN2
@@ -124,7 +112,7 @@
 !       ... AND IN SPHERICAL COORDINATE SYSTEM
 !       ----------------------------------------------------------------
 !
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
             TR1=GSQP/FREQ(JF)*COSTET(JP)
             TR2=GSQP/FREQ(JF)*SINTET(JP)
             DO IP=1,NPOIN2
@@ -159,7 +147,7 @@
 !       ... AND IN CARTESIAN COORDINATE SYSTEM
 !       ----------------------------------------------------------------
 !
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
             DO IP=1,NPOIN2
               IF(DEPTH(IP).GT.PROMIN) THEN
                 DDDN=-SINTET(JP)*DZY(IP)+COSTET(JP)*DZX(IP)
@@ -180,7 +168,7 @@
 !       ... AND IN SPHERICAL COORDINATE SYSTEM
 !       ----------------------------------------------------------------
 !
-          DO JP=1,NPLAN
+          DO JP=1,NDIRE
             DO IP=1,NPOIN2
               IF(DEPTH(IP).GT.PROMIN) THEN
                 SRCF=SR/COSF(IP)

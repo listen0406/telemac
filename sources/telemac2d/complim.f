@@ -1,10 +1,10 @@
-!                    ******************
-                     SUBROUTINE COMPLIM
-!                    ******************
+!                   ******************
+                    SUBROUTINE COMPLIM
+!                   ******************
 !
      &(LIUBOR,LIVBOR,LITBOR,UBOR,VBOR,TBOR,
-     & AUBOR,ATBOR,BTBOR,NBOR,NPTFR,NPOIN,TRAC,
-     & KENT,KENTU,KSORT,KADH,KLOG,IELMU,IELMV,IELMT,MESH,
+     & AUBOR,ATBOR,BTBOR,NPTFR,TRAC,
+     & KENT,KENTU,KSORT,KADH,KLOG,IELMU,IELMV,IELMT,
      & IKLBOR,NELEB,NELEBX)
 !
 !***********************************************************************
@@ -54,11 +54,8 @@
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY U
 !| LIVBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY V
 !| LITBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-!| MESH           |-->| MESH STRUCTURE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NELEB          |-->| NUMBER OF BOUNDARY SEGMENTS
 !| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY SEGMENTS
-!| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
 !| TRAC           |-->| LOGICAL SAYING IF THERE ARE TRACERS
@@ -73,18 +70,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,NPOIN,KENT,KSORT,KADH,KLOG,KENTU
+      INTEGER, INTENT(IN) :: NPTFR,KENT,KSORT,KADH,KLOG,KENTU
       INTEGER, INTENT(IN) :: IELMU,IELMV,IELMT,NELEB,NELEBX
       LOGICAL, INTENT(IN) :: TRAC
       INTEGER, INTENT(INOUT) :: LIUBOR(*),LIVBOR(*)
       INTEGER, INTENT(INOUT) :: LITBOR(*)
       INTEGER, INTENT(IN)    :: IKLBOR(NELEBX,2)
-      INTEGER, INTENT(INOUT) :: NBOR(2*NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(2*NPTFR,2),VBOR(2*NPTFR,2)
       DOUBLE PRECISION, INTENT(INOUT) :: AUBOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: TBOR(*),ATBOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(*)
-      TYPE(BIEF_MESH),INTENT(INOUT)   :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -232,10 +227,7 @@
 !     WALL ADHERENCE MODIFIED FOR H
 !
       IF(AUBOR(K).GT.0.D0) THEN
-        IF(LNG.EQ.1) WRITE(LU,48) AUBOR(K),K
-        IF(LNG.EQ.2) WRITE(LU,49) AUBOR(K),K
-48      FORMAT(1X,'COMPLIM : AUBOR DOIT ETRE NEGATIF OU NUL',/,1X,
-     &            '         IL VAUT ',F10.3,' AU POINT DE BORD ',1I6)
+        WRITE(LU,49) AUBOR(K),K
 49      FORMAT(1X,'COMPLIM : AUBOR MUST BE NEGATIVE',/,1X,
      &            '         IT IS ',F10.3,' AT BOUNDARY POINT ',1I6)
         CALL PLANTE(1)

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ISITOK
-!                    *****************
+!                   *****************
+                    SUBROUTINE ISITOK
+!                   *****************
 !
      &(H,NPH,U,NPU,V,NPV,NTRAC,T,NPT,X,Y,BORNES,ARRET)
 !
@@ -71,21 +71,11 @@
       DO I = 1 , NPH
         IF(H(I).LT.BORNES(1)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'INFERIEURE','H',I,X(I),Y(I),'H',H(I),BORNES(1)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'LOWER','H',I,X(I),Y(I),'H',H(I),BORNES(1)
-          ENDIF
+          WRITE(LU,101) 'LOWER','H',I,X(I),Y(I),'H',H(I),BORNES(1)
         ENDIF
         IF(H(I).GT.BORNES(2)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'SUPERIEURE','H',I,X(I),Y(I),'H',H(I),BORNES(2)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'UPPER','H',I,X(I),Y(I),'H',H(I),BORNES(2)
-          ENDIF
+          WRITE(LU,101) 'UPPER','H',I,X(I),Y(I),'H',H(I),BORNES(2)
         ENDIF
       ENDDO ! I
 !
@@ -96,21 +86,11 @@
       DO I = 1 , NPU
         IF(U(I).LT.BORNES(3)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'INFERIEURE','U',I,X(I),Y(I),'U',U(I),BORNES(3)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'LOWER','U',I,X(I),Y(I),'U',U(I),BORNES(3)
-          ENDIF
+          WRITE(LU,101) 'LOWER','U',I,X(I),Y(I),'U',U(I),BORNES(3)
         ENDIF
         IF(U(I).GT.BORNES(4)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'SUPERIEURE','U',I,X(I),Y(I),'U',U(I),BORNES(4)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'UPPER','U',I,X(I),Y(I),'U',U(I),BORNES(4)
-          ENDIF
+          WRITE(LU,101) 'UPPER','U',I,X(I),Y(I),'U',U(I),BORNES(4)
         ENDIF
       ENDDO ! I
 !
@@ -121,21 +101,11 @@
       DO I = 1 , NPV
         IF(V(I).LT.BORNES(5)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'INFERIEURE','V',I,X(I),Y(I),'V',V(I),BORNES(5)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'LOWER','V',I,X(I),Y(I),'V',V(I),BORNES(5)
-          ENDIF
+          WRITE(LU,101) 'LOWER','V',I,X(I),Y(I),'V',V(I),BORNES(5)
         ENDIF
         IF(V(I).GT.BORNES(6)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'SUPERIEURE','V',I,X(I),Y(I),'V',V(I),BORNES(6)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'UPPER','V',I,X(I),Y(I),'V',V(I),BORNES(6)
-          ENDIF
+          WRITE(LU,101) 'UPPER','V',I,X(I),Y(I),'V',V(I),BORNES(6)
         ENDIF
       ENDDO ! I
 !
@@ -150,25 +120,13 @@
       DO I = 1 , NPT
         IF(T%ADR(ITRAC)%P%R(I).LT.BORNES(7)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'INFERIEURE','T',I,X(I),Y(I),
-     &                   'T',T%ADR(ITRAC)%P%R(I),BORNES(7)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'LOWER','T',I,X(I),Y(I),
-     &                   'T',T%ADR(ITRAC)%P%R(I),BORNES(7)
-          ENDIF
+          WRITE(LU,101) 'LOWER','T',I,X(I),Y(I),
+     &                  'T',T%ADR(ITRAC)%P%R(I),BORNES(7)
         ENDIF
         IF(T%ADR(ITRAC)%P%R(I).GT.BORNES(8)) THEN
           ARRET = .TRUE.
-          IF(LNG.EQ.1) THEN
-           WRITE(LU,100) 'SUPERIEURE','T',I,X(I),Y(I),
-     &                   'T',T%ADR(ITRAC)%P%R(I),BORNES(8)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-           WRITE(LU,101) 'UPPER','T',I,X(I),Y(I),
-     &                   'T',T%ADR(ITRAC)%P%R(I),BORNES(8)
-          ENDIF
+          WRITE(LU,101) 'UPPER','T',I,X(I),Y(I),
+     &                  'T',T%ADR(ITRAC)%P%R(I),BORNES(8)
         ENDIF
       ENDDO
 !
@@ -178,9 +136,6 @@
 !
 !-----------------------------------------------------------------------
 !
-100   FORMAT(/,1X,'LIMITE ',A10,' SUR ',A1,' ATTEINTE AU POINT ',I6,/,
-     &         1X,'DE COORDONNEES ',G16.7,' ET ',G16.7,/,1X,
-     &         A1,' VAUT : ',G16.7,' ET LA LIMITE EST :',G16.7)
 101   FORMAT(/,1X,A5,' LIMIT ON ',A1,' REACHED AT POINT ',I6,/,1X,
      &         'WITH COORDINATES',G16.7,' AND ',G16.7,/,1X,
      &         'THE VALUE OF ',A1,' IS ',G16.7,' THE LIMIT IS: ',G16.7)

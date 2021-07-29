@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE DISMOY
-!                    *****************
+!                   *****************
+                    SUBROUTINE DISMOY
+!                   *****************
 !
      &(NPOIN,NELEM,X,Y,IKLE,K,LISHHO)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    CALCULATES THE NUMBER OF SMOOTHINGS ON THE WAVE
@@ -37,6 +37,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE           |---| CONNECTIVITY TABLE
 !| K              |-->| WAVE NUMBER
@@ -49,26 +54,24 @@
       USE INTERFACE_ARTEMIS, EX_DISMOY => DISMOY
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_ARTEMIS, ONLY : PI
       IMPLICIT NONE
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NPOIN,NELEM
+      INTEGER, INTENT(INOUT) :: LISHHO
+      INTEGER, INTENT(IN) :: IKLE(NELEM,*)
+      DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN),K(NPOIN)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 ! VARIABLES FOR THE COMPUTATION OF AVERAGE DISTANCES
 !
       INTEGER NG, ISOM, IELEM
-      DOUBLE PRECISION SOM, D1, D2, DMOY, PI, SOMD
-!
-!
-      INTEGER NPOIN,NELEM,LISHHO
-      INTEGER IKLE(NELEM,*)
-!
-      DOUBLE PRECISION X(NPOIN),Y(NPOIN),K(NPOIN)
+      DOUBLE PRECISION SOM, D1, D2, DMOY, SOMD
 !
 !-----------------------------------------------------------------------
-!
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PI = 3.1415926535897932384626433D0
-!< SEB @ HRW, JR @ RWTH
 !
 !     COMPUTES THE AVERAGE DISTANCE BETWEEN A NODE AND ITS NEIGHBOURS
 !     -----------------------------------------------------------

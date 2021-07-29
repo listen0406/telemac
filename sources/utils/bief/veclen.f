@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VECLEN
-!                    *****************
+!                   *****************
+                    SUBROUTINE VECLEN
+!                   *****************
 !
      & (LV,NDP,IKLE,NELEM,NELMAX,NPOIN,V)
 !
@@ -69,9 +69,7 @@
       ELSEIF(NDP.EQ.6) THEN
         CALL VECLE6(LV,IKLE,NELEM,NELMAX,NPOIN,V)
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,50) NDP
-        IF(LNG.EQ.2) WRITE(LU,60) NDP
-50      FORMAT(1X,'VECLEN : VALEUR DE NDP NON PREVUE : ',1I6)
+        WRITE(LU,60) NDP
 60      FORMAT(1X,'VECLEN : UNEXPECTED VALUE OF NDP: ',1I6)
         CALL PLANTE(1)
         STOP

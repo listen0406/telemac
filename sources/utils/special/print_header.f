@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE PRINT_HEADER
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE PRINT_HEADER
+!                   ***********************
 !
      &(CODE,CODE1)
 !
@@ -15,6 +15,14 @@
 !+        11/03/2016
 !+        V7P2
 !+        Creation of the file
+!
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        11/11/2016
+!+        V7P3
+!+        Coupling TELEMAC-2D with KHIONE (ice modelling component)
+!
+!reference  www.chris.com/ascii/
+!+  SOME OF THE DRAWINGS WERE INSPIRED BY DISPLAYS ON THE ABOVE WEBSITE.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF THE CODE FOR WHICH TO PRINT THE HEADER
@@ -31,14 +39,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LISTING DE ',trim(CODE),
-     &                         REPEAT('-',78)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LISTING OF ',trim(CODE),
-     &                         REPEAT('-',78)
-      ENDIF
+      WRITE(LU,*) 'LISTING OF ',TRIM(CODE), REPEAT('-',78)
 !
       IF(CODE(1:7).EQ."ARTEMIS") THEN
         WRITE(LU,1) VERSION
@@ -195,10 +196,42 @@
      &15X,"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,
      &15X,"         `'     `'     `'     `'           ",/,
      &15X,/////)
-      ELSE IF(CODE(1:6).EQ."STBTEL") THEN
+      ELSE IF(CODE(1:6).EQ."KHIONE") THEN
       WRITE(LU,13) VERSION
       WRITE(LU,14)
-13    FORMAT(/////,
+13     FORMAT(/////,
+     &16X,'   K  K  H  H  III   OOO   N   N  EEEE   ',/,
+     &16X,'   K K   H  H   I   O   O  NN  N  E      ',/,
+     &16X,'   KK    HHHH   I   O   O  N N N  EEE    ',/,
+     &16X,'   K K   H  H   I   O   O  N  NN  E      ',/,
+     &16X,'   K  K  H  H  III   OOO   N   N  EEEE   ',/,
+     &16X,'                                         ',/,
+     &16X,'       VERSION ',A,' FORTRAN 2003  ',/,
+     &16X,/////)
+14    FORMAT(/,
+     &9X," _ \        '        '           '    .-~~'\       :::::: ",/,
+     &9X," _\/_/   '     _ \     '    '        /      \_     |::::| ",/,
+     &9X,"/ /\_      '   _\/_/            '    ~X   .-~__)   l~~~~l ",/,
+     &9X,"  \     '     / /\_    '               \x/.-~__/~-. \  /  ",/,
+     &9X,"          '     \         '    '    _  `-/         \ ||   ",/,
+     &9X,"     .__    __,      '              ||  ( o  o      )||   ",/,
+     &9X,"     /_/ /\ \_\        '    '     =#:l  |   <       )||   ",/,
+     &9X,"   .__ \ \/ / __.                    \\  \  ._/    / (3   ",/,
+     &9X,"    \_\_\/\/_/_/         \ /    '     \\,/^-,___.-'r/||   ",/,
+     &9X," _/\___\_\/_/___/\_      ~V~          }^-\.(o).__.-//||   ",/,
+     &9X,"  \/ __/_/\_\__ \/        )          /     \X/    // ||\  ",/,
+     &9X,"    /_/ /\/\ \_\     >-~-<          /      |\ \   X  || \ ",/,
+     &9X,"   ' __/ /\ \__ ,,,,, \ /\,,,,,,,,  |      ||\ \     || | ",/,
+     &9X,"     \_\ \/ /_/                     |      \| |/     || | ",/,
+     &9X,"     '        `                     \                || | ",/,
+     &9X,"                                     \               ||/  ",/,
+     &9X,"                                .--.--\              ||--.",/,
+     &9X,"                                       `-._________,~`'   ",/,
+     &9X,/////)
+      ELSE IF(CODE(1:6).EQ."STBTEL") THEN
+      WRITE(LU,15) VERSION
+      WRITE(LU,16)
+15    FORMAT(/////,
      &14X,'   SSSSS  TTTTT  BBBB   TTTTT  EEEEE  L    ',/,
      &14X,'   S        T    B   B    T    E      L    ',/,
      &14X,'   SSSSS    T    BBBB     T    EEEE   L    ',/,
@@ -207,7 +240,7 @@
      &14X,'                                           ',/,
      &14X,'         VERSION ',A,' FORTRAN 2003        ',/,
      &14X,/////)
-14    FORMAT(/,
+16    FORMAT(/,
      &14X,'    *     *    *     /\__/\  *    ---    * ',/,
      &14X,'       *            /      \    /     \    ',/,
      &14X,'            *   *  |  -  -  |  |       |*  ',/,
@@ -223,9 +256,9 @@
      &14X,"          '''   '''   '''    '''           ",/,
      &14X,/////)
       ELSE IF(CODE(1:8).EQ."POSTEL3D") THEN
-      WRITE(LU,15) VERSION
-      WRITE(LU,16)
-15    FORMAT(/////,
+      WRITE(LU,17) VERSION
+      WRITE(LU,18)
+17    FORMAT(/////,
      &12X,'PPPP    OOO    SSSS  TTTTT  EEEEE  L         3333   DDDD ',/,
      &12X,'P   P  O   O  S        T    E      L             3  D   D',/,
      &12X,'PPPP   O   O   SSS     T    EEEE   L     ---  333   D   D',/,
@@ -234,7 +267,7 @@
      &16X,'                                       ',/,
      &16X,'          VERSION ',A,' FORTRAN 2003 ',/,
      &12X,/////)
-16    FORMAT(/,
+18    FORMAT(/,
      &15X,'                  __                 ',/,
      &15X,'                 /  \     ,    ,     ',/,
      &15X,'       _._     _ |oo| _  / \__/ \    ',/,

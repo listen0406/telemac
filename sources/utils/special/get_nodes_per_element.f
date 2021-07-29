@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE GET_NODES_PER_ELEMENT
-!                    ********************************
+!                   ********************************
+                    SUBROUTINE GET_NODES_PER_ELEMENT
+!                   ********************************
 !
      &(TYP_ELT, NDP)
 !
@@ -56,8 +56,7 @@
       CASE(TRIANGLE_3D_BND_ELT_TYPE)
         NDP = 3
       CASE DEFAULT
-        IF(LNG.EQ.1) WRITE(LU,*) 'UNKNWOWN ELEMENT TYPE ',TYP_ELT
-        IF(LNG.EQ.2)WRITE(LU,*) 'TYPE D ELEMENT INCONNU ',TYP_ELT
+        WRITE(LU,*) 'UNKNWOWN ELEMENT TYPE ',TYP_ELT
         CALL PLANTE(1)
       END SELECT
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VECLE3
-!                    *****************
+!                   *****************
+                    SUBROUTINE VECLE3
+!                   *****************
 !
      & (LV,IKLE,NELEM,NELMAX,NPOIN,V)
 !
@@ -63,7 +63,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM,IB
-      DOUBLE PRECISION Y(1),Z(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -73,7 +72,7 @@
 !
 !  INITIALISES V AT 0
 !
-      CALL OV( 'X=C     ' , V , Y , Z , 0.D0 , NPOIN )
+      CALL OV('X=C     ', X=V, C=0.D0, DIM1=NPOIN)
 !
 !  SCALAR MODE
 !

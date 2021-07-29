@@ -123,6 +123,57 @@ where the non-dimensional diameter $D_*=d[(\rho_s/\rho-1)g/\nu^2]^{1/3}$, with $
 \item Fortran subroutine {\ttfamily bedload\_vanrijn.f}.
 \end{itemize}
 
+\subsubsection{Wilcock and Crowe}
+\begin{itemize}
+\item \telkey{ BED-LOAD TRANSPORT FORMULA = 10}
+  
+The Wilcock and Crowe model~\cite{Wilcock2003}:
+\begin{itemize}  
+     \item[{\it i})] it is based on surface investigations and is particularly adapted for the prediction of transient conditions of bed armoring and scenarios of bed aggradation/degradation,
+     \item[{\it ii})] it considers the full size distribution of the bed surface (from finest sands to coarsest gravels),
+     \item[{\it iii})] it was calibrated using a total of 49 flume experiments with small-to-high water discharges and five different sediment mixtures and later modified and validated with 6239 values of solid discharge, and
+     \item[{\it iv})] the hiding function has been designed to resolve discrepancies observed from previous experiments \cite{Proffitt1983,Parker1990} including the hiding-exposure effect of sand content on gravel transport for weak to high values of sand content in the bulk.
+\end{itemize}
+
+\item Fortran subroutine {\ttfamily bedload\_wilcock\_crowe.f}.
+\end{itemize}
+
+For each $i^{th}$ size fraction, the magnitude of the fractional transport rate without gravitational effects $q_{b0,i}=|\vec{q_{b0,i}}|$ [m$^2$/s] is estimated using the bedload capacity formula of Wilcock and Crowe (WC-2003) \cite{Wilcock2003}:
+\begin{equation}
+{W_i}^*=f(\tau_b/\tau_{r,i})=\frac{\Delta_s gq_{b0,i}}{F_{a,i}u_*^3}~~,
+\label{eq:Wilcock_similarity}
+\end{equation}
+where ${W_i}^*$ [-] corresponds to the dimensionless transport rate for the $i^{th}$ size fraction of sediment, $\Delta_s=\frac{\rho_s}{\rho}-1$ [-] is the relative submerged sediment density, with $\rho$ [kg/m$^3$] the water density and $\rho_s$ the sediment density [kg/m$^3$], $\tau_b$ [Pa] is the bed shear stress, $\tau_{r,i}$ [Pa] the reference shear stress of the $i^{th}$ size fraction and $u_*=\sqrt{\tau_b/\rho}$ [m/s] the shear velocity (also called friction velocity).
+The transport function of WC-2003 is defined as follows:
+\begin{equation}
+{W_i}^*=
+\left\lbrace
+\begin{array}{cr}
+0.002{\Phi_i}^{7.5} & \textnormal{for~} {\Phi_i}<1.35 \\
+14{\Big(1-\frac{0.894}{{\Phi_i}^{0.5}} \Big)}^{4.5}& \textnormal{for~} {\Phi_i}\geq 1.35 \\
+\end{array}
+\right.~,
+\label{eq:Wilcock_Transport}
+\end{equation}
+where the ratio ${\Phi_i}=\tau_b/\tau_{r,i}$ is incorrectly referred to as $\Phi$ in the literature \cite{Wilcock2003,Recking2015}.
+
+The hiding-exposure function is defined so that the sediment transport rates are lowered for finer fractions ({i.e.} increase of $\tau_{r,i}$) and increased for coarser material ({i.e.} decrease of $\tau_{r,i}$), and is accounted in the model as follows:
+\begin{equation}
+\frac{\tau_{r,i}}{\tau_{r,m}}={\Bigg(\frac{d_i}{d_{s,m}}\Bigg)}^{b_i} \textnormal{~~~with~~~} b_i=\frac{0.67}{1+\exp{\Big( 1.5-\frac{d_i}{d_{s,m}}\Big)}}\textnormal{~~,}
+\end{equation}
+where $d_i$ [m] corresponds to the sediment diameter of the $i^{th}$ size fraction, $d_{s,m}$ [m] is the mean sediment diameter of surface, $\tau_{r,m}$ [Pa] is the reference shear stress of the mean sediment diameter of surface and $b_i$ is the power-coefficient of the hiding-exposure function which is incorrectly referred to as $b$ in the literature.
+$\tau_{r,m}$ is computed as a function of the dimensionless median reference shear stress of bed surface ${\tau^*}_{r,m}$ such that ${\tau^*}_{r,m}=\frac{\tau_{r,m}}{\Delta_s\rho gd_{s,m}}$ where ${\tau^*}_{r,m}=0.021+0.015\exp[-20F_s]$. 
+
+By using independent sediment transport measurements, several authors \cite[e.g.][]{Recking2015,An2017} have showed that the performance of the formula of WC-2003 could be improved by modifying one or several parameters.
+For instance, \cite{Recking2015} modified the intercepting value of $\Phi_i$ and the power exponent of the equation to compute ${W_i}^*$, enhancing the performance of the formula.
+The authors showed that reducing the power exponent increased the transport rate for a given bed shear stress and compensated for under-prediction within the range considered.
+Alternatively, \cite{An2017} proposed to use a dimensionless calibration parameter to modify the value of the median reference shear stress $\tau_{r,m}$.
+      \begin{figure}[h!]	% Wilcock_Application
+	      \centering \includegraphics[width=6.5cm,trim = 0mm 60mm 220mm 0mm,clip=true]{./graphics/Wilcock_Application.pdf}
+	      \caption[Scheme of application of the graded sediment transport model of WC-2003. Parameters in blue boxes are input parameters, those in white boxes are intermediary variables computed to estimate the transport rate of size fraction $i$ in the black box.]{\centering Scheme of application of the graded sediment transport model of WC-2003. Parameters in blue boxes are input parameters, those in white boxes are intermediary variables computed to estimate the transport rate of size fraction $i$ in the black box.}
+	      \label{fig:Wilcock_Application}
+      \end{figure}
+
 \noindent
 An exhaustive revision of some common bedload transport formulas and associated information presented in chronological order of development can be found in Table D-2 of~\cite{GarciaBook2006}.
 
@@ -168,13 +219,13 @@ Above, the terms $\partial z_b/\partial x$ and $\partial z_b/\partial y$ represe
 \begin{itemize}
 \item Koch and Flokstra~\cite{KochFlokstra80}:
 \begin{equation*}
-f(\theta) = \frac{4}{6\theta}
+f(\theta) = \frac{3}{2\theta}
 \end{equation*}
 \item Talmon \textit{et al.}~\cite{Talmon95}:
 \begin{equation*}
-f(\theta) = \frac{1}{\beta_2}\sqrt{\theta}
+f(\theta) = \beta_2\sqrt{\theta}
 \end{equation*}
-where $\beta_2$ is an empirical coefficient. The default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+where $\beta_2$ is an empirical coefficient. In \sisyphe{} the default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 \end{itemize}
 
 %-------------------------------------------------------------------------------
@@ -187,7 +238,7 @@ due to the effect of the secondary flows:
 \end{equation}
 with $h$ the water depth, $(u,v)$ the components of the depth-averaged velocity field, $r_s$ the local radius of curvature and $A$ the spiral flow coefficient. Above, the term highlighted in red accounts for the effect of the spiral motion on the sediment flux. The angles $\delta^*$ and $\Delta\delta$ indicate respectively the direction of the bed shear stress (which coincides with the direction of the depth-averaged velocity) and the direction due to the effect of secondary currents.
 
-In sisyphe{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+In \sisyphe{} $A=7^*$ (Engelund's value). Nevertheless, an optimal value of $A=12$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
 
 %-------------------------------------------------------------------------------
 \subsection{Correction of the magnitude of the sediment transport}
@@ -460,6 +511,6 @@ QSBL="bed load transport rate (m2/s)";
 \end{lstlisting}
 
 \begin{WarningBlock}{Note:}
-The sediment discharge is the mass of sedimentary material, both particulate and dissolved, that passes across a given flow-transverse cross section of a given flow in unit time.  
+The sediment discharge is the mass of sedimentary material, both particulate and dissolved, that passes across a given flow-transverse cross section of a given flow in unit time. The flag {\ttfamily M} accounts for the total solid discharge (bed load and suspended load), while {\ttfamily QSBL} accounts for the bed load solid discharge.
 \end{WarningBlock}
 

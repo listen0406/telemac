@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE GSEBE
-!                    ****************
+!                   ****************
+                    SUBROUTINE GSEBE
+!                   ****************
 !
      &(B,A,MESH)
 !
@@ -54,8 +54,6 @@
 !
       INTEGER SA,SB,I
 !
-      DOUBLE PRECISION C
-!
 !-----------------------------------------------------------------------
 !
       IF(A%TYPE.EQ.3) THEN
@@ -63,9 +61,7 @@
       ELSEIF(A%TYPE.EQ.4) THEN
         SA = A%N
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,300) A%TYPE
-        IF (LNG.EQ.2) WRITE(LU,400) A%TYPE
-300     FORMAT(1X,'GSEBE (BIEF) :',1I6,' TYPE DE A NON PREVU.')
+        WRITE(LU,400) A%TYPE
 400     FORMAT(1X,'GSEBE (BIEF) :',1I6,' UNEXPECTED TYPE FOR A.')
         CALL PLANTE(1)
         STOP
@@ -76,9 +72,7 @@
       ELSEIF(B%TYPE.EQ.4) THEN
         SB = B%N
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,301) B%TYPE
-        IF (LNG.EQ.2) WRITE(LU,401) B%TYPE
-301     FORMAT(1X,'GSEBE (BIEF) :',1I6,' TYPE DE B NON PREVU.')
+        WRITE(LU,401) B%TYPE
 401     FORMAT(1X,'GSEBE (BIEF) :',1I6,' UNEXPECTED TYPE FOR B.')
         CALL PLANTE(1)
         STOP
@@ -90,7 +84,7 @@
 !
 !         B%D IS HERE A STRUCTURE OF VECTOR
 !         USED AS DUMMY DIAGONAL
-          CALL OM( 'M=N     ' , B , A , B%D , C , MESH )
+          CALL OM('M=N     ', M=B, N=A, MESH=MESH)
           B%TYPDIA='I'
 !
       ELSEIF(SA.GT.0.AND.SB.GT.0) THEN
@@ -98,9 +92,8 @@
 !       TAKES THE DIAGONALS OF BLOCK A
 !
         DO I=1,SB
-          CALL OM( 'M=N     ' ,  B%ADR(I)%P ,
-     &              A%ADR(1+(SB+1)*(I-1))%P , B%ADR(I)%P%D ,
-     &              C , MESH )
+          CALL OM('M=N     ', M=B%ADR(I)%P, N=A%ADR(1+(SB+1)*(I-1))%P,
+     &            MESH=MESH)
           B%ADR(I)%P%TYPDIA='I'
         ENDDO ! I
 !
@@ -108,14 +101,12 @@
 !
 !       TAKES THE 1ST DIAGONAL OF BLOCK A
 !
-        CALL OM( 'M=N     ' ,B,A%ADR(1)%P,B%D,C,MESH)
+        CALL OM('M=N     ', M=B, N=A%ADR(1)%P, MESH=MESH)
         B%TYPDIA='I'
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,302)
-        IF (LNG.EQ.2) WRITE(LU,402)
-302     FORMAT(1X,'GSEBE (BIEF) : CAS NON PREVU')
+        WRITE(LU,402)
 402     FORMAT(1X,'GSEBE (BIEF) : UNEXPECTED CASE')
         CALL PLANTE(1)
         STOP

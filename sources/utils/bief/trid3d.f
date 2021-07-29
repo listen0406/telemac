@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE TRID3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE TRID3D
+!                   *****************
 !
      &(XAUX,X,B,NPOIN,NPOIN2)
 !
@@ -80,8 +80,7 @@
       DO I=1,NPOIN2
         XAUX(I,4)=XAUX(I,2)
         IF(ABS(XAUX(I,4)).LT.EPS) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'TRID3D : SYSTEME NON DEFINI'
-          IF(LNG.EQ.2) WRITE(LU,*) 'TRID3D: SYSTEM ILL-DEFINED'
+          WRITE(LU,*) 'TRID3D: SYSTEM ILL-DEFINED'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -94,14 +93,8 @@
         XAUX(I3D,5)=XAUX(I3D-NPOIN2,3)/XAUX(I,4)
         XAUX(I,4)=XAUX(I3D,2)-XAUX(I3D,1)*XAUX(I3D,5)
         IF(ABS(XAUX(I,4)).LT.EPS) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TRID3D : SYSTEME NON DEFINI'
-            WRITE(LU,*) '         PRECONDITIONNEMENT 17 IMPOSSIBLE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TRID3D: SYSTEM ILL-DEFINED'
-            WRITE(LU,*) '        PRECONDITIONING 17 IMPOSSIBLE'
-          ENDIF
+          WRITE(LU,*) 'TRID3D: SYSTEM ILL-DEFINED'
+          WRITE(LU,*) '        PRECONDITIONING 17 IMPOSSIBLE'
           CALL PLANTE(1)
           STOP
         ENDIF

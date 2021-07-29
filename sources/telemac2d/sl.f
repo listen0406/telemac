@@ -1,6 +1,6 @@
-!                    ****************************
-                     DOUBLE PRECISION FUNCTION SL
-!                    ****************************
+!                   ****************************
+                    DOUBLE PRECISION FUNCTION SL
+!                   ****************************
 !
      &( I , N )
 !
@@ -83,17 +83,14 @@
 !
       IF(.NOT.OKSL(I).OR.T2D_FILES(T2DIMP)%NAME(1:1).EQ.' ') THEN
 !
-!     PROGRAMMABLE PART
 !     SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
 !
         IF(NCOTE.GE.I) THEN
           SL = COTE(I)
+          ! USER UDPATE OF VALUE
+          CALL USER_SL(I, N, SL)
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,100) I
-100       FORMAT(1X,/,1X,'SL : COTES IMPOSEES EN NOMBRE INSUFFISANT'
-     &             ,/,1X,'     DANS LE FICHIER DES PARAMETRES'
-     &             ,/,1X,'     IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,101) I
+          WRITE(LU,101) I
 101       FORMAT(1X,/,1X,'SL: MORE PRESCRIBED ELEVATIONS ARE REQUIRED'
      &             ,/,1X,'     IN THE PARAMETER FILE'
      &             ,/,1X,'     AT LEAST ',1I6,' MUST BE GIVEN')

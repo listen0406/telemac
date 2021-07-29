@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE GET_BND_CONNECTIVITY
-!                    ***********************
+!                   **********************
+                    SUBROUTINE GET_BND_CONNECTIVITY
+!                   **********************
 !
      &(FFORMAT,FID,TYP_BND_ELEM,NELEBD,NDP,IKLE_BND,IERR)
 !
@@ -27,6 +27,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -48,17 +49,14 @@
         CASE ('MED    ')
           CALL GET_BND_CONNECTIVITY_MED(FID, TYP_BND_ELEM,NELEBD,NDP,
      &                          IKLE_BND,IERR)
+        CASE ('CGNS   ')
+          CALL GET_BND_CONNECTIVITY_CGNS(FID, TYP_BND_ELEM,NELEBD,NDP,
+     &                          IKLE_BND,IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_CONNECTIVITY : MAUVAIS FORMAT : ',
-     &                   FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_CONNECTIVITY: BAD FILE FORMAT: ',
-     &                   FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     & 'GET_BND_CONNECTIVITY: BAD FILE FORMAT: ', FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

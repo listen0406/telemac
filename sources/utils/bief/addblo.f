@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE ADDBLO
-!                    *****************
+!                   *****************
+                    SUBROUTINE ADDBLO
+!                   *****************
 !
      &( BLOC , OBJ )
 !
@@ -48,16 +48,9 @@
 !
       BLOC%N = BLOC%N + 1
       IF(BLOC%N.GT.BLOC%MAXBLOCK) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ADDBLO : ',OBJ%NAME,' TROP PETIT'
-          WRITE(LU,*) '         AUGMENTER MAXBLOCK DANS ALLBLO'
-          WRITE(LU,*) '         (ACTUELLEMENT : ',BLOC%MAXBLOCK,')'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ADDBLO : ',OBJ%NAME,' TOO SMALL'
-          WRITE(LU,*) '         INCREASE MAXBLOCK IN ALLBLO'
-          WRITE(LU,*) '         (CURRENTLY : ',BLOC%MAXBLOCK,')'
-        ENDIF
+        WRITE(LU,*) 'ADDBLO : ',OBJ%NAME,' TOO SMALL'
+        WRITE(LU,*) '         INCREASE MAXBLOCK IN ALLBLO'
+        WRITE(LU,*) '         (CURRENTLY : ',BLOC%MAXBLOCK,')'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -65,15 +58,6 @@
 !     ASSIGNS THE TARGET OBJ TO THE POINTER OF RANK BLOC%N
 !
       BLOC%ADR(BLOC%N)%P => OBJ
-!
-!-----------------------------------------------------------------------
-!
-!     IF(LNG.EQ.1) THEN
-!       WRITE(LU,*) 'ADDBLO : ',OBJ%NAME,' AJOUTE A ',BLOC%NAME
-!     ENDIF
-!     IF(LNG.EQ.2) THEN
-!       WRITE(LU,*) 'ADDBLO : ',OBJ%NAME,'  ADDED TO ',BLOC%NAME
-!     ENDIF
 !
 !-----------------------------------------------------------------------
 !

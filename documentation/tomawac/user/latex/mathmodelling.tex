@@ -4,7 +4,8 @@
 \section{ Scope of sea state modelling}
  The directional spectrum of wave action density, as defined in paragraph \ref{se:seastate}, is considered as a function of five variables:
 \[N(\vec{x},\vec{k},t)=N(x,y,k_{x} ,k_{y} ,t)\]
-using, as discretization variables:
+using,
+as discretization variables:
 
  \begin{enumerate}
 \item the position vector $\vec{x} = (x, y)$ for spatial location in a Cartesian coordinate system
@@ -162,7 +163,7 @@ with the following transfer rates, as computed from the linear wave theory:
 \eequ
 
 
- Besides, using the dispersion relation \ref{eq:reldispersion}, is can be demonstrated that:
+ Besides, using the dispersion relation \ref{eq:reldispersion}, it can be demonstrated that:
 \begin{equation} \label{GrindEQ__4_14_}
 \frac{\partial \sigma }{\partial d} =\frac{\sigma k}{\sinh (2kd)}
 \end{equation}
@@ -189,7 +190,7 @@ The spatial transfer rates $\dot{x}$ and $\dot{y}$ (equations \ref{eq:equ4_12}) 
 \begin{equation} \label{eq:GrindEQ__4_15_}
 \left|{\rm K} \right|^{2} =k^{2} (1+\delta )
 \end{equation}
-where \textit{d} is a diffraction parameter defined as
+where $\delta$ is a diffraction parameter defined as
 
 when referring to the \textbf{Mild-Slope Equation} \cite{Berkhoff1972}
 \bequ
@@ -261,15 +262,15 @@ with the following transfer rates:
  As previously, the spatial transfer rates $\dot{\lambda }$ and $\dot{\phi }$ (equations \ref{eq:equ4_25}) model the wave propagation in space and the shoaling. In that coordinate system, the directional transfer rate $\dot{\theta }$ has an additional term (the first term) compared to the case in Cartesian coordinates. That term results from the propagation in spherical coordinates, in such a way that waves are located with respect to the North change during the propagation over a large circle arc at the Earth's surface \cite{Wamdi1988} \cite{Komen1994}. Both second and third terms $\dot{\theta }$ model the refraction caused respectively by bathymetry and currents. The relative frequency transfer rate $\dot{f}_{r} $  models the changes of relative frequency resulting from variations of the sea level or of the current in both space and time. It is noteworthy that this last term is zero in the case of zero current and of no variation of the sea level in time: the advection equation is then reduced to a three-dimensional equation.
 
 
-\subsection{ \tomawac source and sink terms}
+\section{ \tomawac source and sink terms}
 \label{se:sourceterm}
 
-\subsubsection{ Generals}
+\subsection{ Generals}
 
  The source and sink terms that compose $\tilde{Q}$ and $\hat{Q}$ in the right-hand members of evolution equations \eqref{GrindEQ__4_11_} and \eqref{GrindEQ__4_24_} of directional spectrum of wave action gather the contributions from the physical processes listed in paragraph 3.3. for the application domain of \tomawac:
 \bequ
 \label{eq:semimp}
- Q = Q_{in} + Q_{ds} + Q_{nl} + Q_{bf} + Q_{br} + Q_{tr} + Q_{ds,cur} + Q_{veg}
+ Q = Q_{in} + Q_{ds} + Q_{nl} + Q_{bf} + Q_{br} + Q_{tr} + Q_{ds,cur} + Q_{veg} + Q_{porous}
 \eequ
  wherein 
 \begin{itemize}
@@ -281,27 +282,30 @@ with the following transfer rates:
 \item $Q_{tr}$: non-linear triad interactions
 \item $Q_{ds,cur}$: enhanced breaking dissipation of waves on a current
 \item $Q_{veg}$: dissipation due to vegetation.
+\item $Q_{porous}$: dissipation due to porous media.
 \end{itemize}
 
 These source and sink terms are numerically modelled and parameterized as detailed in the next paragraphs. For most of these processes, several models or formulations are proposed and available in \tomawac.
 
 
-\subsubsection{ Wind input (term Qin)}
+\subsection{ Wind input (term Qin)}
+\label{WIND_INPUT}
 
  Three wind generation models are available in \tomawac. The model to be activated is selected through the keyword \textit{WIND GENERATION} in the steering file, which can take four values, namely:
 
 \begin{itemize}
 \item  0 no wind input \textit{(default value)}
-\item  1 Janssen's model \cite{Janssen1989} \cite{Janssen1991} (WAM cycle 4) (see in paragraph 4.2.3.2.1).
-\item  2 Snyder \textit{et al. }model \cite{Snyder1981} (see in paragraph 4.2.3.2.2).
-\item  3 Yan's model \cite{Yan1987} (see in paragraph 4.2.3.2.3)
+\item  1 Janssen's model \cite{Janssen1989} \cite{Janssen1991} (WAM cycle 4)% (see in paragraph \ref{parag4.3.2.1}).
+\item  2 Snyder \textit{et al. }model \cite{Snyder1981} %(see in paragraph \ref{parag4.3.2.2}).
+\item  3 Yan's model \cite{Yan1987}% (see in paragraph \ref{parag4.3.2.3})
 \end{itemize}
 
- Beside those exponential growth-type wind generation models, a linear growth model is also available in \tomawac, which has been proposed by Cavaleri \& Malanotte-Rizzoli [Cavaleri and Malanotte-Rizzoli,~1981] (see paragraph 4.2.3.2.4). The model can be activated through the keyword \textit{LINEAR WAVE GROWTH}, and can be used together with one of the three above mentioned models. Its main feature is that it permits to start a wave simulation from a nil wave spectrum (whereas the three above mentioned models need some initial energy level for the wave spectrum to grow under wind action).
+Beside those exponential growth-type wind generation models, a linear growth model is also available in \tomawac, which has been proposed by Cavaleri \& Malanotte-Rizzoli [Cavaleri and Malanotte-Rizzoli,~1981] (see last paragraph in this section % \ref{parag4.3.2.4}.
+The model can be activated through the keyword \textit{LINEAR WAVE GROWTH}, and can be used together with one of the three above mentioned models. Its main feature is that it permits to start a wave simulation from a nil wave spectrum (whereas the three above mentioned models need some initial energy level for the wave spectrum to grow under wind action).
 
 
-  \paragraph{Option 1 for wind input: Janssen's model}
-
+  \subsubsection{Option 1 for wind input: Janssen's model}
+\label{parag4.3.2.1}
  With that option, the model implemented for the wind input term is based upon the Janssen's works \cite{Janssen1989} \cite{Janssen1991}; Janssen proposed a quasi-linear theory for modelling the ocean/atmosphere interactions. The linear growth term is ignored and only an exponential energy growth is taken into account, following Miles' results \cite{Miles1957}.
 
  A quasi-linear source term is obtained as a function of the directional variance spectrum:
@@ -310,7 +314,7 @@ Q_{in} =\sigma .\varepsilon .\beta .\left(\left[\frac{u_{*} }{C} +z_{\alpha } \r
 \end{equation}
 with the following notations:
 
-$ \epsilon = \rho_{air}/\rho_{water }$is the ratio of air and water specific gravities ($ \epsilon = 1.25 10-3$).
+$ \epsilon = \rho_{air}/\rho_{water }$is the ratio of air and water specific gravities ($ \epsilon = 1.25\hspace{0.1cm}10^{-3}$).
 
  $C = \sigma/k$ is the wave phase velocity
 
@@ -365,7 +369,7 @@ z_{0} =\frac{\tilde{z}_{0} }{\sqrt{1-\tau _{w} /\tau _{s} } } \mbox{  avec  }\ti
 
 The initial value of friction velocity u* being used in the iterative algorithm is obtained considering a constant drag coefficient:
 
-$u_{*}^{} =\sqrt{C_{D} } U_{10} $ where: $C_D = 1.2875 10-3$ by default.
+$u_{*}^{} =\sqrt{C_{D} } U_{10} $ where: $C_D = 1.2875\hspace{.1cm} 10^{-3}$ by default.
 
  The wave stress tw itself is computed from the variance spectrum F (via the source term Qin) using the following relation:
 \begin{equation} \label{GrindEQ__4_32_}
@@ -381,13 +385,14 @@ In fact, that source term has eight parameters, namely:
 \item  water specific gravity ${\rho}_{water}$ (corresponding to the keyword \textit{WATER DENSITY} in the steering file). Its default value is taken as $1,000 kg/m^{3}$.
 \item  constant $\alpha$ (corresponding to the keyword \textit{CHARNOCK CONSTANT} in the steering file). Its default value is taken as 0.01, in accordance with the Janssen's proposal and the standard value adopted in the model WAM-Cycle 4.
 \item  constant $\kappa$ (corresponding to the keyword \textit{VON KARMAN CONSTANT} in the steering file). Its default value is taken as 0.41, i.e. the typical value.
-\item  initial drag coefficient $C_D$ (corresponding to the keyword \textit{WIND DRAG COEFFICIENT} in the steering file). This drag coefficient is provided for initializing the iterative computation of friction velocity u*. Its default value is taken as 1.2875 10-3.
+\item  initial drag coefficient $C_D$ (corresponding to the keyword \textit{WIND DRAG COEFFICIENT} in the steering file). This drag coefficient is provided for initializing the iterative computation of friction velocity u*. Its default value is taken as $1.2875\hspace{.1cm} 10^{-3}$.
 \item  offset constant $z_\alpha$ (corresponding to the keyword \textit{SHIFT GROWING CURVE DUE TO WIND} in the steering file). Its default value is taken as 0.011, in accordance with the value adopted in the model WAM-Cycle 4.
 \item  elevation at which the wind is recorded (corresponding to the keyword \textit{WIND MEASUREMENTS LEVEL} in the steering file). Its default value is taken as 10 m: its corresponds to the typical value and to the value being adopted in the above explanations.
 \end{itemize}
 
 
-{\bf  Option 2 for wind input: Snyder et al. model}
+\subsubsection{Option 2 for wind input: Snyder et al. model}
+\label{parag4.3.2.2}
 
  In that option, the model implemented for the wind input term is based upon the works conducted by Snyder \textit{et al.} \cite{Snyder1981}, as amended by Komen \textit{et al.} \cite{Komen1984} to take into account the friction velocity u* instead of the wind velocity at 5 m. It corresponds to the formulation being used in the cycle 3 release of WAM model. The formulation is simpler than the Janssen's theory which Option 1 is based upon (see in preceding paragraph):
 
@@ -400,8 +405,8 @@ Q_{in} =\beta F \mbox{    where:  }\beta =\max \left[0\; ;\; 0.25\frac{\rho _{ai
  The shear velocity value u* used is obtained considering a drag coefficient linearly depending on the wind velocity:
 \bequ
 \barr{lll}
-u_{*}^{} =\sqrt{C_{D} } U_{10} \mbox{ where }: & C_D = 6.5 10-5  + 8 10-4 U_{10}& \mbox{ if }U_{10} > 7.5 m/s.\\[6pt]
-                                               & C_D = 1.2875 10-3              & \mbox{ if }U_{10} < 7.5 m/s.
+u_{*}^{} =\sqrt{C_{D} } U_{10} \mbox{ where }: & C_D = 6.5\hspace{0.1cm} 10^{-5}  + 8\hspace{0.1cm} 10^{-4} U_{10}& \mbox{ if }U_{10} > 7.5 m/s.\\[6pt]
+                                            & C_D = 1.2875\hspace{0.1cm}10^{-3}                               & \mbox{ if }U_{10} < 7.5 m/s.
 \earr
 \eequ
 That source term only uses two parameters, namely:
@@ -412,9 +417,10 @@ That source term only uses two parameters, namely:
 \end{itemize}
 
 
-{\bf  Option 3 for wind input: Yan's model}
+\subsubsection{Option 3 for wind input: Yan's model}
+\label{parag4.3.2.3}
 
- The Yan's model \cite{Yan1987} consists of a combination of u${}_{*}$/C and (u${}_{*}$/C)${}^{2}$ terms. It is valid over a wide range of frequencies and wind speeds:
+The Yan's model \cite{Yan1987} consists of a combination of u${}_{*}$/C and (u${}_{*}$/C)${}^{2}$ terms. It is valid over a wide range of frequencies and wind speeds:
 \bequ
 \label{eq:GrindEQ__4_34_}
 \barr{l}
@@ -428,14 +434,14 @@ That source term only uses two parameters, namely:
  This source term makes use of four parameters. The default values of those parameters correspond to the coefficients proposed by Westhuysen \cite{Westhuys2007}.
 
 \begin{itemize}
-\item  The coefficient D, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT D}, has a default value of $4.0 10^{-2}$;
-\item  The coefficient E, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT E}, has a default value of $5.52 10^{-3}$;
-\item  The coefficient F, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT F}, has a default value of $5.2 10^{-5}$;
-\item  The coefficient H, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT H}, has a default value of $-3.02 10^{-4}$.
+\item  The coefficient D, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT D}, has a default value of $4.0\hspace{0.1cm} 10^{-2}$;
+\item  The coefficient E, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT E}, has a default value of $5.52\hspace{0.1cm} 10^{-3}$;
+\item  The coefficient F, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT F}, has a default value of $5.2\hspace{0.1cm} 10^{-5}$;
+\item  The coefficient H, corresponding to the keyword \textit{YAN GENERATION COEFFICIENT H}, has a default value of $-3.02\hspace{0.1cm} 10^{-4}$.
 \end{itemize}
 
-
-{\bf  Linear wave growth: Cavaleri and Malanotte-Rizzoli model}
+\subsubsection{Linear wave growth: Cavaleri and Malanotte-Rizzoli model}
+\label{parag4.3.2.4}
 
  The linear growth mechanism described by Phillips \cite{Phillips1957}, \cite{Phillips1958} is useful to initialise the wave growth. If this term is neglected, it is necessary to set a non-zero sea-state as initial condition in order to enable the wave energy spectrum to grow.
 
@@ -449,19 +455,20 @@ f_{PM} =\frac{1}{2\pi } \frac{g}{28.u_{*} }
 \end{equation}
 To select this model, the keyword \textit{LINEAR WAVE GROWTH} must be set to 1 in the steering file. This model does not require any input parameter.
 
-\subsubsection{ Whitecapping-induced dissipations (term Qds)}
-
+\subsection{ Whitecapping-induced dissipations (term Qds)}
+\label{WHITECAPPING}
  Two models are available in \tomawac. The whitecapping or the free surface slope-induced breaking is activated through the keyword \textit{WHITE CAPPING DISSIPATION} in the steering file; the keyword can take three values, namely:
 
 \begin{itemize}
 \item  0 no whitecapping-induced dissipation \textit{(default value)}
-\item  1 Komen \textit{et al.} \cite{Komen1984} and Janssen's \cite{Janssen1991} dissipation model.
-\item  2 Westhuysen \textit{et al.} dissipation model \cite{Westhuys2007}
+\item  1 Komen \textit{et al.} \cite{Komen1984} and Janssen's \cite{Janssen1991} dissipation model%see \ref{parag4.3.3.1}.
+\item  2 Westhuysen \textit{et al.} dissipation model \cite{Westhuys2007}. %see \ref{parag4.3.3.2}
 \end{itemize}
 
  For a more detailed description of the issues related to the whitecapping dissipation modelling and of the recent advances in this field, reference can be made to \cite{Wise2007}.
 
-{\bf  Option 1 for whitecapping: Komen and Janssen dissipation model}
+\subsubsection{  Option 1 for whitecapping: Komen and Janssen dissipation model}
+\label{parag4.3.3.1}
 
 In deep water, that term is written as follows in \tomawac:
 \begin{equation} \label{GrindEQ__4_37_}
@@ -495,8 +502,8 @@ That source term has two parameters:
 \item  weighting parameter d (corresponding to the keyword \textit{WHITE CAPPING WEIGHTING COEFFICIENT} in the steering file). Its default value is taken as the 0.5 average value.
 \end{itemize}
 
-{\bf  Option 2 for whitecapping: Westhuysen dissipation model}
-
+\subsubsection{Option 2 for whitecapping: Westhuysen dissipation model}
+\label{parag4.3.3.2}
  The Westhuysen dissipation model \cite{Westhuys2007} is based on a saturation-based model formulation, which defines the ${Q}_{ds}$ term as depending on the saturation threshold ${B}_{r}$.
 
  The expression proposed by Westhuysen is:
@@ -521,15 +528,15 @@ with $f_{br} =\frac{1}{2} +\frac{1}{2} \tanh \left\{10\left[\left(\frac{B(k)}{B_
  This source term makes use of 4 parameters. Their default values correspond to the coefficients proposed by Westhuysen  \cite{Westhuys2008}.
 
 \begin{itemize}
-\item  The coefficient ${C}_{dis,break}$, corresponding to the keyword \textit{WESTHUYSEN  DISSIPATION COEFFICIENT}, has a default value of 5.0 10${}^{-5}$,
-\item  The coefficient ${B}_{r}$, corresponding to the keyword \textit{SATURATION THRESHOLD FOR THE DISSIPATION}, has a default value of 1.75 10${}^{-3}$,
+\item  The coefficient ${C}_{dis,break}$, corresponding to the keyword \textit{WESTHUYSEN  DISSIPATION COEFFICIENT}, has a default value of 5.0\; 10${}^{-5}$,
+\item  The coefficient ${B}_{r}$, corresponding to the keyword \textit{SATURATION THRESHOLD FOR THE DISSIPATION}, has a default value of 1.75\; 10${}^{-3}$,
 \item  The coefficient ${C}_{dis,non-break}$, corresponding to the keyword \textit{WESTHUYSEN WHITE CAP\-PING DISSIPATION}, has a default value of 3.29,
 \item  The coefficient d, corresponding to the keyword \textit{WESTHUYSEN WEIGHTING COEFFICIENT}, has a default value of 0.0.
 \end{itemize}
 
 
-\subsubsection{ Bottom friction-induced dissipations (term Qbf)}
-
+\subsection{ Bottom friction-induced dissipations (term Qbf)}
+\label{BOTTOMFRICTION}
  A single model is available in \tomawac. The bottom friction-induced dissipation is activated through the keyword \textit{BOTTOM FRICTION DISSIPATION} in the steering file; the keyword can take two values, namely:
 
  \begin{itemize}
@@ -552,16 +559,16 @@ That source term has a single parameter:
 \item  constant G (corresponding to the keyword \textit{BOTTOM FRICTION COEFFICIENT} in the steering file). Its default value is taken as 0.038 m2.s-3, in accordance with what had been obtained during the JONSWAP campaign \cite{Hasselmann1973} and with the standard value being used in the model WAM-Cycle 4.
 \end{itemize}
 
-\subsubsection{ Bathymetric breaking-induced dissipations (term Qbr)}
+\subsection{ Bathymetric breaking-induced dissipations (term Qbr)}
 
  In \tomawac, four parametric formulas are proposed for reproducing the effects of the bathymetric breaking-induced energy dissipation on the spectrum. The bathymetric breaking-induced dissipation is activated through the keyword \textit{DEPTH-INDUCED BREAKING DISSIPATION} in the steering file; the keyword can take five values:
 
 \begin{itemize}
 \item  No breaking-induced dissipation \textit{(default value)}
-\item  Battjes and Janssen's model \cite{Battjes1978}
-\item  Thornton and Guza's model \cite{Thornton1983}
-\item  Roelvink's model \cite{Roelvink1993}
-\item  Izumiya and Horikawa's model \cite{Izumiya1984}
+\item  Battjes and Janssen's model \cite{Battjes1978}% see \ref{parag4.3.5.1}
+\item  Thornton and Guza's model \cite{Thornton1983}% see \ref{parag4.3.5.2}
+\item  Roelvink's model \cite{Roelvink1993}% see \ref{parag4.3.5.3}
+\item  Izumiya and Horikawa's model \cite{Izumiya1984}% see \ref{parag4.3.5.4}
 \end{itemize}
 
 The first three models are parametric spectral models developed for studying the random waves, whereas the fourth one is a turbulence model initially developed for studying the regular waves.
@@ -571,8 +578,8 @@ The first three models are parametric spectral models developed for studying the
  Whatever model is adopted, the directional spectrum version of the bathymetric breaking-induced dissipation term is based on the assumption that breaking does not affect the energy frequency and direction distributions.
 
 
-{\bf  Battjes and Janssen's model (1978)}
-
+\subsubsection{Battjes and Janssen's model (1978)}
+\label{parag4.3.5.1}
  The Battjes and Janssen's breaking model \cite{Battjes1978} is based on the analogy with a hydraulic jump. Besides, it assumes that all the breaking waves have a height $H_{m} $, which is of the same order of magnitude as the water depth. The total energy dissipation term $D_{br} $is expressed as follows
 \begin{equation} \label{GrindEQ__4_44_}
 D_{br} =-\frac{\alpha Q_{b} f_{c} H_{m}^{2} }{4}
@@ -655,8 +662,8 @@ Three constants can be modified using keywords:
 \end{enumerate}
 \end{itemize}
 
-{\bf  ~Thornton and Guza's model (1983)}
-
+\subsubsection{Thornton and Guza's model (1983)}
+\label{parag4.3.5.2}
  The Thornton and Guza's breaking model \cite{Thornton1983} is based on the analogy with a hydraulic jump and on two types of breaking wave height distribution. The energy sink term is written according to the breaking wave height distribution being retained:
 
 \bequ
@@ -695,8 +702,8 @@ Three constants can be modified using keywords:
 \end{itemize}
 
 
-{\bf  Roelvink's model (1993)}
-
+\subsubsection{Roelvink's model (1993)}
+\label{parag4.3.5.3}
  The Roelvink's breaking model \cite{Roelvink1993} is based on the analogy with a hydraulic jump and on two types of wave height distribution in the breaking zone (Weibull or Rayleigh). The energy sink term is written according to the wave height distribution in the breaking zone:
 
 \begin{itemize}
@@ -752,8 +759,8 @@ $f_{c} $ denotes the characteristic wave frequency (average frequency, $f_{01} $
 \end{itemize}
 
 
-{\bf  Izumiya and Horikawa's turbulence model (1984)}
-
+\subsubsection{Izumiya and Horikawa's turbulence model (1984)}
+\label{parag4.3.5.4}
  Izumiya and Horikawa \cite{Izumiya1984} sought an estimate of the dissipation by breaking-induced turbulence in the case of regular waves. From the Reynolds' equations and only considering a one-dimensional condition, they obtained an expression of the breaking-induced dissipation of wave energy in the following form:
 \begin{equation} \label{GrindEQ__4_53_}
 \frac{d}{dx} \left(EC_{g} \right)=-\alpha \frac{E^{3/2} }{\rho ^{1/2} d^{3/2} } \left(\frac{2C_{g} }{c} -1\right)^{1/2}
@@ -785,22 +792,23 @@ Thus, the breaking model as proposed by Izumiya and Horikawa can be parameterize
 \end{itemize}
 
 
-\subsubsection{ Non-linear quadruplet interactions (term Qnl)}
-
+\subsection{ Non-linear quadruplet interactions (term Qnl)}
+\label{Quadruplet}
  Three non-linear quadruplet interactions models are available in \tomawac. The non-linear quadruplet interactions are activated through the keyword \textit{NON-LINEAR TRANSFERS BETWEEN FREQUENCIES} in the steering file; the keyword can take four values, namely:
 
 \begin{itemize}
 \item  0 no non-linear quadruplet interaction \textit{(default value)}
 
-\item  1 DIA method (Discrete Interaction Approximation) of Hasselmann \textit{et al.} \cite{Hasselmann1985_1} \cite{Hasselmann1985_2} which is a discrete parameterization of the exact computation operator as proposed by Hasselmann \cite{Hasselmann1962_1} \cite{Hasselmann1962_2}
+\item  1 DIA method (Discrete Interaction Approximation) of Hasselmann \textit{et al.} \cite{Hasselmann1985_1} \cite{Hasselmann1985_2} which is a discrete parameterization of the exact computation operator as proposed by Hasselmann \cite{Hasselmann1962_1} \cite{Hasselmann1962_2}% see \ref{parag4.3.6.1}
 
-\item  2 MDIA method (Multiple DIA) as proposed by Tolman \cite{Tolman2004}
+\item  2 MDIA method (Multiple DIA) as proposed by Tolman \cite{Tolman2004}% see \ref{parag4.3.6.2}
 
-\item  3 Quasi exact GQM method (Gaussian Quadrature Method) as introduced by Lavrenov \cite{Lavrenov2001} and implemented by Gagnaire-Renou et al. \cite{Gagnaire2010}.
+\item  3 Quasi exact GQM method (Gaussian Quadrature Method) as introduced by Lavrenov \cite{Lavrenov2001} and implemented by Gagnaire-Renou et al. \cite{Gagnaire2010}% see \ref{parag4.3.6.3}.
 \end{itemize}
 
 
-{\bf  Option 1 for non-linear quadruplet interactions: DIA method}
+\subsubsection{Option 1 for non-linear quadruplet interactions: DIA method}
+\label{parag4.3.6.1}
 
  The method and its implementation in \tomawac have been the subject of a specific report \cite{Benoit1997} which the reader is invited to refer to for further information. The major teachings of the DIA method are summarized below.
 
@@ -877,8 +885,8 @@ R(\chi )=1+\frac{5.5}{\chi } (1-\frac{5}{6} \chi )\exp \left(-\frac{5}{4} \chi \
 \end{itemize}
 
 
-{\bf  Option 2 for non-linear quadruplet interactions: MDIA method}
-
+\subsubsection{Option 2 for non-linear quadruplet interactions: MDIA method}
+\label{parag4.3.6.2}
  The MDIA method (multiple DIA) is an extension of the DIA algorithm. We use here the version proposed by Tolman \cite{Tolman2004}
 
  This method can give very reasonable results in simple situations, but in case of unsteady or rapidly changing sea-state conditions (e.g. in the situation of abrupt changes of wind direction) it results in significant qualitative and quantitative differences when compared with exact methods \cite{Benoit2005}.
@@ -912,7 +920,8 @@ R(\chi )=1+\frac{5.5}{\chi } (1-\frac{5}{6} \chi )\exp \left(-\frac{5}{4} \chi \
  This model does not require any other parameter: the values of the $\lambda$ and $\mu$ parameters are set as constants in the code. However they can be modified when considering a larger number of interacting quadruplets.
 
 
-{\bf  Option 3 for non-linear quadruplets interactions: GQM method}
+\subsubsection{Option 3 for non-linear quadruplets interactions: GQM method}
+\label{parag4.3.6.3}
 
  The Gaussian Quadrature Method (GQM) is based on the use of Gaussian quadratures for the different numerical integrations arising in evaluating Equation \ref{GrindEQ__4_55_}. This technique, proposed by Lavrenov \cite{Lavrenov2001}, has been developed and optimised to adequate results regarding both precision and CPU time \cite{Benoit2005}, \cite{Gagnaire2009}, \cite{Gagnaire2010}
 
@@ -972,11 +981,16 @@ where $s_{2}$ is defined as $s_{2}= {\sigma}_{2}/ {\sigma}_{a}$.
 \item  The three keywords \textit{THRESHOLD0 FOR CONFIGURATIONS ELIMINATION}, \textit{THRESHOLD1 FOR CONFIGURATIONS ELIMINATION} and \textit{THRESHOLD2 FOR CONFIGURATIONS ELIMINATION} affect the percentage of discarded configurations. Their default values are respectively 0, 10${}^{10}$ and 0.15. For the "intermediate" and "fine" resolution cases, the first two values are the same, and the threshold2 values is equal respectively to 0.01 and 0.001.
 \end{itemize}
 
-\subsubsection{Non-linear transfers between triads (Qtr term)}
+\subsection{Non-linear transfers between triads (Qtr term)}
+Two non-linear triads interactions model are available in \tomawac. The triad model is activated through the keyword \textit{TRIAD INTERACTIONS} in the steering file. The keyword can take three values
+\begin{itemize}
+\item 0 No triad interaction \textit{(default value)}
+\item 1 LTA model interaction, a model proposed by Eldeberky \cite{Eldeberky1995} see \ref{parag4.3.7.1}.
+\item 2 SPB model proposed by Becq \cite{Becq1998} see \ref{parag4.3.7.2}.
+\end{itemize}
 
-
-{\bf  LTA (Lumped Triad Approximation) model}
-
+\subsubsection{LTA (Lumped Triad Approximation) model}
+\label{parag4.3.7.1}
  A parametric model allowing to take into account the non-linear triad interactions in the averaged-phase models has been proposed by Eldeberky and Battjes \cite{Eldeberky1995}. The LTA model is a parametric approach that is based on the Madsen and Sorensen's deterministic spectral model \cite{Madsen1993}. Simplifying hypotheses are introduced for reducing the computation cost. Thus, a parametric formulation is given for the biphase as a function of the Ursell's number and the model is restricted to the self-interactions.
 
  The source term is written as:
@@ -1028,8 +1042,8 @@ where $Ur$ denotes the Ursell's number:
 \end{itemize}
 
 
-{\bf  ~SPB model}
-
+\subsubsection{SPB model}
+\label{parag4.3.7.2}
 The SPB model was developed by Becq [Becq,~1998] from the extended Boussinesq equations as proposed by Madsen and Sorensen [Madsen,~1992]. The model is for simulating the effects induced by the collinear and non-collinear interactions of spectral components. The source term is written as:
 \begin{equation} \label{GrindEQ__4_68_}
 \begin{array}{l} 
@@ -1049,7 +1063,6 @@ B'=\frac{Cg}{2\pi k}
  R_{f1,f2} =\left(k_{1} +k_{2} \right)^{2} \, \left[\frac{1}{2} +\frac{\left(2\pi \right)^{2} f_{1} f_{2} }{gd\, k_{1} k_{2} } \right]
 \eequ
 
-
  \bequ \label{eq:Sf2}% (idem {eq:sf}
 S_{f} \; =\, -2\; k\left(gd+2\, B\, gd^{3} k_{}^{2} -(B+1/3)\, d^{2} \left(2\pi f\right)_{}^{2} \right)\, 
 \eequ
@@ -1067,7 +1080,7 @@ S_{f} \; =\, -2\; k\left(gd+2\, B\, gd^{3} k_{}^{2} -(B+1/3)\, d^{2} \left(2\pi 
 \end{itemize}
 
 
-\subsubsection{ Wave blocking effects (upper limit for spectrum or dissipation Qds,cur)}
+\subsection{ Wave blocking effects (upper limit for spectrum or dissipation Qds,cur)}
 
  When water waves meet a strong adverse current, with a velocity that approaches the wave group velocity, waves are blocked. Two options can be considered in \tomawac to take into account wave blocking effects.
 
@@ -1079,15 +1092,13 @@ S_{f} \; =\, -2\; k\left(gd+2\, B\, gd^{3} k_{}^{2} -(B+1/3)\, d^{2} \left(2\pi 
 
 \begin{itemize}
 \item 0 No wave-blocking effects (default value)
-
-\item 1 Upper limit for spectrum Hedges et al \cite{Hedges1985}.
-
-\item 2 Westhuysen \textit{et al.} \cite{Westhuys2012} enhanced dissipation of waves on a strong current.
+\item 1 Upper limit for spectrum Hedges et al \cite{Hedges1985} see\ref{parag4.3.8.1}.
+\item 2 Westhuysen \textit{et al.} \cite{Westhuys2012} enhanced dissipation of waves on a strong current see\ref{parag4.3.8.2}.
 \end{itemize}
 
 
-{\bf  option 1 for wave blocking: upper limit for the spectrum}
-
+\subsubsection{option 1 for wave blocking: upper limit for the spectrum}
+\label{parag4.3.8.1}
  An upper limit is imposed to the spectrum, using a Phillips \cite{Phillips1977} shape, i.e.
 
 $$ 
@@ -1099,7 +1110,8 @@ $$
 
  This model is selected by setting the keyword \textit{DISSIPATION BY STRONG CURRENT }to 1 in the steering file.\textbf{}
 
-{\bf  option 2 for wave blocking: Westhuysen formulation }
+\subsubsection{option 2 for wave blocking: Westhuysen formulation }
+\label{parag4.3.8.2}
 
  The expression proposed by Westhuysen is:
 \[\dsp Q_{ds,cur} =-C_{ds,cur} \max \left(\frac{\mathop{f_{r} }\limits^{\bullet } }{f} ,0\right)\; \; \left(\frac{B(k)}{B_{r} } \right)^{p_{0} /2} \; F(f,\theta )\]
@@ -1120,7 +1132,7 @@ where $$B(k)=\frac{1}{2\pi } \int _{0}^{2\pi }C_{g} k^{3} F(f,\theta )d\theta  =
 \end{itemize}
 
 
-\subsubsection{ Dissipation due to vegetation.  }
+\subsection{ Dissipation due to vegetation.  }
 
  When the ratio between vegetation height and water depth is important, vegetation can imply some dissipation. Some methods exist  to modelize this dissipation. The method we chose is based on the formulation proposed by Suzuki et al. \cite{Suzuki2011}
 \[Q_{veg} =-\sqrt{\frac{2}{\pi } } \tilde{C}_{D} b_{v} N_{v} \left(\frac{\bar{k}}{\bar{\sigma }} \right)^{3} \frac{\sinh ^{3} (\bar{k}\alpha h)+3\sinh (\bar{k}\alpha h)}{3\bar{k}\cosh ^{3} (\bar{k}h)} \sqrt{m_{0} } F(\sigma ,\theta )\]
@@ -1133,9 +1145,27 @@ m_{0} =\int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;  F(f_{r} ,\thet
 \bequ \label{eq:defsigmabis }
 \bar{\sigma }=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sigma } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-1}
 \eequ
-\bequ \label{eq:defkbis }
+\bequ \label{eq:defkbis}
 \bar{k}=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sqrt{k} } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-2} 
 \eequ
  Where $\tilde{C}_{D} $is the vegetation drag coefficient, $b_{v}[m]$  is the stem diameter of cylinder (plant), $N_{v} [-]$ is the number of plants per square meter and $\alpha $is the ratio between vegetation height and water depth.
 
 
+\subsection{ Dissipation due to porous media.}
+
+The propagation of wave over a porous medium implies some dissipation. The dispersion equation for waves that propagate over a dissipative medium derived by \cite{Losada1996} was expressed in general form by \cite{Mendez2004_2}
+\bequ
+\label{eq:disipdipersion}
+\Gamma - x \tanh( \beta x ) - \Phi\tanh( \alpha x ) [ x - \Gamma \tanh( \beta x ) ] = 0
+\eequ
+where $x=Kh$ a dimensionless complex wave number, $\Gamma=\sigma^2h/g$ the relative wave frequency, $\alpha h $ the thickness of the porous layer, $h$ the water depth, $g$ the acceleration due to gravity, $\Phi=\tau/(s-if)$ the dissipation factor, $s$ the inertial coefficient $s=1+C_a(1-\tau)/\tau$, with $\tau$ the porosity rate and $C_a$ the damping mass coefficient, $f$ the linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$, $\Phi$ and $\alpha$ are known, it can be shown that the solution of equation \ref{eq:disipdipersion} gives the sink term of the equations used by \tomawac under the form.  
+\bequ
+\label{eq:sinkporous}
+Q_{porous} = -2 K_{i}\tilde{C}_g F(f,\theta )
+\eequ
+where $K_{i}$ is the imaginary part of the complex solution of the equation \ref{eq:disipdipersion} and $\tilde{C}_g$ is the group
+velocity. 
+
+Solving \ref{eq:disipdipersion} is not so easy but in \cite{Chang2006}, the authors proposed a method based on taylor developpements that solves it. That is what is implemented in \tomawac
+
+An approximation is done with the calculation of the group velocity in that case, we calculate it considering that the depth is $\beta h$. which is in between the velocity for a depth of $h$ and the real velocity of a porous media which would be difficult to calculate.  

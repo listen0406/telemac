@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE SORTIE
-!                    *****************
+!                   *****************
+                    SUBROUTINE SORTIE
+!                   *****************
 !
      &( CHAINE , MNEMO , NBRE , SORLEO )
 !
 !***********************************************************************
-! BIEF   V6P1                                   21/08/2010
+! BIEF   V7P3                                   29/08/2018
 !***********************************************************************
 !
 !brief    SETS VARIABLES SORLEO AND SORIMP.
@@ -60,6 +60,7 @@
       CHARACTER C(2)
       CHARACTER(LEN=8) MOT(100)
       CHARACTER(LEN=10) :: KS
+      CHARACTER(LEN=26) :: KL
       INTEGER I,J,LONG,I1,I2,NMOT,L,KI
       LOGICAL OK,FOUND
 !
@@ -67,10 +68,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA KS /'0123456789'/
       PARAMETER ( KS = '0123456789' )
-!##< SEB @ HRW
+      PARAMETER ( KL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' )
 !
 !-----------------------------------------------------------------------
 !
@@ -136,12 +135,26 @@
         DO J=1,NMOT
           OK=.TRUE.
           DO L=1,8
-!           A JOKER '*' IS ALLOWED BUT ONLY TO REPLACE A NUMBER
             IF( MOT(J)(L:L).NE.MNEMO(I)(L:L) ) THEN
+!           A JOKER '*' IS ALLOWED BUT ONLY TO REPLACE A NUMBER
               IF( MOT(J)(L:L).EQ.'*'.AND.MNEMO(I)(L:L).NE.' ' ) THEN
                 FOUND = .FALSE.
                 DO KI = 1,10
-                  IF( MNEMO(I)(L:L).EQ.KS(KI:KI) ) FOUND = .TRUE.
+                  IF( MNEMO(I)(L:L).EQ.KS(KI:KI) ) THEN
+!                   CHECK ON THE NEXT CHARACTER TO AVOID
+!                   SORLEO.EQ.TRUE FOR ALL VARIABLES STARTING WITH '*'
+                    IF(MNEMO(I)(L+1:L+1).EQ.MOT(J)(L+1:L+1).OR.
+     &                 MNEMO(I)(L+2:L+2).EQ.MOT(J)(L+1:L+1)) THEN
+                      FOUND = .TRUE.
+                    ENDIF
+                  ENDIF
+                ENDDO
+                IF( FOUND ) EXIT
+!           A TILDA '~' IS ALLOWED BUT ONLY TO REPLACE CHARACTERS
+              ELSEIF( MOT(J)(L:L).EQ.'~'.AND.MNEMO(I)(L:L).NE.' ' ) THEN
+                FOUND = .FALSE.
+                DO KI = 1,26
+                  IF( MNEMO(I)(L:L).EQ.KL(KI:KI) ) FOUND = .TRUE.
                 ENDDO
                 IF( FOUND ) EXIT
               ENDIF

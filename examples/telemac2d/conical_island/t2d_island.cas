@@ -1,20 +1,17 @@
-/
 /-------------------------------------------------------------------/
 /   TELEMAC-2D   -  VALIDATION TEST CASE  -                         /
 /                       SOLITARY WAVE                               /
 /-------------------------------------------------------------------/
 /
-/
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE                   = geo_island.slf
 FORTRAN FILE                    = 'user_fortran'
 BOUNDARY CONDITIONS FILE        = geo_island.cli
+GEOMETRY FILE                   = geo_island.slf
 RESULTS FILE                    = r2d_island.slf
-NUMBER OF PRIVATE ARRAYS        = 1
-MASS-BALANCE                    =YES
+MASS-BALANCE                    = YES
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS
@@ -27,18 +24,16 @@ LISTING PRINTOUT PERIOD         = 100
 TIME STEP                       = 0.05
 /NUMBER OF TIME STEPS            = 4500
 /EQUATIONS                       = 'BOUSSINESQ'
-EQUATIONS                       = 'SAINT-VENANT VF'
-FINITE VOLUME SCHEME            = 6
+EQUATIONS                       = 'SAINT-VENANT FV'
+FINITE VOLUME SCHEME            = 5
 DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES
-DURATION                        = 20
-FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+DURATION                        = 20.
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
 INITIAL ELEVATION               = 0.32
 /
@@ -47,7 +42,7 @@ INITIAL ELEVATION               = 0.32
 /----------------------------------------------
 /
 LAW OF BOTTOM FRICTION          = 2
-FRICTION COEFFICIENT            = 100
+FRICTION COEFFICIENT            = 100.
 TURBULENCE MODEL                = 1
 DIFFUSION OF VELOCITY           = NO
 /
@@ -55,23 +50,22 @@ DIFFUSION OF VELOCITY           = NO
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED ELEVATIONS           = 0;0.32
+PRESCRIBED ELEVATIONS           = 0.;0.32
 OPTION FOR LIQUID BOUNDARIES    = 2;2
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
-TREATMENT OF THE LINEAR SYSTEM  = 2
-CONTINUITY CORRECTION           = YES
-PROPAGATION                     = YES
-ADVECTION                       = NO
-INFORMATION ABOUT SOLVER        = YES
-SOLVER                          = 7
-SOLVER OPTION                   = 2
-SOLVER ACCURACY                         = 1.E-6
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
-INITIAL GUESS FOR H             = 1
-MATRIX STORAGE                  = 3
+/PROPAGATION                     = YES
 /
-&FIN
+/  KEYWORDS COMMENTED BECAUSE FV SCHEMES ARE USED
+/
+/TREATMENT OF THE LINEAR SYSTEM  = 2
+/CONTINUITY CORRECTION           = YES
+/ADVECTION                       = NO
+/SOLVER                          = 7
+/SOLVER OPTION                   = 2
+/SOLVER ACCURACY                 = 1.E-6
+/MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 200
+/FREE SURFACE GRADIENT COMPATIBILITY = 0.9

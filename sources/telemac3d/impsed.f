@@ -1,12 +1,12 @@
-!                    *****************
-                     SUBROUTINE IMPSED
-!                    *****************
+!                   *****************
+                    SUBROUTINE IMPSED
+!                   *****************
 !
-     &(IVIDE , EPAI  , CONC  , TEMP  , HDEP  , PDEPOT,
-     & FLUER , ZR    , ZF    , TA    , WC    , X     ,
-     & Y     , NPOIN2, NPOIN3, NPFMAX, NCOUCH, NPF   ,
-     & LT    , RHOS  , CFMAX , CFDEP , EPAI0 ,
-     & TASSE , GIBSON, PRIVE , LISPRD)
+     &(S3D_IVIDE, S3D_EPAI, S3D_CONC, S3D_TEMP, S3D_HDEP, PDEPOT,
+     & S3D_FLUER, ZR    , ZF    , TA    , WC    , X     ,
+     & Y     , NPOIN2, NPOIN3, S3D_NPFMAX, S3D_NCOUCH, NPF   ,
+     & LT    , S3D_RHOS, S3D_CFMAX, S3D_CFDEP, S3D_EPAI0,
+     & S3D_TASSE, S3D_GIBSON, PRIVE , LISPRD)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P1                                   21/08/2010
@@ -38,33 +38,33 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CFDEP          |-->| CONCENTRATION (G/L) OF FRESH DEPOSIT
-!| CFMAX          |-->| CONCENTRATION (G/L) OF CONSOLIDATED MUD
-!| CONC           |-->| CONCENTRATION OF MUD BED LAYER
-!|                |   | (ONLY FOR MULTILAYER MODEL)
-!| EPAI           |-->| THICKNESS OF SOLID BED LAYER
-!| EPAI0          |-->| REFERENCE THICKNESS
-!|                |   | FOR NEW GRID POINTS GENERATION
-!| FLUER          |-->| EROSION FLUX
-!| GIBSON         |-->| LOGICAL FOR GIBSON MODEL
-!| HDEP           |-->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
-!| IVIDE          |-->| VOID RATIO
-!|                |   | (GIBSON MODEL ONLY)
 !| LISPRD         |-->| TIME STEP FOR GRAPHICAL PRINTOUTS
 !| LT             |-->| NUMBER OF TIME STEP
-!| NCOUCH         |-->| NUMBER OF BED LAYERS
-!|                |   | (MULTILAYER CONSOLIDATION MODEL)
 !| NPF            |-->| NUMBER OF POINTS WITHIN THE BED ALONG THE VERTICAL
-!| NPFMAX         |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES
-!|                |   | WITHIN THE MUD BED (GIBSON MODEL)
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D
 !| PDEPOT         |-->| PROBABILITY OF DEPOSITION
 !| PRIVE          |<->| PRIVATE ARRAYS FOR USERS
-!| RHOS           |-->| SEDIMENT DENSITY
+!| S3D_CFDEP      |-->| CONCENTRATION (G/L) OF FRESH DEPOSIT
+!| S3D_CFMAX      |-->| CONCENTRATION (G/L) OF CONSOLIDATED MUD
+!| S3D_CONC       |-->| CONCENTRATION OF MUD BED LAYER
+!|                |   | (ONLY FOR MULTILAYER MODEL)
+!| S3D_EPAI       |-->| THICKNESS OF SOLID BED LAYER
+!| S3D_EPAI0      |-->| REFERENCE THICKNESS
+!|                |   | FOR NEW GRID POINTS GENERATION
+!| S3D_FLUER      |-->| EROSION FLUX
+!| S3D_GIBSON     |-->| LOGICAL FOR S3D_GIBSONMODEL
+!| S3D_HDEP       |-->| THICKNESS OF FRESH DEPOSIT (FLUID MUD LAYER)
+!| S3D_IVIDE      |-->| VOID RATIO
+!|                |   | (S3D_GIBSONMODEL ONLY)
+!| S3D_NCOUCH     |-->| NUMBER OF BED LAYERS
+!|                |   | (MULTILAYER CONSOLIDATION MODEL)
+!| S3D_NPFMAX     |-->| MAXIMUM NUMBER OF HORIZONTAL PLANES
+!|                |   | WITHIN THE MUD BED (S3D_GIBSONMODEL)
+!| S3D_RHOS       |-->| SEDIMENT DENSITY
+!| S3D_TASSE      |-->| LOGICAL FOR MULTILAYER CONSOLIDATION MODEL
+!| S3D_TEMP       |-->| TIME COUNTER FOR CONSOLIDATION MODEL
 !| TA             |-->| SUSPENDED SEDIMENT CONCENTRATION (G/L)
-!| TASSE          |-->| LOGICAL FOR MULTILAYER CONSOLIDATION MODEL
-!| TEMP           |-->| TIME COUNTER FOR CONSOLIDATION MODEL
 !|                |   | (MULTILAYER MODEL ONLY)
 !| WC             |-->| SETTLING VELOCITY (M/S)
 !| X              |-->| COORDINATES OF 2D MESH
@@ -74,39 +74,49 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_IMPSED => IMPSED
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN2,NPOIN3,NPFMAX,NCOUCH,LT,LISPRD
+      INTEGER, INTENT(IN) :: NPOIN2,NPOIN3,S3D_NPFMAX,S3D_NCOUCH,LT
+      INTEGER, INTENT(IN) :: LISPRD
 !
-      DOUBLE PRECISION, INTENT(IN)  :: EPAI(NCOUCH,NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)  :: IVIDE(NPFMAX,NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)  :: HDEP(NPOIN2) , PDEPOT(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)  :: FLUER(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)  :: CONC(NCOUCH)
-      DOUBLE PRECISION, INTENT(IN)  :: TEMP(NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_EPAI(S3D_NCOUCH,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_IVIDE(S3D_NPFMAX,NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_HDEP(NPOIN2) , PDEPOT(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_FLUER(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_CONC(S3D_NCOUCH)
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_TEMP(*)
       DOUBLE PRECISION, INTENT(IN)  :: ZR(NPOIN2), ZF(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)  :: TA(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)  :: WC(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)  :: X(NPOIN3), Y(NPOIN3)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: PRIVE
 !
-      DOUBLE PRECISION, INTENT(IN)  :: RHOS,CFMAX,CFDEP,EPAI0
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_RHOS,S3D_CFMAX,S3D_CFDEP
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_EPAI0
 !
       INTEGER, INTENT(IN) :: NPF(NPOIN2)
 !
-      LOGICAL, INTENT(IN) :: TASSE , GIBSON
+      LOGICAL, INTENT(IN) :: S3D_TASSE, S3D_GIBSON
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTRINSIC MOD
 !
-!=======================================================================
+!-----------------------------------------------------------------------
 !
       IF (MOD(LT,LISPRD).NE.0) RETURN
 !
-!      PRINTOUTS SPECIFIED BY USER
+      CALL USER_IMPSED
+     &(S3D_IVIDE, S3D_EPAI, S3D_CONC, S3D_TEMP, S3D_HDEP, PDEPOT,
+     & S3D_FLUER, ZR    , ZF    , TA    , WC    , X     ,
+     & Y     , NPOIN2, NPOIN3, S3D_NPFMAX, S3D_NCOUCH, NPF   ,
+     & LT    , S3D_RHOS, S3D_CFMAX, S3D_CFDEP, S3D_EPAI0,
+     & S3D_TASSE, S3D_GIBSON, PRIVE , LISPRD)
+!
+!-----------------------------------------------------------------------
 !
       RETURN
       END SUBROUTINE IMPSED

@@ -1,6 +1,6 @@
-!                   ***********************
-                     SUBROUTINE DEPOS_FX
-!                    **********************
+!                  ***********************
+                    SUBROUTINE DEPOS_FX
+!                   **********************
 !
      &(SEDP,TAUB,CSUS,TAUS,VITCHU,NPOIN)
 !
@@ -48,22 +48,15 @@
 !
 !
       IF (ABS(TAUS).LT.1.E-10)THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'DESPOS_FX: CISAILLEMENT CRITIQUE DE RESUSPENSION'
-          WRITE(LU,*) '           TAUS TROP PETIT - VERIFIER VALEUR !!!'
-          WRITE(LU,*) '           TAUS = ',TAUS
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'DEPOS_FX: CRITICAL STRESS OF RESUSPENSION    '
-          WRITE(LU,*) '          TAUS VERY SMALL OR NIL - VERIFY !!!'
-          WRITE(LU,*) '          TAUS = ',TAUS
-        ENDIF
+        WRITE(LU,*) 'DEPOS_FX: CRITICAL STRESS OF RESUSPENSION    '
+        WRITE(LU,*) '          TAUS VERY SMALL OR NIL - VERIFY !!!'
+        WRITE(LU,*) '          TAUS = ',TAUS
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-!     THIS WAY WORKS WELL FOR 2D AND FOR 3D AS WELL SINCE BED LAYER IS 
-!     FOR I=1 TO NPOIN    
+!     THIS WAY WORKS WELL FOR 2D AND FOR 3D AS WELL SINCE BED LAYER IS
+!     FOR I=1 TO NPOIN
       DO I=1,NPOIN
         SEDP%R(I)=VITCHU*CSUS%R(I)*MAX(1.D0-TAUB%R(I)/TAUS,0.D0)
       ENDDO

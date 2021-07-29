@@ -1,11 +1,11 @@
-!                    ***************************
-                     SUBROUTINE CVSP_RM_FRACTION
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE CVSP_RM_FRACTION
+!                   ***************************
 !
-     &(J,I,DZFCL,EVL)
+     &(J,I,DZFCL)
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   14/03/2013
+! SISYPHE   V7P2                                   16/05/2017
 !***********************************************************************
 !
 !brief   REMOVES (PARTS) OF A FRACTION AFTER EROSION
@@ -21,13 +21,23 @@
 !+        V6P3
 !+   Cleaning, cosmetic
 !
+!
+!history  U. MERKEL (UHM), R. KOPMANN (BAW)
+!+        12/06/2016 / 2017
+!+        V6P3 / V7P2
+!+   Update
+!
+!history  R. KOPMANN (BAW)
+!+        25/02/2019
+!+        V7P2
+!+   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| J              |<--| INDEX OF A POINT IN MESH
 !| I              |<--| INDEX OF A FRACTION
 !| DZFCL          |<--| VALUE OF A FRACTION IN CM !
-!| EVL            |<--| SUM OF ALL FRACTIONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE
       USE CVSP_OUTPUTFILES
 !
@@ -39,24 +49,26 @@
       INTEGER,          INTENT(IN)    :: J
       INTEGER,          INTENT(IN)    :: I
       DOUBLE PRECISION, INTENT(IN)    :: DZFCL
-      DOUBLE PRECISION, INTENT(IN)    :: EVL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL, EXTERNAL :: CVSP_CHECK_F, DB
 !
       DOUBLE PRECISION EROSUM,PROF,PROTH,PROV,REST1,DFRAC
       DOUBLE PRECISION EROSTRENGTH,ERODEPTH
       DOUBLE PRECISION PRO_D_LOW,PRO_F_LOW,PROV_TOTAL,F1,F2,D1,D2
 !
-      INTEGER CNTR, CNTRB, II, KK,  LOWPNT, JG
+      INTEGER CNTR, CNTRB, II, KK,  LOWPNT, JG, K
+      LOGICAL RET
       DOUBLE PRECISION  ST_S, ST_A, ST_M, ST_C
+      CHARACTER(LEN=7) OCSTR
 !
 !-----------------------------------------------------------------------
 !
       JG = J
       IF (NCSIZE > 1) JG = MESH%KNOLG%I(J)
-      IF (DB(JG,0)) CALL CVSP_P('./VSP/','RFT_IN_',JG)
+
+        WRITE(UNIT=OCSTR, FMT='(A,I2)') 'RFTIN',I
+
+      IF (CVSP_DB(JG,0)) CALL CVSP_P('./',OCSTR,JG)
 !
       EROSUM = - DZFCL    !EROSION SUM POSITIV = EROSION
       CNTR = -1                 !SECTION CNTR BELOW PRO_MAX
@@ -92,7 +104,7 @@
 !-----------------------------------------------------------------------
 !
           IF(EROSUM < PROV) THEN
-            IF(DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C2_',JG)
+            IF(CVSP_DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C2_',JG)
 !
 !-----------------------------------------------------------------------
 ! MAXIMUM DEPTH OF EROSION: SOLVING QUADRATIC PROBLEM BY CROSS-MULTIPLICATION
@@ -118,7 +130,7 @@
 !     ATTENTION
             IF((ERODEPTH-D2).LT.0.D0) ERODEPTH = D2
 !
-!           IF(DB(JG,0)) THEN
+!           IF(CVSP_DB(JG,0)) THEN
 !             WRITE(LU,*) '  '
 !           ENDIF
 !
@@ -151,7 +163,7 @@
 !
             PRO_MAX(J) = PRO_MAX(J) + 1
 !
-            IF(DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C3_',JG)
+            IF(CVSP_DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C3_',JG)
 !
             IF(CVSP_CHECK_F(J,PRO_MAX(J)-CNTR,'RMF:CAS2 B')) THEN
             ENDIF
@@ -196,7 +208,7 @@
 ! TO FILL THE HOLE
 !-----------------------------------------------------------------------
 !
-      IF (DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C4_',JG)
+      IF (CVSP_DB(JG,0)) CALL CVSP_P('./VSP/','RFT_C4_',JG)
 !
 !-----------------------------------------------------------------------
 ! SHIFT AND DUPLICATE DEEPEST POINT TO PRODUCE A CLEAR BREAK WHEN NORMALIZING THE FRACTIONS
@@ -208,7 +220,7 @@
 !       DEBUG
         IF(PRO_MAX(J)-KK+1 > PRO_MAX_MAX-1) THEN
           WRITE(LU,*) 'PRO_MAX_MAX_: ',J,PRO_MAX(J)
-          CALL CVSP_P('./ERR/','MAX_I',JG)
+          CALL CVSP_P('./','MAX_I',JG)
           CALL PLANTE(1)
         ENDIF
 !
@@ -221,7 +233,7 @@
 !     1 POINT MORE / MEANS ONE POINT DEEPER AFFECTED
       PRO_MAX(J) = PRO_MAX(J) + 1
 !
-      IF(DB(JG,0)) CALL CVSP_P('./VSP/','TEST4_',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./VSP/','TEST4_',JG)
 !
 !-----------------------------------------------------------------------
 !ALL LAYERS ABOVE FALL DOWN = EVERY FRACTION FALLS, GOING FROM DEEPEST TO HIGHEST AFFECTED SECTION
@@ -253,19 +265,19 @@
           IF (REST1.GT.ZERO) THEN
             PRO_F(J,KK,II) = PRO_F(J,KK,II)/ REST1 ! NORMALIZE FRACTION
           ELSE
-            PRO_F(J,KK,II) = 1.D0 / NSICLA         ! IN CASE OF ALMOST TOTAL LOSS
+            PRO_F(J,KK,II) = 0.D0       ! IN CASE OF ALMOST TOTAL LOSS
           ENDIF
         ENDDO
 !
         IF(REST1.GT.ZERO) THEN
           PRO_F(J,KK,I) = 0.D0          ! FRACTION I IS REMOVED
         ELSE
-          PRO_F(J,KK,I) = 1.D0 / NSICLA ! IN CASE OF ALMOST TOTAL LOSS
+          PRO_F(J,KK,I) = 0.D0          ! IN CASE OF ALMOST TOTAL LOSS
         ENDIF
 !
       ENDDO
 !
-      IF(DB(JG,0)) CALL CVSP_P('./VSP/','TEST5_',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./VSP/','TEST5_',JG)
 !
 !-----------------------------------------------------------------------
 ! SPECIAL TREATMENT LOWEST POINT
@@ -278,17 +290,22 @@
           PRO_F(J,LOWPNT,II) =
      &         PRO_F(J,LOWPNT,II) / REST1    ! NORMALIZE FRACTION
         ELSE
-          PRO_F(J,LOWPNT,II) = 1.D0 / NSICLA ! IN CASE OF ALMOST TOTAL LOSS
+          PRO_F(J,LOWPNT,II) = 0.D0          ! IN CASE OF ALMOST TOTAL LOSS
         ENDIF
       ENDDO
 !
       PRO_F(J,LOWPNT,I) = 0.D0                 ! FRACTION I IS REMOVED
       IF (REST1.LE.ZERO) PRO_F(J,LOWPNT,I) =
-     &     1.D0 / NSICLA                       ! IN CASE OF ALMOST TOTAL LOSS
+     &     0.D0                                ! IN CASE OF ALMOST TOTAL LOSS
 !
-      IF(DB(JG,0)) CALL CVSP_P('./VSP/','RFT_OU_',JG)
+!     ADDITIONAL CHECK FOR PRO_F
+      DO K = 1, PRO_MAX(J)
+        RET = CVSP_CHECK_F(J,K,'rm_fraction: ')
+      ENDDO
 !
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','RFTLOW_',JG)
       CALL CVSP_COMPRESS_CLEAN(J)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','RFTCCL_',JG)
 !
 !-----------------------------------------------------------------------
 !

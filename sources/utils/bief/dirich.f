@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIRICH
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIRICH
+!                   *****************
 !
      &(F, S, SM , FBOR,LIMDIR,WORK,MESH,KDIR,MSK,MASKPT)
 !
@@ -123,9 +123,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) S%TYPE
-        IF (LNG.EQ.2) WRITE(LU,1001) S%TYPE
-1000    FORMAT(1X,'DIRICH (BIEF) : MAUVAIS TYPE POUR S :',1I6)
+        WRITE(LU,1001) S%TYPE
 1001    FORMAT(1X,'DIRICH (BIEF): WRONG TYPE FOR S:',1I6)
         CALL PLANTE(1)
         STOP

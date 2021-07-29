@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE MT14PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT14PP
+!                   *****************
 !
-     &( T,XM,PPQ,LEGO,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     &  SURFAC,IKLE,NELEM,NELMAX,SIGMAG,SPECAD)
+     &( T,XM,PPQ,LEGO,XMUL,SW,W,H,
+     &  SURFAC,IKLE,NELEM,NELMAX)
 !
 !***********************************************************************
 ! BIEF   V6P3                                  21/08/2010
@@ -61,26 +61,15 @@
 !+   Arguments X,Y,Z removed.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| F              |-->| FUNCTION USED IN THE FORMULA
-!| G              |-->| FUNCTION USED IN THE FORMULA
 !| H              |-->| FUNCTION USED IN THE FORMULA
 !| IKLE           |-->| CONNECTIVITY TABLE
 !| LEGO           |-->| LOGICAL. IF YES RESULT ASSEMBLED.
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| PPQ            |-->| STORAGE IN XM OF OFF-DIAGONAL ELEMENTS
-!| SF             |-->| BIEF_OBJ STRUCTURE OF F
-!| SG             |-->| BIEF_OBJ STRUCTURE OF G
-!| SH             |-->| BIEF_OBJ STRUCTURE OF H
-!| SIGMAG         |-->| IF YES, GENERALISED SIGMA TRANSFORMATION
-!| SPECAD         |-->| IF YES, SPECIAL FORM OF ADVECTION FIELD
-!| SU             |-->| BIEF_OBJ STRUCTURE OF U
-!| SV             |-->| BIEF_OBJ STRUCTURE OF V
 !| SW             |-->| BIEF_OBJ STRUCTURE OF W
 !| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
-!| U              |-->| FUNCTION USED IN THE FORMULA
-!| V              |-->| FUNCTION USED IN THE FORMULA
 !| W              |-->| FUNCTION USED IN THE FORMULA
 !| XM             |<->| OFF-DIAGONAL TERMS
 !| XMUL           |-->| COEFFICIENT FOR MULTIPLICATION
@@ -99,14 +88,14 @@
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(30,NELMAX)
 !
       DOUBLE PRECISION, INTENT(IN) :: XMUL
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
+      DOUBLE PRECISION, INTENT(IN) :: W(*)
       DOUBLE PRECISION, INTENT(IN) :: H(NELMAX,6)
 !
-      LOGICAL, INTENT(IN) :: LEGO,SIGMAG,SPECAD
+      LOGICAL, INTENT(IN) :: LEGO
 !
 !     STRUCTURES DE U,V,W
 !
-      TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW,SF,SG,SH
+      TYPE(BIEF_OBJ), INTENT(IN) :: SW
 !
       DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELMAX)
 !
@@ -124,10 +113,7 @@
       DOUBLE PRECISION ALFAI0,ALFAJ0,ALFAK0,ALFAI3,ALFAJ3,ALFAK3
       DOUBLE PRECISION ALFAII,ALFAIJ,ALFAIK,ALFAJI,ALFAJJ,ALFAJK
       DOUBLE PRECISION ALFAKI,ALFAKJ,ALFAKK
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPS /1.D-10/
       DOUBLE PRECISION, PARAMETER :: EPS = 1.D-10
-!##< JR @ RWTH
 !
       INTEGER :: IPLUS1(6),IPLUS3(6),INDIC(0:7)
       INTEGER IXM,I0,J0,K0,I3,J3,K3
@@ -136,14 +122,9 @@
 !
 !     DONNEES
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA IPLUS1 / 2 , 3 , 1 , 5 , 6 , 4 /
-!      DATA IPLUS3 / 4 , 5 , 6 , 1 , 2 , 3 /
-!      DATA INDIC  / 4 , 4 , 5 , 3 , 6 , 2 , 1 , 1 /
       PARAMETER ( IPLUS1 = (/ 2 , 3 , 1 , 5 , 6 , 4 /) )
       PARAMETER ( IPLUS3 = (/ 4 , 5 , 6 , 1 , 2 , 3 /) )
       PARAMETER ( INDIC  = (/ 4 , 4 , 5 , 3 , 6 , 2 , 1 , 1 /) )
-!##< SEB @ HRW
 !
 !=======================================================================
 !
@@ -182,8 +163,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IELMW.NE.41) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'MT14PP DISCRETISATION NON PREVUE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'MT14PP DISCRETISATION NOT HANDLED'
+        WRITE(LU,*) 'MT14PP DISCRETISATION NOT HANDLED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -223,8 +203,8 @@
         LI3I0 = ALFA * ABS(W(IKLE(IELEM,MIN(I0,I3))))
         LI0I3 = 0.D0
         IF (IXM.GE.1.AND.IXM.LE.6) THEN
-           LI0I3 = LI3I0
-           LI3I0 = 0.D0
+          LI0I3 = LI3I0
+          LI3I0 = 0.D0
         ENDIF
         LJ3J0 = ALFA * ABS(W(IKLE(IELEM,MIN(J0,J3))))
         XM(PPQ(J0,J3),IELEM) = 0.D0
@@ -248,44 +228,25 @@
         ALFA  = MIN(LI0I3,ALFAJ+ALFAK)
         IF (ALFA.GT.EPS) THEN
 !
-!          JMH CODE
+          BETA = ALFA / (ALFAJ+ALFAK)
+          ALFAJ = ALFAJ * BETA
+          ALFAK = ALFAK * BETA
 !
-!          IF(ALFA.LT.ALFAJ+ALFAK) THEN
-!            LIMITATION OF ALFAJ AND ALFAK WITH THE IDEA THAT THE
-!            TWO CORRECTED FLUXES WILL BE AS EQUAL AS POSSIBLE
-!            MOREOVER WE MUST HAVE ALFAJ+ALFAK=ALFA
-!            IF(ALFAK.GT.ALFAJ) THEN
-!              DELTA=MIN(ALFA,ALFAK-ALFAJ)
-!              ALFAK=0.5D0*(ALFA+DELTA)
-!              ALFAJ=0.5D0*(ALFA-DELTA)
-!            ELSE
-!              DELTA=MIN(ALFA,ALFAJ-ALFAK)
-!              ALFAK=0.5D0*(ALFA-DELTA)
-!              ALFAJ=0.5D0*(ALFA+DELTA)
-!            ENDIF
-!          ENDIF
+          LI0I3 = LI0I3-ALFA
+          LJ3J0 = LJ3J0-ALFAJ
+          LK3K0 = LK3K0-ALFAK
 !
-!          JMJ CODE
-           BETA = ALFA / (ALFAJ+ALFAK)
-           ALFAJ = ALFAJ * BETA
-           ALFAK = ALFAK * BETA
-!          END OF JMJ CODE
+          ALFAI3 = ALFAI3+ALFA
+          ALFAI0 = ALFAI0-ALFA
+          ALFAJ0 = ALFAJ0+ALFAJ
+          ALFAJ3 = ALFAJ3-ALFAJ
+          ALFAK0 = ALFAK0+ALFAK
+          ALFAK3 = ALFAK3-ALFAK
 !
-           LI0I3 = LI0I3-ALFA
-           LJ3J0 = LJ3J0-ALFAJ
-           LK3K0 = LK3K0-ALFAK
-!
-           ALFAI3 = ALFAI3+ALFA
-           ALFAI0 = ALFAI0-ALFA
-           ALFAJ0 = ALFAJ0+ALFAJ
-           ALFAJ3 = ALFAJ3-ALFAJ
-           ALFAK0 = ALFAK0+ALFAK
-           ALFAK3 = ALFAK3-ALFAK
-!
-           LJ0I0 = MAX(0.D0,MIN(ALFAI0,-ALFAJ0))
-           LK0I0 = MAX(0.D0,MIN(ALFAI0,-ALFAK0))
-           LI3J3 = MAX(0.D0,MIN(ALFAJ3,-ALFAI3))
-           LI3K3 = MAX(0.D0,MIN(ALFAK3,-ALFAI3))
+          LJ0I0 = MAX(0.D0,MIN(ALFAI0,-ALFAJ0))
+          LK0I0 = MAX(0.D0,MIN(ALFAI0,-ALFAK0))
+          LI3J3 = MAX(0.D0,MIN(ALFAJ3,-ALFAI3))
+          LI3K3 = MAX(0.D0,MIN(ALFAK3,-ALFAI3))
 !
         ENDIF
 !
@@ -318,48 +279,48 @@
         ALFA1 = MIN(LI0I3,SOM0)
         IF (ALFA1.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM0
-           ALFAJ0 = LJ0I0 * BETA
-           ALFAK0 = LK0I0 * BETA
-           ALFA = MAX(0.D0,ALFA1-SOM3)
+          BETA = 1.D0 / SOM0
+          ALFAJ0 = LJ0I0 * BETA
+          ALFAK0 = LK0I0 * BETA
+          ALFA = MAX(0.D0,ALFA1-SOM3)
 !
-           LJ0I0 = LJ0I0 - ALFAJ0*ALFA1
-           LK0I0 = LK0I0 - ALFAK0*ALFA1
-           XM(PPQ(J0,I3),IELEM) = ALFAJ0*ALFA
-           XM(PPQ(K0,I3),IELEM) = ALFAK0*ALFA
+          LJ0I0 = LJ0I0 - ALFAJ0*ALFA1
+          LK0I0 = LK0I0 - ALFAK0*ALFA1
+          XM(PPQ(J0,I3),IELEM) = ALFAJ0*ALFA
+          XM(PPQ(K0,I3),IELEM) = ALFAK0*ALFA
 !
         ENDIF
 !
         ALFA2 = MIN(LI0I3,SOM3)
         IF (ALFA2.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM3
-           ALFAJ3 = LI3J3 * BETA
-           ALFAK3 = LI3K3 * BETA
-           ALFA = MAX(0.D0,ALFA2-SOM0)
+          BETA = 1.D0 / SOM3
+          ALFAJ3 = LI3J3 * BETA
+          ALFAK3 = LI3K3 * BETA
+          ALFA = MAX(0.D0,ALFA2-SOM0)
 !
-           LI3J3 = LI3J3 - ALFAJ3*ALFA2
-           LI3K3 = LI3K3 - ALFAK3*ALFA2
-           XM(PPQ(I0,J3),IELEM) = ALFAJ3*ALFA
-           XM(PPQ(I0,K3),IELEM) = ALFAK3*ALFA
+          LI3J3 = LI3J3 - ALFAJ3*ALFA2
+          LI3K3 = LI3K3 - ALFAK3*ALFA2
+          XM(PPQ(I0,J3),IELEM) = ALFAJ3*ALFA
+          XM(PPQ(I0,K3),IELEM) = ALFAK3*ALFA
 !
         ENDIF
 !
         ALFA = MIN(ALFA1,ALFA2)
         IF (ALFA.GT.0.D0) THEN
 !
-           ALFAJ3 = ALFAJ3 * ALFA
-           ALFAK3 = ALFAK3 * ALFA
-           ALFAJJ = ALFAJ3 * ALFAJ0
-           ALFAKK = ALFAK3 * ALFAK0
-           ALFAJK = ALFAJ3 * ALFAK0
-           ALFAKJ = ALFAK3 * ALFAJ0
-           ALFA = MIN(ALFAJK,ALFAKJ)
+          ALFAJ3 = ALFAJ3 * ALFA
+          ALFAK3 = ALFAK3 * ALFA
+          ALFAJJ = ALFAJ3 * ALFAJ0
+          ALFAKK = ALFAK3 * ALFAK0
+          ALFAJK = ALFAJ3 * ALFAK0
+          ALFAKJ = ALFAK3 * ALFAJ0
+          ALFA = MIN(ALFAJK,ALFAKJ)
 !
-           XM(PPQ(J0,J3),IELEM) = ALFAJJ + ALFA
-           XM(PPQ(K0,K3),IELEM) = ALFAKK + ALFA
-           XM(PPQ(K0,J3),IELEM) = ALFAJK - ALFA
-           XM(PPQ(J0,K3),IELEM) = ALFAKJ - ALFA
+          XM(PPQ(J0,J3),IELEM) = ALFAJJ + ALFA
+          XM(PPQ(K0,K3),IELEM) = ALFAKK + ALFA
+          XM(PPQ(K0,J3),IELEM) = ALFAJK - ALFA
+          XM(PPQ(J0,K3),IELEM) = ALFAKJ - ALFA
 !
         ENDIF
 !
@@ -378,15 +339,15 @@
         ALFA1 = MIN(LI3I0,SOM0)
         IF (ALFA1.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM0
-           ALFAJ0 = LI0J0 * BETA
-           ALFAK0 = LI0K0 * BETA
-           ALFA = MAX(0.D0,ALFA1-SOM3)
+          BETA = 1.D0 / SOM0
+          ALFAJ0 = LI0J0 * BETA
+          ALFAK0 = LI0K0 * BETA
+          ALFA = MAX(0.D0,ALFA1-SOM3)
 !
-           LI0J0 = LI0J0 - ALFAJ0*ALFA1
-           LI0K0 = LI0K0 - ALFAK0*ALFA1
-           LI3J0 = LI3J0 + ALFAJ0*ALFA
-           LI3K0 = LI3K0 + ALFAK0*ALFA
+          LI0J0 = LI0J0 - ALFAJ0*ALFA1
+          LI0K0 = LI0K0 - ALFAK0*ALFA1
+          LI3J0 = LI3J0 + ALFAJ0*ALFA
+          LI3K0 = LI3K0 + ALFAK0*ALFA
 !
         ENDIF
 !
@@ -396,15 +357,15 @@
         ALFA2 = MIN(LI3I0,SOM3)
         IF (ALFA2.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM3
-           ALFAJ3 = LJ3I3 * BETA
-           ALFAK3 = LK3I3 * BETA
-           ALFA = MAX(0.D0,ALFA2-SOM0)
+          BETA = 1.D0 / SOM3
+          ALFAJ3 = LJ3I3 * BETA
+          ALFAK3 = LK3I3 * BETA
+          ALFA = MAX(0.D0,ALFA2-SOM0)
 !
-           LJ3I3 = LJ3I3 - ALFAJ3*ALFA2
-           LK3I3 = LK3I3 - ALFAK3*ALFA2
-           LJ3I0 = LJ3I0 + ALFAJ3*ALFA
-           LK3I0 = LK3I0 + ALFAK3*ALFA
+          LJ3I3 = LJ3I3 - ALFAJ3*ALFA2
+          LK3I3 = LK3I3 - ALFAK3*ALFA2
+          LJ3I0 = LJ3I0 + ALFAJ3*ALFA
+          LK3I0 = LK3I0 + ALFAK3*ALFA
 !
         ENDIF
 !
@@ -414,18 +375,18 @@
         ALFA = MIN(ALFA1,ALFA2)
         IF (ALFA.GT.0.D0) THEN
 !
-           ALFAJ0 = ALFAJ0 * ALFA
-           ALFAK0 = ALFAK0 * ALFA
-           ALFAJJ = ALFAJ0 * ALFAJ3
-           ALFAKK = ALFAK0 * ALFAK3
-           ALFAJK = ALFAJ0 * ALFAK3
-           ALFAKJ = ALFAK0 * ALFAJ3
-           ALFA = MIN(ALFAJK,ALFAKJ)
+          ALFAJ0 = ALFAJ0 * ALFA
+          ALFAK0 = ALFAK0 * ALFA
+          ALFAJJ = ALFAJ0 * ALFAJ3
+          ALFAKK = ALFAK0 * ALFAK3
+          ALFAJK = ALFAJ0 * ALFAK3
+          ALFAKJ = ALFAK0 * ALFAJ3
+          ALFA = MIN(ALFAJK,ALFAKJ)
 !
-           LJ3J0 = LJ3J0 + ALFAJJ + ALFA
-           LK3K0 = LK3K0 + ALFAKK + ALFA
-           LK3J0 = LK3J0 + ALFAJK - ALFA
-           LJ3K0 = LJ3K0 + ALFAKJ - ALFA
+          LJ3J0 = LJ3J0 + ALFAJJ + ALFA
+          LK3K0 = LK3K0 + ALFAKK + ALFA
+          LK3J0 = LK3J0 + ALFAJK - ALFA
+          LJ3K0 = LJ3K0 + ALFAKJ - ALFA
 !
         ENDIF
 !
@@ -437,15 +398,15 @@
         ALFA1 = MIN(LJ3J0,SOM0)
         IF (ALFA1.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM0
-           ALFAI0 = LJ0I0 * BETA
-           ALFAK0 = LJ0K0 * BETA
-           ALFA = MAX(0.D0,ALFA1-SOM3)
+          BETA = 1.D0 / SOM0
+          ALFAI0 = LJ0I0 * BETA
+          ALFAK0 = LJ0K0 * BETA
+          ALFA = MAX(0.D0,ALFA1-SOM3)
 !
-           LJ0I0 = LJ0I0 - ALFAI0*ALFA1
-           LJ0K0 = LJ0K0 - ALFAK0*ALFA1
-           LJ3I0 = LJ3I0 + ALFAI0*ALFA
-           LJ3K0 = LJ3K0 + ALFAK0*ALFA
+          LJ0I0 = LJ0I0 - ALFAI0*ALFA1
+          LJ0K0 = LJ0K0 - ALFAK0*ALFA1
+          LJ3I0 = LJ3I0 + ALFAI0*ALFA
+          LJ3K0 = LJ3K0 + ALFAK0*ALFA
 !
         ENDIF
 !
@@ -455,15 +416,15 @@
         ALFA2 = MIN(LJ3J0,SOM3)
         IF (ALFA2.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM3
-           ALFAI3 = LI3J3 * BETA
-           ALFAK3 = LK3J3 * BETA
-           ALFA = MAX(0.D0,ALFA2-SOM0)
+          BETA = 1.D0 / SOM3
+          ALFAI3 = LI3J3 * BETA
+          ALFAK3 = LK3J3 * BETA
+          ALFA = MAX(0.D0,ALFA2-SOM0)
 !
-           LI3J3 = LI3J3 - ALFAI3*ALFA2
-           LK3J3 = LK3J3 - ALFAK3*ALFA2
-           LI3J0 = LI3J0 + ALFAI3*ALFA
-           LK3J0 = LK3J0 + ALFAK3*ALFA
+          LI3J3 = LI3J3 - ALFAI3*ALFA2
+          LK3J3 = LK3J3 - ALFAK3*ALFA2
+          LI3J0 = LI3J0 + ALFAI3*ALFA
+          LK3J0 = LK3J0 + ALFAK3*ALFA
 !
         ENDIF
 !
@@ -473,18 +434,18 @@
         ALFA = MIN(ALFA1,ALFA2)
         IF (ALFA.GT.0.D0) THEN
 !
-           ALFAI0 = ALFAI0 * ALFA
-           ALFAK0 = ALFAK0 * ALFA
-           ALFAII = ALFAI0 * ALFAI3
-           ALFAKK = ALFAK0 * ALFAK3
-           ALFAIK = ALFAI0 * ALFAK3
-           ALFAKI = ALFAK0 * ALFAI3
-           ALFA = MIN(ALFAIK,ALFAKI)
+          ALFAI0 = ALFAI0 * ALFA
+          ALFAK0 = ALFAK0 * ALFA
+          ALFAII = ALFAI0 * ALFAI3
+          ALFAKK = ALFAK0 * ALFAK3
+          ALFAIK = ALFAI0 * ALFAK3
+          ALFAKI = ALFAK0 * ALFAI3
+          ALFA = MIN(ALFAIK,ALFAKI)
 !
-           LI3I0 = LI3I0 + ALFAII + ALFA
-           LK3K0 = LK3K0 + ALFAKK + ALFA
-           LK3I0 = LK3I0 + ALFAIK - ALFA
-           LI3K0 = LI3K0 + ALFAKI - ALFA
+          LI3I0 = LI3I0 + ALFAII + ALFA
+          LK3K0 = LK3K0 + ALFAKK + ALFA
+          LK3I0 = LK3I0 + ALFAIK - ALFA
+          LI3K0 = LI3K0 + ALFAKI - ALFA
 !
         ENDIF
 !
@@ -496,15 +457,15 @@
         ALFA1 = MIN(LK3K0,SOM0)
         IF (ALFA1.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM0
-           ALFAI0 = LK0I0 * BETA
-           ALFAJ0 = LK0J0 * BETA
-           ALFA = MAX(0.D0,ALFA1-SOM3)
+          BETA = 1.D0 / SOM0
+          ALFAI0 = LK0I0 * BETA
+          ALFAJ0 = LK0J0 * BETA
+          ALFA = MAX(0.D0,ALFA1-SOM3)
 !
-           LK0I0 = LK0I0 - ALFAI0*ALFA1
-           LK0J0 = LK0J0 - ALFAJ0*ALFA1
-           LK3I0 = LK3I0 + ALFAI0*ALFA
-           LK3J0 = LK3J0 + ALFAJ0*ALFA
+          LK0I0 = LK0I0 - ALFAI0*ALFA1
+          LK0J0 = LK0J0 - ALFAJ0*ALFA1
+          LK3I0 = LK3I0 + ALFAI0*ALFA
+          LK3J0 = LK3J0 + ALFAJ0*ALFA
 !
         ENDIF
 !
@@ -514,15 +475,15 @@
         ALFA2 = MIN(LK3K0,SOM3)
         IF (ALFA2.GT.EPS) THEN
 !
-           BETA = 1.D0 / SOM3
-           ALFAI3 = LI3K3 * BETA
-           ALFAJ3 = LJ3K3 * BETA
-           ALFA = MAX(0.D0,ALFA2-SOM0)
+          BETA = 1.D0 / SOM3
+          ALFAI3 = LI3K3 * BETA
+          ALFAJ3 = LJ3K3 * BETA
+          ALFA = MAX(0.D0,ALFA2-SOM0)
 !
-           LI3K3 = LI3K3 - ALFAI3*ALFA2
-           LJ3K3 = LJ3K3 - ALFAJ3*ALFA2
-           LI3K0 = LI3K0 + ALFAI3*ALFA
-           LJ3K0 = LJ3K0 + ALFAJ3*ALFA
+          LI3K3 = LI3K3 - ALFAI3*ALFA2
+          LJ3K3 = LJ3K3 - ALFAJ3*ALFA2
+          LI3K0 = LI3K0 + ALFAI3*ALFA
+          LJ3K0 = LJ3K0 + ALFAJ3*ALFA
 !
         ENDIF
 !
@@ -532,18 +493,18 @@
         ALFA = MIN(ALFA1,ALFA2)
         IF (ALFA.GT.0.D0) THEN
 !
-           ALFAI0 = ALFAI0 * ALFA
-           ALFAJ0 = ALFAJ0 * ALFA
-           ALFAII = ALFAI0 * ALFAI3
-           ALFAJJ = ALFAJ0 * ALFAJ3
-           ALFAIJ = ALFAI0 * ALFAJ3
-           ALFAJI = ALFAJ0 * ALFAI3
-           ALFA = MIN(ALFAIJ,ALFAJI)
+          ALFAI0 = ALFAI0 * ALFA
+          ALFAJ0 = ALFAJ0 * ALFA
+          ALFAII = ALFAI0 * ALFAI3
+          ALFAJJ = ALFAJ0 * ALFAJ3
+          ALFAIJ = ALFAI0 * ALFAJ3
+          ALFAJI = ALFAJ0 * ALFAI3
+          ALFA = MIN(ALFAIJ,ALFAJI)
 !
-           LI3I0 = LI3I0 + ALFAII + ALFA
-           LJ3J0 = LJ3J0 + ALFAJJ + ALFA
-           LJ3I0 = LJ3I0 + ALFAIJ - ALFA
-           LI3J0 = LI3J0 + ALFAJI - ALFA
+          LI3I0 = LI3I0 + ALFAII + ALFA
+          LJ3J0 = LJ3J0 + ALFAJJ + ALFA
+          LJ3I0 = LJ3I0 + ALFAIJ - ALFA
+          LI3J0 = LI3J0 + ALFAJI - ALFA
 !
         ENDIF
 !

@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE P_ISUM_ARRAY
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE P_ISUM_ARRAY
+!                   ***********************
 !
      &(SEND_BUFFER, RECV_BUFFER, NCOUNT, IERR)
 !
@@ -24,9 +24,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -48,16 +45,13 @@
      &                   MPI_SUM,COMM,IERR)
 !
       IF(IERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &           'P_ISUM_ARRAY: ERREUR DANS MPI_ALLREDUCE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_ISUM_ARRAY: ERROR IN MPI_ALLREDUCE'
-        WRITE (LU,*) 'MPI ERROR ',IERR
+        WRITE(LU,*) 'P_ISUM_ARRAY: ERROR IN MPI_ALLREDUCE'
+        WRITE(LU,*) 'MPI ERROR ',IERR
         CALL PLANTE(1)
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_ISUM_ARRAY VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*)'CALL OF P_ISUM_ARRAY IN ITS VOID VERSION'
+      WRITE(LU,*)'CALL OF P_ISUM_ARRAY IN ITS VOID VERSION'
 !
 !-----------------------------------------------------------------------
 !

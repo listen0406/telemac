@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_MASCARET_T
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 use M_MODELE_MASCARET_T         ! Type MODELE_MASCARET_T
 use M_ETAT_MASCARET_T           ! Type ETAT_MASCARET_T
@@ -64,7 +64,7 @@ contains
       GET_TYPE_VAR_MASC     = 0
       TypeVar               = ""
       Categorie             = ""
-      Modifiable            = .FALSE.
+      Modifiable            = .TRUE.
       dimVar                = 0
       MessageErreur         = ""
 
@@ -112,7 +112,6 @@ contains
       else if (INDEX(NomVar,'State.') > 0) then
              GET_TAILLE_VAR_MASC = GET_TAILLE_VAR_ETAT_MASCARET(Instance%EtatMascaret,&
                                                NomVar, taille1, taille2, taille3, MessageErreur)
-
       else
          GET_TAILLE_VAR_MASC = 1
          taille1                 = -1
@@ -143,11 +142,11 @@ contains
 
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      GET_DOUBLE_MASC = GET_DOUBLE_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_DOUBLE_MASC = GET_DOUBLE_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else if ( INDEX(NomVar,'State.') > 0) then
- 		      GET_DOUBLE_MASC = GET_DOUBLE_ETAT_MASCARET(instance%EtatMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_DOUBLE_MASC = GET_DOUBLE_ETAT_MASCARET(instance%EtatMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
          GET_DOUBLE_MASC = 1
          valeur                = -9999999.9999
@@ -172,11 +171,11 @@ contains
       MessageErreur    = ""
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      GET_INT_MASC = GET_INT_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_INT_MASC = GET_INT_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
        else if ( INDEX(NomVar,'State.') > 0) then
- 		      GET_INT_MASC = GET_INT_ETAT_MASCARET(instance%EtatMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_INT_MASC = GET_INT_ETAT_MASCARET(instance%EtatMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
          GET_INT_MASC = 1
          valeur           = -9999
@@ -200,8 +199,8 @@ contains
       MessageErreur     = ""
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      GET_BOOL_MASC = GET_BOOL_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_BOOL_MASC = GET_BOOL_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
          GET_BOOL_MASC = 1
          valeur           = .FALSE.
@@ -225,8 +224,8 @@ contains
       MessageErreur       = ""
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      GET_STRING_MASC = GET_STRING_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          GET_STRING_MASC = GET_STRING_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
          GET_STRING_MASC = 1
          valeur           = ""
@@ -338,8 +337,8 @@ contains
       MessageErreur     = ""
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      SET_BOOL_MASC = SET_BOOL_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          SET_BOOL_MASC = SET_BOOL_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
           SET_BOOL_MASC = 1
           MessageErreur    = "SET_BOOL_MASC - Unknown variable name"
@@ -361,8 +360,8 @@ contains
       MessageErreur     = ""
 
       if (INDEX(NomVar,'Model.') > 0) then
- 		      SET_STRING_MASC = SET_STRING_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
- 		                                index1, index2, index3, valeur, MessageErreur)
+          SET_STRING_MASC = SET_STRING_MODELE_MASCARET(instance%ModeleMascaret, NomVar, &
+                                    index1, index2, index3, valeur, MessageErreur)
       else
          SET_STRING_MASC = 1
          MessageErreur    = "SET_STRING_MASC - Unknown variable name"

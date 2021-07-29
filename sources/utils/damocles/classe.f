@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLASSE
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLASSE
+!                   *****************
 !
      &(DIMENS , SIZE   , MOTCLE , UTINDX , NMAX   ,
      & OFFSET , ADRESS , INDIC  , LUIGN  ,
@@ -79,8 +79,8 @@
       INTEGER          SIZE(4,*),OFFSET(4),DEFINT(*),INDIC(4,*)
       LOGICAL          UTINDX(4,*),DEFLOG(*),MOTLOG(*),LUIGN
       CHARACTER(LEN=72)     MOTCLE(4,*)
-      CHARACTER(LEN=144)    MOTCAR(*),DEFCAR(*)
-      CHARACTER(LEN=144)    MOTATT(4,*),DEFATT(*)
+      CHARACTER(LEN=PATH_LEN)    MOTCAR(*),DEFCAR(*)
+      CHARACTER(LEN=PATH_LEN)    MOTATT(4,*),DEFATT(*)
       DOUBLE PRECISION MOTREA(*),DEFREA(*)
 !
 !-----------------------------------------------------------------------
@@ -101,15 +101,9 @@
 !
       IF (INDX .GT. NMAX) THEN
         WRITE(LU,*) '****************************************'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR A LA LIGNE :',NLIGN,
-     &                ' DU DICTIONNAIRE'
-          WRITE(LU,*) 'INDEX INVALIDE : ',INDX,' MAX = ',NMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ERROR AT LINE:',NLIGN,
-     &                ' OF THE DICTIONARY'
-          WRITE(LU,*) 'INVALID INDEX: ',INDX,' MAX = ',NMAX
-        ENDIF
+        WRITE(LU,*) 'ERROR AT LINE:',NLIGN,
+     &              ' OF THE DICTIONARY'
+        WRITE(LU,*) 'INVALID INDEX: ',INDX,' MAX = ',NMAX
         WRITE(LU,*) '****************************************'
         CALL PLANTE(1)
         STOP
@@ -117,15 +111,9 @@
 !
       IF (NMOT(NTYP) .GT. NMAX) THEN
         WRITE(LU,*)'*****************************************'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR A LA LIGNE :',NLIGN,
-     &                ' DU DICTIONNAIRE'
-          WRITE(LU,*)'TROP DE MOTS CLES. MAXIMUM : ',NMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ERROR AT LINE:',NLIGN,
-     &                ' OF THE DICTIONARY'
-          WRITE(LU,*) 'TOO MANY KEY-WORDS, MAXIMUM : ',NMAX
-        ENDIF
+        WRITE(LU,*) 'ERROR AT LINE:',NLIGN,
+     &              ' OF THE DICTIONARY'
+        WRITE(LU,*) 'TOO MANY KEY-WORDS, MAXIMUM : ',NMAX
         WRITE(LU,*)'*****************************************'
         CALL PLANTE(1)
         STOP
@@ -136,15 +124,9 @@
 !
       IF (UTINDX(NTYP,INDX)) THEN
         WRITE(LU,*)'*****************************'
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR A LA LIGNE : ',NLIGN
-          WRITE(LU,*) 'L''INDEX  : ',INDX,
-     &   ' A DEJA ETE UTILISE POUR LE TYPE : ',NTYP
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ERROR AT LINE: ',NLIGN
-          WRITE(LU,*) 'THE INDEX: ',INDX,
+        WRITE(LU,*) 'ERROR AT LINE: ',NLIGN
+        WRITE(LU,*) 'THE INDEX: ',INDX,
      &   ' IS USED TWO TIMES FOR THE TYPE : ',NTYP
-        ENDIF
         WRITE(LU,*)'*****************************'
         CALL PLANTE(1)
         STOP
@@ -164,17 +146,10 @@
 !
       IF(DEFLU.GT.0.AND.DEFLU.NE.ITAI) THEN
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ATTENTION DANS LE DICTIONNAIRE : '
-          WRITE(LU,*) 'POUR LE MOT-CLE : ',PARAM(1:LONGU)
-          WRITE(LU,*) 'LE NOMBRE DE VALEURS PAR DEFAUT ',DEFLU,
-     &                ' EST DIFFERENT DE LA TAILLE ANNONCEE ',ITAI
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'WARNING IN DICTIONARY:'
-          WRITE(LU,*) 'FOR KEYWORD: ',PARAM(1:LONGU)
-          WRITE(LU,*) 'THE NUMBER OF DEFAULT VALUES ',DEFLU,
-     &                ' IS DIFFERENT FROM THE DECLARED SIZE ',ITAI
-        ENDIF
+        WRITE(LU,*) 'WARNING IN DICTIONARY:'
+        WRITE(LU,*) 'FOR KEYWORD: ',PARAM(1:LONGU)
+        WRITE(LU,*) 'THE NUMBER OF DEFAULT VALUES ',DEFLU,
+     &              ' IS DIFFERENT FROM THE DECLARED SIZE ',ITAI
         WRITE(LU,*) ' '
       ENDIF
 !
@@ -233,17 +208,10 @@
 !
       IF (((ADRESS(NTYP,INDX)+ITAI-1) .GT. NMAX)
      &   .OR. (OFFSET(NTYP) .GT. NMAX)) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ADRESSE SUPERIEURE A NMAX = ',NMAX
-          WRITE(LU,*) 'TROP DE VALEURS DE TYPE : ',NTYP
-     &                ,' DECLAREES.'
-          WRITE(LU,*) 'ARRET AU MOT CLE D''INDEX : ',INDX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ADRESS GREATER THAN NMAX = ',NMAX
-          WRITE(LU,*) 'TOO MANY VALUES OF TYPE : ',NTYP
-     &                ,' DECLARED.'
-          WRITE(LU,*) 'STOP AT KEY-WORD OF INDEX: ',INDX
-        ENDIF
+        WRITE(LU,*) 'ADRESS GREATER THAN NMAX = ',NMAX
+        WRITE(LU,*) 'TOO MANY VALUES OF TYPE : ',NTYP
+     &              ,' DECLARED.'
+        WRITE(LU,*) 'STOP AT KEY-WORD OF INDEX: ',INDX
         CALL PLANTE(1)
         STOP
       ENDIF

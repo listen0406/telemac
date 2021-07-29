@@ -1,6 +1,7 @@
 /
 / Testing secondary currents
 /
+TITLE = 'SECCURENTS TEST CASE'
 TURBULENCE MODEL                        = 3
 SOLVER FOR K-EPSILON MODEL              = 7
 MAXIMUM NUMBER OF ITERATIONS FOR K AND EPSILON = 200
@@ -8,33 +9,32 @@ OPTION FOR THE SOLVER FOR K-EPSILON MODEL  = 4
 VELOCITY DIFFUSIVITY                    = 1.E-6
 /
 LAW OF BOTTOM FRICTION                = 4
-FRICTION COEFFICIENT                  = 0.026
+FRICTION COEFFICIENT                  = 0.024
 /
 /---------------------------------------------------------------------
 / EQUATIONS, BOUNDARY CONDITIONS
 /---------------------------------------------------------------------
 /
-PRESCRIBED FLOWRATES         =4.2475;0.0
-PRESCRIBED ELEVATIONS        =0.0;0.8
-PRESCRIBED TRACERS VALUES    =  0.;0.
+PRESCRIBED FLOWRATES  = 4.2475;0.0
+PRESCRIBED ELEVATIONS = 0.0;0.9
 /
 /---------------------------------------------------------------------
 / EQUATIONS, INITIAL CONDITIONS
 /---------------------------------------------------------------------
 /
-INITIAL DEPTH      = 0.08
-INITIAL CONDITIONS = 'CONSTANT DEPTH'
+/INITIAL DEPTH      = 0.09
+/INITIAL CONDITIONS = 'CONSTANT DEPTH'
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, FILES
 /---------------------------------------------------------------------
 /
 BOUNDARY CONDITIONS FILE = geo_seccurrents.cli
-RESULTS FILE             = t2d_seccurrents.res
-/FORTRAN FILE             = princi.f
+RESULTS FILE             = r2d_seccurrents.slf
 GEOMETRY FILE            = geo_seccurrents.slf
+RESULTS FILE FORMAT      = 'SERAFIND'
 /
 COMPUTATION CONTINUED     = YES
-PREVIOUS COMPUTATION FILE = restart
+PREVIOUS COMPUTATION FILE = restart.slf
 INITIAL TIME SET TO ZERO  = YES
 CONTINUITY CORRECTION     = YES
 /
@@ -55,7 +55,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS =
 / NUMERICAL PARAMETERS
 /---------------------------------------------------------------------
 /
-SOLVER ACCURACY                 = 1.E-6
+SOLVER ACCURACY                 = 1.E-8
 SOLVER                          = 1
 /
 NUMBER OF TIME STEPS = 3000
@@ -63,15 +63,12 @@ TIME STEP = 0.1
 GRAPHIC PRINTOUT PERIOD = 3000
 LISTING PRINTOUT PERIOD = 300
 /
-/
 /DIFFUSIONS SPOILS A LITTLE MASS CONSERVATION OF TRACERS
 /TO CHECK WITHOUT DIFFUSION :
 /TURBULENCE MODEL = 1  COEFFICIENT FOR DIFFUSION OF TRACERS = 1.D0
 /
-/
-TREATMENT OF THE LINEAR SYSTEM : 2 SOLVER : 1
-TIDAL FLATS : YES
-TREATMENT OF NEGATIVE DEPTHS : 2
+TREATMENT OF THE LINEAR SYSTEM : 2
+TIDAL FLATS : NO
 MASS-LUMPING ON H       : 1.
 MASS-LUMPING ON VELOCITY : 1.
 IMPLICITATION FOR DEPTH : 1.
@@ -82,5 +79,3 @@ TYPE OF ADVECTION : 1;5;1;1
 SUPG OPTION :       0;0
 FREE SURFACE GRADIENT COMPATIBILITY : 0.
 TREATMENT OF FLUXES AT THE BOUNDARIES = 2
-&FIN
-/

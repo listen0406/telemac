@@ -1,8 +1,8 @@
-!                    ************************
-                     SUBROUTINE READ_FIC_CONC
-!                    ************************
+!                   ************************
+                    SUBROUTINE READ_FIC_CONC
+!                   ************************
 !
-     &(CGL , WHAT , AT , NFIC , LISTIN , FOUND )
+     &(CGL , WHAT , AT , NFIC , FOUND )
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -34,7 +34,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME_RFC IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| CGL            |<--| VARIABLE READ AND INTERPOLATED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -55,7 +54,6 @@
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: CGL
       INTEGER         , INTENT(IN)       :: NFIC
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,9 +68,6 @@
 !
       CHARACTER(LEN=SIZELIGN) :: LIGNE
 !
-!
-      INTRINSIC ABS
-!
 !-----------------------------------------------------------------------
 !
 !     1) (AT FIRST CALL)
@@ -85,20 +80,11 @@
 1       READ(NFIC,FMT='(A)',ERR=10) LIGNE
         GO TO 20
 10      CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DE LECTURE DANS LE'
-          WRITE(LU,*) 'FICHIER DES CONC SUR FRONTIERES LIQUIDES'
-          WRITE(LU,*) 'SANS DOUTE UN PROBLEME DE FORMAT DE FICHIER'
-          WRITE(LU,*) 'RETOURS CHARRIOTS WINDOWS SUR UNIX OU LINUX'
-          WRITE(LU,*) 'LIGNE FAUTIVE :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READ ERROR IN THE'
-          WRITE(LU,*) 'LIQUID BOUNDARIES FILE FOR CONC'
-          WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
-          WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
-          WRITE(LU,*) 'GUILTY LINE:'
-        ENDIF
+        WRITE(LU,*) 'READ ERROR IN THE'
+        WRITE(LU,*) 'LIQUID BOUNDARIES FILE FOR CONC'
+        WRITE(LU,*) 'PROBABLY A PROBLEM OF FORMAT'
+        WRITE(LU,*) 'ANY WINDOWS CARRIAGE RETURNS ON UNIX OR LINUX'
+        WRITE(LU,*) 'GUILTY LINE:'
         WRITE(LU,*) LIGNE
         CALL PLANTE(1)
         STOP
@@ -128,14 +114,8 @@
         NVALUE_RFC = NVALUE_RFC + 1
         IF(NVALUE_RFC.EQ.0) THEN
           IF(LIGNE(IDEB:IFIN-1).NE.'T') THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LA PREMIERE VARIABLE DOIT ETRE LE TEMPS T'
-            WRITE(LU,*) 'DANS LE FICHIER DES FRONTIERES LIQUIDES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'FIRST VALUE MUST BE TIME_RFC, DENOTED T'
-            WRITE(LU,*) 'IN FILE OF LIQUID BOUNDARIES'
-          ENDIF
+          WRITE(LU,*) 'FIRST VALUE MUST BE TIME_RFC, DENOTED T'
+          WRITE(LU,*) 'IN FILE OF LIQUID BOUNDARIES'
           CALL PLANTE(1)
           STOP
           ENDIF
@@ -143,12 +123,7 @@
           CHOIX_RFC(NVALUE_RFC)='        '
           CHOIX_RFC(NVALUE_RFC)(1:IFIN-IDEB+1)=LIGNE(IDEB:IFIN-1)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'AUGMENTER MAXVAL_RFC DANS DECLARATIONS_SISYPHE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'INCREASE MAXVAL_RFC IN DECLARATIONS_SISYPHE'
-          ENDIF
+          WRITE(LU,*) 'INCREASE MAXVAL_RFC IN DECLARATIONS_SISYPHE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -164,16 +139,9 @@
         IF(LIGNE(1:1).NE.'#') NLIG_RFC=NLIG_RFC+1
         GO TO 998
 999     CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR DE LECTURE SUR LE FICHIER DES FRONTIERES'
-          WRITE(LU,*) 'LIQUIDES A LA LIGNE DE DONNEES : ',NLIG_RFC
-          WRITE(LU,*) '(COMMENTAIRES NON COMPTES)'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READING ERROR ON THE LIQUID BOUNDARIES FILE'
-          WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFC
-          WRITE(LU,*) '(COMMENTS EXCLUDED)'
-        ENDIF
+        WRITE(LU,*) 'READING ERROR ON THE LIQUID BOUNDARIES FILE'
+        WRITE(LU,*) 'AT LINE OF DATA : ',NLIG_RFC
+        WRITE(LU,*) '(COMMENTS EXCLUDED)'
         CALL PLANTE(1)
         STOP
 1000    CONTINUE
@@ -212,14 +180,8 @@
         TL1_RFC = TIME_RFC(1)
         TL2_RFC = TIME_RFC(2)
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LE FICHIER DES FRONTIERES LIQUIDES CONTIENT'
-          WRITE(LU,*) NLIG_RFC,' LIGNES AVEC :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
-          WRITE(LU,*) NLIG_RFC,' LINES WITH:'
-        ENDIF
+        WRITE(LU,*) 'THE LIQUID BOUNDARIES FILE CONTAINS'
+        WRITE(LU,*) NLIG_RFC,' LINES WITH:'
         WRITE(LU,*) (CHOIX_RFC(IVALUE),IVALUE=1,NVALUE_RFC)
 !
       ENDIF
@@ -262,14 +224,8 @@
         IL1_RFC=IL2_RFC
         IL2_RFC=IL2_RFC+1
         IF(IL2_RFC.GT.NLIG_RFC) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'T=',AT,' HORS LIMITES'
-            WRITE(LU,*) 'DU FICHIER DES FRONTIERES LIQUIDES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
-            WRITE(LU,*) 'OF THE FILE OF LIQUID BOUNDARIES'
-          ENDIF
+          WRITE(LU,*) 'T=',AT,' OUT OF RANGE'
+          WRITE(LU,*) 'OF THE FILE OF LIQUID BOUNDARIES'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -284,16 +240,6 @@
 !
       FOUND=.TRUE.
 
-
-!
-!     PRINTS ONLY IF NEW TIME_RFC OR NEW VALUE IS ASKED
-!
-!      IF(LISTIN) THEN
-!        IF(ABS(AT-LASTAT_RFC).GT.TOL.OR.LASTWHAT_RFC.NE.WHAT) THEN
-!          IF(LNG.EQ.1) WRITE(LU,*) 'FRONTIERE LIQUIDE : ',WHAT,'=',CGL
-!          IF(LNG.EQ.2) WRITE(LU,*) 'LIQUID BOUNDARY: ',WHAT,'=',CGL
-!        ENDIF
-!      ENDIF
       LASTAT_RFC=AT
       LASTWHAT_RFC=WHAT
 !

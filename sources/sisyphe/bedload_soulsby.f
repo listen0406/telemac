@@ -1,8 +1,8 @@
-!                    **************************
-                     SUBROUTINE BEDLOAD_SOULSBY
-!                    **************************
+!                   **************************
+                    SUBROUTINE BEDLOAD_SOULSBY
+!                   **************************
 !
-     &  (UCMOY,HN, UW, NPOIN, DENS, GRAV, DM, DSTAR, HMIN, D90, QSC,
+     &  (UCMOY,HN, UW, NPOIN, DENS, GRAV, DM, DSTAR, D90, QSC,
      &   QSS)
 !
 !***********************************************************************
@@ -45,7 +45,6 @@
 !| DM             |-->| SEDIMENT GRAIN DIAMETER
 !| DSTAR          |-->| NON-DIMENSIONAL DIAMETER
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
 !| HN             |-->| WATER DEPTH
 !| NPOIN          |-->| NUMBER OF POINTS
 !| QSC            |<->| BED LOAD TRANSPORT
@@ -62,7 +61,7 @@
       ! -------------------
       TYPE(BIEF_OBJ),   INTENT(IN)  :: HN, UCMOY, UW
       INTEGER,          INTENT(IN)  :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DM, DSTAR, HMIN, D90
+      DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DM, DSTAR, D90
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
 !
       ! 3/ LOCAL VARIABLES

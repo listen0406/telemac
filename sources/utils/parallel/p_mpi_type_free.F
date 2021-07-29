@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE P_MPI_TYPE_FREE
-!                    **************************
+!                   **************************
+                    SUBROUTINE P_MPI_TYPE_FREE
+!                   **************************
 !
      &(DATATYPE,IERR)
 !
@@ -34,17 +34,11 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: ARGUMENT OF MPI CALL WITH WRONG INTENT
       INTEGER, INTENT(INOUT)  :: DATATYPE
-!      INTEGER, INTENT(IN)  :: DATATYPE
-!##< JR @ RWTH
       INTEGER, INTENT(OUT) :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -60,8 +54,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE  P_MPI_TYPE_FREE  VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_TYPE_FREE VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_TYPE_FREE VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

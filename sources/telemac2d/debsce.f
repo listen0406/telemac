@@ -1,6 +1,6 @@
-!                    ********************************
-                     DOUBLE PRECISION FUNCTION DEBSCE
-!                    ********************************
+!                   ********************************
+                    DOUBLE PRECISION FUNCTION DEBSCE
+!                   ********************************
 !
      &( TIME , I , DISCE )
 !
@@ -45,13 +45,13 @@
 !| DISCE          |-->| ARRAY OF DISCHARGES OF SOURCES.
 !|                |   | READ IN THE PARAMETER FILE.
 !|                |   | NAME OF DISCE IS DSCE IN TELEMAC-2D.
-!| I              |-->| NUMBER OF THE SOURCE
+!| I              |-->| NUMBER OF THE SOURCE OR OF THE SOURCE REGION
 !| TIME           |-->| TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_TELEMAC2D, ONLY: MAXSCE,AT,ENTET,NREJET,DT,
+      USE DECLARATIONS_TELEMAC2D, ONLY: AT,ENTET,DT,
      &                                  T2D_FILES,T2DVEF,OKDEBSCE
 !
       IMPLICIT NONE
@@ -98,11 +98,13 @@
 !
       IF(.NOT.OKDEBSCE(I).OR.T2D_FILES(T2DVEF)%NAME(1:1).EQ.' ') THEN
 !
-!       PROGRAMMABLE PART
 !       DISCE IS TAKEN IN THE PARAMETER FILE
 !
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-2D
         DEBSCE = DISCE(I)
+!
+        ! USER UPDATE OF VALUE
+        CALL USER_DEBSCE(TIME, I, DISCE, DEBSCE)
 !
       ENDIF
 !

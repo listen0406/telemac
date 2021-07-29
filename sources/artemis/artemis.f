@@ -1,10 +1,10 @@
-!                    ******************
-                     SUBROUTINE ARTEMIS
-!                    ******************
+!                   ******************
+                    SUBROUTINE ARTEMIS
+!                   ******************
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2
+! ARTEMIS   V7P4                                     Nov 2017
 !***********************************************************************
 !
 !brief    SOLVES THE MODIFIED BERKHOFF EQUATION.
@@ -43,6 +43,36 @@
 !+   modified call to LECLIM to harvest HB, TETAP, ALFAP and RP values
 !+   from the cli file
 !
+!history  N.DURAND (HRW)
+!+        November 2016
+!+        V7P2
+!+   writes out the amplitude and phase file 'IF (ANIMFS)'
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   1. CHAINTWC is now a choice of integers, and no longer a logical
+!+   2. Data in the TOMAWAC spectrum file are now read using the HERMES
+!+   functionalities: get_tomspec_values.f rather than lecwac1.f
+!+   3. PI and RADDEG now defined in DECLARATIONS_ARTEMIS
+!+   4. Data in the TOMAWAC res file (to inform HB) are read in
+!+   read_bin_frliq.f
+!
+!history  N.DURAND (HRW)
+!+        November 2017
+!+        V7P4
+!+   1. Use of ART_READ_BIN_FRLIQ to inform HB for liquid boundaries in
+!+   case of CHAINTWC=2
+!+   2. Calls TWCALE to get frequency discretisation
+!+   3. Calls TWCAL2 to get directional discretisation in case of
+!+   CHAINTWC=2, and use of BDALE in place of DALE where appropriate
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -56,67 +86,34 @@
 !-----------------------------------------------------------------------
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 ! INTEGERS
 !
       INTEGER LT,NPERBA,ITERMUR, I , LF
-      INTEGER NELBRD,NPFMAX,NELBRX
-!      INTEGER LPER,LDIR
       INTEGER RECORD
 !
 ! VARIABLE FOR SUBROUTINE DISMOY
 !
       INTEGER LISHHO
 !
-! REAL SCALARS
-!
-      DOUBLE PRECISION :: RADDEG,HIST(1)
-!
 ! VARIABLES FOR CALLS TO TELEMAC-2D SUBROUTINES
 !
       DOUBLE PRECISION LAMBD0
-      LOGICAL RESU,FROVAR,PROLIN,TRAC
 !
 ! USED FOR DUMMY ARGUMENTS
 !
-      DOUBLE PRECISION BID,ECRHMU,MODHMU,PONDER
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX,P_IMIN
-!      DOUBLE PRECISION P_DMIN
-!      EXTERNAL P_IMAX,P_IMIN,P_DMIN
-!##< JR @ RWTH
-!
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA HIST /9999.D0/
-      PARAMETER ( HIST = (/ 9999.D0 /) )
-!##< JR @ RWTH
+      DOUBLE PRECISION ECRHMU,MODHMU,PONDER
 !
 !-----------------------------------------------------------------------
 !
 !  VARIABLES TO READ IF COMPUTATION IS CONTINUED :
 !  0 : DISCARD    1 : READ  (SEE SUBROUTINE NOMVAR)
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ALIRE /1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
       INTEGER :: ALIRE(MAXVAR) = (/ 1,(0,I=2,MAXVAR) /)
-!##< SEB @ HRW
 !
-!-----------------------------------------------------------------------
-!
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      DOUBLE PRECISION PI
-      PI = 4.D0 * ATAN( 1.D0 )
-      RADDEG = 180.D0 / PI
-!      RADDEG = 180.D0/3.141592654D0
-!< SEB @ HRW
+      INTEGER :: IPTFR,ITMP
 !
 !=======================================================================
 !
@@ -139,12 +136,6 @@
       NPMAX = NPOIN
 !     ELEMENTS
       NELMAX = NELEM
-!     BOUNDARY ELEMENTS
-      NELBRD = NPTFR
-!     BOUNDARY ELEMENTS (MAXIMUM NUMBER)
-      NPFMAX = NPTFR
-!     BOUNDARY NODES
-      NELBRX = NPTFR
 !
       IF(BALAYE) THEN
         NPERBA = INT((PERFIN-PERDEB)/PERPAS) + 1
@@ -152,11 +143,7 @@
 !
 !=======================================================================
 !
-      RESU   = .TRUE.
-      FROVAR = .FALSE.
-      PROLIN = .FALSE.
       SPHERI = .FALSE.
-      TRAC   = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -179,6 +166,7 @@
      &             KENT       , KENTU    , 0 ,  0 , 0 , 0  ,
      &             NUMLIQ%I   ,MESH,BOUNDARY_COLOUR%I)
       DO I=1,NPTFR
+        HB%R(I)=HBS%R(I)
         TETAP%R(I)=TETAPS%R(I)
         ALFAP%R(I)=ALFAPS%R(I)
       ENDDO
@@ -202,6 +190,7 @@
      &            ART_FILES(ARTFON)%NAME,MESH,FFON,LISTIN,
      &            0,NAMES_PRIVE,PRIVE)
       IF(DEBUG.GT.0) WRITE(LU,*) '< FONSTR CALLED'
+!
 !-----------------------------------------------------------------------
 !
 ! PREPARES THE RESULTS FILE (OPTIONAL)
@@ -229,25 +218,31 @@
      &                  MESH,
      &                  1,             ! NUMBER OF PLANES /NA/
      &                  MARDAT,        ! START DATE
-     &                  MARTIM)        ! START TIME
+     &                  MARTIM,        ! START TIME
+     &                  T1,T2,         ! WORKING ARRAYS
+     &                  NCSIZE.GT.1,NPTIR,
+     &                  NGEO=ART_FILES(ARTGEO)%LU,
+     &                  GEOFORMAT=ART_FILES(ARTGEO)%FMT)
 !
 !-----------------------------------------------------------------------
 !
 !  IF ANIMATION IS REQUIRED, PREPARES THE OUTPUT FILES
 !
         IF (ANIMFS) THEN
-           CALL WRITE_HEADER(ART_FILES(ARTAMP)%FMT,
-     &                       ART_FILES(ARTAMP)%LU,
-     &                       TITCAS,
-     &                       MAXVAR,
-     &                       TEXTANIM,
-     &                       SORNIM)
-           CALL WRITE_MESH(ART_FILES(ARTAMP)%FMT,
-     &                     ART_FILES(ARTAMP)%LU,
-     &                     MESH,
-     &                     1,
-     &                     MARDAT,
-     &                     MARTIM)
+          CALL WRITE_HEADER(ART_FILES(ARTAMP)%FMT,
+     &                      ART_FILES(ARTAMP)%LU,
+     &                      TITCAS,
+     &                      MAXVAR,
+     &                      TEXTANIM,
+     &                      SORNIM)
+          CALL WRITE_MESH(ART_FILES(ARTAMP)%FMT,
+     &                    ART_FILES(ARTAMP)%LU,
+     &                    MESH,
+     &                    1,
+     &                    MARDAT,
+     &                    MARTIM,
+     &                    T1,T2,
+     &                    NCSIZE.GT.1,NPTIR)
         ENDIF
 !
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS FILE PREPARED'
@@ -256,7 +251,7 @@
 !
 !     INITIALISES PRIVE
 !
-      IF(NPRIV.GT.0) CALL OS('X=C     ',PRIVE,PRIVE,PRIVE,0.D0)
+      IF(NPRIV.GT.0) CALL OS('X=C     ',X=PRIVE, C=0.D0)
 !
 !=======================================================================
 !
@@ -266,11 +261,9 @@
         DO I=1,NPTFR
           NFRLIQ=MAX(NFRLIQ,NUMLIQ%I(I))
         ENDDO
-        NFRLIQ=P_IMAX(NFRLIQ)
+        NFRLIQ=P_MAX(NFRLIQ)
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE FRONTIERES LIQUIDES :',
-     &        NFRLIQ
-        IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
+        WRITE(LU,*) 'NUMBER OF LIQUID BOUNDARIES:',NFRLIQ
       ELSE
         CALL FRONT2(NFRLIQ,
      &        LIHBOR%I,LIUBOR%I,
@@ -278,22 +271,12 @@
      &        IT1%I,NPOIN,NPTFR,KLOG,LISTIN,NUMLIQ%I,MAXFRO)
       ENDIF
       IF(NFRLIQ.GT.MAXFRO) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FRONT2 : DEPASSEMENT DE TABLEAUX'
-          WRITE(LU,*) '         AUGMENTER LE MOT-CLE'
-          WRITE(LU,*) '         NOMBRE MAXIMUM DE FRONTIERES'
-          WRITE(LU,*) '         DANS LE CODE APPELANT'
-          WRITE(LU,*) '         LA VALEUR ACTUELLE EST ',MAXFRO
-          WRITE(LU,*) '         IL FAUT LA VALEUR ',NFRLIQ
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
-          WRITE(LU,*) '        INCREASE THE KEYWORD'
-          WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
-          WRITE(LU,*) '        IN THE CALLING PROGRAM'
-          WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
-          WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
-        ENDIF
+        WRITE(LU,*) 'FRONT2: SIZE OF ARRAYS EXCEEDED'
+        WRITE(LU,*) '        INCREASE THE KEYWORD'
+        WRITE(LU,*) '        MAXIMUM NUMBER OF BOUNDARIES'
+        WRITE(LU,*) '        IN THE CALLING PROGRAM'
+        WRITE(LU,*) '        THE CURRENT VALUE IS ',MAXFRO
+        WRITE(LU,*) '        THE VALUE SHOULD BE ',NFRLIQ
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -310,62 +293,96 @@
       CALL ART_CORFON
       IF(DEBUG.GT.0) WRITE(LU,*) '< ART_CORFON CALLED'
 !
-!-----------------------------------------------------------------------
+!=======================================================================
 !
-!     READ TOMAWAC SPECTRUM IF NECESSARY
+!  PREPARES NESTING WITHIN TOMAWAC
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR CHAINING WITH TOMAWAC'
-      IF (CHAINTWC.AND.(.NOT.ALEMUL)) THEN
-        WRITE(LU,*) 'CHAINING WITH TOMAWAC NEEDS MULTIDIRECTIONAL
-     &                    RAMDOM SEA OPTION                          '
+      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES NESTING WITHIN TOMAWAC'
+      IF (CHAINTWC.GE.1 .AND. (.NOT.ALEMUL)) THEN
+        WRITE(LU,*) 'MULTIDIRECTIONAL RANDOM WAVE OPTION NEEDS ',
+     &              'TO BE USED IF NESTING ARTEMIS WITHIN TOMAWAC'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF (CHAINTWC) THEN
-        CALL LECWAC1
+!     READ TOMAWAC SPECTRUM IF NECESSARY
+      IF (CHAINTWC.GE.1) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING GET_TOMSPEC_VALUES'
+        CALL GET_TOMSPEC_VALUES(CHAINTWC,S_TOM)
+        IF(DEBUG.GT.0) WRITE(LU,*) '< GET_TOMSPEC_VALUES CALLED'
       ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) '< CHAINING WITH TOMAWAC PREPARED'
-!
-!=======================================================================
+!     READ TOMAWAC INTERPOLATED HM0 IF NECESSARY
+!     NOTING THAT BINARY LIQUID FILE ONLY HOLDS VALUES FOR LIQUID NODES
+      IF (CHAINTWC.EQ.2) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ART_READ_BIN_FRLIQ'
+        IF (NPTFR.GT.0) THEN
+        CALL ART_READ_BIN_FRLIQ('WAVE HEIGHT HM0 ')
+        ITMP = 0
+        DO IPTFR=1,NPTFR
+          IF(LIHBOR%I(IPTFR) .NE. 2) THEN
+            ITMP = ITMP+1
+            HB%R(IPTFR) = HBS%R(ITMP)
+          ENDIF
+        ENDDO
+        ENDIF !(NPTFR.GT.0) THEN
+        CALL OS( 'X=Y     ' , X=HBS , Y=HB )
+        IF(DEBUG.GT.0) WRITE(LU,*) '< ART_READ_BIN_FRLIQ CALLED'
+      ENDIF
+      IF(DEBUG.GT.0) WRITE(LU,*) '< NESTING WITHIN TOMAWAC PREPARED'
 !
 !=======================================================================
 !
 ! INITIALISES THE WAVE HEIGHT FOR RANDOM SEAS AT 0.
 !
       IF (ALEMON .OR. ALEMUL) THEN
-        CALL OS('X=C     ', HALE , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=HALE, C=0.D0)
       ENDIF
 !
+!     DETERMINES THE DIFFERENT PERIODS FOR A RANDOM SEA UNI-DIRECTIONAL COMPUTATION
+!     JONSWAP OR PM SPECTRUM DEPENDING ON GAMMA VALUE   ===
 !
-! DETERMINES THE DIFFERENT DIRECTIONS FOR A MULTIDIRECTIONAL RANDOM
-! SEA COMPUTATION
+      IF (ALEMON) THEN
+        CALL PERALE(PALE%R,GAMMA,PERPIC,NPALE,PMIN,PMAX)
+        PER = PALE%R(1)
+      ENDIF
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR MULTIDIRECTIONAL SEA'
-!     IF SPECTRUM TAKEN FROM TOMAWAC
-      IF (CHAINTWC) THEN
-        CALL TWCALE
-!            (DALE%R,PDALE%R,PMAX,PMIN,TETMAX,TETMIN,NPALE,NDALE)
-        PER=PDALE%R(1)
-        DO I=1,NPALE
-          PALE%R(I)=PDALE%R(I)
-        ENDDO
-      ELSE
-!     IF JONSWAP SPECTRUM COMPUTED BY ARTEMIS
-        IF (ALEMUL) THEN
-          CALL DIRALE(DALE%R,EXPOS,TETAH,TETMIN,TETMAX,NDALE,
-     &               T1%R,NPOIN,PRIVE,NPRIV)
-        ENDIF
+!     DETERMINES THE DIFFERENT DIRECTIONS AND PERIODS FOR A RANDOM SEA
+!     MULTI-DIRECTIONAL COMPUTATION
+!     =====
+      IF (ALEMUL) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) '> PREPARES FOR MULTIDIRECTIONAL SEA'
 !
-!       DETERMINES THE DIFFERENT PERIODS FOR A RANDOM SEA COMPUTATION
-!
-        IF (ALEMON.OR.ALEMUL) THEN
-          CALL PERALE(PALE%R,GAMMA,PERPIC,NPALE,T1%R,NPOIN,PRIVE,
-     &               NPRIV,PMIN,PMAX)
+!       IF SPECTRUM IS COMPUTED BY ARTEMIS
+        IF (CHAINTWC.EQ.0) THEN
+          CALL DIRALE(DALE%R,EXPOS,TETAH,TETMIN,TETMAX,NDALE)
+          CALL PERALE(PALE%R,GAMMA,PERPIC,NPALE,PMIN,PMAX)
           PER = PALE%R(1)
-        ENDIF
 !
-      ENDIF
-      IF(DEBUG.GT.0) WRITE(LU,*) '< MULTIDIRECTIONAL SEA PREPARED'
+!       IF SPECTRUM IS TAKEN FROM TOMAWAC, NESTING OPTION 1
+        ELSEIF (CHAINTWC.EQ.1) THEN
+          CALL TWCALE(1)
+!              (DALE%R,PDALE%R,PMAX,PMIN,TETMAX,TETMIN,NPALE,NDALE)
+          PER=PDALE%R(1)
+          DO I=1,NPALE
+            PALE%R(I)=PDALE%R(I)
+          ENDDO
+!
+!       IF SPECTRUM IS TAKEN FROM TOMAWAC, NESTING OPTION 2
+        ELSEIF (CHAINTWC.EQ.2) THEN
+          CALL TWCALE(N_SFREF)
+          PER=PDALE%R(1)
+          DO I=1,NPALE
+            PALE%R(I)=PDALE%R(I)
+          ENDDO
+!
+!       DALEs ARE NOT USED IN THIS CASE AND TWCAL2 IS CALLED TO GET SPATIALLY VARYING VALUES
+!       ONLY CALLED IN THE (SUB)MESH WHERE IT MATTERS : NPTFR>0
+!
+          CALL TWCAL2
+!
+        ENDIF  !CHAINTWC
+!
+        IF(DEBUG.GT.0) WRITE(LU,*) '< MULTIDIRECTIONAL SEA PREPARED'
+      ENDIF  !(ALEMUL)
 !
 !=======================================================================
 !
@@ -390,8 +407,8 @@
 ! INITIALISES THE WAVE HEIGHT FOR RANDOM SEAS AT 0.
 !
       IF (ALEMON .OR. ALEMUL) THEN
-        CALL OS('X=C     ', HALE , SBID , SBID , 0.D0 )
-        CALL OS('X=C     ', UEB  , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=HALE, C=0.D0)
+        CALL OS('X=C     ', X=UEB , C=0.D0)
         IF (LF.EQ.0) THEN
           ITERMUR=0
         ENDIF
@@ -399,22 +416,22 @@
 !
 ! INITIALISES QB, T01, T02 AND TM : SET TO 0 AT THE START OF COMPUTATION
 !
-      CALL OS('X=C     ', QB , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', T01 , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', T02 , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', TM , SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=QB , C=0.D0 )
+      CALL OS('X=C     ', X=T01 , C=0.D0 )
+      CALL OS('X=C     ', X=T02 , C=0.D0 )
+      CALL OS('X=C     ', X=TM , C=0.D0 )
 !
 !
 ! INITIALISES RADIATION STRESSES AND
 ! FORCINGS
 !
-      CALL OS('X=C     ', FX , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', FY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SXX , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SXY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', SYY , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', MCOS , SBID , SBID , 0.D0 )
-      CALL OS('X=C     ', MSIN , SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=FX , C=0.D0 )
+      CALL OS('X=C     ', X=FY , C=0.D0 )
+      CALL OS('X=C     ', X=SXX , C=0.D0 )
+      CALL OS('X=C     ', X=SXY , C=0.D0 )
+      CALL OS('X=C     ', X=SYY , C=0.D0 )
+      CALL OS('X=C     ', X=MCOS , C=0.D0 )
+      CALL OS('X=C     ', X=MSIN , C=0.D0 )
 !
 !-----------------------------------------------------------------------
 !
@@ -426,18 +443,25 @@
 !     (AT THE BOUNDARY) HAVE BEEN CALCULATED IN DALE.
 !
 200   IF (ALEMUL) THEN
-        CALL OS('X=C     ', TETAB ,SBID,SBID, DALE%R(LDIR) )
+        IF (CHAINTWC.LT.2) THEN
+          CALL OS('X=C     ', X=TETAB, C=DALE%R(LDIR) )
+        ELSE
+          CALL OS('X=Y     ', X=TETAB, Y=BDALE%ADR(LDIR)%P )
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
-        CALL ENTART(2,DALE%R(LDIR),LT,LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+        IF (CHAINTWC.LT.2) THEN
+          CALL ENTART(2,DALE%R(LDIR),LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+        ELSEIF(NPTFR.GT.0) THEN
+          CALL ENTART(2,DALE%R(LDIR),LDIR,NDALE,ALEMON,ALEMUL,BALAYE)
+        ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
       ELSE
 !
 ! TETAB = TETAH IN THE CASE OF UNIDIRECTIONAL WAVES,
 ! SUCH THAT TETAB CAN BE USED CONSISTENTLY
 !
-        CALL OS('X=C     ', TETAB ,SBID,SBID, TETAH )
+        CALL OS('X=C     ', X=TETAB ,C=TETAH )
       ENDIF
-!
 !
 !-----------------------------------------------------------------------
 !
@@ -448,11 +472,11 @@
 !     PRINT NEW VALUE OF THE PERIOD
       IF (BALAYE) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
-        CALL ENTART(1,PER,LT,LPER,NPERBA,ALEMON,ALEMUL,BALAYE)
+        CALL ENTART(1,PER,LPER,NPERBA,ALEMON,ALEMUL,BALAYE)
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
       ELSE
         IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING ENTART'
-        CALL ENTART(1,PER,LT,LPER,NPALE,ALEMON,ALEMUL,BALAYE)
+        CALL ENTART(1,PER,LPER,NPALE,ALEMON,ALEMUL,BALAYE)
         IF(DEBUG.GT.0) WRITE(LU,*) '< ENTART CALLED'
       ENDIF
 !
@@ -483,16 +507,12 @@
       IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING BORH'
       CALL BORH
       IF(DEBUG.GT.0) WRITE(LU,*) '< BORH CALLED'
-!##> SEB @ HRW
 !     REASSIGNS TETAP TO THE IMPOSED USER VALUE
-!      IF ((LANGAUTO).AND.(LT.GT.0)) THEN
       IF( LANGAUTO ) THEN
         DO I=1,NPTFR
           TETAP%R(I)=TETAPS%R(I)
-!          TETAP%R(I)=TETAPM%R(I)
         ENDDO
       ENDIF
-!##< SEB @ HRW
 !
 ! ===================================================================================
 !
@@ -509,13 +529,15 @@
 ! ==================================================================================
       PONDER=1D0/DBLE(NPALE*NDALE)
       IF (ALEMON.OR.ALEMUL) THEN
-        IF (CHAINTWC) THEN
-!         IF SPECTRUM FROM TOMAWAC, Hs TAKEN FROM SPECTRUM INTEGRATION
+        IF (CHAINTWC.EQ.1) THEN
+!         IF SPECTRUM FROM TOMAWAC NESTING OPTION 1,
+!         HS TAKEN FROM SPECTRUM INTEGRATION: HSCAL
           DO I=1,NPTFR
             HB%R(I)=HSCAL*SQRT(PONDER)
           ENDDO
         ELSE
-!         IF SPECTRUM FROM ARTEMIS, HS TAKEN FROM BORH FILE
+!         IF SPECTRUM FROM ARTEMIS, OR FROM TOMAWAC NESTING OPTION 2,
+!         HS ALREADY STORED IN HB%R
           DO I=1,NPTFR
             HB%R(I)=HB%R(I)*SQRT(PONDER)
           ENDDO
@@ -598,11 +620,7 @@
 !=======================================================================
 !
       IF(DEBUG.GT.0) WRITE(LU,*) '> PRINTING USER VARIABLES'
-      CALL UTIMP
-     &(PHIR%R,PHII%R,C%R,CG%R,K%R,MESH%X%R,MESH%Y%R,ZF%R,H%R,
-     & HHO%R,U0%R,V0%R,PHAS%R,S%R,T1%R,T2%R,T3%R,T4%R,INCI%R,
-     & GRAV,PER,OMEGA,MESH%IKLE%I,MESH%NBOR%I,MESH%KP1BOR%I,
-     & NELEM,NELMAX,IELM,IELMB,NPTFR,NPOIN,PRIVE)
+      CALL UTIMP_ART
       IF(DEBUG.GT.0) WRITE(LU,*) '< USER VARIABLES PRINTED'
 !
 !=======================================================================
@@ -616,7 +634,7 @@
 !
 ! CONVERTS INCI INTO DEGREES
 !
-        CALL OS('X=CX    ', INCI , SBID , SBID , RADDEG )
+        CALL OS('X=CX    ', X=INCI , C=RADDEG )
 !
 ! RUBENS FILE
 !
@@ -627,7 +645,7 @@
         RECORD = 0
         IF(BALAYE) RECORD = LT
         CALL BIEF_DESIMP(ART_FILES(ARTRES)%FMT,VARSOR,
-     &            NPOIN,ART_FILES(ARTRES)%LU,'STD',PER,RECORD,
+     &            NPOIN,ART_FILES(ARTRES)%LU,PER,RECORD,
      &            LISPRD,LEOPRD,
      &            SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
         IF(DEBUG.GT.0) WRITE(LU,*) '< RESULT FILE WRITTEN'
@@ -661,7 +679,7 @@
       IF (ANIMFS) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) '> WRITING AMP AND PHASE FILE'
         CALL BIEF_ANIMP(ART_FILES(ARTAMP)%FMT,VARNIM,NPOIN,
-     &  ART_FILES(ARTAMP)%LU,'STD',PER,LT,LDIR,TEXTANIM,NPALE)
+     &  ART_FILES(ARTAMP)%LU,PER,LT,LDIR,TEXTANIM,NPALE)
         IF(DEBUG.GT.0) WRITE(LU,*) '< WRITING AMP AND PHASE FILE'
       ENDIF
 !
@@ -701,11 +719,10 @@
 !
         IF (LT.LT.NPALE*NDALE) THEN
 !
-          IF (LNG.EQ.1) WRITE(LU,220) ITERMUR+1
-          IF (LNG.EQ.2) WRITE(LU,221) ITERMUR+1
+          WRITE(LU,221) ITERMUR+1
 !
 !         REACTUALISES THE ENERGY OF THE RANDOM SEA
-          CALL OS('X=X+CYZ ',HALE,HHO,HHO,1.D0)
+          CALL OS('X=X+CYZ ',X=HALE,Y=HHO,Z=HHO,C=1.D0)
 !
 !         VELOCITY FOR BOTTOM FRICTION
           IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING CALUEB2'
@@ -725,7 +742,7 @@
 !         UPDATE OF PALE IF SPECTRUM FROM TOMAWAC
 !
           LDIR = LDIR + 1
-          IF (CHAINTWC) THEN
+          IF (CHAINTWC.GE.1) THEN
             DO I=1,NPALE
               PALE%R(I)=PDALE%R((LDIR-1)*NPALE+I)
             ENDDO
@@ -752,14 +769,14 @@
 !
 !         TAKES INTO ACCOUNT THE LAST WAVE HEIGHT
 !         FOR RANDOM SEAS
-          CALL OS('X=X+CYZ ',HALE,HHO,HHO,1.D0)
-          CALL OS('X=SQR(Y)', HALE , HALE , SBID , BID )
+          CALL OS('X=X+CYZ ',X=HALE,Y=HHO,Z=HHO,C=1.D0)
+          CALL OS('X=SQR(Y)', X=HALE, Y=HALE)
 !
 !         VELOCITY FOR BOTTOM FRICTION
           IF(DEBUG.GT.0) WRITE(LU,*) '> CALLING CALUEB2'
           CALL CALUEB2
           IF(DEBUG.GT.0) WRITE(LU,*) '< CALUEB2 CALLED'
-          CALL OS('X=SQR(Y)', UEB , UEB , SBID , BID )
+          CALL OS('X=SQR(Y)', X=UEB, Y=UEB)
 !
 !
 !=======================================================================
@@ -790,15 +807,11 @@
               GOTO 300
             ENDIF
 !
-            IF (LNG.EQ.1) WRITE(LU,700) ITERMUR
-            IF (LNG.EQ.2) WRITE(LU,701) ITERMUR
+            WRITE(LU,701) ITERMUR
 !
           ENDIF
- 700      FORMAT(/,1X,'NB DE SOUS-ITERATIONS POUR LA DISSIPATION:',
-     &       1X,I3)
  701      FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS FOR DISSIPATION:',
      &       1X,I3)
- 220      FORMAT(/,1X,'SOUS-ITERATION NUMERO :',1X,I3,/)
  221      FORMAT(/,1X,'SUB-ITERATION NUMBER :',1X,I3,/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) '###< END OF COMPUTATION'
@@ -820,7 +833,7 @@
 !
 !=======================================================================
 !
-          CALL OS('X=CX    ', INCI , SBID , SBID , RADDEG )
+          CALL OS('X=CX    ', X=INCI, C=RADDEG)
 !
 !=======================================================================
 !
@@ -839,7 +852,7 @@
 ! TIME IS THE PEAK WAVE PERIOD: PERPIC
       IF(DEBUG.GT.0) WRITE(LU,*) '> WRITES RESULTS'
           CALL BIEF_DESIMP(ART_FILES(ARTRES)%FMT,VARSOR,
-     &            NPOIN,ART_FILES(ARTRES)%LU,'STD',PERPIC,0,
+     &            NPOIN,ART_FILES(ARTRES)%LU,PERPIC,0,
      &            LISPRD,LEOPRD,
      &            SORLEO,SORIMP,MAXVAR,TEXTE,0,0)
       IF(DEBUG.GT.0) WRITE(LU,*) '< RESULTS WRITTEN'

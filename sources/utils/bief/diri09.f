@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DIRI09
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIRI09
+!                   *****************
 !
      &(X1,X2,X3,
      & A11,A12,A13,A21,A22,A23,A31,A32,A33,
@@ -103,7 +103,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C,Z(1)
+      DOUBLE PRECISION C
 !
       CHARACTER(LEN=1) STODIA
 !
@@ -120,7 +120,7 @@
 !   BOUNDARY CONDITION FOR X1 : "XBOR1" IMPOSED
 !
       CALL CPSTVC(X1,T1)
-      CALL OS  ( 'X=C     ' , T1 , T1 , T1 , 0.D0 )
+      CALL OS('X=C     ', X=T1, C=0.D0)
       CALL OSDBIF ( 'X=Y     ',T1,XBOR1,LIDIR1,KDIR,MESH)
 !
 !-----------------------------------------------------------------------
@@ -128,7 +128,7 @@
 !   BOUNDARY CONDITION FOR X2 : "XBOR2" IMPOSED
 !
       CALL CPSTVC(X2,T2)
-      CALL OS  ( 'X=C     ' , T2 , T2 , T2 , 0.D0 )
+      CALL OS('X=C     ', X=T2, C=0.D0)
       CALL OSDBIF ( 'X=Y     ',T2,XBOR2,LIDIR2,KDIR,MESH)
 !
 !-----------------------------------------------------------------------
@@ -136,7 +136,7 @@
 !   BOUNDARY CONDITION FOR X3 : "XBOR3" IMPOSED
 !
       CALL CPSTVC(X3,T3)
-      CALL OS  ( 'X=C     ' , T3 , T3 , T3 , 0.D0 )
+      CALL OS('X=C     ', X=T3, C=0.D0)
       CALL OSDBIF ( 'X=Y     ',T3,XBOR3,LIDIR3,KDIR,MESH)
 !
 !=======================================================================
@@ -158,9 +158,9 @@
       CALL CPSTVC(X1,SM1)
       CALL CPSTVC(X2,SM2)
       CALL CPSTVC(X3,SM3)
-      CALL OS( 'X=X-Y   ' , SM1 , T4 , T4 , C )
-      CALL OS( 'X=X-Y   ' , SM2 , T5 , T5 , C )
-      CALL OS( 'X=X-Y   ' , SM3 , T6 , T6 , C )
+      CALL OS('X=X-Y   ', X=SM1, Y=T4)
+      CALL OS('X=X-Y   ', X=SM2, Y=T5)
+      CALL OS('X=X-Y   ', X=SM3, Y=T6)
 !
 !=======================================================================
 !
@@ -175,15 +175,15 @@
 ! HAVE THE SAME LENGTH
 !
       IF(MSK) THEN
-        CALL OV( 'X=XY    ',SM1%R,MASKPT%R,Z,C,SM1%DIM1)
-        CALL OV( 'X=XY    ', X1%R,MASKPT%R,Z,C,X1%DIM1)
-        CALL OV( 'X=XY    ', T1%R,MASKPT%R,Z,C,T1%DIM1)
-        CALL OV( 'X=XY    ',SM2%R,MASKPT%R,Z,C,SM2%DIM1)
-        CALL OV( 'X=XY    ', X2%R,MASKPT%R,Z,C,X2%DIM1)
-        CALL OV( 'X=XY    ', T2%R,MASKPT%R,Z,C,T2%DIM1)
-        CALL OV( 'X=XY    ',SM3%R,MASKPT%R,Z,C,SM3%DIM1)
-        CALL OV( 'X=XY    ', X3%R,MASKPT%R,Z,C,X3%DIM1)
-        CALL OV( 'X=XY    ', T3%R,MASKPT%R,Z,C,T3%DIM1)
+        CALL OV('X=XY    ', X=SM1%R, Y=MASKPT%R, DIM1=SM1%DIM1)
+        CALL OV('X=XY    ', X=X1%R, Y=MASKPT%R, DIM1=X1%DIM1)
+        CALL OV('X=XY    ', X=T1%R, Y=MASKPT%R, DIM1=T1%DIM1)
+        CALL OV('X=XY    ', X=SM2%R, Y=MASKPT%R, DIM1=SM2%DIM1)
+        CALL OV('X=XY    ', X=X2%R, Y=MASKPT%R, DIM1=X2%DIM1)
+        CALL OV('X=XY    ', X=T2%R, Y=MASKPT%R, DIM1=T2%DIM1)
+        CALL OV('X=XY    ', X=SM3%R, Y=MASKPT%R, DIM1=SM3%DIM1)
+        CALL OV('X=XY    ', X=X3%R, Y=MASKPT%R, DIM1=X3%DIM1)
+        CALL OV('X=XY    ', X=T3%R, Y=MASKPT%R, DIM1=T3%DIM1)
       ENDIF
 !
 !=======================================================================
@@ -203,29 +203,29 @@
 !
       STODIA = A11%TYPDIA
       A11%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A11,A11 ,T1,C,MESH)
+      CALL OM('M=DMD   ', M=A11, D=T1, MESH=MESH)
       A11%TYPDIA=STODIA
 !
 !=======================================================================
 ! A12 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A12,A12 ,T1,C,MESH)
-      CALL OM( 'M=MD    ' , A12,A12 ,T2,C,MESH)
+      CALL OM('M=DM    ', M=A12, D=T1, MESH=MESH)
+      CALL OM('M=MD    ', M=A12, D=T2, MESH=MESH)
 !
 !=======================================================================
 ! A13 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A13,A13 ,T1,C,MESH)
-      CALL OM( 'M=MD    ' , A13,A13 ,T3,C,MESH)
+      CALL OM('M=DM    ', M=A13, D=T1, MESH=MESH)
+      CALL OM('M=MD    ', M=A13, D=T3, MESH=MESH)
 !
 !=======================================================================
 ! A21 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A21,A21 ,T2,C,MESH)
-      CALL OM( 'M=MD    ' , A21,A21 ,T1,C,MESH)
+      CALL OM('M=DM    ', M=A21, D=T2, MESH=MESH)
+      CALL OM('M=MD    ', M=A21, D=T1, MESH=MESH)
 !
 !=======================================================================
 ! A22 PRECONDITIONING :
@@ -233,29 +233,29 @@
 !
       STODIA = A22%TYPDIA
       A22%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A22,A22 ,T2,C,MESH)
+      CALL OM('M=DMD   ', M=A22, D=T2, MESH=MESH)
       A22%TYPDIA=STODIA
 !
 !=======================================================================
 ! A23 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A23,A23 ,T2,C,MESH)
-      CALL OM( 'M=MD    ' , A23,A23 ,T3,C,MESH)
+      CALL OM('M=DM    ', M=A23, D=T2, MESH=MESH)
+      CALL OM('M=MD    ', M=A23, D=T3, MESH=MESH)
 !
 !=======================================================================
 ! A31 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A31,A31 ,T3,C,MESH)
-      CALL OM( 'M=MD    ' , A31,A31 ,T1,C,MESH)
+      CALL OM('M=DM    ', M=A31, D=T3, MESH=MESH)
+      CALL OM('M=MD    ', M=A31, D=T1, MESH=MESH)
 !
 !=======================================================================
 ! A32 PRECONDITIONING :
 !=======================================================================
 !
-      CALL OM( 'M=DM    ' , A32,A32 ,T3,C,MESH)
-      CALL OM( 'M=MD    ' , A32,A32 ,T2,C,MESH)
+      CALL OM('M=DM    ', M=A32, D=T3, MESH=MESH)
+      CALL OM('M=MD    ', M=A32, D=T2, MESH=MESH)
 !
 !=======================================================================
 ! A33 PRECONDITIONING :
@@ -263,7 +263,7 @@
 !
       STODIA = A33%TYPDIA
       A33%TYPDIA='0'
-      CALL OM( 'M=DMD   ' , A33,A33 ,T3,C,MESH)
+      CALL OM('M=DMD   ', M=A33, D=T3, MESH=MESH)
       A33%TYPDIA=STODIA
 !
 !-----------------------------------------------------------------------

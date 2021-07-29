@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DISIMP
-!                    *****************
+!                   *****************
+                    SUBROUTINE DISIMP
+!                   *****************
 !
      &(Q,Q2BOR,NUMLIQ,IFRLIQ,NSOLDIS,WORK1,QBOR,NPTFR,MASK,MESH)
 !
@@ -17,6 +17,12 @@
 !+        24/07/2012
 !+        V6P2
 !+
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IFRLIQ         |-->| RANK OF LIQUID BOUNDARY
@@ -36,9 +42,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -57,11 +61,6 @@
       DOUBLE PRECISION Q1
 !
       INTRINSIC ABS
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
 !
 !=======================================================================
 !     COMPUTES FLUX
@@ -105,11 +104,7 @@
         IF(ABS(Q1).LT.1.D-10) THEN
 !         ZERO FLUX: WARNING MESSAGE
           IF(ABS(Q).GT.1.D-10) THEN
-            IF(LNG.EQ.1) WRITE(LU,30) IFRLIQ
-            IF(LNG.EQ.2) WRITE(LU,31) IFRLIQ
-30          FORMAT(1X,'DISIMP : PROBLEME SUR LA FRONTIERE ',1I6,/,1X,
-     &     '           DONNER UN PROFIL DE DEBIT SOLIDE ',/,1X,
-     &     '           DANS LE FICHIER DES CONDITIONS AUX LIMITES')
+            WRITE(LU,31) IFRLIQ
 31          FORMAT(1X,'DISIMP : PROBLEM ON BOUNDARY NUMBER ',1I6,/,1X,
      &     '           GIVE A SOLID DISCHARGE PROFILE  ',/,1X,
      &     '           IN THE BOUNDARY CONDITIONS FILE')

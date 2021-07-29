@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MW0303
-!                    *****************
+!                   *****************
+                    SUBROUTINE MW0303
+!                   *****************
 !
      &(OP, X , DA,TYPDIA,XAS,TYPEXT, Y,C,
      & IKLEM1,DIMIKM,LIMVOI,MXPTVS,NPMAX,NPOIN,TRAV)
@@ -138,8 +138,7 @@
         ELSEIF(TYPDIA(1:1).EQ.'I') THEN
           CALL OV ('X=X+Y   ', TRAV , Y , Z , C , NPOIN )
         ELSEIF(TYPDIA(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -153,16 +152,14 @@
         ELSEIF(TYPDIA(1:1).EQ.'0') THEN
           CALL OV ('X=C     ', TRAV , Y , Z , 0.D0 , NPOIN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2000) TYPDIA
-          IF (LNG.EQ.2) WRITE(LU,2001) TYPDIA
+          WRITE(LU,2001) TYPDIA
           CALL PLANTE(1)
           STOP
         ENDIF
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) TYPEXT
-        IF (LNG.EQ.2) WRITE(LU,1001) TYPEXT
+        WRITE(LU,1001) TYPEXT
         CALL PLANTE(1)
         STOP
 !
@@ -185,8 +182,7 @@
       ELSEIF(OP(1:8).EQ.'X=CAY   ') THEN
         CALL OV ('X=CY    ', X , TRAV , Z , C , NPOIN )
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,3000) OP
-        IF (LNG.EQ.2) WRITE(LU,3001) OP
+        WRITE(LU,3001) OP
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -195,11 +191,8 @@
 !
       RETURN
 !
-1000  FORMAT(1X,'MW0303 (BIEF) : TERMES EXTRADIAG. TYPE INCONNU: ',A1)
 1001  FORMAT(1X,'MW0303 (BIEF) : EXTRADIAG. TERMS  UNKNOWN TYPE : ',A1)
-2000  FORMAT(1X,'MW0303 (BIEF) : DIAGONALE : TYPE INCONNU: ',A1)
 2001  FORMAT(1X,'MW0303 (BIEF) : DIAGONAL : UNKNOWN TYPE : ',A1)
-3000  FORMAT(1X,'MW0303 (BIEF) : OPERATION INCONNUE : ',A8)
 3001  FORMAT(1X,'MW0303 (BIEF) : UNKNOWN OPERATION : ',A8)
 !
 !-----------------------------------------------------------------------

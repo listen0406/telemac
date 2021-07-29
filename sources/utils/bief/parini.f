@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PARINI
-!                    *****************
+!                   *****************
+                    SUBROUTINE PARINI
+!                   *****************
 !
      &(NHP,NHM,INDPU,NPOIN2,NACHB,NPLAN,MESH,NB_NEIGHB,
      & NB_NEIGHB_SEG,NELEM2,IFAPAR,MODASS)
@@ -124,12 +124,7 @@
             DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
-                  IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'PARINI : NBMAXDSHARE TROP PETIT'
-                  ENDIF
-                  IF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
-                  ENDIF
+                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
                   CALL PLANTE(1)
                   STOP
                 ENDIF
@@ -157,15 +152,10 @@
         DO IL=IPID-1,0,-1
           II=0
           DO I=1,NPTIR
-           DO J=2,NBMAXNSHARE
+            DO J=2,NBMAXNSHARE
               IF(NACHB(J,I).EQ.IL) THEN
                 IF(IZH.GT.NBMAXDSHARE) THEN
-                  IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'PARINI : NBMAXDSHARE TROP PETIT'
-                  ENDIF
-                  IF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
-                  ENDIF
+                  WRITE(LU,*) 'PARINI: NBMAXDSHARE TOO SMALL'
                   CALL PLANTE(1)
                   STOP
                 ENDIF
@@ -282,9 +272,9 @@
         CALL BIEF_ALLVEC(1,MESH%BUF_SEND,'BUSEND',IL*3,NB_NEIGHB,0,MESH)
         CALL BIEF_ALLVEC(1,MESH%BUF_RECV,'BURECV',IL*3,NB_NEIGHB,0,MESH)
         IF (MODASS .EQ.3) THEN
-          CALL BIEF_ALLVEC(1,MESH%BUF_SEND_ERR,'BUSEND_ERR',
+          CALL BIEF_ALLVEC(1,MESH%BUF_SEND_ERR,'BSSERR',
      &                     IL*3,NB_NEIGHB,0,MESH)
-          CALL BIEF_ALLVEC(1,MESH%BUF_RECV_ERR,'BURECV_ERR',
+          CALL BIEF_ALLVEC(1,MESH%BUF_RECV_ERR,'BSRERR',
      &                     IL*3,NB_NEIGHB,0,MESH)
         ENDIF
 !
@@ -302,7 +292,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  JMH: FOR SEGMENTS
+!     FOR SEGMENTS
 !
 !     WE ASSUME HERE THAT NB_NEIGHB.GE.NB_NEIGHB_SEG
 !

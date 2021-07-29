@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE NEWSTR
-!                    *****************
+!                   *****************
+                    SUBROUTINE NEWSTR
+!                   *****************
 !
-     &(SETSTR,SETSTR2,DESC,RO,RSTART,NPARAM,ESTIME,KFROT)
+     &(SETSTR,SETSTR2,DESC,RO,RSTART,NPARAM)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
@@ -39,8 +39,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DESC           |-->| DIRECTION OF DESCENT
-!| ESTIME         |---| ???????? NOT USED
-!| KFROT          |-->| LAW OF FRICTION
 !| NPARAM         |-->| NUMBER OF PARAMETERS TO ESTIMATE
 !| RO             |-->| SETSTR=SETSTR2+RO*DESC
 !| RSTART         |-->| LOGICAL, RESTART COMPUTATION BECAUSE OUT OF LIMITS
@@ -60,8 +58,7 @@
       TYPE (BIEF_OBJ)  , INTENT(IN)    :: SETSTR2
       TYPE (BIEF_OBJ)  , INTENT(INOUT) :: SETSTR
       LOGICAL          , INTENT(INOUT) :: RSTART
-      INTEGER          , INTENT(IN)    :: NPARAM,KFROT
-      CHARACTER(LEN=72), INTENT(IN)    :: ESTIME
+      INTEGER          , INTENT(IN)    :: NPARAM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -69,7 +66,8 @@
 !
 !---------------------------------------------------------------------
 !
-      CALL OV( 'X=Y+CZ  ',SETSTR%R,SETSTR2%R,DESC%R,RO,NPARAM)
+      CALL OV('X=Y+CZ  ', X=SETSTR%R, Y=SETSTR2%R, Z=DESC%R, C=RO,
+     &        DIM1=NPARAM)
 !
 !     TESTS LIMITS
 !     LIMITS (1,100)

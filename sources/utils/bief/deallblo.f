@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DEALLBLO
-!                    *****************
+!                   *****************
+                    SUBROUTINE DEALLBLO
+!                   *****************
 !
      &( BLO )
 !
@@ -14,6 +14,11 @@
 !+        25/05/2015
 !+        V7P0
 !+
+!
+!history  S.E.BOURBAN (HRW)
+!+        20/01/2017
+!+        V7P4
+!+        DEALLOCATION of a pointer switched to a NULLIFY statement
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BLO            |-->| THE BLOCK TO BE DEALLOCATED
@@ -47,6 +52,7 @@
                   NULLIFY(BLO%ADR(I)%P%ADR(J)%P)
                 ENDDO
                 DEALLOCATE(BLO%ADR(I)%P%ADR)
+                NULLIFY(BLO%ADR(I)%P%ADR)
               ELSE IF(BLO%ADR(I)%P%TYPE.EQ.2) THEN
                 CALL BIEF_DEALLVEC(BLO%ADR(I)%P)
               ELSE IF(BLO%ADR(I)%P%TYPE.EQ.3) THEN
@@ -59,13 +65,14 @@
                 STOP
               ENDIF
               DEALLOCATE(BLO%ADR(I)%P)
+              NULLIFY(BLO%ADR(I)%P)
             ENDIF
-          ELSE
-            NULLIFY(BLO%ADR(I)%P)
+          NULLIFY(BLO%ADR(I)%P)
           ENDIF
         ENDDO
       ENDIF
       DEALLOCATE(BLO%ADR)
+      NULLIFY(BLO%ADR)
 !
 !-----------------------------------------------------------------------
 !

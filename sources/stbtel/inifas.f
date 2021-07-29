@@ -16,26 +16,7 @@
 ! !      NOM       |MODE!                   ROLE
 ! !________________|____!______________________________________________
 ! ! TYPELE         !<-- ! TYPE D'ELEMENT DU MAILLAGE (ICI TRIANGLES)
-! !________________!____!______________________________________________
-! ! COMMON:        !    !
-! !  GEO:          !    !
-! !    MESH        !<-- ! TYPE DES ELEMENTS DU MAILLAGE
-! !    NDP         !<-- ! NOMBRE DE NOEUDS PAR ELEMENTS ( TOUJOURS 3 )
-! !    NPOIN       !<-- ! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! !    NELEM       !<-- ! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !    NPMAX       ! -->! DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! !                !    ! (NPMAX = NPOIN + 100)
-! !    NELMAX      ! -->! DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! !                !    ! LES ELEMENTS (NELMAX = NELEM + 200)
-! !  FICH:         !    !
-! !    NRES        ! -->! NUMERO DU CANAL DU FICHIER DE SERAFIN
-! !    NGEO       ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !    NLIM      ! -->! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! ¸    NFO1      ¸ -->! NUMERO DU CANAL DU FICHIER TRIANGLE DE TRIGRID
-! !                !    !
-! !  INFO:         !    !
-! !    LNG         !--> ! LANGUE UTILISEE
-! !    LU          !--> ! CANAL DE SORTIE DES MESSAGES
+! ! NGEO           ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
 ! !________________!____!______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -44,7 +25,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) ::       NGEO
@@ -98,12 +79,7 @@
 ! - TRAITEMENT ERREUR DE FICHIER
 !
  8000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4000)
-      IF (LNG.EQ.2) WRITE (LU,4001)
- 4000 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME INIFAS : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER DE MAILLAGE FASTTABS.'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4001)
  4001 FORMAT (//,1X,'****************************'
      &        ,/,1X,'SUBROUTINE INIFAS :'
      &        ,/,1X,'ERROR READING FASTTABS FILE.'

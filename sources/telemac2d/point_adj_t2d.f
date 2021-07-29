@@ -1,6 +1,6 @@
-!                    ************************
-                     SUBROUTINE POINT_ADJ_T2D
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_ADJ_T2D
+!                   ************************
 !
 !
 !***********************************************************************
@@ -37,6 +37,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC !, ONLY : WINDX,WINDY,PATMOS
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -51,12 +52,8 @@
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,20)
-        IF(LNG.EQ.2) WRITE(LU,21)
+        WRITE(LU,21)
       ENDIF
-20    FORMAT(1X,///,26X,'*************************************',/,
-     &26X,              '* ALLOCATION DE LA MEMOIRE (ADJOINT)*',/,
-     &26X,              '*************************************',/)
 21    FORMAT(1X,///,26X,'*************************************',/,
      &26X,              '*    MEMORY ORGANIZATION  (ADJOINT) *',/,
      &26X,              '*************************************',/)
@@ -222,12 +219,8 @@
 ! WRITES OUT TO LISTING :
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,22)
-        IF(LNG.EQ.2) WRITE(LU,23)
+        WRITE(LU,23)
       ENDIF
-22    FORMAT(1X,///,21X,'***************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  *',/,
-     &21X,              '***************************************',/)
 23    FORMAT(1X,///,21X,'************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION ADJ*',/,
      &21X,              '************************************',/)

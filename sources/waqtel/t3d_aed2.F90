@@ -1,20 +1,9 @@
-#if defined HAVE_AED2
-#include "aed2.h"
-#endif
-
-!#define FV_AED_VERS "0.9.21"
-
-!#ifndef DEBUG
-!#define DEBUG      0
-!#endif
-!#define _NO_ODE_   1
-
 !                             ***************
                               MODULE T3D_AED2
 !                             ***************
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P1
 !***********************************************************************
 !
 !brief    Interface for TELEMAC3D to AED2 modules (libaed2)
@@ -44,10 +33,28 @@
 !+        04/2016
 !+        Modifications from fv_aed2.F90 and adaptation to TELEMAC3D
 !
+!history  C.-T. PHAM (LNHE)
+!+        15/11/2018
+!+        V8P0
+!+   Variation of salinity, temperature, density with the order expected
+!+   by AED2 (from top to bottom, then 2D number) + real wind velocity
+!
+#if defined HAVE_AED2
+#include "aed2.h"
+#endif
+
+!#define FV_AED_VERS "0.9.21"
+
+!#ifndef DEBUG
+!#define DEBUG      0
+!#endif
+!#define _NO_ODE_   1
 #if defined HAVE_AED2
       USE AED2_COMMON
       USE FV_ZONES
+      USE FV_AED2_CSV_READER
       USE DECLARATIONS_SPECIAL
+      USE BIEF
 
       IMPLICIT NONE
 
@@ -55,34 +62,34 @@
              NAMES_VAR_AED2, &
              INIT_VAR_AED2_MODELS, &
              SET_ENV_AED2_MODELS, &
-             DO_AED2_MODELS
-!             CLEAN_AED2_MODELS
+             DO_AED2_MODELS, &
+             CLEAN_AED2_MODELS
 
 !#--------------------------------------------------------------------------#
-   !# MODULE DATA
+!# MODULE DATA
 
       AED_REAL :: KW, KSED
       INTEGER  :: SOLUTION_METHOD
 
-   !# MAIN ARRAYS STORING/POINTING TO THE STATE AND DIAGNOSTIC VARIABLES
+!# MAIN ARRAYS STORING/POINTING TO THE STATE AND DIAGNOSTIC VARIABLES
       AED_REAL,DIMENSION(:,:),POINTER :: CC, CC_DIAG
 
-   !# ARRAY POINTING TO THE LAGRANGIAN PARTICLE MASSES AND DIAGNOSTIC PROPERTIES
+!# ARRAY POINTING TO THE LAGRANGIAN PARTICLE MASSES AND DIAGNOSTIC PROPERTIES
       AED_REAL,DIMENSION(:,:),POINTER :: PP
 
-   !# NAME OF FILE BEING USED TO LOAD INITIAL VALUES FOR BENTHIC OR BENTHIC_DIAG VARS
+!# NAME OF FILE BEING USED TO LOAD INITIAL VALUES FOR BENTHIC OR BENTHIC_DIAG VARS
       CHARACTER(LEN=128) :: INIT_VALUES_FILE = ''
 
-   !# MAPS OF SURFACE, BOTTOM AND WET/DRY (ACTIVE) CELLS
+!# MAPS OF SURFACE, BOTTOM AND WET/DRY (ACTIVE) CELLS
       LOGICAL,DIMENSION(:),POINTER :: ACTIVE
       INTEGER,DIMENSION(:),POINTER :: SURF_MAP, BENTH_MAP
 
-   !# ARRAYS FOR WORK, VERTICAL MOVEMENT, AND CROSS-BOUNDARY FLUXES
+!# ARRAYS FOR WORK, VERTICAL MOVEMENT, AND CROSS-BOUNDARY FLUXES
       AED_REAL,ALLOCATABLE,DIMENSION(:,:) :: FLUX
       AED_REAL,ALLOCATABLE,DIMENSION(:)   :: WS, TOTAL
       AED_REAL,ALLOCATABLE,DIMENSION(:)   :: MIN_, MAX_
 
-   !# ARRAYS FOR ENVIRONMENTAL VARIABLES (USED IF THEY ARE NOT SUPPLIED EXTERNALLY)
+!# ARRAYS FOR ENVIRONMENTAL VARIABLES (USED IF THEY ARE NOT SUPPLIED EXTERNALLY)
       AED_REAL,ALLOCATABLE,DIMENSION(:),TARGET :: NIR
       AED_REAL,ALLOCATABLE,DIMENSION(:),TARGET :: PAR
       AED_REAL,ALLOCATABLE,DIMENSION(:),TARGET :: UVA
@@ -91,9 +98,10 @@
 
       AED_REAL,TARGET :: COL_TAUB  ! A TEMP VAR FOR THE TAUB FOR COLUMN (COMPUTED FROM USTAR_BED)
 
-   !# EXTERNAL VARIABLES
+!# EXTERNAL VARIABLES
       AED_REAL :: DTAED2 ! MODIF MAG !DTAED2
-      AED_REAL,DIMENSION(:),  POINTER :: TEMP_AED2, SALT, RHO
+      AED_REAL :: EPS_AED2=1.D-9 ! MODIF MAG !DTAED2
+      AED_REAL,DIMENSION(:),  POINTER :: TEMP_AED2, SALT, RHO_AED2
       AED_REAL,DIMENSION(:),  POINTER :: H_AED2, Z_AED2
       AED_REAL,DIMENSION(:),  POINTER :: EXTCOEFF, TSS, BIO_DRAG
       AED_REAL,DIMENSION(:),  POINTER :: I_0, WND, AIR_TEMP, RAINAED2 ! MODIF MAG !RAINAED2
@@ -102,7 +110,7 @@
       AED_REAL,DIMENSION(:),  POINTER :: FSED_SETL, USTAR_BED
       INTEGER, DIMENSION(:,:),POINTER :: MAT
 
-   !# SWITCHES FOR CONFIGURING MODEL OPERATION AND ACTIVE LINKS WITH THE HOST MODEL
+!# SWITCHES FOR CONFIGURING MODEL OPERATION AND ACTIVE LINKS WITH THE HOST MODEL
       LOGICAL :: LINK_WATER_CLARITY, LINK_WATER_DENSITY,               &
                  LINK_BOTTOM_DRAG, LINK_SURFACE_DRAG,                  &
                  LINK_EXT_PAR, EXT_TSS_EXTINCTION,                     &
@@ -112,13 +120,12 @@
       LOGICAL :: OLD_ZONES = .TRUE.
       LOGICAL :: DO_ZONE_AVERAGING = .FALSE.
 
-   !# INTEGERS STORING NUMBER OF VARIABLES BEING SIMULATED
+!# INTEGERS STORING NUMBER OF VARIABLES BEING SIMULATED
       INTEGER :: N_AED2_VARS, N_VARS, N_VARS_BEN, N_VARS_DIAG
       INTEGER :: N_VARS_DIAG_SHEET
 
       CONTAINS
-!
-!      SUBROUTINE INIT_AED2_MODELS(NAMLST,DNAME,NWQ_VAR,NBEN_VAR,NDIAG_VAR,NAMES,BENNAMES,DIAGNAMES)
+
 !                       ***************************
                         SUBROUTINE INIT_AED2_MODELS &
 !                       ***************************
@@ -175,6 +182,8 @@
 !BEGIN
       WRITE(LU,*) "*** USING AED2 COUPLING ***"
 
+      OLD_ZONES = .TRUE.
+      DO_ZONE_AVERAGING = .FALSE.
       AED2_NML_FILE = 'aed2.nml'
       SOLUTION_METHOD = 1
       LINK_BOTTOM_DRAG = .FALSE.
@@ -190,6 +199,7 @@
       DO_2D_ATM_FLUX = .TRUE.
       DO_LIMITER = .FALSE.
       DO_PARTICLE_BGC = .FALSE.
+      DTAED2 = 0.D0
 
       IF ( AED2_INIT_CORE(DNAME).NE.0 ) THEN
         STOP "INITIALISATION OF AED2_CORE FAILED"
@@ -242,7 +252,7 @@
 
       CALL CHECK_DATA
 
-   !# NAMES = GRAB THE NAMES FROM INFO
+!# NAMES = GRAB THE NAMES FROM INFO
       ALLOCATE(NAMES(1:NWQ_VAR),STAT=STATUS)
       IF (STATUS.NE.0) THEN
         STOP 'ALLOCATE_MEMORY(): ERROR ALLOCATING (NAMES)'
@@ -296,6 +306,33 @@
       ENDDO
 
       CLOSE(NAMLST)
+      ! Intialising all pointers to null
+      CC => null()
+      CC_DIAG => null()
+      PP => null()
+      ACTIVE => null()
+      SURF_MAP => null()
+      benTH_map => null()
+      lpar => null()
+      temp_aed2 => null()
+      salt => null()
+      rho_aed2 => null()
+      h_aed2 => null()
+      Z_aed2 => null()
+      extcoeff => null()
+      tss => null()
+      bio_drag => null()
+      i_0 => null()
+      wnd => null()
+      air_temp => null()
+      rainaed2 => null()
+      area => null()
+      bathy => null()
+      shadefrac => null()
+      rainloss => null()
+      fsed_setl => null()
+      ustar_bed => null()
+      mat => null()
 !
 !-----------------------------------------------------------------------
 !
@@ -411,13 +448,13 @@
       IF (RC.NE.0) STOP 'ALLOCATE_MEMORY(): ERROR ALLOCATING (WS)'
       WS = 0.D0
 
-   !!# PLACE HOLDER FOR LAGRANIGAN PARTICLES
-   !IF(DO_PARTICLE_BGC) THEN
-   !  PP => PP_
-   !END IF
+!!# PLACE HOLDER FOR LAGRANIGAN PARTICLES
+!IF(DO_PARTICLE_BGC) THEN
+!  PP => PP_
+!END IF
 
-   ! ALLOCATE ARRAY FOR PHOTOSYNTHETICALLY ACTIVE RADIATION (PAR).
-   ! THIS WILL BE CALCULATED INTERNALLY DURING EACH TIME STEP.
+! ALLOCATE ARRAY FOR PHOTOSYNTHETICALLY ACTIVE RADIATION (PAR).
+! THIS WILL BE CALCULATED INTERNALLY DURING EACH TIME STEP.
       ALLOCATE(PAR(1:NCELLS),STAT=RC)
       IF (RC.NE.0) STOP 'ALLOCATE_MEMORY(): ERROR ALLOCATING (PAR)'
       PAR = 0.D0
@@ -431,12 +468,12 @@
       IF (RC.NE.0) STOP 'ALLOCATE_MEMORY(): ERROR ALLOCATING (UVB)'
       UVB = 0.D0
 
-   !# ALLOCATE ARRAY FOR SEDIMENTATION FLUXES AND INITIALIZE THESE TO ZERO (NO FLUX).
+!# ALLOCATE ARRAY FOR SEDIMENTATION FLUXES AND INITIALIZE THESE TO ZERO (NO FLUX).
       ALLOCATE(FSED_SETL(1:NCELLS),STAT=RC)
       IF(RC.NE.0) STOP 'ALLOCATE_MEMORY(): ERROR ALLOCATING (FSED_SETL)'
       FSED_SETL = 0.D0
 
-   !# NOW SET INITIAL VALUES
+!# NOW SET INITIAL VALUES
       V = 0
       SV = 0
       DO AV=1,N_AED2_VARS
@@ -496,8 +533,8 @@
 !
 !-----------------------------------------------------------------------
 !
-   !BEGIN
-   !----------------------------------------------------------------------------
+!BEGIN
+!----------------------------------------------------------------------------
       IC = ICHAR(C)
       IF (IC.GE.65 .AND. IC.LT.90) IC = (IC+32)
       TOLOWER = CHAR(IC)
@@ -528,7 +565,7 @@
 !
 !-----------------------------------------------------------------------
 !
-   !BEGIN
+!BEGIN
       RES = .FALSE.
       LEN = LEN_TRIM(A)
       IF ( LEN.NE.LEN_TRIM(B) ) RETURN
@@ -553,7 +590,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE FV_AED2_CSV_READER
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -570,8 +606,8 @@
 !
 !-----------------------------------------------------------------------
 !
-   !BEGIN
-   !----------------------------------------------------------------------------
+!BEGIN
+!----------------------------------------------------------------------------
       UNIT = AED_CSV_READ_HEADER(INIT_VALUES_FILE, CSVNAMES, NCCOLS)
       WRITE(LU,*)'BENTHIC VARS INITIALISED FROM FILE : ', CSVNAMES
       IF (UNIT.LE.0) RETURN !# NO FILE FOUND
@@ -638,7 +674,7 @@
       ENDIF
 
       MEH = AED_CSV_CLOSE(UNIT)
-      !# DO NOT CARE IF CLOSE FAILS
+!# DO NOT CARE IF CLOSE FAILS
 
       IF (ASSOCIATED(CSVNAMES)) DEALLOCATE(CSVNAMES)
       IF (ALLOCATED(VALUES))    DEALLOCATE(VALUES)
@@ -659,16 +695,16 @@
 !                    ******************************
 !
                               (DT_,              &   !
-                            ! 3D ENV VARIABLES
+! 3D ENV VARIABLES
                                TEMP_,            &
                                SALT_,            &
                                RHO_,             &
                                H_,               &
                                TSS_,             &
                                RAD_,             &
-                            ! 3D FEEDBACK ARRAYS
+! 3D FEEDBACK ARRAYS
                                EXTCOEFF_,        &
-                            ! 2D ENV VARIABLES
+! 2D ENV VARIABLES
                                AREA_,            &
                                I_0_,             &
                                WND_,             &
@@ -680,14 +716,15 @@
                                BATHY_,           &
                                MAT_ID_,          &
                                ACTIVE_,          &
-                            ! 2D FEEDBACK ARRAYS
+                               BENTH_MAP_,       &
+! 2D FEEDBACK ARRAYS
                                BIODRAG_,         &
                                SOLARSHADE_,      &
                                RAINLOSS_         &
                                )
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Provide information about TELEMAC-3D data not declared by
@@ -698,6 +735,7 @@
 !| AIR_TEMP_      |-->| AIR TEMPERATURE
 !| AREA_          |-->| CELL AREA
 !| BATHY_         |-->| HEIGHT OF COLUMN BOTTOM
+!| BENTH_MAP_     |-->| NUMBER OF BENTHIC NODES
 !| BIODRAG_       |-->| BIODRAG
 !| DT_            |-->| TIME STEP
 !| EXTCOEFF_      |-->| EXTINCTION COEFFICIENT
@@ -734,6 +772,7 @@
       AED_REAL, INTENT(IN), DIMENSION(:),   POINTER :: RAINLOSS_ ! JC    BATHY,
       AED_REAL, INTENT(IN), DIMENSION(:),   POINTER :: AIR_TEMP_
       INTEGER,  INTENT(IN), DIMENSION(:,:), POINTER :: MAT_ID_
+      INTEGER,  INTENT(IN), DIMENSION(:),   POINTER :: BENTH_MAP_
       LOGICAL,  INTENT(IN), DIMENSION(:),   POINTER :: ACTIVE_
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -743,9 +782,9 @@
 !-----------------------------------------------------------------------
 !
 !BEGIN
-   !# PROVIDE POINTERS TO ARRAYS WITH ENVIRONMENTAL VARIABLES TO AED2.
+!# PROVIDE POINTERS TO ARRAYS WITH ENVIRONMENTAL VARIABLES TO AED2.
 
-   !# 2D (SHEET) VARIABLES BEING POINTED TO
+!# 2D (SHEET) VARIABLES BEING POINTED TO
       AREA => AREA_
       I_0 => I_0_
       WND => WND_
@@ -758,7 +797,7 @@
       BIO_DRAG => BIODRAG_
       AIR_TEMP => AIR_TEMP_
 
-   !# 3D VARIABLES BEING POINTED TO
+!# 3D VARIABLES BEING POINTED TO
       H_AED2    => H_            !# LAYER HEIGHTS [1D ARRAY] NEEDED FOR ADVECTION, DIFFUSION
       Z_AED2    => Z_            !# DEPTH [1D ARRAY], USED TO CALCULATE LOCAL PRESSURE
       EXTCOEFF => EXTCOEFF_ !# BIOGEOCHEMICAL LIGHT ATTENUATION COEFFICIENTS [1D ARRAY],
@@ -766,9 +805,11 @@
       SALT => SALT_
       TEMP_AED2 => TEMP_
 
-      RHO => RHO_
+      RHO_AED2 => RHO_
       TSS => TSS_
       ACTIVE => ACTIVE_
+
+      BENTH_MAP => BENTH_MAP_
 
 !IF ( .NOT. ASSOCIATED(AREA) ) WRITE(LU,*) " NO ASSOCIATION FOR AREA"
 !IF ( .NOT. ASSOCIATED(I_0) ) WRITE(LU,*) " NO ASSOCIATION FOR I_0"
@@ -797,11 +838,11 @@
       ENDIF
 
       IF (OLD_ZONES) THEN
-      !# WE ALLOCATE THE FULL SIZE ARRAY BECAUSE THAT'S HOW THE INDICES ARE PRESENTED
+!# WE ALLOCATE THE FULL SIZE ARRAY BECAUSE THAT'S HOW THE INDICES ARE PRESENTED
         ALLOCATE(ZONE(UBOUND(MAT_ID_,2))) ! JC
         ZONE = 1.
         DO I=1, UBOUND(MAT_ID_,2) ! JC
-          !# USE THE BOTTOM INDEX TO FILL THE ARRAY
+!# USE THE BOTTOM INDEX TO FILL THE ARRAY
           ZONE(I) = MAT_ID_(1,I)! JC
         ENDDO
       ELSE
@@ -810,51 +851,52 @@
       ENDIF
 
 !   WRITE(LU,*)'AED2 RE_INITIALIZE SKIPED STARTING ... '
-   !CALL RE_INITIALIZE() !
+!CALL RE_INITIALIZE() !
 !   WRITE(LU,*)'AED2 RE_INITIALIZE SKIPED COMPLETED'
 
       CONTAINS
 
-!                          ************************
-                           SUBROUTINE RE_INITIALIZE
-!                          ************************
+!!                          ************************
+!                           SUBROUTINE RE_INITIALIZE
+!!                          ************************
+!!
+!!***********************************************************************
+!! WAQTEL      V8P0
+!!***********************************************************************
+!!
+!!brief    Re initialize variables
+!!
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!
+!!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!
+!!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!!     AED_REAL :: FLUX_BEN(N_VARS+N_VARS_BEN)
+!!     AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
+!!     TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
 !
-!***********************************************************************
-! WAQTEL      V7P3
-!***********************************************************************
-!
-!brief    Re initialize variables
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-      AED_REAL :: FLUX_BEN(N_VARS+N_VARS_BEN)
-      AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
-      TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
-
-      INTEGER COL, LEV, TOP, BOT, COUNT, NCOLS
-!
-!-----------------------------------------------------------------------
-!
-   !BEGIN
-      NCOLS = UBOUND(ACTIVE, 1)
-      DO COL=1, NCOLS
-        TOP = SURF_MAP(COL)
-        BOT = BENTH_MAP(COL)
-        COUNT = TOP-BOT+1
-        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
-        DO LEV=1, COUNT
-!         CALL AED2_INITIALIZE(COLUMN, LEV) !!MJ
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-      RETURN
-      END SUBROUTINE RE_INITIALIZE
+!      INTEGER COL, LEV, TOP, BOT, COUNT, NCOLS
+!!
+!!-----------------------------------------------------------------------
+!!
+!!BEGIN
+!      NCOLS = UBOUND(ACTIVE, 1)
+!      DO COL=1, NCOLS
+!        TOP = SURF_MAP(COL)
+!        BOT = BENTH_MAP(COL)
+!        COUNT = TOP-BOT+1
+!!!$        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
+!!! CTP TEMPORARY COMMENTED BECAUSE RE_INITIALIZE NOT CALLED
+!        DO LEV=1, COUNT
+!!         CALL AED2_INITIALIZE(COLUMN, LEV) !!MJ
+!        ENDDO
+!      ENDDO
+!!
+!!-----------------------------------------------------------------------
+!!
+!      RETURN
+!      END SUBROUTINE RE_INITIALIZE
 !
 !-----------------------------------------------------------------------
 !
@@ -957,10 +999,10 @@
                            SUBROUTINE DEFINE_COLUMN &
 !                          ************************
 !
-      (COLUMN, COL, CC, CC_DIAG, FLUX_PEL, FLUX_ATM, FLUX_BEN)
+      (COLUMN, COL, CC, CC_DIAG, FLUX_PEL, FLUX_ATM, FLUX_BEN, NPLAN)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief Set column data structure from global arrays
@@ -973,12 +1015,13 @@
 !| FLUX_ATM          |<->| ATMOSPHERIC FLUXES
 !| FLUX_BEN          |<->| BENTHIC FLUXES
 !| FLUX_PEL          |<->| PELAGIC FLUXES
+!| NPLAN             |-->| NUMBER OF HORIZONTAL PLANES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE (AED2_COLUMN_T), INTENT(INOUT) :: COLUMN(:)
-      INTEGER, INTENT(IN) :: COL
+      INTEGER, INTENT(IN) :: COL,NPLAN
       AED_REAL, TARGET, INTENT(IN) :: CC(:,:)       !# (N_VARS, N_LAYERS)
       AED_REAL, TARGET, INTENT(IN) :: CC_DIAG(:,:)  !# (N_VARS, N_LAYERS)
       AED_REAL, TARGET, INTENT(INOUT) :: FLUX_PEL(:,:) !# (N_VARS, N_LAYERS)
@@ -1007,10 +1050,18 @@
           EV = EV + 1
           SELECT CASE (TVAR%NAME)
             CASE ( 'temperature' )
-              COLUMN(AV)%CELL => TEMP_AED2(TOP:BOT)
-            CASE ( 'salinity' )    ; COLUMN(AV)%CELL => SALT(TOP:BOT)
-            CASE ( 'densigy' )     ; COLUMN(AV)%CELL => RHO(TOP:BOT)
-            CASE ( 'layer_ht' )    ; COLUMN(AV)%CELL => H_AED2(TOP:BOT)
+              COLUMN(AV)%CELL => TEMP_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+            CASE ( 'salinity' )
+              COLUMN(AV)%CELL => SALT(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+            CASE ( 'density' )
+              COLUMN(AV)%CELL => RHO_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+            CASE ( 'layer_ht' )
+              COLUMN(AV)%CELL => H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+!!$            CASE ( 'temperature' )
+!!$              COLUMN(AV)%CELL => TEMP_AED2(TOP:BOT)
+!!$            CASE ( 'salinity' )    ; COLUMN(AV)%CELL => SALT(TOP:BOT)
+!!$            CASE ( 'densigy' )     ; COLUMN(AV)%CELL => RHO_AED2(TOP:BOT)
+!!$            CASE ( 'layer_ht' )    ; COLUMN(AV)%CELL => H_AED2(TOP:BOT)
             CASE ( 'layer_area' )  ; COLUMN(AV)%CELL_SHEET => AREA(COL)
             CASE ( 'rainaed2' )
               COLUMN(AV)%CELL_SHEET => RAINAED2(COL)! DOES IT MEAN THIS VAR IS ALREADY POINTED TO THE CORRECT VARIABLE OF TFFV? JC
@@ -1024,11 +1075,18 @@
             CASE ( 'par' )         ; IF (LINK_EXT_PAR) THEN
                                         COLUMN(AV)%CELL => LPAR(TOP:BOT)
                                      ELSE
-                                        COLUMN(AV)%CELL => PAR(TOP:BOT)
+              COLUMN(AV)%CELL => PAR(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+!!$                                        COLUMN(AV)%CELL => PAR(TOP:BOT)
                                      ENDIF
-            CASE ( 'nir' )         ; COLUMN(AV)%CELL => NIR(TOP:BOT)
-            CASE ( 'uva' )         ; COLUMN(AV)%CELL => UVA(TOP:BOT)
-            CASE ( 'uvb' )         ; COLUMN(AV)%CELL => UVB(TOP:BOT)
+            CASE ( 'nir' )
+              COLUMN(AV)%CELL => NIR(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+            CASE ( 'uva' )
+              COLUMN(AV)%CELL => UVA(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+            CASE ( 'uvb' )
+              COLUMN(AV)%CELL => UVB(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
+!!$            CASE ( 'nir' )         ; COLUMN(AV)%CELL => NIR(TOP:BOT)
+!!$            CASE ( 'uva' )         ; COLUMN(AV)%CELL => UVA(TOP:BOT)
+!!$            CASE ( 'uvb' )         ; COLUMN(AV)%CELL => UVB(TOP:BOT)
             CASE ( 'sed_zone' )    ; COLUMN(AV)%CELL_SHEET => ZONE(COL)
             CASE ( 'wind_speed' )  ; COLUMN(AV)%CELL_SHEET => WND(COL)
             CASE ( 'par_sf' )      ; COLUMN(AV)%CELL_SHEET => I_0(COL)
@@ -1044,7 +1102,8 @@
           IF ( TVAR%SHEET ) THEN
             COLUMN(AV)%CELL_SHEET => CC_DIAG(D, BOT)
           ELSE
-            COLUMN(AV)%CELL => CC_DIAG(D,TOP:BOT)
+!           ABR TO FILL THE WHOLE ARRAY, SO THAT IT CAN BE USED IN OUTPUT
+            COLUMN(AV)%CELL => CC_DIAG(D,TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN)
           ENDIF
         ELSE    !# STATE VARIABLE
           IF ( TVAR%SHEET ) THEN
@@ -1078,15 +1137,21 @@
       (COLUMN, COUNT, FLUX_PEL, FLUX_ATM, FLUX_BEN, H_AED2)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Checks the current values of all state variables and repairs
 !+        these
 !
+!history  M. JODEAU + J. VIDAL HURTADO (LNHE)
+!+        20/02/2018
+!+        V8P0
+!+   Limitation of fluxes to prevent from negative concentrations
+!+   Code similar to glm_aed2.F90
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| COUNT             |-->| NODE
+!| COUNT             |-->| NUMBER OF LAYERS
 !| FLUX_ATM          |<->| ATMOSPHERIC FLUXES
 !| FLUX_BEN          |<->| BENTHIC FLUXES
 !| FLUX_PEL          |<->| PELAGIC FLUXES
@@ -1113,22 +1178,37 @@
       FLUX_ATM = ZERO_
       FLUX_BEN = ZERO_
 
-   !# CALCULATE TEMPORAL DERIVATIVES DUE TO AIR-WATER EXCHANGE.
+!# CALCULATE TEMPORAL DERIVATIVES DUE TO AIR-WATER EXCHANGE.
       CALL AED2_CALCULATE_SURFACE(COLUMN, 1)
 
-   !# DISTRIBUTE THE FLUXES INTO PELAGIC SURFACE LAYER
+!# DISTRIBUTE THE FLUXES INTO PELAGIC SURFACE LAYER
       IF ( DO_2D_ATM_FLUX .OR. COUNT.GT.1 ) THEN
-        FLUX_PEL(:,1) = FLUX_PEL(:,1) + FLUX_ATM(:)/H_AED2(1)
+        IF (H_AED2(1).GT.EPS_AED2) THEN   !!ajout mj
+          FLUX_PEL(:,1) = FLUX_PEL(:,1) + FLUX_ATM(:)/H_AED2(1)
+        ENDIF
       ENDIF
 
       IF ( .NOT. DO_ZONE_AVERAGING ) THEN
-      !# CALCULATE TEMPORAL DERIVATIVES DUE TO BENTHIC EXCHANGE PROCESSES.
+!# CALCULATE TEMPORAL DERIVATIVES DUE TO BENTHIC EXCHANGE PROCESSES.
         CALL AED2_CALCULATE_BENTHIC(COLUMN, COUNT)
-      !# DISTRIBUTE BOTTOM FLUX INTO PELAGIC OVER BOTTOM BOX (I.E., DIVIDE BY LAYER HEIGHT).
-        FLUX_PEL(:,COUNT) = FLUX_PEL(:,COUNT)/H_AED2(COUNT)
+!# DISTRIBUTE BOTTOM FLUX INTO PELAGIC OVER BOTTOM BOX (I.E., DIVIDE BY LAYER HEIGHT).
+        IF (H_AED2(COUNT).GT.EPS_AED2) THEN   !!ajout mj
+!          FLUX_PEL(:,COUNT) = FLUX_PEL(:,COUNT)/H_AED2(COUNT)
+! LIMIT FLUXES DEPENDING ON THE CONCENTRATION, CODE SIMILAR TO glm_aed2.F90
+          FLUX_PEL(:,COUNT) = MAX ( -1.0*CC(:,COUNT) , FLUX_PEL(:,COUNT)/H_AED2(COUNT) )
+        ENDIF
       ENDIF
 
-   !# ADD PELAGIC SINK AND SOURCE TERMS FOR ALL DEPTH LEVELS.
+! LIMIT FLUXES DEPENDING ON THE CONCENTRATION, CODE SIMILAR TO glm_aed2.F90
+! DONE ABOVE
+!      DO I=2,COUNT
+!        IF (H_AED2(I).GT.0.D0) THEN
+!          FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I)/H_AED2(I) ) ! JVH -->
+!          FLUX_PEL(:,I) = MAX ( -1.0*CC(:,I) , FLUX_PEL(:,I) )
+!        ENDIF
+!      ENDDO
+
+!# ADD PELAGIC SINK AND SOURCE TERMS FOR ALL DEPTH LEVELS.
       DO I=1,COUNT
         CALL AED2_CALCULATE(COLUMN, I)
       ENDDO
@@ -1173,7 +1253,7 @@
 !
 !BEGIN
       DO LEV=TOP, BOT
-      !CALL AED2_EQUILIBRATE(COLUMN, LEV)
+!CALL AED2_EQUILIBRATE(COLUMN, LEV)
         V = 0
         DO I=1,N_AED2_VARS
           IF ( AED2_GET_VAR(I, TV) ) THEN
@@ -1201,28 +1281,30 @@
                            SUBROUTINE DO_AED2_MODELS &
 !                          *************************
 !
-      (NCELLS, NCOLS, FLUXAED2)
+      (NCELLS, NCOLS, NPLAN, FLUXAED2, EXTCAED2, TA)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Calculates source terms
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| EXTCAED2          |<--| EXTINCTION COEFFICIENT
+!| FLUXAED2          |<--| SOURCES TERMS
 !| NCELLS            |-->| NUMBER OF 3D NODES
 !| NCOLS             |-->| NUMBER OF 2D NODES
-!| FLUXAED2          |<--| SOURCES TERMS
+!| NPLAN             |-->| NUMBER OF HORIZONTAL PLANES
+!| TA                |-->| TRACERS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NCELLS, NCOLS
-!> SEB @ HRW: ASSUMED SIZE ARRAY (*)
+      INTEGER, INTENT(IN) :: NCELLS, NCOLS, NPLAN
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION , INTENT(INOUT) :: FLUXAED2(:,:,:)
-!      DOUBLE PRECISION , INTENT(OUT  ) :: FLUXAED2(:,:,:)
-!< SEB @ HRW
+      DOUBLE PRECISION , INTENT(OUT  ) :: EXTCAED2(:,:)
+      TYPE(BIEF_OBJ), INTENT(IN) :: TA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1232,27 +1314,30 @@
       AED_REAL :: FLUX_ATM(N_VARS+N_VARS_BEN)
       TYPE (AED2_COLUMN_T) :: COLUMN(N_AED2_VARS)
 
-      INTEGER  I, COL, LEV, TOP, BOT, V
-      AED_REAL RAIN_LOSS
+      INTEGER  I, J, COL, LEV, TOP, BOT, V
 !
 !-----------------------------------------------------------------------
+      FLUXAED2(:,:,:)= 0.D0
+      EXTCAED2(:,:)  = KW
 !
 !BEGIN
 
+!     DO_ZONE_AVERAGING = .FALSE.
       IF ( DO_ZONE_AVERAGING ) THEN
         IF (LINK_EXT_PAR) THEN
           CALL CALC_ZONE_AREAS(NCOLS,TEMP_AED2,SALT,H_AED2,AREA,WND,   &
-                               RHO,EXTCOEFF,I_0,PAR,TSS,ACTIVE,RAINAED2)
+                               RHO_AED2,EXTCOEFF,I_0,PAR,TSS,ACTIVE,   &
+                               RAINAED2)
         ELSE
           CALL CALC_ZONE_AREAS(NCOLS,TEMP_AED2,SALT,H_AED2,AREA,WND,   &
-                               RHO,EXTCOEFF,I_0,LPAR,TSS,ACTIVE,       &
+                               RHO_AED2,EXTCOEFF,I_0,LPAR,TSS,ACTIVE,  &
                                RAINAED2)
         ENDIF
       ENDIF
 
 !OMP DO
-   !#--------------------------------------------------------------------
-   !# LOOP THROUGH COLUMNS DOING JOBS PRIOR TO THE KINETICS BEING SOLVED
+!#--------------------------------------------------------------------
+!# LOOP THROUGH COLUMNS DOING JOBS PRIOR TO THE KINETICS BEING SOLVED
 
       DO COL=1, NCOLS
         IF (.NOT. ACTIVE(COL)) CYCLE
@@ -1260,34 +1345,44 @@
         TOP = SURF_MAP(COL)
         BOT = BENTH_MAP(COL)
 
-        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
+        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,        &
+                           FLUX_BEN,NPLAN)
 
-      !# FIRSTLY RUN THROUGH ALL VARS AND SELECT STATE VARS
+!# FIRSTLY RUN THROUGH ALL VARS AND SELECT STATE VARS
         V = 0
         DO I=1,N_AED2_VARS
           IF ( AED2_GET_VAR(I, TV) ) THEN
             IF ( .NOT. (TV%SHEET .OR. TV%DIAG .OR. TV%EXTERN) ) THEN
               V = V + 1
-              !# ONLY FOR STATE_VARS THAT ARE NOT SHEET
+!# ONLY FOR STATE_VARS THAT ARE NOT SHEET
               IF ( .NOT. ISNAN(TV%MOBILITY) ) THEN
                 WS(TOP:BOT) = TV%MOBILITY
-                CALL SETTLING(BOT-TOP+1,DTAED2,H_AED2(TOP:BOT),        &
+                CALL SETTLING(BOT-TOP+1,DTAED2,                        &
+                              H_AED2(TOP+(COL-1)*NPLAN:                &
+                                     BOT+(COL-1)*NPLAN),               &
                               WS(TOP:BOT),FSED_SETL(COL),COLUMN(I)%CELL)
+!                             WS TO BE DEPENDENT ON COL!
               ENDIF
             ENDIF
           ENDIF
         ENDDO
         CALL CHECK_STATES(COLUMN, TOP, BOT)
 
-      !# POPULATE LOCAL LIGHT/EXTC ARRAYS ONE COLUMN AT A TIME
+!# POPULATE LOCAL LIGHT/EXTC ARRAYS ONE COLUMN AT A TIME
         IF (.NOT. LINK_EXT_PAR) &  !#MH CHECK LINK_EXT_PAR LOGIC
           CALL LIGHT(COLUMN,BOT-TOP+1,I_0(COL),EXTCOEFF(TOP:BOT),      &
-                     PAR(TOP:BOT),H_AED2(TOP:BOT))
+                     PAR(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN),         &
+                     H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
 
-      !# NON-PAR LIGHT FUDGE
-        NIR(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.510D0
-        UVA(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.035D0
-        UVB(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.005D0
+!# NON-PAR LIGHT FUDGE
+        DO I=TOP,BOT
+          NIR(I+(COL-1)*NPLAN) = (PAR(I+(COL-1)*NPLAN)/0.45D0)*0.510D0
+          UVA(I+(COL-1)*NPLAN) = (PAR(I+(COL-1)*NPLAN)/0.45D0)*0.035D0
+          UVB(I+(COL-1)*NPLAN) = (PAR(I+(COL-1)*NPLAN)/0.45D0)*0.005D0
+        ENDDO
+!!$        NIR(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.510D0
+!!$        UVA(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.035D0
+!!$        UVB(TOP:BOT) = (PAR(TOP:BOT)/0.45D0) * 0.005D0
       ENDDO
 !OMP END DO
 
@@ -1298,19 +1393,28 @@
 
 !OMP DO
 
-   !#--------------------------------------------------------------------
-   !# THIS IS THE MAIN WQ SOLUTION LOOP
+!#--------------------------------------------------------------------
+!# THIS IS THE MAIN WQ SOLUTION LOOP
       DO COL=1, NCOLS
 
-      !# FIND TOP AND BOTTOM CELL INDICES BASED ON MAPS PROVIDED BY THE HOST
+!# FIND TOP AND BOTTOM CELL INDICES BASED ON MAPS PROVIDED BY THE HOST
         TOP = SURF_MAP(COL)
         BOT = BENTH_MAP(COL)
 
-      !# COMPUTE BOTTOM SHEAR STRESS FOR THIS COLUMN BASED ON USTAR FROM HOST
-        COL_TAUB = RHO(BOT)*(USTAR_BED(COL)*USTAR_BED(COL))
+!# COMPUTE BOTTOM SHEAR STRESS FOR THIS COLUMN BASED ON USTAR FROM HOST
+        COL_TAUB = RHO_AED2(BOT)*(USTAR_BED(COL)*USTAR_BED(COL))
 
-      !# SET COLUMN DATA STRUCTURE FROM GLOBAL ARRAYS
-        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,FLUX_BEN)
+        DO J=1,N_VARS
+          DO LEV=TOP,BOT
+!# IF BOT .NE. NPLAN, IT IS NOT THE TOP FOR TA%ADR()%P%R
+!!$            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(BOT-LEV)*NCOLS)
+            CC(J,LEV) = TA%ADR(J+2)%P%R(COL+(NPLAN-LEV)*NCOLS)
+          ENDDO
+        ENDDO
+
+!# SET COLUMN DATA STRUCTURE FROM GLOBAL ARRAYS
+        CALL DEFINE_COLUMN(COLUMN,COL,CC,CC_DIAG,FLUX,FLUX_ATM,        &
+                           FLUX_BEN,NPLAN)
 
 !        IF (.NOT. ACTIVE(COL)) THEN
 !          CALL AED2_CALCULATE_RIPARIAN(COLUMN, BOT-TOP+1, ZERO_);
@@ -1322,29 +1426,38 @@
 !        ENDIF
 
 !#IF _NO_ODE_
-      !# FOR THIS COLUMN, DO THE MAIN KINETIC/BGC FLUX CALCULATION
-      !# (THIS INCLUDES WATER COLUMN, SURFACE AND BENTHIC INTERFACES)
+!# FOR THIS COLUMN, DO THE MAIN KINETIC/BGC FLUX CALCULATION
+!# (THIS INCLUDES WATER COLUMN, SURFACE AND BENTHIC INTERFACES)
         CALL CALCULATE_FLUXES(COLUMN,BOT-TOP+1,FLUX(:,TOP:BOT),        &
-                              FLUX_ATM,FLUX_BEN,H_AED2(TOP:BOT))
+                              FLUX_ATM,FLUX_BEN,                       &
+                              H_AED2(TOP+(COL-1)*NPLAN:                &
+                                     BOT+(COL-1)*NPLAN))
 
-      !# FIND THE PARTICLES IN THIS COLUMN AND UPDATE PARTICLE BGC
+!# FIND THE PARTICLES IN THIS COLUMN AND UPDATE PARTICLE BGC
         IF(DO_PARTICLE_BGC) THEN
-          CALL PARTICLES(COLUMN,BOT-TOP+1,H_AED2(TOP:BOT))
+           CALL PARTICLES(COLUMN,BOT-TOP+1,                            &
+                          H_AED2(TOP+(COL-1)*NPLAN:BOT+(COL-1)*NPLAN))
         ENDIF
 
-      !# DO RIPARIAN INTERFACES FOR THIS COLUMN AND UPDATE FLUXES
-      ! IF ( .NOT.  RIPARIAN(COLUMN, ACTIVE(COL), SHADEFRAC(COL), RAINLOSS(COL)) ) &
-      !    CYCLE !!! COMMENTAIRE MJ
+!# DO RIPARIAN INTERFACES FOR THIS COLUMN AND UPDATE FLUXES
+! IF ( .NOT.  RIPARIAN(COLUMN, ACTIVE(COL), SHADEFRAC(COL), RAINLOSS(COL)) ) &
+!    CYCLE !!! COMMENTAIRE MJ
 
-      !# NOW GO FORTH AND SOLVE THE ODE (EULER! - LINK TO FV_ODE WOULD BE NICE)
+!# NOW GO FORTH AND SOLVE THE ODE (EULER! - LINK TO FV_ODE WOULD BE NICE)
         DO LEV = TOP, BOT
           DO I = 1, N_VARS
-            CC(I,LEV)=CC(I,LEV)+DTAED2*FLUX(I,LEV)
+!           EXPLICIT IF FLUX IS POSITIVE
+!           IMPLICIT (USING PATANKAR, 1980) IF THE FLUX IS NEGATIVE
+            IF(FLUX(I,LEV).GE.0.D0) THEN
+              CC(I,LEV)=CC(I,LEV)+DTAED2*FLUX(I,LEV)
+            ELSE
+              CC(I,LEV)=CC(I,LEV)/(1.D0-DTAED2*FLUX(I,LEV)/MAX(CC(I,LEV),1.D-15))
+            ENDIF
 !#IF DEBUG>1
-            !# CHECK FOR NANS
+!# CHECK FOR NANS
             IF ( ISNAN(CC(I,LEV)) ) THEN
               WRITE(LU,*)'NAN AT I = ', I, ' LEV = ', LEV
-              WRITE(LU,*)'H_AED2(LEV) = ', H_AED2(LEV),                &
+              WRITE(LU,*)'H_AED2(LEV) = ', H_AED2(LEV+(COL-1)*NPLAN),  &
                          ' FLUX(I,LEV) = ', FLUX(I,LEV)
               WRITE(LU,*)'TOP OF COLUMN @ ',TOP,' BOTTOM OF COLUMN @ ',&
                          BOT
@@ -1361,10 +1474,10 @@
             CC(I,BOT)=CC(I,BOT)+DTAED2*FLUX(I,BOT)
 
 !#IF DEBUG>1
-            !# CHECK FOR NANS
+!# CHECK FOR NANS
             IF ( ISNAN(CC(I,BOT)) ) THEN
               WRITE(LU,*)'NAN AT I = ', I, ' BOT = ', BOT
-              WRITE(LU,*)'H_AED2(BOT) = ',H_AED2(BOT),                 &
+              WRITE(LU,*)'H_AED2(BOT) = ',H_AED2(BOT+(COL-1)*NPLAN),   &
                          ' FLUX(I,BOT) = ', FLUX(I,BOT)
               CALL STOPIT('NAN VALUE')
             ENDIF
@@ -1373,21 +1486,28 @@
         ENDIF
 !#endif
 
-      !# DO NON-KINETIC UPDATES TO BGC VARIABLES (EQ EQUILIBRATION)
+!# DO NON-KINETIC UPDATES TO BGC VARIABLES (EQ EQUILIBRATION)
         CALL UPDATE(COLUMN, BOT-TOP+1)
 
-      !# NOW THE BGC UPDATES ARE COMPLETE, UPDATE LINKS TO HOST MODEL
+!# NOW THE BGC UPDATES ARE COMPLETE, UPDATE LINKS TO HOST MODEL
         CALL BIODRAG(COLUMN, BOT-TOP+1, BIO_DRAG(COL))
         CALL BIOEXTINCTION(COLUMN, BOT-TOP+1, EXTCOEFF(TOP:BOT))
-      !CALL BIODENSITY()
+!CALL BIODENSITY()
 
         CALL CHECK_STATES(COLUMN, TOP, BOT)
 
-!  AJOUT BOUCLE POUR EXPORTER LES TERMES SOURCES
+!  EXPORT OF SOURCE TERMS
         DO LEV = TOP, BOT
           DO I = 1, N_VARS
-            FLUXAED2(COL,I,BOT-LEV+1)= FLUX(I,LEV)
+!           EXPLICIT IF FLUX IS POSITIVE
+!           IMPLICIT (USING PATANKAR, 1980) IF THE FLUX IS NEGATIVE
+            IF(FLUX(I,LEV).GE.0.D0) THEN
+              FLUXAED2(COL,I,NPLAN-LEV+1) = FLUX(I,LEV)
+            ELSE
+              FLUXAED2(COL,I,NPLAN-LEV+1) = FLUX(I,LEV)/MAX(CC(I,LEV),1.D-15)
+            ENDIF
           ENDDO !N_VARS
+          EXTCAED2(COL,NPLAN-LEV+1) = KW + EXTCOEFF(LEV)
         ENDDO !LEV
       ENDDO ! COLS
 !OMP END DO
@@ -1418,13 +1538,17 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !BEGIN
-   ! DEALLOCATE INTERNAL ARRAYS
+! DEALLOCATE INTERNAL ARRAYS
       IF (ALLOCATED(WS))    DEALLOCATE(WS)
       IF (ALLOCATED(TOTAL)) DEALLOCATE(TOTAL)
       IF (ALLOCATED(NIR))   DEALLOCATE(NIR)
       IF (ALLOCATED(PAR))   DEALLOCATE(PAR)
       IF (ALLOCATED(UVA))   DEALLOCATE(UVA)
       IF (ALLOCATED(UVB))   DEALLOCATE(UVB)
+      IF (ALLOCATED(MIN_))   DEALLOCATE(MIN_)
+      IF (ALLOCATED(MAX_))   DEALLOCATE(MAX_)
+      IF (ALLOCATED(FLUX))   DEALLOCATE(FLUX)
+      IF (ALLOCATED(ZONE))   DEALLOCATE(ZONE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1446,7 +1570,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| COLUMN            |<->| COLUMN DATA STRUCTURE
-!| COUNT             |-->| NODE
+!| COUNT             |-->| NUMBER OF PLANES
 !| EXTC              |<->| EXTINCTION COEFFICIENT
 !| H_                |<->| LAYER THICKNESS
 !| I0                |-->| NET SURFACE IRRADIANCE
@@ -1484,7 +1608,7 @@
       DO I = 2, COUNT
         LOCALEXT = EXTC(I)
 
-      !ZZ = ZZ + 0.5D0*H_(I)
+!ZZ = ZZ + 0.5D0*H_(I)
         ZZ = H_(I)
         PAR_(I) = PAR_(I-1) * EXP( -(KW+LOCALEXT) * ZZ )
       ENDDO
@@ -1539,51 +1663,55 @@
       CU   = 0.D0 !# INITIALIZE INTERFACE FLUXES WITH ZERO
       CMAX = 0.D0 !# INITIALIZE MAXIMUM COURANT NUMBER
 
-   !# COMPUTE MAXIMUM COURANT NUMBER
-   !# CALCULATED AS NUMBER OF LAYERS THAT THE PARTICLES WILL TRAVEL BASED ON SETTLING OR
-   !# BUOYANCY VELOCITY
-   !# THIS NUMBER IS THEN USED TO SPLIT THE VERTICAL MOVEMENT CALCULATIONS TO LIMIT
-   !# MOVEMENT ACROSS A SINGLE LAYER
+!# COMPUTE MAXIMUM COURANT NUMBER
+!# CALCULATED AS NUMBER OF LAYERS THAT THE PARTICLES WILL TRAVEL BASED ON SETTLING OR
+!# BUOYANCY VELOCITY
+!# THIS NUMBER IS THEN USED TO SPLIT THE VERTICAL MOVEMENT CALCULATIONS TO LIMIT
+!# MOVEMENT ACROSS A SINGLE LAYER
       DO K=1,N-1
-      !# SINKING PARTICLES
-        C=ABS(WW(K+1))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
-        IF (C.GT.CMAX) CMAX=C
-      !# RISING PARTICLES
-        C=ABS(WW(K))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
-        IF (C.GT.CMAX) CMAX=C
+!# SINKING PARTICLES
+        IF (H_AED2(K+1)+H_AED2(K).GT.EPS_AED2) THEN   !!ajout mj
+          C=ABS(WW(K+1))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
+          IF (C.GT.CMAX) CMAX=C
+!# RISING PARTICLES
+          C=ABS(WW(K))*DTAED2/(0.5D0*(H_AED2(K+1)+H_AED2(K)))
+          IF (C.GT.CMAX) CMAX=C
+        ENDIF
       ENDDO
 
       IT=MIN(ITMAX,INT(CMAX)+1)
       STEP_DT = DTAED2 / FLOAT(IT);
 
-   !# SPLITTING LOOP
+!# SPLITTING LOOP
       DO I=1, IT
-      !# VERTICAL LOOP
+!# VERTICAL LOOP
         DO K=1,N-1
-        !# COMPUTE THE SLOPE RATION
+!# COMPUTE THE SLOPE RATION
           IF (WW(K).GT.0.D0) THEN !# PARTICLE IS RISING
             YC=Y(K  )     !# CENTRAL VALUE
           ELSE !# NEGATIVE SPEED PARTICLE IS SINKING
             YC=Y(K+1)     !# CENTRAL VALUE
           ENDIF
-          !# COMPUTE THE LIMITED FLUX
+!# COMPUTE THE LIMITED FLUX
           CU(K)=WW(K) * YC
         ENDDO
 
-      !# DO THE UPPER BOUNDARY CONDITIONS
+!# DO THE UPPER BOUNDARY CONDITIONS
         CU(N) = ZERO_       !# FLUX INTO THE DOMAIN FROM ATMOSPHERE
 
-      !# DO THE LOWER BOUNDARY CONDITIONS
+!# DO THE LOWER BOUNDARY CONDITIONS
         IF (WW(1).GT.0.D0) THEN !# PARTICLE IS RISING
           CU(0) = 0.D0  !FLUX FROM BENTHOS IS ZERO
         ELSE  !# PARTICLE IS SETTLING
           CU(0) = WW(1)*Y(1)
           FSED = CU(0) * STEP_DT !# FLUX SETTLED INTO THE SEDIMENTS PER SUB TIME STEP
         ENDIF
-      !# DO THE VERTICAL ADVECTION STEP INCLUDING POSITIVE MIGRATION
-      !# AND SETTLING OF SUSPENDED MATTER.
+!# DO THE VERTICAL ADVECTION STEP INCLUDING POSITIVE MIGRATION
+!# AND SETTLING OF SUSPENDED MATTER.
         DO K=1,N
-          Y(K)=Y(K) - STEP_DT * ((CU(K) - CU(K-1)) / H_AED2(K))
+          IF (H_AED2(K).GT.EPS_AED2) THEN   !!ajout mj
+            Y(K)=Y(K) - STEP_DT * ((CU(K) - CU(K-1)) / H_AED2(K))
+          ENDIF
         ENDDO
       ENDDO !# END OF THE ITERATION LOOP
       FSED = FSED / DTAED2 !# AVERAGE FLUX RATE FOR FULL TIME STEP USED IN AED2
@@ -1620,7 +1748,7 @@
 !-----------------------------------------------------------------------
 !
 !BEGIN
-   !# COMPUTE THE METHODS RELEVANT TO EITHER DRY OR WET CELLS
+!# COMPUTE THE METHODS RELEVANT TO EITHER DRY OR WET CELLS
       IF (.NOT. ACTV) THEN
         CALL AED2_CALCULATE_RIPARIAN(COLUMN, 1, ZERO_);
         CALL AED2_CALCULATE_DRY(COLUMN, 1);
@@ -1629,12 +1757,12 @@
         CALL AED2_CALCULATE_RIPARIAN(COLUMN, 1, ONE);
       ENDIF
 
-   !# UPDATE FEEDBACK ARRAYS TO HOST MODEL, TO REDUCE RAIN (OR IF -VE THEN ADD FLOW)
-   !CALL AED2_RAIN_LOSS(COLUMN, 1, LOCALRAINL); ! COMMENTAIRE MJ
+!# UPDATE FEEDBACK ARRAYS TO HOST MODEL, TO REDUCE RAIN (OR IF -VE THEN ADD FLOW)
+!CALL AED2_RAIN_LOSS(COLUMN, 1, LOCALRAINL); ! COMMENTAIRE MJ
       IF (LINK_RAIN_LOSS) RAIN_LOSS = LOCALRAINL
 
-   !# UPDATE FEEDBACK ARRAYS TO SHADE THE WATER (IE REDUCE INCOMING LIGHT, IO)
-   !CALL AED2_LIGHT_SHADING(COLUMN, 1, LOCALSHADE)
+!# UPDATE FEEDBACK ARRAYS TO SHADE THE WATER (IE REDUCE INCOMING LIGHT, IO)
+!CALL AED2_LIGHT_SHADING(COLUMN, 1, LOCALSHADE)
       IF (LINK_SOLAR_SHADE) SHADE_FRAC = LOCALSHADE
 
       RIPARIAN = .TRUE.
@@ -1807,7 +1935,7 @@
       (COLUMN,COUNT,BIO_DENSITY)
 !
 !***********************************************************************
-! WAQTEL      V7P3
+! WAQTEL      V8P0
 !***********************************************************************
 !
 !brief    Calculate the density addition to be returned to the host
@@ -1824,8 +1952,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I
-      AED_REAL ZZ, LOCALDENSITY
 !
 !-----------------------------------------------------------------------
 !BEGIN

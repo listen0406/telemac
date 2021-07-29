@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE POSITIVE_DEPTHS
-!                    **************************
+!                   **************************
+                    SUBROUTINE POSITIVE_DEPTHS
+!                   **************************
 !
      &(T1,T2,T3,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
      & UNSV2D,NPOIN,GLOSEG1,GLOSEG2,NBOR,NPTFR,
@@ -165,16 +165,15 @@
       DOUBLE PRECISION, INTENT(IN)    :: DT,HBOR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: FLULIM(*)
       TYPE(BIEF_MESH),INTENT(INOUT)   :: MESH
-      DOUBLE PRECISION, INTENT(INOUT) :: FLOPOINT(MESH%NELEM,3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLOPOINT(MESH%NELMAX,3)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,FLODEL,H,FLBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PLUIE
       TYPE(BIEF_OBJ), INTENT(IN)      :: UNSV2D,HN,SMH
-      LOGICAL, INTENT(IN)             :: YASMH,INFO,RAIN
-      LOGICAL, INTENT(IN)             :: COMPUTE_FLODEL
+      LOGICAL, INTENT(IN)             :: YASMH,INFO,RAIN,COMPUTE_FLODEL
       CHARACTER(LEN=24)               :: NAMECODE
       LOGICAL, INTENT(IN), OPTIONAL   :: DOFLULIM,DOFLULIMEBE
       DOUBLE PRECISION, INTENT(INOUT),
-     &                       OPTIONAL, TARGET :: FLULIMEBE(MESH%NELEM,3)
+     &                      OPTIONAL, TARGET :: FLULIMEBE(MESH%NELMAX,3)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -197,14 +196,8 @@
       ENDIF
 !
       IF(MAKEFLULIMEBE.AND..NOT.PRESENT(FLULIMEBE)) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'POSITIVE_DEPTHS : '
-          WRITE(LU,*) 'ARGUMENT FLULIMEBE MANQUANT'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'POSITIVE_DEPTHS: '
-          WRITE(LU,*) 'MISSING ARGUMENT FLULIMEBE'
-        ENDIF
+        WRITE(LU,*) 'POSITIVE_DEPTHS: '
+        WRITE(LU,*) 'MISSING ARGUMENT FLULIMEBE'
         CALL PLANTE(1)
         STOP
       ELSEIF(PRESENT(FLULIMEBE)) THEN
@@ -222,22 +215,17 @@
      &                            FLOPOINT,NAMECODE,NITMAX,
      &                            MAKEFLULIMEBE,PT_FLULIMEBE)
       ELSEIF(OPTION.EQ.2) THEN
-        CALL POSITIVE_DEPTHS_NERD(T1,T2,T3,T4,H,HN,MESH,FLODEL,
+        CALL POSITIVE_DEPTHS_NERD(T1,T2,T4,H,HN,MESH,FLODEL,
      &                            COMPUTE_FLODEL,FLBOR,DT,
      &                            UNSV2D,NPOIN,GLOSEG1,GLOSEG2,
      &                            NBOR,NPTFR,SMH,YASMH,PLUIE,RAIN,
      &                            OPTSOU,FLULIM,LIMPRO,HBOR,KDIR,INFO,
      &                            FLOPOINT,NAMECODE,NITMAX,MAKEFLULIM)
-        ELSE
-            IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OPTION INCONNUE DANS POSITIVE_DEPTHS : ',OPTION
-            ENDIF
-            IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN OPTION IN POSITIVE_DEPTHS: ',OPTION
-            ENDIF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+      ELSE
+        WRITE(LU,*) 'UNKNOWN OPTION IN POSITIVE_DEPTHS: ',OPTION
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE CHECK_CALL
-!                    *********************
+!                   *********************
+                    SUBROUTINE CHECK_CALL
+!                   *********************
 !
      &(IERR, CHFILE)
 !
@@ -33,15 +33,9 @@
 !-----------------------------------------------------------------------
 !
       IF(IERR.NE.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ERREUR ',IERR,'LORS DE L''APPEL A : ',
-     &                          CHFILE
-          WRITE(LU,*) 'TEXTE DE L''ERREUR : ',WRITE_ERROR(IERR)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'ERROR ',IERR,'DURING CALL OF ',CHFILE
-          WRITE(LU,*) 'ERROR TEXT: ',WRITE_ERROR(IERR)
-        ENDIF
+        WRITE(LU,*) 'ERROR ',IERR,'DURING CALL OF ',CHFILE
+        WRITE(LU,*) 'ERROR TEXT: ',WRITE_ERROR(IERR)
+        WRITE(LU,*) TRIM(ERROR_MESSAGE)
         CALL PLANTE(1)
         STOP
       ENDIF

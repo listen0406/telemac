@@ -1,14 +1,14 @@
-!                    *******************************
-                     SUBROUTINE POSITIVE_DEPTHS_NERD
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE POSITIVE_DEPTHS_NERD
+!                   *******************************
 !
-     &(T1,T2,T3,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
+     &(T1,T2,T4,H,HN,MESH,FLODEL,COMPUTE_FLODEL,FLBOR,DT,
      & UNSV2D,NPOIN,GLOSEG1,GLOSEG2,NBOR,NPTFR,
      & SMH,YASMH,PLUIE,RAIN,OPTSOU,FLULIM,LIMPRO,HBOR,KDIR,INFO,
      & FLOPOINT,NAMECODE,NITMAX,MAKEFLULIM)
 !
 !***********************************************************************
-! BIEF   V7P3
+! BIEF   V8P3
 !***********************************************************************
 !
 !brief    Suppresses negative depths by a limitation of fluxes, with the
@@ -52,14 +52,13 @@
 !| SMH            |-->| SOURCE TERMS
 !| T1             |-->| WORK ARRAY
 !| T2             |-->| WORK ARRAY
-!| T3             |-->| WORK ARRAY
 !| T4             |-->| WORK ARRAY
 !| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
 !| YASMH          |-->| IF(YES) SMH MUST BE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_POSITIVE_DEPTHS_NERD => POSITIVE_DEPTHS_NERD
-      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT, INDIC_PDEPT
+      USE DECLARATIONS_TELEMAC, ONLY : DEJA_PDEPT_NERD,INDIC_PDEPT_NERD
       USE INTERFACE_PARALLEL
 !
       USE DECLARATIONS_SPECIAL
@@ -76,7 +75,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FLULIM(*)
       TYPE(BIEF_MESH),INTENT(INOUT)   :: MESH
       DOUBLE PRECISION, INTENT(INOUT) :: FLOPOINT(MESH%NELEM,3)
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T3,T4,FLODEL,H,FLBOR
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T1,T2,T4,FLODEL,H,FLBOR
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: PLUIE
       TYPE(BIEF_OBJ), INTENT(IN)      :: UNSV2D,HN,SMH
       LOGICAL, INTENT(IN)             :: YASMH,INFO,RAIN
@@ -87,9 +86,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,I1,I2,IPTFR,REMAIN,NEWREMAIN,IR,NITER
-      INTEGER NELEM,NSEG
+      INTEGER NELEM,NELMAX,NSEG
       DOUBLE PRECISION C,CPREV,CINIT,HFL1
-      DOUBLE PRECISION SURDT,HSEG1,HSEG2,TET,HFL2
+      DOUBLE PRECISION HSEG1,HSEG2,TET,HFL2
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
 !
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
@@ -97,18 +96,18 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INDIC_PDEPT WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
+!     INDIC_PDEPT_NERD WILL BE A LIST OF SEGMENTS WITH NON ZERO FLUXES
 !     HSEG IS THE DEPTH SHARED BETWEEN SEGMENTS
 !
 !-----------------------------------------------------------------------
 !
-      SURDT=1.D0/DT
       NELEM=MESH%NELEM
+      NELMAX=MESH%NELMAX
       NSEG=MESH%NSEG
 !
-      IF(.NOT.DEJA_PDEPT) THEN
-        ALLOCATE(INDIC_PDEPT(NSEG))
-        DEJA_PDEPT=.TRUE.
+      IF(.NOT.DEJA_PDEPT_NERD) THEN
+        ALLOCATE(INDIC_PDEPT_NERD(NSEG))
+        DEJA_PDEPT_NERD=.TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -121,8 +120,8 @@
           CINIT=MIN(CINIT,HN%R(I))
         ENDDO
         IF(NCSIZE.GT.1) THEN
-          C=P_DMIN(C)
-          CINIT=P_DMIN(CINIT)
+          C=P_MIN(C)
+          CINIT=P_MIN(CINIT)
         ENDIF
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, H MIN=',C
         WRITE(LU,*) 'AVANT TRAITEMENT HAUTEURS NEGATIVES, HN MIN=',CINIT
@@ -133,8 +132,8 @@
             C    =C    +H%R(I) *MESH%IFAC%I(I)/UNSV2D%R(I)
             CINIT=CINIT+HN%R(I)*MESH%IFAC%I(I)/UNSV2D%R(I)
           ENDDO
-          C    =P_DSUM(C    )
-          CINIT=P_DSUM(CINIT)
+          C    =P_SUM(C    )
+          CINIT=P_SUM(CINIT)
         ELSE
           DO I=1,NPOIN
             C    =C    +H%R(I) /UNSV2D%R(I)
@@ -150,7 +149,7 @@
 !
       IF(COMPUTE_FLODEL) THEN
 !       SO FAR HARDCODED OPTION 2
-        CALL FLUX_EF_VF(FLODEL%R,FLOPOINT,NSEG,NELEM,
+        CALL FLUX_EF_VF(FLODEL%R,FLOPOINT,NSEG,NELEM,NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,2)
       ENDIF
@@ -234,7 +233,7 @@
       REMAIN=NSEG
 !
       DO I=1,REMAIN
-        INDIC_PDEPT(I)=I
+        INDIC_PDEPT_NERD(I)=I
       ENDDO
 !
       CPREV=0.D0
@@ -243,7 +242,7 @@
       DO I=1,NSEG
         CPREV=CPREV+ABS(FLODEL%R(I))
       ENDDO
-      IF(NCSIZE.GT.1) CPREV=P_DSUM(CPREV)
+      IF(NCSIZE.GT.1) CPREV=P_SUM(CPREV)
       IF(TESTING) WRITE(LU,*) 'INITIAL SUM OF FLUXES=',CPREV
       CINIT=CPREV
 !
@@ -261,7 +260,7 @@
         ELSE
 !         NOT ALL THE POINTS NEED TO BE INITIALISED NOW
           DO IR=1,REMAIN
-            I=INDIC_PDEPT(IR)
+            I=INDIC_PDEPT_NERD(IR)
             I1=GLOSEG1(I)
             I2=GLOSEG2(I)
             T1%R(I1)=0.D0
@@ -288,7 +287,7 @@
 !       ANYWAY THEY ARE STORED IN T4 THAT WILL BE USED INSTEAD
 !
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -331,7 +330,7 @@
 !       TRANSFER OF FLUXES
 !
         DO IR=1,REMAIN
-          I=INDIC_PDEPT(IR)
+          I=INDIC_PDEPT_NERD(IR)
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
           IF(FLODEL%R(I).GT.EPS_FLUX) THEN
@@ -345,7 +344,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C+FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT(NEWREMAIN)=I
+              INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
               H%R(I1)=H%R(I1)+HSEG1-HFL1
               H%R(I2)=H%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
@@ -363,7 +362,7 @@
               FLODEL%R(I)=FLODEL%R(I)*(1.D0-TET)
               C=C-FLODEL%R(I)
               NEWREMAIN=NEWREMAIN+1
-              INDIC_PDEPT(NEWREMAIN)=I
+              INDIC_PDEPT_NERD(NEWREMAIN)=I
             ELSE
 !             GATHERING DEPTHS
               H%R(I1)=H%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
@@ -377,7 +376,7 @@
       REMAIN=NEWREMAIN
 !     SUMMING THE NEW POSITIVE PARTIAL DEPTHS OF INTERFACE POINTS
       IF(NCSIZE.GT.1) CALL PARCOM(H,2,MESH)
-      IF(NCSIZE.GT.1) C=P_DSUM(C)
+      IF(NCSIZE.GT.1) C=P_SUM(C)
       IF(TESTING) WRITE(LU,*) 'FLUX NON PRIS EN COMPTE=',C
 !
 !     STOP CRITERION
@@ -433,15 +432,11 @@
         ENDIF
         IF(LIMPRO(IPTFR).EQ.KDIR) THEN
           IF(HBOR(IPTFR).LT.0.D0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'HAUTEUR NEGATIVE IMPOSEE A UNE FRONTIERE'
-              WRITE(LU,*) 'VERIFIER VOTRE SOUS-PROGRAMME :'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
-              WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
-            ENDIF
+            WRITE(LU,*) 'NEGATIVE DEPTH PRESCRIBED ON BOUNDARY'
+            WRITE(LU,*) 'CHECK YOUR SPECIFIC SUBROUTINE:'
             IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+              WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
+            ELSEIF(NAMECODE(1:4).EQ.'GAIA') THEN
               WRITE(LU,*) 'BEDLOAD_SOLVS_FE'
             ELSEIF(NAMECODE(1:9).EQ.'TELEMAC2D') THEN
               WRITE(LU,*) 'BORD'
@@ -463,14 +458,14 @@
         DO I=1,NPOIN
           C=MIN(C,H%R(I))
         ENDDO
-        IF(NCSIZE.GT.1) C=P_DMIN(C)
+        IF(NCSIZE.GT.1) C=P_MIN(C)
         WRITE(LU,*) 'APRES TRAITEMENT HAUTEURS NEGATIVES, HMIN=',C
         C=0.D0
         IF(NCSIZE.GT.1) THEN
           DO I=1,NPOIN
             C=C+H%R(I)*MESH%IFAC%I(I)/UNSV2D%R(I)
           ENDDO
-          C=P_DSUM(C)
+          C=P_SUM(C)
         ELSE
           DO I=1,NPOIN
             C=C+H%R(I)/UNSV2D%R(I)
@@ -560,22 +555,33 @@
 !-----------------------------------------------------------------------
 !
       IF(INFO) THEN
-        IF(NAMECODE(1:7).EQ.'SISYPHE') THEN
-          IF(LNG.EQ.1) WRITE(LU,101) NITER
-          IF(LNG.EQ.2) WRITE(LU,102) NITER
+        IF(NAMECODE(1:7).EQ.'SISYPHE'.OR.NAMECODE(1:4).EQ.'GAIA') THEN
+          WRITE(LU,102) NITER
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,201) NITER
-          IF(LNG.EQ.2) WRITE(LU,202) NITER
+          WRITE(LU,202) NITER
         ENDIF
       ENDIF
 !
-101   FORMAT(' EQUATION DE CHARRIAGE RESOLUE EN ',1I5,' ITERATIONS')
+      IF(NITER.EQ.NITMAX) THEN
+        IF(NAMECODE(1:4).EQ.'GAIA') THEN
+          WRITE(LU,103) NITER
+        ELSEIF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+          WRITE(LU,303) NITER
+        ELSE
+          WRITE(LU,203) NITER
+        ENDIF
+      ENDIF
+!
 102   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS')
-201   FORMAT(' HAUTEURS POSITIVES OBTENUES EN ',1I5,' ITERATIONS')
 202   FORMAT(' POSITIVE DEPTHS OBTAINED IN ',1I5,' ITERATIONS')
+103   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
+     & /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS')
+203   FORMAT(' POSITIVE DEPTHS SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
+303   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

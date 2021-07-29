@@ -1,6 +1,6 @@
-!                        ********************
-                         SUBROUTINE BIEF_GSER
-!                        ********************
+!                       ********************
+                        SUBROUTINE BIEF_GSER
+!                       ********************
 !
      &(GAMSER,A,X,GLN)
 !
@@ -56,8 +56,7 @@
 !
       IF(X.LT.0.D0) THEN
 !       Cannot occur when used by ERF or ERFC
-        IF(LNG.EQ.1) WRITE(LU,*) 'BIEF_GSER : X NEGATIF NON PREVU'
-        IF(LNG.EQ.2) WRITE(LU,*) 'BIEF_GSER: UNEXPECTED NEGATIVE X'
+        WRITE(LU,*) 'BIEF_GSER: UNEXPECTED NEGATIVE X'
         CALL PLANTE(1)
         STOP
       ELSEIF(X.EQ.0.D0) THEN
@@ -72,12 +71,7 @@
           SOMME = SOMME + DEL
           IF(ABS(DEL).LT.ABS(SOMME)*EPS) GO TO 110
         ENDDO
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'BIEF_GSER : ITERATION MAXIMUM DEPASSEE : ',ITMAX
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'BIEF_GSER: MAXIMUM OF ITERATIONS REACHED:',ITMAX
-        ENDIF
+        WRITE(LU,*) 'BIEF_GSER: MAXIMUM OF ITERATIONS REACHED:',ITMAX
         CALL PLANTE(1)
         STOP
 110     CONTINUE

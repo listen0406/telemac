@@ -1,6 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_SISYPHE
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_SISYPHE
+!                   ***************************
 !
 !
 !***********************************************************************
@@ -82,6 +82,21 @@
 !+        V7P2
 !+        Integrating liquid boundary file for QS
 !
+!history  R.KOPMANN (BAW)
+!+        07/12/2017
+!+        V7P2
+!+   VSPRES results file for CVSM handled by CAS-file.
+!
+!history  B.GLANDER (BAW)
+!+        05/11/2018
+!+        V7P2
+!+  NEW VARIABLE: ZRL  REFERENCE LEVEL FOR NESTOR
+!
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+  NEW VARIABLES: VOLNESTORCL,VOLNESTORCLA,VOLINI,VCUMUCL,RMASCL
+!+  for mass balance per class including Nestor changes
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -502,6 +517,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLUER_VASE,TOCE_MIXTE,MS_SABLE,MS_VASE
 !
+!     REFERENCE LEVEL FOR NESTOR
+      TYPE(BIEF_OBJ),TARGET :: ZRL
+!
+!
 !-----------------------------------------------------------------------
 !
 !       2) MATRICES
@@ -653,6 +672,7 @@
 !      MAXIMUM NUMBER OF OUTPUT VARIABLES
 !
       INTEGER, PARAMETER :: MAXVAR = 500
+      INTEGER :: NVAR_SIS
 !
 !     MAXIMUM NUMBER OF (LIQUID BOUNDARIES, SOLID BOUNDARIES)
 !
@@ -702,13 +722,15 @@
 !
 !     standard du fichier de geometrie
 !
-      INTEGER STDGEO
+!     INTEGER STDGEO
 !
-      INTEGER LOGDES ,LOGPRE ,OPTBAN ,LVMAC
+!     INTEGER LOGDES ,LOGPRE
+!
+      INTEGER OPTBAN ,LVMAC
 !
 !     HYDRODYNAMIC CODE
 !
-      INTEGER HYDRO
+!     INTEGER HYDRO
 !
 !     MATRIX STORAGE
 !
@@ -736,11 +758,9 @@
 !
       INTEGER NADVAR,N_NAMES_ADVAR
 !
-!> RK @ BAW
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATING in VECTOR MODES
 !
       INTEGER AD_NUMOFDIR
-!< RK @ BAW
 !
 !     COUPLING PERIOD
 !
@@ -751,8 +771,6 @@
       INTEGER, TARGET :: LT
 !
       INTEGER RESOL
-!
-      INTEGER DEPER
 !
 !     FORMULA FOR DEVIATION
 !
@@ -771,7 +789,7 @@
 !
 !     NUMBER OF SIZE-CLASSES OF BED MATERIAL (LESS THAN 10)
 !
-      INTEGER :: NSICLA
+      INTEGER, TARGET :: NSICLA
 !
 !     MAXIMUM NUMBER OF LAYERS ON THE MESH
 !
@@ -1038,16 +1056,6 @@
 !
       LOGICAL :: DOFLUX
 !
-!> RK @ BAW
-!     USE OF SYMBOLIC LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_SYMBLINSOLV       !! JR  moved to declarations_special !!
-!
-!     RESET DERIVATIVES FOR ITERATIVE LINEAR SOLVER FOR AD
-!
-!      LOGICAL AD_LINSOLV_RESETDERIV     !! JR  moved to declarations_special !!
-!< RK @ BAW
-!
 !-----------------------------------------------------------------------
 !
 !       6) REALS
@@ -1119,7 +1127,7 @@
 !
 !     SETTLING VELOCITIES
 !
-      DOUBLE PRECISION XWC(NSICLM)
+      DOUBLE PRECISION, TARGET :: XWC(NSICLM)
 !
 !     CRITICAL SHIELDS PARAMETER
 !
@@ -1163,6 +1171,26 @@
 !
       DOUBLE PRECISION VOLTOT(NSICLM)
 !
+!     INITIAL VOLUME OF SEDIMENT IN EACH CLASS
+!
+      DOUBLE PRECISION VOLINI(NSICLM)
+!
+!     CUMULATED NESTOR VOLUME PER CLASS
+!
+      DOUBLE PRECISION VOLNESTORCL(NSICLM)
+!
+!     NESTOR VOLUME PER CLASS AND TIME STEP
+!
+      DOUBLE PRECISION VOLNESTORCLA(NSICLM)
+!
+!     CUMULATED VOLUME OF FLUXES OVER BOUNDARIES PER CLASS
+!
+      DOUBLE PRECISION VCUMUCL(NSICLM)
+!
+!     CUMULATED VOLUME OF EVOLUTION PER CLASS
+!
+      DOUBLE PRECISION RMASCL(NSICLM)
+!
 !     CRITICAL SHEAR VELOCITY FOR MUD DEPOSITION
 !
       DOUBLE PRECISION :: VITCD
@@ -1204,7 +1232,7 @@
 !
 !     PARTHENIADES CONSTANT
 !
-      DOUBLE PRECISION :: PARTHENIADES
+      DOUBLE PRECISION, TARGET :: PARTHENIADES
 !
 !     MAXIMUM CONCENTRATION
 !
@@ -1236,7 +1264,7 @@
 !
 !     MUD CONCENTRATION AT BOUNDARIES FOR EACH CLASS
 !
-      DOUBLE PRECISION, ALLOCATABLE :: CBOR_CLASSE(:)
+      DOUBLE PRECISION, ALLOCATABLE, TARGET :: CBOR_CLASSE(:)
 !
 !     MUD CONCENTRATION FOR EACH LAYER (Constant)
 !
@@ -1269,6 +1297,10 @@
 !     MINIMUM DEPTH FOR BEDLOAD
 !
       DOUBLE PRECISION :: HMIN_BEDLOAD
+!
+!     SAND FRACTION
+!
+      DOUBLE PRECISION, ALLOCATABLE :: SANFRA(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -1303,7 +1335,7 @@
 !
       CHARACTER(LEN=8) MNEMO(MAXVAR)
 !
-      CHARACTER(LEN=144) COUPLINGSIS
+      CHARACTER(LEN=PATH_LEN) COUPLINGSIS
 !
 !-----------------------------------------------------------------------
 !
@@ -1395,8 +1427,10 @@
 !
       INTEGER, TARGET :: SISRES,SISREF,SISPRE
       INTEGER, TARGET :: SISHYD,SISCOU,SISGEO,SISCLI,SISCAS
-      INTEGER SISFON,SISMAF,SISSEC,SISSEO,SISLIQ,SISFLX
-!
+      INTEGER SISFON,SISSEC,SISSEO,SISLIQ,SISFLX
+      INTEGER SINACT, SINPOL, SINREF, SINRST    ! nestor
+      INTEGER VSPRES
+
 !-----------------------------------------------------------------------
 !
 !      12) SECTIONS
@@ -1438,7 +1472,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: FLXS(:),FLXC(:)
       LOGICAL :: OLD_METHOD_FLUSEC=.FALSE.
       ! flusec_sis
-      TYPE :: FLUXLINE
+      TYPE FLUXLINE
         INTEGER, ALLOCATABLE :: SECTIONIDS(:)
         INTEGER, ALLOCATABLE :: DIRECTION(:)
         INTEGER              :: NOFSECTIONS
@@ -1451,20 +1485,7 @@
       INTEGER :: NUMBEROFLINES_FLUSEC2
       DOUBLE PRECISION TIME_FLUSEC2
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: AT0, DT, TIME_FLUSEC2, MASFIN, RC, XMVE, XMVS, XKV, GRAV,
-     &     SFON, VCE, TETA, HMIN, BETA, DELT, PMAREE, TPREC, PHI0, ZERO,
-     &     CRIT_CFD, FRACSED_GF, CS0, MASSOU, CSF_SABLE, XWC, AC,
-     &     TETA_SUSP, XKX, XKY, PHISED, BETA2, HIDI, FD90, FDM, AVA0,
-     &     ELAY0, VOLTOT, VITCD, VITCE, MASED0, MASINI, MASTEN, MASTOU,
-     &     MASTCP, MASS0, MASDEP, MASDEPT, MASVT, MASV0, MASST, LS0,
-     &     KSPRATIO, KARIM_HOLLY_YANG, KARMAN, PARTHENIADES, CMAX, PI,
-     &     MPM, ALPHA, MOFAC, BIJK, CONC_VASE, TRANS_MASS, TOCE_VASE,
-     &     TOCE_SABLE, CONC_GEL, COEF_N, CONC_MAX, MASBED0, MASBED,
-     &     HMIN_BEDLOAD, TL2_RFC, SLVSED, SLVTRA, TL1_RFC, LASTAT_RFC,
-     &     VCUMU, MASS_GF
-!##< JR @ RWTH
+      SAVE
 !
 
       END MODULE DECLARATIONS_SISYPHE

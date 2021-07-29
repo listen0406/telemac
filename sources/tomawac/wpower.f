@@ -1,9 +1,8 @@
-!                    *****************
-                     SUBROUTINE WPOWER
-!                    *****************
+!                   *****************
+                    SUBROUTINE WPOWER
+!                   *****************
 !
-     &( POWER , F     , DFREQ , CG    , TAILF , NF    , NPLAN ,
-     &  NPOIN2, ROEAU )
+     &( F     , CG    , NF    , NDIRE , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -52,34 +51,31 @@
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| POWER          |<--| WAVE POWER PER METER ALONG WAVE CREST
 !| ROEAU          |-->| WATER DENSITY
 !| TAILF          |-->| FACTEUR DE QUEUE DU SPECTRE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, TAILF , ROEAU,
+     &    DFREQ, POWER
 !
       USE INTERFACE_TOMAWAC, EX_WPOWER => WPOWER
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::          NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: TAILF 
-      DOUBLE PRECISION, INTENT(IN)    :: DFREQ(NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    ::          NF    , NDIRE , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: ROEAU
-      DOUBLE PRECISION, INTENT(INOUT) :: POWER(NPOIN2)!
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER          IP    , JP    , JF
       DOUBLE PRECISION AUX1  , DTETAR, ROGER
 !
 !
-      DTETAR=DEUPI/DBLE(NPLAN)
+      DTETAR=DEUPI/DBLE(NDIRE)
       ROGER=ROEAU*GRAVIT/1000.D0
       DO IP=1,NPOIN2
         POWER(IP)=0.D0
@@ -90,7 +86,7 @@
 !-----C-------------------------------------------------------C
       DO JF=1,NF
         AUX1=DFREQ(JF)*DTETAR
-        DO JP=1,NPLAN
+        DO JP=1,NDIRE
           DO IP=1,NPOIN2
             POWER(IP) = POWER(IP) + F(IP,JP,JF)*CG(IP,JF)*AUX1
           ENDDO
@@ -103,7 +99,7 @@
 !
       IF(TAILF.GT.1.D0) THEN
         AUX1=DTETAR*GRAVIT/(2.D0*DEUPI*TAILF)
-        DO JP=1,NPLAN
+        DO JP=1,NDIRE
           DO IP=1,NPOIN2
             POWER(IP)=POWER(IP) + F(IP,JP,NF)*AUX1
           ENDDO

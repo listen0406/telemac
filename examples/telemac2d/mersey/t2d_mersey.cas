@@ -1,16 +1,3 @@
-/
-/MATRIX STORAGE : 3
-/COUPLING WITH : 'DELWAQ'
-/VOLUMES DELWAQ FILE                 : res-volume.dwq
-/EXCHANGE AREAS DELWAQ FILE          : res-area.dwq
-/VERTICAL FLUXES DELWAQ FILE         : res-flow.dwq
-/BOTTOM SURFACES DELWAQ FILE         : res-horsurf.dwq
-/EXCHANGES BETWEEN NODES DELWAQ FILE : res-frmto.dwq
-/NODES DISTANCES DELWAQ FILE         : res-length.dwq
-/DELWAQ STEERING FILE                : res.hyd
-/DELWAQ PRINTOUT PERIOD = 20
-/
-/
 /-------------------------------------------------------------------/
 /   TELEMAC-2D     VALIDATION TEST CASE NUMBER 16                   /
 /                         MERSEY ESTUARY                            /
@@ -40,9 +27,9 @@
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
 /
-GEOMETRY FILE            = geo_mersey.slf
 FORTRAN FILE             = 'user_fortran'
 BOUNDARY CONDITIONS FILE = geo_mersey.cli
+GEOMETRY FILE            = geo_mersey.slf
 RESULTS FILE             = r2d_mersey.slf
 /
 /----------------------------------------------
@@ -51,18 +38,17 @@ RESULTS FILE             = r2d_mersey.slf
 /
 TITLE                            = 'MERSEY ESTUARY'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,S,B,H'
-GRAPHIC PRINTOUT PERIOD          = 894
+/GRAPHIC PRINTOUT PERIOD          = 894
+GRAPHIC PRINTOUT PERIOD          = 6
 LISTING PRINTOUT PERIOD          = 20
 TIME STEP                        = 50.
 NUMBER OF TIME STEPS             = 894
 MASS-BALANCE                     = YES
-INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED  = NO
 INITIAL CONDITIONS     = 'CONSTANT ELEVATION'
 INITIAL ELEVATION      = 9.2
 /
@@ -86,15 +72,14 @@ VELOCITY DIFFUSIVITY             = 0.2
 /----------------------------------------------
 /
 TYPE OF ADVECTION                = 1;5
-SUPG OPTION                      = 1;2
 SOLVER ACCURACY                  = 1.E-3
 DISCRETIZATIONS IN SPACE         = 12 ; 11
 PROPAGATION                      = YES
 SOLVER                           = 3
-PRECONDITIONING                  = 2
 IMPLICITATION FOR DEPTH          = 0.6
 IMPLICITATION FOR VELOCITY       = 0.6
 BOTTOM SMOOTHINGS                        = 1
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER  = 300
 /
-&FIN
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

@@ -35,7 +35,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NELMAX
       USE INTERFACE_STBTEL, EX_CORDEP => CORDEP
       IMPLICIT NONE
 !

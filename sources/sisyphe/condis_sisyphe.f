@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE CONDIS_SISYPHE
-!                    *************************
+!                   *************************
+                    SUBROUTINE CONDIS_SISYPHE
+!                   *************************
 !
      &(CONSTFLOW)
 !
@@ -37,6 +37,12 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONSTFLOW      |<->|LOGICAL, CONSTANT FLOW DISCHARGE OR NOT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -46,9 +52,7 @@
       USE DECLARATIONS_SISYPHE
       !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -57,15 +61,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER, EXTERNAL      :: P_ISUM
-!##< JR @ RWTH
-!
 !3/ LOCAL VARIABLES
 !--------------------
 !
       INTEGER          :: NZFMAX, I
-      DOUBLE PRECISION :: ZFMAX, C
+      DOUBLE PRECISION :: ZFMAX
 !
 !=======================================================================!
 !=======================================================================!
@@ -76,7 +76,7 @@
       NZFMAX = 0
 !
       IF(CONSTFLOW) THEN
-        CALL OS('X=X+Y   ', ECPL, E, S, C)
+        CALL OS('X=X+Y   ', X=ECPL, Y=E)
 !
         DO I=1,NPOIN
           ZFMAX = ABS(ECPL%R(I)) - CRIT_CFD*HCPL%R(I)
@@ -92,8 +92,8 @@
       ENDIF
 !
       IF(.NOT.CONSTFLOW) THEN
-        CALL OS('X=C     ', ECPL,  S, S, 0.D0)
-        CALL OS('X=Y     ', HCPL, HN, S,    C)
+        CALL OS('X=C     ', X=ECPL, C=0.D0)
+        CALL OS('X=Y     ', X=HCPL, Y=HN)
 !
         IF (NCSIZE.GT.1) THEN
           CALL PARCOM(ECPL,2,MESH)

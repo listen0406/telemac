@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_NUM_BIEF_S
 !***********************************************************************
 ! PROGICIEL : MASCARET       N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
    contains
 
@@ -68,6 +68,7 @@ module M_NUM_BIEF_S
       Erreur%ft = err_84
       Erreur%ft_c = err_84c
       call TRAITER_ERREUR (Erreur, Section)
+      NUM_BIEF_S = -1
       return
    endif
 

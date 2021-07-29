@@ -1,6 +1,6 @@
-!                    **********************
-                     PROGRAM HOMERE_ARTEMIS
-!                    **********************
+!                   **********************
+                    PROGRAM HOMERE_ARTEMIS
+!                   **********************
 !
 !
 !***********************************************************************
@@ -45,7 +45,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER TDEB,TFIN,NCAR,IFLOT
+      INTEGER TDEB,TFIN,NCAR
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='ARTEMIS                 '
 !
@@ -55,11 +55,12 @@
 !======================================================================
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
       TDEB = TIME_IN_SECONDS()
 !
@@ -71,12 +72,12 @@
 !
 !     READS THE STEERING FILE
 !
-      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,CODE)
+      DUMMY = ' '
+      CALL LECDON_ARTEMIS(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 !
 !     OPENS THE FILES
 !
-      IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE,ART_FILES,MAXLU_ART,PATH,NCAR,
      &                     1,.FALSE.)
 !-----------------------------------------------------------------------
@@ -94,24 +95,20 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_CLOSE_FILES(CODE,ART_FILES,MAXLU_ART,.TRUE.)
+      CALL BIEF_CLOSE_FILES(ART_FILES,MAXLU_ART,.TRUE.)
+
+      CALL DEALL_ARTEMIS
+      CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) WRITE(LU,10)
-      IF(LNG.EQ.2) WRITE(LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+      WRITE(LU,11)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
 !
       TFIN = TIME_IN_SECONDS()
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'DUREE DU CALCUL : ',TFIN-TDEB,' SECONDES'
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
-      ENDIF
+      WRITE(LU,*) 'COMPUTER TIME: ',TFIN-TDEB,' SECONDS'
 !
 !-----------------------------------------------------------------------
 !

@@ -1,8 +1,6 @@
-!                    ***************************
-                     SUBROUTINE PRERES_TELEMAC2D
-!                    ***************************
-!
-     &(IMP,LEO)
+!                   ***************************
+                    SUBROUTINE PRERES_TELEMAC2D
+!                   ***************************
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -65,6 +63,12 @@
 !+   for printing purposes.
 !+   Updating function calls within WRITE statements for NAG compliancy.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -73,14 +77,8 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
       IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL ,INTENT(INOUT)::IMP,LEO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -88,14 +86,9 @@
 !
       DOUBLE PRECISION HHH,HIH,HAH,XMAX
       DOUBLE PRECISION, PARAMETER :: EPSS=1.E-10
-      DOUBLE PRECISION GPRDTIME,LPRDTIME,RESTE
+      DOUBLE PRECISION LPRDTIME,RESTE,SEUIL
 !
       INTRINSIC MAX,SQRT,CEILING
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -141,6 +134,8 @@
               COMPLIS=COMPLIS+1
             ENDIF
           ENDIF
+!         FOR GRAPHICAL OUTPUTS
+          IF(LEO)COMPLEO=COMPLEO+1
         ENDIF
       ENDIF
 !
@@ -167,8 +162,11 @@
             XMAX=H%R(N)+ZF%R(N)
 !           DRY LAND EXCLUDED (TO AVOID RANDOM TIMES)
             IF(XMAX.GT.MAXZ%R(N).AND.H%R(N).GT.0.01D0) THEN
+              IF(SORLEO(28).OR.SORIMP(28))THEN
+                SEUIL=ABS(MAXZ%R(N)-XMAX)/(ABS(MAXZ%R(N))+ABS(XMAX))
+                IF(SEUIL.GT.EPSS) TMAXZ%R(N)=AT
+              ENDIF
               MAXZ%R(N)=XMAX
-              IF(SORLEO(28).OR.SORIMP(28)) TMAXZ%R(N)=AT
             ENDIF
           ENDDO
         ENDIF
@@ -326,10 +324,8 @@
 !                             IELM
         CALL CFLPSI(T9,U,V,DT,11,MESH,MSK,MASKEL)
         CALL MAXI(XMAX,IMAX,T9%R,NPOIN)
-        IF(NCSIZE.GT.1) XMAX = P_DMAX(XMAX)
-        IF(LNG.EQ.1) WRITE(LU,78) XMAX
-        IF(LNG.EQ.2) WRITE(LU,79) XMAX
-78      FORMAT(1X,'PRERES : NOMBRE DE COURANT MAXIMUM :',G16.7)
+        IF(NCSIZE.GT.1) XMAX = P_MAX(XMAX)
+        WRITE(LU,79) XMAX
 79      FORMAT(1X,'PRERES: MAXIMUM COURANT NUMBER: ',G16.7)
       ENDIF
 !
@@ -365,9 +361,7 @@
 ! UPDATE THE POINTERS TO THE DIFFERENTIATED VARIABLES
 !=======================================================================
 !
-!     TODO: TRY NOT USING THE HARDCODED NUMBER 34
-!
-      J = 34+1+NTRAC+2*NPERIAF+VARCL%N
+      J = ADR_TRAC+NTRAC+2*NPERIAF+VARCL%N
       DO I = 1,NADVAR
         IF((LEO.AND.SORLEO(J)).OR.(IMP.AND.SORIMP(J))) THEN
           CALL AD_GET_TELEMAC2D(I,ADVAR%ADR(I)%P)
@@ -404,20 +398,51 @@
                 HHH = 0.D0
                 IF(LIST_PTS(N).GT.0) HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
                 HIH = HHH
-                HIH = P_DMIN(HIH)
+                HIH = P_MIN(HIH)
                 HAH = HHH
-                HAH = P_DMAX(HAH)
+                HAH = P_MAX(HAH)
                 WRITE(LU,*) NAME_PTS(N),' : ',HIH+HAH
               ELSE
                 WRITE(LU,*) NAME_PTS(N),' : ',
      &                                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
               ENDIF
             ENDDO
+            IF(T2D_FILES(T2DRFO)%NAME(1:1).NE.' ') THEN
+              IF(IPID.EQ.0) THEN
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+                WRITE(T2D_FILES(T2DRFO)%LU,*) TEXTE(I)(1:16)
+                WRITE(T2D_FILES(T2DRFO)%LU,*) ' '
+              ENDIF
+              DO N=1,NPTS
+!             IN PARALLEL POINT DOES NOT ALWAYS EXIST, MAYBE ELSEWHERE
+                IF(NCSIZE.GT.1) THEN
+                  HHH = 0.D0
+                  IF(LIST_PTS(N).GT.0)THEN
+                    HHH=VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                  ENDIF
+                  HIH = HHH
+                  HIH = P_MIN(HIH)
+                  HAH = HHH
+                  HAH = P_MAX(HAH)
+                  IF(IPID.EQ.0) THEN
+                    WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : '
+     &                      ,HIH+HAH
+                  ENDIF
+                ELSE
+                  WRITE(T2D_FILES(T2DRFO)%LU,*) NAME_PTS(N),' : ',
+     &                    VARSOR%ADR(I)%P%R(LIST_PTS(N))
+                ENDIF
+              ENDDO
+            ENDIF
           ENDIF
         ENDDO
       ENDIF
 !
 !=======================================================================
+!
+      CALL USER_PRERES_TELEMAC2D
 !
       RETURN
       END

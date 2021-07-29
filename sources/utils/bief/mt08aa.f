@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT08AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT08AA
+!                   *****************
 !
      &(  A11 , A12 , A13 ,
      &   A21 , A22 , A23 ,
@@ -185,10 +185,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
-200       FORMAT(1X,'MT08AA (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &              1I6,' VERIFIER ICOORD')
+          WRITE(LU,201) ICOORD
 201       FORMAT(1X,'MT08AA (BIEF) : IMPOSSIBLE COMPONENT ',
      &              1I6,' CHECK ICOORD')
           CALL PLANTE(1)
@@ -200,10 +197,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF
-100     FORMAT(1X,'MT08AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' NON PREVUE')
+        WRITE(LU,101) IELMF
 101     FORMAT(1X,'MT08AA (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F : ',1I6,' NOT AVAILABLE')
         CALL PLANTE(1)

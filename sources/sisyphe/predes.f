@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE PREDES
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREDES
+!                   *****************
 !
-     &(LLT,AAT)
+     &(LLT,AAT,YAGOUT,CODE)
 !
 !***********************************************************************
 ! SISYPHE   V6P2                                   01/07/2012
@@ -40,7 +40,10 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AAT            |-->| CURRENT TIME (FOR BUILDING SOLUTIONS)
+!| CODE           |-->| NAME OF CALLING PROGRAMME (TELEMAC2D OR 3D)
 !| LLT            |-->| LOCAL LT (MAY BE LT-1+PERCOU)
+!| YAGOUT         |-->| LOGICAL: IF YES GRAPHIC OUTPUT ANYWAY
+!|                |   | (STEERED BY T2D)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -49,8 +52,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: LLT
-      DOUBLE PRECISION, INTENT(IN) :: AAT
+      INTEGER          , INTENT(IN) :: LLT
+      DOUBLE PRECISION , INTENT(IN) :: AAT
+      CHARACTER(LEN=24), INTENT(IN) :: CODE
+      LOGICAL          , INTENT(IN) :: YAGOUT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -68,6 +73,8 @@
       IF(LLT.EQ.LTT.AND.LLT.GE.PTINIL) IMP=.TRUE.
       LTT=(LLT/LEOPR)*LEOPR
       IF(LLT.EQ.LTT.AND.LLT.GE.PTINIG) LEO=.TRUE.
+!     IF CODE =TELEMAC2D OUTOUT IS MANAGED BY T2D
+      IF(CODE(8:9).EQ.'2D')LEO=YAGOUT
 !
 !     NO PRINTOUTS REUIRED: LEAVING
       IF (.NOT.(LEO.OR.IMP)) GO TO 1000
@@ -107,7 +114,6 @@
 !     VARIABLES WHICH ARE NOT INITIALISED AT THE FIRST CALL OF PREDES
 !
       IF(LLT.EQ.0) THEN
-!       JMH ON 27/11/2009
         IF((LEO.AND.SORLEO(19)).OR.(IMP.AND.SORIMP(19))) THEN
           CALL OS('X=0     ',X=KS)
         ENDIF
@@ -129,6 +135,8 @@
 !
 !=======================================================================
 !
+      ! USER FUNCTION
+      CALL USER_PREDES(LLT,AAT,YAGOUT,CODE,LEO,IMP)
 1000  CONTINUE
 !
 !=======================================================================

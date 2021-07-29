@@ -1,10 +1,10 @@
-!        **********************************************
-                   MODULE DECLARATIONS_WAQTEL
-!        **********************************************
+!       **********************************************
+                  MODULE DECLARATIONS_WAQTEL
+!       **********************************************
 !
 !
 !***********************************************************************
-! WAQTEL   V7P3
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
@@ -16,7 +16,20 @@
 !+        08/2016
 !+        V7P3
 !+        AED2 coupling
-!+
+!
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes.
+!
+!history  S.E. BOURBAN (HRW)
+!+        21/09/2017
+!+        V7P3
+!+        WAQPROCESS is now a prime number, so that multiple processes
+!+        can be called by multiplication of the prime numbers.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -66,24 +79,57 @@
 !
 !-----------------------------------------------------------------------
 !
-!
-!     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
+!     WAQ PROCESS, A MULTPLICATIVE COMBINATION OF PRIME NUMBERS:
+!     -  2: O2,
+!     -  3: BIOMASS,
+!     -  5: EUTRO,
+!     -  7: MICROPOL,
+!     - 11: THERMIC
+!     - 13: AED2 LIBRARY
+!     - 17: TRACER DEGRADATION
+!     - 19: GHOST PROCESS IN WAITING FOR THE MERGE WITH ICE PROCESS
 !
       INTEGER WAQPROCESS
 !
-!     NUMBER OF TRACERS ADDED WHEN USING WAQPROCESS
+!     TOTAL NUMBER OF TRACERS RELATED TO WAQPROCESS
+!       AND THEIR ASSOCIATED INDICES
 !
-      INTEGER  ADDTR
+      INTEGER WAQTR
+      INTEGER RANKTR(MAXWQVAR)
+!
+!     TOTAL NUMBER OF TRACERS RELATED TO INDIVIDUAL PROCESSES
+!       AND THEIR ASSOCIATED INDICES
+!
+      INTEGER, PARAMETER :: NWAQ_OXYGN = 3
+      INTEGER RANK_OXYGN(NWAQ_OXYGN)
+!
+      INTEGER, PARAMETER :: NWAQ_BIOMA = 5
+      INTEGER RANK_BIOMA(NWAQ_BIOMA)
+!
+      INTEGER, PARAMETER :: NWAQ_EUTRO = 8
+      INTEGER RANK_EUTRO(NWAQ_EUTRO)
+!
+      INTEGER, PARAMETER :: NWAQ_MICRO = 5
+      INTEGER RANK_MICRO(NWAQ_MICRO)
+!
+      INTEGER, PARAMETER :: NWAQ_THERM = 1
+      INTEGER RANK_THERM(NWAQ_THERM)
+!
+      INTEGER :: NWAQ_AED2
+      INTEGER RANK_AED2(MAXWQVAR)
+!
+      INTEGER :: NWAQ_DEGRA
+      INTEGER RANK_DEGRA(MAXWQVAR)
 !
 !     TO KNOW IF A VARIABLE WILL BE EXITED ON FILE, ON LISTING
 !
       LOGICAL SORLEO(MAXWQVAR),SORIMP(MAXWQVAR)
 !
-!     WAQ result FILE NUMBER
+!     WAQ RESULT FILE NUMBER
 !
       INTEGER WAQRES
 !
-!     WAQ boundary condition FILE NUMBER
+!     WAQ BOUNDARY CONDITION FILE NUMBER
 !
       INTEGER WAQCLI
 !
@@ -127,6 +173,11 @@
 !
       INTEGER ATMOSEXCH
 !
+!     NUMBER OF COEFFICIENTS TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE
+!     MODEL IN 3D
+!
+      INTEGER N_C_ATMOS
+!
 !     BRIGHTNESS OF THE SKY
 !
       INTEGER ISKYTYPE
@@ -138,6 +189,56 @@
 !     FORMULA OF ATMOSPHERIC RADIATION (GLM)
 !
       INTEGER IRAY_ATM
+!
+!     LAW OF TRACERS DEGRADATION
+!
+      INTEGER, ALLOCATABLE :: LOITRAC(:)
+!
+!     COEFFICIENT 1 FOR LAW OF TRACERS DEGRADATION
+!     (1 IN CASE OF FUTURE LAW WITH MORE COEF.)
+      DOUBLE PRECISION, ALLOCATABLE :: COEF1TRAC(:)
+!
+!     AED2 COUPLING
+!
+      INTEGER NWQVARS,NWQBEN,NWQDIAGS
+!
+!-----------------------------------------------------------------------
+!
+!     WATER QUALITY INDICES
+!     (EVEN IF SOME ARE DUPLICATED IN TELEMAC)
+!
+!     TEMPERATURE
+      INTEGER IND_T
+!     SALINITY
+      INTEGER IND_S
+!     DISSOLVED O2
+      INTEGER IND_O2
+!     ORGANIC LOAD
+      INTEGER IND_OL
+!     NH4 LOAD
+      INTEGER IND_NH4
+!     PHYTO BIOMASS
+      INTEGER IND_PHY
+!     DISSOLVED PO4
+      INTEGER IND_PO4
+!     POR NON ASSIM
+      INTEGER IND_POR
+!     DISSOLVED NO3
+      INTEGER IND_NO3
+!     NOR NON ASSIM
+      INTEGER IND_NOR
+!     SUSPENDED LOAD
+      INTEGER IND_SS
+!     BED SEDIMENTS
+      INTEGER IND_SF
+!     MICRO POLLUTANT
+      INTEGER IND_C
+!     ABS. SUSP. LOAD.
+      INTEGER IND_CSS
+!     ABSORB. BED SED.
+      INTEGER IND_CSF
+!     THIS COULD ACTUALLY BE AN ARRAY
+      INTEGER IND_AED2(MAXWQVAR)
 !
 !-----------------------------------------------------------------------
 !
@@ -160,6 +261,16 @@
 !     IF TEMPERATURE IS VARIABLE
 !
       LOGICAL YATEMP
+!
+!     AED2 COUPLING
+!
+      LOGICAL :: DEJA_SW
+      LOGICAL :: DEJA_CA
+!
+!     IF YES, SOLAR RADIATION IS READ IN THE ASCII ATMOSPHERIC DATA FILE
+!
+      LOGICAL SOLRADMETEO
+!
 !-----------------------------------------------------------------------
 !
 !       4) REALS
@@ -188,11 +299,15 @@
 !
 !     WATER QUALITY VARIABLES PVAP
 !
-      DOUBLE PRECISION PVAP
+!     DOUBLE PRECISION PVAP
 !
 !     WATER QUALITY VARIABLES RAY3
 !
-      DOUBLE PRECISION RAY3
+!     DOUBLE PRECISION RAY3
+!
+!     SOLAR RADIATION FOR AED2
+!
+      TYPE(BIEF_OBJ), TARGET :: RAYAED2
 !
 !     WATER QUALITY VARIABLES NEBU
 !
@@ -200,7 +315,7 @@
 !
 !     WATER QUALITY VARIABLES - RELATIVE HUMIDITY
 !
-      DOUBLE PRECISION HREL
+!     DOUBLE PRECISION HREL
 !
 !     WATER QUALITY VARIABLES - RAINFALL
 !
@@ -208,7 +323,15 @@
 !
 !     WATER QUALITY VARIABLES - AIR TEMPERATURE
 !
-      TYPE(BIEF_OBJ), TARGET :: TAIR
+!     TYPE(BIEF_OBJ), TARGET :: TAIR
+!
+!     WATER QUALITY VARIABLES - ???
+!
+      TYPE(BIEF_OBJ), TARGET :: TDEW
+!
+!     WATER QUALITY VARIABLES - ???
+!
+      TYPE(BIEF_OBJ), TARGET :: VISBI
 !
 !     VALUE OF THE AIR TEMPERATURE
 !
@@ -217,6 +340,10 @@
 !     WATER QUALITY VARIABLES ZSD (SECCHI LENGTH)
 !
       DOUBLE PRECISION ZSD
+!
+!     WATER QUALITY VARIABLES EXTINC (LIGHT EXTINCTION COEFFICIENT)
+!
+      DOUBLE PRECISION EXTINC
 !
 !     WATER QUALITY VARIABLES NWIND (IF CONSTANT WIND IN SPACE)
 !
@@ -236,7 +363,7 @@
 !
 !     COEFFICIENT TO CALIBRATE THE ATMOSPHERE-WATER EXCHANGE MODEL
 !
-      DOUBLE PRECISION C_ATMOS
+      DOUBLE PRECISION, TARGET :: C_ATMOS
 !
 !     WATER QUALITY VARIABLE: EVAPORATION
 !
@@ -415,12 +542,12 @@
 !
 !
 !
-!     THERMIC PROCESS (COMMON VARIABLES WITH EWCHANGE_WITH_ATMOSPHERE MODULE)
+!     THERMIC PROCESS (COMMON VARIABLES WITH EXCHANGE_WITH_ATMOSPHERE MODULE)
 !
 !
 !     WATER SPECIFIC HEAT
 !
-      DOUBLE PRECISION CP_EAU
+      DOUBLE PRECISION, TARGET :: CP_EAU
 !
 !     AIR SPECIFIC HEAT
 !
@@ -462,9 +589,11 @@
 !
       DOUBLE PRECISION EVAPOR
 !
-!     AED2 COUPLING
 !
-      INTEGER NWQVARS,NWQBEN,NWQDIAGS
+!     AED2 PROCESS
+!
+!
+      DOUBLE PRECISION, ALLOCATABLE :: EXTCAED2(:,:),FLUXAED2(:,:,:)
 !
 !-----------------------------------------------------------------------
 !
@@ -478,7 +607,7 @@
 !
 !     COPY OF SUBMIT STRINGS IN THE DICTIONARY
 !
-      CHARACTER(LEN=144) SUBMIT(4,300)
+      CHARACTER(LEN=PATH_LEN) SUBMIT(4,300)
 
 !     MAXIMUM OF LOGICAL UNITS NUMBERS
 !
@@ -486,20 +615,8 @@
 !
 !     BIEF_FILES STRUCTURES
 !
-      TYPE(BIEF_FILE) :: WAQ_FILES(MAXLU_WAQ)
+      TYPE(BIEF_FILE), TARGET :: WAQ_FILES(MAXLU_WAQ)
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: Default, VCE, LDISP, TDISP, PCO2, PVAP, RAY3, NEBU, HREL,
-     $     RAINFALL, TAIR, ZSD, NWIND, C14_ATM, HTO_ATM, RSW, C_ATMOS,
-     $     EVAPORATION, K120, K520, O2PHOTO, O2NITRI, DEMBEN, ABRS,
-     $     O2SATU, WPOR, WNOR, CMAX, KPE, IK, KP, KN, CTOXIC, TRESPIR,
-     $     PROPHOC, DTP, K320, PRONITC, PERNITS, K360, CMORALG, WLOR, I0
-     $     , K1, K22, K44, PHOTO, RESP, WATTEMP, ERO, TAUS, TAUR, VITCHU
-     $     , CDISTRIB, KDESORP, CP_EAU, CP_AIR, COEF_K, EMA, EMI_EAU,
-     $     CFAER, CCSEDIM, EVAPOR, RO0, TAIR_VALUE
-!##< JR @ RWTH
+      SAVE
 !
       END MODULE DECLARATIONS_WAQTEL
-
-

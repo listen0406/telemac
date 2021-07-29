@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE OV_COMP
-!                    ******************
+!                   ******************
+                    SUBROUTINE OV_COMP
+!                   ******************
 !
      & ( OP , X , Y , Z , C , NPOIN,
      &   X_ERR , Y_ERR , Z_ERR)
@@ -95,7 +95,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(NPOIN),C
+      DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN),Z(*),C
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPOIN)
       DOUBLE PRECISION,OPTIONAL,INTENT(IN):: Y_ERR(NPOIN),Z_ERR(NPOIN)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: X_ERR(NPOIN)
@@ -105,6 +105,7 @@
 !
       INTEGER I
       DOUBLE PRECISION ERROR,ERROR1,TEMP(NPOIN),TEST
+      DOUBLE PRECISION TMP
 !
       INTRINSIC SQRT,ABS,COS,SIN,ATAN,MAX,MIN
 !
@@ -251,7 +252,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(Y(I),Z(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR)
      &       .AND. PRESENT (Z_ERR))THEN
             X_ERR(I)=X_ERR(I)+(Y(I) * Z_ERR(I))
@@ -268,7 +270,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(Y(I),Z(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),-TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,-TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR)
      &       .AND. PRESENT (Z_ERR))THEN
             TEMP(I)=(Y(I) * Z_ERR(I))
@@ -284,7 +287,7 @@
         CASE('CXY   ')
 !
         DO I=1,NPOIN
-           X(I) = C * X(I) * Y(I)
+          X(I) = C * X(I) * Y(I)
         ENDDO
 !
 !-----------------------------------------------------------------------
@@ -355,7 +358,8 @@
         CASE('X+Y   ')
 !
         DO I=1,NPOIN
-          CALL TWOSUM(X(I),Y(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,Y(I),X(I),ERROR)
           IF (PRESENT (X_ERR) .AND. PRESENT (Y_ERR))THEN
             X_ERR(I)=(X_ERR(I)+Y_ERR(I))+ERROR
           ENDIF
@@ -366,7 +370,8 @@
 !
         CASE('X-Y   ')
         DO I=1,NPOIN
-          CALL TWOSUM(X(I),-Y(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,-Y(I),X(I),ERROR)
           IF (PRESENT (X_ERR))THEN
             X_ERR(I)=(X_ERR(I)-Y_ERR(I))+ERROR
           ENDIF
@@ -386,7 +391,7 @@
         CASE('CY    ')
 !
         DO I=1,NPOIN
-           CALL TWOPROD(C,Y(I),X(I),ERROR)
+          CALL TWOPROD(C,Y(I),X(I),ERROR)
           IF (PRESENT (X_ERR) .AND. PRESENT (Y_ERR)) THEN
             X_ERR(I)=(C * Y_ERR(I))
             X_ERR(I)=X_ERR(I)+ERROR
@@ -408,7 +413,8 @@
 !
         DO I=1,NPOIN
           CALL TWOPROD(C,Y(I),TEMP(I),ERROR1)
-          CALL TWOSUM(X(I),TEMP(I),X(I),ERROR)
+          TMP = X(I)
+          CALL TWOSUM(TMP,TEMP(I),X(I),ERROR)
           IF (PRESENT (X_ERR).AND. PRESENT (Y_ERR))THEN
             X_ERR(I)=X_ERR(I)+(C* Y_ERR(I))
             ERROR=ERROR + ERROR1
@@ -468,9 +474,7 @@
           IF(Y(I).GE.0.D0) THEN
             X(I) = Y(I)**C
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,100)
-            IF (LNG.EQ.2) WRITE(LU,101)
-100         FORMAT(1X,'OV (BIEF) : Y**C INTERDIT SI Y < 0')
+            WRITE(LU,101)
 101         FORMAT(1X,'OV (BIEF): Y**C FORBIDDEN IF Y < 0')
             CALL PLANTE(1)
             STOP
@@ -561,9 +565,7 @@
 !
         CASE DEFAULT
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) OP
-          IF (LNG.EQ.2) WRITE(LU,1001) OP
-1000      FORMAT(1X,'OV (BIEF) : OPERATION INCONNUE: ',A8)
+          WRITE(LU,1001) OP
 1001      FORMAT(1X,'OV (BIEF) : UNKNOWN OPERATION: ',A8)
           CALL PLANTE(1)
           STOP

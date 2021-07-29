@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE OM5161
-!                    *****************
+!                   *****************
+                    SUBROUTINE OM5161
+!                   *****************
 !
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
      & NULONE,NELBOR,NBOR,NELMAX,SIZDN,SIZXN,SZMXN)
@@ -141,10 +141,7 @@
         IF(TYPDIM.EQ.'Q'.AND.TYPDIN.EQ.'Q') THEN
           CALL OVDB( 'X=X+Y   ' , DM , DN , Z , C , NBOR , SIZDN )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-          IF (LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-198       FORMAT(1X,'OM5161 (BIEF) : TYPDIM = ',A1,' NON PROGRAMME',
-     &      /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPDIN = ',A1)
+          WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
 199       FORMAT(1X,'OM5161 (BIEF) : TYPDIM = ',A1,' NOT IMPLEMENTED',
      &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPDIN = ',A1)
           CALL PLANTE(1)
@@ -153,139 +150,136 @@
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 4)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 5)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 6)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 4)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 5)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 6)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 4)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 5)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 6)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 4)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 5)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 6)
+          ENDDO
+          ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+          ENDDO
+          ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVSYM(NUL1,NUL2) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVSYM(NUL1,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVSYM(NUL2,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVSYM(NUL1,NUL2) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVSYM(NUL1,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVSYM(NUL2,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVSYM(NUL1,NUL2) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVSYM(NUL1,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVSYM(NUL2,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVSYM(NUL1,NUL2) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVSYM(NUL1,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVSYM(NUL2,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
+          ENDDO
+          ENDIF
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-98         FORMAT(1X,'OM5161 (BIEF) : TYPEXM = ',A1,' NE CONVIENT PAS',
-     &       /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
-99         FORMAT(1X,'OM5161 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
-     &       /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+99        FORMAT(1X,'OM5161 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
+     &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -296,144 +290,141 @@
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 4)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 5)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 6)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 4)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 5)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 6)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 4)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 5)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 6)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 4)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 5)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 6)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+          ENDDO
+          ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVNSY(NUL1,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL1,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL2,NUL3) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
-             XM( IEL , CONVNSY(NUL2,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
-             XM( IEL , CONVNSY(NUL3,NUL1) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
-             XM( IEL , CONVNSY(NUL3,NUL2) ) =
-     &       XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVNSY(NUL1,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL1,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL2,NUL3) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL3) ) + XN(K, 3)
+            XM( IEL , CONVNSY(NUL2,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL2,NUL1) ) + XN(K, 1)
+            XM( IEL , CONVNSY(NUL3,NUL1) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL1) ) + XN(K, 2)
+            XM( IEL , CONVNSY(NUL3,NUL2) ) =
+     &      XM( IEL , CONVNSY(NUL3,NUL2) ) + XN(K, 3)
+          ENDDO
+          ENDIF
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           IF(NCSIZE.GT.1) THEN
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             IF(IEL.GT.0) THEN
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVSYM(NUL1,NUL2) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVSYM(NUL1,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVSYM(NUL2,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
-             ENDIF
-           ENDDO
-           ELSE
-           DO K = 1 , SIZXN
-             IEL = NELBOR(K)
-             NUL1=NULONE(K,1)
-             NUL2=NULONE(K,2)
-             NUL3=NULONE(K,3)
-             XM( IEL , CONVSYM(NUL1,NUL2) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
-             XM( IEL , CONVSYM(NUL1,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
-             XM( IEL , CONVSYM(NUL2,NUL3) ) =
-     &       XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
-           ENDDO
-           ENDIF
+          IF(NCSIZE.GT.1) THEN
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            IF(IEL.GT.0) THEN
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVSYM(NUL1,NUL2) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVSYM(NUL1,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVSYM(NUL2,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
+            ENDIF
+          ENDDO
+          ELSE
+          DO K = 1 , SIZXN
+            IEL = NELBOR(K)
+            NUL1=NULONE(K,1)
+            NUL2=NULONE(K,2)
+            NUL3=NULONE(K,3)
+            XM( IEL , CONVSYM(NUL1,NUL2) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL2) ) + XN(K, 1)
+            XM( IEL , CONVSYM(NUL1,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL1,NUL3) ) + XN(K, 2)
+            XM( IEL , CONVSYM(NUL2,NUL3) ) =
+     &      XM( IEL , CONVSYM(NUL2,NUL3) ) + XN(K, 3)
+          ENDDO
+          ENDIF
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,70) OP
-        IF (LNG.EQ.2) WRITE(LU,71) OP
-70      FORMAT(1X,'OM5161 (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,71) OP
 71      FORMAT(1X,'OM5161 (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

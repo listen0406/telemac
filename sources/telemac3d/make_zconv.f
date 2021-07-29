@@ -1,12 +1,12 @@
-!                    *********************
-                     SUBROUTINE MAKE_ZCONV
-!                    *********************
+!                   *********************
+                    SUBROUTINE MAKE_ZCONV
+!                   *********************
 !
-     &(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,NELEM2,OPTBAN,
-     & IKLE2,MESH2D)
+     &(ZCONV,GRAZCO,ZFLATS,DH,HN,ZF,TETAZCOMP,TETAH,NELEM2,NELMAX2,
+     & OPTBAN,IKLE2,MESH2D)
 !
 !***********************************************************************
-! TELEMAC3D   V6P2                                   21/08/2010
+! TELEMAC3D   V7P3
 !***********************************************************************
 !
 !brief    COMPUTES ZCONV AND GRAZCO. THE ADVECTING FIELD WILL BE:
@@ -15,7 +15,12 @@
 !history  J-M HERVOUET (LNHE)
 !+        23/03/2012
 !+        V6P2
-!+
+!+   First version.
+!
+!history  J-M HERVOUET (LNHE)
+!+        11/09/2017
+!+        V7P3
+!+   Adding argument NELMAX2 to be used sometimes instead of NELEM2.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| GRAZCO         |<->| GRADIENT OF ZCONV
@@ -36,8 +41,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: NELEM2,OPTBAN
-      INTEGER, INTENT(IN)            :: IKLE2(NELEM2,3)
+      INTEGER, INTENT(IN)            :: NELEM2,OPTBAN,NELMAX2
+      INTEGER, INTENT(IN)            :: IKLE2(NELMAX2,3)
       DOUBLE PRECISION, INTENT(IN)   :: TETAH,TETAZCOMP
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: ZCONV,GRAZCO
       TYPE(BIEF_OBJ), INTENT(IN)     :: DH,ZFLATS,HN,ZF
@@ -51,9 +56,9 @@
 !-----------------------------------------------------------------------
 !
       DO IELEM=1,NELEM2
-        ZCONV%R(IELEM         )=DH%R(IKLE2(IELEM,1))
-        ZCONV%R(IELEM+  NELEM2)=DH%R(IKLE2(IELEM,2))
-        ZCONV%R(IELEM+2*NELEM2)=DH%R(IKLE2(IELEM,3))
+        ZCONV%R(IELEM          )=DH%R(IKLE2(IELEM,1))
+        ZCONV%R(IELEM+  NELMAX2)=DH%R(IKLE2(IELEM,2))
+        ZCONV%R(IELEM+2*NELMAX2)=DH%R(IKLE2(IELEM,3))
       ENDDO
       IF(ABS(1.D0-TETAZCOMP).GT.1.D-6) THEN
         C=(1.D0-TETAZCOMP)/TETAH
@@ -66,11 +71,11 @@
             I1=IKLE2(IELEM,1)
             I2=IKLE2(IELEM,2)
             I3=IKLE2(IELEM,3)
-            ZCONV%R(IELEM         )=ZCONV%R(IELEM         )+
+            ZCONV%R(IELEM          )=ZCONV%R(IELEM          )+
      &      C*(HN%R(I1)+ZF%R(I1))
-            ZCONV%R(IELEM+  NELEM2)=ZCONV%R(IELEM+  NELEM2)+
+            ZCONV%R(IELEM+  NELMAX2)=ZCONV%R(IELEM+  NELMAX2)+
      &      C*(HN%R(I2)+ZF%R(I2))
-            ZCONV%R(IELEM+2*NELEM2)=ZCONV%R(IELEM+2*NELEM2)+
+            ZCONV%R(IELEM+2*NELMAX2)=ZCONV%R(IELEM+2*NELMAX2)+
      &      C*(HN%R(I3)+ZF%R(I3))
           ENDDO
         ENDIF
@@ -79,7 +84,7 @@
 !     COMPUTING THE GRADIENT OF ZCONV
 !
       CALL GRAD_ZCONV(GRAZCO%R,ZCONV%R,MESH2D%XEL%R,MESH2D%YEL%R,
-     &                NELEM2,MESH2D%NELMAX)
+     &                NELEM2,NELMAX2)
 !
 !-----------------------------------------------------------------------
 !

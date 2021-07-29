@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE KEPICL
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPICL
+!                   *****************
 !
-     & (LIKBOF,LIEBOF,LIUBOF,LIKBOL,LIEBOL,LIUBOL,LIKBOS,LIEBOS,LIUBOS,
-     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT,KADH,KLOG,KENTU)
+     & (LIKBOF,LIEBOF,LIUBOF,LIKBOL,LIEBOL,LIUBOL,LIKBOS,LIEBOS,
+     &  NPTFR,NPLAN,NPOIN2,KENT,KSORT,KENTU)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -29,10 +29,8 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED DISCHARGE
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
-!| KLOG           |-->| CONVENTION FOR LOGARITHMIC SOLID BOUNDARY
 !| KSORT          |-->| CONVENTION FOR FREE OUTPUT
 !| LIEBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON AT THE BOTTOM
 !| LIEBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON EPSILON ON THE LATERAL WALLS
@@ -42,7 +40,6 @@
 !| LIKBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE SURFACE
 !| LIUBOF         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
 !| LIUBOL         |-->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| LIUBOS         |-->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
@@ -58,8 +55,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NPTFR, NPLAN, NPOIN2
-      INTEGER, INTENT(IN)    :: KENT, KSORT, KADH, KLOG, KENTU
-      INTEGER, INTENT(IN)    :: LIUBOF(NPOIN2), LIUBOS(NPOIN2)
+      INTEGER, INTENT(IN)    :: KENT, KSORT, KENTU
+      INTEGER, INTENT(IN)    :: LIUBOF(NPOIN2)
       INTEGER, INTENT(IN)    :: LIUBOL(NPTFR*NPLAN*2)
       INTEGER, INTENT(INOUT) :: LIKBOF(NPOIN2), LIKBOS(NPOIN2)
       INTEGER, INTENT(INOUT) :: LIKBOL(NPTFR*NPLAN*2)

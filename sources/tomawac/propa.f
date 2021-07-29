@@ -1,9 +1,9 @@
-!                    ****************
-                     SUBROUTINE PROPA
-!                    ****************
+!                   ****************
+                    SUBROUTINE PROPA
+!                   ****************
 !
-     &(F,B,SHP,SHZ,SHF,ELT,ETA,FRE,IKLE_EXT,NPOIN3,NPOIN2,
-     & NPLAN,NF,COURAN,TRA01,TRA02,ITR01,T3_01,T3_02,ISUB,MESH3D)
+     &(F,     B,  ELT,    ETA,   FRE,   NPOIN3, NPOIN2,
+     & NDIRE, NF, COURAN, TRA01)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -56,9 +56,9 @@
 !| IKLE_EXT       |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
 !|                |   | OF THE 2D MESH (IN AN EXTENDED FORM)
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NPLAN
+!| NPOIN3         |-->| NPOIN2*NDIRE
 !| SHF            |-->| BARYCENTRIC COORDINATES ALONG F OF THE
 !|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
 !| SHP            |-->| BARYCENTRIC COORDINATES OF THE NODES IN
@@ -66,39 +66,34 @@
 !| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
 !| TRA01          |<->| WORK TABLE
-!| TRA02          |<->| WORK TABLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PROPA => PROPA
       USE STREAMLINE, ONLY : POST_INTERP
-!
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
+      USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
+     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D
+!     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NPLAN,NF
+      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NDIRE,NF
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: B(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,NF)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
-      INTEGER, INTENT(IN)    :: ISUB(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: ITR01(NPOIN3*3)
+      INTEGER, INTENT(INOUT) :: FRE(*)
       LOGICAL, INTENT(IN)            :: COURAN
-!                                       TRA02(NPOIN2,NPLAN,NF)
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TRA02
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: SHP,SHZ,SHF,T3_01,T3_02
-      TYPE(BIEF_OBJ), INTENT(IN)     :: IKLE_EXT
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH3D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IFF,I,I3,IPLAN
-!
-      INTRINSIC MAX
+      INTEGER IFF,I,I3,IDIRE
+      INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
+      INTEGER, ALLOCATABLE :: TMP_ISUB(:)
 !
 !----------------------------------------------------------------------
 !
@@ -107,10 +102,10 @@
 !
       IF(COURAN) THEN
         DO IFF=1,NF
-          DO IPLAN=1,NPLAN
+          DO IDIRE=1,NDIRE
             DO I=1,NPOIN2
-              I3=I+(IPLAN-1)*NPOIN2+(IFF-1)*NPOIN3
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
+              I3=I+(IDIRE-1)*NPOIN2+(IFF-1)*NPOIN3
+              STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDDO
@@ -120,22 +115,41 @@
 !
       DO IFF=1,NF
 !
-!       COPY OF F*B INTO T3_01
+!       COPY OF F*B INTO T3_01=TRA02 ?
 !
         IF(.NOT.COURAN) THEN
-          DO IPLAN=1,NPLAN
+          DO IDIRE=1,NDIRE
             DO I=1,NPOIN2
-              I3=I+(IPLAN-1)*NPOIN2
-              TRA02%R(I3)=F(I,IPLAN,IFF)*B(I,IFF)
+              I3=I+(IDIRE-1)*NPOIN2
+              STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
             ENDDO
           ENDDO
         ENDIF
 !
-        CALL POST_INTERP(TRA02,T3_02,SHP%ADR(IFF)%P%R,
-     &                   SHZ%ADR(IFF)%P%R,SHF%ADR(IFF)%P%R,
+        IF(NCSIZE.GT.1) THEN
+          SIZ_ISUB = NPOIN3
+          JF_ISUB = IFF
+        ELSE
+          SIZ_ISUB = 1
+          JF_ISUB = 1
+        ENDIF
+        IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
+          SIZ_FRE = NPOIN3
+          JF_FRE = IFF
+        ELSE
+          SIZ_FRE = 1
+          JF_FRE = 1
+        ENDIF
+        ! Memory optimisation (intel debug)
+        ALLOCATE(TMP_ISUB(SIZ_ISUB))
+        TMP_ISUB = ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
+        CALL POST_INTERP(STSTOT,T3_02,SSHP1%ADR(IFF)%P%R,
+     &                   SSHZ%ADR(IFF)%P%R,SSHF%ADR(IFF)%P%R,
      &                   IKLE_EXT%I,IKLE_EXT%DIM1,1,
-     &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),FRE(1,IFF),
-     &                   ISUB(1,IFF),3,NPLAN,41,41,NPOIN3,
+     &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),
+     &                   FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
+     &                   TMP_ISUB,
+     &                   3,NDIRE,41,NPOIN3,
      &                   NPOIN2,TRA01,TRA01(1,4),
      &                   T3_01%R,ITR01(1:NPOIN3),
      &                   ITR01(NPOIN3+1:2*NPOIN3),
@@ -144,17 +158,18 @@
      &                   .TRUE.,
 !                      PERIODICITY
      &                   COURAN)
-!                          4D
+!                        4D
+        DEALLOCATE(TMP_ISUB)
 !
         IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
 !
 !       FINAL COMPUTATION OF F
 !
-        DO IPLAN=1,NPLAN
+        DO IDIRE=1,NDIRE
           DO I=1,NPOIN2
-            I3=I+(IPLAN-1)*NPOIN2
+            I3=I+(IDIRE-1)*NPOIN2
 !           MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
-            F(I,IPLAN,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
+            F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
           ENDDO
         ENDDO
 !

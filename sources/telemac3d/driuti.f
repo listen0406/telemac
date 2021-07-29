@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DRIUTI
-!                    *****************
+!                   *****************
+                    SUBROUTINE DRIUTI
+!                   *****************
 !
      & (FRI, RI, ITYP, ITRAC, NPOIN3)
 !
@@ -10,7 +10,7 @@
 !
 !brief    USER DEFINED DAMPING FUNCTIONS.
 !
-!warning  USER SUBROUTINE; DEFAULT VALUE FOR THE DUMPING
+!warning  DEFAULT VALUE FOR THE DUMPING
 !+            FUNCTION (FRI) IS 1
 !warning  THE KEYWORD 'DAMPING FUNCTION' MUST BE SET TO 1 IN
 !+            THE STEERING FILE (USER-DEFINED)
@@ -57,31 +57,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      IF(ITYP.EQ.1) THEN
-!
-!       DAMPING FUNCTION FOR VELOCITIES
-!
-        CALL OV('X=C     ',FRI,FRI,FRI,1.D0,NPOIN3)
-!
-      ELSEIF(ITYP.EQ.2) THEN
-!
-!       DAMPING FUNCTION FOR TRACERS
-!
-        CALL OV('X=C     ',FRI,FRI,FRI,1.D0,NPOIN3)
-!
-      ELSE
-!
-        IF (LNG.EQ.1) WRITE(LU,11) ITYP
-        IF (LNG.EQ.2) WRITE(LU,12) ITYP
-        CALL PLANTE(1)
-        STOP
-!
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-11    FORMAT('DRIUTI: VARIABLE NON PREVUE ITYP: ',I2)
-12    FORMAT('DRIUTI: UNEXPECTED PARAMETER ITYP: ',I2)
+      CALL USER_DRIUTI(FRI, RI, ITYP, ITRAC, NPOIN3)
 !
 !-----------------------------------------------------------------------
 !

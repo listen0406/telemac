@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -29,7 +29,7 @@ subroutine DICHOM( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL            F. MAUREL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 ! FONCTION :        RECHERCHE PAR DICHOTOMIE DES BORNES DE L'INTERVALLE
@@ -91,7 +91,7 @@ subroutine DICHOM( &
 
    !.. Variables locales ..
    !-----------------------
-   integer      :: JM,JMIL,NMAX,NT,JGP1,NMLARG1
+   integer      :: JMIL,NMAX,NT,JGP1,NMLARG1
    real(DOUBLE) :: SG
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
@@ -112,7 +112,7 @@ subroutine DICHOM( &
       If( NT == 1 ) then
          JMIL = IDEB + 3
          if( JMIL >= NMLARG ) JMIL = ( NMLARG + 1 ) / 2
-      else 
+      else
          JMIL = ( JG + JD ) / 2
       endif
       SG = SGEO(NOEUD,JMIL)

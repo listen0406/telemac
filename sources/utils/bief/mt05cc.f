@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT05CC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT05CC
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 , A15 , A16 ,
      &  A21 , A22 , A23 , A24 , A25 , A26 ,
@@ -404,8 +404,7 @@
 !
 !  N SCHEME
 !
-        IF (LNG.EQ.1) WRITE(LU,12)
-        IF (LNG.EQ.2) WRITE(LU,13)
+        WRITE(LU,13)
         CALL PLANTE(1)
       ELSE
 !
@@ -601,12 +600,9 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,10) IELMU,IELMV
-        IF (LNG.EQ.2) WRITE(LU,11) IELMU,IELMV
-10    FORMAT(1X,'MT05CC (BIEF) : TYPES DE VITESSES NON PREVU : ',2I6)
+        WRITE(LU,11) IELMU,IELMV
 11    FORMAT(1X,
      & 'MT05CC (BIEF) : TYPES OF VELOCITIES NOT AVAILABLE : ',2I6)
-12    FORMAT(1X,'MT05CC (BIEF) : SCHEMA N NON PREVU  ')
 13    FORMAT(1X,
      & 'MT05CC (BIEF) : N SCHEMES NOT AVAILABLE  ')
         CALL PLANTE(1)

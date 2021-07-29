@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE ORG_CHARAC_TYPE1
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE ORG_CHARAC_TYPE1
+!                   ***************************
 !
-     &(NOMB,TRACE,CHARACTERISTIC)
+     &(NOMB,CHARACTERISTIC)
 !
 !***********************************************************************
 ! PARALLEL   V6P3                                   21/08/2010
@@ -40,26 +40,19 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NOMB           |<---| NUMBER OF VARIABLES
-!| TRACE          |<---| IF .TRUE. TRACE EXECUTION
 !| CHARACTERISTIC |--->| DATATYPE FOR CHARACTERISTIC
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_MPI_TYPE_GET_EXTENT,
      &     P_MPI_TYPE_CREATE_STRUCT, P_MPI_TYPE_COMMIT
-!##< JR @ RWTH
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)    :: NOMB
       INTEGER, INTENT(INOUT) :: CHARACTERISTIC
-      LOGICAL, INTENT(IN)    :: TRACE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -85,15 +78,14 @@
       CH_BLENGTH=(/1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1/)
       CH_DELTA=  (/0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/)
 !
-!##> JR @ RWTH: TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
-!#  if defined COMPAD
-!      WRITE(LU,*) 'ORG_CHARAC_TYPE1: COMPAD MAYBE CRITICAL',
-!     &     'MPI OPERATION'
-!      WRITE(LU,*) '  PLEASE CONTACT JR @ STCE'
-!      CALL PLANTE(1)
-!      STOP
-!#  endif
-!##< JR @ RWTH
+!     TERMINATE ON MPI PARTS NOT HANDLED BY COMPAD
+#  if defined COMPAD
+      WRITE(LU,*) 'ORG_CHARAC_TYPE1: COMPAD MAYBE CRITICAL',
+     &     'MPI OPERATION'
+      WRITE(LU,*) '  PLEASE CONTACT JR @ ADJOINTWARE'
+      CALL PLANTE(1)
+      STOP
+#  endif
 !     INTEGERS IN THE STRUCTURE
 !
       CALL P_MPI_TYPE_GET_EXTENT(MPI_INTEGER,ILB,INTEX,IER)
@@ -105,16 +97,12 @@
 !
 !     DOUBLE PRECISION IN THE STRUCTURE
 !
-!! COMPAD-DCO  BEGIN  JR2017
-!!   Handle components of active data type correctly
+!     Handle components of active data type correctly
 #  if defined COMPAD
       CALL P_MPI_TYPE_GET_EXTENT(AMPI_TYPE,ILB,INTEX,IER)
 #  else
       CALL P_MPI_TYPE_GET_EXTENT(MPI_DOUBLE_PRECISION,ILB,INTEX,IER)
 #  endif
-!! COMPAD-DCO  original code
-!!      CALL P_MPI_TYPE_GET_EXTENT(MPI_DOUBLE_PRECISION,ILB,INTEX,IER)
-!! COMPAD-DCO  END    JR2017
 !     THE SIX REMAINING DOUBLE PRECISION (INCLUDING BASKET)
       DO I=10,17
         CH_DELTA(I)=CH_DELTA(I-1)+INTEX
@@ -139,8 +127,7 @@
       CH_TYPES(6)=MPI_INTEGER
       CH_TYPES(7)=MPI_INTEGER
       CH_TYPES(8)=MPI_INTEGER
-!! COMPAD-DCO  BEGIN  JR2017
-!!   Handle components of active data type correctly
+!     Handle components of active data type correctly
 #  if defined COMPAD
       CH_TYPES(9)=AMPI_TYPE
       CH_TYPES(10)=AMPI_TYPE
@@ -162,7 +149,6 @@
       CH_TYPES(16)=MPI_DOUBLE_PRECISION
       CH_TYPES(17)=MPI_DOUBLE_PRECISION
 #  endif
-!! COMPAD-DCO  END    JR2017
       CH_TYPES(18)=MPI_UB       ! THE TYPE UPPER BOUND MARKER
       CALL P_MPI_TYPE_CREATE_STRUCT(18,CH_BLENGTH,CH_DELTA,CH_TYPES,
      &                              CHARACTERISTIC,IER)
@@ -182,8 +168,7 @@
         STOP
       ENDIF
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE ORG_CHARAC_TYPE1 VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF ORG_CHARAC_TYPE1, VOID VERSION'
+      WRITE(LU,*) 'CALL OF ORG_CHARAC_TYPE1, VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

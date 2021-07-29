@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE TRACVF
-!                    *****************
+!                   *****************
+                    SUBROUTINE TRACVF
+!                   *****************
 !
-     &(F,FN,FSCEXP,H,HN,FXMAT,FXMATPAR,
-     & V2DPAR,VOLU2D,UNSV2D,DDT,FXBOR,FBOR,SMH,YASMH,
-     & T1,T2,T4,T5,T6,T7,T8,
+     &(F,FSCEXP,FXMAT,FXMATPAR,
+     & VOLU2D,UNSV2D,DDT,FXBOR,FBOR,SMH,YASMH,
+     & T1,T2,T4,T5,T7,T8,
      & MESH,LIMTRA,KDIR,KDDL,OPTSOU,IOPT2,FLBORTRA,MSK,DT,RAIN,PLUIE,
      & TRAIN,MASSOU,MASS_BALANCE)
 !
@@ -49,7 +49,6 @@
 !| F              |<--| VALUES OF F AT TIME N+1.
 !| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
 !| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FN             |-->| VALEURS DU TRACEUR A L'ETAPE N.
 !| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
 !| FXBOR          |-->| FLUXES ON BOUNDARIES
 !| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
@@ -81,7 +80,6 @@
 !| T8             |<->| BIEF_OBJ STRUCTURE USED AS WORK ARRAY
 !| TRAIN          |-->| VALUE OF TRACER IN RAIN
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
-!| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -96,8 +94,8 @@
       INTEGER, INTENT(IN)             :: IOPT2
       DOUBLE PRECISION, INTENT(IN)    :: DDT,DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,T1,T2,T4,T5,T6,T7,T8,FLBORTRA
-      TYPE(BIEF_OBJ), INTENT(IN)      :: FN,H,HN,V2DPAR,SMH,FBOR,FSCEXP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,T1,T2,T4,T5,T7,T8,FLBORTRA
+      TYPE(BIEF_OBJ), INTENT(IN)      :: SMH,FBOR,FSCEXP
       TYPE(BIEF_OBJ), INTENT(IN)      :: FXBOR,UNSV2D,VOLU2D,PLUIE
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(*),FXMATPAR(*)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
@@ -117,12 +115,12 @@
 !
 !     T4 WILL TAKE THE SUCCESSIVE VALUES OF F (INITIALISED IN CVTRVF)
 !
-      CALL TVF(F%R,FN%R,T4%R,T5%R,FXMAT,FXMATPAR,VOLU2D%R,UNSV2D%R,DDT,
+      CALL TVF(F%R,T4%R,T5%R,FXMAT,FXMATPAR,VOLU2D%R,UNSV2D%R,DDT,
      &         FXBOR%R,T7%R,T8,FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &         MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
      &         MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
      &         MESH%NBOR%I,LIMTRA,KDIR,KDDL,
-     &         OPTSOU,T5%R,IOPT2,FLBORTRA%R,DDT/DT,MESH,F,RAIN,PLUIE%R,
+     &         OPTSOU,T5%R,IOPT2,FLBORTRA%R,DDT/DT,MESH,RAIN,PLUIE%R,
      &         TRAIN,MASSOU,MASS_BALANCE)
 !
 !-----------------------------------------------------------------------
@@ -143,23 +141,18 @@
      &         MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH%NBOR%I,OPTSOU,
      &         T8,MESH,MSK,RAIN,PLUIE%R)
 !
-      CALL TVF(F%R,FN%R,T4%R,T2%R,FXMAT,FXMATPAR,VOLU2D%R,UNSV2D%R,DDT,
+      CALL TVF(F%R,T4%R,T2%R,FXMAT,FXMATPAR,VOLU2D%R,UNSV2D%R,DDT,
      &         FXBOR%R,T7%R,T8,FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &         MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
      &         MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
      &         MESH%NBOR%I,LIMTRA,KDIR,KDDL,
-     &         OPTSOU,T5%R,IOPT2,FLBORTRA%R,DDT/DT,MESH,F,RAIN,PLUIE%R,
+     &         OPTSOU,T5%R,IOPT2,FLBORTRA%R,DDT/DT,MESH,RAIN,PLUIE%R,
      &         TRAIN,MASSOU,MASS_BALANCE)
 !
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TRACVF : OPTION INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TRACVF: UNKNOWN OPTION'
-        ENDIF
+        WRITE(LU,*) 'TRACVF: UNKNOWN OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF

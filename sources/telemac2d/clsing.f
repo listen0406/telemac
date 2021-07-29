@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLSING
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLSING
+!                   *****************
 !
      &(NWEIRS,NPSING,NDGA1,NDGB1,X,Y,ZF,CHESTR,NKFROT,KARMAN,
      & ZDIG,PHIDIG,NBOR,H,T,NTRAC,IOPTAN,UNORM,
@@ -48,7 +48,13 @@
 !history  J.-M. HERVOUET (EDF LAB, LNHE)
 !+        11/02/2014
 !+        V7P0
-!+   All formulas involving P_DMAX and P_DMIN simplified.
+!+   All formulas involving P_MAX and P_MIN simplified.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHESTR         |-->| FRICTION COEFFICIENT
@@ -84,9 +90,7 @@
       USE INTERFACE_TELEMAC2D, EX_CLSING => CLSING
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX_ARRAY,P_DMIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -108,13 +112,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,N,IA,IB,NA,NB
+      DOUBLE PRECISION :: VALUES(4), MAXVALUES(4), MINVALUES(4)
 !
       DOUBLE PRECISION HMIN,PHI,QAB,YAA,YBB,YDEN,YS,HA,HB,ZFA,ZFB
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -146,10 +146,18 @@
         ENDIF
 !
         IF(NCSIZE.GT.1) THEN
-          HB =P_DMAX(HB)+P_DMIN(HB)
-          HA =P_DMAX(HA)+P_DMIN(HA)
-          ZFA=P_DMAX(ZFA)+P_DMIN(ZFA)
-          ZFB=P_DMAX(ZFB)+P_DMIN(ZFB)
+          VALUES(1) = HB
+          VALUES(2) = HA
+          VALUES(3) = ZFA
+          VALUES(4) = ZFB
+
+          CALL P_DMAX_ARRAY(VALUES, 4, MAXVALUES)
+          CALL P_DMIN_ARRAY(VALUES, 4, MINVALUES)
+
+          HB =MAXVALUES(1)+MINVALUES(1)
+          HA =MAXVALUES(2)+MINVALUES(2)
+          ZFA=MAXVALUES(3)+MINVALUES(3)
+          ZFB=MAXVALUES(4)+MINVALUES(4)
         ENDIF
 !
         YAA=HA+ZFA

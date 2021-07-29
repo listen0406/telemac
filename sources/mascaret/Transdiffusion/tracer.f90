@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -32,10 +32,11 @@ subroutine TRACER (       &
         Modele_Qual_Eau , & ! Modele de qualite d'eau considere
             PAR_QualEau , & ! Parametres lies au modele de qualite d'eau
                   Meteo , & ! Donnees meteo (pour les modeles Biomass, Eutro et Thermic)
+               NodeTrac , & ! Connectivite Tracer
                           !  Modele
                       X , & ! Abscisses des sections de calcul
                  Nbtrac , & ! Nombre de traceurs
-                 Nbsect , & ! Dimension spatiale des tableaux 
+                 Nbsect , & ! Dimension spatiale des tableaux
             Singularite , & ! Singularite
                 Connect , & ! Table de connectivite
                 message , &
@@ -57,7 +58,7 @@ subroutine TRACER (       &
 ! PROGICIEL : TRACER         S. MANDELKERN - E.LEHMANN - N.GOUTAL - M.LUCK -
 !                            F. ZAOUI
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !*****************************************************************************
 !
 !  FONCTION :
@@ -96,6 +97,7 @@ subroutine TRACER (       &
    use M_CALCS_THERMIC_I
    use M_PARPHY_I
    use M_METEO_T
+   use M_NODE_TRACER_T
    use M_ERREUR_T
    use M_TRAITER_ERREUR_I
    use M_MESSAGE_TRACER_C
@@ -109,7 +111,7 @@ subroutine TRACER (       &
    !.. Declaration Implicite ..
    implicit none
 
-   !.. Arguments .. 
+   !.. Arguments ..
    ! RESULTAT
    real(DOUBLE), dimension(:,:), intent(inout) :: C
    ! DONNEES HYDRAULIQUES
@@ -124,6 +126,7 @@ subroutine TRACER (       &
    type (CONSTANTES_TRACER_T) ,dimension(:) , intent(inout) :: ConsTrac
    type (PARAMETRES_QUALITE_EAU_T)          , intent(inout) :: Par_QualEau
    type (METEO_T)                           , intent(inout) :: Meteo
+   type (NODE_TRACER_T)                     , intent(inout) :: NodeTrac
    type (SOURCE_TRACER_T)     ,dimension(:) , intent(inout) :: Source_Tracer
    type (COND_LIM_TRACER_T)   ,dimension(:) , intent(inout) :: Cond_Lim
    type (Singularite_T)       ,dimension(:) , intent(in   ) :: Singularite
@@ -139,7 +142,7 @@ subroutine TRACER (       &
    integer                      ,intent(inout) :: Nbtrac
    ! DONNEES TEMPORELLES
    real(DOUBLE)                 ,intent(in)    :: TEMPS
-   ! ETATS     
+   ! ETATS
    real(DOUBLE)                 ,intent(in   ) :: DT
    integer                      ,intent(in)    :: IPASS
    !
@@ -152,14 +155,13 @@ subroutine TRACER (       &
    real(DOUBLE), dimension(Nbsect,Nbtrac)      :: RK           ! Coefficient de diffusion
    real(DOUBLE)                                :: CR
    integer                                     :: nb_noeud , nb_ext , nbbief , nbsing
-   integer                                     :: IP , IS , INOEUD , IBIEF , ISING
-   integer                                     :: isect , num_sect , num_bief
-   real(DOUBLE), dimension(size(Singularite))        :: Xsing
+   integer                                     :: IP , IS , INOEUD , IBIEF
+   integer                                     :: num_sect , num_bief
    real(DOUBLE), dimension(size(Connect%OrigineBief)):: CL1 , CL2
    integer     , dimension(size(Connect%OrigineBief)):: TCL1 , TCL2
    logical, dimension(size(Connect%OrigineBief))     :: aval , resol
    real(DOUBLE)                                      :: Q_amont , Flux_amont
-   integer :: I , J , Choix_Modele
+   integer :: I , J
    integer :: IM , NSAMB , NSAVB , ICL , NSCMP , nbb_aval
    integer :: retour
    integer :: nok,num_sect0,ip0,inoeud0
@@ -201,91 +203,91 @@ subroutine TRACER (       &
             enddo
          enddo
       endif
-	  !*****************************************************************
-	  ! Allocation et initialisation des listes de noeuds amont et aval
-	  !****************************************************************
-	  allocate(NB_CHILD(nb_noeud),STAT=retour)
+      !*****************************************************************
+      ! Allocation et initialisation des listes de noeuds amont et aval
+      !****************************************************************
+      allocate(NodeTrac%NB_CHILD(nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'NB_CHILD')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%NB_CHILD')
          !stop
-		 return
+         return
       end if
-	  NB_CHILD(:) = 0
-	  allocate(NB_PARENT(nb_noeud),STAT=retour)
+      NodeTrac%NB_CHILD(:) = 0
+      allocate(NodeTrac%NB_PARENT(nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'NB_PARENT')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%NB_PARENT')
          !stop
-		 return
+         return
       end if
-	  NB_PARENT(:) = 0
-	  allocate(CHILD(nb_noeud,nb_noeud),STAT=retour)
+      NodeTrac%NB_PARENT(:) = 0
+      allocate(NodeTrac%CHILD(nb_noeud,nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'CHILD')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%CHILD')
          !stop
-		 return
+         return
       end if
-	  allocate(PARENT(nb_noeud,nb_noeud),STAT=retour)
+      allocate(NodeTrac%PARENT(nb_noeud,nb_noeud),STAT=retour)
       if( retour /= 0 ) then
          Erreur%Numero = 5
          Erreur%ft   = err_5
          Erreur%ft_c = err_5c
-         call TRAITER_ERREUR  (Erreur, 'PARENT')
+         call TRAITER_ERREUR  (Erreur, 'NodeTrac%PARENT')
          !stop
-		 return
+         return
       end if
-	  !***********************************************************
+      !***********************************************************
       ! ------- DETERMINATION DE LA CONNEXITE AMONT - AVAL -------
       !***********************************************************
       do inoeud = 1,nb_noeud
-	     do IP = 1,Connect%NbBiefConfluence(inoeud)
+         do IP = 1,Connect%NbBiefConfluence(inoeud)
             num_sect = Connect%NumSectionConfluence(inoeud,IP)
             num_bief = Connect%NumBiefConfluence(inoeud,IP)
             ! Branche amont
             if( Connect%FinBief(num_bief) == num_sect ) then
                num_sect0 = Connect%OrigineBief(num_bief)
-		       do inoeud0 = 1,nb_noeud
-			      arret = .false.
-		          if(inoeud0.ne.inoeud) then
-		             do ip0 = 1,Connect%NbBiefConfluence(inoeud0)
-			            if(num_sect0.eq.Connect%NumSectionConfluence(inoeud0,ip0)) then
-			               arret = .true.
-				        endif
-				        if(arret.eqv..true.) exit
-			         enddo
-			      endif
-			      if(arret.eqv..true.) then
-				     NB_PARENT(inoeud) = NB_PARENT(inoeud) + 1
-					 PARENT(inoeud,NB_PARENT(inoeud)) = inoeud0
-				  endif
-		       enddo
+               do inoeud0 = 1,nb_noeud
+                  arret = .false.
+                  if(inoeud0.ne.inoeud) then
+                     do ip0 = 1,Connect%NbBiefConfluence(inoeud0)
+                        if(num_sect0.eq.Connect%NumSectionConfluence(inoeud0,ip0)) then
+                           arret = .true.
+                        endif
+                        if(arret.eqv..true.) exit
+                     enddo
+                  endif
+                  if(arret.eqv..true.) then
+                     NodeTrac%NB_PARENT(inoeud) = NodeTrac%NB_PARENT(inoeud) + 1
+                     NodeTrac%PARENT(inoeud,NodeTrac%NB_PARENT(inoeud)) = inoeud0
+                  endif
+               enddo
             endif
             ! Branche aval
-			if( Connect%OrigineBief(num_bief) == num_sect ) then
+            if( Connect%OrigineBief(num_bief) == num_sect ) then
                num_sect0 = Connect%FinBief(num_bief)
-		       do inoeud0 = 1,nb_noeud
-			      arret = .false.
-		          if(inoeud0.ne.inoeud) then
-		             do ip0 = 1,Connect%NbBiefConfluence(inoeud0)
-			            if(num_sect0.eq.Connect%NumSectionConfluence(inoeud0,ip0)) then
-			               arret = .true.
-				        endif
-				        if(arret.eqv..true.) exit
-			         enddo
-			      endif
-			      if(arret.eqv..true.) then
-				     NB_CHILD(inoeud) = NB_CHILD(inoeud) + 1
-					 CHILD(inoeud,NB_CHILD(inoeud)) = inoeud0
-				  endif
-		       enddo
+               do inoeud0 = 1,nb_noeud
+                  arret = .false.
+                  if(inoeud0.ne.inoeud) then
+                     do ip0 = 1,Connect%NbBiefConfluence(inoeud0)
+                        if(num_sect0.eq.Connect%NumSectionConfluence(inoeud0,ip0)) then
+                           arret = .true.
+                        endif
+                        if(arret.eqv..true.) exit
+                     enddo
+                  endif
+                  if(arret.eqv..true.) then
+                     NodeTrac%NB_CHILD(inoeud) = NodeTrac%NB_CHILD(inoeud) + 1
+                     NodeTrac%CHILD(inoeud,NodeTrac%NB_CHILD(inoeud)) = inoeud0
+                  endif
+               enddo
             endif
          enddo
       enddo
@@ -362,7 +364,7 @@ subroutine TRACER (       &
 
       !==============================================================
       ! Calcul des termes sources explicites volumiques et surfaciques
-      ! ajoutees par l'utilisateur 
+      ! ajoutees par l'utilisateur
       !==============================================================
       CALL CALCSA( S , Source_Tracer , Qinjec , H , X , A , Nbsect , Nbtrac , Erreur )
 
@@ -429,7 +431,7 @@ subroutine TRACER (       &
          TCL1(ip) = 2
          TCL2(ip) = 1
          CL1(ip)   =0.
-         CL2(ip) = 0. 
+         CL2(ip) = 0.
       enddo
 
       ! Boucle sur les traceurs
@@ -458,7 +460,7 @@ subroutine TRACER (       &
          enddo
 
          !==============================================================
-         ! Resolution de l'equation de transport 
+         ! Resolution de l'equation de transport
          ! (boucle sur les noeuds, puis sur les biefs)
          !==============================================================
          do ibief = 1 , nbbief
@@ -476,25 +478,25 @@ subroutine TRACER (       &
                   Flux_amont = 0.d0
                   ! Verification de la precedence du traitement
                   arret = .false.
-                  do IP = 1,NB_PARENT(inoeud)
-                     if(nodeOK(PARENT(inoeud,IP)).eqv..false.) then
+                  do IP = 1,NodeTrac%NB_PARENT(inoeud)
+                     if(nodeOK(NodeTrac%PARENT(inoeud,IP)).eqv..false.) then
                      arret = .true.
-	                 exit
+                     exit
                   endif
                enddo
                if(arret.eqv..true.) cycle ! un noeud amont n'a pas encore ete traite
- 
+
                ! Recherche du bief aval
                do IP = 1 , Connect%NbBiefConfluence(inoeud)
                   num_sect       = Connect%NumSectionConfluence(inoeud,IP)
                   num_bief       = Connect%NumBiefConfluence(inoeud,IP)
                   aval(num_bief) = .false.
-				  if( Connect%OrigineBief(num_bief) == num_sect ) then ! Branche aval
+                     if( Connect%OrigineBief(num_bief) == num_sect ) then ! Branche aval
                      aval(num_bief) = .true.
                      nbb_aval       = nbb_aval + 1
                   endif
                enddo
-               if( nbb_aval.ge.2 ) then ! Tracer pas prevu pour deffluents ... 
+               if( nbb_aval.ge.2 ) then ! Tracer pas prevu pour deffluents ...
                   Erreur%Numero = 582
                   Erreur%ft     = err_582
                   Erreur%ft_c   = err_582c
@@ -625,7 +627,7 @@ subroutine TRACER (       &
                endif
             enddo ! Fin de la BOUCLE SUR LES NOEUDS
          end do ! Fin de la boucle de repetition
-         
+
          ! CAS D'UN BIEF UNIQUE
          else
 
@@ -671,7 +673,5 @@ subroutine TRACER (       &
    endif
 
    return
-
-   10000 format ('Temps = ',f12.3,' s - Nombre de courant maximal  : ',F5.2)
 
 end subroutine TRACER

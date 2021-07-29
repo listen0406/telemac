@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CFLPSI
-!                    *****************
+!                   *****************
+                    SUBROUTINE CFLPSI
+!                   *****************
 !
      &(SYGMA,U,V,DT,IELM,MESH,MSK,MASKEL)
 !
@@ -89,9 +89,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,100) IELM
-        IF(LNG.EQ.2) WRITE(LU,101) IELM
-100     FORMAT(1X,'CFLPSI : IELM = ',1I6,'  CAS NON PREVU.')
+        WRITE(LU,101) IELM
 101     FORMAT(1X,'CFLPSI: IELM = ',1I6,' CASE NOT IMPLEMENTED.')
         CALL PLANTE(1)
         STOP
@@ -101,7 +99,7 @@
 ! ASSEMBLES THE LIJ
 !
       CALL ASSVEC(SYGMA%R,MESH%IKLE%I,BIEF_NBPTS(IELM,MESH),
-     &            MESH%NELEM,MESH%NELMAX,IELM,
+     &            MESH%NELEM,MESH%NELMAX,
      &            MESH%W%R,.TRUE.,MESH%LV,MSK,MASKEL%R,
      &            BIEF_NBPEL(IELM,MESH))
       IF(NCSIZE.GT.1) CALL PARCOM(SYGMA,2,MESH)
@@ -110,7 +108,8 @@
 !
 ! FINAL RESULT, DIVIDES BY THE MASS OF THE BASES
 !
-      CALL OS( 'X=CY/Z  ' , SYGMA , SYGMA , MESH%T , DT ,2,0.D0,1.D-6)
+      CALL OS('X=CY/Z  ', X=SYGMA, Y=SYGMA, Z=MESH%T, C=DT,
+     &                    IOPT=2, INFINI=0.D0, ZERO=1.D-6)
 !
 !-----------------------------------------------------------------------
 !

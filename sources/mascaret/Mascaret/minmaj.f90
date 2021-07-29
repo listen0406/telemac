@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -38,9 +38,9 @@ subroutine MINMAJ ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
-!     FONCTION : CALCUL DE LA REPARTITION MINEUR MAJEUR 
+!     FONCTION : CALCUL DE LA REPARTITION MINEUR MAJEUR
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -77,7 +77,7 @@ subroutine MINMAJ ( &
    !----------------------
    use M_PRECISION
    use M_PARAMETRE_C ! EPS6
-   use M_ERREUR_T    ! ERREUR 
+   use M_ERREUR_T    ! ERREUR
    use M_DICHO_I   ! Interface du sous-programme DICHO
 
    !.. Declarations explicites ..
@@ -101,7 +101,7 @@ subroutine MINMAJ ( &
    !-----------------------
    real(DOUBLE)   :: SURF,Q,SURFG,SURFD,SMING,SMIND
    real(DOUBLE)   :: DEB1GG,DEB1GD,DEB1G,DEB2GG,DEB2GD,DEB2G
-   real(DOUBLE)   :: ETA,DSG,DSD
+   real(DOUBLE)   :: ETA
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
    !============================= Instructions ===========================

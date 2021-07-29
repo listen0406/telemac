@@ -1,14 +1,14 @@
-!                    ***********************
-                     SUBROUTINE BEDLOAD_EVOL
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE BEDLOAD_EVOL
+!                   ***********************
 !
-     &(HN,Q,S,ELAY,ACLADM,AVA,COEFPN,CALFA,SALFA,LIMTEC,EBOR,
+     &(S,ELAY,AVA,COEFPN,CALFA,SALFA,LIMTEC,EBOR,
      & MASKEL,MASK,V2DPAR,UNSV2D,DEBUG,NPOIN,NPTFR,
-     & IELMT,KENT,KDIR,KDDL,LOADMETH,
-     & DTS,DM,D90,HMIN,LS0,GRAV,XMVS,XMVE,VCE,
-     & VF,ENTET,MSK,CONST_ALAYER,LCONDIS,MESH,
-     & QS,T1,T2,T3,T4,T5,T6,T7,T8,T9,
-     & T10,T11,T12,T13,CSF_SABLE,BREACH,QSX,QSY,ZFCL,SLOPEFF,ICLA,
+     & IELMT,KENT,KDIR,KDDL,
+     & DTS,
+     & VF,ENTET,MSK,MESH,
+     & QS,T1,T2,T3,T4,T8,
+     & T11,T12,T13,CSF_SABLE,BREACH,QSX,QSY,ZFCL,SLOPEFF,ICLA,
      & FLBCLA,LIQBOR,QBOR,MAXADV)
 !
 !***********************************************************************
@@ -56,34 +56,24 @@
 !+  after changes in FV data structure of Telemac2d
 !+
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
 !| AVA            |-->| PERCENT AVAILABLE
 !| BREACH         |<->| INDICATOR FOR NON ERODIBLE BED (FINITE VOLUMES SHEMES)
 !| CALFA          |<->| COSINUS OF THE ANGLE BETWEEN MEAN FLOW AND TRANSPORT
 !| COEFPN         |<->| CORRECTION OF TRANSORT FOR SLOPING BED EFFECT
-!| CONST_ALAYER   |-->| CONSTANT ACTIVE LAYER THICKNESS OR NOT
-!| D90            |---| D90
 !| DEBUG          |-->| FLAG FOR DEBUGGING
-!| DM             |-->| SEDIMENT GRAIN DIAMETER
 !| DTS            |<->| TIME STEP FOR SUSPENSION
 !| EBOR           |<->| BOUNDARY CONDITION FOR BED EVOLUTION (DIRICHLET)
 !| ELAY           |<->| THICKNESS OF SURFACE LAYER
 !| ELAY0          |<->| ACTIVE LAYER THICKNESS
 !| ENTET          |-->| LOGICAL, IF YES INFORMATION IS GIVEN ON MASS CONSERVATION
 !| FLBCLA         |-->| BLOCK OF FLUXES AT BOUNDARY FOR EACH CLASS
-!| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
-!| HN             |-->| WATER DEPTH
 !| ICLA           |-->| CLASS NUMBER
 !| IELMT          |-->| NUMBER OF ELEMENTS
 !| KDDL           |-->| CONVENTION FOR DEGREE OF FREEDOM
 !| KDIR           |-->| CONVENTION FOR DIRICHLET POINT
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
-!| LCONDIS        |-->| LOGICAL, CONSTANT FLOW DISCHARGE
 !| LIMTEC         |<->| TYPE OF BOUNDARY CONDITION
 !| LIQBOR         |-->| TYPE OF BOUNDARY CONDITION FOR BEDLOAD DISCHARGE
-!| LOADMETH       |-->| (A SUPPRIMER)
-!| LS0            |-->| (A SUPPRIMER)
 !| MASK           |-->| BLOCK OF MASKS, EVERY ONE FOR A TYPE OF BOUNDARY
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !| MAXADV         |-->| MAXIMUM NUMBER OF ITERATIONS (IN POSITIVE_DEPTHS)
@@ -91,7 +81,6 @@
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| Q              |-->| FLOW DISCHARGE
 !| QBOR           |-->| PRESCRIBED BEDLOAD DISCHARGE
 !| QS             |<->| EDLOAD TRANSPORT RATE
 !| QSX            |<->| SOLID DISCHARGE X
@@ -100,24 +89,16 @@
 !| SALFA          |<->| SINUS OF THE ANGLE BETWEEN TRANSPORT RATE AND CURRENT
 !| SLOPEFF        |-->| LOGICAL, SLOPING BED EFFECT OR NOT
 !| T1             |<->| WORK BIEF_OBJ STRUCTURE
-!| T10            |<->| WORK BIEF_OBJ STRUCTURE
 !| T11            |<->| WORK BIEF_OBJ STRUCTURE
 !| T12            |<->| WORK BIEF_OBJ STRUCTURE
 !| T13            |<->| WORK BIEF_OBJ STRUCTURE
 !| T2             |<->| WORK BIEF_OBJ STRUCTURE
 !| T3             |<->| WORK BIEF_OBJ STRUCTURE
 !| T4             |<->| WORK BIEF_OBJ STRUCTURE
-!| T5             |<->| WORK BIEF_OBJ STRUCTURE
-!| T6             |<->| WORK BIEF_OBJ STRUCTURE
-!| T7             |<->| WORK BIEF_OBJ STRUCTURE
 !| T8             |<->| WORK BIEF_OBJ STRUCTURE
-!| T9             |<->| WORK BIEF_OBJ STRUCTURE
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
-!| VCE            |-->| WATER VISCOSITY
 !| VF             |-->| LOGICAL, FINITE VOLUMES OR NOT
-!| XMVE           |-->| FLUID DENSITY
-!| XMVS           |-->| SEDIMENT DENSITY
 !| ZFCL           |<->| BED EVOLUTION PER CLASS, DUE TO SUSPENDED SEDIMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -128,20 +109,19 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: HN,Q,S,UNSV2D,ELAY,ACLADM
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: S,UNSV2D,ELAY
       TYPE(BIEF_OBJ),   INTENT(IN)    :: COEFPN,CALFA,SALFA
       TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,MASK,V2DPAR
       INTEGER,          INTENT(IN)    :: DEBUG,SLOPEFF,NPOIN,NPTFR,ICLA
-      INTEGER,          INTENT(IN)    :: IELMT,KENT,KDIR,LOADMETH,KDDL
+      INTEGER,          INTENT(IN)    :: IELMT,KENT,KDIR,KDDL
       INTEGER,          INTENT(IN)    :: MAXADV
-      DOUBLE PRECISION, INTENT(IN)    :: DTS,DM,D90,HMIN,LS0
-      DOUBLE PRECISION, INTENT(IN)    :: GRAV,XMVS,XMVE,VCE,AVA(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: DTS
+      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN)
       LOGICAL,          INTENT(IN)    :: VF,ENTET,MSK
-      LOGICAL,          INTENT(IN)    :: CONST_ALAYER,LCONDIS
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QS,EBOR,FLBCLA
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1, T2, T3, T4, T5, T6, T7
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10, T11, T12, T13
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1, T2, T3, T4
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8,T11, T12, T13
       DOUBLE PRECISION, INTENT(IN)    :: CSF_SABLE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH, QSX, QSY, ZFCL,LIMTEC
       TYPE(BIEF_OBJ),   INTENT(IN)    :: LIQBOR,QBOR
@@ -184,7 +164,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BEDLOAD_SOLVS_VF'
         CALL BEDLOAD_SOLVS_VF(MESH,QSX,QSY,LIMTEC,UNSV2D,EBOR,
      &                        BREACH,MESH%NSEG,NPTFR,NPOIN,
-     &                        KENT,KDIR,KDDL,DTS,T10,ZFCL,T11,
+     &                        KENT,KDIR,KDDL,DTS,ZFCL,T11,
      &                        CSF_SABLE,FLBCLA%ADR(ICLA)%P,AVA,
      &                        LIQBOR,QBOR,MESH%NUBO%I,MESH%VNOIN%R)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETURN FROM BEDLOAD_SOLVS_VF'

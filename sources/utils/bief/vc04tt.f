@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VC04TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC04TT
+!                   *****************
 !
-     &(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,X,Y,Z,
+     &(XMUL,SU,SV,SW,U,V,W,F,H,X,Y,Z,
      & IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3,W4,FORMUL,SPECAD,
      & NPOIN2,NELEM2)
 !
@@ -101,9 +101,9 @@
 !
 !     STRUCTURES AND THERE REAL DATA
 !
-      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW,SF,SG,SH
-      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*),G(*)
-      DOUBLE PRECISION, INTENT(IN) :: H(NELEM2,2)
+      TYPE(BIEF_OBJ),   INTENT(IN) :: SU,SV,SW
+      DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*)
+      DOUBLE PRECISION, INTENT(IN) :: H(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -288,14 +288,14 @@
 !
 !             SPECIFIC ADVECTION FIELD
 !
-              U1 = U(I1)+F(I1)*H(IELEM2,1)
-              U2 = U(I2)+F(I2)*H(IELEM2,1)
-              U3 = U(I3)+F(I3)*H(IELEM2,1)
-              U4 = U(I4)+F(I4)*H(IELEM2,1)
-              V1 = V(I1)+F(I1)*H(IELEM2,2)
-              V2 = V(I2)+F(I2)*H(IELEM2,2)
-              V3 = V(I3)+F(I3)*H(IELEM2,2)
-              V4 = V(I4)+F(I4)*H(IELEM2,2)
+              U1 = U(I1)+F(I1)*H(IELEM2+(1-1)*NELEM2)
+              U2 = U(I2)+F(I2)*H(IELEM2+(1-1)*NELEM2)
+              U3 = U(I3)+F(I3)*H(IELEM2+(1-1)*NELEM2)
+              U4 = U(I4)+F(I4)*H(IELEM2+(1-1)*NELEM2)
+              V1 = V(I1)+F(I1)*H(IELEM2+(2-1)*NELEM2)
+              V2 = V(I2)+F(I2)*H(IELEM2+(2-1)*NELEM2)
+              V3 = V(I3)+F(I3)*H(IELEM2+(2-1)*NELEM2)
+              V4 = V(I4)+F(I4)*H(IELEM2+(2-1)*NELEM2)
 !
 !             RETRIEVING THE 2D POINTS NUMBERS ON THE SAME VERTICAL
 !
@@ -373,11 +373,7 @@
 !
 !-----------------------------------------------------------------------
 !
-          IF (LNG.EQ.1) WRITE(LU,101) IELMU,SU%NAME
-          IF (LNG.EQ.2) WRITE(LU,102) IELMU,SU%NAME
-101       FORMAT(1X,'VC04TT (BIEF) :',/,
-     &        1X,'DISCRETISATION DE U ET V : ',1I6,' CAS NON PREVU',/,
-     &        1X,'NOM REEL DE U : ',A6)
+          WRITE(LU,102) IELMU,SU%NAME
 102       FORMAT(1X,'VC04TT (BIEF) :',/,
      &        1X,'DISCRETISATION OF U ET V : ',1I6,' NOT IMPLEMENTED',/,
      &        1X,'REAL NAME OF U : ',A6)
@@ -391,10 +387,7 @@
       ELSEIF(FORMUL(14:16).EQ.'TOT') THEN
 !
         IF(IELMW.NE.31.AND.IELMW.NE.51) THEN
-          IF (LNG.EQ.1) WRITE(LU,301)
-          IF (LNG.EQ.2) WRITE(LU,302)
-301       FORMAT(1X,'VC04TT (BIEF) :',/,
-     &           1X,'CAS NON PREVU (IELMW.NE.31 ET .NE.51)')
+          WRITE(LU,302)
 302       FORMAT(1X,'VC04TT (BIEF) :',/,
      &           1X,'UNEXPECTED CASE (IELMW.NE.31 AND .NE.51)')
           CALL PLANTE(1)
@@ -492,10 +485,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,201) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,202) FORMUL
-201     FORMAT(1X,'VC04TT (BIEF) :',/,
-     &         1X,'IL MANQUE HOR OU VER EN FIN DE FORMULE : ',A16)
+        WRITE(LU,202) FORMUL
 202     FORMAT(1X,'VC04TT (BIEF):',/,
      &         1X,'HOR OR VER LACKING AT THE END OF THE FORMULA : ',A16)
         CALL PLANTE(1)

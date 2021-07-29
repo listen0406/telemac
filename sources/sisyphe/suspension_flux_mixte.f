@@ -2,7 +2,7 @@
                     SUBROUTINE SUSPENSION_FLUX_MIXTE
 !                   ********************************
 !
-     &(TAUP,HN,FDM,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,HMIN,XWC,
+     &(TAUP,FDM,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,XWC,
      & ZERO,PARTHENIADES,FLUER_SABLE,FLUER_VASE,ZREF,
      & AC,CSTAEQ,QSC,ICQ,DEBUG,AVAIL,NSICLA,ES,
      & TOCE_VASE,TOCE_SABLE,NOMBLAY,DT,TOCE_MIXTE,MS_SABLE,MS_VASE)
@@ -61,8 +61,6 @@
 !| FLUER_SABLE    |<->| EROSION FLUX FOR MIXED SEDIMENTS
 !| FLUER_VASE     |<->| EROSION FLUX FOR MIXED SEDIMENTS
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
-!| HN             |-->| WATER DEPTH
 !| ICQ            |-->| REFERENCE CONCENTRATION FORMULA
 !| MS_SABLE       |<->| MASS OF SAND PER LAYER (KG/M2)
 !| MS_VASE        |<->| MASS OF MUD PER LAYER (KG/M2)
@@ -92,11 +90,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      TYPE (BIEF_OBJ),  INTENT(IN)     :: TAUP,HN
+      TYPE (BIEF_OBJ),  INTENT(IN)     :: TAUP
       INTEGER,          INTENT(IN)     :: NPOIN,DEBUG,NSICLA
       INTEGER,          INTENT(IN)     :: NOMBLAY
       LOGICAL,          INTENT(IN)     :: CHARR
-      DOUBLE PRECISION, INTENT(IN)     :: XMVE, XMVS, VCE,GRAV, HMIN
+      DOUBLE PRECISION, INTENT(IN)     :: XMVE, XMVS, VCE,GRAV
       DOUBLE PRECISION, INTENT(IN)     :: XWC
       DOUBLE PRECISION, INTENT(IN)     :: ZERO, PARTHENIADES
       TYPE (BIEF_OBJ),  INTENT(IN)     :: ZREF
@@ -161,7 +159,7 @@
       IF(ICQ.EQ.1) THEN
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_FREDSOE'
         CALL SUSPENSION_FREDSOE(FDM,TAUP,NPOIN,
-     &                           GRAV,XMVE,XMVS,ZERO,AC,CSTAEQ)
+     &                           GRAV,XMVE,XMVS,AC,CSTAEQ)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_FREDSOE'
 !
         DO I=1,NPOIN
@@ -171,8 +169,8 @@
       ELSEIF(ICQ.EQ.2) THEN
 !
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BIJKER'
-        CALL SUSPENSION_BIJKER(TAUP,HN,NPOIN,CHARR,QSC,ZREF,
-     &                         ZERO,HMIN,CSTAEQ,XMVE)
+        CALL SUSPENSION_BIJKER(TAUP,NPOIN,CHARR,QSC,ZREF,
+     &                         ZERO,CSTAEQ,XMVE)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_BIJKER'
 !
       ELSEIF(ICQ.EQ.3) THEN
@@ -255,12 +253,7 @@
             ENDIF
           ENDIF
         ENDDO
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ATTENTION TOUTES LES COUCHES SONT VIDES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'BEWARE, ALL LAYERS ARE EMPTY'
-        ENDIF
+        WRITE(LU,*) 'BEWARE, ALL LAYERS ARE EMPTY'
         CALL PLANTE(1)
 !       STOP
 10      CONTINUE

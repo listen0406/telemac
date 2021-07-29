@@ -1,6 +1,6 @@
-!                    ***************************
-                     INTEGER FUNCTION BIEF_NBSEG
-!                    ***************************
+!                   ***************************
+                    INTEGER FUNCTION BIEF_NBSEG
+!                   ***************************
 !
      &(IELM,MESH)
 !
@@ -45,9 +45,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF(IELM.LT.0.OR.IELM.GT.81.OR.IELM.EQ.71) THEN
-        IF(LNG.EQ.1) WRITE(LU,200) IELM
-        IF(LNG.EQ.2) WRITE(LU,201) IELM
- 200    FORMAT(1X,'BIEF_NBSEG : MAUVAIS ARGUMENT : ',1I6)
+        WRITE(LU,201) IELM
  201    FORMAT(1X,'BIEF_NBSEG: WRONG ARGUMENT: ',1I6)
         CALL PLANTE(1)
         STOP

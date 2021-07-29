@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE GET_MESH_TITLE
-!                    *************************
+!                   *************************
+                    SUBROUTINE GET_MESH_TITLE
+!                   *************************
 !
      &(FFORMAT,FID,TITLE,IERR)
 !
@@ -24,6 +24,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -42,15 +43,13 @@
           CALL GET_MESH_TITLE_SRF(FID, TITLE, IERR)
         CASE ('MED    ')
           CALL GET_MESH_TITLE_MED(FID, TITLE, IERR)
+        CASE ('CGNS   ')
+          CALL GET_MESH_TITLE_CGNS(FID, TITLE, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_TITLE : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_TITLE: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_MESH_TITLE: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

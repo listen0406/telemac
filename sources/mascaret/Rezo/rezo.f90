@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -75,7 +75,7 @@ subroutine  REZO    ( &
 !                             F. ZAOUI
 !                             S. DELMAS       C. COULET
 !
-! VERSION : 8.1.3               EDF-CEREMA-ARTELIA
+! VERSION : V8P2R0               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! FONCTION :
 !
@@ -134,7 +134,7 @@ subroutine  REZO    ( &
    use M_LIAISON_T
    use M_APPORT_PLUIE_T
    use M_KLIAISON_I
-   
+
    !.. Implicit Declarations
    implicit none
 
@@ -188,9 +188,9 @@ subroutine  REZO    ( &
    real(DOUBLE)        , dimension(:), pointer       :: DPDZ1, DPDZ2
    ! Casier
    logical                           , intent(in   ) :: OptionCasier
-   type(CASIER_T)       , dimension(:)  , intent(inout) :: Casier
+   type(CASIER_T)       , dimension(:)  , pointer, intent(inout) :: Casier
    type(LIAISON_T)      , dimension(:)  , pointer , intent(inout) :: Liaison
-   type(APPORT_PLUIE_T ), dimension(:)  , intent(in   ) :: ApportPluie
+   type(APPORT_PLUIE_T ), dimension(:)  , pointer, intent(inout   ) :: ApportPluie
    ! Flag calcul particulier
    logical                           , intent(in   ) :: NoConvection
    integer                           , intent(in   ) :: CQMV
@@ -223,7 +223,6 @@ subroutine  REZO    ( &
    real(DOUBLE)   :: Celerite
    real(DOUBLE)   :: DT, dt_lim
    real(DOUBLE)   :: HI, VI, v_amont_sing
-   character(132) :: arbredappel_old   ! Arbre d'appel precedent l'entree du sous programme
    real(DOUBLE)   :: v_moyen           ! Vitesse moyenne
    real(DOUBLE)   :: debitance         ! Debitance
    integer        :: num_bief          ! Numero de bief
@@ -235,8 +234,6 @@ subroutine  REZO    ( &
    integer      :: NumLiai, Appel_Kliaison
    real(DOUBLE) :: ZAM, ZAV, ZfAM, ZfAV
    real(DOUBLE)         , dimension(:)  , allocatable   :: Aliai, Bliai, Cliai, Dliai, Qliai
-   real(DOUBLE) :: DiffDebit
-   real(DOUBLE) :: Factor
    ! Save
    Save DT
    Save Matrice
@@ -270,8 +267,8 @@ subroutine  REZO    ( &
       if(size(Connect%ORIGINEBIEF).gt.1) then
          Matrice%SOLV = 2
       elseif(OptionCasier.eqv..true.) then
-	     Matrice%SOLV = 2
-	  else
+         Matrice%SOLV = 2
+      else
          Matrice%SOLV = 1
       endif
 
@@ -444,7 +441,7 @@ subroutine  REZO    ( &
         dimLiaison = 1
     else
         dimLiaison = size(liaison)
-    endif    
+    endif
 
     allocate( Aliai(dimLiaison) , stat = retour )
    if( RETOUR /= 0 ) then
@@ -481,7 +478,7 @@ subroutine  REZO    ( &
       call TRAITER_ERREUR( Erreur , 'DLIAI' )
       return
    end if
-   
+
    allocate( Qliai(dimLiaison) , stat = retour )
    if( RETOUR /= 0 ) then
       Erreur%Numero = 5
@@ -490,7 +487,7 @@ subroutine  REZO    ( &
       call TRAITER_ERREUR( Erreur , 'QLIAI' )
       return
    end if
-   
+
    ! CALCUL DES CONDITIONS AUX LIMITES
    ! ---------------------------------
    call CCL                    ( &
@@ -570,13 +567,13 @@ subroutine  REZO    ( &
          end if
 
       end do boucle1
-      
+
       ! CARACTERISTIQUES DES LIAISONS
       !------------------------------
       if( OptionCasier ) then
           boucleLiaison : do iLiai = 1 , size(Liaison)
 
-             NumLiai        = iLiai  
+             NumLiai        = iLiai
              appel_KLIAISON = 1
 
              if ( Liaison(iLiai)%NatureLiaison == LIAISON_TYPE_RIVIERE_CASIER ) then
@@ -605,11 +602,11 @@ subroutine  REZO    ( &
                      Impression_sing                             , &
                      UniteListing                                , &
                      Erreur                                        &
-                                                                )         
+                                                                )
 
              if( Erreur%Numero /= 0 ) then
                 return
-             end if                     
+             end if
 
           end do boucleLiaison
       endif
@@ -805,6 +802,7 @@ subroutine  REZO    ( &
                 CF2(I)      , &
                 ModeleLit   , &
                 LoiFrottement,&
+                Profil(IDT(I))%Nom, &
                 Erreur        &
                             )
          if( Erreur%Numero /= 0 ) then
@@ -859,7 +857,7 @@ subroutine  REZO    ( &
 
       end do ! Boucle sur les sections de calcul du bief
    end do ! Boucle sur les biefs
-  
+
    ! Desallocations de tableaux locaux
    !----------------------------------
    deallocate(ASING, stat = retour)
@@ -952,7 +950,7 @@ subroutine  REZO    ( &
       return
    end if
 
-   
+
    ! Fin des traitements
    ! -------------------
 

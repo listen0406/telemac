@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE PLANE_BOTTOM
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE PLANE_BOTTOM
+!                   ***********************
 !
      &(IPBOT,Z,NPOIN2,NPLAN,SIGMAG,OPTBAN)
 !
@@ -62,11 +62,7 @@
 !
       INTEGER IPOIN2,IPLAN
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: CHOUIA
-!      DATA CHOUIA/1.D-4/
       DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-4
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

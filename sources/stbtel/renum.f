@@ -15,37 +15,20 @@
 !
 !
 !-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| LISTE DES POINTS DE CHAQUE ELEMENT
-! |   TRAV1,2      |<-->| TABLEAUX DE TRAVAIL
-! |   TAB          |<-->| TABLEAU DE TRAVAIL
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS
-! |    COLOR       |<-->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |                |    |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
+!| X,Y         |<->| COORDONNEES DU MAILLAGE .
+!| IKLE        |<->| LISTE DES POINTS DE CHAQUE ELEMENT
+!| TRAV1,2     |<->| TABLEAUX DE TRAVAIL
+!| TAB         |<->| TABLEAU DE TRAVAIL
+!| NCOLOR      |<->| TABLEAU DES COULEURS DES POINTS
+!| COLOR       |<->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
+!| NPOIN       |-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
+!| NELEM       |-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
+!| NELMAX      |-->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
+!|             |   | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
 !-----------------------------------------------------------------------
-! APPELE PAR : SURCON
-! APPEL DE : -
-!***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
       IMPLICIT NONE
 !
       DOUBLE PRECISION, INTENT(INOUT) :: X(*) , Y(*) , W(*)

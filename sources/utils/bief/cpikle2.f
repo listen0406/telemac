@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE CPIKLE2
-!                    ******************
+!                   ******************
+                    SUBROUTINE CPIKLE2
+!                   ******************
 !
      &(IKLE3,KLEI3,IKLES,NELEM2,NELMAX2,NPOIN2,NPLAN)
 !
@@ -75,8 +75,7 @@
           ENDDO
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'CPIKLE2 : IL FAUT AU MOINS 2 PLANS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'CPIKLE2 : MINIMUM OF 2 PLANES NEEDED'
+        WRITE(LU,*) 'CPIKLE2 : MINIMUM OF 2 PLANES NEEDED'
         CALL PLANTE(1)
         STOP
       ENDIF

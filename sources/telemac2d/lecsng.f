@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LECSNG
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECSNG
+!                   *****************
 !
      &(IOPTAN,IFIC)
 !
@@ -85,7 +85,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,I,IPTFR,NNWEIRS
-      DOUBLE PRECISION XDIG1,XDIG2,YDIG1,YDIG2
 !
       CHARACTER(LEN=6) :: NOM
       CHARACTER(LEN=1), PARAMETER :: CHIFFRE(0:9) =
@@ -102,24 +101,14 @@
 !     COHERENCE WITH THE STEERING FILE
 !
       IF(NNWEIRS.NE.NWEIRS) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSNG : NOMBRE DE SEUILS : ',NNWEIRS
-          WRITE(LU,*) '         DIFFERENT DE LA VALEUR DONNEE DANS LE'
-          WRITE(LU,*) '         FICHIER DES PARAMETRES :',NWEIRS
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSNG : NUMBER OF WEIRS:',NNWEIRS
-          WRITE(LU,*) '         DIFFERENT FROM THE ONE GIVEN IN THE'
-          WRITE(LU,*) '         PARAMETER FILE: ',NWEIRS
-        ENDIF
+        WRITE(LU,*) 'LECSNG : NUMBER OF WEIRS:',NNWEIRS
+        WRITE(LU,*) '         DIFFERENT FROM THE ONE GIVEN IN THE'
+        WRITE(LU,*) '         PARAMETER FILE: ',NWEIRS
         CALL PLANTE(1)
         STOP
       ENDIF
 !
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'LECSNG : NOMBRE DE DIGUES :',NWEIRS
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*)'LECSNG : NUMBER OF WEIRS :',NWEIRS
-      ENDIF
+      WRITE(LU,*)'LECSNG : NUMBER OF WEIRS :',NWEIRS
 !
 !     ALLOCATIONS OF BLOCKS
 !
@@ -153,10 +142,7 @@
           NOM(5:5) = CHIFFRE((N-100*(N/100))/10)
           NOM(6:6) = CHIFFRE((N-100*(N/100))-10*((N-100*(N/100))/10))
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,*) 'PLUS DE 999 BARRAGES DEMANDEES
-     &                              DANS LECSNG'
-          IF(LNG.EQ.2) WRITE(LU,*) 'MORE THAN 999 BREACHS ASKED
-     &                              IN LECSNG'
+          WRITE(LU,*) 'MORE THAN 999 BREACHS ASKED IN LECSNG'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -183,18 +169,10 @@
         CALL BIEF_ALLVEC(1,PHIDIG%ADR(N)%P,NOM,NPSING%I(N),1,0,MESH)
         PHIDIG%ADR(N)%P%FATHER = PHIDIG%NAME
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECSNG :'
-          WRITE(LU,*) 'PLUS DE ',NDGA1%MAXBLOCK,' (',N,')'
-          WRITE(LU,*) 'VECTEURS DEMANDES,'
-          WRITE(LU,*) 'CHANGER MAXBLOCK DANS ALLBLO.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECSNG:'
-          WRITE(LU,*) 'MORE THAN ',NDGA1%MAXBLOCK,'(',N,')'
-          WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
-          WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
-        ENDIF
+        WRITE(LU,*) 'LECSNG:'
+        WRITE(LU,*) 'MORE THAN ',NDGA1%MAXBLOCK,'(',N,')'
+        WRITE(LU,*) 'VECTORS TO BE ALLOCATED'
+        WRITE(LU,*) 'CHANGE MAXBLOCK IN ALLBLO.'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -274,115 +252,52 @@
 !-----------------------------------------------------------------------
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         2EME LIGNE DU FICHIER NON CONFORME.'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         AT LINE 2'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         AT LINE 2'
       GO TO 2000
 !
 997   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         NOMBRE DE POINTS ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         THE NUMBER OF POINTS CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '         THE NUMBER OF POINTS CANNOT BE READ'
       GO TO 2000
 !
 996   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         NUMDIGS DES POINTS ILLISIBLE'
-        WRITE(LU,*) '         POUR LE COTE 1'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         THE NUMBER OF THE POINTS CANNOT BE READ'
-        WRITE(LU,*) '         FOR SIDE NUMBER 1'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '         THE NUMBER OF THE POINTS CANNOT BE READ'
+      WRITE(LU,*) '         FOR SIDE NUMBER 1'
       GO TO 2000
 !
 994   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         NUMDIGS DES POINTS ILLISIBLE'
-        WRITE(LU,*) '         POUR LE COTE 2'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         THE NUMBER OF THE POINTS CANNOT BE READ'
-        WRITE(LU,*) '         FOR SIDE NUMBER 2'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '         THE NUMBER OF THE POINTS CANNOT BE READ'
+      WRITE(LU,*) '         FOR SIDE NUMBER 2'
       GO TO 2000
 !
 992   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         COTES SUR LA DIGUE ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         ELEVATIONS ON THE WEIR CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '         ELEVATIONS ON THE WEIR CANNOT BE READ'
       GO TO 1000
 !
 991   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         COEFFICIENTS DE DEBIT ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         DISCHARGE COEFFICIENTS CANNOT BE READ'
-      ENDIF
-      GO TO 2000
-!
-990   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         POUR LA SINGULARITE ',N
-        WRITE(LU,*) '         DESCRIPTION DU SEUIL ILLISIBLE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
-        WRITE(LU,*) '         WEIR DESCRIPTION CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         FOR SINGULARITY NUMBER ',N
+      WRITE(LU,*) '         DISCHARGE COEFFICIENTS CANNOT BE READ'
       GO TO 2000
 !
 900   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECSNG : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES SEUILS'
-        WRITE(LU,*) '         FIN DE FICHIER PREMATUREE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
-        WRITE(LU,*) '         WEIRS DATA FILE'
-        WRITE(LU,*) '         UNEXPECTED END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'LECSNG : READ ERROR ON THE'
+      WRITE(LU,*) '         WEIRS DATA FILE'
+      WRITE(LU,*) '         UNEXPECTED END OF FILE'
 !
 2000  CONTINUE
 !
@@ -391,19 +306,11 @@
 1000  CONTINUE
 !
       IF(NWEIRS.EQ.0) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-          WRITE(LU,*)'LECSNG : ERREUR DE LECTURE'
-          WRITE(LU,*)'         AUCUNE SINGULARITE NE SERA'
-          WRITE(LU,*)'         PRISE EN COMPTE.'
-          WRITE(LU,*)
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)
-          WRITE(LU,*)'LECSNG : READ ERROR'
-          WRITE(LU,*)'         NO SINGULARITY WILL BE TAKEN'
-          WRITE(LU,*)'         INTO ACCOUNT'
-          WRITE(LU,*)
-        ENDIF
+        WRITE(LU,*)
+        WRITE(LU,*)'LECSNG : READ ERROR'
+        WRITE(LU,*)'         NO SINGULARITY WILL BE TAKEN'
+        WRITE(LU,*)'         INTO ACCOUNT'
+        WRITE(LU,*)
       ENDIF
 !
 !-----------------------------------------------------------------------

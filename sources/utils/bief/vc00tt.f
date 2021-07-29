@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VC00TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC00TT
+!                   *****************
 !
-     &(XMUL,X,Y,Z,SURFAC,IKLE1,IKLE2,IKLE3,IKLE4,
+     &(XMUL,X,Y,Z,IKLE1,IKLE2,IKLE3,IKLE4,
      & NELEM,NELMAX,W1,W2,W3,W4,FORMUL,NPOIN2,NELEM2,IELM1)
 !
 !***********************************************************************
@@ -47,7 +47,6 @@
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE UNDERLYING 2D MESH
-!| SURFAC         |-->| AREA OF TRIANGLES
 !| W1             |<--| RESULT IN NON ASSEMBLED FORM
 !| W2             |<--| RESULT IN NON ASSEMBLED FORM
 !| W3             |<--| RESULT IN NON ASSEMBLED FORM
@@ -72,7 +71,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: W2(NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: W3(NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: W4(NELMAX)
-      DOUBLE PRECISION, INTENT(IN) :: SURFAC(NELMAX)
       DOUBLE PRECISION, INTENT(IN) :: XMUL
 !
       CHARACTER(LEN=16), INTENT(IN) :: FORMUL
@@ -199,10 +197,8 @@
       ELSE
 !
         WRITE(LU,*) ' '
-        IF(LNG.EQ.1) WRITE(LU,*) 'FORMULE INCONNUE DANS VC00TT :',FORMUL
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN FORMULA IN VC00TT:',FORMUL
-        IF(LNG.EQ.1) WRITE(LU,*) 'AVEC ELEMENT :',IELM1
-        IF(LNG.EQ.2) WRITE(LU,*) 'WITH ELEMENT:',IELM1
+        WRITE(LU,*) 'UNKNOWN FORMULA IN VC00TT:',FORMUL
+        WRITE(LU,*) 'WITH ELEMENT:',IELM1
         CALL PLANTE(1)
         STOP
 !

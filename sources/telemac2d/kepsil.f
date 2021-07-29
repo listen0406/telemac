@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE KEPSIL
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPSIL
+!                   *****************
 !
      &(AK,EP,AKTILD,EPTILD,AKN,EPN,VISC,CF,U,V,HN,UCONV,VCONV,
      & KBOR,EBOR,LIMKEP,IELMK,IELME,
@@ -104,8 +104,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : AM2,H,MAXADV,
-     & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,FLODEL,
-     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,VISC_S,DM1,OPTSOU,FLBOR,FLBORTRA
+     & HPROP,ZCONV,SOLSYS,MASKTR,NCO_DIST,NSP_DIST,OPTADV_KE,
+     & SMH,UNSV2D,V2DPAR,VOLU2D,TB2,DM1,OPTSOU,FLBOR,FLBORTRA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -170,13 +170,13 @@
       AGGLOE = 1.D0
       IF(AGGLOK.GT.0.001D0) THEN
         CALL LUMP(T1,MAK,MESH,AGGLOK)
-        CALL OM( 'M=CN    ' , MAK , MAK , S  , 1.D0-AGGLOK , MESH )
-        CALL OM( 'M=M+D   ' , MAK , MAK , T1 , C           , MESH )
+        CALL OM('M=CM    ', M=MAK, C=1.D0-AGGLOK, MESH=MESH)
+        CALL OM('M=M+D   ', M=MAK, D=T1, MESH=MESH)
       ENDIF
       IF(AGGLOE.GT.0.001D0) THEN
         CALL LUMP(T1,MAE,MESH,AGGLOE)
-        CALL OM( 'M=CN    ' , MAE , MAE , S  , 1.D0-AGGLOE , MESH )
-        CALL OM( 'M=M+D   ' , MAE , MAE , T1 , C           , MESH )
+        CALL OM('M=CM    ', M=MAE, C=1.D0-AGGLOE, MESH=MESH)
+        CALL OM('M=M+D   ', M=MAE, D=T1, MESH=MESH)
       ENDIF
 !
 !     --------------------------------------------------
@@ -266,10 +266,10 @@
         CALL MATVEC( 'X=X+CAY ',SMK,CM2,AKN,TETAK-1.D0,MESH)
         CALL MATVEC( 'X=X+CAY ',SME,CM2,EPN,TETAK-1.D0,MESH)
 !       ADDS SUPG MATRIX TO MAK AND MAE
-        CALL OM( 'M=X(M)  ' , MAK , MAK , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAK , CM2 , S , TETAK , MESH )
-        CALL OM( 'M=X(M)  ' , MAE , MAE , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAE , CM2 , S , TETAK , MESH )
+        CALL OM('M=X(M)  ', M=MAK, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAK, N=CM2, C=TETAK, MESH=MESH)
+        CALL OM('M=X(M)  ', M=MAE, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAE, N=CM2, C=TETAK, MESH=MESH)
 !
       ELSEIF(ICONV.EQ.ADV_LPO.OR.
      &       ICONV.EQ.ADV_NSC.OR.
@@ -291,37 +291,35 @@
 !       FLBORTRA IS MEANT FOR THE TRACERS BUT ALWAYS EXISTS (THERE IS ONE FOR
 !       ALL TRACERS, SO IT CAN BE USED HERE).
 !
-!                              FSCEXP  DIFT    CONV
-        CALL CVTRVF(AKTILD,AKN,SMK  ,.FALSE.,.TRUE.,H,HN,HPROP,
+!                              FSCEXP
+        CALL CVTRVF(AKTILD,AKN,SMK  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
-!                                            SMI YASMI
-     &              VISC,VISC_S,SMK,SMH,YASMH,S,.FALSE.,
-!                                                          BILAN
-     &              KBOR,MASKTR,MESH,AGGLOK,TE1,DT,INFOKE,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSK,OPTSOU,
+!                                SMI YASMI
+     &              SMK,SMH,YASMH,S,.FALSE.,
+     &              KBOR,MASKTR,MESH,AGGLOK,DT,INFOKE,
+     &              MSK,MASKEL,S,MASSK,OPTSOU,
 !                                                          YAFLBOR
      &              LIMKEP(1,1),KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVK)
-        CALL CVTRVF(EPTILD,EPN,SME  ,.FALSE.,.TRUE.,H,HN,HPROP,
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVK)
+        CALL CVTRVF(EPTILD,EPN,SME  ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
-!                                            SMI YASMI
-     &              VISC,VISC_S,SME,SMH,YASMH,S,.FALSE.,
-!                                                          BILAN
-     &              EBOR,MASKTR,MESH,AGGLOE,TE1,DT,INFOKE,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSE,OPTSOU,
+!                                SMI YASMI
+     &              SME,SMH,YASMH,S,.FALSE.,
+     &              EBOR,MASKTR,MESH,AGGLOE,DT,INFOKE,
+     &              MSK,MASKEL,S,MASSE,OPTSOU,
 !                                                          YAFLBOR
      &              LIMKEP(1,2),KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_KE,TB,12,AM2,TB2,
      &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVEP)
+     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,
+     &              FLULIMEBE%R,SLVEP)
         CALL MATVEC('X=AY    ',SMK,MAK,AKTILD,C,MESH)
         CALL MATVEC('X=AY    ',SME,MAE,EPTILD,C,MESH)
 !
@@ -355,23 +353,22 @@
             STOP
           ENDIF
           CALL CVTRVF_NERD_2(AKTILD,AKN,SMK,EPTILD,EPN,SME,
-     &        .FALSE.,.TRUE.,
-     &        H,HN,HPROP,UCONV,VCONV,S,S,1,S,S,SMK,SME,S,
+     &        H,HN,HPROP,UCONV,VCONV,S,S,1,SMK,SME,S,
      &        .FALSE.,S,S,.FALSE.,KBOR,EBOR,MASKTR,MESH,
      &        TB%ADR(13)%P,TB%ADR(14)%P,TB%ADR(15)%P,
      &        TB%ADR(16)%P,TB%ADR(17)%P,TB%ADR(18)%P,
-     &        TB%ADR(19)%P,TB%ADR(20)%P,TB%ADR(21)%P,
+     &        TB%ADR(19)%P,TB%ADR(20)%P,
      &        TB%ADR(22)%P,
-     &        AGGLOK,TE1,DT,INFOKE,.FALSE.,1,MSK,MASKEL,S,C,1,
+     &        DT,INFOKE,MSK,MASKEL,1,
      &        LIMKEP(1,1),LIMKEP(1,2),
 !                                         YAFLBOR
      &        KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
-     &        V2DPAR,UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,MASKPT,
+     &        UNSV2D,IOPT,TB%ADR(11)%P,TB%ADR(12)%P,
      &        MESH%GLOSEG%I(       1:  DIMGLO),
      &        MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
 !                                              PLUIE
      &        MESH%NBOR%I,
-     &        FLULIM%R,YAFLULIM,.FALSE.,S,0.D0,0.D0,MAXADV)
+     &        .FALSE.,S,0.D0,0.D0,MAXADV)
 !
         ELSE
 !         SCHEME 15 HAS NOT BEEN DONE FOR 2 VARIABLES, SO 2 CALLS...
@@ -418,9 +415,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,100) ICONV
-        IF(LNG.EQ.2) WRITE(LU,101) ICONV
-100     FORMAT(1X,'KEPSIL : FORME DE LA CONVECTION INCONNUE : ',1I4)
+        WRITE(LU,101) ICONV
 101     FORMAT(1X,'KEPSIL: UNKNOWN TYPE OF ADVECTION:',1I4)
         CALL PLANTE(1)
         STOP
@@ -453,10 +448,10 @@
      &          +0.5D0*EP%R(N)/DT )
       ENDDO
 !
-      CALL OS( 'X=XY    ' , T1  , T3 , T3 , C )
-      CALL OS( 'X=X+Y   ' , SMK , T1 , T1 , C )
-      CALL OS( 'X=XY    ' , T2  , T3 , T3 , C )
-      CALL OS( 'X=X+Y   ' , SME , T2 , T2 , C )
+      CALL OS('X=XY    ', X=T1 , Y=T3)
+      CALL OS('X=X+Y   ', X=SMK, Y=T1)
+      CALL OS('X=XY    ', X=T2 , Y=T3)
+      CALL OS('X=X+Y   ', X=SME, Y=T2)
 !
 !     -----------------------------------
 !     CREATION TERM - SHEAR
@@ -464,30 +459,26 @@
 !
       CALL VECTOR(T1,'=','PRODF           ',IELMK,
      &            1.D0,S,S,S,U,V,S,MESH,MSK,MASKEL)
-      CALL OS( 'X=XY    ' , T1  , VISC , VISC , C )
+      CALL OS('X=XY    ' , X=T1  , Y=VISC)
 !
-! TEST JMH : LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
+!     LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
 !
       DO N=1,SMK%DIM1
         IF(HN%R(N).LT.0.02D0) T1%R(N)=0.D0
       ENDDO
 !
-! END OF TEST
-!
-      CALL OS( 'X=X+Y   ' , SMK , T1   , T1   , C )
+      CALL OS( 'X=X+Y   ' , X=SMK , Y=T1 )
 !
       CALL VECTOR(T2,'=','PRODF           ',IELMK,
      &            CMU*C1,S,S,S,U,V,S,MESH,MSK,MASKEL)
-      CALL OS( 'X=XY    ' , T2  , AK , AK , C )
-      CALL OS( 'X=X+Y   ' , SME , T2 , T2 , C )
+      CALL OS('X=XY    ' , X=T2  , Y=AK)
+      CALL OS('X=X+Y   ' , X=SME , Y=T2)
 !
-! TEST JMH : LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
+!     LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
 !
       DO N=1,SMK%DIM1
         SMK%R(N) = SMK%R(N) * (MIN(HN%R(N),0.02D0)/0.02D0)**2
       ENDDO
-!
-! END OF TEST
 !
 !***********************************************************************
 !     IMPLICIT SOURCE TERMS : T1 FOR K , T2 FOR EPSILON                *
@@ -496,22 +487,22 @@
 !     IMPLICIT TERM FOR EPSILON:      + C2 * EP(N)/K(N) * EP(N+1)      *
 !***********************************************************************
 !
-      CALL OS( 'X=Y/Z   ',T1,EP,AK,C  ,IOPT=2,INFINI=0.D0,ZERO=KMIN)
-      CALL OS( 'X=CY    ',T2,T1,T1,C2 )
+      CALL OS('X=Y/Z   ',X=T1,Y=EP,Z=AK,IOPT=2,INFINI=0.D0,ZERO=KMIN)
+      CALL OS('X=CY    ',X=T2,Y=T1,C=C2 )
 !
 !     ---------------------------------------------------
 !     INTEGRATES THESE SOURCE TERMS IN THE MATRICES
 !     ---------------------------------------------------
 !
-      CALL OS( 'X=XY    ' , T1 , T3 , T3 , C )
-      CALL OS( 'X=XY    ' , T2 , T3 , T3 , C )
+      CALL OS('X=XY    ' , X=T1 , Y=T3)
+      CALL OS('X=XY    ' , X=T2 , Y=T3)
 !
 !     -------------------------------------------
 !     ADDS TO THE DIAGONAL OF THE MASS MATRIX
 !     -------------------------------------------
 !
-      CALL OM( 'M=M+D   ' , MAK , MAK , T1 , C , MESH )
-      CALL OM( 'M=M+D   ' , MAE , MAE , T2 , C , MESH )
+      CALL OM('M=M+D   ', M=MAK, D=T1, MESH=MESH)
+      CALL OM('M=M+D   ', M=MAE, D=T2, MESH=MESH)
 !
 !***********************************************************************
 !
@@ -522,8 +513,8 @@
 !
 !***********************************************************************
 !
-      CALL OM( 'M=M+CN  ' , MAK , TM1 , S , 1.D0/SIGMAK , MESH )
-      CALL OM( 'M=M+CN  ' , MAE , TM1 , S , 1.D0/SIGMAE , MESH )
+      CALL OM('M=M+CN  ', M=MAK, N=TM1, C=1.D0/SIGMAK, MESH=MESH)
+      CALL OM('M=M+CN  ', M=MAE, N=TM1, C=1.D0/SIGMAE, MESH=MESH)
 !
 !***********************************************************************
 !     DIRICHLET TYPE BOUNDARY CONDITIONS

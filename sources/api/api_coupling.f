@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief module handling the exchange between telemac2d et sisyphe api
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history R-S MOURADI (EDF R&D, LNHE)
-!+       11/04/2016
-!+       V7P1
-!+       Creation of the file
+!>@brief Module handling the exchange between telemac2d et sisyphe api
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !
@@ -28,18 +22,12 @@
 
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief saves original charr and susp values after first sisyphe call
+      !>@brief Saves original charr and susp values after first sisyphe call
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param INST_SIS        [IN]    SISYPHE INSTANCE
-      !param INST_T2D    [IN,OUT]    TELEMAC INSTANCE
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] INST_SIS Sisyphe instance
+      !>@param[in,out] INST_T2D Telemac instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       SUBROUTINE SAVE_CHARR_SUSP_CPL(INST_SIS, INST_T2D, IERR)
@@ -56,22 +44,16 @@
 
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief deals with cases : BEDLOAD OF SUSPENSION
+      !>@brief Deals with cases : bedload of suspension
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param INST_SIS        [IN]    SISYPHE INSTANCE
-      !param INST_T2D    [IN,OUT]    TELEMAC INSTANCE
-      !param CHARR_SUSP     [OUT]    DEFINES WHICH SISYPHE CALL
-      !                              = 1 Means Bedload
-      !                              = 2 Means Suspension
-      !                              = 3 Means Both
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] INST_SIS Sisyphe instance
+      !>@param[in,out] INST_T2D Telemac instance
+      !>@param[out] CHARR_SUSP Defines which sisyphe call
+      !!                             = 1 Means Bedload
+      !!                             = 2 Means Suspension
+      !!                             = 3 Means Both
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       SUBROUTINE CHARR_OR_SUSP_CPL(INST_SIS, INST_T2D, CHARR_SUSP, IERR)
@@ -88,7 +70,7 @@
      &                      .AND.INST_T2D%SIS%PERCOU.NE.1) THEN
           INST_T2D%LEOPRD_CHARR=INST_T2D%SIS%NIT+INST_T2D%SIS%PERCOU
         ELSE
-           INST_T2D%LEOPRD_CHARR=INST_T2D%SIS%LEOPRD
+          INST_T2D%LEOPRD_CHARR=INST_T2D%SIS%LEOPRD
         ENDIF
 
         INST_T2D%SUSP1=INST_T2D%SUSP_SIS
@@ -97,53 +79,49 @@
      &                   .AND.(INST_T2D%SIS%PERCOU*(INST_T2D%SIS%LT
      &                         /INST_T2D%SIS%PERCOU).EQ.INST_T2D%SIS%LT
      &                        ))) THEN
-           CHARR_SUSP = 1
-           YES_CHARR = .TRUE.
+          CHARR_SUSP = 1
+          YES_CHARR = .TRUE.
         END IF
 
         IF(INST_T2D%SUSP_SIS.AND.INST_T2D%SIS%PERCOU.NE.1) THEN
-           IF (YES_CHARR) THEN
-              CHARR_SUSP = 3
-           ELSE
-              CHARR_SUSP = 2
-           END IF
+          IF (YES_CHARR) THEN
+            CHARR_SUSP = 3
+          ELSE
+            CHARR_SUSP = 2
+          END IF
         END IF
       END SUBROUTINE CHARR_OR_SUSP_CPL
 
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief sets loop variables for sisyphe in case of coupling
+      !>@brief Sets loop variables for sisyphe in case of coupling
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param INST_SIS    [IN,OUT]    TELEMAC2D INSTANCE
-      !param INST_T2D        [IN]    SISYPHE INSTANCE
-      !param CALL_TYPE       [IN]    DEFINES WHICH SISYPHE CALL
-      !                              = 0 Means Initializing
-      !                              = 1 Means Bedload CALL
-      !                              = 2 Means Suspension CALL
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in,out] INST_SIS Telemac2d instance
+      !>@param[in] INST_T2D Sisyphe instance
+      !>@param[in] CALL_TYPE Defines which sisyphe call
+      !!                             = 0 Means Initializing
+      !!                             = 1 Means Bedload CALL
+      !!                             = 2 Means Suspension CALL
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_VAR_SIS_CPL(INST_T2D, CALL_TYPE, INST_SIS,IERR)
         TYPE(INSTANCE_T2D),  INTENT(IN) :: INST_T2D
         INTEGER,             INTENT(IN) :: CALL_TYPE
         TYPE(INSTANCE_SIS),  INTENT(INOUT) :: INST_SIS
         INTEGER,             INTENT(OUT) :: IERR
-        INTEGER :: I
 !
         IERR = 0
 
         IF (CALL_TYPE.EQ.0) THEN
+          INST_SIS%CPL_T2D_SIS = .TRUE.
           !INS
-          INST_SIS%TEL%LOOPCOUNT =  INST_T2D%SIS%LT
-          INST_SIS%TEL%GRAPHCOUNT = INST_T2D%SIS%LEOPRD
-          INST_SIS%TEL%LISTCOUNT = INST_T2D%SIS%LISPRD
-          INST_SIS%TEL%NIT = INST_T2D%SIS%NIT
+          INST_SIS%TEL%LOOPCOUNT =>  INST_T2D%SIS%LT
+          INST_SIS%TEL%GRAPHCOUNT => INST_T2D%SIS%LEOPRD
+          INST_SIS%TEL%COMPLEO => INST_T2D%COMPLEO
+          INST_SIS%TEL%YAGOUT = INST_T2D%LEO
+          INST_SIS%TEL%LISTCOUNT => INST_T2D%SIS%LISPRD
+          INST_SIS%TEL%NIT => INST_T2D%SIS%NIT
           INST_SIS%TEL%U => INST_T2D%SIS%U
           INST_SIS%TEL%V => INST_T2D%SIS%V
           INST_SIS%TEL%H => INST_T2D%SIS%H
@@ -164,7 +142,7 @@
 
           !INS
           INST_SIS%TEL%CODE = 'TELEMAC2D               '
-          INST_SIS%TEL%PERICOU = INST_T2D%SIS%PERCOU
+          INST_SIS%TEL%PERICOU => INST_T2D%SIS%PERCOU
           INST_SIS%TEL%U3D => INST_T2D%SIS%U
           INST_SIS%TEL%V3D => INST_T2D%SIS%V
           INST_SIS%TEL%T = INST_T2D%SIS%AT
@@ -219,18 +197,12 @@
 
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief sends variables to telemac2d after sisyphe call
+      !>@brief Sends variables to telemac2d after sisyphe call
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param INST_T2D    [IN,OUT]    TELEMAC2D INSTANCE
-      !param INST_SIS        [IN]    SISYPHE INSTANCE
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in,out] INST_T2D Telemac2d instance
+      !>@param[in] INST_SIS Sisyphe instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE SET_VAR_T2D_CPL(INST_SIS, INST_T2D,IERR)
         TYPE(INSTANCE_SIS),  INTENT(IN) :: INST_SIS

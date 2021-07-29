@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE SPECTRE
-!                    ******************
+!                   ******************
+                    SUBROUTINE SPECTRE
+!                   ******************
 !
 !
 !***********************************************************************
@@ -35,6 +35,12 @@
 !+        V7P0
 !+   Securing bound checking in parallelism.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -43,9 +49,7 @@
       USE INTERFACE_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMIN,P_DMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_MAX
       IMPLICIT NONE
 !
       DOUBLE PRECISION PI,CFX,CFY,A,B
@@ -53,12 +57,7 @@
 !
       INTEGER M,I,J,K,N
 !
-      INTRINSIC COS,SIN,ACOS,MOD,ATAN2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMIN,P_DMAX
-!      EXTERNAL         P_DMIN,P_DMAX
-!##< JR @ RWTH
+      INTRINSIC COS,SIN,MOD,ATAN2
 !
 !-----------------------------------------------------------------------
 !
@@ -67,16 +66,9 @@
         AFBGN=INT((TAFBGN-AT)/DT +1.D-6)
         AFEND=INT((TAFEND-AT)/DT +1.D-6)
         IF(AFEND.LE.AFBGN) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
-            WRITE(LU,*) 'BORNES EN TEMPS POUR L''ANALYSE DE FOURIER'
-            WRITE(LU,*) 'VERIFIER OU RENSEIGNER CE MOT-CLE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*)
-            WRITE(LU,*) 'TIME RANGE FOR FOURIER ANALYSIS'
-            WRITE(LU,*) 'CHECK OR USE THIS KEY-WORD'
-          ENDIF
+          WRITE(LU,*)
+          WRITE(LU,*) 'TIME RANGE FOR FOURIER ANALYSIS'
+          WRITE(LU,*) 'CHECK OR USE THIS KEY-WORD'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -95,10 +87,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW, JR @ RWTH: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PI = ACOS(-1.D0) ! ACOS NOT DIFFERENTIABLE
-!< SEB @ HRW, JR @ RWTH
       M = AFEND-AFBGN+1
 !
       IF(LT.GE.AFBGN.AND.LT.LE.AFEND) THEN
@@ -159,10 +148,7 @@
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
             WRITE(LU,*) ' '
-            IF(LNG.EQ.1) WRITE(LU,*) 'ANALYSE DE LA PERIODE ',
-     &                                PERIAF(I), ' S :'
-            IF(LNG.EQ.2) WRITE(LU,*) 'ANALYSE OF PERIOD ',
-     &                                PERIAF(I), ' S :'
+            WRITE(LU,*) 'ANALYSE OF PERIOD ', PERIAF(I), ' S :'
             WRITE(LU,*) ' '
             WRITE(LU,90) 'NOM DE POINT', 'AMPLITUDE', 'PHASE'
             WRITE(LU,*) ' '
@@ -175,11 +161,10 @@
                   A=AMPL%ADR(I)%P%R(LIST_PTS(J))
                   B=PHAS%ADR(I)%P%R(LIST_PTS(J))
                 ENDIF
-!##> JR @ RWTH: AVOID I/O OF ACTIVE FUNCTION RESULTS
-                TMP1 = P_DMIN(A)+P_DMAX(A)
-                TMP2 = P_DMIN(B)+P_DMAX(B)
+!               AD: AVOID I/O OF ACTIVE FUNCTION RESULTS
+                TMP1 = P_MIN(A)+P_MAX(A)
+                TMP2 = P_MIN(B)+P_MAX(B)
                 WRITE(LU,100) NAME_PTS(J),TMP1, TMP2
-!##< JR @ RWTH
               ELSE
                 WRITE(LU,100) NAME_PTS(J),
      &                        AMPL%ADR(I)%P%R(LIST_PTS(J)),

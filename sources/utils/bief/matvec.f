@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MATVEC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MATVEC
+!                   *****************
 !
      &( OP , X , A , Y , C , MESH , LEGO )
 !
@@ -105,7 +105,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELM1,IELM2,IELMX,IELMY,NELEM,NELMAX,SIZXA
-      INTEGER NPT,NPT1,NPT2,NPOIN,NPMAX,DIMIKM,NPTFR
+      INTEGER NPT,NPT1,NPT2,NPOIN,NPMAX,DIMIKM
 !
       INTEGER, DIMENSION(:), POINTER :: IKLE
 !
@@ -122,14 +122,10 @@
 !-----------------------------------------------------------------------
 !
       IF(Y%TYPE.NE.2.OR.A%TYPE.NE.3) THEN
-        IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-        IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-        IF (LNG.EQ.1) WRITE(LU,52) A%NAME,A%TYPE
-        IF (LNG.EQ.1) WRITE(LU,53)
-        IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-        IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-        IF (LNG.EQ.2) WRITE(LU,62) A%NAME,A%TYPE
-        IF (LNG.EQ.2) WRITE(LU,63)
+        WRITE(LU,60) X%NAME,X%TYPE
+        WRITE(LU,61) Y%NAME,Y%TYPE
+        WRITE(LU,62) A%NAME,A%TYPE
+        WRITE(LU,63)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -166,19 +162,10 @@
         IELMY = Y%ELM
 !
         IF(.NOT.TRANS.AND.IELM2.NE.IELMY) THEN
-          IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-          IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-          IF (LNG.EQ.1) WRITE(LU,52) A%NAME,A%TYPE
-          IF (LNG.EQ.1) WRITE(LU,54) IELM1,IELM2,IELMY
-          IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-          IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-          IF (LNG.EQ.2) WRITE(LU,62) A%NAME,A%TYPE
-          IF (LNG.EQ.2) WRITE(LU,64) IELM1,IELM2,IELMY
-50        FORMAT(1X,'MATVEC (BIEF) : NOM DE X : ',A6,'  TYPE : ',1I6)
-51        FORMAT(1X,'                NOM DE Y : ',A6,'  TYPE : ',1I6)
-52        FORMAT(1X,'                NOM DE A : ',A6,'  TYPE : ',1I6)
-53        FORMAT(1X,'                CAS NON PREVU')
-54        FORMAT(1X,'A ET Y INCOMPATIBLES  : ',1I6,2X,1I6,' ET ',1I6)
+          WRITE(LU,60) X%NAME,X%TYPE
+          WRITE(LU,61) Y%NAME,Y%TYPE
+          WRITE(LU,62) A%NAME,A%TYPE
+          WRITE(LU,64) IELM1,IELM2,IELMY
 60        FORMAT(1X,'MATVEC (BIEF) : NAME OF X : ',A6,'  TYPE : ',1I6)
 61        FORMAT(1X,'                NAME OF Y : ',A6,'  TYPE : ',1I6)
 62        FORMAT(1X,'                NAME OF A : ',A6,'  TYPE : ',1I6)
@@ -188,46 +175,29 @@
           STOP
         ENDIF
         IF(TRANS.AND.IELM1.NE.IELMY) THEN
-          IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-          IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-          IF (LNG.EQ.1) WRITE(LU,52) A%NAME,A%TYPE
-          IF (LNG.EQ.1) WRITE(LU,154) IELM1,IELM2,IELMY
-          IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-          IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-          IF (LNG.EQ.2) WRITE(LU,62) A%NAME,A%TYPE
-          IF (LNG.EQ.2) WRITE(LU,164) IELM1,IELM2,IELMY
-154       FORMAT(1X,'A ET Y INCOMPATIBLES : ',1I6,2X,1I6,' ET ',1I6,/,
-     &           1X,'POUR UNE OPERATION SUR LA TRANSPOSEE DE A')
+          WRITE(LU,60) X%NAME,X%TYPE
+          WRITE(LU,61) Y%NAME,Y%TYPE
+          WRITE(LU,62) A%NAME,A%TYPE
+          WRITE(LU,164) IELM1,IELM2,IELMY
 164       FORMAT(1X,'A AND Y INCOMPATIBLE  : ',1I6,2X,1I6,' AND ',1I6,/,
      &           1X,'BECAUSE THE TRANSPOSED OF A IS USED')
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(.NOT.TRANS.AND.IELM1.NE.IELMX) THEN
-          IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-          IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-          IF (LNG.EQ.1) WRITE(LU,52) A%NAME,A%TYPE
-          IF (LNG.EQ.1) WRITE(LU,55) IELM1,IELMX
-          IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-          IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-          IF (LNG.EQ.2) WRITE(LU,62) A%NAME,A%TYPE
-          IF (LNG.EQ.2) WRITE(LU,65) IELM1,IELMX
-55        FORMAT(1X,'A ET X INCOMPATIBLES : ',1I6,2X,1I6,' ET ',1I6)
+          WRITE(LU,60) X%NAME,X%TYPE
+          WRITE(LU,61) Y%NAME,Y%TYPE
+          WRITE(LU,62) A%NAME,A%TYPE
+          WRITE(LU,65) IELM1,IELMX
 65        FORMAT(1X,'A AND X INCOMPATIBLE  : ',1I6,2X,1I6,' AND ',1I6)
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(TRANS.AND.IELM2.NE.IELMX) THEN
-          IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-          IF (LNG.EQ.1) WRITE(LU,51) Y%NAME,Y%TYPE
-          IF (LNG.EQ.1) WRITE(LU,52) A%NAME,A%TYPE
-          IF (LNG.EQ.1) WRITE(LU,155) IELM1,IELMX
-          IF (LNG.EQ.2) WRITE(LU,60) X%NAME,X%TYPE
-          IF (LNG.EQ.2) WRITE(LU,61) Y%NAME,Y%TYPE
-          IF (LNG.EQ.2) WRITE(LU,62) A%NAME,A%TYPE
-          IF (LNG.EQ.2) WRITE(LU,165) IELM1,IELMX
-155       FORMAT(1X,'A ET X INCOMPATIBLES : ',1I6,2X,1I6,' ET ',1I6,/,
-     &           1X,'POUR UNE OPERATION SUR LA TRANSPOSEE DE A')
+          WRITE(LU,60) X%NAME,X%TYPE
+          WRITE(LU,61) Y%NAME,Y%TYPE
+          WRITE(LU,62) A%NAME,A%TYPE
+          WRITE(LU,165) IELM1,IELMX
 165       FORMAT(1X,'A AND X INCOMPATIBLE: ',1I6,2X,1I6,' AND ',/,1X,
      &           1X,'BECAUSE THE TRANSPOSED OF A IS USED')
           CALL PLANTE(1)
@@ -246,12 +216,7 @@
           ELSEIF(A%STO.EQ.3) THEN
             SIZXA=A%X%DIM1
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'STOCKAGE INCONNU DANS MATVEC : ',A%STO
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'UNKNOWN STORAGE IN MATVEC : ',A%STO
-            ENDIF
+            WRITE(LU,*) 'UNKNOWN STORAGE IN MATVEC : ',A%STO
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -267,7 +232,6 @@
 !
         ENDIF
 !
-        NPTFR= MESH%NPTFR
         NPOIN= MESH%NPOIN
         NPMAX= MESH%NPMAX
         DIMIKM=MESH%IKLEM1%DIM1
@@ -278,11 +242,7 @@
 !
       IF(W_IS_FULL.AND.OP(3:3).NE.'X') THEN
 !
-        IF (LNG.EQ.1) WRITE(LU,500)
-        IF (LNG.EQ.2) WRITE(LU,501)
-500     FORMAT(1X,'MATVEC (BIEF) : UN APPEL AVEC LEGO = .FALSE.',/,
-     &         1X,'                DOIT ETRE SUIVI D''UN APPEL AVEC',/,
-     &         1X,'                OP=''X=X+....''')
+        WRITE(LU,501)
 501     FORMAT(1X,'MATVEC (BIEF) : A CALL WITH LEGO = .FALSE.',/,
      &         1X,'                MUST BE FOLLOWED BY A CALL WITH',/,
      &         1X,'                OP=''X=X+....''')
@@ -296,7 +256,7 @@
      &               C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &               LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &               MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &               NPMAX,NPOIN,NPTFR,
+     &               NPMAX,NPOIN,
      &               MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &               BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
         ELSEIF (MODASS .EQ.3) THEN
@@ -304,11 +264,10 @@
      &               C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &               LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &               MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &               NPMAX,NPOIN,NPTFR,
+     &               NPMAX,NPOIN,
      &               MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &               BIEF_NBPEL(IELMX,MESH),MESH,A%STOX,
-     &             X_ERR=X%E, Y_ERR=Y%E , DA_ERR=A%D%E,
-     &               XA_ERR=A%X%E)
+     &             X_ERR=X%E, Y_ERR=Y%E , DA_ERR=A%D%E)
         ENDIF
 !
       ELSE
@@ -319,29 +278,25 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
 !
           IF(OP(3:8).EQ.'TAY   ') THEN
-            CALL OS( 'X=Y     ' , X , MESH%T , X , C )
+            CALL OS('X=Y     ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'-TAY  ') THEN
-            CALL OS( 'X=-Y    ' , X , MESH%T , X , C )
+            CALL OS('X=-Y    ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+TAY ') THEN
-            CALL OS( 'X=X+Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X+Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X-TAY ') THEN
-            CALL OS( 'X=X-Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X-Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+CTAY') THEN
-            CALL OS( 'X=X+CY  ' , X , MESH%T , X , C )
-!         ELSEIF(OP(3:8).EQ.'CTAY  ') THEN
-!           CALL OS( 'X=CY    ' , X , MESH%T , X , C )
+            CALL OS('X=X+CY  ', X=X, Y=MESH%T, C=C)
           ELSE
-           IF (LNG.EQ.1) WRITE(LU,3000) OP
-           IF (LNG.EQ.2) WRITE(LU,3001) OP
-3000       FORMAT(1X,'MATVEC (BIEF) : OPERATION INCONNUE : ',A8)
-3001       FORMAT(1X,'MATVEC (BIEF) : UNKNOWN OPERATION : ',A8)
-           CALL PLANTE(1)
-           STOP
+            WRITE(LU,3001) OP
+3001        FORMAT(1X,'MATVEC (BIEF) : UNKNOWN OPERATION : ',A8)
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
         ELSE
@@ -351,7 +306,7 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX)
           ELSEIF (MODASS .EQ.3) THEN
@@ -360,29 +315,28 @@
      &                 A%TYPEXT,Y%R,C,IKLE,NPT,NELEM,NELMAX,MESH%W%R,
      &                 LEGO2,IELM1,IELM2,IELMX,MESH%LV,A%STO,A%PRO,
      &                 MESH%IKLEM1%I,DIMIKM,MESH%LIMVOI%I,MESH%MXPTVS,
-     &                 NPMAX,NPOIN,NPTFR,
+     &                 NPMAX,NPOIN,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%MAXDIM1,SIZXA,
      &                 BIEF_NBPEL(IELMX,MESH),MESH,A%STOX,
      &               X_ERR=MESH%T%E, Y_ERR=Y%E , DA_ERR=A%D%E)
           ENDIF
 !
           IF(OP(3:8).EQ.'AY    ') THEN
-            CALL OS( 'X=Y     ' , X , MESH%T , X , C )
+            CALL OS('X=Y     ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+AY  ') THEN
-            CALL OS( 'X=X+Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X+Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'-AY   ') THEN
-            CALL OS( 'X=-Y    ' , X , MESH%T , X , C )
+            CALL OS('X=-Y    ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X-AY  ') THEN
-            CALL OS( 'X=X-Y   ' , X , MESH%T , X , C )
+            CALL OS('X=X-Y   ', X=X, Y=MESH%T)
           ELSEIF(OP(3:8).EQ.'X+CAY ') THEN
-            CALL OS( 'X=X+CY  ' , X , MESH%T , X , C )
+            CALL OS('X=X+CY  ', X=X, Y=MESH%T, C=C)
           ELSEIF(OP(3:8).EQ.'CAY   ') THEN
-            CALL OS( 'X=CY    ' , X , MESH%T , X , C )
+            CALL OS('X=CY    ', X=X, Y=MESH%T, C=C)
           ELSE
-           IF (LNG.EQ.1) WRITE(LU,3000) OP
-           IF (LNG.EQ.2) WRITE(LU,3001) OP
-           CALL PLANTE(1)
-           STOP
+            WRITE(LU,3001) OP
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
         ENDIF

@@ -22,7 +22,7 @@ BOUNDARY CONDITIONS FILE     =  geo_lazare-t2d.cli
 / HP C3700, compilateur Nag           :     s version 5.7
 /
 /
-RESULTS FILE                                   =  f2d_lazare.slf
+RESULTS FILE                                   =  f2d_lazare_init.slf
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
@@ -35,7 +35,7 @@ LISTING PRINTOUT PERIOD                        =  100
 /----------------------------------------------------------------
 /	INPUT-OUTPUT, GRAPHICS AND LISTINGS (3)
 /----------------------------------------------------------------
-VARIABLES FOR GRAPHIC PRINTOUTS                =  'U,V,S,B,Q,F,H,'
+VARIABLES FOR GRAPHIC PRINTOUTS                =  'U,V,S,B,Q,F,H'
 /----------------------------------------------------------------
 /	INITIAL CONDITIONS (4)
 /----------------------------------------------------------------
@@ -73,7 +73,8 @@ SOLVER                                         =  1 / 7
 / 4 : erreur minimale
 / 6 : cgstab
 / 7 : gmres
-SOLVER OPTION                                  =  3
+/ for solver = 7
+/SOLVER OPTION                                  =  3
 / TRY VALUES BETWEEN 2 AND 15
 SOLVER ACCURACY                                =  1.E-5
 IMPLICITATION FOR DEPTH                        =  1.0 / 0.6
@@ -98,5 +99,3 @@ LAW OF BOTTOM FRICTION                         =  3
 FRICTION COEFFICIENT                           =  50
 TURBULENCE MODEL                               =  1
 VELOCITY DIFFUSIVITY                           =  0.1 / 1.E-6
-&FIN
-/

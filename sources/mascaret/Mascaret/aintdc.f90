@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -27,7 +27,7 @@ function AINTDC( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 !                     CALCUL DE L'INTEGRALE
 !                     SOMME DE 0 A S DE : 1./S * (DC/DX A S CONST) * DS
@@ -36,11 +36,11 @@ function AINTDC( &
 !                     SUR LE MAILLAGE INITIAL
 !
 !***********************************************************************
-!     CODE MASCARET : CALCUL DE L'INVARIANT DE RIEMMAN 
+!     CODE MASCARET : CALCUL DE L'INVARIANT DE RIEMMAN
 !                EN FONCTION DE LA SURFACE MOUILLEE SUR MAILLAGE INITIAL
 !-----------------------------------------------------------------------
 !                             VARIABLES LOCALES
-! .___________.____.____.______________________________________________.  
+! .___________.____.____.______________________________________________.
 ! !  JG       !  I !  A ! BORNE GAUCHE DE L'INTERVALLE CONTENANT SURF  !
 ! !  JD       !  I !  A ! BORNE DROITE DE L'INTERVALLE CONTENANT SURF  !
 ! !  SG       !  R !  A ! SURFACE MOUILLE POUR LA BORNE GAUCHE         !
@@ -95,6 +95,7 @@ function AINTDC( &
    ! RECHERCHE DE L'INTERVALLE CONTENANT SURF PAR DICHOTOMIE
    call DICHO( JG , JD , SURF , SGEO(NOEUD,:) , ERREUR )
    if( Erreur%Numero /= 0 ) then
+      AINTDC = 0.
       return
    endif
 

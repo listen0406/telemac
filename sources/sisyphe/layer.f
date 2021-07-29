@@ -1,9 +1,9 @@
-!                    ****************
-                     SUBROUTINE LAYER
-!                    ****************
+!                   ****************
+                    SUBROUTINE LAYER
+!                   ****************
 !
      &(ZFCL_W,NLAYER,ZR,ZF,ESTRAT,ELAY,MASBAS,ACLADM,NSICLA,NPOIN,
-     & ELAY0,VOLTOT,ES,AVAIL,CONST_ALAYER,DTS,ESTRATNEW,NLAYNEW)
+     & ELAY0,VOLTOT,ES,AVAIL,CONST_ALAYER,ESTRATNEW,NLAYNEW)
 !
 !***********************************************************************
 ! SISYPHE   V6P2                                   21/07/2011
@@ -60,11 +60,22 @@
 !+        V6P1
 !+  Dimension 10 of AVAIL changed into NOMBLAY
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  R.KOPMANN (BAW)
+!+        Dezember 2017
+!+        V7P2
+!+   Zeroed the layer thicknesses if a layer was destroyed and setting
+!+   the first class to 1 and all others to zero
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
 !| AVAIL          |<->| SEDIMENT FRACTION FOR EACH LAYER, CLASS, POINT
 !| CONST_ALAYER   |-->| CONSTANT ACTIVE LAYER THICKNESS OR NOT
-!| DTS            |-->| TIME STEP FOR SUSPENSION
 !| ELAY           |<->| ACTIVE LAYER THICKNESS FOR EACH POINT
 !| ELAY0          |<->| ACTIVE LAYER THICKNESS
 !| ES             |<->| LAYER THICKNESSES AS DOUBLE PRECISION
@@ -84,9 +95,7 @@
       USE BIEF
       USE DECLARATIONS_SISYPHE , ONLY : NOMBLAY
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM,P_ISUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -94,7 +103,6 @@
       TYPE (BIEF_OBJ),  INTENT(IN)    :: ZFCL_W,ZR,ZF
       TYPE (BIEF_OBJ),  INTENT(IN)    :: MASBAS,ACLADM
       INTEGER,          INTENT(IN)    :: NSICLA,NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: DTS
       LOGICAL,          INTENT(IN)    :: CONST_ALAYER
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: NLAYER,ESTRAT,ELAY
       DOUBLE PRECISION, INTENT(INOUT) :: ELAY0
@@ -104,15 +112,6 @@
       INTEGER         , INTENT(INOUT) :: NLAYNEW(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
-!-----------------------------------------------------------------------
 !
       INTEGER I,J,K,ARRET,ARRET2
       DOUBLE PRECISION EVOL,HEIGH,TEST1,TEST2,AUX
@@ -124,10 +123,7 @@
 !     DATA             ZERO/1.D-10/
 !     IN CASE OF RESTART, THE FIRST TIME STEP IS A BIT HARD BECAUSE OF
 !     SINGLE PRECISION, WITHOUT RESTART 1.D-10 IS OK
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA             ZERO/1.D-7/
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-7
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -150,7 +146,7 @@
 !
         NLAYNEW(J) = NLAYER%I(J)
 !
-! QUESTION JMH, EVOLUTION HAS BEEN COMPUTED BEFORE IN ARRAY E, WHY NOT
+!       TODO: QUESTION JMH, EVOLUTION HAS BEEN COMPUTED BEFORE IN ARRAY E, WHY NOT
 !               EVOL=E(J) ?????
 !               ELAY(J) = ES(J,1) WHY IS IT AN EXTRA ARRAY ??
 !
@@ -181,7 +177,7 @@
             ESTRATNEW(J) = ESTRAT%R(J) + EVOL
 !
             DO I=1,NSICLA
-!             JMH 28/04/2010. THE OLD IMPLEMENTATION CONSISTED OF FIRST
+!             THE OLD IMPLEMENTATION CONSISTED OF FIRST
 !             GIVING EVOL TO LAYER 2, WITH OLD AVAIL, THEN OF RECEIVING
 !             THE DEPOSITION, BUT IF A CLASS DISAPPEARS IN LAYER 1,
 !             IT IS NOT POSSIBLE TO GIVE IT FIRST TO LAYER 2, SO NEW
@@ -249,21 +245,24 @@
                     STOP
                   ENDIF
                   AVAIL(J,2,I) = AVAIL(J,3,I)
-! CV : change 9 in NOMBLAY-1 ??
-! Pourquoi pas NOMBLAY?                          ?=
-!                  DO K=3,MIN(9,NLAYER%I(J))
-                 DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
+                  DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
                     AVAIL(J,K,I) = AVAIL(J,K+1,I)
                   ENDDO
                 ENDDO
                 ELAY%R(J) = ELAY0
                 NLAYNEW(J) = NLAYER%I(J) - 1
                 ESTRATNEW(J) = ESTRAT%R(J) + EVOL + ES(J,3)
-!CV              DO K=3,MIN(9,NLAYER%I(J))
-! Pourquoi pas NOMBLAY?
                 DO K=3,MIN(NOMBLAY-1,NLAYER%I(J))
                   ES(J,K) = ES(J,K+1)
                 ENDDO
+!               last layer must be zeroed, AVAIL: first class = 1, others = 0
+                ES(J,NLAYER%I(J)) = 0.D0
+                AVAIL(J,NLAYER%I(J),1) = 1.D0
+                DO I=2,NSICLA
+                  AVAIL(J,NLAYER%I(J),I) = 0.D0
+                ENDDO
+
+
 !
 !             HERE NLAYER.GT.1 AND NOT .GT.2, SO 2 !
 !
@@ -294,12 +293,19 @@
                     ENDIF
                   ELSE
                     AVAIL(J,1,I) = 0.D0
+! Fraction 1 should be 1, if all the others are zero
+                    AVAIL(J,1,1) = 1.D0
                   ENDIF
                   AVAIL(J,2,I) = 0.D0
                 ENDDO
+! Fraction 1 should be 1, if all the others are zero
+                AVAIL(J,2,1) = 1.D0
                 NLAYNEW(J) = NLAYER%I(J) - 1
                 ELAY%R(J) = HEIGH
                 ESTRATNEW(J) = 0.D0
+!           a layer was just canceled, the layer thickness of the canceled layer
+!           should be set to zero for graphic printout and restart
+                ES(J,NLAYNEW(J)+1) = 0.D0
               ENDIF
 !
 !           ONLY LAYER 1 ERODED
@@ -325,14 +331,8 @@
 !           STOPS IF EROSION IS GREATER THAN
 !           THICKNESS OF THE ACTIVE LAYER!
 !
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'EROSION TROP FORTE AU NOEUD J=',J
-              WRITE(LU,*) 'DIMINUER DT OU AUGMENTER ELAY0'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'TOO MUCH EROSION AT POINT J=',J
-              WRITE(LU,*) 'DECREASE DT OR INCREASE ELAY0'
-            ENDIF
+            WRITE(LU,*) 'TOO MUCH EROSION AT POINT J=',J
+            WRITE(LU,*) 'DECREASE DT OR INCREASE ELAY0'
             WRITE(LU,*) 'EVOL=', EVOL, 'ELAY0=',ELAY0
             CALL PLANTE(1)
             STOP
@@ -357,10 +357,10 @@
               AVAIL(J,1,I) = (AVAIL(J,1,I) * (ELAY0-EVOL)
      &                     + ZFCL_W%ADR(I)%P%R(J) )/ELAY0
               IF(AVAIL(J,1,I).GT.1.D0+ZERO.OR.
-     &           AVAIL(J,1,I).LT.-ZERO) THEN
-                 WRITE(LU,*) 'ERROR IN LAYER CASE 5'
-                 CALL PLANTE(1)
-                 STOP
+     &          AVAIL(J,1,I).LT.-ZERO) THEN
+                WRITE(LU,*) 'ERROR IN LAYER CASE 5'
+                CALL PLANTE(1)
+                STOP
               ENDIF
             ENDDO
 !
@@ -406,7 +406,6 @@
                 ENDIF
               ENDIF
             ELSE
-!             JMH 11/04/2011
 !             ACLADM BEING RECOMPUTED WITH AVAIL
               AVAIL(J,1,1)=1.D0
               AVAIL(J,2,1)=1.D0
@@ -418,16 +417,20 @@
             ELAY%R(J) = HEIGH
             ESTRATNEW(J) = 0.D0
             NLAYNEW(J) = 1
+!RK
+            DO I=2,NOMBLAY
+              ES(J,I) = 0.D0
+            END DO
+!
           ENDIF
         ENDIF
 !
       NLAYER%I(J) = NLAYNEW(J)
       ESTRAT%R(J) = ESTRATNEW(J)
       ES(J,1) = ELAY%R(J)
-!     CORRECTION JMH 12/04/2011: IN CASE OF RESTART, ES(J,2)
+!     IN CASE OF RESTART, ES(J,2)
 !     WILL BE STORED IN A FILE AND LOOKED AT TO COUNT THE
 !     NUMBER OF LAYERS
-!     IF(NLAYER%I(J).GT.1) ES(J,2) = ESTRAT%R(J)
       ES(J,2) = ESTRAT%R(J)
 !
       TEST1 = 0.D0
@@ -500,11 +503,9 @@
       ARRET2=ARRET
       IF(NCSIZE.GT.1) ARRET2=P_ISUM(ARRET)
       IF(ARRET2.GT.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'ARRET APRES ERREUR DANS LAYER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'STOP AFTER AN ERROR IN LAYER'
+        WRITE(LU,*) 'STOP AFTER AN ERROR IN LAYER'
         IF(ARRET.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'DANS ',ARRET2,' PROCESSEUR(S)'
-          IF(LNG.EQ.2) WRITE(LU,*) 'IN ',ARRET2,' PROCESSOR(S)'
+          WRITE(LU,*) 'IN ',ARRET2,' PROCESSOR(S)'
         ENDIF
         CALL PLANTE(1)
         STOP

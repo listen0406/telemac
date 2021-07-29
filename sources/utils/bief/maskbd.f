@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MASKBD
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASKBD
+!                   *****************
 !
      &(MASKEL,ZFE,ZF,HN,HMIN,IKLE,IFABOR,ITRA01,NELEM,NPOIN)
 !
@@ -83,10 +83,7 @@
 !
       LOGICAL FLAG
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

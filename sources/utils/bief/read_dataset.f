@@ -1,6 +1,6 @@
-!                    ***********************
-                     SUBROUTINE READ_DATASET
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE READ_DATASET
+!                   ***********************
 !
      &(FFORMAT,FID,VARSOR,NPOIN,RECORD,AT,VAR_LIST,TROUVE,ALIRE,LISTIN,
      & LASTRECORD,MAXVAR)
@@ -45,6 +45,7 @@
 !
       USE INTERFACE_HERMES
       USE BIEF_DEF
+      USE BIEF, ONLY: OV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -74,7 +75,6 @@
       CHARACTER(LEN=16), ALLOCATABLE :: VARNAME(:),VARUNIT(:)
       CHARACTER(LEN=80) :: TITLE
       INTEGER :: NVAR,IVAR
-      INTRINSIC SIZE
 !
 !-----------------------------------------------------------------------
 !
@@ -102,17 +102,11 @@
       CALL GET_DATA_VAR_LIST(FFORMAT,FID,NVAR,VARNAME,VARUNIT,IERR)
       CALL CHECK_CALL(IERR,'BIEF_VALIDA:GET_DATA_NVAR')
 
-      IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,300) TITLE
-      IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,301) TITLE
-300   FORMAT(1X,//,1X,'TITRE DU CAS PRECEDENT: ',A72,/)
+      IF(LISTIN) WRITE(LU,301) TITLE
 301   FORMAT(1X,//,1X,'TITLE OF PREVIOUS COMPUTATION: ',A72,/)
 !
       DO IVAR=1,NVAR
-        IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,11)
-     &    VARNAME(IVAR),VARUNIT(IVAR)
-        IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,111)
-     &    VARNAME(IVAR),VARUNIT(IVAR)
-11      FORMAT(1X,'NOM: ' ,A16,'  UNITE: ',A16)
+        IF(LISTIN) WRITE(LU,111) VARNAME(IVAR),VARUNIT(IVAR)
 111     FORMAT(1X,'NAME: ',A16,'  UNIT: ' ,A16)
       ENDDO ! IVAR
       DEALLOCATE(VARNAME,VARUNIT)
@@ -147,8 +141,7 @@
 !     Check if the record is in the file
 !
       IF(IERR.EQ.HERMES_RECORD_UNKNOWN_ERR) THEN
-        IF(LNG.EQ.1) WRITE(LU,75) IREC
-        IF(LNG.EQ.2) WRITE(LU,76) IREC
+        WRITE(LU,76) IREC
         CALL PLANTE(1)
       ELSE
         CALL CHECK_CALL(IERR,'READ_DATASET:GET_DATA_TIME')
@@ -159,9 +152,9 @@
         IF((ALIRE(L).EQ.1)               .AND.
      &     (ASSOCIATED(VARSOR%ADR(L)%P)) .AND.
      &     (VAR_LIST(L)(1:1).NE.' ')    ) THEN
-!  
+!
 !         To avoid cases where dim1=0
-          IF(VARSOR%ADR(L)%P%DIM1.GE.NPOIN_PREV) THEN 
+          IF(VARSOR%ADR(L)%P%DIM1.GE.NPOIN_PREV) THEN
 !           Interpolate the results if necessary
             IF(INTERPOLATE) THEN
               CALL GET_DATA_VALUE(FFORMAT,FID,IREC,VAR_LIST(L)(1:16),
@@ -175,10 +168,11 @@
                 TROUVE(L) = 1
               ENDIF
 !             COPIES BOTTOM AND FREE SURFACE
-             CALL OV('X=Y     ',VARSOR%ADR(L)%P%R,WD,WD,0.D0,NPOIN2)
-             CALL OV('X=Y     ',VARSOR%ADR(L)%P%R(NPOIN-NPOIN2+1:NPOIN),
-     &                          WD(NPOIN_PREV-NPOIN2+1:NPOIN_PREV),
-     &                          WD,0.D0,NPOIN2)
+              CALL OV('X=Y     ', X=VARSOR%ADR(L)%P%R, Y=WD,DIM1=NPOIN2)
+              CALL OV('X=Y     ',
+     &                X=VARSOR%ADR(L)%P%R(NPOIN-NPOIN2+1:NPOIN),
+     &                Y=WD(NPOIN_PREV-NPOIN2+1:NPOIN_PREV),
+     &                DIM1=NPOIN2)
 !             INTERPOLATES OTHER PLANES
               IF(NPLAN.GT.2) THEN
                 DO IPLAN=2,NPLAN-1
@@ -218,20 +212,14 @@
       ENDDO ! L
       IF(INTERPOLATE) DEALLOCATE(WD)
 !
-      IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,130) IREC+1
-      IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,131) IREC+1
-130   FORMAT(/,1X,'READ_DATASET : LECTURE A L''ENREGISTREMENT ',1I5)
+      IF(LISTIN) WRITE(LU,131) IREC+1
 131   FORMAT(/,1X,'READ_DATASET : READ OF RECORD ',1I5)
 !
-      IF(LISTIN.AND.LNG.EQ.1) WRITE(LU,140) AT
-      IF(LISTIN.AND.LNG.EQ.2) WRITE(LU,141) AT
-140   FORMAT(//,1X,'TEMPS DE L''ENREGISTREMENT : ',G16.7,' S')
+      IF(LISTIN) WRITE(LU,141) AT
 141   FORMAT(//,1X,'TIME OF RECORD: ',G16.7,' S')
 !
 !-----------------------------------------------------------------------
 !
-75      FORMAT(/,1X,'LE PAS DE TEMP : ',I16,/,1X,
-     &              'N EST PAS DANS LE FICHIER')
 76      FORMAT(/,1X,'TIME STEP : ',I16,/,1X,'IS NOT IN THE FILE')
 !
 !-----------------------------------------------------------------------

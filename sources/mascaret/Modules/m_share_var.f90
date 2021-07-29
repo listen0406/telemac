@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ MODULE M_SHARE_VAR
 ! PROGICIEL : MASCARET        F. DEMANGEON
 !                             F. ZAOUI
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 ! Commentaire : ce module constitue un regroupement de variables
 !               globales pour un acces direct depuis le simulateur
@@ -58,7 +58,7 @@ MODULE M_SHARE_VAR
    TYPE(CONFLUENT_T), DIMENSION(:), POINTER :: confluent => null()
    TYPE(DEVERSOIR_T), DIMENSION(:), POINTER :: deversoir => null()
    TYPE(FICHIER_T) :: fichierlisting
-   DOUBLE PRECISION, DIMENSION(:), POINTER :: x, cf1, cf2 => null()
+   DOUBLE PRECISION, DIMENSION(:), POINTER :: x => null(), cf1 => null(), cf2 => null()
    DOUBLE PRECISION, DIMENSION(:), POINTER :: zref => null()
    DOUBLE PRECISION, DIMENSION(:), POINTER :: xdt => null()
    DOUBLE PRECISION, DIMENSION(:, :), POINTER :: f1 => null()
@@ -76,7 +76,7 @@ MODULE M_SHARE_VAR
 !TAPENADE--
 !
 ! Variables concernant le calage automatique
-! 
+!
   TYPE(FICHIER_T) :: FichierResultatCalage, FichierResultatCalage1
   TYPE(DONNEES_CALAGE_T), DIMENSION(:), POINTER :: calage_frott => null()
   TYPE(DONNEES_CRUES_CALAGE_T),SAVE :: calage_crues

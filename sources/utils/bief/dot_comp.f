@@ -1,6 +1,6 @@
-!                    **********************************
-                     DOUBLE PRECISION FUNCTION DOT_COMP
-!                    **********************************
+!                   **********************************
+                    DOUBLE PRECISION FUNCTION DOT_COMP
+!                   **********************************
 !
      &(NPOIN,X,Y)
 !
@@ -28,11 +28,12 @@
 !
       INTEGER, INTENT(IN) :: NPOIN
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION :: P,S,H,R,Q
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
+      DOUBLE PRECISION :: P,S,H,R,Q
+      DOUBLE PRECISION TMP
 !
 !-----------------------------------------------------------------------
 !
@@ -56,7 +57,8 @@
         R=0.D0
         Q=0.D0
         CALL TWOPROD(X(I),Y(I),H,R)
-        CALL TWOSUM(P,H,P,Q)
+        TMP = P
+        CALL TWOSUM(TMP,H,P,Q)
         S=S+(Q+R)
 !
       END DO

@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE SUSPENSION_ROUSE
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE SUSPENSION_ROUSE
+!                   ***************************
 !
-     &(USTAR,HN,NPOIN,KARMAN,HMIN,ZERO,XWC,ZREF,T2)
+     &(USTAR,HN,NPOIN,KARMAN,ZERO,XWC,ZREF,T2)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -45,7 +45,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
 !| HN             |-->| WATER DEPTH
 !| KARMAN         |-->| VON KARMAN CONSTANT
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -64,7 +63,7 @@
       ! -------------------
       TYPE(BIEF_OBJ),   INTENT(IN)    :: USTAR,HN,ZREF
       INTEGER,          INTENT(IN)    :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,HMIN,ZERO
+      DOUBLE PRECISION, INTENT(IN)    :: KARMAN,XWC,ZERO
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2
       ! 3/ LOCAL VARIABLES
       ! ------------------
@@ -89,8 +88,7 @@
 !
 !       MINIMUM BOUND OF THE EINSTEIN INTEGRAL -->  B = KS/H
 !
-!       JMH MODIFICATION 16/12/2009    B ALWAYS LESS THAN 1.
-!       B = ZREF%R(I)/MAX(HN%R(I),HMIN)
+!       B ALWAYS LESS THAN 1.
         B = ZREF%R(I)/MAX(HN%R(I),ZREF%R(I))
 !
 !       RATIO BETWEEN REFERENCE CONC. ON BOTTOM AND MEAN CONC.
@@ -98,7 +96,6 @@
 !
         EXP1=ROUSE-1.D0
         IF(ABS(EXP1).GT.1.D-4) THEN
-!         ADDED BY JMH 12/07/2007
           EXP1=MIN(EXP1,3.D0)
           T2%R(I)=B*(1.D0-B**EXP1)/EXP1
         ELSE

@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE P_MPI_ALLTOALL
-!                    *************************
+!                   *************************
+                    SUBROUTINE P_MPI_ALLTOALL
+!                   *************************
 !
      &(SEND_BUFFER,NSEND,SEND_DATYP,RECV_BUFFER,NRECV,RECV_DATYP,
      & IERR)
@@ -42,9 +42,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,8 +67,7 @@
       ENDIF
       RETURN
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_ALLTOALL VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ALLTOALL VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ALLTOALL VOID VERSION'
 #endif
 !
 !-----------------------------------------------------------------------

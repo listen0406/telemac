@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE AD_ALLVEC_ARTEMIS
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE AD_ALLVEC_ARTEMIS
+!                   ****************************
 !
      &(IVAR,ADOBJ)
 !
@@ -55,19 +55,11 @@
 !!        ADOBJ%R => C%R
 !!#endif
 !!      CASE DEFAULT
-!!        IF(LNG.EQ.1) THEN
-!!          WRITE(LU,*) 'ERREUR : IDENTIFIANT DIFFERENTIE INCONNU ',IVAR
-!!          WRITE(LU,*) '  LA ROUTINE AD_ALLVEC_ARTEMIS OU LE NOMBRE DE'
-!!          WRITE(LU,*) '  VARIABLES DIFFERENCIEES SONT A METTRE A JOUR'
-!!          WRITE(LU,*) '  -- OU BIEN LA CONFIGURATION NE S''APPLIQUE PAS'
-!!          WRITE(LU,*) '  A LA DIFFERENTIATION ALGORITHMIQUE.'
-!!        ELSEIF(LNG.EQ.2) THEN
-!!          WRITE(LU,*) 'ERROR: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
-!!          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_ALLVEC_ARTEMIS'
-!!          WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
-!!          WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
-!!          WRITE(LU,*) '  CONFIGURED.'
-!!        ENDIF
+!!        WRITE(LU,*) 'ERROR: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
+!!        WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_ALLVEC_ARTEMIS'
+!!        WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
+!!        WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
+!!        WRITE(LU,*) '  CONFIGURED.'
 !!        CALL PLANTE(1)
 !!      END SELECT
 !! COMPAD-DCO  END    JR2016

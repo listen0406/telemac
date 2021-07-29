@@ -1,8 +1,9 @@
-!                    ************************
-                     SUBROUTINE FIND_VARIABLE
-!                    ************************
+!                   ************************
+                    SUBROUTINE FIND_VARIABLE
+!                   ************************
 !
-     &(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,EPS_TIME,RECORD,TIME_RECORD)
+     &(FFORMAT,FID,VAR_NAME,RES,N,IERR,TIME,EPS_TIME,RECORD,
+     & TIME_RECORD, OFFSET)
 !
 !***********************************************************************
 ! HERMES   V7P2
@@ -41,8 +42,10 @@
 !| TIME_RECORD    |<--| TIME OF THE RECORD THAT HAS BEEN CHOSEN
 !| VAR_NAME       |-->| VARIABLE FOR WHICH WE NEED THE VALUE
 !| N              |-->| SIZE OF EXPECTED RES_VALUE
+!| OFFSET         |-->| OFFSET FOR TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE BIEF, ONLY : DATE_MJD2SEC
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
 !
@@ -60,6 +63,7 @@
       DOUBLE PRECISION,  INTENT(IN)   , OPTIONAL :: EPS_TIME,TIME
       INTEGER,           INTENT(IN)   , OPTIONAL :: RECORD
       DOUBLE PRECISION,  INTENT(INOUT), OPTIONAL :: TIME_RECORD
+      DOUBLE PRECISION,  INTENT(IN), OPTIONAL :: OFFSET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -71,9 +75,19 @@
       CHARACTER(LEN=16), ALLOCATABLE :: VAR_LIST(:)
       CHARACTER(LEN=16), ALLOCATABLE :: UNIT_LIST(:)
       INTEGER :: NVAR
+      DOUBLE PRECISION :: TEL_OFFSET1
+      INTEGER, DIMENSION(6) :: DATE
+      DOUBLE PRECISION :: OFFSET_FILE
+      DOUBLE PRECISION :: TIME_FULL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      IF(PRESENT(OFFSET)) THEN
+        TEL_OFFSET1 = OFFSET
+      ELSE
+        TEL_OFFSET1 = 0.D0
+      ENDIF
+
       IF(PRESENT(TIME)) THEN
 !
 !       TIME ASKED
@@ -98,32 +112,48 @@
         CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
         CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
         CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
+
+        IF (TEL_OFFSET1.GE.1.D-16) THEN
+          CALL GET_MESH_DATE(FFORMAT, FID, DATE, IERR)
+          IF (ANY(DATE.NE.0)) THEN
+            OFFSET_FILE = DATE_MJD2SEC(DATE(1:3),DATE(4:6))
+            TIME_FULL = TIME + TEL_OFFSET1
+          ELSE
+            TIME_FULL = TIME
+            OFFSET_FILE = 0.D0
+          ENDIF
+        ELSE
+          TIME_FULL = TIME
+          OFFSET_FILE = 0.D0
+        ENDIF
+
+        TIME1 = TIME1+OFFSET_FILE
+        TIME2 = TIME2+OFFSET_FILE
+
 !
 !       Quick check to see if the time is indeed within the first
 !       and last time step of the file
 !
-        IF((TIME1.GT.TIME.AND.ABS(TIME1-TIME).GT.EPS)
-     & .OR.(TIME2.LT.TIME.AND.ABS(TIME2-TIME).GT.EPS)) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'LE TEMPS : ',
-     &                              TIME,'N EST PAS INCLUS ',
-     &                             'DANS LE FICHIER I.E.[',
-     &                             TIME1,'-',TIME2,']'
-          IF(LNG.EQ.2) WRITE(LU,*) 'TIME: ',TIME,
-     &                             'IS NOT WITHIN THE RANGE',
-     &                             ' OF THE FILE I.E.[',
-     &                             TIME1,'-',TIME2,']'
+        IF((TIME1.GT.TIME_FULL.AND.ABS(TIME1-TIME_FULL).GT.EPS)
+     & .OR.(TIME2.LT.TIME_FULL.AND.ABS(TIME2-TIME_FULL).GT.EPS)) THEN
+          WRITE(LU,*) 'TIME: ',TIME_FULL,
+     &                'IS NOT WITHIN THE RANGE',
+     &                ' OF THE FILE I.E.[',
+     &                TIME1,'-',TIME2,']'
           CALL PLANTE(1)
           STOP
         ENDIF
 !
-        DO WHILE ((TIME1.LT.TIME).AND.(ABS(TIME1-TIME).GT.EPS) )
+        DO WHILE ((TIME1.LT.TIME_FULL).AND.
+     &       (ABS(TIME1-TIME_FULL).GT.EPS) )
           RECORD1 = RECORD1 + 1
           CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
+          TIME1 = TIME1+OFFSET_FILE
           CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
         ENDDO
 !       If the time is on the file return the value for that record
 !       otherwise we interpolate between the two time step
-        IF(ABS(TIME1-TIME).LE.EPS) THEN
+        IF(ABS(TIME1-TIME_FULL).LE.EPS) THEN
           CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
           CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
         ELSE
@@ -133,6 +163,8 @@
           CALL GET_DATA_TIME(FFORMAT,FID,RECORD1,TIME1,IERR)
           CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC1')
           CALL GET_DATA_TIME(FFORMAT,FID,RECORD2,TIME2,IERR)
+          TIME1 = TIME1+OFFSET_FILE
+          TIME2 = TIME2+OFFSET_FILE
           CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_TIME:REC2')
 !         Get the value for each time step
           CALL GET_DATA_VALUE(FFORMAT,FID,RECORD1,VAR_NAME,RES,N,IERR)
@@ -143,7 +175,7 @@
           CALL CHECK_CALL(IERR,'FIND_VARIABLE:GET_DATA_VALUE:REC1')
 !
 !         Interpolates in time
-          COEF=(TIME-TIME1)/(TIME2-TIME1)
+          COEF=(TIME_FULL-TIME1)/(TIME2-TIME1)
 !
           DO I=1,N
             RES(I)=(RES2(I)-RES(I))*COEF+RES(I)
@@ -168,7 +200,7 @@
         ! WE CHECK IF THE RECORD IS IN THE FILE BY GETTING THE NUMBER OF
         ! TIMESTEPS AND CHECKING THAT THE RECORD IS INDEED
         ! BETWEEN 0 AND NTIMESTEP - 1
-        IF((RRECORD.LT.0).AND.(RRECORD.GE.NTIMESTEP)) THEN
+        IF((RRECORD.LT.0).OR.(RRECORD.GE.NTIMESTEP)) THEN
           IERR = HERMES_RECORD_UNKNOWN_ERR
           RETURN
         ENDIF
@@ -200,11 +232,8 @@
         IF(PRESENT(TIME_RECORD)) THEN
           CALL GET_DATA_TIME(FFORMAT,FID,RRECORD,TIME_RECORD,IERR)
           IF(IERR.NE.0) THEN
-            IF (LNG.EQ.1) WRITE(LU,*) 'ERREUR LORS DE LA LECTURE DE LA',
-     &                                ' VALEUR DU PAS DE TEMPS POUR ',
-     &                                'L''ITERATION :', RRECORD
-            IF (LNG.EQ.2) WRITE(LU,*) 'ERROR WHILE READING TIME VALUE ',
-     &                                'FOR RECORD:',RRECORD
+            WRITE(LU,*) 'ERROR WHILE READING TIME VALUE ',
+     &                  'FOR RECORD:',RRECORD
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -212,13 +241,9 @@
         CALL GET_DATA_VALUE(FFORMAT,FID,RRECORD,VAR_NAME,RES,
      &                      N,IERR)
         IF(IERR.NE.0) THEN
-          IF (LNG.EQ.1) WRITE(LU,*) 'ERREUR LORS DE LA LECTURE DES ',
-     &                              'RESULTATS POUR LA VARIABLE',
-     &                               VAR_NAME,
-     &                              'A L ITERATION :', RRECORD
-          IF (LNG.EQ.2) WRITE(LU,*) 'ERROR WHILE READING VALUE ',
-     &                              'FOR VARIABLE:',VAR_NAME,
-     &                              'FOR RECORD:',RRECORD
+          WRITE(LU,*) 'ERROR WHILE READING VALUE ',
+     &                'FOR VARIABLE:',VAR_NAME,
+     &                'FOR RECORD:',RRECORD
           CALL PLANTE(1)
           STOP
         ENDIF

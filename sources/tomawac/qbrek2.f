@@ -1,9 +1,8 @@
-!                    *****************
-                     SUBROUTINE QBREK2
-!                    *****************
+!                   *****************
+                    SUBROUTINE QBREK2
+!                   *****************
 !
-     &( TSTOT , F     , FCAR  , VARIAN, DEPTH , BORETG, GAMATG,
-     &  IWHTG , NF    , NPLAN , NPOIN2, BETA  )
+     & ( TSTOT , F     , FCAR  , VARIAN, NF    , NDIRE , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -41,7 +40,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| BREAKING WAVES COEFFICIENT
 !| BORETG         |-->| COEFFICIENT B OF WAVE BREAKING TG MODEL
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
@@ -49,67 +47,66 @@
 !| GAMATG         |-->| GAMMA CONSTANT OF WAVE BREAKING TG MODEL
 !| IWHTG          |-->| WEIGHT. FUN.SELECTION OF WAVE BREAKING TG MODEL
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| VARIAN         |-->| SPECTRUM VARIANCE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, BORETG, GAMATG, IWHTG,
+     & DEPTH, BETABR
 !
       USE INTERFACE_TOMAWAC, EX_QBREK2 => QBREK2
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)            :: NF, NPLAN, NPOIN2, IWHTG
-      DOUBLE PRECISION, INTENT(IN)   :: BORETG, GAMATG
-      DOUBLE PRECISION, INTENT(IN)   :: DEPTH(NPOIN2), FCAR(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: BETA(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)            :: NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: VARIAN(NPOIN2), FCAR(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , IFF   , IP
       DOUBLE PRECISION COEF  , GAMMA2
 !
-!
       GAMMA2 = GAMATG**2
       COEF   = -24.D0*SQRT(DEUPI)*BORETG**3/GAMMA2
 !
       IF (IWHTG.EQ.1) THEN
 !
-!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETA * F
+!.......COMPUTES THE LINEAR COEFFICIENT BETABR : QBREK2 = BETABR * F
 !       WITH THE WEIGHT FUNCTION W(H) = CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA(IP) = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
+          BETABR(IP) = COEF*8.D0*SQRT(VARIAN(IP)**5)*FCAR(IP)
      &             /(GAMMA2*DEPTH(IP)**5)
+          DO IFF = 1,NF
+            DO JP = 1,NDIRE
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
+     &             +BETABR(IP)*F(IP,JP,IFF)
+            ENDDO               ! JP
+          ENDDO                 ! IFF
         ENDDO
 !
       ELSEIF (IWHTG.EQ.2) THEN
 !
-!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETA * F
+!.......COMPUTES THE LINEAR COEFFICIENT BETA : QBREK2 = BETABR * F
 !       WITH THE WEIGHT FUNCTION W(H) != CONSTANT
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP = 1,NPOIN2
-          BETA(IP) = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
+          BETABR(IP) = (COEF*SQRT(VARIAN(IP)**3)*FCAR(IP)/
      &              DEPTH(IP)**3)*(1.D0-1.D0/(1.D0+VARIAN(IP)*8.D0
      &              /(GAMMA2*DEPTH(IP)*DEPTH(IP)))**2.5D0)
+          DO IFF = 1,NF
+            DO JP = 1,NDIRE
+              TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
+     &             +BETABR(IP)*F(IP,JP,IFF)
+            ENDDO               ! JP
+          ENDDO                 ! IFF
         ENDDO ! IP
       ENDIF
-!
-!.....TAKES THE SOURCE TERM INTO ACCOUNT
-!     """"""""""""""""""""""""""""""""
-      DO IFF = 1,NF
-        DO JP = 1,NPLAN
-          DO IP = 1,NPOIN2
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)+BETA(IP)*F(IP,JP,IFF)
-          ENDDO ! IP
-        ENDDO ! JP
-      ENDDO ! IFF
 !
       RETURN
       END

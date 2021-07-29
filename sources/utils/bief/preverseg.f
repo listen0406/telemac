@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE PREVERSEG
-!                    ********************
+!                   ********************
+                    SUBROUTINE PREVERSEG
+!                   ********************
 !
      &(XAUX,AD,AX,TYPDIA,TYPEXT,NPOIN,MESH,NSEG3D,TYPEMESH)
 !
@@ -63,7 +63,7 @@
 !
       INTEGER, INTENT(IN) :: NPOIN,NSEG3D,TYPEMESH
 !
-      DOUBLE PRECISION, INTENT(IN)    :: AD(NPOIN),AX(NSEG3D,2)
+      DOUBLE PRECISION, INTENT(IN)    :: AD(NPOIN),AX(NSEG3D,*)
       DOUBLE PRECISION, INTENT(INOUT) :: XAUX(NPOIN,*)
 !
       CHARACTER(LEN=1), INTENT(IN) :: TYPDIA,TYPEXT
@@ -88,15 +88,14 @@
 !-----------------------------------------------------------------------
 !
       IF(TYPDIA(1:1).EQ.'0') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=0.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'I') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,1.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=1.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'Q') THEN
-        CALL OV('X=Y     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=Y     ', X=XAUX(1,2), Y=AD, DIM1=NPOIN)
       ELSE
         WRITE(LU,*) TYPDIA
-        IF(LNG.EQ.1) WRITE(LU,*) 'DIAGONALE INCONNUE DANS PREVERSEG'
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF DIAGONAL IN PREVERSEG'
+        WRITE(LU,*) 'UNKNOWN TYPE OF DIAGONAL IN PREVERSEG'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -168,20 +167,16 @@
 !       NOTHING TO DO (BUT WHAT'S THE USE OF AN ITERATIVE SOLVER ?)
       ELSE
         WRITE(LU,*) TYPEXT
-        IF(LNG.EQ.1) WRITE(LU,*) 'TYPE DE TERMES EXTRA-DIAGONAUX'
-        IF(LNG.EQ.1) WRITE(LU,*) 'INCONNUS DANS PREVERSEG'
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF OFF-DIAGONAL TERMS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'IN PREVERSEG'
+        WRITE(LU,*) 'UNKNOWN TYPE OF OFF-DIAGONAL TERMS'
+        WRITE(LU,*) 'IN PREVERSEG'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       ELSE
         WRITE(LU,*) TYPEMESH
-        IF(LNG.EQ.1) WRITE(LU,*) 'TYPE DE MAILLAGE'
-        IF(LNG.EQ.1) WRITE(LU,*) 'INCONNU DANS PREVERSEG : ',TYPEMESH
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF MESH'
-        IF(LNG.EQ.2) WRITE(LU,*) 'IN PREVERSEG: ',TYPEMESH
+        WRITE(LU,*) 'UNKNOWN TYPE OF MESH'
+        WRITE(LU,*) 'IN PREVERSEG: ',TYPEMESH
         CALL PLANTE(1)
         STOP
       ENDIF

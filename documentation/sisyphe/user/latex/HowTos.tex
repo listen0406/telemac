@@ -192,10 +192,9 @@ NAMES OF PRIVATE VARIABLES= 'ZONE                            '
 
 %\pagebreak
 %-------------------------------------------------------------------------------
-\section{Suppress bed updating}
+%\section{Suppress bed updating}
 %-------------------------------------------------------------------------------
-Set \telkey{STATIONARY MODE = YES} (logical type, set to {\ttfamily = NO} by default)           
-
+%Set \telkey{STATIONARY MODE = YES} (logical type, set to {\ttfamily = NO} by default)           
 
 %\pagebreak
 %-------------------------------------------------------------------------------
@@ -216,4 +215,82 @@ Then the following alias can be declared:
 %-------------------------------------------------------------------------------
 \section{Prevent erosion when water depth is smaller than a threshold value}
 %-------------------------------------------------------------------------------
-At for example intertidal wetlands with flooding and drying or tidal areas, the bottom friction could be very high when the water depth is very small, even for small velocities, leading to high and unphysical erosion rates. To prevent that, the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (the value by default is $1.0^{-3}$m). This keyword is activated when \telkey{TIDAL FLATS = YES}.
+At for example intertidal wetlands with flooding and drying or tidal areas, the bottom friction could be very high when the water depth is very small, even for small velocities, leading to high and unphysical erosion rates. To prevent that, the keyword \telkey{MINIMAL VALUE OF THE WATER HEIGHT} can be used (the value by default is $1.0 \times 10^{-3}$m). This keyword is activated when \telkey{TIDAL FLATS = YES}.
+
+%\pagebreak
+%-------------------------------------------------------------------------------
+\section{Set a non-erodible bottom}
+%-------------------------------------------------------------------------------
+\subsection{By defining a variable in the geometry file (e.g. BlueKenue)}
+\begin{enumerate}
+\item Create a new variable in your geometry file, for example \texttt{NOER}
+\item Set the following keywords in the \sisyphe steering file:
+\begin{lstlisting}[frame=trBL]
+NUMBER OF PRIVATE ARRAYS = 1
+NAMES OF PRIVATE VARIABLES= 'NOER            M               '
+\end{lstlisting}
+\item The above private variable can be accessed via the \texttt{PRIVE} structure, for example with the \texttt{PRIVE\%ADR(1)\%P\%R} for the (private) variable number $1$.
+\item Modify the subroutine \texttt{noerod.f} as follows:
+  \begin{itemize}
+    \item Add the following line just below \texttt{USE BIEF}:
+      \begin{lstlisting}[frame=trBL]
+        USE DECLARATIONS_SISYPHE, ONLY: PRIVE
+      \end{lstlisting}
+    \item Replace for example the default \texttt{CALL OV} that sets the erodible bed 100 m below the river bottom \texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)} by the following:
+      \begin{lstlisting}[frame=trBL]
+       CALL OV('X=Y-Z   ',ZR,ZF,PRIVE%ADR(1)%P%R,0.D0,NPOIN)
+      \end{lstlisting}
+  \end{itemize}
+\item Don't forget to call this subroutine from the keyword \texttt{FORTRAN FILE} in the steering file
+\end{enumerate}
+  
+ \begin{WarningBlock}{Warning:}  
+The \texttt{X=Y-Z} function, here it works when \texttt{NOER} (that is to say \texttt{PRIVE\%ADR(1)\%P\%R}) is the \textbf{thickness of the erodible bed}, not the elevation of the non-erodible bed.
+ \end{WarningBlock}
+
+ \subsection{Non-erodible bed everywhere}
+Replace in \texttt{noerod.f} the line of code:
+\begin{lstlisting}[frame=trBL]
+  CALL OV('X=Y+C   ',ZR,ZF,ZF,-100.D0,NPOIN)
+\end{lstlisting}
+with
+\begin{lstlisting}[frame=trBL]
+\texttt{CALL OV('X=Y+C   ',ZR,ZF,ZF,0.D0,NPOIN)}
+\end{lstlisting} 
+ 
+ 
+{\footnotesize Thanks to Pilou1253, Jos\'e Diaz and Costas (Cyamin) for this contribution in the Forum}
+
+%\pagebreak
+%-------------------------------------------------------------------------------
+\section{Modify the bottom from the subroutine corfon}
+%-----------------------------------------------------------------------------
+For example, you want to set the bottom at node $325$ equal to $2.1$ m
+\begin{itemize}
+\item Sequential: \texttt{ZF\%R(325)=2.1D0}
+\item Parallel: \texttt{ZF\%R(GLOBAL\_TO\_LOCAL\_POINT(325,MESH))=2.1D0}
+\end{itemize}
+
+If there are several nodes to be modified, use a loop.
+
+{\footnotesize Thanks to JMH (post \#9747)}
+
+%-------------------------------------------------------------------------------
+\section{Set-up a graded sediment problem with only one layer}
+%-----------------------------------------------------------------------------
+It is not possible to have only 1 layer for the graded sediments (see \texttt{init\_sediment.f}: the second layer is hard coded e.g. \texttt{AVAIL(J,2,K)}). So you need to initialise at least 2 layers. For the conservation example only 1 layer is needed, so the active layer thickness must be larger than the first layer $+$ the expected sedimentation. You can get this with no definition of active layer, because the default value is \texttt{1000}. And the last layer must be initialise by zero (which was missing), while the first layer must be initialised by \texttt{ZF-ZR}. As long as the active layer thickness is bigger than the first layer, no exchange with the 2nd layer will occur.
+
+{\footnotesize Thanks to Rebekka Kopmann}
+
+%-------------------------------------------------------------------------------
+\section{Tips for hydrodynamics setup (\telemac{2D} steering file)}
+%-----------------------------------------------------------------------------
+\begin{itemize}
+\item If you have tidal flats in your domain, it's better to avoid using the characteristics scheme (\texttt{1;5}). Use instead \texttt{TYPE OF ADVECTION = 13, 14 or 15} (see \telemac{2D} manual for more information).
+\item To increase the stability of your numerical scheme, decrease the value of the following keyword \texttt{FREE SURFACE GRADIENT COMPATIBILITY}
+\item More stability can be achieved using a full implicit option equal to 1.
+\item The keyword \texttt{SOLVER OPTION} is only useful the solver number 7 (GMRES).
+\end{itemize}
+
+{\footnotesize Thanks to Riadh Ata}
+

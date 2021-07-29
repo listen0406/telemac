@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE MT05PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT05PP
+!                   *****************
 !
-     &(T,XM,XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,
-     & X,Y,Z,IKLE,NELEM,NELMAX,SURFAC,SIGMAG,SPECAD,NPLAN)
+     &(T,XM,XMUL,SU,SV,SW,U,V,W,F,G,
+     & X,Y,Z,IKLE,NELEM,NELMAX,SIGMAG,SPECAD,NPLAN)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -68,7 +68,6 @@
 !| SU             |-->| STRUCTURE OF FUNCTIONS U
 !| SV             |-->| STRUCTURE OF FUNCTIONS V
 !| SW             |-->| STRUCTURE OF FUNCTIONS W
-!| SURFAC         |-->| AREA OF 2D ELEMENTS
 !| T              |<->| WORK ARRAY FOR ELEMENT BY ELEMENT DIAGONAL
 !| U              |-->| FUNCTION USED IN THE FORMULA
 !| V              |-->| FUNCTION USED IN THE FORMULA
@@ -93,12 +92,12 @@
       DOUBLE PRECISION, INTENT(INOUT) :: T(NELMAX,6),XM(NELMAX,30)
 !
       DOUBLE PRECISION, INTENT(IN)    :: XMUL
-      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),W(*),SURFAC(*)
-      DOUBLE PRECISION, INTENT(IN)    :: F(*),G(*),H(*)
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),W(*)
+      DOUBLE PRECISION, INTENT(IN)    :: F(*),G(*)
 !
 !     STRUCTURES OF U, V, W
 !
-      TYPE(BIEF_OBJ), INTENT(IN)      :: SU,SV,SW,SF,SG,SH
+      TYPE(BIEF_OBJ), INTENT(IN)      :: SU,SV,SW
 !
       DOUBLE PRECISION, INTENT(IN)    :: X(NELMAX,6),Y(NELMAX,6),Z(*)
       LOGICAL, INTENT(IN)             :: SIGMAG,SPECAD
@@ -125,26 +124,20 @@
 !**********************************************************************
 !
       IF(SU%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM
-1000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE U NON PREVU : ',I6)
+        WRITE(LU,1001) SU%ELM
 1001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF U NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SV%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) SV%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SV%ELM
-2000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE V NON PREVU : ',I6)
+        WRITE(LU,2001) SV%ELM
 2001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF V NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
 !     IN FACT W DEFINED PER LAYER BUT DECLARED 41
       IF(SW%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,3000) SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,3001) SW%ELM
-3000    FORMAT(1X,'MT05PP (BIEF) : TYPE DE W NON PREVU : ',I6)
+        WRITE(LU,3001) SW%ELM
 3001    FORMAT(1X,'MT05PP (BIEF) : TYPE OF W NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -545,11 +538,7 @@
       ELSE
 !
       IF(SPECAD) THEN
-        IF (LNG.EQ.1) WRITE(LU,201)
-        IF (LNG.EQ.2) WRITE(LU,202)
-201     FORMAT(1X,'MT05PP (BIEF) :',/,
-     &         1X,'SIGMAG=T ET SPECAD=T : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE U : ',A6)
+        WRITE(LU,202)
 202     FORMAT(1X,'MT05PP (BIEF) :',/,
      &         1X,'SIGMAG=T AND SPECAD=T : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF U : ',A6)

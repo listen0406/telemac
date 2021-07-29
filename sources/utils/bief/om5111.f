@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE OM5111
-!                    *****************
+!                   *****************
+                    SUBROUTINE OM5111
+!                   *****************
 !
-     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
-     & SIZDN,SZMDN,SIZXN,SZMXN,NETAGE, NELMAX3D)
+     &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,
+     & SIZDN,SZMDN,SIZXN,NETAGE, NELMAX3D)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -52,7 +52,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| C              |-->| A GIVEN CONSTANT USED IN OPERATION OP
 !| DM             |<->| DIAGONAL OF M
 !| DN             |-->| DIAGONAL OF N
 !| NELMAX3D       |-->| MAXIMUM NUMBER OF 3D ELEMENTS
@@ -61,7 +60,6 @@
 !| SIZDN          |-->| SIZE OF DIAGONAL DN
 !| SIZXN          |-->| SIZE OF OFF-DIAGONAL TERMS XN
 !| SZMDN          |-->| MAXIMUM SIZE OF DIAGONAL DN
-!| SZMXN          |-->| MAXIMUM SIZE OF OFF-DIAGONAL TERMS XN
 !| TYPDIM         |<->| TYPE OF DIAGONAL OF M:
 !|                |   | TYPDIM = 'Q' : ANY VALUE
 !|                |   | TYPDIM = 'I' : IDENTITY
@@ -89,34 +87,26 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NETAGE,SIZDN,SZMXN,SZMDN,SIZXN
+      INTEGER, INTENT(IN)             :: NETAGE,SIZDN,SZMDN,SIZXN
       INTEGER, INTENT(IN)             :: NELMAX3D
       CHARACTER(LEN=8), INTENT(IN)    :: OP
-!CC   DOUBLE PRECISION, INTENT(IN)    :: DN(*),XN(SZMXN,*)
       DOUBLE PRECISION, INTENT(IN)    :: DN(*),XN(NELMAX3D/(3*NETAGE),*)
       DOUBLE PRECISION, INTENT(INOUT) :: DM(SZMDN,*)
-!CC   DOUBLE PRECISION, INTENT(INOUT) :: XM(SZMXN,NETAGE,*)
       DOUBLE PRECISION,INTENT(INOUT)::XM(NELMAX3D/(3*NETAGE),3,NETAGE,*)
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIM,TYPEXM,TYPDIN,TYPEXN
-      DOUBLE PRECISION, INTENT(IN)    :: C
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K
-!
-      DOUBLE PRECISION Z(1)
 !
 !-----------------------------------------------------------------------
 !
       IF(OP(1:8).EQ.'M=M+NF  ') THEN
 !
         IF(TYPDIM.EQ.'Q'.AND.TYPDIN.EQ.'Q') THEN
-          CALL OV( 'X=X+Y   ' , DM , DN , Z , C , SIZDN )
+          CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=SIZDN)
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-          IF (LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-198       FORMAT(1X,'OM5111 (BIEF) : TYPDIM = ',A1,' NON PROGRAMME',
-     &      /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPDIN = ',A1)
+          WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
 199       FORMAT(1X,'OM5111 (BIEF) : TYPDIM = ',A1,' NOT IMPLEMENTED',
      &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPDIN = ',A1)
           CALL PLANTE(1)
@@ -125,213 +115,205 @@
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-!          XM(K,1,1,  )  K : TRIANGLE NUMBER
-!                        1 : T1 TETRAHEDRON, ONE SIDE OF WHICH IS AT THE BOTTOM
-!                        1 : 1ST LAYER, THAT AT THE BOTTOM
+!         XM(K,1,1,  )  K : TRIANGLE NUMBER
+!                       1 : T1 TETRAHEDRON, ONE SIDE OF WHICH IS AT THE BOTTOM
+!                       1 : 1ST LAYER, THAT AT THE BOTTOM
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
-             XM(K,1,1,07) = XM(K,1,1,07) + XN(K,4)
-             XM(K,1,1,08) = XM(K,1,1,08) + XN(K,5)
-             XM(K,1,1,10) = XM(K,1,1,10) + XN(K,6)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
+            XM(K,1,1,07) = XM(K,1,1,07) + XN(K,4)
+            XM(K,1,1,08) = XM(K,1,1,08) + XN(K,5)
+            XM(K,1,1,10) = XM(K,1,1,10) + XN(K,6)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
-             XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
-             XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
-             XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
+            XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
+            XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
+            XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-98         FORMAT(1X,'OM5111 (BIEF) : TYPEXM = ',A1,' NE CONVIENT PAS',
-     &       /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
-99         FORMAT(1X,'OM5111 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
-     &       /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+99        FORMAT(1X,'OM5111 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
+     &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSEIF(OP(1:8).EQ.'M=M+TNF ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,4)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,5)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,6)
-             XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
-             XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
-             XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,4)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,5)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,6)
+            XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
+            XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
+            XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
-             XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
-             XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
-             XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
+            XM(K,1,1,07) = XM(K,1,1,07) + XN(K,1)
+            XM(K,1,1,08) = XM(K,1,1,08) + XN(K,2)
+            XM(K,1,1,10) = XM(K,1,1,10) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
-             XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
-             XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,1,1,01) = XM(K,1,1,01) + XN(K,1)
+            XM(K,1,1,02) = XM(K,1,1,02) + XN(K,2)
+            XM(K,1,1,04) = XM(K,1,1,04) + XN(K,3)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSEIF(OP(1:8).EQ.'M=M+NS  ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM(1,NETAGE+1) , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM(1,NETAGE+1), Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-!          XM(K,1,1,  )  K      : TRIANGLE NUMBER
-!                        2      : T2 TETRAHEDRON, ONE SIDE OF WHICH IS AT THE SURFACE
-!                        NETAGE : LAST LAYER, THAT AT THE SURFACE
+!         XM(K,1,1,  )  K      : TRIANGLE NUMBER
+!                       2      : T2 TETRAHEDRON, ONE SIDE OF WHICH IS AT THE SURFACE
+!                       NETAGE : LAST LAYER, THAT AT THE SURFACE
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
-             XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
-             XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,4)
-             XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,5)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,6)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
+            XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
+            XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,4)
+            XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,5)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,6)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
-             XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
-             XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
-             XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
+            XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
+            XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
+            XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSEIF(OP(1:8).EQ.'M=M+TNS ') THEN
 !
-        CALL OV( 'X=X+Y   ' , DM(1,NETAGE+1) , DN , Z , C , SIZDN )
+        CALL OV('X=X+Y   ', X=DM(1,NETAGE+1), Y=DN, DIM1=SIZDN)
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,4)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,5)
-             XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,6)
-             XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
-             XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,4)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,5)
+            XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,6)
+            XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
+            XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
-             XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
-             XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
-             XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
+            XM(K,2,NETAGE,10) = XM(K,2,NETAGE,10) + XN(K,3)
+            XM(K,2,NETAGE,08) = XM(K,2,NETAGE,08) + XN(K,1)
+            XM(K,2,NETAGE,07) = XM(K,2,NETAGE,07) + XN(K,2)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , SIZXN
-             XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
-             XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
-             XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
-           ENDDO
+          DO K = 1 , SIZXN
+            XM(K,2,NETAGE,02) = XM(K,2,NETAGE,02) + XN(K,1)
+            XM(K,2,NETAGE,01) = XM(K,2,NETAGE,01) + XN(K,2)
+            XM(K,2,NETAGE,04) = XM(K,2,NETAGE,04) + XN(K,3)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,70) OP
-        IF (LNG.EQ.2) WRITE(LU,71) OP
-70      FORMAT(1X,'OM5111 (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,71) OP
 71      FORMAT(1X,'OM5111 (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

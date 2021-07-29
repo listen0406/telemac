@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_DEBITANCE_S
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
    contains
 
@@ -37,7 +37,7 @@ module M_DEBITANCE_S
    !============================= Declarations ===========================
    use M_PRECISION
    use M_CONSTANTES_CALCUL_C ! LOI_FROTTEMENT_STRICKLER
-   use M_PARAMETRE_C         ! GPES, W23, 
+   use M_PARAMETRE_C         ! GPES, W23,
    use M_ERREUR_T            ! Definition du type Erreur
 
    implicit none
@@ -59,7 +59,6 @@ module M_DEBITANCE_S
 
    ! Constantes
    !-----------
-   real(DOUBLE) :: W58 = 0.625
 
    !============================= Instructions ===========================
 
@@ -100,8 +99,8 @@ module M_DEBITANCE_S
                  dsqrt( 8._DOUBLE * GPES ) *            &
                  DLOG10( 12._DOUBLE * RH1 / CF1 )
 
-      !----------------------------------------------------	
-      ! BAZIN   Chezy(i) en fonction de RH et mb (fixe)  
+      !----------------------------------------------------
+      ! BAZIN   Chezy(i) en fonction de RH et mb (fixe)
       !----------------------------------------------------
       case(LOI_FROTTEMENT_BAZIN)
 

@@ -5,6 +5,7 @@
      &( X        , Y         , WNB       , PHI_RE   , PHI_IM,
      & DDXPHI_RE , DDYPHI_RE , DDXPHI_IM , DDYPHI_IM)
 !
+      USE DECLARATIONS_ARTEMIS, ONLY : PI,DEUPI,RADDEG,DEGRAD
       IMPLICIT NONE
 !
 !.....Variables transmises
@@ -17,7 +18,7 @@
 !.....Variables locales
 !     """""""""""""""""
       INTEGER          IX    , II
-      DOUBLE PRECISION PI    , R     , TETA  , XX    , MODZ  , ARGZ  ,
+      DOUBLE PRECISION R     , TETA  , XX    , MODZ  , ARGZ  ,
      &                 AUX1  , AUX2  , CORREC
       DOUBLE PRECISION MODZLU(38), ARGZLU(38)
 !
@@ -58,7 +59,6 @@
      &-0.1018777D+02,-0.1017922D+02,-0.1017922D+02/
 !
 !
-      PI=4.0D0*DATAN(1.0D0)
       CORREC=-4.0D0*PI
 !      correc=1.D0
 !
@@ -67,7 +67,7 @@
 !.....à partir des coordonnees cartesiennes (X et Y) du point considere.
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       R=DSQRT(X*X+Y*Y)
-      TETA=DATAN2(Y,X)*180.D0/PI
+      TETA=DATAN2(Y,X)*RADDEG
 !      WRITE(6,*) 'TETA=',  X  ,  Y ,  TETA
 
 
@@ -94,7 +94,7 @@
 !CP On recupere les derivees (attention : fonctions en rad)
       DO II=1,38
         IF (II.LE.37) THEN
-          DDTMODZ(II)=(MODZLU(II+1)-MODZLU(II))/(5.0D0*PI/180.0D0)
+          DDTMODZ(II)=(MODZLU(II+1)-MODZLU(II))/(5.0D0*DEGRAD)
           DDTARGZ(II)=(ARGZLU(II+1)-ARGZLU(II))/5.0D0
         ELSE
           DDTMODZ(II)=0.0D0
@@ -110,8 +110,8 @@
 !
 !.....Calcul du potentiel proprement dit (parties reelles et imaginaire)
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
-      AUX1=DSQRT(WNB/(2.D0*PI*R))*MODZ*CORREC
-      AUX2 = WNB*R - PI/4.0D0 + ARGZ*PI/180.D0
+      AUX1=DSQRT(WNB/(DEUPI*R))*MODZ*CORREC
+      AUX2 = WNB*R - PI/4.0D0 + ARGZ*DEGRAD
       PHI_RE= AUX1*COS(AUX2)
       PHI_IM= AUX1*SIN(AUX2)
 !      WRITE(6,*) 'X   Y   PR   PI=', X  ,  Y  ,  Phi_Re  , Phi_Im
@@ -127,7 +127,7 @@
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 ! -- DDR POTENTIEL
       ANG1=WNB*R - PI/4.0D0
-      PHTETA =ARGZ*PI/180.D0
+      PHTETA =ARGZ*DEGRAD
       MODTETA=MODZ
       RP12=DSQRT(R)
       RP32=RP12**3
@@ -136,7 +136,7 @@
       AR= (-1.D0/(2.D0*RP32))*COS(ANG1) - (WNB/RP12)*SIN(ANG1)
       BR= (-1.D0/(2.D0*RP32))*SIN(ANG1) + (WNB/RP12)*COS(ANG1)
 
-      AUX1  =DSQRT(WNB/(2.D0*PI))*MODTETA*CORREC
+      AUX1  =DSQRT(WNB/DEUPI)*MODTETA*CORREC
       DDRPHR=AUX1*(AR*COS(PHTETA)-BR*SIN(PHTETA))
       DDRPHI=AUX1*(AR*SIN(PHTETA)+BR*COS(PHTETA))
 
@@ -146,13 +146,13 @@
       AR= DMODTETA*COS(ANG2)- MODTETA*DPHTETA*SIN(ANG2)
       BR= DMODTETA*SIN(ANG2)+ MODTETA*DPHTETA*COS(ANG2)
 
-      AUX1=DSQRT(WNB/(2.D0*PI*R))*CORREC
+      AUX1=DSQRT(WNB/(DEUPI*R))*CORREC
 
       DDTPHR=AUX1*AR
       DDTPHI=AUX1*BR
 
 ! -- GRADIENT DANS LE REPERE ORTHO
-      AUX2=TETA*PI/180.D0
+      AUX2=TETA*DEGRAD
       DDXPHI_RE=(DDRPHR*COS(AUX2)-(1.D0/R)*DDTPHR*SIN(AUX2))
       DDYPHI_RE=(DDRPHR*SIN(AUX2)+(1.D0/R)*DDTPHR*COS(AUX2))
       DDXPHI_IM=(DDRPHI*COS(AUX2)-(1.D0/R)*DDTPHI*SIN(AUX2))

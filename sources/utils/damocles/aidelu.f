@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE AIDELU
-!                    *****************
+!                   *****************
+                    SUBROUTINE AIDELU
+!                   *****************
 !
      &( ICOL , LIGNE, DOC )
 !
@@ -139,14 +139,8 @@
 ! WRITES OUT ERRORS
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,999) NFIC, NLIGN
-999     FORMAT(1X,'UNITE LOGIQUE ',1I2,'   ERREUR LIGNE ',1I6)
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,1999) NFIC, NLIGN
-1999    FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR ON LINE ',1I6)
-      ENDIF
+      WRITE(LU,1999) NFIC, NLIGN
+1999  FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR ON LINE ',1I6)
 900   CONTINUE
       RETOUR = .TRUE.
 !

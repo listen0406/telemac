@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE GRACJG
-!                    *****************
+!                   *****************
+                    SUBROUTINE GRACJG
+!                   *****************
 !
      &(X, A,B , MESH, D,AD,G,R, CFG,INFOGR,AUX)
 !
@@ -71,6 +71,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY : GRACJG_CNT
       USE BIEF, EX_GRACJG => GRACJG
 !
       IMPLICIT NONE
@@ -98,8 +99,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-      INTEGER, SAVE     :: CNT = 0
       LOGICAL           :: FINISH
 !
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -110,7 +109,6 @@
 #if defined COMPAD_DCO_T1V
       INTEGER           :: T1V_NOD,I
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -120,27 +118,26 @@
 !
 !   INITIALISES
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-      CNT = CNT + 1
+      GRACJG_CNT = GRACJG_CNT + 1
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
-     &     AD_LINSOLV_RESETDERIV
-      WRITE(LU,*) 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE :: ',
-     &     AD_LINSOLV_DERIVATIVE_CONVERGENCE
+!      WRITE(LU,*) 'AD LINEAR SOLVER RESET DERIVATIVES :: ',
+!     &     AD_LINSOLV_RESETDERIV
+!      WRITE(LU,*) 'AD LINEAR SOLVER DERIVATIVE CONVERGENCE :: ',
+!     &     AD_LINSOLV_DERIVATIVE_CONVERGENCE
 !
 ! 1.  RESET INCOMING TANGENTS TO ZERO TO AVOID DEPENDENCY OF OVERALL
 !     TANGENTS FROM INITIAL SOLUTIONS FOR FIRST CONJUGADE GRADIENT
 !! COMPAD-DCO  BEGIN  JR2016
       IF (AD_LINSOLV_RESETDERIV ) THEN
 #  if defined COMPAD_DCO_T1S
-         CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
+        CALL DCO_T1S_SET( X%ADR(1)%P%R, 0.D0, 1 )
 #  endif
 #  if defined COMPAD_DCO_T1V
-         T1V_NOD = DCO_T1V_GET_NOD()
-!         WRITE(LU,*) 'T1V  NOD  :: ',t1V_NOD
-         DO I=1, T1V_NOD
-            CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, I )
-         END DO
+        T1V_NOD = DCO_T1V_GET_NOD()
+!        WRITE(LU,*) 'T1V  NOD  :: ',t1V_NOD
+        DO I=1, T1V_NOD
+          CALL DCO_T1V_SET( X%ADR(1)%P%R, 0.D0, 1, I )
+        END DO
 #  endif
       END IF
 !! COMPAD-DCO  original code
@@ -164,7 +161,6 @@
 !
 #endif
 !
-!< JR @ RWTH
 !
       STO1 = 0.D0
       CROUT =.FALSE.
@@ -195,8 +191,7 @@
       IF(TESTL.LT.RMIN) THEN
         CALL OS('X=0     ',X=X)
         IF(INFOGR) THEN
-          IF(LNG.EQ.1) WRITE(LU,105) TESTL
-          IF(LNG.EQ.2) WRITE(LU,106) TESTL
+          WRITE(LU,106) TESTL
         ENDIF
         GOTO 1000
       ENDIF
@@ -212,7 +207,7 @@
 !
       CALL MATRBL( 'X=AY    ',R,A,X,  C,MESH)
 !
-      CALL OS( 'X=X-Y   ' , R , B , B , C )
+      CALL OS('X=X-Y   ', X=R, Y=B)
       RMRM   = P_DOTS(R,R,MESH)
       RMGM   = RMRM
 !
@@ -245,7 +240,7 @@
 ! COMPUTES THE DIRECTION OF INITIAL DESCENT:
 !-----------------------------------------------------------------------
 !
-      CALL OS( 'X=Y     ' , D , G , G , C )
+      CALL OS('X=Y     ', X=D, Y=G)
 !
 !-----------------------------------------------------------------------
 ! COMPUTES THE INITIAL PRODUCT A D :
@@ -259,7 +254,7 @@
 !
       DAD = P_DOTS(D,AD,MESH)
       RO = RMGM / DAD
-!     RO = RMDM / DAD  (USES RMGM BECAUSE HERE D0=G0)
+!     USES RMGM BECAUSE HERE D0=G0
 !
 !-----------------------------------------------------------------------
 !
@@ -267,7 +262,7 @@
 !
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!     ALGORITHMIC DIFFERENTIATION
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE AND STORE IT
 #if defined COMPAD_DCO_T1S
       CALL DCO_T1S_GET( X%ADR(1)%P%R, DRV1, 1 )
@@ -275,7 +270,6 @@
 #if defined COMPAD_DCO_T1V
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !  ITERATIONS LOOP:
@@ -298,7 +292,6 @@
 !
 ! CHECKS END:
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 !      IF(RMRM.LE.XL*CFG%EPS**2) GO TO 900
       FINISH = RMRM.LE.XL*CFG%EPS**2
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
@@ -306,23 +299,25 @@
 ! 1.  SET TO ZERO TO AVOID ADDTIONAL TEST
       DRV_ERR = 0.D0
 ! 2a. ABSOLUTE CHANGE TO LAST STEP
-!     DRV_ERR  = SUM( DRV1 - DRV0 )**2
+      DRV_ERR  = SUM( DRV1 - DRV0 )**2
 ! 2b. RELATIVE CHANGE TO LAST STEP
-      DRV_ERR = SUM( DRV0*DRV0 )
+!      DRV_ERR = SUM( DRV0*DRV0 )
+!      IF ( DRV_ERR .GT. 0.0 ) THEN
+!        DRV_ERR  = SUM( (DRV1 - DRV0 )**2 ) / DRV_ERR
+!      ENDIF
 ! 3.  TEST CONVERGENCE
-      IF ( DRV_ERR .GT. 0.0 ) THEN
-        DRV_ERR  = SUM( DRV1 - DRV0 )**2 / DRV_ERR
-      ENDIF
-!! COMPAD-DCO  BEGIN  JR2016
       IF ( AD_LINSOLV_DERIVATIVE_CONVERGENCE ) THEN
-         FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
+        FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
       ENDIF
 !! COMPAD-DCO  original code
 !!      FINISH = FINISH .AND. (DRV_ERR .LE. CFG%EPS**2 )
-!! COMPAD-DCO  END    JR2016
+!#if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
+!      WRITE(LU,*) '  CG  CONVTEST',CNT,M,FINISH,RMRM,' :: ',
+!     &     SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2)),
+!     &     SQRT(SUM(DRV0**2))
+!#endif
 #endif
       IF ( FINISH ) GO TO 900
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 ! PRECONDITIONING : SOLVES C G = R
@@ -355,8 +350,6 @@
 !-----------------------------------------------------------------------
 !
       BETA = RMGM / RM1GM1
-!     CALL OS( 'X=CX    ' , D , D , D , BETA )
-!     CALL OS( 'X=X+Y   ' , D , G , G , C    )
 !     OPTIMISED EQUIVALENT OF THE 2 OS CALLS:
       CALL OS( 'X=Y+CZ  ' , X=D , Y=G , Z=D , C=BETA )
 !
@@ -387,7 +380,6 @@
       CALL OS('X=X+CY  ',X=X,Y=D,C=-RO)
 !
 !-----------------------------------------------------------------------
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
 !     TAKE TANGENT OF X1 IF WE ARE IN DCO_T1S MODE
 !     AND STORE TANGENT OF FORMER X
@@ -400,7 +392,6 @@
       CALL DCO_T1V_GET( X%ADR(1)%P%R, DRV1, 1, 1 )
 #  endif
 #endif
-!< JR @ RWTH
 !-----------------------------------------------------------------------
 !
       IF(M.LT.CFG%NITMAX) GO TO 2
@@ -410,11 +401,9 @@
 !     IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,103) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,104) M,TESTL
+          WRITE(LU,104) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,203) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,204) M,TESTL
+          WRITE(LU,204) M,TESTL
         ENDIF
 !     ENDIF
       GO TO 1000
@@ -426,11 +415,9 @@
       IF(INFOGR) THEN
         TESTL = SQRT( RMRM / XL )
         IF (RELAT) THEN
-           IF (LNG.EQ.1) WRITE(LU,101) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,102) M,TESTL
+          WRITE(LU,102) M,TESTL
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,201) M,TESTL
-           IF (LNG.EQ.2) WRITE(LU,202) M,TESTL
+          WRITE(LU,202) M,TESTL
         ENDIF
       ENDIF
 !
@@ -438,16 +425,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD_DCO_T1S || COMPAD_DCO_T1V
-      IF (LNG.EQ.1) WRITE(LU,*) '  CG_FIN CONVTEST',
-     &  CNT,M,FINISH,RMRM,' :: ',
-     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
-      IF (LNG.EQ.2) WRITE(LU,*) '  CG_END CONVTEST',
-     &  CNT,M,FINISH,RMRM,' :: ',
-     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
+!      WRITE(LU,*) '  CG_END CONVTEST',
+!     &  CNT,M,FINISH,RMRM,' :: ',
+!     &  SQRT(DRV_ERR),(DRV_ERR.LE.CFG%EPS**2), SQRT(SUM(DRV1**2))
 #endif
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -457,24 +439,14 @@
 !
 !   FORMATS
 !
-101   FORMAT(1X,'GRACJG (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION RELATIVE:',G16.7)
 102   FORMAT(1X,'GRACJG (BIEF) : ',
      &                     1I8,' ITERATIONS, RELATIVE PRECISION:',G16.7)
-201   FORMAT(1X,'GRACJG (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION ABSOLUE :',G16.7)
 202   FORMAT(1X,'GRACJG (BIEF) : ',
      &                     1I8,' ITERATIONS, ABSOLUTE PRECISION:',G16.7)
-103   FORMAT(1X,'GRACJG (BIEF) : MAX D''ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION RELATIVE:',G16.7)
 104   FORMAT(1X,'GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' RELATIVE PRECISION:',G16.7)
-105   FORMAT(1X,'GRACJG (BIEF) : ',
-     &         ' SOLUTION X=0 CAR NORME L2 DE B QUASI-NULLE:',G16.7)
 106   FORMAT(1X,'GRACJG (BIEF) : ',
      &        ' SOLUTION X=0 BECAUSE L2-NORM OF B VERY SMALL:',G16.7)
-203   FORMAT(1X,'GRACJG (BIEF) : MAX D''ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION ABSOLUE :',G16.7)
 204   FORMAT(1X,'GRACJG (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' ABSOLUTE PRECISION:',G16.7)
 !

@@ -1,9 +1,9 @@
-!                  *****************************
-                   SUBROUTINE SUSPENSION_EROSION
-!                  *****************************
+!                 *****************************
+                  SUBROUTINE SUSPENSION_EROSION
+!                 *****************************
 !
-     &(TAUP,HN,FDM,FD90,AVA,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,HMIN,XWC,
-     & ZERO,ZREF,AC,FLUER,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,T14,DEBUG)
+     &(TAUP,HN,FDM,FD90,AVA,NPOIN,CHARR,XMVE,XMVS,VCE,GRAV,XWC,
+     & ZERO,ZREF,AC,FLUER,CSTAEQ,QSC,ICQ,U2D,V2D,CSRATIO,DEBUG)
 !
 !***********************************************************************
 ! SISYPHE   V6P2                                   01/07/2012
@@ -58,7 +58,6 @@
 !| DEBUG          |-->| FLAG FOR DEBUGGING
 !| FLUER          |<->| EROSION FLUX
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| HMIN           |-->| MINIMUM VALUE OF WATER DEPTH
 !| HN             |-->| WATER DEPTH
 !| ICQ            |-->| REFERENCE CONCENTRATION FORMULA
 !| NPOIN          |-->| NUMBER OF POINTS
@@ -68,7 +67,6 @@
 !| XMVE           |-->| FLUID DENSITY
 !| XMVS           |-->| WATER DENSITY
 !| XWC            |-->| SETTLING VELOCITIES
-!| ZERO           |-->| ZERO
 !| ZREF           |-->| REFERENCE ELEVATION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -80,11 +78,11 @@
       ! 2/ GLOBAL VARIABLES
       ! -------------------
       TYPE (BIEF_OBJ),  INTENT(IN)    :: TAUP,HN,ZREF,QSC
-      TYPE (BIEF_OBJ),  INTENT(IN)    :: U2D,V2D,CSRATIO,T14
+      TYPE (BIEF_OBJ),  INTENT(IN)    :: U2D,V2D,CSRATIO
       INTEGER,          INTENT(IN)    :: NPOIN,DEBUG,ICQ
       LOGICAL,          INTENT(IN)    :: CHARR
-      DOUBLE PRECISION, INTENT(IN)    :: XMVE,XMVS,GRAV,HMIN,XWC,VCE
-      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN),ZERO,FDM,FD90
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE,XMVS,GRAV,XWC,VCE
+      DOUBLE PRECISION, INTENT(IN)    :: AVA(NPOIN),FDM,FD90,ZERO
       TYPE (BIEF_OBJ),  INTENT(INOUT) :: FLUER,CSTAEQ
       DOUBLE PRECISION, INTENT(INOUT) :: AC
 
@@ -105,7 +103,7 @@
 !
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_FREDSOE'
         CALL SUSPENSION_FREDSOE(FDM,TAUP,NPOIN,
-     &                          GRAV,XMVE,XMVS,ZERO,AC,CSTAEQ)
+     &                          GRAV,XMVE,XMVS,AC,CSTAEQ)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_FREDSOE'
 !
         DO I=1,NPOIN
@@ -116,8 +114,8 @@
       ELSEIF(ICQ.EQ.2) THEN
 !
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BIJKER'
-        CALL SUSPENSION_BIJKER(TAUP,HN,NPOIN,CHARR,QSC,ZREF,
-     &                         ZERO,HMIN,CSTAEQ,XMVE)
+        CALL SUSPENSION_BIJKER(TAUP,NPOIN,CHARR,QSC,ZREF,
+     &                         ZERO,CSTAEQ,XMVE)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_BIJKER'
 !       NO MULTIPLICATION BY AVA BECAUSE AVA HAS ALREADY BEEN TAKEN
 !       INTO ACCOUNT IN THE BEDLOAD TRANSPORT RATE
@@ -135,8 +133,8 @@
         CALL OS('X=CY    ', X=FLUER, Y=CSTAEQ, C=XWC)
       ELSEIF(ICQ.EQ.4) THEN
         IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_SANDFLOW'
-        CALL SUSPENSION_SANDFLOW(FDM,FD90,TAUP,NPOIN,GRAV,XMVE,XMVS,
-     &              ZERO,AC,CSTAEQ,ZREF,HN,U2D,V2D,CSRATIO)
+        CALL SUSPENSION_SANDFLOW(FDM,FD90,NPOIN,GRAV,XMVE,XMVS,
+     &              ZERO,CSTAEQ,HN,U2D,V2D,CSRATIO)
         IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_SANDFLOW'
         DO I=1,NPOIN
           CSTAEQ%R(I)=CSTAEQ%R(I)*AVA(I)

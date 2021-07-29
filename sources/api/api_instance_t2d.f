@@ -1,11 +1,5 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!brief module handling all the instance function
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-!history Y AUDOUIN (EDF R&D, LNHE)
-!+       21/08/2013
-!+       V6P3
-!+       Creation of the file
+!>@brief Module handling all the instance function
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       MODULE API_INSTANCE_T2D
@@ -15,9 +9,9 @@
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_SPECIAL, ONLY : MAXKEYWORD
       USE DECLARATIONS_TELEMAC2D
-      USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
-      USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
-      USE INTERFACE_TELEMAC2D
+      USE DECLARATIONS_GAIA, ONLY : GAI_FILES,MAXLU_GAI,Q,DCLA,AC,XWC,
+     &              Z,TOB,LIQBOR,LIEBOR,NSICLA,E,PARTHENIADES,NOMBLAY,
+     &              MPM,BETA2,PHISED,ALPHA,XKV0,KSPRATIO
       IMPLICIT NONE
 
       PRIVATE
@@ -73,7 +67,14 @@
 !
         INTEGER,        POINTER :: NIT
         INTEGER,        POINTER :: LT
+        INTEGER         :: NBMAXNSHARE
+        INTEGER,        POINTER :: COMPLEO
+        LOGICAL,        POINTER :: LEO
+        INTEGER,        POINTER :: NPTIR
         DOUBLE PRECISION,POINTER :: AT
+        DOUBLE PRECISION,POINTER :: TMAX
+        DOUBLE PRECISION,POINTER :: DT
+        DOUBLE PRECISION,POINTER :: FAIR
 !
         TYPE(BIEF_FILE), POINTER :: T2D_FILES(:)
         INTEGER :: MAXLU_T2D
@@ -81,8 +82,14 @@
         INTEGER, POINTER :: T2DRES
         INTEGER, POINTER :: T2DGEO
         INTEGER, POINTER :: T2DCLI
+        INTEGER, POINTER :: T2ATMB
+        INTEGER, POINTER :: T2DFO2
+        INTEGER, POINTER :: T2DIMP
+        INTEGER, POINTER :: T2DPRE
+
 !
-        CHARACTER(LEN=144), POINTER :: COUPLING
+        CHARACTER(LEN=PATH_LEN), POINTER :: COUPLING
+        CHARACTER(LEN=20), POINTER :: EQUA
 !
 
         TYPE(BIEF_OBJ), POINTER :: TE5
@@ -98,6 +105,11 @@
         DOUBLE PRECISION, POINTER :: CTIDEV
         DOUBLE PRECISION, POINTER :: MSL
 !
+        TYPE(BIEF_OBJ), POINTER :: AK
+        TYPE(BIEF_OBJ), POINTER :: EP
+        DOUBLE PRECISION, POINTER :: PROPNU
+        INTEGER,        POINTER :: PTINIG
+        INTEGER, POINTER :: ITURB
 
         !VARIABLES FOR SISYPHE CALL, NECESSARY FOR THE COUPLING
         TYPE(SISYPHE_CPL) :: SIS
@@ -106,6 +118,59 @@
         LOGICAL :: SUSP1, CHARR_TEL
         LOGICAL :: CHARR_SIS, SUSP_SIS
         INTEGER :: LEOPRD_CHARR
+
+        TYPE(BIEF_OBJ), POINTER :: H0
+        TYPE(BIEF_OBJ), POINTER :: T
+        INTEGER, POINTER :: NTRAC
+        !     
+        ! Element of system solved in propag
+        !     
+        TYPE(BIEF_OBJ), POINTER :: AM1
+        TYPE(BIEF_OBJ), POINTER :: AM2
+        TYPE(BIEF_OBJ), POINTER :: AM3
+        TYPE(BIEF_OBJ), POINTER :: BM1
+        TYPE(BIEF_OBJ), POINTER :: BM2
+        TYPE(BIEF_OBJ), POINTER :: CM1
+        TYPE(BIEF_OBJ), POINTER :: CM2
+        TYPE(BIEF_OBJ), POINTER :: A23
+        TYPE(BIEF_OBJ), POINTER :: A32
+        TYPE(BIEF_OBJ), POINTER :: CV1
+        TYPE(BIEF_OBJ), POINTER :: CV2
+        TYPE(BIEF_OBJ), POINTER :: CV3
+        !
+        ! Gaia parameters
+        !
+        TYPE(BIEF_FILE), POINTER :: GAI_FILES(:)
+        INTEGER :: MAXLU_GAI
+        TYPE(BIEF_OBJ), POINTER :: Q
+        DOUBLE PRECISION, POINTER :: DCLA(:)
+        DOUBLE PRECISION, POINTER :: AC(:)
+        DOUBLE PRECISION, POINTER :: XWC(:)
+        TYPE(BIEF_OBJ), POINTER :: Z
+        TYPE(BIEF_OBJ), POINTER :: QBOR
+        TYPE(BIEF_OBJ), POINTER :: EBOR
+        TYPE(BIEF_OBJ), POINTER :: FLBOR
+        TYPE(BIEF_OBJ), POINTER :: TOB
+        TYPE(BIEF_OBJ), POINTER :: CLU
+        TYPE(BIEF_OBJ), POINTER :: CLV
+        TYPE(BIEF_OBJ), POINTER :: LIQBOR
+        TYPE(BIEF_OBJ), POINTER :: LIEBOR
+        INTEGER, POINTER :: NSICLA
+        INTEGER, POINTER :: NOMBLAY
+        TYPE(BIEF_OBJ), POINTER :: E
+        DOUBLE PRECISION, POINTER :: PARTHENIADES(:,:)
+        INTEGER, POINTER :: MARDAT(:)
+        INTEGER, POINTER :: MARTIM(:)
+        LOGICAL, POINTER :: RAZTIM
+        INTEGER, POINTER :: START_RECORD
+        TYPE(BIEF_OBJ), POINTER :: VOLU2D
+        DOUBLE PRECISION, POINTER :: MPM
+        DOUBLE PRECISION, POINTER :: BETA2
+        DOUBLE PRECISION, POINTER :: PHISED
+        DOUBLE PRECISION, POINTER :: ALPHA
+        DOUBLE PRECISION, POINTER :: XKV0(:)
+        DOUBLE PRECISION, POINTER :: KSPRATIO
+        ! <new_var>
       END TYPE ! MODEL_T2D
 !
       INTEGER, PARAMETER :: MAX_INSTANCES=10
@@ -115,18 +180,11 @@
       CONTAINS
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief creates a telemac2d instance
+      !>@brief Creates a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CREATE_INSTANCE_T2D(ID,IERR)
       ! initialise instance for telemac2d
@@ -173,18 +231,11 @@
       END SUBROUTINE CREATE_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief updates a telemac2d instance
+      !>@brief Updates a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history c goeury & y audouin (edf r&d, lnhe)
-      !+       17/06/2016
-      !+       V7P1
-      !+       update the api instance
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id   [out]    id of the new instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[out] ID Id of the new instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE UPDATE_INSTANCE_T2D(ID,IERR)
       ! initialise instance for telemac2d
@@ -201,41 +252,67 @@
         INSTANCE_LIST_T2D(ID)%U      =>  U
         INSTANCE_LIST_T2D(ID)%V      =>  V
         INSTANCE_LIST_T2D(ID)%CHESTR =>  CHESTR
-        INSTANCE_LIST_T2D(ID)%FLUX_BOUNDARIES => FLUX_BOUNDARIES
-        INSTANCE_LIST_T2D(ID)%COTE => COTE
-        INSTANCE_LIST_T2D(ID)%DEBIT  => DEBIT
+        ! For allocatable arrays nag crashes if we try to point towards
+        ! an unallocated array
+        IF(ALLOCATED(FLUX_BOUNDARIES)) THEN
+          INSTANCE_LIST_T2D(ID)%FLUX_BOUNDARIES => FLUX_BOUNDARIES
+        ENDIF
+        IF(ALLOCATED(COTE)) THEN
+          INSTANCE_LIST_T2D(ID)%COTE => COTE
+        ENDIF
+        IF(ALLOCATED(DEBIT)) THEN
+          INSTANCE_LIST_T2D(ID)%DEBIT  => DEBIT
+        ENDIF
 !
         INSTANCE_LIST_T2D(ID)%MESH   => MESH
         INSTANCE_LIST_T2D(ID)%LIHBOR => LIHBOR
         INSTANCE_LIST_T2D(ID)%LIUBOR => LIUBOR
         INSTANCE_LIST_T2D(ID)%LIVBOR => LIVBOR
         INSTANCE_LIST_T2D(ID)%NUMLIQ => NUMLIQ
-        INSTANCE_LIST_T2D(ID)%T2D_FILES => T2D_FILES
-        INSTANCE_LIST_T2D(ID)%T2DRES => T2DRES
-        INSTANCE_LIST_T2D(ID)%T2DGEO => T2DGEO
-        INSTANCE_LIST_T2D(ID)%T2DCLI => T2DCLI
         INSTANCE_LIST_T2D(ID)%MAXLU_T2D = MAXLU_T2D
         INSTANCE_LIST_T2D(ID)%MAXKEYWORD = MAXKEYWORD
 !
         INSTANCE_LIST_T2D(ID)%NIT    => NIT
         INSTANCE_LIST_T2D(ID)%LT     => LT
+        INSTANCE_LIST_T2D(ID)%NBMAXNSHARE = NBMAXNSHARE
+        INSTANCE_LIST_T2D(ID)%COMPLEO => COMPLEO
+        INSTANCE_LIST_T2D(ID)%LEO => LEO
+        INSTANCE_LIST_T2D(ID)%NPTIR => NPTIR
         INSTANCE_LIST_T2D(ID)%AT     => AT
+        INSTANCE_LIST_T2D(ID)%DT     => DT
+        INSTANCE_LIST_T2D(ID)%TMAX     => TMAX
+        INSTANCE_LIST_T2D(ID)%FAIR     => FAIR
 !
         INSTANCE_LIST_T2D(ID)%T2D_FILES => T2D_FILES
         INSTANCE_LIST_T2D(ID)%T2DRES => T2DRES
         INSTANCE_LIST_T2D(ID)%T2DGEO => T2DGEO
         INSTANCE_LIST_T2D(ID)%T2DCLI => T2DCLI
+        INSTANCE_LIST_T2D(ID)%T2ATMB => T2ATMB
+        INSTANCE_LIST_T2D(ID)%T2DFO2 => T2DFO2
+        INSTANCE_LIST_T2D(ID)%T2DIMP => T2DIMP
+        INSTANCE_LIST_T2D(ID)%T2DPRE => T2DPRE
         INSTANCE_LIST_T2D(ID)%MAXLU_T2D = MAXLU_T2D
         INSTANCE_LIST_T2D(ID)%MAXKEYWORD = MAXKEYWORD
 !
         INSTANCE_LIST_T2D(ID)%COUPLING => COUPLING
+        INSTANCE_LIST_T2D(ID)%EQUA => EQUA
+!
+        INSTANCE_LIST_T2D(ID)%AK => AK
+        INSTANCE_LIST_T2D(ID)%EP => EP
+        INSTANCE_LIST_T2D(ID)%PROPNU  => PROPNU
+        INSTANCE_LIST_T2D(ID)%ITURB  => ITURB
+        INSTANCE_LIST_T2D(ID)%PTINIG  => PTINIG
+        INSTANCE_LIST_T2D(ID)%T => T
+        INSTANCE_LIST_T2D(ID)%NTRAC  => NTRAC
 !
         INSTANCE_LIST_T2D(ID)%TE5    => TE5
         INSTANCE_LIST_T2D(ID)%ZF     => ZF
         INSTANCE_LIST_T2D(ID)%H      => H
 !
         INSTANCE_LIST_T2D(ID)%DEBUG  => DEBUG
-        INSTANCE_LIST_T2D(ID)%BND_TIDE  => BND_TIDE
+        IF(ALLOCATED(DEBIT)) THEN
+          INSTANCE_LIST_T2D(ID)%BND_TIDE  => BND_TIDE
+        ENDIF
         INSTANCE_LIST_T2D(ID)%CTIDE  => CTIDE
         INSTANCE_LIST_T2D(ID)%CTIDEV  => CTIDEV
         INSTANCE_LIST_T2D(ID)%MSL  => MSL
@@ -262,29 +339,77 @@
         INSTANCE_LIST_T2D(ID)%SIS%SOLSYS => SOLSYS
         INSTANCE_LIST_T2D(ID)%SIS%DM1 => DM1
         !USIS et VSIS modified of SOLSYS.EQ.2 after initialization
-        INSTANCE_LIST_T2D(ID)%SIS%USIS => UCONV
-        INSTANCE_LIST_T2D(ID)%SIS%VSIS => VCONV
+        IF(INSTANCE_LIST_T2D(ID)%SIS%SOLSYS.EQ.2) THEN
+          INSTANCE_LIST_T2D(ID)%SIS%USIS => UDEL
+          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VDEL
+        ELSE
+          INSTANCE_LIST_T2D(ID)%SIS%USIS => UCONV
+          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VCONV
+        END IF
         INSTANCE_LIST_T2D(ID)%SIS%ZCONV => ZCONV
         INSTANCE_LIST_T2D(ID)%SIS%DIRMOY => DIRMOY
         INSTANCE_LIST_T2D(ID)%SIS%HM0 => HM0
         INSTANCE_LIST_T2D(ID)%SIS%TPR5 => TPR5
         INSTANCE_LIST_T2D(ID)%SIS%ORBVEL => ORBVEL
+        INSTANCE_LIST_T2D(ID)%H0 => H0
+        INSTANCE_LIST_T2D(ID)%T => T
+        INSTANCE_LIST_T2D(ID)%NTRAC => NTRAC
+        !Matrix of solved system in propag
+        INSTANCE_LIST_T2D(ID)%AM1 => AM1
+        INSTANCE_LIST_T2D(ID)%AM2 => AM2
+        INSTANCE_LIST_T2D(ID)%AM3 => AM3
+        INSTANCE_LIST_T2D(ID)%BM1 => BM1
+        INSTANCE_LIST_T2D(ID)%BM2 => BM2
+        INSTANCE_LIST_T2D(ID)%CM1 => CM1
+        INSTANCE_LIST_T2D(ID)%CM2 => CM2
+        INSTANCE_LIST_T2D(ID)%A23 => A23
+        INSTANCE_LIST_T2D(ID)%A32 => A32
+        INSTANCE_LIST_T2D(ID)%CV1 => CV1
+        INSTANCE_LIST_T2D(ID)%CV2 => CV2
+        INSTANCE_LIST_T2D(ID)%CV3 => CV3
+        ! GAIA
+        INSTANCE_LIST_T2D(ID)%GAI_FILES => GAI_FILES
+        INSTANCE_LIST_T2D(ID)%MAXLU_GAI = MAXLU_GAI
+        INSTANCE_LIST_T2D(ID)%Q => Q
+        INSTANCE_LIST_T2D(ID)%DCLA => DCLA
+        INSTANCE_LIST_T2D(ID)%AC => AC
+        INSTANCE_LIST_T2D(ID)%XWC => XWC
+        INSTANCE_LIST_T2D(ID)%Z => Z
+        INSTANCE_LIST_T2D(ID)%QBOR => QBOR
+        INSTANCE_LIST_T2D(ID)%EBOR => EBOR
+        INSTANCE_LIST_T2D(ID)%FLBOR => FLBOR
+        INSTANCE_LIST_T2D(ID)%TOB => TOB
+        INSTANCE_LIST_T2D(ID)%CLU => CLU
+        INSTANCE_LIST_T2D(ID)%CLV => CLV
+        INSTANCE_LIST_T2D(ID)%LIQBOR => LIQBOR
+        INSTANCE_LIST_T2D(ID)%LIEBOR => LIEBOR
+        INSTANCE_LIST_T2D(ID)%NSICLA => NSICLA
+        INSTANCE_LIST_T2D(ID)%NOMBLAY => NOMBLAY
+        INSTANCE_LIST_T2D(ID)%E => E
+        INSTANCE_LIST_T2D(ID)%PARTHENIADES => PARTHENIADES
+        INSTANCE_LIST_T2D(ID)%MARDAT => MARDAT
+        INSTANCE_LIST_T2D(ID)%MARTIM => MARTIM
+        INSTANCE_LIST_T2D(ID)%RAZTIM => RAZTIM
+        INSTANCE_LIST_T2D(ID)%START_RECORD => START_RECORD
+        INSTANCE_LIST_T2D(ID)%VOLU2D => VOLU2D
+        INSTANCE_LIST_T2D(ID)%PROPNU => PROPNU
+        INSTANCE_LIST_T2D(ID)%MPM => MPM
+        INSTANCE_LIST_T2D(ID)%BETA2 => BETA2
+        INSTANCE_LIST_T2D(ID)%PHISED => PHISED
+        INSTANCE_LIST_T2D(ID)%ALPHA => ALPHA
+        INSTANCE_LIST_T2D(ID)%XKV0 => XKV0
+        INSTANCE_LIST_T2D(ID)%KSPRATIO => KSPRATIO
+        ! <new_link>
 
       END SUBROUTINE UPDATE_INSTANCE_T2D
 !
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief initializes variables for TELEMAC2D in case of coupling
+      !>@brief Initializes variables for TELEMAC2D in case of coupling
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history R-S MOURADI (EDF R&D, LNHE)
-      !+       15/04/2016
-      !+       V7P1
-      !+       Creation of the file
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param ID             [IN]     ID FOR TELEMAC2D INSTANCE
-      !PARAM IERR           [OUT]    0 IF SUBROUTINE SUCCESSFULL,
-      !+                             ERROR ID OTHERWISE
+      !>@param[in] ID Id for telemac2d instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                             ERROR ID OTHERWISE
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CPL_INIT_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -294,23 +419,18 @@
         IF(INSTANCE_LIST_T2D(ID)%SIS%SOLSYS.EQ.2) THEN
           INSTANCE_LIST_T2D(ID)%SIS%USIS => UDEL
           INSTANCE_LIST_T2D(ID)%SIS%VSIS => VDEL
+        ELSE
+          INSTANCE_LIST_T2D(ID)%SIS%USIS => UCONV
+          INSTANCE_LIST_T2D(ID)%SIS%VSIS => VCONV
         END IF
-
       END SUBROUTINE CPL_INIT_T2D
 
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief deletes a telemac2d instance
+      !>@brief Deletes a telemac2d instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE DELETE_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -324,18 +444,11 @@
       END SUBROUTINE DELETE_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief check if the id is following convention
+      !>@brief Check if the id is following convention
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param ierr [out]    0 if subroutine successfull,
-      !+                   error id otherwise
+      !>@param[in] ID Id of the instance
+      !>@param[out] IERR 0 if subroutine successfull,
+      !!                   error id otherwise
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE CHECK_INSTANCE_T2D(ID,IERR)
         INTEGER, INTENT(IN) :: ID
@@ -356,17 +469,10 @@
       END SUBROUTINE CHECK_INSTANCE_T2D
 !
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !brief Returns the error message of the instance
+      !>@brief Returns the error message of the instance
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !
-      !history y audouin (edf r&d, lnhe)
-      !+       21/08/2013
-      !+       V6P3
-      !+       creation of the file
-      !
-      !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      !param id    [in]    id of the instance
-      !param mess  [out]   The erro message
+      !>@param[in] ID Id of the instance
+      !>@param[out] MESS The error message
       !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       SUBROUTINE GET_INSTANCE_ERROR_T2D(ID,MESS)
         INTEGER, INTENT(IN) :: ID

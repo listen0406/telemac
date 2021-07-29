@@ -1,12 +1,12 @@
-!                    ******************
-                     SUBROUTINE TVF_IMP
-!                    ******************
+!                   ******************
+                    SUBROUTINE TVF_IMP
+!                   ******************
 !
      &(F,FC,FXMAT,FXMATPAR,
-     & UNSV2D,DT,FXBOR,FXBORPAR,HNP1MT,FBOR,SMH,YASMH,FSCEXP,
+     & DT,FXBOR,HNP1MT,FBOR,SMH,YASMH,FSCEXP,
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,
      & IOPT2,FLBORTRA,SURNIT,MESH,SF,RAIN,PLUIE,TRAIN,TETAF,INFOGT,
-     & VOLU2D,V2DPAR,SM,PSIEXP,AM2,BB,SLVPSI,
+     & VOLU2D,SM,PSIEXP,AM2,BB,SLVPSI,
      & PREDICTOR,CORRECTOR,ICOR,NCOR,MASSOU)
 !
 !***********************************************************************
@@ -50,8 +50,6 @@
 !| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
 !| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
 !| FXBOR          |-->| FLUXES ON BOUNDARIES
-!| FXBORPAR       |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
-!|                |   | AND ASSEMBLED IN PARALLEL)
 !| FXMAT          |-->| FLUXES (NON ASSEMBLED IN PARALLEL)
 !| FXMATPAR       |-->| FLUXES (ASSEMBLED IN PARALLEL)
 !| GLOSEG         |-->| GLOBAL NUMBER OF THE 2 POINTS OF A SEGMENT.
@@ -81,9 +79,7 @@
 !| TETAF          |-->| IMPLICITATION COEFFICIENT ON F
 !| HNP1MT         |-->| INTERMEDIATE DEPTH H(N+1-TETA)
 !| TRAIN          |-->| VALUE OF TRACER IN RAIN
-!| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| VOLU2D         |-->| INTEGRALS OF TEST FUNCTIONS, NOT ASSEMBLED IN //
-!| V2DPAR         |-->| INTEGRALS OF TEST FUNCTIONS ASSEMBLED IN //
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -106,11 +102,11 @@
       DOUBLE PRECISION, INTENT(IN)    :: FXBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: HNP1MT(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: SMH(NPOIN),UNSV2D(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: V2DPAR(NPOIN),VOLU2D(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(NPOIN),PSIEXP(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FBOR(NPTFR),FXBORPAR(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: SMH(*)
+      DOUBLE PRECISION, INTENT(IN)    :: VOLU2D(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*),PSIEXP(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(*)
+      DOUBLE PRECISION, INTENT(IN)    :: FBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(NSEG),FXMATPAR(NSEG)
       LOGICAL, INTENT(IN)             :: YASMH,RAIN,INFOGT
       LOGICAL, INTENT(IN)             :: PREDICTOR,CORRECTOR
@@ -162,8 +158,8 @@
         FMAX=MAX(FMAX,TRAIN)
       ENDIF
       IF(NCSIZE.GT.1) THEN
-        FMIN=P_DMIN(FMIN)
-        FMAX=P_DMAX(FMAX)
+        FMIN=P_MIN(FMIN)
+        FMAX=P_MAX(FMAX)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -176,12 +172,7 @@
             F(I) = FC(I)
           ENDDO
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'TVF_IMP : OPTION INCONNUE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'TVF_IMP: UNKNOWN OPTION'
-          ENDIF
+          WRITE(LU,*) 'TVF_IMP: UNKNOWN OPTION'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -358,13 +349,11 @@
         ENDDO
       ELSE
         IF(SLVPSI%SLV.EQ.7.OR.SLVPSI%SLV.EQ.8) THEN
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
           CALL AD_SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
 #else
           CALL SOLVE(SF,AM2,SM,BB,SLVPSI,INFOGT,MESH,AM2)
 #endif
-!< SEB @ HRW
         ELSE
 !         IF NOT GMRES OR DIRECT, JACOBI SOLUTION
           N=0
@@ -428,30 +417,20 @@
           IF(INFOGT) THEN
             IF(NORMR.GT.SLVPSI%EPS*NORMB) THEN
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*)
-     &            'JACOBI : MAXIMUM D''ITERATIONS ATTEINT :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*)
+                WRITE(LU,*)
      &            'JACOBI: MAXIMUM ITERATIONS REACHED ',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ELSE
               IF(NORMB.GT.1.D0) THEN
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION RELATIVE = ',NORMR/NORMB
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, RELATIVE PRECISION = ',NORMR/NORMB
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,*) 'JACOBI :',N,
-     &            ' ITERATIONS, PRECISION ABSOLUE = ',NORMR
-                IF(LNG.EQ.2) WRITE(LU,*) 'JACOBI:',N,
+                WRITE(LU,*) 'JACOBI:',N,
      &            ' ITERATIONS, ABSOLUTE PRECISION = ',NORMR
               ENDIF
             ENDIF

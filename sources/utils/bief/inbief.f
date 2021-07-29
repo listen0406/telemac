@@ -1,12 +1,12 @@
-!                    *****************
-                     SUBROUTINE INBIEF
-!                    *****************
+!                   *****************
+                    SUBROUTINE INBIEF
+!                   *****************
 !
      &(LIHBOR,KLOG,IT1,IT2,IT3,LVMAC,IELMX,
      & LAMBD0,SPHERI,MESH,T1,T2,OPTASS,PRODUC,EQUA,MESH2D)
 !
 !***********************************************************************
-! BIEF   V7P1
+! BIEF   V7P3
 !***********************************************************************
 !
 !brief    PREPARES THE DATA STRUCTURE FOR BIEF.
@@ -79,6 +79,13 @@
 !+   Correction to the computation of the both Y and XDEL in spherical
 !+      coordinates, accounting for the fact that the Earth is round.
 !
+!history  J-M HERVOUET (Jubilado)
+!+        10/09/2017
+!+        V7P3
+!+   MESH%IKLE%DIM1 replaced with MESH%IKLE%MAXDIM1 in calls to VOISIN,
+!+   VOISIN31 and ELEBD. NELEM replaced with MESH%ELTSEG%DIM1 in the
+!+   call to COMP_NH_COM_SEG.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| EQUA           |-->| IDENTIFICATION OF PROGRAM OR EQUATIONS SOLVED
 !| IELMX          |-->| THE MORE COMPLEX ELEMENT USED (FOR MEMORY)
@@ -100,7 +107,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_INBIEF => INBIEF
-      USE DECLARATIONS_TELEMAC, ONLY : MODASS
+      USE DECLARATIONS_TELEMAC, ONLY : MODASS, CHECK_MESH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -124,7 +131,7 @@
       INTEGER NPTFR2,NELEM2,NELMAX2,NELEB2,NELEB
       INTEGER NELCOU,IELEM3D
 !
-      DOUBLE PRECISION Z(1),X2,X3,Y2,Y3
+      DOUBLE PRECISION X2,X3,Y2,Y3
 !
 !-----------------------------------------------------------------------
 !     FOR CALL TO VOISIN31
@@ -208,7 +215,7 @@
 !
       IF(IELM.EQ.11.OR.IELM.EQ.41.OR.IELM.EQ.51) THEN
         CALL VOISIN(MESH%IFABOR%I,NELEM2,NELMAX2,IELM,MESH%IKLE%I,
-     &              MESH%IKLE%DIM1,
+     &              MESH%IKLE%MAXDIM1,
      &              NPOIN2,MESH%NACHB%I,MESH%NBOR%I,NPTFR2,IT1%I,IT2%I)
 !
       ELSEIF(IELM.NE.31) THEN
@@ -230,9 +237,10 @@
 !       NOTE: IN 3D IKLBOR BUILT HERE WITH NELEB 2D AND NELEBX 3D.
 !
         CALL ELEBD(MESH%NELBOR%I,MESH%NULONE%I,MESH%KP1BOR%I,
-     &             MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,MESH%IKLE%DIM1,
+     &             MESH%IFABOR%I,MESH%NBOR%I,MESH%IKLE%I,
+     &             MESH%IKLE%MAXDIM1,
      &             MESH%IKLBOR%I,NELEM2,NELMAX2,NPOIN2,NPTFR2,IELM,
-     &             LIHBOR,KLOG,MESH%IFANUM%I,OPTASS,MESH%ISEG%I,
+     &             LIHBOR,KLOG,MESH%ISEG%I,
      &             IT1%I,IT2%I,IT3%I,MESH%NELEBX,MESH%NELEB)
 !
       ENDIF
@@ -244,7 +252,7 @@
 !       BUILDING ARRAYS FOR TETRAHEDRONS
 !
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
-     &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
+     &                MESH%IKLE%MAXDIM1,NPOIN,MESH%NBOR%I,NPTFR,
      &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,NELEB2)
 !
         CALL ELEBD31(MESH%NELBOR%I,MESH%NULONE%I,MESH%IKLBOR%I,
@@ -258,7 +266,7 @@
         CALL ELEB3D(MESH%IKLE%I,MESH%NBOR%I,
      &              MESH%NELBOR%I,MESH%IKLBOR%I,
      &              MESH%NELEB,MESH%NELEBX,
-     &              MESH%NULONE%I,NELEM2,NPOIN2,NPLAN,NPLAN-1,NPTFR2)
+     &              MESH%NULONE%I,NELMAX2,NPOIN2,NPLAN,NPLAN-1,NPTFR2)
 !
       ELSEIF(IELM.EQ.51) THEN
 !
@@ -269,7 +277,7 @@
 !         THIS IS FOR CALLING STOSEG
           CALL ELEB3DT(MESH%IKLE%I,MESH%NBOR%I,MESH%NELBOR%I,
      &                 MESH2D%NELBOR%I,MESH%IKLBOR%I,
-     &                 MESH%NELEB,MESH%NELEBX,MESH%NULONE%I,NELEM2,
+     &                 MESH%NELEB,MESH%NELEBX,MESH%NULONE%I,NELMAX2,
      &                 NPOIN2,NPLAN,NPLAN-1,NPTFR2,
      &                 MESH2D%IKLBOR%I,MESH2D%NELEB,MESH2D%NELEBX)
         ELSE
@@ -294,29 +302,19 @@
       IF(IELM.EQ.11) THEN
 !
       IF(LVMAC.NE.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,200) LVMAC
-        IF(LNG.EQ.2) WRITE(LU,201) LVMAC
-200     FORMAT(1X,'INBIEF (BIEF) : MACHINE VECTORIELLE',/,1X,
-     &  'AVEC LONGUEUR DE VECTEUR :',1I6,
-     &  ' (SELON VOS DONNEES OU DANS LE DICTIONNAIRE DES MOTS-CLES)')
+        WRITE(LU,201) LVMAC
 201     FORMAT(1X,'INBIEF (BIEF): VECTOR MACHINE',/,1X,
      &  'WITH VECTOR LENGTH :',1I6,
      &  ' (ACCORDING TO YOUR DATA OR IN THE DICTIONNARY OF KEY-WORDS)')
         CALL VECLEN(LV,NDP,MESH%IKLE%I,NELEM,NELMAX,NPOIN,T1%R)
         IF(LV.LT.LVMAC) THEN
-          IF(LNG.EQ.1) WRITE(LU,300) LV
-          IF(LNG.EQ.2) WRITE(LU,301) LV
-300       FORMAT(1X,'LONGUEUR LIMITEE A ',1I4,' PAR LA NUMEROTATION DES
-     &ELEMENTS (VOIR LA DOCUMENTATION DE STBTEL)')
+          WRITE(LU,301) LV
 301       FORMAT(1X,'THIS LENGTH IS REDUCED TO ',1I4,' BY THE NUMBERING
      &OF THE ELEMENTS (SEE STBTEL DOCUMENTATION)')
         ENDIF
       ELSE
         LV = 1
-        IF(LNG.EQ.1) WRITE(LU,400)
-        IF(LNG.EQ.2) WRITE(LU,401)
-400     FORMAT(1X,'INBIEF (BIEF) : MACHINE NON VECTORIELLE',
-     &                                           ' (SELON VOS DONNEES)')
+        WRITE(LU,401)
 401     FORMAT(1X,'INBIEF (BIEF): NOT A VECTOR MACHINE',
      &                                      ' (ACCORDING TO YOUR DATA)')
       ENDIF
@@ -330,10 +328,7 @@
 !     MERCATOR PROJECTION (TRIANGLES AND PRISMS ONLY)
 !
       IF(SPHERI.AND.IELM.NE.11.AND.IELM.NE.41) THEN
-        IF(LNG.EQ.1) WRITE(LU,398)
-        IF(LNG.EQ.2) WRITE(LU,399)
-398     FORMAT(1X,'INBIEF (BIEF) : ELEMENT NON PROGRAMME',/,1X,
-     &            'EN PROJECTION DE MERCATOR : ',1I3)
+        WRITE(LU,399)
 399     FORMAT(1X,'INBIEF (BIEF) : ELEMENT NOT IMPLEMENTED WITH',/,1X,
      &            'MERCATOR PROJECTION:',1I3)
         CALL PLANTE(1)
@@ -393,8 +388,8 @@
      &                       MESH%YEL%R,1  , 0.D0 , NELMAX , NELEM )
       ENDDO
 !
-      CALL OV('X=C     ', MESH%XEL%R , Z , Z , 0.D0 , NELEM )
-      CALL OV('X=C     ', MESH%YEL%R , Z , Z , 0.D0 , NELEM )
+      CALL OV('X=C     ', X=MESH%XEL%R, C=0.D0, DIM1=NELEM)
+      CALL OV('X=C     ', X=MESH%YEL%R, C=0.D0, DIM1=NELEM)
 !
 !
       IF(SPHERI) THEN
@@ -432,7 +427,7 @@
 !    &                         MESH%ZEL%R,1  ,
 !    &                         MESH%ZEL%R,1  , 0.D0 , NELMAX , NELEM )
 !       ENDDO
-!       CALL OV('X=C     ', MESH%ZEL%R , Z , Z , 0.D0 , NELEM )
+!       CALL OV('X=C     ', X=MESH%ZEL%R, C=0.D0, NELEM )
 !     ENDIF
 !
 !-----------------------------------------------------------------------
@@ -492,7 +487,7 @@
       CALL NORMAB(MESH%XNEBOR%R,MESH%YNEBOR%R,
      &            MESH%XSGBOR%R,MESH%YSGBOR%R,
      &            MESH%DISBOR%R,MESH%SURFAC%R,NELMAX,MESH%NELBOR%I,
-     &            MESH%NULONE%I,MESH%LGSEG%R,NPTFR,MESH,T1,
+     &            MESH%NULONE%I,MESH%LGSEG%R,NPTFR,MESH,
      &            MESH%XEL%R,MESH%YEL%R,MESH%IKLBOR%I,
      &            MESH%NELEBX,MESH%NELEB)
 !
@@ -555,7 +550,7 @@
 !
       IF(IELM.EQ.51) THEN
         CALL VOISIN31(MESH%IFABOR%I,NELEM,NELMAX,IELM,MESH%IKLE%I,
-     &                MESH%IKLE%DIM1,NPOIN,MESH%NBOR%I,NPTFR,
+     &                MESH%IKLE%MAXDIM1,NPOIN,MESH%NBOR%I,NPTFR,
      &                LIHBOR,KLOG,MESH%INDPU%I,IKLESTR,1)
       ENDIF
 !
@@ -565,7 +560,8 @@
 !
 !       COMPLETES NH_COM_SEG WITH SEGMENT NUMBERS ONCE ELTSEG IS KNOWN
 !
-        CALL COMP_NH_COM_SEG(MESH%ELTSEG%I,NELEM,MESH%NH_COM_SEG%I,
+        CALL COMP_NH_COM_SEG(MESH%ELTSEG%I,MESH%ELTSEG%DIM1,
+     &                       MESH%NH_COM_SEG%I,
      &                       MESH%NH_COM_SEG%DIM1,MESH%NB_NEIGHB_SEG,
      &                       MESH%NB_NEIGHB_PT_SEG%I,
      &                       MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
@@ -586,10 +582,10 @@
 !
       IF(IELM.EQ.11.AND.PRODUC.EQ.2) THEN
 !
-      CALL FROPRO(MESH%NBOR%I,MESH%IKLE%I,
-     &            NELEM,NELMAX,NPOIN,MESH%NPMAX,NPTFR,IELM,
-     &            MESH%IKLEM1%I,MESH%LIMVOI%I,OPTASS,PRODUC,MXPTVS,
-     &            IT1%I,MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH%NSEG)
+        CALL FROPRO(MESH%NBOR%I,MESH%IKLE%I,
+     &              NELEM,NELMAX,NPOIN,MESH%NPMAX,NPTFR,IELM,
+     &              MESH%IKLEM1%I,MESH%LIMVOI%I,OPTASS,PRODUC,MXPTVS,
+     &              IT1%I,MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH%NSEG)
 !
       ENDIF
 !
@@ -599,10 +595,7 @@
 !
       IF(IELM.EQ.11.AND.IELM.NE.IELMX) THEN
         IF(MESH%IKLE%DIM2.NE.BIEF_NBPEL(IELMX,MESH)) THEN
-          IF(LNG.EQ.1) WRITE(LU,100) IELMX
-          IF(LNG.EQ.2) WRITE(LU,101) IELMX
-100       FORMAT(1X,'INBIEF (BIEF) : IKLE MAL DIMENSIONNE',/,1X,
-     &              'POUR UN ELEMENT DE TYPE :',1I6)
+          WRITE(LU,101) IELMX
 101       FORMAT(1X,'INBIEF (BIEF): WRONG DIMENSION OF IKLE',/,1X,
      &              'FOR AN ELEMENT WITH TYPE :',1I6)
           CALL PLANTE(1)
@@ -681,6 +674,13 @@
 !
 !-----------------------------------------------------------------------
 !
+!     CHECKING THE MESH
+!
+      IF(CHECK_MESH) THEN
+        CALL CHECKMESH(MESH,NPOIN2)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END
-

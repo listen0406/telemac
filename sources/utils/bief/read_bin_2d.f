@@ -2,7 +2,7 @@
                       SUBROUTINE READ_BIN_2D
 !                    *************************
 !
-     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,LISTIN,FOUND)
+     &( Q ,VARNAME,AT,NFIC,FFORMAT,NPOIN,FOUND,OFFSET)
 !
 !***********************************************************************
 ! BIEF   V7P2                                       01/09/2016
@@ -13,7 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME IN SECONDS
-!| LISTIN         |-->| IF YES, PRINTS INFORMATION
 !| NFIC           |-->| LOGICAL UNIT OF FILE
 !| Q              |<--| ARRAY WHERE THE VARIABLE IS STORED
 !| FOUND          |<--| IF FALSE: VARIABLE NOT FOUND
@@ -31,8 +30,8 @@
       DOUBLE PRECISION, INTENT(IN)       :: AT
       DOUBLE PRECISION, INTENT(INOUT)    :: Q(NPOIN)
       CHARACTER(LEN=8), INTENT(IN)       :: FFORMAT
-      LOGICAL         , INTENT(IN)       :: LISTIN
       LOGICAL         , INTENT(OUT)      :: FOUND
+      DOUBLE PRECISION, INTENT(IN)       :: OFFSET
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -58,9 +57,7 @@
      &                    NPOINATM,IERR)
       CALL CHECK_CALL(IERR,"READ_BIN_FRILQ: GET_MESH_NPOIN")
       IF(NPOINATM.NE.NPOIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) "READ_BIN_2D : ",
-     &              "LE FICHIER NE CONTIENT PAS LE BON NOMBRE DE POINTS"
-        IF(LNG.EQ.2) WRITE(LU,*) "READ_BIN_2D: ",
+        WRITE(LU,*) "READ_BIN_2D: ",
      &              "INCORRECT NUMBER OF POINTS IN THE FILE"
         CALL PLANTE(1)
         STOP
@@ -71,7 +68,7 @@
 !     STORE THE VARIABLE VALUES IN Q
 !
       CALL FIND_VARIABLE(FFORMAT,NFIC,VARNAME,Q,NPOIN,IERR,
-     &                 TIME=AT,EPS_TIME=1.D-6)
+     &                 TIME=AT,EPS_TIME=1.D-6,OFFSET=OFFSET)
       IF(IERR.EQ.HERMES_VAR_UNKNOWN_ERR) THEN
         FOUND = .FALSE.
       ELSE

@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE OPASS
-!                    ****************
+!                   ****************
+                    SUBROUTINE OPASS
+!                   ****************
 !
      &(OP,X,W,IW,Y,IY,LIMVOI,MXPTVS,NPMAX)
 !
@@ -67,10 +67,7 @@
 !-----------------------------------------------------------------------
 !
       IF(MXPTVS.GT.11) THEN
-        IF(LNG.EQ.1) WRITE(LU,777)
-        IF(LNG.EQ.2) WRITE(LU,778)
-777   FORMAT(1X,'OPASS (BIEF) : PROGRAMME JUSQU''A 11 VOISINS',/,
-     &       1X,'CHOISIR STOCKAGE DES MATRICES : 1')
+        WRITE(LU,778)
 778   FORMAT(1X,'OPASS (BIEF): IMPLEMENTED UP TO 11 NEIGHBOURS ONLY',/,
      &       1X,'CHOOSE STORAGE OF MATRICES : 1')
         CALL PLANTE(1)
@@ -84,14 +81,14 @@
       IF(LIMVOI(1,1).GT.0) THEN
 !       THIS CASE IS NOT POSSIBLE IN THEORY
         DO I = LIMVOI(1,1) , LIMVOI(1,2)
-           X(I) = W(IW(I,1))*Y(IY(I,1))
+          X(I) = W(IW(I,1))*Y(IY(I,1))
         ENDDO
       ENDIF
 !
       IF(LIMVOI(2,1).GT.0) THEN
 !       THIS CASE ONLY EXISTS IF THERE ARE OVERSTRESSED TRIANGLES
         DO I = LIMVOI(2,1) , LIMVOI(2,2)
-           X(I) = W(IW(I,1))*Y(IY(I,1)) + W(IW(I,2))*Y(IY(I,2))
+          X(I) = W(IW(I,1))*Y(IY(I,1)) + W(IW(I,2))*Y(IY(I,2))
         ENDDO
       ENDIF
 !
@@ -176,9 +173,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,3000) OP
-        IF (LNG.EQ.2) WRITE(LU,3001) OP
-3000    FORMAT(1X,'OPASS (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,3001) OP
 3001    FORMAT(1X,'OPASS (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

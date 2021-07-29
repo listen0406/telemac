@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE AS3_4141_S
-!                    *********************
+!                   *********************
+                    SUBROUTINE AS3_4141_S
+!                   *********************
 !
      &(XM,NSEG1,XMT,DIM1XMT,DIM2XMT,STOXMT,NELMAX,NELEM,ELTSEG)
 !
@@ -158,12 +158,7 @@
       ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'AS3_4141_S : STOCKAGE DE XMT INCONNU : ',STOXMT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'AS3_4141_S: UNKNOWN STORAGE OF XMT : ',STOXMT
-        ENDIF
+        WRITE(LU,*) 'AS3_4141_S: UNKNOWN STORAGE OF XMT : ',STOXMT
         CALL PLANTE(1)
         STOP
       ENDIF

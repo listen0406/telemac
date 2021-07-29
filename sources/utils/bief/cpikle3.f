@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE CPIKLE3
-!                    ******************
+!                   ******************
+                    SUBROUTINE CPIKLE3
+!                   ******************
 !
      &(IKLE3,IKLES,NELEM2,NELMAX2,NPOIN2,NPLAN,KNOLG)
 !
@@ -183,7 +183,7 @@
 !
       INTEGER, INTENT(IN)    :: NELEM2,NELMAX2,NPOIN2,NPLAN
 !                                     NPOIN3 BUT ONLY FILLED TO NPOIN2
-      INTEGER, INTENT(IN)    :: KNOLG(NPOIN2)
+      INTEGER, INTENT(IN)    :: KNOLG(*)
       INTEGER, INTENT(INOUT) :: IKLES(3,NELEM2)
       INTEGER, INTENT(INOUT) :: IKLE3(NELMAX2,3,NPLAN-1,4)
 !
@@ -261,8 +261,7 @@
           ENDDO
         ENDDO
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'CPIKLE3 : IL FAUT AU MOINS 2 PLANS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'CPIKLE3 : MINIMUM OF 2 PLANES NEEDED'
+        WRITE(LU,*) 'CPIKLE3 : MINIMUM OF 2 PLANES NEEDED'
         CALL PLANTE(1)
         STOP
       ENDIF

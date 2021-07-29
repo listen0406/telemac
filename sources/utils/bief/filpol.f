@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FILPOL
-!                    *****************
+!                   *****************
+                    SUBROUTINE FILPOL
+!                   *****************
 !
      &( F , C , XSOM , YSOM , NSOM , MESH )
 !
@@ -84,9 +84,7 @@
 !
 !       ELM NOT IMPLEMENTED: ERROR
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELM
-        IF (LNG.EQ.2) WRITE(LU,101) IELM
-100     FORMAT(1X,'FILPOL (BIEF) : IELM = ',1I6,' ELEMENT NON PREVU')
+        WRITE(LU,101) IELM
 101     FORMAT(1X,'FILPOL (BIEF): IELM = ',1I6,' ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
         STOP

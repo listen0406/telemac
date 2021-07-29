@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE VITCHU
-!                    *****************
+!                   *****************
+                    SUBROUTINE VITCHU
+!                   *****************
 !
-     &(WCHU,WCHU0,TURBWC,U,V,W,H,RUGOF,LISRUF,TURBA,TURBB,
-     & TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,NTRAC,
-     & MSK,MASKEL,UETCAR,TA,HN,HMIN,
-     & FLOC,FLOC_TYPE,HINDER,HIND_TYPE,CGEL,CINI)
+     &(S3D_WCHU,S3D_WCHU0,U,V,S3D_TURBA,
+     & S3D_TURBB,TRAV1,TRAV2,TRAV3,S,MESH3D,IELM3,NPOIN2,NPOIN3,NPLAN,
+     & NTRAC,MSK,MASKEL,UETCAR,TA,HN,S3D_FLOC,S3D_FLOC_TYPE,
+     & S3D_HINDER,S3D_HIND_TYPE,S3D_CGEL,S3D_CINI)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2                                  31/08/2016
@@ -44,10 +44,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IELM3          |-->| DISCRETISATION TYPE FOR 3D
-!| H              |-->| WATER DEPTH
 !| HN             |-->| WATER DEPTH AT TIME N
-!| HMIN           |-->| THRESHOLD FOR EROSION FLUXES ON TIDAL FLATS
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH3D         |<->| 3D MESH
@@ -56,24 +53,23 @@
 !| NPOIN3         |-->| NUMBER OF POINTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NTRAC          |-->| NUMBER OF TRACERS
-!| RUGOF          |-->| FRICTION COEFFICIENT
 !| S              |-->| VOID STRUCTURE
+!| S3D_TURBA      |-->| FLOCCULATION COEFFICIENT
+!| S3D_TURBB      |-->| COEFFICIENT RELATIVE TO S3D_FLOCDESTRUCTION
+!| S3D_WCHU       |<--| SEDIMENT SETTLING VELOCITY (M/S)
+!| S3D_WCHU0      |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !| SOULSBYWC      |-->| SWITCH FOR SOULSBY FLOCCULATION FORMULA
 !| TA             |-->| TRACER CONCENTRATION (LAST ONE, NTRAC, IS SED)
 !| TOB            |-->| BED SHEAR STRESS (INCLUDES TURBULENCE DAMPING)
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
 !| TRAV3          |<->| WORK ARRAY
-!| TURBA          |-->| FLOCCULATION COEFFICIENT
-!| TURBB          |-->| COEFFICIENT RELATIVE TO FLOC DESTRUCTION
-!| TURBWC         |-->| SWITCH FOR TURBULENT FLOC BREAKUP
-!| U,V,W          |-->| VELOCITY COMPONENTS
+!| U,V            |-->| VELOCITY COMPONENTS
 !| UETCAR         |-->| SQUARE OF THE FRICTION VELOCITY
-!| WCHU           |<--| SEDIMENT SETTLING VELOCITY (M/S)
-!| WCHU0          |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_VITCHU => VITCHU
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -81,53 +77,51 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH),INTENT(INOUT) :: MESH3D
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: WCHU,TRAV1,TRAV2,TRAV3
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,H,HN,RUGOF,U,V,W
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: S3D_WCHU,TRAV1,TRAV2,TRAV3
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,U,V
       TYPE(BIEF_OBJ), INTENT(IN)    :: TA,UETCAR
-      LOGICAL, INTENT(IN)           :: TURBWC,MSK,HINDER, FLOC
-      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3,LISRUF
-      INTEGER, INTENT(IN)           :: NTRAC,HIND_TYPE, FLOC_TYPE
-      DOUBLE PRECISION, INTENT(IN)  :: WCHU0,TURBA,TURBB,HMIN,CGEL
-      DOUBLE PRECISION, INTENT(IN)  :: CINI
+      LOGICAL, INTENT(IN)           :: MSK,S3D_HINDER
+      LOGICAL, INTENT(IN)           :: S3D_FLOC
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN,IELM3
+      INTEGER, INTENT(IN)           :: NTRAC,S3D_HIND_TYPE
+      INTEGER, INTENT(IN)           :: S3D_FLOC_TYPE
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_WCHU0,S3D_TURBA,S3D_TURBB
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_CGEL
+      DOUBLE PRECISION, INTENT(IN)  :: S3D_CINI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     CONSTANT VALUE GIVEN HERE
 !
-      CALL OS( 'X=C     ' , X=WCHU , C=WCHU0 )
+      CALL OS( 'X=C     ' , X=S3D_WCHU, C=S3D_WCHU0)
 !
 ! 1. FLOCCULATION
 !
-      IF(FLOC) THEN
-        IF(FLOC_TYPE.EQ.1) THEN
+      IF(S3D_FLOC) THEN
+        IF(S3D_FLOC_TYPE.EQ.1) THEN
 !
 !         APPLY REDUCTION DUE TO TURBULENT BREAKUP OF FLOCS
 !
-          CALL WCTURB(WCHU,WCHU0,U,V,W,H,RUGOF,LISRUF,
+          CALL WCTURB(S3D_WCHU,S3D_WCHU0,U,V,
      &                TRAV1,TRAV2,TRAV3, S,MESH3D,IELM3,NPOIN2,
-     &                NPLAN,TURBA,TURBB,MSK,MASKEL,UETCAR)
+     &                NPLAN,S3D_TURBA,S3D_TURBB,MSK,MASKEL,UETCAR)
 !
-        ELSEIF(FLOC_TYPE.EQ.2) THEN
+        ELSEIF(S3D_FLOC_TYPE.EQ.2) THEN
 !
 !         SOULSBY FLOC MODEL
 !
-          IF(HINDER) THEN
-            CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=CINI)
+          IF(S3D_HINDER) THEN
+            CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=S3D_CINI)
           ELSE
             CALL OS('X=Y     ',X=TRAV1,Y=TA%ADR(NTRAC)%P)
           ENDIF
 !
-          CALL SOULSBYFLOC3D(WCHU,TRAV1%R,MESH3D,NPOIN2,
-     &                       NPOIN3,NPLAN,HN,HMIN,UETCAR%R)
+          CALL SOULSBYFLOC3D(S3D_WCHU,TRAV1%R,MESH3D,NPOIN2,
+     &                       NPOIN3,NPLAN,HN,UETCAR%R)
 !
         ELSE
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'FORMULE POUR FLOCULATION INCONNUE : ',FLOC_TYPE
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',FLOC_TYPE
-          ENDIF
+          WRITE(LU,*) 'UNKNOWN FLOCCULATION FORMULA: ',S3D_FLOC_TYPE
           CALL PLANTE(1)
           STOP
 !
@@ -136,18 +130,18 @@
 !
 ! 2. HINDERED SETTLING
 !
-! LIMIT THE CONCENTRATION TO CINI (IF HINDERED SETTLING IS ON) (tbe comment: no!
+! LIMIT THE CONCENTRATION TO S3D_CINI(IF HINDERED SETTLING IS ON) (tbe comment: no!
 !                                  It only gets limited for the floc model)
 !
-      IF(HINDER) THEN
-!##>TBE - we don't limit the concentration here, otherwise hindering won't happen
+      IF(S3D_HINDER) THEN
+!       we don't limit the concentration here, otherwise hindering won't happen
         !CALL OS('X=-(Y,C)',X=TRAV1,Y=TA%ADR(NTRAC)%P,C=CINI)
-!##<TBE
         ! this copy of concentration is a bit unecessary.
         ! Would be better to pass
         ! a pointer and use double array in WCHIND
         CALL OS('X=Y     ',X=TRAV1,Y=TA%ADR(NTRAC)%P)
-        CALL WCHIND(WCHU,TRAV1,CINI,CGEL,NPOIN3,HIND_TYPE)
+        CALL WCHIND(S3D_WCHU%R,TRAV1,S3D_CINI,S3D_CGEL,NPOIN3,
+     &              S3D_HIND_TYPE)
       ENDIF
 !
 !-----------------------------------------------------------------------

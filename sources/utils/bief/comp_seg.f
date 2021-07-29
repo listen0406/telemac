@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE COMP_SEG
-!                    *******************
+!                   *******************
+                    SUBROUTINE COMP_SEG
+!                   *******************
 !
      &(NELEM,NELMAX,IELM,IKLE,GLOSEG,MAXSEG,ELTSEG,ORISEG,NSEG)
 !
@@ -194,9 +194,7 @@
           ORISEG(IELEM,15) = 1
         ENDDO
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,500) IELM
-        IF (LNG.EQ.2) WRITE(LU,501) IELM
-500     FORMAT(1X,'COMP_SEG (BIEF) : ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,501) IELM
 501     FORMAT(1X,'COMP_SEG (BIEF): UNEXPECTED ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP

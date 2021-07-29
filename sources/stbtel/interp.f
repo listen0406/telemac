@@ -68,11 +68,8 @@
 !
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,2)
-      IF (LNG.EQ.2) WRITE(LU,4)
+      WRITE(LU,4)
 !
-2     FORMAT(//,1X,'INTERPOLATION DES DONNEES',/,
-     &          1X,'-------------------------',/)
 4     FORMAT(//,1X,'DATA INTERPOLATION',/,
      &          1X,'------------------',/)
 !
@@ -100,10 +97,8 @@
           ENDIF
         ENDDO
 !
-        IF (LNG.EQ.1) WRITE(LU,*) 'EXTRAPOLATION NECESSAIRE POUR ',
-     &                            'LE POINT :',IPOIN
-        IF (LNG.EQ.2) WRITE(LU,*) 'EXTRAPOLATION REQUIRED FOR ',
-     &                            'THE NODE :',IPOIN
+        WRITE(LU,*) 'EXTRAPOLATION REQUIRED FOR ',
+     &              'THE NODE :',IPOIN
         IELEM = JELEM
         X1 = XINIT(IKINIT(IELEM,1))
         X2 = XINIT(IKINIT(IELEM,2))

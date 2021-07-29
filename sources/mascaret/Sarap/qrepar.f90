@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -46,7 +46,7 @@ subroutine QREPAR (   &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !
 !   FONCTION :
@@ -324,6 +324,7 @@ subroutine QREPAR (   &
                    CF2(I)      , &
                    ModeleLit   , &
                    LoiFrottement, &
+                   Profil(IDT(I))%Nom, &
                    Erreur        &
                    )
 
@@ -416,6 +417,7 @@ subroutine QREPAR (   &
                  CF2(I)      , &
                  ModeleLit    , &
                  LoiFrottement, &
+                 Profil(IDT(I))%Nom, &
                  Erreur        &
                   )
             if( Erreur%Numero /= 0 ) then
@@ -545,6 +547,7 @@ subroutine QREPAR (   &
                     CF2(I)      , &
                     ModeleLit    , &
                     LoiFrottement, &
+                    Profil(IDT(I))%Nom, &
                     Erreur        &
                                  )
          if( Erreur%Numero /=0 ) then
@@ -580,6 +583,7 @@ subroutine QREPAR (   &
                    CF2(I)      , &
                    ModeleLit    , &
                    LoiFrottement, &
+                   Profil(IDT(I))%Nom, &
                    Erreur        &
                                  )
 
@@ -617,6 +621,7 @@ subroutine QREPAR (   &
                    CF2(I)      , &
                    ModeleLit    , &
                    LoiFrottement, &
+                   Profil(IDT(I))%Nom, &
                    Erreur        &
                                  )
          if( Erreur%Numero /=0 ) then

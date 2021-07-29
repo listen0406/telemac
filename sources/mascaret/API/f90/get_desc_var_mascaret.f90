@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Recupere la liste des variables de Mascaret accompagne d'une description
@@ -38,8 +38,9 @@
     integer, intent(in)                          :: Taille             ! Taille des tableaux des noms et des descriptions de variable
 
     ! Variable locale
-    integer                                      :: errTabVar, errTabDescVar ! indicateurs d'erreurs lors des allocations
     integer                                      :: i
+
+    character(len=4)                             :: istring
 
     Erreur = 0
 
@@ -56,7 +57,8 @@
         if (NB_VAR_MASCARET/=i) then
             Erreur = 2
             MsgErreur = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas correct'
-            ptrMsgsErreurs(Identifiant) = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas correct'
+            write(istring,'(i4)') i
+            ptrMsgsErreurs(Identifiant) = 'GET_DESC_VAR_MASCARET - NB_VAR_MASCARET n''est pas '//istring
             return
         endif
         tabNomVarInitialise = .true.
@@ -66,6 +68,7 @@
     do i=1, NB_VAR_MASCARET
         TabNom(i) = tabNomVar(i)
         TabDesc(i) = tabDescriptionVar(i)
+!AP        write(0,*) i,'  ',trim(TabNom(i)),'  ',trim(tabDescriptionVar(i))
     enddo
 
   end subroutine GET_DESC_VAR_MASCARET
@@ -99,7 +102,6 @@
     integer erreur             ! different de 0 si erreur
     character(len= 40), dimension(NB_VAR_MASCARET) :: TabNom             ! Tableau des noms de variable du modele ou de l'etat
     character(len=110), dimension(NB_VAR_MASCARET) :: TabDesc            ! Tableau des descriptions de variable du modele ou de l'etat
-    integer Taille             ! Taille des tableaux des noms et des descriptions de variable
 
     if (.not.tabNomVarInitialise) then
       call GET_DESC_VAR_MASCARET(erreur, 1, TabNom, TabDesc, NB_VAR_MASCARET)

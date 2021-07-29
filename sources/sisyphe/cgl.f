@@ -1,6 +1,6 @@
-!                    *****************************
-                     DOUBLE PRECISION FUNCTION CGL
-!                    *****************************
+!                   *****************************
+                    DOUBLE PRECISION FUNCTION CGL
+!                   *****************************
 !
      &(I,AT)
 !
@@ -80,18 +80,14 @@
         ENDIF
 !
         CALL READ_FIC_CONC(CGL,FCT,AT,SIS_FILES(SISLIQ)%LU,
-     &                     ENTET,OKCGL(I))
+     &                     OKCGL(I))
 !
       ENDIF
 !
       IF(.NOT.OKCGL(I).OR.SIS_FILES(SISLIQ)%NAME(1:1).EQ.' ') THEN
-!       PROGRAMMABLE PART
-!       SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
-        IF(LNG.EQ.1) WRITE(LU,10 0) I
-100     FORMAT(1X,/,1X,'CG : CONC IMPOSEES EN NOMBRE INSUFFISANT'
-     &           ,/,1X,'     DANS LE FICHIER DES PARAMETRES'
-     &           ,/,1X,'     IL EN FAUT AU MOINS : ',1I6)
-        IF(LNG.EQ.2) WRITE(LU,101) I
+!       USER DEFINED
+        CALL USER_CGL(CGL, I, AT)
+        WRITE(LU,101) I
 101     FORMAT(1X,/,1X,'CG: MORE PRESCRIBED ELEVATIONS ARE REQUIRED'
      &           ,/,1X,'     IN THE PARAMETER FILE'
      &           ,/,1X,'     AT LEAST ',1I6,' MUST BE GIVEN')

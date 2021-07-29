@@ -1,10 +1,10 @@
-!                    ************************
-                     SUBROUTINE POINT_SISYPHE
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_SISYPHE
+!                   ************************
 !
 !
 !***********************************************************************
-! SISYPHE   V7P2                                   21/07/2011
+! SISYPHE   V8P0                                   18/09/2018
 !***********************************************************************
 !
 !brief    ALLOCATES STRUCTURES.
@@ -79,7 +79,18 @@
 !history  R KOPMANN (BAW)
 !+        10/05/2016
 !+        V7P2
-!+ CALFA,SALFA dependent of grain classes
+!     + CALFA,SALFA dependent of grain classes
+!
+!!history  P TASSI, F CORDIER, S PAVAN
+!+        18/09/2018
+!+        V8P0
+!     + Allocates memory for SANFRA
+!
+!history  B.GLANDER (BAW)
+!+        06/12/2018
+!+        V7P2
+!+   add new variable ZRL (reference level for Nestor)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -97,8 +108,7 @@
 !
 !-----------------------------------------------------------------------
 
-      IF (LNG == 1) WRITE(LU,11)
-      IF (LNG == 2) WRITE(LU,12)
+      WRITE(LU,12)
 
       ! ************************************** !
       ! I - DISCRETISATION AND TYPE OF STORAGE !
@@ -156,9 +166,7 @@
       CALL BIEF_ALLVEC(1,QV    , 'QV    ', IELMT, 1, 2,MESH) ! Y FLOWRATE
       CALL BIEF_ALLVEC(1,DEL_QU, 'DEL_QU', IELMT, 1, 2,MESH) ! INCREMENT OF QU IF HYDRO
       CALL BIEF_ALLVEC(1,DEL_QV, 'DEL_QV', IELMT, 1, 2,MESH) ! INCREMENT OF QV IF HYDRO
-! JWI 31/05/2012 - added line to use wave orbital velocities directly if found in hydro file
       CALL BIEF_ALLVEC(1,DEL_UW, 'DEL_UW', IELMT, 1, 2,MESH) ! INCREMENT OF QV IF HYDRO
-! JWI END
       CALL BIEF_ALLVEC(1,U2D   , 'U2D   ', IELMT, 1, 2,MESH) ! X VELOCITY
       CALL BIEF_ALLVEC(1,V2D   , 'V2D   ', IELMT, 1, 2,MESH) ! Y VELOCITY
       CALL BIEF_ALLVEC(1,QS    , 'QS    ', IELMT, 1, 2,MESH) ! TRANSPORT RATE
@@ -210,6 +218,8 @@
       CALL BIEF_ALLVEC(1,BFBOR , 'BFBOR ', IELBT, 1, 1,MESH)
       CALL BIEF_ALLVEC(1,FLBOR , 'FLBOR ', IELBT, 1, 1,MESH)
       CALL BIEF_ALLVEC(1,Q2BOR , 'Q2BOR ', IELBT, 1, 1,MESH)
+      CALL BIEF_ALLVEC(1,ZRL   , 'ZRL   ', IELMT, 1, 2,MESH) ! reference level for Nestor
+!
 !     BOUNDARY FLUX FOR CALL TO CVDFTR
       CALL BIEF_ALLVEC(1,FLBOR_SIS , 'FLBORS', IELBT, 1, 1,MESH)
       CALL BIEF_ALLVEC(1,FLBORTRA  , 'FLBTRA', IELBT, 1, 1,MESH)
@@ -238,8 +248,7 @@
 !     FOR MIXED SEDIMENTS
 !
       IF(SEDCO(1).OR.SEDCO(2)) THEN
-!      IF(MIXTE.OR.TASS) THEN
-! CV V6.2: replacement of NCOUCH_TASS in NOMBLAY
+!       replacement of NCOUCH_TASS in NOMBLAY
 !
         CALL BIEF_ALLVEC(1,FLUER_VASE,'FRMIXT',IELMT,1,2,MESH)
         CALL BIEF_ALLVEC(1,TOCE_MIXTE ,'TCMIXT',
@@ -254,7 +263,6 @@
         CALL BIEF_ALLVEC(1,MS_SABLE   ,'MSSABL',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,MS_VASE    ,'MSVASE',0,1,0,MESH)
       ENDIF
-!... END MODIF cv
       ! *********************** !
       ! IV - INTEGER ARRAYS     ! (_IMP_)
       ! *********************** !
@@ -276,7 +284,7 @@
       CALL BIEF_ALLVEC(2, IT2   , 'IT2   ', IELM1          , 1, 2,MESH)
       CALL BIEF_ALLVEC(2, IT3   , 'IT3   ', IELM1          , 1, 2,MESH)
       CALL BIEF_ALLVEC(2, IT4   , 'IT4   ', IELM1          , 1, 2,MESH)
-! NUMBER OF LAYERS
+!     NUMBER OF LAYERS
       CALL BIEF_ALLVEC(2, NLAYER, 'NLAYE ', IELMT          , 1, 2,MESH)
 
       IF(VF) THEN
@@ -297,14 +305,13 @@
       ! ******************* !
       ALLOCATE(AVAIL(NPOIN,NOMBLAY,NSICLA)) ! FRACTION OF EACH CLASS FOR EACH LAYER
       ALLOCATE(ES(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
-! CV
       ALLOCATE(ES_SABLE(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
       ALLOCATE(ES_VASE(NPOIN,NOMBLAY))            ! THICKNESS OF EACH CLASS
-! CV V6P2 ...new variables for consolidation model
       ALLOCATE(CONC(NPOIN,NOMBLAY))           ! THICKNESS OF EACH CLASS
 !
       ALLOCATE(IVIDE(NPOIN,NOMBLAY+1)) ! FRACTION OF EACH CLASS FOR EACH LAYER
 !
+      ALLOCATE(SANFRA(NPOIN)) ! SAND FRACTION CONTENT
 !
 !
       CALL ALLBLO(MASKTR, 'MASKTR') ! MASK OF THE BOUNDARY CONDITIONS
@@ -312,7 +319,6 @@
       CALL ALLBLO(QBOR  , 'QBOR  ') ! BOUNDARY CONDITIONS
       CALL ALLBLO(AVAI  , 'AVAI  ') ! FRACTION OF EACH CLASS FOR THE TWO FIRST LAYERS
       CALL ALLBLO(LAYTHI, 'LAYTHI') ! LAYER THICKNESSES
-!     V6P2 : concentration per layer for printout (CV)
       CALL ALLBLO(LAYCONC, 'LAYCONC') ! LAYER THICKNESSES
 !
       CALL ALLBLO(QSCL  , 'QSCL  ') ! TRANSPORT RATE FOR EACH CLASS
@@ -335,7 +341,6 @@
       CALL ALLBLO(CTILD , 'CTILD ') ! CONCENTRATION AT TIME N+1/2 (=> ADVECTION STEP)
       CALL ALLBLO(CST   , 'CST   ') ! CONCENTRATION AT TIME N+1   (=> RESULT)
 !
-!     V6p2 (CV)
       CALL ALLBLO(ZFCL_MS, 'ZFCL_MS') ! EVOLUTION FOR EACH CLASS DUE TO SLOPING BED EFFECTS
       CALL ALLBLO(CALFA_CL, 'CALFA ') ! CALFA FOR EACH CLASS
       CALL ALLBLO(SALFA_CL, 'SALFA ') ! SALFA FOR EACH CLASS
@@ -344,18 +349,19 @@
       CALL BIEF_ALLVEC_IN_BLOCK(EBOR  ,NSICLA,1,'EBOR  ',IELBT,1,2,MESH)
       CALL BIEF_ALLVEC_IN_BLOCK(QBOR  ,NSICLA,1,'QBOR  ',IELBT,1,2,MESH)
 !
-!     V6P2 (JMH) FLUXES AT BOUNDARY FOR EVERY CLASS
+!     FLUXES AT BOUNDARY FOR EVERY CLASS
 !
       CALL ALLBLO(FLBCLA,'FLBCLA')
       CALL BIEF_ALLVEC_IN_BLOCK(FLBCLA,NSICLA,1,'FLBC  ',IELBT,1,2,MESH)
 !
-!     JMH 18/09/09 AVAI ALLOCATED WITH SIZE 0 AND POINTING TO
-!                  RELEVANT SECTIONS OF AVAIL
+!     AVAI ALLOCATED WITH SIZE 0 AND POINTING TO
+!     RELEVANT SECTIONS OF AVAIL
 !
       CALL BIEF_ALLVEC_IN_BLOCK(AVAI,NOMBLAY*NSICLA,
      &                          1,'AVAI  ',0,1,0,MESH)
       DO I=1,NSICLA
         DO K=1,NOMBLAY
+          DEALLOCATE(AVAI%ADR(K+(I-1)*NOMBLAY)%P%R)
           AVAI%ADR(K+(I-1)*NOMBLAY)%P%R=>AVAIL(1:NPOIN,K,I)
           AVAI%ADR(K+(I-1)*NOMBLAY)%P%MAXDIM1=NPOIN
           AVAI%ADR(K+(I-1)*NOMBLAY)%P%DIM1=NPOIN
@@ -366,6 +372,7 @@
 !
       CALL BIEF_ALLVEC_IN_BLOCK(LAYTHI,NOMBLAY,1,'LAYTHI',0,1,0,MESH)
       DO K=1,NOMBLAY
+        DEALLOCATE(LAYTHI%ADR(K)%P%R)
         LAYTHI%ADR(K)%P%R=>ES(1:NPOIN,K)
         LAYTHI%ADR(K)%P%MAXDIM1=NPOIN
         LAYTHI%ADR(K)%P%DIM1=NPOIN
@@ -375,6 +382,7 @@
 !
       CALL BIEF_ALLVEC_IN_BLOCK(LAYCONC,NOMBLAY,1,'LAYCONC',0,1,0,MESH)
       DO K=1,NOMBLAY
+        DEALLOCATE(LAYCONC%ADR(K)%P%R)
         LAYCONC%ADR(K)%P%R=>CONC(1:NPOIN,K)
         LAYCONC%ADR(K)%P%MAXDIM1=NPOIN
         LAYCONC%ADR(K)%P%DIM1=NPOIN
@@ -428,8 +436,6 @@
 !     NTR SHOULD AT LEAST BE THE NUMBER OF VARIABLES IN VARSOR THAT WILL BE READ IN
 !     VALIDA. HERE UP TO THE LAYER THICKNESSES
 !
-!     CV V6P2
-!     NTR   = 27+(NOMBLAY+4)*NSICLA+NOMBLAY+NPRIV
       NTR   = 27+(NOMBLAY+4)*NSICLA+2*NOMBLAY+NPRIV
       IF(SLVSED%SLV == 7) NTR = MAX(NTR,2+2*SLVSED%KRYLOV)
       IF(SLVTRA%SLV == 7) NTR = MAX(NTR,2+2*SLVTRA%KRYLOV)
@@ -508,63 +514,70 @@
       CALL ADDBLO(VARSOR, ESOMT )             ! 18
       CALL ADDBLO(VARSOR, KS)                 ! 19
       CALL ADDBLO(VARSOR, MU)                 ! 20
-!     CV 2010
       CALL ADDBLO(VARSOR, ACLADM)             ! 21
-! CV +1
-! JWI 31/05/2012 - added line to include wave orbital velocities
       CALL ADDBLO(VARSOR, UW  )               ! 22
-! JWI END
-!     AVAI: FROM 23 TO 22+NOMBLAY*NSICLA
+      CALL ADDBLO(VARSOR, ZRL  )              ! 23  reference level for Nestor
+
+!
+!     THE LAST RANK IN VARSOR (SO FAR NVAR)
+!
+      IF(NVAR_SIS.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'NVAR_SIS DIFFERENT THAN VARSOR SIZE ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_SISYPHE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+
+!     AVAI: FROM NVAR_SIS+1 TO NVAR_SIS+NOMBLAY*NSICLA
 !
       DO I = 1,NOMBLAY*NSICLA
         CALL ADDBLO(VARSOR, AVAI%ADR(I)%P)
       ENDDO
-! CV +1
-!     QSCL: FROM 23+NOMBLAY*NSICLA TO 22+(NOMBLAY+1)*NSICLA
+!     QSCL: FROM NVAR_SIS+1+NOMBLAY*NSICLA TO NVAR_SIS+(NOMBLAY+1)*NSICLA
 !
       DO I = 1, NSICLA
         CALL ADDBLO(VARSOR, QSCL%ADR(I)%P)
       ENDDO
 !
-!     CS: FROM 23+(NOMBLAY+1)*NSICLA TO 22+(NOMBLAY+2)*NSICLA
+!     CS: FROM NVAR_SIS+1+(NOMBLAY+1)*NSICLA TO NVAR_SIS+(NOMBLAY+2)*NSICLA
 !
       DO I=1,NSICLA
         CALL ADDBLO(VARSOR, CS%ADR(I)%P)
       ENDDO
-!     CV 2010 ! +1
-      CALL ADDBLO(VARSOR,QS_C)               ! 23+(NOMBLAY+2)*NSICLA
-      CALL ADDBLO(VARSOR,QSXC)               ! 24+(NOMBLAY+2)*NSICLA
-      CALL ADDBLO(VARSOR,QSYC)               ! 25+(NOMBLAY+2)*NSICLA
-      CALL ADDBLO(VARSOR,QS_S)               ! 26+(NOMBLAY+2)*NSICLA
-      CALL ADDBLO(VARSOR,QSXS)               ! 27+(NOMBLAY+2)*NSICLA
-      CALL ADDBLO(VARSOR,QSYS)               ! 28+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QS_C)               ! NVAR_SIS+1+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QSXC)               ! NVAR_SIS+2+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QSYC)               ! NVAR_SIS+3+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QS_S)               ! NVAR_SIS+4+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QSXS)               ! NVAR_SIS+5+(NOMBLAY+2)*NSICLA
+      CALL ADDBLO(VARSOR,QSYS)               ! NVAR_SIS+6+(NOMBLAY+2)*NSICLA
 !
-!     QSCL_C: FROM 29+(NOMBLAY+2)*NSICLA TO 28+(NOMBLAY+3)*NSICLA
+!     QSCL_C: FROM NVAR_SIS+6+1+(NOMBLAY+2)*NSICLA TO NVAR_SIS+6+(NOMBLAY+3)*NSICLA
 !
       DO I=1,NSICLA
         CALL ADDBLO(VARSOR,QSCL_C%ADR(I)%P)
       ENDDO
 !
-!     QSCL_S: FROM 29+(NOMBLAY+3)*NSICLA TO 28+(NOMBLAY+4)*NSICLA
+!     QSCL_S: FROM NVAR_SIS+6+1+(NOMBLAY+3)*NSICLA TO NVAR_SIS+6+(NOMBLAY+4)*NSICLA
 !
       DO I=1,NSICLA
         CALL ADDBLO(VARSOR,QSCL_S%ADR(I)%P)
       ENDDO
 !
-!     LAYTHI: FROM 29+(NOMBLAY+4)*NSICLA TO 28+(NOMBLAY+4)*NSICLA+NOMBLAY
+!     LAYTHI: FROM NVAR_SIS+6+1+(NOMBLAY+4)*NSICLA TO NVAR_SIS+6+(NOMBLAY+4)*NSICLA+NOMBLAY
 !
       DO I=1,NOMBLAY
         CALL ADDBLO(VARSOR,LAYTHI%ADR(I)%P)
       ENDDO
 !
-!CV   V6P2: CONC FROM  29+(NOMBLAY+4)*NSICLA+NOMBLAY TO 28+(NOMBLAY+4)*NSICLA+2*NOMBLAY
+!     CONC FROM  NVAR_SIS+6+1+(NOMBLAY+4)*NSICLA+NOMBLAY TO NVAR_SIS+6+(NOMBLAY+4)*NSICLA+2*NOMBLAY
 !
       DO I=1,NOMBLAY
         CALL ADDBLO(VARSOR,LAYCONC%ADR(I)%P)
       ENDDO
 !
-!     PRIVE: FROM 29+(NOMBLAY+4)*NSICLA+2*NOMBLAY TO
-!                 28+(NOMBLAY+4)*NSICLA+MAX(4,NPRIV)+2*NOMBLAY
+!     PRIVE: FROM NVAR_SIS+6+1+(NOMBLAY+4)*NSICLA+2*NOMBLAY TO
+!                 NVAR_SIS+6+(NOMBLAY+4)*NSICLA+MAX(4,NPRIV)+2*NOMBLAY
 !
       DO I=1,MAX(4,NPRIV)
         CALL ADDBLO(VARSOR,PRIVE%ADR(I)%P)
@@ -573,31 +586,28 @@
       IF(VARCL%N.GT.0) THEN
         DO I=1,VARCL%N
           CALL ADDBLO(VARSOR,VARCL%ADR(I)%P)
-! CV 2010 +1
-! CV   V6P2   ??
-! JWI 31/05/2012 - added 1 to include wave orbital velocities
+!         added 1 to include wave orbital velocities
 !         SORLEO(27+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+NOMBLAY+I)=.TRUE.
-          SORLEO(28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+I)=.TRUE.
-! JWI END
+          ! 28+1;  reference level for Nestor
+          SORLEO(29+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+I)=.TRUE.
         ENDDO
       ENDIF
 !
-!##> SEB @ HRW: BLOCK OF DIFFERENTIATED VARIABLES
+!     BLOCK OF DIFFERENTIATED VARIABLES
 !     ARRAYS AD1, AD2, ... MUST EXIST BUT WILL
 !     ONLY BE INTIALISED BY THE AD USER SUBROUTINES AD_GET_TELEMAC2D
 !
 !     DIFFERENTIATED VARIABLES
 !
-      K = 28+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N
+      K = 29+MAX(4,NPRIV)+NSICLA*(NOMBLAY+4)+2*NOMBLAY+VARCL%N ! 28+1;  reference level for Nestor
 !
       IF( NADVAR.GT.0 ) THEN
         CALL ALLBLO(ADVAR ,'ADVAR ')
         CALL BIEF_ALLVEC_IN_BLOCK(ADVAR,NADVAR,1,'AD    ',IELMT,
      &                            1,2,MESH)
         DO I=1,NADVAR
-!##> JR @ RWTH: INITIALISATION TO ZERO: TODO IN AD_GET_SISYPHE
-!           ADVAR%ADR(I)%P%R=0.D0
-!##< JR @ RWTH
+!
+          ADVAR%ADR(I)%P%R = 0.D0
           CALL AD_GET_SISYPHE(I,ADVAR%ADR(I)%P)
 !
           IF( SORLEO(K+I).OR.SORIMP(K+I) )
@@ -606,45 +616,27 @@
         ENDDO
       ENDIF
 !
-!##< SEB @ HRW
 !-----------------------------------------------------------------------
-! !JAJ #### IF REQUIRED, HERE WE CAN READ THE INPUT SECTIONS FILE
-!      AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS
+!     IF REQUIRED, HERE WE CAN READ THE INPUT SECTIONS FILE
+!     AND MODIFY NCP AND CTRLSC(1:NCP) ACCORDINGLY IN READ_SECTIONS
 !
       IF(TRIM(SIS_FILES(SISSEC)%NAME).NE.'') THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*)
-     &   'POINT_SISYPHE: SECTIONS DEFINIES PAR FICHIER'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*)
+        WRITE(LU,*)
      &   'POINT_SISYPHE: SECTIONS DEFINED IN THE SECTIONS INPUT FILE'
-        ENDIF
         CALL READ_SECTIONS_SISYPHE
       ELSE ! THE PREVIOUS WAY OF DOING THINGS
         IF(NCP.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*)
+          IF(NCP.NE.0) WRITE(LU,*)
      &      'POINT_SISYPHE: SECTIONS DEFINED IN THE PARAMETER FILE'
-          ELSEIF(LNG.EQ.2) THEN
-            IF(NCP.NE.0) WRITE(LU,*)
-     &      'POINT_SISYPHE: SECTIONS DEFINED IN THE PARAMETER FILE'
-          ENDIF
         ENDIF
       ENDIF
 !
-      IF(LNG == 1) WRITE(LU,21)
-      IF(LNG == 2) WRITE(LU,22)
+      WRITE(LU,22)
 !
-11    FORMAT(1X,///,21X,'*******************************',/,
-     &21X,              '* ALLOCATION DE LA MEMOIRE    *',/,
-     &21X,              '*******************************',/)
-21    FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
-
 12    FORMAT(1X,///,21X,'*******************************',/,
      &21X,              '*     MEMORY ORGANISATION     *',/,
      &21X,              '*******************************',/)
+
 22    FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)

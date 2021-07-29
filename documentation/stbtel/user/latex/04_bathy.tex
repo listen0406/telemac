@@ -31,7 +31,7 @@ information found on these points could not be considered. The user is helped
 with the keyword \telkey{MINIMUM DISTANCE AT BOUNDARY}. When the mesh point are
 interpolated, this keyword dimensions the minimal distance below which a
 bathymetry points should be ignored.\\
-If the \stbtel informations are too short to interpolate the bathymetry on a
+If the \stbtel information are too short to interpolate the bathymetry on a
 point, the value given to the point is automatically 10-6 m and an error
 message is printed on the listing printout.
 
@@ -39,7 +39,7 @@ message is printed on the listing printout.
 \section{Use of the universal file}
 %--------------------------------------------------------------------------------
 When using a TRIGRID or FASTTABS file, the user can decide to recover in the
-mesh file the topography informations . He uses the logical keyword
+mesh file the topography information. He uses the logical keyword
 \telkey{BATHYMETRY ON THE UNIVERSAL FILE} (default value NO).\\
 A special information is used with TRIGRID. Indeed, the software works on an
 information like "level of water", but not on an information like “bottom
@@ -49,6 +49,6 @@ formula: Zf = -Ht + CORR where Zf is the bottom elevation value written by
 \stbtel in the geometry file, Ht  the value of the level of water read on the
 TRIGRID file, and where CORR  is the user specified value with the keyword
 \telkey{BOTTOM CORRECTION OF TRIGRID}. The value of this keyword depends on the
-convention chosen by the user when he entered the bathymetric informations in
+convention chosen by the user when he entered the bathymetric information in
 TRIGRID. Usually, it is the same value used with the utility program \verb!sin2tri!
 for the translation of a SINUSX file SINUSX to a TRIGRID file.

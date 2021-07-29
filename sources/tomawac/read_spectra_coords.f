@@ -1,9 +1,9 @@
-!                    ******************************
-                     SUBROUTINE READ_SPECTRA_COORDS
-!                    ******************************
-!     
+!                   ******************************
+                    SUBROUTINE READ_SPECTRA_COORDS
+!                   ******************************
+!
      &     (FID,NP,XP,YP)
-!     
+!
 !***********************************************************************
 !     TOMAWAC   V7P3                                   21/02/2017
 !***********************************************************************
@@ -26,40 +26,31 @@
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
-!     
-!     
+!
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!     
+!
       INTEGER, INTENT(IN)                         :: FID
       INTEGER, INTENT(INOUT)                      :: NP
       DOUBLE PRECISION,ALLOCATABLE, INTENT(INOUT) :: XP(:),YP(:)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-       INTEGER I
-       INTEGER I_GLO
-       DOUBLE PRECISION NE,ZP
-!     
+      INTEGER I
+      INTEGER I_GLO
+      DOUBLE PRECISION NE,ZP
+!
 !-----------------------------------------------------------------------
 !
 ! CHECK TO SEE IF THE PRINTOUT POINTS ARE ONLY DEFINED ONE WAY
 !
       IF(NP.GT.0)THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '**************************************'
-          WRITE(LU,*) ' ERREUR : POINTS DE SORTIES DU SPECTRE'
-          WRITE(LU,*) ' LES POINTS DE SORTIES SONT DEFINIS A'
-          WRITE(LU,*) ' TRAVERS DES MOTS-CLEFS ET UN FICHIER'
-          WRITE(LU,*) '**************************************'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '**************************************'
-          WRITE(LU,*) '   ERROR : SPECTRA PRINTOUT POINTS'
-          WRITE(LU,*) '   THE PRINTOUT POINTS ARE DEFINED'
-          WRITE(LU,*) '   USING BOTH KEYWORDS AND A FILE'
-          WRITE(LU,*) '**************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '**************************************'
+        WRITE(LU,*) '   ERROR : SPECTRA PRINTOUT POINTS'
+        WRITE(LU,*) '   THE PRINTOUT POINTS ARE DEFINED'
+        WRITE(LU,*) '   USING BOTH KEYWORDS AND A FILE'
+        WRITE(LU,*) '**************************************'
         CALL PLANTE(1)
         STOP
       ENDIF

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CORFON
-!                    *****************
+!                   *****************
+                    SUBROUTINE CORFON
+!                   *****************
 !
 !
 !***********************************************************************
@@ -8,8 +8,6 @@
 !***********************************************************************
 !
 !brief    MODIFIES THE BOTTOM TOPOGRAPHY.
-!
-!warning  USER SUBROUTINE
 !
 !history  J-M HERVOUET (LNHE)
 !+        01/03/1990
@@ -44,8 +42,14 @@
 !
       LOGICAL MAS
 !
+!
 !-----------------------------------------------------------------------
 !
+!     USER FUNCTION CALLED BEFORE POTENTIAL BOTTOM SMOOTHINGS
+!
+      IF(LISFON_AFTER) CALL USER_CORFON
+!
+!-----------------------------------------------------------------------
 !  SMOOTHING(S) OF THE BOTTOM (OPTIONAL)
 !
       IF(LISFON.GT.0) THEN
@@ -58,27 +62,20 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(LNG.EQ.1) THEN
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D) : PAS DE MODIFICATION DU FOND'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D) : ',LISFON,' LISSAGES DU FOND'
-          WRITE(LU,*)
-        ENDIF
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        IF(LISFON.EQ.0) THEN
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
-          WRITE(LU,*)
-        ELSE
-          WRITE(LU,*)
-          WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
-          WRITE(LU,*)
-        ENDIF
+!     USER FUNCTION CALLED AFTER POTENTIAL BOTTOM SMOOTHINGS
+!
+      IF(.NOT.LISFON_AFTER) CALL USER_CORFON
+!
+!-----------------------------------------------------------------------
+!
+      IF(LISFON.EQ.0) THEN
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): NO MODIFICATION OF BOTTOM'
+        WRITE(LU,*)
+      ELSE
+        WRITE(LU,*)
+        WRITE(LU,*) 'CORFON (TELEMAC2D): ',LISFON,' BOTTOM SMOOTHINGS'
+        WRITE(LU,*)
       ENDIF
 !
 !-----------------------------------------------------------------------

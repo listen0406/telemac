@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE IMPR
-!                    ***************
+!                   ***************
+                    SUBROUTINE IMPR
+!                   ***************
 !
      &(LISPRD,LT,AT,ISITS,ICOD)
 !
@@ -55,8 +55,6 @@
       LOGICAL IMP
       CHARACTER(LEN=45) :: TEXIMP(9)
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA TEXIMP /
       PARAMETER ( TEXIMP = (/
      &    'CALCUL DU CHAMP CONVECTEUR ET REMONTEE DES   ' ,
      &    '    CARACTERISTIQUES                         ' ,
@@ -67,7 +65,6 @@
      &    'IEME  ITERATION                              ' ,
      &    ' SOUS-ITERATION(S)                           ' ,
      &    'PRISE EN COMPTE DES TERMES SOURCES EN        '  /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !

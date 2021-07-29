@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE OM1201
-!                    *****************
+!                   *****************
+                    SUBROUTINE OM1201
+!                   *****************
 !
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   C,
      & NULONE,NELBOR,NBOR,NELMAX,NDIAG,NPTFR,NELEBX,NELEB)
@@ -141,10 +141,7 @@
         IF(TYPDIM.EQ.'Q'.AND.TYPDIM.EQ.'Q'.AND.NDIAG.GE.NPTFR) THEN
           CALL OVDB( 'X=X+Y   ' , DM , DN , Z , C , NBOR , NPTFR )
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,198) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-          IF (LNG.EQ.2) WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
-198       FORMAT(1X,'OM1201 (BIEF) : TYPDIM = ',A1,' NON PROGRAMME',
-     &      /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPDIN = ',A1)
+          WRITE(LU,199) TYPDIM(1:1),OP(1:8),TYPDIN(1:1)
 199       FORMAT(1X,'OM1201 (BIEF) : TYPDIM = ',A1,' NOT IMPLEMENTED',
      &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPDIN = ',A1)
           CALL PLANTE(1)
@@ -153,47 +150,44 @@
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORNSY(NULONE(K),1) ) =
-     &       XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
-             XM( IEL , CORNSY(NULONE(K),2) ) =
-     &       XM( IEL , CORNSY(NULONE(K),2) ) + XN(K+NELEBX)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORNSY(NULONE(K),1) ) =
+     &      XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
+            XM( IEL , CORNSY(NULONE(K),2) ) =
+     &      XM( IEL , CORNSY(NULONE(K),2) ) + XN(K+NELEBX)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORNSY(NULONE(K),1) ) =
-     &       XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
-             XM( IEL , CORNSY(NULONE(K),2) ) =
-     &       XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORNSY(NULONE(K),1) ) =
+     &      XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
+            XM( IEL , CORNSY(NULONE(K),2) ) =
+     &      XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORSYM(NULONE(K)) ) =
-     &       XM( IEL , CORSYM(NULONE(K)) ) + XN(K)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORSYM(NULONE(K)) ) =
+     &      XM( IEL , CORSYM(NULONE(K)) ) + XN(K)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-98         FORMAT(1X,'OM1201 (BIEF) : TYPEXM = ',A1,' NE CONVIENT PAS',
-     &       /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
-99         FORMAT(1X,'OM1201 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
-     &       /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+99        FORMAT(1X,'OM1201 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
+     &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -204,52 +198,49 @@
 !
         IF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'Q') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE NONSYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORNSY(NULONE(K),1) ) =
-     &       XM( IEL , CORNSY(NULONE(K),1) ) + XN(K+NELEBX)
-             XM( IEL , CORNSY(NULONE(K),2) ) =
-     &       XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORNSY(NULONE(K),1) ) =
+     &      XM( IEL , CORNSY(NULONE(K),1) ) + XN(K+NELEBX)
+            XM( IEL , CORNSY(NULONE(K),2) ) =
+     &      XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'Q'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
+!         CASE WHERE M CAN BE ANYTHING AND N IS SYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORNSY(NULONE(K),1) ) =
-     &       XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
-             XM( IEL , CORNSY(NULONE(K),2) ) =
-     &       XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORNSY(NULONE(K),1) ) =
+     &      XM( IEL , CORNSY(NULONE(K),1) ) + XN(K)
+            XM( IEL , CORNSY(NULONE(K),2) ) =
+     &      XM( IEL , CORNSY(NULONE(K),2) ) + XN(K)
+          ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S'.AND.TYPEXN(1:1).EQ.'S') THEN
 !
-!          CASE WHERE BOTH MATRICES ARE SYMMETRICAL
+!         CASE WHERE BOTH MATRICES ARE SYMMETRICAL
 !
-           DO K = 1 , NELEB
-             IEL = NELBOR(K)
-             XM( IEL , CORSYM(NULONE(K)) ) =
-     &       XM( IEL , CORSYM(NULONE(K)) ) + XN(K)
-           ENDDO
+          DO K = 1 , NELEB
+            IEL = NELBOR(K)
+            XM( IEL , CORSYM(NULONE(K)) ) =
+     &      XM( IEL , CORSYM(NULONE(K)) ) + XN(K)
+          ENDDO
 !
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,140) OP
-        IF (LNG.EQ.2) WRITE(LU,141) OP
-140     FORMAT(1X,'OM1201 (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,141) OP
 141     FORMAT(1X,'OM1201 (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

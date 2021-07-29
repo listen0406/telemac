@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE READ_PARTEL_INFO
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE READ_PARTEL_INFO
+!                   ***************************
 !
-     &(NAMEPAR,NPTFR,NUMLIQ,BOUNDARY_COLOUR,MESH)
+     &(CODE,NPTFR,NUMLIQ,BOUNDARY_COLOUR,MESH)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -15,8 +15,12 @@
 !+        V7P0
 !+   First version.
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated PAR file
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| NAMEPAR        |-->| NAME OF THE PARTEL INFO FILE
+!| CODE           |-->| 3 LETTER NAME OF THE CODE
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |<->| NUMBER OF LIQUID BOUNDARY
 !| BOUNDARY_COLOUR|<->| COLOUR OF BOUNDARY POINTS
@@ -31,8 +35,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=144), INTENT(IN)    :: NAMEPAR
-      INTEGER,            INTENT(IN) :: NPTFR
+      CHARACTER(LEN=3),   INTENT(IN)    :: CODE
+      INTEGER,            INTENT(IN)    :: NPTFR
       INTEGER,            INTENT(INOUT) :: NUMLIQ(NPTFR)
       INTEGER,            INTENT(INOUT) :: BOUNDARY_COLOUR(NPTFR)
       TYPE(BIEF_MESH),    INTENT(INOUT) :: MESH
@@ -41,8 +45,12 @@
 !
       INTEGER PTIR,I,K,IF1,IF2,IF3,IF4,IF5,IF6,IF7
       INTEGER NPTFR_BND
-      INTEGER NPAR
-      LOGICAL IS_USED
+      INTEGER NPAR, NPAR_IDX
+      INTEGER OFFSET_BEGIN
+      CHARACTER(LEN=PATH_LEN) NAMEPAR
+      CHARACTER(LEN=PATH_LEN) NAMEPAR_IDX
+      CHARACTER(LEN=11) EXTENS
+      EXTERNAL EXTENS
 !
 !-----------------------------------------------------------------------
 !
@@ -50,20 +58,31 @@
 !
 !-----------------------------------------------------------------------
 !
+      IF(PARTEL_CONCAT)THEN
+        NAMEPAR = CODE//'PAR'//'-CONCAT'
+        NAMEPAR_IDX = CODE//'PAR'//'-INDEX'
+      ELSE
+        NAMEPAR = CODE//'PAR'//EXTENS(NCSIZE-1,IPID)
+      ENDIF
 !     Look for an available unit
       CALL GET_FREE_ID(NPAR)
       OPEN(NPAR,FILE=NAMEPAR,STATUS='OLD',FORM='FORMATTED')
       REWIND(NPAR)
+      IF(PARTEL_CONCAT)THEN
+        CALL GET_FREE_ID(NPAR_IDX)
+        OPEN(NPAR_IDX,FILE=NAMEPAR_IDX,ACTION='READ')
+        !GET OUT OFFSET FROM THE INDEX FILE
+        READ(NPAR_IDX,*)(OFFSET_BEGIN,K=0,IPID)
+        CLOSE(NPAR_IDX)
+        !MOVE TO THE BEGINING OF OUR PART
+        DO K=1,OFFSET_BEGIN-1
+          READ(NPAR,*)
+        ENDDO
+      ENDIF
 !
       READ(NPAR,*) NPTFR_BND
-!     removed by jmh on 25/10/2016 (trailing debugging message...)
-!     WRITE(LU,*) NPTFR_BND,NPTFR
       IF(NPTFR.NE.NPTFR_BND) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) NPTFR_BND,NPTFR
-        IF(LNG.EQ.2) WRITE(LU,24) NPTFR_BND,NPTFR
-23      FORMAT(1X,'READ_PARTEL_INFO : ERREUR DANS LE FICHIER PARALLEL',
-     &       /,1X,'         ',1I5,' LIGNES',
-     &       /,1X,'         AU LIEU DE ',I5)
+        WRITE(LU,24) NPTFR_BND,NPTFR
 24      FORMAT(1X,'READ_PARTEL_INFO: ERROR IN THE PARALLEL FILE,',
      &       /,9X,1I5,' LINES INSTEAD OF ',I5,' REQUESTED')
         CALL PLANTE(1)
@@ -76,12 +95,7 @@
 !
       READ(NPAR,*) PTIR
       IF(NPTIR.NE.PTIR) THEN
-        IF(LNG.EQ.1) WRITE(LU,151) NPTIR,PTIR
-        IF(LNG.EQ.2) WRITE(LU,152) NPTIR,PTIR
-151     FORMAT(1X,'READ_PARTEL_INFO : INCOHERENCE ENTRE GEOMETRIE ',/,
-     &         1X,'         ET CONDITIONS AUX LIMITES'   ,/,1X,I6,
-     &  ' POINTS INTERFACE DANS LA GEOMETRIE',/,1X,I6,
-     &  ' POINTS INTERFACE DANS LE FICHIER CONPAR')
+        WRITE(LU,152) NPTIR,PTIR
 152     FORMAT(1X,'READ_PARTEL_INFO : DIFFERENCE BETWEEN GEOMETRY ',/,
      &         1X,'         AND BOUNDARY CONDITIONS'   ,/,1X,I6,
      &  ' INTERFACE POINTS IN GEOMETRY',/,1X,I6,

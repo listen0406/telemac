@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE AD_GET_SISYPHE
-!                    *************************
+!                   *************************
+                    SUBROUTINE AD_GET_SISYPHE
+!                   *************************
 !
      &(IVAR,ADOBJ)
 !
@@ -34,8 +34,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      SELECT CASE (IVAR)
-!##> SEB @ HRW: JUST TESTING IO OF DIFFERENTIATED VARIABLES
+!      SELECT CASE (IVAR)
+!        JUST TESTING IO OF DIFFERENTIATED VARIABLES
 !
 !   THIS IS JUST AN EXAMPLE, TO HELP USERS LINKING ADVAR WITH THEIR
 !     OWN DIRIVATIVES. HERE, ADVAR(1), (2) and (3) ARE THE
@@ -68,22 +68,13 @@
 !      CASE(5)
 !        ADOBJ%R = H%R
 #endif
-!##< SEB @ HRW
-      CASE DEFAULT
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'ATTENTION : IDENTIFIANT DERIVEE INCONNU ',IVAR
-          WRITE(LU,*) '  LA ROUTINE AD_GET_SISYPHE OU LE NOMBRE DE'
-          WRITE(LU,*) '  VARIABLES DERIVEES SONT A METTRE A JOUR'
-          WRITE(LU,*) '  -- OU BIEN LA CONFIGURATION NE S''APPLIQUE PAS'
-          WRITE(LU,*) '  A LA DIFFERENTIATION ALGORITHMIQUE.'
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'WARNING: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
-          WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_SISYPHE'
-          WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
-          WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
-          WRITE(LU,*) '  CONFIGURED.'
-        ENDIF
-      END SELECT
+!      CASE DEFAULT
+!        WRITE(LU,*) 'WARNING: UNKNOWN DIFFERENTIATED VARIABLE ',IVAR
+!        WRITE(LU,*) '  UPDATE EITHER SUBROUTINE AD_GET_SISYPHE'
+!        WRITE(LU,*) '  OR THE NUMBER OF DIFERENTIATED  VARIABLES'
+!        WRITE(LU,*) '  -- OR ALGORITHMIC DIFFERENTIATION MIGHT NOT BE'
+!        WRITE(LU,*) '  CONFIGURED.'
+!      END SELECT
 !
 !-----------------------------------------------------------------------
 !

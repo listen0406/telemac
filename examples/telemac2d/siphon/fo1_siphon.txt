@@ -1,4 +1,4 @@
-Relaxation,  Nombre de siphons                                                  
-    0.2               1                                                         
-I1   I2  d1  d2  Ce1  Ce2  Cs1  Cs2   S12   L12   z1    z2    a1   a2            
-199  640  90. 0.  0.5  0.5   1.   1.    5.   0.2   0.3   0.1   0.   90.           
+Relaxation, Number of culverts
+0.2 1
+I1 I2 CE1 CE2 CS1 CS2 LRG HAUT1 CLP LBUS Z1 Z2 CV C56 CV5 C5 CT HAUT2 FRIC LENGTH CIRC D1 D2 A1 A2 AA
+198 661 0.5 0.5 1.0 1.0 2.523 2.523 0 0.2 0.3 0.1 0.0 0.0 0.0 0.0 0.0 2.523 0.0 0.0 1 90. 0. 0. 90. 0

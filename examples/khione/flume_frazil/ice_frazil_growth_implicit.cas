@@ -1,0 +1,33 @@
+/----------------------------------------------------------------------
+/
+/ Steering file for: KHIONE
+/
+/----------------------------------------------------------------------
+/  FILES
+/----------------------------------------------------------------------
+/
+ GEOMETRY FILE                = 'geo_longflume.slf'
+ BOUNDARY CONDITIONS FILE     = 'geo_longflume.cli'
+/
+/----------------------------------------------------------------------
+/  HEAT EXCHANGES
+/----------------------------------------------------------------------
+/
+ ATMOSPHERE-WATER EXCHANGE MODEL = 0
+ SOLAR CONSTANT = 0.
+ WATER-AIR HEAT EXCHANGE CONSTANT = 0.
+ WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.0
+/
+/----------------------------------------------------------------------
+/  THERMAL GROWTH
+/----------------------------------------------------------------------
+/
+ NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
+ NUSSELT NUMBER = 4.
+ FRAZIL CRYSTALS RADIUS = 1.E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
+/
+ SCHEME OPTION FOR THERMAL GROWTH = 2
+/
+/----------------------------------------------------------------------
+/

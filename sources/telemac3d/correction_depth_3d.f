@@ -1,8 +1,8 @@
-!                    ******************************
-                     SUBROUTINE CORRECTION_DEPTH_3D
-!                    ******************************
+!                   ******************************
+                    SUBROUTINE CORRECTION_DEPTH_3D
+!                   ******************************
 !
-     &(W2D,W3D,GLOSEG,DIMGLO)
+     &(GLOSEG,DIMGLO)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -48,8 +48,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
-!| W2D            |<->| WORK ARRAY IN 2D
-!| W3D            |<->| WORK ARRAY IN 3D
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -66,7 +64,6 @@
 !
       INTEGER, INTENT(IN)             :: DIMGLO
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
-      DOUBLE PRECISION, INTENT(INOUT) :: W2D(NELEM2,3),W3D(NELEM3,6)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -77,16 +74,9 @@
 !-----------------------------------------------------------------------
 !
       IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CORRECTION_DEPTH_3D :'
-          WRITE(LU,*) 'TRAITEMENT DES HAUTEURS NEGATIVES'
-          WRITE(LU,*) 'DOIT ETRE ENTRE 0 ET 3'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CORRECTION_DEPTH_3D:'
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
-        ENDIF
+        WRITE(LU,*) 'CORRECTION_DEPTH_3D:'
+        WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -113,12 +103,13 @@
 !
           MESH3D%Z%R=>SAVEZ
 !
-!         CALCULATES 3D FLODEL (NOTE JMH: THIS WILL BE REDONE IN FLUX3D
+!         TODO: CALCULATES 3D FLODEL (NOTE JMH: THIS WILL BE REDONE IN FLUX3D
 !                                         OPTIMISATION MAYBE POSSIBLE  )
           IOPT=2
           CALL FLUX_EF_VF_3D(FLODEL%R,MESH2D%W%R,MESH3D%W%R,
-     &                       MESH2D%NSEG,MESH3D%NSEG,MESH2D%NELEM,
-     &                       MESH3D%NELEM,MESH2D,.TRUE.,IOPT,1,
+     &                       MESH2D%NSEG,MESH2D%NELEM,
+     &                       MESH2D%NELMAX,
+     &                       MESH2D,.TRUE.,IOPT,1,
      &                       IELM3,NPLAN,MESH3D%IKLE%I,MESH3D%NELMAX,
      &                       MESH3D%KNOLG%I)
 !
@@ -141,9 +132,9 @@
 !           NOTHING TO DO, THIS WAS DONE IN FLUX_EF_VF_3D
 !
           ELSE
-           WRITE(LU,*) 'CORRECTION_DEPTH_3D: UNKNOWN ELEMENT:',IELM3
-           CALL PLANTE(1)
-           STOP
+            WRITE(LU,*) 'CORRECTION_DEPTH_3D: UNKNOWN ELEMENT:',IELM3
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
           OPTPOS=2
@@ -177,7 +168,7 @@
 !
 !           UPDATING SMH AND PLUIE IN CASE EVAPORATION HAS BEEN LIMITED
 !
-            CALL OS('X=YZ    ',X=PLUIE,Y=T2_06,Z=VOLU2D)         
+            CALL OS('X=YZ    ',X=PLUIE,Y=T2_06,Z=VOLU2D)
             IF(NCSIZE.GT.1) THEN
               CALL OS('X=Y     ',X=PARAPLUIE,Y=PLUIE)
               CALL PARCOM(PARAPLUIE,2,MESH2D)

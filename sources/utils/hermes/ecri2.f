@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE ECRI2
-!                    ****************
+!                   ****************
+                    SUBROUTINE ECRI2
+!                   ****************
 !
      &(X , I , C , NVAL , TYPE , CANAL , STD , ISTAT)
 !
@@ -37,8 +37,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NVAL,CANAL
-      DOUBLE PRECISION, INTENT(IN) :: X(NVAL)
-      INTEGER, INTENT(IN) :: I(NVAL)
+      DOUBLE PRECISION, INTENT(IN) :: X(*)
+      INTEGER, INTENT(IN) :: I(*)
       CHARACTER(LEN=*), INTENT(IN) :: TYPE,STD,C
       INTEGER, INTENT(OUT) :: ISTAT
 !
@@ -65,28 +65,16 @@
         ELSEIF (TYPE(1:2).EQ.'CH') THEN
           WRITE(CANAL) C(1:NVAL)
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,20) TYPE
-20          FORMAT(1X,'ECRI2 : TYPE INCONNU :',A2)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,21) TYPE
-21          FORMAT(1X,'ECRI2 : UNKNOWN TYPE:',A2)
-          ENDIF
+          WRITE(LU,21) TYPE
+21        FORMAT(1X,'ECRI2 : UNKNOWN TYPE:',A2)
           CALL PLANTE(1)
           STOP
         ENDIF
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,10) STD
-10        FORMAT(1X,'ECRI2 : STANDARD D''ECRITURE INCONNU :',A8)
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,11) STD
-11        FORMAT(1X,'ECRI2 : UNKNOWN STANDARD:',A8)
-        ENDIF
+        WRITE(LU,11) STD
+11      FORMAT(1X,'ECRI2 : UNKNOWN STANDARD:',A8)
         STOP
 !
       ENDIF

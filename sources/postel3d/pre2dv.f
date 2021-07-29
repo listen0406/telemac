@@ -3,7 +3,7 @@
 !                       *****************
 !
      &(X,Y,SHP,NSEG,IMSEG,X2DV,Y2DV,IKLES,ELEM,
-     & NPOIN2,NELEM2,IM,JM,NC2DV)
+     & NPOIN2,NELEM2,IM,NC2DV)
 !
 !***********************************************************************
 ! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
@@ -28,7 +28,6 @@
 ! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
 ! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
 ! !   IM (LU)      ! -->! NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE !
-! !   JM (=NPLAN)  ! -->! NOMBRE DE PTS DE COUPE SUIVANT LA VERTICALE  !
 ! !   NC2DV        ! -->! NOMBRE DE COUPES VERTICALES                  !
 ! !________________!____!______________________________________________!
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
@@ -44,7 +43,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER, INTENT(IN) :: NPOIN2,NELEM2,IM,JM,NC2DV
+      INTEGER, INTENT(IN) :: NPOIN2,NELEM2,IM,NC2DV
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN2),Y(NPOIN2)
       DOUBLE PRECISION , INTENT(INOUT) :: SHP(IM,3,NC2DV)
       DOUBLE PRECISION, INTENT(IN) :: X2DV(50,NC2DV),Y2DV(50,NC2DV)
@@ -131,16 +130,13 @@
         ENDDO !N
 !
         IF (FLAG) THEN
-          IF (LNG.EQ.1) WRITE(LU,101) IC
-          IF (LNG.EQ.2) WRITE(LU,102) IC
+          WRITE(LU,102) IC
         ENDIF
 !
       ENDDO !IC
 !
 !-----------------------------------------------------------------------
 !
-101   FORMAT('ATTENTION, VOTRE COUPE VERTICALE NUMERO',I2,/,
-     &       'N''A PAS D''INTERSECTION AVEC LE DOMAINE DE CALCUL')
 102   FORMAT('ATTENTION, YOUR VERTICAL CROSS SECTION NUMBER',I2,/,
      &       'HAS NO INTERSECTION WITH THE COMPUTATIONAL DOMAIN')
 !

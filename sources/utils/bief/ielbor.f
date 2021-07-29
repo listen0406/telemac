@@ -1,6 +1,6 @@
-!                    ***********************
-                     INTEGER FUNCTION IELBOR
-!                    ***********************
+!                   ***********************
+                    INTEGER FUNCTION IELBOR
+!                   ***********************
 !
      &( IELM , I )
 !
@@ -70,9 +70,7 @@
       ELSEIF(IELM.EQ.41.AND.I.EQ.2) THEN
         IELBOR = 71
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,100) IELM
-        IF(LNG.EQ.2) WRITE(LU,101) IELM
-100     FORMAT(1X,'IELBOR (BIEF) : ',1I6,' ELEMENT NON PREVU')
+        WRITE(LU,101) IELM
 101     FORMAT(1X,'IELBOR (BIEF) : ',1I6,' ELEMENT NOT IMPLEMENTED')
         CALL PLANTE(1)
         STOP

@@ -1,8 +1,8 @@
-!                    ********************
-                     SUBROUTINE PREVEREBE
-!                    ********************
+!                   ********************
+                    SUBROUTINE PREVEREBE
+!                   ********************
 !
-     &(XAUX,AD,AX,TYPDIA,TYPEXT,IKLE,NPOIN,NELEM,NELMAX,MESH,TYPEMESH)
+     &(XAUX,AX,TYPDIA,TYPEXT,IKLE,NPOIN,NELEM,NELMAX,MESH,TYPEMESH)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   21/08/2010
@@ -31,7 +31,6 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AD             |-->| MATRIX DIAGONAL
 !| AX             |-->| MATRIX OFF-DIAGONAL TERMS
 !| IKLE           |-->| CONNECTIVITY TABLE.
 !| MESH           |-->| MESH STRUCTURE
@@ -61,7 +60,7 @@
       INTEGER, INTENT(IN) :: NELEM,NELMAX,NPOIN,TYPEMESH
       INTEGER, INTENT(IN) :: IKLE(NELMAX,6)
 !
-      DOUBLE PRECISION, INTENT(IN) :: AD(NPOIN),AX(NELMAX,*)
+      DOUBLE PRECISION, INTENT(IN) :: AX(NELMAX,*)
       DOUBLE PRECISION, INTENT(INOUT) :: XAUX(NPOIN,*)
 !
       CHARACTER(LEN=1), INTENT(IN) :: TYPDIA,TYPEXT
@@ -86,21 +85,20 @@
 !
 !     OFF-DIAGONAL
 !
-      CALL OV('X=C     ',XAUX(1,1),AD,AD,0.D0,NPOIN)
-      CALL OV('X=C     ',XAUX(1,3),AD,AD,0.D0,NPOIN)
+      CALL OV('X=C     ', X=XAUX(1,1), C=0.D0, DIM1=NPOIN)
+      CALL OV('X=C     ', XAUX(1,3), C=0.D0, DIM1=NPOIN)
 !
 !     DIAGONAL
 !
       IF(TYPDIA(1:1).EQ.'0') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=0.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'I') THEN
-        CALL OV('X=C     ',XAUX(1,2),AD,AD,1.D0,NPOIN)
+        CALL OV('X=C     ', X=XAUX(1,2), C=1.D0, DIM1=NPOIN)
       ELSEIF(TYPDIA(1:1).EQ.'Q') THEN
-        CALL OV('X=Y     ',XAUX(1,2),AD,AD,0.D0,NPOIN)
+        CALL OV('X=Y     ', X=XAUX(1,2), C=0.D0, DIM1=NPOIN)
       ELSE
         WRITE(LU,*) TYPDIA
-        IF(LNG.EQ.1) WRITE(LU,*) 'DIAGONALE INCONNUE DANS PREVEREBE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF DIAGONAL IN PREVEREBE'
+        WRITE(LU,*) 'UNKNOWN TYPE OF DIAGONAL IN PREVEREBE'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -174,20 +172,16 @@
 !       NOTHING TO DO (BUT WHAT'S THE USE OF AN ITERATIVE SOLVER ?)
       ELSE
         WRITE(LU,*) TYPEXT
-        IF(LNG.EQ.1) WRITE(LU,*) 'TYPE DE TERMES EXTRA-DIAGONAUX'
-        IF(LNG.EQ.1) WRITE(LU,*) 'INCONNUS DANS PREVEREBE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF OFF-DIAGONAL TERMS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'IN PREVEREBE'
+        WRITE(LU,*) 'UNKNOWN TYPE OF OFF-DIAGONAL TERMS'
+        WRITE(LU,*) 'IN PREVEREBE'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       ELSE
         WRITE(LU,*) TYPEMESH
-        IF(LNG.EQ.1) WRITE(LU,*) 'TYPE DE MAILLAGE'
-        IF(LNG.EQ.1) WRITE(LU,*) 'INCONNU DANS PREVEREBE : ',TYPEMESH
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN TYPE OF MESH'
-        IF(LNG.EQ.2) WRITE(LU,*) 'IN PREVEREBE: ',TYPEMESH
+        WRITE(LU,*) 'UNKNOWN TYPE OF MESH'
+        WRITE(LU,*) 'IN PREVEREBE: ',TYPEMESH
         CALL PLANTE(1)
         STOP
       ENDIF

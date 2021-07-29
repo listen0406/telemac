@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE MT09OO
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT09OO
+!                   *****************
 !
-     &(A11,A12,A21,A22,XMUL,SF,F,SG,G,SU,SV,U,V,
+     &(A11,A12,A21,A22,XMUL,SF,F,G,SU,U,V,
      & IKLE1,IKLE2,NBOR,NELEM,NELMAX)
 !
 !***********************************************************************
@@ -69,7 +69,7 @@
       DOUBLE PRECISION, INTENT(IN) :: F(*),G(*)
 !
 !     STRUCTURE OF F
-      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SG,SU,SV
+      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SU
 !
       DOUBLE PRECISION, INTENT(INOUT) :: A11(NELMAX)
       DOUBLE PRECISION, INTENT(INOUT) :: A12(NELMAX)
@@ -137,11 +137,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-100     FORMAT(1X,'MT0900 (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F NON PREVUE : ',1I6,
-     &         1X,'NOM REEL : ',A6)
+        WRITE(LU,101) IELMF,SF%NAME
 101     FORMAT(1X,'MT0900 (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F NOT AVAILABLE:',1I6,
      &         1X,'REAL NAME: ',A6)

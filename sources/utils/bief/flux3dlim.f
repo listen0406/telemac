@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE FLUX3DLIM
-!                    ********************
+!                   ********************
+                    SUBROUTINE FLUX3DLIM
+!                   ********************
 !
      &(FLOW,FLULIM,NPLAN,NSEG2D,NPOIN2,OPT)
 !
@@ -108,12 +108,7 @@
 !
       ELSEIF(OPT.NE.1) THEN
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FLUX3DLIM : OPT NON PREVU : ',OPT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'FLUX3DLIM : UNEXPECTED OPT:',OPT
-        ENDIF
+        WRITE(LU,*) 'FLUX3DLIM : UNEXPECTED OPT:',OPT
         CALL PLANTE(1)
         STOP
 !

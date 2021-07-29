@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREBD4
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREBD4
+!                   *****************
 !
      &(X1,X2,A11,A12,A21,A22,B1,B2,D11,D12,D21,D22,
      & MESH,PREXSM,DIADON)
@@ -77,7 +77,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,NPOIN1,NPOIN2
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -85,10 +84,7 @@
       NPOIN2 = X2%DIM1
 !
       IF(NPOIN2.NE.NPOIN1) THEN
-        IF(LNG.EQ.1) WRITE(LU,100)
-        IF(LNG.EQ.2) WRITE(LU,200)
-100     FORMAT(1X,'PREBD4 (BIEF) : MATRICES RECTANGULAIRES',/,1X,
-     &  'PRECONDITIONNEMENT BLOC-DIAGONAL IMPOSSIBLE DANS CE CAS')
+        WRITE(LU,200)
 200     FORMAT(1X,'PREBD4 (BIEF) : RECTANGULAR MATRICES',/,1X,
      &  'BLOCK-DIAGONAL PRECONDITIONING IMPOSSIBLE IN THIS CASE')
         CALL PLANTE(1)
@@ -101,17 +97,10 @@
 !
       IF(.NOT.DIADON) THEN
 !
-        CALL OS( 'X=Y     ' , D11 , A11%D , D11 , C )
-        CALL OS( 'X=Y     ' , D12 , A12%D , D12 , C )
-        CALL OS( 'X=Y     ' , D21 , A21%D , D21 , C )
-        CALL OS( 'X=Y     ' , D22 , A22%D , D22 , C )
-!
-!  TEST TO REDUCE TO DIAGONAL PRECONDITIONING
-!
-!       CALL OS( 'X=C     ' , D12 , A12%D , Z , 0.D0 )
-!       CALL OS( 'X=C     ' , D21 , A21%D , Z , 0.D0 )
-!
-!  END OF TEST TO REDUCE TO DIAGONAL PRECONDITIONING
+        CALL OS('X=Y     ', X=D11, Y=A11%D)
+        CALL OS('X=Y     ', X=D12, Y=A12%D)
+        CALL OS('X=Y     ', X=D21, Y=A21%D)
+        CALL OS('X=Y     ', X=D22, Y=A22%D)
 !
       ENDIF
 !
@@ -120,7 +109,7 @@
 !  L D U FACTORISATION OF THE DIAGONAL BLOCK:
 !
 !     ONLY D11 INVERTED IS NOW USED
-      CALL OS( 'X=1/Y   ' , D11 , D11 , D11 , C)
+      CALL OS('X=1/Y   ', X=D11, Y=D11)
 !
       DO I = 1,NPOIN1
 !
@@ -136,7 +125,7 @@
 !
       IF(PREXSM) THEN
 !
-        CALL OS( 'X=X+YZ  ' , X1 , X2 , D12 , C )
+        CALL OS('X=X+YZ  ', X=X1, Y=X2, Z=D12)
 !
       ENDIF
 !
@@ -145,27 +134,27 @@
 !  (THEY ARE ONLY USED IN THIS FORM FROM NOW ON)
 !
 !     INVERSION OF D11 ALREADY PERFORMED
-      CALL OS( 'X=1/Y   ' , D22 , D22 , D22 , C )
-      CALL OS( 'X=SQR(Y)' , D11 , D11 , D11 , C )
-      CALL OS( 'X=SQR(Y)' , D22 , D22 , D22 , C )
+      CALL OS('X=1/Y   ', X=D22, Y=D22)
+      CALL OS('X=SQR(Y)', X=D11, Y=D11)
+      CALL OS('X=SQR(Y)', X=D22, Y=D22)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE LEFT BY L INVERTED
 !=======================================================================
 !
 ! A21 :
-      CALL OM( 'M=M-DN  ' , A21 , A11 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A21, N=A11, D=D21, MESH=MESH)
 ! A22 :
-      CALL OM( 'M=M-DN  ' , A22 , A12 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A22, N=A12, D=D21, MESH=MESH)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE RIGHT BY U INVERTED
 !=======================================================================
 !
 ! A12 :
-      CALL OM( 'M=M-ND  ' , A12 , A11 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A12, N=A11, D=D12, MESH=MESH)
 ! A22 :
-      CALL OM( 'M=M-ND  ' , A22 , A21 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A22, N=A21, D=D12, MESH=MESH)
 !
 !-----------------------------------------------------------------------
 !

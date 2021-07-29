@@ -1,6 +1,6 @@
-!                    **************************
-                     SUBROUTINE BIEF_OPEN_FILES
-!                    **************************
+!                   **************************
+                    SUBROUTINE BIEF_OPEN_FILES
+!                   **************************
 !
      &(CODE,FILES,NFILES,PATH,NCAR,ICODE,FULLNAME)
 !
@@ -47,6 +47,10 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILES          |-->| STRUCTURES OF CODE FILES
@@ -68,13 +72,14 @@
       INTEGER           , INTENT(IN)    :: NFILES
       CHARACTER(LEN=24) , INTENT(IN)    :: CODE
       TYPE(BIEF_FILE)   , INTENT(INOUT) :: FILES(NFILES)
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       INTEGER           , INTENT(IN)    :: NCAR,ICODE
       LOGICAL           , INTENT(IN)    :: FULLNAME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I, II, ICLI, IERR
+      LOGICAL :: IS_CONCATENATE, RDONLY_PARAL
 !
       CHARACTER(LEN=11) :: FORME,EXTENS
       CHARACTER(LEN=300) :: FILE_NAME
@@ -85,16 +90,19 @@
 !
 !     MESSAGE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'OUVERTURE DES FICHIERS POUR ',CODE
-      IF(LNG.EQ.2) WRITE(LU,*) 'OPENING FILES FOR ',CODE
+      WRITE(LU,*) 'OPENING FILES FOR ',CODE
 !
 !
 !     DECODES THE SUBMIT STRING FOR THE FILES IN THE STEERING FILE
 !
       DO I=1,NFILES
 !
+        IS_CONCATENATE=.FALSE.
+        RDONLY_PARAL=.FALSE.
         IF(FILES(I)%NAME(1:1).NE.' ') THEN
 !
+          WRITE(LU,*) 'OPENING: ', TRIM(FILES(I)%TELNAME), '-',
+     &                TRIM(FILES(I)%NAME)
 !         GET LOGICAL UNIT
           CALL GET_FREE_ID(FILES(I)%LU)
 !
@@ -120,6 +128,14 @@
             ! Get the boundary confitions file
             ICLI = 0
             IF(FILES(I)%ACTION.EQ.'READ     ') THEN
+              !CONCATENATE FILES EXISTS ONLY IN READONLY MODE
+              IF(PARTEL_CONCAT)IS_CONCATENATE = .TRUE.
+              !IF IT'S A PARAL FILE IN READ ONLY MODE, THEN THERE IS
+              !ONLY A SINGLE FILE OPENED BY ALL THE PROCESSES
+              IF(FILES(I)%TYPE(1:5).EQ.'PARAL')THEN
+                RDONLY_PARAL = .TRUE.
+                IS_CONCATENATE = .FALSE.
+              ENDIF
               DO II=1,NFILES
                 IF(FILES(II)%NAME(1:1).NE.' ') THEN
                   IF(FILES(II)%TYPE(1:6).EQ.'CONLIM') THEN
@@ -129,49 +145,40 @@
                 ENDIF
               ENDDO
               IF(ICLI.EQ.0) THEN
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'PAS DE FICHIER DE CONDITIONS LIMITES'
-                ENDIF
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'NO BOUNDARY CONDITIONS FILE'
-                ENDIF
+                WRITE(LU,*) 'NO BOUNDARY CONDITIONS FILE'
               ENDIF
             ENDIF
+!
             ! Rename file_name and cli_name
             IF(FULLNAME) THEN
-              IF((NCSIZE.LE.1).OR.(FILES(I)%TYPE(1:4).EQ.'SCAL')) THEN
-                FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%NAME)
-                IF(ICLI.NE.0) THEN
-                  CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%NAME)
-                ENDIF
-              ELSE
-                FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%NAME)
-     &                      //EXTENS(NCSIZE-1,IPID)
-                IF(ICLI.NE.0) THEN
-                  CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%NAME)
-     &                        //EXTENS(NCSIZE-1,IPID)
-                ENDIF
+              FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%NAME)
+              IF(ICLI.NE.0) THEN
+                CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%NAME)
               ENDIF
             ELSE
-              IF((NCSIZE.LE.1).OR.(FILES(I)%TYPE(1:4).EQ.'SCAL')) THEN
-                FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
-                IF(ICLI.NE.0) THEN
-                  CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%TELNAME)
-                ENDIF
-              ELSE
-                FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
-     &                      //EXTENS(NCSIZE-1,IPID)
-                IF(ICLI.NE.0) THEN
-                  CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%TELNAME)
-     &                        //EXTENS(NCSIZE-1,IPID)
-                ENDIF
+              FILE_NAME = PATH(1:NCAR)//TRIM(FILES(I)%TELNAME)
+              IF(ICLI.NE.0) THEN
+                CLI_NAME = PATH(1:NCAR)//TRIM(FILES(ICLI)%TELNAME)
+              ENDIF
+            ENDIF
+
+            IF((NCSIZE>1).AND.(FILES(I)%TYPE(1:4)/='SCAL')) THEN
+              IF(IS_CONCATENATE)THEN
+                FILE_NAME=TRIM(FILE_NAME)//'-CONCAT'
+                CLI_NAME=TRIM(CLI_NAME)//'-CONCAT'
+              ELSE IF(.NOT. RDONLY_PARAL)THEN
+                FILE_NAME=TRIM(FILE_NAME)//EXTENS(NCSIZE-1,IPID)
+                CLI_NAME=TRIM(CLI_NAME)//EXTENS(NCSIZE-1,IPID)
+              ELSE IF(RDONLY_PARAL)THEN
+                FILE_NAME=TRIM(FILE_NAME)
+                CLI_NAME=TRIM(CLI_NAME)
               ENDIF
             ENDIF
 
             IF(FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
               ! If the file is a scalar type on the processor zero is opning it
               ! And it a read or readwrite file
-              IF(IPID.EQ.0.OR.FILES(I)%ACTION(5:9).NE.'WRITE') THEN
+              IF(IPID.EQ.0.OR.FILES(I)%ACTION(1:4).EQ.'READ') THEN
                 CALL OPEN_MESH(FILES(I)%FMT, TRIM(FILE_NAME),
      &                         FILES(I)%LU, FILES(I)%ACTION, IERR)
                 CALL CHECK_CALL(IERR,'BIEF_OPEN_FILES:OPEN_MESH')
@@ -182,32 +189,32 @@
                 ENDIF
               ENDIF
             ELSE
-              CALL OPEN_MESH(FILES(I)%FMT, TRIM(FILE_NAME), FILES(I)%LU,
-     &                       FILES(I)%ACTION, IERR)
+              IF(IS_CONCATENATE)THEN
+                CALL OPEN_MESH(FILES(I)%FMT,TRIM(FILE_NAME),FILES(I)%LU,
+     &                         FILES(I)%ACTION, IERR, IPID+1)
+              ELSE
+                CALL OPEN_MESH(FILES(I)%FMT,TRIM(FILE_NAME),FILES(I)%LU,
+     &                         FILES(I)%ACTION, IERR)
+              ENDIF
               CALL CHECK_CALL(IERR,'BIEF_OPEN_FILES:OPEN_MESH')
               IF(ICLI.NE.0) THEN
-                CALL OPEN_BND(FILES(I)%FMT, TRIM(CLI_NAME),
-     &                        FILES(I)%LU, FILES(ICLI)%ACTION, IERR)
+                IF(IS_CONCATENATE)THEN
+                  CALL OPEN_BND(FILES(I)%FMT, TRIM(CLI_NAME),
+     &                          FILES(I)%LU, FILES(ICLI)%ACTION, IERR,
+     &                          IPID+1)
+                ELSE
+                  CALL OPEN_BND(FILES(I)%FMT, TRIM(CLI_NAME),
+     &                          FILES(I)%LU, FILES(ICLI)%ACTION, IERR)
+                ENDIF
                 CALL CHECK_CALL(IERR,'BIEF_OPEN_FILES:OPEN_BND')
               ENDIF
             ENDIF
             IF(IERR.NE.0) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'ERREUR LORS DE L OUVERTURE DE : ',
-     &                      TRIM(FILE_NAME)
-                WRITE(LU,*) 'ET DE : ',
-     &                      TRIM(CLI_NAME)
-                WRITE(LU,*) 'AU FORMAT ',FILES(I)%FMT
-                WRITE(LU,*) 'EN MODE ',FILES(I)%ACTION
-                WRITE(LU,*) 'ERREUR ',IERR
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'ERROR WHILE OPENING: ', TRIM(FILE_NAME)
-                WRITE(LU,*) 'AND: ', TRIM(CLI_NAME)
-                WRITE(LU,*) 'IN ',FILES(I)%FMT,' FORMAT '
-                WRITE(LU,*) 'IN ',FILES(I)%ACTION,' MODE'
-                WRITE(LU,*) 'ERROR ',IERR
-              ENDIF
+              WRITE(LU,*) 'ERROR WHILE OPENING: ', TRIM(FILE_NAME)
+              WRITE(LU,*) 'AND: ', TRIM(CLI_NAME)
+              WRITE(LU,*) 'IN ',FILES(I)%FMT,' FORMAT '
+              WRITE(LU,*) 'IN ',FILES(I)%ACTION,' MODE'
+              WRITE(LU,*) 'ERROR ',IERR
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -229,6 +236,11 @@
      &                 FORM=FORME,ACTION=FILES(I)%ACTION)
                 ENDIF
 !             PARALLEL, OTHER FILE TYPE
+              ELSE IF(FILES(I)%TYPE(1:5).EQ.'PARAL' .AND.
+     &                FILES(I)%ACTION .EQ. 'READ     ')THEN
+                OPEN(FILES(I)%LU,
+     &               FILE=TRIM(FILE_NAME),
+     &               FORM=FORME,ACTION=FILES(I)%ACTION)
               ELSE
                 OPEN(FILES(I)%LU,
      &               FILE=TRIM(FILE_NAME)
@@ -247,6 +259,7 @@
 !
       NAMECODE = CODE
       NNAMECODE(ICODE) = CODE
+!
 !
 !-----------------------------------------------------------------------
 !

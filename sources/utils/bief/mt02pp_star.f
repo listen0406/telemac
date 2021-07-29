@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE MT02PP_STAR
-!                    **********************
+!                   **********************
+                    SUBROUTINE MT02PP_STAR
+!                   **********************
 !
      &(T,XM,XMUL,SF,SG,SH,F,G,H,X,Y,Z,SURFAC,IKLE,NELEM,NELMAX,INCHYD,
      & FORMUL,NPLAN)
@@ -147,11 +147,7 @@
 !
       INTEGER I1,I2,I3,I4,I5,I6,IELEM,II4,II5,II6,NPOU0
 !
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION :: CHOUIA
-!      DATA CHOUIA/1.D-4/
       DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-4
-!##< JR @ RWTH
 !
 !***********************************************************************
 !
@@ -160,25 +156,19 @@
       XS24  =XMUL/24.D0
 !
       IF(SF%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM
-1000    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE DE F NON PREVU : ',I6)
+        WRITE(LU,1001) SF%ELM
 1001    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE OF F NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SG%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) SG%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SG%ELM
-2000    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE DE G NON PREVU : ',I6)
+        WRITE(LU,2001) SG%ELM
 2001    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE OF G NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SH%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,3000) SH%ELM
-        IF (LNG.EQ.2) WRITE(LU,3001) SH%ELM
-3000    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE DE H NON PREVU : ',I6)
+        WRITE(LU,3001) SH%ELM
 3001    FORMAT(1X,'MT02PP_STAR (BIEF) : TYPE OF H NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -194,9 +184,7 @@
 !       VISCOSITE VERTICALE P0 SUR LA VERTICALE (VOIR II4,5,6)
         NPOU0=0
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,4000) SH%DIMDISC
-        IF (LNG.EQ.2) WRITE(LU,4001) SH%DIMDISC
-4000    FORMAT(1X,'MT02PP_STAR (BIEF) : DIMDISC NON PREVU : ',I6)
+        WRITE(LU,4001) SH%DIMDISC
 4001    FORMAT(1X,'MT02PP_STAR (BIEF): DIMDISC NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -205,9 +193,7 @@
       IF(FORMUL(11:13).EQ.'MON') THEN
 !
         IF(XMUL.LT.0.D0) THEN
-          IF (LNG.EQ.1) WRITE(LU,4002) XMUL
-          IF (LNG.EQ.2) WRITE(LU,4003) XMUL
-4002      FORMAT(1X,'MT02PP (BIEF) : XMUL NEGATIF NON PREVU : ',G16.7)
+          WRITE(LU,4003) XMUL
 4003      FORMAT(1X,'MT02PP (BIEF): NEGATIVE XMUL EXCLUDED: ',G16.7)
           CALL PLANTE(1)
           STOP
@@ -932,8 +918,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'MT02PP_STAR (BIEF): FORMULE INCONNUE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'MT02PP_STAR (BIEF): UNKNOWN FORMULA'
+        WRITE(LU,*) 'MT02PP_STAR (BIEF): UNKNOWN FORMULA'
         WRITE(LU,*) FORMUL
         CALL PLANTE(1)
         STOP
@@ -1025,8 +1010,7 @@
       ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'MT02PP_STAR (BIEF): FORMULE INCONNUE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'MT02PP_STAR (BIEF): UNKNOWN FORMULA'
+        WRITE(LU,*) 'MT02PP_STAR (BIEF): UNKNOWN FORMULA'
         WRITE(LU,*) FORMUL
         CALL PLANTE(1)
         STOP

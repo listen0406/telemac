@@ -4,8 +4,7 @@
 /*------------------------------------------------------------------*/
 /* PROBLEM FILE                                                     */
 /*------------------------------------------------------------------*/
-GEOMETRY FILE = './geo_CoastalMesh.med'
-GEOMETRY FILE FORMAT = 'MED     '
+GEOMETRY FILE = './geo_CoastalMesh.slf'
 BOUNDARY CONDITIONS FILE = './geo_CoastalMesh.cli'
 2D RESULTS FILE = './r2d_CoastalResults.slf'
 /*------------------------------------------------------------------*/

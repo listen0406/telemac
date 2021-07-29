@@ -1,10 +1,8 @@
-!                    *****************
-                     SUBROUTINE CONW4D
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONW4D
+!                   *****************
 !
-     &(CX,CY,CT,CF,U,V,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
-     & DUY,DUX,FREQ,COSTET,SINTET,NPOIN2,NPLAN,JF,NF,PROINF,SPHE,
-     & TRA01)
+     &(CX,CY,CT,CF,XK,CG, NPOIN2,NDIRE,JF,NF)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -41,7 +39,7 @@
 !history  J-M HERVOUET (EDF-LNHE)
 !+        27/11/2012
 !+        V6P3
-!+   Optimisation (loops on NPOIN2 and NPLAN swapped to get smaller
+!+   Optimisation (loops on NPOIN2 and NDIRE swapped to get smaller
 !+   strides, work array TRA01 differently used, etc.)
 !
 !history  J-M HERVOUET (EDF-LNHE)
@@ -76,19 +74,20 @@
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| JF             |-->| INDEX OF THE FREQUENCY
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| SINTET         |-->| SINE OF TETA ANGLE
 !| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
 !| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
-!| TRA01          |<->| WORK TABLE
 !| U              |-->| CURRENT SPEED ALONG X
 !| V              |-->| CURRENT SPEED ALONG Y
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,GRADEG,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,USDPI,SR,GRADEG,GRAVIT,
+     &PROINF, SPHE, COSF,TGF,DEPTH,DZHDT,DZY,DZX,FREQ,COSTET,SINTET,
+     &               UC,     VC,    DUX,  DUY,   DVX, DVY, TRA01
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_CONW4D => CONW4D
@@ -97,23 +96,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2,JF
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2,JF
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: CF(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: CX(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: CY(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: CT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: CF(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: CG(NPOIN2,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2),DZHDT(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: V(NPOIN2),U(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DZY(NPOIN2),DZX(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DVY(NPOIN2),DVX(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DUY(NPOIN2),DUX(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: COSTET(NPLAN),SINTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: COSF(NPOIN2),TGF(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2)
-      LOGICAL, INTENT(IN)             :: PROINF,SPHE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -137,7 +126,7 @@
 !
         IF(.NOT.SPHE) THEN
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             TR1=GSQP/FREQ(JF)*COSTET(IP)
             TR2=GSQP/FREQ(JF)*SINTET(IP)
             DO IPOIN=1,NPOIN2
@@ -149,8 +138,8 @@
      &               (COSTET(IP)*DVY(IPOIN)+SINTET(IP)*DUY(IPOIN))
      &              + SINTET(IP)*
      &               (COSTET(IP)*DVX(IPOIN)+SINTET(IP)*DUX(IPOIN))
-              CX(IPOIN,IP,JF)=TR2+U(IPOIN)
-              CY(IPOIN,IP,JF)=TR1+V(IPOIN)
+              CX(IPOIN,IP,JF)=TR2+UC(IPOIN)
+              CY(IPOIN,IP,JF)=TR1+VC(IPOIN)
               CT(IPOIN,IP,JF)=-LSDUDN
               CF(IPOIN,IP,JF)=-CG(IPOIN,JF)*XK(IPOIN,JF)*LSDUDS*USDPI
             ENDDO
@@ -162,7 +151,7 @@
 !
         ELSE
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             TR1=GSQP/FREQ(JF)*COSTET(IP)
             TR2=GSQP/FREQ(JF)*SINTET(IP)
             DO IPOIN=1,NPOIN2
@@ -175,8 +164,8 @@
      &               (COSTET(IP)*DVY(IPOIN)+SINTET(IP)*DUY(IPOIN))
      &              + SINTET(IP)*SRCF*
      &               (COSTET(IP)*DVX(IPOIN)+SINTET(IP)*DUX(IPOIN))
-              CX(IPOIN,IP,JF)=(TR2+U(IPOIN))*GRADEG*SRCF
-              CY(IPOIN,IP,JF)=(TR1+V(IPOIN))*GRADEG*SR
+              CX(IPOIN,IP,JF)=(TR2+UC(IPOIN))*GRADEG*SRCF
+              CY(IPOIN,IP,JF)=(TR1+VC(IPOIN))*GRADEG*SR
               CT(IPOIN,IP,JF)=TR2*TGF(IPOIN)*SR - LSDUDN*GRADEG
               CF(IPOIN,IP,JF)= - LSDUDS*GRADEG*
      &                        CG(IPOIN,JF)*XK(IPOIN,JF)*USDPI
@@ -205,7 +194,7 @@
             ENDIF
           ENDDO
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             DO IPOIN=1,NPOIN2
               DDDN=-SINTET(IP)*DZY(IPOIN)+COSTET(IP)*DZX(IPOIN)
               CY(IPOIN,IP,JF)=CG(IPOIN,JF)*COSTET(IP)
@@ -223,7 +212,7 @@
             ENDIF
           ENDDO
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             DO IPOIN=1,NPOIN2
               LSDUDN= SINTET(IP)*
      &             (-COSTET(IP)*DVY(IPOIN)-SINTET(IP)*DUY(IPOIN))
@@ -233,9 +222,9 @@
      &             (COSTET(IP)*DVY(IPOIN)+SINTET(IP)*DUY(IPOIN))
      &            + SINTET(IP)*
      &             (COSTET(IP)*DVX(IPOIN)+SINTET(IP)*DUX(IPOIN))
-              USGD=V(IPOIN)*DZY(IPOIN)+U(IPOIN)*DZX(IPOIN)          
-              CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF) + U(IPOIN)
-              CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF) + V(IPOIN)
+              USGD=VC(IPOIN)*DZY(IPOIN)+UC(IPOIN)*DZX(IPOIN)
+              CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF) + UC(IPOIN)
+              CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF) + VC(IPOIN)
               CT(IPOIN,IP,JF)=CT(IPOIN,IP,JF) - LSDUDN
               CF(IPOIN,IP,JF)= (TRA01(IPOIN)*(USGD+DZHDT(IPOIN))
      &               - LSDUDS*CG(IPOIN,JF)*XK(IPOIN,JF))*USDPI
@@ -257,15 +246,15 @@
             ENDIF
           ENDDO
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             DO IPOIN=1,NPOIN2
-             SRCF=SR/COSF(IPOIN)
-             TFSR=TGF(IPOIN)*SR
-             DDDN=-SINTET(IP)*DZY(IPOIN)*SR+COSTET(IP)*DZX(IPOIN)*SRCF
-             CY(IPOIN,IP,JF)=(CG(IPOIN,JF)*COSTET(IP))*SR*GRADEG
-             CX(IPOIN,IP,JF)=(CG(IPOIN,JF)*SINTET(IP))*SRCF*GRADEG
-             CT(IPOIN,IP,JF)=CG(IPOIN,JF)*SINTET(IP)*TFSR
-     &                                  -TRA01(IPOIN)*DDDN*GRADEG
+              SRCF=SR/COSF(IPOIN)
+              TFSR=TGF(IPOIN)*SR
+              DDDN=-SINTET(IP)*DZY(IPOIN)*SR+COSTET(IP)*DZX(IPOIN)*SRCF
+              CY(IPOIN,IP,JF)=(CG(IPOIN,JF)*COSTET(IP))*SR*GRADEG
+              CX(IPOIN,IP,JF)=(CG(IPOIN,JF)*SINTET(IP))*SRCF*GRADEG
+              CT(IPOIN,IP,JF)=CG(IPOIN,JF)*SINTET(IP)*TFSR
+     &                                   -TRA01(IPOIN)*DDDN*GRADEG
             ENDDO
           ENDDO
 !
@@ -278,7 +267,7 @@
             ENDIF
           ENDDO
 !
-          DO IP=1,NPLAN
+          DO IP=1,NDIRE
             DO IPOIN=1,NPOIN2
               SRCF=SR/COSF(IPOIN)
               LSDUDN= SINTET(IP)*SR*
@@ -289,10 +278,10 @@
      &             ( COSTET(IP)*DVY(IPOIN)+SINTET(IP)*DUY(IPOIN))
      &            + SINTET(IP)*SRCF*
      &             ( COSTET(IP)*DVX(IPOIN)+SINTET(IP)*DUX(IPOIN))
-              USGD=V(IPOIN)*DZY(IPOIN)*SR
-     &            +U(IPOIN)*DZX(IPOIN)*SRCF
-              CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF)+V(IPOIN)*SR*GRADEG
-              CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF)+U(IPOIN)*SRCF*GRADEG
+              USGD=VC(IPOIN)*DZY(IPOIN)*SR
+     &            +UC(IPOIN)*DZX(IPOIN)*SRCF
+              CY(IPOIN,IP,JF)=CY(IPOIN,IP,JF)+VC(IPOIN)*SR*GRADEG
+              CX(IPOIN,IP,JF)=CX(IPOIN,IP,JF)+UC(IPOIN)*SRCF*GRADEG
               CT(IPOIN,IP,JF)=CT(IPOIN,IP,JF)-LSDUDN*GRADEG
               CF(IPOIN,IP,JF)=
      &         (TRA01(IPOIN)*(USGD*GRADEG+DZHDT(IPOIN))

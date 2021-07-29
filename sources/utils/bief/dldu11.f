@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DLDU11
-!                    *****************
+!                   *****************
+                    SUBROUTINE DLDU11
+!                   *****************
 !
      &(DB,XB,TYPDIA,XA,TYPEXA,IKLE,NELEM,NELMAX,NPOIN,W,COPY,LV)
 !
@@ -73,11 +73,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NELEM,NELMAX,LV,NPOIN
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NELMAX,*)
-!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-!< JR @ RWTH
       DOUBLE PRECISION, INTENT(IN)  :: XA(NELMAX,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: IKLE(NELMAX,*)
@@ -88,16 +85,12 @@
 !
       INTEGER IELEM
 !
-      DOUBLE PRECISION Z(1),C
-!
 !-----------------------------------------------------------------------
 !
 ! REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY (EXCEPT IN PARALLEL MODE)
 !
       IF(TYPDIA(1:1).NE.'I'.AND.NCSIZE.LE.1) THEN
-        IF (LNG.EQ.1) WRITE(LU,100) TYPDIA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,101) TYPDIA(1:1)
-100     FORMAT(1X,'DLDU11 (BIEF) : DIAGONALE DE A NON EGALE A I :',A1)
+        WRITE(LU,101) TYPDIA(1:1)
 101     FORMAT(1X,'DLDU11 (BIEF) : DIAGONAL OF A NOT EQUAL TO I :',A1)
         CALL PLANTE(0)
         STOP
@@ -107,7 +100,7 @@
 !
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*3 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*3)
 !
         DO IELEM = 1 , NELEM
           W(IELEM,2) = 1.D0 - XB(IELEM,1)**2
@@ -119,7 +112,7 @@
 !
       ELSEIF(TYPEXA(1:1).EQ.'Q') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*6 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*6)
 !
         DO IELEM = 1 , NELEM
 ! L U FACTORISATION
@@ -135,9 +128,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,200) TYPEXA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,201) TYPEXA(1:1)
-200     FORMAT(1X,'DLDU11 (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
+        WRITE(LU,201) TYPEXA(1:1)
 201     FORMAT(1X,'DLDU11 (BIEF) : TYPE OF MATRIX NOT AVAILABLE :',A1)
         CALL PLANTE(0)
         STOP
@@ -152,7 +143,7 @@
 !
 !  INVERTS DB
 !
-      CALL OV( 'X=1/Y   ' , DB , DB , Z , C , NPOIN )
+      CALL OV('X=1/Y   ', X=DB, Y=DB, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

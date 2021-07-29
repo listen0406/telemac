@@ -1,11 +1,11 @@
-!                    **************
-                     SUBROUTINE TVF
-!                    **************
+!                   **************
+                    SUBROUTINE TVF
+!                   **************
 !
-     &(F,FN,FC,H,FXMAT,FXMATPAR,
+     &(F,FC,H,FXMAT,FXMATPAR,
      & VOLU2D,UNSV2D,DT,FXBOR,FXBORPAR,T7,FBOR,SMH,YASMH,FSCEXP,
      & NSEG,NPOIN,NPTFR,GLOSEG,SIZGLO,NBOR,LIMTRA,KDIR,KDDL,OPTSOU,HLIN,
-     & IOPT2,FLBORTRA,SURNIT,MESH,SF,RAIN,PLUIE,TRAIN,MASSOU,
+     & IOPT2,FLBORTRA,SURNIT,MESH,RAIN,PLUIE,TRAIN,MASSOU,
      & MASS_BALANCE)
 !
 !***********************************************************************
@@ -49,7 +49,6 @@
 !| FBOR           |-->| VALUES OF F AT THE PRESCRIBED BOUNDARIES
 !| FC             |-->| VALUES OF F AT TIME N OF SUB-ITERATION
 !| FLBORTRA       |<->| FLUX OF TRACER AT THE BOUNDARIES
-!| FN             |-->| VALEURS DU TRACEUR A L'ETAPE N.
 !| FSCEXP         |-->| EXPLICIT SOURCE TERM FOR F
 !| FXBOR          |-->| FLUXES ON BOUNDARIES
 !| FXBORPAR       |-->| FLUXES ON BOUNDARIES (DEFINED ON ALL DOMAIN
@@ -80,7 +79,6 @@
 !|                |   | 2: DIRAC
 !| PLUIE          |-->| RAIN OR EVAPORATION, IN M/S
 !| RAIN           |-->| IF YES: RAIN OR EVAPORATION
-!| SF             |<->| BIEF_OBJ SUTRUCTURE OF F
 !| SIZGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| SMH            |-->| SOURCE TERM IN CONTINUITY EQUATION
 !| SURNIT         |-->| SURNIT=1/NIT
@@ -106,13 +104,13 @@
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN),MASSOU
       DOUBLE PRECISION, INTENT(IN)    :: FXBOR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: FC(NPOIN),H(NPOIN),HLIN(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: SMH(NPOIN),UNSV2D(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(NPOIN),VOLU2D(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(NPOIN),FN(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: SMH(*),UNSV2D(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: PLUIE(*),VOLU2D(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: FSCEXP(*)
       DOUBLE PRECISION, INTENT(IN)    :: FBOR(NPTFR),FXBORPAR(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: FXMAT(NSEG),FXMATPAR(NSEG)
       LOGICAL, INTENT(IN)             :: YASMH,RAIN,MASS_BALANCE
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T7,SF
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: T7
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -132,12 +130,7 @@
           F(I) = FC(I)*MAX(H(I),1.D-8)/MAX(HLIN(I),1.D-8)
         ENDDO
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TVF : OPTION INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'TVF: UNKNOWN OPTION'
-        ENDIF
+        WRITE(LU,*) 'TVF: UNKNOWN OPTION'
         CALL PLANTE(1)
         STOP
       ENDIF

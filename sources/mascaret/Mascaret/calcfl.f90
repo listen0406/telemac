@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -37,7 +37,7 @@ subroutine CALCFL( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        F. MAUREL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION :
@@ -110,7 +110,7 @@ subroutine CALCFL( &
 
    !.. Variables locales ..
    !-----------------------
-   integer        :: NMAX,NOEUD,IBIEF,I
+   integer        :: NMAX,NOEUD,IBIEF
    real(DOUBLE)   :: CMAX
    real(DOUBLE)   :: CMA,COU,COUR,CNODE1,CNODE2
    integer        :: K,KMAX
@@ -162,7 +162,6 @@ subroutine CALCFL( &
               COU        = CNODE2 / ( X(NOEUD) - X(NOEUD-1) )
               DTI(NOEUD) = CFL / COU
            endif
-
            DTI(NOEUD) = CFL / COU
 
          endif
@@ -210,8 +209,8 @@ subroutine CALCFL( &
    !
    ! DETERMINATION DES CELLULES FIGEES PENDANT KDT
    !      Annulation de cette fonstionnalite
-   ! IFIGE EST BLOQUE A ZERO - DECONNECTE DANS SOLVRO 
-   !  print *,'icompt',icompt 
+   ! IFIGE EST BLOQUE A ZERO - DECONNECTE DANS SOLVRO
+   !  print *,'icompt',icompt
    !  If( Icompt.GE.kmax ) Icompt = 1
 
    do Ibief = 1 , NBBief
@@ -252,8 +251,8 @@ subroutine CALCFL( &
    ! FORMATS D'IMPRESSION
    !---------------------
 
-1000 format(1X,'NOMBRE DE COURANT MAXIMAL : ',F5.2,' en X = ',F11.3,I5)
+1000 format(1X,'NOMBRE DE COURANT MAXIMAL : ',F6.2,' en X = ',F11.3,I5)
 1001 format(1X,'NOMBRE DE COURANT LOCAL : ')
-1002 format(1X,'                          ',F5.2,' en X = ',F11.3)
+!1002 format(1X,'                          ',F6.2,' en X = ',F11.3)
 
 end subroutine CALCFL

@@ -21,69 +21,61 @@
 /  HP Linux Calibre 7 8 processeurs :  46 s  22/05/2012
 /
 /-----------------------------------------------------------------------
-/            		RIVIERE 2 PILES de PONT
+/                      RIVIERE 2 PILES de PONT
 /
 /-----------------------------------------------------------------------
 /                      ENVIRONNEMENT INFORMATIQUE
 /-----------------------------------------------------------------------/
 /
-FORTRAN FILE                    : 'user_fortran'
+TITLE                    : 'PORISITY TEST CASE'
+FORTRAN FILE             : 'user_fortran'
 BOUNDARY CONDITIONS FILE : geo_porosite.cli
-GEOMETRY FILE               : geo_porosite.slf
-RESULTS FILE              : r2d_porosite.slf
+GEOMETRY FILE            : geo_porosite.slf
+RESULTS FILE             : r2d_porosite.slf
 /
 /----------------------------------------------------------------------/
 /                          OPTIONS GENERALES
 /----------------------------------------------------------------------/
 /
-EQUATIONS 					: 'SAINT-VENANT FE'
-COMPUTATION CONTINUED 				: NO
-VARIABLES FOR GRAPHIC PRINTOUTS           : 'U,V,H,S,M,F,D,L'
-VARIABLES TO BE PRINTED  				: ''
-TIME STEP 					: 0.2
-NUMBER OF TIME STEPS                          : 25000
-GRAPHIC PRINTOUT PERIOD		: 12500
-LISTING PRINTOUT PERIOD 			: 1000
+EQUATIONS                : 'SAINT-VENANT FE'
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,M,F,D,L'
+TIME STEP                : 0.2
+NUMBER OF TIME STEPS     : 25000
+GRAPHIC PRINTOUT PERIOD  : 12500
+LISTING PRINTOUT PERIOD  : 1000
 /
 /---------------------------------------------------------------------
-/			CONDITIONS INITIALES
+/                      CONDITIONS INITIALES
 /---------------------------------------------------------------------
 /
-INITIAL CONDITIONS : 'CONSTANT DEPTH'
-INITIAL DEPTH : 5.
+INITIAL CONDITIONS       : 'CONSTANT DEPTH'
+INITIAL DEPTH            : 5.
 /
 /----------------------------------------------------------------------
-/			CONDITIONS AUX LIMITES
+/                      CONDITIONS AUX LIMITES
 /----------------------------------------------------------------------
 /
-LAW OF BOTTOM FRICTION   		: 3
-FRICTION COEFFICIENT 			: 40.
-PRESCRIBED FLOWRATES 					: 0.;100.
-PRESCRIBED ELEVATIONS 					: 5.;0.
+LAW OF BOTTOM FRICTION   : 3
+FRICTION COEFFICIENT     : 40.
+PRESCRIBED FLOWRATES     : 0.;100.
+PRESCRIBED ELEVATIONS    : 5.;0.
 /
 /----------------------------------------------------------------------
-/			OPTIONS NUMERIQUES
+/                      OPTIONS NUMERIQUES
 /----------------------------------------------------------------------
 /
-TIDAL FLATS				: YES
-TURBULENCE MODEL 				: 1
-MASS-BALANCE 					: YES
-TYPE OF ADVECTION 				: 1;5
-SUPG OPTION     				: 1;2
-VELOCITY DIFFUSIVITY 	: 0.1
-SOLVER : 7
-SOLVER OPTION 		: 3
-SOLVER ACCURACY 				: 1.E-5
-MAXIMUM NUMBER OF ITERATIONS FOR SOLVER 	        : 100
-IMPLICITATION FOR DEPTH 		        : 1.
-IMPLICITATION FOR VELOCITY			: 0.6
-PRECONDITIONING 				: 2
-INITIAL GUESS FOR H 			: 1
-DISCRETIZATIONS IN SPACE 			: 11 ; 11
-MASS-LUMPING ON H 				: 1.
+TIDAL FLATS                             : YES
+TURBULENCE MODEL                        : 1
+MASS-BALANCE                            : YES
+TYPE OF ADVECTION                       : 1;5
+VELOCITY DIFFUSIVITY                    : 0.1
+SOLVER ACCURACY                         : 1.E-5
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER : 100
+IMPLICITATION FOR DEPTH                 : 1.
+IMPLICITATION FOR VELOCITY              : 0.6
+DISCRETIZATIONS IN SPACE                : 11;11
+MASS-LUMPING ON H                       : 1.
 /
 OPTION FOR THE TREATMENT OF TIDAL FLATS : 3
-TREATMENT OF THE LINEAR SYSTEM : 2  SOLVER : 1
-&FIN
-/
-/
+TREATMENT OF THE LINEAR SYSTEM : 2
+SOLVER : 1

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PRECD1
-!                    *****************
+!                   *****************
+                    SUBROUTINE PRECD1
+!                   *****************
 !
      &(X,A,B,D,MESH,PRECON,PREXSM,DIADON)
 !
@@ -79,7 +79,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -116,7 +115,7 @@
 !  COMPUTES THE INVERSE OF THE SQUARE ROOTS OF THE DIAGONALS
 !  THIS GIVES BACK TRUE D AND NOT D INVERTED
 !
-        CALL OS( 'X=1/Y   ' , D , D , D , 0.D0 , 2 , 1.D0 , 1.D-10 )
+        CALL OS('X=1/Y   ', X=D, Y=D, IOPT=2, INFINI=1.D0, ZERO=1.D-10)
 !
       ELSE
 !
@@ -124,7 +123,7 @@
 !  CHANGE OF VARIABLE (D REALLY HOLDS D)
 !
         IF(PREXSM) THEN
-          CALL OS( 'X=Y/Z   ' , X=X , Y=X , Z=D )
+          CALL OS('X=Y/Z   ' , X=X , Y=X , Z=D)
         ENDIF
 !
       ENDIF
@@ -133,7 +132,7 @@
 ! PRECONDITIONING OF A:
 !=======================================================================
 !
-      CALL OM( 'M=DMD   ' , A , A , D , 0.D0 , MESH )
+      CALL OM('M=DMD   ', M=A, D=D, MESH=MESH)
 !     IF PRECON = 2 OR 3
       IF((2*(PRECON/2).EQ.PRECON.OR.3*(PRECON/3).EQ.PRECON).AND.
      &                                                 .NOT.DIADON) THEN

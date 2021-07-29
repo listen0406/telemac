@@ -1,6 +1,6 @@
-!                    ******************************************
-                     SUBROUTINE SUSPENSION_DISPERSION ! (_IMP_)
-!                    ******************************************
+!                   ******************************************
+                    SUBROUTINE SUSPENSION_DISPERSION ! (_IMP_)
+!                   ******************************************
 !
      &  (TOB, XMVE,HN,  OPTDIF, NPOIN, XKX, XKY,
      &   T1, T2, T3, KX, KY, KZ, DISP,U2D,V2D,VISC_TEL,CODE)
@@ -89,7 +89,6 @@
       ! ****************************************************** !
       IF (OPTDIF == 2.OR.OPTDIF == 1) THEN
 !
-!       ADDED ON 19/10/2007 (JMH)
         CALL CPSTVC(U2D,T1)
         CALL CPSTVC(U2D,T2)
 !
@@ -141,35 +140,19 @@
               KZ%R(K)=VISC_TEL%R(K+2*DIMVISC)
             ENDDO
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'MAUVAISE DIMENSION DE VISC_TEL:',
-     &                     VISC_TEL%DIM2
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-              WRITE(LU,*) ' '
-              WRITE(LU,*) 'UNEXPECTED DIMENSION OF VISC_TEL:',
-     &                     VISC_TEL%DIM2
-            ENDIF
+            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
+            WRITE(LU,*) ' '
+            WRITE(LU,*) 'UNEXPECTED DIMENSION OF VISC_TEL:',
+     &                   VISC_TEL%DIM2
             CALL PLANTE(1)
             STOP
           ENDIF
         ELSE
           WRITE(LU,*) ' '
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'OPTION 3 : DIFFUSION DONNEE PAR TELEMAC'
-            WRITE(LU,*) 'NON PROGRAMMEE OU IMPOSSIBLE AVEC ',CODE
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'SUSPENSION_DISPERSION:'
-            WRITE(LU,*) ' '
-            WRITE(LU,*) 'OPTION 3: DIFFUSIVITY GIVEN BY TELEMAC'
-            WRITE(LU,*) 'NOT IMPLEMENTED OR IMPOSSIBLE WITH ',CODE
-          ENDIF
+          WRITE(LU,*) 'SUSPENSION_DISPERSION:'
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'OPTION 3: DIFFUSIVITY GIVEN BY TELEMAC'
+          WRITE(LU,*) 'NOT IMPLEMENTED OR IMPOSSIBLE WITH ',CODE
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -178,8 +161,7 @@
       ! IC - OPTION FOR DISPERSION NOT CODED UP   ! (_IMP_)
       ! ***************************************** !
       ELSE
-        IF (LNG == 1) WRITE(LU,30) OPTDIF
-        IF (LNG == 2) WRITE(LU,31) OPTDIF
+        WRITE(LU,31) OPTDIF
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -190,8 +172,6 @@
      &          DISP%MAXDIM1, DISP%DIM1)
       CALL OV_2('X=Y     ', DISP%R, 3, KZ%R, 1, KZ%R, 1, 0.D0,
      &          DISP%MAXDIM1, DISP%DIM1)
-      !----------------------------------------------------------------!
-30    FORMAT('DISPERSION : OPTION POUR LA DISPERSION NON PREVUE: ',1I6)
       !----------------------------------------------------------------!
 31    FORMAT('DISPERSION: OPTION FOR THE DISPERSION NOT AVAILABLE:',1I6)
       !----------------------------------------------------------------!

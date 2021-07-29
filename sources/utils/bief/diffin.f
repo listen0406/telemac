@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE DIFFIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE DIFFIN
+!                   *****************
 !
      &(MASKTR,LIMTRA,LITBOR,CLT,U,V,XNEBOR,YNEBOR,NBOR,
      & NPTFR,KENT,KSORT,KLOG,KNEU,KDIR,KDDL,
-     & ICONV,NELBOR,NPOIN,NELMAX,MSK,MASKEL,
-     & NFRLIQ,THOMFR,FRTYPE,TN,TBOR,MESH,NUMLIQ,IKLBOR,NELEB,NELEBX)
+     & ICONV,NELBOR,NPOIN,MSK,MASKEL,
+     & NFRLIQ,THOMFR,FRTYPE,TN,TBOR,NUMLIQ,IKLBOR,NELEB,NELEBX)
 !
 !***********************************************************************
 ! BIEF   V7P0                                   21/08/2010
@@ -60,14 +60,12 @@
 !| LITBOR         |-->| PHYSICAL BOUNDARY CONDITIONS FOR TRACERS
 !| MASKEL         |-->| MASKING OF ELEMENTS
 !|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NELBOR         |-->| FOR THE KTH BOUNDARY EDGE, GIVES THE CORRESPONDING
 !|                |   | ELEMENT.
 !| NELEB          |-->| NUMBER OF BOUNDARY ELEMENTS
 !| NELEBX         |-->| MAXIMUM NUMBER OF BOUNDARY ELEMENTS
-!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
@@ -90,21 +88,19 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: MASKTR,TBOR
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN
       INTEGER, INTENT(IN)    :: NELEB,NELEBX
-      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,NELMAX,ICONV,NFRLIQ
+      INTEGER, INTENT(IN)    :: NPOIN,NPTFR,ICONV,NFRLIQ
       INTEGER, INTENT(IN)    :: LITBOR(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(INOUT) :: LIMTRA(NPTFR),CLT(NPTFR)
       INTEGER, INTENT(IN)    :: IKLBOR(NELEBX,2)
       INTEGER, INTENT(IN)    :: KENT,KSORT,KLOG,KDIR,KDDL,KNEU
-      INTEGER, INTENT(IN)    :: NELBOR(NELEBX),NUMLIQ(NPTFR)
+      INTEGER, INTENT(IN)    :: NELBOR(NELEBX),NUMLIQ(*)
       INTEGER, INTENT(IN)    :: FRTYPE(NFRLIQ)
 !
       DOUBLE PRECISION, INTENT(IN) :: U(NPOIN), V(NPOIN)
       DOUBLE PRECISION, INTENT(IN) :: XNEBOR(NPTFR), YNEBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN) :: MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN) :: MASKEL(*)
 !
       LOGICAL, INTENT(IN) :: MSK,THOMFR
-!
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -150,7 +146,7 @@
 !
 !     INITIALISES THE MASKS TO 0
 !
-      CALL OS('X=0     ',MASKTR)
+      CALL OS('X=0     ',X=MASKTR)
       DO IELEB = 1 , NELEB
         K1=IKLBOR(IELEB,1)
         K2=IKLBOR(IELEB,2)
@@ -168,9 +164,7 @@
         ELSEIF(CLT(K1).EQ.KENT.OR.CLT(K2).EQ.KENT) THEN
           MASKTR%ADR(DIR)%P%R(IELEB)=1.D0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,100)
-          IF(LNG.EQ.2) WRITE(LU,101)
-100       FORMAT(1X,'DIFFIN : CAS NON PREVU')
+          WRITE(LU,101)
 101       FORMAT(1X,'DIFFIN : UNEXPECTED CASE')
           CALL PLANTE(1)
           STOP
@@ -236,9 +230,7 @@
 !
 !         ERROR, UNKNOWN VALUE OF LITBOR
 !
-          IF(LNG.EQ.1) WRITE(LU,10) K,LITBOR(K)
-          IF(LNG.EQ.2) WRITE(LU,12) K,LITBOR(K)
-10        FORMAT(1X,'DIFFIN: POINT ',1I6,' LITBOR= ',1I6,' ?????')
+          WRITE(LU,12) K,LITBOR(K)
 12        FORMAT(1X,'DIFFIN: POINT ',1I6,' LITBOR= ',1I6,' ?????')
           CALL PLANTE(1)
           STOP

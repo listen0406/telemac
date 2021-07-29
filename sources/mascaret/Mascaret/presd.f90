@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -29,7 +29,7 @@ function PRESD ( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !     FONCTION : CALCUL DU TERME DE PRESSION  EN FONCTION DE LA
 !                     SURFACE MOUILLEE AUX INTERFACES DE CELLULES
@@ -86,11 +86,11 @@ function PRESD ( &
    real(DOUBLE), dimension(:)    , intent(in)    :: DZD
    real(DOUBLE), dimension(:,:)  , intent(in)    :: PRGEOD,SGEOD
    integer     ,                   intent(in)    :: NMLARG
-   Type (ERREUR_T)               , intent(inout) :: ERREUR 
+   Type (ERREUR_T)               , intent(inout) :: ERREUR
 
    !.. Variables locales ..
    !-----------------------
-   integer        :: JG,JD 
+   integer        :: JG,JD
    real(DOUBLE)   :: SG,SD,PRG
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
@@ -105,6 +105,7 @@ function PRESD ( &
    if( Erreur%Numero /= 0 ) then
       ! !arbredappel_old    = trim(!Erreur%arbredappel)
       ! !Erreur%arbredappel = trim(!Erreur%arbredappel)//'=>PRESD'
+      PRESD = 0.
       return
    endif
 

@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE FILTER_H
-!                    *******************
+!                   *******************
+                    SUBROUTINE FILTER_H
+!                   *******************
 !
      &(VEC,T1,MESH,MSK,MASKEL,N,FLODEL,YAFLODEL,DT,W1,UNSV2D)
 !
@@ -67,7 +67,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(YAFLODEL) CALL OV('X=C     ',W1%R,W1%R,W1%R,0.D0,3*MESH%NELMAX)
+      IF(YAFLODEL) CALL OV('X=C     ', X=W1%R, C=0.D0,
+     &                     DIM1=3*MESH%NELMAX)
 !
       DO I=1,N
 !
@@ -107,7 +108,7 @@
 !
       IF(YAFLODEL) THEN
 !
-        CALL FLUX_EF_VF(FLODEL%R,W1%R,MESH%NSEG,MESH%NELEM,
+        CALL FLUX_EF_VF(FLODEL%R,W1%R,MESH%NSEG,MESH%NELEM,MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.FALSE.,0)
 !

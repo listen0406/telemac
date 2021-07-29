@@ -44,7 +44,6 @@
 ! !   NPOIN2       ! -->! NOMBRE DE POINTS DU MAILLAGE 2D              !
 ! !   NELEM2       ! -->! NOMBRE D'ELEMENTS DU MAILLAGE 2D             !
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
-! !   BINCOU       ! -->! STANDARD DE BINAIRE POUR LES COUPES          !
 ! !   IM (LU)      ! -->! NOMBRE DE PTS DE COUPE SUIVANT L'HORIZONTALE !
 ! !   JM (=NPLAN)  ! -->! NOMBRE DE PTS DE COUPE SUIVANT LA VERTICALE  !
 ! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
@@ -89,7 +88,7 @@
       INTEGER, INTENT(IN) :: IMSEG(49,NC2DV)
       DOUBLE PRECISION, INTENT(IN) :: X2DV(50,NC2DV),Y2DV(50,NC2DV)
       DOUBLE PRECISION, INTENT(IN) :: DISTOR(NC2DV)
-      CHARACTER(LEN=8),  INTENT(IN) :: FFORMAT
+      CHARACTER(LEN=8),  INTENT(INOUT) :: FFORMAT
       CHARACTER(LEN=32), INTENT(IN) ::TEXTLU(100)
       CHARACTER(LEN=72), INTENT(IN) ::TITCAS
 !
@@ -212,7 +211,7 @@
         CANAL = NCOU(IC)
         CALL SET_MESH(FFORMAT,CANAL,2,TRIANGLE_ELT_TYPE,3,0,0,NUMELEM,
      &                IB(2),IKLE,IPOBO,IPOBO,TAB1,TAB2,0,
-     &                DATE,TIME,IERR)
+     &                DATE,TIME,0,0,IERR)
         CALL CHECK_CALL(IERR,'COUPEV:SET_MESH')
 !
 !-----------------------------------------------------------------------
@@ -272,23 +271,23 @@
           ENDDO
         ENDDO !I
 !
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE UT      M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY UT     M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.TRUE.,TAB1,
      &                IM*JM,IERR)
         CALL CHECK_CALL(IERR,'COUPEV:ADD_DATA:UT')
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE W       M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY W      M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,TAB2,
      &                IM*JM,IERR)
         CALL CHECK_CALL(IERR,'COUPEV:ADD_DATA:W')
-        IF (LNG.EQ.1) VAR_NAME =
+        IF (LNG.EQ.LNG_FR) VAR_NAME =
      &                        'VITESSE UN      M/S             '
-        IF (LNG.EQ.2) VAR_NAME =
+        IF (LNG.EQ.LNG_EN) VAR_NAME =
      &                        'VELOCITY UN     M/S             '
         CALL ADD_DATA(FFORMAT,CANAL,VAR_NAME,AT,IREC,.FALSE.,TAB3,
      &                IM*JM,IERR)

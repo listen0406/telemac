@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE BERKHO
-!                    *****************
+!                   *****************
+                    SUBROUTINE BERKHO
+!                   *****************
 !
      &(LF)
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   31/05/2011
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    SOLVES THE BERKHOFF EQUATION MODIFIED BY
@@ -128,6 +128,17 @@
 !+        V7P0
 !+        AUTOMATIC ANGLE CALCULATION
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEGRAD and RADDEG now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LF             |-->| INDICATOR OF FIRST RESOLUTION FOR DISSIPATION LOOP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,45 +149,34 @@
       USE INTERFACE_ARTEMIS, EX_BERKHO => BERKHO
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: LF
 !
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
       INTEGER I,ITERMU,IG
 
-      DOUBLE PRECISION HM,HMUE,HEFF,ECRHMU,MODHMU
-      DOUBLE PRECISION Q1,Q2,Q3
+      DOUBLE PRECISION ECRHMU,MODHMU
 !
-      DOUBLE PRECISION CBID,FFW
-      DOUBLE PRECISION PI,DEGRAD,RADDEG
+      DOUBLE PRECISION CBID
 !
 !--> VARIABLES FOR CURRENT AND TETAP LOOP
       DOUBLE PRECISION ERREUR1,ERREURT
-      DOUBLE PRECISION XMUL,XK,ZERO
+      DOUBLE PRECISION XMUL,XK
       DOUBLE PRECISION TETA(NPTFR)   , ANGDIR(NPTFR)
 !
       INTEGER ITERKN
+      INTEGER TMP
 !
 !-----------------------------------------------------------------------
 !
-      INTRINSIC ABS,MIN,MAX,LOG,COS,SIN,ATAN
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX
-!      EXTERNAL P_DMAX
-!##< JR @ RWTH
+      INTRINSIC ABS,MIN,MAX,COS
 !
 !-----------------------------------------------------------------------
-!
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-      DEGRAD = PI / 180.D0
-!      PARAMETER( PI = 3.1415926535897932384626433D0 , DEGRAD=PI/180.D0 )
-      RADDEG = 180.D0 / PI
-!      PARAMETER( RADDEG = 180.D0 / PI )
-!< SEB @ HRW
 !
 !--------------------------
 !      LANGAUTO=.FALSE.
@@ -187,14 +187,13 @@
 !
       ITERMU=0
       IF (LF.EQ.0) THEN
-        CALL OS( 'X=C     ' , MU , SBID , SBID , 0.D0 )
-        CALL OS( 'X=C     ' , FW , SBID , SBID , 0.D0 )
+        CALL OS('X=C     ', X=MU, C=0.D0)
+        CALL OS('X=C     ', X=FW, C=0.D0)
       ENDIF
 !
 !-----------------------------------------------------------------------
       ITERKN=0
       IF (COURANT) THEN
-        ZERO=1E-10
 !       INITIALISATION OF WAVE VECTOR COMPONENTS X&Y : T5 , T6
         CALL OS('X=0     ',X=KANCX)
         CALL OS('X=0     ',X=KANCY)
@@ -268,7 +267,7 @@
 !     DIFFUSION MATRIX FOR AM1
 !     ---------------------------
 !
-      CALL OS( 'X=YZ    ' , T1 , C , CG , CBID )
+      CALL OS('X=YZ    ', X=T1, Y=C, Z=CG)
       CALL MATRIX(AM1,'M=N     ','MATDIF          ',IELM,IELM,
      &            1.D0,S,S,S,T1,T1,S,MESH,MSK,MASKEL)
 !
@@ -281,7 +280,7 @@
 !
 !     IF (ISOLVE(1).EQ.7) THEN
 !
-!        CALL OM('M=CN    ',AM3,AM1,Z,1.D0/(RELAX*(2.D0-RELAX)),MESH)
+!        CALL OM('M=CN    ',M=AM3,N=AM1,C=1.D0/(RELAX*(2.D0-RELAX)),MESH=MESH)
 !
 !     ENDIF
 !
@@ -324,7 +323,7 @@
           CALL PENTCO(IPENTCO)
 !         WT USED AND TO BE CONSERVED : T3 = 1+F
 !         WT USED : T2 T4 T5 T6 T7 T9 T8 T11 T12
-          CALL OS( 'X=YZ    ' , T1 , T1 , T3 , CBID )
+          CALL OS('X=YZ    ', X=T1, Y=T1, Z=T3)
         ENDIF
       ENDIF
 
@@ -335,7 +334,7 @@
 !     --------------------------------------------------
 !     COMPUTES DIFFUSION MATRIX - MASS MATRIX
 !     --------------------------------------------------
-      CALL OM( 'M=M+CN  ' , AM1 , AM2 , C , -1.D0 , MESH )
+      CALL OM('M=M+CN  ', M=AM1, N=AM2, C=-1.D0, MESH=MESH)
 !
 
 !
@@ -347,7 +346,7 @@
         CALL MATRIX(AM2,'M=N     ','MAUGUG          ', IELM , IELM ,
      &            1.D0 , S,S,S,UC,VC,S,MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+CN  ' , AM1 , AM2 , C , -1.D0 , MESH )
+        CALL OM('M=M+CN  ', M=AM1, N=AM2, C=-1.D0, MESH=MESH)
 !
       ENDIF
 !     --------------------------------
@@ -355,8 +354,8 @@
 !     --------------------------------
 !
 !     AM1 et AM2 --> NON-SYMETRIQUES
-      CALL OM( 'M=X(M)  ' , AM1 , AM1 , SBID , CBID , MESH )
-      CALL OM( 'M=X(M)  ' , AM2 , AM2 , SBID , CBID , MESH )
+      CALL OM('M=X(M)  ' , M=AM1, MESH=MESH)
+      CALL OM('M=X(M)  ' , M=AM2, MESH=MESH)
 !
 !     ----------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
@@ -365,14 +364,14 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ' , M=AM1 , N=MBOR, MESH=MESH)
 !
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK1)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
       ENDIF
@@ -382,13 +381,13 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK2)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
       ENDIF
 !     ------------------------------
@@ -397,7 +396,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !     --------------------- ---------
 !     BOUNDARY TERM: IMPOSED WAVE
@@ -405,7 +404,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !
 !     ------------------------------
@@ -415,13 +414,13 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
-        CALL OM( 'M=M+N   ' , AM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
      &        MESH,.TRUE.,MASK5)
-          CALL OM( 'M=M+N   ' , AM1 , MBOR , SBID , CBID , MESH )
+          CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
       ENDIF
@@ -437,15 +436,15 @@
 !     SECOND MEMBERS : CV1
 !     ---------------------
 !
-      CALL OS( 'X=C     ' , CV1, SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=CV1, C=0.D0)
 !     ------------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
 !     ------------------------------
 !       --- CALCUL DE i COS(TETAP) GAMMA
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,CPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=CPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1, C=0.D0)
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
@@ -454,10 +453,10 @@
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : REEL
-      CALL OS( 'X=Y     ' , T2,CGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,CGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=CGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=CGRY1B)
+      CALL OS('X=C     ', X=T1, C=0.D0 )
+      CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
      &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK1)
@@ -467,10 +466,10 @@
 !     BOUNDARY TERM: INCIDENT POTENTIAL
 !     ---------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,CPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=CPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
@@ -478,10 +477,10 @@
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : REEL
-      CALL OS( 'X=Y     ' , T2,CGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,CGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=CGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=CGRY1B)
+      CALL OS('X=C     ', X=T1, C=0.D0 )
+      CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
      &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK5)
@@ -512,24 +511,19 @@
         CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
       END IF
 !
-!CP
-!         IF (NCSIZE.GT.1) THEN
-!           CALL PARCOM(CV1,2,MESH)
-!         ENDIF
-!CP
 !     ---------------------
 !     SECOND MEMBERS : CV2
 !     ---------------------
 !
-      CALL OS( 'X=C     ' , CV2, SBID , SBID , 0.D0 )
+      CALL OS('X=C     ', X=CV2, C=0.D0)
 !     ------------------------------
 !     BOUNDARY TERM: INCIDENT WAVE
 !     ------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA : IMAGINAIRE
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,DPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ' , X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)' , X=T2,Y=T1)
+      CALL OS('X=YZ    ' , X=T3,Y=DPHI1B,Z=T2)
+      CALL OS('X=C     ' , X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK1)
@@ -537,10 +531,10 @@
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : IMAGINAIRE
-      CALL OS( 'X=Y     ' , T2,DGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,DGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=DGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=DGRY1B)
+      CALL OS('X=C     ', X=T1,C=0.D0 )
+      CALL OS('X=C     ', X=T4,C=1.D0 )
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
@@ -551,10 +545,10 @@
 !     BOUNDARY TERM: INCIDENT POTENTIAL
 !     ---------------------------------
 !     --- CALCUL DE i COS(TETAP) GAMMA : IMAGINAIRE
-      CALL OS( 'X=CY    ' , T1,TETAP,SBID,DEGRAD)
-      CALL OS( 'X=COS(Y)' , T2,T1,SBID,0.D0)
-      CALL OS( 'X=YZ    ' , T3,DPHI1B,T2,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
+      CALL OS('X=CY    ', X=T1,Y=TETAP,C=DEGRAD)
+      CALL OS('X=COS(Y)', X=T2,Y=T1)
+      CALL OS('X=YZ    ', X=T3,Y=DPHI1B,Z=T2)
+      CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
      &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
@@ -562,10 +556,10 @@
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
 !     --- CALCUL DE GRAD(Gamma).n : IMAGINAIRE
-      CALL OS( 'X=Y     ' , T2,DGRX1B,SBID,0.D0)
-      CALL OS( 'X=Y     ' , T3,DGRY1B,SBID,0.D0)
-      CALL OS( 'X=C     ' , T1, SBID , SBID , 0.D0 )
-      CALL OS( 'X=C     ' , T4, SBID , SBID , 1.D0 )
+      CALL OS('X=Y     ', X=T2,Y=DGRX1B)
+      CALL OS('X=Y     ', X=T3,Y=DGRY1B)
+      CALL OS('X=C     ', X=T1,C=0.D0)
+      CALL OS('X=C     ', X=T4,C=1.D0)
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
@@ -615,9 +609,9 @@
 !     FOR THE ITERATION 'ITERMU'
 !     ----------------------------------------------------------
 !
-      CALL OS( 'X=YZ    ' , T1 , C  , CG , CBID )
-      CALL OS( 'X=YZ    ' , T2 , K  , MU , CBID )
-      CALL OS( 'X=YZ    ' , T1 , T1 , T2 , CBID )
+      CALL OS('X=YZ    ', X=T1, Y=C , Z=CG)
+      CALL OS('X=YZ    ', X=T2, Y=K , Z=MU)
+      CALL OS('X=YZ    ', X=T1, Y=T1, Z=T2)
       CALL MATRIX(BM1,'M=N     ','FMATMA          ', IELM , IELM ,
      &            1.D0 , T1,S,S,S,S,S,MESH,MSK,MASKEL)
 !
@@ -626,13 +620,13 @@
 !     ADD TERMS TO BM1 FOR THE CURRENT 2*OMEGA.U TERM
 !     ----------------------------------------------------------
 !          ON DESYMETRISE BM1
-        CALL OM( 'M=X(M)  ' , BM1 , BM1 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=BM1, MESH=MESH)
 !
         CALL MATRIX(BM2,'M=N     ','MATVGR          ',IELM ,IELM ,
      &            2D0*OMEGA , S,S,S,UC,VC,S,
      &            MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+N   ' , BM1 , BM2 , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
 !
 !     ----------------------------------------------------------
 !     ADD TERMS TO THE MATRIX BM1 FOR THE CURRENT : DIV(U) TERM
@@ -650,14 +644,14 @@
      &            1.D0 , VC , S , S , S , S , S ,
      &            MESH , MSK , MASKEL)
 !
-        CALL OS( 'X=Y+Z   ' , X=T15 , Y=T14 , Z=T13 )
-        CALL OS( 'X=Y/Z   ' , X=T16 , Y=T15 , Z=T2 )
+        CALL OS('X=Y+Z   ', X=T15 , Y=T14 , Z=T13)
+        CALL OS('X=Y/Z   ', X=T16 , Y=T15 , Z=T2)
 !
         CALL MATRIX(BM2,'M=N     ','FMATMA          ',IELM ,IELM ,
      &            OMEGA , T16,S,S,S,S,S,
      &            MESH,MSK,MASKEL)
 !
-        CALL OM( 'M=M+N   ' , BM1 , BM2 , SBID , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
       ENDIF
 
 
@@ -672,7 +666,7 @@
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
 !         WRITE (*,*)'MBOR = ', MBOR%TYPEXT
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: FREE EXIT
@@ -680,7 +674,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &           -1.D0,APHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: SOLID BOUNDARY
@@ -688,7 +682,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: IMPOSED WAVE
@@ -696,7 +690,7 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &           -1.D0,APHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
 !        BOUNDARY TERM: INCIDENT POTENTIAL
@@ -704,14 +698,14 @@
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
      &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
-        CALL OM( 'M=M+N   ' , BM1 , MBOR , T1 , CBID , MESH )
+        CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 
 !     ---------
 !     AM2 = AM1
 !     ---------
 !
-      CALL OM( 'M=N     ' , AM2 , AM1 , SBID , CBID , MESH )
+      CALL OM('M=N     ', M=AM2, N=AM1, MESH=MESH)
 !
 !     --------------------------
 !     BM1 BECOMES NONSYMMETRICAL
@@ -721,7 +715,7 @@
 !
 !      WRITE(LU,*) 'MATRIX BM non sym'
       IF ((.NOT.COURANT).OR.ITERKN.EQ.0) THEN
-        CALL OM( 'M=X(M)  ' , BM1 , BM1 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=BM1, MESH=MESH)
       ENDIF
 
 !
@@ -731,14 +725,14 @@
 !
 !     MASLU = 1.D0
 !     CALL LUMP(T1,BM1,MESH,XMESH,MASLU,MSK,MASKEL)
-!     CALL OM( 'M=CN    ' , BM1 , BM1 , T1 , 1.D0-MASLU , MESH )
-!     CALL OM( 'M=M+D   ' , BM1 , BM1 , T1 , C          , MESH )
+!     CALL OM('M=CM    ', M=BM1, C=1.D0-MASLU, MESH=MESH)
+!     CALL OM('M=M+D   ', M=BM1, D=T1, MESH=MESH)
 !
 !     ----------
 !     BM2 = -BM1
 !     ----------
 !
-      CALL OM( 'M=CN    ' , BM2 , BM1 , C , -1.D0 , MESH )
+      CALL OM('M=CN    ', M=BM2, N=BM1, C=-1.D0, MESH=MESH)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - BM MATRIX PREPARED'
 !
@@ -750,11 +744,9 @@
 !
       IF ((.NOT.ALEMON).AND.(.NOT.ALEMUL)) THEN
         IF (DEFERL .OR. FROTTE) THEN
-          IF (LNG.EQ.1) WRITE(LU,220) ITERMU+1
-          IF (LNG.EQ.2) WRITE(LU,221) ITERMU+1
+          WRITE(LU,221) ITERMU+1
         ENDIF
       ENDIF
- 220  FORMAT(/,1X,'SOUS-ITERATION NUMERO :',1X,I3,/)
  221  FORMAT(/,1X,'SUB-ITERATION NUMBER :',1X,I3,/)
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING DIRICH'
@@ -769,11 +761,10 @@
 !     ===============================================================
 !
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING CNTPRE'
-      CALL CNTPRE(AM1%D%R,NPOIN,SLVART%PRECON,SLVART%PRECON)
+      TMP = SLVART%PRECON
+      CALL CNTPRE(AM1%D%R,NPOIN,TMP,SLVART%PRECON)
       IF(DEBUG.GT.0) WRITE(LU,*) ' - CNTPRE CALLED'
-!      IF (LNG.EQ.1) WRITE(LU,230) SLVART%PRECON
-!      IF (LNG.EQ.2) WRITE(LU,231) SLVART%PRECON
-! 230  FORMAT(/,1X,'PRECONDITIONNEMENT APRES CONTROLE :',1X,I3)
+!      WRITE(LU,231) SLVART%PRECON
 ! 231  FORMAT(/,1X,'PRECONDITIONNING AFTER CONTROL :',1X,I3)
 !
 !     ==========================================================
@@ -784,8 +775,8 @@
 !     ==========================================================
 !
       IF (3*(SLVART%PRECON/3).EQ.SLVART%PRECON) THEN
-        CALL OM( 'M=X(M)  ' , AM1 , AM1 , SBID , CBID , MESH )
-        CALL OM( 'M=X(M)  ' , AM2 , AM2 , SBID , CBID , MESH )
+        CALL OM('M=X(M)  ', M=AM1, MESH=MESH)
+        CALL OM('M=X(M)  ', M=AM2, MESH=MESH)
       ENDIF
 !
 !     ==============================
@@ -800,17 +791,15 @@
 !
       IF(ITERMU.EQ.0.AND.LF.EQ.0) THEN
         CALL LUMP(T1,AM1,MESH,1.D0)
-        CALL OS( 'X=Y/Z   ' , PHIR , CV1 , T1 , CBID )
+        CALL OS('X=Y/Z   ', X=PHIR, Y=CV1, Z=T1)
         CALL LUMP(T1,AM2,MESH,1.D0)
-        CALL OS( 'X=Y/Z   ' , PHII , CV2 , T1 , CBID )
+        CALL OS('X=Y/Z   ', X=PHII, Y=CV2, Z=T1)
       ENDIF
 !
-      IF (LNG.EQ.1) WRITE(LU,240)
-      IF (LNG.EQ.2) WRITE(LU,241)
- 240  FORMAT(/,1X,'RESOLUTION DU SYSTEME LINEAIRE (SOLVE)',/)
+      WRITE(LU,241)
  241  FORMAT(/,1X,'LINEAR SYSTEM SOLVING (SOLVE)',/)
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) ' - SOVING THE LINEAR SYSTEM'
+      IF(DEBUG.GT.0) WRITE(LU,*) ' - SOLVING THE LINEAR SYSTEM'
       CALL SOLVE(UNK,MAT,RHS,TB,SLVART,INFOGR,MESH,AM3)
       IF(DEBUG.GT.0) WRITE(LU,*) ' - LINEAR SYSTEM SOLVED'
 !
@@ -832,12 +821,12 @@
 !          --  T1,T2,T3,T4
 !         <--  INCI
 !        -- DIRECTION OF VECTOR K : INCI
-        CALL OS( 'X=COS(Y)' , T5,INCI,SBID,0.D0)
-        CALL OS( 'X=SIN(Y)' , T6,INCI,SBID,0.D0)
+        CALL OS('X=COS(Y)', X=T5,Y=INCI)
+        CALL OS('X=SIN(Y)', X=T6,Y=INCI)
 !       T5 = K  COS(INCIDENCE)
-        CALL OS( 'X=XY    ' , X=T5 , Y=K)
+        CALL OS('X=XY    ' , X=T5 , Y=K)
 !       T6 = K  SIN(INCIDENCE)
-        CALL OS( 'X=XY    ' , X=T6 , Y=K)
+        CALL OS('X=XY    ' , X=T6 , Y=K)
 !       ------------------------------------------------------
 !
 !       Error Initialisation
@@ -881,8 +870,8 @@
           ENDDO
 !         TETAP COMPUTATION
           IF(DEBUG.GT.0) WRITE(LU,*) ' - CALLING CALTETAP'
-          CALL CALTETAP(TETA,MESH%XNEBOR%R,MESH%YNEBOR%R,
-     &                     MESH%XSGBOR%R,MESH%YSGBOR%R,ANGDIR,NPTFR)
+          CALL CALTETAP(TETA,
+     &                  MESH%XSGBOR%R,MESH%YSGBOR%R,ANGDIR,NPTFR)
           IF(DEBUG.GT.0) WRITE(LU,*) ' - CALTETAP CALLED'
 !       MAX ERROR CALCULATION : MAX(cos(TETAPnew) - cos(TETAPold)) < EPSTP
 !       ----------------------
@@ -913,8 +902,8 @@
 !
 !      MAX ERROR FOR N PROC
         IF (NCSIZE.GT.1) THEN
-          ERREURT = P_DMAX(ERREURT)
-          ERREUR1 = P_DMAX(ERREUR1)
+          ERREURT = P_MAX(ERREURT)
+          ERREUR1 = P_MAX(ERREUR1)
         END IF
 !
 !      ----------------------------------------------------
@@ -926,12 +915,10 @@
           IF (ITERKN.LE.NITTP) THEN
             GOTO 98
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,100) ITERKN
-            IF (LNG.EQ.2) WRITE(LU,101) ITERKN
+            WRITE(LU,101) ITERKN
           ENDIF
         ENDIF
-        IF (LNG.EQ.1) WRITE(LU,202) ITERKN
-        IF (LNG.EQ.2) WRITE(LU,203) ITERKN
+        WRITE(LU,203) ITERKN
 !       REMISE A 1 DU NOMBRE d'ITERATION SUR LE COURRANT ET LA DIRECTION
         ITERKN=1
 !       =================================================
@@ -940,13 +927,9 @@
       ENDIF
 !    ----------------------------------------------------
 !
- 100  FORMAT(/,1X,'BERKHO (ARTEMIS): NOMBRE DE SOUS-ITERATIONS',
-     & 1X,'MAXIMUM ATTEINT POUR LE COURANT OU TETAP:',1X,I3)
  101  FORMAT(/,1X,'BERKHO (ARTEMIS): YOU REACHED THE MAXIMUM',
      & 1X,'NUMBER OF SUB-ITERATIONS FOR CURRENT OR TETAP :)',1X,I3)
 
- 202  FORMAT(/,1X,'NOMBRE DE SOUS-ITERATIONS DIRECTION / COURANT :',
-     &   1X,I3)
  203  FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS DIRECTION / CURRENT :',
      &   1X,I3)
 
@@ -983,12 +966,9 @@
 !
 !         QB STORAGE
 !         ----------
-          CALL OS( 'X=Y     ', QB,T3,SBID,CBID)
+          CALL OS('X=Y     ', X=QB,Y=T3)
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ITERMU
-          IF (LNG.EQ.2) WRITE(LU,201) ITERMU
- 200      FORMAT(/,1X,'NOMBRE DE SOUS-ITERATIONS POUR LA DISSIPATION:',
-     &    1X,I3)
+          WRITE(LU,201) ITERMU
  201      FORMAT(/,1X,'NUMBER OF SUB-ITERATIONS FOR DISSIPATION:',
      &    1X,I3)
 !

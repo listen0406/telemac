@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE ENTART
-!                    *****************
+!                   *****************
+                    SUBROUTINE ENTART
+!                   *****************
 !
-     &(ITITRE,X,LT,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
+     &(ITITRE,X,NBR,NBRTOT,ALEMON,ALEMUL,BALAYE)
 !
 !***********************************************************************
 ! ARTEMIS   V6P1                                   21/08/2010
@@ -38,7 +38,6 @@
 !| ALEMUL         |-->| TRUE IF MULTIDIRECTIONAL RANDOM WAVES
 !| BALAYE         |-->| TRUE IF PERIOD SCANNING
 !| ITITRE         |-->| TYPE OF TITLE TO PRINT
-!| LT             |-->| INDICE OF THE CURRENT CALCULATION
 !| NBR            |-->| NUMBER OF CURRENT PERIOD OR DIRECTION
 !| NBRTOT         |-->| TOTAL NUMBER OF PERIOD OR DIRECTION
 !| X              |-->| REAL TO PRINT
@@ -49,32 +48,32 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER LT,ITITRE,NBR,NBRTOT
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION X
+      INTEGER, INTENT(IN) :: ITITRE,NBR
+      INTEGER, INTENT(INOUT) :: NBRTOT
+      DOUBLE PRECISION, INTENT(IN) :: X
+      LOGICAL, INTENT(IN) :: ALEMON,ALEMUL,BALAYE
 !
-      LOGICAL ALEMON,ALEMUL,BALAYE
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=32) :: TEXTFR(5),TEXTGB(5)
 !
 !-----------------------------------------------------------------------
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA TEXTFR /
+!     NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       PARAMETER ( TEXTFR = (/
      &    'PERIODE                         ' ,
      &    ' SECONDES                       ' ,
      &    'DIRECTION                       ' ,
      &    ' DEGRES                         ' ,
      &    '                                ' /) )
-!      DATA TEXTGB /
       PARAMETER ( TEXTGB = (/
      &    'PERIOD                          ' ,
      &    ' SECONDS                        ' ,
      &    'DIRECTION                       ' ,
      &    ' DEGREES                        ' ,
      &    '                                ' /) )
-!##< SEB @ HRW
 !
 ! REGULAR WAVES
 !
@@ -88,8 +87,8 @@
 !
 !
       IF (ITITRE.EQ.1) THEN
-        IF(LNG.EQ.1) WRITE(LU,100) TEXTFR(1),NBR,NBRTOT,X,TEXTFR(2)
-        IF(LNG.EQ.2) WRITE(LU,100) TEXTGB(1),NBR,NBRTOT,X,TEXTGB(2)
+        IF(LNG.EQ.LNG_FR) WRITE(LU,100) TEXTFR(1),NBR,NBRTOT,X,TEXTFR(2)
+        IF(LNG.EQ.LNG_EN) WRITE(LU,100) TEXTGB(1),NBR,NBRTOT,X,TEXTGB(2)
       ENDIF
 !
 100   FORMAT(/,80('='),/,7X,A8,I2,'/',I2,' : ',F12.4,A10,/)
@@ -101,8 +100,8 @@
 !
 !
       IF (ITITRE.EQ.2) THEN
-        IF(LNG.EQ.1) WRITE(LU,110) TEXTFR(3),NBR,NBRTOT,X,TEXTFR(4)
-        IF(LNG.EQ.2) WRITE(LU,110) TEXTGB(3),NBR,NBRTOT,X,TEXTGB(4)
+        IF(LNG.EQ.LNG_FR) WRITE(LU,110) TEXTFR(3),NBR,NBRTOT,X,TEXTFR(4)
+        IF(LNG.EQ.LNG_EN) WRITE(LU,110) TEXTGB(3),NBR,NBRTOT,X,TEXTGB(4)
       ENDIF
 !
 110   FORMAT(/,7X,A10,I2,'/',I2,' : ',F12.4,A10,/)

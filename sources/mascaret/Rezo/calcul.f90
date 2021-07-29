@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -43,7 +43,7 @@ subroutine CALCUL( &
           CSING,DSING , &
           OptionCasier, & ! Presence de casiers
           Aliai,Bliai , & ! Coefficients de l'equation discretisee d'une liaison
-          Cliai,Dliai , & 
+          Cliai,Dliai , &
           Qliai       , &
           ApportPluie , &
           Liaison     , &
@@ -57,7 +57,7 @@ subroutine CALCUL( &
 ! PROGICIEL : MASCARET        F. ZAOUI
 !                             S. DELMAS      C. COULET
 !
-! VERSION : 8.1.3               EDF-CEREMA-ARTELIA
+! VERSION : V8P2R0               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! - FONCTION :
 !   - CALCUL DU COUPLE SOLUTION (DZi,DQi) POUR CHAQUE SECTION i
@@ -121,15 +121,14 @@ subroutine CALCUL( &
    type(ERREUR_T)              , intent(inout) :: Erreur
    type(CONNECT_T)             , intent(in)    :: Connect             ! Table de connectivite du reseau
    type(REZOMAT_T)             , intent(inout) :: Matrice             ! Matrice du reseau
-   type(LIAISON_T), dimension(:), intent(inout) :: Liaison
-   type(CASIER_T) , dimension(:), intent(inout) :: Casier 
-   type(APPORT_PLUIE_T), dimension(:), intent(in   ) :: ApportPluie
+   type(LIAISON_T), dimension(:), pointer, intent(inout) :: Liaison
+   type(CASIER_T) , dimension(:), pointer, intent(inout) :: Casier
+   type(APPORT_PLUIE_T), dimension(:), pointer, intent(inout) :: ApportPluie
    !
    ! Variables locales ..
    !
    integer i,j,k,jj,f,iliaison                    ! Indices de boucle
    integer kl,ku                                  ! Demi-largeurs de bande
-   integer info                                   ! Info code retour de DGBSV
    integer nval,nrow                              ! Indices de remplissage
    integer ori,ext                                ! Origine et extremite des biefs
    integer nbBief                                 ! Nombre de biefs
@@ -157,7 +156,7 @@ subroutine CALCUL( &
    real(DOUBLE) :: WQ, WQ1, WQ2, WQ3, WQ4, WQ5
    real(DOUBLE) :: WRI, WRJ, WSI, WSJ
    real(DOUBLE) :: WST1I, WST1J, WST2I, WST2J
-   real(DOUBLE) :: AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP,DELTA
+   real(DOUBLE) :: AG,AH,AI,AJ,AK,AL,AM,AN,AO,AP
    real(DOUBLE) :: CQMVI                 ! Constante pour la prise en compte du terme Quantite de Mouvement pour les apports
    real(DOUBLE) :: HI,HJ,FRI,FRJ,FR,CFR  ! Pour l'attenuation de la convection
    real(DOUBLE) , parameter :: theta = 1.D0  ! Coefficient d'implicitation des l'equation de continuite des casiers. 1.0 => Full Implicite
@@ -184,13 +183,13 @@ subroutine CALCUL( &
 
    !
    ! prise en compte de l'apport de debit dans la qte de mvt
-   ! 
-   if( CQMV.EQ.0 ) then 
+   !
+   if( CQMV.EQ.0 ) then
       CQMVI = 0.D0
-   else 
+   else
       CQMVI = 1.D0
    endif
-   
+
    !
    ! Resolution d'un pas de temps : boucle sur les biefs du reseau
    !
@@ -244,8 +243,8 @@ subroutine CALCUL( &
                   AO = 0._DOUBLE
                   AP = DSING(numseuil) / BSING(numseuil)
                endif
-            ! cas 3 : B = C = 0 (type F(Q,Zaval)
-            else
+            ! cas 3 : B = 0 et C <> 0 (type F(Q,Zaval)
+            elseif( dabs(CSING(numseuil)).gt.EPS6 ) then
                if( Q(j).gt.0._DOUBLE ) then ! debit positif
                   AL = 0._DOUBLE
                   AM = 1._DOUBLE
@@ -259,23 +258,38 @@ subroutine CALCUL( &
                   AM = 0._DOUBLE
                   AP = DSING(numseuil) / CSING(numseuil)
                endif
+            ! cas 4 : B = 0 et C = 0
+            else
+               if( Q(j).gt.0._DOUBLE ) then ! debit positif
+                  AL = 0._DOUBLE
+                  AM = 1._DOUBLE
+                  AN = 0._DOUBLE
+                  AO = 0._DOUBLE
+                  AP = 0._DOUBLE
+               elseif( Q(j).lt.0._DOUBLE) then ! debit negatif
+                  AO = -1._DOUBLE
+                  AN = 0._DOUBLE
+                  AL = 0._DOUBLE
+                  AM = 0._DOUBLE
+                  AP = 0._DOUBLE
+               endif
             endif
-            
-         elseif ( Matrice%SecLiai(j).gt.0 ) then 
-            AK = Q(i) - Q(j)          
+
+         elseif ( Matrice%SecLiai(j).gt.0 ) then
+            AK = Q(i) - Q(j)
             AP = Z(i) - Z(j)
-            do iliaison = 1, size(Matrice%LiaiSec)     
+            do iliaison = 1, size(Matrice%LiaiSec)
                 if ( Matrice%LiaiSec(iliaison) == j ) then
                     AK = AK + Qliai(iliaison)
                 endif
             enddo
 
          else
-         
+
              !
-             ! Determination des macro-coefficients de l'equation de continuite : AG,AH,AI,AJ,AK 
+             ! Determination des macro-coefficients de l'equation de continuite : AG,AH,AI,AJ,AK
              !
-             PX =  X(I) - X(J)
+             PX =  1.D0 / (X(I) - X(J))
              B1I  = B1(I)
              B1J  = B1(J)
              B2I  = B2(I)
@@ -326,16 +340,16 @@ subroutine CALCUL( &
              BBJ = B1J + B2J + BS(J)
 
              AG = TETA
-             AH = ( BBI + BBJ ) / 4._DOUBLE * PX / DT
+             AH = (( BBI + BBJ ) / (4._DOUBLE * DT * PX))
              AI = AG
              AJ = -AH
              AK = Q(J) - Q(I) + QINJEC(I)
 
              !
-             ! Determination des macro-coefficients de l'equation de quantite de mouvement : AL,AM,AN,AO,AP 
+             ! Determination des macro-coefficients de l'equation de quantite de mouvement : AL,AM,AN,AO,AP
              !
 
-             WB1   = ( SIGN( Q(I)**2 , Q(I)) + SIGN(Q(J)**2 , Q(J) ) ) / 2._DOUBLE
+             WB1   = ( SIGN( Q(I)*Q(I) , Q(I)) + SIGN(Q(J)*Q(J) , Q(J) ) ) * 0.5D0
              WB2   = TETA * DABS(Q(I) )
              WB3   = TETA * DABS(Q(J) )
 
@@ -345,11 +359,11 @@ subroutine CALCUL( &
                 WAOJ = 0.9_DOUBLE * ( ST2J / ST1J )**W16
                 WRI = R2I / R1I
                 WRJ = R2J / R1J
-                WAI = ( 1._DOUBLE - WAOI ) / 2._DOUBLE * DCOS( PI * WRI / 0.3_DOUBLE ) + ( 1._DOUBLE + WAOI ) / 2._DOUBLE
+                WAI = ( 1._DOUBLE - WAOI ) * 0.5D0 * DCOS( PI * WRI / 0.3_DOUBLE ) + ( 1._DOUBLE + WAOI ) * 0.5D0
                 if( WRI > 0.3_DOUBLE ) then
                    WAI = WAOI
                 end if
-                WAJ = ( 1._DOUBLE - WAOJ ) / 2._DOUBLE * DCOS( PI * WRJ / 0.3_DOUBLE ) + ( 1._DOUBLE + WAOJ ) / 2._DOUBLE
+                WAJ = ( 1._DOUBLE - WAOJ ) * 0.5D0 * DCOS( PI * WRJ / 0.3_DOUBLE ) + ( 1._DOUBLE + WAOJ ) * 0.5D0
                 if( WRJ > 0.3_DOUBLE ) then
                    WAJ = WAOJ
                 end if
@@ -358,10 +372,10 @@ subroutine CALCUL( &
                 WST2I = ST2I
                 WST2J = ST2J
                 if( S2I > 0._DOUBLE ) then
-                   WST2I = ST2I * DSQRT( 1._DOUBLE + S1I / S2I * ( 1._DOUBLE - WAI**2 ) )
+                   WST2I = ST2I * DSQRT( 1._DOUBLE + S1I / S2I * ( 1._DOUBLE - WAI*WAI ) )
                 end if
                 if( S2J > 0._DOUBLE ) then
-                   WST2J = ST2J * DSQRT( 1._DOUBLE + S1J / S2J * ( 1._DOUBLE - WAJ**2 ) )
+                   WST2J = ST2J * DSQRT( 1._DOUBLE + S1J / S2J * ( 1._DOUBLE - WAJ*WAJ ) )
                 end if
              else
 
@@ -383,7 +397,7 @@ subroutine CALCUL( &
              ALPH1J = W13 * WST1J * R1J**W23 * ( 5._DOUBLE * B1J - 2._DOUBLE * R1J * DPDZ1(J) )
              ALPH2I = W13 * WST2I * R2I**W23 * ( 5._DOUBLE * B2I - 2._DOUBLE * R2I * DPDZ2(I) )
              ALPH2J = W13 * WST2J * R2J**W23 * ( 5._DOUBLE * B2J - 2._DOUBLE * R2J * DPDZ2(J) )
-             WC1    = ( WDI**2 + WDJ**2 ) / 2._DOUBLE
+             WC1    = ( WDI*WDI + WDJ*WDJ ) * 0.5D0
              WC4    = TETA * WDI * ( ALPH1I + ALPH2I )
              WC5    = TETA * WDJ * ( ALPH1J + ALPH2J )
              WE2    = 0.5_DOUBLE / DT
@@ -395,26 +409,26 @@ subroutine CALCUL( &
              WBETAI = 1._DOUBLE
              if( S2I.GT.EPS6 ) then
                 WETAI  = WST1I / WST2I * S1I / S2I * ( R1I / R2I )**W23
-                WBETAI = ( WETAI**2 / S1I + 1._DOUBLE / S2I ) * WSI / ( 1._DOUBLE + WETAI )**2
+                WBETAI = ( WETAI*WETAI / S1I + 1._DOUBLE / S2I ) * WSI / (( 1._DOUBLE + WETAI )*( 1._DOUBLE + WETAI ))
              end if
              WBETAJ = 1._DOUBLE
              if( S2J.GT.EPS6 ) then
                 WETAJ  = WST1J / WST2J * S1J / S2J * ( R1J / R2J )**W23
-                WBETAJ = ( WETAJ**2 / S1J + 1._DOUBLE / S2J ) * WSJ / ( 1._DOUBLE + WETAJ )**2
+                WBETAJ = ( WETAJ*WETAJ / S1J + 1._DOUBLE / S2J ) * WSJ / (( 1._DOUBLE + WETAJ )*( 1._DOUBLE + WETAJ ))
              end if
-             WF1 = ( WBETAI * VI * Q(I) - WBETAJ * VJ * Q(J) ) / PX
-             WF2 = 2._DOUBLE * TETA / PX * WBETAI * VI
-             WF3 = -2._DOUBLE * TETA / PX * WBETAJ * VJ
-             WF4 = -TETA / PX * WBETAI * WBI * VI**2
-             WF5 = TETA / PX * WBETAJ * WBJ * VJ**2
+             WF1 = ( WBETAI * VI * Q(I) - WBETAJ * VJ * Q(J) ) * PX
+             WF2 = 2._DOUBLE * TETA * PX * WBETAI * VI
+             WF3 = -2._DOUBLE * TETA * PX * WBETAJ * VJ
+             WF4 = -TETA * PX * WBETAI * WBI * VI*VI
+             WF5 = TETA * PX * WBETAJ * WBJ * VJ*VJ
 
              if( CQMVI > 0._DOUBLE ) then ! prise en compte de la quantite de mouvement pour les apports
-                WQ = -CQMVI * ( QINJEC(I) / PX ) / 2._DOUBLE
+                WQ = -CQMVI * ( QINJEC(I) * PX ) * 0.5D0
                 WQ1 = WQ * ( VI + VJ )
                 WQ2 = WQ / WSI
                 WQ3 = WQ / WSJ
-                WQ4 = -WQ * ( Q(I) * WBI ) / ( WSI**2 )
-                WQ5 = -WQ * ( Q(J) * WBJ ) / ( WSJ**2 )
+                WQ4 = -WQ * ( Q(I) * WBI ) / ( WSI*WSI )
+                WQ5 = -WQ * ( Q(J) * WBJ ) / ( WSJ*WSJ )
                 WF1 = WF1 + WQ1
                 WF2 = WF2 + WQ2
                 WF3 = WF3 + WQ3
@@ -422,24 +436,24 @@ subroutine CALCUL( &
                 WF5 = WF5 + WQ5
              end if
 
-             WH1 = ( 1._DOUBLE / WSI + 1._DOUBLE / WSJ ) / 2._DOUBLE / GPES
-             WH4 = -TETA * WBI / 2._DOUBLE / GPES / WSI**2
-             WH5 = -TETA * WBJ / 2._DOUBLE / GPES / WSJ**2
+             WH1 = ( 1._DOUBLE / WSI + 1._DOUBLE / WSJ ) / (2._DOUBLE * GPES)
+             WH4 = -TETA * WBI / (2._DOUBLE * GPES) / (WSI*WSI)
+             WH5 = -TETA * WBJ / (2._DOUBLE * GPES) / (WSJ*WSJ)
              JS  = 0._DOUBLE
              if( WBETAJ * VJ > WBETAI * VI .and. abs(PCSing(I)).LT.EPS6 ) then
-                JS = 0.3_DOUBLE * ( WBETAJ * VJ - WBETAI * VI )**2 / 2._DOUBLE / GPES
+                JS = 0.3_DOUBLE * ( WBETAJ * VJ - WBETAI * VI )*( WBETAJ * VJ - WBETAI * VI ) / (2._DOUBLE * GPES)
              end if
              if( VJ > 0._DOUBLE ) then
-                JS = JS + PCSing(I) * WBETAJ * VJ**2 / 2._DOUBLE / GPES
+                JS = JS + PCSing(I) * WBETAJ * VJ*VJ / (2._DOUBLE * GPES)
              else
-                JS = JS + PCSing(I) * WBETAI * VI**2 / 2._DOUBLE / GPES
+                JS = JS + PCSing(I) * WBETAI * VI*VI / (2._DOUBLE * GPES)
              end if
-             JS = JS / PX
+             JS = JS * PX
              if( VI < 0._DOUBLE ) then
                 JS = -JS
              end if
-             WD1 = ( Z(I)-Z(J) ) / PX + JS
-             WD4 = TETA / PX
+             WD1 = ( Z(I)-Z(J) ) * PX + JS
+             WD4 = TETA * PX
              WD5 = -WD4
 
              ! Debut attenuation de la convection
@@ -450,20 +464,20 @@ subroutine CALCUL( &
                 else
                    HJ = EPS3
                 endif
-                FRJ = ( WBETAJ*VJ ) / DSQRT( (WBETAJ-W1) * WBETAJ * VJ**2._DOUBLE + GPES*HJ )
+                FRJ = ( WBETAJ*VJ ) / DSQRT( (WBETAJ-W1) * WBETAJ * VJ*VJ + GPES*HJ )
 
                 if(B1(i).GT.EPS6) then
                    HI = ( S1(i)+S2(i) ) / ( B1(i)+B2(i) )
                 else
                    HI = EPS3
                 endif
-                FRI = ( WBETAI*VI ) / DSQRT( (WBETAI-W1) * WBETAI * VI**2._DOUBLE + GPES*HI )
-                FR  = (FRI+FRJ)/2.D0
+                FRI = ( WBETAI*VI ) / DSQRT( (WBETAI-W1) * WBETAI * VI*VI + GPES*HI )
+                FR  = (FRI+FRJ) * 0.5D0
 
                 ! Coefficient de relaxation : formule heuristique (RME)
-                CFR = DMAX1(0._DOUBLE,1._DOUBLE-FR**2._DOUBLE)
+                CFR = DMAX1(0._DOUBLE,1._DOUBLE-FR*FR)
 
-                ! Relaxation des termes 
+                ! Relaxation des termes
                 WF1 = WF1 * CFR
                 WF2 = WF2 * CFR
                 WF3 = WF3 * CFR
@@ -551,9 +565,9 @@ subroutine CALCUL( &
                 nval = nval + 1
                 Matrice%valA(nval) = AM
              endif
-             
+
           elseif ( Matrice%SecLiai(j).gt.0 ) then ! La section est reliee a une liaison
-        
+
             ! Conservation du debit
             nval = nval + 1
             Matrice%valA(nval) = + 1._DOUBLE
@@ -565,15 +579,15 @@ subroutine CALCUL( &
                     Matrice%ValA(nval) = - 1._DOUBLE
                 endif
             enddo
-            
+
             ! Egalite des cotes
             nval = nval + 1
             Matrice%valA(nval) = + 1._DOUBLE
             nval = nval + 1
             Matrice%valA(nval) = - 1._DOUBLE
-               
+
          endif
-             
+
          nrow = nrow + 1
 
       end do PASS2 ! fin de boucle sur les sections
@@ -618,10 +632,10 @@ subroutine CALCUL( &
 
    endif
 
-   if( OptionCasier ) then   
+   if( OptionCasier ) then
         !
         ! Liaisons
-        ! 
+        !
         do i = 1, size(Matrice%LiaiSec)
             nrow            = nrow + 1
             nval                = nval + 1
@@ -631,7 +645,7 @@ subroutine CALCUL( &
             nval                = nval + 1
             Matrice%valA(nval)  = Cliai(i)
             Matrice%b(nrow)     = Dliai(i)
-        enddo    
+        enddo
 
         !
         ! Casiers
@@ -653,7 +667,7 @@ subroutine CALCUL( &
             do j = 1, size(Casier(i)%LiaisonRC(:,1))
                 nval                = nval + 1
                 Matrice%valA(nval)  = - theta
-                Matrice%b(nrow)     = Matrice%b(nrow) + Qliai( Casier(i)%LiaisonRC(j,1) )  
+                Matrice%b(nrow)     = Matrice%b(nrow) + Qliai( Casier(i)%LiaisonRC(j,1) )
             enddo
 
             do j = 1, size(Casier(i)%LiaisonCC(:,1))    ! Le signe change en fonction de Camont/Caval
@@ -669,12 +683,12 @@ subroutine CALCUL( &
             enddo
         enddo
    endif
-      
+
    !
    ! Resolution du systeme lineaire
    !
    if(Matrice%SOLV.eq.2) then ! => Y12M
-   
+
       Matrice%snr(1:Matrice%NNZ) = Matrice%colA(1:Matrice%NNZ)
       Matrice%rnr(1:Matrice%NNZ) = Matrice%rowA(1:Matrice%NNZ)
 
@@ -687,10 +701,10 @@ subroutine CALCUL( &
          return
       endif
 
-      if( OptionCasier.eqv..false. ) then 
+      if( OptionCasier.eqv..false. ) then
         Matrice%iflag(4) = 2
       endif
-      
+
    else ! => LAPACK
 
      KL = Matrice%KL
@@ -708,7 +722,7 @@ subroutine CALCUL( &
          return
      endif
 
-   endif  
+   endif
 
    !
    ! Mise a jour de la solution sur la riviere
@@ -735,13 +749,13 @@ subroutine CALCUL( &
             if( abs(Liaison(I)%DebitEchange) .GT.EPS6 ) then
                 Liaison(I)%VitesseEchange = Liaison(I)%DebitEchange / ( Liaison(I)%Largeur * &
                                           ( Liaison(I)%CoteMoyenne - Liaison(I)%Cote ) )
-            end if    
+            end if
        enddo
 
        do I = 1, size(casier)
             ! calcul de la cote :
-            Casier(I)%Cote = Casier(I)%Cote + Matrice%b( Matrice%noVarDZC(I) ) 
-            ! Surface et volume :            
+            Casier(I)%Cote = Casier(I)%Cote + Matrice%b( Matrice%noVarDZC(I) )
+            ! Surface et volume :
             if( Casier(I)%Cote - Casier(I)%CoteFond < EPS6 ) then
                 Casier(I)%Cote = Casier(I)%CoteFond
                 Casier(I)%Surface = Casier(I)%Loi_Z_S(1,2)

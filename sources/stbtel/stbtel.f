@@ -100,6 +100,7 @@
 !***********************************************************************
 !
       USE BIEF_DEF
+      USE BIEF, ONLY : VOISIN
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_STBTEL
       USE DECLARATIONS_SPECIAL
@@ -114,20 +115,16 @@
       INTEGER, INTENT(INOUT) :: NSFOND
       CHARACTER(LEN=80), INTENT(INOUT) :: TITRE
 !
-      INTEGER NPTFR , NITER
+      INTEGER NPTFR , NITER, OLD_NPTFR
       INTEGER NDEPAR , IELM
 !
 !     TABLEAU BIDON UTILISE PAR VOISIN SEULEMENT EN PARALLELISME
       INTEGER NACHB(1)
 !
-      INTEGER STAND
       INTEGER NVAR , NVARCL
       INTEGER NPINIT , NEINIT
       INTEGER NUMPB(100), NBPB, I
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA IPARAM/0,0,0,0,0,0,0,0,0,0/
       INTEGER :: IPARAM(10) = (/ 0,0,0,0,0,0,0,0,0,0 /)
-!##< SEB @ HRW
 !
       REAL, DIMENSION(:), ALLOCATABLE :: W
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE :: WORK,X,Y,ZF
@@ -140,6 +137,7 @@
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: TRAV1,TRAV2,TRAV3
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: IKLE,IFABOR,IKINIT
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: NBOR,KP1BOR,LIUBOR
+      INTEGER, ALLOCATABLE :: OLD_NBOR(:)
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: LIVBOR,LITBOR,LIHBOR
       INTEGER, DIMENSION(:)  , ALLOCATABLE :: ELT,NCOLOR,NCOLFR,NOP5
       INTEGER, DIMENSION(:),ALLOCATABLE :: TFAST1,TFAST2,ISDRY,IPOBO
@@ -151,6 +149,7 @@
       LOGICAL SUIT , ECRI , DEBU , LISTIN
 !
       INTEGER DATE(3) , TIME(3)
+      INTEGER X_ORIG,Y_ORIG
       DOUBLE PRECISION TPSFIN(1)
       INTEGER NVARIN , NVAROU , NVAR2 ,ERR
       INTEGER NSOR , MXPTVS , MXELVS
@@ -161,7 +160,7 @@
 !
       ALLOCATE(W(NPOIN)       ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'W')
-      ALLOCATE(WORK(NPOIN)    ,STAT=ERR)
+      ALLOCATE(WORK(NPMAX)    ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'WORK')
       ALLOCATE(X(NPMAX)       ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'X')
@@ -215,6 +214,8 @@
 !     NPTFR REMPLACE PAR NPMAX (VALEUR PAR EXCES)
       ALLOCATE(NBOR(NPMAX)      ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'NBOR')
+      ALLOCATE(OLD_NBOR(NPMAX)      ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR,'OLD_NBOR')
       ALLOCATE(KP1BOR(NPMAX)    ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'KP1BOR')
       ALLOCATE(LIUBOR(NPMAX)    ,STAT=ERR)
@@ -236,7 +237,7 @@
       CALL CHECK_ALLOCATE(ERR,'UBOR')
       ALLOCATE(VBOR(NPMAX,2)    ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'VBOR')
-      CALL ALLBLO(DUMMY,'DUMMY ')
+
 !
 !=======================================================================
 ! LECTURE DES COORDONNEES ET DE LA COULEUR DES POINTS , DES IKLE ET DU
@@ -244,16 +245,20 @@
 !=======================================================================
 !
       NVARIN = 0
+      NPTFR = 1
+      NPINIT = NPOIN
+      NEINIT = NELEM
 !
+      TYP_ELEM = TRIANGLE_ELT_TYPE
       ALLOCATE(IPOBO(NPOIN)     ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'IPOBO')
       IF (MAILLE.EQ.'SELAFIN') THEN
         CALL LECSEL (XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,IKLE,TRAV1,
-     &               W,TITRE,TEXTE,NVARIN,NVAR2,STD,NCOLOR,FUSION,
-     &               NGEO,NFO1,IPOBO,IPARAM,DATE,TIME)
+     &               W,TITRE,TEXTE,NVARIN,NVAR2,STD,FUSION,
+     &               NGEO,NFO1,IPOBO,IPARAM,DATE,TIME,X_ORIG,Y_ORIG)
         IF(NOMBND2(1:1) .NE. ' ') THEN
-          CALL LECSELLIM (NBND2,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
-     &                    CHBORD,NBOR,NPMAX,NPTFR)
+          CALL LECSELLIM (NGEO,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
+     &                    CHBORD,NBOR,NPMAX,NPTFR,NCOLOR)
         ENDIF
       ELSEIF (MAILLE.EQ.'ADCIRC') THEN
         CALL LECADC (X,Y,ZF,IKLE,NGEO)
@@ -268,6 +273,7 @@
      &               NGEO , NFO1)
         TITRE = 'MAILLAGE FASTTABS'
       ELSE
+        TYP_ELEM = QUADRANGLE_ELT_TYPE
         CALL LECSTB (X,Y,IKLE,NCOLOR,TITRE,NPOIN1,
      &               NGEO,NSEC2,NSEC3,NSEC11,NSEC12)
       ENDIF
@@ -293,12 +299,10 @@
       IF(MESH.EQ.3.AND.DIV4) THEN
         CALL DIVISE(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,SOM2,
      &              TRAV1,TRAV2,SHP,ELT,NPMAX)
-        CALL FILL_LIM
-     & (NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
-     &  HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY)
+        OLD_NPTFR = NPTFR
+        OLD_NBOR = NBOR
       ELSE
-        IF(DIV4.AND.LNG.EQ.1) WRITE(LU,901)
-        IF(DIV4.AND.LNG.EQ.2) WRITE(LU,3901)
+        IF(DIV4) WRITE(LU,3901)
       ENDIF
 !
 !=======================================================================
@@ -307,10 +311,9 @@
 !
       IF(ELISEC) THEN
         IF(MESH.EQ.3) THEN
-          IF(LNG.EQ.1) WRITE(LU,3006)
-          IF(LNG.EQ.2) WRITE(LU,3007)
+          WRITE(LU,3007)
           CALL ELMSEC ( ELPSEC, SEUSEC, TPSFIN, X, Y, IKLE,
-     &    NCOLOR, ISDRY, IHAUT, NVARIN, VAR, W , TRAV2, STD ,NGEO)
+     &    NCOLOR, ISDRY, IHAUT, NVARIN, VAR, W , TRAV2, STD ,NGEO,TEXTE)
 !
 ! APRES ELIMINATION, ON RECHERCHE LES POINTS FRONTIERES POSANT PROBLEME
 !
@@ -322,17 +325,14 @@
           CALL VERIFS (IFABOR,IKLE,TRAV1,NPTFR,NUMPB,NBPB)
           IF (NBPB.GT.0) THEN
             DO I=1,NBPB
-              IF (LNG.EQ.1) WRITE(LU,3000) NUMPB(I)
-              IF (LNG.EQ.2) WRITE(LU,3001) NUMPB(I)
+              WRITE(LU,3001) NUMPB(I)
             ENDDO
             CALL ELMPB (NBPB, NUMPB, X,Y,IKLE,NCOLOR,ISDRY,TRAV2)
-           ELSE
-            IF (LNG.EQ.1) WRITE(LU,3008)
-            IF (LNG.EQ.2) WRITE(LU,3009)
+          ELSE
+            WRITE(LU,3009)
           ENDIF
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,2002)
-          IF (LNG.EQ.2) WRITE(LU,4002)
+          WRITE(LU,4002)
         ENDIF
       ENDIF
 !
@@ -340,9 +340,9 @@
 ! MISE AU FORMAT TELEMAC DU MAILLAGE
 !=======================================================================
 !
-      IF(.NOT.(DIV4.AND.NSOM2.EQ.0)) THEN
+      IF(.NOT.DIV4) THEN
         CALL VERIFI(X,Y,IKLE,NCOLOR,TRAV1,EPSI,
-     &                MESH,NDP,NPOIN,NELEM,NELMAX)
+     &              MESH,NDP,NPOIN,NELEM,NELMAX)
       ENDIF
 !
 !=======================================================================
@@ -353,7 +353,7 @@
       IF (MESH.EQ.3) IELM = 11
 !
       CALL VOISIN(IFABOR,NELEM,NELMAX,IELM,IKLE,NELMAX,NPOIN,
-     &                   NACHB,NBOR,NPTFR,TRAV1,TRAV2)
+     &            NACHB,NBOR,NPTFR,TRAV1,TRAV2)
 !
 !=======================================================================
 ! CONSTRUCTION DE LA TABLE DES POINTS DE BORD
@@ -365,6 +365,19 @@
      &           NCOLFR,NDP,NPOIN,NELEM,NELMAX,MESH)
 !
 !=======================================================================
+! Setting boudnary info after a refinement
+!=======================================================================
+!
+      IF(MESH.EQ.3.AND.DIV4) THEN
+        ! Fill_lim only works if the whole mesh is refined
+        IF(NSOM.LT.3) THEN
+          CALL FILL_LIM
+     &   (OLD_NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
+     &    HBOR,UBOR,VBOR,CHBORD,DUMMY,DUMMY,DUMMY,NBOR,OLD_NBOR,KP1BOR)
+        ENDIF
+      ENDIF
+!
+!=======================================================================
 ! ELIMINATION DES TRIANGLES SURCONTRAINTS
 !=======================================================================
 !
@@ -373,8 +386,7 @@
         CALL SURCON (X,Y,IKLE,TRAV1,NBOR,NPTFR,NCOLOR,IFABOR,COLOR)
 !
       ELSE
-        IF (DECTRI.AND.LNG.EQ.1) WRITE(LU,900)
-        IF (DECTRI.AND.LNG.EQ.2) WRITE(LU,3900)
+        IF (DECTRI) WRITE(LU,3900)
       ENDIF
 !
 !=======================================================================
@@ -382,6 +394,13 @@
 !=======================================================================
 !
       IF(OPTASS) THEN
+        IF(DIV4.OR.NSOM2.GT.0) THEN
+          WRITE(LU,*) 'RENUMBERING IS NOT POSSIBLE IF '//
+     &                'YOU ARE DOING A REFINEMENT.'
+          WRITE(LU,*) 'YOU WILL NEED TO DO IT IN ANOTHER RUN'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
         CALL RENUM
      &  (X,Y,WORK,IKLE,NBOR,TRAV1,TRAV2,TRAV3,NCOLOR,COLOR,NPTFR)
       ENDIF
@@ -392,8 +411,7 @@
 !
       IF (ELIDEP) THEN
 !
-        IF (LNG.EQ.1) WRITE(LU,3010)
-        IF (LNG.EQ.2) WRITE(LU,3011)
+        WRITE(LU,3011)
         CALL SHUFLE (IKLE,X)
 !
         NITER = 0
@@ -408,18 +426,16 @@
 !
         CALL DEPARR (IKLE,NDEPAR,LGVEC)
         IF(NDEPAR.NE.0) THEN
-           NITER = NITER + 1
-           IF (NITER.GT.50) THEN
-              IF (LNG.EQ.1) WRITE(LU,1000)
-              IF (LNG.EQ.2) WRITE(LU,4000)
-              CALL PLANTE(1)
-              STOP
-           ENDIF
-           GOTO 10
+          NITER = NITER + 1
+          IF (NITER.GT.50) THEN
+            WRITE(LU,4000)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          GOTO 10
         ENDIF
 !
-        IF (LNG.EQ.1) WRITE(LU,1100) NITER
-        IF (LNG.EQ.2) WRITE(LU,4100) NITER
+        WRITE(LU,4100) NITER
 !
       ENDIF
 !
@@ -436,9 +452,7 @@
 ! CONSTRUCTION DU FICHIER DE GEOMETRIE AU FORMAT SELAFIN :
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,3002)
-      IF (LNG.EQ.2) WRITE(LU,3003)
-      STAND = 3
+      WRITE(LU,3003)
       NVARCL= 0
       DEBU  = .FALSE.
       SUIT  = .FALSE.
@@ -465,108 +479,112 @@
       CALL FM3SEL(X,Y,NPOIN,NBOR,NRES,STD,NVAR,TEXTE,TEXTE,
      &            VARCLA,NVARCL,TITRE,SORLEO,NSOR,W,TRAV1,IKLE,
      &            TRAV2,NELEM,NPTFR,NDP,MXPTVS,MXELVS,DATE,TIME,
-     &            DEBU,SUIT,ECRI,LISTIN,IPARAM,IPOBO)
+     &            DEBU,SUIT,ECRI,LISTIN,IPARAM,IPOBO,X_ORIG,Y_ORIG)
 !
 !  INTERPOLATION DES VARIABLES DU FICHIER D'ENTREE
 !
-      IF(MAILLE.EQ.'SELAFIN'.AND..NOT.(DIV4.AND.NSOM2.EQ.0)) THEN
+      IF(MAILLE.EQ.'SELAFIN'.AND..NOT.DIV4) THEN
         CALL INTERP(XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,NPOIN,
      &              NPMAX,SHP,ELT)
       ENDIF
 !
       IF(ELISEC) THEN
 !       ECRITURE DES VARIABLES DE SORTIE AU FORMAT RESULTAT TELEMAC-2D
-        CALL ECRRES (VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
+        CALL ECRSEL (VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
-     &             STD, NDP, TRAV1, STOTOT, TPSFIN,NGEO,NRES)
+     &             0, 'STD', .FALSE., NRES, NGEO, 0, MAILLE, TEXTE)
       ELSE
 !       ECRITURE DES VARIABLES DE SORTIE AU FORMAT SELAFIN
         CALL ECRSEL(VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
-     &             NVAR2,STD,FUSION,NRES,NGEO,NFO1,MAILLE)
+     &             NVAR2,STD,FUSION,NRES,NGEO,NFO1,MAILLE,TEXTE)
       ENDIF
 !
 !=======================================================================
 ! CONSTRUCTION DU FICHIER DYNAM DE TELEMAC
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,3004)
-      IF (LNG.EQ.2) WRITE(LU,3005)
+      WRITE(LU,3005)
       IF(DIV4 .AND. NOMBND2(1:1).NE.' ') THEN
         CALL WRITESELLIM
-     &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR(:,1),VBOR(:,1),
+     &(NRES,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR(:,1),VBOR(:,1),
      & CHBORD,NBOR,NPMAX,NPTFR)
       ELSE
         CALL DYNAMI (NPTFR,NBOR,LIHBOR,LIUBOR,LIVBOR,LITBOR,
-     &              NCOLFR,MAILLE,NLIM)
+     &              NCOLFR,MAILLE,NRES)
       ENDIF
 !
-  900 FORMAT(//,'********************************************',/,
-     &          'L''ELIMINATION DES ELEMENTS SURCONTRAINTS EST',/,
-     &          'PREVU UNIQUEMENT DANS LE CAS DES TRIANGLES',/,
-     &          '********************************************',/)
  3900 FORMAT(//,'********************************************',/,
      &          'OVERSTRESSED ELEMENTS ARE CANCELLED ONLY IN',/,
      &          'THE CASE OF TRIANGLES                     ',/,
-     &          '********************************************',/)
-  901 FORMAT(//,'********************************************',/,
-     &          'LA DIVISION PAR 4 DE TOUTES LES MAILLES EST',/,
-     &          'PREVU UNIQUEMENT DANS LE CAS DES TRIANGLES',/,
      &          '********************************************',/)
  3901 FORMAT(//,'********************************************',/,
      &          'ELEMENTS CAN BE CUT IN FOUR ONLY IN',/,
      &          'THE CASE OF TRIANGLES                     ',/,
      &          '********************************************',/)
- 1000 FORMAT(//,'***********************************************',/,
-     &          'ECHEC DANS L''ELIMINATION DES DEPENDANCES     ',/,
-     &          'ARRIERES (NOMBRE DE TENTATIVES : 50)           ',/,
-     &          'IL DOIT Y AVOIR TROP PEU DE NOEUDS DE MAILLAGE ',/,
-     &          '***********************************************')
  4000 FORMAT(//,'***********************************************',/,
      &          'FAILURE IN CANCELLING BACKWARD DEPENDENCIES    ',/,
      &          '         (NUMBER OF ATTEMPTS : 50)             ',/,
      &          'THERE MUST BE TOO FEW NODES IN THE MESH        ',/,
      &          '***********************************************')
- 1100 FORMAT(1X,'ELIMINATION DES DEPENDANCES ARRIERES APRES ',I2,
-     &          ' TENTATIVE(S)')
  4100 FORMAT(1X,'BACKWARD DEPENDENCIES ARE CANCELLED AFTER ',I2,
      &          ' ATTEMPTS')
 !
- 2002 FORMAT(//,'***********************************************',/,
-     &          'ELIMINATION DES ELEMENTS SECS DU MAILLAGE ',/,
-     &          'NON IMPLANTEE SUR MAILLAGE NON TRIANGULAIRE. ',/,
-     &          '***********************************************')
  4002 FORMAT(//,'***********************************************',/,
      &          'MESH DRY ELEMENT SUPPRESION NOT AVAILABLE FOR ',
      &          'NON TRIANGULAR MESH.',/,
      &          '***********************************************')
 !
- 3000 FORMAT(1X,'LE POINT NUMERO ',I6,' EST A ELIMINER')
  3001 FORMAT(1X,'THE POINT NUMBER ',I6,' HAS TO BE REMOVED')
- 3002 FORMAT(//,1X,'GENERATION DU FICHIER DE GEOMETRIE',/,
-     &         1X,'----------------------------------')
  3003 FORMAT(//,1X,'GENERATING GEOMETRY FILE',/,
      &         1X,'------------------------')
- 3004 FORMAT(//,1X,'TRAITEMENT DES CONDITIONS AUX LIMITES',/,
-     &         1X,'-------------------------------------')
  3005 FORMAT(//,1X,'TREATMENT OF BOUNDARY CONDITIONS',/,
      &         1X,'--------------------------------')
- 3006 FORMAT(//,1X,'ELIMINATION DES ELEMENTS SECS DU MAILLAGE',
-     &        /,1X,'-----------------------------------------',/)
  3007 FORMAT(//,1X,'MESH DRY ELEMENT SUPPRESSION',
      &        /,1X,'----------------------------',/)
- 3008 FORMAT(/,1X,'AUCUNE ILE CONNECTEE')
  3009 FORMAT(/,1X,'NO CONNECTED ISLAND')
- 3010 FORMAT(//,1X,'ELIMINATION DES DEPENDANCES ARRIERES',
-     &        /,1X,'------------------------------------',/)
  3011 FORMAT(//,1X,'ELIMINATION OK BACKWARDS DEPENDENCIES',
      &        /,1X,'------------------------------------',/)
 !
       DEALLOCATE(W)
       DEALLOCATE(WORK)
+      DEALLOCATE(X)
+      DEALLOCATE(Y)
+      DEALLOCATE(ZF)
+      DEALLOCATE(XR)
+      DEALLOCATE(YR)
+      DEALLOCATE(ZR)
+      DEALLOCATE(XINIT)
+      DEALLOCATE(YINIT)
+      DEALLOCATE(VAINIT)
+      DEALLOCATE(VAR)
+      DEALLOCATE(SHP)
+      DEALLOCATE(NOP5)
       DEALLOCATE(TRAV1)
       DEALLOCATE(TRAV2)
       DEALLOCATE(TRAV3)
+      DEALLOCATE(NCOLOR)
+      DEALLOCATE(IKLE)
+      DEALLOCATE(IKINIT)
+      DEALLOCATE(IFABOR)
+      DEALLOCATE(ELT)
+      DEALLOCATE(TFAST1)
+      DEALLOCATE(TFAST2)
+      DEALLOCATE(ISDRY)
+      DEALLOCATE(NBOR)
+      DEALLOCATE(OLD_NBOR)
+      DEALLOCATE(KP1BOR)
+      DEALLOCATE(LIUBOR)
+      DEALLOCATE(LIVBOR)
+      DEALLOCATE(LITBOR)
+      DEALLOCATE(LIHBOR)
+      DEALLOCATE(NCOLFR)
+
+      DEALLOCATE(CHBORD)
+      DEALLOCATE(HBOR)
+      DEALLOCATE(UBOR)
+      DEALLOCATE(VBOR)
+      DEALLOCATE(IPOBO)
 !
 !-----------------------------------------------------------------------
 !

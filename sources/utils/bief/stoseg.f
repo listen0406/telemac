@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE STOSEG
-!                    *****************
+!                   *****************
+                    SUBROUTINE STOSEG
+!                   *****************
 !
      &(IFABOR,NELEM,NELMAX,NELMAX2,IELM,IKLE,NBOR,NPTFR,
      & GLOSEG,MAXSEG,ELTSEG,ORISEG,NSEG,NELBOR,NULONE,KNOLG,
@@ -70,7 +70,7 @@
       INTEGER, INTENT(IN)    :: NELEM,NELEBX,NELEB
       INTEGER, INTENT(IN)    :: NBOR(NPTFR)
       INTEGER, INTENT(IN)    :: IFABOR(NELMAX2,*),IKLE(NELMAX,*)
-      INTEGER, INTENT(IN)    :: NELBOR(NELEBX),NULONE(NELEBX)
+      INTEGER, INTENT(IN)    :: NELBOR(*),NULONE(*)
       INTEGER, INTENT(IN)    :: IKLBOR(NELEBX,2)
       INTEGER, INTENT(INOUT) :: GLOSEG(MAXSEG,2)
       INTEGER, INTENT(INOUT) :: ELTSEG(NELMAX,*),ORISEG(NELMAX,3)
@@ -78,23 +78,18 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IPTFR,NSE,IELEB
+      INTEGER NSE,IELEB
 !
       INTEGER NEL,IFA,I1,I2,J1,J2,IFACE,JFACE,IG1,IG2
       INTEGER IELEM,IELEM1,IELEM2
 !
       INTEGER :: NEXT(3)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA NEXT / 2,3,1 /
       PARAMETER ( NEXT = (/ 2,3,1 /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
       IF(IELM.NE.11.AND.IELM.NE.12.AND.IELM.NE.13.AND.IELM.NE.14) THEN
-        IF (LNG.EQ.1) WRITE(LU,500) IELM
-        IF (LNG.EQ.2) WRITE(LU,501) IELM
-500     FORMAT(1X,'STOSEG (BIEF) : ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,501) IELM
 501     FORMAT(1X,'STOSEG (BIEF) : UNEXPECTED ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -141,14 +136,8 @@
             I1 = IKLE(IELEM1,     IFACE)
             I2 = IKLE(IELEM1,NEXT(IFACE))
             IF(I1.EQ.I2) THEN
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'STOSEG : SEGMENT AVEC UN SEUL POINT'
-                WRITE(LU,*) '         ELEMENT ',IELEM1,' FACE ',IFACE
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'STOSEG: EDGE MADE OF ONLY ONE POINT'
-                WRITE(LU,*) '        ELEMENT ',IELEM1,' FACE ',IFACE
-              ENDIF
+              WRITE(LU,*) 'STOSEG: EDGE MADE OF ONLY ONE POINT'
+              WRITE(LU,*) '        ELEMENT ',IELEM1,' FACE ',IFACE
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -186,39 +175,21 @@
                   GO TO 1000
                 ELSEIF(I1.EQ.J1.AND.I2.EQ.J2) THEN
 !                 SIDE BADLY ORIENTED
-                  IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'STOSEG : MAILLAGE DEFECTUEUX'
-                    WRITE(LU,*) '         LA FACE ',JFACE
-                    WRITE(LU,*) '         DE L''ELEMENT ',IELEM2
-                    WRITE(LU,*) '         EST MAL ORIENTEE'
-                    WRITE(LU,*) '         (POINTS ',I1,' ET ',I2,')'
-                  ENDIF
-                  IF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'STOSEG: WRONG MESH'
-                    WRITE(LU,*) '        FACE ',JFACE
-                    WRITE(LU,*) '        OF ELEMENT ',IELEM2
-                    WRITE(LU,*) '        IS NOT WELL ORIENTED'
-                    WRITE(LU,*) '         (POINTS ',I1,' AND ',I2,')'
-                  ENDIF
+                  WRITE(LU,*) 'STOSEG: WRONG MESH'
+                  WRITE(LU,*) '        FACE ',JFACE
+                  WRITE(LU,*) '        OF ELEMENT ',IELEM2
+                  WRITE(LU,*) '        IS NOT WELL ORIENTED'
+                  WRITE(LU,*) '         (POINTS ',I1,' AND ',I2,')'
                   CALL PLANTE(1)
                   STOP
                 ENDIF
               ENDDO
 !             SIDE NOT FOUND, THIS IS AN ERROR
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'STOSEG : MAILLAGE DEFECTUEUX'
-                WRITE(LU,*) '         ELEMENTS ',IELEM1,' ET ',IELEM2
-                WRITE(LU,*) '         LIES PAR LES POINTS ',I1,' ET ',I2
-                WRITE(LU,*) '         MAIS CES POINTS NE FONT PAS UNE'
-                WRITE(LU,*) '         FACE DE L''ELEMENT ',IELEM2
-              ENDIF
-              IF(LNG.EQ.2) THEN
-                WRITE(LU,*) 'STOSEG: WRONG MESH'
-                WRITE(LU,*) '        ELEMENTS ',IELEM1,' AND ',IELEM2
-                WRITE(LU,*) '        LINKED BY POINTS ',I1,' AND ',I2
-                WRITE(LU,*) '        BUT THESE POINTS ARE NOT AN EDGE'
-                WRITE(LU,*) '        OF ELEMENT ',IELEM2
-              ENDIF
+              WRITE(LU,*) 'STOSEG: WRONG MESH'
+              WRITE(LU,*) '        ELEMENTS ',IELEM1,' AND ',IELEM2
+              WRITE(LU,*) '        LINKED BY POINTS ',I1,' AND ',I2
+              WRITE(LU,*) '        BUT THESE POINTS ARE NOT AN EDGE'
+              WRITE(LU,*) '        OF ELEMENT ',IELEM2
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -232,10 +203,7 @@
 !     CHECKS
 !
       IF(NSEG.NE.NSE) THEN
-        IF (LNG.EQ.1) WRITE(LU,502) NSE,NSEG
-        IF (LNG.EQ.2) WRITE(LU,503) NSE,NSEG
-502     FORMAT(1X,'STOSEG (BIEF) : MAUVAIS NOMBRE DE SEGMENTS : ',1I6,
-     &            '                AU LIEU DE ',1I6,' ATTENDUS')
+        WRITE(LU,503) NSE,NSEG
 503     FORMAT(1X,'STOSEG (BIEF): WRONG NUMBER OF SEGMENTS : ',1I6,
      &            '               INSTEAD OF ',1I6,' EXPECTED')
         CALL PLANTE(1)

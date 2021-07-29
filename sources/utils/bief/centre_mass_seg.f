@@ -59,7 +59,6 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : INPOLY
       USE BIEF_DEF
       IMPLICIT  NONE
 !
@@ -81,8 +80,8 @@
 !
       INTEGER ISEG,NB1,NB2,IELEM,I,I1,I2,I3
       DOUBLE PRECISION XEL,YEL,XG1,XG2,YG1,YG2,XSOM(3),YSOM(3)
-      DOUBLE PRECISION X_MIDPOINT,Y_MIDPOINT
-      LOGICAL DEJA
+      DOUBLE PRECISION X_MIDPOINT,Y_MIDPOINT,DET
+      DOUBLE PRECISION, ALLOCATABLE :: TMP_CMI1(:), TMP_CMI2(:)
 !
 !-----------------------------------------------------------------------
 !   INITIALIZATION OF VARIABLES
@@ -123,15 +122,27 @@
       ENDDO
 !
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM2_SEG(COORD_G(1,1),
-     &                   COORD_G(1,2),
-     &                   COORD_G(1,2), ! NO EFFECT FOR THIS ONE
+        ALLOCATE(TMP_CMI1(NSEG))
+        ALLOCATE(TMP_CMI2(NSEG))
+        TMP_CMI1 = COORD_G(1:NSEG,1)
+        TMP_CMI2 = COORD_G(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+        COORD_G(1:NSEG,1) = TMP_CMI1
+        COORD_G(1:NSEG,2) = TMP_CMI2
 !
-        CALL PARCOM2_SEG(COORD_G(1,3),
-     &                   COORD_G(1,4),
-     &                   COORD_G(1,4), ! NO EFFECT FOR THIS ONE
+        TMP_CMI1 = COORD_G(1:NSEG,3)
+        TMP_CMI2 = COORD_G(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+        COORD_G(1:NSEG,3) = TMP_CMI1
+        COORD_G(1:NSEG,4) = TMP_CMI2
+        DEALLOCATE(TMP_CMI1)
+        DEALLOCATE(TMP_CMI2)
 
       ENDIF
 !
@@ -142,9 +153,6 @@
 !                   BELONGS CMI
 !
       DO IELEM=1,NELEM
-        I1 = IKLE(IELEM,1)
-        I2 = IKLE(IELEM,2)
-        I3 = IKLE(IELEM,3)
         DO I = 1,3
           ISEG = ELTSEG(IELEM,I)
           NB1 = GLOSEG(ISEG,1)
@@ -156,55 +164,25 @@
           ! CENTER OF SEGMENT G1G2
           X_MIDPOINT = 0.5D0*(XG1+XG2)
           Y_MIDPOINT = 0.5D0*(YG1+YG2)
+          CMI(1,ISEG) = X_MIDPOINT
+          CMI(2,ISEG) = Y_MIDPOINT
           ! JMI: IN WHICH ELEMENT IS CMI
-          ! WE USE INPOLY FUNCTION (SEE INPOLY.F)
-          XSOM(1)=X(I1)
-          XSOM(2)=X(I2)
-          XSOM(3)=X(I3)
-          YSOM(1)=Y(I1)
-          YSOM(2)=Y(I2)
-          YSOM(3)=Y(I3)
-          IF(INPOLY(X_MIDPOINT,Y_MIDPOINT,XSOM,YSOM,3 ))THEN
-            CMI(1,ISEG) = X_MIDPOINT
-            CMI(2,ISEG) = Y_MIDPOINT
-            JMI(ISEG)= IELEM
+          ! WE USE CROSS PRODUCT
+          XSOM(1)=X(NB1)
+          XSOM(2)=X(NB2)
+          YSOM(1)=Y(NB1)
+          YSOM(2)=Y(NB2)
+
+          DET = (XSOM(2)-XSOM(1))*(Y_MIDPOINT-YSOM(1))
+     &         -(YSOM(2)-YSOM(1))*(X_MIDPOINT-XSOM(1))
+
+          IF(ORISEG(IELEM,I).EQ.2) DET = -DET
+!         BE CARREFUL FIXME:
+!           - IN CASE OF ISEG IS AT THE INTERFACE OF THE TRIANGLE
+!             EACH SUBDOMAIN WILL SEE IT
+          IF(DET.GE.0.D0) THEN
+            JMI(ISEG) = IELEM
           ENDIF
-        ENDDO
-      ENDDO
-!
-!     FOR PARALLELISM
-!
-      IF(NCSIZE.GT.1) THEN
-!       NOTE JMH: CMI(1,1:NSEG) HERE IMPLIES A TEMPORARY COPY BY THE COMPILER
-!                 AND THEN A REDISTRIBUTION
-        CALL PARCOM2_SEG(CMI(1,1:NSEG),
-     &                   CMI(2,1:NSEG),
-     &                   CMI,
-     &                   NSEG,1,1,2,MESH,1,11)
-      ENDIF
-!
-!     TEST TO SEE IF ALL INTERNAL EDGES ARE WELL TREATED
-!     NOTE RA: FOR MALPASSET SMALL, MESH IS VERY POOR AND WITHOUT
-!     THE FOLLOWING TEST, IT CRASHES
-      DEJA =.FALSE.
-      DO IELEM=1,NELEM
-        I1 = IKLE(IELEM,1)
-        I2 = IKLE(IELEM,2)
-        I3 = IKLE(IELEM,3)
-        DO I = 1,3
-          ISEG = ELTSEG(IELEM,I)
-          IF(JMI(ISEG).EQ.0.AND.
-     &       IFABOR(IELEM,I).NE.-1.AND.IFABOR(IELEM,I).NE.0) THEN
-            IF(.NOT.DEJA)THEN
-              WRITE(LU,*)'MESH WITH POOR QUALITY '
-              WRITE(LU,*)'FOR INSTANCE, SEE ELEMENT :',IELEM
-              WRITE(LU,*)'WITH NODES',I1,I2,I3
-              DEJA=.TRUE.
-            ENDIF
-          ENDIF
-          CMI(1,ISEG)=0.5D0*(COORD_G(ISEG,1)+COORD_G(ISEG,3))
-          CMI(2,ISEG)=0.5D0*(COORD_G(ISEG,2)+COORD_G(ISEG,4))
-          JMI(ISEG)=IELEM
         ENDDO
       ENDDO
 !
@@ -237,6 +215,7 @@
           IF(JMI(ISEG).EQ.0)THEN
             WRITE(LU,*)'CENTRE_MASS_SEG: PROBLEM JMI NOT GOOD'
             WRITE(LU,*)'FOR SEGMENT :',ISEG
+            WRITE(LU,*)'PTS SEG',GLOSEG(ISEG,1),GLOSEG(ISEG,2)
             CALL PLANTE(1)
             STOP
           ENDIF

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT99BB
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT99BB
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 ,
      &  A21 , A22 , A23 , A24 ,
@@ -112,9 +112,7 @@
 !
       IF(SF%ELM.NE.11) THEN
 !
-        IF (LNG.EQ.1) WRITE(LU,2000) SF%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SF%ELM
-2000    FORMAT(1X,'MT99BB (BIEF) : TYPE DE F : ',I6,' NON PREVU')
+        WRITE(LU,2001) SF%ELM
 2001    FORMAT(1X,'MT99BB (BIEF) : TYPE OF F:',I6,' NOT IMPLEMENTED')
         CALL PLANTE(0)
         STOP
@@ -1036,9 +1034,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-1000    FORMAT(1X,'MT99BB (BIEF) : MATRICE NON PREVUE : ',A16)
+        WRITE(LU,1001) FORMUL
 1001    FORMAT(1X,'MT99BB (BIEF) : MATRIX NOT IMPLEMENTED:',A16)
         CALL PLANTE(0)
         STOP

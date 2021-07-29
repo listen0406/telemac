@@ -1,12 +1,12 @@
-!                    *****************
-                     SUBROUTINE VECTOS
-!                    *****************
+!                   *****************
+                    SUBROUTINE VECTOS
+!                   *****************
 !
      &(SVEC,VEC,OP,FORMUL,
      & XMUL,F,G,H,U,V,W,SF,SG,SH,SU,SV,SW,
      & T,LEGO,
-     & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
-     & XNOR,YNOR,ZNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
+     & XEL,YEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
+     & XNOR,YNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
      & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
 !
 !***********************************************************************
@@ -130,11 +130,9 @@
 !| VEC            |<->| RESULTING VECTOR
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| ZEL            |-->| ELEVATIONS OF POINTS IN THE MESH, PER ELEMENT
 !| XMUL           |-->| MULTIPLICATION COEFFICIENT
 !| XNOR           |-->| X-COMPONENT OF NORMAL VECTOR
 !| YNOR           |-->| Y-COMPONENT OF NORMAL VECTOR
-!| ZNOR           |-->| Z-COMPONENT OF NORMAL VECTOR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VECTOS => VECTOS
@@ -151,11 +149,11 @@
       INTEGER, INTENT(IN) :: NELBOR(NELEBX),NULONE(NELEBX,*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX),LGSEG(NELEB)
-      DOUBLE PRECISION, INTENT(IN)    :: XEL(*),YEL(*),ZEL(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XEL(*),YEL(*)
       DOUBLE PRECISION, INTENT(IN)    :: XPT(*),YPT(*),ZPT(*)
-      DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*),ZNOR(*)
+      DOUBLE PRECISION, INTENT(IN)    :: XNOR(*),YNOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: T(DIM1T,*),VEC(*)
-      DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(NELMAX)
+      DOUBLE PRECISION, INTENT(IN)    :: XMUL,MASKEL(*)
 !
 !     STRUCTURES OF FUNCTIONS F, G, H, U, V, W AND REAL DATA
 !
@@ -174,6 +172,7 @@
 !
       INTEGER ICOORD,IDP,NDP,I
       LOGICAL INIT,SPECAD
+      INTEGER NELEM2
 !
       INTEGER(KIND=K8), POINTER :: PWI8(:)
 !
@@ -202,7 +201,7 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC00AA(XMUL,SURFAC,NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+          CALL VC00AA(XMUL,SURFAC,NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -210,8 +209,8 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC00BB(XMUL,SURFAC,NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3),T(1,4))
+          CALL VC00BB(XMUL,SURFAC,NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3),T(1,4))
 !
 !
 !-----------------------------------------------------------------------
@@ -220,8 +219,8 @@
 !
         ELSEIF(IELM1.EQ.13) THEN
 !
-             CALL VC00CC(XMUL,SURFAC,NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+          CALL VC00CC(XMUL,SURFAC,NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
 !
@@ -229,7 +228,7 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC00OO(XMUL,SURFAC,NELEM,NELMAX,T(1,1),T(1,2))
+!         CALL VC00OO(XMUL,SURFAC,NELEM,NELMAX,T(1,1),T(1,2))
 !
 !-----------------------------------------------------------------------
 !
@@ -248,7 +247,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC00TT(XMUL,XPT,YPT,ZPT,SURFAC,
+          CALL VC00TT(XMUL,XPT,YPT,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL,
      &                BIEF_NBPTS(11,MESH),BIEF_NBPTS(10,MESH),IELM1)
@@ -260,9 +259,9 @@
 !
         ELSEIF(IELM1.EQ.61) THEN
 !
-             CALL VC00FT(XMUL,XPT,YPT,ZPT,
-     &                   IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),NBOR,
-     &                   NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
+          CALL VC00FT(XMUL,XPT,YPT,ZPT,
+     &                IKLBOR(1,1),IKLBOR(1,2),IKLBOR(1,3),NBOR,
+     &                NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
 !
 !
 !-----------------------------------------------------------------------
@@ -290,10 +289,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -311,9 +308,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC01AA(XMUL,SF,F,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3) )
+          CALL VC01AA(XMUL,SF,F,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3) )
 !
 !-----------------------------------------------------------------------
 !
@@ -322,19 +319,19 @@
 !
         ELSEIF(IELM1.EQ.61.OR.IELM1.EQ.81) THEN
 !
-           IF(FORMUL(7:7).NE.'2') THEN
+          IF(FORMUL(7:7).NE.'2') THEN
 !
-              CALL VC01FT(XMUL,SF,F,XPT,YPT,ZPT,
-     &                    IKLBOR(1,1),IKLBOR(1,2),
-     &                    IKLBOR(1,3),NBOR,
-     &                    NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
-           ELSE
+            CALL VC01FT(XMUL,SF,F,XPT,YPT,ZPT,
+     &                  IKLBOR(1,1),IKLBOR(1,2),
+     &                  IKLBOR(1,3),NBOR,
+     &                  NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
+          ELSE
 !
-              CALL VC01FT2(XMUL,SF,F,SG,G,XPT,YPT,ZPT,
-     &                     IKLBOR(1,1),IKLBOR(1,2),
-     &                     IKLBOR(1,3),NBOR,
-     &                     NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
-           ENDIF
+            CALL VC01FT2(XMUL,SF,F,SG,G,XPT,YPT,ZPT,
+     &                   IKLBOR(1,1),IKLBOR(1,2),
+     &                   IKLBOR(1,3),NBOR,
+     &                   NELEB,NELEBX,T(1,1),T(1,2),T(1,3))
+          ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -342,9 +339,9 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC01BB(XMUL,SF,F,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4) )
+          CALL VC01BB(XMUL,SF,F,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4) )
 !
 !-----------------------------------------------------------------------
 !
@@ -352,9 +349,9 @@
 !
         ELSEIF(IELM1.EQ.1) THEN
 !
-             CALL VC01OO(XMUL,SF,F,LGSEG,
-     &                   IKLBOR(1,1),IKLBOR(1,2),NBOR,NELEB,NELEBX,
-     &                   T(1,1),T(1,2)  )
+          CALL VC01OO(XMUL,SF,F,LGSEG,
+     &                IKLBOR(1,1),IKLBOR(1,2),NBOR,NELEB,NELEBX,
+     &                T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !
@@ -375,10 +372,10 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             CALL VC01PP(XMUL,SF,F,ZPT,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),T(1,5),T(1,6))
+          CALL VC01PP(XMUL,SF,F,ZPT,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
 !
@@ -386,9 +383,9 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             CALL VC01TT(XMUL,SF,F,XPT,YPT,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
+          CALL VC01TT(XMUL,SF,F,XPT,YPT,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
 !
 !-----------------------------------------------------------------------
 !
@@ -396,9 +393,9 @@
 !
         ELSEIF(IELM1.EQ.30) THEN
 !
-             CALL VC01TT0(XMUL,SF,F,XPT,YPT,ZPT,
-     &                   IKLE(:,1),IKLE(:,2),IKLE(:,3),IKLE(:,4),
-     &                   NELEM,NELMAX,VEC)
+          CALL VC01TT0(XMUL,SF,F,XPT,YPT,ZPT,
+     &                IKLE(:,1),IKLE(:,2),IKLE(:,3),IKLE(:,4),
+     &                NELEM,NELMAX,VEC)
 !
 !
 !-----------------------------------------------------------------------
@@ -413,10 +410,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -449,10 +444,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -470,10 +463,10 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC03AA(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     &                   XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3) )
+          CALL VC03AA(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
+     &                XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3) )
 !
 !-----------------------------------------------------------------------
 !
@@ -481,10 +474,10 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC03BB(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     &                   XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4) )
+          CALL VC03BB(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
+     &                XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4) )
 !
 !-----------------------------------------------------------------------
 !
@@ -492,10 +485,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC03OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC03OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -509,10 +502,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -533,9 +524,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC04AA(XMUL,SU,SV,U,V,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),SPECAD)
+          CALL VC04AA(XMUL,SU,SV,U,V,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),SPECAD)
 !
 !-----------------------------------------------------------------------
 !
@@ -543,12 +534,14 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XEL,YEL,ZPT,
+          NELEM2 = BIEF_NBPTS(10,MESH)
+          CALL VC04PP(XMUL,SU,SV,SW,U,V,W,F,H(1:NELEM2*2),
+     &                XEL,YEL,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),T(1,5),T(1,6),SPECAD,FORMUL,
 !                     THIS IS TO RETRIEVE THE NUMBER OF TRIANGLES
-     &                BIEF_NBPTS(10,MESH))
+     &                NELEM2)
 !
 !-----------------------------------------------------------------------
 !
@@ -556,7 +549,7 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,SF,SG,SH,F,G,H,XPT,YPT,ZPT,
+          CALL VC04TT(XMUL,SU,SV,SW,U,V,W,F,H,XPT,YPT,ZPT,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
      &                NELEM,NELMAX,T(1,1),T(1,2),
      &                T(1,3),T(1,4),FORMUL,SPECAD,
@@ -576,10 +569,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -650,10 +641,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -671,8 +660,8 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC08AA(XMUL,SF,SU,SV,F,U,V,XEL,YEL,IKLE,
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3) , FORMUL )
+          CALL VC08AA(XMUL,SF,SU,SV,F,U,V,XEL,YEL,IKLE,
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3) , FORMUL )
 !
 !-----------------------------------------------------------------------
 !
@@ -680,10 +669,10 @@
 !
         ELSEIF(IELM1.EQ.13) THEN
 !
-             CALL VC08CC(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
-     &            IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &            IKLE(1,5),IKLE(1,6),NELEM,NELMAX,
-     &            T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6),FORMUL)
+          CALL VC08CC(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
+     &         IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &         IKLE(1,5),IKLE(1,6),NELEM,NELMAX,
+     &         T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6),FORMUL)
 !
 !-----------------------------------------------------------------------
 !
@@ -691,9 +680,9 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC08BB(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
-     &            IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &            NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
+          CALL VC08BB(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
+     &         IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &         NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
 !
 !-----------------------------------------------------------------------
 !
@@ -701,10 +690,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC08OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC08OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !
 !-----------------------------------------------------------------------
@@ -713,10 +702,10 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             CALL VC08PP(XMUL,SF,SU,SV,SW,F,U,V,W,XEL,YEL,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),T(1,5),T(1,6))
+          CALL VC08PP(XMUL,SF,SU,SV,SW,F,U,V,W,XEL,YEL,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
 !
@@ -724,10 +713,10 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             CALL VC08TT(XMUL,SF,SU,SV,SW,F,U,V,W,XPT,YPT,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4))
+          CALL VC08TT(XMUL,SF,SU,SV,SW,F,U,V,W,XPT,YPT,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -741,10 +730,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -774,10 +761,10 @@
 !
         IF(IELM1.EQ.41) THEN
 !
-             CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3))
+          CALL VC18PP(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -795,10 +782,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -816,9 +801,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC09AA(XMUL,SF,SG,SU,SV,F,G,U,V,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3) )
+          CALL VC09AA(XMUL,SF,SG,SU,SV,F,G,U,V,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3) )
 !
 !-----------------------------------------------------------------------
 !
@@ -826,10 +811,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC09OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC09OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -843,10 +828,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -864,10 +847,10 @@
 !
 !       IF(IELM1.EQ.11) THEN
 !
-!            CALL VC10AA(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-!    *                   T(1,1)   ,T(1,2)   ,T(1,3))
+!         CALL VC10AA(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+!    &                T(1,1)   ,T(1,2)   ,T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -875,8 +858,8 @@
 !
         IF(IELM1.EQ.1) THEN
 !
-             CALL VC10OO(XMUL,SF,SU,SV,F,U,V,XNOR,YNOR,LGSEG,
-     &                   IKLBOR,NBOR,NELEB,NELEBX,T(1,1),T(1,2))
+          CALL VC10OO(XMUL,SF,SU,SV,F,U,V,XNOR,YNOR,LGSEG,
+     &                IKLBOR,NBOR,NELEB,NELEBX,T(1,1),T(1,2))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -890,10 +873,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -943,10 +924,10 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC11BB(XMUL,SF,SG,F,G,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3),T(1,4) , ICOORD )
+          CALL VC11BB(XMUL,SF,SG,F,G,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3),T(1,4) , ICOORD )
 !
 !-----------------------------------------------------------------------
 !
@@ -954,10 +935,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC11OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC11OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !
@@ -965,11 +946,11 @@
 !
         ELSEIF(IELM1.EQ.41) THEN
 !
-             CALL VC11PP(XMUL,SF,SG,F,G,
-     &                   XEL,YEL,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
+          CALL VC11PP(XMUL,SF,SG,F,G,
+     &                XEL,YEL,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -977,11 +958,11 @@
 !
         ELSEIF(IELM1.EQ.31.OR.IELM1.EQ.51) THEN
 !
-             CALL VC11TT(XMUL,SF,SG,F,G,
-     &                   XPT,YPT,ZPT,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),
-     &                   T(1,3),T(1,4),ICOORD)
+          CALL VC11TT(XMUL,SF,SG,F,G,
+     &                XPT,YPT,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),ICOORD)
 !
         ELSEIF(IELM1.EQ.30) THEN
 !
@@ -992,12 +973,12 @@
 ! THAT LEGO IS ALSO SET TO .FALSE. TO AVOID
 ! CALLING ASSVEC AT THE END OF THE SUBROUTINE.
 !
-             CALL VC11TT0(XMUL,SF,SG,F,G,
-     &                    XPT,YPT,ZPT,
-     &                    IKLE(1:NELEM,1),IKLE(1:NELEM,2),
-     &                    IKLE(1:NELEM,3),IKLE(1:NELEM,4),
-     &                    NELEM,MESH%NPOIN,
-     &                    VEC,ICOORD)
+          CALL VC11TT0(XMUL,SF,SG,F,G,
+     &                 XPT,YPT,ZPT,
+     &                 IKLE(1:NELEM,1),IKLE(1:NELEM,2),
+     &                 IKLE(1:NELEM,3),IKLE(1:NELEM,4),
+     &                 NELEM,MESH%NPOIN,
+     &                 VEC,ICOORD)
 !
 !
 !-----------------------------------------------------------------------
@@ -1012,10 +993,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1043,9 +1022,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC13AA(XMUL,SF,F,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3),ICOORD)
+          CALL VC13AA(XMUL,SF,F,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,1),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3),ICOORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -1053,9 +1032,9 @@
 !
         ELSEIF(IELM1.EQ.12) THEN
 !
-             CALL VC13BB(XMUL,SF,F,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NELEM,
-     &                   NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),ICOORD)
+          CALL VC13BB(XMUL,SF,F,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NELEM,
+     &                NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),ICOORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -1063,12 +1042,12 @@
 !
         ELSEIF(IELM1.EQ.13) THEN
 !
-            CALL VC13CC(XMUL,SF,F,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),
-     &                   IKLE(1,4),IKLE(1,5),IKLE(1,6),
-     &                   NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3),
-     &                   T(1,4),T(1,5),T(1,6),ICOORD)
+          CALL VC13CC(XMUL,SF,F,XEL,YEL,
+     &                 IKLE(1,1),IKLE(1,2),IKLE(1,3),
+     &                 IKLE(1,4),IKLE(1,5),IKLE(1,6),
+     &                 NELEM,NELMAX,
+     &                 T(1,1),T(1,2),T(1,3),
+     &                 T(1,4),T(1,5),T(1,6),ICOORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -1076,10 +1055,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC13OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC13OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !
 !
@@ -1089,10 +1068,10 @@
 !
 !       ELSEIF(IELM1.EQ.2) THEN
 !
-!            CALL VC13OC(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
-!    *                   T(1,1),T(1,2),T(1,3)  )
+!         CALL VC13OC(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
+!    &                T(1,1),T(1,2),T(1,3)  )
 !
 !
 !-----------------------------------------------------------------------
@@ -1115,8 +1094,7 @@
      &                T(1,3),T(1,4),T(1,5),T(1,6),ICOORD,FORMUL)
 !
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
+            WRITE(LU,1001) FORMUL
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1136,8 +1114,7 @@
      &                  T(1,3),T(1,4),ICOORD,FORMUL)
 !
           ELSE
-            IF(LNG.EQ.1) WRITE(LU,1000) FORMUL
-            IF(LNG.EQ.2) WRITE(LU,1001) FORMUL
+            WRITE(LU,1001) FORMUL
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -1154,10 +1131,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1175,9 +1150,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC14AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3))
+          CALL VC14AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -1185,10 +1160,10 @@
 !
 !       ELSEIF(IELM1.EQ.12) THEN
 !
-!            CALL VC14BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NELEM,
-!    *                   NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
+!         CALL VC14BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),NELEM,
+!    &                NELMAX,T(1,1),T(1,2),T(1,3),T(1,4))
 !
 !-----------------------------------------------------------------------
 !
@@ -1196,10 +1171,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC14OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
-!    *                   T(1,1),T(1,2))
+!         CALL VC14OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,XNOR,YNOR,ZNOR,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NBOR,NELEM,NELMAX,
+!    &                T(1,1),T(1,2))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -1213,10 +1188,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1233,10 +1206,18 @@
 !       ELEMENT P1 TRIANGLE
 !
         IF(IELM1.EQ.11) THEN
-           CALL VC17AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
-     &                 IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                 T(1,1),T(1,2),T(1,3))
+          CALL VC17AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3))
 !
+!
+!       ELEMENT P1 PRISM
+!
+        ELSEIF(IELM1.EQ.41) THEN
+          CALL VC17PP(XMUL,SURFAC,SU,SV,SW,U,V,W,XEL,YEL,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6))
 
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE
@@ -1244,10 +1225,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1264,9 +1243,13 @@
 !       ELEMENT P1 TRIANGLE
 !
         IF(IELM1.EQ.11) THEN
-          CALL VC18AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+          CALL VC21AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
      &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
      &                T(1,1),T(1,2),T(1,3))
+        ELSEIF(IELM1.EQ.41) THEN
+          CALL VC21PP(XMUL,SF,F,XEL,YEL,ZPT,SURFAC,IKLE(1,1),IKLE(1,2),
+     &                IKLE(1,3),IKLE(1,4),IKLE(1,5),IKLE(1,6),NELEM,
+     &                NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE
@@ -1278,6 +1261,35 @@
           IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
           IF (LNG.EQ.1) WRITE(LU,2000) IELM1
           IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
+
+      ELSEIF(FORMUL(1:16).EQ.'STRAIN          ') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE
+!
+        IF(IELM1.EQ.11) THEN
+          CALL VC20AA(XMUL,SU,SV,U,V,XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3))
+        ELSEIF(IELM1.EQ.41) THEN
+          CALL VC20PP(XMUL,SURFAC,SU,SV,SW,U,V,W,XEL,YEL,ZPT,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+     &                T(1,3),T(1,4),T(1,5),T(1,6))
+
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1295,9 +1307,9 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC15AA(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-     &                   NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+          CALL VC15AA(XMUL,SF,SU,SV,F,U,V,XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+     &                NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -1305,10 +1317,10 @@
 !
 !       ELSEIF(IELM1.EQ.12) THEN
 !
-!            CALL VC15BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *            XEL,YEL,ZEL,SURFAC,
-!    *            IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-!    *            NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
+!         CALL VC15BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &         XEL,YEL,ZEL,SURFAC,
+!    &         IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+!    &         NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
 !
 !-----------------------------------------------------------------------
 !
@@ -1316,10 +1328,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC15OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC15OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -1333,10 +1345,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1354,10 +1364,10 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC16AA(XMUL,SF,SG,SU,SV,F,G,U,V,XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),
-     &                   NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3) )
+          CALL VC16AA(XMUL,SF,SG,SU,SV,F,G,U,V,XEL,YEL,SURFAC,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),
+     &                NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3) )
 !
 !-----------------------------------------------------------------------
 !
@@ -1365,10 +1375,10 @@
 !
 !       ELSEIF(IELM1.EQ.12) THEN
 !
-!            CALL VC16BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *            XEL,YEL,ZEL,SURFAC,
-!    *            IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-!    *            NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
+!         CALL VC16BB(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &         XEL,YEL,ZEL,SURFAC,
+!    &         IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+!    &         NELEM,NELMAX,T(1,1),T(1,2),T(1,3),T(1,4),FORMUL)
 !
 !-----------------------------------------------------------------------
 !
@@ -1376,10 +1386,10 @@
 !
 !       ELSEIF(IELM1.EQ.1) THEN
 !
-!            CALL VC16OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
-!    *                   XEL,YEL,ZEL,SURFAC,
-!    *                   IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
-!    *                   T(1,1),T(1,2)  )
+!         CALL VC16OO(XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,
+!    &                XEL,YEL,ZEL,SURFAC,
+!    &                IKLE(1,1),IKLE(1,2),NELEM,NELMAX,
+!    &                T(1,1),T(1,2)  )
 !
 !
 !-----------------------------------------------------------------------
@@ -1388,10 +1398,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1410,10 +1418,10 @@
 !
         IF(IELM1.EQ.11) THEN
 !
-             CALL VC19AA(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
-     &                   XEL,YEL,SURFAC,
-     &                   IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
-     &                   T(1,1),T(1,2),T(1,3),FORMUL)
+          CALL VC19AA(XMUL,SF,SG,SH,SU,SV,F,G,H,U,V,
+     &                XEL,YEL,
+     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),NELEM,NELMAX,
+     &                T(1,1),T(1,2),T(1,3),FORMUL)
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -1427,10 +1435,8 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-          IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-          IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-          IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
           CALL PLANTE(1)
           STOP
 !
@@ -1446,8 +1452,7 @@
 !=======================================================================
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+        WRITE(LU,1001) FORMUL
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1463,9 +1468,7 @@
         ELSEIF(OP(1:1).EQ.'+') THEN
           INIT = .FALSE.
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,3000) OP
-          IF (LNG.EQ.2) WRITE(LU,3001) OP
-3000      FORMAT(1X,'VECTOS (BIEF) : OP NON PREVU :',A1)
+          WRITE(LU,3001) OP
 3001      FORMAT(1X,'VECTOS (BIEF) : OP NOT RECOGNISED:',A1)
           CALL PLANTE(1)
           STOP
@@ -1475,11 +1478,11 @@
 !
         IF(DIMENS(IELM1).EQ.MESH%DIM1) THEN
           IF(MODASS.EQ.1) THEN
-            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,
      &                  T,INIT,LV,MSK,MASKEL,NDP)
 !
           ELSEIF(MODASS.EQ.3 ) THEN
-            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,IELM1,
+            CALL ASSVEC(VEC, IKLE, NPT ,NELEM,NELMAX,
      &                  T,INIT,LV,MSK,MASKEL,NDP,SVEC%E)
 !
           ELSEIF(MODASS.EQ.2) THEN
@@ -1501,17 +1504,12 @@
               CALL INTEGER_TO_DOUBLE('+',MESH%TI8,VEC,NPT,QT)
             ENDIF
           ELSE
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'VECTOS : MODASS=',MODASS,' CAS NON PREVU'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'VECTOS: MODASS=',MODASS,' UNEXPECTED CASE'
-            ENDIF
+            WRITE(LU,*) 'VECTOS: MODASS=',MODASS,' UNEXPECTED CASE'
             CALL PLANTE(1)
             STOP
           ENDIF
         ELSEIF(NELEB.GT.0) THEN
-          CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,IELM1,
+          CALL ASSVEC(VEC, IKLBOR, NPT ,NELEB,NELEBX,
      &                T,INIT,LV,MSK,MASKEL,NDP)
         ENDIF
 !

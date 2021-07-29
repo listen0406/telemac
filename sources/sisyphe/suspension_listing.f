@@ -1,6 +1,6 @@
-!                    *******************************
-                     SUBROUTINE SUSPENSION_LISTING !
-!                    *******************************
+!                   *******************************
+                    SUBROUTINE SUSPENSION_LISTING !
+!                   *******************************
 !
      &(MESH,CST,ZFCL_S,UCONV,VCONV,MASKEL,IELMT,DT,MSK,T1)
 !
@@ -33,6 +33,12 @@
 !+   Name of variables
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CST            |<->| CONCENTRATION AT TIME T(N+1)
 !| DT             |-->| TIME STEP IN SECONDS
@@ -50,9 +56,7 @@
      &    EX_SUSPENSION_LISTING => SUSPENSION_LISTING
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_MAX
       IMPLICIT NONE
 !
       ! 2/ GLOBAL VARIABLES
@@ -69,11 +73,7 @@
       ! ------------------
       INTEGER          :: IMAX,IMA
       DOUBLE PRECISION :: XMAX,XMA
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER                        P_IMAX
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN,P_IMAX
-!##< JR @ RWTH
+!
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
@@ -82,87 +82,76 @@
 !
       CALL MAXI(XMAX,IMAX,CST%R,MESH%NPOIN)
       IF(NCSIZE.GT.1) THEN
-        XMA=P_DMAX(XMAX)
+        XMA=P_MAX(XMAX)
         IF(XMAX.EQ.XMA) THEN
           IMA=MESH%KNOLG%I(IMAX)
         ELSE
           IMA=0
         ENDIF
-        IMA=P_IMAX(IMA)
+        IMA=P_MAX(IMA)
       ELSE
         IMA=IMAX
         XMA=XMAX
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,500) XMA, IMA
-      IF(LNG.EQ.2) WRITE(LU,510) XMA, IMA
+      WRITE(LU,510) XMA, IMA
       CALL MINI(XMAX, IMAX, CST%R, MESH%NPOIN)
       IF(NCSIZE.GT.1) THEN
-        XMA=P_DMIN(XMAX)
+        XMA=P_MIN(XMAX)
         IF(XMAX.EQ.XMA) THEN
           IMA=MESH%KNOLG%I(IMAX)
         ELSE
           IMA=0
         ENDIF
-        IMA=P_IMAX(IMA)
+        IMA=P_MAX(IMA)
       ELSE
         IMA=IMAX
         XMA=XMAX
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,501) XMA, IMA
-      IF(LNG.EQ.2) WRITE(LU,511) XMA, IMA
+      WRITE(LU,511) XMA, IMA
       CALL MAXI(XMAX, IMAX, ZFCL_S%R, MESH%NPOIN)
       IF(NCSIZE.GT.1) THEN
-        XMA=P_DMAX(XMAX)
+        XMA=P_MAX(XMAX)
         IF(XMAX.EQ.XMA) THEN
           IMA=MESH%KNOLG%I(IMAX)
         ELSE
           IMA=0
         ENDIF
-        IMA=P_IMAX(IMA)
+        IMA=P_MAX(IMA)
       ELSE
         IMA=IMAX
         XMA=XMAX
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,502) XMA, IMA
-      IF(LNG.EQ.2) WRITE(LU,512) XMA, IMA
+      WRITE(LU,512) XMA, IMA
       CALL MINI(XMAX, IMAX, ZFCL_S%R, MESH%NPOIN)
       IF(NCSIZE.GT.1) THEN
-        XMA=P_DMIN(XMAX)
+        XMA=P_MIN(XMAX)
         IF(XMAX.EQ.XMA) THEN
           IMA=MESH%KNOLG%I(IMAX)
         ELSE
           IMA=0
         ENDIF
-        IMA=P_IMAX(IMA)
+        IMA=P_MAX(IMA)
       ELSE
         IMA=IMAX
         XMA=XMAX
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,503) XMA, IMA
-      IF(LNG.EQ.2) WRITE(LU,513) XMA, IMA
+      WRITE(LU,513) XMA, IMA
 !
       CALL CFLPSI(T1, UCONV, VCONV, DT, IELMT, MESH, MSK, MASKEL)
       CALL MAXI(XMAX, IMAX, T1%R, MESH%NPOIN)
       IF(NCSIZE.GT.1) THEN
-        XMA=P_DMAX(XMAX)
+        XMA=P_MAX(XMAX)
         IF(XMAX.EQ.XMA) THEN
           IMA=MESH%KNOLG%I(IMAX)
         ELSE
           IMA=0
         ENDIF
-        IMA=P_IMAX(IMA)
+        IMA=P_MAX(IMA)
       ELSE
         IMA=IMAX
         XMA=XMAX
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,507) XMA,IMA
-      IF(LNG.EQ.2) WRITE(LU,517) XMA,IMA
-      !----------------------------------------------------------------!
-500   FORMAT(' CONCENTRATION MAXIMALE     : ',G16.7,' %, NOEUD = ',1I8)
-501   FORMAT(' CONCENTRATION MINIMALE     : ',G16.7,' %, NOEUD = ',1I8)
-502   FORMAT(' EVOLUTION MAXIMALE         : ',G16.7,'  , NOEUD = ',1I8)
-503   FORMAT(' EVOLUTION MINIMALE         : ',G16.7,'  , NOEUD = ',1I8)
-507   FORMAT(' CFL MAX POUR LA SUSPENSION : ',G16.7,'  , NOEUD = ',1I8)
+      WRITE(LU,517) XMA,IMA
       !----------------------------------------------------------------!
 510   FORMAT(' MAXIMAL CONCENTRATION    : ',G16.7,' %, NODE = ',1I8)
 511   FORMAT(' MINIMAL CONCENTRATION    : ',G16.7,' %, NODE = ',1I8)

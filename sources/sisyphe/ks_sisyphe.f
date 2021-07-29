@@ -3,7 +3,7 @@
 !                   *********************
 !
      &(IKS,KS,KSP,KSR,KSPRATIO,HOULE,GRAV,XMVE,XMVS,VCE,
-     & HMIN,HN,ACLADM,UNORM,UW,TW,NPOIN)
+     & HN,ACLADM,UNORM,UW,TW,NPOIN)
 !
 !***********************************************************************
 ! SISYPHE   V6P1                                   21/07/2011
@@ -52,7 +52,7 @@
       INTEGER,            INTENT(IN)  :: NPOIN,IKS
       LOGICAL,            INTENT(IN)  :: HOULE
       DOUBLE PRECISION,   INTENT(IN)  :: XMVE,XMVS, VCE,GRAV
-      DOUBLE PRECISION,   INTENT(IN)  :: HMIN,KSPRATIO
+      DOUBLE PRECISION,   INTENT(IN)  :: KSPRATIO
       TYPE(BIEF_OBJ), INTENT(IN)      :: HN,UNORM
       TYPE(BIEF_OBJ), INTENT(IN)      :: TW,UW
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: KS,KSP,KSR
@@ -111,11 +111,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,200) IKS
-        IF(LNG.EQ.2) WRITE(LU,201) IKS
-200     FORMAT(1X,'KS_SISYPHE :',/,1X,
-     &            'OPTION DU PREDICTEUR DE RUGOSITE',/,1X,
-     &            'VALEUR NON PREVUE : ',1I6)
+        WRITE(LU,201) IKS
 201     FORMAT(1X,'KS_SISYPHE:',/,1X,
      &            'BED ROUGHNESS PREDICTOR OPTION',/,1X,
      &            'UNEXPECTED VALUE:',1I6)

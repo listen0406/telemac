@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VC18PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC18PP
+!                   *****************
 !
-     &(XMUL,SF,SU,SV,F,U,V,X,Y,Z,
+     &(XMUL,SF,SU,SV,F,U,V,X,Y,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,W1,W2,W3)
 !
 !***********************************************************************
@@ -68,7 +68,6 @@
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
 !| XMUL           |-->| MULTIPLICATION COEFFICIENT
-!| Z              |-->| ELEVATIONS OF POINTS ,PER POINT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_VC18PP => VC18PP
@@ -82,7 +81,7 @@
       INTEGER, INTENT(IN) :: IKLE1(NELMAX),IKLE2(NELMAX),IKLE3(NELMAX)
       INTEGER, INTENT(IN) :: IKLE4(NELMAX),IKLE5(NELMAX),IKLE6(NELMAX)
 !
-      DOUBLE PRECISION, INTENT(IN) :: X(NELMAX,6),Y(NELMAX,6),Z(*),XMUL
+      DOUBLE PRECISION, INTENT(IN) :: X(NELMAX,6),Y(NELMAX,6),XMUL
       DOUBLE PRECISION, INTENT(INOUT) ::W1(NELMAX),W2(NELMAX),W3(NELMAX)
 !
 !     STRUCTURES OF F, U, V AND REAL DATA
@@ -236,18 +235,9 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,201) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,301)
-100     FORMAT(1X,'VC18PP (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,201) IELMU,SU%NAME
+        WRITE(LU,301)
 101     FORMAT(1X,'VC18PP (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

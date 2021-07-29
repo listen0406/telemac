@@ -16,11 +16,11 @@
       INTEGER, INTENT(IN) :: LNG
       INTEGER, INTENT(IN) :: NFIC
       !
-      INTEGER :: I1,I2,I3,J,J1,J2,J3,IRUB,IKEY,IERR
+      INTEGER :: I1,I2,I3,J,IRUB,IKEY,IERR
       INTEGER :: IRUB1
       INTEGER :: IRUB2
       INTEGER :: IRUB3
-      CHARACTER(LEN=144), ALLOCATABLE :: TO_SORT1(:)
+      CHARACTER(LEN=PATH_LEN), ALLOCATABLE :: TO_SORT1(:)
       INTEGER :: ORDERED_KEY1(*)
       INTEGER, ALLOCATABLE :: ORDERED_RUB1(:)
       INTEGER, ALLOCATABLE :: ORDERED_RUB2(:)
@@ -35,7 +35,7 @@
       ALLOCATE(TO_SORT1(NRUB(LNG,1)),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'TO_SORT1')
       DO IRUB=1,NRUB(LNG,1)
-        TO_SORT1(IRUB) = REPEAT(' ',144)
+        TO_SORT1(IRUB) = REPEAT(' ',PATH_LEN)
         TO_SORT1(IRUB) = RUBRIQUE(LNG,IRUB,1)
       ENDDO
       CALL SHELL_STRING(NRUB(LNG,1),TO_SORT1,ORDERED_RUB1)
@@ -60,7 +60,7 @@
         ALLOCATE(TO_SORT1(NRUB(LNG,2)),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'TO_SORT1')
         DO IRUB=1,NRUB(LNG,2)
-          TO_SORT1(IRUB) = REPEAT(' ',144)
+          TO_SORT1(IRUB) = REPEAT(' ',PATH_LEN)
           TO_SORT1(IRUB) = RUBRIQUE(LNG,IRUB,2)
         ENDDO
         CALL SHELL_STRING(NRUB(LNG,2),TO_SORT1,ORDERED_RUB2)
@@ -88,7 +88,7 @@
             ALLOCATE(TO_SORT1(NRUB(LNG,3)),STAT=IERR)
             CALL CHECK_ALLOCATE(IERR,'TO_SORT1')
             DO IRUB=1,NRUB(LNG,3)
-              TO_SORT1(IRUB) = REPEAT(' ',144)
+              TO_SORT1(IRUB) = REPEAT(' ',PATH_LEN)
               TO_SORT1(IRUB) = RUBRIQUE(LNG,IRUB,3)
             ENDDO
             CALL SHELL_STRING(NRUB(LNG,3),TO_SORT1,ORDERED_RUB3)
@@ -127,11 +127,11 @@
       !
       IMPLICIT NONE
       !
-      CHARACTER(LEN=144), INTENT(IN) :: FILENAME
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
       INTEGER, INTENT(IN) :: LNG
       !
-      INTEGER :: NFIC,I,J,IERR,IKEY,IRUB,ILNG
-      CHARACTER(LEN=144), ALLOCATABLE :: TO_SORT1(:),TO_SORT2(:)
+      INTEGER :: I,NFIC,IERR,IKEY
+      CHARACTER(LEN=PATH_LEN), ALLOCATABLE :: TO_SORT1(:),TO_SORT2(:)
       INTEGER, ALLOCATABLE :: ORDERED_KEY1(:),ORDERED_KEY2(:)
       INTEGER, ALLOCATABLE :: ORDERED_RUB(:)
 !
@@ -147,8 +147,8 @@
       ! First Chapter the list of all keywords with informations
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\chapter{Liste detaille des mots clefs}'
+      IF(LNG.EQ.LNG_FR) THEN
+        WRITE(NFIC,'(A)') '\chapter{Liste detaillée des mots clefs}'
       ELSE
         WRITE(NFIC,'(A)') '\chapter{Detail list of keywords}'
       ENDIF
@@ -169,8 +169,8 @@
       CALL CHECK_ALLOCATE(IERR,'ORDERED_RUB')
       ! Initialising list of keywords
       DO IKEY=1,NKEY
-        TO_SORT1(IKEY) = REPEAT(' ',144)
-        TO_SORT2(IKEY) = REPEAT(' ',144)
+        TO_SORT1(IKEY) = REPEAT(' ',PATH_LEN)
+        TO_SORT2(IKEY) = REPEAT(' ',PATH_LEN)
         TO_SORT1(IKEY)(1:72) = MYDICO(IKEY)%KNOM(LNG)
         TO_SORT2(IKEY)(1:72) = MYDICO(IKEY)%KNOM(3-LNG)
       ENDDO
@@ -192,32 +192,32 @@
         ! Type
         SELECT CASE(MYDICO(IKEY)%KTYPE)
         CASE(1) ! INTEGER
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Entier\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Integer\\"
           ENDIF
         CASE(2) ! REAL
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Réel\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Real\\"
           ENDIF
         CASE(3) ! LOGICAL
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Logique\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & Logical\\"
           ENDIF
         CASE(4) ! CHARACTER
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(NFIC,'(A)') "Type : & Caractère\\"
           ELSE
             WRITE(NFIC,'(A)') "Type : & String\\"
           ENDIF
         END SELECT
         ! Size
-        IF(LNG.EQ.1) THEN
+        IF(LNG.EQ.LNG_FR) THEN
           WRITE(NFIC,'(A,I2,A)') "Taille : & ",MYDICO(IKEY)%TAILLE,"\\"
         ELSE
           WRITE(NFIC,'(A,I2,A)')
@@ -228,8 +228,8 @@
         ! Default values
         CALL WRITE_DEFAULT(NFIC,IKEY,LNG)
         ! And the name of the keyword in the other language
-        IF(LNG.EQ.1) THEN
-          WRITE(NFIC,'(3A)') "Mot cles anglais : & ",
+        IF(LNG.EQ.LNG_FR) THEN
+          WRITE(NFIC,'(3A)') "Mot clef anglais : & ",
      &                         TRIM(MYDICO(IKEY)%KNOM(2)),"\\"
         ELSE
           WRITE(NFIC,'(3A)') "French keyword : & \telkey{",
@@ -251,7 +251,7 @@
       ! Keywsords by rubriques
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
+      IF(LNG.EQ.LNG_FR) THEN
         WRITE(NFIC,'(A)') '\chapter{Liste des mots clefs par rubrique}'
       ELSE
         WRITE(NFIC,'(A)')
@@ -263,10 +263,10 @@
 
 !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\chapter{glossaire}'
+      IF(LNG.EQ.LNG_FR) THEN
+        WRITE(NFIC,'(A)') '\chapter{Glossaire}'
       ELSE
-        WRITE(NFIC,'(A)') '\chapter{glossary}'
+        WRITE(NFIC,'(A)') '\chapter{Glossary}'
       ENDIF
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       WRITE(NFIC,'(A)') ' '
@@ -274,10 +274,10 @@
       ! Section list of keywords lng -> 3-lng
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\section{glossaire francais/anglais}'
+      IF(LNG.EQ.LNG_FR) THEN
+        WRITE(NFIC,'(A)') '\section{Glossaire francais/anglais}'
       ELSE
-        WRITE(NFIC,'(A)') '\section{english/french glossary}'
+        WRITE(NFIC,'(A)') '\section{English/French glossary}'
       ENDIF
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
       WRITE(NFIC,'(A)') ' '
@@ -298,8 +298,8 @@
       ! Section list of keywords 3-lng -> lng
       !
       WRITE(NFIC,'(A,A)') '%',REPEAT('-',80)
-      IF(LNG.EQ.1) THEN
-        WRITE(NFIC,'(A)') '\section{Glossaire Anglais/Francais}'
+      IF(LNG.EQ.LNG_FR) THEN
+        WRITE(NFIC,'(A)') '\section{Glossaire anglais/francais}'
       ELSE
         WRITE(NFIC,'(A)') '\section{French/English glossary}'
       ENDIF

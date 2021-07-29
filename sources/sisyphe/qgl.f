@@ -1,11 +1,11 @@
-!                    *****************************
-                     DOUBLE PRECISION FUNCTION QGL
-!                    *****************************
+!                   *****************************
+                    DOUBLE PRECISION FUNCTION QGL
+!                   *****************************
 !
      &(I,AT)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! SISYPHE
 !***********************************************************************
 !
 !brief    PRESCRIBES THE SOLID DISCHARGE FOR  IMPOSED
@@ -85,23 +85,13 @@
         ENDIF
 !
         CALL READ_FIC_CONC(QGL,FCT,AT,SIS_FILES(SISLIQ)%LU,
-     &                     ENTET,OKQGL(I))
+     &                     OKQGL(I))
 !
       ENDIF
 !
       IF(.NOT.OKQGL(I).OR.SIS_FILES(SISLIQ)%NAME(1:1).EQ.' ') THEN
-!       PROGRAMMABLE PART
-!       SL IS READ FROM THE STEERING FILE, BUT MAY BE CHANGED
-        IF(LNG.EQ.1) WRITE(LU,10 0) I
-100     FORMAT(1X,/,1X,'QG : DEBITS SOLIDES IMPOSEES EN NOMBRE'
-     &           ,/,1X,'     INSUFFISANT DANS LE FICHIER DES '
-     &           ,/,1X,'     PARAMETRES IL EN FAUT AU MOINS : ',1I6)
-        IF(LNG.EQ.2) WRITE(LU,101) I
-101     FORMAT(1X,/,1X,'QG: MORE PRESCRIBED SOLID DISCHARGES '
-     &           ,/,1X,'     ARE REQUIRED IN THE PARAMETER FILE'
-     &           ,/,1X,'     AT LEAST ',1I6,' MUST BE GIVEN')
-        CALL PLANTE(1)
-        STOP
+!       USER DEFINED
+        CALL USER_QGL(QGL,I,AT)
       ENDIF
 !
 !

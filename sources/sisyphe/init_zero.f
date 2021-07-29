@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE INIT_ZERO
-!                    ********************
+!                   ********************
+                    SUBROUTINE INIT_ZERO
+!                   ********************
 !
 !
 !***********************************************************************
@@ -66,7 +66,6 @@
       CALL OS('X=0     ', X=QSCLXS )
       CALL OS('X=0     ', X=QSCLYS )
 !
-! 7 FOLLOWING LINES ADDED BY JMH 22/04/2005
 ! PROVISIONAL INITIALISATION FOR FIRST OUTPUT IN RESULTS FILE
 !
       CALL OS('X=0     ', X=QSCL )  ! BLOCK OF SIZE NSICLA
@@ -77,7 +76,6 @@
       CALL OS('X=0     ', X=QSXC )
       CALL OS('X=0     ', X=QSYC )
 !
-! FOLLOWING LINE ADDED BY JMH 04/05/2005
 ! PROBABLY USEFUL ONLY IF(CHARR) AND WITH FINITE ELEMENTS
 !
       CALL OS('X=0     ', X=ZFCL_C )

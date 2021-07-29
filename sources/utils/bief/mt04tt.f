@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT04TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT04TT
+!                   *****************
 !
      &( T,XM,XMUL,SU,SV,SW,U,V,W,X,Y,Z,IKLE,NELEM,NELMAX,FORMUL)
 !
@@ -297,7 +297,7 @@
       A2 = -X3*Z4+X4*Z3+X2*Z4-Z2*X4-X2*Z3+Z2*X3
       A3 = -X3*Y4+X4*Y3+X2*Y4-Y2*X4-X2*Y3+Y2*X3
 !
-!     NOTE JMH : SIMPLIFICATIONS TO BE DONE HERE !!!!!!!!!!!!!!
+!     TODO:SIMPLIFICATIONS TO BE DONE HERE !!!!!!!!!!!!!!
 !
       AUX1 = U3*U2+U1*U3+U1*U2+U4**2+U1*U4+U4*U2+U3**2+U2**2+U1**2+U3*U4
 !
@@ -392,10 +392,7 @@
 !---------------------------------------------------------------
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM,SV%ELM,SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
-1000    FORMAT(1X,'MT04TT (BIEF) : MAUVAIS TYPE DE U,V OU W : ',
-     &  I6,1X,I6,1X,I6)
+        WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
 1001    FORMAT(1X,'MT04TT (BIEF) : WRONG TYPE OF U,V OR W: ',
      &  I6,1X,I6,1X,I6)
         CALL PLANTE(1)
@@ -408,9 +405,7 @@
 !
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,4000) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,4001) FORMUL
-4000    FORMAT(1X,'MT04TT (BIEF) : FORMULE NON PREVUE : ',A16)
+        WRITE(LU,4001) FORMUL
 4001    FORMAT(1X,'MT04TT (BIEF) : UNEXPECTED FORMULA: ',A16)
         CALL PLANTE(1)
         STOP

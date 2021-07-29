@@ -1,8 +1,8 @@
-!                    ****************************
-                     DOUBLE PRECISION FUNCTION TR
-!                    ****************************
+!                   ****************************
+                    DOUBLE PRECISION FUNCTION TR
+!                   ****************************
 !
-     &( I , ITRAC , N , IERR )
+     &( I , ITRAC , N, IERR )
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -119,12 +119,7 @@
           TR = TRACER(IRANK)
           OKTR(I,ITRAC)=.TRUE.
         ELSEIF(NTRACE.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,300) IRANK
-300       FORMAT(1X,/,1X,'TR : VALEURS IMPOSEES DU TRACEUR'
-     &             ,/,1X,'     EN NOMBRE INSUFFISANT'
-     &             ,/,1X,'     DANS LE FICHIER DES PARAMETRES'
-     &             ,/,1X,'     IL EN FAUT AU MOINS : ',1I6)
-          IF(LNG.EQ.2) WRITE(LU,301) IRANK
+          WRITE(LU,301) IRANK
 301       FORMAT(1X,/,1X,'TR : MORE PRESCRIBED TRACER VALUES'
      &             ,/,1X,'     ARE REQUIRED IN THE PARAMETER FILE'
      &             ,/,1X,'     AT LEAST ',1I6,' MUST BE GIVEN')

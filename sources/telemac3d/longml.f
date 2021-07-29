@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE LONGML
-!                    *****************
+!                   *****************
+                    SUBROUTINE LONGML
+!                   *****************
 !
-     & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN,ZF)
+     & (LM2,Z,HN,NPOIN3,NPOIN2,NPLAN,MIXING,KARMAN)
 !
 !***********************************************************************
 ! TELEMAC3D   V6P2                                   21/08/2010
@@ -40,6 +40,12 @@
 !+        02/12/2011
 !+   Z changed from 'elevation' to 'elevation above bottom'
 !+
+!
+!history  T BENSON (HRW)
+!+        30/08/2017
+!+   It was possible to get a negative viscosity in very shallow
+!+   areas with MIXING LENGTH MODEL=3. Now fixed to be 0.d0 at least.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| HN             |-->| WATER DEPTH AT TIME N
 !| KARMAN         |-->| KARMAN CONSTANT
@@ -50,7 +56,6 @@
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS ABOVE BOTTOM
-!| ZF             |-->| ELEVATION OF BOTTOM
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -62,7 +67,6 @@
 !
       DOUBLE PRECISION, INTENT(INOUT) :: LM2(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN3),HN(NPOIN2),KARMAN
-      DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -95,6 +99,7 @@
             I3D = I + (IPLAN-1)*NPOIN2
             HH=MAX(HN(I),1.D-6)
             LM2(I3D)=(1.D0-Z(I3D)/HH)*(KARMAN*Z(I3D))**2
+            LM2(I3D)=MAX(LM2(I3D),0.D0)
           ENDDO
         ENDDO
 !
@@ -130,8 +135,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,11) MIXING
-        IF (LNG.EQ.2) WRITE(LU,12) MIXING
+        WRITE(LU,12) MIXING
         CALL PLANTE(1)
         STOP
 !
@@ -139,7 +143,6 @@
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT('LONGML: VARIABLE NON PREVUE MIXING: ',I2)
 12    FORMAT('LONGML: UNEXPECTED PARAMETER MIXING: ',I2)
 !
 !-----------------------------------------------------------------------

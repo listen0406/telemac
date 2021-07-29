@@ -1,10 +1,10 @@
-!                    ************************
-                     SUBROUTINE POINT_ARTEMIS
-!                    ************************
+!                   ************************
+                    SUBROUTINE POINT_ARTEMIS
+!                   ************************
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    ALLOCATES STRUCTURES.
@@ -67,10 +67,22 @@
 !+   Declaration of VARNIM, which holds HHO and PHAS to be written to
 !+   ART_FILES(ARTAMP)%NAME
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   1. NDTWC (now NDIR) and NFTWC (now NF) are no longer read in the
+!+   steering file but directly extracted from the spectrum file
+!+   IF (ALEMUL) and (CHAINTWC.EQ.1)
+!+   2. Allocation of S_TOM, SPECTRUM structure for TOMAWAC WACSPE object
+!+   IF (ALEMUL) and (CHAINTWC.EQ.1)
+!+   3. Allocation of BDALE, spatially varying directions along the boundary
+!+   IF (CHAINTWC.EQ.2 .AND. NPTFR.GT.0)
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_ARTEMIS, DUMMY => POINT_ARTEMIS
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_ARTEMIS
 !
@@ -80,18 +92,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER ISYM,MEMW1,INOSYM,ISTOP,NTR,NTRBD
-      INTEGER, TARGET :: TMP=1029
+      INTEGER MEMW1,ISTOP,NTR,NTRBD
       INTEGER CFG(2),CFGBOR(2)
 !-----------------------------------------------------------------------
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,20)
-        IF(LNG.EQ.2) WRITE(LU,21)
+        WRITE(LU,21)
       ENDIF
-20    FORMAT(1X,///,26X,'*****************************',/,
-     &26X,              '* ALLOCATION DE LA MEMOIRE  *',/,
-     &26X,              '*****************************',/)
 21    FORMAT(1X,///,26X,'*****************************',/,
      &26X,              '*    MEMORY ORGANIZATION    *',/,
      &26X,              '*****************************',/)
@@ -99,11 +106,7 @@
 !-----------------------------------------------------------------------
 !
 !  PARAMETERS DEPENDING ON THE TYPE OF ELEMENT: (SEE ALSO NDP)
-!  ISYM AND INOSYM ARE USED TO DIMENSION THE ARRAYS CONTAINING THE
-!                   EXTRADIAGONAL PART OF THE MATRICES.
 !
-      ISYM=3
-      INOSYM=6
       IELM = 11
       IELM0 = 10
       IELMB = 1
@@ -133,7 +136,6 @@
       X     => MESH%X%R
       Y     => MESH%Y%R
 !
-      TMP=MESH%NPTFR
       NELEM => MESH%NELEM
       NELMAX=> MESH%NELMAX
       NPTFR => MESH%NPTFR
@@ -424,12 +426,36 @@
 ! RANDOM WAVES
 !
       IF(ALEMUL) THEN
-        CALL BIEF_ALLVEC(1,DALE,'DALE  ',NDALE,1,0,MESH)
-      ENDIF
 !
-      IF(CHAINTWC) THEN
-        CALL BIEF_ALLVEC(1,PDALE,'PDALE ',NDALE*NPALE,1,0,MESH)
-      ENDIF
+        CALL BIEF_ALLVEC(1,DALE,'DALE  ',NDALE,1,0,MESH)
+!
+!       IF USING TOMAWAC OUTER MODEL RESULTS TO DEFINE THE BOUNDARY CONDITIONS, NESTING OPTIONS 1 AND 2
+!       DIFFERENT PERIODS ARE RUN FOR EACH DIRECTION BASED ON SPECTRAL INFORMATION
+        IF(CHAINTWC.GE.1) THEN
+          CALL BIEF_ALLVEC(1,PDALE,'PDALE ',NDALE*NPALE,1,0,MESH)
+        ENDIF
+!
+!       IF USING TOMAWAC OUTER MODEL RESULTS TO DEFINE THE BOUNDARY CONDITIONS
+!
+        IF (CHAINTWC.GE.1 .AND. ART_FILES(WACSPE)%NAME(1:1).NE.' ') THEN
+!
+!         READS THE INPUT SPECTRAL FILE WITHOUT RECORDING ANYTHING
+!         TO GET NSPEC,NDIR,NF
+          CALL GET_TOMSPEC_DIMENSIONS(NSPEC,NDIR,NF)
+!
+!         ALLOCATES STRUCTURE FOR TOMAWAC OUTER SPECTRA
+          CALL ALLSPEC(S_TOM,'S_TOM ')
+        ENDIF
+!
+!       SPATIALLY VARYING DIRECTIONS ALONG THE BOUNDARY WITH NESTING OPTION 2
+!
+        IF (CHAINTWC.EQ.2) THEN
+          CALL ALLBLO( BDALE, 'DALE  ' )
+          CALL BIEF_ALLVEC_IN_BLOCK( BDALE, NDALE, 1, 'DALDIR', IELMB,
+     &                              1,2,MESH)
+        ENDIF
+!
+      ENDIF  !(ALEMUL)
 !
 ! ARRAYS AT THE USER'S DISPOSAL
 !
@@ -528,6 +554,16 @@
 ! 26
       CALL ADDBLO(VARSOR,SYY)
 !
+!     THE LAST RANK IN VARSOR (SO FAR NVAR)
+!
+      IF(NVAR_ART.NE.VARSOR%N) THEN
+        WRITE(LU,*) 'MESSAGE TO DEVELOPPERS:'
+        WRITE(LU,*) 'NVAR_T2D DIFFERENT THAN VARSOR SIZE ',VARSOR%N
+        WRITE(LU,*) 'IN POINT_ARTEMIS'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
 ! BUILDS THE BLOCK THAT CONNECTS A VARIABLE NAME
 ! TO ITS ARRAY
 !
@@ -550,12 +586,8 @@
 ! WRITES OUT :
 !
       IF(LISTIN) THEN
-        IF(LNG.EQ.1) WRITE(LU,22)
-        IF(LNG.EQ.2) WRITE(LU,23)
+        WRITE(LU,23)
       ENDIF
-22    FORMAT(1X,///,21X,'****************************************',/,
-     &21X,              '* FIN DE L''ALLOCATION DE LA MEMOIRE  : *',/,
-     &21X,              '****************************************',/)
 23    FORMAT(1X,///,21X,'*************************************',/,
      &21X,              '*    END OF MEMORY ORGANIZATION:    *',/,
      &21X,              '*************************************',/)
@@ -564,7 +596,3 @@
 !
       RETURN
       END
-
-
-
-

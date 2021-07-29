@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CLHUVT
-!                    *****************
+!                   *****************
+                    SUBROUTINE CLHUVT
+!                   *****************
 !
      &(NWEIRS,NPSING,NDGA1,NDGB1,ZDIG,X,Y,ZF,IOPTAN,UNORM,CHESTR,
      & NKFROT,KARMAN,T,NTRAC,H,UBOR,VBOR,TBOR,NBOR,
@@ -50,7 +50,13 @@
 !history  J.-M. HERVOUET (EDF LAB, LNHE)
 !+        11/02/2014
 !+        V7P0
-!+   All formulas involving P_DMAX and P_DMIN simplified.
+!+   All formulas involving P_MAX and P_MIN simplified.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHESTR         |-->| FRICTION COEFFICIENT.
@@ -83,9 +89,8 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,
+     &                               P_DMAX_ARRAY,P_DMIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -106,16 +111,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,I0,I1,I2,K,N,N0,N1,N2,ITRAC
+      DOUBLE PRECISION :: VALUES(8), MAXVALUES(8), MINVALUES(8)
 !
       DOUBLE PRECISION DL,NX,NY,PENTE,CZ,HH,TX,TY,UTAN,XX
       DOUBLE PRECISION H0,H2,ZF0,ZF2,X0,X2,Y0,Y2,UNORM1,T1,T2
 !
       INTRINSIC ABS,SQRT,SIGN
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DMAX,P_DMIN
-!      EXTERNAL         P_DMAX,P_DMIN
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -191,14 +192,26 @@
           ENDIF
 !
           IF(NCSIZE.GT.1) THEN
-            H0 =P_DMAX(H0)+P_DMIN(H0)
-            H2 =P_DMAX(H2)+P_DMIN(H2)
-            X0 =P_DMAX(X0)+P_DMIN(X0)
-            X2 =P_DMAX(X2)+P_DMIN(X2)
-            Y0 =P_DMAX(Y0)+P_DMIN(Y0)
-            Y2 =P_DMAX(Y2)+P_DMIN(Y2)
-            ZF0=P_DMAX(ZF0)+P_DMIN(ZF0)
-            ZF2=P_DMAX(ZF2)+P_DMIN(ZF2)
+            VALUES(1) = H0
+            VALUES(2) = H2
+            VALUES(3) = X0
+            VALUES(4) = X2
+            VALUES(5) = Y0
+            VALUES(6) = Y2
+            VALUES(7) = ZF0
+            VALUES(8) = ZF2
+
+            CALL P_DMAX_ARRAY(VALUES, 8, MAXVALUES)
+            CALL P_DMIN_ARRAY(VALUES, 8, MINVALUES)
+
+            H0 =MAXVALUES(1)+MINVALUES(1)
+            H2 =MAXVALUES(2)+MINVALUES(2)
+            X0 =MAXVALUES(3)+MINVALUES(3)
+            X2 =MAXVALUES(4)+MINVALUES(4)
+            Y0 =MAXVALUES(5)+MINVALUES(5)
+            Y2 =MAXVALUES(6)+MINVALUES(6)
+            ZF0=MAXVALUES(7)+MINVALUES(7)
+            ZF2=MAXVALUES(8)+MINVALUES(8)
           ENDIF
 !
 !         CALCULATES THE NORMAL VECTOR, OUTGOING CREST 1, ENTERING CREST 2
@@ -219,52 +232,42 @@
 !
           IF(IOPTAN.EQ.0) THEN
 !
-             UTAN=0.D0
+            UTAN=0.D0
 !
           ELSEIF(IOPTAN.EQ.1) THEN
 !
-!            ONE TAKES THE HEIGHT ON THE CREST (TO BE DISCUSSED)
-!            HH = H(N1)
-             HH = H(N1)+ZF(N1)-ZDIG%ADR(N)%P%R(I)
-!            LINE ADDED ON 23/11/2005 BY JMH (HH MAY BE NEGATIVE)
-             HH=MAX(HH,0.D0)
-             PENTE=(H0-H2+ZF0-ZF2)/DL
+!           ONE TAKES THE HEIGHT ON THE CREST (TO BE DISCUSSED)
+!           HH = H(N1)
+            HH = H(N1)+ZF(N1)-ZDIG%ADR(N)%P%R(I)
+!           HH MAY BE NEGATIVE
+            HH=MAX(HH,0.D0)
+            PENTE=(H0-H2+ZF0-ZF2)/DL
 !
-             IF (NKFROT(N1).EQ.2) THEN
-                UTAN = CHESTR(N1)*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
-             ELSEIF (NKFROT(N1).EQ.3) THEN
-                UTAN = CHESTR(N1)*HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
-     &                                           *SIGN(1.D0,PENTE)
-             ELSEIF (NKFROT(N1).EQ.4) THEN
-                UTAN = HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
-     &                                *SIGN(1.D0,PENTE)/CHESTR(N1)
-             ELSEIF (NKFROT(N1).EQ.5) THEN
-                HH   = MAX(HH,1.D-9)
+            IF (NKFROT(N1).EQ.2) THEN
+              UTAN = CHESTR(N1)*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
+            ELSEIF (NKFROT(N1).EQ.3) THEN
+              UTAN = CHESTR(N1)*HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
+     &                                         *SIGN(1.D0,PENTE)
+            ELSEIF (NKFROT(N1).EQ.4) THEN
+              UTAN = HH**(2.D0/3.D0)*SQRT(ABS(PENTE))
+     &                              *SIGN(1.D0,PENTE)/CHESTR(N1)
+            ELSEIF (NKFROT(N1).EQ.5) THEN
+              HH   = MAX(HH,1.D-9)
               CZ = MAX(1.D-9,LOG(11.D0*HH/MAX(CHESTR(N1),1.D-9))/KARMAN)
-                UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
-             ELSE
-                IF (LNG.EQ.1) THEN
-                   WRITE(LU,*)'CLHUVT : OPTION INCONNUE :',NKFROT(N1)
-                   WRITE(LU,*)'         POUR LA LOI DE FROTTEMENT'
-                ELSEIF(LNG.EQ.2) THEN
-                   WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
-                   WRITE(LU,*)'         FOR THE FRICTION LAW'
-                ENDIF
-                CALL PLANTE(1)
-                STOP
-             ENDIF
-!            TO GET ZERO TANGENTIAL VELOCITIES IN THE CORNERS
-             UTAN = XX*UTAN
+              UTAN = CZ*SQRT(HH*ABS(PENTE))*SIGN(1.D0,PENTE)
+            ELSE
+              WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',NKFROT(N1)
+              WRITE(LU,*)'         FOR THE FRICTION LAW'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!           TO GET ZERO TANGENTIAL VELOCITIES IN THE CORNERS
+            UTAN = XX*UTAN
           ELSE
-             IF (LNG.EQ.1) THEN
-                WRITE(LU,*)'CLHUVT : OPTION INCONNUE :',IOPTAN
-                WRITE(LU,*)'         POUR LES VITESSES TANGENTIELLES'
-             ELSEIF(LNG.EQ.2) THEN
-                WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',IOPTAN
-                WRITE(LU,*)'         FOR THE TANGENTIAL VELOCITY'
-             ENDIF
-             CALL PLANTE(1)
-             STOP
+            WRITE(LU,*)'CLHUVT : UNKNOWN OPTION:',IOPTAN
+            WRITE(LU,*)'         FOR THE TANGENTIAL VELOCITY'
+            CALL PLANTE(1)
+            STOP
           ENDIF
 !
 !         ONE CALCULATES VELOCITY COMPONENTS U AND V
@@ -275,7 +278,7 @@
 !
           ENDIF
 !
-      ENDDO ! I
+        ENDDO ! I
       ENDDO ! K
 !
 !
@@ -296,7 +299,7 @@
         ENDIF
 !
         IF(NCSIZE.GT.1) THEN
-          UNORM1 =P_DMAX(UNORM1)+P_DMIN(UNORM1)
+          UNORM1 =P_MAX(UNORM1)+P_MIN(UNORM1)
         ENDIF
 !
         I2=NDGB1%ADR(N)%P%I(I)
@@ -342,7 +345,7 @@
                 T1=0.D0
               ENDIF
               IF(NCSIZE.GT.1) THEN
-                T1=P_DMAX(T1)+P_DMIN(T1)
+                T1=P_MAX(T1)+P_MIN(T1)
               ENDIF
               IF(I2.GT.0) THEN
                 LITBOR%ADR(ITRAC)%P%I(I2)=5
@@ -359,7 +362,7 @@
                 T2=0.D0
               ENDIF
               IF(NCSIZE.GT.1) THEN
-                T2=P_DMAX(T2)+P_DMIN(T2)
+                T2=P_MAX(T2)+P_MIN(T2)
               ENDIF
               IF(I1.GT.0) THEN
                 LITBOR%ADR(ITRAC)%P%I(I1)=5

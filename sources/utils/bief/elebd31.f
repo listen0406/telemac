@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE ELEBD31
-!                    ******************
+!                   ******************
+                    SUBROUTINE ELEBD31
+!                   ******************
 !
      &(NELBOR,NULONE,IKLBOR,IFABOR,NBOR,IKLE,
      & NELEM,NELEB,NELMAX,NPOIN,NPTFR,IELM)
@@ -83,9 +83,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF(IELM /= 31) THEN
-        IF(LNG.EQ.1) WRITE(LU,98) IELM
-        IF(LNG.EQ.2) WRITE(LU,99) IELM
-98      FORMAT(1X,'VOISIN: IELM=',1I6,' TYPE D''ELEMENT NON PREVU')
+        WRITE(LU,99) IELM
 99      FORMAT(1X,'VOISIN: IELM=',1I6,' TYPE OF ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
         STOP
@@ -107,9 +105,7 @@
           IF(IFABOR(IELEM,J).EQ.0.OR.IFABOR(IELEM,J).EQ.-1) THEN
             IELEB           = IELEB + 1
             IF ( IELEB .GT. NELEB ) THEN
-              IF(LNG.EQ.1) WRITE(LU,101)
-              IF(LNG.EQ.2) WRITE(LU,102)
-101           FORMAT(1X,'ELEBD31 : ERREUR DANS LE MAILLAGE')
+              WRITE(LU,102)
 102           FORMAT(1X,'ELEBD31 : ERROR IN MESH')
               CALL PLANTE(1)
               STOP

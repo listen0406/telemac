@@ -4,7 +4,6 @@
 /                       TEST CHANNEL                                /
 /-------------------------------------------------------------------/
 /
-/
 /----------------------------------------------
 /  COMPUTER INFORMATIONS
 /----------------------------------------------
@@ -25,12 +24,10 @@ LISTING PRINTOUT PERIOD         = 40
 TIME STEP                       = 0.05
 NUMBER OF TIME STEPS            = 1200
 /
-/
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'CONSTANT ELEVATION'
 INITIAL ELEVATION               = 0.3832
 /
@@ -39,30 +36,26 @@ INITIAL ELEVATION               = 0.3832
 /----------------------------------------------
 /
 LAW OF BOTTOM FRICTION          = 0
-FRICTION COEFFICIENT            = 0.001
 TURBULENCE MODEL                = 1
-VELOCITY DIFFUSIVITY            = 0.0
-CORIOLIS                        = NO
+VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
 /  BOUNDARY CONDITIONS
 /----------------------------------------------
 /
-PRESCRIBED ELEVATIONS           = 0.07
+/PRESCRIBED ELEVATIONS           = 0.07
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
 DISCRETIZATIONS IN SPACE        = 12;11
-TYPE OF ADVECTION               = 1;5;5;1
 ADVECTION                       = YES
-INFORMATION ABOUT SOLVER        = YES
 SOLVER                          = 7
 SOLVER OPTION                   = 2
-SOLVER ACCURACY                         = 1.E-5
+SOLVER ACCURACY                 = 1.E-5
 MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 600
 MASS-BALANCE                    = YES
-MATRIX STORAGE                  = 3
 /
-&FIN
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

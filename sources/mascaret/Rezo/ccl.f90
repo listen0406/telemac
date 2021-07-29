@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -35,7 +35,7 @@ subroutine CCL(                     &
 ! *********************************************************************
 ! PROGICIEL : MASCARET        S.MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 !   FONCTION : CALCUL DES CONDITIONS AUX LIMITES
 !   --------
@@ -98,7 +98,6 @@ subroutine CCL(                     &
    real(DOUBLE)   :: surface_mouillee  !
    real(DOUBLE)   :: perimetre_mouille !
    real(DOUBLE)   :: rayon_hydrau      !
-   real(DOUBLE)   :: terme             ! terme de calcul
    real(DOUBLE)   :: pente_fond      ! pente du fond
    real(DOUBLE)   :: debitance       ! debitance
    real(DOUBLE)   :: debitance_cible ! debitance vers laquelle converger
@@ -209,7 +208,7 @@ subroutine CCL(                     &
 
             NSC             = Connect%NumSectionExtLibre(iext)
             pente_fond      = Extremite(iext)%PenteFond
-            debitance_cible = Q1(NSC)**2 / pente_fond ! Debitance pour un ecoulement normal
+            debitance_cible = Q1(NSC) / pente_fond**W12 ! Debitance pour un ecoulement normal
             num_prof        = IDT(NSC)
             nb_pas          = Profil(num_prof)%NbPas
             pas             = Profil(num_prof)%Pas

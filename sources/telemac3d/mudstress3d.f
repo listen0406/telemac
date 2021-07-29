@@ -1,8 +1,8 @@
-!                    **********************
-                     SUBROUTINE MUDSTRESS3D
-!                    **********************
+!                   **********************
+                    SUBROUTINE MUDSTRESS3D
+!                   **********************
 !
-     &(NGEO,FFORMAT,LAYTOCE,NCOUCH,MESH,LISTIN)
+     &(NGEO,FFORMAT,S3D_LAYTOCE,S3D_NCOUCH,MESH)
 !
 !***********************************************************************
 ! SISYPHE   V7P0                                   21/08/2010
@@ -33,15 +33,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_MESH), INTENT(IN)   :: MESH
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: LAYTOCE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: S3D_LAYTOCE
       INTEGER, INTENT(IN)           :: NGEO
-      INTEGER, INTENT(IN)           :: NCOUCH
-      LOGICAL, INTENT(IN)           :: LISTIN
+      INTEGER, INTENT(IN)           :: S3D_NCOUCH
       CHARACTER(LEN=8), INTENT(IN)  :: FFORMAT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: ERR
       DOUBLE PRECISION :: BID
       CHARACTER(LEN=16) :: VARNAME
       INTEGER :: I, IERR
@@ -51,16 +49,17 @@
 !     LOOKS FOR 1. CRITICAL SHEAR STRESS FOR EROSION PER LAYER
 !     IN THE GEOMETRY FILE:
 !     VARIABLE NAMES ARE ERO SHEAR1, ERO SHEAR2, etc....FOR EACH LAYER
-!     UP TO NCOUCH
+!     UP TO S3D_NCOUCH
 !
-      DO I=1,NCOUCH
+      DO I=1,S3D_NCOUCH
 !
 !       MAKE THE NUMBERED NAME STRING
 !
         WRITE(VARNAME,'(A9,I0)')  'ERO SHEAR',I
 !
-        CALL FIND_VARIABLE(FFORMAT, NGEO, VARNAME,LAYTOCE%ADR(I)%P%R,
-     &                 MESH%NPOIN,IERR,RECORD=0,TIME_RECORD=BID)
+        CALL FIND_VARIABLE(FFORMAT, NGEO, VARNAME,
+     &                     S3D_LAYTOCE%ADR(I)%P%R,
+     &                     MESH%NPOIN,IERR,RECORD=0,TIME_RECORD=BID)
 !
         IF (IERR.EQ.0) THEN
           WRITE(LU,*)

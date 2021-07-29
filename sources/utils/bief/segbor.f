@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE SEGBOR
-!                    *****************
+!                   *****************
+                    SUBROUTINE SEGBOR
+!                   *****************
 !
      &(NSEGBOR,IKLES,NELEM,NPOIN)
 !
@@ -96,10 +96,7 @@
       ALLOCATE(IADR(NPOIN),STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,1000) ERR
-        IF(LNG.EQ.2) WRITE(LU,2000) ERR
-1000    FORMAT(1X,'SEGBOR : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+        WRITE(LU,2000) ERR
 2000    FORMAT(1X,'SEGBOR: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
         CALL PLANTE(1)
@@ -137,10 +134,7 @@
 !
       IMAX = IADR(NPOIN) + NVOIS(NPOIN) - 1
       IF(IMAX.GT.IDIMAT) THEN
-        IF(LNG.EQ.1) WRITE(LU,51) IDIMAT,IMAX
-        IF(LNG.EQ.2) WRITE(LU,52) IDIMAT,IMAX
-51      FORMAT(1X,'SEGBOR: TAILLE DE MAT1,2,3 (',1I9,') INSUFFISANTE',/,
-     &         1X,'IL FAUT AU MOINS : ',1I9)
+        WRITE(LU,52) IDIMAT,IMAX
 52      FORMAT(1X,'SEGBOR: SIZE OF MAT1,2,3 (',1I9,') TOO SHORT',/,
      &         1X,'MINIMUM SIZE: ',1I9)
         CALL PLANTE(1)
@@ -191,10 +185,7 @@
 !
         ENDDO ! IV
 !
-        IF(LNG.EQ.1) WRITE(LU,82)
-        IF(LNG.EQ.2) WRITE(LU,83)
-82      FORMAT(1X,'SEGBOR : ERREUR DANS LE MAILLAGE       ',/,1X,
-     &            '         PEUT-ETRE DES POINTS CONFONDUS')
+        WRITE(LU,83)
 83      FORMAT(1X,'SEGBOR : ERROR IN THE MESH             ',/,1X,
      &            '         MAYBE SUPERIMPOSED POINTS     ')
         CALL PLANTE(1)
@@ -212,10 +203,7 @@
         ENDDO
       ENDDO
 !
-      IF (LNG.EQ.1) WRITE(LU,500) NSEGBOR
-      IF (LNG.EQ.2) WRITE(LU,501) NSEGBOR
-500   FORMAT(1X,'SEGBOR (BIEF) : NOMBRE DE SEGMENTS DE BORD = ',1I6,/,
-     &       1X,'EN COMPTANT CEUX DUS A LA DECOMPOSITION DE DOMAINE')
+      WRITE(LU,501) NSEGBOR
 501   FORMAT(1X,'SEGBOR (BIEF) : NUMBER OF BOUNDARY SEGMENTS = ',1I6,/,
      &       1X,'INCLUDING THOSE DUE TO DOMAIN DECOMPOSITION')
 !

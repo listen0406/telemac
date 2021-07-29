@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE NOMVAR_ARTEMIS
-!                    *************************
+!                   *************************
+                    SUBROUTINE NOMVAR_ARTEMIS
+!                   *************************
 !
      &(TEXTE,TEXTPR,MNEMO)
 !
@@ -39,17 +39,23 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_ARTEMIS, EX_NOMVAR_ARTEMIS => NOMVAR_ARTEMIS
+      USE DECLARATIONS_ARTEMIS, ONLY : MAXVAR,NVAR_ART
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      CHARACTER(LEN=32) TEXTE(26),TEXTPR(26)
-      CHARACTER(LEN=8)  MNEMO(26)
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(MAXVAR),TEXTPR(MAXVAR)
+      CHARACTER(LEN=8), INTENT(INOUT) :: MNEMO(MAXVAR)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
 !
 !-----------------------------------------------------------------------
 !
 !  ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXTE (1 ) = 'WAVE HEIGHT     M               '
       TEXTE (2 ) = 'WAVE PHASE      RAD             '
@@ -208,6 +214,7 @@
       MNEMO(24)   = 'SXX     '
       MNEMO(25)   = 'SXY     '
       MNEMO(26)   = 'SYY     '
+      NVAR_ART = 26
 !
 !-----------------------------------------------------------------------
 !

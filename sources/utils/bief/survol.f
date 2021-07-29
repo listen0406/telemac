@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE SURVOL
-!                    *****************
+!                   *****************
+                    SUBROUTINE SURVOL
+!                   *****************
 !
-     &(SURFAC, XEL,YEL,ZEL,NELEM,NELMAX,IELM)
+     &(SURFAC, XEL,YEL,NELEM,NELMAX,IELM)
 !
 !***********************************************************************
 ! BIEF   V6P1                                   21/08/2010
@@ -42,7 +42,6 @@
 !| SURFAC         |<--| AREA OR VOLUME OF ELEMENTS.
 !| XEL            |-->| ABSCISSAE OF POINTS IN THE MESH, PER ELEMENT
 !| YEL            |-->| ORDINATES OF POINTS IN THE MESH, PER ELEMENT
-!| ZEL            |-->| ELEVATIONS OF POINTS IN THE MESH, PER ELEMENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF, EX_SURVOL => SURVOL
@@ -54,10 +53,9 @@
 !
       INTEGER, INTENT(IN) :: IELM,NELEM,NELMAX
 !
-      DOUBLE PRECISION, INTENT(INOUT) :: SURFAC(NELMAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: SURFAC(*)
       DOUBLE PRECISION, INTENT(IN) :: XEL(NELMAX,*)
       DOUBLE PRECISION, INTENT(IN) :: YEL(NELMAX,*)
-      DOUBLE PRECISION, INTENT(IN) :: ZEL(NELMAX,*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -76,9 +74,7 @@
 !  VALUE FOR IELM NOT PERMITTED : ERROR
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,100) IELM
-        IF (LNG.EQ.2) WRITE(LU,101) IELM
-100     FORMAT(1X,'SURVOL (BIEF) : IELM = ',1I6,' ELEMENT NON PREVU')
+        WRITE(LU,101) IELM
 101     FORMAT(1X,
      &  'SURVOL (BIEF) : IELM = ',1I6,' ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)

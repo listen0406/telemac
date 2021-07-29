@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE TOPOGR
-!                    *****************
+!                   *****************
+                    SUBROUTINE TOPOGR
+!                   *****************
 !
      &(ZF,ZREF,ZFE,IKLE,IFABOR,NBOR,NELBOR,NULONE,
      & ITRA05,ITRA02,ITRA03,NELEM,NPTFR,NPOIN,MXPTVS)
@@ -78,25 +78,18 @@
 !
       INTEGER, DIMENSION(:,:), ALLOCATABLE :: ITRA01,ITRA04,IFAN
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       INTEGER :: IPREV(3)
-!      DATA IPREV  / 3 , 1 , 2 /
-!      DATA EPSILO / 1.D-6 /
       PARAMETER ( IPREV = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
       ALLOCATE(IFAN(NELEM,3)          ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'IFAN')
       ALLOCATE(ITRA01(NPOIN,MXPTVS+1) ,STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'ITRA01')
       ALLOCATE(ITRA04(NPOIN,6)        ,STAT=ERR)
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'TOPOGR : MAUVAISE ALLOCATION DE W'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TOPOGR: WRONG ALLOCATION OF W'
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR, 'ITRA04')
 !
 !-----------------------------------------------------------------------
 !
@@ -117,8 +110,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!>>>>
-!  LOOPS 5 AND 6 ADDED BY JMH 22/5/95
 !  INITIALISES ITRA01 TO DETECT HOLES IN THE MESH
 !  (POINTS NOT LINKED TO AN ELEMENT, CASE OF CURVILINEAR MESH)
 !
@@ -128,7 +119,6 @@
         ENDDO ! IPOIN
       ENDDO ! I1
 !
-!<<<<
 !
       DO IELEM = 1,NELEM
 !
@@ -216,11 +206,7 @@
       FLAG = .FALSE.
       IMAX = IMAX + 1
       IF (IMAX.GT.MXPTVS+1) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) MXPTVS
-        IF(LNG.EQ.2) WRITE(LU,24) MXPTVS
-23      FORMAT(1X,'TOPOGR : LE NOMBRE DE POINTS VOISINS MAXIMUM'/,1X,
-     &            '         TROUVE DANS TOPOGR EST SUPERIEUR A ',/,1X,
-     &            '         LA VALEUR ANNONCEE MXPTVS :',1I6)
+        WRITE(LU,24) MXPTVS
 24      FORMAT(1X,'TOPOGR : THE MAXIMUM NUMBER OF NEIGHBOURS TO'/,1X,
      &            '         A POINT IS GREATER THAN THE VALUE  ',/,1X,
      &            '         GIVEN BY MXPTVS :',1I6)
@@ -292,13 +278,8 @@
       DO IPOIN = 1,NPOIN
         IF((ITRA03(IPOIN).LT.0.AND.(ITRA02(IPOIN).LE.-4.OR.
      &      ITRA02(IPOIN).GE.5)).OR.ABS(ITRA02(IPOIN)).GE.6) THEN
-          IF (LNG.EQ.1) THEN
-            WRITE(LU,*) 'LE MAILLAGE AUTOUR DU POINT ',IPOIN,' EST TROP'
-            WRITE(LU,*) 'GROSSIER PAR RAPPORT A LA BATHYMETRIE'
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'THE MESH AROUND THE NODE ',IPOIN,' HAS TO'
-            WRITE(LU,*) 'BE REFINED BECAUSE OF THE BATHYMETRY'
-          ENDIF
+          WRITE(LU,*) 'THE MESH AROUND THE NODE ',IPOIN,' HAS TO'
+          WRITE(LU,*) 'BE REFINED BECAUSE OF THE BATHYMETRY'
           CALL PLANTE(1)
           STOP
         ENDIF

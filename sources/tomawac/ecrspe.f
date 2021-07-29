@@ -1,11 +1,9 @@
-!                    *****************
-                     SUBROUTINE ECRSPE
-!                    *****************
+!                   *****************
+                    SUBROUTINE ECRSPE
+!                   *****************
 !
-     &( F     , TETA  , NPLAN , FREQ  , NF    , NK    ,
-     &  NPOIN2, AT    , LT    , AUXIL , NOLEO , NLEO  , NSCO,
-     &  FMTSCO, NAMSCO, DEBRES, TITCAS, DATE  , TIME  , KNOLG , MESH,
-     &  NSPE  , TISPEF)
+     &( F     , NDIRE , NF    , NPOIN2, LT ,    AUXIL ,
+     &  NOLEO , NLEO  , DEBRES, DATE  , TIME  , KNOLG , MESH)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   15/06/2011
@@ -68,67 +66,55 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
-!     history A JOLY (LNHE)
-!     +       16/02/2017
-!     +       V7P3
-!     +   In some instances, PROXIM could find a node in only one processor
-!     +   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
-!     +   This case is now taken into account.
+!history A JOLY (LNHE)
+!+       16/02/2017
+!+       V7P3
+!+   In some instances, PROXIM could find a node in only one processor
+!+   domain (and therefore NOLEO), but MESH%ELTCAR was in another.
+!+   This case is now taken into account.
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AT             |-->| COMPUTATION TIME
 !| AUXIL          |<->| DIRECTIONAL SPECTRUM WORK TABLE
-!| FMTSCO         |-->| SPECTRUM FILE FORMAT 
 !| DATE           |-->| START DATE
 !| DEBRES         |-->| LOGICAL INDICATING THE FIRST TIME STEP TO PRINT
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| INUTIL         |<->| WORK TABLE
 !| ISLEO          |-->| ARRAY OF LOGICAL
 !| KNOLG          |-->| ARRAY LINKING LOCAL TO GLOBAL INDEXES IN PARALL
 !| NF             |-->| NUMBER OF FREQUENCIES
 !| NK             |-->| DUMMY VARIABLE
 !| NLEO           |-->| NUMBER OF SPECTRUM PRINTOUT POINTS
 !| NOLEO          |-->| INDEX ARRAY OF SPECTRUM PRINTOUT POINTS
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NSCO           |-->| LOGICAL UNIT NUMBER OF THE PUNCTUAL RESULTS FILE
-!| NAMSCO         |-->| NAME OF THE PUNCTUAL RESULTS FILE
-!| TETA           |-->| DISRETIZED DIRECTION
 !| TIME           |-->| START TIME
-!| TITCAS         |-->| TITLE
-!| TISPEF         |-->| NAME OF THE 1D SPECTRA RESULTS FILE
-!| NSPE           |-->| LOGICAL UNIT NUMBER FOR THE 1D SPECTRA FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
 !
       USE INTERFACE_HERMES
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32, TETA, FREQ,
+     &    TITCAS, AT, LUSPE, NAMSPE, LULEO, FMTLEO, NAMLEO
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN2,NLEO,NSCO,NF,NK,NPLAN
-      INTEGER, INTENT(IN)             :: KNOLG(NPOIN2), LT
-      INTEGER, INTENT(IN)             :: NOLEO(NLEO)
+      INTEGER, INTENT(IN)             :: NPOIN2,NLEO,NF,NDIRE, LT
+      INTEGER, INTENT(IN)             :: KNOLG(*),  NOLEO(NLEO)
       INTEGER, INTENT(IN)             :: DATE(3),TIME(3)
-      DOUBLE PRECISION, INTENT(IN)    :: AT
-      DOUBLE PRECISION, INTENT(INOUT) :: AUXIL(NPLAN,NK)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: TETA(NPLAN),FREQ(NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: AUXIL(NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       LOGICAL, INTENT(IN)             :: DEBRES
-      CHARACTER(LEN=72), INTENT(IN)   :: TITCAS
-      CHARACTER(LEN=8) , INTENT(IN)   :: FMTSCO
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=144), INTENT(IN)  :: TISPEF,NAMSCO
-      INTEGER, INTENT(IN)             :: NSPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -138,8 +124,9 @@
       CHARACTER(LEN=72) C
       CHARACTER(LEN=32) TEXTE(NLEO)
       CHARACTER(LEN=6)  NUM
-      CHARACTER(LEN=2)  CC
+      CHARACTER(LEN=5)  CC
       CHARACTER(LEN=1)  C1,C2,C3,C4,C5,C6
+      INTEGER NUM1, NUM2, NUM3, NUM4, NUM5
       TYPE(BIEF_MESH) MESHF
       LOGICAL         SORLEO(NLEO)
       DOUBLE PRECISION DTETAR
@@ -148,31 +135,25 @@
       EXTERNAL          EXTENS
       INTEGER :: ID
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX,P_ISUM
-!      EXTERNAL P_IMAX,P_ISUM
-!##< JR @ RWTH
-!
       DOUBLE PRECISION, ALLOCATABLE :: F_INTF(:,:)
 !
 !-----------------------------------------------------------------------
 !
-      DTETAR=DEUPI/DBLE(NPLAN)
-      NPSPE=NF*NPLAN
-      NELEM=(NF-1)*NPLAN
+      DTETAR=DEUPI/DBLE(NDIRE)
+      NPSPE=NF*NDIRE
+      NELEM=(NF-1)*NDIRE
 !     SORLEO = .FALSE.
       DO ILEO=1,NLEO
         KAMP1=NOLEO(ILEO)
         IF(NCSIZE.GT.1) THEN
           IF(KAMP1.GT.0) KAMP1=KNOLG(NOLEO(ILEO))
-          KAMP1=P_IMAX(KAMP1)
+          KAMP1=P_MAX(KAMP1)
         ENDIF
         KAMP2=MOD(KAMP1,100000)
         KAMP3=MOD(KAMP2,10000)
         KAMP4=MOD(KAMP3,1000)
         KAMP5=MOD(KAMP4,100)
         KAMP6=MOD(KAMP5,10)
-        CC=CHAR(48+ILEO/10)//CHAR(48+MOD(ILEO,10))
         C1=CHAR(48+KAMP1/100000)
         C2=CHAR(48+KAMP2/10000)
         C3=CHAR(48+KAMP3/1000)
@@ -180,7 +161,19 @@
         C5=CHAR(48+KAMP5/10)
         C6=CHAR(48+KAMP6)
         NUM=C1//C2//C3//C4//C5//C6
-        TEXTE(ILEO)='F'//CC//' PT2D'//NUM//'  UNITE SI       '
+        ! Number of frequence
+        NUM1=ILEO
+        NUM2=MOD(NUM1,10000)
+        NUM3=MOD(NUM2,1000)
+        NUM4=MOD(NUM3,100)
+        NUM5=MOD(NUM4,10)
+        C1=CHAR(48+NUM1/10000)
+        C2=CHAR(48+NUM2/1000)
+        C3=CHAR(48+NUM3/100)
+        C4=CHAR(48+NUM4/10)
+        C5=CHAR(48+NUM5)
+        CC=C1//C2//C3//C4//C5
+        TEXTE(ILEO)='F'//CC//'PT2D'//NUM//'UNITE SI       '
         SORLEO(ILEO) = .TRUE.
       ENDDO
 !
@@ -189,114 +182,136 @@
       ALLOCATE(F_INTF(NLEO,NF))
       IF(DEBRES) THEN
 !
+!     IN PARALLEL ONLY PROCESSOR 0 CREATES THE FILE
+!
+        IF(IPID.EQ.0) THEN
+!
 !       CREATES MESHF, MESH ASSOCIATED WITH DISCRETISATION
 !       IN FREQUENCY AND DIRECTION
 !
-        ALLOCATE(MESHF%TYPELM)
-        ALLOCATE(MESHF%NELEM)
-        ALLOCATE(MESHF%NPOIN)
-        ALLOCATE(MESHF%IKLE)
-        ALLOCATE(MESHF%IKLE%I(4*NELEM))
-        ALLOCATE(MESHF%X)
-        ALLOCATE(MESHF%Y)
-        ALLOCATE(MESHF%NPTFR)
-        ALLOCATE(MESHF%NBOR)
-        ALLOCATE(MESHF%NBOR%I(NPSPE))
-        ALLOCATE(MESHF%DIM1)
-        ALLOCATE(MESHF%KNOLG)
-        ALLOCATE(MESHF%KNOLG%I(NPSPE))
+          ALLOCATE(MESHF%TYPELM)
+          ALLOCATE(MESHF%NELEM)
+          ALLOCATE(MESHF%NPOIN)
+          ALLOCATE(MESHF%IKLE)
+          ALLOCATE(MESHF%IKLE%I(4*NELEM))
+          ALLOCATE(MESHF%X)
+          ALLOCATE(MESHF%Y)
+          ALLOCATE(MESHF%NPTFR)
+          ALLOCATE(MESHF%NBOR)
+          ALLOCATE(MESHF%NBOR%I(2*NDIRE))
+          ALLOCATE(MESHF%DIM1)
+          ALLOCATE(MESHF%KNOLG)
+          ALLOCATE(MESHF%KNOLG%I(NDIRE*NF))
+          ALLOCATE(MESHF%X_ORIG)
+          ALLOCATE(MESHF%Y_ORIG)
 !
 !
-        MESHF%NAME = 'MESH'
-        MESHF%TYPELM = QUADRANGLE_ELT_TYPE !TRIANGLE 2D MESH
-        MESHF%NELEM  = NELEM
-        MESHF%NPOIN  = NPSPE
-        MESHF%DIM1   = 2
-        II=0
-        DO JF=1,NF-1
-          DO K=1,NPLAN
-            II=II+1
-            MESHF%IKLE%I(II)=MOD(II,NPLAN)+1+(JF-1)*NPLAN
+          MESHF%NAME = 'MESH'
+          MESHF%TYPELM = QUADRANGLE_ELT_TYPE !TRIANGLE 2D MESH
+          MESHF%NELEM  = NELEM
+          MESHF%NPOIN  = NPSPE
+          MESHF%DIM1   = 2
+          MESHF%X_ORIG = 0
+          MESHF%Y_ORIG = 0
+          II=0
+          DO JF=1,NF-1
+            DO K=1,NDIRE
+              II=II+1
+              MESHF%IKLE%I(II)=MOD(II,NDIRE)+1+(JF-1)*NDIRE
+            ENDDO
           ENDDO
-        ENDDO
-        DO II=1,NELEM
-          MESHF%IKLE%I(II+NELEM)=II
-          MESHF%IKLE%I(II+2*NELEM)=II+NPLAN
-          MESHF%IKLE%I(II+3*NELEM)=MESHF%IKLE%I(II)+NPLAN
-        ENDDO
+          DO II=1,NELEM
+            MESHF%IKLE%I(II+NELEM)=II
+            MESHF%IKLE%I(II+2*NELEM)=II+NDIRE
+            MESHF%IKLE%I(II+3*NELEM)=MESHF%IKLE%I(II)+NDIRE
+          ENDDO
 !
 !       WRITES OUT THE ARRAYS X AND Y
 !
-        ALLOCATE(MESHF%X%R(NPLAN*NF))
-        ALLOCATE(MESHF%Y%R(NPLAN*NF))
-        MESHF%NPTFR = 2*NPLAN
-        DO JF=1,NF
-          DO II=1,NPLAN
-            MESHF%X%R(II+NPLAN*(JF-1))=FREQ(JF)*SIN(TETA(II))
-            MESHF%Y%R(II+NPLAN*(JF-1))=FREQ(JF)*COS(TETA(II))
+          ALLOCATE(MESHF%X%R(NDIRE*NF))
+          ALLOCATE(MESHF%Y%R(NDIRE*NF))
+          MESHF%NPTFR = 2*NDIRE
+          DO JF=1,NF
+            DO II=1,NDIRE
+              MESHF%X%R(II+NDIRE*(JF-1))=FREQ(JF)*SIN(TETA(II))
+              MESHF%Y%R(II+NDIRE*(JF-1))=FREQ(JF)*COS(TETA(II))
+            ENDDO
           ENDDO
-        ENDDO
-        MESHF%NBOR%I=0
-        DO II = 1,NPLAN
-          MESHF%NBOR%I(II) = II
-        ENDDO
-        DO II = NPLAN+1,2*NPLAN
-          MESHF%NBOR%I(II)=NPLAN+1+NPSPE-II
-        ENDDO
-        MESHF%KNOLG%I = 0
-        ALLOCATE(MESHF%NDS(0:81,7))
-        MESHF%TYPELM = QUADRANGLE_ELT_TYPE
-        MESHF%NDS(MESHF%TYPELM+1,3) = 4
-!
-!       IN PARALLEL ONLY PROCESSOR 0 CREATES THE FILE
-!
-        IF(IPID.EQ.0) THEN
+          MESHF%NBOR%I=0
+          DO II = 1,NDIRE
+            MESHF%NBOR%I(II) = II
+          ENDDO
+          DO II = NDIRE+1,2*NDIRE
+            MESHF%NBOR%I(II)=NDIRE+1+NPSPE-II
+          ENDDO
+          MESHF%KNOLG%I = 0
+          ALLOCATE(MESHF%NDS(0:81,7))
+          MESHF%TYPELM = QUADRANGLE_ELT_TYPE
+          MESHF%NDS(MESHF%TYPELM+1,3) = 4
+
 !
 !         CREATES DATA FILE USING A GIVEN FILE FORMAT : FORMAT_RES.
 !         THE DATA ARE CREATED IN THE FILE: NRES, AND IS
 !         CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
 !         CONTAINED IN THE FILE.
 !
-          IF (NAMSCO(1:1).NE.' ') THEN 
-            CALL WRITE_HEADER(FMTSCO, ! RESULTS FILE FORMAT
-     &           NSCO,          ! LU FOR RESULTS FILE
+          IF (NAMLEO(1:1).NE.' ') THEN
+            CALL WRITE_HEADER(FMTLEO, ! RESULTS FILE FORMAT
+     &           LULEO,          ! LU FOR RESULTS FILE
      &           TITCAS,        ! TITLE
      &           NLEO,          ! MAX NUMBER OF OUTPUT VARIABLES
      &           TEXTE,         ! NAMES OF OUTPUT VARIABLES
      &           SORLEO)        ! PRINT TO FILE OR NOT
-            
-!     
+
+!
 !         WRITES THE MESH IN THE OUTPUT FILE
 !
-            CALL WRITE_MESH(FMTSCO, ! RESULTS FILE FORMAT
-     &           NSCO,          ! LU FOR RESULTS FILE
+            CALL WRITE_MESH(FMTLEO, ! RESULTS FILE FORMAT
+     &           LULEO,          ! LU FOR RESULTS FILE
      &           MESHF,
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
-     &           TIME)          ! START TIME
-          ENDIF
-!     
-          IF(TISPEF(1:1).NE.' ') THEN
-            WRITE(NSPE,'(A1,A72)') '/', TITCAS
-            WRITE(NSPE,'(I3)') NLEO
-            DO ILEO=1,NLEO
-              WRITE(NSPE,'(A32)') TEXTE(ILEO)
-            ENDDO
-            WRITE(NSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
+     &           TIME,          ! START TIME
+     &           STRA31,STRA32, !
+     &           .FALSE., 0) ! PARALL, NPTIR
           ENDIF
 !
+          IF(NAMSPE(1:1).NE.' ') THEN
+            WRITE(LUSPE,'(A1,A72)') '/', TITCAS
+            WRITE(LUSPE,'(I3)') NLEO
+            DO ILEO=1,NLEO
+              WRITE(LUSPE,'(A32)') TEXTE(ILEO)
+            ENDDO
+            WRITE(LUSPE,'(A19)') '0 0 0 0 0 0 0 0 0 0'
+          ENDIF
+          DEALLOCATE(MESHF%TYPELM)
+          DEALLOCATE(MESHF%NELEM)
+          DEALLOCATE(MESHF%NPOIN)
+          DEALLOCATE(MESHF%IKLE%I)
+          DEALLOCATE(MESHF%IKLE)
+          DEALLOCATE(MESHF%X%R)
+          DEALLOCATE(MESHF%X)
+          DEALLOCATE(MESHF%Y%R)
+          DEALLOCATE(MESHF%Y)
+          DEALLOCATE(MESHF%NPTFR)
+          DEALLOCATE(MESHF%NBOR%I)
+          DEALLOCATE(MESHF%NBOR)
+          DEALLOCATE(MESHF%DIM1)
+          DEALLOCATE(MESHF%KNOLG%I)
+          DEALLOCATE(MESHF%KNOLG)
+          DEALLOCATE(MESHF%NDS)
+!
         ENDIF
+
       ENDIF
 !
 !     RECORDS THE CURRENT TIME STEP
 !
-      IF (TISPEF(1:1).NE.' ') THEN
+      IF (NAMSPE(1:1).NE.' ') THEN
         IF(IPID.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(NSPE,1007) AT
-          IF(LNG.EQ.2) WRITE(NSPE,1008) AT
+          WRITE(LUSPE,1008) AT
         ENDIF
       ENDIF
-1007  FORMAT('TEMPS = ',F13.5)
 1008  FORMAT('TIME  = ',F13.5)
 !
       IF(NCSIZE.GT.1) THEN
@@ -307,12 +322,12 @@
 !
         DO ILEO=1,NLEO
           II=NOLEO(ILEO)
-          II_ALL=P_ISUM(II)
+          II_ALL=P_SUM(II)
           IF(II.GT.0) THEN
             IF((MESH%ELTCAR%I(II).NE.0).OR.
      &          (II.EQ.II_ALL)) THEN
               DO JF=1,NF
-                DO K=1,NPLAN
+                DO K=1,NDIRE
                   AUXIL(K,JF)=F(II,K,JF)
                 ENDDO
               ENDDO
@@ -331,53 +346,60 @@
 !       2) PROCESSOR 0 READS ALL FILES AND MERGES IN THE FINAL FILE
 !
         IF(IPID.EQ.0) THEN
-          IF (NAMSCO(1:1).NE.' ') THEN 
+          IF (NAMLEO(1:1).NE.' ') THEN
             DO ILEO=1,NLEO
               OPEN(ID,FILE=EXTENS(NLEO,ILEO),
      &                FORM='UNFORMATTED',STATUS='OLD')
               CALL LIT(AUXIL,W,IBID,C,NPSPE,'R8',ID,'STD',ISTAT)
-              CALL ADD_DATA(FMTSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
+              CALL ADD_DATA(FMTLEO,LULEO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
      &                      AUXIL,NPSPE,ISTAT)
               CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
+              CLOSE(ID,STATUS='DELETE')
               DO JF=1,NF
                 F_INTF(ILEO,JF)=0.D0
-                DO K=1,NPLAN
+                DO K=1,NDIRE
                   F_INTF(ILEO,JF)=F_INTF(ILEO,JF)+AUXIL(K,JF)*DTETAR
                 ENDDO
               ENDDO
-              CLOSE(ID,STATUS='DELETE')
             ENDDO
-          ENDIF 
-          IF (TISPEF(1:1).NE.' ') THEN
+          ENDIF
+          IF (NAMSPE(1:1).NE.' ') THEN
             DO JF=1,NF
-              WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+              WRITE(LUSPE,'(100(E10.4,2X))') FREQ(JF),
      &             (F_INTF(ILEO,JF),ILEO=1,NLEO)
             ENDDO
           ENDIF
-         ENDIF
+        ENDIF
       ELSE
-        IF (NAMSCO(1:1).NE.' ') THEN 
+        IF (NAMLEO(1:1).NE.' ') THEN
+          DO ILEO=1,NLEO
+            II=NOLEO(ILEO)
+            DO JF=1,NF
+              DO K=1,NDIRE
+                AUXIL(K,JF)=F(II,K,JF)
+              ENDDO
+            ENDDO
+            CALL ADD_DATA(FMTLEO,LULEO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
+     &                    AUXIL,NPSPE,ISTAT)
+            CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
+          ENDDO
+        ENDIF
+        IF (NAMSPE(1:1).NE.' ') THEN
           DO ILEO=1,NLEO
             II=NOLEO(ILEO)
             DO JF=1,NF
               F_INTF(ILEO,JF)=0.D0
-              DO K=1,NPLAN
-                AUXIL(K,JF)=F(II,K,JF)
+              DO K=1,NDIRE
                 F_INTF(ILEO,JF)=F_INTF(ILEO,JF)+F(II,K,JF)*DTETAR
               ENDDO
               IF(ABS(F_INTF(ILEO,JF)).LT.1.D-90) F_INTF(ILEO,JF)=0.D0
             ENDDO
-            CALL ADD_DATA(FMTSCO,NSCO,TEXTE(ILEO),AT,LT,ILEO.EQ.1,
-     &                    AUXIL,NPSPE,ISTAT)
-            CALL CHECK_CALL(ISTAT,'ECRSPE:ADD_DATA')
           ENDDO
-        ENDIF 
-        IF (TISPEF(1:1).NE.' ') THEN
           DO JF=1,NF
-            WRITE(NSPE,'(100(E10.4,2X))') FREQ(JF),
+            WRITE(LUSPE,'(100(E10.4,2X))') FREQ(JF),
      &            (F_INTF(ILEO,JF),ILEO=1,NLEO)
           ENDDO
-         ENDIF
+        ENDIF
 !
       ENDIF
 !

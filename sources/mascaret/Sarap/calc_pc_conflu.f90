@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -39,7 +39,7 @@ subroutine CALC_PC_CONFLU ( &
 !                             S. PERON
 !                             S. MANDELKERN
 !
-! VERSION : 8.1.3               EDF-CEREMA
+! VERSION : V8P2R0               EDF-CEREMA
 ! *********************************************************************
 
    !============================== Instructions ================================
@@ -360,8 +360,8 @@ subroutine CALC_PC_CONFLU ( &
       ! Prise en compte de l'angle (il est en radians dans Confluent)
       ! -------------------------------------------------------------
       do iext = 1 , nb_ext
-         if( conf%Nature(iext) == BRANCHE_PRINC_AMONT ) angle1 = Confluent(inoeu)%AngleAfflu(iext)
-         if( conf%Nature(iext) == BRANCHE_LATERALE )    angle2 = Confluent(inoeu)%AngleAfflu(iext)
+         if( conf%Nature(iext) == BRANCHE_PRINC_AMONT ) angle1 = real(Confluent(inoeu)%AngleAfflu(iext))
+         if( conf%Nature(iext) == BRANCHE_LATERALE )    angle2 = real(Confluent(inoeu)%AngleAfflu(iext))
       end do
 
       angle_conf = abs( angle1 - angle2 )

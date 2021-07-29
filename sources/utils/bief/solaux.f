@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE SOLAUX
-!                    *****************
+!                   *****************
+                    SUBROUTINE SOLAUX
+!                   *****************
 !
      &(IPT, TB,TBB,ITB,ITBB,S)
 !
@@ -68,8 +68,7 @@
 !
       MAXTBB = TBB%N
       IF(ITBB.GT.MAXTBB) THEN
-        IF(LNG.EQ.1) WRITE(LU,30) ITBB
-        IF(LNG.EQ.2) WRITE(LU,31) ITBB
+        WRITE(LU,31) ITBB
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -83,8 +82,7 @@
       TBB%ADR(IPT)%P%N=0
       DO K = 1 , MAX(S,1)
         IF(ITB.GT.MAXTB) THEN
-          IF(LNG.EQ.1) WRITE(LU,10) ITB + MAX(S,1) - K + 1
-          IF(LNG.EQ.2) WRITE(LU,11) ITB + MAX(S,1) - K + 1
+          WRITE(LU,11) ITB + MAX(S,1) - K + 1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -95,12 +93,8 @@
 !
 !-----------------------------------------------------------------------
 !
-10    FORMAT(1X,'SOLAUX (BIEF) : NOMBRE DE TABLEAUX DE TRAVAIL',/,
-     &       1X,'INSUFFISANT DANS LE BLOC TB. MINIMUM NECESSAIRE :',1I4)
 11    FORMAT(1X,'SOLAUX (BIEF): INSUFFICIENT NUMBER OF ARRAYS',/,
      &       1X,'IN BLOCK TB. MINIMUM REQUIRED:',1I4)
-30    FORMAT(1X,'SOLAUX (BIEF) : NOMBRE DE BLOCS DE TRAVAIL',/,
-     &       1X,'INSUFFISANT DANS LE BLOC TBB. MINIMUM NECESSAIRE:',1I4)
 31    FORMAT(1X,'SOLAUX (BIEF): INSUFFICIENT NUMBER OF BLOCKS',/,
      &       1X,'IN BLOCK TBB. MINIMUM REQUIRED:',1I4)
 !

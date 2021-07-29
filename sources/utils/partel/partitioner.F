@@ -1,6 +1,6 @@
-!                    **************
-                     SUBROUTINE PARTITIONER
-!                    **************
+!                   **************
+                    SUBROUTINE PARTITIONER
+!                   **************
      &    (PMETHOD, NELEM, NPOIN, NDP, NPARTS, IKLES, EPART, NPART)
 !
 !
@@ -42,8 +42,7 @@
       INTEGER, INTENT(IN)  :: IKLES(NELEM*NDP)
       INTEGER, INTENT(IN)  :: NPARTS
       INTEGER, INTENT(OUT) :: EPART(NELEM)
-!TODO: Remove ??
-      INTEGER, INTENT(OUT) :: NPART(NELEM)
+      INTEGER, INTENT(OUT) :: NPART(NPOIN)
 !
 !-----------------------------------------------------------------------
 !
@@ -51,9 +50,6 @@
 !
       INTEGER I,J,K,ERR,NUMFLAG,EDGECUT,NCOMMONNODES
       INTEGER, ALLOCATABLE :: EPTR(:), EIND(:)
-#if defined HAVE_MPI
-      TYPE(C_PTR) :: NULLTABLE
-#endif
 !
 ! SCOTCH
 !
@@ -78,8 +74,6 @@
         ALLOCATE(EIND(NELEM*NDP),STAT=ERR)
         CALL CHECK_ALLOCATE(ERR,'EIND')
 !
-!       CORRECTION JMH 04/07/2012 : BELOW NDP MUST BE 3
-!       IT WOULD NOT WORK IN 3D WITH NDP=6
 !
         DO I=1,NELEM+1
           EPTR(I) = (I-1)*NDP + 1
@@ -106,12 +100,12 @@
 
 !
         IF (NDP==3.OR.NDP==6) THEN
-           NCOMMONNODES = 2 ! FOR TRIANGLE OR PRISM
+          NCOMMONNODES = 2 ! FOR TRIANGLE OR PRISM
         ELSE IF(NDP==4) THEN
-           NCOMMONNODES = 3 ! FORT TETRAHEDRON
+          NCOMMONNODES = 3 ! FORT TETRAHEDRON
         ELSE
-           WRITE(LU,*) 'METIS: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
-           CALL PLANTE(1)
+          WRITE(LU,*) 'METIS: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
+          CALL PLANTE(1)
         ENDIF
 !
 !       WE ONLY USE METIS_PARTMESHDUAL AS ONLY THE FINITE ELEMENTS PARTITION
@@ -153,15 +147,15 @@
 !       bUILDING EPTR AND EIND SAME AS BEFORE.
 !
         DO I=1,NELEM+1
-           EPTR(I) = (I-1)*NDP + 1
+          EPTR(I) = (I-1)*NDP + 1
         ENDDO
 !
         K=1
         DO I=1,NELEM
-           DO J=1,NDP
-              EIND(K) = IKLES((I-1)*NDP+J)
-              K = K + 1
-           ENDDO
+          DO J=1,NDP
+            EIND(K) = IKLES((I-1)*NDP+J)
+            K = K + 1
+          ENDDO
         ENDDO
 !       THE NUMBER OF COMMON POINT NEEDED BETWEEN 2 ELEMENTS TO MAKE AN
 !       EDGE
@@ -169,10 +163,10 @@
 !       NCOMMONNODES = 3 FOR TETRAHEDRE
 !       NCOMMONNODES = 4 FOR HEXAHEDRE
         IF (NDP==3.OR.NDP==6) THEN
-           NCOMMONNODES = 2 ! FOR TRIANGLE OR RECTANGLE
+          NCOMMONNODES = 2 ! FOR TRIANGLE OR RECTANGLE
         ELSE
-           WRITE(LU,*)'SCOTCH: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
-           CALL PLANTE(1)
+          WRITE(LU,*)'SCOTCH: IMPLEMENTED FOR TRIANGLES OR PRISMS ONLY'
+          CALL PLANTE(1)
         ENDIF
 
 !

@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE FLUSEC_SISYPHE
-!                    *************************
+!                   *************************
+                    SUBROUTINE FLUSEC_SISYPHE
+!                   *************************
 !
      &(U,V,H,QSXC,QSYC,CHARR,QSXS,QSYS,SUSP,
      & IKLE,NELMAX,NELEM,X,Y,DT,NCP,CTRLSC,INFO,TPS)
@@ -112,10 +112,7 @@
       ALLOCATE(VOLPOSC(NSEC)       ,STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,100) ERR
-        IF(LNG.EQ.2) WRITE(LU,200) ERR
-100     FORMAT(1X,'FLUSEC : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+        WRITE(LU,200) ERR
 200     FORMAT(1X,'FLUSEC: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
       ENDIF
@@ -202,9 +199,7 @@
         ENDDO !IELEM
 !
         IF(IGBEST.EQ.PT) THEN
-          IF(LNG.EQ.1) WRITE(LU,32)
-          IF(LNG.EQ.2) WRITE(LU,33)
-32        FORMAT(1X,'FLUSEC : BLOCAGE DE L''ALGORITHME')
+          WRITE(LU,33)
 33        FORMAT(1X,'FLUSEC : ALGORITHM FAILED')
           CALL PLANTE(1)
           STOP
@@ -212,14 +207,8 @@
           PT = IGBEST
           ISEG = ISEG + 1
           IF(ISEG.GT.NSEMAX) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'FLUSEC : TROP DE SEGMENTS DANS UNE'
-              WRITE(LU,*) '         SECTION. AUGMENTER NSEMAX'
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'FLUSEC: TOO MANY SEGMENTS IN A   '
-              WRITE(LU,*) '        SECTION. INCREASE  NSEMAX'
-            ENDIF
+            WRITE(LU,*) 'FLUSEC: TOO MANY SEGMENTS IN A   '
+            WRITE(LU,*) '        SECTION. INCREASE  NSEMAX'
             CALL PLANTE(1)
             STOP
           ENDIF

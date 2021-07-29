@@ -2,8 +2,7 @@
                         SUBROUTINE LECR3D
 !                       *****************
 !
-     &(IREC,AT,Z,U,V,W,NPOIN3,NPOIN2,NPLAN,NRES,FFORMAT,NVA3,TAB,
-     & VARSUB)
+     &(IREC,AT,Z,U,V,W,NPOIN3,NPOIN2,NPLAN,NRES,FFORMAT,NVA3,TAB)
 !
 !***********************************************************************
 ! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
@@ -72,7 +71,6 @@
       DOUBLE PRECISION , INTENT(INOUT) :: V(NPOIN3)
       DOUBLE PRECISION , INTENT(INOUT) :: W(NPOIN3)
       DOUBLE PRECISION , INTENT(INOUT) :: Z(NPOIN2,NPLAN)
-      LOGICAL , INTENT(INOUT) :: VARSUB
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

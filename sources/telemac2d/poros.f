@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE POROS
-!                    ****************
+!                   ****************
+                    SUBROUTINE POROS
+!                   ****************
 !
      &(TETA,ZF,HN,MESH)
 !
@@ -78,9 +78,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) IELMH,IELMZ
-        IF(LNG.EQ.2) WRITE(LU,11) IELMH,IELMZ
-10      FORMAT(1X,'POROS : DISCRETISATION NON PREVUE :'    ,I6,' ',I6)
+        WRITE(LU,11) IELMH,IELMZ
 11      FORMAT(1X,'POROS : DISCRETIZATION NOT IMPLEMENTED:',I6,' ',I6)
         CALL PLANTE(1)
         STOP

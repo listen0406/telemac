@@ -1,9 +1,8 @@
+!                  **********************
+                    SUBROUTINE REAER_WEIR
 !                   **********************
-                     SUBROUTINE REAER_WEIR
-!                    **********************
 !
-     &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,
-     & ADDTR,WAQPROCESS,IR,NTRAC)
+     &(FORMRS,H1,H2,ABRS,WATTEMP,EPS,O2SATU,TRUP,TN,IND_O2,IR)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P1
@@ -22,7 +21,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADDTR          |-->| NUMBER IF TRACERS ADDED BY WAQPROCESS
 !| ABRS           |-->| COEFFICIENT A AND B USED IN RS FORMUL
 !| EPS            |-->| TO AVOID DIVISION BY 0
 !| FORMRS         |-->| WHICH FROMULA TO COMPUTE RS
@@ -31,7 +29,6 @@
 !| O2SATU         |-->| O2 SATURATION DENSITY OF WATER (CS)
 !| TN             |<--| TRACER AT TIME tn
 !| TRUP           |-->| TRACER VALUE UPSTREAM WEIR
-!| WAQPROCESS     |-->| WAQ PROCESS
 !| WATTEMP        |-->| TEMPERATURE OF WATER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -44,17 +41,16 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)     :: FORMRS,ADDTR,WAQPROCESS,IR
-      INTEGER         , INTENT(IN)     :: NTRAC
+      INTEGER         , INTENT(IN)     :: FORMRS,IR
       DOUBLE PRECISION, INTENT(IN)     :: EPS,H1,H2,ABRS(2),WATTEMP
       DOUBLE PRECISION, INTENT(IN)     :: TRUP,O2SATU
+      INTEGER,          INTENT(IN)     :: IND_O2
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TN
       INTRINSIC ABS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER           I
       DOUBLE PRECISION  DZ,RSW,TRDO,AB
 !
 !
@@ -68,7 +64,8 @@
           RSW=1.D0+0.5D0*AB*DZ
 !       GAMESON FORMULA2
         ELSEIF(FORMRS.EQ.2) THEN
-          RSW = 0.11D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
+!         BUG BEFORE V8P0, NOT RSW = 0.11*AB*...
+          RSW = 1.D0+0.36D0*AB*(1.D0+0.046D0*WATTEMP)*DZ
 !       WRL FORMULA 1 (NO NEED TO AB ? )
         ELSEIF(FORMRS.EQ.3 )THEN
           RSW = 1.D0+0.69D0*DZ*(1.D0-0.11D0*DZ )
@@ -78,15 +75,9 @@
           RSW = 1.D0+0.38D0*AB*DZ*(1.D0-0.11D0*DZ)
      &       * (1.D0+0.046D0*WATTEMP )
         ELSE
-          IF(LNG.EQ.1)THEN
-            WRITE(LU,*)'FORMULE DE RS (REAERATION AU SEUIL)'
-            WRITE(LU,*)'INCONNUE  :',FORMRS
-            WRITE(LU,*)'LES CHOIX POSSIBLES SONT DE 1 A 4'
-          ELSE
-            WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
-            WRITE(LU,*)' NOT VALID  :',FORMRS
-            WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
-          ENDIF
+          WRITE(LU,*)'FORMULA FOR RS (WEIR REAERATION) '
+          WRITE(LU,*)' NOT VALID  :',FORMRS
+          WRITE(LU,*)'POSSIBLE CHOICES ARE FROM 1 TO 4'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -100,23 +91,9 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-        IF(NCSIZE.GT.1)TRDO = P_DMIN(TRDO)+P_DMAX(TRDO)
-        IF(WAQPROCESS.EQ.1)THEN
-!         O2 PROCESS
-          I=NTRAC-ADDTR+1
-        ELSEIF(WAQPROCESS.EQ.3)THEN
-!         EUTRO PROCESS
-          I=NTRAC
-        ELSE
-          IF(LNG.EQ.1)THEN
-            WRITE(LU,*)'REAER_WEIR: PROCESSUS NON CONCERNE '
-          ELSE
-            WRITE(LU,*)'REAER_WEIR: PROCESS NOT CONCERNED '
-          ENDIF
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        TN%ADR(I)%P%R(IR)=TRDO
+        IF(NCSIZE.GT.1)TRDO = P_MIN(TRDO)+P_MAX(TRDO)
+!       O2 PROCESS
+        TN%ADR(IND_O2)%P%R(IR)=TRDO
       ENDIF
 !
       RETURN

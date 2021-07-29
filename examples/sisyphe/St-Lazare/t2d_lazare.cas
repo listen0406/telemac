@@ -31,7 +31,7 @@
 /----------------------------------------------------------------
 /	INPUTS-OUTPUTS, FILES (1)
 /----------------------------------------------------------------
-TITLE                                          =  'crue '
+TITLE                                          =  'crue'
 / maillage de base DX=10 m
 /                  7000 points environ
 FORTRAN FILE : 'user_fortran'
@@ -40,14 +40,14 @@ BOUNDARY CONDITIONS FILE                       = geo_lazare-t2d.cli
 / uniform grain
 SISYPHE STEERING FILE                          = sis_lazare.cas
 /
-PREVIOUS COMPUTATION FILE                      = f2d_lazare.slf
+PREVIOUS COMPUTATION FILE                      = r2d_lazare_init.slf
 /
-RESULTS FILE                                   = r2d_lazare.res
+RESULTS FILE                                   = r2d_lazare.slf
 /----------------------------------------------------------------
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
-/ dur�e de simulation sur 10 jours:
-/ si m�thode des caract�ristiques;
+/ duree de simulation sur 10 jours:
+/ si methode des caracteristiques;
 /TIME STEP                                      =  10.
 /NUMBER OF TIME STEPS                           =  86400
 /GRAPHIC PRINTOUT PERIOD                        =   8640
@@ -71,7 +71,7 @@ LISTING PRINTOUT PERIOD                        =  500
 /----------------------------------------------------------------
 /	INPUT-OUTPUT, GRAPHICS AND LISTINGS (3)
 /----------------------------------------------------------------
-VARIABLES FOR GRAPHIC PRINTOUTS                =  'U,V,S,B,Q,F,H,'
+VARIABLES FOR GRAPHIC PRINTOUTS                =  'U,V,S,B,Q,F,H'
 /----------------------------------------------------------------
 /	INITIAL CONDITIONS (4)
 /----------------------------------------------------------------
@@ -104,7 +104,8 @@ SOLVER                                         =  1 / 7
 / 4 : erreur minimale
 / 6 : cgstab
 / 7 : gmres
-SOLVER OPTION                                  =  3
+/ For solver = 7
+/SOLVER OPTION                                  =  3
 / TRY VALUES BETWEEN 2 AND 15
 SOLVER ACCURACY                                =  1.E-5
 IMPLICITATION FOR DEPTH                        =  1.0 / 0.6
@@ -137,4 +138,3 @@ VELOCITY DIFFUSIVITY                           =  0.1 / 1.E-6
 /----------------------------------------------------------------
 COUPLING WITH                                 =  'SISYPHE'
 COUPLING PERIOD FOR SISYPHE                   =  1
-&FIN

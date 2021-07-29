@@ -1,8 +1,6 @@
-!                    *****************
-                     SUBROUTINE ANAVEN
-!                    *****************
-!
-     &(UV,VV,X,Y,NPOIN2,AT,DDC,VX_CTE,VY_CTE)
+!                   *****************
+                    SUBROUTINE ANAVEN
+!                   *****************
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   08/06/2011
@@ -10,13 +8,6 @@
 !
 !brief    SPECIFIES AN ANALYTICAL WIND
 !+               (CAN BE VARIABLE IN TIME).
-!
-!warning  USER SUBROUTINE; MUST BE CODED BY THE USER; THIS IS MERELY AN EXAMPLE
-!code
-!+      DO IP=1,NPOIN2
-!+        UV(IP)=VX_CTE
-!+        VV(IP)=VY_CTE
-!+      ENDDO
 !
 !history  M. BENOIT (LNH)
 !+        07/06/95
@@ -47,7 +38,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| DDC            |-->| DATE OF COMPUTATION BEGINNING
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| UV             |<--| WIND VELOCITY ALONG X AT THE MESH POINTS
 !| VV             |<--| WIND VELOCITY ALONG Y AT THE MESH POINTS
@@ -58,21 +48,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TOMAWAC, ONLY :  NPOIN2,
+     &                                  VX_CTE, VY_CTE, UV,VV
       USE INTERFACE_TOMAWAC, EX_ANAVEN => ANAVEN
       IMPLICIT NONE
 !
 !     WHEN COUPLING WITH TELEMAC-2D, THIS WILL ALLOW A COPY OF WIND
 !     IN TELEMAC-2D
 !
-!     USE DECLARATIONS_TELEMAC2D, ONLY : WINDX,WINDY
-!
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTEGER, INTENT(IN)             ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: AT    , DDC   , VX_CTE, VY_CTE
-      DOUBLE PRECISION, INTENT(IN)    :: X (NPOIN2)    , Y (NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT)    :: UV(NPOIN2)    , VV(NPOIN2)
+!     USE METEO_TELEMAC, ONLY : WINDX,WINDY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -84,14 +68,8 @@
         UV(IP)=VX_CTE
         VV(IP)=VY_CTE
       ENDDO
-!
-!     EXAMPLE IF COUPLING WITH TELEMAC-2D
-!     READING TOMAWAC WIND IN TELEMAC-2D SHOULD BE POSSIBLE ALSO
-!
-!     DO IP=1,NPOIN2
-!       UV(IP)=WINDX%R(IP)
-!       VV(IP)=WINDY%R(IP)
-!     ENDDO
+      ! USER FORTRAN
+      CALL USER_ANAVEN
 !
 !-----------------------------------------------------------------------
 !

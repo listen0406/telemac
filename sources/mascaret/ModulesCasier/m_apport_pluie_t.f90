@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_APPORT_PLUIE_T
 !***********************************************************************
 ! PROGICIEL : MASCARET       C. RISSOAN
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
@@ -74,13 +74,13 @@ module M_APPORT_PLUIE_T
       MessageErreur         = ""
 
 
-       if ( NomVar == 'Model.ExternalInflow.Number') then
+       if ( index(NomVar, 'Model.ExternalInflow.Number') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.ExternalInflow.GraphNumber') then
+       else if ( index(NomVar, 'Model.ExternalInflow.GraphNumber') > 0) then
           TypeVar = 'INT'
           dimVar                = 0
-       else if ( NomVar == 'Model.ExternalInflow.Discharge') then
+       else if ( index(NomVar, 'Model.ExternalInflow.Discharge') > 0) then
           TypeVar = 'DOUBLE'
           dimVar                = 0
       else
@@ -96,7 +96,7 @@ module M_APPORT_PLUIE_T
     end function GET_TYPE_VAR_APPORT_PLUIE
 
 ! .................................................................................................................................
-! Permet d'acceder a la taille des valeurs des differents champs du type 
+! Permet d'acceder a la taille des valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -116,15 +116,15 @@ module M_APPORT_PLUIE_T
       taille3                = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.ExternalInflow.Number') then
+      if ( index(NomVar, 'Model.ExternalInflow.Number') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.ExternalInflow.GraphNumber') then
+      else if ( index(NomVar, 'Model.ExternalInflow.GraphNumber') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
-      else if ( NomVar == 'Model.ExternalInflow.Discharge') then
+      else if ( index(NomVar, 'Model.ExternalInflow.Discharge') > 0) then
          taille1 = 0
          taille2 = 0
          taille3 = 0
@@ -138,7 +138,7 @@ module M_APPORT_PLUIE_T
    end function GET_TAILLE_VAR_APPORT_PLUIE
 
 ! .................................................................................................................................
-! Permet de modifier la taille les variables de type pointeurs fortran 
+! Permet de modifier la taille les variables de type pointeurs fortran
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -159,7 +159,7 @@ module M_APPORT_PLUIE_T
    end function SET_TAILLE_VAR_APPORT_PLUIE
 
 ! .................................................................................................................................
-! Accesseurs permettant d'acceder aux valeurs des differents champs du type 
+! Accesseurs permettant d'acceder aux valeurs des differents champs du type
 !                     -- Generer automatiquement --
 ! .................................................................................................................................
 
@@ -178,7 +178,7 @@ module M_APPORT_PLUIE_T
       valeur                = -9999999.9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.ExternalInflow.Discharge') then
+      if ( index(NomVar, 'Model.ExternalInflow.Discharge') > 0) then
          valeur = Instance%Debit
       else
          GET_DOUBLE_APPORT_PLUIE = 1
@@ -203,9 +203,9 @@ module M_APPORT_PLUIE_T
       valeur                = -9999
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.ExternalInflow.Number') then
+      if ( index(NomVar, 'Model.ExternalInflow.Number') > 0) then
          valeur = Instance%Numero
-      else if ( NomVar == 'Model.ExternalInflow.GraphNumber') then
+      else if ( index(NomVar, 'Model.ExternalInflow.GraphNumber') > 0) then
          valeur = Instance%NumeroLoi
       else
          GET_INT_APPORT_PLUIE = 1
@@ -235,7 +235,7 @@ module M_APPORT_PLUIE_T
       SET_DOUBLE_APPORT_PLUIE = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.ExternalInflow.Discharge') then
+      if ( index(NomVar, 'Model.ExternalInflow.Discharge') > 0) then
          Instance%Debit = valeur
       else
          SET_DOUBLE_APPORT_PLUIE = 1
@@ -258,9 +258,9 @@ module M_APPORT_PLUIE_T
       SET_INT_APPORT_PLUIE = 0
       MessageErreur          = ""
 
-      if ( NomVar == 'Model.ExternalInflow.Number') then
+      if ( index(NomVar, 'Model.ExternalInflow.Number') > 0) then
          Instance%Numero = valeur
-      else if ( NomVar == 'Model.ExternalInflow.GraphNumber') then
+      else if ( index(NomVar, 'Model.ExternalInflow.GraphNumber') > 0) then
          Instance%NumeroLoi = valeur
       else
          SET_INT_APPORT_PLUIE = 1
@@ -281,10 +281,6 @@ module M_APPORT_PLUIE_T
       type(APPORT_PLUIE_T),   intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       DESALLOUE_APPORT_PLUIE = 0
       MessageErreur          = ""
 
@@ -301,10 +297,6 @@ module M_APPORT_PLUIE_T
       type(APPORT_PLUIE_T),   intent(inout) :: Instance                   ! Instance du type derive dont on souhaite desalloue
       character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
 
-      integer                            :: taille
-      integer                            :: err
-      integer                            :: i
-      character(LEN=256)                 :: MessageErreurType
       NULLIFIER_APPORT_PLUIE = 0
       MessageErreur          = ""
 

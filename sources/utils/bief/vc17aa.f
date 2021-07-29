@@ -1,7 +1,6 @@
-
-!                    *****************
-                     SUBROUTINE VC17AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC17AA
+!                   *****************
 !
      &( XMUL,SU,SV,U,V,XEL,YEL,SURFAC,IKLE1,IKLE2,IKLE3,NELEM,NELMAX,
      &  W1,W2,W3)
@@ -10,9 +9,9 @@
 ! BIEF   V7P2                                   21/08/2016
 !***********************************************************************
 !
-!brief    FIRST STEP TO COMPUTE TURBULENT PRODUCTION TERM 
+!brief    FIRST STEP TO COMPUTE TURBULENT PRODUCTION TERM
 !         FOR SPALART ALLMARAS MODEL
-!               
+!
 !code
 !+                   /
 !+  VEC(I) = XMUL   /     PSI(I) *
@@ -112,7 +111,7 @@
         W2(IELEM) = FACT
         W3(IELEM) = FACT
 !
-      ENDDO ! IELEM 
+      ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
@@ -120,18 +119,9 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMV,SV%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.2) WRITE(LU,101) IELMU,SU%NAME
-        IF (LNG.EQ.2) WRITE(LU,201) IELMV,SV%NAME
-        IF (LNG.EQ.2) WRITE(LU,301)
-100     FORMAT(1X,'VC17AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE V : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMU,SU%NAME
+        WRITE(LU,201) IELMV,SV%NAME
+        WRITE(LU,301)
 101     FORMAT(1X,'VC17AA (BIEF) :',/,
      &         1X,'DISCRETIZATION OF U:',1I6,
      &         1X,'REAL NAME: ',A6)

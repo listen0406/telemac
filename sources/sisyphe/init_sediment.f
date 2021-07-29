@@ -1,12 +1,12 @@
-!                    ************************
-                     SUBROUTINE INIT_SEDIMENT
-!                    ************************
+!                   ************************
+                    SUBROUTINE INIT_SEDIMENT
+!                   ************************
 !
      &(NSICLA,ELAY,ZF,ZR,NPOIN,AVAIL,FRACSED_GF,AVA0,
      & LGRAFED,CALWC,XMVS,XMVE,GRAV,VCE,XWC,FDM,
      & CALAC,AC,SEDCO,ES,ES_SABLE, ES_VASE ,NOMBLAY,CONC_VASE,
      & MS_SABLE,MS_VASE,ACLADM,UNLADM,TOCE_SABLE,
-     & CONC,NLAYER,DEBU,MIXTE)
+     & CONC,DEBU,MIXTE)
 !
 !***********************************************************************
 ! SISYPHE   V7P2                                   27/06/2016
@@ -58,6 +58,22 @@
 !+        V7P2
 !+  CONTINUOUS APPROSIMATION CRITICAL SHILEDS CURVE DSTAR > 72 AC(I) = 0.045D0
 !
+!history  U.MERKEL AND R.KOPMANN (BAW)
+!+        07/12/2017
+!+        V7P2
+!+  CALL TO CVSP_INIT
+!
+!history  R.KOPMANN (BAW)
+!+        15/02/2019
+!+        V7P2
+!+  CALCULATION INITIAL VOLUME FOR SINGLE CLASS MODE
+!+  ZEROING VARIABLES FOR MASS BALANCE
+!
+!history  R.KOPMANN (BAW)
+!+        17/04/2019
+!+        V8P2
+!+  INITIALISING ES(:,1)=ELAY(:) IN CASE OF NSICLA=1
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AC             |<->| CRITICAL SHIELDS PARAMETER
 !| ACLADM         |-->| MEAN DIAMETER OF SEDIMENT
@@ -71,9 +87,9 @@
 !| ES_SABLE       |<->| LAYER THICKNESSES OF SAND AS DOUBLE PRECISION
 !| ES_VASE        |<->| LAYER THICKNESSES OF MUD AS DOUBLE PRECISION
 !| FDM            |-->| DIAMETER DM FOR EACH CLASS
-!| FRACSED_GF     |-->|(A SUPPRIMER)
+!| FRACSED_GF     |-->|
 !| GRAV           |-->| ACCELERATION OF GRAVITY
-!| LGRAFED        |-->|(A SUPPRIMER)
+!| LGRAFED        |-->|
 !| MS_SABLE       |<->| MASS OF SAND PER LAYER (KG/M2)
 !| MS_VASE        |<->| MASS OF MUD PER LAYER (KG/M2)
 !| ES_SABLE       |<->| THICKNESS OF SAND LAYER (M)
@@ -91,13 +107,16 @@
 !| ZF             |-->| ELEVATION OF BOTTOM
 !| ZR             |-->| NON ERODABLE BED
 !| CONC           |<->| CONCENTRATION OF BED LAYER
-!| NLAYER         |<->| NUMBER OF BED LAYER
 !| DEBU           |-->| FLAG, RESTART ON SEDIMENTOLOGICAL FILE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_SISYPHE, EX_INIT_SEDIMENT => INIT_SEDIMENT
+      USE DECLARATIONS_SISYPHE, ONLY : VSMTYPE
+     & ,ALT_MODEL, PRO_MAX_MAX, CVSMPPERIOD,NIT,VOLTOT,VOLU2D,VOLINI
+     & ,RMASCL,VCUMUCL,VOLNESTORCL
 
+      USE INTERFACE_PARALLEL, ONLY : P_DSUM
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -107,7 +126,6 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT)  :: ELAY,ZF,ZR
       TYPE(BIEF_OBJ), INTENT(INOUT)     :: MS_SABLE, MS_VASE
       TYPE(BIEF_OBJ),    INTENT(INOUT)  :: ACLADM, UNLADM
-      TYPE(BIEF_OBJ),    INTENT(INOUT)  :: NLAYER
       LOGICAL,           INTENT(IN)     :: LGRAFED,CALWC
       LOGICAL,           INTENT(IN)     :: CALAC
       DOUBLE PRECISION,  INTENT(IN)     :: XMVS,XMVE,GRAV,VCE
@@ -146,6 +164,27 @@
           AVAIL(I,1,1) = 1.D0
           ACLADM%R(I) = FDM(1)
         ENDDO
+!
+        IF(NOMBLAY.EQ.1) THEN
+          DO I=1,NPOIN
+            ES(I,1) = ELAY%R(I)
+          ENDDO
+        ENDIF
+!
+!     COMPUTES THE INITIAL VOLUME OF SEDIMENTS
+        VOLTOT(1)=0.D0
+        DO J=1,NPOIN
+            VOLTOT(1) = VOLTOT(1) + ELAY%R(J)*VOLU2D%R(J)
+        ENDDO
+        IF(NCSIZE.GT.1) THEN
+          VOLTOT(1) = P_DSUM(VOLTOT(1))
+        ENDIF
+        VOLINI(1) = VOLTOT(1)
+!     INITIALISING VOLUMES
+        RMASCL = 0.D0
+        VCUMUCL = 0.D0
+        VOLNESTORCL = 0.D0
+!
 !       PURE MUD ONLY
         IF(SEDCO(1)) CALL INIT_MIXTE(XMVS,NPOIN,AVAIL,NSICLA,ES,
      &                               ES_SABLE, ES_VASE,
@@ -217,7 +256,7 @@
             AC(I) = 0.04D0*DSTAR**(-0.1D0)
 !           CORRECTION 27/06/2016
 !          ELSEIF (DSTAR <= 150.D0) THEN
-          ELSEIF (DSTAR <= 72.D0) THEN 
+          ELSEIF (DSTAR <= 72.D0) THEN
             AC(I) = 0.013D0*DSTAR**0.29D0
           ELSE
 !           CORRECTION 30/05/2012
@@ -230,6 +269,33 @@
 !     FOR MIXED SEDIMENTS
 !
       IF(MIXTE) TOCE_SABLE=AC(1)*FDM(1)*GRAV*(XMVS - XMVE)
+!
+!-----------------------------------------------------------------------
+!
+      IF(VSMTYPE.EQ.1) THEN
+        WRITE(LU,*) ' '
+        WRITE(LU,*) '--------------------------------------------------'
+        WRITE(LU,*) 'C-VSM MODEL'
+        WRITE(LU,*) 'CONTINUOUS VERTICAL GRAIN SORTING STRATIGRAPHY'
+        WRITE(LU,*) ' '
+        WRITE(LU,*) 'ACTIVE LAYER THICKNESS MODEL:', ALT_MODEL
+!
+        IF (PRO_MAX_MAX .GT. 250) THEN
+          WRITE(LU,*) 'HIGH NUMBER OF SECTIONS IS EXPENSIVE',PRO_MAX_MAX
+          WRITE(LU,*) 'BETTER < 250 and > 4 + 4 x NUMBER OF FRACTIONS'
+        ENDIF
+!
+        IF ((CVSMPPERIOD / NIT) .GT. 5) THEN
+          WRITE(LU,*) 'HIGH NUMBER OF FULL CVSM PRINTOUTS'
+          WRITE(LU,*) 'ATTENTION: DISK SPACE AND SIMULATION TIME'
+          WRITE(LU,*) 'ADAPT C-VSM FULL PRINTOUT PERIOD'
+        ENDIF
+!
+        WRITE(LU,*) ' '
+        CALL CVSP_INIT()
+        WRITE(LU,*)'CVSM INITIALISED!'
+        WRITE(LU,*) '--------------------------------------------------'
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !

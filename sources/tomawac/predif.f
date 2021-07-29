@@ -2,14 +2,9 @@
                         SUBROUTINE PREDIF
 !                       *****************
 !
-     &(CX    , CY    , CT    , DT    , TETA  , COSTET, SINTET, 
-     & FREQ  , IKLE2 , IFABOR, TRA01 , SHP   , SHZ   , ELT   ,
-     & ETA   , DEPTH , DZX   , DZY   , XK    , CG    , ITR01 ,
-     & NPOIN3, NPOIN2, NELEM2, NPLAN , NF    , COURAN,
-     & SPHE  , PROINF, A     , DFREQ , F     , CCG   , DIV   ,
-     & DELTA , DDX   , DDY   , EPS   , NBOR  , NPTFR , XKONPT, 
-     & RX    , RY    , RXX   , RYY   , NEIGB , NB_CLOSE,DIFFRA,MAXNSP,
-     & FLTDIF, MESH3D, MESH  , IELM3 , TB    , ISUB  , SIKLE2)
+     &(CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , XK    ,
+     & CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NDIRE , NF    ,
+     & COURAN, F     , RX    , RY    , RXX   , RYY   , NEIGB )
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -39,52 +34,27 @@
 !+   modification of the velocities.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| A              |<--| AMPLITUDE OF DIRECTIONAL SPECTRUM
-!| CCG            |<--| GROUP VELOCITY TIMES PHASE VELOCITY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSTET         |-->| COSINE OF TETA ANGLE
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
 !| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
 !| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DDX            |<--| X-DERIVATIVE OF A VARIABLE
-!| DDY            |<--| Y-DERIVATIVE OF A VARIABLE
-!| DELTA          |<--| DIFFRACTION PARAMETER
-!| DEPTH          |-->| WATER DEPTH
-!| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
-!| DIFFRA         |-->| IF >0 DIFFRACTION IS CONSIDERED
-!|                      IF = 1 MSE FORMULATION
-!|                      IF = 2 RMSE FORMULATION
-!| DIV            |<--| DIVERGENCE OF FUNCTION USED FOR DELTA COMPUT.
-!| DT             |-->| TIME STEP
-!| DZX            |-->| BOTTOM SLOPE ALONG X
-!| DZY            |-->| BOTTOM SLOPE ALONG Y
 !| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
 !|                |   | POINTS TO BE ADVECTED
-!| EPS            |-->| VARIANCE THRESHOLD FOR DIFFRACTION
 !| ETA            |<->| NUMBERS OF THE LAYERS OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| F              |<->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
-!| FLTDIF         |-->| IF TRUE, LOCAL AMPLITUDES ARE FILTERED
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
 !|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
 !|                |   | SOLID OR PERIODIC BOUNDARY
 !| IKLE2          |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
 !|                |   | OF THE 2D MESH
-!| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
 !| ITR01          |<->| WORK TABLE
-!| MAXNSP         |-->| CONSTANT FOR MESHFREE TECHNIQUE
-!| NB_CLOSE       |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
-!| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NEIGB          |-->| NEIGHBOUR POINTS FOR MESHFREE METHOD
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NPLAN
-!| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
+!| NPOIN3         |-->| NPOIN2*NDIRE
 !| RX             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RXX            |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
 !| RY             |-->| ARRAY USED IN THE MESHFREE TECHNIQUE
@@ -94,15 +64,14 @@
 !| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
 !| SINTET         |-->| SINE OF TETA ANGLE
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
 !| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TRA01          |<->| WORK TABLE
 !| XK             |-->| DISCRETIZED WAVE NUMBER
-!| XKONPT         |<--| ARRAY USED FOR COMPUTING DIFFRACTION PARAMETER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN,OPTDER,COSF,TGF
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, STETA, SCT, DT, DEPTH, 
+     &             MESH3D, MESH  ,SSHP1, SSHZ, TB, IELM3, ISUB, MAXNSP
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_PREDIF => PREDIF
       IMPLICIT NONE
@@ -110,38 +79,27 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF,NPTFR
-      INTEGER,INTENT(IN)    :: NBOR(NPTFR),DIFFRA ,MAXNSP
+      INTEGER,INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NDIRE,NF
       INTEGER,INTENT(IN)    :: IKLE2(NELEM2,3)
-      INTEGER,INTENT(IN)    :: NB_CLOSE(NPOIN2),NEIGB(NPOIN2,MAXNSP)
-      INTEGER,INTENT(INOUT) :: ISUB(NPOIN3,NF),IFABOR(NELEM2,7),IELM3
+      INTEGER,INTENT(IN)    :: NEIGB(NPOIN2,MAXNSP)
+      INTEGER,INTENT(INOUT) :: IFABOR(NELEM2,7)
       INTEGER,INTENT(INOUT) :: ELT(NPOIN3,NF), ETA(NPOIN3,NF)
       INTEGER,INTENT(INOUT) :: ITR01(NPOIN3,3)
       DOUBLE PRECISION,INTENT(IN) :: RX(MAXNSP,NPOIN2),RY(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: RXX(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: RYY(MAXNSP,NPOIN2)
       DOUBLE PRECISION,INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION,INTENT(IN) :: FREQ(NF)
-      DOUBLE PRECISION,INTENT(IN) :: SINTET(NPLAN),COSTET(NPLAN)
-      DOUBLE PRECISION,INTENT(IN) :: DT,EPS
-      DOUBLE PRECISION,INTENT(INOUT) :: TRA01(NPOIN3,8),A(NPOIN2)
-      DOUBLE PRECISION,INTENT(INOUT) :: CCG(NPOIN2),DIV(NPOIN2)
-      DOUBLE PRECISION,INTENT(INOUT) :: DELTA(NPOIN2),XKONPT(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DZX(NPOIN2),DZY(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DDX(NPOIN2),DDY(NPOIN2)
-      DOUBLE PRECISION,INTENT(IN) :: DFREQ(NF)
-      DOUBLE PRECISION,INTENT(IN) :: F(NPOIN2,NPLAN,NF)
-      LOGICAL,INTENT(IN) :: COURAN,SPHE,PROINF,FLTDIF
-      TYPE(BIEF_OBJ), INTENT(IN)    :: TETA,SIKLE2
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,CX,CY,CT,TB
-      TYPE(BIEF_MESH),INTENT(INOUT) :: MESH3D,MESH
+      DOUBLE PRECISION,INTENT(IN) :: F(NPOIN2,NDIRE,NF)
+      LOGICAL,INTENT(IN) :: COURAN
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CX,CY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IFF,IEL,I1,I2,I3
       TYPE(BIEF_OBJ) :: BID
       TYPE(SLVCFG)   :: SLVBID
+      INTEGER :: SIZ_ISUB, JF_ISUB
+
 !
 !----------------------------------------------------------------------
 !
@@ -155,17 +113,13 @@
 !         COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &( CX%R  , CY%R  , CT%R , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZX   , DZY   , FREQ , COSTET, SINTET, NPOIN2, NPLAN , IFF  ,
-     &  NF    , PROINF, SPHE , PROMIN, TRA01)
+     &(CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NDIRE, IFF, NF)
 !
 !         MODIFIESS THE ADVECTION FIELD WITH DIFFRACTION
 !
           CALL DIFFRAC
-     &  (CX%R,CY%R,CT%R,XK,CG,FREQ,COSTET,SINTET,
-     &   NPOIN2,NPLAN,IFF,NF,PROINF,SPHE,A,DFREQ,
-     &   F,CCG,DIV,DELTA,DDX,DDY,EPS,NBOR,NPTFR,XKONPT,
-     &   RX,RY,RXX,RYY,NEIGB,NB_CLOSE,DIFFRA,MAXNSP,FLTDIF,OPTDER)
+     &  (CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NDIRE, IFF, NF,
+     &   F, RX, RY, RXX, RYY, NEIGB)
 !
           DO IEL=1,NELEM2
             I1=IKLE2(IEL,1)
@@ -181,13 +135,21 @@
 !
           WRITE(LU,*) 'FREQUENCE :',IFF
 !
-          CALL CHARAC(SHZ%ADR(IFF)%P,SHZ%ADR(IFF)%P,0,
-     &                CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
-     &                NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(IFF)%P,
-     &                SHZ%ADR(IFF)%P,SHZ%ADR(IFF)%P,TB,
+          IF(NCSIZE.GT.1) THEN
+            SIZ_ISUB = NPOIN3
+            JF_ISUB = IFF
+          ELSE
+            SIZ_ISUB = 1
+            JF_ISUB = 1
+          ENDIF
+          CALL CHARAC(SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,0,
+     &                CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &                NPOIN2,NDIRE,1,1,.FALSE.,SSHP1%ADR(IFF)%P,
+     &                SSHZ%ADR(IFF)%P,SSHZ%ADR(IFF)%P,TB,
      &                ELT(1,IFF),ETA(1,IFF),ETA(1,IFF),ITR01,
-     &                ISUB(1,IFF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
-     &                SIKLE2,
+     &                ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB),
+     &                ITR01(1,2),MESH3D,NELEM2,NELEM2,
+     &                MESH%IKLE,
      &                MESH%SURDET,BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION
      &                .TRUE.,
@@ -202,22 +164,14 @@
 !
 !   IN A RELATIVE REFERENCE SYSTEM => ADVECTION IN 4D
 !   IT IS NO LONGER POSSIBLE TO SEPARATE THE FREQUENCIES OUT
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : LA DIFFRACTION N''EST PAS '
-          WRITE(LU,*) ' PRISE EN COMPTE EN PRESENCE D''UN     '
-          WRITE(LU,*) ' COURANT OU D''UNE HAUTEUR D''EAU      '
-          WRITE(LU,*) ' VARIABLE                              '
-          WRITE(LU,*) '***************************************'
-        ELSE
-          WRITE(LU,*) ''
-          WRITE(LU,*) '***************************************'
-          WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
-          WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OF VARYING   '
-          WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
-          WRITE(LU,*) '***************************************'
-        ENDIF
+        WRITE(LU,*) ''
+        WRITE(LU,*) '***************************************'
+        WRITE(LU,*) ' ATTENTION : DIFFRACTION IS NOT TAKEN  '
+        WRITE(LU,*) ' INTO ACCOUNT IF CURRENTS OR VARYING   '
+        WRITE(LU,*) ' WATER LEVELS ARE CONSIDERED           '
+        WRITE(LU,*) ' ONE HAS TO CHOOSE BETWEEN CURRENT AND '
+        WRITE(LU,*) ' DIFFRACTION                           '
+        WRITE(LU,*) '***************************************'
         CALL PLANTE(1)
         STOP
 !

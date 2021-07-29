@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE KEPSIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPSIN
+!                   *****************
 !
      &(LIMKEP,LIUBOR,NPTFR,KENT,KENTU,KSORT,KADH,KLOG,KINC,KNEU,KDIR)
 !
@@ -96,9 +96,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,100) K,LIUBOR(K)
-          IF(LNG.EQ.2) WRITE(LU,101) K,LIUBOR(K)
-100       FORMAT(1X,'KEPSIN: K=',1I6,' LIUBOR=',1I6,' CAS NON PREVU')
+          WRITE(LU,101) K,LIUBOR(K)
 101       FORMAT(1X,'KEPSIN: K=',1I6,' LIUBOR=',1I6,' UNKNOWN CASE')
           CALL PLANTE(1)
           STOP

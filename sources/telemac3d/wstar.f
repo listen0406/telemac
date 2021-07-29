@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE WSTAR
-!                    ****************
+!                   ****************
+                    SUBROUTINE WSTAR
+!                   ****************
 !
      & (WS,HWSTAR,Z,NPOIN2,NPLAN)
 !
@@ -53,10 +53,7 @@
 !
       INTEGER I,IAD,IPLAN
       DOUBLE PRECISION :: HH
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSH/1.D-2/
       DOUBLE PRECISION, PARAMETER :: EPSH = 1.D-2
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !

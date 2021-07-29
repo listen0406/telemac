@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_INIT
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_INIT
+!                   *****************
 !
      &(CHAINE,NCAR,IPID,NCSIZE)
 !
@@ -62,9 +62,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -103,21 +100,14 @@
 !
       INIT = .FALSE.
       CALL MPI_INITIALIZED(INIT,IER)
-      WRITE(LU,*) 'MPI_INITIALIZED',INIT
-      IF(INIT) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: MPI_INIT DEJA LANCER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: MPI_INIT ALREADY RUN'
-      ELSE
-!##> JR @ RWTH:
+      IF(.NOT.INIT) THEN
 #  ifdef COMPAD
         CALL AMPI_INIT(IER)
 #  else
         CALL MPI_INIT(IER)
 #  endif
-!##< JR @ RWTH
         IF(IER.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_INIT'
-          IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR IN MPI_INIT'
+          WRITE(LU,*) 'P_INIT: ERROR IN MPI_INIT'
           WRITE(LU,*) 'MPI ERROR ',IER
           CALL PLANTE(1)
           STOP
@@ -128,8 +118,7 @@
 !
       CALL MPI_COMM_RANK(COMM,IPID,IER)
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_COMM_RANK'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR IN MPI_COMM_RANK'
+        WRITE(LU,*) 'P_INIT: ERROR IN MPI_COMM_RANK'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
@@ -139,8 +128,7 @@
 !
       CALL MPI_COMM_SIZE(COMM,NCSIZE,IER)
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_COMM_SIZE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR IN MPI_COMM_SIZE'
+        WRITE(LU,*) 'P_INIT: ERROR IN MPI_COMM_SIZE'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
@@ -148,7 +136,7 @@
 !
 ! MANIPULATES MASTER'S AND SLAVES' STANDART OUTPUT TO FILES PE#LOG.TXT
 !
-      IF(NCSIZE.GT.1) THEN
+      IF(NCSIZE.GE.1) THEN
         PNUMBER = '00000-00000'
 !
         IF((NCSIZE-1).LT.10) THEN
@@ -179,20 +167,20 @@
       ENDIF
 !
       IF(IPID.EQ.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'MAITRE PROCESSEUR NUMERO ',
-     &                  IPID,' OF THE GROUP OF ',NCSIZE
-        IF(LNG.EQ.2) WRITE(LU,*) 'MASTER PROCESSOR NUMBER ',
-     &                  IPID,' OF THE GROUP OF ',NCSIZE
+        IF(.NOT. STD_OUTPUT) THEN
+          CALL GET_FREE_ID(LU)
+          OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
+     &           STATUS='UNKNOWN')
+        ENDIF
+        WRITE(LU,*) 'MASTER PROCESSOR NUMBER ',
+     &              IPID,' OF THE GROUP OF ',NCSIZE
       ELSE
-!##> JR @ RWTH: REDIRECT OUTPUT FOR NON-MASTER PROCESSES ?
 !     THIS IS NOW HANDLED VIA mpirun OPTIONS
+        CALL GET_FREE_ID(LU)
         OPEN(UNIT=LU,FILE=MYNAM//'.LOG', FORM='FORMATTED',
      &         STATUS='UNKNOWN')
-!##< JR @ RWTH
-        IF(LNG.EQ.1) WRITE(LU,*) 'ESCLAVE PROCESSEUR NUMERO ',
-     &                           IPID,' IN THE GROUP OF ',NCSIZE
-        IF(LNG.EQ.2) WRITE(LU,*) 'SLAVE  PROCESSOR NUMBER ',
-     &                           IPID,' IN THE GROUP OF ',NCSIZE
+        WRITE(LU,*) 'SLAVE  PROCESSOR NUMBER ',
+     &              IPID,' IN THE GROUP OF ',NCSIZE
       ENDIF
 !
 ! READS THE NUMBER OF PROCESSORS AND NAME OF THE EXECUTABLE
@@ -213,24 +201,15 @@
         ENDIF
         READ(ID,*) NCAR
         IF(NCAR.GT.MAXLENTMPDIR) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LA LONGUEUR DE LA CHAINE DE'//
-     &        ' CARACTERE POUR LE DOSSIER TEMPORAIRE EST TROP GRANDE'
-            WRITE(LU,*) 'ELLE EST DE LONGUEUR',NCAR,
-     &                  ' ET NE DEVRAIT PASDEPASSER',MAXLENTMPDIR
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'LENGTH OF TMP DIR STRING IS TO BIG'
-            WRITE(LU,*) 'IT IS ',NCAR,' LONG AND SHOULD NOT EXCEED',
-     &                  MAXLENTMPDIR
-          ENDIF
+          WRITE(LU,*) 'LENGTH OF TMP DIR STRING IS TO BIG'
+          WRITE(LU,*) 'IT IS ',NCAR,' LONG AND SHOULD NOT EXCEED',
+     &                MAXLENTMPDIR
           CALL PLANTE(1)
         ENDIF
         READ(ID,100) CHAINE
 100     FORMAT(A250)
         EXE(1:NCAR+5)=CHAINE(1:NCAR) // 'A.EXE'
-        IF(LNG.EQ.1) WRITE(LU,*) 'FICHIER EXECUTABLE : ',EXE(1:NCAR+5)
-        IF(LNG.EQ.2) WRITE(LU,*) 'EXECUTABLE FILE: ',EXE(1:NCAR+5)
+        WRITE(LU,*) 'EXECUTABLE FILE: ',EXE(1:NCAR+5)
         CLOSE(ID)
       ENDIF
 !
@@ -238,20 +217,21 @@
 !
       CALL MPI_BARRIER(COMM,IER)
       IF (IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_INIT: ERREUR DANS MPI_BARRIER'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_INIT: ERROR MPI_BARRIER'
+        WRITE(LU,*) 'P_INIT: ERROR MPI_BARRIER'
         WRITE(LU,*) 'MPI ERROR ',IER
         CALL PLANTE(1)
         STOP
-      ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'BARRIERE PASSEE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'BARRIER PASSED'
       ENDIF
 #else
       NCAR = 0
       CHAINE =' '
       IPID=0
       NCSIZE=0
+      IF(.NOT. STD_OUTPUT) THEN
+        CALL GET_FREE_ID(LU)
+        OPEN(UNIT=LU,FILE='PE.LOG', FORM='FORMATTED',
+     &         STATUS='UNKNOWN')
+      ENDIF
 #endif
 !
 !-----------------------------------------------------------------------

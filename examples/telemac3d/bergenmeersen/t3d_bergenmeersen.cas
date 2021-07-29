@@ -30,8 +30,8 @@ LISTING PRINTOUT PERIOD               =720
 VARIABLES FOR 2D GRAPHIC PRINTOUTS    =U,V,S,H,B,TA1
 VARIABLES FOR 3D GRAPHIC PRINTOUTS    =Z,U,V,W,TA1
 
-ORIGINAL DATE OF TIME                 =2014;09;10
-ORIGINAL HOUR OF TIME                 =16;01;00
+ORIGINAL DATE OF TIME                 =2014;9;10
+ORIGINAL HOUR OF TIME                 =16;1;0
 
 MASS-BALANCE                          =TRUE
 
@@ -77,6 +77,7 @@ COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES   =1.E-2
 SCHEME FOR ADVECTION OF VELOCITIES              =1
 SCHEME FOR ADVECTION OF TRACERS                 =13
 TREATMENT OF NEGATIVE DEPTHS  =2
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 400
 MASS-LUMPING FOR DEPTH =1.
 /----------------------------------------------------------------------/
 /                           DIFFUSION                                  /
@@ -89,7 +90,6 @@ OPTION OF SOLVER FOR DIFFUSION OF VELOCITIES    =7
 /                         PROPAGATION                                 /
 /---------------------------------------------------------------------/
 
-ACCURACY FOR PROPAGATION                        =1.E-5   /default E-6
 MAXIMUM NUMBER OF ITERATIONS FOR PROPAGATION    =500     /default
 SOLVER FOR PROPAGATION                          =7       /keuze uit 1-8
 FREE SURFACE GRADIENT COMPATIBILITY             =0.9     /only used with wave equation
@@ -104,10 +104,19 @@ NAMES OF TRACERS                                ='TRACER'
 INITIAL VALUES OF TRACERS                       =0.
 PRESCRIBED TRACERS VALUES                       =0.;100.
 DENSITY LAW                                     =0
+/
 /----------------------------------------------------------------------/
 /                       TIDAL FLATS                                    /
 /----------------------------------------------------------------------/
 
 TIDAL FLATS                                     =YES
-
-&FIN
+/
+/ SCHEME OPTION FOR ADVECTION OF TRACERS : 4 (DEFAULT) NOT POSSIBLE
+/ WITH MURD 13, SHOULD BE CHANGED IN 1 OR 2
+SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+/
+/ DEFAULT VALUES UNTIL V7P3 KEPT FOR NON REGRESSION
+NON-HYDROSTATIC VERSION = NO
+/
+/ DEFAULT VALUES UNTIL V8P0 KEPT FOR NON REGRESSION
+IMPLICITATION FOR VELOCITIES = 1.

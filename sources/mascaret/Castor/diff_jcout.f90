@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -22,7 +22,7 @@ SUBROUTINE DIFF_JCOUT(grmin, grmaj, z, q, qinjec, &
 ! *********************************************************************
 ! PROGICIEL : MASCARET         F. DEMANGEON
 !
-! VERSION : 8.1.3                EDF-CEREMA
+! VERSION : V8P2R0                EDF-CEREMA
 ! *********************************************************************
 !
 ! FONCTION :
@@ -71,9 +71,8 @@ SUBROUTINE DIFF_JCOUT(grmin, grmaj, z, q, qinjec, &
 !
 ! VARIABLES LOCALES
 !
-  INTEGER :: l, isec, iext, num_bief, k, i
+  INTEGER :: l, isec, iext, num_bief, k
   LOGICAL :: limite_libre
-  DOUBLE PRECISION :: fcout
   DOUBLE PRECISION, DIMENSION(:), POINTER :: zcout
   DOUBLE PRECISION, DIMENSION(:), POINTER :: zdtemp
   INTEGER :: j

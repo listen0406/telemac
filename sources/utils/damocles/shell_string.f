@@ -7,14 +7,15 @@
 !
      &                          (N, A, B)
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN)              :: N
-      CHARACTER(LEN=144), INTENT(INOUT)  :: A(N)
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT)  :: A(N)
       INTEGER, INTENT(OUT)             :: B(N)
 !
       INTEGER                          :: I, J, INC
-      CHARACTER(LEN=144)               :: V
+      CHARACTER(LEN=PATH_LEN)               :: V
       INTEGER                          :: W
 !
       INTEGER                          :: ALPHA

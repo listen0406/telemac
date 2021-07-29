@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE OSDBIF
-!                    *****************
+!                   *****************
+                    SUBROUTINE OSDBIF
+!                   *****************
 !
      & ( OP , X , Y , INDIC , CRITER , MESH )
 !
@@ -69,9 +69,7 @@
 !-----------------------------------------------------------------------
 !
       IF(X%TYPE.NE.2.OR.Y%TYPE.NE.2) THEN
-        IF (LNG.EQ.1) WRITE(LU,100)
-        IF (LNG.EQ.2) WRITE(LU,101)
-100     FORMAT(1X,'OSDBIF (BIEF) : X ET Y NE SONT PAS DES VECTEURS')
+        WRITE(LU,101)
 101     FORMAT(1X,'OSDBIF (BIEF) : X AND Y ARE NOT VECTORS')
         CALL PLANTE(1)
         STOP
@@ -91,9 +89,7 @@
      &    .AND.
      &    .NOT. (DIMENS(IELMX).EQ.2 .AND. DIMENS(IELMY).EQ.1 ) ) THEN
 !
-        IF (LNG.EQ.1) WRITE(LU,102)
-        IF (LNG.EQ.2) WRITE(LU,103)
-102     FORMAT(1X,'OSDBIF (BIEF) : X ET Y MAUVAISES DIMENSIONS')
+        WRITE(LU,103)
 103     FORMAT(1X,'OSDBIF (BIEF) : X AND Y WRONG DIMENSIONS')
         CALL PLANTE(1)
         STOP
@@ -116,9 +112,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) OP
-        IF (LNG.EQ.2) WRITE(LU,1001) OP
-1000    FORMAT(1X,'OSDBIF (BIEF) : OPERATION INCONNUE: ',A8)
+        WRITE(LU,1001) OP
 1001    FORMAT(1X,'OSDBIF (BIEF) : UNKNOWN OPERATION: ',A8)
         CALL PLANTE(1)
         STOP

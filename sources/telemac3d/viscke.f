@@ -1,9 +1,9 @@
-!                    *****************
-                     SUBROUTINE VISCKE
-!                    *****************
+!                   *****************
+                    SUBROUTINE VISCKE
+!                   *****************
 !
      &(VISCVI,VISCTA,AK,EP,NTRAC,CMU,
-     & DNUVIH,DNUVIV,DNUTAH,DNUTAV,KMIN,EMIN,ITURBH,ITURBV,PRANDTL)
+     & DNUVIH,DNUVIV,DNUTAH,DNUTAV,EMIN,ITURBH,ITURBV,PRANDTL)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -51,7 +51,6 @@
 !| EP             |-->| TURBULENT DISSIPATION
 !| ITURBH         |-->| HORIZONTAL TURBULENCE MODEL (3= K-EPSILON)
 !| ITURBV         |-->| VERTICAL TURBULENCE MODEL (3= K-EPSILON)
-!| KMIN           |-->| MINIMUM VALUE OF K FOR CLIPPING
 !| NTRAC          |-->| NUMBER OF TRACERS
 !| PRANDTL        |-->| PRANDTL CONSTANT
 !| VISCTA         |<->| TURBULENT VISCOSITY COEFFICIENTS FOR TRACERS
@@ -68,7 +67,7 @@
       DOUBLE PRECISION, INTENT(IN) :: CMU,PRANDTL
       DOUBLE PRECISION, INTENT(IN) :: DNUVIH,DNUVIV
       DOUBLE PRECISION, INTENT(IN) :: DNUTAH(NTRAC),DNUTAV(NTRAC)
-      DOUBLE PRECISION, INTENT(IN) :: KMIN,EMIN
+      DOUBLE PRECISION, INTENT(IN) :: EMIN
       TYPE(BIEF_OBJ), INTENT(INOUT):: VISCVI, VISCTA
       TYPE(BIEF_OBJ), INTENT(IN)   :: AK,EP
 !

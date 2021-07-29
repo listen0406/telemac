@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE OM1111
-!                    *****************
+!                   *****************
+                    SUBROUTINE OM1111
+!                   *****************
 !
      &(OP ,  DM,TYPDIM,XM,TYPEXM,   DN,TYPDIN,XN,TYPEXN,   D,C,
      & IKLE,NELEM,NELMAX,NDIAG,DM_ERR, DN_ERR, D_ERR)
@@ -21,6 +21,7 @@
 !+
 !+      OP = 'M=N     '  : COPIES N IN M
 !+      OP = 'M=CN    '  : MULTIPLIES N BY C
+!+      OP = 'M=CM    '  : MULTIPLIES M BY C
 !+      OP = 'M=M+CN  '  : ADDS CN TO M
 !+      OP = 'M=TN    '  : COPIES TRANSPOSE OF N IN M
 !+      OP = 'M=M+TN  '  : ADDS TRANSPOSE(N) TO M
@@ -122,7 +123,7 @@
 !
       INTEGER IELEM,I,J
 !
-      DOUBLE PRECISION Y(1),Z(1)
+      DOUBLE PRECISION Z(1)
 !
 !-----------------------------------------------------------------------
 !
@@ -130,7 +131,7 @@
 !
         IF(TYPDIN(1:1).EQ.'Q') THEN
           IF ( MODASS .EQ.1) THEN
-            CALL OV( 'X=Y     ' , DM , DN , Z , C , NDIAG )
+            CALL OV('X=Y     ', X=DM, Y=DN, DIM1=NDIAG)
           ELSEIF (MODASS .EQ. 3) THEN
             CALL OV_COMP( 'X=Y     ' , DM , DN , Z , C , NDIAG,
      &            X_ERR=DM_ERR, Y_ERR=DN_ERR )
@@ -139,33 +140,29 @@
         ELSEIF(TYPDIN(1:1).EQ.'I'.OR.TYPDIN(1:1).EQ.'0') THEN
 !         NOTHING TO DO, ONLY NEEDS TO COPY TYPDIN
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,5) TYPDIN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,6) TYPDIN(1:1)
-5          FORMAT(1X,'OM1111 (BIEF) : TYPDIN INCONNU :',A1)
-6          FORMAT(1X,'OM1111 (BIEF) : TYPDIN UNKNOWN :',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,6) TYPDIN(1:1)
+6         FORMAT(1X,'OM1111 (BIEF) : TYPDIN UNKNOWN :',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
         TYPDIM(1:1)=TYPDIN(1:1)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=Y     ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
+          CALL OV('X=Y     ', X=XM(1,1), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,2), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,3), Y=XN(1,3), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-           CALL OV( 'X=Y     ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,4) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,5) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,6) , XN(1,6) , Z , C , NELEM )
+          CALL OV('X=Y     ', X=XM(1,1), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,2), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,3), Y=XN(1,3), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,4), Y=XN(1,4), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,5), Y=XN(1,5), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,6), Y=XN(1,6), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-10         FORMAT(1X,'OM1111 (BIEF) : TYPEXN INCONNU :',A1)
-11         FORMAT(1X,'OM1111 (BIEF) : TYPEXN UNKNOWN :',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+11        FORMAT(1X,'OM1111 (BIEF) : TYPEXN UNKNOWN :',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
         TYPEXM(1:1)=TYPEXN(1:1)
 !
@@ -173,24 +170,23 @@
 !
       ELSEIF(OP(3:8).EQ.'CN    ') THEN
 !
-        CALL OV( 'X=CY    ' , DM , DN , Z , C , NDIAG )
+        CALL OV('X=CY    ', X=DM, Y=DN, C=C, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=CY    ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
+          CALL OV('X=CY    ', X=XM(1,1), Y=XN(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,2), Y=XN(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,3), Y=XN(1,3), C=C, DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-           CALL OV( 'X=CY    ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,4) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,5) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=CY    ' , XM(1,6) , XN(1,6) , Z , C , NELEM )
+          CALL OV('X=CY    ', X=XM(1,1), Y=XN(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,2), Y=XN(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,3), Y=XN(1,3), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,4), Y=XN(1,4), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,5), Y=XN(1,5), C=C, DIM1=NELEM)
+          CALL OV('X=CY    ', X=XM(1,6), Y=XN(1,6), C=C, DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
         TYPDIM(1:1)=TYPDIN(1:1)
@@ -198,46 +194,65 @@
 !
 !-----------------------------------------------------------------------
 !
+      ELSEIF(OP(3:8).EQ.'CM    ') THEN
+!
+        CALL OV('X=CX    ', X=DM, C=C, DIM1=NDIAG)
+!
+        IF(TYPEXM(1:1).EQ.'S') THEN
+          CALL OV('X=CX    ', X=XM(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,3), C=C, DIM1=NELEM)
+        ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
+          CALL OV('X=CX    ', X=XM(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,3), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,4), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,5), C=C, DIM1=NELEM)
+          CALL OV('X=CX    ', X=XM(1,6), C=C, DIM1=NELEM)
+        ELSEIF(TYPEXM(1:1).NE.'0') THEN
+          WRITE(LU,11) TYPEXM(1:1)
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+!-----------------------------------------------------------------------
+!
       ELSEIF(OP(3:8).EQ.'M+CN  ' .OR.
      &      (OP(3:8).EQ.'M+CTN ').AND.TYPEXN(1:1).NE.'Q') THEN
 !
         IF(TYPDIN(1:1).EQ.'I') THEN
-          CALL OV( 'X=X+C   ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=X+C   ', X=DM, C=C, DIM1=NDIAG)
         ELSEIF(TYPDIN(1:1).NE.'0') THEN
-          CALL OV( 'X=X+CY  ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=X+CY  ', X=DM, Y=DN, C=C, DIM1=NDIAG)
         ENDIF
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=X+CY  ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           IF(TYPEXM(1:1).EQ.'Q') THEN
-             CALL OV( 'X=X+CY  ' , XM(1,4) , XN(1,1) , Z , C , NELEM )
-             CALL OV( 'X=X+CY  ' , XM(1,5) , XN(1,2) , Z , C , NELEM )
-             CALL OV( 'X=X+CY  ' , XM(1,6) , XN(1,3) , Z , C , NELEM )
-           ENDIF
+          CALL OV('X=X+CY  ', X=XM(1,1), Y=XN(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,2), Y=XN(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,3), Y=XN(1,3), C=C, DIM1=NELEM)
+          IF(TYPEXM(1:1).EQ.'Q') THEN
+            CALL OV('X=X+CY  ', X=XM(1,4), Y=XN(1,1), C=C, DIM1=NELEM)
+            CALL OV('X=X+CY  ', X=XM(1,5), Y=XN(1,2), C=C, DIM1=NELEM)
+            CALL OV('X=X+CY  ', X=XM(1,6), Y=XN(1,3), C=C, DIM1=NELEM)
+          ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-           IF(TYPEXM(1:1).NE.'Q') THEN
-             IF (LNG.EQ.1) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-             IF (LNG.EQ.2) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-99          FORMAT(1X,'OM1111 (BIEF) : TYPEXM = ',A1,' NE CONVIENT PAS',
-     &       /,1X,'POUR L''OPERATION : ',A8,' AVEC TYPEXN = ',A1)
-98          FORMAT(1X,'OM1111 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
-     &       /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
-             CALL PLANTE(1)
-             STOP
-           ENDIF
-           CALL OV( 'X=X+CY  ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,4) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,5) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,6) , XN(1,6) , Z , C , NELEM )
+          IF(TYPEXM(1:1).NE.'Q') THEN
+            WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+98         FORMAT(1X,'OM1111 (BIEF) : TYPEXM = ',A1,' DOES NOT GO',
+     &      /,1X,'FOR THE OPERATION : ',A8,' WITH TYPEXN = ',A1)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          CALL OV('X=X+CY  ', X=XM(1,1), Y=XN(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,2), Y=XN(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,3), Y=XN(1,3), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,4), Y=XN(1,4), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,5), Y=XN(1,5), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,6), Y=XN(1,6), C=C, DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -246,50 +261,47 @@
 !
 !  THE CASES WHERE N IS SYMMETRICAL ARE TREATED WITH M=M+CN
 !
-        CALL OV( 'X=X+CY  ' , DM , DN , Z , C , NDIAG )
+        CALL OV('X=X+CY  ', X=DM, Y=DN, C=C, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'Q') THEN
-           IF(TYPEXM(1:1).NE.'Q') THEN
-             IF (LNG.EQ.1) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-             IF (LNG.EQ.2) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-             CALL PLANTE(1)
-             STOP
-           ENDIF
-           CALL OV( 'X=X+CY  ' , XM(1,1) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,2) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,3) , XN(1,6) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,4) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,5) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+CY  ' , XM(1,6) , XN(1,3) , Z , C , NELEM )
+          IF(TYPEXM(1:1).NE.'Q') THEN
+            WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          CALL OV('X=X+CY  ', X=XM(1,1), Y=XN(1,4), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,2), Y=XN(1,5), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,3), Y=XN(1,6), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,4), Y=XN(1,1), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,5), Y=XN(1,2), C=C, DIM1=NELEM)
+          CALL OV('X=X+CY  ', X=XM(1,6), Y=XN(1,3), C=C, DIM1=NELEM)
         ELSE
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
       ELSEIF(OP(3:8).EQ.'TN    ') THEN
 !
-        CALL OV( 'X=Y     ' , DM , DN , Z , C , NDIAG )
+        CALL OV('X=Y     ', X=DM, Y=DN, DIM1=NDIAG)
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=Y     ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
+          CALL OV('X=Y     ', X=XM(1,1), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,2), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,3), Y=XN(1,3), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-           CALL OV( 'X=Y     ' , XM(1,1) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,2) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,3) , XN(1,6) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,4) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,5) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=Y     ' , XM(1,6) , XN(1,3) , Z , C , NELEM )
+          CALL OV('X=Y     ', X=XM(1,1), Y=XN(1,4), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,2), Y=XN(1,5), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,3), Y=XN(1,6), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,4), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,5), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,6), Y=XN(1,3), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
         TYPDIM(1:1)=TYPDIN(1:1)
         TYPEXM(1:1)=TYPEXN(1:1)
@@ -300,39 +312,37 @@
      &      (OP(3:8).EQ.'M+TN  ').AND.TYPEXN(1:1).NE.'Q') THEN
 !
         IF ( MODASS .EQ.1) THEN
-          CALL OV( 'X=X+Y   ' , DM , DN , Z , C , NDIAG )
+          CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=NDIAG)
         ELSEIF (MODASS .EQ. 3) THEN
           CALL OV_COMP( 'X=X+Y   ' , DM , DN , Z , C , NDIAG,
      &            X_ERR=DM_ERR, Y_ERR=DN_ERR )
         ENDIF
 !
         IF(TYPEXN(1:1).EQ.'S') THEN
-           CALL OV( 'X=X+Y   ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           IF(TYPEXM(1:1).EQ.'Q') THEN
-             CALL OV( 'X=X+Y   ' , XM(1,4) , XN(1,1) , Z , C , NELEM )
-             CALL OV( 'X=X+Y   ' , XM(1,5) , XN(1,2) , Z , C , NELEM )
-             CALL OV( 'X=X+Y   ' , XM(1,6) , XN(1,3) , Z , C , NELEM )
-           ENDIF
+          CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,3), Y=XN(1,3), DIM1=NELEM)
+          IF(TYPEXM(1:1).EQ.'Q') THEN
+            CALL OV('X=X+Y   ', X=XM(1,4), Y=XN(1,1), DIM1=NELEM)
+            CALL OV('X=X+Y   ', X=XM(1,5), Y=XN(1,2), DIM1=NELEM)
+            CALL OV('X=X+Y   ', X=XM(1,6), Y=XN(1,3), DIM1=NELEM)
+          ENDIF
         ELSEIF(TYPEXN(1:1).EQ.'Q') THEN
-           IF(TYPEXM(1:1).NE.'Q') THEN
-             IF (LNG.EQ.1) WRITE(LU,99) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-             IF (LNG.EQ.2) WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
-             CALL PLANTE(1)
-             STOP
-           ENDIF
-           CALL OV( 'X=X+Y   ' , XM(1,1) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,2) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,3) , XN(1,3) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,4) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,5) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,6) , XN(1,6) , Z , C , NELEM )
+          IF(TYPEXM(1:1).NE.'Q') THEN
+            WRITE(LU,98) TYPEXM(1:1),OP(1:8),TYPEXN(1:1)
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+          CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,3), Y=XN(1,3), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,4), Y=XN(1,4), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,5), Y=XN(1,5), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,6), Y=XN(1,6), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -341,20 +351,19 @@
 !
 !     THE CASE WHERE N IS SYMMETRICAL HAS ALREADY BEEN TREATED
 !
-        CALL OV( 'X=X+Y   ' , DM , DN , Z , C , NDIAG )
+        CALL OV('X=X+Y   ', X=DM, Y=DN, DIM1=NDIAG)
 !
         IF(TYPEXM(1:1).EQ.'Q') THEN
-           CALL OV( 'X=X+Y   ' , XM(1,1) , XN(1,4) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,2) , XN(1,5) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,3) , XN(1,6) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,4) , XN(1,1) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,5) , XN(1,2) , Z , C , NELEM )
-           CALL OV( 'X=X+Y   ' , XM(1,6) , XN(1,3) , Z , C , NELEM )
+          CALL OV('X=X+Y   ', X=XM(1,1), Y=XN(1,4), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,2), Y=XN(1,5), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,3), Y=XN(1,6), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,4), Y=XN(1,1), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,5), Y=XN(1,2), DIM1=NELEM)
+          CALL OV('X=X+Y   ', X=XM(1,6), Y=XN(1,3), DIM1=NELEM)
         ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,11) TYPEXN(1:1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
         TYPDIM(1:1)=TYPDIN(1:1)
         TYPEXM(1:1)=TYPEXN(1:1)
@@ -366,13 +375,12 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-          CALL OV( 'X=Y     ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=Y     ', X=DM, Y=D, DIM1=NDIAG)
           TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,13) TYPDIM(1:1)
+          WRITE(LU,13) TYPDIM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -393,16 +401,12 @@
         ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S') THEN
-          IF (LNG.EQ.1) WRITE(LU,170)
-          IF (LNG.EQ.2) WRITE(LU,171)
-170       FORMAT(1X,'OM1111 (BIEF) : M=MD , M DOIT ETRE NON SYMETRIQUE')
+          WRITE(LU,171)
 171       FORMAT(1X,'OM1111 (BIEF) : M=MD , M MUST BE NON-SYMMETRIC')
           CALL PLANTE(1)
           STOP
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,172) TYPEXM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,173) TYPEXM(1:1)
-172       FORMAT(1X,'OM1111 (BIEF) : TYPEXM NON PREVU : ',A1)
+          WRITE(LU,173) TYPEXM(1:1)
 173       FORMAT(1X,'OM1111 (BIEF) : TYPEXM NOT AVAILABLE : ',A1)
           CALL PLANTE(1)
           STOP
@@ -415,13 +419,12 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-          CALL OV( 'X=Y     ' , DM , D , Z , C , NDIAG )
+          CALL OV('X=Y     ', X=DM, Y=D, DIM1=NDIAG)
           TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,13) TYPDIM(1:1)
+          WRITE(LU,13) TYPDIM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -442,16 +445,13 @@
         ENDDO
 !
         ELSEIF(TYPEXM(1:1).EQ.'S') THEN
-          IF (LNG.EQ.1) WRITE(LU,180)
-          IF (LNG.EQ.2) WRITE(LU,181)
-180       FORMAT(1X,'OM1111 (BIEF) : M=DM A ECRIRE SI M SYMETRIQUE')
+          WRITE(LU,181)
 181       FORMAT(1X,
      &    'OM1111 (BIEF) : M=MD NOT AVAILABLE IF M SYMMETRIC')
           CALL PLANTE(1)
           STOP
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,172) TYPEXM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,173) TYPEXM(1:1)
+          WRITE(LU,173) TYPEXM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -463,10 +463,9 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=X-YZ  ' , DM , DN , D , C , NDIAG )
+          CALL OV('X=X-YZ  ', X=DM, Y=DN, Z=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,13) TYPDIM(1:1)
+          WRITE(LU,13) TYPDIM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -476,31 +475,29 @@
         IF(TYPEXM(1:1).EQ.'Q') THEN
           IF(TYPEXN(1:1).EQ.'Q') THEN
           DO IELEM = 1 , NELEM
-           XM(IELEM, 1) = XM(IELEM,1) - XN(IELEM, 1) * D(IKLE(IELEM,1))
-           XM(IELEM, 2) = XM(IELEM,2) - XN(IELEM, 2) * D(IKLE(IELEM,1))
-           XM(IELEM, 3) = XM(IELEM,3) - XN(IELEM, 3) * D(IKLE(IELEM,2))
-           XM(IELEM, 4) = XM(IELEM,4) - XN(IELEM, 4) * D(IKLE(IELEM,2))
-           XM(IELEM, 5) = XM(IELEM,5) - XN(IELEM, 5) * D(IKLE(IELEM,3))
-           XM(IELEM, 6) = XM(IELEM,6) - XN(IELEM, 6) * D(IKLE(IELEM,3))
+            XM(IELEM, 1) = XM(IELEM,1) - XN(IELEM, 1) * D(IKLE(IELEM,1))
+            XM(IELEM, 2) = XM(IELEM,2) - XN(IELEM, 2) * D(IKLE(IELEM,1))
+            XM(IELEM, 3) = XM(IELEM,3) - XN(IELEM, 3) * D(IKLE(IELEM,2))
+            XM(IELEM, 4) = XM(IELEM,4) - XN(IELEM, 4) * D(IKLE(IELEM,2))
+            XM(IELEM, 5) = XM(IELEM,5) - XN(IELEM, 5) * D(IKLE(IELEM,3))
+            XM(IELEM, 6) = XM(IELEM,6) - XN(IELEM, 6) * D(IKLE(IELEM,3))
           ENDDO ! IELEM
           ELSEIF(TYPEXN(1:1).EQ.'S') THEN
           DO IELEM = 1 , NELEM
-           XM(IELEM, 1) = XM(IELEM,1) - XN(IELEM, 1) * D(IKLE(IELEM,1))
-           XM(IELEM, 2) = XM(IELEM,2) - XN(IELEM, 2) * D(IKLE(IELEM,1))
-           XM(IELEM, 3) = XM(IELEM,3) - XN(IELEM, 3) * D(IKLE(IELEM,2))
-           XM(IELEM, 4) = XM(IELEM,4) - XN(IELEM, 1) * D(IKLE(IELEM,2))
-           XM(IELEM, 5) = XM(IELEM,5) - XN(IELEM, 2) * D(IKLE(IELEM,3))
-           XM(IELEM, 6) = XM(IELEM,6) - XN(IELEM, 3) * D(IKLE(IELEM,3))
+            XM(IELEM, 1) = XM(IELEM,1) - XN(IELEM, 1) * D(IKLE(IELEM,1))
+            XM(IELEM, 2) = XM(IELEM,2) - XN(IELEM, 2) * D(IKLE(IELEM,1))
+            XM(IELEM, 3) = XM(IELEM,3) - XN(IELEM, 3) * D(IKLE(IELEM,2))
+            XM(IELEM, 4) = XM(IELEM,4) - XN(IELEM, 1) * D(IKLE(IELEM,2))
+            XM(IELEM, 5) = XM(IELEM,5) - XN(IELEM, 2) * D(IKLE(IELEM,3))
+            XM(IELEM, 6) = XM(IELEM,6) - XN(IELEM, 3) * D(IKLE(IELEM,3))
           ENDDO ! IELEM
           ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+            WRITE(LU,11) TYPEXN(1:1)
+            CALL PLANTE(1)
+            STOP
           ENDIF
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,172) TYPEXM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,173) TYPEXM(1:1)
+          WRITE(LU,173) TYPEXM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -512,10 +509,9 @@
 !   DIAGONAL TERMS
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
-          CALL OV( 'X=X-YZ  ' , DM , DN , D , C , NDIAG )
+          CALL OV('X=X-YZ  ', X=DM, Y=DN, Z=D, DIM1=NDIAG)
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,13) TYPDIM(1:1)
+          WRITE(LU,13) TYPDIM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -542,14 +538,12 @@
           XM(IELEM, 6) = XM(IELEM,6) - XN(IELEM, 3) * D(IKLE(IELEM,2))
           ENDDO ! IELEM
           ELSEIF(TYPEXN(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,10) TYPEXN(1:1)
-           IF (LNG.EQ.2) WRITE(LU,11) TYPEXN(1:1)
-           CALL PLANTE(1)
-           STOP
+            WRITE(LU,11) TYPEXN(1:1)
+            CALL PLANTE(1)
+            STOP
           ENDIF
         ELSE
-          IF (LNG.EQ.1) WRITE(LU,172) TYPEXM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,173) TYPEXM(1:1)
+          WRITE(LU,173) TYPEXM(1:1)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -562,8 +556,8 @@
 !
         IF(TYPDIM(1:1).EQ.'Q') THEN
           IF (MODASS.EQ. 1)THEN
-            CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
-            CALL OV( 'X=XY    ' , DM , D , Z , C , NDIAG )
+            CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
+            CALL OV('X=XY    ', X=DM, Y=D, DIM1=NDIAG)
           ELSEIF (MODASS.EQ. 3)THEN
             CALL OV_COMP( 'X=XY    ' , DM , D , Z , C , NDIAG,
      &                     X_ERR=DM_ERR, Y_ERR= D_ERR  )
@@ -571,12 +565,10 @@
      &                     X_ERR=DM_ERR, Y_ERR= D_ERR  )
           ENDIF
         ELSEIF(TYPDIM(1:1).EQ.'I') THEN
-          CALL OV( 'X=YZ    ' , DM , D , D , C , NDIAG )
+          CALL OV('X=YZ    ', X=DM, Y=D, Z=D, DIM1=NDIAG)
           TYPDIM(1:1)='Q'
         ELSEIF(TYPDIM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,12) TYPDIM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,13) TYPDIM(1:1)
-12        FORMAT(1X,'OM1111 (BIEF) : TYPDIM INCONNU :',A1)
+          WRITE(LU,13) TYPDIM(1:1)
 13        FORMAT(1X,'OM1111 (BIEF) : TYPDIM UNKNOWN :',A1)
           CALL PLANTE(1)
           STOP
@@ -604,12 +596,10 @@
         ENDDO
 !
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,20) TYPEXM(1:1)
-           IF (LNG.EQ.2) WRITE(LU,21) TYPEXM(1:1)
-20         FORMAT(1X,'OM1111 (BIEF) : TYPEXM INCONNU :',A1)
-21         FORMAT(1X,'OM1111 (BIEF) : TYPEXM UNKNOWN :',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,21) TYPEXM(1:1)
+21        FORMAT(1X,'OM1111 (BIEF) : TYPEXM UNKNOWN :',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !
 !-----------------------------------------------------------------------
@@ -617,7 +607,7 @@
       ELSEIF(OP(3:8).EQ.'M+D   ') THEN
 !
         IF ( MODASS .EQ.1) THEN
-          CALL OV( 'X=X+Y   ' , DM , D , Z , 0.D0 , NDIAG )
+          CALL OV('X=X+Y   ', X=DM, Y=D, DIM1=NDIAG)
         ELSEIF (MODASS .EQ. 3) THEN
           CALL OV_COMP( 'X=X+Y   ' , DM , D , Z , 0.D0, NDIAG,
      &           X_ERR=DM_ERR, Y_ERR= D_ERR )
@@ -629,26 +619,24 @@
 !
       ELSEIF(OP(3:8).EQ.'0     ') THEN
 !
-        CALL OV( 'X=C     ' , DM , Y , Z , 0.D0 , NDIAG )
+        CALL OV('X=C     ', X=DM, C=0.D0, DIM1=NDIAG)
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
-           CALL OV( 'X=C     ' , XM(1,1) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,2) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,3) , Y , Z , 0.D0 , NELEM )
+          CALL OV('X=C     ', X=XM(1,1), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,2), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,3), C=0.D0, DIM1=NELEM)
         ELSEIF(TYPEXM(1:1).EQ.'Q') THEN
-           CALL OV( 'X=C     ' , XM(1,1) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,2) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,3) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,4) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,5) , Y , Z , 0.D0 , NELEM )
-           CALL OV( 'X=C     ' , XM(1,6) , Y , Z , 0.D0 , NELEM )
+          CALL OV('X=C     ', X=XM(1,1), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,2), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,3), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,4), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,5), C=0.D0, DIM1=NELEM)
+          CALL OV('X=C     ', X=XM(1,6), C=0.D0, DIM1=NELEM)
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-           IF (LNG.EQ.1) WRITE(LU,710) TYPEXM(1:1)
-           IF (LNG.EQ.2) WRITE(LU,711) TYPEXM(1:1)
-710        FORMAT(1X,'OM1111 (BIEF) : TYPEXM INCONNU :',A1)
-711        FORMAT(1X,'OM1111 (BIEF) : TYPEXM UNKNOWN :',A1)
-           CALL PLANTE(1)
-           STOP
+          WRITE(LU,711) TYPEXM(1:1)
+711       FORMAT(1X,'OM1111 (BIEF) : TYPEXM UNKNOWN :',A1)
+          CALL PLANTE(1)
+          STOP
         ENDIF
 !       TYPDIM IS NOT CHANGED
 !       TYPDIM(1:1)='0'
@@ -659,13 +647,11 @@
       ELSEIF(OP(3:8).EQ.'X(M)  ') THEN
 !
         IF(TYPEXM(1:1).EQ.'S') THEN
-          CALL OV( 'X=Y     ' , XM(1,4) , XM(1,1) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,5) , XM(1,2) , Z , C , NELEM )
-          CALL OV( 'X=Y     ' , XM(1,6) , XM(1,3) , Z , C , NELEM )
+          CALL OV('X=Y     ', X=XM(1,4), Y=XM(1,1), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,5), Y=XM(1,2), DIM1=NELEM)
+          CALL OV('X=Y     ', X=XM(1,6), Y=XM(1,3), DIM1=NELEM)
         ELSEIF(TYPEXM(1:1).NE.'0') THEN
-          IF (LNG.EQ.1) WRITE(LU,810) TYPEXM(1:1)
-          IF (LNG.EQ.2) WRITE(LU,811) TYPEXM(1:1)
-810       FORMAT(1X,'OM1111 (BIEF) : MATRICE DEJA NON SYMETRIQUE :',A1)
+          WRITE(LU,811) TYPEXM(1:1)
 811       FORMAT(1X,'OM1111 (BIEF) : MATRIX ALREADY NON SYMMETRICAL: ',
      &           A1)
           CALL PLANTE(1)
@@ -684,8 +670,7 @@
       ELSEIF(TYPEXM(1:1).EQ.'0') THEN
         J = 0
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,710) TYPEXM
-        IF(LNG.EQ.2) WRITE(LU,711) TYPEXM
+        WRITE(LU,711) TYPEXM
         J=0
         CALL PLANTE(1)
         STOP
@@ -693,7 +678,7 @@
 !
       IF(J.GT.0) THEN
         DO I = 1,J
-          CALL OV ( 'X=XY    ' , XM(1,I) , D , Z , C , NELEM )
+          CALL OV('X=XY    ', X=XM(1,I), Y=D, DIM1=NELEM)
         ENDDO
       ENDIF
 !
@@ -701,9 +686,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,40) OP
-        IF (LNG.EQ.2) WRITE(LU,41) OP
-40      FORMAT(1X,'OM1111 (BIEF) : OPERATION INCONNUE : ',A8)
+        WRITE(LU,41) OP
 41      FORMAT(1X,'OM1111 (BIEF) : UNKNOWN OPERATION : ',A8)
         CALL PLANTE(1)
         STOP

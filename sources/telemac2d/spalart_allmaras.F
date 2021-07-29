@@ -1,11 +1,11 @@
-!                    ***************************
-                     SUBROUTINE SPALART_ALLMARAS
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE SPALART_ALLMARAS
+!                   ***************************
 !
-     &(U,V,VISCSA,DT,NUN,NUTILD,PROPNU,VISC,IELMNU,SLVNU,DISBOR,
+     &(U,V,VISCSA,DT,NUN,NUTILD,PROPNU,IELMNU,SLVNU,
      & INFOSA, MSK, MASKEL, MASKPT, NPTFR, LIMSA, NUBOR, S, UCONV,
      & VCONV, ICONV,MAS,DIF,SM,CM2,T3,T1,T2,MESH,TB,T4,
-     & T5,WDIST,NUMIN,NUMAX,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
+     & WDIST,NUMIN,NUMAX,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
      & TE1,TE2,YASMH)
 !
 !***********************************************************************
@@ -25,6 +25,12 @@
 !+     Calling CVTRVF_NERD instead of CVTRVF_NERD_2 for the only
 !+     variable to be advected. Dummy variables FLULIM, FLULIMEBE and
 !+     YAFLULIMEBE added.
+!
+!history R.ATA & A. BOURGOIN
+!      29/07/2016
+!      V7P3
+!      new adaptation of constants used for the model
+!      they seem to give better results
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CM2            |<->| MATRIX
@@ -66,7 +72,6 @@
 !| TE2            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
 !| UCONV          |-->| X-COMPONENT OF ADVECTION VELOCITY FIELD
 !| VCONV          |-->| Y-COMPONENT OF ADVECTION VELOCITY FIELD
-!| VISC           |-->| TURBULENT DIFFUSION
 !| VISCSA         |<--| SPALART ALL. VISCOSITY (NU_TILDE) AT TIME T(N+1)
 !| WDIST          |-->| DISTANCE TO THE SOLID BOUNDARIES
 !| YAFLULIM       |-->| IF YES TAKE FLULIM INTO ACCOUNT
@@ -77,8 +82,8 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D, ONLY : H,HN,HPROP,TB2,DM1,
-     &   ZCONV,SOLSYS,VISC_S,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
-     &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,FLODEL,NCO_DIST,NSP_DIST,
+     &   ZCONV,SOLSYS,SMH,UNSV2D,V2DPAR,VOLU2D,OPTSOU,FLBOR,
+     &   FLBORTRA,MASKTR,OPTADV_SA,AM2,DEBUG,NCO_DIST,NSP_DIST,
      &   MAXADV
       USE INTERFACE_TELEMAC2D, EX_SPALART_ALLMARAS => SPALART_ALLMARAS
       IMPLICIT NONE
@@ -91,10 +96,10 @@
       LOGICAL         , INTENT(IN)    :: YAFLULIMEBE
       DOUBLE PRECISION, INTENT(IN)    :: DT, PROPNU,NUMIN,NUMAX
       TYPE(SLVCFG)    , INTENT(INOUT) :: SLVNU
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: U,V,NUN,DISBOR,FLULIM,FLULIMEBE
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: U,V,NUN,FLULIM,FLULIMEBE
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: MASKEL, MASKPT, S
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: UCONV, VCONV,VISC,WDIST
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: VISCSA,T4,T5,NUTILD,NUBOR
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: UCONV, VCONV,WDIST
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: VISCSA,T4,NUTILD,NUBOR
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: SM,T3,T1,T2
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: TB,TE1,TE2
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
@@ -103,12 +108,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I,NPOIN,DIMGLO,OPT_PSI_TF,IOPT,N
+      INTEGER          :: I,NPOIN,DIMGLO,IOPT,N
       DOUBLE PRECISION :: CB1, CB2, KAP, CW1, CW2, CW3, CV1, FV2
       DOUBLE PRECISION :: FW, R, G, CHI, CHI3, D, SIG, C
-      DOUBLE PRECISION :: AGGLOSA, SL1,FV1,BS,FT2,KAP2
+      DOUBLE PRECISION :: AGGLOSA, SL1,FV1,BS,TSV,TS,FT2,KAP2
       DOUBLE PRECISION :: CT3,CT4,CB22,TETASA,MASSSA
-      DOUBLE PRECISION :: CBK,CV13,CW6,PCW,UNSS
+      DOUBLE PRECISION :: CBK,CV13,CW6,PCW,UNSS,DISTB
 !     WATER DINAMIC VISCOSITY
       DOUBLE PRECISION, PARAMETER :: PROPNU2=1.D-6
 !
@@ -130,11 +135,11 @@
 !
 ! SETS THE CONSTANTS (TO BE MOVED TO COSASA.F
         KAP=0.41D0
-        SIG=1.D0/0.85D0 !1/SIG
-        CB1= 0.015D0 ! 0.105D0
-        CB2= 0.562D0 ! 0.462D0
+        SIG=3.D0/2.D0 !1/SIG
+        CB1= 0.1355D0 ! 0.105D0
+        CB2= 0.622D0 ! 0.462D0
         CW1=CB1/KAP**2.D0+(1.D0+CB2)*SIG
-        CW2=0.1215D0
+        CW2=0.3D0  !0.1215D0
         CW3=2.D0
         CV1=7.1D0
         AGGLOSA=1.D0
@@ -159,8 +164,8 @@
 !      AGGLOSA = 1.D0
 !      IF(AGGLOSA.GT.0.001D0) THEN
 !        CALL LUMP(T1,MAS,MESH,AGGLOSA)
-!        CALL OM( 'M=CN    ' , MAS , MAS , S  , 1.D0-AGGLOSA , MESH )
-!        CALL OM( 'M=M+D   ' , MAS , MAS , T1 , C            , MESH )
+!        CALL OM('M=CM    ', M=MAS, C=1.D0-AGGLOSA, MESH=MESH)
+!        CALL OM('M=M+D   ', M=MAS, D=T1, MESH=MESH)
 !      ENDIF
 !
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-1'
@@ -174,7 +179,7 @@
 !     DIFFUSION MATRIX
 !     ---------------------
 !
-      CALL OS('X=Y+C   ', T1, VISCSA, VISC,PROPNU)
+      CALL OS('X=Y+C   ', X=T1, Y=VISCSA, C=PROPNU)
       CALL MATRIX(DIF,'M=N     ','MATDIF          ', IELMNU, IELMNU,
      &            1.D0, S, S, S, T1, T1, T1, MESH, MSK, MASKEL)
       IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-2'
@@ -237,8 +242,8 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-321'
         CALL MATVEC( 'X=X+CAY ',SM,CM2,NUN,TETASA-1.D0,MESH)
 !       ADDS SUPG MATRIX TO MAS
-        CALL OM( 'M=X(M)  ' , MAS , MAS , S , C , MESH )
-        CALL OM( 'M=M+CN  ' , MAS , CM2 , S , TETASA , MESH )
+        CALL OM('M=X(M)  ', M=MAS, MESH=MESH)
+        CALL OM('M=M+CN  ', M=MAS, N=CM2, C=TETASA, MESH=MESH)
         IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-322'
 !
       ELSEIF(ICONV.EQ.ADV_LPO.OR.
@@ -254,22 +259,20 @@
         MASSSA=0.D0
 !       PROVISIONAL: SM=0 GIVEN FOR FSCEXP (NO TURBULENCE AT SOURCES...)
 !
-!                              FSCEXP  DIFT    CONV
-        CALL CVTRVF(NUTILD,NUN,SM   ,.FALSE.,.TRUE.,H,HN,HPROP,
+!                              FSCEXP
+        CALL CVTRVF(NUTILD,NUN,SM   ,H,HN,HPROP,
      &              UCONV,VCONV,DM1,ZCONV,SOLSYS,
 !                                            SMI YASMI
-     &              VISC,VISC_S,SM ,SMH,YASMH,S,.FALSE.,
-!                                                           BILAN
-     &              NUBOR,MASKTR,MESH,AGGLOSA,TE1,DT,INFOSA,.FALSE.,
-!                   OPDTRA
-     &              1     ,MSK,MASKEL,S,MASSSA,OPTSOU,
+     &              SM ,SMH,YASMH,S,.FALSE.,
+     &              NUBOR,MASKTR,MESH,AGGLOSA,DT,INFOSA,
+     &              MSK,MASKEL,S,MASSSA,OPTSOU,
 !                                                          YAFLBOR
      &              LIMSA      ,KDIR,KDDL,MESH%NPTFR,FLBOR,.TRUE.,
      &              VOLU2D,V2DPAR,UNSV2D,IOPT,FLBORTRA,MASKPT,
 !                     RAIN  PLUIE  TRAIN
      &              .FALSE.,  S ,  0.D0 ,OPTADV_SA,TB,12,AM2,TB2,
-     &              NCO_DIST,NSP_DIST,
-     &              YAFLULIM,FLULIM%R,YAFLULIMEBE,FLULIMEBE%R,SLVNU)
+     &              NCO_DIST,NSP_DIST, YAFLULIM,FLULIM%R,
+     &              YAFLULIMEBE,FLULIMEBE%R,SLVNU)
 !
         CALL MATVEC('X=AY    ',SM,MAS,NUTILD,C,MESH)
       IF(DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-33'
@@ -307,7 +310,7 @@
      &                     MESH%GLOSEG%I(DIMGLO+1:2*DIMGLO),
      &                     MESH%NBOR%I,FLULIM%R,YAFLULIM,
 !                           RAIN PLUIE TRAIN
-     &                     .FALSE.,S  , 0.D0,S,.FALSE.,MAXADV,1)
+     &                     .FALSE.,S  , 0.D0,S,.FALSE.,MAXADV)
 !
         ELSE
 !         SCHEME 15
@@ -337,9 +340,7 @@
 
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,100) ICONV
-        IF(LNG.EQ.2) WRITE(LU,101) ICONV
-100     FORMAT(1X,'SPALART_ALLMARAS: FORME DE CONVECTION INCONNUE:',1I4)
+        WRITE(LU,101) ICONV
 101     FORMAT(1X,'SPALART_ALLMARAS: UNKNOWN TYPE OF ADVECTION:',1I4)
         CALL PLANTE(1)
         STOP
@@ -359,23 +360,24 @@
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM (T4, 1, MESH)
       ENDIF
-      CALL OS( 'X=SQR(Y)' , T4 , T4 , T4 , 1.D0 )
+      CALL OS('X=Y/Z   ' , X=T4 , Y=T4 , Z=T3)
+      CALL OS('X=SQR(Y)' , X=T4 , Y=T4)
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-6'
 !
 !     2- COMPUTE FIRST PRODUCTION TERM PROD1 (STOCKED IN T1)
 !
-      DO I=1, NPOIN
-        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
-        FT2=CT3*EXP(-CT4*CHI**2.D0)
-        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
-      ENDDO
-      IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-7'
+!      DO I=1, NPOIN
+!        CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-10) !+CR1*KS/D
+!        FT2=CT3*EXP(-CT4*CHI**2.D0)
+!        T1%R(I)=CB1*T4%R(I)*VISCSA%R(I)*(1.D0-FT2)
+!      ENDDO
+!      IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-7'
 !
 !     ADD IT TO SM
 !
-      CALL OS('X=X+Y   ', SM, T1     , T1, C)
+!      CALL OS('X=X+Y   ', X=SM, Y=T1)
 !
-      CALL OS('X=YZ    ' ,T5, VISCSA ,T3 , C)
+!      CALL OS('X=YZ    ', X=T5, Y=VISCSA, Z=T3)
 !
 !     3- COMPUTE 2ND PRODUCTION TERM PROD2 (STOCKED IN T2)
 !
@@ -385,34 +387,40 @@
       PCW  = (1.D0+CW3**6)**UNSS
       CW6  = CW3**6
       CBK  = CB1/KAP2
+      DISTB=SUM(MESH%DISBOR%R)/REAL(NPTFR)
 !
       DO I=1, NPOIN
-        D=MAX(WDIST%R(I),1.D-12)!+0.03*KS
+!       D=MAX(WDIST%R(I),1.D-12)!+0.03*KS
+        D=WDIST%R(I)+DISTB   !+0.03*KS
         CHI=VISCSA%R(I)/MAX(PROPNU2,1.D-12) !+CR1*KS/D
         FT2=CT3*EXP(-CT4*CHI**2)
         CHI3=CHI**3.D0
         FV1=CHI3/MAX((CHI3+CV13),1.D-12)
         FV2=1.D0-CHI/(1.D0+CHI*FV1)
         BS=VISCSA%R(I)*FV2/(KAP*D)**2
-        T1%R(I)=CB1*BS*VISCSA%R(I)*(1.D0-FT2)
+        TSV=(BS+T4%R(I))/UNSV2D%R(I)
+        T1%R(I)=CB1*TSV*VISCSA%R(I)*(1.D0-FT2)
         ! DESTRUCTION (IMPLICIT)
-        BS=BS+VISCSA%R(I)*T4%R(I)/MAX(T5%R(I),1.D-12)
-        R=MIN(VISCSA%R(I)/(BS*KAP2*D**2),10.D0)
+!        BS=BS+VISCSA%R(I)*T4%R(I)/MAX(T5%R(I),1.D-12)
+        TS=T4%R(I)+BS
+        R=MIN(VISCSA%R(I)/(TS*KAP2*D**2),10.D0)
         G=R+CW2*(R**6-R)
         FW=G*PCW/(G**6+CW6)**UNSS
-        T2%R(I)=(CW1*FW-CBK*FT2)*VISCSA%R(I)/D**2
+        T2%R(I)=MAX((CW1*FW-CBK*FT2)*VISCSA%R(I)/(MAX(D,1.D-12))**2,
+     & 1.D-6)
       ENDDO
+!
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-8'
 !
 !     WHILE EVERYTHING IN P2 IS ASSUMED CONSTANT, P2 WILL GIVE
 !
-      CALL OS('X=XY    ',T1 ,T3 ,T3 ,C )
+!      CALL OS('X=XY    ',X=T1 ,Y=T3)
 !     ADD P2 TO SM
-      CALL OS('X=X+Y   ',SM ,T1 ,T1 ,C )
+      CALL OS('X=X+Y   ',X=SM ,Y=T1)
 !     SAME FOR DESTRUCTION
-      CALL OS( 'X=XY    ' , T2 , T3 , T3 , C )
+      CALL OS( 'X=XY    ' , X=T2 , Y=T3)
 !     BUT IMPLICITLY ==> ADD TO THE DIAG OF MASS MATRIX
-      CALL OM( 'M=M+D   ' , MAS , MAS , T2 , C , MESH )
+      CALL OM('M=M+D   ', M=MAS, D=T2, MESH=MESH)
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-9'
 !
 !
@@ -420,15 +428,16 @@
 !
 !     FIRST PART OF DIFFUSION TERM IS TREATED IMPLICITLY
 !        ==> COMBINE MASS AND DIFFUSION MATRICES
-      CALL OM('M=M+CN  ', MAS, DIF, S, SIG, MESH)
+      CALL OM('M=M+CN  ', M=MAS, N=DIF, C=SIG, MESH=MESH)
 !
 !     COMPUTE THE SECOND PART OF DIFFUSION TERMS (EXPLICIT)
 !
-      CB22=(1.D0+CB2)*SIG
+!AB    CB22=(1.D0+CB2)*SIG
+      CB22=CB2*SIG
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
      &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
 !
-      CALL OS('X=X+CY   ', SM, T4, T4, DT)
+      CALL OS('X=X+CY   ', X=SM, Y=T4, C=1.D0)
 !
 !    LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 1 CM )
 !
@@ -448,13 +457,11 @@
 !
 !     6- LINEAR SYSTEM RESOLUTION
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
       CALL AD_SOLVE(VISCSA, MAS, SM, TB, SLVNU, INFOSA, MESH, DIF)
 #else
       CALL SOLVE(VISCSA, MAS, SM, TB, SLVNU, INFOSA, MESH, DIF)
 #endif
-!< SEB @ HRW
       IF (DEBUG.GT.0) WRITE(LU,*) 'IM IN SPALART_ALLMARAS-12'
 !
 !     UP AND DOWN CLIPPING

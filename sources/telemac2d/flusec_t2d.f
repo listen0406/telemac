@@ -1,8 +1,8 @@
-!                    *********************
-                     SUBROUTINE FLUSEC_T2D
-!                    *********************
+!                   *********************
+                    SUBROUTINE FLUSEC_T2D
+!                   *********************
 !
-     &(GLOSEG,DIMGLO,NSEG,NPOIN,DT,MESH,UNSV2D,FLODEL,H,DOPLOT)
+     &(GLOSEG,DIMGLO,DT,MESH,FLODEL,DOPLOT)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2
@@ -13,10 +13,6 @@
 !+
 !+      THE FLUXES OF THE SEGMENTS ARE ALLREADY COMPUTED IN THE POSITIVE
 !+      DEPTHS ROUTINE (BIEF)
-!+
-!+      IN A FIRST STEP WE SEARCH AND SAVE ALL NECESSARY SEGMENTS
-!+      (ONE NODE IS ON THE LEFT SIDE , THE OTHER ON THE RIGHT SIDE OF THE
-!+      FLUXLINE.
 !+
 !+      IN A FIRST STEP WE SEARCH AND SAVE ALL NECESSARY SEGMENTS
 !+      (ONE NODE IS ON THE LEFT SIDE , THE OTHER ON THE RIGHT SIDE
@@ -31,14 +27,18 @@
 !+   New way of computing discharges through control sections.
 !+   First version.
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| DT             |-->| TIME_FLUSECT2D STEP
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| FLODEL         |<--| FLUXES BETWEEN POINTS (PER SEGMENT)
 !| GLOSEG         |-->| GLOBAL NUMBERS OF APICES OF SEGMENTS
 !| MESH           |-->| MESH STRUCTURE
-!| H              |<--| NEW WATER DEPTH
-!| UNSV2D         |-->| INVERSE OF INTEGRAL OF BASIS FUNCTIONS
 !| X              |-->| ABSCISSAE OF POINTS IN THE MESH
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,19 +52,16 @@
      &                            NUMBEROFLINES_FLUSECT2D,
      &                            TIME_FLUSECT2D
 !
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)          :: NSEG,NPOIN
       INTEGER, INTENT(IN)          :: DIMGLO
       INTEGER, INTENT(IN)          :: GLOSEG(DIMGLO,2)
       DOUBLE PRECISION, INTENT(IN) :: DT
       TYPE(BIEF_MESH)              :: MESH
-      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL,UNSV2D,H
+      TYPE(BIEF_OBJ),   INTENT(IN) :: FLODEL
       LOGICAL, INTENT(IN)          :: DOPLOT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -84,11 +81,6 @@
       DOUBLE PRECISION :: SEGYMIN,SEGYMAX
       DOUBLE PRECISION,ALLOCATABLE :: FLUXLINES(:,:)
 !
-!     PARALLEL DATA NOT NEEDED, USING P_DSUM
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION P_DSUM
-!      EXTERNAL         P_DSUM
-!##< JR @ RWTH
       DOUBLE PRECISION :: SUMFLX, SUMVOLFLUX
 !
 !
@@ -111,21 +103,11 @@
 !       ALLOCATE THE FLUXLINES
         IF(.NOT.ALLOCATED(FLUXLINES)) THEN
           ALLOCATE (FLUXLINES(NUMBEROFLINES_FLUSECT2D,9), STAT=IERR)
-          IF(IERR.NE.0) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*)'FLUXLINE : ERREUR D''ALLOCATION',IERR
-            ELSEIF(LNG.EQ.2) THEN
-              WRITE(LU,*)'FLUXLINE: ERROR REALLOCATING FLUXLINES:',IERR
-            ENDIF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+          CALL CHECK_ALLOCATE(IERR, 'FLUXLINE:FLUXLINES')
         ENDIF
 !       READ NODES INTO FLUXLINE
         DO I = 1,NUMBEROFLINES_FLUSECT2D
-!##> JR @ RWTH: AVOID PART-REF WITH NON-ZERO RANK IN MODE T1V
           READ(INP,*) ( FLUXLINES(I,ISEC), ISEC=1, 9 )
-!##< JR @ RWTH
         ENDDO
 !
         WRITE(LU,*) 'FLUXLINES FOUND ',NUMBEROFLINES_FLUSECT2D
@@ -142,15 +124,7 @@
           ALLOCATE(FLUXLINEDATA_FLUSECT2D(I)%DIRECTION(MAXEDGES),
      &           STAT=IERR)
         ENDDO
-!
-        IF(IERR.NE.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,100) IERR
-          IF(LNG.EQ.2) WRITE(LU,200) IERR
-100       FORMAT(1X,'FLUSEC_T2D : ERREUR A L''ALLOCATION DE MEMOIRE',/,
-     &               1X,'CODE D''ERREUR : ',1I6)
-200       FORMAT(1X,'FLUSEC_T2D: ERROR DURING ALLOCATION OF MEMORY',/,
-     &               1X,'ERROR CODE: ',1I6)
-        ENDIF
+        CALL CHECK_ALLOCATE(IERR,"FLUXLINE:DATA")
 !
 !------ CLEANUP
 !
@@ -227,15 +201,9 @@
 !
                 MYPOS = FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS + 1
                 IF(MYPOS.EQ.MAXEDGES) THEN
-                  IF(LNG.EQ.1) THEN
-                    WRITE(LU,*) 'FLUSEC_T2D :'
-                    WRITE(LU,*) 'TROP DE SEGMENTS DANS UNE SECTION'
-                    WRITE(LU,*) 'AUGMENTER MAXEDGES'
-                  ELSEIF(LNG.EQ.2) THEN
-                    WRITE(LU,*) 'FLUSEC_T2D:'
-                    WRITE(LU,*) 'TOO MANY SEGMENTS IN A SECTION'
-                    WRITE(LU,*) 'INCREASE MAXEDGES'
-                  ENDIF
+                  WRITE(LU,*) 'FLUSEC_T2D:'
+                  WRITE(LU,*) 'TOO MANY SEGMENTS IN A SECTION'
+                  WRITE(LU,*) 'INCREASE MAXEDGES'
                   CALL PLANTE(1)
                   STOP
                 ENDIF
@@ -257,6 +225,15 @@
               ENDIF
             ENDIF
           ENDDO
+        ENDDO
+        DO ISEC=1,NUMBEROFLINES_FLUSECT2D
+!       CASE WHERE NO SEGEMENT WAS ADDED
+          IF(FLUXLINEDATA_FLUSECT2D(ISEC)%NOFSECTIONS.LE.2)THEN
+            WRITE(LU,*)'FLUSEC_T2D: WARNING, SECTION (FLUXLINE)',ISEC
+            WRITE(LU,*)'            CONTAINS LESS THAN 2 SEGMENTS.'
+            WRITE(LU,*)'            POSSIBLE CAUSE: BOX CONTAINING'
+            WRITE(LU,*)'            THE FLUXLINE IS TOO SMALL'
+          ENDIF
         ENDDO
       ENDIF
 !     END SEARCH SEGEMENT (DEJA_FLUSECT2D)
@@ -294,25 +271,29 @@
 !----------------------------------------------------------------------
 !
       IF(DOPLOT) THEN
+        WRITE(LU,*)''
+        WRITE(LU,*) '   CONTROL SECTIONS (OPTION 2):'
 !       PARALLEL CASE
         IF(NCSIZE.GT.1) THEN
 !         PREPARE SINGLE DATA FOR SENDING
           DO I=1,NUMBEROFLINES_FLUSECT2D
-            SUMFLX = P_DSUM(FLX_FLUSECT2D(I,1))
-            SUMVOLFLUX = P_DSUM(VOLFLUX_FLUSECT2D(I,1))
-            WRITE(LU,FMT=1000) 'SECTION ',I,' WATER ',
-     &      SUMFLX,SUMVOLFLUX,TIME_FLUSECT2D,DT
+            SUMFLX = P_SUM(FLX_FLUSECT2D(I,1))
+            SUMVOLFLUX = P_SUM(VOLFLUX_FLUSECT2D(I,1))
+            WRITE(LU,'(3X,A9,I3,A1)') 'SECTION ',I,':'
+            WRITE(LU,1000) 'TIME FLUX WATER :',
+     &      TIME_FLUSECT2D,SUMFLX,SUMVOLFLUX
           ENDDO
 !       SERIAL CASE
         ELSE
           DO I=1,NUMBEROFLINES_FLUSECT2D
-            WRITE(LU,FMT=1000) 'SECTION ',I,' WATER ',
-     &      FLX_FLUSECT2D(I,1),VOLFLUX_FLUSECT2D(I,1),TIME_FLUSECT2D,DT
+            WRITE(LU,'(3X,A9,I3,A1)') 'SECTION ',I,':'
+            WRITE(LU,1000) 'TIME FLUX WATER :',
+     &      TIME_FLUSECT2D, FLX_FLUSECT2D(I,1),VOLFLUX_FLUSECT2D(I,1)
           ENDDO
         ENDIF
       ENDIF
 !
-1000  FORMAT (A9,I2,A7,ES22.14,ES22.14,ES22.14,ES22.14)
+1000  FORMAT (5X,A17,G16.7,G16.7,G16.7)
 !
 !----------------------------------------------------------------------
 !

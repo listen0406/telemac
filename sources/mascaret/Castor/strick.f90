@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -21,7 +21,7 @@ SUBROUTINE STRICK()
 ! **********************************************************************
 !  PROGICIEL : MASCARET           S.MANDELKERN
 !
-!  VERSION : 8.1.3            EDF-CEREMA
+!  VERSION : V8P2R0            EDF-CEREMA
 ! **********************************************************************
 
    !========================= Declarations ===========================
@@ -44,8 +44,6 @@ SUBROUTINE STRICK()
    integer      :: isect              ! compteur sur les sections
    integer      :: indice             ! indice de debut de zone
    integer      :: indice2            ! indice de fin de zone
-   integer      :: indice2_prec       ! indice de fin de zone precedente 
-   integer      :: retour              ! code de retour des fonctions
                                       ! intrinseques
    !character(132) :: !arbredappel_old
 

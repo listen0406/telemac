@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE HOMERE_ADJ_T2D
-!                    *************************
+!                   *************************
+                    SUBROUTINE HOMERE_ADJ_T2D
+!                   *************************
 !
 !
 !***********************************************************************
@@ -47,17 +47,15 @@
 !     TYPE INTEGER:
 !
       INTEGER I,NPARAM,ITER
-      INTEGER IH,IU,IV,NVAR
-      INTEGER TROUVE(MAXVAR+10)
+      INTEGER IH,IU,IV
       INTEGER NLAGR,ILAGR,NPOINRES
-      INTEGER NPLAN
+      INTEGER NPLAN, X_ORIG, Y_ORIG
 !
 !     TYPE REAL:
 !
       DOUBLE PRECISION ROX,JCOUT,JR,JCOUTN
       DOUBLE PRECISION R02,R03
       DOUBLE PRECISION C
-      DOUBLE PRECISION HIST(1)
       DOUBLE PRECISION JSTEP0,JCOUT1,JCOUT2,JCOUT3
       DOUBLE PRECISION ERRH,ERRU,ERRV,AT1
 !
@@ -76,13 +74,7 @@
 !
 !     ALIRRES READS U,V,H IN TELEMAC RESULTS FILE
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTSFILE
-!      DATA ALIRRES /1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &              0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &              0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-!     &              0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0/
       PARAMETER ( ALIRRES = (/ 1,1,0,1,1,(0,I=6,MAXVAR) /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 ! 2:  INIT PIT
@@ -109,11 +101,9 @@
 !     TO GET NZONE
 !
       IF(DEFZON) CALL DEF_ZONES
-      IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE ZONES : ',NZONE
-      IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF ZONES: ',NZONE
+      WRITE(LU,*) 'NUMBER OF ZONES: ',NZONE
       IF(NZONE.GT.NPOIN) THEN
-        IF(LNG.EQ.2) WRITE(LU,*) 'ERREUR: PLUS DE ZONES QUE DE POINTS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'ERROR: MORE ZONES THAN POINTS'
+        WRITE(LU,*) 'ERROR: MORE ZONES THAN POINTS'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -151,7 +141,7 @@
         SORLEOA(19)=.TRUE.
       ENDIF
 !
-      CALL OS('X=C     ',PRIVE,PRIVE,PRIVE,0.D0)
+      CALL OS('X=C     ', X=PRIVE, C=0.D0)
 !
 !     IDENTIFICATION METHOD: OPTID = 1 SIMPLE GRADIENT
 !                            OPTID = 2 CONJ. GRADIENT
@@ -191,8 +181,8 @@
       RSTART=.TRUE.
 !
       IF(OPTID.NE.0) THEN
-        CALL OV('X=C     ',GRADJ%R  , GRADJ%R  , GRADJ%R  ,0.D0,NPARAM)
-        CALL OV('X=C     ',GRADJN%R , GRADJN%R , GRADJN%R ,0.D0,NPARAM)
+        CALL OV('X=C     ', X=GRADJ%R, C=0.D0, DIM1=NPARAM)
+        CALL OV('X=C     ', X=GRADJN%R, C=0.D0, DIM1=NPARAM)
       ENDIF
 !
 !======================================================================
@@ -268,9 +258,7 @@
         READ(T2D_FILES(T2DFO1)%LU,*,END=999) ITER,
      &       (SETSTR%R(I),I=1,NPARAM)
         IF(ITER.NE.NITERA) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'PB. DANS LE PLAN D''EXPERIENCE',
-     &                             ' ITER=',ITER
-          IF(LNG.EQ.2) WRITE(LU,*)'PB. IN LIST OF TESTS AT ITER=',ITER
+          WRITE(LU,*)'PB. IN LIST OF TESTS AT ITER=',ITER
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -284,18 +272,15 @@
         IF(OPTID.EQ.3) THEN
           WRITE(LU,*) ' '
           WRITE(LU,*) '------------------'
-          IF(LNG.EQ.1) WRITE(LU,*) 'SOUS-ITERATION : ',ILAGR
-          IF(LNG.EQ.2) WRITE(LU,*) 'SUB-ITERATION : ',ILAGR
+          WRITE(LU,*) 'SUB-ITERATION : ',ILAGR
           WRITE(LU,*) '------------------'
           WRITE(LU,*) ' '
         ENDIF
 !
 !-----------------------------------------------------------------------
 !
-        IF(LNG.EQ.1) WRITE(LU,100)
-        IF(LNG.EQ.2) WRITE(LU,101)
+        WRITE(LU,101)
         WRITE(LU,102)
-100     FORMAT(/////,1X,'LISTING DE TELEMAC-2D ',78('-'))
 101     FORMAT(/////,1X,'LISTING OF TELEMAC-2D ',78('-'))
 102     FORMAT(/////,
      &14X,'TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC',/,
@@ -320,7 +305,7 @@
 !
       CALL READ_MESH_INFO(T2D_FILES(T2DRES)%FMT,T2D_FILES(T2DRES)%LU,
      &                    TITFIC,NVARRES,NPOINRES,TTYP_ELEM,NNELEM,
-     &                    NNPTFR,NNPTIR,NNDP,NPLAN)
+     &                    NNPTFR,NNPTIR,NNDP,NPLAN,X_ORIG,Y_ORIG)
       IF(NPOINRES.NE.NPOIN) THEN
         WRITE(LU,*) 'ERROR: NPOINRES DIFFERENT FROM NPOIN'
         WRITE(LU,*) 'NPOINRES = ',NPOINRES
@@ -406,26 +391,14 @@
         ENDIF
       ENDIF
 !
-      IF(LNG.EQ.1) THEN
-!
-        WRITE(LU,*)'FONCTION COUT =',JCOUT,' VALEUR INITIALE:',JSTEP0
-        WRITE(LU,*)'ERREUR MAXIMUM SUR H =',ERRH
-        WRITE(LU,*)'ERREUR MAXIMUM SUR U =',ERRU
-        WRITE(LU,*)'ERREUR MAXIMUM SUR V =',ERRV
-!
-      ELSEIF(LNG.EQ.2) THEN
-!
-        WRITE(LU,*) 'COST FUNCTION =',JCOUT,' INITIAL VALUE :',JSTEP0
-        WRITE(LU,*) 'MAX ERROR ON H =',ERRH
-        WRITE(LU,*) 'MAX ERROR ON U =',ERRU
-        WRITE(LU,*) 'MAX ERROR ON V =',ERRV
-!
-      ENDIF
+      WRITE(LU,*) 'COST FUNCTION =',JCOUT,' INITIAL VALUE :',JSTEP0
+      WRITE(LU,*) 'MAX ERROR ON H =',ERRH
+      WRITE(LU,*) 'MAX ERROR ON U =',ERRU
+      WRITE(LU,*) 'MAX ERROR ON V =',ERRV
 !
       IF(ILAGR.EQ.1) THEN
         JR = JCOUT/JSTEP0
-        IF(LNG.EQ.1) WRITE(LU,*) 'FONCTION COUT RELATIVE : ',JR
-        IF(LNG.EQ.2) WRITE(LU,*) 'RELATIVE COST FUNCTION: ',JR
+        WRITE(LU,*) 'RELATIVE COST FUNCTION: ',JR
         IF(T2D_FILES(T2DRFO)%NAME(1:1).NE.' ') THEN
           IF(DEFZON) THEN
             WRITE(T2D_FILES(T2DRFO)%LU,*) NITERA,JR,ERRH,ERRU,ERRV,
@@ -457,13 +430,9 @@
      &         ERRV.LE.TOLEST(3))       ) THEN
 !
           IF(LISTIN) THEN
-            IF(LNG.EQ.1) WRITE(LU,395) NITERA
-            IF(LNG.EQ.2) WRITE(LU,396) NITERA
+            WRITE(LU,396) NITERA
           ENDIF
 !
-395       FORMAT(/,1X,'------------------------------------------',/
-     &            ,1X,'    SOLUTION TROUVEE EN ',1I3,' ITERATIONS',/
-     &            ,1X,'------------------------------------------')
 396       FORMAT(/,1X,'-----------------------------------------',/
      &            ,1X,'    SOLUTION FOUND IN ',1I3,' ITERATIONS',/
      &            ,1X,'-----------------------------------------')
@@ -473,42 +442,26 @@
 !
         ELSEIF (NITERA.GT.MAXEST) THEN
 !
-          IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'PAS DE CONVERGENCE EN ',NITERA,' ITERATIONS'
-          WRITE(LU,*) 'STRICKLER DU POINT 10 : ',CHESTR%R(10)
-          WRITE(LU,398) MAXEST,JCOUT
-398       FORMAT(1X,'SOLUTION NON TROUVEE APRES ',1I6,1X,
-     &            'ITERATIONS',/,1X,
-     &            'PRECISION  :',G16.7,1X,'JCOUTN/JCOUT1 :',G16.7)
-          ELSEIF(LNG.EQ.2) THEN
           WRITE(LU,*) 'NO CONVERGENCE AFTER ',NITERA,' ITERATIONS'
           WRITE(LU,*) 'STRICKLER OF POINT 10 : ',CHESTR%R(10)
           WRITE(LU,399) MAXEST,JCOUT
 399       FORMAT(1X,'SOLUTION NOT FOUND AFTER ',1I6,1X,
      &            'ITERATIONS',/,1X,
      &            'PRECISION  :',G16.7,1X,'JCOUTN/JCOUT1 :',G16.7)
-          ENDIF
           GO TO 999
 !
         ELSEIF (JCOUT.GT.JCOUTN.AND..NOT.RSTART) THEN
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'LA FONCTION COUT AUGMENTE : STOP'
-            WRITE(LU,*) 'STRICKLER DU POINT 10 : ',CHESTR%R(10)
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'COST FUNCTION INCREASES : STOP'
-            WRITE(LU,*) 'STRICKLER OF POINT 10 : ',CHESTR%R(10)
-          ENDIF
+          WRITE(LU,*) 'COST FUNCTION INCREASES : STOP'
+          WRITE(LU,*) 'STRICKLER OF POINT 10 : ',CHESTR%R(10)
 !         GO TO 999
 !
         ENDIF
 !
 ! ADJO  INT SYSTEM
 !
-        IF(LNG.EQ.1) WRITE(LU,403)
-        IF(LNG.EQ.2) WRITE(LU,404)
+        WRITE(LU,404)
         WRITE(LU,405)
-403     FORMAT(/////,1X,'LISTING D" ESTIMATION',82('-'))
 404     FORMAT(/////,1X,'LISTING OF ESTIMATION',82('-'))
 405     FORMAT(/////,
      &14X,'TTTTT  EEEEE  L      EEEEE  M   M  AAAAA  CCCCC',/,
@@ -525,7 +478,7 @@
 !       INITIALISES THE GRADIENT WHICH WILL BE COMPUTED
 !       BY PROPAG_ADJ
 !
-        CALL OV('X=C     ',GRADJ%R,GRADJ%R,GRADJ%R,0.D0,NPARAM)
+        CALL OV('X=C     ', X=GRADJ%R, C=0.D0, DIM1=NPARAM)
 !
 !       SERIES OF ADJOINT SYSTEMS
 !
@@ -548,18 +501,16 @@
 !       GRADIENT METHOD: COMPUTES RHO AND DIRECTION
 !       JCOUT1 IS JCOUT FOR RHO=0
         JCOUT1=JCOUT
-        CALL METGRA(ROX,ESTIME,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,
+        CALL METGRA(ROX,GRADJ,GRADJN,JCOUT1,DESC,NPARAM,OPTID,
      &              RSTART,R02,R03)
         IF(OPTID.EQ.3) THEN
-          CALL NEWSTR(SETSTR,SETSTR2,DESC,ROX,RSTART,NPARAM,
-     &                ESTIME,KFROT)
+          CALL NEWSTR(SETSTR,SETSTR2,DESC,ROX,RSTART,NPARAM)
           CALL ASSIGNSTR(CHESTR ,SETSTR,ZONE%I,NZONE,NPOIN)
         ENDIF
       ELSEIF (ILAGR.EQ.2) THEN
 ! JCOUT2 IS JCOUT FOR RHO=ROX
         JCOUT2=JCOUT
-        CALL NEWSTR(SETSTR,SETSTR2,DESC,0.5D0*ROX,RSTART,NPARAM,
-     &              ESTIME,KFROT)
+        CALL NEWSTR(SETSTR,SETSTR2,DESC,0.5D0*ROX,RSTART,NPARAM)
         CALL ASSIGNSTR(CHESTR ,SETSTR,ZONE%I,NZONE,NPOIN)
       ELSEIF (ILAGR.EQ.3) THEN
 ! JCOUT3 IS JCOUT FOR RHO=1/2 ROX
@@ -582,13 +533,13 @@
 !
 !  COMPUTES THE NEW SET OF COEFFICIENTS
 !
-      CALL NEWSTR(SETSTR,SETSTR2,DESC,ROX,RSTART,NPARAM,ESTIME,KFROT)
+      CALL NEWSTR(SETSTR,SETSTR2,DESC,ROX,RSTART,NPARAM)
       CALL ASSIGNSTR(CHESTR ,SETSTR,ZONE%I,NZONE,NPOIN)
 !
 !  COST FUNCTION AND GRADIENT AT PREVIOUS ITERATION
 !
       JCOUTN=JCOUT1
-      CALL OV( 'X=Y     ' , GRADJN%R , GRADJ%R, GRADJ%R , C , NPARAM )
+      CALL OV('X=Y     ', X=GRADJN%R, Y=GRADJ%R, DIM1=NPARAM)
 !
       GOTO 95
 !
@@ -617,10 +568,10 @@
         CALL WRITE_HEADER(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,
      &                    TITCAS, MAXVAR, TEXTE, SORLEOA)
         CALL WRITE_MESH(T2D_FILES(T2DRBI)%FMT,T2D_FILES(T2DRBI)%LU,MESH,
-     &                  NPLAN, MARDAT, MARTIM)
+     &                  NPLAN, MARDAT, MARTIM,T1,T2,NCSIZE.GT.1,NPTIR)
         CALL BIEF_DESIMP(T2D_FILES(T2DRBI)%FMT,VARSOR,
      &                   NPOIN,T2D_FILES(T2DRBI)%LU,
-     &                   'STD',0.D0,0,LISPRD,LEOPRD,
+     &                   0.D0,0,LISPRD,LEOPRD,
      &                   SORLEOA,SORIMPA,MAXVAR,TEXTE,0,0)
 !
       ENDIF

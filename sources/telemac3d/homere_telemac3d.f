@@ -1,6 +1,6 @@
-!                    ************************
-                     PROGRAM HOMERE_TELEMAC3D
-!                    ************************
+!                   ************************
+                    PROGRAM HOMERE_TELEMAC3D
+!                   ************************
 !
 !
 !***********************************************************************
@@ -50,25 +50,26 @@
       USE DECLARATIONS_TELEMAC, ONLY : COUPLING
       USE DECLARATIONS_SISYPHE, ONLY : SIS_FILES,MAXLU_SIS
       USE DECLARATIONS_TOMAWAC, ONLY : WAC_FILES,MAXLU_WAC
-      USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ,WAQPROCESS
+      USE DECLARATIONS_WAQTEL , ONLY : WAQ_FILES,MAXLU_WAQ
+      USE DECLARATIONS_GAIA,    ONLY : GAI_FILES,MAXLU_GAI
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_TELEMAC2D, ONLY:WINDX,WINDY
       USE INTERFACE_TELEMAC3D
       USE INTERFACE_WAQTEL
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER TDEB(8),TFIN(8),NCAR,IFLOT
+      INTEGER TDEB(8),TFIN(8),NCAR
 !
       CHARACTER(LEN=24), PARAMETER :: CODE1='TELEMAC3D               '
       CHARACTER(LEN=24), PARAMETER :: CODE2='SISYPHE                 '
       CHARACTER(LEN=24), PARAMETER :: CODE3='TOMAWAC                 '
       CHARACTER(LEN=24), PARAMETER :: CODE4='WAQTEL                  '
+      CHARACTER(LEN=24), PARAMETER :: CODE5='GAIA                    '
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=144) DUMMY
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) DUMMY
 !
 !======================================================================
 !
@@ -78,7 +79,7 @@
 !
 ! INITIALISES FILES (ESPECIALLY IMPORTANT FOR A PARALLEL MACHINE)
 !
-      CALL BIEF_INIT(CODE1,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
 ! WRITES A BANNER TO THE LISTING
 !
@@ -86,9 +87,9 @@
 !
 !-----------------------------------------------------------------------
 ! READS THE STEERING FILE
+      DUMMY = ' '
 !
-      CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR)
-!
+      CALL LECDON_TELEMAC3D(MOTCAR,FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
 !-----------------------------------------------------------------------
 ! OPENS THE FILES
 !
@@ -129,23 +130,49 @@
 !
 !-----------------------------------------------------------------------
 !
+! INITIALISES GAIA IF COUPLING THE 2 MODELS
+!
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+!
+        CALL PRINT_HEADER(CODE5,CODE1)
+        DUMMY = ' '
+!
+        CALL LECDON_GAIA(MOTCAR,FILE_DESC,PATH,NCAR,CODE1,
+     &                   DUMMY,DUMMY)
+!
+        CALL BIEF_OPEN_FILES(CODE5,GAI_FILES,MAXLU_GAI,PATH,NCAR,
+     &                       2,.FALSE.)
+!
+!       RESETS TELEMAC3D CONFIGURATION
+!
+        CALL CONFIG_CODE(1)
+!
+!       MEMORY ORGANIZATION
+!
+        CALL POINT_GAIA
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !     INITIALISES TOMAWAC
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !
         CALL PRINT_HEADER(CODE3,CODE1)
 !
-      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,CODE3)
-      CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
-     &                     3,.FALSE.)
+        CALL T3D_WAC_CPL_UPDATE(NIT)
+        CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+        CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
+     &                       3,.FALSE.)
 !
 !     RESETS TELEMAC3D CONFIGURATION
 !
-      CALL CONFIG_CODE(1)
+        CALL CONFIG_CODE(1)
 !
 !     MEMORY ORGANIZATION
 !
-      CALL POINT_TOMAWAC
+        CALL POINT_TOMAWAC
 !
       ENDIF
 !
@@ -155,39 +182,13 @@
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
 !
-        WRITE(LU,108)
-        WRITE(LU,109)
-108   FORMAT(100('-'),////////,
-     &16X,
-     &'W   W  AAAAA  QQQQQ  TTTTT  EEEEE  L     ',/,16X,
-     &'W   W  A   A  Q   Q    T    E      L     ',/,16X,
-     &'W W W  AAAAA  Q Q Q    T    EEE    L     ',/,16X,
-     &'WW WW  A   A  Q  QQ    T    E      L     ',/,16X,
-     &'W   W  A   A  QQQQQ    T    EEEEE  LLLLL ',//)
-109   FORMAT(15X,
-     &"                                           ",/,15X,
-     &"                                           ",/,15X,
-     &"         ,      ,      ,      ,            ",/,15X,
-     &"         )\     )\     )\     )\           ",/,15X,
-     &"        /  \   /  \   /  \   /  \          ",/,15X,
-     &"       '    ' '    ' '    ' '    '         ",/,15X,
-     &"       ',  ,' ',  ,' ',  ,' ',  ,'         ",/,15X,
-     &"         `'     `'     `'     `'           ",/,15X,
-     &"                                           ",///)
+        CALL PRINT_HEADER(CODE4,CODE1)
 !
-      CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,CODE4)
+      CALL LECDON_WAQTEL(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
       CALL BIEF_OPEN_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,PATH,NCAR,
      &                     4,.FALSE.)
 !
-!     UPDATING TRACER INFORMATION OF WAQTEL
-!
-      CALL NAMETRAC_WAQ(TEXT3,TEXTP3,NAMETRAC,NTRAC,IND_T,
-     &                  MAXTRA,SCHCTA,VISCTA,3)
-!
-!     UPDATING TRACER INFORMATION OF WAQTEL (2D VARIABLES)
-!
-      CALL NAMETRAC_WAQ(TEXTE,TEXTPR,NAMETRAC,NTRAC,IND_T,
-     &                  MAXTRA,SCHCTA,VISCTA,23)
+!     NAMETRAC IS NOW CALLED IN LECDON_TELEMAC3D
 !
 !     RESETS TELEMAC2D CONFIGURATION
 !
@@ -195,40 +196,51 @@
 !
 !     MEMORY ORGANISATION
 !
-      CALL POINT_WAQTEL(WAQPROCESS,MESH2D,IELM2H,VENT,WINDX,WINDY,
-     &                  ATMOS,PATMOS,MESH3D,IELM3)
+      CALL POINT_WAQTEL(MESH2D,IELM2H,MESH3D,IELM3)
 !
       ENDIF
 !
 !=======================================================================
 !
-      CALL TELEMAC3D
+      CALL TELEMAC3D(PASS=-1,NIT_ORI=NIT)
+!
+! Valeur de PASS mise "par défaut"
 !
 !-----------------------------------------------------------------------
 !
-      CALL BIEF_CLOSE_FILES(CODE1,T3D_FILES,MAXLU_T3D,.TRUE.)
+      CALL BIEF_CLOSE_FILES(T3D_FILES,MAXLU_T3D,.TRUE.)
 !
       IF(INCLUS(COUPLING,'SISYPHE')) THEN
         CALL CONFIG_CODE(2)
-        CALL BIEF_CLOSE_FILES(CODE2,SIS_FILES,MAXLU_SIS,.FALSE.)
+        CALL BIEF_CLOSE_FILES(SIS_FILES,MAXLU_SIS,.FALSE.)
+        CALL DEALL_SISYPHE
       ENDIF
 !
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
         CALL CONFIG_CODE(3)
-        CALL BIEF_CLOSE_FILES(CODE3,WAC_FILES,MAXLU_WAC,.FALSE.)
+        CALL BIEF_CLOSE_FILES(WAC_FILES,MAXLU_WAC,.FALSE.)
+        CALL DEALL_TOMAWAC()
       ENDIF
 !
       IF(INCLUS(COUPLING,'WAQTEL')) THEN
         CALL CONFIG_CODE(4)
-        CALL BIEF_CLOSE_FILES(CODE4,WAQ_FILES,MAXLU_WAQ,.FALSE.)
+        CALL BIEF_CLOSE_FILES(WAQ_FILES,MAXLU_WAQ,.FALSE.)
+        CALL DEALL_WAQTEL
       ENDIF
+      !
+      IF(INCLUS(COUPLING,'GAIA')) THEN
+        CALL CONFIG_CODE(5)
+        CALL BIEF_CLOSE_FILES(GAI_FILES,MAXLU_GAI,.FALSE.)
+        CALL DEALL_GAIA
+      ENDIF
+
+      CALL DEALL_TELEMAC3D
+      CALL DEALL_BIEF
 !
 !-----------------------------------------------------------------------
 ! HOPEFULLY GOOD NEWS
 !
-      IF(LNG.EQ.1) WRITE(LU,10)
-      IF(LNG.EQ.2) WRITE(LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+      WRITE(LU,11)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------

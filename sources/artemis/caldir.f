@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE CALDIR
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALDIR
+!                   *****************
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P3                                   30/06/2013
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES THE WAVE INCIDENCE
@@ -14,6 +14,11 @@
 !+
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
+!
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI, DEUPI and PISUR2 now defined in DECLARATIONS_ARTEMIS
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -27,21 +32,14 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI
-      DOUBLE PRECISION BID
       DOUBLE PRECISION A1, A2 ,ALPHA0, D1, D2, PHI, PHI1, PHI2 ,MODPHI
       DOUBLE PRECISION TETA01, XU1 ,XU2, XV1, XV2, WT0
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+      INTRINSIC SQRT, ATAN2, MOD, COS, SIN, ATAN
 !
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER (PI = 3.1415926535897932384626433D0)
-!      PARAMETER (RADDEG = 57.29577951D0)
-!< SEB @ HRW
 !
 !=======================================================================
 ! SPEEDS AT THE SURFACE (AT T=0 AND T=OMEGA/4)
@@ -76,10 +74,10 @@
      &            1.D0 , SBID , SBID , SBID , SBID , SBID , SBID ,
      &            MESH , MSK , MASKEL )
 !
-      CALL OS( 'X=Y/Z   ' , U0    , U0    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , V0    , V0    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , T3    , T3    , T1 , BID )
-      CALL OS( 'X=Y/Z   ' , T4    , T4    , T1 , BID )
+      CALL OS('X=Y/Z   ', X=U0, Y=U0, Z=T1)
+      CALL OS('X=Y/Z   ', X=V0, Y=V0, Z=T1)
+      CALL OS('X=Y/Z   ', X=T3, Y=T3, Z=T1)
+      CALL OS('X=Y/Z   ', X=T4, Y=T4, Z=T1)
 !
 !=======================================================================
 ! COMPUTES WAVE INCIDENCE
@@ -94,14 +92,18 @@
         A1 = SQRT ( U0%R(I)*U0%R(I) + T3%R(I)*T3%R(I) )
         PHI1 = ATAN2( T3%R(I),U0%R(I) )
         A2 = SQRT ( V0%R(I)*V0%R(I) + T4%R(I)*T4%R(I) )
-        PHI2 = ATAN2( T4%R(I),V0%R(I) )
+        IF(T4%R(I).EQ.0.D0.AND.V0%R(I).EQ.0.D0) THEN
+          PHI2 = 2.D0*ATAN(1.D0)
+        ELSE
+          PHI2 = ATAN2( T4%R(I),V0%R(I) )
+        ENDIF
 !
 ! WRITTEN AS : U = A1 COS ( (WT - PHI1))
 !              V = A2 COS ( (WT - PHI1) - PHI )
 ! WHERE PHI IS BETWEEN 0 AND 2*PI
 !
         PHI = PHI2 - PHI1
-        IF (PHI.LT.0.D0)   PHI = PHI+2.D0*PI
+        IF (PHI.LT.0.D0)   PHI = PHI+DEUPI
 !
 ! ESTIMATES THE DIRECTION AND (WT0) WHEN THE ELLIPSE'S MAJOR AXIS
 ! IS REACHED.
@@ -110,11 +112,11 @@
         MODPHI = MOD( PHI, PI )
         IF ( (MODPHI.LT.ZERO).OR.((PI-MODPHI).LT.ZERO) ) THEN
           WT0 = PHI1
-          IF ( (PHI.LT.2D0*ZERO).OR.((2.D0*PI-PHI).LT.2D0*ZERO) )THEN
+          IF ( (PHI.LT.2D0*ZERO).OR.((DEUPI-PHI).LT.2D0*ZERO) )THEN
             ALPHA0 = ATAN2( A2,A1 )
           ELSE
 !                  (ABS(PHI-PI).LT.2D0*ZERO)
-            ALPHA0 = 2.D0*PI - ATAN2( A2,A1 )
+            ALPHA0 = DEUPI - ATAN2( A2,A1 )
           ENDIF
         ELSE
 ! GENERAL CASE: ELLIPTIC POLARISATION
@@ -128,9 +130,9 @@
           D1 = XU1*XU1 + XV1*XV1
           D2 = XU2*XU2 + XV2*XV2
           IF (D2.GT.D1) THEN
-             TETA01 = TETA01 + PI/2.D0
-             XU1    = XU2
-             XV1    = XV2
+            TETA01 = TETA01 + PISUR2
+            XU1    = XU2
+            XV1    = XV2
           ENDIF
           WT0    = TETA01 + PHI1
           ALPHA0 = ATAN2( XV1,XU1 )

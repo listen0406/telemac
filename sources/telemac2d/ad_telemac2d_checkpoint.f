@@ -75,9 +75,6 @@
 
 
       INTEGER                                        :: NUMCP_T2D = -1
-
-
-      SAVE
 !
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -124,9 +121,7 @@
       PRINT *,'CHECKPOINT_T2D_INIT : NUMCP ', NUMCP
 
       IF ( NUMCP_T2D .NE. -1 )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &       'CHECKPOINT_T2D_INIT :: CHECKPOINTS ALREADY INITIALISED'
-        IF(LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &       'CHECKPOINT_T2D_INIT :: CHECKPOINTS ALREADY INITIALISED'
         CALL PLANTE(1)
         STOP
@@ -240,18 +235,14 @@
       PRINT *,'CHECKPOINT_T2D_STORE: LT, CP_ID ',LT, CP_ID
 
       IF ( NUMCP_T2D .EQ. -1 )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)  'CHECKPOINT_T2D_STORE ::',
-     &       ' CHECKPOINT SYSTEM NOT INTIALISED'
-        IF(LNG.EQ.2) WRITE(LU,*)  'CHECKPOINT_T2D_STORE ::',
+        WRITE(LU,*)  'CHECKPOINT_T2D_STORE ::',
      &       ' CHECKPOINT SYSTEM NOT INTIALISED'
         CALL PLANTE(1)
         STOP
       ENDIF
 
       IF ( CP_ID < 0 .OR. CP_ID .GT. NUMCP_T2D )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &       'CHECKPOINT_T2D_STORE :: WRONG CHECKPOINT ID ', CP_ID
-        IF(LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &       'CHECKPOINT_T2D_STORE :: WRONG CHECKPOINT ID ', CP_ID
         CALL PLANTE(1)
         STOP
@@ -344,18 +335,14 @@
       PRINT *,'CHECKPOINT_T2D_RESTORE: LT, CP_ID ',LT, CP_ID
 
       IF ( NUMCP_T2D .EQ. -1 )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)  'CHECKPOINT_T2D_RESTORE ::',
-     &       ' CHECKPOINT SYSTEM NOT INTIALISED'
-        IF(LNG.EQ.2) WRITE(LU,*)  'CHECKPOINT_T2D_RESTORE ::',
+        WRITE(LU,*)  'CHECKPOINT_T2D_RESTORE ::',
      &       ' CHECKPOINT SYSTEM NOT INTIALISED'
         CALL PLANTE(1)
         STOP
       ENDIF
 
       IF ( CP_ID < 0 .OR. CP_ID .GT. NUMCP_T2D )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)
-     &       'CHECKPOINT_T2D_RESTORE :: WRONG CHECKPOINT ID ', CP_ID
-        IF(LNG.EQ.2) WRITE(LU,*)
+        WRITE(LU,*)
      &       'CHECKPOINT_T2D_RESTORE :: WRONG CHECKPOINT ID ', CP_ID
         CALL PLANTE(1)
         STOP
@@ -441,9 +428,7 @@
       PRINT *,'CHECKPOINT_T2D_COPY_TO_TMP_CP ', LT
 
       IF ( NUMCP_T2D .EQ. -1 )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)  'CHECKPOINT_T2D_COPY_TO_TMP_CP ::',
-     &       ' CHECKPOINT SYSTEM NOT INTIALISED'
-        IF(LNG.EQ.2) WRITE(LU,*)  'CHECKPOINT_T2D_COPY_TO_TMP_CP ::',
+        WRITE(LU,*)  'CHECKPOINT_T2D_COPY_TO_TMP_CP ::',
      &       ' CHECKPOINT SYSTEM NOT INTIALISED'
         CALL PLANTE(1)
         STOP
@@ -526,12 +511,10 @@
       LOGICAL, INTENT(IN)    :: FTS  !  First Time Step
       INTEGER K, N
 
-      PRINT *,'CHECKPOINT_T2D_COPY_FROM_TMP_CP  ', LT
+      WRITE(LU,*) 'CHECKPOINT_T2D_COPY_FROM_TMP_CP  ', LT
 
       IF ( NUMCP_T2D .EQ. -1 )  THEN
-        IF(LNG.EQ.1) WRITE(LU,*)  'CHECKPOINT_T2D_COPY_FROM_TMP_CP ::',
-     &       ' CHECKPOINT SYSTEM NOT INTIALISED'
-        IF(LNG.EQ.2) WRITE(LU,*)  'CHECKPOINT_T2D_COPY_FROM_TMP_CP ::',
+        WRITE(LU,*)  'CHECKPOINT_T2D_COPY_FROM_TMP_CP ::',
      &       ' CHECKPOINT SYSTEM NOT INTIALISED'
         CALL PLANTE(1)
         STOP

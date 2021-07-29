@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PREBD9
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREBD9
+!                   *****************
 !
      &(X1,X2,X3,A11,A12,A13,A21,A22,A23,A31,A32,A33,
      & B1,B2,B3,D11,D12,D13,D21,D22,D23,D31,D32,D33,
@@ -81,7 +81,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I,NPOIN1,NPOIN2,NPOIN3
-      DOUBLE PRECISION C
 !
 !-----------------------------------------------------------------------
 !
@@ -90,10 +89,7 @@
       NPOIN3 = X3%DIM1
 !
       IF(NPOIN2.NE.NPOIN1.AND.NPOIN3.NE.NPOIN1) THEN
-        IF(LNG.EQ.1) WRITE(LU,100)
-        IF(LNG.EQ.2) WRITE(LU,200)
-100     FORMAT(1X,'PREBD9 (BIEF) : MATRICES RECTANGULAIRES',/,1X,
-     &  'PRECONDITIONNEMENT BLOC-DIAGONAL IMPOSSIBLE DANS CE CAS')
+        WRITE(LU,200)
 200     FORMAT(1X,'PREBD9 (BIEF) : RECTANGULAR MATRICES',/,1X,
      &  'BLOCK-DIAGONAL PRECONDITIONING IMPOSSIBLE IN THIS CASE')
         CALL PLANTE(1)
@@ -106,29 +102,15 @@
 !
       IF(.NOT.DIADON) THEN
 !
-        CALL OS( 'X=Y     ' , D11 , A11%D ,D11,C)
-        CALL OS( 'X=Y     ' , D12 , A12%D ,D12,C)
-        CALL OS( 'X=Y     ' , D13 , A13%D ,D13,C)
-        CALL OS( 'X=Y     ' , D21 , A21%D ,D21,C)
-        CALL OS( 'X=Y     ' , D22 , A22%D ,D22,C)
-        CALL OS( 'X=Y     ' , D23 , A23%D ,D23,C)
-        CALL OS( 'X=Y     ' , D31 , A31%D ,D31,C)
-        CALL OS( 'X=Y     ' , D32 , A32%D ,D32,C)
-        CALL OS( 'X=Y     ' , D33 , A33%D ,D33,C)
-!
-!  TEST TO REDUCE TO DIAGONAL PRECONDITIONING
-!
-!       CALL OS( 'X=Y     ' , D11 , A11%D ,Z,C   )
-!       CALL OS( 'X=C     ' , D12 , A12%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D13 , A13%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D21 , A21%D ,Z,0.D0)
-!       CALL OS( 'X=Y     ' , D22 , A22%D ,Z,C   )
-!       CALL OS( 'X=C     ' , D23 , A23%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D31 , A31%D ,Z,0.D0)
-!       CALL OS( 'X=C     ' , D32 , A32%D ,Z,0.D0)
-!       CALL OS( 'X=Y     ' , D33 , A33%D ,Z,C   )
-!
-!  END OF TEST TO REDUCE TO DIAGONAL PRECONDITIONING
+        CALL OS('X=Y     ', X=D11, Y=A11%D)
+        CALL OS('X=Y     ', X=D12, Y=A12%D)
+        CALL OS('X=Y     ', X=D13, Y=A13%D)
+        CALL OS('X=Y     ', X=D21, Y=A21%D)
+        CALL OS('X=Y     ', X=D22, Y=A22%D)
+        CALL OS('X=Y     ', X=D23, Y=A23%D)
+        CALL OS('X=Y     ', X=D31, Y=A31%D)
+        CALL OS('X=Y     ', X=D32, Y=A32%D)
+        CALL OS('X=Y     ', X=D33, Y=A33%D)
 !
       ENDIF
 !
@@ -137,7 +119,7 @@
 !  L D U FACTORISATION OF THE DIAGONAL BLOCK:
 !
 !     ONLY D11 INVERTED IS NOW USED
-      CALL OS( 'X=1/Y   ' , D11 , D11 , D11 , C )
+      CALL OS('X=1/Y   ', X=D11, Y=D11)
 !
       DO I = 1,NPOIN1
 !
@@ -148,7 +130,7 @@
       ENDDO
 !
 !     ONLY D22 INVERTED IS NOW USED
-      CALL OS( 'X=1/Y   ' , D22 , D22 , D22 , C )
+      CALL OS('X=1/Y   ', X=D22, Y=D22)
 !
       DO I = 1,NPOIN1
 !
@@ -168,9 +150,9 @@
 !
       IF(PREXSM) THEN
 !
-        CALL OS( 'X=X+YZ  ' , X1 , X2 , D12 , C )
-        CALL OS( 'X=X+YZ  ' , X1 , X3 , D13 , C )
-        CALL OS( 'X=X+YZ  ' , X2 , X3 , D23 , C )
+        CALL OS('X=X+YZ  ', X=X1, Y=X2, Z=D12)
+        CALL OS('X=X+YZ  ', X=X1, Y=X3, Z=D13)
+        CALL OS('X=X+YZ  ', X=X2, Y=X3, Z=D23)
 !
       ENDIF
 !
@@ -180,50 +162,50 @@
 !
 !     INVERSION OF D11 ALREADY PERFORMED
 !     INVERSION OF D22 ALREADY PERFORMED
-      CALL OS( 'X=1/Y   ' , D33 , D33 , D33 , C )
-      CALL OS( 'X=SQR(Y)' , D11 , D11 , D11 , C )
-      CALL OS( 'X=SQR(Y)' , D22 , D22 , D22 , C )
-      CALL OS( 'X=SQR(Y)' , D33 , D33 , D33 , C )
+      CALL OS('X=1/Y   ', X=D33, Y=D33)
+      CALL OS('X=SQR(Y)', X=D11, Y=D11)
+      CALL OS('X=SQR(Y)', X=D22, Y=D22)
+      CALL OS('X=SQR(Y)', X=D33, Y=D33)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE LEFT BY L INVERTED
 !=======================================================================
 !
 !  A21 :
-      CALL OM( 'M=M-DN  ' , A21 , A11 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A21, N=A11, D=D21, MESH=MESH)
 !  A22 :
-      CALL OM( 'M=M-DN  ' , A22 , A12 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A22, N=A12, D=D21, MESH=MESH)
 !  A23 :
-      CALL OM( 'M=M-DN  ' , A23 , A13 , D21 , C , MESH)
+      CALL OM('M=M-DN  ', M=A23, N=A13, D=D21, MESH=MESH)
 !  A31 :
-      CALL OM( 'M=M-DN  ' , A31 , A11 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A31 , A21 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A31, N=A11, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A31, N=A21, D=D32, MESH=MESH)
 !  A32 :
-      CALL OM( 'M=M-DN  ' , A32 , A12 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A32 , A22 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A32, N=A12, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A32, N=A22, D=D32, MESH=MESH)
 !  A33 :
-      CALL OM( 'M=M-DN  ' , A33 , A13 , D31 , C , MESH)
-      CALL OM( 'M=M-DN  ' , A33 , A23 , D32 , C , MESH)
+      CALL OM('M=M-DN  ', M=A33, N=A13, D=D31, MESH=MESH)
+      CALL OM('M=M-DN  ', M=A33, N=A23, D=D32, MESH=MESH)
 !
 !=======================================================================
 ! MULTIPLIES A ON THE RIGHT BY U INVERTED
 !=======================================================================
 !
 !  A12 :
-      CALL OM( 'M=M-ND  ' , A12 , A11 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A12, N=A11, D=D12, MESH=MESH)
 !  A22 :
-      CALL OM( 'M=M-ND  ' , A22 , A21 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A22, N=A21, D=D12, MESH=MESH)
 !  A32 :
-      CALL OM( 'M=M-ND  ' , A32 , A31 , D12 , C , MESH)
+      CALL OM('M=M-ND  ', M=A32, N=A31, D=D12, MESH=MESH)
 !  A13 :
-      CALL OM( 'M=M-ND  ' , A13 , A11 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A13 , A12 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A13, N=A11, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A13, N=A12, D=D23, MESH=MESH)
 !  A23 :
-      CALL OM( 'M=M-ND  ' , A23 , A21 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A23 , A22 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A23, N=A21, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A23, N=A22, D=D23, MESH=MESH)
 !  A33 :
-      CALL OM( 'M=M-ND  ' , A33 , A31 , D13 , C , MESH)
-      CALL OM( 'M=M-ND  ' , A33 , A32 , D23 , C , MESH)
+      CALL OM('M=M-ND  ', M=A33, N=A31, D=D13, MESH=MESH)
+      CALL OM('M=M-ND  ', M=A33, N=A32, D=D23, MESH=MESH)
 !
 !-----------------------------------------------------------------------
 !

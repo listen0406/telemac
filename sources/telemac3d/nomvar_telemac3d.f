@@ -1,8 +1,8 @@
-!                    ***************************
-                     SUBROUTINE NOMVAR_TELEMAC3D
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE NOMVAR_TELEMAC3D
+!                   ***************************
 !
-     &(TEXT3,TEXTP3,MNEMO,NTRAC,MAXTRA,NAMETRAC,ADR_TRAC)
+     &(TEXT3,TEXTP3,MNEMO,NTRAC,MAXTRA,NAMETRAC)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -39,7 +39,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ADR_TRAC       |-->| ADDRESS OF TRACERS IN BLOCK VARSO3
 !| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS
 !| MNEMO          |<->| MNEMOTECHNIC NAME
 !| NAMETRAC       |-->| NAME OF TRACERS
@@ -48,14 +47,14 @@
 !| TEXTP3         |<->| SEE ABOVE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: MAXVAR,MAXVA3
+      USE DECLARATIONS_TELEMAC3D, ONLY: MAXVAR,MAXVA3,NVAR_T3D,ADR_TRAC
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NTRAC,ADR_TRAC,MAXTRA
+      INTEGER, INTENT(IN) :: NTRAC,MAXTRA
 !                        140 = MAXVAR IN DECLARATIONS_TELEMAC3D
       CHARACTER(LEN=32), INTENT(INOUT) :: TEXT3(*),TEXTP3(*)
       CHARACTER(LEN=32), INTENT(IN)    :: NAMETRAC(MAXTRA)
@@ -79,7 +78,7 @@
 !
 !     ENGLISH
 !
-      IF(LNG.EQ.2) THEN
+      IF(LNG.EQ.LNG_EN) THEN
 !
       TEXT3(1 ) = 'ELEVATION Z     M               '
       TEXT3(2 ) = 'VELOCITY U      M/S             '
@@ -109,6 +108,9 @@
       TEXT3(26) = 'PRIVE 2         ?               '
       TEXT3(27) = 'PRIVE 3         ?               '
       TEXT3(28) = 'PRIVE 4         ?               '
+      TEXT3(29) = 'USTOKES         M/S             '
+      TEXT3(30) = 'VSTOKES         M/S             '
+      TEXT3(31) = 'WSTOKES         M/S             '
 !
 ! TEXTPR IS USED FOR READING PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -143,6 +145,9 @@
       TEXTP3(26) = 'PRIVE 2         ?               '
       TEXTP3(27) = 'PRIVE 3         ?               '
       TEXTP3(28) = 'PRIVE 4         ?               '
+      TEXTP3(29) = 'USTOKES         M/S             '
+      TEXTP3(30) = 'VSTOKES         M/S             '
+      TEXTP3(31) = 'WSTOKES         M/S             '
 !
 !-----------------------------------------------------------------------
 !
@@ -178,6 +183,9 @@
       TEXT3(26) = 'PRIVE 2         ?               '
       TEXT3(27) = 'PRIVE 3         ?               '
       TEXT3(28) = 'PRIVE 4         ?               '
+      TEXT3(29) = 'USTOKES         M/S             '
+      TEXT3(30) = 'VSTOKES         M/S             '
+      TEXT3(31) = 'WSTOKES         M/S             '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -211,11 +219,16 @@
       TEXTP3(26) = 'PRIVE 2         ?               '
       TEXTP3(27) = 'PRIVE 3         ?               '
       TEXTP3(28) = 'PRIVE 4         ?               '
+      TEXTP3(29) = 'USTOKES         M/S             '
+      TEXTP3(30) = 'VSTOKES         M/S             '
+      TEXTP3(31) = 'WSTOKES         M/S             '
 !
       ENDIF
 !
 ! WHATEVER THE LANGUAGE: TRACERS
 !
+      NVAR_T3D = 31
+      ADR_TRAC = NVAR_T3D + 1
       NEXT = ADR_TRAC
 !
       IF(NTRAC.GT.0) THEN
@@ -239,9 +252,7 @@
       ENDIF
 !
       IF(NEXT+4*NTRAC-1.GT.MIN(MAXVAR,MAXVA3)) THEN
-        IF(LNG.EQ.1) WRITE(LU,98)
-98      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OU MAXVA3 TROP PETIT')
-        IF(LNG.EQ.1) WRITE(LU,99)
+        WRITE(LU,99)
 99      FORMAT(1X,'NOMVAR_TELEMAC3D : MAXVAR OR MAXVA3 TOO SMALL')
       ENDIF
 !
@@ -281,6 +292,9 @@
       MNEMO(26)  = 'P2      '
       MNEMO(27)  = 'P3      '
       MNEMO(28)  = 'P4      '
+      MNEMO(29)  = 'US      '
+      MNEMO(30)  = 'VS      '
+      MNEMO(31)  = 'WS      '
 !
 !     MNEMO FOR TRACERS IS DONE ABOVE
 !

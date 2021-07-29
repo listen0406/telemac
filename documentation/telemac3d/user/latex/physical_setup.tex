@@ -8,8 +8,11 @@ physical parameters may or should be specified upon a simulation.
 
 Firstly, it should be specified whether one wants to use the hydrostatic
 pressure hypothesis or not. That choice is made using the keyword
-\telkey{NON-HYDROSTATIC VERSION} which, by default, is set to NO. As a
-reminder, the hydrostatic pressure hypothesis consists in simplifying the
+\telkey{NON-HYDROSTATIC VERSION} which, by default, has been set to YES since
+release 8.0.
+As a reminder, the hydrostatic pressure hypothesis
+(\telkey{NON-HYDROSTATIC VERSION} = NO)
+consists in simplifying the
 $W$ vertical velocity, ignoring the diffusion, advection and other
 terms. Therefore, the pressure at a point is only related to the weight of the
 overlying water column and to the atmospheric pressure at the surface. Without
@@ -63,7 +66,7 @@ turbulent viscosities are then constant throughout the domain. The global
 (molecular + turbulent) viscosity coefficients are provided by the user by
 means of the keywords \telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF
 VELOCITIES} and \telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES}, set
-by default to $10^{-6}$.
+by default to $10^{-6}$~m$^2$/s.
 
 The value of that coefficient has a definite effect on both size and shape of
 the recirculations and eddies. A low value will tend to only dissipate the
@@ -146,7 +149,7 @@ Richardson number. The user can set the damping function through the keyword
 \begin{itemize}
 \item  0: nothing (default value),
 
-\item  1: user-performed; Law programming in the \telfile{DRIUTI} subroutine,
+\item  1: user-performed: Law programming in the \telfile{USER\_DRIUTI} subroutine,
 
 \item  2: Viollet,
 
@@ -184,6 +187,12 @@ This algorithm is implemented in the subroutine \telfile{VISCLM}.
 
 That option is activated by setting the horizontal or vertical turbulence
 model to 4 (Smagorinsky).
+If \telkey{VERTICAL TURBULENCE MODEL} = 4,
+\telkey{HORIZONTAL TURBULENCE MODEL} is automatically set to 4
+even though the user has set to a different value before.
+On the contrary, a Smagorinski model in the horizontal directions
+(\telkey{HORIZONTAL TURBULENCE MODEL} = 4) can be used with every possible
+value for \telkey{VERTICAL TURBULENCE MODEL}.
 
 The Smagorinsky scheme is recommended, in particular, in the presence of a
 highly non-linear flow \cite{Smagorinsky1963}.
@@ -219,14 +228,51 @@ The default value of that viscosity may have to be increased to ensure a minimum
 diffusion, especially during the first time steps of the computation.
 
 There are two options to compute the lateral boundary conditions of $k$ and
-$\epsilon$ (in subroutine KEPCL3) with the keyword
+$\epsilon$ (in \telfile{KEPCL3} subroutine) with the keyword
 \telkey{OPTION FOR THE BOUNDARY CONDITIONS OF K-EPSILON}:
 \begin{itemize}
 \item 1 = No turbulence ($k$ and $\epsilon$ takes the minimum values
 \telfile{KMIN} and \telfile{EMIN} defined in subroutine \telfile{CSTKEP}),
 which is the default value,
-\item 2 = Hans and Burchard’s formula (introduced in version 7.0).
+\item 2 = Hans and Burchard’s formula (introduced in release 7.0).
 \end{itemize}
+
+Since release 8.1, \telemac{3D} can be coupled with the GOTM library
+(General Ocean Turbulence Model).
+It enables to use a turbulence model library over the vertical by setting
+the keyword \telkey{VERTICAL TURBULENCE MODEL} to 6="STANDARD GOTM"
+and providing an ASCII file containing GOTM parameters with the keyword
+\telkey{GOTM STEERING FILE}.
+An example of such a file can be found in the \telemac{3D} example
+stratification.
+As GOTM is a 1DV water column model, the turbulence model can only be used over
+the vertical and the user can choose another turbulence model in the $x$ and
+$y$ directions with the keyword \telkey{HORIZONTAL TURBULENCE MODEL}.
+
+\subsection{$k-\omega$ model}
+
+\telemac{3D} gives an opportunity to use a $k$-$\omega$ model for solving
+the turbulence equations.
+That model is activated by setting the keywords of turbulence models
+(\telkey{HORIZONTAL TURBULENCE MODEL} and \telkey{VERTICAL TURBULENCE MODEL})
+to the value 7.
+It is not possible to mix $k-\epsilon$ and $k-\omega$ in two different
+directions.
+
+Parameters definition for the $k-\omega$ model is common
+with the $k-\epsilon$ model one.
+
+\subsection{Spalart-Allamaras and DES models}
+
+The use of Spalart-Allmaras  model (resp. DES for Detached Eddy Simulation)
+is activated by giving the value 5 (resp. 9) to the keywords
+\telkey{HORIZONTAL TURBULENCE MODEL} and \telkey{VERTICAL TURBULENCE MODEL}.
+In that casem it is mandatory the same turbulence model for both directions
+\telkey{HORIZONTAL TURBULENCE MODEL} = \telkey{VERTICAL TURBULENCE MODEL} = 5.
+
+Parameters definition for the Spalart-Allmaras model is common
+with the $k-\epsilon$ model one.
+
 
 \section{Setting up the friction}
 
@@ -268,19 +314,22 @@ The friction law used for the bottom friction modelling is set by the keyword
 
 \item  1: Haaland law,
 
-\item  2: Chézy law (default value),
+\item  2: Chézy law,
 
 \item  3: Strickler law,
 
 \item  4: Manning law,
 
-\item  5: Nikuradse law.
+\item  5: Nikuradse law (default value since release 8.1).
 \end{itemize}
 
 As regards the 1-5 values, the value of the friction coefficient corresponds to
 the selected law, and shall be given by means of the keyword \telkey{FRICTION
-COEFFICIENT FOR THE BOTTOM}. Obviously, that only holds true if the friction is
-constant in both space and time. The default value for that parameter is 60.
+COEFFICIENT FOR THE BOTTOM}.
+This is of course only valid if the friction is constant in time and space.
+The default value for that parameter is 0.01
+which corresponds to 1~cm for a Nikuradse law (old default value = 60 for Chézy
+law until release 8.0).
 
 The computation of turbulent constraint at the bottom depends on the velocity
 profile above the bottom (within the boundary layer). The profile depends on
@@ -323,15 +372,17 @@ values:
 \end{itemize}
 
 The size of asperities (which is used in the Nikuradse law) is given by the
-\telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES} (default value 60!).
+\telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES} (default value
+0.01~m since release 8.1, old default value = 60! until release 8.0).
 
-The friction is activated using the keyword \telkey{TURBULENCE REGIME FOR
-LATERAL SOLID BOUNDARIES}. The available options are:
+The friction is activated using the keyword
+\telkey{TURBULENCE REGIME FOR LATERAL SOLID BOUNDARIES}.
+The available options are:
 
 \begin{itemize}
-\item  1: smooth regime,
+\item 1: smooth regime,
 
-\item  2: rough (default value).
+\item 2: rough (default value).
 \end{itemize}
 
 That option changes the formulation of the velocity profile and consequently,
@@ -342,12 +393,20 @@ the friction velocity. See previous section for more information.
 \telemac{3D} offers an opportunity to place momentum sources or sinks in any
 point of the domain.
 
-The user places horizontally the various sources using the keywords
-\telkey{ABSCISSAE OF SOURCES} and \telkey{ORDINATES OF SOURCES}. They are
-arrays of reals giving the co-ordinates of sources, in meters. Actually,
-\telemac{3D} will position a source at the closest mesh point to the point as
-specified by these keywords. The software will determine itself the number of
-source according to the number of values given to each keyword.
+The user has two options to place horizontally the various sources:
+\begin{enumerate}
+\item  using the keywords \telkey{ABSCISSAE OF SOURCES} and
+\telkey{ORDINATES OF SOURCES}. They are arrays of reals giving the co-ordinates
+of sources, in meters. Actually, \telemac{3D} will position a source at the
+closest mesh point to the point as specified by these keywords. The software
+will determine itself the number of sources according to the number of values
+given to each keyword,
+\item using the keyword \telkey{GLOBAL NUMBERS OF SOURCE NODES}.
+This is an array of integers which contains the global numbers of nodes
+in the 2D mesh that correspond to source point locations. The software
+will determine itself the number of sources according to the number of values
+given to the keyword.
+\end{enumerate}
 
 The vertical positioning of the sources is done using the keyword
 \telkey{ELEVATIONS OF SOURCES}. \telemac{3D} places the sources on the nearest
@@ -361,11 +420,11 @@ rate is given (in m${}^{3}$/s) using the keyword \telkey{WATER DISCHARGE OF
 SOURCES}.
 
 In case of sources with variable characteristics, the user can then either use
-specific programming in the \telfile{T3D\_DEBSCE} subroutine (and
-\telfile{T3D\_TRSCE} in the presence of tracer), or use the source file whose
-name is given by the keyword \telkey{SOURCES FILE}.
+specific programming in the \telfile{USER\_T3D\_DEBSCE} subroutine (and
+\telfile{USER\_T3D\_TRSCE} in the presence of tracer), or use the source file
+whose name is given by the keyword \telkey{SOURCES FILE}.
 This file has exactly the same structure as the liquid
-boundary file. An example is shown below with two sources and two tracers.
+boundaries file. An example is shown below with two sources and two tracers.
 Between two specified times, the information used by \telemac{3D} at sources is
 obtained by linear interpolation.
 
@@ -397,8 +456,9 @@ places without any momentum input. The user may prescribe a particular
 velocity. If the latter is constant throughout the simulation, then its value
 can be given using the keywords \telkey{VELOCITIES OF THE SOURCES ALONG X},
 \telkey{VELOCITIES OF THE SOURCES ALONG Y} and
-\telkey{VELOCITIES OF THE SOURCES ALONG Z}. Otherwise, the user
-should program the SOURCE subroutine in order to amend \telfile{USCE} (for the
+\telkey{VELOCITIES OF THE SOURCES ALONG Z} (default values = 0.).
+Otherwise, the user should program the \telfile{USER\_SOURCE} subroutine
+in order to amend \telfile{USCE} (for the
 velocity at sources along $X$) and \telfile{VSCE} (for the velocity at sources
 along $Y$). The user can use the time and all the parameters of the sources
 within that subroutine.
@@ -414,7 +474,7 @@ It is the same implementation as in \telemac{2D} and the Dirac option is
 recommended with a big number of sources.
 The maximum number of sources is set to 20 by default but it can be changed
 by the user with the keyword \telkey{MAXIMUM NUMBER OF SOURCES}.
-This avoids changing the previously hardcoded values (until version 7.0),
+This avoids changing the previously hardcoded values (until release 7.0),
 which required recompiling the whole package.
 
 \section{Setting up the water-atmosphere exchanges}
@@ -424,11 +484,36 @@ which required recompiling the whole package.
 \telemac{3D} can be used to simulate flow while taking into account the influence
 of a wind blowing on the water surface. The logical keyword \telkey{WIND} is
 used first of all for determining whether this influence is taken into account
-and if so, the coefficient is then provided with the keyword
-\telkey{COEFFICIENT OF WIND INFLUENCE}(see next subsection). Lastly, if the
-wind is constant in time and space, wind speed in directions X and Y is
-supplied with the keywords \telkey{WIND VELOCITY ALONG X} and \telkey{WIND
-VELOCITY ALONG Y}. Default values for these three coefficients are 0.
+(default value = NO, i.e. no influence).
+
+If so, the coefficient is then provided with the keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE} (default value =
+$1.55 \times 10^{-6}$ since release 8.0, 0. before), see below.\\
+
+Wind effect can be managed using the keyword \telkey {OPTION FOR WIND}
+(default = 0). This keyword can have the following values:
+
+\begin{itemize}
+\item 0: this means no wind effect (this is equivalent to put the keyword
+\telkey{WIND} to FALSE),
+
+\item 1: wind is constant in time and space, wind speed in directions $x$ and $y$
+are supplied with the keywords \telkey{WIND VELOCITY ALONG X} and
+\telkey{WIND VELOCITY ALONG Y}.
+Default values for these three coefficients are 0.,
+
+\item 2: wind variable in time, constant is space, it is given through
+the formatted file \telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortnames WINDS and WINDD (for wind velocity magnitude and direction) or
+WINDX and WINDY (for $x$ and $y$ wind velocity components) are to be written
+in the headline of this file (see the section 3.1 of the \waqtel user manual),
+
+\item 3: wind is variable in time and space,
+this option is not implemented as there are multiple choices of implementation.
+In this case, the user has to program him/herself the \telfile{METEO} subroutine.
+An example of implementation is given in the \telemac{2D} validation test case
+``wind\_txy'' (in folder examples/telemac2d/wind\_txy).
+\end{itemize}
 
 The coefficient of wind influence hides complex phenomena. In fact, the
 influence of the wind depends on the smoothness (or, lack of it) of the free
@@ -439,16 +524,24 @@ This is the formula used by the Institute of Oceanographic Sciences (United
 Kingdom):
 
 \begin{tabular}{ll}
-if $\overrightarrow{U}_{vent} < 5$ m/s & $a_{vent}  = 0.565 \times 10^{-3}$ \\
-if $5 < \overrightarrow{U}_{vent}  < 19.22$ m/s & $a_{vent} = (- 0.12 + 0.137\overrightarrow{U}_{vent} ) 10^{-3}$ \\
-if $\overrightarrow{U}_{vent} > 19.22$ m/s & $a_{vent} = 2.513 \times 10^{-3}$ \\
+if $\| \vec{U}_{wind} \| < 5$ m/s & $a_{wind}  = 0.565 \times 10^{-3}$ \\
+if $5 < \| \vec{U}_{wind} \| < 19.22$ m/s &
+ $a_{wind} = (- 0.12 + 0.137 \| \vec{U}_{wind} \| ) 10^{-3}$ \\
+if $\| \vec{U}_{wind} \| > 19.22$ m/s & $a_{wind} = 2.513 \times 10^{-3}$ \\
 \end{tabular}
 
+This formula can be activated by setting the keyword
+\telkey{COEFFICIENT OF WIND INFLUENCE VARYING WITH WIND SPEED} to YES
+(default value is YES since release 8.2).
+If YES, the value of \telkey{COEFFICIENT OF WIND INFLUENCE} is overwritten.
+
 The parameter \telkey{COEFFICIENT OF WIND INFLUENCE} asked for by \telemac{3D}
-is: $a_{vent} (\rho_{air} / \rho)$ and not only $a_{vent}$.
+is: $a_{wind} (\rho_{air} / \rho)$ and not only $a_{wind}$.
 $\rho_{air}$ is approximately 1.2 kg/m$^3$ and $\rho$
 is approximately 1,000 kg/m$^3$. Thus it is necessary to divide the value of
-$a_{vent}$ by 1,000 to obtain the value of the \telemac{3D} keyword.
+$a_{wind}$ by 1,000 to obtain the value of the \telemac{3D} keyword.
+The default value of \telkey{COEFFICIENT OF WIND INFLUENCE} has been set to
+$1.55 \times 10^{-6}$ since release 8.0.
 
 The whole formulation used to consider the wind effects, through the keyword
 \telkey{COEFFICIENT OF WIND INFLUENCE} (refer to the Theoretical Note for the
@@ -466,34 +559,51 @@ of water bodies.
 \end{WarningBlock}
 
 If there are tidal flats or dry zones in the domain, the wind may trigger
-unphysical velocities as it becomes the only driving term in the equations. To
-avoid this, the influence of the wind is cancelled below a threshold value of
-depth, with the key-word \telkey{THRESHOLD DEPTH FOR WIND} (default value at
-1~m).
+unphysical velocities as it becomes the only driving term in the equations.
+To avoid this, the influence of the wind is cancelled below a threshold value
+of depth, with the keyword \telkey{THRESHOLD DEPTH FOR WIND}
+(default value = 1~m).
+Be careful if the model includes shallow waters, lower than this value.
 
 
-\subsection{The temperature}
+%\subsection{The temperature}
 
-Air temperature may be specified using the keyword \telkey{AIR TEMPERATURE} if
-it is constant in time and space.
+%Air temperature may be specified using the keyword \telkey{AIR TEMPERATURE} if
+%it is constant in time and space.
 
 
 \subsection{The pressure}
 
-The influence of air pressure is taken into account from the moment when the
-keyword \telkey{AIR PRESSURE} is set to YES (the default value is
-NO). The value of that pressure is directly set in the \telfile{METEO} subroutine.
-By default, the latter initializes a pressure of $10^5$ Pa ($\approx$ 1 atm) over
+Atmospheric pressure is taken into account by setting the keyword
+\telkey{AIR PRESSURE} to YES (the default value is NO).
+The pressure value is set in the \telfile{METEO} subroutine
+with the keyword of \telkey{VALUE OF ATMOSPHERIC PRESSURE}.
+By default, the latter initializes a pressure of $10^5$~Pa ($\approx$ 1~atm) over
 the whole domain.
 
+Atmospheric pressure can be given through the formatted file
+\telkey{ASCII ATMOSPHERIC DATA FILE}.
+Shortname PATM is to be written in the headline of this file (see the section 3.1
+of the \waqtel user manual)
 
 \subsection{Rain or evaporation}
 
 The modelling of the influence of precipitation or evaporation is activated
-with the logical keyword \telkey{RAIN OR EVAPORATION}. The value of the
+with the logical keyword \telkey{RAIN OR EVAPORATION} (default value = NO).
+The value of the
 contribution or the loss of water at the surface is specified using the keyword
 \telkey{RAIN OR EVAPORATION IN MM PER DAY} which default value is 0. (a
-negative value reflects an evaporation).
+negative value reflects an evaporation).\\
+
+Rain and evaporation can also vary in time and space.
+They can be introduced through the \telkey{ASCII ATMOSPHERIC DATA FILE}
+or \telkey{BINARY ATMOSPHERIC DATA FILE}.
+Shortnames RAINI and RAINC (with a final I for rain classically interpolated as
+other meteo variables or with a final C as a cumulated variable during a certain
+period of time) are to be written in the headline of this file (see the section
+3.1 of the \waqtel user manual).
+Also see water quality, wind and rain validation test cases (in folders
+examples/telemac2d or examples/waqtel).\\
 
 In case of calculation with consideration of tracers, it is possible to specify
 the contribution related to the rain with the keyword \telkey{VALUES OF TRACERS
@@ -503,17 +613,18 @@ incorrect if the tracer is the temperature.
 
 \subsection{Atmosphere-water exchange models}
 
-Before version 7.0, heat exchange between water and atmosphere could have been
+Before release 7.0, heat exchange between water and atmosphere could have been
 done with a linearised formula of the balance of heat exchange fluxes at the
 free surface. An example of an exchange with a constant atmosphere temperature
-and a constant sea salinity was given as standard (as comments) through a
+and a constant sea salinity used to be given as standard (as comments) through a
 direct programming in the \telfile{BORD3D} subroutine.
 
 A much more elaborated model has been introduced in \telemac{3D}.
-Since version 7.2, this model has been integrated in \waqtel and
+Since release 7.2, this model has been integrated in \waqtel and
 \telemac{3D} has to be coupled with \waqtel to activate it
 (\telkey{COUPLING WITH} = 'WAQTEL'), with
-\telkey{WATER QUALITY PROCESS} = 5 in the \waqtel steering file.
+\telkey{WATER QUALITY PROCESS} = 11 (since release 8.0, 5 previously)
+in the \waqtel steering file.
 This module calculates the complete balance of exchanged fluxes involved:
 
 \begin{itemize}
@@ -541,11 +652,29 @@ temperature, atmospheric pressure, relative humidity, nebulosity and rainfall,
 all these variables may vary in time) in a standard format, rather defined
 in the \telkey{ASCII ATMOSPHERIC DATA FILE} of the \telemac{3D} steering file,
 see the example "heat\_exchange".
-The format may be changed but the user has to change the
-implementation of the reading and the interpolation of the meteorological data.
+Since release 8.2, the format of this file is flexible, i.e. the order of
+columns is free but the user has to use right shornames for every meteo variable:
+\begin{itemize}
+\item WINDS and WINDD (resp. WINDX and WINDY) for wind velocity magnitude and
+direction (resp. $x$ and $y$ components of wind velocity),
+\item TAIR for air temperature (in $^{\circ}$C),
+\item PATM for atmospheric pressure (in hPa = mbar),
+\item HREL for relative humidity (in \%),
+\item CLDC for cloud cover or nebulosity (in octas),
+\item RAINI or RAINC for rain (in mm/s), see previous section for the meaning
+of the I and C additional charactere,
+\end{itemize}
+
+The format may be changed but the user has to change the implementation of the
+reading if not standard and the interpolation of the meteorological data
+(see \telfile{METEO} subroutine, and/or the \telfile{METEO\_TELEMAC} module
+since release 8.2).
 When using the complete module, evaporation is calculated by \telemac{3D}, but
 the user has to provide rainfall data with units homogeneous with length over
 time.
+The user can also define metocean data with the
+\telkey{BINARY ATMOSPHERIC DATA FILE} but has to change some subroutines
+to deal with it.
 
 The main developments of this module are implemented in the module
 \telfile{EXCHANGE\_WITH\_ATMOSPHERE}.
@@ -601,7 +730,7 @@ First of all, the logical keyword \telkey{TIDE GENERATING FORCE} (default value
 NO) allows these phenomena to be taken into account.
 
 The keyword \telkey{LONGITUDE OF ORIGIN POINT} must be positioned at the right
-value.
+value (default = 0 degrees).
 
 Lastly, the two keywords \telkey{ORIGINAL DATE OF TIME} (format YYYY;MM;DD) and
 \telkey{ORIGINAL HOUR OF TIME} (format HH;MM;SS) must be used to give the
@@ -612,7 +741,7 @@ to compute the respective position of the moon and the sun.
 
 It is possible to take into account the wave driven currents by retrieving
 information calculated by a wave propagation module of the TELEMAC modelling
-system (mainly \tomawac but also \artemis). In the current version,
+system (mainly \tomawac but also \artemis). In the current release,
 only taking into account a steady state is possible. The procedure is as
 follows:
 
@@ -624,16 +753,16 @@ case of \tomawac, the variables \telfile{FX} and \telfile{FY},
 \item  Get the wave results file and provide its name through the keyword
 \telkey{BINARY DATA FILE 1},
 
-\item  Activate the keyword \telkey{WAVE DRIVEN CURRENTS},
+\item  Activate the keyword \telkey{WAVE DRIVEN CURRENTS} (default = NO),
 
 \item  Fill the keyword \telkey{RECORD NUMBER IN WAVE FILE}. This value
 corresponds to the iteration number stored in the wave file which must be taken
 into account by \telemac{3D}. Usually, this is the last iteration stored, by
 default this number is set to 1. The name of the variables to read is "FORCE
-FX" and "FORCE FY", but this can be changed within the TRISOU subroutine.
+FX" and "FORCE FY", but this can be changed within the \telfile{TRISOU} subroutine.
 \end{itemize}
 
-In the current version of \telemac{3D}, this driving force is considered as being
+In the current release of \telemac{3D}, this driving force is considered as being
 constant over the vertical.
 
 If the user wishes to take into account several results of the wave propagation
@@ -642,24 +771,29 @@ programming is required.
 
 \section{Other physical parameters}
 
-When modelling large domains, the influence of the Coriolis force of inertia
+When modelling large areas, the influence of the Coriolis force of inertia
 has to be taken into account. This is done by activating the logical keyword
 \telkey{CORIOLIS} (which is set to NO by default). In such a case, the value of
 the Coriolis coefficient (refer to the Theoretical Note) is defined by the
 keyword \telkey{CORIOLIS COEFFICENT} (default value is 0.). The latter should
-be computed according to latitude l through the formula:
+be computed according to latitude $\lambda$ through the formula:
 
 \begin{itemize}
-\item  $2\, \omega \, \sin \, \left(\lambda \right)$ where $\omega$ is the
-Earth's rotational velocity of $7.27 \times {10}^{-5}$ rad/s and $\lambda$ is the
-average latitude of the model.
+\item  FCOR = $2 \omega  \sin (\lambda )$ where $\omega$ is the angular
+velocity of the Earth, equal to 7.2921 $\times$ 10$^{-5}$~rad/s
+and $\lambda$ is the average latitude of the model.
 \end{itemize}
+
+The components of the Coriolis force are thus:
+
+FU = FCOR $\times$ V          and          FV = -FCOR $\times$ U
 
 In the case of very large domains such as portions of oceans, it is necessary
 to carry out a simulation with spherical coordinates, in which case the
-Coriolis coefficient is adjusted automatically at each point of the domain (see
-10.3), by activating the keyword \telkey{SPHERICAL COORDINATES}.
+Coriolis coefficient is adjusted automatically at each point of the domain
+by activating the keyword \telkey{SPHERICAL COORDINATES}
+(see \ref{sec:spher:coord:LATI}).
+Its default value is NO.
 
-\telemac{3D} additionally offers the opportunity to set the acceleration due to
-gravity (keyword \telkey{GRAVITY ACCELERATION} which, by
-default, is set to 9.81~m/s${}^{2}$).
+Gravity acceleration can be changed with the keyword \telkey{GRAVITY ACCELERATION}
+whose default value is set at 9.81~m/s$^2$.

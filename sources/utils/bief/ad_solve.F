@@ -24,9 +24,9 @@
 !#endif COMPAD_SYMBOLIC_LINSOLVE
 
 
-!                    *******************
-                     SUBROUTINE AD_SOLVE
-!                    *******************
+!                   *******************
+                    SUBROUTINE AD_SOLVE
+!                   *******************
 !
      &(X, A,B,TB,CFG,INFOGR,MESH,AUX)
 !
@@ -38,12 +38,12 @@
 !+     Differentiation. See SOLVE for more details on arguments.
 !+
 !
-!history  J.RIEHME (STCE) and S.E.BOURBAN (HRW)
+!history  J.RIEHME (ADJOINTWARE) and S.E.BOURBAN (HRW)
 !+        23/11/2016
 !+        V7P2
 !+        Implementation and validation
-
-!history  S.E.BOURBAN (HRW) and J.RIEHME (STCE)
+!
+!history  S.E.BOURBAN (HRW) and J.RIEHME (ADJOINTWARE)
 !+        20/03/2017
 !+        V7P3
 !+        Assembling recursive dependencies within this subroutine
@@ -64,7 +64,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC, ONLY : FIRST_SOLVE
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -126,8 +125,8 @@
 
       IF ( .NOT. AD_SYMBLINSOLV ) THEN
 !
-        WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER (', CNT,
-     &        ')  ::  not requested'
+!        WRITE(LU,*)' AD_SOLVE SYMBOLIC LINEAR SOLVER (', CNT,
+!     &        ')  ::  not requested'
 !
 !       0.1 SOLVE ORIGINAL SYSTEM
 !
@@ -333,7 +332,7 @@
           IF ( ASSOCIATED( TGT%X ) ) THEN
             CALL AD_T1X_SET_BIEF_OBJ
      &           ( TGT%X, TWHAT, SRC%X, SWHAT, RECLVL+1 )
-           ENDIF
+          ENDIF
         ENDIF
 !
 !       FOR BLOCKS --------------------
@@ -343,7 +342,7 @@
           DO I = 1,TGT%N
             CALL AD_T1X_SET_BIEF_OBJ
      &           ( TGT%ADR(I)%P, TWHAT, SRC%ADR(I)%P, SWHAT, RECLVL+1 )
-           ENDDO
+          ENDDO
         ENDIF
 
         END SUBROUTINE AD_T1X_SET_BIEF_OBJ
@@ -473,7 +472,7 @@
           IF ( ASSOCIATED( SRC%D ) ) THEN
             ALLOCATE(TGT%D)
             CALL AD_DEEP_COPY_BIEF_OBJ( TGT%D, SRC%D, SCNT, RECLVL+1 )
-         ENDIF
+          ENDIF
         ENDIF
 !
 !       TYPE(BIEF_OBJ), POINTER :: X
@@ -588,7 +587,7 @@
         IF ( TGT%TYPE .EQ. 4 ) THEN
           IF ( ASSOCIATED(TGT%ADR) ) THEN
             DO I = 1, TGT%N
-              CALL AD_PRINT_BIEF_OBJ( TGT%ADR(i)%P,SCNT,RECLVL+1,"","" )
+              CALL AD_PRINT_BIEF_OBJ( TGT%ADR(I)%P,SCNT,RECLVL+1,"","" )
             ENDDO
           ENDIF
         ENDIF
@@ -706,7 +705,7 @@
         IF ( TGTA%TYPE .EQ. 4 ) THEN
           IF ( ASSOCIATED(TGTA%ADR) ) THEN
             DO I = 1, TGTA%N
-              CALL AD_DIFF_INT_PRINT_BIEF_OBJ( TGTA%ADR(i)%P, PVAL,
+              CALL AD_DIFF_INT_PRINT_BIEF_OBJ( TGTA%ADR(I)%P, PVAL,
      &             WHTA,SCNT, RECLVL+1,MSG,FIL )
             ENDDO
           ENDIF
@@ -871,7 +870,7 @@
      &     '  ELMLIN', TGTA%ELMLIN,'  ELMCOL', TGTA%ELMCOL
         WRITE(LU,*) SPC,'(M)  TGTB','  STO', TGTB%STO,
      &     '  STOX', TGTB%STOX,
-     $     '  ELMLIN', TGTB%ELMLIN,'  ELMCOL', TGTB%ELMCOL
+     &     '  ELMLIN', TGTB%ELMLIN,'  ELMCOL', TGTB%ELMCOL
         WRITE(LU,'(1x,A,A)',ADVANCE='NO') SPC,'(M)     CHECK  :::  '
         IF ( TGTA%STO .NE. TGTB%STO )
      &    WRITE(LU,'(A)',ADVANCE='NO') ' STO  '
@@ -926,8 +925,8 @@
             DO I = 1, TGTA%N
               WRITE(LU,*) SPC,'(M)  DIFFING NOW   BLOCKS ',
      &          'TGTA%ADR(',i,')%P    TGTB%ADR(',i,')%P'
-              CALL  AD_DIFF_PRINT_BIEF_OBJ(TGTA%ADR(i)%P,WHTA,
-     &          TGTB%ADR(i)%P, WHTB, SCNT, RECLVL+1,MSG,FIL )
+              CALL  AD_DIFF_PRINT_BIEF_OBJ(TGTA%ADR(I)%P,WHTA,
+     &          TGTB%ADR(I)%P, WHTB, SCNT, RECLVL+1,MSG,FIL )
             ENDDO
           ENDIF
         ENDIF

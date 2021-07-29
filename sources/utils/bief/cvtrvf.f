@@ -1,13 +1,14 @@
-!                    *****************
-                     SUBROUTINE CVTRVF
-!                    *****************
+!                   *****************
+                    SUBROUTINE CVTRVF
+!                   *****************
 !
-     &(F,FN,FSCEXP,DIFT,CONV,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
-     & VISC,VISC_S,SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
-     & AGGLOH,TE1,DT,ENTET,BILAN,OPDTRA,MSK,MASKEL,S,MASSOU,OPTSOU,
+     &(F,FN,FSCEXP,H,HN,HPROP,UCONV,VCONV,DM1,ZCONV,SOLSYS,
+     & SM,SMH,YASMH,SMI,YASMI,FBOR,MASKTR,MESH,
+     & AGGLOH,DT,ENTET,MSK,MASKEL,S,MASSOU,OPTSOU,
      & LIMTRA,KDIR,KDDL,NPTFR,FLBOR,YAFLBOR,VOLU2D,V2DPAR,UNSV2D,IOPT,
      & FLBORTRA,MASKPT,RAIN,PLUIE,TRAIN,OPTADV,TB,FREE,AM2,TB2,
-     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,SLVTRA)
+     & NCO_DIST,NSP_DIST,YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,
+     & SLVTRA)
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -76,7 +77,7 @@
 !+   Stability criterion for the LIPS scheme was too restrictive
 !+   compared to theory. The real theoretical value is now taken.
 !
-!history  J-M HERVOUET (EDF LAB, LNHE)
+!history  J-M HERVOUET (jubilado)
 !+        27/09/2016
 !+        V7P2
 !+   Predictor and corrector of LIPS grouped in the same loop.
@@ -85,7 +86,7 @@
 !+   is slightly changed. Coefficients COEMIN and COESOU removed in the
 !+   call to cflvf.
 !
-!history  J-M HERVOUET (EDF LAB, LNHE)
+!history  J-M HERVOUET (jubilado)
 !+        20/10/2016
 !+        V7P2
 !+   Reduction of time-step for predictor-corrector is no longer fixed
@@ -93,11 +94,14 @@
 !+   So no change except for further research (values less than 2 seem
 !+   to give better results).
 !
+!history  J-M HERVOUET (jubilado)
+!+        29/09/2017
+!+        V7P3
+!+   Theory of stability condition slightly changed for all predictor-
+!+   corrector and LIPS schemes. Steady state flows unchanged.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOH         |-->| MASS-LUMPING IN CONTINUITY EQUATION
-!| BILAN          |-->| LOGICAL TRIGGERING A MASS BALANCE INFORMATION
-!| CONV           |-->| LOGICAL, IF YES THERE IS ADVECTION OF F
-!| DIFT           |-->| LOGICAL, IF YES THERE IS DIFFUSION OF F
 !| DM1            |-->| THE PIECE-WISE CONSTANT PART OF ADVECTION FIELD
 !|                |   | IS DM1*GRAD(ZCONV), SEE SOLSYS.
 !| DT             |-->| TIME STEP
@@ -142,7 +146,6 @@
 !|                |   |  2: PREDICTOR-CORRECTOR 1ST ORDER IN TIME
 !|                |   |  3: PREDICTOR-CORRECTOR 2ND ORDER IN TIME
 !|                |   |  4: LOCALLY IMPLICIT PREDICTOR-CORRECTOR
-!| OPDTRA         |-->| OPTION FOR THE DIFFUSION OF TRACERS
 !| OPTSOU         |-->| TYPE OF SOURCES
 !|                |   | 1: NORMAL
 !|                |   | 2: DIRAC
@@ -153,17 +156,12 @@
 !| SMI            |-->| IMPLICIT SOURCE TERM
 !| SOLSYS         |-->| 1 OR 2. IF 2 ADVECTION FIELD IS UCONV + DM1*GRAD(ZCONV)
 !| TB             |<->| BLOCK OF WORK STRUCTURES
-!| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES.
-!| TE1            |<->| WORK BIEF_OBJ STRUCTURE FOR ELEMENTS
+!| TB2            |<->| SECOND BLOCK OF AT LEAST 7 WORK STRUCTURES
 !| TRAIN          |-->| VALUE OF TRACER IN THE RAIN
 !| UCONV,VCONV    |-->| ADVECTION VELOCITY FIELD
 !| UNSV2D         |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !| VOLU2D         |-->| INTEGRAL OF TEST FUNCTIONS, NOT ASSEMBLED IN PARALLEL
 !| V2DPAR         |-->| INTEGRAL OF TEST FUNCTIONS, ASSEMBLED IN PARALLEL
-!| VISC           |-->| VISCOSITY COEFFICIENTS ALONG X,Y AND Z .
-!|                |   | IF P0 : PER ELEMENT
-!|                |   | IF P1 : PERR POINT
-!| VISC_S         |<->| WORK ARRAY FOR SAVING VISC
 !| YAFLBOR        |-->| IF YES FLBOR IS GIVEN
 !| YAFLULIM       |-->| IF YES FLULIM IS GIVEN
 !| YASMH          |-->| IF YES, SMH MUST BE TAKEN INTO ACCOUNT
@@ -180,15 +178,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: OPDTRA,OPTSOU,KDIR,NPTFR,SOLSYS
+      INTEGER, INTENT(IN)             :: OPTSOU,KDIR,NPTFR,SOLSYS
       INTEGER, INTENT(IN)             :: KDDL,IOPT,OPTADV,FREE
       INTEGER, INTENT(IN)             :: NCO_DIST,NSP_DIST
       INTEGER, INTENT(INOUT)          :: LIMTRA(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DT,AGGLOH,TRAIN
       DOUBLE PRECISION, INTENT(IN)    :: FLULIM(*)
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU
-      LOGICAL, INTENT(IN)             :: BILAN,CONV,YASMH,YAFLBOR
-      LOGICAL, INTENT(IN)             :: DIFT,MSK,ENTET,YASMI,RAIN
+      LOGICAL, INTENT(IN)             :: YASMH,YAFLBOR
+      LOGICAL, INTENT(IN)             :: MSK,ENTET,YASMI,RAIN
       LOGICAL, INTENT(IN)             :: YAFLULIM,YAFLULIMEBE
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,DM1,ZCONV,MASKPT
       TYPE(BIEF_OBJ), INTENT(IN), TARGET :: H,HN
@@ -196,11 +194,11 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: F,SM,AM2
       TYPE(BIEF_OBJ), INTENT(IN)      :: UCONV,VCONV,FN,SMI,SMH
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FBOR,TB,TB2
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: TE1,FLBORTRA
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLBORTRA
       TYPE(BIEF_OBJ), INTENT(IN)      :: FSCEXP,S,MASKTR
-      TYPE(BIEF_OBJ), INTENT(IN)      :: VISC_S,VISC,PLUIE
+      TYPE(BIEF_OBJ), INTENT(IN)      :: PLUIE
       TYPE(BIEF_MESH)                 :: MESH
-      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(MESH%NELMAX,3)
+      DOUBLE PRECISION, INTENT(IN)    :: FLULIMEBE(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
       TYPE(SLVCFG), INTENT(IN)        :: SLVTRA
 !
@@ -217,19 +215,15 @@
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT,FXMATPAR
 !
-      DOUBLE PRECISION C,K,SURK,KM1,KM1SURK
-      LOGICAL MASS_BAL,PREDICOR,LIPS
+      DOUBLE PRECISION K,KM1,KM1SURK
+      LOGICAL MASS_BAL,PREDICOR,LIPS,WITHABS
 !
       TYPE(SLVCFG)::SLVPSI
 !
 !     HARDCODED PARAMETER !!!!!!!!!!
 !
 !     MAXIMUM NUMBER OF ITERATIONS
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      INTEGER :: NITMAX
-!      DATA NITMAX/200/
       INTEGER, PARAMETER :: NITMAX = 200
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -244,7 +238,6 @@
 !
       K=2.D0
 !
-      SURK=1.D0/K
       KM1=K-1.D0
       KM1SURK=KM1/K
       TWOTHIRDS=2.D0*KM1/(2.D0*K-1.D0)
@@ -309,27 +302,15 @@
 !     CHECKING OPTIONS
 !
       IF(OPTADV.LT.1.OR.OPTADV.GT.4) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF : OPTION DU SCHEMA DE CONVECTION'
-          WRITE(LU,*) '         INCONNUE : ',OPTADV
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF: OPTION OF ADVECTION SCHEME'
-          WRITE(LU,*) '        UNKNOWN: ',OPTADV
-        ENDIF
+        WRITE(LU,*) 'CVTRVF: OPTION OF ADVECTION SCHEME'
+        WRITE(LU,*) '        UNKNOWN: ',OPTADV
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(AM2%STO.NE.3.AND.OPTADV.EQ.4) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF : STOCKAGE PAR SEGMENTS REQUIS'
-          WRITE(LU,*) '         AVEC SCHEMA N OU PSI IMPLICITE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF: EDGE-BASED STORAGE REQUESTED WITH'
-          WRITE(LU,*) '        IMPLICIT N OR PSI SCHEME'
-        ENDIF
+        WRITE(LU,*) 'CVTRVF: EDGE-BASED STORAGE REQUESTED WITH'
+        WRITE(LU,*) '        IMPLICIT N OR PSI SCHEME'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -340,23 +321,13 @@
       IOPT1=IOPT-10*IOPT2
 !
       IF(IOPT1.LT.1.OR.IOPT1.GT.3) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF : OPTION IOPT1=',IOPT1,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF : OPTION IOPT1=',IOPT1,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'CVTRVF : OPTION IOPT1=',IOPT1,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(IOPT2.LT.0.OR.IOPT2.GT.1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CVTRVF : OPTION IOPT2=',IOPT2,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CVTRVF : OPTION IOPT2=',IOPT2,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'CVTRVF : OPTION IOPT2=',IOPT2,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -515,6 +486,7 @@
 !
       IF(NIT.EQ.1.OR.(IOPT1.EQ.3.AND..NOT.LIPS)) THEN
         CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
 !                                          N SCHEME FORCED (HERE FOR CFL ONLY)
      &                  MESH%IKLE%I,.TRUE.,2,
@@ -536,7 +508,7 @@
 !       ASSEMBLES THE FLUXES AT INTERFACES IN PARALLEL MODE, THIS
 !       IS FOR UPWINDING (STORED IN SECOND DIMENSION OF MESH%MSEG)
         IF(NCSIZE.GT.1) THEN
-          CALL OV('X=Y     ',FXMATPAR,FXMAT,FXMAT,0.D0,MESH%NSEG)
+          CALL OV('X=Y     ', X=FXMATPAR, Y=FXMAT, DIM1=MESH%NSEG)
           CALL PARCOM2_SEG(FXMATPAR,FXMATPAR,FXMATPAR,
      &                     MESH%NSEG,1,2,1,MESH,1,11)
         ENDIF
@@ -551,11 +523,14 @@
 !     DIVIDED BY 2 FOR PREDICTOR-CORRECTORS
 !
       IF(PREDICOR.AND.NCO_DIST.GT.0) THEN
-        SECU=SURK
+        SECU=1.D0
+        WITHABS=.TRUE.
       ELSEIF(LIPS) THEN
         SECU=1.D0
+        WITHABS=.TRUE.
       ELSE
         SECU=0.99D0
+        WITHABS=.FALSE.
       ENDIF
 !
 !     HARDCODED OPTION FOR THE CFL (AND OPTION 2 ONLY FOR THE N SCHEME)
@@ -564,14 +539,14 @@
 !     OPTCFL=2
 !     IF(OPTADV.NE.1.OR.IOPT1.NE.2) OPTCFL=1
 !
-      CALL CFLVF(DDT,HNP1MT%R,HT%R,FXMAT,FXMATPAR,
+      CALL CFLVF(DDT,HNP1MT%R,FXMAT,FXMATPAR,
 !                                   FLBOR%R(NPOIN)
      &           V2DPAR%R,DT_REMAIN,FXBORPAR%R   ,SMH%R,
      &           YASMH,T8,MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
      &           MESH%GLOSEG%I,MESH%GLOSEG%DIM1,MESH,MSK,MASKPT,
      &           RAIN,PLUIE%R,T4%R,MESH%NELEM,MESH%IKLE%I,
      &           LIMTRA,KDIR,KDDL,FBOR%R,FSCEXP%R,TRAIN,MESH%NBOR%I,
-     &           T2,T6,SECU,OPTCFL)
+     &           T2,T6,SECU,OPTCFL,WITHABS)
 !
 !     NOW RECOMPUTING THE PSI FLUXES (THE N FLUXES HAVE BEEN
 !                                     USED FOR THE STABILITY CRITERION).
@@ -581,6 +556,7 @@
 !
       IF(IOPT1.EQ.3.AND..NOT.LIPS) THEN
         CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,MESH%NELEM,
+     &                  MESH%NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1,T4)
 !       CANCELS FLUXES TO AND FROM MASKED POINTS
@@ -591,26 +567,21 @@
 !       ASSEMBLES THE FLUXES AT INTERFACES IN PARALLEL MODE, THIS
 !       IS FOR UPWINDING (STORED IN SECOND DIMENSION OF MESH%MSEG)
         IF(NCSIZE.GT.1) THEN
-          CALL OV('X=Y     ',FXMATPAR,FXMAT,FXMAT,0.D0,MESH%NSEG)
+          CALL OV('X=Y     ', X=FXMATPAR, Y=FXMAT, DIM1=MESH%NSEG)
           CALL PARCOM2_SEG(FXMATPAR,FXMATPAR,FXMATPAR,
      &                     MESH%NSEG,1,2,1,MESH,1,11)
         ENDIF
       ENDIF
 !
 !
-      IF(NCSIZE.GT.1) DDT=P_DMIN(DDT)
+      IF(NCSIZE.GT.1) DDT=P_MIN(DDT)
       DDT=MIN(DDT,DT_REMAIN)
 !
 !     CASE OF ADAPTIVE IMPLICIT N OR PSI SCHEME
 !
       IF(LIPS) THEN
         DO I=1,HN%DIM1
-!         FOR CLASSICAL N-SCHEME
-!         TETAF_VAR(I)=MAX(0.D0,1.D0-SECU*NN*T2%R(I)/DT)
-!         FOR PREDICTOR CORRECTOR N-SCHEME
-          TETAF_VAR%R(I)=MAX(0.D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
-!         TRYING SECOND ORDER !!!!!!
-!         TETAF_VAR%R(I)=MAX(0.5D0,1.D0-SURK*NSP_DIST*T2%R(I)/DT)
+          TETAF_VAR%R(I)=MAX(0.D0,1.D0-NSP_DIST*T2%R(I)/DT)
         ENDDO
         DDT=DT/NSP_DIST/0.999999D0
       ENDIF
@@ -658,9 +629,9 @@
 !
       IF(.NOT.LIPS) THEN
 !
-        CALL TRACVF(F,FN,FSCEXP,HT,HNT,FXMAT,FXMATPAR,V2DPAR,
+        CALL TRACVF(F,FSCEXP,FXMAT,FXMATPAR,
      &              VOLU2D,UNSV2D,
-     &              DDT,FLBOUND,FBOR,SMH,YASMH,T1,T2,T4,HNP1MT,T6,
+     &              DDT,FLBOUND,FBOR,SMH,YASMH,T1,T2,T4,HNP1MT,
      &              FXBORPAR,T8,
      &              MESH,LIMTRA,KDIR,KDDL,OPTSOU,IOPT2,FLBORTRA,MSK,
      &              DT,RAIN,PLUIE,TRAIN,ADMASS,
@@ -734,26 +705,27 @@
 !
           IF(ICOR.EQ.0) THEN
 !           FN GIVEN FOR FSTAR
-            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
+            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
-     &                        MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
+     &                        MESH%IKLE%I,MESH%NPOIN,T4,
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FN FOR FSTAR
-     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,T4)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,
+     &                        FLULIMEBE)
           ELSE
 !           FSTAR REALLY GIVEN
-            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,
+            CALL FLUX_EF_VF_3(MESH%W%R,MESH%NELEM,MESH%NELMAX,
      &                        MESH%ELTSEG%I,MESH%ORISEG%I,
      &                        FXMATPAR,MESH%NSEG,
 !                                                          FN
-     &                        MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
+     &                        MESH%IKLE%I,MESH%NPOIN,T4,
 !    &                        FI_I               HDFDT
      &                        T8%R,MESH%SURFAC%R,DFDT,TETAF_VAR%R,
 !                                             FSTAR
-     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE,F)
+     &                        YAFLULIM,FLULIM,YAFLULIMEBE,FLULIMEBE)
           ENDIF
 !         NO, WILL GO INTO SM THAT IS NOT ASSEMBLED
 !         IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)
@@ -761,15 +733,15 @@
 !         BUILDING AND SOLVING THE LINEAR SYSTEM (NORMAL OR PREDICTOR)
 !
           CALL TVF_IMP(F%R,T4%R,FXMAT,
-     &                 FXMATPAR,UNSV2D%R,DDT,
-     &                 FLBOUND%R,FXBORPAR%R,HNP1MT%R,
+     &                 FXMATPAR,DDT,
+     &                 FLBOUND%R,HNP1MT%R,
      &                 FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &                 MESH%NSEG,MESH%NPOIN,MESH%NPTFR,
      &                 MESH%GLOSEG%I,MESH%GLOSEG%DIM1,
      &                 MESH%NBOR%I,LIMTRA,KDIR,KDDL,
      &                 OPTSOU,IOPT2,FLBORTRA%R,DDT/DT,MESH,F,
      &                 RAIN,PLUIE%R,TRAIN,TETAF_VAR%R,
-     &                 ENTET,VOLU2D%R,V2DPAR%R,
+     &                 ENTET,VOLU2D%R,
      &                 T6,T8%R,AM2,TB2,SLVPSI,
 !                      PREDICTOR CORRECTOR
      &                 ICOR.EQ.0,ICOR.NE.0,ICOR,NCO_DIST,ADMASS)
@@ -864,7 +836,7 @@
           DFDT(I)=(F%R(I)-T4%R(I))/DDT
         ENDDO
 !
-        CALL FLUX_EF_VF_2(MESH%W%R,MESH%NELEM,
+        CALL FLUX_EF_VF_2(MESH%W%R,MESH%NELEM,MESH%NELMAX,
 !                                                      FN
      &                    MESH%IKLE%I,IOPT1,MESH%NPOIN,T4,
 !    &                    FI_I,FSTAR, HN   H
@@ -885,7 +857,7 @@
      &             FLBOUND%R,FXBORPAR%R,FBOR%R,SMH%R,YASMH,FSCEXP%R,
      &             MESH%NPOIN,MESH%NPTFR,MESH%NBOR%I,LIMTRA,KDIR,KDDL,
      &             OPTSOU,HNP1MT%R,IOPT2,FLBORTRA%R,DDT/DT,RAIN,
-     &             PLUIE%R,TRAIN,T8%R,OPTADV,TETAFCOR,MASS_BAL,ADMASS)
+     &             PLUIE%R,TRAIN,T8%R,TETAFCOR,MASS_BAL,ADMASS)
 !                                FI_I
 !
         ENDDO
@@ -917,18 +889,13 @@
       IF(DT_REMAIN.NE.0.D0.AND.NIT.LT.NITMAX) GO TO 100
 !
       IF(NIT.GE.NITMAX.AND.OPTADV.NE.4) THEN
-        IF(LNG.EQ.1) WRITE(LU,900) NIT
-        IF(LNG.EQ.2) WRITE(LU,901) NIT
-900     FORMAT(1X,'CVTRVF : ',1I6,' SOUS-ITERATIONS DEMANDEES POUR LE'
-     &   ,/,1X,   '        SCHEMA DISTRIBUTIF, REDUIRE LE PAS DE TEMPS')
+        WRITE(LU,901) NIT
 901     FORMAT(1X,'CVTRVF: ',1I6,' SUB-ITERATIONS REQUIRED FOR THE'
      &   ,/,1X,   '        DISTRIBUTIVE SCHEME. DECREASE THE TIME-STEP')
         CALL PLANTE(1)
         STOP
       ELSEIF(ENTET) THEN
-        IF(LNG.EQ.1) WRITE(LU,902) NIT
-        IF(LNG.EQ.2) WRITE(LU,903) NIT
-902     FORMAT(1X,'CVTRVF (BIEF) : ',1I6,' SOUS-ITERATIONS')
+        WRITE(LU,903) NIT
 903     FORMAT(1X,'CVTRVF (BIEF): ',1I6,' SUB-ITERATIONS')
       ENDIF
 !
@@ -953,7 +920,7 @@
 !     UPDATING MASSOU
 !
       IF(NCSIZE.GT.1) THEN
-        MASSOU=MASSOU+P_DSUM(ADMASS)
+        MASSOU=MASSOU+P_SUM(ADMASS)
       ELSE
         MASSOU=MASSOU+ADMASS
       ENDIF

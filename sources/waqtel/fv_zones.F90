@@ -38,11 +38,13 @@ MODULE fv_zones
 !-------------------------------------------------------------------------------
 #if defined HAVE_AED2
    USE aed2_common
+   USE DECLARATIONS_SPECIAL
 
    IMPLICIT NONE
 
    PUBLIC init_zones, calc_zone_areas, copy_to_zone, copy_from_zone
    PUBLIC compute_zone_benthic_fluxes !, distribute_flux_from_zone
+   PUBLIC zone
 
    !#--------------------------------------------------------------------------#
    !# Module Data
@@ -85,7 +87,7 @@ SUBROUTINE init_zones(nCols, mat_id, n_aed2_vars, n_vars, n_vars_ben)
    INTEGER,INTENT(in) :: n_aed2_vars, n_vars, n_vars_ben
 !
 !LOCALS
-   INTEGER :: i,j, cType, nTypes
+   INTEGER :: cType, nTypes
    INTEGER :: col, zon
    INTEGER,DIMENSION(:),ALLOCATABLE :: mat_t
 !
@@ -96,7 +98,6 @@ SUBROUTINE init_zones(nCols, mat_id, n_aed2_vars, n_vars, n_vars_ben)
    cType = mat_id(1,1) ; nTypes = 1 ; mat_t(nTypes) = mat_id(1,1)
    DO col=1, ubound(mat_id,2)
       !# use the bottom index to fill the array
-!     print*, mat_id(1,col)
       IF ( cType /= mat_id(1,col) ) THEN
          DO zon=1,nTypes
             IF ( mat_t(zon) .eq. mat_id(1,col) ) THEN
@@ -113,7 +114,7 @@ SUBROUTINE init_zones(nCols, mat_id, n_aed2_vars, n_vars, n_vars_ben)
       ENDIF
       zm(col) = zon
    ENDDO
-   print*,"Number of mats = ", nTypes, " = ", mat_t(1:nTypes)
+   WRITE(LU, *) "Number of mats = ", nTypes, " = ", mat_t(1:nTypes)
    DEALLOCATE(mat_t)
    nZones = nTypes
 
@@ -271,14 +272,14 @@ END SUBROUTINE STOPIT
 
 
 !###############################################################################
-SUBROUTINE define_column_zone(column, zon, n_aed2_vars)!, n_vars)
+SUBROUTINE define_column_zone(column, zon, n_aed2_vars)
 !-------------------------------------------------------------------------------
 !ARGUMENTS
    TYPE (aed2_column_t), INTENT(inout) :: column(:)
-   INTEGER, INTENT(in) :: zon, n_aed2_vars!, n_vars
+   INTEGER, INTENT(in) :: zon, n_aed2_vars
 !
 !LOCALS
-   INTEGER :: av, i !, top, bot
+   INTEGER :: av
    INTEGER :: v, d, sv, sd, ev
    TYPE(aed2_variable_t),POINTER :: tvar
 !

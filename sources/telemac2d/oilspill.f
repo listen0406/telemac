@@ -20,6 +20,12 @@
 !+  Second version
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !=======================================================================
 !
@@ -39,6 +45,7 @@
 !        INTEGER  ETAOIL---> LEVELS WHERE ARE THE PARTICLES
 !        INTEGER  TPSECH---> BEACHING TIME OF THE PARTICLE
 !        INTEGER  ID---> TAG OF THE PARTICLE
+!        INTEGER  CLS---> CLASS OF THE PARTICLE
 !        DOUBLE PRECISION  XOIL,YOIL,ZOIL---> POSITIONS OF FLOATING OIL PARTICLE
 !        DOUBLE PRECISION  MASS0---> INITIAL MASS OF THE PARTICLE
 !        DOUBLE PRECISION  MASS---> MASS OF THE PARTICLE
@@ -58,9 +65,7 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_ISUM
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
       TYPE(BIEF_OBJ) :: UCONV_OIL,VCONV_OIL
@@ -90,17 +95,13 @@
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: SOLU_3D
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE :: KDISS_3D,KVOL_3D
 !
-!##> JR @ RWTH: MODULE VARIABLE WITH DEFAULT INITIALISATION FOR USER
-!     TYPE COMPONENTS MUST BE SAVED
-      SAVE :: VOLDEV_2D, TAMB_2D, AREA_2D, ETA_OIL_3D, RHO_OIL_3D,
-     $     VOLDEV_3D, TAMB_3D, AREA_3D, ETA_OIL_2D, RHO_OIL_2D
-!##< JR @ RWTH
+      SAVE
 !
       CONTAINS
 !
-!                    ***********************
-                     SUBROUTINE OIL_SPILL_2D
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE OIL_SPILL_2D
+!                   ***********************
 !
 !
 !***********************************************************************
@@ -140,6 +141,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC2D
+      USE METEO_TELEMAC, ONLY: WINDX,WINDY
       USE STREAMLINE
 !
       USE DECLARATIONS_SPECIAL
@@ -206,13 +208,13 @@
         ALLOCATE(KVOL_2D(MAX(NB_HAP_2D,1)))
         IF(NB_HAP_2D.GT.0)THEN
           READ(T2D_FILES(T2DMIG)%LU,*)
-            DO I=1,NB_HAP_2D
-             READ(T2D_FILES(T2DMIG)%LU,*) FM_HAP_2D(I),
-     &              TB_HAP_2D(I),SOLU_2D(I),KDISS_2D(I),KVOL_2D(I)
-             VERIF=VERIF+FM_HAP_2D(I)
-             WRITE(LU,*) 'HAP',I,FM_HAP_2D(I),
+          DO I=1,NB_HAP_2D
+            READ(T2D_FILES(T2DMIG)%LU,*) FM_HAP_2D(I),
      &            TB_HAP_2D(I),SOLU_2D(I),KDISS_2D(I),KVOL_2D(I)
-            END DO
+            VERIF=VERIF+FM_HAP_2D(I)
+            WRITE(LU,*) 'HAP',I,FM_HAP_2D(I),
+     &          TB_HAP_2D(I),SOLU_2D(I),KDISS_2D(I),KVOL_2D(I)
+          END DO
         END IF
 !
         IF(NB_HAP_2D.GT.0.OR.NB_COMPO_2D.GT.0)THEN
@@ -253,14 +255,8 @@
         GOTO 2
 !
 3       CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OIL SPILL STEERING FILE'
-        ENDIF
+        WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
+     &        'THE INPUT OIL SPILL STEERING FILE'
         CALL PLANTE(1)
         STOP
 
@@ -269,6 +265,7 @@
         DO I=1,NFLOT_MAX
           PARTICULES(I)%STATE=0
           PARTICULES(I)%ID=0
+          PARTICULES(I)%CLS=1
           PARTICULES(I)%TPSECH=0
           PARTICULES(I)%MASS0=0.D0
           PARTICULES(I)%MASS=0.D0
@@ -309,7 +306,7 @@
         DO I=1,UCONV%DIM1
           UCONV_OIL%R(I)=UCONV%R(I)*(1.D0+(1.D0/KARMAN)*
      &          SQRT(CF%R(I)*0.5D0))+0.036D0*WINDX%R(I)
-           VCONV_OIL%R(I)=VCONV%R(I)*(1.D0+(1.D0/KARMAN)*
+          VCONV_OIL%R(I)=VCONV%R(I)*(1.D0+(1.D0/KARMAN)*
      &          SQRT(CF%R(I)*0.5D0))+0.036D0*WINDY%R(I)
         ENDDO
       ELSE
@@ -353,8 +350,8 @@
      &               MESH%X%R,MESH%Y%R,MESH%Y%R,MESH%IKLE%I,
      &               MESH%IFABOR%I,LT,11,UCONV_OIL%ELM,3,NPOIN,NPOIN,
      &               NELEM,NELMAX,MESH%SURDET%R,XFLOT%R,YFLOT%R,YFLOT%R,
-     &               SHPFLO%R,SHPFLO%R,TAGFLO%I,ELTFLO%I,ELTFLO%I,NFLOT,
-     &               NFLOT_MAX,FLOPRD,MESH,T2D_FILES(T2DFLO)%LU,IT1%I,
+     &          SHPFLO%R,SHPFLO%R,TAGFLO%I,CLSFLO%I,ELTFLO%I,ELTFLO%I,
+     &          NFLOT,NFLOT_MAX,FLOPRD,MESH,T2D_FILES(T2DFLO)%LU,IT1%I,
      &               T1%R,T2%R,T2%R,IT2%I,W1%R,W1%R,NPOIN,1,VISC,
      &               NB_COMPO_2D,NB_HAP_2D)
 !
@@ -399,9 +396,9 @@
       IF(NB_COMPO_2D.GT.0.OR.NB_HAP_2D.GT.0)THEN
         DO IFLOT=1,NFLOT
           IF(PARTICULES(IFLOT)%MASS.EQ.0.D0) THEN
-             CALL OIL_DEL_PARTICLE(PARTICULES(IFLOT)%ID,NFLOT,NFLOT_MAX,
-     &                            MESH%TYPELM,IT1%I,PARTICULES,
-     &                            NB_COMPO_2D,NB_HAP_2D)
+            CALL OIL_DEL_PARTICLE(PARTICULES(IFLOT)%ID,NFLOT,NFLOT_MAX,
+     &                           MESH%TYPELM,IT1%I,PARTICULES,
+     &                           NB_COMPO_2D,NB_HAP_2D)
           END IF
         END DO
       END IF
@@ -429,18 +426,18 @@
       RETURN
       END SUBROUTINE OIL_SPILL_2D
 !
-!                    ***********************
-                     SUBROUTINE OIL_SPILL_3D
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE OIL_SPILL_3D
+!                   ***********************
      &(LT,IELM2H,MESH2D,NFLOT_MAX,T3D_FILES,MAXLU_T3D,NPOIN2,T3DMIG,
      &UCONV,VCONV,WCONV,NFLOT,NPLAN,MESH3D,AT,DT,GRAV,CF,X,Y,Z,H,HN,
-     &IELM3,NPOIN3,NELEM2,XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,TAGFLO,ELTFLO,
-     &ETAFLO,FLOPRD,T3DFLO,IT1,IT2,T3_01,T3_02,T3_03,MTRA1,MTRA2,VISCVI,
-     &WIND,UNSV3D,NTRAC,TRN,TRAV3,ATABOS,T2_17,T2_18,VENT)
+     &IELM3,NPOIN3,NELEM2,XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,TAGFLO,CLSFLO,
+     &ELTFLO,ETAFLO,FLOPRD,T3DFLO,IT1,IT2,T3_01,T3_02,T3_03,MTRA1,MTRA2,
+     &VISCVI,WINDX,WINDY,UNSV3D,NTRAC,TRN,TRAV3,ATABOS,T2_17,VENT)
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
+! TELEMAC3D   V8P2
 !***********************************************************************
 !
 !brief    OIL SPILL MODEL.
@@ -519,7 +516,8 @@
 !| MTRA1      |<->| 3D WORK MATRIX
 !| MTRA2      |<->| 3D WORK MATRIX
 !| VISCVI     |-->| TURBULENT VISCOSITY COEFFICIENTS FOR VELOCITIES
-!| WIND       |-->| COMPONENTS OF WIND VELOCITY
+!| WINDX      |-->| X COMPONENT OF WIND VELOCITY
+!| WINDY      |-->| Y COMPONENT OF WIND VELOCITY
 !| UNSV3D     |-->| INVERSE OF VOLUME OF BASIS FUNCTIONS
 !| NTRAC      |-->| NUMBER OF TRACERS
 !| TRAV3      |<->| BLOCK OF 3D BIEF_OBJ STRUCTURES (AT LEAST 10)
@@ -550,18 +548,18 @@
       TYPE(BIEF_OBJ),INTENT(INOUT) :: H,HN
       TYPE(BIEF_OBJ),INTENT(IN) :: CF
       TYPE(BIEF_OBJ),INTENT(INOUT) :: XFLOT,YFLOT,ZFLOT
-      TYPE(BIEF_OBJ),INTENT(INOUT) :: SHPFLO,SHZFLO,TAGFLO
+      TYPE(BIEF_OBJ),INTENT(INOUT) :: SHPFLO,SHZFLO,TAGFLO,CLSFLO
       TYPE(BIEF_OBJ),INTENT(INOUT) :: ELTFLO,ETAFLO
       TYPE(BIEF_OBJ),INTENT(INOUT) :: MTRA1,MTRA2
       TYPE(BIEF_OBJ),INTENT(IN) :: VISCVI
-      TYPE(BIEF_OBJ),INTENT(IN) :: WIND
+      TYPE(BIEF_OBJ),INTENT(IN) :: WINDX,WINDY
       TYPE(BIEF_OBJ),INTENT(IN) :: UNSV3D
       TYPE(BIEF_OBJ),INTENT(INOUT) :: TRN
       TYPE(BIEF_OBJ),INTENT(INOUT) :: TRAV3
       TYPE(BIEF_OBJ),INTENT(INOUT) :: ATABOS
       TYPE(BIEF_OBJ),INTENT(INOUT) :: IT1,IT2
       TYPE(BIEF_OBJ),INTENT(INOUT) :: T3_01,T3_02,T3_03
-      TYPE(BIEF_OBJ),INTENT(INOUT) :: T2_17,T2_18
+      TYPE(BIEF_OBJ),INTENT(INOUT) :: T2_17
       DOUBLE PRECISION,INTENT(IN)  :: AT,DT,GRAV
       DOUBLE PRECISION,INTENT(IN), DIMENSION(NPOIN3) :: X,Y,Z
 !
@@ -669,14 +667,8 @@
         GOTO 2
 !
 3       CONTINUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: ERREUR A LA LECTURE ',
-     &          'DU FICHIER DE COMMANDES HYDROCARBURES'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
-     &          'THE INPUT OIL SPILL STEERING FILE'
-        ENDIF
+        WRITE(LU,*) 'OIL_SPILL_2D: PROBLEM TO READ ',
+     &        'THE INPUT OIL SPILL STEERING FILE'
         CALL PLANTE(1)
         STOP
 
@@ -685,6 +677,7 @@
         DO I=1,NFLOT_MAX
           PARTICULES(I)%STATE=0
           PARTICULES(I)%ID=0
+          PARTICULES(I)%CLS=1
           PARTICULES(I)%TPSECH=0
           PARTICULES(I)%MASS0=0.D0
           PARTICULES(I)%MASS=0.D0
@@ -751,9 +744,9 @@
      &               MESH2D%IKLE%I,MESH3D%IFABOR%I,LT,IELM3,UCONV%ELM,3,
      &               NPOIN3,NPOIN2,NELEM2,MESH2D%NELMAX,MESH2D%SURDET%R,
      &               XFLOT%R,YFLOT%R,ZFLOT%R,SHPFLO%R,SHZFLO%R,TAGFLO%I,
-     &               ELTFLO%I,ETAFLO%I,NFLOT,NFLOT_MAX,FLOPRD,MESH3D,
-     &               T3D_FILES(T3DFLO)%LU,IT1%I,T3_01%R,T3_02%R,T3_03%R,
-     &               IT2%I,MTRA1%X%R,MTRA2%X%R,NPOIN3,1,VISCVI,
+     &               CLSFLO%I,ELTFLO%I,ETAFLO%I,NFLOT,NFLOT_MAX,FLOPRD,
+     &               MESH3D,T3D_FILES(T3DFLO)%LU,IT1%I,T3_01%R,T3_02%R,
+     &               T3_03%R,IT2%I,MTRA1%X%R,MTRA2%X%R,NPOIN3,1,VISCVI,
      &               NB_COMPO_3D,NB_HAP_3D)
 !
 !======================================================================
@@ -771,8 +764,8 @@
 !
       IF(NB_COMPO_3D.GT.0.OR.NB_HAP_3D.GT.0)THEN
         CALL OIL_EVAP(NB_COMPO_3D,NB_HAP_3D,NFLOT,DT,3,MESH2D%NELMAX,
-     &               MESH2D%IKLE%I,TAMB_3D,WIND%ADR(1)%P%R,
-     &               WIND%ADR(2)%P%R,VENT,NPOIN2,UCONV_OIL%R,
+     &               MESH2D%IKLE%I,TAMB_3D,WINDX%R,
+     &               WINDY%R,VENT,NPOIN2,UCONV_OIL%R,
      &               VCONV_OIL%R)
       END IF
 !
@@ -832,14 +825,14 @@
       RETURN
       END SUBROUTINE OIL_SPILL_3D
 !
-!                    **********************
-                     SUBROUTINE OIL_DERIVE
-!                    **********************
+!                   **********************
+                    SUBROUTINE OIL_DERIVE
+!                   **********************
 !
      &(U,V,W,DT,AT,X,Y,Z,IKLE,IFABOR,LT,IELM,IELMU,NDP,NPOIN,NPOIN2,
      & NELEM,NELMAX,SURDET,XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,TAGFLO,
-     & ELTFLO,ETAFLO,NFLOT,NFLOT_MAX,FLOPRD,MESH,UL,ISUB,DX,DY,DZ,
-     & ELTBUF,SHPBUF,SHZBUF,SIZEBUF,STOCHA,VISC,NB_COMPO,NB_HAP)
+     & CLSFLO,ELTFLO,ETAFLO,NFLOT,NFLOT_MAX,FLOPRD,MESH,UL,ISUB,DX,DY,
+     & DZ,ELTBUF,SHPBUF,SHZBUF,SIZEBUF,STOCHA,VISC,NB_COMPO,NB_HAP)
 !
 !***********************************************************************
 ! BIEF   V7P0                                                 21/08/2010
@@ -935,6 +928,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX),DY(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX),DZ(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ETAFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTBUF(SIZEBUF)
@@ -961,12 +955,6 @@
 !
       TYPE(BIEF_OBJ) :: SVOID
 !
-
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
       CHARACTER(LEN=11) EXTENS
       EXTERNAL          EXTENS
 !
@@ -984,9 +972,7 @@
       SENS=1
 !
       IF(IELM.NE.11.AND.IELM.NE.41) THEN
-        IF(LNG.EQ.1) WRITE(LU,123) IELM
-        IF(LNG.EQ.2) WRITE(LU,124) IELM
-123     FORMAT(1X,'DERIVE : TYPE D''ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,124) IELM
 124     FORMAT(1X,'DERIVE : UNEXPECTED TYPE OF ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP
@@ -1003,12 +989,12 @@
         IF(IPID.EQ.0) THEN
           TEXTE(1)='X                               '
           TEXTE(2)='Y                               '
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             TEXTE(3)='COTE Z          M               '
           ELSE
             TEXTE(3)='ELEVATION Z     M               '
           ENDIF
-          IF(LNG.EQ.1) THEN
+          IF(LNG.EQ.LNG_FR) THEN
             WRITE(UL,100) 'TITLE = "FICHIER DES FLOTTEURS"'
           ELSE
             WRITE(UL,100) 'TITLE = "DROGUES FILE"'
@@ -1046,6 +1032,7 @@
             XFLOT(IR) = PARTICULES(IFLOT)%XOIL
             YFLOT(IR) = PARTICULES(IFLOT)%YOIL
             TAGFLO(IR) = PARTICULES(IFLOT)%ID
+            CLSFLO(IR) = PARTICULES(IFLOT)%CLS
             SHPFLO(1,IR) = PARTICULES(IFLOT)%SHPOIL(1)
             SHPFLO(2,IR) = PARTICULES(IFLOT)%SHPOIL(2)
             SHPFLO(3,IR) = PARTICULES(IFLOT)%SHPOIL(3)
@@ -1060,6 +1047,7 @@
             YFLOT(IR) = PARTICULES(IFLOT)%YOIL
             ZFLOT(IR) = PARTICULES(IFLOT)%ZOIL
             TAGFLO(IR) = PARTICULES(IFLOT)%ID
+            CLSFLO(IR) = PARTICULES(IFLOT)%CLS
             SHPFLO(1,IR) = PARTICULES(IFLOT)%SHPOIL(1)
             SHPFLO(2,IR) = PARTICULES(IFLOT)%SHPOIL(2)
             SHPFLO(3,IR) = PARTICULES(IFLOT)%SHPOIL(3)
@@ -1075,7 +1063,7 @@
      &             DX,DY,DZ,DZ,Z,SHPFLO,SHZFLO,SHZFLO,SURDET,DT,
      &             IKLE,IFABOR,ELTFLO,ETAFLO,
      &             FRE,ELTBUF,ISUB,IELM,IELMU,NELEM,NELMAX,NOMB,
-     &             NPOIN,NPOIN2,NDP,NRK,NPLAN,1,MESH,IR,NPOIN2,SENS,
+     &             NPOIN2,NDP,NRK,NPLAN,1,MESH,IR,NPOIN2,SENS,
      &             SHPBUF,SHZBUF,SHZBUF,FREBUF,SIZEBUF,
      &             APOST=.TRUE.,ASTOCHA=STOCHA,AVISC=VISC)
 !
@@ -1104,6 +1092,7 @@
               ISUB(IFLOT)=ISUB(IR)
               ELTFLO(IFLOT)=ELTFLO(IR)
               TAGFLO(IFLOT)=TAGFLO(IR)
+              CLSFLO(IFLOT)=CLSFLO(IR)
               SHPFLO(1,IFLOT)=SHPFLO(1,IR)
               SHPFLO(2,IFLOT)=SHPFLO(2,IR)
               SHPFLO(3,IFLOT)=SHPFLO(3,IR)
@@ -1124,6 +1113,7 @@
                   PARTICULES(IFLOT)%SHPOIL(2) = SHPFLO(2,IFLOT)
                   PARTICULES(IFLOT)%SHPOIL(3) = SHPFLO(3,IFLOT)
                   PARTICULES(IFLOT)%ID = TAGFLO(IFLOT)
+                  PARTICULES(IFLOT)%CLS = CLSFLO(IFLOT)
                 ENDIF
               END IF
               IR = IR - 1
@@ -1143,6 +1133,7 @@
               ISUB(IFLOT)=ISUB(IR)
               ELTFLO(IFLOT)=ELTFLO(IR)
               TAGFLO(IFLOT)=TAGFLO(IR)
+              CLSFLO(IFLOT)=CLSFLO(IR)
               SHPFLO(1,IFLOT)=SHPFLO(1,IR)
               SHPFLO(2,IFLOT)=SHPFLO(2,IR)
               SHPFLO(3,IFLOT)=SHPFLO(3,IR)
@@ -1174,6 +1165,7 @@
                   PARTICULES(IFLOT)%SHPOIL(2) = SHPFLO(2,IFLOT)
                   PARTICULES(IFLOT)%SHPOIL(3) = SHPFLO(3,IFLOT)
                   PARTICULES(IFLOT)%ID = TAGFLO(IFLOT)
+                  PARTICULES(IFLOT)%CLS = CLSFLO(IFLOT)
                   PARTICULES(IFLOT)%ETAOIL = ETAFLO(IFLOT)
                   PARTICULES(IFLOT)%SHZOIL = SHZFLO(IFLOT)
                   PARTICULES(IFLOT)%ZOIL = (Z(N1)*SHPFLO(1,IFLOT)
@@ -1202,6 +1194,7 @@
             IF(PARTICULES(IFLOT)%STATE.EQ.1)THEN
               ELTFLO(IFLOT)=ELTFLO(IR)
               TAGFLO(IFLOT)=TAGFLO(IR)
+              CLSFLO(IFLOT)=CLSFLO(IR)
               SHPFLO(1,IFLOT)=SHPFLO(1,IR)
               SHPFLO(2,IFLOT)=SHPFLO(2,IR)
               SHPFLO(3,IFLOT)=SHPFLO(3,IR)
@@ -1221,6 +1214,7 @@
                 PARTICULES(IFLOT)%SHPOIL(2) = SHPFLO(2,IFLOT)
                 PARTICULES(IFLOT)%SHPOIL(3) = SHPFLO(3,IFLOT)
                 PARTICULES(IFLOT)%ID = TAGFLO(IFLOT)
+                PARTICULES(IFLOT)%CLS = CLSFLO(IFLOT)
               ENDIF
               IR = IR - 1
             END IF
@@ -1236,6 +1230,7 @@
             IF(PARTICULES(IFLOT)%STATE.EQ.1) THEN
               ELTFLO(IFLOT)=ELTFLO(IR)
               TAGFLO(IFLOT)=TAGFLO(IR)
+              CLSFLO(IFLOT)=CLSFLO(IR)
               SHPFLO(1,IFLOT)=SHPFLO(1,IR)
               SHPFLO(2,IFLOT)=SHPFLO(2,IR)
               SHPFLO(3,IFLOT)=SHPFLO(3,IR)
@@ -1266,6 +1261,7 @@
                 PARTICULES(IFLOT)%SHPOIL(2) = SHPFLO(2,IFLOT)
                 PARTICULES(IFLOT)%SHPOIL(3) = SHPFLO(3,IFLOT)
                 PARTICULES(IFLOT)%ID = TAGFLO(IFLOT)
+                PARTICULES(IFLOT)%CLS = CLSFLO(IFLOT)
                 PARTICULES(IFLOT)%ETAOIL = ETAFLO(IFLOT)
                 PARTICULES(IFLOT)%SHZOIL = SHZFLO(IFLOT)
                 PARTICULES(IFLOT)%ZOIL = (Z(N1)*SHPFLO(1,IFLOT)
@@ -1292,11 +1288,11 @@
 !     SENDING THE PARTICLES THAT MIGRATED TO ANOTHER SUB-DOMAIN
 !
       IF(NCSIZE.GT.1) THEN
-        CALL OIL_SEND_INFO(XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,ELTFLO,
-     &                    ETAFLO,ISUB,TAGFLO,NDP,NFLOT,NFLOT_MAX,
-     &                    MESH,NPLAN,PARTICULES,NB_COMPO,NB_HAP)
+        CALL OIL_SEND_INFO(ELTFLO,
+     &                    ETAFLO,ISUB,TAGFLO,CLSFLO,NFLOT,NFLOT_MAX,
+     &                    PARTICULES,NB_COMPO,NB_HAP)
         CALL OIL_SEND_PARTICLES(XFLOT,YFLOT,ZFLOT,SHPFLO,SHZFLO,ELTFLO,
-     &                         ETAFLO,ISUB,TAGFLO,NDP,NFLOT,NFLOT_MAX,
+     &                    ETAFLO,ISUB,TAGFLO,CLSFLO,NDP,NFLOT,NFLOT_MAX,
      &                         MESH,NPLAN,PARTICULES)
       ENDIF
 !
@@ -1350,13 +1346,13 @@
       IF(NCSIZE.GT.1) THEN
 !
 !       WAITING ALL PROCESSORS (SO THAT NFLOT IS UPDATED FOR ALL
-!                               BEFORE CALLING P_ISUM)
+!                               BEFORE CALLING P_SUM)
 !
         CALL P_SYNC
 !
 !       PARALLEL VERSION
 !
-        NFLOTG=P_ISUM(NFLOT)
+        NFLOTG=P_SUM(NFLOT)
         IF(NFLOTG.GT.0.AND.(LT.EQ.1.OR.(LT/FLOPRD)*FLOPRD.EQ.LT)) THEN
           CALL GET_FREE_ID(ID)
 !
@@ -1437,7 +1433,6 @@
 200       FORMAT(A,F12.4,A,A,I4,A,F12.4)
 300       FORMAT(I6,',',F16.8,',',F16.8,',',I2)
 301       FORMAT(I6,',',F16.8,',',F16.8,',',F16.8,',',I2)
-302       FORMAT(I6,',',F16.8,',',F16.8,',',F16.8,',',F16.8)
         ENDIF
 !
       ENDIF
@@ -1509,10 +1504,7 @@
 !
       IF(NFLOT.GT.0) THEN
         RHO_EAU=1000.D0
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PI  = ACOS (-1.D0)
-!< SEB @ HRW
+        PI = 4.D0 * ATAN( 1.D0 )
 !       HARDCODED WATER MOLECULAR VISCOSITY
         NU=1.D-6
         NU2=NU**2
@@ -1612,7 +1604,7 @@
       INTEGER, INTENT(IN)          :: NFLOT,NPOIN
       DOUBLE PRECISION, INTENT(IN) :: DT,TAMB
       INTEGER         , INTENT(IN) :: IKLE(NELMAX,NDP)
-      DOUBLE PRECISION, INTENT(IN) :: WINDX(NPOIN),WINDY(NPOIN)
+      DOUBLE PRECISION, INTENT(IN) :: WINDX(*),WINDY(*)
       DOUBLE PRECISION, INTENT(IN) :: UCONV(NPOIN),VCONV(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -1667,8 +1659,8 @@
      &                PARTICULES(IFLOT)%MASS)*MW_COMPO(K)
           END DO
           DO K=1,NB_HAP
-             MW = MW + (PARTICULES(IFLOT)%HAP(K)%MASS/
-     &                 PARTICULES(IFLOT)%MASS)*MW_HAP(K)
+            MW = MW + (PARTICULES(IFLOT)%HAP(K)%MASS/
+     &                PARTICULES(IFLOT)%MASS)*MW_HAP(K)
           END DO
 !-----------------------------------------------------------------------
 !-------WIND CALCULATION (DIFFERENCE BETWEEN U SURFACE AND WIND)--------
@@ -1868,7 +1860,7 @@
 !
       DO K= 1,NB_HAP
         CALL CPSTVC(TN%ADR(NTRAC-NB_HAP+K)%P,TB%ADR(K)%P)
-        CALL OS('X=0     ',TB%ADR(K)%P)
+        CALL OS('X=0     ',X=TB%ADR(K)%P)
       END DO
 !
       IF(NFLOT.GT.0) THEN
@@ -2130,16 +2122,16 @@
 !-----------------------------------------------------------------------
 !
       CALL CPSTVC(TIMP%ADR(1)%P,T3)
-      CALL OS('X=0     ',T3)
+      CALL OS('X=0     ',X=T3)
 !
       IF(NFLOT.GT.0) THEN
         DO IFLOT = 1,NFLOT
-           I1=IKLE(PARTICULES(IFLOT)%ELTOIL,1)
-           I2=IKLE(PARTICULES(IFLOT)%ELTOIL,2)
-           I3=IKLE(PARTICULES(IFLOT)%ELTOIL,3)
-           T3%R(I1)=T3%R(I1)+1.D0
-           T3%R(I2)=T3%R(I2)+1.D0
-           T3%R(I3)=T3%R(I3)+1.D0
+          I1=IKLE(PARTICULES(IFLOT)%ELTOIL,1)
+          I2=IKLE(PARTICULES(IFLOT)%ELTOIL,2)
+          I3=IKLE(PARTICULES(IFLOT)%ELTOIL,3)
+          T3%R(I1)=T3%R(I1)+1.D0
+          T3%R(I2)=T3%R(I2)+1.D0
+          T3%R(I3)=T3%R(I3)+1.D0
         ENDDO
       END IF
 !
@@ -2561,9 +2553,8 @@
       DOUBLE PRECISION MASSE_PART,MASSE_INACT,MASSE_INI,MASSE_EVAP
       DOUBLE PRECISION MASSE_DISS,BILAN_OIL
 !
-!> CG @ EDF: ALGORITHMIC DIFFERENTIATION
+!     ALGORITHMIC DIFFERENTIATION
       DOUBLE PRECISION :: DTMP1,DTMP2
-!< CG @ EDF
 !
 !-----------------------------------------------------------------------
 !--------------------------INITIALIZATION-------------------------------
@@ -2609,7 +2600,7 @@
 !--------------------------------------------------------------------------
 !
       IF(NCSIZE.GT.1) THEN
-        TOTAL=P_IMAX(NFLOT)
+        TOTAL=P_MAX(NFLOT)
       ELSE
         TOTAL=NFLOT
       ENDIF
@@ -2626,28 +2617,26 @@
      &                '----------------------------------------'
           WRITE(LU,*) '      BALANCE OF OIL SPILL             ',
      &               '                                        '
-!> CG @ EDF: ALGORITHMIC DIFFERENTIATION
-          DTMP1 = P_DSUM(MASSE_PART)
-          DTMP2 = P_DSUM(MASSE_INI)
+          DTMP1 = P_SUM(MASSE_PART)
+          DTMP2 = P_SUM(MASSE_INI)
           WRITE(LU,*) '    MASS OF SPILL    ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
           WRITE(LU,*) '    INITIAL MASS     ',DTMP2,100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_INACT)
+          DTMP1 = P_SUM(MASSE_INACT)
           WRITE(LU,*) '    STRANDED MASS    ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_DISS)
+          DTMP1 = P_SUM(MASSE_DISS)
           WRITE(LU,*) '    DISSOLVED MASS   ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
-          DTMP1 = P_DSUM(MASSE_EVAP)
+          DTMP1 = P_SUM(MASSE_EVAP)
           WRITE(LU,*) '   EVAPORATED MASS   ',DTMP1,
      &                (DTMP1/DTMP2)*100.D0,'%'
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'
-          DTMP1 = P_DSUM(MASSE_EVAP)
+          DTMP1 = P_SUM(MASSE_EVAP)
           WRITE(LU,*) '      BALANCE SURFACE SPILL         ',DTMP1
           WRITE(LU,*) '---------------------------------------',
      &                '---------------------------------------'
-!< CG @ EDF
         ELSE
 !
 !--------------------------------------------------------------------------

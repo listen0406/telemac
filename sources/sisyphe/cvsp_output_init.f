@@ -1,10 +1,10 @@
-!                      ***************************
-                       SUBROUTINE CVSP_OUTPUT_INIT
-!                      ***************************
+!                     ***************************
+                      SUBROUTINE CVSP_OUTPUT_INIT
+!                     ***************************
 !
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   14/03/2013
+! SISYPHE   V7P2                                   05/12/2017
 !***********************************************************************
 !
 !brief    CVSP_OUTPUT_INIT
@@ -18,11 +18,19 @@
 !+        12/03/2013
 !+        V6P3
 !+   Cleaning, cosmetic
+
 !
 !history Y AUDOUIN (LNHE)
 !+       25/05/2015
 !+       V7P0
 !+       Modification to comply with the hermes module
+!
+!history  R.KOPMANN (BAW)
+!+        05/12/2017
+!+        V7P2
+!+        File opening via cas-file for VSPRES, no VSPHYD by default
+!+        anymore, but could be reactiveted
+!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !|                |<->|
@@ -37,8 +45,9 @@
       IMPLICIT NONE
 
       CHARACTER(LEN=32) VLABEL
-      CHARACTER(LEN=11) :: EXTENS
-      INTEGER I, K, IERR
+!     CHARACTER(LEN=11) :: EXTENS
+      INTEGER I, K
+!     INTEGER IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -46,23 +55,21 @@
       CFG(1) = OPTASS
       CFG(2) = PRODUC           ! PRODUC=1 HARD IN LECDON
 !
+
+
+!-----------------------------------------------------------------------
+! CHECKING DIMENSIONS
+!-----------------------------------------------------------------------
+      IF(NUMVARUR3D2RES.LT.NSICLA+3) THEN
+        WRITE(LU,*)'NUMVARUR3D2RES IS TOO SMALL'
+        WRITE(LU,*)'PLEASE CHANGE NUMVARUR3D2RES TO ',NSICLA+3
+      ENDIF
 !-----------------------------------------------------------------------
 ! CHECKPOINTFILE
 !-----------------------------------------------------------------------
-!
-      CP_FILES(3)%FMT = 'SERAFIN ' !'SERAFIN ' OR 'SERAFIND'
-      CP_FILES(3)%LU = 10004    !INTEGER, INDIVIDUAL
-      CP_FILES(3)%NAME = 'SORTINGPROFILE.RES' !UP TO 144 CHARACTERS
-      CP_FILES(3)%TELNAME = 'VSPRES' !ONLY 6 CHARACTERS
-      CP_FILES(3)%ACTION = 'WRITE    '
       USRMSH_NPLAN = PRO_MAX_MAX
-
-      CP_FILES(4)%FMT = 'SERAFIN ' !'SERAFIN ' OR 'SERAFIND'
-      CP_FILES(4)%LU = 10005    !INTEGER, INDIVIDUAL
-      CP_FILES(4)%NAME = '2DHYDROAS3D.RES' !UP TO 144 CHARACTERS
-      CP_FILES(4)%TELNAME = 'VSPHYD' !ONLY 6 CHARACTERS
-      CP_FILES(4)%ACTION = 'WRITE    '
-      USRMSH_2DHYD_NPLAN = 2
+!      USRMSH_2DHYD_NPLAN = 2
+!
 !
 !-----------------------------------------------------------------------
 ! ALLOCATES A 3D MESH FOR USEROUTPU: HERE VSPRES
@@ -71,7 +78,7 @@
       CALL ALMESH(USRMSH,'USRMSH',41,SPHERI,CFG,
      &     SIS_FILES(SISGEO)%FMT, SIS_FILES(SISGEO)%LU,
      &     EQUA,0,NPLAN=USRMSH_NPLAN)
-
+!
       DO I =1,USRMSH%NPTFR
         USRMSH%NBOR%I(I) = I
       END DO
@@ -80,13 +87,13 @@
 ! ALLOCATES A 3D MESH FOR USEROUTPU: HERE VSPHYD
 !-----------------------------------------------------------------------
 !
-      CALL ALMESH(USRMSH_2DHYD,'USRHYD',41,SPHERI,CFG,
-     &     SIS_FILES(SISGEO)%FMT, SIS_FILES(SISGEO)%LU,
-     &     EQUA,0,NPLAN=USRMSH_2DHYD_NPLAN)
-
-      DO I =1,USRMSH_2DHYD%NPTFR
-        USRMSH_2DHYD%NBOR%I(I) = I
-      END DO
+!      CALL ALMESH(USRMSH_2DHYD,'USRHYD',41,SPHERI,CFG,
+!     &     SIS_FILES(SISGEO)%FMT, SIS_FILES(SISGEO)%LU,
+!     &     EQUA,0,NPLAN=USRMSH_2DHYD_NPLAN)
+!
+!      DO I =1,USRMSH_2DHYD%NPTFR
+!        USRMSH_2DHYD%NBOR%I(I) = I
+!      END DO
 !
 !-----------------------------------------------------------------------
 ! SET HERE THE NAMES OF THE PRINTOUT VARIABLES FOR THE USER FILE VSPRES
@@ -102,7 +109,7 @@
         UR3D_FILES_LABELS(I) = VLABEL
       ENDDO
 ! EXAMPLE FOR MANUALLY OVERWRITTING LEN=32
-      UR3D_FILES_LABELS(1)= 'Z [M]                           ' !'PROFILE_ELEVATION               '
+      UR3D_FILES_LABELS(1)= 'Z [M] ' !'PROFILE_ELEVATION               '
       UR3D_FILES_LABELS(2)= 'PROFILE_D50 [M]                 '
       UR3D_FILES_LABELS(3)= 'PROFILE_ERROR [-]               '
 !
@@ -110,87 +117,95 @@
 ! SET HERE THE NAMES OF THE PRINTOUT VARIABLES FOR THE USER FILE VSPHYD
 !-----------------------------------------------------------------------
 !
-      DO I = 1,NUMVAR2DHYD
-        UR2DHYD_FILES_OUTVAR(I) = .TRUE.
-      ENDDO
-
-      UR2DHYD_FILES_LABELS(1)= 'Z [M]                           ' !'Z [M] AND ZF [M]                '
-      UR2DHYD_FILES_LABELS(2)= 'U [M/S]                         '
-      UR2DHYD_FILES_LABELS(3)= 'V [M/S]                         '
-      UR2DHYD_FILES_LABELS(4)= 'W [M/S]                         '
-      UR2DHYD_FILES_LABELS(5)= 'SCALAR VELOCITY [M/S]           '
-      UR2DHYD_FILES_LABELS(6)= 'TAU [N/M**2]                    '
+!      DO I = 1,NUMVAR2DHYD
+!        UR2DHYD_FILES_OUTVAR(I) = .TRUE.
+!      ENDDO
+!      !'Z [M] AND ZF [M]                '
+!      UR2DHYD_FILES_LABELS(1)= 'Z [M]                           '
+!      UR2DHYD_FILES_LABELS(2)= 'U [M/S]                         '
+!      UR2DHYD_FILES_LABELS(3)= 'V [M/S]                         '
+!      UR2DHYD_FILES_LABELS(4)= 'W [M/S]                         '
+!      UR2DHYD_FILES_LABELS(5)= 'SCALAR VELOCITY [M/S]           '
+!      UR2DHYD_FILES_LABELS(6)= 'TAU [N/M**2]                    '
 !
 !-----------------------------------------------------------------------
 ! ALLOCATES THE BLOCK CONNECTING A VARIABLE NAME TO ITS ARRAY
 !-----------------------------------------------------------------------
 !
       CALL ALLBLO(URBLOC3D, 'URBL3D')
-      CALL ALLBLO(URBLOC2DHYD, 'URB2DH')
+!      CALL ALLBLO(URBLOC2DHYD, 'URB2DH')
 !
 !-----------------------------------------------------------------------
 ! OPENS THE FILES FOR WRITING
 !-----------------------------------------------------------------------
 !
-      DO I = 3, 4
-        IF(NCSIZE.LE.1) THEN
+!      I=3
+!        IF(NCSIZE.LE.1) THEN
 ! SCALAR
-          CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
-     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
-        ELSE
+!          CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
+!     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
+!        ELSE
 ! PARALLEL, FILE TYPE: SCAL
-          IF(CP_FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
-            CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
-     &                     CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
+!          IF(CP_FILES(I)%TYPE(1:4).EQ.'SCAL') THEN
+!            CALL OPEN_MESH(CP_FILES(I)%FMT,CP_FILES(I)%TELNAME,
+!     &                     CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
 ! PARALLEL, OTHER FILE TYPE
-          ELSE
-          CALL OPEN_MESH(CP_FILES(I)%FMT,TRIM(CP_FILES(I)%TELNAME)
-     &                   //EXTENS(NCSIZE-1,IPID),
-     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
-          ENDIF
-        ENDIF
-        CALL CHECK_CALL(IERR,'CVSP_OUTPU_INIT:OPEN_MESH')
+!       ELSE
+!          CALL OPEN_MESH(CP_FILES(I)%FMT,TRIM(CP_FILES(I)%TELNAME)
+!     &                   //EXTENS(NCSIZE-1,IPID),
+!     &                   CP_FILES(I)%LU,CP_FILES(I)%ACTION,IERR)
+!          ENDIF
+!        ENDIF
+!        CALL CHECK_CALL(IERR,'CVSP_OUTPU_INIT:OPEN_MESH')
 
-      ENDDO                     !CP_FILES
+!        IF(IERR.NE.0) THEN
+!           WRITE(LU,*) 'ERROR WHILE OPENING: ', CP_FILES(I)%TELNAME
+!           WRITE(LU,*) 'IN ',CP_FILES(I)%FMT,' FORMAT '
+!           WRITE(LU,*) 'IN ',CP_FILES(I)%ACTION,' MODE'
+!           WRITE(LU,*) 'ERROR ',IERR
+!           CALL PLANTE(1)
+!           STOP
+!        ENDIF
+!
 !
 !-----------------------------------------------------------------------
 ! WRITES THE HEADER OF THE RESFILES
 !-----------------------------------------------------------------------
 !
-      CALL WRITE_HEADER(CP_FILES(3)%FMT,
-     &     CP_FILES(3)%LU,
+      CALL WRITE_HEADER(SIS_FILES(VSPRES)%FMT,
+     &     SIS_FILES(VSPRES)%LU,
      &     'USEROUTPUT3D                   '//
      &     '                                         ',
      &     NUMVARUR3D2RES,
      &     UR3D_FILES_LABELS,
      &     UR3D_FILES_OUTVAR)
-
-      CALL WRITE_HEADER(CP_FILES(4)%FMT,
-     &     CP_FILES(4)%LU,
-     &     '2D HYDRAULIC PARAMETERS IN 3D  '//
-     &     '                                         ',
-     &     NUMVAR2DHYD,
-     &     UR2DHYD_FILES_LABELS,
-     &     UR2DHYD_FILES_OUTVAR)
-
+!      CALL WRITE_HEADER(CP_FILES(3)%FMT,
+!     &     CP_FILES(3)%LU,
+!     &     '2D HYDRAULIC PARAMETERS IN 3D  '//
+!     &     '                                         ',
+!     &     NUMVAR2DHYD,
+!     &     UR2DHYD_FILES_LABELS,
+!     &     UR2DHYD_FILES_OUTVAR)
 !
 !-----------------------------------------------------------------------
 ! WRITES THE MESH INFORMATION IN THE OUTPUT FILE :
 !-----------------------------------------------------------------------
 !
-      CALL WRITE_MESH(CP_FILES(3)%FMT, ! RESULTS FILE FORMAT
-     &     CP_FILES(3)%LU,   ! LU FOR RESULTS FILE
+      CALL WRITE_MESH(SIS_FILES(VSPRES)%FMT, ! RESULTS FILE FORMAT
+     &     SIS_FILES(VSPRES)%LU,   ! LU FOR RESULTS FILE
      &     USRMSH,
      &     USRMSH_NPLAN,     ! NUMBER OF PLANES /NA/
      &     MARDAT,           ! START DATE
-     &     MARTIM)           ! START TIME
+     &     MARTIM,T1,T2,           ! START TIME
+     &     NCSIZE.GT.1, NPTIR)
 
-      CALL WRITE_MESH(CP_FILES(4)%FMT, ! RESULTS FILE FORMAT
-     &     CP_FILES(4)%LU,   ! LU FOR RESULTS FILE
-     &     USRMSH_2DHYD,
-     &     USRMSH_2DHYD_NPLAN, ! NUMBER OF PLANES /NA/
-     &     MARDAT,           ! START DATE
-     &     MARTIM)           ! START TIME
+!      CALL WRITE_MESH(CP_FILES(3)%FMT, ! RESULTS FILE FORMAT
+!     &     CP_FILES(3)%LU,   ! LU FOR RESULTS FILE
+!     &     USRMSH_2DHYD,
+!     &     USRMSH_2DHYD_NPLAN, ! NUMBER OF PLANES /NA/
+!     &     MARDAT,           ! START DATE
+!     &     MARTIM,T1,T2,           ! START TIME
+!     &     NCSIZE.GT.1, NPTIR)
 !
 !-----------------------------------------------------------------------
 ! INITS OUTPUT VECTORS
@@ -206,9 +221,9 @@
       CALL BIEF_ALLVEC(1,VSP_ERROR, 'VSP_ER',41,1,1,USRMSH)
 
 ! VSPHYD
-      DO K = 1, NUMVAR2DHYD
-        CALL BIEF_ALLVEC(1,UR2DHYD(K),'VSPHYD',41,1,1,USRMSH_2DHYD)
-      ENDDO
+!      DO K = 1, NUMVAR2DHYD
+!        CALL BIEF_ALLVEC(1,UR2DHYD(K),'VSPHYD',41,1,1,USRMSH_2DHYD)
+!      ENDDO
 !
 !-----------------------------------------------------------------------
 !

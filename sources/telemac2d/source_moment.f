@@ -1,67 +1,48 @@
-!                    ************************
-                     SUBROUTINE SOURCE_MOMENT
-!                    ************************
+!                   ************************
+                    SUBROUTINE SOURCE_MOMENT
+!                   ************************
 !
-     &(NS,G,DT,UA,H,QU,QV,YAFRICTION,CF,YACORIOL,CORIOLIS,
-     & SPHERIC,COSLAT,SINLAT,LT,FU,FV,YASMO)
+     &(UA,YASMO)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D
 !***********************************************************************
 !
-!brief    COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
-!         VOLUMES). ARE CONSIDERED:
-!           - FRICTION TERM.
-!           - CORIOLIS FORCE
-!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
+!>@brief    COMPUTES SOURCE TERMS FOR MOMENTUM EQUATION (CASE OF FINITE
+!!          VOLUMES). ARE CONSIDERED:
+!!           - FRICTION TERM.
+!!           - CORIOLIS FORCE
+!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
 !
-!history  R. ATA (EDF CHATOU LAB)
-!+
-!+        CREATION
-!+
+!>@history  R. ATA (EDF CHATOU LAB)
+!!
+!!        CREATION
+!!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |-->| THE FRICTION COEFFICIENT
-!| CORIOLIS       |-->| CORIOLIS COEFFICIENT
-!| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
-!| DT             |-->| TIME STEP
-!|  FU,FV         |-->|  SOURCE TERMS FOR MOMENTUM (ON X AND Y)
-!| G              |-->| GRAVITY
-!| H              |-->| WATER DEPTH AT TN
-!| LT             |-->| NUMBER OF TIME STEP
-!| NS             |-->| TOTAL NUMBER OF NODES
-!| QU             |-->| HU AT TIME TN
-!| QV             |-->| HV AT TIME TN
-!| SINLAT         |-->| SINUS OF LATITUDE (SPHERICAL COORDINATES)
-!| SPHERIC        |-->| IF TRUE : SPHERICAL COORDINATES
-!| UA             |<->| (H,HU,HV) AT TN+1
-!| YACORIOL       |-->| LOGIC: IF YES CONSIDER CORIOLIS FORCE
-!| YAFRICTION     |-->| LOGIC: IF YES CONIDER FRICTION
-!| YASMO          |-->| LOGIC: IF YES CONIDER REMAINING FORCES
+!>@param  [in,out]  UA        (H,HU,HV) AT TN+1
+!>@param  [in]      YASMO     LOGIC: IF YES CONIDER REMAINING FORCES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
+      USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
+     &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
+     &                            MESH,FU,FV,NONNEWTMODEL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NS,LT
-      LOGICAL, INTENT(IN)             :: SPHERIC,YACORIOL,YAFRICTION
       LOGICAL, INTENT(IN)             :: YASMO
-      DOUBLE PRECISION, INTENT(IN)    :: G,DT,CORIOLIS
-      DOUBLE PRECISION, INTENT(IN)    :: CF(NS)
-      DOUBLE PRECISION, INTENT(IN)    :: H(NS),QU(NS),QV(NS)
-      DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NS)
-      TYPE(BIEF_OBJ)  , INTENT(IN)    :: COSLAT,SINLAT,FU,FV
+      DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NPOIN)
 
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,STRIC2,SM1,SM2,GDT,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,FOURSUR3,PI,WROT
+      DOUBLE PRECISION AKAP,SM1,SM2,DETER
+      DOUBLE PRECISION A,A2SUR4,ASUR2,PI,WROT
 !
 !-----------------------------------------------------------------------
 !
@@ -70,21 +51,15 @@
       A    = 0.D0
       AKAP = 1.D0
 !
-      IF(YACORIOL)THEN
-        A  = CORIOLIS*DT
+      IF(CORIOL)THEN
+        A  = FCOR*DT
         PI = 4.D0 * ATAN(1.D0)
-        IF(SPHERIC)THEN
+        IF(SPHERI)THEN
           WROT = 2.D0*PI/86164.D0
           A    = 2.D0*WROT*DT
           IF(LT.EQ.1) THEN
-            IF(LNG.EQ.1) WRITE(LU,11)
-            IF(LNG.EQ.2) WRITE(LU,12)
+            WRITE(LU,12)
           ENDIF
-11        FORMAT(1X,'SOURCE_MOMENT : EN COORDONNEES SHERIQUES, LE',/,
-     &           1X,'    COEFFICIENT DE CORIOLIS EST',/,
-     &           1X,'    CALCULE EN FONCTION DE LA LATITUDE.',/,
-     &           1X,'    LE MOT-CLE ''COEFFICIENT DE CORIOLIS''',/,
-     &           1X,'    N''EST DONC PAS PRIS EN COMPTE.')
 12        FORMAT(1X,'SOURCE_MOMENT : IN SPHERICAL COORDINATES, THE ',/,
      &           1X,'    CORIOLIS  PARAMETER DEPENDS ON THE LATITUDE',/,
      &           1X,'    THE KEY WORD ''CORIOLIS COEFFICIENT''',/,
@@ -92,39 +67,49 @@
 
         ENDIF
       ENDIF
+!
       A2SUR4    = 0.25D0*(A**2)
       ASUR2     = 0.5D0 *A
-      GDT       = G*DT
-      FOURSUR3  = 4.D0/3.D0
-      DO IS =1,NS
+      DO IS =1,NPOIN
 !       INITIALIZE SM1 AND SM2
         SM1 = UA(2,IS)
         SM2 = UA(3,IS)
 !
-!       1-  FRICTION
+!       1-  FRICTION - AKAP WILL CONTAIN THE FRICTION SOURCE TERM
 !
-        IF(YAFRICTION)THEN
-          STRIC2 = CF(IS)**2
-!         IF(H(IS).LE.1.D-12.OR.UA(1,IS).LE.1.D-12)  THEN
-          IF((H(IS)   .LE.1.D-12).OR.
-     &       (UA(1,IS).LE.1.D-12).OR.
-     &       (CF(IS)  .LE.1.D-12)    ) THEN
-            AKAP=1.D0
+        IF((HN%R(IS).LE.1.D-12).OR.
+     &     (UA(1,IS).LE.1.D-12).OR.
+     &     (CF%R(IS).LE.1.D-12)) THEN
+          AKAP = 1.D0
+        ELSE
+          IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
+          AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
+     &           (2.D0*HN%R(IS)*UA(1,IS))
+          ELSEIF(KFROT.EQ.0) THEN
+            AKAP = 1.D0
+            CF%R(IS) = 0.D0
           ELSE
-            AKAP=1.D0+ GDT*SQRT(QU(IS)**2+QV(IS)**2)/
-     &               (STRIC2*H(IS)*UA(1,IS)**(FOURSUR3))
+            WRITE(LU,25)
+25          FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
+            CALL PLANTE(1)
+            STOP
           ENDIF
+        ENDIF
+!
+!       1-B NON NEWTONIAN
+        IF(NONNEWTMODEL.NE.0) THEN
+          CALL NONNEWT_FV(IS,UA,AKAP)
         ENDIF
 !
 !       2- CORIOLIS
 !
-        IF(YACORIOL)THEN
-          IF(SPHERIC)THEN
-            SM1 = UA(2,IS) + A*SINLAT%R(IS)*QV(IS)
-            SM2 = UA(3,IS) - A*SINLAT%R(IS)*QU(IS)
+        IF(CORIOL)THEN
+          IF(SPHERI)THEN
+            SM1 = UA(2,IS) + A*MESH%SINLAT%R(IS)*QV%R(IS)
+            SM2 = UA(3,IS) - A*MESH%SINLAT%R(IS)*QU%R(IS)
           ELSE
-            SM1 = UA(2,IS) + A*QV(IS)
-            SM2 = UA(3,IS) - A*QU(IS)
+            SM1 = UA(2,IS) + A*QV%R(IS)
+            SM2 = UA(3,IS) - A*QU%R(IS)
           ENDIF
         ENDIF
 !
@@ -133,8 +118,8 @@
 !       warning: not consistant with semi implicit in time
 !                to adapt if not satisfactory
         IF(YASMO)THEN
-          SM1 = SM1 + 0.5D0*DT*(H(IS)+UA(1,IS))*FU%R(IS)
-          SM2 = SM2 + 0.5D0*DT*(H(IS)+UA(1,IS))*FV%R(IS)
+          SM1 = SM1 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FU%R(IS)
+          SM2 = SM2 + 0.5D0*DT*(HN%R(IS)+UA(1,IS))*FV%R(IS)
         ENDIF
 !
 !       DETERMINANT OF THE CRAMER SYSTEM

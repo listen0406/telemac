@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CHGDIS
-!                    *****************
+!                   *****************
+                    SUBROUTINE CHGDIS
+!                   *****************
 !
      &(X,OLDELT,NEWELT,MESH)
 !
@@ -64,9 +64,7 @@
       NEWDIM1 = BIEF_NBPTS(NEWELT,MESH)
 !
       IF(NEWDIM1.GT.X%MAXDIM1) THEN
-        IF(LNG.EQ.1) WRITE(LU,200) X%NAME
-        IF(LNG.EQ.2) WRITE(LU,201) X%NAME
-200     FORMAT(1X,'CHGDIS (BIEF) : EXTENSION IMPOSSIBLE POUR ',A6)
+        WRITE(LU,201) X%NAME
 201     FORMAT(1X,'CHGDIS (BIEF) : EXTENSION IMPOSSIBLE FOR ',A6)
         CALL PLANTE(1)
         STOP
@@ -90,9 +88,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) OLDELT,NEWELT
-        IF(LNG.EQ.2) WRITE(LU,11) OLDELT,NEWELT
-10      FORMAT(1X,'CHGDIS : CAS NON PREVU :'    ,I6,' ',I6)
+        WRITE(LU,11) OLDELT,NEWELT
 11      FORMAT(1X,'CHGDIS: CASE NOT IMPLEMENTED:',I6,' ',I6)
         WRITE(LU,*) 'STRUCTURE X = ',X%NAME
         CALL PLANTE(1)

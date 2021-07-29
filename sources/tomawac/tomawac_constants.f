@@ -1,6 +1,6 @@
-!                    ****************************
-                     SUBROUTINE TOMAWAC_CONSTANTS
-!                    ****************************
+!                   ****************************
+                    SUBROUTINE TOMAWAC_CONSTANTS
+!                   ****************************
 !
 !
 !***********************************************************************
@@ -23,19 +23,11 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTRINSIC ACOS
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     VARIOUS CONSTANTS LINKED TO PI
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PI  = ACOS (-1.D0)
-!< SEB @ HRW
       DEUPI  = 2.D0*PI
       PISUR2 = PI/2.D0
       USDPI  = 1.D0/DEUPI

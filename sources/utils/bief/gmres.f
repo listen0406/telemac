@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE GMRES
-!                    ****************
+!                   ****************
+                    SUBROUTINE GMRES
+!                   ****************
 !
      & (X,A,B,MESH,R0,V,AV,CFG,INFOGR,AUX)
 !
@@ -215,7 +215,7 @@
         CALL PUOG(X,AUX,X, 'D',MESH,.FALSE.)
       ENDIF
 !
-      CALL OS( 'X=X-Y   ' , R0 , B , B , BID )
+      CALL OS('X=X-Y   ', X=R0, Y=B)
 !
 ! CHECKS THAT THE ACCURACY IS NOT ALREADY REACHED
 !
@@ -240,7 +240,7 @@
 ! COMPUTES THE VECTOR V1 = - R0 / NORM(R0)
 ! (- SIGN BECAUSE R = AX - B INSTEAD OF B - AX)
 !
-      CALL OS('X=CY    ', V%ADR(1)%P , R0 , R0 , -1.D0/NR0 )
+      CALL OS('X=CY    ', X=V%ADR(1)%P, Y=R0, C=-1.D0/NR0)
 !
 !-----------------------------------------------------------------------
 !         COMPUTES THE ORTHONORMAL BASE AND MATRIX H
@@ -273,23 +273,15 @@
 !
         IF(H(J+1,J).LT.1.D-20) THEN
           IF(INFOGR) THEN
-            IF(LNG.EQ.1) THEN
-              WRITE(LU,*) 'GMRES : NORME DU VECTEUR DE RANG ',J+1
-              WRITE(LU,*) 'DANS LA BASE EGALE A ',H(J+1,J)
-              WRITE(LU,*) 'DIMENSION DE L''ESPACE DE KRYLOV'
-              WRITE(LU,*) 'REDUITE A ',J
-            ENDIF
-            IF(LNG.EQ.2) THEN
-              WRITE(LU,*) 'GMRES: NORM OF VECTOR ',J+1
-              WRITE(LU,*) 'IN THE BASIS EQUALS ',H(J+1,J)
-              WRITE(LU,*) 'SIZE OF KRYLOV SPACE REDUCED TO ',J
-            ENDIF
+            WRITE(LU,*) 'GMRES: NORM OF VECTOR ',J+1
+            WRITE(LU,*) 'IN THE BASIS EQUALS ',H(J+1,J)
+            WRITE(LU,*) 'SIZE OF KRYLOV SPACE REDUCED TO ',J
           ENDIF
 !         REDUCTION OF KRYLOV SPACE
           K=J
           GO TO 2000
         ENDIF
-        CALL OS('X=CX    ',V%ADR(J+1)%P, B, B, 1.D0/H(J+1,J))
+        CALL OS('X=CX    ', X=V%ADR(J+1)%P, C=1.D0/H(J+1,J))
 !
       ENDDO ! J
 !
@@ -339,8 +331,7 @@
         R = SQRT( H(I,I)**2 + H(I+1,I)**2 )
         IF(ABS(R).LT.1.D-6) THEN
           IF(INFOGR) THEN
-            IF (LNG.EQ.1) WRITE(LU,91) R
-            IF (LNG.EQ.2) WRITE(LU,92) R
+            WRITE(LU,92) R
           ENDIF
           GO TO 3000
         ENDIF
@@ -377,11 +368,11 @@
 !
 !  COMPUTES THE NEW SOLUTION X
 !
-        CALL OS('X=X+CY  ', X , V%ADR(L)%P , X , E(L) )
+        CALL OS('X=X+CY  ', X=X , Y=V%ADR(L)%P , C=E(L))
 !
 !  COMPUTES THE RESIDUAL : RM+1 = RM + A * VK * ZK
 !
-        CALL OS('X=X+CY  ', R0 , AV%ADR(L)%P , R0 , E(L) )
+        CALL OS('X=X+CY  ', X=R0, Y=AV%ADR(L)%P, C= E(L))
 !
       ENDDO
 !
@@ -408,20 +399,16 @@
         IF(M.LT.CFG%NITMAX) THEN
           IF(INFOGR) THEN
           IF(RELAT) THEN
-            IF (LNG.EQ.1) WRITE(LU,101) M,PREC
-            IF (LNG.EQ.2) WRITE(LU,102) M,PREC
+            WRITE(LU,102) M,PREC
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,201) M,PREC
-            IF (LNG.EQ.2) WRITE(LU,202) M,PREC
+            WRITE(LU,202) M,PREC
           ENDIF
           ENDIF
         ELSE
           IF(RELAT) THEN
-            IF (LNG.EQ.1) WRITE(LU,103) M,PREC
-            IF (LNG.EQ.2) WRITE(LU,104) M,PREC
+            WRITE(LU,104) M,PREC
           ELSE
-            IF (LNG.EQ.1) WRITE(LU,203) M,PREC
-            IF (LNG.EQ.2) WRITE(LU,204) M,PREC
+            WRITE(LU,204) M,PREC
           ENDIF
         ENDIF
 !     ENDIF
@@ -430,26 +417,15 @@
 !
 !-----------------------------------------------------------------------
 !
- 91   FORMAT(1X,'GMRES (BIEF) : ECHEC DE L''ALGORITHME  R= ',G16.7,/,
-     &       1X,'               SI LA MATRICE EST DIAGONALE, PRENDRE',/,
-     &       1X,'               COMME SOLVEUR LE GRADIENT CONJUGUE.')
  92   FORMAT(1X,'GMRES (BIEF) : ALGORITHM FAILED  R=',G16.7,/,
      &       1X,'               IF THE MATRIX IS DIAGONAL, CHOOSE',/,
      &       1X,'               THE CONJUGATE GRADIENT SOLVER.')
-101   FORMAT(1X,'GMRES (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION RELATIVE:',G16.7)
 102   FORMAT(1X,'GMRES (BIEF) : ',
      &                     1I8,' ITERATIONS, RELATIVE PRECISION:',G16.7)
-201   FORMAT(1X,'GMRES (BIEF) : ',
-     &                     1I8,' ITERATIONS, PRECISION ABSOLUE :',G16.7)
 202   FORMAT(1X,'GMRES (BIEF) : ',
      &                     1I8,' ITERATIONS, ABSOLUTE PRECISION:',G16.7)
-103   FORMAT(1X,'GMRES (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION RELATIVE:',G16.7)
 104   FORMAT(1X,'GMRES (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' RELATIVE PRECISION:',G16.7)
-203   FORMAT(1X,'GMRES (BIEF) : MAX D'' ITERATIONS ATTEINT:',
-     &                     1I8,' PRECISION ABSOLUE :',G16.7)
 204   FORMAT(1X,'GMRES (BIEF) : EXCEEDING MAXIMUM ITERATIONS:',
      &                     1I8,' ABSOLUTE PRECISION:',G16.7)
 !

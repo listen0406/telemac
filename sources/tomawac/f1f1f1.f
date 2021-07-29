@@ -53,13 +53,8 @@
 !
       IF(IQ_OM1.EQ.1) THEN
         IF(NF1.NE.14) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ARRET DANS F1F1F1 : VALEUR INCORRECTE DE NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'    ET NF1 = ',NF1
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
-          ENDIF
+          WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
+          WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -80,12 +75,8 @@
         F1SF(15)=3.30D0
       ELSEIF(IQ_OM1.EQ.2) THEN
         IF (NF1.NE.26) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ARRET DANS F1F1F1 : VALEUR INCORRECTE DE NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'    ET NF1 = ',NF1
-            WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
-          ENDIF
+          WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
+          WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -118,13 +109,8 @@
         F1SF(27)=3.20D0
       ELSEIF(IQ_OM1.EQ.3) THEN
         IF(NF1.NE.11) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ARRET DANS F1F1F1 : VALEUR INCORRECTE DE NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'    ET NF1 = ',NF1
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
-          ENDIF
+          WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
+          WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -142,13 +128,8 @@
         F1SF(12)=3.40D0
       ELSEIF(IQ_OM1.EQ.4) THEN
         IF(NF1.NE.40) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ARRET DANS F1F1F1 : VALEUR INCORRECTE DE NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'    ET NF1 = ',NF1
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
-          ENDIF
+          WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
+          WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -177,13 +158,8 @@
         ENDDO
       ELSEIF(IQ_OM1.EQ.7) THEN
         IF(NF1.NE.20) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ARRET DANS F1F1F1 : VALEUR INCORRECTE DE NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'    ET NF1 = ',NF1
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
-            WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
-          ENDIF
+          WRITE(LU,*) 'PROGRAM STOP IN F1F1F1 : WRONG VALUE FOR NF1'
+          WRITE(LU,*) 'IQ_OM1 = ',IQ_OM1,'   AND NF1 = ',NF1
           CALL PLANTE(1)
           STOP
         ENDIF

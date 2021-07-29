@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MASK3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASK3D
+!                   *****************
 !
      &(IFABOR3D,MASKEL,MASKPT,MASKBR,
      & X,Y,ZF,ZFE,H,HMIN,AT,LT,ITRA01,NELBO3,
@@ -89,7 +89,7 @@
 !  FILLS IN MASKPT (MASKTO)
 !=======================================================================
 !
-      CALL OV('X=C     ',MASKEL,MASKEL,MASKEL,1.D0,NELEM2)
+      CALL OV('X=C     ', X=MASKEL, C=1.D0, DIM1=NELEM2)
 !
       CALL MASKBD(MASKEL,ZFE,ZF,H,HMIN,MESH2D%IKLE%I,MESH2D%IFABOR%I,
      &            ITRA01,NELEM2,NPOIN2)
@@ -98,7 +98,7 @@
 !
       CALL MASKTO(MASKEL,MASKPT,IFABOR3D,MESH2D%IKLE%I,
      &            MESH2D%IFABOR%I,MESH2D%ELTSEG%I,MESH2D%NSEG,
-     &            NELEM2,NPOIN2,IELM3,MESH2D)
+     &            NELEM2,IELM3,MESH2D)
 !
 !=======================================================================
 !     COPIES MASKEL ON HIGHER LEVELS
@@ -118,15 +118,15 @@
 !
       DO IPLAN=2,NPLAN
         IADR=(IPLAN-1)*NPOIN2
-        CALL OV('X=Y     ',MASKPT%R(IADR+1:IADR+NPOIN2),
-     &                     MASKPT%R,MASKPT%R,0.D0,NPOIN2)
+        CALL OV('X=Y     ', X=MASKPT%R(IADR+1:IADR+NPOIN2),
+     &                     Y=MASKPT%R, DIM1=NPOIN2)
       ENDDO
 !
 !=======================================================================
 !     INITIALISES MASKBR
 !=======================================================================
 !
-      CALL OV ( 'X=C     ',MASKBR,MASKBR,MASKBR,1.D0,NELEB2D*NETAGE)
+      CALL OV ('X=C     ', X=MASKBR, C=1.D0, DIM1=NELEB2D*NETAGE)
 !
 !     AND SETS IT WITH THE NEIGHBOURING MASKEL
 !

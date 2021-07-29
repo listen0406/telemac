@@ -1,6 +1,6 @@
-!                          ***********************
-                           PROGRAM HOMERE_POSTEL3D
-!                          ***********************
+!                         ***********************
+                          PROGRAM HOMERE_POSTEL3D
+!                         ***********************
 !
 !***********************************************************************
 !  POSTEL3D VERSION 6.3
@@ -30,14 +30,14 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER TDEB(8),NCAR,IFLOT
+      INTEGER TDEB(8),NCAR
 !
       CHARACTER(LEN=MAXLENTMPDIR) PATH
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD),FILE_DESC(4,MAXKEYWORD)
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='POSTEL3D                '
 !
-      CALL BIEF_INIT(CODE,PATH,NCAR,.TRUE.)
+      CALL BIEF_INIT(PATH,NCAR,.TRUE.)
 !
 !     INITIAL TIME FOR COMPUTATION DURATION
 !
@@ -51,13 +51,11 @@
 !
       CALL POINT_POSTEL3D
       CALL POSTEL3D
-      CALL BIEF_CLOSE_FILES(CODE,POS_FILES,100,.TRUE.)
+      CALL BIEF_CLOSE_FILES(POS_FILES,100,.TRUE.)
 !
 !
-      IF (LNG.EQ.1) WRITE(LU,11)
-      IF (LNG.EQ.2) WRITE(LU,12)
+      WRITE(LU,12)
 !
-11    FORMAT(////,' FIN NORMALE DU PROGRAMME',/////)
 12    FORMAT(////,' CORRECT END OF RUN',/////)
 !
 !-----------------------------------------------------------------------

@@ -1,11 +1,11 @@
-!                    *********************
-                     SUBROUTINE EROSION_FX
-!                    *********************
+!                   *********************
+                    SUBROUTINE EROSION_FX
+!                   *********************
 !
      &(SEDERO,TAUB,SF,TAUR,ERO,ZZERO,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    COMPUTES EROSION FLUX
@@ -48,25 +48,24 @@
       DOUBLE PRECISION  CC
 !
       IF (ABS(TAUR).LT.ZZERO)THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'EROSION_FX:CISAILL. CRITIQUE DE SEDIMENTATION'
-          WRITE(LU,*) '           TAUR TROP PETIT - VERIFIER VALEUR !!!'
-          WRITE(LU,*) '           TAUR = ',TAUR
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'EROSION_FX: CRITICAL STRESS OF SEDIMENTATION  '
-          WRITE(LU,*) '          TAUR VERY SMALL OR NIL - VERIFY !!!'
-          WRITE(LU,*) '          TAUR = ',TAUR
-        ENDIF
+        WRITE(LU,*) 'EROSION_FX: CRITICAL STRESS OF SEDIMENTATION  '
+        WRITE(LU,*) '          TAUR VERY SMALL OR NIL - VERIFY !!!'
+        WRITE(LU,*) '          TAUR = ',TAUR
         CALL PLANTE(1)
         STOP
       ENDIF
-!     THIS WAY WORKS WELL FOR 2D AND FOR 3D AS WELL SINCE BED LAYER IS 
-!     FOR I=1 TO NPOIN 
+!     THIS WAY WORKS WELL FOR 2D AND FOR 3D AS WELL SINCE BED LAYER IS
+!     FOR I=1 TO NPOIN
       DO I=1,NPOIN
         IF(TAUB%R(I).GT.TAUR)THEN
           CC=ERO*(TAUB%R(I)/TAUR -1.D0)
-          SEDERO%R(I)=CC*ANTI_DIRAC(SF%R(I),ZZERO)
+!     TONY C (AKA HYDROENVIRONMENTAL) SUGGESTION
+!     IN WETTING AND DRYING MUD FLATS, THE USE OF ANTI DIRAC
+!     SEEMS TO GROW ERROR WITH NEGATIVE SEDIMENT FRACTION TOLERATED AND
+!     RETURNING AS A SOURCE TO THE SUSPENDED SOILIDS 
+!     BETTER TO HAVE NO EROSION OF A NEGATIVE SEDIMENT MASS WITH MAX
+!          SEDERO%R(I)=CC*ANTI_DIRAC(SF%R(I),ZZERO)
+          SEDERO%R(I)=CC*MAX(SF%R(I),ZZERO)
         ELSE
           SEDERO%R(I)=0.D0
         ENDIF

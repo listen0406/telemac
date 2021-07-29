@@ -1,11 +1,11 @@
-!                    *******************
-                     SUBROUTINE CALTETAP
-!                    *******************
-     &(TETA,XNEBOR,YNEBOR,XSGBOR,YSGBOR,ADIR,NPTFR)
+!                   *******************
+                    SUBROUTINE CALTETAP
+!                   *******************
+     &(TETA,XSGBOR,YSGBOR,ADIR,NPTFR)
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P0                                             18/03/2014
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES ANGLE TETAP ON THE BOUNDARY FROM THE WAVE INCIDENCE
@@ -17,11 +17,14 @@
 !+        V7P0
 !+        NEW SUBROUTINE CREATED / IMPLEMENTED
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   RADDEG now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| TETA           |-->| ANGLE BETWEEN WAVE DIRECTION AND BOUNDARY NORMAL
 !                       (TETAP)
-!| XNEBOR         |-->| X COMPONENT OF THE NORMAL TO THE BOUNDARY NODE
-!| YNEBOR         |-->| Y COMPONENT OF THE NORMAL TO THE BOUNDARY NODE
 !| XSGBOR         |-->| X COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
 !| YSGBOR         |-->| Y COMPONENT OF THE NORMAL TO THE BOUNDARY SEGMENT
 !| ADIR           |-->| INCIDENCE ANGLE OF WAVES
@@ -31,24 +34,23 @@
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_ARTEMIS, ONLY : RADDEG
       IMPLICIT NONE
 !
-      INTEGER I,IG,NPTFR
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION PI
-      DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,NORM,PSCALB,XNB,YNB
-      DOUBLE PRECISION, INTENT(IN)  :: XNEBOR(NPTFR,2),YNEBOR(NPTFR,2)
+      INTEGER, INTENT(IN) :: NPTFR
+      DOUBLE PRECISION, INTENT(INOUT) :: TETA(NPTFR)
+      DOUBLE PRECISION, INTENT(IN) :: ADIR(NPTFR)
       DOUBLE PRECISION, INTENT(IN)  :: XSGBOR(NPTFR,4),YSGBOR(NPTFR,4)
-      DOUBLE PRECISION              :: TETA(NPTFR),ADIR(NPTFR)
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!-----------------------------------------------------------------------
+      INTEGER I
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER (PI = 3.1415926535897932384626433D0)
-!< SEB @ HRW
+      DOUBLE PRECISION PSCALA,XNA,YNA,XI,YI,PSCALB,XNB,YNB
+!
+      INTRINSIC COS, SIN
 !
 !-----------------------------------------------------------------------
 !
@@ -86,7 +88,7 @@
 !       =================================
 !       CHOOSE OF THE LOWER VALUE OF TETA (SEEMS BETTER AT CORNER CONSIDERING
 !       THE PHBOR ROUTINE RULES)
-        TETA(I)=MIN(180D0*ACOS(PSCALA)/PI,180D0*ACOS(PSCALB)/PI)
+        TETA(I)=MIN(ACOS(PSCALA)*RADDEG,ACOS(PSCALB)*RADDEG)
       ENDDO
 !=======================================================================
 !

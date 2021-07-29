@@ -90,7 +90,7 @@
       ENDDO
 !
 !     Calculate derivatives in IPOIN
-!     note JMH : never used
+!     TODO: never used still usefull ?
 !
       IF(FRSTDIV) THEN
         WZX1=0.D0

@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE SOLVE_MUMPS
-!                    **********************
+!                   **********************
+                    SUBROUTINE SOLVE_MUMPS
+!                   **********************
 !
      &(NPOIN,NSEGB,GLOSEG,MAXSEG,DA,XA,XINC,RHS,INFOGR,TYPEXT,LT)
 !
@@ -64,10 +64,7 @@
 !
 #if defined HAVE_MUMPS
 #else
-      IF(LNG.EQ.1) WRITE(LU,2018)
-      IF(LNG.EQ.2) WRITE(LU,2019)
-2018  FORMAT(1X,'MUMPS NON INSTALLE SUR CE SYSTEME,',/,1X,
-     &     'CHOISIR UNE AUTRE METHODE',///)
+      WRITE(LU,2019)
 2019  FORMAT(1X,'MUMPS NOT INSTALLED IN THIS SYSTEM',/,1X,
      &     'CHOOSE OTHER METHOD ',///)
       CALL PLANTE(1)

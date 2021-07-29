@@ -1,6 +1,6 @@
-!                    ************************************
-                     DOUBLE PRECISION FUNCTION T3D_DEBSCE
-!                    ************************************
+!                   ************************************
+                    DOUBLE PRECISION FUNCTION T3D_DEBSCE
+!                   ************************************
 !
      &( TIME , I , DISCE )
 !
@@ -96,11 +96,12 @@
 !
       IF(.NOT.OKDEBSCE(I).OR.T3D_FILES(T3DVEF)%NAME(1:1).EQ.' ') THEN
 !
-!       PROGRAMMABLE PART
 !       DISCE IS TAKEN FROM THE STEERING FILE
 !
 !       GLOBAL NUMBER OF SOURCE I IS ISCE(I) IN TELEMAC-3D
         T3D_DEBSCE = DISCE(I)
+!
+        CALL USER_T3D_DEBSCE( T3D_DEBSCE, TIME , I , DISCE )
 !
       ENDIF
 !

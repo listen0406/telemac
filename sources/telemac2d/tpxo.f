@@ -3,7 +3,7 @@
 !                     ***********
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V8P1
 !***********************************************************************
 !
 !brief    Module containing TPXO variables and subroutines
@@ -42,13 +42,13 @@
 !+        Replacement of COMPLEX numbers by their imaginary and real parts
 !+        (to be compatible with algorithmic differentiation tools)
 !
-!history  J.RIEHME (RWTH)
+!history  J.RIEHME (ADJOINTWARE)
 !+        26/12/2016
 !+        V7P3
 !+        Replacement of DATA statements equivalent PARAMETER statements
 !+        (as no DATA statement allowed for allocatable user types)
 !
-!history  J.RIEHME (RWTH)
+!history  J.RIEHME (ADJOINTWARE)
 !+        26/01/2017
 !+        V7P3
 !+        Removal of EQUIVALENCE statements
@@ -59,6 +59,17 @@
 !reference RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
 !+  CORRECTED JULY 12, 2000
+!
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
+!history  C.-T. PHAM (LNHE)
+!+        28/07/2019
+!+        V8P1
+!+        S1 is now taken into account (for TPXO9)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,10 +95,8 @@
 !+  AMPLITUDES, FREQUENCIES, ETC. FOR THE PRIMARY TIDAL CONSTITUENTS
 !+  (CURRENTLY 29)
 !
-      INTEGER, PARAMETER :: TPXO_NCMX = 29
+      INTEGER, PARAMETER :: TPXO_NCMX = 30
       CHARACTER(LEN=4) :: TPXO_CONSTID(TPXO_NCMX)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA TPXO_CONSTID
       PARAMETER ( TPXO_CONSTID = (
      &            /'m2  ','s2  ','k1  ','o1  ',
      &             'n2  ','p1  ','k2  ','q1  ',
@@ -96,8 +105,7 @@
      &             'rho1','mf  ','mm  ','ssa ',
      &             'm4  ','ms4 ','mn4 ','m6  ',
      &             'm8  ','mk3 ','s6  ','2sm2',
-     &             '2mk3'/) )
-!##< SEB @ HRW
+     &             '2mk3','s1  '/) )
 !
 !brief  FOR EACH CONSTITUENT, THE FOLLOWING PARAMETERS ARE GIVEN:
 !+  - ALPHA = CORRECTION FACTOR FOR FIRST ORDER LOAD TIDES
@@ -151,8 +159,7 @@
 !
 !     MORE ACCURATE VALUES
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
-!      DATA TPXO_OMEGA_D/
+!     NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
       PARAMETER ( TPXO_OMEGA_D = (/
      &    1.405189025757300D-4,1.454441043328608D-4,
      &    7.292115854682399D-5,6.759774402890599D-5,
@@ -168,9 +175,8 @@
      &    2.783986021416699D-4,4.215567077271900D-4,
      &    5.620756103029200D-4,2.134400611225540D-4,
      &    4.363323129985823D-4,1.503693060899916D-4,
-     &    2.081166466046360D-4/
+     &    2.081166466046360D-4,2.908882086657216D-4/
      & ) )
-!< JR @ RWTH
 !
 !brief   ASTRONOMICAL ARGUMENTS, OBTAINED WITH RICHARD RAY'S
 !+  "ARGUMENTS" AND "ASTROL", FOR JAN 1, 1992, 00:00 GREENWICH TIME
@@ -194,8 +200,7 @@
 !     2MK3 MAY BE WRONG, IT IS DIFFERENT FROM THE ORIGINAL VALUE
 !     M8 ARE THE SAME, MODULO TWO*PI
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
-!      DATA TPXO_PHASE_MKB/
+!     NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
       PARAMETER ( TPXO_PHASE_MKB = (/
      &    1.73155754567656D0,  0.00000000000000D0,
      &    0.173003673872453D0, 1.55855387180411D0,
@@ -211,9 +216,8 @@
      &    1.49909348144841D0,  5.19467263702969D0,
      &    0.643044875526663D0, 1.90456121954902D0,
      &    0.00000000000000D0,  4.55162776150302D0,
-     &    3.29011141748067D0/
+     &    3.29011141748067D0,  0.00000000000000D0/
      & ) )
-!< JR @ RWTH
 !
 !note I AM PUTTING 0 FOR MS2, MN4 ETC. FOR NOW: CORRECT LATER
 !+ NOW THIS CORRECTION IS DONE USING THE SAL FILE (H_TPXO3_90-90.LOAD)
@@ -223,8 +227,7 @@
 !+ THIS WAS IN WEIGHTS.f BEFORE - PLACED HERE NOT TO MIX WITH W!
 !+ TO REMOVE SOLID EARTH TIDE MULTIPLY BY BETA:
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
-!      DATA TPXO_BETA_SE/
+!     NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
       PARAMETER ( TPXO_BETA_SE = (/
      &    0.9540D0,      0.9540D0,      0.9400D0,      0.9400D0,
      &    0.9540D0,      0.9400D0,      0.9540D0,      0.9400D0,
@@ -234,9 +237,8 @@
 !         FOR M4 JUST USING VALUE FOR SEMI-DIURNALS (NO GOOD REASON!)
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
      &    0.9540D0,      0.9540D0,      0.9540D0,      0.954D0,
-     &    0.9540D0/
+     &    0.9540D0,      0.9400D0/
      & ) )
-!< JR @ RWTH
 !      DATA BETA_SE/29*1./
 !
 !     INTEGER TPXO_ISPEC_D(TPXO_NCMX)
@@ -267,10 +269,9 @@
 !        FOR CASE OF USING MODULE WEIGHTS
       INTEGER, PARAMETER :: TPXO_NCON = 17
 !
-!     DOUBLE PRECISION TPXO_BETA(TPXO_NCON)
       DOUBLE PRECISION :: TPXO_W(TPXO_NCON,8)
 !
-!> JR @ RWTH: NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
+!     NO DATA STATEMENT FOR ALLOCATABLE USER TYPES ALLOWED
 !      DATA TPXO_W(1,:) /1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
 !      DATA TPXO_W(2,:) /0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
 !      DATA TPXO_W(3,:) /0.D0, 0.D0, 1.D0, 0.D0, 0.D0, 0.D0, 0.D0, 0.D0/
@@ -316,7 +317,6 @@
      &   0.D0,0.D0,-0.03748D0,0.12419D0,0.D0,0.05843D0,0.D0,-0.29027D0,
      &   0.D0,0.D0,0.00842D0,0.01002D0,0.D0,-0.03064D0,0.D0,0.15028D0
      &  /), SHAPE=(/ 17,8 /) ) )
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -371,56 +371,9 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-!$$$!                    **********************
-!$$$                     SUBROUTINE DEF_CON_IND
-!$$$!                    **********************
-!$$$!
-!$$$     &( C_ID, NCON, C_ID_MOD, NC, CIND )
-!$$$!
-!$$$!***********************************************************************
-!$$$! TELEMAC2D   V6P2                                   16/01/2012
-!$$$!***********************************************************************
-!$$$!
-!$$$!brief    DEFINES CONSTITUENT INDICES IN A MODEL FOR GIVEN SET OF CONSTITUENTS
-!$$$!
-!$$$!warning  CONSTITUENT NAMES ARE ASSUMED TO BE ALL IN LOWER CASE
-!$$$!
-!$$$!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!$$$!|  C_ID          |-->| NAME OF CONTITUENTS
-!$$$!|  C_ID_MOD      |-->| NAME OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!$$$!|  CIND          |<--| INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
-!$$$!|  NC            |-->| NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
-!$$$!|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
-!$$$!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!$$$!
-!$$$      IMPLICIT NONE
-!$$$!
-!$$$!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!$$$!
-!$$$      INTEGER, INTENT(IN)          :: NC,NCON
-!$$$      INTEGER, INTENT(OUT)         :: CIND(NCON)
-!$$$      CHARACTER(LEN=4), INTENT(IN) :: C_ID(*),C_ID_MOD(*)
-!$$$!
-!$$$!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!$$$!
-!$$$      INTEGER IC1,IC2
-!$$$!
-!$$$!-----------------------------------------------------------------------
-!$$$!
-!$$$      DO IC1 = 1,NCON
-!$$$         CIND(IC1) = 0
-!$$$         DO IC2 = 1,NC
-!$$$            IF( C_ID(IC1).EQ.C_ID_MOD(IC2) ) CIND(IC1) = IC2
-!$$$         ENDDO
-!$$$      ENDDO
-!$$$!
-!$$$!-----------------------------------------------------------------------
-!$$$!
-!$$$      RETURN
-!$$$      END SUBROUTINE DEF_CON_IND
-!                    ******************
-                     SUBROUTINE DEF_CID
-!                    ******************
+!                   ******************
+                    SUBROUTINE DEF_CID
+!                   ******************
 !
      &( NC0, CID, IND )
 !
@@ -463,9 +416,7 @@
           ENDIF
         ENDDO
         IF( IND(K).EQ.0 ) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'TPXO : ATTENTION :' //
-     &       'COMPOSANTE ID ',CID(IC),' N''EST PAS PERMISE'
-          IF(LNG.EQ.2) WRITE(LU,*) 'TPXO : WARNING:' //
+          WRITE(LU,*) 'TPXO : WARNING:' //
      &       'CONSTITUENT ID ',CID(IC),' IS NOT ALLOWED'
         ENDIF
         K = K + 1
@@ -512,9 +463,9 @@
       RETURN
       END FUNCTION IPSHFT
 
-!                ********************************
-                 DOUBLE PRECISION FUNCTION HEIGHT
-!                ********************************
+!               ********************************
+                DOUBLE PRECISION FUNCTION HEIGHT
+!               ********************************
 !
      &( A_R,A_I,P_R,P_I,NC )
 !
@@ -568,9 +519,9 @@
       RETURN
       END FUNCTION HEIGHT
 
-!                    ******************
-                     SUBROUTINE INTERPT
-!                    ******************
+!                   ******************
+                    SUBROUTINE INTERPT
+!                   ******************
 !
      &( UV_R,UV_I,NT,N,M,MZ,TH_LIM,PH_LIM,XLAT,XLON,
      &  UV1_R,UV1_I,IERR,ZUV )
@@ -687,9 +638,9 @@
       RETURN
       END SUBROUTINE INTERPT
 
-!                    ************************
-                     SUBROUTINE INTERPT_SCHEM
-!                    ************************
+!                   ************************
+                    SUBROUTINE INTERPT_SCHEM
+!                   ************************
 !
      &( UV_R,UV_I,NT,NT2,INDW,N,M,MZ,TH_LIM,PH_LIM,XLAT,XLON,
      &  UV1_R,UV1_I,IERR,ZUV )
@@ -812,9 +763,9 @@
       RETURN
       END SUBROUTINE INTERPT_SCHEM
 
-!                    **********************
-                     SUBROUTINE BSI_WEIGHTS
-!                    **********************
+!                   **********************
+                    SUBROUTINE BSI_WEIGHTS
+!                   **********************
 !
      &(ZUVM,THETA,PHI,THETA_LIM,PHI_LIM,DX,DY,MASK,N,M,WW,IW,JW)
 !
@@ -873,8 +824,7 @@
       IF( ZUV.EQ.'Z' ) ZUV = 'z'
 !
       IF( ZUV.NE.'u'.AND.ZUV.NE.'v'.AND.ZUV.NE.'z' ) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'TPXO : PAS DE NOEUDS ',ZUV
-        IF(LNG.EQ.2) WRITE(LU,*) 'TPXO : NO ',ZUV,' NODES'
+        WRITE(LU,*) 'TPXO : NO ',ZUV,' NODES'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -978,7 +928,7 @@
               DOUBLE PRECISION FUNCTION PTIDE
 !             *******************************
 !
-     &( Z1_R,Z1_I,CID,NCON,IND,LAT,TIME_MJD,INTERP ) !,NTIME=1
+     &( Z1_R,Z1_I,CID,NCON,IND,TIME_MJD,INTERP ) !,NTIME=1
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   26/01/2016
@@ -1012,7 +962,6 @@
       INTEGER, INTENT(IN) :: IND(NCON)
       LOGICAL, INTENT(INOUT) :: INTERP
       CHARACTER(LEN=4), INTENT(IN) :: CID(NCON)
-      DOUBLE PRECISION, INTENT(IN) :: LAT !,ZPRED(NTIME)
       DOUBLE PRECISION, INTENT(IN) :: TIME_MJD !(NTIME)
 !      COMPLEX(KIND(1.D0)), INTENT(IN) :: Z1(NCON)
       DOUBLE PRECISION, INTENT(IN) :: Z1_R(NCON),Z1_I(NCON)
@@ -1023,7 +972,7 @@
       DOUBLE PRECISION, PARAMETER :: SECONDSPERDAY = 86400.D0
       DOUBLE PRECISION TIME,DH
       DOUBLE PRECISION WW(TPXO_NCON,8)
-      DOUBLE PRECISION PU(TPXO_NCMX),PF(TPXO_NCMX),DLAT
+      DOUBLE PRECISION PU(TPXO_NCMX),PF(TPXO_NCMX)
 ! NODAL ARGUMENTS SHOUD BE REAL*8
 !
 !      COMPLEX(KIND(1.D0)), ALLOCATABLE :: A(:)
@@ -1034,12 +983,10 @@
       IF(INTERP) CALL MKW( INTERP,IND,NCON,WW )
 !
       ALLOCATE( A_R(NCON), A_I(NCON) )
-!     DLAT AND LAT AR NOT USED IN NODAL
-      DLAT = LAT
       IERR = 0
       DH = 0.D0
 !
-      CALL NODAL( TIME_MJD,DLAT,PU,PF )
+      CALL NODAL( TIME_MJD,PU,PF )
 !     TO USE PHASE SHIFTS FROM CONSTIT, TIME SHOULD BE
 !     IN SECONDS, RELATIVE TO JAN 1 1992 (48622MJD)
       TIME = (TIME_MJD-48622.D0)*SECONDSPERDAY
@@ -1049,9 +996,7 @@
       IF( INTERP )
      &  CALL INFER_MINOR( Z1_R,Z1_I,CID,NCON,TIME_MJD,DH,IERR )
       IF( IERR.EQ.-1 ) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'PAS ASSEZ DE COMPOSANTES' //
-     &    ' POUR EN DEDUIRE LES COMPOSANTES MINEURES : IGNORE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'NOT ENOUGH CONSTITUENTS FOR' //
+        WRITE(LU,*) 'NOT ENOUGH CONSTITUENTS FOR' //
      &    ' INFERENCE OF MINOR CONSTITUENTS: IGNORED'
         INTERP=.FALSE.
       ENDIF
@@ -1132,7 +1077,7 @@
 !             ************************************
 !
      &( IV,KFR,TPXO_NFR,TPXO_BOR_R,TPXO_BOR_I,C_ID,NCON,
-     &  CCIND,LAT,TIME_MJD,INTERP )
+     &  CCIND,TIME_MJD,INTERP )
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   26/01/2016
@@ -1161,7 +1106,6 @@
 !|  IV            |-->| INDEX OF COMPONENT. 1: WATER LEVEL,
 !|                |   | 2: U-VELOCITY COMPONENT, 3: V-VELOCITY COMPONENT
 !|  KFR           |-->| BOUNDARY GLOBAL NODE NUMBER
-!|  LAT           |-->| LATITUDE (DUMMY ARGUMENT)
 !|  NCON          |-->| NUMBER OF CONSTITUENTS TURNED ON
 !|  TIME_MJD      |-->| MODIFIED JULIAN DAY
 !|  TPXO_BOR_I    |-->| ARRAY OF HARMONIC CONSTITUENTS (IMAGINARY PART)
@@ -1179,7 +1123,7 @@
       INTEGER, INTENT(IN) :: TPXO_NFR(:)
       LOGICAL, INTENT(INOUT) :: INTERP
       CHARACTER(LEN=4), INTENT(IN) :: C_ID(NCON)
-      DOUBLE PRECISION, INTENT(IN) :: LAT,TIME_MJD
+      DOUBLE PRECISION, INTENT(IN) :: TIME_MJD
 !      COMPLEX(KIND(1.D0)), INTENT(IN) :: TPXO_BOR(:,:,:)
       DOUBLE PRECISION, INTENT(IN) :: TPXO_BOR_R(:,:,:)
       DOUBLE PRECISION, INTENT(IN) :: TPXO_BOR_I(:,:,:)
@@ -1190,7 +1134,7 @@
       IF( TPXO_NFR(KFR).NE.0 ) THEN
         TPXO_PTIDE = PTIDE( TPXO_BOR_R(IV,TPXO_NFR(KFR),:),
      &                      TPXO_BOR_I(IV,TPXO_NFR(KFR),:),
-     &                      C_ID,NCON,CCIND,LAT,TIME_MJD,INTERP )
+     &                      C_ID,NCON,CCIND,TIME_MJD,INTERP )
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1266,9 +1210,9 @@
       RETURN
       END FUNCTION TPXO_PTIDE_SCHEM
 
-!                    **************
-                     SUBROUTINE MKW
-!                    **************
+!                   **************
+                    SUBROUTINE MKW
+!                   **************
 !
      &( INTERP,IND,NC,WR )
 !
@@ -1321,14 +1265,14 @@
 !
       RETURN
       END SUBROUTINE MKW
-!                    ****************
-                     SUBROUTINE NODAL
-!                    ****************
+!                   ****************
+                    SUBROUTINE NODAL
+!                   ****************
 !
-     &( DTIME,LATITUDE,PU,PF )
+     &( DTIME,PU,PF )
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
+! TELEMAC2D   V8P1
 !***********************************************************************
 !
 !brief
@@ -1347,12 +1291,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)  :: DTIME,LATITUDE
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
+      DOUBLE PRECISION, INTENT(IN)  :: DTIME
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: PU(*),PF(*)
-!      DOUBLE PRECISION, INTENT(OUT) :: PU(*),PF(*)
-!< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1364,14 +1305,9 @@
 !     INDEX GIVES CORRESPONDENCE BETWEEN CONSTIT AND RICHARD'S SUBROUTINES
 !     IN CONSTIT   M2,S2,K1,O1,N2,P1,K2,q1,2N2,mu2,nu2,L2,t2,
 !                  J1,M1(no1),OO1,rho1,Mf,Mm,SSA,M4,
-!                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3
-!$$$      DATA INDEX/30,35,19,12,27,17,37,10,25,26,28,33,34,
-!$$$     &           23,14,24,11,5,3,2,45,46,44,50,0,42,51,40,0/
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA INDEX/
+!                  MS4,MN4,M6,M8,MK3,S6,2SM2,2MK3,S1
       PARAMETER ( INDEX = (/ 30,35,19,12,27,17,37,10,25,26,28,33,34,
-     &           23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,55 /) )
-!##< SEB @ HRW
+     &           23,14,24,11,5,3,2,45,46,44,50,54,42,51,40,55,18 /) )
 !
       INTRINSIC ATAN
 !
@@ -1403,9 +1339,9 @@
 !
       RETURN
       END SUBROUTINE NODAL
-!                    ********************
-                     SUBROUTINE ARGUMENTS
-!                    ********************
+!                   ********************
+                    SUBROUTINE ARGUMENTS
+!                   ********************
 !
      &(TIME1,ARG,F,U)
 !
@@ -1432,11 +1368,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)  :: TIME1
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
 !     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: ARG(*), F(*), U(*)
-!      DOUBLE PRECISION, INTENT(OUT) :: ARG(*), F(*), U(*)
-!< JR @ RWTH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -1452,11 +1385,6 @@
       DOUBLE PRECISION, PARAMETER :: PP=282.94D0
       ! SOLAR PERIGEE AT EPOCH 2000.
 !
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
-!     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
-!     EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!< JR @ RWTH
-!
       INTRINSIC COS,SIN,ATAN
 !
 !-----------------------------------------------------------------------
@@ -1469,10 +1397,8 @@
 !     DETERMINES EQUILIBRIUM ARGUMENTS
 !     --------------------------------
       CALL ASTROL( TIME1, SHPN )
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-!< JR @ RWTH
 
       HOUR = (TIME1 - INT(TIME1))*24.D0
       T1 = 15.D0*HOUR
@@ -1707,9 +1633,9 @@
       RETURN
       END SUBROUTINE ARGUMENTS
 
-!                    *****************
-                     SUBROUTINE MAKE_A
-!                    *****************
+!                   *****************
+                    SUBROUTINE MAKE_A
+!                   *****************
 !
      &( INTERP,IND,NC,TIME,PU,PF,W,A_R,A_I,L_SAL )
 !
@@ -1843,9 +1769,9 @@
       RETURN
       END SUBROUTINE MAKE_A
 !
-!                    ***********************
-                     SUBROUTINE MAKE_A_SCHEM
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE MAKE_A_SCHEM
+!                   ***********************
 !
      &( IND,NC,CID,TIME,A_R,A_I )
 !
@@ -1922,9 +1848,9 @@
       RETURN
       END SUBROUTINE MAKE_A_SCHEM
 
-!                    **********************
-                     SUBROUTINE INFER_MINOR
-!                    **********************
+!                   **********************
+                    SUBROUTINE INFER_MINOR
+!                   **********************
 !
      &( ZMAJ_R,ZMAJ_I,CID,NCON,TIME,DH,IERR )
 !
@@ -1979,17 +1905,13 @@
 !      COMPLEX(KIND(1.D0)) Z8(8)
       DOUBLE PRECISION Z8_R(8),Z8_I(8)
 !
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     AD: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
 !      EQUIVALENCE (SHPN(1),S),(SHPN(2),H),(SHPN(3),P),(SHPN(4),OMEGA)
-!< JR @ RWTH
 !
       CHARACTER(LEN=4) CID8(8)      ! IN ORDER TO CORRESPOND RR COEFFICIENTS
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA CID8/
       PARAMETER ( CID8 = (/'q1  ','o1  ','p1  ','k1  ',
      &          'n2  ','m2  ','s2  ','k2  ' /) )
-!##< SEB @ HRW
 !
       INTRINSIC COS,SIN,SQRT,ATAN2,ATAN
 !
@@ -2038,7 +1960,7 @@
       ZMIN_R(15) = 0.0040D0*Z8_R(6) + 0.0074D0*Z8_R(7)  ! lambda2
       ZMIN_R(16) = 0.0131D0*Z8_R(6) + 0.0326D0*Z8_R(7)  ! L2 +
       ZMIN_R(17) = 0.0033D0*Z8_R(6) + 0.0082D0*Z8_R(7)  ! L2 +
-      ZMIN_R(18) = 0.0585D0*Z8_R(7)                   ! t2 +
+      ZMIN_R(18) = 0.0585D0*Z8_R(7)                     ! t2 +
 !
       ZMIN_I(1)  = 0.263D0 *Z8_I(1) - 0.0252D0*Z8_I(2)  ! 2Q1
       ZMIN_I(2)  = 0.297D0 *Z8_I(1) - 0.0264D0*Z8_I(2)  ! sigma1
@@ -2057,16 +1979,15 @@
       ZMIN_I(15) = 0.0040D0*Z8_I(6) + 0.0074D0*Z8_I(7)  ! lambda2
       ZMIN_I(16) = 0.0131D0*Z8_I(6) + 0.0326D0*Z8_I(7)  ! L2 +
       ZMIN_I(17) = 0.0033D0*Z8_I(6) + 0.0082D0*Z8_I(7)  ! L2 +
-      ZMIN_I(18) = 0.0585D0*Z8_I(7)                   ! t2 +
+      ZMIN_I(18) = 0.0585D0*Z8_I(7)                     ! t2 +
 !
       HOUR = (TIME - INT(TIME))*24.D0
       T1 = 15.D0*HOUR
       T2 = 30.D0*HOUR
       CALL ASTROL( TIME, SHPN )
-!> JR @ RWTH: ALGORITHMIC DIFERENTIATION
+!     AD: ALGORITHMIC DIFERENTIATION
 !     NO EQUIVALENCE STATEMENT FOR ALLOCATABLE USER TYPES
       S = SHPN(1);  H = SHPN(2); P = SHPN(3);  OMEGA = SHPN(4)
-!< JR @ RWTH
 !
       ARG(1)  = T1 - 4.D0*S + H + 2.D0*P - 90.D0 ! 2Q1
       ARG(2)  = T1 - 4.D0*S + 3.D0*H - 90.D0     ! sigma1
@@ -2158,10 +2079,6 @@
 !     ------------------
       DH = 0.D0
       DO I = 1,18
-!       NOTE JMH: DREAL AND DIMAG ARE NOT ACCEPTED BY NAG
-!                 DON'T KNOW WHAT TO DO
-!        DH = DH + REAL(ZMIN(I))*F(I)*COS((ARG(I)+U(I))*DTR)-
-!     &           AIMAG(ZMIN(I))*F(I)*SIN((ARG(I)+U(I))*DTR)
         DH = DH + ZMIN_R(I)*F(I)*COS((ARG(I)+U(I))*DTR)
      &          - ZMIN_I(I)*F(I)*SIN((ARG(I)+U(I))*DTR)
       ENDDO
@@ -2172,9 +2089,9 @@
       END SUBROUTINE INFER_MINOR
 
 
-!                    *****************
-                     SUBROUTINE ASTROL
-!                    *****************
+!                   *****************
+                    SUBROUTINE ASTROL
+!                   *****************
 !
      &( TIME,SHPN )
 !
@@ -2250,9 +2167,9 @@
 !
       RETURN
       END SUBROUTINE ASTROL
-!                *************************
-                 INTEGER FUNCTION DATE_MJD
-!                *************************
+!               *************************
+                INTEGER FUNCTION DATE_MJD
+!               *************************
 !
      &( MM,ID,IYYY )
 !
@@ -2281,10 +2198,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER DPM(12),DAYS,I,NLEAP,K
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA DPM/
       PARAMETER ( DPM = (/ 31,28,31,30,31,30,31,31,30,31,30,31 /) )
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -2292,9 +2206,7 @@
 !     NO EARLIER DATES THAN NOVEMBER 17TH 1858
       IF(     IYYY.LT.1858.OR.(IYYY.EQ.1858.AND.MM.LT.11)
      &   .OR.(IYYY.EQ.1858.AND.MM.EQ.11.AND.ID.LT.17) ) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'PAS DE DATES ANTERIEURES ' //
-     &               'AU 17 NOVEMBRE 1858 NE SONT PERMISES'
-        IF(LNG.EQ.2) WRITE(LU,*) 'NO EARLIER DATES ' //
+        WRITE(LU,*) 'NO EARLIER DATES ' //
      &               'THAN NOVEMBER 17TH 1858 ARE ALLOWED'
         CALL PLANTE(1)
         STOP
@@ -2337,16 +2249,17 @@
       RETURN
       END FUNCTION DATE_MJD
 
-!                    *********************
-                     SUBROUTINE CONDI_TPXO
-!                    *********************
+!                   *********************
+                    SUBROUTINE CONDI_TPXO
+!                   *********************
 !
      &(NPOIN,NPTFR,NBOR,X,Y,H,U,V,LIHBOR,LIUBOR,KENT,KENTU,
-     & GEOSYST,NUMZONE,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
-     & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW)
+     & GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,T2DBB2,
+     & MARDAT,MARTIM,INTMICON,MSL,TIDALTYPE,BOUNDARY_COLOUR,ICALHW,
+     & I_ORIG,J_ORIG,HMIN_VIT_IC,VITINI_TPXO)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -2396,10 +2309,14 @@
 !|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
 !|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
+!|  HMIN_VIT_IC   |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!|                |   | INITIAL CONDITIONS
 !|  ICALHW        |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
 !|  INTMICON      |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
+!|  I_ORIG        |-->| OFFSET ON X COORDINATES
+!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
 !|  KENT          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !|  KENTU         |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -2416,16 +2333,20 @@
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !|  T2DBB2        |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
+!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !|  T2D_FILES     |-->| ARRAY OF FILES
 !|  TIDALTYPE     |-->| TYPE OF TIDE TO MODEL
 !|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
 !|  V             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT V
+!|  VITINI_TPXO   |-->| IF YES, INITIAL VELOCITIES ARE COMPUTED FROM OSU
+!|                |   | TIDAL SOLUTIONS, E.G. TPXO. OTHERWISE = 0.
 !|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
 !|  Y             |-->| COORDINATES Y OF THE NODES OF THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE INTERFACE_PARALLEL
+      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_MAX
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -2436,16 +2357,17 @@
       INTEGER, INTENT(IN)             :: KENT,KENTU
       INTEGER, INTENT(IN)             :: LIHBOR(*),LIUBOR(*)
       INTEGER, INTENT(IN)             :: NBOR(NPTFR)
-      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE
+      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARTIM(3)
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       INTEGER, INTENT(INOUT)          :: ICALHW,MARDAT(3)
-      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL
+      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,MSL,HMIN_VIT_IC
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
-      LOGICAL, INTENT(INOUT)          :: INTMICON
+      LOGICAL, INTENT(INOUT)          :: INTMICON,VITINI_TPXO
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -2454,8 +2376,9 @@
       INTEGER, ALLOCATABLE :: MASKT(:,:),MASKU(:,:),MASKV(:,:)
       DOUBLE PRECISION PI,DTR,RTD
       DOUBLE PRECISION STIME_MJD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -2472,6 +2395,9 @@
       CHARACTER(LEN=4) C_ID_MOD(TPXO_NCMX)
       DOUBLE PRECISION SPEED,MAXSP
       DOUBLE PRECISION TMP_R,TMP_I
+#if !defined NO_CONVERT_ENDIAN
+      CHARACTER(LEN=PATH_LEN) :: FILE_NAME
+#endif
 !
 !     N,M: SIZES OF THE GRID SUPPORTING THE TPXO MODEL
 !     NC: NUMBER OF CONSTITUENTS AVAILABLE IN THE FILE
@@ -2513,16 +2439,9 @@
 !
       IF(.NOT.DEJA) THEN
         IF(TIDALTYPE.LT.1.OR.TIDALTYPE.GT.6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR POUR TIDALTYPE =',TIDALTYPE
-            WRITE(LU,*) 'ELLE DOIT ETRE COMPRISE ENTRE 1 ET 6'
-            WRITE(LU,*) 'AVEC LA BASE DE DONNEES DE MAREE TPXO'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
-            WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
-            WRITE(LU,*) 'WITH TPXO TIDAL DATA BASE'
-          ENDIF
+          WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
+          WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
+          WRITE(LU,*) 'WITH TPXO TIDAL DATA BASE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -2546,24 +2465,27 @@
 !
       IF(T2D_FILES(T2DBB1)%NAME(1:1).EQ.' ' .OR.
      &   T2D_FILES(T2DBB2)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FICHIERS TPXO NON DISPONIBLES'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TPXO FILES NOT AVAILABLE'
+        WRITE(LU,*) 'TPXO FILES NOT AVAILABLE'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,*) 'INITIALISATION BASEE SUR TPXO :'
-      IF(LNG.EQ.2) WRITE(LU,*) 'INITIALISATION BASED ON TPXO:'
+      WRITE(LU,*) 'INITIALISATION BASED ON TPXO:'
 !
 !-----------------------------------------------------------------------
 !
 !     READ AVAILABLE DIMENSIONS
 !
+#if !defined NO_CONVERT_ENDIAN
+      INQUIRE(UNIT=T2D_FILES(T2DBB1)%LU,NAME=FILE_NAME)
+      CLOSE(T2D_FILES(T2DBB1)%LU)
+      OPEN(T2D_FILES(T2DBB1)%LU, FILE=FILE_NAME,
+     &     FORM='UNFORMATTED',ACTION=T2D_FILES(T2DBB1)%ACTION,
+     &     CONVERT='BIG_ENDIAN')
+#endif
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
-!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
+!     READING AND WRITING ASSUMED ARRAYS
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
      &     ( TH_LIM_R(I),I=1,2 ),( PH_LIM_R(I),I=1,2 ),C_ID_MOD(1:NC)
-!< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -2612,12 +2534,7 @@
 !
       IF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
         I = 0
-        IF(LNG.EQ.1) THEN
-           WRITE(LU,*) 'ONDES DISPONIBLES POUR MAREES SCHEMATIQUES :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-           WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
-        ENDIF
+        WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
       ENDIF
 !
       IF(TIDALTYPE.EQ.2.OR.TIDALTYPE.EQ.6) THEN
@@ -2707,11 +2624,8 @@
         ENDDO
 !
         IF(ICALHW.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'DONNER UN NUMERO DE NOEUD ' //
-     &       'DE FRONTIERE D UNE FRONTIERE LIQUIDE'  //
-     &       'POUR CALAGE DE PLEINE MER EN MAREES SCHEMATIQUES'
-          IF(LNG.EQ.2) WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY' //
-     &       'NODE FOR A LIQUID BOUNDARY' //
+          WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY ' //
+     &       'NODE FOR A LIQUID BOUNDARY ' //
      &       'TO CALIBRATE HIGH WATER FOR SCHEMATIC TIDES'
           CALL PLANTE(1)
           STOP
@@ -2728,14 +2642,48 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -2758,56 +2706,29 @@
         ENDDO
       ELSEIF(GEOSYST.EQ.-1) THEN
 !  DEFAULT VALUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VALEUR PAR DEFAUT INCORRECTE POUR LE SYSTEME'
-          WRITE(LU,*) 'GEOGRAPHIQUE. CHOISIR PARMI LES CHOIX POSSIBLES'
-          WRITE(LU,*) 'OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
-          WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
-          WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
+        WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
+        WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SYSTEME GEOGRAPHIQUE DE COORDONNEES NON TRAITE.'
-          WRITE(LU,*) 'CHANGEZ DE SYSTEME OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
-          WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
-          WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
+        WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
+        WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2817,12 +2738,45 @@
         IF( LON(I).LT.PH_LIM(1) ) LON(I) = LON(I) + 360.D0
       ENDDO
 !
+      DO I = 1,NPOIN
+        IF(LON(I).GT.PH_LIM(2).OR.LON(I).LT.PH_LIM(1)) THEN
+          WRITE(LU,*) 'WARNING!!! THE POINT WITH X/Y IN THE MESH =',
+     &                X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LONGITUDE ARE:   ',
+     &                  PH_LIM(1),PH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+        IF(LAT(I).GT.TH_LIM(2).OR.LAT(I).LT.TH_LIM(1)) THEN
+          WRITE(LU,*) 'WARNING!!! THE POINT WITH X/Y IN THE MESH =',
+     &                X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LATITUDE ARE:    ',
+     &                  TH_LIM(1),TH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+      ENDDO
+!
+ 35   FORMAT(1X,A35,1X,F8.2,F8.2)
+ 73   FORMAT(1X,A73,I3,I3)
+!
 !-----------------------------------------------------------------------
 !
 !     GET DATA FROM THE H-FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
+      WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
       ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
@@ -2852,8 +2806,7 @@
 !
 !     INTERPOLATE TPXO IN SPACE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - INTERPOLATION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - INTERPOLATING LEVELS'
+      WRITE(LU,*) ' - INTERPOLATING LEVELS'
 !
       IF(TIDALTYPE.EQ.1) THEN
         ALLOCATE( ZCON_R(NCON), ZCON_I(NCON) )
@@ -2868,23 +2821,21 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
-!##> MST@HRW: CHECKING DRY LANDS
+!         CHECKING DRY LANDS
 !         IF(H(IPOIN).LT.0.D0) H(IPOIN) = 0.D0
 !         H(IPOIN) = MAX(H(IPOIN),0.D0)
-!     CTP@LNHE: CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
+!         CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
 !               ALSO TAKEN INTO ACCOUNT
           IF(H(IPOIN).LE.-MSL) THEN
             H(IPOIN) = 0.D0
           ELSE
             H(IPOIN) = H(IPOIN) + MSL
           ENDIF
-!##< MST@HRW
 !
         ENDDO
       ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
-!        ALLOCATE( ZCON(NCON2) )
         ALLOCATE( ZCON_R(NCON2), ZCON_I(NCON2) )
         DO IPOIN = 1,NPOIN
 !
@@ -2906,15 +2857,13 @@
 !
           DO J=1,NPTFR
             IF(BOUNDARY_COLOUR%I(J).EQ.ICALHW) THEN
-!              ARGHW(K)  = ATAN2(AIMAG(TPXO_BOR2(1,TPXO_NFR(NBOR(J)),K)),
-!     &                           REAL(TPXO_BOR2(1,TPXO_NFR(NBOR(J)),K)))
               ARGHW(K)  = ATAN2(TPXO_BOR2_I(1,TPXO_NFR(NBOR(J)),K),
      &                          TPXO_BOR2_R(1,TPXO_NFR(NBOR(J)),K))
             ENDIF
           ENDDO
 !
           IF(NCSIZE.GT.1) THEN
-            ARGHW(K)  = P_DMAX(ARGHW(K))  + P_DMIN(ARGHW(K))
+            ARGHW(K)  = P_MAX(ARGHW(K))  + P_MIN(ARGHW(K))
           ENDIF
 !
 !          BOR2HW(K) = CMPLX( COS(ARGHW(K)), -SIN(ARGHW(K)), KIND(1.D0))
@@ -2935,6 +2884,32 @@
           ENDDO
         ENDDO
 !
+!     SPECIFIC TREATMENTS FOR NEAP TIDES, IN PARTICULAR FOR S2 WAVE
+!
+          IF(TIDALTYPE.EQ.5) THEN
+            DO IPTFRL = 1,NPTFRL
+              DO K=1,NCON2
+                IF(C_ID2(K).EQ.'s2  ') THEN
+                  TPXO_BOR2_R(1,IPTFRL,K) = -TPXO_BOR2_R(1,IPTFRL,K)
+                  TPXO_BOR2_I(1,IPTFRL,K) = -TPXO_BOR2_I(1,IPTFRL,K)
+                ENDIF
+              ENDDO
+            ENDDO
+          ELSEIF(TIDALTYPE.EQ.6) THEN
+            DO IPTFRL = 1,NPTFRL
+              DO K=1,NCON2
+                IF(C_ID2(K).EQ.'s2  '.OR.C_ID2(K).EQ.'n2  '
+     &             .OR.C_ID2(K).EQ.'k2  '.OR.C_ID2(K).EQ.'k1  '
+     &             .OR.C_ID2(K).EQ.'p1  '.OR.C_ID2(K).EQ.'q1  '
+     &             .OR.C_ID2(K).EQ.'o1  '
+     &             .OR.C_ID2(K).EQ.'ms4 '.OR.C_ID2(K).EQ.'mn4 ') THEN
+                  TPXO_BOR2_R(1,IPTFRL,K) = -TPXO_BOR2_R(1,IPTFRL,K)
+                  TPXO_BOR2_I(1,IPTFRL,K) = -TPXO_BOR2_I(1,IPTFRL,K)
+                ENDIF
+              ENDDO
+            ENDDO
+          ENDIF
+!
         DO IPOIN = 1,NPOIN
 !
           CALL INTERPT_SCHEM( ZT_R,ZT_I,NCON,NCON2,INDW,N,M,MASKT,
@@ -2949,19 +2924,39 @@
             ZCON_R(K) = TMP_R
             ZCON_I(K) = TMP_I
           ENDDO
+!
+!     SPECIFIC TREATMENTS FOR NEAP TIDES, IN PARTICULAR FOR S2 WAVE
+!
+          IF(TIDALTYPE.EQ.5) THEN
+            DO K=1,NCON2
+              IF(C_ID2(K).EQ.'s2  ') THEN
+                ZCON_R(K) = -ZCON_R(K)
+                ZCON_I(K) = -ZCON_I(K)
+              ENDIF
+            ENDDO
+          ELSEIF(TIDALTYPE.EQ.6) THEN
+            DO K=1,NCON2
+              IF(C_ID2(K).EQ.'s2  '.OR.C_ID2(K).EQ.'n2  '
+     &           .OR.C_ID2(K).EQ.'k2  '.OR.C_ID2(K).EQ.'k1  '
+     &           .OR.C_ID2(K).EQ.'p1  '.OR.C_ID2(K).EQ.'q1  '
+     &           .OR.C_ID2(K).EQ.'o1  '
+     &           .OR.C_ID2(K).EQ.'ms4 '.OR.C_ID2(K).EQ.'mn4 ') THEN
+                ZCON_R(K) = -ZCON_R(K)
+                ZCON_I(K) = -ZCON_I(K)
+              ENDIF
+            ENDDO
+          ENDIF
+!
           IF( IERR.EQ.0 ) H(IPOIN) = H(IPOIN) +
      &        PTIDE_SCHEM(ZCON_R,ZCON_I,C_ID2,NCON2,CCIND2,0.D0)
-!##> MST@HRW: CHECKING DRY LANDS
-!         IF(H(IPOIN).LT.0.D0) H(IPOIN) = 0.D0
-!         H(IPOIN) = MAX(H(IPOIN),0.D0)
-!     CTP@LNHE: CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
-!               ALSO TAKEN INTO ACCOUNT
+!         CHECKING DRY LANDS
+!         CASE WHEN BOTTOM IS REFERENCED WITH RESPECT TO CD
+!         ALSO TAKEN INTO ACCOUNT
           IF(H(IPOIN).LE.-MSL) THEN
             H(IPOIN) = 0.D0
           ELSE
             H(IPOIN) = H(IPOIN) + MSL
           ENDIF
-!##< MST@HRW
 !
         ENDDO
 !
@@ -2972,12 +2967,11 @@
 !
 !     GET DATA FROM THE U-FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES VITESSES'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING VELOCITIES'
+      WRITE(LU,*) ' - ACQUIRING VELOCITIES'
 !
-      ALLOCATE( UT_R(NCON,N,M),UT_I(NCON,N,M) )
-      ALLOCATE( VT_R(NCON,N,M),VT_I(NCON,N,M) )
-      ALLOCATE( MASKU(N,M),MASKV(N,M) )
+      ALLOCATE(UT_R(NCON,N,M),UT_I(NCON,N,M))
+      ALLOCATE(VT_R(NCON,N,M),VT_I(NCON,N,M))
+      ALLOCATE(MASKU(N,M),MASKV(N,M))
       DO J=1,M
         DO I=1,N
           MASKU(I,J) = 0
@@ -2985,16 +2979,21 @@
         ENDDO
       ENDDO
 !
-!      ALLOCATE( UV(2,N,M) )
       ALLOCATE( UV_R(2,N,M),UV_I(2,N,M) )
+#if !defined NO_CONVERT_ENDIAN
+      INQUIRE(UNIT=T2D_FILES(T2DBB2)%LU,NAME=FILE_NAME)
+      CLOSE(T2D_FILES(T2DBB2)%LU)
+      OPEN(T2D_FILES(T2DBB2)%LU, FILE=FILE_NAME,
+     &     FORM='UNFORMATTED',ACTION=T2D_FILES(T2DBB2)%ACTION,
+     &     CONVERT='BIG_ENDIAN')
+#endif
       DO IC = 1,NCON
         REWIND(T2D_FILES(T2DBB2)%LU)
         READ(T2D_FILES(T2DBB2)%LU)  ! HEADER LINE
         DO K = 1,IC-1
           READ(T2D_FILES(T2DBB2)%LU)
         ENDDO
-!       /!\ reading complex numbers as pairs of double /!\
-!        READ(T2D_FILES(T2DBB2)%LU) UV
+!       reading complex numbers as pairs of double
         READ(T2D_FILES(T2DBB2)%LU) ( (
      &                                 UV_R(1,I,J),UV_I(1,I,J),
      &                                 UV_R(2,I,J),UV_I(2,I,J),
@@ -3028,8 +3027,7 @@
 !
 !     INTERPOLATE TPXO IN SPACE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - INTERPOLATION DES VITESSES'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - INTERPOLATING VELOCITIES'
+      WRITE(LU,*) ' - INTERPOLATING VELOCITIES'
 !
       IF(TIDALTYPE.EQ.1) THEN
         ALLOCATE( ZCON_R(NCON), ZCON_I(NCON) )
@@ -3050,7 +3048,7 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) U(IPOIN) =
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
 !
           CALL INTERPT(VT_R,VT_I,NCON,N,M,MASKV,TH_LIM,PH_LIM,
@@ -3063,11 +3061,11 @@
             ENDDO
           ENDIF
           IF( IERR.EQ.0 ) V(IPOIN) =
-     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,LAT(IPOIN),
+     &        PTIDE(ZCON_R,ZCON_I,C_ID,NCON,CCIND,
      &              STIME_MJD,INTMICON)
 !
 !     VELOCITY READ IN M/S
-          IF( H(IPOIN).GT.0.1D0 ) THEN
+          IF( H(IPOIN).GT.HMIN_VIT_IC .AND. VITINI_TPXO ) THEN
             U(IPOIN) = U(IPOIN) / H(IPOIN)
             V(IPOIN) = V(IPOIN) / H(IPOIN)
             SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
@@ -3157,7 +3155,7 @@
      &        PTIDE_SCHEM(ZCON3_R,ZCON3_I,C_ID2,NCON2,CCIND2,0.D0)
 !
 !     VELOCITY READ IN M/S
-          IF( H(IPOIN).GT.0.1D0 ) THEN
+          IF( H(IPOIN).GT.HMIN_VIT_IC  .AND. VITINI_TPXO ) THEN
             U(IPOIN) = U(IPOIN) / H(IPOIN)
             V(IPOIN) = V(IPOIN) / H(IPOIN)
             SPEED = SQRT( U(IPOIN)**2+V(IPOIN)**2 )
@@ -3179,8 +3177,7 @@
       DEALLOCATE( UT_R,UT_I,VT_R,VT_I,ZCON_R,ZCON_I,MASKU,MASKV )
       DEALLOCATE( LON,LAT )
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'FIN DE L''INITIALISATION TPXO'
-      IF(LNG.EQ.2) WRITE(LU,*) 'END OF TPXO INITIALISATION'
+      WRITE(LU,*) 'END OF TPXO INITIALISATION'
 !
       DEJA = .TRUE.
 !
@@ -3190,18 +3187,19 @@
 !
       END SUBROUTINE CONDI_TPXO
 
-!                    *************************
-                     SUBROUTINE BORD_TIDE_TPXO
-!                    *************************
+!                   *************************
+                    SUBROUTINE BORD_TIDE_TPXO
+!                   *************************
 !
-     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,NCOTE,NVITES,
-     & NUMLIQ,KENT,KENTU,MESH,NOMIMP,TIDALTYPE,CTIDE,MSL,CTIDEV,
-     & NODALCORR,BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,NUMTIDE,
+     &(ZF,NBOR,LIHBOR,LIUBOR,NPOIN,NPTFR,TEMPS,
+     & NUMLIQ,KENT,KENTU,TIDALTYPE,CTIDE,MSL,CTIDEV,
+     & BOUNDARY_COLOUR,HBTIDE,UBTIDE,VBTIDE,
      & ICALHW,MARDAT,MARTIM,
-     & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,LAMBD0,PHI0,INTMICON)
+     & T2D_FILES,T2DBB1,T2DBB2,X,Y,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,
+     & I_ORIG,J_ORIG,INTMICON,HMIN_VIT_BC)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS FOR TIDES
@@ -3240,10 +3238,14 @@
 !| CTIDEV         |-->| COEFFICIENT TO CALIBRATE THE VELOCITIES
 !| GEOSYST        |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !| HBTIDE         |<->| WATER DEPTH ON TIDAL BOUNDARY CONDITIONS
+!| HMIN_VIT_BC    |-->| MINIMUM DEPTH TO COMPUTE TIDAL VELOCITIES
+!|                |   | BOUNDARY CONDITIONS
 !| ICALHW         |<->| NUMBER THAT MAY BE CHOSEN BY THE USER
 !|                |   | TO CALIBRATE HIGH WATER OR AUTOMATICALLY CHOSEN
 !|                |   | IN CASE OF THE MODELLING OF A SCHEMATIC TIDE
 !| INTMICON       |-->| IF YES, INFERENCE OF MINOR CONSTITUENTS
+!| I_ORIG         |-->| OFFSET ON X COORDINATES
+!| J_ORIG         |-->| OFFSET ON Y COORDINATES
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !| LAMBD0         |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
@@ -3251,24 +3253,17 @@
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
 !| MARDAT         |-->| DATE (YEAR,MONTH,DAY)
 !| MARTIM         |-->| TIME (HOUR,MINUTE,SECOND)
-!| MESH           |<->| MESH STRUCTURE
 !| MSL            |---| COEFFICIENT TO CALIBRATE THE SEA LEVEL
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
-!| NCOTE          |-->| NUMBER OF BOUNDARIES WITH PRESCRIBED ELEVATION
-!|                |   | AS GIVEN IN THE PARAMETER FILE
-!| NODALCORR      |-->| OPTION FOR CALCULATION OF NODAL FACTOR CORRECTION F
-!| NOMIMP         |-->| NAME OF LIQUID BOUNDARIES FILE
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
 !| NUMLIQ         |-->| LIQUID BOUNDARY NUMBER OF BOUNDARY POINTS
-!| NUMTIDE        |<->| NUMBER OF THE TIDAL BOUNDARY
-!|                |   | ASSOCIATED TO EACH POINT OF THE BOUNDARY
 !| NUMZONE        |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
-!| NVITES         |-->| NUMBER OF BOUNDARIES WITH VELOCITY PRESCRIBED
-!|                |   | AS GIVEN IN THE PARAMETER FILE
 !| PHI0           |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !| T2DBB1         |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
 !| T2DBB2         |-->| ADDRESS OF DATA BASE 2 IN T2D_FILES
+!| T2DL93         |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !| T2D_FILES      |-->| ARRAY OF FILES
 !| TEMPS          |-->| TIME IN SECONDS
 !| TIDALTYPE      |-->| TYPE OF TIDE TO MODEL
@@ -3280,28 +3275,28 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPOIN,NPTFR,NCOTE,NVITES
+      INTEGER, INTENT(IN)             :: NPOIN,NPTFR
       INTEGER, INTENT(IN)             :: T2DBB1,T2DBB2,GEOSYST,NUMZONE
-      INTEGER, INTENT(IN)             :: KENT,KENTU,NODALCORR
+      INTEGER, INTENT(IN)             :: KENT,KENTU,T2DL93
       INTEGER, INTENT(IN)             :: LIHBOR(NPTFR),LIUBOR(NPTFR)
       INTEGER, INTENT(IN)             :: NUMLIQ(NPTFR),NBOR(NPTFR)
       INTEGER, INTENT(IN)             :: TIDALTYPE,MARDAT(3),MARTIM(3)
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       INTEGER, INTENT(INOUT)          :: ICALHW
       DOUBLE PRECISION, INTENT(IN)    :: TEMPS,CTIDE,MSL,CTIDEV
-      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0
+      DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,HMIN_VIT_BC
       DOUBLE PRECISION, INTENT(IN)    :: ZF(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       TYPE(BIEF_FILE), INTENT(IN)     :: T2D_FILES(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: BOUNDARY_COLOUR
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: NUMTIDE,UBTIDE,VBTIDE,HBTIDE
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
-      CHARACTER(LEN=144), INTENT(IN)  :: NOMIMP
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: UBTIDE,VBTIDE,HBTIDE
       LOGICAL, INTENT(INOUT)          :: INTMICON
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -3313,9 +3308,9 @@
       DOUBLE PRECISION PI,DTR,RTD
       DOUBLE PRECISION Z
       DOUBLE PRECISION STIME_MJD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
-      DOUBLE PRECISION TPXO_LAT_DUMMY
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -3340,9 +3335,6 @@
 !     C_ID_MOD INDICES OF AVAILABLE CONTITUENTS AMONGST THE ALL POSSIBLE
 !
       INTRINSIC ATAN
-!
-      DOUBLE PRECISION P_DMAX,P_DMIN
-      EXTERNAL         P_DMAX,P_DMIN
 !
 !-----------------------------------------------------------------------
 !
@@ -3369,8 +3361,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      TPXO_LAT_DUMMY = 0.D0
-!
       STIME_MJD = DATE_MJD( MARDAT(2),MARDAT(3),MARDAT(1) ) +
      &            MARTIM(1)/24.D0+MARTIM(2)/1440.D0+MARTIM(3)/86400.D0
 !
@@ -3380,16 +3370,9 @@
 !
       IF(.NOT.DEJA) THEN
         IF(TIDALTYPE.LT.1.OR.TIDALTYPE.GT.6) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MAUVAISE VALEUR POUR TIDALTYPE =',TIDALTYPE
-            WRITE(LU,*) 'ELLE DOIT ETRE COMPRISE ENTRE 1 ET 6'
-            WRITE(LU,*) 'AVEC LA BASE DE DONNEES DE MAREE TPXO'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
-            WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
-            WRITE(LU,*) 'WITH TPXO TIDAL DATA BASE'
-          ENDIF
+          WRITE(LU,*) 'UNEXPECTED VALUE FOR TIDALTYPE=',TIDALTYPE
+          WRITE(LU,*) 'IT MUST BE CHOSEN BETWEEN 1 AND 6'
+          WRITE(LU,*) 'WITH TPXO TIDAL DATA BASE'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -3433,26 +3416,21 @@
 !
       IF(T2D_FILES(T2DBB1)%NAME(1:1).EQ.' ' .OR.
      &   T2D_FILES(T2DBB2)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FICHIERS TPXO NON DISPONIBLES'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TPXO FILES NOT AVAILABLE'
+        WRITE(LU,*) 'TPXO FILES NOT AVAILABLE'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,*) 'INITIALISATION BASEE SUR TPXO :'
-      IF(LNG.EQ.2) WRITE(LU,*) 'INITIALISATION BASED ON TPXO:'
+      WRITE(LU,*) 'INITIALISATION BASED ON TPXO:'
 !
 !-----------------------------------------------------------------------
 !
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
-!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
-     $     C_ID_MOD(1:NC)
-!< JR @ RWTH
+     &     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     &     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
+     &     C_ID_MOD(1:NC)
 !
 !-----------------------------------------------------------------------
 !
@@ -3494,12 +3472,7 @@
 !
       IF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
         I = 0
-        IF(LNG.EQ.1) THEN
-           WRITE(LU,*) 'ONDES DISPONIBLES POUR MAREES SCHEMATIQUES :'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-           WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
-        ENDIF
+        WRITE(LU,*) 'AVAILABLE CONSTITUENTS FOR SCHEMATIC TIDES:'
       ENDIF
 !
       IF(TIDALTYPE.EQ.2.OR.TIDALTYPE.EQ.6) THEN
@@ -3589,11 +3562,8 @@
         ENDDO
 !
         IF(ICALHW.EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'DONNER UN NUMERO DE NOEUD ' //
-     &       'DE FRONTIERE D UNE FRONTIERE LIQUIDE'  //
-     &       'POUR CALAGE DE PLEINE MER EN MAREES SCHEMATIQUES'
-          IF(LNG.EQ.2) WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY' //
-     &       'NODE FOR A LIQUID BOUNDARY' //
+          WRITE(LU,*) 'GIVE A NUMBER OF BOUNDARY ' //
+     &       'NODE FOR A LIQUID BOUNDARY ' //
      &       'TO CALIBRATE HIGH WATER FOR SCHEMATIC TIDES'
           CALL PLANTE(1)
           STOP
@@ -3610,14 +3580,49 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
+!
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -3640,56 +3645,29 @@
         ENDDO
       ELSEIF(GEOSYST.EQ.-1) THEN
 !  DEFAULT VALUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VALEUR PAR DEFAUT INCORRECTE POUR LE SYSTEME'
-          WRITE(LU,*) 'GEOGRAPHIQUE. CHOISIR PARMI LES CHOIX POSSIBLES'
-          WRITE(LU,*) 'OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
-          WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
-          WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
+        WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
+        WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SYSTEME GEOGRAPHIQUE DE COORDONNEES NON TRAITE.'
-          WRITE(LU,*) 'CHANGEZ DE SYSTEME OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
-          WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
-          WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
+        WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
+        WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -3699,12 +3677,47 @@
         IF( LON(I).LT.PH_LIM(1) ) LON(I) = LON(I) + 360.D0
       ENDDO
 !
+      DO I = 1,NPOIN
+        IF(     (LON(I).GT.PH_LIM(2).OR.LON(I).LT.PH_LIM(1))
+     &     .AND.TPXO_NFR(I).NE.0) THEN
+          WRITE(LU,*) 'WARNING!!! THE TIDAL BOUNDARY POINT WITH X/Y ',
+     &                'IN THE MESH =',X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LONGITUDE ARE:   ',
+     &                  PH_LIM(1),PH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+        IF(     (LAT(I).GT.TH_LIM(2).OR.LAT(I).LT.TH_LIM(1))
+     &     .AND.TPXO_NFR(I).NE.0) THEN
+          WRITE(LU,*) 'WARNING!!! THE TIDAL BOUNDARY POINT WITH X/Y ',
+     &                'IN THE MESH =',X(I),Y(I)
+          WRITE(LU,35) 'CONVERTED TO LONGITUDE/LATITUDE =  ',
+     &                 LON(I),LAT(I)
+          WRITE(LU,*) 'SEEMS TO BE OUTSIDE OF THE EXTENT OF THE TIDAL '
+     &      //        'SOLUTION'
+          WRITE(LU,35) 'WHOSE MIN/MAX FOR LATITUDE ARE:    ',
+     &                  TH_LIM(1),TH_LIM(2)
+          WRITE(LU,73) 'CHECK THE KEYWORDS GEOGRAPHIC SYSTEM +' //
+     &                 ' ZONE NUMBER IN GEOGRAPHIC SYSTEM =',
+     &                 GEOSYST,NUMZONE
+          WRITE(LU,*)
+        ENDIF
+      ENDDO
+!
+ 35   FORMAT(1X,A35,1X,F8.2,F8.2)
+ 73   FORMAT(1X,A73,I3,I3)
+!
 !-----------------------------------------------------------------------
 !
 !     GET DATA FROM THE H-FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
+      WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
       ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
@@ -3735,8 +3748,7 @@
 !
 !     INTERPOLATE TPXO IN SPACE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - INTERPOLATION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - INTERPOLATING LEVELS'
+      WRITE(LU,*) ' - INTERPOLATING LEVELS'
 !
       IF(TIDALTYPE.EQ.1) THEN
         ALLOCATE( ZCON_R(NCON), ZCON_I(NCON) )
@@ -3781,7 +3793,7 @@
           ENDDO
 !
           IF(NCSIZE.GT.1) THEN
-            ARGHW(K)  = P_DMAX(ARGHW(K))  + P_DMIN(ARGHW(K))
+            ARGHW(K)  = P_MAX(ARGHW(K))  + P_MIN(ARGHW(K))
           ENDIF
 !
 !          BOR2HW(K) = CMPLX( COS(ARGHW(K)), -SIN(ARGHW(K)), KIND(1.D0))
@@ -3808,8 +3820,7 @@
 !
 !     GET DATA FROM THE U-FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES VITESSES'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING VELOCITIES'
+      WRITE(LU,*) ' - ACQUIRING VELOCITIES'
 !
       ALLOCATE( UT_R(NCON,N,M),UT_I(NCON,N,M) )
       ALLOCATE( VT_R(NCON,N,M),VT_I(NCON,N,M) )
@@ -3863,8 +3874,7 @@
 !
 !     INTERPOLATE TPXO IN SPACE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - INTERPOLATION DES VITESSES'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - INTERPOLATING VELOCITIES'
+      WRITE(LU,*) ' - INTERPOLATING VELOCITIES'
 !
       IF(TIDALTYPE.EQ.1) THEN
         ALLOCATE( ZCON_R(NCON), ZCON_I(NCON) )
@@ -3971,8 +3981,7 @@
       DEALLOCATE( UT_R,UT_I,VT_R,VT_I,ZCON_R,ZCON_I,MASKU,MASKV )
       DEALLOCATE( LON,LAT )
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'FIN DE L''INITIALISATION TPXO'
-      IF(LNG.EQ.2) WRITE(LU,*) 'END OF TPXO INITIALISATION'
+      WRITE(LU,*) 'END OF TPXO INITIALISATION'
 !
       DEJA = .TRUE.
 !
@@ -3989,8 +3998,6 @@
         IF(LIHBOR(K).EQ.KENT) THEN
 !         BEGINNING OF PRESCRIBED DEPTHS
 !
-!$$$          IF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
-!
 !  TYPE OF TIDE TO MODEL
 !  1: REAL TIDE
 !  2: ASTRONOMICAL TIDE      (COEF. NEARLY 120)
@@ -4002,7 +4009,7 @@
           IF(TIDALTYPE.EQ.1) THEN
             Z = CTIDE*TPXO_PTIDE(1,NBOR(K),TPXO_NFR,
      &                           TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                           NCON,CCIND,TPXO_LAT_DUMMY,
+     &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
             HBTIDE%R(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
@@ -4041,22 +4048,22 @@
 !  IF LIHBOR(K).EQ.4, Z IS NOT CALCULATED BEFORE
             Z = CTIDE*TPXO_PTIDE(1,NBOR(K),TPXO_NFR,
      &                           TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                           NCON,CCIND,TPXO_LAT_DUMMY,
+     &                           NCON,CCIND,
      &                           STIME_MJD+TEMPS/86400.D0,INTMICON)
      &        + MSL
 !$$$           IF(PROVEL(NUMLIQ(K)).EQ.1) THEN
             UBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(2,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                                NCON,CCIND,TPXO_LAT_DUMMY,
+     &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
             VBTIDE%R(K) =
      &              CTIDEV*TPXO_PTIDE(3,NBOR(K),TPXO_NFR,
      &                                TPXO_BOR_R,TPXO_BOR_I,C_ID,
-     &                                NCON,CCIND,TPXO_LAT_DUMMY,
+     &                                NCON,CCIND,
      &                                STIME_MJD+TEMPS/86400.D0,INTMICON)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &              / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
 !$$$           ENDIF
           ELSEIF(TIDALTYPE.GE.2.AND.TIDALTYPE.LE.6) THEN
 !  IF LIHBOR(K).EQ.4, Z IS NOT CALCULATED BEFORE
@@ -4069,12 +4076,12 @@
      &         CTIDEV*TPXO_PTIDE_SCHEM(2,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
-     &               / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
             VBTIDE%R(K) =
      &         CTIDEV*TPXO_PTIDE_SCHEM(3,NBOR(K),TPXO_NFR,
      &                                 TPXO_BOR2_R,TPXO_BOR2_I,
      &                                 C_ID2,NCON2,CCIND2,TEMPS)
-     &              / MAX( 0.1D0 , Z-ZF(NBOR(K)) )
+     &               / MAX( HMIN_VIT_BC , Z-ZF(NBOR(K)) )
 !$$$           ENDIF
           ENDIF
 !
@@ -4088,15 +4095,15 @@
       RETURN
       END SUBROUTINE BORD_TIDE_TPXO
 
-!                    **********************
-                     SUBROUTINE CD2MSL_TPXO
-!                    **********************
+!                   **********************
+                    SUBROUTINE CD2MSL_TPXO
+!                   **********************
 !
-     &(NPOIN,X,Y,H,GEOSYST,NUMZONE,LAMBD0,PHI0,T2D_FILES,T2DBB1,CAMPLIF,
-     & MSL)
+     &(NPOIN,X,Y,H,GEOSYST,NUMZONE,T2DL93,LAMBD0,PHI0,T2D_FILES,T2DBB1,
+     & CAMPLIF,MSL,I_ORIG,J_ORIG)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                   26/01/2016
+! TELEMAC2D   V8P2
 !***********************************************************************
 !
 !brief    Prepare a level boundary filter to store the TPXO constituents
@@ -4125,12 +4132,16 @@
 !|  GEOSYST       |-->| TYPE OF GEOGRAPHIC SYSTEM (WGS84 LONG/LAT, UTM OR LAMBERT)
 !|  H             |<->| COMES IN AS -ZF, TO WHICH THE TPXO FREE SURFACE
 !|                |   | WILL BE ADDED TO PRODUCE WATER DEPTH
+!|  I_ORIG        |-->| OFFSET ON X COORDINATES
+!|  J_ORIG        |-->| OFFSET ON Y COORDINATES
 !|  LAMBD0        |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  MSL           |-->| COEFFICIENT TO CALIBRATE SEA LEVEL KEYWORD
 !|  NPOIN         |-->| NUMBER OF 2D NODES IN THE MESH
 !|  NUMZONE       |-->| NUMBER OF ZONE WHEN PLANE PROJECTION (UTM OR LAMBERT)
 !|  PHI0          |-->| LONGITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
 !|  T2DBB1        |-->| ADDRESS OF DATA BASE 1 IN T2D_FILES
+!|  T2DL93        |-->| ADDRESS OF GRID CONVERSION FOR LAMBERT 93
+!|                |   | IN T2D_FILES
 !|  T2D_FILES     |-->| ARRAY OF FILES
 !|  U             |<--| 2D DEPTH-AVERAGED VELOCITY COMPONENT U
 !|  X             |-->| COORDINATES X OF THE NODES OF THE MESH
@@ -4145,7 +4156,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NPOIN,T2DBB1
-      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE
+      INTEGER, INTENT(IN)             :: GEOSYST,NUMZONE,T2DL93
+      INTEGER, INTENT(IN)             :: I_ORIG,J_ORIG
       DOUBLE PRECISION, INTENT(IN)    :: LAMBD0,PHI0,CAMPLIF,MSL
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN)
@@ -4156,8 +4168,9 @@
       INTEGER IC,I,J,K,IPOIN,IERR,NC,N,M
       INTEGER, ALLOCATABLE :: MASKT(:,:)
       DOUBLE PRECISION PI,DTR,RTD
-      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS
+      DOUBLE PRECISION XM,XL,YL,XO,YO,ALPHA,RADIUS,X_ORIG,Y_ORIG
       DOUBLE PRECISION, ALLOCATABLE :: LAT(:),LON(:)
+      DOUBLE PRECISION, ALLOCATABLE :: XT(:),YT(:)
       DOUBLE PRECISION PH_LIM(2),TH_LIM(2)
       REAL PH_LIM_R(2),TH_LIM_R(2)
 !      COMPLEX, ALLOCATABLE :: ZT(:,:,:)
@@ -4204,26 +4217,21 @@
 !     PREPARE STORAGE ON LEVEL BOUNDARIES
 !
       IF(T2D_FILES(T2DBB1)%NAME(1:1).EQ.' ') THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'FICHIER TPXO POUR H NON DISPONIBLE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'TPXO FILE FOR H NOT AVAILABLE'
+        WRITE(LU,*) 'TPXO FILE FOR H NOT AVAILABLE'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF(LNG.EQ.1) WRITE(LU,*) 'NIVEAU MOYEN BASE SUR TPXO :'
-      IF(LNG.EQ.2) WRITE(LU,*) 'MEAN SEA LEVEL BASED ON TPXO:'
+      WRITE(LU,*) 'MEAN SEA LEVEL BASED ON TPXO:'
 !
 !-----------------------------------------------------------------------
 !
 !     READ AVAILABLE DIMENSIONS
 !
       REWIND(T2D_FILES(T2DBB1)%LU)
-!> JR @ RWTH: READING AND WRITING ASSUMED ARRAYS
-!      READ(T2D_FILES(T2DBB1)%LU) N,M,NC,TH_LIM_R,PH_LIM_R,C_ID_MOD(1:NC)
       READ(T2D_FILES(T2DBB1)%LU) N,M,NC,
-     $     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
-     $     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
-     $     C_ID_MOD(1:NC)
-!< JR @ RWTH
+     &     ( TH_LIM_R(I), I=1, SIZE(TH_LIM_R,1) ),
+     &     ( PH_LIM_R(I), I=1, SIZE(PH_LIM_R,1) ),
+     &     C_ID_MOD(1:NC)
 !
 !-----------------------------------------------------------------------
 !
@@ -4254,14 +4262,48 @@
 !  WARNING!!! IN TELEMAC DICO, LAMBD0 IS LATITUDE AND PHI0 IS LONGITUDE
 !  LAMBD0 AND PHI0 ARE NOT USED FOR GEOSYST = 2 OR 3
       IF(GEOSYST.EQ.2.OR.GEOSYST.EQ.3.OR.GEOSYST.EQ.5) THEN
-        CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                               LON(1:NPOIN),LAT(1:NPOIN),
-     &                               GEOSYST,NUMZONE,PHI0,LAMBD0)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_MERCATOR_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                 LON(1:NPOIN),LAT(1:NPOIN),
+     &                                 GEOSYST,NUMZONE,PHI0,LAMBD0)
+        ENDIF
 !  NTF LAMBERT
       ELSEIF(GEOSYST.EQ.4) THEN
-        CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
-     &                              LON(1:NPOIN),LAT(1:NPOIN),
-     &                              NUMZONE)
+!       POSSIBLE OFFSET STORED IN THE GEOMETRY FILE
+        IF(I_ORIG.NE.0.OR.J_ORIG.NE.0) THEN
+          X_ORIG = DBLE(I_ORIG)
+          Y_ORIG = DBLE(J_ORIG)
+!         X AND Y ARE READ ONLY => OTHER ARRAYS XT AND YT
+          ALLOCATE( XT(NPOIN) )
+          ALLOCATE( YT(NPOIN) )
+          DO K=1,NPOIN
+            XT(K) = X(K) + X_ORIG
+            YT(K) = Y(K) + Y_ORIG
+          ENDDO
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,XT(1:NPOIN),YT(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+          DEALLOCATE( XT,YT )
+        ELSE
+          CALL CONV_LAMBERT_TO_DEGDEC(NPOIN,X(1:NPOIN),Y(1:NPOIN),
+     &                                LON(1:NPOIN),LAT(1:NPOIN),
+     &                                NUMZONE,T2D_FILES(T2DL93)%LU)
+        ENDIF
 !  WGS84 LONGITUDE/LATITUDE
       ELSEIF(GEOSYST.EQ.1) THEN
         DO K=1,NPOIN
@@ -4284,56 +4326,29 @@
         ENDDO
       ELSEIF(GEOSYST.EQ.-1) THEN
 !  DEFAULT VALUE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'VALEUR PAR DEFAUT INCORRECTE POUR LE SYSTEME'
-          WRITE(LU,*) 'GEOGRAPHIQUE. CHOISIR PARMI LES CHOIX POSSIBLES'
-          WRITE(LU,*) 'OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
-          WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
-          WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'INCORRECT DEFAULT VALUE FOR THE GEOGRAPHIC'
+        WRITE(LU,*) 'SYSTEM. TO BE CHOSEN AMONG THE POSSIBLE CHOICES'
+        WRITE(LU,*) 'OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'SYSTEME GEOGRAPHIQUE DE COORDONNEES NON TRAITE.'
-          WRITE(LU,*) 'CHANGEZ DE SYSTEME OU IMPLEMENTEZ LA CONVERSION'
-          WRITE(LU,*) 'VOUS-MEME AVEC LE CHOIX 0 DANS BORD_TIDAL_BC.F :'
-          WRITE(LU,*) '0 : DEFINI PAR L UTILISATEUR ;'
-          WRITE(LU,*) '1 : WGS84 LONGITUDE/LATITUDE IN DEGRES REELS ;'
-          WRITE(LU,*) '2 : WGS84 NORD UTM ;'
-          WRITE(LU,*) '3 : WGS84 SUD UTM ;'
-          WRITE(LU,*) '4 : LAMBERT ;'
-          WRITE(LU,*) '5 : MERCATOR POUR TELEMAC.'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
-          WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
-          WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
-          WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
-          WRITE(LU,*) '0: DEFINED BY USER,'
-          WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
-          WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
-          WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
-          WRITE(LU,*) '4: LAMBERT,'
-          WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
-        ENDIF
+        WRITE(LU,*) 'GEOGRAPHIC SYSTEM FOR COORDINATES'
+        WRITE(LU,*) 'NOT TAKEN INTO ACCOUNT.'
+        WRITE(LU,*) 'CHANGE THE SYSTEM OR IMPLEMENT THE CONVERSION'
+        WRITE(LU,*) 'BY YOURSELF WITH CHOICE 0 IN BORD_TIDAL_BC.F:'
+        WRITE(LU,*) '0: DEFINED BY USER,'
+        WRITE(LU,*) '1: WGS84 LONGITUDE/LATITUDE IN REAL DEGREES,'
+        WRITE(LU,*) '2: WGS84 NORTHERN UTM,'
+        WRITE(LU,*) '3: WGS84 SOUTHERN UTM,'
+        WRITE(LU,*) '4: LAMBERT,'
+        WRITE(LU,*) '5: MERCATOR FOR TELEMAC.'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -4347,8 +4362,7 @@
 !
 !     GET DATA FROM THE H-FILE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - OBTENTION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - ACQUIRING LEVELS'
+      WRITE(LU,*) ' - ACQUIRING LEVELS'
 !
       ALLOCATE( ZT_R(NCON,N,M), ZT_I(NCON,N,M), MASKT(N,M) )
       DO J=1,M
@@ -4379,8 +4393,7 @@
 !
 !     INTERPOLATE TPXO IN SPACE
 !
-      IF(LNG.EQ.1) WRITE(LU,*) ' - INTERPOLATION DES NIVEAUX'
-      IF(LNG.EQ.2) WRITE(LU,*) ' - INTERPOLATING LEVELS'
+      WRITE(LU,*) ' - INTERPOLATING LEVELS'
 !
       ALLOCATE( ZCON_R(NCON), ZCON_I(NCON) )
       DO IPOIN = 1,NPOIN
@@ -4400,15 +4413,14 @@
       DEALLOCATE( ZCON_R,ZCON_I,ZT_R,ZT_I,MASKT )
       DEALLOCATE( LON,LAT )
 !
-      IF(LNG.EQ.1) WRITE(LU,*) 'FIN DE CONSTRUCTION DE NIVEAU MOYEN'
-      IF(LNG.EQ.2) WRITE(LU,*) 'END OF BUILDING OF MEAN SEA LEVEL'
+      WRITE(LU,*) 'END OF BUILDING OF MEAN SEA LEVEL'
 !
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE CD2MSL_TPXO
-!                    ***********************
-                     SUBROUTINE DEALLOC_TPXO
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE DEALLOC_TPXO
+!                   ***********************
 !
 !***********************************************************************
 ! TELEMAC2D   V6P2                                   16/01/2012

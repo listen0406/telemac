@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ MODULE M_APIMASCARET_I
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. LACOMBE
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
   implicit none
   interface
@@ -70,11 +70,12 @@ MODULE M_APIMASCARET_I
    ! Supprime l'etat courant d'une instance de Mascaret et l'initialise a partir d'un etat prealablement sauvegarde par SAVE_ETAT_MASCARET
    ! Supprime la sauvegarde de l'State.
    !.................................................................................................................................
-    subroutine SET_ETAT_MASCARET(Erreur, Identifiant, IdentifiantEtat)
+    subroutine SET_ETAT_MASCARET(Erreur, Identifiant, IdentifiantEtat, AndDelete)
         implicit none
         integer, intent(out) :: Erreur                ! different de 0 si erreur
         integer, intent(in ) :: Identifiant           ! Identifiant de l'instance de Mascaret dont l'etat est modifie
         integer, intent(in ) :: IdentifiantEtat       ! Identifiant de l'etat Mascaret sauvegarde
+        integer, intent(in ) :: AndDelete             ! Efface l'etat sauvegarde si different de zero
     end subroutine SET_ETAT_MASCARET
     
    !.................................................................................................................................
@@ -135,6 +136,17 @@ MODULE M_APIMASCARET_I
        real(8), dimension(*), intent(in)           :: Z                    ! Tableau des cotes de la ligne d'eau initiale
        integer, intent(in )                        :: Taille               ! Taille des 2 tableaux Q et Z
    end subroutine INIT_LIGNE_MASCARET
+
+   !.................................................................................................................................
+   ! Importation de l'etat Tracer a partir du fichier natif contenant la concentration initiale ou a zero
+   ! .................................................................................................................................
+   subroutine INIT_ETAT_TRACER(Erreur, Identifiant, Impression)
+       implicit none
+
+       integer, intent(out)                        :: Erreur         ! different de 0 si erreur
+       integer, intent(in )                        :: Identifiant    ! Identifiant de l'instance Mascaret retourne par "CREATE_MASCARET"
+       integer, intent(in )                        :: Impression     ! impression sur les fichiers listing (1-> Vrai 0-> Faux)
+   end subroutine INIT_ETAT_TRACER
 
    !.................................................................................................................................
    ! Calcul d'un nouvel etat au "TpsFinal" en utilisant le modele courant et l'etat precedent

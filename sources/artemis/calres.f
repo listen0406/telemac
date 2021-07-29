@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE CALRES
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALRES
+!                   *****************
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES THE WAVE HEIGHT AND PHASE, SPEEDS
@@ -32,6 +32,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   Removed unnecessary references to PI
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -44,32 +49,24 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI
-      DOUBLE PRECISION BID
-!
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN, ATAN
+      INTRINSIC ATAN2
 !
 !-----------------------------------------------------------------------
 !
       DOUBLE PRECISION, PARAMETER :: ZERO = 1.D-10
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER (PI = 3.1415926535897932384626433D0)
-!      PARAMETER (RADDEG = 57.29577951D0)
-!< SEB @ HRW
 !
 !=======================================================================
 ! WAVE HEIGHT HHO <=> Hm0
 !=======================================================================
 !
-      CALL OS( 'X=N(Y,Z)', T1, PHIR, PHII , BID             )
+      CALL OS('X=N(Y,Z)', X=T1, Y=PHIR, Z=PHII)
       IF (COURANT) THEN
 !     WE USE WR (RELATIVE PULSATION)
-        CALL OS( 'X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
-        CALL OS( 'X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
+        CALL OS('X=CY    ', X=T2   ,Y=WR, C=2.D0/GRAV)
+        CALL OS('X=YZ    ', X=HHO  ,Y=T1, Z=T2 )
       ELSE
 !     WE USE OMEGA
-        CALL OS( 'X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
+        CALL OS('X=CY    ', X=HHO  ,Y=T1, C=2.D0*OMEGA/GRAV)
       ENDIF
 !
 !=======================================================================

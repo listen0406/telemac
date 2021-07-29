@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DOWNUP
-!                    *****************
+!                   *****************
+                    SUBROUTINE DOWNUP
+!                   *****************
 !
      &(X, A,B ,DITR,MESH)
 !
@@ -118,9 +118,7 @@
       ELSEIF(A%TYPE.EQ.4) THEN
         SA = A%N
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,300) A%TYPE
-        IF (LNG.EQ.2) WRITE(LU,400) A%TYPE
-300     FORMAT(1X,'DOWNUP (BIEF) :',1I6,' TYPE DE A NON PREVU.')
+        WRITE(LU,400) A%TYPE
 400     FORMAT(1X,'DOWNUP (BIEF) :',1I6,' UNEXPECTED TYPE FOR A.')
         CALL PLANTE(1)
         STOP
@@ -169,9 +167,7 @@
         ENDDO ! I
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,301)
-        IF (LNG.EQ.2) WRITE(LU,401)
-301     FORMAT(1X,'DOWNUP (BIEF) : CAS NON PREVU')
+        WRITE(LU,401)
 401     FORMAT(1X,'DOWNUP (BIEF) : UNEXPECTED CASE')
         CALL PLANTE(1)
         STOP

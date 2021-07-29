@@ -24,26 +24,8 @@
 ! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
 ! | TFAST1,2       | -->| TABLEAUX DE TRAVAIL (FASTTABS)
 ! | ADDFAS         | -->| INDICATEUR UTILISATION DES C.L. (FASTTABS)
-! !________________!____!______________________________________________
-! ! COMMON:        !    !
-! !  GEO:          !    !
-! !    MESH        ! -->! TYPE DES ELEMENTS DU MAILLAGE
-! !    NDP         ! -->! NOMBRE DE NOEUDS PAR ELEMENTS
-! !    NPOIN       ! -->! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! !    NELEM       ! -->! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !    NPMAX       ! -->! DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! !                !    ! (NPMAX = NPOIN + 100)
-! !    NELMAX      ! -->! DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! !                !    ! LES ELEMENTS (NELMAX = NELEM + 200)
-! !  FICH:         !    !
-! !    NRES        !--> ! NUMERO DU CANAL DU FICHIER DE SERAFIN
-! !    NGEO       !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !    NLIM      !--> ! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! !    NFO1      !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! !                !    !
-! !  INFO:         !    !
-! !    LNG         !--> ! LANGUE UTILISEE
-! !    LU          !--> ! CANAL DE SORTIE DES MESSAGES
+! ! NGEO           !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
+! ! NFO1           !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
 ! !________________!____!______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -52,7 +34,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,NELMAX,NPMAX
+      USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
       IMPLICIT NONE
 !
       INTEGER, INTENT(IN) :: NGEO, NFO1
@@ -233,12 +215,7 @@
       GO TO 40
  3000 RETURN
  8000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4000)
-      IF (LNG.EQ.2) WRITE (LU,4001)
- 4000 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECFAS : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER DE MAILLAGE FASTTABS.'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4001)
  4001 FORMAT (//,1X,'****************************'
      &        ,/,1X,'SUBROUTINE LECFAS :'
      &        ,/,1X,'ERROR READING FASTTABS FILE.'
@@ -246,12 +223,7 @@
       CALL PLANTE(1)
       STOP
  9000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4010)
-      IF (LNG.EQ.2) WRITE (LU,4011)
- 4010 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECFAS : FIN DU FICHIER'
-     &        ,/,1X,'DE MAILLAGE FASTTABS RENCONTREE'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4011)
  4011 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECFAS : UNEXPECTED END OF'
      &        ,/,1X,'FASTTABS FILE ENCOUNTERED'
@@ -259,13 +231,7 @@
       CALL PLANTE(1)
       STOP
  8010 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4020)
-      IF (LNG.EQ.2) WRITE (LU,4021)
- 4020 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECFAS : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER CONDITIONS LIMITES '
-     &        ,/,1X,'DE FASTTABS'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4021)
  4021 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECFAS : ERROR READING'
      &        ,/,1X,'FASTTABS BOUNDARY CONDITION FILE'
@@ -273,12 +239,7 @@
       CALL PLANTE(1)
       STOP
  9010 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4030)
-      IF (LNG.EQ.2) WRITE (LU,4031)
- 4030 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECFAS :'
-     &        ,/,1X,'FIN DU FICHIER CONDITIONS LIMITES RENCONTRE'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4031)
  4031 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECFAS : END OF'
      &        ,/,1X,'FASTTABS BOUNDARY CONDITION FILE ENCOUNTERED'

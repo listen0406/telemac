@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT05BB
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT05BB
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 ,
      &  A21 , A22 , A23 , A24 ,
@@ -470,9 +470,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,10) IELMU,IELMV
-        IF (LNG.EQ.2) WRITE(LU,11) IELMU,IELMV
-10      FORMAT(1X,'MT05BB (BIEF) : TYPES DE VITESSES NON PREVU : ',2I6)
+        WRITE(LU,11) IELMU,IELMV
 11      FORMAT(1X,
      &  'MT05BB (BIEF) : TYPES OF VELOCITIES NOT AVAILABLE : ',2I6)
         CALL PLANTE(0)

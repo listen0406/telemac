@@ -2,9 +2,8 @@
                         SUBROUTINE QWIND3
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , TETA  , NF    , NPLAN , NPOIN2, CIMPLI, COEFWD,
-     &  COEFWE, COEFWF, COEFWH, BETAN , BETAO , DIRN  , DIRO  )
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  NF    , NDIRE , NPOIN2, BETAN , BETAO , DIRN  , DIRO  )
 !
 !**********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -36,17 +35,12 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BETAN          |<--| WORK TABLE
 !| BETAO          |<--| WORK TABLE
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERMS
-!| COEFWD         |-->| COEFFICIENT D OF YAN WIND GENERATION MODEL
-!| COEFWE         |-->| COEFFICIENT E OF YAN WIND GENERATION MODEL
-!| COEFWF         |-->| COEFFICIENT F OF YAN WIND GENERATION MODEL
-!| COEFWH         |-->| COEFFICIENT H OF YAN WIND GENERATION MODEL
 !| DIRN           |<--| WORK TABLE
 !| DIRO           |<--| WORK TABLE
 !| F              |-->| DIRECTIONAL SPECTRUM
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
@@ -62,24 +56,28 @@
 !
 !**********************************************************************
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,CIMPLI, FREQ, TETA,
+     &                                 COEFWD, COEFWE, COEFWF, COEFWH 
+!FROM TOMAWAC MODULE
+! CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
+! COEFWD          COEFFICIENT D OF YAN WIND GENERATION MODEL
+! COEFWE          COEFFICIENT E OF YAN WIND GENERATION MODEL
+! COEFWF          COEFFICIENT F OF YAN WIND GENERATION MODEL
+! COEFWH          COEFFICIENT H OF YAN WIND GENERATION MODEL
 !
       USE INTERFACE_TOMAWAC, EX_QWIND3 => QWIND3
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)   ::    NF  , NPLAN        , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: CIMPLI
-      DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF)     , TETA(NPLAN)
+      INTEGER, INTENT(IN)   ::    NF  , NDIRE        , NPOIN2
       DOUBLE PRECISION, INTENT(IN)   :: TWOLD(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: COEFWD, COEFWE, COEFWF, COEFWH
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT):: DIRO(NPOIN2) , DIRN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: BETAN(NPOIN2), BETAO(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -93,7 +91,7 @@
 !
 !.....LOOP ON THE DISCRETISED DIRECTIONS
 !     """"""""""""""""""""""""""""""""""""""""""""
-      DO JP=1,NPLAN
+      DO JP=1,NDIRE
 !
 !.......PRECOMPUTES THE DIRECTIONAL DEPENDENCES
 !       """"""""""""""""""""""""""""""""""""""""""""""
@@ -124,8 +122,9 @@
 !         """"""""""""""""""""""""""""""""
           DO IP = 1,NPOIN2
             TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF)
-     &           + (DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP)) * F(IP,JP,IFF)
-            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + BETAN(IP)
+     &           + MAX((DIMPLI*BETAO(IP)+CIMPLI*BETAN(IP))*F(IP,JP,IFF)
+     &                 ,0.D0)
+            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + MAX(BETAN(IP),0.D0)
           ENDDO
 !
         ENDDO

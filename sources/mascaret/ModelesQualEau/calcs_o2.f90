@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -24,7 +24,7 @@ SUBROUTINE CALCS_O2( RNU , S , &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : MODELE DE QUALITE D'EAU OXYGENE DISSOUS
@@ -96,7 +96,7 @@ SUBROUTINE CALCS_O2( RNU , S , &
 !-----------------------------------------------------------------------
 !***********************************************************************
 
-   USE M_PRECISION 
+   USE M_PRECISION
    USE M_CONSTANTES_TRACER_T
    USE M_PARAMETRES_QUALITE_EAU_T
    USE M_SINGULARITE_T
@@ -125,7 +125,7 @@ SUBROUTINE CALCS_O2( RNU , S , &
    REAL(DOUBLE)                              :: CORR1    , CORR2 , CORR1T, CORR2T
    INTEGER     , DIMENSION (Nbsing)          :: NUMSEUI
    INTEGER FORMK2 , FORMCS , FORMRS , NBSEUI
-   INTEGER I , J , K , KP1
+   INTEGER I , K , KP1
    INTEGER :: IF1 = 0
    !
    SAVE TEMP
@@ -271,3 +271,344 @@ SUBROUTINE CALCS_O2( RNU , S , &
 
    RETURN
 END SUBROUTINE CALCS_O2
+
+subroutine GET_TAB_VAR_CALCS_O2(i, tabNomVar, tabDescriptionVar)
+   integer , intent(inout)                                  :: i                 ! indiceTableaux
+   character(len= 40), dimension(*)                :: tabNomVar         ! Tableau des noms de variable du modele ou de l'etat
+   character(len=110), dimension(*)                :: tabDescriptionVar ! Tableau des description de variable du modele ou de l'etat
+
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.K1"
+   tabDescriptionVar(i) ="Water Quality O2: const de cinet. de degrad. de la charge org."
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.K4"
+   tabDescriptionVar(i) ="Water Quality O2: const de cinet. de nitrification"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.BEN"
+   tabDescriptionVar(i) ="Water Quality O2: demande benthique"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.PHOTO"
+   tabDescriptionVar(i) ="Water Quality O2: photosynthese"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.RESP"
+   tabDescriptionVar(i) ="Water Quality O2: respiration vegetale"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.K2"
+   tabDescriptionVar(i) ="Water Quality O2: coefficient de reaeration"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.FORMK2"
+   tabDescriptionVar(i) ="Water Quality O2: formule de calcul de K2"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.CS"
+   tabDescriptionVar(i) ="Water Quality O2: conc de saturation en oxygene de l'eau"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.FORMCS"
+   tabDescriptionVar(i) ="Water Quality O2: coef de correction des formules avec temp"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.TEMP"
+   tabDescriptionVar(i) ="Water Quality O2: temperature"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.RS"
+   tabDescriptionVar(i) ="Water Quality O2: coefficient de reaeration aux seuils"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.FORMRS"
+   tabDescriptionVar(i) ="Water Quality O2: formule de calcul de RS"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.NBSEUI"
+   tabDescriptionVar(i) ="Water Quality O2: nombre de seuils"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.ARS"
+   tabDescriptionVar(i) ="Water Quality O2: coefficient a des formules de calcul de R"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.BRS"
+   tabDescriptionVar(i) ="Water Quality O2: coefficient b des formules de calcul de R"
+   i=i+1
+   tabNomVar(i)         ="Model.Tracer.ParPhy.O2.NUMSEUI"
+   tabDescriptionVar(i) ="Water Quality O2: index de seuil"
+   i=i+1
+
+end subroutine GET_TAB_VAR_CALCS_O2
+
+function GET_TYPE_VAR_CALCS_O2(NomVar, TypeVar, Categorie, Modifiable, dimVar, MessageErreur)
+   implicit none
+
+   integer                          :: GET_TYPE_VAR_CALCS_O2 ! different de 0 si erreur
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   character(LEN=10), intent(out)   :: TypeVar                  ! "INT" ou "DOUBLE" ou "BOOL" ou "STRING" ou "TABINT" ou "TABDOUBLE" ou "TABBOOL"
+   character(LEN=10), intent(out)   :: Categorie                ! "MODEL" ou "STATE"
+   logical          , intent(out)   :: Modifiable               ! Si vrai alors on peut utiliser une fonction SET_XXXX_TRACER sur la variable
+   integer          , intent(out)   :: dimVar                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TYPE_VAR_CALCS_O2 = 0
+   TypeVar               = ""
+   Categorie             = "MODEL"
+   Modifiable            = .TRUE.
+   dimVar                = 0
+   MessageErreur         = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.K1') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K4') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.BEN') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.PHOTO') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RESP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K2') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMK2') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.CS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMCS') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.TEMP') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RS') then
+      TypeVar = 'DOUBLE'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMRS') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NBSEUI') then
+      TypeVar = 'INT'
+      dimVar                = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      TypeVar = 'TABDOUBLE'
+      dimVar                = 1
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.BRS') then
+      TypeVar = 'TABDOUBLE'
+      dimVar                = 1
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.NUMSEUI') then
+      TypeVar = 'TABINT'
+      dimVar                = 1
+   else
+      GET_TYPE_VAR_CALCS_O2 = 1
+      TypeVar = "?"
+      Categorie             = "MODEL"
+      Modifiable            = .false.
+      dimVar                = -1
+      MessageErreur         = "GET_TYPE_VAR_CALCS_O2 - Unknown variable name"
+   end if
+
+end function GET_TYPE_VAR_CALCS_O2
+
+function GET_TAILLE_VAR_CALCS_O2(ParQual_Eau, NomVar, taille1, MessageErreur)
+
+   use M_PRECISION
+
+   implicit none
+
+   integer                          :: GET_TAILLE_VAR_CALCS_O2 ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in):: ParQual_Eau
+   character(LEN=40), intent(in)    :: NomVar                   ! Nom de la variable (notation pointe)
+   integer          , intent(out)   :: taille1                   ! dimension (c'est a dire le nombre d'indexe de 0 a 3)
+   character(LEN=256), intent(out)  :: MessageErreur            ! Message d'erreur
+
+   GET_TAILLE_VAR_CALCS_O2 = 0
+   taille1                 = 0
+   MessageErreur           = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.K1') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K4') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.BEN') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.PHOTO') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RESP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMK2') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.CS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMCS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.TEMP') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMRS') then
+      taille1 = 0
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NBSEUI') then
+      taille1 = 0
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      taille1 = int(ParQual_Eau(13))
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.BRS') then
+      taille1 = int(ParQual_Eau(13))
+   elseif ( NomVar == 'Model.Tracer.ParPhy.O2.NUMSEUI') then
+      taille1 =int(ParQual_Eau(13))
+   else
+      GET_TAILLE_VAR_CALCS_O2 = 1
+      taille1                 = 0
+      MessageErreur           = "GET_TAILLE_VAR_CALCS_O2 - Unknown variable name"
+   end if
+
+end function GET_TAILLE_VAR_CALCS_O2
+
+function GET_DOUBLE_CALCS_O2(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+
+   implicit none
+   integer                            :: GET_DOUBLE_CALCS_O2    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_DOUBLE_CALCS_O2 = 0
+   valeur                = -9999999.9999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.K1') then
+      valeur = ParQual_Eau(1)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K4') then
+      valeur = ParQual_Eau(2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.BEN') then
+      valeur = ParQual_Eau(3)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.PHOTO') then
+      valeur = ParQual_Eau(4)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RESP') then
+      valeur = ParQual_Eau(5)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K2') then
+      valeur = ParQual_Eau(6)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.CS') then
+      valeur = ParQual_Eau(8)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.TEMP') then
+      valeur = ParQual_Eau(10)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RS') then
+      valeur = ParQual_Eau(11)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      valeur = ParQual_eau(13+index1*3-2)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      valeur = ParQual_eau(13+index1*3-1)
+   else
+      GET_DOUBLE_CALCS_O2 = 1
+      valeur                = -9999999.9999
+      MessageErreur         = "GET_DOUBLE_CALCS_O2 - Unknown variable name"
+   end if
+end function GET_DOUBLE_CALCS_O2
+
+function GET_INT_CALCS_O2(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+
+   implicit none
+   integer                            :: GET_INT_CALCS_O2    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(in) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   integer,                intent(out):: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   GET_INT_CALCS_O2 = 0
+   valeur                = -9999999
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMK2') then
+      valeur = INT(ParQual_Eau(7))
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMCS') then
+      valeur = INT(ParQual_Eau(9))
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMRS') then
+      valeur = INT(ParQual_Eau(12))
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NBSEUI') then
+      valeur = INT(ParQual_Eau(13))
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NUMSEUI') then
+      valeur = INT(ParQual_eau(13+index1*3))
+   else
+      GET_INT_CALCS_O2 = 1
+      valeur                = -9999999
+      MessageErreur         = "GET_INT_CALCS_O2 - Unknown variable name"
+   end if
+end function GET_INT_CALCS_O2
+
+function SET_DOUBLE_CALCS_O2(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+
+   implicit none
+   integer                            :: SET_DOUBLE_CALCS_O2    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   real(DOUBLE),           intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_DOUBLE_CALCS_O2 = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.K1') then
+      ParQual_Eau(1) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K4') then
+      ParQual_Eau(2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.BEN') then
+      ParQual_Eau(3) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.PHOTO') then
+      ParQual_Eau(4) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RESP') then
+      ParQual_Eau(5) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.K2') then
+      ParQual_Eau(6) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.CS') then
+      ParQual_Eau(8) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.TEMP') then
+      ParQual_Eau(10) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.RS') then
+      ParQual_Eau(11) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      ParQual_eau(13+index1*3-2) = valeur
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.ARS') then
+      ParQual_eau(13+index1*3-1) = valeur
+   else
+      SET_DOUBLE_CALCS_O2 = 1
+      MessageErreur         = "SET_DOUBLE_CALCS_O2 - Unknown variable name"
+   end if
+end function SET_DOUBLE_CALCS_O2
+
+function SET_INT_CALCS_O2(ParQual_Eau, NomVar, index1, valeur, MessageErreur)
+
+   use M_PRECISION
+
+   implicit none
+   integer                            :: SET_INT_CALCS_O2    ! different de 0 si erreur
+   real(DOUBLE), dimension(*), intent(inout) :: ParQual_Eau                   ! Instance du type derive dont on souhaite recuperer la valeur
+   character(len= 40),     intent(in) :: NomVar                     ! Nom de la variable du modele
+   integer,                intent(in) :: index1                     ! valeur du 1er indice
+   integer,                intent(in) :: valeur                     ! valeur du real(DOUBLE) de l'instance pour les indexes specifies
+   character(LEN=256),     intent(out):: MessageErreur              ! Message d'erreur
+
+   SET_INT_CALCS_O2 = 0
+   MessageErreur          = ""
+
+   if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMK2') then
+      ParQual_Eau(7) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMCS') then
+      ParQual_Eau(9) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.FORMRS') then
+      ParQual_Eau(12) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NBSEUI') then
+      ParQual_Eau(13) = DBLE(valeur)
+   else if ( NomVar == 'Model.Tracer.ParPhy.O2.NUMSEUI') then
+      ParQual_eau(13+index1*3) = DBLE(valeur)
+   else
+      SET_INT_CALCS_O2 = 1
+      MessageErreur         = "SET_INT_CALCS_O2 - Unknown variable name"
+   end if
+end function SET_INT_CALCS_O2

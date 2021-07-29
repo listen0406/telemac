@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LICHEK
-!                    *****************
+!                   *****************
+                    SUBROUTINE LICHEK
+!                   *****************
 !
      &(LIMPRP,NPTFR,IKLBOR,NELEB2,NELEBX2)
 !
@@ -92,16 +92,16 @@
           IF(LIUBOF%I(IPOIN2).EQ.KLOG.OR.
      &       LIVBOF%I(IPOIN2).EQ.KLOG.OR.
      &       LIWBOF%I(IPOIN2).EQ.KLOG) THEN
-             LIUBOF%I(IPOIN2) = KLOG
-             LIVBOF%I(IPOIN2) = KLOG
-             LIWBOF%I(IPOIN2) = KLOG
+            LIUBOF%I(IPOIN2) = KLOG
+            LIVBOF%I(IPOIN2) = KLOG
+            LIWBOF%I(IPOIN2) = KLOG
           ENDIF
           IF(LIUBOS%I(IPOIN2).EQ.KLOG.OR.
      &       LIVBOS%I(IPOIN2).EQ.KLOG.OR.
      &       LIWBOS%I(IPOIN2).EQ.KLOG) THEN
-             LIUBOS%I(IPOIN2) = KLOG
-             LIVBOS%I(IPOIN2) = KLOG
-             LIWBOS%I(IPOIN2) = KLOG
+            LIUBOS%I(IPOIN2) = KLOG
+            LIVBOS%I(IPOIN2) = KLOG
+            LIWBOS%I(IPOIN2) = KLOG
           ENDIF
         ENDDO
 !
@@ -109,9 +109,9 @@
           IF(LIUBOL%I(IPTFR3).EQ.KLOG .OR.
      &       LIVBOL%I(IPTFR3).EQ.KLOG .OR.
      &       LIWBOL%I(IPTFR3).EQ.KLOG) THEN
-             LIUBOL%I(IPTFR3) = KLOG
-             LIVBOL%I(IPTFR3) = KLOG
-             LIWBOL%I(IPTFR3) = KLOG
+            LIUBOL%I(IPTFR3) = KLOG
+            LIVBOL%I(IPTFR3) = KLOG
+            LIWBOL%I(IPTFR3) = KLOG
           ENDIF
         ENDDO
 !
@@ -136,8 +136,7 @@
       ELSEIF(LIHBOR%I(IPTFR).EQ.KLOG ) THEN
         LIMPRP(IPTFR,1) = KDDL
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,101) IPTFR,LIHBOR%I(IPTFR)
-        IF(LNG.EQ.2) WRITE(LU,102) IPTFR,LIHBOR%I(IPTFR)
+        WRITE(LU,102) IPTFR,LIHBOR%I(IPTFR)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -157,8 +156,7 @@
       ELSEIF(LIUBOL%I(IPTFR3).EQ.KLOG ) THEN
         LIMPRP(IPTFR,2) = KDDL
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,201) IPTFR3,LIUBOL%I(IPTFR3)
-        IF(LNG.EQ.2) WRITE(LU,202) IPTFR3,LIUBOL%I(IPTFR3)
+        WRITE(LU,202) IPTFR3,LIUBOL%I(IPTFR3)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -176,8 +174,7 @@
       ELSEIF(LIVBOL%I(IPTFR3).EQ.KLOG ) THEN
         LIMPRP(IPTFR,3) = KDDL
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,301) IPTFR3,LIVBOL%I(IPTFR3)
-        IF(LNG.EQ.2) WRITE(LU,302) IPTFR3,LIVBOL%I(IPTFR3)
+        WRITE(LU,302) IPTFR3,LIVBOL%I(IPTFR3)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -205,8 +202,7 @@
       ELSEIF(LIHBOR%I(IPTFR).EQ.KLOG ) THEN
         LIMPRP(IELEB,4) = KNEU
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,101) IPTFR,LIHBOR%I(IPTFR)
-        IF(LNG.EQ.2) WRITE(LU,102) IPTFR,LIHBOR%I(IPTFR)
+        WRITE(LU,102) IPTFR,LIHBOR%I(IPTFR)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -231,8 +227,7 @@
       ELSEIF(LIUBOL%I(IPTFR3).EQ.KLOG ) THEN
         LIMPRP(IELEB,5) = KNEU
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,201) IPTFR3,LIUBOL%I(IPTFR3)
-        IF(LNG.EQ.2) WRITE(LU,202) IPTFR3,LIUBOL%I(IPTFR3)
+        WRITE(LU,202) IPTFR3,LIUBOL%I(IPTFR3)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -255,8 +250,7 @@
       ELSEIF(LIVBOL%I(IPTFR3).EQ.KLOG ) THEN
         LIMPRP(IELEB,6) = KNEU
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,301) IPTFR3,LIVBOL%I(IPTFR3)
-        IF(LNG.EQ.2) WRITE(LU,302) IPTFR3,LIVBOL%I(IPTFR3)
+        WRITE(LU,302) IPTFR3,LIVBOL%I(IPTFR3)
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -310,11 +304,8 @@
 !
 !-----------------------------------------------------------------------
 !
-101   FORMAT(' LICHEK: POINT DE BORD',I5,'LIHBOR = ',1I6)
 102   FORMAT(' LICHEK: BOUNDARY NODE',I5,'LIHBOR = ',1I6)
-201   FORMAT(' LICHEK: POINT DE BORD',I5,'LIUBOL = ',1I6)
 202   FORMAT(' LICHEK: BOUNDARY NODE',I5,'LIUBOL = ',1I6)
-301   FORMAT(' LICHEK: POINT DE BORD',I5,'LIVBOL = ',1I6)
 302   FORMAT(' LICHEK: BOUNDARY NODE',I5,'LIVBOL = ',1I6)
 !
 !-----------------------------------------------------------------------

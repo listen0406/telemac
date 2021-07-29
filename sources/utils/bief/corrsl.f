@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CORRSL
-!                    *****************
+!                   *****************
+                    SUBROUTINE CORRSL
+!                   *****************
 !
      &(NEWSL,OLDSL,ZF,MESH)
 !
@@ -80,9 +80,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) IELM
-        IF(LNG.EQ.2) WRITE(LU,11) IELM
-10      FORMAT(1X,'CORRSL : DISCRETISATION INCONNUE :',I6)
+        WRITE(LU,11) IELM
 11      FORMAT(1X,'CORRSL: UNKNOWN DISCRETIZATION :',I6)
         CALL PLANTE(1)
         STOP

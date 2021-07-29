@@ -2,9 +2,8 @@
                         SUBROUTINE QDSCUR
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , CF    , XK    , FREQ  , USOLD , USNEW ,
-     &  DEPTH , PROINF, CDSCUR, CMOUT4, NF    , NPLAN , NPOIN2, CIMPLI,
-     &  F_INT  , BETOTO, BETOTN)
+     &( TSTOT , TSDER , F     , CF    , XK    , USOLD , USNEW ,
+     &  NF    , NDIRE , NPOIN2, F_INT , BETOTO, BETOTN)
 !
 !**********************************************************************
 ! TOMAWAC   V7P0                                 30/07/2014
@@ -26,18 +25,12 @@
 !| BETOTN         |<->| WORK TABLE
 !| BETOTO         |<->| WORK TABLE
 !| F_INT          |<->| WORK TABLE
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !| CF             |-->| ADVECTION FIELD ALONG FREQUENCY
-!| CDSCUR         |-->| WESTHUYSEN WAVE BLOCKING COEFFICIENT
-!| CMOUT4         |-->| WESTHUYSEN SATURATION THRES. FOR THE DISSIPATION
-!| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |-->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| USNEW          |-->| FRICTION VELOCITY AT TIME N+1
@@ -49,10 +42,14 @@
 !
 !  - THE CONSTANT CDSCUR (C"dis,break) UTILISED IN WESTHUYSEN (2012)
 !                                    IS EQUAL TO 0.65 BY DEFAULT
+!    CDSCUR       COEFFICIENT OF DISSIPATION BY STRONG CURRENT
 !  - THE CONSTANT CMOUT4 (Br) UTILISED IN WESTHUYSEN (2007)
 !                                    IS EQUAL TO 1.75*10^(-3)
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
+     &                       CIMPLI, FREQ, DEPTH, PROINF
+! FROM TOMAWAC MODULE      
+! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QDSCUR => QDSCUR
@@ -61,32 +58,27 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CMOUT4, CDSCUR
-      DOUBLE PRECISION, INTENT(IN)    :: CIMPLI
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
       DOUBLE PRECISION, INTENT(IN)    :: USNEW(NPOIN2),USOLD(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF),DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: F_INT(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETOTN(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NPLAN,NF)
-      LOGICAL, INTENT(IN)             :: PROINF
+      DOUBLE PRECISION, INTENT(INOUT) :: BETOTO(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: BETOTN(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: CF(NPOIN2,NDIRE,NF)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER JP,IFF,IP
       DOUBLE PRECISION P0O,P0N,W,SURDEUPIFREQ,B,DTETAR
       DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
-!
-      INTRINSIC SQRT,TANH,DBLE,SINH
+      DOUBLE PRECISION AA,BB,CC
 !
 !-----------------------------------------------------------------------
 !
-      DTETAR=1.D0/DBLE(NPLAN)
+      DTETAR=1.D0/DBLE(NDIRE)
       W=25.D0
       SURCMOUT4=1.D0/CMOUT4
 !
@@ -99,7 +91,7 @@
         DO IP=1,NPOIN2
           F_INT(IP)=F(IP,1,IFF)
         ENDDO
-        DO JP=2,NPLAN
+        DO JP=2,NDIRE
           DO IP=1,NPOIN2
             F_INT(IP)=F_INT(IP)+F(IP,JP,IFF)
           ENDDO
@@ -118,11 +110,12 @@
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-            DO JP=1,NPLAN
-              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
+            DO JP=1,NDIRE
+              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=AA*CC
+              BETOTN(IP,JP)=BB*CC
             ENDDO
 !
           ENDDO
@@ -139,11 +132,12 @@
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-            DO JP=1,NPLAN
-              BETOTO(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0O/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTN(IP,JP)=-CDSCUR*SQBSCMOUT4**(P0N/2)*
-     &        MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
+            DO JP=1,NDIRE
+              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=AA*CC
+              BETOTN(IP,JP)=BB*CC
             ENDDO
 !
           ENDDO
@@ -152,7 +146,7 @@
 !
 !       TAKES THE SOURCE TERM INTO ACCOUNT
 !
-        DO JP=1,NPLAN
+        DO JP=1,NDIRE
           DO IP=1,NPOIN2
             TSTOT(IP,JP,IFF)=TSTOT(IP,JP,IFF)
      &      +(BETOTO(IP,JP)+CIMPLI*(BETOTN(IP,JP)-BETOTO(IP,JP)))

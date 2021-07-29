@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT05TT
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT05TT
+!                   *****************
 !
      &( T,XM,XMUL,SU,SV,SW,U,V,W,X,Y,Z,IKLE,NELEM,NELMAX)
 !
@@ -488,10 +488,7 @@
 !-----------------------------------------------------------------------
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,1000) SU%ELM,SV%ELM,SW%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
-1000    FORMAT(1X,'MT05TT (BIEF) : MAUVAIS TYPE DE U,V OU W : ',
-     &  I6,1X,I6,1X,I6)
+        WRITE(LU,1001) SU%ELM,SV%ELM,SW%ELM
 1001    FORMAT(1X,'MT05TT (BIEF) : WRONG TYPE OF U,V OR W: ',
      &  I6,1X,I6,1X,I6)
         CALL PLANTE(1)

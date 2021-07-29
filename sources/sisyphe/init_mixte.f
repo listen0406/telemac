@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE INIT_MIXTE
-!                    *********************
+!                   *********************
+                    SUBROUTINE INIT_MIXTE
+!                   *********************
 !
      &(XMVS,NPOIN,AVAIL,NSICLA,ES,ES_SABLE, ES_VASE,ELAY,NOMBLAY,
      & CONC_VASE,MS_SABLE,MS_VASE,ZF,ZR,AVA0,CONC,DEBU,MIXTE)
@@ -45,6 +45,12 @@
 !+        V7P1
 !+  small correction for continuous computation
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AVA0           |-->| VOLUME PERCENT
 !| AVAIL          |<->| VOLUME PERCENT OF EACH CLASS
@@ -72,9 +78,7 @@
       USE DECLARATIONS_SISYPHE, ONLY :MASST,MASS0,T2
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -103,9 +107,6 @@
       INTEGER I,J,K,NK
       DOUBLE PRECISION HAUTSED
       DOUBLE PRECISION DIFF,EST
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -113,7 +114,6 @@
 ! DEFAULT INITIALISATION: ALL LAYERS ARE EMPTY EXCEPT BED LAYER
 ! OTHERWISE SET THICKNESS OF THE MUD LAYERS IN EPAI_VASE(I= 1, NCOUCH_TASS-1)
 !
-!CV V6P2 ..
 
 !  INITIALISATION OF ES : THICKNESS OF EACH LAYERS
 !  INIT_COMPO_COH : composition of the sediment bed : thickness of layers
@@ -180,15 +180,15 @@
 !
           EST=0.D0
 !
-!          IF(NOMBLAY.GT.1) THEN
+!         IF(NOMBLAY.GT.1) THEN
 !
-           DO J=1,NOMBLAY
-              EST=EST+ES(I,J)
-              CONC(I,J) = CONC_VASE(J)
-           ENDDO
-!          ELSE
-!            EST=ES(I,1)
-!          ENDIF
+          DO J=1,NOMBLAY
+            EST=EST+ES(I,J)
+            CONC(I,J) = CONC_VASE(J)
+          ENDDO
+!         ELSE
+!           EST=ES(I,1)
+!         ENDIF
 !
           DIFF= ELAY(I) - EST
 !
@@ -263,25 +263,16 @@
         MASVT=MASV0
         IF(MIXTE) MASST=MASS0
         IF (.NOT.MIXTE) THEN
-          IF(LNG.EQ.1) WRITE(LU,1) MASV0
-          IF(LNG.EQ.2) WRITE(LU,2) MASV0
+          WRITE(LU,2) MASV0
         ELSE
-          IF(LNG.EQ.1) WRITE(LU,10) MASV0, MASS0
-          IF(LNG.EQ.2) WRITE(LU,20) MASV0, MASS0
+          WRITE(LU,20) MASV0, MASS0
         ENDIF
       ENDIF
 !
-001   FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG')
 002   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG')
-010   FORMAT(1X,'MASSE INITIALE DU LIT DE VASE  : ', G20.11, ' KG',
-     &     /,1X,'MASSE INITIALE DU LIT DE SABLE : ', G20.11, ' KG')
 020   FORMAT(1X,'INITIAL MASS OF THE MUD BED: ', G20.11, ' KG',
      &     /,1X,'INITIAL MASS OF THE SAND BED: ', G20.11, ' KG')
-!
-!-----------------------------------------------------------------------
-!
-!1800  FORMAT(1X,'IL Y A PLUS DE ',1I6,' COUCHES DANS LA STRATIFICATION')
-!1815  FORMAT(1X,'THERE ARE MORE THAN ',1I6,' LAYERS IN STRATIFICATION')
+
 !
 !-----------------------------------------------------------------------
 !

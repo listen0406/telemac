@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE P_DOTPAIR
-!                    *********************
+!                   *********************
+                    SUBROUTINE P_DOTPAIR
+!                   *********************
 !
      &(NPOIN,X,Y,IFAC,PAIR)
 !
@@ -35,10 +35,11 @@
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
       INTEGER, INTENT(IN)          :: IFAC(NPOIN)
       DOUBLE PRECISION, INTENT(OUT) ::PAIR(2)
-      DOUBLE PRECISION :: P,S,H,R,Q
 
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
+      DOUBLE PRECISION :: P,S,H,R,Q
+      DOUBLE PRECISION :: TMP
       INTEGER I
 !
 !-----------------------------------------------------------------------
@@ -58,7 +59,8 @@
 
       DO I = 2 , NPOIN
         CALL TWOPROD(X(I),Y(I)*IFAC(I),H,R)
-        CALL TWOSUM(P,H,P,Q)
+        TMP = P
+        CALL TWOSUM(TMP,H,P,Q)
         S=S+(Q+R)
       END DO
       CALL TWOSUM(P,S,PAIR(1),PAIR(2))

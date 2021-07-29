@@ -1,14 +1,14 @@
-!                    ***************
-                     SUBROUTINE BORH
-!                    ***************
+!                   ***************
+                    SUBROUTINE BORH
+!                   ***************
 !
 !
 !***********************************************************************
-! ARTEMIS   V7P2                                     Nov 2016
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
-!brief    TAKES INTO ACCOUNT USER-SPECIFIED BOUNDARY CONDITIONS.
-!+              THEY ARE GIVEN BY SEGMENT.
+!brief    DEPRECATED TO BE REPLACED BY USER_BORH KEPT FOR RETRO
+!+        COMPATIBILITY
 !
 !history  J-M HERVOUET (LNH)
 !+
@@ -47,6 +47,11 @@
 !+   boundaries or if the user chooses not to use the cli file, but
 !+   does nothing by default
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -57,34 +62,16 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      DOUBLE PRECISION PI
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTRINSIC COS,SIN,ATAN
 !
-!-----------------------------------------------------------------------
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER( PI = 3.1415926535897932384626433D0)
-!< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
-! ALL ANGLES ARE IN  DEGREES
-!                    -------
-! ---------------------------------------
-! EXAMPLE
-! ---------------------------------------
-!
-!      DO I=1,NPTFR
-!        JB=BOUNDARY_COLOUR%I(I)
-!!       SOLID BOUNDARY
-!        IF(JB.GE.2.AND.JB.LE.139)THEN
-!          RP%R(I) = 1.D0
-!          TETAP%R(I) = 90.D0
-!          ALFAP%R(I) = 0.D0
-!        ENDIF
-!      ENDDO
+      ! USER FUNTION
+      CALL USER_BORH
 !
 !-----------------------------------------------------------------------
 !

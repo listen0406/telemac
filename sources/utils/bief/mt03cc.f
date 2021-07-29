@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT03CC
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT03CC
+!                   *****************
 !
      &( A11 , A12 , A13 , A14 , A15 , A16 ,
      &  A21 , A22 , A23 , A24 , A25 , A26 ,
@@ -1076,22 +1076,10 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,100) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,110) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,200) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,300)
-        IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.1) WRITE(LU,111) IELMG,SG%NAME
-        IF (LNG.EQ.1) WRITE(LU,201) IELMU,SU%NAME
-        IF (LNG.EQ.1) WRITE(LU,301)
-100     FORMAT(1X,'MT03CC (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-110     FORMAT(1X,'DISCRETISATION DE G : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-200     FORMAT(1X,'DISCRETISATION DE U : ',1I6,
-     &         1X,'NOM REEL : ',A6)
-300     FORMAT(1X,'CAS NON PREVU')
+        WRITE(LU,101) IELMF,SF%NAME
+        WRITE(LU,111) IELMG,SG%NAME
+        WRITE(LU,201) IELMU,SU%NAME
+        WRITE(LU,301)
 101     FORMAT(1X,'MT03CC (BIEF) :',/,
      &         1X,'DISCRETIZATION OF F:',1I6,
      &         1X,'REAL NAME: ',A6)

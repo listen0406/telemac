@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CALCOT
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALCOT
+!                   *****************
 !
      &(ZZ,HH)
 !
@@ -53,16 +53,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION RPLS,RPLI,ZFP,ZSP,DISBOT,DISSUR
-      DOUBLE PRECISION DISMIN_BOT,DISMIN_SUR,MIN_DZ
-      INTEGER IPOIN,IPLAN,I1,I2,ITRAC
+      INTEGER IPOIN,IPLAN,I1,I2
 !
 !***********************************************************************
-!
-!     HARDCODED
-!
-      DISMIN_SUR = 0.2D0
-      DISMIN_BOT = 0.2D0
-      MIN_DZ     = 0.D0
 !
 !     1) IN ALL CASES: FREE SURFACE = BOTTOM+DEPTH
 !
@@ -82,9 +75,7 @@
 !
       IF(TRANSF.EQ.0) THEN
 !
-        IF(LNG.EQ.1) WRITE(LU,81)
-        IF(LNG.EQ.2) WRITE(LU,82)
-81      FORMAT('CALCOT: TRANSFORMATION A PROGRAMMER PAR L''UTILISATEUR')
+        WRITE(LU,82)
 82      FORMAT('CALCOT: TRANSFORMATION TO BE PROGRAMMED BY USER')
         CALL PLANTE(1)
         STOP
@@ -95,9 +86,7 @@
 !
       ELSEIF(TRANSF.EQ.5.AND.AT.GT.1.D-4) THEN
 !
-!       ITRAC: CHOICE OF TRACER FOR ADAPTIVE MESH
-        ITRAC=1
-        CALL AMR_PLAN(ZZ,TA%ADR(ITRAC)%P%R,'A',NPOIN2,NPLAN,
+        CALL AMR_PLAN(ZZ,TA%ADR(ITRAC_AMR)%P%R,'A',NPOIN2,NPLAN,
      &                MESH2D%NSEG,MESH2D%GLOSEG%I,MESH2D%GLOSEG%DIM1,
      &                T3_01%R,T3_02%R,T3_03%R,T3_04%R,T3_05%R,T3_06,
      &                T3_06%R,IT1%I,T2_01,T2_01%R,T2_02%R,MESH2D,MESH3D)
@@ -167,24 +156,13 @@
           DO IPLAN=2,NPLAN-1
             DO IPOIN = 1,NPOIN2
               IF(ZZ(IPOIN,IPLAN).LT.ZZ(IPOIN,IPLAN-1)) THEN
-                IF(LNG.EQ.1) THEN
-                  WRITE(LU,*) 'CALCOT : LES PLANS ',IPLAN-1,' ET ',IPLAN
-                  WRITE(LU,*) '         SE CROISENT AU POINT ',IPOIN
-                  WRITE(LU,*) '         COTE BASSE : ',ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '         COTE HAUTE : ',ZZ(IPOIN,IPLAN)
-                  WRITE(LU,*) '         DIFFERENCE : ',ZZ(IPOIN,IPLAN)-
-     &                                                 ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '         HAUTEUR    : ',HH(IPOIN)
-                ENDIF
-                 IF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'CALCOT: PLANES ',IPLAN-1,' AND ',IPLAN
-                  WRITE(LU,*) '        INTERCROSS AT POINT ',IPOIN
-                  WRITE(LU,*) '        LOWER POINT : ',ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '        HIGHER POINT: ',ZZ(IPOIN,IPLAN)
-                  WRITE(LU,*) '        DIFFERENCE  : ',ZZ(IPOIN,IPLAN)-
-     &                                                 ZZ(IPOIN,IPLAN-1)
-                  WRITE(LU,*) '        DEPTH       : ',HH(IPOIN)
-                ENDIF
+                WRITE(LU,*) 'CALCOT: PLANES ',IPLAN-1,' AND ',IPLAN
+                WRITE(LU,*) '        INTERCROSS AT POINT ',IPOIN
+                WRITE(LU,*) '        LOWER POINT : ',ZZ(IPOIN,IPLAN-1)
+                WRITE(LU,*) '        HIGHER POINT: ',ZZ(IPOIN,IPLAN)
+                WRITE(LU,*) '        DIFFERENCE  : ',ZZ(IPOIN,IPLAN)-
+     &                                               ZZ(IPOIN,IPLAN-1)
+                WRITE(LU,*) '        DEPTH       : ',HH(IPOIN)
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -194,7 +172,7 @@
 !
 !       5) A POINT THAT IS TOO CLOSE TO THE LOWER ONE ON A VERTICAL
 !          IS PUT ON THE LOWER, I.E. A MINIMUM HEIGHT IS PRESCRIBED
-!          IN ELEMENTS, OTHERS ARE FRANKLY SMASHED. THIS IS NOT DONE
+!          IN ELEMENTS, OTHERS ARE TREATED AS CRUSHED. THIS IS NOT DONE
 !          FOR FREE SURFACE.
 !
         IF(NPLAN.GT.2.AND.MIN_DZ.GT.0.D0) THEN

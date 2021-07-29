@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -27,7 +27,7 @@ function AKIVM1( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 !                CALCUL DE L'INVARIANT DE RIEMMAN
 !                EN FONCTION DE LA SURFACE MOUILLEE SUR MAILLAGE INITIAL
@@ -102,6 +102,7 @@ function AKIVM1( &
    ! RECHERCHE DE L'INTERVALLE CONTENANT AKDES PAR DICHOTOMIE
    call DICHO( JG , JD , AKDES , AKGEO(NOEUD,:) , ERREUR )
    if( Erreur%Numero /= 0 ) then
+      AKIVM1 = 0.
       return
    endif
 

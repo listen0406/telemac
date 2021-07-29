@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FROPRO
-!                    *****************
+!                   *****************
+                    SUBROUTINE FROPRO
+!                   *****************
 !
      &(NBOR,IKLE,NELEM,NELMAX,NPOIN,NPMAX,NPTFR,IELM,
      & IKLEM1,LIMVOI,OPTASS,PRODUC,MXPTVS,T1,
@@ -84,9 +84,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IELM.NE.11) THEN
-        IF(LNG.EQ.1) WRITE(LU,900) IELM
-        IF(LNG.EQ.2) WRITE(LU,901) IELM
-900     FORMAT(1X,'FROPRO : IELM=',1I6,' TYPE D''ELEMENT INCONNU')
+        WRITE(LU,901) IELM
 901     FORMAT(1X,'FROPRO: IELM=',1I6,' UNKNOWN TYPE OF ELEMENT')
         CALL PLANTE(1)
         STOP
@@ -124,9 +122,7 @@
 !=======================================================================
 !
         IF(T1(1).EQ.0) THEN
-          IF(LNG.EQ.1) WRITE(LU,96)
-          IF(LNG.EQ.2) WRITE(LU,97)
-96        FORMAT(1X,'FROPRO : LE POINT 1 N''A PAS DE VOISIN')
+          WRITE(LU,97)
 97        FORMAT(1X,'FROPRO: POINT NUMBER 1 HAS NO NEIGHBOUR')
           CALL PLANTE(1)
           STOP
@@ -134,18 +130,13 @@
 !
         DO IPOIN = 2,NPOIN
           IF(T1(IPOIN).LT.T1(IPOIN-1)) THEN
-            IF(LNG.EQ.1) WRITE(LU,98)
-            IF(LNG.EQ.2) WRITE(LU,99)
-98          FORMAT(1X,'FROPRO : PRODUIT FRONTAL, IL FAUT UNE',/,1X,
-     &                'RENUMEROTATION DES POINTS AVEC STBTEL')
+            WRITE(LU,99)
 99          FORMAT(1X,'FROPRO: FRONTAL PRODUCT REQUIRES A',/,1X,
      &                'RENUMBERING OF POINTS WITH STBTEL')
             CALL PLANTE(1)
             STOP
           ELSEIF(T1(IPOIN).GT.MXPTVS) THEN
-            IF(LNG.EQ.1) WRITE(LU,94) IPOIN
-            IF(LNG.EQ.2) WRITE(LU,95) IPOIN
-94          FORMAT(1X,'FROPRO : LE POINT ',1I6,' A TROP DE VOISINS')
+            WRITE(LU,95) IPOIN
 95          FORMAT(1X,'FROPRO: POINT ',1I6,' HAS TOO MANY NEIGHBOURS')
             CALL PLANTE(1)
             STOP
@@ -222,12 +213,7 @@
         ENDDO
 !
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'STOCKAGE INCONNU DANS FROPRO :',OPTASS
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'UNKNOWN STORAGE IN FROPRO :',OPTASS
-          ENDIF
+          WRITE(LU,*) 'UNKNOWN STORAGE IN FROPRO :',OPTASS
           CALL PLANTE(1)
           STOP
         ENDIF

@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE VOISIN31
-!                    *******************
+!                   *******************
+                    SUBROUTINE VOISIN31
+!                   *******************
 !
      &(IFABOR,NELEM,NELMAX,IELM,IKLE,SIZIKL,NPOIN,NBOR,NPTFR,
      & LIHBOR,KLOG,INDPU,IKLESTR,NELEB2)
@@ -72,7 +72,7 @@
       INTEGER, INTENT(IN)   :: IELM,NPTFR,NELEM,NELMAX,NPOIN,SIZIKL,KLOG
       INTEGER, INTENT(IN)   :: NBOR(NPTFR)
       INTEGER, INTENT(INOUT):: IFABOR(NELMAX,4)
-      INTEGER, INTENT(IN)   :: IKLE(SIZIKL,4),LIHBOR(NPTFR)
+      INTEGER, INTENT(IN)   :: IKLE(SIZIKL,4),LIHBOR(*)
       INTEGER, INTENT(IN)   :: INDPU(*)
       INTEGER, INTENT(IN)   :: NELEB2
       INTEGER, INTENT(IN)   :: IKLESTR(NELEB2,3)
@@ -145,9 +145,7 @@
       IF(IELM.EQ.31.OR.IELM.EQ.51) THEN
         NFACE = 4
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,98) IELM
-        IF(LNG.EQ.2) WRITE(LU,99) IELM
-98    FORMAT(1X,'VOISIN31: IELM=',1I6,' TYPE D''ELEMENT NON PREVU')
+        WRITE(LU,99) IELM
 99    FORMAT(1X,'VOISIN31: IELM=',1I6,' TYPE OF ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
         STOP
@@ -350,40 +348,34 @@
             DO ITRI = 1, NBTRI
               IF ( IKLE_TRI(ITRI,1) .EQ. M1 ) THEN
                 IF ( IKLE_TRI(ITRI,2) .EQ. M2 .AND.
-     &             IKLE_TRI(ITRI,3) .EQ. M3 ) THEN
-                   ! FOUND IT! ALL IS WELL.
-                   ! STORES THE INFORMATION IN VOIS_TRI.
-                   ! (I.E. THE ELEMENT THAT HAS ALREADY
-                   ! DEFINED THE TRIANGLE AND THE FACE)
-                   IELEM2 = VOIS_TRI(ITRI,1)
-                   IFACE2 = VOIS_TRI(ITRI,2)
-                   IF ( IELEM2 .EQ. IELEM ) THEN
-                     IF(LNG.EQ.1) WRITE(LU,908) IELM
-                     IF(LNG.EQ.2) WRITE(LU,909) IELM
-908                  FORMAT(1X,'VOISIN: IELM=',1I6,',
-     &               PROBLEME DE VOISIN')
-909                  FORMAT(1X,'VOISIN: IELM=',1I6,',
-     &               NEIGHBOUR PROBLEM')
-                     CALL PLANTE(1)
-                     STOP
-                   END IF
-                   ! TO BE SURE :
-                   IF ( IELEM2 .EQ. 0 .OR.
-     &                  IFACE2 .EQ. 0 ) THEN
-                     IF(LNG.EQ.1) WRITE(LU,918) IELEM2,IFACE2
-                     IF(LNG.EQ.2) WRITE(LU,919) IELEM2,IFACE2
-918                  FORMAT(1X,'VOISIN31:TRIANGLE NON DEFINI,
-     &               IELEM=',1I6,'IFACE=',1I6)
-919                  FORMAT(1X,'VOISIN31:UNDEFINED TRIANGLE,
-     &               IELEM=',1I6,'IFACE=',1I6)
-                     CALL PLANTE(1)
-                     STOP
-                   END IF
-                   ! THE ELEMENT AND ITS NEIGHBOUR : STORES
-                   ! THE CONNECTION IN IFABOR.
-                   IFABOR(IELEM ,IFACE ) = IELEM2
-                   IFABOR(IELEM2,IFACE2) = IELEM
-                   FOUND = .TRUE.
+     &            IKLE_TRI(ITRI,3) .EQ. M3 ) THEN
+                  ! FOUND IT! ALL IS WELL.
+                  ! STORES THE INFORMATION IN VOIS_TRI.
+                  ! (I.E. THE ELEMENT THAT HAS ALREADY
+                  ! DEFINED THE TRIANGLE AND THE FACE)
+                  IELEM2 = VOIS_TRI(ITRI,1)
+                  IFACE2 = VOIS_TRI(ITRI,2)
+                  IF ( IELEM2 .EQ. IELEM ) THEN
+                    WRITE(LU,909) IELM
+909                 FORMAT(1X,'VOISIN: IELM=',1I6,',
+     &              NEIGHBOUR PROBLEM')
+                    CALL PLANTE(1)
+                    STOP
+                  END IF
+                  ! TO BE SURE :
+                  IF ( IELEM2 .EQ. 0 .OR.
+     &                 IFACE2 .EQ. 0 ) THEN
+                    WRITE(LU,919) IELEM2,IFACE2
+919                 FORMAT(1X,'VOISIN31:UNDEFINED TRIANGLE,
+     &              IELEM=',1I6,'IFACE=',1I6)
+                    CALL PLANTE(1)
+                    STOP
+                  END IF
+                  ! THE ELEMENT AND ITS NEIGHBOUR : STORES
+                  ! THE CONNECTION IN IFABOR.
+                  IFABOR(IELEM ,IFACE ) = IELEM2
+                  IFABOR(IELEM2,IFACE2) = IELEM
+                  FOUND = .TRUE.
                 END IF
               END IF
             END DO
@@ -510,10 +502,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!     JMH: WITH ELEMENT 51 THE DIFFERENCE BETWEEN SOLID AND LIQUID
-!          BOUNDARIES IS DONE LATER
-!          AND I DOUBT THAT THE CODE BELOW WITH LIHBOR CAN WORK WITH
-!          REAL TETRAHEDRA
+!     WITH ELEMENT 51 THE DIFFERENCE BETWEEN SOLID AND LIQUID
+!     BOUNDARIES IS DONE LATER
+!     AND I DOUBT THAT THE CODE BELOW WITH LIHBOR CAN WORK WITH
+!     REAL TETRAHEDRA
 !
       IF((IELM.EQ.51).OR.(IELM.EQ.31)) GO TO 1000
 !
@@ -572,10 +564,7 @@
 !
 !-----------------------------------------------------------------------
 !
-999   IF(LNG.EQ.1) WRITE(LU,3000) ERR
-      IF(LNG.EQ.2) WRITE(LU,2000) ERR
-3000  FORMAT(1X,'VOISIN31 : ERREUR A L''ALLOCATION DE MEMOIRE :',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+999   WRITE(LU,2000) ERR
 2000  FORMAT(1X,'VOISIN31: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
       CALL PLANTE(1)

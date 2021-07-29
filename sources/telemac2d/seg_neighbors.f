@@ -41,7 +41,7 @@
 !  MODE: -->( UNCHANGEABLE INPUT ),<--(OUTPUT),<-->(CHANGEABLE INPUT)
 !-----------------------------------------------------------------------
 !
-!     - CALLING SUBROUTINE(S) : HYD_WAF
+!     - CALLING SUBROUTINE(S) : HYD_FV
 !
 !***********************************************************************
 !
@@ -83,15 +83,11 @@
 !  JVOIS: TABLE OF VERTICES (1) AND SEGMENTS (2) NEIGHBORS OF THE VERTEX.
 !
       ALLOCATE(JVOIS(NPOIN,NVMAX,2),STAT=ERR)
-      IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*)'SEG_NEIGHBOR: MAUVAISE ALLOC JVOIS'
-        IF(LNG.EQ.2) WRITE(LU,*)'SEG_NEIGHBOR: WRONG ALLOC OF JVOIS'
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(ERR, 'JVOIS')
 !
       EPS=1.D-5
 !
-!  NEX  : POINTER FOR THE FLOOWING NODE IN AN ELEMENT
+!  NEX  : POINTER FOR THE FOLLOWING NODE IN AN ELEMENT
 !
 ! 1. INITIALIZATION.
 !
@@ -126,7 +122,7 @@
         NU(2) = I2
         NU(3) = I3
 !
-!         LOOP OVER THE 3 NODES OF THE ELEMENT IEL
+!       LOOP OVER THE 3 NODES OF THE ELEMENT IEL
 ! ----  *******************************************
 !
         DO IS = 1 , 3

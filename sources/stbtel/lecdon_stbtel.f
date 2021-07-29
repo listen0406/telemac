@@ -62,7 +62,7 @@
       INTEGER          ADRES(4,MAXKEYWORD) , DIMENS(4,MAXKEYWORD)
       INTEGER          MOTINT(MAXKEYWORD)
       INTEGER          NLNG
-      CHARACTER(LEN=144)    MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN)    MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=72)     MOTCLE(4,MAXKEYWORD,2)
       DOUBLE PRECISION MOTREA(MAXKEYWORD)
       LOGICAL          DOC
@@ -89,10 +89,9 @@
 !
       NBAT      = MOTINT  (ADRES(1,1))
       LGVEC     = MOTINT  (ADRES(1,2))
-!>>>>
       NSOM      = MIN(MOTINT  (ADRES(1,3)),9)
       NSOM2     = MIN(MOTINT  (ADRES(1,4)),9)
-!<<<<
+      MAX_SEG_PER_POINT     = MOTINT(ADRES(1,6))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE REEL
@@ -101,7 +100,7 @@
       EPSI      = MOTREA  (ADRES(2,1))
       DM        = MOTREA  (ADRES(2,2))
       CORTRI    = MOTREA  (ADRES(2,3))
-!>>>>
+!
       IF (NSOM.GE.3) THEN
         DO I=1,NSOM
           SOM(I,1) = MOTREA  (ADRES(2,4)+I-1)
@@ -119,7 +118,7 @@
         SOM2(NSOM2+1,1) = SOM2(1,1)
         SOM2(NSOM2+1,2) = SOM2(1,2)
       ENDIF
-!<<<<
+!
       SEUSEC =  MOTREA  (ADRES(2,8))
       DX =  MOTREA  (ADRES(2,9))
       DY =  MOTREA  (ADRES(2,10))
@@ -153,33 +152,40 @@
 !-----------------------------------------------------------------------
 !
       NBFOND=0
-      DO I=1,DIMENS(4,8)
-        IF (MOTCAR ( ADRES(4,8) + I-1).NE.' ') THEN
-          NBFOND = NBFOND + 1
-          IF(I.EQ.1) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFON = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFO2 = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMIMP = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMSOU = MOTCAR ( ADRES(4,8) + I-1)
-          ELSEIF(I.EQ.2) THEN
-            FOND(NBFOND) = MOTCAR ( ADRES(4,8) + I-1)
-            NOMFRC = MOTCAR ( ADRES(4,8) + I-1)
-          ENDIF
-        ENDIF
-      ENDDO
+
+      IF (MOTCAR(ADRES(4,8)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,8))
+        NOMFON = MOTCAR(ADRES(4,8))
+      ENDIF
+      IF (MOTCAR(ADRES(4,9)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,9))
+        NOMFO2 = MOTCAR(ADRES(4,9))
+      ENDIF
+      IF (MOTCAR(ADRES(4,10)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,10))
+        NOMIMP = MOTCAR(ADRES(4,10))
+      ENDIF
+      IF (MOTCAR(ADRES(4,17)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,17))
+        NOMFRC = MOTCAR(ADRES(4,17))
+      ENDIF
+      IF (MOTCAR(ADRES(4,18)).NE.' ') THEN
+        NBFOND = NBFOND + 1
+        FOND(NBFOND) = MOTCAR(ADRES(4,18))
+        NOMSOU = MOTCAR(ADRES(4,18))
+      ENDIF
 !
       NOMGEO = MOTCAR( ADRES(4, 5) )
       NOMFOR = MOTCAR( ADRES(4, 3) )
       NOMCAS = MOTCAR( ADRES(4, 4) )
       NOMLIM = MOTCAR( ADRES(4, 7) )
       NOMRES = MOTCAR( ADRES(4, 6) )
+      FFORMAT = 'SERAFIN '
+      OUT_FORMAT = MOTCAR( ADRES(4, 31) )(1:8)
       NOMFO1 = MOTCAR( ADRES(4,15) )
       INFILE = MOTCAR( ADRES(4,24) )
       OUTFILE = MOTCAR( ADRES(4,25) )
@@ -204,15 +210,13 @@
 !
       IF (FONTRI) NBFOND = 1
       IF (NBFOND.GT.5) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000)
-        IF (LNG.EQ.2) WRITE(LU,4000)
+        WRITE(LU,4000)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF (STD.NE.'IBM'.AND.STD.NE.'I3E'.AND.STD.NE.'STD') THEN
-        IF (LNG.EQ.1) WRITE(LU,1100) STD
-        IF (LNG.EQ.2) WRITE(LU,4100) STD
+        WRITE(LU,4100) STD
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -221,8 +225,7 @@
      &    MAILLE.NE.'SIMAIL'   .AND.MAILLE.NE.'SELAFIN'  .AND.
      &    MAILLE.NE.'TRIGRID'  .AND.MAILLE.NE.'MASTER2'  .AND.
      &    MAILLE.NE.'FASTTABS' .AND.MAILLE.NE.'ADCIRC'   ) THEN
-        IF (LNG.EQ.1) WRITE(LU,1200) MAILLE
-        IF (LNG.EQ.2) WRITE(LU,4200) MAILLE
+        WRITE(LU,4200) MAILLE
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -259,20 +262,17 @@
 !
       IF (ELISEC) THEN
         IF (MAILLE.NE.'SELAFIN') THEN
-          IF (LNG.EQ.1) WRITE(LU,1300)
-          IF (LNG.EQ.2) WRITE(LU,4300)
+          WRITE(LU,4300)
           CALL PLANTE(1)
           STOP
         ENDIF
         IF (NBFOND.GT.0) THEN
-          IF (LNG.EQ.1) WRITE(LU,1301)
-          IF (LNG.EQ.2) WRITE(LU,4301)
+          WRITE(LU,4301)
           CALL PLANTE(1)
           STOP
         ENDIF
         IF (DIV4) THEN
-          IF (LNG.EQ.1) WRITE(LU,1302)
-          IF (LNG.EQ.2) WRITE(LU,4302)
+          WRITE(LU,4302)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -285,53 +285,28 @@
 !
 !-----------------------------------------------------------------------
 !
-1000  FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . LE NOMBRE DE FICHIERS DES FONDS EST',/,
-     &          1X,'         LIMITE A 5 |',/,
-     &          1X,'         (MOT-CLE : FICHIERS DES FONDS)',/,
-     &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
 4000  FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . THE NUMBER OF BOTTOM TOPOGRAPHY FILES',/,
      &          1X,'         IS LIMITED TO 5 |',/,
      &          1X,'         (KEYWORD : BOTTOM TOPOGRAPHY FILE)',/,
      &          1X,'||||||||||||||||||||||||||||||||||||||||||||||',//)
 !
-1100  FORMAT(//,1X,'|||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . STANDARD DE BINAIRE INCONNU : ',A3,/,
-     &          1X,'         (MOT-CLE : STANDARD DE BINAIRE)',/,
-     &          1X,'|||||||||||||||||||||||||||||||||||||||||||',//)
 4100  FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . UNKNOWN BINARY FILE STANDARD : ',A3,/,
      &          1X,'         (KEYWORD : BINARY FILE STANDARD)',/,
      &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
 !
-1200  FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . TYPE DE MAILLAGE INCONNU : ',A9,/,
-     &          1X,'         (MOT-CLE : MAILLEUR)',/,
-     &          1X,'||||||||||||||||||||||||||||||||||||||||||||||',//)
 4200  FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . UNKNOWN TYPE OF MESH GENERATOR : ',A9,/,
      &          1X,'         (KEYWORD : MESH GENERATOR)',/,
      &          1X,'||||||||||||||||||||||||||||||||||||||||||||||',//)
- 1300 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . L''ELIMINATION DES ELEMENTS SECS',/,
-     &          1X,'N''EST POSSIBLE QU''AVEC UN FICHIER SELAFIN.',/,
-     &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
  4300 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . THE DRY ELEMENTS ELIMINATION IS ONLY',/,
      &          1X,'AVAILABLE WHEN USING SELAFIN FILE.',/,
      &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
- 1301 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . INTERPOLATION DE BATHYMETRIE IMPOSSIBLE',/,
-     &          1X,'LORS DU TRAITEMENT DES ELEMENTS SECS.',/,
-     &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
  4301 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . BATHYMETRY INTERPOLATION IMPOSSIBLE',/,
      &          1X,'WHEN USING DRY ELEMENTS ELIMINATION.',/,
-     &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
- 1302 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
-     &          1X,'LECDON . DECOUPAGE DES ELEMENTS IMPOSSIBLE',/,
-     &          1X,'LORS DU TRAITEMENT DES ELEMENTS SECS.',/,
      &          1X,'||||||||||||||||||||||||||||||||||||||||||||',//)
  4302 FORMAT(//,1X,'||||||||||||||||||||||||||||||||||||||||||||',/,
      &          1X,'LECDON . TRIANGLE CUTTING IMPOSSIBLE',/,

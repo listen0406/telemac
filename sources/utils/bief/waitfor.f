@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE WAITFOR
-!                    ******************
+!                   ******************
+                    SUBROUTINE WAITFOR
+!                   ******************
 !
      & (DOSSIER,FICHIER)
 !
@@ -42,7 +42,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      CHARACTER(LEN=250), INTENT(IN) :: DOSSIER
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: DOSSIER
       CHARACTER(LEN=*)  , INTENT(IN) :: FICHIER
 !
       CHARACTER(LEN=270) NOMFIC
@@ -80,23 +80,12 @@
 !
         INQUIRE(FILE=TRIM(DOSSIER)//'STOP',EXIST=OUI,ERR=84,IOSTAT=ERR1)
         IF(OUI) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'WAITFOR : ARRET DU PROGRAMME, ATTENTE INUTILE'
-            WRITE(LU,*) '          CAR UN FICHIER STOP A ETE CREE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WAITFOR : PROGRAM STOPPED, WAITING IS USELESS'
-            WRITE(LU,*) '          BECAUSE A FILE STOP HAS BEEN CREATED'
-          ENDIF
+          WRITE(LU,*) 'WAITFOR : PROGRAM STOPPED, WAITING IS USELESS'
+          WRITE(LU,*) '          BECAUSE A FILE STOP HAS BEEN CREATED'
           CALL PLANTE(1)
           STOP
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'ATTENTE DE ',LAPS,' SECONDES'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'WAITING ',LAPS,' SECONDS'
-          ENDIF
+          WRITE(LU,*) 'WAITING ',LAPS,' SECONDS'
           CALL ATTEND(LAPS)
         ENDIF
 !
@@ -109,38 +98,19 @@
 !-----------------------------------------------------------------------
 !
 84    CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'WAITFOR : ERREUR DE INQUIRE SUR LE FICHIER :'
-        WRITE(LU,*) '         ',TRIM(DOSSIER)//'YA'//FICHIER
-        WRITE(LU,*) '          ERREUR NUMERO : ',ERR1
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'WAITFOR : ERROR OF COMMAND INQUIRE ON FILE :'
-        WRITE(LU,*) '         ',TRIM(DOSSIER)//'YA'//FICHIER
-        WRITE(LU,*) '          ERROR NUMBER : ',ERR1
-      ENDIF
+      WRITE(LU,*) 'WAITFOR : ERROR OF COMMAND INQUIRE ON FILE :'
+      WRITE(LU,*) '         ',TRIM(DOSSIER)//'YA'//FICHIER
+      WRITE(LU,*) '          ERROR NUMBER : ',ERR1
       CALL PLANTE(1)
       STOP
 85    CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'WAITFOR : ERREUR ',ERR1
-        WRITE(LU,*) 'A L''OUVERTURE DU FICHIER ',NOMFIC
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'WAITFOR : ERROR ',ERR1
-        WRITE(LU,*) 'WHEN OPENING THE FILE ',NOMFIC
-      ENDIF
+      WRITE(LU,*) 'WAITFOR : ERROR ',ERR1
+      WRITE(LU,*) 'WHEN OPENING THE FILE ',NOMFIC
       CALL PLANTE(1)
       STOP
 86    CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'WAITFOR : ERREUR ',ERR1
-        WRITE(LU,*) 'A LA FERMETURE DU FICHIER ',NOMFIC
-      ENDIF
-      IF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'WAITFOR : ERROR ',ERR1
-        WRITE(LU,*) 'WHEN CLOSING THE FILE ',NOMFIC
-      ENDIF
+      WRITE(LU,*) 'WAITFOR : ERROR ',ERR1
+      WRITE(LU,*) 'WHEN CLOSING THE FILE ',NOMFIC
       CALL PLANTE(1)
       STOP
 !

@@ -1,6 +1,6 @@
-!                    ***********************
-                     LOGICAL FUNCTION CMPOBJ
-!                    ***********************
+!                   ***********************
+                    LOGICAL FUNCTION CMPOBJ
+!                   ***********************
 !
      &( OBJ1 , OBJ2 )
 !
@@ -77,14 +77,8 @@
 !
 !         ERROR OR MATRICES TO BE IMPLEMENTED...
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CMPOBJ (BIEF) : OBJET 1 : ',OBJ1%NAME,
-     &                  ' DE TYPE ',TYP1,' CAS NON PREVU'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CMPOBJ (BIEF): OBJECT 1 : ',OBJ1%NAME,
-     &                  ' OF TYPE ',TYP1,' UNEXPECTED CASE'
-          ENDIF
+          WRITE(LU,*) 'CMPOBJ (BIEF): OBJECT 1 : ',OBJ1%NAME,
+     &                ' OF TYPE ',TYP1,' UNEXPECTED CASE'
           CALL PLANTE(1)
           STOP
 !

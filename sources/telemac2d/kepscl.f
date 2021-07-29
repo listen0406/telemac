@@ -1,17 +1,17 @@
-!                    *****************
-                     SUBROUTINE KEPSCL
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPSCL
+!                   *****************
 !
-     &(KBOR,EBOR,AUBOR,CF,CFBOR,DISBOR,
-     & UN,VN,HN,LIMKEP,LIUBOR,LIMPRO,NBOR,NPTFR,
-     & KARMAN,CMU,C2,ESTAR,SCHMIT,LISRUG,PROPNU,KMIN,EMIN,
-     & KNEU,KDIR,KENT,KENTU,KADH,KLOG,UETUTA)
+     &(KBOR,EBOR,CF,DISBOR,
+     & UN,VN,HN,LIMKEP,LIUBOR,NBOR,NPTFR,
+     & KARMAN,CMU,C2,ESTAR,SCHMIT,EMIN,
+     & KDIR,KENT,KENTU,KADH,KLOG,UETUTA)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
-!brief    COMPUTES KBOR, EBOR AND AUBOR WHEN THE TURBULENCE
+!brief    COMPUTES KBOR, EBOR WHEN THE TURBULENCE
 !+                MODEL IS K-EPSILON.
 !
 !history  J-M HERVOUET (LNH)
@@ -37,10 +37,7 @@
 !+   cross-referencing of the FORTRAN sources
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| AUBOR          |<--| LAW OF FRICTION ON BOUNDARIES
-!|                |   | NUT*DU/DN=AUBOR*U+BUBOR
 !| CF             |-->| ADIMENSIONAL FRICTION COEFFICIENT
-!| CFBOR          |-->| ADIMENSIONAL FRICTION COEFFICIENT OF BOUNDARIES
 !| CMU            |-->| CONSTANT OF K-EPSILON MODEL
 !| C2             |-->| CONSTANT OF K-EPSILON MODEL
 !| DISBOR         |-->| DISTANCE TO BOUNDARY
@@ -55,15 +52,10 @@
 !| KENT           |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VALUE
 !| KENTU          |-->| CONVENTION FOR LIQUID INPUT WITH PRESCRIBED VELOCITY
 !| KLOG           |-->| CONVENTION FOR SOLID BOUNDARY
-!| KMIN           |-->| MINIMUM TURBULENT KINETIC ENERGY
-!| KNEU           |-->| CONVENTION FOR NEUMANN CONDITION
 !| LIMKEP         |-->| BOUNDARY CONDITIONS ON K AND EPSILON
-!| LIMPRO         |-->| BOUNDARY CONDITIONS FOR PROPAGATION
-!| LISRUG         |-->| TURBULENCE REGIME (1: SMOOTH 2: ROUGH)
 !| LIUBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| PROPNU         |-->| MOLECULAR DIFFUSION
 !| SCHMIT         |-->| CONSTANT OF K-EPSILON MODEL
 !| UETUTA         |-->| FRICTION VELOCITY/TANGENTIAL VELOCITY
 !| UN             |<->| X-COMPONENT OF VELOCITY AT TIME T(N)
@@ -75,21 +67,21 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPTFR,LISRUG
-      INTEGER, INTENT(IN) :: KNEU,KDIR,KENT,KADH,KLOG,KENTU
-      INTEGER, INTENT(IN) :: LIMPRO(NPTFR,6),NBOR(NPTFR)
+      INTEGER, INTENT(IN) :: NPTFR
+      INTEGER, INTENT(IN) :: KDIR,KENT,KADH,KLOG,KENTU
+      INTEGER, INTENT(IN) :: NBOR(NPTFR)
       INTEGER, INTENT(IN) :: LIMKEP(NPTFR,2),LIUBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: KMIN,EMIN
-      DOUBLE PRECISION, INTENT(IN)    :: CF(*),CFBOR(*),UETUTA(*)
+      DOUBLE PRECISION, INTENT(IN)    :: EMIN
+      DOUBLE PRECISION, INTENT(IN)    :: CF(*),UETUTA(*)
       DOUBLE PRECISION, INTENT(IN)    :: UN(*),VN(*),HN(*),DISBOR(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: KBOR(*),EBOR(*),AUBOR(*)
-      DOUBLE PRECISION, INTENT(IN) :: KARMAN,CMU,C2,ESTAR,SCHMIT,PROPNU
+      DOUBLE PRECISION, INTENT(INOUT) :: KBOR(*),EBOR(*)
+      DOUBLE PRECISION, INTENT(IN) :: KARMAN,CMU,C2,ESTAR,SCHMIT
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,K
 !
-      DOUBLE PRECISION KFOND,EFOND,TIERS,CEPS,USTAR
+      DOUBLE PRECISION KFOND,EFOND,CEPS,USTAR
       DOUBLE PRECISION SSQCMU,UTANG,DIST,DENOM,EBORD,KBORD
 !
 !-----------------------------------------------------------------------
@@ -98,7 +90,6 @@
 !
 !-----------------------------------------------------------------------
 !
-      TIERS  = 1.D0/3.D0
       SSQCMU = 1.D0/ SQRT(CMU)
 !
 !=======================================================================
@@ -155,10 +146,7 @@
           ELSE
 !         ****
 !
-            IF(LNG.EQ.1) WRITE(LU,500) K,LIUBOR(K)
-            IF(LNG.EQ.2) WRITE(LU,501) K,LIUBOR(K)
-500         FORMAT(1X,'KEPSCL: POINT DE BORD ',1I6,
-     &                'CAS NON PREVU POUR KBOR',1X,'LIUBOR=',1I6)
+            WRITE(LU,501) K,LIUBOR(K)
 501         FORMAT(1X,'KEPSCL: BOUNDARY POINT ',1I6,
      &                'UNKNOWN CASE FOR KBOR',1X,'LIUBOR=',1I6)
             CALL PLANTE(1)
@@ -206,10 +194,7 @@
 !
 !           OTHER
 !
-            IF(LNG.EQ.1) WRITE(LU,600) K,LIUBOR(K)
-            IF(LNG.EQ.2) WRITE(LU,601) K,LIUBOR(K)
-600         FORMAT(1X,'KEPSCL: POINT DE BORD ',1I6,
-     &                'CAS NON PREVU POUR EBOR',1X,'LIUBOR=',1I6)
+            WRITE(LU,601) K,LIUBOR(K)
 601         FORMAT(1X,'KEPSCL: BOUNDARY POINT ',1I6,
      &                'UNKNOWN CASE FOR EBOR',1X,'LIUBOR=',1I6)
             CALL PLANTE(1)

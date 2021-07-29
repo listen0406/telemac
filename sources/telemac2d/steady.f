@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE STEADY
-!                    *****************
+!                   *****************
+                    SUBROUTINE STEADY
+!                   *****************
 !
      &(H1,H2,NPH,U1,U2,NPU,V1,V2,NPV,NTRAC,T1,T2,NPT,CRIPER,ARRET)
 !
@@ -109,9 +109,7 @@
 !-----------------------------------------------------------------------
 !
       ARRET=.TRUE.
-      IF(LNG.EQ.1) WRITE(LU,100)
-      IF(LNG.EQ.2) WRITE(LU,200)
-100   FORMAT(/,1X,'ETAT PERMANENT ATTEINT')
+      WRITE(LU,200)
 200   FORMAT(/,1X,'THE STEADY STATE HAS BEEN REACHED')
 !
 !-----------------------------------------------------------------------

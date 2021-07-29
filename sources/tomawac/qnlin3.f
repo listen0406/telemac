@@ -2,12 +2,7 @@
                         SUBROUTINE QNLIN3
 !                       *****************
 !
-     &( TSTOT , TSDER , F     , NB_NOD, NT    , NF    ,
-     &  RAISF , SEUIL , FSEUIL, LBUF  , DIMBUF, F_POIN, F_COEF,
-     &  F_PROJ, T_POIN, TB_SCA, NQ_OM2, NF1   , NT1   , 
-     &  K_IF1 , K_IF2 , K_IF3 , TB_V14, TB_V24, TB_V34, K_1P  , K_1M  ,
-     &  K_1P2P, K_1P3M, K_1P2M, K_1P3P, K_1M2P, K_1M3M, K_1M2M, K_1M3P,
-     &  TB_TPM, TB_TMP, TB_FAC, NCONF , NCONFM, IDCONF)
+     &( T1TOT,T1DER, F2, N1POIN2, N1PLAN, N1F )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   24/06/2011
@@ -84,42 +79,19 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN3 => QNLIN3
+      USE DECLARATIONS_TOMAWAC
+!     
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    :: NF    , NT    , NB_NOD
-      DOUBLE PRECISION, INTENT(IN)    :: RAISF , SEUIL
-      DOUBLE PRECISION, INTENT(INOUT) :: FSEUIL(NB_NOD)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NB_NOD,NT,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NB_NOD,NT,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NB_NOD,NT,NF)
-!.....Variables for spectral-angular interpolation of the spectrum
-      INTEGER, INTENT(IN)    :: LBUF  , DIMBUF
-      INTEGER, INTENT(IN)    :: F_POIN(DIMBUF), T_POIN(DIMBUF)
-      DOUBLE PRECISION, INTENT(IN)    :: F_COEF(DIMBUF), F_PROJ(DIMBUF)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_SCA(DIMBUF)
-!.....Transmitted variables for computing QNL4.
-      INTEGER, INTENT(IN)    :: NQ_OM2, NF1   , NT1
-      INTEGER, INTENT(IN)    :: K_IF1(NF1), K_1P(NT1,NF1), K_1M(NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_IF2 (NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_IF3 (NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1P2P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1P3M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1P2M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1P3P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1M2P(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1M3M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1M2M(NQ_OM2,NT1,NF1)
-      INTEGER, INTENT(IN)    :: K_1M3P(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_V14(NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_FAC(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_V24(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_V34(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_TPM(NQ_OM2,NT1,NF1)
-      DOUBLE PRECISION, INTENT(IN)    :: TB_TMP(NQ_OM2,NT1,NF1)
-!.....Variables related to the configuration selection
-      INTEGER, INTENT(IN)    :: NCONF, NCONFM, IDCONF(NCONFM,3)
+!     A WAY TO CHANGE DIMENSION OF ARRAY
+!     TSTOT,TSDER AND F HAVE ONLY ONE DIMENSION
+      
+      INTEGER, INTENT(IN)    :: N1POIN2,N1PLAN,N1F
+      DOUBLE PRECISION, INTENT(INOUT) :: T1TOT( N1POIN2,N1PLAN,N1F)
+      DOUBLE PRECISION, INTENT(INOUT) :: T1DER( N1POIN2,N1PLAN,N1F)
+      DOUBLE PRECISION, INTENT(INOUT) :: F2(N1POIN2,N1PLAN,N1F)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -156,14 +128,14 @@
 !     COMPUTES THE SPECTRUM THRESHOLD VALUES (BELOW WHICH QNL4 IS NOT
 !     CALCULATED). THE THRESHOLD IS SET WITHIN 0 AND 1.
 !=======================================================================
-      DO IP=1,NB_NOD
+      DO IP=1,NPOIN2
         AUX00=0.0D0
         DO JF=1,NF
-          DO JT=1,NT
-            IF (F(IP,JT,JF).GT.AUX00) AUX00=F(IP,JT,JF)
+          DO JT=1,NDIRE
+            IF (F2(IP,JT,JF).GT.AUX00) AUX00=F2(IP,JT,JF)
           ENDDO
         ENDDO
-        FSEUIL(IP)=AUX00*SEUIL
+        TRA37(IP)=AUX00*SEUIL
       ENDDO
 !=======================================================================
 !
@@ -235,7 +207,7 @@
 !         -------------------------------------------------
 !         STARTS LOOP 3 OVER THE SPECTRUM DIRECTIONS
 !         -------------------------------------------------
-          DO JT=1,NT
+          DO JT=1,NDIRE
 !
 !...........Direction indexes
 !           direct config (+delta1) (sig =1)
@@ -254,20 +226,20 @@
 !           - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 !           STARTS LOOP 4 OVER THE MESH NODES
 !           - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            DO IP=1,NB_NOD
+            DO IP=1,NPOIN2
 !
-              SP0=F(IP,JT,JFM0)*CF0
+              SP0=F2(IP,JT,JFM0)*CF0
 !
-              IF (SP0.GT.FSEUIL(IP)) THEN
+              IF (SP0.GT.TRA37(IP)) THEN
 !
 !               Config. +Delta1 (SIG=1)
 !               =======================
 !...............Computes the spectrum values in 1, 2, 3
-                SP1P  =F(IP,JT1P  ,JFM1)*CF1
-                SP1P2P=F(IP,JT1P2P,JFM2)*CF2
-                SP1P3M=F(IP,JT1P3M,JFM3)*CF3
-                SP1P2M=F(IP,JT1P2M,JFM2)*CF2
-                SP1P3P=F(IP,JT1P3P,JFM3)*CF3
+                SP1P  =F2(IP,JT1P  ,JFM1)*CF1
+                SP1P2P=F2(IP,JT1P2P,JFM2)*CF2
+                SP1P3M=F2(IP,JT1P3M,JFM3)*CF3
+                SP1P2M=F2(IP,JT1P2M,JFM2)*CF2
+                SP1P3P=F2(IP,JT1P3P,JFM3)*CF3
 !
 !...............Computes auxiliary products and variables
                 AUX01=SP0*V1_4+SP1P
@@ -299,29 +271,29 @@
                 AUX10=Q2PD1+Q2MD1
 !
 !...............Sum of Qnl4 term in the table TSTOT
-                TSTOT(IP,JT    ,JFM0)=TSTOT(IP,JT    ,JFM0)+AUX00 *CP0
-                TSTOT(IP,JT1P  ,JFM1)=TSTOT(IP,JT1P  ,JFM1)+AUX00 *CP1
-                TSTOT(IP,JT1P2P,JFM2)=TSTOT(IP,JT1P2P,JFM2)-Q_2P3M*CP2
-                TSTOT(IP,JT1P2M,JFM2)=TSTOT(IP,JT1P2M,JFM2)-Q_2M3P*CP2
-                TSTOT(IP,JT1P3M,JFM3)=TSTOT(IP,JT1P3M,JFM3)-Q_2P3M*CP3
-                TSTOT(IP,JT1P3P,JFM3)=TSTOT(IP,JT1P3P,JFM3)-Q_2M3P*CP3
+                T1TOT(IP,JT    ,JFM0)=T1TOT(IP,JT    ,JFM0)+AUX00 *CP0
+                T1TOT(IP,JT1P  ,JFM1)=T1TOT(IP,JT1P  ,JFM1)+AUX00 *CP1
+                T1TOT(IP,JT1P2P,JFM2)=T1TOT(IP,JT1P2P,JFM2)-Q_2P3M*CP2
+                T1TOT(IP,JT1P2M,JFM2)=T1TOT(IP,JT1P2M,JFM2)-Q_2M3P*CP2
+                T1TOT(IP,JT1P3M,JFM3)=T1TOT(IP,JT1P3M,JFM3)-Q_2P3M*CP3
+                T1TOT(IP,JT1P3P,JFM3)=T1TOT(IP,JT1P3P,JFM3)-Q_2M3P*CP3
 !
-!...............Sum of the term dQnl4/dF in the table TSDER
-                TSDER(IP,JT    ,JFM0)=TSDER(IP,JT    ,JFM0)+AUX09 *CP0
-                TSDER(IP,JT1P  ,JFM1)=TSDER(IP,JT1P  ,JFM1)+AUX10 *CP1
-                TSDER(IP,JT1P2P,JFM2)=TSDER(IP,JT1P2P,JFM2)-Q2PD2P*CP2
-                TSDER(IP,JT1P2M,JFM2)=TSDER(IP,JT1P2M,JFM2)-Q2MD2M*CP2
-                TSDER(IP,JT1P3M,JFM3)=TSDER(IP,JT1P3M,JFM3)-Q2PD3M*CP3
-                TSDER(IP,JT1P3P,JFM3)=TSDER(IP,JT1P3P,JFM3)-Q2MD3P*CP3
+!...............Sum of the term dQnl4/dF in the table T1DER
+                T1DER(IP,JT    ,JFM0)=T1DER(IP,JT    ,JFM0)+AUX09 *CP0
+                T1DER(IP,JT1P  ,JFM1)=T1DER(IP,JT1P  ,JFM1)+AUX10 *CP1
+                T1DER(IP,JT1P2P,JFM2)=T1DER(IP,JT1P2P,JFM2)-Q2PD2P*CP2
+                T1DER(IP,JT1P2M,JFM2)=T1DER(IP,JT1P2M,JFM2)-Q2MD2M*CP2
+                T1DER(IP,JT1P3M,JFM3)=T1DER(IP,JT1P3M,JFM3)-Q2PD3M*CP3
+                T1DER(IP,JT1P3P,JFM3)=T1DER(IP,JT1P3P,JFM3)-Q2MD3P*CP3
 !
 !               Config. -Delta1 (SIG=-1)
 !               ========================
 !...............Computes the spectrum values in 1, 2, 3
-                SP1M  =F(IP,JT1M  ,JFM1)*CF1
-                SP1M2P=F(IP,JT1M2P,JFM2)*CF2
-                SP1M3M=F(IP,JT1M3M,JFM3)*CF3
-                SP1M2M=F(IP,JT1M2M,JFM2)*CF2
-                SP1M3P=F(IP,JT1M3P,JFM3)*CF3
+                SP1M  =F2(IP,JT1M  ,JFM1)*CF1
+                SP1M2P=F2(IP,JT1M2P,JFM2)*CF2
+                SP1M3M=F2(IP,JT1M3M,JFM3)*CF3
+                SP1M2M=F2(IP,JT1M2M,JFM2)*CF2
+                SP1M3P=F2(IP,JT1M3P,JFM3)*CF3
 !
 !...............Computes auxiliary products and variables
                 AUX01=SP0*V1_4+SP1M
@@ -345,28 +317,28 @@
                 Q2PD1 =T_2P3M*(AUX03        - SP0 *AUX04)*CF1
                 Q2PD2P=T_2P3M*(AUX01*SP1M3M - AUX07     )*CF2
                 Q2PD3M=T_2P3M*(AUX01*SP1M2P - AUX08     )*CF3
-                  Q2MD0 =T_2M3P*(AUX05*V1_4   - SP1M*AUX06)*CF0
-                  Q2MD1 =T_2M3P*(AUX03        - SP0 *AUX06)*CF1
-                  Q2MD2M=T_2M3P*(AUX01*SP1M3P - AUX07     )*CF2
-                  Q2MD3P=T_2M3P*(AUX01*SP1M2M - AUX08     )*CF3
+                Q2MD0 =T_2M3P*(AUX05*V1_4   - SP1M*AUX06)*CF0
+                Q2MD1 =T_2M3P*(AUX03        - SP0 *AUX06)*CF1
+                Q2MD2M=T_2M3P*(AUX01*SP1M3P - AUX07     )*CF2
+                Q2MD3P=T_2M3P*(AUX01*SP1M2M - AUX08     )*CF3
                 AUX09=Q2PD0+Q2MD0
                 AUX10=Q2PD1+Q2MD1
 !
-!...............Sum of Qnl4 term in the table TSTOT
-                TSTOT(IP,JT    ,JFM0)=TSTOT(IP,JT    ,JFM0)+AUX00 *CP0
-                TSTOT(IP,JT1M  ,JFM1)=TSTOT(IP,JT1M  ,JFM1)+AUX00 *CP1
-                TSTOT(IP,JT1M2P,JFM2)=TSTOT(IP,JT1M2P,JFM2)-Q_2P3M*CP2
-                TSTOT(IP,JT1M2M,JFM2)=TSTOT(IP,JT1M2M,JFM2)-Q_2M3P*CP2
-                TSTOT(IP,JT1M3M,JFM3)=TSTOT(IP,JT1M3M,JFM3)-Q_2P3M*CP3
-                TSTOT(IP,JT1M3P,JFM3)=TSTOT(IP,JT1M3P,JFM3)-Q_2M3P*CP3
+!...............Sum of Qnl4 term in the table T1TOT
+                T1TOT(IP,JT    ,JFM0)=T1TOT(IP,JT    ,JFM0)+AUX00 *CP0
+                T1TOT(IP,JT1M  ,JFM1)=T1TOT(IP,JT1M  ,JFM1)+AUX00 *CP1
+                T1TOT(IP,JT1M2P,JFM2)=T1TOT(IP,JT1M2P,JFM2)-Q_2P3M*CP2
+                T1TOT(IP,JT1M2M,JFM2)=T1TOT(IP,JT1M2M,JFM2)-Q_2M3P*CP2
+                T1TOT(IP,JT1M3M,JFM3)=T1TOT(IP,JT1M3M,JFM3)-Q_2P3M*CP3
+                T1TOT(IP,JT1M3P,JFM3)=T1TOT(IP,JT1M3P,JFM3)-Q_2M3P*CP3
 !
-!...............Sum of the term dQnl4/dF in the table TSDER
-                TSDER(IP,JT    ,JFM0)=TSDER(IP,JT    ,JFM0)+AUX09 *CP0
-                TSDER(IP,JT1M  ,JFM1)=TSDER(IP,JT1M  ,JFM1)+AUX10 *CP1
-                TSDER(IP,JT1M2P,JFM2)=TSDER(IP,JT1M2P,JFM2)-Q2PD2P*CP2
-                TSDER(IP,JT1M2M,JFM2)=TSDER(IP,JT1M2M,JFM2)-Q2MD2M*CP2
-                TSDER(IP,JT1M3M,JFM3)=TSDER(IP,JT1M3M,JFM3)-Q2PD3M*CP3
-                TSDER(IP,JT1M3P,JFM3)=TSDER(IP,JT1M3P,JFM3)-Q2MD3P*CP3
+!...............Sum of the term dQnl4/dF in the table T1DER
+                T1DER(IP,JT    ,JFM0)=T1DER(IP,JT    ,JFM0)+AUX09 *CP0
+                T1DER(IP,JT1M  ,JFM1)=T1DER(IP,JT1M  ,JFM1)+AUX10 *CP1
+                T1DER(IP,JT1M2P,JFM2)=T1DER(IP,JT1M2P,JFM2)-Q2PD2P*CP2
+                T1DER(IP,JT1M2M,JFM2)=T1DER(IP,JT1M2M,JFM2)-Q2MD2M*CP2
+                T1DER(IP,JT1M3M,JFM3)=T1DER(IP,JT1M3M,JFM3)-Q2PD3M*CP3
+                T1DER(IP,JT1M3P,JFM3)=T1DER(IP,JT1M3P,JFM3)-Q2MD3P*CP3
 !
               ENDIF
 !

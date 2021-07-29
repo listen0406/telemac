@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE P_LSUM
-!                    *****************
+!                   *****************
+                    SUBROUTINE P_LSUM
+!                   *****************
 !
      &(BUFFER_LENGTH,LBUFFER)
 !
@@ -35,9 +35,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -54,12 +51,7 @@
 !-----------------------------------------------------------------------
 !
       ALLOCATE(LAUX(BUFFER_LENGTH),STAT=IER)
-      IF (IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*)'P_LSUM: ERREUR DANS ALLOCATION MEMOIRE'
-        IF(LNG.EQ.2) WRITE(LU,*)'P_LSUM: ERROR IN MEMORY ALLOCATION'
-!       CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(IER, 'LAUX')
 !
       DO I=1,BUFFER_LENGTH
         LAUX(I)=LBUFFER(I)
@@ -69,8 +61,7 @@
      &                   MPI_LOR,COMM,IER)
 !
       IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'P_LSUM: ERREUR DANS MPI_ALLREDUCE'
-        IF(LNG.EQ.2) WRITE(LU,*) 'P_LSUM: ERROR IN MPI_ALLREDUCE'
+        WRITE(LU,*) 'P_LSUM: ERROR IN MPI_ALLREDUCE'
         WRITE(LU,*) 'MPI ERROR: ',IER
 !       CALL PLANTE(1)
         STOP
@@ -78,10 +69,8 @@
 !
       DEALLOCATE(LAUX)
 #else
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_LSUM VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_LSUM IN ITS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_LSUM IN ITS VOID VERSION'
 !
-!     JMH 14/01/2008, TO AVOID A WARNING CAUSED BY INTENT(OUT)
       LBUFFER = .FALSE.
 !
 #endif

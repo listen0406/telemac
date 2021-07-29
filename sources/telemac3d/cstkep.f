@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CSTKEP
-!                    *****************
+!                   *****************
+                    SUBROUTINE CSTKEP
+!                   *****************
 !
 !***********************************************************************
 ! TELEMAC3D   V7P2
@@ -51,28 +51,10 @@
 !+   Allowing k-epsilon model on a direction and not on the other.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ALPHA          |<->| K-OMEGA CONSTANT
-!| BETA           |<->| K-OMEGA CONSTANT
-!| BETAS          |<->| K-OMEGA CONSTANT
-!| C1             |<->| K-EPSILON CONSTANT
-!| C2             |<->| K-EPSILON CONSTANT
-!| CMU            |<->| K-EPSILON CONSTANT
-!| EMAX           |<->| EPSILON MAXIMUM
-!| EMIN           |<->| EPSILON MINIMUM
-!| ITURBV         |-->| TURBULENCE MODEL (3:K-EPSILON 7:K-OMEGA)
-!| KARMAN         |<->| VON KARMAN CONSTANT
-!| KMAX           |<->| K MAXIMUM
-!| KMIN           |<->| K MINIMUM
-!| OMSTAR         |<->| K-OMEGA CONSTANT
-!| PRANDTL        |<->| PRANDTL NUMBER
-!| SCHMIT         |<->| SCHMIT NUMBER
-!| SIGMAE         |<->| K-EPSILON OR K-OMEGA CONSTANT
-!| SIGMAK         |<->| K-EPSILON OR K-OMEGA CONSTANT
-!| VIRT           |<->| VIRTUAL ORIGIN FOR EPSILON
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TELEMAC3D, ONLY : CMU,C1,C2,SIGMAK,SIGMAE,
-     &                                   VIRT,SCHMIT,KMIN,KMAX,
+     &                                   VIRT,KMIN,KMAX,
      &                                   EMIN,EMAX,ALPHA,
      &                                   BETA,BETAS,OMSTAR,ITURBV,
      &                                   ITURBH,CLIPK,CLIPE,WSIK,YAP,
@@ -83,11 +65,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-!     INTEGER,          INTENT(IN )   :: ITURBV
-!     DOUBLE PRECISION, INTENT(INOUT) :: KMIN,KMAX,EMIN,EMAX
-!     DOUBLE PRECISION, INTENT(INOUT) :: KARMAN,CMU,C1,C2,SIGMAK,SIGMAE
-!     DOUBLE PRECISION, INTENT(INOUT) :: VIRT,PRANDTL,SCHMIT
-!     DOUBLE PRECISION, INTENT(INOUT) :: ALPHA,BETA,BETAS,OMSTAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -111,10 +88,8 @@
 !
 !     PRANDTL NUMBER (BETWEEN 0.8 AND 0.9 FOR TEMPERATURE)
 !
-!##>TBE - Prandtl number should be 1 by default for sediment
-!cc      PRANDTL = 0.71D0
+!     Prandtl number should be 1 by default for sediment
 !      PRANDTL = 1.D0
-!##<TBE
 !
 !     K-EPSILON OR K-OMEGA MODEL
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE CONLIT
-!                    *****************
+!                   *****************
+                    SUBROUTINE CONLIT
+!                   *****************
 !
      &(NBOR,AT)
 !
@@ -60,6 +60,12 @@
 !+        V7P3
 !+        Add conditional for liquid boundary file for QS
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINT
 !| AT             |-->| TEMPS (s)
@@ -70,9 +76,7 @@
       USE DECLARATIONS_TELEMAC
 !
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -85,9 +89,6 @@
       INTEGER I,K,IFRLIQ,IRANK
       INTEGER YADEB(MAXFRO)
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER, EXTERNAL          :: P_IMAX
-!##< JR @ RWTH
       DOUBLE PRECISION, EXTERNAL :: CGL
       DOUBLE PRECISION, EXTERNAL :: QGL
 !
@@ -139,25 +140,8 @@
 !       DIRICHLET CONDITIONS
 !       EITHER ON EVOLUTION OR ON SOLID DISCHARGE
 !
-!       EXAMPLE 1: IMPOSED SOLID DISCHARGE - FREE BED EVOLUTION
-!
-!       QBOR%ADR(J)%P%R(K) IS THE SOLID DISCHARGE IMPOSED AT THE BOUNDARY
-!       NODE K , CLASS OF SEDIMENT J, EXCLUDING VOIDS
-!
-!       LIEBOR%I(K)=KSORT
-!       LIQBOR%I(K)=KENT
-!
-!       QBOR%ADR(1)%P%R(K)=1.D-4
-!       QBOR%ADR(2)%P%R(K)=1.D-4 .....
-!
-!       EXAMPLE 2: IMPOSED BED EVOLUTON
-!
-!       LIEBOR%I(K)=KENT
-!       (LIQBOR%I(K)=KSORT IS DONE IN SISYPHE.F)
-!       IF(LIEBOR%I(K).EQ.KENT) THEN
-!         EBOR%ADR(1)%P%R(K)=1.D-4
-!         EBOR%ADR(2)%P%R(K)=1.D-4.....
-!       ENDIF
+        ! USER FUNCTION
+        CALL USER_CONLIT(NBOR,AT)
 !
       ENDDO
 !
@@ -165,17 +149,17 @@
 !
       IF(NFRLIQ.GT.0) THEN
         DO IFRLIQ=1,NFRLIQ
-          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_IMAX(YADEB(IFRLIQ))
+          IF(NCSIZE.GT.1) YADEB(IFRLIQ)=P_MAX(YADEB(IFRLIQ))
           IF(YADEB(IFRLIQ).EQ.1) THEN
 !
 !         READING BOUNDARY CONDITION FILE WITH SOLID DISCHARGE
 !
-      IF(CHARR) THEN
-!     AVOID OVERRIDING WITH SUSPENDED SEDIMENT TRANSPORT
-          IF(SIS_FILES(SISLIQ)%NAME(1:1).NE.' ') THEN
+            IF(CHARR) THEN
+!           AVOID OVERRIDING WITH SUSPENDED SEDIMENT TRANSPORT
+              IF(SIS_FILES(SISLIQ)%NAME(1:1).NE.' ') THEN
                 SOLDIS(IFRLIQ)=QGL(IFRLIQ,AT)
-          ENDIF
-      ENDIF
+              ENDIF
+            ENDIF
 
             CALL DISIMP(SOLDIS(IFRLIQ),Q2BOR,NUMLIQ%I,IFRLIQ,NSOLDIS,
      &                  T5,T1,
@@ -219,8 +203,8 @@
 !         ENTRANCE : IMPOSED CONCENTRATION
 !         -------------------------------
 !
-!         NOTE JMH: KSORT MUST BE TREATED ALSO BECAUSE SUBROUTINE DIFFIN
-!                   MAY CHANGE A KSORT INTO KENT, DEPENDING OF FLOW
+!         KSORT MUST BE TREATED ALSO BECAUSE SUBROUTINE DIFFIN
+!         MAY CHANGE A KSORT INTO KENT, DEPENDING OF FLOW
 !
           IFRLIQ=NUMLIQ%I(K)
           IF(LIEBOR%I(K).EQ.KENT.OR.LIEBOR%I(K).EQ.KSORT) THEN

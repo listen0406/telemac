@@ -1,11 +1,10 @@
-!                    *****************
-                     SUBROUTINE QWIND1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QWIND1
+!                   *****************
 !
-     &( TSTOT , TSDER , F     , XK    , FREQ  , USOLD , USNEW , TWOLD ,
-     &  TWNEW , Z0OLD , Z0NEW , TETA  , ROAIR , ROEAU , BETAM , XKAPPA,
-     &  DECAL , GRAVIT, NF    , NPLAN , NPOIN2, CIMPLI, TOLD  , TNEW  ,
-     &  CPHAS , USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  Z0OLD , Z0NEW , NF    , NDIRE , NPOIN2, TOLD  , TNEW  ,
+     &  USN   , USO   , OMNEW , OMOLD , BETAN , BETAO )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -47,20 +46,13 @@
 !| BETAM          |-->| WIND GENERATION COEFFICIENT
 !| BETAN          |<--| WORK TABLE
 !| BETAO          |<--| WORK TABLE
-!| CIMPLI         |-->| IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !| CPHAS          |<--| WORK TABLE
-!| DECAL          |-->| SHIFT GROWING CURVE DUE TO WIND
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| OMNEW          |<--| WORK TABLE
 !| OMOLD          |<--| WORK TABLE
-!| ROAIR          |-->| AIR DENSITY
-!| ROEAU          |-->| WATER DENSITY
-!| TETA           |-->| DISCRETIZED DIRECTIONS
 !| TNEW           |<--| WORK TABLE
 !| TOLD           |<--| WORK TABLE
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
@@ -77,40 +69,45 @@
 !| Z0OLD          |-->| SURFACE ROUGHNESS LENGTH AT TIME N
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, ROAIR, ROEAU,
+     &                    TETA, FREQ, DECAL, XKAPPA,BETAM, CIMPLI
+
 !
       USE INTERFACE_TOMAWAC, EX_QWIND1 => QWIND1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)   ::  NF    , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)   :: GRAVIT,ROAIR,ROEAU,BETAM,XKAPPA
-      DOUBLE PRECISION, INTENT(IN)   :: DECAL,CIMPLI
-      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NPLAN,NF),XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)   :: FREQ(NF),TWOLD(NPOIN2)
+      INTEGER, INTENT(IN)   ::  NF    , NDIRE , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF),XK(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: TWOLD(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: USOLD(NPOIN2), USNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)   :: Z0OLD(NPOIN2), Z0NEW(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)   :: TWNEW(NPOIN2), TETA(NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT):: TNEW(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT):: TOLD(NPOIN2,NPLAN),CPHAS(NPOIN2)
+      DOUBLE PRECISION, INTENT(INOUT):: TNEW(NPOIN2,NDIRE)
+      DOUBLE PRECISION, INTENT(INOUT):: TOLD(NPOIN2,NDIRE)
       DOUBLE PRECISION, INTENT(INOUT):: USO(NPOIN2),USN(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: OMNEW(NPOIN2),OMOLD(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT):: BETAN(NPOIN2), BETAO(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT):: TSDER(NPOIN2,NDIRE,NF)
+!.....VARIABLES FROM MODULE TOMAWAC
+!     """"""""""""""""""""
+!     DECAL           SHIFT GROWING CURVE DUE TO WIND
+!     XKAPPA          VON KARMAN CONSTANT
+!     BETAM           WIND GENERATION COEFFICIENT
+!     CIMPLI          IMPLICITATION COEFFICIENT FOR SOURCE TERMS
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION C1,DIREC,CONST,DIMPLI,XX,ZLOGMU
+      DOUBLE PRECISION C1,DIREC,CONST,DIMPLI,XX,ZLOGMU, CPHAS
 !
       C1 = DEUPI * (ROAIR/ROEAU) * (BETAM/XKAPPA**2)
       DIMPLI=1.D0-CIMPLI
 !
 !.....COMPUTES (1ST PASS) THE DIRECTIONAL DEPENDENCES
 !     """"""""""""""""""""""""""""""""""""""""""""""
-      DO JP=1,NPLAN
+      DO JP=1,NDIRE
         DIREC=TETA(JP)
         DO IP=1,NPOIN2
           TOLD(IP,JP)=COS(DIREC-TWOLD(IP))
@@ -123,24 +120,20 @@
       DO JF=1,NF
         CONST=C1*FREQ(JF)
 !
-!.......COMPUTES THE PHASE VELOCITY
-!       """""""""""""""""""""""""""""
-        DO IP=1,NPOIN2
-          CPHAS(IP) = DEUPI * FREQ(JF) / XK(IP,JF)
-        ENDDO
-!
 !.......COMPUTES (1ST PASS) THE FREQUENCIES (OMEGA AND UETOILE/CPHASE)
 !       """""""""""""""""""""""""""""""""""""""""""""""""
         DO IP=1,NPOIN2
-          OMOLD(IP) = GRAVIT * Z0OLD(IP) / CPHAS(IP)**2
-          OMNEW(IP) = GRAVIT * Z0NEW(IP) / CPHAS(IP)**2
-          USO(IP) = (USOLD(IP) / CPHAS(IP)) + DECAL
-          USN(IP) = (USNEW(IP) / CPHAS(IP)) + DECAL
+!.......COMPUTES THE PHASE VELOCITY
+          CPHAS = DEUPI * FREQ(JF) / XK(IP,JF)
+          OMOLD(IP) = GRAVIT * Z0OLD(IP) / CPHAS**2
+          OMNEW(IP) = GRAVIT * Z0NEW(IP) / CPHAS**2
+          USO(IP) = (USOLD(IP) / CPHAS) + DECAL
+          USN(IP) = (USNEW(IP) / CPHAS) + DECAL
         ENDDO
 !
 !.......LOOP ON THE DISCRETISED DIRECTIONS
 !       """"""""""""""""""""""""""""""""""""""""""""
-        DO JP=1,NPLAN
+        DO JP=1,NDIRE
 !
           DO IP=1,NPOIN2
             BETAO(IP)=0.D0

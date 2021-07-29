@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE PARACO_COMP
-!                    **********************
+!                   **********************
+                    SUBROUTINE PARACO_COMP
+!                   **********************
 !
      &(V1,V2,V3,ERRX,NPOIN,ICOM,IAN,NPLAN,NB_NEIGHB,NB_NEIGHB_PT,
      & LIST_SEND,NH_COM,DIMNHCOM,BUF_SEND,BUF_RECV,DIMBUF,
@@ -46,6 +46,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
+      USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : PARACO_MSG_TAG
 !
       USE DECLARATIONS_SPECIAL
@@ -73,6 +74,7 @@
 !
       INTRINSIC ABS
 !
+      DOUBLE PRECISION TMP
       DOUBLE PRECISION ERROR ,ERROR2
       INTEGER SEND_REQ(100),RECV_REQ(100)
 !
@@ -98,10 +100,10 @@
       DO IL=1,NB_NEIGHB
         IKA = NB_NEIGHB_PT(IL)
         IPA = LIST_SEND(IL)
-        CALL P_IREAD(BUF_RECV(1,IL),IAN*IKA*NPLAN*8,
+        CALL P_READ(BUF_RECV(1:DIMBUF,IL),IAN*IKA*NPLAN,8,
      &               IPA,PARACO_MSG_TAG,RECV_REQ(IL))
         IF(IAN.EQ.1) THEN
-          CALL P_IREAD(BUF_RECV_ERR(1,IL),IAN*IKA*NPLAN*8,
+          CALL P_READ(BUF_RECV_ERR(1:DIMBUF,IL),IAN*IKA*NPLAN,8,
      &               IPA,PARACO_MSG_TAG,RECV_REQ(IL))
         ENDIF
       ENDDO
@@ -145,10 +147,10 @@
           ENDDO
         ENDIF
 !
-        CALL P_IWRIT(BUF_SEND(1,IL),IAN*IKA*NPLAN*8,
+        CALL P_WRITE(BUF_SEND(1:DIMBUF,IL),IAN*IKA*NPLAN,8,
      &               IPA,PARACO_MSG_TAG,SEND_REQ(IL))
         IF(IAN.EQ.1) THEN
-          CALL P_IWRIT(BUF_SEND_ERR(1,IL),IAN*IKA*NPLAN*8,
+          CALL P_WRITE(BUF_SEND_ERR(1:DIMBUF,IL),IAN*IKA*NPLAN,8,
      &                 IPA,PARACO_MSG_TAG,SEND_REQ(IL))
         ENDIF
 !
@@ -224,9 +226,11 @@
             DO J=1,NPLAN
               DO I=1,IKA
                 II=NH_COM(I,IL)
-                CALL TWOSUM(V1(II,J),BUF_RECV(K,IL)
+                TMP = V1(II,J)
+                CALL TWOSUM(TMP,BUF_RECV(K,IL)
      &          ,V1(II,J),ERROR)
-                CALL TWOSUM(ERRX(II),BUF_RECV_ERR(K,IL)
+                TMP = ERRX(II)
+                CALL TWOSUM(TMP,BUF_RECV_ERR(K,IL)
      &          ,ERRX(II),ERROR2)
                 ERROR=ERROR+ERROR2
                 ERRX(II)=ERRX(II)+ERROR

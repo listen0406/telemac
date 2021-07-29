@@ -3,7 +3,7 @@
 !                       *****************************
 !
 !***********************************************************************
-! SISYPHE   V6P3                                   14/04/2013
+! SISYPHE   V7P2                                   05/12/2017
 !***********************************************************************
 !
 !brief  CVSP_WRITE_PROFILE
@@ -29,6 +29,13 @@
 !+       V7P0
 !+       Modification to comply with the hermes module
 !
+!history  R.KOPMANN (BAW)
+!+        05/12/2017
+!+        V7P2
+!+        File opening via cas-file for VSPRES, no VSPHYD by default
+!+        anymore, but could be reactiveted
+!+
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| -              |---|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -42,9 +49,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,J,K
+      INTEGER I,J,K, LEOPR_LOCAL
       DOUBLE PRECISION BSUM, SUMERR, AT
-      DOUBLE PRECISION, POINTER :: VAR_VALUE(:)
 !
 !-----------------------------------------------------------------------
 !
@@ -91,27 +97,27 @@
 ! NUMBER OF PRINTOUT VARIABLES
 !-----------------------------------------------------------------------
 !
-      URBLOC2DHYD%N = NUMVAR2DHYD
+!      URBLOC2DHYD%N = NUMVAR2DHYD
 !
-      DO J= 1, NPOIN
-        UR2DHYD(1)%R(J) = ZF%R(J)
-        UR2DHYD(1)%R(J+NPOIN) = Z%R(J)
+!      DO J= 1, NPOIN
+!        UR2DHYD(1)%R(J) = ZF%R(J)
+!        UR2DHYD(1)%R(J+NPOIN) = Z%R(J)
 !
-        UR2DHYD(2)%R(J) = U2D%R(J)
-        UR2DHYD(2)%R(J+NPOIN) = UR2DHYD(2)%R(J)
+!        UR2DHYD(2)%R(J) = U2D%R(J)
+!        UR2DHYD(2)%R(J+NPOIN) = UR2DHYD(2)%R(J)
 !
-        UR2DHYD(3)%R(J) = V2D%R(J)
-        UR2DHYD(3)%R(J+NPOIN) = UR2DHYD(3)%R(J)
+!        UR2DHYD(3)%R(J) = V2D%R(J)
+!        UR2DHYD(3)%R(J+NPOIN) = UR2DHYD(3)%R(J)
 !
-        UR2DHYD(4)%R(J) = 0.D0
-        UR2DHYD(4)%R(J+NPOIN) = UR2DHYD(4)%R(J)
+!        UR2DHYD(4)%R(J) = 0.D0
+!        UR2DHYD(4)%R(J+NPOIN) = UR2DHYD(4)%R(J)
 !
-        UR2DHYD(5)%R(J) = (U2D%R(J)**2.D0 + V2D%R(J)**2.D0)**0.5D0
-        UR2DHYD(5)%R(J+NPOIN) = UR2DHYD(5)%R(J)
+!        UR2DHYD(5)%R(J) = (U2D%R(J)**2.D0 + V2D%R(J)**2.D0)**0.5D0
+!        UR2DHYD(5)%R(J+NPOIN) = UR2DHYD(5)%R(J)
 !
-        UR2DHYD(6)%R(J) = TOB%R(J)
-        UR2DHYD(6)%R(J+NPOIN) = 0.D0
-      ENDDO
+!        UR2DHYD(6)%R(J) = TOB%R(J)
+!        UR2DHYD(6)%R(J+NPOIN) = 0.D0
+!      ENDDO
 !
 !-----------------------------------------------------------------------
 ! POINT TO BIEF OBJECTS THAT WILL BE PRINTED TO
@@ -130,12 +136,12 @@
 ! MAKE YOUR OWN DECISSION HERE
 !-----------------------------------------------------------------------
 !
-      URBLOC2DHYD%ADR(1)%P => UR2DHYD(1)
-      URBLOC2DHYD%ADR(2)%P => UR2DHYD(2)
-      URBLOC2DHYD%ADR(3)%P => UR2DHYD(3)
-      URBLOC2DHYD%ADR(4)%P => UR2DHYD(4)
-      URBLOC2DHYD%ADR(5)%P => UR2DHYD(5)
-      URBLOC2DHYD%ADR(6)%P => UR2DHYD(6)
+!      URBLOC2DHYD%ADR(1)%P => UR2DHYD(1)
+!      URBLOC2DHYD%ADR(2)%P => UR2DHYD(2)
+!      URBLOC2DHYD%ADR(3)%P => UR2DHYD(3)
+!      URBLOC2DHYD%ADR(4)%P => UR2DHYD(4)
+!      URBLOC2DHYD%ADR(5)%P => UR2DHYD(5)
+!      URBLOC2DHYD%ADR(6)%P => UR2DHYD(6)
 !
       USERPRINTCOUNT = USERPRINTCOUNT + 1
 !
@@ -146,22 +152,30 @@
       USERTIME= AT + USERPRINTCOUNT / 1.0D5
 !
 !-----------------------------------------------------------------------
-! WRITE TIME STEP TO    !VSP
+! WRITE TIME STEP TO    !VSPRES
 !-----------------------------------------------------------------------
 !
-      CALL WRITE_DATA(CP_FILES(3)%FMT,CP_FILES(3)%LU,
-     &                NUMVARUR3D2RES,USERTIME,LT/PERCOU,
-     &                UR3D_FILES_OUTVAR,UR3D_FILES_LABELS,URBLOC3D,
-     &                VSP_FRA(1)%DIM1)
+      USERTIME = AT
+      LEOPR_LOCAL = CVSMPPERIOD
+      IF(LT==0) LEOPR_LOCAL = LEOPR
+      CALL BIEF_DESIMP(SIS_FILES(VSPRES)%FMT,URBLOC3D,
+     &                  VSP_FRA(1)%DIM1,
+     &                  SIS_FILES(VSPRES)%LU,
+     &                  USERTIME,LT/PERCOU,LISPR,LEOPR_LOCAL,
+     &                  UR3D_FILES_OUTVAR,
+     &                  SORIMP,NUMVARUR3D2RES,
+     &                  UR3D_FILES_LABELS,0,0)
+
+
 !
 !-----------------------------------------------------------------------
 ! WRITE TIME STEP TO 2DHYD_AS_3D
 !-----------------------------------------------------------------------
 !
-      CALL WRITE_DATA(CP_FILES(4)%FMT,CP_FILES(4)%LU,
-     &                NUMVAR2DHYD,USERTIME,LT/PERCOU,
-     &                UR2DHYD_FILES_OUTVAR,UR2DHYD_FILES_LABELS,
-     &                URBLOC2DHYD,UR2DHYD(1)%DIM1)
+!      CALL WRITE_DATA(CP_FILES(3)%FMT,CP_FILES(3)%LU,
+!     &                NUMVAR2DHYD,USERTIME,LT/PERCOU,
+!     &                UR2DHYD_FILES_OUTVAR,UR2DHYD_FILES_LABELS,
+!     &                URBLOC2DHYD,UR2DHYD(1)%DIM1)
 !
 !-----------------------------------------------------------------------
 !

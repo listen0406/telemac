@@ -1,8 +1,8 @@
-!                    **********************
-                     SUBROUTINE BIEF_ALLVEC
-!                    **********************
+!                   **********************
+                    SUBROUTINE BIEF_ALLVEC
+!                   **********************
 !
-     &( NAT , VEC , NOM , IELM , DIM2 , STATUT , MESH , REFINE)
+     &( NAT , VEC , NOM , IELM , DIM2 , STATUT , MESH )
 !
 !***********************************************************************
 ! BIEF   V7P3
@@ -22,7 +22,7 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 
-!history  R.NHEILI (Univerte de Perpignan, DALI)
+!history  R.NHEILI (Universite de Perpignan, DALI)
 !+        24/02/2016
 !+        V7P3
 !+       ALLOCATE THE ELEMENT E IN THE VECTOR STUCTURE (BIEF_OBJ)
@@ -34,7 +34,7 @@
 !+   allocated
 !
 !history  J-M HERVOUET (jubilado)
-!+        04/11/2016
+!+        07/09/2017
 !+        V7P3
 !+   Allowing several successive allocations of the same BIEF_OBJ.
 !
@@ -67,21 +67,16 @@
       INTEGER         , INTENT(IN)    :: NAT,IELM,DIM2,STATUT
       CHARACTER(LEN=6), INTENT(IN)    :: NOM
       TYPE(BIEF_MESH) , INTENT(IN)    :: MESH
-      INTEGER, INTENT(IN), OPTIONAL   :: REFINE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ERR,IMAX,I,REF
+      INTEGER ERR,IMAX,I
+      LOGICAL INIT
       DOUBLE PRECISION XMAX
 !
       INTRINSIC MAX
 !
       ERR = 0
-      IF(PRESENT(REFINE)) THEN
-        REF=REFINE
-      ELSE
-        REF=0
-      ENDIF
 !
 !-----------------------------------------------------------------------
 !  HEADER COMMON TO ALL OBJECTS
@@ -135,11 +130,7 @@
 !     FIRST DIMENSION OF VECTOR
 !
       IF(STATUT.EQ.1.OR.STATUT.EQ.2) THEN
-        IF(REF.GT.0) THEN
-          VEC%DIM1 = BIEF_NBMPTS(IELM,MESH)
-        ELSE
-          VEC%DIM1 = BIEF_NBPTS(IELM,MESH)
-        ENDIF
+        VEC%DIM1 = BIEF_NBPTS(IELM,MESH)
       ELSE
         VEC%DIM1 = IELM
       ENDIF
@@ -167,33 +158,32 @@
 !
       IF(NAT.EQ.1.OR.NAT.EQ.3) THEN
 !
+        INIT=.FALSE.
         IF(.NOT.ASSOCIATED(VEC%R)) THEN
           ALLOCATE(VEC%R(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
+          INIT=.TRUE.
         ELSEIF(SIZE(VEC%R).LT.VEC%MAXDIM1*VEC%DIM2) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'DESALLOCATION REALLOCATION DE %R DE',VEC%NAME,
-     &                  VEC%MAXDIM1,VEC%DIM2,SIZE(VEC%R)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'DEALLOCATING AND REALLOCATING %R OF',VEC%NAME,
-     &                  VEC%MAXDIM1,VEC%DIM2,SIZE(VEC%R)
-          ENDIF
+          WRITE(LU,*) 'DEALLOCATING AND REALLOCATING %R OF ',
+     &                VEC%NAME,VEC%MAXDIM1,VEC%DIM2,SIZE(VEC%R)
           DEALLOCATE(VEC%R)
           ALLOCATE(VEC%R(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
+          INIT=.TRUE.
         ENDIF
         CALL CHECK_ALLOCATE(ERR,'VECTOR '//VEC%NAME//'%R')
 !
 !       FILLS ARRAY WITH BIG NUMBERS
 !       TO RAISE QUESTIONS IF NOT INITIALISED
 !
-        XMAX = HUGE(100.D0)
-        CALL OV('X=C     ',VEC%R,VEC%R,VEC%R,XMAX,
-     &          VEC%MAXDIM1*VEC%DIM2)
+        IF(INIT) THEN
+          XMAX = HUGE(100.D0)
+          CALL OV('X=C     ', X=VEC%R, C=XMAX,
+     &            DIM1=VEC%MAXDIM1*VEC%DIM2)
+        ENDIF
 !
         IF(MODASS .EQ.3) THEN
           ALLOCATE(VEC%E(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
-          CALL OV('X=C     ',VEC%E,VEC%E,VEC%E,0.D0,
-     &          VEC%MAXDIM1*VEC%DIM2)
+          CALL OV('X=C     ', X=VEC%E, C=0.D0,
+     &            DIM1=VEC%MAXDIM1*VEC%DIM2)
         ENDIF
 !
 !
@@ -201,29 +191,29 @@
 !
       IF(NAT.EQ.2.OR.NAT.EQ.3) THEN
 !
+        INIT=.FALSE.
         IF(.NOT.ASSOCIATED(VEC%I)) THEN
           ALLOCATE(VEC%I(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
+          INIT=.TRUE.
         ELSEIF(SIZE(VEC%I).LT.VEC%MAXDIM1*VEC%DIM2) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'DESALLOCATION REALLOCATION DE %I DE',VEC%NAME,
-     &                  VEC%MAXDIM1,VEC%DIM2,SIZE(VEC%I)
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'DEALLOCATING AND REALLOCATING %I OF',VEC%NAME,
-     &                  VEC%MAXDIM1,VEC%DIM2,SIZE(VEC%I)
-          ENDIF
+          WRITE(LU,*) 'REALLOCATING %I OF ',VEC%NAME
+          WRITE(LU,*) 'OLD SIZE: ',SIZE(VEC%I)
+          WRITE(LU,*) 'NEW SIZE: ',VEC%MAXDIM1*VEC%DIM2
           DEALLOCATE(VEC%I)
           ALLOCATE(VEC%I(VEC%MAXDIM1*VEC%DIM2),STAT=ERR)
+          INIT=.TRUE.
         ENDIF
         CALL CHECK_ALLOCATE(ERR,'VECTOR '//VEC%NAME//'%I')
 !
 !       FILLS ARRAY WITH BIG NUMBERS
 !       TO RAISE QUESTIONS IF NOT INITIALISED
 !
-        IMAX = HUGE(100)
-        DO I=1,VEC%MAXDIM1*VEC%DIM2
-          VEC%I(I) = IMAX
-        ENDDO
+        IF(INIT) THEN
+          IMAX = HUGE(100)
+          DO I=1,VEC%MAXDIM1*VEC%DIM2
+            VEC%I(I) = IMAX
+          ENDDO
+        ENDIF
 !
       ENDIF
 !
@@ -232,8 +222,7 @@
       ELSEIF(NAT.EQ.2) THEN
         NULLIFY(VEC%R)
       ELSEIF(NAT.NE.3) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'NAT INCONNU DANS ALLVEC : ',NAT
-        IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN NAT IN ALLVEC:',NAT
+        WRITE(LU,*) 'UNKNOWN NAT IN ALLVEC:',NAT
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -242,3 +231,4 @@
 !
       RETURN
       END
+

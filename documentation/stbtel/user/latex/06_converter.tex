@@ -1,6 +1,6 @@
-\chapter{converter}
+\chapter{Converter}
 %--------------------------------------------------------------------------------
-\section{Informations on the formats handled}
+\section{Information on the formats handled}
 %--------------------------------------------------------------------------------
 
 %--------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ knolg(\textit{npoin}) the local-to-global numbering table
 \item End of the loop on the time steps
 \end{itemize}
 
-The number of layers is used for \telemac{3} meshes, which is built by extruding the
+The number of layers is used for \telemac{3D} meshes, which is built by extruding the
 2D horizontal mesh.  In 3D the z coordinate is the first variable.
 
 The SERAFIN format is used by most of the codes of the \telemacsystem. It can be read
@@ -74,7 +74,7 @@ Information are accessed through the functions of the MED library.
 This library is divided in the following sections:
 
 \begin{tabular}{p{70pt}@{ : }p{200pt}p{50pt}}
-  \textbf{Library} & Get library informations & mlb* \\
+  \textbf{Library} & Get library information & mlb* \\
   \textbf{File} & Open/close file & mfi* \\
   \textbf{Profile} & Build selection of nodes & mpf*\\
   \textbf{Mesh} & Information about the mesh (dimension, name, type, coordinates, elements connectivity, \ldots) & mmh*\\
@@ -143,7 +143,7 @@ The legacy VTK file format consists of five basic parts:
 \setlength{\parskip}{0pt}
 \setlength{\parsep}{0pt}
 \item The first part is the file version and identifier. This part contains the
-single line: \verb+# vtk DataFile Version x.x+.  This line must be exactly as
+single line:\\ \verb+# vtk DataFile Version x.x+\\ This line must be exactly as
 shown with the exception of the version number x.x, which will change with
 different releases of VTK. (Note: the current version number is 3.0. Version
 1.0 and 2.0 files are compatible with version 3.0 files).
@@ -224,7 +224,7 @@ file:\\
 
 \begin{tabular}{p{140pt}@{ : }p{200pt}}
 \textbf{CONVERTER} & (Boolean) If true then use the new features.\\
-\textbf{DEBUG} & (Boolean) If true display debug informations.\\
+\textbf{DEBUG} & (Boolean) If true display debug information.\\
 \textbf{SELAFIN IN DOUBLE PRECISION} & (Boolean) If true the SERAFIN file will be read/written in double precision.\\
 \textbf{INPUT FILE FORMAT} & (String) The format of the input file, MED, UNV, SERAFIN.\\
 \textbf{OUTPUT FILE FORMAT} & (String) The format of the output file, MED, UNV, SERAFIN, VTK.\\
@@ -311,9 +311,9 @@ Options:
                         number of sub-domains of the distributed mesh
   --srf-bnd             tell stbtel to read the boundary conidtion
                         from theboundary file
-  -s, --silent          disable stbtel output informations
+  -s, --silent          disable stbtel output information
   --debug               Enable debug mode which displays more
-                        informationsduring run time
+                        information during run time
   --dx=DX               Value to add to the X coordinates
   --dy=DY               Value to add to the y coordinates
   -r ROOTDIR, --rootdir=ROOTDIR

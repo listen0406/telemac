@@ -1,6 +1,6 @@
-!                    ****************
-                     SUBROUTINE PHBOR
-!                    ****************
+!                   ****************
+                    SUBROUTINE PHBOR
+!                   ****************
 !
 !
 !***********************************************************************
@@ -70,6 +70,11 @@
 !+   Implementing a cumulative sorting of each boundary allowing for
 !+   varying bathymetry along each boundary segment.
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   PI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -80,23 +85,20 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER I,I0,IZ1,IZ2,IG,IGN,IGP,N
+      INTEGER I,I0,IZ1,IZ2,IG,N
 !
 !
       DOUBLE PRECISION GRE, GIM
       DOUBLE PRECISION DDXGRE,DDYGRE,DDXGIM,DDYGIM
 !
 
-      DOUBLE PRECISION PI,DEGRAD,PHASEOI,X0,Y0
-      DOUBLE PRECISION AUXI1,AUXIC,AUXIS,RADDEG
+      DOUBLE PRECISION PHASEOI,X0,Y0
+      DOUBLE PRECISION AUXI1,AUXIC,AUXIS
       DOUBLE PRECISION SDIST,MINDIST
 !     DOUBLE PRECSION AUXI2
       INTRINSIC COS,SIN
 !
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
       DOUBLE PRECISION, PARAMETER :: CHOUIA = 1.D-9
-!      DATA CHOUIA /1.D-9/
-!##< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -197,10 +199,10 @@
 ! /!\   THIS SHOULD NOT HAPPEN AGAIN BECAUSE ARTEMIS'S SPECIAL TREATMENT
 !        IF( NCSIZE.GT.1 ) THEN
 !          SDIST = MDIST
-!          MDIST = P_DMIN( MDIST )
+!          MDIST = P_MIN( MDIST )
 !          IG = 0
 !          IF( ABS(SDIST-MDIST).LT.CHOUIA ) IG = I0
-!          I0 = P_IMAX( I0 )
+!          I0 = P_MAX( I0 )
 !        ENDIF
 !
 !     ***********************************************************
@@ -208,20 +210,11 @@
 !
         IF (LIHBOR%I(I0).EQ.KINC) THEN
 !
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,111) N,MESH%NBOR%I(I0),
-     &        X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
- 111        FORMAT(/,1X,'PHBOR: FRONTIERE ',I3,
-     &        ' EST INCIDENTE - PREMIER NOEUD D''ATTAQUE ',I6,
-     &        '[',F12.4,',',F12.4,']')
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,112) N,MESH%NBOR%I(I0),
-     &        X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
- 112        FORMAT(/,1X,'PHBOR: BOUNDARY ',I3,
-     &        ' IS INCIDENT - FIRST IMPACT NODE ',I6,
-     &        '[',F12.4,',',F12.4,']')
-          ENDIF
+          WRITE(LU,112) N,MESH%NBOR%I(I0),
+     &      X(MESH%NBOR%I(I0)),Y(MESH%NBOR%I(I0))
+ 112      FORMAT(/,1X,'PHBOR: BOUNDARY ',I3,
+     &      ' IS INCIDENT - FIRST IMPACT NODE ',I6,
+     &      '[',F12.4,',',F12.4,']')
 !
 !     1.  FOLLOWING THE BOUNDARY NODES GOING ONE WAY (INCL. I0)
           I  = I0
@@ -344,13 +337,13 @@
 !       GLOBAL NUMBER OF THE BOUNDARY NODE PRECEDING I
 !       ******************************************
 !
-        IGN = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
+!       IGN = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
 !
 !       ****************************************
 !       GLOBAL NUMBER OF THE BOUNDARY NODE FOLLOWING I
 !       ****************************************
 !
-        IGP = MESH%NBOR%I(MESH%KP1BOR%I(I))
+!       IGP = MESH%NBOR%I(MESH%KP1BOR%I(I))
 
 !       -------------------------------------------------
 !             COEFFICIENTS FOR AN INCIDENT WAVE

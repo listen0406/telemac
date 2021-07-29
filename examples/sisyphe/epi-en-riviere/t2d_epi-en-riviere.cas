@@ -41,23 +41,23 @@
 /  FICHIERS
 / ----------
 /
-BOUNDARY CONDITIONS FILE : geo_epi-en-riviere.cli
-GEOMETRY FILE               : geo_epi-en-riviere.slf
+BOUNDARY CONDITIONS FILE  : geo_epi-en-riviere.cli
+GEOMETRY FILE             : geo_epi-en-riviere.slf
 RESULTS FILE              : r2d_epi-en-riviere.slf
 LIQUID BOUNDARIES FILE    : t2d_epi-en-riviere.qsl
-PREVIOUS COMPUTATION FILE        : ini_epi-en-riviere.slf
-SISYPHE STEERING FILE  : sis_epi-en-riviere.cas
+PREVIOUS COMPUTATION FILE : ini_epi-en-riviere.slf
+SISYPHE STEERING FILE     : sis_epi-en-riviere.cas
 /
 / CALCULS
 / +++++++
 /
-/TITRE :' Couplage  Telemac2d-Sisyphe'
+TITLE :'Epi en riviere'
 /
 COUPLING WITH : 'SISYPHE'
 COUPLING PERIOD FOR SISYPHE= 1
 /
 COMPUTATION CONTINUED : YES
-/ pour avoir les mêmes pas de temps que pour les sorties Sisyphe
+/ pour avoir les memes pas de temps que pour les sorties Sisyphe
 /  -- >REMISE A ZERO DU TEMPS = YES
 /
 / ENTREE - SORTIES
@@ -68,7 +68,7 @@ GRAPHIC PRINTOUT PERIOD = 100
 LISTING PRINTOUT PERIOD = 100
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,H,S,B,K,E,D
 /
-MASS-BALANCE = VRAI
+MASS-BALANCE = YES
 /
 / PARAMETRES NUMERIQUES
 / ---------------------
@@ -76,6 +76,7 @@ TIDAL FLATS = YES
 OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
 CONTINUITY CORRECTION : YES
 TREATMENT OF NEGATIVE DEPTHS : 2
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 20
 MASS-LUMPING ON H : 1.
 TYPE OF ADVECTION = 1;5
 SUPG OPTION         = 1;0
@@ -99,9 +100,5 @@ INITIAL ELEVATION = 258.
 INITIAL CONDITIONS = 'CONSTANT ELEVATION'
 OPTION FOR LIQUID BOUNDARIES : 1;1
 /
-/ PARAMETRES NUMERIQUES
-/ +++++++++++++++++++++
-DISCRETIZATIONS IN SPACE : 11;11
-MATRIX STORAGE : 3
-MATRIX-VECTOR PRODUCT : 1
-/
+/ DEFAULT VALUE UNTIL V8P1 KEPT FOR NON REGRESSION
+TREATMENT OF THE LINEAR SYSTEM = 1

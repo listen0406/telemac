@@ -1,6 +1,6 @@
-!                    *********************
-                     SUBROUTINE AS3_1111_Q
-!                    *********************
+!                   *********************
+                    SUBROUTINE AS3_1111_Q
+!                   *********************
 !
      &(XM,NSEG1,XMT,DIM1XMT,DIM2XMT,NELMAX,NELEM,STOXMT,
      & ELTSEG1,ELTSEG2,ELTSEG3,ORISEG1,ORISEG2,ORISEG3)
@@ -136,12 +136,7 @@
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'AS3_1111_Q : STOCKAGE DE XMT INCONNU : ',STOXMT
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'AS3_1111_Q: UNKNOWN STORAGE OF XMT : ',STOXMT
-        ENDIF
+        WRITE(LU,*) 'AS3_1111_Q: UNKNOWN STORAGE OF XMT : ',STOXMT
         CALL PLANTE(1)
         STOP
       ENDIF

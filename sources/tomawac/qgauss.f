@@ -1,6 +1,6 @@
-!                    ***************
-                     FUNCTION QGAUSS
-!                    ***************
+!                   ***************
+                    FUNCTION QGAUSS
+!                   ***************
 !
      &( B     , N     , A     , XM    )
 !
@@ -54,22 +54,10 @@
       INTEGER  J     , I     , NFOIS
       DOUBLE PRECISION :: XB    , XR    , DX    , DA    , SS    , W(5)
       DOUBLE PRECISION :: A1    , A2    , A3    , Y2    , X(5)
-!
-!     EXTERNAL FUNCTIONS
-!     """""""""""""""""""
-!      DOUBLE PRECISION  FONCRO
-!      EXTERNAL          FONCRO
-!
-!##> JR @ RWTH:NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA X/.1488743389D0,.4333953941D0,.6794095682D0,
-!     &       .8650633666D0,.9739065285D0/
-!      DATA W/.2955242247D0,.2692667193D0,.2190863625D0,
-!     &       .1494513491D0,.0666713443D0/
       PARAMETER ( X = (/ .1488743389D0,.4333953941D0,.6794095682D0,
      &                   .8650633666D0,.9739065285D0 /) )
       PARAMETER ( W = (/ .2955242247D0,.2692667193D0,.2190863625D0,
      &                   .1494513491D0,.0666713443D0 /) )
-!##< JR @ RWTH
 !
       NFOIS = 1
 !

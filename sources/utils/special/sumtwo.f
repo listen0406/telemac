@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE SUMTWO
-!                    ******************
+!                   ******************
+                    SUBROUTINE SUMTWO
+!                   ******************
 !
      &(N,P,RES)
 !
@@ -32,6 +32,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION R(N)
+      DOUBLE PRECISION TMP, TMP2
       INTEGER I
 !
 !-----------------------------------------------------------------------
@@ -39,7 +40,9 @@
       RES=0.D0
       R=P
       DO I = 2 , N
-        CALL TWOSUM1(R(I),R(I-1),R(I),R(I-1))
+        TMP = R(I)
+        TMP2 = R(I-1)
+        CALL TWOSUM1(TMP,R(I-1),R(I),TMP2)
       END DO
       DO I = 1 , N-1
         RES=RES+R(I)

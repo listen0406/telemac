@@ -14,16 +14,15 @@
 
 \let\cleardoublepage\clearpage
 
-%noindent for the whole document 
+%noindent for the whole document
 \setlength\parindent{0pt}
 
 %----------------------------------------------------------------------------------------
 %	TITLE PAGE
 %----------------------------------------------------------------------------------------
-\title{Sisyphe}
+\title{\sisyphe}
 \subtitle{User Manual}
-\version{7.2}
-\author{Pablo Tassi}
+\version{\telmaversion}
 \date{\today}
 \maketitle
 \clearpage
@@ -51,13 +50,13 @@
 
 %\cleardoublepage % Forces the first chapter to start on an odd page so it's on the right
 
-\pagestyle{fancy} % Print headers again  
+\pagestyle{fancy} % Print headers again
 
 %----------------------------------------------------------------------------------------
 %	CHAPTER 0: Contributors
 %----------------------------------------------------------------------------------------
 \pagebreak
-This manual was possible thanks to the contribution of <Max Louyot, Florian Cordier, Rebekka Kopmann, Magali Jodeau, Pablo Santoro, Matthieu Secher, Catherine Villaret, Jean-Michel Hervouet, Lucas Dominguez, Ricardo Szupiani, Olivier Gourgue, add your name here>
+This manual was possible thanks to the contribution of <Max Louyot, Florian Cordier, Rebekka Kopmann, Magali Jodeau, Pablo Santoro, Matthieu Secher, Catherine Villaret, Jean-Michel Hervouet, Lucas Dominguez, Ricardo Szupiani, Olivier Gourgue, Leo Stadler, Costas (cyamin), Jos\'e (jose2kk), add your name here>
 \pagebreak
 %----------------------------------------------------------------------------------------
 %	CHAPTER 1: Introduction
@@ -117,6 +116,12 @@ This manual was possible thanks to the contribution of <Max Louyot, Florian Cord
 
 
 %----------------------------------------------------------------------------------------
+%	CHAPTER 10: API
+%----------------------------------------------------------------------------------------
+
+\input{./latex/api}
+
+%----------------------------------------------------------------------------------------
 %	CHAPTER 10: Documents using Sisyphe
 %----------------------------------------------------------------------------------------
 \input{./latex/WorksUsingSisyphe.tex}
@@ -127,7 +132,6 @@ This manual was possible thanks to the contribution of <Max Louyot, Florian Cord
 \chapter{Bibliography}
 
 \bibliographystyle{plainnat}
-\nocite{*}
-\bibliography{../../data/biblio_sisyphe}
+\bibliography{../../data/biblio}
 
 \end{document}

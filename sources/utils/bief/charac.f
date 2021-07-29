@@ -1,11 +1,11 @@
-!                    *****************
-                     SUBROUTINE CHARAC
-!                    *****************
+!                   *****************
+                    SUBROUTINE CHARAC
+!                   *****************
 !
      &( FN    , FTILD  , NOMB  , UCONV  , VCONV , WCONV  , FRCONV ,
      &  ZSTAR , FREQ   ,
      &  DT    , IFAMAS , IELM  , NPOIN2 , NPLAN , JF     , NF     ,
-     &  MSK   , MASKEL , SHP   , SHZ    , SHF   , TB     , ELT    ,
+     &  MSK   , SHP   , SHZ    , SHF   , TB     , ELT    ,
      &  ETA   , FRE    , IT3   , ISUB   , FREBUF, MESH   ,
      &  NELEM2, NELMAX2, IKLE2 , SURDET2, AM1   , RHS    , SLV    ,
      &  AGGLO , LISTIN , NGAUSS, UNSV   , OPTCHA, POST   , PERIO  ,
@@ -89,8 +89,6 @@
 !| ISUB           |<->| ARRIVAL SUB-DOMAIN (IN PARALLEL)
 !| JF             |-->| FREQUENCY (IN A RANGE OF 1 TO NF)
 !| LISTIN         |-->| IF YES, PRINTS INFORMATIONS ON LISTING (WEAK FORM)
-!| MASKEL         |-->| MASKING OF ELEMENTS
-!|                |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| MESH           |-->| MESH STRUCTURE
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D
@@ -141,14 +139,14 @@
       INTEGER         , INTENT(IN)           :: NPOIN2,NELMAX2
       INTEGER         , INTENT(INOUT)        :: IELM,FRE(*)
 !     NEXT 4 DIMENSIONS ARE A MINIMUM IT IS MORE WITH WEAK FORM
-      INTEGER         , INTENT(INOUT),TARGET :: ELT(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: ETA(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: IT3(NPOIN2*NPLAN)
-      INTEGER         , INTENT(INOUT),TARGET :: ISUB(NPOIN2*NPLAN)
+      INTEGER         , INTENT(INOUT)        :: ELT(*)
+      INTEGER         , INTENT(INOUT)        :: ETA(*)
+      INTEGER         , INTENT(INOUT)        :: IT3(*)
+      INTEGER         , INTENT(INOUT)        :: ISUB(*)
       INTEGER         , INTENT(INOUT)        :: FREBUF(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FN,UCONV,VCONV,WCONV
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: FRCONV
-      TYPE(BIEF_OBJ)  , INTENT(IN)           :: ZSTAR,MASKEL,IKLE2
+      TYPE(BIEF_OBJ)  , INTENT(IN)           :: ZSTAR,IKLE2
       TYPE(BIEF_OBJ)  , INTENT(IN)           :: SURDET2,FREQ,UNSV
       TYPE(BIEF_OBJ)  , INTENT(INOUT)        :: TB,SHF,AM1,RHS
       TYPE(BIEF_OBJ)  , INTENT(INOUT),TARGET :: FTILD,SHP,SHZ
@@ -271,14 +269,8 @@
         AVISC => VISC
       ELSE
         IF(ASTOCHA.NE.0) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'CHARAC : AVEC DIFFUSION STOCHASTIQUE'
-            WRITE(LU,*) '         UN ARGUMENT VISC DOIT ETRE DONNE'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'CHARAC: WITH STOCHASTIC DIFFUSION'
-            WRITE(LU,*) '        AN ARGUMENT VISC MUST BE GIVEN'
-          ENDIF
+          WRITE(LU,*) 'CHARAC: WITH STOCHASTIC DIFFUSION'
+          WRITE(LU,*) '        AN ARGUMENT VISC MUST BE GIVEN'
           CALL PLANTE(1)
           STOP
         ELSE
@@ -322,16 +314,9 @@
           PT_FTILD=>FTILD
         ENDIF
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DU BLOC TB:',TB%N
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC'
-          WRITE(LU,*) '10 REQUIS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF BLOCK TB:',TB%N
-          WRITE(LU,*) 'TOO SMALL IN CHARAC'
-          WRITE(LU,*) '10 REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF BLOCK TB:',TB%N
+        WRITE(LU,*) 'TOO SMALL IN CHARAC'
+        WRITE(LU,*) '10 REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -388,31 +373,17 @@
 !-----------------------------------------------------------------------
 !
       IF(3*NPT.GT.SHP%MAXDIM1*SHP%MAXDIM2) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DE SHP:',SHP%MAXDIM1*SHP%MAXDIM2
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC, ',3*NPT
-          WRITE(LU,*) 'REQUISE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF SHP:',SHP%MAXDIM1*SHP%MAXDIM2
-          WRITE(LU,*) 'TOO SMALL IN CHARAC, ',3*NPT
-          WRITE(LU,*) 'REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF SHP:',SHP%MAXDIM1*SHP%MAXDIM2
+        WRITE(LU,*) 'TOO SMALL IN CHARAC, ',3*NPT
+        WRITE(LU,*) 'REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(MAX(NPOIN2,NPT).GT.T2%MAXDIM1) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'TAILLE DE T2:',T2%MAXDIM1
-          WRITE(LU,*) 'TROP PETITE DANS CHARAC, ',MAX(NPOIN2,NPT)
-          WRITE(LU,*) 'REQUISE'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'SIZE OF T2:',T2%MAXDIM1
-          WRITE(LU,*) 'TOO SMALL IN CHARAC, ',MAX(NPOIN2,NPT)
-          WRITE(LU,*) 'REQUESTED'
-        ENDIF
+        WRITE(LU,*) 'SIZE OF T2:',T2%MAXDIM1
+        WRITE(LU,*) 'TOO SMALL IN CHARAC, ',MAX(NPOIN2,NPT)
+        WRITE(LU,*) 'REQUESTED'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -471,8 +442,8 @@
           ENDDO
 !         IN 4D, STARTING F OF POINTS (T9=FCONV)
           IF(AYA4D) THEN
-            CALL OV('X=C     ',T9%R,T9%R,T9%R,
-     &              FREQ%R(JF),NPOIN2*NPLAN)
+            CALL OV('X=C     ', X=T9%R, C=FREQ%R(JF),
+     &              DIM1=NPOIN2*NPLAN)
           ENDIF
           CALL GTSH41(SHP%R,SHZ%R,SHF%R,WCONV%R,FRCONV%R,
      &                ELT,ETA,FRE,IKLE2%I,MESH%ELTCAR%I,
@@ -494,7 +465,7 @@
      &             MESH%Z%R,PT_SHP,PT_SHZ,SHF%R,
      &             SURDET2%R,DT,IKLE2%I,IFA,ELT,
      &             ETA,FRE,IT3,ISUB,
-     &             IELM,IELMU,NELEM2,NELMAX2,NOMB,NPOIN,NPOIN2,
+     &             IELM,IELMU,NELEM2,NELMAX2,NOMB,NPOIN2,
      &             3,NRK,NPLAN,NF,MESH,NPT,DIM1F,-1,
 !                  SHPBUF      SHZBUF      SHFBUF
      &             PT_SHPBUF%R,T7%R       ,T10%R,FREBUF,SIZEBUF,
@@ -506,14 +477,14 @@
           IF(FTILD%TYPE.EQ.2) THEN
             CALL CHAR_WEAK(FTILD,FTILD_WEAK,MESH%SURFAC%R,IKLE2%I,
      &                     NPOIN2,NELEM2,NELMAX2,NG,NGAUSS,
-     &                     MESH,T1,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
+     &                     MESH,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
      &                     RHS,AM1,SLV,UNSV,LISTIN,.TRUE.)
           ELSEIF(FTILD%TYPE.EQ.4) THEN
             DO I=1,NOMB
               CALL CHAR_WEAK(FTILD%ADR(I)%P,FTILD_WEAK%ADR(I)%P,
      &                       MESH%SURFAC%R,IKLE2%I,
      &                       NPOIN2,NELEM2,NELMAX2,NG,NGAUSS,
-     &                       MESH,T1,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
+     &                       MESH,T2,TB,AGGLO,IELM,NPLAN,MESH%Z%R,
      &                       RHS,AM1,SLV,UNSV,LISTIN,.TRUE.)
             ENDDO
           ENDIF

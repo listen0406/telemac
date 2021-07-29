@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET-TRACER.
 !
@@ -24,7 +24,7 @@ SUBROUTINE CALCS_MES( RNU , S , &
 !***********************************************************************
 ! PROGICIEL : TRACER         S.MANDELKERN - N.GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION : MODELE MES ET SEDIMENTS
@@ -105,11 +105,11 @@ SUBROUTINE CALCS_MES( RNU , S , &
    !
    !  VARIABLES LOCALES
    !
-   REAL(DOUBLE), DIMENSION (Nbsect)        :: U , PJ , TAUB
+   REAL(DOUBLE), DIMENSION (Nbsect)        :: PJ , TAUB
    REAL(DOUBLE), DIMENSION (Nbsect)        :: SEDP , RS
    REAL(DOUBLE), DIMENSION (Nbsect,nbtra)  :: SS , SV
    REAL(DOUBLE) ERO , TAUR , TAUS , VITCHU , RO , GRAV
-   INTEGER I , J , K
+   INTEGER I , K
    INTEGER :: IF1 = 0
    !
    SAVE RO , GRAV , ERO , TAUR , TAUS , VITCHU , IF1

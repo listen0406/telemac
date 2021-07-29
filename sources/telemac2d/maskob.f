@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MASKOB
-!                    *****************
+!                   *****************
+                    SUBROUTINE MASKOB
+!                   *****************
 !
      &(MASKEL,X,Y,IKLE,NELEM,NELMAX,NPOIN,AT,LT)
 !
@@ -14,8 +14,6 @@
 !+            MASKEL = 0.D0 FOR MASKED ELEMENTS
 !+
 !+            MASKEL = 1.D0 FOR'NORMAL' ELEMENTS
-!
-!warning  USER SUBROUTINE; DOES NOTHING BY DEFAULT
 !
 !history  J-M JANIN (LNH)
 !+        17/08/1994
@@ -62,6 +60,8 @@
 !
 !-----------------------------------------------------------------------
 !
+      CALL USER_MASKOB
+     &(MASKEL,X,Y,IKLE,NELEM,NELMAX,NPOIN,AT,LT)
 !
 !-----------------------------------------------------------------------
 !

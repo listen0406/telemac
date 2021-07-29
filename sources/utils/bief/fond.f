@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE FOND
-!                    ***************
+!                   ***************
+                    SUBROUTINE FOND
+!                   ***************
 !
      &(ZF  ,X,Y,NPOIN,NFON,NBOR,KP1BOR,NPTFR)
 !
@@ -77,11 +77,7 @@
       ENDIF
       GO TO 20
 124   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,18) NP
-      IF(LNG.EQ.2) WRITE(LU,19) NP
-18    FORMAT(1X,'FOND (BIEF)'
-     &      ,/,1X,'ERREUR DANS LE FICHIER DES FONDS'
-     &      ,/,1X,'A LA LIGNE ',I7)
+      WRITE(LU,19) NP
 19    FORMAT(1X,'FOND (BIEF)'
      &      ,/,1X,'ERROR IN THE BOTTOM FILE'
      &      ,/,1X,'AT LINE ',I7)
@@ -96,11 +92,7 @@
       ALLOCATE(COTE(NP) ,STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,10) NP
-        IF(LNG.EQ.2) WRITE(LU,11) NP
-10      FORMAT(1X,'FOND (BIEF)'
-     &      ,/,1X,'ERREUR A L''ALLOCATION DE 3 TABLEAUX'
-     &      ,/,1X,'DE TAILLE ',I7)
+        WRITE(LU,11) NP
 11      FORMAT(1X,'FOND (BIEF)'
      &      ,/,1X,'ERROR DURING ALLOCATION OF 3 ARRAYS'
      &      ,/,1X,'OF SIZE ',I7)
@@ -121,11 +113,7 @@
       GO TO 23
 !
 122   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,12) NP
-      IF(LNG.EQ.2) WRITE(LU,13) NP
-12    FORMAT(1X,'FOND (BIEF)'
-     &      ,/,1X,'ERREUR DANS LE FICHIER DES FONDS'
-     &      ,/,1X,'A LA LIGNE ',I7)
+      WRITE(LU,13) NP
 13    FORMAT(1X,'FOND (BIEF)'
      &      ,/,1X,'ERROR IN THE BOTTOM FILE'
      &      ,/,1X,'AT LINE ',I7)
@@ -134,10 +122,7 @@
 !
 22    CONTINUE
 !
-      IF(LNG.EQ.1) WRITE(LU,112) NP
-      IF(LNG.EQ.2) WRITE(LU,113) NP
-112   FORMAT(1X,'FOND (BIEF) :'
-     &      ,/,1X,'NOMBRE DE POINTS DANS LE FICHIER DES FONDS : ',I7)
+      WRITE(LU,113) NP
 113   FORMAT(1X,'FOND (BIEF):'
      &      ,/,1X,'NUMBER OF POINTS IN THE BOTTOM FILE: ',I7)
 !

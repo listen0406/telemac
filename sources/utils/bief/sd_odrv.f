@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE SD_ODRV
-!                    ******************
+!                   ******************
+                    SUBROUTINE SD_ODRV
+!                   ******************
 !
      &(N,IA,JA,A,P,IP,NSP,ISP,PATH,FLAG)
 !
@@ -153,12 +153,13 @@
 !
       INTEGER, INTENT(IN)             :: N,NSP,PATH
       INTEGER, INTENT(INOUT)          :: FLAG
-      INTEGER, INTENT(INOUT)          :: IA(N),JA(*),P(N),IP(N),ISP(NSP)
+      INTEGER, INTENT(INOUT)          :: IA(N+1),JA(*),P(N)
+      INTEGER, INTENT(INOUT)          :: IP(N),ISP(NSP)
       DOUBLE PRECISION, INTENT(INOUT) :: A(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER V,L,HEAD,TMP,Q,NEXT,MAXU
+      INTEGER V,L,HEAD,TMP,Q,MAXU
       LOGICAL DFLAG
 !
 !-----------------------------------------------------------------------
@@ -175,7 +176,6 @@
       V    = 1
       L    = V     +  MAXU
       HEAD = L     +  MAXU
-      NEXT = HEAD  +  N
       IF(MAXU.LT.N) GO TO 110
 !
       CALL SD_MD(N,IA,JA,MAXU,ISP(V),ISP(L),ISP(HEAD),P,IP,ISP(V),FLAG)

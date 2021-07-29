@@ -1,15 +1,10 @@
-!                    *****************
-                     SUBROUTINE PREPRO
-!                    *****************
+!                   *****************
+                    SUBROUTINE PREPRO
+!                   *****************
 !
-     &( CX    , CY    , CT    , CF    , DT    , 
-     &  TETA  , COSTET, SINTET, FREQ  , IKLE2 , IFABOR, TRA01 ,
-     &  SHP   , SHZ   , SHF   , ELT   , ETA   , FRE   ,
-     &  DEPTH , DZHDT , DZX   , DZY   , U     , V     , DUX   , DUY   ,
-     &  DVX   , DVY   , XK    , CG    , COSF  , TGF   , ITR01 , NPOIN3,
-     &  NPOIN2, NELEM2, NPLAN , NF    , COURAN, SPHE  ,
-     &  PROINF, PROMIN, MESH  , MESH3D, SIKLE2, TB,IELM3,
-     &  ISUB)
+     &( CX    , CY    , IKLE2 , IFABOR, ELT   , ETA   , FRE   ,
+     &  XK    , CG    , ITR01 , NPOIN3, NPOIN2, NELEM2, NDIRE ,
+     &  NF    , COURAN)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   25/06/2012
@@ -48,31 +43,16 @@
 !+   Modifications : possibility of taking into account diffraction
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CF             |<->| ADVECTION FIELD ALONG FREQUENCY
 !| CG             |-->| DISCRETIZED GROUP VELOCITY
-!| COSF           |-->| COSINE OF THE LATITUDES OF THE POINTS 2D
-!| COSTET         |-->| COSINE OF TETA ANGLE
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
 !| CX             |<->| ADVECTION FIELD ALONG X(OR PHI)
 !| CY             |<->| ADVECTION FIELD ALONG Y(OR LAMBDA)
-!| CT             |<->| ADVECTION FIELD ALONG TETA
-!| DEPTH          |-->| WATER DEPTH
-!| DT             |-->| TIME STEP
-!| DUX            |-->| DERIVATIVE OF CURRENT SPEED DU/DX
-!| DUY            |-->| DERIVATIVE OF CURRENT SPEED DU/DY
-!| DVX            |-->| DERIVATIVE OF CURRENT SPEED DV/DX
-!| DVY            |-->| DERIVATIVE OF CURRENT SPEED DV/DY
-!| DZHDT          |-->| WATER DEPTH DERIVATIVE WITH RESPECT TO T
-!| DZX            |-->| BOTTOM SLOPE ALONG X
-!| DZY            |-->| BOTTOM SLOPE ALONG Y
 !| ELT            |<->| NUMBERS OF THE ELEMENTS 2D OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| ETA            |<->| NUMBERS OF THE LAYERS OF THE
 !|                |   | POINTS TO BE ADVECTED
 !| FRE            |<->| NUMBER OF THE FREQUENCIES OF THE
 !|                |   | POINTS TO BE ADVECTED
-!| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| IELM3          |-->| TYPE OF 3D ELEMENT
 !| IFABOR         |-->| ELEMENTS BEHIND THE EDGES OF A TRIANGLE
 !|                |   | IF NEGATIVE OR ZERO, THE EDGE IS A LIQUID,
 !|                |   | SOLID OR PERIODIC BOUNDARY
@@ -84,64 +64,46 @@
 !| MESH3D         |-->| 3D MESH
 !| NELEM2         |-->| NUMBER OF ELEMENTS IN 2D MESH
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| NPOIN3         |-->| NPOIN2*NPLAN
-!| PROINF         |-->| LOGICAL INDICATING INFINITE DEPTH ASSUMPTION
-!| PROMIN         |-->| MINIMUM VALUE OF WATER DEPTH
+!| NPOIN3         |-->| NPOIN2*NDIRE
 !| SHF            |<->| BARYCENTRIC COORDINATES ALONG F OF THE
 !|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
 !| SHP            |<->| BARYCENTRIC COORDINATES OF THE NODES IN
 !|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
 !| SHZ            |<->| BARYCENTRIC COORDINATES ALONG TETA OF THE
 !|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
-!| SIKLE2         |-->| IKLE2 IN A BIEF_OBJ STRUCTURE
-!| SINTET         |-->| SINE OF TETA ANGLE
-!| SPHE           |-->| LOGICAL INDICATING SPHERICAL COORD ASSUMPTION
-!| TETA           |-->| DISCRETIZED DIRECTIONS
-!| TGF            |-->| TANGENT OF THE LATITUDES OF THE POINTS 2D
-!| TRA01          |<->| WORK TABLE
-!| U              |-->| CURRENT SPEED ALONG X
-!| V              |-->| CURRENT SPEED ALONG Y
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TOMAWAC, EX_PREPRO => PREPRO
+      USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT, STETA, SFR,
+     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NPLAN,NF
-      INTEGER, INTENT(INOUT) :: IELM3
-      DOUBLE PRECISION, INTENT(IN) :: DT,PROMIN
-      DOUBLE PRECISION, INTENT(IN) :: DZHDT(NPOIN2)
+      INTEGER, INTENT(IN)    :: NPOIN3,NPOIN2,NELEM2,NDIRE,NF
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF),CG(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN) :: SINTET(NPLAN),COSTET(NPLAN)
-      DOUBLE PRECISION, INTENT(IN) :: COSF(NPOIN2),TGF(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: DZX(NPOIN2),DZY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2),DUX(NPOIN2),DUY(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN) :: V(NPOIN2),DVX(NPOIN2),DVY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN3,6)
       INTEGER, INTENT(INOUT) :: ELT(NPOIN3,NF),ETA(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: ISUB(NPOIN3,NF)
-      INTEGER, INTENT(INOUT) :: FRE(NPOIN3,NF)
+      INTEGER, INTENT(INOUT) :: FRE(*)
       INTEGER, INTENT(IN)    :: IKLE2(NELEM2,3)
       INTEGER, INTENT(INOUT) :: ITR01(NPOIN3,3),IFABOR(NELEM2,7)
-      LOGICAL, INTENT(IN)    :: COURAN,SPHE,PROINF
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: SHP,SHZ,SHF,CX,CY,CT,CF,TB
-      TYPE(BIEF_OBJ), INTENT(IN)    :: SIKLE2,TETA,FREQ
-      TYPE(BIEF_MESH), INTENT(INOUT):: MESH,MESH3D
+      LOGICAL, INTENT(IN)    :: COURAN
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: CX,CY
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER JF,IEL,I1,I2,I3
       TYPE(BIEF_OBJ) :: BID
       TYPE(SLVCFG) :: SLVBID
+      INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
+      INTEGER, ALLOCATABLE :: TMP_ISUB(:)
 !
 !----------------------------------------------------------------------
 !
@@ -159,9 +121,7 @@
 !      COMPUTES THE ADVECTION FIELD
 !
           CALL CONWAC
-     &( CX%R  , CY%R  , CT%R , XK    , CG    , COSF  , TGF   , DEPTH ,
-     &  DZX   , DZY   , FREQ%R , COSTET, SINTET, NPOIN2, NPLAN , JF  ,
-     &  NF    , PROINF, SPHE , PROMIN, TRA01)
+     &( CX%R, CY%R, SCT%R, XK, CG, NPOIN2, NDIRE, JF, NF)
 !
 !      ----------------------------------------------------------------
 !
@@ -179,19 +139,33 @@
 !
           WRITE(LU,*) 'FREQUENCE :',JF
 !
-          CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
-     &            CX,CY,CT,CT,TETA,TETA,DT,MESH3D%IFABOR,IELM3,
-     &            NPOIN2,NPLAN,1,1,.FALSE.,BID,SHP%ADR(JF)%P,
-     &            SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,TB,
-     &            ELT(1,JF),ETA(1,JF),ETA(1,JF),ITR01,
-     &            ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
-     &            SIKLE2,
+          IF(NCSIZE.GT.1) THEN
+            SIZ_ISUB = NPOIN3
+            JF_ISUB = JF
+          ELSE
+            SIZ_ISUB = 1
+            JF_ISUB = 1
+          ENDIF
+          ! Manually creating contiguous temporary array
+          ALLOCATE(TMP_ISUB(SIZ_ISUB))
+          TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
+          CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
+     &            CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &            NPOIN2,NDIRE,1,1,.FALSE.,SSHP1%ADR(JF)%P,
+     &            SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,TB,
+     &            ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
+     &            ITR01(1:NPOIN3,1),
+     &            TMP_ISUB,
+     &            ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
+     &            MESH%IKLE,
      &            MESH%SURDET,
      &            BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                 A POSTERIORI INTERPOLATION
      &            .TRUE.,
 !                 AND PERIODICITY
      &            .TRUE.)
+          SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB) = TMP_ISUB
+          DEALLOCATE(TMP_ISUB)
 !
         ENDDO ! JF
 !
@@ -204,22 +178,40 @@
 !
         DO JF=1,NF
 !
-          CALL CONW4D(CX%R,CY%R,CT%R,CF%R,
-     &                U,V,XK,CG,COSF,TGF,DEPTH,DZHDT,DZY,DZX,DVY,DVX,
-     &                DUY,DUX,FREQ%R,COSTET,SINTET,NPOIN2,NPLAN,
-     &                JF,NF,PROINF,SPHE,TRA01)
+          CALL CONW4D(CX%R,CY%R,SCT%R,SCF%R, XK,CG,NPOIN2,NDIRE,
+     &                JF,NF)
 !
         ENDDO
 !
         DO JF=1,NF
 !
-          CALL CHARAC(SHZ%ADR(JF)%P,SHZ%ADR(JF)%P,0,
-     &                CX,CY,CT,CF,TETA,FREQ,DT,MESH3D%IFABOR,IELM3,
-     &                NPOIN2,NPLAN,JF,NF,.FALSE.,BID,SHP%ADR(JF)%P,
-     &                SHZ%ADR(JF)%P,SHF%ADR(JF)%P,TB,
-     &                ELT(1,JF),ETA(1,JF),FRE(1,JF),ITR01,
-     &                ISUB(1,JF),ITR01(1,2),MESH3D,NELEM2,NELEM2,
-     &                SIKLE2,MESH%SURDET,
+          IF(NCSIZE.GT.1) THEN
+            SIZ_ISUB = NPOIN3
+            JF_ISUB = JF
+          ELSE
+            SIZ_ISUB = 1
+            JF_ISUB = 1
+          ENDIF
+          IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
+            SIZ_FRE = NPOIN3
+            JF_FRE = JF
+          ELSE
+            SIZ_FRE = 1
+            JF_FRE = 1
+          ENDIF
+          ! Manually creating contiguous temporary array
+          ALLOCATE(TMP_ISUB(SIZ_ISUB))
+          TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
+          CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
+     &                CX,CY,SCT,SCF,STETA,SFR,DT,MESH3D%IFABOR,IELM3,
+     &                NPOIN2,NDIRE,JF,NF,.FALSE.,SSHP1%ADR(JF)%P,
+     &                SSHZ%ADR(JF)%P,SSHF%ADR(JF)%P,TB,
+     &                ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
+     &                FRE((JF_FRE-1)*SIZ_FRE+1:JF_FRE*SIZ_FRE),
+     &                ITR01(1:NPOIN3,1),
+     &                TMP_ISUB,
+     &                ITR01(1:NPOIN3,2),MESH3D,NELEM2,NELEM2,
+     &                MESH%IKLE, MESH%SURDET,
      &                BID,BID,SLVBID,0.D0,.FALSE.,3,BID,1,
 !                     A POSTERIORI INTERPOLATION
      &                .TRUE.,
@@ -227,6 +219,8 @@
      &                .TRUE.,
 !                     AND 4D
      &                .TRUE.)
+          SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB) = TMP_ISUB
+          DEALLOCATE(TMP_ISUB)
 !
         ENDDO
 !

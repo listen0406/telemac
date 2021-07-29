@@ -11,7 +11,7 @@ RESULTS FILE              : 'r2d_borme_actu.slf'
 /
 /    GENERAL SETTINGS
 /
-TITLE = 'Agitation in the Borme harbour-Cas:T=8 sec, H=2 m, Dir=Est90³'
+TITLE = 'Agitation in the Borme harbour-Cas:T=8 sec, H=2 m, Dir=Est90'
 VARIABLES FOR GRAPHIC PRINTOUTS          : 'HS,INC,QB,ZF'
 /                                                                       
 /    BOUNDARY CONDITIONS
@@ -33,6 +33,5 @@ INITIAL WATER LEVEL                      : 0.5
 /for parallel calculations using n processors
 /add PARALLEL PROCESSORS : n
 /replace SOLVER : 8 by SOLVER : 9
-PARALLEL PROCESSORS : 4
 SOLVER : 9
 MATRIX STORAGE : 3

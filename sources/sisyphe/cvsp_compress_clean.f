@@ -1,6 +1,6 @@
-!                    ******************************
-                     SUBROUTINE CVSP_COMPRESS_CLEAN
-!                    ******************************
+!                   ******************************
+                    SUBROUTINE CVSP_COMPRESS_CLEAN
+!                   ******************************
 !
      &(J)
 !
@@ -26,6 +26,7 @@
 !| J              |<--| INDEX OF A POINT IN MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE INTERFACE_SISYPHE
       USE DECLARATIONS_SISYPHE
 !
       IMPLICIT NONE
@@ -47,7 +48,6 @@
 ! STORES THE MAXIMUM DISTANCE OF ANY NODE IN THE CURRENT LOOP
 !
       DOUBLE PRECISION  DIST, SUMF
-      LOGICAL DB
 !
 !-----------------------------------------------------------------------
 ! LOCAL -> GLOBAL / PARALLEL STUFF
@@ -60,7 +60,7 @@
 ! INITIAL DEBUGGING OUTPUT ...
 !-----------------------------------------------------------------------
 !
-      IF (DB(JG,0).EQV..TRUE.) CALL CVSP_P('./','V_W',JG)
+      IF (CVSP_DB(JG,0).EQV..TRUE.) CALL CVSP_P('./','V_W',JG)
 !
 !--------------------------------------------------------------------------
 ! INIT
@@ -97,7 +97,7 @@
       MARKERMAX = MARKERCNT
 !
 !--------------------------------------------------------------------------
-! RECREATE THE SORTING PROFILE WITH LESSER NUMBER OF NODES=LAYERS
+! RECREATE THE SORTING PROFILE WITH LESS NUMBER OF NODES=LAYERS
 !-----------------------------------------------------------------------
 !
       DO K = 1, NSICLA
@@ -123,7 +123,7 @@
 ! FINAL DEBUGGING OUTPUT ...
 !-----------------------------------------------------------------------
 !
-      IF(DB(JG,0)) CALL CVSP_P('./','V_V',JG)
+      IF(CVSP_DB(JG,0)) CALL CVSP_P('./','V_V',JG)
 !
 !-----------------------------------------------------------------------
 !

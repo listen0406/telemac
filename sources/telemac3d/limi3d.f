@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE LIMI3D
-!                    *****************
+!                   *****************
+                    SUBROUTINE LIMI3D
+!                   *****************
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D
 !***********************************************************************
 !
 !brief    INITIALISES TYPES OF 3D BOUNDARY CONDITIONS.
@@ -38,10 +38,16 @@
 !+        V7P2
 !+   Allowing k-epsilon model on a direction and not on the other.
 !
+!history  Y. AUDOUIN (LNHE)
+!+        22/10/18
+!+        V8P1
+!+   Call of USER_LIMI3D User Fortran where the modifications are done
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
 !
@@ -87,14 +93,8 @@
         ENDDO
 !
       ELSE
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : FAUSSE CONDITION A LA LIMTE AU FOND'
-          WRITE(LU,*) '         VALEUR ',BC_BOTTOM,' INCONNUE'
-        ENDIF
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
-          WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
-        ENDIF
+        WRITE(LU,*) 'LIMI3D : BAD BOUNDARY CONDITION ON THE BOTTOM'
+        WRITE(LU,*) '         VALUE ',BC_BOTTOM,' UNKNOWN'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -243,10 +243,10 @@
 !     DEFAULT: NEUMANN BC'S
 !
           DO IPOIN2 = 1,NPOIN2
-             LITABS%ADR(ITRAC)%P%I(IPOIN2) = KLOG
-             TABORS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
-!            ATABOS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
-!            BTABOS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
+            LITABS%ADR(ITRAC)%P%I(IPOIN2) = KLOG
+            TABORS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
+!           ATABOS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
+!           BTABOS%ADR(ITRAC)%P%R(IPOIN2) = 0.D0
           ENDDO
           ATABOS%ADR(ITRAC)%P%TYPR='0'
           BTABOS%ADR(ITRAC)%P%TYPR='0'
@@ -293,12 +293,32 @@
 !     DEFAULT : NO GRADIENT
 !
         DO IPOIN2 = 1,NPOIN2
-           AKBORS%R(IPOIN2) = 0.D0
-           BKBORS%R(IPOIN2) = 0.D0
-           AEBORS%R(IPOIN2) = 0.D0
-           BEBORS%R(IPOIN2) = 0.D0
+          AKBORS%R(IPOIN2) = 0.D0
+          BKBORS%R(IPOIN2) = 0.D0
+          AEBORS%R(IPOIN2) = 0.D0
+          BEBORS%R(IPOIN2) = 0.D0
         ENDDO
 !
+      ELSEIF(ITURBV.EQ.5.OR.ITURBV.EQ.9) THEN
+
+!     BOTTOM
+!     ======
+
+        DO IPOIN2=1,NPOIN2
+          ANUBORF%R(IPOIN2) = 0.D0
+          BNUBORF%R(IPOIN2) = 0.D0
+        ENDDO
+        ANUBORF%TYPR = '0'
+        BNUBORF%TYPR = '0'
+
+        DO IPTFR3 = 1,NPTFR3
+          ANUBORL%R(IPTFR3) = 0.D0
+          BNUBORL%R(IPTFR3) = 0.D0
+        ENDDO
+        DO IPOIN2 = 1,NPOIN2
+          ANUBORS%R(IPOIN2) = 0.D0
+          BNUBORS%R(IPOIN2) = 0.D0
+        ENDDO
       ENDIF
 !
 !
@@ -307,7 +327,7 @@
 !
 !     DEFAULT: VALUE GIVEN IN STEERING FILE
 !
-      CALL OV('X=C     ',RUGOL%R,RUGOL%R,RUGOL%R,RUGOL0,NPTFR2*NPLAN)
+      CALL OV('X=C     ', X=RUGOL%R, C=RUGOL0, DIM1=NPTFR2*NPLAN)
 !
 !======================================================================
 ! DEFAULT BOUNDARY CONDITION TYPES AND VALUES FOR THE
@@ -355,6 +375,8 @@
 !       ENDDO
 !
       ENDIF
+
+      CALL USER_LIMI3D
 !
 !======================================================================
 !

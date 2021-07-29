@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE FRICTI
-!                    *****************
+!                   *****************
+                    SUBROUTINE FRICTI
+!                   *****************
 !
      &(FU_IMP,FV_IMP,FUDRAG,FVDRAG,UN,VN,HN,CF,MESH,T1,T2,VERTIC,
      & UNSV2D,MSK,MASKEL,HFROT)
@@ -102,10 +102,7 @@
       ENDIF
 !
       IF(IELMS.NE.IELMU) THEN
-        IF (LNG.EQ.1) WRITE(LU,200) IELMS,IELMU
-        IF (LNG.EQ.2) WRITE(LU,201) IELMS,IELMU
-200     FORMAT(1X,'FRICTI : DISCRETISATION DU FROTTEMENT : ',1I6,/,
-     &         1X,'DIFFERENTE DE CELLE DE U : ',1I6)
+        WRITE(LU,201) IELMS,IELMU
 201     FORMAT(1X,'FRICTI: DISCRETIZATION OF FRICTION:',1I6,/,
      &         1X,'DIFFERENT FROM U: ',1I6)
         CALL PLANTE(1)
@@ -129,7 +126,6 @@
         DO N=1,UN%DIM1
           UNORM = SQRT(UN%R(N)**2+VN%R(N)**2)
           H = MAX(HHN%R(N),1.D-9)
-!         MODIFICATION BY JMH ON 06/08/04
 !         FOLLOWING LINE TO KEEP A FRICTION ON TIDAL FLATS, IF UNORM=0
 !         IDEA : IF TOO SMALL, UNORM PROGRESSIVELY REPLACED BY SQRT(G*H)
 !         WHEN H TENDS TO 0. LITTLE CHANGE, BUT BIG EFFECT ON UNORM/H

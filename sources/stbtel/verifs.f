@@ -69,14 +69,11 @@
 ! INITIALISATION
 !=======================================================================
 !
-      IF (LNG.EQ.1) WRITE(LU,1010)
-      IF (LNG.EQ.2) WRITE(LU,1020)
+      WRITE(LU,1020)
       NBPB = 0
       SOMSUI(NDP) = 1
       IF (MESH.NE.2.AND.MESH.NE.3) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) MESH
-        IF (LNG.EQ.2) WRITE(LU,4000) MESH
-1000    FORMAT(/,1X,'RANBO : CAS DE MAILLAGE NON PREVU, MESH = ',I4,/)
+        WRITE(LU,4000) MESH
 4000    FORMAT(/,1X,'RANBO : MESH NOT ALLOWED , MESH = ',I4,/)
         CALL PLANTE(1)
         STOP
@@ -113,7 +110,7 @@
           IF (NBPB.EQ.0) THEN
             NBPB = 1
             NUMPB(NBPB) = TRAV1(I,1)
-           ELSE
+          ELSE
             EXIST = .FALSE.
             DO J=1,NBPB
               IF (NUMPB(J).EQ.TRAV1(I,1)) EXIST = .TRUE.
@@ -121,8 +118,7 @@
             IF (.NOT.EXIST) THEN
               NBPB = NBPB + 1
               IF (NBPB.GT.100) THEN
-                IF (LNG.EQ.1) WRITE(LU,9000)
-                IF (LNG.EQ.2) WRITE(LU,9001)
+                WRITE(LU,9001)
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -134,7 +130,7 @@
           IF (NBPB.EQ.0) THEN
             NBPB = 1
             NUMPB(NBPB) = TRAV1(I,2)
-           ELSE
+          ELSE
             EXIST = .FALSE.
             DO J=1,NBPB
               IF (NUMPB(J).EQ.TRAV1(I,2)) EXIST = .TRUE.
@@ -142,8 +138,7 @@
             IF (.NOT.EXIST) THEN
               NBPB = NBPB + 1
               IF (NBPB.GT.100) THEN
-                IF (LNG.EQ.1) WRITE(LU,9000)
-                IF (LNG.EQ.2) WRITE(LU,9001)
+                WRITE(LU,9001)
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -156,14 +151,8 @@
       RETURN
 !
 ! -------------------------FORMATS------------------------------------------
- 1010 FORMAT (//,1X,'RECHERCHE DES ILES CONNECTEES',/,
-     &          1X,'-----------------------------')
  1020 FORMAT (//,1X,'SEARCHING ABOUT CONNECTED ISLANDS',/,
      &          1X,'---------------------------------')
- 9000 FORMAT (1X,'******************************************',/,
-     &        1X,'ERREUR - ROUTINE VERIFS',/,
-     &        1X,'NB DE POINT DE CONNECTION SUPERIEUR A 100',/,
-     &        1X,'******************************************')
  9001 FORMAT (1X,'*****************************************',/,
      &        1X,'ERROR - ROUTINE VERIFS',/,
      &        1X,'NB OF CONNECTION POINTS GREATHER THAN 100',/,

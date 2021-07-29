@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE HLOC
-!                    ***************
+!                   ***************
+                    SUBROUTINE HLOC
+!                   ***************
 !
      &(NPOIN,NSEG,NELEM,NUBO,VNOCL,AIRS,DTHAUT,MESH,ELTSEG,IFABOR)
 !
@@ -76,12 +76,7 @@
       INTEGER I,NSG,NUBO1,NUBO2,IELEM,IER
       LOGICAL, ALLOCATABLE :: YESNO(:)
       ALLOCATE(YESNO(NSEG),STAT=IER)
-      IF(IER.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,*) 'HLOC: ERREUR D''ALLOCATION DE YESNO'
-        IF(LNG.EQ.2) WRITE(LU,*) 'HLOC: ALLOCATION ERROR OF YESNO'
-        CALL PLANTE(1)
-        STOP
-      ENDIF
+      CALL CHECK_ALLOCATE(IER, 'HLOC')
 !
 !-----------------------------------------------------------------------
 !

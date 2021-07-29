@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE GETTRISEG
-!                    ********************
+!                   ********************
+                    SUBROUTINE GETTRISEG
+!                   ********************
 !
      &(XAUX,AD,AX,TETA,NPOIN,MESH,NSEG3D,NSEG2D,NPLAN,NPOIN2,IELM3)
 !
@@ -66,7 +66,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XAUX(NPOIN,*),AX(NSEG3D)
       DOUBLE PRECISION, INTENT(INOUT) :: AD(NPOIN)
 !
-      TYPE(BIEF_MESH) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -84,8 +84,8 @@
 !     INITIALISES THE DIAGONAL TERMS
 !-----------------------------------------------------------------------
 !
-      CALL OV('X=CY    ',XAUX(1,2),AD,AD,TETA,NPOIN)
-      CALL OV('X=CX    ',AD,AD,AD,1.D0-TETA,NPOIN)
+      CALL OV('X=CY    ', X=XAUX(1,2), Y=AD, C=TETA, DIM1=NPOIN)
+      CALL OV('X=CX    ', X=AD, C=1.D0-TETA, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !     TRIDIAGONAL TERMS
@@ -129,8 +129,8 @@
           ENDDO
         ENDIF
 !
-        CALL OV('X=CX    ',AX(NSEGH+1:NSEGH+NSEGV),AX,AX,
-     &          1.D0-TETA,NSEGV)
+        CALL OV('X=CX    ', X=AX(NSEGH+1:NSEGH+NSEGV),
+     &          C=1.D0-TETA, DIM1=NSEGV)
 !
       ELSE
         WRITE(LU,*) 'GETTRISEG: UNKNOWN ELEMENT:',IELM3

@@ -1,7 +1,6 @@
 /********************************************************************
 /              TOMAWAC  STEERING FILE
 /********************************************************************
-/DEBUGGER=1
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
@@ -18,8 +17,6 @@ NUMBER OF PRIVATE ARRAYS = 1
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD,PRI,SXX,SXY,FX,FY,UWB
 PERIOD FOR LISTING PRINTOUTS = 48
-/ABSCISSES DES POINTS DE SORTIE DU SPECTRE = NEANT
-/ORDONNEES DES POINTS DE SORTIE DU SPECTRE = NEANT
 /--------------------------------------------------------------------
 / DISCRETIZATION
 /--------------------------------------------------------------------
@@ -54,13 +51,6 @@ INITIAL MAIN DIRECTION 1 = 90.
 /   BOUNDARY CONDITIONS
 /--------------------------------------------------------------------
 TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6
-/valeur moyenne JONSWAP
-/FACTEUR DE PIC AUX LIMITES = 3.3
-/HAUTEUR SIGNIFICATIVE AUX LIMITES = 0.5656 /0.57
-/FREQUENCE DE PIC AUX LIMITES = 1.
-/DIRECTION PRINCIPALE 1 AUX LIMITES = 90.
-/FONCTION DE REPARTITION ANGULAIRE AUX LIMITES = 3
-/ETALEMENT DIRECTIONNEL 1 AUX LIMITES = 2. /30 /64.66
 /--------------------------------------------------------------------
 /   VEGETATION
 /--------------------------------------------------------------------

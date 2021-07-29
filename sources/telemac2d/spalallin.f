@@ -1,7 +1,7 @@
-!                    ********************
-                     SUBROUTINE SPALALLIN
-!                    ********************
-     &(LIMSA, LIUBOR, NPTFR, KENT, KENTU, KSORT, 
+!                   ********************
+                    SUBROUTINE SPALALLIN
+!                   ********************
+     &(LIMSA, LIUBOR, NPTFR, KENT, KENTU, KSORT,
      & KADH, KLOG, KINC, KNEU, KDIR)
 !
 !***********************************************************************
@@ -66,14 +66,12 @@
         ELSEIF(LIUBOR(K).EQ.KLOG) THEN
           LIMSA(K)=KDIR
         ELSE
-          IF(LNG.EQ.1) WRITE(LU, 100) K, LIUBOR(K)
-          IF(LNG.EQ.2) WRITE(LU, 101) K, LIUBOR(K)
+          WRITE(LU, 101) K, LIUBOR(K)
           CALL PLANTE(1)
           STOP
         ENDIF
       ENDDO
 !
-100   FORMAT(1X, 'SPALALLIN: K=', 1I6, 'LIUBOR=', 1I6, 'CAS NON PREVU')
 101   FORMAT(1X, 'SPALALLIN: K=', 1I6, 'LIUBOR=', 1I6, 'UNKNOWN CASE')
 !
       RETURN

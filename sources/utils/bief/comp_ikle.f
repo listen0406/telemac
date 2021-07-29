@@ -1,6 +1,6 @@
-!                    ********************
-                     SUBROUTINE COMP_IKLE
-!                    ********************
+!                   ********************
+                    SUBROUTINE COMP_IKLE
+!                   ********************
 !
      &(IKLE,IKLBOR,ELTSEG,NBOR,NELBOR,NULONE,
      & IELM,NELEM,NELMAX,NPOIN,NPTFR,NELEB,NELEBX)
@@ -80,9 +80,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) IELM
-        IF(LNG.EQ.2) WRITE(LU,11) IELM
-10      FORMAT(1X,'COMP_IKLE : DISCRETISATION NON PREVUE :'    ,I6)
+        WRITE(LU,11) IELM
 11      FORMAT(1X,'COMP_IKLE: DISCRETIZATION NOT IMPLEMENTED:',I6)
         CALL PLANTE(1)
         STOP

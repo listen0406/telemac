@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DECVRT
-!                    *****************
+!                   *****************
+                    SUBROUTINE DECVRT
+!                   *****************
 !
      &(TETA,SL,ZF,MESH)
 !
@@ -83,9 +83,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) IELMS,IELMZ
-        IF(LNG.EQ.2) WRITE(LU,11) IELMS,IELMZ
-10      FORMAT(1X,'DECVRT : DISCRETISATION NON PREVUE :'    ,I6,' ',I6)
+        WRITE(LU,11) IELMS,IELMZ
 11      FORMAT(1X,'DECVRT : DISCRETIZATION NOT IMPLEMENTED:',I6,' ',I6)
         CALL PLANTE(1)
         STOP

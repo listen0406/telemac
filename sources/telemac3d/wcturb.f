@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE WCTURB
-!                    *****************
+!                   *****************
+                    SUBROUTINE WCTURB
+!                   *****************
 !
-     &(WC, WCHU0, U, V, W, HN, RUGOF, LISRUF, TRAV1, TRAV2, TRAV3,
+     &(WC, WCHU0, U, V, TRAV1, TRAV2, TRAV3,
      & S, MESH3, IELM3, NPOIN2, NPLAN, TURBA, TURBB, MSK, MASKEL,
      & UETCAR)
 !
@@ -46,7 +46,6 @@
 !+   (needed also for GRADF)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| HN             |-->| WATER DEPTH
 !| IELM3          |-->| TYPE OF ELEMENT
 !| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
 !| MASKEL         |-->| MASKING OF ELEMENTS
@@ -55,7 +54,6 @@
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NPLAN          |-->| NUMBER OF HORIZONTAL PLANES
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
-!| RUGOF          |-->| BOTTOM FRICTION COEFFICIENT
 !| S              |-->| VOID STRUCTURE
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
@@ -65,7 +63,6 @@
 !| U              |-->| COMPONENT OF VELOCITY
 !| UETCAR         |-->| USTAR**2 FOR BOTTOM
 !| V              |-->| COMPONENT OF VELOCITY
-!| W              |-->| COMPONENT OF VELOCITY
 !| WC             |<->| SEDIMENT SETTLING VELOCITY
 !| WCHU0          |-->| CONSTANT SEDIMENT SETTLING VELOCITY (M/S)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -77,16 +74,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: NPOIN2,NPLAN,IELM3,LISRUF
+      INTEGER, INTENT(IN)           :: NPOIN2,NPLAN,IELM3
       DOUBLE PRECISION, INTENT(IN)  :: WCHU0,TURBA,TURBB
       LOGICAL, INTENT(IN)           :: MSK
       TYPE(BIEF_MESH), INTENT(INOUT):: MESH3
       TYPE(BIEF_OBJ), INTENT(INOUT) :: WC,TRAV1,TRAV2,TRAV3
-      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,HN,RUGOF,UETCAR,U,V,W
+      TYPE(BIEF_OBJ), INTENT(IN)    :: MASKEL,S,UETCAR,U,V
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION C
 !
 !----------------------------------------------------------------------
 !
@@ -107,8 +103,10 @@
 !
 !  DU/DZ IS TRAV1; DV/DZ IS TRAV2
 !
-      CALL OS('X=Y/Z   ',TRAV1,TRAV1,TRAV3,C,2,0.D0,1.D-10)
-      CALL OS('X=Y/Z   ',TRAV2,TRAV2,TRAV3,C,2,0.D0,1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV1,Y=TRAV1,Z=TRAV3,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV2,Y=TRAV2,Z=TRAV3,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
 !
       CALL OS('X=XY    ',X=TRAV1,Y=TRAV1)
       CALL OS('X=XY    ',X=TRAV2,Y=TRAV2)
@@ -122,7 +120,7 @@
 !     COMPUTES  G  =  SQRT( --------------------- ) : TRAV3
 !                             NU
 !
-      CALL CALCG(TRAV2%R,TRAV3%R,U%R,V%R,UETCAR%R,NPOIN2,NPLAN)
+      CALL CALCG(TRAV2%R,TRAV3%R,UETCAR%R,NPOIN2,NPLAN)
 !
 !----------------------------------------------------------------------
 !
@@ -139,7 +137,8 @@
 !
 !     COMPUTES WC (...WITH WCHU0-BASE...)
 !
-      CALL OS('X=Y/Z   ',TRAV1,TRAV1,TRAV2,C,2,0.D0,1.D-10)
+      CALL OS('X=Y/Z   ',X=TRAV1,Y=TRAV1,Z=TRAV2,
+     &                   IOPT=2,INFINI=0.D0,ZERO=1.D-10)
       CALL OS('X=CY    ',X=WC,Y=TRAV1,C=WCHU0)
 !
 !=======================================================================

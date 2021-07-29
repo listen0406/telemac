@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE READ_CONFIG
-!                    **********************
+!                   **********************
+                    SUBROUTINE READ_CONFIG
+!                   **********************
 !
      &(CHAINE,NCAR)
 !
@@ -30,8 +30,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CHAINE         |-->| FULL ADDRESS OF TEMPORARY DIRECTORY
-!| LNG            |<--| LANGUAGE (1: FRENCH, 2: ENGLISH)
-!| LU             |<--| LOGICAL UNIT OF OUTPUTS
 !| NCAR           |-->| LENGTH OF STRING CHAINE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -40,7 +38,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=250), INTENT(IN)    :: CHAINE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CHAINE
       INTEGER      , INTENT(IN)    :: NCAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -70,21 +68,14 @@
 !
 !       DO NOT OVERLOAD LU IN PARALLEL MODE (WINNT)
 !       (KEEP THE REDIRECTION ON CHANNEL 95 MADE BY P_INIT)
-        IF(LU.NE.95) READ(ID,*) LU
+!       IF(LU.NE.95) READ(ID,*) LU
         CLOSE(ID)
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'READ_CONFIG : FICHIER CONFIG NON TROUVE : ',
-     &                CONFIG(1:NC)
-          WRITE(LU,*) 'VALEURS PAR DEFAUT DE LU ET LNG : ',LU,' ET ',LNG
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'READ_CONFIG: FILE CONFIG NOT FOUND: ',
-     &                CONFIG(1:NC)
-          WRITE(LU,*) 'DEFAULTS VALUES OF LU AND LNG: ',LU,' AND ',LNG
-        ENDIF
+        WRITE(LU,*) 'READ_CONFIG: FILE CONFIG NOT FOUND: ',
+     &              CONFIG(1:NC)
+        WRITE(LU,*) 'DEFAULTS VALUES OF LU AND LNG: ',LU,' AND ',LNG
 !
       ENDIF
 !

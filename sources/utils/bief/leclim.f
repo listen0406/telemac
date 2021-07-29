@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE LECLIM
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECLIM
+!                   *****************
 !
      &(LIHBOR,LIUBOR,LIVBOR,LITBOR,HBOR,UBOR,VBOR,TBOR,
      & CHBORD,ATBOR,BTBOR,NPTFR,CODE,TRAC,FFORMAT,NGEO,
@@ -35,6 +35,10 @@
 !+       25/05/2015
 !+       V7P0
 !+       Modification to comply with the hermes module
+!
+!history  J. GRASSET (Daresbury Lab & EDF)
+!+        01/05/2018
+!+        Add code for managing concatenated mesh
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LIHBOR         |-->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
@@ -80,8 +84,8 @@
       INTEGER, INTENT(INOUT) :: LIHBOR(NPTFR),LITBOR(*)
       DOUBLE PRECISION,  INTENT(INOUT) :: UBOR(*),VBOR(*)
       DOUBLE PRECISION,  INTENT(INOUT) :: HBOR(NPTFR),CHBORD(NPTFR)
-      DOUBLE PRECISION,  INTENT(INOUT) :: TBOR(NPTFR),ATBOR(NPTFR)
-      DOUBLE PRECISION,  INTENT(INOUT) :: BTBOR(NPTFR)
+      DOUBLE PRECISION,  INTENT(INOUT) :: TBOR(*),ATBOR(*)
+      DOUBLE PRECISION,  INTENT(INOUT) :: BTBOR(*)
       TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH
       CHARACTER(LEN=3),  INTENT(IN) :: CODE
       CHARACTER(LEN=8),  INTENT(IN) :: FFORMAT
@@ -90,14 +94,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NPTFR_BND, I, VAL, IERR, K
+      INTEGER NPTFR_BND, I, IERR, K
       INTEGER, ALLOCATABLE :: BOUNDARY_COLOUR2(:)
-      CHARACTER(LEN=144) :: NAMEPAR
       INTEGER :: DIMUBOR, TYPE_BND_ELEM, NDP_BND, NELEBD
-      INTEGER, ALLOCATABLE :: IKLE_BND(:)
-!
-      CHARACTER(LEN=11) :: EXTENS
-      EXTERNAL EXTENS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -108,11 +107,7 @@
       CALL CHECK_CALL(IERR,'LECLIM:GET_BND_NPOIN')
       ! Test difference between nptfr and nptfr_bnd
       IF(NPTFR.NE.NPTFR_BND) THEN
-        IF(LNG.EQ.1) WRITE(LU,23) NPTFR_BND,NPTFR
-        IF(LNG.EQ.2) WRITE(LU,24) NPTFR_BND,NPTFR
-23      FORMAT(1X,'LECLIM : ERREUR DANS LE FICHIER DES',
-     &       /,1X,'         CONDITIONS AUX LIMITES, ',1I5,' LIGNES',
-     &       /,1X,'         AU LIEU DE ',I5)
+        WRITE(LU,24) NPTFR_BND,NPTFR
 24      FORMAT(1X,'LECLIM: ERROR IN THE BOUNDARY CONDITIONS FILE,',
      &       /,9X,1I5,' LINES INSTEAD OF ',I5,' REQUESTED')
         CALL PLANTE(1)
@@ -129,12 +124,16 @@
       IF(NCSIZE.LE.1) THEN
         CALL GET_BND_NUMBERING(FFORMAT,NGEO,TYPE_BND_ELEM,NPTFR_BND,
      &                    MESH%NBOR%I,IERR)
+        IF(PRESENT(BOUNDARY_COLOUR)) THEN
+          CALL GET_BND_COLOR(FFORMAT,NGEO,TYPE_BND_ELEM,NPTFR_BND,
+     &                       BOUNDARY_COLOUR,IERR)
+          CALL CHECK_CALL(IERR,'LECLIM:GET_BND_COLOR')
+        ENDIF
       ELSE
-        NAMEPAR = CODE//'PAR'//EXTENS(NCSIZE-1,IPID)
         ALLOCATE(BOUNDARY_COLOUR2(NPTFR),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'LECLIM:BOUNDARY_COLOUR2')
 !
-        CALL READ_PARTEL_INFO(NAMEPAR,NPTFR,NUMLIQ,BOUNDARY_COLOUR2,
+        CALL READ_PARTEL_INFO(CODE,NPTFR,NUMLIQ,BOUNDARY_COLOUR2,
      &                        MESH)
 !
         IF(PRESENT(BOUNDARY_COLOUR)) THEN
@@ -147,15 +146,8 @@
       ! Get value of each boundary conditions
       CALL GET_BND_VALUE(FFORMAT,NGEO,TYPE_BND_ELEM,NELEBD,
      & LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
-     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR_BND,MESH%NBOR%I, IERR)
+     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR_BND,IERR)
       CALL CHECK_CALL(IERR,'LECLIM:GET_BND_VALUE')
-      IF(NCSIZE.LE.1) THEN
-        IF(PRESENT(BOUNDARY_COLOUR)) THEN
-          DO I=1,NPTFR_BND
-            BOUNDARY_COLOUR(I) = I
-          ENDDO
-        ENDIF
-      ENDIF
 !
       DO K=1,NPTFR
 !
@@ -163,10 +155,7 @@
 !
         IF(LIHBOR(K).EQ.KADH) THEN
           LIHBOR(K)=KLOG
-          IF(LNG.EQ.1) WRITE(LU,51) K
-          IF(LNG.EQ.2) WRITE(LU,52) K
-51        FORMAT(1X,'LECLIM : ADHERENCE SUR LA HAUTEUR AU POINT ',1I6,
-     &              '         CHANGEE EN CONDITION DE PAROI')
+          WRITE(LU,52) K
 52        FORMAT(1X,'LECLIM : ADHERENCE SUR LA HAUTEUR AU POINT ',1I6,
      &              '         CHANGEE EN CONDITION DE PAROI')
         ENDIF

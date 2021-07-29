@@ -1,10 +1,10 @@
-!                    ************************
-                     SUBROUTINE GET_BND_VALUE
-!                    ************************
+!                   ************************
+                    SUBROUTINE GET_BND_VALUE
+!                   ************************
 !
      &(FFORMAT,FID,TYP_BND_ELEM,NELEBD,LIHBOR,LIUBOR,
      & LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
-     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR,NBOR, IERR)
+     & LITBOR,TBOR,ATBOR,BTBOR,NPTFR,IERR)
 !
 !***********************************************************************
 ! HERMES   V7P0                                               01/05/2014
@@ -35,12 +35,12 @@
 !| TBOR           |<--| PRESCRIBED BOUNDARY CONDITION ON TRACER
 !| ATBOR,BTBOR    |<--| THERMAL EXCHANGE COEFFICIENTS.
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS
-!| NBOR           |-->| BOUNDARY TO GLOBAL NUMBERING ARRAY
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -51,14 +51,14 @@
       INTEGER,          INTENT(IN)    :: TYP_BND_ELEM
       INTEGER,          INTENT(IN)    :: NELEBD
       INTEGER,          INTENT(IN)    :: NPTFR
+      INTEGER,          INTENT(INOUT) :: LIHBOR(NPTFR)
       INTEGER,          INTENT(INOUT) :: LIUBOR(NPTFR),LIVBOR(NPTFR)
-      INTEGER,          INTENT(INOUT) :: LIHBOR(NPTFR),LITBOR(*)
+      INTEGER,          INTENT(INOUT) :: LITBOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: UBOR(*),VBOR(*)
       DOUBLE PRECISION, INTENT(INOUT) :: HBOR(NPTFR),CHBORD(NPTFR)
-      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(NPTFR),ATBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(NPTFR)
+      DOUBLE PRECISION, INTENT(INOUT) :: TBOR(*),ATBOR(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: BTBOR(*)
       LOGICAL,          INTENT(IN)    :: TRAC
-      INTEGER,          INTENT(IN)    :: NBOR(NPTFR)
       INTEGER,          INTENT(OUT)   :: IERR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -77,7 +77,7 @@
         CASE ('MED    ')
           CALL GET_BND_VALUE_MED(FID,TYP_BND_ELEM,NELEBD,LIHBOR,
      &                           LIUBOR,LIVBOR,TRAC,LITBOR,
-     &                           NPTFR,NBOR,IERR)
+     &                           NPTFR,IERR)
           DO I=1,NPTFR
             HBOR(I) = 0.D0
             UBOR(I) = 0.D0
@@ -89,15 +89,15 @@
               BTBOR(I) = 0.D0
             ENDIF
           ENDDO
+        CASE ('CGNS   ')
+          CALL GET_BND_VALUE_CGNS(FID, TYP_BND_ELEM,NPTFR,LIHBOR,LIUBOR,
+     &                           LIVBOR,HBOR,UBOR,VBOR,CHBORD,TRAC,
+     &                           LITBOR,TBOR,ATBOR,BTBOR, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_BND_VALUE : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_BND_VALUE: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &         'GET_BND_VALUE: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

@@ -1,6 +1,6 @@
-!                    *******************************
-                     DOUBLE PRECISION FUNCTION REALU
-!                    *******************************
+!                   *******************************
+                    DOUBLE PRECISION FUNCTION REALU
+!                   *******************************
 !
      &( ICOL , LIGNE )
 !
@@ -87,11 +87,11 @@
 !
       RSIGNE = +1.D0
       IF ( LIGNE(I1:I1).EQ.'-' ) THEN
-           RSIGNE = -1.D0
-           I1     =   NEXT ( I1+1      , LIGNE )
+        RSIGNE = -1.D0
+        I1     =   NEXT ( I1+1      , LIGNE )
       ELSE IF ( LIGNE(I1:I1).EQ.'+' ) THEN
-           RSIGNE = +1.D0
-           I1     =   NEXT ( I1+1      , LIGNE )
+        RSIGNE = +1.D0
+        I1     =   NEXT ( I1+1      , LIGNE )
       ENDIF
 !
 !     //// SEEKS THE FIRST WHITE CHARACTER FOLLOWING THE NUMBER ////
@@ -220,10 +220,8 @@
 ! TREATS THE ERRORS DUE TO THE INTERNAL READ FOR CONVERSION
 !
 995   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,996) NLIGN
-      IF(LNG.EQ.2) WRITE(LU,1996) NLIGN
+      WRITE(LU,1996) NLIGN
       WRITE(LU,*) LIGNE
-996   FORMAT(1X,'ERREUR LIGNE ',1I6,', UN REEL EST ATTENDU : ',/)
 1996  FORMAT(1X,'ERREUR LINE ',1I6,', REAL EXPECTED : ',/)
       ERREUR=.TRUE.
       RETURN
@@ -231,9 +229,7 @@
 ! TREATS THE ERRORS DUE TO FILE MISREADING
 !
 998   CONTINUE
-      IF(LNG.EQ.1) WRITE(LU,999)  NFIC,NLIGN+1
-      IF(LNG.EQ.2) WRITE(LU,1999) NFIC,NLIGN+1
-999   FORMAT(1X,'UNITE LOGIQUE ',1I2,'   ERREUR LIGNE ',1I6)
+      WRITE(LU,1999) NFIC,NLIGN+1
 1999  FORMAT(1X,'LOGICAL UNIT ',1I2,'   ERROR LINE ',1I6)
       RETOUR = .TRUE.
       RETURN

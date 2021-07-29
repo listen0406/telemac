@@ -1,21 +1,20 @@
       ! brief set of function to read/write a dictionary
       MODULE DICO_DATA
       USE DECLARATIONS_DAMOCLES
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER, PARAMETER :: FR=1
-      INTEGER, PARAMETER :: EN=2
       ! brief Max size of aide
       INTEGER, PARAMETER :: AIDE_LEN = 2400
       ! brief Size for the CHOIX string
-      INTEGER, PARAMETER :: CHOIX_LEN = 2000
+      INTEGER, PARAMETER :: CHOIX_LEN = 2500
       ! brief Size for the DEFAUT string
       INTEGER, PARAMETER :: DEFAUT_LEN = 1400
       ! brief Size for the Condition string
-      INTEGER, PARAMETER :: COND_LEN = 500
+      INTEGER, PARAMETER :: COND_LEN = 700
       ! brief Size for the Consigne string
       INTEGER, PARAMETER :: CONSIGNE_LEN = 500
       ! brief Size for the Mnemo string
-      INTEGER, PARAMETER :: STRING_LEN = 144
+      INTEGER, PARAMETER :: STRING_LEN = PATH_LEN
       ! brief Size for the Keyword name
       INTEGER, PARAMETER :: KEYWORD_LEN = 72
       ! brief Maximum number of dependencies
@@ -23,7 +22,7 @@
       ! brief Maximum number of conditions
       INTEGER, PARAMETER :: MAXCOND = 9
       ! brief Maximum number of conditions
-      INTEGER, PARAMETER :: MAXENUM = 50
+      INTEGER, PARAMETER :: MAXENUM = 70
       ! brief type for a keyword
       TYPE KEYWORD
         ! param Name of the ley in French and English
@@ -73,8 +72,6 @@
       INTEGER, PARAMETER :: NMAX=121
       ! brief Max number of rubrique
       INTEGER, PARAMETER :: RMAX=50
-      ! brief Listing canal
-      INTEGER, PARAMETER :: LU=6
 !
       ! brief array of keyword contains the dictionary info once read
       TYPE(KEYWORD) :: MYDICO(NMAX*4)
@@ -113,16 +110,17 @@
       !
       ! brief Fill the array rubrique that contains the list of the rtubriques
       !
-      SUBROUTINE CHECK_INDEX()
+      SUBROUTINE CHECK_INDEX(NFIC)
       IMPLICIT NONE
+      !
+      INTEGER, INTENT(IN) :: NFIC
       !
       INTEGER IKEY,ITYP,I,IERR,J
       INTEGER NTYP(4),OLD_NTYP(4)
       INTEGER MAX_IDX(4)
-      INTEGER ITYP2(4)
       INTEGER,ALLOCATABLE :: ITYP2KEY(:,:)
       LOGICAL,ALLOCATABLE :: IDX_USED(:,:)
-      CHARACTER(LEN=144) :: USED_IDX(4)
+      CHARACTER(LEN=PATH_LEN) :: USED_IDX(4)
       CHARACTER(LEN=3) :: I2S
       INTEGER :: LAST_TRUE,IDX
       !
@@ -135,12 +133,14 @@
         NTYP(ITYP) = NTYP(ITYP) + 1
         MAX_IDX(ITYP) = MAX(MAX_IDX(ITYP),MYDICO(IKEY)%KINDEX)
       ENDDO
-      WRITE(*,*) '---- INDEX INFORMATIONS ----'
-      WRITE(*,*) 'NUMBER OF KEY WORD BY TYPE AND MAX INDEX:'
-      WRITE(*,*) 'FOR INTEGER: ',NTYP(1),MAX_IDX(1)
-      WRITE(*,*) 'FOR REAL   : ',NTYP(2),MAX_IDX(2)
-      WRITE(*,*) 'FOR LOGICAL: ',NTYP(3),MAX_IDX(3)
-      WRITE(*,*) 'FOR STRING : ',NTYP(4),MAX_IDX(4)
+      IF(NFIC.EQ.6) THEN
+        WRITE(*,*) '---- INDEX INFORMATIONS ----'
+        WRITE(*,*) 'NUMBER OF KEY WORD BY TYPE AND MAX INDEX:'
+        WRITE(*,*) 'FOR INTEGER: ',NTYP(1),MAX_IDX(1)
+        WRITE(*,*) 'FOR REAL   : ',NTYP(2),MAX_IDX(2)
+        WRITE(*,*) 'FOR LOGICAL: ',NTYP(3),MAX_IDX(3)
+        WRITE(*,*) 'FOR STRING : ',NTYP(4),MAX_IDX(4)
+      ENDIF
       ALLOCATE(ITYP2KEY(MAXVAL(NTYP),4),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'ITYP2KEY')
       OLD_NTYP = NTYP
@@ -176,7 +176,7 @@
         IDX_USED(MYDICO(IKEY)%KINDEX,MYDICO(IKEY)%KTYPE) = .TRUE.
       ENDDO
       DO ITYP=1,4
-        USED_IDX(ITYP) = REPEAT(' ',144)
+        USED_IDX(ITYP) = REPEAT(' ',PATH_LEN)
         IF(NTYP(ITYP).EQ.0) CYCLE
         LAST_TRUE = 1
         LAST_TRUE = MYDICO(ITYP2KEY(1,ITYP))%KINDEX
@@ -201,16 +201,18 @@
           USED_IDX(ITYP) = TRIM(USED_IDX(ITYP)) // '-' // I2S(I:3)
         ENDIF
       ENDDO
-      WRITE(*,*) ''
-      WRITE(*,*) 'INTEGER INDEX USED: ',TRIM(USED_IDX(1)),
+      WRITE(NFIC,'(A)') '/'
+      WRITE(NFIC,'(3A,I3)') '/ INTEGER INDEX USED: ',TRIM(USED_IDX(1)),
      &           ' OUT OF ',NTYP(1)
-      WRITE(*,*) 'REAL INDEX USED: ',TRIM(USED_IDX(2)),
+      WRITE(NFIC,'(3A,I3)') '/ REAL INDEX USED: ',TRIM(USED_IDX(2)),
      &           ' OUT OF ',NTYP(2)
-      WRITE(*,*) 'LOGICAL INDEX USED: ',TRIM(USED_IDX(3)),
+      WRITE(NFIC,'(3A,I3)') '/ LOGICAL INDEX USED: ',TRIM(USED_IDX(3)),
      &           ' OUT OF ',NTYP(3)
-      WRITE(*,*) 'STRING INDEX USED: ',TRIM(USED_IDX(4)),
+      WRITE(NFIC,'(3A,I3)') '/ STRING INDEX USED: ',TRIM(USED_IDX(4)),
      &           ' OUT OF ',NTYP(4)
-      WRITE(*,*) ''
+      WRITE(NFIC,'(A)') '/'
+      DEALLOCATE(IDX_USED)
+      DEALLOCATE(ITYP2KEY)
       !
       END SUBROUTINE
       !
@@ -264,7 +266,7 @@
                   WRITE(*,*) 'ERROR RUBRIQUE: ',
      &                        TRIM(MYDICO(IKEY)%RUBRIQUE(LNG,I))
                   WRITE(*,*) 'IS ALSO A KEYWORD PLEASE RENAME RUBRIQUE'
-           !      CALL PLANTE(1)
+                  CALL PLANTE(1)
                 ENDIF
               ENDIF
             ENDIF
@@ -361,8 +363,8 @@
       IDX = -1
       LEVEL = -1
       DO ILEVEL=1,3
-        DO I=1,NRUB(EN,ILEVEL)
-          IF(RUBRIQUE(EN,I,ILEVEL).EQ.RUB) THEN
+        DO I=1,NRUB(LNG_EN,ILEVEL)
+          IF(RUBRIQUE(LNG_EN,I,ILEVEL).EQ.RUB) THEN
             IDX = I
             LEVEL = ILEVEL
             RETURN
@@ -413,7 +415,7 @@
       INTEGER, INTENT(IN) :: CMD_LEN
       CHARACTER(LEN=CMD_LEN),INTENT(IN) :: CMD
       !
-      INTEGER I, LENGTH, IDB, IDE, IDX
+      INTEGER LENGTH, IDB, IDE, IDX
 !
       LENGTH = LEN(TRIM(STR))
       ! If the default values are strings we add quote
@@ -474,7 +476,7 @@
       INTEGER,INTENT(IN) :: NFIC
       INTEGER, INTENT(IN) :: LNG
       !
-      INTEGER I, LENGTH, IDB, IDE, IDX
+      INTEGER LENGTH, IDB, IDE, IDX
       CHARACTER(LEN=DEFAUT_LEN) :: STRING
 !
       ! If the default values are strings we add quote
@@ -526,8 +528,6 @@
       INTEGER,INTENT(IN) :: LEVEL
       INTEGER, INTENT(IN) :: LNG
       !
-      INTEGER I
-      !
       HAS_RUBRIQUE = .FALSE.
       ! Looping on each sub rubrique
       IF(MYDICO(IKEY)%RUBRIQUE(LNG,LEVEL).EQ.
@@ -550,14 +550,11 @@
       INTEGER, INTENT(INOUT) :: NUMERO
       INTEGER, INTENT(INOUT) :: LNG
       !
-      CHARACTER*9 :: MOTPRO(15)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA MOTPRO /
+      CHARACTER(LEN=9) :: MOTPRO(15)
       PARAMETER ( MOTPRO = (/
      & 'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
      & 'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
      & 'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
-!##< SEB @ HRW
 !     LENGTH OF THE PROTECTED WORDS
       INTEGER :: LONPRO(15),I
       PARAMETER ( LONPRO = (/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
@@ -613,7 +610,7 @@
       !
       IMPLICIT NONE
       !
-      CHARACTER(LEN=144), INTENT(IN) :: FILENAME
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
       !
       INTEGER NFIC, NDEP, IKEY, IKEY_DEP, I, ICOND, IERR
       CHARACTER(LEN=KEYWORD_LEN) KEY_NAME
@@ -645,9 +642,9 @@
         IF(ICOND.LT.0) THEN
           READ(NFIC,'(A)') CONSIGNE
           MYDICO(IKEY)%COND(-ICOND) = COND
-          MYDICO(IKEY)%CONSIGNE(-ICOND,FR) = CONSIGNE
+          MYDICO(IKEY)%CONSIGNE(-ICOND,LNG_FR) = CONSIGNE
           READ(NFIC,'(A)') CONSIGNE
-          MYDICO(IKEY)%CONSIGNE(-ICOND,EN) = CONSIGNE
+          MYDICO(IKEY)%CONSIGNE(-ICOND,LNG_EN) = CONSIGNE
           MYDICO(IKEY)%DEPEN(-ICOND,1) = -1
         ! If it is positive its a dependencies
         ELSE IF(ICOND.NE.0) THEN
@@ -691,7 +688,7 @@
       !
       IMPLICIT NONE
       !
-      CHARACTER(LEN=144), INTENT(IN) :: FILENAME
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
       CHARACTER(LEN=AIDE_LEN) :: TMP
       INTEGER :: IKEY,IERR,LNG,I,J
       !
@@ -704,16 +701,18 @@
       CHARACTER(LEN=1)      PTVIRG,QUOTE
       CHARACTER(LEN=9)      TYPE
       CHARACTER(LEN=72)    LIGNE
-      CHARACTER(LEN=144)    TYPE2
+      CHARACTER(LEN=PATH_LEN)    TYPE2
+      CHARACTER(LEN=AIDE_LEN) :: TEMP
       !
 !
-      CHARACTER(LEN=144),EXTERNAL :: MYCARLU
+      CHARACTER(LEN=PATH_LEN),EXTERNAL :: MYCARLU
       CHARACTER(LEN=AIDE_LEN), EXTERNAL :: MYAIDELU
       INTEGER, EXTERNAL :: INTLU
       LOGICAL, EXTERNAL :: LOGLU
       DOUBLE PRECISION, EXTERNAL  :: REALU
       INTEGER, EXTERNAL :: NEXT,PREV,PREVAL,LONGLU
       LOGICAL FAIL
+      INTEGER ERR_LEVEL, ERR_LNG
       !
 !
       NFIC = 666
@@ -783,7 +782,7 @@
         STOP
       ENDIF
 !     New keyword
-      IF((NUMERO.EQ.1).AND.(LNG.EQ.1)) THEN
+      IF((NUMERO.EQ.1).AND.(LNG.EQ.LNG_FR)) THEN
         IKEY = IKEY + 1
         ! Initialising the keyword structure
         MYDICO(IKEY)%KNOM(1) = REPEAT(' ',KEYWORD_LEN)
@@ -896,9 +895,7 @@
               NTYP = 4
             ELSE
 !           ERROR: UNKNOWN TYPE
-              IF(LNG.EQ.1) WRITE (LU,1002) LIGNE
-              IF(LNG.EQ.2) WRITE (LU,1003) LIGNE
-1002          FORMAT(1X,A72,/,1X,'TYPE INCONNU SUR CETTE LIGNE')
+              WRITE (LU,1003) LIGNE
 1003          FORMAT(1X,A72,/,1X,'UNKNOWN TYPE ON THIS LINE')
               CALL PLANTE(1)
               STOP
@@ -919,13 +916,8 @@
             IF (INDX.EQ.-1) THEN
               NIGN = NIGN + 1
               IF (NIGN.GT.100) THEN
-                IF (LNG.EQ.1) THEN
-                  WRITE(LU,*) 'TROP DE MOTS RESERVES POUR EDAMOX',
-     &                        ' (100 AU MAXIMUM)'
-                ELSEIF (LNG.EQ.2) THEN
-                  WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
-     &                        ' (MAX=100)'
-                ENDIF
+                WRITE(LU,*) 'TOO MANY WORDS FOR EDAMOX',
+     &                      ' (MAX=100)'
                 ERREUR = .TRUE.
                 GO TO 900
               ENDIF
@@ -1055,8 +1047,8 @@
 !
           ELSE IF(NUMERO.EQ.12) THEN
 !
-            MYDICO(IKEY)%COMPORT =
-     &               MYAIDELU(ICOL,LIGNE)
+            TEMP = MYAIDELU(ICOL,LIGNE)
+            MYDICO(IKEY)%COMPORT = TEMP(1:STRING_LEN)
 !
           ELSE IF(NUMERO.EQ.13) THEN
 !
@@ -1144,12 +1136,7 @@
       IF(ERREUR) THEN
         WRITE(LU,*)' '
         WRITE(LU,*)'-------------------------------'
-        IF(LNG.EQ.1) THEN
-        WRITE(LU,*)'- ERREUR DANS LE DICTIONNAIRE -'
-        ENDIF
-        IF(LNG.EQ.2) THEN
         WRITE(LU,*)'- ERROR IN THE DICTIONARY     -'
-        ENDIF
         WRITE(LU,*)'-------------------------------'
         CALL PLANTE(1)
         STOP
@@ -1174,6 +1161,12 @@
         IF(NRUB(1,J).NE.NRUB(2,J)) THEN
           WRITE(*,*) 'WARNING: NOT THE SAME NUMBER OF RUBRIQUES ',
      &               'IN FRENCH AND ENGLISH'
+          ERR_LEVEL = J
+          IF(NRUB(1,ERR_LEVEL).GT.NRUB(2,ERR_LEVEL)) THEN
+            ERR_LNG = 1
+          ELSE
+            ERR_LNG = 2
+          ENDIF
           FAIL = .TRUE.
         ENDIF
         DO I=1,MINVAL(NRUB(:,J))
@@ -1182,11 +1175,15 @@
         ENDDO
       ENDDO
       IF(FAIL) THEN
+        WRITE(*,*) 'ERROR IN RUBRIQUE LEVEL: ',ERR_LEVEL
+        DO I=1,NRUB(ERR_LNG, ERR_LEVEL)
+          WRITE(*,*) TRIM(RUBRIQUE(ERR_LNG, I, ERR_LEVEL))
+        ENDDO
         CALL PLANTE(1)
         STOP
       ENDIF
       WRITE(*,*) ''
-      CALL CHECK_INDEX()
+      CALL CHECK_INDEX(6)
       CALL IDENTIFY_RUBRIQUE_DEPENDS()
 !
       RETURN
@@ -1195,16 +1192,9 @@
 !
 1500  ERREUR=.TRUE.
       WRITE(LU,'(/,1X,A72,/)') LIGNE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'A LA LIGNE ',NLIGN,
-     &               ', ORDRE DE DEFINITION OBLIGATOIRE NON RESPECTE'
-        WRITE(LU,*)
-        WRITE(LU,*) 'L''ORDRE ATTENDU EST LE SUIVANT :'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
-        WRITE(LU,*)
-        WRITE(LU,*) 'EXPECTED ORDER IS :'
-      ENDIF
+      WRITE(LU,*) 'AT LINE ',NLIGN,', PRIORITY ORDER NOT RESPECTED'
+      WRITE(LU,*)
+      WRITE(LU,*) 'EXPECTED ORDER IS :'
       WRITE(LU,*) 'NOM, TYPE, INDEX, (TAILLE), (SUBMIT), (DEFAUT)'
       CALL PLANTE(1)
       STOP
@@ -1246,7 +1236,7 @@
       INTEGER, INTENT(IN) :: NFIC
       INTEGER, INTENT(IN) :: IKEY
       !
-      INTEGER :: I,J
+      INTEGER :: J
       CHARACTER(LEN=10), EXTERNAL :: I2STR
       !
       WRITE(NFIC,'(3A)') "NOM = '",
@@ -1330,7 +1320,7 @@
       !
       IMPLICIT NONE
       !
-      CHARACTER(LEN=144), INTENT(IN) :: FILENAME
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
       INTEGER :: NFIC,IERR
       INTEGER :: ITYP, IKEY
       INTEGER :: IDX(1)
@@ -1374,8 +1364,8 @@
       !
       IMPLICIT NONE
       !
-      CHARACTER(LEN=144), INTENT(IN) :: FILENAME
-      INTEGER :: NFIC,I,J,IERR
+      CHARACTER(LEN=PATH_LEN), INTENT(IN) :: FILENAME
+      INTEGER :: NFIC,IERR
       INTEGER :: IRUB1, IRUB2, IRUB3
       INTEGER :: IDX_RUB2, IDX_RUB3
       INTEGER :: LNG,IKEY
@@ -1419,6 +1409,7 @@
      &                  "(Level 0 is a mandatory keyword)"
       WRITE(NFIC,'(A)') "/ AIDE : Help in French (LaTeX syntax)"
       WRITE(NFIC,'(A)') "/ AIDE1 : Help in English (LaTeX syntax)"
+      CALL CHECK_INDEX(NFIC)
       ! Loop on rubriques
       DO IRUB1=1,NRUB(LNG,1)
         IDX_RUB2 = 0

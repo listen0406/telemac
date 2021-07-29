@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE TAUB_WAQTEL
-!                    **********************
+!                   **********************
+                    SUBROUTINE TAUB_WAQTEL
+!                   **********************
 !
      &(CF,DENSITY,TAUB,NPOIN,UN,VN)
 !
@@ -43,8 +43,6 @@
 !
       INTEGER I
       DOUBLE PRECISION CC
-!
-      INTRINSIC SQRT
 !
 !-----------------------------------------------------------------------
 !

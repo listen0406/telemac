@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE USTAR2
-!                    *****************
+!                   *****************
+                    SUBROUTINE USTAR2
+!                   *****************
 !
-     &( USTAR , UV    , VV    , NPOIN2)
+     &( USTAR, NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   29/06/2011
@@ -48,13 +48,13 @@
 !| VV             |-->| WIND VELOCITY ALONG Y AT THE MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : UV, VV
       USE INTERFACE_TOMAWAC, EX_USTAR2 => USTAR2
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
       INTEGER, INTENT(IN)    ::  NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2) , VV(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: USTAR(NPOIN2)
 !
 !.....LOCAL VARIABLES

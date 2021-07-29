@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -20,7 +20,7 @@ module M_CONSTANTES_CALCUL_C
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 
    !=========================== Declarations ==============================
@@ -164,5 +164,14 @@ module M_CONSTANTES_CALCUL_C
    integer     , parameter :: LOI_FROTTEMENT_COLEBROOK = 3
    integer     , parameter :: LOI_FROTTEMENT_BAZIN     = 4
    integer     , parameter :: LOI_FROTTEMENT_NB_MAX    = 4
+   
+   !***********************************************************************
+   !
+   ! Constantes reperant le  modele du talus (calcul Courlis)
+   !
+   !***********************************************************************
+ 
+   integer     , parameter :: MODELE_TALUS_PENTE      = 1
+   integer     , parameter :: MODELE_TALUS_GLISSEMENT = 2
 
 end module M_CONSTANTES_CALCUL_C

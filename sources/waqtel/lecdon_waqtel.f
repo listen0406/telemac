@@ -1,11 +1,11 @@
-!                    ************************
-                     SUBROUTINE LECDON_WAQTEL
-!                    ************************
+!                   ************************
+                    SUBROUTINE LECDON_WAQTEL
+!                   ************************
 !
-     & (FILE_DESC,PATH,NCAR,CODE)
+     & (FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! WAQTEL   V7P2
+! WAQTEL   V8P2
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -16,7 +16,6 @@
 !+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CODE           |-->| NAME OF CALLING PROGRAMME
 !| FILE_DESC      |-->| STORES THE FILES 'SUBMIT' ATTRIBUTES
 !|                |   | IN DICTIONARIES. IT IS FILLED BY DAMOCLES.
 !| NCAR           |-->| LENGTH OF PATH
@@ -27,27 +26,27 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL
-      USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-! ARGUMENTS
-      CHARACTER(LEN=24), INTENT(IN)     :: CODE
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+!     ARGUMENTS
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
+!     API
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
 !-----------------------------------------------------------------------
 !
-      CHARACTER(LEN=8) ::      MNEMO(MAXWQVAR)
       INTEGER          K,I
 !
-      CHARACTER(LEN=250) :: NOM_CAS
-      CHARACTER(LEN=250) :: NOM_DIC
+      CHARACTER(LEN=PATH_LEN) :: NOM_CAS
+      CHARACTER(LEN=PATH_LEN) :: NOM_DIC
 !-----------------------------------------------------------------------
 !
 ! ARRAYS USED IN THE DAMOCLES CALL
@@ -56,7 +55,7 @@
       DOUBLE PRECISION   MOTREA(MAXKEYWORD)
       INTEGER            MOTINT(MAXKEYWORD)
       LOGICAL            MOTLOG(MAXKEYWORD)
-      CHARACTER(LEN=144) MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN) MOTCAR(MAXKEYWORD)
       CHARACTER(LEN=72)  MOTCLE(4,MAXKEYWORD,2)
       INTEGER            TROUVE(4,MAXKEYWORD)
       LOGICAL            DOC
@@ -66,14 +65,7 @@
 !
 !***********************************************************************
 !
-      IF (LNG.EQ.1) WRITE(LU,1)
-      IF (LNG.EQ.2) WRITE(LU,2)
-1     FORMAT(1X,/,19X, '********************************************',/,
-     &            19X, '*     SOUS-PROGRAMME LECDON_WAQTEL         *',/,
-     &            19X, '*           APPEL DE DAMOCLES              *',/,
-     &            19X, '*     VERIFICATION DES DONNEES LUES        *',/,
-     &            19X, '*           SUR LE FICHIER CAS             *',/,
-     &            19X, '********************************************',/)
+      WRITE(LU,2)
 2     FORMAT(1X,/,19X, '********************************************',/,
      &            19X, '*        SUBROUTINE LECDON_WAQTEL          *',/,
      &            19X, '*           CALL OF DAMOCLES               *',/,
@@ -114,6 +106,10 @@
         NOM_CAS='WAQCAS'
 !
       ENDIF
+      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+        NOM_DIC=DICO_FILE
+        NOM_CAS=CAS_FILE
+      ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
       OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
@@ -133,7 +129,7 @@
 !
 !     DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,CODE,FILE_DESC,300)
+      CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -165,8 +161,6 @@
 !
 !     PRINTOUT WAQ PERIOD
       LEOPRD    = MOTINT( ADRESS(1,  1) )
-!     WAQTEL PROCESS
-!      WAQPROCESS = MOTINT( ADRESS(1,  2) )
 !     K2 FORMULA
       FORMK2    = MOTINT( ADRESS(1,  3) )
 !     RS FORMULA
@@ -207,25 +201,22 @@
       WNOR   = MOTREA( ADRESS(2, 39) )
       CMAX   = MOTREA( ADRESS(2, 42) )
       ZSD    = MOTREA( ADRESS(2, 45) )
+      EXTINC = MOTREA( ADRESS(2, 46) )
 !
       KPE    = MOTREA( ADRESS(2, 51) )
       IK     = MOTREA( ADRESS(2, 54) )
       KP     = MOTREA( ADRESS(2, 57) )
       KN     = MOTREA( ADRESS(2, 60) )
-      CTOXIC = MOTREA( ADRESS(2, 63) )
+      CTOXIC(1)= MOTREA( ADRESS(2, 63) )
+      CTOXIC(2)= MOTREA( ADRESS(2, 63)+1 )
       TRESPIR= MOTREA( ADRESS(2, 66) )
       PROPHOC= MOTREA( ADRESS(2, 69) )
       DTP    = MOTREA( ADRESS(2, 71) )
 !     CONVERSION OF DTP (FROM PERCENTAGE TO [])
       DTP    = DTP/100.D0
       IF(DTP.GT.1.D0)THEN
-        IF(LNG.EQ.1)THEN
-          WRITE(LU,*)'POURCENTAGE DE PHOSPHORE ASSIMILABLE '
-          WRITE(LU,*)'DANS LE PHYTOPLANCTON MORT SUPERIEUR A 100 %'
-        ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*)'PERCENTAGE OF PHYSPHORUS ASSIMILABLE '
-          WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
-        ENDIF
+        WRITE(LU,*)'PERCENTAGE OF PHYSPHORUS ASSIMILABLE '
+        WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -235,18 +226,14 @@
 !     CONVERSION OF PERNITS (FROM PERCENTAGE TO [])
       PERNITS=PERNITS/100.D0
       IF(PERNITS.GT.1.D0)THEN
-        IF(LNG.EQ.1)THEN
-          WRITE(LU,*)'POURCENTAGE D''AZOTE '
-          WRITE(LU,*)'ASSIMILABLE DANS LE PHYTO MORT SUPERIEUR A 100 %'
-        ELSEIF(LNG.EQ.2)THEN
-          WRITE(LU,*)'PERCENTAGE OF ASSIMILABLE NITROGEN '
-          WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
-        ENDIF
+        WRITE(LU,*)'PERCENTAGE OF ASSIMILABLE NITROGEN '
+        WRITE(LU,*)'IN DEAD PHYTOPLANKTON GREATER THAN 100 %'
         CALL PLANTE(1)
         STOP
       ENDIF
       K360   = MOTREA( ADRESS(2, 79) )
-      CMORALG= MOTREA( ADRESS(2, 81) )
+      CMORALG(1)= MOTREA( ADRESS(2, 81) )
+      CMORALG(2)= MOTREA( ADRESS(2, 81)+1 )
       WLOR   = MOTREA( ADRESS(2, 85) )
       K1     = MOTREA( ADRESS(2, 90) )
       K44    = MOTREA( ADRESS(2, 93) )
@@ -262,7 +249,8 @@
       KDESORP= MOTREA( ADRESS(2,117) )
       CP_EAU = MOTREA( ADRESS(2,119) )
       CP_AIR = MOTREA( ADRESS(2,121) )
-      CFAER  = MOTREA( ADRESS(2,125) )
+      CFAER(1)=MOTREA( ADRESS(2,125) )
+      CFAER(2)=MOTREA( ADRESS(2,125) +1 )
       COEF_K = MOTREA( ADRESS(2,127) )
       EMA    = MOTREA( ADRESS(2,129) )
       EMI_EAU= MOTREA( ADRESS(2,131) )
@@ -270,12 +258,25 @@
       C_ATMOS= MOTREA( ADRESS(2,135) )
       EVAPORATION= MOTREA( ADRESS(2,137) )
 !
+      IF(TROUVE(2,125).EQ.2) THEN
+!       WIND FUNCTION FOR ATMOSPHERIC-WATER EXCHANGE MODEL IN 3D
+!       WITH 2 COEFFICIENTS, ONLY IF THE USER FILLS THE KEYWORD
+        N_C_ATMOS = 2
+        WRITE(LU,*) 'IF NEEDED IN 3D, A WIND FUNCTION WITH 2 PARAMETERS'
+        WRITE(LU,*) 'WILL BE USED FOR ATMOSPHER-WATER EXCHANGE MODEL'
+      ELSE
+!       WIND FUNCTION FOR ATMOSPHERIC-WATER EXCHANGE MODEL IN 3D
+!       WITH 1 COEFFICIENT (DEFAULT)
+        N_C_ATMOS = 1
+      ENDIF
+!
 !*******************************
 !     LOGICAL KEYWORDS         *
 !*******************************
 !
       WQBILMAS= MOTLOG( ADRESS(3,  1) )
       WQVALID = MOTLOG( ADRESS(3,  3) )
+      SOLRADMETEO = MOTLOG( ADRESS(3,  2) )
 !
 !*******************************
 !     STRING KEYWORDS          *
@@ -286,15 +287,45 @@
 ! FILES IN THE STEERING FILE
 !
       WAQ_FILES(WAQRES)%NAME=MOTCAR( ADRESS(4,6 ) )
-      WAQ_FILES(WAQRES)%FMT=MOTCAR( ADRESS(4,60) )(1:8)
+      WAQ_FILES(WAQRES)%FMT=MOTCAR( ADRESS(4,20) )(1:8)
       WAQ_FILES(WAQGEO)%NAME=MOTCAR( ADRESS(4,8 ) )
-      WAQ_FILES(WAQGEO)%FMT=MOTCAR( ADRESS(4,61) )(1:8)
+      WAQ_FILES(WAQGEO)%FMT=MOTCAR( ADRESS(4,21) )(1:8)
       WAQ_FILES(WAQREF)%NAME=MOTCAR( ADRESS(4,12) )
-      WAQ_FILES(WAQREF)%FMT=MOTCAR( ADRESS(4,63) )(1:8)
+      WAQ_FILES(WAQREF)%FMT=MOTCAR( ADRESS(4,23) )(1:8)
       WAQ_FILES(WAQHYD)%NAME=MOTCAR( ADRESS(4,14) )
-      WAQ_FILES(WAQHYD)%FMT=MOTCAR( ADRESS(4,62) )(1:8)
+      WAQ_FILES(WAQHYD)%FMT=MOTCAR( ADRESS(4,22) )(1:8)
       WAQ_FILES(WAQCLI)%NAME=MOTCAR( ADRESS(4,10 ) )
 !
+!
+!*******************************
+!     COMBINED KEYWORDS        *
+!*******************************
+!
+! TRACERS DEGRADATION LAW (WAQPROCESS = 17)
+!
+      IF( (TROUVE(1,8).EQ.2).OR.(TROUVE(2,78).EQ.2) ) THEN
+        IF( (DIMEN(1,8).LE.WAQTR).AND.(DIMEN(2,78).LE.WAQTR) ) THEN
+!
+          ALLOCATE(LOITRAC(WAQTR))
+          LOITRAC = 0
+          ALLOCATE(COEF1TRAC(WAQTR))
+          COEF1TRAC = 0.D0
+!
+          DO I=1,DIMEN(1,8)
+            LOITRAC(I) = MOTINT(ADRESS(1,8)+I-1)
+          ENDDO
+          DO I=1,DIMEN(2,78)
+            COEF1TRAC(I) = MOTREA(ADRESS(2,78)+I-1)
+          ENDDO
+!
+        ELSE
+          WRITE(LU,*) 'THE NUMBER OF TRACERS DEFINED BY THE LAW OF'
+          WRITE(LU,*) ' TRACERS DEGRADATION SHOULD BE AT LEAST EQUAL'
+          WRITE(LU,*) ' TO THE NUMBER OF TRACERS NAMED ',WAQTR
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !  NAME OF THE VARIABLES FOR THE RESULTS AND GEOMETRY FILES:

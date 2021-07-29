@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE PARCOM_COMP
-!                    *****************
+!                   *****************
+                    SUBROUTINE PARCOM_COMP
+!                   *****************
 !
      &( X ,ERRX, ICOM , MESH)
 !
@@ -108,8 +108,7 @@
         X2 => X%ADR(2)%P
         X3 => X%ADR(3)%P
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,*) 'PARCOM PREVU JUSQU''A 3 VECTEURS'
-        IF(LNG.EQ.2) WRITE(LU,*) 'PARCOM: NO MORE THAN 3 VECTORS'
+        WRITE(LU,*) 'PARCOM: NO MORE THAN 3 VECTORS'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -151,13 +150,9 @@
 !
 !     ERROR ON THE STRUCTURE
 !
-      IF (LNG.EQ.1) WRITE(LU,50) X%NAME,X%TYPE
-      IF (LNG.EQ.1) WRITE(LU,53)
-50    FORMAT(1X,'PARCOM (BIEF) : NOM DE X : ',A6,'  TYPE : ',1I6)
+      WRITE(LU,53)
 53    FORMAT(1X,'                CAS NON PREVU')
-      IF (LNG.EQ.2) WRITE(LU,51) X%NAME,X%TYPE
-      IF (LNG.EQ.2) WRITE(LU,54)
-51    FORMAT(1X,'PARCOM (BIEF): NAME OF X: ',A6,'  TYPE : ',1I6)
+      WRITE(LU,54)
 54    FORMAT(1X,'               UNEXPECTED CASE')
       CALL PLANTE(1)
       STOP

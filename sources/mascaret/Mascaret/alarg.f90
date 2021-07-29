@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -27,7 +27,7 @@ function ALARG( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        N. GOUTAL
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !
 !                     CALCUL DE LA SURFACE MOUILLEE
 !                     EN FONCTION DU TIRANT D'EAU SUR MAILLAGE INITIAL
@@ -104,6 +104,7 @@ function ALARG( &
       Erreur%ft     = err_100
       Erreur%ft_c   = err_100c
       call TRAITER_ERREUR( Erreur , TIRANT , DZ(NOEUD) * ( NMLARG - 1 ) , NOEUD )
+      ALARG = 0.
       return
    endif
 

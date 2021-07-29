@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2017 EDF-CEREMA ==
+!== Copyright (C) 2000-2020 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -28,7 +28,7 @@ subroutine ZBRENT( &
 !***********************************************************************
 ! PROGICIEL : MASCARET        J.-M. HERVOUET
 !
-! VERSION : 8.1.3              EDF-CEREMA
+! VERSION : V8P2R0              EDF-CEREMA
 !***********************************************************************
 !
 !  FONCTION  :  SOLUTION D'UNE EQUATION DONT UN ZERO UNIQUE EST ENTRE
@@ -81,7 +81,7 @@ subroutine ZBRENT( &
    integer ITER
    real(DOUBLE) A,B,C,D,E
    real(DOUBLE) FA,FB,FC
-   real(DOUBLE) EPS2,XM,S,P,Q,R,EPS6 
+   real(DOUBLE) EPS2,XM,S,P,Q,R,EPS6
    !character(132) :: !arbredappel_old ! arbre d'appel precedent
 
    !============================= Instructions ===========================
@@ -103,8 +103,8 @@ subroutine ZBRENT( &
    FB = FC1(B)
    if( FB * FA > 0.1_DOUBLE ) then
       if( LNG == 1 .and. Impression ) write(LU,*) 'ZBRENT : FC1(X1)*FC1(X2) EST POSITIF'
-	  Erreur%Numero = 1
-	  return
+      Erreur%Numero = 1
+      return
       !stop
    endif
 

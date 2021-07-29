@@ -1,9 +1,8 @@
-!                    ****************
-                     SUBROUTINE SOR3D
-!                    ****************
+!                   ****************
+                    SUBROUTINE SOR3D
+!                   ****************
 !
-     &(F,NPLAN,NF,NPOIN2,AT,U,V,UV,VV,DEPTH,VENT,
-     & COURAN,MAREE,TITRE,NR3D,FMTR3D,TRA01,MESH3D)
+     &(F,NDIRE,NF,NPOIN2,VENT,COURAN,MAREE,TITRE,TRA01,MESH3D)
 !
 !***********************************************************************
 ! TOMAWAC   V6P3                                   28/06/2011
@@ -48,39 +47,32 @@
 !| AT             |-->| COMPUTATION TIME
 !| FMTR3D         |-->| GLOBAL RESULT FILE FORMAT
 !| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
-!| DEPTH          |-->| WATER DEPTH
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| MAREE          |-->| LOGICAL INDICATING CONSIDERATION OF TIDE
 !| MESH3D         |-->| MESH STRUCTURE IN 3D (I.E. INCLUDING DIRECTIONS)
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
 !| NR3D           |-->| LOGICAL UNIT NUMBER OF GLOBAL RESULT FILE
 !| TITRE          |-->| TITLE
-!| TRA01          |-->| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NPLAN
-!| U              |-->| CURRENT SPEED ALONG X
-!| UV             |-->| WIND SPEED ALONG X
-!| V              |-->| CURRENT SPEED ALONG Y
-!| VV             |-->| WIND SPEED ALONG Y
+!| TRA01          |-->| DOUBLE PRECISION WORK TABLE OF SIZE NPOIN2*NDIRE
 !| VENT           |-->| INDICATES IF WIND IS TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_HERMES
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : STRA31,STRA32,LUGEO,FMTGEO,LURBI,
+     & FMTRBI,AT, UC, VC, UV, VV, DEPTH
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NR3D,NF,NPLAN,NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF),AT
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2),V(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: UV(NPOIN2),VV(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2*NPLAN)
+      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA01(NPOIN2*NDIRE)
       LOGICAL, INTENT(IN)             :: COURAN,VENT,MAREE
-      CHARACTER(LEN=8), INTENT(IN)    :: FMTR3D
       CHARACTER(LEN=80), INTENT(IN)   :: TITRE
       TYPE(BIEF_MESH), INTENT(IN)     :: MESH3D
 !
@@ -88,20 +80,18 @@
 !
       INTEGER ISTAT,I,IIF
 !
-      INTEGER, PARAMETER :: NFMAX = 200
-      LOGICAL SORLEO(NFMAX+2)
-      CHARACTER(LEN=32) TEXTE(NFMAX+2)
+      INTEGER, PARAMETER :: NFMAX = 999
+      LOGICAL, ALLOCATABLE :: SORLEO(:)
+      CHARACTER(LEN=32), ALLOCATABLE :: TEXTE(:)
 !
       INTEGER :: DATE(3),TIME(3)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA DATE/0,0,0/
-!      DATA TIME/0,0,0/
       PARAMETER ( DATE = (/ 0,0,0 /) )
       PARAMETER ( TIME = (/ 0,0,0 /) )
-!##< SEB @ HRW
 !
 !***********************************************************************
 !
+      ALLOCATE(SORLEO(NF+2))
+      ALLOCATE(TEXTE(NF+2))
       DO I=1,NF
         SORLEO(I)=.TRUE.
         TEXTE(I)='FREQUENCY 000                   '
@@ -119,6 +109,9 @@
         ENDIF
       ENDDO
 !
+      DO I=1,NPOIN2*NDIRE
+        MESH3D%Z%R(I)=0.D0
+      ENDDO
       SORLEO(NF+1)=.TRUE.
       TEXTE(NF+1)='DEPTH                           '
       TEXTE(NF+2)='CURRENT-WIND                    '
@@ -133,8 +126,8 @@
 !     CHARACTERISED BY A TITLE AND NAME OF OUTPUT VARIABLES
 !     CONTAINED IN THE FILE.
 !
-      CALL WRITE_HEADER(FMTR3D, ! RESULTS FILE FORMAT
-     &                  NR3D,       ! LU FOR RESULTS FILE
+      CALL WRITE_HEADER(FMTRBI, ! RESULTS FILE FORMAT
+     &                  LURBI,       ! LU FOR RESULTS FILE
      &                  TITRE,      ! TITLE
      &                  NF+2,       ! MAX NUMBER OF OUTPUT VARIABLES
      &                  TEXTE,      ! NAMES OF OUTPUT VARIABLES
@@ -142,12 +135,16 @@
 !
 !     WRITES THE MESH IN THE OUTPUT FILE
 !
-      CALL WRITE_MESH(FMTR3D,     ! RESULTS FILE FORMAT
-     &                NR3D,       ! LU FOR RESULTS FILE
+      CALL WRITE_MESH(FMTRBI,     ! RESULTS FILE FORMAT
+     &                LURBI,       ! LU FOR RESULTS FILE
      &                MESH3D,
-     &                NPLAN,      ! NUMBER OF PLANES
+     &                NDIRE,      ! NUMBER OF PLANES
      &                DATE,       ! START DATE
-     &                TIME)       ! START TIME
+     &                TIME,       ! START TIME
+     &                STRA31,STRA32,
+     &                NCSIZE.GT.1, NPTIR,
+     &                NGEO=LUGEO,
+     &                GEOFORMAT=FMTGEO)
 !
 ! WRITES TIME
 !
@@ -156,8 +153,8 @@
 ! WRITES F
 !
       DO IIF=1,NF
-        CALL ADD_DATA(FMTR3D,NR3D,TEXTE(IIF),AT,0,IIF.EQ.1,F(1,1,IIF),
-     &                NPOIN2*NPLAN,ISTAT)
+        CALL ADD_DATA(FMTRBI,LURBI,TEXTE(IIF),AT,0,IIF.EQ.1,F(1,1,IIF),
+     &                NPOIN2*NDIRE,ISTAT)
       ENDDO
 !
 !     WRITES DEPTH
@@ -171,26 +168,26 @@
 !     HERE TRA01 MAY BE WRITTEN FOR NOTHING (AND NOT INITIALISED)
 !     THIS IS NECESSARY TO HAVE A REAL SERAFIN FORMAT
 !
-      CALL ADD_DATA(FMTR3D,NR3D,TEXTE(NF+1),AT,0,.FALSE.,TRA01,
-     &                NPOIN2*NPLAN,ISTAT)
+      CALL ADD_DATA(FMTRBI,LURBI,TEXTE(NF+1),AT,0,.FALSE.,TRA01,
+     &                NPOIN2*NDIRE,ISTAT)
 !
 !     WRITES U,V,UV,VV (IF HAS TO)
 !
-      IF(VENT.AND.NPLAN.LT.4) THEN
-        WRITE(LU,*) 'SOR3D: NPLAN MUST BE GREATER THAN 3'
+      IF(VENT.AND.NDIRE.LT.4) THEN
+        WRITE(LU,*) 'SOR3D: NDIRE MUST BE GREATER THAN 3'
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF(COURAN.AND.NPLAN.LT.2) THEN
-        WRITE(LU,*) 'SOR3D: NPLAN MUST BE GREATER THAN 1'
+      IF(COURAN.AND.NDIRE.LT.2) THEN
+        WRITE(LU,*) 'SOR3D: NDIRE MUST BE GREATER THAN 1'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
       IF(COURAN) THEN
         DO I=1,NPOIN2
-          TRA01(I)=U(I)
-          TRA01(I+NPOIN2)=V(I)
+          TRA01(I)=UC(I)
+          TRA01(I+NPOIN2)=VC(I)
         ENDDO
       ENDIF
 !
@@ -202,8 +199,8 @@
       ENDIF
 !
       IF(COURAN.OR.VENT) THEN
-        CALL ADD_DATA(FMTR3D,NR3D,TEXTE(NF+2),AT,0,.FALSE.,TRA01,
-     &                NPOIN2*NPLAN,ISTAT)
+        CALL ADD_DATA(FMTRBI,LURBI,TEXTE(NF+2),AT,0,.FALSE.,TRA01,
+     &                NPOIN2*NDIRE,ISTAT)
       ENDIF
 !
 !-----------------------------------------------------------------------

@@ -3,7 +3,7 @@
 !                       *****************
 !
      &(X,Y,IKLES,IPOBO,NPOIN2,NELEM2,NC2DH,NCOU,TITCAS,
-     & FFORMAT,NVA3,TEXTLU)
+     & FFORMAT,NVA3,TEXTLU,X_ORIG,Y_ORIG)
 !
 !***********************************************************************
 ! POSTEL3D VERSION 5.1   01/09/99   T. DENOT (LNH) 01 30 87 74 89
@@ -27,7 +27,6 @@
 ! !   NCOU         ! -->! NUMERO DE CANAL - 1 DE LA PREMIERE COUPE     !
 ! !   TITCAS       ! -->! TITRE A PORTER SUR CHAQUE COUPE              !
 ! !   SORG3D       ! -->! INDICATEUR DES VARIABLES ENREGISTREES        !
-! !   BINCOU       ! -->! STANDARD DE BINAIRE POUR LES COUPES          !
 ! !________________!____!______________________________________________!
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -61,8 +60,9 @@
       CHARACTER(LEN=72), INTENT(IN) :: TITCAS
       INTEGER , INTENT(INOUT) :: IKLES(3,NELEM2),IPOBO(NPOIN2)
       CHARACTER(LEN=32), INTENT(IN) :: TEXTLU(100)
-      CHARACTER(LEN=8),INTENT(IN) :: FFORMAT
+      CHARACTER(LEN=8),INTENT(INOUT) :: FFORMAT
       INTEGER,INTENT(IN) :: NVA3
+      INTEGER, INTENT(IN) :: X_ORIG,Y_ORIG
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,7 +104,7 @@
         ENDDO
         CALL SET_MESH(FFORMAT,NCOU(IC),2,TRIANGLE_ELT_TYPE,3,0,0,
      &                NELEM2,NPOIN2,IKLE,IPOBO,IPOBO,X,Y,0,
-     &                DATE,TIME,IERR)
+     &                DATE,TIME,X_ORIG,Y_ORIG,IERR)
         CALL CHECK_CALL(IERR,'PRED2H:SET_MESH')
         DEALLOCATE(IKLE)
 !

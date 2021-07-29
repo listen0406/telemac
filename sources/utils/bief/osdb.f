@@ -1,6 +1,6 @@
-!                    ***************
-                     SUBROUTINE OSDB
-!                    ***************
+!                   ***************
+                    SUBROUTINE OSDB
+!                   ***************
 !
      & ( OP , X , Y , Z , C , MESH )
 !
@@ -73,9 +73,7 @@
 !-----------------------------------------------------------------------
 !
       IF(X%TYPE.NE.2.OR.Y%TYPE.NE.2) THEN
-        IF (LNG.EQ.1) WRITE(LU,100)
-        IF (LNG.EQ.2) WRITE(LU,101)
-100     FORMAT(1X,'OSDB (BIEF) : X ET Y NE SONT PAS DES VECTEURS')
+        WRITE(LU,101)
 101     FORMAT(1X,'OSDB (BIEF) : X AND Y ARE NOT VECTORS')
         CALL PLANTE(1)
         STOP
@@ -86,9 +84,7 @@
 !
       IF((DIMENS(IELMX).NE.2.OR.DIMENS(IELMY).NE.1).AND.
      &   (DIMENS(IELMX).NE.3.OR.DIMENS(IELMY).NE.2)) THEN
-        IF (LNG.EQ.1) WRITE(LU,102)
-        IF (LNG.EQ.2) WRITE(LU,103)
-102     FORMAT(1X,'OSDB (BIEF) : X ET Y ONT DE MAUVAISES DIMENSIONS')
+        WRITE(LU,103)
 103     FORMAT(1X,'OSDB (BIEF) : X AND Y HAVE WRONG DIMENSIONS')
         CALL PLANTE(1)
         STOP
@@ -109,9 +105,7 @@
 !       ARRAY NELBOR
         CALL OVDB( OP , X%R , Y%R , Z%R , C , MESH%NELBOR%I , NPTFR )
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,104)
-        IF (LNG.EQ.2) WRITE(LU,105)
-104     FORMAT(1X,'OSDB (BIEF) : DISCRETISATIONS NON PREVUES')
+        WRITE(LU,105)
 105     FORMAT(1X,'OSDB (BIEF) : DISCRETIZATIONS NOT IMPLEMENTED')
         CALL PLANTE(1)
         STOP

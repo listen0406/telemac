@@ -1,9 +1,8 @@
-!                    *****************
-                     SUBROUTINE QTRIA1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QTRIA1
+!                   *****************
 !
-     &( F     , XK    , FREQ  , DEPTH , RAISF , ALFLTA, RFMLTA,
-     &  NF    , NPLAN , NPOIN2, TSTOT , FTOT  , FMOY  )
+     &( F     , XK    , NF    , NDIRE , NPOIN2, TSTOT , FTOT  , FMOY  )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   27/06/2011
@@ -43,28 +42,33 @@
 !| FTOT           |-->| SPECTRUM VARIANCE
 !| GRAVIT         |-->| GRAVITY ACCELERATION
 !| NF             |-->| NUMBER OF FREQUENCIES
-!| NPLAN          |-->| NUMBER OF DIRECTIONS
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
-!| RAISF          |-->| FREQUENTIAL RATIO
 !| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT,DEUPI, ALFLTA, RFMLTA
+     &                , RAISF, FREQ, DEPTH
 !
       USE INTERFACE_TOMAWAC, EX_QTRIA1 => QTRIA1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::  NF, NPLAN, NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: RAISF , ALFLTA, RFMLTA
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
+      INTEGER, INTENT(IN)    ::  NF, NDIRE, NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF), DEPTH(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: FTOT(NPOIN2) , FMOY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
+!
+!.....VARIABLES FROM MODULE TOMAWAC
+!     """""""""""""""""""""""""""""
+!| ALFLTA         |-->| COEFFICIENT ALPHA OF LTA TRIAD INTERACTION MODEL
+!| RFMLTA         |-->| COEFFICIENT OF LTA TRIAD INTERACTION MODEL
+!| RAISF          |-->| FREQUENTIAL RATIO
+!
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -77,12 +81,6 @@
 !
 !.....FUNCTION / FORMULATION
 !     """"""""""""""""
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
-!      DOUBLE PRECISION  RPP   , DD    , O2P   , CP    , KP    , K2P
-!      RPP(KP,CP,K2P,O2P,DD) = KP**2*(GRAVIT*DD+2.D0*CP**2)/(K2P*DD)/
-!     &   (GRAVIT*DD+(2.D0/15.D0)*GRAVIT*DD**3*K2P**2-0.4D0*(O2P*DD)**2)
-!< JR @ RWTH
-!
 !
       COEF = GRAVIT*SQRT(2.D0)
 !
@@ -135,15 +133,15 @@
               ENDIF
               CALL WNSCOU(XKPS2,FPS2,D)
               CPHS2 = DEUPI*FPS2/XKPS2
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               RPS2 = CPH*CGR*(
      &               XKPS2**2*(GRAVIT*D+2.D0*CPHS2**2)/(XKP*D)/
      &   (GRAVIT*D+(2.D0/15.D0)*GRAVIT*D**3*XKP**2-0.4D0*(OMP*D)**2)
      &               )**2
 !              RPS2 = CPH*CGR*RPP(XKPS2,CPHS2,XKP,OMP,D)**2
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
-              DO IPL=1,NPLAN
+              DO IPL=1,NDIRE
                 EPS2=(1.D0-RIND)*F(IPO,IPL,IIND)+RIND*F(IPO,IPL,IIND+1)
                 SPLUS = ALFLTA*RPS2*BIF*(EPS2-2.D0*F(IPO,IPL,IFF))*EPS2
                 IF(SPLUS.LT.0.D0) SPLUS = 0.D0
@@ -168,15 +166,15 @@
               ELSE
                 CGR2P = CPH2P*0.5D0
               ENDIF
-!> JR @ RWTH: ALGORITHMIC DIFFERENTIATION
+!>JR @ ADJOINTWARE: ALGORITHMIC DIFFERENTIATION
               RP    = CPH2P*CGR2P*(
      &                XKP**2*(GRAVIT*D+2.D0*CPH**2)/(XK2P*D)/
      &   (GRAVIT*D+(2.D0/15.D0)*GRAVIT*D**3*XK2P**2-0.4D0*(OM2P*D)**2)
      &                )**2
 !              RP    = CPH2P*CGR2P*RPP(XKP,CPH,XK2P,OM2P,D)**2
-!< JR @ RWTH
+!<JR @ ADJOINTWARE
 !
-              DO IPL=1,NPLAN
+              DO IPL=1,NDIRE
                 E2P = (1.D0-RIND)*F(IPO,IPL,IIND)+RIND*F(IPO,IPL,IIND+1)
                 SMOIN = 2.D0*ALFLTA*RP*BIF*F(IPO,IPL,IFF)
      &                *(F(IPO,IPL,IFF)-2.D0*E2P)

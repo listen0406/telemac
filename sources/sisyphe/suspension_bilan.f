@@ -1,6 +1,6 @@
-!                    ***************************
-                     SUBROUTINE SUSPENSION_BILAN
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE SUSPENSION_BILAN
+!                   ***************************
 !
      &(MESH,CST,HN,ZFCL_S,MASKEL,IELMT,ITRA,LT,NIT,DT,CSF,
      & MASSOU,MASED0,MSK,ENTET,MASTEN,MASTOU,MASINI,T2,
@@ -66,6 +66,12 @@
 !+   Name of variables
 !+
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AGGLOT         |-->| COEFFICIENT OF MASS-LUMPING
 !| CSF            |-->| VOLUME CONCENTRATION OF THE SEDIMENT BED
@@ -101,9 +107,7 @@
       USE INTERFACE_SISYPHE,EX_SUSPENSION_BILAN => SUSPENSION_BILAN
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
       USE INTERFACE_PARALLEL, ONLY : P_DSUM
-!##< JR @ RWTH
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
@@ -124,11 +128,6 @@
       DOUBLE PRECISION            :: ERREUR, PERDUE, FLUXT
 !     HERE 300 IS MAXFRO, THE MAXIMUM NUMBER OF LIQUID BOUNDARIES
       DOUBLE PRECISION FLT_BOUND(300)
-      ! 4/ EXTERNAL FUNCTION
-      ! --------------------
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DSUM
-!##< JR @ RWTH
 !
 !======================================================================!
 !======================================================================!
@@ -215,89 +214,39 @@
       ! IX - ERROR ON VOLUME !
       ! ******************** !
 !
-!     CORRECTION JMH 17/03/05 : MISSING TERM
-!                                         - MASDEPT
       ERREUR = MASINI + MASSOU - DT*FLUXT - MASDEPT - MASFIN
 !
       ! *********** !
       ! X - LISTING !
       ! *********** !
       IF(ENTET) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,1005) ITRA,MASINI
-          WRITE(LU,1100) ITRA,MASFIN
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,1110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)
-            ENDDO
-          ENDIF
-          IF (ABS(MASDEPT) > 1.D-8) WRITE(LU,1115) MASDEPT
-          IF (ABS(MASSOU ) > 1.D-8) WRITE(LU,1116) MASSOU
-          WRITE(LU,1120) ERREUR
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,2005) ITRA,MASINI
-          WRITE(LU,2100) ITRA,MASFIN
-          IF(NFRLIQ.GT.0) THEN
-            DO IFRLIQ=1,NFRLIQ
-              WRITE(LU,2110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)
-            ENDDO
-          ENDIF
-          IF(ABS(MASDEPT) > 1.D-8) WRITE(LU,2115) MASDEPT
-          IF(ABS(MASSOU ) > 1.D-8) WRITE(LU,2116) MASSOU
-          WRITE(LU,2120) ERREUR
+        WRITE(LU,2005) ITRA,MASINI
+        WRITE(LU,2100) ITRA,MASFIN
+        IF(NFRLIQ.GT.0) THEN
+          DO IFRLIQ=1,NFRLIQ
+            WRITE(LU,2110) IFRLIQ,ITRA,-FLT_BOUND(IFRLIQ)
+          ENDDO
         ENDIF
+        IF(ABS(MASDEPT) > 1.D-8) WRITE(LU,2115) MASDEPT
+        IF(ABS(MASSOU ) > 1.D-8) WRITE(LU,2116) MASSOU
+        WRITE(LU,2120) ERREUR
       ENDIF
       ! ************************************** !
       ! XI - LISTING OF THE FINAL MASS-BALANCE !
       ! ************************************** !
       IF(LT.EQ.NIT.AND.ENTET) THEN
         PERDUE = MASED0 + MASTEN + MASTOU - MASFIN - MASDEP
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,3000) ITRA
-          WRITE(LU,1160) ITRA, MASED0, MASFIN
-          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,1161) MASTEN
-          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,1164) MASTOU
-          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,1167) MASDEP
-          WRITE(LU,1166) PERDUE
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,3100) ITRA
-          WRITE(LU,2160) ITRA,MASED0, MASFIN
-          IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN
-          IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU
-          IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
-          WRITE(LU,2166) PERDUE
-        ENDIF
+        WRITE(LU,3100) ITRA
+        WRITE(LU,2160) ITRA,MASED0, MASFIN
+        IF(ABS(MASTEN) > 1.D-8) WRITE(LU,2161) MASTEN
+        IF(ABS(MASTOU) > 1.D-8) WRITE(LU,2164) MASTOU
+        IF(ABS(MASDEP) > 1.D-8) WRITE(LU,2167) MASDEP
+        WRITE(LU,2166) PERDUE
       ENDIF
       ! *************************** !
       ! XII - UPDATES INITIAL MASS  !
       ! *************************** !
       MASINI = MASFIN
-      !----------------------------------------------------------------!
-1005  FORMAT(/,1X,'QUANTITE DE LA CLASSE    ',I2
-     &         ,' EN SUSPENSION AU TEMPS T    : ',G16.7,' M3')
-1100  FORMAT(1X,'QUANTITE DE LA CLASSE    ',I2
-     &         ,' EN SUSPENSION AU TEMPS T+DT : ',G16.7,' M3')
-1110  FORMAT(1X,'FRONTIERE ',1I3,' FLUX TRACEUR ',1I2,' = ',G16.7,
-     &          ' ( >0 : ENTRANT  <0 : SORTANT )')
-!1112  FORMAT(1X,'FLUX IMPOSE DE LA CLASSE ',I2
-!     &         ,'                             : ',G16.7,' M3/S')
-!1113  FORMAT(1X,'FLUX LIBRE  DE LA CLASSE ',I2
-!     &         ,'                             : ',G16.7,' M3/S')
-!1114  FORMAT(1X,'FLUX DE LA CLASSE        ',I2
-!     &         ,' PAR ONDE INCIDENTE          : ',G16.7,' M3/S')
-1115  FORMAT(1X,'VOLUME DEPOSE SUR LE FOND  : ',G16.7,' M3')
-1116  FORMAT(1X,'VOLUME CREE PAR TERME SOURCE  '
-     &         ,   '                          : ',G16.7,' M3')
-1120  FORMAT(1X,'ERREUR SUR LE VOLUME       : ',G16.7,/)
-1160  FORMAT(1X,'QUANTITE INITIALE DE ',I2,'               : ',G16.7
-     &         ,' M3',
-     &     /,1X,'QUANTITE FINALE                       : ',G16.7,' M3')
-1161  FORMAT(1X,'QUANTITE ENTREE AUX FRONT. LIQUID.    : ',G16.7,' M3')
-1164  FORMAT(1X,'QUANTITE CREEE PAR TERME SOURCE       : ',G16.7,' M3')
-1166  FORMAT(1X,'QUANTITE TOTALE PERDUE                : ',G16.7,' M3',
-     &                                                                /)
-1167  FORMAT(1X,'VOLUME TOTAL DEPOSE SUR LE FOND       : ',G16.7,' M3')
-3000  FORMAT(/,1X,'        *** ','BILAN FINAL DE LA CLASSE ',I2,' ***')
       !----------------------------------------------------------------!
 2005  FORMAT(/,1X,'QUANTITY OF CLASS                 ',I2
      &         ,' IN SUSPENSION AT TIME T    : ',G16.7,' M3')
@@ -305,12 +254,6 @@
      &         ,' IN SUSPENSION AT TIME T+DT : ',G16.7,' M3')
 2110  FORMAT(1X,'BOUNDARY ',1I3,' FLUX TRACER ',1I2,' = ',G16.7,
      &          ' ( >0 : ENTERING  <0 : EXITING )')
-!2112  FORMAT(1X,'PRESCRIBED SEDIMENT FLUX OF CLASS ',I2
-!     &         ,'                            : ',G16.7,' M3/S')
-!2113  FORMAT(1X,'FREE FLUX OF CLASS                ',I2
-!     &         ,'                            : ',G16.7,' M3/S')
-!2114  FORMAT(1X,'FLUX OF SEDIMENT CLASS            ',I2
-!     &         ,' ADDED BY INCIDENT WAVE     : ',G16.7,' M3/S')
 2115  FORMAT(1X,'VOLUME OF DEPOSIT           : ',G16.7,' M3')
 2116  FORMAT(1X,'VOLUME CREATED BY SOURCE TERM       '
      &         ,'                            : ',G16.7,' M3')

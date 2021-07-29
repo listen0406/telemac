@@ -35,9 +35,6 @@
 !
       USE DECLARATIONS_PARALLEL
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: USE OF MPI MODULE
-!      USE MPI
-!##< JR @ RWTH
       IMPLICIT NONE
 !
 !
@@ -45,7 +42,6 @@
 !
       INTEGER, INTENT(IN)                    :: LOCATION
       INTEGER, INTENT(OUT)                   :: IER
-!      INTEGER(KIND=MPI_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
       INTEGER(KIND=MY_ADDRESS_KIND), INTENT(OUT) :: ADDRESS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -62,8 +58,7 @@
 #else
       IER=0
       ADDRESS=0
-      IF(LNG.EQ.1) WRITE(LU,*) 'APPEL DE P_MPI_ADDRESS VERSION VIDE'
-      IF(LNG.EQ.2) WRITE(LU,*) 'CALL OF P_MPI_ADDRESS VOID VERSION'
+      WRITE(LU,*) 'CALL OF P_MPI_ADDRESS VOID VERSION'
 #endif
 !
 !----------------------------------------------------------------------

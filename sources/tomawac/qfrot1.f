@@ -1,9 +1,8 @@
-!                    *****************
-                     SUBROUTINE QFROT1
-!                    *****************
+!                   *****************
+                    SUBROUTINE QFROT1
+!                   *****************
 !
-     &( TSTOT , TSDER , F     , XK    , DEPTH , CFROT1, GRAVIT, NF    ,
-     &  NPLAN , NPOIN2, BETA  )
+     &( TSTOT , TSDER , F     , XK    , NF    , NDIRE , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   23/06/2011
@@ -49,36 +48,33 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<--| WORK TABLE
 !| CFROT1         |-->| BOTTOM FRICTION COEFFICIENT
 !| DEPTH          |-->| WATER DEPTH
 !| F              |-->| DIRECTIONAL SPECTRUM
-!| GRAVIT         |-->| ACCELERATION DE LA PESANTEUR
 !| NF             |-->| NOMBRE DE FREQUENCES DE DISCRETISATION
-!| NPLAN          |-->| NOMBRE DE DIRECTIONS DE DISCRETISATION
+!| NDIRE          |-->| NOMBRE DE DIRECTIONS DE DISCRETISATION
 !| NPOIN2         |-->| NOMBRE DE POINTS DU MAILLAGE SPATIAL
 !| TSDER          |<->| DERIVED PART OF THE SOURCE TERM CONTRIBUTION
 !| TSTOT          |<->| TOTAL PART OF THE SOURCE TERM CONTRIBUTION
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, CFROT1, DEPTH
       USE INTERFACE_TOMAWAC, EX_QFROT1 => QFROT1
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
 !     """"""""""""""""""""
-      INTEGER, INTENT(IN)    ::  NF , NPLAN , NPOIN2
-      DOUBLE PRECISION, INTENT(IN)    :: CFROT1, GRAVIT
-      DOUBLE PRECISION, INTENT(IN)    :: DEPTH(NPOIN2), XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NPLAN,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: BETA(NPOIN2)
+      INTEGER, INTENT(IN)    ::  NF , NDIRE , NPOIN2
+      DOUBLE PRECISION, INTENT(IN)    :: XK(NPOIN2,NF)
+      DOUBLE PRECISION, INTENT(IN)    :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION COEF , DEUKD
+      DOUBLE PRECISION COEF , DEUKD, BETA
 !
 !
       COEF=-2.D0*CFROT1/GRAVIT
@@ -91,15 +87,10 @@
 !       """""""""""""""""""""""""""""""""""""""""""""""""""""""
         DO IP=1,NPOIN2
           DEUKD = MIN(2.D0*DEPTH(IP)*XK(IP,JF),7.D2)
-          BETA(IP) = COEF*XK(IP,JF)/SINH(DEUKD)
-        ENDDO
-!
-!.......TAKES THE SOURCE TERM INTO ACCOUNT
-!       """"""""""""""""""""""""""""""""
-        DO JP=1,NPLAN
-          DO IP=1,NPOIN2
-            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA(IP)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA(IP)
+          BETA = COEF*XK(IP,JF)/SINH(DEUKD)
+          DO JP=1,NDIRE
+            TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
+            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
           ENDDO
         ENDDO
       ENDDO

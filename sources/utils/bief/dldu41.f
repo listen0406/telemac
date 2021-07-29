@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE DLDU41
-!                    *****************
+!                   *****************
+                    SUBROUTINE DLDU41
+!                   *****************
 !
      &(DB,XB,TYPDIA,XA,TYPEXA,
      & IKLE,NELEM,NELMAX,NPOIN,W,COPY,LV)
@@ -80,11 +80,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)           :: NELEM,NELMAX,LV,NPOIN
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
-!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
       DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN),XB(NELMAX,*)
-!      DOUBLE PRECISION, INTENT(OUT) :: DB(NPOIN),XB(NELMAX,*)
-!< JR @ RWTH
       DOUBLE PRECISION, INTENT(IN)  :: XA(NELMAX,*)
       CHARACTER(LEN=1), INTENT(IN)  :: TYPDIA,TYPEXA
       INTEGER, INTENT(IN)           :: IKLE(NELMAX,*)
@@ -94,8 +90,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM
-!
-      DOUBLE PRECISION Z(1),C
 !
       DOUBLE PRECISION     A12,A13,A14,A15,A16
       DOUBLE PRECISION A21,A22,A23,A24,A25,A26
@@ -115,9 +109,7 @@
 ! REQUIRES THAT THE DIAGONAL OF A BE THE IDENTITY
 !
       IF(TYPDIA(1:1).NE.'I'.AND.NCSIZE.LE.1) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) TYPDIA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,1001) TYPDIA(1:1)
-1000    FORMAT(1X,'DLDU41 (BIEF) : DIAGONALE DE A NON EGALE A I :',A1)
+        WRITE(LU,1001) TYPDIA(1:1)
 1001    FORMAT(1X,'DLDU41 (BIEF) : DIAGONAL OF A NOT EQUAL TO I :',A1)
         CALL PLANTE(0)
         STOP
@@ -127,123 +119,123 @@
 !
       IF(TYPEXA(1:1).EQ.'S') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*15 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*15)
 !
         DO IELEM=1,NELEM
 !
 ! MATRIX TO FACTORISE (SYMMETRICAL WITH 1S ON THE DIAGONAL)
 !
 ! LINE 1
-!          A11 = 1.D0
-           A12 = XA(IELEM,1 )
-           A13 = XA(IELEM,2 )
-           A14 = XA(IELEM,3 )
-           A15 = XA(IELEM,4 )
-           A16 = XA(IELEM,5 )
+!         A11 = 1.D0
+          A12 = XA(IELEM,1 )
+          A13 = XA(IELEM,2 )
+          A14 = XA(IELEM,3 )
+          A15 = XA(IELEM,4 )
+          A16 = XA(IELEM,5 )
 ! LINE 2
-           A22 = 1.D0
-           A23 = XA(IELEM,6 )
-           A24 = XA(IELEM,7 )
-           A25 = XA(IELEM,8 )
-           A26 = XA(IELEM,9 )
+          A22 = 1.D0
+          A23 = XA(IELEM,6 )
+          A24 = XA(IELEM,7 )
+          A25 = XA(IELEM,8 )
+          A26 = XA(IELEM,9 )
 ! LINE 3
-           A33 = 1.D0
-           A34 = XA(IELEM,10)
-           A35 = XA(IELEM,11)
-           A36 = XA(IELEM,12)
+          A33 = 1.D0
+          A34 = XA(IELEM,10)
+          A35 = XA(IELEM,11)
+          A36 = XA(IELEM,12)
 ! LINE 4
-           A44 = 1.D0
-           A45 = XA(IELEM,13)
-           A46 = XA(IELEM,14)
+          A44 = 1.D0
+          A45 = XA(IELEM,13)
+          A46 = XA(IELEM,14)
 ! LINE 5
-           A55 = 1.D0
-           A56 = XA(IELEM,15)
+          A55 = 1.D0
+          A56 = XA(IELEM,15)
 ! LINE 6
-           A66 = 1.D0
+          A66 = 1.D0
 !
 ! CROUT L*U FACTORISATION
 !
 ! COLUMN 1
-           ALFA21 = A12
-           ALFA31 = A13
-           ALFA41 = A14
-           ALFA51 = A15
-           ALFA61 = A16
+          ALFA21 = A12
+          ALFA31 = A13
+          ALFA41 = A14
+          ALFA51 = A15
+          ALFA61 = A16
 !
 ! COLUMN 2
-           BETA12 =  A12
-           BETA22 =  A22 - ALFA21*BETA12
-           ALFA32 = (A23 - ALFA31*BETA12)/BETA22
-           ALFA42 = (A24 - ALFA41*BETA12)/BETA22
-           ALFA52 = (A25 - ALFA51*BETA12)/BETA22
-           ALFA62 = (A26 - ALFA61*BETA12)/BETA22
+          BETA12 =  A12
+          BETA22 =  A22 - ALFA21*BETA12
+          ALFA32 = (A23 - ALFA31*BETA12)/BETA22
+          ALFA42 = (A24 - ALFA41*BETA12)/BETA22
+          ALFA52 = (A25 - ALFA51*BETA12)/BETA22
+          ALFA62 = (A26 - ALFA61*BETA12)/BETA22
 !
 ! COLUMN 3
-           BETA13 =  A13
-           BETA23 =  A23 - ALFA21*BETA13
-           BETA33 =  A33 - ALFA31*BETA13 - ALFA32*BETA23
-           ALFA43 = (A34 - ALFA41*BETA13 - ALFA42*BETA23)/BETA33
-           ALFA53 = (A35 - ALFA51*BETA13 - ALFA52*BETA23)/BETA33
-           ALFA63 = (A36 - ALFA61*BETA13 - ALFA62*BETA23)/BETA33
+          BETA13 =  A13
+          BETA23 =  A23 - ALFA21*BETA13
+          BETA33 =  A33 - ALFA31*BETA13 - ALFA32*BETA23
+          ALFA43 = (A34 - ALFA41*BETA13 - ALFA42*BETA23)/BETA33
+          ALFA53 = (A35 - ALFA51*BETA13 - ALFA52*BETA23)/BETA33
+          ALFA63 = (A36 - ALFA61*BETA13 - ALFA62*BETA23)/BETA33
 !
 ! COLUMN 4
-           BETA14 =  A14
-           BETA24 =  A24 - ALFA21*BETA14
-           BETA34 =  A34 - ALFA31*BETA14 - ALFA32*BETA24
-           BETA44 =  A44 - ALFA41*BETA14 - ALFA42*BETA24 - ALFA43*BETA34
-           ALFA54 = (A45 - ALFA51*BETA14 - ALFA52*BETA24 - ALFA53*BETA34
-     &     )/BETA44
-           ALFA64 = (A46 - ALFA61*BETA14 - ALFA62*BETA24 - ALFA63*BETA34
-     &     )/BETA44
+          BETA14 =  A14
+          BETA24 =  A24 - ALFA21*BETA14
+          BETA34 =  A34 - ALFA31*BETA14 - ALFA32*BETA24
+          BETA44 =  A44 - ALFA41*BETA14 - ALFA42*BETA24 - ALFA43*BETA34
+          ALFA54 = (A45 - ALFA51*BETA14 - ALFA52*BETA24 - ALFA53*BETA34
+     &    )/BETA44
+          ALFA64 = (A46 - ALFA61*BETA14 - ALFA62*BETA24 - ALFA63*BETA34
+     &    )/BETA44
 !
 ! COLUMN 5
-           BETA15 =  A15
-           BETA25 =  A25 - ALFA21*BETA15
-           BETA35 =  A35 - ALFA31*BETA15 - ALFA32*BETA25
-           BETA45 =  A45 - ALFA41*BETA15 - ALFA42*BETA25 - ALFA43*BETA35
-           BETA55 =  A55 - ALFA51*BETA15 - ALFA52*BETA25 - ALFA53*BETA35
-     &                   - ALFA54*BETA45
-           ALFA65 = (A56 - ALFA61*BETA15 - ALFA62*BETA25 - ALFA63*BETA35
-     &                   - ALFA64*BETA45
-     &     )/BETA55
+          BETA15 =  A15
+          BETA25 =  A25 - ALFA21*BETA15
+          BETA35 =  A35 - ALFA31*BETA15 - ALFA32*BETA25
+          BETA45 =  A45 - ALFA41*BETA15 - ALFA42*BETA25 - ALFA43*BETA35
+          BETA55 =  A55 - ALFA51*BETA15 - ALFA52*BETA25 - ALFA53*BETA35
+     &                  - ALFA54*BETA45
+          ALFA65 = (A56 - ALFA61*BETA15 - ALFA62*BETA25 - ALFA63*BETA35
+     &                  - ALFA64*BETA45
+     &    )/BETA55
 !
 ! COLUMN 6
-           BETA16 =  A16
-           BETA26 =  A26 - ALFA21*BETA16
-           BETA36 =  A36 - ALFA31*BETA16 - ALFA32*BETA26
-           BETA46 =  A46 - ALFA41*BETA16 - ALFA42*BETA26 - ALFA43*BETA36
-           BETA56 =  A56 - ALFA51*BETA16 - ALFA52*BETA26 - ALFA53*BETA36
-     &                   - ALFA54*BETA46
-           BETA66 =  A66 - ALFA61*BETA16 - ALFA62*BETA26 - ALFA63*BETA36
-     &                   - ALFA64*BETA46 - ALFA65*BETA56
+          BETA16 =  A16
+          BETA26 =  A26 - ALFA21*BETA16
+          BETA36 =  A36 - ALFA31*BETA16 - ALFA32*BETA26
+          BETA46 =  A46 - ALFA41*BETA16 - ALFA42*BETA26 - ALFA43*BETA36
+          BETA56 =  A56 - ALFA51*BETA16 - ALFA52*BETA26 - ALFA53*BETA36
+     &                  - ALFA54*BETA46
+          BETA66 =  A66 - ALFA61*BETA16 - ALFA62*BETA26 - ALFA63*BETA36
+     &                  - ALFA64*BETA46 - ALFA65*BETA56
 !
 ! STORES IN XB AND W2,...,W6
 !
-           XB(IELEM,1 ) = ALFA21
-           XB(IELEM,2 ) = ALFA31
-           XB(IELEM,3 ) = ALFA41
-           XB(IELEM,4 ) = ALFA51
-           XB(IELEM,5 ) = ALFA61
+          XB(IELEM,1 ) = ALFA21
+          XB(IELEM,2 ) = ALFA31
+          XB(IELEM,3 ) = ALFA41
+          XB(IELEM,4 ) = ALFA51
+          XB(IELEM,5 ) = ALFA61
 !
-           XB(IELEM,6 ) = ALFA32
-           XB(IELEM,7 ) = ALFA42
-           XB(IELEM,8 ) = ALFA52
-           XB(IELEM,9 ) = ALFA62
+          XB(IELEM,6 ) = ALFA32
+          XB(IELEM,7 ) = ALFA42
+          XB(IELEM,8 ) = ALFA52
+          XB(IELEM,9 ) = ALFA62
 !
-           XB(IELEM,10) = ALFA43
-           XB(IELEM,11) = ALFA53
-           XB(IELEM,12) = ALFA63
+          XB(IELEM,10) = ALFA43
+          XB(IELEM,11) = ALFA53
+          XB(IELEM,12) = ALFA63
 !
-           XB(IELEM,13) = ALFA54
-           XB(IELEM,14) = ALFA64
+          XB(IELEM,13) = ALFA54
+          XB(IELEM,14) = ALFA64
 !
-           XB(IELEM,15) = ALFA65
+          XB(IELEM,15) = ALFA65
 !
-           W(IELEM,2)    = BETA22
-           W(IELEM,3)    = BETA33
-           W(IELEM,4)    = BETA44
-           W(IELEM,5)    = BETA55
-           W(IELEM,6)    = BETA66
+          W(IELEM,2)    = BETA22
+          W(IELEM,3)    = BETA33
+          W(IELEM,4)    = BETA44
+          W(IELEM,5)    = BETA55
+          W(IELEM,6)    = BETA66
 !
         ENDDO ! IELEM
 !
@@ -251,168 +243,166 @@
 !
       ELSEIF(TYPEXA(1:1).EQ.'Q') THEN
 !
-        IF(COPY) CALL OV('X=Y     ' , XB , XA , Z , C  , NELMAX*30 )
+        IF(COPY) CALL OV('X=Y     ', X=XB, Y=XA, DIM1=NELMAX*30)
 !
         DO IELEM=1,NELEM
 !
 ! MATRIX TO FACTORISE (WITH 1S ON THE DIAGONAL)
 !
 ! LINE 1
-!          A11 = 1.D0
-           A12 = XA(IELEM,1 )
-           A13 = XA(IELEM,2 )
-           A14 = XA(IELEM,3 )
-           A15 = XA(IELEM,4 )
-           A16 = XA(IELEM,5 )
+!         A11 = 1.D0
+          A12 = XA(IELEM,1 )
+          A13 = XA(IELEM,2 )
+          A14 = XA(IELEM,3 )
+          A15 = XA(IELEM,4 )
+          A16 = XA(IELEM,5 )
 ! LINE 2
-           A21 = XA(IELEM,16)
-           A22 = 1.D0
-           A23 = XA(IELEM,6 )
-           A24 = XA(IELEM,7 )
-           A25 = XA(IELEM,8 )
-           A26 = XA(IELEM,9 )
+          A21 = XA(IELEM,16)
+          A22 = 1.D0
+          A23 = XA(IELEM,6 )
+          A24 = XA(IELEM,7 )
+          A25 = XA(IELEM,8 )
+          A26 = XA(IELEM,9 )
 ! LINE 3
-           A31 = XA(IELEM,17)
-           A32 = XA(IELEM,21)
-           A33 = 1.D0
-           A34 = XA(IELEM,10)
-           A35 = XA(IELEM,11)
-           A36 = XA(IELEM,12)
+          A31 = XA(IELEM,17)
+          A32 = XA(IELEM,21)
+          A33 = 1.D0
+          A34 = XA(IELEM,10)
+          A35 = XA(IELEM,11)
+          A36 = XA(IELEM,12)
 ! LINE 4
-           A41 = XA(IELEM,18)
-           A42 = XA(IELEM,22)
-           A43 = XA(IELEM,25)
-           A44 = 1.D0
-           A45 = XA(IELEM,13)
-           A46 = XA(IELEM,14)
+          A41 = XA(IELEM,18)
+          A42 = XA(IELEM,22)
+          A43 = XA(IELEM,25)
+          A44 = 1.D0
+          A45 = XA(IELEM,13)
+          A46 = XA(IELEM,14)
 ! LINE 5
-           A51 = XA(IELEM,19)
-           A52 = XA(IELEM,23)
-           A53 = XA(IELEM,26)
-           A54 = XA(IELEM,28)
-           A55 = 1.D0
-           A56 = XA(IELEM,15)
+          A51 = XA(IELEM,19)
+          A52 = XA(IELEM,23)
+          A53 = XA(IELEM,26)
+          A54 = XA(IELEM,28)
+          A55 = 1.D0
+          A56 = XA(IELEM,15)
 ! LINE 6
-           A61 = XA(IELEM,20)
-           A62 = XA(IELEM,24)
-           A63 = XA(IELEM,27)
-           A64 = XA(IELEM,29)
-           A65 = XA(IELEM,30)
-           A66 = 1.D0
+          A61 = XA(IELEM,20)
+          A62 = XA(IELEM,24)
+          A63 = XA(IELEM,27)
+          A64 = XA(IELEM,29)
+          A65 = XA(IELEM,30)
+          A66 = 1.D0
 !
 ! CROUT L*U FACTORISATION
 !
 ! COLUMN 1
-           ALFA21 = A21
-           ALFA31 = A31
-           ALFA41 = A41
-           ALFA51 = A51
-           ALFA61 = A61
+          ALFA21 = A21
+          ALFA31 = A31
+          ALFA41 = A41
+          ALFA51 = A51
+          ALFA61 = A61
 !
 ! COLUMN 2
-           BETA12 =  A12
-           BETA22 =  A22 - ALFA21*BETA12
-           ALFA32 = (A32 - ALFA31*BETA12)/BETA22
-           ALFA42 = (A42 - ALFA41*BETA12)/BETA22
-           ALFA52 = (A52 - ALFA51*BETA12)/BETA22
-           ALFA62 = (A62 - ALFA61*BETA12)/BETA22
+          BETA12 =  A12
+          BETA22 =  A22 - ALFA21*BETA12
+          ALFA32 = (A32 - ALFA31*BETA12)/BETA22
+          ALFA42 = (A42 - ALFA41*BETA12)/BETA22
+          ALFA52 = (A52 - ALFA51*BETA12)/BETA22
+          ALFA62 = (A62 - ALFA61*BETA12)/BETA22
 !
 ! COLUMN 3
-           BETA13 =  A13
-           BETA23 =  A23 - ALFA21*BETA13
-           BETA33 =  A33 - ALFA31*BETA13 - ALFA32*BETA23
-           ALFA43 = (A43 - ALFA41*BETA13 - ALFA42*BETA23)/BETA33
-           ALFA53 = (A53 - ALFA51*BETA13 - ALFA52*BETA23)/BETA33
-           ALFA63 = (A63 - ALFA61*BETA13 - ALFA62*BETA23)/BETA33
+          BETA13 =  A13
+          BETA23 =  A23 - ALFA21*BETA13
+          BETA33 =  A33 - ALFA31*BETA13 - ALFA32*BETA23
+          ALFA43 = (A43 - ALFA41*BETA13 - ALFA42*BETA23)/BETA33
+          ALFA53 = (A53 - ALFA51*BETA13 - ALFA52*BETA23)/BETA33
+          ALFA63 = (A63 - ALFA61*BETA13 - ALFA62*BETA23)/BETA33
 !
 ! COLUMN 4
-           BETA14 =  A14
-           BETA24 =  A24 - ALFA21*BETA14
-           BETA34 =  A34 - ALFA31*BETA14 - ALFA32*BETA24
-           BETA44 =  A44 - ALFA41*BETA14 - ALFA42*BETA24 - ALFA43*BETA34
-           ALFA54 = (A54 - ALFA51*BETA14 - ALFA52*BETA24 - ALFA53*BETA34
-     &     )/BETA44
-           ALFA64 = (A64 - ALFA61*BETA14 - ALFA62*BETA24 - ALFA63*BETA34
-     &     )/BETA44
+          BETA14 =  A14
+          BETA24 =  A24 - ALFA21*BETA14
+          BETA34 =  A34 - ALFA31*BETA14 - ALFA32*BETA24
+          BETA44 =  A44 - ALFA41*BETA14 - ALFA42*BETA24 - ALFA43*BETA34
+          ALFA54 = (A54 - ALFA51*BETA14 - ALFA52*BETA24 - ALFA53*BETA34
+     &    )/BETA44
+          ALFA64 = (A64 - ALFA61*BETA14 - ALFA62*BETA24 - ALFA63*BETA34
+     &    )/BETA44
 !
 ! COLUMN 5
-           BETA15 =  A15
-           BETA25 =  A25 - ALFA21*BETA15
-           BETA35 =  A35 - ALFA31*BETA15 - ALFA32*BETA25
-           BETA45 =  A45 - ALFA41*BETA15 - ALFA42*BETA25 - ALFA43*BETA35
-           BETA55 =  A55 - ALFA51*BETA15 - ALFA52*BETA25 - ALFA53*BETA35
-     &                   - ALFA54*BETA45
-           ALFA65 = (A65 - ALFA61*BETA15 - ALFA62*BETA25 - ALFA63*BETA35
-     &                   - ALFA64*BETA45
-     &     )/BETA55
+          BETA15 =  A15
+          BETA25 =  A25 - ALFA21*BETA15
+          BETA35 =  A35 - ALFA31*BETA15 - ALFA32*BETA25
+          BETA45 =  A45 - ALFA41*BETA15 - ALFA42*BETA25 - ALFA43*BETA35
+          BETA55 =  A55 - ALFA51*BETA15 - ALFA52*BETA25 - ALFA53*BETA35
+     &                  - ALFA54*BETA45
+          ALFA65 = (A65 - ALFA61*BETA15 - ALFA62*BETA25 - ALFA63*BETA35
+     &                  - ALFA64*BETA45
+     &    )/BETA55
 !
 ! COLUMN 6
-           BETA16 =  A16
-           BETA26 =  A26 - ALFA21*BETA16
-           BETA36 =  A36 - ALFA31*BETA16 - ALFA32*BETA26
-           BETA46 =  A46 - ALFA41*BETA16 - ALFA42*BETA26 - ALFA43*BETA36
-           BETA56 =  A56 - ALFA51*BETA16 - ALFA52*BETA26 - ALFA53*BETA36
-     &                   - ALFA54*BETA46
-           BETA66 =  A66 - ALFA61*BETA16 - ALFA62*BETA26 - ALFA63*BETA36
-     &                   - ALFA64*BETA46 - ALFA65*BETA56
+          BETA16 =  A16
+          BETA26 =  A26 - ALFA21*BETA16
+          BETA36 =  A36 - ALFA31*BETA16 - ALFA32*BETA26
+          BETA46 =  A46 - ALFA41*BETA16 - ALFA42*BETA26 - ALFA43*BETA36
+          BETA56 =  A56 - ALFA51*BETA16 - ALFA52*BETA26 - ALFA53*BETA36
+     &                  - ALFA54*BETA46
+          BETA66 =  A66 - ALFA61*BETA16 - ALFA62*BETA26 - ALFA63*BETA36
+     &                  - ALFA64*BETA46 - ALFA65*BETA56
 !
 ! STORES IN XB AND W2,...,W6
 ! L D U FACTORISATION AT THE SAME TIME
 !
-           XB(IELEM,1 ) = BETA12
-           XB(IELEM,2 ) = BETA13
-           XB(IELEM,3 ) = BETA14
-           XB(IELEM,4 ) = BETA15
-           XB(IELEM,5 ) = BETA16
+          XB(IELEM,1 ) = BETA12
+          XB(IELEM,2 ) = BETA13
+          XB(IELEM,3 ) = BETA14
+          XB(IELEM,4 ) = BETA15
+          XB(IELEM,5 ) = BETA16
 !
-           XB(IELEM,6 ) = BETA23/BETA22
-           XB(IELEM,7 ) = BETA24/BETA22
-           XB(IELEM,8 ) = BETA25/BETA22
-           XB(IELEM,9 ) = BETA26/BETA22
+          XB(IELEM,6 ) = BETA23/BETA22
+          XB(IELEM,7 ) = BETA24/BETA22
+          XB(IELEM,8 ) = BETA25/BETA22
+          XB(IELEM,9 ) = BETA26/BETA22
 !
-           XB(IELEM,10) = BETA34/BETA33
-           XB(IELEM,11) = BETA35/BETA33
-           XB(IELEM,12) = BETA36/BETA33
+          XB(IELEM,10) = BETA34/BETA33
+          XB(IELEM,11) = BETA35/BETA33
+          XB(IELEM,12) = BETA36/BETA33
 !
-           XB(IELEM,13) = BETA45/BETA44
-           XB(IELEM,14) = BETA46/BETA44
+          XB(IELEM,13) = BETA45/BETA44
+          XB(IELEM,14) = BETA46/BETA44
 !
-           XB(IELEM,15) = BETA56/BETA55
+          XB(IELEM,15) = BETA56/BETA55
 !
-           XB(IELEM,16) = ALFA21
-           XB(IELEM,17) = ALFA31
-           XB(IELEM,18) = ALFA41
-           XB(IELEM,19) = ALFA51
-           XB(IELEM,20) = ALFA61
+          XB(IELEM,16) = ALFA21
+          XB(IELEM,17) = ALFA31
+          XB(IELEM,18) = ALFA41
+          XB(IELEM,19) = ALFA51
+          XB(IELEM,20) = ALFA61
 !
-           XB(IELEM,21) = ALFA32
-           XB(IELEM,22) = ALFA42
-           XB(IELEM,23) = ALFA52
-           XB(IELEM,24) = ALFA62
+          XB(IELEM,21) = ALFA32
+          XB(IELEM,22) = ALFA42
+          XB(IELEM,23) = ALFA52
+          XB(IELEM,24) = ALFA62
 !
-           XB(IELEM,25) = ALFA43
-           XB(IELEM,26) = ALFA53
-           XB(IELEM,27) = ALFA63
+          XB(IELEM,25) = ALFA43
+          XB(IELEM,26) = ALFA53
+          XB(IELEM,27) = ALFA63
 !
-           XB(IELEM,28) = ALFA54
-           XB(IELEM,29) = ALFA64
+          XB(IELEM,28) = ALFA54
+          XB(IELEM,29) = ALFA64
 !
-           XB(IELEM,30) = ALFA65
+          XB(IELEM,30) = ALFA65
 !
-           W(IELEM,2)    = BETA22
-           W(IELEM,3)    = BETA33
-           W(IELEM,4)    = BETA44
-           W(IELEM,5)    = BETA55
-           W(IELEM,6)    = BETA66
+          W(IELEM,2)    = BETA22
+          W(IELEM,3)    = BETA33
+          W(IELEM,4)    = BETA44
+          W(IELEM,5)    = BETA55
+          W(IELEM,6)    = BETA66
 !
         ENDDO ! IELEM
 !
 !-----------------------------------------------------------------------
 !
       ELSE
-        IF (LNG.EQ.1) WRITE(LU,2000) TYPEXA(1:1)
-        IF (LNG.EQ.2) WRITE(LU,2001) TYPEXA(1:1)
-2000    FORMAT(1X,'DLDU41 (BIEF) : TYPE DE MATRICE NON PREVU :',A1)
+        WRITE(LU,2001) TYPEXA(1:1)
 2001    FORMAT(1X,'DLDU41 (BIEF) : TYPE OF MATRIX NOT AVAILABLE :',A1)
         CALL PLANTE(0)
         STOP
@@ -427,7 +417,7 @@
 !
 !  INVERTS DB
 !
-      CALL OV( 'X=1/Y   ' , DB , DB , Z , C , NPOIN )
+      CALL OV('X=1/Y   ', X=DB, Y=DB, DIM1=NPOIN)
 !
 !-----------------------------------------------------------------------
 !

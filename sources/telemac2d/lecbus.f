@@ -1,10 +1,11 @@
-!                    *****************
-                     SUBROUTINE LECBUS
-!                    *****************
+!                   *****************
+                    SUBROUTINE LECBUS
+!                   *****************
 !
      &(RELAXB,NBUSE,ENTBUS,SORBUS,LRGBUS,HAUBUS,CLPBUS,
      & ALTBUS,CSBUS,CEBUS,ANGBUS,LBUS,IFIC,MESH,
-     & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,CIRC)
+     & CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS,CIRC,DELBUS,
+     & AABUS)
 !
 !***********************************************************************
 ! TELEMAC2D   V7P2                                   20/11/2015
@@ -28,7 +29,15 @@
 !+   Adding global variables
 !+   CV,C56,CV5,C5,CTRASH,FRICBUS,LONGBUS
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AABUS          |<--| HORIZONTAL ANGLE OF THE PIPE USER DEFINED OR
+!|                |   | CALCULATED BASED ON THE MESH
 !| ALTBUS         |<--| ELEVATION OF ENTRY AND EXIT OF CULVERTS
 !| ANGBUS         |<--| ANGLE OF CULVERTS WITH AXIS OX
 !|                |   |   AUTOMATICALLY COMPUTED BY DEFAULT
@@ -58,13 +67,12 @@
 !| NBUSE          |-->| NUMBER OF CULVERTS
 !| RELAXB         |<--| RELAXATION COEFFICIENT.
 !| SORBUS         |<--| INDICES OF CULVERTS EXITS IN GLOBAL MESH NUMBERING
+!| DELBUS         |<--| ANGLE OF THE PIPES WITH THE VERTICAL
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-!##> JR @ RWTH: ALLOW COMPILERS TO CHECK PARALLEL INTERFACE
-      USE INTERFACE_PARALLEL, ONLY : P_DMAX,P_DMIN
-!##< JR @ RWTH
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -83,28 +91,26 @@
       DOUBLE PRECISION , INTENT(INOUT) :: CV5(NBUSE),C5(NBUSE)
       DOUBLE PRECISION , INTENT(INOUT) :: CTRASH(NBUSE),FRICBUS(NBUSE)
       DOUBLE PRECISION , INTENT(INOUT) :: LONGBUS(NBUSE)
+      DOUBLE PRECISION , INTENT(INOUT) :: DELBUS(NBUSE,2)
+      INTEGER          , INTENT(INOUT) :: AABUS(NBUSE)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER N,NUMBUSE
 !
       DOUBLE PRECISION XSOR,YSOR,XENT,YENT
-!     DOUBLE PRECISION ANG1,ANG2
+      DOUBLE PRECISION ANG1,ANG2
       DOUBLE PRECISION DX,DY,ANG,CE1,CE2,CS1,CS2
       DOUBLE PRECISION HAU1,HAU2,ALT1,ALT2
+      DOUBLE PRECISION DELTA1,DELTA2
 !
       DOUBLE PRECISION PI
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      DOUBLE PRECISION, EXTERNAL :: P_DMAX,P_DMIN
-!##< JR @ RWTH
+      DOUBLE PRECISION, PARAMETER:: EPSL=1.D-12
+      INTRINSIC     SIGN
 !
 !-----------------------------------------------------------------------
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
       PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER(PI=3.14159265358979323846D0)
-!< SEB @ HRW
 !
 !-----------------------------------------------------------------------
 !
@@ -113,15 +119,9 @@
       READ(IFIC,*,END=900)
 !
       IF (NUMBUSE.NE.NBUSE) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'LECBUS : NOMBRE DE BUSES : ',NUMBUSE
-          WRITE(LU,*) '         DIFFERENT DE LA VALEUR DONNEE DANS LE'
-          WRITE(LU,*) '         FICHIER DES PARAMETRES :',NBUSE
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'LECBUS: NUMBER OF CULVERTS:',NUMBUSE
-          WRITE(LU,*) '        DIFFERENT FROM THE ONE GIVEN IN THE'
-          WRITE(LU,*) '        STEERING FILE: ',NBUSE
-        ENDIF
+        WRITE(LU,*) 'LECBUS: NUMBER OF CULVERTS:',NUMBUSE
+        WRITE(LU,*) '        DIFFERENT FROM THE ONE GIVEN IN THE'
+        WRITE(LU,*) '        STEERING FILE: ',NBUSE
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -134,7 +134,8 @@
      &                       ALT1,ALT2,
      &                       CV(N),C56(N),CV5(N),
      &                       C5(N),CTRASH(N),HAU2,
-     &                       FRICBUS(N),LONGBUS(N),CIRC(N)
+     &                       FRICBUS(N),LONGBUS(N),CIRC(N),
+     &                       DELTA1,DELTA2,ANG1,ANG2,AABUS(N)
         CEBUS(N,1)=CE1
         CEBUS(N,2)=CE2
         CSBUS(N,1)=CS1
@@ -143,14 +144,14 @@
         HAUBUS(N,2)=HAU2
         ALTBUS(N,1)=ALT1
         ALTBUS(N,2)=ALT2
-! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW FROM THE DATA FILE
-!     &                      ,ANG1,ANG2,
+        DELBUS(N,1) = DELTA1*PI/180.D0
+        DELBUS(N,2) = DELTA2*PI/180.D0
 !
 !       IN // GLOBAL VALUES REPLACED BY THE LOCAL VALUES FOR FURTHER USE
-!
         ENTBUS(N)=GLOBAL_TO_LOCAL_POINT(ENTBUS(N),MESH)
         SORBUS(N)=GLOBAL_TO_LOCAL_POINT(SORBUS(N),MESH)
 !
+!       DIRECTION OF FLOW SET BASED ON THE MESH
         IF(ENTBUS(N).GT.0) THEN
           XENT=MESH%X%R(ENTBUS(N))
           YENT=MESH%Y%R(ENTBUS(N))
@@ -166,20 +167,22 @@
           YSOR=0.D0
         ENDIF
         IF(NCSIZE.GT.1) THEN
-          XENT=P_DMAX(XENT)+P_DMIN(XENT)
-          YENT=P_DMAX(YENT)+P_DMIN(YENT)
-          XSOR=P_DMAX(XSOR)+P_DMIN(XSOR)
-          YSOR=P_DMAX(YSOR)+P_DMIN(YSOR)
+          XENT=P_MAX(XENT)+P_MIN(XENT)
+          YENT=P_MAX(YENT)+P_MIN(YENT)
+          XSOR=P_MAX(XSOR)+P_MIN(XSOR)
+          YSOR=P_MAX(YSOR)+P_MIN(YSOR)
         ENDIF
-        DX  = XSOR-XENT
-        DY  = YSOR-YENT
-        ANG = ATAN(DY/DX)
-        ANGBUS(N,1) = ANG
-        ANGBUS(N,2) = ANG
-! UNCOMMENT THE FOLLOWING LINES TO IMPOSE THE DIRECTION OF FLOW
-! FROM THE DATA FILE
-!        ANGBUS(N,1) = ANG1*PI/180.D0
-!        ANGBUS(N,2) = ANG2*PI/180.D0
+        IF (AABUS(N).EQ.1) THEN
+          DX  = XSOR-XENT
+          DY  = YSOR-YENT
+          ANG = ATAN(DY/SIGN(MAX(ABS(DX),EPSL),DX))
+          ANGBUS(N,1) = ANG
+          ANGBUS(N,2) = ANG
+!       DIRECTION OF FLOW SET BASED ON THE DATA FILE
+        ELSE
+          ANGBUS(N,1) = ANG1*PI/180.D0
+          ANGBUS(N,2) = ANG2*PI/180.D0
+        ENDIF
       ENDDO !  N
 !
       GO TO 1000
@@ -189,43 +192,24 @@
 !-----------------------------------------------------------------------
 !
 998   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         2EME LIGNE DU FICHIER NON CONFORME.'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        AT LINE 2'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        AT LINE 2'
       CALL PLANTE(1)
       STOP
 !
 997   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         POUR LA BUSE ',N
-        WRITE(LU,*) '         DONNEES ILLISIBLES'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        FOR CULVERT NUMBER ',N
-        WRITE(LU,*) '        THE DATA CANNOT BE READ'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        FOR CULVERT NUMBER ',N
+      WRITE(LU,*) '        THE DATA CANNOT BE READ'
       CALL PLANTE(1)
       STOP
 !
 900   CONTINUE
-      IF(LNG.EQ.1) THEN
-        WRITE(LU,*) 'LECBUS : ERREUR DE LECTURE SUR LE'
-        WRITE(LU,*) '         FICHIER DE DONNEES DES BUSES'
-        WRITE(LU,*) '         FIN DE FICHIER PREMATUREE'
-      ELSEIF(LNG.EQ.2) THEN
-        WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
-        WRITE(LU,*) '        CULVERTS DATA FILE'
-        WRITE(LU,*) '        UNEXPECTED END OF FILE'
-      ENDIF
+      WRITE(LU,*) 'LECBUS: READ ERROR ON THE'
+      WRITE(LU,*) '        CULVERTS DATA FILE'
+      WRITE(LU,*) '        UNEXPECTED END OF FILE'
       CALL PLANTE(1)
       STOP
 !

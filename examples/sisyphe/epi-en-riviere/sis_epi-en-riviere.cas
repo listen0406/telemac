@@ -23,14 +23,14 @@ RESULTS FILE = sis_epi-en-riviere.slf
 / DUREE DU CALCUL
 / --------------
 / le pas de temps sisyphe = pas de temps telemac * periode de couplage
-/ la durée du calcul et le pas de temps des sorties graphiques sont
-/ gouvernés par le fichier cas de télémac
+/ la duree du calcul et le pas de temps des sorties graphiques sont
+/ gouvernes par le fichier cas de telemac
 TIME STEP = 2.5
 /
 / ENTREE-SORTIE
 / --------------
 TITLE = 'COUPLAGE SISYPHE - TELEMAC 2D'
-VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,E,H,B,N,P,I,J,TOB,MU
+VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,E,H,B,N,P,I,J,TOB
 /
 / PARAMETRES NUMERIQUES
 / ---------------------

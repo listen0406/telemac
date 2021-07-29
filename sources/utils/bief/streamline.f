@@ -1,10 +1,10 @@
-!                    *****************
-                     MODULE STREAMLINE
-!                    *****************
+!                   *****************
+                    MODULE STREAMLINE
+!                   *****************
 !
 !
 !***********************************************************************
-! BIEF 7.2
+! BIEF
 !***********************************************************************
 !
 !brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
@@ -109,11 +109,18 @@
 !+        V7P3
 !+   Replacement of the DATA declarations by the PARAMETER associates
 !
+!history  J,RIEHME (ADJOINTWARE)
+!+        November 2016
+!+        V7P2
+!+   Replaced EXTERNAL statements to parallel functions / subroutines
+!+   by the INTERFACE_PARALLEL
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_PARALLEL
-      USE INTERFACE_PARALLEL, ONLY : P_IMAX,P_ISUM
+      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM,
+     &  P_MPI_TYPE_FREE,P_MPI_ALLTOALL,P_MPI_ALLTOALLV
       IMPLICIT NONE
       PRIVATE
 !
@@ -263,10 +270,6 @@
       TYPE (OIL_TYPE),ALLOCATABLE,DIMENSION(:)::SENDOIL
       TYPE (OIL_TYPE),ALLOCATABLE,DIMENSION(:)::RECVOIL
 !
-!     IF SET TO TRUE, EVERY DETAILED DEBUGGING IS SWITCHED ON
-!
-      LOGICAL :: TRACE=.FALSE.
-!
 !     TO OPTIMISE PERIODICITY
 !
       INTEGER :: I
@@ -305,6 +308,7 @@
         IF(ALLOCATED(HEAPOIL)) DEALLOCATE(HEAPOIL)
         IF(ALLOCATED(SENDOIL)) DEALLOCATE(SENDOIL)
         IF(ALLOCATED(RECVOIL)) DEALLOCATE(RECVOIL)
+        INIT=.TRUE.
         RETURN
       END SUBROUTINE DEALLOC_STREAMLINE
 !
@@ -362,7 +366,7 @@
         ELSE
 !         NEW CALL BUT DIMENSIONS OK, NOTHING TO DO
         ENDIF
-        CALL ORG_CHARAC_TYPE1(NOMB,TRACE,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
+        CALL ORG_CHARAC_TYPE1(NOMB,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
         RETURN
       END SUBROUTINE ORGANISE_CHARS
 !
@@ -419,7 +423,7 @@
 !       TO ALLOW VARIABLES TO BE ALLOCATED IN SCALAR SIMULATIONS,
 !       BUT WITHOUT USE OF MPI
         IF(NCSIZE.GT.1) THEN
-          CALL ORG_CHARAC_TYPE1(NOMB,TRACE,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
+          CALL ORG_CHARAC_TYPE1(NOMB,CHARACTERISTIC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
           ENDIF
         RETURN
       END SUBROUTINE ORGANISE_CHARS_FOR_A
@@ -447,7 +451,7 @@
           ALLOCATE(SENDOIL(NPARAM))
           ALLOCATE(RECVOIL(NPARAM))
           ALLOCATE(HEAPOIL(NPARAM))
-          CALL OIL_ORG_CHARAC_TYPE(OIL_CHARAC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
+          CALL ORG_CHARAC_TYPE_OIL(OIL_CHARAC) ! COMMIT THE CHARACTERISTICS TYPE FOR COMM
           RETURN
         END SUBROUTINE OIL_ORGANISE_CHARS
 
@@ -513,7 +517,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'COLLECT_CHAR::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'MYPID=',MYPID
             CALL PLANTE(1)
             STOP
@@ -561,7 +565,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'COLLECT_ALG::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'MYPID=',MYPID
             CALL PLANTE(1)
             STOP
@@ -647,8 +651,11 @@
           INTEGER, INTENT(OUT)   :: NLOSTCHAR
           INTEGER, INTENT(INOUT) :: NCHARA
           INTEGER I,N
-!         JMH: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
-          IF(NCHARA.EQ.0) RETURN
+!         TODO: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
+          IF(NCHARA.EQ.0) THEN
+            NLOSTCHAR = 0
+            RETURN
+          ENDIF
           SENDCOUNTS=HEAPCOUNTS
           SDISPLS(1) = 0 ! CONTIGUOUS DATA
           DO I=2,NCSIZE
@@ -681,7 +688,7 @@
           INTEGER, INTENT(OUT)   :: NLOSTCHAR
           INTEGER, INTENT(INOUT) :: NCHARA
           INTEGER I,N
-!         JMH: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
+!         TODO: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
           IF(NCHARA.EQ.0) RETURN
           SENDCOUNTS=HEAPCOUNTS
           SDISPLS(1) = 0 ! CONTIGUOUS DATA
@@ -714,7 +721,7 @@
           INTEGER, INTENT(OUT)   :: NLOSTCHAR
           INTEGER, INTENT(INOUT) :: NCHARA
           INTEGER I,N
-!         JMH: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
+!         TODO: THIS LINE IS PERHAPS A BUG, SEE PREP_SENDBACK...
           IF(NCHARA.EQ.0) RETURN
           SENDCOUNTS=HEAPCOUNTS
           SDISPLS(1) = 0 ! CONTIGUOUS DATA
@@ -765,7 +772,7 @@
                 WRITE (LU,*) ' '
                 WRITE(LU,*) 'MODULE STREAMLINE:'
                 WRITE(LU,*) 'NOT ENOUGH MEMORY ALLOCATION, INCREASE'
-                WRITE(LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+                WRITE(LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -913,7 +920,7 @@
           DO I=2,NCSIZE
             RDISPLS(I) = RDISPLS(I-1)+RECVCOUNTS(I-1)
           ENDDO
-          CALL P_MPI_ALLTOALLV_ALG
+          CALL P_MPI_ALLTOALLV
      &      (SENDALG,SENDCOUNTS,SDISPLS,ALG_CHAR,
      &       RECVALG,RECVCOUNTS,RDISPLS,ALG_CHAR,
      &       IER)
@@ -950,7 +957,7 @@
           DO I=2,NCSIZE
             RDISPLS(I) = RDISPLS(I-1)+RECVCOUNTS(I-1)
           ENDDO
-          CALL P_MPI_ALLTOALLV_OIL
+          CALL P_MPI_ALLTOALLV
      &      (SENDOIL,SENDCOUNTS,SDISPLS,OIL_CHARAC,
      &       RECVOIL,RECVCOUNTS,RDISPLS,OIL_CHARAC,
      &       IER)
@@ -985,7 +992,7 @@
           INTEGER, INTENT(IN) :: ELT(NRANGE),ETA(NRANGE)
           INTEGER, INTENT(IN) :: FRE(NRANGE)
           DOUBLE PRECISION, INTENT(IN) :: SHP(3,NRANGE),SHZ(NRANGE)
-          DOUBLE PRECISION, INTENT(IN) :: SHF(NRANGE)
+          DOUBLE PRECISION, INTENT(IN) :: SHF(*)
           DOUBLE PRECISION, INTENT(IN) :: VAL(NPOIN2,NPLAN,*)
           LOGICAL, INTENT(IN) :: POST,PERIO,YA4D
           INTEGER I,ETAP1,I1,I2,I3,IFR
@@ -1384,12 +1391,11 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 ,NELMAX2, NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA)
 !
 !***********************************************************************
-! BIEF VERSION 6.2           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF
 !
 ! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
 ! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
@@ -1466,9 +1472,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -1479,7 +1485,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD,SIGMA
@@ -1494,14 +1500,9 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -2113,7 +2114,6 @@
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0)
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1)
 !
-!               ADDED BY JMH 08/07/2014
                 IF(ADD) THEN
                   RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
                   RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
@@ -2158,7 +2158,7 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA,VISCVI,STOCHA)
 !
 !***********************************************************************
@@ -2217,8 +2217,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,STOCHA
-      INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK,NELMAX2
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -2229,7 +2229,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD,SIGMA
@@ -2248,14 +2248,9 @@
 !     FOR STOCHASTIC DIFFUSION
       DOUBLE PRECISION RAND1,RAND2,A,B,C,D,E,DIFF_X,DIFF_Y,DEUXPI
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ  = 1.D-4
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -2785,13 +2780,8 @@
                 YP = YP - A1*DY(IPLOT)
                 ZP = ZSTAR(IET+IFA)
               ELSE
-                IF(LNG.EQ.1)THEN
-                  WRITE(LU,*) 'SORTIE EN VERTICALE PAR FRONTIERE '
-                  WRITE(LU,*) 'LIQUIDE -  CAS NON PROGRAMME'
-                ELSEIF(LNG.EQ.2) THEN
-                  WRITE(LU,*) 'VERTICAL GETTING OUT FROM LIQUID '
-                  WRITE(LU,*) 'BOUNDARY - NON IMPLEMENTED CASE'
-                ENDIF
+                WRITE(LU,*) 'VERTICAL GETTING OUT FROM LIQUID '
+                WRITE(LU,*) 'BOUNDARY - NON IMPLEMENTED CASE'
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -2895,7 +2885,6 @@
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0)
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1)
 !
-!               ADDED BY JMH 08/07/2014
                 IF(ADD) THEN
                   RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
                   RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
@@ -2940,7 +2929,7 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , Z , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -3003,7 +2992,8 @@
 ! |    ETA         |<-->| NUMEROS DES ETAGES CHOISIS POUR CHAQUE NOEUD.|
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
 ! |    NPOIN2      | -->| NOMBRE DE POINTS DU MAILLAGE 2D.             |
-! |    NELEM2      | -->| NOMBRE D'ELEMENTS DU MAILLAGE 2D.            |
+! |    NELEM2      | -->| NUMBER OF ELEMENTS IN THE 2D MESH
+! |    NELMAX2     | -->| MAXIMUM NUMBER OF ELEMENTS IN THE 2D MESH
 ! |    NPLAN       | -->| NOMBRE DE PLANS.                             |
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
 ! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.   |
@@ -3022,9 +3012,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -3035,7 +3025,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -3050,14 +3040,9 @@
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -3570,7 +3555,6 @@
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0)
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1)
 !
-!               ADDED BY JMH 08/07/2014
                 IF(ADD) THEN
                   RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
                   RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
@@ -3614,12 +3598,11 @@
 !
      &( U , V , W , DT , NRK , X , Y , ZSTAR , IKLE2 , IBOR ,
      &  XPLOT , YPLOT , ZPLOT , DX , DY , DZ , SHP , SHZ , ELT , ETA ,
-     &  NPLOT , NPOIN2 , NELEM2 , NPLAN , SURDET ,
+     &  NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , SURDET ,
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.0           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -3662,7 +3645,7 @@
 ! |                |    | BUT W IS W* x DELTAZ (STEMS FROM TRIDW2)
 ! |    DT          | -->| PAS DE TEMPS.                                |
 ! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.           |
-! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.          |                   |
+! |    X,Y,ZSTAR   | -->| COORDONNEES DES POINTS DU MAILLAGE.
 ! |    IKLE2       | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE    |
 ! |                |    | ET GLOBALE DU MAILLAGE 2D.                   |
 ! |    IBOR        | -->| NUMEROS 2D DES ELEMENTS AYANT UNE FACE COMMUNE
@@ -3698,9 +3681,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN),V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN)    :: W(NPOIN2,NPLAN),SURDET(NELEM2)
@@ -3712,35 +3695,23 @@
       DOUBLE PRECISION, INTENT(IN)    :: ZSTAR(NPLAN+1)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
-      LOGICAL, INTENT(IN)             :: ADD
+      LOGICAL         , INTENT(IN)    :: ADD
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IELE,ISO,ISPDONE,NSP,NSPMAX
-      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
-      INTEGER IETP1
+      INTEGER IELE,ISO,ISPDONE,NSP,NSPMAX,IETP1
+      INTEGER IPLOT,ISP,I1,I2,I3,IEL,IET,IET2,ISOH,ISOV,IFA,ISUI(3)
 !
-      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM
-      DOUBLE PRECISION PAS2
-!
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,DENOM,PAS2
 !
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
-!      DATA EPSDZ  /1.D-4/
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
       DOUBLE PRECISION, PARAMETER :: EPSDZ = 1.D-4
-!##< JR @ RWTH
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -4303,7 +4274,6 @@
                 IF(SHZ(IPLOT).LT.     EPSILO) ISO=IBSET(ISO,0)
                 IF(SHZ(IPLOT).GT.1.D0-EPSILO) ISO=IBSET(ISO,1)
 !
-!               ADDED BY JMH 08/07/2014
                 IF(ADD) THEN
                   RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
                   RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
@@ -4338,12 +4308,8 @@
       ENDDO
 !
       IF(.NOT.ADD) THEN
-        IF(NCSIZE.GT.1) NSPMAX=P_IMAX(NSPMAX)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMBRE MAX DE SOUS PAS :',NSPMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
-        ENDIF
+        IF(NCSIZE.GT.1) NSPMAX=P_MAX(NSPMAX)
+        WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
       ENDIF
 !
 !     RESTORING ORIGINAL ETA1
@@ -4361,12 +4327,11 @@
      &( U , V , W , F , DT , NRK , X , Y , ZSTAR , FREQ ,IKLE2 ,IBOR ,
      &  XPLOT , YPLOT , ZPLOT  , FPLOT,DX , DY , DZ , DF,
      &  SHP   , SHZ   , SHF    , ELT    , ETA ,
-     &  FRE   , NPLOT , NPOIN2 , NELEM2 , NPLAN , NF,SURDET ,
+     &  FRE   , NPLOT , NPOIN2 , NELEM2 , NELMAX2,NPLAN , NF,SURDET ,
      &  SENS  , IFAPAR, NCHDIM ,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 6.3           28/04/93     J-M JANIN (LNH) 30 87 72 84
-!                        12/10/05     J-M HERVOUET (LNHE) 01 30 87 80 18
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -4445,9 +4410,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NF
+      INTEGER         , INTENT(IN)    :: SENS,NPLAN,NCHDIM,NF,NELMAX2
       INTEGER         , INTENT(IN)    :: NPOIN2,NELEM2,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE2(NELEM2,3)
+      INTEGER         , INTENT(IN)    :: IKLE2(NELMAX2,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN,NF)
       DOUBLE PRECISION, INTENT(IN)    :: V(NPOIN2,NPLAN,NF)
@@ -4464,7 +4429,7 @@
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT),DF(NPLOT)
-      INTEGER         , INTENT(IN)    :: IBOR(NELEM2,5,NPLAN-1)
+      INTEGER         , INTENT(IN)    :: IBOR(NELMAX2,5,NPLAN-1)
       INTEGER         , INTENT(INOUT) :: ETA(NPLOT),FRE(NPLOT)
       INTEGER         , INTENT(IN)    :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -4478,20 +4443,10 @@
       DOUBLE PRECISION PAS,A1,A2,DX1,DY1,DXP,DYP,DZP,XP,YP,ZP,FP
       DOUBLE PRECISION PAS2,DFP,DENOM
 !
-
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_IMAX
-!      EXTERNAL P_IMAX
-!##< JR @ RWTH
-!
       INTRINSIC ABS , INT , MAX , SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
 !
       NSPMAX=1
       ETA1(NPLAN)=1
@@ -4644,8 +4599,6 @@
 !-----------------------------------------------------------------------
 !       LOCALISING THE ARRIVAL POINT
 !-----------------------------------------------------------------------
-!
-        PAS2 = PAS
 !
 !       IN MODE "ADD" ITERATIONS ALREADY DONE ARE SKIPPED AND
 !                     CHARACTERISTICS GONE IN ANOTHER SUB-DOMAIN SKIPPED
@@ -5017,11 +4970,7 @@
               GO TO 50
 !
             ELSE
-              IF(LNG.EQ.1) THEN
-                WRITE(LU,*) 'PROBLEME DANS SCHAR41_PER_4D',IEL,IPLOT
-              ELSE
-                WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_4D',IEL,IPLOT
-              ENDIF
+              WRITE(LU,*) 'PROBLEM IN SCHAR41_PER_4D',IEL,IPLOT
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -5083,12 +5032,8 @@
       ENDDO
 !
       IF(.NOT.ADD) THEN
-        IF(NCSIZE.GT.1) NSPMAX=P_IMAX(NSPMAX)
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'NOMBRE MAX DE SOUS PAS :',NSPMAX
-        ELSEIF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
-        ENDIF
+        IF(NCSIZE.GT.1) NSPMAX=P_MAX(NSPMAX)
+        WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',NSPMAX
       ENDIF
 !
 !     RESTORING ORIGINAL ETA1
@@ -5113,7 +5058,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -5164,7 +5109,6 @@
 ! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
 ! |                |    | CARACTERISTIQUES.
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.
 ! |    NELEM       | -->| NOMBRE D'ELEMENTS.
 ! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
@@ -5184,15 +5128,15 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,3),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN),SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),SURDET(NELEM)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -5204,14 +5148,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -5594,13 +5533,13 @@
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM,IELM,STOCHA
       INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,*),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN),V(NPOIN),SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN),VISC(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -5618,14 +5557,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT,ACOS
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6044,7 +5978,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -6081,7 +6015,6 @@
 ! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES  |
 ! |                |    | CARACTERISTIQUES.                            |
 ! |    NPLOT       | -->| NOMBRE DE DERIVANTS.                         |
-! |    NPOIN       | -->| NOMBRE DE POINTS DU MAILLAGE.                |
 ! |    NELEM       | -->| NOMBRE D'ELEMENTS.                           |
 ! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D|
 ! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
@@ -6100,16 +6033,16 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
-      INTEGER         , INTENT(IN)    :: IKLE(NELMAX,6),IFABOR(NELMAX,3)
-      INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
-      DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN+NELEM),V(NPOIN+NELEM)
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: IKLE(NELMAX,4),IFABOR(NELMAX,3)
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*)
       DOUBLE PRECISION, INTENT(IN)    :: SURDET(NELEM)
-      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
 !
@@ -6124,14 +6057,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6515,7 +6443,7 @@
 !                       ******************
 !
      &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
-     & NPLOT,NPOIN,NELEM,NELMAX,SURDET,SENS,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
      & IFAPAR,NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
@@ -6572,7 +6500,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)    :: SENS,NCHDIM
-      INTEGER         , INTENT(IN)    :: NPOIN,NELEM,NELMAX,NPLOT,NRK
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK
       INTEGER         , INTENT(IN)    :: IKLE(NELMAX,6),IFABOR(NELMAX,3)
       INTEGER         , INTENT(INOUT) :: ELT(NPLOT),NCHARA
 !                                        QUADRATIC VELOCITIES
@@ -6580,7 +6508,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(NPLOT),YPLOT(NPLOT)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,NPLOT)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
       INTEGER, INTENT(IN)             :: IFAPAR(6,*)
       LOGICAL, INTENT(IN)             :: ADD
@@ -6594,14 +6522,9 @@
 !
       INTRINSIC INT,MAX,MIN,SQRT
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISUI   / 2 , 3 , 1 /
-!      DATA ISUI2  / 3 , 1 , 2 /
-!      DATA EPSILO / -1.D-6 /
       PARAMETER ( ISUI =  (/ 2 , 3 , 1 /) )
       PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
       DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !     FOR EVERY POINT
@@ -6917,12 +6840,12 @@
      &(U,UTILD,UCONV,VCONV,WCONV,FRCONV,X,Y,ZSTAR,FREQ,
      & XCONV,YCONV,ZCONV,FCONV,DX,DY,DZ,DF,Z,SHP,SHZ,SHF,SURDET,
      & DT   , IKLE,IFABOR, ELT, ETA , FRE, ELTBUF, ISUB, IELM ,
-     & IELMU,NELEM,NELMAX,NOMB,NPOIN,NPOIN2,NDP,NRK,NPLAN,NF,
+     & IELMU,NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,NPLAN,NF,
      & MESH ,NPLOT,DIM1U, SENS,SHPBUF,SHZBUF,SHFBUF,FREBUF,SIZEBUF,
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
 !
 !***********************************************************************
-! BIEF VERSION 7.1
+! BIEF
 !***********************************************************************
 !
 !brief    Computes characteristic pathlines and interpolates functions
@@ -6949,6 +6872,11 @@
 !+        V7P1
 !+   Argument NRK added, it was hardcoded to 3. It is the
 !+   number of sub-steps to do the characteristic pathline.
+!
+!history  J-M HERVOUET (EDF LAB, LNHE)
+!+        10/09/2017
+!+        V7P3
+!+   Argument NELMAX added to SCHAR41_SIGMA
 !
 !-----------------------------------------------------------------------
 !                             ARGUMENTS
@@ -6996,7 +6924,6 @@
 ! |   NELMAX       | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
 ! |   NF           | -->| NUMBER OF FREQUENCIES (4D CASE)
 ! |   NOMB         | -->| NOMBRE DE VARIABLES A CONVECTER.
-! |   NPOIN        | -->| NOMBRE TOTAL DE POINTS DU MAILLAGE.
 ! |   NPOIN2       | -->| NOMBRE DE POINTS DU MAILLAGE 2D (POUR TEL3D).
 ! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
 ! |   NRK          | -->| NUMBER OF SUB-STEPS FOR COMPUTING THE PATHLINES.
@@ -7023,39 +6950,40 @@
 !
       USE BIEF
       USE INTERFACE_PARALLEL
+      USE DECLARATIONS_TELEMAC, ONLY : SECU_DROGUES
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN,NPOIN2,NPLOT
+      INTEGER, INTENT(IN)             :: NELEM,NELMAX,NPOIN2,NPLOT
       INTEGER, INTENT(IN)             :: NOMB,NDP,NPLAN,IELM,IELMU,NF
       INTEGER, INTENT(IN)             :: DIM1U,SENS,SIZEBUF,NRK
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: U
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: UTILD
       DOUBLE PRECISION, INTENT(INOUT) :: XCONV(*),YCONV(*),FCONV(*)
-      DOUBLE PRECISION, INTENT(IN)    :: UCONV(NPOIN),VCONV(NPOIN)
-      DOUBLE PRECISION, INTENT(IN)    :: WCONV(NPOIN),FRCONV(NPOIN)
+      DOUBLE PRECISION, INTENT(IN)    :: UCONV(*),VCONV(*)
+      DOUBLE PRECISION, INTENT(IN)    :: WCONV(*),FRCONV(*)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN2)
       DOUBLE PRECISION, INTENT(IN)    :: Y(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,NPLAN),ZSTAR(NPLAN)
+      DOUBLE PRECISION, INTENT(IN)    :: Z(NPOIN2,*),ZSTAR(*)
       DOUBLE PRECISION, INTENT(IN)    :: FREQ(NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: ZCONV(NPOIN2,NPLAN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DX(NPLOT),DY(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: DZ(NPLOT),DF(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHF(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHPBUF(NDP,SIZEBUF)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZBUF(SIZEBUF)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHFBUF(SIZEBUF)
+      DOUBLE PRECISION, INTENT(INOUT) :: ZCONV(NPOIN2,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DZ(*),DF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHPBUF(NDP,*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHZBUF(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHFBUF(*)
       DOUBLE PRECISION, INTENT(IN)    :: SURDET(NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      INTEGER, INTENT(IN)             :: IKLE(NELMAX,NDP)
-      INTEGER, INTENT(IN)             :: IFABOR(NELMAX,*)
-      INTEGER, INTENT(INOUT)          :: ELT(NPLOT),ETA(NPLOT)
-      INTEGER, INTENT(INOUT)          :: FRE(NPLOT)
-      INTEGER, INTENT(INOUT)          :: ELTBUF(NPLOT),FREBUF(NPLOT)
-      INTEGER, TARGET,  INTENT(INOUT) :: ISUB(NPLOT)
+      INTEGER, INTENT(IN)             :: IKLE(*)
+      INTEGER, INTENT(IN)             :: IFABOR(*)
+      INTEGER, INTENT(INOUT)          :: ELT(*),ETA(*)
+      INTEGER, INTENT(INOUT)          :: FRE(*)
+      INTEGER, INTENT(INOUT)          :: ELTBUF(*),FREBUF(*)
+      INTEGER, TARGET,  INTENT(INOUT) :: ISUB(*)
       TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH
       LOGICAL, INTENT(IN), OPTIONAL   :: APOST,APERIO,AYA4D,ASIGMA,AALG
       INTEGER, INTENT(IN), OPTIONAL   :: ASTOCHA
@@ -7066,24 +6994,20 @@
       INTEGER I,ISTOP,ISTOP2,STOCHA
       INTEGER, POINTER, DIMENSION(:)  :: ETABUF
 !
-      LOGICAL POST,PERIO,YA4D,SIGMA,ALG
-! DAJ
-! A NEW VARIABLE HAS BEEN ADDED TO ALLOW ALGAE PARTICLES TO BE FOLLOWED
-! AFTER ITS TRANSPORT
+      LOGICAL POST,PERIO,YA4D,SIGMA
+!     A NEW VARIABLE HAS BEEN ADDED TO ALLOW ALGAE PARTICLES TO BE FOLLOWED
+!     AFTER ITS TRANSPORT
       LOGICAL :: ADD=.FALSE.
-! FAJ
 !
       TYPE(BIEF_OBJ), POINTER :: VISC
 !
 !     SECURITY COEFFICIENT FOR MEMORY ALLOCATION
-!
-      REAL, PARAMETER :: SECU=1.
+!     SECU_DROGUES IS INITIALISED IN DECLARATIONS_TELEMAC
 !
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,IGEN,NSEND,NLOSTAGAIN,MAXNPLOT
 !
-      ETABUF => ISUB
 !
 !-----------------------------------------------------------------------
 !  OPTIONAL OPTIONS
@@ -7143,10 +7067,10 @@
 !     PARTICLES, BECAUSE IT HAD SEEN NO PARTICLE BEFORE.
 !
 !     MOREOVER WE HAVE A SECURITY COEFFICIENT FOR CASES WHERE A SUB-DOMAIN
-!     WILL RECEIVE MORE CHARACTERISTICS THAN P_IMAX(NPLOT)
+!     WILL RECEIVE MORE CHARACTERISTICS THAN P_MAX(NPLOT)
 !
       IF(NCSIZE.GT.1) THEN
-        MAXNPLOT=P_IMAX(NPLOT)*SECU
+        MAXNPLOT=INT(P_MAX(NPLOT)*SECU_DROGUES)
       ELSE
         MAXNPLOT=NPLOT
       ENDIF
@@ -7169,7 +7093,8 @@
           STOP
         ENDIF
 !
-        WRITE(LU,*) 'USING STREAMLINE VERSION 7.2 FOR CHARACTERISTICS'
+        WRITE(LU,*) 'USING STREAMLINE VERSION '//VERSION//
+     &              ' FOR CHARACTERISTICS'
 !
 !       NOW THE VERY NECESSARY INITIALISATION PROCEDURES
 !
@@ -7182,7 +7107,6 @@
 !     CASE OF A CALL FROM DIFFERENT PROGRAMMES WITH DIFFERENT NOMB
 !     A REALLOCATION IS DONE UNTIL THE MAXIMUM OF NOMB AND NPLOT
 !     IS REACHED
-!     JAJ + JMH 26/08/2008 + BUG CORRECTED 16/04/2013
 !
       IF(NCSIZE.GT.1) THEN
         IF(NOMB.GT.LAST_NOMB.OR.MAXNPLOT.GT.LAST_NPLOT) THEN
@@ -7205,7 +7129,6 @@
 !       IF AALG IS TRUE THEN COLLECT THE POSITION OF THE ALGAE
 !       IN HEAPCHAR (OR RECVCHAR IN SCALAR) SO THAT THE FINAL POSITION
 !       IS FOUND. POST IS MANDATORY TO GET BACK THE OUTPUT PROCESSOR
-        ALG=.TRUE.
 !       IF CHAR NOT ALLOCATED (IN SCALAR MODE)
         IF(NCHDIM.EQ.0) THEN
           IF(MAXNPLOT.GT.LAST_NPLOT) THEN
@@ -7223,7 +7146,6 @@
         NCHARA=NPLOT
         ADD=.TRUE.
       ELSE
-        ALG=.FALSE.
         ADD=.FALSE.
       ENDIF
 !
@@ -7249,20 +7171,20 @@
 !
             CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSEIF(IELMU.EQ.12) THEN
             CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSEIF(IELMU.EQ.13) THEN
 !
             CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
-     &                   NPLOT,DIM1U,NELEM,NELMAX,SURDET,SENS,
+     &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
 !
           ELSE
@@ -7285,7 +7207,7 @@
           CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,NPOIN2,
-     &                    NELEM,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
+     &                    NELEM,NELMAX,NPLAN,SURDET,SENS,MESH%IFAPAR%I,
      &                    NCHDIM,NCHARA,ADD,SIGMA,VISC,STOCHA)
         ELSE
           IF(PERIO.AND..NOT.SIGMA) THEN
@@ -7294,13 +7216,13 @@
      &                           Y,ZSTAR,FREQ,IKLE,IFABOR,
      &                           XCONV,YCONV,ZCONV,FCONV,DX,DY,
      &                           DZ,DF,SHP,SHZ,SHF,ELT,ETA,FRE,NPLOT,
-     &                           NPOIN2,NELEM,NPLAN,NF,SURDET,SENS,
-     &                           MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
+     &                           NPOIN2,NELEM,NELMAX,NPLAN,NF,SURDET,
+     &                           SENS,MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ELSE
               CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                        IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                        DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                        NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                        NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                        MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ENDIF
           ELSEIF(.NOT.PERIO) THEN
@@ -7309,13 +7231,13 @@
               CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
             ELSE
               CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                    Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                    DY,DZ,SHP,SHZ,ELT,ETA,NPLOT,
-     &                    NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                    NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                    MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,SIGMA)
             ENDIF
           ELSE
@@ -7330,8 +7252,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,11) IELM
-        IF(LNG.EQ.2) WRITE(LU,12) IELM
+        WRITE(LU,12) IELM
         CALL PLANTE(1)
         STOP
 !
@@ -7374,8 +7295,7 @@
 !     U ET UTILD BLOCS DE VECTEURS
 !
           IF(U%N.LT.NOMB.OR.UTILD%N.LT.NOMB) THEN
-            IF(LNG.EQ.1) WRITE(LU,15) U%N,UTILD%N
-            IF(LNG.EQ.2) WRITE(LU,16) U%N,UTILD%N
+            WRITE(LU,16) U%N,UTILD%N
             CALL PLANTE(1)
             STOP
           ENDIF
@@ -7401,8 +7321,7 @@
 !
         ELSE
 !
-          IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-          IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+          WRITE(LU,18) U%TYPE,UTILD%TYPE
           CALL PLANTE(1)
           STOP
 !
@@ -7429,7 +7348,7 @@
         NSEND=NCHARA
         NLOSTCHAR=NSEND
 !
-        IF(P_ISUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
+        IF(P_SUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
 !         PREPARE INITIAL SENDING OF COLLECTED LOST TRACEBACKS
           CALL PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
@@ -7457,7 +7376,7 @@
               WRITE(LU,*) 'NARRV=',NARRV
               WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' IS TOO SMALL'
             ENDIF
-            ISTOP=P_ISUM(ISTOP)
+            ISTOP=P_SUM(ISTOP)
             IF(ISTOP.GT.0) THEN
               WRITE (LU,*) ' '
               WRITE(LU,*) 'MODULE STREAMLINE, SUBROUTINE SCARACT'
@@ -7467,7 +7386,7 @@
               STOP
             ENDIF
             CALL P_SYNC()
-            ISTOP2=P_ISUM(ISTOP2)
+            ISTOP2=P_SUM(ISTOP2)
             IF(ISTOP2.GT.0) THEN
               WRITE (LU,*) ' '
               WRITE(LU,*) 'MODULE STREAMLINE, SUBROUTINE SCARACT'
@@ -7486,6 +7405,7 @@
 !           CALL TRACKING WITH ARRIVED TRACEBACKS ...
 !           WE RE-USE THE PREVIOUSLY USED FIELDS FOR ADDITIONAL TRACEBACKS
 !           COMPUTING SHAPE FUNCTIONS BY THE WAY / 2D OR 3D
+            ETABUF => ISUB(1:NARRV)
 !
             IF(IELM.EQ.11) THEN
               IF(STOCHA.EQ.1)THEN
@@ -7498,28 +7418,28 @@
 !
                 IF(IELMU.EQ.11) THEN
 !
-                CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
                 ELSEIF(IELMU.EQ.12) THEN
 !
-                CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
 !
                 ELSEIF(IELMU.EQ.13) THEN
 !
-                CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
-     &                       XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
-     &                       NARRV,DIM1U,NELEM,NELMAX,SURDET,SENS,
-     &                       MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                       .TRUE.)
+                  CALL SCHAR13(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                         NARRV,NELEM,NELMAX,SURDET,SENS,
+     &                         MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                         .TRUE.)
 !
                 ELSE
                   WRITE(LU,*) 'WRONG DISCRETISATION OF VELOCITY:',IELMU
@@ -7534,7 +7454,7 @@
                 CALL SCHAR41_STO(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA,
      &                          VISC,STOCHA)
               ELSE
@@ -7545,31 +7465,34 @@
      &                                 XCONV,YCONV,ZCONV,FCONV,
      &                                 DX,DY,DZ,DF,SHPBUF,SHZBUF,SHFBUF,
      &                                 ELTBUF,ETABUF,FREBUF,NARRV,
-     &                                 NPOIN2,NELEM,NPLAN,NF,SURDET,
-     &                                 SENS,MESH%IFAPAR%I,
+     &                                 NPOIN2,NELEM,NELMAX,NPLAN,NF,
+     &                                 SURDET,SENS,MESH%IFAPAR%I,
      &                                 NCHDIM,NARRV,.TRUE.)
                   ELSE
                     CALL SCHAR41_PER(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                              IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                              DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,
-     &                              NARRV,NPOIN2,NELEM,NPLAN,SURDET,
-     &                              SENS,MESH%IFAPAR%I,NCHDIM,NARRV,
-     &                              .TRUE.)
+     &                              NARRV,NPOIN2,NELEM,NELMAX,NPLAN,
+     &                              SURDET,SENS,MESH%IFAPAR%I,NCHDIM,
+     &                              NARRV,.TRUE.)
                   ENDIF
                 ELSEIF(.NOT.PERIO) THEN
                   IF(SIGMA) THEN
 !                 OPTIMISED FOR SIGMA=.TRUE, OTHERWISE = SCHAR41
-                    CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
-     &                                ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
-     &                                ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
-     &                                ELTBUF,ETABUF,NARRV,
-     &                                NPOIN2,NELEM,NPLAN,SURDET,SENS,
-     &                                MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.)
+                    IF (NARRV.NE.0) THEN
+                      CALL SCHAR41_SIGMA(UCONV,VCONV,WCONV,DT,NRK,X,Y,
+     &                                  ZSTAR,Z,IKLE,IFABOR,XCONV,YCONV,
+     &                                  ZCONV,DX,DY,DZ,SHPBUF,SHZBUF,
+     &                                  ELTBUF,ETABUF,NARRV,NPOIN2,
+     &                                  NELEM,NELMAX,NPLAN,SURDET,SENS,
+     &                                  MESH%IFAPAR%I,NCHDIM,NARRV,
+     &                                  .TRUE.)
+                    ENDIF
                   ELSE
                     CALL SCHAR41(UCONV,VCONV,WCONV,DT,NRK,X,Y,ZSTAR,
      &                          Z,IKLE,IFABOR,XCONV,YCONV,ZCONV,DX,
      &                          DY,DZ,SHPBUF,SHZBUF,ELTBUF,ETABUF,NARRV,
-     &                          NPOIN2,NELEM,NPLAN,SURDET,SENS,
+     &                          NPOIN2,NELEM,NELMAX,NPLAN,SURDET,SENS,
      &                          MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,SIGMA)
                   ENDIF
                 ELSE
@@ -7630,8 +7553,7 @@
                 STOP
               ENDIF
             ELSE
-              IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-              IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+              WRITE(LU,18) U%TYPE,UTILD%TYPE
               CALL PLANTE(1)
               STOP
             ENDIF
@@ -7639,7 +7561,7 @@
 !
           CALL HEAP_FOUND(NLOSTAGAIN,NARRV,NCHARA)
 !
-          IF(P_ISUM(NLOSTAGAIN).GT.0) THEN ! THERE ARE LOST-AGAINS SOMEWHERE
+          IF(P_SUM(NLOSTAGAIN).GT.0) THEN ! THERE ARE LOST-AGAINS SOMEWHERE
             CALL PREP_LOST_AGAIN(NSEND,NARRV) ! PREPARE SENDING LOST-AGAINS
           ELSE
             EXIT ! NO LOST-AGAIN TRACEBACKS ANYWHERE, LEAVE THESE ITERATIONS
@@ -7698,36 +7620,27 @@
           DO I=1,NPLOT
             ISUB(I)=IPID
           ENDDO
-        ENDIF ! P_ISUM(NSEND).GT.0
+        ENDIF ! P_SUM(NSEND).GT.0
         CALL RE_INITIALISE_CHARS(NSEND,NLOSTCHAR,NLOSTAGAIN,NARRV) ! DEALLOCATING
 !
       ENDIF ! NCSIZE.GT.1
 !
 !-----------------------------------------------------------------------
 !
-11    FORMAT(1X,'STREAMLINE::SCARACT:: TYPE D''ELEMENT INCONNU : ',I6)
 12    FORMAT(1X,'STREAMLINE::SCARACT:: UNKNOWN TYPE OF ELEMENT : ',I6)
 !
-!13    FORMAT(1X,'STREAMLINE::SCARACT::',
-!     &          ' (PARALLELE) REMONTEE INCOMPLETE POUR : ',I6)
-!14    FORMAT(1X,'STREAMLINE::SCARACT::',
-!     &          ' (PARALLEL) INCOMPLETE PATH LINE FOR : ',I6)
-!
-15    FORMAT(1X,'STREAMLINE::SCARACT::',
-     &          ' MAUVAIS BLOC DES VARIABLES : ',2I6)
 16    FORMAT(1X,'STREAMLINE::SCARACT::',
      &          ' WRONG BLOCK OF VARIABLES: ',2I6)
 !
-17    FORMAT(1X,'STREAMLINE::SCARACT:: TYPE D''OBJET INCONNU : ',2I6)
 18    FORMAT(1X,'STREAMLINE::SCARACT:: UNKNOWN TYPE OF OBJECT : ',2I6)
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END SUBROUTINE SCARACT
-!                    **********************
-                     SUBROUTINE BIEF_INTERP
-!                    **********************
+!                   **********************
+                    SUBROUTINE BIEF_INTERP
+!                   **********************
 !
      &( U , UTILD , SHP , NDP , SHZ , ETA , SHF , FRE , ELT , NP ,
      &  NPOIN2 , NPLAN , IELM , IKLE , NELMAX , PERIO , YA4D )
@@ -7797,10 +7710,10 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NP,NELMAX,NPLAN,NPOIN2,NDP,IELM
-      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),ELT(NP),ETA(NP),FRE(NP)
+      INTEGER, INTENT(IN) :: IKLE(NELMAX,*),ELT(NP),ETA(*),FRE(*)
 !
       DOUBLE PRECISION, INTENT(IN)    :: U(NPOIN2,NPLAN,*)
-      DOUBLE PRECISION, INTENT(IN)    :: SHP(NDP,NP),SHZ(NP),SHF(NP)
+      DOUBLE PRECISION, INTENT(IN)    :: SHP(NDP,NP),SHZ(*),SHF(*)
       DOUBLE PRECISION, INTENT(INOUT) :: UTILD(NP)
       LOGICAL, INTENT(IN)             :: PERIO,YA4D
 !
@@ -7812,14 +7725,10 @@
       DOUBLE PRECISION SHP33,SHP31,SHP34,UMSHZ,UMSHF
 !
 !     SHOULD BE SAME EPSILO THAN SCHAR11
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO / 1.D-6 /
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-6
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
-
       IF(IELM.EQ.11) THEN
 !
 !    P1 TRIANGLES
@@ -8003,9 +7912,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,11) IELM
-        IF(LNG.EQ.2) WRITE(LU,12) IELM
-11      FORMAT(1X,'BIEF_INTERP : TYPE D''ELEMENT INCONNU : ',I6)
+        WRITE(LU,12) IELM
 12      FORMAT(1X,'BIEF_INTERP : UNKNOWN TYPE OF ELEMENT : ',I6)
         CALL PLANTE(1)
         STOP
@@ -8022,7 +7929,7 @@
 !                       **********************
 !
      &(U,UTILD,SHP,SHZ,SHF,IKLE,NELMAX,NOMB,NPOIN2,
-     & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,IELMU,NPLOT,DIM1U,
+     & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,NPLOT,DIM1U,
      & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D)
 !
 !***********************************************************************
@@ -8060,7 +7967,6 @@
 ! |   IELM         | -->| TYPE D'ELEMENT : 11 : TRIANGLE P1
 ! |                |    |                  21 : QUADRANGLE P1
 ! |                |    |                  41 : PRISME DE TEL3D
-! |   IELMU        | -->| TYPE OF ELEMENT FOR U.
 ! |   IKLE         | -->| CONNECTIVITY TABLE IN 2D
 ! |                |    | IN PARALLEL MUST BE EXTENDED TO THE LARGER
 ! |                |    | NUMBER OF ELEMENTS OF ALL SUB-DOMAINS
@@ -8092,13 +7998,13 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NELMAX,NPLOT,NOMB,NDP,NPLAN
-      INTEGER, INTENT(IN)             :: IELM,IELMU,DIM1U,NPOIN2,SIZEBUF
+      INTEGER, INTENT(IN)             :: IELM,DIM1U,NPOIN2,SIZEBUF
       INTEGER, INTENT(IN)             :: IKLE(NELMAX,NDP)
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT),ETA(NPLOT)
-      INTEGER, INTENT(INOUT)          :: FRE(NPLOT)
-      INTEGER, INTENT(IN)             :: ISUB(NPLOT)
+      INTEGER, INTENT(INOUT)          :: FRE(*)
+      INTEGER, INTENT(IN)             :: ISUB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT),SHZ(NPLOT)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHF(NPLOT)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHF(*)
       TYPE(BIEF_OBJ)  , INTENT(IN)    :: U
       TYPE(BIEF_OBJ)  , INTENT(INOUT) :: UTILD
       DOUBLE PRECISION, INTENT(INOUT) :: WSHP(3,SIZEBUF),WSHZ(SIZEBUF)
@@ -8114,10 +8020,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -8192,8 +8094,7 @@
 !     U ET UTILD BLOCS DE VECTEURS
 !
         IF(U%N.LT.NOMB.OR.UTILD%N.LT.NOMB) THEN
-          IF(LNG.EQ.1) WRITE(LU,15) U%N,UTILD%N
-          IF(LNG.EQ.2) WRITE(LU,16) U%N,UTILD%N
+          WRITE(LU,16) U%N,UTILD%N
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -8216,8 +8117,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,17) U%TYPE,UTILD%TYPE
-        IF(LNG.EQ.2) WRITE(LU,18) U%TYPE,UTILD%TYPE
+        WRITE(LU,18) U%TYPE,UTILD%TYPE
         CALL PLANTE(1)
         STOP
 !
@@ -8240,7 +8140,7 @@
               WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
               WRITE (LU,*) 'SIZEBUF=',SIZEBUF
               WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-              WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+              WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
               WRITE (LU,*) 'IPID=',IPID
               CALL PLANTE(1)
               STOP
@@ -8273,7 +8173,7 @@
               WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
               WRITE (LU,*) 'SIZEBUF=',SIZEBUF
               WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-              WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+              WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
               WRITE (LU,*) 'IPID=',IPID
               CALL PLANTE(1)
               STOP
@@ -8301,7 +8201,7 @@
         NSEND=NCHARA
         NLOSTCHAR=NSEND
 !
-        IF(P_ISUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
+        IF(P_SUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
 !         PREPARE INITIAL SENDING OF COLLECTED LOST TRACEBACKS
 !         BASICALLY HEAPCHAR IS COPIED TO SENDCHAR...
@@ -8326,7 +8226,7 @@
             ISTOP2=1
             WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' NCHDIM=',NCHDIM
           ENDIF
-          ISTOP=P_ISUM(ISTOP)
+          ISTOP=P_SUM(ISTOP)
           IF(ISTOP.GT.0) THEN
             WRITE(LU,*) 'POST_INTERP'
             WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
@@ -8334,7 +8234,7 @@
             CALL PLANTE(1)
             STOP
           ENDIF
-          ISTOP2=P_ISUM(ISTOP2)
+          ISTOP2=P_SUM(ISTOP2)
           IF(ISTOP2.GT.0) THEN
             WRITE(LU,*) 'POST_INTERP'
             WRITE(LU,*) 'SIZE OF BUFFER SIZEBUF TOO SMALL IN ',
@@ -8467,13 +8367,9 @@
 !
 !-----------------------------------------------------------------------
 !
-15    FORMAT(1X,'STREAMLINE::POST_INTERP::',
-     &          ' MAUVAIS BLOC DES VARIABLES : ',2I6)
 16    FORMAT(1X,'STREAMLINE::POST_INTERP::',
      &          ' WRONG BLOCK OF VARIABLES : ',2I6)
 !
-17    FORMAT(1X,'STREAMLINE::POST_INTERP:: TYPE D''OBJET INCONNU : ',
-     &       2I6)
 18    FORMAT(1X,'STREAMLINE::POST_INTERP:: UNKNOWN TYPE OF OBJECT : ',
      &       2I6)
 !
@@ -8485,8 +8381,8 @@
                         SUBROUTINE SEND_PARTICLES
 !                       *************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
-     & DX,DY,DZ)
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
+     & MESH,NPLAN,DX,DY,DZ)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -8511,6 +8407,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -8539,7 +8436,8 @@
       INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
@@ -8557,10 +8455,6 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
       DOUBLE PRECISION XVOID,YVOID,ZVOID
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -8596,7 +8490,7 @@
             WRITE(LU,*) 'MODULE STREAMLINE:'
             WRITE(LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE(LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE(LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE(LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE(LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -8632,7 +8526,7 @@
       NSEND=NCHARA
       NLOSTCHAR=NSEND
 !
-      NSENDG=P_ISUM(NSEND)
+      NSENDG=P_SUM(NSEND)
 !
       IF(NSENDG.GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
@@ -8649,7 +8543,7 @@
 !       COMPUTE THE NUMBER OF SET OF DATA ARRIVED
 !
         NARRV = SUM(RECVCOUNTS)
-        NARRVG= P_ISUM(NARRV)
+        NARRVG= P_SUM(NARRV)
 !
         IF(NSENDG.NE.NARRVG) THEN
           WRITE(LU,*) 'TOTAL SENT = ',NSENDG,' TOTAL RECEIVED = ',NARRVG
@@ -8662,7 +8556,7 @@
           ISTOP=1
           WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
         ENDIF
-        ISTOP=P_ISUM(ISTOP)
+        ISTOP=P_SUM(ISTOP)
         IF(ISTOP.GT.0) THEN
           WRITE(LU,*) 'SEND_PARTICLES'
           WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
@@ -8693,8 +8587,8 @@
             ENDIF
 !           ADDING A PARTICLE WITH ALREADY KNOWN POSITION
             CALL ADD_PARTICLE(XVOID,YVOID,ZVOID,
-     &                        RECVCHAR(I)%IOR,NPLOT,NPLOT_MAX,
-     &                        X,Y,Z,TAG,SHP,SHZ,ELT,ETA,MESH,NPLAN,
+     &                        RECVCHAR(I)%IOR,1,NPLOT,NPLOT_MAX,
+     &                        X,Y,Z,TAG,CLS,SHP,SHZ,ELT,ETA,MESH,NPLAN,
      &                        RECVCHAR(I)%XP,RECVCHAR(I)%YP,
      &                        RECVCHAR(I)%ZP,RECVCHAR(I)%FP,
      &                        RECVCHAR(I)%INE,RECVCHAR(I)%KNE)
@@ -8724,12 +8618,12 @@
 !
       RETURN
       END SUBROUTINE SEND_PARTICLES
-!                    ***********************
-                     SUBROUTINE ADD_PARTICLE
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE ADD_PARTICLE
+!                   ***********************
 !
-     &(X,Y,Z,TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
-     & ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
+     &(X,Y,Z,TAG,CLS,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+     &SHPFLO,SHZFLO,ELTFLO,ETAFLO,MESH,NPLAN,SHP1,SHP2,SHP3,SHZ,ELT,ETA)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -8750,6 +8644,8 @@
 !+   Point then considered to be on the free surface.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLS            |-->| CLASS OF THE PARTICLE
+!| CLSFLO         |<->| CLASS OF FLOATS
 !| ELT            |-->| ELEMENT OF THE FLOAT (IF 0, THE POINT WILL BE
 !|                |   | LOCATED HERE).
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
@@ -8780,13 +8676,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         , INTENT(IN)    :: TAG,NFLOT_MAX,ELT,ETA,NPLAN
+      INTEGER         , INTENT(IN)    :: TAG,CLS
+      INTEGER         , INTENT(IN)    :: NFLOT_MAX,ELT,ETA,NPLAN
       DOUBLE PRECISION, INTENT(IN)    :: X,Y,Z,SHP1,SHP2,SHP3,SHZ
       DOUBLE PRECISION, INTENT(INOUT) :: XFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: YFLOT(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: NFLOT
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ETAFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
@@ -8800,15 +8698,7 @@
 !
       DOUBLE PRECISION DET1,DET2,DET3,ZF,ZS,X1,X2,X3,Y1,Y2,Y3,SURDET
 !
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
-!
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA EPSILO/1.D-10/
       DOUBLE PRECISION, PARAMETER :: EPSILO = 1.D-10
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -8830,8 +8720,7 @@
 !
         NFLOT=NFLOT+1
         IF(NFLOT.GT.NFLOT_MAX) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE PARTICULES SUPERIEUR A :'
-          IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
+          WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
           WRITE(LU,*) NFLOT_MAX
           CALL PLANTE(1)
           STOP
@@ -8891,7 +8780,7 @@
 !
         IF(NCSIZE.GT.1) THEN
           OLDTOT=NFLOT
-          OLDTOT=P_ISUM(OLDTOT)
+          OLDTOT=P_SUM(OLDTOT)
         ENDIF
 !
 !       POINT TO BE LOCATED HERE
@@ -8925,10 +8814,7 @@
         ENDIF
 !
         IF(NCSIZE.LE.1) THEN
-          IF(LNG.EQ.1) WRITE(LU,33) TAG,X,Y
-          IF(LNG.EQ.2) WRITE(LU,34) TAG,X,Y
-33        FORMAT(1X,'LARGAGE DU FLOTTEUR',I6,/,G16.7,1X,G16.7,/,
-     &           1X,'EN DEHORS DU DOMAINE DE CALCUL')
+          WRITE(LU,34) TAG,X,Y
 34        FORMAT(1X,'DROP POINT OF FLOAT',I6,/,G16.7,1X,G16.7,/,
      &           1X,'OUT OF THE DOMAIN')
           CALL PLANTE(1)
@@ -8943,8 +8829,7 @@
 !
         NFLOT=NFLOT+1
         IF(NFLOT.GT.NFLOT_MAX) THEN
-          IF(LNG.EQ.1) WRITE(LU,*) 'NOMBRE DE PARTICULES SUPERIEUR A :'
-          IF(LNG.EQ.2) WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
+          WRITE(LU,*) 'NUMBER OF PARTICLES GREATER THAN:'
           WRITE(LU,*) NFLOT_MAX
           CALL PLANTE(1)
           STOP
@@ -8952,6 +8837,7 @@
         XFLOT(NFLOT)=X
         YFLOT(NFLOT)=Y
         TAGFLO(NFLOT)=TAG
+        CLSFLO(NFLOT)=CLS
         SURDET=1.D0/((X2-X1)*(Y3-Y1)-(X3-X1)*(Y2-Y1))
         SHPFLO(1,NFLOT) = DET1*SURDET
         SHPFLO(2,NFLOT) = DET2*SURDET
@@ -8965,10 +8851,7 @@
      &      +MESH%Z%R(N2)*SHPFLO(2,NFLOT)
      &      +MESH%Z%R(N3)*SHPFLO(3,NFLOT)
           IF(Z.LT.ZF) THEN
-            IF(LNG.EQ.1) WRITE(LU,35) TAG,Z,ZF
-            IF(LNG.EQ.2) WRITE(LU,36) TAG,Z,ZF
-35          FORMAT('LARGAGE DU FLOTTEUR',I6,' A Z=',G16.7,/,1X,
-     &             'EN DESSOUS DU FOND ZF=',G16.7)
+            WRITE(LU,36) TAG,Z,ZF
 36          FORMAT('DROP POINT OF FLOAT',I6,' AT Z=',G16.7,/,1X,
      &             'BELOW THE BOTTOM ZF=',G16.7)
             CALL PLANTE(1)
@@ -8989,11 +8872,7 @@
             ENDIF
           ENDDO
           IF(ETAFLO(NFLOT).EQ.0) THEN
-            IF(LNG.EQ.1) WRITE(LU,37) TAG
-            IF(LNG.EQ.2) WRITE(LU,38) TAG
-37          FORMAT('LARGAGE DU FLOTTEUR',I6,
-     &      ' AU DESSUS DE LA SURFACE',/,
-     &      'IL EST REMIS A LA SURFACE.')
+            WRITE(LU,38) TAG
 38          FORMAT('DROP POINT OF FLOAT',I6,
      &      ' ABOVE FREE SURFACE',/,
      &      'IT IS PUT BACK ON THE FREE SURFACE.')
@@ -9006,12 +8885,12 @@
 40      CONTINUE
 !
 !       CHECKING THAT A PARTICLE IS NOT ADDED TO SEVERAL SUBDOMAINS
-!       BECAUSE OF P_ISUM, WILL WORK ONLY IF ADD_PARTICLE CALLED BY ALL
+!       BECAUSE OF P_SUM, WILL WORK ONLY IF ADD_PARTICLE CALLED BY ALL
 !       SUBDOMAINS... WHICH IS THE CASE SO FAR WITH
 !
         IF(NCSIZE.GT.1) THEN
           NEWTOT=NFLOT
-          NEWTOT=P_ISUM(NEWTOT)
+          NEWTOT=P_SUM(NEWTOT)
           IF(NEWTOT.EQ.OLDTOT) THEN
             WRITE(LU,*) 'PARTICLE ',TAG,' IN NONE OF THE SUB-DOMAINS'
             CALL PLANTE(1)
@@ -9030,12 +8909,13 @@
 !
       RETURN
       END SUBROUTINE ADD_PARTICLE
-!                    ***********************
-                     SUBROUTINE DEL_PARTICLE
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE DEL_PARTICLE
+!                   ***********************
 !
-     &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,SHPFLO,SHZFLO,
-     & ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB)
+     &(TAG,NFLOT,NFLOT_MAX,XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,
+     & SHPFLO,SHZFLO,ELTFLO,ETAFLO,IELM,DX,DY,DZ,ISUB,
+     & TEFF,DISLODGE)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -9057,6 +8937,8 @@
 !+   Optional DX, DY and DZ added.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSFLO         |-->| CLASS OF FLOATS
+!| DISLODGE       |<->| DISLODGE PROPERTY OF FLOATS
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
 !| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
 !| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
@@ -9068,6 +8950,7 @@
 !| SHZFLO         |<->| BARYCENTRIC COORDINATES OF FLOATS ON THE VERTICAL
 !| TAG            |-->| TAG OF THE PARTICLE
 !| TAGFLO         |-->| TAGS OF FLOATS
+!| TEFF           |<->| EFFECTIVE TIME OF FLOATS
 !| XFLOT          |<->| ABSCISSAE OF FLOATS
 !| YFLOT          |<->| ORDINATES OF FLOATS
 !| ZFLOT          |<->| ELEVATIONS OF FLOATS
@@ -9085,14 +8968,17 @@
       DOUBLE PRECISION, INTENT(INOUT) :: ZFLOT(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: NFLOT
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ELTFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: ETAFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHPFLO(3,NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZFLO(NFLOT_MAX)
       INTEGER         ,OPTIONAL, INTENT(INOUT) :: ISUB(NFLOT_MAX)
+      INTEGER         ,OPTIONAL, INTENT(INOUT) :: DISLODGE(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DX(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DY(NFLOT_MAX)
       DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: DZ(NFLOT_MAX)
+      DOUBLE PRECISION,OPTIONAL, INTENT(INOUT) :: TEFF(NFLOT_MAX)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -9116,6 +9002,7 @@
                   XFLOT(I)=XFLOT(I+1)
                   YFLOT(I)=YFLOT(I+1)
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   ELTFLO(I)=ELTFLO(I+1)
                   SHPFLO(1,I)=SHPFLO(1,I+1)
                   SHPFLO(2,I)=SHPFLO(2,I+1)
@@ -9127,6 +9014,7 @@
                   YFLOT(I)=YFLOT(I+1)
                   ZFLOT(I)=ZFLOT(I+1)
                   TAGFLO(I)=TAGFLO(I+1)
+                  CLSFLO(I)=CLSFLO(I+1)
                   ELTFLO(I)=ELTFLO(I+1)
                   ETAFLO(I)=ETAFLO(I+1)
                   SHPFLO(1,I)=SHPFLO(1,I+1)
@@ -9136,8 +9024,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_PARTICLE'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -9164,6 +9051,16 @@
                   DZ(I)=DZ(I+1)
                 ENDDO
               ENDIF
+              IF(PRESENT(TEFF)) THEN
+                DO I=IFLOT,NFLOT
+                  TEFF(I)=TEFF(I+1)
+                ENDDO
+              ENDIF
+              IF(PRESENT(DISLODGE)) THEN
+                DO I=IFLOT,NFLOT
+                  DISLODGE(I)=DISLODGE(I+1)
+                ENDDO
+              ENDIF
             ENDIF
             EXIT
           ENDIF
@@ -9179,8 +9076,8 @@
                         SUBROUTINE SEND_INFO_ALG
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,FLAG,NDP,NPLOT,NPLOT_MAX,MESH,
-     & NPLAN,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
+     &(ISUB,TAG,CLS,TEFF,DISLODGE,FLAG,NPLOT,NPLOT_MAX,
+     & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,U_X,U_Y,U_Z,V_X,
      & V_Y,V_Z,NWIN,NDIR,PSI)
 !
 !***********************************************************************
@@ -9201,6 +9098,8 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
+! |   DISLODGE     |<-->| DISLODGE PROPERTY OF FLOATS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9208,7 +9107,7 @@
 ! |   ISUB         | -->| IN SCALAR MODE: NOT USED
 ! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
 ! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
+! |   TEFF         |<-->| EFFECTIVE TIME OF FLOATS
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -9227,16 +9126,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     INFORMATION USED IN PARTICLE TRANSPORT
-      INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
+      INTEGER, INTENT(IN)             :: NPLOT_MAX
       INTEGER, INTENT(INOUT)          :: NPLOT
-      INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       INTEGER, INTENT(INOUT)          :: FLAG(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z(NPLOT_MAX)
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
+      INTEGER, INTENT(INOUT)          :: DISLODGE(NPLOT_MAX)
 !     INFOS USED IN ALGAE TRANSPORT
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NPLOT_MAX)
@@ -9250,6 +9145,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: V_X(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: V_Y(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: V_Z(NPLOT_MAX)
+      DOUBLE PRECISION, INTENT(INOUT) :: TEFF(NPLOT_MAX)
       INTEGER, INTENT(IN)             :: NWIN,NDIR
       DOUBLE PRECISION, INTENT(INOUT) :: PSI(NPLOT_MAX,NDIR,NWIN+1)
 !
@@ -9260,10 +9156,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -9303,7 +9195,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -9316,6 +9208,9 @@
           HEAPALG(NCHARA)%VX=V_X(IPLOT)
           HEAPALG(NCHARA)%VY=V_Y(IPLOT)
           HEAPALG(NCHARA)%VZ=0.D0
+          HEAPALG(NCHARA)%ICLASS=CLS(IPLOT)
+          HEAPALG(NCHARA)%TEFF=TEFF(IPLOT)
+          HEAPALG(NCHARA)%DISLODGE=DISLODGE(IPLOT)
           HEAPALG(NCHARA)%UX=U_X(IPLOT)
           HEAPALG(NCHARA)%UY=U_Y(IPLOT)
           HEAPALG(NCHARA)%UZ=0.D0
@@ -9325,6 +9220,9 @@
           HEAPALG(NCHARA)%K_AV=K_AV(IPLOT)
           HEAPALG(NCHARA)%EPS_AV=EPS_AV(IPLOT)
           HEAPALG(NCHARA)%H_FLU=H_FLU(IPLOT)
+          HEAPALG(NCHARA)%ICLASS=CLS(IPLOT)
+          HEAPALG(NCHARA)%TEFF=TEFF(IPLOT)
+          HEAPALG(NCHARA)%DISLODGE=DISLODGE(IPLOT)
           DO IDIR=1,NDIR
             DO IWIN=1,NWIN+1
               HEAPALG(NCHARA)%PSI((IDIR-1)*(NWIN+1)+IWIN)=
@@ -9339,7 +9237,7 @@
       NSEND=NCHARA
       NLOSTCHAR=NSEND
 !
-      NSENDG=P_ISUM(NSEND)
+      NSENDG=P_SUM(NSEND)
 !
       IF(NSENDG.GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
@@ -9356,7 +9254,7 @@
 !       COMPUTE THE NUMBER OF SET OF DATA ARRIVED
 !
         NARRV = SUM(RECVCOUNTS)
-        NARRVG= P_ISUM(NARRV)
+        NARRVG= P_SUM(NARRV)
 !
         IF(NSENDG.NE.NARRVG) THEN
           WRITE(LU,*) 'TOTAL SENT = ',NSENDG,' TOTAL RECEIVED = ',NARRVG
@@ -9369,7 +9267,7 @@
           ISTOP=1
           WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
         ENDIF
-        ISTOP=P_ISUM(ISTOP)
+        ISTOP=P_SUM(ISTOP)
         IF(ISTOP.GT.0) THEN
           WRITE(LU,*) 'SEND_INFO_ALG'
           WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
@@ -9404,6 +9302,9 @@
             K_AV(NPLOT+I)=RECVALG(I)%K_AV
             EPS_AV(NPLOT+I)=RECVALG(I)%EPS_AV
             H_FLU(NPLOT+I)=RECVALG(I)%H_FLU
+            CLS(NPLOT+I)=RECVALG(I)%ICLASS
+            TEFF(NPLOT+I)=RECVALG(I)%TEFF
+            DISLODGE(NPLOT+I)=RECVALG(I)%DISLODGE
             DO IDIR=1,NDIR
               DO IWIN=1,NWIN+1
                 PSI(NPLOT+I,IDIR,IWIN)=
@@ -9431,12 +9332,12 @@
 !
       RETURN
       END SUBROUTINE SEND_INFO_ALG
-!                    ***********************
-                     SUBROUTINE DEL_INFO_ALG
-!                    ***********************
+!                   ***********************
+                    SUBROUTINE DEL_INFO_ALG
+!                   ***********************
 !
-     &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,FLAGFLO,V_X,V_Y,V_Z,U_X,U_Y,U_Z,
-     & U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
+     &(TAG,NFLOT,NFLOT_MAX,IELM,TAGFLO,CLSFLO,FLAGFLO,V_X,V_Y,V_Z,
+     & U_X,U_Y,U_Z,U_X_AV,U_Y_AV,U_Z_AV,K_AV,EPS_AV,H_FLU,NWIN,NDIR,PSI)
 !
 !***********************************************************************
 ! BIEF   V6P3                                              14/02/2013
@@ -9453,6 +9354,7 @@
 !+   Valentine day!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CLSFLO         |<->| CLASS OF FLOATS
 !| ELTFLO         |<->| NUMBERS OF ELEMENTS WHERE ARE THE FLOATS
 !| ETAFLO         |<->| LEVELS OF ELEMENTS WHERE ARE THE FLOATS
 !| IELM           |-->| TYPE OF ELEMENT : 10 = TRIANGLES
@@ -9477,6 +9379,7 @@
 !
       INTEGER         , INTENT(IN)    :: TAG,NFLOT,NFLOT_MAX,IELM
       INTEGER         , INTENT(INOUT) :: TAGFLO(NFLOT_MAX)
+      INTEGER         , INTENT(INOUT) :: CLSFLO(NFLOT_MAX)
       INTEGER         , INTENT(INOUT) :: FLAGFLO(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_X_AV(NFLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: U_Y_AV(NFLOT_MAX)
@@ -9553,8 +9456,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_INFO_ALG'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -9573,8 +9475,8 @@
                         SUBROUTINE OIL_SEND_PARTICLES
 !                       *****************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
-     &     PARTICULES)
+     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,CLS,NDP,NPLOT,NPLOT_MAX,
+     &     MESH,NPLAN,PARTICULES)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -9594,6 +9496,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9622,7 +9525,8 @@
       INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
       DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
@@ -9638,10 +9542,6 @@
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN,NFLOT_OIL
       DOUBLE PRECISION XVOID,YVOID,ZVOID
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -9677,7 +9577,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -9707,7 +9607,7 @@
       NSEND=NCHARA
       NLOSTCHAR=NSEND
 !
-      NSENDG=P_ISUM(NSEND)
+      NSENDG=P_SUM(NSEND)
 !
       IF(NSENDG.GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
@@ -9724,7 +9624,7 @@
 !       COMPUTE THE NUMBER OF SET OF DATA ARRIVED
 !
         NARRV = SUM(RECVCOUNTS)
-        NARRVG= P_ISUM(NARRV)
+        NARRVG= P_SUM(NARRV)
 !
         IF(NSENDG.NE.NARRVG) THEN
           WRITE(LU,*) 'TOTAL SENT = ',NSENDG,' TOTAL RECEIVED = ',NARRVG
@@ -9737,7 +9637,7 @@
           ISTOP=1
           WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
         ENDIF
-        ISTOP=P_ISUM(ISTOP)
+        ISTOP=P_SUM(ISTOP)
         IF(ISTOP.GT.0) THEN
           WRITE(LU,*) 'SEND_PARTICLES'
           WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
@@ -9763,8 +9663,8 @@
 !
             NFLOT_OIL = 0
             CALL ADD_PARTICLE(XVOID,YVOID,ZVOID,
-     &                        RECVCHAR(I)%IOR,NFLOT_OIL,1,
-     &                        X,Y,Z,TAG,SHP,SHZ,ELT,ETA,MESH,NPLAN,
+     &                        RECVCHAR(I)%IOR,1,NFLOT_OIL,1,
+     &                        X,Y,Z,TAG,CLS,SHP,SHZ,ELT,ETA,MESH,NPLAN,
      &                        RECVCHAR(I)%XP,RECVCHAR(I)%YP,
      &                        RECVCHAR(I)%ZP,RECVCHAR(I)%DX,
      &                        RECVCHAR(I)%INE,RECVCHAR(I)%KNE)
@@ -9775,6 +9675,7 @@
               PARTICULES(NPLOT)%YOIL = Y(1)
               PARTICULES(NPLOT)%ZOIL = Z(1)
               PARTICULES(NPLOT)%ID = TAG(1)
+              PARTICULES(NPLOT)%CLS = CLS(1)
               PARTICULES(NPLOT)%SHPOIL(1) = SHP(1,1)
               PARTICULES(NPLOT)%SHPOIL(2) = SHP(2,1)
               PARTICULES(NPLOT)%SHPOIL(3) = SHP(3,1)
@@ -9815,7 +9716,7 @@
                         SUBROUTINE OIL_SEND_INFO
 !                       ************************
 !
-     &(X,Y,Z,SHP,SHZ,ELT,ETA,ISUB,TAG,NDP,NPLOT,NPLOT_MAX,MESH,NPLAN,
+     &(ELT,ETA,ISUB,TAG,CLS,NPLOT,NPLOT_MAX,
      & PARTICULES,NB_COMPO,NB_HAP)
 !
 !***********************************************************************
@@ -9836,6 +9737,7 @@
 ! .________________.____.______________________________________________.
 ! |      NOM       |MODE|                   ROLE                       |
 ! |________________|____|______________________________________________|
+! |   CLS          |<-->| PARTICLE CLASS
 ! |   SHP          |<-- | COORDONNEES BARYCENTRIQUES 2D AU PIED DES
 ! |                |    | COURBES CARACTERISTIQUES.
 ! |   ELT          | -->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
@@ -9843,7 +9745,6 @@
 ! |   ISUB         | -->| IN SCALAR MODE: NOT USED
 ! |                |    | IN PARALLEL: RETURNS THE SUB-DOMAIN WHERE IS
 ! |                |    | THE FOOT OF THE CHARACTERISTIC
-! |   NDP          | -->| NOMBRE DE POINTS PAR ELEMENT 2D.
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -9861,16 +9762,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: NPLOT_MAX,NDP,NPLAN
+      INTEGER, INTENT(IN)             :: NPLOT_MAX
       INTEGER, INTENT(IN)             :: NB_COMPO,NB_HAP
       INTEGER, INTENT(INOUT)          :: NPLOT
       INTEGER, INTENT(INOUT)          :: ELT(NPLOT_MAX),ETA(NPLOT_MAX)
-      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX),TAG(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHP(NDP,NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: SHZ(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: X(NPLOT_MAX),Y(NPLOT_MAX)
-      DOUBLE PRECISION, INTENT(INOUT) :: Z(NPLOT_MAX)
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
+      INTEGER, INTENT(INOUT)          :: ISUB(NPLOT_MAX)
+      INTEGER, INTENT(INOUT)          :: TAG(NPLOT_MAX),CLS(NPLOT_MAX)
       TYPE(OIL_PART), DIMENSION(NPLOT_MAX)::PARTICULES
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -9880,10 +9777,6 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND
-!##> JR @ RWTH: INTERFACE CHECKED SO NO NEED FOR EXTERNALS
-!      INTEGER  P_ISUM
-!      EXTERNAL P_ISUM
-!##< JR @ RWTH
 !
 !-----------------------------------------------------------------------
 !
@@ -9905,7 +9798,7 @@
             WRITE (LU,*) 'MODULE STREAMLINE:'
             WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
             WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-            WRITE (LU,*) 'PARAMETER SECU IN SUBROUTINE SCARACT'
+            WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
             WRITE (LU,*) 'IPID=',IPID
             CALL PLANTE(1)
             STOP
@@ -9952,7 +9845,7 @@
       NSEND=NCHARA
       NLOSTCHAR=NSEND
 !
-      NSENDG=P_ISUM(NSEND)
+      NSENDG=P_SUM(NSEND)
 !
       IF(NSENDG.GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
@@ -9969,7 +9862,7 @@
 !       COMPUTE THE NUMBER OF SET OF DATA ARRIVED
 !
         NARRV = SUM(RECVCOUNTS)
-        NARRVG= P_ISUM(NARRV)
+        NARRVG= P_SUM(NARRV)
 !
         IF(NSENDG.NE.NARRVG) THEN
           WRITE(LU,*) 'TOTAL SENT = ',NSENDG,' TOTAL RECEIVED = ',NARRVG
@@ -9982,7 +9875,7 @@
           ISTOP=1
           WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
         ENDIF
-        ISTOP=P_ISUM(ISTOP)
+        ISTOP=P_SUM(ISTOP)
         IF(ISTOP.GT.0) THEN
           WRITE(LU,*) 'SEND_PARTICLES'
           WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
@@ -10035,23 +9928,11 @@
 !
 !-----------------------------------------------------------------------
 !
-!15    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X,
-!     &          'MAUVAIS BLOC DES VARIABLES : ',2I6)
-!16    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO::',/,1X,
-!     &          'WRONG BLOCK OF VARIABLES : ',2I6)
-!
-!17    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-!     &          'TYPE D''OBJET INCONNU : ',2I6)
-!18    FORMAT(1X,'STREAMLINE::OIL_SEND_INFO',/,1X,
-!     &          'UNKNOWN TYPE OF OBJECT : ',2I6)
-!
-!-----------------------------------------------------------------------
-!
       RETURN
       END SUBROUTINE OIL_SEND_INFO
-!                    ***************************
-                     SUBROUTINE OIL_DEL_PARTICLE
-!                    ***************************
+!                   ***************************
+                    SUBROUTINE OIL_DEL_PARTICLE
+!                   ***************************
 !
      &(TAG,NFLOT,NFLOT_MAX,IELM,ISUB,PARTICULES,NB_COMPO,NB_HAP)
 !
@@ -10118,6 +9999,7 @@
                   PARTICULES(I)%XOIL=PARTICULES(I+1)%XOIL
                   PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
                   PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%CLS=PARTICULES(I+1)%CLS
                   PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
                   PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
                   PARTICULES(I)%SHPOIL(2)=PARTICULES(I+1)%SHPOIL(2)
@@ -10158,6 +10040,7 @@
                   PARTICULES(I)%YOIL=PARTICULES(I+1)%YOIL
                   PARTICULES(I)%ZOIL=PARTICULES(I+1)%ZOIL
                   PARTICULES(I)%ID=PARTICULES(I+1)%ID
+                  PARTICULES(I)%CLS=PARTICULES(I+1)%CLS
                   PARTICULES(I)%ELTOIL=PARTICULES(I+1)%ELTOIL
                   PARTICULES(I)%ETAOIL=PARTICULES(I+1)%ETAOIL
                   PARTICULES(I)%SHPOIL(1)=PARTICULES(I+1)%SHPOIL(1)
@@ -10193,8 +10076,7 @@
                 ENDDO
               ELSE
                 WRITE(LU,*) 'DEL_PARTICLE'
-                IF(LNG.EQ.1) WRITE(LU,*) 'ELEMENT INCONNU :',IELM
-                IF(LNG.EQ.2) WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
+                WRITE(LU,*) 'UNKNOWN ELEMENT:',IELM
                 CALL PLANTE(1)
                 STOP
               ENDIF

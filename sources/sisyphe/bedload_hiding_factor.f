@@ -1,6 +1,6 @@
-!                    ********************************
-                     SUBROUTINE BEDLOAD_HIDING_FACTOR
-!                    ********************************
+!                 ********************************
+                  SUBROUTINE BEDLOAD_HIDING_FACTOR
+!                 ********************************
 !
      &(ACLADM, HIDFAC, NPOIN, HIDI, DM, KARIM_HOLLY_YANG, HIDING)
 !
@@ -131,12 +131,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'FORMULE DE MASQUAGE INCONNUE : ',HIDFAC
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'UNKNOWN HIDING FACTOR FORMULA: ',HIDFAC
-        ENDIF
+        WRITE(LU,*) 'UNKNOWN HIDING FACTOR FORMULA: ',HIDFAC
         CALL PLANTE(1)
         STOP
 !

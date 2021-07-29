@@ -1,8 +1,8 @@
-!                    *****************
-                     SUBROUTINE VELRES
-!                    *****************
+!                   *****************
+                    SUBROUTINE VELRES
+!                   *****************
 !
-     &(U,V,W,DP,PX,PY,PZ,MSK,MASKEL,MESH3D,S,IELM3,NPLAN,OPTBAN,
+     &(U,V,W,DP,PX,PY,PZ,MSK,MASKEL,MESH3D,S,IELM3,OPTBAN,
      & UNSVOL,DO_UNSVOL,NPOIN3,NPOIN2,SIGMAG,IPBOT,AGGLOH,KSORT,NPTFR3,
      & LIUBOL,CONCOR)
 !
@@ -68,7 +68,6 @@
 !| MESH3D         |<->| 3D MESH
 !| MSK            |-->| MASKING LOGICAL FLAG
 !|                |   | IF YES, THERE IS MASKED ELEMENTS
-!| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF 2D POINTS
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
 !| NPTFR3         |-->| NUMBER OF 3D BOUNDARY POINTS
@@ -92,7 +91,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)            :: IELM3,NPLAN,OPTBAN,NPOIN3,NPOIN2
+      INTEGER, INTENT(IN)            :: IELM3,OPTBAN,NPOIN3,NPOIN2
       INTEGER, INTENT(IN)            :: KSORT,NPTFR3
       DOUBLE PRECISION, INTENT(IN)   :: AGGLOH
       TYPE(BIEF_OBJ),  INTENT(IN)    :: S,DP,LIUBOL
@@ -191,7 +190,7 @@
         CALL VECTOR(PX,'+',FORMUL//'Y', IELM3,1.D0,
      &              V,V,V,V,V,V,MESH3D,MSK,MASKEL)
         CALL VECTOR(PX,'+',FORMUL//'Z', IELM3,1.D0,
-     &              W,W,W,W,W,W,MESH3D,MSK,MASKEL)  
+     &              W,W,W,W,W,W,MESH3D,MSK,MASKEL)
         CALL VECTOR(PY,'=','FLUBOR          ',IELBOR(IELM3,2),
 !                              U,V : THESE 2 ARE USED ONLY
      &              1.D0,U,U,U,U,V,V,MESH3D,.FALSE.,MASKEL)

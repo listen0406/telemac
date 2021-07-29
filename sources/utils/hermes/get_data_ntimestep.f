@@ -1,6 +1,6 @@
-!                    *****************************
-                     SUBROUTINE GET_DATA_NTIMESTEP
-!                    *****************************
+!                   *****************************
+                    SUBROUTINE GET_DATA_NTIMESTEP
+!                   *****************************
 !
      &(FFORMAT,FID,NTIMESTEP,IERR)
 !
@@ -24,6 +24,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -44,15 +45,13 @@
           CALL GET_DATA_NTIMESTEP_SRF(FID, NTIMESTEP, IERR)
         CASE ('MED    ')
           CALL GET_DATA_NTIMESTEP_MED(FID, NTIMESTEP, IERR)
+        CASE ('CGNS   ')
+          CALL GET_DATA_NTIMESTEP_CGNS(FID, NTIMESTEP, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_DATA_NTIMESTEP : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_DATA_NTIMESTEP: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &      'GET_DATA_NTIMESTEP: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

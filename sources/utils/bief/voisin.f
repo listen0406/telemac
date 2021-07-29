@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VOISIN
-!                    *****************
+!                   *****************
+                    SUBROUTINE VOISIN
+!                   *****************
 !
      &(IFABOR,NELEM,NELMAX,IELM,IKLE,SIZIKL,
      & NPOIN,NACHB,NBOR,NPTFR,IADR,NVOIS)
@@ -10,9 +10,9 @@
 !***********************************************************************
 !
 !brief    BUILDS THE ARRAY IFABOR, WHERE IFABOR(IELEM, IFACE) IS
-!+                THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
-!+                ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
-!+                SIDE IS ON THE DOMAIN BOUNDARY.
+!+        THE GLOBAL NUMBER OF THE NEIGHBOUR OF SIDE IFACE OF
+!+        ELEMENT IELEM (IF THIS NEIGHBOUR EXISTS) AND 0 IF THE
+!+        SIDE IS ON THE DOMAIN BOUNDARY.
 !
 !history  OLIVIER BOITEAU (SINETICS)
 !+        19/02/08
@@ -103,9 +103,7 @@
 !       ADDRESS IN SOMFAC
         KEL = 1
       ELSE
-        IF(LNG.EQ.1) WRITE(LU,98) IELM
-        IF(LNG.EQ.2) WRITE(LU,99) IELM
-98      FORMAT(1X,'VOISIN: IELM=',1I6,' TYPE D''ELEMENT NON PREVU')
+        WRITE(LU,99) IELM
 99      FORMAT(1X,'VOISIN: IELM=',1I6,' TYPE OF ELEMENT NOT AVAILABLE')
         CALL PLANTE(1)
         STOP
@@ -121,10 +119,7 @@
       ALLOCATE(MAT3(IDIMAT),STAT=ERR)
 !
       IF(ERR.NE.0) THEN
-        IF(LNG.EQ.1) WRITE(LU,1000) ERR
-        IF(LNG.EQ.2) WRITE(LU,2000) ERR
-1000    FORMAT(1X,'VOISIN : ERREUR A L''ALLOCATION DE MEMOIRE : ',/,1X,
-     &            'CODE D''ERREUR : ',1I6)
+        WRITE(LU,2000) ERR
 2000    FORMAT(1X,'VOISIN: ERROR DURING ALLOCATION OF MEMORY: ',/,1X,
      &            'ERROR CODE: ',1I6)
         CALL PLANTE(1)
@@ -162,10 +157,7 @@
 !
       IMAX = IADR(NPOIN) + NVOIS(NPOIN) - 1
       IF(IMAX.GT.IDIMAT) THEN
-        IF(LNG.EQ.1) WRITE(LU,51) IDIMAT,IMAX
-        IF(LNG.EQ.2) WRITE(LU,52) IDIMAT,IMAX
-51      FORMAT(1X,'VOISIN: TAILLE DE MAT1,2,3 (',1I9,') INSUFFISANTE',/,
-     &         1X,'IL FAUT AU MOINS : ',1I9)
+        WRITE(LU,52) IDIMAT,IMAX
 52      FORMAT(1X,'VOISIN: SIZE OF MAT1,2,3 (',1I9,') TOO SHORT',/,
      &         1X,'MINIMUM SIZE: ',1I9)
         CALL PLANTE(1)
@@ -216,10 +208,7 @@
 !
         ENDDO ! IV
 !
-        IF(LNG.EQ.1) WRITE(LU,82)
-        IF(LNG.EQ.2) WRITE(LU,83)
-82      FORMAT(1X,'VOISIN : ERREUR DANS LE MAILLAGE       ',/,1X,
-     &            '         PEUT-ETRE DES POINTS CONFONDUS')
+        WRITE(LU,83)
 83      FORMAT(1X,'VOISIN : ERROR IN THE MESH             ',/,1X,
      &            '         MAYBE SUPERIMPOSED POINTS     ')
         CALL PLANTE(1)

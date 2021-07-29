@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE GET_MESH_NELEM
-!                    *************************
+!                   *************************
+                    SUBROUTINE GET_MESH_NELEM
+!                   *************************
 !
      &(FFORMAT,FID,TYP_ELEM,NELEM,IERR)
 !
@@ -25,6 +25,7 @@
 !
       USE UTILS_SERAFIN
       USE UTILS_MED
+      USE UTILS_CGNS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -49,15 +50,13 @@
           CALL GET_MESH_NELEM_SRF(FID, TYP_ELEM, NELEM, IERR)
         CASE ('MED    ')
           CALL GET_MESH_NELEM_MED(FID, TYP_ELEM, NELEM, IERR)
+        CASE ('CGNS   ')
+          CALL GET_MESH_NELEM_CGNS(FID, TYP_ELEM, NELEM, IERR)
         CASE DEFAULT
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'GET_MESH_NELEM : MAUVAIS FORMAT : ',FFORMAT
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'GET_MESH_NELEM: BAD FILE FORMAT: ',FFORMAT
-          ENDIF
-          CALL PLANTE(1)
-          STOP
+          IERR = HERMES_UNKNOWN_FILE_FORMAT_ERR
+          WRITE(ERROR_MESSAGE,*)
+     &        'GET_MESH_NELEM: BAD FILE FORMAT: ',FFORMAT
+          RETURN
       END SELECT
 !
 !-----------------------------------------------------------------------

@@ -1,14 +1,14 @@
-!                    *****************
-                     SUBROUTINE KEPCL3
-!                    *****************
+!                   *****************
+                    SUBROUTINE KEPCL3
+!                   *****************
 !
-     &(KBORF,EBORF,LIKBOF,LIEBOF,LIUBOF,
-     & KBORL,EBORL,LIKBOL,LIEBOL,LIUBOL,RUGOL,
-     & KBORS,EBORS,LIKBOS,LIEBOS,LIUBOS,
-     & DISBOR,AK,U,V,H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
-     & DNUVIH,DNUVIV,KARMAN,CMU,LISRUF,LISRUL,
-     & VIRT,KMIN,KMAX,EMIN,EMAX,KENT,KENTU,KSORT,KADH,KLOG,
-     & UETCAR,UETCAL,FICTIF)
+     &(KBORF,EBORF,LIKBOF,LIEBOF,
+     & KBORL,EBORL,LIKBOL,LIEBOL,LIUBOL,
+     & KBORS,EBORS,LIKBOS,LIEBOS,
+     & DISBOR,AK,H,Z,NBOR,NPOIN2,NPLAN,NPTFR,
+     & KARMAN,CMU,
+     & KMIN,EMIN,KENT,KENTU,KSORT,KADH,KLOG,
+     & UETCAR,FICTIF)
 !
 !***********************************************************************
 ! TELEMAC3D   V7P1
@@ -48,12 +48,9 @@
 !| AK             |-->| TURBULENT ENERGY
 !| CMU            |-->| CONSTANT FOR MODELE K-EPSILON MODEL
 !| DISBOR         |-->| DISTANCE TO BOUNDARY OF POINTS CLOSE TO BOUNDARY
-!| DNUVIH         |-->| COEFFICIENT FOR HORIZONTAL DIFFUSION OF VELOCITIES
-!| DNUVIV         |-->| COEFFICIENT FOR VERTICAL DIFFUSION OF VELOCITIES
 !| EBORF          |<->| EPSILON ON BOTTOM
 !| EBORL          |<->| EPSILON ON LATERAL SOLID BOUNDARIES
 !| EBORS          |<->| EPSILON AT SURFACE
-!| EMAX           |-->| MAXIMUM VALUE FOR EPSILON WHEN CLIPPING
 !| EMIN           |-->| MINIMUM VALUE FOR EPSILON WHEN CLIPPING
 !| H              |-->| WATER DEPTH AT TIME N
 !| KADH           |-->| CONVENTION FOR NO SLIP BOUNDARY CONDITION
@@ -73,29 +70,20 @@
 !| LIKBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE BOTTOM
 !| LIKBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON K ON THE LATERAL WALLS
 !| LIKBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON K AT THE SURFACE
-!| LISRUF         |-->| TURBULENCE MODEL FOR BOTTOM
-!|                |   | 1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
-!| LISRUL         |-->| TURBULENCE MODEL FOR SOLID BOUNDARIES
 !|                |   | 1: SMOOTH  2: ROUGH  3: ROUGH (CHEZY)
 !| LIUBOF         |<->| TYPE OF BOUNDARY CONDITIONS ON U AT THE BOTTOM
 !| LIUBOL         |<->| TYPE OF BOUNDARY CONDITIONS ON U ON THE LATERAL WALLS
-!| LIUBOS         |<->| TYPE OF BOUNDARY CONDITIONS ON U AT THE SURFACE
 !| NBOR           |-->| GLOBAL NUMBER OF BOUNDARY POINTS
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPTFR          |-->| NUMBER OF BOUNDARY POINTS IN 2D
-!| RUGOL          |-->| NOT USED
-!| U              |-->| X COMPONENT OF VELOCITY AT TIME N
-!| UETCAL         |-->| (UETUTA*UTANG(IPTFR))**2: IN COMMENT
 !| UETCAR         |-->| USTAR**2
-!| V              |-->| Y COMPONENT OF VELOCITY AT TIME N
-!| VIRT           |-->| VIRTUAL ORIGIN FOR EPSILON (TELEMAC 3D): COMMENT
 !| Z              |-->| ELEVATION OF REAL 3D MESH POINTS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,AEBORF,BEBORF,SIGMAE,
-     &                                  RUGOF,OPTBCKE
+      USE DECLARATIONS_TELEMAC3D, ONLY: IPBOT,RUGOF,OPTBCKE
 !
+      USE INTERFACE_TELEMAC3D, EX_KEPCL3 => KEPCL3
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -103,18 +91,16 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN) :: NPTFR, NPLAN, NPOIN2,KENTU
-      INTEGER, INTENT(IN) :: LISRUF,LISRUL,KENT,KSORT,KADH,KLOG
+      INTEGER, INTENT(IN) :: KENT,KSORT,KADH,KLOG
 !
       INTEGER, INTENT(INOUT) :: LIKBOF(NPOIN2), LIKBOS(NPOIN2)
       INTEGER, INTENT(INOUT) :: LIKBOL(NPTFR,NPLAN)
       INTEGER, INTENT(INOUT) :: LIEBOF(NPOIN2), LIEBOS(NPOIN2)
       INTEGER, INTENT(INOUT) :: LIEBOL(NPTFR,NPLAN)
-      INTEGER, INTENT(INOUT) :: LIUBOF(NPOIN2), LIUBOS(NPOIN2)
       INTEGER, INTENT(INOUT) :: LIUBOL(NPTFR,NPLAN)
 !
       INTEGER, INTENT(IN) :: NBOR(NPTFR)
 !
-      DOUBLE PRECISION, INTENT(IN) :: U(NPOIN2,NPLAN), V(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN) :: Z(NPOIN2,NPLAN), AK(NPOIN2,NPLAN)
       DOUBLE PRECISION, INTENT(IN) :: H(NPOIN2)      , UETCAR(NPOIN2)
 !
@@ -122,46 +108,36 @@
       DOUBLE PRECISION, INTENT(INOUT) :: KBORL(NPTFR,NPLAN)
       DOUBLE PRECISION, INTENT(INOUT) :: EBORF(NPOIN2), EBORS(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: EBORL(NPTFR,NPLAN)
-      DOUBLE PRECISION, INTENT(IN)    :: UETCAL(NPTFR,NPLAN)
 !
       DOUBLE PRECISION, INTENT(IN)    :: DISBOR(NPTFR)
-      DOUBLE PRECISION, INTENT(IN)    :: RUGOL(NPTFR,NPLAN)
 !
-      DOUBLE PRECISION, INTENT(IN) :: VIRT, DNUVIH, DNUVIV, KARMAN
+      DOUBLE PRECISION, INTENT(IN) :: KARMAN
       DOUBLE PRECISION, INTENT(IN) :: CMU
-      DOUBLE PRECISION, INTENT(IN) :: KMIN, KMAX, EMIN, EMAX
+      DOUBLE PRECISION, INTENT(IN) :: KMIN, EMIN
       DOUBLE PRECISION, INTENT(IN) :: FICTIF
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      INTRINSIC EXP
 !
 !-----------------------------------------------------------------------
 !
       INTEGER IPTFR,IPLAN,IPOIN2,IP,IBOT
 !
-      DOUBLE PRECISION ESURF,HAUT,Z0,SSQCMU,DIST,PROPNU,DISTFOND
+      DOUBLE PRECISION ESURF,HAUT,Z0,SSQCMU,DIST,DISTFOND
 !
       DOUBLE PRECISION, PARAMETER :: NIVTURB = 0.005D0
       DOUBLE PRECISION, PARAMETER :: TESTREICH = 1.D-4
       INTEGER, PARAMETER :: MAXITEREICH = 30
 !
-      INTRINSIC SQRT,MAX,LOG
+      INTRINSIC SQRT,MAX
 !
 !-----------------------------------------------------------------------
 !
       SSQCMU = 1.D0 /SQRT(CMU)
-      PROPNU = (2*DNUVIH + DNUVIV) /3.D0
 !
 !=======================================================================
 !     BOTTOM
 !=======================================================================
 !
-!     THIS IS DONE IN LIMI3D
-!     AEBORF%TYPR='0'
-!     BEBORF%TYPR='0'
-!     AKBORF%TYPR='0'
-!     BKBORF%TYPR='0'
 !
       DO IPOIN2=1,NPOIN2
 !
@@ -221,7 +197,7 @@
 !
 !         5.9
 !         ESURF = CMU**0.75D0 / KARMAN
-!    &          * AK(IPOIN2,NPLAN)**1.5D0 / (VIRT*HAUT)
+!    &          * AK(IPOIN2,NPLAN)**1.5D0 / (0.18D0*HAUT)
           EBORS(IPOIN2) = MAX(ESURF,EMIN)
 !
         ENDIF
@@ -281,8 +257,7 @@
                 KBORL(IPTFR,IPLAN) = UETCAR(IPOIN2)
      &                              *(1.D0-DISTFOND/HAUT)/SQRT(CMU)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,131) OPTBCKE
-                IF(LNG.EQ.2) WRITE(LU,132) OPTBCKE
+                WRITE(LU,132) OPTBCKE
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -294,15 +269,13 @@
 !
 !             WALL
 !
-!             KBORL(IPTFR,IPLAN)=MAX(SSQCMU*UETCAL(IPTFR,IPLAN),KMIN)
               KBORL(IPTFR,IPLAN)=KMIN
 !
 !           ****
             ELSE
 !           ****
 !
-              IF (LNG.EQ.1) WRITE(LU,111) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,112) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -344,8 +317,7 @@
      &                              *(1.D0-DISTFOND/HAUT)
      &                              /KARMAN/MAX(DISTFOND,Z0)
               ELSE
-                IF(LNG.EQ.1) WRITE(LU,131) OPTBCKE
-                IF(LNG.EQ.2) WRITE(LU,132) OPTBCKE
+                WRITE(LU,132) OPTBCKE
                 CALL PLANTE(1)
                 STOP
               ENDIF
@@ -357,9 +329,6 @@
 !
 !             WALL
 !
-!             EBORL(IPTFR,IPLAN) =
-!    &        MAX(UETCAL(IPTFR,IPLAN)*SQRT(UETCAL(IPTFR,IPLAN))/
-!    &        (KARMAN*DIST*FICTIFUET/FICTIFEPS),EMIN)
               EBORL(IPTFR,IPLAN)=EMIN
 !
 !           ****
@@ -368,8 +337,7 @@
 !
 !             OTHER
 !
-              IF (LNG.EQ.1) WRITE(LU,121) IPTFR,LIUBOL(IPTFR,IPLAN)
-              IF (LNG.EQ.2) WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
+              WRITE(LU,122) IPTFR,LIUBOL(IPTFR,IPLAN)
               CALL PLANTE(1)
               STOP
 !
@@ -385,16 +353,10 @@
 !
 !-----------------------------------------------------------------------
 !
-111   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR KBOR : LIUBOR =',I6)
 112   FORMAT(' KEPCL3 : BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR KBOR : LIUBOR =',I6)
-121   FORMAT(' KEPCL3 : POINT DE BORD',I6,
-     &       ' - CAS NON PREVU POUR EBOR : LIUBOR =',I6)
 122   FORMAT(' KEPCL3: BOUNDARY NODE',I6,
      &       ' - UNEXPECTED CONDITION FOR EBOR : LIUBOR =',I6)
-131   FORMAT(' OPTION ',I1, 'NON PREVUE POUR LE CALCUL DES CONDITIONS',
-     &       /,1X,'AUX LIMITES DE K ET EPSILON')
 132   FORMAT(' OPTION ',I1, 'UNEXPECTED FOR THE COMPUTATION OF THE',/,
      &       1X,'BOUNDARY CONDITIONS OF K AND EPSILON')
 !

@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE MT13AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE MT13AA
+!                   *****************
 !
      &(  A11 , A12 , A13 ,
      &   A21 , A22 , A23 ,
@@ -142,10 +142,7 @@
 !
         ELSE
 !
-          IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-          IF (LNG.EQ.2) WRITE(LU,201) ICOORD
-200       FORMAT(1X,'MT13AA (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &              1I6,' VERIFIER ICOORD')
+          WRITE(LU,201) ICOORD
 201       FORMAT(1X,'MT13AA (BIEF) : IMPOSSIBLE COMPONENT ',
      &              1I6,' CHECK ICOORD')
           CALL PLANTE(0)

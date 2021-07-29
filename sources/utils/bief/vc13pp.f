@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC13PP
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC13PP
+!                   *****************
 !
      &(XMUL,SF,F,X,Y,Z,SURFAC,
      & IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
@@ -360,10 +360,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-        IF (LNG.EQ.2) WRITE(LU,201) ICOORD
-200     FORMAT(1X,'VC13PP (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &            1I6,' VERIFIER ICOORD')
+        WRITE(LU,201) ICOORD
 201     FORMAT(1X,'VC13PP (BIEF) : IMPOSSIBLE COMPONENT ',
      &            1I6,' CHECK ICOORD')
         CALL PLANTE(1)
@@ -377,11 +374,7 @@
 !
 !=======================================================================
 !
-        IF (LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-        IF (LNG.EQ.2) WRITE(LU,102) IELMF,SF%NAME
-101     FORMAT(1X,'VC13PP (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE F : ',A6)
+        WRITE(LU,102) IELMF,SF%NAME
 102     FORMAT(1X,'VC13PP (BIEF) :',/,
      &         1X,'DISCRETISATION OF F : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF F: ',A6)

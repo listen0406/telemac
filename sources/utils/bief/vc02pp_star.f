@@ -1,6 +1,6 @@
-!                    **********************
-                     SUBROUTINE VC02PP_STAR
-!                    **********************
+!                   **********************
+                    SUBROUTINE VC02PP_STAR
+!                   **********************
 !
      &( XMUL,SF,SG,SH,SU,F,G,H,U,X,Y,Z,SURFAC,
      &  IKLE1,IKLE2,IKLE3,IKLE4,IKLE5,IKLE6,NELEM,NELMAX,
@@ -94,11 +94,7 @@
       INTEGER I1,I2,I3,I4,I5,I6,IELEM
       LOGICAL INCHYD
 !
-!##> JR @ RWTH: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DOUBLE PRECISION CHOUIA
-!      DATA             CHOUIA/1.D-4/
       DOUBLE PRECISION :: CHOUIA = 1.D-4
-!##< JR @ RWTH
 !
 !***********************************************************************
 !
@@ -111,33 +107,25 @@
 !-----------------------------------------------------------------------
 !
       IF(SF%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,1000) SF%ELM
-        IF (LNG.EQ.2) WRITE(LU,1001) SF%ELM
-1000    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE DE F NON PREVU : ',I6)
+        WRITE(LU,1001) SF%ELM
 1001    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE OF F NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SG%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,2000) SG%ELM
-        IF (LNG.EQ.2) WRITE(LU,2001) SG%ELM
-2000    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE DE G NON PREVU : ',I6)
+        WRITE(LU,2001) SG%ELM
 2001    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE OF G NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SH%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,3000) SH%ELM
-        IF (LNG.EQ.2) WRITE(LU,3001) SH%ELM
-3000    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE DE H NON PREVU : ',I6)
+        WRITE(LU,3001) SH%ELM
 3001    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE OF H NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(SU%ELM.NE.41) THEN
-        IF (LNG.EQ.1) WRITE(LU,4000) SU%ELM
-        IF (LNG.EQ.2) WRITE(LU,4001) SU%ELM
-4000    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE DE U NON PREVU : ',I6)
+        WRITE(LU,4001) SU%ELM
 4001    FORMAT(1X,'VC02PP_STAR (BIEF) : TYPE OF U NOT IMPLEMENTED: ',I6)
         CALL PLANTE(1)
         STOP
@@ -552,10 +540,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF (LNG.EQ.1) WRITE(LU,201) FORMUL
-        IF (LNG.EQ.2) WRITE(LU,202) FORMUL
-201     FORMAT(1X,'VC02PP_STAR (BIEF) :',/,
-     &         1X,'IL MANQUE HOR OU VER EN FIN DE FORMULE : ',A16)
+        WRITE(LU,202) FORMUL
 202     FORMAT(1X,'VC02PP_STAR (BIEF) :',/,
      &         1X,'HOR OR VER LACKING AT THE END OF THE FORMULA : ',A16)
         CALL PLANTE(1)

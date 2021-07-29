@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE STOSEG51
-!                    *******************
+!                   *******************
+                    SUBROUTINE STOSEG51
+!                   *******************
 !
      &(IFABOR,NELMAX,IELM,IKLE,NBOR,
      & GLOSEG,MAXSEG,ELTSEG,ORISEG,NELBOR,NULONE,NELMAX2,
@@ -124,9 +124,7 @@
 !-----------------------------------------------------------------------
 !
       IF(IELM.NE.51) THEN
-        IF(LNG.EQ.1) WRITE(LU,500) IELM
-        IF(LNG.EQ.2) WRITE(LU,501) IELM
-500     FORMAT(1X,'STOSEG51 (BIEF) : ELEMENT NON PREVU : ',1I6)
+        WRITE(LU,501) IELM
 501     FORMAT(1X,'STOSEG51 (BIEF): UNEXPECTED ELEMENT: ',1I6)
         CALL PLANTE(1)
         STOP

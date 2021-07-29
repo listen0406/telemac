@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE MESURES
-!                    ******************
+!                   ******************
+                    SUBROUTINE MESURES
+!                   ******************
 !
      &(ITER,TT)
 !
@@ -10,8 +10,6 @@
 !
 !brief    READS MEASURED H, U AND V AT TIME AT.
 !+                GIVES THE CORRESPONDING WEIGHTS ALPHA1, ALPHA2 AND ALPHA3.
-!
-!warning  USER SUBROUTINE
 !
 !history  J-M HERVOUET (LNHE)
 !+        17/08/2001
@@ -61,7 +59,7 @@
 !
       CHARACTER(LEN=8) :: FFORMAT
       INTEGER :: FILE_ID
-      DOUBLE PRECISION TPS,C
+      DOUBLE PRECISION TPS
       LOGICAL OKH,OKU,OKV
       INTEGER I,DISCLIN
       INTEGER IERR
@@ -87,22 +85,12 @@
         OKV = IERR.EQ.0
 !
         IF(.NOT.OKH.OR..NOT.OKU.OR..NOT.OKV) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MESURES : PROBLEME DE LECTURE DE HD, UD OU VD'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'MESURES : PROBLEM WHEN READIND HD, UD, OR VD'
-          ENDIF
+          WRITE(LU,*) 'MESURES : PROBLEM WHEN READIND HD, UD, OR VD'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(ABS(TT-TPS).GT.1.D-3) THEN
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,*) 'MESURES : PROBLEME DE LECTURE DU TEMPS'
-          ENDIF
-          IF(LNG.EQ.2) THEN
-            WRITE(LU,*) 'MESURES : PROBLEM WHEN READIND TIME'
-          ENDIF
+          WRITE(LU,*) 'MESURES : PROBLEM WHEN READIND TIME'
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -122,10 +110,7 @@
 !
 !      CASE TO BE IMPLEMENTED BY USER HERE (OTHER FILE FORMAT, ETC.)
 !
-        IF(LNG.EQ.1) WRITE(LU,*) 'MESURES A PROGRAMMER DANS MESURES'
-        IF(LNG.EQ.2) WRITE(LU,*) 'MEASUREMENTS TO IMPLEMENT IN MESURES'
-        CALL PLANTE(1)
-        STOP
+        CALL USER_MESURES(ITER,TT)
 !
 !-----------------------------------------------------------------------
 !
@@ -138,7 +123,7 @@
       CALL VECTOR(T1,'=','MASBAS          ',
      &            HD%ELM,1.D0,T3,T3,T3,T3,T3,
      &            T3,MESH,MSK,MASKEL)
-      CALL OS( 'X=Y     ' , ALPHA1 , T1 , T1 , C )
+      CALL OS( 'X=Y     ' , X=ALPHA1 , Y=T1)
 !
 !     CASE OF QUASI-BUBBLE ELEMENT FOR UD
       IF(HD%ELM.NE.UD%ELM) THEN
@@ -147,8 +132,8 @@
      &              T3,MESH,MSK,MASKEL)
       ENDIF
 !
-      CALL OS( 'X=Y     ' , ALPHA2 , T1 , T1 , C )
-      CALL OS( 'X=Y     ' , ALPHA3 , T1 , T1 , C )
+      CALL OS( 'X=Y     ' , X=ALPHA2 , Y=T1)
+      CALL OS( 'X=Y     ' , X=ALPHA3 , Y=T1)
 !
 !     CANCELS WEIGHTS FOR QUASI-BUBBLE POINTS
 !

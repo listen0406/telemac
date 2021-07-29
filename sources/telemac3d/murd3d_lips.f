@@ -1,15 +1,15 @@
-!                    **********************
-                     SUBROUTINE MURD3D_LIPS
-!                    **********************
+!                   **********************
+                    SUBROUTINE MURD3D_LIPS
+!                   **********************
 !
-     &(SFC,FC,FN,VOLU,VOLUN,B,DB,XB,DIM1XB,
-     & FNSUB,TRA02,TRA03,SFNSUB,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
-     & NELEM3,NPOIN3,DT,INFOR,CALFLU,FLUX,FLUEXT,S0F,NSCE,ISCE,KSCE,
-     & SOURCES,FSCE,RAIN,PLUIE,PARAPLUIE,TRAIN,NPOIN2,MINFC,MAXFC,
-     & OPTBAN,GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
+     &(SFC,FC,FN,VOLU,VOLUN,XB,DIM1XB,
+     & FNSUB,TRA02,SFNSUB,STRA02,STRA03,IKLE3,MESH2D,MESH3D,
+     & NELEM3,NELMAX,NPOIN3,DT,INFOR,CALFLU,FLUXB,FLUX,FLUEXT,S0F,NSCE,
+     & ISCE,KSCE,SOURCES,FSCE,RAIN,PLUIE,TRAIN,NPOIN2,MINFC,MAXFC,
+     & GLOSEG,DIMGLO,NSEG,NPLAN,IELM3,OPTSOU,
      & NPTFR3,NBOR3,FLUEXTPAR,FBORL,ZN,FI_I,TRAV10,
-     & TETAF_VAR,T2_01,BEDBOU,BEDFLU,VOLU2D,NCO_DIST,NSP_DIST,
-     & SLVDIF,ORISEG,MTRA1,T3_14,T3_15,T3_16,ELTSEG,TB2,
+     & TETAF_VAR,BEDBOU,BEDFLU,NCO_DIST,NSP_DIST,
+     & SLVDIF,ORISEG,MTRA1,ELTSEG,TB2,
      & VNP1MT,DENOM,VOLUN_SUB,VOLU_SUB,ZSUBN,ZSUBP)
 !
 !***********************************************************************
@@ -21,36 +21,45 @@
 !+     BASED ON THE N, PSI, PREDICTOR CORRECTOR SCHEMES.
 !+     This scheme is the equivalent of the 2D LIPS, but in 3D.
 !
-!history S. PAVAN (LHSV) & J-M HERVOUET (EDF LAB, LNHE)
+!history S. PAVAN (LHSV) & J-M HERVOUET (JUBILADO)
 !+     01/09/2016
 !+     V7P2
 !+     First version.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     10/09/2016
 !+     V7P2
 !+   Limitation of the predictor must be done also at the first
 !+   correction.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     25/10/2016
 !+     V7P2
 !+   Simplification, height of prism no longer taken into account when
 !+   computing SUR2VOL. Corresponding modification in FLUX_IMP3D.
 !
-!history J-M HERVOUET (EDF LAB, LNHE)
+!history J-M HERVOUET (JUBILADO)
 !+     05/05/2017
 !+     V7P3
 !+   Old volumes and new volumes were not correctly set in case of
 !+   sub-steps, i.e. when NSP_DIST>1, causing a loss of tracer mass.
 !
+!history J-M HERVOUET (JUBILADO)
+!+     10/07/2017
+!+     V7P3
+!+   Treatment of explicit source term S0F added.
+!
+!history J-M HERVOUET (JUBILADO)
+!+     02/10/2017
+!+     V7P3
+!+   Stability criterion changed, absolute values of fluxes used. The
+!+   previous criterion could be wrong in unsteady flows.
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| B              |-->| MATRIX
 !| BEDBOU         |-->| OPEN BOUNDARY CONDITIONS ON THE BED
 !| BEDFLU         |-->| RIGHT HAND SIDE OF CONTINUITY EQUATION
 !|                |   | WHEN DEALING WITH OPEN BOUNDARIES ON THE BED
 !| CALFLU         |-->| INDICATE IF FLUX IS CALCULATED FOR BALANCE
-!| DB             |<->| NOT SYMMETRIC MURD MATRIX OPTION N
 !| DENOM          |<->| WORK BIEF_OBJ
 !| DIMGLO         |-->| FIRST DIMENSION OF GLOSEG
 !| DIM1XB         |-->| FIRST DIMENSION OF XB
@@ -64,6 +73,7 @@
 !| FLUEXT         |-->| OUTPUT FLUX BY NODE
 !| FLUEXTPAR      |-->| OUTPUT FLUX BY NODE IN PARALLEL
 !| FLUX           |<->| FLUXES TO BE CHANGED
+!| FLUXB          |<->| FLUX FOR F FOR BALANCE
 !| FN             |-->| VARIABLE AT TIME N
 !| FSCE           |-->| SOURCE
 !| GLOSEG         |-->| FIRST AND SECOND POINT OF SEGMENTS
@@ -87,6 +97,7 @@
 !| NCO_DIST       |-->| NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES
 !| NSP_DIST       |-->| NUMBER OF SUB-ITERATIONS OF DISTRIBUTIVE SCHEMES
 !| NELEM3         |-->| NUMBER OF ELEMENTS IN 3D
+!| NELMAX         |-->| MAXIMUM NUMBER OF ELEMENTS IN 3D
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN 2D
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
@@ -98,8 +109,6 @@
 !|                |   | 2 PREDICTOR CORRECTOR
 !|                |   | 3 PREDICTOR CORRECTOR SECOND ORDER
 !|                |   | 4 LOCALLY IMPLICIT
-!| OPTBAN         |-->| OPTION FOR TIDAL FLATS, IF 1, FREE SURFACE
-!|                |   | MODIFIED AND PIECE-WISE LINEAR
 !| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
 !| ORISEG         |-->| ORIENTATION OF SEGMENTS
 !| PLUIE          |-->| RAIN IN M/S MULTIPLIED BY VOLU2D
@@ -116,13 +125,8 @@
 !| TETAF_VAR      |<->| WORKING VECTOR
 !| FNSUB          |<->| WORK ARRAY OF DIMENSION NPOIN3
 !| TRA02          |<->| WORK ARRAY
-!| TRA03          |<->| WORK ARRAY
 !| TRAIN          |-->| VALUE OF TRACER IN RAIN
 !| TRAV10         |<->| WORK VECTOR
-!| T2_01          |<->| WORK VECTOR DIMENSION NPOIN2
-!| T3_14          |<->| WORK VECTOR
-!| T3_15          |<->| WORK VECTOR
-!| T3_16          |<->| WORK VECTOR
 !| VOLU           |-->| CONTROL VOLUME AT TIME N+1
 !| VOLUN          |-->| CONTROL VOLUME AT TIME N
 !| VOLU_SUB       |-->| CONTROL VOLUME AT TIME N+1 FOR SUB-ITERATION
@@ -136,6 +140,7 @@
       USE BIEF
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TELEMAC3D, ONLY : MAXFRO,NUMLIQ
       USE DECLARATIONS_SPECIAL
 !
       IMPLICIT NONE
@@ -143,38 +148,37 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: NELEM3,NPOIN3,NPOIN2,DIM1XB
-      INTEGER, INTENT(IN)             :: IELM3,OPTSOU,NPTFR3
+      INTEGER, INTENT(IN)             :: IELM3,OPTSOU,NPTFR3,NELMAX
 !                                                     6 OR 4
-      INTEGER, INTENT(IN)             :: IKLE3(NELEM3,*),NSCE,OPTBAN
+      INTEGER, INTENT(IN)             :: IKLE3(NELMAX,*),NSCE
 !                                        NSEG ARE 2D!
       INTEGER, INTENT(IN)             :: NSEG,NPLAN,DIMGLO,NBOR3(NPTFR3)
       INTEGER, INTENT(IN)             :: GLOSEG(DIMGLO,2)
-      INTEGER, INTENT(IN)             :: ORISEG(NELEM3,15)
-      INTEGER, INTENT(IN)             :: ELTSEG(NELEM3,15)
+      INTEGER, INTENT(IN)             :: ORISEG(NELMAX,15)
+      INTEGER, INTENT(IN)             :: ELTSEG(NELMAX,15)
       INTEGER, INTENT(IN)             :: ISCE(NSCE),KSCE(NSCE)
       INTEGER, INTENT(IN)             :: NCO_DIST,NSP_DIST
 !
       DOUBLE PRECISION, INTENT(INOUT) :: FC(NPOIN3),FBORL(NPTFR3)
-      DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3),PLUIE(NPOIN2)
-      DOUBLE PRECISION, INTENT(IN)    :: PARAPLUIE(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FN(NPOIN3),PLUIE(*)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXT(NPOIN3)
       DOUBLE PRECISION, INTENT(IN)    :: FLUEXTPAR(NPOIN3)
 !
       DOUBLE PRECISION, INTENT(IN)    :: VOLUN(NPOIN3),VOLU(NPOIN3)
-      DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE),VOLU2D(NPOIN2)
+      DOUBLE PRECISION, INTENT(IN)    :: FSCE(NSCE)
       DOUBLE PRECISION, INTENT(IN)    :: DT,TRAIN
       DOUBLE PRECISION, INTENT(INOUT) :: FNSUB(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3),TRA03(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: TRA02(NPOIN3)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUXB(*)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX
       DOUBLE PRECISION, INTENT(INOUT) :: TETAF_VAR(NPOIN3)
-      DOUBLE PRECISION, INTENT(INOUT) :: DB(NPOIN3),XB(DIM1XB,NELEM3)
+      DOUBLE PRECISION, INTENT(INOUT) :: XB(DIM1XB,NELEM3)
       DOUBLE PRECISION, INTENT(INOUT) :: ZSUBN(NPOIN3),ZSUBP(NPOIN3)
 !
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: TRAV10,TB2
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MTRA1
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: T3_14,T3_15,T3_16
 !
-      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MINFC,MAXFC,T2_01,B,SFC
+      TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MINFC,MAXFC,SFC
       TYPE(BIEF_OBJ),  INTENT(IN)     :: SOURCES,S0F
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: SFNSUB,STRA02,STRA03,FI_I
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: BEDFLU,VNP1MT,DENOM
@@ -188,11 +192,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          :: I,ISEG,IPOIN,ISEG3D,OTHERS,IPTFR3,IELEM
-      INTEGER          :: IPLAN,IS,IIS,I1,I2,I3,I4,I5,I6,ICOR,N,IP,ITER
-      DOUBLE PRECISION :: SECU,C,XSUR6,LOCALMIN,LOCALMAX,COEF
-      DOUBLE PRECISION :: H1,H2,H3,H4,H5,H6,SURNSP,DDT
+      INTEGER          :: I,ISEG,IPOIN,IPTFR3,IELEM,ILIQ
+      INTEGER          :: IS,IIS,I1,I2,I3,I4,I5,I6,ICOR,N,IP,ITER
+      DOUBLE PRECISION :: SECU,C,LOCALMIN,LOCALMAX,COEF
+      DOUBLE PRECISION :: SURNSP,DDT
       TYPE(SLVCFG)     :: SLVPSI
+!
+      DOUBLE PRECISION, PARAMETER :: EPS = 1.D-6
 !
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: FXMAT,FXMATPAR,SUR2VOL
 !
@@ -202,7 +208,6 @@
 !
       SUR2VOL=>MTRA1%X%R(1:MESH3D%NSEG)
 !
-      XSUR6 =1.D0/6.D0
       SURNSP=1.D0/NSP_DIST
       DDT=DT/NSP_DIST
 !
@@ -241,12 +246,7 @@
 !     THE SCHEME IS IMPLEMENTED ONLY FOR PRISMS AT THE MOMENT
 !
       IF(IELM3.NE.41) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'MURD3D_LIPS : ELEMENT NON CODE : ',IELM3
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'MURD3D_LIPS: ELEMENT NOT IMPLEMENTED: ',IELM3
-        ENDIF
+        WRITE(LU,*) 'MURD3D_LIPS: ELEMENT NOT IMPLEMENTED: ',IELM3
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -365,7 +365,7 @@
 !
 !     verification of volumes and fluxes
 !
-!     CALL OV ('X=Y     ',TRA02, VOLUN, VOLUN, C, NPOIN3)
+!     CALL OV ('X=Y     ', X=TRA02, Y=VOLUN, DIM1=NPOIN3)
 !     DO ISEG=1,MESH3D%NSEG
 !       I1=GLOSEG(ISEG,1)
 !       I2=GLOSEG(ISEG,2)
@@ -388,7 +388,7 @@
 !     IS FOR UPWINDING (STORED IN SECOND DIMENSION OF MESH3D%MSEG)
 !
       IF(NCSIZE.GT.1) THEN
-        CALL OV('X=Y     ',FXMATPAR,FXMAT,FXMAT,0.D0,MESH3D%NSEG)
+        CALL OV('X=Y     ', X=FXMATPAR, Y=FXMAT, DIM1=MESH3D%NSEG)
         CALL PARCOM2_SEG(FXMATPAR,FXMATPAR,FXMATPAR,
 !                        NSEG2D !       MESH2D!
      &                   NSEG,NPLAN,2,1,MESH2D,1,41)
@@ -407,14 +407,8 @@
       ENDDO
 !
       DO I=1,MESH3D%NSEG
-!          ASSEMBLED (THEN FXMAT NOT ASSEMBLED IS USED)
-        IF(FXMATPAR(I).GT.0.D0) THEN
-!         MAX(...,0.D0) FOR 1
-          DENOM%R(GLOSEG(I,1)) = DENOM%R(GLOSEG(I,1)) + FXMAT(I)
-        ELSE
-!         MAX(...,0.D0) FOR 2
-          DENOM%R(GLOSEG(I,2)) = DENOM%R(GLOSEG(I,2)) - FXMAT(I)
-        ENDIF
+        DENOM%R(GLOSEG(I,1)) = DENOM%R(GLOSEG(I,1)) + ABS(FXMAT(I))
+        DENOM%R(GLOSEG(I,2)) = DENOM%R(GLOSEG(I,2)) + ABS(FXMAT(I))
       ENDDO
 !
 !     masking points/elements not done
@@ -422,11 +416,8 @@
 !     BOUNDARY TERMS (IF NEGATIVE: ENTERING FLUXES)
 !
       DO IPOIN = 1,NPOIN3
-!          ASSEMBLED
-        IF(FLUEXTPAR(IPOIN).GT.0.D0) THEN
-!                                       NOT ASSEMBLED
-          DENOM%R(IPOIN)=DENOM%R(IPOIN)+FLUEXT(IPOIN)
-        ENDIF
+!                                     NOT ASSEMBLED
+        DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(FLUEXT(IPOIN))
       ENDDO
 !
 !     SOURCES CHANGE THE MONOTONICITY CRITERION
@@ -442,12 +433,9 @@
 !           AND NECESSARY FOR MAX AND MIN
             IF(NCSIZE.GT.1) IIS=IIS+NSCE
             DO IPOIN=1,NPOIN3
-!                            ASSEMBLED
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
                 DENOM%R(IPOIN)=DENOM%R(IPOIN)
-!                                          NOT ASSEMBLED
-     &                        -SOURCES%ADR(IIS)%P%R(IPOIN)
-              ENDIF
+!                                              NOT ASSEMBLED
+     &                        +ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
             ENDDO
           ENDDO
         ELSEIF(OPTSOU.EQ.2) THEN
@@ -461,23 +449,20 @@
             IF(NCSIZE.GT.1) IIS=2
             IF(ISCE(IS).GT.0) THEN
               IPOIN=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
-!                            ASSEMBLED
-              IF(SOURCES%ADR(IS)%P%R(IPOIN).LT.0.D0) THEN
-                DENOM%R(IPOIN)=DENOM%R(IPOIN)
-!                                          NOT ASSEMBLED
-     &                        -SOURCES%ADR(IIS)%P%R(IPOIN)
-              ENDIF
+              DENOM%R(IPOIN)=DENOM%R(IPOIN)
+!                                            NOT ASSEMBLED
+     &                      +ABS(SOURCES%ADR(IIS)%P%R(IPOIN))
             ENDIF
           ENDDO
         ENDIF
       ENDIF
 !
-!     EVAPORATION CHANGES THE MONOTONICITY CRITERION (NOT RAIN)
+!     RAIN AND EVAPORATION CHANGE THE MONOTONICITY CRITERION
 !
       IF(RAIN) THEN
         DO N=1,NPOIN2
           IPOIN=NPOIN3-NPOIN2+N
-          DENOM%R(IPOIN)=DENOM%R(IPOIN)-MIN(PLUIE(N),0.D0)
+          DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(PLUIE(N))
         ENDDO
       ENDIF
 !
@@ -490,8 +475,7 @@
 !       IF(NCSIZE.GT.1) CALL PARCOM(T2_01,2,MESH2D)
 !       DO IPOIN=1,NPOIN2
 !         revoir la convention pour bedflu...
-!         DENOM%R(IPOIN)=DENOM%R(IPOIN)+MAX(T2_01%R(IPOIN),0.D0)
-!    &                                 -MIN(T2_01%R(IPOIN),0.D0)
+!         DENOM%R(IPOIN)=DENOM%R(IPOIN)+ABS(T2_01%R(IPOIN))
 !       ENDDO
 !     ENDIF
 !
@@ -509,12 +493,10 @@
 !       FNSUB IS THE STARTING VALUE OF F FOR THE SUB-ITERATION
 !
         IF(ITER.EQ.1) THEN
-          CALL OV('X=Y     ',FNSUB,FN,FN,C,NPOIN3)
-          CALL OV('X=Y     ',FC   ,FN,FN,C,NPOIN3)
+          CALL OV('X=Y     ', X=FNSUB, Y=FN, DIM1=NPOIN3)
+          CALL OV('X=Y     ', X=FC   , Y=FN, DIM1=NPOIN3)
         ELSE
-          CALL OV('X=Y     ',FNSUB,FC,FC,C,NPOIN3)
-!         WHY NOT ?
-!         CALL OV('X=Y     ',FC   ,FNSUB,FNSUB,C,NPOIN3)
+          CALL OV('X=Y     ', X=FNSUB, Y=FC, DIM1=NPOIN3)
         ENDIF
 !
 !       VOLUMES AT THE BEGINNING AND END OF THE SUB-ITERATION
@@ -539,9 +521,10 @@
           ENDDO
         ENDIF
 !
-!       TRA02 IS FIRST THE VOLUME (ASSEMBLED IN //) AT THE BEGINNING OF THE SUB-ITERATION
+!       TRA02 IS FIRST THE VOLUME (ASSEMBLED IN //)
+!       AT THE BEGINNING OF THE SUB-ITERATION
 !
-        CALL OV ('X=Y     ',TRA02, VOLUN_SUB%R,VOLUN_SUB%R,C,NPOIN3)
+        CALL OV('X=Y     ', X=TRA02, Y=VOLUN_SUB%R, DIM1=NPOIN3)
         IF(NCSIZE.GT.1) CALL PARCOM(STRA02,2,MESH3D)
 !
 !       NOW TRA02 IS THE ADMISSIBLE TIME STEP
@@ -556,7 +539,7 @@
 !
         SECU=0.9999999D0
         DO I=1,NPOIN3
-          TETAF_VAR(I)=MAX(0.D0,1.D0-0.5D0*SECU*TRA02(I)/DDT)
+          TETAF_VAR(I)=MAX(0.D0,1.D0-SECU*TRA02(I)/DDT)
         ENDDO
 !
 !----------------------------------------------------------------------
@@ -712,7 +695,8 @@
             ENDDO
           ENDIF
 !
-          CALL FLUX_IMP3D(DIM1XB,XB,NELEM3,ELTSEG,ORISEG,FXMATPAR,
+          CALL FLUX_IMP3D(NELEM3,MESH3D%NELMAX,
+     &                    ELTSEG,ORISEG,FXMATPAR,
      &                    MESH3D%NSEG,IKLE3,NPOIN3,FNSUB,FI_I%R,
 !                                         DFDT
      &                    MESH3D%SURFAC%R,TRA02,TETAF_VAR,
@@ -722,9 +706,9 @@
      &                    MESH3D%NSEG,NPOIN3,FLUEXT,FLUEXTPAR,NPTFR3,
      &                    NBOR3,DIMGLO,GLOSEG,TETAF_VAR,FI_I%R,FBORL,
      &                    MESH3D,ICOR,NCO_DIST,ICOR.EQ.0,ICOR.NE.0,
-     &                    INFOR,SFC,TRAV10,MTRA1,SLVPSI,IELM3,TB2,
-     &                    RAIN,TRAIN,PLUIE,VOLU2D,NPOIN2,OPTSOU,NSCE,
-     &                    ISCE,KSCE,FSCE,SOURCES,BEDBOU,BEDFLU)
+     &                    INFOR,SFC,TRAV10,MTRA1,SLVPSI,TB2,
+     &                    RAIN,TRAIN,PLUIE,NPOIN2,OPTSOU,NSCE,
+     &                    ISCE,KSCE,FSCE,SOURCES)
 !
           IF(CALFLU.AND.ICOR.EQ.NCO_DIST) THEN
             DO IPTFR3=1,NPTFR3
@@ -737,6 +721,22 @@
      &           TETAF_VAR(IPOIN)*FC(IPOIN))
               ENDIF
             ENDDO
+!
+            DO IPTFR3=1,NPTFR3
+              IPOIN=NBOR3(IPTFR3)
+              ILIQ=NUMLIQ%I(IPTFR3)
+              IF(ILIQ.GT.0) THEN
+                IF(FLUEXTPAR(IPOIN).LT.0.D0) THEN
+                  FLUXB(ILIQ)=FLUXB(ILIQ)
+     &                       +DDT*FLUEXT(IPOIN)*FBORL(IPTFR3)
+                ELSE
+                  FLUXB(ILIQ)=FLUXB(ILIQ)+FLUEXT(IPOIN)*DDT*
+     &              ((1.D0-TETAF_VAR(IPOIN))*FNSUB(IPOIN)+
+     &              TETAF_VAR(IPOIN)*FC(IPOIN))
+                ENDIF
+              ENDIF
+            ENDDO
+!
             IF(NSCE.GT.0) THEN
               IF(OPTSOU.EQ.1) THEN
 !               SOURCE NOT CONSIDERED AS A DIRAC
@@ -748,10 +748,16 @@
                   DO IP=1,NPOIN3
                     IF(SOURCES%ADR(IS)%P%R(IP).GT.0.D0) THEN
                       FLUX=FLUX-DDT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DDT*FSCE(IS)
+     &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
      &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
      &                     +TETAF_VAR(IP)*FC(IP)))
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
+     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
+     &                                          +TETAF_VAR(IP)*FC(IP)))
                     ENDIF
                   ENDDO
                 ENDDO
@@ -766,10 +772,16 @@
                     IP=(KSCE(IS)-1)*NPOIN2+ISCE(IS)
                     IF(SOURCES%ADR(1)%P%R(IP).GT.0.D0) THEN
                       FLUX=FLUX-DDT*FSCE(IS)*SOURCES%ADR(IIS)%P%R(IP)
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)-DDT*FSCE(IS)
+     &                                     *SOURCES%ADR(IIS)%P%R(IP)
                     ELSE
                       FLUX=FLUX-DDT*SOURCES%ADR(IIS)%P%R(IP)*
      &               ((1.D0-TETAF_VAR(IP)*FNSUB(IP)
      &                     +TETAF_VAR(IP)*FC(IP)))
+                      FLUXB(MAXFRO+IS)=FLUXB(MAXFRO+IS)
+     &                                -DDT*SOURCES%ADR(IIS)%P%R(IP)
+     &                                   *((1.D0-TETAF_VAR(IP)*FNSUB(IP)
+     &                                          +TETAF_VAR(IP)*FC(IP)))
                     ENDIF
                   ENDIF
                 ENDDO
@@ -794,6 +806,9 @@
 !                 FLUX EXITING THE DOMAIN
                   FLUX=FLUX-DDT*BEDFLU%R(IP)*
      &            ((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
+                  FLUXB(MAXFRO+NSCE+1)=FLUXB(MAXFRO+NSCE+1)
+     &                                -DDT*BEDFLU%R(IP)
+     &           *((1.D0-TETAF_VAR(IP)*FNSUB(IP)+TETAF_VAR(IP)*FC(IP)))
                 ENDIF
               ENDDO
             ENDIF
@@ -812,10 +827,29 @@
 !
       ENDDO
 !
+!-----------------------------------------------------------------------
+!
+!     EXPLICIT SOURCE TERMS
+!
+      IF(S0F%TYPR.NE.'0') THEN
+        CALL OV ('X=Y     ', X=TRA02, Y=VOLU, DIM1=NPOIN3)
+        IF(NCSIZE.GT.1) CALL PARCOM(STRA02,2,MESH3D)
+        DO IP=1,NPOIN3
+          IF(TRA02(IP).GT.EPS) THEN
+            FC(IP)=FC(IP)+DT*S0F%R(IP)/TRA02(IP)
+          ENDIF
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     IMPLICIT SOURCE TERMS ???
+!
+!-----------------------------------------------------------------------
+!
+!
       IF(INFOR) THEN
-        IF(LNG.EQ.1) WRITE(LU,902) NSP_DIST
-        IF(LNG.EQ.2) WRITE(LU,903) NSP_DIST
-902     FORMAT(1X,'MURD3D_LIPS : ',1I4,' ITERATIONS')
+        WRITE(LU,903) NSP_DIST
 903     FORMAT(1X,'MURD3D_LIPS: ',1I4,' ITERATIONS')
       ENDIF
 !
@@ -823,3 +857,4 @@
 !
       RETURN
       END
+

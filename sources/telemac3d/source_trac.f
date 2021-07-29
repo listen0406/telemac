@@ -1,11 +1,9 @@
-!                    **********************
-                     SUBROUTINE SOURCE_TRAC
-!                    **********************
-     & (LT)
-!
+!                   **********************
+                    SUBROUTINE SOURCE_TRAC
+!                   **********************
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V8P1
 !***********************************************************************
 !
 !brief    PREPARES SOURCE TERMS FOR DIFFUSION OF TRACERS.
@@ -52,7 +50,7 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY : COUPLING
       USE DECLARATIONS_TELEMAC3D
-      USE DECLARATIONS_WAQTEL,ONLY : WAQPROCESS,RAYEFF
+      USE METEO_TELEMAC !, ONLY: PATMOS
       USE INTERFACE_WAQTEL
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
 !
@@ -61,13 +59,11 @@
 
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)           :: LT
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !----------------------------------------------------------------------
 !
       INTEGER ITRAC
-      DOUBLE PRECISION DUMM(2)
 !
 !----------------------------------------------------------------------
 !
@@ -75,8 +71,8 @@
 !
       IF(NTRAC.GE.1) THEN
 !
-!       CALL OS ( 'X=C     ' , X=S0TA , C=0.D0 )
-!       CALL OS ( 'X=C     ' , X=S1TA , C=0.D0 )
+        CALL OS( 'X=0     ' , X=S0TA )
+        CALL OS( 'X=0     ' , X=S1TA )
 !
 !       SOURCE TERMS SIMPLY MARKED
 !
@@ -90,7 +86,7 @@
 !       EXAMPLE OF RADIOACTIVE DECAY E**(-KT) ON FIRST TRACER, HERE C=K
 !
 !       S1TA%ADR(1)%P%TYPR='Q'
-!       CALL OS('X=C     ',S1TA%ADR(1)%P,C=1.D0)
+!       CALL OS('X=C     ',X=S1TA%ADR(1)%P,C=1.D0)
 !
       ENDIF
 !***********************************************************************
@@ -99,18 +95,18 @@
       IF(INCLUS(COUPLING,'WAQTEL'))THEN
 !
 !       ACTIVATE IMPLICIT SOURCE TERMS
-!        IF(LT.EQ.1) CALL YASMI_WAQ(NTRAC,YASMI)
+!        IF(LT.EQ.1) CALL YASMI_WAQ(YASMI)
 !
 !       MAIN ROUTINE FOR WATER QUALITY
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_WAQ'
 !                     TEXP,TIMP,TN
         CALL SOURCE_WAQ
-     &  (NPOIN3,NPOIN2,S0TA,S1TA,TA,NTRAC,WAQPROCESS,RAYEFF,IND_T,IND_S,
-     &   HN,HPROP,U,V,CF,T3_01,T3_02,T3_03,T3_04,T3_05,T3_07,T3_08,
+     &  (NPOIN3,NPOIN2,S0TA,S1TA,TA,HPROP,U,V,CF,
+     &   T3_01,T3_02,T3_03,T3_04,T3_05,T3_07,T3_08,
      &   T3_09,T3_10,T3_11,T3_12,T3_13,
      &   T2_01,T2_02,T2_03,
-     &   PATMOS,LISTIN,GRAV,ZF,DEBUG,DUMM,DT,3,VOLU2D,NPLAN,LATIT,
-     &   LONGIT,AT,MARDAT,MARTIM,ZPROP)
+     &   PATMOS,3,NPLAN,
+     &   LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
 !
       ENDIF

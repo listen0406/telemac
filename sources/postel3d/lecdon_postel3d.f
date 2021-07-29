@@ -29,12 +29,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)               :: NCAR
-      CHARACTER(LEN=250), INTENT(IN)    :: PATH
-      CHARACTER(LEN=144), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      CHARACTER(LEN=144), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
+      CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: MOTCAR(MAXKEYWORD)
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      CHARACTER(LEN=250) NOM_CAS,NOM_DIC
+      CHARACTER(LEN=PATH_LEN) NOM_CAS,NOM_DIC
       CHARACTER(LEN=24), PARAMETER :: CODE='POSTEL3D                '
 !
 !
@@ -65,8 +65,7 @@
 !
 ! LECTURE DU FICHIER CAS
 !
-      IF (LNG.EQ.1) WRITE(LU,21)
-      IF (LNG.EQ.2) WRITE(LU,22)
+      WRITE(LU,22)
 !
       DO K=1,MAXKEYWORD
 !
@@ -89,8 +88,13 @@
 !     OUVERTURE DES FICHIERS DICTIONNAIRE ET CAS
 !-----------------------------------------------------------------------
 !
-      NOM_DIC='POSDICO'
-      NOM_CAS='POSCAS'
+      IF(NCAR.GT.0) THEN
+        NOM_DIC=PATH(1:NCAR)//'POSDICO'
+        NOM_CAS=PATH(1:NCAR)//'POSCAS'
+      ELSE
+        NOM_DIC='POSDICO'
+        NOM_CAS='POSCAS'
+      ENDIF
 !
       CALL GET_FREE_ID(ID_DICO)
       OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
@@ -110,7 +114,7 @@
 !
 !     DECRYPTAGE DES CHAINES SUBMIT
 !
-      CALL READ_SUBMIT(POS_FILES,100,CODE,FILE_DESC,MAXKEYWORD)
+      CALL READ_SUBMIT(POS_FILES,100,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
@@ -135,23 +139,17 @@
       NUPRSO = MAX(MOTINT(ADRESS(1,3)),1)
       PESOGR = MAX(MOTINT(ADRESS(1,4)),1)
 !
-!     MOTS CLES LIES DE TYPE CARACTERE
+!     FORMATS
 !
-      BINPRE = MOTCAR(ADRESS(4,14))(1:3)
-      BINCOU = MOTCAR(ADRESS(4,15))(1:3)
-      BINGEO = MOTCAR(ADRESS(4,17))(1:3)
+      POS_FILES(POSPRE)%FMT = MOTCAR( ADRESS(4, 19) )(1:8)
+      POS_FILES(POSHOR)%FMT = MOTCAR( ADRESS(4, 20) )(1:8)
+      POS_FILES(POSVER)%FMT = MOTCAR( ADRESS(4, 21) )(1:8)
+      POS_FILES(POSGEO)%FMT = MOTCAR( ADRESS(4, 18) )(1:8)
 !
-!     FORMATS EN DUR
-!
-      POS_FILES(POSPRE)%FMT=MOTCAR( ADRESS(4, 19) )(1:8)
-      POS_FILES(POSHOR)%FMT=MOTCAR( ADRESS(4, 20) )(1:8)
-      POS_FILES(POSVER)%FMT=MOTCAR( ADRESS(4, 21) )(1:8)
-      POS_FILES(POSGEO)%FMT=MOTCAR( ADRESS(4, 18) )(1:8)
-!
-      POS_FILES(POSPRE)%NAME=MOTCAR( ADRESS(4, 3) )
-      POS_FILES(POSHOR)%NAME=MOTCAR( ADRESS(4, 4) )
-      POS_FILES(POSVER)%NAME=MOTCAR( ADRESS(4, 5) )
-      POS_FILES(POSGEO)%NAME=MOTCAR( ADRESS(4,16) )
+      POS_FILES(POSPRE)%NAME = MOTCAR( ADRESS(4, 3) )
+      POS_FILES(POSHOR)%NAME = MOTCAR( ADRESS(4, 4) )
+      POS_FILES(POSVER)%NAME = MOTCAR( ADRESS(4, 5) )
+      POS_FILES(POSGEO)%NAME = MOTCAR( ADRESS(4,16) )
 !
 !-----------------------------------------------------------------------
 !
@@ -229,8 +227,7 @@
         DO K=1,NC2DV
           NSEG(K) = MIN(DIMENS(2,2*K),DIMENS(2,2*K+1)) - 1
           IF (NSEG(K).LT.1) THEN
-            IF (LNG.EQ.1) WRITE(LU,91) K
-            IF (LNG.EQ.2) WRITE(LU,92) K
+            WRITE(LU,92) K
             CALL PLANTE(0)
           ENDIF
           DO J=0,NSEG(K)
@@ -246,20 +243,13 @@
 ! ARRET EN CAS DE DEMANDE DE COUPES NULLE
 !
       IF (NC2DH+NC2DV.EQ.0) THEN
-        IF (LNG.EQ.1) WRITE(LU,101)
-        IF (LNG.EQ.2) WRITE(LU,102)
+        WRITE(LU,102)
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-21    FORMAT(/,19X,'********************************************',/,
-     &         19X,'*         LECTURE DES PARAMETRES           *',/,
-     &         19X,'*           APPEL DE DAMOCLES              *',/,
-     &         19X,'*     VERIFICATION DES DONNEES LUES        *',/,
-     &         19X,'*           SUR LE FICHIER CAS             *',/,
-     &         19X,'********************************************',/)
 22    FORMAT(/,19X,'********************************************',/,
      &         19X,'*       READING OF THE PARAMETERS          *',/,
      &         19X,'*           CALLING DAMOCLES               *',/,
@@ -269,39 +259,11 @@
 !
 !-----------------------------------------------------------------------
 !
-91    FORMAT('LA COUPE VERTICALE',I2,' EST MAL DEFINIE :',/,
-     &       'IL FAUT AU MOINS 2 ABSCISSES ET 2 ORDONNEES')
 92    FORMAT('VERTICAL CROSS SECTION',I2,' IS NOT WELL DEFINED :',/,
      &       'YOU NEED AT LEAST 2 ABSCISSAE AND 2 ORDONATES')
 !
-101   FORMAT('VOUS N''AVEZ DEMANDE AUCUNE COUPE HORIZONTALE',/,
-     &       'NI AUCUNE COUPE VERTICALE, POSTEL3D N''A RIEN A FAIRE')
 102   FORMAT('YOU HAVE ASKED NO HORIZONTAL CROSS SECTION AND',/,
      &       'NO VERTICAL CROSS SECTION, POSTEL3D HAS NOTHING TO DO')
-!
-!111   FORMAT(' NOMBRE D''ENREGISTREMENTS    : ',I8,///,
-!     &       ' MAILLAGE 2D',/,
-!     &       ' -----------',//,
-!     &       ' NOMBRE DE POINTS 2D         : ',I8,/,
-!     &       ' NOMBRE D''ELEMENTS 2D        : ',I8,/,
-!     &       ' NOMBRE DE POINTS DE BORD 2D : ',I8,///,
-!     &       ' MAILLAGE 3D',/,
-!     &       ' -----------',//,
-!     &       ' NOMBRE DE POINTS 3D         : ',I8,/,
-!     &       ' NOMBRE D''ELEMENTS 3D        : ',I8,/,
-!     &       ' NOMBRE DE PLANS             : ',I8,//)
-!112   FORMAT(' NUMBER OF RECORDS           : ',I8,///,
-!     &       ' 2D MESH',/,
-!     &       ' -------',//,
-!     &       ' NUMBER OF 2D NODES          : ',I8,/,
-!     &       ' NUMBER OF 2D ELEMENTS       : ',I8,/,
-!     &       ' NUMBER OF 2D BOUNDARY NODES : ',I8,///,
-!     &       ' 3D MESH',/,
-!     &       ' -------',//,
-!     &       ' NUMBER OF 3D NODES          : ',I8,/,
-!     &       ' NUMBER OF 3D ELEMENTS       : ',I8,/,
-!     &       ' NUMBER OF LEVELS            : ',I8,//)
-!
 !
       RETURN
       END SUBROUTINE

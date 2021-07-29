@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE GETTRI
-!                    *****************
+!                   *****************
+                    SUBROUTINE GETTRI
+!                   *****************
 !
      &(M,MDIFF,TETA,MESH3D,NPLAN,NPOIN2,NSEG2D,IELM3,NELEM2)
 !
@@ -61,7 +61,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: M(NPOIN2*NPLAN,*)
 !
       TYPE(BIEF_OBJ),  INTENT(INOUT)  :: MDIFF
-      TYPE(BIEF_MESH), INTENT(IN)     :: MESH3D
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
 !
 !-----------------------------------------------------------------------
 !

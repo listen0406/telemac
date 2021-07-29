@@ -1,6 +1,6 @@
-!                    ***************************
-                     MODULE DECLARATIONS_TELEMAC
-!                    ***************************
+!                   ***************************
+                    MODULE DECLARATIONS_TELEMAC
+!                   ***************************
 !
 !
 !***********************************************************************
@@ -13,6 +13,11 @@
 !+        09/05/2014
 !+        V7P0
 !+   Parameter MODASS added.
+!
+!history  F. HUANG (CLARKSON U.) AND S.E. BOURBAN (HRW)
+!+        19/11/2016
+!+        V7P3
+!+        New modelling component added KHIONE
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -94,11 +99,11 @@
 !
 ! 3./ CODE COUPLING
 !
-      CHARACTER(LEN=144), TARGET :: COUPLING
+      CHARACTER(LEN=PATH_LEN), TARGET :: COUPLING
 !
 ! 4./ NAME OF CURRENT CODE (SEE BIEF_OPEN_FILES AND CONFIG_CODE)
 !
-      CHARACTER(LEN=24) :: NAMECODE,NNAMECODE(4)
+      CHARACTER(LEN=24) :: NAMECODE,NNAMECODE(6)
 !
 ! 5./ DIFFERENT WAYS OF SPLITTING PRISMS :
 !
@@ -230,26 +235,20 @@
 !     TETRA : SEE EXPLANATIONS ABOVE, THE 0 CORRESPOND TO SITUATIONS
 !             THAT NEVER HAPPEN (TETRA(1,1,1,... OR TETRA(2,2,2,...)
       INTEGER :: TETRA(2,2,2,3,4)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA TETRA /
       PARAMETER ( TETRA = RESHAPE( (/
      &    0,1,1,1,1,1,1,0,0,4,4,4,4,4,4,0,0,6,4,5,5,4,6,0,
      &    0,2,2,2,2,2,2,0,0,6,6,6,6,6,6,0,0,3,1,2,2,1,3,0,
      &    0,3,3,3,3,3,3,0,0,5,5,5,5,5,5,0,0,2,3,4,1,6,5,0,
      &    0,4,5,4,6,6,5,0,0,2,3,3,1,2,1,0,0,4,5,3,6,2,1,0
      &    /), SHAPE=(/ 2,2,2,3,4 /) ) )
-!##< SEB @ HRW
 !
 !     NUMBERING OF SEGMENTS IN A TETRAHEDRON
 !     ISEGT(N,I) : POINT NUMBER I OF SEGMENT N. GIVES THE POINT IN
 !                  LOCAL NUMBERING
 !
       INTEGER :: ISEGT(6,2)
-!##> SEB @ HRW: NO DATA STATEMENT FOR TYPES WITH ALLOCATABLE COMPONENTS
-!      DATA ISEGT/
       PARAMETER ( ISEGT = RESHAPE( (/
      &    1,2,3,1,2,3,2,3,1,4,4,4 /), SHAPE=(/ 6,2 /) ) )
-!##< SEB @ HRW
 !
 ! 6./ ASSEMBLY MODE
 !
@@ -284,8 +283,10 @@
       LOGICAL :: DEJA_CPOS2 = .FALSE.
       INTEGER, ALLOCATABLE :: INDIC_CPOS2(:)
       ! positive_depths
-      LOGICAL :: DEJA_PDEPT = .FALSE.
-      INTEGER, ALLOCATABLE :: INDIC_PDEPT(:)
+      LOGICAL :: DEJA_PDEPT_ERIA = .FALSE.
+      INTEGER, ALLOCATABLE :: INDIC_PDEPT_ERIA(:)
+      LOGICAL :: DEJA_PDEPT_NERD = .FALSE.
+      INTEGER, ALLOCATABLE :: INDIC_PDEPT_NERD(:)
       ! cvtrvf_pos
       LOGICAL :: DEJA_CPOS = .FALSE.
       INTEGER, ALLOCATABLE :: INDIC_CPOS(:)
@@ -331,13 +332,19 @@
       TYPE(BIEF_OBJ), TARGET  :: FTILD_WEAK,SHPBUF,SHZBUF,SHZWEA
       ! derive
       LOGICAL :: DEJA_DERIVE = .FALSE.
+      LOGICAL :: DEJA_DROGUES_UTIMP = .FALSE.
       TYPE(BIEF_OBJ) :: SVOID_DERIVE
 !     DEFINE VARIABLES THAT ARE USED IN ALGAE TRANSPORT
 !     THESE ARE NECESSARY IF NFLOT_MAX IS TOO LARGE
       LOGICAL :: INIT_ALG = .TRUE.
+      LOGICAL :: ALG_DISLODGE = .FALSE.
+      REAL :: SECU_DROGUES = 1.0
       INTEGER SIZEBUF2_D
       DOUBLE PRECISION,DIMENSION(:)  ,ALLOCATABLE::BUFF_1D_D
       DOUBLE PRECISION,DIMENSION(:,:),ALLOCATABLE::BUFF_2D_D
+      INTEGER, DIMENSION(:), ALLOCATABLE :: BUFF_ELT_I
+!     VARIABLE FOR DROGUES OUTPUT
+      INTEGER IFRAME
 !
 ! 7./ CHECKING THE MESH
 !
@@ -347,13 +354,9 @@
 !
 !-----------------------------------------------------------------------
 !
-!     IF YES, WATER QUALITY CONSIDERED
-!
-!      LOGICAL WATQUA
-!
-!     WAQ PROCESS (1-O2, 2-BIOMASS, 3-EUTRO 4-MICROPOL 5-THERMIC)
-!
-!      INTEGER WAQPROCESS
+      INTEGER :: GRACJG_CNT = 0
+
+      SAVE
 !
 !-----------------------------------------------------------------------
 !

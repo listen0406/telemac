@@ -18,26 +18,8 @@
 ! ! X,Y            !<-- ! COORDONNEES DES POINTS DU MAILLAGE
 ! ! IKLE           !<-- ! NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
 ! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
-! !________________!____!______________________________________________
-! ! COMMON:        !    !
-! !  GEO:          !    !
-! !    MESH        ! -->! TYPE DES ELEMENTS DU MAILLAGE
-! !    NDP         ! -->! NOMBRE DE NOEUDS PAR ELEMENTS
-! !    NPOIN       ! -->! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! !    NELEM       ! -->! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !    NPMAX       ! -->! DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! !                !    ! (NPMAX = NPOIN + 100)
-! !    NELMAX      ! -->! DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! !                !    ! LES ELEMENTS (NELMAX = NELEM + 200)
-! !  FICH:         !    !
-! !    NRES        !--> ! NUMERO DU CANAL DU FICHIER DE SERAFIN
-! !    NGEO       !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !    NLIM      !--> ! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! !    NFO1      !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! !                !    !
-! !  INFO:         !    !
-! !    LNG         !--> ! LANGUE UTILISEE
-! !    LU          !--> ! CANAL DE SORTIE DES MESSAGES
+! ! NGEO           !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
+! ! NFO1           !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
 ! !________________!____!______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !-----------------------------------------------------------------------
@@ -84,12 +66,7 @@
       ENDDO
       RETURN
  8000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4000)
-      IF (LNG.EQ.2) WRITE (LU,4001)
- 4000 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECTRI : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER DE MAILLAGE TRIGRID.'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4001)
  4001 FORMAT (//,1X,'****************************'
      &        ,/,1X,'SUBROUTINE LECTRI :'
      &        ,/,1X,'ERROR READING TRIGRID FILE.'
@@ -97,12 +74,7 @@
       CALL PLANTE(1)
       STOP
  9000 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4010)
-      IF (LNG.EQ.2) WRITE (LU,4011)
- 4010 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECTRI : FIN DU FICHIER'
-     &        ,/,1X,'DE MAILLAGE RENCONTREE'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4011)
  4011 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECTRI : UNEXPECTED END OF'
      &        ,/,1X,'TRIGRID FILE ENCOUNTERED'
@@ -110,12 +82,7 @@
       CALL PLANTE(1)
       STOP
  8010 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4020)
-      IF (LNG.EQ.2) WRITE (LU,4021)
- 4020 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECTRI : ERREUR DANS LA'
-     &        ,/,1X,'LECTURE DU FICHIER TRIANGLE DE TRIGRID'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4021)
  4021 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECTRI : ERROR READING'
      &        ,/,1X,'TRIGRID TRIANGLE FILE'
@@ -123,12 +90,7 @@
       CALL PLANTE(1)
       STOP
  9010 CONTINUE
-      IF (LNG.EQ.1) WRITE (LU,4030)
-      IF (LNG.EQ.2) WRITE (LU,4031)
- 4030 FORMAT (//,1X,'***************************************'
-     &        ,/,1X,'SOUS-PROGRAMME LECTRI :'
-     &        ,/,1X,'FIN DU FICHIER TRIANGLE RENCONTRE'
-     &        ,/,1X,'***************************************')
+      WRITE (LU,4031)
  4031 FORMAT (//,1X,'***************************************'
      &        ,/,1X,'SUBROUTINE LECTRI : END OF'
      &        ,/,1X,'TRIGRID TRIANGLE FILE ENCOUNTERED'

@@ -1,6 +1,6 @@
-!                    *******************
-                     SUBROUTINE SATUR_O2
-!                    *******************
+!                   *******************
+                    SUBROUTINE SATUR_O2
+!                   *******************
 !
      &(SATO2,FORMCS,WATTEMP,EPS)
 !
@@ -53,11 +53,7 @@
             SATO2 = 468.D0/EPS
           ENDIF
         ELSE
-          IF(LNG.EQ.1) THEN
-            WRITE(LU,100) FORMCS
-          ELSEIF(LNG.EQ.2) THEN
-            WRITE(LU,101) FORMCS
-          ENDIF
+          WRITE(LU,101) FORMCS
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -65,7 +61,6 @@
 !
 !     ERROR MESSAGES
 !
-100   FORMAT(1X,'FORMULE DE CS:',I3,/,1X, 'NON PROGRAMMEE')
 101   FORMAT(1X,'CS FORMULA :',I3,/,1X, 'NOT AVAILABLE')
 !
 !-----------------------------------------------------------------------

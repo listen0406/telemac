@@ -1,11 +1,11 @@
-!                        *****************
-                         SUBROUTINE CVSP_P
-!                        *****************
+!                       *****************
+                        SUBROUTINE CVSP_P
+!                       *****************
 !
      &(PATH_PRE,FILE_PRE,JG)
 !
 !***********************************************************************
-! SISYPHE   V7P0                                   14/03/2013
+! SISYPHE   V7P2                                   16/05/2017
 !***********************************************************************
 !
 !brief   CSV-FILE OUTPUT OF A VERTICAL SORTING PROFILE IN POINT J
@@ -24,6 +24,10 @@
 !+        02/01/2014
 !+        V7P0
 !+   Use of KNOGL replaced by GLOBAL_TO_LOCAL_POINT.
+!
+!history UWE MERKEL, R. KOPMANN (BAW)
+!+        2016 / 2017
+!+        V6P3 / V7P2
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| JG             |<--| GLOBAL POINT NUMBER
@@ -48,7 +52,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=100) DEBUGFILE
-      CHARACTER(LEN=5) OCSTR
+      CHARACTER(LEN=7) OCSTR
       INTEGER I, K, J
       DOUBLE PRECISION AT, BSUM
       INTEGER :: ID
@@ -59,20 +63,20 @@
       J = JG
       OUTPUTCOUNTER = OUTPUTCOUNTER + 1
 !
-!     GLOBAL NUMBERS TO GLOBAL NUMBERS
+!     GLOBAL NUMBERS TO LOCAL NUMBERS
 !
       IF(NCSIZE.GT.1) THEN
         J = GLOBAL_TO_LOCAL_POINT(JG,MESH)
       ENDIF
 !
-      WRITE(UNIT=OCSTR, FMT='(I5)') OUTPUTCOUNTER
-      DO I=1,5
+      WRITE(UNIT=OCSTR, FMT='(I7)') OUTPUTCOUNTER
+      DO I=1,7
         IF(OCSTR(I:I)==' ') OCSTR(I:I)='0'
       ENDDO
 !
       WRITE(UNIT=DEBUGFILE, FMT='(A,A,A,A,I8,A,G15.8,A)')
      &     PATH_PRE,OCSTR,'_',FILE_PRE,
-     &     JG,'_T_',AT,'.VSP.CSV'
+     &     JG,'_T_',AT,'_VSP.CSV'
 
       DO I=1,LEN_TRIM(DEBUGFILE)
         IF(DEBUGFILE(I:I)==' ') DEBUGFILE(I:I)='_'
@@ -83,7 +87,7 @@
         OPEN(ID, FILE=DEBUGFILE, STATUS='UNKNOWN' )
         REWIND ID
         WRITE(ID,*)
-     &       "J K FD50(I) AT PRO_D(K_I) PRO_F(K_I) X Y D50 ALT T H"
+     &"J K FD50(I) AT PRO_D(K_I) PRO_F(K_I) X Y D50 ALT TOB HEIGHT"
 !
         DO K=1,PRO_MAX(J)
           BSUM = 0.D0

@@ -22,24 +22,18 @@
 /   (3) dans la rubrique CONDITIONS INITIALES :                      /
 /   - COTE INITIALE DU PLAN D'EAU AU REPOS : niveau marin par rapport/
 /          au Zero Hydrographique (metres)                           /
-/   et éventuellement :                                              /
+/   et eventuellement :                                              /
 /   - FREQUENCE DE PIC INITIALE : meme valeur qu'aux limites         /
 /   - DIRECTION PRINCIPALE 1 INITIALE : meme valeur qu'aux limites   /
 /                                                                    /
 /   NE PAS TOUCHER AUX AUTRES MOTS-CLES QUI SONT CORRECTS A PRIORI.  /
 /                                                                    /
 /********************************************************************/
-/PROCESSEURS PARALLELES = 2
-/DEBUGGER = 1
 /--------------------------------------------------------------------/
 /     FICHIERS
 /--------------------------------------------------------------------/
- STEERING FILE = './exterieur_calais_v6p0.cas'
  GEOMETRY FILE = './exterieur_calais.geo'
  BOUNDARY CONDITIONS FILE = './exterieur_calais.conlim'
-/VALIDATION = OUI
-/FICHIER DE REFERENCE = './ref_tom_calais_v5p8.slf'
-/
  2D RESULTS FILE = './exterieur_calais.r2d'
  PUNCTUAL RESULTS FILE = 'exterieur_calais.spe'
  1D SPECTRA RESULTS FILE = 'test1D.txt'

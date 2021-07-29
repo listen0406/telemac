@@ -1,6 +1,6 @@
-!                    *************************
-                     SUBROUTINE BEDLOAD_DIFFIN
-!                    *************************
+!                   *************************
+                    SUBROUTINE BEDLOAD_DIFFIN
+!                   *************************
 !
      &(U, V, NBOR, XNEBOR, YNEBOR, MASKEL, NELBOR, NPTFR,
      & KENT, KSORT, KLOG, KDIR, KDDL, KNEU, MSK, CLT, LITBOR,
@@ -149,8 +149,7 @@
         ELSEIF(CLT%I(K1).EQ.KENT.OR.CLT%I(K2).EQ.KENT) THEN
           MASKTR%ADR(DIR)%P%R(IELEB) = 1.D0
         ELSE
-          IF (LNG == 1) WRITE(LU,101)
-          IF (LNG == 2) WRITE(LU,102)
+          WRITE(LU,102)
           CALL PLANTE(1)
           STOP
         ENDIF
@@ -187,15 +186,11 @@
         ! IV.3 - ERROR: UNKNOWN LITBOR VALUE
         ! ----------------------------------------
         ELSE
-          IF (LNG == 1) WRITE(LU,11) K, LITBOR%I(K)
-          IF (LNG == 2) WRITE(LU,12) K, LITBOR%I(K)
+          WRITE(LU,12) K, LITBOR%I(K)
           CALL PLANTE(1)
           STOP
         ENDIF
       ENDDO
-      !----------------------------------------------------------------!
-101   FORMAT(' BEDLOAD_DIFFIN : CAS NON PREVU')
-11    FORMAT(' BEDLOAD_DIFFIN : POINT ',1I8,' LITBOR= ',1I8,' ?')
       !----------------------------------------------------------------!
 102   FORMAT(' BEDLOAD_DIFFIN: UNEXPECTED CASE')
 12    FORMAT(' BEDLOAD_DIFFIN: POINT ',1I8,' LITBOR= ',1I8,' ?')

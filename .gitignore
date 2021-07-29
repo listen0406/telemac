@@ -1,1 +1,32 @@
+<<<<<<< HEAD
 .vscode/settings.json
+=======
+# Builds directory
+builds/
+
+# Python byte-code files
+*.pyc
+
+# Compiled object files and libraries
+*.o
+*.a
+*.so
+*.obj
+*.lib
+*.dll
+
+# Backup files
+*~
+
+# Makefiles
+configs/makefile*
+!configs/makefile.template
+
+# pysource files
+configs/pysource*
+!configs/pysource.template.*
+
+# Validation directories and generated images
+examples/*/*/vnv_*/
+examples/*/*/img/*.png
+>>>>>>> 6f57d9459f8dca2793e75a945984735c7f5d59a9

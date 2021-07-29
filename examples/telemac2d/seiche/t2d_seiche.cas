@@ -1,6 +1,6 @@
 /-------------------------------------------------------------------/
 / TELEMAC-2D       -  VALIDATION TEST CASE NUMBER  -                /
-/                       SEICHE SOLUTION                   /
+/                            SEICHE SOLUTION                        /
 /-------------------------------------------------------------------/
 /
 /----------------------------------------------
@@ -26,12 +26,10 @@ VARIABLE TIME-STEP              = YES
 DURATION                        = 300
 DESIRED COURANT NUMBER          = 0.8
 MASS-BALANCE                    = YES
-INFORMATION ABOUT SOLVER        = YES
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 /
-COMPUTATION CONTINUED           = NO
 INITIAL CONDITIONS              = 'PARTICULAR'
 /
 /----------------------------------------------
@@ -40,25 +38,22 @@ INITIAL CONDITIONS              = 'PARTICULAR'
 /
 LAW OF BOTTOM FRICTION          = 0
 TURBULENCE MODEL                = 1
-VELOCITY DIFFUSIVITY            = 0
+VELOCITY DIFFUSIVITY            = 0.
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS
 /----------------------------------------------
 /
 EQUATIONS                       = 'SAINT-VENANT FV'
-FINITE VOLUME SCHEME            = 2
+FINITE VOLUME SCHEME            = 1
+FINITE VOLUME SCHEME SPACE ORDER = 2
 NUMBER OF PRIVATE ARRAYS        = 1
-TIDAL FLATS                     = YES
-TYPE OF ADVECTION               = 1;5
-SUPG OPTION                     = 2;2
-DISCRETIZATIONS IN SPACE        = 11;11
-SOLVER ACCURACY                 = 1.E-4
-SOLVER                          = 7
-SOLVER OPTION                   = 3
-PRECONDITIONING                 = 2
-IMPLICITATION FOR DEPTH         = 1.
-IMPLICITATION FOR VELOCITY      = 0.6
-INITIAL GUESS FOR H             = 1
 /
-&FIN
+/  KEYWORDS COMMENTED BECAUSE FV SCHEMES ARE USED
+/
+/TIDAL FLATS                     = YES
+/SOLVER ACCURACY                 = 1.E-4
+/SOLVER                          = 7
+/SOLVER OPTION                   = 3
+/IMPLICITATION FOR DEPTH         = 1.
+/IMPLICITATION FOR VELOCITY      = 0.6

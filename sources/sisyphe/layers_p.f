@@ -1,19 +1,21 @@
-!                    *******************
-                     SUBROUTINE LAYERS_P
-!                    *******************
+!                   *******************
+                    SUBROUTINE LAYERS_P
+!                   *******************
 !
-     &(PATH_PRE,JG)
+     &(PATH_PRE,FILE_PRE,JG)
 !
 !***********************************************************************
-! SISYPHE   V6P2                                   21/06/2011
+! SISYPHE   V7P2                                   16/05/2017
 !***********************************************************************
 !
 !BRIEF   .CSV-FILE OUTPUT OF A LAYER PROFILE IN POINT J
 !
 !HISTORY  UWE MERKEL
 !+        2011-07-20
-!+
-!+
+!
+!history  Uwe Merkel (UHM) R. Kopmann (BAW)
+!+        23/11/2016, 2017
+!+        V6P3, V7P2
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| JG             |<--| GLOBAL POINT NUMBER
@@ -23,33 +25,41 @@
       USE DECLARATIONS_SISYPHE
       USE BIEF
       USE BIEF_DEF
-      !
+      USE CVSP_OUTPUTFILES
+
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)    :: JG
-      CHARACTER(*),        INTENT(IN )    :: PATH_PRE
+      CHARACTER(*),     INTENT(IN )    :: PATH_PRE,FILE_PRE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       CHARACTER(LEN=100) :: DEBUGFILE
+      CHARACTER(LEN=7)   :: OCSTR
       INTEGER  I,K,J
       DOUBLE PRECISION DEPTH, AT, MYFRA, BSUM
       INTEGER :: ID
 !
 !----------------------------------------------------------------
 !
+      OUTPUTCOUNTER = OUTPUTCOUNTER + 1
+!
+      WRITE(UNIT=OCSTR, FMT='(I7)') OUTPUTCOUNTER
+      DO I=1,7
+        IF(OCSTR(I:I)==' ') OCSTR(I:I)='0'
+      ENDDO
       AT = DT*LT/PERCOU
 !
 !     GLOBAL NUMBERS TO GLOBAL NUMBERS
       J = JG
-!     NOTE JMH : KNOGL WILL BE SUPPRESSED IN FUTURE
       IF(NCSIZE>1) J = GLOBAL_TO_LOCAL_POINT(JG,MESH)
 !
-      WRITE(UNIT=DEBUGFILE, FMT='(A,I8,A,G15.8,A)')
-     &      PATH_PRE,JG,'_T_',AT,'.LAY.CSV'
-      DO I=1,38
+      WRITE(UNIT=DEBUGFILE, FMT='(A,A,A,A,I8,A,G15.8,A)')
+     &     PATH_PRE,OCSTR,'_',FILE_PRE,
+     &     JG,'_T_',AT,'.LAY.CSV'
+      DO I=1,LEN_TRIM(DEBUGFILE)
         IF(DEBUGFILE(I:I)==' ') DEBUGFILE(I:I)='_'
       END DO
 !

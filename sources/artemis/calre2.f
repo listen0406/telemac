@@ -1,10 +1,10 @@
-!                    *****************
-                     SUBROUTINE CALRE2
-!                    *****************
+!                   *****************
+                    SUBROUTINE CALRE2
+!                   *****************
 !
 !
 !***********************************************************************
-! ARTEMIS   V6P1                                   21/08/2010
+! ARTEMIS   V7P3                                     Aug 2017
 !***********************************************************************
 !
 !brief    COMPUTES MEAN PARAMETERS OF THE WAVE SPECTRUM
@@ -35,6 +35,11 @@
 !+   Creation of DOXYGEN tags for automated documentation and
 !+   cross-referencing of the FORTRAN sources
 !
+!history  N.DURAND (HRW)
+!+        August 2017
+!+        V7P3
+!+   DEUPI now defined in DECLARATIONS_ARTEMIS
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -47,20 +52,10 @@
 !
       INTEGER I
 !
-      DOUBLE PRECISION PI,DEUXPI, DHTEST
+      DOUBLE PRECISION DHTEST
 !
-      DOUBLE PRECISION BID
+      INTRINSIC SQRT
 !
-      INTRINSIC SQRT, ATAN2, MOD, ABS, COS, SIN
-!
-!-----------------------------------------------------------------------
-!
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
-      PI = 4.D0 * ATAN( 1.D0 )
-!      PARAMETER (PI = 3.1415926535897932384626433D0)
-!< SEB @ HRW
-      DEUXPI = 2.D0*PI
-      GRAV = 9.81D0
 !-----------------------------------------------------------------------
 !
 !   COMPUTES THE WAVE NUMBER: K
@@ -76,10 +71,9 @@
 !
 ! MEAN OMEGA STORED IN T1
 !
-      CALL OS( 'X=1/Y   ', T1   , T01  , SBID  , BID    )
-      CALL OS( 'X=CX    ', T1   , SBID , SBID  , DEUXPI )
-!      CALL OS( 'X=C     ', T1 , SBID , SBID , DEUXPI/PERPIC )
-      CALL OS( 'X=Y     ',OMEGAM, T1   , SBID  , BID    )
+      CALL OS('X=1/Y   ',X=T1, Y=T01)
+      CALL OS('X=CX    ',X=T1, C=DEUPI)
+      CALL OS('X=Y     ',X=OMEGAM, Y=T1)
 !
 !=======================================================================
 ! COMPUTES MEAN K
@@ -87,8 +81,8 @@
 !
 ! OMEGA**2 * H / GRAV
 !
-      CALL OS( 'X=YZ    ', X=T2 , Y=T1 , Z=T1 )
-      CALL OS( 'X=CXY   ', T2 , H  , SBID , 1.D0/GRAV )
+      CALL OS('X=YZ    ', X=T2 , Y=T1 , Z=T1 )
+      CALL OS('X=CXY   ', X=T2 , Y=H  , C=1.D0/GRAV )
 !
 !     INITIALISES DHTEST
 !
@@ -110,9 +104,9 @@
 ! COMPUTES MEAN C
 !=======================================================================
 !
-      CALL OS( 'X=1/Y   ', T1 , T01  , SBID  , BID )
-      CALL OS( 'X=CX    ', T1 , SBID  , SBID  , DEUXPI )
-      CALL OS( 'X=Y/Z   ', C  , T1   , K    , BID )
+      CALL OS('X=1/Y   ', X=T1, Y=T01)
+      CALL OS('X=CX    ', X=T1, C=DEUPI)
+      CALL OS('X=Y/Z   ', X=C, Y=T1, Z=K)
 !
 !
 !=======================================================================

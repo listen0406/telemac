@@ -1,9 +1,9 @@
-!                    ********************
-                     SUBROUTINE CHAR_WEAK
-!                    ********************
+!                   ********************
+                    SUBROUTINE CHAR_WEAK
+!                   ********************
 !
      &(FTILD,FTILD_WEAK,SURFAC,IKLE,NPOIN,NELEM,NELMAX,NG,NGAUSS,
-     & MESH,T1,T2,TB,AGGLO,IELM,NPLAN,Z,CV1,AM1,SLV,UNSV,LISTIN,SOLV)
+     & MESH,T2,TB,AGGLO,IELM,NPLAN,Z,CV1,AM1,SLV,UNSV,LISTIN,SOLV)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -48,7 +48,7 @@
       LOGICAL, INTENT(IN)             :: LISTIN,SOLV
       DOUBLE PRECISION, INTENT(IN)    :: SURFAC(NELMAX),AGGLO,Z(*)
       TYPE(BIEF_OBJ), INTENT(IN)      :: FTILD_WEAK,UNSV
-      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FTILD,T1,T2,TB,CV1,AM1
+      TYPE(BIEF_OBJ), INTENT(INOUT)   :: FTILD,T2,TB,CV1,AM1
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(SLVCFG), INTENT(INOUT)     :: SLV
 !
@@ -71,22 +71,12 @@
       ENDDO
 !
       IF(NG.NE.NELEM*NGAUSS.AND.IELM.EQ.11) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHAR_WEAK : MAUVAIS NOMBRE DE POINTS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHAR_WEAK: BAD NUMBER OF POINTS'
-        ENDIF
+        WRITE(LU,*) 'CHAR_WEAK: BAD NUMBER OF POINTS'
         WRITE(LU,*) 'NG=',NG,' NELEM=',NELEM,' NGAUSS=',NGAUSS
         CALL PLANTE(1)
         STOP
       ELSEIF(NG.NE.NELEM*(NPLAN-1)*NGAUSS.AND.IELM.EQ.41) THEN
-        IF(LNG.EQ.1) THEN
-          WRITE(LU,*) 'CHAR_WEAK : MAUVAIS NOMBRE DE POINTS'
-        ENDIF
-        IF(LNG.EQ.2) THEN
-          WRITE(LU,*) 'CHAR_WEAK: BAD NUMBER OF POINTS'
-        ENDIF
+        WRITE(LU,*) 'CHAR_WEAK: BAD NUMBER OF POINTS'
         WRITE(LU,*) 'NG=',NG,' NELEM=',NELEM,' NGAUSS=',NGAUSS
         WRITE(LU,*) 'NPLAN=',NPLAN
         CALL PLANTE(1)
@@ -483,9 +473,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,10) NGAUSS
-        IF(LNG.EQ.2) WRITE(LU,11) NGAUSS
-10      FORMAT(1X,'CHAR_WEAK : OPTION NON PREVUE :'    ,I6)
+        WRITE(LU,11) NGAUSS
 11      FORMAT(1X,'CHAR_WEAK: OPTION NOT IMPLEMENTED:',I6)
         CALL PLANTE(1)
         STOP
@@ -505,8 +493,8 @@
 !       PARTIALLY LUMPING THE MASS-MATRIX
 !
         CALL LUMP(T2,AM1,MESH,AGGLO)
-        CALL OM( 'M=CN    ' , AM1 , AM1 , FTILD  , 1.D0-AGGLO , MESH )
-        CALL OM( 'M=M+D   ' , AM1 , AM1 , T2     , 0.D0       , MESH )
+        CALL OM('M=CM    ', M=AM1, C=1.D0-AGGLO, MESH=MESH)
+        CALL OM('M=M+D   ', M=AM1, D=T2, MESH=MESH)
 !
 !       INITIAL GUESS (AS IF MATRIX LUMPED...)
 !
@@ -516,13 +504,11 @@
 !
 !       SOLUTION OF THE SYSTEM (WITHOUT BOUNDARY CONDITIONS...)
 !
-!> SEB @ HRW: ALGORITHMIC DIFFERENTIATION
 #if defined COMPAD
         CALL AD_SOLVE(FTILD,AM1,CV1,TB,SLV,LISTIN,MESH,MESH%M)
 #else
         CALL SOLVE(FTILD,AM1,CV1,TB,SLV,LISTIN,MESH,MESH%M)
 #endif
-!< SEB @ HRW
 !
       ENDIF
 !

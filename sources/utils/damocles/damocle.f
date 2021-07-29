@@ -1,6 +1,6 @@
-!                    ******************
-                     SUBROUTINE DAMOCLE
-!                    ******************
+!                   ******************
+                    SUBROUTINE DAMOCLE
+!                   ******************
 !
      &( ADRESS , DIMENS , NMAX   , DOC    , LLNG , LLU ,
      &  MOTINT , MOTREA , MOTLOG , MOTCAR ,
@@ -72,6 +72,7 @@
 !|                |   | =10 : FICHIER CAS  : SUBMIT + VALEUR LANCEUR
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
       INTEGER            ,INTENT(IN)  :: NMAX,LLU,NFICMO,NFICDA
@@ -81,12 +82,8 @@
       LOGICAL            ,INTENT(OUT) :: MOTLOG(*)
       LOGICAL            ,INTENT(IN)  :: DOC, GESTD
       CHARACTER(LEN=72)  ,INTENT(OUT) :: MOTCLE(4,*)
-      CHARACTER(LEN=144) ,INTENT(OUT) :: MOTCAR(*)
-!> JR @ RWTH: ASSUMED SIZE ARRAY (*)
-!     NO DEFAULT INITIALISATION FOR USER TYPE COMPONENTS ALLOWED
+      CHARACTER(LEN=PATH_LEN) ,INTENT(OUT) :: MOTCAR(*)
       DOUBLE PRECISION   ,INTENT(INOUT) :: MOTREA(*)
-!      DOUBLE PRECISION   ,INTENT(OUT) :: MOTREA(*)
-!< JR @ RWTH
 !
 !     AUTOMATIC ARRAYS
 !
@@ -94,8 +91,9 @@
       INTEGER            :: SIZE(4,NMAX)
       INTEGER            :: INDIC(4,NMAX)
       LOGICAL            :: DEFLOG(NMAX),USRLOG(NMAX),UTINDX(4,NMAX)
-      CHARACTER(LEN=144) :: MOTATT(4,NMAX),DEFATT(NMAX),USRATT(NMAX)
-      CHARACTER(LEN=144) :: DEFCAR(NMAX),USRCAR(NMAX)
+      CHARACTER(LEN=PATH_LEN) :: MOTATT(4,NMAX),DEFATT(NMAX),
+     & USRATT(NMAX)
+      CHARACTER(LEN=PATH_LEN) :: DEFCAR(NMAX),USRCAR(NMAX)
       DOUBLE PRECISION   :: DEFREA(NMAX),USRREA(NMAX)
 !
       INTEGER,PARAMETER :: NBLANG = 2

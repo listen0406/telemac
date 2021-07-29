@@ -1,6 +1,6 @@
-!                    *****************
-                     SUBROUTINE VC13AA
-!                    *****************
+!                   *****************
+                    SUBROUTINE VC13AA
+!                   *****************
 !
      &( XMUL,SF,F,XEL,YEL,
      &  IKLE1,IKLE2,IKLE3,IKLE4,NELEM,NELMAX,W1,W2,W3 , ICOORD )
@@ -144,10 +144,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,200) ICOORD
-        IF(LNG.EQ.2) WRITE(LU,201) ICOORD
-200     FORMAT(1X,'VC13AA (BIEF) : COMPOSANTE IMPOSSIBLE ',
-     &            1I6,' VERIFIER ICOORD')
+        WRITE(LU,201) ICOORD
 201     FORMAT(1X,'VC13AA (BIEF) : IMPOSSIBLE COMPONENT ',
      &            1I6,' CHECK ICOORD')
         CALL PLANTE(0)
@@ -203,8 +200,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-        IF (LNG.EQ.2) WRITE(LU,201) ICOORD
+        WRITE(LU,201) ICOORD
         CALL PLANTE(1)
         STOP
 !
@@ -258,8 +254,7 @@
 !
       ELSE
 !
-        IF (LNG.EQ.1) WRITE(LU,200) ICOORD
-        IF (LNG.EQ.2) WRITE(LU,200) ICOORD
+        WRITE(LU,201) ICOORD
         CALL PLANTE(1)
         STOP
 !
@@ -299,8 +294,7 @@
 !
       ELSE
 !
-        IF(LNG.EQ.1) WRITE(LU,200) ICOORD
-        IF(LNG.EQ.2) WRITE(LU,200) ICOORD
+        WRITE(LU,201) ICOORD
         CALL PLANTE(1)
         STOP
 !
@@ -312,11 +306,7 @@
 !
 !-----------------------------------------------------------------------
 !
-        IF(LNG.EQ.1) WRITE(LU,101) IELMF,SF%NAME
-        IF(LNG.EQ.2) WRITE(LU,102) IELMF,SF%NAME
-101     FORMAT(1X,'VC13AA (BIEF) :',/,
-     &         1X,'DISCRETISATION DE F : ',1I6,' CAS NON PREVU',/,
-     &         1X,'NOM REEL DE F : ',A6)
+        WRITE(LU,102) IELMF,SF%NAME
 102     FORMAT(1X,'VC13AA (BIEF) :',/,
      &         1X,'DISCRETISATION OF F : ',1I6,' NOT IMPLEMENTED',/,
      &         1X,'REAL NAME OF F: ',A6)
