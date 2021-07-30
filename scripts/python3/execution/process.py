@@ -685,18 +685,30 @@ def print_twice(pipe, ofile, last_line):
         # has stopped.
         if dat == b'':
             if not lastlineempty:
-                print(dat.decode('utf-8'))
-                if ofile is not None:
-                    # Write to sortiefile (if requested)
-                    ofile.write(dat.decode('utf-8')+'\n')
+                try:
+                    print(dat.decode('utf-8'))
+                    if ofile is not None:
+                        # Write to sortiefile (if requested)
+                        ofile.write(dat.decode('utf-8')+'\n')
+                except:
+                    print(dat.decode('ISO-8859-1'))
+                    if ofile is not None:
+                        # Write to sortiefile (if requested)
+                        ofile.write(dat.decode('ISO-8859-1')+'\n')
                 # Set to avoid printing multiple consecutive newlines
                 lastlineempty = True
         else:
             lastlineempty = False
-            print(dat.decode('utf-8'))
-            if ofile is not None:
-                # Write to sortiefile (if requested)
-                ofile.write(dat.decode('utf-8')+'\n')
+            try:
+                print(dat.decode('utf-8'))
+                if ofile is not None:
+                    # Write to sortiefile (if requested)
+                    ofile.write(dat.decode('utf-8')+'\n')
+            except:
+                print(dat.decode('ISO-8859-1'))
+                if ofile is not None:
+                    # Write to sortiefile (if requested)
+                    ofile.write(dat.decode('ISO-8859-1')+'\n')
             last_dat = dat
 
     last_line.append(last_dat)
