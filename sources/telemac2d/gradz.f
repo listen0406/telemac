@@ -256,7 +256,7 @@
       ENDDO
 !
 !  FOR PARALLELILSM
-      IF(NCSIZE.GT.1) THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=2 SUM OF CONTRIBUTIONS
+      IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
         CALL PARCOM2(DSP,DSM,DSM,NPOIN,1,2,2,MESH )
       ENDIF
 !
@@ -287,6 +287,6 @@
      &               MAX(0.D0,CORR(NUBO2))*MAX(0.D0,-DSH)
       ENDDO
 !-----------------------------------------------------------------------
-
+!
       RETURN
       END

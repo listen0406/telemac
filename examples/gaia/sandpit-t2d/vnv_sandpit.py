@@ -111,7 +111,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_scal:T2DRES',
                             'vnv_para:T2DRES',
-                            eps=[1.2e-4])
+                            eps=[1.3e-4])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_bl8:GAIRES',

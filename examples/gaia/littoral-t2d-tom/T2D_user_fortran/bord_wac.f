@@ -1,6 +1,6 @@
-!                  *******************
-                   SUBROUTINE BORD_WAC
-!                  *******************
+!                 *******************
+                  SUBROUTINE BORD_WAC
+!                 *******************
 !
      &(F,NPLAN,NF,NPOIN2,IP)
 !
@@ -23,20 +23,19 @@
 !***********************************************************************
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC ,ONLY : MESH, NCSIZE
+      USE DECLARATIONS_TOMAWAC ,ONLY : MESH
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_PARALLEL, ONLY : P_MAX, P_MIN
 !
       IMPLICIT NONE
 !
-      INTEGER NPLAN,NF,NPOIN2,NPTFR,LT,NPRIV
+      INTEGER NPLAN,NF,NPOIN2
 !
       DOUBLE PRECISION F(NPOIN2,NPLAN,NF)
 !
       INTEGER IFF,IPLAN
       INTEGER IP, IMIL, IDRO, IGAU
       DOUBLE PRECISION DUMMY(100,100)
-      DOUBLE PRECISION P_DMAX, P_DMIN
-      EXTERNAL P_DMAX, P_DMIN
 !
 !***********************************************************************
 !
@@ -62,8 +61,8 @@
 !
       DO IFF=1,NF
         DO IPLAN=1,NPLAN
-          DUMMY(IPLAN,IFF) = P_DMAX(DUMMY(IPLAN,IFF))+
-     &                       P_DMIN(DUMMY(IPLAN,IFF))
+          DUMMY(IPLAN,IFF) = P_MAX(DUMMY(IPLAN,IFF))+
+     &                       P_MIN(DUMMY(IPLAN,IFF))
         ENDDO
       ENDDO
 !
@@ -72,14 +71,14 @@
       IF(IGAU.GT.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
-           F(IGAU,IPLAN,IFF) = DUMMY(IPLAN,IFF)
+            F(IGAU,IPLAN,IFF) = DUMMY(IPLAN,IFF)
           ENDDO
         ENDDO
       ENDIF
       IF(IDRO.GT.0) THEN
         DO IFF=1,NF
           DO IPLAN = 1,NPLAN
-           F(IDRO,IPLAN,IFF) = DUMMY(IPLAN,IFF)
+            F(IDRO,IPLAN,IFF) = DUMMY(IPLAN,IFF)
           ENDDO
         ENDDO
       ENDIF

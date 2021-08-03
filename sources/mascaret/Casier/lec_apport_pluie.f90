@@ -148,7 +148,7 @@ subroutine LEC_APPORT_PLUIE ( &
 
    pathNode = 'parametresApportDeversoirs/apportCasier/numLoi'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) itab1
+   read(unit=line, fmt=*) itab2
 
    do iapport = 1 , nombre_apport
 

@@ -5,7 +5,7 @@ from os import path, remove
 import numpy as np
 import matplotlib.tri as mtri
 from data_manip.extraction.telemac_file import TelemacFile
-from utils.polygon import points_in_poly
+from utils.polygon import points_in_poly, import_poly_from_i2sfile
 from scipy.spatial import cKDTree
 
 def interp_triangle_area(xtri, ytri, x, y):
@@ -28,7 +28,7 @@ def interp_triangle_area(xtri, ytri, x, y):
 
 
 def interp_triangle_prepare(connection, xtri, ytri, x, y,
-                            extrap=False):
+                            maskzone, extrap=False):
     """
      This function determines all preprocessing for trainagle interpolation
 
@@ -65,13 +65,13 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
     coord_index[:] = np.nan
 
     # Excluding out of mesh points
-    mask = intri != -1
-    nomask = np.logical_not(mask)
+    masktri = intri != -1
+    nomask = np.logical_not(masktri)
 
     for i in range(3):
-        coord_index[mask, i] = connection[intri[mask], i]
-        coordx[mask, i] = xtri[connection[intri[mask], i]]
-        coordy[mask, i] = ytri[connection[intri[mask], i]]
+        coord_index[masktri, i] = connection[intri[masktri], i]
+        coordx[masktri, i] = xtri[connection[intri[masktri], i]]
+        coordy[masktri, i] = ytri[connection[intri[masktri], i]]
 
     interp_coef = interp_triangle_area(coordx, coordy, x, y)
 
@@ -83,6 +83,9 @@ def interp_triangle_prepare(connection, xtri, ytri, x, y,
         coord_index[nomask, 0] = index
         interp_coef[nomask, :] = [1., 0., 0.]
 
+    coord_index[maskzone, :] = [-1, -1, -1]
+    interp_coef[maskzone, :] = [1., 0., 0.]
+        
     return coord_index, interp_coef
 
 
@@ -111,13 +114,13 @@ def connect_tel2tom(tel_file, tom_file,
 
     # tel2tom
     print("  ~> Building tel2tom")
-    if contour_tel is not None:
+    if contour_tom is not None:
         # Select points within contour
-        mask = points_in_poly(xy_t2d, contour_tel)
+        poly_tom = import_poly_from_i2sfile(contour_tom)
+        maskzone = np.logical_not(points_in_poly(xy_tom, poly_tom))
     else:
-        mask = np.zeros(len(x_tom), dtype=np.bool)
-        mask[:] = True
-
+        maskzone = np.zeros(len(x_tom), dtype=np.bool)
+        maskzone[:] = False
     root, ext = path.splitext(tom_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
 
@@ -134,19 +137,19 @@ def connect_tel2tom(tel_file, tom_file,
 
     print(res_file, res_bnd_file)
     res = TelemacFile(res_file, bnd_file=res_bnd_file, access='w')
-    connect_send_recv('TEL2TOM', mask, t2d, tom, res)
+    connect_send_recv('TEL2TOM', maskzone, t2d, tom, res)
     res.close()
     print("  - Created {} and {}".format(res_file, res_bnd_file))
 
     # tom2tel
     print("  ~> Building tom2tel")
-    if contour_tom is not None:
+    if contour_tel is not None:
         # Select points within contour
-        mask = points_in_poly(xy_tom, contour_tom)
+        poly_tel = import_poly_from_i2sfile(contour_tel)
+        maskzone = points_in_poly(xy_t2d, poly_tel)
     else:
-        mask = np.zeros(len(x_t2d), dtype=np.bool)
-        mask[:] = True
-
+        maskzone = np.zeros(len(x_t2d), dtype=np.bool)
+        maskzone[:] = False
     root, ext = path.splitext(tel_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
 
@@ -162,7 +165,7 @@ def connect_tel2tom(tel_file, tom_file,
         res_bnd_file = None
 
     res = TelemacFile(res_file, bnd_file=res_bnd_file, access='w')
-    connect_send_recv('TOM2TEL', mask, tom, t2d, res)
+    connect_send_recv('TOM2TEL', maskzone, tom, t2d, res)
     res.close()
     print("  - Created {} and {}".format(res_file, res_bnd_file))
 
@@ -200,8 +203,8 @@ def connect_send_recv(var_name, mask, send, recv, out):
     """
     send.set_kd_tree()
     coord_index, interp_coef = interp_triangle_prepare(\
-            send.ikle2, send.meshx, send.meshy,
-            recv.meshx[mask], recv.meshy[mask],
+            send.ikle2, send.meshx, send.meshy,\
+            recv.meshx, recv.meshy, mask,\
             extrap=True)
     out.read(recv)
 

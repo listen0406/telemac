@@ -616,7 +616,13 @@
           CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
           ! CONVERT DIRECTIONS BACK
           DO I=1,NPOIN
+            IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
+     &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
+            ELSE
+!     POINT HAS NO INFORMATION 
+              DIRMOY%R(I) = 0.D0
+            ENDIF
           ENDDO
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
