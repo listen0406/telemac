@@ -42,6 +42,8 @@
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      UA         UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

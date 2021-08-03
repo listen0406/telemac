@@ -12,16 +12,18 @@
 !         A SEGMENT
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ELTSEG         |-->| SEGMENTS COMPOSING AN ELEMENT
-!| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| ORISEG         |-->| ORIENTATION OF SEGMENTS FORMING AN
-!|                |   |        ELEMENT 1:ANTI 2:CLOCKWISE
-!| VAR            |-->| VARIABLE TO FIND
-!| DJX1           |<--| GRADIENT X ON THE LEFT TRIANGLE
-!| DJY1           |<--| GRADIENT Y ON THE LEFT TRIANGLE
-!| DJX2           |<--| GRADIENT X ON THE RIGHT TRIANGLE
-!| DJY2           |<--| GRADIENT Y ON THE RIGHT TRIANGLE
-!| NUBO           |-->| GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in]      VAR        VARIABLE TO FIND
+!>@param  [in,out]  DJX1       GRADIENT X ON THE LEFT TRIANGLE
+!>@param  [in,out]  DJY1       GRADIENT Y ON THE LEFT TRIANGLE
+!>@param  [in,out]  DJX2       GRADIENT X ON THE RIGHT TRIANGLE
+!>@param  [in,out]  DJY2       GRADIENT Y ON THE RIGHT TRIANGLE
+!>@param  [in]      IKLE       NUMBERING OF NODES IN THE TRIANGLE
+!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
+!>@param  [in]      ORISEG     ORIENTATION OF SEGMENTS FORMING AN
+!                              ELEMENT 1:ANTI 2:CLOCKWISE
+!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in]      DPX        GRADIENTS AT NODES
+!>@param  [in]      DPY        GRADIENTS AT NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

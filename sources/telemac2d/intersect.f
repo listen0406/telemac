@@ -5,7 +5,7 @@
      &(AAX,AAY,AAC,BBX,BBY,BBC,X_S,Y_S,INFO)
 !
 !***********************************************************************
-! TELEMAC2D   V8P3                                            16/06/2021
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    COMPUTE INTERSECTION POINT OF TWO SEGMENTS
@@ -23,6 +23,7 @@
 !                     |BBX BBY|      |BBC BBY|      |BBX BBC|
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -41,7 +42,7 @@
       DY = AAX*BBC - AAC*BBX
 !
       IF (DD .EQ. 0.D0) THEN
-        WRITE(*,*) "WARNING! ABORT INTERSECTION: COLINEAR SEGMENTS"
+        WRITE(LU,*) 'WARNING! ABORT INTERSECTION: COLINEAR SEGMENTS'
         X_S = 0.D0
         Y_S = 0.D0
         INFO = 0

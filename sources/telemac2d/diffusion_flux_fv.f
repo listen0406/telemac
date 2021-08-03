@@ -6,7 +6,7 @@
      & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD,DX,DY)
 !
 !***********************************************************************
-! TELEMAC2D   V8P3                                            16/06/2021
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    COMPUTES THE DIFFUSION TERMS.
@@ -17,17 +17,17 @@
 !>@param  [in]      DPX        GRADIENTS OF AT NODES
 !>@param  [in]      DPY        GRADIENTS OF AT NODES
 !>@param  [in,out]  CE         FLUX AT TIME N
-!>@param  [in]      VNOCL
-!>@param  [in]      ELTSEG
-!>@param  [in]      NUBO
-!>@param  [in]      IFABOR
+!>@param  [in]      VNOCL      NORMAL VECTOR TO THE INTERFACE
+!>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
+!>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
+!>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
 !>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in]      MVIS       DIFFUSION SCHEME
 !>@param  [in]      VISC       DIFFUSIVITY
-!>@param  [in]      COORD_G    COORDINATES OF TRIANGLES CENTERS
-!>@param  [in]      COORD_S    COORDINATES OF OPPOSITE NODES
+!>@param  [in]      COORD_R    COORDINATES OF INTERPOLATION POINTS
+!>@param  [in]      ALPHA_R    LINEAR INTERPOLATION WEIGHTS
 !>@param  [in]      LIVAR      TYPE OF BOUNDARY CONDITIONS
 !>@param  [in]      VBORD      IMPOSED BOUNDARY VALUE FOR DIRICHLET BC
 !>@param  [in]      DX         GRADIENTS AT NODES
@@ -111,18 +111,18 @@
 !     BOUNDARY CONDITIONS (STRONG)
       IF(BNDTYP.EQ.2)THEN
         IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
-        DO K=1,NPTFR
-          IS = MESH%NBOR%I(K)
-!         IF DIRICHLET
-          IF(LIVAR(K).EQ.KDIR) THEN
-            VARD(IS) = VBORD(K)
-            TMPF(IS) = 0.D0
-!         IF NEUMANN
-          ELSE
-            VARD(IS) = VAR(IS)
-            TMPF(IS) = 1.D0
-          ENDIF
-        ENDDO
+          DO K=1,NPTFR
+            IS = MESH%NBOR%I(K)
+!           IF DIRICHLET
+            IF(LIVAR(K).EQ.KDIR) THEN
+              VARD(IS) = VBORD(K)
+              TMPF(IS) = 0.D0
+!           IF NEUMANN
+            ELSE
+              VARD(IS) = VAR(IS)
+              TMPF(IS) = 1.D0
+            ENDIF
+          ENDDO
         ENDIF
       ENDIF
 !
@@ -452,23 +452,23 @@
 !     BOUNDARY CONDITIONS (WEAK)
       IF(BNDTYP.EQ.1)THEN
         IF(NPTFR.GT.0)THEN ! FOR PARALLEL CASES
-        DO K=1,NPTFR
-          IS=MESH%NBOR%I(K)
+          DO K=1,NPTFR
+            IS=MESH%NBOR%I(K)
 !
-!         IF DIRICHLET
-          IF(LIVAR(K).EQ.KDIR) THEN
-            VNX=MESH%XNEBOR%R(K+NPTFR)
-            VNY=MESH%YNEBOR%R(K+NPTFR)
-            VNL(K)=SQRT(VNX**2+VNY**2)
+!           IF DIRICHLET
+            IF(LIVAR(K).EQ.KDIR) THEN
+              VNX=MESH%XNEBOR%R(K+NPTFR)
+              VNY=MESH%YNEBOR%R(K+NPTFR)
+              VNL(K)=SQRT(VNX**2+VNY**2)
 !  
-            AUX = VISC(K)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
-            CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
-!           FOR LIMITATION OF THE TIME STEP
-            SAUX(IS) = SAUX(IS) + AUX
-          ENDIF
-!         IF NEUMANN -> NULL FLUX, NO UPDATE NEEDED
+              AUX = VISC(K)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
+              CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
+!             FOR LIMITATION OF THE TIME STEP
+              SAUX(IS) = SAUX(IS) + AUX
+            ENDIF
+!           IF NEUMANN -> NULL FLUX, NO UPDATE NEEDED
 !
-        ENDDO
+          ENDDO
         ENDIF
       ENDIF
 !

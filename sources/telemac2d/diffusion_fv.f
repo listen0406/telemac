@@ -6,7 +6,7 @@
      & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
 !
 !***********************************************************************
-! TELEMAC2D   V8P3                                            16/06/2021
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    PARSER TO CALL THE DIFFUSION ROUTINE.
@@ -19,6 +19,7 @@
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in]      FLBOR      BOUNDARY MASS FLUXES
+!>@param  [in]      W          WORKING TABLE
 !>@param  [in,out]  DJX        GRADIENT PER TRIANGLE
 !>@param  [in,out]  DJY        GRADIENT PER TRIANGLE
 !>@param  [in,out]  DX         GRADIENTS AT NODES

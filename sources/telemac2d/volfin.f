@@ -148,6 +148,8 @@
 !>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  W          WORKING TABLE
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !>@param  [in]      YASMH      LOGICAL: TO TAKE INTO ACCOUNT SMH
 !>@param  [in]      YASMO      IF TRUE FU AND FV ARE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,7 +161,6 @@
      &                                   HC,NEISEG,ICIN,SORDER,
      &                                   IKLE
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

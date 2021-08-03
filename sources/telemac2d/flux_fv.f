@@ -29,6 +29,8 @@
 !>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      VNOIN      NORMAL TO THE INTERFACE
 !>@param  [in,out]  W          WORKING TABLE CONTAINING H,HU,HV
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
