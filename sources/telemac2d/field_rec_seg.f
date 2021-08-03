@@ -210,36 +210,36 @@
           TMP_COM1 = COORD_IJP(1:NSEG,1)
           TMP_COM2 = COORD_IJP(1:NSEG,2)
           CALL PARCOM2_SEG(TMP_COM1,
-       &                   TMP_COM2,
-       &                   TMP_COM2,
-       &                   NSEG,1,1,2,MESH,1,11)
+     &                     TMP_COM2,
+     &                     TMP_COM2,
+     &                     NSEG,1,1,2,MESH,1,11)
           COORD_IJP(1:NSEG,1) = TMP_COM1
           COORD_IJP(1:NSEG,2) = TMP_COM2
 !
           TMP_COM1 = COORD_IJP(1:NSEG,3)
           TMP_COM2 = COORD_IJP(1:NSEG,4)
           CALL PARCOM2_SEG(TMP_COM1,
-       &                   TMP_COM2,
-       &                   TMP_COM2,
-       &                   NSEG,1,1,2,MESH,1,11)
+     &                     TMP_COM2,
+     &                     TMP_COM2,
+     &                     NSEG,1,1,2,MESH,1,11)
           COORD_IJP(1:NSEG,3) = TMP_COM1
           COORD_IJP(1:NSEG,4) = TMP_COM2
 !
           TMP_COM1 = ALPHA_IJP(1:NSEG,1)
           TMP_COM2 = ALPHA_IJP(1:NSEG,2)
           CALL PARCOM2_SEG(TMP_COM1,
-       &                   TMP_COM2,
-       &                   TMP_COM2,
-       &                   NSEG,1,1,2,MESH,1,11)
+     &                     TMP_COM2,
+     &                     TMP_COM2,
+     &                     NSEG,1,1,2,MESH,1,11)
           ALPHA_IJP(1:NSEG,1) = TMP_COM1
           ALPHA_IJP(1:NSEG,2) = TMP_COM2
 !
           TMP_COM1 = ALPHA_IJP(1:NSEG,3)
           TMP_COM2 = ALPHA_IJP(1:NSEG,4)
           CALL PARCOM2_SEG(TMP_COM1,
-       &                   TMP_COM2,
-       &                   TMP_COM2,
-       &                   NSEG,1,1,2,MESH,1,11)
+     &                     TMP_COM2,
+     &                     TMP_COM2,
+     &                     NSEG,1,1,2,MESH,1,11)
           ALPHA_IJP(1:NSEG,3) = TMP_COM1
           ALPHA_IJP(1:NSEG,4) = TMP_COM2
 !
