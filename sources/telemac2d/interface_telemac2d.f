@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !
@@ -2626,10 +2626,11 @@
 !
       INTERFACE
         DOUBLE PRECISION FUNCTION STA_DIS_CUR
-     &(IFRLIQ,FLUX,PTS,QZ,NFRLIQ,ZN)
+     &(IFRLIQ,FLUX,PTS,QZ,NFRLIQ,ZN,RELAX_STA_DIS)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: IFRLIQ,NFRLIQ,PTS
       DOUBLE PRECISION, INTENT(IN) :: ZN,FLUX,QZ(2,NFRLIQ,PTS)
+      DOUBLE PRECISION, INTENT(IN) :: RELAX_STA_DIS
         END FUNCTION
       END INTERFACE
 !

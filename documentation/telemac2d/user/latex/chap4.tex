@@ -612,6 +612,7 @@ Lines beginning with \# are comments.
 Lines with units are mandatory but units are not checked so far.
 The number of points given is free and is not necessarily the same for different
 curves.
+\\
 
 N.B.: at initial conditions the discharge at exits may be null.
 The initial elevation must correspond to what is in the stage-discharge curve,
@@ -620,6 +621,23 @@ To avoid extreme situations the curve may be limited to a range of discharges.
 In the example above for boundary 1, discharges below 61 m$^3$/s will all give
 an elevation of 0.~m, discharges above 63 m$^3$/s will give an elevation of
 0.2~m.
+\\
+
+When using value 1 for the keyword \telkey{STAGE-DISCHARGE CURVES}, the relation
+between elevation and discharge may not be exactly the expected values.
+Indeed, there is a delay (relaxation) to avoid triggering resonances and
+high oscillations by means of a relaxation coefficient.
+This coefficient allows to smooth high gradients of the prescribed values.
+If set to 1., the elevation is instantaneously prescribed corresponding to the
+stage-discharge curve, but this may lead to instabilities.
+Setting a value between 0. and 1. is a compromise between the goal of the
+stage-discharge curve and possible instabilities.
+
+Since release 8.3, the relaxation coefficient can be changed with the keyword
+\telkey{STAGE-DISCHARGE CURVES RELAXATION COEFFICIENT} (default value = 0.02).
+This keyword substitutes the old hard-coded value of 0.02 at the end of function
+%Before, a value of 0.02 was hard-coded at the end of function
+\telfile{STA\_DIS\_CUR} (this value could have been changed manually).
 
 
 \subsection{Prescribing complex values}

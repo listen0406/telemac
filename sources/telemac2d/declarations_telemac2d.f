@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -2067,6 +2067,10 @@
 !     NORMAL TO THE SEMI-WALL (CDL_FV)
 !
       DOUBLE PRECISION, ALLOCATABLE :: VNX1(:),VNY1(:)
+!
+!     RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVES
+!
+      DOUBLE PRECISION RELAX_STA_DIS
 !
 !-----------------------------------------------------------------------
 !
