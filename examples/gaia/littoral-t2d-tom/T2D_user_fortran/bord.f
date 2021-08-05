@@ -9,7 +9,7 @@
      & NOMIMP)
 !
 !***********************************************************************
-! TELEMAC2D   V7P0                                   21/08/2010
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    MODIFIES THE BOUNDARY CONDITIONS ARRAYS
@@ -108,7 +108,7 @@
       USE INTERFACE_TELEMAC2D, EX_BORD => BORD
       USE DECLARATIONS_TELEMAC2D, ONLY: STA_DIS_CURVES,PTS_CURVES,QZ,
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
-     &                                  TIDALTYPE,BOUNDARY_COLOUR,
+     &                                  TIDALTYPE,RELAX_STA_DIS,
      &                                  COUROU
 !
       USE DECLARATIONS_SPECIAL
@@ -199,7 +199,7 @@
           IF(STA_DIS_CURVES(IFRLIQ).EQ.1) THEN
             Z = STA_DIS_CUR(IFRLIQ,FLUX_BOUNDARIES(IFRLIQ),
      &                      PTS_CURVES(IFRLIQ),QZ,NFRLIQ,
-     &                      ZF(NBOR(K))+H%R(NBOR(K)))
+     &                      ZF(NBOR(K))+H%R(NBOR(K)),RELAX_STA_DIS)
             HBOR(K) = MAX( 0.D0 , Z-ZF(NBOR(K)) )
             H%R(NBOR(K))=HBOR(K)
           ELSEIF(NCOTE.GT.0.OR.NOMIMP(1:1).NE.' ') THEN
@@ -400,6 +400,13 @@
           VBOR(K+NPTFR,1) =(VBOR(K,1)+VBOR(KP1,1))*0.5D0
         ENDDO
       ENDIF
+
+      CALL USER_BORD
+     &(HBOR,UBOR,VBOR,TBOR,U,V,H,
+     & ZF,NBOR,TRA05,TRA06,LIHBOR,LIUBOR,LITBOR,
+     & XNEBOR,YNEBOR,NPOIN,NPTFR,NPTFR2,TEMPS,NDEBIT,NCOTE,NVITES,
+     & NTRAC,NTRACE,NFRLIQ,NUMLIQ,KENT,KENTU,PROVEL,MASK,MESH,EQUA,
+     & NOMIMP)
 !
 !-----------------------------------------------------------------------
 !

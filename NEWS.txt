@@ -1,5 +1,8 @@
 Trunk
 ===========================
+
+TELEMAC-2D/TELEMAC-3D: new keyword STAGE-DISCHARGE CURVES RELAXATION COEFFICIENT
+
 GAIA: fix bug in active layer concentration for mud.
 
 TOMAWAC: changing lecdon_tomawac to have more than 72 characters to define variables of output (250).

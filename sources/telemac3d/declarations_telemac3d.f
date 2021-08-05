@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -2243,6 +2243,10 @@
 !     THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS
 !
       DOUBLE PRECISION MIN_DZ
+!
+!     RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVES
+!
+      DOUBLE PRECISION RELAX_STA_DIS
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS
