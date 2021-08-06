@@ -1,19 +1,23 @@
 Trunk
 ===========================
 
-TELEMAC-2D: finite volume update including new solvers for diffusion.
+TELEMAC-2D: finite volume update.
     - New schemes available to solve diffusion problems with the finite volume framework:
         1. Explicit P1 finite element with mass lumping (default),
         2. TFP (Two Point Flux) finite volume scheme,
-        3. RTFP (Reconstructed Two Point Flux) finite volume scheme - option 1: simplified gradient reconstruction,
-        4. RTFP (Reconstructed Two Point Flux) finite volume scheme - option 2: standard gradient reconstruction.
+        3. RTFP (Reconstructed Two Point Flux) finite volume scheme.
     - The new schemes are available for both velocity and tracers and can be selected with the keywords:
         - 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
         - 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
-    - Implementation of a Fourier condition on time step to satisfy stability condition (similar to the CFL condition)
-      which can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
+    - Implementation of a Fourier condition on time step to satisfy the diffusion
+      stability condition (similar to the CFL condition). 
+      Can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
     - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose 
       weak or strong imposition of the dirichlet condition in the diffusion flux.
+    - Two version are implemented for the RTPF scheme reconstructions which can be 
+      selected via the new keyword 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
+        1. reconstructions with subcell gradients (default),
+        1. reconstructions with cell gradients.
     - Update of the finite volume documentation.
     - New test cases for the validation of the finite volume diffusion schemes:
       cone_diffusion, tracer_diffusion, tracer_diffusion_convergence.
