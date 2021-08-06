@@ -6045,11 +6045,11 @@ MNEMO = 'MVISUV'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';
-'3="flux a deux points reconstruit"';
+'3="flux a deux points reconstruit"'
 CHOIX1 =
 '1="explicit P1 finite element"';
 '2="two points flux"';
-'3="reconstructed two points flux"';
+'3="reconstructed two points flux"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'DIFFUSION';''
 RUBRIQUE1 =
@@ -6081,11 +6081,11 @@ MNEMO = 'MVIST'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';
-'3="flux a deux points reconstruit"'.
+'3="flux a deux points reconstruit"'
 CHOIX1 =
 '1="explicit P1 finite element"';
 '2="two points flux"';
-'3="reconstructed two points flux"'.
+'3="reconstructed two points flux"'
 RUBRIQUE =
 'PARAMETRES NUMERIQUES';'DIFFUSION';''
 RUBRIQUE1 =
