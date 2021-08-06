@@ -486,6 +486,7 @@
       ALLOCATE(TRAC0(MAXTRA))
       ALLOCATE(NAMETRAC(MAXTRA))
       ALLOCATE(DIFNU(MAXTRA))
+      ALLOCATE(MVIST(MAXTRA))
 !
 !     INITIALISING
 !
@@ -513,6 +514,7 @@
       ENDDO
       DO ITRAC=1,MAXTRA
         DIFNU(ITRAC)=1.D-6
+        MVIST(ITRAC)=1
       ENDDO
 !
 !-----------------------------------------------------------------------
@@ -1003,16 +1005,19 @@
         IF(TROUVE_KEY(2,10).GE.1.AND.DIMEN(2,10).EQ.NTRAC) THEN
           DO I=1,NTRAC
             DIFNU(I) = MOTREA(ADRESS(2,10)+I-1)
+            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
         ELSEIF(TROUVE_KEY(2,10).GE.1.AND.
      &         DIMEN(2,10).LT.NTRAC.AND.DIMEN(2,10).GT.0) THEN
 !         READING WHAT HAS BEEN GIVEN
           DO I=1,DIMEN(2,10)
             DIFNU(I) = MOTREA(ADRESS(2,10)+I-1)
+            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
 !         COMPLETING WITH THE LAST GIVEN
           DO I=DIMEN(2,10)+1,NTRAC
             DIFNU(I) = MOTREA(ADRESS(2,10)+DIMEN(2,10)-1)
+            MVIST(I) = MOTINT(ADRESS(1,46)+I-1)
           ENDDO
         ENDIF
       ENDIF
@@ -1367,6 +1372,7 @@
 !     AGGLOT   = MOTREA( ADRESS(2,49) )
       AGGLOT   = AGGLOC
       CFLWTD   = MOTREA( ADRESS(2,50) )
+      FWTD     = MOTREA( ADRESS(2,92) )
       NPERIAF   = DIMEN(2,51)
       IF(NPERIAF.GT.0) THEN
         DO K=1,MAX(NPERIAF,50)
@@ -2845,6 +2851,12 @@
           ENDIF
         ENDIF
       ENDIF
+!
+!     FINITE VOLUME DIFFUSION
+!
+      MVISUV = MOTINT(ADRESS(1,12))
+      BNDTYP = MOTINT(ADRESS(1,65))
+      OPTRTPF = MOTINT(ADRESS(1,120))
 !
 !     ADDING VALUES FOR SEDIMENTS AFTER TRACERS IN OPTADV_TR
 !

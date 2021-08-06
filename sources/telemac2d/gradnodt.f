@@ -2,8 +2,7 @@
                     SUBROUTINE GRADNODT
 !                   *******************
 !
-     &(NS,NT,NU,AIRT,AIRS,H,T,DPX,DPY,DJX,DJY,
-     & DX,DY,DIFT,CVIST,CE,DTT,MESH)
+     &(NS,NT,NU,AIRT,AIRS,T,DPX,DPY,DJX,DJY,DX,DY,MESH)
 !
 !!***********************************************************************
 ! TELEMAC2D   V6P3                                   21/07/2013
@@ -43,9 +42,9 @@
 !| CVIST          |-->| COEFFICIENT OF TRACER DIFFUSION
 !| DIFT           |-->| LOGICAL TO SAY IF THERE IS TRACER DIFFUSION OR NO
 !| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
-!| DTT            |-->| TRACER TIME STEP
+!| DT             |<->| TIME STEP
 !| DX,DY          |<--| GRADIENTS AT NODES
-!| H              |-->| WATER DEPTH
+!| MVIST          |-->| MODEL FOR TRACER DIFFUSION
 !| NS             |-->| TOTAL NUMER OF NODES IN THE MESH
 !| NT             |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
 !| NU             |-->| NUMBERING OF NODES IN THE TRIANGLE
@@ -54,6 +53,7 @@
 !
       USE BIEF_DEF
       USE INTERFACE_TELEMAC2D, EX_GRADNODT => GRADNODT
+      USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE DECLARATIONS_SPECIAL
       USE BIEF, ONLY: OV
       IMPLICIT NONE
@@ -62,25 +62,22 @@
 !
       INTEGER, INTENT(IN)             :: NS,NT
       INTEGER, INTENT(IN)             :: NU(NT,3)
-      LOGICAL, INTENT(IN)             :: DIFT
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NT),DPY(3,NT)
-      DOUBLE PRECISION, INTENT(IN)    :: AIRT(NT),AIRS(NS),H(NS),T(NS)
+      DOUBLE PRECISION, INTENT(IN)    :: AIRT(NT),AIRS(NS),T(NS)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(NT),DJY(NT),DX(NS),DY(NS)
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(NS)
-      DOUBLE PRECISION, INTENT(IN)    :: DTT,CVIST
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,JT,NUBO1,NUBO2,NUBO3
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TEMPOR,TIERS
+      INTEGER IS,JT,NUBO1,NUBO2,NUBO3,NSG
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,TEMPOR,TIERS
 !
       TIERS = 1.0D0/3.0D0
 !-----------------------------------------------------------------------
 !
+
 !     INITIALISES THE HERMITIAN NODAL GRADIENTS
 !
-      CALL OV('X=0     ',X=CE, DIM1=NS)
       CALL OV('X=0     ',X=DX, DIM1=NS)
       CALL OV('X=0     ',X=DY, DIM1=NS)
 !
@@ -92,7 +89,7 @@
         NUBO2 = NU(JT,2)
         NUBO3 = NU(JT,3)
 !
-        AIRJ=   AIRT(JT)
+        AIRJ = AIRT(JT)
 !
 !       COMPUTES THE P1-GRADIENTS
 !
@@ -100,14 +97,14 @@
         UA2=T(NUBO2)
         UA3=T(NUBO3)
 !
-!  GRADIENTS BY TRIANGLES
+!       GRADIENTS BY TRIANGLES
 !
         DJX(JT) = UA1*DPX(1,JT) +
      &            UA2*DPX(2,JT) + UA3*DPX(3,JT)
         DJY(JT) = UA1*DPY(1,JT) +
      &            UA2*DPY(2,JT) + UA3*DPY(3,JT)
 !
-!  GRADIENTS BY NODES
+!       GRADIENTS BY NODES
 !
         TEMPOR    = AIRJ*DJX(JT)
         DX(NUBO1) = DX(NUBO1) + TEMPOR
@@ -118,36 +115,11 @@
         DY(NUBO1) = DY(NUBO1) + TEMPOR
         DY(NUBO2) = DY(NUBO2) + TEMPOR
         DY(NUBO3) = DY(NUBO3) + TEMPOR
+!
       ENDDO ! RA: SEPARATION OF LOOPS TO EXECUTE PARCOM
+!
       IF(NCSIZE.GT.1)THEN
         CALL PARCOM2(DX,DY,DY,NS,1,2,2,MESH)
-      ENDIF
-!
-!   DIFFUSION TERM
-!
-      IF(DIFT.AND.CVIST.NE.0.) THEN
-        DO JT=1,NT
-!
-          NUBO1 = NU(JT,1)
-          NUBO2 = NU(JT,2)
-          NUBO3 = NU(JT,3)
-!
-          AIRJ =  AIRT(JT)
-          HTT  = H(NUBO1)+H(NUBO2)+H(NUBO3)
-          AUX  =  CVIST*DTT*AIRJ*HTT/3.
-!
-          CE(NUBO1)       = CE(NUBO1) -AUX*
-     &    (DJX(JT)*DPX(1,JT)+DJY(JT)*DPY(1,JT))
-          CE(NUBO2)       = CE(NUBO2) -AUX*
-     &    (DJX(JT)*DPX(2,JT)+DJY(JT)*DPY(2,JT))
-          CE(NUBO3)       = CE(NUBO3) -AUX*
-     &    (DJX(JT)*DPX(3,JT)+DJY(JT)*DPY(3,JT))
-        ENDDO
-!
-!       FOR PARALLELILSM
-        IF(NCSIZE.GT.1)THEN
-          CALL PARCOM2(CE,CE,CE,NS,1,2,1,MESH)
-        ENDIF
       ENDIF
 !
 !     COMPLETES THE COMPUTATION OF THE NODAL GRADIENTS

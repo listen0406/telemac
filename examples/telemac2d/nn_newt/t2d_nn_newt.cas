@@ -28,6 +28,7 @@ NON-NEWTONIAN FLUID DENSITY = 1835.0
 /// 2.2-numerical parameters hydro
 EQUATIONS = 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME = 5
+DIFFUSION OF VELOCITY = NO
 ////////////////////////////////////////////////////////////////////////
 /// 3-general parameters
 /// 3.1-time

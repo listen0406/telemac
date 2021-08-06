@@ -24,8 +24,8 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-11,13-45,47-64,66-108,110-119 OUT OF 115
-/ REAL INDEX USED: 1-91 OUT OF  91
+/ INTEGER INDEX USED: 1-108,110-120 OUT OF 119
+/ REAL INDEX USED: 1-92 OUT OF  92
 / LOGICAL INDEX USED: 1-62 OUT OF  62
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
@@ -4628,6 +4628,24 @@ AIDE =
 AIDE1 =
 'Desired Courant number when \telkey{VARIABLE TIME-STEP} is set to YES.'
 /
+NOM = 'NOMBRE DE FOURIER SOUHAITE'
+NOM1 = 'DESIRED FOURIER NUMBER'
+TYPE = REAL
+INDEX = 92
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'FWTD'
+RUBRIQUE =
+'PARAMETRES GENERAUX';'TEMPS';''
+RUBRIQUE1 =
+'GENERAL PARAMETERS';'TIME';''
+NIVEAU = 0
+AIDE =
+'Nombre de Fourier souhaite en cas de pas de temps variable.'
+AIDE1 =
+'Desired Fourier number when \telkey{VARIABLE TIME-STEP} is set to YES.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 3.2-LOCATION
 ////////////////////////////////////////////////////////////////////////
@@ -6015,6 +6033,142 @@ diffusion des vitesses.'
 AIDE1 =
 'Sets the value of the implicitation coefficient for the diffusion of
 velocity.'
+/
+NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES VITESSES'
+NOM1 = 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVISUV'
+CHOIX =
+'1="elements finis P1 explicites"';
+'2="flux a deux points"';
+'3="flux a deux points reconstruit"'
+CHOIX1 =
+'1="explicit P1 finite element"';
+'2="two points flux"';
+'3="reconstructed two points flux"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis :
+\begin{itemize}
+\item 1 : elements finis P1 explicites ;
+\item 2 : flux a deux points ;
+\item 3 : flux a deux points reconstruit.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: explicit P1 finite element ;
+\item 2: two points flux ;
+\item 3: reconstructed two points flux.
+\end{itemize}'
+/
+NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
+TYPE = INTEGER
+INDEX = 46
+TAILLE = 2
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVIST'
+CHOIX =
+'1="elements finis P1 explicites"';
+'2="flux a deux points"';
+'3="flux a deux points reconstruit"'
+CHOIX1 =
+'1="explicit P1 finite element"';
+'2="two points flux"';
+'3="reconstructed two points flux"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis :
+\begin{itemize}
+\item 1 : elements finis P1 explicites ;
+\item 2 : flux a deux points ;
+\item 3 : flux a deux points reconstruit.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: explicit P1 finite element ;
+\item 2: two points flux ;
+\item 3: reconstructed two points flux.
+\end{itemize}'
+/
+NOM = 'OPTION POUR LA RECONSTRUCTION DU SCHEMA RTPF'
+NOM1 = 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
+TYPE = INTEGER
+INDEX = 120
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTRTPF'
+CHOIX =
+'1="reconstructions avec gradients de sous-cellule"';
+'2="reconstructions avec gradients de cellule"'
+CHOIX1 =
+'1="reconstructions with subcell gradients"';
+'2="reconstructions with cell gradients"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du type de reconstruction pour le schema RTPF :
+\begin{itemize}
+\item 1 : reconstructions avec gradients de sous-cellule ;
+\item 2 : reconstructions avec gradients de cellule.
+\end{itemize}'
+AIDE1 =
+'Choice of the reconstruction method for the RTPF scheme:
+\begin{itemize}
+\item 1: reconstructions with subcell gradients,
+\item 2: option 2.
+\end{itemize}'
+/
+NOM = 'OPTION DE LA CONDITION DE DIRICHLET POUR LA DIFFUSION VF'
+NOM1 = 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION'
+TYPE = INTEGER
+INDEX = 65
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'BNDTYP'
+CHOIX =
+'1="imposition faible"';
+'2="imposition forte"'
+CHOIX1 =
+'1="weak imposition"';
+'2="strong imposition"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du type de condition limite de dirichlet:
+\begin{itemize}
+\item 1 : faible ;
+\item 2 : fort.
+\end{itemize}'
+AIDE1 =
+'Choice of the dirichlet boundary condition type:
+\begin{itemize}
+\item 1: weak,
+\item 2: strong.
+\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 4.6-AUTOMATIC DIFFERENTIATION

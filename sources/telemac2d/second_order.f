@@ -2,9 +2,9 @@
                     SUBROUTINE SECOND_ORDER
 !                   ***********************
 !
-     &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,CE,DT,CORR_I,
+     &(DSZ0,BETA,T1,T2,T3,T4,T5,LOGFR,UA,DJX,DJY,DX,DY,DT,CORR_I,
      & CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,
-     & CORR_ZR,IVIS,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO,HC)
+     & CORR_ZR,AIRST,VNOIN,ELTSEG,IFABOR,NUBO,CMI,LIMPRO,HC)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -15,7 +15,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  BETA       EXTRAPOLATION COEFFICIENT FOR ORDRE 2
-!>@param  [in,out]  CE         FLUX INCREMENT AT INTERFACES
 !>@param  [in,out]  CORR_HL    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_HR    2ND ORDER CORRECTION FOR WATER DEPTH
 !>@param  [in,out]  CORR_I     2ND ORDER CORRECTION FOR SLOPE TERM
@@ -59,7 +58,7 @@
 !
       IMPLICIT NONE
 !
-      INTEGER, INTENT(IN) :: IVIS,ELTSEG(NELEM,3),IFABOR(NELEM,3)
+      INTEGER, INTENT(IN) :: ELTSEG(NELEM,3),IFABOR(NELEM,3)
       INTEGER, INTENT(IN) :: NUBO(2,NSEG),LIMPRO(NPTFR,6)
       INTEGER, INTENT(INOUT) :: LOGFR(*)
 !
@@ -68,7 +67,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DSZ0(2,NSEG),BETA,UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,*),DJY(3,*)
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: DT,DX(3,*),DY(3,*)
       DOUBLE PRECISION, INTENT(INOUT) :: HC(2,*)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_HL,CORR_HR,CORR_I
@@ -115,14 +113,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      CE(:,1)=(/(0.D0,IS=1,NPOIN)/)
-      CE(:,2)=(/(0.D0,IS=1,NPOIN)/)
-      CE(:,3)=(/(0.D0,IS=1,NPOIN)/)
-!
-      CALL GRADNOD(IKLE%I,UA,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY,IVIS,
-     &             CE)
-!
-!-----------------------------------------------------------------------
+      CALL GRADNOD(IKLE%I,UA,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
 !
       IF(.NOT.DEJA_FC) THEN
         ALLOCATE(DSH_FC(2,NSEG),STAT=ERR)
