@@ -91,6 +91,7 @@
       LGVEC     = MOTINT  (ADRES(1,2))
       NSOM      = MIN(MOTINT  (ADRES(1,3)),9)
       NSOM2     = MIN(MOTINT  (ADRES(1,4)),9)
+      MAX_SEG_PER_POINT     = MOTINT(ADRES(1,6))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE REEL

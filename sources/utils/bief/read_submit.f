@@ -56,8 +56,8 @@
 !
       CHARACTER(LEN=9) :: LITECR
 !
-      INTEGER  PREVAL,INTLU
-      EXTERNAL PREVAL,INTLU
+      INTEGER  PREVAL
+      EXTERNAL PREVAL
 !
 !-----------------------------------------------------------------------
 !

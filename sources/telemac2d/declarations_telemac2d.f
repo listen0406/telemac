@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -444,13 +444,12 @@
 !
       TYPE(BIEF_OBJ), TARGET :: FLUHTEMP
 !
-!     FLUX OF MASS AT BOUNDARY FOR TRACER
-!
-      TYPE(BIEF_OBJ), TARGET :: FLUHBTEMP
-!
+!     H*TRACER
+      TYPE(BIEF_OBJ), TARGET :: HT
+
 !     RECONSTRUCTED DEPTH, AND CORRECTED VERSION
 !
-      TYPE(BIEF_OBJ), TARGET :: HT,HC
+      TYPE(BIEF_OBJ), TARGET :: HC
 !
 !     VARIATIONS OF Z OF ORDER 2
 !
@@ -588,6 +587,11 @@
       TYPE(BIEF_OBJ),TARGET :: CORR_I,CORR_J,CORR_ZL,CORR_ZR
       TYPE(BIEF_OBJ),TARGET :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
       TYPE(BIEF_OBJ),TARGET :: CORR_VL,CORR_VR
+!
+!     INTERPOLATION WEIGHTS FOR FIELD 
+!     RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
+!
+      TYPE(BIEF_OBJ),TARGET :: ALRTPF
 !
 !-----------------------------------------------------------------------
 !
@@ -1407,6 +1411,22 @@
 !
       INTEGER NONNEWTMODEL,OPTBGHM
 !
+!     DIFFUSION OF VELOCITIES IN FINITE VOLUME
+!
+      INTEGER MVISUV
+!
+!     DIFFUSION OF TRACERS IN FINITE VOLUME
+!
+      INTEGER, ALLOCATABLE :: MVIST(:)
+!
+!     OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION
+!
+      INTEGER BNDTYP
+!
+!     OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS
+!
+      INTEGER OPTRTPF
+!
 !-----------------------------------------------------------------------
 !
 !       5) LOGICAL VALUES
@@ -1876,6 +1896,10 @@
 !
       DOUBLE PRECISION CFLWTD
 !
+!     DESIRED FOURIER NUMBER
+!
+      DOUBLE PRECISION FWTD
+!
 !     MINIMUM DEPTH TO TAKE WIND INTO ACCOUNT
 !
       DOUBLE PRECISION HWIND
@@ -2043,6 +2067,10 @@
 !     NORMAL TO THE SEMI-WALL (CDL_FV)
 !
       DOUBLE PRECISION, ALLOCATABLE :: VNX1(:),VNY1(:)
+!
+!     RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVES
+!
+      DOUBLE PRECISION RELAX_STA_DIS
 !
 !-----------------------------------------------------------------------
 !

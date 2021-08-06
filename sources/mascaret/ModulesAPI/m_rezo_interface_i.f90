@@ -206,7 +206,7 @@ module M_REZO_INTERFACE_I
    logical                           , intent(in   ) :: OptionCasier
    type(CASIER_T)       , dimension(:)  , pointer, intent(inout) :: Casier
    type(LIAISON_T)      , dimension(:)  , pointer, intent(inout) :: Liaison
-   type(APPORT_PLUIE_T ), dimension(:)  , pointer, intent(in   ) :: ApportPluie
+   type(APPORT_PLUIE_T ), dimension(:)  , pointer, intent(inout   ) :: ApportPluie
    ! Erreur
    type(ERREUR_T)                    , intent(inout) :: Erreur
    real(DOUBLE)                      , intent(inout) :: DT      ! Pas de temps REZO

@@ -44,7 +44,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSG,NUBO1,NUBO2,IVAR,IS,IDRY,I,IEL,SEG1,SEG2,ITRAC
+      INTEGER NSG,NUBO1,NUBO2,IDRY,I,IEL,SEG1,SEG2,ITRAC
       INTEGER NUBOL,NUBOR
 !
       DOUBLE PRECISION ZF1,ZF2,XNN,YNN,RNN
@@ -55,22 +55,13 @@
 !
       DOUBLE PRECISION H1,H2,FLXG(3),FLXD(3),DEMI
       DOUBLE PRECISION DX,HGZ1,HGZ2,HL_UP,HR_UP,VL_UP,VR_UP
-      LOGICAL          ROT
       LOGICAL   YESNO(NSEG)
 !
 !-----------------------------------------------------------------------
 !
       DEMI=0.5D0
-      ROT =.TRUE.
 !
 !-----------------------------------------------------------------------
-!
-!     INITIALIZATION OF CE
-      DO IS=1,3
-        DO IVAR=1,NPOIN
-          CE(IVAR,IS) = 0.D0
-        ENDDO
-      ENDDO
 !
 !     INITIALIZATION OF YESNO
       DO I=1,NSEG

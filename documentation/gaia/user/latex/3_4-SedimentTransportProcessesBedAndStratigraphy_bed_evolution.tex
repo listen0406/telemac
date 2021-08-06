@@ -30,3 +30,10 @@ The deviation of the bed load direction from the flow direction is mainly influe
 \label{eq:Exner_mass}
 \end{align}
 where $\mathbf Q_{mb}=\rho \mathbf Q_b$ is the vector of mass transport rate per unit width without pores (kg/(m~s)).
+
+%-------------------------------------------------------------------------------
+\subsection{Numerical treatments for the Exner equation}
+%-------------------------------------------------------------------------------
+The Exner equation can be solved in \gaia{} using a finite element or a finite volume scheme. A property which needs to be satisfied is the layer thickness positivity or the rigid bed condition. \\
+When using the finite element scheme (default option), the equation is solved using the subroutine \texttt{positive\_depths} and in particular the \texttt{NERD} algorithm (\texttt{positive\_depths\_nerd}). This is also one of the scheme used to preserve the water depth positivity when solving the shallow water equations. \\
+To use finite volumes, the following keyword must be activated in the \gaia{}'s steering file: \telkey{FINITE VOLUMES = YES}. Then the scheme will be by default a centred one but an upwind scheme can be chosen setting \telkey{UPWINDING FOR BEDLOAD = 1}.

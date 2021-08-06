@@ -10,7 +10,6 @@ r"""@author Telemac-Mascaret Consortium
     @history 26/12/2011 -- Sebastien E. Bourban:
             First trial at writting LDQ having sampled SELAFIN files at nodes
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

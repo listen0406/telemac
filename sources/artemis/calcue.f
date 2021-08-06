@@ -42,8 +42,6 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTRINSIC ABS,EXP
-!
       CALL VECTOR(U0 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHIR , SBID , SBID , SBID , SBID , SBID ,
      &            MESH , MSK  , MASKEL )

@@ -51,8 +51,6 @@
 !
 #if defined HAVE_MUMPS
 !
-      DOUBLE PRECISION TIME_IN_SECONDS2
-      EXTERNAL         TIME_IN_SECONDS2
       TYPE (DMUMPS_STRUC) MUMPS_PAR
 !     INDIRECT ARRAYS
       DOUBLE PRECISION ,ALLOCATABLE :: TEMP1(:),TEMP2(:)
@@ -61,9 +59,9 @@
 ! variables chantier logiciel ob
       DOUBLE PRECISION :: RMIN, RMAX, RAUX, EPSBLR
       INTEGER :: INIV, INPREC, NAUX
-      CHARACTER(LEN=80) :: KVERS, KSTRATEGY, KNOM, KRENUM, KPRE, KMEM,
+      CHARACTER(LEN=80) :: KVERS, KNOM, KRENUM, KPRE, KMEM,
      &                     KPOST, KACCE
-      LOGICAL :: LAUTOCORREC, LTRI, LPIVOTSTAT, LDEFAULT
+      LOGICAL :: LTRI, LPIVOTSTAT, LDEFAULT
 
 ! constantes
       RMIN=1.D-100
@@ -75,7 +73,6 @@
 !
       KNOM='<solve_mumps_par>'
       KNOM=TRIM(ADJUSTL(KNOM))
-      KSTRATEGY='user' ! user, vitesse, memoire, robustesse, precision
 !
       KACCE='FR' ! 'FR', 'FR+', 'LR+'
       KPRE='AUTO' ! 'AUTO' ou 'SANS'
@@ -84,7 +81,6 @@
       KMEM = 'IC' ! 'IC'/'OOC'
       KPOST = 'AUTO' ! 'AUTO' ou 'MINI' ou 'SANS' ou 'FORCE'
 !
-      LAUTOCORREC=.TRUE.   ! .false. less user-friendly
       LPIVOTSTAT  =.FALSE. ! .true. less robust but quicker
       LTRI=.TRUE.      ! .true. filtering of tiny or huge matrix terms
 !

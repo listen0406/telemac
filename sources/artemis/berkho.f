@@ -166,7 +166,7 @@
 !
 !--> VARIABLES FOR CURRENT AND TETAP LOOP
       DOUBLE PRECISION ERREUR1,ERREURT
-      DOUBLE PRECISION XMUL,XK,ZERO
+      DOUBLE PRECISION XMUL,XK
       DOUBLE PRECISION TETA(NPTFR)   , ANGDIR(NPTFR)
 !
       INTEGER ITERKN
@@ -174,7 +174,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTRINSIC ABS,MIN,MAX,LOG,COS,SIN,ATAN
+      INTRINSIC ABS,MIN,MAX,COS
 !
 !-----------------------------------------------------------------------
 !
@@ -194,7 +194,6 @@
 !-----------------------------------------------------------------------
       ITERKN=0
       IF (COURANT) THEN
-        ZERO=1E-10
 !       INITIALISATION OF WAVE VECTOR COMPONENTS X&Y : T5 , T6
         CALL OS('X=0     ',X=KANCX)
         CALL OS('X=0     ',X=KANCY)

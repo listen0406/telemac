@@ -43,14 +43,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION STR_OLD, STR_NEW, TEMP1, TEMP2, AT
+      DOUBLE PRECISION STR_OLD, STR_NEW, TEMP1, TEMP2
       DOUBLE PRECISION SUMF, SUMF2
       INTEGER II
       LOGICAL RET, CVSP_CHECK_F
-!
-!-----------------------------------------------------------------------
-!
-      AT = DT*LT/PERCOU
 !
 !-----------------------------------------------------------------------
 !     MAKES SURE THAT THERE IS NO INFLUENCE ON THE PROFILE POINTS BELOW

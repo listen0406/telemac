@@ -28,7 +28,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
-     &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
+     &                            CORIOL,DT,FCOR,HN,QU,QV,
      &                            MESH,FU,FV,NONNEWTMODEL
       IMPLICIT NONE
 !
@@ -36,13 +36,12 @@
 !
       LOGICAL, INTENT(IN)             :: YASMO
       DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NPOIN)
-
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,SM1,SM2,GDT,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,FOURSUR3,PI,WROT
+      DOUBLE PRECISION AKAP,SM1,SM2,DETER
+      DOUBLE PRECISION A,A2SUR4,ASUR2,PI,WROT
 !
 !-----------------------------------------------------------------------
 !
@@ -70,8 +69,6 @@
 !
       A2SUR4    = 0.25D0*(A**2)
       ASUR2     = 0.5D0 *A
-      GDT       = GRAV*DT
-      FOURSUR3  = 4.D0/3.D0
       DO IS =1,NPOIN
 !       INITIALIZE SM1 AND SM2
         SM1 = UA(2,IS)

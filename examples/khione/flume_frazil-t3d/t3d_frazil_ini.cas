@@ -54,7 +54,5 @@ TIDAL FLATS = NO
 LAW OF BOTTOM FRICTION  = 4
 FRICTION COEFFICIENT FOR THE BOTTOM    = 0.025
 /
-/
-/
-/----------------------------------------------------------------------
+DIFFUSION OF VELOCITY   = NO
 /

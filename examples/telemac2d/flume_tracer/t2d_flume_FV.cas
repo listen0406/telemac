@@ -17,7 +17,7 @@ RESULTS FILE                    = r2d_flume.slf
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------
 /
-TITLE : 'FLUME TRACER FE'
+TITLE : 'FLUME TRACER FV'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,Q,F,H,T*,T1*,N,O'
 /
@@ -50,6 +50,7 @@ PRESCRIBED ELEVATIONS           = 1.0;0.0
 /
 LAW OF BOTTOM FRICTION          = 0
 VELOCITY DIFFUSIVITY            = 0.
+DIFFUSION OF TRACERS            = NO
 /
 /----------------------------------------------
 /  NUMERICAL PARAMETERS

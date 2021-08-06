@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P3
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -280,7 +280,8 @@
         IF(STA_DIS_CURVES(ICOT).EQ.1) THEN
           HBOR%R(K) = STA_DIS_CUR(ICOT,FLUX_BOUNDARIES(ICOT),
      &                            PTS_CURVES(ICOT),QZ,NFRLIQ,
-     &                            ZF%R(IPOIN2)+H%R(IPOIN2))
+     &                            ZF%R(IPOIN2)+H%R(IPOIN2),
+     &                            RELAX_STA_DIS)
      &                - ZF%R(IPOIN2)
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN

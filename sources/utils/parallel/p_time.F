@@ -1,5 +1,5 @@
 !                   **********************
-                    REAL*8 FUNCTION P_TIME
+                    REAL(KIND=R8) FUNCTION P_TIME
 !                   **********************
 !
      &()

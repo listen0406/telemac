@@ -3,7 +3,6 @@ r"""@author TELEMAC-MASCARET Consortium
    @brief
          Functions to read rubens and opthyca mascaret result file
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

@@ -12,6 +12,7 @@ from argparse import ArgumentParser
 from os import path
 # ~~> dependencies towards other modules
 from pretel.compute_weight import connect_tel2tom
+from data_manip.computation.amp2wave import amp2wave
 from pretel.extract_contour import extract_contour, write_gis_file
 from pretel.clc import add_clc_in_file
 from pretel.manip_telfile import scan, diff, diff_ascii, alter, merge, \
@@ -22,13 +23,51 @@ from utils.exceptions import TelemacException
 # ____/ MAIN CALL  /_______________________________________________/
 #
 
+def amp2wave_parser(subparser):
+    """
+    Add arguments for a conversion of amp2wave
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser(\
+        'amp2wave',
+        help='Computing wave surface file from amplitude ans phase file')
+    parser.add_argument(
+        "amp_file",
+        help="path of the amplitude and phase file.")
+    parser.add_argument(
+        "wave_file",
+        help="path of the wave file.")
+    parser.add_argument(
+        "--start-time", default=2066.07, type=float,
+        help="Time from which the wave file will start.")
+    parser.add_argument(
+        "--time-step", default=0.34, type=float,
+        help="Time step for the wave file.")
+    parser.add_argument(
+        "--end-time", default=2018.75, type=float,
+        help="Time for which the wave file will end.")
+    parser.add_argument(
+        "--force", default=False, action='store_true',
+        help="Overwrite wave file if it exists")
+
+    return subparser
+
 def tel2tom_parser(subparser):
     """ Generate parser for tel2tom """
     parser = subparser.add_parser('tel2tom',\
             help="Compute weight for each node and index to interpolate from "
                  "telemac2d file to tomawac file and reverse")
     parser.add_argument("t2d_file", metavar="Telemac File", help="First file")
+    parser.add_argument("--t2d-bnd", metavar="Telemac Boundary File", required=True,
+                        help="First file boundary file")
+
     parser.add_argument("tom_file", metavar="Tomawac File", help="Second file")
+    parser.add_argument("--tom-bnd", metavar="Tomawac Boundary File", required=True,
+                        help="Second file boundary file")
+
     parser.add_argument("--t2d-contour", default=None,
                         help="Polygon to apply to Telemac2d file")
     parser.add_argument("--tom-contour", default=None,
@@ -80,7 +119,7 @@ def scan_parser(subparser):
 def diff_parser(subparser):
     """ Generate parser for diff """
     parser = subparser.add_parser('diff',\
-        help="Creates a file containing the difference betwenn two other files")
+        help="Creates a file containing the difference between two other files")
     parser.add_argument("tel_file1", help="File1")
     parser.add_argument("tel_file2", help="File2")
     parser.add_argument("diff_file", default=None, help="File2-file1")
@@ -103,7 +142,9 @@ def diff_ascii_parser(subparser):
 def alter_parser(subparser):
     """ Generate parser for alter """
     parser = subparser.add_parser('alter',\
-        help="Print comparaison between two files")
+        help="Makes modifications "
+             "(precision;endian,renaming variables,translate...) "
+             "to a TELEMAC-MASCARET file")
     parser.add_argument("input_file", help="Input file")
     parser.add_argument("output_file", help="Altered file")
     parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
@@ -196,7 +237,7 @@ def alter_parser(subparser):
         help="scales the ATs")
 
 
-    group = parser.add_argument_group('Coordiantes modification')
+    group = parser.add_argument_group('Coordinates modification')
     # Change coordiantes
     group.add_argument(\
         "--sph2ll",
@@ -236,6 +277,33 @@ def alter_parser(subparser):
         dest="mul_y", type=float, default=1.,
         help="scales the meshy")
 
+    group.add_argument(\
+        "--orig",
+        dest="orig", type=int, default=[0, 0], nargs=2,
+        help="Origin of coordinates (X_ORIG, Y_ORIG in file)")
+
+    group.add_argument(\
+            "--rotate",
+            dest="rotate", type=float,
+            default=None,
+            help="Angle of rotation (counter clockwise) to apply in degree")
+    group.add_argument(\
+            "--rotation-point",
+            dest="rot_pt", type=float, nargs=2,
+            default=[0, 0],
+            help="Point around which to do the rotation")
+    group.add_argument(\
+        "--center", action="store_true",
+        dest="center", default=False,
+        help="Apply rotation with center of mesh as rotation point")
+
+    group.add_argument(\
+        "--proj",
+        dest="proj", default=None,
+        help="Proj using pyproj format "
+             "(CRSCODE1/CRSCODE2 for example EPSG:4326/EPSG:27561)")
+
+
     return subparser
 
 def merge_parser(subparser):
@@ -250,12 +318,13 @@ def merge_parser(subparser):
         "-k", "--kind", dest="kind", default='time', choices=MERGE_KINDS,
         help="Type of merge: {}".format(MERGE_KINDS))
 
+    parser.add_argument("-b", dest="bnd_file", help="Boundary_file")
+
     parser.add_argument("--force", action='store_true',
                         help="Remove output file if it exists")
 
 
     return subparser
-
 
 def main():
     """
@@ -271,6 +340,7 @@ def main():
             help='run_telfile commands to do', dest='command')
 
     subparser = tel2tom_parser(subparser)
+    subparser = amp2wave_parser(subparser)
     subparser = contour_parser(subparser)
     subparser = clc_parser(subparser)
     subparser = scan_parser(subparser)
@@ -286,6 +356,8 @@ def main():
 
     if options.command == 'tel2tom':
         connect_tel2tom(options.t2d_file, options.tom_file,
+                        tel_bnd=options.t2d_bnd,
+                        tom_bnd=options.tom_bnd,
                         contour_tom=options.tom_contour,
                         contour_tel=options.t2d_contour)
     elif options.command == 'contour':
@@ -350,6 +422,10 @@ def main():
               toogle_endian=options.toogle_endian,
               add_x=options.add_x, mul_x=options.mul_x,
               add_y=options.add_y, mul_y=options.mul_y,
+              orig=options.orig,
+              rotate=options.rotate, rot_pt=options.rot_pt,
+              center=options.center,
+              proj=options.proj,
               sph2ll=sph2ll, ll2sph=ll2sph,
               longitude=longitude, latitude=latitude,
               utm2ll=utm2ll, ll2utm=ll2utm,
@@ -367,8 +443,12 @@ def main():
               .format(", ".join(list_files),
                       options.output_file,
                       options.kind))
-        merge(options.input_files, options.output_file, kind=options.kind,
-              force=options.force)
+        merge(options.input_files, options.output_file, options.bnd_file,
+              kind=options.kind, force=options.force)
+    elif options.command == 'amp2wave':
+        amp2wave(options.amp_file, options.wave_file,
+                 options.start_time, options.time_step, options.end_time,
+                 force=options.force)
     else:
         raise TelemacException(\
                 '\nDo not know what to do with '

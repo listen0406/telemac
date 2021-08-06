@@ -29,14 +29,14 @@
 !!   Cleaning, cosmetic
 !
 !>@history  R. KOPMANN (BAW)
-!!        25/02/2019 
+!!        25/02/2019
 !!        V7P2
 !!   Removing 1/NSICLA
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in] J Index of a point in mesh
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE INTERFACE_GAIA_BEDLOAD, EX => 
+      USE INTERFACE_GAIA_BEDLOAD, EX =>
      & CVSP_COMPRESS_BRUT_GAIA
       USE DECLARATIONS_GAIA
 !

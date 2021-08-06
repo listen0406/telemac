@@ -634,9 +634,8 @@ files: declarations_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
   calcuw_gaia.f
-  read_fic_conc_gaia.f
-  cgl_gaia.f
   disimp_gaia.f
+  read_fic_conc_gaia.f
   qgl_gaia.f
   conlit_gaia.f
   corstr_gaia.f

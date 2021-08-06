@@ -200,12 +200,12 @@ def plot2d_annotate_liq_bnd(axe, tri, liq_bnd_info, colors=None, **kwargs):
     for i in range(1, nliq_bnd+1):
         labels.append('Liquid boundary {}'.format(i))
         handles.append(mpl.lines.Line2D([0], [0],
-                       lw=0., marker='o', color=colors[i]))
+                       lw=0., marker='o', color=colors[i%len(colors)]))
 
     # Plotting each boundary mapping it with its
     for i in range(nbnd_poin):
         x_i, y_i = x[nbor[i]], y[nbor[i]]
-        axe.plot(x_i, y_i, color=colors[numliq[i]], **kwargs)
+        axe.plot(x_i, y_i, color=colors[numliq[i]%len(colors)], **kwargs)
 
     axe.legend(handles, labels)
 

@@ -9,7 +9,7 @@ BOUNDARY CONDITIONS FILE  : 'geo_borme_actu.cli'
 GEOMETRY FILE             : 'geo_borme_actu.slf'
 RESULTS FILE              : 'r2d_borme_actu200-anim.slf'
 AMPLITUDE AND PHASE FILE  : 'amp_n_pha_borme_actu200-anim.slf'
-/FREE SURFACE FILE        : 'fs_borme_actu200-anim.slf'
+FREE SURFACE FILE        : 'fs_borme_actu200-anim.slf'
 /
 /    GENERAL SETTINGS
 /
@@ -18,9 +18,9 @@ VARIABLES FOR GRAPHIC PRINTOUTS          : 'HS,T02,INC,QB,ZF'
 /
 /
 FREE SURFACE ANIMATION   : YES
-/FIRST TIME IN THE FREE SURFACE FILE = 10000.0
-/TIME STEP = 0.5
-/DURATION = 16384.0
+FIRST TIME IN THE FREE SURFACE FILE = 10000.0
+TIME STEP = 0.5
+NUMBER OF TIME STEPS = 16384
 /
 /    BOUNDARY CONDITIONS
 /

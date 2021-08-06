@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 116
-/ REAL INDEX USED: 1-6,8-26,28-42,51-68,71-107 OUT OF  95
+/ REAL INDEX USED: 1-6,8-26,28-42,51-69,71-107 OUT OF  96
 / LOGICAL INDEX USED: 1-2,5-23,31-34,51-51,58-58,60-61,68-72,75-87,90-93 OUT OF  51
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-35,41-47,50-53,55-79,83-95,98-98,100-103 OUT OF  81
 /
@@ -3839,6 +3839,40 @@ AIDE =
 AIDE1 =
 'Name of the file containing stage-discharge curves.'
 /
+NOM = 'COEFFICIENT DE RELAXATION DES COURBES DE TARAGE'
+NOM1 = 'STAGE-DISCHARGE CURVES RELAXATION COEFFICIENT'
+TYPE = REAL
+INDEX = 69
+TAILLE = 1
+DEFAUT = 0.02
+DEFAUT1 = 0.02
+MNEMO = 'RELAX\_STA\_DIS'
+RUBRIQUE =
+'HYDRODYNAMIQUE';'CONDITIONS AUX LIMITES';''
+RUBRIQUE1 =
+'HYDRODYNAMICS';'BOUNDARY CONDITIONS';''
+NIVEAU = 2
+AIDE =
+'Coefficient de relaxation utilise pour l interpolation de la cote de
+surface libre en fonction du debit a partir de la courbe de tarage
+(pour \telkey{COURBES DE TARAGE} = 1).
+Si mis a 1., la cote est imposee instantanement, ce qui correspond a la
+courbe de tarage et peut provoquer des instabilites.
+Entre 0. et 1., un delai est introduit pour l imposition de cette
+courbe de tarage, ce qui constitue un compromis entre valeur cible
+provenant de la courbe de tarage et de potentielles oscillations.
+Voir le manuel utilisateur de \telemac{3D} pour plus de details.'
+AIDE1 =
+'Relaxation coefficient used to interpolate free surface elevation
+with respect to flowrate from the stage-discharge curve
+(for \telkey{STAGE-DISCHARGE CURVES} = 1).
+If set to 1., the elevation is instantaneously prescribed corresponding
+to the stage-discharge curve, but this may lead to instabilities.
+Setting a value between 0. and 1., a delay is introduced to prescribe
+this stage-discharge curve, that is a compromise between the goal of the
+stage-discharge curve and possible instabilities.
+Read the \telemac{3D} user manual for more details.'
+/
 NOM = 'OPTION POUR LES FRONTIERES LIQUIDES'
 NOM1 = 'OPTION FOR LIQUID BOUNDARIES'
 TYPE = INTEGER
@@ -4652,6 +4686,8 @@ TAILLE = 1
 DEFAUT = 5
 DEFAUT1 = 5
 MNEMO = 'SCHCVI'
+APPARENCE =
+'DYNLIST'
 CHOIX =
 '0="PAS DE CONVECTION"';
 '1="CARACTERISTIQUES"';
@@ -4782,6 +4818,8 @@ TAILLE = 1
 DEFAUT = 4
 DEFAUT1 = 4
 MNEMO = 'OPTADV\_VI'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'PARAMETRES NUMERIQUES';'CONVECTION'
 RUBRIQUE1 =
@@ -5507,12 +5545,10 @@ DEFAUT1 = 1
 MNEMO = 'OPTBAN'
 CHOIX =
 '1="EQUATIONS RESOLUES PARTOUT, CORRECTION SUR LES BANCS DECOUVRANTS"';
-'2="GEL DES ELEMENTS DECOUVRANTS"';
-'3="COMME 1 MAIS AVEC POROSITE (METHODE DEFINA)"'
+'2="GEL DES ELEMENTS DECOUVRANTS"'
 CHOIX1 =
 '1="EQUATIONS SOLVED EVERYWHERE WITH CORRECTION ON TIDAL FLATS"';
-'2="DRY ELEMENTS FROZEN"';
-'3="LIKE 1 BUT WITH POROSITY (DEFINA METHOD)"'
+'2="DRY ELEMENTS FROZEN"'
 RUBRIQUE =
 'HYDRODYNAMIQUE';'INFO BANCS DECOUVRANTS';''
 RUBRIQUE1 =
@@ -5526,8 +5562,8 @@ Les choix possibles sont :
 sur les bancs decouvrants (correction du gradient de surface libre) ;
 \item 2 : gel des elements decouvrants (zones de bancs decouvrants
 sont masquees).
-Attention : la conservation de la masse peut etre alteree ;
-\item 3 : comme 1 mais avec porosite (methode defina).
+Attention : la conservation de la masse peut etre alteree.
+Ne fonctionne qu en calcul scalaire.
 \end{itemize}'
 AIDE1 =
 'Used if \telkey{TIDAL FLATS} is YES.
@@ -5536,8 +5572,8 @@ Possible choices are:
 \item 1: equations solved everywhere with correction on tidal flats
 (corrected free surface gradient),
 \item 2: dry elements are frozen (tidal flats area are masked).
-Warning: mass-conservation may be altered,
-\item 3: like 1 but with porosity (defina method).
+Warning: mass-conservation may be altered.
+Only works in serial computation.
 \end{itemize}'
 /
 NOM = 'TRAITEMENT DES HAUTEURS NEGATIVES'
@@ -6376,7 +6412,7 @@ RUBRIQUE =
 'HYDRODYNAMIQUE';'TRANSPORT DE PARTICULES';'FLOTTEURS'
 RUBRIQUE1 =
 'HYDRODYNAMICS';'PARTICLES TRANSPORT';'DROGUES'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Fichier de resultat binaire avec les positions des flotteurs.'
 AIDE1 =
@@ -7501,8 +7537,8 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Fixe la valeur des traceurs aux sources.
-Toutes les sources pour le premier traceur
-puis toutes les sources du deuxieme traceur, etc.
+Tous les traceurs pour la premiere source
+puis tous les traceurs pour la deuxieme source, etc.
 (cf. manuel utilisateur).
 Par exemple, s''il y a 3 traceurs (T1, T2 et T3) et 2 sources
 (S1 et S2), la syntaxe suivante est utilisee :\\
@@ -7510,8 +7546,8 @@ S1\_T1;S1\_T2;S1\_T3;S2\_T1;S2\_T2;S2\_T3\\
 10.0; 10.0; 0.0;  0.0; 10.0; 10.0'
 AIDE1 =
 'Sets the value of the tracers at the sources.
-All sources for the first tracer, then
-all sources for the second tracer, etc.
+All tracers for the first source, then
+all tracers for the second source, etc.
 (see user manual).
 For example, if there are 3 tracers (T1, T2 and T3)
 and 2 sources (S1 and S2), the following syntax is used:\\

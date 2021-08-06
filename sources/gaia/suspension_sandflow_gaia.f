@@ -52,7 +52,7 @@
 !     ------------------
       INTEGER            :: I
       DOUBLE PRECISION   :: DSTAR,DENS,COEFF,UCR,ASS,UB
-      DOUBLE PRECISION   :: WORB, CD, URMS, FD90
+      DOUBLE PRECISION   :: WORB, CD, FD90
       DOUBLE PRECISION, PARAMETER :: Z0=0.006D0
       INTRINSIC MAX
 !======================================================================!
@@ -105,7 +105,6 @@
 !         WAVE ORBITAL VELOCITIES:
           IF (HOULE) THEN
             CD   = (0.4D0/(LOG(MAX(HN%R(I),Z0)/Z0)-1.D0))**2.D0
-            URMS = UW%R(I)/DSQRT(2.D0)
             WORB = (0.018D0/CD)*(UW%R(I)**2.D0)
           ELSE
             WORB = 0.D0

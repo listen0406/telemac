@@ -186,6 +186,7 @@
 !
       WRITE(LU,301) TITLE(1:72)
       WRITE(LU,501) NELEM,NPOIN
+      WRITE(LU,601) TYP2STR(TYP), TYP2STR(TYP_BND)
       IF(TITLE(73:80).EQ.'SERAFIN ') THEN
         WRITE(LU,*) '           SINGLE PRECISION FORMAT (R4)'
       ELSEIF(TITLE(73:80).EQ.'SERAFIND') THEN
@@ -208,6 +209,8 @@
 301   FORMAT(1X,//,1X,'READ_MESH_INFO: TITLE= ',A72)
 501   FORMAT(12X,'NUMBER OF ELEMENTS:',1I9,/,
      &       12X,'NUMBER OF POINTS:',1I9,/)
+601   FORMAT(12X,'TYPE OF ELEMENT: ',1A,/,
+     &       12X,'TYPE OF BND ELEMENT: ',1A,/)
 !
 !-----------------------------------------------------------------------
 !

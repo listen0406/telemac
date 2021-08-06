@@ -3121,14 +3121,16 @@
           READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TAG
           TAG = SRF_OBJ_TAB(SRF_ID)%RS
           IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
-            WRITE(FILE_ID,IOSTAT=IERR) TAG,REAL(TIME),TAG
+            WRITE(FILE_ID,IOSTAT=IERR,IOMSG=ERROR_MESSAGE)
+     &                         TAG,REAL(TIME),TAG
           ELSE
-            WRITE(FILE_ID,IOSTAT=IERR) TAG,TIME,TAG
+            WRITE(FILE_ID,IOSTAT=IERR,IOMSG=ERROR_MESSAGE) TAG,TIME,TAG
           ENDIF
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &           'ADD_DATA_SRF:WRITE:TIME'
+     &           'ADD_DATA_SRF:WRITE:TIME'//
+     &           NEW_LINE('A')//TRIM(ERROR_MESSAGE)
             RETURN
           ENDIF
           ! We only increase the number of timesteps if we add a new done

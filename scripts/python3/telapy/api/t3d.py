@@ -7,7 +7,6 @@
     Copyright EDF 2016
 """
 
-from __future__ import print_function
 import os
 from telapy.api.api_module import ApiModule
 from utils.exceptions import TelemacException

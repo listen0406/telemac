@@ -66,7 +66,6 @@
 !
       INTEGER          LUPLO, I,J,ILINE,ICHAR, ITIME(9), IFLOT,MFLOT
       INTEGER           JPID, N1,N2,N3
-      LOGICAL          FOUND
       DOUBLE PRECISION  X0,Y0,X1,Y1,X2,Y2,X3,Y3,DET1,DET2,DET3,SURDET
       REAL              :: RVALUE
       REAL, ALLOCATABLE :: RARRAY(:)
@@ -88,14 +87,12 @@
      &        ACCESS='STREAM', ACTION='READ' )
         ILINE = 0
         ICHAR = 0
-        FOUND = .FALSE.
         REWIND(LUPLO)
 !       COUNTS COMMENTS FOR NOW (TODO: RECORD ATTRIBUTES)
         DO WHILE( .TRUE. )
           ILINE = ILINE + 1
           READ( LUPLO,FMT='(A)',END=1001,ERR=1901 ) LIGNE
           ICHAR = ICHAR + LEN(TRIM(LIGNE)) + 2
-          IF( LIGNE(1:18).EQ.':WrittenBy TELEMAC' ) FOUND = .TRUE.
           IF( LIGNE(1:10).EQ.':EndHeader' ) EXIT
         ENDDO
         CLOSE(LUPLO)

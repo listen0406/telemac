@@ -17,7 +17,7 @@
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC2D, ONLY: NAMETRAC, NTRAC
+      USE DECLARATIONS_TELEMAC2D, ONLY: NAMETRAC, NTRAC,MAXTRA
       USE DECLARATIONS_KHIONE
 !
       USE DECLARATIONS_SPECIAL
@@ -126,7 +126,7 @@
 !
 !----------------------------------------------------------------
 !
-      CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC)
+      CALL NAMETRAC_KHIONE(NAMETRAC,NTRAC,MAXTRA)
 !
 !----------------------------------------------------------------
 !

@@ -33,7 +33,6 @@
      &                            ,EVCL_MB      !     evolution of mass of each sand class for laver-1 [ kg/m**2 ]
      &                            ,MASS_SAND    !     mass of each sand class for each laver           [ kg/m**2 ]
      &                            ,NSAND        !     number of sand classes
-     &                            ,M2T          !     conversion factor Mass to Thickness
      &                            ,MPA2T        !     conversion factor MassPerArea to Thickness
 !
       USE M_INTERFACES_NESTOR, ONLY: INTERFACEINITNESTOR,
@@ -134,20 +133,6 @@
             ENDIF
           ENDDO
         ENDDO
-!
-!        DO ICLA = 1,NSICLA                                                  !debug
-!          DO i = 1,NPOIN                                                    !debug
-!            IF( (i.GE.1    .AND. i.LE.5)  .OR.                              !debug
-!     &         (i.GE.3001 .AND. i.LE.3005)    ) THEN                        !debug
-!              WRITE(*,*)'AVAIL i=',i,'1  icla=', ICLA                       !debug
-!     &                                         ,'Z=',AVAIL(i,1,ICLA)        !debug
-!     &                                         ,'F=',M2T(ICLA,i)            !debug
-!     &                                         ,'V=',VOLU2D%R(i)            !debug
-!     &                                         ,'M=',MASS_SAND(ICLA,1,i)    !debug
-!            ENDIF                                                           !debug
-!          ENDDO                                                             !debug
-!        ENDDO                                                               !debug
-!
 !
           CALL INTERFACERUNNESTOR(  NPOIN      !  Number of POINts (nodes)
      &                            , NOMBLAY    !  Number of LAYers

@@ -267,6 +267,7 @@
 #if defined HAVE_AED2
         IF(.NOT.DEJA_SW) THEN
           ALLOCATE(EXTCAED2(NPOIN2,NPLAN),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'EXTCAED2')
           DEJA_SW = .TRUE.
         ENDIF
         IF(DIMM.EQ.3)THEN

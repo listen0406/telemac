@@ -68,3 +68,4 @@ TIME STEP                           = 200
 DURATION                            = 28800.
 VARIABLE TIME-STEP                  = YES
 DESIRED COURANT NUMBER              = 0.9
+DIFFUSION OF VELOCITY               = NO

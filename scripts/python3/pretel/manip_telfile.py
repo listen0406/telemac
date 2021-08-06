@@ -249,6 +249,9 @@ def alter(input_file, output_file,
           toogle_precision=False,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
+          orig=[0 ,0],
+          rotate=None, rot_pt=[0, 0], center=False,
+          proj=None,
           sph2ll=False, ll2sph=False,
           longitude=None, latitude=None,
           utm2ll=False, ll2utm=False,
@@ -273,6 +276,11 @@ def alter(input_file, output_file,
     @param mul_x (float) Value multiplicated to X coordiantes (X=mul_x*X+add_x)
     @param add_y (float) Value added to Y coordiantes (Y=mul_y*Y+add_y)
     @param mul_y (float) Value multiplicated to Y coordiantes (Y=mul_y*Y+add_y)
+    @param orig (int, int) Origin of coordiantes (x_orig, y_orig in file)
+    @param rotate (float) Angle for rotation (counter clockwise) in degree
+    @param rot_pt (float, float) Coordinates of the point arond which to do the
+    rotation (default (0,0))
+    @param center (bool) If True will use center of the mesh as rotation point
     @param sph2ll (bool) Converter coordiantes from spherical to long/lat
     @param ll2sph (bool) Converter coordiantes from long/lat to spherical
     @param longitude (int) longitude for conversion
@@ -337,12 +345,49 @@ def alter(input_file, output_file,
     else:
         date = inres.datetime
 
+
+    # Defining origin
+    out_orig = [inres.x_orig, inres.y_orig]
+
+    if orig != [0, 0]:
+        out_orig = orig
+
     if mul_x != 1. or add_x != 0.:
         print(" ~> modification of coord x: {}*x+{}".format(mul_x, add_x))
     meshx = inres.meshx*mul_x + add_x
     if mul_y != 1. or add_y != 0.:
         print(" ~> modification of coord y: {}*y+{}".format(mul_y, add_y))
     meshy = inres.meshy*mul_y + add_y
+
+    if rotate is not None:
+        if center:
+            rot_x = (np.max(meshx) - np.min(meshx))/2
+            rot_y = (np.max(meshy) - np.min(meshy))/2
+        else:
+            rot_x = rot_pt[0]
+            rot_y = rot_pt[1]
+        print(" ~> Rotation of {} around ({},{})".format(rotate, rot_x, rot_y))
+        angle = rotate * np.pi/180.
+        x = np.cos(angle)*(meshx -rot_x) - np.sin(angle)*(meshy -rot_y)
+        y = np.sin(angle)*(meshx -rot_x) + np.cos(angle)*(meshy -rot_y)
+        meshx = x + rot_x
+        meshy = y + rot_y
+
+    if proj is not None:
+        try:
+            import pyproj
+        except ImportError:
+            raise TelemacException("Pyproj is mandatory to do projection")
+
+        projs = proj.split("/")
+        if len(projs) != 2:
+            raise TelemacException("Wrong format for projection "
+                                   "it should de CRS1/CRS2")
+        in_proj = pyproj.CRS(projs[0])
+        out_proj = pyproj.CRS(projs[1])
+        print(" ~> Projecting from {} to {}".format(in_proj.name,
+                                                    out_proj.name))
+        meshx, meshy = pyproj.transform(in_proj, out_proj, meshx, meshy)
 
     # converter mesh coordinates
     if sph2ll:
@@ -443,13 +488,13 @@ def alter(input_file, output_file,
 
     outres.add_mesh(meshx, meshy, inres.ikle3,
                     z=None, nplan=inres.nplan,
-                    orig=(inres.x_orig, inres.y_orig))
+                    orig=(out_orig[0], out_orig[1]))
 
     # Adding boundary information
     outres._nptfr = inres.nptfr
     outres._ipob3 = inres.ipob3
     if bnd_file is not None:
-        outres.typ_bnd_elem = inres.typ_bnd_elem
+        outres._typ_bnd_elem = inres.typ_bnd_elem
         outres._nelebd = inres.nelebd
         outres._bnd_info = inres.bnd_info
         outres._ikle_bnd = inres.ikle_bnd
@@ -557,21 +602,24 @@ def utm2longlat(x, y, zone, zone_letter):
 
     return meshx, meshy
 
-def merge(input_files, output_file, kind='time', force=False):
+def merge(input_files, output_file, bnd_file, kind='time', force=False):
     """
     Merge times ot variables of files into one.
 
     @param input_files (list) List of input files to merge
+    @param bnd_file (str) Boundary file
     @param output_file (sre) Name of output file
     @param kind (str) - 'time' All files must have the same
-                        variables and it will merge the times (in incresing order)
-                      - 'var' All files must have the same times ands it will merge the variables
+                        variables and it will merge the times (in incresing
+                        order)
+                      - 'var' All files must have the same times ands it will
+                        merge the variables
     @param force (bool) Will remove output file if it already exist
     """
 
     # First check that the mesh are identical
     in_ress = OrderedDict()
-    in_res0 = TelemacFile(input_files[0])
+    in_res0 = TelemacFile(input_files[0], bnd_file=bnd_file)
 
     for ffile in input_files[1:]:
         in_ress[ffile] = TelemacFile(ffile)
@@ -682,6 +730,9 @@ def merge(input_files, output_file, kind='time', force=False):
             out_res.add_data_value(var, record, value)
 
     out_res.write()
+
+    if bnd_file is not None:
+        out_res.import_group_info(in_res0)
 
     out_res.close()
     in_res0.close()

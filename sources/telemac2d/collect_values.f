@@ -33,8 +33,6 @@
 !
       INTEGER IK,IL,II,I,K,IP
 !
-      INTRINSIC ABS
-!
       INTEGER SEND_REQ(100),RECV_REQ(100)
 !
 !-----------------------------------------------------------------------
