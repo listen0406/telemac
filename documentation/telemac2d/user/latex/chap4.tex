@@ -566,12 +566,11 @@ the date+hour will be added to the times in these ASCII files.
 \subsection{Stage-discharge curves}
 \label{subs:stage:dis:curve}
 It is possible to manage a boundary where the prescribed value of the elevation
-is a function of the local discharge.
+is a function of the local discharge (and vice versa).
 This is particularly useful for river application.
-In the model, these boundaries must be defined as prescribed elevation boundaries.
 
 First, it is necessary to define which boundary will use this type of condition
-using the keyword \telkey{STAGE-DISCHARGE CURVES} which supply one integer per
+using the keyword \telkey{STAGE-DISCHARGE CURVES} which requires one integer per
 liquid boundary.
 This integer can be:
 
@@ -579,8 +578,10 @@ This integer can be:
 \item 0: no stage-discharge curve (default value),
 
 \item 1: elevation as function of discharge.
+In that case, the boundary has to be defined as a prescribed elevation boundary,
 
 \item 2: discharge as function elevation.
+In that case, the boundary has to be defined as a prescribed discharge boundary.
 \end{itemize}
 
 The keyword \telkey{STAGE-DISCHARGE CURVES FILE} supplies the name of the ASCII
