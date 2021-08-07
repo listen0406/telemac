@@ -1,9 +1,0 @@
-Cavalcade Lefort: apports en m3/ temps = 0.158215611 m3/s
-Excel : Lefort 2014 direct via Ks et Kr 
-o Formule de Strickler 0.157947407  (17%)
-avec prise en compte des vides (V=Vs/(1-n))
-
-
-Apport sans vide : 0.118460555369359 m3/s soit 3.13920472 kg/m3
-
-

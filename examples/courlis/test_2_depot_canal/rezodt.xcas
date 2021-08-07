@@ -175,8 +175,8 @@
         <impressionPlanimetrage>false</impressionPlanimetrage>
         <impressionReseau>false</impressionReseau>
         <impressionLoiHydraulique>false</impressionLoiHydraulique>
-        <impressionligneEauInitiale>true</impressionligneEauInitiale>
-        <impressionCalcul>true</impressionCalcul>
+        <impressionligneEauInitiale>false</impressionligneEauInitiale>
+        <impressionCalcul>false</impressionCalcul>
       </impression>
       <pasStockage>
         <premPasTpsStock>1</premPasTpsStock>
