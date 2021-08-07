@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+WAQTEL: fix bug of degradation law combined with another WAQTEL module in 2D
+
 TELEMAC-2D: finite volume update.
     - New schemes available to solve diffusion problems with the finite volume framework:
         1. Explicit P1 finite element with mass lumping (default),
