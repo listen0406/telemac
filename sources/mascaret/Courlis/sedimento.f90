@@ -109,7 +109,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)                            :: VolDis                                   ! Volume de sediment disponible pour l'erosion
   real(DOUBLE)                            :: z_ref                                    ! point bas des interfaces sedimentaires
   logical                                 :: Vaseux                                   ! a vrai si la couche suit les lois des vases
-  real(DOUBLE), dimension(:), allocatable :: Xj, Fr                                   ! abscisse transversale du profil en cours et nombre de Froude
+  real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
 
@@ -190,6 +190,10 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
       call TRAITER_ERREUR (Erreur, i)
 !      return
     Endif
+    Rh = max(Sm/PerimMouil(i), EPS8)
+    Rh43 = Rh**(4._DOUBLE/3._DOUBLE)
+    Rh13 = Rh**(1._DOUBLE/3._DOUBLE)
+    Zsl = Zsurf(i)
 
     Cv = CVase(i)
     Cs = CSable(i)
