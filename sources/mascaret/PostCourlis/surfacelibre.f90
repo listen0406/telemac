@@ -119,6 +119,10 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
         ! EQUATION DE LA DROITE SEDIMENT JOIGNANT (i,j) ¡ (i,j+1)
         !    Zsurf=AErod*DX+BErod
         ! -------------------------------------------------------
+        ! this shift is done for superposed abscissae
+        If (X2 .EQ. X1) Then
+          X2 = X1 + 10E-15
+        Endif
         AErod = (Z2    - Z1)    / (X2-X1)
         BErod = (X2*Z1 - X1*Z2) / (X2-X1)
 
@@ -146,6 +150,10 @@ use M_TRAITER_ERREUR_I ! Traitement de l'errreur
         ! EQUATION DE LA DROITE SEDIMENT JOIGNANT (i,j) ¡ (i,j+1)
         !   Zsurf=AErod*DX+BErod
         ! -------------------------------------------------------
+        ! this shift is done for superposed abscissae
+        If (X2 .EQ. X1) Then
+          X2 = X1 + 10E-15
+        Endif
         AErod = (Z2    - Z1)    / (X2-X1)
         BErod = (X2*Z1 - X1*Z2) / (X2-X1)
 
