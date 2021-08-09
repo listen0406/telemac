@@ -11,7 +11,7 @@
  RESULTS FILE              = 'ice_reservoir_multiclass.slf'
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'CTOT,F*,TEMP'
  GRAPHIC PRINTOUT PERIOD = 60
- LISTING PRINTOUT PERIOD          = 600
+ LISTING PRINTOUT PERIOD          = 300
 /
 /----------------------------------------------------------------------
 /  METEOROLOGY PARAMETERS
