@@ -553,6 +553,9 @@
 !     DYNAMIC ICE COVER SOURCE TERM
       TYPE(BIEF_OBJ), TARGET :: SUM_SRCP
 !
+!     ICE COVER GRADIENTS
+      TYPE(BIEF_OBJ), TARGET :: DCOVX,DCOVY
+!
 !=======================================================================
 !
 !       ?) ICE COVER RELATED PARAMETERS
