@@ -7,8 +7,12 @@
 %     the physical phenomena involved and specify how the numerical solution will be validated
 %
 \section{Purpose}
-This test case demonstrates that \khione is capable of correctly reproduce
-supercooling and frazil ice growth in a reservoir and with several classes of frazil particles.
+
+The purpose of this test case is to validate the implementation of the multiclass frazil ice model.
+In order to validate implementation each process i.e. thermal growth, 
+seeding, secondary nucleation, flocculation and the impact of salinity are tested independently.
+This test case demonstrates that \khione is capable of modeling 
+supercooling and frazil ice growth with several classes of frazil particles.
 
 \section{Description}
 
@@ -39,36 +43,60 @@ With this model, the net heat flux received by water trought the water/air inter
 \begin{equation}
 \phi^* = \phi_R + \alpha + \beta (T_{air} - T_{water})
 \end{equation}
-where $\phi_R$ the net solar radiation flux, which depends on the solar constant $I_{so}$ and the latitude but
-also atmospheric properties like the nebulosity and the visibility. $\alpha$ and $\beta$ are two coefficient that
-are set to $50W.m^{-2}$ and $20W.m^{-2}.K^{-1}$ by default. $I_{so}$, $\alpha$ and $\beta$ are adjusted within
+$I_{so}$, $\alpha$ and $\beta$ are adjusted within
 the \khione steering file:
 \begin{itemize}
 	\item\textit{SOLAR CONSTANT = 0.}
 	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -1400.}
 	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.}
 \end{itemize}
+This setting alow us to impose a constant cooling rate of $1400$ W/m$^3$.
 
 \subsection{Physical parameters}
 
-Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
-the expression of the frazil thermal growth source term i.e. $S_{GM}$:
-\begin{equation}
-S_{GM} = \dfrac{q a_0 N}{\rho_i L_i}
-\end{equation}
-where $a_0$ is the surface area of frazil particles normal to the a-axis, $N$ is the number of frazil crystals
-per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
-defined by:
-\begin{equation}
-q = \dfrac{K_w N_u}{e} (T_f-T)
-\end{equation}
-with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $K_w$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r e$ with $r$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N=C/V_0$ with $V_0=\pi e r^2$ and $C$ the volume fraction of frazil ice.
-In this test case, $N_u$, $r$, $R$ are defined as:
+A total of 10 classes is selected for the multiclass frazil ice model.
+Radii are selected between $0.1$ and $1$ mm and a constant diameter to thickness
+ratio is chosen.
+The parameters of each class are defined as follows:
 \begin{itemize}
-	\item\textit{NUSSELT NUMBER = 4.}
-	\item\textit{FRAZIL CRYSTALS RADIUS = 1.0E-4}
-	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO  = 10.}
+	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10}
+	\item\textit{ FRAZIL CRYSTALS RADIUS =
+ 1.E-4 ; 2.E-4 ; 3.E-4 ; 4.E-4 ; 5.E-4;
+ 6.E-4 ; 7.E-4 ; 8.E-4 ; 9.E-4 ; 1.E-3}
+	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.}
+	\item\textit{INITIAL FRAZIL CONCENTRATION VALUES = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0.}
+	\item\textit{COEFFICIENT FOR DIFFUSION OF FRAZIL = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0.}
 \end{itemize}
+
+For each physical process impacting the evolution of frazil, specific keyword are selected
+(see section 3 of the user documentation for more details).
+
+Thermal growth parameters are defined such that:
+\begin{itemize}
+	\item\textit{MODEL FOR THE NUSSELT NUMBER = 2}
+	\item\textit{SALINITY = YES}
+	\item\textit{SCHEME OPTION FOR THERMAL GROWTH = 1}
+\end{itemize}
+Secondary nucleation parameters are defined such that:
+\begin{itemize}
+	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 4}
+	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 1}
+	\item\textit{SECONDARY NUCLEATION NMAX PARAMETER = 0.5E6}
+\end{itemize}
+Flocculation parameters are defined such that:
+\begin{itemize}
+	\item\textit{MODEL FOR THE FLOCCULATION AND BREAKUP = 1}
+	\item\textit{FLOCCULATION AFLOC PARAMETER = 1.E-4}
+\end{itemize}
+Seeding parameters are defined such that:
+\begin{itemize}
+	\item\textit{MODEL FOR FRAZIL SEEDING = 1}
+	\item\textit{FRAZIL SEEDING RATE = 50.}
+	\item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 300}
+\end{itemize}
+
+Default parameters defined above are modified in the tests to evaluate the response of the model
+for each process.
 
 \subsection{Numerical parameters}
 The time step is set to $0.1$ s and the duration is set to 600 s for the thermal growth cases and 1800 s for melting tests.
@@ -267,6 +295,8 @@ Figure \ref{fig:buo_fra} and \ref{fig:buo_temp} show the influence of the buoyan
 
 \section{Conclusions}
 
-The model is able to reproduce the super cooling and formation of frazil with several classes. A small analysis shows that the equilibrium between the secondary nucleation parameter and the floculation model parameter must be found in order to have a good repartition of the frazil classes in the total concentration.
+The model is able to reproduce the supercooling and formation of frazil with several classes. 
+A small analysis shows that the equilibrium between the secondary nucleation parameter and the
+floculation model parameter must be found in order to have a good repartition of the frazil classes in the total concentration.
 
 \renewcommand{\labelitemi}{\textbullet}

@@ -26,7 +26,7 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # sequentiel
         self.add_study('vnv1_seq', 'telemac2d', 't2d_stlawrence.cas')
-        # parallel
+        # parallel TODO: problem with partitioning
 #        cas = TelemacCas('t2d_stlawrence.cas', get_dico('telemac2d'))
 #        cas.set('PARALLEL PROCESSORS', 4)
 #        self.add_study('vnv1_par', 'telemac2d', 't2d_stlawrence.cas', cas=cas)
@@ -35,7 +35,7 @@ class VnvStudy(AbstractVnvStudy):
         #----------------------------------------------------------------------
         # sequentiel
         self.add_study('vnv2_seq', 'telemac2d', 't2d_stlawrence_dynice.cas')
-        # parallel
+        # parallel TODO: problem with partitioning
 #        cas = TelemacCas('t2d_stlawrence_dynice.cas', get_dico('telemac2d'))
 #        cas.set('PARALLEL PROCESSORS', 4)
 #        self.add_study('vnv2_par', 'telemac2d', 't2d_stlawrence_dynice.cas', cas=cas)
@@ -59,8 +59,7 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot_vnv import vnv_plot1d, vnv_plot2d,\
             vnv_plot1d_history, vnv_plot1d_polylines
 
-        #cases = [1, 2]
-        cases = [2]
+        cases = [1, 2]
 
         for case in cases:
             #==================================================================

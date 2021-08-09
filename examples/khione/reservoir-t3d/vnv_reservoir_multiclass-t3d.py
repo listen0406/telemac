@@ -206,6 +206,7 @@ class VnvStudy(AbstractVnvStudy):
         import datetime
         import matplotlib.pyplot as plt
 
+        geo, _ = self.get_study_res('vnv_1:T3DGEO')
         res = TelemacFile(self.get_study_file('vnv_1:ICERES'))
         res_melt = TelemacFile(self.get_study_file('vnv_3:ICERES'))
         seed0 = TelemacFile(self.get_study_file('vnv_seed0:ICERES'))
@@ -234,6 +235,14 @@ class VnvStudy(AbstractVnvStudy):
         buo3 = TelemacFile(self.get_study_file('vnv_buo3:ICERES'))
         nosal = TelemacFile(self.get_study_file('vnv_nosal:ICERES'))
 
+        #Plotting mesh
+        vnv_plot2d(\
+            '',
+            geo,
+            plot_mesh=True,
+            fig_size=(7, 7),
+            fig_name='img/mesh')
+
         # Plot timeseries on points:
         plot1d_history_TCf(\
             res=res,
@@ -252,6 +261,7 @@ class VnvStudy(AbstractVnvStudy):
             [seed0,res,seed2,seed3],
             legend_labels=['Model 0','Model 1','Model 2','Model 3'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/seed_fra')
 
         vnv_plot1d_history(\
@@ -259,6 +269,7 @@ class VnvStudy(AbstractVnvStudy):
             [seed0,res,seed2,seed3],
             legend_labels=['Model 0','Model 1','Model 2','Model 3'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/seed_temp')
 
         #plot frazil seeding rate sensitivity
@@ -267,6 +278,7 @@ class VnvStudy(AbstractVnvStudy):
             [sr10,sr25,res,sr100,sr200],
             legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/seeding_rate_fra')
 
         vnv_plot1d_history(\
@@ -274,6 +286,7 @@ class VnvStudy(AbstractVnvStudy):
             [sr10,sr25,res,sr100,sr200],
             legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/seeding_rate_temp')
 
         #plot minimal number of frazil sensitivity
@@ -282,6 +295,7 @@ class VnvStudy(AbstractVnvStudy):
             [min100,min200,res,min500,min1000],
             legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/min_part_fra')
 
         vnv_plot1d_history(\
@@ -289,6 +303,7 @@ class VnvStudy(AbstractVnvStudy):
             [min100,min200,res,min500,min1000],
             legend_labels=['Min 100','Min 200','Min 300','Min 500','Min 1000'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/min_part_temp')
 
         #plot floculation model
@@ -297,6 +312,7 @@ class VnvStudy(AbstractVnvStudy):
             [nofloc,res],
             legend_labels=['No floculation','Floculation'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/floc_model_fra')
 
         vnv_plot1d_history(\
@@ -304,6 +320,7 @@ class VnvStudy(AbstractVnvStudy):
             [nofloc,res],
             legend_labels=['No floculation','Floculation'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/floc_model_temp')
 
         # Plot timeseries on points:
@@ -318,6 +335,7 @@ class VnvStudy(AbstractVnvStudy):
             [af6,af5,res,af3,af2],
             legend_labels=['10-6','10-5','10-4','10-3','10-2'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/floc_alpha_fra')
 
         vnv_plot1d_history(\
@@ -325,6 +343,7 @@ class VnvStudy(AbstractVnvStudy):
             [af6,af5,res,af3,af2],
             legend_labels=['10-6','10-5','10-4','10-3','10-2'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/floc_alpha_temp')
 
         #plot nmax sensitivity
@@ -333,6 +352,7 @@ class VnvStudy(AbstractVnvStudy):
             [sn4,sn5,res,sn6,sn7],
             legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/nmax_fra')
 
         vnv_plot1d_history(\
@@ -340,6 +360,7 @@ class VnvStudy(AbstractVnvStudy):
             [sn4,sn5,res,sn6,sn7],
             legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/nmax_temp')
 
         #plot floculation model
@@ -348,6 +369,7 @@ class VnvStudy(AbstractVnvStudy):
             [nonuc,res],
             legend_labels=['No nucleation','Nucleation'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/nuc_model_fra')
 
         vnv_plot1d_history(\
@@ -355,6 +377,7 @@ class VnvStudy(AbstractVnvStudy):
             [nonuc,res],
             legend_labels=['No nucleation','Nucleation'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/nuc_model_temp')
 
         # Plot timeseries on points:
@@ -369,6 +392,7 @@ class VnvStudy(AbstractVnvStudy):
             [buo1,buo2,buo3,res],
             legend_labels=['Model 1','Model 2','Model 3','Model 4'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/buo_fra')
 
         vnv_plot1d_history(\
@@ -376,6 +400,7 @@ class VnvStudy(AbstractVnvStudy):
             [buo1,buo2,buo3,res],
             legend_labels=['Model 1','Model 2','Model 3','Model 4'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/buo_temp')
 
         #plot floculation model
@@ -384,6 +409,7 @@ class VnvStudy(AbstractVnvStudy):
             [nosal,res],
             legend_labels=['No salinity','Salinity'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/sal_fra')
 
         vnv_plot1d_history(\
@@ -391,6 +417,7 @@ class VnvStudy(AbstractVnvStudy):
             [nosal,res],
             legend_labels=['No salinity','Salinity'],
             points=[[0., 0.]],
+            fig_size=(10, 4),
             fig_name='img/sal_temp')
 
         # Plot timeseries on points:
