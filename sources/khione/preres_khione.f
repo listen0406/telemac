@@ -69,10 +69,16 @@
       IF( (LEO.AND.SORLEO(16)).OR.(IMP.AND.SORIMP(16)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
-        DO I = 1,NPOIN
-          T3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
-     &      RHO_ICE/RO0 * THIFEM%R(I)
-        ENDDO
+        IF (IPRES.EQ.1.OR.IPRES.EQ.2) THEN
+          DO I = 1,NPOIN
+            T3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
+     &        RHO_ICE/RO0 * THIFEM%R(I)
+          ENDDO
+        ELSE IF (IPRES.EQ.0) THEN
+          DO I = 1,NPOIN
+            T3%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 !
 !=======================================================================
@@ -82,10 +88,17 @@
       IF( (LEO.AND.SORLEO(17)).OR.(IMP.AND.SORIMP(17)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
-        DO I = 1,NPOIN
-          T4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
-     &      THIFEM%R(I)
-        ENDDO
+        IF (IPRES.EQ.1.OR.IPRES.EQ.2) THEN
+          DO I = 1,NPOIN
+            T4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
+     &        THIFEM%R(I)
+          ENDDO
+        ELSE IF (IPRES.EQ.0) THEN
+          DO I = 1,NPOIN
+            T4%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) +
+     &        (1 - RHO_ICE/RO0)*THIFEM%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 !
 !=======================================================================
@@ -95,7 +108,14 @@
       IF( (LEO.AND.SORLEO(18)).OR.(IMP.AND.SORIMP(18)) ) THEN
 !       TELSOR%ADR(4)%P: H
 !       TELSOR%ADR(6)%P: ZF
-        CALL OS( 'X=Y+Z   ', X=T5,Y=TELSOR%ADR(4)%P,Z=TELSOR%ADR(6)%P )
+        IF (IPRES.EQ.1.OR.IPRES.EQ.2) THEN
+          CALL OS( 'X=Y+Z   ', X=T5,Y=TELSOR%ADR(4)%P,Z=TELSOR%ADR(6)%P)
+        ELSE IF (IPRES.EQ.0) THEN
+          DO I = 1,NPOIN
+            T5%R(I) = TELSOR%ADR(4)%P%R(I) + TELSOR%ADR(6)%P%R(I) -
+     &        RHO_ICE/RO0 * THIFEM%R(I)
+          ENDDO
+        ENDIF
       ENDIF
 !
 !=======================================================================

@@ -596,6 +596,8 @@
 !     UNDER COVER FRICTION MODEL
       INTEGER IFRIC
 !
+!     ICE COVER PRESSURE GRADIENT MODEL
+      INTEGER IPRES
 !
 !=======================================================================
 !

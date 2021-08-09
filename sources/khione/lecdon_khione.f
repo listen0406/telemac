@@ -335,6 +335,7 @@
       FICE = MOTREA(ADRESS(2,4))        ! ICE COVER FRICTION COEFFICIENT
       FICE_MAX = MOTREA(ADRESS(2,52))   ! ICE COVER MAX FRICTION COEFFICIENT
       THIE = MOTREA( ADRESS(2,75) )     ! EQUIVALENT SURFACE ICE THICKNESS
+      IPRES = MOTINT(ADRESS(1,26))      ! ICE COVER PRESSURE GRADIENT MODEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !

@@ -44,7 +44,7 @@
       USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_AIR,FICE,
      &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
      &                               THIE,THIFEMS,RO0,IFRIC,RHO_ICE,
-     &                               DCOVX,DCOVY
+     &                               DCOVX,DCOVY,IPRES
 !
       USE METEO_TELEMAC,       ONLY: SYNC_METEO,WINDX,WINDY,PATMOS
       USE INTERFACE_KHIONE,EX_SOURCE_HYDRO_ICOVER => SOURCE_HYDRO_ICOVER
@@ -68,7 +68,6 @@
       DOUBLE PRECISION            :: VMAG,WMAG,CD,CSTAR,CWSTAR,VZ31
       DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      INTEGER, PARAMETER          :: IPRES = 1
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -142,6 +141,37 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+        ENDIF
+!
+!       PRESSURE INCREASE DUE TO ICE THICKNESS
+!       **************************************
+!
+! ~~>   EXPLICIT IMPLEMENTATION
+        IF (IPRES.EQ.1) THEN
+          CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,1.D0,T2,
+     &      S,S,S,S,S,MESH,MSK,MASKEL)
+          CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,1.D0,T2,
+     &      S,S,S,S,S,MESH,MSK,MASKEL)
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(DCOVX,2,MESH)
+            CALL PARCOM(DCOVY,2,MESH)
+          ENDIF
+  !       UPDATE SOURCE TERM
+          AUXP = GRAV*RHO_ICE/RO0
+          DO I=1,NPOIN
+            IF(T2%R(I).GT.EPS) THEN
+              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)
+              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)
+            ENDIF
+          ENDDO
+!
+! ~~>   IMPLICIT IMPLEMENTATION USING PATMOS (SEE PROPAG)
+        ELSE IF (IPRES.EQ.2) THEN
+          DO I=1,NPOIN
+            IF( H%R(I).GT.EPS ) THEN
+              PATMOS%R(I) = PATMOS%R(I) + GRAV*RHO_ICE*T2%R(I)
+            ENDIF
+          ENDDO
         ENDIF
 !
 !       FRICTION IMPACT
@@ -244,36 +274,7 @@
           ENDDO
         ENDIF
 !
-!       PRESSURE INCREASE DUE TO ICE THICKNESS
-!       **************************************
-!
-! ~~>   EXPLICIT IMPLEMENTATION
-        IF (IPRES.EQ.1) THEN
-          CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,1.D0,T2,
-     &      S,S,S,S,S,MESH,MSK,T3)
-          CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,1.D0,T2,
-     &      S,S,S,S,S,MESH,MSK,T3)
-          IF(NCSIZE.GT.1) THEN
-            CALL PARCOM(DCOVX,2,MESH)
-            CALL PARCOM(DCOVY,2,MESH)
-          ENDIF
-  !       UPDATE SOURCE TERM
-          AUXP = GRAV*RHO_ICE/RO0
-          DO I=1,NPOIN
-            IF(T2%R(I).GT.EPS) THEN
-              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)
-              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)
-            ENDIF
-          ENDDO
-!
-! ~~>   IMPLICIT IMPLEMENTATION USING PATMOS (SEE PROPAG)
-        ELSE IF (IPRES.EQ.2) THEN
-          IF( H%R(I).GT.EPS ) THEN
-            PATMOS%R(I) = PATMOS%R(I) + GRAV*RHO_ICE*T2%R(I)
-          ENDIF
-        ENDIF
-!
-      ENDIF
+      ENDIF ! ICE COVER IMPACT ON HYDRO
 !
 !=======================================================================
 !
