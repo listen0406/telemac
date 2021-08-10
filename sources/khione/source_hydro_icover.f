@@ -2,7 +2,7 @@
                     SUBROUTINE SOURCE_HYDRO_ICOVER
 !                   ******************************
      &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,
-     & GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF)
+     & GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF,UNSV2D)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -37,6 +37,7 @@
 !| V          |-->| Y COMPONENT OF THE VELOCITY
 !| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
+!| UNSV2D     |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -59,7 +60,8 @@
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,H,U,V,CF,S,MASKEL
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,H,U,V,CF,S
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,UNSV2D
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -141,8 +143,8 @@
           AUXP = GRAV*RHO_ICE/RO0
           DO I=1,NPOIN
             IF(H%R(I).GT.EPS.AND.THIFEM%R(I).GT.EPS) THEN
-              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)
-              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)
+              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)*UNSV2D%R(I)
+              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)*UNSV2D%R(I)
             ENDIF
           ENDDO
 !
