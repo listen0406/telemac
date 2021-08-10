@@ -1,8 +1,8 @@
 !                   ******************************
                     SUBROUTINE SOURCE_HYDRO_ICOVER
 !                   ******************************
-     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,
-     & GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF,UNSV2D)
+     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,GRAV,
+     & KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF,UNSV2D,IFV)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -38,6 +38,7 @@
 !| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
 !| UNSV2D     |-->| INVERSE OF INTEGRALS OF TEST FUNCTIONS
+!| IFV        |-->| 1 IF FINITE VOLUME, 0 ELSE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -54,7 +55,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN)    :: NPOIN,KFROT
+      INTEGER,          INTENT(IN)    :: NPOIN,KFROT,IFV
       LOGICAL,          INTENT(IN)    :: MSK
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
@@ -128,6 +129,11 @@
 !
 !       PRESSURE INCREASE DUE TO ICE THICKNESS
 !       **************************************
+!
+!       IF FINITE VOLUME FORCE EXPLICIT FORMULATION
+        IF (IPRES.EQ.2.AND.IFV.EQ.1) THEN
+          IPRES = 1
+        ENDIF
 !
 ! ~~>   EXPLICIT IMPLEMENTATION
         IF (IPRES.EQ.1) THEN
