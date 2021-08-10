@@ -19,15 +19,17 @@
 /
  GRAPHIC PRINTOUT PERIOD          = 360
  LISTING PRINTOUT PERIOD          = 360
+ HEAT BUDGET = NO
+ WATER DENSITY = 1000.
 /
 /----------------------------------------------------------------------
 /  ICE COVER PARAMETERS
 /----------------------------------------------------------------------
 /
-WATER DENSITY = 1000.
-/ FRICTION LAW FOR WATER-ICE INTERACTION:
- HEAT BUDGET = NO
  ICE COVER IMPACT ON HYDRODYNAMIC = YES
+ MODEL FOR THE ICE COVER PRESSURE GRADIENT = 2
+/
+/ FRICTION LAW FOR WATER-ICE INTERACTION:
  LAW OF ICE COVER FRICTION = 4 /(Manning)
  MODEL FOR UNDER COVER FRICTION = 1
 /

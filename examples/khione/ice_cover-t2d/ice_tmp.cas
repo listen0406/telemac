@@ -21,6 +21,7 @@ LISTING PRINTOUT PERIOD = 360
 LAW OF ICE COVER FRICTION = 4
 ICE FRICTION COEFFICIENT = 0.02
 MODEL FOR UNDER COVER FRICTION = 2
+MODEL FOR THE ICE COVER PRESSURE GRADIENT = 2
 ////////////////////////////////////////////////////////////////////////
 /// 3-thermal budget
 HEAT BUDGET = False

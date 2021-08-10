@@ -20,11 +20,13 @@
  GRAPHIC PRINTOUT PERIOD          = 360
  LISTING PRINTOUT PERIOD          = 360
  HEAT BUDGET = NO
- ICE COVER IMPACT ON HYDRODYNAMIC = YES
 /
 /----------------------------------------------------------------------
 /  ICE COVER PARAMETERS
 /----------------------------------------------------------------------
+/
+ ICE COVER IMPACT ON HYDRODYNAMIC = YES
+ MODEL FOR THE ICE COVER PRESSURE GRADIENT = 2
 /
 / FRICTION LAW FOR WATER-ICE INTERACTION:
  MODEL FOR UNDER COVER FRICTION = 1
