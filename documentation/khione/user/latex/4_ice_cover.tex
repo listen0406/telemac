@@ -503,7 +503,6 @@ S_f=S_{fi}+S_{fb}.
 
 \end{enumerate}
 
-
 In most cases the undercover roughness of ice is not constant an may vary depending on many factors, one of which being the ice cover thickness.
 In \khione it is possible to increase linearly the roughness with the thickness of the ice cover with the keyword \telkey{LAW FOR FRICTION COEFFICIENT} = 1 (default = 0). The effective roughness coefficient becomes:
 
@@ -514,9 +513,31 @@ In \khione it is possible to increase linearly the roughness with the thickness 
 with $t_i$ the ice cover thickness (in m), $t_{ic}$ the critical ice thickness (in m) which can be set with the keyword \telkey{EQUIVALENT SURFACE ICE THICKNESS} (default = 0.001). The range $n_{ieff}$ is kept between the prescribed value of $n_i$ and a value of $n_{max}$ set with the keyword \telkey{MAXIMAL FRICTION COEFFICIENT}. This formula can only be used with a Manning friction law.
 
 
-%\subsection{Moment source term due to Ice cover thickness gradient}
-%TODO
+\subsection{Ice cover thickness gradient source term}
 
+The weight of the ice cover leads to an increase of the pressure at the top of the water column.
+As a consequence, a moment source term is created which depends on the ice cover 
+pressure gradient. The momentum source term due to the ice cover pressure,
+noted $S_{pi}$ can be expressed as:
+\begin{equation}
+  S_{pi}= - \dfrac{1}{\rho} \nabla p_i
+\end{equation}
+in which $p_i$ is the surface pressure increase due to the weight of the ice sheet.
+Supposing the ice cover density is constant, $S_{pi}$ reads
+\begin{equation}
+  S_{pi}= - g \dfrac{\rho_i}{\rho} \nabla t_i.
+\end{equation}
+In \khione, this source term is either not taken into account or treated explicitly or implicitly 
+depending on the value of the keyword \telkey{MODEL FOR THE ICE COVER PRESSURE GRADIENT } (default = 2):
+\begin{itemize}
+ \item 0: no ice pressure gradient source term,
+ \item 1: explicit ice pressure gradient source term,
+ \item 2: implicit ice pressure gradient source term.
+\end{itemize}
+
+\begin{WarningBlock}{Note:}
+Only the explicit formulation is available when using the finite volume framework of \telemac{2d}.
+\end{WarningBlock}
 
 \renewcommand{\labelitemi}{\textbullet}
 
