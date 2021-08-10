@@ -1,8 +1,8 @@
 !                   ******************************
                     SUBROUTINE SOURCE_HYDRO_ICOVER
 !                   ******************************
-     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,GRAV,KARMAN,CHESTR,DT,AT,KFROT,
-     & T4,T5,T6,CF,MSK,MASKEL,MESH)
+     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,
+     & GRAV,KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
@@ -23,6 +23,10 @@
 !| KARMAN     |-->| VON KARMAN'S CONSTANT
 !| KFROT      |-->| BOTTOM FRICTION LAW FROM TELEMAC
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH
+!| MESH       |<->| MESH STRUCTURE
+!| MSK        |-->| IF YES, THERE IS MASKED ELEMENTS
+!| MASKEL     |-->| MASKING OF ELEMENTS
+!|            |   | =1. : NORMAL   =0. : MASKED ELEMENT
 !| T1         |<->| WORKING ARRAY
 !| T2         |<->| WORKING ARRAY
 !| T3         |<->| WORKING ARRAY
@@ -33,18 +37,14 @@
 !| V          |-->| Y COMPONENT OF THE VELOCITY
 !| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
 !| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
-!| MSK        |-->| IF YES, THERE IS MASKED ELEMENTS
-!| MASKEL     |-->| MASKING OF ELEMENTS
-!|            |   | =1. : NORMAL   =0. : MASKED ELEMENT
-!| MESH       |<->| MESH STRUCTURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_AIR,FICE,
      &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
-     &                               THIE,THIFEMS,RO0,IFRIC,RHO_ICE,
-     &                               DCOVX,DCOVY,IPRES
+     &                               THIE,THIFEM,THIFEMS,RO0,IFRIC,
+     &                               RHO_ICE,DCOVX,DCOVY,IPRES
 !
       USE METEO_TELEMAC,       ONLY: SYNC_METEO,WINDX,WINDY,PATMOS
       USE INTERFACE_KHIONE,EX_SOURCE_HYDRO_ICOVER => SOURCE_HYDRO_ICOVER
@@ -54,12 +54,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)    :: NPOIN,KFROT
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
+      LOGICAL,          INTENT(IN)    :: MSK
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
+      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV
       TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,H,U,V,CF,S,MASKEL
-      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
-      LOGICAL,          INTENT(IN)    :: MSK
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -124,9 +124,41 @@
 !
       IF( ICOVER_IMPACT ) THEN
 !
-! ~~>   PREPARATORY WORK
+!       PRESSURE INCREASE DUE TO ICE THICKNESS
+!       **************************************
 !
-!       COMPUTATION OF TOTAL ICE THICKNESS
+! ~~>   EXPLICIT IMPLEMENTATION
+        IF (IPRES.EQ.1) THEN
+          CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,
+     &                1.D0,THIFEM,S,S,S,S,S,MESH,MSK,MASKEL)
+          CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,
+     &                1.D0,THIFEM,S,S,S,S,S,MESH,MSK,MASKEL)
+          IF(NCSIZE.GT.1) THEN
+            CALL PARCOM(DCOVX,2,MESH)
+            CALL PARCOM(DCOVY,2,MESH)
+          ENDIF
+!         UPDATE SOURCE TERM
+          AUXP = GRAV*RHO_ICE/RO0
+          DO I=1,NPOIN
+            IF(H%R(I).GT.EPS.AND.THIFEM%R(I).GT.EPS) THEN
+              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)
+              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)
+            ENDIF
+          ENDDO
+!
+! ~~>   IMPLICIT IMPLEMENTATION USING PATMOS (SEE PROPAG)
+        ELSE IF (IPRES.EQ.2) THEN
+          DO I=1,NPOIN
+            IF(H%R(I).GT.EPS.AND.THIFEM%R(I).GT.EPS) THEN
+              PATMOS%R(I) = PATMOS%R(I) + GRAV*RHO_ICE*THIFEM%R(I)
+            ENDIF
+          ENDDO
+        ENDIF
+!
+!       FRICTION IMPACT
+!       ***************
+!
+!       COMPUTATION OF SOLID ICE THICKNESS
         CALL OS( 'X=Y     ', X=T2,Y=THIFEMS )
 !
 !       UPDATE FRICTION IF LINEAR FRICTION COEF LAW IS SELECTED
@@ -142,40 +174,6 @@
             STOP
           ENDIF
         ENDIF
-!
-!       PRESSURE INCREASE DUE TO ICE THICKNESS
-!       **************************************
-!
-! ~~>   EXPLICIT IMPLEMENTATION
-        IF (IPRES.EQ.1) THEN
-          CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,1.D0,T2,
-     &      S,S,S,S,S,MESH,MSK,MASKEL)
-          CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,1.D0,T2,
-     &      S,S,S,S,S,MESH,MSK,MASKEL)
-          IF(NCSIZE.GT.1) THEN
-            CALL PARCOM(DCOVX,2,MESH)
-            CALL PARCOM(DCOVY,2,MESH)
-          ENDIF
-  !       UPDATE SOURCE TERM
-          AUXP = GRAV*RHO_ICE/RO0
-          DO I=1,NPOIN
-            IF(T2%R(I).GT.EPS) THEN
-              FU%R(I) = FU%R(I) - AUXP*DCOVX%R(I)
-              FV%R(I) = FV%R(I) - AUXP*DCOVY%R(I)
-            ENDIF
-          ENDDO
-!
-! ~~>   IMPLICIT IMPLEMENTATION USING PATMOS (SEE PROPAG)
-        ELSE IF (IPRES.EQ.2) THEN
-          DO I=1,NPOIN
-            IF( H%R(I).GT.EPS ) THEN
-              PATMOS%R(I) = PATMOS%R(I) + GRAV*RHO_ICE*T2%R(I)
-            ENDIF
-          ENDDO
-        ENDIF
-!
-!       FRICTION IMPACT
-!       ***************
 !
         IF(IFRIC.EQ.1) THEN ! ICE FRICTION ON THE TOTAL WATER DEPTH
 !

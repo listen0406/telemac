@@ -281,6 +281,22 @@
 !
 !=======================================================================
 !
+!     ICE PROCESSES
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(EQUA.NE.'SAINT-VENANT VF') THEN
+          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,
+     &      MESH,MSK,MASKEL,GRAV,KARMAN,CHESTR,DT,AT,KFROT,
+     &      T4,T5,T6,CF)
+        ELSE
+          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,
+     &      MESH,MSK,MASKEL,GRAV,KARMAN,CHESTR,DT,AT+DT,KFROT,
+     &      T4,T5,T6,CF)
+        ENDIF
+      ENDIF
+!
+!=======================================================================
+!
 !  SECONDARY CURRENTS
 !
       IF(SECCURRENTS) THEN
@@ -778,20 +794,6 @@
         CALL OS('X=X+Y   ',X=FU,Y=FXWAVE)
         CALL OS('X=X+Y   ',X=FV,Y=FYWAVE)
 !
-      ENDIF
-!
-!=======================================================================
-!
-!     ICE PROCESSES
-!
-      IF(INCLUS(COUPLING,'KHIONE')) THEN
-        IF(EQUA.NE.'SAINT-VENANT VF') THEN
-          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,S,GRAV,
-     &      KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,T7,CF,MSK,MASKEL,MESH)
-        ELSE
-          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,S,GRAV,
-     &      KARMAN,CHESTR,DT,AT+DT,KFROT,T4,T5,T6,T7,CF,MSK,MASKEL,MESH)
-        ENDIF
       ENDIF
 !
 !=======================================================================
