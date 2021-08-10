@@ -140,6 +140,24 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+
+        # canal stage-discharge curve scalar mode
+        self.add_study('vnv_14',
+                       'telemac3d',
+                       't3d_canal-nonhydro_Z_Q_1.cas')
+
+
+        # canal stage-discharge curve parallel mode
+        cas = TelemacCas('t3d_canal-nonhydro_Z_Q_1.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_15',
+                       'telemac3d',
+                       't3d_canal-nonhydro_Z_Q_1_par.cas',
+                       cas=cas)
+
+        del cas
+
+
         # post-treatment
         self.add_study('p3d',
                        'postel3d',
@@ -221,6 +239,21 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_13:T3DRES',
                             eps=[1.E-11])
 
+        # Comparison with the last time frame of the reference file (stage-discharge curve).
+        self.check_epsilons('vnv_14:T3DRES',
+                            'f3d_canal_nonhydro_Z_Q_1.slf',
+                            eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file (stage-discharge curve).
+        self.check_epsilons('vnv_15:T3DRES',
+                            'f3d_canal_nonhydro_Z_Q_1.slf',
+                            eps=[1.E-6])
+
+        # Comparison between sequential and parallel run (stage-discharge curve).
+        self.check_epsilons('vnv_14:T3DRES',
+                            'vnv_15:T3DRES',
+                            eps=[1.E-6])
+
 
     def _post(self):
         """
@@ -238,6 +271,8 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t3dhyd = TelemacFile(vnv_1_t3dhyd)
         vnv_5_t2dres = self.get_study_file('vnv_5:T2DRES')
         res_vnv_5_t2dres = TelemacFile(vnv_5_t2dres)
+        vnv_14_t3dres = self.get_study_file('vnv_14:T3DRES')
+        res_vnv_14_t3dres = TelemacFile(vnv_14_t3dres)
 
         fig, ax = plt.subplots(1, 1, figsize=(12, 9))
 
@@ -257,7 +292,7 @@ class VnvStudy(AbstractVnvStudy):
         plot1d(ax, abs_curv, poly_z[:, -1],
                plot_label='TELEMAC-3D Non-Hydrostatic')
 
-        # Telemac 3d Non hydro static data
+        # Telemac 3d Hydro static data
         _, abs_curv, poly_z = res_vnv_1_t3dres.get_data_on_vertical_plane(\
                 'ELEVATION Z', -1, poly)
 
@@ -265,8 +300,41 @@ class VnvStudy(AbstractVnvStudy):
                plot_label='TELEMAC-3D Hydrostatic')
 
         ax.legend()
+        ax.set_xlim(0.,500.)
+        ax.set_ylim(0.5,0.75)
+        ax.set_xlabel('x (m)', fontsize=14)
+        ax.set_ylabel('Surface elevation (m)', fontsize=14)
 
         fig_name = "img/free_surface"
+        print(" "*8+"~> Plotting "+fig_name)
+        plt.savefig(fig_name)
+        plt.close('all')
+
+
+        # Telemac 3d Non hydro static comparison for stage-discharge curves
+        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
+
+        # Telemac 3d Non hydro static data
+        _, abs_curv, poly_z = res_vnv_3_t3dres.get_data_on_vertical_plane(\
+                'ELEVATION Z', -1, poly)
+
+        plot1d(ax, abs_curv, poly_z[:, -1],
+               plot_label='No stage-discharge curve')
+
+        # Telemac 3d Non hydro static data + stage-discharge curve
+        _, abs_curv, poly_z = res_vnv_14_t3dres.get_data_on_vertical_plane(\
+                'ELEVATION Z', -1, poly)
+
+        plot1d(ax, abs_curv, poly_z[:, -1],
+               plot_label='Stage-discharge curve')
+
+        ax.legend()
+        ax.set_xlim(0.,500.)
+        ax.set_ylim(0.5,0.75)
+        ax.set_xlabel('x (m)', fontsize=14)
+        ax.set_ylabel('Surface elevation (m)', fontsize=14)
+
+        fig_name = "img/free_surface_sta_dis"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
         plt.close('all')
@@ -294,7 +362,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t3dhyd,
                    plot_mesh=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 3),
                    fig_name='img/Mesh')
 
         #Plotting Vertical Mesh

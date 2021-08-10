@@ -151,8 +151,14 @@ The file format is the following:
 \begin{itemize}
 \item one comment line (free but must be here),
 
-\item two integers: number of sections, steering integer
-(if negative: node numbers are given, if positive: coordinates are given),
+\item two integers: number of sections and steering integer.
+For the steering integer, the convention is as follow:
+  \begin{itemize}
+  \item if negative (< 0): node numbers (global numbers) are given,
+  \item if equal to 0: coordinates are given.
+Note that if positive (> 0) and parallel mode, coordinates can also given,
+BUT the combo positive steering integer (> 0) and serial mode does not work!
+  \end{itemize}
 
 \item two lines per section:
 
