@@ -149,7 +149,7 @@
                 END1X = DKAXCR%ADR(I)%P%R(M+1) - U1*DS1
                 END1Y = DKAYCR%ADR(I)%P%R(M+1) - U2*DS1
               ELSEIF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
-			    CURBRW%R(I) = FINBRW%R(I)
+                CURBRW%R(I) = FINBRW%R(I)
                 END1X = DKAXCR%ADR(I)%P%R(1)- U1*
      &          (PONDSB%ADR(I)%P%R(1)/10.D0)
                 END1Y = DKAYCR%ADR(I)%P%R(1)- U2*
@@ -172,7 +172,7 @@
                     END2X = DKAXCR%ADR(I)%P%R(J+1) - U1*DS2
                     END2Y = DKAYCR%ADR(I)%P%R(J+1) - U2*DS2
                   ELSEIF (CURBRW%R(I).GE.FINBRW%R(I)) THEN
-				    CURBRW%R(I) = FINBRW%R(I)
+                    CURBRW%R(I) = FINBRW%R(I)
                     END2X = DKAXCR%ADR(I)%P%R(NPONBR%I(I))+ U1*
      &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)/10.D0)
                     END2Y = DKAYCR%ADR(I)%P%R(NPONBR%I(I))+ U2*
