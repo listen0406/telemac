@@ -1356,3 +1356,214 @@ def vnv_plot3d(varname, res, record=-1, time=None,
 
     # Close figure:
     plt.close('all')
+
+# _____                _____________________________________________
+# ____/ KHIONE PLOTS  /____________________________________________/
+#
+
+def vnv_khione_plotTC(
+        times, T, Ct, C=None,
+        Tb=None, Ctb=None, unit=None,
+        T_label='$T$', Ct_label='$C$',
+        Tb_label='$T_{bis}$', Ctb_label='$C_{bis}$',
+        ref_T_data=None, ref_T_label="", ref_T_error=None,
+        ref_C_data=None, ref_C_label="", ref_C_error=None,
+        normalize_time=False,
+        normalize_reftime=False,
+        normalize_Ct=False,
+        xlim=None, ylim=None, yblim=None, nby=None,
+        verbose=False,
+        fig_size=None,
+        fig_name=None):
+    """
+    Plot temperature and frazil as functions of time
+
+    @param times (np.array) result time array
+    @param T (np.array) temperature array
+    @param Ct (np.array) total frazil volume fraction array
+    @param C (np.array) class frazil volume fraction array (default: None)
+    @param Tb (np.array) secondary temperature array for comparison plots 
+    (default: None)
+    @param Ctb (np.array) secondary total frazil volume fraction array 
+    for comparison plots (default: None)
+    @param unit (str) if "perthousand" plot frazil olume fraction in 
+    perthousand unit else plots in m3/m3 (default: None)
+    @param T_label (str) legend label of temperature array
+    @param Ct_label (str) legend label of total frazil array
+    @param Tb_label (str) legend label of secondary temperature array
+    @param Ctb_label (str) legend label of secondary total frazil array
+    @param ref_T_data (np.array) reference array for temperature
+    @param ref_T_label (str) reference label for temperature
+    @param ref_T_error (float) reference error for temperature
+    @param ref_C_data (np.array) reference array for frazil volume fraction
+    @param ref_C_label (str) reference label for frazil volume fraction
+    @param ref_C_error (float) reference error for frazil volume fraction
+    @param normalize_time (bool) if True, normalize time axis with 
+    the computed critical time tc (default: False)
+    @param normalize_reftime (bool) if True, normalize ref time 
+    axis with the computed critical time tc (default: False)
+    @param normalize_Ct (bool) if True, normalize total frazil volume 
+    fraction with the computed critical total volume fraction
+    (default: False)
+    @param xlim (list) x axis limits
+    @param ylim (list) y axis limits
+    @param yblim (list) yb axis limits
+    @param nby (float) sets major locator
+    @param verbose (bool) show recovery index, time and 
+    value when normalization is active
+    @param fig_size (2-uple) Size of figure
+    @param fig_name (str) If not empty save the plot in that file instead of
+    showing it
+    """
+    # initialize plot
+    fig, ax = plt.subplots(1, 1, figsize=fig_size)
+
+    # normalization
+    if normalize_time:
+        # searching max supercooling index
+        im = np.argmin(T)
+        Tmin = T[im]
+        # searching 90% recovery index
+        Taux = np.zeros(len(T))
+        for i in range(len(T)):
+            Taux[i] = T[i]
+            if Taux[i] > 0.1*Tmin:
+                Taux[i] = Tmin
+        ic = im + np.argmax(Taux[im:])
+        Tc = T[ic]
+        # adim of time
+        coeft = 1./times[ic]
+        # adime of concentration
+        if normalize_Ct:
+            unit = None
+            Ct = Ct/Ct[ic]
+            if Ctb is not None:
+                Ctb = Ctb/Ctb[ic]
+        # verbose
+        if verbose:
+            print("Recovery index:")
+            print("ic = ", ic)
+            print("Tc = ", Tc)
+            print("tc = ", times[ic])
+    else:
+        coeft = 1.
+
+    # plot reference temperature
+    if ref_T_data is not None:
+        # reference with error bars:
+        if ref_T_error is not None:
+            if normalize_reftime:
+                yerr = [ref_T_error for i in range(len(ref_T_data[:, 1]))]
+                ax.errorbar(
+                    coeft*ref_T_data[:, 0], ref_T_data[:, 1],
+                    yerr=yerr, fmt='s', lw=0.5, capsize=2, capthick=1,
+                    markersize=4, color='k', label=ref_T_label)
+            else:
+                yerr = [ref_T_error for i in range(len(ref_T_data[:, 1]))]
+                ax.errorbar(
+                    ref_T_data[:, 0], ref_T_data[:, 1],
+                    yerr=yerr, fmt='s', lw=0.5, capsize=2, capthick=1,
+                    markersize=4, color='k', label=ref_T_label)
+        # simple reference points:
+        else:
+            if normalize_reftime:
+                ax.plot(
+                    coeft*ref_T_data[:, 0], ref_T_data[:, 1],
+                    'k', marker='s', lw=0., label=ref_T_label)
+            else:
+                ax.plot(
+                    ref_T_data[:, 0], ref_T_data[:, 1],
+                    'k', marker='s', lw=0., label=ref_T_label)
+
+    # plot reference frazil concentration
+    if ref_C_data is not None:
+        # reference with error bars:
+        if ref_T_error is not None:
+            if normalize_reftime:
+                yerr = [ref_C_error for i in range(len(ref_C_data[:, 1]))]
+                axb.errorbar(
+                    coeft*ref_C_data[:, 0], ref_C_data[:, 1],
+                    yerr=yerr, fmt='s', lw=0.5, capsize=2, capthick=1,
+                    markersize=4, color='k', label=ref_C_label)
+            else:
+                yerr = [ref_C_error for i in range(len(ref_C_data[:, 1]))]
+                axb.errorbar(
+                    ref_C_data[:, 0], ref_C_data[:, 1],
+                    yerr=yerr, fmt='s', lw=0.5, capsize=2, capthick=1,
+                    markersize=4, color='k', label=ref_C_label)
+        # simple reference points:
+        else:
+            if normalize_reftime:
+                axb.plot(
+                    coeft*ref_C_data[:, 0], ref_C_data[:, 1],
+                    'k', marker='s', lw=0., label=ref_C_label)
+            else:
+                axb.plot(
+                    ref_C_data[:, 0], ref_C_data[:, 1],
+                    'k', marker='s', lw=0., label=ref_C_label)
+
+    # plot temperature
+    ax.plot(coeft*times, T, label=T_label, color='b')
+
+    # plot temperature (bis)
+    if Tb is not None:
+        ax.plot(coeft*times, Tb, label=Tb_label, color='purple', ls='-.')
+
+    # plot total frazil concentration
+    if unit == "perthousand":
+        coef = 1.e3
+        unit_label = "$($\\textperthousand$)$"
+    else:
+        coef = 1.
+        unit_label = "$(-)$"
+
+    axb = ax.twinx()
+    plt.grid()
+    axb.plot(coeft*times, coef*Ct, label=Ct_label, ls='--', color='r')
+
+    # plot total frazil concentration (bis)
+    if Ctb is not None:
+        axb.plot(coeft*times, coef*Ctb, label=Ctb_label, ls=':', color='orange')
+
+    # plot frazil class concentration
+    if C is not None:
+        for i in range(C.shape[1]):
+            axb.plot(coeft*times, coef*C[:, i], label='$C_{}$'.format(i))
+
+    # ax labels
+    if normalize_time:
+        ax.set_xlabel("$t^*$ $(-)$")
+    else:
+        ax.set_xlabel("time $(s)$")
+
+    if normalize_Ct:
+        axb.set_ylabel("$C^*$ $(-)$")
+    else:
+        axb.set_ylabel("$C$ " + unit_label)
+
+    ax.set_ylabel("$T$ $(^\circ C)$")
+
+    ax.legend(loc='best')
+    axb.legend(loc='best')
+
+    # ax limits and ticks
+    if xlim is not None:
+        ax.set_xlim(xlim[0], xlim[1])
+        axb.set_xlim(xlim[0], xlim[1])
+    if ylim is not None:
+        ax.set_ylim(ylim[0], ylim[1])
+    if yblim is not None:
+        axb.set_ylim(yblim[0], yblim[1])
+    if nby is not None:
+        ax.yaxis.set_major_locator(ticker.MultipleLocator((ylim[1]-ylim[0])/nby))
+        axb.yaxis.set_major_locator(ticker.MultipleLocator((yblim[1]-yblim[0])/nby))
+
+    # save figure:
+    if fig_name != '':
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+    else:
+        plt.show()
+
+    # Close figure:
+    plt.close('all')
