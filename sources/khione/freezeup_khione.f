@@ -380,7 +380,7 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF((ISEED.EQ.2).OR.(ISEED.EQ.3)) THEN
         DO K=1,NC_FRA
-          SRCSE(K) = VK_FRZL(K)*SEEDR/HN
+          SRCSE(K) = VK_FRZL(K)*SEEDR(K)/HN
         ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~
