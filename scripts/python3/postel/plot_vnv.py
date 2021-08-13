@@ -1527,8 +1527,8 @@ def vnv_khione_plotTC(
 
     # plot frazil class concentration
     if C is not None:
-        for i in range(C.shape[1]):
-            axb.plot(coeft*times, coef*C[:, i], label='$C_{}$'.format(i))
+        for i in range(C.shape[0]):
+            axb.plot(coeft*times, coef*C[i, :], label='$C_{}$'.format(i))
 
     # ax labels
     if normalize_time:
