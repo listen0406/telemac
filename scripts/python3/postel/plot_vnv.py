@@ -1361,7 +1361,7 @@ def vnv_plot3d(varname, res, record=-1, time=None,
 # ____/ KHIONE PLOTS  /____________________________________________/
 #
 
-def vnv_khione_plotTC(
+def vnv_khione_plot1d_TC(
         times, T, Ct, C=None,
         Tb=None, Ctb=None, unit=None,
         T_label='$T$', Ct_label='$C$',
@@ -1416,6 +1416,9 @@ def vnv_khione_plotTC(
     showing it
     """
     # initialize plot
+    plt.style.use('default')
+    plt.rcParams.update(decoVNV)
+    plt.rcParams.update(decoVNV_1d)
     fig, ax = plt.subplots(1, 1, figsize=fig_size)
 
     # normalization
