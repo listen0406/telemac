@@ -1,0 +1,44 @@
+/----------------------------------------------------------------------
+/
+/ Steering file for the thermal and ice processes: KHIONE
+/
+/----------------------------------------------------------------------
+/  FILES
+/----------------------------------------------------------------------
+/
+ GEOMETRY FILE             = 'geo_racetrack_carstens.slf'
+ BOUNDARY CONDITIONS FILE  = 'geo_racetrack_carstens.cli'
+ RESULTS FILE              = 'ice_multiclass.slf'
+/
+/----------------------------------------------------------------------
+/  HEAT EXCHANGES
+/----------------------------------------------------------------------
+/
+ ATMOSPHERE-WATER EXCHANGE MODEL = 0
+ SOLAR CONSTANT = 0.
+ WATER-AIR HEAT EXCHANGE CONSTANT = -110.
+ WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.0
+/
+/----------------------------------------------------------------------
+/ FRAZIL DISTRIBUTION PARAMETERS
+/----------------------------------------------------------------------
+ NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
+ FRAZIL CRYSTALS RADIUS = 1.2E-4
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
+/
+/----------------------------------------------------------------------
+/ FRAZIL SEEDING PARAMETERS
+/----------------------------------------------------------------------
+ MODEL FOR FRAZIL SEEDING = 1
+ MINIMUM NUMBER OF FRAZIL CRYSTALS = 1.5E4
+/
+/----------------------------------------------------------------------
+/ FRAZIL THERMAL GROWTH PARAMETERS
+/----------------------------------------------------------------------
+ MODEL FOR THE NUSSELT NUMBER = 2
+ MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0
+/ KT, EPS, NUT, ALPHA
+ CONSTANT TURBULENCE PARAMETERS = 4.4e-4; 3.8e-4; 4.585e-05; 0.05932
+/
+/----------------------------------------------------------------------
+/

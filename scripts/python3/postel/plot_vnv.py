@@ -1366,6 +1366,7 @@ def vnv_khione_plot1d_TC(
         Tb=None, Ctb=None, unit=None,
         T_label='$T$', Ct_label='$C$',
         Tb_label='$T_{bis}$', Ctb_label='$C_{bis}$',
+        ref_Tf=0.,
         ref_T_data=None, ref_T_label="", ref_T_error=None,
         ref_C_data=None, ref_C_label="", ref_C_error=None,
         normalize_time=False,
@@ -1392,6 +1393,7 @@ def vnv_khione_plot1d_TC(
     @param Ct_label (str) legend label of total frazil array
     @param Tb_label (str) legend label of secondary temperature array
     @param Ctb_label (str) legend label of secondary total frazil array
+    @param ref_Tf (np.array) reference fusion temperature
     @param ref_T_data (np.array) reference array for temperature
     @param ref_T_label (str) reference label for temperature
     @param ref_T_error (float) reference error for temperature
@@ -1420,6 +1422,7 @@ def vnv_khione_plot1d_TC(
     plt.rcParams.update(decoVNV)
     plt.rcParams.update(decoVNV_1d)
     fig, ax = plt.subplots(1, 1, figsize=fig_size)
+    axb = ax.twinx()
 
     # normalization
     if normalize_time:
@@ -1430,7 +1433,7 @@ def vnv_khione_plot1d_TC(
         Taux = np.zeros(len(T))
         for i in range(len(T)):
             Taux[i] = T[i]
-            if Taux[i] > 0.1*Tmin:
+            if (Taux[i]-ref_Tf) > 0.1*(Tmin-ref_Tf):
                 Taux[i] = Tmin
         ic = im + np.argmax(Taux[im:])
         Tc = T[ic]
@@ -1481,7 +1484,7 @@ def vnv_khione_plot1d_TC(
     # plot reference frazil concentration
     if ref_C_data is not None:
         # reference with error bars:
-        if ref_T_error is not None:
+        if ref_C_error is not None:
             if normalize_reftime:
                 yerr = [ref_C_error for i in range(len(ref_C_data[:, 1]))]
                 axb.errorbar(
@@ -1520,7 +1523,6 @@ def vnv_khione_plot1d_TC(
         coef = 1.
         unit_label = "$(-)$"
 
-    axb = ax.twinx()
     plt.grid()
     axb.plot(coeft*times, coef*Ct, label=Ct_label, ls='--', color='r')
 
