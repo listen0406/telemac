@@ -800,7 +800,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB
+      USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB, KTURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -823,8 +823,10 @@
 !     CONSTANTS (FOR TEST PURPOSES)
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(ITURB.EQ.0) THEN
-        KT = 9.6D-4
-        EPS = 12.D-4
+        KT = KTURB(1)
+        EPS = KTURB(2)
+        NUT = KTURB(3)
+        ALPHA = KTURB(4)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -838,6 +840,8 @@
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
+        NUT = 0.09D0*KT**2/EPS
+        ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -857,6 +861,8 @@
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
+        NUT = 0.09D0*KT**2/EPS
+        ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE
@@ -867,9 +873,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-      NUT = 0.09D0*KT**2/EPS
-      ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !-----------------------------------------------------------------------
 !
@@ -963,7 +966,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
-      DOUBLE PRECISION, PARAMETER      :: CKD = 2.D0
+      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
       DOUBLE PRECISION                 :: KV,GP,PI
 !
