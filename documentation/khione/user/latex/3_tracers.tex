@@ -90,7 +90,7 @@ The number of particles per unit volume for each class is given by $n_k=C_k/V_k$
 %---------------------------------------------------------------------------
 \subsection{Shape of frazil crystals}
 Frazil crystals are supposed to have the same disk shaped geometry, as described in Figure \ref{fig:crystal_shape}, characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
-The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS} (default = 1E-4).
+The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS} (default = 1.2E-4).
 The thickness of each crytal is defined via the ratio $R$
 which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO} (default = 10).
 
@@ -451,14 +451,14 @@ In \khione there are two ways to introduce primary nuclei in the media, which ca
 \item If \telkey{MODEL FOR FRAZIL SEEDING=1} a minimum threshold of frazil volume fraction
 is set to prevent frazil to decrease below this threshold. It is defined with a
 minimum number of nuclei per unit volume, which can be tuned via the keyword
-\telkey{MINIMUM NUMBER OF FRAZIL CRYSTALS} (default = 1000). If multiple classes are selected,
+\telkey{MINIMUM NUMBER OF FRAZIL CRYSTALS} (default = 1.5E4). If multiple classes are selected,
 the number of primary nuclei is equally shared between all classes.
 
 \item If \telkey{MODEL FOR FRAZIL SEEDING=2} a surfacic seeding rate is used, which corresponds
 to a number of crystals reaching the water column through the free surface per second, noted $\tau_{seeding}$ in crystals.m$^{-2}$.s$^{-1}$.
 The volumic seeding rate source term, which corresponds to the increase of the frazil volume fraction, noted $S^k_{SR}$ is then defined by $S^k_{SR} = V_k \times \tau_{seeding} /h$.
-The surfacic seeding rate $\tau_{seeding}$ can be adjusted with the keyword 
-\telkey{FRAZIL SEEDING RATE} (default = 50.). An estimation of the seeding rate based on observations has been proposed in \cite{daly_1994} leading to a range of $3 \times 10^{-1}$ to $1$ crystals.cm$^{-2}$.s$^{-1}$.
+The surfacic seeding rate $\tau_{seeding}$ can be adjusted with the keyword
+\telkey{FRAZIL SEEDING RATE} (default = 100.). An estimation of the seeding rate based on observations has been proposed in \cite{daly_1994} leading to a range of $3 \times 10^{-1}$ to $1$ crystals.cm$^{-2}$.s$^{-1}$.
 
 \item Both methods of seeding can be selected by setting \telkey{MODEL FOR FRAZIL SEEDING=3}.
 \end{enumerate}
