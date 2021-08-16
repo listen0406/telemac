@@ -7,151 +7,213 @@
 %     the physical phenomena involved and specify how the numerical solution will be validated
 %
 \section{Purpose}
-%This test case demonstrates that \khione is capable of correctly reproduce
-%supercooling and frazil ice growth.
 
-%Water is running down a flat flume over $10km$ long at a gentle slope of 1:10,000. A linear thermal budget formulation is used with an air temperature set to $-15^{\circ} C$. At the end of the simulation temperature and frazil ice reach a steady state in the domain. Temperature is decreasing from the inlet to reached a max supercooling temperature of about $-0.02^{\circ} C$, and then converges towards zero as frazil ice is beeing produced.
+This test case consists in reproducing the experiments carried out by Carstens in 1966 \citep{carstens_1966} 
+to demonstrate that \khione is capable of correctly fit with supercooling and frazil ice growth experimental data.
+Two experiments with two different cooling rates are reproduced with khione \khione 
+with both the multi-class and mono-class frazil ice models.
 
 \section{Description}
 
 \subsection{Geometry, mesh and bathymetry}
-%The domain is a long flat-bottom flume, boxed within $(x=0, y=0)$ and $(x=10,000, y=150)$, its length being $10km$ along the x-axis and its width being $150m$ along the y-axis. The channel has a slope of 1:10,000 between the elevation $5m$ (upstream) and $4m$ (downstream).
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=\textwidth]}{../img/mesh.png}
-%    \end{center}
-%    \caption{Domain mesh}
-%    \label{fig:growth_mesh}
-%\end{figure}
+Carstens experiments [3] were conducted in a recirculating oval flume of $6$m long, $30$cm deep and $20$cm
+wide. Water depth was set to $20$cm and temperature was recorded at approximately $5$ to $10$cm deep with
+a mercury thermometer marked to $0.01$ $^\circ C$.
 
-%The mesh of the domain was created with a uniform density of about $0.35m$, resulting in a mesh with $4800$ elements and $2807$ vertices (cf. figure \ref{fig:growth_mesh}).
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.95\textwidth]}{../img/mesh.png}
+    \end{center}
+    \caption{Domain mesh}
+    \label{fig:growth_mesh}
+\end{figure}
 
 \subsection{Initial conditions}
 
-%A hydrodynamics steady state condition is established first separately to reach a constant and uniform water depth of $6.6265m$ and a constant and uniform discharge of $300m^3/s$.
-%Water temperature is initially set at $0.05^\circ C$. Initial frazil volume fraction is set to $0$. These values are also used for the upstream boundary condition.
+To reproduce experiments, a momentum source term is introduced to simulate the propeller. The source
+term is adjusted in order to reach an hydrodynamic steady state with a mean flow velocity of $0.5$ m.s$^{-1}$.
+Water temperature is initially set at $0.0^\circ C$ as well as the initial frazil volume fraction is set to $0$.
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=0.85\textwidth]}{../img/profile_elevation_explicit.png}
-%    \end{center}
-%    \caption{Initial elevation profile}
-%    \label{fig:growth_profile}
-%\end{figure}
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.99\textwidth]}{../img/racetrack2d_-1.png}
+    \end{center}
+    \caption{Computed hydrodynamic steady state during the experiments. The black box represent the location of the propeller 
+momentum source term and the red dot is where the extraction of frazil ice volume fraction and temperature are done.}
+    \label{fig:hydro}
+\end{figure}
 
 \subsection{Boundary conditions}
 
-%There are two solid boundaries and 2 open boundaries.
-%The solid boundaries are on either side of the length of the flume, considered as solid walls with perfect slip conditions.
-%The open boundaries are at $(x=0)$ for the upstream and at $(x=10,000)$ for the downstream of the flume. A constant discharge of $300m^3/s$ is imposed at the upstream boundary with a temperature set to $0.05^{\circ} C$. A constant water level is set at $6.6265m$ at the downstream boundary.
-%A first simulation is carried out with for the hydrodynamics only to get to a steady state equilibrium of a constant and uniform water depth of $6.6265m$ and a constant and uniform discharge of $300m^3/s$ along the entire length of the flume.
-
+The solid boundaries are on each side of the racetrack, considered as solid walls with perfect slip conditions.
 
 \subsection{Atmospheric drivers}
 
-%For this test case, linear heat exchanges are used i.e. within the \khione steering file:
-%\begin{itemize}
-%	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 0}
-%\end{itemize}
-
-%With this model, the net heat flux received by water trought the water/air interface is expressed as:
-%\begin{equation}
-%\phi^* = \phi_R + \alpha + \beta (T_{air} - T_{water})
-%\end{equation}
-%where $\phi_R$ the net solar radiation flux, which depends on the solar constant $I_{so}$ and the latitude but
-%also atmospheric properties like the nebulosity and the visibility. $\alpha$ and $\beta$ are two coefficient that
-%are set to $50W.m^{-2}$ and $20W.m^{-2}.K^{-1}$ by default. $I_{so}$, $\alpha$ and $\beta$ are adjusted within
-%the \khione steering file:
-%\begin{itemize}
-%	\item\textit{SOLAR CONSTANT = 0.}
-%	\item\textit{WATER-AIR HEAT EXCHANGE CONSTANT = 0.}
-%	\item\textit{WATER-AIR HEAT EXCHANGE COEFFICIENT = 20.}
-%\end{itemize}
-%Air temperature is set to a constant during the simulation:
-%\begin{itemize}
-%	\item\textit{AIR TEMPERATURE      = -15.0}
-%\end{itemize}
+For this test case, linear heat exchanges are used i.e. within the \khione steering file:
+\begin{itemize}
+	\item\textit{ATMOSPHERE-WATER EXCHANGE MODEL = 0}
+\end{itemize}
+With this model, the net heat flux received by water trought the water/air interface is expressed as:
+\begin{equation}
+\phi^* = \phi_R + \alpha + \beta (T_{air} - T_{water})
+\end{equation}
+where $\phi_R$ the net solar radiation flux, $\alpha$ and $\beta$ are two coefficient. 
+To match the exact constant cooling rate as in the experiments (cf. table \ref{table:physical_parameters}), 
+$I_{so}$ and $\beta$ are set to zero within the \khione steering file.
+Only $\alpha$ is set depending on the coling rate of the experiment (1 or 2) and the water depth i.e.
+\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -280} for the first experiment and
+\textit{WATER-AIR HEAT EXCHANGE CONSTANT = -110} for the second experiment.
 
 \subsection{Physical parameters}
 
-%In order to balance the slope and the discharge through the flume, a Manning friction law is used, with a coefficient of $0.025$.
+The physical parameters of the experiment are summed up in the Table \ref{table:physical_parameters}.
+\begin{center}
+\begin{tabular}{lcccccc}
+\hline
+Case & $H$ $(m)$ & $U$ $(m/s)$ & Cooling rate $(W/m^3)$ & $S$ $(ppt)$ & $k$ $(m^2/s^2)$ & $\varepsilon$ $(m^2/s^3)$ \\
+\hline \hline
+%Tsang \& Hanley & $0.11$ & $0.15$ & $122$ & $29-31$ & $7 \cdot 10^{-6}$ & $2.4 \cdot 10^{-6}$ \\
+%\hline
+Carstens I & $0.2$ & $0.5$ & $1400$ & $0$ & $9.6 \cdot 10^{-4}$ & $1.2 \cdot 10^{-3}$ \\
+\hline
+Carstens II & $0.2$ & $0.5$ & $550$ & $0$ & $4.8 \cdot 10^{-4}$ & $3.8 \cdot 10^{-4}$ \\
+\hline
+\end{tabular}
+\captionof{table}{Physical parameters of experiments.}
+\label{table:physical_parameters}
+\end{center}
 
-%Physical properties related to frazil growth rate are defined in the \khione steering file. Let us recall
-%the expression of the frazil thermal growth source term i.e. $S_{GM}$:
-%\begin{equation}
-%S_{GM} = \dfrac{q a_0 N}{\rho_i L_i}
-%\end{equation}
-%where $a_0$ is the surface area of frazil particles normal to the a-axis, $N$ is the number of frazil crystals
-%per unit volume, $\rho_i$ the density of ice, $L_i$ the latent heat of fusion and $q$ the heat transfert rate
-%defined by:
-%\begin{equation}
-%q = \dfrac{K_w N_u}{e} (T_f-T)
-%\end{equation}
-%with $N_u$ the Nusselt number, $e$ the thickness of frazil ice particules, $K_w$ the thermal conductivity of water and $T_f$ the fusion temperature. Note that $a_0$ is defined by $a_0 = 2 \pi r e$ with $r$ the radius of frazil ice granules. In \khione $e$ is defined such that $2 r/e = R$ where $R$ is a user defined ratio (set to $8$ by default). The number of particule per unit volume is defined by $N=C/V_0$ with $V_0=\pi e r^2$ and $C$ the volume fraction of frazil ice.
-%In this test case, $N_u$, $r$, $R$ are defined as:
-%\begin{itemize}
-%	\item\textit{NUSSELT NUMBER = 4.}
-%	\item\textit{FRAZIL CRYSTALS RADIUS = 1.0E-4}
-%	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO  = 8.}
-%\end{itemize}
+Physical properties related to frazil growth rate are defined in the \khione steering file. 
+For both the mono-class and multi-class models, the turbulent parameters are set to constants
+and defined with the keywords:
+\begin{itemize}
+	\item\textit{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0}
+	\item\textit{CONSTANT TURBULENCE PARAMETERS = KT, EPS, NUT, ALPHA}
+\end{itemize}
+where \textit{KT, EPS, NUT, ALPHA} depends on the experiment and 
+stand for turbulent kinetic energy ($k$),
+turbulent dissipationr rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
+turbulent instensity ($\alpha_t$) respectively.
+The nusselt is then computed depending on these parameters, with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
+
+\subsubsection{Mono-class model parameters}
+With the mono-class model, frazil ice related parameters are set to default 
+for both experiments:
+\begin{itemize}
+	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 1.2E-4}
+	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
+\end{itemize}
+
+The initial seeding is defined with the minimum threshold method chosen with the keyword:
+\textit{MODEL FOR FRAZIL SEEDING = 1}. The minimum number of frazil crystals is set to default
+for both experiments i.e. \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 1.5E4}.
+
+\subsubsection{Multi-class model parameters}
+With the mono-class model, frazil ice crystal' sizes are defined as:
+\begin{itemize}
+	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10}
+	\item\textit{ FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; ... ; 9.E-4 ; 10.E-4}
+	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
+\end{itemize}
+
+Similarly to the monoclass system, the initial seeding is defined as:
+\begin{itemize}
+	\item\textit{MODEL FOR FRAZIL SEEDING = 1}
+	\item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = see table \ref{table:calibration}}
+\end{itemize}
+
+Two new processes are taken into account compared to the mono-class 
+which are the secondary nucleation and the flocculation processes for which
+the parameters are defined as follows:
+\begin{itemize}
+	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 4}
+	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 1}
+	\item\textit{SECONDARY NUCLEATION NMAX PARAMETER = see table \ref{table:calibration}}
+	\item\textit{MODEL FOR THE FLOCCULATION AND BREAKUP = 1}
+	\item\textit{FLOCCULATION AFLOC PARAMETER = see table \ref{table:calibration}}
+\end{itemize}
+
+The minimum number of frazil crystals for the initial seeding as well as the $n_{max}$ and
+$a_{floc}$ parameters are taken as calibration parameters that are tuned to fit with the experimental data
+as summed up in table \ref{table:calibration}.
+
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & Initial seeding $(m^{-3})$ \\
+\hline \hline
+Carstens I & $10^{-4}$ & $ 1. \cdot 10^{6}$ & $3.2 \cdot 10^{3}$ \\
+\hline
+Carstens II & $10^{-4}$ & $1.5 \cdot 10^{6}$ & $1.9 \cdot 10^{3}$ \\
+%\hline
+%Tsang \& Hanley & $10^{-4}$ & $2. \cdot 10^{6}$ & $2 \cdot 10^{3}$ \\
+\hline
+\end{tabular}
+\captionof{table}{Calibrated parameters.}
+\label{table:calibration}
+\end{center}
+
 
 \subsection{Numerical parameters}
-%The time step is set to $2s$ and the number of timestep is set to $18000$ which leads to a simulation time of $24h$.
+
+The time step is set to $0.05$s and the simulation time is set to $600$s.
 
 \section{Results}
-%The figures \ref{fig:growth_temp} and \ref{fig:growth_Cf} show the temperature and the frazil concentration along the flume at different times. Steady state is reached after only several hours of simulation. 
 
-%%Note that the maximum supercooling observed in the channel depends on thermal growth parameters such as Nusselt number $N_u$, frazil cristal size: $r$, $R$.
+\subsubsection{Mono-class model:}
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_T_explicit.png}
-%    \end{center}
-%    \caption{Water temperature along the flume}
-%    \label{fig:growth_temp}
-%\end{figure}
+The figures \ref{fig:carstens1_monoclass} and \ref{fig:carstens2_monoclass}
+show the temperature and the frazil volume fraction results with the mono-class 
+model against Carstens I and II experimental data.
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/profile_Cf_explicit.png}
-%    \end{center}
-%    \caption{Frazil ice concentration along the flume}
-%    \label{fig:growth_Cf}
-%\end{figure}
-
-%On figures \ref{fig:2d_frazil} and \ref{fig:2d_temperature} the frazil concentration and temperature are plotted along the flume at final time. On figure \ref{fig:growth_Cf_timeseries} the evolution of frazil and temperature against time is plotted for the point
-%(x=9000, y=75) located near the end of the flume.
-
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap.png}
-%    \end{center}
-%    \caption{Water temperature along the flume at final time}
-%    \label{fig:2d_temperature}
-%\end{figure}
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/carstens1_monoclass.png}
+    \end{center}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I}
+    \label{fig:carstens1_monoclass}
+\end{figure}
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/carstens2_monoclass.png}
+    \end{center}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments II}
+    \label{fig:carstens2_monoclass}
+\end{figure}
 
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap.png}
-%    \end{center}
-%    \caption{Frazil ice concentration along the flume at final time}
-%    \label{fig:2d_frazil}
-%\end{figure}
+\subsubsection{Multi-class model:}
 
-%\begin{figure}[H]
-%    \begin{center}
-%        \includegraphicsmaybe{[width=0.9\textwidth]}{../img/timeseries_TCf_explicit_at_xy=9000_75.png}
-%    \end{center}
-%    \caption{Water temperature and frazil growth against time at ($x=9000$, $y=75$)}
-%    \label{fig:growth_Cf_timeseries}
-%\end{figure}
+The figures \ref{fig:carstens1_multiclass} and \ref{fig:carstens2_multiclass}
+show the temperature and the frazil volume fraction results with the multi-class 
+model against Carstens I and II experimental data.
 
-%As the water temperature goes below 0$^\circ C$, the creation of frazil floes cools down the water temperature further to a super-cool temperature. In turn, further growth of frazil ice release latent heat, which heats up again water to a temperature just below 0$^\circ C$.
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/carstens1_multiclass.png}
+    \end{center}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I}
+    \label{fig:carstens1_multiclass}
+\end{figure}
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.8\textwidth]}{../img/carstens2_multiclass.png}
+    \end{center}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments II}
+    \label{fig:carstens2_multiclass}
+\end{figure}
 
 \section{Conclusions}
 
-%The variation in water temperature over the length of the flume highlights the process of thermal growth of the frazil ice with a long exposure to cold air temperature. Coming in the flume at a temperature slightly above zero, the longer water is exposed to the cold air temperature the cooler (or super-cooler) it gets until frazil floes starts to appear.
+The default parameters of the mono-class model allow a good match with experiments even if the minimum supercooling 
+temperature is not captured accurately.
+On the other hand the multi-class model allows a better match with experimental data but it comes with 
+additionnal computational cost and requires to fine tune additionnal parameters.
+As a conclusion, the confrontation of numerical results to experimental data is 
+encouraging as both models are able to reproduce supercooling and temperature recovery 
+under different turbulent and supercooling conditions.
+
 
 
