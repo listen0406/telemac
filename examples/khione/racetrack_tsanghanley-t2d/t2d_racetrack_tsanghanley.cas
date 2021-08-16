@@ -11,7 +11,7 @@
  FORTRAN FILE                 = 'user_fortran_tsanghanley'
  GEOMETRY FILE                = 'geo_racetrack_tsanghanley.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_racetrack_tsanghanley.cli'
- RESULTS FILE                 = 'racetrack_tsanghanley.slf'
+ RESULTS FILE                 = 'r2d_racetrack_tsanghanley.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

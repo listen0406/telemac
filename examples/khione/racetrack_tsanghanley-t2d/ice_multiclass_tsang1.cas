@@ -8,7 +8,7 @@
 /
  GEOMETRY FILE             = 'geo_racetrack_tsanghanley.slf'
  BOUNDARY CONDITIONS FILE  = 'geo_racetrack_tsanghanley.cli'
- RESULTS FILE              = 'ice_multiclass.slf'
+ RESULTS FILE              = 'ice_racetrack_tsanghanley.slf'
 /
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES

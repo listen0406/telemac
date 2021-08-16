@@ -38,11 +38,15 @@ class VnvStudy(AbstractVnvStudy):
                'telemac2d', 't2d_multiclass_tsang{}.cas'.format(i), cas=cas)
             del cas
 
-
     def _check_results(self):
         """
         Post-treatment processes
         """
+        for i in range(1,10):
+            self.check_epsilons(
+                'vnv_1:T2DRES',
+                'f2d_racetrack_tsang_{}_multi.slf'.format(i),
+                eps=[1.E-6])
 
     def _post(self):
         """
