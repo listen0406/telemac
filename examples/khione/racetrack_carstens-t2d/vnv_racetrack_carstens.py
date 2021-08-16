@@ -119,6 +119,7 @@ class VnvStudy(AbstractVnvStudy):
         #======================================================================
         # FIRST OBSERVATION:
         #
+        fig_size = (6.5, 4.5)
         extract = [2., -0.6]
         ite_to_plot = [0, -1]
 
@@ -240,7 +241,8 @@ class VnvStudy(AbstractVnvStudy):
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
-            fig_size=(10,5),
+            normalize_Ct=True,
+            fig_size=fig_size,
             fig_name='img/carstens1_monoclass')
 
         #=====================================================================
@@ -260,7 +262,8 @@ class VnvStudy(AbstractVnvStudy):
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
-            fig_size=(10,5),
+            normalize_Ct=True,
+            fig_size=fig_size,
             fig_name='img/carstens2_monoclass')
 
         #=====================================================================
@@ -289,7 +292,8 @@ class VnvStudy(AbstractVnvStudy):
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
-            fig_size=(10,5),
+            normalize_Ct=True,
+            fig_size=fig_size,
             fig_name='img/carstens1_multiclass')
 
         #=====================================================================
@@ -318,7 +322,8 @@ class VnvStudy(AbstractVnvStudy):
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
-            fig_size=(10,5),
+            normalize_Ct=True,
+            fig_size=fig_size,
             fig_name='img/carstens2_multiclass')
 
         #=====================================================================
