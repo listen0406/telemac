@@ -11,7 +11,7 @@
  FORTRAN FILE                 = 'user_fortran_carstens'
  GEOMETRY FILE                = 'geo_racetrack_carstens.slf'
  BOUNDARY CONDITIONS FILE     = 'geo_racetrack_carstens.cli'
- RESULTS FILE                 = 'racetrack_carstens.slf'
+ RESULTS FILE                 = 'r2d_racetrack_carstens.slf'
 /
 /----------------------------------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

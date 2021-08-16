@@ -58,11 +58,18 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_4','telemac2d', 't2d_racetrack_carstens.cas', cas=cas)
         del cas
 
-
     def _check_results(self):
         """
         Post-treatment processes
         """
+        # Carstens 1 monoclass
+        self.check_epsilons('vnv_1:T2DRES', 'f2d_racetrack_carstens_1_mono.slf', eps=[1.E-6])
+        # Carstens 2 monoclass
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_2_mono.slf', eps=[1.E-6])
+        # Carstens 1 multiclass
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_1_multi.slf', eps=[1.E-6])
+        # Carstens 2 multiclass
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_2_multi.slf', eps=[1.E-6])
 
     def _post(self):
         """

@@ -8,7 +8,7 @@
 /
  GEOMETRY FILE             = 'geo_racetrack_carstens.slf'
  BOUNDARY CONDITIONS FILE  = 'geo_racetrack_carstens.cli'
- RESULTS FILE              = 'ice_multiclass.slf'
+ RESULTS FILE              = 'ice_racetrack_carstens.slf'
 /
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES
