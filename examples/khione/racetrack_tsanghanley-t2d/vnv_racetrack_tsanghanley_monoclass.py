@@ -43,7 +43,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         for i in range(1,10):
             self.check_epsilons(
-                'vnv_1:T2DRES',
+                'tsang_{}:T2DRES'.format(i),
                 'f2d_racetrack_tsang_{}_mono.slf'.format(i),
                 eps=[1.E-6])
 

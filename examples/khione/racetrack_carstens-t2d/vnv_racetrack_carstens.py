@@ -67,9 +67,9 @@ class VnvStudy(AbstractVnvStudy):
         # Carstens 2 monoclass
         self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_2_mono.slf', eps=[1.E-6])
         # Carstens 1 multiclass
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_1_multi.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_racetrack_carstens_1_multi.slf', eps=[1.E-6])
         # Carstens 2 multiclass
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_racetrack_carstens_2_multi.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_4:T2DRES', 'f2d_racetrack_carstens_2_multi.slf', eps=[1.E-6])
 
     def _post(self):
         """
@@ -141,7 +141,7 @@ class VnvStudy(AbstractVnvStudy):
             V = np.sqrt(Ux**2 + Uy**2)
             plot2d_scalar_filled_contour(
                 fig, ax, res.tri, V, data_name='$|U|$ $(m/s)$',
-                vmin=0.4, vmax=0.6, nv=11, cbar_extend='both',
+                vmin=0.4, vmax=0.6, nv=11,
                 alpha=1., colorbar=True, x_label='', y_label='')
 
             plot2d_vectors(

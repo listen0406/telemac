@@ -26,7 +26,7 @@
  FRAZIL CRYSTALS RADIUS = 
  1.E-4 ; 2.E-4 ; 3.E-4 ; 4.E-4 ; 5.E-4;
  6.E-4 ; 7.E-4 ; 8.E-4 ; 9.E-4 ; 1.E-3
- FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 8.
+ FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
 /
 /----------------------------------------------------------------------
 / FRAZIL SEEDING PARAMETERS
