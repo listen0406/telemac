@@ -383,12 +383,6 @@
           SRCSE(K) = VK_FRZL(K)*SEEDR(K)/HN
         ENDDO
 !
-!     ~~~~~~~~~~~~~~~~~~~~~~~~
-!     SEEDING RATE COMPUTED
-!     FROM ATMOSPHERIC DRIVERS
-!     ~~~~~~~~~~~~~~~~~~~~~~~~
-!     TODO SRCSE(K) = SEED%R(I)
-!
       ENDIF
 !
 !-----------------------------------------------------------------------
