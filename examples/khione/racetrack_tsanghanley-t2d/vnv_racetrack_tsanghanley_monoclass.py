@@ -67,7 +67,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # plot parameters:
         point = [0.325, -0.225]
-        figsize = (6, 5)
+        figsize = (5, 4)
         ref_labels = ['0', '092', '168', '254', '337', '423', '552', '637', '742']
         seeding_Tn = [-1.728, -1.8, -1.9, -2., -2.1, -2.2, -2.3, -2.4, -2.5]
         Tmin = [-1.764, -1.812, -1.910, -2.008, -2.102, -2.201, -2.302, -2.402, -2.501]
@@ -102,6 +102,8 @@ class VnvStudy(AbstractVnvStudy):
                 normalize_time=True,
                 normalize_Ct=True,
                 fig_size=figsize,
+                legend_loc='upper left',
+                legend_locb='lower right',
                 xlim=[0.,xmax[idx]],
                 fig_name='img/tsang{}_monoclass'.format(idx))
 

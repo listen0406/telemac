@@ -1373,6 +1373,7 @@ def vnv_khione_plot1d_TC(
         normalize_reftime=False,
         normalize_Ct=False,
         xlim=None, ylim=None, yblim=None, nby=None,
+        legend_loc='best', legend_locb='best',
         verbose=False,
         fig_size=None,
         fig_name=None):
@@ -1410,6 +1411,8 @@ def vnv_khione_plot1d_TC(
     @param xlim (list) x axis limits
     @param ylim (list) y axis limits
     @param yblim (list) yb axis limits
+    @param legend_loc (str) legend location (default: 'best')
+    @param legend_locb (str) legend location of twin axis (default: 'best')
     @param nby (float) sets major locator
     @param verbose (bool) show recovery index, time and 
     value when normalization is active
@@ -1548,8 +1551,8 @@ def vnv_khione_plot1d_TC(
 
     ax.set_ylabel("$T$ $(^\circ C)$")
 
-    ax.legend(loc='best')
-    axb.legend(loc='best')
+    ax.legend(loc=legend_loc)
+    axb.legend(loc=legend_locb)
 
     # ax limits and ticks
     if xlim is not None:
