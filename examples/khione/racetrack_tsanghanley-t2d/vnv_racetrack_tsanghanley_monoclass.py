@@ -17,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 4
+        self.rank = 3
         self.tags = ['telemac2d', 'khione']
         self.Tn = [-1.728, -1.8, -1.9, -2., -2.1, -2.2, -2.3, -2.4, -2.5]
         self.dura = [800., 600., 600., 400., 400., 400., 300., 300., 300.]

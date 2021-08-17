@@ -29,7 +29,7 @@ ATMOSPHERE-WATER EXCHANGE MODEL = 0
 /----------------------------------------------------------------------
 MODEL FOR FRAZIL SEEDING = 1
 FRAZIL SEEDING RATE = 0.
-MINIMUM NUMBER OF FRAZIL CRYSTALS = 0
+MINIMUM NUMBER OF FRAZIL CRYSTALS = 0.
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH

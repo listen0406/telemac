@@ -6,15 +6,15 @@
 
 This test case consists in reproducing the experiments carried out by Carstens in 1966 \citep{carstens_1966} 
 to demonstrate that \khione is capable of correctly fit with supercooling experimental data.
-Two experiments with two different cooling rates are reproduced with khione \khione 
-with both the multi-class and mono-class frazil ice models.
+Two experiments with two different cooling rates are reproduced with \khione 
+with both the multi-class and mono-class suspended frazil ice models.
 
 \section{Description}
 
 \subsection{Geometry, mesh and bathymetry}
 
-Carstens experiments [3] were conducted in a recirculating oval flume of $6$m long, $30$cm deep and $20$cm
-wide. Water depth was set to $20$cm and temperature was recorded at approximately $5$ to $10$cm deep with
+Carstens experiments [3] were conducted in a recirculating oval flume of about $6$ m long, $30$ cm deep and $20$ cm
+wide. Water depth was set to $20$cm and temperature was recorded at approximately $5$ to $10$ cm deep with
 a mercury thermometer marked to $0.01$ $^\circ C$.
 
 \begin{figure}[H]
@@ -85,11 +85,11 @@ and defined with the keywords:
 	\item\textit{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0}
 	\item\textit{CONSTANT TURBULENCE PARAMETERS = KT, EPS, NUT, ALPHA}
 \end{itemize}
-where \textit{KT, EPS, NUT, ALPHA} depends on the experiment and 
+where \textit{KT, EPS, NUT, ALPHA} depends on the experiment and
 stand for turbulent kinetic energy ($k$),
-turbulent dissipationr rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
+turbulent dissipation rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
 turbulent instensity ($\alpha_t$) respectively.
-The nusselt is then computed within \khione depending on these parameters, 
+The Nusselt number is then computed within \khione depending on these parameters, 
 with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
 
 \subsubsection{Mono-class model parameters}
@@ -146,7 +146,7 @@ Carstens II & $10^{-4}$ & $1.5 \cdot 10^{6}$ & $1.9 \cdot 10^{2}$ & $3.5 \cdot 1
 \label{table:calibration}
 \end{center}
 
-Two new processes are taken into account compared to the mono-class 
+Two new processes are taken into account compared to the mono-class, 
 which are the secondary nucleation and the flocculation processes for which
 the parameters are defined as follows:
 \begin{itemize}
@@ -157,7 +157,7 @@ the parameters are defined as follows:
 	\item\textit{FLOCCULATION AFLOC PARAMETER = see table \ref{table:calibration}}
 \end{itemize}
 The parameters $n_{max}$ and $a_{floc}$ parameters are taken as calibration parameters 
-that are tuned to fit with the experimental data as summed up in table \ref{table:calibration}.
+that are tuned to fit with the experimental data.
 
 
 \subsection{Numerical parameters}
@@ -165,6 +165,10 @@ that are tuned to fit with the experimental data as summed up in table \ref{tabl
 The time step is set to $0.05$s and the simulation time is set to $600$s.
 
 \section{Results}
+
+Total frazil volume fraction and temperature are plotted against time $t^*=t/t_c$ 
+where the characteristic time $t_c$ corresponds to the
+moment when $90$ percent of the maximum temperature depression is recovered.
 
 \subsubsection{Mono-class model:}
 
@@ -196,7 +200,7 @@ model against Carstens I and II experimental data.
 \subsubsection{Multi-class model:}
 
 The figures \ref{fig:carstens1_multiclass} and \ref{fig:carstens2_multiclass}
-show the temperature and the frazil volume fraction results with the multi-class 
+show the temperature and the total frazil volume fraction results with the multi-class 
 model against Carstens I and II experimental data.
 
 \begin{figure}[H]
@@ -223,7 +227,7 @@ model against Carstens I and II experimental data.
 The default parameters of the mono-class model allow a good match with experiments even if the minimum supercooling 
 temperature is not captured as accurately as with the multi-class.
 On the other hand the multi-class model comes with 
-additionnal computational cost and requires to fine tune additionnal parameters.
+additionnal computational cost and requires to tune additionnal parameters.
 
 As a conclusion, the confrontation of numerical results to experimental data is 
 encouraging as both models are able to reproduce supercooling and temperature recovery 

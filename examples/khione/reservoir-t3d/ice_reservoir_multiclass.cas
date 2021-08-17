@@ -58,7 +58,7 @@
 / FRAZIL SEEDING PARAMETERS
  MODEL FOR FRAZIL SEEDING = 1
  FRAZIL SEEDING RATE = 50.
- MINIMUM NUMBER OF FRAZIL CRYSTALS = 300
+ MINIMUM NUMBER OF FRAZIL CRYSTALS = 300.
 /
 /----------------------------------------------------------------------
 /

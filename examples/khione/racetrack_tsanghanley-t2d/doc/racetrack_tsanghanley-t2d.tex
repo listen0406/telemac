@@ -7,14 +7,14 @@
 This test case consists in reproducing the experiments carried out by Tsang \& Hanley in 1984 \citep{Tsang_1984} 
 to demonstrate that \khione is capable of correctly fit with supercooling and frazil ice growth experimental data.
 Experiments are carried out with saline water and several initial seeding times are tested.
-These experiments are reproduced with khione \khione with both the multi-class and mono-class frazil ice models.
+These experiments are reproduced with \khione with both the multi-class and mono-class suspended frazil ice models.
 
 \section{Description}
 
 \subsection{Geometry, mesh and bathymetry}
 
 Tsang \& Hanley experiments \cite{Tsang_1984} (C) were conducted in a recirculating, racetrack shaped, 
-flume of $65 cm$ long, $13 cm$ deep and $15 cm$ wide.
+flume of $65$ cm long, $13$ cm deep and $15$ cm wide.
 The tank was filled with sea-water of salinity comprised between $29$ and $31$ ppt.
 The frazil concentration was estimated using temperature measurements,
 made with a thermometer calibrated to 0.0001 $^\circ $C, with repeatability of 0.001 $^\circ$C. 
@@ -81,13 +81,12 @@ For both the mono-class and multi-class models, the turbulent parameters are set
 and defined with the keywords:
 \begin{itemize}
 	\item\textit{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0}
-	\item\textit{CONSTANT TURBULENCE PARAMETERS = KT, EPS, NUT, ALPHA}
+	\item\textit{CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 1.91E-6; 3.18E-2}
 \end{itemize}
-where \textit{KT, EPS, NUT, ALPHA} depends on the experiment and 
-stand for turbulent kinetic energy ($k$),
-turbulent dissipationr rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
-turbulent instensity ($\alpha_t$) respectively.
-The nusselt is then computed within \khione depending on these parameters, 
+with respectively the turbulent kinetic energy ($k$),
+the turbulent dissipation rate ($\varepsilon$), the turbulent viscosity ($\nu_t$) and 
+turbulent instensity ($\alpha_t$).
+The Nusselt number is then computed within \khione depending on these parameters, 
 with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
 
 \subsubsection{Mono-class model parameters}
@@ -131,7 +130,7 @@ Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & Min. $n_k$ $(m^{-3})$ \\
 \label{table:calibration}
 \end{center}
 
-Two new processes are taken into account compared to the mono-class 
+Two new processes are taken into account compared to the mono-class,
 which are the secondary nucleation and the flocculation processes for which
 the parameters are defined as follows:
 \begin{itemize}
@@ -142,7 +141,7 @@ the parameters are defined as follows:
 	\item\textit{FLOCCULATION AFLOC PARAMETER = see table \ref{table:calibration}}
 \end{itemize}
 The parameters $n_{max}$ and $a_{floc}$ parameters are taken as calibration parameters 
-that are tuned to fit with the experimental data as summed up in table \ref{table:calibration}.
+that are tuned to fit with the experimental data.
 
 \subsection{Numerical parameters}
 
@@ -150,9 +149,13 @@ The time step is set to $0.01$s and the simulation time is set to $600$s.
 
 \section{Results}
 
+Total frazil volume fraction and temperature are plotted against time $t^*=t/t_c$ 
+where the characteristic time $t_c$ corresponds to the
+moment when $90$ percent of the maximum temperature depression is recovered.
+
 \subsubsection{Mono-class model:}
 
-The figure \ref{fig:carstens1_monoclass}
+The figure \ref{fig:tsang_monoclass}
 show the temperature and the frazil volume fraction results with the mono-class 
 model against Tsang \& Hanley experimental data at different seeding temperature.
 
@@ -176,8 +179,8 @@ model against Tsang \& Hanley experimental data at different seeding temperature
 
 \subsubsection{Multi-class model:}
 
-The figure \ref{fig:carstens1_multiclass}
-show the temperature and the frazil volume fraction results with the multi-class 
+The figure \ref{fig:tsang_multiclass}
+show the temperature and the total frazil volume fraction results with the multi-class 
 model against Tsang \& Hanley experimental data at different seeding temperature.
 
 \begin{figure}[H]
@@ -202,7 +205,7 @@ model against Tsang \& Hanley experimental data at different seeding temperature
 
 The default parameters of the mono-class model allow a good match with experiments even if the initial supercooling 
 phase is not captured as accurately as with the multi-class model.
-On the other hand the multi-class model comes with additionnal computational cost and requires to fine tune additionnal parameters.
+On the other hand the multi-class model comes with additionnal computational cost and requires to tune additionnal parameters.
 
 As a conclusion, the confrontation of numerical results to experimental data is 
 encouraging as both models are able to reproduce supercooling and temperature recovery 
