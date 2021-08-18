@@ -201,6 +201,7 @@ considered in the case of the mono-class model.
 
 
 \paragraph{Nusslet number}
+\label{paragraph:nusselt}
 The Nusselt number $Nu_k$ model can be chosen via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER} (default=1).
 The available models are:
 \begin{lstlisting}
@@ -265,7 +266,7 @@ in which
 \end{enumerate}
 
 \begin{WarningBlock}{Note:}
-    When using \telkey{MODEL FOR THE NUSSELT NUMBER=1}, turbulent parameters need to be estimated using
+    When using \telkey{MODEL FOR THE NUSSELT NUMBER=2}, turbulent parameters need to be estimated using
     \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1 or 2}. See section \ref{turbulence} for additional details.
 \end{WarningBlock}
 
@@ -650,7 +651,7 @@ holds by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
 Turbulence parameters required to compute the different sources defined above
 can be estimated via different approaches selected via the keyword
-\telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS} (default = 0):
+\telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS} (default = 1):
 \begin{lstlisting}
 0 : CONSTANT VALUES
 1 : MIXING LENGTH MODEL, SHEN (2010)
@@ -658,6 +659,14 @@ can be estimated via different approaches selected via the keyword
 \end{lstlisting}
 
 \begin{enumerate}
+\item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=0}, 
+the turbulent kinetic energy $k$, the turbulent kinetic energy dissipation rate $\epsilon$,
+the turbulent viscosity $\nu_{t}$ and the turbulent intensity $\alpha_{T}$ need 
+to be provided with the keyword
+\telkey{CONSTANT TURBULENCE PARAMETERS}
+ (default: $9.6 \times 10^{-4}$;$12 \times 10^{-4}$;$6.9 \times 10^{-5}$;$8.7 \times 10^{-2}$).
+These constant parameters will only affect the computation of the Nusselt number
+ (cf. section \ref{paragraph:nusselt}).
 \item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1}, the model
 suggested in \cite{shen_JHR_2010} is used which
 relies on a depth averaged integration of $k$ and $\epsilon$
