@@ -60,43 +60,44 @@ class VnvStudy(AbstractVnvStudy):
         # thermal budget under icy conditions (seeding rate)
         cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
-        ice_cas.set('FRAZIL SEEDING RATE', 10.)
+        ice_cas.set('MODEL FOR FRAZIL SEEDING', 2)
+        ice_cas.set('FRAZIL SEEDING RATE', [4.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr10', 'telemac2d', 't2d_reservoir_multiclass_sr10.cas', cas=cas)
-        ice_cas.set('FRAZIL SEEDING RATE', 25.)
+        self.add_study('vnv_sr1', 'telemac2d', 't2d_reservoir_multiclass_sr10.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', [6.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr25', 'telemac2d', 't2d_reservoir_multiclass_sr25.cas', cas=cas)
-        ice_cas.set('FRAZIL SEEDING RATE', 100.)
+        self.add_study('vnv_sr2', 'telemac2d', 't2d_reservoir_multiclass_sr25.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', [8.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr100', 'telemac2d', 't2d_reservoir_multiclass_sr100.cas', cas=cas)
-        ice_cas.set('FRAZIL SEEDING RATE', 200.)
+        self.add_study('vnv_sr3', 'telemac2d', 't2d_reservoir_multiclass_sr100.cas', cas=cas)
+        ice_cas.set('FRAZIL SEEDING RATE', [10.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr200', 'telemac2d', 't2d_reservoir_multiclass_sr200.cas', cas=cas)
+        self.add_study('vnv_sr4', 'telemac2d', 't2d_reservoir_multiclass_sr200.cas', cas=cas)
         del cas
 
         # thermal budget under icy conditions (min number of particle)
         cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
-        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 100.)
-        ice_cas.write('ice_tmp.cas')
-        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min100', 'telemac2d', 't2d_reservoir_multiclass_min100.cas', cas=cas)
-        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 200.)
-        ice_cas.write('ice_tmp.cas')
-        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min200', 'telemac2d', 't2d_reservoir_multiclass_min200.cas', cas=cas)
-        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 500.)
-        ice_cas.write('ice_tmp.cas')
-        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min500', 'telemac2d', 't2d_reservoir_multiclass_min500.cas', cas=cas)
         ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 1000.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min1000', 'telemac2d', 't2d_reservoir_multiclass_min1000.cas', cas=cas)
+        self.add_study('vnv_min1', 'telemac2d', 't2d_reservoir_multiclass_min100.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 2000.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min2', 'telemac2d', 't2d_reservoir_multiclass_min200.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 4000.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min3', 'telemac2d', 't2d_reservoir_multiclass_min500.cas', cas=cas)
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 5000.)
+        ice_cas.write('ice_tmp.cas')
+        cas.set('KHIONE STEERING FILE','ice_tmp.cas')
+        self.add_study('vnv_min4', 'telemac2d', 't2d_reservoir_multiclass_min1000.cas', cas=cas)
         del cas
 
         # thermal budget under icy conditions (model for floculation)
@@ -132,19 +133,19 @@ class VnvStudy(AbstractVnvStudy):
         # thermal budget under icy conditions (nmax parameter)
         cas = TelemacCas('t2d_reservoir_multiclass.cas', get_dico('telemac2d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
-        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e4)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1.e5)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_sn4', 'telemac2d', 't2d_reservoir_multiclass_sn4.cas', cas=cas)
-        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e5)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 5.e5)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_sn5', 'telemac2d', 't2d_reservoir_multiclass_sn5.cas', cas=cas)
-        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e6)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 5.e6)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_sn6', 'telemac2d', 't2d_reservoir_multiclass_sn6.cas', cas=cas)
-        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1e7)
+        ice_cas.set('SECONDARY NUCLEATION NMAX PARAMETER', 1.e7)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
         self.add_study('vnv_sn7', 'telemac2d', 't2d_reservoir_multiclass_sn7.cas', cas=cas)
@@ -212,14 +213,14 @@ class VnvStudy(AbstractVnvStudy):
         seed0 = TelemacFile(self.get_study_file('vnv_seed0:ICERES'))
         seed2 = TelemacFile(self.get_study_file('vnv_seed2:ICERES'))
         seed3 = TelemacFile(self.get_study_file('vnv_seed3:ICERES'))
-        sr10 = TelemacFile(self.get_study_file('vnv_sr10:ICERES'))
-        sr25 = TelemacFile(self.get_study_file('vnv_sr25:ICERES'))
-        sr100 = TelemacFile(self.get_study_file('vnv_sr100:ICERES'))
-        sr200 = TelemacFile(self.get_study_file('vnv_sr200:ICERES'))
-        min100 = TelemacFile(self.get_study_file('vnv_min100:ICERES'))
-        min200 = TelemacFile(self.get_study_file('vnv_min200:ICERES'))
-        min500 = TelemacFile(self.get_study_file('vnv_min500:ICERES'))
-        min1000 = TelemacFile(self.get_study_file('vnv_min1000:ICERES'))
+        sr1 = TelemacFile(self.get_study_file('vnv_sr1:ICERES'))
+        sr2 = TelemacFile(self.get_study_file('vnv_sr2:ICERES'))
+        sr3 = TelemacFile(self.get_study_file('vnv_sr3:ICERES'))
+        sr4 = TelemacFile(self.get_study_file('vnv_sr4:ICERES'))
+        min1 = TelemacFile(self.get_study_file('vnv_min1:ICERES'))
+        min2 = TelemacFile(self.get_study_file('vnv_min2:ICERES'))
+        min3 = TelemacFile(self.get_study_file('vnv_min3:ICERES'))
+        min4 = TelemacFile(self.get_study_file('vnv_min4:ICERES'))
         nofloc = TelemacFile(self.get_study_file('vnv_nofloc:ICERES'))
         af6 = TelemacFile(self.get_study_file('vnv_af6:ICERES'))
         af5 = TelemacFile(self.get_study_file('vnv_af5:ICERES'))
@@ -234,6 +235,8 @@ class VnvStudy(AbstractVnvStudy):
         buo2 = TelemacFile(self.get_study_file('vnv_buo2:ICERES'))
         buo3 = TelemacFile(self.get_study_file('vnv_buo3:ICERES'))
         nosal = TelemacFile(self.get_study_file('vnv_nosal:ICERES'))
+
+        fig_size = (6., 4.)
 
         #Plotting mesh
         vnv_plot2d(\
@@ -259,69 +262,95 @@ class VnvStudy(AbstractVnvStudy):
         #Plot seeding model
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
-            [seed0,res,seed2,seed3],
-            legend_labels=['Model 0','Model 1','Model 2','Model 3'],
+            [seed0,res,seed2],
+            points_labels=['', '', ''],
+            legend_labels=['No seeding',
+                           'Minimum conc. threshold',
+                           'Constant surfacic seeding rate'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/seed_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
-            [seed0,res,seed2,seed3],
-            legend_labels=['Model 0','Model 1','Model 2','Model 3'],
+            [seed0,res,seed2],
+            points_labels=['', '', ''],
+            legend_labels=['No seeding',
+                           'Minimum conc. threshold',
+                           'Constant surfacic seeding rate'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/seed_temp')
 
         #plot frazil seeding rate sensitivity
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
-            [sr10,sr25,res,sr100,sr200],
-            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            [sr1,sr2,sr3,sr4],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$\\tau_{s}=8.10^{3}$',
+                           '$\\tau_{s}=6.10^{3}$',
+                           '$\\tau_{s}=8.10^{3}$',
+                           '$\\tau_{s}=10.10^{3}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/seeding_rate_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
-            [sr10,sr25,res,sr100,sr200],
-            legend_labels=['seeding 10','seeding 25','seeding 50','seeding 100','seeding 200'],
+            [sr1,sr2,sr3,sr4],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$\\tau_{s}=8.10^{3}$',
+                           '$\\tau_{s}=6.10^{3}$',
+                           '$\\tau_{s}=8.10^{3}$',
+                           '$\\tau_{s}=10.10^{3}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/seeding_rate_temp')
 
         #plot minimal number of frazil sensitivity
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
-            [min100,min200,res,min500,min1000],
-            legend_labels=['Min 100','Min 200','Min 300','Min 500','Min 1000'],
+            [min1,min2,res,min3,min4],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['Min. $n_k=100$',
+                           'Min. $n_k=200$',
+                           'Min. $n_k=320$',
+                           'Min. $n_k=400$',
+                           'Min. $n_k=500$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/min_part_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
-            [min100,min200,res,min500,min1000],
-            legend_labels=['Min 100','Min 200','Min 300','Min 500','Min 1000'],
+            [min1,min2,res,min3,min4],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['Min. $n_k=100$',
+                           'Min. $n_k=200$',
+                           'Min. $n_k=320$',
+                           'Min. $n_k=400$',
+                           'Min. $n_k=500$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/min_part_temp')
 
         #plot floculation model
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [nofloc,res],
+            points_labels=['', ''],
             legend_labels=['No floculation','Floculation'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/floc_model_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [nofloc,res],
+            points_labels=['', ''],
             legend_labels=['No floculation','Floculation'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/floc_model_temp')
 
         # Plot timeseries on points:
@@ -334,51 +363,73 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [af6,af5,res,af3,af2],
-            legend_labels=['10-6','10-5','10-4','10-3','10-2'],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$a_{floc}=10^{-6}$',
+                           '$a_{floc}=10^{-5}$',
+                           '$a_{floc}=10^{-4}$',
+                           '$a_{floc}=10^{-3}$',
+                           '$a_{floc}=10^{-2}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/floc_alpha_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [af6,af5,res,af3,af2],
-            legend_labels=['10-6','10-5','10-4','10-3','10-2'],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$a_{floc}=10^{-6}$',
+                           '$a_{floc}=10^{-5}$',
+                           '$a_{floc}=10^{-4}$',
+                           '$a_{floc}=10^{-3}$',
+                           '$a_{floc}=10^{-2}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/floc_alpha_temp')
 
         #plot nmax sensitivity
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [sn4,sn5,res,sn6,sn7],
-            legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$n_{max}=10^{5}$',
+                           '$n_{max}=5.10^{5}$',
+                           '$n_{max}=10^{6}$',
+                           '$n_{max}=5.10^{6}$',
+                           '$n_{max}=10^{7}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/nmax_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [sn4,sn5,res,sn6,sn7],
-            legend_labels=['10^4','10^5','5.10^5','10^6','10^7'],
+            points_labels=['', '', '', '', ''],
+            legend_labels=['$n_{max}=10^{5}$',
+                           '$n_{max}=5.10^{5}$',
+                           '$n_{max}=10^{6}$',
+                           '$n_{max}=5.10^{6}$',
+                           '$n_{max}=10^{7}$'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/nmax_temp')
 
         #plot floculation model
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [nonuc,res],
-            legend_labels=['No nucleation','Nucleation'],
+            points_labels=['', ''],
+            legend_labels=['No secondary nucleation','Secondary nucleation'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/nuc_model_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [nonuc,res],
-            legend_labels=['No nucleation','Nucleation'],
+            points_labels=['', ''],
+            legend_labels=['No secondary nucleation','Secondary nucleation'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/nuc_model_temp')
 
         # Plot timeseries on points:
@@ -391,34 +442,44 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [buo1,buo2,buo3,res],
-            legend_labels=['Model 1','Model 2','Model 3','Model 4'],
+            points_labels=['', '', '', ''],
+            legend_labels=['Daly (1984)',
+                           'Daly intermediate (1984)',
+                           'Matousek (1992)',
+                           'Gosik and Osterkamp (1983)'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/buo_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [buo1,buo2,buo3,res],
-            legend_labels=['Model 1','Model 2','Model 3','Model 4'],
+            points_labels=['', '', '', ''],
+            legend_labels=['Daly (1984)',
+                           'Daly intermediate (1984)',
+                           'Matousek (1992)',
+                           'Gosik and Osterkamp (1983)'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/buo_temp')
 
         #plot floculation model
         vnv_plot1d_history(\
             'TOTAL CONCENTRAT',
             [nosal,res],
+            points_labels=['', ''],
             legend_labels=['No salinity','Salinity'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/sal_fra')
 
         vnv_plot1d_history(\
             'TEMPERATURE',
             [nosal,res],
+            points_labels=['', ''],
             legend_labels=['No salinity','Salinity'],
             points=[[0., 0.]],
-            fig_size=(10, 4),
+            fig_size=fig_size,
             fig_name='img/sal_temp')
 
         # Plot timeseries on points:
@@ -446,7 +507,7 @@ def plot1d_history_TCf(res, points, ncfra=10, xlim=None, fig_name=''):
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
     plt.rcParams.update(decoVNV_1d)
-    fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+    fig, ax = plt.subplots(1, 1, figsize=(6.5, 4.5))
     axb = ax.twinx()
 
     # get data values
@@ -458,23 +519,17 @@ def plot1d_history_TCf(res, points, ncfra=10, xlim=None, fig_name=''):
 
     C = res.get_timeseries_on_points('TOTAL CONCENTRAT', points)
 
-    # get datetimes
-    #datetimes = compute_datetimes(res.times, initial_date=res.datetime)
-
     # plot both T and Cf
-    ax.plot(res.times, T[0, :], label='Temperature', color='#002d74')
+    ax.plot(res.times, T[0, :], label='$T$', color='#002d74')
     axb.grid()
     for i in range(ncfra):
-        axb.plot(res.times, Ci[i], label='Frazil class {}'.format(i+1))
-    axb.plot(res.times, C[0, :], label='Frazil total')
-
-    # set labels
-    #ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
+        axb.plot(res.times, Ci[i], label='$C_{}$'.format(i))
+    axb.plot(res.times, C[0, :], label='$C_t$')
     if xlim is not None:
         ax.set_xlim(xlim[0], xlim[1])
     ax.set_xlabel('t (s)')
     ax.set_ylabel(r'$T$ $(\degree C)$')
-    axb.set_ylabel('$C_f$ (volume fraction)')
+    axb.set_ylabel('$C$ (-)')
     ax.legend(loc=3)
     axb.legend(loc=4)
 

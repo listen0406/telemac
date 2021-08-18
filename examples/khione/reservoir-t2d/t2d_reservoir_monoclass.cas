@@ -67,6 +67,7 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_reservoir_monoclass.cas'
+AIR TEMPERATURE = -25.
 /
 /----------------------------------------------------------------------
 /

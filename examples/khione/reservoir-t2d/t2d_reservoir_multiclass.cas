@@ -19,10 +19,10 @@ RESULTS FILE                 = 'r2d_reservoir_multiclass.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1,T2'
 /
 GRAPHIC PRINTOUT PERIOD          = 60
-LISTING PRINTOUT PERIOD          = 600
+LISTING PRINTOUT PERIOD          = 800
 MASS-BALANCE                     = YES
 /
-DURATION                         = 600
+DURATION                         = 800
 TIME STEP                        = 0.1
 /
 /----------------------------------------------------------------------
@@ -64,8 +64,7 @@ CONTINUITY CORRECTION             = YES
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_reservoir_multiclass.cas'
-AIR TEMPERATURE = -10.
-CLOUD COVER = 0.
+AIR TEMPERATURE = -25.
 /
 /----------------------------------------------------------------------
 /

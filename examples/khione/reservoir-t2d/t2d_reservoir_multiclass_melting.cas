@@ -18,11 +18,11 @@ RESULTS FILE                 = 'r2d_reservoir_multiclass_melting.slf'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B'
 /
-GRAPHIC PRINTOUT PERIOD          = 360
-LISTING PRINTOUT PERIOD          = 600
+GRAPHIC PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 800
 MASS-BALANCE                     = YES
 /
-DURATION                         = 1800
+DURATION                         = 1600
 TIME STEP                        = 0.1
 /
 /----------------------------------------------------------------------
@@ -40,7 +40,7 @@ DIFFUSION OF TRACERS                 = NO
 INITIAL CONDITIONS         = 'CONSTANT ELEVATION'
 INITIAL ELEVATION          = 1.
 /
-INITIAL VALUES OF TRACERS  = 0.
+INITIAL VALUES OF TRACERS  = 0.1
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -64,8 +64,7 @@ CONTINUITY CORRECTION             = YES
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_reservoir_multiclass_melting.cas'
-AIR TEMPERATURE = 10.
-CLOUD COVER = 0.
+AIR TEMPERATURE = 20.
 /
 /----------------------------------------------------------------------
 /

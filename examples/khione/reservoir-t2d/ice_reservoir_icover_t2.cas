@@ -27,16 +27,11 @@ ATMOSPHERE-WATER EXCHANGE MODEL = 0
 /----------------------------------------------------------------------
 / FRAZIL SEEDING PARAMETERS
 /----------------------------------------------------------------------
-MODEL FOR FRAZIL SEEDING = 1
-FRAZIL SEEDING RATE = 0.
-MINIMUM NUMBER OF FRAZIL CRYSTALS = 0.
+MODEL FOR FRAZIL SEEDING = 0
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH
 /----------------------------------------------------------------------
-NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
-FRAZIL CRYSTALS RADIUS = 1.E-2
-/
 INITIAL FRAZIL CONCENTRATION VALUES = 0.
 /
 SCHEME FOR ADVECTION OF TRACERS = 4
