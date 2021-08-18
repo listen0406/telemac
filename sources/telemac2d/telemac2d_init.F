@@ -600,6 +600,7 @@
         DTINI=DT
         CALL OS('X=YZ    ', X=QU, Y=U, Z=H)
         CALL OS('X=YZ    ', X=QV, Y=V, Z=H)
+!
 !       PREPARES SIMULATION TIME WHEN DURATION =0
         IF(DUREE.EQ.0.D0) THEN
           IF(DT.GT.0.D0.AND.NIT.GE.1) THEN
@@ -616,6 +617,15 @@
         TMAX =DUREE+AT0
         DTINI=DT
         EPS_FV=1.D-6
+!
+!       COMPUTE COORDINATES OF POINTS TO USE FOR FIELD 
+!       RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FIELD_REC_SEG'
+        CALL FIELD_REC_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
+     &                     NPOIN,MESH%ELTSEG%I,NELEM,MESH%NSEG,
+     &                     MESH%NUBO%I,MESH%IFABOR%I,MESH%COORDS%R,
+     &                     MESH%COORDR%R,ALRTPF%R)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM FIELD_REC_SEG'
 !
       ENDIF
 !
@@ -1235,7 +1245,13 @@
           CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
           ! CONVERT DIRECTIONS BACK
           DO I=1,NPOIN
+            IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
+     &           (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
+            ELSE
+!     POINT HAS NO INFORMATION 
+              DIRMOY%R(I) = 0.D0
+            ENDIF
           ENDDO
 
         ENDIF

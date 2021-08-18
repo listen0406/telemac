@@ -43,3 +43,4 @@ VARIABLE TIME-STEP : YES
 /  version 6.2 ends at iteration 246758...
 /
 TIDAL FLATS = YES
+DIFFUSION OF VELOCITY = NO

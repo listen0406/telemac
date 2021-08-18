@@ -2,10 +2,10 @@
                     DOUBLE PRECISION FUNCTION STA_DIS_CUR
 !                   *************************************
 !
-     &(IFRLIQ,FLUX,PTS,QZ,NFRLIQ,ZN)
+     &(IFRLIQ,FLUX,PTS,QZ,NFRLIQ,ZN,RELAX_STA_DIS)
 !
 !***********************************************************************
-! TELEMAC2D   V6P1                                   21/08/2010
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    PRESCRIBES THE FREE SURFACE ELEVATION AS A FUNCTION OF
@@ -35,6 +35,7 @@
 !| NFRLIQ         |-->| NUMBER OF LIQUID BOUNDARIES
 !| PTS            |-->| NUMBER OF POINTS IN THE STAGE-DISCHARGE CURVE
 !| QZ             |-->| ARRAY WITH STAGE-DISCHARGE CURVES
+!| RELAX_STA_DIS  |-->| RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVE
 !| ZN             |-->| PREVIOUS ELEVATION (FOR RELAXATION)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -48,6 +49,7 @@
       INTEGER, INTENT(IN) :: IFRLIQ,NFRLIQ,PTS
       DOUBLE PRECISION, INTENT(IN) :: ZN,FLUX,QZ(2,NFRLIQ,PTS)
 !                                                         PTS AT LEAST
+      DOUBLE PRECISION, INTENT(IN) :: RELAX_STA_DIS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -83,7 +85,8 @@
 !
 !     RELAXATION OF RESULT
 !
-      STA_DIS_CUR=ZN+0.02D0*(GOAL-ZN)
+!     OLD HARD CODED RELAXATION COEFFICIENT RELAX_STA_DIS = 0.02D0
+      STA_DIS_CUR=ZN+RELAX_STA_DIS*(GOAL-ZN)
 !
 !-----------------------------------------------------------------------
 !

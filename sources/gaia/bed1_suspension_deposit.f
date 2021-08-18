@@ -76,8 +76,10 @@
 !
 !               UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
               IF(HIRANO)THEN
-                IF(MASS_MUD(IMUD,LAYER_DEPOSIT_MUD,IPOIN).GE.
-     &          MIN_SED_MASS_COMP) THEN
+                IF(MASS_MUD_ACTIV_LAYER(IPOIN)+
+     &             FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED.GE.
+     &             MIN_SED_MASS_COMP) THEN
+!
                   CONC_MUD(1,IPOIN)=
 ! DEPOSIT IS   MADE WITH THE LOWER CONCENTRATION OF LAYERS CONC_MUD(2,*)
      &            ( ( CONC_MUD_ACTIV_LAYER(IPOIN)
@@ -98,7 +100,7 @@
                     CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_LAYER(IPOIN)
                   ENDIF
                 ELSE
-                  CONC_MUD(1,IPOIN) = CONC_MUD(2,IPOIN)
+                  CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_LAYER(IPOIN)
                 ENDIF
               ENDIF
             ENDDO

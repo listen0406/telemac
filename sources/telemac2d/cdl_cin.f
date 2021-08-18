@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_CIN
 !                       ******************
 !
-     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,FLUHBTEMP,UBOR,VBOR)
+     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -39,17 +39,18 @@
 !>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      UA         UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
-     &                            CFLWTD,MESH,NTRAC,EPS_FV,NUMLIQ,
+     &                            CFLWTD,MESH,EPS_FV,NUMLIQ,
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
      &                            LIUBOR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
@@ -62,13 +63,12 @@
       DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,NIT,ITRAC,IFRLIQ
+      INTEGER IS,K,NIT,IFRLIQ
 !
       DOUBLE PRECISION RA3,RA32,RA33, ALP,ALP2,ALP3,SG,SQ2
       DOUBLE PRECISION VNX,VNY,VNX1,VNY1,VNL,H,U,V,RUN
@@ -393,13 +393,6 @@
           CE(IS,1)  = CE(IS,1) - FLUH(K)
           CE(IS,2)  = CE(IS,2) - FLUU(K)
           CE(IS,3)  = CE(IS,3) - FLUV(K)
-!
-!         TRACERS
-          IF(NTRAC.GT.0) THEN
-            DO ITRAC=1,NTRAC
-              FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLUH(K)
-            ENDDO
-          ENDIF
 !
         ENDDO
       ENDIF
