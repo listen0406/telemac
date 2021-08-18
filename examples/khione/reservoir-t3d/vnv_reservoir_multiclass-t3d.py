@@ -22,8 +22,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-# TODO
-
         # thermal budget under icy conditions (serial)
         self.add_study('vnv_1', 'telemac3d', 't3d_reservoir_multiclass.cas')
 
@@ -64,42 +62,45 @@ class VnvStudy(AbstractVnvStudy):
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
         ice_cas.set('MODEL FOR FRAZIL SEEDING', 2)
         ice_cas.set('FRAZIL SEEDING RATE', [4.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
+        ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 0.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr1', 'telemac3d', 't3d_reservoir_multiclass_sr10.cas', cas=cas)
+        self.add_study('vnv_sr1', 'telemac3d', 't3d_reservoir_multiclass_sr1.cas', cas=cas)
         ice_cas.set('FRAZIL SEEDING RATE', [6.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr2', 'telemac3d', 't3d_reservoir_multiclass_sr25.cas', cas=cas)
+        self.add_study('vnv_sr2', 'telemac3d', 't3d_reservoir_multiclass_sr2.cas', cas=cas)
         ice_cas.set('FRAZIL SEEDING RATE', [8.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr3', 'telemac3d', 't3d_reservoir_multiclass_sr100.cas', cas=cas)
+        self.add_study('vnv_sr3', 'telemac3d', 't3d_reservoir_multiclass_sr3.cas', cas=cas)
         ice_cas.set('FRAZIL SEEDING RATE', [10.E3, 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_sr4', 'telemac3d', 't3d_reservoir_multiclass_sr200.cas', cas=cas)
+        self.add_study('vnv_sr4', 'telemac3d', 't3d_reservoir_multiclass_sr4.cas', cas=cas)
         del cas
 
         # thermal budget under icy conditions (min number of particle)
         cas = TelemacCas('t3d_reservoir_multiclass.cas', get_dico('telemac3d'))
         ice_cas = TelemacCas('ice_reservoir_multiclass.cas', get_dico('khione'))
+        ice_cas.set('MODEL FOR FRAZIL SEEDING', 1)
+        ice_cas.set('FRAZIL SEEDING RATE', [0., 0., 0., 0., 0., 0., 0., 0., 0., 0.])
         ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 1000.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min1', 'telemac3d', 't3d_reservoir_multiclass_min100.cas', cas=cas)
+        self.add_study('vnv_min1', 'telemac3d', 't3d_reservoir_multiclass_min1.cas', cas=cas)
         ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 2000.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min2', 'telemac3d', 't3d_reservoir_multiclass_min200.cas', cas=cas)
+        self.add_study('vnv_min2', 'telemac3d', 't3d_reservoir_multiclass_min2.cas', cas=cas)
         ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 4000.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min3', 'telemac3d', 't3d_reservoir_multiclass_min500.cas', cas=cas)
+        self.add_study('vnv_min3', 'telemac3d', 't3d_reservoir_multiclass_min3.cas', cas=cas)
         ice_cas.set('MINIMUM NUMBER OF FRAZIL CRYSTALS', 5000.)
         ice_cas.write('ice_tmp.cas')
         cas.set('KHIONE STEERING FILE','ice_tmp.cas')
-        self.add_study('vnv_min4', 'telemac3d', 't3d_reservoir_multiclass_min1000.cas', cas=cas)
+        self.add_study('vnv_min4', 'telemac3d', 't3d_reservoir_multiclass_min4.cas', cas=cas)
         del cas
 
         # thermal budget under icy conditions (model for floculation)
