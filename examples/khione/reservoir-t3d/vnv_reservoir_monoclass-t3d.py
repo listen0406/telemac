@@ -79,7 +79,7 @@ def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
     plt.style.use('default')
     plt.rcParams.update(decoVNV)
     plt.rcParams.update(decoVNV_1d)
-    fig, ax = plt.subplots(1, 1, figsize=(10, 4))
+    fig, ax = plt.subplots(1, 1, figsize=(6., 4.))
     axb = ax.twinx()
 
     # get data values
@@ -90,9 +90,9 @@ def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
     #datetimes = compute_datetimes(res.times, initial_date=res.datetime)
 
     # plot both T and Cf
-    ax.plot(res.times, T[0, :], label='Temperature', color='#002d74')
+    ax.plot(res.times, T[0, :], label='$T$', color='#002d74')
     axb.grid()
-    axb.plot(res.times, C[0, :], label='Frazil', color='#e85113')
+    axb.plot(res.times, C[0, :], label='$C$', color='#e85113')
 
     # set labels
     #ax.xaxis.set_major_formatter(mdates.DateFormatter("%M"))
@@ -100,7 +100,7 @@ def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):
         ax.set_xlim(xlim[0], xlim[1])
     ax.set_xlabel('t (s)')
     ax.set_ylabel(r'$T$ $(\degree C)$')
-    axb.set_ylabel('$C_f$ (volume fraction)')
+    axb.set_ylabel('$C$ (-)')
     ax.legend(loc=3)
     axb.legend(loc=4)
 

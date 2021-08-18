@@ -55,8 +55,7 @@ TIDAL FLATS                       = NO
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_reservoir_multiclass_melting.cas'
-AIR TEMPERATURE = 10.
-CLOUD COVER = 0.
+AIR TEMPERATURE = 20.
 /
 /----------------------------------------------------------------------
 /

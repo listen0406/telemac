@@ -55,6 +55,7 @@ TIDAL FLATS                       = NO
 /
 COUPLING WITH                = 'KHIONE'
 KHIONE STEERING FILE         = 'ice_reservoir_monoclass.cas'
+AIR TEMPERATURE = -25.
 /
 /----------------------------------------------------------------------
 /
