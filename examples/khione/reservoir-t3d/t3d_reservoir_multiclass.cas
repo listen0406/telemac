@@ -34,7 +34,7 @@ NUMBER OF HORIZONTAL LEVELS      = 5
 INITIAL CONDITIONS         = 'CONSTANT ELEVATION'
 INITIAL ELEVATION          = 1.
 /
-INITIAL VALUES OF TRACERS  = 0.0 ; 0.
+INITIAL VALUES OF TRACERS  = 0. ; 0.
 /
 /----------------------------------------------------------------------
 /  PHYSICAL PARAMETERS
@@ -42,6 +42,12 @@ INITIAL VALUES OF TRACERS  = 0.0 ; 0.
 /
 LAW OF BOTTOM FRICTION           = 0
 LATITUDE OF ORIGIN POINT         = 44.73
+/
+HORIZONTAL TURBULENCE MODEL                     = 1
+VERTICAL TURBULENCE MODEL                       = 1
+/
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS = 6.912D-05
+COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS   = 6.912D-05
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS
