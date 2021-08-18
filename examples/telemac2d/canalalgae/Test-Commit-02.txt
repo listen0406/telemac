@@ -1,0 +1,2 @@
+This file was created on VMWIN10-01
+It is to test Git Extensions
