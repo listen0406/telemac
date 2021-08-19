@@ -72,7 +72,9 @@
       DOUBLE PRECISION            :: SRCSN(NC_FRA)
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP(NC_FRA)
+      DOUBLE PRECISION            :: SUM_SRC(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
+      DOUBLE PRECISION            :: MIN_CK(NC_FRA)
 !
       INTRINSIC MAX
 !
@@ -132,31 +134,49 @@
 ! ~~>         SUPER COOLING AND FRAZIL ICE EVOLUTION
 !             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+! ~~>         INITIALIZE SOURCES
+              SRCT = 0.D0
+              SRCSR = 0.D0
+              SUM_FRZL = 0.D0
+              SUM_SRCGM = 0.D0
+!
+              DO K=1,NC_FRA
+                SRCGM_EXP(K) = 0.D0
+                SRCGM_IMP(K) = 0.D0
+                SRCSE(K) = 0.D0
+                SRCSN(K) = 0.D0
+                SRCFB(K) = 0.D0
+                SRCP(K) = 0.D0
+                SUM_SRC(K) = 0.D0
+              ENDDO
+!
 ! ~~>         TURBULENT PARAMETERS
               CALL TURBULENT_PARAMETERS(I+II,VMAG,HN%R(I),
      &          KGM%R(I+II),EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),
      &          CF%R(I),AK,EP,ITURB_TEL)
 !
 ! ~~>         SEEDING
-              CALL SEEDING(I+II,HN%R(I),TN,TMELT%R(I+II),SRCSE,MINFLAG)
+              CALL SEEDING(I+II,HN%R(I),TN,TMELT%R(I+II),SRCSE,
+     &          SUM_SRC,MIN_CK,MINFLAG)
 !
 ! ~~>         COMPUTE THERMAL GROWTH/DECAY
               CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,
-     &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
+     &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,SUM_SRC,MIN_CK,
      &          EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),CONSTSS,
      &          LIMFLAG,IMP)
 
 ! ~~>         COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
-              CALL SECONDARY_NUCLEATION(I+II,TN,DT,SRCSN,
-     &          EPSGM%R(I+II),LIMFLAG,MINFLAG)
+              CALL SECONDARY_NUCLEATION(I+II,TN,DT,SRCSN,SUM_SRC,
+     &          MIN_CK,EPSGM%R(I+II),LIMFLAG,MINFLAG)
 !
 ! ~~>         COMPUTE FLOCCULATION AND BREAKUP
-              CALL FLOCCULATION_BREAKUP(I+II,TN,DT,SRCFB,
-     &          LIMFLAG,MINFLAG)
+              CALL FLOCCULATION_BREAKUP(I+II,TN,DT,SRCFB,SUM_SRC,
+     &          MIN_CK,LIMFLAG,MINFLAG)
 !
 ! ~~>         EXCHANGE WITH ICE COVER (EROSION/DEPOSITION)
               CALL EROSION_DEPOSITION(I+II,TN,DT,SRCP,SUM_SRCP%R(I),
-     &          HN%R(I),ANFEM%R(I),THIFEM%R(I),LIMFLAG,MINFLAG)
+     &          SUM_SRC,MIN_CK,HN%R(I),ANFEM%R(I),THIFEM%R(I),
+     &          LIMFLAG,MINFLAG)
 !
 ! ~~>         EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K
 !             ************************************************
