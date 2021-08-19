@@ -19,10 +19,10 @@ BOUNDARY CONDITIONS FILE     = 'geo_reservoir.cli'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'U,V,Z'
 /
 GRAPHIC PRINTOUT PERIOD          = 360
-LISTING PRINTOUT PERIOD          = 300
+LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 /
-DURATION                         = 900
+DURATION                         = 1200
 TIME STEP                        = 0.1
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
@@ -42,6 +42,12 @@ INITIAL VALUES OF TRACERS  = 0.
 /
 LAW OF BOTTOM FRICTION           = 0
 LATITUDE OF ORIGIN POINT         = 44.73
+/
+HORIZONTAL TURBULENCE MODEL                     = 1
+VERTICAL TURBULENCE MODEL                       = 1
+/
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS = 6.912D-05
+COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS   = 6.912D-05
 /
 /----------------------------------------------------------------------
 /  NUMERICAL PARAMETERS

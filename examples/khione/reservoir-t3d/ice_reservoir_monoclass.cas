@@ -17,7 +17,7 @@ RESULTS FILE              = 'ice_reservoir_monoclass.slf'
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,TEMP'
 /
  GRAPHIC PRINTOUT PERIOD          = 60
-LISTING PRINTOUT PERIOD          = 300
+LISTING PRINTOUT PERIOD          = 600
 /
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES

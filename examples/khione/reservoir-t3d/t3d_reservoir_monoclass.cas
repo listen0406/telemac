@@ -19,10 +19,10 @@ BOUNDARY CONDITIONS FILE     = 'geo_reservoir.cli'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'U,V,Z'
 /
 GRAPHIC PRINTOUT PERIOD          = 60
-LISTING PRINTOUT PERIOD          = 300
+LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 /
-DURATION                         = 300
+DURATION                         = 600
 TIME STEP                        = 0.1
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
