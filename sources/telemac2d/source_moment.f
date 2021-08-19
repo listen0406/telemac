@@ -12,7 +12,7 @@
 !!          VOLUMES). ARE CONSIDERED:
 !!           - FRICTION TERM.
 !!           - CORIOLIS FORCE
-!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
+!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU
 !
 !>@history  R. ATA (EDF CHATOU LAB)
 !!
