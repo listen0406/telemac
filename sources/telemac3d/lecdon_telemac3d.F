@@ -1058,8 +1058,9 @@
             BETAC(I)  = MOTREA(ADRESS(2, 8)+I-1)
           ENDDO
         ELSEIF(DENLAW.EQ.4) THEN
-          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
+          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEYWORDS'
           WRITE(LU,*) 'BETA EXPANSION COEFFICIENT FOR TRACERS'
+          WRITE(LU,*) 'AND STANDARD VALUE FOR TRACERS'
           WRITE(LU,*) 'FOR ALL TRACERS'
           CALL PLANTE(1)
           STOP
@@ -1069,8 +1070,9 @@
             T0AC(I)  = MOTREA(ADRESS(2, 9)+I-1)
           ENDDO
         ELSEIF(DENLAW.EQ.4) THEN
-          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEY-WORD'
-          WRITE(LU,*) 'STANDARD VALUE FOR TRACERS'
+          WRITE(LU,*) 'WITH DENSITY LAW = 4 GIVE THE KEYWORDS'
+          WRITE(LU,*) 'BETA EXPANSION COEFFICIENT FOR TRACERS'
+          WRITE(LU,*) 'AND STANDARD VALUE FOR TRACERS'
           WRITE(LU,*) 'FOR ALL TRACERS'
           CALL PLANTE(1)
           STOP
@@ -1678,6 +1680,14 @@
 !     T3D_FILES(T3DSCO)%NAME=MOTCAR( ADRESS(4,17) )
 !     2D RESULTS FILE
       T3D_FILES(T3DHYD)%NAME=MOTCAR( ADRESS(4,18) )
+      IF(T3D_FILES(T3DRES)%NAME(1:1).EQ.' '.AND.
+     &   T3D_FILES(T3DHYD)%NAME(1:1).EQ.' ') THEN
+        WRITE(LU,*) 'ONE OF THE FOLLOWING KEYWORDS IS MANDATORY:'
+        WRITE(LU,*) '3D RESULT FILE'
+        WRITE(LU,*) 'OR 2D RESULT FILE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
       T3D_FILES(T3DFO1)%NAME=MOTCAR( ADRESS(4,19) )
       T3D_FILES(T3DFO2)%NAME=MOTCAR( ADRESS(4,20) )
       T3D_FILES(T3DBI1)%NAME=MOTCAR( ADRESS(4,21) )
@@ -1840,7 +1850,7 @@
       S3D_TURBB = MOTREA(ADRESS(2,60))
       S3D_WCHU0 = MOTREA(ADRESS(2,61))
       IF(S3D_SEDI.AND.S3D_WCHU0.LT.0.D0) THEN
-        WRITE(LU,*)'NEGATIVE SETLING VELOCITY'
+        WRITE(LU,*)'NEGATIVE SETTLING VELOCITY'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -1949,76 +1959,40 @@
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.3) THEN
+      IF(OPT_HNEG.LT.0.OR.OPT_HNEG.GT.2) THEN
         WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 3'
+        WRITE(LU,*) 'MUST BE BETWEEN 0 AND 2'
         CALL PLANTE(1)
         STOP
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
-      IF(OPTBAN.EQ.1.AND.OPT_HNEG.GE.2) THEN
-        IF(ABS(AGGLOH-1.D0).GT.0.01D0) THEN
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS=2'
-          WRITE(LU,*) 'MASS-LUMPING FOR DEPTH MUST BE EQUAL TO 1.'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-      ENDIF
-!
-!     WITH SOME TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
-!     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 2
-!
-      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.2) THEN
-        IF(SCHCVI.EQ.ADV_NSC_TF.OR.SCHCKE.EQ.ADV_NSC_TF
-     & .OR.SCHCVI.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_LPO_TF) THEN
-          WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-          WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE EQUAL TO 2'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        IF(NTRAC.GT.0) THEN
-          DO K=1,NTRAC
-            IF(SCHCTA(K).EQ.ADV_NSC_TF.OR.SCHCTA(K).EQ.ADV_LPO_TF) THEN
-              WRITE(LU,*) 'WITH ADVECTION SCHEMES'
-              WRITE(LU,*) ADV_LPO_TF,' OR ',ADV_NSC_TF
-              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-              WRITE(LU,*) 'MUST BE EQUAL TO 2'
-              CALL PLANTE(1)
-              STOP
-            ENDIF
-          ENDDO
-        ENDIF
-      ENDIF
-!
 !     WITH SOME OTHER TIDAL FLATS VERSIONS OF DISTRIBUTIVE ADVECTION SCHEMES
 !     POSITIVE DEPTHS MUST BE TREATED WITH OPTION 3
 !
-      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.3) THEN
-        IF(SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
-          WRITE(LU,*) 'WITH ADVECTION SCHEME'
-          WRITE(LU,*) ADV_PSI_TF
-          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-          WRITE(LU,*) 'MUST BE EQUAL TO 3'
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-        IF(NTRAC.GT.0) THEN
-          DO K=1,NTRAC
-            IF(SCHCTA(K).EQ.ADV_PSI_TF) THEN
-              WRITE(LU,*) 'WITH ADVECTION SCHEME'
-              WRITE(LU,*) ADV_PSI_TF
-              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
-              WRITE(LU,*) 'MUST BE EQUAL TO 3'
-              CALL PLANTE(1)
-              STOP
-            ENDIF
-          ENDDO
-        ENDIF
-      ENDIF
+!      IF(BANDEC.AND.OPTBAN.EQ.1.AND.OPT_HNEG.NE.3) THEN
+!        IF(SCHCVI.EQ.ADV_PSI_TF.OR.SCHCKE.EQ.ADV_PSI_TF) THEN
+!          WRITE(LU,*) 'WITH ADVECTION SCHEME'
+!          WRITE(LU,*) ADV_PSI_TF
+!          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+!          WRITE(LU,*) 'MUST BE EQUAL TO 3'
+!          CALL PLANTE(1)
+!          STOP
+!        ENDIF
+!        IF(NTRAC.GT.0) THEN
+!          DO K=1,NTRAC
+!            IF(SCHCTA(K).EQ.ADV_PSI_TF) THEN
+!              WRITE(LU,*) 'WITH ADVECTION SCHEME'
+!              WRITE(LU,*) ADV_PSI_TF
+!              WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS'
+!              WRITE(LU,*) 'MUST BE EQUAL TO 3'
+!              CALL PLANTE(1)
+!              STOP
+!            ENDIF
+!          ENDDO
+!        ENDIF
+!      ENDIF
 !
 !     WITH TETRAHEDRA, LEO POSTMA SCHEME IS REPLACED BY N-SCHEME
 !
@@ -2218,6 +2192,22 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+      IF(SCHCVI.EQ.ADV_LPO_TF.OR.SCHCVI.EQ.ADV_NSC_TF) THEN
+        IF(BANDEC.AND.(OPTASS.NE.3..OR.OPTBAN.NE.1..OR.
+     &     OPT_HNEG.NE.2.OR.ABS(AGGLOH-1.D0).GT.0.01D0)) THEN
+          WRITE(LU,*) 'SCHEME FOR ADVECTION OF VELOCITIES = ',SCHCVI
+          WRITE(LU,*) 'WITH TIDAL FLATS = YES'
+          WRITE(LU,*) 'FOLLOWING OPTIONS ARE MANDATORY:'
+          WRITE(LU,*) 'MATRIX STORAGE = 3 (DEFAULT)'
+          WRITE(LU,*) 'AND OPTION FOR THE TREATMENT OF TIDAL FLATS = 1'
+     &             // ' (DEFAULT)'
+          WRITE(LU,*) 'AND TREATMENT OF NEGATIVE DEPTHS = 2'
+          WRITE(LU,*) 'AND MASS-LUMPING FOR DEPTH = 1.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
       IF(NTRAC.GT.0) THEN
       DO K=1,NTRAC
         IF(  SCHCTA(K).NE.0         .AND.SCHCTA(K).NE.ADV_CAR
@@ -2229,8 +2219,24 @@
           CALL PLANTE(1)
           STOP
         ENDIF
+        IF(SCHCTA(K).EQ.ADV_LPO_TF.OR.SCHCTA(K).EQ.ADV_NSC_TF) THEN
+          IF(BANDEC.AND.(OPTASS.NE.3..OR.OPTBAN.NE.1..OR.
+     &       OPT_HNEG.NE.2.OR.ABS(AGGLOH-1.D0).GT.0.01D0)) THEN
+            WRITE(LU,*) 'SCHEME FOR ADVECTION OF TRACERS = ',SCHCTA(K)
+            WRITE(LU,*) 'WITH TIDAL FLATS = YES'
+            WRITE(LU,*) 'FOLLOWING OPTIONS ARE MANDATORY:'
+            WRITE(LU,*) 'MATRIX STORAGE = 3 (DEFAULT)'
+            WRITE(LU,*) 'AND OPTION FOR THE TREATMENT OF TIDAL FLATS'
+     &               // ' = 1 (DEFAULT)'
+            WRITE(LU,*) 'AND TREATMENT OF NEGATIVE DEPTHS = 2'
+            WRITE(LU,*) 'AND MASS-LUMPING FOR DEPTH = 1.'
+            CALL PLANTE(1)
+            STOP
+          ENDIF
+        ENDIF
       ENDDO
       ENDIF
+!
       IF(  SCHCKE.NE.0      .AND.SCHCKE.NE.ADV_CAR.AND.SCHCKE.NE.ADV_SUP
      &.AND.SCHCKE.NE.ADV_LPO.AND.SCHCKE.NE.ADV_NSC.AND.SCHCKE.NE.ADV_PSI
      &.AND.SCHCKE.NE.ADV_LPO_TF.AND.SCHCKE.NE.ADV_NSC_TF) THEN
@@ -2239,34 +2245,87 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+      IF(SCHCKE.EQ.ADV_LPO_TF.OR.SCHCKE.EQ.ADV_NSC_TF) THEN
+        IF(BANDEC.AND.(OPTASS.NE.3..OR.OPTBAN.NE.1..OR.
+     &     OPT_HNEG.NE.2.OR.ABS(AGGLOH-1.D0).GT.0.01D0)) THEN
+          WRITE(LU,*) 'SCHEME FOR ADVECTION OF K-EPSILON = ',SCHCKE
+          WRITE(LU,*) 'WITH TIDAL FLATS = YES'
+          WRITE(LU,*) 'FOLLOWING OPTIONS ARE MANDATORY:'
+          WRITE(LU,*) 'MATRIX STORAGE = 3 (DEFAULT)'
+          WRITE(LU,*) 'AND OPTION FOR THE TREATMENT OF TIDAL FLATS = 1'
+     &             // ' (DEFAULT)'
+          WRITE(LU,*) 'AND TREATMENT OF NEGATIVE DEPTHS = 2'
+          WRITE(LU,*) 'AND MASS-LUMPING FOR DEPTH = 1.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
+        IF(ABS(AGGLOH-1.D0).GT.0.01D0) THEN
+          WRITE(LU,*) 'TREATMENT OF NEGATIVE DEPTHS = 2'
+          WRITE(LU,*) 'MASS-LUMPING FOR DEPTH MUST BE EQUAL TO 1.'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
       IF(OPTASS.NE.3) THEN
-        IF(SCHCVI.NE.0.AND.(SCHCVI.EQ.ADV_LPO.OR.
-     &                      SCHCVI.EQ.ADV_LPO_TF.OR.
-     &                      SCHCVI.EQ.ADV_NSC_TF)) THEN
+        IF(SCHCVI.EQ.ADV_LPO.OR.
+     &     SCHCVI.EQ.ADV_LPO_TF.OR.
+     &     SCHCVI.EQ.ADV_NSC_TF.OR.
+     &     (SCHCVI.EQ.ADV_NSC.AND.OPTADV_VI.EQ.4).OR.
+     &     (SCHCVI.EQ.ADV_PSI.AND.OPTADV_VI.EQ.4)) THEN
           WRITE(LU,*) 'LECDON:'
           WRITE(LU,*) 'SCHEME FOR ADVECTION OF VELOCITIES: ',SCHCVI
+          IF((SCHCVI.EQ.ADV_NSC.AND.OPTADV_VI.EQ.4).OR.
+     &       (SCHCVI.EQ.ADV_PSI.AND.OPTADV_VI.EQ.4)) THEN
+            WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF VELOCITIES: ',
+     &                  OPTADV_VI
+            WRITE(LU,*) 'I.E. LIPS FOR ADVECTION OF VELOCITIES'
+          ENDIF
           WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
           CALL PLANTE(1)
           STOP
         ENDIF
         IF(NTRAC.GT.0) THEN
         DO K=1,NTRAC
-          IF(SCHCTA(K).NE.0.AND.(SCHCTA(K).EQ.ADV_LPO.OR.
-     &                           SCHCTA(K).EQ.ADV_LPO_TF.OR.
-     &                           SCHCTA(K).EQ.ADV_NSC_TF)) THEN
+          IF(SCHCTA(K).EQ.ADV_LPO.OR.
+     &       SCHCTA(K).EQ.ADV_LPO_TF.OR.
+     &       SCHCTA(K).EQ.ADV_NSC_TF.OR.
+     &       (SCHCTA(K).EQ.ADV_NSC.AND.OPTADV_TR(K).EQ.4).OR.
+     &       (SCHCTA(K).EQ.ADV_PSI.AND.OPTADV_TR(K).EQ.4)) THEN
             WRITE(LU,*) 'LECDON:'
             WRITE(LU,*) 'SCHEME FOR ADVECTION OF TRACERS: ',SCHCTA(K)
+            IF((SCHCTA(K).EQ.ADV_NSC.AND.OPTADV_TR(K).EQ.4).OR.
+     &         (SCHCTA(K).EQ.ADV_PSI.AND.OPTADV_TR(K).EQ.4)) THEN
+              WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF TRACERS: ',
+     &                    OPTADV_TR(K)
+              WRITE(LU,*) 'I.E. LIPS FOR ADVECTION OF TRACER ',K
+            ENDIF
             WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
             CALL PLANTE(1)
             STOP
           ENDIF
         ENDDO
         ENDIF
-        IF(SCHCKE.NE.0.AND.(SCHCKE.EQ.ADV_LPO.OR.
-     &                      SCHCKE.EQ.ADV_LPO_TF.OR.
-     &                      SCHCKE.EQ.ADV_NSC_TF)) THEN
+        IF(SCHCKE.EQ.ADV_LPO.OR.
+     &     SCHCKE.EQ.ADV_LPO_TF.OR.
+     &     SCHCKE.EQ.ADV_NSC_TF.OR.
+     &     (SCHCKE.EQ.ADV_NSC.AND.OPTADV_KE.EQ.4).OR.
+     &     (SCHCKE.EQ.ADV_PSI.AND.OPTADV_KE.EQ.4)) THEN
           WRITE(LU,*) 'LECDON:'
           WRITE(LU,*) 'SCHEME FOR ADVECTION OF K-EPSILON: ',SCHCKE
+          IF((SCHCKE.EQ.ADV_NSC.AND.OPTADV_KE.EQ.4).OR.
+     &       (SCHCKE.EQ.ADV_PSI.AND.OPTADV_KE.EQ.4)) THEN
+            WRITE(LU,*) 'SCHEME OPTION FOR ADVECTION OF K-EPSILON: ',
+     &                  OPTADV_KE
+            WRITE(LU,*) 'I.E. LIPS FOR ADVECTION OF K-EPSILON'
+          ENDIF
           WRITE(LU,*) 'MATRIX STORAGE = 3 MANDATORY'
           CALL PLANTE(1)
           STOP
@@ -2588,12 +2647,14 @@
 !  CHECKS THE EXISTENCE OF RELEVANT TRACERS FOR DELWAQ
 !
       IF(IND_T.EQ.0.AND.TEMP_DEL) THEN
-        WRITE(LU,*) 'TEMPERATURE MISSING FOR DELWAQ'
+        WRITE(LU,*) 'KEYWORD TEMPERATURE FOR DELWAQ = YES'
+        WRITE(LU,*) 'BUT TRACER WITH NAME TEMPERATURE IS MISSING'
         CALL PLANTE(1)
         STOP
       ENDIF
       IF(IND_S.EQ.0.AND.SALI_DEL) THEN
-        WRITE(LU,*) 'SALINITY MISSING FOR DELWAQ'
+        WRITE(LU,*) 'KEYWORD SALINITY FOR DELWAQ = YES'
+        WRITE(LU,*) 'BUT TRACER WITH NAME SALINITY IS MISSING'
         CALL PLANTE(1)
         STOP
       ENDIF
@@ -2998,6 +3059,17 @@
       ENDIF
 !
 !-----------------------------------------------------------------------
+!
+!     IN CASE OF CULVERTS, A CULVERTS DATA FILE HAS TO BE GIVEN
+!
+      IF(NBUSE.GT.0.AND.T3D_FILES(T3DBUS)%NAME(1:1).EQ.' ') THEN
+        WRITE(LU,*) 'LECDON: NUMBER OF CULVERTS > 0'
+        WRITE(LU,*) 'PLEASE GIVE A CULVERTS DATA FILE'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
 194   FORMAT(/,80('+'),/,'FOLLOWING ERROR DETECTED: ',/)
 195   FORMAT(/,80('+'))
 
@@ -3005,4 +3077,3 @@
 !
       RETURN
       END
-
