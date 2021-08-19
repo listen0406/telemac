@@ -2669,7 +2669,6 @@
       ! prosou
 
       LOGICAL :: PROSOU_DEJALU = .FALSE.
-      LOGICAL :: PROSOU_FV_DEJALU = .FALSE.
 !
       ! telemac2d.F
       DOUBLE PRECISION KMAX

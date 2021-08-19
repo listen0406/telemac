@@ -648,7 +648,6 @@
 !     prosou.f
 !
       PROSOU_DEJALU = .FALSE.
-      PROSOU_FV_DEJALU = .FALSE.
 !
 !     DEALLOCATION OF SOURCES REGIONS
 !
