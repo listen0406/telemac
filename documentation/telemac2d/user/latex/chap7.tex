@@ -247,9 +247,12 @@ However there are dedicated keywords: \telkey{SCHEME FOR ADVECTION OF TRACERS}
 and \telkey{SCHEME FOR ADVECTION OF K-EPSILON}
 (see sections \ref{sec:num:spec} and \ref{sec:mod:turbul}),
 
-\item \telkey{MATRIX STORAGE} = 3 and \telkey{SUPG OPTION} for water depth = 0.
-(i.e. no upwinding) are mandatory with a distributive scheme
+\item \telkey{MATRIX STORAGE} = 3 is mandatory with a distributive scheme
 for advection (= 3, 4, 5, 13, 14 or 15).
+In addition, \telkey{SUPG OPTION} for water depth = 0. (i.e. no upwinding) is
+mandatory for a distributive scheme with tidal flats (13, 14 or 15).
+%SUPG OPTION for water depth = 0. previously written mandatory
+%for schemes 3, 4 and 5 in v8p2, but this was not true.
 \end{itemize}
 \end{WarningBlock}
 
@@ -964,15 +967,31 @@ LIPS scheme,
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD schemes (13 and 14) and LIPS require the keywords
-  \telkey{TIDAL FLATS} = YES
-+ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
-+ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2,
-while ERIA scheme (= 15) and LIPS require the keywords
-  \telkey{TIDAL FLATS} = YES
-+ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
-+ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3.
-LIPS allows the two types of treatment.
+NERD schemes (13 and 14) require the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 and then
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
+ERIA scheme (= 15) requires the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3 and then
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
+LIPS requires the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
+and allows the two types of \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 or 3.
+It then also needs:
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
 Note also that NERD and ERIA cannot be used simultaneously.
 \end{WarningBlock}
 
