@@ -18,18 +18,18 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 1
         self.tags = ['telemac2d', 'khione', 'fv']
+        self.checkbounds = False
 
     def _pre(self):
         """
         Defining the studies
         """
-
         # initial steady state
         self.add_study('vnv_1', 'telemac2d', 't2d_massexchanges_ini.cas')
 
         # frazil ice growth and mass-exchanges with ice cover
         self.add_study('vnv_2', 'telemac2d', 't2d_massexchanges_1.cas')
-        cas = TelemacCas('t2d_massexchanges_1.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_massexchanges_2.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('vnv_3', 'telemac2d', 't2d_massexchanges_1_par.cas', cas=cas)
         del cas
@@ -47,6 +47,24 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
         self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
 
+        # Check bounds
+        if self.checkbounds:
+            res_ice = TelemacFile(self.get_study_file('vnv_2:ICERES'))
+            cf_temp = res_ice.get_data_value('FRAZIL', -1)
+            ci_temp = res_ice.get_data_value('ICE COVER FRAC.', -1)
+            ti_temp = res_ice.get_data_value('ICE COVER THICK.', -1)
+            # Minimum frazil ice volume fraction with default thermal 
+            # growth parameters i.e. with r=1.2e-4, min_nk=1.5e4 and 
+            # diameter to thickness ratio = 10.
+            MIN_CF_DEFAULT = 1.6286016316209485e-08 
+            print(" MAX VALUES :")
+            print(" MAX CF = ", max(cf_temp), "UPPER BOUND CF = ", 1.)
+            print(" MAX CI = ", max(ci_temp), "UPPER BOUND CI = ", 1.)
+            print(" MAX TI = ", max(ti_temp))
+            print(" MIN VALUES :")
+            print(" MIN CF = ", min(cf_temp), "LOWER BOUND CF = ", MIN_CF_DEFAULT)
+            print(" MIN CI = ", min(ci_temp), "LOWER BOUND CI = ", 0.)
+            print(" MIN TI = ", min(ti_temp))
 
     def _post(self):
         """
@@ -58,8 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         import datetime
         import matplotlib.pyplot as plt
 
-        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
-        res_vnv_1 = TelemacFile(self.get_study_file('vnv_1:T2DRES'))
+        geo, _ = self.get_study_res('vnv_2:T2DGEO', load_bnd=True)
         res_vnv_2 = TelemacFile(self.get_study_file('vnv_2:T2DRES'))
         res_ice_vnv_2 = TelemacFile(self.get_study_file('vnv_2:ICERES'))
 
@@ -141,14 +158,6 @@ class VnvStudy(AbstractVnvStudy):
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label='$t_i$ (m)')
-
-            # Check ice cover bounds
-#            ci_temp = res_ice_vnv_2.get_data_value('ICE COVER FRAC.', record)
-#            ti_temp = res_ice_vnv_2.get_data_value('ICE COVER THICK.', record)
-#            print(" MAX CI = ", max(ci_temp))
-#            print(" MAX TI = ", max(ti_temp))
-#            print(" MIN CI = ", min(ci_temp))
-#            print(" MIN TI = ", min(ti_temp))
 
         #----------------------------------------------------------------------
         res_list = [res_vnv_2]
@@ -254,7 +263,6 @@ class VnvStudy(AbstractVnvStudy):
 
         # Closing files
         geo.close()
-        res_vnv_1.close()
         res_vnv_2.close()
 
 def plot1d_history_TCf(res, res_ice, points, xlim=None, fig_name=''):

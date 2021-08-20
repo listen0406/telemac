@@ -18,7 +18,7 @@ RESULTS FILE                                = 'r2d_stlawrence.slf'
 TITLE = 'ST LAWRENCE RIVER'
 VARIABLES FOR GRAPHIC PRINTOUTS             = 'U,V,S,B,H,W,T1'
 TIME STEP                                   = 1.
-NUMBER OF TIME STEPS                        = 14400 /86400
+NUMBER OF TIME STEPS                        = 7200 /86400
 GRAPHIC PRINTOUT PERIOD                     = 3600
 LISTING PRINTOUT PERIOD                     = 3600
 /
@@ -47,8 +47,6 @@ INITIAL VALUES OF TRACERS                   = 0.0
 /                    BOUNDARY CONDITIONS
 /----------------------------------------------------------------------
 / INLET; OUTLET
-/PRESCRIBED ELEVATIONS                      = 74.322; 0.
-/PRESCRIBED FLOWRATES                       = 0.; 6400.0
 LIQUID BOUNDARIES FILE                      = 'bnd_stlawrence.txt'
 OPTION FOR LIQUID BOUNDARIES                = 1;1;1;1
 VELOCITY PROFILES                           = 1;1;1;1
@@ -98,4 +96,4 @@ MATRIX STORAGE				                      = 3
 /----------------------------------------------------------------------
 COUPLING WITH                               = 'KHIONE'
 KHIONE STEERING FILE                        = 'ice_stlawrence.cas'
-ASCII ATMOSPHERIC DATA FILE                 = 'mto_stlawrence_cst.txt'
+ASCII ATMOSPHERIC DATA FILE                 = 'mto_stlawrence.txt'

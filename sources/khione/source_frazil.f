@@ -60,7 +60,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL                     :: LIMFLAG,MINFLAG,IMP
+      LOGICAL                     :: MINFLAG,IMP
+      INTEGER                     :: LIMFLAG
       INTEGER                     :: I,J,K,II,PLAN,IPLAN
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: CONSTSS
@@ -74,7 +75,6 @@
       DOUBLE PRECISION            :: SRCP(NC_FRA)
       DOUBLE PRECISION            :: SUM_SRC(NC_FRA)
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
-      DOUBLE PRECISION            :: MIN_CK(NC_FRA)
 !
       INTRINSIC MAX
 !
@@ -157,25 +157,25 @@
 !
 ! ~~>         SEEDING
               CALL SEEDING(I+II,HN%R(I),TN,TMELT%R(I+II),SRCSE,
-     &          SUM_SRC,MIN_CK,MINFLAG)
+     &          SUM_SRC,MINFLAG)
 !
 ! ~~>         COMPUTE THERMAL GROWTH/DECAY
               CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,
-     &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,SUM_SRC,MIN_CK,
+     &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,SUM_SRC,
      &          EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),CONSTSS,
      &          LIMFLAG,IMP)
 
 ! ~~>         COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
               CALL SECONDARY_NUCLEATION(I+II,TN,DT,SRCSN,SUM_SRC,
-     &          MIN_CK,EPSGM%R(I+II),LIMFLAG,MINFLAG)
+     &          EPSGM%R(I+II),LIMFLAG,MINFLAG)
 !
 ! ~~>         COMPUTE FLOCCULATION AND BREAKUP
               CALL FLOCCULATION_BREAKUP(I+II,TN,DT,SRCFB,SUM_SRC,
-     &          MIN_CK,LIMFLAG,MINFLAG)
+     &          LIMFLAG,MINFLAG)
 !
 ! ~~>         EXCHANGE WITH ICE COVER (EROSION/DEPOSITION)
               CALL EROSION_DEPOSITION(I+II,TN,DT,SRCP,SUM_SRCP%R(I),
-     &          SUM_SRC,MIN_CK,HN%R(I),ANFEM%R(I),THIFEM%R(I),
+     &          SUM_SRC,HN%R(I),ANFEM%R(I),THIFEM%R(I),
      &          LIMFLAG,MINFLAG)
 !
 ! ~~>         EXPLICIT/IMPLICIT SOURCE TERM FOR FRAZIL CONC. K

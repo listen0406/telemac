@@ -65,7 +65,7 @@ def write_bnd_file(
         header = ["# Boundary condition file",
                   "#",
                   "T SL(1) Q(2) TR(1,1) TR(1,2) TR(2,1) TR(2,2)",
-                  "s m m3/s degC vfract degC vfract"],
+                  "s m m3/s degC degC vfract vfract"],
         var_names=['SL1', 'Q2', 'TR11', 'TR12', 'TR21', 'TR22'],
         default_value=[None for i in range(6)]):
     """ Write boundary file in the telemac format """
@@ -122,16 +122,8 @@ if __name__ == "__main__":
     write_mto_file(
         df_mto,
         date_ini="2019-01-06 00:00",
-        date_fin="2019-01-09 00:00",
-        file_name="mto_stlawrence_1.txt",
-        var_names=[' AT', '', '', '', '', '', ''],
-        default_value=[None, 0., 0., 0., 0., 0., 0.])
-
-    write_mto_file(
-        df_mto,
-        date_ini="2019-01-09 00:00",
         date_fin="2019-01-11 00:00",
-        file_name="mto_stlawrence_2.txt",
+        file_name="mto_stlawrence_ini.txt",
         var_names=[' AT', '', '', '', '', '', ''],
         default_value=[None, 0., 0., 0., 0., 0., 0.])
 
@@ -139,7 +131,7 @@ if __name__ == "__main__":
         df_mto,
         date_ini="2019-01-11 00:00",
         date_fin="2019-01-12 00:00",
-        file_name="mto_stlawrence_3.txt",
+        file_name="mto_stlawrence.txt",
         var_names=[' AT', '', '', '', '', '', ''],
         default_value=[None, 0., 0., 0., 0., 0., 0.])
 
@@ -155,16 +147,8 @@ if __name__ == "__main__":
     write_bnd_file(
         df_q, 
         date_ini="2019-01-06 00:00",
-        date_fin="2019-01-09 00:00",
-        file_name="bnd_stlawrence_1.txt",
-        var_names=['', 'flowrate', '', '', '', ''],
-        default_value=[74.32, None, 0.0, 0.0, 0.05, 0.0])
-
-    write_bnd_file(
-        df_q, 
-        date_ini="2019-01-09 00:00",
         date_fin="2019-01-11 00:00",
-        file_name="bnd_stlawrence_2.txt",
+        file_name="bnd_stlawrence_ini.txt",
         var_names=['', 'flowrate', '', '', '', ''],
         default_value=[74.32, None, 0.0, 0.0, 0.05, 0.0])
 
@@ -172,7 +156,43 @@ if __name__ == "__main__":
         df_q, 
         date_ini="2019-01-11 00:00",
         date_fin="2019-01-12 00:00",
-        file_name="bnd_stlawrence_3.txt",
+        file_name="bnd_stlawrence.txt",
         var_names=['', 'flowrate', '', '', '', ''],
         default_value=[74.32, None, 0.0, 0.0, 0.05, 0.0])
+
+
+    #==========================================================================
+    # BND FILE FOR THE DYNICE CASE
+    #==========================================================================
+    df_q = read_dataframe(file_q, "%Y-%m-%d")
+    df_q = df_q.dropna(subset=['flowrate'])
+    #print(df_q)
+    #df_q['flowrate'].plot()
+    #plt.show()
+
+    write_bnd_file(
+        df_q, 
+        date_ini="2019-01-06 00:00",
+        date_fin="2019-01-11 00:00",
+        file_name="bnd_stlawrence_ini_dynice.txt",
+        var_names=['', 'flowrate', '', '', '', '', '', '', '', ''],
+        header = ["# Boundary condition file",
+                  "#",
+                  "T SL(1) Q(2) TR(1,1) TR(1,2) TR(2,1) "+\
+                  "TR(2,2) TR(3,1) TR(3,2) TR(4,1) TR(4,2)",
+                  "s m m3/s degC vfract vfract degC degC sfract sfract m m"],
+        default_value=[74.32, None, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+    write_bnd_file(
+        df_q, 
+        date_ini="2019-01-11 00:00",
+        date_fin="2019-01-12 00:00",
+        file_name="bnd_stlawrence_dynice.txt",
+        var_names=['', 'flowrate', '', '', '', '', '', '', '', ''],
+        header = ["# Boundary condition file",
+                  "#",
+                  "T SL(1) Q(2) TR(1,1) TR(1,2) TR(2,1) "+\
+                  "TR(2,2) TR(3,1) TR(3,2) TR(4,1) TR(4,2)",
+                  "s m m3/s degC vfract vfract degC degC sfract sfract m m"],
+        default_value=[74.32, None, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 
