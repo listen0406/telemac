@@ -29,7 +29,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # frazil ice growth and mass-exchanges with ice cover
         self.add_study('vnv_2', 'telemac2d', 't2d_massexchanges_1.cas')
-        cas = TelemacCas('t2d_massexchanges_2.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_massexchanges_1.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('vnv_3', 'telemac2d', 't2d_massexchanges_1_par.cas', cas=cas)
         del cas
@@ -38,15 +38,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # check T2D results
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
-        # check ice results
-        self.check_epsilons('vnv_2:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
-
         # Check bounds
         if self.checkbounds:
             res_ice = TelemacFile(self.get_study_file('vnv_2:ICERES'))
@@ -65,6 +56,16 @@ class VnvStudy(AbstractVnvStudy):
             print(" MIN CF = ", min(cf_temp), "LOWER BOUND CF = ", MIN_CF_DEFAULT)
             print(" MIN CI = ", min(ci_temp), "LOWER BOUND CI = ", 0.)
             print(" MIN TI = ", min(ti_temp))
+
+        # check T2D results
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-1])
+        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-1])
+        # check ice results
+        self.check_epsilons('vnv_2:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-1])
+        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-1])
+
 
     def _post(self):
         """

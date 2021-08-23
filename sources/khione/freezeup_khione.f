@@ -708,7 +708,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IPREC,VBK,
-     &                                DEPK,EROK,PRE_MIN
+     &                                DEPK,EROK,PRE_MIN,MINCK
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -756,10 +756,10 @@
 !           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
 !           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
             SRCP(K) = -DEPK(K)*VBK(K)*TN%ADR(J)%P%R(I)
-            MINSRC = -SUM_SRC(K)*HN-TN%ADR(J)%P%R(I)*HN/DT
+            MINSRC = -SUM_SRC(K)*HN+(MINCK(K)-TN%ADR(J)%P%R(I))*HN/DT
             IF (SRCP(K).LE.MINSRC) THEN
-              LIMFLAG = 4
               SRCP(K) = MINSRC
+              LIMFLAG = 4
             ENDIF
           ELSE
             SRCP(K) = 0.D0
@@ -795,7 +795,7 @@
 !           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
             AUXD = -THETA0*VBK(K)*TN%ADR(J)%P%R(I)*(1.D0-ANFEM)
      &             -THETA1*VBK(K)*TN%ADR(J)%P%R(I)*ANFEM
-            MINSRC = -SUM_SRC(K)*HN-TN%ADR(J)%P%R(I)*HN/DT
+            MINSRC = -SUM_SRC(K)*HN+(MINCK(K)-TN%ADR(J)%P%R(I))*HN/DT
             IF (AUXD.LE.MINSRC) THEN
               LIMFLAG = 4
               AUXD = MINSRC
