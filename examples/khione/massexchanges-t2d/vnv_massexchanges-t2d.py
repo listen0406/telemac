@@ -59,12 +59,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # check T2D results
         self.check_epsilons('vnv_2:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-1])
-        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-1])
+        self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-6])
         # check ice results
         self.check_epsilons('vnv_2:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-1])
-        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-1])
+        self.check_epsilons('vnv_3:ICERES', 'fce_massexchanges.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'vnv_3:ICERES', eps=[1.E-6])
 
 
     def _post(self):
