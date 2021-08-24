@@ -286,7 +286,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 !=========================================================================
 ! Calcul des termes sources par apport et conditions limites
 !=========================================================================
-  num_loi = 1
+  num_loi = CL_Sable%NumeroLoi
 
   call INTERPOLATION_S ( CL_Sable%Conc                , &
                          TempsCourlis                 , &
