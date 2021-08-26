@@ -12,7 +12,7 @@ from os import path, walk, chdir, remove, sep, listdir, getcwd
 from argparse import ArgumentParser
 from shutil import rmtree
 # ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, svn_banner
+from utils.messages import Messages, git_banner
 from utils.files import check_sym_link
 from utils.exceptions import TelemacException
 from vvytel.run_notebook import run_notebook
@@ -791,7 +791,7 @@ def main():
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root(), version=CFGS.get_version())
+    git_banner(CFGS.get_root(), version=CFGS.get_version())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Works for all configurations unless specified ~~~~~~~~~~~~~~~

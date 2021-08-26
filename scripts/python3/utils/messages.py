@@ -323,37 +323,25 @@ def banner(text, size=1):
     return litterature.render(text)
 
 
-def svn_banner(root_dir, version='trunk'):
+def git_banner(root_dir, version='main'):
     """
-    Print a banner with the svn revision number
+    Print a banner with the Git branch
 
     @param root_dir (str) Path to the root of Telemac-Mascaret
     @param version (str) If revision can not be found displaying version
     instead
     """
     mes = Messages()  # runcode takes its version number from the CAS file
-    svnrev = ''
-    svnurl = ''
+    branch = ''
     try:
-        key_equals = re.compile(r'(?P<key>[^:]*)(?P<after>.*)', re.I)
-        tail, _ = mes.run_cmd('svn info ' + root_dir, True)
-        for line in tail.split('\n'):
-            proc = re.match(key_equals, line)
-            if proc:
-                if proc.group('key').strip() == 'Revision':
-                    svnrev = proc.group('after')[1:].strip()
-                if proc.group('key').strip() == 'URL':
-                    svnurl = proc.group('after')[1:].strip()
+        tail, _ = mes.run_cmd(str.format('cd {} && git rev-parse --abbrev-ref HEAD', root_dir), True)
+        branch = tail.split('\n')[1][2:-1]
     except Exception:
         pass
-    if svnrev + svnurl == '':
-        print('\n'.join(banner(version)))
+    if branch  != '':
+        print('\n'.join(banner(branch)))
     else:
-        if svnurl != '':
-            print('\n'.join(banner(svnurl.split('/')[-1])))
-        if svnrev != '':
-            print('\n'.join(banner('rev. #' + svnrev)))
-
+        print('\n'.join(banner(version)))
 
 class Letters():
     """
