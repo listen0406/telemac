@@ -30,7 +30,8 @@ WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.0
 /----------------------------------------------------------------------
 / FRAZIL SEEDING PARAMETERS
 /----------------------------------------------------------------------
-MODEL FOR FRAZIL SEEDING = 0
+MODEL FOR FRAZIL SEEDING = 1
+MINIMUM NUMBER OF FRAZIL CRYSTALS = 0.
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH

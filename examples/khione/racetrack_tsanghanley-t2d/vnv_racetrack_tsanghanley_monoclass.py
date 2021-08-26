@@ -45,6 +45,10 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons(
                 'tsang_{}:T2DRES'.format(i),
                 'f2d_racetrack_tsang_{}_mono.slf'.format(i),
+                eps=[1.E-3])
+            self.check_epsilons(
+                'tsang_{}:ICERES'.format(i),
+                'fce_racetrack_tsang_{}_mono.slf'.format(i),
                 eps=[1.E-6])
 
     def _post(self):

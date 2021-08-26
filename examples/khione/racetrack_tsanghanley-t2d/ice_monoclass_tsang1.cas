@@ -10,6 +10,9 @@
  BOUNDARY CONDITIONS FILE  = 'geo_racetrack_tsanghanley.cli'
  RESULTS FILE              = 'ice_racetrack_tsanghanley.slf'
 /
+ VARIABLES FOR GRAPHIC PRINTOUTS  = 'F,TEMP'
+ GRAPHIC PRINTOUT PERIOD = 60
+/
 /----------------------------------------------------------------------
 /  HEAT EXCHANGES
 /----------------------------------------------------------------------

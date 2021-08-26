@@ -37,12 +37,12 @@ class VnvStudy(AbstractVnvStudy):
         """
         # Explicit thermal growth
         self.check_epsilons('vnv_1:T3DRES', 'f3d_meltdown.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:T3DRES', 'f3d_meltdown.slf', eps=[1.E-2])
-        self.check_epsilons('vnv_1:T3DRES', 'vnv_2:T3DRES', eps=[1.E-2])
+        self.check_epsilons('vnv_2:T3DRES', 'f3d_meltdown.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:T3DRES', 'vnv_2:T3DRES', eps=[1.E-6])
         # Explicit thermal growth
-        self.check_epsilons('vnv_1:ICERES', 'fce_meltdown.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_2:ICERES', 'fce_meltdown.slf', eps=[1.E-2])
-        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-2])
+        self.check_epsilons('vnv_1:ICERES', 'fce_meltdown.slf', eps=[1.E-4])
+        self.check_epsilons('vnv_2:ICERES', 'fce_meltdown.slf', eps=[1.E-4])
+        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-4])
 
     def _post(self):
         """
