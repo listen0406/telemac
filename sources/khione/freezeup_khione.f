@@ -894,8 +894,8 @@
 !     FROM MIXING LENGTH VERTICAL PROFILE
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF(ITURB.EQ.1) THEN
-        USTAR = 0.5D0 * CF * VMAG * VMAG
-        USTAR = SQRT(USTAR)
+        USTAR = SQRT(0.5D0*CF*VMAG*VMAG)
+        USTAR = MAX(USTAR, UEPS)
         HTEMP = MAX(H, HEPS)
         FACT0 = (HTEMP/2.D0 - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2))
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
