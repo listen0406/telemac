@@ -21,6 +21,7 @@ GEOMETRY FILE                   = geo_wind_txy.slf
 RESULTS FILE                    = r2d_wind_txy.slf
 PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf
 ASCII ATMOSPHERIC DATA FILE     = fo1_wind_txy
+FREE FORMAT FOR ATMOSPHERIC DATA FILE = YES
 /
 /----------------------------------------------
 /  GENERAL INFORMATIONS - OUTPUTS

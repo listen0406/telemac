@@ -1888,7 +1888,8 @@
 !     METEO MODULE
 !
       CALL POINT_METEO(T3D_FILES,T3ATMA,T3ATMB,MESH2D,IELM2H,VENT,ATMOS,
-     &                 INCLUS(COUPLING,'WAQTEL'))
+!                                                CURRENTLY NO KHIONE 3D
+     &                 INCLUS(COUPLING,'WAQTEL'),.FALSE.,FREE_ATMO)
 !
 !-----------------------------------------------------------------------
 !
