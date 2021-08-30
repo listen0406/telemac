@@ -68,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.add_study('vnv_USBR_VonThun_paral',
                        'telemac2d',
-                       't2d_breach_2steps_par.cas',
+                       't2d_breach_USBR_VonThun_par.cas',
                        cas=cas)
 
         # Verheij2002 and Verheij2003 scalar mode
@@ -97,7 +97,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_breach_Froehlich.cas',
                        cas=cas)
 
-        # Frohelich parallel mode
+        # Froehlich parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_Froehlich_paral',

@@ -8707,10 +8707,10 @@ NIVEAU = 0
 AIDE =
 'Variable logique pour indiquer si les longueurs initiales des breches
 sont connues. Si oui, les valeurs doivent etre donnees dans le
- fichier des breches.'
+\telkey{FICHIER DE DONNEES DES BRECHES}.'
 AIDE1 =
 'Logical to state if the initial lengths of breaches are known.
-If yes, values must be given in the breaches data file.'
+If yes, values must be given in the \telkey{BREACHES DATA FILE}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES

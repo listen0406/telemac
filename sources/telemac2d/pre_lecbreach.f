@@ -4,10 +4,10 @@
      &(IFIC)
 !
 !***********************************************************************
-! TELEMAC2d
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
-!brief    READ an breach file to identify the number of points per
+!brief    Read a breaches data file to identify the number of points per
 !         breach
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -24,14 +24,13 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NBREACH, OPTNBR, OPTERO, IDUM, N
+      INTEGER NBREACH, OPTNBR, OPTERO, IDUM, N, IERR, M
       DOUBLE PRECISION DDUM
-      INTEGER IERR, M
       CHARACTER(LEN=3) :: COMMENT = "#"
 !
 !-----------------------------------------------------------------------
 !
-      WRITE(LU,*) "PRE READING THE BREACH FILE"
+      WRITE(LU,*) 'PRE READING THE BREACH FILE'
       CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
       IF(IERR.NE.0) GOTO 900
       READ(IFIC,*,ERR=999) NBREACH
@@ -83,22 +82,18 @@
           READ(IFIC,*,ERR=801) DDUM, DDUM, DDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
-        ENDIF
-!
-        IF(OPTERO.EQ.9) THEN
+        ELSEIF(OPTERO.EQ.9) THEN
           READ(IFIC,*,ERR=802) DDUM, DDUM, DDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
-        ENDIF
-!
-        IF(OPTERO.EQ.10) THEN
+        ELSEIF(OPTERO.EQ.10) THEN
           READ(IFIC,*,ERR=803) DDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
         ENDIF
 !
 !       INITIAL LENGTH OF BREACH
-        IF(LOGINB.EQV..TRUE.) THEN
+        IF(LOGINB) THEN
           READ(IFIC,*,ERR=804) DDUM
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
@@ -118,117 +113,118 @@
       GOTO 1000
 
 804   CONTINUE
-      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-      WRITE(LU,*) '            BREACHES DATA FILE'
-      WRITE(LU,*) '            FOR THE BREACH ',N
-      WRITE(LU,*) '            INIBRW CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               INIBRW CANNOT BE READ'
+      GOTO 2000
 !
 803   CONTINUE
-      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-      WRITE(LU,*) '            BREACHES DATA FILE'
-      WRITE(LU,*) '            FOR THE BREACH ',N
-      WRITE(LU,*) '            DF CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               DF CANNOT BE READ'
+      GOTO 2000
 !
 802   CONTINUE
-      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-      WRITE(LU,*) '            BREACHES DATA FILE'
-      WRITE(LU,*) '            FOR THE BREACH ',N
-      WRITE(LU,*) '            CRITICAL FLOW VELOCITY OR'
-      WRITE(LU,*) '            EMPIRICAL FACTOR 1 OR'
-      WRITE(LU,*) '            EMPIRICAL FACTOR 2 CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               CRITICAL FLOW VELOCITY OR'
+      WRITE(LU,*) '               EMPIRICAL FACTOR 1 OR'
+      WRITE(LU,*) '               EMPIRICAL FACTOR 2 CANNOT BE READ'
+      GOTO 2000
 !
 801   CONTINUE
-      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-      WRITE(LU,*) '            BREACHES DATA FILE'
-      WRITE(LU,*) '            FOR THE BREACH ',N
-      WRITE(LU,*) '            FINAL TIME STAGE 1 OR'
-      WRITE(LU,*) '            VELOCITY STAGE 1 OR'
-      WRITE(LU,*) '            VELOCITY STAGE 2 CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               FINAL TIME STAGE 1 OR'
+      WRITE(LU,*) '               VELOCITY STAGE 1 OR'
+      WRITE(LU,*) '               VELOCITY STAGE 2 CANNOT BE READ'
+      GOTO 2000
 !
 810   CONTINUE
-      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
-      WRITE(LU,*) '            BREACHES DATA FILE'
-      WRITE(LU,*) '            FOR THE BREACH ',N
-      WRITE(LU,*) '            EROSION OPTION CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               EROSION OPTION CANNOT BE READ'
+      GOTO 2000
 !
 999   CONTINUE
-      WRITE(LU,*) 'LECBREACH: READ ERROR ON THE BREACHES DATA FILE'
-      WRITE(LU,*) '           AT LINE 2'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE BREACHES DATA FILE'
+      WRITE(LU,*) '               AT LINE 2'
+      WRITE(LU,*) '               NUMBER OF BREACHES CANNOT BE READ'
+      GOTO 2000
 !
 998   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         BREACH POLYGON WIDTH CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               BREACH POLYGON WIDTH CANNOT BE READ'
+      GOTO 2000
 !
 997   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         OPTION CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               OPTION FOR BREACH INIT CANNOT BE READ'
+      GOTO 2000
 !
 996   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE STARTING TIME CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE STARTING TIME CANNOT BE READ'
+      GOTO 2000
 !
 995   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE OPENNING DURATION CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE OPENING DURATION CANNOT BE READ'
+      GOTO 2000
 !
 994   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE FINAL LEVEL CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE FINAL LEVEL CANNOT BE READ'
+      GOTO 2000
 !
 993   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE NUMBER OF TEST POINT CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               NUMBER OF TEST POINT CANNOT BE READ'
+      GOTO 2000
 !
 992   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE STARTING LEVEL CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE STARTING LEVEL CANNOT BE READ'
+      GOTO 2000
 !
 991   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE POINT NUMBER OF LINE CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               POINT NUMBER OF LINE CANNOT BE READ'
+      GOTO 2000
 !
 990   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         FOR THE BREACH ',N
-      WRITE(LU,*) '         THE COORDINATE OF POINT ',M
-      WRITE(LU,*) '         CANNOT BE READ'
-      GO TO 2000
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               FOR THE BREACH ',N
+      WRITE(LU,*) '               THE COORDINATE OF POINT ',M
+      WRITE(LU,*) '               CANNOT BE READ'
+      GOTO 2000
 !
 900   CONTINUE
-      WRITE(LU,*) 'BRECHE : READ ERROR ON THE'
-      WRITE(LU,*) '         BREACHES DATA FILE'
-      WRITE(LU,*) '         UNEXPECTED END OF FILE'
+      WRITE(LU,*) 'PRE_LECBREACH: READ ERROR ON THE'
+      WRITE(LU,*) '               BREACHES DATA FILE'
+      WRITE(LU,*) '               UNEXPECTED END OF FILE'
 !
 2000  CONTINUE
 !
@@ -236,4 +232,8 @@
       STOP
 !
 1000  CONTINUE
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
       END

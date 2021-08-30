@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   03/08/2012
+! TELEMAC2D   V8P3
 !***********************************************************************
 !
 !brief    MODIFICATION OF THE BOTTOM TOPOGRAPHY FOR BREACHES
@@ -56,8 +56,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       PI = 4.D0*ATAN(1.D0)
+      DEUXG = 2.D0*GRAV
 !
-      IF (.NOT.DEJALU_BREACH) THEN
+      IF(.NOT.DEJALU_BREACH) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING LECBREACH'
         CALL LECBREACH(T2D_FILES(T2DBRC)%LU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM LECBREACH'
@@ -79,7 +80,7 @@
       ENDIF
 !
       DO I = 1, NBRECH
-        IF (OPTERO%I(I).EQ.1) THEN
+        IF(OPTERO%I(I).EQ.1) THEN
           IF((OPTNBR%I(I).EQ.2).AND.(TDECBR%R(I).LT.0.D0)) THEN
             ZC = 0.D0
             N = 0
@@ -100,8 +101,7 @@
               WRITE(LU,20) I, AT
               TDECBR%R(I) = AT
             ENDIF
-          ENDIF
-          IF((OPTNBR%I(I).EQ.3).AND.(TDECBR%R(I).LT.0.D0)) THEN
+          ELSEIF((OPTNBR%I(I).EQ.3).AND.(TDECBR%R(I).LT.0.D0)) THEN
             IF(NUMPSD%I(I).GT.0) THEN
               ZW = ZF%R(NUMPSD%I(I)) + H%R(NUMPSD%I(I))
             ELSE
@@ -146,9 +146,9 @@
 !         NPONBR: NUMBER OF POINTS IN THE TXT FILE
           FIRSTEND: DO M=1,NPONBR%I(I)-1
             CURDIS=CURDIS+PONDSB%ADR(I)%P%R(M)
-            IF (CURDIS .GT. ((FINBRW%R(I)-CURBRW%R(I))/2.D0)) THEN
+            IF(CURDIS .GT. ((FINBRW%R(I)-CURBRW%R(I))*0.5D0)) THEN
               END1=M+1
-              DS1= CURDIS - (FINBRW%R(I)-CURBRW%R(I))/2.D0
+              DS1= CURDIS - (FINBRW%R(I)-CURBRW%R(I))*0.5D0
               DX = DKAXCR%ADR(I)%P%R(M+1) - DKAXCR%ADR(I)%P%R(M)
               DY = DKAYCR%ADR(I)%P%R(M+1) - DKAYCR%ADR(I)%P%R(M)
               U1 = DX/PONDSB%ADR(I)%P%R(M)
@@ -159,17 +159,18 @@
               ELSEIF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                 CURBRW%R(I) = FINBRW%R(I)
                 END1X = DKAXCR%ADR(I)%P%R(1)- U1*
-     &          (PONDSB%ADR(I)%P%R(1)/10.D0)
+     &          (PONDSB%ADR(I)%P%R(1)*0.1D0)
                 END1Y = DKAYCR%ADR(I)%P%R(1)- U2*
-     &          (PONDSB%ADR(I)%P%R(1)/10.D0)
+     &          (PONDSB%ADR(I)%P%R(1)*0.1D0)
               ELSE
                 WRITE(LU,400)
+                CALL PLANTE(1)
                 STOP
               ENDIF
               DIS=DS1
               SECONDEND: DO J=M+1,NPONBR%I(I)-1
                 DIS=DIS+PONDSB%ADR(I)%P%R(J)
-                IF (DIS .GE. CURBRW%R(I)) THEN
+                IF(DIS .GE. CURBRW%R(I)) THEN
                   END2=J
                   DS2=DIS - CURBRW%R(I)
                   DX = DKAXCR%ADR(I)%P%R(J+1) - DKAXCR%ADR(I)%P%R(J)
@@ -179,19 +180,20 @@
                   IF(CURBRW%R(I).LT.FINBRW%R(I)) THEN
                     END2X = DKAXCR%ADR(I)%P%R(J+1) - U1*DS2
                     END2Y = DKAYCR%ADR(I)%P%R(J+1) - U2*DS2
-                  ELSEIF (CURBRW%R(I).GE.FINBRW%R(I)) THEN
+                  ELSEIF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                     CURBRW%R(I) = FINBRW%R(I)
                     END2X = DKAXCR%ADR(I)%P%R(NPONBR%I(I))+ U1*
-     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)/10.D0)
+     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
                     END2Y = DKAYCR%ADR(I)%P%R(NPONBR%I(I))+ U2*
-     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)/10.D0)
+     &              (PONDSB%ADR(I)%P%R(NPONBR%I(I)-1)*0.1D0)
                   ELSE
                     WRITE(LU,400) I
+                    CALL PLANTE(1)
                     STOP
                   ENDIF
                   EXIT SECONDEND
                 ENDIF
-              END DO SECONDEND
+              ENDDO SECONDEND
 !
               EXIT FIRSTEND
             ENDIF
@@ -204,11 +206,13 @@
           ALLOCATE(XL(VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
             WRITE(LU,200) ISTAT
+            CALL PLANTE(1)
             STOP
           ENDIF
           ALLOCATE(YL(VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
             WRITE(LU,200) ISTAT
+            CALL PLANTE(1)
             STOP
           ENDIF
 !
@@ -228,11 +232,13 @@
           ALLOCATE(XP(2*VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
             WRITE(LU,200) ISTAT
+            CALL PLANTE(1)
             STOP
           ENDIF
           ALLOCATE(YP(2*VECZ), STAT=ISTAT)
           IF(ISTAT.NE.0) THEN
             WRITE(LU,200) ISTAT
+            CALL PLANTE(1)
             STOP
           ENDIF
 !
@@ -253,10 +259,10 @@
           ENDIF
           V1 = -U2
           V2 = U1
-          XP(1)      = X1 + V1*POLWDT%R(I)/2.D0
-          YP(1)      = Y1 + V2*POLWDT%R(I)/2.D0
-          XP(2*VECZ) = X1 - V1*POLWDT%R(I)/2.D0
-          YP(2*VECZ) = Y1 - V2*POLWDT%R(I)/2.D0
+          XP(1)      = X1 + V1*POLWDT%R(I)*0.5D0
+          YP(1)      = Y1 + V2*POLWDT%R(I)*0.5D0
+          XP(2*VECZ) = X1 - V1*POLWDT%R(I)*0.5D0
+          YP(2*VECZ) = Y1 - V2*POLWDT%R(I)*0.5D0
 !
           DO M = 2,VECZ
             X2 = XL(M)
@@ -274,10 +280,10 @@
             ENDIF
             V1 = -U2
             V2 = U1
-            XP(M)         = X2 + V1*POLWDT%R(I)/2.D0
-            YP(M)         = Y2 + V2*POLWDT%R(I)/2.D0
-            XP(2*VECZ-M+1) = X2 - V1*POLWDT%R(I)/2.D0
-            YP(2*VECZ-M+1) = Y2 - V2*POLWDT%R(I)/2.D0
+            XP(M)         = X2 + V1*POLWDT%R(I)*0.5D0
+            YP(M)         = Y2 + V2*POLWDT%R(I)*0.5D0
+            XP(2*VECZ-M+1) = X2 - V1*POLWDT%R(I)*0.5D0
+            YP(2*VECZ-M+1) = Y2 - V2*POLWDT%R(I)*0.5D0
             X1=X2
             Y1=Y2
           ENDDO
@@ -341,7 +347,7 @@
 !         OF THE TOTAL BREACH DURATION
           AT1 = TDECBR%R(I)
           AT2 = AT1 + DURBR%R(I)
-          AT3= AT1 + DURBR%R(I)/10.D0
+          AT3 = AT1 + DURBR%R(I)*0.1D0
 !
           DPP = 0.D0
           DZ = 0.D0
@@ -411,8 +417,8 @@
 !
 !             FORMULE VERHEIJ 2003
               ELSEIF(OPTERO%I(I).EQ.9) THEN
-                DEUXG = 2.D0*GRAV
-                DHH = 0.D0
+!                TO DECIDE: USING DHH OR MAXDH?
+!                DHH = 0.D0
                 MAXDH = 0.D0
 !
                 DO B = 1, NBLS(I)
@@ -471,16 +477,19 @@
                     ENDIF
                   ENDIF
                 ENDDO
+!               TO DO: DELETE THIS PART IF MAXDH IS USED OR KEEP THIS
+!               PART IF DHH IS USED
 !               AVERAGE VALUE OF HYDRAULIC HEAD
-                IF(NBLS(I).GT.0) THEN
-                  IF(SUM(WDA).GE.SUM(WDV)) THEN
-                    DHH = (SUM(HAA)-SUM(HVV))/NBLS(I)
-                  ELSE
-                    DHH = (SUM(HVV)-SUM(HAA))/NBLS(I)
-                  ENDIF
-                ENDIF
+!                IF(NBLS(I).GT.0) THEN
+!                  IF(SUM(WDA).GE.SUM(WDV)) THEN
+!                    DHH = (SUM(HAA)-SUM(HVV))/NBLS(I)
+!                  ELSE
+!                    DHH = (SUM(HVV)-SUM(HAA))/NBLS(I)
+!                  ENDIF
+!                ENDIF
 !
-                UCC = 2.3026D0*(UC(I)**2) !ln(10)*uc**2
+!                UCC = 2.3026D0*(UC(I)**2) !ln(10)*uc**2
+                UCC = LOG(10.D0)*UC(I)**2 !ln(10)*uc**2
                 DG = (DT/3600.D0)*SQRT((GRAV*MAXDH)**3)
                 CS2 = (F2(I)*GRAV*(AT-AT1))/(3600.D0*UC(I))
 !
@@ -507,7 +516,7 @@
                   CURBRW%R(I) = FINBRW%R(I)
                   BITA = 1.D0
                 ELSE
-                  BITA = 0.5D0*(1+SIN(PI*(TBR-0.5D0)))
+                  BITA = 0.5D0*(1.D0+SIN(PI*(TBR-0.5D0)))
                   CURBRW%R(I) = BITA*(FINBRW%R(I)-INIBRW%R(I))
      &                        +INIBRW%R(I)
                 ENDIF
@@ -521,7 +530,6 @@
               IF(CURBRW%R(I).GE.FINBRW%R(I)) THEN
                 CURBRW%R(I) = FINBRW%R(I)
               ENDIF
-!              WRITE(LU,*) AT,CURBRW%R(I)
               DO J = 1, CURNBR
                 K = TEMPND(J)
                 IF(OPTERO%I(I).LT.10) THEN
@@ -554,4 +562,3 @@
 !
       RETURN
       END
-
