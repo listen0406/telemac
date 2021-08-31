@@ -2664,8 +2664,8 @@ NOM1 = 'NON-NEWTONIAN VISCOSITY'
 TYPE = REAL
 INDEX = 23
 TAILLE = 1
-DEFAUT = 0.32
-DEFAUT1 = 0.32
+DEFAUT = 0.
+DEFAUT1 = 0.
 MNEMO = 'NN\_VISC'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
@@ -2673,17 +2673,17 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
 NIVEAU = 0
 AIDE =
-'Coefficient caracterisant la viscosite du fluide non-newtonien [Pa.s].'
+'Viscosite dynamique du fluide non-newtonien [Pa.s].'
 AIDE1 =
-'Coefficient to compute the fluid viscosity [Pa.s].'
+'Non-newtonian dynamic viscosity [Pa.s].'
 /
 NOM = 'CONTRAINTE D''ELASTICITE DU FLUIDE NON-NEWTONIEN'
 NOM1 = 'NON-NEWTONIAN YIELD STRESS'
 TYPE = REAL
 INDEX = 87
 TAILLE = 1
-DEFAUT = 18.6
-DEFAUT1 = 18.6
+DEFAUT = 0.
+DEFAUT1 = 0.
 MNEMO = 'NN\_YIELD'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
@@ -2691,7 +2691,7 @@ RUBRIQUE1 =
 'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
 NIVEAU = 0
 AIDE =
-'Coefficient caracterisant la contrainte d elasticite du fluide
+'Valeur de la contrainte d elasticite du fluide
  non-newtonien [Pa].'
 AIDE1 =
 'Non-newtonian yield stress [Pa].'
@@ -2719,8 +2719,8 @@ NOM1 = 'NON-NEWTONIAN FLUID DENSITY'
 TYPE = REAL
 INDEX = 89
 TAILLE = 1
-DEFAUT = 1600.
-DEFAUT1 = 1600.
+DEFAUT = 1000.
+DEFAUT1 = 1000.
 MNEMO = 'NN\_RHO'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'

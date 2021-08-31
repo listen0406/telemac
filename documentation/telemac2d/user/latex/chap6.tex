@@ -171,22 +171,36 @@ law index (real number) of the model with the keyword
 \telkey{HERSCHEL-BULKLEY POWER-LAW INDEX}.
 
 Several physical parameters of the fluid can be set, like its viscosity,
-with the keyword \telkey{NON-NEWTONIAN VISCOSITY} (default = 0.32 Pa.s), its
+with the keyword \telkey{NON-NEWTONIAN VISCOSITY} (default = 0 Pa.s), its
 yield stess with the keyword \telkey{NON-NEWTONIAN YIELD STRESS} (default =
-18.6 Pa), and its density with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}
-(default = 1600 kg/m$^3$). The non-Newtonian laminar resistance can also be moduled
+0 Pa), and its density with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}
+(default = 1000 kg/m$^3$). The non-Newtonian laminar resistance can also be modeled
 with the $K$ parameter set by
-\telkey{NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K}.
+\telkey{NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K} (default = 24).
 
-It is also possible to simulate the variation of the fluid density in the
-domain, which is spatialized with a tracer with value between 0 (water density)
-and 1 (non-Newtonian fluid density). To activate this model, the user needs to
-specify \telkey{NON-NEWTONIAN PSEUDO-BIPHASIC MODEL} = YES (default = NO).
+In addition, a simplified pseudo-biphasic model is available in order
+to simulate the effect of a spatially varying volumetric sediment
+concentration on fluid density and rheological parameters. The
+volumetric sediment concentration should be specified with a tracer
+with value ranging between 0 (zero sediment concentration,
+water density) and the considered volumetric sediment concentration
+that should be positive and lower than 1 (nominal volumetric sediment
+concentration, nominal non-Newtonian fluid density).
+The yield stress and dynamic viscosity are computed as a function of
+the volumetric sedimentation concentration with power laws and their
+coefficients that need to be defined in subroutine
+\telfile{NONNEWT\_FV}. To activate this model, the user needs to
+specify \telkey{NON-NEWTONIAN PSEUDO-BIPHASIC MODEL} = YES
+(default = NO).
 The tracer values should then be specified as explained in part
 \ref{ch:tra:trans}.
+When using the pseudo-biphasic model, the sediment specific
+density (grains, typically 2650 kg/m$^3$ or higher) should be
+specified with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}.
 
-More information about this model can be found in the folder
-examples/telemac2d/nn\_newt.
+More information about the theoretical background and the simplified
+pseudo-biphasic model can be found in the validation documentation available
+in the folder examples/telemac2d/nn\_newt.
 
 \section{Modelling of turbulence}
 \label{sec:mod:turbul}
