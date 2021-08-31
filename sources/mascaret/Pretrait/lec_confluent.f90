@@ -65,7 +65,7 @@ subroutine LEC_CONFLUENT( &
    real(DOUBLE) ::  xproj,yproj,delta1,delta2,ordo,theta
    real(double), allocatable :: rtab1(:),rtab2(:),rtab3(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    !character(132) :: !arbredappel_old
 
    !========================= Instructions ===========================
