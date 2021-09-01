@@ -1691,6 +1691,11 @@
 !
       LOGICAL, ALLOCATABLE :: YESNOFR(:)
 !
+!     IF YES, ASCII OR BINARY ATMOSPHERIC DATA FILE FORMAT IS FREE,
+!     NOT THE MANDATORY ONES IN METEO_TELEMAC MODULE
+!
+      LOGICAL FREE_ATMO
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS

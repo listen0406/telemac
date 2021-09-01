@@ -75,7 +75,7 @@ subroutine LEC_PCSING( &
    ! Traitement des erreurs
    type(ERREUR_T), intent(inout) :: Erreur
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
 
    !========================= Instructions ===========================
    ! INITIALISATION

@@ -89,8 +89,8 @@ module m_xcas_s
             character(len=256), intent(in) :: pathNode
             integer, optional :: move
             character(len=32), dimension(5) :: Nodes
-            character(len = 1024) :: xcasReader
-            character(len=1024) :: line
+            character(len = 8192) :: xcasReader
+            character(len=8192) :: line
             integer             :: i, j
             integer             :: errorCode
             integer             :: jump

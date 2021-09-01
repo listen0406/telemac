@@ -10,6 +10,11 @@
 !+        exchange, whether its dynamics (wind, pressure, etc.) or its
 !+        thermal budget (air temperature, solar radiation, cloud, etc.)
 !
+!history  S.E. BOURBAN (HRW)
+!+        13/06/2017
+!+        V7P3
+!+        Initial developments for compatibility between all modules
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -257,24 +262,30 @@
 !                   **********************
 !
      &( FILES,ATMFILEA,ATMFILEB,MESH,IELMT,AVENT,AATMOS,AWATER_QUALITY,
-     &  AICE)
+     &  AICE,AFREEATMO)
 !
 !***********************************************************************
-! BIEF   V8P2
+! BIEF   V8P3
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
 !
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| AATMOS     |-->| YES IF ATMOSPHERIC PRESSURE TAKEN INTO ACCOUNT
+!| AFREEATMO  |-->| YES IF FREE FORMAT FOR ATMOSPHERIC FILE
+!| AICE       |-->| YES IF ICE IS TAKEN INTO ACCOUNT
 !| ATMFILEA   |-->| LOGICAL UNIT OF THE ASCII ATMOSPHERIC FILE
 !| ATMFILEB   |-->| LOGICAL UNIT OF THE BINARY ATMOSPHERIC FILE
-!| ATMOS      |-->| YES IF ATMOSPHERIC PRESSURE TAKEN INTO ACCOUNT
+!| AVENT      |-->| YES IF WIND TAKEN INTO ACCOUNT
 !| FILES      |-->| BIEF_FILES STRUCTURES OF ALL FILES
-!| ICE        |-->| YES IF ICE IS TAKEN INTO ACCOUNT
 !| IELMT      |-->| NUMBER OF ELEMENTS
 !| MESH       |-->| MESH STRUCTURE
-!| VENT       |-->| YES IF WIND TAKEN INTO ACCOUNT
-!| WATER_QUALITY |-->| YES IF COUPLED WITH WATER QUALITY
+!| AWATER_QUALITY |-->| YES IF COUPLED WITH WATER QUALITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       IMPLICIT NONE
@@ -283,9 +294,10 @@
       INTEGER,         INTENT(IN) :: ATMFILEA,ATMFILEB
       INTEGER,         INTENT(IN) :: IELMT
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
-      LOGICAL, INTENT(IN), OPTIONAL :: AVENT,AATMOS,AWATER_QUALITY,AICE
+      LOGICAL, INTENT(IN), OPTIONAL :: AVENT,AATMOS,AWATER_QUALITY,AICE,
+     &                                 AFREEATMO 
 !
-      LOGICAL VENT,ATMOS,WATER_QUALITY,ICE
+      LOGICAL VENT,ATMOS,WATER_QUALITY,ICE,FREEATMO
 !
       INTEGER I,J
 !
@@ -303,6 +315,8 @@
       IF(PRESENT(AATMOS)) ATMOS=AATMOS
       ICE=.FALSE.
       IF(PRESENT(AICE)) ICE=AICE
+      FREEATMO=.FALSE.
+      IF(PRESENT(AFREEATMO)) FREEATMO=AFREEATMO
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -312,7 +326,7 @@
       METEO_DEJA(1) = .FALSE.
       NPOINA = 0
       IF( FILES(ATMFILEA)%NAME(1:1).NE.' ' ) THEN
-        CALL INIT_FIC_ASCII( FILES,ATMFILEA )
+        IF(.NOT.FREEATMO) CALL INIT_FIC_ASCII( FILES,ATMFILEA )
         METEO_DEJA(1) = .TRUE.
       ENDIF
 !
@@ -320,7 +334,7 @@
       METEO_DEJA(2) = .FALSE.
       NPOINB = 0
       IF( FILES(ATMFILEB)%NAME(1:1).NE.' ' ) THEN
-        CALL INIT_FIC_BINARY( FILES,ATMFILEB )
+        IF(.NOT.FREEATMO) CALL INIT_FIC_BINARY( FILES,ATMFILEB )
         METEO_DEJA(2) = .TRUE.
       ENDIF
 !
@@ -478,6 +492,11 @@
 !
 !brief    Memory de-allocation of structures, aliases, blocks...
 !
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -540,6 +559,11 @@
 !
 !brief    Synchronise the ASCII and the BINARY file for spatial and
 !         temporal interpolation
+!
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME
@@ -679,6 +703,11 @@
 !
 !brief    Spatial and temporal interpolation of variables from either
 !+        the ASCII or the BINARY file
+!
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN          |-->| NUMBER OF NODES
@@ -922,6 +951,11 @@
 !brief    Spatial and temporal interpolation of X and Y wind components
 !+        from either the ASCII or the BINARY file + magnitude+direction
 !+        of velocity
+!
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| NPOIN          |-->| NUMBER OF NODES
@@ -1223,6 +1257,11 @@
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
 !
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
 !| FILES          |-->| ARRAYS OF ALL FILES
@@ -1346,6 +1385,11 @@
 !***********************************************************************
 !
 !brief    Scan the ASCII file and prepare skeleton for future calls
+!
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ATMFILEA       |-->| LOGICAL UNIT OF ASCII FILE FOR METEO
@@ -1679,6 +1723,11 @@
 !brief    Synchronise the BINARY file for spatial and temporal
 !         interpolation
 !
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1760,6 +1809,11 @@
 !
 !brief    Synchronise the ASCII file for spatial and temporal
 !         interpolation
+!
+!history  S.E. BOURBAN (HRW)
+!+        11/06/2017
+!+        V7P3
+!+        Initial implementation
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| WHEN           |-->| CURRENT TIME

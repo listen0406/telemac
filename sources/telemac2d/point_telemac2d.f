@@ -1742,7 +1742,7 @@
 !
       CALL POINT_METEO(T2D_FILES,T2ATMA,T2ATMB,MESH,IELMT,VENT,ATMOS,
      &                 INCLUS(COUPLING,'WAQTEL'),
-     &                 INCLUS(COUPLING,'KHIONE'))
+     &                 INCLUS(COUPLING,'KHIONE'),FREE_ATMO)
 !
 !=======================================================================
 !

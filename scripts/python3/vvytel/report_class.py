@@ -124,7 +124,7 @@ def get_report_path(report_name, type_valid):
     full_report_name = "{}_{}_{}_{}_{}.csv".format(\
                             report_name,
                             CFGS.cfgname,
-                            CFGS.configs[CFGS.cfgname].get('version', 'trunk'),
+                            CFGS.configs[CFGS.cfgname].get('version', 'main'),
                             type_valid,
                             ttime.strftime("%Y-%m-%d-%Hh%Mmin%Ss",
                                            ttime.localtime(ttime.time())))

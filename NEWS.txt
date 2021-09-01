@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: new keyword to define if the format of an ASCII or BINARY
+ATMOSPHERIC DATA FILE is free to be handled outside the METEO_TELEMAC module
+
 WAQTEL: fix bug of degradation law combined with another WAQTEL module in 2D
 
 TELEMAC-2D: finite volume update.

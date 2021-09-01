@@ -7,7 +7,7 @@ import shutil
 from os import path, remove
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, svn_banner
+from utils.messages import Messages, git_banner
 from config import add_config_argument, update_config, CFGS
 
 
@@ -82,7 +82,7 @@ Run the mascaret executable in the current folder, given a CAS file.
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root(), version=CFGS.get_version())
+    git_banner(CFGS.get_root(), version=CFGS.get_version())
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
