@@ -92,8 +92,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER ISYM,MEMW1,INOSYM,ISTOP,NTR,NTRBD
-      INTEGER, TARGET :: TMP=1029
+      INTEGER MEMW1,ISTOP,NTR,NTRBD
       INTEGER CFG(2),CFGBOR(2)
 !-----------------------------------------------------------------------
 !
@@ -107,11 +106,7 @@
 !-----------------------------------------------------------------------
 !
 !  PARAMETERS DEPENDING ON THE TYPE OF ELEMENT: (SEE ALSO NDP)
-!  ISYM AND INOSYM ARE USED TO DIMENSION THE ARRAYS CONTAINING THE
-!                   EXTRADIAGONAL PART OF THE MATRICES.
 !
-      ISYM=3
-      INOSYM=6
       IELM = 11
       IELM0 = 10
       IELMB = 1
@@ -141,7 +136,6 @@
       X     => MESH%X%R
       Y     => MESH%Y%R
 !
-      TMP=MESH%NPTFR
       NELEM => MESH%NELEM
       NELMAX=> MESH%NELMAX
       NPTFR => MESH%NPTFR

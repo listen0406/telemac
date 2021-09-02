@@ -67,7 +67,7 @@ subroutine LEC_APPORT_PLUIE ( &
    integer :: retour          ! code de retour des fonctions intrinseques
    integer, allocatable :: itab1(:),itab2(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
 
    !========================== Instructions =============================
 
@@ -148,7 +148,7 @@ subroutine LEC_APPORT_PLUIE ( &
 
    pathNode = 'parametresApportDeversoirs/apportCasier/numLoi'
    line = xcasReader(unitNum, pathNode)
-   read(unit=line, fmt=*) itab1
+   read(unit=line, fmt=*) itab2
 
    do iapport = 1 , nombre_apport
 

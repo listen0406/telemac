@@ -8,7 +8,7 @@
      & FLOPOINT,NAMECODE,NITMAX,MAKEFLULIMEBE,FLULIMEBE)
 !
 !***********************************************************************
-! BIEF   V7P3
+! BIEF   V8P3
 !***********************************************************************
 !
 !brief    Suppresses negative depths by a limitation of fluxes, with the
@@ -659,7 +659,7 @@
         DO I=1,NPOIN
           T1%R(I)=T1%R(I)+HN%R(I)-H%R(I)
         ENDDO
-        WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS=',P_DOTS(T1,T1,MESH)
+        WRITE(LU,*) 'ERREUR POSITIVE_DEPTHS_ERIA=',P_DOTS(T1,T1,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -673,8 +673,10 @@
       ENDIF
 !
       IF(NITER.EQ.NITMAX) THEN
-        IF(NAMECODE(1:7).EQ.'SISYPHE'.OR.NAMECODE(1:4).EQ.'GAIA') THEN
+        IF(NAMECODE(1:4).EQ.'GAIA') THEN
           WRITE(LU,103) NITER
+        ELSEIF(NAMECODE(1:7).EQ.'SISYPHE') THEN
+          WRITE(LU,303) NITER
         ELSE
           WRITE(LU,203) NITER
         ENDIF
@@ -683,8 +685,10 @@
 102   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS')
 202   FORMAT(' POSITIVE DEPTHS OBTAINED IN ',1I5,' ITERATIONS')
 103   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
-     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
+     & /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS')
 203   FORMAT(' POSITIVE DEPTHS SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
+     &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
+303   FORMAT(' BEDLOAD EQUATION SOLVED IN ',1I5,' ITERATIONS = MAXIMUM',
      &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
 !
 !-----------------------------------------------------------------------

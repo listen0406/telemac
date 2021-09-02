@@ -57,7 +57,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT, CMOUT1,CMOUT2,
-     &                                 PROINF, FREQ
+     &                                 PROINF, FREQ, BETAWC
 
 ! Variables in TOMAWAC MODULE
 ! CMOUT1         WHITE CAPPING DISSIPATION COEFFICIENT
@@ -79,7 +79,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION AUX   , C1    , C2, BETA
+      DOUBLE PRECISION AUX   , C1    , C2
 !
       C1 = - CMOUT1*DEUPI**9/GRAVIT**4
       C2 = - CMOUT1*DEUPI
@@ -102,10 +102,10 @@
 !
           DO IP=1,NPOIN2
             AUX = (FREQ(JF)/FMOY(IP))**2
-            BETA=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            BETAWC(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
             DO JP=1,NDIRE
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETAWC(IP)*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETAWC(IP)
             ENDDO
           ENDDO
 !
@@ -132,10 +132,10 @@
 !
           DO IP=1,NPOIN2
             AUX = XK(IP,JF) / XKMOY(IP)
-            BETA=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
+            BETAWC(IP)=TAUX1(IP)*AUX*(1.D0-CMOUT2+CMOUT2*AUX)
             DO JP=1,NDIRE
-              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETA*F(IP,JP,JF)
-              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETA
+              TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+BETAWC(IP)*F(IP,JP,JF)
+              TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+BETAWC(IP)
             ENDDO
           ENDDO
         ENDDO

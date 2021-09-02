@@ -2,8 +2,8 @@
                         SUBROUTINE FV_BALANCE
 !                       *********************
 !
-     & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,W,U,V,T,
-     &  FLUXT_OLD,MASSOU,TN)
+     & (MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
+     &  W,HT,U,V,T,FLUXT_OLD,MASSOU)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -20,7 +20,7 @@
 !>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
 !>@param  [in,out]  MASSOU     ADDED TRACER MASS BY SOURCE TERM
 !>@param  [in,out]  T          TRACER
-!>@param  [in,out]  TN         TRACER AT TIME N
+!>@param  [in,out]  HT         H*TRACER
 !>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
@@ -47,9 +47,10 @@
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN),U(NPOIN),V(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: MASSOU(*)
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,FLUXT_OLD,TN
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HT,FLUXT_OLD
 !
       INTEGER :: I, ITRAC, ISUSP
+
 !
 !-----------------------------------------------------------------------
 !  COMPUTES VOLUME ADDED BY SOURCES
@@ -99,7 +100,7 @@
       ENDDO
 !
 !---------------------------------------------------------------------
-!     REPARE TRACERS FOR OUTPUT AND FOR NEXT TIME STEP
+!     PREPARE TRACERS FOR OUTPUT AND FOR NEXT TIME STEP
 !---------------------------------------------------------------------
 !
       IF (NTRAC.GE.0) THEN
@@ -110,7 +111,7 @@
 !
 !           COMPUTE T
             IF (H(I).GT.EPS_FV) THEN
-              T%ADR(ITRAC)%P%R(I) = T%ADR(ITRAC)%P%R(I) / H(I)
+              T%ADR(ITRAC)%P%R(I) = HT%ADR(ITRAC)%P%R(I) / H(I)
             ELSE
               T%ADR(ITRAC)%P%R(I) = 0.D0
             ENDIF

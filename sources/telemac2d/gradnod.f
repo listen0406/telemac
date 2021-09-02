@@ -2,14 +2,13 @@
                     SUBROUTINE GRADNOD
 !                   ******************
 !
-     &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY,IVIS,CE)
+     &(IKLE,UA,DPX,DPY,DJX,DJY,DX,DY)
 !
 !***********************************************************************
 ! TELEMAC2D   V6P1                                   21/08/2010
 !***********************************************************************
 !
 !brief    COMPUTES THE GRADIENTS BY TRIANGLES AND NODE
-!+                AND THE DIFFUSION TERMS.
 !
 !history  INRIA
 !+
@@ -36,35 +35,33 @@
 !
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| CE             |<--| DIFFUSION TERM
 !| DJX,DJY        |<--| GRADIENTS PER TRIANGLE
 !| IVIS           |-->| OPTION FOR DIFFUSION OF VELOCITY
 !| DX,DY          |<--| GRADIENTS AT NODES
 !| IKLE           |-->| NUMBERING OF NODES IN THE TRIANGLE
-!| UA             |-->| UA(1,IS) = H,  UA(2,IS)=U  ,UA(3,IS)=V
+!| UA             |-->| UA(1,IS) = H,  UA(2,IS)=HU  ,UA(3,IS)=HV
+!| DT             |<->| TIME STEP
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,ZF,
-     &                                 PROPNU,EPS_FV
+     &                                 V2DPAR,EPS_FV
       USE INTERFACE_TELEMAC2D, EX_GRADNOD => GRADNOD
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: IVIS
       INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
       DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NELEM),DJY(3,NELEM)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
       DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,JT,NUBO1,NUBO2,NUBO3,IVAR
-      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,HTT,AUX,TIERS,TEMPOR
+      DOUBLE PRECISION AIRJ,UA1,UA2,UA3,AIS,TIERS,TEMPOR
       DOUBLE PRECISION, ALLOCATABLE :: TMP1(:), TMP2(:), TMP3(:)
 !
       TIERS = 1.0D0/3.0D0
@@ -92,7 +89,7 @@
 !
 !       COMPUTES THE P1-GRADIENTS
 !
-!   COMPUTES THE H+Z GRADIENT
+!       COMPUTES THE H+Z GRADIENT
 !
         IVAR=1
         UA1=UA(IVAR,NUBO1) + ZF%R(NUBO1)
@@ -112,7 +109,7 @@
         DY(IVAR,NUBO2) = DY(IVAR,NUBO2) + TEMPOR ! SAME AS FOR NUBO1
         DY(IVAR,NUBO3) = DY(IVAR,NUBO3) + TEMPOR ! SAME AS FOR NUBO2
 !
-!    COMPUTES THE VELOCITY GRADIENTS
+!       COMPUTES THE VELOCITY GRADIENTS
 !
         DO IVAR=2,3
 !
@@ -148,6 +145,7 @@
       ENDDO ! RA: SEPARATION OF LOOPS TO EXECUTE PARCOMS
 
 !     FOR PARALLELILSM
+!
       IF(NCSIZE.GT.1)THEN                 ! NPON,NPLAN,ICOM,IAN
         ALLOCATE(TMP1(NPOIN))
         ALLOCATE(TMP2(NPOIN))
@@ -170,46 +168,6 @@
         DEALLOCATE(TMP2)
         DEALLOCATE(TMP3)
       ENDIF
-!
-      IF(IVIS.EQ.0.OR.PROPNU.EQ.0.) GOTO 10 ! IF THERE IS NO VISCOSITY OR NO VELOCITY DIFFUSISION
-!
-!     INITIALISES CE (WAS NOT DONE BEFORE)
-      CALL OV('X=0     ' ,X=CE(:,1), DIM1=NPOIN)
-      CALL OV('X=0     ' ,X=CE(:,2), DIM1=NPOIN)
-      CALL OV('X=0     ' ,X=CE(:,3), DIM1=NPOIN)
-!
-      DO JT=1,NELEM
-!
-        NUBO1 = IKLE(JT,1)
-        NUBO2 = IKLE(JT,2)
-        NUBO3 = IKLE(JT,3)
-!
-        AIRJ=   MESH%SURFAC%R(JT)
-        HTT = UA(1,NUBO1)+UA(1,NUBO2)+UA(1,NUBO3)
-        AUX = PROPNU*AIRJ*HTT/3.D0
-!
-!  COMPUTES THE VELOCITY DIFFUSION TERMS
-!
-        CE(NUBO1,2)       = CE(NUBO1,2) -AUX*
-     &  (DJX(2,JT)*DPX(1,JT)+DJY(2,JT)*DPY(1,JT))
-        CE(NUBO2,2)       = CE(NUBO2,2) -AUX*
-     &  (DJX(2,JT)*DPX(2,JT)+DJY(2,JT)*DPY(2,JT))
-        CE(NUBO3,2)       = CE(NUBO3,2) -AUX*
-     &  (DJX(2,JT)*DPX(3,JT)+DJY(2,JT)*DPY(3,JT))
-!
-        CE(NUBO1,3)       = CE(NUBO1,3) -AUX*
-     &  (DJX(3,JT)*DPX(1,JT)+DJY(3,JT)*DPY(1,JT))
-        CE(NUBO2,3)       = CE(NUBO2,3) -AUX*
-     &  (DJX(3,JT)*DPX(2,JT)+DJY(3,JT)*DPY(2,JT))
-        CE(NUBO3,3)       = CE(NUBO3,3) -AUX*
-     &  (DJX(3,JT)*DPX(3,JT)+DJY(3,JT)*DPY(3,JT))
-      ENDDO
-!     FOR PARALLELILSM
-      IF(NCSIZE.GT.1)THEN                 ! NPON,NPLAN,ICOM,IAN
-        CALL PARCOM2(CE(:,1),CE(:,2),CE(:,3),NPOIN,1,2,3,MESH )
-      ENDIF
-!
-10       CONTINUE
 !
 !     COMPLETES THE COMPUTATION OF THE NODAL GRADIENTS
 !

@@ -2,11 +2,12 @@
                         SUBROUTINE VOLFIN
 !                       *****************
 !
-     & (W,DTN,FLUX,H,U,V,QU,QV,FLUSORT,FLUENT,SMH,MASSES,T,HTN,TN,
+     & (W,DTN,FLUX,H,U,V,QU,QV,FLUSORT,FLUENT,SMH,MASSES,T,HT,
      &  MASSOU,FLUTENT,FLUTSOR,DJX,DJY,DX,DY,DSZ,FLBOR,LOGFR,FLUXT,
-     &  FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,DXT,DYT,DJXT,DJYT,T1,T2,T3,T4,
+     &  FLUXT_OLD,FLUHTEMP,SMTR,DXT,DYT,DJXT,DJYT,T1,T2,T3,T4,
      &  T5,FLUX_OLD,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,
-     &  CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR)
+     &  CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &  CORR_VR,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -119,7 +120,6 @@
 !>@param  [in,out]  DY         WORKING TABLE
 !>@param  [in,out]  FLBOR      BOUNDARY MASS FLUXES
 !>@param  [in,out]  FLUHTEMP   FLUX FOR TRACER
-!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR TRACER
 !>@param  [in,out]  FLUENT     MASS FLUX INLET FROM TN TO TN+1
 !>@param  [in,out]  FLUSORT    MASS FLUX OUTLET FROM TN TO TN+1
 !>@param  [in,out]  FLUTENT    FLUX TRACER INLET
@@ -129,7 +129,6 @@
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
 !>@param  [in,out]  H          WATER DEPTH AT TIME N+1
-!>@param  [in,out]  HTN        TRACER*DEPTH AT TIME N
 !>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
 !>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
@@ -140,15 +139,17 @@
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
 !>@param  [in,out]  SMTR       SOURCE TERMS FOR TRACEUR
 !>@param  [in,out]  T          TRACER UPDATED
+!>@param  [in,out]  HT         WATER DEPTH*TRACER UPDATED
 !>@param  [in,out]  T1         WORKING TABLE
 !>@param  [in,out]  T2         WORKING TABLE
 !>@param  [in,out]  T3         WORKING TABLE
 !>@param  [in,out]  T4         WORKING TABLE
 !>@param  [in,out]  T5         WORKING TABLE
-!>@param  [in,out]  TN         TRACER AT TIME N
 !>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  V          Y-VELOCITY COMPONENTS AT TIME N+1
 !>@param  [in,out]  W          WORKING TABLE
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !>@param  [in]      YASMH      LOGICAL: TO TAKE INTO ACCOUNT SMH
 !>@param  [in]      YASMO      IF TRUE FU AND FV ARE TAKEN INTO ACCOUNT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -156,13 +157,10 @@
       USE BIEF_DEF
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_VOLFIN => VOLFIN
-      USE DECLARATIONS_TELEMAC2D, ONLY :
-     &                            LIMPRO,NPOIN,NTRAC,
-     &                            HC,NEISEG,ICIN,SORDER,IKLE
-      USE DECLARATIONS_TELEMAC, ONLY : KDDL,KDIR,KNEU
-!
+      USE DECLARATIONS_TELEMAC2D, ONLY : NPOIN,NTRAC,LIMPRO,
+     &                                   HC,NEISEG,ICIN,SORDER,
+     &                                   IKLE
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MIN
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -188,14 +186,15 @@
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DSZ(2,*)
 !
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HTN,TN
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUXT,FLUXT_OLD
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHTEMP,FLUHBTEMP,SMTR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHTEMP,SMTR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_I,CORR_J,CORR_ZL,CORR_ZR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_HL,CORR_HR,CORR_UL,CORR_UR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_VL,CORR_VR
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -204,21 +203,21 @@
 !
 !-----------------------------------------------------------------------
 !
-      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG%I,CORR_I,
-     &             CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &             CORR_VR,CORR_ZL,CORR_ZR)
+      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG%I,
+     &             CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
+     &             CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
       IF(NTRAC.GT.0) THEN
-        CALL INIT_TRAC(T,HTN,SMTR,FLUXT,FLUHTEMP,FLUHBTEMP,MASSOU,
-     &                 FLUTENT,FLUTSOR,FLBOR,MESH)
+        CALL INIT_TRAC(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,
+     &                 FLUTSOR,FLBOR,MESH)
       ENDIF
 !
       CALL CALDT(DT,DTN,LEO)
 !
       IF(SORDER.EQ.2) THEN
         CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
-     &                    FLUX,DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
-     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,IVIS,
+     &                    DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
      &                    MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
      &                    MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
      &                    LIMPRO%I,HC%R)
@@ -226,21 +225,24 @@
 !
       CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,
      &             FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
-     &             FLUHBTEMP,FLUHTEMP,LEO,GPRDTIME,NEISEG%I)
+     &             FLUHTEMP,LEO,GPRDTIME,NEISEG%I,UBOR,VBOR)
 !
       IF(NTRAC.GT.0) THEN
         CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
      &                 MESH%CMI%R,DJXT,DJYT,DXT,DYT,MESH%DPX%R,
      &                 MESH%DPY%R,BETA,DSZ,MESH%AIRST%R,HC%R,FLUXT,
-     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R)
+     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R,FLBOR)
       ENDIF
 !
-      CALL MAJZZ(W,FLUX,FLUX_OLD,QU,QV,LIMPRO%I,T)
+      CALL DIFFUSION_FV(FLUX,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
+     &                  W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
+!
+      CALL MAJZZ(W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO%I)
 !
       CALL SOURCE_MOMENT(W,YASMO)
 !
-      CALL FV_BALANCE(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,FLUX_OLD,
-     &              W,U,V,T,FLUXT_OLD,MASSOU,TN)
+      CALL FV_BALANCE(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,
+     &                FLUX_OLD,W,HT,U,V,T,FLUXT_OLD,MASSOU)
 !
 !-----------------------------------------------------------------------
 !

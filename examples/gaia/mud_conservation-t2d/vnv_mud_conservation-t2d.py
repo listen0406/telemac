@@ -51,32 +51,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_scalar:GAIRES',
                             'gai_ref_mud_cons-t2d.slf',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_para:GAIRES',
                             'gai_ref_mud_cons-t2d.slf',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_para:GAIRES',
                             'vnv_mud_cons_scalar:GAIRES',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_scalar:T2DRES',
                             'f2d_mud_cons-t2d.slf',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_para:T2DRES',
                             'f2d_mud_cons-t2d.slf',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_mud_cons_para:T2DRES',
                             'vnv_mud_cons_scalar:T2DRES',
-                            eps=[1e-3])
+                            eps=[1e-7])
 
 
     def _post(self):

@@ -106,7 +106,7 @@
       DOUBLE PRECISION HALFL, MINOR,MAJOR, XSPH0,YSPH0
       DOUBLE PRECISION CS2,SN2,DIST, XSPH,YSPH
       DOUBLE PRECISION DEL_X, DEL_Y, DS, DD, SN, CS
-      DOUBLE PRECISION XI, YJ, YY, XX, X1, X2, X3, P
+      DOUBLE PRECISION XI, YJ, YY, XX, X1, X2, P
       DOUBLE PRECISION F1, F2, F3, F4, G1, G2, G3, G4
       DOUBLE PRECISION US, UD
       DOUBLE PRECISION PI, LAT0, LONG0, CONST,CONST0
@@ -181,7 +181,6 @@
           X1 = (XX-DEL_X)*SIN(TH)+(YY+DEL_Y)*COS(TH)
           X2 = (XX-DEL_X)*COS(TH)-(YY+DEL_Y)*SIN(TH)
           X2 = -X2
-          X3 = ZERO
           P = X2*CS+HH*SN
 !
           F1 = OKADA_STRIKE_SLIP(X2,X1+HALFL,P,DL,HH )
@@ -226,7 +225,6 @@
 !+        Generalised for interfacing with TELEMAC-2D AND 3D
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| X3             |-->|
 !| Y1,Y2          |-->|
 !| DP             |-->|
 !| DD             |-->|

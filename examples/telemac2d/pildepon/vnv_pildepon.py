@@ -87,7 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_4:T2DRES',
-                            eps=[1.E-6, 1.E-7, 1.E-6, 1.E-7, 1.E-8, 3.E-5, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-6])
+                            eps=[1.E-6, 1.E-7, 1.E-6, 1.E-7, 1.E-8, 4.E-5, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
@@ -107,17 +107,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:T2DRES',
                             'f2d_pildepon_cin.slf',
-                            eps=[2.6, 2.3, 1.2, 1.2, 1.E-15])
+                            eps=[2.6, 2.6, 1.2, 1.2, 1.E-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:T2DRES',
                             'f2d_pildepon_cin.slf',
-                            eps=[1.2, 0.61, 0.5, 0.5, 1.E-15])
+                            eps=[2.5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_6:T2DRES',
-                            eps=[2.5, 2.4, 1.1, 1.1, 1.E-15])
+                            eps=[2.5])
 
     def _post(self):
         """

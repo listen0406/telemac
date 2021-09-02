@@ -10,6 +10,7 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
                              'wrap_api', 'lib', 'api.pyf'))):
     print("  -> telapy not available doing nothing")
     sys.exit(0)
+
 from telapy.api.art import Artemis
 from execution.telemac_cas import TelemacCas
 from mpi4py import MPI

@@ -77,6 +77,8 @@
         !LINE NUMBER TO OUR PART IN THE CONCATENATED CLI FILE
         INTEGER :: CLI_LINE_BEGIN
         INTEGER :: CLI_LINE_END
+        ! ENDIAN of the file
+        CHARACTER(LEN=13) :: ENDIAN
       END TYPE SRF_INFO
 
       ! HASH TABLE FOR SERAFIN FILES
@@ -361,6 +363,7 @@
         ENDIF
         ! Get the Endian for the file
         CALL IDENTIFY_ENDIAN_TYPE(FILE_NAME,ENDIAN,FILE_ID, IERR)
+        SRF_OBJ_TAB(SRF_ID)%ENDIAN = ENDIAN
         IF(IERR.NE.0) RETURN
         ! OPEN THE FILE IN STREAM MODE
 #if defined NO_CONVERT_ENDIAN
@@ -606,6 +609,12 @@
           SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
           SRF_OBJ_TAB(SRF_ID)%CLI_LINE_BEGIN = 0
           SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
+          ! DEFINES THE SIZE OF REAL IN THE FILE
+          IF(FFORMAT.EQ.'SERAFIND') THEN
+            SRF_OBJ_TAB(SRF_ID)%RS = 8
+          ELSE
+            SRF_OBJ_TAB(SRF_ID)%RS = 4
+          ENDIF
         ENDIF
         ! Initialising boundary unit to the same as mesh file
         SRF_OBJ_TAB(SRF_ID)%NCLI = 0
@@ -916,6 +925,98 @@
         SRF_OBJ_TAB(SRF_ID)%CLI_LINE_END = 0
         IF(ALLOCATED(SRF_OBJ_TAB(SRF_ID)%VAR_LIST))
      &    DEALLOCATE(SRF_OBJ_TAB(SRF_ID)%VAR_LIST)
+        !
+        RETURN
+      END SUBROUTINE
+!
+!***********************************************************************
+      SUBROUTINE GET_ENDIANESS_SRF
+!***********************************************************************
+!
+     &(FILE_ID,ENDIANESS,IERR)
+!
+!***********************************************************************
+! HERMES   V7P0                                               01/05/2014
+!***********************************************************************
+!
+!brief    Returns the title from a mesh file
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| TITLE          |<->| TITLE OF THE MESH FILE
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        CHARACTER(LEN=13), INTENT(OUT) :: ENDIANESS
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER          :: SRF_ID
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_ENDIANESS:GET_OBJ'
+          RETURN
+        ENDIF
+        !
+        ENDIANESS = SRF_OBJ_TAB(SRF_ID)%ENDIAN
+        !
+        RETURN
+      END SUBROUTINE
+!***********************************************************************
+      SUBROUTINE GET_FILE_FORMAT_SRF
+!***********************************************************************
+!
+     &(FFORMAT,FILE_ID,REAL_FFORMAT,IERR)
+!
+!***********************************************************************
+! HERMES   V7P0                                               01/05/2014
+!***********************************************************************
+!
+!brief    Returns the format from a mesh file
+!
+!history  Y AUDOUIN (LNHE)
+!+        24/03/2014
+!+        V7P0
+!+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_ID        |-->| FILE DESCRIPTOR
+!| REAL_FFORMAT   |<--| REAL FORMAT OF THE FILE
+!| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+        IMPLICIT NONE
+        !
+        INTEGER, INTENT(IN) :: FILE_ID
+        CHARACTER(LEN=8), INTENT(IN) :: FFORMAT
+        CHARACTER(LEN=8), INTENT(OUT) :: REAL_FFORMAT
+        INTEGER, INTENT(OUT) :: IERR
+        !
+        INTEGER          :: SRF_ID
+        !
+        CALL GET_OBJ(HASH,FILE_ID,SRF_ID,IERR)
+        IF(IERR.NE.0) THEN
+          ERROR_MESSAGE = 'ERROR WITH ID '//I2CHAR(FILE_ID)//': '//
+     &         'GET_FILE_FORMAT:GET_OBJ'
+          RETURN
+        ENDIF
+        !
+        IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.8) THEN
+          REAL_FFORMAT = 'SERAFIND'
+        ELSEIF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
+          REAL_FFORMAT = 'SERAFIN '
+        ELSE
+          REAL_FFORMAT = FFORMAT
+        ENDIF
         !
         RETURN
       END SUBROUTINE
@@ -2693,12 +2794,6 @@
           RETURN
         ENDIF
         !
-        ! DEFINES THE SIZE OF REAL IN THE FILE
-        IF(FFORMAT.EQ.'SERAFIND') THEN
-          SRF_OBJ_TAB(SRF_ID)%RS = 8
-        ELSE
-          SRF_OBJ_TAB(SRF_ID)%RS = 4
-        ENDIF
         ! ASSOCIATE THE ELEMENT TYPE WITH THE NUMBER OF POINT PER ELEMENTS
         SRF_OBJ_TAB(SRF_ID)%TYP_ELT = (TYPELT/10)*10
         SRF_OBJ_TAB(SRF_ID)%TYP_BND_ELT = 0
@@ -3026,14 +3121,16 @@
           READ(FILE_ID,POS=MY_POS-4,IOSTAT=IERR) TAG
           TAG = SRF_OBJ_TAB(SRF_ID)%RS
           IF(SRF_OBJ_TAB(SRF_ID)%RS.EQ.4) THEN
-            WRITE(FILE_ID,IOSTAT=IERR) TAG,REAL(TIME),TAG
+            WRITE(FILE_ID,IOSTAT=IERR,IOMSG=ERROR_MESSAGE)
+     &                         TAG,REAL(TIME),TAG
           ELSE
-            WRITE(FILE_ID,IOSTAT=IERR) TAG,TIME,TAG
+            WRITE(FILE_ID,IOSTAT=IERR,IOMSG=ERROR_MESSAGE) TAG,TIME,TAG
           ENDIF
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
      &           TRIM(SRF_OBJ_TAB(SRF_ID)%FILE_NAME)//': '//
-     &           'ADD_DATA_SRF:WRITE:TIME'
+     &           'ADD_DATA_SRF:WRITE:TIME'//
+     &           NEW_LINE('A')//TRIM(ERROR_MESSAGE)
             RETURN
           ENDIF
           ! We only increase the number of timesteps if we add a new done

@@ -3,7 +3,6 @@ r"""@author TELEMAC-MASCARET Consortium
 
     @brief Tools for handling ASCII data files (such as CSV) in python.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

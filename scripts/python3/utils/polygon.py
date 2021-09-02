@@ -89,6 +89,25 @@ def import_poly_from_file(filename, sep=','):
             poly.append((float(x_val), float(y_val)))
     return poly
 
+def import_poly_from_i2sfile(filename):
+    """
+    import the polygon coordinates from file i2S
+
+    param filename File which contains the polygon coordinates
+    param poly List of the points representing the polygon
+    """
+    # Building polygon from i2s file
+    poly = []
+    filepol = open(filename, 'r')
+    line = filepol.readline()
+    while 'EndHeader' not in line: 
+        line = filepol.readline()
+    npoint=int(filepol.readline().split(' ')[0])
+    for point in range(npoint):
+        x_val, y_val = filepol.readline().split(' ')
+        poly.append((float(x_val), float(y_val)))
+    return poly
+
 def points_in_poly(points, polyline):
     """
     Test if points are in polyline using matplotlib path

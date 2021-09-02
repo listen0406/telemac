@@ -619,25 +619,20 @@
 !
 !-----------------------------------------------------------------------
 !
-!     V6P3 FOR NEW DATA STRUCTURE OF FINITE VOLUMES
-!     COMPUTE THE COORDINATES OF CENTRE OF GRAVITY FOR ELEMENTS RIGHT AND
-!     LEFT OF EDGES
+!     COMPLEMENTS THE DATA STRUCTURE FOR FINITE VOLUMES
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+!
+!       COMPUTE THE COORDINATES OF CENTRE OF GRAVITY FOR ELEMENTS RIGHT AND
+!       LEFT OF EDGES
 !
         CALL CENTRE_MASS_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
      &                       MESH%IKLE%I,NPOIN,MESH%ELTSEG%I,
      &                       MESH%ORISEG%I,NELEM,MESH%NSEG,
      &                       MESH%JMI%I,MESH%CMI%R,MESH%GLOSEG%I,
-     &                       MESH%IFABOR%I,MESH)
+     &                       MESH%IFABOR%I,MESH%COORDS%R,MESH)
 !
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-! COMPLEMENTS THE DATA STRUCTURE FOR FINITE VOLUMES
-!
-      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+!       COMPUTES  CMI, AIRST AND NORMALS (VNOIN)
 !
         CALL INFCEL(MESH%X%R,MESH%Y%R,
      &              MESH%NUBO%I,MESH%VNOIN%R,NPOIN,
@@ -660,8 +655,12 @@
 !       COMPUTES THE GRADIENTS OF THE BASE FUNCTIONS
 !
         CALL GRADP(NPOIN,MESH%NELMAX,MESH%IKLE%I,MESH%SURFAC%R,
-     &               MESH%X%R,MESH%Y%R,MESH%DPX%R,MESH%DPY%R)
+     &             MESH%X%R,MESH%Y%R,MESH%DPX%R,MESH%DPY%R)
 !
+!       INITIALISE COORDINATES OF POINTS TO USE FOR FIELD  
+!       RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
+        CALL OV('X=C     ', X=MESH%COORDR%R, C=0.D0, DIM1=4*MESH%NSEG)
+
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -677,11 +676,10 @@
 !     CHECKING THE MESH
 !
       IF(CHECK_MESH) THEN
-        CALL CHECKMESH(MESH,NPOIN)
+        CALL CHECKMESH(MESH,NPOIN2)
       ENDIF
 !
 !-----------------------------------------------------------------------
 !
       RETURN
       END
-

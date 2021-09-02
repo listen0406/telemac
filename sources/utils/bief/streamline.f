@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! BIEF 7.3
+! BIEF
 !***********************************************************************
 !
 !brief    MODULE FOR PARALLEL CHARACTERISTICS FOR TELEMAC2D (OR TELEMAC3D)
@@ -120,7 +120,7 @@
 !
       USE DECLARATIONS_PARALLEL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_SUM,
-     &  P_SYNC, P_MPI_TYPE_FREE,P_MPI_ALLTOALL,P_MPI_ALLTOALLV
+     &  P_MPI_TYPE_FREE,P_MPI_ALLTOALL,P_MPI_ALLTOALLV
       IMPLICIT NONE
       PRIVATE
 !
@@ -270,10 +270,6 @@
       TYPE (OIL_TYPE),ALLOCATABLE,DIMENSION(:)::SENDOIL
       TYPE (OIL_TYPE),ALLOCATABLE,DIMENSION(:)::RECVOIL
 !
-!     IF SET TO TRUE, EVERY DETAILED DEBUGGING IS SWITCHED ON
-!
-      LOGICAL :: TRACE=.FALSE.
-!
 !     TO OPTIMISE PERIODICITY
 !
       INTEGER :: I
@@ -313,7 +309,6 @@
         IF(ALLOCATED(SENDOIL)) DEALLOCATE(SENDOIL)
         IF(ALLOCATED(RECVOIL)) DEALLOCATE(RECVOIL)
         INIT=.TRUE.
-        TRACE=.FALSE.
         RETURN
       END SUBROUTINE DEALLOC_STREAMLINE
 !
@@ -1400,7 +1395,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD,SIGMA)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF
 !
 ! 08/11/04 : ADAPTATION A LA TRANSFORMEE SIGMA GENERALISEE
 ! 12/10/05 : BUG CORRIGE, VOIR VARIABLE IELE QUI ETAIT AVANT IEL
@@ -3607,7 +3602,7 @@
      &  SENS  , IFAPAR, NCHDIM,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -4336,7 +4331,7 @@
      &  SENS  , IFAPAR, NCHDIM ,NCHARA,ADD)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF VERSION
 !
 !brief    LIKE SCHAR41 BUT WITH PERIODICITY ON THE VERTICAL
 !         DIFFERENCES MAEKED WITH "PERIODICITY"
@@ -4604,8 +4599,6 @@
 !-----------------------------------------------------------------------
 !       LOCALISING THE ARRIVAL POINT
 !-----------------------------------------------------------------------
-!
-        PAS2 = PAS
 !
 !       IN MODE "ADD" ITERATIONS ALREADY DONE ARE SKIPPED AND
 !                     CHARACTERISTICS GONE IN ANOTHER SUB-DOMAIN SKIPPED
@@ -6852,7 +6845,7 @@
      & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
 !
 !***********************************************************************
-! BIEF VERSION 7.3
+! BIEF
 !***********************************************************************
 !
 !brief    Computes characteristic pathlines and interpolates functions
@@ -7001,7 +6994,7 @@
       INTEGER I,ISTOP,ISTOP2,STOCHA
       INTEGER, POINTER, DIMENSION(:)  :: ETABUF
 !
-      LOGICAL POST,PERIO,YA4D,SIGMA,ALG
+      LOGICAL POST,PERIO,YA4D,SIGMA
 !     A NEW VARIABLE HAS BEEN ADDED TO ALLOW ALGAE PARTICLES TO BE FOLLOWED
 !     AFTER ITS TRANSPORT
       LOGICAL :: ADD=.FALSE.
@@ -7100,7 +7093,8 @@
           STOP
         ENDIF
 !
-        WRITE(LU,*) 'USING STREAMLINE VERSION 7.3 FOR CHARACTERISTICS'
+        WRITE(LU,*) 'USING STREAMLINE VERSION '//VERSION//
+     &              ' FOR CHARACTERISTICS'
 !
 !       NOW THE VERY NECESSARY INITIALISATION PROCEDURES
 !
@@ -7135,7 +7129,6 @@
 !       IF AALG IS TRUE THEN COLLECT THE POSITION OF THE ALGAE
 !       IN HEAPCHAR (OR RECVCHAR IN SCALAR) SO THAT THE FINAL POSITION
 !       IS FOUND. POST IS MANDATORY TO GET BACK THE OUTPUT PROCESSOR
-        ALG=.TRUE.
 !       IF CHAR NOT ALLOCATED (IN SCALAR MODE)
         IF(NCHDIM.EQ.0) THEN
           IF(MAXNPLOT.GT.LAST_NPLOT) THEN
@@ -7153,7 +7146,6 @@
         NCHARA=NPLOT
         ADD=.TRUE.
       ELSE
-        ALG=.FALSE.
         ADD=.FALSE.
       ENDIF
 !

@@ -54,12 +54,13 @@ LIST_LIBS = {'api':['api', \
 
 
 
-def compile_mascaret_dependencies(rebuild, homeres):
+def compile_mascaret_dependencies(rebuild, homeres, verbose):
     """
     Compile the c files needed by mascaret
 
     @param rebuild (boolean) If true force to recompile
     @param homeres (dict) Tree dependencies of main program
+    @param verbose (boolean) If true print the compilation commmand
     """
     cfgname = CFGS.cfgname
     cfg = CFGS.configs[cfgname]
@@ -98,6 +99,8 @@ def compile_mascaret_dependencies(rebuild, homeres):
         if (is_newer(src_path, obj_path) == 1) and rebuild < 2:
             print('        +> There is no need to compile C object')
         else:
+            if verbose:
+                print(cmd)
             _, code = mes.run_cmd(cmd, False)
             if code != 0:
                 raise TelemacException(\
@@ -886,6 +889,9 @@ def generate_api():
     src_list.append("get_mesh_nptir.f")
     src_list.append("get_mesh_title.f")
     src_list.append("get_mesh_orig.f")
+    src_list.append("get_endianess.f")
+    src_list.append("set_endianess.f")
+    src_list.append("get_file_format.f")
     src_list.append("open_bnd.f")
     src_list.append("open_mesh.f")
     src_list.append("set_bnd.f")
@@ -1293,7 +1299,7 @@ def compile_cmdf(ncsize, modules, verbose):
                 pbar.finish()
                 sleep(1)
             if item == 'HOMERE_MASCARET':
-                compile_mascaret_dependencies(rebuild, homeres)
+                compile_mascaret_dependencies(rebuild, homeres, verbose)
             # ~~ Creates libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             found_lib = True
             for lib in homeres[item]['deps']:

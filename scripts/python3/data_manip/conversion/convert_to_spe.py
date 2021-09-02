@@ -27,7 +27,6 @@ r"""@author Juliette C.E. Parisi and Sebastien E. Bourban
             correctly fill-in the ipobO and the ikle in both 2D and 3D
             based on fancy numpy programing.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

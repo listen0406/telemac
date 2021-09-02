@@ -29,7 +29,6 @@
 !| SDIR           |<->| ARTEMIS SPECTRUM, INTEGRATED FOR EACH DIR COMPONENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF_DEF, ONLY: SPECTRUM
       USE DECLARATIONS_ARTEMIS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

@@ -218,7 +218,7 @@ class TelemacDico():
                     irubs[irub] += 1
                     for i in range(irub+1, 3):
                         irubs[i] = 0
-                    string += "{indent}{sep}\n{indent}~> {num}-{rub}\n"
+                    string += "{indent}{sep}\n{indent}~> {num}-{rub}\n"\
                     "{indent}{sep}\n".format(
                         sep="~"*(72-(indent)),
                         indent=" "*indent,

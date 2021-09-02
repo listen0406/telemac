@@ -45,7 +45,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER TDEB,TFIN,NCAR,IFLOT
+      INTEGER TDEB,TFIN,NCAR
 !
       CHARACTER(LEN=24), PARAMETER :: CODE='ARTEMIS                 '
 !
@@ -78,7 +78,6 @@
 !
 !     OPENS THE FILES
 !
-      IFLOT = 0
       CALL BIEF_OPEN_FILES(CODE,ART_FILES,MAXLU_ART,PATH,NCAR,
      &                     1,.FALSE.)
 !-----------------------------------------------------------------------

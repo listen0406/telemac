@@ -92,7 +92,7 @@
      &       '/!/       THE VALUE OF THE LAMBDA PARAMETER       /!/'/
      &       '/!/             USED IN THE DIA METHOD            /!/'/
      &       '/!/  MUST BE INCLUDED IN THE INTERVAL [ 0. ; 0.5 ]/!/'/
-     &       '/!/  THE VALUE HERE IMPOSED IS : ', G10.4,'       /!/'/
+     &       '/!/  THE VALUE HERE IMPOSED IS : ', G11.4,'       /!/'/
      &       '/!/-----------------------------------------------/!/')
 !
       RETURN

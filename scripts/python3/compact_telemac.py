@@ -15,7 +15,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
 from utils.files import create_directories, remove_directories, \
                         tel_zip, copy_file
-from utils.messages import svn_banner
+from utils.messages import git_banner
 from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 
@@ -71,13 +71,13 @@ Compact the TELEMAC system files, into various archived:\n
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(root_dir)
+    version = CFGS.get_version()
+    git_banner(root_dir, version=version)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for only one common root and zipper ~~~~~~~~~~~~~~~~~~~
     CFGS.compute_zip_info()
     cfg = CFGS.configs[CFGS.cfgname]
-    version = cfg['version']
     zip_ext = cfg['ZIPPER']
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
@@ -99,7 +99,7 @@ Compact the TELEMAC system files, into various archived:\n
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
             copytree(input_path, output_path,
-                     ignore=ignore_patterns('.svn', '*.pyc'))
+                     ignore=ignore_patterns('.git', '*.pyc'))
             print('    +> '+input_path)
         # ~~> copy the following files into the archive directory
         files = ['NEWS.txt', 'README.txt']
@@ -138,7 +138,7 @@ Compact the TELEMAC system files, into various archived:\n
             input_path = path.join(root_dir, pid)
             output_path = input_path.replace(root_dir, tmp_dir)
             copytree(input_path, output_path,
-                     ignore=ignore_patterns('.svn', '*.pyc'))
+                     ignore=ignore_patterns('.git', '*.pyc'))
             print('    +> '+input_path)
         # ~~> zipping the archive directory
         print('\n... now packaging ' + archive_name)
@@ -182,7 +182,7 @@ Compact the TELEMAC system files, into various archived:\n
                 input_path = path.join(root_dir, pid)
                 output_path = input_path.replace(root_dir, tmp_dir)
                 copytree(input_path, output_path,
-                         ignore=ignore_patterns('.svn', '*.pyc'))
+                         ignore=ignore_patterns('.git', '*.pyc'))
                 print('    +> '+input_path)
             # ~~> zipping the archive directory
             print('\n... now packaging ' + cfgname)

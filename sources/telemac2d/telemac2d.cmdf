@@ -545,8 +545,8 @@ files: bief_def.f
   walldist.f
   read_submit.f
   sortie.f
-  check_sortgai.f
   addtracer.f
+  check_sortgai.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -638,9 +638,8 @@ files: declarations_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
   calcuw_gaia.f
-  read_fic_conc_gaia.f
-  cgl_gaia.f
   disimp_gaia.f
+  read_fic_conc_gaia.f
   qgl_gaia.f
   conlit_gaia.f
   corstr_gaia.f
@@ -1153,7 +1152,6 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  prosou_fv.f
   smagor.f
   spalallcl.f
   spalallin.f
@@ -1178,6 +1176,9 @@ files: friction_def.f
   user_corfon.f
   corfon.f
   cornor.f
+  intersect.f
+  intersect_seg.f
+  field_rec_seg.f
   user_href.f
   href.f
   user_lagran.f
@@ -1201,6 +1202,12 @@ files: friction_def.f
   trsce.f
   valro.f
   caldt.f
+  opp_grd.f
+  opp_var.f
+  diffusion_flux_fv.f
+  gradnod.f
+  gradnodt.f
+  diffusion_fv.f
   zerophi.f
   zeropsi.f
   cdl_cin.f
@@ -1217,7 +1224,6 @@ files: friction_def.f
   hyd_fv.f
   flux_fv.f
   exlim.f
-  gradnodt.f
   flux_trac.f
   fv_balance.f
   seg_neighbors.f
@@ -1225,9 +1231,9 @@ files: friction_def.f
   init_trac.f
   cdlproj.f
   majzz.f
-  gradnod.f
   gradz.f
   second_order.f
+  nonnewt_fv.f
   source_moment.f
   volfin.f
   wall_friction.f
@@ -1291,8 +1297,7 @@ files: declarations_tomawac.f
   speini.f
   user_limwac.f
   limwac.f
-  moudiss1.f
-  moudiss2.f
+  moudiss.f
   conwac.f
   filt_sa.f
   rpi_intr.f
