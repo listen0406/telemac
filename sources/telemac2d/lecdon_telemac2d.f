@@ -761,7 +761,7 @@
       IF( INCLUS(COUPLING,'KHIONE') )THEN
         DUMMY = ' '
         CALL LECDON_TELEMAC2D_KHIONE(MOTCAR_KHIONE,FILE_DESC_KHIONE,
-     &                             PATH,NCAR,DUMMY,DUMMY)
+     &                               PATH,NCAR,DUMMY,DUMMY)
       ENDIF
 !
       IND_SED = 0

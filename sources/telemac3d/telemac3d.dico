@@ -9466,7 +9466,8 @@ induites par les vagues sont constantes sur la hauteur ;
 induites par les vagues sont 3D ;
 \item \waqtel : couplage interne avec \waqtel ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
-\item \gaia : couplage interne avec \gaia.
+\item \gaia : couplage interne avec \gaia ;
+\item \khione : couplage interne avec \khione.
 \end{itemize}'
 AIDE1 =
 'List of codes to be coupled with \telemac{3d}:
@@ -9477,7 +9478,8 @@ along the depth,
 \item TOMAWACT3D: internal coupling with \tomawac, forces are 3D,
 \item \waqtel: internal coupling with \waqtel,
 \item DELWAQ: will yield results file for DELWAQ,
-\item \gaia: internal coupling with \gaia.
+\item \gaia: internal coupling with \gaia,
+\item \khione: internal coupling with \khione.
 \end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
@@ -10012,7 +10014,7 @@ AIDE1 =
 '\gaia parameter file in case of internal coupling.'
 /
 ////////////////////////////////////////////////////////////////////////
-///// 9.5-GAIA
+///// 9.6-KHIONE
 ////////////////////////////////////////////////////////////////////////
 NOM = 'FICHIER DES PARAMETRES DE KHIONE'
 NOM1 = 'KHIONE STEERING FILE'

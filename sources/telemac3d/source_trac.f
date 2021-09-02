@@ -116,7 +116,7 @@
 !***********************************************************************
       IF(INCLUS(COUPLING,'KHIONE'))THEN
 !
-!       MAIN ROUTINE FOR WATER QUALITY
+!       MAIN ROUTINE FOR FRAZIL
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
 !
         CALL SOURCE_FRAZIL

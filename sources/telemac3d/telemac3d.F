@@ -2121,7 +2121,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
         CALL OUTPUT_KHIONE(
      &    TITCAS,        ! TITLE
-     &    NPOIN2,         ! LOCAL NUMBER OF POINTS
+     &    NPOIN2,        ! LOCAL NUMBER OF POINTS
      &    AT,LT,         ! TIME AND TIME NUMBER
      &    MESH2D,
      &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
@@ -2142,7 +2142,7 @@
      &    MARTIM,        ! START TIME
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
-     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .TRUE.,        ! WHETHER TO WRITE THE VARIABLES AT AT
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'

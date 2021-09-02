@@ -1430,7 +1430,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
         CALL OUTPUT_KHIONE(
      &    TITCAS,        ! TITLE
-     &    NPOIN2,         ! LOCAL NUMBER OF POINTS
+     &    NPOIN2,        ! LOCAL NUMBER OF POINTS
      &    AT,LT,         ! TIME AND TIME NUMBER
      &    MESH2D,
      &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
@@ -1438,7 +1438,7 @@
      &    MARTIM,        ! START TIME
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE HEADER
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE MESH
-     &    .FALSE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .FALSE.,       ! WHETHER TO WRITE THE VARIABLES AT AT
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
@@ -1451,7 +1451,7 @@
      &    MARTIM,        ! START TIME
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE HEADER
      &    .TRUE.,        ! WHETHER TO WRITE THE FILE MESH
-     &    .FALSE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .FALSE.,       ! WHETHER TO WRITE THE VARIABLES AT AT
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'
@@ -1469,7 +1469,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
         CALL OUTPUT_KHIONE(
      &    TITCAS,        ! TITLE
-     &    NPOIN2,         ! LOCAL NUMBER OF POINTS
+     &    NPOIN2,        ! LOCAL NUMBER OF POINTS
      &    AT,LT,         ! TIME AND TIME NUMBER
      &    MESH2D,
      &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
@@ -1477,7 +1477,7 @@
      &    MARTIM,        ! START TIME
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
      &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
-     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .TRUE.,        ! WHETHER TO WRITE THE VARIABLES AT AT
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
@@ -1488,9 +1488,9 @@
      &    MESH3D,
      &    MARDAT,        ! START DATE
      &    MARTIM,        ! START TIME
-     &    .FALSE.,        ! WHETHER TO WRITE THE FILE HEADER
-     &    .FALSE.,        ! WHETHER TO WRITE THE FILE MESH
-     &    .TRUE.,       ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETHER TO WRITE THE VARIABLES AT AT
      &    TA,
      &    NPOIN3,NPLAN)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'

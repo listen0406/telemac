@@ -237,7 +237,7 @@
 !             COMPUTATION OF DEPTH RATIOS
 !             T4 : ICE RATIO
 !             T5 : BOTTOM RATIO
-              ALPHAB = ((NI*NI) / (NB*NB))**(3.D0/4.D0)
+              ALPHAB = (NI/NB)**1.5D0
               ALPHAB = 1.D0/(1.D0+ALPHAB)
               T4%R(I) = (1.D0-ALPHAB)*H%R(I)
               T5%R(I) = ALPHAB*H%R(I)

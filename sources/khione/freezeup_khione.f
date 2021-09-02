@@ -897,11 +897,12 @@
         USTAR = SQRT(0.5D0*CF*VMAG*VMAG)
         USTAR = MAX(USTAR, UEPS)
         HTEMP = MAX(H, HEPS)
-        FACT0 = (HTEMP/2.D0 - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2))
+        FACT0 = MAX(0.D0, (HTEMP/2.D0
+     &    - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2)))
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
-        NUT = 0.09D0*KT**2/EPS
+        NUT = 0.09D0*KT**2/MAX(UEPS, EPS)
         ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
