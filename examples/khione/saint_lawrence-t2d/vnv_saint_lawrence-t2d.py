@@ -48,9 +48,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-3])
-        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-3])
+        self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-2])
         self.check_epsilons('vnv2_seq:T2DRES', 'f2d_stlawrence_dynice.slf', eps=[1.E-3])
-        self.check_epsilons('vnv2_seq:ICERES', 'fce_stlawrence_dynice.slf', eps=[1.E-3])
+        self.check_epsilons('vnv2_seq:ICERES', 'fce_stlawrence_dynice.slf', eps=[1.E-2])
 
     def _post(self):
         """
