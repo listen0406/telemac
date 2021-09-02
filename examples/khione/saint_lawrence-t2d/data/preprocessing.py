@@ -125,7 +125,7 @@ if __name__ == "__main__":
         date_fin="2019-01-11 00:00",
         file_name="mto_stlawrence_ini.txt",
         var_names=[' AT', '', '', '', '', '', ''],
-        default_value=[None, 0., 0., 0., 0., 0., 0.])
+        default_value=[None, 0., 0., 10., 0., 0., 0.])
 
     write_mto_file(
         df_mto,
@@ -133,7 +133,7 @@ if __name__ == "__main__":
         date_fin="2019-01-12 00:00",
         file_name="mto_stlawrence.txt",
         var_names=[' AT', '', '', '', '', '', ''],
-        default_value=[None, 0., 0., 0., 0., 0., 0.])
+        default_value=[None, 0., 0., 10., 0., 0., 0.])
 
     #==========================================================================
     # BND FILE

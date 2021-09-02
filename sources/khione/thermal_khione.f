@@ -276,12 +276,12 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       HEAT TRANSFER DUE TO PRECIPITATION
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        IF (VISB.GT.0.D0.AND.VISB.LT.1.D0) THEN
+        IF (VISB.GE.0.D0.AND.VISB.LT.1.D0) THEN
 !         MIN VALUE = 1.0 KM, PHIP = 380.28 W/M^2
           ASV = 78.5D0 / 86400.D0
         ELSE
 !         AT VISB = 10 KM, PHIP = 1.604 W/M^2
-          ASV = 78.5D0 / 86400.D0 * VISB ** (-2.375D0)
+          ASV = (78.5D0 / 86400.D0) * VISB ** (-2.375D0)
         ENDIF
 !
 !       NO SNOW
