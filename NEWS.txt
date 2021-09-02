@@ -1,6 +1,9 @@
 Trunk
 ===========================
 
+GAIA: fix options for bed roughness predictor. Inconsistency between dictionary
+and subroutine.
+
 TELEMAC-2D: new laws for breaching processes. A description is given in the user
 doc. The breach test case has been updated with these new laws.
 
