@@ -1557,6 +1557,7 @@ program HOMERE_MASCARET
         phase_post      = PHASE_INITIALISATION
         phase_post_imp  = PHASE_INITIALISATION
         phase_stock     = PHASE_INITIALISATION
+        DTImpression    = PasImpression * DT
 
      elseif(PhaseSimulation == PHASE_CALCUL) then
 
