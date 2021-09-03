@@ -1,6 +1,12 @@
 Trunk
 ===========================
 
+GAIA: fix options for bed roughness predictor. Inconsistency between dictionary
+and subroutine.
+
+TELEMAC-2D: new laws for breaching processes. A description is given in the user
+doc. The breach test case has been updated with these new laws.
+
 TELEMAC-2D/TELEMAC-3D: new keyword to define if the format of an ASCII or BINARY
 ATMOSPHERIC DATA FILE is free to be handled outside the METEO_TELEMAC module
 
@@ -15,11 +21,11 @@ TELEMAC-2D: finite volume update.
         - 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
         - 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
     - Implementation of a Fourier condition on time step to satisfy the diffusion
-      stability condition (similar to the CFL condition). 
+      stability condition (similar to the CFL condition).
       Can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
-    - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose 
+    - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose
       weak or strong imposition of the dirichlet condition in the diffusion flux.
-    - Two version are implemented for the RTPF scheme reconstructions which can be 
+    - Two version are implemented for the RTPF scheme reconstructions which can be
       selected via the new keyword 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
         1. reconstructions with subcell gradients (default),
         1. reconstructions with cell gradients.

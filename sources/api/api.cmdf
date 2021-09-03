@@ -1360,6 +1360,7 @@ files: friction_def.f
   telemac2d.F
   coefro.f
   grad_zconv.f
+  pre_lecbreach.f
 
 [telemac3d]
 path: <root>|sources|telemac3d

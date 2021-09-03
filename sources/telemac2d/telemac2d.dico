@@ -26,7 +26,7 @@
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-108,111-120 OUT OF 118
 / REAL INDEX USED: 1-92 OUT OF  92
-/ LOGICAL INDEX USED: 1-63 OUT OF  63
+/ LOGICAL INDEX USED: 1-64 OUT OF  64
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
 /-------------------------------------------------------------------------------
@@ -8690,6 +8690,27 @@ AIDE =
 'Fichier de description des breches.'
 AIDE1 =
 'Description of breaches.'
+/
+NOM = 'LONGUEURS INITIALES DES BRECHES'
+NOM1 = 'INITIAL LENGTHS OF BREACHES'
+TYPE = LOGICAL
+INDEX = 64
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'LOGINB'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'BRECHES';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'BREACHES';''
+NIVEAU = 0
+AIDE =
+'Variable logique pour indiquer si les longueurs initiales des breches
+sont connues. Si oui, les valeurs doivent etre donnees dans le
+\telkey{FICHIER DE DONNEES DES BRECHES}.'
+AIDE1 =
+'Logical to state if the initial lengths of breaches are known.
+If yes, values must be given in the \telkey{BREACHES DATA FILE}.'
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES
