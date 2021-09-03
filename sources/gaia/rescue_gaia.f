@@ -137,14 +137,12 @@
      &          ' FIXED TO ZERO')
 !
         IF(ALIRE(14).EQ.1.AND.TROUVE(14).EQ.0) THEN
-          WRITE(LU,903)
-          CALL OV('X=C     ', X=THETAW, C=90.D0, DIM1=NPOIN)
+          WRITE(LU,909)
+          CALL OV('X=C     ', X=THETAW, C=0.D0, DIM1=NPOIN)
         ENDIF
+909     FORMAT(1X,'PREVIOUS COMPUTATION WITHOUT WAVE ANGLE : IT IS',
+     &          ' FIXED TO ZERO')
       ENDIF
-!909   FORMAT(1X,'CALCUL PRECEDENT SANS ANGLE DE HOULE : ON',
-!     &          ' PREND ZERO')
-!910   FORMAT(1X,'PREVIOUS COMPUTATION WITHOUT WAVE ANGLE : IT IS',
-!     &          ' FIXED TO ZERO')
 !
 !-----------------------------------------------------------------------
 !  NON-ERODABLE BED

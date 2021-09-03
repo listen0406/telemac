@@ -221,14 +221,14 @@ Details of Bailard and Dibajnia and Watanabe wave-induced sediment transport for
 In \gaia{}, the effect of waves can be incorporated into the numerical simulation when the keyword
  {\ttfamily EFFECT OF WAVES} (logical type, set to {\ttfamily = NO} by default) is activated.
 
- To compute sediment transport rates due to the action of waves, the spectral significant wave height ($H_s =$, variable \texttt{HM0}), the wave peak period ($T_p =$, variable \texttt{TPR5}) and the mean wave direction ($\theta_w =$, variable \texttt{DMOY}, relative to the $y-$axis) need to be specified.
+ To compute sediment transport rates due to the action of waves, the spectral significant wave height ($H_s =$, variable \texttt{HM0}), the wave peak period ($T_p =$, variable \texttt{TPR5}) and the mean wave direction ($\theta_w =$, variable \texttt{DMOY}, relative to the $x-$axis) need to be specified.
 
  \begin{itemize}
 \item Spectral significant wave height ($H_s =$ \texttt{HM0}): $H_s=4\sqrt{m_0}$, with $m_0$ the momentum of order $0$ of the wave spectrum (variance of the sea state) [m]
 \vspace{0.2cm}
 \item Wave peak period ($T_p =$ \texttt{TPR5}): peak period computed by the Read's method of order $5$ [s]
 \vspace{0.2cm}
-\item Mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) [deg.]
+\item Mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $x-$axis) [deg.]
 \end{itemize}
 
  This information can be provided from a Fortran file (subroutine \texttt{user\_forcing\_gaia.f}) which reads a file containing those variables previously computed by the wave module (e.g. \tomawac{}), or by internal coupling with the wave module.
@@ -237,7 +237,7 @@ In \gaia{}, the effect of waves can be incorporated into the numerical simulatio
 \subsection{Procedure for external coupling waves-currents and sediment transport}
 %-------------------------------------------------------------------------------
 \begin{itemize}
-\item A \telemac{2D} $+$ \tomawac{} simulation (same mesh) is launched and the spectral significant wave height ($H_s =$ \texttt{HM0}), the wave period ($T_p =$ \texttt{TPR5}) and the mean wave direction ($\theta_w =$ \texttt{DMOY}, relative to the $y-$axis) are recorded in the \tomawac{}'s result file (format selafin)
+\item A \telemac{2D} $+$ \tomawac{} simulation (same mesh) is launched and the spectral significant wave height ($H_s =$ \texttt{HM0}), the wave period ($T_p =$ \texttt{TPR5}) and the mean wave direction ($\theta_w =$ \texttt{DMOY}) are recorded in the \tomawac{}'s result file (format selafin). The mean wave direction can be recorded following the nautical or the trigonometrical convention (with respect to the $x-$axis), according to the keyword \telkey{TRIGONOMETRICAL CONVENTION} set in the \tomawac{} steering file (see the \tomawac{} user manual for more details).
 
 \item In \telemac{2D} steering file, the keyword {\ttfamily WAVE DRIVEN CURRENTS} (logical type, set to {\ttfamily = NO} by default) allows to incorporate the influence of radiation stresses in the mean flow (wave-induced currents)
 
@@ -258,6 +258,7 @@ In \gaia{}, the effect of waves can be incorporated into the numerical simulatio
 \begin{itemize}
 \item The keyword {\ttfamily EFFECT OF WAVES} (logical type, set to {\ttfamily = NO} by default) is used to consider the effect of the waves on the solid transport formula
 \item The keyword {\ttfamily BED-LOAD TRANSPORT FORMULA FOR ALL SANDS} (integer type variable, {\ttfamily = 1} by default) allows to choose among the transport formulas that consider the combined effect of currents and waves
+\item The keyword {\ttfamily TRIGONOMETRICAL CONVENTION IN WAVE FILE} (logical type variable, {\ttfamily = NO} by default) allows to consider the convention (nautical or trigonometrical) used in \tomawac{}'s result file for wave direction. This keyword is necessary when there is no internal coupling between \gaia{} and \tomawac{} (i.e. the \tomawac{}'s result file is generated separately by a \telemac{2D} $+$ \tomawac{} simulation).
 \end{itemize}
 \end{itemize}
 

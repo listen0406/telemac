@@ -1,6 +1,12 @@
 Trunk
 ===========================
 
+GAIA: change and fix the convention for wave and current direction in GAIA:
+in degree and trigonometrical (wrt x-axis). New keyword (TRIGONOMETRICAL
+CONVENTION IN WAVE FILE) to define if the nautical or the trigonometrical
+convention is used in the TOMAWAC results file (to be defined only in case
+of reading this file without COUPLING WITH = TOMAWAC).
+
 KHIONE: major update
   - Coupling with telemac3d (tracers and thermal budget)
   - Mass-exchanges between suspended frazil ice and ice cover in 2D
