@@ -12,7 +12,7 @@
      & T2D_FILES,T2DBI1,BANDEC,
      & NBUSE,ENTBUS,SORBUS,DBUS,UBUS,VBUS,
      & TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P,EQUA)
+     & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P,EQUA,CF)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -124,6 +124,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| TIME
 !| BANDEC         |-->| IF YES, TIDAL FLATS OR DRY ZONES
+!| CF             |<->| ADIMENSIONNAL FRICTION
 !| CORIOL         |-->| IF YES, CORIOLIS FORCE
 !| COSLAT         |-->| COSINUS OF LATITUDE (SPHERICAL COORDINATES)
 !| COUROU         |-->| IF YES, WAVE DRIVEN CURRENTS TAKEN INTO ACCOUNT
@@ -188,10 +189,10 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : WNODES_PROC,WNODES,U,V,H,
      &                                   RAIN_HDUR,CHESTR,KARMAN,
      &                                   SECCURRENTS,NTRAC,SEC_R,CN,
-     &                                   SEC_TAU,T2,T3,T7,ROEAU,CF,S,
+     &                                   SEC_TAU,T2,T3,T7,ROEAU,S,
      &                                   IELMU,T,ACCROF,RUNOFFOPT,AMC,
      &                                   T2DFO2,ZF,ZFSLOP,FAIRACCU,
-     &                                   PROSOU_DEJALU
+     &                                   PROSOU_DEJALU,KFROT,T4,T5,T6
       USE INTERFACE_TELEMAC2D, EX_PROSOU => PROSOU
       USE M_COUPLING_ESTEL3D
       USE INTERFACE_HERMES
@@ -234,7 +235,7 @@
       LOGICAL          , INTENT(IN)    :: VENT,MAREE,CORIOL,SPHERI,MSK
       LOGICAL          , INTENT(IN)    :: COUROU,RAIN,BANDEC
       LOGICAL          , INTENT(INOUT) :: YASMH,YASMO
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: VARCL,PLUIE,CF
       TYPE(BIEF_FILE)  , INTENT(IN)    :: T2D_FILES(*)
 !
       INTEGER          , INTENT(IN)    :: NBUSE
@@ -277,6 +278,22 @@
       CALL CPSTVC(VN,FV)
       CALL OS( 'X=0     ' , X=FU )
       CALL OS( 'X=0     ' , X=FV )
+!
+!=======================================================================
+!
+!     ICE PROCESSES
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(EQUA.NE.'SAINT-VENANT VF') THEN
+          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,
+     &      MESH,MSK,MASKEL,GRAV,KARMAN,CHESTR,DT,AT,KFROT,
+     &      T4,T5,T6,CF,UNSV2D,0)
+        ELSE
+          CALL SOURCE_HYDRO_ICOVER(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,
+     &      MESH,MSK,MASKEL,GRAV,KARMAN,CHESTR,DT,AT+DT,KFROT,
+     &      T4,T5,T6,CF,UNSV2D,1)
+        ENDIF
+      ENDIF
 !
 !=======================================================================
 !
@@ -777,20 +794,6 @@
         CALL OS('X=X+Y   ',X=FU,Y=FXWAVE)
         CALL OS('X=X+Y   ',X=FV,Y=FYWAVE)
 !
-      ENDIF
-!
-!=======================================================================
-!
-!     ICE PROCESSES
-!
-      IF(INCLUS(COUPLING,'KHIONE')) THEN
-        IF(EQUA.NE.'SAINT-VENANT VF') THEN
-          CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
-     &                       GRAV,KARMAN,CHESTR,DT,AT )
-        ELSE
-          CALL SOURCE_ICOVER(NPOIN,FU,FV, H,U,V,T1,T2,T3,
-     &                       GRAV,KARMAN,CHESTR,DT,AT+DT )
-        ENDIF
       ENDIF
 !
 !=======================================================================

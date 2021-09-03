@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-108,110-120 OUT OF 119
+/ INTEGER INDEX USED: 1-108,111-120 OUT OF 118
 / REAL INDEX USED: 1-92 OUT OF  92
 / LOGICAL INDEX USED: 1-64 OUT OF  64
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
@@ -9864,46 +9864,6 @@ AIDE =
 'Fichier des parametres physiques pour les processus lies aux glaces.'
 AIDE1 =
 'Steering file for physical parameters of ice processes.'
-/
-NOM = 'PROCESSUS LIES AUX GLACES'
-NOM1 = 'ICE PROCESSES'
-TYPE = INTEGER
-INDEX = 110
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'ICEPROCESS'
-RUBRIQUE =
-'COUPLAGE';'KHIONE';''
-RUBRIQUE1 =
-'COUPLING';'KHIONE';''
-NIVEAU = 1
-AIDE =
-'Donne le numero du processus des glaces, avec le numero defini sur la
-base multiplicative de nombres premiers (2, 3, 5, 7, 11, 13\ldots).
-Par exemple, 14 (= 2 $\times$ 7) rend actif les processus 2 et 7.
-Exception a la regle :
-\begin{itemize}
-\item si l entier est 1, il n y a pas de couplage ;
-\item si l entier est 0, tous les effets suivants sont inclus :
-\begin{itemize}
-\item 2 : bilan thermique ;
-\item 3 : \ldots
-\end{itemize}
-\end{itemize}'
-AIDE1 =
-'Provides the ice process number with the number being defined on the
-basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13\ldots).
-For instance, 14 (= 2 $\times$ 7) activates processes 2 and 7.
-Exception is for:
-\begin{itemize}
-\item if the number is 1, there will be no ice processes included,
-\item if the number is 0, all processes are included, as follows:
-\begin{itemize}
-\item 2: thermical budget,
-\item 3: \ldots
-\end{itemize}
-\end{itemize}'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 11.7-NESTOR INFO

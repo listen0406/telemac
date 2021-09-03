@@ -2,7 +2,7 @@
                     SUBROUTINE CONDICE
 !                   ******************
 !
-     &( NPOIN,H,RECORD,AT,LISTIN )
+     &( NPOIN,RECORD,AT,LISTIN )
 !
 !***********************************************************************
 ! KHIONE    V7P3
@@ -12,7 +12,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |<->| TIME OF THE DATASET
-!| H              |<->| WATER DEPTH
 !| LISTIN         |-->| IF YES, INFORMATIONS PRINTED ON LISTING
 !| NPOIN          |-->| NUMBER OF POINT IN THE GEOMETRY MESH
 !| RECORD         |-->| TIME STEP OF THE DATASET
@@ -31,7 +30,6 @@
       INTEGER         , INTENT(IN)    :: NPOIN
       INTEGER         , INTENT(INOUT) :: RECORD
       DOUBLE PRECISION, INTENT(INOUT) :: AT
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: H
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -60,6 +58,8 @@
       CALL OS('X=C     ', X=PHIW, C=0.D0 )
 !     SUMPH: NET SUM OF ALL THERMAL FLUXES (WATER SURFACE)
       CALL OS('X=C     ', X=SUMPH, C=0.D0 )
+!     HWI: ICE WATER TRANSFER COEFF
+      CALL OS('X=C     ', X=HWI, C=0.D0 )
 !     SUMPH: NET SUM OF ALL THERMAL FLUXES (ICE COVER)
       CALL OS('X=C     ', X=SUMPH_ICE, C=0.D0 )
 !
@@ -69,8 +69,6 @@
 !
 !     FREEZING POINT OF WATER ( 0.oC BY DEFAULT )
       CALL OS('X=C     ', X=TMELT, C=CST_TMELT )
-!     FRAZIL ICE SEEDING RATE AT FREE SURFACE
-      CALL OS('X=C     ', X=SEED, C=SEEDR )
 !     MEAN TURBULENT KINETIC ENERGY FOR FRAZIL THERMAL GROWTH
       CALL OS('X=C     ', X=KGM, C=0.D0 )
 !     MEAN TURBULENT DISSIPATION RATE FOR FRAZIL THERMAL GROWTH
@@ -105,10 +103,6 @@
       CALL OS('X=C     ', X=THIFEM, C=0.D0 )
 !     SOLID ICE THICKNESS
       CALL OS('X=C     ', X=THIFEMS, C=0.D0 )
-!     FRAZIL ICE THICKNESS
-      CALL OS('X=C     ', X=THIFEMF, C=0.D0 )
-!     UNDERCOVER ICE THICKNESS
-      CALL OS('X=C     ', X=HUN, C=0.D0 )
 !
       CALL OS('X=C     ', X=ICESTR, C=FICE )
 !
@@ -138,10 +132,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     ADJUST INITIAL WATER DEPTH AS A RESULT OF ICE COVER
-!
-      CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
-      CALL OS('X=X+CY  ', X=H, Y=THIFEMF, C=-RHO_ICE/RO0 )
+!      NO MODIFICATION OF THE WATER DEPTH BY THE SOLID ICE COVER
+!      CALL OS('X=X+CY  ', X=H, Y=THIFEMS, C=-RHO_ICE/RO0 )
 !
 !-----------------------------------------------------------------------
 !
