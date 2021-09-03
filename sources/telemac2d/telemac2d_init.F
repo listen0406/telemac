@@ -618,7 +618,7 @@
         DTINI=DT
         EPS_FV=1.D-6
 !
-!       COMPUTE COORDINATES OF POINTS TO USE FOR FIELD 
+!       COMPUTE COORDINATES OF POINTS TO USE FOR FIELD
 !       RECONSTRUCTION IN FINITE VOLUME DIFFUSION SOLVER
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING FIELD_REC_SEG'
         CALL FIELD_REC_SEG(MESH%X%R,MESH%Y%R,MESH%COORDG%R,
@@ -1194,7 +1194,7 @@
             DO ITRAC=1,NTRAC
             CALL BILANT1(H,UCONV,VCONV,HPROP,T3,T4,T5,T6,
      &                   LT,TOTAL_ITER,ENTET,MASKTR,
-     &                   T%ADR(1)%P,TN%ADR(1)%P,TETAT,
+     &                   T%ADR(ITRAC)%P,TN%ADR(ITRAC)%P,TETAT,
      &                   MASSOU(ITRAC),MSK,MASKEL,MESH,
      &                   FLUTSOR(ITRAC),FLUTENT(ITRAC),EQUA,ITRAC)
             ENDDO
@@ -1249,7 +1249,7 @@
      &           (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
             ELSE
-!     POINT HAS NO INFORMATION 
+!     POINT HAS NO INFORMATION
               DIRMOY%R(I) = 0.D0
             ENDIF
           ENDDO
