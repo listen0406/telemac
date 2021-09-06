@@ -87,7 +87,7 @@ class VnvStudy(AbstractVnvStudy):
             vnv_plot2d('BOTTOM', geo, record=0,
                 plot_mesh=True,
                 filled_contours=False,
-                annotate_liq_bnd=True,
+                annotate_bnd=True,
                 fig_size=(14, 9),
                 fig_name='img/mesh2',
                 x_label='$x$ $(m)$',
