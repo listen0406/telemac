@@ -236,7 +236,6 @@
         STOP
       ENDIF
 !
-      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
       IF(CFLWTD.GE.1.D0) THEN
         IF(ENTET) THEN
           WRITE(LU,*) 'WARNING: CFL NOT GIVEN OR >1 !...! '

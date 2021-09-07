@@ -68,7 +68,7 @@ module M_LEC_APPORT_PLUIE_I
    integer :: nombre_apport, iapport, nbloi
    integer :: retour          ! code de retour des fonctions intrinseques
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
 
    end subroutine LEC_APPORT_PLUIE
 

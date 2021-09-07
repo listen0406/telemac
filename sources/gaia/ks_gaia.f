@@ -67,15 +67,15 @@
 !
 !
 ! TOTAL BED ROUGHNESS --> KS
-!       IKS= 0: FLAT BED     KS=KSP
-!       IKS = 1: RIPPLED BED KS= KSP + KSR
-!       IKS=3 :  DUNED BED   KS= KSP +KSR +KSMR +KSD
+!       IKS= 1: FLAT BED     KS=KSP
+!       IKS = 2: RIPPLED BED KS= KSP + KSR
+!       IKS= 3:  DUNED BED   KS= KSP +KSR +KSMR +KSD
 !
-      IF(IKS.EQ.0) THEN
+      IF(IKS.EQ.1) THEN
 !
         CALL OS('X=Y     ', X=KS, Y=KSP)
 !
-      ELSEIF(IKS.EQ.1) THEN
+      ELSEIF(IKS.EQ.2) THEN
 !
         IF(HOULE) THEN
 !         WIBERG AND HARRIS: KSR (RIPPLES)

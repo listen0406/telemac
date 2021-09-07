@@ -44,6 +44,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
       USE DECLARATIONS_GAIA
       USE INTERFACE_GAIA, EX_GAIA_INIT => GAIA_INIT
       USE INTERFACE_HERMES
@@ -407,6 +408,14 @@
         IF(TROUVE(12).EQ.1) TW%TYPR='Q'
         IF(TROUVE(13).EQ.1) THETAW%TYPR='Q'
 !
+!       THETAW in GAICOU is in ° but not necessary in trigo
+!       Transformation in trigo for GAIA
+        IF(.NOT.CONV_WAVES)THEN
+          DO I=1,NPOIN
+            THETAW%R(I)= 90.D0-THETAW%R(I)
+            THETAW%R(I)= MODULO(THETAW%R(I),360.D0)
+          ENDDO
+        ENDIF
       ENDIF
 !
       AT0=T_TEL
@@ -442,6 +451,14 @@
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !       incident wave direction
         CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+!       THETAW_TEL is in ° but not necessary in trigo
+!       Transformation in trigo for GAIA
+        IF(.NOT.TRIGO)THEN
+          DO I=1,NPOIN
+            THETAW%R(I)= 90.D0-THETAW%R(I)
+            THETAW%R(I)= MODULO(THETAW%R(I),360.D0)
+          ENDDO
+        ENDIF
 !       Wave period
         CALL OS( 'X=Y     ', TW, TW_TEL)
 !       significant wave height
@@ -643,9 +660,9 @@
 !
       CALL OS('X=N(Y,Z)',X=UNORM,Y=U2D,Z=V2D)
 !
-!     DIRECTION OF CURRENT (° and trigo)
-!     ATAN2(Y,Z)
-      CALL OS('X=A(Y,Z)',X=THETAC,Y=V2D,Z=U2D)
+!     DIRECTION OF CURRENT THETAC (° and trigo )
+!                                 (same convention as THETAW in GAIA)
+      CALL BEDLOAD_DIRECTION_GAIA(U2D,V2D,NPOIN,PI,THETAC)
 !     radians to  degres
       DO I=1,NPOIN
         THETAC%R(I)=THETAC%R(I)*180/PI
@@ -692,7 +709,7 @@
 !
       IF(DEBUG.GT.0) WRITE(LU,*) 'INIT_TRANSPORT_GAIA'
       CALL INIT_TRANSPORT_GAIA(HIDING,NSICLA,NPOIN,
-     &   T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T14,
+     &   T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T13,T14,
      &   CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,COEFPN,SLOPEFF,
      &   SUSP,QS,QSCL,QSCL_C,QSCL_S,
      &   UNORM,U2D,V2D,HN,CF,MU,TOB,TOBW,UW,TW,THETAW,FW,HOULE,

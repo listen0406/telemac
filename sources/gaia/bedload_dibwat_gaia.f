@@ -4,7 +4,7 @@
 !
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
-     & UW1, UW2, TW1, TW2, THETAC, FCW, QSC,XMVS)
+     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC)
 !
 !***********************************************************************
 ! GAIA
@@ -33,14 +33,16 @@
 !>@param[in,out] ALPHAW Angle between wave and current
 !>@param[in,out] T2     Work bief_obj structure
 !>@param[in,out] T3     Work bief_obj structure
+!>@param[in,out] T10    Work bief_obj structure
 !>@param[in,out] UCW    Mean current projected in the wave direction
 !>@param[in,out] UCN    Mean current at an angle to the wave
 !>@param[in,out] UW1    Mean current in the wave direction
 !>@param[in,out] UW2    Mean current in the opposite direction
 !>@param[in,out] TW1    Mid period (u(t)>0)
 !>@param[in,out] TW2    Mid period (u(t)<0)
-!>@param[in,out] THETAC Current angle to the x axis
+!>@param[in]     THETAC Current angle to the x axis
 !>@param[in]     FCW    Wave-current friction factor
+!>@param[in,out] T13    Work bief_obj structure
 !>@param[in,out] QSC    Bed load transport rate
 !>@param[in]     XMVS   Sediment density
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,15 +57,16 @@
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, CF, TOB, TOBW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAC
       INTEGER,          INTENT(IN)    :: NPOIN
       DOUBLE PRECISION, INTENT(IN)    :: XMVE, DENS, GRAV, DCLA, XWC, PI
       DOUBLE PRECISION, INTENT(IN)    :: XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW          ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2, T3          !
-      TYPE(BIEF_OBJ),   INTENT(INOUT) ::  UCW, UCN ! WORK ARRAY T4, T5, T6
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1   ! WORK ARRAY T7, T8, T9
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TW2, THETAC     ! WORK ARRAY T10, T11
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW, QSC        ! WORK ARRAY T12
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T2, T3
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCW, UCN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UW1, UW2, TW1
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TW2, T10, T13
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FCW, QSC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -83,15 +86,19 @@
 !======================================================================!
 !======================================================================!
 !
-!     ANGLE OF VELOCITY WITH OX
-!
-      CALL BEDLOAD_DIRECTION_GAIA(U2D,V2D,NPOIN,PI,THETAC)
+!     ANGLE OF VELOCITY WITH OX (IN RADIANS)
+!     ANGLE OF WAVES WITH OX (IN RADIANS)
+!     ALPHAW: ANGLE DIFFERENCE (IN RADIANS)
+      DO I=1,NPOIN
+!       T10 IS THETAC IN RADIANS
+        T10%R(I) = THETAC%R(I)*PI/180.D0
+!       T13 IS THETAW IN RADIANS
+        T13%R(I) = THETAW%R(I)*PI/180.D0
+        ALPHAW%R(I) = T13%R(I)-T10%R(I)
+      ENDDO
 !
 !     PROJECTIONS OF UNORM IN THE WAVE DIRECTION
 !
-      CALL OS('X=CY    ', X=ALPHAW, Y=THETAW, C=-PI/180.D0)
-      CALL OS('X=X+C   ', X=ALPHAW, C=0.5D0*PI)
-      CALL OS('X=Y-Z   ', X=ALPHAW, Y=ALPHAW, Z=THETAC)
       CALL OS('X=COS(Y)', X=T2    , Y=ALPHAW)
       CALL OS('X=SIN(Y)', X=T3    , Y=ALPHAW)
       CALL OS('X=YZ    ', X=UCW   , Y=UNORM , Z=T2)

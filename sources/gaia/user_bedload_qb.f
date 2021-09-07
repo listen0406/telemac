@@ -23,7 +23,7 @@
 !>@param[in]     HOULE
 !>@param[in]     HW
 !>@param[in]     TW
-!>@param[in]     THETAW
+!>@param[in]     THETAW (DEG WRT OX AXIS)
 !>@param[in,out] TOB
 !>@param[in,out] TOBW
 !>@param[in,out] TOBCW_MEAN

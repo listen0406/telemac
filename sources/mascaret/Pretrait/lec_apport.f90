@@ -79,7 +79,7 @@ subroutine LEC_APPORT ( &
    integer, allocatable :: itab1(:),itab2(:)
    real(double), allocatable :: rtab1(:),rtab2(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    !character(132) :: !arbredappel_old
 
    !========================= Instructions ===========================

@@ -314,7 +314,7 @@ However there are dedicated keywords: \telkey{SCHEME FOR ADVECTION OF TRACERS}
 and \telkey{SCHEME FOR ADVECTION OF K-EPSILON},
 
 \item \telkey{MATRIX STORAGE} = 3 is mandatory with some distributive schemes
-for advection (= 3, 13, or 14).
+for advection (= 3, 13, 14 or LIPS).
 \end{itemize}
 \end{WarningBlock}
 
@@ -692,10 +692,14 @@ LIPS scheme.
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD schemes (13 and 14) and LIPS require the keywords
-  \telkey{TIDAL FLATS} = YES
-+ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
-+ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2.
+% Temporary commented for LIPS and need of TIDAL FLATS = YES
+%NERD schemes (13 and 14) and LIPS require the keywords
+%  \telkey{TIDAL FLATS} = YES
+NERD schemes (13 and 14) with \telkey{TIDAL FLATS} = YES
+require the keywords
+  \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default value)
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2
++ \telkey{MASS-LUMPING FOR DEPTH}.
 \end{WarningBlock}
 
 The keyword \telkey{MINIMAL VALUE FOR DEPTH} the default value of which is
@@ -816,7 +820,7 @@ The choice between the two storage methods can be done using the keyword
 \end{itemize}
 
 \telkey{MATRIX STORAGE} = 3 is mandatory with some distributive schemes
-for advection (= 3, 13 or 14).
+for advection (= 3, 13, 14 or LIPS).
 
 \subsection{Velocities projection}
 

@@ -1,201 +1,209 @@
 !                   ************************
                     SUBROUTINE SOURCE_ICOVER
 !                   ************************
-     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,GRAV,KARMAN,CHESTR,DT,AT)
+!
+     &(NPOIN,TEXP,TN,HN,DT)
 !
 !***********************************************************************
 ! KHIONE   V7P2                                             02/11/2016
 !***********************************************************************
 !
-!brief    COMPUTES CONTRIBUTION TO MOMENTUM FORCES AND WATER LEVEL
-!+        TERMS RESULTING FROM ICE PROCESSES.
-!
-!history  F. SOUILLE (EDF)
-!+        30/10/2019
-!+        V8P0
-!+        Updated friction source term
+!brief    COMPUTES CONTRIBUTION TO TRACER SOURCE TERMS RESULTING
+!+        FROM FRAZIL ICE PROCESSES.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT         |-->| TIME IN SECONDS
-!| CHESTR     |-->| FRICTION COEFFICIENT
 !| DT         |-->| TIME STEP
-!| FU         |<->| SOURCE TERMS ON VELOCITY U
-!| FV         |<->| SOURCE TERMS ON VELOCITY V
-!| GRAV       |-->| GRAVITY
-!| H          |-->| WATER DEPTH
-!| KARMAN     |-->| VON KARMAN'S CONSTANT
+!| HN         |-->| WATER DEPTH AT TIME N
+!| IND_T      |-->| TRACER INDEX FOR WATER TEMPERATURE
+!| LAMBD0     |-->| LATITUDE OF ORIGIN POINT (KEYWORD, IN DEGREES)
+!| MARDAT     |-->| DATE (YEAR,MONTH,DAY)
+!| MARTIM     |-->| TIME (HOUR,MINUTE,SECOND)
 !| NPOIN      |-->| NUMBER OF NODES IN THE MESH
-!| T1         |<->| WORKING ARRAY
-!| T2         |<->| WORKING ARRAY
-!| T3         |<->| WORKING ARRAY
-!| U          |-->| X COMPONENT OF THE VELOCITY
-!| V          |-->| Y COMPONENT OF THE VELOCITY
-!| WINDX      |<->| FIRST COMPONENT OF WIND VELOCITY
-!| WINDY      |<->| SECOND COMPONENT OF WIND VELOCITY
+!| NTRAC      |-->| NUMBER OF TRACERS
+!| TEXP       |<--| EXPLICIT SOURCE TERM.
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY: ICOVER_IMPACT,BD_ICE,RHO_AIR,FICE,
-     &                               FICE_MAX,VZ,IFROT,IFICE,ICESTR,
-     &                               THIE,THIFEMS,THIFEMF,HUN,RO0
-!
-      USE METEO_TELEMAC,       ONLY: SYNC_METEO,WINDX,WINDY
+      USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,IND_T,ICETYPE,
+     &                ICELOC,ICETYPEP,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
+     &                TMELT,IND_DCI,IND_DTI,PRE_MIN,DYN_ICOVER,HWI,
+     &                SUM_SRCP,IPREC
+      USE METEO_TELEMAC, ONLY : SYNC_METEO
+      USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
+     &                           WATERICE_HEAT_COEF
+      USE FREEZEUP_KHIONE, ONLY : THERMAL_GROWTH,MELTING_POINT,
+     &  SEEDING,SECONDARY_NUCLEATION,FLOCCULATION_BREAKUP,
+     &  TURBULENT_PARAMETERS,EROSION_DEPOSITION
       USE INTERFACE_KHIONE, EX_SOURCE_ICOVER => SOURCE_ICOVER
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER,          INTENT(IN)    :: NPOIN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3
-      DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR, H,U,V
+      INTEGER, INTENT(IN)            :: NPOIN
+!
+      DOUBLE PRECISION,INTENT(IN)    :: DT
+!
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                     :: I
-      DOUBLE PRECISION            :: SP_EAU
-      DOUBLE PRECISION            :: VMAG,WMAG,CD,CSTAR,CWSTAR,VZ31
-      DOUBLE PRECISION            :: VZ32,UNTIER,UNSIX
-      DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
+      INTEGER                     :: I,IT,IL,ITP
+      DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
+      DOUBLE PRECISION            :: SRCCI_P,SRCCI_M,SRCCI
+      DOUBLE PRECISION            :: SRCTI_P,SRCTI_M,SRCTI
+      DOUBLE PRECISION            :: SRCTI_TMP,SRCTI_BDI
+      DOUBLE PRECISION            :: CIDIFF,TIDIFF
 !
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!=======================================================================
-!
-!     FOR GOOD MEASURE - SHOULD BE DONE AT THE TELEMAC-2D LEVEL
-!
-!-----------------------------------------------------------------------
-!
-!     NOTE THAT "AT" FROM PROSOU IS AREADY TOO FAR GONE
-      CALL SYNC_METEO(AT-DT)
-!
+      INTRINSIC MAX
 !
 !=======================================================================
 !
-!     STATIC BORDER ICE GROWTH
+!     DYNAMIC AND STATIC ICE COVER EVOLUTION
 !
 !-----------------------------------------------------------------------
 !
-      IF( BD_ICE ) THEN
-!
-!-----------------------------------------------------------------------
-!       PREPARATION TO STATIC BORDER ICE GROWTH
-!
-        CSTAR  = 0.25D0
-        CWSTAR = 1.D0
-        CD     = 1.3D-3
-        UNTIER = 1.D0/3.D0
-        UNSIX  = 1.D0/6.D0
+      IF( THERMAL_BUDGET ) THEN
 !
         DO I = 1,NPOIN
 !
-! ~~>     WIND SPEED EFFECTS ON ICE
-          WMAG = SQRT( WINDX%R(I)**2 + WINDY%R(I)**2 )
-! ~~>     FLOW SPEED EFFECTS ON ICE
-          VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
+! ~~>     DOES NOT APPLY HEAT EXCHANGES ON DRY BANKS
+          IF( HN%R(I).GT.EPS ) THEN
 !
-! ~~>     VERTICAL TURBULENT INTENSITY /!\ REPLACE BY CF%R
-          VZ31 = ( SQRT( CSTAR*GRAV ) * VMAG*CHESTR%R(I)
-     &             / MAX( H%R(I), 0.05D0 )**UNSIX)**3
-          VZ32 = CWSTAR * (CD*RHO_AIR/RO0)**(1.5D0)*WMAG**3
-          VZ%R(I) = (VZ31 + VZ32)**UNTIER
+! ~~>       INIT ICE COVER SOURCES
+            SRCTI_TMP = 0.D0
+            SRCTI_BDI = 0.D0
+            IF(DYN_ICOVER) THEN
+              SRCCI_M = 0.D0
+              SRCTI_M = 0.D0
+              SRCCI_P = 0.D0
+              SRCTI_P = 0.D0
+            ENDIF
 !
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       MASS EXCHANGES BETWEEN SUSPENDED FRAZIL ICE AND
+!           THE ICE COVER I.E. DEPOSITION AND EROSION
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(IPREC.GT.0)THEN
+!             DYNAMIC ICE LAYER
+              IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
+                IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
+     &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
+                  SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
+                ELSE
+                  SRCTI_M = -SUM_SRCP%R(I)
+                ENDIF
+!             STATIC ICE LAYER (BORDER ICE)
+              ELSE
+                IF(ICETYPE%I(I).GT.1) THEN
+                  SRCTI_BDI = -SUM_SRCP%R(I)
+                ENDIF
+              ENDIF
+            ENDIF
+!
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
+!           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            IF(ANFEM%R(I).GT.0.D0) THEN
+              CALL ICOVER_GROWTH( SRCTI_TMP,TN%ADR(IND_T)%P%R(I),
+     &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I),DT)
+!
+!             DYNAMIC ICE LAYER
+              IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
+                IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
+                  IF (SRCTI_TMP.LE.0.D0) THEN
+                    SRCCI_P = SRCTI_TMP/PRE_MIN
+                  ENDIF
+                ELSE
+                  SRCTI_P = SRCTI_TMP
+                ENDIF
+!
+!             STATIC ICE LAYER (BORDER ICE)
+              ELSE
+                IF(ICETYPE%I(I).GT.1) THEN
+                  SRCTI_BDI = SRCTI_BDI + SRCTI_TMP
+                  IF( SRCTI_BDI.LE.(-1.D0*THIFEMS%R(I)) ) THEN
+!                   COMPLETE MELTDOWN OF STATIC ICE COVER
+                    THIFEMS%R(I) = 0.D0
+                  ELSE
+!                   STANDARD THERMAL EXPANSION OR MELTING
+                    THIFEMS%R(I) = THIFEMS%R(I) + SRCTI_BDI*DT
+                  ENDIF
+                ENDIF
+              ENDIF
+            ENDIF
+!
+!           COMPLETE MELT DOWN OF BORDER ICE
+            IF( THIFEMS%R(I).LE.0.D0 .AND.
+     &          ANFEM%R(I).LE.0.D0 ) THEN
+              IT = ICETYPE%I(I)
+              ITP = ICETYPEP%I(I)
+              IL = ICELOC%I(I)
+              IF( IT.EQ.2 ) ICETYPE%I(I) = 1
+              IF( IL.EQ.3 ) ICELOC%I(I) = 1
+              IF( ITP.EQ.2 ) ICETYPEP%I(I) = 1
+            ENDIF
+!
+! ~~>       EXPLICIT SOURCE TERM FOR THE ICE COVER
+!           **************************************
+            IF(DYN_ICOVER) THEN
+              SRCCI = SRCCI_M + SRCCI_P
+              SRCTI = SRCTI_M + SRCTI_P
+!
+! ~~>         SPLITING OF THE SOURCES
+!
+!             SURFACE FRACTION LOWER THAN MAXIMUM
+!             > SOURCE ON SURFACE FRACTION / CONSTANT THICKNESS
+              IF(TN%ADR(IND_DCI)%P%R(I).LT.1.D0) THEN
+!               IF SOURCE GIVES GREATER SURFACE FRACTION THAN 1
+!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
+                IF(TN%ADR(IND_DCI)%P%R(I) +
+     &             DT*SRCCI.GT.1.D0) THEN
+                  CIDIFF = 1.D0 - TN%ADR(IND_DCI)%P%R(I)
+                  SRCTI = PRE_MIN*(SRCCI - CIDIFF/DT)
+                  SRCCI = CIDIFF/DT
+!               IF SOURCE GIVES SURFACE FRACTION LOWER THAN 1
+!               > UPDATE OF SURFACE FRACTION AT MINIMAL THICKNESS
+                ELSE
+                  SRCTI = 0.D0
+                ENDIF
+!             SURFACE FRACTION AT MAXIMUM
+!             > SOURCE ON SURFACE THICKNESS
+              ELSE
+!               IF SOURCE GIVES LOWER THICKNESS THAN PRE_MIN
+!               > SPLIT SOURCE AND UPDATE BOTH FRACTION AND THICKNESS
+                IF(MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN) + 
+     &             DT*SRCTI.LT.PRE_MIN) THEN 
+                  TIDIFF = PRE_MIN - MAX(TN%ADR(IND_DTI)%P%R(I),PRE_MIN)
+                  ! HERE SRCTI<0 AND -TIDIFF>0
+                  SRCCI = (SRCTI - TIDIFF/DT)/PRE_MIN 
+                  SRCTI = TIDIFF/DT
+!               IF SOURCE GIVES GREATER THICKNESS THAN PRE_MIN
+!               > UPDATE OF THICKNESS AT MAXIMAL SURFACE FRACTION
+                ELSE
+                  SRCCI = 0.D0
+                ENDIF
+              ENDIF
+!
+! ~~>         COMPLETE MELTDOWN OF DYNAMIC ICE COVER (MIN LIMITORS)
+              SRCTI = MAX(SRCTI, -TN%ADR(IND_DTI)%P%R(I)/DT)
+              SRCCI = MAX(SRCCI, -TN%ADR(IND_DCI)%P%R(I)/DT)
+!
+! ~~>         SOURCE FOR ICE COVER FRACTION
+              TEXP%ADR(IND_DCI)%P%R(I) = TEXP%ADR(IND_DCI)%P%R(I)
+     &                                 + SRCCI
+! ~~>         SOURCE FOR ICE COVER THICKNESS
+              TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
+     &                                 + SRCTI
+            ENDIF
+!
+          ENDIF !HN.GT.EPS
         ENDDO
-!
       ENDIF
-!
-!
-!=======================================================================
-!
-!     THERMAL BALANCE AND ICE COVER GROWTH
-!
-!     FOLLOW-UP IMPACT ON THE HYDRODYNAMICS
-!
-!     TODO: Implement THERMAL_BUDGET=TRUE
-!
-!=======================================================================
-!
-!     ICE COVER IMPACT ON HYDRODYNAMICS
-!
-!-----------------------------------------------------------------------
-!
-      IF( ICOVER_IMPACT ) THEN
-!
-! ~~>   PREPARATORY WORK
-!
-!       COMPUTATION OF TOTAL ICE THICKNESS
-        CALL OS( 'X=Y+Z   ', X=T2,Y=THIFEMS,Z=THIFEMF )
-        CALL OS( 'X=X+Y   ', X=T2,Y=HUN)
-!
-!       COMPUTATION OF SURFACE ICE GRADIENTS (TODO)
-!        CALL OS( 'X=Y+Z   ', X=T1,Y=H,Z=ZF)
-!        CALL OS( 'X=Y+CZ  ', X=T1,Y=T1,Z=T2,C=RHO_ICE/RO0 )
-!        CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,1.D0,T1,
-!     &    S,S,S,S,S,MESH,MSK,T3)
-!        CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,1.D0,T1,
-!     &    S,S,S,S,S,MESH,MSK,T3)
-!        IF(NCSIZE.GT.1) THEN
-!          CALL PARCOM(DCOVX,2,MESH)
-!          CALL PARCOM(DCOVY,2,MESH)
-!        ENDIF
-!        CALL OS( 'X=XY    ',X=DCOVX,Y=UNSV2D )
-!        CALL OS( 'X=XY    ',X=DCOVY,Y=UNSV2D )
-!
-!       UPDATE FRICTION IF LINEAR FRICTION COEF LAW IS SELECTED
-        IF (IFICE .EQ. 1) THEN
-          IF(IFROT.EQ.4) THEN
-            CALL OS( 'X=CY    ', X=ICESTR, Y=T2, C=( FICE/THIE ) )
-            CALL OS( 'X=+(Y,C)', X=ICESTR, Y=ICESTR, C=FICE )
-            CALL OS( 'X=-(Y,C)', X=ICESTR, Y=ICESTR, C=FICE_MAX )
-          ELSE
-            WRITE(LU,*) 'IF LINEAR FRICTION IS SELECTED'
-            WRITE(LU,*) 'PLEASE SELECT MANNING LAW'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDIF
-!
-        CALL FRICTION_KHIONE(NPOIN,IFROT,GRAV,KARMAN,ICESTR,T1,H,U,V)
-!
-!       COMPUTATION WATER ELEVATION
-        CALL OS( 'X=+(Y,C)', X=T3, Y=H, C=EPS )
-!
-! ~~>   EFFECT OF THE ICE COVER ON THE HYDRODYNAMICS
-        DO I = 1,NPOIN
-!         T1: ICE FRICTION COEFFICIENT
-!         T2: TOTAL ICE THICKNESS
-!         T3: WATER DEPTH
-!
-          IF(T2%R(I).GT.EPS) THEN
-            SP_EAU = SQRT( U%R(I)**2 + V%R(I)**2 )
-            IF( H%R(I).LT.EPS ) SP_EAU =
-     &        MAX( SP_EAU, SQRT(GRAV*(EPS-H%R(I))*H%R(I)/EPS) )
-!
-! ~~>       UPDATE SOURCE TERM WITH ICE COVER FRICTION
-            FU%R(I) = FU%R(I) - 0.5D0 * T1%R(I)*SP_EAU*U%R(I) / T3%R(I)
-            FV%R(I) = FV%R(I) - 0.5D0 * T1%R(I)*SP_EAU*V%R(I) / T3%R(I)
-!
-! ~~>       LOCAL STATIC PRESSURE INCREASE DUE TO ICE THICKNESS (TODO)
-!            IF( H%R(I).GT.EPS ) THEN
-!              PATMOS%R(I) = PATMOS%R(I) + GRAV * RHO_ICE * T2%R(I)
-!            ENDIF
-          ENDIF
-        ENDDO
-!
-! ~~>   SEEPAGE (TODO)
-!
-      ENDIF
-!
-!=======================================================================
-!
-!     CLOGGING
-!
-!     NO IMPACT ON THE HYDRODYNAMICS
-!
-!     TODO: Implement CLOGGING=TRUE
 !
 !-----------------------------------------------------------------------
 !

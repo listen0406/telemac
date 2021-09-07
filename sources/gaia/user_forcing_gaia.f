@@ -12,7 +12,7 @@
 !!         Impose values of :
 !!         -  wave height:                     HW
 !!         -  wave period:                     TW
-!!         -  wave direction (wrt to Oy axis): THETAW
+!!         -  wave direction of propagation (deg wrt to Ox axis): THETAW
 !
 !>@warning  User subroutine; does nothing by default
 !
