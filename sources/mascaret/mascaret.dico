@@ -367,7 +367,7 @@ PATHNODE = 'parametresModelePhysique/interpolLinStrickler'
 ////////////////////// PARAMETRES NUMERIQUES //////////////////////////
 /
 NOM = 'TERMES NON HYDROSTATIQUES POUR LE NOYAU TRANSCRITIQUE'
-NOM1 = 'TERMES NON HYDROSTATIQUES POUR LE NOYAU TRANSCRITIQUE'
+NOM1 = 'HYDROSTATIC TERMS FOR TRANSCRITICAL KERNEL'
 TYPE = LOGICAL
 INDEX = 28
 TAILLE = -1
@@ -377,12 +377,14 @@ MNEMO = ''
 RUBRIQUE = 'MODELISATION PHYSIQUE';'';''
 RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Prise en compte de termes additionnels dans les equations de 
+Saint Venant du à la prise en compte de la pression non-hydrostatique
+ (ondes de Favre)'
+AIDE1 = 'Additional non-hydrostatics terms in Saint Venant equations
 PATHNODE = 'parametresNumeriques/termesNonHydrostatiques'
 /
 NOM = 'ATTENUATION DE LA CONVECTION'
-NOM1 = 'ATTENUATION DE LA CONVECTION'
+NOM1 = 'ATTENUATION OF CONVECTION'
 TYPE = LOGICAL
 INDEX = 38
 TAILLE = -1
@@ -397,7 +399,7 @@ AIDE1 = ''
 PATHNODE = 'parametresNumeriques/attenuationConvection'
 /
 NOM = 'APPORT DE DEBIT DANS LA QUANTITE DE MVT'
-NOM1 = 'APPORT DE DEBIT DANS LA QUANTITE DE MVT'
+NOM1 = 'INFLOW CONTRIBUTION IN MOMENTUM'
 TYPE = INTEGER
 INDEX = 900
 TAILLE = -1
@@ -407,12 +409,15 @@ MNEMO = ''
 RUBRIQUE = 'MODELISATION PHYSIQUE';'';''
 RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Introduction d''un moment du au debit lateral dans l'equation
+ de quantite de mouvement'
+AIDE1 = 'The inflow modifies the momentum equation (otherwise, the
+inflow is considered perpendicular to the flow and does not bring
+any momentum)'
 PATHNODE = 'parametresNumeriques/apportDebit'
 /
 NOM = 'CALCUL D''UNE ONDE DE SUBMERSION'
-NOM1 = 'CALCUL D''UNE ONDE DE SUBMERSION'
+NOM1 = 'FLOOD WAVE CALCULATION'
 TYPE = LOGICAL
 INDEX = 5
 TAILLE = -1
@@ -422,12 +427,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Calculs d''ondes de submersions en presence d''un barrage'
+AIDE1 = 'Flood waves calculations with dam'
 PATHNODE = 'parametresNumeriques/calcOndeSubmersion'
 /
 NOM = 'FROUDE LIMITE POUR LES CONDITIONS LIMITES'
-NOM1 = 'FROUDE LIMITE POUR LES CONDITIONS LIMITES'
+NOM1 = 'FROUDE LIMIT AT BOUNDARIES'
 TYPE = REAL
 INDEX = 2
 TAILLE = -1
@@ -437,12 +442,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nombre de Froude en condition limite'
+AIDE1 = 'Froude number at boundaries'
 PATHNODE = 'parametresNumeriques/froudeLimCondLim'
 /
 NOM = 'TRAITEMENT IMPLICITE DU FROTTEMENT'
-NOM1 = 'TRAITEMENT IMPLICITE DU FROTTEMENT'
+NOM1 = 'IMPLICIT TREATMENT OF FRICTION'
 TYPE = LOGICAL
 INDEX = 20
 TAILLE = -1
@@ -452,12 +457,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Traitement implicite du terme de frottement'
+AIDE1 = 'Implicit treatment of friction term'
 PATHNODE = 'parametresNumeriques/traitImplicitFrot'
 /
 NOM = 'HAUTEUR D''EAU MINIMALE'
-NOM1 = 'HAUTEUR D''EAU MINIMALE'
+NOM1 = 'MINIMUM WATER DEPTH'
 TYPE = REAL
 INDEX = 335
 TAILLE = -1
@@ -472,7 +477,7 @@ AIDE1 = ''
 PATHNODE = 'parametresNumeriques/hauteurEauMini'
 /
 NOM = 'IMPLICITATION DU NOYAU TRANSCRITIQUE'
-NOM1 = 'IMPLICITATION DU NOYAU TRANSCRITIQUE'
+NOM1 = 'IMPLICITATION OF TRANSCRITICAL KERNEL'
 TYPE = LOGICAL
 INDEX = 25
 TAILLE = -1
@@ -482,12 +487,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Utilisation du schema implicite pour le noyau transcritique'
+AIDE1 = 'Use of the implicit scheme in the transcrical kernel'
 PATHNODE = 'parametresNumeriques/implicitNoyauTrans'
 /
 NOM = 'OPTIMISATION DU NOYAU TRANSCRITIQUE'
-NOM1 = 'OPTIMISATION DU NOYAU TRANSCRITIQUE'
+NOM1 = 'OPTIMIZATION OF TRANSCRITICAL KERNEL'
 TYPE = LOGICAL
 INDEX = 27
 TAILLE = -1
@@ -497,12 +502,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Option pour optimiser le noyau transcritique'
+AIDE1 = 'Option to optimize transcritical kernel'
 PATHNODE = 'parametresNumeriques/optimisNoyauTrans'
 /
 NOM = 'PERTES DE CHARGE AUTOMATIQUE NOYAU TRANSCRITIQUE'
-NOM1 = 'PERTES DE CHARGE AUTOMATIQUE NOYAU TRANSCRITIQUE'
+NOM1 = 'AUTOMATIC HEADLOSSES TRANSCRITICAL KERNEL'
 TYPE = LOGICAL
 INDEX = 26
 TAILLE = -1
@@ -512,15 +517,16 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
 RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Prise en compte ou non des pertes de charge à la Borda due à
+un elargissement'
+AIDE1 = 'Automatic headlosses due to enlargement'
 PATHNODE = 'parametresNumeriques/perteChargeAutoElargissement'
 /
 ////////////////////// PARAMETRES TEMPORELS //////////////////////////
 /
 
 NOM = 'PAS DE TEMPS'
-NOM1 = 'PAS DE TEMPS'
+NOM1 = 'TIME STEP'
 TYPE = REAL
 INDEX = 3
 TAILLE = -1
@@ -531,11 +537,11 @@ RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit le pas de temps en secondes.'
-AIDE1 = ''
+AIDE1 = 'Define time step in seconds'
 PATHNODE = 'parametresTemporels/pasTemps'
 /
 NOM = 'TEMPS INITIAL'
-NOM1 = 'TEMPS INITIAL'
+NOM1 = 'INTIAL TIME'
 TYPE = REAL
 INDEX = 4
 TAILLE = -1
@@ -546,11 +552,11 @@ RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit le temps initial du calcul en secondes'
-AIDE1 = ''
+AIDE1 = 'Define intial calculation time in seconds'
 PATHNODE = 'parametresTemporels/tempsInit'
 /
 NOM = 'CRITERE D''ARRET DU CALCUL'
-NOM1 = 'CRITERE D''ARRET DU CALCUL'
+NOM1 = 'STOPPING CRITERION'
 TYPE = INTEGER
 INDEX = 6
 TAILLE = -1
@@ -560,12 +566,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Choix du critère d'arrêt du calcul'
+AIDE1 = 'Choice of stopping criterion'
 PATHNODE = 'parametresTemporels/critereArret'
 /
 NOM = 'NOMBRE DE PAS DE TEMPS'
-NOM1 = 'NOMBRE DE PAS DE TEMPS'
+NOM1 = 'NUMBER OF TIME STEPS'
 TYPE = INTEGER
 INDEX = 7
 TAILLE = -1
@@ -578,11 +584,11 @@ NIVEAU = 0
 AIDE =
 'Definit le nombre de pas de temps effectues lors de l"execution du
 code.'
-AIDE1 = ''
+AIDE1 = 'Define the number of time steps to compute'
 PATHNODE = 'parametresTemporels/nbPasTemps'
 /
 NOM = 'TEMPS MAXIMUM'
-NOM1 = 'TEMPS MAXIMUM'
+NOM1 = 'MAXIMAL TIME'
 TYPE = REAL
 INDEX = 5
 TAILLE = -1
@@ -592,12 +598,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le temps maximal atteint par la simulation en secondes'
+AIDE1 = 'Define maximal time to reach in simulation in seconds'
 PATHNODE = 'parametresTemporels/tempsMax'
 /
 NOM = 'POINT DE CONTROLE ABSCISSE'
-NOM1 = 'POINT DE CONTROLE ABSCISSE'
+NOM1 = 'CHECKPOINT ABSCISSA'
 TYPE = REAL
 INDEX = 391
 TAILLE = -1
@@ -607,12 +613,12 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit l''abscisse du point de controle pour l'arret du calcul'
+AIDE1 = 'Define the abscissa of the checkpoint (stopping criterion)'
 PATHNODE = 'parametresTemporels/abscisseControle'
 /
 NOM = 'COTE MAXIMALE DE CONTROLE'
-NOM1 = 'COTE MAXIMALE DE CONTROLE'
+NOM1 = 'MAXIMAL ELEVATION AT CHECKPOINT'
 TYPE = REAL
 INDEX = 392
 TAILLE = -1
@@ -622,12 +628,13 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la cote maximale au point de controle 
+entrainant l''arret du calcul'
+AIDE1 = 'Define maximal elevation at checkpoint to stop computation'
 PATHNODE = 'parametresTemporels/coteMax'
 /
 NOM = 'POINT DE CONTROLE BIEF ASSOCIE'
-NOM1 = 'POINT DE CONTROLE BIEF ASSOCIE'
+NOM1 = 'CHEKPOINT REACH'
 TYPE = INTEGER
 INDEX = 322
 TAILLE = -1
@@ -637,12 +644,13 @@ MNEMO = 'NIT'
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le bief correspondant au point de controle pour le 
+critere d''arret du calcul'
+AIDE1 = 'Define the reach where the checkpoint is'
 PATHNODE = 'parametresTemporels/biefControle'
 /
 NOM = 'PAS DE TEMPS VARIABLE SUIVANT NOMBRE DE COURANT'
-NOM1 = 'PAS DE TEMPS VARIABLE SUIVANT NOMBRE DE COURANT'
+NOM1 = 'VARIABLE TIME STEP WITH COURANT NUMBER'
 TYPE = LOGICAL
 INDEX = 6
 TAILLE = -1
@@ -652,12 +660,14 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Option pour utiliser un pas de temps variable suivant la 
+valeur du nombre de Courant'
+AIDE1 = 'Option to use variable time step according to Courant 
+number value'
 PATHNODE = 'parametresTemporels/pasTempsVar'
 /
 NOM = 'NOMBRE DE COURANT SOUHAITE'
-NOM1 = 'NOMBRE DE COURANT SOUHAITE'
+NOM1 = 'COURANT NUMBER'
 TYPE = REAL
 INDEX = 6
 TAILLE = -1
@@ -667,14 +677,15 @@ MNEMO = ''
 RUBRIQUE = 'PARAMETRES TEMPORELS';'';''
 RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre de Courant souhaite pour le calcul'
+AIDE1 = 'Define the Courant number value to maintain during 
+calculation'
 PATHNODE = 'parametresTemporels/nbCourant'
 /
 //////////////////// PARAMETRES DE CALAGE AUTO ////////////////////////
 /
 NOM = 'OPTION CALAGE AUTO'
-NOM1 = 'OPTION CALAGE AUTO'
+NOM1 = 'OPTION AUTO CALIBRATION'
 TYPE = LOGICAL
 INDEX = 501
 TAILLE = -1
@@ -685,11 +696,11 @@ RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Option pour activer le calage automatique'
-AIDE1 = ''
+AIDE1 = 'Option to activate automatic calibration'
 PATHNODE = 'parametresCalageAuto/parametres/modeCalageAuto'
 /
 NOM = 'NOMBRE MAX D''ITERATIONS'
-NOM1 = 'NOMBRE MAX D''ITERATIONS'
+NOM1 = 'AUTO CALIBRATION MAXIMUM NUMBER OF ITERATIONS '
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -699,12 +710,14 @@ MNEMO = 'Calage_constantes%NITER'
 RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre maximal d''iterations sur le calcul du
+ gradient pendant le calage automatique'
+AIDE1 = 'Define the maximum number of iterations for automatic 
+calibration'
 PATHNODE = 'parametresCalageAuto/parametres/nbMaxIterations'
 /
 NOM = 'FICHIER RESULTAT DU CALAGE AUTO'
-NOM1 = 'FICHIER RESULTAT DU CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION RESULTS FILE'
 TYPE = STRING
 INDEX = -1
 TAILLE = 1
@@ -715,12 +728,12 @@ MNEMO = 'FichierResultatCalage%nom'
 RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le fichier de resultat du calage automatique'
+AIDE1 = 'Define the results file for automatic calibration results'
 PATHNODE = 'parametresCalageAuto/parametres/nomFichResult'
 /
 NOM = 'FICHIER DE LISTING DU CALAGE AUTO'
-NOM1 = 'FICHIER DE LISTING DU CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION LISTING FILE'
 TYPE = STRING
 INDEX = -1
 TAILLE = 1
@@ -731,12 +744,12 @@ MNEMO = 'FichierResultat1Calage%nom'
 RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le fichier listing du calage automatique'
+AIDE1 = 'Define the listing file for automatic calibration'
 PATHNODE = 'parametresCalageAuto/parametres/nomFichListing'
 /
 NOM = 'CHOIX DU LIT POUR CALAGE AUTO'
-NOM1 = 'SELECTED CHANNEL'
+NOM1 = 'AUTO CALIBRATION SELECTED CHANNEL'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -754,12 +767,12 @@ CHOIX1 =
 RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Choix du lit pour le calage automatique'
+AIDE1 = 'Choice of channel for automatic calibration'
 PATHNODE = 'parametresCalageAuto/parametres/typeLit'
 /
 NOM = 'PRECISION CONVERGENCE'
-NOM1 = 'CONVERGENCE TOLERANCE'
+NOM1 = 'AUTO CALIBRATION CONVERGENCE TOLERANCE'
 TYPE = REAL
 INDEX = -1
 TAILLE = 1
@@ -769,12 +782,12 @@ MNEMO = 'Calage_constantes%Precis'
 RUBRIQUE = 'CALAGE AUTO';'PARAMETRES';''
 RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la precision requise pour la convergence'
+AIDE1 = 'Define maximal error value for automatic calibration'
 PATHNODE = 'parametresCalageAuto/parametres/precision'
 /
 NOM = 'NOMBRE DE ZONES POUR CALAGE AUTO'
-NOM1 = 'NOMBRE DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF AREAS'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -784,12 +797,13 @@ MNEMO = 'nb_zone_frottement'
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre de zones pour le calage automatique'
+AIDE1 = 'Define the number of areas for the
+automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/nbZones'
 /
 NOM = 'ABSCISSES DE DEBUT DE ZONES POUR CALAGE AUTO'
-NOM1 = 'ABSCISSES DE DEBUT DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION STARTING ABSCISSAE OF ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -799,12 +813,13 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les abscisses de debut de zones pour le calage automatique'
+AIDE1 = 'Define the starting abscissae for each zone in the automatic 
+calibration process'
 PATHNODE = 'parametresCalageAuto/zones/absDebZone'
 /
 NOM = 'ABSCISSES DE FIN DE ZONES POUR CALAGE AUTO'
-NOM1 = 'ABSCISSES DE FIN DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION ENDING ABSCISSAE OF ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -814,12 +829,13 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les abscisses de fin de zones pour le calage automatique'
+AIDE1 = 'Define the last abscissae for each zone in the automatic
+ calibration process'
 PATHNODE = 'parametresCalageAuto/zones/absFinZone'
 /
 NOM = 'COEFFICIENTS DE LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM = 'COEFFICIENTS DE LIT MINEUR DE ZONES POUR CALAGE AUTO'
+NOM = 'AUTO CALIBRATION COEFFICIENTS IN LOW FLOW CHANNEL ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -829,12 +845,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les coefficients de Strickler initiaux du lit mineur
+ par zone pour le calage automatique'
+AIDE1 = 'Define initial Strickler coefficients in the low flow channel 
+for each zone before the automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMin'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'BORNES INFERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION LOWER BOUNDS LOW FLOW CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -844,12 +862,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les bornes inferieures pour le coefficient de lit 
+mineur pour le calage automatique'
+AIDE1 = 'Define the lower bounds of coefficient values in the low 
+flow channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMinBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'BORNES SUPERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION UPPER BOUNDS LOW FLOW CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -859,12 +879,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les bornes superieures pour le coefficient de lit 
+mineur pour le calage automatique'
+AIDE1 = 'Define the upper bounds of coefficient values in the low 
+flow channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMinBsup'
 /
 NOM = 'COEFFICIENTS DE LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM = 'COEFFICIENTS DE LIT MAJEUR DE ZONES POUR CALAGE AUTO'
+NOM = 'AUTO CALIBRATION COEFFICIENTS IN HIGH FLOW CHANNEL ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -874,12 +896,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les coefficients de frottement initiaux du lit majeur
+ par zone pour le calage automatique'
+AIDE1 = 'Define initial friction coefficients in the high flow channel 
+for each zone before the automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMaj'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'BORNES INFERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION LOWER BOUNDS HIGH FLOW CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -889,12 +913,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les bornes inferieures pour le coefficient de lit 
+majeur pour le calage automatique'
+AIDE1 = 'Define the lower bounds of coefficient values in the high 
+flow channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMajBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'BORNES SUPERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION UPPER BOUNDS HIGH FLOW CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -904,12 +930,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les bornes superieures pour le coefficient de lit 
+majeur pour le calage automatique'
+AIDE1 = 'Define the upper bounds of coefficient values in the high 
+flow channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMajBsup'
 /
 NOM = 'NOMBRE DE CRUES POUR CALAGE AUTO'
-NOM1 = 'NOMBRE DE CRUES POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF FLOODS'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -919,14 +947,14 @@ MNEMO = 'Calage_crues%Nb_crue'
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre de crue pour le calage automatique'
+AIDE1 = 'Define the number of floods for automatic calibration'
 PATHNODE =
 'parametresCalageAuto/listeCrues
 /nbCrues->structureParametresCrueCalageAutomatique'
 /
 NOM = 'DEBIT AMONT DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'DEBIT AMONT DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD INFLOW'
 TYPE = REAL
 INDEX = -1
 TAILLE = 1
@@ -936,14 +964,15 @@ MNEMO = 'Calage_crues%DEBIT(i)'
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le debit amont de la crue pour le calage automatique'
+AIDE1 = 'Define the inflow during the flood for the automatic 
+calibration'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/debitAmont'
 /
 NOM = 'COTE AVAL DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'COTE AVAL DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD DOWNSTREAM ELEVATION'
 TYPE = REAL
 INDEX = -1
 TAILLE = 1
@@ -953,14 +982,16 @@ MNEMO = 'Calage_crues%ZAVAL(i)'
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la cote aval pendant la crue pour le calage 
+automatique'
+AIDE1 = 'Define the elevation downstream during the flood for the 
+automatic calibration'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/coteAval'
 /
-NOM = 'NOMBRE MESURES DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'NOMBRE DE CRUES POUR CALAGE AUTO'
+NOM = 'NOMBRE DE MESURES SUR LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF MEASUREMENTS FOR THE FLOOD'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -970,14 +1001,14 @@ MNEMO = 'Calage_crues%Nmes(i)'
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre de mesures pour decrire la crue'
+AIDE1 = 'Define the number of measures to describe the flood'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/nbMesures'
 /
 NOM = 'ABSCISSES DES MESURES DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'ABSCISSES DES MESURES DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD MEASUREMENTS ABSCISSAE'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 0
@@ -987,14 +1018,15 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les abscisses des points de mesures sur la crue 
+pour le calage automatique'
+AIDE1 = 'Define the abscissae of measurements points during the flood'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/absMesures'
 /
 NOM = 'PONDERATIONS DES MESURES DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'PONDERATIONS DES MESURES DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD MEASUREMENTS WEIGHTING COEFFICIENTS'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 0
@@ -1004,14 +1036,16 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les ponderations sur les mesures (indiquant leurs
+ fiabilites) de la crue pour le calage automatique'
+AIDE1 = 'Define the weighting coefficient for each measurement during
+ the flood (to assess its reliability)'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/pondMesures'
 /
 NOM = 'NOMBRE D''APPORTS DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'NOMBRE D''APPORTS DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF INFLOWS FOR THE FLOOD'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
@@ -1021,14 +1055,14 @@ MNEMO = 'Calage_crues%NbApports(i)'
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre d''apports pendant la crue'
+AIDE1 = 'Define the number of inflows for the flood'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/nbApports'
 /
 NOM = 'ABSCISSES DES APPORTS DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'ABSCISSES DES APPORTS DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD INFLOWS ABSCISSAE'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -1038,14 +1072,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les abscisses des apports lors de la crue'
+AIDE1 = 'Define the abscissae for inflows during the flood'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/absApports'
 /
 NOM = 'DEBITS DES APPORTS DE LA CRUE POUR CALAGE AUTO'
-NOM1 = 'DEBITS DES APPORTS DE LA CRUE POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD INFLOWS VALUES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -1055,8 +1089,8 @@ APPARENCE =
 RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit les debits d"apport lors de la crue'
+AIDE1 = 'Define the inflows values during the flood'
 PATHNODE =
 'parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/debitApports'
@@ -1064,7 +1098,7 @@ PATHNODE =
 ////////////////////// PARAMETRES DE CALAGE ///////////////////////////
 /
 NOM = 'LOI DE FROTTEMENT'
-NOM1 = 'LOI DE FROTTEMENT'
+NOM1 = 'FRICTION LAW'
 TYPE = INTEGER
 INDEX = 31
 TAILLE = -1
@@ -1084,12 +1118,12 @@ CHOIX1 =
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la loi de friction utilisee'
+AIDE1 = 'Define the friction law'
 PATHNODE = 'parametresCalage/frottement/loi'
 /
 NOM = 'NOMBRE DE ZONES DE FROTTEMENT'
-NOM1 = 'NOMBRE DE ZONES DE FROTTEMENT'
+NOM1 = 'NUMBER OF FRICTION ZONES'
 TYPE = INTEGER
 INDEX = 32
 TAILLE = -1
@@ -1099,12 +1133,12 @@ MNEMO = 'nb_zone_frottement'
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nombre de zones de frottement'
+AIDE1 = 'Define the number of friction zones'
 PATHNODE = 'parametresCalage/frottement/nbZone'
 /
-NOM = 'NUMERO DE BRANCHE DE ZONE DE FROTTEMENT'
-NOM1 = 'NUMERO DE BRANCHE DE ZONE DE FROTTEMENT'
+NOM = 'NUMERO DE BIEF POUR LA ZONE DE FROTTEMENT'
+NOM1 = 'REACH NUMBER FOR THE FRICTION ZONE'
 TYPE = INTEGER
 INDEX = 33
 TAILLE = 0
@@ -1114,12 +1148,12 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le numero du bief sur la zone'
+AIDE1 = 'Define the reach number for the friction zone'
 PATHNODE = 'parametresCalage/numBranche'
 /
 NOM = 'ABSCISSE DEBUT ZONE DE FROTTEMENT'
-NOM1 = 'ABSCISSE DEBUT ZONE DE FROTTEMENT'
+NOM1 = 'FRICTION ZONE STARTING ABSCISSA'
 TYPE = REAL
 INDEX = 252
 TAILLE = 0
@@ -1129,12 +1163,12 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit l''abscisse de debut de la zone de frottement'
+AIDE1 = 'Define the strating abscissa for the friction zone'
 PATHNODE = 'parametresCalage/absDebZone'
 /
 NOM = 'ABSCISSE FIN ZONE DE FROTTEMENT'
-NOM1 = 'ABSCISSE FIN ZONE DE FROTTEMENT'
+NOM1 = 'FRICTION ZONE ENDING ABSCISSA'
 TYPE = REAL
 INDEX = 253
 TAILLE = 0
@@ -1144,12 +1178,12 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit l''abscisse de fin de la zone de frottement'
+AIDE1 = 'Define the last abscissa for the friction zone'
 PATHNODE = 'parametresCalage/absFinZone'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MINEUR'
-NOM1 = 'VALEUR DU COEFFICIENT LIT MINEUR'
+NOM1 = 'LOW FLOW CHANNEL COEFFICIENT'
 TYPE = REAL
 INDEX = 18
 TAILLE = 0
@@ -1159,12 +1193,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la valeur du coefficient de frottement dans le lit 
+mineur'
+AIDE1 = 'Define the value of the friction coefficient in the low 
+flow channel'
 PATHNODE = 'parametresCalage/coefLitMin'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MAJEUR'
-NOM1 = 'VALEUR DU COEFFICIENT LIT MAJEUR'
+NOM1 = 'HIGH FLOW CHANNEL COEFFICIENT'
 TYPE = REAL
 INDEX = 19
 TAILLE = 0
@@ -1172,12 +1208,14 @@ MNEMO = 'valeur_coeff_maj'
 RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la valeur du coefficient de frottement dans le lit 
+majeur'
+AIDE1 = 'Define the value of the friction coefficient in the high 
+flow channel'
 PATHNODE = 'parametresCalage/coefLitMaj'
 /
 NOM = 'NOMBRE DE PROFILS COMPORTANT DES ZONES DE STOCKAGE'
-NOM1 = 'NOMBRE DE PROFILS COMPORTANT DES ZONES DE STOCKAGE'
+NOM1 = 'NUMBER OF SECTIONS WITH STORAGE ZONES'
 TYPE = INTEGER
 INDEX = 36
 TAILLE = -1
@@ -1187,12 +1225,12 @@ MNEMO = 'nb_profil_zone_sto'
 RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Indique le nombre de sections avec des zones de stockage'
+AIDE1 = 'Indicate the number of sections with storage zones'
 PATHNODE = 'parametresCalage/zoneStockage/nbProfils'
 /
 NOM = 'NUMERO PROFIL STOCKAGE'
-NOM1 = 'NUMERO PROFIL STOCKAGE'
+NOM1 = 'SECTION NUMBER STORAGE'
 TYPE = INTEGER
 INDEX = 224
 TAILLE = 0
@@ -1202,12 +1240,12 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Liste les numeros des sections avec des zones de stockage'
+AIDE1 = 'List the numbers of sections with storage zones'
 PATHNODE = 'parametresCalage/zoneStockage/numProfil'
 /
 NOM = 'LIMITE GAUCHE LIT MAJEUR'
-NOM1 = 'LIMITE GAUCHE LIT MAJEUR'
+NOM1 = 'HIGH FLOW CHANNEL LEFT LIMIT'
 TYPE = REAL
 INDEX = 21
 TAILLE = 0
@@ -1217,12 +1255,12 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la limite gauche du lit majeur'
+AIDE1 = 'Define the left limit of the high flow channel'
 PATHNODE = 'parametresCalage/zoneStockage/limGauchLitMaj'
 /
 NOM = 'LIMITE DROITE LIT MAJEUR'
-NOM1 = 'LIMITE DROITE LIT MAJEUR'
+NOM1 = 'HIGH FLOW CHANNEL RIGHT LIMIT'
 TYPE = REAL
 INDEX = 22
 TAILLE = 0
@@ -1232,14 +1270,14 @@ APPARENCE =
 RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit la limite droite du lit majeur'
+AIDE1 = 'Define the right limit of the high flow channel'
 PATHNODE = 'parametresCalage/zoneStockage/limDroitLitMaj'
 /
 ///////////////// PARAMETRES IMPRESSIONS - RESULTATS ///////////////////
 /
 NOM = 'TITRE DU CALCUL'
-NOM1 = 'TITRE DU CALCUL'
+NOM1 = 'COMPUTATION TITLE'
 TYPE = STRING
 INDEX = 12
 TAILLE = 1
@@ -1249,12 +1287,12 @@ MNEMO = 'TitreCas'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le nom du calcul'
+AIDE1 = 'Define the simulation title'
 PATHNODE = 'parametresImpressionResultats/titreCalcul'
 /
 NOM = 'IMPRESSION DE LA GEOMETRIE'
-NOM1 = 'IMPRESSION DE LA GEOMETRIE'
+NOM1 = 'GEOMETRY PRINTOUT'
 TYPE = LOGICAL
 INDEX = 8
 TAILLE = 1
@@ -1264,14 +1302,14 @@ MNEMO = 'impression_geo'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Impression de la geometrie dans le fichier listing'
+AIDE1 = 'Printing of geometry information into listing file'
 PATHNODE =
 'parametresImpressionResultats/impression
 /impressionGeometrie'
 /
 NOM = 'IMPRESSION DU PLANIMETRAGE'
-NOM1 = 'IMPRESSION DU PLANIMETRAGE'
+NOM1 = 'PLANIMETRAGE PRINTOUT'
 TYPE = LOGICAL
 INDEX = 9
 TAILLE = 1
@@ -1281,14 +1319,15 @@ MNEMO = 'ImpressionPlani'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Impression des informations de planimetrages dans le fichier 
+listing'
+AIDE1 = 'Printing of planimetrage information into listing file'
 PATHNODE =
 'parametresImpressionResultats/impression
 /impressionPlanimetrage'
 /
 NOM = 'IMPRESSION DU RESEAU'
-NOM1 = 'IMPRESSION DU RESEAU'
+NOM1 = 'NETWORK PRINTOUT'
 TYPE = LOGICAL
 INDEX = 10
 TAILLE = 1
@@ -1298,12 +1337,12 @@ MNEMO = 'impression_reseau'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Impression des informations sur le réseau dans le fichier listing'
+AIDE1 = 'Printing of network information into listing file'
 PATHNODE = 'parametresImpressionResultats/impression/impressionReseau'
 /
 NOM = 'IMPRESSION DES LOIS HYDRAULIQUES'
-NOM1 = 'IMPRESSION DES LOIS HYDRAULIQUES'
+NOM1 = 'HYDRAULICS LAWS PRINTOUT'
 TYPE = LOGICAL
 INDEX = 11
 TAILLE = 1
@@ -1313,13 +1352,13 @@ MNEMO = 'impression_hydrau'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Impression des lois hydrauliques dans le fichier listing'
+AIDE1 = 'Printing of hydraulics laws into listing file'
 PATHNODE = 'parametresImpressionResultats/impression
 /impressionLoiHydraulique'
 /
 NOM = 'IMPRESSION DE LA LIGNE D''EAU INITIALE'
-NOM1 = 'IMPRESSION DE LA LIGNE D''EAU INITIALE'
+NOM1 = 'INITIAL WATER ELEVATIONS PRINTOUT'
 TYPE = LOGICAL
 INDEX = 12
 TAILLE = 1
@@ -1329,13 +1368,13 @@ MNEMO = 'impression_ligne'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Impression de la ligne d''eau initiale dans le fichier listing'
+AIDE1 = 'Printing of initial water elevations into listing file'
 PATHNODE = 'parametresImpressionResultats/impression
 /impressionligneEauInitiale'
 /
 NOM = 'IMPRESSION CALCUL'
-NOM1 = 'IMPRESSION CALCUL'
+NOM1 = 'COMPUTATION PRINTOUT'
 TYPE = LOGICAL
 INDEX = 19
 TAILLE = 1
@@ -1345,12 +1384,12 @@ MNEMO = 'ImpressionCalcul'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Ecriture du listing au fur et à mesure du calcul'
+AIDE1 = 'The listing file is written during computation'
 PATHNODE = 'parametresImpressionResultats/impression/impressionCalcul'
 /
 NOM = 'PREMIER PAS DE TEMPS A STOCKER'
-NOM1 = 'PREMIER PAS DE TEMPS A STOCKER'
+NOM1 = 'FIRST TIME STEP TO SAVE'
 TYPE = INTEGER
 INDEX = 8
 TAILLE = 1
@@ -1360,12 +1399,13 @@ MNEMO = 'PremierPasStocke'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le premier pas de temps stocke dans les fichiers 
+resultats'
+AIDE1 = 'Define the first time step to be saved into results files'
 PATHNODE = 'parametresImpressionResultats/pasStockage/premPasTpsStock'
 /
 NOM = 'PAS DE STOCKAGE'
-NOM1 = 'PAS DE STOCKAGE'
+NOM1 = 'PERIOD FOR STORAGE'
 TYPE = INTEGER
 INDEX = 34
 TAILLE = 1
@@ -1375,12 +1415,13 @@ MNEMO = 'PasStockage'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le pas de stockage des resultats en nombre de pas de 
+temps'
+AIDE1 = 'Define the period to save results in number of time steps'
 PATHNODE = 'parametresImpressionResultats/pasStockage/pasStock'
 /
 NOM = 'PAS D''IMPRESSION'
-NOM1 = 'PAS D''IMPRESSION'
+NOM1 = 'PERIOD FOR PRINTOUTS'
 TYPE = INTEGER
 INDEX = 35
 TAILLE = 1
@@ -1390,12 +1431,13 @@ MNEMO = 'PasImpression'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'PAS DE STOCKAGE ET D"IMPRESSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Definit le pas d''impresssion des resultats en nombre de pas de 
+temps'
+AIDE1 = 'Define the period to print results in number of time steps'
 PATHNODE = 'parametresImpressionResultats/pasStockage/pasImpression'
 /
 NOM = 'FICHIER RESULTATS'
-NOM1 = 'FICHIER RESULTATS'
+NOM1 = 'RESULTS FILE'
 TYPE = STRING
 INDEX = 13
 TAILLE = 1
@@ -1407,11 +1449,11 @@ RUBRIQUE = 'IMPRESSIONS - RESULTATS';'RESULTATS';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'RESULTATS';''
 NIVEAU = 0
 AIDE = 'Nom du fichier de resultats lu par RUBENS.'
-AIDE1 = ''
+AIDE1 = 'Name of the results file read by RUBENS'
 PATHNODE = 'parametresImpressionResultats/resultats/fichResultat'
 /
 NOM = 'POST-PROCESSEUR'
-NOM1 = 'POST-PROCESSEUR'
+NOM1 = 'POST-PROCESSOR'
 TYPE = INTEGER
 INDEX = 11
 TAILLE = 1
@@ -1432,11 +1474,13 @@ NIVEAU = 0
 AIDE = 'Format du fichier des resultats. Si le noyau utilise est SARAP
  et le post-processeur choisi est RUBENS alors le format sera LIDOP
 (fichier ASCII) sinon il sera LIDONP (format binaire)'
-AIDE1 = ''
+AIDE1 = 'Results file format. If SARAP kernel is selected and the post 
+processor is RUBENS then the format will be LIDOP (ASCII file) 
+otherwise it will be LIDONP (binary format)'
 PATHNODE = 'parametresImpressionResultats/resultats/postProcesseur'
 /
 NOM = 'FICHIER LISTING'
-NOM1 = 'FICHIER LISTING'
+NOM1 = 'LISTING FILE'
 TYPE = STRING
 INDEX = 15
 TAILLE = 1
@@ -1447,12 +1491,12 @@ MNEMO = 'FichierListing%Nom'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'LISTING';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'LISTING';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nom du fichier listing'
+AIDE1 = 'Name of listing file'
 PATHNODE = 'parametresImpressionResultats/listing/fichListing'
 /
 NOM = 'FICHIER DE REPRISE EN ECRITURE'
-NOM1 = 'FICHIER DE REPRISE EN ECRITURE'
+NOM1 = 'OUTPUT FILE TO CONTINUE COMPUTATION'
 TYPE = STRING
 INDEX = 16
 TAILLE = -1
@@ -1466,11 +1510,12 @@ NIVEAU = 0
 AIDE =
 'Nom du fichier de reprise qui est cree avec des conditions permanentes
 (genere uniquement avec le noyau MASCARET)'
-AIDE1 = ''
+AIDE1 = 'Name of the file created with permanent boundary limits to 
+continue computation (only with the MASCARET kernel)'
 PATHNODE = 'parametresImpressionResultats/fichReprise/fichRepriseEcr'
 /
 NOM = 'ECART ENTRE BRANCHES'
-NOM1 = 'ECART ENTRE BRANCHES'
+NOM1 = 'REACHES GAP'
 TYPE = REAL
 INDEX = 7
 TAILLE = 1
@@ -1485,7 +1530,7 @@ AIDE1 = ''
 PATHNODE = 'parametresImpressionResultats/rubens/ecartInterBranch'
 /
 NOM = 'OPTION DE STOCKAGE'
-NOM1 = 'OPTION DE STOCKAGE'
+NOM1 = 'STORAGE OPTION'
 TYPE = INTEGER
 INDEX = 227
 TAILLE = 1
@@ -1495,16 +1540,20 @@ MNEMO = ''
 CHOIX =
 '1 = "Toutes les sections"';
 '2 = "A certains sites"'
-CHOIX1 = 'OptionStockage'
+CHOIX1 = 
+'1 = "All sections"';
+'2 = "Specific locations"'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Specifie si la sauvegarde des resultats est faite sur toutes 
+les sections ou en certains points définis'
+AIDE1 = 'Specify if results are saved for all sections or at specific
+ locations'
 PATHNODE = 'parametresImpressionResultats/stockage/option'
 /
 NOM = 'NOMBRE DE SITES'
-NOM1 = 'NOMBRE DE SITES'
+NOM1 = 'NUMBER OF LOCATIONS'
 TYPE = INTEGER
 INDEX = 228
 TAILLE = 1
@@ -1514,12 +1563,12 @@ MNEMO = 'nb_site'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nombre de sites dont les resultats sont sauvegardes'
+AIDE1 = 'Number of locations whose results are saved'
 PATHNODE = 'parametresImpressionResultats/stockage/nbSite'
 /
-NOM = 'BRANCHE DU SITE'
-NOM1 = 'BRANCHE DU SITE'
+NOM = 'BIEF DU SITE'
+NOM1 = 'LOCATION REACH'
 TYPE = INTEGER
 INDEX = 229
 TAILLE = 0
@@ -1529,12 +1578,12 @@ APPARENCE =
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
-AIDE = 'allouee a nombre de sites'
-AIDE1 = ''
+AIDE = 'Numero du bief du site - allouee a nombre de sites'
+AIDE1 = 'Reach ID for each location'
 PATHNODE = 'parametresImpressionResultats/stockage/branche'
 /
 NOM = 'ABSCISSE DU SITE'
-NOM1 = 'ABSCISSE DU SITE'
+NOM1 = 'LOCATION ABSCISSA'
 TYPE = REAL
 INDEX = 274
 TAILLE = 0
@@ -1544,12 +1593,12 @@ APPARENCE =
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
-AIDE = 'allouee a nombre de sites'
-AIDE1 = ''
+AIDE = 'Abscisse du site - allouee a nombre de sites'
+AIDE1 = 'Location abscissa'
 PATHNODE = 'parametresImpressionResultats/stockage/abscisse'
 /
 NOM = 'FICHIER RESULTATS CASIERS'
-NOM1 = 'FICHIER RESULTATS CASIERS'
+NOM1 = 'CASIER RESULTS FILE'
 TYPE = STRING
 INDEX = 200
 TAILLE = 1
@@ -1562,11 +1611,11 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier de resultats lu par RUBENS (ancien logiciel
  de post-traitement).'
-AIDE1 = ''
+AIDE1 = 'Name of results file read by RUBENS for storage cells'
 PATHNODE = 'parametresImpressionResultats/casier/resultatCasier'
 /
 NOM = 'FICHIER LISTING CASIERS'
-NOM1 = 'FICHIER LISTING CASIERS'
+NOM1 = 'CASIER LISTING FILE'
 TYPE = STRING
 INDEX = 201
 TAILLE = 1
@@ -1577,12 +1626,12 @@ MNEMO = 'FichierListingCasier%Nom'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nom du fichier listing pour les casiers'
+AIDE1 = 'Name of listing file for storage cells'
 PATHNODE = 'parametresImpressionResultats/casier/listingCasier'
 /
 NOM = 'FICHIER RESULTATS LIAISONS'
-NOM1 = 'FICHIER RESULTATS LIAISONS'
+NOM1 = 'CASIER LINK RESULTS FILE'
 TYPE = STRING
 INDEX = 202
 TAILLE = 1
@@ -1594,11 +1643,11 @@ RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier de resultats lu par RUBENS.'
-AIDE1 = ''
+AIDE1 = 'Name of results file for storage cells links'
 PATHNODE = 'parametresImpressionResultats/casier/resultatLiaison'
 /
 NOM = 'FICHIER LISTING LIAISONS'
-NOM1 = 'FICHIER LISTING LIAISONS'
+NOM1 = 'CASIER LINK LISTING FILE'
 TYPE = STRING
 INDEX = 203
 TAILLE = 0
@@ -1609,14 +1658,14 @@ MNEMO = 'FichierListingLiaison%Nom'
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nom du fichier listing pour les liaisons casiers'
+AIDE1 = 'Name of listing file for storage cells links'
 PATHNODE = 'parametresImpressionResultats/casier/listingLiaison'
 /
 /////////////////// PARAMETRES VARIABLES STOCKEES /////////////////////
 /
 NOM = 'VARIABLES CALCULEES'
-NOM1 = 'VARIABLES CALCULEES'
+NOM1 = 'VARIABLES COMPUTED'
 TYPE = LOGICAL
 INDEX = 13
 TAILLE = 15
@@ -1656,12 +1705,12 @@ MNEMO = 'VarCalc'
 RUBRIQUE = 'VARIABLES STOCKEES';'';''
 RUBRIQUE1 = 'VARIABLES STOCKEES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Liste les variables à calculer'
+AIDE1 = 'List variables to be computed'
 PATHNODE = 'parametresVariablesStockees/variablesCalculees'
 /
 NOM = 'VARIABLES STOCKEES'
-NOM1 = 'VARIABLES STOCKEES'
+NOM1 = 'VARIABLES SAVED'
 TYPE = LOGICAL
 INDEX = 14
 TAILLE = 42
@@ -1802,14 +1851,14 @@ MNEMO = 'VarSto'
 RUBRIQUE = 'VARIABLES STOCKEES';'';''
 RUBRIQUE1 = 'VARIABLES STOCKEES';'';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Liste des variables stockees'
+AIDE1 = 'List of variables to be saved'
 PATHNODE = 'parametresVariablesStockees/variablesStockees'
 /
 ////////////////// PARAMETRES CONDITIONS INITIALES ////////////////////
 /
 NOM = 'REPRISE DE CALCUL'
-NOM1 = 'REPRISE DE CALCUL'
+NOM1 = 'COMPUTATION CONTINUED'
 TYPE = LOGICAL
 INDEX = 15
 TAILLE = 1
@@ -1822,11 +1871,11 @@ NIVEAU = 0
 AIDE =
 'Apres avoir cree une ligne d"eau initiale avec des conditions
 permanentes mettre cette valeur a OUI.'
-AIDE1 = ''
+AIDE1 = 'Continue computation from water elevations'
 PATHNODE = 'parametresConditionsInitiales/repriseEtude/repriseCalcul'
 /
 NOM = 'FICHIER DE REPRISE EN LECTURE'
-NOM1 = 'FICHIER DE REPRISE EN LECTURE'
+NOM1 = 'INPUT FILE TO CONTINUE COMPUTATION'
 TYPE = STRING
 INDEX = 18
 TAILLE = -1
@@ -1840,11 +1889,12 @@ NIVEAU = 0
 AIDE =
 'Nom du fichier de reprise en lecture qui a ete cree avec des conditions
 permanentes.'
-AIDE1 = ''
+AIDE1 = 'Name of the file from which to continue computation with 
+permanent boundary conditions'
 PATHNODE = 'parametresConditionsInitiales/repriseEtude/fichRepriseLec'
 /
 NOM = 'PRESENCE LIGNE D''EAU INITIALE'
-NOM1 = 'PRESENCE LIGNE D''EAU INITIALE'
+NOM1 = 'INITIAL WATER ELEVATIONS'
 TYPE = LOGICAL
 INDEX = 16
 TAILLE = 1
@@ -1854,12 +1904,12 @@ MNEMO = 'presence_ligne_deau'
 RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Indique la presence d"une ligne d"eau initiale'
+AIDE1 = 'Indicate the use of initial water elevations'
 PATHNODE = 'parametresConditionsInitiales/ligneEau/LigEauInit'
 /
 NOM = 'MODE D''ENTREE DE LA LIGNE D''EAU'
-NOM1 = 'MODE D''ENTREE DE LA LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS INPUT'
 TYPE = INTEGER
 INDEX = 12
 TAILLE = 1
@@ -1869,16 +1919,18 @@ MNEMO = 'type_entree_ligne'
 CHOIX =
 '1 = "entree par fichier"';
 '2 = "entree par clavier"'
-CHOIX1 = ''
+CHOIX1 = 
+'1 = "file input"';
+'2 = "keyboard input"'
 RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Indique le mode d"entree pour la ligne d"eau initiale'
+AIDE1 = 'Specify the kind of input for the initial water elevations'
 PATHNODE = 'parametresConditionsInitiales/ligneEau/modeEntree'
 /
 NOM = 'FICHIER LIGNE D''EAU'
-NOM1 = 'FICHIER LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS FILE'
 TYPE = STRING
 INDEX = 20
 TAILLE = -1
@@ -1890,11 +1942,12 @@ RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
 AIDE = 'Obligatoire pour les noyaux REZODT et MASCARET.'
-AIDE1 = ''
+AIDE1 = 'Name of the file with initial water elevations, necessary 
+with REZO and MASCARET'
 PATHNODE = 'parametresConditionsInitiales/ligneEau/LigEauInit'
 /
 NOM = 'FORMAT LIGNE D''EAU'
-NOM1 = 'FORMAT LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS FILE FORMAT'
 TYPE = INTEGER
 INDEX = 13
 TAILLE = 1
@@ -1905,16 +1958,19 @@ CHOIX =
 '1 = "OPTHYCA"';
 '2 = "RUBENS LIDOP"'
 '3 = "RUBENS LIDONP"'
-CHOIX1 = ''
+CHOIX1 = 
+'1 = "OPTHYCA"';
+'2 = "RUBENS LIDOP"'
+'3 = "RUBENS LIDONP"'
 RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Format du fichier de ligne d"eau initiale'
+AIDE1 = 'File format for the initial water elevations'
 PATHNODE = 'parametresConditionsInitiales/ligneEau/formatFichLig'
 /
 NOM = 'NOMBRE DE ZONES SECHES'
-NOM1 = 'NOMBRE DE ZONES SECHES'
+NOM1 = 'NUMBER OF DRY ZONES'
 TYPE = INTEGER
 INDEX = 16
 TAILLE = 1
@@ -1924,12 +1980,12 @@ MNEMO = 'nb_zone_seche'
 RUBRIQUE = 'CONDITIONS INITIALES';'ZONES SECHES';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nombre de zones seches'
+AIDE1 = 'Number of dry zones'
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/nb'
 /
 NOM = 'BRANCHE DE ZONE SECHE'
-NOM1 = 'BRANCHE DE ZONE SECHE'
+NOM1 = 'DRY ZONE REACH'
 TYPE = INTEGER
 INDEX = 225
 TAILLE = 0
@@ -1939,12 +1995,12 @@ APPARENCE =
 RUBRIQUE = 'CONDITIONS INITIALES';'ZONES SECHES';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Numero du bief de la zone seche'
+AIDE1 = 'Reach ID for the dry zone'
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/branche'
 /
 NOM = 'ABSCISSE DE DEBUT DE ZONE SECHE'
-NOM1 = 'ABSCISSE DE DEBUT DE ZONE SECHE'
+NOM1 = 'DRY ZONE STARTING ABSCISSA'
 TYPE = REAL
 INDEX = 11
 TAILLE = 0
@@ -1954,12 +2010,12 @@ APPARENCE =
 RUBRIQUE = 'CONDITIONS INITIALES';'ZONES SECHES';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Abscisse de debut de la zone seche'
+AIDE1 = 'Abscissa '
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/absDebut'
 /
 NOM = 'ABSCISSE DE FIN DE ZONE SECHE'
-NOM1 = 'ABSCISSE DE FIN DE ZONE SECHE'
+NOM1 = 'DRY ZONE ENDING ABSCISSA'
 TYPE = REAL
 INDEX = 12
 TAILLE = 2
