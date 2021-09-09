@@ -399,7 +399,7 @@ AIDE1 = ''
 PATHNODE = 'parametresNumeriques/attenuationConvection'
 /
 NOM = 'APPORT DE DEBIT DANS LA QUANTITE DE MVT'
-NOM1 = 'INFLOW CONTRIBUTION IN MOMENTUM'
+NOM1 = 'LATERAL INFLOW CONTRIBUTION IN MOMENTUM'
 TYPE = INTEGER
 INDEX = 900
 TAILLE = -1
@@ -803,7 +803,7 @@ automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/nbZones'
 /
 NOM = 'ABSCISSES DE DEBUT DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION STARTING ABSCISSAE OF ZONES'
+NOM1 = 'AUTO CALIBRATION ZONES UPSTREAM ABSCISSAE'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -814,12 +814,12 @@ RUBRIQUE = 'CALAGE AUTO';'ZONES';''
 RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les abscisses de debut de zones pour le calage automatique'
-AIDE1 = 'Define the starting abscissae for each zone in the automatic 
+AIDE1 = 'Define the upstream abscissae for each zone in the automatic 
 calibration process'
 PATHNODE = 'parametresCalageAuto/zones/absDebZone'
 /
 NOM = 'ABSCISSES DE FIN DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION ENDING ABSCISSAE OF ZONES'
+NOM1 = 'AUTO CALIBRATION ZONES DOWNSTREAM ABSCISSAE'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -835,7 +835,7 @@ AIDE1 = 'Define the last abscissae for each zone in the automatic
 PATHNODE = 'parametresCalageAuto/zones/absFinZone'
 /
 NOM = 'COEFFICIENTS DE LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM = 'AUTO CALIBRATION COEFFICIENTS IN LOW FLOW CHANNEL ZONES'
+NOM = 'AUTO CALIBRATION COEFFICIENTS IN MAIN CHANNEL ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -847,12 +847,12 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les coefficients de Strickler initiaux du lit mineur
  par zone pour le calage automatique'
-AIDE1 = 'Define initial Strickler coefficients in the low flow channel 
+AIDE1 = 'Define initial Strickler coefficients in the main channel
 for each zone before the automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMin'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION LOWER BOUNDS LOW FLOW CHANNEL ZONES COEF'
+NOM1 = 'AUTO CALIBRATION LOWER BOUNDS MAIN CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -864,12 +864,12 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les bornes inferieures pour le coefficient de lit 
 mineur pour le calage automatique'
-AIDE1 = 'Define the lower bounds of coefficient values in the low 
-flow channel for each zone'
+AIDE1 = 'Define the lower bounds of coefficient values in the main 
+channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMinBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION UPPER BOUNDS LOW FLOW CHANNEL ZONES COEF'
+NOM1 = 'AUTO CALIBRATION UPPER BOUNDS MAIN CHANNEL ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -881,12 +881,12 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les bornes superieures pour le coefficient de lit 
 mineur pour le calage automatique'
-AIDE1 = 'Define the upper bounds of coefficient values in the low 
-flow channel for each zone'
+AIDE1 = 'Define the upper bounds of coefficient values in the main 
+channel for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMinBsup'
 /
 NOM = 'COEFFICIENTS DE LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM = 'AUTO CALIBRATION COEFFICIENTS IN HIGH FLOW CHANNEL ZONES'
+NOM = 'AUTO CALIBRATION COEFFICIENTS IN FLOODPLAIN ZONES'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -898,12 +898,12 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les coefficients de frottement initiaux du lit majeur
  par zone pour le calage automatique'
-AIDE1 = 'Define initial friction coefficients in the high flow channel 
+AIDE1 = 'Define initial friction coefficients in the floodplain 
 for each zone before the automatic calibration'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMaj'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION LOWER BOUNDS HIGH FLOW CHANNEL ZONES COEF'
+NOM1 = 'AUTO CALIBRATION LOWER BOUNDS FLOODPLAIN ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -915,12 +915,12 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les bornes inferieures pour le coefficient de lit 
 majeur pour le calage automatique'
-AIDE1 = 'Define the lower bounds of coefficient values in the high 
-flow channel for each zone'
+AIDE1 = 'Define the lower bounds of coefficient values in the 
+floodplain for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMajBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION UPPER BOUNDS HIGH FLOW CHANNEL ZONES COEF'
+NOM1 = 'AUTO CALIBRATION UPPER BOUNDS FLOODPLAIN ZONES COEF'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -932,8 +932,8 @@ RUBRIQUE1 = 'CALAGE AUTO';'ZONES';''
 NIVEAU = 0
 AIDE = 'Definit les bornes superieures pour le coefficient de lit 
 majeur pour le calage automatique'
-AIDE1 = 'Define the upper bounds of coefficient values in the high 
-flow channel for each zone'
+AIDE1 = 'Define the upper bounds of coefficient values in the 
+floodplain for each zone'
 PATHNODE = 'parametresCalageAuto/zones/coefLitMajBsup'
 /
 NOM = 'NOMBRE DE CRUES POUR CALAGE AUTO'
@@ -1153,7 +1153,7 @@ AIDE1 = 'Define the reach number for the friction zone'
 PATHNODE = 'parametresCalage/numBranche'
 /
 NOM = 'ABSCISSE DEBUT ZONE DE FROTTEMENT'
-NOM1 = 'FRICTION ZONE STARTING ABSCISSA'
+NOM1 = 'FRICTION ZONE UPSTREAM ABSCISSA'
 TYPE = REAL
 INDEX = 252
 TAILLE = 0
@@ -1164,11 +1164,11 @@ RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit l''abscisse de debut de la zone de frottement'
-AIDE1 = 'Define the strating abscissa for the friction zone'
+AIDE1 = 'Define the upstream abscissa for the friction zone'
 PATHNODE = 'parametresCalage/absDebZone'
 /
 NOM = 'ABSCISSE FIN ZONE DE FROTTEMENT'
-NOM1 = 'FRICTION ZONE ENDING ABSCISSA'
+NOM1 = 'FRICTION ZONE DOWNSTREAM ABSCISSA'
 TYPE = REAL
 INDEX = 253
 TAILLE = 0
@@ -1179,11 +1179,11 @@ RUBRIQUE = 'CALAGE';'FROTTEMENT';''
 RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit l''abscisse de fin de la zone de frottement'
-AIDE1 = 'Define the last abscissa for the friction zone'
+AIDE1 = 'Define the downstream abscissa for the friction zone'
 PATHNODE = 'parametresCalage/absFinZone'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MINEUR'
-NOM1 = 'LOW FLOW CHANNEL COEFFICIENT'
+NOM1 = 'MAIN CHANNEL COEFFICIENT'
 TYPE = REAL
 INDEX = 18
 TAILLE = 0
@@ -1195,12 +1195,12 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit la valeur du coefficient de frottement dans le lit 
 mineur'
-AIDE1 = 'Define the value of the friction coefficient in the low 
-flow channel'
+AIDE1 = 'Define the value of the friction coefficient in the main 
+channel'
 PATHNODE = 'parametresCalage/coefLitMin'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MAJEUR'
-NOM1 = 'HIGH FLOW CHANNEL COEFFICIENT'
+NOM1 = 'FLOODPLAIN COEFFICIENT'
 TYPE = REAL
 INDEX = 19
 TAILLE = 0
@@ -1210,8 +1210,8 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit la valeur du coefficient de frottement dans le lit 
 majeur'
-AIDE1 = 'Define the value of the friction coefficient in the high 
-flow channel'
+AIDE1 = 'Define the value of the friction coefficient in the 
+floodplain'
 PATHNODE = 'parametresCalage/coefLitMaj'
 /
 NOM = 'NOMBRE DE PROFILS COMPORTANT DES ZONES DE STOCKAGE'
@@ -1245,7 +1245,7 @@ AIDE1 = 'List the numbers of sections with storage zones'
 PATHNODE = 'parametresCalage/zoneStockage/numProfil'
 /
 NOM = 'LIMITE GAUCHE LIT MAJEUR'
-NOM1 = 'HIGH FLOW CHANNEL LEFT LIMIT'
+NOM1 = 'FLOODPLAIN LEFT LIMIT'
 TYPE = REAL
 INDEX = 21
 TAILLE = 0
@@ -1256,11 +1256,11 @@ RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Definit la limite gauche du lit majeur'
-AIDE1 = 'Define the left limit of the high flow channel'
+AIDE1 = 'Define the left limit of the floodplain'
 PATHNODE = 'parametresCalage/zoneStockage/limGauchLitMaj'
 /
 NOM = 'LIMITE DROITE LIT MAJEUR'
-NOM1 = 'HIGH FLOW CHANNEL RIGHT LIMIT'
+NOM1 = 'FLOODPLAIN RIGHT LIMIT'
 TYPE = REAL
 INDEX = 22
 TAILLE = 0
@@ -1271,7 +1271,7 @@ RUBRIQUE = 'CALAGE';'ZONES DE STOCKAGE';''
 RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Definit la limite droite du lit majeur'
-AIDE1 = 'Define the right limit of the high flow channel'
+AIDE1 = 'Define the right limit of the floodplain'
 PATHNODE = 'parametresCalage/zoneStockage/limDroitLitMaj'
 /
 ///////////////// PARAMETRES IMPRESSIONS - RESULTATS ///////////////////
@@ -1567,7 +1567,7 @@ AIDE = 'Nombre de sites dont les resultats sont sauvegardes'
 AIDE1 = 'Number of locations whose results are saved'
 PATHNODE = 'parametresImpressionResultats/stockage/nbSite'
 /
-NOM = 'BIEF DU SITE'
+NOM = 'BRANCHE DU SITE'
 NOM1 = 'LOCATION REACH'
 TYPE = INTEGER
 INDEX = 229
@@ -1578,7 +1578,7 @@ APPARENCE =
 RUBRIQUE = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
-AIDE = 'Numero du bief du site - allouee a nombre de sites'
+AIDE = 'Numero de branche du site - allouee a nombre de sites'
 AIDE1 = 'Reach ID for each location'
 PATHNODE = 'parametresImpressionResultats/stockage/branche'
 /
@@ -1598,7 +1598,7 @@ AIDE1 = 'Location abscissa'
 PATHNODE = 'parametresImpressionResultats/stockage/abscisse'
 /
 NOM = 'FICHIER RESULTATS CASIERS'
-NOM1 = 'CASIER RESULTS FILE'
+NOM1 = 'STORAGE AREAS RESULTS FILE'
 TYPE = STRING
 INDEX = 200
 TAILLE = 1
@@ -1611,11 +1611,12 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier de resultats lu par RUBENS (ancien logiciel
  de post-traitement).'
-AIDE1 = 'Name of results file read by RUBENS for storage cells'
+AIDE1 = 'Name of results file read by RUBENS for storage areas 
+(CASIER)'
 PATHNODE = 'parametresImpressionResultats/casier/resultatCasier'
 /
 NOM = 'FICHIER LISTING CASIERS'
-NOM1 = 'CASIER LISTING FILE'
+NOM1 = 'STORAGE AREAS LISTING FILE'
 TYPE = STRING
 INDEX = 201
 TAILLE = 1
@@ -1627,11 +1628,11 @@ RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier listing pour les casiers'
-AIDE1 = 'Name of listing file for storage cells'
+AIDE1 = 'Name of listing file for storage areas (CASIER)'
 PATHNODE = 'parametresImpressionResultats/casier/listingCasier'
 /
 NOM = 'FICHIER RESULTATS LIAISONS'
-NOM1 = 'CASIER LINK RESULTS FILE'
+NOM1 = 'STORAGE AREAS LINK RESULTS FILE'
 TYPE = STRING
 INDEX = 202
 TAILLE = 1
@@ -1643,11 +1644,11 @@ RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier de resultats lu par RUBENS.'
-AIDE1 = 'Name of results file for storage cells links'
+AIDE1 = 'Name of results file for storage areas links (CASIER)'
 PATHNODE = 'parametresImpressionResultats/casier/resultatLiaison'
 /
 NOM = 'FICHIER LISTING LIAISONS'
-NOM1 = 'CASIER LINK LISTING FILE'
+NOM1 = 'STORAGE AREAS LINK LISTING FILE'
 TYPE = STRING
 INDEX = 203
 TAILLE = 0
@@ -1659,7 +1660,7 @@ RUBRIQUE = 'IMPRESSIONS - RESULTATS';'CASIER';''
 RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier listing pour les liaisons casiers'
-AIDE1 = 'Name of listing file for storage cells links'
+AIDE1 = 'Name of listing file for storage areas links (CASIER)'
 PATHNODE = 'parametresImpressionResultats/casier/listingLiaison'
 /
 /////////////////// PARAMETRES VARIABLES STOCKEES /////////////////////
@@ -1943,7 +1944,7 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
 AIDE = 'Obligatoire pour les noyaux REZODT et MASCARET.'
 AIDE1 = 'Name of the file with initial water elevations, necessary 
-with REZO and MASCARET'
+with REZODT and MASCARET'
 PATHNODE = 'parametresConditionsInitiales/ligneEau/LigEauInit'
 /
 NOM = 'FORMAT LIGNE D''EAU'
@@ -2000,7 +2001,7 @@ AIDE1 = 'Reach ID for the dry zone'
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/branche'
 /
 NOM = 'ABSCISSE DE DEBUT DE ZONE SECHE'
-NOM1 = 'DRY ZONE STARTING ABSCISSA'
+NOM1 = 'DRY ZONE UPSTREAM ABSCISSA'
 TYPE = REAL
 INDEX = 11
 TAILLE = 0
@@ -2011,11 +2012,11 @@ RUBRIQUE = 'CONDITIONS INITIALES';'ZONES SECHES';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
 AIDE = 'Abscisse de debut de la zone seche'
-AIDE1 = 'Abscissa '
+AIDE1 = 'Upstream abscissa of the dry zone'
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/absDebut'
 /
 NOM = 'ABSCISSE DE FIN DE ZONE SECHE'
-NOM1 = 'DRY ZONE ENDING ABSCISSA'
+NOM1 = 'DRY ZONE DOWNSTREAM ABSCISSA'
 TYPE = REAL
 INDEX = 12
 TAILLE = 2
@@ -2025,8 +2026,8 @@ APPARENCE =
 RUBRIQUE = 'CONDITIONS INITIALES';'ZONES SECHES';''
 RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Abscisse de fin de la zone seche'
+AIDE1 = 'Downstream abscissa of the dry zone'
 PATHNODE = 'parametresConditionsInitiales/zonesSeches/absFin'
 /
 //////////////// PARAMETRES PLANIMETRAGE ET MAILLAGE //////////////////
@@ -22588,48 +22589,48 @@ AIDE1 = ''
 PATHNODE = ''
 /
 NOM = 'PENTE EQUILIBRE AMONT'
-NOM1 = 'PENTE EQUILIBRE AMONT'
+NOM1 = 'UPSTREAM EQUILIBRIUM SLOPE'
 TYPE = REAL
 INDEX = 678
 TAILLE = 1
 DEFAUT = 0.005
 DEFAUT1 = 0.005
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Pente d''equilibre correspondant aux apports solides amont'
+AIDE1 = 'Equilibrium slope associated to solid inflow'
 PATHNODE = ''
 /
 NOM = 'OPTION ARRONDI PENTE ENERGIE'
-NOM1 = 'OPTION ARRONDI PENTE ENERGIE'
+NOM1 = 'OPTION ROUNDED ENERGY SLOPE'
 TYPE = LOGICAL
 INDEX = 679
 TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''ENERGIE'
+RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'La pente d''energie pour la formule de transport est arrondie'
+AIDE1 = 'The transport formula uses rounded energy slope'
 PATHNODE = ''
 /
 NOM = 'PRECISION ARRONDI PENTE ENERGIE'
-NOM1 = 'PRECISION ARRONDI PENTE ENERGIE'
+NOM1 = 'PRECISION ROUNDED ENERGY SLOPE'
 TYPE = INTEGER
 INDEX = 680
 TAILLE = 1
 DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''ENERGIE'
+RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Nombre de decimales conservees dans la pente d''energie'
+AIDE1 = 'Number of decimals to keep for the energy slope'
 PATHNODE = ''
 /
 NOM = 'MORPHOLOGY OPTION RECKING 2015'
@@ -22640,25 +22641,29 @@ TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'RECKING2015'
+RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'RECKING2015'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Calcul de la contrainte de mobilite suivant la morphologie 
+(1 : seuils-mouilles et bancs alternes ; 2 : autres)'
+AIDE1 = 'Mobility shear stress for 1 : riffle-pools or 2 : others 
+morphologies'
 PATHNODE = ''
 /
 NOM = 'CALCUL CONTRAINTE AVEC LE DEBIT POUR RECKING 2015'
-NOM1 = 'CALCUL CONTRAINTE AVEC LE DEBIT POUR RECKING 2015'
+NOM1 = 'SHIELDS STRESS WITH INFLOW FOR RECKING 2015'
 TYPE = LOGICAL
 INDEX = 682
 TAILLE = 1
 DEFAUT = True
 DEFAUT1 = True
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'RECKING2015'
+RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'RECKING2015'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
+AIDE = 'Calcul du nombre de Shields grace au debit pour la formule 
+de Recking 2015'
+AIDE1 = 'Use of inflow formula to obtain Sheilds number with Recking 
+formula (2015)'
 PATHNODE = ''
 /
