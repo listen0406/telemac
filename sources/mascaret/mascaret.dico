@@ -18557,27 +18557,30 @@ TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'CLIPPING'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'CLIPPING'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Indique le seuil de clipping en pourcentage de hauteur d''eau'
+AIDE1 = 'Specify the clipping threshold in percent of water depth'
+PATHNODE = 
+'parametresSedimentaires/charriage/clipping/clipEvolution'
 /
 NOM = 'PENTE LOCALE'
-NOM1 = 'PENTE LOCALE'
+NOM1 = 'LOCAL SLOPE'
 TYPE = LOGICAL
 INDEX = 663
 TAILLE = 1
 DEFAUT = True
 DEFAUT1 = True
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''ENERGIE'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'La pente d''energie est calculee localement a partir de la 
+formule de Strickler (sinon calculee via la charge)'
+AIDE1 = 'The energy slope is calculated locally from Strickler formula 
+(otherwise it is deduced from head values)'
+PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/penteLocale'
 /
 NOM = 'D84'
 NOM1 = 'D84'
@@ -18587,27 +18590,28 @@ TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'PARAMETRES PHYSIQUES';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'PHYSICAL PARAMETERS';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Diametre pour lequel 84% des grains ont une taille inferieure
+ (representatif de la fraction grossiere)'
+AIDE1 = 'Particle size for which 84% of the distribution is finer'
+PATHNODE = 'parametresSedimentaires/parametresPhysiques/d84'
 /
 NOM = 'DIAMETRE MOYEN'
-NOM1 = 'DIAMETRE MOYEN'
+NOM1 = 'MEAN DIAMETER'
 TYPE = REAL
 INDEX = 665
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'PARAMETRES PHYSIQUES';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'PHYSICAL PARAMETERS';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Diametre moyen'
+AIDE1 = 'Mean diameter'
+PATHNODE = 'parametresSedimentaires/parametresPhysiques/dm'
 /
 NOM = 'D16'
 NOM1 = 'D16'
@@ -18617,14 +18621,15 @@ TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'PARAMETRES PHYSIQUES';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'PHYSICAL PARAMETERS';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Diametre pour lequel 16% des grains ont une taille inferieure
+ (representatif de la fraction fine)'
+AIDE1 = 'Particle size for which 16% of the distribution is finer'
+PATHNODE = 'parametresSedimentaires/parametresPhysiques/d16'
 /
-NOM = 'BEDLOAD OPTION'
+NOM = 'CHARRIAGE OPTION'
 NOM1 = 'BEDLOAD OPTION'
 TYPE = LOGICAL
 INDEX = 667
@@ -18632,12 +18637,12 @@ TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Modelisation du charriage'
+AIDE1 = 'Bedload model'
+PATHNODE = 'parametresSedimentaires/charriage/charriageOpt'
 /
 NOM = 'SUSPENSION OPTION'
 NOM1 = 'SUSPENSION OPTION'
@@ -18647,14 +18652,14 @@ TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'SUSPENSION';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'SUSPENSION';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Modelisation de la suspension'
+AIDE1 = 'Suspension model'
+PATHNODE = 'parametresSedimentaires/suspension/suspensionOpt'
 /
-NOM = 'SEDIMENT SLIDE OPTION'
+NOM = 'OPTION DE RUPTURE DE TALUS'
 NOM1 = 'SEDIMENT SLIDE OPTION'
 TYPE = LOGICAL
 INDEX = 669
@@ -18662,14 +18667,15 @@ TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'RUPTURE DE TALUS'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'SEDIMENT SLIDE'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Active le modele de rupture de talus'
+AIDE1 = 'Activate sediment slide model'
+PATHNODE = 
+'parametresSedimentaires/charriage/ruptureTalus/optRuptureTalus'
 /
-NOM = 'CLIPPING OPTION'
+NOM = 'OPTION DE CLIPPING'
 NOM1 = 'CLIPPING OPTION'
 TYPE = LOGICAL
 INDEX = 670
@@ -18677,14 +18683,15 @@ TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'CLIPPING'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'CLIPPING'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Active l''option de clipping en pourcentage de hauteur d''eau'
+AIDE1 = 'Activate the clipping option in water depth percentage'
+PATHNODE = 
+'parametresSedimentaires/charriage/clipping/optClipping'
 /
-NOM = 'ABSOLUTE CLIP EVOLUTION'
+NOM = 'CLIP ABSOLU EN EVOLUTION'
 NOM1 = 'ABSOLUTE CLIP EVOLUTION'
 TYPE = REAL
 INDEX = 671
@@ -18692,74 +18699,91 @@ TAILLE = 1
 DEFAUT = 1e-05
 DEFAUT1 = 1e-05
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'CLIPPING'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'CLIPPING'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Definit le seuil de clipping en evolution du fond (metres)'
+AIDE1 = 'Define clipping threshold in bottom evolution (meters)'
+PATHNODE = 
+'parametresSedimentaires/charriage/clipping/clipAbsoluEvol'
 /
 NOM = 'LOI DE TRANSPORT'
-NOM1 = 'LOI DE TRANSPORT'
+NOM1 = 'TRANSPORT LAW'
 TYPE = INTEGER
 INDEX = 672
 TAILLE = -1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'LOI DE TRANSPORT';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'LOI DE TRANSPORT';''
+CHOIX =
+'1="MEYER-PETER-MULLER"';
+'2="LEFORT"';
+'3="RECKING 2013"';
+'4="RECKING 2015"'
+CHOIX1 = ''
+'1="MEYER-PETER-MULLER"';
+'2="LEFORT"';
+'3="RECKING 2013"';
+'4="RECKING 2015"'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Choix de la loi de transport'
+AIDE1 = 'Choice of the bedload law'
+PATHNODE = 'parametresSedimentaires/charriage/loiTransport'
 /
 NOM = 'POROSITE'
-NOM1 = 'POROSITE'
+NOM1 = 'POROSITY'
 TYPE = REAL
 INDEX = 673
 TAILLE = 1
 DEFAUT = 0.25
 DEFAUT1 = 0.25
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Definit la porosite des sediments'
+AIDE1 = 'Define sediment porosity'
+PATHNODE = 'parametresSedimentaires/charriage/porosite'
 /
 NOM = 'CONCENTRATION AMONT SANS LES VIDES'
-NOM1 = 'CONCENTRATION AMONT SANS LES VIDES'
+NOM1 = 'UPSTREAM SEDIMENT CONCENTRATION WITHOUT VOIDS'
 TYPE = LOGICAL
 INDEX = 674
 TAILLE = 1
 DEFAUT = True
 DEFAUT1 = True
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Option pour indiquer que la concentration solide amont 
+est donnee sans les vides'
+AIDE1 = 'Option to indicate that the upstream sediment concentration 
+does not take into account voids'
+PATHNODE = 
+'parametresSedimentaires/charriage/concentrationAmontSansVides'
 /
 NOM = 'RAPPORT RUGOSITE AVEC QSTAR POUR LEFORT'
-NOM1 = 'RAPPORT RUGOSITE AVEC QSTAR POUR LEFORT'
+NOM1 = 'ROUGHNESS RATIO WITH QSTAR FOR LEFORT'
 TYPE = LOGICAL
 INDEX = 675
 TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'LEFORT'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'LEFORT'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Option pour calculer le rapport entre la rugosité et la 
+rugosité de peau lorsque celui-ci est inconnu'
+AIDE1 = 'Option to calculate the ratio between the friction and 
+the skin friction when it is unknown'
+PATHNODE = 
+'parametresSedimentaires/charriage/lefort/rapportRugositeQstarLefort'
 /
-NOM = 'DEBUG BEDLOAD'
+NOM = 'DEBUG CHARRIAGE'
 NOM1 = 'DEBUG BEDLOAD'
 TYPE = LOGICAL
 INDEX = 676
@@ -18767,27 +18791,32 @@ TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Option pour afficher les variables de transport solide dans la 
+console en cours de calcul'
+AIDE1 = 'Option to print solid transport variables during calculation'
+PATHNODE = 'parametresSedimentaires/charriage/debugBedload'
 /
 NOM = 'CONCENTRATION AMONT CALCULEE AVEC PENTE EQUILIBRE'
-NOM1 = 'CONCENTRATION AMONT CALCULEE AVEC PENTE EQUILIBRE'
+NOM1 = 'UPSTREAM SEDIMENT CONCENTRATION FROM EQUILIBRIUM SLOPE'
 TYPE = LOGICAL
 INDEX = 677
 TAILLE = 1
 DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''EQUILIBRE'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'EQUILIBRIUM SLOPE'
 NIVEAU = 0
-AIDE = ''
-AIDE1 = ''
-PATHNODE = ''
+AIDE = 'Option pour calculer les concentrations amont a partir d''une 
+pente d''equilibre'
+AIDE1 = 'Option to calculate upstream sediment concentration from an
+ equilibrium 
+slope given by the user'
+PATHNODE = 
+'parametresSedimentaires/charriage/penteEquilibre/optPenteEquilibre'
 /
 NOM = 'PENTE EQUILIBRE AMONT'
 NOM1 = 'UPSTREAM EQUILIBRIUM SLOPE'
@@ -18797,12 +18826,14 @@ TAILLE = 1
 DEFAUT = 0.005
 DEFAUT1 = 0.005
 MNEMO = ''
-RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';''
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';''
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''EQUILIBRE'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'EQUILIBRIUM SLOPE'
 NIVEAU = 0
 AIDE = 'Pente d''equilibre correspondant aux apports solides amont'
-AIDE1 = 'Equilibrium slope associated to solid inflow'
-PATHNODE = ''
+AIDE1 = 'Equilibrium slope associated to sediment discharge at upstream
+ boundary'
+PATHNODE = 
+'parametresSedimentaires/charriage/penteEquilibre/penteAmont'
 /
 NOM = 'OPTION ARRONDI PENTE ENERGIE'
 NOM1 = 'OPTION ROUNDED ENERGY SLOPE'
@@ -18813,11 +18844,11 @@ DEFAUT = False
 DEFAUT1 = False
 MNEMO = ''
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''ENERGIE'
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'ENERGY SLOPE'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
 AIDE = 'La pente d''energie pour la formule de transport est arrondie'
 AIDE1 = 'The transport formula uses rounded energy slope'
-PATHNODE = ''
+PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/optArrondi'
 /
 NOM = 'PRECISION ARRONDI PENTE ENERGIE'
 NOM1 = 'PRECISION ROUNDED ENERGY SLOPE'
@@ -18828,11 +18859,11 @@ DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = ''
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PENTE D''ENERGIE'
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'ENERGY SLOPE'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
 AIDE = 'Nombre de decimales conservees dans la pente d''energie'
 AIDE1 = 'Number of decimals to keep for the energy slope'
-PATHNODE = ''
+PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/precision'
 /
 NOM = 'MORPHOLOGY OPTION RECKING 2015'
 NOM1 = 'MORPHOLOGY OPTION RECKING 2015'
@@ -18843,16 +18874,17 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = ''
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'RECKING2015'
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'RECKING2015'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'RECKING2015'
 NIVEAU = 0
 AIDE = 'Calcul de la contrainte de mobilite suivant la morphologie
 (1 : seuils-mouilles et bancs alternes ; 2 : autres)'
 AIDE1 = 'Mobility shear stress for 1 : riffle-pools or 2 : others
 morphologies'
-PATHNODE = ''
+PATHNODE = 
+'parametresSedimentaires/charriage/recking2015/morphoOptRecking2015'
 /
 NOM = 'CALCUL CONTRAINTE AVEC LE DEBIT POUR RECKING 2015'
-NOM1 = 'SHIELDS STRESS WITH INFLOW FOR RECKING 2015'
+NOM1 = 'SHIELDS STRESS WITH DISCHARGE FOR RECKING 2015'
 TYPE = LOGICAL
 INDEX = 682
 TAILLE = 1
@@ -18860,12 +18892,12 @@ DEFAUT = True
 DEFAUT1 = True
 MNEMO = ''
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'RECKING2015'
-RUBRIQUE1 = 'PARAMETRES SEDIMENTAIRES';'BEDLOAD';'RECKING2015'
+RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'RECKING2015'
 NIVEAU = 0
 AIDE = 'Calcul du nombre de Shields grace au debit pour la formule
 de Recking 2015'
-AIDE1 = 'Use of inflow formula to obtain Sheilds number with Recking
-formula (2015)'
+AIDE1 = 'Use of a discharge formula to obtain the Sheilds number with 
+Recking formula (2015)'
 PATHNODE =
 'parametresSedimentaires/charriage/recking2015
 /calculContrainteDebitRecking2015'
