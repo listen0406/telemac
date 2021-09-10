@@ -83,7 +83,7 @@ subroutine LEC_SING(    &
    !character(132) :: !arbredappel_old
    real(double), allocatable :: rtab1(:),rtab2(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    ! Traitement des erreurs
    type(ERREUR_T), intent(inout) :: Erreur
 

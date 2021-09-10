@@ -44,7 +44,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER NSG,NUBO1,NUBO2,IVAR,IS,IDRY,I,IEL,SEG1,SEG2,ITRAC
+      INTEGER NSG,NUBO1,NUBO2,IDRY,I,IEL,SEG1,SEG2,ITRAC
       INTEGER NUBOL,NUBOR
 !
       DOUBLE PRECISION ZF1,ZF2,XNN,YNN,RNN
@@ -62,13 +62,6 @@
       DEMI=0.5D0
 !
 !-----------------------------------------------------------------------
-!
-!     INITIALIZATION OF CE
-      DO IS=1,3
-        DO IVAR=1,NPOIN
-          CE(IVAR,IS) = 0.D0
-        ENDDO
-      ENDDO
 !
 !     INITIALIZATION OF YESNO
       DO I=1,NSEG

@@ -10,11 +10,6 @@
 !
 !brief    Add tracers needed for the modelling of frazil ice
 !
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Fixed name and unit of frazil (conc to volumic fraction)
-!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MAXTRA   |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
 !| NAMETRAC |<->| ARRAY OF NAMES OF TRACERS
@@ -71,10 +66,6 @@
 !   ~~> FRAZIL MULTI-CLASS
         IFRA = 1
         IF(NC_FRA.GT.1) THEN
-!
-          WRITE(LU,*) 'MULTI-CLASS IS NOT VALIDATED YET',
-     &                'USE IT AT YOUR OWN RISK'
-!
           IND_FRA = NTRAC+1
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') IFRA
@@ -94,17 +85,17 @@
      &      'VOLUME FRACTION ')
         ENDIF
 !
-!   ~~> FRAZIL PRECIPITATION
-        IF(PREC) THEN
+!   ~~> DYNAMIC ICE COVER
+        IF(DYN_ICOVER) THEN
           CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
-     &      IND_PRE,.TRUE.,
-     &      'FRASIL PRECIPITA',
-     &      'FRAZIL PRECIPITA',
+     &      IND_DCI,.TRUE.,
+     &      'FRACTION COUV.  ',
+     &      'ICE COVER FRAC. ',
      &      'SURFAC FRACTION ')
           CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
-     &      IND_THI,.TRUE.,
+     &      IND_DTI,.TRUE.,
      &      'EPAISSEUR COUV. ',
-     &      'COVER THICKNESS ',
+     &      'ICE COVER THICK.',
      &      '   M            ')
         ENDIF
 !
@@ -112,6 +103,8 @@
       ELSEIF( (ICOVER_IMPACT) .OR. (BD_ICE) ) THEN
 !
         FOUND = .TRUE.
+!
+        NC_FRA = 0
 !
 !   ~~> TEMPERATURE
         CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,

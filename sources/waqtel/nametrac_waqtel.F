@@ -449,7 +449,7 @@
 !
         DO I = 1,NTRAC
           WAQTR = WAQTR + 1
-          RANKTR(WAQTR) = WAQTR
+          RANKTR(WAQTR) = I
           NWAQ_DEGRA = NWAQ_DEGRA + 1
           RANK_DEGRA(NWAQ_DEGRA) = I
         ENDDO

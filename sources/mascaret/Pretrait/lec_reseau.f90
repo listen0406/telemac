@@ -104,7 +104,7 @@ subroutine LEC_RESEAU    ( &
    logical :: test_loi ! test si au moins une extremite est reliee a une loi hydrau
    integer :: itab(5)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    !character(132) :: !arbredappel_old
 
    !========================= Instructions ===========================

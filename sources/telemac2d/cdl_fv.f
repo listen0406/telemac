@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_FV
 !                       *****************
 !
-     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,FLUHBTEMP,UBOR,VBOR)
+     &(LIMPRO,W,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -15,15 +15,16 @@
 !>@param  [in,out]  CE         FLUX
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
-!>@param  [in,out]  FLUHBTEMP  BOUNDARY FLUX FOR THE TRACER
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      W          WORKING TABLE CONTAINING H,HU,HV
+!>@param  [in,out]  UBOR       PRESCRIBED VALUES ON BOUNDARIES FOR U
+!>@param  [in,out]  VBOR       PRESCRIBED VALUES ON BOUNDARIES FOR V
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,ONLY: KDIR,KENT,KDDL,KNEU,KENTU
-      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,NTRAC,
+      USE DECLARATIONS_TELEMAC2D,ONLY:NUMLIQ,LIUBOR,ENTET,ICIN,
      &                           NPOIN,MESH,HBOR,ZF,GRAV,
      &                           NPTFR,EPS_FV,VNX1,VNY1,YESNOFR,NFRLIQ,
      &                           NDEBIT,T2D_FILES,T2DIMP
@@ -37,13 +38,12 @@
       INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHBTEMP
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS,K,IDRY,ITRAC,IFRLIQ
+      INTEGER IS,K,IDRY,IFRLIQ
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
@@ -124,7 +124,7 @@
 !
 !       NORMALS TO SOLID HALF EDGE
 !       (LIQUID NEXT TO SOLID BND)
-        IF(YESNOFR(K).EQV..TRUE.) THEN
+        IF(YESNOFR(K)) THEN
           VNL1(K)=SQRT(VNX1(K)**2+VNY1(K)**2)
           XNN1=VNX1(K)/VNL1(K)
           YNN1=VNY1(K)/VNL1(K)
@@ -376,7 +376,7 @@
 !         WALL BOUNDARY CONDITION ON HALF EDGES
 !         (LIQUID NODES CONNECTED TO SOLID BOUNDARIES)
 !         ============================================
-          IF(YESNOFR(K).EQV..TRUE.) THEN
+          IF(YESNOFR(K)) THEN
             YESNODW(K) = .TRUE.
             HG_DW = H1
             U1_DW = U1
@@ -451,13 +451,6 @@
         CE(IS,1)  = CE(IS,1) - FLX(K,1)
         CE(IS,2)  = CE(IS,2) - FLX(K,2)
         CE(IS,3)  = CE(IS,3) - FLX(K,3)
-!
-!       TRACERS
-        IF(NTRAC.GT.0) THEN
-          DO ITRAC=1,NTRAC
-            FLUHBTEMP%ADR(ITRAC)%P%R(K) = FLX(K,1)
-          ENDDO
-        ENDIF
 !
       ENDDO
 !

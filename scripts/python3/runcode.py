@@ -11,7 +11,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 from os import path
 # ~~> dependencies towards other pytel/modules
 from utils.files import check_sym_link
-from utils.messages import Messages, svn_banner
+from utils.messages import Messages, git_banner
 from utils.exceptions import TelemacException
 from config import add_config_argument, update_config, CFGS
 from execution.run_cas import run_study
@@ -215,7 +215,7 @@ where module can be:\n
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root(), version=CFGS.get_version())
+    git_banner(CFGS.get_root(), version=CFGS.get_version())
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Works for one configuration only ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

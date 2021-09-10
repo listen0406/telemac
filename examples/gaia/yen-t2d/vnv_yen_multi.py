@@ -32,7 +32,8 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # yen-exp_multi T2D+GAI scalar mode
-        for bed_form in [2, 3, 4, 5, 6, 7, 10, 30, 9]:
+#        for bed_form in [2, 3, 4, 5, 6, 7, 10, 30, 9]:
+        for bed_form in [2, 3, 4, 5, 6, 7, 10, 30]:
             t2d_steering_file = 't2d_yen-exp_multi{}.cas'.format(bed_form)
             gai_steering_file = 'gai_yen-exp_multi{}.cas'.format(bed_form)
 
@@ -170,15 +171,15 @@ class VnvStudy(AbstractVnvStudy):
                             'f2d_multi30.slf',
                             eps=[1e-3])
 
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi9:GAIRES',
-                            'gai_ref_multi9.slf',
-                            eps=[1e-3])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_multi9:T2DRES',
-                            'f2d_multi9.slf',
-                            eps=[1e-3])
+#        # Comparison with the last time frame of the reference file.
+#        self.check_epsilons('vnv_multi9:GAIRES',
+#                            'gai_ref_multi9.slf',
+#                            eps=[1e-3])
+#
+#        # Comparison with the last time frame of the reference file.
+#        self.check_epsilons('vnv_multi9:T2DRES',
+#                            'f2d_multi9.slf',
+#                            eps=[1e-3])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_multi1_hid1:GAIRES',
@@ -367,7 +368,8 @@ class VnvStudy(AbstractVnvStudy):
 
             slf.close()
 
-        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+#        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30]:
             res_file = self.get_study_file('vnv_multi{}:GAIRES'.format(bed_form))
             title = 'gaia_yen-exp_multi{}'.format(bed_form)
             yen(res_file, title)
@@ -379,7 +381,8 @@ class VnvStudy(AbstractVnvStudy):
             yen(res_file, title)
             yen_contour(res_file, title)
 
-        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+#        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
+        for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30]:
             cas_file = self.studies['vnv_multi{}'.format(bed_form)].steering_file
 
             file_name = get_latest_output_files(cas_file)

@@ -2,8 +2,8 @@
                     SUBROUTINE FLUX_TRAC
 !                   ********************
 !
-     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
-     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL)
+     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
+     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -33,18 +33,18 @@
 !>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
 !>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      VNOCL       NORMAL VECTOR TO THE INTERFACE
+!>@param  [in]      FLBOR       BOUNDARY MASS FLUXES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,DIFT,NSEG,NPTFR,
+      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,NSEG,NPTFR,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
-     &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
-     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR
-!
+     &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
+     &                                 H,TN,TBOR,FLUHTEMP
+      USE DECLARATIONS_TELEMAC, ONLY: KENT
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -61,13 +61,13 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
-!
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,K,NSG,NUBO1,NUBO2,J,ERR,I,IEL,ITRAC
 !
-      DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
+      DOUBLE PRECISION ZF1,ZF2,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
       DOUBLE PRECISION DEMI,PROD_SCAL,DSH
 !
@@ -123,10 +123,9 @@
 !
 !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
 !     COMPUTES THE DIFFUSION TERM
-      IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
-     &MESH%SURFAC%R,V2DPAR%R,H%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
-     & DXT,
-     &DYT,DIFT,DIFNU(ITRAC),FLUXT%ADR(ITRAC)%P%R,DT,MESH)
+      IF(SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
+     &MESH%SURFAC%R,V2DPAR%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
+     &DXT,DYT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
@@ -372,20 +371,24 @@
         DO K=1,NPTFR
           IS=MESH%NBOR%I(K)
 !
-          FLUH = FLUHBTEMP%ADR(ITRAC)%P%R(K)
-!
-          IF(FLUH.GE.0.D0) THEN
-            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!         OUTLET
+          IF(FLBOR%R(K).GT.0.D0) THEN
+            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
+
+!         INTLET
           ELSE
-            IF (LIMTRA%I(K).EQ.KDIR) THEN
-              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
-            ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
-              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!           IMPOSED TRACER VALUE
+            IF (LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT) THEN
+              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLBOR%R(K)
+!           FREE TRACER VALUE, TRACER IMPOSED AT THE LAST VALUE
+            ELSE
+              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             ENDIF
             FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
+!         FINAL UPDATE OF BOUNDARY FLUX
           FLUXT%ADR(ITRAC)%P%R(IS) = FLUXT%ADR(ITRAC)%P%R(IS) - FLUT
 !
         ENDDO

@@ -82,7 +82,6 @@
 !
 !-----------------------------------------------------------------------
 !
-
       THEEND=.FALSE.
       IF(LEO.OR.LT.EQ.1) LEO_TRAC = .FALSE.
       LEO   =.FALSE.
@@ -237,7 +236,6 @@
         STOP
       ENDIF
 !
-      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
       IF(CFLWTD.GE.1.D0) THEN
         IF(ENTET) THEN
           WRITE(LU,*) 'WARNING: CFL NOT GIVEN OR >1 !...! '

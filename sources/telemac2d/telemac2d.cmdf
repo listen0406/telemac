@@ -545,8 +545,8 @@ files: bief_def.f
   walldist.f
   read_submit.f
   sortie.f
-  check_sortgai.f
   addtracer.f
+  check_sortgai.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -638,9 +638,8 @@ files: declarations_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
   calcuw_gaia.f
-  read_fic_conc_gaia.f
-  cgl_gaia.f
   disimp_gaia.f
+  read_fic_conc_gaia.f
   qgl_gaia.f
   conlit_gaia.f
   corstr_gaia.f
@@ -749,11 +748,14 @@ files: declarations_khione.f
   borice.f
   thermal_khione.f
   source_frazil.f
+  source_icover.f
+  source_thermal.f
   preres_khione.f
   output_khione.f
   friction_khione.f
-  source_icover.f
+  source_hydro_icover.f
   condice.f
+  nomvar3d_khione.f
   nomvar_khione.f
   lecdon_khione.f
   nametrac_khione.f
@@ -1177,6 +1179,9 @@ files: friction_def.f
   user_corfon.f
   corfon.f
   cornor.f
+  intersect.f
+  intersect_seg.f
+  field_rec_seg.f
   user_href.f
   href.f
   user_lagran.f
@@ -1200,6 +1205,12 @@ files: friction_def.f
   trsce.f
   valro.f
   caldt.f
+  opp_grd.f
+  opp_var.f
+  diffusion_flux_fv.f
+  gradnod.f
+  gradnodt.f
+  diffusion_fv.f
   zerophi.f
   zeropsi.f
   cdl_cin.f
@@ -1216,7 +1227,6 @@ files: friction_def.f
   hyd_fv.f
   flux_fv.f
   exlim.f
-  gradnodt.f
   flux_trac.f
   fv_balance.f
   seg_neighbors.f
@@ -1224,7 +1234,6 @@ files: friction_def.f
   init_trac.f
   cdlproj.f
   majzz.f
-  gradnod.f
   gradz.f
   second_order.f
   nonnewt_fv.f
@@ -1241,6 +1250,7 @@ files: friction_def.f
   read_sections_telemac2d.f
   point_telemac2d.f
   homere_telemac2d.F
+  pre_lecbreach.f
 
 [tomawac]
 path: <root>|sources|tomawac

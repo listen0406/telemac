@@ -98,7 +98,7 @@ subroutine LEC_CONC_INI_TRACER( &
    integer      :: RETOUR               ! code de retour des fonctions intrinseques
    real(DOUBLE) :: sigma
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
 
    !============================ Instructions ==============================
    ! INITIALISATION

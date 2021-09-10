@@ -349,6 +349,7 @@
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA,    ONLY: GAIA_STEP
       USE INTERFACE_TOMAWAC, ONLY: WAC
+      USE INTERFACE_KHIONE
       USE GRACESTOP
       USE FRICTION_DEF
 !     MODULE SPECIFIC TO COUPLING WITH ESTEL-3D
@@ -616,12 +617,12 @@
           CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
           ! CONVERT DIRECTIONS BACK
           DO I=1,NPOIN
-            IF((ABS(SINDIR%R(I)).GE.1E-14).AND.
-     &          (ABS(COSDIR%R(I)).GE.1E-14)) THEN
+            IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
+     &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
             ELSE
 !     POINT HAS NO INFORMATION 
-              DIRMOY%R(I) = 0
+              DIRMOY%R(I) = 0.D0
             ENDIF
           ENDDO
         ENDIF
@@ -1187,7 +1188,7 @@
      &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
      &            TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
      &            MAXSCE,NREG,PT_IN_POLY,
-     &            TNP,AREA_P,EQUA)
+     &            TNP,AREA_P,EQUA,CF)
       IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
 !
 !  PROPAGATION.
@@ -1297,9 +1298,9 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
         CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
-     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,TN,MASSOU,FLUTENT,
+     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,MASSOU,FLUTENT,
      &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
+     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
      &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
      &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
      &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,

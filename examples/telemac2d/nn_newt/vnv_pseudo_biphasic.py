@@ -31,7 +31,6 @@ class VnvStudy(AbstractVnvStudy):
 
         # Pseudo biphasique parallel
         cas = TelemacCas('t2d_pseudo_biphasic.cas', get_dico('telemac2d'))
-        cas.write('t2d_pseudo_biphasic.cas')
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',

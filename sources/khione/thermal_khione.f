@@ -10,13 +10,6 @@
 !+        of thermal exchanges, at a node level.
 !+        To be joined up with THERMAL_WAQTEL.
 !
-!history  F. SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+        Added coefficients for full heat budget
-!+        Added freezing temperature
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
@@ -283,12 +276,12 @@
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !       HEAT TRANSFER DUE TO PRECIPITATION
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        IF (VISB.GT.0.D0.AND.VISB.LT.1.D0) THEN
+        IF (VISB.GE.0.D0.AND.VISB.LT.1.D0) THEN
 !         MIN VALUE = 1.0 KM, PHIP = 380.28 W/M^2
           ASV = 78.5D0 / 86400.D0
         ELSE
 !         AT VISB = 10 KM, PHIP = 1.604 W/M^2
-          ASV = 78.5D0 / 86400.D0 * VISB ** (-2.375D0)
+          ASV = (78.5D0 / 86400.D0) * VISB ** (-2.375D0)
         ENDIF
 !
 !       NO SNOW
@@ -340,7 +333,7 @@
                     SUBROUTINE ICOVER_GROWTH
 !                   ************************
 !
-     &(TWAT,TMELT,SUMPH,ANFEM,THIFEMS,HWI,DT)
+     &(SRCTI,TWAT,TMELT,SUMPH,THIFEM,HWI,DT)
 !
 !***********************************************************************
 ! RICE-2D    V7P3                                          11/11/2016
@@ -349,11 +342,12 @@
 !brief
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| SRCTI   |<->| ICE COVER THICKNESS SOURCE TERM
 !| DT      |-->| TIME STEP
 !| HWI     |-->| WATERICE HEAT COEFFICIENT
 !| SUMPH   |-->| NET HEAT EXCHANGE FLUX WITH THE ATMOSPHERE
-!| ANFEM   |<->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| THIFEMS |<->| SOLID ICE THICKNESS
+!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
+!| THIFEM  |-->| TOTAL ICE COVER THICKNESS
 !| TMELT   |-->| FREEZING POINT OF WATER
 !| TWAT    |-->| WATER TEMPERATURE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -367,31 +361,19 @@
       DOUBLE PRECISION, INTENT(IN)    :: HWI
       DOUBLE PRECISION, INTENT(IN)    :: TWAT,TMELT,SUMPH
       DOUBLE PRECISION, INTENT(IN)    :: DT
-      DOUBLE PRECISION, INTENT(INOUT) :: ANFEM,THIFEMS
+      DOUBLE PRECISION, INTENT(IN)    :: THIFEM
+      DOUBLE PRECISION, INTENT(INOUT) :: SRCTI
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      DOUBLE PRECISION AUX,DH
+      DOUBLE PRECISION AUX
 !
 !-----------------------------------------------------------------------
 !
-      AUX = DT/(RHO_ICE*LH_ICE)
-      DH = - AUX*SUMPH/(THIFEMS*LIN_ICEAIR/TC_BI + 1.D0)
-     &     - AUX*HWI*(TWAT-TMELT)
-!
-      IF( DH.GT.(-THIFEMS) ) THEN
-        THIFEMS = THIFEMS + DH
-      ELSE
-        THIFEMS = 0.D0
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!
-!     NOT ALLOWING NEGATIVE ICE COVER THICKNESS
-!
-      IF( THIFEMS.LE.0.D0 ) THIFEMS = 0.D0
-      IF( THIFEMS.LE.0.D0 ) ANFEM = 0.D0
+      AUX = 1.D0/(RHO_ICE*LH_ICE)
+      SRCTI = - AUX*SUMPH/(THIFEM*LIN_ICEAIR/TC_BI + 1.D0)
+     &        - AUX*HWI*(TWAT-TMELT)
 !
 !-----------------------------------------------------------------------
 !

@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P3
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -89,6 +89,7 @@
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE DECLARATIONS_WAQTEL, ONLY: ATMOSEXCH,WAQPROCESS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
+      USE INTERFACE_KHIONE
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,P_SUM
@@ -279,7 +280,8 @@
         IF(STA_DIS_CURVES(ICOT).EQ.1) THEN
           HBOR%R(K) = STA_DIS_CUR(ICOT,FLUX_BOUNDARIES(ICOT),
      &                            PTS_CURVES(ICOT),QZ,NFRLIQ,
-     &                            ZF%R(IPOIN2)+H%R(IPOIN2))
+     &                            ZF%R(IPOIN2)+H%R(IPOIN2),
+     &                            RELAX_STA_DIS)
      &                - ZF%R(IPOIN2)
           HBOR%R(K) = MAX(0.D0,HBOR%R(K))
         ELSEIF(NCOTE.GE.NUMLIQ%I(K)) THEN
@@ -847,6 +849,18 @@
 !
         ENDIF
 !      ENDIF
+        IF(INCLUS(COUPLING,'KHIONE') ) THEN
+!         PREPARING VARIABLES COMPATIBLE WITH SOURCE THERMAL CALL
+          BTABOS%ADR(IND_T)%P%TYPR='Q'
+          CALL OS( 'X=0     ' ,X=BTABOS%ADR(IND_T)%P)
+!
+          CALL SOURCE_THERMAL(NPOIN2,BTABOS%ADR(IND_T)%P%R,TRN,HN%R,U,V,
+     &                        T2_01,SVIDE,MESH2D,DT,AT,MARDAT,MARTIM,
+     &                        LATIT,NPOIN3)
+!         CORRECTION SINCE THE FLUX IS NOT APPLIED IN ALL THE WATER
+!         COLUMN IN 3D
+          CALL OS('X=XY    ', X=BTABOS%ADR(IND_T)%P, Y=HN)
+        ENDIF
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++

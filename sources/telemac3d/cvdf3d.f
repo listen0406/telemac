@@ -462,9 +462,14 @@
         S0F2%TYPR=S0F%TYPR
 !
         IF(S0F%TYPR.NE.'0') THEN
-!
-          CALL VECTOR(S0F2,'=','MASVEC          ',IELM3,1.D0,
-     &                S0F,S0F,S0F,S0F,S0F,S0F,MESH3D,MSK,MASKEL)
+          IF(INCLUS(COUPLING,'KHIONE')) THEN
+            CALL VECTOR(T3_01, '=', 'MASBAS          ',IELM3,1.D0,
+     &           SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+            CALL OS ( 'X=YZ    ' , X=S0F2 ,Y=S0F , Z=T3_01)
+          ELSE
+            CALL VECTOR(S0F2,'=','MASVEC          ',IELM3,1.D0,
+     &                  S0F,S0F,S0F,S0F,S0F,S0F,MESH3D,MSK,MASKEL)
+          ENDIF
           IF(NCSIZE.GT.1) CALL PARCOM(S0F2,2,MESH3D)
 !
         ENDIF

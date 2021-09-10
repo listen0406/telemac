@@ -10,7 +10,7 @@
 import sys
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 # ~~> dependencies towards other pytel/modules
-from utils.messages import banner, svn_banner
+from utils.messages import banner, git_banner
 from compilation.compil_tools import compile_api_files, \
     update_cmdf, compile_cmdf
 from config import add_config_argument, update_config, CFGS
@@ -93,7 +93,7 @@ Work with all active configurations.
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root(), version=CFGS.get_version())
+    git_banner(CFGS.get_root(), version=CFGS.get_version())
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Separately dealing with rescan for all configs ? ~~~~~~~~~~~~
@@ -106,8 +106,8 @@ Work with all active configurations.
         if options.cleanup:
             CFGS.clean_install(cfgname)
 
-        print('\n\n' + '\n'.join(banner(cfgname)))
-        print('Scanning the source code for:\n' + '~' * 72 + '\n')
+        print('\n' + '\n'.join(banner(cfgname)))
+        print('\nScanning the source code for:\n' + '~' * 72 + '\n')
 
         compute_config(options.cleanup and options.rescan,
                        options.bypass)

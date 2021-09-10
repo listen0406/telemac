@@ -12,7 +12,7 @@
 !!          VOLUMES). ARE CONSIDERED:
 !!           - FRICTION TERM.
 !!           - CORIOLIS FORCE
-!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
+!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU
 !
 !>@history  R. ATA (EDF CHATOU LAB)
 !!
@@ -28,7 +28,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
-     &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
+     &                            CORIOL,DT,FCOR,HN,QU,QV,
      &                            MESH,FU,FV,NONNEWTMODEL
       IMPLICIT NONE
 !
@@ -36,7 +36,6 @@
 !
       LOGICAL, INTENT(IN)             :: YASMO
       DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NPOIN)
-
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

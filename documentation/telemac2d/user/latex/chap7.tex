@@ -247,9 +247,12 @@ However there are dedicated keywords: \telkey{SCHEME FOR ADVECTION OF TRACERS}
 and \telkey{SCHEME FOR ADVECTION OF K-EPSILON}
 (see sections \ref{sec:num:spec} and \ref{sec:mod:turbul}),
 
-\item \telkey{MATRIX STORAGE} = 3 and \telkey{SUPG OPTION} for water depth = 0.
-(i.e. no upwinding) are mandatory with a distributive scheme
+\item \telkey{MATRIX STORAGE} = 3 is mandatory with a distributive scheme
 for advection (= 3, 4, 5, 13, 14 or 15).
+In addition, \telkey{SUPG OPTION} for water depth = 0. (i.e. no upwinding) is
+mandatory for a distributive scheme with tidal flats (13, 14 or 15).
+%SUPG OPTION for water depth = 0. previously written mandatory
+%for schemes 3, 4 and 5 in v8p2, but this was not true.
 \end{itemize}
 \end{WarningBlock}
 
@@ -443,9 +446,24 @@ The bigger the number is, the more conservative the scheme is, but the higher th
 computational costs are.
 
 \subsection{Finite volumes}
+
 When using the finite volume scheme, the primitive equations written
-in conservative form are solved.
-The keyword \telkey{FINITE VOLUME SCHEME} specifies the type of scheme used.
+in conservative form are solved. The finite volume schemes use control volumes
+which are centered around the triangular mesh nodes and are also referred to as
+the dual mesh cells. The dual mesh is defined from
+the barycentre of the primal mesh triangles (cf. Figure \ref{fv:dual_mesh}).
+
+\begin{figure}[h!]
+\centering
+\includegraphics*[width=0.45\textwidth]{./graphics/vf_cell.pdf}
+\caption{Triangular mesh (black) and finite volume dual mesh (red)}
+\label{fv:dual_mesh}
+\end{figure}
+
+\subsubsection{Numerical schemes for the hyperbolic part}
+
+The keyword \telkey{FINITE VOLUME SCHEME} specifies the type of scheme used
+to solve the hyperbolic part of the shallow water system.
 The available possibilities are:
 
 \begin{itemize}
@@ -466,7 +484,7 @@ which is one the most frequently used scheme in the literature
 For more details about this scheme, see \cite{Ata2012}.
 \end{itemize}
 
-The algorithm of finite volume schemes is explicit and means that
+The algorithm of finite volume schemes is explicit which means that
 the Courant number must be inferior or equal to 1 to ensure stability.
 It is however recommended to set the keyword \telkey{DESIRED COURANT NUMBER}
 to 0.9. This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
@@ -476,28 +494,6 @@ this Courant number criterion.
 The graphic printout is handled with the time step given in the steering file.
 However, it should be noted that this leads to irregular sampling
 from the control listing.
-
-The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
-use of second order reconstructions which gives second order accuracy for
-spatial schemes.
-The 2 possible choices are:
-\begin{itemize}
-\item 1: First order (default value),
-\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
-Kinetic and HLLC schemes).
-\end{itemize}
-
-Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
-gives the possiblity to use second order accurate temporal scheme.
- The 2 possible choices are:
-\begin{itemize}
-\item 1: Euler explicit scheme (default value),
-\item 2: Newmark scheme.
-\end{itemize}
-The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
-gives the possibility to change the Newmark scheme integration parameter.
-When set to 1 the Newmark scheme is equivalent to the Euler
-explicit time scheme.
 
 The keyword \telkey{OPTION OF THE HYDROSTATIC RECONSTRUCTION}
 enables to choose the option for hydrostatic reconstruction for the
@@ -510,9 +506,19 @@ which is useful for rain induced runoff (work only with first
 order in space schemes).
 \end{itemize}
 
+The keyword \telkey{FINITE VOLUME SCHEME SPACE ORDER} (default = 1) allows the
+use of second order reconstructions which gives second order accuracy for
+spatial schemes.
+The 2 possible choices are:
+\begin{itemize}
+\item 1: First order (default value),
+\item 2: Second order MUSCL scheme \cite{bristeau2005secondorder} (only compatible with
+Kinetic and HLLC schemes).
+\end{itemize}
+
 When second order MUSCL scheme is used, the keywords \telkey{FLUX LIMITOR FOR H PLUS Z},
 \telkey{FLUX LIMITOR FOR U AND V} and \telkey{FLUX LIMITOR FOR TRACERS}
-allow user to switch between several second order TVD flux limitors for
+allow the user to switch between several second order TVD flux limitors for
 the reconstructions of free surface, velocities and tracers.
 The available choices are:
 \begin{itemize}
@@ -521,6 +527,71 @@ The available choices are:
 \item 3:  MC (Monotonized Central)
 \item 4:  Generalized minmod
 \end{itemize}
+
+Similarly the keyword \telkey{FINITE VOLUME SCHEME TIME ORDER} (default = 1)
+gives the possibility to use second order accurate temporal scheme.
+ The 2 possible choices are:
+\begin{itemize}
+\item 1: Euler explicit scheme (default value),
+\item 2: Newmark scheme.
+\end{itemize}
+The keyword \telkey{NEWMARK TIME INTEGRATION COEFFICIENT} (default = 0.5)
+gives the possibility to change the Newmark scheme integration parameter.
+When set to 1 the Newmark scheme is equivalent to the Euler
+explicit time scheme.
+
+\subsubsection{Numerical schemes for the parabolic part}
+
+To solve the parabolic part of the shallow water system i.e. the diffusion of velocities
+and tracers the keywords \telkey{FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION} as well as
+\telkey{FINITE VOLUME SCHEME FOR TRACER DIFFUSION} can be used
+to specify the type of schemes used. For the tracer diffusion scheme choice, one value
+by tracer must be set.
+The available possibilities are:
+\begin{itemize}
+\item 1: Explicit P1 finite element scheme (default value),
+\item 2: TPF (Two Points Flux) finite volume scheme,
+\item 3: RTPF (Reconstructed Two Points Flux) finite volume scheme.
+\end{itemize}
+
+The first scheme is a finite element P1 explicit scheme with mass lumping which
+does not require the resolution of a linear system.
+The scheme gives a second order accuracy for the parabolic part and
+has specifically been implemented to work alongside finite volume
+hyperbolic schemes.
+
+The second option corresponds to the finite volume two point flux scheme (TPF)
+which is not consistent in the case of the \telemac{2D} dual mesh.
+It is available for comparison purposes but should be used carefully.
+Instead of the classic two point flux scheme, the third option is advised.
+The finite volume reconstructed two point flux scheme (RTPF) consists in
+reconstructing the fields to ensure consistency of the diffusion flux.
+
+Two options are available for the reconstructions of the RTPF scheme, which 
+can be selected via the keyword \telkey{OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS}.
+The first option (default value) uses a simple linear reconstruction
+based on gradients on adjacent triangles of the interfaces which gives a
+first order accuracy for the parabolic part. The second option uses dual mesh
+cell gradients.
+
+For each scheme, both Neumann and Dirichlet boundary conditions are implemented.
+For the Dirichlet boundary condition, it is possible to choose the type of
+imposition (weak or strong) with the keyword
+\telkey{OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION}.
+The available possibilities are:
+\begin{itemize}
+\item 1: weak (default value),
+\item 2: strong.
+\end{itemize}
+
+The numerical schemes implemented for the diffusion being all explicit,
+the resolution requires to fullfill a condition on the time step, namely
+the Fourier condition (similar to the CFL condition).
+As a consequence, the Fourier number must be set
+via the keyword \telkey{DESIRED FOURIER NUMBER}
+to a value inferior or equal to 1 to ensure stability.
+This should be combined with the keyword \telkey{VARIABLE TIME-STEP}
+set to YES (default: NO).
 
 \section{Solving the linear system}
 
@@ -896,15 +967,31 @@ LIPS scheme,
 \end{itemize}
 
 \begin{WarningBlock}{Note:}
-NERD schemes (13 and 14) and LIPS require the keywords
-  \telkey{TIDAL FLATS} = YES
-+ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
-+ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2,
-while ERIA scheme (= 15) and LIPS require the keywords
-  \telkey{TIDAL FLATS} = YES
-+ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1
-+ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3.
-LIPS allows the two types of treatment.
+NERD schemes (13 and 14) require the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 and then
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
+ERIA scheme (= 15) requires the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
++ \telkey{TREATMENT OF NEGATIVE DEPTHS} = 3 and then
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
+LIPS requires the keywords
+  \telkey{TIDAL FLATS} = YES (default)
++ \telkey{OPTION FOR THE TREATMENT OF TIDAL FLATS} = 1 (default)
+and allows the two types of \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 or 3.
+It then also needs:
+  \telkey{MASS-LUMPING ON H} = 1.
++ \telkey{CONTINUITY CORRECTION} = YES
++ \telkey{SUPG OPTION} for water depth = 0.
+
 Note also that NERD and ERIA cannot be used simultaneously.
 \end{WarningBlock}
 
