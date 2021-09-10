@@ -18866,5 +18866,7 @@ AIDE = 'Calcul du nombre de Shields grace au debit pour la formule
 de Recking 2015'
 AIDE1 = 'Use of inflow formula to obtain Sheilds number with Recking
 formula (2015)'
-PATHNODE = ''
+PATHNODE =
+'parametresSedimentaires/charriage/recking2015
+/calculContrainteDebitRecking2015'
 /
