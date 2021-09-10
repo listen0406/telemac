@@ -6,7 +6,7 @@
      & ACLADM, UNLADM,KSP,KSR,RATIO_SAND,NPOIN,ICF,HIDFAC,XMVS,XMVE,
      & DCLA,GRAV,VCE,HMIN,XWC,KARMAN,ZERO,
      & PI,SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
-     & T11,TETAP, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
+     & T11,TETAP, T13, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
      & COEFPN,CALFA,SALFA,BIJK,HOULE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
 !
@@ -61,6 +61,7 @@
 !>@param[in,out] T9         --
 !>@param[in,out] T10        --
 !>@param[in,out] T11        --
+!>@param[in,out] T13        --
 !>@param[in,out] TETAP      Wave direction (deg wrt ox axis)
 !>@param[in,out] QSC        Bed load transport rate (kg*(m-1*s-1))
 !>@param[in,out] QSS        Suspended load transport rate (m2/s)
@@ -100,7 +101,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: AC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1, T2, T3, T4, T5, T6, T7
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10,T11
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10,T11, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP ! WORK ARRAY T12
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
       TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFPN, CALFA, SALFA
@@ -260,7 +261,7 @@
         CALL BEDLOAD_BAILARD_GAIA
      &       (U2D,V2D,UNORM,TOB,TOBW,THETAW,UW,FW,CF,NPOIN,
      &        PI,XMVE,GRAV,DENS,XWC,T1,T2,T3,T4,T5,T6,T7,
-     &        T8,T9,T10,T11,QSC,QSS,HOULE,XMVS)
+     &        T8,T9,T10,T11,T13,QSC,QSS,HOULE,XMVS,THETAC)
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)
           IF(.NOT.SUSP) THEN
@@ -281,7 +282,7 @@
         CALL BEDLOAD_DIBWAT_GAIA
      &       (U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW,
      &        NPOIN, XMVE, DENS, GRAV, DCLA, XWC, PI, T1, T2, T3, T4,
-     &        T5, T6, T7, T8, T9, T10, T11, QSC,XMVS)
+     &        T5, T6, T7, T8, T9, T10, T11, T13, QSC, XMVS, THETAC)
 !       ARBITRARY DISTRIBUTION
         DO I=1,NPOIN
           QSC%R(I)=QSC%R(I)*RATIO_SAND(I)*HIDING%R(I)

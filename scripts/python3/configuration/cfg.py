@@ -181,9 +181,9 @@ class Config():
     def get_version(self):
         """
         Returns the version version of the Telemac configuration if none in
-        systel.cfg file will return trunk
+        systel.cfg file will return main
         """
-        return self.configs[self.cfgname].get('version', 'trunk')
+        return self.configs[self.cfgname].get('version', 'main')
 
     def light_dump(self):
         """

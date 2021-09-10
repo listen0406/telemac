@@ -2115,6 +2115,39 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE IMPSED'
       ENDIF
 !
+! KHIONE OUTPUT
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+        CALL OUTPUT_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    NPOIN2,        ! LOCAL NUMBER OF POINTS
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH2D,
+     &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    TA,
+     &    NPOIN3,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT3D_KHIONE'
+        CALL OUTPUT3D_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH3D,
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETHER TO WRITE THE VARIABLES AT AT
+     &    TA,
+     &    NPOIN3,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'
+      ENDIF
+!
 !=======================================================================
 ! DROGUES/FLOATS/BUOYS
 !=======================================================================

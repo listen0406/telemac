@@ -35,6 +35,7 @@
       USE DECLARATIONS_TELEMAC2D
 !
       USE DECLARATIONS_SPECIAL
+      USE BIEF, EX_PROXIM => PROXIM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -43,11 +44,11 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N, M, NUM, NBL, ISTAT
+      INTEGER N, M, NUM, ISTAT
       DOUBLE PRECISION X1, X2, Y1, Y2, DX, DY
       DOUBLE PRECISION U1, U2, V1, V2, DELS, MIDDIS
       DOUBLE PRECISION, DIMENSION (:), ALLOCATABLE :: XL, YL, XP, YP
-      DOUBLE PRECISION, DIMENSION (:), ALLOCATABLE :: DS
+      DOUBLE PRECISION, DIMENSION (:), ALLOCATABLE :: DS, XA, YA, XV, YV
 !
       CHARACTER(LEN=6) :: NOM, NOMX, NOMY, NOMDS
       CHARACTER(LEN=1), PARAMETER :: CHIFFRE(0:9) =
@@ -56,17 +57,35 @@
       INTEGER, ALLOCATABLE :: ITMP(:)
       CHARACTER(LEN=1) :: COMMENT = "#"
       INTEGER :: IERR
+      INTEGER :: NBL
 !
 !-----------------------------------------------------------------------
 !-----------------------------------------------------------------------
 !
+!     ITMP: CONTAINS THE GLOBAL MESH POINT NUMBER OF NODES INSIDE
+!     POLYGON DEFINING THE BREACH
       ALLOCATE(ITMP(NPOIN))
+      ! First we read the breach file to identify the number of points
+      ! per breach and fill NBLS
+      CALL PRE_LECBREACH(IFIC)
+      REWIND IFIC
 !
       CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
       IF(IERR.NE.0) GOTO 900
       READ(IFIC,*,ERR=999) NBRECH
 !
 !     ALLOCATION OF SPECIFIC ARRAYS
+      ALLOCATE(DIKE1(NBRECH, MAXVAL(NBLS)))
+      ALLOCATE(DIKE2(NBRECH, MAXVAL(NBLS)))
+      ALLOCATE(DIKE3(NBRECH, MAXVAL(NBLS)))
+!
+      ALLOCATE(FT1(NBRECH))
+      ALLOCATE(VELS1(NBRECH))
+      ALLOCATE(VELS2(NBRECH))
+      ALLOCATE(UC(NBRECH))
+      ALLOCATE(F1(NBRECH))
+      ALLOCATE(F2(NBRECH))
+      ALLOCATE(DF(NBRECH))
 !
       IF(NBRECH.GT.0) THEN
         CALL BIEF_ALLVEC(2,OPTNBR,'OPTNBR',NBRECH,1,0,MESH)
@@ -83,6 +102,7 @@
         CALL BIEF_ALLVEC(1,CURBRW,'CURBRW',NBRECH,1,0,MESH)
         CALL BIEF_ALLVEC(1,FINBRW,'FINBRW',NBRECH,1,0,MESH)
         CALL BIEF_ALLVEC(1,INIBRW,'INIBRW',NBRECH,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DEPTHN,'DEPTHN',NBRECH,1,0,MESH)
       ELSE
         CALL BIEF_ALLVEC(2,OPTNBR,'OPTNBR',0,1,0,MESH)
         CALL BIEF_ALLVEC(2,OPTERO,'OPTERO',0,1,0,MESH)
@@ -98,6 +118,7 @@
         CALL BIEF_ALLVEC(1,CURBRW,'CURBRW',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,FINBRW,'FINBRW',0,1,0,MESH)
         CALL BIEF_ALLVEC(1,INIBRW,'INIBRW',0,1,0,MESH)
+        CALL BIEF_ALLVEC(1,DEPTHN,'DEPTHN',0,1,0,MESH)
       ENDIF
       CALL ALLBLO(INDBR ,'INDBR ')
       CALL ALLBLO(DKAXCR,'DKAXCR')
@@ -149,7 +170,32 @@
           CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
           IF(IERR.NE.0) GOTO 900
         ENDIF
+        IF(OPTERO%I(N).EQ.3) THEN
+          READ(IFIC,*,ERR=801) FT1(N),VELS1(N),VELS2(N)
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
+        ENDIF
 !
+        IF(OPTERO%I(N).EQ.9) THEN
+          READ(IFIC,*,ERR=802) UC(N),F1(N),F2(N)
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
+        ENDIF
+!
+        IF(OPTERO%I(N).EQ.10) THEN
+          READ(IFIC,*,ERR=803) DF(N)
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
+        ENDIF
+!
+!       INITIAL LENGTH OF BREACH
+        IF(LOGINB.EQV..TRUE.) THEN
+          READ(IFIC,*,ERR=804) INIBRW%R(N)
+          CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
+          IF(IERR.NE.0) GOTO 900
+        ENDIF
+!
+!       NBL: NUMBER OF POINTS OF THE POLYLINE
         READ(IFIC,*,ERR=991) NBL
         CALL SKIP_COMMENT_LINE(IFIC, COMMENT, IERR)
         IF(IERR.NE.0) GOTO 900
@@ -163,11 +209,25 @@
         ALLOCATE(DS(NBL-1), STAT=ISTAT)
         CALL CHECK_ALLOCATE(ISTAT, "DS")
 !
+!
+!       INITIALIZE DIKE1 AND DIKE2
+        DO M = 1, NBL
+          DIKE1(N,M)=0
+          DIKE2(N,M)=0
+          DIKE3(N,M)=0
+        ENDDO
+!
         DO M = 1, NBL
           READ(IFIC,*,ERR=990) XL(M), YL(M)
         ENDDO
+!
 !       SEARCH MESH POINTS INSIDE THE BREACH DOMAIN
+!
         ISTAT = 0
+!       XP AND YP: COORDINATES OF POINTS LOCATED ALONG THE POLYGON
+!       DEFINING THE BREACH.
+!       FOR EACH (XL,YL) WE FIND (XP,YP) ON THE NORMAL OF THE AXE
+!       OF THE DIKE, LOCATED TO +POLWDT/2 AND - POLWDT/2
         ALLOCATE(XP(2*NBL), STAT=ISTAT)
         CALL CHECK_ALLOCATE(ISTAT, "XP")
         ALLOCATE(YP(2*NBL), STAT=ISTAT)
@@ -216,7 +276,15 @@
           X1=X2
           Y1=Y2
         ENDDO
+!       XA,YA: COORDINATES OF POINTS ON ONE SIDE OF BREACH
+!       XV,YV: COORDINATES OF POINTS ON OTHER SIDE OF BREACH
+!       NOTE THAT THEY ARE NOT STORED WITH THE SAME ORDER
+        XA = XP(NBL+1:2*NBL)
+        YA = YP(NBL+1:2*NBL)
+        XV = XP(1:NBL)
+        YV = YP(1:NBL)
 !
+!       MESH POINTS IN THE BREACH DOMAIN
         NBNDBR%I(N) = 0
         DO M = 1, NPOIN
           IF(INPOLY(MESH%X%R(M), MESH%Y%R(M), XP, YP, 2*NBL)) THEN
@@ -224,6 +292,16 @@
             ITMP(NBNDBR%I(N)) = M
           ENDIF
         ENDDO
+!
+!       LOOKING FOR THE MESH POINTS (DIKE1) CLOSEST TO SET OF POINTS XA,YA
+!
+        CALL PROXIM(DIKE1(N,1:NBL), XA, YA, MESH%X%R, MESH%Y%R, NBL,
+     &         NPOIN,MESH%IKLE%I,NELEM,NELMAX)
+!
+!       LOOKING FOR THE MESH POINTS (DIKE2) CLOSEST TO SET OF POINTS XV,YV
+!
+        CALL PROXIM(DIKE2(N,1:NBL), XV, YV, MESH%X%R, MESH%Y%R, NBL,
+     &         NPOIN,MESH%IKLE%I,NELEM,NELMAX)
 !
         IF(N.LE.INDBR%MAXBLOCK) THEN
           NOM='NBR   '
@@ -256,8 +334,10 @@
         DO M=1, NBNDBR%I(N)
           INDBR%ADR(N)%P%I(M) = ITMP(M)
         ENDDO
-
-        IF (OPTERO%I(N).EQ.2) THEN
+!
+!       OPTION FOR LATERAL EROSION
+!
+        IF (OPTERO%I(N).GE.2) THEN
           IF(N.LE.DKAXCR%MAXBLOCK) THEN
             NOMX='XCB   '
             NOMY='YCB   '
@@ -308,6 +388,8 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+!         COMPUTATION OF FINAL BREACH WIDTH: EQUALS TO THE LENGTH OF THE
+!         BREACH POLYLINE (SUM OF THE DISTANCE BETWEEN POINTS)
           FINBRW%R(N)=0.D0
           DO M=1,NBL
             DKAXCR%ADR(N)%P%R(M)=XL(M)
@@ -320,12 +402,18 @@
           NPONBR%I(N)=NBL
           MIDDIS=0.D0
           CURBRW%R(N)=0.D0
-          INIBRW%R(N)=FINBRW%R(N)/10.D0
+          IF(.NOT.LOGINB) THEN
+            INIBRW%R(N)=FINBRW%R(N)/10.D0
+          ENDIF
+          DEPTHN%R(N)=0.D0
           FINDMIDNODE: DO M=2,NBL
             MIDDIS=MIDDIS+DS(M-1)
             IF (MIDDIS .GE. (FINBRW%R(N)/2.D0)) THEN
               IF (M .GT. 2) THEN
-                INIBRW%R(N)=MAX(DS(M-1)+DS(M),INIBRW%R(N))
+                IF(.NOT.LOGINB) THEN
+                  INIBRW%R(N)=MAX(DS(M-1)+DS(M),INIBRW%R(N))
+                ENDIF
+                DEPTHN%R(N)=0.D0
                 CURBRW%R(N)=INIBRW%R(N)
               ELSE
                 WRITE(LU,*) 'INCREASE NUMBER OF POINTS OF BREACH :',N
@@ -335,7 +423,7 @@
             ENDIF
           ENDDO FINDMIDNODE
         END IF
-        IF ((OPTERO%I(N).NE.1) .AND. (OPTERO%I(N).NE.2)) THEN
+        IF ((OPTERO%I(N).GT.10)) THEN
           GO TO 800
         END IF
         DEALLOCATE(XL)
@@ -355,6 +443,37 @@
 !-----------------------------------------------------------------------
 !     ERROR MESSAGES
 !-----------------------------------------------------------------------
+!
+804   CONTINUE
+      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
+      WRITE(LU,*) '            BREACHES DATA FILE'
+      WRITE(LU,*) '            FOR THE BREACH ',N
+      WRITE(LU,*) '            INIBRW CANNOT BE READ'
+      GO TO 2000
+803   CONTINUE
+      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
+      WRITE(LU,*) '            BREACHES DATA FILE'
+      WRITE(LU,*) '            FOR THE BREACH ',N
+      WRITE(LU,*) '            DF CANNOT BE READ'
+      GO TO 2000
+!
+802   CONTINUE
+      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
+      WRITE(LU,*) '            BREACHES DATA FILE'
+      WRITE(LU,*) '            FOR THE BREACH ',N
+      WRITE(LU,*) '            CRITICAL FLOW VELOCITY OR'
+      WRITE(LU,*) '            EMPIRICAL FACTOR 1 OR'
+      WRITE(LU,*) '            EMPIRICAL FACTOR 2 CANNOT BE READ'
+      GO TO 2000
+!
+801   CONTINUE
+      WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'
+      WRITE(LU,*) '            BREACHES DATA FILE'
+      WRITE(LU,*) '            FOR THE BREACH ',N
+      WRITE(LU,*) '            FINAL TIME STAGE 1 OR'
+      WRITE(LU,*) '            VELOCITY STAGE 1 OR'
+      WRITE(LU,*) '            VELOCITY STAGE 2 CANNOT BE READ'
+      GO TO 2000
 !
 810   CONTINUE
       WRITE(LU,*) 'LECBREACH : READ ERROR ON THE'

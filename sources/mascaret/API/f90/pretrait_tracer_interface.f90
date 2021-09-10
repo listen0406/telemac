@@ -144,7 +144,7 @@ subroutine PRETRAIT_Tracer_INTERFACE( &
    integer  :: NbExtLibre, ult
    integer  i, ib, retour
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    character(len=256)  :: xcasFile
    integer             :: unitNum
    logical, allocatable :: ltab1(:),ltab2(:)

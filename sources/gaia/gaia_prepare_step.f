@@ -26,7 +26,7 @@
 !!                             IS PASSED
 !>@param  [in,out]  SUSP_TEL   LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
 !>@param  [in]      T_TEL      CURRENT TIME IN CALLING PROGRAMME
-!>@param  [in]      THETAW_TEL WAVE DURECTION (DEG WRT OX AXIS)
+!>@param  [in]      THETAW_TEL WAVE DURECTION (DEG WRT OX AXIS IF TRIGO in TOMAWAC)
 !>@param  [in]      TW_TEL     MEAN WAVE PERIOD
 !>@param  [in,out]  UETCAR     SQUARE OF THE FRICTION VELOCITY
 !!                             (COUPLING WITH TEL 3D)
@@ -40,6 +40,7 @@
      &                    GAIA_PREPARE_STEP
       USE BIEF
       USE DECLARATIONS_TELEMAC
+      USE DECLARATIONS_TOMAWAC, ONLY :TRIGO
       USE DECLARATIONS_GAIA
       USE INTERFACE_HERMES
       USE DECLARATIONS_SPECIAL
@@ -142,6 +143,14 @@
       IF(INCLUS(COUPLING,'TOMAWAC')) THEN
 !       INCIDENT WAVE DIRECTION
         CALL OS( 'X=Y     ',THETAW,THETAW_TEL)
+!       THETAW_TEL is in ° but not necessary in trigo
+!       Transformation in trigo for GAIA
+        IF(.NOT.TRIGO)THEN
+          DO I=1,NPOIN
+            THETAW%R(I)=90.D0-THETAW%R(I)
+            THETAW%R(I)=MODULO(THETAW%R(I),360.D0)
+          ENDDO
+        ENDIF
 !       Wave period
         CALL OS( 'X=Y     ', TW, TW_TEL)
 !       SIGNIFICANT HEIGHT
@@ -221,10 +230,8 @@
       CALL OS('X=N(Y,Z)',X=UNORM,Y=U2D,Z=V2D)
 !
 !     DIRECTION OF CURRENT THETAC (° and trigo )
-!                                 (same convention as THETAW)
-!
-!     ATAN2(Y,Z)
-      CALL OS('X=A(Y,Z)',X=THETAC,Y=V2D,Z=U2D)
+!                                 (same convention as THETAW in GAIA)
+      CALL BEDLOAD_DIRECTION_GAIA(U2D,V2D,NPOIN,PI,THETAC)
 !     radians to  degres
       DO I=1,NPOIN
         THETAC%R(I)=THETAC%R(I)*180/PI

@@ -601,7 +601,7 @@
       ENDIF
       BANDEC       = MOTLOG( ADRESS(3,  3) )
       VALID        = MOTLOG( ADRESS(3,  4) )
-!     DTVAR        = MOTLOG( ADRESS(3,  5) )
+      CONV_WAVES   = MOTLOG( ADRESS(3,  5) )
       SUSP_SAND    = MOTLOG( ADRESS(3,  7) )
       CHARR        = MOTLOG( ADRESS(3,  8) )
       HOULE        = MOTLOG( ADRESS(3, 10) )
