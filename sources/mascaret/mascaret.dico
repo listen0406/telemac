@@ -5170,6 +5170,9 @@ PATHNODE =
 ////////////////// PARAMETRES SEDIMENTAIRES //////////////////
 /                         (COURLIS)
 /
+//////////////// OPTION DE CALCUL SEDIMENTAIRE ///////////////
+////////////////// PARAMETRES SEDIMENTAIRES //////////////////
+/                         (COURLIS)
 NOM = 'CALCUL SEDIMENTAIRE'
 NOM1 = 'SEDIMENT CALCULATION'
 TYPE = LOGICAL
