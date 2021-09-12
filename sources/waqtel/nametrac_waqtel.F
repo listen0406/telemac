@@ -2,11 +2,10 @@
                       SUBROUTINE NAMETRAC_WAQTEL
 !                     **************************
 !
-     &  (NAMETRAC,NTRAC,PROCESS)
-!
+     &  (NAMETRAC,NTRAC,MAXTRA,PROCESS)
 !
 !***********************************************************************
-! WAQTEL      V8P2
+! WAQTEL      V8P3
 !***********************************************************************
 !
 !brief    Gives names to tracers added by the water quality
@@ -36,6 +35,7 @@
 !+        can be called by multiplication of the prime numbers.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| MAXTRA         |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
 !| NAMETRAC       |<->| ARRAY OF NAMES OF TRACERS
 !| NTRAC          |-->| MODIFYING NUMBER OF TRACER IF NECESARY
 !| PROCESS        |-->| USED TO FILTER ACCESS TO WATER QUALITY PROCESSES
@@ -55,7 +55,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !
-      INTEGER          , INTENT(IN   )::  PROCESS
+      INTEGER          , INTENT(IN   )::  PROCESS,MAXTRA
       INTEGER          , INTENT(INOUT)::  NTRAC
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
 !
@@ -132,7 +132,7 @@
 !
 !       1. ~~> TEMPERATURE
         IF( IND_T.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_T,.TRUE.,
      &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
           WAQTR = WAQTR + 1
@@ -152,7 +152,7 @@
 !
 !       1. ~~> TEMPERATURE
         IF( IND_T.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_T,.TRUE.,
      &      'TEMPERATURE     ','TEMPERATURE     ','   oC           ')
           WAQTR = WAQTR + 1
@@ -161,7 +161,7 @@
 !
 !       2. ~~> SALINITY
         IF( IND_S.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_S,.TRUE.,
      &      'SALINITE        ','SALINITY        ','   g/l          ')
           WAQTR = WAQTR + 1
@@ -173,11 +173,11 @@
         NWAQ_AED2 = NWQVARS
         DO I = 1,NWQVARS
           IF( NAMESAED2(I) == 'CAR_pH          ' ) THEN
-            CALL ADDTRACER(NAMETRAC,NTRAC,
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &        RANK_AED2(I),.TRUE.,
      &        NAMESAED2(I),NAMESAED2(I),'   -/m3         ')
           ELSE
-            CALL ADDTRACER(NAMETRAC,NTRAC,
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &        RANK_AED2(I),.TRUE.,
      &        NAMESAED2(I),NAMESAED2(I),'   mmol/m3      ')
           ENDIF
@@ -203,7 +203,7 @@
 !
 !       1. ~~> DISSOLVED O2
         IF( IND_O2.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_O2,.TRUE.,
      &      'O2 DISSOUS      ','DISSOLVED O2    ','   mgO2/l       ')
           WAQTR = WAQTR + 1
@@ -213,7 +213,7 @@
 !
 !       2. ~~> ORGANIC LOAD
         IF( IND_OL.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_OL,.TRUE.,
      &      'CHARGE ORGANIQUE','ORGANIC LOAD    ','   mgO2/l       ')
           WAQTR = WAQTR + 1
@@ -223,7 +223,7 @@
 !
 !       3. ~~> NH4 LOAD
         IF( IND_NH4.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NH4,.TRUE.,
      &      'CHARGE NH4      ','NH4 LOAD        ','   mgNH4/l      ')
           WAQTR = WAQTR + 1
@@ -242,7 +242,7 @@
 !
 !       1. ~~> PHYTO BIOMASS
         IF( IND_PHY.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC, NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_PHY,.TRUE.,
      &      'BIOMASSE PHYTO  ','PHYTO BIOMASS   ',' micro_g/l      ')
           WAQTR = WAQTR + 1
@@ -252,7 +252,7 @@
 !
 !       2. ~~> DISSOLVED PO4
         IF( IND_PO4.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_PO4,.TRUE.,
      &      'PO4 DISSOUS     ','DISSOLVED PO4   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -262,7 +262,7 @@
 !
 !       3. ~~> POR NON ASSIM
         IF( IND_POR.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_POR,.TRUE.,
      &      'POR NON ASSIMILE','POR NON ASSIM   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -272,7 +272,7 @@
 !
 !       4. ~~> DISSOLVED NO3
         IF( IND_NO3.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NO3,.TRUE.,
      &      'NO3 DISSOUS     ','DISSOLVED NO3   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -282,7 +282,7 @@
 !
 !       5. ~~> NOR NON ASSIM
         IF( IND_NOR.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NOR,.TRUE.,
      &      'NOR NON ASSIMILE','NOR NON ASSIM   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -301,7 +301,7 @@
 !
 !       1. ~~> PHYTO BIOMASS
         IF( IND_PHY.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_PHY,.TRUE.,
      &      'BIOMASSE PHYTO  ','PHYTO BIOMASS   ',' micro_g/l      ')
           WAQTR = WAQTR + 1
@@ -311,7 +311,7 @@
 !
 !       2. ~~> DISSOLVED PO4
         IF( IND_PO4.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_PO4,.TRUE.,
      &      'PO4 DISSOUS     ','DISSOLVED PO4   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -321,7 +321,7 @@
 !
 !       3. ~~> POR NON ASSIMIL
         IF( IND_POR.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_POR,.TRUE.,
      &      'POR NON ASSIMILE','POR NON ASSIMIL ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -331,7 +331,7 @@
 !
 !       4. ~~> DISSOLVED NO3
         IF( IND_NO3.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NO3,.TRUE.,
      &      'NO3 DISSOUS     ','DISSOLVED NO3   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -341,7 +341,7 @@
 !
 !       5. ~~> NOR NON ASSIM
         IF( IND_NOR.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NOR,.TRUE.,
      &      'NOR NON ASSIMILE','NOR NON ASSIM   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -351,7 +351,7 @@
 !
 !       6. ~~> NH4 LOAD
         IF( IND_NH4.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_NH4,.TRUE.,
      &      'CHARGE NH4      ','NH4 LOAD        ','   mgNH4/l      ')
           WAQTR = WAQTR + 1
@@ -361,7 +361,7 @@
 !
 !       7. ~~> ORGANIC LOAD
         IF( IND_OL.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_OL,.TRUE.,
      &      'CHARGE ORGANIQUE','ORGANIC LOAD    ','   mgO2/l       ')
           WAQTR = WAQTR + 1
@@ -371,7 +371,7 @@
 !
 !       8. ~~> DISSOLVED O2
         IF( IND_O2.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_O2,.TRUE.,
      &      'O2 DISSOUS      ','DISSOLVED O2    ','   mgO2/l       ')
           WAQTR = WAQTR + 1
@@ -390,7 +390,7 @@
 !
 !       1. ~~> SUSPENDED LOAD
         IF( IND_SS.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_SS,.TRUE.,
      &      'MAT. EN SUSP.   ','SUSPENDED LOAD  ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -400,7 +400,7 @@
 !
 !       2. ~~> BED SEDIMENTS
         IF( IND_SF.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_SF,.TRUE.,
      &      'SEDIMENT DU FOND','BED SEDIMENTS   ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -410,7 +410,7 @@
 !
 !       3. ~~> MICRO POLLUTANT
         IF( IND_C.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_C,.TRUE.,
      &      'MICRO POLLUANT  ','MICRO POLLUTANT ','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -420,7 +420,7 @@
 !
 !       4. ~~> ABS. SUSP. LOAD.
         IF( IND_CSS.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_CSS,.TRUE.,
      &      'MES ABSORBEE    ','ABS. SUSP. LOAD.','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -430,7 +430,7 @@
 !
 !       5. ~~> ABSORB. BED SED.
         IF( IND_CSF.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_CSF,.TRUE.,
      &      'SED. FOND. ABS. ','ABSORB. BED SED.','   mg/l         ')
           WAQTR = WAQTR + 1
@@ -449,7 +449,7 @@
 !
         DO I = 1,NTRAC
           WAQTR = WAQTR + 1
-          RANKTR(WAQTR) = WAQTR
+          RANKTR(WAQTR) = I
           NWAQ_DEGRA = NWAQ_DEGRA + 1
           RANK_DEGRA(NWAQ_DEGRA) = I
         ENDDO

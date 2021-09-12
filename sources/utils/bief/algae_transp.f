@@ -61,11 +61,9 @@
       INTEGER:: NB
       INTEGER:: IB
       INTEGER:: NP
-      INTEGER:: IP
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE:: T_TIL_P
       DOUBLE PRECISION,DIMENSION(:),ALLOCATABLE:: A_P
       INTEGER:: NWIN
-      INTEGER:: IWIN
       DOUBLE PRECISION:: TWIN
       DOUBLE PRECISION,DIMENSION(:,:,:),ALLOCATABLE:: PSI
       DOUBLE PRECISION:: PHI_PLUS
@@ -253,6 +251,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      INTEGER:: IP
+      INTEGER:: IWIN
 !
       NP=10
 !
@@ -631,6 +631,8 @@
       DOUBLE PRECISION               :: K_CHECK
       DOUBLE PRECISION               :: Q_CHECK
       DOUBLE PRECISION               :: G_CHECK
+      INTEGER:: IP
+      INTEGER:: IWIN
 !
 !-----------------------------------------------------------------------
 !

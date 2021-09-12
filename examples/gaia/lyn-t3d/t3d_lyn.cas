@@ -10,7 +10,7 @@ COMPUTATION CONTINUED     : YES
 PREVIOUS COMPUTATION FILE : r3d_init.slf
 FORTRAN FILE              : 'user_fortran'
 COUPLING WITH = GAIA
-GAIA STEERING FILE = gaia_lyn.cas
+GAIA STEERING FILE = gai_lyn.cas
 DEBUGGER = 0
 /----------------------------------------------------------------------
 / General options

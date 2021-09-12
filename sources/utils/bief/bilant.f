@@ -93,7 +93,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,IFRLIQ,IELMT,IELMH
+      INTEGER I,IFRLIQ,IELMT
 !
       DOUBLE PRECISION ERREUT,PERDUE,FLUXT,MASBOR,RELATI,DENOM,MASTR1
       DOUBLE PRECISION MASRAI
@@ -105,7 +105,6 @@
 !-----------------------------------------------------------------------
 !
       IELMT = T%ELM
-      IELMH = H%ELM
 !
 !-----------------------------------------------------------------------
 !

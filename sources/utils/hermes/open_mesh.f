@@ -22,7 +22,7 @@
 !| OPENMODE       |-->| ONE OF THE FOLLOWING VALUE 'READ','WRITE','READWRITE'
 !| IERR           |<--| 0 IF NO ERROR DURING THE EXECUTION
 !| MESH_NUMBER    |-->| IF PRESENT, THIS IS THE NUMBER OF THE PART OF
-!                       THE CONCATENATED FILE WE WANT TO ACCESS
+!|                |   |    THE CONCATENATED FILE WE WANT TO ACCESS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE UTILS_SERAFIN, ONLY : OPEN_MESH_SRF

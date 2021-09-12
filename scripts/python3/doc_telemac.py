@@ -559,8 +559,8 @@ use the options --validation/reference/user/release/theory to compile only one
 
     CFGS.compute_vnv_info()
 
-    # Get version in config if it exist use trunk otherwise
-    version = cfg.get('version', 'trunk')
+    # Get version in config if it exists, use main otherwise
+    version = cfg.get('version', 'main')
 
     # Initialise output message
     output_mess = '\n\n'

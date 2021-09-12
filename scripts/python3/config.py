@@ -10,7 +10,7 @@
 import sys
 from os import path, environ
 from argparse import ArgumentParser
-from utils.messages import svn_banner
+from utils.messages import git_banner
 from configuration.cfg import Config
 
 CFGS = Config()
@@ -108,7 +108,7 @@ List active configurations:\n
 
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ banners ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    svn_banner(CFGS.get_root())
+    git_banner(CFGS.get_root(), version=CFGS.get_version())
 
     for cfgname in CFGS.configs:
         CFGS.cfgname = cfgname

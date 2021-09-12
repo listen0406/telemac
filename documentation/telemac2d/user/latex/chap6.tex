@@ -86,24 +86,24 @@ on dam break studies.
 
 \subsection{Vegetation friction}
 
-The effect of additional roughness by vegetation can be added 
+The effect of additional roughness by vegetation can be added
 with the keyword \telkey{VEGETATION FRICTION} (default = NO).
 
 This option can only be used with a definition of friction by domains,
 see Appendix \ref{tel2d:app5}. The vegetation laws and their parameters
-must be given in an extra file. Currently 8 vegetation laws are implemented. 
-Please find the details of the vegetation laws there description and application range in 
-\cite{folke2019vegetation} and the cited original literature. 
+must be given in an extra file. Currently 8 vegetation laws are implemented.
+Please find the details of the vegetation laws there description and application range in
+\cite{folke2019vegetation} and the cited original literature.
 
-In case of unsteady flow conditions which lead to 
-submerged and non-submerged vegetation 
-the vegetation law of Baptist is recommended. 
-In order to take the flexibility of vegetation 
+In case of unsteady flow conditions which lead to
+submerged and non-submerged vegetation
+the vegetation law of Baptist is recommended.
+In order to take the flexibility of vegetation
 into account the approach of Jaervelae is recommended.
 The Lindner approach is not recommended as it can increase the overall computing
-time by approx. 20~\% because of the iteration of the drag coefficient. 
-This is only useful if the shape of the vegetation is cylindrical, 
-regularly arranged, non-submerged and 
+time by approx. 20~\% because of the iteration of the drag coefficient.
+This is only useful if the shape of the vegetation is cylindrical,
+regularly arranged, non-submerged and
 diameter and spacing are well known.
 
 \subsection{Wave friction enhancement}
@@ -129,8 +129,8 @@ by the keyword \telkey{FRICTION COEFFICIENT FOR LATERAL SOLID BOUNDARIES}
 (default value = 60!) if it is constant on all solid boundaries.
 If this value varies spatially, the user can fill the column \telfile{AUBOR}
 in the \telkey{BOUNDARY CONDITIONS FILE} (see Section \ref{sub:bc:file}).
-\telfile{AUBOR} is then considered as the friction coefficient 
-whose interpretation depends on the chosen friction law.
+\telfile{AUBOR} is then considered as a quadratic coefficient whose
+interpretation depends on the chosen friction law.
 
 The friction is activated using the keyword
 \telkey{TURBULENCE REGIME FOR SOLID BOUNDARIES}.
@@ -145,6 +145,62 @@ The available options are:
 That option changes the formulation of the velocity profile and consequently,
 the friction velocity. See previous section for more information.
 
+\subsection{Non-Newtonian fluid}
+
+The non-Newtonian behaviour of the fluid can be modeled with a friction
+source term in the finite volume framework. This can be activated using the
+keyword \telkey{EQUATIONS} = 'SAINT-VENANT FV' coupled with
+\telkey{NON-NEWTONIAN MODEL}:
+\begin{itemize}
+  \item 0: Newtonian model (default),
+  \item 1: Bingham,
+  \item 2: Herschley-Bulkley.
+\end{itemize}
+
+If the Bingham model is chosen, three options are available to estimate
+the exact solution of the model, through the keyword \telkey{BINGHAM OPTION}:
+\begin{itemize}
+  \item 1: Papanastasiou's (1987) \cite{papanastasiou1987flows} exponential
+    regularization (default),
+  \item 2: Effective viscosity with cross formulation,
+  \item 3: Rickenmann's (1990) \cite{rickenmann1990bedload} Cubic equation.
+\end{itemize}
+
+If the Herschley-Bulkley model is chosen, it is possible to choose the power
+law index (real number) of the model with the keyword
+\telkey{HERSCHEL-BULKLEY POWER-LAW INDEX}.
+
+Several physical parameters of the fluid can be set, like its viscosity,
+with the keyword \telkey{NON-NEWTONIAN VISCOSITY} (default = 0 Pa.s), its
+yield stess with the keyword \telkey{NON-NEWTONIAN YIELD STRESS} (default =
+0 Pa), and its density with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}
+(default = 1000 kg/m$^3$). The non-Newtonian laminar resistance can also be modeled
+with the $K$ parameter set by
+\telkey{NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K} (default = 24).
+
+In addition, a simplified pseudo-biphasic model is available in order
+to simulate the effect of a spatially varying volumetric sediment
+concentration on fluid density and rheological parameters. The
+volumetric sediment concentration should be specified with a tracer
+with value ranging between 0 (zero sediment concentration,
+water density) and the considered volumetric sediment concentration
+that should be positive and lower than 1 (nominal volumetric sediment
+concentration, nominal non-Newtonian fluid density).
+The yield stress and dynamic viscosity are computed as a function of
+the volumetric sedimentation concentration with power laws and their
+coefficients that need to be defined in subroutine
+\telfile{NONNEWT\_FV}. To activate this model, the user needs to
+specify \telkey{NON-NEWTONIAN PSEUDO-BIPHASIC MODEL} = YES
+(default = NO).
+The tracer values should then be specified as explained in part
+\ref{ch:tra:trans}.
+When using the pseudo-biphasic model, the sediment specific
+density (grains, typically 2650 kg/m$^3$ or higher) should be
+specified with the keyword \telkey{NON-NEWTONIAN FLUID DENSITY}.
+
+More information about the theoretical background and the simplified
+pseudo-biphasic model can be found in the validation documentation available
+in the folder examples/telemac2d/nn\_newt.
 
 \section{Modelling of turbulence}
 \label{sec:mod:turbul}
@@ -381,6 +437,11 @@ in the headline of this file (see the section 3.1 of the \waqtel user manual),
 \item 3: wind is variable in time and space, this option is not
 implemented as there are multiple choices of implementation.
 In this case, the user must program him/herself the \telfile{METEO} subroutine.
+If the \telkey{ASCII ATMOSPHERIC DATA FILE} or the
+\telkey{BINARY ATMOSPHERIC DATA FILE} does not follow the format expected by the
+\telfile{METEO\_TELEMAC} module and implementation is required to handle them
+outside this module, the keyword \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE}
+has to be set to YES (default = NO).
 An example of implementation is given in validation test case ``wind\_txy''
 (in folder examples/telemac2d/wind\_txy).
 \end{itemize}
@@ -508,13 +569,13 @@ temperature.
 \subsection{Rainfall-runoff Modelling}
 
 Rainfall-runoff can be modelled with the Curve Number runoff model developed
-by USA Soil Conservation Service \cite{soil1972national}. It takes into 
+by USA Soil Conservation Service \cite{soil1972national}. It takes into
 account infiltration processes to compute the effective rain induced runoff.
 Runoff potential is defined by a unique parameter called the Curve Number (CN)
 which is function of hydrological soil groups, land use, hydrologic surface
 condition of native pasture and antecedent moisture conditions.
-See Applied Hydrology \citep{chow1988mays} 
-for more details and typical CN values. 
+See Applied Hydrology \citep{chow1988mays}
+for more details and typical CN values.
 
 The Curve Number runoff model is activated when the keyword
 \telkey{RAINFALL-RUNOFF MODEL} is set to 1 (default is 0, no runoff model).

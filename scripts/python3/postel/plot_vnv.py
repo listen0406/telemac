@@ -187,8 +187,7 @@ def vnv_plotbar(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 
 def vnv_plotbar_cpu_times(
@@ -253,8 +252,7 @@ def vnv_plotbar_cpu_times(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 # _____            _________________________________________________
 # ____/ 1D PLOTS  /________________________________________________/
@@ -354,8 +352,7 @@ def vnv_plot1d(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 
 def vnv_plot1d_history(
@@ -495,8 +492,7 @@ def vnv_plot1d_history(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 
 def vnv_plot1d_polylines(
@@ -688,8 +684,7 @@ def vnv_plot1d_polylines(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 
 def vnv_plot1d_convergence(
@@ -812,8 +807,7 @@ def vnv_plot1d_convergence(
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 # _____            _________________________________________________
 # ____/ 2D PLOTS  /________________________________________________/
@@ -1266,8 +1260,7 @@ def vnv_plot2d(
         mesh.set_mask(None)
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')
 
 # _____            _________________________________________________
 # ____/ 3D PLOTS  /________________________________________________/
@@ -1362,5 +1355,4 @@ def vnv_plot3d(varname, res, record=-1, time=None,
         plt.show()
 
     # Close figure:
-    plt.clf()
-    plt.close()
+    plt.close('all')

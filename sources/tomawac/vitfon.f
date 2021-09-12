@@ -34,7 +34,6 @@
 !+   Translation of French names of the variables in argument
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BETA           |<->| WORK TABLE
 !| DEPTH          |-->| WATER DEPTH
 !| DFREQ          |-->| FREQUENCY STEPS BETWEEN DISCRETIZED FREQUENCIES
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM

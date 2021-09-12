@@ -2,8 +2,8 @@
                     SUBROUTINE FLUX_TRAC
 !                   ********************
 !
-     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,
-     & BETA,DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL)
+     &(NUBO,IKLE,FLUTENT,FLUTSOR,CMI,DJXT,DJYT,DXT,DYT,DPX,DPY,BETA,
+     & DSZ,AIRST,HC,FLUXT,ELTSEG,IFABOR,VNOCL,FLBOR)
 !
 !***********************************************************************
 ! TELEMAC2D   V8P1
@@ -33,19 +33,18 @@
 !>@param  [in]      IKLE        NUMBERING OF NODES IN THE TRIANGLES
 !>@param  [in]      NUBO        GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      VNOCL       NORMAL VECTOR TO THE INTERFACE
+!>@param  [in]      FLBOR       BOUNDARY MASS FLUXES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FLUX_TRAC => FLUX_TRAC
       USE BIEF_DEF
-      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,DIFT,NSEG,NPTFR,
+      USE DECLARATIONS_TELEMAC2D,ONLY: DST_MT,DSP_MT,NSEG,NPTFR,
      &                                 DSM_MT,CORRT_MT,GRADI_MT,SORDER,
      &                                 GRADJ_MT,GRADJI_MT,GRADIJ_MT,
      &                                 DEJA_MT,NPOIN,NELMAX,NTRAC,ILIMT,
-     &                                 LIMTRA,X,Y,V2DPAR,MESH,ZF,DIFNU,
-     &                                 H,DT,TN,TBOR,FLUHTEMP,FLUHBTEMP
-      USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KDDL
-      USE INTERFACE_PARALLEL, ONLY : P_SUM
-!
+     &                                 LITBOR,X,Y,V2DPAR,MESH,ZF,
+     &                                 H,TN,TBOR,FLUHTEMP
+      USE DECLARATIONS_TELEMAC, ONLY: KENT
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -62,15 +61,15 @@
       DOUBLE PRECISION, INTENT(INOUT) :: BETA
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG),HC(2,*)
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
-!
+      TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS,K,NSG,NUBO1,NUBO2,J,ERR,I,IEL,ITRAC
 !
-      DOUBLE PRECISION ZF1,ZF2,FLUH,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
+      DOUBLE PRECISION ZF1,ZF2,FLUT,HI0,HJ0,AIX,AIY,AJX,AJY,AMDS
       DOUBLE PRECISION FLU11,FLU41,UAS41,UAS42,DSZ1,DSZ2
-      DOUBLE PRECISION DEMI,PROD_SCAL
+      DOUBLE PRECISION DEMI,PROD_SCAL,DSH
 !
 !     DYNAMIC ARRAY ALLOCATION !!!!!!!!
 !
@@ -124,10 +123,9 @@
 !
 !     COMPUTES THE TRACER GRADIENTS BY TRIANGLE AND BY NODE
 !     COMPUTES THE DIFFUSION TERM
-      IF(DIFT.OR.SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
-     &MESH%SURFAC%R,V2DPAR%R,H%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
-     & DXT,
-     &DYT,DIFT,DIFNU(ITRAC),FLUXT%ADR(ITRAC)%P%R,DT,MESH)
+      IF(SORDER.EQ.2) CALL GRADNODT(NPOIN,NELMAX,IKLE,
+     &MESH%SURFAC%R,V2DPAR%R,TN%ADR(ITRAC)%P%R,DPX,DPY,DJXT,DJYT,
+     &DXT,DYT,MESH)
 !
 !     *****************************
 !     REBUILDS 2ND ORDER FOR TRACER
@@ -162,23 +160,12 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
 !
             ZF1 = ZF%R(NUBO1)
             ZF2 = ZF%R(NUBO2)
 !
-            IF(PROD_SCAL.LT.0.D0)THEN
-              DSZ1 = DSZ(2,NSG)
-              DSZ2 = DSZ(1,NSG)
-            ELSE
-              DSZ1 = DSZ(1,NSG)
-              DSZ2 = DSZ(2,NSG)
-            ENDIF
+            DSZ1 = DSZ(1,NSG)
+            DSZ2 = DSZ(2,NSG)
 !
             HI0 = H%R(NUBO1)
             HJ0 = H%R(NUBO2)
@@ -192,6 +179,7 @@
      &         .OR. 2.*ABS(DSZ2).GE.HJ0)  THEN
 !             DST_MT(1,NSG) =0.D0
 !             DST_MT(2,NSG) =0.D0
+              YESNO(NSG) = .TRUE.
               CYCLE
             ELSE
 !
@@ -212,9 +200,9 @@
 !
       IF(NCSIZE.GT.1)THEN      ! NPON,NPLAN,ICOM,IAN , HERE ICOM=1 VALUE WITH MAX | |
         CALL PARCOM2_SEG(GRADI_MT,GRADJ_MT,GRADI_MT,
-     &              NSEG,1,2,2,MESH,1,11)
+     &              NSEG,1,1,2,MESH,1,11)
         CALL PARCOM2_SEG(GRADIJ_MT,GRADJI_MT,GRADJI_MT,
-     &              NSEG,1,2,2,MESH,1,11)
+     &              NSEG,1,1,2,MESH,1,11)
       ENDIF
 !
 !     EXTRAPOLATES THE GRADIENTS AND SLOPE LIMITOR
@@ -239,12 +227,6 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-            ENDIF
 !
 !           FOR PARALLELILSM
             IF(NCSIZE.GT.1.AND.IFABOR(IEL,I).EQ.-2)THEN ! THIS IS AN INTERFACE EDGE
@@ -328,11 +310,23 @@
 !           WITH RESPECT TO THE NORMAL
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
+
+            DST_MT(1,NSG) = DST_MT(1,NSG) +
+     &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
+     &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
+
+            DST_MT(2,NSG) = DST_MT(2,NSG) +
+     &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
+     &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
+
             PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
      &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
             IF(PROD_SCAL.LT.0.D0)THEN
               NUBO1 = NUBO(2,NSG)
               NUBO2 = NUBO(1,NSG)
+              DSH = DST_MT(1,NSG)
+              DST_MT(1,NSG) = DST_MT(2,NSG)
+              DST_MT(2,NSG) = DSH
             ENDIF
 !
             UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)
@@ -342,16 +336,12 @@
 !
             IF (FLU11.GE.0.) THEN
               IF(SORDER.EQ.2) THEN
-                UAS41 = UAS41  + DST_MT(1,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
+                UAS41 = UAS41  + DST_MT(1,NSG)
               ENDIF
               FLU41 =  UAS41 * FLU11
             ELSE
               IF(SORDER.EQ.2) THEN
-                UAS42 = UAS42 + DST_MT(2,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
+                UAS42 = UAS42 + DST_MT(2,NSG)
               ENDIF
               FLU41 =  UAS42 * FLU11
             ENDIF
@@ -381,20 +371,24 @@
         DO K=1,NPTFR
           IS=MESH%NBOR%I(K)
 !
-          FLUH = FLUHBTEMP%ADR(ITRAC)%P%R(K)
-!
-          IF(FLUH.GE.0.D0) THEN
-            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!         OUTLET
+          IF(FLBOR%R(K).GT.0.D0) THEN
+            FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             FLUTSOR(ITRAC) = FLUTSOR(ITRAC) + FLUT
+
+!         INTLET
           ELSE
-            IF (LIMTRA%I(K).EQ.KDIR) THEN
-              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLUH
-            ELSE !IF (LIMTRA(K,1).EQ.KNEU) THEN
-              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLUH
+!           IMPOSED TRACER VALUE
+            IF (LITBOR%ADR(ITRAC)%P%I(K).EQ.KENT) THEN
+              FLUT = TBOR%ADR(ITRAC)%P%R(K)*FLBOR%R(K)
+!           FREE TRACER VALUE, TRACER IMPOSED AT THE LAST VALUE
+            ELSE
+              FLUT = TN%ADR(ITRAC)%P%R(IS)*FLBOR%R(K)
             ENDIF
             FLUTENT(ITRAC) = FLUTENT(ITRAC) + FLUT
           ENDIF
 !
+!         FINAL UPDATE OF BOUNDARY FLUX
           FLUXT%ADR(ITRAC)%P%R(IS) = FLUXT%ADR(ITRAC)%P%R(IS) - FLUT
 !
         ENDDO

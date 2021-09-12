@@ -70,7 +70,7 @@ def get_folders_modules_telemac(root, rescan, bypass):
                  'the root is on your system.')
 
     for moddir in listdir(sources):
-        # ~~> excluding files and .svn or other hidden directories
+        # ~~> excluding files and .git or other hidden directories
         if moddir[0] == '.' or path.isfile(path.join(sources, moddir)):
             continue
         # ~~> moddir in lower case please
@@ -130,7 +130,7 @@ def get_folders_modules_telemac(root, rescan, bypass):
         # ~~> Higher levels in modroot
         for subdir in dirnames:
             if subdir[0] == '.':
-                # .svn directories filter for old releases
+                # .git directories filter for old releases
                 continue
             for subpath, _, filenames in walk(path.join(modroot, subdir)):
                 if moddir not in ['utils']:

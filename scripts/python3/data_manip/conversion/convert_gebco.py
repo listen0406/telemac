@@ -7,7 +7,6 @@ r"""@author TELEMAC-MASCARET Consortium
      Contains server read functions to convert to SELAFIN file
 """
 
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

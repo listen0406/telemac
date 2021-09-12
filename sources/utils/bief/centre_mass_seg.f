@@ -3,7 +3,7 @@
 !                       **************************
 !
      &(X,Y,COORD_G,IKLE,NPOIN,ELTSEG,ORISEG,NELEM,NSEG,JMI,CMI,GLOSEG,
-     & IFABOR,MESH)
+     & IFABOR,COORD_S,MESH)
 !
 !***********************************************************************
 ! BIEF   V6P3                                                18/12/2012
@@ -38,6 +38,9 @@
 !| COORD_G        |<--| CENTER OF MASS OF ELEMENTS NEIGHBORS OF AN EDGE
 !|                |   |  COORD_G(1,ISEG) AND COORD_G(2,ISEG) ARE X1 AND Y1
 !|                |   |  COORD_G(3,ISEG) AND COORD_G(4,ISEG) ARE X2 AND Y2
+!| COORD_S        |<--| OPPOSITE NODE OF ELEMENTS NEIGHBORS OF AN EDGE
+!|                |   |  COORD_S(1,ISEG) AND COORD_S(2,ISEG) ARE X1 AND Y1
+!|                |   |  COORD_S(3,ISEG) AND COORD_S(4,ISEG) ARE X2 AND Y2
 !| ELTSEG         |-->| SEGMENTS FORMING AN ELEMENT
 !| GLOSEG         |-->|  GLOBAL NUMBERS OF VERTICES OF SEGMENTS
 !| IKLE           |-->| CONNECTIVITY TABLE.
@@ -52,6 +55,7 @@
 !| NELEM          |-->| NUMBER OF ELEMENTS
 !| NPOIN          |-->| NUMBER OF POINTS
 !| NSEG           |-->| NUMBER OF SEGMENTS
+!| NUBO           |-->| NUMBER OF NODE COMPOSING A SEGMENT
 !|                |---|
 !| ORISEG         |-->| ORIENTATION OF SEGMENTS FORMING AN
 !|                |   |        ELEMENT 1:ANTI 2:CLOCKWISE
@@ -59,7 +63,6 @@
 !| Y              |-->| ORDINATES OF POINTS IN THE MESH
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE BIEF, ONLY : INPOLY
       USE BIEF_DEF
       IMPLICIT  NONE
 !
@@ -73,13 +76,14 @@
       INTEGER, INTENT(IN)             :: GLOSEG(NSEG,2)
       DOUBLE PRECISION, INTENT(INOUT) :: CMI(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: COORD_G(NSEG,4)
+      DOUBLE PRECISION, INTENT(INOUT) :: COORD_S(NSEG,4)
       DOUBLE PRECISION, INTENT(IN)    :: X(NPOIN),Y(NPOIN)
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ISEG,NB1,NB2,IELEM,I,I1,I2,I3
+      INTEGER ISEG,NB1,NB2,IELEM,I,I1,I2,I3,J
       DOUBLE PRECISION XEL,YEL,XG1,XG2,YG1,YG2,XSOM(3),YSOM(3)
       DOUBLE PRECISION X_MIDPOINT,Y_MIDPOINT,DET
       DOUBLE PRECISION, ALLOCATABLE :: TMP_CMI1(:), TMP_CMI2(:)
@@ -92,6 +96,10 @@
         COORD_G(I,2) = 0.D0
         COORD_G(I,3) = 0.D0
         COORD_G(I,4) = 0.D0
+        COORD_S(I,1) = 0.D0
+        COORD_S(I,2) = 0.D0
+        COORD_S(I,3) = 0.D0
+        COORD_S(I,4) = 0.D0
         CMI(1,I)     = 0.D0
         CMI(2,I)     = 0.D0
         JMI(I)       = 0
@@ -112,26 +120,66 @@
         YEL = (Y(I1)+Y(I2)+Y(I3))/3.0D0
         DO I = 1,3
           ISEG = ELTSEG(IELEM,I)
+          NB1=GLOSEG(ISEG,1)
+          NB2=GLOSEG(ISEG,2)
+          IF(I1.NE.NB1.AND.I1.NE.NB2) J=I1
+          IF(I2.NE.NB1.AND.I2.NE.NB2) J=I2
+          IF(I3.NE.NB1.AND.I3.NE.NB2) J=I3
           IF(ORISEG(IELEM,I).EQ.1)THEN ! G IS LEFT OF THE EDGE
             COORD_G(ISEG,1) =XEL
             COORD_G(ISEG,2) =YEL
-          ELSEIF(ORISEG(IELEM,I).EQ.2)THEN !G IS RIGHT OF THE EDGE
+            COORD_S(ISEG,1) =X(J)
+            COORD_S(ISEG,2) =Y(J)
+          ELSEIF(ORISEG(IELEM,I).EQ.2)THEN ! G IS RIGHT OF THE EDGE
             COORD_G(ISEG,3) =XEL
             COORD_G(ISEG,4) =YEL
+            COORD_S(ISEG,3) =X(J)
+            COORD_S(ISEG,4) =Y(J)
           ENDIF
         ENDDO
       ENDDO
 !
       IF(NCSIZE.GT.1) THEN
-        CALL PARCOM2_SEG(COORD_G(1,1),
-     &                   COORD_G(1,2),
-     &                   COORD_G(1,2), ! NO EFFECT FOR THIS ONE
+        ALLOCATE(TMP_CMI1(NSEG))
+        ALLOCATE(TMP_CMI2(NSEG))
+        TMP_CMI1 = COORD_G(1:NSEG,1)
+        TMP_CMI2 = COORD_G(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+        COORD_G(1:NSEG,1) = TMP_CMI1
+        COORD_G(1:NSEG,2) = TMP_CMI2
 !
-        CALL PARCOM2_SEG(COORD_G(1,3),
-     &                   COORD_G(1,4),
-     &                   COORD_G(1,4), ! NO EFFECT FOR THIS ONE
+        TMP_CMI1 = COORD_G(1:NSEG,3)
+        TMP_CMI2 = COORD_G(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
      &                   NSEG,1,1,2,MESH,1,11)
+
+        COORD_G(1:NSEG,3) = TMP_CMI1
+        COORD_G(1:NSEG,4) = TMP_CMI2
+!
+        TMP_CMI1 = COORD_S(1:NSEG,1)
+        TMP_CMI2 = COORD_S(1:NSEG,2)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
+     &                   NSEG,1,1,2,MESH,1,11)
+        COORD_S(1:NSEG,1) = TMP_CMI1
+        COORD_S(1:NSEG,2) = TMP_CMI2
+!
+        TMP_CMI1 = COORD_S(1:NSEG,3)
+        TMP_CMI2 = COORD_S(1:NSEG,4)
+        CALL PARCOM2_SEG(TMP_CMI1,
+     &                   TMP_CMI2,
+     &                   CMI,
+     &                   NSEG,1,1,2,MESH,1,11)
+        COORD_S(1:NSEG,3) = TMP_CMI1
+        COORD_S(1:NSEG,4) = TMP_CMI2
+        DEALLOCATE(TMP_CMI1)
+        DEALLOCATE(TMP_CMI2)
 
       ENDIF
 !
@@ -174,24 +222,6 @@
           ENDIF
         ENDDO
       ENDDO
-!
-!     FOR PARALLELISM
-!
-      IF(NCSIZE.GT.1) THEN
-!       TODO: Manually creating temporary array
-        ALLOCATE(TMP_CMI1(NSEG))
-        ALLOCATE(TMP_CMI2(NSEG))
-        TMP_CMI1 = CMI(1,1:NSEG)
-        TMP_CMI2 = CMI(2,1:NSEG)
-        CALL PARCOM2_SEG(TMP_CMI1,
-     &                   TMP_CMI2,
-     &                   CMI,
-     &                   NSEG,1,1,2,MESH,1,11)
-        CMI(1,1:NSEG) = TMP_CMI1
-        CMI(2,1:NSEG) = TMP_CMI2
-        DEALLOCATE(TMP_CMI1)
-        DEALLOCATE(TMP_CMI2)
-      ENDIF
 !
 ! BOUNDARY SEGMENTS
 !

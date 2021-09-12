@@ -17,6 +17,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 3
         self.tags = ['tomawac']
+        # For vnv_6p on eole debug
+        self.walltime = '14:00:00'
 
     def _pre(self):
         """
@@ -152,12 +154,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:WACRES',
                             'fom_fetch_lim_test4.slf',
-                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07])
+                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07, 1e-2])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:WACRES',
                             'vnv_5p:WACRES',
-                            eps=[0.04, 0.3, 0.3, 1e-10, 1e-10, 0.004, 0.02, 0.002, 1e-10, 0.03, 0.06])
+                            eps=[0.04, 0.3, 0.3, 1e-10, 1e-10, 0.004, 0.02, 0.002, 1e-10, 0.03, 0.06, 4e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:WACRES',

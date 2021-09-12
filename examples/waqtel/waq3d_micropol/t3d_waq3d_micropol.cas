@@ -48,7 +48,7 @@ INITIAL VALUES OF TRACERS = 50.;3.;0.01;2.9;9.0
 /  WATER QUALITY
 /************************************
 COUPLING WITH         = 'WAQTEL'
-WAQTEL STEERING FILE  = 'micropol_steer.cas'
+WAQTEL STEERING FILE  = 'waq_micropol_steer.cas'
 WATER QUALITY PROCESS = 7
 /
 / DEFAULT VALUE UNTIL V7P3 KEPT FOR NON REGRESSION

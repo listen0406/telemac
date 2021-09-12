@@ -34,3 +34,4 @@ INITIAL CONDITIONS : 'PARTICULAR'
 /----------------------------------------------------------------------
 NUMBER OF TRACERS : 1
 NAMES OF TRACERS : 'TRACER 1        NO UNIT'
+DIFFUSION OF VELOCITY               = NO

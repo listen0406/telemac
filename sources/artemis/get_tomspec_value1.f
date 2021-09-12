@@ -53,7 +53,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                      :: IERR, I, IFF, IDD
-      INTEGER                      :: NFIC, TYP
+      INTEGER                      :: NFIC
       INTEGER                      :: IDEC
       INTEGER                      :: RECORD
 !
@@ -63,7 +63,7 @@
       CHARACTER(LEN=8)             :: FFORMAT
       CHARACTER(LEN=16),ALLOCATABLE :: VARNAME(:),VARUNIT(:)
 !
-      INTRINSIC DSQRT, DATAN, DATAN2
+      INTRINSIC DSQRT, DATAN2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -83,8 +83,6 @@
 !
       NFIC = ART_FILES(WACSPE)%LU
       FFORMAT = ART_FILES(WACSPE)%FMT
-!     THE SUPPORT MESH FOR TOMAWAC SPECTRA IS MADE OF QUADRANGLES
-      TYP = QUADRANGLE_ELT_TYPE
 !
 !-----------------------------------------------------------------------
 !

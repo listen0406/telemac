@@ -101,7 +101,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: QSXC,QSYC
 !
-!>    Water depth
+!>    Water depth: HN is H in Telemac-2D or 3d,
+!!    it is modified in case of HN<HMIN
+!!    (see gaia_prepare_step);
+!!    HN_GAI is a copy of HN, sent to Telemac-2D
 !
       TYPE(BIEF_OBJ), TARGET :: HN,HN_GAI
 !
@@ -350,6 +353,7 @@
 !>    Components of velocity vectors
 !
       TYPE(BIEF_OBJ), TARGET ::  UCONV_GAI,VCONV_GAI
+      LOGICAL :: CONV_GAI_POINTER
 !
 !>    Propagation height
 !
@@ -482,10 +486,6 @@
 !>    Boundary matrix
 !
       TYPE(BIEF_OBJ), TARGET :: MBOR
-!
-!>    Matrices
-!
-      TYPE(BIEF_OBJ), TARGET :: AM1_S,AM2_S
 !
 !-----------------------------------------------------------------------
 !

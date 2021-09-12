@@ -12,7 +12,7 @@
 !!          VOLUMES). ARE CONSIDERED:
 !!           - FRICTION TERM.
 !!           - CORIOLIS FORCE
-!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU_FV
+!!           - ALL OTHER TERMS ARE COMPUTED BEFORE IN PROSOU
 !
 !>@history  R. ATA (EDF CHATOU LAB)
 !!
@@ -28,21 +28,20 @@
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
-     &                            CORIOL,GRAV,DT,FCOR,HN,QU,QV,
-     &                            MESH,FU,FV
+     &                            CORIOL,DT,FCOR,HN,QU,QV,
+     &                            MESH,FU,FV,NONNEWTMODEL
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       LOGICAL, INTENT(IN)             :: YASMO
       DOUBLE PRECISION, INTENT(INOUT) :: UA(3,NPOIN)
-
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IS
-      DOUBLE PRECISION AKAP,SM1,SM2,GDT,DETER
-      DOUBLE PRECISION A,A2SUR4,ASUR2,FOURSUR3,PI,WROT
+      DOUBLE PRECISION AKAP,SM1,SM2,DETER
+      DOUBLE PRECISION A,A2SUR4,ASUR2,PI,WROT
 !
 !-----------------------------------------------------------------------
 !
@@ -67,16 +66,15 @@
 
         ENDIF
       ENDIF
+!
       A2SUR4    = 0.25D0*(A**2)
       ASUR2     = 0.5D0 *A
-      GDT       = GRAV*DT
-      FOURSUR3  = 4.D0/3.D0
       DO IS =1,NPOIN
 !       INITIALIZE SM1 AND SM2
         SM1 = UA(2,IS)
         SM2 = UA(3,IS)
 !
-!       1-  FRICTION
+!       1-  FRICTION - AKAP WILL CONTAIN THE FRICTION SOURCE TERM
 !
         IF((HN%R(IS).LE.1.D-12).OR.
      &     (UA(1,IS).LE.1.D-12).OR.
@@ -95,6 +93,11 @@
             CALL PLANTE(1)
             STOP
           ENDIF
+        ENDIF
+!
+!       1-B NON NEWTONIAN
+        IF(NONNEWTMODEL.NE.0) THEN
+          CALL NONNEWT_FV(IS,UA,AKAP)
         ENDIF
 !
 !       2- CORIOLIS

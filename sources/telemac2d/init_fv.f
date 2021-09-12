@@ -2,7 +2,7 @@
                         SUBROUTINE INIT_FV
 !                       ******************
 !
-     & (GPRDTIME,ICIN,QU,QV,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
+     & (GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG,CORR_I,CORR_J,
      &  CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
 !
 !***********************************************************************
@@ -22,6 +22,7 @@
 !>@param  [in,out]  CORR_VR   SECOND ORDER CORRECTION FOR RIGHT Y-VEL
 !>@param  [in,out]  CORR_ZL   SECOND ORDER CORRECTION FOR LEFT BOTTOM
 !>@param  [in,out]  CORR_ZR   SECOND ORDER CORRECTION FOR RIGHT BOTTOM
+!>@param  [in,out]  FLUX      FLUX INCREMENT AT INTERFACES
 !>@param  [in,out]  FLUX_OLD  FLUX AT TN
 !>@param  [in,out]  GPRDTIME  TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in,out]  ICIN      WHICH SCHEME
@@ -36,7 +37,7 @@
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
       USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,OPTVF,NPOIN,ITURB,
      &                            NELMAX,IKLE,NELEM,DTINI,U,V,HN,X,Y,
-     &                            AT,LT,SORDER,MXPTVS,NSEG
+     &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -44,6 +45,7 @@
       INTEGER, INTENT(INOUT) :: ICIN,IVIS,NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX_OLD(NPOIN,3),W(3,NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_I
       TYPE(BIEF_OBJ), INTENT(INOUT) :: CORR_J
@@ -103,11 +105,21 @@
         CALL OV('X=YZ    ', X=QU, Y=HN%R, Z=U%R, DIM1=NPOIN)
         CALL OV('X=YZ    ', X=QV, Y=HN%R, Z=V%R, DIM1=NPOIN)
         DO I=1,NPOIN
-          FLUX_OLD(I,1) = 0.0D0
-          FLUX_OLD(I,2) = 0.0D0
-          FLUX_OLD(I,3) = 0.0D0
+          FLUX_OLD(I,1) = 0.D0
+          FLUX_OLD(I,2) = 0.D0
+          FLUX_OLD(I,3) = 0.D0
         ENDDO
       ENDIF
+!
+!     ==================================================================
+!     INITIALIZE FLUX
+!     ==================================================================
+!
+      DO I=1,NPOIN
+        FLUX(I,1) = 0.D0
+        FLUX(I,2) = 0.D0
+        FLUX(I,3) = 0.D0
+      ENDDO
 !
 !     ==================================================================
 !     LISTING FOR 1ST TIME STEP
@@ -163,6 +175,13 @@
           CALL SEG_NEIGHBORS
      &        (X,Y,IKLE%I,NPOIN,MXPTVS,NELEM,NELMAX,NSEG,NEISEG)
         ENDIF
+      ENDIF
+!
+      IF(VERTIC) THEN
+        WRITE(LU,*) 'VERTICAL STRUCTURES NOT COMPATIBLE'
+        WRITE(LU,*) 'WITH FINITE VOLUME SCHEME'
+        CALL PLANTE(1)
+        STOP
       ENDIF
 !
 !-----------------------------------------------------------------------

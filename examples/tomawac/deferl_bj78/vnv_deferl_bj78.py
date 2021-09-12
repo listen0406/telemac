@@ -157,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # Plotting BETA at -1
-        vnv_plot2d('BETA',
+        vnv_plot2d('BREAKING RAT',
                    res_vnv_4_wacres,
                    record=-1,
                    filled_contours=True,

@@ -2,11 +2,10 @@
                       SUBROUTINE NAMETRAC_KHIONE
 !                     **************************
 !
-     &  (NAMETRAC,NTRAC)
-!
+     &  (NAMETRAC,NTRAC,MAXTRA)
 !
 !***********************************************************************
-! KHIONE      V7P3
+! KHIONE      V8P3
 !***********************************************************************
 !
 !brief    Add tracers needed for the modelling of frazil ice
@@ -17,6 +16,7 @@
 !+        Fixed name and unit of frazil (conc to volumic fraction)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| MAXTRA   |-->| MAXIMUM NUMBER OF TRACERS, DIMENSION OF NAMETRAC
 !| NAMETRAC |<->| ARRAY OF NAMES OF TRACERS
 !| NTRAC    |<->| MODIFYING NUMBER OF TRACER IF NECESARY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -31,6 +31,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(INOUT)::  NTRAC
+      INTEGER,           INTENT(IN)   ::  MAXTRA
       CHARACTER(LEN=32), INTENT(INOUT)::  NAMETRAC(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -52,7 +53,7 @@
         FOUND = .TRUE.
 !
 !   ~~> TEMPERATURE
-        CALL ADDTRACER(NAMETRAC,NTRAC,
+        CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &    IND_T,.TRUE.,
      &    'TEMPERATURE     ',
      &    'TEMPERATURE     ',
@@ -60,7 +61,7 @@
 !
 !   ~~> SALINITY
         IF(SALINITY) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_S,.TRUE.,
      &      'SALINITE        ',
      &      'SALINITY        ',
@@ -78,7 +79,7 @@
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') IFRA
             IFRA = IFRA + 1
-            CALL ADDTRACER(NAMETRAC,NTRAC,K,.TRUE.,
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,K,.TRUE.,
      &        'FRASIL ' //ADJUSTL(CHAR2)//'       ',
      &        'FRAZIL ' //ADJUSTL(CHAR2)//'       ',
      &        'VOLUME FRACTION ')
@@ -86,7 +87,7 @@
 
 !   ~~> FRAZIL MONO-CLASS
         ELSE
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_FRA,.TRUE.,
      &      'FRASIL          ',
      &      'FRAZIL          ',
@@ -95,12 +96,12 @@
 !
 !   ~~> FRAZIL PRECIPITATION
         IF(PREC) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_PRE,.TRUE.,
      &      'FRASIL PRECIPITA',
      &      'FRAZIL PRECIPITA',
      &      'SURFAC FRACTION ')
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_THI,.TRUE.,
      &      'EPAISSEUR COUV. ',
      &      'COVER THICKNESS ',
@@ -113,7 +114,7 @@
         FOUND = .TRUE.
 !
 !   ~~> TEMPERATURE
-        CALL ADDTRACER(NAMETRAC,NTRAC,
+        CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &    IND_T,.TRUE.,
      &    'TEMPERATURE     ',
      &    'TEMPERATURE     ',
@@ -121,7 +122,7 @@
 !
 !   ~~> SALINITY
         IF(SALINITY) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,
+          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &      IND_S,.TRUE.,
      &      'SALINITE        ',
      &      'SALINITY        ',

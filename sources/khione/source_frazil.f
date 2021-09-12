@@ -86,7 +86,7 @@
       DOUBLE PRECISION            :: SRCFB(NC_FRA)
       DOUBLE PRECISION            :: SRCP
       DOUBLE PRECISION            :: SUM_FRZL,SUM_SRCGM
-      DOUBLE PRECISION            :: B2,B3,HWI,HIN
+      DOUBLE PRECISION            :: B2,B3,HWI
 !
       INTRINSIC MAX
 !
@@ -101,7 +101,6 @@
 !-----------------------------------------------------------------------
 !
 !     NOTE THAT "AT" FROM DIFSOU IS AREADY TOO FAR GONE
-      HIN = 0.D0
       CALL SYNC_METEO(AT-DT)
 !
 !=======================================================================
@@ -164,7 +163,7 @@
             PHIW%R(I) = - HWI*(TN%ADR(IND_T)%P%R(I) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE 
+! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))

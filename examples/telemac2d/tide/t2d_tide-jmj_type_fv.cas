@@ -63,3 +63,4 @@ CORIOLIS COEFFICIENT                            : 1.10E-4
 /
 EQUATIONS                                       : 'SAINT-VENANT FV'
 FINITE VOLUME SCHEME                            : 5
+DIFFUSION OF VELOCITY                           : NO

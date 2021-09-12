@@ -321,7 +321,7 @@ subroutine  PRETRAIT                                       ( &
    integer, allocatable      :: itab(:)
    real(double), allocatable :: rtab(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    character(len=256)  :: xcasFile
    integer             :: unitNum
    ! Erreur

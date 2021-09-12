@@ -90,8 +90,7 @@
       USE INTERFACE_TELEMAC2D, EX_CLSING => CLSING
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN,
-     &                               P_DMAX_ARRAY,P_DMIN_ARRAY
+      USE INTERFACE_PARALLEL, ONLY : P_DMAX_ARRAY,P_DMIN_ARRAY
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

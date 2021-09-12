@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P3
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -1906,6 +1906,11 @@
 !
       LOGICAL VITINI_TPXO
 !
+!     IF YES, ASCII OR BINARY ATMOSPHERIC DATA FILE FORMAT IS FREE,
+!     NOT THE MANDATORY ONES IN METEO_TELEMAC MODULE
+!
+      LOGICAL FREE_ATMO
+!
 !-----------------------------------------------------------------------
 ! (6) REALS
 !-----------------------------------------------------------------------
@@ -2243,6 +2248,10 @@
 !     THRESHOLD HEIGHT BEFORE CRUSHED ELEMENTS
 !
       DOUBLE PRECISION MIN_DZ
+!
+!     RELAXATION COEFFICIENT FOR STAGE-DISCHARGE CURVES
+!
+      DOUBLE PRECISION RELAX_STA_DIS
 !
 !-----------------------------------------------------------------------
 ! (7) STRINGS

@@ -616,7 +616,13 @@
           CALL RECEIVE_COUPLE(2,NPOIN,NVARTOM2TEL,TOM2TEL)
           ! CONVERT DIRECTIONS BACK
           DO I=1,NPOIN
+            IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
+     &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
+            ELSE
+!     POINT HAS NO INFORMATION 
+              DIRMOY%R(I) = 0.D0
+            ENDIF
           ENDDO
         ENDIF
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM TOMAWAC'
@@ -1168,38 +1174,21 @@
 !
 !  SOURCE TERMS FOR PROPAGATION.
 !
-      IF(EQUA(1:15).NE.'SAINT-VENANT VF')THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROSOU'
-        CALL PROSOU(FU,FV,SMH,UN,VN,HN,GRAV,
-     &              FAIR,WINDX,WINDY,VENT,HWIND,
-     &              CORIOL,FCOR,SPHERI,YASMH,
-     &              MESH%COSLAT,MESH%SINLAT,AT,LT,DT,
-     &              NREJET,NREJEU,DSCE2,ISCE,T1,MESH,MSK,MASKEL,
-     &              MAREE,MARDAT,MARTIM,PHI0,OPTSOU,COUROU,NPTH,
-     &              VARCL,NVARCL,VARCLA,UNSV2D,FXWAVE,FYWAVE,
-     &              RAIN,CST_RAINFALL,PLUIE,T2D_FILES,T2DBI1,
-     &              BANDEC,
-     &              NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
-     &              TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     &              MAXSCE,NREG,PT_IN_POLY,
-     &              TNP,AREA_P)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
-      ELSE
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROSOU_FV'
-        CALL PROSOU_FV(FU,FV,SMH,UN,VN,HN,GRAV,
-     &              FAIR,WINDX,WINDY,VENT,HWIND,
-     &              SPHERI,YASMH,YASMO,
-     &              MESH%COSLAT,MESH%SINLAT,AT,DT,
-     &              NREJET,NREJEU,DSCE2,ISCE,T1,MESH,MSK,MASKEL,
-     &              MAREE,MARDAT,MARTIM,PHI0,OPTSOU,COUROU,NPTH,
-     &              VARCL,NVARCL,VARCLA,UNSV2D,FXWAVE,FYWAVE,
-     &              RAIN,CST_RAINFALL,PLUIE,T2D_FILES,T2DBI1,
-     &              BANDEC,
-     &              NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
-     &              TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
-     &              NREG,PT_IN_POLY,TNP,MAXSCE)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU_FV'
-      ENDIF
+      IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING PROSOU'
+      CALL PROSOU(FU,FV,SMH,UN,VN,HN,GRAV,
+     &            FAIR,WINDX,WINDY,VENT,HWIND,
+     &            CORIOL,FCOR,SPHERI,YASMH,YASMO,
+     &            MESH%COSLAT,MESH%SINLAT,AT,LT,DT,
+     &            NREJET,NREJEU,DSCE2,ISCE,T1,MESH,MSK,MASKEL,
+     &            MAREE,MARDAT,MARTIM,PHI0,OPTSOU,COUROU,NPTH,
+     &            VARCL,NVARCL,VARCLA,UNSV2D,FXWAVE,FYWAVE,
+     &            RAIN,CST_RAINFALL,PLUIE,T2D_FILES,T2DBI1,
+     &            BANDEC,
+     &            NBUSE,ENTBUS%I,SORBUS%I,DBUS%R,UBUS%R,VBUS%R,
+     &            TYPSEUIL,NWEIRS,N_NGHB_W_NODES,
+     &            MAXSCE,NREG,PT_IN_POLY,
+     &            TNP,AREA_P,EQUA)
+      IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM PROSOU'
 !
 !  PROPAGATION.
 !
@@ -1308,15 +1297,15 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
         CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
-     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,TN,MASSOU,FLUTENT,
+     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,MASSOU,FLUTENT,
      &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,FLUHBTEMP,SMTR,
+     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
      &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
      &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
      &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
      &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
      &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &              CORR_VR)
+     &              CORR_VR,UBOR,VBOR)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
 !
@@ -1408,6 +1397,7 @@
 !     COUPLING WITH GAIA
 !=======================================================================
 !
+
       IF(INCLUS(COUPLING,'GAIA').AND.
      &   EQUA(1:15).NE.'SAINT-VENANT VF') THEN
 !
@@ -1523,12 +1513,18 @@
 !     CASE OF COUPLING WITH GAIA
 !
         ISUSP=ITRAC-IND_SED+1
-        CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVF(ITRAC),
-     &                           SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
-     &                           TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
-     &                           KENT,FLBOR,HN)
+        IF(SOLSYS.EQ.1) THEN
+          CALL PREP_ADVECTION_GAIA(UCONV,VCONV,ICONVFT(ITRAC),
+     &                             SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
+     &                            TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
+     &                             KENT,FLBOR,HN,MASSOU(ITRAC))
+        ELSEIF(SOLSYS.EQ.2) THEN
+          CALL PREP_ADVECTION_GAIA(UDEL,VDEL,ICONVFT(ITRAC),
+     &                             SOLSYS,ISUSP,LITBOR%ADR(ITRAC)%P%I,
+     &                            TBOR%ADR(ITRAC)%P%R,TN%ADR(ITRAC)%P%R,
+     &                             KENT,FLBOR,HN,MASSOU(ITRAC))
+        ENDIF
 
-        MASSOU(ITRAC)=0.D0
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
         CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,
@@ -1536,12 +1532,14 @@
      &              DIFT,ICONVFT(ITRAC),.TRUE.,HN_GAI,HOLD,HPROP,
      &              UCONV_GAI,VCONV_GAI,DM1,ZCONV,SOLSYS_GAI,
      &              VISCT%ADR(ITRAC)%P,VISC_S,FLUER_ADV,CSRATIO,.FALSE.,
+!                              YASMI
      &              FLUDPT_ADV,.TRUE.,AM1,AM2,ZF,
      &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
      &              BTBOR%ADR(ITRAC)%P,IT1,MASKTR,MESH,TB,
      &              T1,T2,T4,T10,TE1,TE2,TE3,
      &              KDIR,KDDL,
-     &              DT,ENTET,TETAT,1.D0,INFOGT,.FALSE.,
+!                                              BILAN
+     &              DT,ENTET,TETAT,1.D0,INFOGT,.TRUE.,
      &              OPTADV_TR(ITRAC),1,OPDTRA,OPTBAN,
      &              MSK,MASKEL,MASKPT,MBOR,S,MASSOU(ITRAC),
      &              1,SLVTRA(ITRAC),FLBOR,VOLU2D,V2DPAR,UNSV2D,

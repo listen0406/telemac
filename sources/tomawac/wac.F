@@ -98,7 +98,8 @@
       INTEGER LT1
       INTEGER DATE(3),TIME(3),IP
 !
-      INTEGER ADC,MDC,JDC,HDC
+      INTEGER ADC,MDC,JDC
+      INTEGER(KIND=K8) HDC
       LOGICAL IMPRES, DEBRES
       INTEGER TOTAL_ITER
 !-----------------------------------------------------------------------
@@ -154,12 +155,12 @@
         ADC=INT(DDC*1.D-8)
         MDC=INT(DDC*1.D-6)
         JDC=INT(DDC*1.D-4)
-        HDC=INT(DDC*1.D-2)
+        HDC=INT(DDC*1.D-2,KIND=K8)
         DATE(1)=ADC
         DATE(2)=MDC-100*ADC
         DATE(3)=JDC-100*MDC
-        TIME(1)=HDC-100*JDC
-        TIME(2)=INT(DDC-100.D0*HDC)
+        TIME(1)=INT(HDC-100.D0*dble(JDC))
+        TIME(2)=INT(DDC-100.D0*dble(HDC))
         TIME(3)=0
 !
 !.....1.5 READ ASCII FILES WITH COORDINATES OF POINTS FOR WHICH
@@ -541,12 +542,9 @@
      &                 NPOIN2, XK, NDIRE, F, NF)
                   IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS3'
                 ENDIF
-                IF(SMOUT.EQ.1) THEN
-                  CALL MOUDISS1( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
-     &                 NPOIN2, XK, NDIRE, F, NF)
-                ELSEIF(SMOUT.EQ.2)THEN
-                  CALL MOUDISS2( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
-     &                 NPOIN2, XK, NDIRE, F, NF, T1, T2)
+                IF((SMOUT.EQ.1).OR.SMOUT.EQ.2) THEN
+                  CALL MOUDISS( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
+     &                  NPOIN2, XK, NDIRE, F, NF)
                 ENDIF
               ENDIF
 
