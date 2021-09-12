@@ -140,7 +140,6 @@ class TelemacDico():
                 val = keylist[0][1]
                 self.data[gb_name][keylist[0][0]] = val
                 keylist.pop(0)
-
         # converting each key value to its proper format
         for keyword, key_info in self.data.items():
             key_info['TYPE'] = key_info['TYPE'][0]
