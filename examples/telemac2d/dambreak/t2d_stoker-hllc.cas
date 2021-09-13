@@ -31,9 +31,9 @@ NAMES OF PRIVATE VARIABLES =
 /
 TITLE                           = 'RITTER DAM-BREAK SOLUTION'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,N,O,R'
-GRAPHIC PRINTOUT PERIOD         = 2
-LISTING PRINTOUT PERIOD         = 100
-TIME STEP                       = 0.0025
+GRAPHIC PRINTOUT PERIOD         = 1
+LISTING PRINTOUT PERIOD         = 50
+TIME STEP                       = 0.05
 VARIABLE TIME-STEP              = YES
 DESIRED COURANT NUMBER          = 0.8
 DURATION                        = 1.5
