@@ -28,6 +28,7 @@ class TelemacDico():
         self.data = OrderedDict()
         self.fr2gb = {}
         self.gb2fr = {}
+        self.dict_corresp_pathnode_key = {}
         self._scan_dico()
 
     def _scan_dico(self):
@@ -121,6 +122,11 @@ class TelemacDico():
                 proc = re.match(VAL_EQUALS, dico_stream)
             keylist.append([keyword, val])
 
+        if 'PATHNODE' in [duet[0] for duet in keylist]:
+            dico_mascaret = True
+        else:
+            dico_mascaret = False
+
         # ~~ Group pairs of keyword/val by each occurence of NOM
         while keylist != []:
             if keylist[0][0] != 'NOM' and keylist[1][0] != 'NOM1':
@@ -193,6 +199,9 @@ class TelemacDico():
             if 'RUBRIQUE1' not in key_info:
                 raise TelemacException(
                         "Missing RUBRIQUE1 for {}".format(keyword))
+        if dico_mascaret:
+            for key in self.data:
+                self.dict_corresp_pathnode_key[self.data[key]['PATHNODE'].replace(' ', '')] = key
 
     def __str__(self):
         """

@@ -58,7 +58,7 @@ class TelemacCas():
         # TODO: Add identification of the module
         self.comments = []
         self.values = {}
-        self.lang = ''
+        self.lang = 'en'
         self.in_files = {}
         self.out_files = {}
         self.access = access
@@ -73,6 +73,32 @@ class TelemacCas():
             self._parse_cas()
             # Getting language info
             self._identify_lang()
+
+            digit = ''
+            dic_dyn = {}
+            del_keys = []
+            for key in self.values.keys():
+                if key not in self.dico.fr2gb or key not in self.dico.data:
+                    digit = ''.join(x for x in key if x.isdigit())
+                    if digit != '':
+                        keyword = key.replace(digit, 'x')
+                        if keyword in self.dico.fr2gb or keyword in self.dico.data:
+                            del_keys.append(key)
+                            #add [, ] and ;
+                            if keyword not in dic_dyn:
+                                liste = []
+                            else:
+                                liste = dic_dyn[keyword]
+                            for val in self.values[key]:
+                                liste.append(val)
+                            dic_dyn[keyword] = liste
+
+            if dic_dyn != {}:
+                for key, item in dic_dyn.items():
+                    self.values[key] = item
+                for key in del_keys:
+                    self.values.pop(key)
+
             # Checking that all the keyword are from the dictionary
             self._check_content()
             # Convert content according to its type
@@ -265,7 +291,7 @@ class TelemacCas():
 
     def _set_io_files(self):
         """
-        Detect input and ouput files from the steergin file data
+        Detect input and ouput files from the steering file data
         Checks that input files exists as well
         """
         for key in self.values:
@@ -275,12 +301,22 @@ class TelemacCas():
                 # input file
                 if 'LIT' in key_data['SUBMIT']:
                     self.in_files[key] = key_data['SUBMIT']
-                    val = self.values[key].strip("'")
-                    if self.check_files:
-                        if not path.exists(val):
-                            raise TelemacException(
-                                "In {} missing file for {}:\n {}"
-                                .format(self.file_name, key, val))
+                    # Handle Mascaret files name stored in list
+                    if isinstance(self.values[key], list):
+                        for val in self.values[key]:
+                            val = val.strip("'")
+                            if self.check_files:
+                                if not path.exists(val):
+                                    raise TelemacException(
+                                            "In {} missing file for {}:\n {}"
+                                            .format(self.file_name, key, val))
+                    else:
+                        val = self.values[key].strip("'")
+                        if self.check_files:
+                            if not path.exists(val):
+                                raise TelemacException(
+                                        "In {} missing file for {}:\n {}"
+                                        .format(self.file_name, key, val))
                 # output file
                 if 'ECR' in key_data['SUBMIT']:
                     self.out_files[key] = key_data['SUBMIT']
@@ -599,20 +635,26 @@ class TelemacCas():
 
         # Copying input_files
         for key in self.in_files:
-            ffile = self.get(key)
-            src = path.join(path.dirname(self.file_name), ffile)
-            dest = path.join(dir_path, ffile)
-            # TODO: Issue with a folder as it is always copied because the
-            # check is going to be on the folder itself and not its content
-            if is_newer(dest, src):
-                if path.isdir(src):
-                    if path.exists(dest):
-                        shutil.rmtree(dest)
-                    shutil.copytree(src, dest)
-                else:
-                    shutil.copy2(src, dest)
-                if verbose:
-                    print("Copying {} -> {}".format(ffile, dir_path))
+            ffiles = self.get(key)
+
+            # handle Mascaret case exception with list of files
+            if isinstance(ffiles, list) == False:
+                ffiles = [ffiles]
+
+            for ffile in ffiles:
+                src = path.join(path.dirname(self.file_name), ffile)
+                dest = path.join(dir_path, ffile)
+                # TODO: Issue with a folder as it is always copied because the
+                # check is going to be on the folder itself and not its content
+                if is_newer(dest, src):
+                    if path.isdir(src):
+                        if path.exists(dest):
+                            shutil.rmtree(dest)
+                        shutil.copytree(src, dest)
+                    else:
+                        shutil.copy2(src, dest)
+                    if verbose:
+                        print("Copying {} -> {}".format(ffile, dir_path))
 
         if copy_cas_file:
             # Copying steering file
