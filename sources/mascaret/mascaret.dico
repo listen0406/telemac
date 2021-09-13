@@ -35,15 +35,15 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'VersionCode'
 CHOIX =
-'1="MASCARET V8P2 "'
+'3="MASCARET V8P2 "'
 CHOIX1 =
-'1="MASCARET V8P2 "'
+'3="MASCARET V8P2 "'
 RUBRIQUE = 'PARAMETRES GENERAUX';'';''
 RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 0
 AIDE = 'Nom et numero de version du code utilise.'
 AIDE1 = 'Name and number of code version used'
-PATHNODE = 'parametresGeneraux/versionCode'
+PATHNODE = 'parametresCas/parametresGeneraux/versionCode'
 /
 NOM = 'NOYAU DE CALCUL'
 NOM1 = 'CALCULATION KERNEL'
@@ -54,7 +54,7 @@ DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = 'Noyau'
 CHOIX =
-'1=SARAP';
+'1="SARAP"';
 '2="REZODT"';
 '3="MASCARET"'
 CHOIX1 =
@@ -72,7 +72,7 @@ AIDE1 = 'choice of the calculation kernel, between :
  - SARAP : transcritical steady kernel
  - REZODT : unsteady kernel
  - MASCARET : transcritical unsteady kernel.'
-PATHNODE = 'parametresGeneraux/code'
+PATHNODE = 'parametresCas/parametresGeneraux/code'
 /
 NOM = 'FICHIER DES MOT-CLES'
 NOM1 = 'KEYWORDS FILENAME'
@@ -88,7 +88,7 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 4
 AIDE = 'Nom du fichier xcas.'
 AIDE1 = 'Xcas file name'
-PATHNODE = 'parametresGeneraux/fichMotsCles'
+PATHNODE = 'parametresCas/parametresGeneraux/fichMotsCles'
 /
 NOM = 'DICTIONNAIRE'
 NOM1 = 'DICTIONARY'
@@ -104,14 +104,14 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 4
 AIDE = 'Dictionnaire des mots cles.'
 AIDE1 = 'Keywords dictionnary'
-PATHNODE = 'parametresGeneraux/dictionaire'
+PATHNODE = 'parametresCas/parametresGeneraux/dictionaire'
 /
 NOM = 'PROGRAMME PRINCIPAL'
 NOM1 = 'PRINCIPAL PROGRAM'
 TYPE = STRING
 INDEX = 3
 TAILLE = 1
-SUBMIT = 'INUTILE;FACUL;ASC;LIT;FORTRAN'
+SUBMIT = 'INUTILE;FACUL;ASC;FORTRAN'
 DEFAUT = 'princi.f'
 DEFAUT1 = 'princi.f'
 MNEMO = 'nom_fortran'
@@ -120,7 +120,7 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 4
 AIDE = 'Nom du fichier Fortran (non-utilise dans cette version).'
 AIDE1 = 'Name of Fortran file (unused in this version).'
-PATHNODE = 'parametresGeneraux/progPrincipal'
+PATHNODE = 'parametresCas/parametresGeneraux/progPrincipal'
 /
 NOM = 'BIBLIOTHEQUES'
 NOM1 = 'LIBRARIES'
@@ -138,7 +138,7 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'BIBLIOTHEQUES';''
 NIVEAU = 4
 AIDE = 'Etait tilise par la procedure de lancement sur station de travail'
 AIDE1 = 'Was used by the procedure for launching on workstation'
-PATHNODE = 'parametresGeneraux/bibliotheques/bibliotheque'
+PATHNODE = 'parametresCas/parametresGeneraux/bibliotheques/bibliotheque'
 /
 NOM = 'SAUVEGARDE DU MODELE'
 NOM1 = 'MODEL SAVE'
@@ -157,7 +157,7 @@ AIDE =
 AIDE1 =
 'Option to save the model in a ascii file
 (see MODEL SAVE FILE)'
-PATHNODE = 'parametresGeneraux/sauveModele'
+PATHNODE = 'parametresCas/parametresGeneraux/sauveModele'
 /
 NOM = 'FICHIER SAUVEGARDE DU MODELE'
 NOM1 = 'MODEL SAVE FILE'
@@ -173,7 +173,7 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 0
 AIDE = 'fichier de sauvegarde du modele (informations generale)'
 AIDE1 = 'Model save file (general informations)'
-PATHNODE = 'parametresGeneraux/fichSauvModele'
+PATHNODE = 'parametresCas/parametresGeneraux/fichSauvModele'
 /
 NOM = 'CALCUL POUR VALIDATION DU CODE'
 NOM1 = 'CALCULATION FOR VALIDATION OF THE CODE'
@@ -192,7 +192,7 @@ le listing'
 AIDE1 =
 'Option to indicate that the calculation is calculation of
 validation in the listing'
-PATHNODE = 'parametresGeneraux/validationCode'
+PATHNODE = 'parametresCas/parametresGeneraux/validationCode'
 /
 NOM = 'TYPE DE CALCUL DE VALIDATION EFFECTUE'
 NOM1 = 'TYPE OF VALIDATION CALCULATION'
@@ -211,7 +211,7 @@ dans le listing (non-utilise actuellement)'
 AIDE1 =
 'Integer given in the listing corresponding
 to the type of validation doing (not used anymore)'
-PATHNODE = 'parametresGeneraux/typeValidation'
+PATHNODE = 'parametresCas/parametresGeneraux/typeValidation'
 /
 NOM = 'PRESENCE DE CASIERS'
 NOM1 = 'STORAGE AREAS'
@@ -226,7 +226,7 @@ RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
 NIVEAU = 0
 AIDE = 'Option pour activer les casiers (noyau REZODT)'
 AIDE1 = 'Option to activate storage areas (REZODT kernel'
-PATHNODE = 'parametresGeneraux/presenceCasiers'
+PATHNODE = 'parametresCas/parametresGeneraux/presenceCasiers'
 /
 ////////////////////// PARAMETRES PHYSIQUES ///////////////////////////
 /
@@ -246,7 +246,7 @@ AIDE =
 automatiquement aux confluences'
 AIDE1 = 'Option to apply automatic calculated headloss
 at junctions'
-PATHNODE = 'parametresModelePhysique/perteChargeConf'
+PATHNODE = 'parametresCas/parametresModelePhysique/perteChargeConf'
 /
 NOM = 'COMPOSITION DES LITS'
 NOM1 = 'CROSS SECTION LAYOUT'
@@ -272,7 +272,7 @@ AIDE =
 entre le lit mineur et le lit majeur'
 AIDE1 = 'Option to choose the model handling interaction between
 n channel and floodplain channel'
-PATHNODE = 'parametresModelePhysique/compositionLits'
+PATHNODE = 'parametresCas/parametresModelePhysique/compositionLits'
 /
 NOM = 'CONSERVATION DU FROTTEMENT SUR LES PAROIS VERTICALES'
 NOM1 = 'FRICTION CONVERSATION ALONG VERTICAL WALLS'
@@ -289,7 +289,7 @@ AIDE = 'Option pour appliquer un frottement supplementaire en presence
  de parois verticale (canal par exemple)'
 AIDE1 = 'Option to apply an additional friction if there is
 vertical walls (channel for example)'
-PATHNODE = 'parametresModelePhysique/conservFrotVertical'
+PATHNODE = 'parametresCas/parametresModelePhysique/conservFrotVertical'
 /
 NOM = 'DEBORDEMENT PROGRESSIF LIT MAJEUR'
 NOM1 = 'PROGRESSIVE OVERFLOW IN FLOODPLAIN'
@@ -309,7 +309,7 @@ AIDE1 =
 'Floodplain channel is taken into account only when water surface
 elevation reach the bottom elevation at the limit between main and
 floodplain channel'
-PATHNODE = 'parametresModelePhysique/debordement/litMajeur'
+PATHNODE = 'parametresCas/parametresModelePhysique/debordement/litMajeur'
 /
 NOM = 'DEBORDEMENT PROGRESSIF ZONES DE STOCKAGE'
 NOM1 = 'PROGRESSIVE OVERFLOW IN STORAGE AREA'
@@ -329,7 +329,7 @@ AIDE1 =
 'Storage areas channel are taken into account only when water surface
 elevation reach the bottom elevation at the limit between main channel
 and storage area'
-PATHNODE = 'parametresModelePhysique/debordement/zoneStock'
+PATHNODE = 'parametresCas/parametresModelePhysique/debordement/zoneStock'
 /
 NOM = 'ELEVATION DE COTE ARRIVEE DU FRONT'
 NOM1 = 'WATER DEPTH THRESHOLD IDENTIFYING THE WAVE'
@@ -344,7 +344,7 @@ RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
 AIDE = 'Seuil de hauteur d''eau signalant l''arivee du front d''onde'
 AIDE1 = 'Water depth threshold identifying the wave arrival'
-PATHNODE = 'parametresModelePhysique/elevCoteArrivFront'
+PATHNODE = 'parametresCas/parametresModelePhysique/elevCoteArrivFront'
 /
 NOM = 'INTERPOLATION LINEAIRE DES STRICKLER'
 NOM1 = 'LINEAR INTERPOLATION OF FRICTION COEFFICIENT'
@@ -362,7 +362,7 @@ AIDE =
  de frottement'
 AIDE1 =
 'Option to choose linear interpolation for friction coefficients'
-PATHNODE = 'parametresModelePhysique/interpolLinStrickler'
+PATHNODE = 'parametresCas/parametresModelePhysique/interpolLinStrickler'
 /
 ////////////////////// PARAMETRES NUMERIQUES //////////////////////////
 /
@@ -381,7 +381,7 @@ AIDE = 'Prise en compte de termes additionnels dans les equations de
 Saint Venant du à la prise en compte de la pression non-hydrostatique
  (ondes de Favre)'
 AIDE1 = 'Additional non-hydrostatics terms in Saint Venant equations'
-PATHNODE = 'parametresNumeriques/termesNonHydrostatiques'
+PATHNODE = 'parametresCas/parametresNumeriques/termesNonHydrostatiques'
 /
 NOM = 'ATTENUATION DE LA CONVECTION'
 NOM1 = 'ATTENUATION OF CONVECTION'
@@ -396,7 +396,7 @@ RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresNumeriques/attenuationConvection'
+PATHNODE = 'parametresCas/parametresNumeriques/attenuationConvection'
 /
 NOM = 'APPORT DE DEBIT DANS LA QUANTITE DE MVT'
 NOM1 = 'LATERAL INFLOW CONTRIBUTION IN MOMENTUM'
@@ -404,8 +404,14 @@ TYPE = INTEGER
 INDEX = 900
 TAILLE = 1
 DEFAUT = 0
-DEFAUT1 = -99
-MNEMO = ''
+DEFAUT1 = 0
+MNEMO = 'cqmv'
+CHOIX =
+'0 = ""';
+'1 = ""'
+CHOIX1 =
+'0 = ""';
+'1 = ""'
 RUBRIQUE = 'MODELISATION PHYSIQUE';'';''
 RUBRIQUE1 = 'MODELISATION PHYSIQUE';'';''
 NIVEAU = 0
@@ -414,7 +420,7 @@ AIDE = 'Introduction d''un moment du au debit lateral dans l''equation
 AIDE1 = 'The inflow modifies the momentum equation (otherwise, the
 inflow is considered perpendicular to the flow and does not bring
 any momentum)'
-PATHNODE = 'parametresNumeriques/apportDebit'
+PATHNODE = 'parametresCas/parametresNumeriques/apportDebit'
 /
 NOM = 'CALCUL D''UNE ONDE DE SUBMERSION'
 NOM1 = 'FLOOD WAVE CALCULATION'
@@ -429,7 +435,22 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Calculs d''ondes de submersions en presence d''un barrage'
 AIDE1 = 'Flood waves calculations with dam'
-PATHNODE = 'parametresNumeriques/calcOndeSubmersion'
+PATHNODE = 'parametresCas/parametresNumeriques/calcOndeSubmersion'
+/
+NOM = 'DECENTREMENT'
+NOM1 = 'UNCENTERED SCHEME'
+TYPE = LOGICAL
+INDEX = 999
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES NUMERIQUES';'';''
+RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
+NIVEAU = 0
+AIDE = ''
+AIDE1 = ''
+PATHNODE = 'parametresCas/parametresNumeriques/decentrement'
 /
 NOM = 'FROUDE LIMITE POUR LES CONDITIONS LIMITES'
 NOM1 = 'FROUDE LIMIT AT BOUNDARIES'
@@ -444,7 +465,7 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Nombre de Froude en condition limite'
 AIDE1 = 'Froude number at boundaries'
-PATHNODE = 'parametresNumeriques/froudeLimCondLim'
+PATHNODE = 'parametresCas/parametresNumeriques/froudeLimCondLim'
 /
 NOM = 'TRAITEMENT IMPLICITE DU FROTTEMENT'
 NOM1 = 'IMPLICIT TREATMENT OF FRICTION'
@@ -459,7 +480,7 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Traitement implicite du terme de frottement'
 AIDE1 = 'Implicit treatment of friction term'
-PATHNODE = 'parametresNumeriques/traitImplicitFrot'
+PATHNODE = 'parametresCas/parametresNumeriques/traitImplicitFrot'
 /
 NOM = 'HAUTEUR D''EAU MINIMALE'
 NOM1 = 'MINIMUM WATER DEPTH'
@@ -474,7 +495,7 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresNumeriques/hauteurEauMini'
+PATHNODE = 'parametresCas/parametresNumeriques/hauteurEauMini'
 /
 NOM = 'IMPLICITATION DU NOYAU TRANSCRITIQUE'
 NOM1 = 'IMPLICITATION OF TRANSCRITICAL KERNEL'
@@ -489,7 +510,7 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Utilisation du schema implicite pour le noyau transcritique'
 AIDE1 = 'Use of the implicit scheme in the transcrical kernel'
-PATHNODE = 'parametresNumeriques/implicitNoyauTrans'
+PATHNODE = 'parametresCas/parametresNumeriques/implicitNoyauTrans'
 /
 NOM = 'OPTIMISATION DU NOYAU TRANSCRITIQUE'
 NOM1 = 'OPTIMIZATION OF TRANSCRITICAL KERNEL'
@@ -504,7 +525,7 @@ RUBRIQUE1 = 'PARAMETRES NUMERIQUES';'';''
 NIVEAU = 0
 AIDE = 'Option pour optimiser le noyau transcritique'
 AIDE1 = 'Option to optimize transcritical kernel'
-PATHNODE = 'parametresNumeriques/optimisNoyauTrans'
+PATHNODE = 'parametresCas/parametresNumeriques/optimisNoyauTrans'
 /
 NOM = 'PERTES DE CHARGE AUTOMATIQUE NOYAU TRANSCRITIQUE'
 NOM1 = 'AUTOMATIC HEADLOSSES TRANSCRITICAL KERNEL'
@@ -520,7 +541,7 @@ NIVEAU = 0
 AIDE = 'Prise en compte ou non des pertes de charge à la Borda due à
 un elargissement'
 AIDE1 = 'Automatic headlosses due to enlargement'
-PATHNODE = 'parametresNumeriques/perteChargeAutoElargissement'
+PATHNODE = 'parametresCas/parametresNumeriques/perteChargeAutoElargissement'
 /
 ////////////////////// PARAMETRES TEMPORELS //////////////////////////
 /
@@ -538,7 +559,7 @@ RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit le pas de temps en secondes.'
 AIDE1 = 'Define time step in seconds'
-PATHNODE = 'parametresTemporels/pasTemps'
+PATHNODE = 'parametresCas/parametresTemporels/pasTemps'
 /
 NOM = 'TEMPS INITIAL'
 NOM1 = 'INTIAL TIME'
@@ -553,7 +574,7 @@ RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit le temps initial du calcul en secondes'
 AIDE1 = 'Define intial calculation time in seconds'
-PATHNODE = 'parametresTemporels/tempsInit'
+PATHNODE = 'parametresCas/parametresTemporels/tempsInit'
 /
 NOM = 'CRITERE D''ARRET DU CALCUL'
 NOM1 = 'STOPPING CRITERION'
@@ -568,7 +589,7 @@ RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Choix du critere d''arret du calcul'
 AIDE1 = 'Choice of stopping criterion'
-PATHNODE = 'parametresTemporels/critereArret'
+PATHNODE = 'parametresCas/parametresTemporels/critereArret'
 /
 NOM = 'NOMBRE DE PAS DE TEMPS'
 NOM1 = 'NUMBER OF TIME STEPS'
@@ -585,7 +606,7 @@ AIDE =
 'Definit le nombre de pas de temps effectues lors de l"execution du
 code.'
 AIDE1 = 'Define the number of time steps to compute'
-PATHNODE = 'parametresTemporels/nbPasTemps'
+PATHNODE = 'parametresCas/parametresTemporels/nbPasTemps'
 /
 NOM = 'TEMPS MAXIMUM'
 NOM1 = 'MAXIMAL TIME'
@@ -600,7 +621,7 @@ RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit le temps maximal atteint par la simulation en secondes'
 AIDE1 = 'Define maximal time to reach in simulation in seconds'
-PATHNODE = 'parametresTemporels/tempsMax'
+PATHNODE = 'parametresCas/parametresTemporels/tempsMax'
 /
 NOM = 'POINT DE CONTROLE ABSCISSE'
 NOM1 = 'CHECKPOINT ABSCISSA'
@@ -615,7 +636,7 @@ RUBRIQUE1 = 'PARAMETRES TEMPORELS';'';''
 NIVEAU = 0
 AIDE = 'Definit l''abscisse du point de controle pour l''arret du calcul'
 AIDE1 = 'Define the abscissa of the checkpoint (stopping criterion)'
-PATHNODE = 'parametresTemporels/abscisseControle'
+PATHNODE = 'parametresCas/parametresTemporels/abscisseControle'
 /
 NOM = 'COTE MAXIMALE DE CONTROLE'
 NOM1 = 'MAXIMAL ELEVATION AT CHECKPOINT'
@@ -631,7 +652,7 @@ NIVEAU = 0
 AIDE = 'Definit la cote maximale au point de controle
 entrainant l''arret du calcul'
 AIDE1 = 'Define maximal elevation at checkpoint to stop computation'
-PATHNODE = 'parametresTemporels/coteMax'
+PATHNODE = 'parametresCas/parametresTemporels/coteMax'
 /
 NOM = 'POINT DE CONTROLE BIEF ASSOCIE'
 NOM1 = 'CHEKPOINT REACH'
@@ -647,7 +668,7 @@ NIVEAU = 0
 AIDE = 'Definit le bief correspondant au point de controle pour le
 critere d''arret du calcul'
 AIDE1 = 'Define the reach where the checkpoint is'
-PATHNODE = 'parametresTemporels/biefControle'
+PATHNODE = 'parametresCas/parametresTemporels/biefControle'
 /
 NOM = 'PAS DE TEMPS VARIABLE SUIVANT NOMBRE DE COURANT'
 NOM1 = 'VARIABLE TIME STEP WITH COURANT NUMBER'
@@ -664,7 +685,7 @@ AIDE = 'Option pour utiliser un pas de temps variable suivant la
 valeur du nombre de Courant'
 AIDE1 = 'Option to use variable time step according to Courant
 number value'
-PATHNODE = 'parametresTemporels/pasTempsVar'
+PATHNODE = 'parametresCas/parametresTemporels/pasTempsVar'
 /
 NOM = 'NOMBRE DE COURANT SOUHAITE'
 NOM1 = 'COURANT NUMBER'
@@ -680,7 +701,7 @@ NIVEAU = 0
 AIDE = 'Definit le nombre de Courant souhaite pour le calcul'
 AIDE1 = 'Define the Courant number value to maintain during
 calculation'
-PATHNODE = 'parametresTemporels/nbCourant'
+PATHNODE = 'parametresCas/parametresTemporels/nbCourant'
 /
 //////////////////// PARAMETRES DE CALAGE AUTO ////////////////////////
 /
@@ -697,7 +718,7 @@ RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Option pour activer le calage automatique'
 AIDE1 = 'Option to activate automatic calibration'
-PATHNODE = 'parametresCalageAuto/parametres/modeCalageAuto'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/modeCalageAuto'
 /
 NOM = 'NOMBRE MAX D''ITERATIONS'
 NOM1 = 'AUTO CALIBRATION MAXIMUM NUMBER OF ITERATIONS '
@@ -714,7 +735,7 @@ AIDE = 'Definit le nombre maximal d''iterations sur le calcul du
  gradient pendant le calage automatique'
 AIDE1 = 'Define the maximum number of iterations for automatic
 calibration'
-PATHNODE = 'parametresCalageAuto/parametres/nbMaxIterations'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/nbMaxIterations'
 /
 NOM = 'FICHIER RESULTAT DU CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION RESULTS FILE'
@@ -730,7 +751,7 @@ RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Definit le fichier de resultat du calage automatique'
 AIDE1 = 'Define the results file for automatic calibration results'
-PATHNODE = 'parametresCalageAuto/parametres/nomFichResult'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/nomFichResult'
 /
 NOM = 'FICHIER DE LISTING DU CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION LISTING FILE'
@@ -746,7 +767,7 @@ RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Definit le fichier listing du calage automatique'
 AIDE1 = 'Define the listing file for automatic calibration'
-PATHNODE = 'parametresCalageAuto/parametres/nomFichListing'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/nomFichListing'
 /
 NOM = 'CHOIX DU LIT POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION SELECTED CHANNEL'
@@ -769,7 +790,7 @@ RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Choix du lit pour le calage automatique'
 AIDE1 = 'Choice of channel for automatic calibration'
-PATHNODE = 'parametresCalageAuto/parametres/typeLit'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/typeLit'
 /
 NOM = 'PRECISION CONVERGENCE'
 NOM1 = 'AUTO CALIBRATION CONVERGENCE TOLERANCE'
@@ -784,7 +805,7 @@ RUBRIQUE1 = 'CALAGE AUTO';'PARAMETRES';''
 NIVEAU = 0
 AIDE = 'Definit la precision requise pour la convergence'
 AIDE1 = 'Define maximal error value for automatic calibration'
-PATHNODE = 'parametresCalageAuto/parametres/precision'
+PATHNODE = 'parametresCas/parametresCalageAuto/parametres/precision'
 /
 NOM = 'NOMBRE DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION NUMBER OF AREAS'
@@ -800,7 +821,7 @@ NIVEAU = 0
 AIDE = 'Definit le nombre de zones pour le calage automatique'
 AIDE1 = 'Define the number of areas for the
 automatic calibration'
-PATHNODE = 'parametresCalageAuto/zones/nbZones'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/nbZones'
 /
 NOM = 'ABSCISSES DE DEBUT DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION ZONES UPSTREAM ABSCISSAE'
@@ -816,7 +837,7 @@ NIVEAU = 0
 AIDE = 'Definit les abscisses de debut de zones pour le calage automatique'
 AIDE1 = 'Define the upstream abscissae for each zone in the automatic
 calibration process'
-PATHNODE = 'parametresCalageAuto/zones/absDebZone'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/absDebZone'
 /
 NOM = 'ABSCISSES DE FIN DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION ZONES DOWNSTREAM ABSCISSAE'
@@ -832,7 +853,7 @@ NIVEAU = 0
 AIDE = 'Definit les abscisses de fin de zones pour le calage automatique'
 AIDE1 = 'Define the last abscissae for each zone in the automatic
  calibration process'
-PATHNODE = 'parametresCalageAuto/zones/absFinZone'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/absFinZone'
 /
 NOM = 'COEFFICIENTS DE LIT MINEUR DE ZONES POUR CALAGE AUTO'
 NOM = 'AUTO CALIBRATION COEFFICIENTS IN MAIN CHANNEL ZONES'
@@ -849,7 +870,7 @@ AIDE = 'Definit les coefficients de Strickler initiaux du lit mineur
  par zone pour le calage automatique'
 AIDE1 = 'Define initial Strickler coefficients in the main channel
 for each zone before the automatic calibration'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMin'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMin'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION LOWER BOUNDS MAIN CHANNEL ZONES COEF'
@@ -866,7 +887,7 @@ AIDE = 'Definit les bornes inferieures pour le coefficient de lit
 mineur pour le calage automatique'
 AIDE1 = 'Define the lower bounds of coefficient values in the main
 channel for each zone'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMinBinf'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMinBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MINEUR DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION UPPER BOUNDS MAIN CHANNEL ZONES COEF'
@@ -883,7 +904,7 @@ AIDE = 'Definit les bornes superieures pour le coefficient de lit
 mineur pour le calage automatique'
 AIDE1 = 'Define the upper bounds of coefficient values in the main
 channel for each zone'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMinBsup'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMinBsup'
 /
 NOM = 'COEFFICIENTS DE LIT MAJEUR DE ZONES POUR CALAGE AUTO'
 NOM = 'AUTO CALIBRATION COEFFICIENTS IN FLOODPLAIN ZONES'
@@ -900,7 +921,7 @@ AIDE = 'Definit les coefficients de frottement initiaux du lit majeur
  par zone pour le calage automatique'
 AIDE1 = 'Define initial friction coefficients in the floodplain
 for each zone before the automatic calibration'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMaj'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMaj'
 /
 NOM = 'BORNES INFERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION LOWER BOUNDS FLOODPLAIN ZONES COEF'
@@ -917,7 +938,7 @@ AIDE = 'Definit les bornes inferieures pour le coefficient de lit
 majeur pour le calage automatique'
 AIDE1 = 'Define the lower bounds of coefficient values in the
 floodplain for each zone'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMajBinf'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMajBinf'
 /
 NOM = 'BORNES SUPERIEURES COEF LIT MAJEUR DE ZONES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION UPPER BOUNDS FLOODPLAIN ZONES COEF'
@@ -934,7 +955,7 @@ AIDE = 'Definit les bornes superieures pour le coefficient de lit
 majeur pour le calage automatique'
 AIDE1 = 'Define the upper bounds of coefficient values in the
 floodplain for each zone'
-PATHNODE = 'parametresCalageAuto/zones/coefLitMajBsup'
+PATHNODE = 'parametresCas/parametresCalageAuto/zones/coefLitMajBsup'
 /
 NOM = 'NOMBRE DE CRUES POUR CALAGE AUTO'
 NOM1 = 'AUTO CALIBRATION NUMBER OF FLOODS'
@@ -949,30 +970,32 @@ RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
 NIVEAU = 0
 AIDE = 'Definit le nombre de crue pour le calage automatique'
 AIDE1 = 'Define the number of floods for automatic calibration'
+ALLOCATE =
+'parametresCas/parametresCalageAuto/listeCrues/crues
+/structureParametresCrueCalageAutomatique/'
 PATHNODE =
-'parametresCalageAuto/listeCrues
-/nbCrues->structureParametresCrueCalageAutomatique'
+'parametresCas/parametresCalageAuto/listeCrues/nbCrues'
 /
-NOM = 'DEBIT AMONT DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION INFLOW FOR X FLOW'
+NOM = 'DEBIT AMONT DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION INFLOW FOR x FLOW'
 TYPE = REAL
 INDEX = -1
 TAILLE = 1
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = 'Calage_crues%DEBIT(i)'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit le debit amont de la crue pour le calage automatique'
 AIDE1 = 'Define the inflow during the flood for the automatic
 calibration'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/debitAmont'
 /
-NOM = 'COTE AVAL DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION DOWNSTREAM ELEVATION FOR FLOOD X'
+NOM = 'COTE AVAL DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION DOWNSTREAM ELEVATION FOR FLOOD x'
 TYPE = REAL
 INDEX = -1
 TAILLE = 1
@@ -987,100 +1010,100 @@ automatique'
 AIDE1 = 'Define the elevation downstream during the flood for the
 automatic calibration'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/coteAval'
 /
-NOM = 'NOMBRE MESURES DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION NUMBER OF MEASUREMENTS FOR FLOOD X'
+NOM = 'NOMBRE MESURES DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF MEASUREMENTS FOR FLOOD x'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'Calage_crues%Nmes(i)'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit le nombre de mesures pour decrire la crue'
 AIDE1 = 'Define the number of measures to describe the flood'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/nbMesures'
 /
-NOM = 'ABSCISSES DES MESURES DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION FLOOD MEASUREMENTS ABSCISSAE FOR FLOOD X'
+NOM = 'ABSCISSES DES MESURES DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION FLOOD MEASUREMENTS ABSCISSAE FOR FLOOD x'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 0
 MNEMO = 'Calage_crues%Xmesu(i,j)'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit les abscisses des points de mesures sur la crue
 pour le calage automatique'
 AIDE1 = 'Define the abscissae of measurements points during the flood'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/absMesures'
 /
-NOM = 'PONDERATIONS DES MESURES DE LA CRUE X POUR CALAGE AUTO'
+NOM = 'PONDERATIONS DES MESURES DE LA CRUE x POUR CALAGE AUTO'
 NOM1 =
-'AUTO CALIBRATION MEASUREMENTS WEIGHTING COEFFICIENTS FOR FLOOD X'
+'AUTO CALIBRATION MEASUREMENTS WEIGHTING COEFFICIENTS FOR FLOOD x'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 0
 MNEMO = 'Calage_crues%Pondmesu(i,j)'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit les ponderations sur les mesures (indiquant leurs
  fiabilites) de la crue pour le calage automatique'
 AIDE1 = 'Define the weighting coefficient for each measurement during
  the flood (to assess its reliability)'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/pondMesures'
 /
-NOM = 'NOMBRE D''APPORTS DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION NUMBER OF INFLOWS FOR FLOOD X'
+NOM = 'NOMBRE D''APPORTS DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION NUMBER OF INFLOWS FOR FLOOD x'
 TYPE = INTEGER
 INDEX = -1
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'Calage_crues%NbApports(i)'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit le nombre d''apports pendant la crue'
 AIDE1 = 'Define the number of inflows for the flood'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/nbApports'
 /
-NOM = 'ABSCISSES DES APPORTS DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION INFLOWS ABSCISSAE FOR FLOOD X'
+NOM = 'ABSCISSES DES APPORTS DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION INFLOWS ABSCISSAE FOR FLOOD x'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
 MNEMO = 'Calage_Crues%abscisse(i,j)'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
-RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUES'
+RUBRIQUE = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
+RUBRIQUE1 = 'CALAGE AUTO';'LISTE CRUES';'CRUE x'
 NIVEAU = 0
 AIDE = 'Definit les abscisses des apports lors de la crue'
 AIDE1 = 'Define the abscissae for inflows during the flood'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/absApports'
 /
-NOM = 'DEBITS DES APPORTS DE LA CRUE X POUR CALAGE AUTO'
-NOM1 = 'AUTO CALIBRATION INFLOWS VALUES FOR FLOOD X'
+NOM = 'DEBITS DES APPORTS DE LA CRUE x POUR CALAGE AUTO'
+NOM1 = 'AUTO CALIBRATION INFLOWS VALUES FOR FLOOD x'
 TYPE = REAL
 INDEX = -1
 TAILLE = 0
@@ -1093,7 +1116,7 @@ NIVEAU = 0
 AIDE = 'Definit les debits d"apport lors de la crue'
 AIDE1 = 'Define the inflows values during the flood'
 PATHNODE =
-'parametresCalageAuto/listeCrues/crues
+'parametresCas/parametresCalageAuto/listeCrues/crues
 /structureParametresCrueCalageAutomatique/debitApports'
 /
 ////////////////////// PARAMETRES DE CALAGE ///////////////////////////
@@ -1121,7 +1144,7 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit la loi de friction utilisee'
 AIDE1 = 'Define the friction law'
-PATHNODE = 'parametresCalage/frottement/loi'
+PATHNODE = 'parametresCas/parametresCalage/frottement/loi'
 /
 NOM = 'NOMBRE DE ZONES DE FROTTEMENT'
 NOM1 = 'NUMBER OF FRICTION ZONES'
@@ -1136,7 +1159,7 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit le nombre de zones de frottement'
 AIDE1 = 'Define the number of friction zones'
-PATHNODE = 'parametresCalage/frottement/nbZone'
+PATHNODE = 'parametresCas/parametresCalage/frottement/nbZone'
 /
 NOM = 'NUMERO DE BIEF POUR LA ZONE DE FROTTEMENT'
 NOM1 = 'REACH NUMBER FOR THE FRICTION ZONE'
@@ -1151,7 +1174,7 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit le numero du bief sur la zone'
 AIDE1 = 'Define the reach number for the friction zone'
-PATHNODE = 'parametresCalage/numBranche'
+PATHNODE = 'parametresCas/parametresCalage/frottement/numBranche'
 /
 NOM = 'ABSCISSE DEBUT ZONE DE FROTTEMENT'
 NOM1 = 'FRICTION ZONE UPSTREAM ABSCISSA'
@@ -1166,7 +1189,7 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit l''abscisse de debut de la zone de frottement'
 AIDE1 = 'Define the upstream abscissa for the friction zone'
-PATHNODE = 'parametresCalage/absDebZone'
+PATHNODE = 'parametresCas/parametresCalage/frottement/absDebZone'
 /
 NOM = 'ABSCISSE FIN ZONE DE FROTTEMENT'
 NOM1 = 'FRICTION ZONE DOWNSTREAM ABSCISSA'
@@ -1181,7 +1204,7 @@ RUBRIQUE1 = 'CALAGE';'FROTTEMENT';''
 NIVEAU = 0
 AIDE = 'Definit l''abscisse de fin de la zone de frottement'
 AIDE1 = 'Define the downstream abscissa for the friction zone'
-PATHNODE = 'parametresCalage/absFinZone'
+PATHNODE = 'parametresCas/parametresCalage/frottement/absFinZone'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MINEUR'
 NOM1 = 'MAIN CHANNEL COEFFICIENT'
@@ -1198,7 +1221,7 @@ AIDE = 'Definit la valeur du coefficient de frottement dans le lit
 mineur'
 AIDE1 = 'Define the value of the friction coefficient in the main
 channel'
-PATHNODE = 'parametresCalage/coefLitMin'
+PATHNODE = 'parametresCas/parametresCalage/frottement/coefLitMin'
 /
 NOM = 'VALEUR DU COEFFICIENT LIT MAJEUR'
 NOM1 = 'FLOODPLAIN COEFFICIENT'
@@ -1213,7 +1236,7 @@ AIDE = 'Definit la valeur du coefficient de frottement dans le lit
 majeur'
 AIDE1 = 'Define the value of the friction coefficient in the
 floodplain'
-PATHNODE = 'parametresCalage/coefLitMaj'
+PATHNODE = 'parametresCas/parametresCalage/frottement/coefLitMaj'
 /
 NOM = 'NOMBRE DE PROFILS COMPORTANT DES ZONES DE STOCKAGE'
 NOM1 = 'NUMBER OF SECTIONS WITH STORAGE ZONES'
@@ -1228,7 +1251,7 @@ RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Indique le nombre de sections avec des zones de stockage'
 AIDE1 = 'Indicate the number of sections with storage zones'
-PATHNODE = 'parametresCalage/zoneStockage/nbProfils'
+PATHNODE = 'parametresCas/parametresCalage/zoneStockage/nbProfils'
 /
 NOM = 'NUMERO PROFIL STOCKAGE'
 NOM1 = 'SECTION NUMBER STORAGE'
@@ -1243,7 +1266,7 @@ RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Liste les numeros des sections avec des zones de stockage'
 AIDE1 = 'List the numbers of sections with storage zones'
-PATHNODE = 'parametresCalage/zoneStockage/numProfil'
+PATHNODE = 'parametresCas/parametresCalage/zoneStockage/numProfil'
 /
 NOM = 'LIMITE GAUCHE LIT MAJEUR'
 NOM1 = 'FLOODPLAIN LEFT LIMIT'
@@ -1258,7 +1281,7 @@ RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Definit la limite gauche du lit majeur'
 AIDE1 = 'Define the left limit of the floodplain'
-PATHNODE = 'parametresCalage/zoneStockage/limGauchLitMaj'
+PATHNODE = 'parametresCas/parametresCalage/zoneStockage/limGauchLitMaj'
 /
 NOM = 'LIMITE DROITE LIT MAJEUR'
 NOM1 = 'FLOODPLAIN RIGHT LIMIT'
@@ -1273,7 +1296,7 @@ RUBRIQUE1 = 'CALAGE';'ZONES DE STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Definit la limite droite du lit majeur'
 AIDE1 = 'Define the right limit of the floodplain'
-PATHNODE = 'parametresCalage/zoneStockage/limDroitLitMaj'
+PATHNODE = 'parametresCas/parametresCalage/zoneStockage/limDroitLitMaj'
 /
 ///////////////// PARAMETRES IMPRESSIONS - RESULTATS ///////////////////
 /
@@ -1290,7 +1313,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'';''
 NIVEAU = 0
 AIDE = 'Definit le nom du calcul'
 AIDE1 = 'Define the simulation title'
-PATHNODE = 'parametresImpressionResultats/titreCalcul'
+PATHNODE = 'parametresCas/parametresImpressionResultats/titreCalcul'
 /
 NOM = 'IMPRESSION DE LA GEOMETRIE'
 NOM1 = 'GEOMETRY PRINTOUTS'
@@ -1306,7 +1329,7 @@ NIVEAU = 0
 AIDE = 'Impression de la geometrie dans le fichier listing'
 AIDE1 = 'Printing of geometry information into listing file'
 PATHNODE =
-'parametresImpressionResultats/impression
+'parametresCas/parametresImpressionResultats/impression
 /impressionGeometrie'
 /
 NOM = 'IMPRESSION DU PLANIMETRAGE'
@@ -1324,7 +1347,7 @@ AIDE = 'Impression des informations de planimetrages dans le fichier
 listing'
 AIDE1 = 'Printing of planimetrage information into listing file'
 PATHNODE =
-'parametresImpressionResultats/impression
+'parametresCas/parametresImpressionResultats/impression
 /impressionPlanimetrage'
 /
 NOM = 'IMPRESSION DU RESEAU'
@@ -1340,7 +1363,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
 AIDE = 'Impression des informations sur le réseau dans le fichier listing'
 AIDE1 = 'Printing of network information into listing file'
-PATHNODE = 'parametresImpressionResultats/impression/impressionReseau'
+PATHNODE = 'parametresCas/parametresImpressionResultats/impression/impressionReseau'
 /
 NOM = 'IMPRESSION DES LOIS HYDRAULIQUES'
 NOM1 = 'HYDRAULICS LAWS PRINTOUTS'
@@ -1355,7 +1378,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
 AIDE = 'Impression des lois hydrauliques dans le fichier listing'
 AIDE1 = 'Printing of hydraulics laws into listing file'
-PATHNODE = 'parametresImpressionResultats/impression
+PATHNODE = 'parametresCas/parametresImpressionResultats/impression
 /impressionLoiHydraulique'
 /
 NOM = 'IMPRESSION DE LA LIGNE D''EAU INITIALE'
@@ -1371,7 +1394,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
 AIDE = 'Impression de la ligne d''eau initiale dans le fichier listing'
 AIDE1 = 'Printing of initial water elevations into listing file'
-PATHNODE = 'parametresImpressionResultats/impression
+PATHNODE = 'parametresCas/parametresImpressionResultats/impression
 /impressionligneEauInitiale'
 /
 NOM = 'IMPRESSION CALCUL'
@@ -1387,7 +1410,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'IMPRESSION';''
 NIVEAU = 0
 AIDE = 'Ecriture du listing au fur et à mesure du calcul'
 AIDE1 = 'The listing file is written during computation'
-PATHNODE = 'parametresImpressionResultats/impression/impressionCalcul'
+PATHNODE = 'parametresCas/parametresImpressionResultats/impression/impressionCalcul'
 /
 NOM = 'PREMIER PAS DE TEMPS A STOCKER'
 NOM1 = 'FIRST TIME STEP TO SAVE'
@@ -1403,7 +1426,7 @@ NIVEAU = 0
 AIDE = 'Definit le premier pas de temps stocke dans les fichiers
 resultats'
 AIDE1 = 'Define the first time step to be saved into results files'
-PATHNODE = 'parametresImpressionResultats/pasStockage/premPasTpsStock'
+PATHNODE = 'parametresCas/parametresImpressionResultats/pasStockage/premPasTpsStock'
 /
 NOM = 'PAS DE STOCKAGE'
 NOM1 = 'PERIOD FOR STORAGE'
@@ -1419,7 +1442,7 @@ NIVEAU = 0
 AIDE = 'Definit le pas de stockage des resultats en nombre de pas de
 temps'
 AIDE1 = 'Define the period to save results in number of time steps'
-PATHNODE = 'parametresImpressionResultats/pasStockage/pasStock'
+PATHNODE = 'parametresCas/parametresImpressionResultats/pasStockage/pasStock'
 /
 NOM = 'PAS D''IMPRESSION'
 NOM1 = 'PERIOD FOR PRINTOUTS'
@@ -1435,7 +1458,7 @@ NIVEAU = 0
 AIDE = 'Definit le pas d''impresssion des resultats en nombre de pas de
 temps'
 AIDE1 = 'Define the period to print results in number of time steps'
-PATHNODE = 'parametresImpressionResultats/pasStockage/pasImpression'
+PATHNODE = 'parametresCas/parametresImpressionResultats/pasStockage/pasImpression'
 /
 NOM = 'FICHIER RESULTATS'
 NOM1 = 'RESULTS FILE'
@@ -1451,7 +1474,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'RESULTATS';''
 NIVEAU = 0
 AIDE = 'Nom du fichier de resultats lu par RUBENS.'
 AIDE1 = 'Name of the results file read by RUBENS'
-PATHNODE = 'parametresImpressionResultats/resultats/fichResultat'
+PATHNODE = 'parametresCas/parametresImpressionResultats/resultats/fichResultat'
 /
 NOM = 'POST-PROCESSEUR'
 NOM1 = 'POST-PROCESSOR'
@@ -1478,7 +1501,7 @@ AIDE = 'Format du fichier des resultats. Si le noyau utilise est SARAP
 AIDE1 = 'Results file format. If SARAP kernel is selected and the post
 processor is RUBENS then the format will be LIDOP (ASCII file)
 otherwise it will be LIDONP (binary format)'
-PATHNODE = 'parametresImpressionResultats/resultats/postProcesseur'
+PATHNODE = 'parametresCas/parametresImpressionResultats/resultats/postProcesseur'
 /
 NOM = 'FICHIER LISTING'
 NOM1 = 'LISTING FILE'
@@ -1494,7 +1517,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'LISTING';''
 NIVEAU = 0
 AIDE = 'Nom du fichier listing'
 AIDE1 = 'Name of listing file'
-PATHNODE = 'parametresImpressionResultats/listing/fichListing'
+PATHNODE = 'parametresCas/parametresImpressionResultats/listing/fichListing'
 /
 NOM = 'FICHIER DE REPRISE EN ECRITURE'
 NOM1 = 'OUTPUT FILE TO CONTINUE COMPUTATION'
@@ -1513,7 +1536,7 @@ AIDE =
 (genere uniquement avec le noyau MASCARET)'
 AIDE1 = 'Name of the file created with permanent boundary limits to
 continue computation (only with the MASCARET kernel)'
-PATHNODE = 'parametresImpressionResultats/fichReprise/fichRepriseEcr'
+PATHNODE = 'parametresCas/parametresImpressionResultats/fichReprise/fichRepriseEcr'
 /
 NOM = 'ECART ENTRE BRANCHES'
 NOM1 = 'REACHES GAP'
@@ -1528,7 +1551,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'RUBENS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresImpressionResultats/rubens/ecartInterBranch'
+PATHNODE = 'parametresCas/parametresImpressionResultats/rubens/ecartInterBranch'
 /
 NOM = 'OPTION DE STOCKAGE'
 NOM1 = 'STORAGE OPTION'
@@ -1551,7 +1574,7 @@ AIDE = 'Specifie si la sauvegarde des resultats est faite sur toutes
 les sections ou en certains points définis'
 AIDE1 = 'Specify if results are saved for all sections or at specific
  locations'
-PATHNODE = 'parametresImpressionResultats/stockage/option'
+PATHNODE = 'parametresCas/parametresImpressionResultats/stockage/option'
 /
 NOM = 'NOMBRE DE SITES'
 NOM1 = 'NUMBER OF LOCATIONS'
@@ -1566,7 +1589,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Nombre de sites dont les resultats sont sauvegardes'
 AIDE1 = 'Number of locations whose results are saved'
-PATHNODE = 'parametresImpressionResultats/stockage/nbSite'
+PATHNODE = 'parametresCas/parametresImpressionResultats/stockage/nbSite'
 /
 NOM = 'BRANCHE DU SITE'
 NOM1 = 'LOCATION REACH'
@@ -1581,7 +1604,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Numero de branche du site - allouee a nombre de sites'
 AIDE1 = 'Reach ID for each location'
-PATHNODE = 'parametresImpressionResultats/stockage/branche'
+PATHNODE = 'parametresCas/parametresImpressionResultats/stockage/branche'
 /
 NOM = 'ABSCISSE DU SITE'
 NOM1 = 'LOCATION ABSCISSA'
@@ -1596,7 +1619,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'STOCKAGE';''
 NIVEAU = 0
 AIDE = 'Abscisse du site - allouee a nombre de sites'
 AIDE1 = 'Location abscissa'
-PATHNODE = 'parametresImpressionResultats/stockage/abscisse'
+PATHNODE = 'parametresCas/parametresImpressionResultats/stockage/abscisse'
 /
 NOM = 'FICHIER RESULTATS CASIERS'
 NOM1 = 'STORAGE AREAS RESULTS FILE'
@@ -1614,14 +1637,14 @@ AIDE = 'Nom du fichier de resultats lu par RUBENS (ancien logiciel
  de post-traitement).'
 AIDE1 = 'Name of results file read by RUBENS for storage areas
 (CASIER)'
-PATHNODE = 'parametresImpressionResultats/casier/resultatCasier'
+PATHNODE = 'parametresCas/parametresImpressionResultats/casier/resultatCasier'
 /
 NOM = 'FICHIER LISTING CASIERS'
 NOM1 = 'STORAGE AREAS LISTING FILE'
 TYPE = STRING
 INDEX = 201
 TAILLE = 1
-SUBMIT = 'ASC;FACUL;ECR;LIS'
+SUBMIT = 'ASC;FACUL;ECR;CASIER_LIS'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierListingCasier%Nom'
@@ -1630,7 +1653,7 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier listing pour les casiers'
 AIDE1 = 'Name of listing file for storage areas (CASIER)'
-PATHNODE = 'parametresImpressionResultats/casier/listingCasier'
+PATHNODE = 'parametresCas/parametresImpressionResultats/casier/listingCasier'
 /
 NOM = 'FICHIER RESULTATS LIAISONS'
 NOM1 = 'STORAGE AREAS LINK RESULTS FILE'
@@ -1646,14 +1669,14 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier de resultats lu par RUBENS.'
 AIDE1 = 'Name of results file for storage areas links (CASIER)'
-PATHNODE = 'parametresImpressionResultats/casier/resultatLiaison'
+PATHNODE = 'parametresCas/parametresImpressionResultats/casier/resultatLiaison'
 /
 NOM = 'FICHIER LISTING LIAISONS'
 NOM1 = 'STORAGE AREAS LINK LISTING FILE'
 TYPE = STRING
 INDEX = 203
 TAILLE = 0
-SUBMIT = 'ASC;ECR;FACUL;LIS'
+SUBMIT = 'ASC;ECR;FACUL;LIAI_LIS'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierListingLiaison%Nom'
@@ -1662,9 +1685,9 @@ RUBRIQUE1 = 'IMPRESSIONS - RESULTATS';'CASIER';''
 NIVEAU = 1
 AIDE = 'Nom du fichier listing pour les liaisons casiers'
 AIDE1 = 'Name of listing file for storage areas links (CASIER)'
-PATHNODE = 'parametresImpressionResultats/casier/listingLiaison'
+PATHNODE = 'parametresCas/parametresImpressionResultats/casier/listingLiaison'
 /
-/////////////////// PARAMETRES VARIABLES STOCKEES /////////////////////
+///////////// PARAMETRES VARIABLES CALCULEES ET STOCKEES //////////////
 /
 NOM = 'VARIABLES CALCULEES'
 NOM1 = 'VARIABLES COMPUTED'
@@ -1704,12 +1727,12 @@ NO;
 NO;
 NO
 MNEMO = 'VarCalc'
-RUBRIQUE = 'VARIABLES STOCKEES';'';''
-RUBRIQUE1 = 'VARIABLES STOCKEES';'';''
+RUBRIQUE = 'VARIABLES CALCULEES ET STOCKEES';'';''
+RUBRIQUE1 = 'VARIABLES CALCULEES ET STOCKEES';'';''
 NIVEAU = 0
 AIDE = 'Liste les variables à calculer'
 AIDE1 = 'List variables to be computed'
-PATHNODE = 'parametresVariablesStockees/variablesCalculees'
+PATHNODE = 'parametresCas/parametresVariablesCalculees/variablesCalculees'
 /
 NOM = 'VARIABLES STOCKEES'
 NOM1 = 'VARIABLES SAVED'
@@ -1803,8 +1826,6 @@ NO;
 NO;
 NO
 MNEMO = 'VarSto'
-RUBRIQUE = 'VARIABLES STOCKEES';'';''
-RUBRIQUE1 = 'VARIABLES STOCKEES';'';''
 NIVEAU = 0
 AIDE = '
 ZREF => OUI
@@ -1850,12 +1871,12 @@ QMAX => NON
 TQMAX => NON
 EMAX => NON'
 MNEMO = 'VarSto'
-RUBRIQUE = 'VARIABLES STOCKEES';'';''
-RUBRIQUE1 = 'VARIABLES STOCKEES';'';''
+RUBRIQUE = 'VARIABLES CALCULEES ET STOCKEES';'';''
+RUBRIQUE1 = 'VARIABLES CALCULEES ET STOCKEES';'';''
 NIVEAU = 0
 AIDE = 'Liste des variables stockees'
 AIDE1 = 'List of variables to be saved'
-PATHNODE = 'parametresVariablesStockees/variablesStockees'
+PATHNODE = 'parametresCas/parametresVariablesStockees/variablesStockees'
 /
 ////////////////// PARAMETRES CONDITIONS INITIALES ////////////////////
 /
@@ -1874,14 +1895,14 @@ AIDE =
 'Apres avoir cree une ligne d"eau initiale avec des conditions
 permanentes mettre cette valeur a OUI.'
 AIDE1 = 'Continue computation from water elevations'
-PATHNODE = 'parametresConditionsInitiales/repriseEtude/repriseCalcul'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/repriseEtude/repriseCalcul'
 /
 NOM = 'FICHIER DE REPRISE EN LECTURE'
 NOM1 = 'INPUT FILE TO CONTINUE COMPUTATION'
 TYPE = STRING
 INDEX = 18
 TAILLE = -1
-SUBMIT = 'FACUL;LU'
+SUBMIT = 'FACUL;LIT'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierRepriseLec%Nom'
@@ -1893,10 +1914,10 @@ AIDE =
 permanentes.'
 AIDE1 = 'Name of the file from which to continue computation with
 permanent boundary conditions'
-PATHNODE = 'parametresConditionsInitiales/repriseEtude/fichRepriseLec'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/repriseEtude/fichRepriseLec'
 /
 NOM = 'PRESENCE LIGNE D''EAU INITIALE'
-NOM1 = 'INITIAL WATER ELEVATIONS'
+NOM1 = 'INITIAL WATER ELEVATIONS AVAILABLE'
 TYPE = LOGICAL
 INDEX = 16
 TAILLE = 1
@@ -1908,7 +1929,8 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
 AIDE = 'Indique la presence d"une ligne d"eau initiale'
 AIDE1 = 'Indicate the use of initial water elevations'
-PATHNODE = 'parametresConditionsInitiales/ligneEau/LigEauInit'
+PATHNODE =
+'parametresCas/parametresConditionsInitiales/ligneEau/LigEauInit'
 /
 NOM = 'MODE D''ENTREE DE LA LIGNE D''EAU'
 NOM1 = 'INITIAL WATER ELEVATIONS INPUT'
@@ -1929,14 +1951,14 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
 AIDE = 'Indique le mode d"entree pour la ligne d"eau initiale'
 AIDE1 = 'Specify the kind of input for the initial water elevations'
-PATHNODE = 'parametresConditionsInitiales/ligneEau/modeEntree'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/modeEntree'
 /
 NOM = 'FICHIER LIGNE D''EAU'
 NOM1 = 'INITIAL WATER ELEVATIONS FILE'
 TYPE = STRING
 INDEX = 20
 TAILLE = -1
-SUBMIT = 'ASC;BIN;OBLIG;LU;OPT;RUB;LIDOP;LIDONP'
+SUBMIT = 'ASC;BIN;OBLIG;LIT;OPT;RUB;LIDOP;LIDONP'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierLigne%Nom'
@@ -1946,7 +1968,7 @@ NIVEAU = 0
 AIDE = 'Obligatoire pour les noyaux REZODT et MASCARET.'
 AIDE1 = 'Name of the file with initial water elevations, necessary
 with REZODT and MASCARET'
-PATHNODE = 'parametresConditionsInitiales/ligneEau/LigEauInit'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/fichLigEau'
 /
 NOM = 'FORMAT LIGNE D''EAU'
 NOM1 = 'INITIAL WATER ELEVATIONS FILE FORMAT'
@@ -1969,7 +1991,88 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
 NIVEAU = 0
 AIDE = 'Format du fichier de ligne d"eau initiale'
 AIDE1 = 'File format for the initial water elevations'
-PATHNODE = 'parametresConditionsInitiales/ligneEau/formatFichLig'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/formatFichLig'
+/
+NOM = 'NOMBRE POINTS LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS POINTS NUMBER'
+TYPE = INTEGER
+INDEX = 13
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/nbPts'
+/
+NOM = 'BRANCHE DE LA LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS REACH'
+TYPE = INTEGER
+INDEX = 998
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/branche'
+/
+NOM = 'ABSCISSES DE LA LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS ABSCISSA'
+TYPE = REAL
+INDEX = 997
+TAILLE = 0
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/abscisse'
+/
+NOM = 'COTES DE LA LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS'
+TYPE = REAL
+INDEX = 996
+TAILLE = 0
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/cote'
+/
+NOM = 'DEBITS DE LA LIGNE D''EAU'
+NOM1 = 'INITIAL WATER ELEVATIONS DICHARGES'
+TYPE = REAL
+INDEX = 995
+TAILLE = 0
+DEFAUT = 0.0
+DEFAUT1 = 0.0
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+RUBRIQUE1 = 'CONDITIONS INITIALES';'LIGNE D"EAU';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/ligneEau/debit'
 /
 NOM = 'NOMBRE DE ZONES SECHES'
 NOM1 = 'NUMBER OF DRY ZONES'
@@ -1984,7 +2087,7 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
 AIDE = 'Nombre de zones seches'
 AIDE1 = 'Number of dry zones'
-PATHNODE = 'parametresConditionsInitiales/zonesSeches/nb'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/zonesSeches/nb'
 /
 NOM = 'BRANCHE DE ZONE SECHE'
 NOM1 = 'DRY ZONE REACH'
@@ -1999,7 +2102,7 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
 AIDE = 'Numero du bief de la zone seche'
 AIDE1 = 'Reach ID for the dry zone'
-PATHNODE = 'parametresConditionsInitiales/zonesSeches/branche'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/zonesSeches/branche'
 /
 NOM = 'ABSCISSE DE DEBUT DE ZONE SECHE'
 NOM1 = 'DRY ZONE UPSTREAM ABSCISSA'
@@ -2014,7 +2117,7 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
 AIDE = 'Abscisse de debut de la zone seche'
 AIDE1 = 'Upstream abscissa of the dry zone'
-PATHNODE = 'parametresConditionsInitiales/zonesSeches/absDebut'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/zonesSeches/absDebut'
 /
 NOM = 'ABSCISSE DE FIN DE ZONE SECHE'
 NOM1 = 'DRY ZONE DOWNSTREAM ABSCISSA'
@@ -2029,7 +2132,7 @@ RUBRIQUE1 = 'CONDITIONS INITIALES';'ZONES SECHES';''
 NIVEAU = 0
 AIDE = 'Abscisse de fin de la zone seche'
 AIDE1 = 'Downstream abscissa of the dry zone'
-PATHNODE = 'parametresConditionsInitiales/zonesSeches/absFin'
+PATHNODE = 'parametresCas/parametresConditionsInitiales/zonesSeches/absFin'
 /
 //////////////// PARAMETRES PLANIMETRAGE ET MAILLAGE //////////////////
 /
@@ -2046,7 +2149,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'PLANIMETRAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/planim/nbPas'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/planim/nbPas'
 /
 NOM = 'NOMBRE DE ZONES DE PLANIMETRAGE'
 NOM1 = 'NOMBRE DE ZONES DE PLANIMETRAGE'
@@ -2061,7 +2164,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'PLANIMETRAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/planim/nbZones'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/planim/nbZones'
 /
 NOM = 'VALEUR DU PAS'
 NOM1 = 'VALEUR DU PAS'
@@ -2076,7 +2179,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'PLANIMETRAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/planim/valeursPas'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/planim/valeursPas'
 /
 NOM = 'NUMERO DU PREMIER PROFIL'
 NOM1 = 'NUMERO DU PREMIER PROFIL'
@@ -2091,7 +2194,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'PLANIMETRAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/planim/num1erProf'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/planim/num1erProf'
 /
 NOM = 'NUMERO DU DERNIER PROFIL'
 NOM1 = 'NUMERO DU DERNIER PROFIL'
@@ -2106,7 +2209,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'PLANIMETRAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/planim/numDerProf'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/planim/numDerProf'
 /
 NOM = 'METHODE DE CALCUL DU MAILLAGE'
 NOM1 = 'METHODE DE CALCUL DU MAILLAGE'
@@ -2122,13 +2225,18 @@ CHOIX =
 '3 = "SECTION PAR SECTION"';
 '4 = "REPRIS DE LA LIGNE D"EAU INITIALE"';
 '5 = "PAR SERIE DONT LES PROFILS"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "AUX PROFILS"';
+'2 = "PAR SERIE"';
+'3 = "SECTION PAR SECTION"';
+'4 = "REPRIS DE LA LIGNE D"EAU INITIALE"';
+'5 = "PAR SERIE DONT LES PROFILS"'
 RUBRIQUE = 'PLANIMETRAGE ET MAILLAGE';'';''
 RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'';''
 NIVEAU = 0
 AIDE = ' voir documentation mascaret'
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/methodeMaillage'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/methodeMaillage'
 /
 NOM = 'MODE DE SAISIE DU MAILLAGE'
 NOM1 = 'MODE DE SAISIE DU MAILLAGE'
@@ -2141,13 +2249,15 @@ MNEMO = 'mode_saisie_maillage'
 CHOIX =
 '1 = "entree par fichier"';
 '2 = "entree par clavier"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "entree par fichier"';
+'2 = "entree par clavier"'
 RUBRIQUE = 'PLANIMETRAGE ET MAILLAGE';'MAILLAGE';''
 RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'MAILLAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/maillage/modeSaisie'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/maillage/modeSaisie'
 /
 NOM = 'SAUVEGARDE MAILLAGE'
 NOM1 = 'SAUVEGARDE MAILLAGE'
@@ -2162,7 +2272,7 @@ RUBRIQUE1 = 'PLANIMETRAGE ET MAILLAGE';'MAILLAGE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresPlanimetrageMaillage/maillage/sauvMaillage'
+PATHNODE = 'parametresCas/parametresPlanimetrageMaillage/maillage/sauvMaillage'
 /
 NOM = 'NOMBRE DE SECTIONS DE CALCUL'
 NOM1 = 'NOMBRE DE SECTIONS DE CALCUL'
@@ -2179,7 +2289,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage/
+'parametresCas/parametresPlanimetrageMaillage/maillage/
 maillageClavier/nbSections'
 /
 NOM = 'BRANCHES DES SECTIONS DE CALCUL'
@@ -2197,7 +2307,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/branchesSection'
 /
 NOM = 'ABSCISSES DES SECTIONS DE CALCUL'
@@ -2215,7 +2325,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/absSection'
 /
 NOM = 'NOMBRE DE PLAGES DE DISCRETISATION'
@@ -2233,7 +2343,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/nbPlages'
 /
 NOM = 'NUMERO DU PREMIER PROFIL DE LA SERIE'
@@ -2251,7 +2361,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/num1erProfPlage'
 /
 NOM = 'NUMERO DU DERNIER PROFIL DE LA SERIE'
@@ -2269,7 +2379,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/numDerProfPlage'
 /
 NOM = 'PAS D''ESPACE DE LA SERIE'
@@ -2287,7 +2397,7 @@ NIVEAU = 0
 AIDE = 'valeurs en metres'
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/pasEspacePlage'
 /
 NOM = 'NOMBRE DE ZONES DE DISCRETISATION'
@@ -2305,7 +2415,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/nbZones'
 /
 NOM = 'NUMERO DE BRANCHE DE ZONE'
@@ -2323,7 +2433,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/numBrancheZone'
 /
 NOM = 'ABSCISSE DE DEBUT DE ZONE'
@@ -2341,7 +2451,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/absDebutZone'
 /
 NOM = 'ABSCISSE DE FIN DE ZONE'
@@ -2359,7 +2469,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/absFinZone'
 /
 NOM = 'NOMBRE DE SECTIONS DE LA ZONE'
@@ -2377,7 +2487,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresPlanimetrageMaillage/maillage
+'parametresCas/parametresPlanimetrageMaillage/maillage
 /maillageClavier/nbSectionZone'
 /
 //////////////////// PARAMETRES GEOMETRIE-RESEAU //////////////////////
@@ -2387,7 +2497,7 @@ NOM1 = 'FICHIER DE GEOMETRIE'
 TYPE = STRING
 INDEX = 23
 TAILLE = 1
-SUBMIT = 'ASC;LU;GEO'
+SUBMIT = 'ASC;LIT;GEO'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierGeom%Nom'
@@ -2396,7 +2506,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'GEOMETRIE';''
 NIVEAU = 0
 AIDE = 'Nom du fichier contenant le maillage du calcul a realiser.'
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/fichier'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/geometrie/fichier'
 /
 NOM = 'FORMAT DU FICHIER DE GEOMETRIE'
 NOM1 = 'FORMAT DU FICHIER DE GEOMETRIE'
@@ -2409,13 +2519,15 @@ MNEMO = ''
 CHOIX =
 '1 = "LIDO V2P2"';
 '2 = "LIDO V3P0"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "LIDO V2P2"';
+'2 = "LIDO V3P0"'
 RUBRIQUE = 'GEOMETRIE-RESEAU';'GEOMETRIE';''
 RUBRIQUE1 = 'GEOMETRIE-RESEAU';'GEOMETRIE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/format'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/geometrie/format'
 /
 NOM = 'PROFILS EN ABSCISSE ABSOLUE'
 NOM1 = 'PROFILS EN ABSCISSE ABSOLUE'
@@ -2430,7 +2542,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'GEOMETRIE';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/geometrie/profilsAbscAbsolu'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/geometrie/profilsAbscAbsolu'
 /
 NOM = 'NOMBRE DE BRANCHES'
 NOM1 = 'NOMBRE DE BRANCHES'
@@ -2445,7 +2557,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/nb'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/nb'
 /
 NOM = 'BRANCHE NUMERO'
 NOM1 = 'BRANCHE NUMERO'
@@ -2460,7 +2572,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = -1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/numeros'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/numeros'
 /
 NOM = 'ABSCISSE DEBUT'
 NOM1 = 'ABSCISSE DEBUT'
@@ -2475,7 +2587,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/abscDebut'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/abscDebut'
 /
 NOM = 'ABSCISSE FIN'
 NOM1 = 'ABSCISSE FIN'
@@ -2490,7 +2602,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/abscFin'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/abscFin'
 /
 NOM = 'NUM DE L''EXTREMITE DE DEBUT'
 NOM1 = 'NUM DE L''EXTREMITE DE DEBUT'
@@ -2503,7 +2615,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/numExtremDebut'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/numExtremDebut'
 /
 NOM = 'NUM DE L''EXTREMITE DE FIN'
 NOM1 = 'NUM DE L''EXTREMITE DE FIN'
@@ -2516,42 +2628,42 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'BRANCHES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeBranches/numExtremFin'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeBranches/numExtremFin'
 /
 NOM = 'NOMBRE DE NOEUDS'
-NOM1 = 'NOMBRE DE NOEUDS'
+NOM1 = 'NODES NUMBER'
 TYPE = INTEGER
 INDEX = 42
 TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'NbNoeud'
-CHOIX = 2;4;6;8;10;12;14;16;18;20
-CHOIX1 = ''
 RUBRIQUE = 'GEOMETRIE-RESEAU';'NOEUDS';''
 RUBRIQUE1 = 'GEOMETRIE-RESEAU';'NOEUDS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeNoeuds/nb->noeuds'
+ALLOCATE = 'parametresCas/parametresGeometrieReseau/listeNoeuds/noeuds'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeNoeuds/nb'
 /
 NOM = 'NOEUDS'
 NOM1 = 'NOEUDS'
-TYPE = INTEGER
+TYPE = STRING
 INDEX = 43
 TAILLE = 5
 MNEMO = 'ExtNoeud(i, inoeud)'
 APPARENCE =
-'LIST'
+'LIST';'UNIQUE'
 RUBRIQUE = 'GEOMETRIE-RESEAU';'NOEUDS';''
 RUBRIQUE1 = 'GEOMETRIE-RESEAU';'NOEUDS';''
 NIVEAU = 0
 AIDE = 'max 5 branches'
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/listeNoeuds/noeuds/noeud/num'
+ALLOCATED = 'NODES NUMBER'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/listeNoeuds/noeuds/noeud/num'
 /
 NOM = 'NOMBRE D''EXTREMITES LIBRES'
-NOM1 = 'NOMBRE D''EXTREMITES LIBRES'
+NOM1 = 'FREE BOUNDARY NUMBER'
 TYPE = INTEGER
 INDEX = 53
 TAILLE = 1
@@ -2563,7 +2675,8 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/extrLibres/nb->noms'
+ALLOCATE = 'parametresCas/parametresGeometrieReseau/extrLibres/noms/string'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/extrLibres/nb'
 /
 NOM = 'EXTREMITE NUMERO'
 NOM1 = 'EXTREMITE NUMERO'
@@ -2578,7 +2691,7 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/extrLibres/numExtrem'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/extrLibres/numExtrem'
 /
 NOM = 'NOM EXTREMITE'
 NOM1 = 'NOM EXTREMITE'
@@ -2593,7 +2706,8 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/extrLibres/noms/string'
+ALLOCATED = 'FREE BOUNDARY NUMBER'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/extrLibres/noms/string'
 /
 NOM = 'TYPE DE CONDITION'
 NOM1 = 'TYPE DE CONDITION'
@@ -2611,13 +2725,20 @@ CHOIX =
 '5 = "REGULATION : Zav(Qam)"';
 '6 = "SORTIE LIBRE"';
 '7 = "HAUTEUR NORMALE"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "DEBIT IMPOSE"';
+'2 = "COTE IMPOSEE"';
+'3 = "LOI Z(Q)"';
+'4 = "LOI Q(Z)"';
+'5 = "REGULATION : Zav(Qam)"';
+'6 = "SORTIE LIBRE"';
+'7 = "HAUTEUR NORMALE"'
 RUBRIQUE = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 RUBRIQUE1 = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/extrLibres/typeCond'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/extrLibres/typeCond'
 /
 NOM = 'NUMERO DE LA LOI'
 NOM1 = 'NUMERO DE LA LOI'
@@ -2632,12 +2753,12 @@ RUBRIQUE1 = 'GEOMETRIE-RESEAU';'EXTREMITES LIBRES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresGeometrieReseau/extrLibres/numLoi'
+PATHNODE = 'parametresCas/parametresGeometrieReseau/extrLibres/numLoi'
 /
 ///////////////////////// LOIS HYDRAULIQUES ///////////////////////////
 /
 NOM = 'NOMBRE DE LOIS HYDRAULIQUES'
-NOM1 = 'NOMBRE DE LOIS HYDRAULIQUES'
+NOM1 = 'NUMBER OF HYDRAULIC LAWS'
 TYPE = INTEGER
 INDEX = 58
 TAILLE = 1
@@ -2649,25 +2770,28 @@ RUBRIQUE1 = 'LOIS HYDRAULIQUES';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresLoisHydrauliques/nb'
+ALLOCATE =
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi'
+PATHNODE = 'parametresCas/parametresLoisHydrauliques/nb'
 /
-NOM = 'LOI X NOM'
-NOM1 = 'LOI X NOM'
+NOM = 'LOI NOM'
+NOM1 = 'LAW NAME'
 TYPE = STRING
 INDEX = 24
 TAILLE = 0
 MNEMO = 'LoiHydrau(iloi)%Nom'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS HYDRAULIQUES';'LOI NUMERO X';''
-RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOI NUMERO X';''
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';''
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresLoisHydrauliques/lois/structureParametresLoi/nom'
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
+PATHNODE = 'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi/nom'
 /
-NOM = 'LOI X TYPE'
-NOM1 = 'LOI X TYPE'
+NOM = 'LOI TYPE'
+NOM1 = 'LOI TYPE'
 TYPE = INTEGER
 INDEX = 59
 TAILLE = 0
@@ -2682,16 +2806,24 @@ CHOIX =
 '5 = "COURBE DE TARAGE Q=f(Z)"';
 '6 = "SEUIL Zam=f(Zav,Q)"';
 '7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"'
-CHOIX1 = ''
-RUBRIQUE = 'LOIS HYDRAULIQUES';'LOI NUMERO X';''
-RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOI NUMERO X';''
+CHOIX1 =
+'1 = "HYDROGRAMME Q(T)"';
+'2 = "LIMNIGRAMME Z(T)"';
+'3 = "LIMNHYDROGRAMME Z,Q(T)"';
+'4 = "COURBE DE TARAGE Z=f(Q)"';
+'5 = "COURBE DE TARAGE Q=f(Z)"';
+'6 = "SEUIL Zam=f(Zav,Q)"';
+'7 = "OUVERTURE VANNE Zinf,Zsup=f(T)"'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS ';''
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresLoisHydrauliques/lois/structureParametresLoi/type'
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
+PATHNODE = 'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi/type'
 /
-NOM = 'LOI X MODE D''ENTREE'
-NOM1 = 'LOI X MODE D''ENTREE'
+NOM = 'LOIS MODE D''ENTREE'
+NOM1 = 'LOIS MODE D''ENTREE'
 TYPE = INTEGER
 INDEX = 60
 TAILLE = 0
@@ -2701,35 +2833,111 @@ APPARENCE =
 CHOIX =
 '1 = "entree par fichier"';
 '2 = "entree par clavier"'
-CHOIX1 = ''
-RUBRIQUE = 'LOIS HYDRAULIQUES';'LOI NUMERO X';'DONNEES LOI X'
-RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOI NUMERO X';'DONNEES LOI X'
+CHOIX1 =
+'1 = "entree par fichier"';
+'2 = "entree par clavier"'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
 PATHNODE =
-'parametresLoisHydrauliques/lois/structureParametresLoi
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi
 /donnees/modeEntree'
 /
-NOM = 'LOI X FICHIER'
-NOM1 = 'LOI X FICHIER'
+NOM = 'LOIS FICHIER'
+NOM1 = 'LOIS FICHIER'
 TYPE = STRING
 INDEX = 25
 TAILLE = 0
-SUBMIT = 'LU;LOI;ASC;FACUL'
+SUBMIT = 'LIT;LOI;ASC;FACUL'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierLoiHydrau%Nom'
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS HYDRAULIQUES';'LOI NUMERO X';'DONNEES LOI X'
-RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOI NUMERO X';'DONNEES LOI X'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
 PATHNODE =
-'parametresLoisHydrauliques/lois/structureParametresLoi/donnees
-/fichier'
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi
+/donnees/fichier'
+/
+NOM = 'LOIS UNITE DE TEMPS'
+NOM1 = 'TIME UNIT IN LAWS'
+TYPE = INTEGER
+INDEX = 230
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+CHOIX =
+'0 = "seconde"';
+'1 = "seconde"';
+'2 = "minute"';
+'3 = "heure"';
+'4 = "jour"'
+CHOIX1 =
+'0 = "seconde"';
+'1 = "seconde"';
+'2 = "minute"';
+'3 = "heure"';
+'4 = "jour"'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
+PATHNODE =
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi
+/donnees/uniteTps'
+/
+NOM = 'LOIS NOMBRE DE POINTS'
+NOM1 = 'NUMBER OF POINTS IN LAWS'
+TYPE = INTEGER
+INDEX = 61
+TAILLE = 0
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
+PATHNODE =
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi
+/donnees/nbPoints'
+/
+NOM = 'LOIS NOMBRE DE DEBITS DIFFERENTS'
+NOM1 = 'NUMBER OF DIFFERENT DISCHARGES IN LAWS'
+TYPE = INTEGER
+INDEX = 282
+TAILLE = 0
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+RUBRIQUE1 = 'LOIS HYDRAULIQUES';'LOIS';'DONNEES LOIS'
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+ALLOCATED = 'NUMBER OF HYDRAULIC LAWS'
+PATHNODE =
+'parametresCas/parametresLoisHydrauliques/lois/structureParametresLoi
+/donnees/nbDebitsDifferents'
 /
 //////////////////// SINGULARITE (BARRAGE-SEUIL) //////////////////////
 /
@@ -2746,7 +2954,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'BARRAGE PRINCIPAL';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/barragePrincipal/numBranche'
+PATHNODE = 'parametresCas/parametresSingularite/barragePrincipal/numBranche'
 /
 NOM = 'ABSCISSE DU BARRAGE PRINCIPAL'
 NOM1 = 'ABSCISSE DU BARRAGE PRINCIPAL'
@@ -2761,7 +2969,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'BARRAGE PRINCIPAL';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/barragePrincipal/abscisse'
+PATHNODE = 'parametresCas/parametresSingularite/barragePrincipal/abscisse'
 /
 NOM = 'TYPE DE RUPTURE DU BARRAGE PRINCIPAL'
 NOM1 = 'TYPE DE RUPTURE DU BARRAGE PRINCIPAL'
@@ -2773,14 +2981,16 @@ DEFAUT1 = 1
 MNEMO = 'Barrage%TypeRupture'
 CHOIX =
 '2 = "rupture instantanee"';
-'"1" = "rupture progressive"'
-CHOIX1 = ''
+'1 = "rupture progressive"'
+CHOIX1 =
+'2 = "rupture instantanee"';
+'1 = "rupture progressive"'
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'BARRAGE PRINCIPAL';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'BARRAGE PRINCIPAL';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/barragePrincipal/typeRupture'
+PATHNODE = 'parametresCas/parametresSingularite/barragePrincipal/typeRupture'
 /
 NOM = 'COTE DE CRETE DU BARRAGE PRINCIPAL'
 NOM1 = 'COTE DE CRETE DU BARRAGE PRINCIPAL'
@@ -2795,45 +3005,24 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'BARRAGE PRINCIPAL';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/barragePrincipal/coteCrete'
+PATHNODE = 'parametresCas/parametresSingularite/barragePrincipal/coteCrete'
 /
 NOM = 'NOMBRE DE SEUILS'
-NOM1 = 'NOMBRE DE SEUILS'
+NOM1 = 'WEIRS NUMBER'
 TYPE = INTEGER
 INDEX = 120
 TAILLE = 0
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'nb_sing'
-CHOIX =
-'0';
-'1';
-'2';
-'3';
-'4';
-'5';
-'6';
-'7';
-'8';
-'9';
-'10';
-'11';
-'12';
-'13';
-'14';
-'15';
-'16';
-'17';
-'18';
-'19';
-'20'
-CHOIX1 = ''
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/nbSeuils->structureParametresSeuil'
+ALLOCATE =
+'parametresCas/parametresSingularite/seuils/structureParametresSeuil'
+PATHNODE = 'parametresCas/parametresSingularite/nbSeuils'
 /
 NOM = 'NOMS SEUILS'
 NOM1 = 'NOMS SEUILS'
@@ -2844,13 +3033,16 @@ DEFAUT = 'seuil'
 DEFAUT1 = 'weir'
 MNEMO = 'Singularite(ising)%Nom'
 APPARENCE =
-'DYNLIST'
+'DYNLIST';'UNIQUE'
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/seuils/structureParametresSeuil/nom'
+ALLOCATED = 'WEIRS NUMBER'
+PATHNODE =
+'parametresCas/parametresSingularite/seuils
+/structureParametresSeuil/nom'
 /
 NOM = 'TYPE SEUILS'
 NOM1 = 'TYPE SEUILS'
@@ -2871,13 +3063,24 @@ CHOIX =
 '6 = "Q=f(Zam)"';
 '7 = "Q=f(Zav)"';
 '8 = "Vanne"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "Zam=f(Zav,Q)"';
+'2 = "Zam=f(Q)"';
+'3 = "Profil de crete"';
+'4 = "Zam=f(Cote Crete , Coeff Debit)"';
+'5 = "Zam=f(t)"';
+'6 = "Q=f(Zam)"';
+'7 = "Q=f(Zav)"';
+'8 = "Vanne"'
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/seuils/structureParametresSeuil/type'
+ALLOCATED = 'WEIRS NUMBER'
+PATHNODE =
+'parametresCas/parametresSingularite/seuils
+/structureParametresSeuil/type'
 /
 NOM = 'NUM BRANCHE SEUILS'
 NOM1 = 'NUM BRANCHE SEUILS'
@@ -2894,8 +3097,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/numBranche'
 /
 NOM = 'ABSCISSES SEUILS'
@@ -2913,8 +3117,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/abscisse'
 /
 NOM = 'COTES CRETES SEUILS'
@@ -2932,8 +3137,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/coteCrete'
 /
 NOM = 'COTES MOYENNES CRETES'
@@ -2951,7 +3157,8 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/seuils
+ALLOCATED = 'WEIRS NUMBER'
+PATHNODE = 'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/coteCreteMoy'
 /
 NOM = 'COTES RUPTURES SEUILS'
@@ -2969,8 +3176,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/coteRupture'
 /
 NOM = 'COEFF DEBIT SEUILS'
@@ -2988,8 +3196,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/coeffDebit'
 /
 NOM = 'LARGEURS VANNES'
@@ -3007,8 +3216,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/largVanne'
 /
 NOM = 'NUMEROS LOIS SEUILS'
@@ -3026,8 +3236,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/numLoi'
 /
 NOM = 'NOMBRE DE POINTS DES LOIS SEUILS'
@@ -3045,8 +3256,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/nbPtLoiSeuil'
 /
 NOM = 'ABSCISSES EN TRAVERS CRETE'
@@ -3062,8 +3274,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/abscTravCrete'
 /
 NOM = 'COTES CRETES'
@@ -3079,8 +3292,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/cotesCrete'
 /
 NOM = 'EPAISSEURS SEUILS'
@@ -3096,14 +3310,17 @@ APPARENCE =
 CHOIX =
 '1 = "SEUIL EPAIS"';
 '2 = "SEUIL MINCE"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "SEUIL EPAIS"';
+'2 = "SEUIL MINCE"'
 RUBRIQUE = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/epaisseur'
 /
 NOM = 'GRADIENTS DE DESCENTE SEUILS'
@@ -3121,8 +3338,9 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'SEUILS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'WEIRS NUMBER'
 PATHNODE =
-'parametresSingularite/seuils
+'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/gradient'
 /
 NOM = 'NOMBRE DE PERTES DE CHARGE SINGULIERES'
@@ -3140,7 +3358,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'PERTES DE CHARGES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/pertesCharges/nbPerteCharge'
+PATHNODE = 'parametresCas/parametresSingularite/pertesCharges/nbPerteCharge'
 /
 NOM = 'NUM BRANCHE DE LA PERTE DE CHARGE SINGULIERE'
 NOM1 = 'NUM BRANCHE DE LA PERTE DE CHARGE SINGULIERE'
@@ -3155,7 +3373,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'PERTES DE CHARGES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/pertesCharges/numBranche'
+PATHNODE = 'parametresCas/parametresSingularite/pertesCharges/numBranche'
 /
 NOM = 'ABSCISSE DE LA PERTE DE CHARGE SINGULIERE'
 NOM1 = 'ABSCISSE DE LA PERTE DE CHARGE SINGULIERE'
@@ -3170,7 +3388,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'PERTES DE CHARGES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/pertesCharges/abscisses'
+PATHNODE = 'parametresCas/parametresSingularite/pertesCharges/abscisses'
 /
 NOM = 'COEFFICIENT DE LA PERTE DE CHARGE SINGULIERE'
 NOM1 = 'COEFFICIENT DE LA PERTE DE CHARGE SINGULIERE'
@@ -3185,7 +3403,7 @@ RUBRIQUE1 = 'SINGULARITE (BARRAGE-SEUIL)';'PERTES DE CHARGES';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSingularite/pertesCharges/coefficients'
+PATHNODE = 'parametresCas/parametresSingularite/pertesCharges/coefficients'
 /
 ////////////////////////////// CASIERS ////////////////////////////////
 /
@@ -3202,7 +3420,7 @@ RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/nbCasiers'
+PATHNODE = 'parametresCas/parametresCasier/nbCasiers'
 /
 NOM = 'CASIERS OPTION DE PLANIMETRAGE'
 NOM1 = 'CASIERS OPTION DE PLANIMETRAGE'
@@ -3215,13 +3433,15 @@ MNEMO = 'option_planim'
 CHOIX =
 '2 = " "planimetrage automatique"';
 '1 = " "planimetrage manuel"'
-CHOIX1 = ''
+CHOIX1 =
+'2 = " "planimetrage automatique"';
+'1 = " "planimetrage manuel"'
 RUBRIQUE = 'CASIERS';'';''
 RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/optionPlanimetrage'
+PATHNODE = 'parametresCas/parametresCasier/optionPlanimetrage'
 /
 NOM = 'CASIERS OPTION DE CALCUL'
 NOM1 = 'CASIERS OPTION DE CALCUL'
@@ -3234,20 +3454,22 @@ MNEMO = 'option_calcul'
 CHOIX =
 '1 = " "surface constante"';
 '2 = " "surface dependant de Z"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = " "surface constante"';
+'2 = " "surface dependant de Z"'
 RUBRIQUE = 'CASIERS';'';''
 RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/optionCalcul'
+PATHNODE = 'parametresCas/parametresCasier/optionCalcul'
 /
 NOM = 'CASIERS FICHIER GEOMETRIE'
 NOM1 = 'CASIERS FICHIER GEOMETRIE'
 TYPE = STRING
 INDEX = 204
 TAILLE = 0
-SUBMIT = 'ASC;LU;FACUL;CASIER'
+SUBMIT = 'ASC;LIT;FACUL;CASIER'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierGeomCasier%Nom'
@@ -3256,7 +3478,7 @@ RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/fichierGeomCasiers'
+PATHNODE = 'parametresCas/parametresCasier/fichierGeomCasiers'
 /
 NOM = 'CASIERS COTE INITIALE'
 NOM1 = 'CASIERS COTE INITIALE'
@@ -3271,7 +3493,7 @@ RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = 'Cotes initiales des casiers'
 AIDE1 = ''
-PATHNODE = 'parametresCasier/cotesInitiale'
+PATHNODE = 'parametresCas/parametresCasier/cotesInitiale'
 /
 NOM = 'CASIERS PAS DE PLANIMETRAGE'
 NOM1 = 'CASIERS PAS DE PLANIMETRAGE'
@@ -3286,7 +3508,7 @@ RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = 'pas de planimetrage du casier pour les lois S(Z) et V(Z)'
 AIDE1 = ''
-PATHNODE = 'parametresCasier/pasPlanimetrage'
+PATHNODE = 'parametresCas/parametresCasier/pasPlanimetrage'
 /
 NOM = 'CASIERS NOMBRE DE COTES DE PLANIMETRAGE'
 NOM1 = 'CASIERS NOMBRE DE COTES DE PLANIMETRAGE'
@@ -3301,7 +3523,7 @@ RUBRIQUE1 = 'CASIERS';'';''
 NIVEAU = 1
 AIDE = 'pas de planimetrage du casier pour les lois S(Z) et V(Z)'
 AIDE1 = ''
-PATHNODE = 'parametresCasier/nbCotesPlanimetrage'
+PATHNODE = 'parametresCas/parametresCasier/nbCotesPlanimetrage'
 /
 NOM = 'NOMBRE DE LIAISONS'
 NOM1 = 'NOMBRE DE LIAISONS'
@@ -3316,7 +3538,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/nbLiaisons'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/nbLiaisons'
 /
 NOM = 'LIAISON TYPE'
 NOM1 = 'LIAISON TYPE'
@@ -3332,13 +3554,18 @@ CHOIX =
 '3 = " "liaison siphon"';
 '4 = " "liaison orifice"';
 '5 = " "liaison canal"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = " "liaison seuil"';
+'2 = " "liaison chenal"';
+'3 = " "liaison siphon"';
+'4 = " "liaison orifice"';
+'5 = " "liaison canal"'
 RUBRIQUE = 'CASIERS';'LIAISONS';''
 RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/types'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/types'
 /
 NOM = 'LIAISON NATURE'
 NOM1 = 'LIAISON NATURE'
@@ -3351,13 +3578,15 @@ APPARENCE =
 CHOIX =
 '1 = " "liaison riviere-casier"';
 '2 = " "liaison casier-casier"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = " "liaison riviere-casier"';
+'2 = " "liaison casier-casier"'
 RUBRIQUE = 'CASIERS';'LIAISONS';''
 RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/nature'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/nature'
 /
 NOM = 'LIAISON COTE'
 NOM1 = 'LIAISON COTE'
@@ -3372,7 +3601,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/cote'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/cote'
 /
 NOM = 'LIAISON LARGEUR'
 NOM1 = 'LIAISON LARGEUR'
@@ -3387,7 +3616,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/largeur'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/largeur'
 /
 NOM = 'LIAISON LONGUEUR'
 NOM1 = 'LIAISON LONGUEUR'
@@ -3402,7 +3631,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/longueur'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/longueur'
 /
 NOM = 'LIAISON RUGOSITE'
 NOM1 = 'LIAISON RUGOSITE'
@@ -3417,7 +3646,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/rugosite'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/rugosite'
 /
 NOM = 'LIAISON SECTION'
 NOM1 = 'LIAISON SECTION'
@@ -3432,7 +3661,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/section'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/section'
 /
 NOM = 'LIAISON COEFFICIENT PERTE DE CHARGE'
 NOM1 = 'LIAISON COEFFICIENT PERTE DE CHARGE'
@@ -3447,7 +3676,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/coefPerteCharge'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/coefPerteCharge'
 /
 NOM = 'LIAISON COEFFICIENT DE DEBIT SEUIL'
 NOM1 = 'LIAISON COEFFICIENT DE DEBIT SEUIL'
@@ -3462,7 +3691,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/coefDebitSeuil'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/coefDebitSeuil'
 /
 NOM = 'LIAISON COEFFICIENT D''ACTIVATION'
 NOM1 = 'LIAISON COEFFICIENT D''ACTIVATION'
@@ -3477,7 +3706,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/coefActivation'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/coefActivation'
 /
 NOM = 'LIAISON NUMERO DU CASIER ORIGINE'
 NOM1 = 'LIAISON NUMERO DU CASIER ORIGINE'
@@ -3492,7 +3721,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/numCasierOrigine'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/numCasierOrigine'
 /
 NOM = 'LIAISON NUMERO DU CASIER FIN'
 NOM1 = 'LIAISON NUMERO DU CASIER FIN'
@@ -3507,7 +3736,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/numCasierFin'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/numCasierFin'
 /
 NOM = 'LIAISON ABSCISSE CORRESPONDANTE'
 NOM1 = 'LIAISON ABSCISSE CORRESPONDANTE'
@@ -3522,7 +3751,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/abscBief'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/abscBief'
 /
 NOM = 'LIAISON NUMERO DU BIEF ASSOCIE'
 NOM1 = 'LIAISON NUMERO DU BIEF ASSOCIE'
@@ -3537,7 +3766,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/numBiefAssocie'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/numBiefAssocie'
 /
 NOM = 'LIAISON COEFFICIENT DE DEBIT ORIFICE'
 NOM1 = 'LIAISON COEFFICIENT DE DEBIT ORIFICE'
@@ -3552,7 +3781,7 @@ RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/coefDebitOrifice'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/coefDebitOrifice'
 /
 NOM = 'LIAISON TYPE ORIFICE'
 NOM1 = 'LIAISON TYPE ORIFICE'
@@ -3567,18 +3796,22 @@ CHOIX =
 '1 = " "orifice simple"';
 '2 = " "clapet sens casier origine casier fin"';
 '3 = " "clapet sens casier fin casier origine "'
-CHOIX1 = ''
+CHOIX1 =
+'-1 = " "Choix a faire"';
+'1 = " "orifice simple"';
+'2 = " "clapet sens casier origine casier fin"';
+'3 = " "clapet sens casier fin casier origine "'
 RUBRIQUE = 'CASIERS';'LIAISONS';''
 RUBRIQUE1 = 'CASIERS';'LIAISONS';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresCasier/liaisons/typeOrifice'
+PATHNODE = 'parametresCas/parametresCasier/liaisons/typeOrifice'
 /
 /////////////////////// APPORTS ET DEVERSOIRS /////////////////////////
 /
 NOM = 'NOMBRE DE DEBITS D''APPORTS'
-NOM1 = 'NOMBRE DE DEBITS D''APPORTS'
+NOM1 = 'LATERAL INFLOW DISCHARGES NUMBER'
 TYPE = INTEGER
 INDEX = 183
 TAILLE = 1
@@ -3590,7 +3823,8 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/nbQApport->noms'
+ALLOCATE = 'parametresCas/parametresApportDeversoirs/debitsApports/noms/string'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/nbQApport'
 /
 NOM = 'NOMS DES APPORTS'
 NOM1 = 'NOMS DES APPORTS'
@@ -3599,13 +3833,14 @@ INDEX = 84
 TAILLE = 0
 MNEMO = 'Apport(iapp)%Nom'
 APPARENCE =
-'DYNLIST'
+'DYNLIST';'UNIQUE'
 RUBRIQUE = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/noms/string'
+ALLOCATED = 'LATERAL INFLOW DISCHARGES NUMBER'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/noms/string'
 /
 NOM = 'NUMERO BRANCHE APPORT'
 NOM1 = 'NUMERO BRANCHE APPORT'
@@ -3620,7 +3855,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/numBranche'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/numBranche'
 /
 NOM = 'ABSCISSE APPORT'
 NOM1 = 'ABSCISSE APPORT'
@@ -3635,7 +3870,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/abscisses'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/abscisses'
 /
 NOM = 'LONGUEUR APPORT'
 NOM1 = 'LONGUEUR APPORT'
@@ -3650,7 +3885,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/longueurs'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/longueurs'
 /
 NOM = 'NUMERO LOI APPORT'
 NOM1 = 'NUMERO LOI APPORT'
@@ -3665,7 +3900,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEBITS D"APPORTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/debitsApports/numLoi'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/debitsApports/numLoi'
 /
 NOM = 'NOMBRE DE DEVERSOIRS'
 NOM1 = 'NOMBRE DE DEVERSOIRS'
@@ -3680,7 +3915,9 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/nbDeversoirs->noms'
+ALLOCATE =
+'parametresCas/parametresApportDeversoirs/deversLate/nbDeversoirs/noms'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/nbDeversoirs'
 /
 NOM = 'NOMS DEVERSOIRS'
 NOM1 = 'NOMS DEVERSOIRS'
@@ -3695,8 +3932,9 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE DEVERSOIRS'
 PATHNODE =
-'parametresApportDeversoirs/deversLate/nbDeversoirs
+'parametresCas/parametresApportDeversoirs/deversLate/nbDeversoirs
 /noms/string'
 /
 NOM = 'TYPE DEVERSOIRS'
@@ -3710,13 +3948,15 @@ APPARENCE =
 CHOIX =
 '1 = "Cote Crete , Coeff Debit"';
 '2 = "Loi de seuil"'
-CHOIX1 = ''
+CHOIX1 =
+'1 = "Cote Crete , Coeff Debit"';
+'2 = "Loi de seuil"'
 RUBRIQUE = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/type'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/type'
 /
 NOM = 'NUM BRANCHE DEVERSOIRS'
 NOM1 = 'NUM BRANCHE DEVERSOIRS'
@@ -3733,7 +3973,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/numBranche'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/numBranche'
 /
 NOM = 'ABSCISSE DEVERSOIRS'
 NOM1 = 'ABSCISSE DEVERSOIRS'
@@ -3750,7 +3990,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/abscisse'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/abscisse'
 /
 NOM = 'LONGUEUR DEVERSOIRS'
 NOM1 = 'LONGUEUR DEVERSOIRS'
@@ -3767,7 +4007,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/longueur'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/longueur'
 /
 NOM = 'COTE CRETE DEVERSOIRS'
 NOM1 = 'COTE CRETE DEVERSOIRS'
@@ -3784,7 +4024,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/coteCrete'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/coteCrete'
 /
 NOM = 'COEFF DEBIT DEVERSOIRS'
 NOM1 = 'COEFF DEBIT DEVERSOIRS'
@@ -3801,7 +4041,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/coeffDebit'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/coeffDebit'
 /
 NOM = 'NUMERO LOI DEVERSOIRS'
 NOM1 = 'NUMERO LOI DEVERSOIRS'
@@ -3818,7 +4058,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'DEVERSOIRS LATERAUX';'DEVERSOIRS'
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/deversLate/numLoi'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/deversLate/numLoi'
 /
 NOM = 'NOMBRE D''APPORTS DE PLUIE'
 NOM1 = 'NOMBRE D''APPORTS DE PLUIE'
@@ -3833,7 +4073,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'CASIER';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/apportCasier/nbApportPluie'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/apportCasier/nbApportPluie'
 /
 NOM = 'NUMERO DU CASIER ASSOCIE'
 NOM1 = 'NUMERO DU CASIER ASSOCIE'
@@ -3850,7 +4090,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'CASIER';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/apportCasier/numCasier'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/apportCasier/numCasier'
 /
 NOM = 'NUMERO DE LA LOI ASSOCIEE'
 NOM1 = 'NUMERO DE LA LOI ASSOCIEE'
@@ -3867,7 +4107,7 @@ RUBRIQUE1 = 'APPORTS ET DEVERSOIRS';'CASIER';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresApportDeversoirs/apportCasier/numLoi'
+PATHNODE = 'parametresCas/parametresApportDeversoirs/apportCasier/numLoi'
 /
 ///////////////////////////// CONFLUENTS //////////////////////////////
 /
@@ -3879,98 +4119,113 @@ TAILLE = 1
 DEFAUT = 0
 DEFAUT1 = 0
 MNEMO = 'nb_confluent'
-APPARENCE =
-'DYNLIST'
 RUBRIQUE = 'CONFLUENTS';'';''
 RUBRIQUE1 = 'CONFLUENTS';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresConfluents/nbConfluents->confluents'
+ALLOCATE =
+'parametresCas/parametresConfluents
+/confluents/structureParametresConfluent'
+PATHNODE = 'parametresCas/parametresConfluents/nbConfluents'
 /
-NOM = 'NOMBRE D''AFFLUENTS DU CONFLUENT X'
-NOM1 = 'NOMBRE D''AFFLUENTS DU CONFLUENT X'
+NOM = 'NOMBRE D''AFFLUENTS DU CONFLUENT x'
+NOM1 = 'NUMBER OF TRIBUTARIES FOR CONFLUENT x'
 TYPE = INTEGER
 INDEX = 203
-TAILLE = 1
+TAILLE = 0
 DEFAUT = 3
 DEFAUT1 = 3
 MNEMO = ''
-RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO X';''
-RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO X';''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO x';''
+RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO x';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE CONFLUENTS'
 PATHNODE =
-'parametresConfluents/nbConfluents
+'parametresCas/parametresConfluents
 /confluents/structureParametresConfluent/nbAffluent'
 /
-NOM = 'NOM DU CONFLUENT X'
-NOM1 = 'NOM DU CONFLUENT X'
+NOM = 'NOM DU CONFLUENT x'
+NOM1 = 'NOM DU CONFLUENT x'
 TYPE = STRING
 INDEX = 90
-TAILLE = 1
+TAILLE = 0
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'Confluent(iconf)%Nom'
-RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO X';''
-RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO X';''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO x';''
+RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO x';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE CONFLUENTS'
 PATHNODE =
-'parametresConfluents/nbConfluents
+'parametresCas/parametresConfluents
 /confluents/structureParametresConfluent/nom'
 /
-NOM = 'ABSCISSE DE L''AFFLUENT DU CONFLUENT X'
-NOM1 = 'ABSCISSE DE L''AFFLUENT DU CONFLUENT X'
+NOM = 'ABSCISSE DE L''AFFLUENT DU CONFLUENT x'
+NOM1 = 'ABSCISSE DE L''AFFLUENT DU CONFLUENT x'
 TYPE = REAL
 INDEX = 192
-TAILLE = 1
+TAILLE = 0
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = 'Confluent(iconf)%AbscisseAfflu(iafflu)'
-RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO X';''
-RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO X';''
+APPARENCE =
+'DYNLIST'
+RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO x';''
+RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO x';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE CONFLUENTS'
+ALLOCATED2 = 'NUMBER OF TRIBUTARIES FOR CONFLUENT x'
 PATHNODE =
-'parametresConfluents/nbConfluents
+'parametresCas/parametresConfluents
 /confluents/structureParametresConfluent/abscisses'
 /
-NOM = 'ORDONNEE DE L''AFFLUENT DU CONFLUENT X'
-NOM1 = 'ORDONNEE DE L''AFFLUENT DU CONFLUENT X'
+NOM = 'ORDONNEE DE L''AFFLUENT DU CONFLUENT x'
+NOM1 = 'ORDONNEE DE L''AFFLUENT DU CONFLUENT x'
 TYPE = REAL
 INDEX = 193
-TAILLE = 1
+TAILLE = 0
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = 'Confluent(iconf)%OrdonneeAfflu(iafflu)'
-RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO X';''
-RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO X';''
+RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO x';''
+RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO x';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE CONFLUENTS'
+ALLOCATED2 = 'NUMBER OF TRIBUTARIES FOR CONFLUENT x'
 PATHNODE =
-'parametresConfluents/nbConfluents
+'parametresCas/parametresConfluents
 /confluents/structureParametresConfluent/ordonnees'
 /
-NOM = 'ANGLE DE L''AFFLUENT DU CONFLUENT X'
-NOM1 = 'ANGLE DE L''AFFLUENT DU CONFLUENT X'
+NOM = 'ANGLE DE L''AFFLUENT DU CONFLUENT x'
+NOM1 = 'ANGLE DE L''AFFLUENT DU CONFLUENT x'
 TYPE = REAL
 INDEX = 194
-TAILLE = 1
+TAILLE = 0
 DEFAUT = 0.0
 DEFAUT1 = 0.0
 MNEMO = 'Confluent(iconf)%AngleAfflu(iafflu)'
-RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO X';''
-RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO X';''
+RUBRIQUE = 'CONFLUENTS';'CONFLUENT NUMERO x';''
+RUBRIQUE1 = 'CONFLUENTS';'CONFLUENT NUMERO x';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE CONFLUENTS'
+ALLOCATED2 = 'NUMBER OF TRIBUTARIES FOR CONFLUENT x'
 PATHNODE =
-'parametresConfluents/nbConfluents
+'parametresCas/parametresConfluents
 /confluents/structureParametresConfluent/angles'
 /
 ////////////////// OPTION DE CALCUL DE QUALITE D''EAU /////////////////
@@ -3990,7 +4245,7 @@ RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 0
 AIDE = ' '
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/presenceTraceurs'
+PATHNODE = 'parametresCas/parametresTraceur/presenceTraceurs'
 /
 NOM = 'NOMBRE DE TRACEURS'
 NOM1 = 'NUMBER OF TRACERS'
@@ -4005,7 +4260,7 @@ RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/nbTraceurs'
+PATHNODE = 'parametresCas/parametresTraceur/nbTraceur'
 /
 NOM = 'CONVECTION DES TRACEURS'
 NOM1 = 'TRACERS CONVECTION'
@@ -4023,7 +4278,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /convectionTraceurs'
 /
 NOM = 'OPTION DE CONVECTION POUR LES TRACEURS'
@@ -4034,15 +4289,23 @@ TAILLE = 1
 DEFAUT = 2
 DEFAUT1 = 2
 MNEMO = 'ConsTrac(ib)%Scheconv'
-CHOIX = ''
-CHOIX1 = ''
+CHOIX =
+'1 = ""';
+'2 = ""';
+'3 = ""';
+'4 = ""'
+CHOIX1 =
+'1 = ""';
+'2 = ""';
+'3 = ""';
+'4 = ""'
 RUBRIQUE = 'PARAMETRES TRACEURS';'';''
 RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /optionConvection'
 /
 NOM = 'ORDRE DU SCHEMA DE CONVECTION VOLUMES FINIS'
@@ -4053,15 +4316,21 @@ TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'ConsTrac(ib)%OrdreVF'
-CHOIX = ''
-CHOIX1 = ''
+CHOIX =
+'1 = ""';
+'2 = ""';
+'3 = ""'
+CHOIX1 =
+'1 = ""';
+'2 = ""';
+'3 = ""'
 RUBRIQUE = 'PARAMETRES TRACEURS';'';''
 RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /ordreSchemaConvec'
 /
 NOM = 'PARAMETRE W DU SCHEMA DE CONVECTION VOLUMES FINIS'
@@ -4077,7 +4346,7 @@ RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresConvectionDiffusion/paramW'
+PATHNODE = 'parametresCas/parametresTraceur/parametresConvectionDiffusion/paramW'
 /
 NOM = 'LIMITEUR DE PENTE DU SCHEMA VOLUMES FINIS'
 NOM1 = 'SLOPE LIMITER OF FINITE VOLUMES SCHEME'
@@ -4092,7 +4361,7 @@ RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresConvectionDiffusion/LimitPente'
+PATHNODE = 'parametresCas/parametresTraceur/parametresConvectionDiffusion/LimitPente'
 /
 NOM = 'DIFFUSION DES TRACEURS'
 NOM1 = 'TRACERS DIFFUSION'
@@ -4110,7 +4379,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /diffusionTraceurs'
 /
 NOM = 'OPTION DE CALCUL DE LA DISPERSION POUR LES TRACEURS'
@@ -4121,15 +4390,13 @@ TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'ConsTrac(ib)%OptionCalculDisp'
-CHOIX = ''
-CHOIX1 = ''
 RUBRIQUE = 'PARAMETRES TRACEURS';'';''
 RUBRIQUE1 = 'TRACERS PARAMETERS';'';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /optionCalculDiffusion'
 /
 NOM = 'COEFFICIENT DE DIFFUSION 1 POUR LES TRACEURS'
@@ -4146,7 +4413,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /coeffDiffusion1'
 /
 NOM = 'COEFFICIENT DE DIFFUSION 2 POUR LES TRACEURS'
@@ -4163,7 +4430,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConvectionDiffusion
+'parametresCas/parametresTraceur/parametresConvectionDiffusion
 /coeffDiffusion2'
 /
 NOM = 'MODELE DE QUALITE D''EAU'
@@ -4194,7 +4461,7 @@ NIVEAU = 1
 AIDE = 'Choix du modele de QE a utiliser'
 AIDE1 = 'Choice of water quality model'
 PATHNODE =
-'parametresTraceur/parametresNumeriquesQualiteEau
+'parametresCas/parametresTraceur/parametresNumeriquesQualiteEau
 /modeleQualiteEau'
 /
 NOM = 'FICHIER DES PARAMETRES PHYSIQUES TRACEUR'
@@ -4202,7 +4469,7 @@ NOM1 = 'TRACER PHYSICAL PARAMETERS FILE'
 TYPE = STRING
 INDEX = 703
 TAILLE = 1
-SUBMIT = 'ASC;LU;FACUL;PHY'
+SUBMIT = 'ASC;LIT;FACUL;PHY'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'Fichier_Parphy%nom'
@@ -4212,7 +4479,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresNumeriquesQualiteEau
+'parametresCas/parametresTraceur/parametresNumeriquesQualiteEau
 /fichParamPhysiqueTracer'
 /
 NOM = 'FICHIER DES DONNEES METEO TRACEUR'
@@ -4220,7 +4487,7 @@ NOM1 = 'TRACER WEATHER DATA FILE'
 TYPE = STRING
 INDEX = 704
 TAILLE = 1
-SUBMIT = 'ASC;LU;FACUL;MET'
+SUBMIT = 'ASC;LIT;FACUL;MET'
 DEFAUT = ' '
 DEFAUT1 = ''
 MNEMO = 'Fichier_Meteo%nom'
@@ -4230,7 +4497,7 @@ NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresNumeriquesQualiteEau
+'parametresCas/parametresTraceur/parametresNumeriquesQualiteEau
 /fichMeteoTracer'
 /
 NOM = 'FREQUENCE DE COUPLAGE ENTRE HYDRAULIQUE ET TRACEUR'
@@ -4247,7 +4514,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresNumeriquesQualiteEau
+'parametresCas/parametresTraceur/parametresNumeriquesQualiteEau
 /frequenceCouplHydroTracer'
 /
 NOM = 'FICHIER LISTING TRACEUR'
@@ -4265,7 +4532,7 @@ NIVEAU = 1
 AIDE = 'Nom du fichier listing du module TRACER'
 AIDE1 = 'Name of the listing file for tracers'
 PATHNODE =
-'parametresTraceur/parametresImpressionTraceur/fichListTracer'
+'parametresCas/parametresTraceur/parametresImpressionTraceur/fichListTracer'
 /
 NOM = 'IMPRESSION DES CONCENTRATIONS INITIALES'
 NOM1 = 'INITIAL CONCENTRATIONS PRINTOUTS'
@@ -4280,7 +4547,7 @@ RUBRIQUE1 = 'PRINTOUTS-TRACER RESULTS';'TRACER PRINTOUTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresImpressionTraceur/concentInit'
+PATHNODE = 'parametresCas/parametresTraceur/parametresImpressionTraceur/concentInit'
 /
 NOM = 'IMPRESSION DES LOIS TRACEUR'
 NOM1 = 'TRACER LAWS PRINTOUTS'
@@ -4295,7 +4562,7 @@ RUBRIQUE1 = 'PRINTOUTS-TRACER RESULTS';'TRACER PRINTOUTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresImpressionTraceur/loiTracer'
+PATHNODE = 'parametresCas/parametresTraceur/parametresImpressionTraceur/loiTracer'
 /
 NOM = 'IMPRESSION DES CONCENTRATIONS SUR LE LISTING'
 NOM1 = 'CONCENTRATIONS PRINTOUTS INTO LISTING'
@@ -4311,7 +4578,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresImpressionTraceur/concentrations'
+'parametresCas/parametresTraceur/parametresImpressionTraceur/concentrations'
 /
 NOM = 'IMPRESSION DU BILAN TRACEUR SUR LE LISTING'
 NOM1 = 'TRACER BALANCE PRINTOUTS INTO LISTING'
@@ -4326,7 +4593,7 @@ RUBRIQUE1 = 'PRINTOUTS-TRACER RESULTS';'TRACER PRINTOUTS';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresImpressionTraceur/bilanTracer'
+PATHNODE = 'parametresCas/parametresTraceur/parametresImpressionTraceur/bilanTracer'
 /
 NOM = 'FICHIER RESULTATS TRACEUR'
 NOM1 = 'TRACER RESULTS FILE'
@@ -4343,7 +4610,7 @@ NIVEAU = 0
 AIDE = 'Nom du fichier de resultats du module TRACER'
 AIDE1 = 'Name of the results file for tracers'
 PATHNODE =
-'parametresTraceur/parametresImpressionTraceur/fichResultTracer'
+'parametresCas/parametresTraceur/parametresImpressionTraceur/fichResultTracer'
 /
 NOM = 'POST-PROCESSEUR TRACEUR'
 NOM1 = 'TRACER POST-PROCESSOR'
@@ -4365,7 +4632,7 @@ NIVEAU = 0
 AIDE = 'Format du fichier des resultats du module TRACER'
 AIDE1 = 'File format for tracer results'
 PATHNODE =
-'parametresTraceur/parametresImpressionTraceur/formatFichResultat'
+'parametresCas/parametresTraceur/parametresImpressionTraceur/formatFichResultat'
 /
 NOM = 'TYPE DE CONDITIONS LIMITES TRACEUR'
 NOM1 = 'TYPE OF BOUNDARY CONDITIONS TRACER'
@@ -4389,7 +4656,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConditionsLimitesTraceur
+'parametresCas/parametresTraceur/parametresConditionsLimitesTraceur
 /typeCondLimTracer'
 /
 NOM = 'NUMERO DES LOIS TRACEUR POUR LES CL'
@@ -4408,7 +4675,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConditionsLimitesTraceur
+'parametresCas/parametresTraceur/parametresConditionsLimitesTraceur
 /numLoiCondLimTracer'
 /
 NOM = 'PRESENCE CONCENTRATIONS INITIALES'
@@ -4425,7 +4692,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConcentrationsInitialesTraceur
+'parametresCas/parametresTraceur/parametresConcentrationsInitialesTraceur
 /presenceConcInit'
 /
 NOM = 'MODE D''ENTREE DES CONCENTRATIONS INITIALES'
@@ -4448,7 +4715,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConcentrationsInitialesTraceur
+'parametresCas/parametresTraceur/parametresConcentrationsInitialesTraceur
 /modeEntree'
 /
 NOM = 'FICHIER DES CONCENTRATIONS INITIALES'
@@ -4456,7 +4723,7 @@ NOM1 = 'INITIAL CONCENTRATIONS FILE'
 TYPE = STRING
 INDEX = 740
 TAILLE = 1
-SUBMIT = 'LU;ASC;OPT;CONC'
+SUBMIT = 'LIT;ASC;OPT;CONC'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierConcIni%Nom'
@@ -4466,8 +4733,25 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresConcentrationsInitialesTraceur
+'parametresCas/parametresTraceur/parametresConcentrationsInitialesTraceur
 /fichConcInit'
+/
+NOM = 'NOMBRE POINTS CONCENTRATION INITIALE TRACEUR'
+NOM1 = 'INITIAL TRACER CONCENTRATION POINTS NUMBER'
+TYPE = INTEGER
+INDEX = 13
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'CONDITIONS INITIALES';'TRACEUR';''
+RUBRIQUE1 = 'INITIAL CONDITIONS';'TRACER';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE =
+'parametresCas/parametresTraceur/parametresConcentrationsInitialesTraceur
+/nbPts'
 /
 NOM = 'NOMBRE DE SOURCES DE TRACEURS'
 NOM1 = 'NUMBER OF TRACER SOURCES'
@@ -4482,7 +4766,10 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/nbSources->noms'
+ALLOCATE =
+'parametresCas/parametresTraceur/parametresSourcesTraceur/nbSources
+/noms/'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/nbSources'
 /
 NOM = 'NOM DES SOURCES'
 NOM1 = 'SOURCES NAME'
@@ -4499,8 +4786,9 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATED = 'NOMBRE DE SOURCES DE TRACEURS'
 PATHNODE =
-'parametresTraceur/parametresSourcesTraceur/nbSources
+'parametresCas/parametresTraceur/parametresSourcesTraceur/nbSources
 /noms/string'
 /
 NOM = 'TYPE DES SOURCES'
@@ -4518,7 +4806,7 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/typeSources'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/typeSources'
 /
 NOM = 'ABSCISSE DES SOURCES'
 NOM1 = 'SOURCES ABSCISSA'
@@ -4535,7 +4823,7 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/abscisses'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/abscisses'
 /
 NOM = 'BRANCHE DES SOURCES'
 NOM1 = 'SOURCES BRANCH'
@@ -4552,7 +4840,7 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/numBranche'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/numBranche'
 /
 NOM = 'LONGUEUR DES SOURCES'
 NOM1 = 'SOURCES LENGTHS'
@@ -4569,7 +4857,7 @@ RUBRIQUE1 = 'TRACER';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/longueurs'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/longueurs'
 /
 NOM = 'NUMERO DES LOIS TRACEUR POUR LES SOURCES'
 NOM1 = 'TRACER NUMBER OF LAWS FOR SOURCES'
@@ -4586,7 +4874,7 @@ RUBRIQUE1 = 'TRACER LAWS';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresTraceur/parametresSourcesTraceur/numLoi'
+PATHNODE = 'parametresCas/parametresTraceur/parametresSourcesTraceur/numLoi'
 /
 NOM = 'NOMBRE DE LOIS TRACEUR'
 NOM1 = 'TRACER NUMBER OF LAWS'
@@ -4601,8 +4889,11 @@ RUBRIQUE1 = 'TRACER LAWS';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
+ALLOCATE =
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur'
 PATHNODE =
-'parametresTraceur/parametresLoisTraceur/nbLoisTracer->loistracer'
+'parametresCas/parametresTraceur/parametresLoisTraceur/nbLoisTracer'
 /
 NOM = 'LOI TRACEUR NOMS'
 NOM1 = 'TRACER LAW NAMES'
@@ -4620,8 +4911,8 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresLoisTraceur
-/loistracer/structureSParametresLoiTraceur/nom'
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur/nom'
 /
 NOM = 'LOI TRACEUR MODE D''ENTREE'
 NOM1 = 'TRACER LAW INPUT'
@@ -4645,15 +4936,15 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresLoisTraceur
-/loistracer/structureSParametresLoiTraceur/modeEntree'
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur/modeEntree'
 /
 NOM = 'LOI TRACEUR FICHIER'
 NOM1 = 'TRACER LAW FILE'
 TYPE = STRING
 INDEX = 814
 TAILLE = 0
-SUBMIT = ''
+SUBMIT = 'ASCII;LIT;FACUL;LOI'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = 'FichierLoiTracer%Nom'
@@ -4665,8 +4956,51 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresTraceur/parametresLoisTraceur
-/loistracer/structureSParametresLoiTraceur/fichier'
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur/fichier'
+/
+NOM = 'LOI CONC TRACEUR UNITE DE TEMPS'
+NOM1 = 'TIME UNIT IN TRACER CONC LAW'
+TYPE = INTEGER
+INDEX = 230
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+APPARENCE =
+'DYNLIST'
+CHOIX =
+'0 = "seconde"';
+'1 = "seconde"';
+'2 = "minute"';
+'3 = "heure"';
+'4 = "jour"'
+CHOIX1 = ''
+RUBRIQUE = 'LOIS TRACEUR';'LOI TRACEUR';''
+RUBRIQUE1 = 'TRACER LAWS';'TRACER LAW';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE =
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur/uniteTps'
+/
+NOM = 'NOMBRE POINTS CONC LOI TRACEUR'
+NOM1 = 'TRACER CONC LAW POINTS NUMBER'
+TYPE = INTEGER
+INDEX = 13
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = ''
+RUBRIQUE = 'LOIS TRACEUR';'LOI TRACEUR';''
+RUBRIQUE1 = 'TRACER LAWS';'TRACER LAW';''
+NIVEAU = 0
+AIDE = 'Non utilise dans le FORTRAN'
+AIDE1 = 'Unused in FORTRAN'
+PATHNODE =
+'parametresCas/parametresTraceur/parametresLoisTraceur
+/loisTracer/structureSParametresLoiTraceur/nbPoints'
 /
 //////////////// OPTION DE CALCUL SEDIMENTAIRE ///////////////
 ////////////////// PARAMETRES SEDIMENTAIRES //////////////////
@@ -4685,7 +5019,7 @@ RUBRIQUE1 = 'GENERAL PARAMETERS';'';''
 NIVEAU = 0
 AIDE = 'Utilisation du modele sedimentaire Courlis'
 AIDE1 = 'Use of solid transport model (Courlis)'
-PATHNODE = 'parametresGeneraux/calculSedimentaire'
+PATHNODE = 'parametresCas/parametresGeneraux/calculSedimentaire'
 /
 NOM = 'CALCUL AVEC SABLE'
 NOM1 = 'CALCULATION WITH SAND'
@@ -4700,7 +5034,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
 NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
-PATHNODE = 'parametresSedimentaires/calculSable'
+PATHNODE = 'parametresCas/parametresSedimentaires/calculSable'
 /
 NOM = 'MODE D''ENTREE DES CARACTERISTIQUES SEDIMENTAIRES'
 NOM1 = 'SEDIMENTS PROPERTIES INPUT'
@@ -4722,7 +5056,7 @@ NIVEAU = 0
 AIDE = 'Indique le mode d"entree pour les caracteristiques
 sedimentaires Courlis'
 AIDE1 = 'Specify the kind of input for the sediments properties'
-PATHNODE = 'parametresSedimentaires/modeEntreeCaracSedi'
+PATHNODE = 'parametresCas/parametresSedimentaires/modeEntreeCaracSedi'
 /
 NOM = 'FICHIER DES CARACTERISTIQUES SEDIMENTAIRES'
 NOM1 = 'SEDIMENTS PROPERTIES FILE'
@@ -4738,7 +5072,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
 NIVEAU = 0
 AIDE = 'Nom du fichier des caracteristiques sedimentaires'
 AIDE1 = 'Name of the file with the sediments properties'
-PATHNODE = 'parametresSedimentaires/fichierCaracSedi'
+PATHNODE = 'parametresCas/parametresSedimentaires/fichierCaracSedi'
 /
 NOM = 'NOMBRE DE COUCHES'
 NOM1 = 'NUMBER OF LAYERS'
@@ -4753,7 +5087,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'';''
 NIVEAU = 0
 AIDE = 'Definit le nombre de couches sedimentaires'
 AIDE1 = 'Define the number of sediment layers'
-PATHNODE = 'parametresSedimentaires/nbCouches'
+PATHNODE = 'parametresCas/parametresSedimentaires/nbCouches'
 /
 NOM = 'NOM DES COUCHES'
 NOM1 = 'LAYERS NAME'
@@ -4771,7 +5105,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/nomCouches'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/nomCouches'
 /
 NOM = 'CONCENTRATION DES COUCHES'
 NOM1 = 'LAYERS CONCENTRATION'
@@ -4789,7 +5123,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/concentrationCouches'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/concentrationCouches'
 /
 NOM = 'POURCENTAGE DE SABLE'
 NOM1 = 'SAND PERCENTAGE'
@@ -4807,7 +5141,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/pourcentageSable'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/pourcentageSable'
 /
 NOM = 'D50 DES SABLES'
 NOM1 = 'SAND D50'
@@ -4825,7 +5159,7 @@ NIVEAU = 0
 AIDE = 'Diametre median des sables'
 AIDE1 = 'Median diameter for sands'
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/d50Sables'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/d50Sables'
 /
 NOM = 'VITESSE DE CHUTE DES SABLES'
 NOM1 = 'SAND FALL VELOCITY'
@@ -4843,7 +5177,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/vitesseChuteSables'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/vitesseChuteSables'
 /
 NOM = 'CONTRAINTE CRITIQUE D''EROSION DES VASES'
 NOM1 = 'SILT EROSION CRITICAL SHEAR STRESS'
@@ -4861,7 +5195,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/
+'parametresCas/parametresSedimentaires/couchesSedimentaires/
 contrainteCritErosionVases'
 /
 NOM = 'COEFFICIENT DE PARTHENIADES'
@@ -4879,7 +5213,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de Partheniades'
 AIDE1 = 'Define the Partheniades coefficient'
-PATHNODE = 'parametresSedimentaires/couchesSedimentaires/partheniades'
+PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/partheniades'
 /
 NOM = 'STRICKLER DE PEAU'
 NOM1 = 'SKIN FRICTION COEFFICIENT'
@@ -4896,7 +5230,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
 NIVEAU = 0
 AIDE = 'Definit le Strickler de peau'
 AIDE1 = 'Define the skin friction coefficient'
-PATHNODE = 'parametresSedimentaires/couchesSedimentaires/stricklerPeau'
+PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/stricklerPeau'
 /
 NOM = 'STRICKLER TOTAL'
 NOM1 = 'TOTAL FRICTION COEFFICIENT'
@@ -4914,7 +5248,7 @@ NIVEAU = 0
 AIDE = 'Definit le coefficient de Strickler total'
 AIDE1 = 'Define the total friction coefficient'
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/stricklerTotal'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/stricklerTotal'
 /
 NOM = 'VITESSE DE CHUTE DES VASES'
 NOM1 = 'SILT FALL VELOCITY'
@@ -4930,7 +5264,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/vitesseChuteVases'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/vitesseChuteVases'
 /
 NOM = 'CONTRAINTE CRITIQUE DE DEPOT DES VASES'
 NOM1 = 'SILT DEPOSITION CRITICAL SHEAR STRESS'
@@ -4946,7 +5280,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/couchesSedimentaires/contrainteCritDepotVases'
+'parametresCas/parametresSedimentaires/couchesSedimentaires/contrainteCritDepotVases'
 /
 NOM = 'POURCENTAGE LIMITE DE SABLE'
 NOM1 = 'SAND LIMIT PERCENTAGE'
@@ -4962,7 +5296,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/traitementCouches/pourcentageLimSable'
+'parametresCas/parametresSedimentaires/traitementCouches/pourcentageLimSable'
 /
 NOM = 'MODELE DE RUPTURE DES TALUS'
 NOM1 = 'SLOPE STABILITY MODEL'
@@ -4972,14 +5306,18 @@ TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = ''
-CHOIX = ''
-CHOIX1 = ''
+CHOIX =
+'1 = ""';
+'2 = ""'
+CHOIX1 =
+'1 = ""';
+'2 = ""'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'TALUS';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Choix du modele de rupture des talus'
 AIDE1 = 'Choice of the slope stability model'
-PATHNODE = 'parametresSedimentaires/talus/modeleRuptureTalus'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/modeleRuptureTalus'
 /
 NOM = 'PENTE DE STABILITE DES TALUS IMMERGES'
 NOM1 = 'STABILITY SLOPE FOR SUBMERGED EMBANKMENTS'
@@ -4994,7 +5332,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit la pente de stabilite des talus immerges'
 AIDE1 = 'Define the stability slope for embankments underwater'
-PATHNODE = 'parametresSedimentaires/talus/penteStabiliteTalusImmerges'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/penteStabiliteTalusImmerges'
 /
 NOM = 'PENTE DE STABILITE DES TALUS EMERGES'
 NOM1 = 'STABILITY SLOPE FOR EMERGED EMBANKMENTS'
@@ -5009,7 +5347,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit la pente de stabilite des talus emerges'
 AIDE1 = 'Define the stability slope for emerged embankments'
-PATHNODE = 'parametresSedimentaires/talus/penteStabiliteTalusEmerges'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/penteStabiliteTalusEmerges'
 /
 NOM = 'COEFFICIENT D''HOMOTHETIE'
 NOM1 = 'HOMOTHETY COEFFICIENT'
@@ -5024,7 +5362,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient d''homothetie'
 AIDE1 = 'Define the homothetie coefficient'
-PATHNODE = 'parametresSedimentaires/talus/coeffHomothetie'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/coeffHomothetie'
 /
 NOM = 'COEFFICIENT DE RESISTANCE RESIDUELLE'
 NOM1 = 'RESIDUAL ROBUSTNESS COEFFICIENT'
@@ -5039,7 +5377,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit le coefficient de resistance residuelle'
 AIDE1 = 'Define the coefficient of residual robustness'
-PATHNODE = 'parametresSedimentaires/talus/coeffResistanceResiduelle'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/coeffResistanceResiduelle'
 /
 NOM = 'POIDS VOLUMIQUE DE L''EAU'
 NOM1 = 'WATER WEIGHT BY VOLUME'
@@ -5054,7 +5392,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit le poids volumiques de l''eau'
 AIDE1 = 'Define the weight by volume of water'
-PATHNODE = 'parametresSedimentaires/talus/poidsVolumiqueEau'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/poidsVolumiqueEau'
 /
 NOM = 'POIDS VOLUMIQUE DES SEDIMENTS'
 NOM1 = 'SEDIMENTS WEIGHT BY VOLUME'
@@ -5071,7 +5409,7 @@ RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SLOPE STABILITY';''
 NIVEAU = 0
 AIDE = 'Definit le poids volumiques des sediments'
 AIDE1 = 'Define the weight by volume of sediments'
-PATHNODE = 'parametresSedimentaires/talus/poidsVolumiqueSedi'
+PATHNODE = 'parametresCas/parametresSedimentaires/talus/poidsVolumiqueSedi'
 /
 NOM = 'COEFFICIENT DE DIFFUSION DES VASES'
 NOM1 = 'SILT DIFFUSION COEFFICIENT'
@@ -5087,7 +5425,7 @@ NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des vases'
 AIDE1 = 'Define the diffusion coefficient for silts'
 PATHNODE =
-'parametresSedimentaires/equationTransport/coefDiffusionVases'
+'parametresCas/parametresSedimentaires/equationTransport/coefDiffusionVases'
 /
 NOM = 'COEFFICIENT DE DIFFUSION DES SABLES'
 NOM1 = 'SAND DIFFUSION COEFFICIENT'
@@ -5103,7 +5441,7 @@ NIVEAU = 0
 AIDE = 'Definit le coefficient de diffusion des sables'
 AIDE1 = 'Define the diffusion coefficient for sands'
 PATHNODE =
-'parametresSedimentaires/equationTransport/coefDiffusionSables'
+'parametresCas/parametresSedimentaires/equationTransport/coefDiffusionSables'
 /
 NOM = 'CONVECTION DES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS TRACERS CONVECTION'
@@ -5119,7 +5457,7 @@ NIVEAU = 1
 AIDE = 'Active l''equation de convection des traceurs dans Courlis'
 AIDE1 = 'Activate the convection equation for tracers with Courlis'
 PATHNODE =
-'parametresSedimentaires/equationTransport/convTraceursCourlis'
+'parametresCas/parametresSedimentaires/equationTransport/convTraceursCourlis'
 /
 NOM = 'OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION OPTION FOR TRACERS'
@@ -5129,15 +5467,23 @@ TAILLE = 1
 DEFAUT = 2
 DEFAUT1 = 2
 MNEMO = ''
-CHOIX = ''
-CHOIX1 = ''
+CHOIX =
+'1 = ""';
+'2 = ""';
+'3 = ""';
+'4 = ""'
+CHOIX1 =
+'1 = ""';
+'2 = ""';
+'3 = ""';
+'4 = ""'
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'EQUATION DE TRANSPORT';''
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'TRANSPORT EQUATION';''
 NIVEAU = 1
 AIDE = ''
 AIDE1 = ''
 PATHNODE =
-'parametresSedimentaires/equationTransport/optionConvTraceursCourlis'
+'parametresCas/parametresSedimentaires/equationTransport/optionConvTraceursCourlis'
 /
 NOM = 'ORDRE DU SCHEMA DE CONVECTION VOLUMES FINIS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION FINITE VOLUMES SCHEME ORDER'
@@ -5153,7 +5499,7 @@ NIVEAU = 1
 AIDE = 'Ordre du schema de convection en volumes finis de Courlis'
 AIDE1 = 'Order of the convection schemes (finite volumes) in Courlis'
 PATHNODE =
-'parametresSedimentaires/equationTransport/ordreConvVolFinisCourlis'
+'parametresCas/parametresSedimentaires/equationTransport/ordreConvVolFinisCourlis'
 /
 NOM = 'PARAMETRE W DU SCHEMA DE CONVECTION VOLUMES FINIS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION FINITE VOLUMES SCHEME PARAMETER W'
@@ -5171,7 +5517,7 @@ de Courlis'
 AIDE1 = 'Value of W in the convection scheme (finite volumes) in
 Courlis'
 PATHNODE =
-'parametresSedimentaires/equationTransport/
+'parametresCas/parametresSedimentaires/equationTransport/
 parametreWConvVolFinisCourlis'
 /
 NOM = 'LIMITEUR DE PENTE DU SCHEMA VOLUMES FINIS POUR COURLIS'
@@ -5190,14 +5536,14 @@ Courlis'
 AIDE1 = 'Activation of the slope limiter in the finite volumes scheme
 for Courlis'
 PATHNODE =
-'parametresSedimentaires/equationTransport/limitPenteVolFinisCourlis'
+'parametresCas/parametresSedimentaires/equationTransport/limitPenteVolFinisCourlis'
 /
 NOM = 'FICHIER DE GEOMETRIE COURLIS'
 NOM1 = 'COURLIS GEOMETRY FILE'
 TYPE = STRING
 INDEX = 602
 TAILLE = 1
-SUBMIT = 'LU;ASC;FACUL;GEOC'
+SUBMIT = 'LIT;ASC;FACUL;GEOC'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -5206,7 +5552,7 @@ RUBRIQUE1 = 'SEDIMENT GEOMETRY';'';''
 NIVEAU = 0
 AIDE = 'Nom du fichier de geometrie Courlis (geoC)'
 AIDE1 = 'Name of the geometry file for Courlis (geoC)'
-PATHNODE = 'geometrieSedimentaire/fichierGeometrieCourlis'
+PATHNODE = 'parametresCas/geometrieSedimentaire/fichierGeometrieCourlis'
 /
 NOM = 'MODE D''ENTREE DES CONCENTRATIONS INITIALES POUR COURLIS'
 NOM1 = 'COURLIS INITIAL CONCENTRATIONS INPUT'
@@ -5229,7 +5575,7 @@ AIDE = 'Indique le mode d"entree pour les concentration initiales
 Courlis'
 AIDE1 = 'Specify the kind of input for the initial concentrations
  in Courlis'
-PATHNODE = 'conditionInitialesCourlis/modeEntreeConcIniCourlis'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/modeEntreeConcIniCourlis'
 /
 NOM = 'NOMBRE DE TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS NUMBER OF TRACERS'
@@ -5244,7 +5590,7 @@ RUBRIQUE1 = 'INITIAL CONDITIONS COURLIS';'';''
 NIVEAU = 0
 AIDE = 'Indique le nombre de traceurs pour Courlis'
 AIDE1 = 'Specify the number of tracers for Courlis'
-PATHNODE = 'conditionInitialesCourlis/nbTraceursCourlis'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/nbTraceursCourlis'
 /
 NOM = 'NOMBRE DE POINTS DECRIVANT LES CONCENTRATIONS INITIALES
 POUR COURLIS'
@@ -5261,14 +5607,14 @@ NIVEAU = 0
 AIDE = 'Nombre de point decrivant les concentrations initiales courlis'
 AIDE1 = 'Number of points to describe initial concentrations for
 Courlis'
-PATHNODE = 'conditionInitialesCourlis/nbPtsConcIniCourlis'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/nbPtsConcIniCourlis'
 /
 NOM = 'FICHIER DES CONCENTRATIONS INITIALES POUR COURLIS'
 NOM1 = 'COURLIS INITIAL CONDITIONS FILE'
 TYPE = STRING
 INDEX = 603
 TAILLE = 1
-SUBMIT = 'ASC;LU;FACUL;CONC_INI'
+SUBMIT = 'ASC;LIT;FACUL;CONC_INI'
 DEFAUT = ' '
 DEFAUT1 = ' '
 MNEMO = ''
@@ -5277,7 +5623,7 @@ RUBRIQUE1 = 'INITIAL CONDITIONS COURLIS';'';''
 NIVEAU = 0
 AIDE = 'Nom du fichier de concentrations initiales Courlis'
 AIDE1 = 'Name of the file with initial concentrations for Courlis'
-PATHNODE = 'conditionInitialesCourlis/fichierConcIniCourlis'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/fichierConcIniCourlis'
 /
 NOM = 'ABSCISSES DES CONC INI'
 NOM1 = 'INITIAL CONDITIONS ABSCISSAE'
@@ -5292,7 +5638,7 @@ RUBRIQUE1 = 'INITIAL CONDITIONS COURLIS';'';''
 NIVEAU = 0
 AIDE = 'Abscisses des concentrations initiales'
 AIDE1 = 'Abscissae for initial concentrations'
-PATHNODE = 'conditionInitialesCourlis/abscissesConcIni'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/abscissesConcIni'
 /
 NOM = 'CONCENTRATION EN VASE INI'
 NOM1 = 'SILT INITIAL CONCENTRATION'
@@ -5307,7 +5653,7 @@ RUBRIQUE1 = 'INITIAL CONDITIONS COURLIS';'';''
 NIVEAU = 0
 AIDE = 'Concentration initiale des vases'
 AIDE1 = 'Initial concentration for silts'
-PATHNODE = 'conditionInitialesCourlis/concentrationVaseIni'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/concentrationVaseIni'
 /
 NOM = 'CONCENTRATION EN SABLE INI'
 NOM1 = 'SAND INITIAL CONCENTRATION'
@@ -5322,7 +5668,7 @@ RUBRIQUE1 = 'INITIAL CONDITIONS COURLIS';'';''
 NIVEAU = 0
 AIDE = 'Concentration initiale des sables'
 AIDE1 = 'Initial concentration for sands'
-PATHNODE = 'conditionInitialesCourlis/concentrationSableIni'
+PATHNODE = 'parametresCas/conditionInitialesCourlis/concentrationSableIni'
 /
 NOM = 'FICHIER LISTING COURLIS'
 NOM1 = 'LISTING COURLIS FILE'
@@ -5339,7 +5685,7 @@ NIVEAU = 0
 AIDE = 'Nom du fichier listing'
 AIDE1 = 'Name of listing file'
 PATHNODE =
-'impressionResCourlis/resultatsCourlis/fichierListingCourlis'
+'parametresCas/impressionResCourlis/resultatsCourlis/fichierListingCourlis'
 /
 NOM = 'FICHIER RESULTATS PROFIL EN LONG'
 NOM1 = 'LONGITUDINAL PROFILE RESULTS FILE'
@@ -5356,7 +5702,7 @@ NIVEAU = 0
 AIDE = 'Nom du fichier resultat pour les profils en long'
 AIDE1 = 'Name of the results file for the longitudinal profiles'
 PATHNODE =
-'impressionResCourlis/resultatsCourlis/fichierResProfilLong'
+'parametresCas/impressionResCourlis/resultatsCourlis/fichierResProfilLong'
 /
 NOM = 'FICHIER RESULTATS PROFIL EN TRAVERS'
 NOM1 = 'CROSS SECTION RESULTS FILE'
@@ -5373,7 +5719,7 @@ NIVEAU = 0
 AIDE = 'Nom du fichier resultat pour les sections en travers'
 AIDE1 = 'Name of the results file for the cross sections'
 PATHNODE =
-'impressionResCourlis/resultatsCourlis/fichierResProfilTravers'
+'parametresCas/impressionResCourlis/resultatsCourlis/fichierResProfilTravers'
 /
 NOM = 'IMPRESSION DES PARAMETRES SEDIMENTAIRES'
 NOM1 = 'PRINTOUTS SEDIMENT PARAMETERS'
@@ -5389,7 +5735,7 @@ NIVEAU = 0
 AIDE = 'Imprime les paramètres sedimentaires'
 AIDE1 = 'Print the sediment parameters'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionInterfacesSedi'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionInterfacesSedi'
 /
 NOM = 'IMPRESSION DES INTERFACES SEDIMENTAIRES'
 NOM1 = 'PRINTOUTS SEDIMENT INTERFACES'
@@ -5405,7 +5751,7 @@ NIVEAU = 0
 AIDE = 'Imprime les interfaces sedimentaires'
 AIDE1 = 'Print the sediment interfaces (between layers)'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionInterfacesSedi'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionInterfacesSedi'
 /
 NOM = 'IMPRESSION DES PARAMETRES DE COUPLAGE'
 NOM1 = 'PRINTOUTS COUPLING PARAMETERS'
@@ -5421,7 +5767,7 @@ NIVEAU = 0
 AIDE = 'Imprime les paramètres de couplage'
 AIDE1 = 'Print the coupling parameters'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionParamCouplage'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionParamCouplage'
 /
 NOM = 'IMPRESSION DES CONCENTRATIONS INITIALES POUR COURLIS'
 NOM1 = 'PRINTOUTS INITIAL CONCENTRATION LAWS FOR COURLIS'
@@ -5437,7 +5783,7 @@ NIVEAU = 0
 AIDE = 'Imprime les concentrations initiales'
 AIDE1 = 'Print the initial concentrations'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionConcInitiales'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionConcInitiales'
 /
 NOM = 'IMPRESSION DES LOIS DE CONCENTRATION'
 NOM1 = 'PRINTOUTS CONCENTRATION LAWS'
@@ -5453,7 +5799,7 @@ NIVEAU = 0
 AIDE = 'Imprime les lois de concentration'
 AIDE1 = 'Print the concentration laws'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionLoisConcentration'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionLoisConcentration'
 /
 NOM = 'IMPRESSION DES APPORTS SEDIMENTAIRES'
 NOM1 = 'PRINTOUTS SEDIMENT INFLOWS'
@@ -5469,7 +5815,7 @@ NIVEAU = 0
 AIDE = 'Imprime les apports sedimentaires'
 AIDE1 = 'Print the sediment inflows'
 PATHNODE =
-'impressionResCourlis/impressionCourlis/impressionApportsSedi'
+'parametresCas/impressionResCourlis/impressionCourlis/impressionApportsSedi'
 /
 NOM = 'PAS D''IMPRESSION COURLIS'
 NOM1 = 'PERIOD FOR PRINTOUTS COURLIS'
@@ -5486,7 +5832,7 @@ AIDE = 'Definit le pas d''impresssion des resultats en nombre de pas de
 temps dans le listing Courlis'
 AIDE1 = 'Define the period to print results into the Courlis listing
 in number of time steps'
-PATHNODE = 'impressionResCourlis/pasImpressionCourlis'
+PATHNODE = 'parametresCas/impressionResCourlis/pasImpressionCourlis'
 /
 NOM = 'PAS DE STOCKAGE POUR LE PROFIL EN TRAVERS'
 NOM1 = 'STORAGE PERIOD FOR THE CROSS SECTION PROFILE'
@@ -5503,7 +5849,7 @@ AIDE = 'Definit le pas de stockage pour les profils en travers
 en nombre de pas de temps'
 AIDE1 = 'Define the number of time steps between two cross section
  profiles saved'
-PATHNODE = 'impressionResCourlis/pasStockageProfilTravers'
+PATHNODE = 'parametresCas/impressionResCourlis/pasStockageProfilTravers'
 /
 NOM = 'PAS DE STOCKAGE POUR LE PROFIL EN LONG'
 NOM1 = 'STORAGE PERIOD FOR THE LONGITUDINAL PROFILE'
@@ -5520,7 +5866,7 @@ AIDE = 'Definit le pas de stockage pour les profils en longs
 en nombre de pas de temps'
 AIDE1 = 'Define the number of time steps between two longitudinal
  profiles saved'
-PATHNODE = 'impressionResCourlis/pasStockageProfilLong'
+PATHNODE = 'parametresCas/impressionResCourlis/pasStockageProfilLong'
 /
 NOM = 'NOMBRE D''ITERATIONS HYDRAULIQUE'
 NOM1 = 'NUMBER OF ITERATIONS FOR THE HYDRAULIC MODEL'
@@ -5537,7 +5883,7 @@ AIDE = 'Specifie le nombre d''iterations sur l''hydraulique
 (Mascaret)'
 AIDE1 = 'Specify the number of iterations of the hydraulic model
 (Mascaret)'
-PATHNODE = 'couplage/nbIterationsHydraulique'
+PATHNODE = 'parametresCas/couplage/nbIterationsHydraulique'
 /
 NOM = 'NOMBRE D''ITERATIONS SEDIMENTO'
 NOM1 = 'NUMBER OF ITERATIONS FOR THE SEDIMENT MODEL'
@@ -5554,7 +5900,7 @@ AIDE = 'Specifie le nombre d''iterations sur le calcul sedimentaire
 (Courlis)'
 AIDE1 = 'Specify the number of iterations of the sediment model
 (Courlis)'
-PATHNODE = 'couplage/nbIterationsSedimento'
+PATHNODE = 'parametresCas/couplage/nbIterationsSedimento'
 /
 NOM = 'NUMERO LOI CONC AMONT VASE'
 NOM1 = 'NUMBER CONCENTRATION LAW UPSTREAM SILT'
@@ -5572,7 +5918,7 @@ vases'
 AIDE1 = 'Number of the concentration law used at upstream boundaries
 for silts'
 PATHNODE =
-'apportsConcentration/conditionsAmont/numLoiConcAmontVase'
+'parametresCas/apportsConcentration/conditionsAmont/numLoiConcAmontVase'
 /
 NOM = 'NUMERO LOI CONC AMONT SABLE'
 NOM1 = 'NUMBER CONCENTRATION LAW UPSTREAM SAND'
@@ -5590,7 +5936,7 @@ sables'
 AIDE1 = 'Number of the concentration law used at upstream boundaries
 for sands'
 PATHNODE =
-'apportsConcentration/conditionsAmont/numLoiConcAmontSable'
+'parametresCas/apportsConcentration/conditionsAmont/numLoiConcAmontSable'
 /
 NOM = 'NUMERO LOI CONC APPORT VASE'
 NOM1 = 'NUMBER CONCENTRATION LAW LATERAL SILT'
@@ -5608,7 +5954,7 @@ vases'
 AIDE1 = 'Number of the concentration law used at lateral boundaries
 for silts'
 PATHNODE =
-'apportsConcentration/apportsSedimentaires/numLoiConcApportVase'
+'parametresCas/apportsConcentration/apportsSedimentaires/numLoiConcApportVase'
 /
 NOM = 'NUMERO LOI CONC APPORT SABLE'
 NOM1 = 'NUMBER CONCENTRATION LAW LATERAL SAND'
@@ -5626,7 +5972,7 @@ sables'
 AIDE1 = 'Number of the concentration law used at lateral boundaries
 for sands'
 PATHNODE =
-'apportsConcentration/apportsSedimentaires/numLoiConcApportSable'
+'parametresCas/apportsConcentration/apportsSedimentaires/numLoiConcApportSable'
 /
 NOM = 'NOMBRE DE LOIS DE CONCENTRATION'
 NOM1 = 'NUMBER OF CONCENTRATION LAWS'
@@ -5641,10 +5987,10 @@ RUBRIQUE1 = 'LOIS DE CONCENTRATION';'';''
 NIVEAU = 0
 AIDE = 'Nombre de lois de concentration'
 AIDE1 = 'Number of concentration laws'
-PATHNODE = 'loisDeConcentration/nbLois'
+PATHNODE = 'parametresCas/loisDeConcentration/nbLois'
 /
 NOM = 'LOI CONC NOMS'
-NOM1 = 'CONCENTRATION LAW X NAMES'
+NOM1 = 'CONCENTRATION LAW NAMES'
 TYPE = STRING
 INDEX = 621
 TAILLE = 0
@@ -5653,12 +5999,12 @@ DEFAUT1 = ' '
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Nom de la loi de concentration'
 AIDE1 = 'Concentration law name'
-PATHNODE = 'loisDeConcentration/lois/nom'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/nom'
 /
 NOM = 'LOI CONC MODE D''ENTREE'
 NOM1 = 'CONCENTRATION LAW INPUT'
@@ -5676,12 +6022,12 @@ CHOIX =
 CHOIX1 =
 '1 = "file input"';
 '2 = "keyboard input"'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Indique le mode d"entree pour la loi de concentration'
 AIDE1 = 'Specify the kind of input for the concentration law'
-PATHNODE = 'loisDeConcentration/lois/modeEntree'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/modeEntree'
 /
 NOM = 'LOI CONC FICHIERS'
 NOM1 = 'CONCENTRATION LAW FILES'
@@ -5693,12 +6039,12 @@ DEFAUT1 = ' '
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Nom du fichier contenant la loi de concentration'
 AIDE1 = 'File name for the concentration law'
-PATHNODE = 'loisDeConcentration/lois/fichier'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/fichier'
 /
 NOM = 'LOI CONC NOMBRE DE POINTS'
 NOM1 = 'CONCENTRATION LAW NUMBER OF POINTS'
@@ -5710,15 +6056,15 @@ DEFAUT1 = 0
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC NUMERO';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Specifie le nombre de points pour la loi de concentration'
 AIDE1 = 'Specify the number of points for the concentration law'
-PATHNODE = 'loisDeConcentration/lois/nbPts'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/nbPts'
 /
-NOM = 'LOI CONC TEMPS'
-NOM1 = 'CONCENTRATION LAW X TIME'
+NOM = 'LOIS CONC TEMPS'
+NOM1 = 'CONCENTRATION LAWS TIME'
 TYPE = REAL
 INDEX = 636
 TAILLE = 0
@@ -5727,15 +6073,15 @@ DEFAUT1 = 0.0
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Liste les temps des lois de concentration'
 AIDE1 = 'List the time values for concentration laws'
-PATHNODE = 'loisDeConcentration/lois/temps'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/temps'
 /
 NOM = 'LOI CONC CONCENTRATION'
-NOM1 = 'CONCENTRATION LAW X CONCENTRATION'
+NOM1 = 'CONCENTRATION LAWS CONCENTRATION'
 TYPE = REAL
 INDEX = 651
 TAILLE = 0
@@ -5744,15 +6090,15 @@ DEFAUT1 = 0.0
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Liste les concentrations des lois de concentration'
 AIDE1 = 'List the concentrations for concentration laws'
-PATHNODE = 'loisDeConcentration/lois/concentration'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/concentration'
 /
-NOM = 'LOI CONC UNITE DE TEMPS'
-NOM1 = 'CONCENTRATION LAW X TIME UNIT'
+NOM = 'LOIS CONC UNITE DE TEMPS'
+NOM1 = 'CONCENTRATION LAWS TIME UNIT'
 TYPE = INTEGER
 INDEX = 647
 TAILLE = 0
@@ -5761,12 +6107,12 @@ DEFAUT1 = 1
 MNEMO = ''
 APPARENCE =
 'DYNLIST'
-RUBRIQUE = 'LOIS DE CONCENTRATION';'LOI CONC NUMERO X';''
-RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAW X';''
+RUBRIQUE = 'LOIS DE CONCENTRATION';'LOIS CONC';''
+RUBRIQUE1 = 'CONCENTRATION LAWS';'CONCENTRATION LAWS';''
 NIVEAU = 0
 AIDE = 'Definit l''unite de temps des lois de concentration'
 AIDE1 = 'Define the time unit for concentration laws'
-PATHNODE = 'loisDeConcentration/lois/uniteDeTemps'
+PATHNODE = 'parametresCas/loisDeConcentration/lois/uniteDeTemps'
 /
 NOM = 'CLIP EVOLUTION'
 NOM1 = 'CLIP EVOLUTION'
@@ -5782,7 +6128,7 @@ NIVEAU = 0
 AIDE = 'Indique le seuil de clipping en pourcentage de hauteur d''eau'
 AIDE1 = 'Specify the clipping threshold in percent of water depth'
 PATHNODE =
-'parametresSedimentaires/charriage/clipping/clipEvolution'
+'parametresCas/parametresSedimentaires/charriage/clipping/clipEvolution'
 /
 NOM = 'PENTE LOCALE'
 NOM1 = 'LOCAL SLOPE'
@@ -5799,7 +6145,7 @@ AIDE = 'La pente d''energie est calculee localement a partir de la
 formule de Strickler (sinon calculee via la charge)'
 AIDE1 = 'The energy slope is calculated locally from Strickler formula
 (otherwise it is deduced from head values)'
-PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/penteLocale'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/penteEnergie/penteLocale'
 /
 NOM = 'D84'
 NOM1 = 'D84'
@@ -5815,7 +6161,7 @@ NIVEAU = 0
 AIDE = 'Diametre pour lequel 84\% des grains ont une taille inferieure
  (representatif de la fraction grossiere)'
 AIDE1 = 'Particle size for which 84\% of the distribution is finer'
-PATHNODE = 'parametresSedimentaires/parametresPhysiques/d84'
+PATHNODE = 'parametresCas/parametresSedimentaires/parametresPhysiques/d84'
 /
 NOM = 'DIAMETRE MOYEN'
 NOM1 = 'MEAN DIAMETER'
@@ -5830,7 +6176,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'PHYSICAL PARAMETERS';''
 NIVEAU = 0
 AIDE = 'Diametre moyen'
 AIDE1 = 'Mean diameter'
-PATHNODE = 'parametresSedimentaires/parametresPhysiques/dm'
+PATHNODE = 'parametresCas/parametresSedimentaires/parametresPhysiques/dm'
 /
 NOM = 'D16'
 NOM1 = 'D16'
@@ -5846,7 +6192,7 @@ NIVEAU = 0
 AIDE = 'Diametre pour lequel 16\% des grains ont une taille inferieure
  (representatif de la fraction fine)'
 AIDE1 = 'Particle size for which 16\% of the distribution is finer'
-PATHNODE = 'parametresSedimentaires/parametresPhysiques/d16'
+PATHNODE = 'parametresCas/parametresSedimentaires/parametresPhysiques/d16'
 /
 NOM = 'CHARRIAGE OPTION'
 NOM1 = 'BEDLOAD OPTION'
@@ -5861,7 +6207,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
 AIDE = 'Modelisation du charriage'
 AIDE1 = 'Bedload model'
-PATHNODE = 'parametresSedimentaires/charriage/charriageOpt'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/charriageOpt'
 /
 NOM = 'SUSPENSION OPTION'
 NOM1 = 'SUSPENSION OPTION'
@@ -5876,7 +6222,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'SUSPENSION';''
 NIVEAU = 0
 AIDE = 'Modelisation de la suspension'
 AIDE1 = 'Suspension model'
-PATHNODE = 'parametresSedimentaires/suspension/suspensionOpt'
+PATHNODE = 'parametresCas/parametresSedimentaires/suspension/suspensionOpt'
 /
 NOM = 'OPTION DE RUPTURE DE TALUS'
 NOM1 = 'SEDIMENT SLIDE OPTION'
@@ -5892,7 +6238,7 @@ NIVEAU = 0
 AIDE = 'Active le modele de rupture de talus'
 AIDE1 = 'Activate sediment slide model'
 PATHNODE =
-'parametresSedimentaires/charriage/ruptureTalus/optRuptureTalus'
+'parametresCas/parametresSedimentaires/charriage/ruptureTalus/optRuptureTalus'
 /
 NOM = 'OPTION DE CLIPPING'
 NOM1 = 'CLIPPING OPTION'
@@ -5908,7 +6254,7 @@ NIVEAU = 0
 AIDE = 'Active l''option de clipping en pourcentage de hauteur d''eau'
 AIDE1 = 'Activate the clipping option in water depth percentage'
 PATHNODE =
-'parametresSedimentaires/charriage/clipping/optClipping'
+'parametresCas/parametresSedimentaires/charriage/clipping/optClipping'
 /
 NOM = 'CLIP ABSOLU EN EVOLUTION'
 NOM1 = 'ABSOLUTE CLIP EVOLUTION'
@@ -5924,7 +6270,7 @@ NIVEAU = 0
 AIDE = 'Definit le seuil de clipping en evolution du fond (metres)'
 AIDE1 = 'Define clipping threshold in bottom evolution (meters)'
 PATHNODE =
-'parametresSedimentaires/charriage/clipping/clipAbsoluEvol'
+'parametresCas/parametresSedimentaires/charriage/clipping/clipAbsoluEvol'
 /
 NOM = 'LOI DE TRANSPORT'
 NOM1 = 'TRANSPORT LAW'
@@ -5949,7 +6295,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
 AIDE = 'Choix de la loi de transport'
 AIDE1 = 'Choice of the bedload law'
-PATHNODE = 'parametresSedimentaires/charriage/loiTransport'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/loiTransport'
 /
 NOM = 'POROSITE'
 NOM1 = 'POROSITY'
@@ -5964,7 +6310,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';''
 NIVEAU = 0
 AIDE = 'Definit la porosite des sediments'
 AIDE1 = 'Define sediment porosity'
-PATHNODE = 'parametresSedimentaires/charriage/porosite'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/porosite'
 /
 NOM = 'CONCENTRATION AMONT SANS LES VIDES'
 NOM1 = 'UPSTREAM SEDIMENT CONCENTRATION WITHOUT VOIDS'
@@ -5982,7 +6328,7 @@ est donnee sans les vides'
 AIDE1 = 'Option to indicate that the upstream sediment concentration
 does not take into account voids'
 PATHNODE =
-'parametresSedimentaires/charriage/concentrationAmontSansVides'
+'parametresCas/parametresSedimentaires/charriage/concentrationAmontSansVides'
 /
 NOM = 'RAPPORT RUGOSITE AVEC QSTAR POUR LEFORT'
 NOM1 = 'ROUGHNESS RATIO WITH QSTAR FOR LEFORT'
@@ -6000,7 +6346,7 @@ rugosité de peau lorsque celui-ci est inconnu'
 AIDE1 = 'Option to calculate the ratio between the friction and
 the skin friction when it is unknown'
 PATHNODE =
-'parametresSedimentaires/charriage/lefort/rapportRugositeQstarLefort'
+'parametresCas/parametresSedimentaires/charriage/lefort/rapportRugositeQstarLefort'
 /
 NOM = 'DEBUG CHARRIAGE'
 NOM1 = 'DEBUG BEDLOAD'
@@ -6016,7 +6362,7 @@ NIVEAU = 0
 AIDE = 'Option pour afficher les variables de transport solide dans la
 console en cours de calcul'
 AIDE1 = 'Option to print solid transport variables during calculation'
-PATHNODE = 'parametresSedimentaires/charriage/debugBedload'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/debugBedload'
 /
 NOM = 'CONCENTRATION AMONT CALCULEE AVEC PENTE EQUILIBRE'
 NOM1 = 'UPSTREAM SEDIMENT CONCENTRATION FROM EQUILIBRIUM SLOPE'
@@ -6035,7 +6381,7 @@ pente d''equilibre'
 AIDE1 = 'Option to calculate upstream sediment concentration from an
 equilibrium slope given by the user'
 PATHNODE =
-'parametresSedimentaires/charriage/penteEquilibre/optPenteEquilibre'
+'parametresCas/parametresSedimentaires/charriage/penteEquilibre/optPenteEquilibre'
 /
 NOM = 'PENTE EQUILIBRE AMONT'
 NOM1 = 'UPSTREAM EQUILIBRIUM SLOPE'
@@ -6053,7 +6399,7 @@ AIDE = 'Pente d''equilibre correspondant aux apports solides amont'
 AIDE1 = 'Equilibrium slope associated to sediment discharge at upstream
  boundary'
 PATHNODE =
-'parametresSedimentaires/charriage/penteEquilibre/penteAmont'
+'parametresCas/parametresSedimentaires/charriage/penteEquilibre/penteAmont'
 /
 NOM = 'OPTION ARRONDI PENTE ENERGIE'
 NOM1 = 'OPTION ROUNDED ENERGY SLOPE'
@@ -6068,7 +6414,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
 AIDE = 'La pente d''energie pour la formule de transport est arrondie'
 AIDE1 = 'The transport formula uses rounded energy slope'
-PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/optArrondi'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/penteEnergie/optArrondi'
 /
 NOM = 'PRECISION ARRONDI PENTE ENERGIE'
 NOM1 = 'PRECISION ROUNDED ENERGY SLOPE'
@@ -6083,7 +6429,7 @@ RUBRIQUE1 = 'SEDIMENT TRANSPORT PARAMETERS';'BEDLOAD';'ENERGY SLOPE'
 NIVEAU = 0
 AIDE = 'Nombre de decimales conservees dans la pente d''energie'
 AIDE1 = 'Number of decimals to keep for the energy slope'
-PATHNODE = 'parametresSedimentaires/charriage/penteEnergie/precision'
+PATHNODE = 'parametresCas/parametresSedimentaires/charriage/penteEnergie/precision'
 /
 NOM = 'MORPHOLOGY OPTION RECKING 2015'
 NOM1 = 'MORPHOLOGY OPTION RECKING 2015'
@@ -6101,7 +6447,7 @@ AIDE = 'Calcul de la contrainte de mobilite suivant la morphologie
 AIDE1 = 'Mobility shear stress for 1 : riffle-pools or 2 : others
 morphologies'
 PATHNODE =
-'parametresSedimentaires/charriage/recking2015/morphoOptRecking2015'
+'parametresCas/parametresSedimentaires/charriage/recking2015/morphoOptRecking2015'
 /
 NOM = 'CALCUL CONTRAINTE AVEC LE DEBIT POUR RECKING 2015'
 NOM1 = 'SHIELDS SHEAR STRESS WITH DISCHARGE FOR RECKING 2015'
@@ -6119,6 +6465,6 @@ de Recking 2015'
 AIDE1 = 'Use of a discharge formula to obtain the Sheilds number with
 Recking formula (2015)'
 PATHNODE =
-'parametresSedimentaires/charriage/recking2015
+'parametresCas/parametresSedimentaires/charriage/recking2015
 /calculContrainteDebitRecking2015'
 /
