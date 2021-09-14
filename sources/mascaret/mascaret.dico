@@ -3242,7 +3242,7 @@ PATHNODE =
 /structureParametresSeuil/numLoi'
 /
 NOM = 'NOMBRE DE POINTS DES LOIS SEUILS'
-NOM1 = 'NOMBRE DE POINTS DES LOIS SEUILS'
+NOM1 = 'WEIR LAW POINTS NUMBER'
 TYPE = INTEGER
 INDEX = 250
 TAILLE = 0
@@ -3275,6 +3275,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 ALLOCATED = 'WEIRS NUMBER'
+ALLOCATED2 = 'WEIR LAW POINTS NUMBER'
 PATHNODE =
 'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/abscTravCrete'
@@ -3293,6 +3294,7 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 ALLOCATED = 'WEIRS NUMBER'
+ALLOCATED2 = 'WEIR LAW POINTS NUMBER'
 PATHNODE =
 'parametresCas/parametresSingularite/seuils
 /structureParametresSeuil/cotesCrete'
