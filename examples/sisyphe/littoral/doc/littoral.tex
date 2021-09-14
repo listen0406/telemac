@@ -87,7 +87,7 @@ The results are presented Figures \ref{resultsT2D} (Velocity U) \ref{resultsTOM}
 \end{figure}
 
 \section{A new way to couple telemac2d and tomawac}
-On the same domain we test a new way to couple telemac2d and tomawac with different meshes, this module is called tel2tom \cite{breugem2019}. It requires to calculate weigths of interpolation before, those weights are part of the mesh. This is done using  {\it run\_telfile.py tel2tom t2dmesh tommesh}. The user will found a notebook on this use in {\it \$HOMETEL/notebooks/pretel/tel2tom.ipynb}.
+On the same domain we test a new way to couple telemac2d and tomawac with different meshes, this module is called tel2tom \cite{breugem2019}. It requires to calculate weigths of interpolation before, those weights are part of the mesh. This is done using  {\it run\_telfile.py tel2tom t2dmesh tommesh --t2d-bnd Telemac Boundary File --tom-bnd Tomawac Boundary File}. The user will found a notebook on this use in {\it \$HOMETEL/notebooks/pretel/tel2tom.ipynb}. In practice, in the VNV processus instead of using {\it run\_telfile.py}, the function  {\it connect\_tel2tom} is called in the python.
 
 In a first time we are using tel2tom using the same mesh, and in a second time using different meshes.
 

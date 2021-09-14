@@ -20,19 +20,20 @@ Mathematical models can be a useful tool to investigate the numerous processes t
 
 \khione was developed to allow the users to study ice related problems coupled with hydrodynamics.
 It was initially developed through a collaboration project between EDF R\&D, HR Wallingford and Clarkson University and
-incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) except for  
+incorporated many components of the DynaRICE modeling software (like super-cooling and frazil ice) except for
 surface ice transport that was not fully integrated in \khione by then.
 Since this collaboration EDF R\&D maintained the module, developed and integrated new models like the multi-class frazil ice model.
 
 %===============================================================================
 ~\newline
 \section{Overview of ice processes}
+%===============================================================================
 
 Various ice processes can occur in cold regions during winter periods. These include complex interactions between thermal exchanges and ice dynamics coupled with hydrodynamics. The presence of ice in water affects the design and operation of coastal and riverine infrastructures and have an impact on ecological and environmental conditions of the river.
-An overview of the several ice processes that occur during a freeze-up period are 
+An overview of the several ice processes that occur during a freeze-up period are
 presented in Figure \ref{fig:river_ice_processes_schematic} from the supercooling phase
-to the formation of an ice cover. The purpose of \khione is to allow the modeling 
-of most of these processes taking advantage of the quality and reliability of the \telemacsystem{}. 
+to the formation of an ice cover. The purpose of \khione is to allow the modeling
+of most of these processes taking advantage of the quality and reliability of the \telemacsystem{}.
 
 \begin{figure}[H]
     \begin{center}
@@ -45,10 +46,10 @@ of most of these processes taking advantage of the quality and reliability of th
 Suspended frazil ice is the primary form of ice in water bodies.
 Modeling suspended frazil ice formation requires a good understanding of
 the physical processes that leads to the apparition of nuclei and thermal growth of the crystals
-(See \cite{daly_1984} and \cite{daly_1994}).
-That includes heat exchanges between water and the atmosphere which is a key aspect to properly 
+(see \cite{daly_1984} and \cite{daly_1994}).
+That includes heat exchanges between water and the atmosphere which is a key aspect to properly
 predict the cooling rate of water and the supercooling phase that lead to the thermal growth
-of frazil disks (A typical supercooling curve is presented in Figure \ref{fig:supercooling}).
+of frazil disks (a typical supercooling curve is presented in Figure \ref{fig:supercooling}).
 
 \begin{figure}[H]
     \begin{center}
@@ -57,10 +58,10 @@ of frazil disks (A typical supercooling curve is presented in Figure \ref{fig:su
     \caption{Typical supercooling curve with and without the formation of frazil ice. }
     \label{fig:supercooling}
 \end{figure}
- 
+
 Turbulence is another physical process that may have a significant impact on the frazil formation
-and thus needs to be modeled as well. 
-Once frazil nuclei start to grow, the evolution of suspended ice in water bodies 
+and thus needs to be modeled as well.
+Once frazil nuclei start to grow, the evolution of suspended ice in water bodies
 can lead to various ice types and forms depending on where and how it accumulates i.e.
 at the bottom of the water column (anchor ice) to the water surface (ice floes, slush and border ice) but also
 on submerged structures (clogging of trash racks).
@@ -83,9 +84,9 @@ The module contains all the heat fluxes computations between the different media
 
     \item The second and most advanced module of \khione deals with suspended frazil ice related processes.
 It consists in a set of advection-diffusion equations with source terms which allow
-the modeling of water temperature (supercooling), salinity and suspended frazil ice evolution.  
-In practice \khione uses the tracer transport components of \telemac{2D} and 
-advection and diffusion operators are solved within the latter. Therefore only processes 
+the modeling of water temperature (supercooling), salinity and suspended frazil ice evolution.
+In practice \khione uses the tracer transport components of \telemac{2D} and
+advection and diffusion operators are solved within the latter. Therefore only processes
 used to define each tracer source term are modeled within \khione.
 Balance equations and source terms for tracers are all presented in chapter \ref{chapter:tracers}.
 Besides suspended frazil ice can lead to clogging of
@@ -98,18 +99,20 @@ ice cover as well as thermal expansion (or decay) of the ice cover. Additionally
 
 \begin{WarningBlock}{Note:}
     The modeling of ice cover processes is still a work in progress in \khione.
-    Ice cover dynamics as well as mass/heat exchanges between tracers and ice cover are not yet fully included in \khione (V8P2). The coupling with external ice cover models is advised for ice cover related applications.
+    Ice cover dynamics is not yet fully implemented. The coupling with external ice cover models is advised for ice cover related applications.
 \end{WarningBlock}
 
 %===============================================================================
 \section{Running a simulation with \khione}
+%===============================================================================
 
 \subsection{\khione's steering file}
+%===============================================================================
 This file contains the necessary information for running a simulation with \khione, it also must include the values of parameters that are different from the default values (as specified in the dictionary file \texttt{khione.dico}):
 \begin{itemize}
-\item Input and output files 
+\item Input and output files
 \item Ice processes
-\item Physical and numerical parameters 
+\item Physical and numerical parameters
 \end{itemize}
 
 \paragraph{Sketch of the \khione's steering file (\texttt{*.cas})}
@@ -141,7 +144,7 @@ This file contains the necessary information for running a simulation with \khio
 /  METEOROLOGY
 /----------------------------------------------------------------------
 /
- ATMOSPHERE-WATER EXCHANGE MODEL = 2
+ ATMOSPHERE-WATER EXCHANGE MODEL = 1
 ...
 /----------------------------------------------------------------------
 /  FRAZIL ICE
@@ -152,31 +155,34 @@ This file contains the necessary information for running a simulation with \khio
 ...
 \end{lstlisting}
 
+%===============================================================================
 ~\newline
 \subsection{Activation of ice processes}
+\label{ice_processes_activation}
 
 \subsubsection{Heat budget module}
 
+
 \begin{itemize}
-    \item When setting \telkey{HEAT BUDGET=YES} (default) the heat exchanges with the atmosphere
+    \item When setting \telkey{HEAT BUDGET=YES} (default = YES) the heat exchanges with the atmosphere
 are activated (See chapter \ref{chapter:heat_exchanges}) as well as the heat exchanges between
-water and the ice cover. This is activated by default as 
+water and the ice cover. This is activated by default as
 the heat fluxes computations are required to describe the evolution of water
 temperature (and frazil ice) as well as the evolution of the ice cover thickness.
 \end{itemize}
 
 \subsubsection{Suspended Frazil ice module}
 \begin{itemize}
-    \item When setting \telkey{HEAT BUDGET=YES} (default) two tracers are defined, the first one being
+    \item When setting \telkey{HEAT BUDGET=YES} (default = YES) two tracers are defined, the first one being
 the water temperature, noted $T$ and the second one being the suspended frazil ice volume fraction, noted $C$
- (See chapter \ref{chapter:tracers}). 
+ (See chapter \ref{chapter:tracers}).
 Multiple classes of frazil can be selected, noted $C_k$, as described later on, in which case the number of tracer will
-be the number of frazil classes $+1$. 
+be the number of frazil classes $+1$.
     \item If \telkey{SALINITY=YES} (default = NO) in the \khione steering file, one additional tracer
 is added to model salinity. This also affects the computation of the freezing temperature and include
 salt rejection effect due to frazil ice formation (See chapter \ref{chapter:tracers}).
 Consequently the tracers are water temperature ($T$), salinity ($S$) and frazil ice volume fractions ($C_k$)
-respectively. 
+respectively.
     \item If \telkey{CLOGGING ON BARS=YES} (default = NO) in the frazil ice accumulation on trash racks is activated.
 See chapter \ref{chapter:tracers} for additional details.
 \end{itemize}
@@ -184,21 +190,20 @@ See chapter \ref{chapter:tracers} for additional details.
 \subsubsection{Ice cover module}
 
 \begin{itemize}
-    \item \khione only incorporates one type of surface ice at the moment i.e. static border ice,
-which model can be activated with \telkey{BORDER ICE COVER=YES}
-(See chapter \ref{chapter:ice_cover}).
-    \item If \telkey{HEAT BUDGET=YES} (default) the thermal expansion and decay of the ice cover
+	\item When setting \telkey{DYNAMIC ICE COVER=YES} (default = NO) a simple dynamic ice cover model is activated, which consists in two conservation equations on the ice cover surface fraction noted $C_i$ and the ice cover thickness noted $t_i$
+(See chapter \ref{section:dynamics_ice_cover}).
+    \item When setting \telkey{BORDER ICE COVER=YES} (default = NO) a static border ice model is activated, in which the evolution of the ice cover thickness $t_i$ is computed when a set of empirical formation criteria are met
+(See chapter \ref{section:static_ice_cover}).
+    \item If \telkey{HEAT BUDGET=YES} (default = YES) the thermal expansion and decay of the ice cover
 is modeled depending on heat exchanges with the atmosphere (See chapter \ref{chapter:ice_cover}).
-    \item  The effect of ice cover on hydrodynamics
-is modeled and can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES}
-(See chapter \ref{chapter:ice_cover}).
+    \item  The effect of ice cover on hydrodynamics can be set with \telkey{ICE COVER IMPACT ON HYDRODYNAMIC=YES} (default = NO) in which case the under cover friction as well as the surface ice pressure gradient effects are taken into account (See chapter \ref{chapter:ice_cover}).
 \end{itemize}
 
-
+%===============================================================================
 \subsection{Coupling with \telemac{2D}}
 
 \khione, unlike other components of the \telemacsystem{}, cannot be run in a stand-alone mode because ice processes are intertwined with hydrodynamic processes. Instead, a simulation using \khione, is carried out through \telemac{2D} coupled
-with \khione and the \telemac{2D} steering file should include \telkey{COUPLING WITH='KHIONE'} and the keyword 
+with \khione and the \telemac{2D} steering file should include \telkey{COUPLING WITH='KHIONE'} and the keyword
 \telkey{KHIONE STEERING FILE} to indicate the name of the \khione steering file:
 
 \lstset{language=TelemacCas,
@@ -218,40 +223,103 @@ with \khione and the \telemac{2D} steering file should include \telkey{COUPLING 
 ...
 \end{lstlisting}
 
+
+%===============================================================================
+%\subsection{Coupling with \telemac{3D}}
+% TODO
+
+
+%===============================================================================
 \subsection{Managing tracers}
 
-Depending on ice processes selected in the \khione steering file multiple tracers 
-are included in the simulation. Tracer initial and boundary conditions must be defined within the \telemac{2D} steering file
-with the keywords \telkey{INITIAL VALUES OF TRACERS} and \telkey{PRESCRIBED TRACERS VALUES}.
-Tracers are always stored in the same order, starting from water temperature followed by salinity and then by 
-frazil volume fractions (frazil classes being stored from the lowest to the widest radius).
-By default, only water temperature and frazil volume fraction are defined, in that case, 
-the user must provide the following information in the \telemac{2D} steering file:
-\lstset{language=TelemacCas,
-        basicstyle=\scriptsize\ttfamily}
-\begin{lstlisting}
-...
-/
-/ INITIAL CONDITIONS ( TEMPERATURE; FRAZIL )
- INITIAL VALUES OF TRACERS = 2.E-2; 0.
-/
-/ BOUND1 ( TEMPERATURE; FRAZIL ); BOUND2 ( TEMPERATURE; FRAZIL )
- PRESCRIBED TRACERS VALUES = 0.0;0.0 ; 2.E-2;0.
-/
-...
-\end{lstlisting}
+Depending on ice processes selected in the \khione steering file multiple tracers
+are included in the simulation (see section \ref{ice_processes_activation}).
+Tracers are always stored in the same order, starting from
+\telkey{TEMPERATURE} followed by \telkey{SALINITY} and then by frazil volume fractions \telkey{FRAZIL k} where $k$ is the class (frazil classes being stored from the lowest to the widest radius).
+If the number of class is equal to $1$, then the name of the frazil tracer is simply: \telkey{FRAZIL}. Last, the tracers representing the dynamic ice cover are listed: \telkey{ICE COVER FRAC.} and \telkey{ICE COVER THICK.}.
 
-The default names for tracers are
-\telkey{TEMPERATURE}, \telkey{SALINITY} and \telkey{FRAZIL k} where $k$ is the class.
-If the number of class is equal to $1$, then the name of the frazil tracer is \telkey{FRAZIL}.
+\
+
+Tracer initial and boundary conditions must be defined within the \telemac{2D} or \telemac{3D}
+steering file with as well as the associated numerical parameters for the \telkey{TEMPERATURE} and \telkey{SALINITY} tracers.
+
+On the other hand, all ice related tracers are managed whithin the \khione steering file.
+The numerical tracers properties are set in the \khione streering file, with the following keywords:
+
+\begin{itemize}
+  \item \telkey{SCHEME FOR ADVECTION OF TRACERS}, one value for all classes (default = 5),
+    \begin{itemize}
+      \item 0 = no advection
+      \item 1 = characteristics
+      \item 2 = explicit SUPG
+      \item 3 = explicit Leo Postma
+      \item 4 = explicit MURD Scheme N
+      \item 5 = explicit MURD Scheme PSI
+      \item 13 = N-scheme for tidal flats LP
+      \item 14 = N-scheme for tidal flats
+      \item 15 = ERIA scheme only for 2D
+    \end{itemize}
+  \item \telkey{SCHEME OPTION FOR ADVECTION OF TRACERS}, one value for all classes, only for PSI or N schemes (default = 4),
+    \begin{itemize}
+      \item 1 = explicit
+      \item 2 = predictor-corrector
+      \item 3 = predictor-corrector second-order
+      \item 4 = implicit
+    \end{itemize}
+  \item \telkey{SCHEME FOR DIFFUSION OF FRAZIL IN 3D} not used yet, %TODO update when used by the code
+  \item \telkey{SOLVER FOR DIFFUSION OF TRACERS}, one value for all classes (default = 1),
+    \begin{itemize}
+      \item 1: conjugate gradient,
+      \item 2: conjugate residual,
+      \item 3: conjugate gradient on a normal equation,
+      \item 4: minimum error,
+      \item 5: squared conjugate gradient,
+      \item 6: CGSTAB,
+      \item 7: GMRES,
+      \item 8: direct solver.
+    \end{itemize}
+  \item \telkey{SOLVER OPTION FOR DIFFUSION OF TRACERS}, one value for all classes (default = 5),
+  \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR TRACERS}, one value for all classes (default = 60),
+  \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS}, one value for all classes (default = 10$^{-8}$),
+  \item \telkey{PRECONDITIONING FOR DIFFUSION OF TRACERS}, one value for all classes (default = 2),
+    \begin{itemize}
+      \item 0: no preconditioning,
+      \item 2: diagonal,
+      \item 3: diagonal with the condensed matrix in 3D,
+      \item 5: diagonal with absolute values in 3D,
+      \item 7: Crout,
+      \item 11: Gauss-Seidel EBE in 3D,
+      \item 13: matrix defined by the user in 3D,
+      \item 14: diagonal and Crout,
+      \item 17: direct solver on the vertical in 3D,
+      \item 21: diagonal condensed and Crout in 3D,
+      \item 34: diagonal and direct solver on the vertical in 3D.
+    \end{itemize}
+  \item \telkey{COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL} not used yet, %TODO update when used by the code
+  \item \telkey{COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL} not used yet. %TODO update when used by the code
+\end{itemize}
+
+The physical properties of the tracers are then set individually in the \khione steering file, with the following keywords:
+
+\begin{itemize}
+  \item \telkey{INITIAL FRAZIL CONCENTRATION VALUES}, one value by frazil class (default = 0 for all classes),
+  \item \telkey{PRESCRIBED FRAZIL CONCENTRATION VALUES}, one value by frazil class and by liquid boundary, first set all prescribed values for the first boundary, then all values for the second, etc...,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF FRAZIL}, one value by frazil class (default = 10$^{-6}$ for all classes)
+  \item \telkey{INITIAL COVER CONCENTRATION VALUE} (default = 0),
+  \item \telkey{PRESCRIBED COVER CONCENTRATION VALUES}, one value by liquid boundary,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF COVER CONCENTRATION} (default = 0),
+  \item \telkey{INITIAL THICKNESS CONCENTRATION VALUE} (default = 0),
+  \item \telkey{PRESCRIBED THICKNESS CONCENTRATION VALUES}, one value by liquid boundary,
+  \item \telkey{COEFFICIENT FOR DIFFUSION OF COVER THICKNESS} (default = 0).
+\end{itemize}
 
 
 \subsection{Meteorological data}
 
 Atmospheric drivers are a key part of any ice modeling study.
 There are two ways to provide atmospheric data to your simulations.
-If not provided via an \telkey{ASCII ATMOSPHERIC DATA FILE}, 
-meteorological variables are considered constant during the simulation and can be defined in 
+If not provided via an \telkey{ASCII ATMOSPHERIC DATA FILE},
+meteorological variables are considered constant during the simulation and can be defined in
 both the \telemac{2D} steering file for the following keywords:
 \lstset{language=TelemacCas,
         basicstyle=\scriptsize\ttfamily}

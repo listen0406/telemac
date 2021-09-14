@@ -485,7 +485,6 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
       Modele%Liaisons(i)%CaracRC%DQDZcasier  = Etat%Liaisons(i)%DQDZcasier
       Modele%Liaisons(i)%CaracRC%DQDZriviere = Etat%Liaisons(i)%DQDZriviere
     END DO
-
   end if !endif (Modele%OptionCasier)
 
   !==========================================================================

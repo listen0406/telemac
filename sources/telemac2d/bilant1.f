@@ -67,7 +67,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : MASTR0_BT1,MASTR1_BT1,
      &                                   MASTR2_BT1,MASTEN_BT1,
      &                                   MASTOU_BT1,DIRTOT_BT1,
-     &                                   NAMETRAC
+     &                                   NAMETRAC,DT
       USE BIEF
 !
       USE DECLARATIONS_SPECIAL
@@ -156,7 +156,7 @@
 !   CALCULATES IMPOSED FLUXES (DISCHARGE IMPOSED OR VELOCITY IMPOSED)
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-        FLTDIR = FLUENT
+        FLTDIR = DT * FLUENT
       ELSE
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
@@ -174,7 +174,7 @@
 !   CALCULATES FREE FLUXES
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-        FLTDDL = FLUSOR
+        FLTDDL = DT * FLUSOR
       ELSE
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
@@ -241,10 +241,10 @@
 !
           PERDUE = MASTR0_BT1(ITRAC)+MASTEN_BT1(ITRAC)+
      &             MASBOR+MASTOU_BT1(ITRAC)-MASTR2_BT1(ITRAC)
-          DENOM = MAX(MASTR0_BT1(ITRAC),MASTR2_BT1(ITRAC),
+          DENOM = MAX(ABS(MASTR0_BT1(ITRAC)),ABS(MASTR2_BT1(ITRAC)),
      &                ABS(DIRTOT_BT1(ITRAC)))
           IF(DENOM.GT.1.D-8) THEN
-            RELATI = PERDUE / DENOM
+            RELATI = ABS(PERDUE) / DENOM
             WRITE(LU,2140) RELATI
           ELSE
             RELATI = PERDUE

@@ -20,7 +20,7 @@ LIQUID BOUNDARIES FILE          ='slts_38p32cm.prn'
 TITLE                           = 'TEST CHANNEL 042'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,H'
 GRAPHIC PRINTOUT PERIOD         = 40
-LISTING PRINTOUT PERIOD         = 40
+LISTING PRINTOUT PERIOD         = 120
 TIME STEP                       = 0.05
 NUMBER OF TIME STEPS            = 1200
 /

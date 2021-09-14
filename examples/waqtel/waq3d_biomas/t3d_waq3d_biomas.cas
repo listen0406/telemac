@@ -52,7 +52,7 @@ INITIAL VALUES OF TRACERS     = 50.;3.;0.01;2.9;9.0
 /  WATER QUALITY
 /************************************
 COUPLING WITH         = 'WAQTEL'
-WAQTEL STEERING FILE  = 'biomass_steer.cas'
+WAQTEL STEERING FILE  = 'waq_biomass_steer.cas'
 WATER QUALITY PROCESS = 3
 /
 / ACCURACY = 1.E-15 TO GET MASS BALANCE WITH A GOOD ACCURACY

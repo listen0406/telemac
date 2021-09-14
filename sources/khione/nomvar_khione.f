@@ -15,12 +15,7 @@
 !+                TEXTE AND TEXTPR ARE GENERALLY EQUAL EXCEPT IF THE
 !+                PREVIOUS COMPUTATION COMES FROM ANOTHER SOFTWARE.
 !
-!history  F.SOUILLE (EDF)
-!+        30/09/2019
-!+        V8P0
-!+   Added new outputs
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~<
 !| MNEMO        |<--| MNEMONIC FOR 'VARIABLES FOR GRAPHIC OUTPUTS'
 !| NADVAR       |-->| NUMBER OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
 !| NAMES_ADVAR  |-->| NAMES OF VARIABLES FOR AUTOMATIC DIFFERENTIATION
@@ -29,7 +24,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET
+      USE DECLARATIONS_KHIONE, ONLY: NC_FRA, SALINITY, THERMAL_BUDGET,
+     &                               DYN_ICOVER
       USE INTERFACE_KHIONE, EX_NOMVAR_KHIONE => NOMVAR_KHIONE
       IMPLICIT NONE
 !
@@ -73,6 +69,8 @@
         TEXTE (20) = 'CHARACTERISTICS                 '      !   ICETYPE
         TEXTE (21) = 'PARTICLES NUMBER                '
         TEXTE (22) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTPR(23) = 'PARTICLES NUMBER S              '
+        TEXTPR(24) = 'TOTAL CONCENTRATION OF FRAZIL S '
 !
 ! TEXTPR IS USED TO READ PREVIOUS COMPUTATION FILES.
 ! IN GENERAL TEXTPR=TEXTE BUT YOU CAN FOLLOW UP A COMPUTATION
@@ -101,6 +99,8 @@
         TEXTPR(20) = 'CHARACTERISTICS                 '
         TEXTPR(21) = 'PARTICLES NUMBER                '
         TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTPR(23) = 'PARTICLES NUMBER S              '
+        TEXTPR(24) = 'TOTAL CONCENTRATION OF FRAZIL S '
 !
 !-----------------------------------------------------------------------
 !
@@ -129,6 +129,8 @@
         TEXTPR(20) = 'CHARACTERISTICS                 '
         TEXTPR(21) = 'PARTICLES NUMBER                '
         TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTPR(23) = 'PARTICLES NUMBER S              '
+        TEXTPR(24) = 'TOTAL CONCENTRATION OF FRAZIL S '
 !
 ! TEXTPR SERT A LA LECTURE DES FICHIERS DE CALCULS PRECEDENTS
 ! A PRIORI TEXTPR=TEXTE MAIS ON PEUT ESSAYER DE FAIRE UNE SUITE
@@ -156,6 +158,8 @@
         TEXTPR(20) = 'CHARACTERISTICS                 '
         TEXTPR(21) = 'PARTICLES NUMBER                '
         TEXTPR(22) = 'TOTAL CONCENTRATION OF FRAZIL   '
+        TEXTPR(23) = 'PARTICLES NUMBER S              '
+        TEXTPR(24) = 'TOTAL CONCENTRATION OF FRAZIL S '
 !
       ENDIF
 !
@@ -206,14 +210,18 @@
 !       1 - OPEN WATER
 !       2 - STATIC BODER ICE
       MNEMO(20)  = 'ICETYPE '
-!     TOTAL ICE THICKNESS
+!     TOTAL NUMBER OF PARTICLES
       MNEMO(21)  = 'NTOT    '
-!     TOTAL ICE THICKNESS
+!     TOTAL CONCENTRATION
       MNEMO(22)  = 'CTOT    '
+!     TOTAL NUMBER OF PARTICLES
+      MNEMO(23)  = 'NTOTS   '
+!     TOTAL CONCENTRATION
+      MNEMO(24)  = 'CTOTS   '
 !
 !     THE LAST RANK
 !
-      ILAST = 22
+      ILAST = 24
       INEXT = ILAST+1
 !
 !-----------------------------------------------------------------------
@@ -221,26 +229,70 @@
 !     FRAZIL CONCENTRATIONS
 !
       IF(THERMAL_BUDGET) THEN
-        DO I=1,NC_FRA
-          WRITE(CHAR2,'(I2)') I
-          TEXTE(ILAST+I)  = 'FRAZIL CLASS '
-     &                      //ADJUSTL(CHAR2)//''
-          TEXTPR(ILAST+I) = 'FRAZIL CLASS '
-     &                      //ADJUSTL(CHAR2)//''
-          MNEMO(ILAST+I)  = 'F'//ADJUSTL(CHAR2)//'   '
-          TEXTE(ILAST+I+NC_FRA)='NB PARTICLE '
-     &                          //ADJUSTL(CHAR2)//' '
-          TEXTPR(ILAST+I+NC_FRA)  = 'NB PARTICLE '
-     &                              //ADJUSTL(CHAR2)//' '
-          MNEMO(ILAST+I+NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'   '
-        ENDDO
-        TEXTE(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
-        TEXTPR(ILAST+2*NC_FRA+1) = 'TEMPERATURE        '
-        MNEMO(ILAST+2*NC_FRA+1) = 'TEMP    '
+        IF(NC_FRA.EQ.1) THEN
+          TEXTE(ILAST+1) = 'FRAZIL       '
+          TEXTPR(ILAST+1) = 'FRAZIL       '
+          MNEMO(ILAST+1) = 'F       '
+          TEXTE(ILAST+2) = 'NB PARTICLE  '
+          TEXTPR(ILAST+2) = 'NB PARTICLE  '
+          MNEMO(ILAST+2) = 'N       '
+          TEXTE(ILAST+3) = 'FRAZIL S     '
+          TEXTPR(ILAST+3) = 'FRAZIL S     '
+          MNEMO(ILAST+3) = 'SF      '
+          TEXTE(ILAST+4) = 'NB PARTICLE S'
+          TEXTPR(ILAST+4) = 'NB PARTICLE S'
+          MNEMO(ILAST+4) = 'SN      '
+        ELSE
+          DO I=1,NC_FRA
+            WRITE(CHAR2,'(I2)') I
+            TEXTE(ILAST+I)  = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//''
+            TEXTPR(ILAST+I) = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//''
+            MNEMO(ILAST+I)  = 'F'//ADJUSTL(CHAR2)//'   '
+            TEXTE(ILAST+I+NC_FRA)='NB PARTICLE '
+     &                            //ADJUSTL(CHAR2)//' '
+            TEXTPR(ILAST+I+NC_FRA)  = 'NB PARTICLE '
+     &                                //ADJUSTL(CHAR2)//' '
+            MNEMO(ILAST+I+NC_FRA)  = 'N'//ADJUSTL(CHAR2)//'   '
+            TEXTE(ILAST+I+2*NC_FRA)  = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//'S'
+            TEXTPR(ILAST+I+2*NC_FRA) = 'FRAZIL CLASS '
+     &                        //ADJUSTL(CHAR2)//'S'
+            MNEMO(ILAST+I+2*NC_FRA)  = 'SF'//ADJUSTL(CHAR2)//'  '
+            TEXTE(ILAST+I+3*NC_FRA)='NB PARTICLE '
+     &                            //ADJUSTL(CHAR2)//' '
+            TEXTPR(ILAST+I+3*NC_FRA)  = 'NB PARTICLE '
+     &                                //ADJUSTL(CHAR2)//'S'
+            MNEMO(ILAST+I+3*NC_FRA)  = 'SN'//ADJUSTL(CHAR2)//'  '
+          ENDDO
+        ENDIF
+        TEXTE(ILAST+4*NC_FRA+1) = 'TEMPERATURE        '
+        TEXTPR(ILAST+4*NC_FRA+1) = 'TEMPERATURE        '
+        MNEMO(ILAST+4*NC_FRA+1) = 'TEMP    '
+        TEXTE(ILAST+4*NC_FRA+2) = 'TEMPERATURE S      '
+        TEXTPR(ILAST+4*NC_FRA+2) = 'TEMPERATURE S      '
+        MNEMO(ILAST+4*NC_FRA+2) = 'TEMPS   '
         IF(SALINITY) THEN
-          TEXTE(ILAST+2*NC_FRA+2) = 'SALINITY        '
-          TEXTPR(ILAST+2*NC_FRA+2) = 'SALINITY        '
-          MNEMO(ILAST+2*NC_FRA+2) = 'SAL     '
+          TEXTE(ILAST+4*NC_FRA+3) = 'SALINITY        '
+          TEXTPR(ILAST+4*NC_FRA+3) = 'SALINITY        '
+          MNEMO(ILAST+4*NC_FRA+3) = 'SAL     '
+          TEXTE(ILAST+4*NC_FRA+4) = 'SALINITY S      '
+          TEXTPR(ILAST+4*NC_FRA+4) = 'SALINITY S      '
+          MNEMO(ILAST+4*NC_FRA+4) = 'SALS     '
+        ENDIF
+        IF(DYN_ICOVER) THEN
+          IF(SALINITY) THEN
+            I=2
+          ELSE
+            I=0
+          ENDIF
+          TEXTE(ILAST+4*NC_FRA+I+3) = 'ICE COVER FRAC. '
+          TEXTPR(ILAST+4*NC_FRA+I+3) = 'ICE COVER FRAC. '
+          MNEMO(ILAST+4*NC_FRA+I+3) = 'DYNCOVC '
+          TEXTE(ILAST+4*NC_FRA+I+4) = 'ICE COVER THICK.'
+          TEXTPR(ILAST+4*NC_FRA+I+4) = 'ICE COVER THICK.'
+          MNEMO(ILAST+4*NC_FRA+I+4) = 'DYNCOVT '
         ENDIF
       ENDIF
 
@@ -249,16 +301,16 @@
 !
 !-----------------------------------------------------------------------
 !
-!     DIFFERENTIATORS
+!     DIFFERENTIATORS !TODO FIX INDICES IF USED
 !
-      IF(NADVAR.GT.0) THEN
-        DO I=1,NADVAR
-          TEXTE(ILAST+I)  = NAMES_ADVAR(I)
-          TEXTPR(ILAST+I) = NAMES_ADVAR(I)
-          WRITE(CHAR2,'(I2)') I
-          MNEMO(ILAST+I) = 'AD'//ADJUSTL(CHAR2)//'    '
-        ENDDO
-      ENDIF
+!      IF(NADVAR.GT.0) THEN
+!        DO I=1,NADVAR
+!          TEXTE(ILAST+I)  = NAMES_ADVAR(I)
+!          TEXTPR(ILAST+I) = NAMES_ADVAR(I)
+!          WRITE(CHAR2,'(I2)') I
+!          MNEMO(ILAST+I) = 'AD'//ADJUSTL(CHAR2)//'    '
+!        ENDDO
+!      ENDIF
 !
 !-----------------------------------------------------------------------
 !

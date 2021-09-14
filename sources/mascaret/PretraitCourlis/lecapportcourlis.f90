@@ -32,6 +32,7 @@ Subroutine  LecApportCourlis( &
 !
 !=========================================================================
 
+use M_MY_GLOBAL_VAR_SED
 use M_SOURCE_TRACER_T     ! Definition du type TRACEUR_T
 use M_APPORT_T            ! Definition du type APPORT_T
 use M_CL_COURLIS_T        ! Definition du type CL_COURLIS_T
@@ -129,6 +130,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
 !=========================================================================
 ! BOUCLE DE DEFINITION SUR LES APPORTS
 !=========================================================================
+
   Do iApport = 1, NbApports
 
     ! Nom de la source
@@ -139,8 +141,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
     ApportVase(iApport)%NumeroLoi  = MOTINT(ADRESS(1,614)+iApport-1)
     ApportSable(iApport)%NumeroLoi = MOTINT(ADRESS(1,615)+iApport-1)
 
-    ! Test sur les numeros de loi
-    If (ApportVase(iApport)%NumeroLoi  <= 0)    Then
+    ! Test sur les numeros de loi ==> a adapter pour le bedload (glute pour l'instant)
+    If (ApportVase(iApport)%NumeroLoi  <= 0 .and. &
+        suspension_option .eqv. .true. )    Then
       write(txt,'(a,i3,a)') 'Numero de loi de l''apport ', &
                             iApport                      , &
                             ' de Vase ou Sable'
@@ -216,7 +219,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'errreur
   LoiVaseAmont  = MOTINT(ADRESS(1,612))
   LoiSableAmont  = MOTINT(ADRESS(1,613))
 
-  If ((LoiVaseAmont <= 0)) Then
+  ! Test sur les numeros de loi ==> a adapter pour le bedload (glute pour l'instant)
+  If ((LoiVaseAmont <= 0) .and. suspension_option .eqv. .true.) Then
     Erreur%Numero = 408
     Erreur%ft   = err_408
     Erreur%ft_c = err_408c

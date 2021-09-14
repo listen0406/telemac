@@ -20,7 +20,21 @@ PRINTOUT PERIOD FOR DROGUES         = 10
 
 \section{Visualisation of results}
 \label{sec:droguesfile}
-The format of the drogues output file is specified by the keyword \telkey{DROGUES FILE FORMAT}. The default value for the file format is TECPLOT. In this case, the drogues are written to the file given by the keyword \telkey{ASCII DROGUES FILE}. Alternatively, the file format can be BKINPCL.  In this case, the drogues are written to the file given by the keyword \telkey{BINARY DROGUES FILE}. The output file is a PCL file which can be read by the BlueKenue software.  The TECPLOT file is an ASCII file written in a format compatible with the TECPLOT software. If this tool is not available, it is quite easy to get the coordinates of the different drogue positions to export them to another viewer. It is also possible to develop a new drogue output format, but this must be done in the subroutine \telfile{UTIMP\_DROGUES}.
+The format of the drogues output file is specified by the keyword
+\telkey{DROGUES FILE FORMAT}.
+The default value for the file format is TECPLOT.
+In this case, the drogues are written to the file given by the keyword
+\telkey{ASCII DROGUES FILE}.
+Alternatively, the file format can be BKBINPCL.
+In this case, the drogues are written to the file given by the keyword
+\telkey{BINARY DROGUES FILE}.
+The output file is a PCL file which can be read by the BlueKenue software.
+The TECPLOT file is an ASCII file written in a format compatible with the
+TECPLOT software.
+If this tool is not available, it is quite easy to get the coordinates of the
+different drogue positions to export them to another viewer.
+It is also possible to develop a new drogue output format, but this must be done
+in the subroutine \telfile{UTIMP\_DROGUES}.
 
 Within TECPLOT, in order to add the Tecplot \telkey{ASCII DROGUES FILE} to TELEMAC
 result data already loaded, select ``Add to current data'' set in the

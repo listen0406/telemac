@@ -157,7 +157,7 @@
      &       (T2%R(I), T1%R(I), VK, GRAV,
      &       VCOEFF%ADR(1)%P%R(I),VCOEFF%ADR(2)%P%R(I),CP)
           IF(CP.LT.-0.9D0) THEN
-            CP = 0.75D0*T1%R(I)*
+            CP = 1.5D0*T1%R(I)*
      &           VCOEFF%ADR(1)%P%R(I)/ 
      &           VCOEFF%ADR(2)%P%R(I)/VCOEFF%ADR(2)%P%R(I)
           ENDIF

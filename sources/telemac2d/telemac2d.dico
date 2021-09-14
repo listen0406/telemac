@@ -24,9 +24,9 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-3,5-11,13-19,21-45,47-64,66-108,110-119 OUT OF 113
-/ REAL INDEX USED: 1-22,24-86 OUT OF  85
-/ LOGICAL INDEX USED: 1-61 OUT OF  61
+/ INTEGER INDEX USED: 1-108,111-120 OUT OF 118
+/ REAL INDEX USED: 1-92 OUT OF  92
+/ LOGICAL INDEX USED: 1-64 OUT OF  64
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
 /-------------------------------------------------------------------------------
@@ -2087,6 +2087,40 @@ AIDE =
 AIDE1 =
 'Name of the file containing stage-discharge curves.'
 /
+NOM = 'COEFFICIENT DE RELAXATION DES COURBES DE TARAGE'
+NOM1 = 'STAGE-DISCHARGE CURVES RELAXATION COEFFICIENT'
+TYPE = REAL
+INDEX = 91
+TAILLE = 1
+DEFAUT = 0.02
+DEFAUT1 = 0.02
+MNEMO = 'RELAX\_STA\_DIS'
+RUBRIQUE =
+'HYDRO';'CONDITIONS AUX LIMITES AUTRES';''
+RUBRIQUE1 =
+'HYDRO';'BOUNDARY CONDITIONS OTHERS';''
+NIVEAU = 2
+AIDE =
+'Coefficient de relaxation utilise pour l interpolation de la cote de
+surface libre en fonction du debit a partir de la courbe de tarage
+(pour \telkey{COURBES DE TARAGE} = 1).
+Si mis a 1., la cote est imposee instantanement, ce qui correspond a la
+courbe de tarage et peut provoquer des instabilites.
+Entre 0. et 1., un delai est introduit pour l imposition de cette
+courbe de tarage, ce qui constitue un compromis entre valeur cible
+provenant de la courbe de tarage et de potentielles oscillations.
+Voir le manuel utilisateur de \telemac{2D} pour plus de details.'
+AIDE1 =
+'Relaxation coefficient used to interpolate free surface elevation
+with respect to flowrate from the stage-discharge curve
+(for \telkey{STAGE-DISCHARGE CURVES} = 1).
+If set to 1., the elevation is instantaneously prescribed corresponding
+to the stage-discharge curve, but this may lead to instabilities.
+Setting a value between 0. and 1., a delay is introduced to prescribe
+this stage-discharge curve, that is a compromise between the goal of the
+stage-discharge curve and possible instabilities.
+Read the \telemac{2D} user manual for more details.'
+/
 NOM = 'PROFILS DE VITESSE'
 NOM1 = 'VELOCITY PROFILES'
 TYPE = INTEGER
@@ -2569,6 +2603,173 @@ AIDE1 =
 'Zones file, with on every line:\\
 point number   zone number.'
 /
+NOM = 'MODELE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN MODEL'
+TYPE = INTEGER
+INDEX = 4
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'NONNEWTMODEL'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Choix du modele non-newtonien :
+\begin{itemize}
+\item 0 : Newtonien ;
+\item 1 : Bingham ;
+\item 2 : Herschel-Bulkley.
+\end{itemize}'
+AIDE1 =
+'Choice of the non-newtonian model:
+\begin{itemize}
+\item 0: Newtonian,
+\item 1: Bingham,
+\item 2: Herschel-Bulkley.
+\end{itemize}'
+/
+NOM = 'OPTION DU MODELE DE BINGHAM'
+NOM1 = 'BINGHAM OPTION'
+TYPE = INTEGER
+INDEX = 20
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTBGHM'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Option pour le modele de Bingham :
+\begin{itemize}
+\item 1 : Papanastasiou (1987) exponential regularization ;
+\item 2 : Effective viscosity with cross formulation (Shao \& Lo 2003) ;
+\item 3 : Rickenmann (1990) Cubic equation.
+\end{itemize}'
+AIDE1 =
+'Bingham model option:
+\begin{itemize}
+\item 1: Papanastasiou (1987) exponential regularization,
+\item 2: Effective viscosity with cross formulation (Shao \& Lo 2003),
+\item 3: Rickenmann (1990) Cubic equation.
+\end{itemize}'
+/
+NOM = 'VISCOSITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN VISCOSITY'
+TYPE = REAL
+INDEX = 23
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'NN\_VISC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Viscosite dynamique du fluide non-newtonien [Pa.s].'
+AIDE1 =
+'Non-newtonian dynamic viscosity [Pa.s].'
+/
+NOM = 'CONTRAINTE D''ELASTICITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN YIELD STRESS'
+TYPE = REAL
+INDEX = 87
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'NN\_YIELD'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Valeur de la contrainte d elasticite du fluide
+ non-newtonien [Pa].'
+AIDE1 =
+'Non-newtonian yield stress [Pa].'
+/
+NOM = 'RESISTANCE LAMINAIRE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K'
+TYPE = REAL
+INDEX = 88
+TAILLE = 1
+DEFAUT = 24.
+DEFAUT1 = 24.
+MNEMO = 'NN\_K'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Parametre $k$ de resistance laminaire du fluide non-newtonien.'
+AIDE1 =
+'Non-newtonian laminar resistance parameter $k$.'
+/
+NOM = 'DENSITE DU FLUIDE NON-NEWTONIEN'
+NOM1 = 'NON-NEWTONIAN FLUID DENSITY'
+TYPE = REAL
+INDEX = 89
+TAILLE = 1
+DEFAUT = 1000.
+DEFAUT1 = 1000.
+MNEMO = 'NN\_RHO'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Densite du fluide non-newtonien, correspond a la densite des
+sediments si le modele pseudo biphasique est actif [kg/m$^3$].'
+AIDE1 =
+'Non-newtonian fluid density, correspond to the sediment density
+if the pseudo-biphasic model is activated [kg/m$^3$].'
+/
+NOM = 'MODELE NON-NEWTONIEN PSEUDO DIPHASIQUE'
+NOM1 = 'NON-NEWTONIAN PSEUDO-BIPHASIC MODEL'
+TYPE = LOGICAL
+INDEX = 62
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'NN\_BIPHASIC'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Modele pseudo-diphasique avec densite variable.'
+AIDE1 =
+'Non-newtonian pseudo biphasic model with variable density.'
+/
+NOM = 'INDICE POUR LE MODELE DE HERSCHEL-BULKLEY'
+NOM1 = 'HERSCHEL-BULKLEY POWER-LAW INDEX'
+TYPE = REAL
+INDEX = 90
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'NN\_N'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'NON-NEWTONIEN'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'NON-NEWTONIAN'
+NIVEAU = 0
+AIDE =
+'Indice de la puissance $n$ dans le modele de Herschel-Bulkley.'
+AIDE1 =
+'Herschel-Bulkley power law index $n$.'
+/
 ////////////////////////////////////////////////////////////////////////
 /////// 2.3.2-METEOROLOGY
 ////////////////////////////////////////////////////////////////////////
@@ -2999,6 +3200,32 @@ Possible values are:
 \item SERAFIND: classical double precision format in \tel,
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}'
+/
+NOM = 'FORMAT LIBRE POUR FICHIER DE DONNEES ATMOSPHERIQUES'
+NOM1 = 'FREE FORMAT FOR ATMOSPHERIC DATA FILE'
+TYPE = LOGICAL
+INDEX = 63
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'FREE\_ATMO'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 1
+AIDE =
+'Indique si le fichier de donnees atmospheriques (ASCII ou binaire)
+doit suivre le format requis par le module \telfile{METEO\_TELEMAC}
+ou s il peut etre manipule en dehors de ce module.
+Si l on doit programmer un traitement particulier pour ce fichier,
+par exemple avec l option \telkey{OPTION DU VENT} = 3, mettre a OUI.'
+AIDE1 =
+'Indicates if the atmospheric data file (ASCII or binary) has to follow
+the format expected by the \telfile{METEO\_TELEMAC} module
+or if it can be handled outside this module.
+If a special treatment has to be implemented for this file, e.g. with
+option \telkey{OPTION FOR WIND} = 3, set to YES.'
 /
 NOM = 'OPTION POUR RATIO DES PERTES INITIALES'
 NOM1 = 'OPTION FOR INITIAL ABSTRACTION RATIO'
@@ -4427,6 +4654,24 @@ AIDE =
 AIDE1 =
 'Desired Courant number when \telkey{VARIABLE TIME-STEP} is set to YES.'
 /
+NOM = 'NOMBRE DE FOURIER SOUHAITE'
+NOM1 = 'DESIRED FOURIER NUMBER'
+TYPE = REAL
+INDEX = 92
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+MNEMO = 'FWTD'
+RUBRIQUE =
+'PARAMETRES GENERAUX';'TEMPS';''
+RUBRIQUE1 =
+'GENERAL PARAMETERS';'TIME';''
+NIVEAU = 0
+AIDE =
+'Nombre de Fourier souhaite en cas de pas de temps variable.'
+AIDE1 =
+'Desired Fourier number when \telkey{VARIABLE TIME-STEP} is set to YES.'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 3.2-LOCATION
 ////////////////////////////////////////////////////////////////////////
@@ -5815,6 +6060,142 @@ AIDE1 =
 'Sets the value of the implicitation coefficient for the diffusion of
 velocity.'
 /
+NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES VITESSES'
+NOM1 = 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
+TYPE = INTEGER
+INDEX = 12
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVISUV'
+CHOIX =
+'1="elements finis P1 explicites"';
+'2="flux a deux points"';
+'3="flux a deux points reconstruit"'
+CHOIX1 =
+'1="explicit P1 finite element"';
+'2="two points flux"';
+'3="reconstructed two points flux"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis :
+\begin{itemize}
+\item 1 : elements finis P1 explicites ;
+\item 2 : flux a deux points ;
+\item 3 : flux a deux points reconstruit.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: explicit P1 finite element ;
+\item 2: two points flux ;
+\item 3: reconstructed two points flux.
+\end{itemize}'
+/
+NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
+TYPE = INTEGER
+INDEX = 46
+TAILLE = 2
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVIST'
+CHOIX =
+'1="elements finis P1 explicites"';
+'2="flux a deux points"';
+'3="flux a deux points reconstruit"'
+CHOIX1 =
+'1="explicit P1 finite element"';
+'2="two points flux"';
+'3="reconstructed two points flux"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis :
+\begin{itemize}
+\item 1 : elements finis P1 explicites ;
+\item 2 : flux a deux points ;
+\item 3 : flux a deux points reconstruit.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: explicit P1 finite element ;
+\item 2: two points flux ;
+\item 3: reconstructed two points flux.
+\end{itemize}'
+/
+NOM = 'OPTION POUR LA RECONSTRUCTION DU SCHEMA RTPF'
+NOM1 = 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
+TYPE = INTEGER
+INDEX = 120
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'OPTRTPF'
+CHOIX =
+'1="reconstructions avec gradients de sous-cellule"';
+'2="reconstructions avec gradients de cellule"'
+CHOIX1 =
+'1="reconstructions with subcell gradients"';
+'2="reconstructions with cell gradients"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du type de reconstruction pour le schema RTPF :
+\begin{itemize}
+\item 1 : reconstructions avec gradients de sous-cellule ;
+\item 2 : reconstructions avec gradients de cellule.
+\end{itemize}'
+AIDE1 =
+'Choice of the reconstruction method for the RTPF scheme:
+\begin{itemize}
+\item 1: reconstructions with subcell gradients,
+\item 2: option 2.
+\end{itemize}'
+/
+NOM = 'OPTION DE LA CONDITION DE DIRICHLET POUR LA DIFFUSION VF'
+NOM1 = 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION'
+TYPE = INTEGER
+INDEX = 65
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'BNDTYP'
+CHOIX =
+'1="imposition faible"';
+'2="imposition forte"'
+CHOIX1 =
+'1="weak imposition"';
+'2="strong imposition"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du type de condition limite de dirichlet:
+\begin{itemize}
+\item 1 : faible ;
+\item 2 : fort.
+\end{itemize}'
+AIDE1 =
+'Choice of the dirichlet boundary condition type:
+\begin{itemize}
+\item 1: weak,
+\item 2: strong.
+\end{itemize}'
+/
 ////////////////////////////////////////////////////////////////////////
 ///// 4.6-AUTOMATIC DIFFERENTIATION
 ////////////////////////////////////////////////////////////////////////
@@ -7193,8 +7574,8 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Valeurs des traceurs a chacune des sources.
-toutes les sources pour le premier traceur
-puis toutes les sources du deuxieme traceur, etc.
+Tous les traceurs pour la premiere source
+puis tous les traceurs pour la deuxieme source, etc.
 (cf. manuel utilisateur).
 Par exemple, s''il y a 3 traceurs (T1, T2 et T3) et 2 sources
 (S1 et S2), la syntaxe suivante est utilisee :\\
@@ -7202,8 +7583,8 @@ S1\_T1;S1\_T2;S1\_T3;S2\_T1;S2\_T2;S2\_T3\\
 10.0; 10.0; 0.0;  0.0; 10.0; 10.0'
 AIDE1 =
 'Values of the tracers at the sources.
-All sources for the first tracer, then
-all sources for the second tracer, etc.
+All tracers for the first source, then
+all tracers for the second source, etc.
 (see user manual).
 For example, if there are 3 tracers (T1, T2 and T3)
 and 2 sources (S1 and S2), the following syntax is used:\\
@@ -8310,6 +8691,27 @@ AIDE =
 AIDE1 =
 'Description of breaches.'
 /
+NOM = 'LONGUEURS INITIALES DES BRECHES'
+NOM1 = 'INITIAL LENGTHS OF BREACHES'
+TYPE = LOGICAL
+INDEX = 64
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'LOGINB'
+RUBRIQUE =
+'OUVRAGES HYDRAULIQUES';'BRECHES';''
+RUBRIQUE1 =
+'HYDRAULIC STRUCTURES';'BREACHES';''
+NIVEAU = 0
+AIDE =
+'Variable logique pour indiquer si les longueurs initiales des breches
+sont connues. Si oui, les valeurs doivent etre donnees dans le
+\telkey{FICHIER DE DONNEES DES BRECHES}.'
+AIDE1 =
+'Logical to state if the initial lengths of breaches are known.
+If yes, values must be given in the \telkey{BREACHES DATA FILE}.'
+/
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES
 ////////////////////////////////////////////////////////////////////////
@@ -8945,7 +9347,8 @@ CHOIX =
 'WAQTEL';
 'KHIONE';
 'GAIA';
-'DELWAQ'
+'DELWAQ';
+''
 CHOIX1 =
 'SISYPHE';
 'TOMAWAC';
@@ -8953,14 +9356,15 @@ CHOIX1 =
 'WAQTEL';
 'KHIONE';
 'GAIA';
-'DELWAQ'
+'DELWAQ';
+''
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
 'COUPLAGE';'';''
 RUBRIQUE1 =
 'COUPLING';'';''
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Liste des codes avec lesquels on couple \telemac{2d} :
 \begin{itemize}
@@ -9461,46 +9865,6 @@ AIDE =
 AIDE1 =
 'Steering file for physical parameters of ice processes.'
 /
-NOM = 'PROCESSUS LIES AUX GLACES'
-NOM1 = 'ICE PROCESSES'
-TYPE = INTEGER
-INDEX = 110
-TAILLE = 1
-DEFAUT = 1
-DEFAUT1 = 1
-MNEMO = 'ICEPROCESS'
-RUBRIQUE =
-'COUPLAGE';'KHIONE';''
-RUBRIQUE1 =
-'COUPLING';'KHIONE';''
-NIVEAU = 1
-AIDE =
-'Donne le numero du processus des glaces, avec le numero defini sur la
-base multiplicative de nombres premiers (2, 3, 5, 7, 11, 13\ldots).
-Par exemple, 14 (= 2 $\times$ 7) rend actif les processus 2 et 7.
-Exception a la regle :
-\begin{itemize}
-\item si l entier est 1, il n y a pas de couplage ;
-\item si l entier est 0, tous les effets suivants sont inclus :
-\begin{itemize}
-\item 2 : bilan thermique ;
-\item 3 : \ldots
-\end{itemize}
-\end{itemize}'
-AIDE1 =
-'Provides the ice process number with the number being defined on the
-basis of a multiplication of primary numbers (2, 3, 5, 7, 11, 13\ldots).
-For instance, 14 (= 2 $\times$ 7) activates processes 2 and 7.
-Exception is for:
-\begin{itemize}
-\item if the number is 1, there will be no ice processes included,
-\item if the number is 0, all processes are included, as follows:
-\begin{itemize}
-\item 2: thermical budget,
-\item 3: \ldots
-\end{itemize}
-\end{itemize}'
-/
 ////////////////////////////////////////////////////////////////////////
 ///// 11.7-NESTOR INFO
 ////////////////////////////////////////////////////////////////////////
@@ -9600,7 +9964,7 @@ RUBRIQUE1 =
 'COUPLING';'NESTOR INFO';''
 COMPORT =
 'DISPLAY %NESTOR% = OUI'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Nom du fichier de reprise de \nestor.'
 AIDE1 =

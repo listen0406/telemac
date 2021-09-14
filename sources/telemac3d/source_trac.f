@@ -52,6 +52,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC !, ONLY: PATMOS
       USE INTERFACE_WAQTEL
+      USE INTERFACE_KHIONE
       USE INTERFACE_TELEMAC3D,EX_SOURCE_TRAC =>SOURCE_TRAC
 !
       USE DECLARATIONS_SPECIAL
@@ -108,6 +109,25 @@
      &   PATMOS,3,NPLAN,
      &   LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_WAQ'
+!
+      ENDIF
+!***********************************************************************
+!     KHIONE COUPLING
+!***********************************************************************
+      IF(INCLUS(COUPLING,'KHIONE'))THEN
+!
+!       MAIN ROUTINE FOR FRAZIL
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
+!
+        CALL SOURCE_FRAZIL
+!                  TEXP,TIMP,TN
+     &    ( NPOIN2,S0TA,S1TA,TRN,HPROP,U,V,
+     &      DT, CF, AK, EP, ITURBH,LT,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_RAD'
+        CALL SOURCE_RAD(NPOIN3,NPOIN2,NPLAN,ZPROP%R,RHO%R,S0TA)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OF SOURCE_RAD'
+!
 !
       ENDIF
 !

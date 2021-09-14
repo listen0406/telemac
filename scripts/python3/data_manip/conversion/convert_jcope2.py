@@ -24,7 +24,6 @@ r"""@author Sebastien E. Bourban and Noemie Durand
     Modification of the 3D output file, so the elevation of the top
       layer is the same as the elevation in the 2D file.
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #

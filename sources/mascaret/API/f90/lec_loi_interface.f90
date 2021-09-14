@@ -74,7 +74,7 @@ subroutine LEC_LOI_INTERFACE    ( &
   integer :: unite_temps     ! unite de temps des lois entres par clavier
   character(132) :: arbredappel_old
   character(len=256)  :: pathNode
-  character(len=1024) :: line
+  character(len=8192) :: line
 ! Traitement des erreurs
 
   type(ERREUR_T), intent(inout) :: Erreur

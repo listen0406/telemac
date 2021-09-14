@@ -21,6 +21,7 @@ GEOMETRY FILE                   = geo_wind_txy.slf
 RESULTS FILE                    = r2d_wind_txy_bin.slf
 PREVIOUS COMPUTATION FILE       = ini_wind_txy.slf
 BINARY ATMOSPHERIC DATA FILE    = atm_wind_txy.slf
+FREE FORMAT FOR ATMOSPHERIC DATA FILE = YES
 
 ORIGINAL DATE OF TIME = 1900;1;1
 ORIGINAL HOUR OF TIME = 0;8;20

@@ -96,22 +96,18 @@ class Mascaret():
         ld_library = os.getenv('LD_LIBRARY_PATH')
         self.logger.debug('LD_LIBRARY_PATH: {}'.format(ld_library))
         self.logger.info('Loading {}...'.format(libmascaret))
-        if sys.platform.startswith('linux') \
-           or sys.platform.startswith('darwin') \
-           or sys.platform.startswith('cygwin'):
-            try:
-                self.libmascaret = ctypes.CDLL(libmascaret)
-            except Exception as tbe:
-
-                self.logger.exception("Unable to load: {}. Check the "
-                                      "environment variable LIBMASCARET: {}"
-                                      .format(libmascaret, tbe))
-                raise SystemExit
-            else:
-                self.logger.info('Library loaded.')
-        else:
-            self.logger.error('Unsupported OS. Only macOS or Unix!')
+        try:
+            self.libmascaret = ctypes.CDLL(libmascaret)
+        except OSError:
             raise SystemExit
+        except Exception as tbe:
+
+            self.logger.exception("Unable to load: {}. Check the "
+                                  "environment variable LIBMASCARET: {}"
+                                  .format(libmascaret, tbe))
+            raise SystemExit
+        else:
+            self.logger.info('Library loaded.')
 
     def __init__(self, log_level='INFO'):
         """

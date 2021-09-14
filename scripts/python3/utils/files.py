@@ -25,8 +25,6 @@ r"""
 
     @brief
 """
-from __future__ import print_function
-
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
@@ -37,7 +35,6 @@ import difflib
 import codecs
 from os import path, walk, mkdir, getcwd, chdir, remove, rmdir, listdir,\
                     stat, makedirs
-from utils.exceptions import TelemacException
 try:
     from os import symlink
     SYMLINK_AVAIL = True
@@ -53,6 +50,7 @@ from urllib.error import HTTPError
 
 # ~~> dependencies towards other modules
 from utils.progressbar import ProgressBar
+from utils.exceptions import TelemacException
 
 # _____                   __________________________________________
 # ____/ Global Variables /_________________________________________/
@@ -62,7 +60,8 @@ from utils.progressbar import ProgressBar
 def check_sym_link(use_link):
     """
     Checking if symlink is available
-    @param use_link (boolean) option link instead of copy in the temporary folder
+    @param use_link (boolean) option link instead of copy in the temporary
+                              folder
     @return (boolean)
     """
     return SYMLINK_AVAIL and use_link
@@ -75,13 +74,14 @@ def check_sym_link(use_link):
 def recursive_glob(treeroot, pattern):
     """
     Returns list of files matching pattern in all subdirectories of treeroot
-    (to avoid usage of glob.glob with recursive argument which is not suppoted by Python >3.5)
+    (to avoid usage of glob.glob with recursive argument which is not suppoted
+     by Python >3.5)
 
     @param treeroot (str) Path of folder
     @param pattern (str) Pattern to search for
     """
     results = []
-    for base, dirs, files in walk(treeroot):
+    for base, _, files in walk(treeroot):
         goodfiles = filter(files, pattern)
         results.extend(path.join(base, f) for f in goodfiles)
     return results
@@ -195,7 +195,6 @@ def put_file_content(fle, lines):
                                  'utf-8'))
         pbar.finish()
     src_file.close()
-    return
 
 
 def add_file_content(fle, lines):
@@ -216,7 +215,6 @@ def add_file_content(fle, lines):
                              'utf-8'))
     pbar.finish()
     src_file.close()
-    return
 
 
 def create_directories(p_o):
@@ -233,7 +231,6 @@ def create_directories(p_o):
     while p_d != []:
         p_r = path.join(p_r, p_d.pop())
         mkdir(p_r)
-    return
 
 
 def symlink_file(src, dest):
@@ -335,7 +332,7 @@ def move_file2file(src, dest):
             time.sleep(5)  # /!\ addition for windows operating system
             try:
                 remove(dest)
-            except BaseException as excpt:
+            except BaseException:
                 raise TelemacException(
                     'I could not remove your existing file: '+dest)
     if path.exists(src):
@@ -345,7 +342,7 @@ def move_file2file(src, dest):
             time.sleep(5)  # /!\ addition for windows operating system
             try:
                 shutil.move(src, dest)
-            except BaseException as excpt:
+            except BaseException:
                 raise TelemacException(
                     'I could not move your file: ' + src
                     + '\n   ... maybe the detination exists?')
@@ -419,7 +416,7 @@ def match_safe(src, ex, safe, c_k):
                     time.sleep(5)  # /!\ addition for windows operating system
                     try:
                         remove(path.join(dir_p, dest))
-                    except Exception as excpt:
+                    except Exception:
                         raise TelemacException(
                             'I could not remove your existing file: '
                             + path.join(dir_p, dest))

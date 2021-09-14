@@ -12,7 +12,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     NPOIN      Number of points
-!>@param[in]     THETAW     Waves direction
+!>@param[in]     THETAW     Waves direction (deg wrt ox axis)
 !>@param[in]     THETAC     Current direction
 !>@param[in]     TOB        Current shear stress
 !>@param[in]     TOBW       Wave shear stress

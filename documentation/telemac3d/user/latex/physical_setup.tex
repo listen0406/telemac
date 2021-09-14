@@ -511,6 +511,11 @@ in the headline of this file (see the section 3.1 of the \waqtel user manual),
 \item 3: wind is variable in time and space,
 this option is not implemented as there are multiple choices of implementation.
 In this case, the user has to program him/herself the \telfile{METEO} subroutine.
+If the \telkey{ASCII ATMOSPHERIC DATA FILE} or the
+\telkey{BINARY ATMOSPHERIC DATA FILE} does not follow the format expected by the
+\telfile{METEO\_TELEMAC} module and implementation is required to handle them
+outside this module, the keyword \telkey{FREE FORMAT FOR ATMOSPHERIC DATA FILE}
+has to be set to YES (default = NO).
 An example of implementation is given in the \telemac{2D} validation test case
 ``wind\_txy'' (in folder examples/telemac2d/wind\_txy).
 \end{itemize}

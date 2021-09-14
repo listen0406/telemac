@@ -63,7 +63,7 @@ subroutine LEC_LOI    ( &
    integer :: mode_entree_loi ! type d'entree clavier/fichier
    integer :: unite_temps     ! unite de temps des lois entres par clavier
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    !character(132) :: !arbredappel_old
 
    ! Traitement des erreurs

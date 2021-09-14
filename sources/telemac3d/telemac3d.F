@@ -288,25 +288,13 @@
 !=======================================================================
 !
 !
-! TODO: temporary !!! Remove also in deall_telemac3d
+      ISUSP=0
       IF(.NOT.INCLUS(COUPLING,'GAIA  ').AND.PASS.LE.0) THEN
-        ISUSP=1
         SETDEP=-1
         NSUSP_TEL=0
-!
-        CALL ALLBLO(FLUDP, 'FLUDP ')
-        CALL ALLBLO(FLUDPT,'FLUDPT')
-        CALL ALLBLO(FLUER, 'FLUER ')
-!
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUDP,1,1,'FLUDP ',IELM2H,1,2,MESH2D)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUDPT,1,1,'FLUDPT',IELM2H,1,2,MESH2D)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUER,1,1,'FLUER ',IELM2H,1,2,MESH2D)
-!
-        ALLOCATE(NUM_ISUSP_ICLA(1))
-        NUM_ISUSP_ICLA(1)=1
-!
+        NUM_ISUSP_ICLA(1)=0
       ENDIF
-! temporary !!!
+!
 #if defined COMPAD
       CALL AD_TELEMAC3D_BEGIN
 #endif
@@ -1864,9 +1852,10 @@
      &    TA_SCE%ADR(ITRAC)%P%R,
      &    NUMLIQ%I,DIRFLU,NFRLIQ,VOLUT,ZT,ZPROP,CALCRAIN(5+ITRAC),
      &    PLUIE,PARAPLUIE,TRAIN(ITRAC),FLODEL,FLOPAR,SIGMAG,IPBOT%I,
-     &    MAXADV,FLUDPT%ADR(NUM_ISUSP_ICLA(ISUSP))%P,
-     &    FLUDP%ADR(NUM_ISUSP_ICLA(ISUSP))%P,
-     &    FLUER%ADR(NUM_ISUSP_ICLA(ISUSP))%P,VOLU2D,V2DPAR,SETDEP,
+     &    MAXADV,FLUDPT%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,
+     &    FLUDP%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,
+     &    FLUER%ADR(MAX(NUM_ISUSP_ICLA(MAX(ISUSP,1)),1))%P,VOLU2D,
+     &    V2DPAR,SETDEP,
      &    MULTI1,MULTI2,MULTI3,S3D_SETDEP,OPTSOU,
      &    ZN%R,OPTADV_TR(ITRAC),NCO_DIST,NSP_DIST,TB2)
 !
@@ -2124,6 +2113,39 @@
      &              S3D_CFDEP,S3D_EPAI0,S3D_TASSE,S3D_GIBSON,
      &              PRIVE,LISPRD)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE IMPSED'
+      ENDIF
+!
+! KHIONE OUTPUT
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
+        CALL OUTPUT_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    NPOIN2,        ! LOCAL NUMBER OF POINTS
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH2D,
+     &    VARSOR,        ! POINTERS TO TELEMAC VARIABLES
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETEHR TO WRITE THE VARIABLES AT AT
+     &    TA,
+     &    NPOIN3,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT_KHIONE'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT3D_KHIONE'
+        CALL OUTPUT3D_KHIONE(
+     &    TITCAS,        ! TITLE
+     &    AT,LT,         ! TIME AND TIME NUMBER
+     &    MESH3D,
+     &    MARDAT,        ! START DATE
+     &    MARTIM,        ! START TIME
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE HEADER
+     &    .FALSE.,       ! WHETHER TO WRITE THE FILE MESH
+     &    .TRUE.,        ! WHETHER TO WRITE THE VARIABLES AT AT
+     &    TA,
+     &    NPOIN3,NPLAN)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM OUTPUT3D_KHIONE'
       ENDIF
 !
 !=======================================================================

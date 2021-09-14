@@ -66,7 +66,7 @@ subroutine LEC_CASIER( &
    integer, allocatable :: itab(:)
    real(double), allocatable :: rtab(:)
    character(len=256)  :: pathNode
-   character(len=1024) :: line
+   character(len=8192) :: line
    !character(132) :: arbredappel_old
 
    !========================== Instructions ==============================

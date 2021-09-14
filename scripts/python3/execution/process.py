@@ -1,9 +1,9 @@
 r""" @brief collection of processing methods for runcode.py
 """
 
-from __future__ import print_function
 import shutil
 from os import path, chdir, listdir, getcwd, mkdir, remove
+from data_manip.computation.amp2wave import amp2wave
 from utils.files import symlink_file, get_file_content,\
                         put_file_content,\
                         is_newer
@@ -289,10 +289,11 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
             while 1:                              # VERTICAL SECTION FILES
                 nptime = 1
                 while 1:
-                    real_file_name = path.join(cas_dir,
-                                          file_name +
-                                          '_{0:03d}'.format(npsize) +
-                                          '-{0:03d}'.format(nptime))
+                    real_file_name = path.join(\
+                        cas_dir,
+                        file_name +
+                        '_{0:03d}'.format(npsize) +
+                        '-{0:03d}'.format(nptime))
                     if path.isfile(real_file_name):
                         base, ext = path.splitext(real_file_name)
                         i = 0
@@ -306,7 +307,8 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
                     tmp2_file_name = tmp_file_name\
                         + '_{0:03d}'.format(npsize)\
                         + '-{0:03d}'.format(nptime)
-                    # Temporary file not found exiting and increasing first npsize
+                    # Temporary file not found exiting and increasing first
+                    # npsize
                     if not path.isfile(tmp2_file_name):
                         # If not temporary file for first nptime we are done
                         if nptime == 1:
@@ -381,7 +383,8 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
             if not path.isfile(tmp_file_name):
                 xcpt.append({'name': 'process_ecr',
                              'msg': 'did not create outfile: ' +
-                            path.basename(file_name)+' ('+tmp_file_name+')'})
+                                    path.basename(file_name)+
+                                    ' ('+tmp_file_name+')'})
                 continue
             shutil.move(tmp_file_name, file_name)
             print('        moving: ' + path.basename(file_name))
@@ -394,7 +397,7 @@ def process_ecr(cas, cas_dir, sortiefile, ncsize):
         if not path.isfile(crun):
             xcpt.append({'name': 'process_ecr',
                          'msg': 'did not create listing file: ' +
-                         path.basename(cref)+' ('+crun+')'})
+                                path.basename(cref)+' ('+crun+')'})
             raise TelemacException(xcpt)  # raise full report
         shutil.copy(crun, cref)
         print('      copying: ' + path.basename(cref))
@@ -447,7 +450,6 @@ def process_artnim(cas, cas_dir):
         free-surface values for Artemis
     """
 
-    from pretel.transf_selafin import TransfSelafin
     # ~~> Output to the prost process
     value = cas.get('FREE SURFACE FILE')
     print('     +> '+value)
@@ -470,8 +472,8 @@ def process_artnim(cas, cas_dir):
         file_name_amp = path.join(cas_dir, value)
     if not path.isfile(file_name_amp):
         raise TelemacException(
-              'Could not find the file of amplitudes'
-              'and phases.:\n'+file_name_amp)
+            'Could not find the file of amplitudes'
+            'and phases.:\n'+file_name_amp)
 
     # ~~> Parameters
     tfrom = 2006.07
@@ -483,9 +485,8 @@ def process_artnim(cas, cas_dir):
     tstop = tfrom + ntimestep*tstep
 
     # ~~> Processing the new file
-    slf = TransfSelafin(file_name_amp, times=(tfrom, tstep, tstop))
-    slf.calc_free_surface_from_artemis()
-    slf.put_content(file_name_wfs)
+    amp2wave(file_name_amp, file_name_wfs,
+             start_time=tfrom, time_step=tstep, end_time=tstop)
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     return file_name_wfs
@@ -550,10 +551,10 @@ def process_executable(working_dir, pbin, plib, pobj, system,
     exe_file = path.join(pbin, code_name+system['sfx_exe'])
     if not path.exists(exe_file):
         raise TelemacException(
-              '\nNot able to find your default executable: ' +
-              exe_file + '\n' +
-              '\n ... you have to compile this module at least: ' +
-              code_name)
+            '\nNot able to find your default executable: ' +
+            exe_file + '\n' +
+            '\n ... you have to compile this module at least: ' +
+            code_name)
 
     # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     # ~~> All user fortran have been copied in user_fortran
@@ -597,10 +598,10 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         cmdo_file = path.join(pobj, code_name+'.cmdo')
         if not path.exists(cmdo_file):
             raise TelemacException(
-                  '\nNot able to find your OBJECT command line: ' +
-                  cmdo_file + '\n' +
-                  '\n ... you have to compile this module at least: ' +
-                  code_name)
+                '\nNot able to find your OBJECT command line: ' +
+                cmdo_file + '\n' +
+                '\n ... you have to compile this module at least: ' +
+                code_name)
         obj_cmd = get_file_content(cmdo_file)[0]
         # ~~ make the keys portable (no full path)
         for k in trace:
@@ -640,10 +641,10 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         cmdx_file = path.join(plib, code_name+'.cmdx')
         if not path.exists(cmdx_file):
             raise TelemacException(
-                 '\nNot able to find your EXECUTE command line: '
-                 + cmdx_file + '\n'
-                 + '\n ... you have to compile this module '
-                 'at least: ' + code_name)
+                '\nNot able to find your EXECUTE command line: '
+                + cmdx_file + '\n'
+                + '\n ... you have to compile this module '
+                'at least: ' + code_name)
         exe_cmd = get_file_content(cmdx_file)[0]
         # ~~ make the keys portable (no full path)
         for k in trace:
@@ -653,8 +654,8 @@ def process_executable(working_dir, pbin, plib, pobj, system,
         tail, code = mes.run_cmd(exe_cmd, False)
         if code != 0:
             raise TelemacException(
-                 'Could not link your executable (runcode=' +
-                 str(code)+').\n        '+tail)
+                'Could not link your executable (runcode=' +
+                str(code)+').\n        '+tail)
         print('         created: '+path.basename(exe_fort))
 
         # ~~ out of local compilation

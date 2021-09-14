@@ -51,11 +51,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION TEMP, AT, ERRTOCORR
-      INTEGER I, JG, II
+      DOUBLE PRECISION TEMP, ERRTOCORR
+      INTEGER I, JG
       LOGICAL RET
 !-----------------------------------------------------------------------
-      AT = DT*LT/PERCOU
       JG = J
       IF (NCSIZE > 1) JG = MESH%KNOLG%I(J)
       RET = .TRUE.

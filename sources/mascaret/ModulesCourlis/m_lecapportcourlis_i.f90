@@ -36,6 +36,7 @@ Subroutine  LecApportCourlis( &
 !
 !=========================================================================
 
+USE M_MY_GLOBAL_VAR_SED
 use M_SOURCE_TRACER_T     ! Definition du type TRACEUR_T
 use M_APPORT_T            ! Definition du type APPORT_T
 use M_CL_COURLIS_T        ! Definition du type CL_COURLIS_T

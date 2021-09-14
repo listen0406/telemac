@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|api
 module: api
-liborder: special damocles parallel hermes bief nestor ad sisyphe tomawac khione waqtel gaia telemac2d gretel partel telemac3d artemis api
+liborder: special damocles parallel hermes bief nestor ad sisyphe tomawac waqtel khione gaia telemac2d gretel partel telemac3d artemis api
 name: api
 
 [ad]
@@ -611,8 +611,8 @@ files: bief_def.f
   config_code.f
   gregtim.f
   jultim.f
-  check_sortgai.f
   addtracer.f
+  check_sortgai.f
   couple_mod.F
   bilant.f
   derive.f
@@ -743,9 +743,8 @@ files: declarations_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
   calcuw_gaia.f
-  read_fic_conc_gaia.f
-  cgl_gaia.f
   disimp_gaia.f
+  read_fic_conc_gaia.f
   qgl_gaia.f
   conlit_gaia.f
   corstr_gaia.f
@@ -847,7 +846,10 @@ files: interface_hermes.f
   set_bnd.f
   transfer_group_part_info.f
   get_data_var_list2.f
+  get_endianess.f
   get_error_message.f
+  get_file_format.f
+  set_endianess.f
 
 [khione]
 path: <root>|sources|khione
@@ -861,11 +863,16 @@ files: declarations_khione.f
   borice.f
   thermal_khione.f
   source_frazil.f
+  source_icover.f
+  source_thermal.f
   preres_khione.f
   output_khione.f
   friction_khione.f
-  source_icover.f
+  source_hydro_icover.f
   condice.f
+  preres3d_khione.f
+  output3d_khione.f
+  source_rad.f
 
 [nestor]
 path: <root>|sources|nestor
@@ -1261,7 +1268,6 @@ files: friction_def.f
   user_vvsce.f
   vvsce.f
   prosou.f
-  prosou_fv.f
   smagor.f
   spalallcl.f
   spalallin.f
@@ -1289,6 +1295,9 @@ files: friction_def.f
   cornor.f
   user_def_zones.f
   def_zones.f
+  intersect.f
+  intersect_seg.f
+  field_rec_seg.f
   user_href.f
   href.f
   initstr.f
@@ -1313,6 +1322,12 @@ files: friction_def.f
   trsce.f
   valro.f
   caldt.f
+  opp_grd.f
+  opp_var.f
+  diffusion_flux_fv.f
+  gradnod.f
+  gradnodt.f
+  diffusion_fv.f
   zerophi.f
   zeropsi.f
   cdl_cin.f
@@ -1329,7 +1344,6 @@ files: friction_def.f
   hyd_fv.f
   flux_fv.f
   exlim.f
-  gradnodt.f
   flux_trac.f
   fv_balance.f
   seg_neighbors.f
@@ -1337,15 +1351,16 @@ files: friction_def.f
   init_trac.f
   cdlproj.f
   majzz.f
-  gradnod.f
   gradz.f
   second_order.f
+  nonnewt_fv.f
   source_moment.f
   volfin.f
   wall_friction.f
   telemac2d.F
   coefro.f
   grad_zconv.f
+  pre_lecbreach.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1354,6 +1369,7 @@ files: declarations_telemac3d.f
   gotm_coupling.F
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
+  lecdon_telemac3d_khione.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1441,8 +1457,9 @@ files: declarations_telemac3d.f
   wstarw.f
   preadv.f
   phstat.f
-  user_preres_telemac3d.f
   vermoy.f
+  preres_telemac3d_khione.f
+  user_preres_telemac3d.f
   preres_telemac3d.f
   sacl3.f
   sapicl.f
@@ -1564,8 +1581,7 @@ files: declarations_tomawac.f
   speini.f
   user_limwac.f
   limwac.f
-  moudiss1.f
-  moudiss2.f
+  moudiss.f
   conwac.f
   filt_sa.f
   rpi_intr.f

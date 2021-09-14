@@ -60,7 +60,7 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,GRAV,TORDER,
      &                                LEO_TRAC,NPOIN,ICIN,SORDER,LT,HN,
      &                                U,V,CFLWTD,AT,TMAX,MESH,DTVARI,
-     &                                ENTET
+     &                                ENTET,DTCAS
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -82,7 +82,6 @@
 !
 !-----------------------------------------------------------------------
 !
-
       THEEND=.FALSE.
       IF(LEO.OR.LT.EQ.1) LEO_TRAC = .FALSE.
       LEO   =.FALSE.
@@ -91,7 +90,7 @@
       IF(DTVARI)THEN
 !   +++++++++++++++++++++++++
       DEJA=.FALSE.
-      DT = 1.E+12
+      DT = DTCAS
       EPSL = 0.01D0
 !
 !     KINETIC SCHEME
@@ -237,7 +236,6 @@
         STOP
       ENDIF
 !
-      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
       IF(CFLWTD.GE.1.D0) THEN
         IF(ENTET) THEN
           WRITE(LU,*) 'WARNING: CFL NOT GIVEN OR >1 !...! '

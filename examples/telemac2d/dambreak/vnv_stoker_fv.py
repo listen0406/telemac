@@ -104,7 +104,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.check_epsilons('kin2_seq:T2DRES', 'f2d_stoker-kin2.slf', eps=[1.])
         self.check_epsilons('kin2_par:T2DRES', 'f2d_stoker-kin2.slf', eps=[1.])
-        self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
+        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[1.])
 
         self.check_epsilons('zoka_seq:T2DRES', 'f2d_stoker-zoka.slf', eps=[1e-8])
         self.check_epsilons('zoka_par:T2DRES', 'f2d_stoker-zoka.slf', eps=[1e-8])

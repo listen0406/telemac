@@ -91,7 +91,6 @@ def main(recompile=True):
 
     chdir(vnv_working_dir)
 
-
     # Creation of the instance Telemac3d
     study = Telemac2d(path.basename(cas_file), user_fortran='user_fortran1',
                       comm=comm, stdout=0, recompile=recompile)

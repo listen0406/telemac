@@ -105,7 +105,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELM1,IELM2,IELMX,IELMY,NELEM,NELMAX,SIZXA
-      INTEGER NPT,NPT1,NPT2,NPOIN,NPMAX,DIMIKM,NPTFR
+      INTEGER NPT,NPT1,NPT2,NPOIN,NPMAX,DIMIKM
 !
       INTEGER, DIMENSION(:), POINTER :: IKLE
 !
@@ -232,7 +232,6 @@
 !
         ENDIF
 !
-        NPTFR= MESH%NPTFR
         NPOIN= MESH%NPOIN
         NPMAX= MESH%NPMAX
         DIMIKM=MESH%IKLEM1%DIM1

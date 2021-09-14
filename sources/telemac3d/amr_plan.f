@@ -49,7 +49,7 @@
 !history  C-T Pham (LNHE)
 !+        24/10/2017
 !+        V7P3
-!+        One argument has changed since V7P1 in MULT_INTERFACE_SEG, 
+!+        One argument has changed since V7P1 in MULT_INTERFACE_SEG,
 !+        the penultimate one (before NSEG)
 !+
 !
@@ -144,6 +144,7 @@
 !
       NELEM = MESH2D%NELEM
       ALLOCATE(YESNO(NSEG2),STAT=ERR)
+      CALL CHECK_ALLOCATE(ERR, 'YESNO')
 !     INITIALIZATION OF YESNO
       DO K=1,NSEG2
         YESNO(K)=.FALSE.
@@ -238,7 +239,7 @@
 !          BASED ON INTERPOLATED SOLUTION
 !       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-        IF(REFTYPE.EQ.'A') THEN ! ARC LENGTH          
+        IF(REFTYPE.EQ.'A') THEN ! ARC LENGTH
           DO IPLAN = 1,NPLAN-1
             DO IPOIN = 1,NPOIN2
               DSDZ = (INTSOL(IPOIN,IPLAN+1)-INTSOL(IPOIN,IPLAN)) /
@@ -274,7 +275,7 @@
      &                                      MONITOR(IPOIN,IPLAN+1))
           ENDDO
         ENDDO
-!        
+!
         DO IPLAN = 2,NPLAN-2
           DO IPOIN = 1,NPOIN2
             MONITOR(IPOIN,IPLAN) = SMONITOR(IPOIN,IPLAN)
@@ -288,7 +289,7 @@
         DO IPOIN = 1,NPOIN2
           NNEIGH(IPOIN) = 0.D0
         ENDDO
-!        
+!
         DO IPLAN = 1,NPLAN
           DO IPOIN = 1,NPOIN2
             SMONITOR(IPOIN,IPLAN) = 0.D0

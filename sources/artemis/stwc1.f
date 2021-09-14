@@ -57,8 +57,6 @@
 !
       INTEGER                       :: IFF,INDF,IFF1,IDD,INDD,IDD1
 !
-      INTRINSIC                     :: EXP
-!
 !-----------------------------------------------------------------------
 !     TOMAWAC SPECTRUM IS GIVEN AT DISCRETE FREQUENCIES AND DIRECTIONS
 !     THAT ARE COARSER THAN REQUIRED TO GIVE A SMOOTH ESTIMATE OF ENERGY

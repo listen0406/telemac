@@ -85,7 +85,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      INTEGER I,I0,IZ1,IZ2,IG,IGN,IGP,N
+      INTEGER I,I0,IZ1,IZ2,IG,N
 !
 !
       DOUBLE PRECISION GRE, GIM
@@ -337,13 +337,13 @@
 !       GLOBAL NUMBER OF THE BOUNDARY NODE PRECEDING I
 !       ******************************************
 !
-        IGN = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
+!       IGN = MESH%NBOR%I(MESH%KP1BOR%I(I+NPTFR))
 !
 !       ****************************************
 !       GLOBAL NUMBER OF THE BOUNDARY NODE FOLLOWING I
 !       ****************************************
 !
-        IGP = MESH%NBOR%I(MESH%KP1BOR%I(I))
+!       IGP = MESH%NBOR%I(MESH%KP1BOR%I(I))
 
 !       -------------------------------------------------
 !             COEFFICIENTS FOR AN INCIDENT WAVE

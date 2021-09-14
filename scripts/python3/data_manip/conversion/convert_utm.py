@@ -249,16 +249,16 @@ def to_latlon(easting, northing, zone_number, zone_letter=None,
             np.degrees(latitude))
 
 
-def from_latlon(latitude, longitude, force_zone_number=None,
+def from_latlon(longitude, latitude, force_zone_number=None,
                 force_zone_letter=None):
     """
     This function convert Latitude and Longitude to UTM coordinate
 
-    @param latitude (np.array)
-             Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
-
     @param longitude (np.array)
              Longitude between 180 deg W and 180 deg E, e.g. (-180.0 to 180.0).
+
+    @param latitude (np.array)
+             Latitude between 80 deg S and 84 deg N, e.g. (-80.0 to 84.0)
 
     @param force_zone_number (int)
              Zone Number is represented with global map numbers of an UTM Zone

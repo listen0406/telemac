@@ -44,7 +44,7 @@ class VnvStudy(AbstractVnvStudy):
         # charac run
         self.add_study('char_seq', 'telemac2d', 't2d_thacker2-charac.cas')
         # charac run in parallel
-        cas = TelemacCas('t2d_thacker-charac.cas', get_dico('telemac2d'))
+        cas = TelemacCas('t2d_thacker2-charac.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('char_par', 'telemac2d', 't2d_thacker2-charac_par.cas', cas=cas)
         del cas

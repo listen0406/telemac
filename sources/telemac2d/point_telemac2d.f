@@ -341,6 +341,12 @@
       IF(.NOT.ALLOCATED(MASTR2)) ALLOCATE(MASTR2(NTRAC))
       IF(.NOT.ALLOCATED(FLUTSOR)) ALLOCATE(FLUTSOR(NTRAC))
       IF(.NOT.ALLOCATED(FLUTENT)) ALLOCATE(FLUTENT(NTRAC))
+
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        IF(.NOT.ALLOCATED(VNX1)) ALLOCATE(VNX1(NPTFR))
+        IF(.NOT.ALLOCATED(VNY1)) ALLOCATE(VNY1(NPTFR))
+        IF(.NOT.ALLOCATED(YESNOFR)) ALLOCATE(YESNOFR(NPTFR))
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -1037,6 +1043,7 @@
         CALL BIEF_ALLVEC(1,CORR_UR,'COR_UR',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,CORR_VL,'COR_VL',NSEG,1,0,MESH)
         CALL BIEF_ALLVEC(1,CORR_VR,'COR_VR',NSEG,1,0,MESH)
+        CALL BIEF_ALLVEC(1,ALRTPF ,'ALRTPF',4*NSEG,1,0,MESH)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1432,7 +1439,6 @@
       CALL ALLBLO(FLUXT    ,'FLUXT ')
       CALL ALLBLO(FLUXT_OLD,'FLUTOL')
       CALL ALLBLO(FLUHTEMP ,'FLUHTE')
-      CALL ALLBLO(FLUHBTEMP,'FLUHBT')
       CALL ALLBLO(HT       ,'HT    ')
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL BIEF_ALLVEC(1,QU       ,'QU    ',IELM1,1        ,1,MESH)
@@ -1455,8 +1461,6 @@
      &                              MESH%NSEG*4**REF,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,NTRAC,1,'FLUHTE',
      &                              MESH%NSEG*4**REF,1,0,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,NTRAC,1,'FLUHBT',
-     &                              IELBH    ,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,NTRAC,1,'HT    ',
      &                              IELM1    ,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,NTRAC,1,'SMTR  ',
@@ -1465,7 +1469,6 @@
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
-          CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,1,1,'FLUHBT',0,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
           CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
         ENDIF
@@ -1480,7 +1483,6 @@
         CALL BIEF_ALLVEC_IN_BLOCK(FLUXT    ,1,1,'FLUXT ',0,1,0,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(FLUXT_OLD,1,1,'FLUTOL',0,1,0,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(FLUHTEMP ,1,1,'FLUHTE',0,1,0,MESH)
-        CALL BIEF_ALLVEC_IN_BLOCK(FLUHBTEMP,1,1,'FLUHBT',0,1,1,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(HT       ,1,1,'HT    ',0,1,1,MESH)
         CALL BIEF_ALLVEC_IN_BLOCK(SMTR     ,1,1,'SMTR  ',0,1,1,MESH)
         CALL BIEF_ALLVEC(1,FLUX_OLD ,'FLUOLD',0 , 1,0,MESH)
@@ -1740,7 +1742,7 @@
 !
       CALL POINT_METEO(T2D_FILES,T2ATMA,T2ATMB,MESH,IELMT,VENT,ATMOS,
      &                 INCLUS(COUPLING,'WAQTEL'),
-     &                 INCLUS(COUPLING,'KHIONE'))
+     &                 INCLUS(COUPLING,'KHIONE'),FREE_ATMO)
 !
 !=======================================================================
 !

@@ -260,6 +260,8 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
         tmp = f.read()
 
     #TODO: Build names automatically from TelemacDico
+    # Creating values for all kNOMi variable
+    # It will create the entry in the eficas catalog for each case [1-9] et *
     if code_name == 'TELEMAC2D':
         names = [
                 ("Ti", "tracer i etc."),
@@ -284,6 +286,9 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
                 ("kRi", "fraction of cohesive sediment of class i, in k layer"),
                 ("kSi", "mass of non cohesive sediment of class i, in k layer"),
                 ("kMi", "mass of cohesive sediment of class i, in k layer"),
+                ("SVXi", "sediment i viscosity along x axis (m2/s) - only 3D"),
+                ("SVYi", "sediment i viscosity along y axis (m2/s) - only 3D"),
+                ("SVZi", "sediment i viscosity along z axis (m2/s) - only 3D"),
                 ]
     elif code_name == 'SISYPHE':
         names = [

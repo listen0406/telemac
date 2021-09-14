@@ -18,7 +18,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac3d']
+        self.tags = ['telemac3d', 'postel3d']
 
     def _pre(self):
         """
@@ -29,6 +29,11 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_1',
                        'telemac3d',
                        't3d_pluie.cas')
+
+        # pluie parallel mode
+        self.add_study('p3d',
+                       'postel3d',
+                       'p3d_pluie.cas')
 
 
 

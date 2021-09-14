@@ -45,6 +45,7 @@
 !***********************************************************************
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_STBTEL, ONLY : MAX_SEG_PER_POINT
 !
       IMPLICIT NONE
 !
@@ -106,7 +107,7 @@
         NEW_POIN = 0
         NEW_ELEM = 0
 !
-        ALLOCATE(TAB(NPOIN,11,2))
+        ALLOCATE(TAB(NPOIN,MAX_SEG_PER_POINT,2))
 !
         DO I = 1,NPOIN
           INDICP(I) = 0
@@ -139,6 +140,14 @@
 !             CASE OF A NEW SEGMENT
               IF(.NOT.FOUND) THEN
                 INDICP(I1)=INDICP(I1)+1
+                IF(INDICP(I1).GT.MAX_SEG_PER_POINT) THEN
+                  WRITE(LU,*) "LIMIT REACHED"//NEW_LINE('(A)')
+     &              //"INCREASE 'MAX SEGMENTS PER POINT' "
+     &              //"IN YOUR STEERING FILE"
+     &              //NEW_LINE('A')//"CURRENT VALUE",MAX_SEG_PER_POINT
+                    CALL PLANTE(1)
+                    STOP
+                ENDIF
 !               SECOND POINT OF NEW SEGMENT
                 TAB(I1,INDICP(I1),1)=I2
 !               RANK OF MIDDLE POINT OF NEW SEGMENT
@@ -243,6 +252,14 @@
 !           CASE OF A NEW SEGMENT
             IF(.NOT.FOUND) THEN
               INDICP(I1)=INDICP(I1)+1
+              IF(INDICP(I1).GT.MAX_SEG_PER_POINT) THEN
+                WRITE(LU,*) "LIMIT REACHED"//NEW_LINE('(A)')
+     &            //"INCREASE 'MAX SEGMENTS PER POINT' "
+     &            //"IN YOUR STEERING FILE"
+     &            //NEW_LINE('A')//"CURRENT VALUE",MAX_SEG_PER_POINT
+                CALL PLANTE(1)
+                STOP
+              ENDIF
 !             SECOND POINT OF NEW SEGMENT
               TAB(I1,INDICP(I1),1)=I2
 !             RANK OF MIDDLE POINT OF NEW SEGMENT
@@ -331,7 +348,7 @@
 !       TAB(IPOIN,I,2) : MIDDLE POINT OF Ith SEGMENT STARTING WITH POINT
 !                        IPOIN
 !
-        ALLOCATE(TAB(NPOIN,11,2))
+        ALLOCATE(TAB(NPOIN,MAX_SEG_PER_POINT,2))
 !
         DO IPOIN = 1,NPOIN
           INDICP(IPOIN) = 0
@@ -361,6 +378,14 @@
 !           CASE OF A NEW SEGMENT
             IF(.NOT.FOUND) THEN
               INDICP(I1)=INDICP(I1)+1
+              IF(INDICP(I1).GT.MAX_SEG_PER_POINT) THEN
+                WRITE(LU,*) "LIMIT REACHED"//NEW_LINE('(A)')
+     &            //"INCREASE 'MAX SEGMENTS PER POINT' "
+     &            //"IN YOUR STEERING FILE"
+     &            //NEW_LINE('A')//"CURRENT VALUE",MAX_SEG_PER_POINT
+                CALL PLANTE(1)
+                STOP
+              ENDIF
 !             SECOND POINT OF NEW SEGMENT
               TAB(I1,INDICP(I1),1)=I2
 !             RANK OF MIDDLE POINT OF NEW SEGMENT

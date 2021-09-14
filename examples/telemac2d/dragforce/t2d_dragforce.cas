@@ -40,7 +40,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,M,F'
 TIME STEP               : 0.2
 NUMBER OF TIME STEPS    : 10000
 GRAPHIC PRINTOUT PERIOD : 1000
-LISTING PRINTOUT PERIOD : 100
+LISTING PRINTOUT PERIOD : 1000
 /
 /---------------------------------------------------------------------
 /                         CONDITIONS INITIALES

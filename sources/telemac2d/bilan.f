@@ -73,7 +73,7 @@
       USE INTERFACE_TELEMAC2D, EX_BILAN => BILAN
       USE DECLARATIONS_TELEMAC2D, ONLY : FLUX1_OLD,MASSE0,MASSE1,
      &                                   MASSE2,MASENT,MASSET,
-     &                                   FLUXN_OLD,NTRAC,TMAX
+     &                                   FLUXN_OLD
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_SUM
@@ -183,13 +183,7 @@
 !=======================================================================
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
-        IF(NTRAC.GT.0) THEN
-          CONTRIB = FLUXN_OLD*DT
-          FLUXN_OLD = FLUX1
-          IF(AT+DT.GE.TMAX) CONTRIB = FLUX1*DT
-        ELSE
-          CONTRIB = DT*( (1-GAMMA)*FLUX1_OLD + GAMMA*FLUX1)
-        ENDIF
+        CONTRIB = DT*( (1-GAMMA)*FLUX1_OLD + GAMMA*FLUX1)
         MASENT = MASENT - CONTRIB
       ELSE
         MASENT = MASENT - FLUX1*DT

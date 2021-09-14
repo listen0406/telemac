@@ -24,7 +24,6 @@ r"""@author Sebastien E. Bourban and Michael S. Turnbull
     @history 13/01/2012 -- Sebastien E. Bourban:
             Creates Insel class with associated methods including
 """
-from __future__ import print_function
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
