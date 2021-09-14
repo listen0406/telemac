@@ -275,7 +275,29 @@ subroutine PERMAT ( &
    izone = 0
    Z(J)  = ZINIT
    ZAM1  = ZINIT
-
+   !
+   ! INITIALISATION DE LA VALEUR CRITIQUE AU POINT J
+   ! C. Coulet (Artelia) : Lors du calcul entre J-1 et J, 
+   !    on a potentiellement un appel à ZC(J) qui peut ne pas être calculé
+   ! ------------------------------------
+   call CRITIQ (      &
+       ZCRIT        , & ! /RESULTATS/
+       J            , & ! /DONNEES NON MODIFIEES/
+       ZREF         , &
+       Q(J)         , & ! /DONNEES NON MODIFIEES
+       CF1(J)       , & !  (ARGUMENTS DE S.P APPELES)/
+       CF2(J)       , &
+       IDT          , &
+       XDT          , &
+       Profil       , &
+       ProfilPlan   , &
+       ModeleLit    , &
+       LoiFrottement, &
+       UniteListing , &
+       Erreur         & ! Erreur
+       )
+   ZC(J) = ZCRIT
+   !
    ! 1ER  TEST SUR LA CONDITION AVAL DU BIEF :
    ! COHERENCE AVEC LA COTE DES FONDS A L'AVAL
    ! -----------------------------------------
