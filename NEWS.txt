@@ -1,32 +1,63 @@
 Trunk
 ===========================
 
+GAIA: change and fix the convention for wave and current direction in GAIA:
+in degree and trigonometrical (wrt x-axis). New keyword (TRIGONOMETRICAL
+CONVENTION IN WAVE FILE) to define if the nautical or the trigonometrical
+convention is used in the TOMAWAC results file (to be defined only in case
+of reading this file without COUPLING WITH = TOMAWAC).
+
+KHIONE: major update
+  - Coupling with telemac3d (tracers and thermal budget)
+  - Mass-exchanges between suspended frazil ice and ice cover in 2D
+    with new test case (mass_exchanges-t2d) and user documentation
+  - Ice cover dynamics in 2D (part 1: advection of ice cover thickness
+    and surface fraction + thermal expansion and decay)
+  - New logic for flux limitors in frazil explicit sources
+  - New test case for border ice (saint_lawrence-t2d)
+  - New test cases with comparison to experimental data
+    for both mono-class and multi-class models i.e. racetrack_carstens-t2d
+    and racetrack_tsanghanley-t2d
+  - Seeding rate changed from volumic to surfacic
+  - New default value for keywords: FRAZIL CRYSTALS RADIUS,
+    MINIMUM NUMBER OF FRAZIL CRYSTALS, FRAZIL SEEDING RATE
+  - Ice cover pressure gradient momentum source term
+  - Ice cover friction composite law
+  - Radiative flux penetration as a function of turbidity
+    (when coupling with telemac3d)
+
+GAIA: fix options for bed roughness predictor. Inconsistency between dictionary
+and subroutine.
+
+TELEMAC-2D: new laws for breaching processes. A description is given in the user
+doc. The breach test case has been updated with these new laws.
+
 TELEMAC-2D/TELEMAC-3D: new keyword to define if the format of an ASCII or BINARY
 ATMOSPHERIC DATA FILE is free to be handled outside the METEO_TELEMAC module
 
 WAQTEL: fix bug of degradation law combined with another WAQTEL module in 2D
 
 TELEMAC-2D: finite volume update.
-    - New schemes available to solve diffusion problems with the finite volume framework:
-        1. Explicit P1 finite element with mass lumping (default),
-        2. TFP (Two Point Flux) finite volume scheme,
-        3. RTFP (Reconstructed Two Point Flux) finite volume scheme.
-    - The new schemes are available for both velocity and tracers and can be selected with the keywords:
-        - 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
-        - 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
-    - Implementation of a Fourier condition on time step to satisfy the diffusion
-      stability condition (similar to the CFL condition). 
-      Can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
-    - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose 
-      weak or strong imposition of the dirichlet condition in the diffusion flux.
-    - Two version are implemented for the RTPF scheme reconstructions which can be 
-      selected via the new keyword 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
-        1. reconstructions with subcell gradients (default),
-        1. reconstructions with cell gradients.
-    - Update of the finite volume documentation.
-    - New test cases for the validation of the finite volume diffusion schemes:
-      cone_diffusion, tracer_diffusion, tracer_diffusion_convergence.
-    - Fix major bug on inlet boundary condition for the advection schemes.
+  - New schemes available to solve diffusion problems with the finite volume framework:
+      1. Explicit P1 finite element with mass lumping (default),
+      2. TFP (Two Point Flux) finite volume scheme,
+      3. RTFP (Reconstructed Two Point Flux) finite volume scheme.
+  - The new schemes are available for both velocity and tracers and can be selected with the keywords:
+      - 'FINITE VOLUME SCHEME FOR VELOCITY DIFFUSION'
+      - 'FINITE VOLUME SCHEME FOR TRACER DIFFUSION'
+  - Implementation of a Fourier condition on time step to satisfy the diffusion
+    stability condition (similar to the CFL condition).
+    Can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
+  - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose
+    weak or strong imposition of the dirichlet condition in the diffusion flux.
+  - Two version are implemented for the RTPF scheme reconstructions which can be
+    selected via the new keyword 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
+      1. reconstructions with subcell gradients (default),
+      2. reconstructions with cell gradients.
+  - Update of the finite volume documentation.
+  - New test cases for the validation of the finite volume diffusion schemes:
+    cone_diffusion, tracer_diffusion, tracer_diffusion_convergence.
+  - Fix major bug on inlet boundary condition for the advection schemes.
 
 TELEMAC-2D/TELEMAC-3D: new keyword STAGE-DISCHARGE CURVES RELAXATION COEFFICIENT
 

@@ -213,7 +213,7 @@
 ! WAVE DATA
 ! --------
 !
-!>    Wave direction (deg wrt ox axis)    !!!!!some say oy axis!!!!!
+!>    Wave direction (deg trigo: wrt ox axis)
 !
       TYPE(BIEF_OBJ), TARGET :: THETAW
 !
@@ -1079,6 +1079,10 @@
 !>     C-VSM_FULL WRITES OUT (OR NOT) EVER
 !
       LOGICAL :: CVSM_OUT_FULL
+!
+!>    Logical for trigonometrical convention in wave file
+!
+      LOGICAL :: CONV_WAVES
 !
 !-----------------------------------------------------------------------
 !

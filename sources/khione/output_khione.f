@@ -3,7 +3,7 @@
 !                     ************************
 !
      &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
-     & TN)
+     & TN,NPOIN3,NPLAN)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -22,9 +22,10 @@
 !| ISVARS         !-->| 1: WRITE VARS; 0: DOES NOT WRITE VARS
 !| LT             |-->| CURRENT NUMBER OF OF TIME STEP
 !| MARTIM         |-->| START TIME
+!| M3D            |-->| TRUE IF CALLED BY T3D
 !| MESH           |-->| MESH STRUCTURE
 !| NPOIN          |-->| NUMBER OF NODES
-!| TELSOR         |-->| OUTPUT FOR TELEMAC2D
+!| TELSOR         |-->| OUTPUT FOR TELEMAC
 !| TITLE          |-->| STUDY TITLE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -45,6 +46,7 @@
       DOUBLE PRECISION,      INTENT(IN) :: AT
       INTEGER,               INTENT(IN) :: LT,NPOIN
       LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
+      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -86,7 +88,11 @@
       IF( ISVARS ) THEN
 !
 !       PREPARES THE RESULTS
-        CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN)
+        IF (PRESENT(NPOIN3)) THEN
+          CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN,NPOIN3,NPLAN)
+        ELSE
+          CALL PRERES_KHIONE(NPOIN,LT,TELSOR,TN)
+        ENDIF
 !
 !       OUTPUTS A STANDARD TIME STEP
         CALL BIEF_DESIMP(

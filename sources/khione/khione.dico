@@ -24,11 +24,10 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/
-/ INTEGER INDEX USED: 1-4,8-20,22-22,49 OUT OF  19
-/ REAL INDEX USED: 1-1,4-5,8-8,11-14,16-37,39-40,42-42,44-45,50-50,52-52,56-59,62-65,67-67,69-71,73-75,98 OUT OF  53
+/ INTEGER INDEX USED: 1-19,21-26,49-52 OUT OF  29
+/ REAL INDEX USED: 1-53,56-65,67-67,69-71,73-75,98 OUT OF  71
 / LOGICAL INDEX USED: 1-6,9-9,16-17 OUT OF   9
-/ STRING INDEX USED: 1-8,10-16,25-26,35-37 OUT OF  20
+/ STRING INDEX USED: 1-18,25-26,35-37 OUT OF  23
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -262,8 +261,7 @@ calcul avec la periodicite donnee par le mot cle \telkey{PERIODE DE
 SORTIES DES GLACES}.'
 AIDE1 =
 'Name of the file into which the computation results
-are written with a periodicity given by the keyword
-\telkey{ICE PRINTOUT PERIOD}.'
+are written with a periodicity given by TELEMAC'
 
 NOM = 'FORMAT DU FICHIER DES RESULTATS'
 NOM1 = 'RESULTS FILE FORMAT'
@@ -271,6 +269,67 @@ TYPE = STRING
 INDEX = 37
 TAILLE = 1
 MNEMO = 'ICE\_FILES(ICERES)\%FMT'
+DEFAUT = 'SERAFIN '
+DEFAUT1 = 'SERAFIN '
+NIVEAU = 2
+CHOIX =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN ';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Format du \telkey{FICHIER DES RESULTATS}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}'
+AIDE1 =
+'Format of the \telkey{RESULTS FILE}. Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}'
+
+NOM = 'FICHIER DES RESULTATS 3D'
+NOM1 = '3D RESULTS FILE'
+TYPE = STRING
+INDEX = 9
+MNEMO = 'ICE\_FILES(ICER3D)\%NAME'
+TAILLE = 0
+SUBMIT = 'ICER3D-WRITE;ICER3D;FACUL;BIN;ECR;SELAFIN'
+/DEFAUT = ''
+/DEFAUT1 = ''
+NIVEAU = 1
+APPARENCE = 'LISTE IS FICHIER'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats du
+calcul avec la periodicite donnee par TELEMAC'
+AIDE1 =
+'Name of the file into which the computation results
+are written with a periodicity given by the keyword
+\telkey{ICE PRINTOUT PERIOD}.'
+
+NOM = 'FORMAT DU FICHIER DES RESULTATS 3D'
+NOM1 = '3D RESULTS FILE FORMAT'
+TYPE = STRING
+INDEX = 17
+TAILLE = 1
+MNEMO = 'ICE\_FILES(ICER3D)\%FMT'
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
 NIVEAU = 2
@@ -573,7 +632,15 @@ CHOIX =
 'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
 'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
 'TEMP="WATER TEMPERATURE"';
-'SAL="SALINITY OF WATER"'
+'SAL="SALINITY OF WATER"';
+'DYNCOVC="DYNAMIC ICE COVER CONCENTRATION"';
+'DYNCOVT="DYNAMIC ICE COVER THICKNESS"';
+'NTOTS="TOTAL NUMBER OF PARTICLES"';
+'CTOTS="TOTAL CONCENTRATION OF FRAZIL"';
+'SFi="CONCENTRATION OF FRAZIL FOR CLASS i"';
+'SNi="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
+'TEMPS="WATER TEMPERATURE"';
+'SALS="SALINITY OF WATER"'
 CHOIX1 =
 'PHCL="SOLRAD CLEAR SKY"';
 'PHRI="SOLRAD CLOUDY"';
@@ -600,7 +667,15 @@ CHOIX1 =
 'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
 'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
 'TEMP="WATER TEMPERATURE"';
-'SAL="SALINITY OF WATER"'
+'SAL="SALINITY OF WATER"';
+'DYNCOVC="DYNAMIC ICE COVER CONCENTRATION"';
+'DYNCOVT="DYNAMIC ICE COVER THICKNESS"';
+'NTOTS="TOTAL NUMBER OF PARTICLES AT SURFACE"';
+'CTOTS="TOTAL CONCENTRATION OF FRAZIL AT SURFACE"';
+'SFi="CONCENTRATION OF FRAZIL FOR CLASS i AT SURFACE"';
+'SNi="PARTICLE NUMBER OF FRAZIL FOR CLASS i AT SURFACE"';
+'TEMPS="WATER TEMPERATURE AT SURFACE"';
+'SALS="SALINITY OF WATER AT SURFACE"'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
 RUBRIQUE1 =
@@ -614,6 +689,47 @@ Le choix des separateurs est libre.'
 AIDE1 =
 'Names of variables that may be written in the
 \telkey{ICE RESULTS FILE}.
+Every variable is represented by a group of letters with
+any separator between them , ; or blank.'
+
+NOM = 'VARIABLES 3D POUR LES SORTIES GRAPHIQUES'
+NOM1 = 'VARIABLES FOR 3D GRAPHIC PRINTOUTS'
+TYPE = STRING
+MNEMO = 'VARD3D'
+INDEX = 18
+TAILLE = 1
+DEFAUT = ''
+DEFAUT1 = ''
+APPARENCE = 'LISTE IS EDITABLE'
+CHOIX =
+'NTOT="TOTAL NUMBER OF PARTICLES"';
+'CTOT="TOTAL CONCENTRATION OF FRAZIL"';
+'Z="ELEVATION Z"';
+'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
+'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
+'TEMP="WATER TEMPERATURE"';
+'SAL="SALINITY OF WATER"'
+CHOIX1 =
+'NTOT="TOTAL NUMBER OF PARTICLES"';
+'CTOT="TOTAL CONCENTRATION OF FRAZIL"';
+'Z="ELEVATION Z"';
+'Fi="CONCENTRATION OF FRAZIL FOR CLASS i"';
+'Ni="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
+'TEMP="WATER TEMPERATURE"';
+'SAL="SALINITY OF WATER"'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
+NIVEAU = 1
+AIDE =
+'Noms des variables que l''utilisateur veut ecrire dans
+le \telkey{FICHIER DES RESULTATS}.
+Chaque variable est representee par une lettre.
+Le choix des separateurs est libre.'
+AIDE1 =
+'Names of variables that may be written in the
+\telkey{RESULTS FILE}.
 Every variable is represented by a group of letters with
 any separator between them , ; or blank.'
 /
@@ -716,6 +832,26 @@ AIDE1 =
 'Determines whether a check of the mass-balance over
 the domain is done or not.'
 
+NOM = 'NOMBRE MAXIMUM DE FRONTIERES'
+NOM1 = 'MAXIMUM NUMBER OF BOUNDARIES'
+TYPE = INTEGER
+INDEX = 23
+TAILLE = 1
+DEFAUT = 30
+DEFAUT1 = 30
+MNEMO = 'MAXFRO'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'GLOBAL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'GLOBAL';''
+NIVEAU = 1
+AIDE =
+'nombre maximal de frontieres differentes dans le maillage.
+Sert au dimensionnement de la memoire, a augmenter si necessaire'
+AIDE1 =
+'maximal number of boundaries in the mesh.
+Used for dimensioning arrays. Can be increased if needed'
+
 NOM = 'VALIDATION'
 NOM1 = 'VALIDATION'
 TYPE = LOGICAL
@@ -747,6 +883,303 @@ which the computation is going to be compared with.
 The comparison is done by the subroutine \telfile{BIEF\_VALIDA},
 which can be modified so as to include, for example,
 a comparison with an exact solution.'
+/
+NOM = 'SCHEMA POUR LA CONVECTION DES TRACEURS'
+NOM1 = 'SCHEME FOR ADVECTION OF TRACERS'
+TYPE = INTEGER
+INDEX = 5
+TAILLE = 1
+DEFAUT = 5
+DEFAUT1 = 5
+MNEMO = 'SCHADVFRZL'
+CHOIX =
+'0="PAS DE CONVECTION"';
+'1="CARACTERISTIQUES"';
+'2="EXPLICITE + SUPG"';
+'3="EXPLICITE LEO POSTMA"';
+'4="EXPLICITE + MURD SCHEMA N"';
+'5="EXPLICITE + MURD SCHEMA PSI"';
+'13="SCHEMA N POUR BANCS DECOUVRANTS LP"';
+'14="SCHEMA N POUR BANCS DECOUVRANTS"';
+'15="SCHEMA ERIA - UNIQUEMENT 2D"'
+CHOIX1 =
+'0="NO ADVECTION"';
+'1="CHARACTERISTICS"';
+'2="EXPLICIT + SUPG"';
+'3="EXPLICIT LEO POSTMA"';
+'4="EXPLICIT + MURD SCHEME N"';
+'5="EXPLICIT + MURD SCHEME PSI"';
+'13="N-SCHEME FOR TIDAL FLATS LP"';
+'14="N-SCHEME FOR TIDAL FLATS"';
+'15="ERIA SCHEME - ONLY IN 2D"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 0
+AIDE =
+'Choix du schema de convection pour le frasil et le couvert,
+ERIA fonctionne uniquement en 2D.'
+AIDE1 =
+'Choice of the advection scheme for the frazil and the cover,
+ERIA works only in 2D.'
+/
+NOM = 'OPTION DU SCHEMA POUR LA CONVECTION DES TRACEURS'
+NOM1 = 'SCHEME OPTION FOR ADVECTION OF TRACERS'
+TYPE = INTEGER
+INDEX = 6
+TAILLE = 1
+DEFAUT = 4
+DEFAUT1 = 4
+MNEMO = 'OPTADV\_FRZL'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE =
+'Si schema PSI ou N : 1=explicite 2=predicteur-correcteur
+3=predicteur-correcteur deuxieme ordre en temps
+4=implicite'
+AIDE1 =
+'If N or PSI SCHEME: 1=explicit 2=predictor-corrector
+3= predictor-corrector second-order in time 4= implicit'
+/
+NOM = 'SCHEMA POUR LA DIFFUSION DU FRASIL EN 3D'
+NOM1 = 'SCHEME FOR DIFFUSION OF FRAZIL IN 3D'
+TYPE = INTEGER
+INDEX = 7
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SCHDFRZL'
+CHOIX =
+'0="PAS DE DIFFUSION"';
+'1="IMPLICITE"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+CHOIX1 =
+'0="NO DIFFUSION"';
+'1="IMPLICIT"';
+'2 ="VERTICAL DIFFUSION ONLY"'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE =
+'Permet de specifier si l''on utilise ou non la diffusion
+du frasil pour des simulations 3d.
+Les choix possibles sont :
+\begin{itemize}
+\item 0 : pas de diffusion,
+\item 1 : implicite;
+\item 2 : diffusion verticale seulement.
+\end{itemize}'
+AIDE1 =
+'Monitors the choice of the diffusion scheme
+for frazil in 3D simulations.
+Possible choices are:
+\begin{itemize}
+\item 0: no diffusion,
+\item 1: implicit,
+\item 2: vertical diffusion only.
+\end{itemize}'
+/
+NOM = 'SOLVEUR POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'SOLVER FOR DIFFUSION OF TRACERS'
+TYPE = INTEGER
+INDEX = 21
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'SLVFRZL(I)\%SLV'
+CHOIX =
+'1="GRADIENT CONJUGUE"';
+'2="RESIDU CONJUGUE"';
+'3="GRADIENT CONJUGUE SUR EQUATION NORMALE"';
+'4="ERREUR MINIMALE"';
+'5="GRADIENT CONJUGUE CARRE"';
+'6="CGSTAB"';
+'7="GMRES"';
+'8="SOLVEUR DIRECT"'
+CHOIX1 =
+'1="conjugate gradient"';
+'2="conjugate residual"';
+'3="conjugate gradient on a normal equation"';
+'4="minimum error"';
+'5="squared conjugate gradient"';
+'6="cgstab"';
+'7="gmres"';
+'8="direct solver"'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE =
+'Permet de choisir le solveur utilise pour la resolution de
+la suspension.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : gradient conjugue ;
+\item 2 : residu conjugue ;
+\item 3 : gradient conjugue sur equation normale ;
+\item 4 : erreur minimale ;
+\item 5 : gradient conjugue carre ;
+\item 6 : CGSTAB ;
+\item 7 : GMRES ;
+\item 8 : solveur direct.
+\end{itemize}'
+AIDE1 =
+'Choice of the solver for suspension resolution.
+Possible choices are:
+\begin{itemize}
+\item 1: conjugate gradient,
+\item 2: conjugate residual,
+\item 3: conjugate gradient on a normal equation,
+\item 4: minimum error,
+\item 5: squared conjugate gradient,
+\item 6: CGSTAB,
+\item 7: GMRES,
+\item 8: direct solver.
+\end{itemize}'
+/
+NOM = 'OPTION DU SOLVEUR POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'SOLVER OPTION FOR DIFFUSION OF TRACERS'
+TYPE = INTEGER
+INDEX = 50
+TAILLE = 1
+DEFAUT = 5
+DEFAUT1 = 5
+MNEMO = 'SLVFRZL(I)\%KRYLOV'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 2
+AIDE =
+'Dimension de l''espace de Krylov pour la methode GMRES (7).'
+AIDE1 =
+'Dimension of Krylov space for the GMRES method (7).'
+/
+NOM = 'MAXIMUM D''ITERATIONS POUR LE SOLVEUR POUR LES TRACEURS'
+NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR SOLVER FOR TRACERS'
+TYPE = INTEGER
+INDEX = 51
+TAILLE = 1
+DEFAUT = 60
+DEFAUT1 = 60
+MNEMO = 'SLVFRZL(I)\%NITMAX'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 2
+AIDE =
+'Limite le nombre d''iterations du solveur a chaque pas
+de temps pour le calcul de la diffusion du frasil.'
+AIDE1 =
+'Limits the number of solver iterations for the diffusion of
+frazil.'
+/
+NOM = 'PRECISION POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'ACCURACY FOR DIFFUSION OF TRACERS'
+TYPE = REAL
+INDEX = 7
+TAILLE = 0
+DEFAUT = 1.E-8
+DEFAUT1 = 1.E-8
+MNEMO = 'SLVFRZL\%EPS'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE =
+'Fixe la precision demandee pour le calcul de la diffusion
+du frasil. Une seule valeur est acceptee pour tous les
+solveurs.'
+AIDE1 =
+'Sets the accuracy needed for the computation of
+the diffusion of frazil. It is not possible to set different
+values for different solvers, only one is accepted.'
+/
+NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DES TRACEURS'
+NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS'
+TYPE = INTEGER
+INDEX = 52
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'SLVFRZL(I)\%PRECON'
+CHOIX =
+'0="AUCUN"';
+'2="DIAGONAL"';
+'3="DIAGONAL CONDENSEE"';
+'5="DIAGONAL A VALEURS ABSOLUES"';
+'7="CROUT"';
+'11="GAUSS-SEIDEL EBE"';
+'13="MATRICE DEFINIE PAR L UTILISATEUR"';
+'14="DIAGONAL ET CROUT"';
+'17="SOLVEUR DIRECT SUR LA VERTICALE"';
+'21="DIAGONAL CONDENSE ET CROUT"';
+'34="DIAGONAL ET SOLVEUR DIRECT SUR LA VERTICALE"'
+CHOIX1 =
+'0="no preconditioning"';
+'2="diagonal"';
+'3="diagonal condensed"';
+'5="diagonal with absolute values"';
+'7="Crout"';
+'11="Gauss-Seidel EBE"';
+'13="Matrix defined by the user"';
+'14="diagonal and Crout"';
+'17="direct solver on the vertical"';
+'21="diagonal condensed and Crout"';
+'34="diagonal and direct solver on the vertical"'
+RUBRIQUE =
+'FRASIL';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'FRAZIL';'NUMERICAL PARAMETERS'
+NIVEAU = 2
+AIDE =
+'Permet de preconditionner le systeme relatif
+a la diffusion du frasil. Les choix possibles sont :
+\begin{itemize}
+\item 0 : aucun ;
+\item 2 : diagonal ;
+\item 3 : diagonal avec matrice condensee en 3D;
+\item 5 : diagonal avec valeurs absolues en 3D ;
+\item 7 : Crout ;
+\item 11 : Gauss-Seidel EBE en 3D;
+\item 13 : matrice fournie par l''utilisateur en 3D ;
+\item 14 : diagonal et Crout ;
+\item 17 : solveur direct sur la verticale en 3D;
+\item 21 : diagonal condensee et Crout en 3D;
+\item 34 : diagonal et solveur direct sur la verticale en 3D.
+\end{itemize}'
+AIDE1 =
+'Choice of preconditioning for the diffusion of frazil.
+Possible choices are:
+\begin{itemize}
+\item 0: no preconditioning,
+\item 2: diagonal,
+\item 3: diagonal with the condensed matrix in 3D,
+\item 5: diagonal with absolute values in 3D,
+\item 7: Crout,
+\item 11: Gauss-Seidel EBE in 3D,
+\item 13: matrix defined by the user in 3D,
+\item 14: diagonal and Crout,
+\item 17: direct solver on the vertical in 3D,
+\item 21: diagonal condensed and Crout in 3D,
+\item 34: diagonal and direct solver on the vertical in 3D.
+\end{itemize}'
+/
 
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -763,8 +1196,6 @@ TAILLE = 1
 DEFAUT = 4
 DEFAUT1 = 4
 MNEMO = 'IFROT'
-/RUBRIQUE = 'USER PROPERTIES AND CONSTANTS'
-/RUBRIQUE1 = 'USER PROPERTIES AND CONSTANTS'
 CHOIX =
 '0="PAS DE FROTTEMENT"';
 '1="HAALAND"';
@@ -809,7 +1240,7 @@ The possible laws are as follows (refer to the Principle note):
 \end{itemize}'
 
 NOM = 'COEFFICIENT DE FROTTEMENT'
-NOM1 = 'FRICTION COEFFICIENT'
+NOM1 = 'ICE FRICTION COEFFICIENT'
 TYPE = REAL
 INDEX = 4
 TAILLE = 1
@@ -890,6 +1321,56 @@ lineairement en fonction de l''epaisseur du couvert de glace.'
 AIDE1 =
 'Selection between constant friction coefficient of linearly dependant
 on ice cover thickness.'
+
+NOM = 'MODELE POUR LE FROTTEMENT SOUS COUVERT'
+NOM1 = 'MODEL FOR UNDER COVER FRICTION'
+TYPE = INTEGER
+INDEX = 24
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'IFRIC'
+RUBRIQUE =
+'COUVERT DE GLACE';'PARAMETRES PHYSIQUES';'FROTTEMENT'
+RUBRIQUE1 =
+'ICE COVER';'PHYSICAL PARAMETERS';'FRICTION'
+NIVEAU = 0
+CHOIX =
+'1="FROTTEMENT SOUS COUVERT TOTAL"';
+'2="FROTTEMENT AVEC RATIO DE HAUTEUR D''EAU"'
+CHOIX1 =
+'1="UNDER COVER TOTAL FRICTION"';
+'2="FRICTION WITH RATIO ON WATER DEPTHS"'
+AIDE =
+'Selectionne un modele de frottement sous couvert.'
+AIDE1 =
+'Selection of a friction model for under cover'
+
+NOM = 'MODELE POUR LE GRADIENT DE PRESSION DE COUVERT'
+NOM1 = 'MODEL FOR THE ICE COVER PRESSURE GRADIENT'
+TYPE = INTEGER
+INDEX = 26
+TAILLE = 1
+DEFAUT = 2
+DEFAUT1 = 2
+MNEMO = 'IPRES'
+RUBRIQUE =
+'COUVERT DE GLACE';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'ICE COVER';'PHYSICAL PARAMETERS'
+NIVEAU = 0
+CHOIX =
+'0="PAS DE MODEL"';
+'1="MODELE EXPLICITE"';
+'2="MODELE IMPLICITE"'
+CHOIX1 =
+'0="NO MODEL"';
+'1="EXPLICIT MODEL"';
+'2="IMPLICIT MODEL"'
+AIDE =
+'Selectionne le modele pour le calcul du gradient de pression du couvert.'
+AIDE1 =
+'Selection of the model for ice cover pressure gradient'
 
 NOM = 'EPAISSEUR DE COUVERT DE GLACE CARACTERISTIQUE'
 NOM1 = 'EQUIVALENT SURFACE ICE THICKNESS'
@@ -1282,11 +1763,11 @@ RUBRIQUE =
 RUBRIQUE1 =
 'FRAZIL';'TURBULENCE'
 CHOIX =
-'1="WADIA (1974) AND BATCHELOR (1980)"';
-'2="CONSTANT NUSSELT NUMBER"'
+'1="CONSTANT NUSSELT NUMBER"';
+'2="WADIA (1974) AND BATCHELOR (1980)"'
 CHOIX1 =
-'1="WADIA (1974) AND BATCHELOR (1980)"';
-'2="CONSTANT NUSSELT NUMBER"'
+'1="CONSTANT NUSSELT NUMBER"';
+'2="WADIA (1974) AND BATCHELOR (1980)"'
 NIVEAU = 2
 
 NOM = 'RAYON DES CRISTAUX DE FRASIL'
@@ -1295,8 +1776,8 @@ TYPE = REAL
 MNEMO = 'RK\_FRZL'
 INDEX = 27
 TAILLE = 1
-DEFAUT = 1.E-4
-DEFAUT1 = 1.E-4
+DEFAUT = 1.2E-4
+DEFAUT1 = 1.2E-4
 APPARENCE =
 'DYNLIST'
 RUBRIQUE =
@@ -1319,7 +1800,7 @@ RUBRIQUE1 =
 'FRAZIL';'PHYSICAL PARAMETERS'
 NIVEAU = 2
 
-NOM = 'MODELE POUR LE CALCUL DE LA VITESSE DE FLOTTABILITE'
+NOM = 'MODELE POUR LE CALCUL DU VITESSE DE FLOTTAISON'
 NOM1 = 'MODEL FOR THE BUOYANCY VELOCITY'
 TYPE = INTEGER
 MNEMO = 'IBUOY'
@@ -1359,6 +1840,116 @@ RUBRIQUE1 =
 'FRAZIL';'CALIBRATION COEFFICIENT'
 NIVEAU = 2
 
+NOM = 'VALEURS INITIALES DE CONCENTRATION DU FRASIL'
+NOM1 = 'INITIAL FRAZIL CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 2
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'FRZL0'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'CONDITION INITIALE'
+RUBRIQUE1 =
+'FRAZIL';'INITIAL CONDITION'
+NIVEAU = 0
+AIDE =
+'Fixe les valeurs initiales de concentration en frasil.'
+AIDE1 =
+'Sets the initial values of frazil concentration.'
+/
+NOM =
+'VALEURS IMPOSEES DES CONCENTRATIONS DE FRASIL'
+NOM1 = 'PRESCRIBED FRAZIL CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 6
+TAILLE = 2
+MNEMO = 'PREFRZL'
+APPARENCE =
+'LIST'
+RUBRIQUE =
+'FRASIL';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'FRAZIL';'BOUNDARY CONDITIONS'
+NIVEAU = 0
+AIDE =
+'Valeurs de concentration en frasil imposees aux
+frontieres liquides entrantes. Les valeurs sont imposees a la premiere
+frontiere, puis la deuxieme etc. suivant la meme logique que pour les
+traceurs.'
+AIDE1 =
+'Frazil concentration values prescribed at the inflow
+boundaries. Determines the imposed value of frazil classes at the first
+boundary, then at the second and so on, with the same logic as tracers.'
+
+NOM = 'COEFFICIENT DE DIFFUSION DU FRASIL'
+NOM1 = 'COEFFICIENT FOR DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 9
+TAILLE = 2
+DEFAUT = 1.E-6;1.E-6
+DEFAUT1 = 1.E-6;1.E-6
+MNEMO = 'DIFFRZLNU'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 0
+AIDE =
+'Fixe la valeur du coefficient de diffusion du frasil en 2D.'
+AIDE1 =
+'Sets the value of the frazil diffusivity in 2D.'
+/
+NOM = 'COEFFICIENT DE DIFFUSION HORIZONTAL DU FRASIL'
+NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 10
+TAILLE = 2
+MNEMO = 'DNUFRZLH'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion horizontal du
+frasil, en 3D.
+C'' est un tableau avec une valeur par classe,
+ separation par un point virgule.'
+AIDE1 =
+'Sets the values of the horizontal diffusion of frazil in 3D.
+It is an array, with one value per class, separated by
+ semicolons.'
+/
+NOM = 'COEFFICIENT DE DIFFUSION VERTICAL DU FRASIL'
+NOM1 = 'COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 15
+TAILLE = 2
+MNEMO = 'DNUFRZLV'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion vertical du
+frasil, en 3D.
+C'' est un tableau avec une valeur par classe,
+separation par un point virgule.'
+AIDE1 =
+'Sets the values of the vertical diffusion of frazil in 3D.
+It is an array, with one value per class, separated by
+ semicolons.'
+/
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
 /   CLOGGING PROPERTIES, CONSTANTS AND ASCII RESULT FILE
@@ -1440,7 +2031,7 @@ DEFAUT1 = 0
 RUBRIQUE =
 'COLMATAGE';'CONDITION AUX LIMITES'
 RUBRIQUE1 =
-'CLOGGING';'BOUNDARIES CONDITION'
+'CLOGGING';'BOUNDARY CONDITIONS'
 NIVEAU = 1
 AIDE =
 'Liste des numeros de frontieres liquides ou des grilles de prises
@@ -1461,7 +2052,7 @@ APPARENCE =
 RUBRIQUE =
 'COLMATAGE';'CONDITION AUX LIMITES'
 RUBRIQUE1 =
-'CLOGGING';'BOUNDARIES CONDITION'
+'CLOGGING';'BOUNDARY CONDITIONS'
 NIVEAU = 1
 AIDE =
 'Liste des noeuds composant les sections sur lequelles
@@ -2380,12 +2971,12 @@ RUBRIQUE1 =
 CHOIX =
 '0="PAS D''ENSEMENCEMENT"';
 '1="SEUIL MINIMUM DE CONC."';
-'2="TAUX D''ENSEMENCEMENT CONSTANT"';
+'2="TAUX D''ENSEMENCEMENT SURFACIQUE CONSTANT"';
 '3="OPTIONS 1 AND 2"'
 CHOIX1 =
 '0="NO SEEDING"';
 '1="MINIMUM CONC. THRESHOLD"';
-'2="CONSTANT SEEDING RATE"';
+'2="CONSTANT SURFACIC SEEDING RATE"';
 '3="BOTH OPTIONS 1 AND 2"'
 AIDE =
 'Choix du modele d''ensemencement du frasil.'
@@ -2397,27 +2988,29 @@ NOM1 = 'FRAZIL SEEDING RATE'
 TYPE = REAL
 MNEMO = 'SEEDR'
 INDEX = 40
-TAILLE = 0
-DEFAUT = 50.
-DEFAUT1 = 50.
+TAILLE = 1
+DEFAUT = 100.
+DEFAUT1 = 100.
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'FRASIL';'PARAMETRES PHYSIQUES'
 RUBRIQUE1 =
 'FRAZIL';'PHYSICAL PARAMETERS'
 NIVEAU = 2
 AIDE =
-'Nombre de cristaux par unite de volume ajoutees par seconde.'
+'Nombre de cristaux par unite de surface ajoutees par seconde.'
 AIDE1 =
-'Number of crystals per unit volume added per second.'
+'Number of crystals per unit surface added per second.'
 
 NOM = 'NOMBRE MINIMUM DE CRISTAUX DE FRASIL'
 NOM1 = 'MINIMUM NUMBER OF FRAZIL CRYSTALS'
-TYPE = INTEGER
+TYPE = REAL
 MNEMO = 'MINNK'
-INDEX = 20
+INDEX = 51
 TAILLE = 0
-DEFAUT = 1000
-DEFAUT1 = 1000
+DEFAUT = 1.5E4
+DEFAUT1 = 1.5E4
 RUBRIQUE =
 'FRASIL';'PARAMETRES PHYSIQUES'
 RUBRIQUE1 =
@@ -2438,26 +3031,24 @@ DEFAUT1 = 0
 MNEMO = 'ATMOEXCH'
 CHOIX =
 '0="FORMULE LINEARISEE"';
-'1="MODELE A BILAN COMPLET"'
+'1="MODELE A BILAN COMPLET AVEC LES GLACES"'
 CHOIX1 =
 '0="LINEARISED FORMULA"';
-'1="MODEL WITH COMPLETE BALANCE"'
-RUBRIQUE =
-'THERMIQUE';'METEO'
-RUBRIQUE1 =
-'THERMAL BUDGET';'METEOROLOGICAL PROCESSES'
+'1="MODEL WITH COMPLETE BALANCE WITH ICE"'
+RUBRIQUE = 'THERMIQUE';'METEO'
+RUBRIQUE1 = 'THERMAL BUDGET';'METEOROLOGICAL PROCESSES'
 NIVEAU = 2
 AIDE =
 'Choix du modele d echanges entre l eau et l atmosphere.
 \begin{itemize}
-\item 0: formule linearisee (default) ;
-\item 1: modele a bilan complet.
+\item 0 : formule linearisee sans les glaces ;
+\item 1 : modele a bilan complet avec les glaces.
 \end{itemize}'
 AIDE1 =
 'Choice of the atmosphere-water exchange model.
 \begin{itemize}
-\item 0: linearised formula,
-\item 1: model with complete balance.
+\item 0: linearised formula without ice,
+\item 1: model with complete balance with ice.
 \end{itemize}'
 
 NOM = 'MODELE POUR L''ESTIMATION DES PARAMETRES DE TURBULENCE'
@@ -2465,8 +3056,8 @@ NOM1 = 'MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS'
 TYPE = INTEGER
 INDEX = 4
 TAILLE = 0
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = 1
+DEFAUT1 = 1
 MNEMO = 'ITURB'
 RUBRIQUE =
 'FRASIL';'TURBULENCE'
@@ -2495,21 +3086,276 @@ model,
 \item 2: values computed and given by \telemac{2D}.
 \end{itemize}'
 
-NOM = 'PRECIPITATION DU FRASIL'
-NOM1 = 'FRAZIL PRECIPITATION'
+NOM = 'PARAMETRES TURBULENTS CONSTANTS'
+NOM1 = 'CONSTANT TURBULENCE PARAMETERS'
+TYPE = REAL
+INDEX = 53
+TAILLE = 4
+DEFAUT = 9.6D-4;12.D-4;6.9E-5;8.7E-2
+DEFAUT1 = 9.6D-4;12.D-4;6.9E-5;8.7E-2
+MNEMO = 'KTURB'
+RUBRIQUE =
+'FRASIL';'TURBULENCE'
+RUBRIQUE1 =
+'FRAZIL';'TURBULENCE'
+NIVEAU = 0
+AIDE =
+'Parametres trubulents constants utilises pour calculer le nusselt 
+lorsqu''aucun modele n''est utilise i.e. k, eps, nut, alpha'
+AIDE1 =
+'Constant turbulence parameters used to compute nusselt when no 
+turbulence model is used i.e. k, eps, nut, alpha'
+
+NOM = 'COUVERT DE GLACE DYNAMIQUE'
+NOM1 = 'DYNAMIC ICE COVER'
 TYPE = LOGICAL
 INDEX = 6
 TAILLE = 0
 DEFAUT = NON
 DEFAUT1 = NO
-MNEMO = 'PREC'
+MNEMO = 'DYN\_ICOVER'
+RUBRIQUE =
+'COUVERT DE GLACE'
+RUBRIQUE1 =
+'ICE COVER'
+NIVEAU = 1
+AIDE =
+'Prise en compte du calcul du couvert de glace dynamique'
+AIDE1 =
+'Computation of dynamic ice cover.'
+
+NOM = 'EPAISSEUR MINIMALE DU COUVERT DE GLACE'
+NOM1 = 'MINIMAL THICKNESS OF ICE COVER'
+TYPE = REAL
+INDEX = 3
+TAILLE = 0
+DEFAUT = 1.E-3
+DEFAUT1 = 1.E-3
+MNEMO = 'PRE\_MIN'
+RUBRIQUE = 'FRASIL';'PRECIPITATION'
+RUBRIQUE1 = 'FRAZIL';'PRECIPITATION'
+AIDE =
+'Epaisseur minimale du couvert de glace'
+AIDE1 =
+'Minimal thickness of the ice cover'
+/
+NOM = 'VALEUR INITIALE DE CONCENTRATION DU COUVERT'
+NOM1 = 'INITIAL COVER CONCENTRATION VALUE'
+TYPE = REAL
+INDEX = 38
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'CONC0'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'FRASIL';'PRECIPITATION'
 RUBRIQUE1 =
 'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
 AIDE =
-'Prise en compte de le precipitation du frasil.'
+'Fixe les valeurs initiales de concentration du couvert.'
 AIDE1 =
-'Computation of the frazil precipitation.'
-
+'Sets the initial values of cover concentration.'
 /
+NOM =
+'VALEURS IMPOSEES DES CONCENTRATIONS DE COUVERT'
+NOM1 = 'PRESCRIBED COVER CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 41
+TAILLE = 2
+MNEMO = 'PRECONC'
+APPARENCE =
+'LIST'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
+AIDE =
+'Valeurs de concentration du couvert imposees aux
+frontieres liquides entrantes. Les valeurs sont imposees a la premiere
+frontiere, puis la deuxieme etc. suivant la meme logique que pour les
+traceurs.'
+AIDE1 =
+'Cover concentration values prescribed at the inflow
+boundaries. Determines the imposed value of cover concentration at
+the first boundary, then at the second and so on, with the same
+logic as tracers.'
+
+NOM = 'COEFFICIENT DE DIFFUSION DE LA CONCENTRATION DU COUVERT'
+NOM1 = 'COEFFICIENT FOR DIFFUSION OF COVER CONCENTRATION'
+TYPE = REAL
+INDEX = 43
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'DIFCONCNU'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
+AIDE =
+'Fixe la valeur du coefficient de diffusion de la concentration
+du couvert en 2D.
+C'' est un scalaire.'
+AIDE1 =
+'Sets the value of the cover concentration diffusivity in 2D.
+It is a scalar.'
+
+NOM = 'VALEUR INITIALE D''EPAISSEUR DU COUVERT'
+NOM1 = 'INITIAL COVER THICKNESS VALUE'
+TYPE = REAL
+INDEX = 46
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'THI0'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
+AIDE =
+'Fixe les valeurs initiales d''epaisseur du couvert.'
+AIDE1 =
+'Sets the initial values of cover thickness.'
+/
+NOM =
+'VALEURS IMPOSEES DE L''EPAISSEUR DU COUVERT'
+NOM1 = 'PRESCRIBED COVER THICKNESS VALUES'
+TYPE = REAL
+INDEX = 47
+TAILLE = 2
+MNEMO = 'PRETHI'
+APPARENCE =
+'LIST'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
+AIDE =
+'Valeurs d''epaisseur du couvert imposees aux
+frontieres liquides entrantes. Les valeurs sont imposees a la premiere
+frontiere, puis la deuxieme etc. suivant la meme logique que pour les
+traceurs.'
+AIDE1 =
+'Cover thickness values prescribed at the inflow
+boundaries. Determines the imposed value of cover concentration at
+the first boundary, then at the second and so on, with the same
+logic as tracers.'
+
+NOM = 'COEFFICIENT DE DIFFUSION DE L''EPAISSEUR DU COUVERT'
+NOM1 = 'COEFFICIENT FOR DIFFUSION OF COVER THICKNESS'
+TYPE = REAL
+INDEX = 48
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'DIFTHINU'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+NIVEAU = 0
+AIDE =
+'Fixe la valeur du coefficient de diffusion de l''epaisseur
+du couvert en 2D.
+C'' est un scalaire.'
+AIDE1 =
+'Sets the value of the cover thickness diffusivity in 2D.
+It is a scalar.'
+
+NOM = 'MODELE POUR LES ECHANGES ENTRE FRASIL ET COUVERT'
+NOM1 = 'MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER'
+TYPE = INTEGER
+INDEX = 25
+TAILLE = 0
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'IPREC'
+RUBRIQUE =
+'FRASIL';'PRECIPITATION'
+RUBRIQUE1 =
+'FRAZIL';'PRECIPITATION'
+CHOIX =
+'0="PAS D''ECHANGES "';
+'1="SIMPLE DEPOSITION"';
+'2="DEPOSITION AND EROSION"'
+CHOIX1 =
+'0="NO MASS EXCHANGE"';
+'1="SIMPLE DEPOSITION"';
+'2="DEPOSITION AND EROSION"'
+AIDE =
+'Choix du modele d''echange de masse entre frasil et couvert.
+\begin{itemize}
+\item 0 : pas d''echanges de masse,
+\item 1 : modele simple avec flux net de deposition.
+\item 2 : modele simple avec flux d''erosion et deposition.
+\end{itemize}'
+AIDE1 =
+'Choice for mass exchange model between frazil and ice cover.
+\begin{itemize}
+\item 0 : no mass exchange,
+\item 1 : simple model with net deposition flux.
+\item 2 : simple model with erosion and deposition flux.
+\end{itemize}'
+
+NOM = 'PROBABILITE DE DEPOSITION DE SOUS COUVERT DU FRAZIL'
+NOM1 = 'FRAZIL UNDER COVER DEPOSITION PROBABILITY'
+TYPE = REAL
+MNEMO = 'DEPK'
+INDEX = 60
+TAILLE = 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 0
+
+NOM = 'COEFFICIENT DE REENTRAINEMENT DU FRAZIL SOUS COUVERT'
+NOM1 = 'FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT'
+TYPE = REAL
+MNEMO = 'EROK'
+INDEX = 61
+TAILLE = 1
+DEFAUT = 1.E-4
+DEFAUT1 = 1.E-4
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 0
+
+NOM = 'COEFFICIENT D EXTINCTION DE LA LUMIERE'
+NOM1 = 'LIGHT EXTINCTION COEFFICIENT'
+TYPE = REAL
+INDEX = 49
+TAILLE = 1
+DEFAUT = 0.2
+DEFAUT1 = 0.2
+MNEMO = 'EXTINC'
+RUBRIQUE =
+'THERMIQUE';'PARAMETRES PHYSIQUES';''
+RUBRIQUE1 =
+'THERMAL BUDGET';'PHYSICAL PARAMETER';''
+NIVEAU = 1
+AIDE =
+'En m$^{-1}$ pour la penetration du flux radiatif en 3D.'
+AIDE1 =
+'In m$^{-1}$ for solar radiation penetration in 3D.'

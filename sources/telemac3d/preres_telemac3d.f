@@ -67,6 +67,7 @@
       USE BIEF
       USE INTERFACE_TELEMAC3D, EX_PRERES_TELEMAC3D => PRERES_TELEMAC3D
       USE DECLARATIONS_TELEMAC3D
+      USE DECLARATIONS_TELEMAC, ONLY : COUPLING
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -290,6 +291,14 @@
      &                  NPLAN,OPTBAN)
           ENDIF
         ENDDO
+      ENDIF
+!
+!=======================================================================
+! KHIONE RESULTS
+!=======================================================================
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        CALL PRERES_TELEMAC3D_KHIONE
       ENDIF
 !
 !=======================================================================

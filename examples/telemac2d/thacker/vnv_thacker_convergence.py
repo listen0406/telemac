@@ -90,6 +90,7 @@ class VnvStudy(AbstractVnvStudy):
                 cas.set('DURATION', self.duration)
                 cas.set('DESIRED COURANT NUMBER', self.CFL)
                 cas.set('VARIABLE TIME-STEP', self.variable_timestep)
+                cas.set('TIME STEP', 0.5)
             else:
                 cas.set('NUMBER OF TIME STEPS', int(self.duration/self.timestep))
 

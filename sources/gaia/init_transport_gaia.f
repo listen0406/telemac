@@ -3,7 +3,7 @@
 !               ******************************
 !
      &(HIDING,NSICLA,NPOIN,T1,T2,T3,T4,T5,T6,T7,T8,T9,
-     & T10,T11,T12,T14,CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,
+     & T10,T11,T12,T13,T14,CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,
      & COEFPN,SLOPEFF,SUSP,QS,QSCL,QSCL_C,QSCL_S,UNORM,U2D,V2D,HN,CF,MU,
      & TOB,TOBW,UW,TW,THETAW,FW,HOULE,ACLADM,UNLADM,KSP,KSR,
      & ICF,HIDFAC,XMVS0,XMVE,GRAV,VCE,HMIN,KARMAN,ZERO,PI,AC,CSTAEQ,
@@ -32,6 +32,7 @@
 !>@param[in,out] T10           Work bief_obj structure
 !>@param[in,out] T11           Work bief_obj structure
 !>@param[in,out] T12           Work bief_obj structure
+!>@param[in,out] T13           Work bief_obj structure
 !>@param[in,out] T14           Work bief_obj structure
 !>@param[in]     CHARR         Bedload
 !>@param[in]     QS_C          Bedload transport rate
@@ -115,7 +116,7 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS_C, QSXC, QSYC
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: CALFA_CL,SALFA_CL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12,T14
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12,T13,T14
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS,QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: COEFPN
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QSCL
@@ -215,7 +216,7 @@
      &        NPOIN,ICF,HIDFAC,XMVS0(I),XMVE,
      &        DCLA(I),GRAV,VCE,HMIN,XWC(I),KARMAN,ZERO,
      &        PI,SUSP,AC(I),HIDING,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
-     &        T11,T12,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
+     &        T11,T12,T13,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
      &        IELMT,SECCURRENT,SLOPEFF,
      &        COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &        BIJK,HOULE,H_TEL,

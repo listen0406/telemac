@@ -27,14 +27,15 @@
       USE DECLARATIONS_TELEMAC2D, ONLY: IND_SED,LITBOR,HN,U,V,TEXP,T1,S,
      &                                  MARTIM,MARDAT,LAMBD0,TIMP,CF,T1,
      &                                  T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,
-     &                                  T12,PHI0,NPOIN,NSEG,
+     &                                  T12,PHI0,NPOIN,NSEG,LT,
      &                                  NTRAC,NREJET,ISCE,NREG,
      &                                  TNP,PT_IN_POLY,TSCE2,SMH,H,DT,
      &                                  AT,V2DPAR,T,TN,TBOR,NBUSE,
-     &                                  ENTBUS,SORBUS,GRAV,AK,EP,ITURB
+     &                                  ENTBUS,SORBUS,AK,EP,ITURB,DEBUG
+
       USE DECLARATIONS_TELEMAC, ONLY: COUPLING,KENT
       USE METEO_TELEMAC, ONLY: PATMOS
-      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_PRE,NC_FRA,IND_S
+      USE DECLARATIONS_KHIONE, ONLY: IND_T,IND_FRA,IND_DCI,NC_FRA,IND_S
       USE INTERFACE_PARALLEL, ONLY : P_SUM
       USE INTERFACE_TELEMAC2D, EX_INIT_TRAC => INIT_TRAC
 !
@@ -67,10 +68,21 @@
 !     ********************
       IF(INCLUS(COUPLING,'KHIONE')) THEN
 !
-        CALL SOURCE_FRAZIL
-     &    ( NPOIN,TEXP,S,TN,HN,U,V,T1,S,MESH,
-     &      DT,AT+DT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB,GRAV )
-      ENDIF
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_THERMAL'
+          CALL SOURCE_THERMAL
+     &      ( NPOIN,TEXP%ADR(IND_T)%P%R,TN,HN%R,U,V,T1,S,MESH,
+     &        DT,AT,MARDAT,MARTIM,LAMBD0 )
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_THERMAL'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_FRAZIL'
+          CALL SOURCE_FRAZIL
+     &      ( NPOIN,TEXP,S,TN,HN,U,V,
+     &        DT,CF,AK,EP,ITURB,LT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_FRAZIL'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF SOURCE_ICOVER'
+          CALL SOURCE_ICOVER
+     &      (NPOIN,TEXP,TN,HN,DT)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_ICOVER'
+        ENDIF
 !
 !     LOOP ON TRACERS
       DO ITRAC=1,NTRAC
@@ -155,7 +167,7 @@
           IF(ITRAC.EQ.IND_T.OR.
 !       &     ITRAC.EQ.IND_FRA) THEN
      &      (ITRAC.GE.IND_FRA.AND.ITRAC.LE.IND_FRA+NC_FRA).OR.
-     &      ITRAC.EQ.IND_PRE.OR.ITRAC.EQ.IND_S) THEN
+     &      ITRAC.EQ.IND_DCI.OR.ITRAC.EQ.IND_S) THEN
             DO IS=1,NPOIN
               SMTR%ADR(ITRAC)%P%R(IS)=SMTR%ADR(ITRAC)%P%R(IS)+
      &                    TEXP%ADR(ITRAC)%P%R(IS)*H%R(IS)*V2DPAR%R(IS)
