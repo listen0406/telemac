@@ -241,12 +241,10 @@ class MascaretCas():
 
                 elif 'ALLOCATED' in self.dico.data[key]:
                     key_alloc = self.dico.data[key]['ALLOCATED']
-                    print(isinstance(value,list), value)
                     if isinstance(value, list):
                         value = [str(val) for val in value]
                     else:
                         value = str(value)
-                    print(value)
                     end_path = self.dico.data[key]['PATHNODE'].replace(
                             ' ', '').replace(self.dico.data[key_alloc]['ALLOCATE'], '')
                     if end_path == '':
