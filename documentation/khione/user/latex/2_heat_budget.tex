@@ -14,7 +14,7 @@ The thermal regime of the surface in contact with the atmosphere (water or ice) 
 \section{Surface heat exchange models}
 
 There are two options provided to the user depending on the availability of atmospheric data: a comprehensive thermal budget (based on cloud cover, solar radiation, precipitation, winds, humidity, etc.) and a linearized formulation, the parameters of which should be calibrated.
-The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL}:
+The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MODEL} (default = 0):
 \begin{lstlisting}
 0 : LINEARISED FORMULA
 1 : MODEL WITH COMPLETE BALANCE
@@ -27,8 +27,8 @@ The model must be selected via the keyword \telkey{ATMOSPHERE-WATER EXCHANGE MOD
 \subsection{Linear Approximation}
 
 The use of a simplified linearized formula has been popular in ice engineering since
-meteorological data necessary to compute full surface heat exchange may not be readily available. 
-Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the surface temperature and the air temperature, 
+meteorological data necessary to compute full surface heat exchange may not be readily available.
+Since the diurnal variation of solar radiation and air temperature could be important to some of the ice processes such as frazil ice evolution, the linearized expression may include a component proportional to the difference between the surface temperature and the air temperature,
 and an independent short wave radiation component (Dingman and Assur 1969):
 \begin{equation} \label{eq:philin}
 \phi = \phi_R + \alpha + \beta ( T_{a} - T_{s} )
@@ -66,8 +66,8 @@ in which,
 	\item  $\phi_R$ is the net short wave radiation, which is the difference between the incoming solar radiation $\phi_{ri}$ and the solar radiation reflected back to the atmosphere  $\phi_{rr}$,
 	\item  $\phi_B$ is the effective back radiation or terrestrial radiation, which is the net balance of the atmospheric long-wave radiation reaching the surface water $\phi_{ba}$, the fraction of the atmospheric radiation reflected back by the surface water $\phi_{br}$, and the long wave radiation emitted by the surface water $\phi_{bs}$,
 	\item  $\phi_E$ is the evaporation heat transfer,
-	\item  $\phi_H$ is the conductive or sensible heat transfer, 
-	\item  $\phi_P$ is the heat transfer due to precipitation, 
+	\item  $\phi_H$ is the conductive or sensible heat transfer,
+	\item  $\phi_P$ is the heat transfer due to precipitation,
     \item  $C_B$, $C_E$, $C_H$ and $C_P$ are calibration coefficient, with default values of $1$, that can be adjusted
     via the following keywords:
 \begin{lstlisting}
@@ -90,8 +90,8 @@ COEFFICIENT FOR CALIBRATION OF PRECIPITATION HEAT TRANSFERT
 \section{Heat exchanges in presence of ice cover}
 
 The total surface heat flux (from atmosphere to the surface) depends on the type of surface and therefore varies
-depending on whether there is ice cover or not. 
-The heat flux $\phi$ is noted $\phi_{aw}$ between the atmosphere and water and 
+depending on whether there is ice cover or not.
+The heat flux $\phi$ is noted $\phi_{aw}$ between the atmosphere and water and
 $\phi_{ai}$ between the atmosphere and the ice cover.
 Additionnally, when an ice cover is present, the heat exchange between water and the ice cover, noted $\phi_{wi}$ is modelled as well.
 A description of the heat exchanges in presence of ice cover is presented in Figure \ref{fig:heat_exchanges_icover}.
@@ -106,7 +106,7 @@ A description of the heat exchanges in presence of ice cover is presented in Fig
 
 The ice cover is characterized by a thickness $t_i$ and a surface fraction $C_i$, which both vary in space and time.
 The thickness evolution against time is a function of the heat fluxes on top and bottom of the ice sheet as presented in section \ref{section:thermal_growth_icover}.
-From the water perspective, when the water surface is fully covered, only the heat flux $\phi_{wi}$ is considered as opposed to the open water surface where only $\phi_{ai}$ affects water energy budget. 
+From the water perspective, when the water surface is fully covered, only the heat flux $\phi_{wi}$ is considered as opposed to the open water surface where only $\phi_{ai}$ affects water energy budget.
 In the case of a partially ice covered surface the heat flux affecting water temperature depends on $C_i$ as described in Equation \ref{heat_fluxes_water}.
 
 %===============================================================================
@@ -118,8 +118,8 @@ to $\phi_B$, $\phi_E$, $\phi_H$ and $\phi_P$ (used only in the complete balance 
 %===============================================================================
 \subsection{Solar radiation}
 
-The net solar radiation $\phi_R$ is the difference between 
-the incoming short wave radiation $\phi_{ri}$ (function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$ \cite{iqbal2012introduction}) 
+The net solar radiation $\phi_R$ is the difference between
+the incoming short wave radiation $\phi_{ri}$ (function of the radiation under clear skies $\phi_{cl}$, and the cloud cover $C$ \cite{iqbal2012introduction})
 and the short wave radiation reflected back to the atmosphere $\phi_{rr}$ when reaching water or ice surface.
 It can be expressed as follows:
 
@@ -127,7 +127,7 @@ It can be expressed as follows:
   \begin{aligned}
    \phi_R &= \phi_{ri} - \phi_{rr}, \\
    \phi_{ri} &= \phi_{cl} ( 1-0.0065C^2 ), \\
-   \phi_{rr} &= R_t \phi_{ri}, 
+   \phi_{rr} &= R_t \phi_{ri},
   \end{aligned}
 \end{equation}
 
@@ -145,7 +145,7 @@ in which
 in which,
 \begin{itemize}
    \item $\alpha$ is the solar altitude in degrees,
-   \item A and B are constants, depending on the amount of cloud cover, 
+   \item A and B are constants, depending on the amount of cloud cover,
    which can be computed by the following relationships (\cite{brady1969surface}):
 \end{itemize}
 
@@ -197,7 +197,7 @@ with
 \begin{equation} \label{eq:phiso}
   \begin{aligned}
    m_0 &= \Big[\ \sin\alpha_z+0.15(\alpha_z+3.885)^{-1.253}\ \Big]^{-1} \\
-  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z ) 
+  \frac{P_a}{P_0} &= \exp ( -0.0001184\ z )
   \end{aligned}
 \end{equation}
 and
@@ -228,8 +228,28 @@ in which,
    \item $\alpha_z=90-\theta_z$ is the solar latitude, with $\cos\theta_z=\sin\delta\sin\psi+cos\delta\cos\psi\cos\omega$,
    \item $\omega$ is the hour angle in radians,
    \item $\delta$ is the solar declination, in radians,
-   \item $\psi$ is the latitude in degrees given by \telemac{2D} with the keyword \telkey{LATITUDE OF ORIGIN POINT}, north positive, south negative.
+   \item $\psi$ is the latitude in degrees given by \telemac with the keyword \telkey{LATITUDE OF ORIGIN POINT}, north positive, south negative.
 \end{itemize}
+
+If \khione{} is coupled with \telemac{3D}, the net solar radiation is applied in the entire water column. The penetration of the flux is represented with the equation:
+
+\begin{equation}
+S=\dfrac{1}{\rho C_p}\dfrac{\partial Q(z,\phi_R)}{\partial z},
+\end{equation}
+
+where the function $Q(z, \phi_R)$ is the residual solar radiation at the elevation $z$ which writes:
+
+\begin{equation}
+Q(z,\phi_R) = \phi_R \exp\left(-K(z_{s}-z) \right),
+\end{equation}
+
+with $z_{s}$ the free surface elevation in m, and $K$ the light extension coefficient in m$^{-1}$ which can be set by the user through the keyword \telkey{LIGHT EXTINCTION COEFFICIENT}.
+
+$S$ is then treated as a source term in temperature advection-diffusion equation and writes:
+
+\begin{equation}
+  S=\dfrac{\phi_R K \exp\left(-K(z_{s}-z) \right)}{\rho C_p}.
+\end{equation}
 
 %===============================================================================
 ~\newline
@@ -257,7 +277,7 @@ Among all the heat exchange components, the long wave radiation from the surface
 in which,
 \begin{itemize}
 	\item $\epsilon_s$ is the emissivity of the surface,
-    \item $\sigma$ is the Stefan-Boltzman constant, equal to $5.67\times10^{-8}$ W.m$^{-2}$.K$^{-4}$, 
+    \item $\sigma$ is the Stefan-Boltzman constant, equal to $5.67\times10^{-8}$ W.m$^{-2}$.K$^{-4}$,
 	\item $T_{sk}$ is the surface temperature in the absolute scale (K).
 \end{itemize}
 
@@ -343,7 +363,7 @@ The heat transfer associated with evaporation or condensation, $\phi_E$, when th
 \phi_E = -\frac{4.1855}{8.64}\ ( 1.56K_n+6.08\nu_{a2} ) ( e_{so}-e_a )
 \end{equation}
 with
-\begin{equation} 
+\begin{equation}
 \begin{aligned}
 \nu_{a2} &= \nu_{az} \Big( \frac{2}{z} \Big)^{0.15} \\
 K_n &= 8.0+0.35(  T_s-T_a )
@@ -387,7 +407,7 @@ in which,
 	\item $\hat{V}$ is the visibility in km.
 \end{itemize}
 
-When the precipitation is in the form of rainfall, the rate of heat gain can be calculated as 
+When the precipitation is in the form of rainfall, the rate of heat gain can be calculated as
 
 \begin{equation} \label{eq:phipbis}
 \phi_P=A_p c_p(T_a-T_w)
@@ -405,6 +425,7 @@ The rainfall effect is generally small because the only contribution is the due 
 %===============================================================================
 ~\newline
 \subsection{Heat exchange between water and ice cover}
+\label{heat_exchanges_icover_and_water}
 
 Similar to the thermal regime of the surface in contact with the atmosphere, the surface ice evolution from freeze-up to breakup depends also on the heat transfer under the cover. This section describes heat exchanges at the ice-water interface, as programmed within \khione.
 The heat transfer from water to ice under the surface ice, noted $\phi_{wi}$, depends on the water temperature and flow condition, which may be expressed as
@@ -460,6 +481,5 @@ in which,
 and \telkey{WATER-ICE HEAT TRANSFER COEF. FOR TURBULENT FLOW} (default = $1448.0$ W.m$^{-2}$.K$^{-1}$) respectively.
 
 \end{itemize}
-
 
 \clearpage

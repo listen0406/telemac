@@ -47,14 +47,13 @@
 !
       INTERFACE
         SUBROUTINE CONDICE
-     &( NPOIN,H,RECORD,AT,LISTIN )
+     &( NPOIN,RECORD,AT,LISTIN )
       USE BIEF_DEF
       IMPLICIT NONE
       LOGICAL         , INTENT(IN)    :: LISTIN
       INTEGER         , INTENT(IN)    :: NPOIN
       INTEGER         , INTENT(INOUT) :: RECORD
       DOUBLE PRECISION, INTENT(INOUT) :: AT
-      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: H
         END SUBROUTINE
       END INTERFACE
 !
@@ -125,9 +124,20 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE NOMVAR3D_KHIONE
+     &(TEXTE,TEXTPR,MNEMO)
+      IMPLICIT NONE
+      CHARACTER(LEN=32), INTENT(INOUT) :: TEXTE(*),TEXTPR(*)
+      CHARACTER(LEN=8),  INTENT(INOUT) :: MNEMO(*)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE OUTPUT_KHIONE
      &(TITLE,NPOIN,AT,LT,MESH,TELSOR,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
-     & TN)
+     & TN,NPOIN3,NPLAN)
       USE BIEF_DEF
       IMPLICIT NONE
       CHARACTER(LEN=72),     INTENT(IN) :: TITLE
@@ -138,6 +148,27 @@
       DOUBLE PRECISION,      INTENT(IN) :: AT
       INTEGER,               INTENT(IN) :: LT,NPOIN
       LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
+      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE OUTPUT3D_KHIONE
+     &(TITLE,AT,LT,MESH,DATE,MARTIM,ISHEAD,ISMESH,ISVARS,
+     & TN,NPOIN3,NPLAN)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      CHARACTER(LEN=72),     INTENT(IN) :: TITLE
+      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TN
+      INTEGER, DIMENSION(3), INTENT(IN) :: DATE
+      INTEGER, DIMENSION(3), INTENT(IN) :: MARTIM
+      DOUBLE PRECISION,      INTENT(IN) :: AT
+      INTEGER,               INTENT(IN) :: LT
+      LOGICAL,               INTENT(IN) :: ISHEAD,ISMESH,ISVARS
+      INTEGER,               INTENT(IN) :: NPOIN3,NPLAN
         END SUBROUTINE
       END INTERFACE
 !
@@ -145,11 +176,13 @@
 !
       INTERFACE
         SUBROUTINE POINT_KHIONE
-     &( MESH,IELMX )
+     &( MESH,IELMX, MESH3D,IELM3 )
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER,         INTENT(IN) :: IELMX
       TYPE(BIEF_MESH), INTENT(IN) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT),OPTIONAL :: MESH3D
+      INTEGER,         INTENT(IN   ),OPTIONAL :: IELM3
         END SUBROUTINE
       END INTERFACE
 !
@@ -157,11 +190,26 @@
 !
       INTERFACE
         SUBROUTINE PRERES_KHIONE
-     &(NPOIN,LT,TELSOR,TN)
+     &(NPOIN,LT,TELSOR,TN,NPOIN3,NPLAN)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER,               INTENT(IN) :: LT,NPOIN
       TYPE(BIEF_OBJ),        INTENT(IN) :: TELSOR,TN
+      INTEGER, OPTIONAL,     INTENT(IN) :: NPOIN3,NPLAN
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE PRERES3D_KHIONE
+     &(LT,TN,NPOIN3,MESH)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER,               INTENT(IN) :: LT
+      TYPE(BIEF_OBJ),        INTENT(IN) :: TN
+      INTEGER,               INTENT(IN) :: NPOIN3
+      TYPE(BIEF_MESH),       INTENT(IN) :: MESH
         END SUBROUTINE
       END INTERFACE
 !
@@ -185,36 +233,86 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE SOURCE_FRAZIL
-     &( NPOIN,TEXP,TIMP,TN,HPROP,U,V,T1,S,MESH,
-     &  DT,AT,MARDAT,MARTIM,LAMBD0,CF,AK,EP,ITURB_TEL,GRAV )
+        SUBROUTINE SOURCE_ICOVER
+     &(NPOIN,TEXP,TN,HN,DT)
       USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL
-      INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION,INTENT(IN)    :: DT,AT,GRAV
-      TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
+      INTEGER, INTENT(IN)            :: NPOIN
+      DOUBLE PRECISION,INTENT(IN)    :: DT
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
-      TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
-      TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
-      TYPE(BIEF_OBJ), INTENT(IN)     :: HPROP,U,V,CF
-      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN
         END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE SOURCE_ICOVER
-     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,GRAV,KARMAN,CHESTR,DT,AT)
+        SUBROUTINE SOURCE_FRAZIL
+     &( NPOIN,TEXP,TIMP,TN,HN,U,V,DT,CF,AK,EP,ITURB_TEL,LT,NPLAN)
       USE BIEF_DEF
       IMPLICIT NONE
-      INTEGER,          INTENT(IN)    :: NPOIN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3
+      INTEGER, INTENT(IN)            :: NPOIN,ITURB_TEL,LT
+      INTEGER, INTENT(IN), OPTIONAL  :: NPLAN
+      DOUBLE PRECISION,INTENT(IN)    :: DT
+      TYPE(BIEF_OBJ), INTENT(IN)     :: AK,EP
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TEXP,TIMP
+      TYPE(BIEF_OBJ), INTENT(IN)     :: HN,U,V,CF
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE SOURCE_HYDRO_ICOVER
+     &(NPOIN,FU,FV,H,U,V,T1,T2,T3,S,MESH,MSK,MASKEL,GRAV,
+     & KARMAN,CHESTR,DT,AT,KFROT,T4,T5,T6,CF,UNSV2D,IFV)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER,          INTENT(IN)    :: NPOIN,KFROT,IFV
+      LOGICAL,          INTENT(IN)    :: MSK
       DOUBLE PRECISION, INTENT(IN)    :: DT,AT,GRAV,KARMAN
+      TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: FU,FV
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR, H,U,V
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: CHESTR,H,U,V,CF,S
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: MASKEL,UNSV2D
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE SOURCE_RAD
+     & (NPOIN3,NPOIN2,NPLAN,Z,RHOT3D,TEXP)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)           :: NPOIN2,NPOIN3,NPLAN
+      DOUBLE PRECISION, INTENT(IN)  :: Z(NPOIN3)
+      DOUBLE PRECISION, INTENT(IN)  :: RHOT3D(NPOIN3)
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE SOURCE_THERMAL
+     &( NPOIN,TEXP,TN,HN,U,V,T1,S,MESH,DT,AT,MARDAT,MARTIM,LAMBD0,
+     &  NPOIN3)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NPOIN
+      INTEGER, INTENT(IN)            :: MARDAT(3),MARTIM(3)
+      INTEGER, INTENT(IN), OPTIONAL  :: NPOIN3
+      DOUBLE PRECISION,INTENT(IN)    :: DT,AT
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: TN
+      TYPE(BIEF_OBJ), INTENT(INOUT)  :: T1,S
+      TYPE(BIEF_MESH),INTENT(INOUT)  :: MESH
+      TYPE(BIEF_OBJ), INTENT(IN)     :: U,V
+      DOUBLE PRECISION, INTENT(IN)   :: LAMBD0,HN(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT):: TEXP(NPOIN)
         END SUBROUTINE
       END INTERFACE
 !

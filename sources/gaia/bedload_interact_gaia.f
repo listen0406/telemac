@@ -12,7 +12,7 @@
 !!       wave and current combined action.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param[in]     ALPHAW Angle of waves with ox
+!>@param[in]     ALPHAW Difference of angle between waves and current
 !>@param[in]     CF     Quadratic friction coefficient
 !>@param[in,out] FCW    Wave-current friction factor
 !>@param[in]     FW     Quadratic friction coefficient (wave)

@@ -38,7 +38,7 @@ GEOMETRY FILE            : geo_bump.slf
 /----------------------------------------------------------------------
 NUMBER OF TIME STEPS    = 5000
 GRAPHIC PRINTOUT PERIOD = 2500
-LISTING PRINTOUT PERIOD = 100
+LISTING PRINTOUT PERIOD = 500
 TIME STEP = 0.01
 NUMBER OF HORIZONTAL LEVELS = 5
 /

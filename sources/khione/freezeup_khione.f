@@ -20,7 +20,7 @@
       PUBLIC :: THERMAL_GROWTH,MELTING_POINT,SEEDING,
      &          SECONDARY_NUCLEATION, FLOCCULATION_BREAKUP,
      &          NUSSELT,TURBULENT_PARAMETERS,BUOYANCY_VELOCITY,
-     &          EROSION_DEPOSITION,CLOGGED_ON_BAR,PRECIPITATION
+     &          EROSION_DEPOSITION,CLOGGED_ON_BAR
 !
 !=======================================================================
 !
@@ -33,7 +33,7 @@
 !                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    EPS,ALPHA,NUT,CONSTSS,LIMFLAG)
+     &    SUM_SRC,EPS,ALPHA,NUT,CONSTSS,LIMFLAG,IMP)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -48,6 +48,7 @@
 !| DT         |-->| TIME STEP
 !| SRCGM_EXP  |<->| EXPLICIT SOURCE OF FRAZIL
 !| SRCGM_IMP  |<->| IMPLICIT SOURCE OF FRAZIL
+!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
 !| SUM_SRCGM  |<->| SUM OF THERMAL GROWTH SOURCES (FOR TEMPERATURE SRC)
 !| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
 !| EPS        |-->| TURBULENT DISSIPATION RATE
@@ -67,12 +68,14 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
-      LOGICAL, INTENT(INOUT)           :: LIMFLAG
+      LOGICAL, INTENT(IN)              :: IMP
+      INTEGER, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
       DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
       DOUBLE PRECISION, PARAMETER      :: EPS0 = 1.D-8
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -82,7 +85,7 @@
       DOUBLE PRECISION                 :: CF(NC_FRA)
       DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
-      DOUBLE PRECISION                 :: MAXDT0,SRGMSTB
+      DOUBLE PRECISION                 :: MAXDT0,MINSRC,SRGMSTB
 !
 !-----------------------------------------------------------------------
 !
@@ -138,7 +141,7 @@
 !     COMPUTING MASS EXCHANGES BETWEEN CLASSES
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      LIMFLAG = .FALSE.
+      LIMFLAG = 0
       SUM_SRCGM = 0.D0
       SUM_FRZL = 0.D0
 !
@@ -153,7 +156,7 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. (MONO-CLASS)
           IF(NC_FRA.EQ.1) THEN
-            SRCGM_EXP(K) = MAX(-TN%ADR(J)%P%R(I)/DT, SRCGM(K))
+            SRCGM_EXP(K) = SRCGM(K)
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
@@ -185,11 +188,13 @@
               SRCGM_EXP(K) = 0.D0
             ENDIF
 !
-!           LIMITOR
-            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
-              LIMFLAG = .TRUE.
-              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
-            ENDIF
+          ENDIF ! MONO/MULTI-CLASS
+!
+!         LIMITOR
+          MINSRC = -SUM_SRC(K)-TN%ADR(J)%P%R(I)/DT
+          IF (SRCGM_EXP(K).LE.MINSRC)THEN
+            LIMFLAG = 1
+            SRCGM_EXP(K) = MINSRC
           ENDIF
 !
 !         RATE OF TOTAL VOLUME FRACTION CHANGE
@@ -243,11 +248,13 @@
               SRCGM_IMP(K) = 0.D0
             ENDIF
 !
-!           LIMITOR
-            IF (SRCGM_EXP(K).LE.-TN%ADR(J)%P%R(I)/DT)THEN
-              LIMFLAG = .TRUE.
-              SRCGM_EXP(K) = -TN%ADR(J)%P%R(I)/DT
-            ENDIF
+          ENDIF
+
+!         LIMITOR
+          MINSRC = -SUM_SRC(K)-TN%ADR(J)%P%R(I)/DT
+          IF (SRCGM_EXP(K).LE.MINSRC)THEN
+            LIMFLAG = 1
+            SRCGM_EXP(K) = MINSRC
           ENDIF
 !
 !         RATE OF TOTAL VOLUME FRACTION CHANGE
@@ -260,6 +267,9 @@
 !
 !       TOTAL FRAZIL CONC.
         SUM_FRZL = SUM_FRZL + CF(K)
+!
+!       UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+        SUM_SRC(K) = SUM_SRC(K) + SRCGM_EXP(K)
 !
       ENDDO
 !
@@ -275,7 +285,7 @@
           MAXDT0 = 1.D0/(SRGMSTB*MAX(EPS0, ABS(TW)))
         ENDIF
 !
-        IF( DT.GT.MAXDT0) THEN
+        IF( DT.GT.MAXDT0.AND.IMP) THEN
           WRITE(LU,*) ''
           WRITE(LU,*) 'STABILITY OF THERMAL GROWTH '
           WRITE(LU,*) 'OR POSITIVITY OF FRAZIL CONC. '
@@ -300,7 +310,7 @@
                       SUBROUTINE SEEDING
 !                     ******************
 !
-     &  ( I, TN, TFRZ, SRCSE, MINFLAG )
+     &  ( I, HN, TN, TFRZ, SRCSE, SUM_SRC, MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -310,15 +320,17 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| I          |-->| CELL INDEX
+!| HN         |-->| WATER DEPTH
 !| TN         |<->| TRACERS
 !| TFRZ       |-->| FREEZING TEMPERATURE
 !| SRCSE      |<->| EXPLICIT SOURCE OF FRAZIL
+!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
 !| MINFLAG    |<->| LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IND_T,VK_FRZL,
-     &  ISEED,SEEDR,MINNK
+     &  ISEED,SEEDR,MINCK
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -326,7 +338,8 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)    :: TN
       LOGICAL, INTENT(INOUT)           :: MINFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSE(NC_FRA)
-      DOUBLE PRECISION, INTENT(IN)     :: TFRZ
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
+      DOUBLE PRECISION, INTENT(IN)     :: HN,TFRZ
       INTEGER, INTENT(IN)              :: I
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -342,7 +355,7 @@
         DO K=1,NC_FRA
           SRCSE(K) = 0.D0
         ENDDO
-
+!
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     MINIMUM CONC. THRESHOLD
 !     ~~~~~~~~~~~~~~~~~~~~~~~
@@ -354,14 +367,13 @@
 !
 !         RMK: TRACER VALUES NEED TO BE MODIFIED DIRECTLY OTHERWISE
 !         SEMI-IMPLICIT THERMAL GROWTH WOULD NOT WORK AS INTENDED
-          TN%ADR(J)%P%R(I) = MAX(MINNK*VK_FRZL(K)/NC_FRA,
-     &                           TN%ADR(J)%P%R(I))
+          TN%ADR(J)%P%R(I) = MAX(MINCK(K), TN%ADR(J)%P%R(I))
 !
 !         IN CASE OF MELTING SECONDARY NUCLEATION AND FLOCCULATION
 !         ARE NOT COMPUTED IF ALL FRAZIL CLASS CONC. ARE LE MIN CONC.
 !         (ONLY WHEN MIN CONC THRESHOLD IS SELECTED AS SEEDING METHOD)
           IF ((TN%ADR(IND_T)%P%R(I).GT.TFRZ).AND.
-     &        (TN%ADR(J)%P%R(I).LE.MINNK*VK_FRZL(K)/NC_FRA)) THEN
+     &        (TN%ADR(J)%P%R(I).LE.MINCK(K))) THEN
             FROZNB = FROZNB + 1
           ENDIF
         ENDDO
@@ -376,14 +388,9 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF((ISEED.EQ.2).OR.(ISEED.EQ.3)) THEN
         DO K=1,NC_FRA
-          SRCSE(K) = VK_FRZL(K)*SEEDR
+          SRCSE(K) = VK_FRZL(K)*SEEDR(K)/HN
+          SUM_SRC(K) = SUM_SRC(K) + SRCSE(K)
         ENDDO
-!
-!     ~~~~~~~~~~~~~~~~~~~~~~~~
-!     SEEDING RATE COMPUTED
-!     FROM ATMOSPHERIC DRIVERS
-!     ~~~~~~~~~~~~~~~~~~~~~~~~
-!     TODO SRCSE(K) = SEED%R(I)
 !
       ENDIF
 !
@@ -401,7 +408,7 @@
               SUBROUTINE SECONDARY_NUCLEATION
 !             *******************************
 !
-     &  ( I, TN, DT, SRCSN, EPS, LIMFLAG, MINFLAG )
+     &  ( I,TN,DT,SRCSN,SUM_SRC,EPS,LIMFLAG,MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -414,28 +421,32 @@
 !| TN         |-->| TRACERS
 !| DT         |-->| TIME STEP
 !| SRCSN      |<->| EXPLICIT SOURCE OF FRAZIL
+!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
 !| EPS        |-->| TURBULENT DISSIPATION RATE
-!| LIMFLAG    |-->| LOGICAL FLAG TO DISABLE SRCSN WHEN MAX SRCGM REACHED
-!| MINFLAG    |-->| LOGICAL FLAG TO DISABLE SRCSN WHEN MIN CONC. REACHED
+!| LIMFLAG    |<->| LIMITOR FLAG
+!| MINFLAG    |-->| MIN CONC. FLAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, ISNUC, XNU,
-     &  RK_FRZL, VK_FRZL, VBK, SNNMAX
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,ISNUC,XNU,
+     &  RK_FRZL,VK_FRZL,VBK,SNNMAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
       INTEGER, INTENT(IN)              :: I
-      LOGICAL, INTENT(IN)              :: LIMFLAG, MINFLAG
+      LOGICAL, INTENT(IN)              :: MINFLAG
+      INTEGER, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCSN(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
       DOUBLE PRECISION, INTENT(IN)     :: DT,EPS
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                          :: K,J
       DOUBLE PRECISION                 :: SUMSN,WTSQ,CF,WRK,NTILDE
+      DOUBLE PRECISION                 :: MINSRC
       DOUBLE PRECISION, PARAMETER      :: PI = 4.D0*ATAN(1.D0)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -443,7 +454,8 @@
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO SECONDARY NUCLEATION
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG.OR.MINFLAG) THEN
+      IF((ISNUC.EQ.0).OR.(NC_FRA.EQ.1)
+     &   .OR.(LIMFLAG.GT.0).OR.MINFLAG) THEN
         DO K=1,NC_FRA
           SRCSN(K) = 0.D0
         ENDDO
@@ -475,7 +487,11 @@
 !           NUCLEATION SINK TERM
             SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
 !           LIMITOR
-            SRCSN(K) = MAX(-CF/DT, SRCSN(K))
+            MINSRC = -SUM_SRC(K)-CF/DT
+            IF (SRCSN(K).LE.MINSRC) THEN
+              LIMFLAG = 2
+              SRCSN(K) = MINSRC
+            ENDIF
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
           ENDDO
@@ -486,6 +502,11 @@
             SRCSN(K) = 0.D0
           ENDDO
         ENDIF
+!
+!       UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+        DO K=1,NC_FRA
+          SUM_SRC(K) = SUM_SRC(K) + SRCSN(K)
+        ENDDO
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~
 !     WANG & DOERING 2005
@@ -510,12 +531,16 @@
             CF = TN%ADR(J)%P%R(I)
 !           TURBULENT COMPONENT OF RELATIVE VELOCITY
             WTSQ = (4.D0/15.D0)*(EPS/XNU)*RK_FRZL(K)**2
-!           RELATIVE VELOCITY
             WRK = SQRT(WTSQ + VBK(K)**2)
+!           RELATIVE VELOCITY
 !           NUCLEATION SINK TERM
             SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
 !           LIMITOR
-            SRCSN(K) = MAX(-CF/DT, SRCSN(K))
+            MINSRC = -SUM_SRC(K)-CF/DT
+            IF (SRCSN(K).LE.MINSRC) THEN
+              LIMFLAG = 2
+              SRCSN(K) = MINSRC
+            ENDIF
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
             SRCSN(K) = SRCSN(K)*(RK_FRZL(1)/RK_FRZL(K))**3
@@ -527,6 +552,11 @@
             SRCSN(K) = 0.D0
           ENDDO
         ENDIF
+!
+!       UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+        DO K=1,NC_FRA
+          SUM_SRC(K) = SUM_SRC(K) + SRCSN(K)
+        ENDDO
 !
       ENDIF
 !
@@ -544,7 +574,7 @@
               SUBROUTINE FLOCCULATION_BREAKUP
 !             *******************************
 !
-     &  ( I, TN, DT, SRCFB, LIMFLAG, MINFLAG )
+     &  ( I,TN,DT,SRCFB,SUM_SRC,LIMFLAG,MINFLAG )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -557,35 +587,40 @@
 !| TN         |-->| TRACERS
 !| DT         |-->| TIME STEP
 !| SRCFB      |<->| EXPLICIT SOURCE OF FRAZIL
-!| LIMFLAG    |-->| LOGICAL FLAG TO DISABLE SRCFB WHEN MAX SRCGM REACHED
-!| MINFLAG    |-->| LOGICAL FLAG TO DISABLE SRCFB WHEN MIN CONC. REACHED
+!| SUM_SRC    |<->| SUM OF ALL EXPLICIT SOURCES OF FRAZIL
+!| LIMFLAG    |<->| LIMITOR FLAG
+!| MINFLAG    |-->| MIN CONC. FLAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : NC_FRA, IND_FRA, RK_FRZL,
-     &  IFLOC, AFLOC
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,RK_FRZL,
+     &  IFLOC,AFLOC
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(IN)       :: TN
-      LOGICAL, INTENT(IN)              :: LIMFLAG, MINFLAG
+      LOGICAL, INTENT(IN)              :: MINFLAG
+      INTEGER, INTENT(INOUT)           :: LIMFLAG
       INTEGER, INTENT(IN)              :: I
       DOUBLE PRECISION, INTENT(IN)     :: DT
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCFB(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: CF, CF0
-      DOUBLE PRECISION                 :: BETA, BETA0
+      DOUBLE PRECISION                 :: CF,CF0
+      DOUBLE PRECISION                 :: BETA,BETA0
+      DOUBLE PRECISION                 :: MAXBETA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~
 !     NO FLOCULATION & BREAUP
 !     ~~~~~~~~~~~~~~~~~~~~~~~
-      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1).OR.LIMFLAG.OR.MINFLAG) THEN
+      IF((IFLOC.EQ.0).OR.(NC_FRA.EQ.1)
+     &   .OR.(LIMFLAG.GT.0).OR.MINFLAG) THEN
         DO K=1,NC_FRA
           SRCFB(K) = 0.D0
         ENDDO
@@ -600,7 +635,12 @@
           IF(K.EQ.1) THEN
             CF = TN%ADR(J)%P%R(I)
             BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
-            BETA = MIN(1.D0/DT, BETA) !LIMITOR
+!           LIMITOR
+            MAXBETA = 1.D0/DT + SUM_SRC(K)/CF
+            IF (BETA.GE.MAXBETA) THEN
+              LIMFLAG = 3
+              BETA = MAXBETA
+            ENDIF
             SRCFB(K) = -BETA*CF
 !
           ELSE IF(K.EQ.NC_FRA) THEN
@@ -612,10 +652,19 @@
             CF = TN%ADR(J)%P%R(I)
             CF0 = TN%ADR(J-1)%P%R(I)
             BETA0 = BETA
-            BETA = AFLOC*RK_FRZL(K)/RK_FRZL(1)
-            BETA = MIN(1.D0/DT, BETA) !LIMITOR
+!           LIMITOR
+            MAXBETA = 1.D0/DT + SUM_SRC(K)/CF
+            IF (BETA.GE.MAXBETA) THEN
+              LIMFLAG = 3
+              BETA = MAXBETA
+            ENDIF
             SRCFB(K) = -BETA*CF + BETA0*CF0
           ENDIF
+        ENDDO
+!
+!       UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+        DO K=1,NC_FRA
+          SUM_SRC(K) = SUM_SRC(K) + SRCFB(K)
         ENDDO
 !
       ENDIF
@@ -627,6 +676,162 @@
 !-----------------------------------------------------------------------
 !
       END SUBROUTINE FLOCCULATION_BREAKUP
+!
+!=======================================================================
+!
+!                   *****************************
+                    SUBROUTINE EROSION_DEPOSITION
+!                   *****************************
+!
+     &  ( I,TN,DT,SRCP,SUM_SRCP,SUM_SRC,
+     &   HN,ANFEM,THIFEM,LIMFLAG,MINFLAG )
+!
+!***********************************************************************
+! KHIONE   V8P2
+!***********************************************************************
+!
+!brief    Computes frazil ice sink/source term due to deposition/erosion
+!         under the ice cover
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| I          |-->| CELL INDEX
+!| TN         |-->| TRACERS
+!| DT         |-->| TIME STEP
+!| SRCP       |<->| FRAZIL PRECIPITATION SOURCE TERM
+!| SUMSRCP    |<->| ICE COVER PRECIPITATION SOURCE TERM
+!| HN         |-->| WATER DEPTH
+!| ANFEM      |-->| SURFACE FRACTION OF ICE COVER
+!| THIFEM     |-->| ICE COVER THICKNESS
+!| LIMFLAG    |<->| LIMITOR FLAG
+!| MINFLAG    |-->| MIN CONC. FLAG
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IPREC,VBK,
+     &                                DEPK,EROK,PRE_MIN,MINCK
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      TYPE(BIEF_OBJ), INTENT(IN)       :: TN
+      INTEGER, INTENT(IN)              :: I
+      LOGICAL, INTENT(IN)              :: MINFLAG
+      INTEGER, INTENT(INOUT)           :: LIMFLAG
+      DOUBLE PRECISION, INTENT(IN)     :: DT,HN,ANFEM,THIFEM
+      DOUBLE PRECISION, INTENT(INOUT)  :: SRCP(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRC(NC_FRA)
+      DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCP
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER                          :: K,J
+      DOUBLE PRECISION                 :: AUXD,AUXE,HE
+      DOUBLE PRECISION                 :: THETA0,THETA1
+      DOUBLE PRECISION                 :: MINSRC
+!
+!-----------------------------------------------------------------------
+!
+      SUM_SRCP = 0.D0
+!
+!     ~~~~~~~~~~~~~~~~
+!     NO PRECIPITATION
+!     ~~~~~~~~~~~~~~~~
+      IF(IPREC.EQ.0) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+!     SIMPLE DEPOSITION MODEL
+!     ~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(IPREC.EQ.1) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+          J = IND_FRA+K-1
+!
+!         DEPOSITION NOT COMPUTED IF NO FRAZIL
+!         (DUE TO PREVIOUS SOURCES)
+          IF ((LIMFLAG.EQ.0).AND.
+     &        (MINFLAG.EQV..FALSE.)) THEN
+!           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
+!           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
+            SRCP(K) = -DEPK(K)*VBK(K)*TN%ADR(J)%P%R(I)
+            MINSRC = -SUM_SRC(K)*HN+(MINCK(K)-TN%ADR(J)%P%R(I))*HN/DT
+            IF (SRCP(K).LE.MINSRC) THEN
+              SRCP(K) = MINSRC
+              LIMFLAG = 4
+            ENDIF
+          ELSE
+            SRCP(K) = 0.D0
+          ENDIF
+!
+!         SUM FOR THE DYN. ICE COVER SOURCE
+          SUM_SRCP = SUM_SRCP + SRCP(K)
+          SRCP(K) = SRCP(K)/HN
+!
+!         UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+          SUM_SRC(K) = SUM_SRC(K) + SRCP(K)
+        ENDDO
+!
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!     EROSION AND DEPOSITION MODEL (SHEN 2017)
+!     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      ELSE IF(IPREC.EQ.2) THEN
+        DO K=1,NC_FRA
+          SRCP(K) = 0.D0
+          J = IND_FRA+K-1
+!
+!         DEPOSITION NOT COMPUTED IF NO FRAZIL
+!         (DUE TO PREVIOUS SOURCES)
+          IF ((LIMFLAG.EQ.0).AND.
+     &        (MINFLAG.EQV..FALSE.)) THEN
+!           DEPOSITION PROBABILITY UNDER WATER SURFACE
+            THETA0 = DEPK(K)
+!           DEPOSITION PROBABILITY UNDER ICE COVERED SURFACE
+            THETA1 = DEPK(K)
+!           (NOTE: BOTH ARE SET EQUAL TO DEPK IN FIRST APPROX.)
+!
+!           LIMITOR TO PREVENT THE SINK TERM TO BE GREATER THAN THE
+!           FRAZIL VOLUME AVAILABLE IN THE WATER COLUMN AT THAT TIME
+            AUXD = -THETA0*VBK(K)*TN%ADR(J)%P%R(I)*(1.D0-ANFEM)
+     &             -THETA1*VBK(K)*TN%ADR(J)%P%R(I)*ANFEM
+            MINSRC = -SUM_SRC(K)*HN+(MINCK(K)-TN%ADR(J)%P%R(I))*HN/DT
+            IF (AUXD.LE.MINSRC) THEN
+              LIMFLAG = 4
+              AUXD = MINSRC
+            ENDIF
+          ELSE
+            AUXD = 0.D0
+          ENDIF
+!
+!         EROSION NOT COMPUTED IF NO ICE COVER
+          IF ((ANFEM.GT.0.D0).AND.(THIFEM.GT.PRE_MIN)) THEN
+            HE = THIFEM !*(1.D0-SURF_EF) FOR POROSITY OF ICE
+!           LIMITOR TO PREVENT THE SOURCE TERM TO BE GREATER THAN THE
+!           ICE COVER THICKNESS AVAILABLE AT THE FREE SURFACE
+            AUXE = MIN(EROK(K)*HE*ANFEM, THIFEM*ANFEM/(NC_FRA*DT))
+          ELSE
+            AUXE = 0.D0
+          ENDIF
+          SRCP(K) = AUXD + AUXE
+!
+!         SUM FOR THE DYN. ICE COVER SOURCE
+          SUM_SRCP = SUM_SRCP + SRCP(K)
+          SRCP(K) = SRCP(K)/HN
+!
+!         UPDATE THE SUM OF ALL FRAZIL EXPLICIT SOURCES
+          SUM_SRC(K) = SUM_SRC(K) + SRCP(K)
+        ENDDO
+!
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+!
+!-----------------------------------------------------------------------
+!
+      END SUBROUTINE EROSION_DEPOSITION
 !
 !=======================================================================
 !
@@ -656,7 +861,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB
+      USE DECLARATIONS_KHIONE, ONLY : XNU, ITURB, KTURB
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -679,21 +884,26 @@
 !     CONSTANTS (FOR TEST PURPOSES)
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       IF(ITURB.EQ.0) THEN
-        KT = 9.6D-4
-        EPS = 12.D-4
+        KT = KTURB(1)
+        EPS = KTURB(2)
+        NUT = KTURB(3)
+        ALPHA = KTURB(4)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
 !     FROM MIXING LENGTH VERTICAL PROFILE
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE IF(ITURB.EQ.1) THEN
-        USTAR = 0.5D0 * CF * VMAG * VMAG
-        USTAR = SQRT(USTAR)
+        USTAR = SQRT(0.5D0*CF*VMAG*VMAG)
+        USTAR = MAX(USTAR, UEPS)
         HTEMP = MAX(H, HEPS)
-        FACT0 = (HTEMP/2.D0 - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2))
+        FACT0 = MAX(0.D0, (HTEMP/2.D0
+     &    - XNU/USTAR + XNU**2/(2.D0*HTEMP*USTAR**2)))
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
+        NUT = 0.09D0*KT**2/MAX(UEPS, EPS)
+        ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -713,6 +923,8 @@
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
+        NUT = 0.09D0*KT**2/EPS
+        ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
       ELSE
@@ -723,9 +935,6 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
-      NUT = 0.09D0*KT**2/EPS
-      ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !-----------------------------------------------------------------------
 !
@@ -819,7 +1028,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
-      DOUBLE PRECISION, PARAMETER      :: CKD = 2.D0
+      DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
       DOUBLE PRECISION                 :: KV,GP,PI
 !
@@ -906,130 +1115,6 @@
 !-----------------------------------------------------------------------
 !
       END FUNCTION MELTING_POINT
-!
-!=======================================================================
-!
-!                   *****************************
-                    SUBROUTINE EROSION_DEPOSITION
-!                   *****************************
-!
-     &  ( FRZL,SRCGM,THETA0,THETA1,BETA1,VBB,THIFEMF,HUN,
-     &    ANFEM,VMAG,DEPTH,ISBAR )
-!
-!***********************************************************************
-! KHIONE   V7P2
-!***********************************************************************
-!
-!brief    Computes frazil ice sink/source term due to deposition/erosion
-!         under the ice cover
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| ANFEM   |-->| CONCENTRATION OF SURFACE ICE PARTICLES
-!| BETA1   |-->| RATE OF REENTRAINMENT OF SURFACE ICE PER UNIT AREA
-!| DEPTH   |-->| WATER DEPTH
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| HUN     |-->| UNCOVERED ICE THICKNESS
-!| ISBAR   |-->| WHETHER OR NOT ICE SETTLES AT THE SURFACE OR ON A BAR
-!| SRCGM    |<->| EXPLICIT SOURCE OF FRAZIL
-!| THETA0  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - OPEN WATER
-!| THETA1  |-->| PROBABILITY OF DEPOSITION OF FRAZIL - ICE
-!| THIFEMF |-->| FRAZIL ICE THICKNESS
-!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_KHIONE, ONLY : AF, SURF_EF
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION, INTENT(IN)     :: FRZL,ANFEM
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM
-      DOUBLE PRECISION, INTENT(IN)     :: THETA0,THETA1,BETA1
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,DEPTH,VBB,THIFEMF,HUN
-      LOGICAL, INTENT(IN)              :: ISBAR
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION HE,PV
-!
-!-----------------------------------------------------------------------
-!
-!     NODES ON THE BAR: NO DEPOSITION ON THE WATER SURFACE
-      IF( ISBAR ) THEN
-        PV = ( AF*VMAG )/DEPTH * FRZL
-!     NO BAR: DEPOSITION ON WATER SURFACE
-      ELSE
-        PV = ( (THETA0*VBB*(1.D0-ANFEM) ) +
-     &    ( THETA1*VBB*ANFEM) )/DEPTH * FRZL
-      ENDIF
-!
-!     EROSION / DEPOSITION SOURCE TERM
-      HE = ( 1.D0-SURF_EF ) * ( THIFEMF + HUN )
-      SRCGM = (BETA1*HE*ANFEM)/DEPTH - PV
-!
-      RETURN
-!
-!-----------------------------------------------------------------------
-!
-      END SUBROUTINE EROSION_DEPOSITION
-!
-!=======================================================================
-!
-!                   ************************
-                    SUBROUTINE PRECIPITATION
-!                   ************************
-!
-     &  (VBB, FRZL, SRCP, VMAG, G, RK, IT)
-!
-!***********************************************************************
-! KHIONE   V8P2
-!***********************************************************************
-!
-!brief    Computes frazil precipitation on the surface
-!
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| FRZL    |-->| FRAZIL CONCENTRATION
-!| G       |-->| GRAVITY CONSTANT
-!| IT      |-->| LOGICAL FOR ICE COVER
-!| RK      |-->| FRAZIL RADIUS
-!| SRCP    |<->| EXPLICIT SOURCE OF FRAZIL
-!| VBB     |-->| BUOYANCY VELOCITY OF FRAZIL GRANULES
-!| VMAG    |-->| CURRENT VELOCITY MAGNITUDE
-!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!
-      USE DECLARATIONS_KHIONE, ONLY : RO0, RHO_ICE
-      IMPLICIT NONE
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL, INTENT(IN)              :: IT
-      DOUBLE PRECISION, INTENT(IN)     :: FRZL,G,RK
-      DOUBLE PRECISION, INTENT(INOUT)  :: SRCP
-      DOUBLE PRECISION, INTENT(IN)     :: VMAG,VBB
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION UC2,TC,M
-!
-!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-!     COMPUTATION OF THE CRITICAL VELOCITY (USEFUL IF ICE COVER IS
-!     PRESENT)
-      IF(IT) THEN
-        TC = 2.D2/3.D0
-        UC2 = TC*(RO0-RHO_ICE)*G*RK/RO0
-        M = MAX(0.D0,1.D0-(VMAG*VMAG/UC2))
-        SRCP = -VBB*FRZL*M
-      ELSE
-        SRCP = -VBB*FRZL
-      ENDIF
-!
-      RETURN
-!
-!-----------------------------------------------------------------------
-!
-      END SUBROUTINE PRECIPITATION
 !
 !=======================================================================
 !

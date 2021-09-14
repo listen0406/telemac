@@ -159,7 +159,7 @@
       USE INTERFACE_TELEMAC2D, EX_VOLFIN => VOLFIN
       USE DECLARATIONS_TELEMAC2D, ONLY : NPOIN,NTRAC,LIMPRO,
      &                                   HC,NEISEG,ICIN,SORDER,
-     &                                   IKLE
+     &                                   IKLE,ENTET
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -236,6 +236,8 @@
 !
       CALL DIFFUSION_FV(FLUX,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
      &                  W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
+!
+      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
 !
       CALL MAJZZ(W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO%I)
 !
