@@ -1249,7 +1249,6 @@ program HOMERE_MASCARET
       stop
     Endif
 
-<<<<<<< HEAD
     Allocate(Zsl1Courlis(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
       Erreur%Numero = 5
@@ -1258,51 +1257,6 @@ program HOMERE_MASCARET
       call TRAITER_ERREUR (Erreur, 'Zsl1Courlis')
       stop
     Endif
-=======
-         phase_planim    = PHASE_CALCUL
-         phase_intersect = PHASE_INITIALISATION
-         if( Noyau == NOYAU_MASCARET ) then
-            phase_planma = PHASE_CALCUL
-         else
-            phase_planma = PHASE_ARRET
-         endif
-         phase_qcl       = PHASE_INITIALISATION
-         phase_sarap     = PHASE_INITIALISATION
-         phase_rezo      = PHASE_INITIALISATION
-         phase_mascaret  = PHASE_INITIALISATION
-         phase_post      = PHASE_INITIALISATION
-         phase_post_imp  = PHASE_INITIALISATION
-         phase_stock     = PHASE_INITIALISATION
-         DTImpression    = PasImpression * DT
-
-      elseif(PhaseSimulation == PHASE_CALCUL) then
-
-         phase_planim    = PHASE_ARRET
-         phase_intersect = PHASE_ARRET
-         phase_planma    = PHASE_ARRET
-         phase_qcl       = PHASE_CALCUL
-         phase_sarap     = PHASE_CALCUL
-         phase_rezo      = PHASE_CALCUL
-         phase_mascaret  = PHASE_CALCUL
-         phase_post      = PHASE_CALCUL
-         DTImpression    = PasImpression * DT
-
-         if( num_pas >= PremierPasStocke ) then
-            if( MOD(num_pas, PasImpression) < EPS1 ) then
-               phase_post_imp = PHASE_CALCUL
-            else
-               phase_post_imp = PHASE_ARRET
-            endif
-            if( MOD(num_pas , PasStockage) < EPS1 ) then
-               phase_stock = PHASE_CALCUL
-            else
-               phase_stock = PHASE_ARRET
-            endif
-         else
-            phase_stock    = PHASE_ARRET
-            phase_post_imp = PHASE_ARRET
-         endif
->>>>>>> main
 
     Allocate(ZrefC(NbProfCourlis), STAT = retour)
     If (retour /= 0) Then
@@ -1603,6 +1557,7 @@ program HOMERE_MASCARET
         phase_post      = PHASE_INITIALISATION
         phase_post_imp  = PHASE_INITIALISATION
         phase_stock     = PHASE_INITIALISATION
+        DTImpression    = PasImpression * DT
 
      elseif(PhaseSimulation == PHASE_CALCUL) then
 
