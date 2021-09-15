@@ -95,6 +95,7 @@ class MascaretCas():
                 # Convert xcas into TelemacCase
                 self.cas_filename = self.file_name.split('.')[0].strip() + ".cas"
                 self.case = TelemacCas(self.cas_filename, self.dico_filename, access='w', check_files=self.check_files)
+                self.case.lang = 'en'
                 self.convert_xcas_telcase()
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
@@ -109,7 +110,6 @@ class MascaretCas():
         """
         tree = ET.parse(self.file_name)
         self.root = tree.getroot()
-        #self.root = root[0]
         self.parent_map = dict((c, p) for p in self.root.getiterator() for c in p)
 
     def _get_pathnode(self, node):
@@ -169,7 +169,10 @@ class MascaretCas():
                     else:
                         value = [elem.text.strip()]
                 else:
-                    value = [el for el in elem.text.split(' ')]
+                    if elem.text == None:
+                        continue
+                    else:
+                        value = [el for el in elem.text.strip().split(' ')]
 
                 for alloc in allocation:
                     if alloc in pathnode_elem:
@@ -231,7 +234,7 @@ class MascaretCas():
                     if end_path[0] == '/':
                         end_path = end_path[1:]
 
-                    for i, val in enumerate(values):
+                    for i, val in enumerate(values[1:]):
                         num_key_alloc = key_alloc + ' ' + str(i)
                         if num_key_alloc not in allocated_dict:
                             allocated_dict[num_key_alloc] = {}
@@ -271,7 +274,7 @@ class MascaretCas():
                 else:
                     value = str(value)
 
-                pathnode = self.dico.data[key]['PATHNODE']
+                pathnode = self.dico.data[key]['PATHNODE'].replace(" ", "")
                 list_pathnode = pathnode.split('/')
                 path = ""
                 for sect in list_pathnode[:-1]:
@@ -321,9 +324,6 @@ class MascaretCas():
                     if other_item != None:
                         new_item.append(other_item)
                     store.append(new_item)
-
-
-
             file_string = ET.tostring(root)
             dom = minidom.parseString(file_string)
             pretty_xml = dom.toprettyxml(indent="  ")
