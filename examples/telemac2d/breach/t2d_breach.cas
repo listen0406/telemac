@@ -32,7 +32,7 @@ MASS-BALANCE             = YES
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,H,B,L,D,W
 GRAPHIC PRINTOUT PERIOD  = 120
-LISTING PRINTOUT PERIOD  = 20
+LISTING PRINTOUT PERIOD  = 300
 /
 /---------------------------------------------------------------------
 / EQUATIONS
