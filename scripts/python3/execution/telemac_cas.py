@@ -58,7 +58,7 @@ class TelemacCas():
         # TODO: Add identification of the module
         self.comments = []
         self.values = {}
-        self.lang = 'en'
+        self.lang = ''
         self.in_files = {}
         self.out_files = {}
         self.access = access
@@ -74,30 +74,32 @@ class TelemacCas():
             # Getting language info
             self._identify_lang()
 
-            digit = ''
-            dic_dyn = {}
-            del_keys = []
-            for key in self.values.keys():
-                if key not in self.dico.fr2gb or key not in self.dico.data:
-                    digit = ''.join(x for x in key if x.isdigit())
-                    if digit != '':
-                        keyword = key.replace(digit, 'x')
-                        if keyword in self.dico.fr2gb or keyword in self.dico.data:
-                            del_keys.append(key)
-                            #add [, ] and ;
-                            if keyword not in dic_dyn:
-                                liste = []
-                            else:
-                                liste = dic_dyn[keyword]
-                            for val in self.values[key]:
-                                liste.append(val)
-                            dic_dyn[keyword] = liste
+            # Handle Mascaret dynamic keywords
+            if self.dico.dico_mascaret == True:
+                digit = ''
+                dic_dyn = {}
+                del_keys = []
+                for key in self.values.keys():
+                    if key not in self.dico.fr2gb or key not in self.dico.data:
+                        digit = ''.join(x for x in key if x.isdigit())
+                        if digit != '':
+                            keyword = key.replace(digit, 'x')
+                            if keyword in self.dico.fr2gb or keyword in self.dico.data:
+                                del_keys.append(key)
+                                #add [, ] and ;
+                                if keyword not in dic_dyn:
+                                    liste = []
+                                else:
+                                    liste = dic_dyn[keyword]
+                                for val in self.values[key]:
+                                    liste.append(val)
+                                dic_dyn[keyword] = liste
 
-            if dic_dyn != {}:
-                for key, item in dic_dyn.items():
-                    self.values[key] = item
-                for key in del_keys:
-                    self.values.pop(key)
+                if dic_dyn != {}:
+                    for key, item in dic_dyn.items():
+                        self.values[key] = item
+                    for key in del_keys:
+                        self.values.pop(key)
 
             # Checking that all the keyword are from the dictionary
             self._check_content()
@@ -310,6 +312,7 @@ class TelemacCas():
                                     raise TelemacException(
                                             "In {} missing file for {}:\n {}"
                                             .format(self.file_name, key, val))
+
                     else:
                         val = self.values[key].strip("'")
                         if self.check_files:

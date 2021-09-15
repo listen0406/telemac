@@ -123,9 +123,9 @@ class TelemacDico():
             keylist.append([keyword, val])
 
         if 'PATHNODE' in [duet[0] for duet in keylist]:
-            dico_mascaret = True
+            self.dico_mascaret = True
         else:
-            dico_mascaret = False
+            self.dico_mascaret = False
 
         # ~~ Group pairs of keyword/val by each occurence of NOM
         while keylist != []:
@@ -199,7 +199,7 @@ class TelemacDico():
             if 'RUBRIQUE1' not in key_info:
                 raise TelemacException(
                         "Missing RUBRIQUE1 for {}".format(keyword))
-        if dico_mascaret:
+        if self.dico_mascaret:
             for key in self.data:
                 self.dict_corresp_pathnode_key[self.data[key]['PATHNODE'].replace(' ', '')] = key
 
