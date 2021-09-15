@@ -238,8 +238,6 @@ module M_PRETRAIT_I
    integer                                        :: format_ligne
    type(ZONE_SECHE_T), dimension(:), pointer      :: ZoneSeche
    type(ZONE_FROT_T) , dimension(:), pointer      :: ZoneFrot
-   ! Utilisation Cray
-   logical                                        :: UtilisationCray
    ! Impressions - resultats
    character(LEN=255), intent(  out) :: TitreCas
    logical                                       :: impression_geo

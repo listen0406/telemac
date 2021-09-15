@@ -78,13 +78,20 @@ class Study():
             self.bin_path = path.join(self.cfg['root'], 'builds',
                                       self.cfgname, 'bin')
             ext = self.cfg['SYSTEM']['sfx_exe']
+            self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
+                                   self.code_name+'.dico')
             self.exe_name = path.join(self.bin_path, self.code_name+ext)
             self.run_cmd = self.exe_name
             # mascaret only runs in seuqential
             self.ncsize = 1
             pwd = getcwd()
             chdir(self.case_dir)
-            self.cas = MascaretCas(self.steering_file)
+            self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+            if self.cas.file_type == 'cas':
+                self.cas.xcas_filename = self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas'
+                self.cas.write_xcas_file()
+                self.steering_file = self.cas.xcas_filename
+                self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
             chdir(pwd)
             return
 

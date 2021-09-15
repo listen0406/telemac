@@ -545,6 +545,7 @@
         FichierListingCasier ,&
         FichierListingLiaison,&
         FichierGeomCasier,          &
+        Modele%decentrement,         &
         Erreur, &
         FichiersLois, Impression)
 
