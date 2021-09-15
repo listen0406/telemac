@@ -45,7 +45,7 @@ INITIAL CONDITIONS : 'PARTICULAR'
 TITLE                                        = 'WIND SET UP'
 VARIABLES FOR GRAPHIC PRINTOUTS              = 'U,V,H,S,X,Y,N'
 GRAPHIC PRINTOUT PERIOD                      = 1
-LISTING PRINTOUT PERIOD                      = 1
+LISTING PRINTOUT PERIOD                      = 40
 TIME STEP                                    = 10.
 DURATION                                     = 100
 VARIABLE TIME-STEP                           = YES
