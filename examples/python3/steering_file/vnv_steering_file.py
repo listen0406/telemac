@@ -37,7 +37,8 @@ class VnvStudy(AbstractVnvStudy):
                         'tomawac',
                         'stbtel',
                         'postel3d',
-                        'gaia']
+                        'gaia',
+                        'mascaret']
 
         #####
         # Testing dictionaries
