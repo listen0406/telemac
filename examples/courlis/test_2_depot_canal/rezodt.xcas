@@ -32,6 +32,7 @@
     </parametresModelePhysique>
     <parametresNumeriques>
       <calcOndeSubmersion>false</calcOndeSubmersion>
+      <decentrement>false</decentrement>
       <froudeLimCondLim>1000.0</froudeLimCondLim>
       <traitImplicitFrot>false</traitImplicitFrot>
       <hauteurEauMini>0.0050</hauteurEauMini>
@@ -174,8 +175,8 @@
         <impressionPlanimetrage>false</impressionPlanimetrage>
         <impressionReseau>false</impressionReseau>
         <impressionLoiHydraulique>false</impressionLoiHydraulique>
-        <impressionligneEauInitiale>true</impressionligneEauInitiale>
-        <impressionCalcul>true</impressionCalcul>
+        <impressionligneEauInitiale>false</impressionligneEauInitiale>
+        <impressionCalcul>false</impressionCalcul>
       </impression>
       <pasStockage>
         <premPasTpsStock>1</premPasTpsStock>

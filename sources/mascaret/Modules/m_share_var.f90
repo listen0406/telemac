@@ -71,6 +71,7 @@ MODULE M_SHARE_VAR
    INTEGER :: unitelisting
    INTEGER :: loifrottement
    INTEGER :: cqmv
+   LOGICAL :: decentrement
    LOGICAL :: impressioncalcul
    LOGICAL :: pertechargeconfluent
 !TAPENADE--

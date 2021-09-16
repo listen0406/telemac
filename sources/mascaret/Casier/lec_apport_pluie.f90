@@ -83,11 +83,11 @@ subroutine LEC_APPORT_PLUIE ( &
    pathNode = 'parametresApportDeversoirs'
    line = xcasReader(unitNum, pathNode)
 
-   if(len(trim(line)).eq.0) then
-         print*,"Parse error => parametresApportDeversoirs"
-         call xerror(Erreur)
-         return
-   endif
+   !if(len(trim(line)).eq.0) then
+   !      print*,"Parse error => parametresApportDeversoirs"
+   !      call xerror(Erreur)
+   !      return
+   !endif
 
    pathNode = 'parametresApportDeversoirs/apportCasier'
    line = xcasReader(unitNum, pathNode)

@@ -42,7 +42,11 @@ DICO_KEYS = ['NOM',
              'COMPORT',
              'NIVEAU',
              'AIDE',
-             'AIDE1']
+             'AIDE1',
+             'ALLOCATE',
+             'ALLOCATED',
+             'ALLOCATED2',
+             'PATHNODE']
 
 
 def format72(value):
