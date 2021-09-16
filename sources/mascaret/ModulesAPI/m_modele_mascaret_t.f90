@@ -2729,8 +2729,6 @@ contains
          valeur = Instance%ProfFinBief(index1)
       else if ( index(NomVar, 'Model.CQMV') > 0) then
          valeur = Instance%CQMV
-      else if ( index(NomVar, 'Model.decentrement') > 0) then
-         valeur = Instance%decentrement
        else if (INDEX(NomVar,'Model.Connect.') > 0) then
            GET_INT_MODELE_MASCARET = GET_INT_CONNECT(instance%Connect, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
@@ -3153,8 +3151,6 @@ contains
          Instance%ProfFinBief(index1) = valeur
       else if ( index(NomVar,'Model.CQMV') > 0) then
          Instance%CQMV = valeur
-      else if ( index(NomVar,'Model.decentrement') > 0) then
-         Instance%decentrement = valeur
        else if (INDEX(NomVar,'Model.Connect.') > 0) then
            SET_INT_MODELE_MASCARET = SET_INT_CONNECT(instance%Connect, NomVar, index1,&
                                          index2, index3, valeur, MessageErreur)
