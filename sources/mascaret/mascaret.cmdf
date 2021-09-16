@@ -309,6 +309,7 @@ files:
   ModulesCourlis|m_couche_t.f90
   ModulesCourlis|m_bilan_flux_t.f90
   ModulesCourlis|m_bilan_masse_t.f90
+  ModulesCourlis|m_my_global_var_sed.f90
   ModulesCourlis|m_bilan_courlis_i.f90
   ModulesCourlis|m_loi_conc_t.f90
   ModulesCourlis|m_cl_courlis_t.f90
@@ -342,9 +343,9 @@ files:
   ModulesCourlis|m_stockptranscourlis_i.f90
   ModulesCourlis|m_bissdl_i.f90
   ModulesCourlis|m_diffu_i.f90
+  ModulesCourlis|m_calcul_pente_energie_i.f90
   ModulesCourlis|m_compute_bedload_i.f90
   ModulesCourlis|m_compute_suspension_i.f90
-  ModulesCourlis|m_my_global_var_sed.f90
   ModulesCourlis|m_courlis_i.f90
   ModulesCourlis|m_my_planim_var.f90
   ModulesAPI|m_apimascaret_i.f90
@@ -606,6 +607,11 @@ files:
   PretraitCourlis|lecparamsedim.f90
   Courlis|bissdl.f90
   Courlis|diffu.f90
+  Courlis|calcul_pente_energie.f90
+  Courlis|bedload_mpm.f90
+  Courlis|bedload_lefort_2014.f90
+  Courlis|bedload_recking_2013.f90
+  Courlis|bedload_recking_2015.f90
   Courlis|compute_bedload.f90
   Courlis|compute_suspension.f90
   API|f90|calcul_mascaret_condition_limite.f90

@@ -70,6 +70,7 @@ subroutine  PRETRAIT_INTERFACE                             ( &
   FichierListingCasier ,&
   FichierListingLiaison,&
   FichierGeomCasier,  &
+  decentrement,  &
   Erreur, &
   FichiersLois, Impression )
 
@@ -159,6 +160,7 @@ use M_XCAS_S
   logical        , intent(  out) :: OptionCourlis
   type(FICHIER_T), intent(  out) :: FichierMotCleCourlis
   type(FICHIER_T), intent(  out) :: FichierDicoCourlis
+  logical        , intent(  out) :: decentrement
   logical        , intent(  out) :: OndeSubm
   logical        , intent(  out) :: CalculValidation
   logical        , intent(  out) :: PerteChargeConfluent
@@ -487,6 +489,15 @@ else
   pathNode = 'parametresGeneraux/dictionaireCourlis'
   FichierDicoCourlis%Nom = xcasReader(unitNum, pathNode)
 endif
+
+! option de decentrement SARAP
+!-----------------------------
+if (Noyau == NOYAU_SARAP) then
+  pathNode = 'parametresNumeriques/decentrement'
+  line = xcasReader(unitNum, pathNode)
+  read(unit=line, fmt=*) decentrement
+endif
+
 
 ! Perte de charge automatique due aux confluents
 ! ----------------------------------------------

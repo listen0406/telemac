@@ -28,6 +28,7 @@
     </parametresModelePhysique>
     <parametresNumeriques>
       <calcOndeSubmersion>false</calcOndeSubmersion>
+      <decentrement>false</decentrement>
       <froudeLimCondLim>1000.0</froudeLimCondLim>
       <traitImplicitFrot>false</traitImplicitFrot>
       <hauteurEauMini>0.005</hauteurEauMini>
