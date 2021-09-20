@@ -405,7 +405,7 @@ class EnKF:
                     'run length': assim_win.forecast_length}
 
         if self.out_freq_fct:
-            settings'[slf freq'] = self.out_freq_fct
+            settings['slf freq'] = self.out_freq_fct
 
         if self.ensemble_analysis:
             settings['single restart'] = single_restart
