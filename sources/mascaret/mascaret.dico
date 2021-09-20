@@ -228,6 +228,37 @@ AIDE = 'Option pour activer les casiers (noyau REZODT)'
 AIDE1 = 'Option to activate storage areas (REZODT kernel'
 PATHNODE = 'parametresCas/parametresGeneraux/presenceCasiers'
 /
+NOM = 'OPTION COURLIS'
+NOM1 = 'COURLIS OPTION'
+TYPE = LOGICAL
+INDEX = 23
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'OptionCourlis'
+RUBRIQUE = 'PARAMETRES GENERAUX';'';''
+RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
+NIVEAU = 0
+AIDE = 'Option pour activer Courlis (module sedimentaire)'
+AIDE1 = 'Option to activate Courlis (sediment transport module)'
+PATHNODE = 'parametresCas/parametresGeneraux/optionCourlis'
+/
+NOM = 'FICHIER DES MOTS-CLEFS COURLIS'
+NOM1 = 'KEYWORD FILE FOR COURLIS'
+TYPE = STRING
+INDEX = 23
+TAILLE = 1
+SUBMIT = 'ASC;LIT;CAS;FACUL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES GENERAUX';'';''
+RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
+NIVEAU = 0
+AIDE = ''
+AIDE1 = ''
+PATHNODE = 'parametresCas/parametresGeneraux/fichierMotCleCourlis'
+/
 ////////////////////// PARAMETRES PHYSIQUES ///////////////////////////
 /
 NOM = 'PERTES DE CHARGE AUTOMATIQUE AUX CONFLUENTS'
