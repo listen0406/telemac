@@ -400,6 +400,15 @@ class MascaretCas():
             self.case._set_io_files()
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
+            if self.case.get('COURLIS OPTION'):
+                 courlis_case_filename = self.case.get('KEYWORD FILE FOR COURLIS')
+                 self.courlis_case = TelemacCas(self.cas_filename,
+                                                self.dico_filename,
+                                                access='w',
+                                                check_files=self.check_files)
+                 self.courlis_case._set_io_files()
+                 self.in_files.update(self.courlis_case.in_files)
+                 self.out_files.update(self.courlis_case.out_files)
 
     def get(self, key, convert=True):
         """
@@ -409,7 +418,7 @@ class MascaretCas():
         @param convert (bool) If True value will be converted according to a
         regex (see convert_text for more info)
 
-        @retunr (list/int/bool/string/float) If the value as more than one item
+        @return (list/int/bool/string/float) If the value as more than one item
         a list is returned
         """
         vals = self.root[0]
