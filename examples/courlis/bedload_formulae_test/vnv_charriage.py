@@ -189,17 +189,17 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        #laws, N = get_studies()
-        #for i in range(N):
-        #    law, case, num = what_law_what_case(i, laws)
-        #    print(law + ' transport law : ' + case + ' case')
+        laws, N = get_studies()
+        for i in range(N):
+            law, case, num = what_law_what_case(i, laws)
+            print(law + ' transport law : ' + case + ' case')
 
-        #    # Listing courlis file of study
-        #    masc_file, _ = self.get_study_res(name='vnv_' + str(num) +
-        #                                           ':results.listingcourlis',
-        #                                      module="mascaret")
-        #    # Check
-        #    check_qs(masc_file, 'solution.txt', num)
+            # Listing courlis file of study
+            masc_file, _ = self.get_study_res(name='vnv_' + str(num) +
+                                                   ':results.listingcourlis',
+                                             module="mascaret")
+            # Check
+            check_qs(masc_file, 'solution.txt', num)
         pass
 
     def _post(self):
@@ -286,7 +286,7 @@ def check_qs(masc_file, solution_file, num):
     qs = get_qs(masc_file)
     sol = get_solution(solution_file, num)
     print('Courlis : {:.6f} m3/s'.format(qs))
-    print('Excel : {:.6f} m3/s'.format(sol))
+    print('Reference : {:.6f} m3/s'.format(sol))
     diff = 100 * (qs - sol) / sol
     print('Relative error : {:.1e} % \n'.format(diff))
     if abs(diff) > epsilon:
