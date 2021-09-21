@@ -14,7 +14,7 @@
       <typeValidation>1</typeValidation>
       <presenceCasiers>false</presenceCasiers>
       <optionCourlis>true</optionCourlis>
-      <fichierMotCleCourlis>000_MPM.cas</fichierMotCleCourlis>
+      <fichierMotCleCourlis>021_MPM.cas</fichierMotCleCourlis>
     </parametresGeneraux>
     <parametresModelePhysique>
       <perteChargeConf>false</perteChargeConf>
