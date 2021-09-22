@@ -16,12 +16,15 @@ except ImportError:
     has_geojson = False
 has_shapefile = False
     
+ens_op_time = {'min':-777777, 'max':-888888, 'ave':-999999}
+ens_time_op = {-777777:'min', -888888:'max', -999999:'ave'}
+
 class EnsDict(dict):
     """
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of objects. Will be further specialized into fields and obs dicts.
     """
-
+    
     def save(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the ensemble object dict in a pickle binary file
@@ -32,6 +35,18 @@ class EnsDict(dict):
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         outd = self.select(var, time)
+        dpcpy = False
+        for v in outd.vars:
+            for t in outd[v]:
+                if t in ens_time_op:
+                    dpcpy = True
+        if dpcpy:
+            outd = deepcopy(self.select(var, time))
+        for v in outd.vars:
+            tobs = [t for t in outd[v]]
+            for t in tobs:
+                if t in ens_time_op:
+                    outd[v][ens_time_op[t]] = outd[v].pop(t)
         if compress:
             with bz2.BZ2File(pathfile, 'w') as sf:
                 pickle.dump(outd, sf)
@@ -44,7 +59,7 @@ class EnsDict(dict):
         Fill an existing ensemble object dict with the contents of a pickle binary file
         @param pathfile (str)  path of the binary file
         @param var      (str)  variable for selection
-        @param time     (int)  time stamp for selection (int or float)
+        @param time     (int or str)  time stamp for selection (int or float or 'min','max','ave')
         @param compress (bool) toggle bzip2 compression
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
@@ -52,14 +67,32 @@ class EnsDict(dict):
             try:
                 with bz2.BZ2File(pathfile, 'r') as sf:
                     d_in = pickle.load(sf)
+                    for v in d_in:
+                        if v != 'Properties':
+                            tobs = [t for t in d_in[v]]
+                            for t in tobs:
+                                if isinstance(t,str) and t.lower() in ens_op_time:
+                                    d_in[v][ens_op_time[t.lower()]] = d_in[v].pop(t)
                     self.__init__(d_in.select(var, time))
             except Exception:
                 with open(pathfile, 'rb') as f:
                     d_in = pickle.load(f)
+                    for v in d_in:
+                        if v != 'Properties':
+                            tobs = [t for t in d_in[v]]
+                            for t in tobs:
+                                if isinstance(t,str) and t.lower() in ens_op_time:
+                                    d_in[v][ens_op_time[t.lower()]] = d_in[v].pop(t)
                     self.__init__(d_in.select(var, time))
         else:
             with open(pathfile, 'rb') as f:
                 d_in = pickle.load(f)
+                for v in d_in:
+                    if v != 'Properties':
+                        tobs = [t for t in d_in[v]]
+                        for t in tobs:
+                            if isinstance(t,str) and t.lower() in ens_op_time:
+                                d_in[v][ens_op_time[t.lower()]] = d_in[v].pop(t)
                 self.__init__(d_in.select(var, time))
 
     @staticmethod
@@ -174,10 +207,13 @@ class EnsDict(dict):
         for v in self.var_list():
             outd[v] = {}
             for t in self[v]:
-                time = t - tshift
-                dt = tori+datetime.timedelta(seconds=time)
-                if dt >= begin and dt < end:
-                    outd[v][time] = self[v][t]
+                if not isinstance(t,str) and t>=0.0:
+                    time = t - tshift
+                    dt = tori+datetime.timedelta(seconds=time)
+                    if dt >= begin and dt < end:
+                        outd[v][time] = self[v][t]
+                else:
+                    outd[v][t] = self[v][t]
 
         return outd
 
@@ -761,7 +797,10 @@ class EnsObs(EnsDict):
                 if v == 'Properties':
                     continue
                 for td in dict[v]:
-                    t = td + tshift
+                    if td not in ens_time_op:
+                        t = td + tshift
+                    else:
+                        t = td
                     if t in self[v]:
                         newlen = len(dict[v][td]['pos'])
                         oldlen = len(self[v][t]['pos'])
@@ -937,7 +976,7 @@ class EnsObs(EnsDict):
             Featlist = []           
             for v in self.vars:
                 for t in self.times_list(v):
-                    if has_refdate:
+                    if t not in ens_time_op and has_refdate:
                         ctime = refdate+datetime.timedelta(seconds=t)
                     if 'flag' not in self[v][t]:
                         self[v][t]['flag'] = ['assim' for i in range(len(self[v][t]['pos']))]
@@ -945,10 +984,13 @@ class EnsObs(EnsDict):
                         self[v][t]['instr'] = ['in situ' for i in range(len(self[v][t]['pos']))]
                     for i in range(len(self[v][t]['pos'])):
                         point = gj.Point([self[v][t]['pos'][i][0],self[v][t]['pos'][i][1]])
-                        if has_refdate:
+                        if t not in ens_time_op and has_refdate:
                             properties = {"var":v,"datetime":ctime.isoformat(),"time":t}
                         else:
-                            properties = {"var":v,"time":t}
+                            if t in ens_time_op:
+                                properties = {"var":v,"time":ens_time_op[t]}
+                            else:
+                                properties = {"var":v,"time":t}
                         for field in self[v][t]:
                             if isEns and (field == 'Hx' or field == 'Misfit' or field == 'Nature misfit'):
                                 continue
