@@ -226,7 +226,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}'.format(i),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$T$ $(^\circ C)$')
+                cbar_label='$T$ $(^\circ {C})$')
 
         #=====================================================================
         # Carstens 1 monoclass:
@@ -240,8 +240,8 @@ class VnvStudy(AbstractVnvStudy):
         # Plot timeseries on points:
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=None,
-            ref_T_data=T1, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T1,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
@@ -261,8 +261,8 @@ class VnvStudy(AbstractVnvStudy):
         # Plot timeseries on points:
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=None,
-            ref_T_data=T2, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T2,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
@@ -282,8 +282,8 @@ class VnvStudy(AbstractVnvStudy):
         # Plot timeseries on points:
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=C,
-            ref_T_data=T1, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T1,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
@@ -291,8 +291,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/carstens1_multiclass_ck')
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=None,
-            ref_T_data=T1, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T1,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
@@ -312,8 +312,8 @@ class VnvStudy(AbstractVnvStudy):
         # Plot timeseries on points:
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=C,
-            ref_T_data=T2, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T2,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,
@@ -321,8 +321,8 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/carstens2_multiclass_ck')
         vnv_khione_plot1d_TC(
             res.times, T, Ct, C=None,
-            ref_T_data=T2, 
-            ref_T_label="$T - Obs.$", 
+            ref_T_data=T2,
+            ref_T_label="$T - Obs.$",
             ref_T_error=0.01,
             normalize_time=True,
             normalize_reftime=True,

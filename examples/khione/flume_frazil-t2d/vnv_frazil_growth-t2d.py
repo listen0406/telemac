@@ -178,7 +178,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$')
+            cbar_label='$T$ $(^\circ {C})$')
 
         #----------------------------------------------------------------------
         # Plotting difference between scal and parallel run
