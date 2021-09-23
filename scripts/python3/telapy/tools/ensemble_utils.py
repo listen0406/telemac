@@ -35,18 +35,14 @@ class EnsDict(dict):
         """
         compress = compress or os.path.splitext(pathfile)[-1] == '.bz2'
         outd = self.select(var, time)
-        dpcpy = False
+        hasops = False
         for v in outd.vars:
             for t in outd[v]:
                 if t in ens_time_op:
-                    dpcpy = True
-        if dpcpy:
+                    hasops = True
+        if hasops:
             outd = deepcopy(self.select(var, time))
-        for v in outd.vars:
-            tobs = [t for t in outd[v]]
-            for t in tobs:
-                if t in ens_time_op:
-                    outd[v][ens_time_op[t]] = outd[v].pop(t)
+            outd.timecode_to_ops()
         if compress:
             with bz2.BZ2File(pathfile, 'w') as sf:
                 pickle.dump(outd, sf)
@@ -201,7 +197,8 @@ class EnsDict(dict):
                             raise ValueError('select_daterange error: wrong string for current time origin {}'.format(set_time_origin))
                         tori = set_time_origin
                         tshift = (tori - oldtori).total_seconds()
-            
+
+        self.ops_to_timecode()
         outd = EnsDict({'Properties': self['Properties']})
         outd['Properties']['time origin'] = tori.isoformat()
         for v in self.var_list():
@@ -217,11 +214,37 @@ class EnsDict(dict):
 
         return outd
 
+    def ops_to_timecode(self):
+        """
+        Convert time reduction operator strings to the corresponding timecode.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if isinstance(t,str) and t.lower() in ens_op_time:
+                    self[v][ens_op_time[t.lower()]] = self[v].pop(t)
+        
+    def timecode_to_ops(self):
+        """
+        Convert time reduction operator timecodes to the corresponding string.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if t in ens_time_op:
+                    self[v][ens_time_op[t]] = self[v].pop(t)
+        
     def check_concat(self, dict):
         """
         Check if two dictionaries have the same layout so that they can be concatenated
         @param dict (EnsDict) input dict
         """
+        self.ops_to_timecode()
+        dict.ops_to_timecode()
         if self['Properties']['Run'] != 'Ensemble' or dict['Properties']['Run'] != 'Ensemble':
             return False
         if 'Mapper' in self['Properties']:
@@ -250,6 +273,8 @@ class EnsDict(dict):
         Check if two dictionaries have disjoint layouts so that they can be merged
         @param dict (EnsDict)
         """
+        self.ops_to_timecode()
+        dict.ops_to_timecode()
         if self['Properties']['Run'] != dict['Properties']['Run']:
             return False
         if 'Mapper' in self['Properties']:
@@ -403,6 +428,7 @@ class EnsDict(dict):
         in an EnsDict
         @param var (str) identifier of a variable
         """
+        self.ops_to_timecode()
         if var in self:
             return sorted(self[var].keys())
         else:
@@ -585,6 +611,30 @@ class EnsFields(EnsDict):
         """
         return EnsFields(EnsDict.select_daterange(self, begin, end, set_time_origin))
     
+    def ops_to_timecode(self):
+        """
+        Convert time reduction operator strings to the corresponding timecode.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if isinstance(t,str) and t.lower() in ens_op_time:
+                    self[v][ens_op_time[t.lower()]] = self[v].pop(t)
+        
+    def timecode_to_ops(self):
+        """
+        Convert time reduction operator timecodes to the corresponding string.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if t in ens_time_op:
+                    self[v][ens_time_op[t]] = self[v].pop(t)
+        
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -701,6 +751,30 @@ class EnsObs(EnsDict):
         """
         return EnsObs(EnsDict.select_daterange(self, begin, end, set_time_origin))
     
+    def ops_to_timecode(self):
+        """
+        Convert time reduction operator strings to the corresponding timecode.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if isinstance(t,str) and t.lower() in ens_op_time:
+                    self[v][ens_op_time[t.lower()]] = self[v].pop(t)
+        
+    def timecode_to_ops(self):
+        """
+        Convert time reduction operator timecodes to the corresponding string.
+        (Inplace modifier).
+        """
+
+        for v in self.vars:
+            tlist = [t for t in self[v]]
+            for t in tlist:
+                if t in ens_time_op:
+                    self[v][ens_time_op[t]] = self[v].pop(t)
+        
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -759,6 +833,8 @@ class EnsObs(EnsDict):
         @param dict (EnsObs) input dict
         """
 
+        self.ops_to_timecode()
+        dict.ops_to_timecode()
         tshift = 0.
         if 'Properties' in self and 'Properties' in dict:
             v = 'Properties'

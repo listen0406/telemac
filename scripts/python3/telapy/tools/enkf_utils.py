@@ -511,6 +511,7 @@ class EnKF:
         @params ens_obs (EnsObs) ensemble observation dictionary
         @params obs_err (ObsErr) observation error parameters
         """
+        ens_obs.ops_to_timecode()
         for v in ens_obs.vars:
             for t in ens_obs.times_list(v):
                 if 'std' not in ens_obs[v][t]:
@@ -700,6 +701,7 @@ class EnKF:
         """
         assim_win = self.assim_win
         print('Assimilation starts at {}'.format(assim_win.tstamp))
+        ens_obs.ops_to_timecode()
         Ne = len(ens_obs.members)
         print('Ensemble size is {}'.format(Ne))
         Nobs = ens_obs.get_flagged_size(flag='assim')
