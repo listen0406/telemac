@@ -164,7 +164,7 @@ class VnvStudy(AbstractVnvStudy):
                     'TRACER 1',
                     res,
                     record=record,
-                    fig_size=(10, 2)
+                    fig_size=(10, 2),
                     fig_name='img/diffusion_var_T1_{}_{}'.format(res_labels[j], record),
                     filled_contours=True,
                     plot_mesh=True)
