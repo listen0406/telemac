@@ -114,6 +114,10 @@ use M_ERREUR_T         ! Type ERREUR_T
 use M_MESSAGE_C        ! Messages d'erreur
 use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
+! Module for evolution of the river's profiles
+USE M_PROFIL_EVOLUTION,  &
+     PROF_EVOL => PROFIL_EVOLUTION ! rename
+
 !======================================================================
 
 !.. Implicit Declarations ..
@@ -565,6 +569,14 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
     If (Erreur%numero /= 0)  return
 
+
+!=========================================================================
+! LECTURE DES PARAMETRES D'EVOLUTION DE PROFILS
+!=========================================================================
+    IF(BEDLOAD_OPTION) THEN 
+       CALL PROF_EVOL%LECPARAM(ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
+    END IF
+    
 !=========================================================================
 ! FIN DU SOUS-PROGRAMME
 !=========================================================================

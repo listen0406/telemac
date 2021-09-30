@@ -186,6 +186,13 @@ program HOMERE_MASCARET
    use M_STOCKPLONGCOURLIS_I
    use M_ECRFICGEOM_I
    use M_ECRFICCONC_I
+   ! Module for evolution of the river's profiles
+   USE M_PROFIL_UTILS, ONLY:&
+        PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
+        PROF_EVOL_SIMP, &  ! uniform deposit and erosion
+        PROF_EVOL_EQUI
+   USE M_PROFIL_EVOLUTION,  &
+        PROF_EVOL => PROFIL_EVOLUTION ! rename
 
 !--TAPENADE
 
@@ -1521,14 +1528,14 @@ program HOMERE_MASCARET
     Endif
     varsed(:) = W0
 
-  Else ! PU2016 : A declarer pour eviter erreur de segmentation quand OptionCourlis est faux
+ Else ! PU2016 : A declarer pour eviter erreur de segmentation quand OptionCourlis est faux
     NbProfCourlis = nb_sect
     NbCouche      = nb_sect
     NbPtmax       = NbPts
 
     Allocate(varsed(NbProfCourlis), STAT = retour)
 
-  Endif AllocationCourlis
+ Endif AllocationCourlis
 
   ! testtps
   !call CPU_TIME (tc2)
@@ -1749,8 +1756,7 @@ program HOMERE_MASCARET
       PhaseStockPTransCourlis = PHASE_INITIALISATION
       PhasePostImpCourlis     = PHASE_INITIALISATION
 
-
-    Case (PHASE_CALCUL)
+   Case (PHASE_CALCUL)
 
       If (phase_hydro == PHASE_CALCUL) Then
 
@@ -1865,23 +1871,33 @@ program HOMERE_MASCARET
       If (phase_hydro == PHASE_CALCUL) Then
 
         ! Mise a jour de la geometrie et nouveau calcul du planimetrage
-        phase_planim    = PHASE_CALCUL
-        phase_intersect = PHASE_CALCUL
+         phase_planim    = PHASE_CALCUL
+         phase_intersect = PHASE_CALCUL
         If (Noyau == NOYAU_MASCARET) Then
           phase_planma = PHASE_CALCUL
         Endif
         Do i = 1, size(ProfilCourlis)
-          NbPts = ProfilCourlis(i)%NbPoint
-          Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
-          Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
-          Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
+           NbPts = ProfilCourlis(i)%NbPoint
+           Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
+          !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
+          !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
           Do j = 1, NbPts
             Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
           Enddo
-          Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+          !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+          Profil(i)%ZRive(1)   = Profil(i)%Y(2)
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
-        Enddo
+       Enddo
 
+       ! ML2021: PROFIL_SIMPLE
+       SELECT CASE(PROF_EVOL%OPT)
+       CASE(PROF_EVOL_UNIF)
+       CASE(PROF_EVOL_SIMP)
+          phase_planim    = PHASE_ARRET
+          phase_intersect = PHASE_CALCUL
+          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
+       END SELECT
+       !
       Else
 
         phase_planim    = PHASE_ARRET
@@ -1920,7 +1936,8 @@ program HOMERE_MASCARET
         ZsurfCourlis(:) = Z(:)
 
         !clipping
-        Do i = 1, size(ProfilCourlis)
+        !Do i = 1, size(ProfilCourlis)
+        Do i = 2, size(ProfilCourlis) - 1
         ! MS2018 : clipping problematique avec Sarap (ou general?)
           If (Z(i) < ProfilCourlis(i)%Zref(1) + EPS2) Then !mj EPS2->EPS3
             !write(FicListingCourlis%Unite,*) 'clipping dans COURLIS'
@@ -2920,6 +2937,13 @@ program HOMERE_MASCARET
       ! print *,"phase init courlis : ",tc2-tc1
       ! if (TEMPS > Tlim) print *," FIN Phase INIT" !dbug
 
+      !=========================================================================
+      ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
+      !=========================================================================
+      IF(BEDLOAD_OPTION) THEN 
+         CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN, PROFILCOURLIS)
+      END IF
+
     ElseIf (phase_courlis == PHASE_CALCUL) Then
       ! if (TEMPS > Tlim) print *," DEB Phase CALCUL" !dbug
       ! testtps : phase calcul courlis
@@ -2946,7 +2970,7 @@ program HOMERE_MASCARET
         Zsl1Courlis(i) = ZsurfPrecCourlis(i) + (ZsurfCourlis(i) - &
                          ZsurfPrecCourlis(i)) *  Iter_courlis    / NbIterSedim
 
-      ! print *," Zsl(",i,") = ",Zsl1Courlis(i)  ! PU2017: dbg
+      !print *," Zsl(",i,") = ",Zsl1Courlis(i)  ! PU2017: dbg
       Enddo
 
 
@@ -3223,15 +3247,20 @@ program HOMERE_MASCARET
     Deallocate (DepotCumulCouche, DeltaSurfaceSed, DeltaH)
     Deallocate (SurPl)
 
+    !------ free PROFIL_EVOLUTION structure
+    CALL PROF_EVOL%FREE
+    !--------------------------------------
+    
     print *,"" ! PU2017 : Saut de ligne apres affichage du temps courant
     print *," CPT_PLANIM = ",my_cpt_planim ! PU2017
-
+        
   Endif TermineCourlis ! Fin de la sauvergarde des resultats  COURLIS
 
   Deallocate (Vsed, myZsl)  ! PU2017: Desallocation des variables globales Vsed, Hsed, myZsl, mySm
   if(OptionCourlis)then
     Deallocate(Hsed, mySm)
   endif
+ 
 
 !  if (TEMPS > Tlim) print *," Fin Sauv Res Courlis" !dbug
 !  read *

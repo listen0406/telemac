@@ -188,9 +188,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     do i=1, NbProfil
       write(Unite,1070,advance='no') i, ProfilCourlis(i)%Abs, Zsurf(i)
       do k=1,NbCouche
-        write(Unite,'(F10.2)',advance='no') ProfilCourlis(i)%Zref(k)
+         !write(Unite,'(F10.2)',advance='no') ProfilCourlis(i)%Zref(k)
+         write(Unite,'(F11.4)',advance='no') ProfilCourlis(i)%Zref(k)
       enddo
-      write(Unite,'(F10.2)') ProfilCourlis(i)%Zref(NbInterface)
+      !write(Unite,'(F10.2)') ProfilCourlis(i)%Zref(NbInterface)
+      write(Unite,'(F11.4)') ProfilCourlis(i)%Zref(NbInterface)
     enddo
 
   Else
@@ -203,9 +205,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     do i=1, NbProfil
       write(Unite,1070,advance='no') i, ProfilCourlis(i)%Abs, Zsurf(i)
       do k=1,NbCouche
-        write(Unite,'(F10.2)',advance='no') ProfilCourlis(i)%Zref(k)
+         !write(Unite,'(F10.2)',advance='no') ProfilCourlis(i)%Zref(k)
+         write(Unite,'(F11.4)',advance='no') ProfilCourlis(i)%Zref(k)
       enddo
-      write(Unite,'(F10.2)') ProfilCourlis(i)%Zref(NbInterface)
+      !write(Unite,'(F10.2)') ProfilCourlis(i)%Zref(NbInterface)
+      write(Unite,'(F11.4)') ProfilCourlis(i)%Zref(NbInterface)
     enddo
 
   EndIf
