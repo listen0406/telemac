@@ -311,7 +311,7 @@ subroutine  PLANIM         ( &
           varsed(iprof) = 0.0
         endif
 
-        my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
+        !my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
 
 
         !----------------------------------------------------------
@@ -626,6 +626,9 @@ subroutine  PLANIM         ( &
                        + ProfilPlan%B1(iprof,J) + ProfilPlan%B2(iprof,J)) * ( J - 1 ) * pas * pas / 2.0D0
       enddo
    enddo
+
+   my_cpt_planim = my_cpt_planim + 1  ! PU2017: Incrementation de la variable globale pour compter le nombre d'etapes de planimetrage
+
 
    ! Fin des traitements
    ! -------------------
