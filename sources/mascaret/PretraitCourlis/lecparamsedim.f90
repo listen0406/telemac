@@ -390,6 +390,15 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       WRITE(*,"(A)")" bedload transport law is Recking 2015 "
     ENDIF
 
+    bedload_evol_prof = MOTINT(ADRESS(1,662))
+    IF (bedload_evol_prof .EQ. 1) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" Profile evolution: FLAT deposit - UNIFORM erosion (PU2017)"
+    ELSEIF (bedload_evol_prof .EQ. 2) then
+      WRITE(*,*)
+      WRITE(*,"(A)")" Profile evolution: UNIFORM deposit - erosion (ML2021)"
+    ENDIF
+
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
 
