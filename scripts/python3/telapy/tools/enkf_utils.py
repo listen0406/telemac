@@ -788,6 +788,28 @@ class Control:
     """
     Handler of the control and its perturbations for the EnKF applications
     """
+    def flatten(self,t):
+        """
+        Flatten an irregular list of lists, tuples and single elements into a flat list
+        """
+        out = []
+        for item in t:
+            if isinstance(item, list):
+                out += self.flatten(item)
+            elif isinstance(item, tuple):
+                out += self.flatten(list(item))
+            else:
+                out.append(item)
+        return out
+    
+    def twoples(self,t):
+        """
+        Range a flat list into a list of len 2 tuples
+        """
+        if len(t) % 2 != 0:
+            raise ValueError("Len of input list is odd: cannot collect two-tuples")
+        return [(t[2*i],t[2*i+1]) for i in range(len(t)//2)]
+    
     def __init__(self,settings_dict):
         """
         The class constructor
@@ -801,6 +823,7 @@ class Control:
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
 
+        self.ctrl_size = None
         self.full_size = None
         self.map_switch = None
         self.valid_range = None
@@ -826,39 +849,43 @@ class Control:
                 self.in_pert_file = None
 
         if 'perturbations law' in sd:
-            self.pert_law = np.asarray(sd['perturbations law'])
+            self.pert_law = np.asarray(self.flatten(sd['perturbations law']))
             self.full_size = len(self.pert_law)
         else:
             if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations law' in control settings")
         
         if 'perturbations sigma' in sd:
-            if len(sd['perturbations sigma']) != self.full_size:
+            if len(self.flatten(sd['perturbations sigma'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.pert_sigma = np.asarray(sd['perturbations sigma'],dtype=np.float64)
+            self.ctrl_size = len(sd['perturbations sigma'])
+            self.pert_sigma = np.asarray(self.flatten(sd['perturbations sigma']),dtype=np.float64)
         else:
             if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations sigma' in control settings")
         
         if hasattr(self.pert_config,'ctrl_id'):
-            if len(self.pert_config.ctrl_id) != self.full_size:
+            if len(self.pert_config.ctrl_id) != self.ctrl_size:
                 raise ValueError("Inconsistent length of control fields")
             self.ctrl_id = self.pert_config.ctrl_id
 
         if hasattr(self.pert_config,'map_switch'):
-            if len(self.pert_config.map_switch) != self.full_size:
+            if len(self.flatten(self.pert_config.map_switch)) != self.full_size or \
+               len(self.pert_config.map_switch) != self.ctrl_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.map_switch = self.pert_config.map_switch
+            self.map_switch = self.flatten(self.pert_config.map_switch)
             
         if hasattr(self.pert_config,'valid_range'):
-            if len(self.pert_config.valid_range) != self.full_size:
+            if len(self.pert_config.valid_range) != self.ctrl_size or \
+               len(self.flatten(self.pert_config.valid_range)) != 2*self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.valid_range = np.asarray(self.pert_config.valid_range)
+            self.valid_range = np.asarray(self.twoples(self.flatten(self.pert_config.valid_range)))
             
         if 'initial background' in sd:
-            if len(sd['initial background']) != self.full_size:
+            if len(sd['initial background']) != self.ctrl_size or \
+               len(self.flatten(sd['initial background'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
-            self.xb = np.asarray(sd['initial background'],dtype=np.float64)
+            self.xb = np.asarray(self.flatten(sd['initial background']),dtype=np.float64)
         else:
             self.xb = np.full(self.full_size,0.,dtype=np.float64)
 
