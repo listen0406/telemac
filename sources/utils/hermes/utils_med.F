@@ -4779,6 +4779,7 @@
 #endif
       INTEGER(KIND=KMED_INT) :: IFAM2, NGRP
       INTEGER(KIND=KMED_INT) :: KIERR
+      INTEGER :: MULTI
 !
 !-----------------------------------------------------------------------
 !
@@ -4882,6 +4883,11 @@
 !
 !       DEFINE FAMILY NUMBER
         IF(NPTFR.GT.0) THEN
+          IF(TYPE_BND_ELT.EQ.POINT_BND_ELT_TYPE) THEN
+            MULTI = 1
+          ELSE
+            MULTI = -1
+          ENDIF
           ALLOCATE(FAM_NUM(NPTFR),STAT=IERR)
           IF(IERR.NE.0) THEN
             ERROR_MESSAGE = 'ERROR IN '//
@@ -4899,7 +4905,7 @@
      &      LIVBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,3).AND.
      &      LITBOR(IPTFR).EQ.MY_OBJ_TAB(MY_ID)%BND_GRP_VAL(J,4))
      &        THEN
-                FAM_NUM(IPTFR) = J + OFFSET
+                FAM_NUM(IPTFR) = (J + OFFSET)*MULTI
                 ! Counting families as used
                 WRITE_GRP(J) = .TRUE.
                 EXIT
@@ -4924,7 +4930,8 @@
               GRP_NAME = MY_OBJ_TAB(MY_ID)%BND_GRP_NAME(I)
               FAM_NAME = 'FAM_'//TRIM(GRP_NAME)
 !             CREATING THE FAMILIES FOR EACH BOUNDARY TYPES
-              IFAM2 = I+OFFSET
+              IFAM2 = (I+OFFSET)*MULTI
+              ! family number < 0 for elements
               NGRP = 1
               CALL MFACRE(FID,MNAME,FAM_NAME,IFAM2,NGRP,
      &                    GRP_NAME,KIERR)
