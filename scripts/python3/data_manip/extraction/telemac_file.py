@@ -1989,7 +1989,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
         print("  - Title: {}".format(self.title[:-8].strip()))
         date = self.datetime
-        if any(date != 0):
+        if all(date[0:3] != 0):
             date = datetime(date[0], date[1], date[2],
                             date[3], date[4], date[5])
             print("  - Date: {}".format(date))
