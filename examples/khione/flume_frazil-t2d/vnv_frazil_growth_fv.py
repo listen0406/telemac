@@ -53,8 +53,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # Explicit thermal growth
         self.check_epsilons('vnv_4:T2DRES', 'f2d_growth_sal_fv.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_5:T2DRES', 'f2d_growth_sal_fv.slf', eps=[1.E-6])
-        self.check_epsilons('vnv_4:T2DRES', 'vnv_5:T2DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_5:T2DRES', 'f2d_growth_sal_fv.slf', eps=[1.E-5])
+        self.check_epsilons('vnv_4:T2DRES', 'vnv_5:T2DRES', eps=[1.E-5])
 
     def _post(self):
         """
