@@ -160,6 +160,12 @@
 !
       IVIS=0
       IF(DIFVIT.AND.ITURB.EQ.1) IVIS=1
+      IF (ITURB.GE.2) THEN
+        WRITE(LU,*) 'WITH FINITE VOLUME'
+        WRITE(LU,*) 'TURBULENCE MODEL NOT TAKEN INTO ACCOUNT'
+        CALL PLANTE(1)
+        STOP
+      ENDIF
 !
 !     ==================================================================
 !     WAF SCHEME - INIT FOR NEISEG
