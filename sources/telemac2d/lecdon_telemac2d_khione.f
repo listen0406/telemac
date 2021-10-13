@@ -123,6 +123,7 @@
       IPREC = MOTINT(ADRESS(1,25))
       NC_FRA = MOTINT(ADRESS(1,22))
       ITGM = MOTINT( ADRESS(1,11) )
+      MVIST_FRZL = MOTINT(ADRESS(1,20))
 !
 !----------------------------------------------------------------
 !
