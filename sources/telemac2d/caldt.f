@@ -228,10 +228,8 @@
 !
 !     CASE DT <=0
 !
-      IF(DT.LE.1.E-13) THEN
+      IF(DT.LE.0.D0) THEN
         WRITE(LU,*) 'NEGATIVE (OR NIL) TIME-STEP: ',DT
-        WRITE(LU,*) 'PROBABLY DUE TO NIL WATER'
-        WRITE(LU,*) 'DEPTH EVERYWHERE IN THE DOMAIN ...'
         CALL PLANTE(1)
         STOP
       ENDIF
