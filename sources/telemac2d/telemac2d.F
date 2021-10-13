@@ -1259,6 +1259,8 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1411,6 +1413,8 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1881,6 +1885,8 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
+!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
+        IF(LEO)COMPLEO=COMPLEO-1
 !       MANAGE COUPLING PERIOD CALLS
 !
         YASIS = .FALSE.

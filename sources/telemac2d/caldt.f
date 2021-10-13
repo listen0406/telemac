@@ -96,7 +96,7 @@
 !     KINETIC SCHEME
 !     ==============
       IF(ICIN.EQ.1)THEN
-!
+
         RA3 = SQRT(1.5D0*GRAV)
         DO IS=1,NPOIN
           IF(HN%R(IS).LT.0.D0.AND.ENTET.AND..NOT.DEJA)THEN
