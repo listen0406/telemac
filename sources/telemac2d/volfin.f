@@ -212,8 +212,6 @@
      &                 FLUTSOR,FLBOR,MESH)
       ENDIF
 !
-      CALL CALDT(DT,DTN,LEO)
-!
       IF(SORDER.EQ.2) THEN
         CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
      &                    DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,

@@ -621,7 +621,7 @@
      &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
             ELSE
-!     POINT HAS NO INFORMATION 
+!     POINT HAS NO INFORMATION
               DIRMOY%R(I) = 0.D0
             ENDIF
           ENDDO
@@ -916,6 +916,10 @@
 !  IT IS POSSIBLE TO CORRECT THE VISCOSITY COEFFICIENTS.
 !
       CALL CORVIS
+!
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        CALL CALDT(DT,DTN,LEO)
+      ENDIF
 !
 !=======================================================================
 !  SOURCES : COMPUTATION OF INPUTS WHEN VARYING IN TIME
@@ -1255,8 +1259,6 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1409,8 +1411,6 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
 !
 !       MANAGE COUPLING PERIOD CALLS
 !
@@ -1881,8 +1881,6 @@
 !=======================================================================
 !       LEO IS COMMON FOR THE OUTPUT OF SISYPHE AND T2D
         CALL PRERES_TELEMAC2D()
-!       KEEP THE SAME GRAPHIC COUNTER FOR T2D ANS SIS
-        IF(LEO)COMPLEO=COMPLEO-1
 !       MANAGE COUPLING PERIOD CALLS
 !
         YASIS = .FALSE.
