@@ -125,6 +125,7 @@
 !
       SUSP         = MOTLOG( ADRESS(3,  7) )
       NSICLA       = DIMENS(4,59)
+      MVIST_SED    = MOTINT( ADRESS(1,1))
 !     TYPE OF SEDIMENT AND NSICLA
       ICO = 1
       INCO = 1

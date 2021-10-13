@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC--------------------------------------GAIA-----------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 2-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  43
+/ INTEGER INDEX USED: 1-3,7-9,11-12,14-16,23-30,33-34,39-47,51-52,54-54,58-67,251 OUT OF  43
 / REAL INDEX USED: 3-13,16-16,18-18,21-22,24-29,32-38,40-45,51-53,258-263 OUT OF  43
 / LOGICAL INDEX USED: 1-5,7-11,14-16,18-18,20-20,22-22,25-27,29-32,34-34,59-59,61 OUT OF  26
 / STRING INDEX USED: 1-3,6-9,11-13,16-16,22-22,27-27,30-31,33-42,53-53,55-55,59-60,64-64,69-70,100 OUT OF  33
@@ -2070,6 +2070,42 @@ Possible choices are:
 \item 17: direct solver on the vertical in 3D,
 \item 21: diagonal condensed and Crout in 3D,
 \item 34: diagonal and direct solver on the vertical in 3D.
+\end{itemize}'
+/
+NOM = 'SCHEMA VOLUMES FINIS POUR LA DIFFUSION DES SEDIMENTS'
+NOM1 = 'FINITE VOLUME SCHEME FOR SUSPENDED SEDIMENTS DIFFUSION'
+TYPE = INTEGER
+INDEX = 1
+TAILLE = 2
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'MVIST\_SED'
+CHOIX =
+'1="elements finis P1 explicites"';
+'2="flux a deux points"';
+'3="flux a deux points reconstruit"'
+CHOIX1 =
+'1="explicit P1 finite element"';
+'2="two points flux"';
+'3="reconstructed two points flux"'
+RUBRIQUE =
+'PARAMETRES NUMERIQUES';'DIFFUSION';''
+RUBRIQUE1 =
+'NUMERICAL PARAMETERS';'DIFFUSION';''
+NIVEAU = 0
+AIDE =
+'Choix du modele de diffusion pour les volumes finis :
+\begin{itemize}
+\item 1 : elements finis P1 explicites ;
+\item 2 : flux a deux points ;
+\item 3 : flux a deux points reconstruit.
+\end{itemize}'
+AIDE1 =
+'Choice of the finite volume diffusion model:
+\begin{itemize}
+\item 1: explicit P1 finite element ;
+\item 2: two points flux ;
+\item 3: reconstructed two points flux.
 \end{itemize}'
 /
 NOM = 'SCHEMA DE CONVECTION DIFFUSION AVEC VITESSE DE CHUTE'
