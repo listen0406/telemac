@@ -190,7 +190,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_3:T2DRES',
                             'vnv_4:T2DRES',
-                            eps=[5.E-7])
+                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_3:GAIRES',
@@ -210,7 +210,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_5:T2DRES',
                             'vnv_6:T2DRES',
-                            eps=[1.E-7])
+                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_5:GAIRES',
@@ -230,7 +230,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_7:T2DRES',
                             'vnv_8:T2DRES',
-                            eps=[1.E-7])
+                            eps=[2.E-5])
 
         # Comparison with reference file
         self.check_epsilons('vnv_7:GAIRES',
@@ -250,7 +250,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_9:T2DRES',
                             'vnv_10:T2DRES',
-                            eps=[1.E-8])
+                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_9:GAIRES',
@@ -270,7 +270,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_11:T2DRES',
                             'vnv_12:T2DRES',
-                            eps=[1.E-7])
+                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_11:GAIRES',
@@ -280,7 +280,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_11:GAIRES',
                             'vnv_12:GAIRES',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
     def _post(self):
         """
