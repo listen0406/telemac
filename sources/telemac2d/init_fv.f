@@ -64,38 +64,6 @@
 !
       GPRDTIME=LEOPRD*DTINI
 !
-      IF(LT.EQ.1) THEN
-
-        IF(OPTVF.EQ.0) THEN
-          ICIN = 0
-        ELSEIF(OPTVF.EQ.1) THEN
-          ICIN = 1
-        ELSEIF(OPTVF.EQ.2) THEN
-          ICIN = 1
-        ELSEIF(OPTVF.EQ.3) THEN
-          ICIN = 2
-        ELSEIF(OPTVF.EQ.4) THEN
-          ICIN = 3
-        ELSEIF(OPTVF.EQ.5) THEN
-          ICIN = 4
-        ELSEIF(OPTVF.EQ.6) THEN
-          ICIN = 5
-        ELSE
-          WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
-          CALL PLANTE(1)
-          STOP
-        ENDIF
-
-        IF (ICIN.EQ.0.OR.ICIN.EQ.2..OR.ICIN.EQ.3..OR.ICIN.EQ.5.) THEN
-          IF (SORDER.EQ.2) THEN
-            WRITE(LU,*) 'SECOND ORDER IN SPACE NOT AVAILABLE ...'
-            WRITE(LU,*) '... FOR SCHEME ',OPTVF
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-        ENDIF
-
-      ENDIF
 !
 !     ==================================================================
 !     INITIALIZE QU AND QV AND FLUX_OLD
