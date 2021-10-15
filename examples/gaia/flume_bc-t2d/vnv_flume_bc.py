@@ -163,16 +163,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with reference file
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_flume_bc.slf',
-                            eps=[1.E-7])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
-                            eps=[1.E-7])
-
-        # Comparison with reference file
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_flume_bc.slf',
                             eps=[1.E-8])
@@ -181,16 +171,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
                             eps=[1.E-8])
-
-        # Comparison with reference file
-        self.check_epsilons('vnv_3:T2DRES',
-                            'f2d_flume_bc_multi.slf',
-                            eps=[1.E-6])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'vnv_4:T2DRES',
-                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_3:GAIRES',
@@ -203,16 +183,6 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.E-8])
 
         # Comparison with reference file
-        self.check_epsilons('vnv_5:T2DRES',
-                            'f2d_flume_bc_bbf.slf',
-                            eps=[1.E-7])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_5:T2DRES',
-                            'vnv_6:T2DRES',
-                            eps=[5.E-4])
-
-        # Comparison with reference file
         self.check_epsilons('vnv_5:GAIRES',
                             'gai_ref_flume_bc_bbf.slf',
                             eps=[1.E-8])
@@ -220,17 +190,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison seq/par.
         self.check_epsilons('vnv_5:GAIRES',
                             'vnv_6:GAIRES',
-                            eps=[1.E-8])
-
-        # Comparison with reference file
-        self.check_epsilons('vnv_7:T2DRES',
-                            'f2d_bc_bbfmulti.slf',
                             eps=[1.E-7])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_7:T2DRES',
-                            'vnv_8:T2DRES',
-                            eps=[2.E-5])
 
         # Comparison with reference file
         self.check_epsilons('vnv_7:GAIRES',
@@ -243,16 +203,6 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.E-8])
 
         # Comparison with reference file
-        self.check_epsilons('vnv_9:T2DRES',
-                            'f2d_flume_bc_coh.slf',
-                            eps=[1.E-8])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_9:T2DRES',
-                            'vnv_10:T2DRES',
-                            eps=[5.E-4])
-
-        # Comparison with reference file
         self.check_epsilons('vnv_9:GAIRES',
                             'gai_ref_flume_bc_coh.slf',
                             eps=[1.E-8])
@@ -261,16 +211,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_9:GAIRES',
                             'vnv_10:GAIRES',
                             eps=[1.E-8])
-
-        # Comparison with reference file
-        self.check_epsilons('vnv_11:T2DRES',
-                            'f2d_flume_bc_multi_dist.slf',
-                            eps=[1.E-7])
-
-        # Comparison seq/par.
-        self.check_epsilons('vnv_11:T2DRES',
-                            'vnv_12:T2DRES',
-                            eps=[5.E-4])
 
         # Comparison with reference file
         self.check_epsilons('vnv_11:GAIRES',
