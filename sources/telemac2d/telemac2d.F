@@ -1284,7 +1284,7 @@
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT+DT,VISC,DT,GAI_CPL%CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
 !
