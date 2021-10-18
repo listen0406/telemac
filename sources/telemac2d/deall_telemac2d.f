@@ -672,6 +672,7 @@
         DEALLOCATE(F1)
         DEALLOCATE(F2)
         DEALLOCATE(DF)
+        DEALLOCATE(NBLS)
       ENDIF
 !
 !     Deallocating arrays allocated in lecdon_telemac2d
