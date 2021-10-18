@@ -925,7 +925,7 @@
      &               TB%ADR(7)%P%R,TB%ADR(8)%P%R,TB%ADR(9)%P%R,
      &               TB%ADR(10)%P%R,FLUX_OLD%R,MESH,LEO,DT,CORR_I,
      &               CORR_J,CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,
-     &               CORR_UR,CORR_VL,CORR_VR,IVIS,BETA)
+     &               CORR_UR,CORR_VL,CORR_VR,IVIS,BETA,GPRDTIME)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 1'
       ENDIF
 !
@@ -1314,7 +1314,7 @@
      &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
      &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
      &              FLUX_OLD%R,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,UBOR,
-     &              VBOR,IVIS,BETA)
+     &              VBOR,IVIS,BETA,GPRDTIME)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
 !
