@@ -7,7 +7,7 @@
      &  FLUXT_OLD,FLUHTEMP,SMTR,DXT,DYT,DJXT,DJYT,T1,T2,T3,T4,
      &  T5,FLUX_OLD,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,
      &  CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &  CORR_VR,UBOR,VBOR)
+     &  CORR_VR,UBOR,VBOR,STEP1,IVIS,BETA)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -97,6 +97,7 @@
 !!     by the INTERFACE_PARALLEL
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!>@param  [in,out]  BETA       EXTRAPOLATION COEFFICIENT FOR ORDRE 2
 !>@param  [in,out]  CORR_I     SECOND ORDER CORRECTION FOR SLOPE ALONG X
 !>@param  [in,out]  CORR_J     SECOND ORDER CORRECTION FOR SLOPE ALONG Y
 !>@param  [in,out]  CORR_HL    SECOND ORDER CORRECTION FOR LEFT DEPTH
@@ -129,6 +130,7 @@
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in,out]  FLUXT_OLD  FLUX FOR TRACER AT TIME N-1
 !>@param  [in,out]  H          WATER DEPTH AT TIME N+1
+!>@param  [in,out]  IVIS       LOCAL VARIABLE FOR DIFFUSION MODEL
 !>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
 !>@param  [in,out]  MASSES     ADDED MASS BY SOURCE TERMS
@@ -138,6 +140,7 @@
 !>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
 !>@param  [in,out]  SMTR       SOURCE TERMS FOR TRACEUR
+!>@param  [in]      STEP1      FIRST CALL TO VOLFIN OR NOT
 !>@param  [in,out]  T          TRACER UPDATED
 !>@param  [in,out]  HT         WATER DEPTH*TRACER UPDATED
 !>@param  [in,out]  T1         WORKING TABLE
@@ -165,12 +168,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(INOUT) :: LOGFR(*)
+      INTEGER, INTENT(INOUT) :: LOGFR(*),IVIS
 !
       LOGICAL, INTENT(INOUT)    :: LEO,YASMO
-      LOGICAL, INTENT(IN)       :: YASMH
+      LOGICAL, INTENT(IN)       :: YASMH,STEP1
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN,MASS_RAIN
+      DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN,MASS_RAIN,BETA
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: U(NPOIN),V(NPOIN),SMH(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: H(NPOIN),QU(NPOIN),QV(NPOIN)
@@ -198,51 +201,58 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IVIS
-      DOUBLE PRECISION BETA,GPRDTIME
+      DOUBLE PRECISION GPRDTIME
 !
 !-----------------------------------------------------------------------
 !
-      CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG%I,
-     &             CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
-     &             CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+      IF (STEP1) THEN
 !
-      IF(NTRAC.GT.0) THEN
-        CALL INIT_TRAC(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,
-     &                 FLUTSOR,FLBOR,MESH)
+        CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG%I,
+     &               CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,
+     &               CORR_VL,CORR_VR,CORR_ZL,CORR_ZR)
+!
+        CALL CALDT(DT,DTN,LEO)
+!
+        IF(NTRAC.GT.0) THEN
+          CALL INIT_TRAC(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,
+     &                   FLUTSOR,FLBOR,MESH)
+        ENDIF
+!
+        IF(SORDER.EQ.2) THEN
+          CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,
+     &                      DY,DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
+     &                      CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
+     &                      MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
+     &                      MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
+     &                      LIMPRO%I,HC%R,GPRDTIME,LEO)
+        ENDIF
+!
+      ELSE
+!
+        CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,
+     &               FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
+     &               FLUHTEMP,LEO,GPRDTIME,NEISEG%I,UBOR,VBOR)
+!
+        IF(NTRAC.GT.0) THEN
+          CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
+     &                   MESH%CMI%R,DJXT,DJYT,DXT,DYT,MESH%DPX%R,
+     &                   MESH%DPY%R,BETA,DSZ,MESH%AIRST%R,HC%R,FLUXT,
+     &                   MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R,FLBOR)
+        ENDIF
+!
+        CALL DIFFUSION_FV(FLUX,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
+     &                    W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
+!
+        IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
+!
+        CALL MAJZZ(W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO%I)
+!
+        CALL SOURCE_MOMENT(W,YASMO)
+!
+        CALL FV_BALANCE(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,
+     &                  FLUX_OLD,W,HT,U,V,T,FLUXT_OLD,MASSOU)
+!
       ENDIF
-!
-      IF(SORDER.EQ.2) THEN
-        CALL SECOND_ORDER(DSZ,BETA,T1,T2,T3,T4,T5,LOGFR,W,DJX,DJY,DX,DY,
-     &                    DT,CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,
-     &                    CORR_UR,CORR_VL,CORR_VR,CORR_ZL,CORR_ZR,
-     &                    MESH%AIRST%R,MESH%VNOIN%R,MESH%ELTSEG%I,
-     &                    MESH%IFABOR%I,MESH%NUBO%I,MESH%CMI%R,
-     &                    LIMPRO%I,HC%R)
-      ENDIF
-!
-      CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,
-     &             FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
-     &             FLUHTEMP,LEO,GPRDTIME,NEISEG%I,UBOR,VBOR)
-!
-      IF(NTRAC.GT.0) THEN
-        CALL FLUX_TRAC(MESH%NUBO%I,IKLE%I,FLUTENT,FLUTSOR,
-     &                 MESH%CMI%R,DJXT,DJYT,DXT,DYT,MESH%DPX%R,
-     &                 MESH%DPY%R,BETA,DSZ,MESH%AIRST%R,HC%R,FLUXT,
-     &                 MESH%ELTSEG%I,MESH%IFABOR%I,MESH%VNOIN%R,FLBOR)
-      ENDIF
-!
-      CALL DIFFUSION_FV(FLUX,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
-     &                  W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
-!
-      IF(ENTET) WRITE(LU,*) 'TIME-STEP: ',DT
-!
-      CALL MAJZZ(W,HT,FLUX,FLUX_OLD,QU,QV,LIMPRO%I)
-!
-      CALL SOURCE_MOMENT(W,YASMO)
-!
-      CALL FV_BALANCE(MASSES,MASS_RAIN,YASMH,SMH,H,QU,QV,FLUX,
-     &                FLUX_OLD,W,HT,U,V,T,FLUXT_OLD,MASSOU)
 !
 !-----------------------------------------------------------------------
 !

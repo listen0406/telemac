@@ -78,25 +78,6 @@
      &              VBOR)
       ENDIF
 !
-      IF(SORDER.EQ.2)THEN
-        THEEND =.FALSE.
-        LEO    =.FALSE.
-        IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
-!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-        IS=CEILING(AT/GPRDTIME)
-        RESTE=IS*GPRDTIME-AT
-!
-        IF(THEEND.OR.
-     &    (RESTE.LE.DT.AND.
-     &     RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
-!         HERE THERE IS GRAPHICAL OUTPUT
-          LEO = .TRUE.
-          DT=MIN(RESTE,DT)
-        ENDIF
-      ENDIF
-!
-      DT = MIN(DT,TMAX-AT)
-!
 !-----------------------------------------------------------------------
 !
       RETURN
