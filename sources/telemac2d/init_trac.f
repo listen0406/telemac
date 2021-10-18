@@ -83,7 +83,7 @@
           CALL SOURCE_ICOVER
      &      (NPOIN,TEXP,TN,HN,DT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM SOURCE_ICOVER'
-        ENDIF
+      ENDIF
 !
 !     LOOP ON TRACERS
       DO ITRAC=1,NTRAC
