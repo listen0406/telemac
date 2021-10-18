@@ -3,7 +3,7 @@
 !                       ******************
 !
      &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,DT,
-     & FLUHTEMP,LEO,GPRDTIME,NEISEG,UBOR,VBOR)
+     & FLUHTEMP,NEISEG,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -35,21 +35,18 @@
 !
       USE BIEF_DEF
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG,BNDCIN,NPOIN,NPTFR,
-     &                            MESH,NELEM,NSEG,SORDER,
-     &                            ICIN,LT,TMAX,AT
+      USE DECLARATIONS_TELEMAC2D, ONLY : BNDCIN,NPOIN,NPTFR,MESH,NELEM,
+     &                                   NSEG,ICIN
       USE INTERFACE_TELEMAC2D, EX_FLUX_FV => FLUX_FV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IMPLICIT NONE
-      LOGICAL, INTENT(INOUT) :: LEO
       INTEGER, INTENT(IN) :: LIMPRO(NPTFR,6)
       INTEGER, INTENT(IN) :: NUBO(2,*)
       INTEGER, INTENT(IN) :: ELTSEG(NELEM,3),IFABOR(NELEM,*)
       INTEGER, INTENT(IN) :: NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(IN) :: VNOIN(3,*)
-      DOUBLE PRECISION, INTENT(IN) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUSORT,FLUENT
       DOUBLE PRECISION, INTENT(INOUT) :: DT,W(3,NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
@@ -57,12 +54,6 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL THEEND
-      INTEGER IS
-      DOUBLE PRECISION RESTE
-!
-!-----------------------------------------------------------------------
 !
       CALL HYD_FV(NUBO,W,VNOIN,ELTSEG,FLUX,IFABOR,FLUHTEMP,NEISEG)
 !
