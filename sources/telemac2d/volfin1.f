@@ -5,7 +5,7 @@
      & (W,DTN,FLUX,QU,QV,HT,MASSOU,FLUTENT,FLUTSOR,DJX,DJY,DX,DY,DSZ,
      &  FLBOR,LOGFR,FLUXT,FLUHTEMP,SMTR,T1,T2,T3,T4,T5,FLUX_OLD,MESH,
      &  LEO,DT,CORR_I,CORR_J,CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,
-     &  CORR_UR,CORR_VL,CORR_VR,IVIS,BETA)
+     &  CORR_UR,CORR_VL,CORR_VR,IVIS,BETA,GPRDTIME)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -122,6 +122,7 @@
 !>@param  [in,out]  FLUX       FLUX AT TIME N
 !>@param  [in,out]  FLUX_OLD   FLUX AT TIME N-1
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
+!>@param  [in]      GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in,out]  IVIS       LOCAL VARIABLE FOR DIFFUSION MODEL
 !>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in,out]  LOGFR      REFERENCE OF BOUNDARY NODES
@@ -152,7 +153,7 @@
 !
       LOGICAL, INTENT(INOUT)    :: LEO
       DOUBLE PRECISION, INTENT(INOUT) :: T1(*),T2(*),T3(*),T4(*),T5(*)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN,BETA
+      DOUBLE PRECISION, INTENT(INOUT) :: DT,DTN,BETA,GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: QU(NPOIN),QV(NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUX_OLD(NPOIN,3)
@@ -173,11 +174,6 @@
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: CORR_VL,CORR_VR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      DOUBLE PRECISION GPRDTIME
-!
-!-----------------------------------------------------------------------
-!
 !
       CALL INIT_FV(GPRDTIME,ICIN,QU,QV,FLUX,FLUX_OLD,W,IVIS,NEISEG%I,
      &             CORR_I,CORR_J,CORR_HL,CORR_HR,CORR_UL,CORR_UR,

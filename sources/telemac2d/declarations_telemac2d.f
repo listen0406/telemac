@@ -2141,6 +2141,10 @@
 !
       DOUBLE PRECISION BETA
 !
+!     TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
+!
+      DOUBLE PRECISION GPRDTIME
+!
 !-----------------------------------------------------------------------
 !
 !       7) STRINGS
