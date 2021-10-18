@@ -919,17 +919,13 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 1'
-        CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
-     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,MASSOU,FLUTENT,
-     &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
-     &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
-     &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
-     &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
-     &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &              CORR_VR,UBOR,VBOR,.TRUE.,IVIS,BETA)
-
+        CALL VOLFIN1(W1%R,DTN,FLUX%R,QU%R,QV%R,HT,MASSOU,FLUTENT,
+     &               FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,
+     &               FLBOR,LOGFR%I,FLUXT,FLUHTEMP,SMTR,TB%ADR(6)%P%R,
+     &               TB%ADR(7)%P%R,TB%ADR(8)%P%R,TB%ADR(9)%P%R,
+     &               TB%ADR(10)%P%R,FLUX_OLD%R,MESH,LEO,DT,CORR_I,
+     &               CORR_J,CORR_ZL,CORR_ZR,CORR_HL,CORR_HR,CORR_UL,
+     &               CORR_UR,CORR_VL,CORR_VR,IVIS,BETA)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 1'
       ENDIF
 !
@@ -1313,16 +1309,12 @@
 !       CM1%D%R : HT
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 2'
-        CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
-     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,MASSOU,FLUTENT,
-     &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
-     &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
-     &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
-     &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
-     &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &              CORR_VR,UBOR,VBOR,.FALSE.,IVIS,BETA)
+        CALL VOLFIN2(W1%R,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,FLUSOR,FLUENT,
+     &              SMH%R,MASSES,T,HT,MASSOU,FLUTENT,FLUTSOR,CM1%X%R,
+     &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
+     &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
+     &              FLUX_OLD%R,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,UBOR,
+     &              VBOR,IVIS,BETA)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
 !

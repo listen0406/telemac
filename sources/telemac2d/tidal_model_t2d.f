@@ -42,7 +42,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,NODALCORR,IFRLIQ
-      DOUBLE PRECISION XSHIFT,YSHIFT,BETA
+      DOUBLE PRECISION XSHIFT,YSHIFT,BETA1
       LOGICAL TIDALBCGEN,TM2S2N2EQUAL
 !
 !-----------------------------------------------------------------------
@@ -96,7 +96,7 @@
 !           DEFAULT = 0.D0 DEGREES
 !           FOR JMJ DATA BASE ONLY AT THE MOMENT
 !
-      BETA = 0.D0
+      BETA1 = 0.D0
 !
 !     FILES:
 !
@@ -143,7 +143,7 @@
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T2D_FILES(T2DBDD)%LU,
      &                       T2D_FILES(T2DTID)%FMT,T2D_FILES(T2DTID)%LU,
-     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA,
+     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA1,
      &                       I_ORIG,J_ORIG)
         ENDIF
 !

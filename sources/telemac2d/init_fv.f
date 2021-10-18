@@ -35,7 +35,7 @@
 !
       USE BIEF
       USE INTERFACE_TELEMAC2D, EX_INIT_FV => INIT_FV
-      USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,OPTVF,NPOIN,ITURB,
+      USE DECLARATIONS_TELEMAC2D, ONLY: DIFVIT,LEOPRD,NPOIN,ITURB,
      &                            NELMAX,IKLE,NELEM,DTINI,U,V,HN,X,Y,
      &                            AT,LT,SORDER,MXPTVS,NSEG,VERTIC
 !
@@ -63,7 +63,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       GPRDTIME=LEOPRD*DTINI
-!
 !
 !     ==================================================================
 !     INITIALIZE QU AND QV AND FLUX_OLD
