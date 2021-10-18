@@ -1205,6 +1205,9 @@ files: friction_def.f
   user_trsce.f
   trsce.f
   valro.f
+  zerophi.f
+  zeropsi.f
+  cdl_dt.f
   caldt.f
   seg_neighbors.f
   init_fv.f
@@ -1219,8 +1222,6 @@ files: friction_def.f
   diffusion_flux_fv.f
   gradnodt.f
   diffusion_fv.f
-  zerophi.f
-  zeropsi.f
   cdl_cin.f
   flux_hllc.f
   flux_kin.f

@@ -60,7 +60,7 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,GRAV,TORDER,
      &                                LEO_TRAC,NPOIN,ICIN,SORDER,LT,HN,
      &                                U,V,CFLWTD,AT,TMAX,MESH,DTVARI,
-     &                                ENTET,DTCAS
+     &                                ENTET,DTCAS,LIMPRO
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -139,7 +139,9 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-
+!
+      CALL CDL_DT(DT,LIMPRO%I)
+!
 !     FOR NEWMARK SCHEME
 !     ==================
       IF (TORDER.EQ.2) THEN
