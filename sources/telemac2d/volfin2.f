@@ -4,7 +4,7 @@
      & (W,FLUX,H,U,V,QU,QV,FLUSORT,FLUENT,SMH,MASSES,T,HT,MASSOU,
      &  FLUTENT,FLUTSOR,DJX,DJY,DX,DY,DSZ,FLBOR,FLUXT,FLUXT_OLD,
      &  FLUHTEMP,DXT,DYT,DJXT,DJYT,FLUX_OLD,MESH,MASS_RAIN,LEO,YASMO,DT,
-     &  YASMH,UBOR,VBOR,IVIS,BETA,GPRDTIME)
+     &  YASMH,UBOR,VBOR,IVIS,BETA,GPRDTIME,SMTR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -124,6 +124,7 @@
 !>@param  [in,out]  QU         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  QV         FLOW COMPONENTS AT TN THEN AT TN+1
 !>@param  [in,out]  SMH        SOURCE TERMS FOR CONTINUITY EQUATION
+!>@param  [in,out]  SMTR       SOURCE TERMS FOR TRACEUR
 !>@param  [in,out]  T          TRACER UPDATED
 !>@param  [in,out]  HT         WATER DEPTH*TRACER UPDATED
 !>@param  [in,out]  U          X-VELOCITY COMPONENTS AT TIME N+1
@@ -167,12 +168,17 @@
 !
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: T,HT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUXT,FLUXT_OLD
-      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHTEMP
+      TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLUHTEMP,SMTR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      IF(NTRAC.GT.0) THEN
+        CALL INIT_TRAC(HT,SMTR,FLUXT,FLUHTEMP,MASSOU,FLUTENT,
+     &                 FLUTSOR,FLBOR,MESH)
+      ENDIF
 !
       CALL FLUX_FV(W,LIMPRO%I,MESH%NUBO%I,MESH%VNOIN%R,FLUX,FLUSORT,
      &             FLUENT,FLBOR,MESH%ELTSEG%I,MESH%IFABOR%I,DT,
