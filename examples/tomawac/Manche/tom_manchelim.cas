@@ -5,64 +5,64 @@
 /--------------------------------------------------------------------
 /     FICHIERS
 /--------------------------------------------------------------------
- FORTRAN FILE = 'user_fortran2'
- GEOMETRY FILE = 'geo_spherique.slf'
- BOUNDARY CONDITIONS FILE = 'manche.cl'
- BINARY WINDS FILE = 'vents.slf'
- WINDS FILE FORMAT = 3
- STATIONARY WIND = NON
- FORMATTED FILE 1 = 'manche.lar'
+FORTRAN FILE = 'user_fortran2'
+GEOMETRY FILE = 'geo_spherique.slf'
+BOUNDARY CONDITIONS FILE = 'manche.cl'
+BINARY WINDS FILE = 'vents.slf'
+WINDS FILE FORMAT = 3
+STATIONARY WIND = NON
+FORMATTED FILE 1 = 'manche.lar'
 
- 2D RESULTS FILE = 'manche2.slf'
- PUNCTUAL RESULTS FILE = 'manche.spe'
+2D RESULTS FILE = 'manche2.slf'
+PUNCTUAL RESULTS FILE = 'manche.spe'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
- TITLE = 'CAS TEST TEMPETE EN MANCHE'
- PERIOD FOR LISTING PRINTOUTS = 20
- PERIOD FOR GRAPHIC PRINTOUTS = 36
- VARIABLES FOR 2D GRAPHIC PRINTOUTS =
- HM0,DMOY,FMOY,FM01,FPD,VX,VY,ZF,BETAWC
- ABSCISSAE OF SPECTRUM PRINTOUT POINTS =
- -12.13;-3.; -7.; 2.50;-4.0;-5.12;-6.0;-4.75;-3.13; -2.0;-0.88;
- 1.5
- ORDINATES OF SPECTRUM PRINTOUT POINTS =
- 43.13;45.;47.6;54.75;47.7;48.45; 51.;49.28;48.98;49.58; 50.1;
- 51.
+TITLE = 'CAS TEST TEMPETE EN MANCHE'
+PERIOD FOR LISTING PRINTOUTS = 20
+PERIOD FOR GRAPHIC PRINTOUTS = 36
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,DMOY,FMOY,FM01,FPD,VX,VY,ZF,BETAWC
+ABSCISSAE OF SPECTRUM PRINTOUT POINTS =
+-12.13;-3.; -7.; 2.50;-4.0;-5.12;-6.0;-4.75;-3.13; -2.0;-0.88;
+1.5
+ORDINATES OF SPECTRUM PRINTOUT POINTS =
+43.13;45.;47.6;54.75;47.7;48.45; 51.;49.28;48.98;49.58; 50.1;
+51.
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
- NAMES OF VARIABLES : 'VITESSE U       M/S             ';
-          'VITESSE V       M/S             ';
-          'VENT X          M/S             ';
-          'VENT Y          M/S             ';
-          'HAUTEUR D EAU   M               '
+NAMES OF VARIABLES : 'VITESSE U       M/S             ';
+                     'VITESSE V       M/S             ';
+                     'VENT X          M/S             ';
+                     'VENT Y          M/S             ';
+                     'HAUTEUR D EAU   M               '
 DATE OF COMPUTATION BEGINNING = 1161500
- TIME STEP = 300.
+TIME STEP = 300.
 / NUMBER OF TIME STEP = 4032
- NUMBER OF TIME STEP = 1008
- NUMBER OF DIRECTIONS = 12
- MINIMAL FREQUENCY = 0.04177248
- FREQUENTIAL RATIO = 1.1
- NUMBER OF FREQUENCIES = 25
+NUMBER OF TIME STEP = 1008
+NUMBER OF DIRECTIONS = 12
+MINIMAL FREQUENCY = 0.04177248
+FREQUENTIAL RATIO = 1.1
+NUMBER OF FREQUENCIES = 25
 /--------------------------------------------------------------------
 / OPTIONS DU CALCUL
 /--------------------------------------------------------------------
- INFINITE DEPTH = NON
- SPHERICAL COORDINATES = OUI
- LIMIT SPECTRUM MODIFIED BY USER = OUI
- CONSIDERATION OF SOURCE TERMS = OUI
- CONSIDERATION OF A STATIONARY CURRENT = NON
- CONSIDERATION OF A WIND = OUI
- TYPE OF INITIAL DIRECTIONAL SPECTRUM = 1
+INFINITE DEPTH = NON
+SPHERICAL COORDINATES = OUI
+LIMIT SPECTRUM MODIFIED BY USER = OUI
+CONSIDERATION OF SOURCE TERMS = OUI
+CONSIDERATION OF A STATIONARY CURRENT = NON
+CONSIDERATION OF A WIND = OUI
+TYPE OF INITIAL DIRECTIONAL SPECTRUM = 1
 /VALIDATION = OUI
 /--------------------------------------------------------------------
 / TERMES SOURCES
 /--------------------------------------------------------------------
- NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
- WIND GENERATION = 1
- WHITE CAPPING DISSIPATION = 1
- BOTTOM FRICTION DISSIPATION = 1
- NON-LINEAR TRANSFERS BETWEEN FREQUENCIES = 1
- DEPTH-INDUCED BREAKING DISSIPATION = 0
+NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
+WIND GENERATION = 1
+WHITE CAPPING DISSIPATION = 1
+BOTTOM FRICTION DISSIPATION = 1
+NON-LINEAR TRANSFERS BETWEEN FREQUENCIES = 1
+DEPTH-INDUCED BREAKING DISSIPATION = 0
 
