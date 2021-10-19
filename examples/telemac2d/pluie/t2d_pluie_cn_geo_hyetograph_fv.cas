@@ -51,7 +51,7 @@ FORTRAN FILE             = 'user_fortran-cn_geo_hyetograph'
 /---------------------------------------------------------------------
 / INPUT-OUTPUT, GRAPHICS AND LISTING
 /---------------------------------------------------------------------
-LISTING PRINTOUT PERIOD         = 200
+LISTING PRINTOUT PERIOD         = 2000
 GRAPHIC PRINTOUT PERIOD         = 36
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,B,H,S,L,F,O,R,Z
 MASS-BALANCE                    = YES

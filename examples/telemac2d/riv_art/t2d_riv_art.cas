@@ -25,7 +25,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS             : 'U,V,S,H,B,T*,N'
 TIME STEP                                   : 0.02
 NUMBER OF TIME STEPS                        : 35000
 GRAPHIC PRINTOUT PERIOD                     : 100
-LISTING PRINTOUT PERIOD                     : 100
+LISTING PRINTOUT PERIOD                     : 1000
 /
 COMPUTATION CONTINUED                       : YES
 PREVIOUS COMPUTATION FILE                   : t2d_riv_art.prec

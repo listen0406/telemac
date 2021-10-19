@@ -29,7 +29,7 @@ TIME STEP                       = 1
 DURATION                        = 45000
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,S,B,T1
 GRAPHIC PRINTOUT PERIOD         = 300
-LISTING PRINTOUT PERIOD         = 300
+LISTING PRINTOUT PERIOD         = 3000
 MASS-BALANCE                    = YES
 /
 /---------------------------------------------------------------------

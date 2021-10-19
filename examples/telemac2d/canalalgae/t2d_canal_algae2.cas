@@ -65,7 +65,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS                 :
 TIME STEP                                       : 0.0025
 NUMBER OF TIME STEPS                            : 12000
 GRAPHIC PRINTOUT PERIOD                         : 200
-LISTING PRINTOUT PERIOD                         : 200
+LISTING PRINTOUT PERIOD                         : 1000
 /
 /---------------------------------------------------------------------/
 /                     INITIAL CONDITIONS

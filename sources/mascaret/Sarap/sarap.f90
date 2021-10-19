@@ -57,11 +57,12 @@ subroutine SARAP ( &
     Abaque       , & ! Abaques des pertes de  charges aux confluences
     Algorithme   , & ! Algorithme de parcours des biefs
 ! Parametres
-     Impression  , & ! Flag d'impression
-     UniteListing, & ! Unite logique du fichier listing
+     Impression   , & ! Flag d'impression
+     UniteListing , & ! Unite logique du fichier listing
      LoiFrottement,& ! Loi de frottement
      PerteChargeConfluent,& ! Perte de charge automatique aux confluents
-     CQMV        , &
+     CQMV         , &
+     decentrement , &
      Erreur        & ! Erreur
                  )
 
@@ -155,6 +156,7 @@ subroutine SARAP ( &
    integer                          , intent(in   ) :: UniteListing
    integer                          , intent(in   ) :: LoiFrottement,CQMV
    logical                          , intent(in   ) :: PerteChargeConfluent
+   logical                          , intent(in   ) :: decentrement
    ! Temps
    real(DOUBLE)                     , intent(in   ) :: Temps
    ! Deversoirs
@@ -228,6 +230,7 @@ subroutine SARAP ( &
        LoiFrottement  , &
        PerteChargeConfluent, &
        CQMV           , &
+       decentrement   , &
        Erreur           &
        )
 
