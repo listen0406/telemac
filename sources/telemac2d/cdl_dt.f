@@ -102,7 +102,6 @@
                         CALL ZEROPHI(-1.D0,AM,NIT,CA1)
 !
                         UG= AM*SG*RHG
-                        print*,RVG,HG
                         VG=RVG/HG
                       ELSE
                         UG = 0.D0
