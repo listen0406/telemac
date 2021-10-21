@@ -1312,8 +1312,8 @@
      &              SMH%R,MASSES,T,HT,MASSOU,FLUTENT,FLUTSOR,CM1%X%R,
      &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
      &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              FLUX_OLD%R,MESH,MASS_RAIN,LEO,YASMO,DT,YASMH,UBOR,
-     &              VBOR,IVIS,BETA,GPRDTIME,SMTR)
+     &              FLUX_OLD%R,MESH,MASS_RAIN,YASMO,DT,YASMH,UBOR,
+     &              VBOR,IVIS,BETA,SMTR)
 
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
 !
