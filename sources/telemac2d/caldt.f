@@ -60,7 +60,8 @@
       USE DECLARATIONS_TELEMAC2D,ONLY:DTINI,LEOPRD,PTINIG,GRAV,TORDER,
      &                                LEO_TRAC,NPOIN,ICIN,SORDER,LT,HN,
      &                                U,V,CFLWTD,AT,TMAX,MESH,DTVARI,
-     &                                ENTET,DTCAS,LIMPRO
+     &                                ENTET,DTCAS,LIMPRO,IKLE,MVISUV,
+     &                                VISC,NTRAC,DIFNU,MVIST
       USE INTERFACE_TELEMAC2D, EX_CALDT => CALDT
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MIN
@@ -73,7 +74,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IS
+      INTEGER IS,ITRAC
       LOGICAL DEJA,THEEND
       DOUBLE PRECISION RA3,EPSL,SIGMAX,UA2,UA3,UNORM,DTT
       DOUBLE PRECISION RESTE,GPRDTIME,DT2
@@ -141,6 +142,13 @@
       ENDIF
 !
       CALL CDL_DT(DT,LIMPRO%I)
+      CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
+     &             MESH%VNOIN%R,MESH%COORDR%R,MVISUV,VISC%R)
+      DO ITRAC=1,NTRAC
+        CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
+     &               MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
+     &               DIFNU(ITRAC))
+      ENDDO
 !
 !     FOR NEWMARK SCHEME
 !     ==================

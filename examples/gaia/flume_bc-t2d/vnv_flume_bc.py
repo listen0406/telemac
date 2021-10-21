@@ -165,17 +165,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:GAIRES',
                             'gai_ref_flume_bc.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_1:GAIRES',
                             'vnv_2:GAIRES',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison with reference file
         self.check_epsilons('vnv_3:GAIRES',
                             'gai_ref_flume_bc_multi.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_3:GAIRES',
@@ -185,7 +185,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_5:GAIRES',
                             'gai_ref_flume_bc_bbf.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_5:GAIRES',
@@ -195,27 +195,27 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_7:GAIRES',
                             'gai_ref_bc_bbfmulti.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_7:GAIRES',
                             'vnv_8:GAIRES',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison with reference file
         self.check_epsilons('vnv_9:GAIRES',
                             'gai_ref_flume_bc_coh.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_9:GAIRES',
                             'vnv_10:GAIRES',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison with reference file
         self.check_epsilons('vnv_11:GAIRES',
                             'gai_ref_flume_bc_multi_dist.slf',
-                            eps=[1.E-8])
+                            eps=[1.E-7])
 
         # Comparison seq/par.
         self.check_epsilons('vnv_11:GAIRES',
