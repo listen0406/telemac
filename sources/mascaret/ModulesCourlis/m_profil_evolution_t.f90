@@ -1,0 +1,483 @@
+MODULE M_PROFIL_EVOLUTION_T
+  USE M_PRECISION
+  USE M_PARAMETRE_C
+  USE M_PROFIL_T
+  USE M_PROFIL_PLAN_T
+  USE M_CONSTANTES_CALCUL_C
+  !------------------------------
+  IMPLICIT NONE
+  PRIVATE ! set all to be private
+  PUBLIC :: PROFIL_EVOLUTION_T, PROFIL_SIMPLE_T
+  !------------------------------
+  ! FOR DIFFERENT TYPE OF EVOLUTION OF THE PROFILES BY BEDLOAD
+  TYPE ARRAY_POINTER_T
+     INTEGER :: DIM1, DIM2 ! dimensions
+     INTEGER, POINTER :: I(:,:) => NULL() ! integer data
+     REAL(DOUBLE), POINTER :: R(:,:) => NULL() ! real data
+   CONTAINS
+     PROCEDURE, PASS :: ALLOC => ALLOC_ARRAY_POINTER
+     PROCEDURE, PASS :: FREE  => FREE_ARRAY_POINTER
+  END TYPE ARRAY_POINTER_T
+  !-----------------------
+  TYPE PROFIL_SIMPLE_T
+     CHARACTER(255) :: LIMIT ! limit of erosion
+     REAL(DOUBLE), POINTER :: VSED(:) ! volume of erosion/depot
+     REAL(DOUBLE), POINTER :: DZ(:) ! thickness
+     REAL(DOUBLE), POINTER :: H0(:) ! height
+     REAL(DOUBLE), POINTER :: B0(:) ! width
+     REAL(DOUBLE), POINTER :: S0(:) ! area
+     REAL(DOUBLE), POINTER :: P0(:) ! perimeter
+     REAL(DOUBLE), POINTER :: XLIM(:,:), YLIM(:,:)  ! limit of erosion
+     INTEGER, POINTER      :: ILIM(:,:)  ! associated index of limit
+  END TYPE PROFIL_SIMPLE_T
+  !-----------------------
+  TYPE PROFIL_EVOLUTION_T
+     INTEGER :: NOYAU ! kernal of hydraulic solver
+     INTEGER :: NPROF ! number of profiles
+     INTEGER :: NPAS  ! number of "planimetrage"
+     INTEGER :: OPT   ! option of evolution
+     REAL(DOUBLE), POINTER :: PAS(:)  ! space step of "planimetrage"
+     REAL(DOUBLE), POINTER :: ZREF(:) ! lowest point
+     TYPE(ARRAY_POINTER_T), POINTER :: COORD(:)  ! initial coordinates
+     TYPE(PROFIL_PLAN_T), POINTER :: PROF_INIT   ! initial "planimetrage"
+     TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP ! simple "planimetrage"  
+     PROCEDURE(PLANIM_PROFIL_EVOLUTION), PASS, POINTER :: PLANIM
+     PROCEDURE(SOLVE_PROFIL_EVOLUTION), PASS, POINTER :: SOLVE
+   CONTAINS
+     PROCEDURE, PASS :: LECPARAM => LECPARAM_PROFIL_EVOLUTION
+     PROCEDURE, PASS :: INIT     => INIT_PROFIL_EVOLUTION
+     PROCEDURE, PASS :: FREE     => FREE_PROFIL_EVOLUTION
+  END TYPE PROFIL_EVOLUTION_T
+  !------------------------
+  ABSTRACT INTERFACE
+     SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, PROFIL_PLAN)
+       IMPORT PROFIL_PLAN_T, PROFIL_EVOLUTION_T
+       CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+       TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROFIL_PLAN
+     END SUBROUTINE PLANIM_PROFIL_EVOLUTION
+     !---------------------
+     SUBROUTINE SOLVE_PROFIL_EVOLUTION (PROF_EVOL, VSED)
+       IMPORT DOUBLE, PROFIL_EVOLUTION_T
+       CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+       REAL(DOUBLE), INTENT(IN)                 :: VSED(:)
+     END SUBROUTINE SOLVE_PROFIL_EVOLUTION
+  END INTERFACE
+  !------------------------
+  REAL(DOUBLE), PARAMETER :: ZERO = EPS4 ! define zero
+CONTAINS
+  !------------------------------------
+  SUBROUTINE ALLOC_ARRAY_POINTER(OBJ, DIM1, DIM2, IDATA, RDATA)
+    CLASS(ARRAY_POINTER_T), INTENT(INOUT) :: OBJ
+    INTEGER, INTENT(IN) :: DIM1
+    INTEGER, INTENT(IN), OPTIONAL :: DIM2
+    LOGICAL, INTENT(IN), OPTIONAL :: IDATA, RDATA
+    INTEGER :: DIM21
+    DIM21 = 1 ! default value
+    IF(PRESENT(DIM2)) DIM21 = DIM2
+    OBJ%DIM1 = DIM1; OBJ%DIM2 = DIM21
+    IF(PRESENT(IDATA)) ALLOCATE(OBJ%I(DIM1, DIM21))
+    IF(PRESENT(RDATA)) ALLOCATE(OBJ%R(DIM1, DIM21))
+  END SUBROUTINE ALLOC_ARRAY_POINTER
+  !------------------------------------
+  SUBROUTINE FREE_ARRAY_POINTER(OBJ)
+    CLASS(ARRAY_POINTER_T), INTENT(INOUT) :: OBJ
+    IF(ASSOCIATED(OBJ%I)) DEALLOCATE(OBJ%I)
+    IF(ASSOCIATED(OBJ%R)) DEALLOCATE(OBJ%R)
+    OBJ%DIM1 = 0; OBJ%DIM2 = 0; NULLIFY(OBJ%I, OBJ%R)
+  END SUBROUTINE FREE_ARRAY_POINTER
+  !------------------------------------
+  SUBROUTINE LECPARAM_PROFIL_EVOLUTION(PROF_EVOL, &
+       ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
+    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    INTEGER, INTENT(IN)                      :: ADRESS(:,:)
+    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1 
+    LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
+    REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
+    CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
+    TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP ! alias
+    INTEGER :: MSG
+    LOGICAL :: PRESENT
+    !------------------
+    PROF_EVOL%OPT = MOTINT(ADRESS(1,841))
+    WRITE(*,*) "----- PROFILE EVOLUTION -----"
+    SELECT CASE(PROF_EVOL%OPT)
+    CASE(1) 
+       WRITE(*,"(A)") "  + TYPE: FLAT DEPOSIT - UNIFORM EROSION"
+    CASE(2)
+       WRITE(*,"(A)") "  + TYPE: UNIFORM DEPOSIT AND EROSION"
+       ALLOCATE(PROF_EVOL%PROF_SIMP, STAT = MSG)
+       IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_SIMP"
+       PROF_SIMP => PROF_EVOL%PROF_SIMP
+       ! get the file for limit of erosion
+       PROF_SIMP%LIMIT = MOTCAR(ADRESS(4,637))
+       INQUIRE(FILE = PROF_SIMP%LIMIT, EXIST = PRESENT)
+       IF(PRESENT) THEN
+          WRITE(*,"(A)") "  + LIMIT OF EROSION: " // TRIM(PROF_SIMP%LIMIT)
+          !WRITE(*,"(A)") "  ==> ALLOCATING THE PROFIL_SIMPLE STRUCTURE ..."
+       ELSE
+          STOP "ERROR: CAN NOT FIND " // TRIM(PROF_SIMP%LIMIT)
+       END IF
+    END SELECT
+    WRITE(*,*) "----------------------------"
+  END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
+  !------------------------------------
+  FUNCTION INTERPROFIL(VARPROFIL, TIRANT, PAS) RESULT(VAR)
+    REAL(DOUBLE), INTENT(IN) :: VARPROFIL(:), TIRANT, PAS
+    REAL(DOUBLE) :: VAR, YPAS, YDT
+    INTEGER :: IPAS, NPAS
+    YPAS = TIRANT / PAS
+    IPAS = INT(YPAS) + 1
+    NPAS = SIZE(VARPROFIL)
+    IF(IPAS <= 0) STOP "ERROR INTERPROFIL: IPAS <= 0"
+    IF(IPAS >= NPAS) IPAS = NPAS - 1 ! redefine IPAS for prolongating
+    YDT = YPAS - (IPAS - 1)
+    VAR = VARPROFIL(IPAS) + YDT*(VARPROFIL(IPAS+1) - VARPROFIL(IPAS))
+  END FUNCTION INTERPROFIL
+  !------------------------------------
+  SUBROUTINE INIT_PROFIL_EVOLUTION(PROF_EVOL, &
+       NOYAU, PROFIL, PROFIL_PLAN)
+    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    INTEGER, INTENT(IN)                      :: NOYAU
+    TYPE(PROFIL_T), INTENT(IN)               :: PROFIL(:)
+    TYPE(PROFIL_PLAN_T), INTENT(IN)          :: PROFIL_PLAN
+    INTEGER :: MSG, NPAS, NPROF, IPROF, IPOIN
+    REAL(DOUBLE), POINTER :: X(:), Y(:) ! alias
+    !-------------------
+    ! 1- dimensions
+    NPROF = SIZE(PROFIL)
+    NPAS  = PROFIL(1)%NBPAS
+    PROF_EVOL%NOYAU = NOYAU
+    PROF_EVOL%NPROF = NPROF
+    PROF_EVOL%NPAS  = NPAS
+    ! 2- copy the initial "planimetrage"
+    ALLOCATE(PROF_EVOL%PAS(NPROF), PROF_EVOL%ZREF(NPROF), &
+         PROF_EVOL%COORD(NPROF), STAT=MSG)
+    IF(MSG /= 0) STOP "ERROR INIT_PROFIL_EVOLUTION: CAN NOT ALLOCATE"
+    DO IPROF = 1, NPROF
+       PROF_EVOL%PAS(IPROF)  = PROFIL(IPROF)%PAS
+       PROF_EVOL%ZREF(IPROF) = PROFIL(IPROF)%ZREF
+       X => PROFIL(IPROF)%X; Y => PROFIL(IPROF)%Y
+       CALL PROF_EVOL%COORD(IPROF)%ALLOC(SIZE(X), DIM2=2, RDATA=.TRUE.)
+       DO IPOIN = 1, SIZE(X)
+          PROF_EVOL%COORD(IPROF)%R(IPOIN,1) = X(IPOIN)
+          PROF_EVOL%COORD(IPROF)%R(IPOIN,2) = Y(IPOIN)
+       END DO
+    END DO
+    PROF_EVOL%PROF_INIT => GET_PROFIL_PLAN(NOYAU, &
+         NPROF, NPAS, PROFIL_PLAN)
+    ! 3- for each type of profil evolution
+    SELECT CASE(PROF_EVOL%OPT)
+    CASE(1) 
+    CASE(2)
+       IF(.NOT. ASSOCIATED(PROF_EVOL%PROF_SIMP)) &
+            STOP "ERROR: PROFIL_SIMPLE WAS NOT ALLOCATED"
+       CALL INIT_PROFIL_SIMPLE(PROF_EVOL%PROF_SIMP, &
+            NOYAU, NPROF, PROFIL, PROF_EVOL%PROF_INIT)
+       ! set the function of "plainimetrage"
+       PROF_EVOL%PLANIM => PLANIM_PROFIL_SIMPLE
+       PROF_EVOL%SOLVE  => SOLVE_PROFIL_SIMPLE
+    END SELECT
+    !WRITE(*,*) "PROFIL_EVOLUTION WAS SUCCESFULLY INITIALIZED"
+  END SUBROUTINE INIT_PROFIL_EVOLUTION
+  !------------------------------------
+  SUBROUTINE FREE_PROFIL_EVOLUTION(PROF_EVOL)
+    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    INTEGER :: IPROF
+    DO IPROF = 1, PROF_EVOL%NPROF
+       CALL PROF_EVOL%COORD(IPROF)%FREE
+    END DO
+    DEALLOCATE(PROF_EVOL%PAS, PROF_EVOL%ZREF, PROF_EVOL%COORD)
+    CALL FREE_PROFIL_PLAN(PROF_EVOL%PROF_INIT)
+    CALL FREE_PROFIL_SIMPLE(PROF_EVOL%PROF_SIMP)
+    !WRITE(*,*) "PROFIL_EVOLUTION WAS SUCCESSFULLY DEALLOCATED"
+  END SUBROUTINE FREE_PROFIL_EVOLUTION
+  !------------------------------------
+  FUNCTION GET_PROFIL_PLAN(NOYAU, NPROF, NPAS, PROFIL_PLAN) RESULT(PROF_INIT)
+    INTEGER, INTENT(IN)              :: NOYAU, NPROF, NPAS
+    TYPE(PROFIL_PLAN_T), INTENT(IN)  :: PROFIL_PLAN
+    TYPE(PROFIL_PLAN_T), POINTER     :: PROF_INIT ! the result obj to be build
+    INTEGER :: MSG, IPROF, IPAS
+    !---------------------
+    ALLOCATE(PROF_INIT, STAT = MSG)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT"
+    ALLOCATE(PROF_INIT%B1(NPROF, NPAS), PROF_INIT%B2(NPROF, NPAS), &
+         PROF_INIT%P1(NPROF, NPAS), PROF_INIT%P2(NPROF, NPAS), &
+         PROF_INIT%S1(NPROF, NPAS), PROF_INIT%S2(NPROF, NPAS), &
+         PROF_INIT%S2G(NPROF, NPAS), PROF_INIT%SS(NPROF, NPAS), &
+         STAT = MSG)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%B1"
+    ! 2- copy the initial "planimetrage"
+    DO IPROF = 1, NPROF
+       DO IPAS = 1, NPAS
+          PROF_INIT%B1(IPROF, IPAS)  = PROFIL_PLAN%B1(IPROF, IPAS)
+          PROF_INIT%B2(IPROF, IPAS)  = PROFIL_PLAN%B2(IPROF, IPAS)
+          PROF_INIT%P1(IPROF, IPAS)  = PROFIL_PLAN%P1(IPROF, IPAS)
+          PROF_INIT%P2(IPROF, IPAS)  = PROFIL_PLAN%P2(IPROF, IPAS)
+          PROF_INIT%S1(IPROF, IPAS)  = PROFIL_PLAN%S1(IPROF, IPAS)
+          PROF_INIT%S2(IPROF, IPAS)  = PROFIL_PLAN%S2(IPROF, IPAS)
+          PROF_INIT%S2G(IPROF, IPAS) = PROFIL_PLAN%S2G(IPROF, IPAS)
+          PROF_INIT%SS(IPROF, IPAS)  = PROFIL_PLAN%SS(IPROF, IPAS)
+       END DO
+    END DO
+    ! for MASCARET
+    IF(NOYAU == NOYAU_MASCARET) THEN
+       ALLOCATE(PROF_INIT%C(NPROF, NPAS), PROF_INIT%DEB1(NPROF, NPAS), &
+            PROF_INIT%DEB2(NPROF, NPAS), PROF_INIT%PR(NPROF, NPAS), &
+            PROF_INIT%INV(NPROF, NPAS), PROF_INIT%S1D(NPROF, NPAS), &
+            PROF_INIT%S2D(NPROF, NPAS), PROF_INIT%SSD(NPROF, NPAS), &
+            PROF_INIT%PRD(NPROF, NPAS), PROF_INIT%BD(NPROF, NPAS), &
+            PROF_INIT%DEBD(NPROF, NPAS), STAT = MSG)
+       IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%C"
+       DO IPROF = 1, NPROF
+          DO IPAS = 1, NPAS
+             PROF_INIT%C(IPROF, IPAS)    = PROFIL_PLAN%C(IPROF, IPAS)
+             PROF_INIT%DEB1(IPROF, IPAS) = PROFIL_PLAN%DEB1(IPROF, IPAS)
+             PROF_INIT%DEB2(IPROF, IPAS) = PROFIL_PLAN%DEB2(IPROF, IPAS)
+             PROF_INIT%PR(IPROF, IPAS)   = PROFIL_PLAN%PR(IPROF, IPAS)
+             PROF_INIT%INV(IPROF, IPAS)  = PROFIL_PLAN%INV(IPROF, IPAS)
+             PROF_INIT%S1D(IPROF, IPAS)  = PROFIL_PLAN%S1D(IPROF, IPAS)
+             PROF_INIT%S2D(IPROF, IPAS)  = PROFIL_PLAN%S2D(IPROF, IPAS)
+             PROF_INIT%SSD(IPROF, IPAS)  = PROFIL_PLAN%SSD(IPROF, IPAS)
+             PROF_INIT%PRD(IPROF, IPAS)  = PROFIL_PLAN%PRD(IPROF, IPAS)
+             PROF_INIT%BD(IPROF, IPAS)   = PROFIL_PLAN%BD(IPROF, IPAS)
+             PROF_INIT%DEBD(IPROF, IPAS) = PROFIL_PLAN%DEBD(IPROF, IPAS)
+          END DO
+       END DO
+    END IF
+  END FUNCTION GET_PROFIL_PLAN
+  !------------------------------------
+  SUBROUTINE FREE_PROFIL_PLAN(PROFIL_PLAN)
+    TYPE(PROFIL_PLAN_T), POINTER, INTENT(INOUT)  :: PROFIL_PLAN
+    IF(.NOT.ASSOCIATED(PROFIL_PLAN)) RETURN
+    IF(ASSOCIATED(PROFIL_PLAN%B1)) DEALLOCATE(PROFIL_PLAN%B1, PROFIL_PLAN%B2, &
+         PROFIL_PLAN%P1, PROFIL_PLAN%P2, PROFIL_PLAN%S1, PROFIL_PLAN%S2, &
+         PROFIL_PLAN%S2G, PROFIL_PLAN%SS)
+    IF(ASSOCIATED(PROFIL_PLAN%C)) DEALLOCATE(PROFIL_PLAN%C, PROFIL_PLAN%DEB1, &
+         PROFIL_PLAN%DEB2, PROFIL_PLAN%PR, PROFIL_PLAN%INV, PROFIL_PLAN%S1D, &
+         PROFIL_PLAN%S2D, PROFIL_PLAN%SSD, PROFIL_PLAN%PRD, PROFIL_PLAN%BD, &
+         PROFIL_PLAN%DEBD)
+    DEALLOCATE(PROFIL_PLAN); NULLIFY(PROFIL_PLAN)
+  END SUBROUTINE FREE_PROFIL_PLAN
+  !------------------------------------
+  SUBROUTINE INIT_PROFIL_SIMPLE(PROF_SIMP, &
+       NOYAU, NPROF, PROFIL, PROF_INIT)
+    TYPE(PROFIL_SIMPLE_T), INTENT(INOUT) :: PROF_SIMP
+    INTEGER, INTENT(IN)                  :: NOYAU, NPROF
+    TYPE(PROFIL_T), INTENT(IN)           :: PROFIL(:)
+    TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
+    INTEGER :: UI, IPROF, MSG, I, J, NPOIN
+    CHARACTER(LEN=80) :: CHAINE, MOTCLE, NOMBIEF, NOMPROF
+    REAL(DOUBLE) :: ABSCPROF, X, X1, X2, Y1, Y2, H0, PAS
+    LOGICAL :: PRESENT
+    !---------------------
+    ALLOCATE(PROF_SIMP%XLIM(NPROF,2), PROF_SIMP%YLIM(NPROF,2), &
+         PROF_SIMP%ILIM(NPROF,2), STAT = MSG)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%XLIM"
+    ! 1- read the file for limit of erosion
+    LOOP_UI: DO UI = 10, 99 ! find a free lecture unit
+       INQUIRE(UNIT = UI, OPENED = PRESENT)
+       IF(.NOT.PRESENT) EXIT LOOP_UI
+    END DO LOOP_UI
+    OPEN(UNIT = UI, FILE = PROF_SIMP%LIMIT, ACTION = 'READ', &
+         STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = MSG)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN" // TRIM(PROF_SIMP%LIMIT)
+    ! format: Profil Bief_1 Profil_1 x XG XD
+    IPROF = 0 ! init
+    LOOP_IPROF: DO WHILE (IPROF < NPROF .AND. MSG == 0)
+       READ(UI, '(A)', IOSTAT = MSG) CHAINE
+       DO WHILE (MSG == 0 .AND. INDEX(CHAINE, "#") == 1)
+          READ(UI, '(A)', IOSTAT = MSG) CHAINE
+       END DO
+       ! check the present of the mot-cle "PROFIL", "Profil", "profil
+       PRESENT = INDEX(CHAINE, "PROFIL") > 0 &
+            .OR. INDEX(CHAINE, "Profil") > 0 &
+            .OR. INDEX(CHAINE, "profil") > 0
+       IF(.NOT. PRESENT) STOP "ERROR: MOT-CLE NOT FOUND"
+       IPROF = IPROF + 1
+       READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
+            PROF_SIMP%XLIM(IPROF, 1:2)
+       ! compute YG, YD by interpolation
+       I = 1; NPOIN = SIZE(PROFIL(IPROF)%X)
+       DO J = 1, 2 ! XG and XD
+          X = PROF_SIMP%XLIM(IPROF, J)
+          ! find X(I) < X < X(I+1)
+          DO WHILE (I < NPOIN .AND. (X - PROFIL(IPROF)%X(I)) &
+               *(X - PROFIL(IPROF)%X(I+1)) > ZERO)
+             I = I+1
+          END DO
+          ! compute Y
+          X1 = PROFIL(IPROF)%X(I); X2 = PROFIL(IPROF)%X(I+1)
+          Y1 = PROFIL(IPROF)%Y(I); Y2 = PROFIL(IPROF)%Y(I+1)
+          IF(ABS(X - X1) < ZERO) THEN
+             PROF_SIMP%YLIM(IPROF, J) = Y1
+             PROF_SIMP%ILIM(IPROF, J) = I
+          ELSE IF(ABS(X - X2) < ZERO) THEN
+             PROF_SIMP%YLIM(IPROF, J) = Y2
+             PROF_SIMP%ILIM(IPROF, J) = I + 1
+          ELSE
+             PROF_SIMP%YLIM(IPROF, J) = Y2 + (X - X1)*(Y2 - Y1)/(X2 - X1)
+             PROF_SIMP%ILIM(IPROF, J) = I + MOD(J,2) ! = I + 1 if J = 1, = I ELSE
+          END IF
+       END DO
+       IF(PROF_SIMP%ILIM(IPROF, 1) > PROF_SIMP%ILIM(IPROF, 2)) &
+            STOP "ERROR: ILIM(IPROF, 1) > ILIM(IPROF, 2)"
+    END DO LOOP_IPROF
+    IF(IPROF /= NPROF) STOP "ERROR: IPROF /= NPROF"
+    CLOSE(UI)
+    ! 2- compute H0, B0, S0, P0
+    ALLOCATE(PROF_SIMP%VSED(NPROF), PROF_SIMP%DZ(NPROF), PROF_SIMP%H0(NPROF), &
+         PROF_SIMP%B0(NPROF), PROF_SIMP%S0(NPROF), PROF_SIMP%P0(NPROF), STAT = MSG)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%H0"
+    DO IPROF = 1, NPROF
+       PAS = PROFIL(IPROF)%PAS
+       Y1  = PROF_SIMP%YLIM(IPROF, 1)
+       Y2  = PROF_SIMP%YLIM(IPROF, 2)
+       H0  = MAX(Y1, Y2) - PROFIL(IPROF)%ZREF
+       PROF_SIMP%H0(IPROF) = H0
+       PROF_SIMP%B0(IPROF) = INTERPROFIL(PROF_INIT%B1(IPROF,:), H0, PAS)
+       PROF_SIMP%P0(IPROF) = INTERPROFIL(PROF_INIT%P1(IPROF,:), H0, PAS)
+       PROF_SIMP%S0(IPROF) = INTERPROFIL(PROF_INIT%S1(IPROF,:), H0, PAS)
+       PROF_SIMP%VSED(IPROF) = 0.D0
+       PROF_SIMP%DZ(IPROF)   = 0.D0
+    END DO
+    ! for MASCARET
+    IF(NOYAU == NOYAU_MASCARET) THEN
+       ! to be implemented
+    END IF
+  END SUBROUTINE INIT_PROFIL_SIMPLE
+  !------------------------------------
+  SUBROUTINE FREE_PROFIL_SIMPLE(PROF_SIMP)
+    TYPE(PROFIL_SIMPLE_T), POINTER, INTENT(INOUT) :: PROF_SIMP
+    IF(.NOT.ASSOCIATED(PROF_SIMP)) RETURN
+    DEALLOCATE(PROF_SIMP%VSED, PROF_SIMP%DZ, PROF_SIMP%H0, PROF_SIMP%B0, &
+         PROF_SIMP%S0, PROF_SIMP%P0, PROF_SIMP%XLIM, PROF_SIMP%YLIM, PROF_SIMP%ILIM)
+    DEALLOCATE(PROF_SIMP); NULLIFY(PROF_SIMP)
+  END SUBROUTINE FREE_PROFIL_SIMPLE
+  !------------------------------------
+  ! SOLVE DZ AND UPDATE VSED
+  SUBROUTINE SOLVE_PROFIL_SIMPLE (PROF_EVOL, VSED)
+    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    REAL(DOUBLE), INTENT(IN)                 :: VSED(:)
+    TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT   ! alias
+    TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP ! alias
+    INTEGER :: NPROF, NPAS, IPROF, IPAS
+    REAL(DOUBLE) :: PAS, H0, B0, S0, E, D, DZ, Z0, S1Z0, Z0Z1
+    ! alias
+    NPROF = PROF_EVOL%NPROF
+    NPAS  = PROF_EVOL%NPAS
+    PROF_INIT => PROF_EVOL%PROF_INIT
+    PROF_SIMP => PROF_EVOL%PROF_SIMP
+    LOOP_PROFIL: DO IPROF = 1, NPROF
+       PAS  = PROF_EVOL%PAS(IPROF)
+       H0   = PROF_SIMP%H0(IPROF)
+       B0   = PROF_SIMP%B0(IPROF)
+       S0   = PROF_SIMP%S0(IPROF)
+       ! cummulate volume of sediment
+       PROF_SIMP%VSED(IPROF) = PROF_SIMP%VSED(IPROF) + VSED(IPROF)
+       IF (PROF_SIMP%VSED(IPROF) < ZERO) THEN ! erosion
+          E = - PROF_SIMP%VSED(IPROF)
+          DZ = E / B0
+          PROF_SIMP%DZ(IPROF) = - DZ ! erosion
+       ELSE ! deposition
+          D = PROF_SIMP%VSED(IPROF)
+          ! on cherche Z0 telque S1(Z0) = S0 + D.
+          S1Z0 = S0 + D
+          ! d'abord, on calcule IPAS telque Z0 se trouve entre IPAS et IPAS +1
+          ! on remarque que S1(H0) = S0 < S0 + D, donc H0 < Z0
+          ! => on peut initialiser avec:
+          IPAS = INT( H0/PAS ) + 1 ! puis on itère
+          DO WHILE (PROF_INIT%S1(IPROF, IPAS+1) < S1Z0)
+             IPAS = IPAS + 1
+             IF (IPAS >= NPAS) STOP "ERROR PLANIM: IPAS >= NPAS"
+          END DO
+          ! on déduit Z0 par interpolation: 
+          ! S1(Z0) =  S1(Z1) + (S1(Z2) - S1(Z1))*(Z-Z1)/PAS
+          ! avec Z1 = (IPAS - 1)*PAS, Z2 = Z1 + PAS.
+          ! d'abord on calcule (Z0-Z1)/PAS := Z0Z1, 
+          Z0Z1 = (S1Z0 - PROF_INIT%S1(IPROF, IPAS)) &
+               /(PROF_INIT%S1(IPROF, IPAS+1) - PROF_INIT%S1(IPROF, IPAS))
+          ! puis Z0 = ZZ1*PAS + Z1 = ZZ1*PAS + (IPAS - 1)*PAS
+          Z0 = Z0Z1*PAS + (IPAS - 1)*PAS
+          IF(Z0 < H0) STOP "ERROR PLANIM: Z0 < H0"
+          ! Or, on a Z0 = H0 + DZ 
+          DZ = Z0 - H0
+          PROF_SIMP%DZ(IPROF) = DZ
+       END IF
+    END DO LOOP_PROFIL
+  END SUBROUTINE SOLVE_PROFIL_SIMPLE
+  !------------------------------------
+  SUBROUTINE PLANIM_PROFIL_SIMPLE (PROF_EVOL, PROFIL_PLAN)
+    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+    TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROFIL_PLAN
+    TYPE(PROFIL_PLAN_T), POINTER :: PROF_INIT   ! alias
+    TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP ! alias
+    INTEGER :: NOYAU, NPROF, NPAS, IPROF, IPAS
+    REAL(DOUBLE) :: PAS, H0, B0, P0, S0, Z, DZ, D
+    ! alias
+    NPROF = PROF_EVOL%NPROF
+    NPAS  = PROF_EVOL%NPAS
+    NOYAU = PROF_EVOL%NOYAU
+    PROF_INIT => PROF_EVOL%PROF_INIT
+    PROF_SIMP => PROF_EVOL%PROF_SIMP
+    LOOP_PROFIL: DO IPROF = 1, NPROF
+       PAS  = PROF_EVOL%PAS(IPROF)
+       !
+       H0   = PROF_SIMP%H0(IPROF)
+       S0   = PROF_SIMP%S0(IPROF)
+       B0   = PROF_SIMP%B0(IPROF)
+       P0   = PROF_SIMP%P0(IPROF)
+       !
+       IF (PROF_SIMP%DZ(IPROF) < 0.D0) THEN ! erosion
+          DZ = - PROF_SIMP%DZ(IPROF)  ! > 0: thickness
+          ! modify the planimetrage
+          LOOP_IPAS_EROSION: DO IPAS = 1, NPAS
+             Z = (IPAS - 1) * PAS
+             IF (Z < H0) THEN
+                PROFIL_PLAN%B1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%B1(IPROF,:), Z, PAS)
+                PROFIL_PLAN%P1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%P1(IPROF,:), Z, PAS)
+                PROFIL_PLAN%S1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%S1(IPROF,:), Z, PAS)
+             ELSEIF (Z < H0 + DZ) THEN
+                PROFIL_PLAN%B1(IPROF, IPAS) = B0 
+                PROFIL_PLAN%P1(IPROF, IPAS) = P0 + 2*(Z - H0)
+                PROFIL_PLAN%S1(IPROF, IPAS) = S0 + B0*(Z - H0)
+             ELSE ! H0 + DZ < Z
+                PROFIL_PLAN%B1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%B1(IPROF,:), Z - DZ, PAS)
+                PROFIL_PLAN%P1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%P1(IPROF,:), Z - DZ, PAS) + 2*DZ
+                PROFIL_PLAN%S1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%S1(IPROF,:), Z - DZ, PAS) + B0*DZ
+             END IF
+          END DO LOOP_IPAS_EROSION
+       ELSE ! deposition
+          DZ = PROF_SIMP%DZ(IPROF) ! > 0: thickness
+          D  = PROF_SIMP%VSED(IPROF)
+          ! modify the planimetrage
+          LOOP_IPAS_DEPOT: DO IPAS = 1, NPAS
+             Z = (IPAS - 1) * PAS
+             IF (Z < H0) THEN
+                PROFIL_PLAN%B1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%B1(IPROF,:), Z, PAS)
+                PROFIL_PLAN%P1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%P1(IPROF,:), Z, PAS)
+                PROFIL_PLAN%S1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%S1(IPROF,:), Z, PAS)
+             ELSE ! H0 < Z
+                PROFIL_PLAN%B1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%B1(IPROF,:), Z + DZ, PAS)
+                PROFIL_PLAN%P1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%P1(IPROF,:), Z + DZ, PAS) &
+                     + INTERPROFIL(PROF_INIT%B1(IPROF,:), H0 + DZ, PAS) - B0 &
+                     - INTERPROFIL(PROF_INIT%P1(IPROF,:), H0 + DZ, PAS) + P0
+                PROFIL_PLAN%S1(IPROF, IPAS) = &
+                     INTERPROFIL(PROF_INIT%S1(IPROF,:), Z + DZ, PAS) - D
+             END IF
+          END DO LOOP_IPAS_DEPOT
+       END IF
+    END DO LOOP_PROFIL
+  END SUBROUTINE PLANIM_PROFIL_SIMPLE
+  !------------------------------------  
+END MODULE M_PROFIL_EVOLUTION_T
