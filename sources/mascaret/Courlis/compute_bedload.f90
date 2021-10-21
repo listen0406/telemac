@@ -674,7 +674,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 
   Enddo
 
-  EVOL_PROF: SELECT CASE(BEDLOAD_EVOL_PROF)
+  PROFIL_EVOLUTION: SELECT CASE(PROF_EVOL%OPT)
   CASE(1) ! flat deposit - uniform erosion (PU2017)
      Do i = 1,NbProfil
         minZb1 = INFINI
@@ -815,9 +815,10 @@ use M_CALCUL_PENTE_ENERGIE_I
      Enddo
 
   CASE(2) ! uniform deposit - erosion (ML2021)
-!!!!!! TO BE IMPLEMENTED !!!!!!
-     STOP "ERROR IN COMPUTE_BEDLOAD: THIS CASE HAS NOT BEEN IMPLEMENTED"
-  END SELECT EVOL_PROF
+     !!!!!! TO BE IMPLEMENTED !!!!!!
+     CALL UPDATE_PROFIL_SIMPLE (PROF_EVOL, DAZ, PROFILCOURLIS)
+     !STOP "ERROR IN COMPUTE_BEDLOAD: THIS CASE HAS NOT BEEN IMPLEMENTED"
+  END SELECT PROFIL_EVOLUTION
 
   NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
 

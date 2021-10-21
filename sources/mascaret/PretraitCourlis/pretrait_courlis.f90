@@ -566,6 +566,14 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 
     If (Erreur%numero /= 0)  return
 
+
+!=========================================================================
+! LECTURE DES PARAMETRES D'EVOLUTION DE PROFILS
+!=========================================================================
+    IF(BEDLOAD_OPTION) THEN 
+       CALL PROF_EVOL%LECPARAM(ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
+    END IF
+    
 !=========================================================================
 ! FIN DU SOUS-PROGRAMME
 !=========================================================================
