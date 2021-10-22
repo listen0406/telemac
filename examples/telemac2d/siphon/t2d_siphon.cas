@@ -33,7 +33,7 @@ RESULTS FILE               : r2d_siphon.slf
 /----------------------------------------------------------------------/
 TITLE : 'TELEMAC 2D : TEST SIPHONS'
 GRAPHIC PRINTOUT PERIOD : 10
-LISTING PRINTOUT PERIOD : 10
+LISTING PRINTOUT PERIOD : 20
 VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,B,T*'
 MASS-BALANCE : YES
 TIME STEP : 2.5

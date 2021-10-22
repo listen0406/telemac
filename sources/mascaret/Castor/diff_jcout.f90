@@ -114,7 +114,7 @@ SUBROUTINE DIFF_JCOUT(grmin, grmaj, z, q, qinjec, &
   CALL PERMAT(z, q, zinit, x, zref, cf1, cf2, pcsing, idt, xdt, &
 &              profil, profilplan, f1, connect, num_bief, nb_sect, &
 &              singularite, modelelit, impressioncalcul, unitelisting, &
-&              temps, loifrottement, cqmv, erreur)
+&              temps, loifrottement, cqmv, decentrement, erreur)
   DO l=1,nb_mes(ic)
      j = i_mesu(ic,l)
      z_cal(l) = z(j)

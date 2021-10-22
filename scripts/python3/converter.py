@@ -245,8 +245,11 @@ def main():
     elif options.command == "xml2py":
         xml2py(options.input_file, options.out_file, options.skip)
     elif options.command == "extract_ptravers_res_to_geoc":
-        extract_ptravers_res_to_geoc(options.args, options.outputFileName,
-                                     options.record)
+        extract_ptravers_res_to_geoc(options.args,
+                options.outputFileName,
+                options.records,
+                options.all_records,
+                options.destination_folder)
     elif options.command == "convert_listing_courlis":
         convert_listing_courlis(options.args, options.outputFileName,
                                 options.write_opt, options.budget,

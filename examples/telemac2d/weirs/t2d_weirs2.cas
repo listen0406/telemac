@@ -41,7 +41,7 @@ GRAPHIC PRINTOUT PERIOD   =30
 
 MASS-BALANCE                        =true
 
-LISTING FOR PRINTOUT PERIOD      =6
+LISTING FOR PRINTOUT PERIOD = 360
 
 
 /---------------------------------------------------------------------

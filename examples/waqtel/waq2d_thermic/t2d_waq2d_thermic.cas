@@ -24,7 +24,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T1'
 / accurate time series
 /
 GRAPHIC PRINTOUT PERIOD          = 18
-LISTING PRINTOUT PERIOD          = 144
+LISTING PRINTOUT PERIOD          = 432
 MASS-BALANCE                     = YES
 TIME STEP                        = 600.
 NUMBER OF TIME STEPS             = 4320

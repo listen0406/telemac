@@ -64,6 +64,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('VARIABLE TIME-STEP', True)
         cas.set('DURATION', 4.)
         cas.set('DESIRED COURANT NUMBER', 0.9)
+        cas.set('LISTING FOR PRINTOUT PERIOD',100)
         cas.set('RESULTS FILE', 'r2d_gouttedo_cin.slf')
         cas.set('NUMBER OF TRACERS', 1)
         cas.set('NAMES OF TRACERS', 'TRACER 1        NO UNIT         ')

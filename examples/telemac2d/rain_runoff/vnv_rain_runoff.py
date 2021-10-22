@@ -175,6 +175,8 @@ class VnvStudy(AbstractVnvStudy):
             my_grep = out_file.get_time_profile()
             mass_flux = []
             mass_flux.append(0.)
+            if i=='1':
+                mass_flux.append(0.)
             for j in my_grep_t:
                 mass_flux.append(-float(j.split()[3]))
             mass.append(mass_flux)

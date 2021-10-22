@@ -9,7 +9,6 @@
 import logging
 import ctypes
 import os
-import sys
 
 import numpy as np
 
@@ -241,6 +240,27 @@ class Mascaret():
         self.logger.debug(
             'Getter successfull at the current time.')
         return np.array(z_c), np.array(q_c)
+
+    def get_volume(self):
+        """Get the total water volume of the network (m3)
+
+        @return (real) total volume
+        """
+        if self.nb_nodes is None:
+            self.nb_nodes, _, _ = self.get_var_size('Model.X')
+        self.logger.debug('Get total volume at the current time...')
+        vol = 0.
+        for i in range(2, self.nb_nodes+1):
+            dx = self.get_double('Model.X', i, 0, 0) - \
+                self.get_double('Model.X', i-1, 0, 0)
+            sec = self.get_double('State.S1', i, 0, 0) + \
+                self.get_double('State.S1', i-1, 0, 0) + \
+                self.get_double('State.S2', i, 0, 0) + \
+                self.get_double('State.S2', i-1, 0, 0)
+            vol += sec * dx * 0.5
+        self.logger.debug(
+            'Getter successfull at the current time.')
+        return vol
 
     def set_state(self, id_state, to_delete=1, id_masc=None):
         """Set state of a Mascaret model

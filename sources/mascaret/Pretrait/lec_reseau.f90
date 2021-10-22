@@ -472,11 +472,12 @@ subroutine LEC_RESEAU    ( &
       if( Noyau == NOYAU_SARAP ) then
          do ibief = 1 , NbBief
             if( ExtFinBief(ibief) == NumExtLibre(iext) .and. &
-                Extremite(iext)%Type /= CONDITION_TYPE_COTE_IMPOSE) then
+               Extremite(iext)%Type /= CONDITION_TYPE_COTE_IMPOSE .and. &
+               Extremite(iext)%Type /= CONDITION_TYPE_COTE_DEBIT ) then               
                Erreur%Numero = 385
                Erreur%ft     = err_385
                Erreur%ft_c   = err_385c
-               call TRAITER_ERREUR( Erreur , iext , "cote imposee" )
+               call TRAITER_ERREUR( Erreur , iext , "cote imposee ou courbe de tarage" )
                return
             endif
             if( ExtDebBief(ibief) == NumExtLibre(iext) .and. &

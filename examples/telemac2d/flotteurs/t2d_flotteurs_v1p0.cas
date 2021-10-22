@@ -45,7 +45,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,S,B,H,Q,M,F'
 TIME STEP                       : 5.
 DURATION                        : 10800.
 GRAPHIC PRINTOUT PERIOD         : 24
-LISTING PRINTOUT PERIOD         : 100
+LISTING PRINTOUT PERIOD         : 200
 /
 /----------------------------------------------------------------------
 /                    CONDITIONS INITIALES

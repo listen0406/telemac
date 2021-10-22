@@ -27,7 +27,7 @@ TIME STEP               = 100.0
 NUMBER OF TIME STEPS    = 800
 /
 GRAPHIC PRINTOUT PERIOD = 36
-LISTING PRINTOUT PERIOD = 36
+LISTING PRINTOUT PERIOD = 72
 /----------------------------------------------------------------------
 LAW OF BOTTOM FRICTION              = 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.01
