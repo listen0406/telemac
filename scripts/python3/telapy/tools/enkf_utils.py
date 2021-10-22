@@ -715,6 +715,7 @@ class EnKF:
             print('No valid observations on current window: xa will be a copy of xb')
             xb = ens_obs['Properties']['Pert']
             xa = copy.deepcopy(xb)
+            xa_anom = xa-xa.mean(0)
         else:
             print('x_b anomalies from {}'.format(self.bkg_anomalies_from))
             if self.bkg_anomalies_from == 'random':
@@ -741,6 +742,8 @@ class EnKF:
             
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
+
+            xa_anom = xa-xa.mean(0)
             
             if ctrl:
                 if hasattr(ctrl.pert_config, "enforce_range"):
@@ -763,7 +766,7 @@ class EnKF:
         np.save(os.path.join(resdir,'bkg_mean_xb_'+ensstr+'.npy'),xb.mean(0))
         np.save(os.path.join(resdir,'bkg_anomalies_'+ensstr+'.npy'),xb-xb.mean(0))
         np.save(os.path.join(resdir,'ana_mean_xa_'+ensstr+'.npy'),xa.mean(0))
-        np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa-xa.mean(0))
+        np.save(os.path.join(resdir,'ana_anomalies_'+ensstr+'.npy'),xa_anom)
         with open(os.path.join(resdir,'ana_summary_'+ensstr+'.txt'), 'w') as fi:
             print('Assimilation starts at {}'.format(assim_win.tstamp), file=fi)
             print('Ensemble size is {}'.format(Ne), file=fi)
