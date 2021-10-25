@@ -167,7 +167,8 @@ CONTAINS
          NPROF, NPAS, PROFIL_PLAN)
     ! 3- for each type of profil evolution
     SELECT CASE(PROF_EVOL%OPT)
-    CASE(1) 
+    CASE(1)
+       
     CASE(2)
        IF(.NOT. ASSOCIATED(PROF_EVOL%PROF_SIMP)) &
             STOP "ERROR: PROFIL_SIMPLE WAS NOT ALLOCATED"
