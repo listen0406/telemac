@@ -805,7 +805,7 @@ USE M_PROFIL_EVOLUTION,  &
         ProfilCourlis(i)%Zref(1) = minZb1
      Enddo
               
-  CASE(PROF_EVOL_SIMP) ! uniform deposit - erosion (ML2021)
+  CASE(PROF_EVOL_SIMP) ! uniform deposit - erosion
      CALL PROF_EVOL%UPDATE(DAZ)
   END SELECT PROFIL_EVOLUTION
 
