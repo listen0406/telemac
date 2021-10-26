@@ -601,6 +601,8 @@ class EnKF:
             inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.prevtstamp)
             ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
             xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
+            if ctrl.has_reset_bkg:
+                xb = np.where(ctrl.reset_bkg, ctrl.xb, xb)
                     
         if bkg_anomalies_from == 'file':
             if os.path.isfile(ctrl.in_pert_file):
@@ -838,6 +840,8 @@ class Control:
         self.in_pert_file = None
         self.pert_law = None
         self.pert_sigma = None
+        self.has_reset_bkg = False
+        self.reset_bkg = None
         
         if 'perturbations configuration' in sd:
             self.pert_config = sd['perturbations configuration']
@@ -896,6 +900,13 @@ class Control:
             self.xb = np.asarray(self.flatten(sd['initial background']),dtype=np.float64)
         else:
             self.xb = np.full(self.full_size,0.,dtype=np.float64)
+
+        if 'reset background' in sd:
+            if len(sd['reset background']) != self.ctrl_size or \
+               len(self.flatten(sd['reset background'])) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=np.bool)
+            self.has_reset_bkg = True
 
         if self.map_switch:
             self.active_size = sum(self.map_switch)
