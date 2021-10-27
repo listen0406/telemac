@@ -114,6 +114,13 @@ class Study():
                                            dico_file=self.dico_file,
                                            check_files=False)
                 self.cas.cas_filename = cas_filename
+            else:
+                val = self.cas.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
 
             chdir(pwd)
             return
