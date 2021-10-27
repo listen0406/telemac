@@ -139,9 +139,7 @@
                   ENDIF
                 ENDIF
               ENDIF
-      print*,'1'
               DTL = CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX
-      print*,'2'
               DT  = MIN(DT, DTL)
             ENDIF
           ENDDO
