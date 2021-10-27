@@ -915,6 +915,8 @@ class Control:
             self.xb = self.xb[self.map_switch]
             if self.valid_range is not None:
                 self.valid_range = self.valid_range[self.map_switch]
+            if self.has_reset_bkg:
+                self.reset_bkg = self.reset_bkg[self.map_switch]
         else:
             self.active_size = self.full_size
 
