@@ -16,6 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         self.rank = 2
         self.tags = ['mascaret', 'courlis']
+        self.listing = True
 
     def _pre(self):
         """
@@ -31,6 +32,12 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_1:listing_courlis',
+                            'mascaret0_ref.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
 
 
     def _post(self):

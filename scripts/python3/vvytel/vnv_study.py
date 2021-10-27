@@ -230,7 +230,7 @@ class AbstractVnvStudy(ABC):
         else:
             print("  ~> {}: Nothing to do (up-to-date)".format(name))
 
-    def get_study_file(self, string):
+    def get_study_file(self, string, masc=False):
         """
         Returns the file associated to a string containing 'name:submit' where
         name is the name in self.studies and submit is the name of the file in
@@ -250,7 +250,10 @@ class AbstractVnvStudy(ABC):
 
         file_name = None
         try:
-            file_name = study.cas.get_file_from_submit(submit)
+            if not masc:
+                file_name = study.cas.get_file_from_submit(submit)
+            else:
+                file_name = study.cas.out_files[submit]
         except TelemacException:
             # Not in main steering file try cpl ones
             for cas in study.cpl_cases.values():
@@ -260,10 +263,10 @@ class AbstractVnvStudy(ABC):
                     continue
                 # If we reach here the file was found
                 break
-            if file_name is None:
-                raise TelemacException(\
-                        "{} was not found in any of the steering files"\
-                        .format(submit))
+        if file_name is None:
+            raise TelemacException(\
+                    "{} was not found in any of the steering files"\
+                    .format(submit))
         # In case we have a file for each processor (PARAL in submit in
         # dictionary) get_file_from_submit will return a list
         if isinstance(file_name, list):
@@ -359,7 +362,7 @@ class AbstractVnvStudy(ABC):
                        var1='all', var2='all', record=-1,
                        var3=None, var4=None,
                        relative=False, norm='linf', mass=None,
-                       check_name=True):
+                       check_name=True,masc=False):
         """
         Compute the norm of the difference between each variable of file1
         and file2 or between variables var1 and var2. Both result files must
@@ -383,6 +386,7 @@ class AbstractVnvStudy(ABC):
         @param mass (np.array) mass matrix for errors computation
         @param check_name (bool) If False only check that we have the same
         number of variable but not necessaraly the same name
+        @param masc (bool) If True, it is a mascaret results file
         """
         # If res1 or res2 is not specified, taking the same res file for both
         if res1 is None:
@@ -391,7 +395,7 @@ class AbstractVnvStudy(ABC):
             res2 = res1
 
         # Check if the two results have the same variables, records and points
-        check_compatibility(res1, res2, record, check_name=check_name)
+        check_compatibility(res1, res2, record, check_name=check_name,masc=masc)
 
         # Computes errors:
         if var1 == 'all' or var2 == 'all':
@@ -403,37 +407,74 @@ class AbstractVnvStudy(ABC):
                         "Can't use var4 if var2 is not specified")
 
             errs = []
-            for idx, var in enumerate(res1.varnames):
-                data1 = res1.get_data_value(var, record)
-                data2 = res2.get_data_value(res2.varnames[idx], record)
+            if masc:
+                for idx, var in enumerate(res1.varnames_dict['names']):
+                    var_pos = res1.get_position_var(var)
+                    data1 = res1.get_values_at_reach(record, 1, var_pos)
+                    data2 = res2.get_values_at_reach(record, 1, var_pos)
+
+                    diff = compute_diff(data1, data2, relative=relative)
+                    err = compute_norm(diff, norm=norm, mass=mass)
+                    errs.append(err)
+            else:
+                for idx, var in enumerate(res1.varnames):
+                    data1 = res1.get_data_value(var, record)
+                    data2 = res2.get_data_value(res2.varnames[idx], record)
+
+                    diff = compute_diff(data1, data2, relative=relative)
+                    err = compute_norm(diff, norm=norm, mass=mass)
+                    errs.append(err)
+        else:
+            if masc:
+                if var1 not in res1.varnames_dict['names']:
+                    raise TelemacException("Variable 1 is not in result file")
+                if var2 not in res2.varnames_dict['names']:
+                    raise TelemacException("Variable 2 is not in result file")
+                var_pos = res1.get_position_var(var1)
+                data1 = res1.get_values_at_reach(record, 1, var_pos)
+                data2 = res2.get_values_at_reach(record, 1, var_pos)
+
+                if var3 is not None:
+                    if var3 not in res1.varnames_dict['names']:
+                        raise TelemacException("Variable 1 is not in result file")
+                    var_pos = res1.get_position_var(var3)
+                    data3 = res1.get_values_at_reach(record, 1, var_pos)
+                    data1 *= data3
+
+                if var4 is not None:
+                    if var4 not in res1.varnames_dict['names']:
+                        raise TelemacException("Variable 1 is not in result file")
+                    var_pos = res2.get_position_var(var4)
+                    data4 = res2.get_data_value(var4, record)
+                    data2 *= data4
 
                 diff = compute_diff(data1, data2, relative=relative)
                 err = compute_norm(diff, norm=norm, mass=mass)
-                errs.append(err)
-        else:
-            if var1 not in res1.varnames:
-                raise TelemacException("Variable 1 is not in result file")
-            if var2 not in res2.varnames:
-                raise TelemacException("Variable 2 is not in result file")
-
-            data1 = res1.get_data_value(var1, record)
-            data2 = res2.get_data_value(var2, record)
-
-            if var3 is not None:
-                if var3 not in res1.varnames:
+                errs = err
+            else:
+                if var1 not in res1.varnames:
                     raise TelemacException("Variable 1 is not in result file")
-                data3 = res1.get_data_value(var3, record)
-                data1 *= data3
+                if var2 not in res2.varnames:
+                    raise TelemacException("Variable 2 is not in result file")
 
-            if var4 is not None:
-                if var4 not in res1.varnames:
-                    raise TelemacException("Variable 1 is not in result file")
-                data4 = res2.get_data_value(var4, record)
-                data2 *= data4
+                data1 = res1.get_data_value(var1, record)
+                data2 = res2.get_data_value(var2, record)
 
-            diff = compute_diff(data1, data2, relative=relative)
-            err = compute_norm(diff, norm=norm, mass=mass)
-            errs = err
+                if var3 is not None:
+                    if var3 not in res1.varnames:
+                        raise TelemacException("Variable 1 is not in result file")
+                    data3 = res1.get_data_value(var3, record)
+                    data1 *= data3
+
+                if var4 is not None:
+                    if var4 not in res1.varnames:
+                        raise TelemacException("Variable 1 is not in result file")
+                    data4 = res2.get_data_value(var4, record)
+                    data2 *= data4
+
+                diff = compute_diff(data1, data2, relative=relative)
+                err = compute_norm(diff, norm=norm, mass=mass)
+                errs = err
 
         # Return errors
         return errs
@@ -441,7 +482,7 @@ class AbstractVnvStudy(ABC):
     def check_epsilons(self, str1, str2, eps, record=-1,
                        var1='all', var2='all',
                        relative=False, norm='linf', mass=None,
-                       check_name=True):
+                       check_name=True,masc=False):
         """
         Check the value of file1 - file2 for each variable or for given
         variables var1 and var2. Both result files must have the same mesh,
@@ -464,6 +505,7 @@ class AbstractVnvStudy(ABC):
         @param mass (np.array) mass matrix for errors computation
         @param check_name (bool) If False only check that we have the same
         number of variable but not necessaraly the same name
+        @param masc (bool) If True, it is a mascaret result file
         """
         # TODO: Remove force sucess (was used ti bypass unset epsilons)
         # Converting string into file
@@ -481,11 +523,16 @@ class AbstractVnvStudy(ABC):
         else:
             print(" "*8+"+> checking epsilon for file {}:"\
                   .format(file1.replace(self.case_dir, '.')))
+        if masc:
+            res1 = MascaretFile(file1)
+            res2 = MascaretFile(file2)
+            nvar = len(res1.varnames_dict['names'])
 
-        # Opening the two telemac result files
-        res1 = TelemacFile(file1)
-        res2 = TelemacFile(file2)
-        nvar = len(res1.varnames)
+        else:
+            # Opening the two telemac result files
+            res1 = TelemacFile(file1)
+            res2 = TelemacFile(file2)
+            nvar = len(res1.varnames)
 
         # Compute errors:
         errs = self.compute_errors(res1=res1, res2=res2,
@@ -493,7 +540,8 @@ class AbstractVnvStudy(ABC):
                                    record=record,
                                    relative=relative,
                                    norm=norm, mass=mass,
-                                   check_name=check_name)
+                                   check_name=check_name,
+                                   masc=masc)
         # Epsilon check:
         force_success = False
 
@@ -517,7 +565,10 @@ class AbstractVnvStudy(ABC):
 
             # Check epsilon for each variable in file1 and file2:
             for idx, eps in enumerate(final_eps):
-                var = res1.varnames[idx]
+                if masc:
+                    var = res1.varnames_dict['names'][idx]
+                else:
+                    var = res1.varnames[idx]
                 err = errs[idx]
                 print(" "*10 + "- Difference for variable {}: {} (eps={})"\
                       .format(var, err, eps))
@@ -540,8 +591,12 @@ class AbstractVnvStudy(ABC):
             errs = [err]
 
         # Closing the two files
-        res1.close()
-        res2.close()
+        if masc:
+            del res1
+            del res2
+        else:
+            res1.close()
+            res2.close()
 
         # Return errors
         return errs

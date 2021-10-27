@@ -386,9 +386,11 @@ class MascaretCas():
 
                 cas = TelemacCas(casfile, dicofile)
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
+                listing_courlis = cas.get('FICHIER LISTING COURLIS')
                 self.in_files[geo_courlis] = ''
 
                 # TODO: Add outputfiles as well
+                self.out_files['listing_courlis'] = listing_courlis
 
             if self.check_files:
                 for ffile in self.in_files:
@@ -400,6 +402,15 @@ class MascaretCas():
             self.case._set_io_files()
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
+            if len(self.out_files) != 0:
+                val = self.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    cas = TelemacCas(casfile, dicofile)
+                    self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get('FICHIER DE GEOMETRIE COURLIS')
+                    self.out_files['listing_courlis'] = cas.get('FICHIER LISTING COURLIS')
 
     def get(self, key, convert=True):
         """

@@ -92,6 +92,14 @@ class Study():
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
                 self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+            else:
+                val = self.cas.get('parametresGeneraux/optionCourlis')
+                if val is not None:
+                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
+                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
+                                     "dico_Courlis.txt")
+                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
+
             chdir(pwd)
             return
 
