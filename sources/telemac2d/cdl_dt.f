@@ -38,6 +38,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IF((ICIN.EQ.1).AND.(BNDCIN.EQ.1)) THEN
+        SIGMAX= 1.D-2
         SQ2   = SQRT(2.D0)
         RA3   = SQRT(1.5D0*GRAV)
         RA32  = RA3*RA3
@@ -138,7 +139,9 @@
                   ENDIF
                 ENDIF
               ENDIF
+      print*,'1'
               DTL = CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX
+      print*,'2'
               DT  = MIN(DT, DTL)
             ENDIF
           ENDDO
