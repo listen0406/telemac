@@ -64,3 +64,56 @@ class VnvStudy(AbstractVnvStudy):
 
         from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
+
+        # Selection to display
+        masc_file, _ = self.get_study_res('vnv_1:hydro_perm_res.opt', 'mascaret')
+        t = len(masc_file.times)
+        varnames = ['Cote de l eau', 'Cote du fond']
+        reach_id = 1  # first reach
+
+        time_index = 0  # first frame
+        reach = masc_file.reaches[reach_id]
+
+        fig, ax = plt.subplots(figsize=(10,8))
+
+        for varname in varnames:
+            var_pos = masc_file.get_position_var(varname)
+            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            plot1d(ax, reach.get_section_pk_list(), values, plot_label='%s' % varname, x_label='Distance (m)', y_label='Cote (m)')
+
+        # Displaying legend
+        ax.legend()
+
+        # Showing figure
+        fig_name = 'img/profile_init'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+
+        plt.close()
+
+        varnames = ['Cote du fond']
+        reach_id = 1  # first reach
+
+        time_index = [0,6,13,20]  # first frame
+        reach = masc_file.reaches[reach_id]
+
+        fig, ax = plt.subplots(figsize=(10,8))
+
+        for varname in varnames:
+            cpt = 0
+            for i in time_index:
+                var_pos = masc_file.get_position_var(varname)
+                values = masc_file.get_values_at_reach(i, reach_id, var_pos)
+                time = cpt*30
+                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i min' % time, x_label='Distance (m)', y_label='Cote (m)')
+                cpt +=1
+
+        # Displaying legend
+        ax.legend()
+
+        # Showing figure
+        fig_name = 'img/profile_T'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+
+        plt.close()
