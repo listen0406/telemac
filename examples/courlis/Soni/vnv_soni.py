@@ -40,9 +40,27 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-
+        # Comparison with reference file
+        self.check_epsilons('vnv_1:listing_courlis',
+                            'sarap_ref.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
+        # Comparison with reference file
+        self.check_epsilons('vnv_2:listing_courlis',
+                            'rezodt_ref.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
+        # Comparison with reference file
+        self.check_epsilons('vnv_3:listing_courlis',
+                            'mascaret_ref.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
     def _post(self):
         """
         Post-treatment processes
         """
+        import matplotlib.pyplot as plt
+        import os.path
+
+        from data_manip.formats.mascaret_file import MascaretFile
+        from postel.plot1d import plot1d
