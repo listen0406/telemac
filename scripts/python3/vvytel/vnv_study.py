@@ -511,10 +511,16 @@ class AbstractVnvStudy(ABC):
         # Converting string into file
         file1 = str1
         file2 = str2
-        if ':' in str1:
-            file1 = self.get_study_file(str1)
-        if ':' in str2:
-            file2 = self.get_study_file(str2)
+        if masc:
+            if ':' in str1:
+                file1 = self.get_study_file(str1,masc=masc)
+            if ':' in str2:
+                file2 = self.get_study_file(str2,masc=masc)
+        else:
+            if ':' in str1:
+                file1 = self.get_study_file(str1)
+            if ':' in str2:
+                file2 = self.get_study_file(str2)
 
         if file1 != file2:
             print(" "*8+"+> checking epsilon between files {} and {}:"\
