@@ -147,11 +147,11 @@
       USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS,IND_SF,IND_CSF
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SED0,
      &                       DIFSEDNU,NPRESED,PRESED,SORTIS,SEDSCE,
-     &                       NSEDSCE
+     &                       NSEDSCE,MVIST_SED
       USE DECLARATIONS_KHIONE, ONLY: SCHADVFRZL,OPTADV_FRZL,SLVFRZL,
      &                               FRZL0,DIFFRZLNU,NPREFRZL,PREFRZL,
      &                               IND_FRA,NC_FRA,DYN_ICOVER,IND_DCI,
-     &                               IND_DTI,CONC0,THI0
+     &                               IND_DTI,CONC0,THI0,MVIST_FRZL
       USE INITIAL_DROGUES, ONLY: NDRG_CLSS,DRG_DENSITY
       USE ALGAE_TRANSP, ONLY:  NALG_CLSS
 !
@@ -675,6 +675,33 @@
       ILIMUV = MOTINT( ADRESS(1,117) )
       ILIMT  = MOTINT( ADRESS(1,118) )
       BNDCIN = MOTINT( ADRESS(1,119) )
+!
+      IF(OPTVF.EQ.0) THEN
+        ICIN = 0
+      ELSEIF(OPTVF.EQ.1) THEN
+        ICIN = 1
+      ELSEIF(OPTVF.EQ.3) THEN
+        ICIN = 2
+      ELSEIF(OPTVF.EQ.4) THEN
+        ICIN = 3
+      ELSEIF(OPTVF.EQ.5) THEN
+        ICIN = 4
+      ELSEIF(OPTVF.EQ.6) THEN
+        ICIN = 5
+      ELSE
+        WRITE(LU,*) 'UNKNOWN SCHEME: ',OPTVF
+        CALL PLANTE(1)
+        STOP
+      ENDIF
+
+      IF (ICIN.EQ.0.OR.ICIN.EQ.2.OR.ICIN.EQ.3.OR.ICIN.EQ.5) THEN
+        IF (SORDER.EQ.2) THEN
+          WRITE(LU,*) 'SECOND ORDER IN SPACE NOT AVAILABLE ...'
+          WRITE(LU,*) '... FOR SCHEME ',OPTVF
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
 !
 !     MAX NUMBER OF ZONES TO DEFINE FRICTION COEFF.
       NZONMX = MOTINT( ADRESS(1,63) )
@@ -3017,14 +3044,18 @@
         DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
           ISUSP=ITRAC-IND_SED+1
           OPTADV_TR(ITRAC)=OPTADV_SED(ISUSP)
-          IF(ICONVFT(ITRAC).EQ.1) THEN
-!           CHARACTERISTICS
-            OPTADV_TR(ITRAC)=OPTCHA
-          ELSEIF(ICONVFT(ITRAC).EQ.2) THEN
-!           SUPG
-            OPTADV_TR(ITRAC)=OPTSUP(3)
+          IF(EQUA.NE.'SAINT-VENANT VF') THEN
+            IF(ICONVFT(ITRAC).EQ.1) THEN
+!             CHARACTERISTICS
+              OPTADV_TR(ITRAC)=OPTCHA
+            ELSEIF(ICONVFT(ITRAC).EQ.2) THEN
+!             SUPG
+              OPTADV_TR(ITRAC)=OPTSUP(3)
+            ENDIF
+            IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
+          ELSE
+            MVIST(ITRAC) = MVIST_SED
           ENDIF
-          IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
         ENDDO
       ENDIF
 !
@@ -3034,14 +3065,18 @@
         DO ITRAC=IND_FRA,IND_FRA+NC_FRA-1
           ISUSP=ITRAC-IND_FRA+1
           OPTADV_TR(ITRAC)=OPTADV_FRZL
-          IF(ICONVFT(ITRAC).EQ.1) THEN
-!           CHARACTERISTICS
-            OPTADV_TR(ITRAC)=OPTCHA
-          ELSEIF(ICONVFT(ITRAC).EQ.2) THEN
-!           SUPG
-            OPTADV_TR(ITRAC)=OPTSUP(3)
+          IF(EQUA.NE.'SAINT-VENANT VF') THEN
+            IF(ICONVFT(ITRAC).EQ.1) THEN
+!             CHARACTERISTICS
+              OPTADV_TR(ITRAC)=OPTCHA
+            ELSEIF(ICONVFT(ITRAC).EQ.2) THEN
+!             SUPG
+              OPTADV_TR(ITRAC)=OPTSUP(3)
+            ENDIF
+            IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
+          ELSE
+            MVIST(ITRAC) = MVIST_FRZL
           ENDIF
-          IF(ICONVFT(ITRAC).EQ.1.AND.OPTADV_TR(ITRAC).EQ.2) OPTCHA=2
         ENDDO
       ENDIF
 !

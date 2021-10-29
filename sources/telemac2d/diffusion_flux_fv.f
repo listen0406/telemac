@@ -2,7 +2,7 @@
                     SUBROUTINE DIFFUSION_FLUX_FV
 !                   ****************************
 !
-     &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,DT,LEO,GPRDTIME,
+     &(IKLE,VAR,DPX,DPY,CE,VNOCL,ELTSEG,NUBO,IFABOR,
      & MVIS,VISC,COORD_R,ALPHA_R,LIVAR,VBORD,DX,DY)
 !
 !***********************************************************************
@@ -21,9 +21,6 @@
 !>@param  [in]      ELTSEG     SEGMENTS COMPOSING AN ELEMENT
 !>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
 !>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in,out]  DT         TIME STEP
-!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
-!>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in]      MVIS       DIFFUSION SCHEME
 !>@param  [in]      VISC       DIFFUSIVITY
 !>@param  [in]      COORD_R    COORDINATES OF INTERPOLATION POINTS
@@ -37,8 +34,8 @@
       USE BIEF
       USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY:NPOIN,NELEM,MESH,V2DPAR,NSEG,
-     &                                 NPTFR,X,Y,AT,LT,PTINIG,TMAX,
-     &                                 FWTD,H,EPS_FV,BNDTYP,OPTRTPF
+     &                                 NPTFR,X,Y,
+     &                                 H,EPS_FV,BNDTYP,OPTRTPF
       USE INTERFACE_PARALLEL, ONLY : P_MIN
       USE INTERFACE_TELEMAC2D, EX_DIFFUSION_FLUX_FV => DIFFUSION_FLUX_FV
       USE DECLARATIONS_TELEMAC, ONLY: KDIR
@@ -47,7 +44,6 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN)             :: MVIS
       INTEGER, INTENT(IN)             :: IKLE(NELEM,3)
       INTEGER, INTENT(IN)             :: ELTSEG(NELEM,3)
@@ -55,7 +51,6 @@
       INTEGER, INTENT(IN)             :: IFABOR(NELEM,3)
       INTEGER, INTENT(IN)             :: LIVAR(NPTFR)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(IN)    :: COORD_R(NSEG,4),ALPHA_R(NSEG,4)
       DOUBLE PRECISION, INTENT(IN)    :: DPX(3,NELEM),DPY(3,NELEM)
       DOUBLE PRECISION, INTENT(IN)    :: VNOCL(3,NSEG)
@@ -63,14 +58,13 @@
       DOUBLE PRECISION, INTENT(IN)    :: VISC(NPOIN)
       DOUBLE PRECISION, INTENT(IN)    :: VBORD(NPTFR)
       DOUBLE PRECISION, INTENT(IN)    :: DX(NPOIN),DY(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL :: YESNO(NSEG),THEEND
+      LOGICAL :: YESNO(NSEG)
       INTEGER :: IS,JT,NUBO1,NUBO2,NUBO3,IEL,I,NSG,K
       DOUBLE PRECISION :: AIRJ,HTT,AUX,VISCTT
-      DOUBLE PRECISION :: RNN,DIST,DEMI,DTD,RESTE
+      DOUBLE PRECISION :: RNN,DIST,DEMI
       DOUBLE PRECISION :: SAUX(NPOIN),DJX,DJY
       DOUBLE PRECISION :: XIP,XJP,YIP,YJP,VAR_IP,VAR_JP,GRDREC
       DOUBLE PRECISION :: VARIPP,VARJPP
@@ -163,7 +157,6 @@
      &             (H%R(NUBO3) +H%R(NUBO1) )*
      &             (VISC(NUBO3)+VISC(NUBO1)))*AIRJ/12.D0
 
-            VISCTT = (VISC(NUBO1)+VISC(NUBO2)+VISC(NUBO3))/3.D0
 !            HTT = (H%R(NUBO1)+H%R(NUBO2)+H%R(NUBO3))/3.D0
 !            AUX = VISCTT*HTT*AIRJ
 !
@@ -174,10 +167,6 @@
             CE(NUBO3) = CE(NUBO3) - TMPF(NUBO3)*AUX*
      &                     (DJX*DPX(3,JT)+DJY*DPY(3,JT))
 !
-!           FOR LIMITATION OF THE TIME STEP
-            SAUX(NUBO1) = SAUX(NUBO1) + VISCTT
-            SAUX(NUBO2) = SAUX(NUBO2) + VISCTT
-            SAUX(NUBO3) = SAUX(NUBO3) + VISCTT
           ENDIF
 !
         ENDDO
@@ -225,16 +214,6 @@
      &                               (VARD(NUBO2)-VARD(NUBO1))
               CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
      &                               (VARD(NUBO1)-VARD(NUBO2))
-!
-!             FOR LIMITATION OF THE TIME STEP
-              IF ((H%R(NUBO1).GT.EPS_FV).AND.
-     &            (H%R(NUBO2).GT.EPS_FV)) THEN
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
-              ELSE
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX
-              ENDIF
 !
               ENDIF ! WET CELL
             ENDIF
@@ -287,7 +266,7 @@
               ELSE
 !               RECONSTRUCTED TWO POINT FLUX
 !               ----------------------------
-                VARIPP = ALPHA_R(NSG,2) * OPP_VAR2(NSG) 
+                VARIPP = ALPHA_R(NSG,2) * OPP_VAR2(NSG)
      &            +(1.D0-ALPHA_R(NSG,2))* OPP_VAR1(NSG)
                 VARJPP = ALPHA_R(NSG,4) * OPP_VAR2(NSG)
      &            +(1.D0-ALPHA_R(NSG,4))* OPP_VAR1(NSG)
@@ -315,16 +294,6 @@
      &                                (VAR_JP-VAR_IP)
               CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
      &                                (VAR_IP-VAR_JP)
-!
-!             FOR LIMITATION OF THE TIME STEP
-              IF ((H%R(NUBO1).GT.EPS_FV).AND.
-     &            (H%R(NUBO2).GT.EPS_FV)) THEN
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
-              ELSE
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX
-              ENDIF
 !
               ENDIF ! WET CELL
             ENDIF
@@ -422,16 +391,6 @@
               CE(NUBO2) = CE(NUBO2) + TMPF(NUBO2)*AUX*HTT*
      &                    (VARD(NUBO1)-VARD(NUBO2)-GRDREC)
 !
-!             FOR LIMITATION OF THE TIME STEP
-              IF ((H%R(NUBO1).GT.EPS_FV).AND.
-     &            (H%R(NUBO2).GT.EPS_FV)) THEN
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX*HTT/H%R(NUBO1)
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX*HTT/H%R(NUBO2)
-              ELSE
-                SAUX(NUBO1) = SAUX(NUBO1) + AUX
-                SAUX(NUBO2) = SAUX(NUBO2) + AUX
-              ENDIF
-!
               ENDIF ! WET CELL
             ENDIF
           ENDDO
@@ -460,11 +419,10 @@
               VNX=MESH%XNEBOR%R(K+NPTFR)
               VNY=MESH%YNEBOR%R(K+NPTFR)
               VNL(K)=SQRT(VNX**2+VNY**2)
-!  
+!
               AUX = VISC(K)*VNL(K)/(SQRT(V2DPAR%R(IS))*RELAX)
               CE(IS) = CE(IS) + AUX*H%R(IS)*(VBORD(K)-VARD(IS))
 !             FOR LIMITATION OF THE TIME STEP
-              SAUX(IS) = SAUX(IS) + AUX
             ENDIF
 !           IF NEUMANN -> NULL FLUX, NO UPDATE NEEDED
 !
@@ -474,33 +432,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     LIMITATION OF THE TIME STEP
-      IF(NCSIZE.GT.1)THEN
-        CALL PARCOM2(SAUX,SAUX,SAUX,NPOIN,1,2,1,MESH)
-      ENDIF
-      DO I=1,NPOIN
-        DTD = FWTD*V2DPAR%R(I)/MAX(SAUX(I), EPS_DTD)
-        DT = MIN(DT, DTD)
-      ENDDO
-!     FOR PARALLELISM
-      IF(NCSIZE.GT.1) DT=P_MIN(DT)
-!
-!     GRAPHIC PRINTOUT ADAPTATION
-      THEEND =.FALSE.
-      LEO    =.FALSE.
-      IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
-!     ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-      IS=CEILING(AT/GPRDTIME)
-      RESTE=IS*GPRDTIME-AT
-!
-      IF(THEEND.OR.
-     &  (RESTE.LE.DT.AND.
-     &   RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
-!         HERE THERE IS GRAPHICAL OUTPUT
-        LEO = .TRUE.
-        DT=MIN(RESTE,DT)
-      ENDIF
-
 !     FOR PARALLELILSM
       IF(NCSIZE.GT.1)THEN                 ! NPON,NPLAN,ICOM,IAN
         CALL PARCOM2(CE,CE,CE,NPOIN,1,2,1,MESH )

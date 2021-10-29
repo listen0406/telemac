@@ -1,7 +1,7 @@
 [general]
 path: <root>|sources|telemac3d
 module: telemac3d
-liborder: special damocles parallel hermes bief nestor ad sisyphe khione waqtel telemac2d tomawac gaia telemac3d
+liborder: special damocles parallel hermes bief nestor ad tomawac sisyphe khione waqtel telemac2d gaia telemac3d
 name: telemac3d
 
 [ad]
@@ -580,7 +580,6 @@ files: declarations_gaia.f
   bedload_solvs_vf_gaia.f
   bedload_evol_gaia.f
   bedload_effpnt_gaia.f
-  bedload_direction_gaia.f
   bedload_interact_gaia.f
   bedload_bailard_gaia.f
   integ_gaia.f
@@ -633,6 +632,7 @@ files: declarations_gaia.f
   cvsp_main_gaia.f
   cvsp_interface.f
   gaia_evolutions.f
+  bedload_direction_gaia.f
   calcuw_gaia.f
   disimp_gaia.f
   read_fic_conc_gaia.f
