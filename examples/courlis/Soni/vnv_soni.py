@@ -92,7 +92,6 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         varnames = ['Cote du fond']
-        reach_id = 1  # first reach
 
         time_index = [0,6,13,20]  # first frame
         reach = masc_file.reaches[reach_id]
@@ -112,8 +111,61 @@ class VnvStudy(AbstractVnvStudy):
         ax.legend()
 
         # Showing figure
-        fig_name = 'img/profile_T'
+        fig_name = 'img/profile_T_sarap'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
 
         plt.close()
+        del masc_file
+
+        masc_file, _ = self.get_study_res('vnv_2:hydro_fluvial_res.opt', 'mascaret')
+        time_index = [0,11,23,35]  # first frame
+        reach = masc_file.reaches[reach_id]
+
+        fig, ax = plt.subplots(figsize=(10,8))
+
+        for varname in varnames:
+            cpt = 0
+            for i in time_index:
+                var_pos = masc_file.get_position_var(varname)
+                values = masc_file.get_values_at_reach(i, reach_id, var_pos)
+                time = cpt*30
+                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i min' % time, x_label='Distance (m)', y_label='Cote (m)')
+                cpt +=1
+
+        # Displaying legend
+        ax.legend()
+
+        # Showing figure
+        fig_name = 'img/profile_T_rezodt'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+
+        plt.close()
+        del masc_file
+
+        masc_file, _ = self.get_study_res('vnv_3:hydro_torrent_res.opt', 'mascaret')
+        time_index = [0,11,23,35]  # first frame
+        reach = masc_file.reaches[reach_id]
+
+        fig, ax = plt.subplots(figsize=(10,8))
+
+        for varname in varnames:
+            cpt = 0
+            for i in time_index:
+                var_pos = masc_file.get_position_var(varname)
+                values = masc_file.get_values_at_reach(i, reach_id, var_pos)
+                time = cpt*30
+                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i min' % time, x_label='Distance (m)', y_label='Cote (m)')
+                cpt +=1
+
+        # Displaying legend
+        ax.legend()
+
+        # Showing figure
+        fig_name = 'img/profile_T_mascaret'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+
+        plt.close()
+        del masc_file
