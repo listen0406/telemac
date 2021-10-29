@@ -44,7 +44,7 @@
       <attenuationConvection>false</attenuationConvection>
     </parametresNumeriques>
     <parametresTemporels>
-      <pasTemps>0.14</pasTemps>
+      <pasTemps>0.15</pasTemps>
       <tempsInit>0.0</tempsInit>
       <critereArret>1</critereArret>
       <nbPasTemps>10</nbPasTemps>
@@ -180,8 +180,8 @@
       </impression>
       <pasStockage>
         <premPasTpsStock>1</premPasTpsStock>
-        <pasStock>500</pasStock>
-        <pasImpression>500</pasImpression>
+        <pasStock>1000</pasStock>
+        <pasImpression>1000</pasImpression>
       </pasStockage>
       <resultats>
         <fichResultat>hydro_fluvial_res.opt</fichResultat>
