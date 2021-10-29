@@ -44,12 +44,12 @@
       <attenuationConvection>false</attenuationConvection>
     </parametresNumeriques>
     <parametresTemporels>
-      <pasTemps>0.14</pasTemps>
+      <pasTemps>0.15</pasTemps>
       <tempsInit>0.0</tempsInit>
       <critereArret>1</critereArret>
       <nbPasTemps>10</nbPasTemps>
-      <tempsMax>500.0</tempsMax>
-      <pasTempsVar>false</pasTempsVar>
+      <tempsMax>5400.0</tempsMax>
+      <pasTempsVar>true</pasTempsVar>
       <nbCourant>0.8</nbCourant>
       <coteMax>0.0</coteMax>
       <abscisseControle>0.0</abscisseControle>
@@ -180,8 +180,8 @@
       </impression>
       <pasStockage>
         <premPasTpsStock>1</premPasTpsStock>
-        <pasStock>500</pasStock>
-        <pasImpression>500</pasImpression>
+        <pasStock>1000</pasStock>
+        <pasImpression>1000</pasImpression>
       </pasStockage>
       <resultats>
         <fichResultat>hydro_torrent_res.opt</fichResultat>
