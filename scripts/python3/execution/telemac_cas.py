@@ -681,8 +681,6 @@ class TelemacCas():
         # Copying input_files
         for key in self.in_files:
             ffiles = self.get(key)
-            if ffiles == ' ':#Courlis exception
-                ffiles = self.in_files[key]
 
             # handle Mascaret case exception with list of files
             if isinstance(ffiles, list) == False:
