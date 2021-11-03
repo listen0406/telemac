@@ -38,23 +38,31 @@ in the \telemac{2D} \telkey{STEERING FILE}.\\
 %
 5 tracers are considered:
 \begin{itemize}
-\item suspended sediments (SS),
-\item bed sediments (BS),
-\item micro-pollutant species in dissolved form,
-\item fraction adsorbed by suspended sediments,
-\item fraction adsorbed by bed sediments.
+\item suspended sediments ($SS$) ($kg\slash m^3$),
+\item bed sediments ($SF$) ($kg\slash m^2$),
+\item micro-pollutant species in dissolved form($C$) ($Bq\slash m^3$),
+\item fraction adsorbed by suspended sediments($C_{ss}$) ($Bq\slash m^3$),
+\item fraction adsorbed by bed sediments ($C_{ff}$) ($Bq\slash m^2$).
 \end{itemize}
 %
-All water quality parameters are taken with the default values
+The settling velocity $w$ (m/s) and the exponential decay contstant $L$ ($s^{-1}$) are adapted in each test case in order to individually model sedimentation, sorption, desorption and decay. 
 in the \waqtel \telkey{STEERING FILE}.
 %
 \subsection{Initial and Boundary Conditions}
 %
-The initial water depth is 2~m with a fluid at rest.\\
+The initial water depth is 1~m with a fluid at rest.\\
 %
-The initial values for tracers are homogeneous:\\
-($SS$, $BS$, $C$, $C_{SS}$, $C_{ff}$) = (1.1, 0.2, 4.9, 5.5, 0.7).\\
-%
+The initial values for tracers are homogeneous in each test cases:\\
+1 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 0).\\
+
+2 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
+
+3 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
+
+4 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0, 0).\\
+
+5 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 1.13E-7).\\
+ %
 There are only closed lateral boundaries with free slip condition and no
 friction at the bottom.
 %
@@ -72,7 +80,7 @@ Basin at rest (no advection nor diffusion).
 %
 \section{Results}
 %
-Figure \ref{fig:waq2d_micropol:res} shows the 5 tracers evolution along time.
+Next figures show the 5 tracers evolution along time for each test case.
 
 %All of them rather quickly reach an asymptote.
 Dissolved micropollutant, suspended load and asorbed suspended load quickly
@@ -81,11 +89,39 @@ Bed sediments and adsorbed bed sediment vary in time.
 %
 \begin{figure} [H]
 \centering
-\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers.png}
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0_w_0.png}
+\caption{Tracers evolution for different tracers of the MICROPOL module}
+ \label{fig:waq2d_micropol:res}
+\end{figure}
+%
+\begin{figure} [H]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0_w_0.png}
  \caption{Tracers evolution for different tracers of the MICROPOL module}
  \label{fig:waq2d_micropol:res}
 \end{figure}
 %
+\begin{figure} [H]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0.png}
+ \caption{Tracers evolution for different tracers of the MICROPOL module}
+ \label{fig:waq2d_micropol:res}
+\end{figure}
+%
+\begin{figure} [H]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_0_1_0.png}
+ \caption{Tracers evolution for different tracers of the MICROPOL module}
+ \label{fig:waq2d_micropol:res}
+\end{figure}
+%
+\begin{figure} [H]
+\centering
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_0_1_0_decay.png}
+ \caption{Tracers evolution for different tracers of the MICROPOL module}
+ \label{fig:waq2d_micropol:res}
+\end{figure}
+
 \section{Conclusion}
 %
 The MICROPOL module of \waqtel can be coupled with \telemac{2D}.

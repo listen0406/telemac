@@ -24,16 +24,16 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T*'
 / Put a smaller period to have a more
 / accurate time series
 /
-GRAPHIC PRINTOUT PERIOD          = 500
+GRAPHIC PRINTOUT PERIOD          = 1
 LISTING PRINTOUT PERIOD          = 1000
 MASS-BALANCE                     = YES
 TIME STEP                        = 3600.
-NUMBER OF TIME STEPS             = 8760
+NUMBER OF TIME STEPS             = 3200
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 INITIAL CONDITIONS = 'CONSTANT DEPTH'
-INITIAL DEPTH      = 2.
+INITIAL DEPTH      = 1.0
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
@@ -48,10 +48,12 @@ CONTINUITY CORRECTION             = YES
 /************************************
 /NUMBER OF TRACERS = 1
 / initial values of         SS,SF,C,CSS,CFF
-INITIAL VALUES OF TRACERS = 1.1;0.2;4.9;5.5;0.7
+/INITIAL VALUES OF TRACERS = 1.;0.2;4.9;5.5;0.7
+INITIAL VALUES OF TRACERS = 1.00;0.0;0;1.0;0.0
 /************************************
 /  WATER QUALITY
 /************************************
 COUPLING WITH         = 'WAQTEL'
 WAQTEL STEERING FILE  = 'waq_micropol_steer.cas'
 WATER QUALITY PROCESS = 7
+
