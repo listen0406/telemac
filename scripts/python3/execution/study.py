@@ -44,7 +44,7 @@ class Study():
     Define a study it can them be split, compiled, run, merge
     """
 
-    def __init__(self, steering_file, code_name, working_dir):
+    def __init__(self, steering_file, code_name, working_dir, mascaret_dico=False):
         """
         Init function
 
@@ -86,19 +86,23 @@ class Study():
             self.ncsize = 1
             pwd = getcwd()
             chdir(self.case_dir)
-            self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+
+            if mascaret_dico:
+                if not path.exists(self.dico_file):
+                    raise StudyException(self,
+                            'Could not find the dictionary file: {}'
+                            .format(self.dico_file))
+
+                self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+
+            else:
+                self.cas = MascaretCas(self.steering_file)
+
             if self.cas.file_type == 'cas':
                 self.cas.xcas_filename = self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas'
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
                 self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
-            else:
-                val = self.cas.get('parametresGeneraux/optionCourlis')
-                if val is not None:
-                    casfile = self.cas.get('parametresGeneraux/fichierMotCleCourlis')
-                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                     "dico_Courlis.txt")
-                    self.cpl_cases['courlis'] = TelemacCas(casfile,dicofile)
 
             chdir(pwd)
             return

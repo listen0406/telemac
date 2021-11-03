@@ -56,7 +56,12 @@ class MascaretCas():
     """
     Class to hanlde a Mascaret steering file
     """
-    def __init__(self, file_name, dico_file=None, access='r', check_files=True):
+    def __init__(self,
+            file_name,
+            dico_file=None,
+            access='r',
+            check_files=True,
+            convert_xcas=False):
         """
         Init of the class
 
@@ -64,6 +69,8 @@ class MascaretCas():
         @param dico_file (string) Name of the dictionary to use
         @param access (string) r (read) or w (write)
         @param check_files (bool) If true checking that input files exist
+        @param convert_xcas (bool) If true convert xcas (xml)
+               in cas file (Damocles)
         """
         self.file_name = file_name
 
@@ -91,18 +98,22 @@ class MascaretCas():
             self.xcas_filename = self.file_name
             # Reading data from file
             self._parse_xcas()
-            if self.dico is not None:
+            if convert_xcas and self.dico_file is not None:
                 # Convert xcas into TelemacCase
                 self.cas_filename = self.file_name.split('.')[0].strip() + ".cas"
                 self.case = TelemacCas(self.cas_filename, self.dico_filename, access='w', check_files=self.check_files)
                 self.case.lang = 'en'
                 self.convert_xcas_telcase()
+            elif convert_xcas:
+                raise TelemacException(
+                    "Mascaret dictionnary file does not exists")
+
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
             self.case = TelemacCas(self.cas_filename, self.dico_filename, access='r', check_files=self.check_files)
 
         # Identify input and ouput files
-        self._set_io_files_xcas()
+        self._set_io_files_xcas_cas()
 
     def _parse_xcas(self):
         """
@@ -330,7 +341,7 @@ class MascaretCas():
             with open(xcas_filename, 'w') as xmldata:
                 xmldata.write(pretty_xml)
 
-    def _set_io_files_xcas(self):
+    def _set_io_files_xcas_cas(self):
         """
         defining input and output files
         """
@@ -378,6 +389,7 @@ class MascaretCas():
                         self.out_files[val] = ftype
 
             # Handle courlis
+            # TODO: adapt this part when Courlis parameters will be in xcas file
             val = self.get('parametresGeneraux/optionCourlis')
             if val is not None:
                 casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
@@ -402,15 +414,15 @@ class MascaretCas():
             self.case._set_io_files()
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
-            if len(self.out_files) != 0:
-                val = self.get('parametresGeneraux/optionCourlis')
-                if val is not None:
-                    casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
-                    dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                     "dico_Courlis.txt")
-                    cas = TelemacCas(casfile, dicofile)
-                    self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get('FICHIER DE GEOMETRIE COURLIS')
-                    self.out_files['listing_courlis'] = cas.get('FICHIER LISTING COURLIS')
+            if self.case.get('COURLIS OPTION'):
+                 courlis_case_filename = self.case.get('KEYWORD FILE FOR COURLIS')
+                 self.courlis_case = TelemacCas(self.cas_filename,
+                                                self.dico_filename,
+                                                access='w',
+                                                check_files=self.check_files)
+                 self.courlis_case._set_io_files()
+                 self.in_files.update(self.courlis_case.in_files)
+                 self.out_files.update(self.courlis_case.out_files)
 
     def get(self, key, convert=True):
         """
@@ -420,7 +432,7 @@ class MascaretCas():
         @param convert (bool) If True value will be converted according to a
         regex (see convert_text for more info)
 
-        @retunr (list/int/bool/string/float) If the value as more than one item
+        @return (list/int/bool/string/float) If the value as more than one item
         a list is returned
         """
         vals = self.root[0]
