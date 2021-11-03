@@ -530,6 +530,13 @@ class EnKF:
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['coeff']*len(ens_obs[v][t]['loc'][i])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
+                            if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
+                                if obs_err.R_rms[instr][v]['increase on subwindows up to']:
+                                    subwin = int((t - self.assim_win.assim_time_range[0])/self.assim_win.analysis_length)
+                                    nsubwins = int(self.assim_win.assim_length/self.assim_win.analysis_length)
+                                    coeffmax = obs_err.R_rms[instr][v]['increase on subwindows up to']
+                                    coeff = 1 + (coeffmax-1)*subwin/(nsubwins-1)
+                                    ens_obs[v][t]['std'][i] = coeff * ens_obs[v][t]['std'][i]
                             if 'misfit threshold' in obs_err.R_rms[instr][v]:
                                 thr = obs_err.R_rms[instr][v]['misfit threshold']
                                 if 'Misfit mean' in ens_obs[v][t]:
