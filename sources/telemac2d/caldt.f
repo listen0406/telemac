@@ -1,4 +1,4 @@
-!                    *****************
+!                     ****************
                       SUBROUTINE CALDT
 !                     ****************
 !
@@ -144,11 +144,13 @@
       CALL CDL_DT(DT,LIMPRO%I)
       CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
      &             MESH%VNOIN%R,MESH%COORDR%R,MVISUV,VISC%R)
-      DO ITRAC=1,NTRAC
-        CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
-     &               MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
-     &               DIFNU(ITRAC))
-      ENDDO
+      IF(NTRAC.GT.0) THEN
+        DO ITRAC=1,NTRAC
+         CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
+     &                MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
+     &                DIFNU(ITRAC))
+        ENDDO
+      ENDIF
 !
 !     FOR NEWMARK SCHEME
 !     ==================
@@ -201,7 +203,7 @@
 !      GRAPHIC OUTPUTS LIKE ASKED BY USER: DT ADAPTATION
 !*************************************************************************
         GPRDTIME=LEOPRD*DTINI
-        IF(GPRDTIME.LT.1.E-12)THEN
+        IF(GPRDTIME.LT.1.D-12)THEN
           WRITE(LU,*) 'CALDT: PROBLEM WITH PARAMETERS: DTINI,LEOPRD',
      &                 DTINI,LEOPRD
           CALL PLANTE(1)

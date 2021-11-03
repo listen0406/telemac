@@ -42,7 +42,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER K,NODALCORR,IFRLIQ
-      DOUBLE PRECISION XSHIFT,YSHIFT,BETA1
+      DOUBLE PRECISION XSHIFT,YSHIFT,BETA0
       LOGICAL TIDALBCGEN,TM2S2N2EQUAL
 !
 !-----------------------------------------------------------------------
@@ -91,12 +91,12 @@
       XSHIFT =  +7000.D0
       YSHIFT = +11400.D0
 !
-!     BETA1: OPTIONAL ANGLE (IN DEGREES) BETWEEN LAMBERT AND MERCATOR-JMJ
+!     BETA0: OPTIONAL ANGLE (IN DEGREES) BETWEEN LAMBERT AND MERCATOR-JMJ
 !           REFERENCES (EAST OR X AXES, TRIGONOMETRIC)
 !           DEFAULT = 0.D0 DEGREES
 !           FOR JMJ DATA BASE ONLY AT THE MOMENT
 !
-      BETA1 = -4.D0
+      BETA0 = -4.D0
 !
 !     FILES:
 !
@@ -143,7 +143,7 @@
      &                       TIDALTYPE,BOUNDARY_COLOUR,MAXFRO,
      &                       T2D_FILES(T2DBDD)%LU,
      &                       T2D_FILES(T2DTID)%FMT,T2D_FILES(T2DTID)%LU,
-     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA1,
+     &                       T2D_FILES(T2DHAR)%LU,XSHIFT,YSHIFT,BETA0,
      &                       I_ORIG,J_ORIG)
         ENDIF
 !

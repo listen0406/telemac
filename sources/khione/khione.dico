@@ -24,7 +24,7 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-26,49-52 OUT OF  29
+/ INTEGER INDEX USED: 1-26,49-52 OUT OF  30
 / REAL INDEX USED: 1-53,56-65,67-67,69-71,73-75,98 OUT OF  71
 / LOGICAL INDEX USED: 1-6,9-9,16-17 OUT OF   9
 / STRING INDEX USED: 1-18,25-26,35-37 OUT OF  23
@@ -980,8 +980,8 @@ AIDE =
 AIDE1 =
 'Choice of the finite volume diffusion model:
 \begin{itemize}
-\item 1: explicit P1 finite element ;
-\item 2: two points flux ;
+\item 1: explicit P1 finite element,
+\item 2: two points flux,
 \item 3: reconstructed two points flux.
 \end{itemize}'
 /
@@ -3136,7 +3136,7 @@ RUBRIQUE1 =
 'FRAZIL';'TURBULENCE'
 NIVEAU = 0
 AIDE =
-'Parametres trubulents constants utilises pour calculer le nusselt
+'Parametres turbulents constants utilises pour calculer le nusselt
 lorsqu''aucun modele n''est utilise i.e. k, eps, nut, alpha'
 AIDE1 =
 'Constant turbulence parameters used to compute nusselt when no

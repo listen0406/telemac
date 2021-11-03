@@ -24,7 +24,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE BIEF_DEF, ONLY: NCSIZE
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NELEM,H,MESH,
      &                                  V2DPAR,EPS_FV,BNDTYP,
      &                                  NPTFR,NSEG,
@@ -120,9 +119,9 @@
 !
               DIST = SQRT((MESH%X%R(NUBO2)-MESH%X%R(NUBO1))**2 +
      &                    (MESH%Y%R(NUBO2)-MESH%Y%R(NUBO1))**2)
-              VISCTT = (VISC(NUBO2)+VISC(NUBO1))/2.D0
+              VISCTT = (VISC(NUBO2)+VISC(NUBO1))*0.5D0
               AUX = VISCTT*RNN/DIST
-              HTT = (H%R(NUBO2)+H%R(NUBO1))/2.D0
+              HTT = (H%R(NUBO2)+H%R(NUBO1))*0.5D0
 !
               IF(NCSIZE.GT.1)THEN
                 IF(IFABOR(IEL,I).EQ.-2)THEN !THIS IS INTERFACE EDGE
