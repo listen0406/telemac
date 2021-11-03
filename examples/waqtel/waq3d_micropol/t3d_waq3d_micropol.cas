@@ -13,19 +13,22 @@ TITLE = 'Water Quality- micropol  process for Channel'
 /----------------------------------------------------
 /  COMPUTER INFORMATIONS
 /---------------------------------------------------
+FORTRAN FILE             : 'user_fortran'
 GEOMETRY FILE            = 'geo_waq3d_micropol.slf'
 BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol.slf'
+
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
 /SIMULATION TIME : 1 YEAR
-NUMBER OF TIME STEPS               = 8760
-TIME STEP                          = 3600.
-/OUTPUT EVERY 1 MONTH
-GRAPHIC PRINTOUT PERIOD            = 720
-LISTING PRINTOUT PERIOD            = 720
+
+GRAPHIC PRINTOUT PERIOD          = 10
+LISTING PRINTOUT PERIOD          = 1000
+MASS-BALANCE                     = YES
+TIME STEP                        = 3600.
+NUMBER OF TIME STEPS             = 3200
 NUMBER OF HORIZONTAL LEVELS        = 5
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H'
@@ -35,7 +38,7 @@ MASS-BALANCE                       = YES
 /  INITIAL CONDITIONS
 /----------------------------------------------------------------------
 INITIAL CONDITIONS = 'CONSTANT DEPTH'
-INITIAL DEPTH      = 2.
+INITIAL DEPTH      = 1.
 /----------------------------
 /     SOURCES
 /----------------------------
@@ -43,7 +46,8 @@ LAW OF BOTTOM FRICTION               = 0
 /----------------------------
 /          TRACER
 /----------------------------
-INITIAL VALUES OF TRACERS = 50.;3.;0.01;2.9;9.0
+/INITIAL VALUES OF TRACERS = 50.;3.;0.01;2.9;9.0
+INITIAL VALUES OF TRACERS = 0.00;0.0;0;0.0;0.0
 /************************************
 /  WATER QUALITY
 /************************************
@@ -55,4 +59,4 @@ WATER QUALITY PROCESS = 7
 ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
 /
 / DEFAULT VALUE UNTIL V8P0 KEPT FOR NON REGRESSION
-SCHEME OPTION FOR ADVECTION OF TRACERS = 1
+SCHEME FOR DIFFUSION OF TRACERS = 1
