@@ -124,7 +124,7 @@ class MascaretCas():
                     self.cas_filename,
                     self.dico_filename,
                     access='r',
-                    check_files=False)
+                    check_files=self.check_files)
 
         # Identify input and ouput files
         self._set_io_files_xcas_cas()
