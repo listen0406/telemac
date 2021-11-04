@@ -217,7 +217,7 @@ use M_SurfaceLibre_I      ! Interface du sous-programme SurfaceLibre
   1060 format('''Abscisse''', F14.2)
   1070 format('''Surface libre''', F9.2)
   1080 format('''PT RG ET RD a la cote surface libre''', 2F8.3)
-  1090 format(11F10.3)
+  1090 format(11F10.4)
 
 !=========================================================================
 ! FIN DU SOUS-PROGRAMME
