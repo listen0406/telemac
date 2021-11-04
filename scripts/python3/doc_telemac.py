@@ -30,7 +30,8 @@ MODULE_LIST = ['artemis',
                'gaia',
                'nestor',
                'khione',
-               'coupling']
+               'coupling',
+               'courlis']
 
 MISC_LIST = ['developer_guide',
              'software_quality_plan',
@@ -571,7 +572,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # list of what to do for the module
         todo = []
         if options.validation or doall:
-            if code_name not in ['artemis', 'telapy', 'coupling']:
+            if code_name not in ['artemis', 'telapy', 'coupling', 'courlis']:
                 # Building Validation LaTeX file
                 doc_dir = path.join(root, 'documentation',
                                     code_name, 'validation')
@@ -592,7 +593,7 @@ use the options --validation/reference/user/release/theory to compile only one
                                    case+'\n'
                 todo.append('validation')
         if options.reference or doall:
-            if code_name not in ['telapy', 'mascaret', 'nestor', 'coupling']:
+            if code_name not in ['telapy', 'mascaret', 'nestor', 'coupling', 'courlis']:
                 # Path to the dictionary
                 dictionary = path.join(root, 'sources', code_name,
                                        code_name+'.dico')
