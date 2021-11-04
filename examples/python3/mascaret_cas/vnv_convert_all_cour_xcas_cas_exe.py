@@ -42,10 +42,9 @@ class VnvStudy(AbstractVnvStudy):
         example_mascaret_folder = path.join(
                 CFGS.get_root(),
                 "examples",
-                "courlis",
-                "Canal_equilibre")
+                "courlis")
 
-        xcas_files = glob(path.join(example_mascaret_folder, "*.xcas"))
+        xcas_files = glob(path.join(example_mascaret_folder, "*", "*.xcas"))
         dico_name = path.join(CFGS.get_root(), "sources",
                                   "mascaret", "mascaret.dico")
 
