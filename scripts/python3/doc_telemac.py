@@ -593,7 +593,11 @@ use the options --validation/reference/user/release/theory to compile only one
                                    case+'\n'
                 todo.append('validation')
         if options.reference or doall:
-            if code_name not in ['telapy', 'mascaret', 'nestor', 'coupling', 'courlis']:
+            if code_name not in ['telapy',
+                                 'mascaret',
+                                 'nestor',
+                                 'coupling',
+                                 'courlis']:
                 # Path to the dictionary
                 dictionary = path.join(root, 'sources', code_name,
                                        code_name+'.dico')
@@ -618,7 +622,7 @@ use the options --validation/reference/user/release/theory to compile only one
                 todo.append('user')
         if options.theory_guide or doall:
             # theory guide only available for telemac3d
-            if code_name in ['telemac3d', 'mascaret', 'waqtel']:
+            if code_name in ['telemac3d', 'mascaret', 'waqtel', 'courlis']:
                 todo.append('theory_guide')
         for doc_type in todo:
             print('\n     ~> Compilation of the {} documentation'\
