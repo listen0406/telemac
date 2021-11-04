@@ -463,9 +463,10 @@ class MascaretCas():
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
                 self.in_files[geo_courlis] = 'geoC'
 
-                # TODO: Add outputfiles as well
+                #TODO: Add outputfiles as well
                 listing_courlis = cas.get('FICHIER LISTING COURLIS')
-                self.out_files[listing_courlis] = 'listing_courlis'
+		#TODO: inversed key comparing above ==> change
+                self.out_files['listing_courlis'] = listing_courlis
 
             if self.check_files:
                 for ffile in self.in_files:
