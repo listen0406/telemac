@@ -251,6 +251,11 @@ class Telemac2DStudy(object):
         # t2d_inst point to a single instance with private t2d_comm mpi comm
         self.t2d_inst = self.wrank // self.t2d_size
         self.t2d_comm = self.wcomm.Split(self.t2d_inst)
+        self.t2d_instcomm = []
+        for i in range(self.par_inst):
+            flag = 1 if self.t2d_inst <= i else 0
+            self.t2d_instcomm.append(self.wcomm.Split(flag))
+        self.t2d_activecomm = self.wcomm
         self.t2d_rank = self.t2d_comm.Get_rank()
         self.t2d_mast = self.t2d_rank == 0  # master of a single instance
         self.t2d_mcom = self.wcomm.Split(0 if self.t2d_mast else MPI.UNDEFINED,
@@ -586,6 +591,7 @@ class Telemac2DStudy(object):
 
         # RUN THE SAMPLE BY BATCHES
         for batch, pert in enumerate(self.psplit):
+            self.t2d_activecomm = self.t2d_instcomm[len(pert)-1]
             if self.wmast:
                 start_ti = time.time()
             if self.t2d_mast:
@@ -640,6 +646,7 @@ class Telemac2DStudy(object):
 
         # Reset default run mode is for ensembles
         self.sgl_run = False
+        self.t2d_activecomm = self.wcomm
 
         # Upon termination go back to the caller directory
         os.chdir(caller_cwd)
@@ -860,7 +867,7 @@ class Telemac2DStudy(object):
                 else:
                     self.logger.info(' Reusing provided user lib {}'.format(os.path.basename(self.t2d_libu)))
                     shutil.copy2(self.t2d_libu, 'libuser_fortran.so')
-        dorecompile = self.wcomm.bcast(recompile, root=0)
+        dorecompile = self.t2d_activecomm.bcast(recompile, root=0)
         self.t2d = Telemac2d('T2DCAS', user_fortran=self.t2d_user, comm=self.t2d_comm,
                              recompile=dorecompile, log_lvl=self.log_lvl, stdout=0)
         if dorecompile:
