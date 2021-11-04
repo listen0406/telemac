@@ -50,82 +50,86 @@
 \pagestyle{fancy} % Print headers again
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 1: Introduction
+%	Introduction
 %----------------------------------------------------------------------------------------
-
+\chapter*{Introduction}\label{intro}
 \input{latex/introduction}
+\newpage
+%----------------------------------------------------------------------------------------
+%	CHAPTER 1: Theoretical aspects
+%----------------------------------------------------------------------------------------
+\chapter{Theoretical aspects}\label{chap1}
+\input{latex/theoretical_aspects}
+\newpage
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 2: Some thoery
+%	CHAPTER 2: Pre-treatment
 %----------------------------------------------------------------------------------------
-
-\input{latex/some_theory}
-
-
-%----------------------------------------------------------------------------------------
-%	CHAPTER 3: Pre-treatment
-%----------------------------------------------------------------------------------------
-
+\chapter{Pre-treatment}\label{chap2}
 \input{latex/pre_treatment}
-
-
-%----------------------------------------------------------------------------------------
-%	CHAPTER 4: The inputs/ outputs
-%----------------------------------------------------------------------------------------
-
-\input{latex/input_output}
-
+\newpage
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 5: General Setup
+%	CHAPTER 3: The inputs
 %----------------------------------------------------------------------------------------
+\chapter{The inputs}\label{chap3}
+\input{latex/inputs}
+\newpage
 
+%----------------------------------------------------------------------------------------
+%	CHAPTER 4: General Setup
+%----------------------------------------------------------------------------------------
+\chapter{General setup}\label{chap4}
 \input{latex/general_setup}
-
-
-%----------------------------------------------------------------------------------------
-%	CHAPTER 6: Physical setup
-%----------------------------------------------------------------------------------------
-
-\input{latex/physical_setup}
+\newpage
 
 %----------------------------------------------------------------------------------------
-%	CHAPTER 7: Numerical setup
+%	CHAPTER 5: Physical parameters
 %----------------------------------------------------------------------------------------
-
-\input{latex/numerical_setup}
-
+\chapter{Physical parameters}\label{chap5}
+\input{latex/physical_parameters}
+\newpage
 %----------------------------------------------------------------------------------------
-%	CHAPTER 8: Calculation run
+%	CHAPTER 6: Numerical parameters
 %----------------------------------------------------------------------------------------
-
+\chapter{Numerical parameters}\label{chap6}
+\input{latex/numerical_parameters}
+\newpage
+%----------------------------------------------------------------------------------------
+%	CHAPTER 7: Calculation run
+%----------------------------------------------------------------------------------------
+\chapter{Calculation run}\label{chap7}
 \input{latex/calculation_run}
-
+\newpage
 %----------------------------------------------------------------------------------------
-%	CHAPTER 9: Continuation calculation
+%	CHAPTER 8: The outputs
 %----------------------------------------------------------------------------------------
-
-\input{latex/continuation_calculation}
-
+\chapter{The outputs}\label{chap8}
+\input{latex/outputs}
+\newpage
 %----------------------------------------------------------------------------------------
-%	CHAPTER 10: Post-treatment
+%	CHAPTER 9: Post-treatment
 %----------------------------------------------------------------------------------------
-
+\chapter{Post-treatment}\label{chap9}
 \input{latex/post_treatment}
+\newpage
 
+%----------------------------------------------------------------------------------------
+%	---------- APPENDICES ----------
+%----------------------------------------------------------------------------------------
 \appendix
-
 %----------------------------------------------------------------------------------------
-%	APPENDIX A: Appendix example
+%	APPENDIX A: Example
 %----------------------------------------------------------------------------------------
-
+\chapter{Example}\label{apdxA}
 \input{latex/apdx_example}
+\newpage
 
 %---------------------------------------------------------------------------
 % Bibliography
 %---------------------------------------------------------------------------
 \bibliographystyle{plainnat}
 \bibliography{../../data/biblio}
-\addcontentsline{toc}{chapter}{Bibliography}
+\addcontentsline{toc}{chapter}{References}
 
 \end{document}
