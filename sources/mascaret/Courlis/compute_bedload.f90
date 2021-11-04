@@ -96,6 +96,14 @@ use M_INTERPOLATION_S           ! Sous-programme INTERPOLATION_S
 
 use M_CALCUL_PENTE_ENERGIE_I
 
+! Module for evolution of the river's profiles
+USE M_PROFIL_UTILS, ONLY:&
+     PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
+     PROF_EVOL_SIMP, &  ! uniform deposit and erosion
+     PROF_EVOL_EQUI
+USE M_PROFIL_EVOLUTION,  &
+     PROF_EVOL => PROFIL_EVOLUTION ! rename
+
 
 !=========================================================================
 ! DECLARATIONS
@@ -669,7 +677,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   Enddo
 
   PROFIL_EVOLUTION: SELECT CASE(PROF_EVOL%OPT)
-  CASE(1) ! flat deposit - uniform erosion (PU2017)
+  CASE(PROF_EVOL_UNIF) ! flat deposit - uniform erosion (PU2017)
      Do i = 1,NbProfil
         minZb1 = INFINI
         minZb2 = INFINI
@@ -796,24 +804,22 @@ use M_CALCUL_PENTE_ENERGIE_I
         
         ProfilCourlis(i)%Zref(1) = minZb1
      Enddo
-
-     ! Calcul des flux lineaires
-     ! -------------------------
-     Do i = 1, NbProfil
-        Do k = 1, NbCouche
-           QSable(i) = Qsed(i+1)
-        Enddo
-        If (NbApport /= 0) Then
-           QSable(i) = Qsed(i+1)
-        Endif
-     Enddo
-          
-  CASE(2) ! uniform deposit - erosion (ML2021)
-     !!!!!! TO BE IMPLEMENTED !!!!!!
-     CALL UPDATE_PROFIL_SIMPLE (PROF_EVOL, DAZ, PROFILCOURLIS)
-     !STOP "ERROR IN COMPUTE_BEDLOAD: THIS CASE HAS NOT BEEN IMPLEMENTED"
+              
+  CASE(PROF_EVOL_SIMP) ! uniform deposit - erosion (ML2021)
+     CALL PROF_EVOL%UPDATE(DAZ)
   END SELECT PROFIL_EVOLUTION
 
+  ! Calcul des flux lineaires
+  ! -------------------------
+  Do i = 1, NbProfil
+     Do k = 1, NbCouche
+        QSable(i) = Qsed(i+1)
+     Enddo
+     If (NbApport /= 0) Then
+        QSable(i) = Qsed(i+1)
+     Endif
+  Enddo
+  
   NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
 
 !=========================================================================
