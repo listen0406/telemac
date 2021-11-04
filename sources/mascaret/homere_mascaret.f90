@@ -186,6 +186,13 @@ program HOMERE_MASCARET
    use M_STOCKPLONGCOURLIS_I
    use M_ECRFICGEOM_I
    use M_ECRFICCONC_I
+   ! Module for evolution of the river's profiles
+   USE M_PROFIL_UTILS, ONLY:&
+        PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
+        PROF_EVOL_SIMP, &  ! uniform deposit and erosion
+        PROF_EVOL_EQUI
+   USE M_PROFIL_EVOLUTION,  &
+        PROF_EVOL => PROFIL_EVOLUTION ! rename
 
 !--TAPENADE
 
@@ -1872,21 +1879,25 @@ program HOMERE_MASCARET
         Do i = 1, size(ProfilCourlis)
            NbPts = ProfilCourlis(i)%NbPoint
            Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
-          Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
-          Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
+          !Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
+          !Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
           Do j = 1, NbPts
             Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
           Enddo
-          Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+          !Profil(i)%ZRive(1)   = Profil(i)%Y(1)
+          Profil(i)%ZRive(1)   = Profil(i)%Y(2)
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
        Enddo
 
        ! ML2021: PROFIL_SIMPLE
-       IF(PROF_EVOL%OPT == 2) THEN
+       SELECT CASE(PROF_EVOL%OPT)
+       CASE(PROF_EVOL_UNIF)
+       CASE(PROF_EVOL_SIMP)
           phase_planim    = PHASE_ARRET
-          CALL PROF_EVOL%PLANIM(PROFILPLAN)
-       END IF
-
+          phase_intersect = PHASE_CALCUL
+          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
+       END SELECT
+       !
       Else
 
         phase_planim    = PHASE_ARRET
@@ -1925,7 +1936,8 @@ program HOMERE_MASCARET
         ZsurfCourlis(:) = Z(:)
 
         !clipping
-        Do i = 1, size(ProfilCourlis)
+        !Do i = 1, size(ProfilCourlis)
+        Do i = 2, size(ProfilCourlis) - 1
         ! MS2018 : clipping problematique avec Sarap (ou general?)
           If (Z(i) < ProfilCourlis(i)%Zref(1) + EPS2) Then !mj EPS2->EPS3
             !write(FicListingCourlis%Unite,*) 'clipping dans COURLIS'
@@ -2929,7 +2941,7 @@ program HOMERE_MASCARET
       ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
       !=========================================================================
       IF(BEDLOAD_OPTION) THEN 
-         CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN)
+         CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN, PROFILCOURLIS)
       END IF
 
     ElseIf (phase_courlis == PHASE_CALCUL) Then
@@ -2958,7 +2970,7 @@ program HOMERE_MASCARET
         Zsl1Courlis(i) = ZsurfPrecCourlis(i) + (ZsurfCourlis(i) - &
                          ZsurfPrecCourlis(i)) *  Iter_courlis    / NbIterSedim
 
-      ! print *," Zsl(",i,") = ",Zsl1Courlis(i)  ! PU2017: dbg
+      !print *," Zsl(",i,") = ",Zsl1Courlis(i)  ! PU2017: dbg
       Enddo
 
 
@@ -3248,6 +3260,7 @@ program HOMERE_MASCARET
   if(OptionCourlis)then
     Deallocate(Hsed, mySm)
   endif
+ 
 
 !  if (TEMPS > Tlim) print *," Fin Sauv Res Courlis" !dbug
 !  read *
