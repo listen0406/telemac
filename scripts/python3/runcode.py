@@ -151,8 +151,17 @@ def add_runcode_argument(parser, module=None):
         dest="use_link", default=False,
         help="Will use link instead of copy in the temporary folder"
              " (Unix system only)")
-    return parser
 
+    if module == "mascaret":
+        parser.add_argument(
+            "--masc-cas", action="store_true",
+            dest="mascaret_cas", default=False,
+            help="option to indicate the Mascaret steering file is in Damocles"
+                 " format (with keywords and needing a dico file to be parsed)."
+                 " Without this option, extension of the parameter file is used"
+                 " to detect the format (Damocles if .cas, xml xcas otherwise)")
+
+    return parser
 
 def main(module=None):
     """

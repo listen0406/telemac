@@ -80,11 +80,13 @@ class TelemacCas():
                 dic_dyn = {}
                 del_keys = []
                 for key in self.values.keys():
-                    if key not in self.dico.fr2gb or key not in self.dico.data:
+                    if key not in self.dico.fr2gb or \
+                       key not in self.dico.data:
                         digit = ''.join(x for x in key if x.isdigit())
                         if digit != '':
                             keyword = key.replace(digit, 'x')
-                            if keyword in self.dico.fr2gb or keyword in self.dico.data:
+                            if keyword in self.dico.fr2gb or \
+                               keyword in self.dico.data:
                                 del_keys.append(key)
                                 #add [, ] and ;
                                 if keyword not in dic_dyn:
