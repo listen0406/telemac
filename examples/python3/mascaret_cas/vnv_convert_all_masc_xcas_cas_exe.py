@@ -100,7 +100,6 @@ class VnvStudy(AbstractVnvStudy):
                              'mascaret',
                              en_filename)
 
-
     def _check_results(self):
         """
         Post-treatment processes
