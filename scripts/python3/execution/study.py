@@ -44,7 +44,7 @@ class Study():
     Define a study it can them be split, compiled, run, merge
     """
 
-    def __init__(self, steering_file, code_name, working_dir, mascaret_dico=False):
+    def __init__(self, steering_file, code_name, working_dir, mascaret_cas=False):
         """
         Init function
 
@@ -78,7 +78,8 @@ class Study():
             self.bin_path = path.join(self.cfg['root'], 'builds',
                                       self.cfgname, 'bin')
             ext = self.cfg['SYSTEM']['sfx_exe']
-            self.dico_file = path.join(self.cfg['MODULES'][self.code_name]['path'],
+            self.dico_file = path.join(
+                                   self.cfg['MODULES'][self.code_name]['path'],
                                    self.code_name+'.dico')
             self.exe_name = path.join(self.bin_path, self.code_name+ext)
             self.run_cmd = self.exe_name
@@ -87,22 +88,27 @@ class Study():
             pwd = getcwd()
             chdir(self.case_dir)
 
-            if mascaret_dico:
+            if mascaret_cas:
                 if not path.exists(self.dico_file):
                     raise StudyException(self,
                             'Could not find the dictionary file: {}'
                             .format(self.dico_file))
 
-                self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+                self.cas = MascaretCas(self.steering_file,
+                                       dico_file=self.dico_file)
 
             else:
                 self.cas = MascaretCas(self.steering_file)
 
+            # Mascaret : conversion at the execution of the .cas file into
+            #            .xcas file
             if self.cas.file_type == 'cas':
-                self.cas.xcas_filename = self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas'
+                self.cas.xcas_filename = \
+                    self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas'
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
-                self.cas = MascaretCas(self.steering_file, dico_file=self.dico_file)
+                self.cas = MascaretCas(self.steering_file,
+                                           dico_file=self.dico_file)
 
             chdir(pwd)
             return
