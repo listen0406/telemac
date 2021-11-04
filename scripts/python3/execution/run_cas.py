@@ -151,7 +151,19 @@ def run_study(steering_file, code_name, options):
     @param options (Values) options of runcode.py
     """
     print('\n... processing the steering file')
-    my_study = Study(steering_file, code_name, options.w_dir)
+
+    if code_name == "mascaret":
+        my_study = Study(
+            steering_file,
+            code_name,
+            options.w_dir,
+            mascaret_cas=options.mascaret_cas)
+
+    else:
+        my_study = Study(
+            steering_file,
+            code_name,
+            options.w_dir)
 
     if my_study.cfg['HPC'] == {} or options.mpi:
         run_local_cas(my_study, options)
