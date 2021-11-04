@@ -39,6 +39,7 @@
 \definecolor{PantoneGreen}{RGB}{0,153,124}
 \definecolor{PantonePink}{RGB}{214,2,112}
 \definecolor{Corail}{RGB}{231,62,1}
+\definecolor{CrayolaFluorescentOrange}{RGB}{255,131,0}
 %\colorlet{ColorBase1}{EdfBlue}
 
 % Please refer to http://www.colorhexa.com
@@ -76,6 +77,7 @@
 \DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
 \DeclareOption{Coupling}{\colorlet{ColorBase1}{LimeGreen}}
 \DeclareOption{Mascaret}{\colorlet{ColorBase1}{LightPastelPurple}}
+\DeclareOption{Courlis}{\colorlet{ColorBase1}{CrayolaFluorescentOrange}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
