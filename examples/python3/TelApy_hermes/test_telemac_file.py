@@ -40,10 +40,16 @@ def create_file_from_scratch(file_name, bnd_file=None, var=False):
         res.add_variable('dummy', '')
 
     if bnd_file is not None:
-        ikle_bnd = [0, 3, 5, 4, 2, 1]
-        lihbor = [4, 2, 2, 2, 4, 4]
-        liubor = [5, 2, 2, 2, 5, 5]
-        livbor = [5, 2, 2, 2, 5, 5]
+        if file_name.endswith("med"):
+            ikle_bnd = [[0, 3], [3, 5], [5, 4], [4, 2], [2, 1], [1, 0]]
+            lihbor = [2, 2, 2, 2, 4, 4]
+            liubor = [2, 2, 2, 2, 5, 5]
+            livbor = [2, 2, 2, 2, 5, 5]
+        else:
+            ikle_bnd = [0, 3, 5, 4, 2, 1]
+            lihbor = [4, 2, 2, 2, 4, 4]
+            liubor = [5, 2, 2, 2, 5, 5]
+            livbor = [5, 2, 2, 2, 5, 5]
 
         res.add_bnd(ikle_bnd, lihbor=lihbor, liubor=liubor, livbor=livbor)
 
