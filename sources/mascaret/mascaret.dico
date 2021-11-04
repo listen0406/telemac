@@ -35,8 +35,12 @@ DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'VersionCode'
 CHOIX =
+'1=""';
+'2=""';
 '3="MASCARET V8P2 "'
 CHOIX1 =
+'1=""';
+'2=""';
 '3="MASCARET V8P2 "'
 RUBRIQUE = 'PARAMETRES GENERAUX';'';''
 RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
@@ -258,6 +262,22 @@ NIVEAU = 0
 AIDE = ''
 AIDE1 = ''
 PATHNODE = 'parametresCas/parametresGeneraux/fichierMotCleCourlis'
+/
+NOM = 'DICTIONAIRE COURLIS'
+NOM1 = 'COURLIS DICTIONARY'
+TYPE = STRING
+INDEX = 23
+TAILLE = 1
+SUBMIT = ''
+DEFAUT = 'dico_Courlis.txt'
+DEFAUT1 = 'dico_Courlis.txt'
+MNEMO = ''
+RUBRIQUE = 'PARAMETRES GENERAUX';'';''
+RUBRIQUE1 = 'PARAMETRES GENERAUX';'';''
+NIVEAU = 0
+AIDE = ''
+AIDE1 = ''
+PATHNODE = 'parametresCas/parametresGeneraux/dictionaireCourlis'
 /
 ////////////////////// PARAMETRES PHYSIQUES ///////////////////////////
 /
@@ -5008,7 +5028,12 @@ CHOIX =
 '2 = "minute"';
 '3 = "heure"';
 '4 = "jour"'
-CHOIX1 = ''
+CHOIX1 =
+'0 = "seconde"';
+'1 = "seconde"';
+'2 = "minute"';
+'3 = "heure"';
+'4 = "jour"'
 RUBRIQUE = 'LOIS TRACEUR';'LOI TRACEUR';''
 RUBRIQUE1 = 'TRACER LAWS';'TRACER LAW';''
 NIVEAU = 0
@@ -5492,7 +5517,7 @@ AIDE1 = 'Activate the convection equation for tracers with Courlis'
 PATHNODE =
 'parametresCas/parametresSedimentaires/equationTransport/convTraceursCourlis'
 /
-NOM = 'OPTION DE CONVECTION DES TRACEURS POUR COURLIS'
+NOM = 'OPTION DE CONVECTION POUR LES TRACEURS POUR COURLIS'
 NOM1 = 'COURLIS CONVECTION OPTION FOR TRACERS'
 TYPE = INTEGER
 INDEX = 701
@@ -5625,8 +5650,7 @@ AIDE = 'Indique le nombre de traceurs pour Courlis'
 AIDE1 = 'Specify the number of tracers for Courlis'
 PATHNODE = 'parametresCas/conditionInitialesCourlis/nbTraceursCourlis'
 /
-NOM = 'NOMBRE DE POINTS DECRIVANT LES CONCENTRATIONS INITIALES
-POUR COURLIS'
+NOM = 'NOMBRE DE POINTS DECRIVANT LES CONC INITIALES POUR COURLIS'
 NOM1 = 'COURLIS INTIAL CONDITIONS NUMBER OF POINTS'
 TYPE = INTEGER
 INDEX = 604
@@ -5802,8 +5826,8 @@ AIDE1 = 'Print the coupling parameters'
 PATHNODE =
 'parametresCas/impressionResCourlis/impressionCourlis/impressionParamCouplage'
 /
-NOM = 'IMPRESSION DES CONCENTRATIONS INITIALES POUR COURLIS'
-NOM1 = 'PRINTOUTS INITIAL CONCENTRATION LAWS FOR COURLIS'
+NOM = 'IMPRESSION DES CONC INITIALES POUR COURLIS'
+NOM1 = 'PRINTOUTS INITIAL CONC LAWS FOR COURLIS'
 TYPE = LOGICAL
 INDEX = 604
 TAILLE = 1
@@ -6237,7 +6261,7 @@ AIDE = 'Diametre pour lequel 16\% des grains ont une taille inferieure
 AIDE1 = 'Particle size for which 16\% of the distribution is finer'
 PATHNODE = 'parametresCas/parametresSedimentaires/parametresPhysiques/d16'
 /
-NOM = 'CHARRIAGE OPTION'
+NOM = 'OPTION CHARRIAGE'
 NOM1 = 'BEDLOAD OPTION'
 TYPE = LOGICAL
 INDEX = 667
@@ -6252,7 +6276,7 @@ AIDE = 'Modelisation du charriage'
 AIDE1 = 'Bedload model'
 PATHNODE = 'parametresCas/parametresSedimentaires/charriage/charriageOpt'
 /
-NOM = 'SUSPENSION OPTION'
+NOM = 'OPTION SUSPENSION'
 NOM1 = 'SUSPENSION OPTION'
 TYPE = LOGICAL
 INDEX = 668
@@ -6299,7 +6323,7 @@ AIDE1 = 'Activate the clipping option in water depth percentage'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/clipping/optClipping'
 /
-NOM = 'CLIP ABSOLU EN EVOLUTION'
+NOM = 'CLIP ABSOLU SUR L''EVOLUTION'
 NOM1 = 'ABSOLUTE CLIP EVOLUTION'
 TYPE = REAL
 INDEX = 671
