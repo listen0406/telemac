@@ -42,6 +42,8 @@ def main():
     z, q = masc.get_hydro()
     print(z)
     print(q)
+    vol = masc.get_volume()
+    print(vol)
 
     # Delete Mascaret
     masc.delete_mascaret()

@@ -2,7 +2,7 @@
                     SUBROUTINE DIFFUSION_FV
 !                   ***********************
 !
-     &(CE,DT,LEO,GPRDTIME,FLUXT,IVIS,FLBOR,
+     &(CE,FLUXT,IVIS,FLBOR,
      & W,DJX,DJY,DX,DY,DJXT,DJYT,DXT,DYT)
 !
 !***********************************************************************
@@ -13,9 +13,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUX AT TIME N
-!>@param  [in,out]  DT         TIME STEP
-!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
-!>@param  [in,out]  GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in,out]  FLUXT      FLUX FOR TRACER AT TIME N
 !>@param  [in]      IVIS       OPTION FOR THE DIFFUSION OF VELOCITIES
 !>@param  [in]      FLBOR      BOUNDARY MASS FLUXES
@@ -37,23 +34,20 @@
      &                                 PROPNU,MVISUV,MVIST,NTRAC,DIFNU,
      &                                 DIFT,LIMTRA,LITBOR,LIUBOR,
      &                                 TBOR,UBOR,VBOR,VISC,ALRTPF,
-     &                                 V2DPAR,NELMAX,OPTRTPF
+     &                                 V2DPAR,NELMAX,OPTRTPF,NELEM
       USE INTERFACE_TELEMAC2D, EX_DIFF_FV => DIFFUSION_FV
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      LOGICAL, INTENT(INOUT)          :: LEO
       INTEGER, INTENT(IN)             :: IVIS
       DOUBLE PRECISION, INTENT(IN)    :: W(3,NPOIN)
       DOUBLE PRECISION, INTENT(INOUT) :: DX(3,NPOIN),DY(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NPOIN),DJY(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJX(3,NELEM),DJY(3,NELEM)
       DOUBLE PRECISION, INTENT(INOUT) :: DXT(NPOIN),DYT(NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NPOIN),DJYT(NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: DJXT(NELEM),DJYT(NELEM)
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT
-      DOUBLE PRECISION, INTENT(INOUT) :: GPRDTIME
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FLUXT
       TYPE(BIEF_OBJ), INTENT(IN)      :: FLBOR
 !
@@ -86,7 +80,7 @@
         ENDDO
 !
 !       FOR SECOND ORDER
-        IF(OPTRTPF.EQ.2) THEN 
+        IF(OPTRTPF.EQ.2) THEN
           CALL GRADNOD(IKLE%I,W,MESH%DPX%R,MESH%DPY%R,DJX,DJY,DX,DY)
         ENDIF
         DO I=1,NPOIN
@@ -99,7 +93,7 @@
 !       COMPUTE DIFFUSION FLUX ON U
         CALL DIFFUSION_FLUX_FV(IKLE%I,U%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
-     &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
+     &                         MESH%IFABOR%I,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
      &                         LIDU,UBOR%R,DXUTEMP,DYUTEMP)
         DO I=1,NPOIN
@@ -108,7 +102,7 @@
 !       COMPUTE DIFFUSION FLUX ON V
         CALL DIFFUSION_FLUX_FV(IKLE%I,V%R,MESH%DPX%R,MESH%DPY%R,FLUX,
      &                         MESH%VNOIN%R,MESH%ELTSEG%I,MESH%NUBO%I,
-     &                         MESH%IFABOR%I,DT,LEO,GPRDTIME,MVISUV,
+     &                         MESH%IFABOR%I,MVISUV,
      &                         VISC%R,MESH%COORDR%R,ALRTPF%R,
      &                         LIDV,VBOR%R,DXVTEMP,DYVTEMP)
         DO I=1,NPOIN
@@ -167,7 +161,7 @@
           ENDDO
 !
 !         FOR SECOND ORDER
-          IF(OPTRTPF.EQ.2) THEN 
+          IF(OPTRTPF.EQ.2) THEN
             CALL GRADNODT(NPOIN,NELMAX,IKLE%I,MESH%SURFAC%R,V2DPAR%R,
      &                    TN%ADR(ITRAC)%P%R,MESH%DPX%R,MESH%DPY%R,
      &                    DJXT,DJYT,DXT,DYT,MESH)
@@ -177,7 +171,7 @@
           CALL DIFFUSION_FLUX_FV(IKLE%I,TN%ADR(ITRAC)%P%R,MESH%DPX%R,
      &                           MESH%DPY%R,FLUX,MESH%VNOIN%R,
      &                           MESH%ELTSEG%I,MESH%NUBO%I,
-     &                           MESH%IFABOR%I,DT,LEO,GPRDTIME,
+     &                           MESH%IFABOR%I,
      &                           MVIST(ITRAC),DIFNUT,
      &                           MESH%COORDR%R,ALRTPF%R,
      &                           LIMTRA%I,TDBOR,DXT,DYT)

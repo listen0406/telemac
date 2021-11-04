@@ -47,7 +47,7 @@
 !
       DOUBLE PRECISION :: VNX,VNY,XNN,YNN,VNL(NPTFR)
       DOUBLE PRECISION :: UNN,VNN,LAMBDA1,LAMBDA2
-      DOUBLE PRECISION :: FLX(NPTFR,3),FLXG(3),FLXG_DW(3)
+      DOUBLE PRECISION :: FLX(NPTFR,3),FLXG(3),FLXG_DW(3),FLXD(3)
       DOUBLE PRECISION :: H1,U10,U1,V1,UGN,C1
       DOUBLE PRECISION :: HG,UG,VG,CG,UGTEMP
       DOUBLE PRECISION :: HG_DW,UG_DW,VG_DW,U1_DW,V1_DW,XNN1,YNN1
@@ -105,6 +105,9 @@
         FLXG(1) = 0.D0
         FLXG(2) = 0.D0
         FLXG(3) = 0.D0
+        FLXD(1) = 0.D0
+        FLXD(2) = 0.D0
+        FLXD(3) = 0.D0
         FLXG_DW(1) = 0.D0
         FLXG_DW(2) = 0.D0
         FLXG_DW(3) = 0.D0
@@ -408,12 +411,12 @@
 !       AT LEAST ONE WET CELL
         IF(IDRY.LT.2)THEN
           CALL FLUX_CHOICE(H1,HG,H1,HG,U1,UG,V1,VG,ZF%R(IS),ZF%R(IS),
-     &                     XNN,YNN,FLXG,FLXG,H1,HG,V1,VG,DX)
+     &                     XNN,YNN,FLXG,FLXD,H1,HG,V1,VG,DX)
 
           IF(YESNODW(K).EQV..TRUE.) THEN
             CALL FLUX_CHOICE(H1,HG_DW,H1,HG_DW,U1_DW,UG_DW,V1_DW,
      &                       VG_DW,ZF%R(IS),ZF%R(IS),XNN1,YNN1,
-     &                       FLXG_DW,FLXG_DW,H1,HG_DW,V1_DW,VG_DW,DX)
+     &                       FLXG_DW,FLXD,H1,HG_DW,V1_DW,VG_DW,DX)
           ENDIF
         ENDIF
         FLX(K,1) = VNL(K)*FLXG(1) + VNL1(K)*FLXG_DW(1)

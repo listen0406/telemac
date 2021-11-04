@@ -50,7 +50,7 @@ def read_shape_data(shape_file, get_names=False):
         isfiona = False
 
     if isfiona:
-        ext = shape_file.split('.')[1]
+        ext = shape_file.split('.')[-1]
         shp = fiona.open(shape_file, 'r')
         if ext in ('shp', 'geojson', 'json'):
             if get_names:
