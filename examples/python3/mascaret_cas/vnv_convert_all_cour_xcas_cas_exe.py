@@ -32,7 +32,8 @@ class VnvStudy(AbstractVnvStudy):
         import shutil
 
         current_folder = getcwd()
-        vnv_folder = path.join(current_folder, "vnv_convert_all_xcas_cas_exe")
+        vnv_folder = path.join(current_folder,
+                "vnv_convert_all_cour_xcas_cas_exe")
         if path.exists(vnv_folder):
             shutil.rmtree(vnv_folder)
             mkdir(vnv_folder)
@@ -42,10 +43,9 @@ class VnvStudy(AbstractVnvStudy):
         example_mascaret_folder = path.join(
                 CFGS.get_root(),
                 "examples",
-                "courlis",
-                "Canal_equilibre")
+                "courlis")
 
-        xcas_files = glob(path.join(example_mascaret_folder, "*.xcas"))
+        xcas_files = glob(path.join(example_mascaret_folder, "*", "*.xcas"))
         dico_name = path.join(CFGS.get_root(), "sources",
                                   "mascaret", "mascaret.dico")
 
