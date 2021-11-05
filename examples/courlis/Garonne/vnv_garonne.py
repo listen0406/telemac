@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 1
         self.tags = ['mascaret', 'courlis']
         self.listing = True
 
