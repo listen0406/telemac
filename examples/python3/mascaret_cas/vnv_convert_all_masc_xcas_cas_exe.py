@@ -32,7 +32,8 @@ class VnvStudy(AbstractVnvStudy):
         import shutil
 
         current_folder = getcwd()
-        vnv_folder = path.join(current_folder, "vnv_convert_all_xcas_cas_exe")
+        vnv_folder = path.join(current_folder,
+                "vnv_convert_all_masc_xcas_cas_exe")
         if path.exists(vnv_folder):
             shutil.rmtree(vnv_folder)
             mkdir(vnv_folder)
