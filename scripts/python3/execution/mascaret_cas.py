@@ -451,15 +451,14 @@ class MascaretCas():
             #TODO: adapt this part when Courlis parameters will be in xcas file
             val = self.get('parametresGeneraux/optionCourlis')
             if val is not None:
-                casfile = path.join(path.dirname(self.file_name),
+                courlis_cas_file = path.join(path.dirname(self.file_name),
                         self.get('parametresGeneraux/fichierMotCleCourlis'))
-                dicofile = path.join(CFGS.get_root(),
-                                     "sources",
-                                     "mascaret",
-                                     "data",
-                                     "dico_Courlis.txt")
 
-                cas = TelemacCas(casfile, dicofile)
+                cas = TelemacCas(courlis_cas_file,
+                                 self.dico_filename,
+                                 access='r',
+                                 check_files=False)
+
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
                 self.in_files[geo_courlis] = 'geoC'
 

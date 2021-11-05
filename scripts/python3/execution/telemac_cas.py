@@ -71,8 +71,6 @@ class TelemacCas():
         if 'w' not in self.access:
             # Reading data from file
             self._parse_cas()
-            # Getting language info
-            self._identify_lang()
 
             # Handle Mascaret dynamic keywords
             if self.dico.dico_mascaret == True:
@@ -103,6 +101,8 @@ class TelemacCas():
                     for key in del_keys:
                         self.values.pop(key)
 
+            # Getting language info
+            self._identify_lang()
             # Checking that all the keyword are from the dictionary
             self._check_content()
             # Convert content according to its type
