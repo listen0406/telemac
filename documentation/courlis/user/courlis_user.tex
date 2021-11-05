@@ -10,6 +10,20 @@
 \documentclass[Courlis]{../../data/TelemacDoc} % Default font size and left-justified equations
 %\documentclass[Courlis,french]{TelemacDoc} % Default font size and left-justified equations in french
 
+%%---------------------------------------------------------------------------
+%% Nomenclature
+%%---------------------------------------------------------------------------
+\usepackage{ifthen}
+\usepackage{nomencl}
+%
+\makenomenclature
+\renewcommand{\nompreamble}{\markboth{%
+                            \MakeUppercase\nomname}{\MakeUppercase\nomname}%
+                           }
+\newcommand{\nomunit}[1]{%
+\renewcommand{\nomentryend}{\hspace*{\fill}#1}}
+%----------------------------------------------------------------------------------------
+
 \begin{document}
 
 \let\cleardoublepage\clearpage
@@ -49,9 +63,12 @@
 
 \pagestyle{fancy} % Print headers again
 
+\printnomenclature
+
 %----------------------------------------------------------------------------------------
 %	Introduction
 %----------------------------------------------------------------------------------------
+\addcontentsline{toc}{section}{Introduction}
 \chapter*{Introduction}\label{intro}
 \input{latex/introduction}
 \newpage
@@ -128,8 +145,8 @@
 %---------------------------------------------------------------------------
 % Bibliography
 %---------------------------------------------------------------------------
+
 \bibliographystyle{plainnat}
 \bibliography{../../data/biblio}
-\addcontentsline{toc}{chapter}{References}
 
 \end{document}

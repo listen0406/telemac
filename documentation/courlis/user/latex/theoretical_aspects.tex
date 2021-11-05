@@ -1,7 +1,97 @@
-Shallow water equations 
+\section{Hydrodynamics}
+\mascaret solves the shallow water equations for incompressible flow, hydrostatic pressure and uniforme distribution of velocities along the vertical axis. The flow slope and the horizontal curvature radius are supposed low. Wind effects on the free surface are also neglected. Flow is described on each section through mean velocity and mean free surface elevation. 
 
-\section{Suspension}
-wip
+\subsection{Shallow water equations}
+The shallow water equations with variable section are given below :
+\begin{equation}
+    \left\{
+        \begin{array}{ll}
+            \frac{\partial S}{\partial t} + \frac{\partial Q}{\partial x} = q_l\\
+            \frac{\partial Q}{\partial t} + \frac{\partial \beta \frac{Q^2}{S}}{\partial x} + gZ\left( \frac{\partial Z}{\partial x} +J\right)= \frac{Q}{S} q_l\\
+        \end{array}
+    \right.
+    \label{eq:shallow}
+\end{equation}
 
-\section{Bedload}
-wip
+with $S$ the wet area, $q_l$ the lateral inflows (confluence) in $m^2.s^{-1}$, $Q$ the mean discharge across the section, $Z$ the free surface elevation, $g$ the acceleration due to gravity and $J$ the mean energy dissipation rate.
+$\beta$ accounts for the variations of the real flow velocity accross the section. \\
+
+\nomenclature{$S$}{Wet area \nomunit{$m^2$}}
+\nomenclature{$t$}{Time \nomunit{$s$}}
+\nomenclature{$x$}{Longitudinal space variable \nomunit{$m$}}
+\nomenclature{$q_l$}{Lateral inflows \nomunit{$m^2.s^{-1}$}}
+\nomenclature{$g$}{Gravity acceleration \nomunit{$m^2.s^{-1}$}}
+\nomenclature{$Q$}{Mean discharge accross the section \nomunit{$m^3.s^{-1}$}}
+\nomenclature{$Z$}{Mean free surface elevation across the section \nomunit{$m$}}
+\nomenclature{$J$}{Mean energy dissipation rate or energy slope \nomunit{$m.m^{-1}$}}
+
+\subsection{Friction}
+Bed and shores shear stress is taken into account through the Strickler friction law :
+\begin{equation}
+	\small
+	J = \frac{Q^2}{S^2 K^2 R_h^{\frac{4}{3}}}
+	\label{eq:strickler}
+\end{equation}
+where $K$ is the Strickler coefficient and $R_h$ the hydraulic radius. \\
+
+\nomenclature{$K$}{Strickler coefficient \nomunit{$m^{\frac{1}{3}}.s^{-1}$}}
+\nomenclature{$R_h$}{Hydraulic radius \nomunit{$m$}}
+
+\subsection{Vertical discretization}
+Vertical discretization is used to transform cross sections (2D) to unidimensional variables. Curves are generated for each section to link hydraulic radius, discharges, areas, wet perimeters and widths to the elevation (starting at the lowest point of the section with a spatial step chosen by the user as shown on the Figure \ref{fig:planimetrage} below). 
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=\textwidth]{./graphics/planimetrage.png}
+    \caption{Vertical discretization of a section - for each elevation, the width at the free surface and the middle point abscissa of the free surface are computed}
+    \label{fig:planimetrage}
+\end{figure}
+
+\section{Sediment transport}
+\courlis was developped in 1990 by EDF to model fine particles transport for the emptying of the Grangent dam in 1995. The bedload module of \courlis was developped twenty years later and is developped since 2015 at the CIH.
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{./graphics/layers.png}
+    \caption{Sediment layers in \courlis}
+    \label{fig:layers}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%% SUSPENSION %%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Suspension}
+
+
+Krone law for deposition fluxes \cite{krone} and Parthéniades law for erosion fluxes \cite{partheniades}
+Engelund-Hansen formula \cite{engelund}
+
+\nomenclature{$C$}{Concentration en MES \nomunit{$g.L^{-1}$}}
+\nomenclature{$I_f$}{Pente du fond \nomunit{$m/m$}}
+\nomenclature{$I_{apports}$}{Pente d'équilibre pour les apports solides \nomunit{$m/m$}}
+\nomenclature{$k_x$}{Coefficient de dispersion longitudinal selon $x$ \nomunit{$m^2.s^{-1}$}}
+\nomenclature{$w_s$}{Vitesse de chute \nomunit{$m.s^{-1}$}}
+\nomenclature{M}{Coefficient d'érodabilité (ou de Parthéniades) \nomunit{$kg.m^{-2}.s^{-1}$}}
+
+%%%%%%%%%%%%%%%%%%%%%%% BEDLOAD %%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Bedload}
+ This module is based on the Exner equation (\ref{eq:exner}) to model gravel transport and bed evolutions in rivers or reservoirs. It does not take into account armoring and paving.
+
+\begin{equation}
+     \rho_S (1-\rho) \frac{\partial Z_f}{\partial t} + \frac{\partial Q_s}{\partial x} = 0 
+     \label{eq:exner}
+\end{equation}
+\nomenclature{$Z_f$}{cote du fond \nomunit{$m$}}
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{./graphics/erosion_deposition.png}
+    \caption{Deposition and erosion mechanisms in \courlis}
+    \label{fig:depo_ero}
+\end{figure}
+
+Several transport formulae are available in \courlis-bedload :
+\begin{itemize}
+	\item Meyer-Peter and Muller (1948) \cite{MPM} : most commom transport formula, it is based on grain mouvement threshold concept and is valid for sediment sizes between 0.4 and 29 mm. This formula is not adapted to sand transport or high slopes channels and is known to underestimate transport at low flow rates. 
+	\item Lefort (2015) \cite{lefort} 
+	\item Recking (2013) \cite{recking2013} 
+	\item Recking (2015) \cite{recking2015}
+\end{itemize}

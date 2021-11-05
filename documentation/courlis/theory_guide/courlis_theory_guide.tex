@@ -20,17 +20,6 @@
 \newcommand{\DivD}{\nabla_{2D} \cdot}
 \newcommand{\Divast}{\nabla^* \cdot}
 
-%%---------------------------------------------------------------------------
-%% Tableaux
-%%---------------------------------------------------------------------------
-%\usepackage{booktabs,multirow}
-%\usepackage{lscape}
-%\usepackage{longtable}
-%\newcommand{\minitab}[2][1]{\begin{tabular}{#1}#2\end{tabular}}
-%%\usepackage{array}
-%%\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
-%%\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
-%%\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
 
 %%---------------------------------------------------------------------------
 %% Nomenclature
@@ -42,18 +31,14 @@
 \renewcommand{\nompreamble}{\markboth{%
                             \MakeUppercase\nomname}{\MakeUppercase\nomname}%
                            }
-
-\renewcommand{\nomgroup}[1]{
-\ifthenelse{\equal{#1}{C}}{\item[\textbf{In the continuous domain}]}{
-\ifthenelse{\equal{#1}{D}}{\item[\textbf{In the discrete domain}]}{
-{}
-}% matches discrete domain
-}% matches continuous domain
-}
+\newcommand{\nomunit}[1]{%
+\renewcommand{\nomentryend}{\hspace*{\fill}#1}}
+%----------------------------------------------------------------------------------------
 
 \begin{document}
 
 \let\cleardoublepage\clearpage
+
 %----------------------------------------------------------------------------------------
 %	TITLE PAGE
 %----------------------------------------------------------------------------------------
@@ -175,6 +160,7 @@ This guide aims at providing a comprehensive overlook of the theory behind COURL
 %----------------------------------------------------------------------------------------
 %	Introduction
 %----------------------------------------------------------------------------------------
+\addcontentsline{toc}{section}{Introduction}
 \chapter*{Introduction}\label{intro}
 \input{latex/introduction.tex}
 \newpage
@@ -218,10 +204,9 @@ This guide aims at providing a comprehensive overlook of the theory behind COURL
 % Bibliography
 %===========================================================================
 
-\addcontentsline{toc}{section}{References}
+
 \bibliographystyle{plainnat}
 %\bibliography{latex/telemac3d_theory_guide} %% !! to check
-
 \bibliography{../../data/biblio}
 
 \end{document}
