@@ -265,7 +265,7 @@ class MascaretCas():
             #building tree
             tree = ET.ElementTree(root)
 
-            allocated_dict = {}
+            allocated_dict = OrderedDict()
             for key in self.case.values.keys():
                 value = self.case.values[key]
                 if 'ALLOCATED' in self.dico.data[key] and \
@@ -294,7 +294,7 @@ class MascaretCas():
                     for i, val in enumerate(values[1:]):
                         num_key_alloc = key_alloc + ' ' + str(i)
                         if num_key_alloc not in allocated_dict:
-                            allocated_dict[num_key_alloc] = {}
+                            allocated_dict[num_key_alloc] = OrderedDict()
                             allocated_dict[num_key_alloc]['item'] = \
                                     self.dico.data[key_alloc]['ALLOCATE']
 
@@ -324,7 +324,7 @@ class MascaretCas():
                         for i, val in enumerate(value[1:]):
                             num_key_alloc = key_alloc + ' ' + str(i)
                             if num_key_alloc not in allocated_dict:
-                                allocated_dict[num_key_alloc] = {}
+                                allocated_dict[num_key_alloc] = OrderedDict()
                                 allocated_dict[num_key_alloc]['item'] = \
                                         self.dico.data[key_alloc]['ALLOCATE']
 
