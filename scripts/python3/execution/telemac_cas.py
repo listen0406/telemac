@@ -11,7 +11,7 @@ from execution.tools import KEY_COMMENT, EMPTY_LINE, KEY_EQUALS, VAL_EQUALS, \
 from execution.telemac_dico import TelemacDico, DICOS
 from utils.exceptions import TelemacException
 from utils.files import is_newer
-
+from collections import OrderedDict
 
 SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
            'VARIABLES FOR 3D GRAPHIC PRINTOUTS',
@@ -57,7 +57,6 @@ class TelemacCas():
                 "File does not exists:\n{}".format(file_name))
         # TODO: Add identification of the module
         self.comments = []
-        self.values = {}
         self.lang = ''
         self.in_files = {}
         self.out_files = {}
@@ -67,15 +66,19 @@ class TelemacCas():
         if dico_file not in DICOS:
             DICOS[dico_file] = TelemacDico(dico_file)
         self.dico = DICOS[dico_file]
+        if self.dico.dico_mascaret is True:
+            self.values = OrderedDict()
+        else:
+            self.values = {}
 
         if 'w' not in self.access:
             # Reading data from file
             self._parse_cas()
 
             # Handle Mascaret dynamic keywords
-            if self.dico.dico_mascaret == True:
+            if self.dico.dico_mascaret is True:
                 digit = ''
-                dic_dyn = {}
+                dic_dyn = OrderedDict()
                 del_keys = []
                 for key in self.values.keys():
                     if key not in self.dico.fr2gb or \

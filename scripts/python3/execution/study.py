@@ -98,7 +98,8 @@ class Study():
                                        dico_file=self.dico_file)
 
             else:
-                self.cas = MascaretCas(self.steering_file)
+                self.cas = MascaretCas(self.steering_file,
+                                           check_files=False)
 
             # Mascaret : conversion at the execution of the .cas file into
             #            .xcas file
