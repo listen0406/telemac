@@ -200,6 +200,12 @@ class VnvStudy(AbstractVnvStudy):
                                              module="mascaret")
             # Check
             check_qs(masc_file, 'solution.txt', num)
+            # Comparison with reference file
+            self.check_epsilons('vnv_'+str(num)+':listing_courlis',
+                                'ref_'+str(num)+'.listingcourlis',
+                                eps=[1.E-15],
+                                masc=True)
+
         pass
 
     def _post(self):
