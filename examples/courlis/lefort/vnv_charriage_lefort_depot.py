@@ -19,7 +19,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 2
-        self.tags = ['courlis']
+        self.tags = ['courlis','mascaret']
 
     def _pre(self):
         """
@@ -94,7 +94,18 @@ class VnvStudy(AbstractVnvStudy):
 
         #    # Check
         #    check_errors(masc_file, cavalcade_file)
-        pass
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_1_0:listing_courlis',
+                            'ref_depot_1_0.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_1_1:listing_courlis',
+                            'ref_depot_1_1.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
 
     def _post(self):
         """
