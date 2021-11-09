@@ -1,0 +1,40 @@
+\chapter{Soni}\label{chapter:Bedload formulae test}
+
+\section{Purpose}
+
+This test case tests the 4 bedload transport formulae in 6 tests each.
+
+\section{Description}
+
+\subsection{Physical parameters}
+
+For each bedload formula a case number is associated 
+(Meyer-Peter and Muller \cite{meyer1948formulas}: 0, Lefort: 1, 
+Recking 2013 \cite{recking2013simple}: 2, Recking 2015: 3).
+
+The base configuration is an inflow slope of 1\% with an imposed 
+upstream discharge of 100 m$^3$/s. Its sediment distribution is 
+d$_{84}$=0.0573 m, d$_m$=0.03 m, d$_{16}$=0.00573 m, 
+d$_{50}$=0.27285714 m.
+The influence of the slope is studied with cases with 2\% slope and
+0.5\% slope.
+Then the inflow vary from 20 m$^3$/s to 300 m$^3$/s.
+A second distribution of the sediment size is also tested:
+d$_{84}$=0.09545455 m, d$_m$=0.05 m, d$_{16}$=0.00954545 m, 
+d$_{50}$=0.4545455 m.
+
+Table \ref{tab:formulea:config} summarize all the tested configuration:
+
+
+
+\subsection{Numerical parameters}
+
+
+
+\section{Results}
+
+
+
+\section{Conclusion}
+
+
