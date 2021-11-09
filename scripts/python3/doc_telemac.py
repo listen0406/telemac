@@ -30,7 +30,8 @@ MODULE_LIST = ['artemis',
                'gaia',
                'nestor',
                'khione',
-               'coupling']
+               'coupling',
+               'courlis']
 
 MISC_LIST = ['developer_guide',
              'software_quality_plan',

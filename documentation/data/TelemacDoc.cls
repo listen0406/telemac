@@ -54,7 +54,7 @@
 \definecolor{T3D}{RGB}{165, 57, 76}
 \definecolor{White}{RGB}{180, 180, 255}
 \definecolor{LightPastelPurple}{RGB}{69,61,85}
-%\definecolor{Orchid}{RGB}{85,44,84}
+\definecolor{Orchid}{RGB}{85,44,84}
 %\definecolor{Wine}{RGB}{45,18,22}
 
 %----------------------------------------------------------------------------------------
@@ -76,6 +76,7 @@
 \DeclareOption{TelApy}{\colorlet{ColorBase1}{Corail}}
 \DeclareOption{Coupling}{\colorlet{ColorBase1}{LimeGreen}}
 \DeclareOption{Mascaret}{\colorlet{ColorBase1}{LightPastelPurple}}
+\DeclareOption{Courlis}{\colorlet{ColorBase1}{Orchid}}
 \newcommand{\degree}{$^\circ$}
 \DeclareOption{french}{
 	% changer titre de la table des matière
