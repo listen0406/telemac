@@ -195,6 +195,8 @@ def get_studies():
         Number of studies
     """
     laws = ['Lefort ']
+    # TODO : MAJ quand autres lois de transport opérationnelles
+    # laws = ['Lefort ', 'Engelund ', 'Recking ', 'Smart ']
 
     N = 2 * len(laws)  # Erosion + Deposition for each
 
