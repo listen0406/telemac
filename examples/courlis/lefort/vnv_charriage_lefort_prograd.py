@@ -28,52 +28,52 @@ class VnvStudy(AbstractVnvStudy):
         # Transcritical kernel
 
         # ==== Transport law : Lefort 2014
-        # 1) Erosion in flume
+        # 1) Progradation in flume
         # 1.0 SARAP (dt = 1s, dx = 10m)
         self.add_study('vnv_1_0',
                        'mascaret',
-                       'erosion_lefort_sarap.xcas')
+                       'prograd_lefort_sarap.xcas')
         # 1.1 SARAP with decentrement option (dt = 360s, dx = 50m)
         self.add_study('vnv_1_1',
                        'mascaret',
-                       'erosion_lefort_sarap_dec.xcas')
-        # 2) Erosion in flume
+                       'prograd_lefort_sarap_dec.xcas')
+        # 2) progradation in flume
         #self.add_study('vnv_2',
         #               'mascaret',
-        #               path.join('erosion','erosion_Lefort.xcas'))
+        #               path.join('progradation','erosion_Lefort.xcas'))
 
         # TODO : When adding the others laws, do not forget to change the
         # 'what_law_what_case' function
 
         # ==== Transport law : Engelund
-        # 1) Erosion in flume
+        # 1) Progradation in flume
         # self.add_study('vnv_3',
         #                'mascaret',
-        #                'erosion_Engelund.xcas')
-        # 2) Erosion in flumes
+        #                'progradation_Engelund.xcas')
+        # 2) progradation in flumes
         # self.add_study('vnv_4',
         #                'mascaret',
-        #                'erosion_Engelund.xcas')
+        #                'progradation_Engelund.xcas')
 
         # ===== Transport law : Recking
-        # 1) Erosion in flume
+        # 1) Progradation in flume
         # self.add_study('vnv_5',
         #                'mascaret',
-        #                'erosion_Recking.xcas')
-        # 2) Erosion in flume
+        #                'progradation_Recking.xcas')
+        # 2) progradation in flume
         # self.add_study('vnv_6',
         #                'mascaret',
-        #                'erosion_Recking.xcas')
+        #                'progradation_Recking.xcas')
 
         # ===== Transport law : Smart
-        # 1) Erosion in flume
+        # 1) Progradation in flume
         # self.add_study('vnv_7',
         #                'mascaret',
-        #                'erosion_Smart.xcas')
-        # 2) Erosion in flume
+        #                'progradation_Smart.xcas')
+        # 2) progradation in flume
         # self.add_study('vnv_8',
         #                'mascaret',
-        #                'erosion_Smart.xcas')
+        #                'progradation_Smart.xcas')
 
     def _check_results(self):
         """
@@ -94,7 +94,19 @@ class VnvStudy(AbstractVnvStudy):
 
         #    # Check
         #    check_errors(masc_file, cavalcade_file)
-        pass
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_1_0:listing_courlis',
+                            'ref_prograd_1_0.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_1_1:listing_courlis',
+                            'ref_prograd_1_1.listingcourlis',
+                            eps=[1.E-15],
+                            masc=True)
+
 
     def _post(self):
         """
@@ -304,7 +316,7 @@ def get_studies():
     # TODO : MAJ quand autres lois de transport opérationnelles
     # laws = ['Lefort ', 'Engelund ', 'Recking ', 'Smart ']
 
-    N = 2 * len(laws)  # Erosion + Erosion for each
+    N = 2 * len(laws)  # progradation + Progradation for each
 
     return laws, N
 
@@ -324,17 +336,17 @@ def what_law_what_case(i, laws):
     -------
     law : str
         Law name
-    TS_case : {"erosion", "erosion"}
-    TS_name : {'Erosion in a flume', 'Erosion in a flume'}
+    TS_case : {"progradation", "erosion"}
+    TS_name : {'Progradation in a flume', 'progradation in a flume'}
 
     """
     if i % 2 == 0:
-        TS_case = "erosion"
-        TS_name = 'Erosion in a flume'
+        TS_case = "progradation"
+        TS_name = 'Progradation in a flume'
         i_law = i / 2
     else:
-        TS_case = "erosion"
-        TS_name = 'Erosion in a flume'
+        TS_case = "progradation"
+        TS_name = 'progradation in a flume'
         i_law = i - 1 / 2
     law = laws[i_law]
 
