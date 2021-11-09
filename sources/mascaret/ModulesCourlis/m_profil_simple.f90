@@ -37,10 +37,7 @@ CONTAINS
          STAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%XLIM"
     ! 1- read the file for limit of erosion
-    LOOP_UI: DO UI = 10, 99 ! find a free lecture unit
-       INQUIRE(UNIT = UI, OPENED = PRESENT)
-       IF(.NOT.PRESENT) EXIT LOOP_UI
-    END DO LOOP_UI
+    CALL GET_FREE_UNIT(UI)
     OPEN(UNIT = UI, FILE = PROF_SIMP%LIMIT, ACTION = 'READ', &
          STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN" // TRIM(PROF_SIMP%LIMIT)
@@ -236,7 +233,7 @@ CONTAINS
        B0   = PROF_SIMP%B0(IPROF)
        P0   = PROF_SIMP%P0(IPROF)
        ! check whatever the re-planimetrage is needed
-       IF(DZ < CFPLANIM*PAS) CYCLE LOOP_PROFIL
+       IF(DZ < CFPL*PAS) CYCLE LOOP_PROFIL
        ! modify the planimetrage for the MINOR BED (LIT MINEUR)
        IF (CV < W0) THEN ! erosion
           LOOP_ERO_PLANIM: DO IPAS = 1, NPAS
@@ -284,7 +281,7 @@ CONTAINS
           END DO LOOP_DEP_PLANIM
        END IF
        ! increase the compter for planim
-       CPLANIM(IPROF) = CPLANIM(IPROF) + 1
+       CPT_PLANIM(IPROF) = CPT_PLANIM(IPROF) + 1
     END DO LOOP_PROFIL
     ! for MASCARET
     IF(NOYAU == NOYAU_MASCARET) THEN
