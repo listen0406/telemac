@@ -206,7 +206,6 @@ class VnvStudy(AbstractVnvStudy):
                                 eps=[1.E-15],
                                 masc=True)
 
-        pass
 
     def _post(self):
         pass
