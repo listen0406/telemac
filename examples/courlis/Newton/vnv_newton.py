@@ -61,9 +61,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         import matplotlib.pyplot as plt
         import os.path
+        import numpy as np
 
         from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
+
+        #Open experimental data
+        data = np.loadtxt('data/newton_run1.txt')
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:hydro_perm_res.opt', 'mascaret')
@@ -74,12 +78,17 @@ class VnvStudy(AbstractVnvStudy):
         time_index = 0  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(10,8))
+        fig, ax = plt.subplots(figsize=(10, 8))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
             values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
-            plot1d(ax, reach.get_section_pk_list(), values, plot_label='%s' % varname, x_label='Distance (m)', y_label='Cote (m)')
+            plot1d(ax,
+                   reach.get_section_pk_list(),
+                   values,
+                   plot_label='%s' % varname,
+                   x_label='Distance (m)',
+                   y_label='Cote (m)')
 
         # Displaying legend
         ax.legend()
@@ -93,19 +102,51 @@ class VnvStudy(AbstractVnvStudy):
 
         varnames = ['Cote du fond']
 
-        time_index = [0,1,7,-1]  # first frame
+        time_index = [0, 1, 7, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(10,8))
+        fig, ax = plt.subplots(figsize=(10, 8))
 
         for varname in varnames:
             cpt = 0
             for i in time_index:
                 var_pos = masc_file.get_position_var(varname)
                 values = masc_file.get_values_at_reach(i, reach_id, var_pos)
-                time = [0,1,4,24]
-                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i h' % time[cpt], x_label='Distance (m)', y_label='Cote (m)')
+                time = [0, 1, 4, 24]
+                plot1d(ax,
+                       reach.get_section_pk_list(),
+                       values,
+                       plot_label='%i h' % time[cpt],
+                       x_label='Distance (m)',
+                       y_label='Cote (m)')
                 cpt += 1
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 1],
+                   plot_label='1 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='+',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 2],
+                   plot_label='4 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='*',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 3],
+                   plot_label='24 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='o',
+                   linestyle='None',
+                   color='black')
 
         # Displaying legend
         ax.legend()
@@ -119,19 +160,51 @@ class VnvStudy(AbstractVnvStudy):
         del masc_file
 
         masc_file, _ = self.get_study_res('vnv_2:hydro_fluvial_res.opt', 'mascaret')
-        time_index = [0,5,23,-1]  # first frame
+        time_index = [0, 5, 23, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(10,8))
+        fig, ax = plt.subplots(figsize=(10, 8))
 
         for varname in varnames:
             cpt = 0
             for i in time_index:
                 var_pos = masc_file.get_position_var(varname)
                 values = masc_file.get_values_at_reach(i, reach_id, var_pos)
-                time = [0,1,4,24]
-                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i h' % time[cpt], x_label='Distance (m)', y_label='Cote (m)')
-                cpt +=1
+                time = [0, 1, 4, 24]
+                plot1d(ax,
+                       reach.get_section_pk_list(),
+                       values,
+                       plot_label='%i h' % time[cpt],
+                       x_label='Distance (m)',
+                       y_label='Cote (m)')
+                cpt += 1
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 1],
+                   plot_label='1 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='+',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 2],
+                   plot_label='4 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='*',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 3],
+                   plot_label='24 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='o',
+                   linestyle='None',
+                   color='black')
 
         # Displaying legend
         ax.legend()
@@ -145,19 +218,51 @@ class VnvStudy(AbstractVnvStudy):
         del masc_file
 
         masc_file, _ = self.get_study_res('vnv_3:hydro_torrent_res.opt', 'mascaret')
-        time_index = [0,3,15,-1]  # first frame
+        time_index = [0, 3, 15, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(10,8))
+        fig, ax = plt.subplots(figsize=(10, 8))
 
         for varname in varnames:
             cpt = 0
             for i in time_index:
                 var_pos = masc_file.get_position_var(varname)
                 values = masc_file.get_values_at_reach(i, reach_id, var_pos)
-                time = [0,1,4,24]
-                plot1d(ax, reach.get_section_pk_list(), values, plot_label='%i h' % time[cpt], x_label='Distance (m)', y_label='Cote (m)')
-                cpt +=1
+                time = [0, 1, 4, 24]
+                plot1d(ax,
+                       reach.get_section_pk_list(),
+                       values,
+                       plot_label='%i h' % time[cpt],
+                       x_label='Distance (m)',
+                       y_label='Cote (m)')
+                cpt += 1
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 1],
+                   plot_label='1 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='+',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 2],
+                   plot_label='4 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='*',
+                   linestyle='None',
+                   color='black')
+            plot1d(ax,
+                   data[:, 0],
+                   data[:, 3],
+                   plot_label='24 h exp',
+                   x_label='Distance (m)',
+                   y_label='Cote (m)',
+                   marker='o',
+                   linestyle='None',
+                   color='black')
 
         # Displaying legend
         ax.legend()
