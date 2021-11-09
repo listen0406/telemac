@@ -2,7 +2,7 @@ MODULE M_PROFIL_UTILS
   USE M_PRECISION, ONLY: &
        DOUBLE, SIMPLE 
   USE M_PARAMETRE_C, ONLY: &
-       EPS1, EPS10, INFINI, &  ! precision
+       EPS1, EPS2, EPS10, INFINI, &  ! precision
        W0, W09, W12, & ! fraction
        GPES, PI        ! physical constant   
   USE M_CONSTANTES_CALCUL_C, ONLY: &
@@ -25,14 +25,23 @@ MODULE M_PROFIL_UTILS
   !------------------------
   REAL(DOUBLE), PARAMETER :: &
        ZERO = EPS10, & ! define zero
-       CFPLANIM = W12     ! 0.5*PAS: thresold for planim
+       CFPL = EPS1 ! W12     ! 0.5*PAS: thresold for planim
   INTEGER, PARAMETER :: & ! type of profil evolution
        PROF_EVOL_UNIF = 1, &  ! flat deposit - uniform erosion
        PROF_EVOL_SIMP = 2, &  ! uniform deposit and erosion
        PROF_EVOL_EQUI = 3     ! based on the theory of stable river
   INTEGER :: NPROF = 0, NPAS = 0 ! to be initialized by PROFIL_EVOLUTION
-  INTEGER, POINTER :: CPLANIM(:) => NULL() ! compter of planim
+  INTEGER, POINTER :: CPT_PLANIM(:) => NULL() ! compter of planim
 CONTAINS
+  !------------------------------------
+  SUBROUTINE GET_FREE_UNIT(UI)
+    INTEGER, INTENT(OUT) :: UI
+    LOGICAL :: PRESENT
+    DO UI = 10, 99 ! find a free lecture unit
+       INQUIRE(UNIT = UI, OPENED = PRESENT)
+       IF(.NOT.PRESENT) RETURN
+    END DO
+  END SUBROUTINE GET_FREE_UNIT
   !------------------------------------
   SUBROUTINE ALLOC_ARRAY_POINTER(AP, &
        DIM1, DIM2, IDATA, RDATA)
