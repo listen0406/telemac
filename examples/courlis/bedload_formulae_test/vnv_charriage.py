@@ -192,24 +192,45 @@ class VnvStudy(AbstractVnvStudy):
         laws, N = get_studies()
         for i in range(N):
             law, case, num = what_law_what_case(i, laws)
-            print(law + ' transport law : ' + case + ' case')
-
-            # Listing courlis file of study
-            masc_file, _ = self.get_study_res(name='vnv_' + str(num) +
-                                                   ':results.listingcourlis',
-                                             module="mascaret")
-            # Check
-            check_qs(masc_file, 'solution.txt', num)
             # Comparison with reference file
             self.check_epsilons('vnv_'+str(num)+':listing_courlis',
                                 'ref_'+str(num)+'.listingcourlis',
                                 eps=[1.E-15],
                                 masc=True)
 
-        pass
 
     def _post(self):
-        pass
+        """
+        Post-treatment processes
+        """
+        from postel.plot_vnv import vnv_plotbar
+        qs_list = []
+        sol_list = []
+        diff_list = []
+        num_list = []
+        laws, N = get_studies()
+        for i in range(N):
+            law, case, num = what_law_what_case(i, laws)
+
+            # Listing courlis file of study
+            masc_file, _ = self.get_study_res(name='vnv_' + str(num) +
+                                                   ':results.listingcourlis',
+                                             module="mascaret")
+            # Check
+            qs, sol, diff = check_qs(masc_file, 'solution.txt', num)
+            qs_list.append(qs)
+            sol_list.append(sol)
+            diff_list.append(diff)
+            num_list.append(num)
+
+        vnv_plotbar([qs_list, sol_list, diff_list],
+                    fig_size=(12, 8),
+                    legend_labels=['Computed', 'Solution', 'Relative error'],
+                    x_labels=num_list,
+                    fig_name="img/flux_error",
+                    annotate_format='f',
+                    annotate=False)
+
 
 
 def get_bottom_results(masc_file):
@@ -291,12 +312,13 @@ def check_qs(masc_file, solution_file, num):
     epsilon = 1e-4
     qs = get_qs(masc_file)
     sol = get_solution(solution_file, num)
-    print('Courlis : {:.6f} m3/s'.format(qs))
-    print('Reference : {:.6f} m3/s'.format(sol))
+#    print('Courlis : {:.6f} m3/s'.format(qs))
+#    print('Reference : {:.6f} m3/s'.format(sol))
     diff = 100 * (qs - sol) / sol
-    print('Relative error : {:.1e} % \n'.format(diff))
-    if abs(diff) > epsilon:
-        raise TelemacException('Excessive error for vnv {} !'.format(num))
+#    print('Relative error : {:.1e} % \n'.format(diff))
+#    if abs(diff) > epsilon:
+#        raise TelemacException('Excessive error for vnv {} !'.format(num))
+    return qs,sol,diff
 
 
 def get_studies():
