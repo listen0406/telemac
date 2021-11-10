@@ -192,6 +192,14 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('lips_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
         self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-13])
 
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('nerd_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-13])
+
+        self.check_epsilons('eria_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('eria_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-13])
+
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
