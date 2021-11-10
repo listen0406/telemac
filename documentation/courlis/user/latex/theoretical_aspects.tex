@@ -1,6 +1,7 @@
 \section{Hydrodynamics}
 \mascaret solves the shallow water equations for incompressible flow, hydrostatic pressure and uniforme distribution of velocities along the vertical axis. The flow slope and the horizontal curvature radius are supposed low. Wind effects on the free surface are also neglected. Flow is described on each section through mean velocity and mean free surface elevation. 
 
+%%%%%%%%% ST VENANT %%%%%%%%%
 \subsection{Shallow water equations}
 The shallow water equations with variable section are given below :
 \begin{equation}
@@ -14,7 +15,7 @@ The shallow water equations with variable section are given below :
 \end{equation}
 
 with $S$ the wet area, $q_l$ the lateral inflows (confluence) in $m^2.s^{-1}$, $Q$ the mean discharge across the section, $Z$ the free surface elevation, $g$ the acceleration due to gravity and $J$ the mean energy dissipation rate.
-$\beta$ accounts for the variations of the real flow velocity accross the section. \\
+$\beta$ accounts for the variations of the real flow velocity accross the section \cite{mascaret_th_note}.
 
 \nomenclature{$S$}{Wet area \nomunit{$m^2$}}
 \nomenclature{$t$}{Time \nomunit{$s$}}
@@ -25,6 +26,7 @@ $\beta$ accounts for the variations of the real flow velocity accross the sectio
 \nomenclature{$Z$}{Mean free surface elevation across the section \nomunit{$m$}}
 \nomenclature{$J$}{Mean energy dissipation rate or energy slope \nomunit{$m.m^{-1}$}}
 
+%%%%%%%%% RUGOSITE %%%%%%%%%
 \subsection{Friction}
 Bed and shores shear stress is taken into account through the Strickler friction law :
 \begin{equation}
@@ -32,12 +34,15 @@ Bed and shores shear stress is taken into account through the Strickler friction
 	J = \frac{Q^2}{S^2 K^2 R_h^{\frac{4}{3}}}
 	\label{eq:strickler}
 \end{equation}
-where $K$ is the Strickler coefficient and $R_h$ the hydraulic radius. \\
+where $K$ is the Strickler coefficient and $R_h$ the hydraulic radius.
 
+The local shear stress $\tau$ is computed by $\tau = \rho g z J = \frac{\rho g z U^2}{K^2 R_h^{\frac{4}{3}}}$ 
 \nomenclature{$K$}{Strickler coefficient \nomunit{$m^{\frac{1}{3}}.s^{-1}$}}
 \nomenclature{$R_h$}{Hydraulic radius \nomunit{$m$}}
 
+%%%%%%%%% PLANIMETRAGE %%%%%%%%%
 \subsection{Vertical discretization}
+\label{planim}
 Vertical discretization is used to transform cross sections (2D) to unidimensional variables. Curves are generated for each section to link hydraulic radius, discharges, areas, wet perimeters and widths to the elevation (starting at the lowest point of the section with a spatial step chosen by the user as shown on the Figure \ref{fig:planimetrage} below). 
 
 \begin{figure}[htb!]
@@ -47,10 +52,11 @@ Vertical discretization is used to transform cross sections (2D) to unidimension
     \label{fig:planimetrage}
 \end{figure}
 
+%%%%%%%%% TRANSPORT SOLIDE %%%%%%%%%
 \section{Sediment transport}
 \courlis was developped in 1990 by EDF to model fine particles transport for the emptying of the Grangent reservoir in 1995. The bedload module of \courlis was developped twenty years later and is developped since 2015 by the CIH.
 
-Up to 5 sediment layers can be modeled in \courlis. Sediment layers are described in the geoC file (cf \ref{sedi_layers}) and caracterize uniform layers of sediment such as a sand layer, a silt layer and a bottom layer. 
+Up to 5 sediment layers can be modeled in \courlis. Sediment layers are described in the geoC file (cf \ref{sedi_layers}) and caracterize homogeneous layers of sediment such as a sand layer, a silt layer and a bottom layer. Their height can vary transversaly as shown on Figure \ref{fig:layers} below. %crosswise ?
 
 \begin{figure}[htb!]
     \centering
@@ -59,19 +65,34 @@ Up to 5 sediment layers can be modeled in \courlis. Sediment layers are describe
     \label{fig:layers}
 \end{figure}
 
+The local shear stress can be decomposed into a stress associated to the skin friction, also called efficient shear stress, $\tau_eff$ and a stress due to bed forms $\tau_forms$ : 
+$\tau = \tau_eff + \tau_forms $
+The skin friction coefficient is often computed from grain sizes, for example according to the Strickler formula \ref{eq:strickler_kp} or the Meyer-Peter and Muller formula \ref{eq:MPM_kp}.
+
+\begin{equation}
+	K_p = \frac{21}{d_50}^\frac{1}{6}
+	\label{eq:strickler_kp}
+\end{equation}
+
+\begin{equation}
+	K_p = \frac{26}{d_90}^\frac{1}{6}
+	\label{eq:MPM_kp}
+\end{equation}
+
 %%%%%%%%%%%%%%%%%%%%%%% SUSPENSION %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Suspension}
 
-The advection-diffusion equation for suspended sediment transport transport link the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
+The conservative form of the advection-diffusion equation for suspended sediment transport transport link the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
 
 \begin{equation}
-    \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{apports}
+    \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{confluence}
 \end{equation}
 
-$k_x$ is the longitudinal dispersion coefficient.
+$k_x$ is the longitudinal dispersion coefficient and $q_{confluence}$ the local inflows at a confluence for example. % coef dispersion calculé avec ref 26 de la note suspension
 
 Cohesive and non-cohesive sediment transport are supposed independant. 
 
+%%%%%%%%% VASE %%%%%%%%%
 \subsubsection{Cohesive sediment fluxes}
 The shear stress for cohesive sediment is estimated as 
 \begin{equation}
@@ -105,9 +126,11 @@ Similarly, erosion flux is computed with the empirical Partheniades law \cite{pa
 \end{equation}
 where $\tau_{cr, erosion}$ is the critical bed shear stress for erosion and $M$ the Partheniades constant.
 
+
+%%%%%%%%% SAND %%%%%%%%%
 \subsubsection{Non-cohesive sediment fluxes}
 Sand transport is supposed saturated and is estimated via the Engelund-Hansen formula \cite{engelund}. % ref 19 de la note suspension 
-This formula is valid for grain sizes between 0.15 mm and 0.9 mm ($d_{50}$) and low slope. 
+This formula is valid for grain sizes between 0.15 mm and 0.9 mm ($d_{50}$) and low slopes. 
 
 \begin{equation}
     \label{eq:engelund}
@@ -119,8 +142,8 @@ with $\theta$ the Shields number defined as
     \theta = \frac{U^2}{RK^2R_h^{\frac{1}{3}}d_{50}} 
 \end{equation}
 
-This solid discharge corresponds to an equilibrium concentration $C_{eq}=\frac{q_s \rho_s}{Q}$. 
-When the solid discharge becomes higher than the transport capacity $C > C_{eq}$, the sediment flux corresponds to a deposition flux. Similarly, when the solid discharge is lower than the transport capacity $C<C_{eq}$, the flux becomes a erosion flux as described by the following equation :
+An equilibrium concentration is then defined as $C_{eq}=\frac{q_s \rho_s}{Q}$. 
+When the solid discharge becomes higher than the transport capacity $C > C_{eq}$, the sediment flux becomes a deposition flux. Similarly, when the solid discharge is lower than the transport capacity $C<C_{eq}$, the flux becomes a erosion flux as described in the following equation :
 \begin{equation}
     q_s = \left\{
         \begin{array}{ll}
@@ -130,7 +153,7 @@ When the solid discharge becomes higher than the transport capacity $C > C_{eq}$
     \right.
 \end{equation}
 where $\alpha$ is an adjustment coefficient to the new equilibrium for suspension \cite{}. % ref 13 de la note suspension
- It represents the velocity with which the sediment system tends to its new equilibrium state.
+It represents the velocity with which the sediment system tends to its new equilibrium state.
 The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{stokes_fall} or the Camenen formula \cite{} % ref 12 de la note suspension
 
 
@@ -143,6 +166,7 @@ The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{sto
 \nomenclature{$w_s$}{Fall velocity \nomunit{$m.s^{-1}$}}
 \nomenclature{M}{Partheniades constant \nomunit{$kg.m^{-2}.s^{-1}$}}
 
+%%%%%%%%% EVOLUTION DES FONDS %%%%%%%%%
 \subsubsection{Bed evolution}
 
 The bed evolution of the layer i during $\Delta t$ is computed with the solid discharges of deposition and erosion of the different layers :
@@ -159,13 +183,22 @@ where the variation in height of the layer $i$ by deposition or erosion is noted
 
 %%%%%%%%%%%%%%%%%%%%%%% BEDLOAD %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Bedload}
+%%%%%%%%% EXNER %%%%%%%%%
+\subsubsection{Bed evolution}
  This module is based on the Exner equation (\ref{eq:exner}) to model gravel transport and bed evolutions in rivers or reservoirs. It does not take into account armoring and paving.
 
 \begin{equation}
      \rho_S (1-\rho) \frac{\partial Z_f}{\partial t} + \frac{\partial Q_s}{\partial x} = 0 
      \label{eq:exner}
 \end{equation}
+Resolution is done thanks to a finite volume scheme. The numerical flux term is computed with an uncentered scheme depending on the flow regime \cite{thesis_ung}. 
+The solid discharge $Q_s$ is computed with different transport formulae described below. 
+
 \nomenclature{$Z_f$}{cote du fond \nomunit{$m$}}
+
+Erosion height is uniform along the wet cross-section whereas deposition is horizontal (constant elevation). 
+For each horizontal deposition surface, the corresponding elevation is computed by linear interpolation of the curves generated by vertical discretization (cf Section \ref{planim}).
+The vertical discretization becomes time-consuming et can represent on its own more than 90\% of calculation time \cite{thesis_ung}. Clipping parameters can reduce the calls to vertical discretization process. 
 
 \begin{figure}[htb!]
     \centering
@@ -173,6 +206,9 @@ where the variation in height of the layer $i$ by deposition or erosion is noted
     \caption{Deposition and erosion mechanisms in \courlis}
     \label{fig:depo_ero}
 \end{figure}
+
+%%%%%%%%% FORMULES DE TRANSPORT %%%%%%%%%
+\subsubsection{Transport formulae for the solid discharge}
 
 Several transport formulae are available in \courlis-bedload :
 \begin{itemize}
@@ -185,5 +221,6 @@ Several transport formulae are available in \courlis-bedload :
 %%%%%%%%%%%%%%%%%%%%%%% Slope stability %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Slope stability}
 \label{talus_th}
+
 wip
 % page 20 note suspension
