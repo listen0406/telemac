@@ -24,7 +24,7 @@ class VnvStudy(AbstractVnvStudy):
         self.q_in = 0.45
         self.h_out = 0.35
 
-        # Analytic solution:
+        # Analytical solution:
         self.sol = BumpAnalyticSol(\
             flow='trans', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
@@ -261,7 +261,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=0,
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumptrans_free_surface_0',
             ylim=[0., 0.5],
             plot_bottom=True)
@@ -273,7 +273,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumptrans_free_surface',
             ylim=[0., 0.5],
             plot_bottom=True)
@@ -286,7 +286,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=0,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumptrans_froude_number_0',
             y_label='Fr',
             plot_bottom=False)
@@ -298,7 +298,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumptrans_froude_number',
             y_label='Fr',
             plot_bottom=False)
@@ -349,7 +349,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(6, 5),
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumptrans_elevation_1dslice_comparison_tf',
             markers=True,
             markevery=15,
@@ -362,7 +362,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_size=(6, 5),
             fig_name='img/bumptrans_froud_1dslice_comparison_tf',
             markers=True,
