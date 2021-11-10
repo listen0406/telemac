@@ -48,7 +48,9 @@ Vertical discretization is used to transform cross sections (2D) to unidimension
 \end{figure}
 
 \section{Sediment transport}
-\courlis was developped in 1990 by EDF to model fine particles transport for the emptying of the Grangent dam in 1995. The bedload module of \courlis was developped twenty years later and is developped since 2015 at the CIH.
+\courlis was developped in 1990 by EDF to model fine particles transport for the emptying of the Grangent reservoir in 1995. The bedload module of \courlis was developped twenty years later and is developped since 2015 by the CIH.
+
+Up to 5 sediment layers can be modeled in \courlis. Sediment layers are described in the geoC file (cf \ref{sedi_layers}) and caracterize uniform layers of sediment such as a sand layer, a silt layer and a bottom layer. 
 
 \begin{figure}[htb!]
     \centering
@@ -60,16 +62,100 @@ Vertical discretization is used to transform cross sections (2D) to unidimension
 %%%%%%%%%%%%%%%%%%%%%%% SUSPENSION %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Suspension}
 
+The advection-diffusion equation for suspended sediment transport transport link the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
 
-Krone law for deposition fluxes \cite{krone} and Parthéniades law for erosion fluxes \cite{partheniades}
-Engelund-Hansen formula \cite{engelund}
+\begin{equation}
+    \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{apports}
+\end{equation}
 
-\nomenclature{$C$}{Concentration en MES \nomunit{$g.L^{-1}$}}
-\nomenclature{$I_f$}{Pente du fond \nomunit{$m/m$}}
-\nomenclature{$I_{apports}$}{Pente d'équilibre pour les apports solides \nomunit{$m/m$}}
-\nomenclature{$k_x$}{Coefficient de dispersion longitudinal selon $x$ \nomunit{$m^2.s^{-1}$}}
-\nomenclature{$w_s$}{Vitesse de chute \nomunit{$m.s^{-1}$}}
-\nomenclature{M}{Coefficient d'érodabilité (ou de Parthéniades) \nomunit{$kg.m^{-2}.s^{-1}$}}
+$k_x$ is the longitudinal dispersion coefficient.
+
+Cohesive and non-cohesive sediment transport are supposed independant. 
+
+\subsubsection{Cohesive sediment fluxes}
+The shear stress for cohesive sediment is estimated as 
+\begin{equation}
+    \label{eq:contrainte_vase}
+    \tau = \frac{\rho g H U^2}{K_p^2 R_h^{\frac{4}{3}}}
+\end{equation}  
+with $K_p$ the skin friction coefficient. 
+
+Deposition flux for cohesive sediment is computed with the empirical Krone law \cite{krone}. % ref 27 de la note suspension
+\begin{equation}
+    \label{eq:krone}
+    D = \left\{
+        \begin{array}{ll}
+            w_s C \left(1- \frac{\tau}{\tau_{c, deposition}}\right) \qquad \textrm{if}\quad \tau < \tau_{c, deposition} , \\
+            0 \qquad \textrm{otherwise}\\
+        \end{array}
+    \right.
+\end{equation}
+where $\tau$ is the bed shear stress, $\tau_{cr, deposition}$ the critical bed shear stress for deposition and $w_s$ the fall velocity for silts. 
+ 
+Similarly, erosion flux is computed with the empirical Partheniades law \cite{partheniades} :% ref 33 de la note suspension
+
+\begin{equation}
+    \label{eq:parth}
+    E = \left\{
+        \begin{array}{ll}
+            M \left(\frac{\tau}{\tau_{c, erosion}} - 1 \right)  \qquad \textrm{if}\quad \tau > \tau_{c, erosion} , \\
+            0 \qquad \textrm{otherwise}\\
+        \end{array}
+    \right.
+\end{equation}
+where $\tau_{cr, erosion}$ is the critical bed shear stress for erosion and $M$ the Partheniades constant.
+
+\subsubsection{Non-cohesive sediment fluxes}
+Sand transport is supposed saturated and is estimated via the Engelund-Hansen formula \cite{engelund}. % ref 19 de la note suspension 
+This formula is valid for grain sizes between 0.15 mm and 0.9 mm ($d_{50}$) and low slope. 
+
+\begin{equation}
+    \label{eq:engelund}
+    q_s = 0.05 \sqrt{\frac{Rd_{50}^3}{g}} K^2 R_h^{\frac{1}{3}} \theta^{\frac{5}{2}}
+\end{equation}
+with $\theta$ the Shields number defined as
+\begin{equation}
+    \label{eq:shields}
+    \theta = \frac{U^2}{RK^2R_h^{\frac{1}{3}}d_{50}} 
+\end{equation}
+
+This solid discharge corresponds to an equilibrium concentration $C_{eq}=\frac{q_s \rho_s}{Q}$. 
+When the solid discharge becomes higher than the transport capacity $C > C_{eq}$, the sediment flux corresponds to a deposition flux. Similarly, when the solid discharge is lower than the transport capacity $C<C_{eq}$, the flux becomes a erosion flux as described by the following equation :
+\begin{equation}
+    q_s = \left\{
+        \begin{array}{ll}
+            \alpha w_s (C_{eq} - C)  \qquad \textrm{if}\quad C > C_{eq} , \\
+            \alpha w_s (C - C_{eq})  \qquad \textrm{otherwise}\\
+        \end{array}
+    \right.
+\end{equation}
+where $\alpha$ is an adjustment coefficient to the new equilibrium for suspension \cite{}. % ref 13 de la note suspension
+ It represents the velocity with which the sediment system tends to its new equilibrium state.
+The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{stokes_fall} or the Camenen formula \cite{} % ref 12 de la note suspension
+
+
+\nomenclature[G]{$\alpha$}{Adjustment coefficient to the new equilibrium for suspension \nomunit{$\emptyset$}}
+
+\nomenclature{$C$}{Suspended sediment concentration \nomunit{$g.L^{-1}$}}
+\nomenclature{$I_f$}{Bottom slope \nomunit{$m/m$}}
+\nomenclature{$I_{solid\ inflows}$}{Equilibrium slope for solid inflows \nomunit{$m/m$}}
+\nomenclature{$k_x$}{Longitudinal dispersion coefficient along the $x$ axis \nomunit{$m^2.s^{-1}$}}
+\nomenclature{$w_s$}{Fall velocity \nomunit{$m.s^{-1}$}}
+\nomenclature{M}{Partheniades constant \nomunit{$kg.m^{-2}.s^{-1}$}}
+
+\subsubsection{Bed evolution}
+
+The bed evolution of the layer i during $\Delta t$ is computed with the solid discharges of deposition and erosion of the different layers :
+\begin{equation}
+    \Delta h_{i, deposition}(\Delta t) = \frac{q_{deposition}\Delta t}{C_i}
+\end{equation}
+\begin{equation}
+    \Delta h_{i, erosion}(\Delta t)  = -\left(\sum h_{k, (\Delta t - \Delta t_1)} + \frac{q_{erosion}\Delta t_1 }{C_{i}}\right)
+\end{equation}
+where the variation in height of the layer $i$ by deposition or erosion is noted $\Delta h_i$ end the height of the layer $k$ eroded between $\Delta t_1$ and $\Delta t$ is noted $h_{k, (\Delta t - \Delta t_1)}$.
+
+\nomenclature[G]{$\Delta h_i$}{Height evolution of the sediment layer $i$ by deposition or erosion \nomunit{$m$}}
+\nomenclature[N]{$h_{i, \Delta t - \Delta t_1}$}{Height of the sediment layer $i$ eroded between $\Delta t_1$ and $\Delta t$ \nomunit{$m$}}
 
 %%%%%%%%%%%%%%%%%%%%%%% BEDLOAD %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Bedload}
@@ -95,3 +181,9 @@ Several transport formulae are available in \courlis-bedload :
 	\item Recking (2013) \cite{recking2013} 
 	\item Recking (2015) \cite{recking2015}
 \end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%% Slope stability %%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Slope stability}
+\label{talus_th}
+wip
+% page 20 note suspension
