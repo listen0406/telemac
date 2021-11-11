@@ -1,9 +1,8 @@
 """
-Function to lineraize stuff
+Functions to linearize stuff
 """
 import numpy as np
-import scipy as sc
-import scipy.spatial.distance as sc
+from scipy.spatial.distance import euclidean
 
 
 def linspace_seg(point1, point2, length, end=False):
@@ -64,7 +63,6 @@ def curvilinear_abscissa(coord_poly):
     for i in range(len(coord_poly)-1):
         coord_point_1 = coord_poly[i, :]
         coord_point_2 = coord_poly[i+1, :]
-        curv_absc[i+1] = curv_absc[i] + sc.euclidean(coord_point_1,
-                                                     coord_point_2)
+        curv_absc[i+1] = curv_absc[i] + euclidean(coord_point_1, coord_point_2)
 
     return curv_absc

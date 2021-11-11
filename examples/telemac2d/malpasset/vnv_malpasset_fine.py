@@ -35,6 +35,11 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('fine:T2DRES',
+                            'f2d_malpasset-fine.slf',
+                            eps=[1.E-8])
+
     def _post(self):
         """
         Post-treatment processes
