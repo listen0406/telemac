@@ -1416,7 +1416,8 @@ class Telemac2DStudy(object):
                                                      [pt[1] for pt in locs[i]]).tolist(),
                                           dtype=np.float64)
                         self.Hx_inst[curr_time][var][i] = \
-                                    np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum()                      
+                                    np.logical_and(~np.isnan(mask_h),mask_h > wet_threshold).sum() / \
+                                    float(len(locs[i]))
                         del mask_h
                     del fld_interp
                     if var.upper() == 'Z':

@@ -526,8 +526,6 @@ class EnKF:
                                 ens_obs[v][t]['std'][i] = max(obs_err.R_rms[instr][v]['coeff']*
                                                               abs(ens_obs[v][t]['val'][i]),
                                                               obs_err.R_rms[instr][v]['fixed min'])
-                            if obs_err.R_rms[instr][v]['kind'].lower() == 'size ratio':
-                                ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['coeff']*len(ens_obs[v][t]['loc'][i])
                             elif obs_err.R_rms[instr][v]['kind'].lower() == 'fixed':
                                 ens_obs[v][t]['std'][i] = obs_err.R_rms[instr][v]['fixed val']
                             if 'increase on subwindows up to' in obs_err.R_rms[instr][v]:
