@@ -9,12 +9,13 @@
 %
 This case is an example of the use of the MICROPOL module of \waqtel coupled with
 \telemac{2D}.
-%
+% 
 \section{Description}
 %
+
 A 50~m long and 2.5~m wide rectangular basin at rest is considered
 with flat bathymetry and elevation at 0~m.
-%
+
 \section{Computational options}
 %
 \subsection{Mesh}
@@ -38,88 +39,112 @@ in the \telemac{2D} \telkey{STEERING FILE}.\\
 %
 5 tracers are considered:
 \begin{itemize}
-\item suspended sediments ($SS$) ($kg\slash m^3$),
-\item bed sediments ($SF$) ($kg\slash m^2$),
-\item micro-pollutant species in dissolved form($C$) ($Bq\slash m^3$),
-\item fraction adsorbed by suspended sediments($C_{ss}$) ($Bq\slash m^3$),
-\item fraction adsorbed by bed sediments ($C_{ff}$) ($Bq\slash m^2$).
+\item suspended sediments ($SS$) (kg/m\textsuperscript{3}),
+\item bed sediments ($SF$) (kg/m\textsuperscript{2}),
+\item micro-pollutant species in dissolved form($C$) (Bq/m\textsuperscript{3}),
+\item fraction adsorbed by suspended sediments($C_{ss}$) (Bq/m\textsuperscript{3}),
+\item fraction adsorbed by bed sediments ($C_{ff}$) (Bq/m\textsuperscript{2}).
 \end{itemize}
 %
-The settling velocity $w$ (m/s) and the exponential decay contstant $L$ ($s^{-1}$) are adapted in each test case in order to individually model sedimentation, sorption, desorption and decay. 
-in the \waqtel \telkey{STEERING FILE}.
+The settling velocity $w$ (m/s) and the exponential decay contstant $L$ (s\textsuperscript{-1}) are adapted in each test case in order to individually model sedimentation, sorption, desorption and decay. The distribution coefficient $K_d$ (l/g) is set at a value of 1. All other parameters are taken with the default values in the \waqtel \telkey{STEERING FILE}.
 %
 \subsection{Initial and Boundary Conditions}
 %
-The initial water depth is 1~m with a fluid at rest.\\
-%
+The initial water depth is 1~m with a fluid at rest. 
 The initial values for tracers are homogeneous in each test cases:\\
-1 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 0).\\
+\begin{itemize}
+  \item
+    The first test case is a simple sorption with no sedimentation or erosion.
 
-2 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
-
-3 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
-
-4 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0, 0).\\
-
-5 : ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 1.13E-7).\\
+    ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0, 0).\\
+  \item
+    Test case 2 evaluate deposition of S.P.M in the bassin at rest.
+    
+($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
+\item
+  The third test case evaluate both sorption of micropollutants from dissolved form toward S.P.M., and deposition.
+  
+($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
+  \item
+    Test case 4 evaluate both desorption of micropollutants from S.P.M toward dissolved form, and deposition.
+    
+ ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 0).\\
+  \item
+    Test case 5 is equivalent to test case 4 but a law of exponential micropollutant decay is added.
+    
+($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (4E-7, 1.13E-7).\\
+\end{itemize}
  %
 There are only closed lateral boundaries with free slip condition and no
 friction at the bottom.
 %
 \subsection{General parameters}
 %
-The time step is 1~h = 3,600~s for a simulated period of 8,760~h = 365~days.
+The time step is 1~h = 3,600~s for a simulated period of 3200~h = 133~days.
 %
-\subsection{Numerical parameters}
-%
-Basin at rest (no advection nor diffusion).
-%
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
-%
-\section{Results}
-%
-Next figures show the 5 tracers evolution along time for each test case.
+\subsection{Analytic solution}\label{Analytic}
+An analytical solution can be calculated in the case of simple steady hydrodynamic conditions:
+\begin{itemize}
+\item With an unitary constant water depth ($h=1$) and no erosion ($U=0$) the deposition flux $SED$ follows:
+  $$SED = w~SS$$
+  and the suspended sediment concentration ($SS$) is:
 
-%All of them rather quickly reach an asymptote.
-Dissolved micropollutant, suspended load and asorbed suspended load quickly
-reach the asymptote.
-Bed sediments and adsorbed bed sediment vary in time.
+  $$ SS(t) = SS_0~e^{-wt}$$
+
+  Similarly the bottom sediments follow:
+  $$SF(t)=SF_{0} +SS_0(1-e^{-wt})$$
+\item In the case where the settling velocity $w$ is nil, there is no sediment evolution and the exchanges remain exclusively in the micropollutant tracers. By setting the initial concentration of micropollutants adsorbed by SPM ($C_{ss}$) at 1~Bq/m\textsuperscript{3} and 0 otherwise, an analytic solution under these conditions is:
+  $$ C_{ss}(t)=\frac{SS_0}{SS_0+1}(1-e^{-k_{-1}(SS_0+1)t})$$
+  $$ C(t)=\frac{1}{SS_0+1}(SS_0+e^{-k_{-1}(SS_0+1)t})$$
+\end{itemize}
 %
+
+\section{Results}
+
+Next figures show the 5 tracers evolution along time for each test case.
+Micropol module results are compared with the analytic solutions from \ref{Analytic}.
+\paragraph{}
+Figure \ref{fig:waq2d_micropol:1} shows the results of a simple sorption with no sedimentation or erosion.
 \begin{figure} [H]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0_w_0.png}
-\caption{Tracers evolution for different tracers of the MICROPOL module}
- \label{fig:waq2d_micropol:res}
+\caption{Tracers evolution for test case 1}
+ \label{fig:waq2d_micropol:1}
 \end{figure}
-%
+
+\paragraph{}
+Figure \ref{fig:waq2d_micropol:2} evaluates deposition of S.P.M in the bassin at rest.
 \begin{figure} [H]
 \centering
-\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0_w_0.png}
- \caption{Tracers evolution for different tracers of the MICROPOL module}
- \label{fig:waq2d_micropol:res}
+\includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_0_0_0.png}
+ \caption{Tracers evolution for test case 2}
+ \label{fig:waq2d_micropol:2}
 \end{figure}
-%
+
+\paragraph{}
+Figure \ref{fig:waq2d_micropol:3} display both sorption of micropollutants from dissolved form toward S.P.M., and deposition results.
 \begin{figure} [H]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_1_0_0.png}
- \caption{Tracers evolution for different tracers of the MICROPOL module}
- \label{fig:waq2d_micropol:res}
+\caption{Tracers evolution for test case 3}
+ \label{fig:waq2d_micropol:3}
 \end{figure}
-%
+
+\paragraph{}
+On figure Figure \ref{fig:waq2d_micropol:4} is shown both desorption of micropollutants from S.P.M toward dissolved form, and deposition.
 \begin{figure} [H]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_0_1_0.png}
- \caption{Tracers evolution for different tracers of the MICROPOL module}
- \label{fig:waq2d_micropol:res}
+ \caption{Tracers evolution for test case 4}
+ \label{fig:waq2d_micropol:4}
 \end{figure}
-%
+\paragraph{}
+Results of figure \ref{fig:waq2d_micropol:5} are equivalent to test case 4 but a law of exponential micropollutant decay is added.
 \begin{figure} [H]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/res_tracers_1_0_0_1_0_decay.png}
- \caption{Tracers evolution for different tracers of the MICROPOL module}
- \label{fig:waq2d_micropol:res}
+ \caption{Tracers evolution for test case 5}
+ \label{fig:waq2d_micropol:5}
 \end{figure}
 
 \section{Conclusion}
