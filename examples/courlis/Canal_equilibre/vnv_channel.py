@@ -62,7 +62,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-
         from postel.plot1d import plot1d
 
         # Selection to display
