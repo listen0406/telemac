@@ -596,8 +596,7 @@ use the options --validation/reference/user/release/theory to compile only one
             if code_name not in ['telapy',
                                  'mascaret',
                                  'nestor',
-                                 'coupling',
-                                 'courlis']:
+                                 'coupling']:
                 # Path to the dictionary
                 dictionary = path.join(root, 'sources', code_name,
                                        code_name+'.dico')
@@ -611,6 +610,12 @@ use the options --validation/reference/user/release/theory to compile only one
                 exe_path = path.join(\
                         root, 'builds', CFGS.cfgname,
                         'bin', 'damocles'+cfg['SYSTEM']['sfx_exe'])
+                if code_name == 'courlis':
+                    dictionary = path.join(root,
+                                           'sources',
+                                           'mascaret',
+                                           'mascaret.dico')
+                print(dictionary)
                 generate_ref_from_dict(\
                         exe_path, dictionary, latex_file, lng,
                         options.cleanup or options.fullcleanup,

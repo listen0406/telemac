@@ -235,6 +235,11 @@
           WRITE(NFIC,'(3A)') "French keyword : & \telkey{",
      &                         TRIM(MYDICO(IKEY)%KNOM(1)),"}\\"
         ENDIF
+        ! Pathnode if Mascaret-Tracer-Courlis dico
+        IF (trim(MYDICO(IKEY)%PATHNODE) .NE. "") THEN
+          WRITE(NFIC,'(A)') "XML pathnode : &",
+     &                      TRIM(MYDICO(IKEY)%PATHNODE),"\\"
+        ENDIF
         WRITE(NFIC,'(a)') "\end{tabular}"
         WRITE(NFIC,'(A)') "\\"
         ! The help informations
