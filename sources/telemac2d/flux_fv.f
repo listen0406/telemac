@@ -2,8 +2,8 @@
                         SUBROUTINE FLUX_FV
 !                       ******************
 !
-     &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,DT,
-     & FLUHTEMP,LEO,GPRDTIME,NEISEG,UBOR,VBOR)
+     &(W,LIMPRO,NUBO,VNOIN,FLUX,FLUSORT,FLUENT,FLBOR,ELTSEG,IFABOR,
+     & FLUHTEMP,NEISEG,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC2D
@@ -12,7 +12,6 @@
 !>@brief    Compute fluxes for finite volume numerical schemes
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!>@param  [in,out]  DT         TIME STEP
 !>@param  [in]      ELTSEG     SEGMENT NUMBERS PER ELEMENT
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUHBOR    BORD FLUX FOR TRACER
@@ -21,9 +20,7 @@
 !>@param  [in,out]  FLUENT     MASS FLUX INLET FROM TN TO TN+1
 !>@param  [in,out]  FLUSORT    MASS FLUX OUTLET FROM TN TO TN+1
 !>@param  [in,out]  FLUX       FLUX
-!>@param  [in]      GPRDTIME   TEST TIME STEP BIGGER THAN GRAPHIC OUTPUT
 !>@param  [in]      IFABOR     ELEMENTS BEHIND THE EDGES OF A TRIANGLE
-!>@param  [in,out]  LEO        LOGICAL FOR GRAPHICAL OUTPUT
 !>@param  [in]      LIMPRO     TYPES OF BOUNDARY CONDITION
 !>@param  [in]      NEISEG     NEIGHBORS OF SEGMENT (FOR LIMITER)
 !>@param  [in]      NUBO       GLOBAL INDICES OF EDGE EXTREMITIES
@@ -35,34 +32,25 @@
 !
       USE BIEF_DEF
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : PTINIG,BNDCIN,NPOIN,NPTFR,
-     &                            MESH,NELEM,NSEG,SORDER,
-     &                            ICIN,LT,TMAX,AT
+      USE DECLARATIONS_TELEMAC2D, ONLY : BNDCIN,NPOIN,NPTFR,MESH,NELEM,
+     &                                   NSEG,ICIN
       USE INTERFACE_TELEMAC2D, EX_FLUX_FV => FLUX_FV
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       IMPLICIT NONE
-      LOGICAL, INTENT(INOUT) :: LEO
       INTEGER, INTENT(IN) :: LIMPRO(NPTFR,6)
       INTEGER, INTENT(IN) :: NUBO(2,*)
       INTEGER, INTENT(IN) :: ELTSEG(NELEM,3),IFABOR(NELEM,*)
       INTEGER, INTENT(IN) :: NEISEG(2,NSEG)
       DOUBLE PRECISION, INTENT(IN) :: VNOIN(3,*)
-      DOUBLE PRECISION, INTENT(IN) :: GPRDTIME
       DOUBLE PRECISION, INTENT(INOUT) :: FLUX(NPOIN,3),FLUSORT,FLUENT
-      DOUBLE PRECISION, INTENT(INOUT) :: DT,W(3,NPOIN)
+      DOUBLE PRECISION, INTENT(INOUT) :: W(3,NPOIN)
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLBOR
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FLUHTEMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: UBOR,VBOR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-!
-      LOGICAL THEEND
-      INTEGER IS
-      DOUBLE PRECISION RESTE
-!
-!-----------------------------------------------------------------------
 !
       CALL HYD_FV(NUBO,W,VNOIN,ELTSEG,FLUX,IFABOR,FLUHTEMP,NEISEG)
 !
@@ -71,31 +59,12 @@
       ENDIF
 !
       IF((ICIN.EQ.1).AND.(BNDCIN.EQ.1)) THEN
-        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,DT,
+        CALL CDL_CIN(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,
      &               UBOR,VBOR)
       ELSE
         CALL CDL_FV(LIMPRO,W,FLUX,FLUENT,FLUSORT,FLBOR,UBOR,
      &              VBOR)
       ENDIF
-!
-      IF(SORDER.EQ.2)THEN
-        THEEND =.FALSE.
-        LEO    =.FALSE.
-        IF((TMAX-AT).LE.DT)THEEND=.TRUE. !LAST TIME STEP
-!       ADAPT DT TO TAKE INTO ACCOUNT GRAPHIC OUTPUT
-        IS=CEILING(AT/GPRDTIME)
-        RESTE=IS*GPRDTIME-AT
-!
-        IF(THEEND.OR.
-     &    (RESTE.LE.DT.AND.
-     &     RESTE.GT.EPSILON(RESTE).AND.LT.GT.PTINIG))THEN
-!         HERE THERE IS GRAPHICAL OUTPUT
-          LEO = .TRUE.
-          DT=MIN(RESTE,DT)
-        ENDIF
-      ENDIF
-!
-      DT = MIN(DT,TMAX-AT)
 !
 !-----------------------------------------------------------------------
 !

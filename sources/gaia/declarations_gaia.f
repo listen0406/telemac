@@ -881,6 +881,10 @@
 !
       INTEGER SCHDSED
 !
+!>    Finite volume scheme for diffusion of suspended sediments in 2D
+!
+      INTEGER MVIST_SED
+!
 !     Sediment vertical profiles
 !
       INTEGER, ALLOCATABLE :: VERPROSED(:)

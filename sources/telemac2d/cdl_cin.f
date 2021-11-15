@@ -2,7 +2,7 @@
                         SUBROUTINE CDL_CIN
 !                       ******************
 !
-     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,DT,UBOR,VBOR)
+     &(LIMPRO,UA,CE,FLUENT,FLUSORT,FLBOR,UBOR,VBOR)
 !
 !***********************************************************************
 ! TELEMAC 2D
@@ -36,7 +36,6 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  CE         FLUX
-!>@param  [in,out]  DT         TIME STEP
 !>@param  [in,out]  FLBOR      IN AND OUT WATER MASS FLUX
 !>@param  [in,out]  FLUENT     ENTERING MASS FLUX
 !>@param  [in,out]  FLUSORT    EXITING MASS FLUX
@@ -50,18 +49,17 @@
       USE INTERFACE_TELEMAC2D, EX_CDL_CIN => CDL_CIN
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC2D, ONLY: NPOIN,NPTFR,HBOR,GRAV,
-     &                            CFLWTD,MESH,EPS_FV,NUMLIQ,
+     &                            MESH,EPS_FV,NUMLIQ,
      &                            NFRLIQ,NDEBIT,T2D_FILES,T2DIMP,
      &                            LIUBOR
       USE DECLARATIONS_TELEMAC, ONLY: KDIR,KNEU,KENT
-      USE INTERFACE_PARALLEL, ONLY : P_MIN,P_SUM
+      USE INTERFACE_PARALLEL, ONLY : P_SUM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)             :: LIMPRO(NPTFR,6)
       DOUBLE PRECISION, INTENT(IN)    :: UA(3,NPOIN)
-      DOUBLE PRECISION, INTENT(INOUT) :: DT
       DOUBLE PRECISION, INTENT(INOUT) :: CE(NPOIN,3),FLUENT,FLUSORT
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: FLBOR
       TYPE(BIEF_OBJ) , INTENT(INOUT)  :: UBOR,VBOR
@@ -77,7 +75,7 @@
       DOUBLE PRECISION FHPLUS,FUPLUS,FHMOINS,FUMOINS
       DOUBLE PRECISION A,A1,A2,A3,ALPHA0,ALPHA1,ALPHA2,C,VP1,VP2 ,VP3
       DOUBLE PRECISION HG ,RHG,HRHG,UG,VG,DEST,RVG,CA1,AM
-      DOUBLE PRECISION UIN,VIN,HUIN,HVIN,SIGMAX,DTL,UNORM
+      DOUBLE PRECISION UIN,VIN,HUIN,HVIN
       DOUBLE PRECISION OUTFLOW,Q2(NFRLIQ)
 !
       SQ2   = SQRT(2.D0)
@@ -208,7 +206,6 @@
                   VG=0.D0
                   FHMOINS = 0.D0
                   FUMOINS = 0.D0
-                  SIGMAX = 1.D-2
                 ELSE
                   IF (VP2*VP3.LE.0.D0) THEN
 !
@@ -282,7 +279,6 @@
                 FHMOINS = 0.D0
                 FUMOINS = 0.D0
                 VG=0.D0
-                SIGMAX=1.E-2
               ELSE
                 CA1= 1.D0/(GRAV*SQ2*A1)**(1.D0/3.D0)
                 CALL ZEROPSI(-0.5D0,AM,NIT,CA1,A2)
@@ -296,7 +292,6 @@
                   VG=0.D0
                   FHMOINS = 0.D0
                   FUMOINS = 0.D0
-                  SIGMAX=1.D-2
                 ELSE
                   UG=-AM*A2/(AM-2.D0)
                   VG=RVG/HG
@@ -331,10 +326,6 @@
             FUMOINS = UG*(FHMOINS + HRHG*ALPHA1)
      &      + HG*HG*ALPHA2
 !
-            SIGMAX= RHG
-            UNORM=SQRT(UG *UG + VG*VG)
-            SIGMAX=MAX( 1.D-2, RA3 *SIGMAX +UNORM )
-!
 !           CALCUL DES FLUX ET ROTATION INVERSE
 !
  200        CONTINUE
@@ -352,9 +343,6 @@
             FLUV(K) = +VNY1*FLUTMP+VNX1*FLUV(K)
 !
 !           CORRECTION OF THE TIME STEP
-!
-            DTL = CFLWTD*MESH%DTHAUT%R(IS)/SIGMAX
-            DT  = MIN(DT, DTL)
 !
             GOTO 1000
 100         CONTINUE
@@ -396,7 +384,6 @@
 !
         ENDDO
       ENDIF
-      IF(NCSIZE.GT.1)DT=P_MIN(DT)
 !
 !-----------------------------------------------------------------------
 !
