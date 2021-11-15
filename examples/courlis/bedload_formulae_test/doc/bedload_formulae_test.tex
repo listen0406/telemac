@@ -87,12 +87,25 @@ Case number & Formula & Slope (\%) & Inflow (m$^3$/s) & Sediment distribution\\
 
 \subsection{Numerical parameters}
 
-
+The mascaret kernel used is Sarap, with a duration of 2 s and a time step of 1 s.
 
 \section{Results}
 
+Figure \ref{fig:bedload} compares the numerical solution given by the
+code to a reference solution for each test case. It shows a very good
+agreement between simulated and expected results.
 
+\begin{figure}[h]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{../img/flux_error.png}
+ \caption{Comparison between simulated and expected bedload fluxes.}
+ \label{fig:bedload}
+\end{figure}
 
 \section{Conclusion}
+
+Courlis is able to reproduce the accurate bedload fluxes for different
+transport formulae, slope conditions, input discharges and grain size
+distribution.
 
 
