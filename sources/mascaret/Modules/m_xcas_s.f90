@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2020 EDF-CEREMA ==
+!== Copyright (C) 2000-2021 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -24,7 +24,7 @@ module m_xcas_s
 !  Comments: A reader for Mascaret .xcas file
 !     Please do not use for anything else (not a xml parser)
 !
-! VERSION : V8P2R0              EDF-CEREMA
+! VERSION : V8P3R0              EDF-CEREMA
 !
   implicit none
 

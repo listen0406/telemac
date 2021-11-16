@@ -27,7 +27,7 @@ subroutine  LIAISON_SIPHON      ( &
 ! *********************************************************************
 ! PROGICIEL : MASCARET        S. DELMAS    C. COULET
 !                             
-! VERSION : V8P2R0         EDF-CEREMA-ARTELIA
+! VERSION : V8P3R0         EDF-CEREMA-ARTELIA
 ! *********************************************************************
 !  FONCTION :
 !  --------
