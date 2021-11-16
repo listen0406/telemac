@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2020 EDF-CEREMA ==
+!== Copyright (C) 2000-2021 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -75,7 +75,7 @@ subroutine  REZO    ( &
 !                             F. ZAOUI
 !                             S. DELMAS       C. COULET
 !
-! VERSION : V8P2R0               EDF-CEREMA-ARTELIA
+! VERSION : V8P3R0               EDF-CEREMA-ARTELIA
 ! *********************************************************************
 ! FONCTION :
 !
