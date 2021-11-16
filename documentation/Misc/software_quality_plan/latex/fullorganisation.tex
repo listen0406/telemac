@@ -33,7 +33,7 @@ Figure~\ref{figOrga}.
   \draw[->] (UNIT) -- (SPA.center);
   \draw[-] (WP) -- node [above, yshift=-.1cm] {\small{Development}} (DA);
   \draw[-] (CH) -- (TDT);
-  \draw[-] (TDT) -- node [right, xshift=1cm, yshift=-.1cm] {\small{Forum, CUE}} (SPA.center);
+  \draw[-] (TDT) -- node [right, xshift=1cm, yshift=-.1cm] {\small{Forum, GitLab}} (SPA.center);
   \draw[-] (SPA.center) -- (DA);
   \draw[->] (DA) -- (DIS);
 
@@ -51,6 +51,7 @@ In Table~\ref{aqTable} the level 1 and level 2 Quality handler for every
 \telemacsystem{} activities. The nominative list is given in the ``Nominative
 list of people in \telemacsystem'' in~\ref{peopleoftelma}.
 
+\begin{landscape}
 \begin{table}[H]
 \begin{tabular}{*{8}{c}}
 \toprule
@@ -62,10 +63,11 @@ N2 & CHs & CHs         & CHs          & CHs         & CHs        & CHs       & C
 \end{tabular}
 \caption{\label{aqTable}Quality Handlers for each activity}
 \end{table}
+\end{landscape}
 
 \section{Coordination}
 
-\begin{table}[H]
+\begin{table}[h!]
 \begin{tabular}{cc}
 \toprule
 Job & Roles \\
@@ -95,7 +97,7 @@ PM &
 
 \section{\telemacsystem{} activities for each role}
 
-\begin{table}[H]
+\begin{table}[h!]
 \begin{tabular}{cc}
 \toprule
 Job & Roles \\
@@ -117,7 +119,7 @@ PM &
 \itemsep-5pt
 \item Organises and dispatches the tasks between the developers, in accordance
   with their hierarchy.
-\item Dispatches the corrective actions coming from the CUE tickets.
+\item Dispatches the corrective actions coming from the Issues tickets.
 \item In charge of the ADEPHE meetings.
 \item Has the final decision on the integration of developments.
 \item Delegates those tasks to the CHs if necessary.
@@ -153,7 +155,7 @@ Kernel hand. &
 \begin{itemize}
 \itemsep-5pt
 \item In charge of the integration of new development and of their coherence.
-\item In charge of the CUE, of its application and its good use.
+\item In charge of the Issue, of its application and its good use.
 \item In charge of the source code and its coherence.
 \end{itemize}
 \end{minipage}\\
