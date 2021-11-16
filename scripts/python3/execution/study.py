@@ -98,17 +98,22 @@ class Study():
                                        dico_file=self.dico_file)
 
             else:
-                self.cas = MascaretCas(self.steering_file)
+                self.cas = MascaretCas(self.steering_file,
+                                           check_files=False)
 
             # Mascaret : conversion at the execution of the .cas file into
             #            .xcas file
             if self.cas.file_type == 'cas':
                 self.cas.xcas_filename = \
-                    self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas'
+                    path.join(path.dirname(self.cas.cas_filename),
+                    self.cas.cas_filename.split(sep)[-1].split('.')[0]+'.xcas')
+                cas_filename = self.cas.cas_filename
                 self.cas.write_xcas_file()
                 self.steering_file = self.cas.xcas_filename
                 self.cas = MascaretCas(self.steering_file,
-                                           dico_file=self.dico_file)
+                                           dico_file=self.dico_file,
+                                           check_files=False)
+                self.cas.cas_filename = cas_filename
 
             chdir(pwd)
             return

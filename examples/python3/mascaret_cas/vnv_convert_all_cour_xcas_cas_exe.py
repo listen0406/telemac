@@ -32,7 +32,8 @@ class VnvStudy(AbstractVnvStudy):
         import shutil
 
         current_folder = getcwd()
-        vnv_folder = path.join(current_folder, "vnv_convert_all_xcas_cas_exe")
+        vnv_folder = path.join(current_folder,
+                "vnv_convert_all_cour_xcas_cas_exe")
         if path.exists(vnv_folder):
             shutil.rmtree(vnv_folder)
             mkdir(vnv_folder)
@@ -91,12 +92,13 @@ class VnvStudy(AbstractVnvStudy):
 
             print("\n")
 
-            self.add_command('vnv_all_xcas_cas_exe_fr_' + test_case,
-                             'mascaret.py ' + fr_filename)
+            self.add_study('vnv_all_xcas_cas_exe_fr_' + test_case,
+                           'mascaret',
+                           en_filename)
 
-            self.add_command('vnv_all_xcas_cas_exe_en_' + test_case,
-                             'mascaret.py ' + en_filename)
-
+            self.add_study('vnv_all_xcas_cas_exe_en_' + test_case,
+                           'mascaret',
+                           fr_filename)
 
     def _check_results(self):
         """
