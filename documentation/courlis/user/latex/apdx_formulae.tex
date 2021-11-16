@@ -1,0 +1,176 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% MPM %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Meyer-Peter \& Müller(1948)}
+
+The most common formula, and still currently used nowadays, is the Meyer-Peter \& Müller \cite{MPM} formula also noted MPM. 
+It was elaborated from bedload experiments in flumes for median grain sizes between 0.4 à 29 mm. 
+Sediment transport is computed above a critical stress $\tau_c = 0.047$ and the solid transport rate is computed from :
+\begin{equation}
+    Q_s =8 B\sqrt{R g d_{50}^3} \left(\theta^*-\theta_c \right)^{\frac{3}{2}}
+\end{equation}
+where the adimensional efficient shear stress $\theta^*$ is defined as
+\begin{equation}
+	\theta^* = \left(\frac{K}{K_p}\right)^{\frac{3}{2}} \theta
+\end{equation}
+$d_{50}$ is the median grain diameter and $R$ the relative reduced density $R=\frac{\rho_s}{\rho_w}-1$.
+
+The Shields parameter $\theta$ is computed from 
+\begin{equation}
+    \label{eq:shields}
+    \theta = \frac{U^2}{RK^2R_h^{\frac{1}{3}}d_{50}} 
+\end{equation}
+
+\nomenclature{$U$}{Average velocity across section \nomunit{$m.s^{-1}$}}
+\nomenclature{$d_m$}{Mean diameter \nomunit{$m$}}
+\nomenclature{$R$}{Relative reduced density \nomunit{$\emptyset$}}
+\nomenclature{$\rho_s$}{Sediment density \nomunit{$kg.m^{-3}$}}
+\nomenclature{$\rho_w$}{Water density \nomunit{$kg.m^{-3}$}}
+\nomenclature{$Q_s$}{Solid discharge \nomunit{$m^3.s^{-1}$}}
+\nomenclature{$B$}{Bed width \nomunit{$m$}}
+\nomenclature{$d_{50}$}{Median diameter \nomunit{$m$}}
+\nomenclature{$K_p$}{Skin friction coefficient \nomunit{$m^{\frac{1}{3}}.s^{-1}$}}
+\nomenclature{$\theta$}{Shields number \nomunit{$\emptyset$}}
+\nomenclature{$\tau$}{Shear stress \nomunit{$Pa$}}
+\nomenclature{$u^*$}{Vitesse de frottement sur le fond \nomunit{$m.s^{-1}$}}
+\nomenclature{$\tau_c$}{Critical shear stress \nomunit{$Pa$}}
+\nomenclature{$\theta_c$}{Critical Shields number \nomunit{$\emptyset$}}
+\nomenclature{$\theta^*$}{Adimensional efficient shear stress \nomunit{$\emptyset$}}
+\nomenclature{$\tau^*$}{Efficient shear stress  \nomunit{$Pa$}}
+\nomenclature{$\Phi^*$}{Einstein number \nomunit{$\emptyset$}}
+\nomenclature{$n$}{Porosity \nomunit{$\emptyset$}}
+\nomenclature{$\nu$}{Kinematic viscosity of water \nomunit{$Pa.s$}}
+\nomenclature{$d_{16}$}{Diameter for which 16\% of grains are smaller (fine fraction) \nomunit{$m$}}
+\nomenclature{$d_{84}$}{Diameter for which 84\% of grains are smaller (coarse fraction) \nomunit{$m$}}
+
+The MPM formula is not fit for sand transport nor high slopes problems. Moreover, it often underestimates gravel transport during periods of low flow \cite{lefort}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% LEFORT %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Lefort (2015)}
+Lefort \cite{lefort} defines an adimensional diameter $d_m^*$ such as:
+\begin{equation}
+	d_m^* = d_m {\left[\frac{gR}{\nu^2}\right]}^{\frac{1}{3}}
+\end{equation}
+where $\nu$ is the water kinematic viscosity.
+
+He calls $Q_0$ a transition discharge which separates partiel bedload from general bedload. Such discharge is chosen such as :
+\begin{equation}
+ 	\frac{Q_0}{B\sqrt{g(Rd_{m})^3}} = C(d_m^*) \left(\frac{d_m}{B}\right)^{\frac{1}{3}} \left(\frac{K}{K_p}\right)^{-0.5} J^{-m_0}
+\end{equation}
+with $C(d_m^*)$ a function to describe the Shields stress variation with the mean grain diameter:
+\begin{equation}
+	C(d_m^*) = 0.0444 \left[1+\frac{15}{1+d_m^*}-1.5\exp{\left(-\frac{d_m^*}{75}\right)}\right] 
+\end{equation}
+The shear stress increase with slope is done thanks to $m_0$ with 
+\begin{equation}
+	 m_0 = 1.6 +0.06 \log_{10}(J)
+\end{equation}
+
+The solid discharge is then estimated as :
+\begin{equation}
+	Q_s = 1.700 \: Q \: J^m \frac{R+1}{R^{1.65}} \left[0.5\left(\frac{d_{84}}{d_{50}}\frac{d_{50}}{d_{16}}\right)\right]^{0.2} C_{dune} \frac{F(Q)}{(R+1)(1-n)}
+\end{equation}
+with $m = 1.8 +0.08\log_{10}(J)$
+
+The term $0.5 \left(\frac{d_{84}}{d_{50}}\frac{d_{50}}{d_{16}}\right)$ relates to the particle size range.
+
+The dune correction coefficient $C_{dune}$ serves to model the increase in friction due to the development and the transport of dunes. It is set for grain diameters above 0.6 mm. According to Lefort \cite{lefort}, it has little influence on the results. 
+\begin{equation}
+	 C_{dune} = \left\{
+        \begin{array}{ll}
+            1-1.4\exp\left(-0.9 \left(\frac{K}{K_p}\right)^2\left(\frac{Q}{Q_0}\right)^{0.5}\right) \qquad \textrm{si}\quad d_m^*<14 \quad \textrm{et} \quad \frac{K}{K_p}<0.63, \\
+            1 \qquad \textrm{sinon}\\
+        \end{array}
+    \right.
+\end{equation}
+
+The discharge function $F$ describes the partial bedload of fine particles and general tranport, first bedload and then bedload and suspended load, via the following expression :
+\begin{equation}
+	F(Q) = \left\{
+        \begin{array}{ll}
+            0.06 \: C_M \: \frac{Q}{Q_0} \qquad \textrm{si}\quad Q<Q_0, \\
+            {\left[0.6{\left(1-0.938{\left(\frac{Q_0}{Q}\right)}^{0.284}\right)}^{1.66}\right]}^{m_z} \qquad \textrm{sinon}\\
+        \end{array}
+    \right.
+\end{equation}
+with $m_z$ the add-on exponent for solid discharge during the transition between bedload and suspension:
+\begin{equation}
+	m_z = \left\{
+        \begin{array}{ll}
+            1+\frac{0.38}{{d_m^*}^{0.45}} {\left(\frac{Q}{B\sqrt{gd_m^3}}\right)}^{0.192} \qquad \textrm{si}\quad Q>3.4Q_0, \\
+            1 \qquad \textrm{sinon}\\
+        \end{array}
+    \right.
+\end{equation}
+and $C_M$ a reduction factor of transport for partial bedload :
+
+\begin{equation}
+	C_M = \left\{
+        \begin{array}{ll}
+            \frac{1}{200}\left(\frac{Q}{B\sqrt{gJd_{m}^3}}+2.5\right) \qquad \textrm{si}\quad \frac{Q}{B\sqrt{gJd_{m}^3}}<200, \\
+            1 \qquad \textrm{sinon}\\
+        \end{array}
+    \right.
+\end{equation}
+
+Lefort \cite{lefort} also suggests an alternative to compute $\frac{K}{K_p}$ when this ratio is unknown. 
+This alternative can be activated in \courlis with \textbf{\fontfamily{pcr}\selectfont RAPPORT RUGOSITE AVEC QSTAR POUR LEFORT}. % Change for english keywords
+When set to \textbf{\fontfamily{pcr}\selectfont TRUE}, the friction coefficient ratio is given by :
+\begin{equation}
+	\frac{K}{K_p} = \left\{
+        \begin{array}{ll}
+            0.75 {\left(\frac{Q}{200B\sqrt{gJd_{84}^3}} \right)}^{0.23}  \qquad \textrm{if}\quad \frac{Q}{B\sqrt{gJd_{84}^3}}<200, \\
+            0.75 \qquad \textrm{otherwise}\\
+        \end{array}
+    \right.
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% RECKING 2013 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Recking (2013)}
+
+Recking formula \cite{recking2013} is based on the surface diameter $d_{84}$ to caracterize the bed friction and its ratio with the median diameter to caracterize the particle size range.
+Recking defines a mobility stress, to separate partial bedload to general bedload, also called Recking number \cite{lefort}, $\theta^*_m$. 
+This mobility stress is supposed constant for sands ($d_m < 2mm : \theta^*_m=0.045$) and is evaluated for other particles by :
+\begin{equation}
+	\theta^*_m = \left(5J + 0.06\right){\left(\frac{d_{84}}{d_{50}}\right)}^{4.4\sqrt{J}-1.5}
+\end{equation}
+The associate Shields stress is computed by :
+\begin{equation}
+	\theta_{84}^* = \frac{J}{Rd_{84} \left(\frac{2}{B}+74 p^{2.6}(gJ)^p \left(\frac{Q}{B}\right)^{-2p} d_{84}^{3p-1}\right)}
+\end{equation}
+with \[p = \left\{
+        \begin{array}{ll}
+            0.2275 \qquad \textrm{if}\quad \frac{Q}{B\sqrt{gJd_{84}^3}}<100, \\
+            0.3025 \qquad \textrm{otherwise}\\
+        \end{array}
+    \right.\]
+The Einstein number is then defined from this two stresses by :
+\begin{equation}
+	 \Phi = \frac{14{\theta_{84}^{*}}^{2.5}}{1+{\left(\frac{\theta^*_m}{\theta_{84}^*}\right)}^4}
+\end{equation}
+Finally, the solid discharge can be written as :
+\begin{equation}
+	Q_s = \frac{B}{1-n} \Phi \sqrt{gRd_{84}^3}
+\end{equation}
+where $n$ represents the sediment porosity, by default $n=0.25$. Its value can be changed by the user via the option \textbf{\fontfamily{pcr}\selectfont POROSITY}. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%% RECKING 2015 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Recking (2015)}
+In 2015, Recking add new estimations for the mobility stress to discriminate 
+
+% TRANSLATE
+a ajouté de nouvelles estimations pour la contrainte de mobilité en distinguant les morphologies de type seuils-mouilles et bancs alternés (où elle dépend du rapport $\frac{d_{84}}{d_{50}}$) des autres morphologies (particulièrement les rivières à lits plats et chenaux étroits) \cite{recking2015}. Pour ces dernières, l'expression de $\theta^*_m$ devient :
+\[ \theta^*_m = 1.5 J^{0.75} \]
+La morphologie n'impacte pas les résultats pour les rivières à sable, le nombre de Shields étant alors assez grand pour que les erreurs générées en moyennant la contrainte sur la section restent négligeables.
+
+Dans COURLIS, le choix de l'expression est contrôlée par l'option \textbf{\fontfamily{pcr}\selectfont MORPHOLOGY OPTION RECKING 2015} fixée par défaut à 1 pour les seuils mouilles et qui peut être changée à 2 par l'utilisateur pour utiliser l'expression ci-dessus.
+
+L'expression du nombre de Shields est également modifiée et est contrôlée par l'option \textbf{\fontfamily{pcr}\selectfont CALCUL SHIELDS AVEC LE DEBIT POUR RECKING}. Par défaut, celle-ci est évaluée via le débit (option = VRAI):
+\[ \theta_{84}^* = 0.015\frac{J}{R} {\left(\frac{Q}{B\sqrt{gJd_{84}^3}}\right)}^{2p} \frac{1}{p^{2.5}} \]
+avec \[p = \left\{
+        \begin{array}{ll}
+            0.23 \qquad \textrm{si}\quad \frac{Q}{B\sqrt{gJd_{84}^3}}<100, \\
+            0.31 \qquad \textrm{sinon}\\
+        \end{array}
+    \right.\]
+Autrement, le nombre de Shields est évalué via le rayon hydraulique:
+\[ \theta_{84}^* = \frac{JR_h}{Rd_{84}} \]
+
