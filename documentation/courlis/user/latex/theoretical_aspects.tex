@@ -213,9 +213,9 @@ With the bedload module, the vertical discretization process becomes time-consum
 
 Several transport formulae are available in \courlis-bedload :
 \begin{itemize}
-	\item Meyer-Peter and Muller (1948) \cite{MPM} : most commom transport formula, it is based on grain mouvement threshold concept and is valid for sediment sizes between 0.4 and 29 mm. This formula is not adapted to sand transport or high slopes channels and is known to underestimate transport at low flow rates. 
-	\item Lefort (2015) \cite{lefort} 
-	\item Recking (2013) \cite{recking2013} 
+	\item Meyer-Peter and Muller (1948) \cite{MPM} : most commom transport formula, it is based on grain mouvement threshold concept and is valid for sediment sizes between 0.4 and 29 mm and slopes between 0.4 and 2.4 \%. This formula is not adapted to sand transport or high slopes channels and is known to underestimate transport at low flow rates. 
+	\item Lefort (2015) \cite{lefort} $I<20\%$ $0.1mm<D_{50}<55mm$ wider range of particle sizes. relevant even with very high flow up to 28 000 m$^3/s$ Validate over 3400 lab data and 1000 field data. based on discharge, easier to measure and therefore better estimation for transport rate. Gravel. Still not reliable for low flow 
+	\item Recking (2013) \cite{recking2013} threshold formula $0.4mm<D<20mm$ $0.1\%<I<7\%$ 15 different reaches. Especially gravel beds. 
 	\item Recking (2015) \cite{recking2015}
 \end{itemize}
 
@@ -254,6 +254,7 @@ This model, based on a single threshold, remains simple and can still be improve
 \subsection{Coupling between \courlis and \mascaret}
 \label{coupling}
 
+The coupling between \courlis and \mascaret is weak. 
 Shallow water equations are solved independently by the \mascaret kernel during $n$ timesteps. Hydraulics variables are used by \courlis for solid transport calculations and bed evolutions are given back to \mascaret after $p$ timesteps. Each code uses its own timestep $\delta t_H$ and $\delta t_S$. The hydraulics timestep $\delta t_H$ is chosen by the user while the solid transport timestep $\delta t_S$ is set such as :
 $\Delta t = p \delta t_S = n \delta t_H$
 The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and pace. 
