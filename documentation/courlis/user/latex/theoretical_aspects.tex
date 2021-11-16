@@ -1,5 +1,5 @@
 \section{Hydrodynamics}
-\mascaret solves the shallow water equations for incompressible flow, hydrostatic pressure and uniforme distribution of velocities along the vertical axis. The flow slope and the horizontal curvature radius are supposed low. Wind effects on the free surface are also neglected. Flow is described on each section through mean velocity and mean free surface elevation. 
+\mascaret solves the shallow water equations for incompressible flow, hydrostatic pressure and uniform distribution of velocities along the vertical axis. The flow slope and the horizontal curvature radius are supposed low. Wind effects on the free surface are also neglected. Flow is described on each section through mean velocity and mean free surface elevation. 
 
 %%%%%%%%% ST VENANT %%%%%%%%%
 \subsection{Shallow water equations}
@@ -15,7 +15,7 @@ The shallow water equations with variable section are given below :
 \end{equation}
 
 with $S$ the wet area, $q_l$ the lateral inflows (confluence) in $m^2.s^{-1}$, $Q$ the mean discharge across the section, $Z$ the free surface elevation, $g$ the acceleration due to gravity and $J$ the mean energy dissipation rate.
-$\beta$ accounts for the variations of the real flow velocity accross the section \cite{mascaret_th_note}.
+$\beta$ accounts for the variations of the real flow velocity accross the section \cite{mascaret_guide}.
 
 \nomenclature{$S$}{Wet area \nomunit{$m^2$}}
 \nomenclature{$t$}{Time \nomunit{$s$}}
@@ -60,14 +60,14 @@ Up to 5 sediment layers can be modeled in \courlis. Sediment layers are describe
 
 \begin{figure}[htb!]
     \centering
-    \includegraphics[width=0.4\textwidth]{./graphics/layers.png}
+    \includegraphics[width=0.7\textwidth]{./graphics/layers.png}
     \caption{Sediment layers in \courlis}
     \label{fig:layers}
 \end{figure}
 
 The local shear stress can be decomposed into a stress associated to the skin friction, also called efficient shear stress, $\tau_eff$ and a stress due to bed forms $\tau_forms$ : 
 $\tau = \tau_eff + \tau_forms $
-The skin friction coefficient is often computed from grain sizes, for example according to the Strickler formula \ref{eq:strickler_kp} or the Meyer-Peter and Muller formula \ref{eq:MPM_kp}.
+The skin friction coefficient is often computed from grain sizes, for example according to the Strickler formula (Equation \ref{eq:strickler_kp}) or the Meyer-Peter and Muller formula (Equation \ref{eq:MPM_kp}).
 
 \begin{equation}
 	K_p = \frac{21}{d_50}^\frac{1}{6}
@@ -88,7 +88,8 @@ The conservative form of the advection-diffusion equation for suspended sediment
     \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{confluence}
 \end{equation}
 
-$k_x$ is the longitudinal dispersion coefficient and $q_{confluence}$ the local inflows at a confluence for example. % coef dispersion calculé avec ref 26 de la note suspension
+$k_x$ is the longitudinal dispersion coefficient and $q_{confluence}$ the local inflows at a confluence for example. 
+The longitudinal dispersion coefficient can be estimated from \cite{Kas02} as done in \cite{Hau14}. 
 
 Cohesive and non-cohesive sediment transport are supposed independant. 
 
@@ -101,7 +102,7 @@ The shear stress for cohesive sediment is estimated as
 \end{equation}  
 with $K_p$ the skin friction coefficient. 
 
-Deposition flux for cohesive sediment is computed with the empirical Krone law \cite{krone}. % ref 27 de la note suspension
+Deposition flux for cohesive sediment is computed with the empirical Krone law \cite{krone}.
 \begin{equation}
     \label{eq:krone}
     D = \left\{
@@ -113,7 +114,7 @@ Deposition flux for cohesive sediment is computed with the empirical Krone law \
 \end{equation}
 where $\tau$ is the bed shear stress, $\tau_{cr, deposition}$ the critical bed shear stress for deposition and $w_s$ the fall velocity for silts. 
  
-Similarly, erosion flux is computed with the empirical Partheniades law \cite{partheniades} :% ref 33 de la note suspension
+Similarly, erosion flux is computed with the empirical Partheniades law \cite{partheniades} :
 
 \begin{equation}
     \label{eq:parth}
@@ -129,7 +130,7 @@ where $\tau_{cr, erosion}$ is the critical bed shear stress for erosion and $M$ 
 
 %%%%%%%%% SAND %%%%%%%%%
 \subsubsection{Non-cohesive sediment fluxes}
-Sand transport is supposed saturated and is estimated via the Engelund-Hansen formula \cite{engelund}. % ref 19 de la note suspension 
+Sand transport is supposed saturated and is estimated via the Engelund-Hansen formula \cite{engelund}.
 This formula is valid for grain sizes between 0.15 mm and 0.9 mm ($d_{50}$) and low slopes. 
 
 \begin{equation}
@@ -152,12 +153,12 @@ When the solid discharge becomes higher than the transport capacity $C > C_{eq}$
         \end{array}
     \right.
 \end{equation}
-where $\alpha$ is an adjustment coefficient to the new equilibrium for suspension \cite{}. % ref 13 de la note suspension
+where $\alpha$ is an adjustment coefficient to the new equilibrium for suspension \cite{Che10}. 
 It represents the velocity with which the sediment system tends to its new equilibrium state.
-The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{stokes_fall} or the Camenen formula \cite{} % ref 12 de la note suspension
+The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{stokes_fall} or the Camenen formula \cite{Cam04}.
 
 
-\nomenclature[G]{$\alpha$}{Adjustment coefficient to the new equilibrium for suspension \nomunit{$\emptyset$}}
+\nomenclature{$\alpha$}{Adjustment coefficient to the new equilibrium for suspension \nomunit{$\emptyset$}}
 
 \nomenclature{$C$}{Suspended sediment concentration \nomunit{$g.L^{-1}$}}
 \nomenclature{$I_f$}{Bottom slope \nomunit{$m/m$}}
@@ -178,8 +179,8 @@ The bed evolution of the layer i during $\Delta t$ is computed with the solid di
 \end{equation}
 where the variation in height of the layer $i$ by deposition or erosion is noted $\Delta h_i$ end the height of the layer $k$ eroded between $\Delta t_1$ and $\Delta t$ is noted $h_{k, (\Delta t - \Delta t_1)}$.
 
-\nomenclature[G]{$\Delta h_i$}{Height evolution of the sediment layer $i$ by deposition or erosion \nomunit{$m$}}
-\nomenclature[N]{$h_{i, \Delta t - \Delta t_1}$}{Height of the sediment layer $i$ eroded between $\Delta t_1$ and $\Delta t$ \nomunit{$m$}}
+\nomenclature{$\Delta h_i$}{Height evolution of the sediment layer $i$ by deposition or erosion \nomunit{$m$}}
+\nomenclature{$h_{i, \Delta t - \Delta t_1}$}{Height of the sediment layer $i$ eroded between $\Delta t_1$ and $\Delta t$ \nomunit{$m$}}
 
 %%%%%%%%%%%%%%%%%%%%%%% BEDLOAD %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Bedload}
@@ -188,22 +189,22 @@ where the variation in height of the layer $i$ by deposition or erosion is noted
  This module is based on the Exner equation (\ref{eq:exner}) to model gravel transport and bed evolutions in rivers or reservoirs. It does not take into account armoring and paving.
 
 \begin{equation}
-     \rho_S (1-\rho) \frac{\partial Z_f}{\partial t} + \frac{\partial Q_s}{\partial x} = 0 
+     \rho_S (1-\rho) \frac{\partial Z_b}{\partial t} + \frac{\partial Q_s}{\partial x} = 0 
      \label{eq:exner}
 \end{equation}
 Resolution is done thanks to a finite volume scheme. The numerical flux term is computed with an uncentered scheme depending on the flow regime \cite{thesis_ung}. 
 The solid discharge $Q_s$ is computed with different transport formulae described below. 
 
-\nomenclature{$Z_f$}{cote du fond \nomunit{$m$}}
+\nomenclature{$Z_b$}{Bottom elevation \nomunit{$m$}}
 
 Erosion height is uniform along the wet cross-section whereas deposition is horizontal (constant elevation). 
 For each horizontal deposition surface, the corresponding elevation is computed by linear interpolation of the curves generated by vertical discretization (cf Section \ref{planim}).
-The vertical discretization becomes time-consuming et can represent on its own more than 90\% of calculation time \cite{thesis_ung}. Clipping parameters can reduce the calls to vertical discretization process. 
+With the bedload module, the vertical discretization process becomes time-consuming et can represent on its own more than 90\% of calculation time \cite{thesis_ung}. Clipping parameters can reduce the calls to vertical discretization process. 
 
 \begin{figure}[htb!]
     \centering
-    \includegraphics[width=0.4\textwidth]{./graphics/erosion_deposition.png}
-    \caption{Deposition and erosion mechanisms in \courlis}
+    \includegraphics[width=0.8\textwidth]{./graphics/erosion_deposition.png}
+    \caption{Deposition and erosion mechanisms in \courlis-bedload}
     \label{fig:depo_ero}
 \end{figure}
 
@@ -222,5 +223,57 @@ Several transport formulae are available in \courlis-bedload :
 \subsection{Slope stability}
 \label{talus_th}
 
-wip
-% page 20 note suspension
+When emptying reservoirs, non-negligeable amount of sediment came from sediment slide. Consequently, a simple sediment slide model was set in \courlis. It is available with both transport modules.
+Slope stability is defined by two stability slopes, one for underwater sediment $I_{stab, UN}$ and a second one for emerged sediment $I_{stab, EM}$.
+
+These slopes are uniform along the reach and for all sediment layers and can be estimated thanks to soil measurements and empirical formulae proposed by Migniot \cite{Mig89} :
+\begin{equation}
+\tan I_{stab, UN} = k \tau_y
+\label{eq:stabUN}
+\end{equation}
+
+\begin{equation}
+\tan I_{stab, EM} = k' \tau_y
+\label{eq:stabEM}
+\end{equation}
+
+where $\tau_y$ is the intial stiffness of deposition, $k=0.01$ and $k'=0.003$.
+
+In all cross section points, sediment slope is compared to the corresponding stability slope. If the sediment slope is larger than the stability slope, sediment crumbles to match the stability slope on this point.
+Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the cross section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below. 
+
+\begin{figure} 
+	\centering
+		\includegraphics[width=0.8\textwidth]{./graphics/chenal.png}
+	\caption{Channel erosion with \courlis without slope stability model}
+\end{figure}
+
+This model, based on a single threshold, remains simple and can still be improved. The user should also be aware that initial states can be unstables and therefore generate high, non-physical, sediment transport rates. 
+
+%%%%%%%%%%%%%%%%%%%%%%% Coupling %%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Coupling between \courlis and \mascaret}
+\label{coupling}
+
+Shallow water equations are solved independently by the \mascaret kernel during $n$ timesteps. Hydraulics variables are used by \courlis for solid transport calculations and bed evolutions are given back to \mascaret after $p$ timesteps. Each code uses its own timestep $\delta t_H$ and $\delta t_S$. The hydraulics timestep $\delta t_H$ is chosen by the user while the solid transport timestep $\delta t_S$ is set such as :
+$\Delta t = p \delta t_S = n \delta t_H$
+The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and pace. 
+
+\begin{figure}[h!]
+	\centering
+	\includegraphics[width=\textwidth]{./graphics/coupling.png}
+	\caption{Coupling between \courlis and \mascaret over a time $\Delta t = p \delta t_S = n \delta t_H$}
+	\label{fig:coupling}
+\end{figure}
+
+When the transcritical kernel of \mascaret (also called MASCARET) is used, the hydraulics timestep $\delta t_H$ can vary to match a Courant number set by the user (traditionally $CFL = 0.8$). 
+This Courant number can reduce computational time as it adapts the hydraulics timestep to spacestep and hydraulics variables values at each iteration:
+\begin{equation}
+	CFL = \left(  U+\sqrt{gH} \right)  \frac{\delta t_H}{\delta x}
+	\label{eq:CFL}
+\end{equation}
+In this case, the sediment transport timestep $\delta t_S$ also varies during simulation accordingly. 
+
+\nomenclature{$\delta t_H$}{Hydraulics timestep \nomunit{$s$}}
+\nomenclature{$\delta t_S$}{Sediment transport timestep \nomunit{$s$}}
+
+
