@@ -67,10 +67,13 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
                 # Getting files
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
+        bnd_file = self.get_study_file('vnv_1:T2DCLI')
+        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo, bnd_file)
+        
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
@@ -78,11 +81,110 @@ class VnvStudy(AbstractVnvStudy):
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
+                   aspect_ratio='equal',
                    plot_mesh=True,
-                   fig_size=(10, 8),
+                   annotate_bnd=True,
+                   fig_size=(10, 4),
                    fig_name='img/Mesh')
 
+        # Plotting TRACER 1 at 0
+        vnv_plot2d('TRACER 1',
+                   res_vnv_1_t2dres,
+                   record=0,
+                   aspect_ratio='equal',
+                   filled_contours=True,
+                   cbar_label='Tracer',
+                   fig_size=(10, 3),
+                   fig_name='img/tracor1_init')
 
+        # Plotting tracer over polyline over records range(0, -1)
+        vnv_plot1d_polylines(\
+                'TRACER 1',
+                res_vnv_1_t2dres,
+                poly=[[0., 112.5], [550, 122.5]],
+                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
+                fig_size=(12, 5),
+                fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
+                fig_name='img/profile_tracer')
+
+        # Plotting tracer over polyline over records range(0, -1)
+        vnv_plot1d_polylines(\
+                'TRACER 2',
+                res_vnv_1_t2dres,
+                poly=[[0., 112.5], [550, 122.5]],
+                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
+                fig_size=(12, 5),
+                fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
+                fig_name='img/profile_tracer2')
+
+        # Plotting BOTTOM over polyline over records range(0, -1)
+        vnv_plot1d_polylines(\
+                'FREE SURFACE',
+                res_vnv_1_t2dres,
+                poly=[[0., 112.5], [550, 122.5]],
+                record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
+                fig_size=(12, 5),
+                fig_title='Free surface profil along (0.;112.5),(550.;112.5)',
+                fig_name='img/free_surface')
+        deltat = res_vnv_1_t2dres.times[1] - res_vnv_1_t2dres.times[0]
+        for record in range(0, res_vnv_1_t2dres.ntimestep, 4):
+            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            fig_file = 'img/tracer_' + str(int(record*deltat))
+            vnv_plot2d('TRACER 1',
+                   res_vnv_1_t2dres,
+                   record=record,
+                   filled_contours=True,
+                   fig_size=(10, 4),
+#                   vmin=30, vmax=105,
+                   fig_name=fig_file,
+#                       cbar = False,
+                   cbar_label='Tracer concentration',
+                   fig_title=title)#,
+#                   aspect_ratio='equal')
+            title = 'Free Surface at t = ' + str(int(record*deltat)) +'s'
+            fig_file = 'img/free_surf_' + str(int(record*deltat))
+            vnv_plot2d('FREE SURFACE',
+                   res_vnv_1_t2dres,
+                   record=record,
+                   filled_contours=True,
+                   fig_size=(10, 8),
+                   fig_name=fig_file,
+                   cbar_label='FREE SURFACE',
+                   fig_title=title,
+                   aspect_ratio='equal')
+            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            fig_file = 'img/tracer2_' + str(int(record*deltat))
+            vnv_plot2d('TRACER 2',
+                   res_vnv_1_t2dres,
+                   record=record,
+                   filled_contours=True,
+                   vmin=0, vmax=205,
+                   fig_size=(10, 8),
+                   fig_name=fig_file,
+                   fig_title=title,
+                   aspect_ratio='equal')
+
+        for record in [2, 10, 20 ]:
+                #Plot vectors
+            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            fig_file = 'img/velocity_' + str(int(record*deltat))
+            
+            vnv_plot2d(\
+                'VELOCITY U',
+                 res_vnv_1_t2dres,
+                 record=record,
+                 fig_size=(10, 4),
+                 fig_name=fig_file,
+                 filled_contours=True,
+                 fig_title=title,
+                 vect_name='VELOCITY',
+                 cbar_label='velocity',
+                 vectors=True,
+                 vectors_scale=5,
+                 grid_resolution=[20, 20])#,vectors_normalize=True)
+#                 grid_resolution=[10, 10])
+
+        
         # Plotting TRACER 1 at -1
         vnv_plot2d('TRACER 1',
                    res_vnv_1_t2dres,
