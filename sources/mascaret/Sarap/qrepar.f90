@@ -147,7 +147,7 @@ subroutine QREPAR (   &
    integer            ,                 intent(in   ) :: NumConfluence
    type(CONNECT_T)    ,                 intent(in)    :: Connect
    integer            ,                 intent(in   ) :: ModeleLit
-   real(DOUBLE)       ,                 intent(  out) :: Epsil
+   real(DOUBLE)       ,                 intent(inout) :: Epsil
    real(DOUBLE)       , dimension(:)  , intent(  out) :: DZPREV
    integer            ,                 intent(in   ) :: UniteListing
    integer                            , intent(in)    :: LoiFrottement
