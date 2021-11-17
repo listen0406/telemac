@@ -87,6 +87,16 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 4),
                    fig_name='img/MeshV')
 
+        # Plotting horizontal slice of bottom elevation
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=1,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/Bottom')
+
         # Plotting horizontal slice of vectors velocity
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t3dres,
