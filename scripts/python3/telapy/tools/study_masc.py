@@ -20,7 +20,7 @@ class StudyMascaret(object):
             else:
                 file_name.append(key_val[1])
                 file_type.append(key_val[0])
-        print file_name, len(file_name)
+        print(file_name, len(file_name))
         self.masc.import_model(file_name, file_type)
         self.masc.init_hydro_from_file(self.study_files['lig'])
 

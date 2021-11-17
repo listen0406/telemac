@@ -18,7 +18,7 @@ People intervening in the development of \telemacsystem{} can be divided in the
 following groups:
 \begin{itemize}
 \item \textbf{The \telemacsystem{} development team (TDT)}: To be a part of the
-  TDT you need to have writing access on the subversion repository. To be in
+  TDT you need to have writing access on the GitLab repository. To be in
   the development team, the developer must have read the developer guide and
   the SQP in order to apply it to its future developments. The PM is a member
   of the TDT\@.
@@ -59,7 +59,7 @@ of maintenance:
   Those evolutions can be developments of new features made by one of EDF Units.
   They can also originate from an outside developer and been brought in by the
   PM\@.
-  Every maintenance must be joined with a CUE ticket. This ticket will allow
+  Every maintenance must be joined with a GitLab Issue ticket. This ticket will allow
   the PM to have a general view of the work in progress in the code. According
   to the size of the development, it can even be presented by the developer in
   an ADEPHE meeting, this will allow the TDT do evaluate the impact of the
@@ -74,7 +74,7 @@ of maintenance:
     process.
   \item A problem in the implementation detected by user.
   \end{itemize}
-  Corrective maintenance must also be coupled with a CUE ticket if that
+  Corrective maintenance must also be coupled with a GitLab Issue ticket if that
   maintenance is also to applied for the current stable version.
 \item \textbf{Adaptive maintenance}: The adaptive maintenance concerns
   evolution in the code to comply with a change of environment (Operating
@@ -94,8 +94,8 @@ on the Figure~\ref{cycle}. Those steps will be described in the next sections.
   \tikzstyle{bigbox} = [draw, thin, rounded corners, rectangle]
   \tikzstyle{box} = [draw, thick, fill=white, rounded corners, rectangle]
   % Creation of the nodes
-  \node (CUE) [task] {1. Ticket on CUE};
-  \node (CHs) [task, below of=CUE] {2. CHs};
+  \node (ISSUE) [task] {1. Ticket on GitLab};
+  \node (CHs) [task, below of=ISSUE] {2. CHs};
   \node (IMPL) [task, below of=CHs] {3. Implementation};
   \node (null2) [right of=IMPL, node distance=9em] {};
   \node (VV) [task, below of=IMPL] {4. Verification \& Validation};
@@ -103,12 +103,12 @@ on the Figure~\ref{cycle}. Those steps will be described in the next sections.
   \node (INT) [task, below of=DOC] {6. Integration};
   \node (null1) [right of=INT, node distance=9em] {};
   \node (null3) [left of=INT, node distance=9em] {};
-  \node (TRUNK) [box, below of=INT, node distance=4em] {Main branch of \telemacsystem{}};
+  \node (MAIN) [box, below of=INT, node distance=4em] {Main branch of \telemacsystem{}};
   % big box
-  \node (DEV) [bigbox, fit = (CUE) (CHs) (IMPL) (null1) (null2) (null3) (VV) (DOC) (INT)] {};
+  \node (DEV) [bigbox, fit = (ISSUE) (CHs) (IMPL) (null1) (null2) (null3) (VV) (DOC) (INT)] {};
   \node at (DEV.north) [above, inner sep=3mm] {\textbf{Development}};
   % Creation of the path between the nodes
-  \draw[->] (CUE) to node {} (CHs);
+  \draw[->] (ISSUE) to node {} (CHs);
   \draw[->] (CHs) to node {} (IMPL);
   \draw[->] (IMPL) to node {} (VV);
   \draw[->] (VV) to node {} (DOC);
@@ -116,7 +116,7 @@ on the Figure~\ref{cycle}. Those steps will be described in the next sections.
   \draw[-] (INT) -- node [near start] {no} (null1.center);
   \draw[-] (null1.center) -- (null2.center);
   \draw[->] (null2.center) -- node [near start] {} (IMPL);
-  \draw[->] (INT) to node {yes} (TRUNK);
+  \draw[->] (INT) to node {yes} (MAIN);
 \end{tikzpicture}
 \caption{\label{cycle}Life cycle of a \telemacsystem{} development}
 \end{figure}
@@ -146,8 +146,8 @@ iteratively in order to improve the quality gradually.
 Every demand must go through the proposal step may it be a corrective,
 adaptive, evolution maintenance (See Section~\ref{defdev} for a definition).
 
-This proposal is given to the TDT with a ticket on the CUE
-(\url{cue.opentelemac.org}).
+This proposal is given to the TDT with a ticket on GitLab
+(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/issues}).
 
 The goal of this proposal is to:
 \begin{itemize}
@@ -159,7 +159,7 @@ The goal of this proposal is to:
 
 \textbf{In charge}: The proposer.
 
-\textbf{Documents}: The CUE ticket.
+\textbf{Documents}: The Issue ticket.
 
 \subsection{Job repartition step}
 
@@ -186,14 +186,14 @@ The goal of this step is:
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: The CUE ticket.
-\item Output: Update of evolution on the CUE ticket.
+\item Input: The Issue ticket.
+\item Output: Update of evolution on the Issue ticket.
 \end{itemize}
 
 
 \subsection{Implementation step}
 
-This is the coding part of what was specified in the CUE ticket, with the
+This is the coding part of what was specified in the Issue ticket, with the
 modifications that the discussion during the ADEPHE could have generated.
 
 The developer must follow the coding convention given in the developer guide of
@@ -205,7 +205,7 @@ validation. If possible for an evolution maintenance it is good to add a test
 case that checks the new functionality if one does not exist.
 
 The development must be done on a branch and follow the development version (or
-trunk, see Section~\ref{conf} for a definition) using a configuration handling
+main, see Section~\ref{conf} for a definition) using a configuration handling
 tool. It is strongly recommended to keep up to date with the development
 version as often as possible. This lessens the workload of that process
 compared to doing it at the end of the development.
@@ -213,14 +213,14 @@ compared to doing it at the end of the development.
 It is also recommended to use developing tools during the development like a
 debugger (gdb, totalview), valgrind for memory leak.
 
-The CUE ticket is updated as the implementation goes on.
+The Issue ticket is updated as the implementation goes on.
 
 \textbf{In charge}: The developer.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: CUE ticket, developer manual, verification and validation test cases.
-\item Output: source code, test cases (with xml), results of tests.
+\item Input: Issue ticket, developer manual, verification and validation test cases.
+\item Output: source code, test cases, results of tests.
 \end{itemize}
 
 \subsection{Verification step}
@@ -246,8 +246,8 @@ Validation and Verification test cases:
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: CUE ticket, validation manual, ticket for each case.
-\item Output: update of CUE ticket, \LaTeX\xspace documentation follow the validation
+\item Input: Issue ticket, validation manual, ticket for each case.
+\item Output: update of Issue ticket, \LaTeX\xspace documentation follow the validation
 standard for each test case.
 \end{itemize}
 
@@ -277,7 +277,7 @@ The five below are duplicated for each \telemacsystem{} module.
   corrections.
 \end{itemize}
 
-The documentations are under configuration handler (svn) in \LaTeX\xspace
+The documentations are under configuration handler (Git) in \LaTeX\xspace
 format. The documentation is under the responsibility of the Doc Handler and
 the CHs.
 
@@ -308,7 +308,7 @@ validated by the CHs and the PM\@.
 \subsection{Integration step}
 
 The integration step concerns the restitution of a development into the
-main branch of the \telemacsystem{} (trunk, see~\ref{conf}).
+main branch of the \telemacsystem{} (main, see~\ref{conf}).
 
 The integration step is composed of the following steps:
 \begin{itemize}
@@ -327,11 +327,11 @@ The ADEPHE meeting are monthly.
 To be allowed in ADEPHE, a developer must have:
 \begin{itemize}
 \item Synchronized its branch with the latest version of the main branch
-  (trunk).
+  (main).
 \item Verified that the code follows the programming rules.
 \item Added the new test cases for the development.
 \item Validated his branch on the Validation tools (CIS).
-\item Updated the CUE ticket.
+\item Updated the Issue ticket.
 \end{itemize}
 
 During the ADEPHE the person in charge of the development must present:
@@ -345,7 +345,7 @@ During the ADEPHE the person in charge of the development must present:
 
 At the end of the presentation the TDT must decide:
 \begin{itemize}
-\item The integration or the dismissal of the development in the trunk.
+\item The integration or the dismissal of the development in the main branch.
 \item The integration or the dismissal of the test case.
 \item The integration or the dismissal of the modifications on the
 documentation.
@@ -358,8 +358,8 @@ In case of a disagreement in the TDT the PM has the final word.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: CUE ticket, documentation.
-\item Output: update of CUE ticket.
+\item Input: Issue ticket, documentation.
+\item Output: update of Issue ticket.
 \end{itemize}
 
 \textbf{Integration}
@@ -370,15 +370,15 @@ do the following actions:
 \item Push the development and the documentation modifications into the \telemacsystem{}
 main branch.
 \item Integrate the Validation and Verification cases in the cases database.
-\item Close the CUE ticket.
+\item Close the Issue ticket.
 \end{itemize}
 
 \textbf{In charge}: TDT\@.
 
 \textbf{Documents}:
 \begin{itemize}
-\item Input: CUE ticket.
-\item Output: update of CUE ticket, documentation, sources.
+\item Input: Issue ticket.
+\item Output: update of Issue ticket, documentation, sources.
 \end{itemize}
 
 \subsection{Checklists for Developer and for Integrator}
@@ -408,8 +408,8 @@ authorisation of the person on charge, correct the bug themselves.
 In any case the development must follow the development step described in
 Section~\ref{lifecycle} and summarised in Figure~\ref{cycle}.
 
-If the bug is also in the version branch it should also be merged there and a CUE
-ticket must be created.
+If the bug is also in the version branch it should also be merged there and an Issue
+ticket or Merge ticket (https://gitlab.pam-retd.fr/otm/telemac-mascaret/-/merge\_requests) must be created.
 
 \textbf{Removal of a functionality}
 
@@ -417,7 +417,7 @@ The CHs can decide to remove a functionality if it has become obsolete or
 irrelevant. This decision must be validated by the PM\@. The CHs must warn the
 user community.
 
-The removal of a functionality can only happen on the trunk, it is not
+The removal of a functionality can only happen on the main branch, it is not
 retroactive.
 
 The removal of a functionality concerns:
@@ -443,9 +443,9 @@ handled by a version control tool. Those tools allow to track the evolution and
 ease the collaboration between multiple developers. Nonetheless, in addition to
 those tools the source are backed up on the EDF network NOE\@.
 
-The version control tool used is Subversion (SVN) which allows to rebuild any
-version. The subversion repository is based at the following address:
-\url{http://svn.opentelemac.org/svn/opentelemac}.
+The version control tool used is Git (GitLab) which allows to rebuild any
+version. The Git repository is based at the following address:
+\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}.
 
 \subsection{Elements of the configuration}
 
@@ -489,7 +489,7 @@ The \telemacsystem{} version are handled using ``tags''.
 
 The versions are divided into branches and tags. There is:
 \begin{itemize}
-\item \textbf{The main branch} (trunk), also called the development version. It
+\item \textbf{The main branch} (main), also called the development version. It
   represents the work in progress between two stable version. It is where the
   different maintenance are integrated. Figure~\ref{fig_lifecycle} shows the
   evolution of the main branch between two stable versions.
@@ -500,7 +500,7 @@ The versions are divided into branches and tags. There is:
 \item \textbf{The stable version tag} (\textbf{vXpYrZ}), the tags are made from
   the version branch (\textbf{vXpY}) those tags are fixed they will not be
   modified. If a corrective or adaptive maintenance is necessary the changes
-  will be made in the trunk and merged into the version branch and a new tag
+  will be made in the main branch and merged into the version branch and a new tag
   (\textbf{vXpYrZ+1}) will be created. Figure~\ref{fig_lifecycle} shows the
   creation of the \textbf{vXpY} and the tags created. The first tag is created
   (pending validation) two months after creation of the version branch.
@@ -508,7 +508,7 @@ The versions are divided into branches and tags. There is:
 
 \begin{figure}[H]
 \centering
-\includegraphics[scale=.5]{graphics/svn-cycle.pdf}
+\includegraphics[scale=.3]{graphics/svn-cycle.png}
 \caption{\label{fig_lifecycle}Life cycle of the \telemacsystem{} version}
 \end{figure}
 
@@ -525,7 +525,7 @@ The different version major and minor are separated by a flexible interval:
 
 Finally at any time we have the following versions:
 \begin{itemize}
-\item The development version: It is the main branch (trunk).
+\item The development version: It is the main branch (main).
 \item The latest stable version \textbf{vXpYrZ}.
 \end{itemize}
 
