@@ -126,9 +126,9 @@ When set to \textbf{\fontfamily{pcr}\selectfont TRUE}, the friction coefficient 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% RECKING 2013 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Recking (2013)}
 
-Recking formula \cite{recking2013} is based on the surface diameter $d_{84}$ to caracterize the bed friction and its ratio with the median diameter to caracterize the particle size range. 
-It is recommended to use the relation $D_{84}=2.1 D_{50}$ if one of the two diameters remains unknown.
-Recking defines a mobility stress, to separate partial bedload to general bedload, also called Recking number \cite{lefort}, $\theta^*_m$. 
+Recking \cite{recking2013} formulated a transport law based on the surface diameter $d_{84}$ to caracterize the bed friction and its ratio with the median diameter to caracterize the particle size range. 
+
+He defined a mobility stress, to separate partial bedload to general bedload, which is also called the Recking number \cite{lefort}: $\theta^*_m$. 
 This mobility stress is supposed constant for sands ($d_m < 2mm : \theta^*_m=0.045$) and is evaluated for other particles by :
 \begin{equation}
 	\theta^*_m = \left(5J + 0.06\right){\left(\frac{d_{84}}{d_{50}}\right)}^{4.4\sqrt{J}-1.5}
@@ -143,7 +143,7 @@ with \[p = \left\{
             0.3025 \qquad \textrm{otherwise}\\
         \end{array}
     \right.\]
-The Einstein number is then defined from this two stresses by :
+An Einstein number is then defined from this two stresses by :
 \begin{equation}
 	 \Phi = \frac{14{\theta_{84}^{*}}^{2.5}}{1+{\left(\frac{\theta^*_m}{\theta_{84}^*}\right)}^4}
 \end{equation}
@@ -152,6 +152,8 @@ Finally, the solid discharge can be written as :
 	Q_s = \frac{B}{1-n} \Phi \sqrt{gRd_{84}^3}
 \end{equation}
 where $n$ represents the sediment porosity, by default $n=0.25$. Its value can be changed by the user via the option \textbf{\fontfamily{pcr}\selectfont POROSITY}. 
+
+It is recommended to use the relation $D_{84}=2.1 D_{50}$ if one of the two diameters remains unknown.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% RECKING 2015 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Recking (2015)}

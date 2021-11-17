@@ -1,5 +1,6 @@
 \section{Hydrodynamics}
 \mascaret solves the shallow water equations for incompressible flow, hydrostatic pressure and uniform distribution of velocities along the vertical axis. The flow slope and the horizontal curvature radius are supposed low. Wind effects on the free surface are also neglected. Flow is described on each section through mean velocity and mean free surface elevation. 
+To use \courlis, only one reach can be considered. Besides, only the main channel can be taken into account and no singularities can be modeled.
 
 %%%%%%%%% ST VENANT %%%%%%%%%
 \subsection{Shallow water equations}
@@ -56,18 +57,33 @@ Vertical discretization is used to transform cross sections (2D) to unidimension
 \section{Sediment transport}
 \courlis was developped in 1990 by EDF to model fine particles transport for the emptying of the Grangent reservoir in 1995. The bedload module of \courlis was developped twenty years later and is developped since 2015 by the CIH.
 
-Up to 5 sediment layers can be modeled in \courlis. Sediment layers are described in the geoC file (cf \ref{sedi_layers}) and caracterize homogeneous layers of sediment such as a sand layer, a silt layer and a bottom layer. Their height can vary transversaly as shown on Figure \ref{fig:layers} below. %crosswise ?
+The two modules can not be used simultaneously so no sediment mixing can be modeled with \courlis.
+
+Up to 5 sediment layers can be modeled in \courlis. Sediment layers are described in the geoC file (cf \ref{sedi_layers}) and caracterize homogeneous layers of sediment such as a sand layer, a silt layer and a bottom layer with the suspension module or a gravel layer and a bottom layer with the bedload module for example. Their height can vary transversaly as shown on Figure \ref{fig:layers} below. %crosswise ?
 
 \begin{figure}[htb!]
-    \centering
-    \includegraphics[width=0.7\textwidth]{./graphics/layers.png}
-    \caption{Sediment layers in \courlis}
-    \label{fig:layers}
+   \begin{minipage}[c]{.48\linewidth}
+      \includegraphics[width=\textwidth]{./graphics/Plong.png} 
+	\caption{Longitudinal profile of a reach}
+\label{fig:PLong}
+   \end{minipage} \hfill
+   \begin{minipage}[c]{.48\linewidth}
+     \includegraphics[width=\textwidth]{./graphics/layers.png} 
+     \caption{Cross-section view of sediment layers in \courlis}
+     \label{fig:layers}
+   \end{minipage}
 \end{figure}
 
-The local shear stress can be decomposed into a stress associated to the skin friction, also called efficient shear stress, $\tau_eff$ and a stress due to bed forms $\tau_forms$ : 
-$\tau = \tau_eff + \tau_forms $
-The skin friction coefficient is often computed from grain sizes, for example according to the Strickler formula (Equation \ref{eq:strickler_kp}) or the Meyer-Peter and Muller formula (Equation \ref{eq:MPM_kp}).
+%\begin{figure}[htb!]
+%    \centering
+%    \includegraphics[width=0.7\textwidth]{./graphics/layers.png}
+%    \caption{Sediment layers in \courlis}
+%    \label{fig:layers}
+%\end{figure}
+
+The local shear stress can be decomposed into a stress associated to the skin friction, also called efficient shear stress, $\tau_{eff}$ and a stress due to bed forms $\tau_{forms}$ : 
+$\tau = \tau_{eff} + \tau_{forms} $
+The skin friction coefficient is often computed from grain sizes, for example with the Strickler formula (Equation \ref{eq:strickler_kp}) or the Meyer-Peter and Muller formula (Equation \ref{eq:MPM_kp}).
 
 \begin{equation}
 	K_p = \frac{21}{d_50}^\frac{1}{6}
@@ -82,7 +98,7 @@ The skin friction coefficient is often computed from grain sizes, for example ac
 %%%%%%%%%%%%%%%%%%%%%%% SUSPENSION %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Suspension}
 
-The conservative form of the advection-diffusion equation for suspended sediment transport transport link the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
+The conservative form of the advection-diffusion equation for suspended sediment transport transport links the averaged concentration $C$ of the sediment with the erosion and deposition source terms $E$ and $D$.
 
 \begin{equation}
     \frac{\partial SC}{\partial t} + \frac{\partial QC }{\partial x}=\frac{\partial}{\partial x} \left (k_x S \frac{\partial C}{\partial x} \right) + E - D + q_{confluence}
@@ -155,7 +171,7 @@ When the solid discharge becomes higher than the transport capacity $C > C_{eq}$
 \end{equation}
 where $\alpha$ is an adjustment coefficient to the new equilibrium for suspension \cite{Che10}. 
 It represents the velocity with which the sediment system tends to its new equilibrium state.
-The sand fall velocity $w_s$ can be estimated thanks to the Stokes law \cite{stokes_fall} or the Camenen formula \cite{Cam04}.
+The sand fall velocity $w_s$ can be estimated thanks to the Stokes law (1851) or the Camenen formula \cite{Cam04}.
 
 
 \nomenclature{$\alpha$}{Adjustment coefficient to the new equilibrium for suspension \nomunit{$\emptyset$}}
@@ -184,9 +200,12 @@ where the variation in height of the layer $i$ by deposition or erosion is noted
 
 %%%%%%%%%%%%%%%%%%%%%%% BEDLOAD %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Bedload}
+For now, only one grain size distribution can be given to \courlis-bedload for all layers and all sections. 
+\courlis-bedload is therefore commonly used with two sediment layers : one to represent the movable gravel bed and a second one, immovable, to represent non-erodible materials.
+ 
 %%%%%%%%% EXNER %%%%%%%%%
 \subsubsection{Bed evolution}
- This module is based on the Exner equation (\ref{eq:exner}) to model gravel transport and bed evolutions in rivers or reservoirs. It does not take into account armoring and paving.
+ This module is based on the Exner equation (\ref{eq:exner}) to model gravel transport and bed evolutions in rivers or reservoirs. It does not take into account armoring and paving phenomena.
 
 \begin{equation}
      \rho_S (1-\rho) \frac{\partial Z_b}{\partial t} + \frac{\partial Q_s}{\partial x} = 0 
@@ -203,7 +222,7 @@ With the bedload module, the vertical discretization process becomes time-consum
 
 \begin{figure}[htb!]
     \centering
-    \includegraphics[width=0.8\textwidth]{./graphics/erosion_deposition.png}
+    \includegraphics[width=0.6\textwidth]{./graphics/erosion_deposition.png}
     \caption{Deposition and erosion mechanisms in \courlis-bedload}
     \label{fig:depo_ero}
 \end{figure}
@@ -213,17 +232,19 @@ With the bedload module, the vertical discretization process becomes time-consum
 
 Several transport formulae are available in \courlis-bedload :
 \begin{itemize}
-	\item Meyer-Peter and Muller (1948) \cite{MPM} : most commom transport formula, it is based on grain mouvement threshold concept and is valid for sediment sizes between 0.4 and 29 mm and slopes between 0.4 and 2.4 \%. This formula is not adapted to sand transport or high slopes channels and is known to underestimate transport at low flow rates. 
-	\item Lefort (2015) \cite{lefort} $I<20\%$ $0.1mm<D_{50}<55mm$ wider range of particle sizes. relevant even with very high flow up to 28 000 m$^3/s$ Validate over 3400 lab data and 1000 field data. based on discharge, easier to measure and therefore better estimation for transport rate. Gravel. Still not reliable for low flow 
-	\item Recking (2013) \cite{recking2013} threshold formula $0.4mm<D<20mm$ $0.1\%<I<7\%$ 15 different reaches. Especially gravel beds. 
-	\item Recking (2015) \cite{recking2015}
+	\item Meyer-Peter and Muller (1948) \cite{MPM} : most commom transport formula, it is based on grain mouvement threshold concept and is valid for sediment sizes between 0.4 and 29 mm and slopes between 0.4 and 2.4 \%\cite{lois_validite_recking}. This formula is not adapted to sand transport and is known to underestimate transport at low flow rates. 
+	\item Lefort (2015) : Lefort \cite{lefort} law was recently developed and validate over a thousand fields data and 3 400 laboratoy data. It is especially fitted for alpine rivers. This law is valid for a wide range of slopes $I_f < 20\%$ and grain sizes $0.1\ mm < d_{50} < 55\ mm$. It was shown that this law remained relevant even with very high flow up to 28 000 m$^3/s$ \cite{lois_validite_recking}. This formula uses discharge which is easier to measure than stress and therefore often offers a better estimation of transport rate. This law is particularly suitable for gravel rivers but remains questionable for low flow.
+	\item Recking (2013) : Recking \cite{recking2013} formulated a threshold formula which was validated over 15 different reaches. This law is valid for grain sizes between 0.4 mm and 220 mm and a wide range of slopes $0.1\% < I_f < 7\%$\cite{lois_validite_recking}. It is especially suitable for gravel beds. 
+	\item Recking (2015) : In 2015, Recking \cite{recking2015} proposed changes to its transport law to better take into account the effect of river morphologies on solid transport.
 \end{itemize}
 
+The details of these different transport laws are given in Appendix \ref{app:formules_transport}.
 %%%%%%%%%%%%%%%%%%%%%%% Slope stability %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Slope stability}
 \label{talus_th}
 
-When emptying reservoirs, non-negligeable amount of sediment came from sediment slide. Consequently, a simple sediment slide model was set in \courlis. It is available with both transport modules.
+When emptying reservoirs, non-negligeable amount of sediment comes from sediment slide. Consequently, a simple sediment slide model was proposed in \courlis. It is available with both transport modules.
+
 Slope stability is defined by two stability slopes, one for underwater sediment $I_{stab, UN}$ and a second one for emerged sediment $I_{stab, EM}$.
 
 These slopes are uniform along the reach and for all sediment layers and can be estimated thanks to soil measurements and empirical formulae proposed by Migniot \cite{Mig89} :
@@ -240,15 +261,16 @@ These slopes are uniform along the reach and for all sediment layers and can be 
 where $\tau_y$ is the intial stiffness of deposition, $k=0.01$ and $k'=0.003$.
 
 In all cross section points, sediment slope is compared to the corresponding stability slope. If the sediment slope is larger than the stability slope, sediment crumbles to match the stability slope on this point.
-Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the cross section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below. 
+Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the cross section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below on Figure \ref{fig:no_stab_model}. 
 
 \begin{figure} 
 	\centering
-		\includegraphics[width=0.8\textwidth]{./graphics/chenal.png}
+	\includegraphics[width=0.7\textwidth]{./graphics/chenal.png}
 	\caption{Channel erosion with \courlis without slope stability model}
+	\label{fig:no_stab_model}
 \end{figure}
 
-This model, based on a single threshold, remains simple and can still be improved. The user should also be aware that initial states can be unstables and therefore generate high, non-physical, sediment transport rates. 
+This model, based on a single threshold, remains simple and can still be improved. The user should also be aware that initial states can be unstable and therefore generate high, non-physical, sediment transport rates. 
 
 %%%%%%%%%%%%%%%%%%%%%%% Coupling %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Coupling between \courlis and \mascaret}
