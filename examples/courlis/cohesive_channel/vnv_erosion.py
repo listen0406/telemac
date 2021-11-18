@@ -69,13 +69,21 @@ class VnvStudy(AbstractVnvStudy):
         fig, ax = plt.subplots(figsize=(5, 4))
 
         sol = []
-        Rh = 225. / ( 2 * 4.5 + 50)
-        tau = 1000. * 9.81 * 0.222
-        tau = tau / ( 85 * 85 * Rh ** (4. / 3.))
+        h = 4.5
+        u = 0.2222
+        s = 225.
+        la = 50.
+        lo = 1500.
+        g = 9.81
+        rho = 1000.
+        kp = 85.
+        Rh = s / ( 2 * h + la)
+        tau = rho * g * u
+        tau = tau / ( kp * kp * Rh ** (4. / 3.))
         fluer = ( tau / 0.01 - 1.)
-        alpha = 0.01 * fluer * 1500.
+        alpha = 0.01 * fluer * lo
         for x in reach.get_section_pk_list():
-            sol.append(alpha * x / 1500. )
+            sol.append(alpha * x / lo )
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
@@ -84,14 +92,14 @@ class VnvStudy(AbstractVnvStudy):
                    reach.get_section_pk_list(),
                    values,
                    plot_label='Simulation',
-                   x_label='Concentration (g/l)',
-                   y_label='Cote (m)')
+                   x_label='Cote (m)',
+                   y_label='Concentration (g/l)')
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
                    plot_label='Solution analytique',
-                   x_label='Concentration (g/l)',
-                   y_label='Cote (m)')
+                   x_label='Cote (m)',
+                   y_label='Concentration (g/l)')
 
         # Displaying legend
         ax.legend()
@@ -126,14 +134,14 @@ class VnvStudy(AbstractVnvStudy):
                    reach.get_section_pk_list(),
                    values,
                    plot_label='Simulation',
-                   x_label='Concentration (g/l)',
-                   y_label='Cote (m)')
+                   x_label='Cote (m)',
+                   y_label='Concentration (g/l)')
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
                    plot_label='Solution analytique',
-                   x_label='Concentration (g/l)',
-                   y_label='Cote (m)')
+                   x_label='Cote (m)',
+                   y_label='Concentration (g/l)')
 
         # Displaying legend
         ax.legend()
