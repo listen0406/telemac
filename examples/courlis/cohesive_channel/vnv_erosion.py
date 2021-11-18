@@ -92,13 +92,13 @@ class VnvStudy(AbstractVnvStudy):
                    reach.get_section_pk_list(),
                    values,
                    plot_label='Simulation',
-                   x_label='Cote (m)',
+                   x_label='Distance (m)',
                    y_label='Concentration (g/l)')
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
                    plot_label='Solution analytique',
-                   x_label='Cote (m)',
+                   x_label='Distance (m)',
                    y_label='Concentration (g/l)')
 
         # Displaying legend
@@ -134,13 +134,13 @@ class VnvStudy(AbstractVnvStudy):
                    reach.get_section_pk_list(),
                    values,
                    plot_label='Simulation',
-                   x_label='Cote (m)',
+                   x_label='Distance (m)',
                    y_label='Concentration (g/l)')
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
                    plot_label='Solution analytique',
-                   x_label='Cote (m)',
+                   x_label='Distance (m)',
                    y_label='Concentration (g/l)')
 
         # Displaying legend
