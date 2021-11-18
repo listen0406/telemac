@@ -12,6 +12,7 @@ Module M_MY_GLOBAL_VAR_SED
   real(DOUBLE) :: dm, d16, d84, porosite           ! MS2018 diametre moyen, d16 et d84 pour lefort et recking
   logical      :: bedload_option                   ! bedload option
   logical      :: suspension_option                ! bedload option
+  logical      :: tau_option                       ! shear stress computation option
   logical      :: sediment_slide_option            ! sediment slide option
   logical      :: clipping_option                  ! planim clipping option
   logical      :: without_voids                    ! prise en compte de la porosite
