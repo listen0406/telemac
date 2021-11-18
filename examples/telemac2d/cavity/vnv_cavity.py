@@ -84,7 +84,6 @@ class VnvStudy(AbstractVnvStudy):
                    aspect_ratio='equal',
                    plot_mesh=True,
                    annotate_bnd=True,
-                   annotate_liq_bnd=True,
                    fig_title='mesh of the domain',
                    fig_size=(12, 7),
                    fig_name='img/mesh')
