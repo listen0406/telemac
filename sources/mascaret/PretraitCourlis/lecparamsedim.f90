@@ -266,6 +266,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     round_slope_option = MOTLOG(ADRESS(3,679))
     round_precision = MOTINT(ADRESS(1,680))
 
+    tau_option = MOTLOG(ADRESS(3,607))
+
     WRITE(*,*)
 
     IF (warning == 1) THEN
