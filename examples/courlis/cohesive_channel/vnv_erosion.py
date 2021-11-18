@@ -77,9 +77,10 @@ class VnvStudy(AbstractVnvStudy):
         g = 9.81
         rho = 1000.
         kp = 85.
-        Rh = s / ( 2 * h + la)
-        tau = rho * g * u
-        tau = tau / ( kp * kp * Rh ** (4. / 3.))
+        Rh = h
+#        Rh = s / ( 2 * h + la)
+        tau = rho * g * u * u
+        tau = tau / ( kp * kp * Rh ** (1. / 3.))
         fluer = ( tau / 0.01 - 1.)
         alpha = 0.01 * fluer * lo
         for x in reach.get_section_pk_list():
