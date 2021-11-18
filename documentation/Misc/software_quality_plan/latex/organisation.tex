@@ -143,8 +143,8 @@ Those rules are based on the following principles:
   structure.
 \end{itemize}
 
-Every new development must have a ticket on the \telemacsystem{} project
-manager CUE (\url{http://cue.opentelemac.org}) may it be a evolution,
+Every new development must have an issue open on the \telemacsystem{} GitLab
+repository (\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}) may it be an evolution,
 corrective or adaptive maintenance in order to organize and prioritize
 development done in \telemacsystem{}.
 
@@ -179,7 +179,7 @@ Chapter~\ref{devplan}). We distinguish them as follow:
   verification, an analytical solution of the model or a solution based on
   measurements with the possible addition of source terms to the equation is
   used. The process is then most of the time to compare the numerical solution
-  with a reference solution on meshes with increasing mesh refinement.  This
+  with a reference solution on meshes with increasing mesh refinement. This
   verifies that the algorithm converges in mesh and gives the level of
   precision associated.
 \item \textbf{Validation}: The validation aims to see to what level the code is
@@ -187,7 +187,7 @@ Chapter~\ref{devplan}). We distinguish them as follow:
   validation focuses on the ability of the code to predict event from a
   physical point of view. The answer to this process is not binary. The
   evaluation is made through a comparison between a numerical solution and an
-  experimental solution.  We distinguish the validation with separated effects,
+  experimental solution. We distinguish the validation with separated effects,
   which focuses on an isolated physical phenomenon and the full validation
   which focuses on an industrial problem (which can be simplified to get access
   to experimental measurements) composed of multiple physical phenomena.
@@ -214,9 +214,9 @@ The release of a new major version of \telemacsystem{} is decided by the chief
 of department hosting the \telemacsystem{} project.
 
 The development version of \telemacsystem{} is not formally released.
-Nevertheless it is compiled and a few test cases are run nightly. The last
-development version is available on the \telemacsystem{} svn
-(\url{http://svn.opentelemac.org/svn/opentelemac/trunk}).
+Nevertheless it is compiled and test cases are run periodically. The last
+development version is available on the \telemacsystem{} GitLab repository
+(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}).
 
 The process for the removal of older stable version is described in the
 development plan in Chapter~\ref{devplan}.
@@ -225,13 +225,13 @@ development plan in Chapter~\ref{devplan}.
 
 \textbf{Distribution in EDF R\&D}
 
-The major and minor versions of \telemacsystem{} are installed on the NOE
+The major and minor versions of \telemacsystem{} are installed on the TGVD
 server on an area dedicated to the project. The DSPIT handles the backup of
 those data.
 
-The test cases are available (at least in reading) on the NOE server. The
-validation and verification is done on an external server based in
-H.R.Wallingford (UK). It is also tested within EDF\@. The environments on which
+The test cases are available (at least in reading) on the TGVD server. The
+validation and verification is done on HPC clusters based in
+EDF R\&D (France). The environments on which
 the code is verified and validated are listed in the version note.
 
 \textbf{Distribution in EDF}
@@ -277,7 +277,7 @@ The organisation of the technical assistance is divided into two levels:
   formalisation of those demands allows:
   \begin{itemize}
   \item A better repartition of resources by the project.
-  \item The follow up by the user of the demand and allowing him to interact
+  \item The follow-up by the user of the demand and allowing him to interact
     with the developer handling the demand.
   \end{itemize}
 \item \textbf{Second level assistance}\\ This assistance is done by the
@@ -296,8 +296,8 @@ The actors of this activity are:
   the forum.
 \item The people allowed to submit development demands, more specifically the
   development team (See the development plan in Chapter~\ref{devplan}): They
-  answer to the forum, the CUE\@. They can subcontract some of the work.
-\item The Kernel Handler: handles the CUE, its maintenance and its good use.
+  answer to the forum, the GitLab Issue\@. They can subcontract some of the work.
+\item The Kernel Handler: handles the GitLab Issue, its maintenance and its good use.
 \end{itemize}
 
 \textbf{Meeting with users}

@@ -1,0 +1,73 @@
+To run a simulation, at least 4 files are needed :
+\begin{itemize}
+	\item The cas file for \courlis [Section \ref{cas_files}]
+	\item The xcas file for \mascaret (soon to be remplaced by a cas file too) [Section \ref{cas_files}]
+	\item The geometry file for \mascaret (\telfile{geometry.geo}) [Section \ref{geo_file}]
+	\item The sediment layers file for \courlis (\telfile{geometry.geoC}) [Section \ref{geoC_file}]
+\end{itemize}
+Additional inputs can be used to specify sediment caracteristics or liquid and solid boundary conditions. 
+
+\section{cas and xcas files}
+\label{cas_files}
+\subsection{Current set-up}
+The \telfile{xcas file} containing \mascaret set up information can be adapted from \mascaret calculations or generated thanks to fudaa-mascaret. The reader can refer to the \mascaret guide for more information. 
+
+From this file, the \courlis module is activated by modifying xml lines as described below :
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=\textwidth]{./graphics/xcas_courlis.png}
+    \caption{Changes in the \telfile{xcas file} to activate \courlis}
+    \label{fig:xcas}
+\end{figure}
+First, the \courlis dictionary replaces the \mascaret one. Two lines are added to specify the activation of \courlis (\telkey{<optionCourlis>true</optionCourlis>}) and the name of the \courlis \telfile{cas file} (in this example called \telfile{courlis.cas}). 
+These changes will call the \courlis routines with the parameters given in the corresponding \telfile{cas file}. \courlis can be shut off at any time by setting \telkey{<optionCourlis>false</optionCourlis>} resulting in a traditionnal \mascaret simulation. 
+
+An example of an xcas file is given in Appendix \ref{app:example_xcas}. 
+
+Remark : If a fortran error ("At line 531 of file pretrait.f90") appears while running \mascaret with SARAP it may be that the recently developed option of uncentered scheme has not been added to the xcas file.
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=\textwidth]{./graphics/decentrement_xcas.png}
+    \caption{Changes in the \telfile{xcas file} to add the uncentered option (set to true to activate it)}
+    \label{fig:xcas_decentrement}
+\end{figure}
+
+The \telfile{cas file} put in the \telfile{xcas file} controls \courlis parameters.
+\courlis keywords, gathered in this file, are presented in the next sections.
+An example is given in Appendix \ref{app:example_cas}. 
+
+\subsection{Coming set-up}
+In the near future, it will be possible to use a cas file for \mascaret parameters too, which will be converted to a xcas file by the code for \mascaret. 
+This improvement will make \mascaret parameters more readable and intuitive to facilitate its use.
+xcas files can be converted to cas file via the command $"manip_cas.py xcas2cas_1d xcas_file.xcas cas_file.cas"$.
+In the meantime, Fudaa-mascaret provides an interface to generate xcas file for \mascaret.
+
+\section{Geometry and sediment layers}
+\subsection{The .geo file}
+\label{geo_file}
+
+The geometry file contains the initial bottom elevations of the reach, i.e. the initial elevation of the interface between the bed and the water. 
+Simple geometries can be generated thanks to fudaa-mascaret. 
+While using \courlis, no mesh can be generated during simulation. That is why, unlike \mascaret, the cross-sections must be interpolated in pre-treatment.
+Real geometries can be created from extraction of bathymetric measurements on specified sections along the thalweg. If the space step is not sufficient, interpolation can be done with the PreCourlis \ref{precourlis} extension of QGIS. 
+
+Remark : It is recommended to avoid as much as possible vertical walls in geometry when using \courlis. Indeed, some approximations are done by \mascaret when lateral walls are vertical and hydraulics errors will be amplified by \courlis calculations. 
+
+\subsection{The .geoC file}
+\label{geoC_file}
+
+The \courlis geometry file contains the initial elevations of the different sediment interfaces. 
+For each cross-section, the first column corresponds to the bottom layer as specified in the geo file. The next columns correspond to the different interfaces between sediment layers (as shown below). The last column corresponds to a non-erodable substratum. 
+The order is commonly ...wip
+
+\begin{figure}[htb!]
+    \centering
+    \includegraphics[width=\textwidth]{./graphics/geo_files.png}
+    \caption{Example of one rectangular cross-section in the geo and geoC files with one sediment layer}
+    \label{fig:geo_files}
+\end{figure}
+
+An example of a geo and a corresponding geoC file with one layer is given in Appendix \ref{app:example_geo}. 
+
+\section{Optional inputs}
+wip

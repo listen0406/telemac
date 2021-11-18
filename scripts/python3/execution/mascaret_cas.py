@@ -124,7 +124,7 @@ class MascaretCas():
                     self.cas_filename,
                     self.dico_filename,
                     access='r',
-                    check_files=self.check_files)
+                    check_files=False)
 
         # Identify input and ouput files
         self._set_io_files_xcas_cas()
@@ -265,7 +265,7 @@ class MascaretCas():
             #building tree
             tree = ET.ElementTree(root)
 
-            allocated_dict = {}
+            allocated_dict = OrderedDict()
             for key in self.case.values.keys():
                 value = self.case.values[key]
                 if 'ALLOCATED' in self.dico.data[key] and \
@@ -294,7 +294,7 @@ class MascaretCas():
                     for i, val in enumerate(values[1:]):
                         num_key_alloc = key_alloc + ' ' + str(i)
                         if num_key_alloc not in allocated_dict:
-                            allocated_dict[num_key_alloc] = {}
+                            allocated_dict[num_key_alloc] = OrderedDict()
                             allocated_dict[num_key_alloc]['item'] = \
                                     self.dico.data[key_alloc]['ALLOCATE']
 
@@ -324,7 +324,7 @@ class MascaretCas():
                         for i, val in enumerate(value[1:]):
                             num_key_alloc = key_alloc + ' ' + str(i)
                             if num_key_alloc not in allocated_dict:
-                                allocated_dict[num_key_alloc] = {}
+                                allocated_dict[num_key_alloc] = OrderedDict()
                                 allocated_dict[num_key_alloc]['item'] = \
                                         self.dico.data[key_alloc]['ALLOCATE']
 
@@ -451,15 +451,14 @@ class MascaretCas():
             #TODO: adapt this part when Courlis parameters will be in xcas file
             val = self.get('parametresGeneraux/optionCourlis')
             if val is not None:
-                casfile = path.join(path.dirname(self.file_name),
+                courlis_cas_file = path.join(path.dirname(self.file_name),
                         self.get('parametresGeneraux/fichierMotCleCourlis'))
-                dicofile = path.join(CFGS.get_root(),
-                                     "sources",
-                                     "mascaret",
-                                     "data",
-                                     "dico_Courlis.txt")
 
-                cas = TelemacCas(casfile, dicofile)
+                cas = TelemacCas(courlis_cas_file,
+                                 self.dico_filename,
+                                 access='r',
+                                 check_files=False)
+
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
                 self.in_files[geo_courlis] = 'geoC'
 
@@ -497,6 +496,15 @@ class MascaretCas():
 
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
+            if self.case.get('COURLIS OPTION'):
+                 courlis_case_filename = self.case.get('KEYWORD FILE FOR COURLIS')
+                 self.courlis_case = TelemacCas(self.cas_filename,
+                                                self.dico_filename,
+                                                access='w',
+                                                check_files=self.check_files)
+                 self.courlis_case._set_io_files()
+                 self.in_files.update(self.courlis_case.in_files)
+                 self.out_files.update(self.courlis_case.out_files)
 
     def get(self, key, convert=True):
         """
@@ -556,7 +564,6 @@ class MascaretCas():
                     continue
                 src = path.join(path.dirname(self.file_name), ffile)
                 dest = path.join(dir_path, ffile)
-
                 if is_newer(dest, src):
                     shutil.copy2(src, dest)
                     if verbose:
@@ -570,6 +577,14 @@ class MascaretCas():
                     shutil.copy2(src, dest)
                     if verbose:
                         print("Copying {} -> {}".format(src, dir_path))
+                if self.cas_filename is not None:
+                    src = self.cas_filename
+                    dest = path.join(dir_path, path.basename(self.cas_filename))
+                    if is_newer(dest, src):
+                        shutil.copy2(src, dest)
+                        if verbose:
+                            print("Copying {} -> {}".format(src, dir_path))
+
         else:
 
             self.case.copy_cas_files(

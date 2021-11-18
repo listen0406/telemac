@@ -270,7 +270,8 @@ def run_validation_python_slurm(cfg, options, report, xcpts):
                     working_dir = path.dirname(abs_py_file)
                 else:
                     tmp = tmp2.split(sep)
-                    if 'mascaret' in tmp or 'courlis' in tmp:
+                    if 'mascaret' in tmp or 'courlis' in tmp \
+                            or 'mascaret_cas' in tmp:
                         abs_py_file = sep.join(tmp[:-1])+".py"
                         action = tmp[-1]
                         working_dir = tmp2

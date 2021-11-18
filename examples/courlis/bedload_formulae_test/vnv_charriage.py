@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 1
         self.tags = ['courlis']
 
     def _pre(self):

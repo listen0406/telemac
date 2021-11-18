@@ -355,30 +355,30 @@ class VnvStudy(AbstractVnvStudy):
                 vnv_plot1d_convergence(\
                     absc, errors_H,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on H at $t=tf$ with {}'\
+                    fig_title='{}: errors on H at $t=t_f$ with {}'\
                     .format(sc, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_H".format(sc))
 
                 vnv_plot1d_convergence(\
                     absc, errors_U,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on {} at $t=tf$ with {}'\
+                    fig_title='{}: errors on {} at $t=t_f$ with {}'\
                     .format(sc, U_label, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_U".format(sc))
 
                 vnv_plot1d_convergence(\
                     absc, errors_V,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on {} at $t=tf$ with {}'\
+                    fig_title='{}: errors on {} at $t=t_f$ with {}'\
                     .format(sc, V_label, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_V".format(sc))
 
@@ -397,7 +397,7 @@ class VnvStudy(AbstractVnvStudy):
                 legend_labels=self.schemes,
                 y_label='$E_i$',
                 x_label='$\\sqrt{N_i/N_0}$',
-                fig_title='Errors $L_2$ on H with {}'\
+                fig_title='Errors $L^2$ on H with {}'\
                 .format(time_label),
                 y_relative=False,
                 plot_firstorder_slope=False,
@@ -419,7 +419,7 @@ class VnvStudy(AbstractVnvStudy):
                 vnv_plotbar(\
                     errors_meshj,
                     fig_size=(10, 5),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     x_labels=self.schemes,
                     y_scale='log',
                     fig_title='Error on H at $t=t_f$',
@@ -545,30 +545,30 @@ class VnvStudy(AbstractVnvStudy):
                 vnv_plot1d_convergence(\
                     absc, errors_H,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on H at $t=tf$ with {}'\
+                    fig_title='{}: errors on H at $t=t_f$ with {}'\
                     .format(sc, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_finemesh_H".format(sc))
 
                 vnv_plot1d_convergence(\
                     absc, errors_U,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on {} at $t=tf$ with {}'\
+                    fig_title='{}: errors on {} at $t=t_f$ with {}'\
                     .format(sc, U_label, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_finemesh_U".format(sc))
 
                 vnv_plot1d_convergence(\
                     absc, errors_V,
                     fig_size=(6, 3),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     y_label='$E_i/E_0$',
                     x_label='$\\sqrt{N_i/N_0}$',
-                    fig_title='{}: errors on {} at $t=tf$ with {}'\
+                    fig_title='{}: errors on {} at $t=t_f$ with {}'\
                     .format(sc, V_label, time_label),
                     fig_name="img/t2d_bumpsub_{}_errors_tf_finemesh_V".format(sc))
 
@@ -587,7 +587,7 @@ class VnvStudy(AbstractVnvStudy):
                 legend_labels=self.schemes,
                 y_label='$E_i$',
                 x_label='$\\sqrt{N_i/N_0}$',
-                fig_title='Errors $L_2$ on H with {}'\
+                fig_title='Errors $L^2$ on H with {}'\
                 .format(time_label),
                 y_relative=False,
                 plot_firstorder_slope=False,
@@ -609,7 +609,7 @@ class VnvStudy(AbstractVnvStudy):
                 vnv_plotbar(\
                     errors_meshj,
                     fig_size=(10, 5),
-                    legend_labels=['$L_\\infty$', '$L_1$', '$L_2$'],
+                    legend_labels=['$L^\\infty$', '$L^1$', '$L^2$'],
                     x_labels=self.schemes,
                     y_scale='log',
                     fig_title='Error on H at $t=t_f$',
