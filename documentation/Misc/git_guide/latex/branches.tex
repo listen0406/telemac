@@ -2,10 +2,10 @@
 
 \section{Create branches}
 \soft{git} saves snapshots of your project when you make commits, and \important{always} attributes them to the \important{branch} on which you are located.
-A branch is composed of a ``homogeneous'' set of commits: for example, you can have a branch containing all the stable versions of you project, a branch containing the future stable version,
+A branch is composed of a ``homogeneous'' set of commits: for example, you can have a branch containing all your stable version project, a branch containing the future stable version,
 development branches where you introduce a new feature in the code, etc.
 
-The branch \important{master} is created by default.
+The branch \important{main} is created by default.
 We usually use it for stable versions of the code.
 
 
@@ -26,9 +26,9 @@ Then all the subsequent commits will be done in \important{myBranch}.
 
 \section{Develop in branches}
 
-Once you have told \soft{git} to position you on a branch you can start to work in it.
+Once you have told \soft{git} to position you on a branch, you can start to work in it.
 Commit your developments very regularly.
-For each sub-development a commit should be done: when you create a new function, a new variable, a new class, when you fix a bug, etc.
+For each sub-development, a commit should be done: when you create a new function, a new variable, a new class, when you fix a bug, etc.
 Don't hesitate to do a lot of commits: it will be easier for bug tracking.
 A commit may only contain modifications of a few lines in one file as long as that modification has a significant impact.
 
@@ -36,7 +36,7 @@ You can choose to commit all the modifications that have been made in the curren
 \begin{lstlisting}
 git commit -a
 \end{lstlisting}
-Although this does not add new files you may have created. To add new files you must always type:
+Although this does not add new files you may have created. To add new files, you must always type:
 \begin{lstlisting}
 git add fileName.ext
 \end{lstlisting}
@@ -77,7 +77,7 @@ Further paragraphs come after blank lines.
 \end{lstlisting}
 
 One useful thing is that you can navigate in the branch to find out where a bug was introduced (making a dichotomy is usually fast).
-Therefore, it is important that \important{for every commit you make the code must compile without errors.}
+Therefore, it is important that \important{for every commit you will do the code must compile without errors.}
 Otherwise bug tracking is made very difficult.
 
 \soft{git} assigns an id number to each commit.
@@ -167,9 +167,9 @@ A very interesting feature of \soft{git} is that it allows you to apply the chan
 There are two commands for this, namely \important{git merge} and \important{git rebase}.
 Here I'll mostly talk about rebasing. The two techniques are quite equivalent, but it's nicer to use only one of them for a given project (set it as a coding rule).
 Let's say you have created the branch \important{myDev} and have made your development in it (the branch names may be completely different).
-In the meanwhile, someone has made developments in the branch \important{master} and you now want to apply your development to \important{master}.
-First of all, if \important{master} is a shared branch, you may not want to share all the commits you have done with such degree of detail as for your personal use.
-Therefore, I usually follow the process below:
+In the meanwhile, someone has made developments in the branch \important{main} and you now want to apply your development to \important{main}.
+First of all, if \important{main} is a shared branch, you may not want to share all the commits you have done with such a degree of detail as for your personal use.
+Therefore, it is recommended to follow the process below:
 \begin{itemize}
 \item Create a temporary branch for the rebase and checkout that branch:
   \begin{lstlisting}
@@ -181,22 +181,22 @@ Therefore, I usually follow the process below:
 git rebase -i HEAD~5
 \end{lstlisting}
 This command will prompt the text editor where the 5 (any number works of course) latest commits in the branch are displayed.
-Yan can then decide to squash some of them (put them together), reword the commit messages, edit the content of the commits.
+You can then decide to squash some of them (put them together), reword the commit messages, edit the content of the commits.
 The way you can do it is explained in the text file that \soft{git} prompted for the interactive rebase.
-If you change the position of the commit in the column it will modify the order of the commit in the branch accordingly.
+If you change the position of the commit in the column, it will modify the order of the commit in the branch accordingly.
 Deleting a commit in the text editor also deletes it in your branch.
 Note that giving a commit id for the interactive rebase also works:
 \begin{lstlisting}
 git rebase -i commitId
 \end{lstlisting}
 
-\item Once you cleaned the branch as you wish, rebase it on master:
+\item Once you cleaned the branch as you wish, rebase it on main:
 \begin{lstlisting}
-git rebase master
+git rebase main
 \end{lstlisting}
-This will move the branch \important{tempRebase} on top of \important{master}.
+This will move the branch \important{tempRebase} on top of \important{main}.
 In case the same file was modified at the same place in the two branches \soft{git} won't be able to automatically do the rebase and will notify a conflict in the file.
-It will stop the rebase and edit the conflictual files, leaving in them both versions to let you choose what you want to keep.
+It will stop the rebase and edit the conflictual files, leaving both versions unmodified to let you choose what you want to keep.
 Open the files in any text editor and modify them so as to remove all the conflicts.
 \important{Check that the code correctly compiles after your modifications.}
 Once the files are edited, you need to add them:
@@ -212,9 +212,9 @@ In case you don't want to carry on with the rebase type:
 git rebase --abort
 \end{lstlisting}
 
-\item Once the rebase is done and you checked everything works as expected (compilation, test-cases), update master and remove the \important{tempRebase} branch:
+\item Once the rebase is done and you checked everything works as expected (compilation, test-cases), update main and remove the \important{tempRebase} branch:
 \begin{lstlisting}
-git checkout master
+git checkout main
 git reset --hard tempRebase
 git branch -d tempRebase
 \end{lstlisting}

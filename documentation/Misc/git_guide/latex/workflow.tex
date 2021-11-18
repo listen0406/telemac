@@ -1,6 +1,6 @@
 \chapter{Workflow with \soft{git}}
 
-As a conclusion of this document I'll share here my development workflow.
+In conclusion of this document, an example of development workflow is presented.
 
 \begin{itemize}
 
@@ -11,7 +11,7 @@ As a conclusion of this document I'll share here my development workflow.
 or
   \begin{lstlisting}
     git svn fetch
-    git checkout master
+    git checkout main
     git merge remotes/git-svn
   \end{lstlisting}
 \item Create a new local branch and start working on it (make one branch for each new feature you plan to introduce in the code):
@@ -28,7 +28,7 @@ or
   \end{lstlisting}
   \important{Make sure you have documented all your changes and that you respect the coding rules of the project.}\\
   \important{ALL THE COMMITS MUST COMPILE for debugging purposes.}
-\item Once your development is finished, create a new branch for the merge with \important{master}:
+\item Once your development is finished, create a new branch of the merge with \important{main}:
   \begin{lstlisting}
     git checkout -b rebase\_branch
   \end{lstlisting}
@@ -42,14 +42,14 @@ or
   \begin{lstlisting}
     git branch backup
   \end{lstlisting}
-\item Rebase the branch \important{rebase\_branch} on top of \important{master}:
+\item Rebase the branch \important{rebase\_branch} on top of \important{main}:
   \begin{lstlisting}
-    git rebase master
+    git rebase main
   \end{lstlisting}
 \item Solve each conflict \soft{git} encounters during the rebase and \important{make sure that the code compiles before continuing the rebase}.
-\item Once the rebase is finished, update master:
+\item Once the rebase is finished, update main:
   \begin{lstlisting}
-    git checkout master
+    git checkout main
   \end{lstlisting}
   \begin{lstlisting}
     git merge rebase\_branch
@@ -59,8 +59,8 @@ or
     git branch -d rebase\_branch
     git branch -d backup
   \end{lstlisting}
-\item When the branch \important{master} is stable, the integration process can start. With \soft{git svn}, perform the merges with the trunk regularly in the \soft{svn} directory, as described in chapter~\ref{sec:gitsvn}.
-\item With \soft{git svn}, after your development was integrated in the trunk, refrech you svn branch :
+\item When the branch \important{main} is stable, the integration process can start. With \soft{git svn}, perform the merges with the trunk regularly in the \soft{svn} directory, as described in chapter~\ref{sec:gitsvn}.
+\item With \soft{git svn}, after your development was integrated in the trunk, refresh you svn branch :
 To do that efficiently use the following script:
 \begin{lstlisting}[language=bash]
 #!/bin/bash
