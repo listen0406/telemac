@@ -88,7 +88,6 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    plot_mesh=True,
                    annotate_bnd=True,
-                   annotate_liq_bnd=True,
                    fig_name='img/mesh')
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
