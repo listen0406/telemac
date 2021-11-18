@@ -14,9 +14,9 @@ purpose a new module, called Hermes, was created.
 %
 Three formats are now available in \telemacsystem:
 \begin{itemize}
-\item SERAFIN, \telemacsystem own format, a binary containing the mesh and the results
+\item SELAFIN, \telemacsystem own format, a binary containing the mesh and the results
 information, all the real are in single precision.
-\item SERAFIND, same as above but the real are in double precision.
+\item SELAFIND, same as above but the real are in double precision.
 \item MED, a binary format based on hdf5, format used by the Salome platform.
 This format requires to install additional libraries and add specific option
 to the \telemacsystem installation therefore it not installed by default.
@@ -27,7 +27,7 @@ example the keyword for "geometry file" is "geometry file format".
 
 All the files used for a simulation must be in the same format, this is due to
 the fact that the same boundary file is used for all the files and the boundary
-file is format-dependant. Only SERAFIN an SERAFIND can coexist as they are
+file is format-dependant. Only SELAFIN an SELAFIND can coexist as they are
 using the same format for their boundary file.
 %--------------------------------------------------------------------------------
 \subsection{List of functions}
@@ -854,7 +854,7 @@ elements\ldots).
 %
 \subsubsection{Format description}
 %
-The SERAFIN format is a Format Binary file (Each record is written in-between
+The SELAFIN format is a Format Binary file (Each record is written in-between
 two tags, 4-bytes-integers, containing the size of the record) composed of
 the list of following records:
 \begin{itemize}
@@ -896,24 +896,24 @@ points
 %
 \subsubsection{New functionalities in Hermes}
 %
-To allow the Hermes functions to be generic, the way to read/write SERAFIN
+To allow the Hermes functions to be generic, the way to read/write SELAFIN
 format was modified. Before Hermes, a normal read/write structure was used,
 because of that there was a lot of calls to the "rewind" functions and
-constraints on how to read/write. Especially when reading the data informations
-as the file was read sequentially (i.e. always starting for the begin of the
+constraints on how to read/write. Especially when reading the data information
+as the file was read sequentially (i.e., always starting for the begin of the
 file and having to skip things to get to the data you wanted).\\
 %
-To change that the "stream" access was used instead, it allows to read the file
-as a C binary file (i.e. it treats the file as a continuous sequence of bytes,
+To change that the "stream" access was used instead, it allows reading the file
+as a C-binary file (i.e. it treats the file as a continuous sequence of bytes,
 addressable by a positive integer starting from 1). By building a map when
-opening the file we can have "direct" access to the data needed.\\
+opening the file, we can have "direct" access to the data needed.\\
 %
-Here below is the object used for the SERAFIN format the first part is the map
+Here below is the object used for the SELAFIN format the first part is the map
 of the file and the second one some value from the file that are frequently
 needed so that the file is not reread for those.\\
 %
 A couple of fixed values are also set such as the size of single/double
-precision for integer and real as well as the size of string (title, variable
+precision for integers and reals as well as the size of string (title, variable
 name and unit...).
 %
 \begin{lstlisting}
@@ -960,8 +960,8 @@ type srf_info
 end type srf_info
 \end{lstlisting}
 %
-The \verb!RS! sets the size of the real value (4 for single precision SERAFIN
-format, 8 for double precision SERAFIND format).
+The \verb!RS! sets the size of the real value (4 for single precision SELAFIN
+format, 8 for double precision SELAFIND format).
 %
 %--------------------------------------------------------------------------------
 \subsection{MED format}
@@ -979,16 +979,16 @@ several meshes, fields, profiles, groups at different times in the same file.
 The mesh can be structured or not, based on different elements and can change
 in time. For HPC aspects, reading and writing can be executed in parallel in
 the single file. More information can be found in the MED documentation
-(\url{http://www.code-aster.org/outils/med/html/index.html}).
+(\url{https://salome-platform.org/user-section/about/med}).
 %
 \subsubsection{New functionalities in Hermes}
 %
 To adapt to \telemacsystem a structure was defined for the boundary file to work with
-MED. The group structure (which allows to define a list of points/elements as a
+MED. The group structure (which allows defining a list of points/elements as a
 group) available in MED was used. The MED boundary file follows this structure:
 \begin{itemize}
 \item NGROUP: Number of groups
-\item LIHBOR,LIUBOR,LIVBOR,LITBOR,GROUP: (Type of boundary on h,u,v,tracer and
+\item LIHBOR,LIUBOR,LIVBOR,LITBOR,GROUP: (type of boundary on h,u,v,tracer and
 the name of the group)
 \end{itemize}
 %
@@ -1048,7 +1048,6 @@ A few error values where created in \verb!declarations_special.f!:
 Here is a list of modifications that could be interesting in the future:
 \begin{itemize}
 \item Switch to boundary on elements in Hermes and in \telemacsystem
-\item Add 3D mesh evolving with time (MED only), pending development in
-ParaVis to handle that
+\item Add 3D mesh evolving with time (MED only)
 \item Use MED possibility to have multiple meshes for coupling
 \end{itemize}
