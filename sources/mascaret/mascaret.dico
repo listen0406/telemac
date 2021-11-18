@@ -5383,6 +5383,22 @@ AIDE1 = 'Define the Partheniades coefficient'
 PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
 partheniades'
 /
+NOM = 'FORMULE MODIFIEE DE CALCUL DE LA CONTRAINTE'
+NOM1 = 'MODIFIED FORMULA FOR SHEAR STRESS COMPUTATION'
+TYPE = LOGICAL
+INDEX = 608
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'tau\_option'
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'COUCHES SEDIMENTAIRES';''
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'SEDIMENT LAYERS';''
+NIVEAU = 0
+AIDE = 'Choix de la formule pour le calcul de la contrainte'
+AIDE1 = 'Choice of the formula for shear stress computation'
+PATHNODE = 'parametresCas/parametresSedimentaires/couchesSedimentaires/
+shearformula'
+/
 NOM = 'STRICKLER DE PEAU'
 NOM1 = 'SKIN FRICTION COEFFICIENT'
 TYPE = REAL
