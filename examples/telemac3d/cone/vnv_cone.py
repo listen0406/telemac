@@ -49,17 +49,17 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_cone.slf',
-                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-11])
+                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-11])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_cone.slf',
-                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-11])
+                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-3, 1.E-11, 1.E-11, 1.E-11])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 2.E-5, 1.E-11, 1.E-11, 1.E-5, 1.E-11, 1.E-11, 1.E-11])
+                            eps=[1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 1.E-11, 2.E-5, 1.E-11, 1.E-11, 1.E-5, 1.E-11, 1.E-11, 1.E-11])
 
 
     def _post(self):
@@ -74,10 +74,11 @@ class VnvStudy(AbstractVnvStudy):
         # Getting files
         geom_res, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
         res_vnv_1_t3dres, _ = self.get_study_res('vnv_1:T3DRES')
+        res_vnv_1_t3dhyd, _ = self.get_study_res('vnv_1:T3DHYD')
 
         #======================================================================
         # Plotting 1d slice
-        res_list = [res_vnv_1_t3dres for i in range(11)]
+        res_list = [res_vnv_1_t3dhyd for i in range(11)]
         var_list = [
             'WEAK CHARACT','SUPG','LPO',
             'NSC', 'N PR-COR OP2', 'N PR-COR OP3',
@@ -94,29 +95,29 @@ class VnvStudy(AbstractVnvStudy):
             'PSI', 'PSI PC1', 'PSI PC2', 'LIPS',
             'NERD13', 'NERD14']
 
-#        vnv_plot1d_polylines(\
-#            var_list, res_list,
-#            legend_labels=res_labels,
-#            record=-1,
-#            fig_size=(8, 7),
-#            ref_name='ANALYTIC SOL T',
-#            y_label='tracer',
-#            x_label='x (m)',
-#            fig_name='img/figure_1d_T',
-#            markers=True,
-#            markevery=15)
+        vnv_plot1d_polylines(\
+            var_list, res_list,
+            legend_labels=res_labels,
+            record=-1,
+            fig_size=(8, 7),
+            ref_name='ANALYTICAL SOL T',
+            y_label='tracer',
+            x_label='x (m)',
+            fig_name='img/figure_1d_T',
+            markers=True,
+            markevery=15)
 
-#        vnv_plot1d_polylines(\
-#            var_list, res_list,
-#            legend_labels=res_labels,
-#            record=32,
-#            fig_size=(8, 7),
-#            ref_name='ANALYTIC SOL T',
-#            y_label='tracer',
-#            x_label='x (m)',
-#            fig_name='img/figure_1d_0,5T',
-#            markers=True,
-#            markevery=15)
+        vnv_plot1d_polylines(\
+            var_list, res_list,
+            legend_labels=res_labels,
+            record=4,
+            fig_size=(8, 7),
+            ref_name='ANALYTICAL SOL T',
+            y_label='tracer',
+            x_label='x (m)',
+            fig_name='img/figure_1d_halfT',
+            markers=True,
+            markevery=15)
 
         #======================================================================
         # Plot 2d mesh and boundaries:
@@ -149,24 +150,26 @@ class VnvStudy(AbstractVnvStudy):
 
         #======================================================================
         # Plot 2d maps:
-#        vnv_plot2d(\
-#            'ANALYTIC SOL T',
-#            res_vnv_1_t3dres,
-#            record=-1,
-#            fig_size=(8, 6.5),
-#            fig_name='img/figure_EX',
-#            fig_title='EXACT',
-#            vmin=0.0,
-#            vmax=1.0,
-#            nv=11,
-#            contours=True,
-#            filled_contours=True)
+        vnv_plot2d(\
+            'PRIVE 1',
+            res_vnv_1_t3dres,
+            record=-1,
+            plane=res_vnv_1_t3dres.nplan-1,
+            fig_size=(8, 6.5),
+            fig_name='img/figure_EX',
+            fig_title='EXACT',
+            vmin=0.0,
+            vmax=1.0,
+            nv=11,
+            contours=True,
+            filled_contours=True)
 
         for idx, var in enumerate(var_list):
             vnv_plot2d(\
                 var,
                 res_vnv_1_t3dres,
                 record=-1,
+                plane=res_vnv_1_t3dres.nplan-1,
                 fig_size=(8, 6.5),
                 fig_name='img/figure_{}'.format(res_labels_short[idx].replace(' ', '')),
                 fig_title=res_labels[idx],
