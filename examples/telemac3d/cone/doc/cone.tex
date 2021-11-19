@@ -1,8 +1,11 @@
 \chapter{Cone}
 
 \section{Purpose}
-This test shows the performance of the finite element advection schemes of \telemac{3D} for passive scalar transport in a time dependent case.
-It shows the advection of a tracer (or any other passive scalar) in a square basin with flat frictionless bottom and with closed boundaries.
+This test shows the performance of the finite element advection schemes of
+\telemac{3D} for passive scalar transport in a time dependent case.
+It shows the advection of a tracer (or any other passive scalar)
+in a square basin with flat frictionless bottom.
+%and with closed boundaries.
 
 %--------------------------------------------------------------------------------------------------
 \section{Description}
@@ -16,7 +19,7 @@ with 8,978 elements and 4,624 nodes.
 
 \begin{figure}[h!]
 \centering
-\includegraphicsmaybe{[width=0.6\textwidth]}{../img/cone_mesh_bnd.png}
+\includegraphicsmaybe{[width=0.6\textwidth]}{../img/cone_mesh.png}
 \caption{2D domain and mesh of the cone test case}
 \label{t3d:cone:mesh}
 \end{figure}
@@ -79,7 +82,8 @@ Diffusion for velocities or tracers are both set to 0.
 \subsection{Numerical parameters}
 
 The simulation time is set to one period of rotation.
-The time step is chosen in order to do the whole period in 64 steps, so it is equal to 0.098174771~s.
+The time step is chosen in order to do the whole period in 64 steps, so it is
+equal to 0.098174771~s.
 
 The hydrostatic version is used.
 
@@ -128,17 +132,13 @@ SUPG also computes many negative values in addition to a quite distorded shape.
 %\newpage
 
 \begin{figure}[H]
-%\begin{minipage}[t]{0.50\textwidth}
-% \centering
-% \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_EX.png}
-%\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_WCHAR.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_EX.png}
 \end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_SUPG.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_WCHAR.png}
 \end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
@@ -150,7 +150,11 @@ SUPG also computes many negative values in addition to a quite distorded shape.
 \end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_PSILIPS.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_LIPS.png}
+\end{minipage}
+\begin{minipage}[t]{0.50\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_SUPG.png}
 \end{minipage}
   \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{3D}.}
  \label{t3d:cone:profiles1}
@@ -183,31 +187,32 @@ SUPG also computes many negative values in addition to a quite distorded shape.
 \end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
- \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_LEOP.png}
+ \includegraphicsmaybe{[width=0.95\textwidth]}{../img/figure_LPO.png}
 \end{minipage}
  \caption{Cone test: contour maps of tracer after one period of rotation, for the advection schemes of \telemac{3D}.}
  \label{t3d:cone:profiles2}
 \end{figure}
 
-%\begin{figure}[H]
-%\begin{minipage}[t]{0.50\textwidth}
-% \centering
-% \includegraphicsmaybe{[width=\textwidth]}{../img/figure_1d_0,5T.png}
-%\end{minipage}%
-%\begin{minipage}[t]{0.50\textwidth}
-% \centering
-% \includegraphicsmaybe{[width=\textwidth]}{../img/figure_1d_T.png}
-%\end{minipage}%
-%\caption{1D solution along slice plane $(x,z)$, $y=10$ at $t=T/2$ (left) and $t=T$ (right).}
-%\label{t3d:cone:1dslice}
-%\end{figure}
+\begin{figure}[H]
+\begin{minipage}[t]{0.50\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/figure_1d_halfT.png}
+\end{minipage}
+\begin{minipage}[t]{0.50\textwidth}
+ \centering
+ \includegraphicsmaybe{[width=\textwidth]}{../img/figure_1d_T.png}
+\end{minipage}
+\caption{1D solution along slice plane $(x,y)$, $y=10$ at $t=T/2$ (left) and $t=T$ (right).}
+\label{t3d:cone:1dslice}
+\end{figure}
 
 %\newpage
 
 \subsection{Maximum principle}
 
 The minimum value of the Gaussian function is measured after one rotation.
-The maximum value is computed as well, in order to check the respect of the maximum principle (or monotonicity).
+The maximum value is computed as well, in order to check the respect of the
+maximum principle (or monotonicity).
 Results are shown in Figures \ref{t3d:cone:minmax}.
 
 \begin{figure}[H]
@@ -218,8 +223,11 @@ Results are shown in Figures \ref{t3d:cone:minmax}.
 \label{t3d:cone:minmax}
 \end{figure}
 
-As already shown in the previous section, weak characteristics and SUPG computes negative values
-which is a strong drawback when modelling tracers.
+As already shown in the previous section, weak characteristics and SUPG compute
+negative values which is a strong drawback when modelling tracers.
+
+MURD family schemes (all other advection schemes) satisfy the maximum principle
+as seen in Figures \ref{t3d:cone:minmax} (no value outside [0, 1]).
 
 %\subsection{Accuracy}
 %
