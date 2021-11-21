@@ -245,8 +245,8 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
       TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13)
       !MS2019 glute pour le cas d50 = 0, probleme lecture d50 dans fichier cas ?
       If (d50.GT.0.0) Then
-        Qv  = 0.05_DOUBLE * sqrt(d50 / Gpes / (RhoS-Rho)) * &
-              Kt * Kt * Rh13 / Gpes * &
+        Qv  = 0.05_DOUBLE * sqrt(d50 /(Gpes * (RhoS / Rho - 1))) * &
+              Kt * Kt * Rh13 / (Gpes * Rho) * &
               (TaE**W52) / (((RhoS-Rho) * Gpes * d50)**W32)
       Else
         !WRITE(*,*) j, d50, k, couche(j)
