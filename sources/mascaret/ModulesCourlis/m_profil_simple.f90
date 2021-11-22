@@ -7,13 +7,13 @@ MODULE M_PROFIL_SIMPLE
      CHARACTER(255) :: LIMIT ! limit of erosion
      REAL(DOUBLE), POINTER :: CV(:) ! volume of erosion/depot
      REAL(DOUBLE), POINTER :: DZ(:) ! thickness
-     REAL(DOUBLE), POINTER :: H0(:) ! height
-     REAL(DOUBLE), POINTER :: B0(:) ! width
-     REAL(DOUBLE), POINTER :: S0(:) ! area
-     REAL(DOUBLE), POINTER :: P0(:) ! perimeter
-     REAL(DOUBLE), POINTER :: XLIM(:,:) ! x-limit of erosion
-     REAL(DOUBLE), POINTER :: YLIM(:,:) ! y-limit of erosion
-     INTEGER, POINTER      :: ILIM(:,:) ! associated index of limit
+     REAL(DOUBLE), POINTER :: HE(:), HD(:) ! height (E = erosion, D = deposition)
+     REAL(DOUBLE), POINTER :: BE(:), BD(:) ! width
+     REAL(DOUBLE), POINTER :: SE(:), SD(:) ! area
+     REAL(DOUBLE), POINTER :: PE(:), PD(:) ! perimeter
+     REAL(DOUBLE), POINTER :: XL(:,:) ! x-limit of erosion
+     REAL(DOUBLE), POINTER :: YL(:,:) ! y-limit of erosion
+     INTEGER, POINTER      :: IL(:,:), IE(:,:), ID(:,:) ! associated index of limit
   END TYPE PROFIL_SIMPLE_T
   !-----------------------
 CONTAINS
@@ -25,17 +25,18 @@ CONTAINS
     REAL(DOUBLE), INTENT(IN)           :: PROF_PAS(:)
     TYPE(ARRAY_POINTER_T), INTENT(IN)  :: PROF_COORD(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)    :: PROF_INIT
-    INTEGER :: MSG, UI, IPROF, IPOIN, NPOIN, POS
+    INTEGER :: MSG, UI, IPROF, IPOIN, NPOIN, IPAS, POS, IL, I1, I2
     CHARACTER(LEN=80) :: CHAINE, MOTCLE, NOMBIEF, NOMPROF
-    REAL(DOUBLE) :: ABSCPROF, X, X1, X2, Y1, Y2, H0, PAS, ZREF
+    REAL(DOUBLE) :: ABSCPROF, WL, W1, W2, XL, X1, X2, YL, Y1, Y2, &
+         HE, HD, PAS, ZREF
     LOGICAL :: PRESENT
     !---------------------
     ALLOCATE( &
-         PROF_SIMP%XLIM(NPROF,2), &
-         PROF_SIMP%YLIM(NPROF,2), &
-         PROF_SIMP%ILIM(NPROF,2), &
+         PROF_SIMP%XL(NPROF,2), &
+         PROF_SIMP%YL(NPROF,2), &
+         PROF_SIMP%IL(NPROF,2), &
          STAT = MSG)
-    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%XLIM"
+    IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%XL"
     ! 1- read the file for limit of erosion
     CALL GET_FREE_UNIT(UI)
     OPEN(UNIT = UI, FILE = PROF_SIMP%LIMIT, ACTION = 'READ', &
@@ -54,37 +55,79 @@ CONTAINS
             .OR. INDEX(CHAINE, "profil") > 0
        IF(.NOT. PRESENT) STOP "ERROR: MOT-CLE NOT FOUND"
        IPROF = IPROF + 1
-       READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
-            PROF_SIMP%XLIM(IPROF, 1:2)
+       SELECT CASE(STRING_ARGUMENT_COUNT(CHAINE))
+       CASE(6) ! FORMAT: Profil Bief_1 Profil_1 x XG XD (i.e. given XG XD)
+          READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
+               PROF_SIMP%XL(IPROF, 1:2)
+       CASE(5) ! FORMAT: Profil Bief_1 Profil_1 x WIDTH (i.e. given W = WIDTH)
+          READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
+               WL ! = WIDTH
+          ! find XG, XD such that WL = XG - XD
+          IF(WL < ZERO) STOP "ERROR: WIDTH MUST BE POSITIVE"
+          ! first find the corresponding elevation on the B1 
+          IPAS = 1 ! init
+          LOOP_IPAS: DO WHILE (IPAS < NPAS)
+             W1 = PROF_INIT%B1(IPROF, IPAS)
+             W2 = PROF_INIT%B1(IPROF, IPAS+1)
+             IF((WL - W1)*(WL - W2) < ZERO) EXIT LOOP_IPAS
+             IPAS = IPAS+1
+          END DO LOOP_IPAS
+          PAS = PROF_PAS(IPROF)
+          ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
+          YL = ZREF + (IPAS - 1)*PAS + PAS*(WL - W1)/(W2 - W1)
+          ! IL starts at ZREF location
+          IL = MINLOC(PROF_COORD(IPROF)%R(:, 2), DIM=1)
+          ! search from the lowest point to the left bank
+          LOOP_IL: DO WHILE (IL > 1)
+             Y1 = PROF_COORD(IPROF)%R(IL,   2)
+             Y2 = PROF_COORD(IPROF)%R(IL-1, 2)
+             IF((YL - Y1)*(YL - Y2) < ZERO) EXIT LOOP_IL
+             IL = IL-1
+          END DO LOOP_IL
+          X1 = PROF_COORD(IPROF)%R(IL,   1)
+          X2 = PROF_COORD(IPROF)%R(IL-1, 1)
+          XL = X1 + (X2 - X1)*(YL - Y1)/(Y2 - Y1)
+          IF(ABS(XL - X1) < EPS2) THEN
+             XL = X1
+          ELSE IF(ABS(XL - X2) < EPS2) THEN
+             XL = X2
+          END IF
+          PROF_SIMP%XL(IPROF, 1) = XL
+          PROF_SIMP%XL(IPROF, 2) = XL + WL
+          !WRITE(*,*) "PROF ", IPROF, "WIDTH = ", WL, &
+          !     "X1 = ", X1, "X2 = ", X2, "XG = ", XL 
+       END SELECT
        ! compute YG, YD by interpolation
        IPOIN = 1; NPOIN = PROF_COORD(IPROF)%DIM1
        DO POS = 1, 2 ! XG and XD
-          X = PROF_SIMP%XLIM(IPROF, POS)
+          XL = PROF_SIMP%XL(IPROF, POS)
           X1 = PROF_COORD(IPROF)%R(IPOIN,   1)
           X2 = PROF_COORD(IPROF)%R(IPOIN+1, 1)
-          ! find X(I) < X < X(I+1)
+          ! find X(I) < XL < X(I+1)
           LOOP_IPOIN: DO WHILE (IPOIN < NPOIN)
              X1 = PROF_COORD(IPROF)%R(IPOIN,   1)
              X2 = PROF_COORD(IPROF)%R(IPOIN+1, 1)
-             IF((X - X1)*(X - X2) < ZERO) EXIT LOOP_IPOIN
+             IF((XL - X1)*(XL - X2) < ZERO) EXIT LOOP_IPOIN
              IPOIN = IPOIN+1
           END DO LOOP_IPOIN
-          ! compute Y
+          ! compute YL
           Y1 = PROF_COORD(IPROF)%R(IPOIN,   2)
           Y2 = PROF_COORD(IPROF)%R(IPOIN+1, 2)
-          IF(ABS(X - X1) < ZERO) THEN
-             PROF_SIMP%YLIM(IPROF, POS) = Y1
-             PROF_SIMP%ILIM(IPROF, POS) = IPOIN
-          ELSE IF(ABS(X - X2) < ZERO) THEN
-             PROF_SIMP%YLIM(IPROF, POS) = Y2
-             PROF_SIMP%ILIM(IPROF, POS) = IPOIN + 1
+          IF(ABS(XL - X1) < ZERO) THEN
+             YL = Y1
+             IL = IPOIN
+          ELSE IF(ABS(XL - X2) < ZERO) THEN
+             YL = Y2
+             IL = IPOIN + 1
           ELSE
-             PROF_SIMP%YLIM(IPROF, POS) = Y2 + (X - X1)*(Y2 - Y1)/(X2 - X1)
-             PROF_SIMP%ILIM(IPROF, POS) = IPOIN + MOD(POS,2) ! = I + 1 if J = 1, = I ELSE
+             YL = Y1 + (Y2 - Y1)*(XL - X1)/(X2 - X1)
+             IL = IPOIN + MOD(POS,2) ! = I + 1 if J = 1, = I ELSE
           END IF
+          PROF_SIMP%YL(IPROF, POS) = YL
+          PROF_SIMP%IL(IPROF, POS) = IL
        END DO
-       IF(PROF_SIMP%ILIM(IPROF, 1) > PROF_SIMP%ILIM(IPROF, 2)) &
-            STOP "ERROR: ILIM(IPROF, 1) > ILIM(IPROF, 2)"
+       IF(PROF_SIMP%IL(IPROF, 1) > PROF_SIMP%IL(IPROF, 2)) &
+            STOP "ERROR: IL(IPROF, 1) > IL(IPROF, 2)"
     END DO LOOP_IPROF
     IF(IPROF /= NPROF) STOP "ERROR: IPROF /= NPROF"
     CLOSE(UI)
@@ -92,22 +135,64 @@ CONTAINS
     ALLOCATE( &
          PROF_SIMP%CV(NPROF), &
          PROF_SIMP%DZ(NPROF), &
-         PROF_SIMP%H0(NPROF), &
-         PROF_SIMP%B0(NPROF), &
-         PROF_SIMP%S0(NPROF), &
-         PROF_SIMP%P0(NPROF), &
+         PROF_SIMP%HE(NPROF), PROF_SIMP%HD(NPROF), &
+         PROF_SIMP%BE(NPROF), PROF_SIMP%BD(NPROF), &
+         PROF_SIMP%SE(NPROF), PROF_SIMP%SD(NPROF), &
+         PROF_SIMP%PE(NPROF), PROF_SIMP%PD(NPROF), &
+         PROF_SIMP%IE(NPROF,2), PROF_SIMP%ID(NPROF,2), &
          STAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_SIMP%H0"
     DO IPROF = 1, NPROF
        PAS = PROF_PAS(IPROF)
-       Y1  = PROF_SIMP%YLIM(IPROF, 1)
-       Y2  = PROF_SIMP%YLIM(IPROF, 2)
+       Y1  = PROF_SIMP%YL(IPROF, 1)
+       Y2  = PROF_SIMP%YL(IPROF, 2)
+       I1  = PROF_SIMP%IL(IPROF, 1)
+       I2  = PROF_SIMP%IL(IPROF, 2)
        ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
-       H0  = MAX(Y1, Y2) - ZREF
-       PROF_SIMP%H0(IPROF) = H0
-       PROF_SIMP%B0(IPROF) = INTERPROFIL(PROF_INIT%B1(IPROF,:), H0, PAS)
-       PROF_SIMP%P0(IPROF) = INTERPROFIL(PROF_INIT%P1(IPROF,:), H0, PAS)
-       PROF_SIMP%S0(IPROF) = INTERPROFIL(PROF_INIT%S1(IPROF,:), H0, PAS)
+       ! define IE, ID
+       IF(Y1 < Y2) THEN !
+          HE = Y1 - ZREF
+          HD = Y2 - ZREF
+          PROF_SIMP%IE(IPROF, 1) = I1
+          PROF_SIMP%ID(IPROF, 2) = I2 
+          DO WHILE(I2 > I1 .AND. &
+               PROF_COORD(IPROF)%R(I2, 2) - Y1 > ZERO)
+             I2 = I2 - 1
+          END DO
+          PROF_SIMP%IE(IPROF, 2) = I2
+          DO WHILE(I1 > 1 .AND. &
+               Y2 - PROF_COORD(IPROF)%R(I1, 2) > ZERO)
+             I1 = I1 - 1
+          END DO
+          PROF_SIMP%ID(IPROF, 1) = I1
+       ELSE ! Y1 > Y2
+          HD = Y1 - ZREF
+          HE = Y2 - ZREF
+          PROF_SIMP%ID(IPROF, 1) = I1 
+          PROF_SIMP%IE(IPROF, 2) = I2
+          DO WHILE(I1 < I2 .AND. &
+               PROF_COORD(IPROF)%R(I1, 2) - Y2 > ZERO)
+             I1 = I1 + 1
+          END DO
+          PROF_SIMP%IE(IPROF, 1) = I1
+          NPOIN = PROF_COORD(IPROF)%DIM1
+          DO WHILE(I2  <  NPOIN .AND. &
+               Y1 - PROF_COORD(IPROF)%R(I2, 2) > ZERO)
+             I2 = I2 + 1
+          END DO
+          PROF_SIMP%ID(IPROF, 2) = I2
+       END IF
+       ! height defined for erosion case
+       PROF_SIMP%HE(IPROF) = HE
+       PROF_SIMP%BE(IPROF) = INTERPROFIL(PROF_INIT%B1(IPROF,:), HE, PAS)
+       PROF_SIMP%PE(IPROF) = INTERPROFIL(PROF_INIT%P1(IPROF,:), HE, PAS)
+       PROF_SIMP%SE(IPROF) = INTERPROFIL(PROF_INIT%S1(IPROF,:), HE, PAS)
+       ! height defined for deposition case
+       PROF_SIMP%HD(IPROF) = HD
+       PROF_SIMP%BD(IPROF) = INTERPROFIL(PROF_INIT%B1(IPROF,:), HD, PAS)
+       PROF_SIMP%PD(IPROF) = INTERPROFIL(PROF_INIT%P1(IPROF,:), HD, PAS)
+       PROF_SIMP%SD(IPROF) = INTERPROFIL(PROF_INIT%S1(IPROF,:), HD, PAS)
+       !
        PROF_SIMP%CV(IPROF) = 0.D0
     END DO
     ! for MASCARET
@@ -121,13 +206,14 @@ CONTAINS
     DEALLOCATE( &
          PROF_SIMP%CV, &
          PROF_SIMP%DZ, &
-         PROF_SIMP%H0, &
-         PROF_SIMP%B0, &
-         PROF_SIMP%S0, &
-         PROF_SIMP%P0, &
-         PROF_SIMP%XLIM, &
-         PROF_SIMP%YLIM, &
-         PROF_SIMP%ILIM)
+         PROF_SIMP%HE, PROF_SIMP%HD, &
+         PROF_SIMP%BE, PROF_SIMP%BD, &
+         PROF_SIMP%SE, PROF_SIMP%SD, &
+         PROF_SIMP%PE, PROF_SIMP%PD, &
+         PROF_SIMP%XL, &
+         PROF_SIMP%YL, &
+         PROF_SIMP%IL, &
+         PROF_SIMP%IE, PROF_SIMP%ID)
   END SUBROUTINE FREE_PROFIL_SIMPLE
   !------------------------------------
   SUBROUTINE UPDATE_PROFIL_SIMPLE (PROF_SIMP, &
@@ -139,18 +225,13 @@ CONTAINS
     TYPE(PROFIL_COURLIS_T), INTENT(INOUT):: PROF_COURLIS(:)
     REAL(DOUBLE), INTENT(IN)             :: VSED(:)
     INTEGER :: IPROF, NPOIN, IPOIN, IPAS, I1, I2 
-    REAL(DOUBLE) :: PAS, H0, B0, S0, Y1, Y2, CV, DZ, ZREF, &
+    REAL(DOUBLE) :: PAS, H0, B0, S0, Y1, Y2, YM, CV, DZ, ZREF, &
          S1Z0, Z0, S1Z1, Z1, S1Z2, Z2, Z0Z1 
     ! loop on the profil
     LOOP_PROFIL: DO IPROF = 1, NPROF
        PAS = PROF_PAS(IPROF)
-       H0  = PROF_SIMP%H0(IPROF)
-       B0  = PROF_SIMP%B0(IPROF)
-       S0  = PROF_SIMP%S0(IPROF)
-       I1  = PROF_SIMP%ILIM(IPROF, 1)
-       I2  = PROF_SIMP%ILIM(IPROF, 2)
-       Y1  = PROF_SIMP%YLIM(IPROF, 1)
-       Y2  = PROF_SIMP%YLIM(IPROF, 2)
+       Y1  = PROF_SIMP%YL(IPROF, 1)
+       Y2  = PROF_SIMP%YL(IPROF, 2)
        ! profil courlis
        NPOIN = PROF_COURLIS(IPROF)%NBPOINT
        ! cummulate volume of sediment
@@ -158,6 +239,11 @@ CONTAINS
        IF (ABS(VSED(IPROF)) < ZERO) THEN ! evolution can be neglected
           DZ = W0
        ELSE IF (CV < W0) THEN ! erosion
+          H0  = PROF_SIMP%HE(IPROF)
+          B0  = PROF_SIMP%BE(IPROF)
+          S0  = PROF_SIMP%SE(IPROF)
+          I1  = PROF_SIMP%IE(IPROF, 1)
+          I2  = PROF_SIMP%IE(IPROF, 2)
           DZ = ABS(CV)/B0
           ! update the geometry of profil courlis
           LOOP_ERO_CENTER: DO IPOIN = I1, I2
@@ -170,6 +256,11 @@ CONTAINS
              PROF_COURLIS(IPROF)%Z(1, IPOIN) = PROF_COORD(IPROF)%R(IPOIN,2)
           END DO LOOP_ERO_RIGHT
        ELSE ! deposition
+          H0  = PROF_SIMP%HD(IPROF)
+          B0  = PROF_SIMP%BD(IPROF)
+          S0  = PROF_SIMP%SD(IPROF)
+          I1  = PROF_SIMP%ID(IPROF, 1)
+          I2  = PROF_SIMP%ID(IPROF, 2)
           ! we find Z0 such that S1(Z0) = S0 + CV
           S1Z0 = S0 + CV
           ! first, we compute IPAS such that Z0 locate between IPAS and IPAS +1
@@ -196,13 +287,14 @@ CONTAINS
           LOOP_DEP_CENTER: DO IPOIN = I1, I2
              PROF_COURLIS(IPROF)%Z(1, IPOIN) = PROF_COORD(IPROF)%R(IPOIN,2) + DZ
           END DO LOOP_DEP_CENTER
+          YM = MAX(Y1, Y2)
           LOOP_DEP_LEFT: DO IPOIN = 1, I1-1
              PROF_COURLIS(IPROF)%Z(1, IPOIN) = MAX( &
-                  PROF_COORD(IPROF)%R(IPOIN,2), Y1 + DZ)
+                  PROF_COORD(IPROF)%R(IPOIN,2), YM + DZ)
           END DO LOOP_DEP_LEFT
           LOOP_DEP_RIGHT: DO IPOIN = I2+1, NPOIN
              PROF_COURLIS(IPROF)%Z(1, IPOIN) = MAX( &
-                  PROF_COORD(IPROF)%R(IPOIN,2), Y2 + DZ)
+                  PROF_COORD(IPROF)%R(IPOIN,2), YM + DZ)
           END DO LOOP_DEP_RIGHT
        END IF
        ! update ZREF of PROF_COURLIS
@@ -228,14 +320,14 @@ CONTAINS
        PAS  = PROF_PAS(IPROF)
        CV   = PROF_SIMP%CV(IPROF)
        DZ   = PROF_SIMP%DZ(IPROF)
-       H0   = PROF_SIMP%H0(IPROF)
-       S0   = PROF_SIMP%S0(IPROF)
-       B0   = PROF_SIMP%B0(IPROF)
-       P0   = PROF_SIMP%P0(IPROF)
        ! check whatever the re-planimetrage is needed
        IF(DZ < CFPL*PAS) CYCLE LOOP_PROFIL
        ! modify the planimetrage for the MINOR BED (LIT MINEUR)
        IF (CV < W0) THEN ! erosion
+          H0   = PROF_SIMP%HE(IPROF)
+          S0   = PROF_SIMP%SE(IPROF)
+          B0   = PROF_SIMP%BE(IPROF)
+          P0   = PROF_SIMP%PE(IPROF)
           LOOP_ERO_PLANIM: DO IPAS = 1, NPAS
              Z = (IPAS - 1) * PAS
              IF (Z < H0) THEN
@@ -259,6 +351,10 @@ CONTAINS
              END IF
           END DO LOOP_ERO_PLANIM
        ELSE ! deposition
+          H0   = PROF_SIMP%HD(IPROF)
+          S0   = PROF_SIMP%SD(IPROF)
+          B0   = PROF_SIMP%BD(IPROF)
+          P0   = PROF_SIMP%PD(IPROF)
           LOOP_DEP_PLANIM: DO IPAS = 1, NPAS
              Z = (IPAS - 1) * PAS
              IF (Z < H0) THEN
