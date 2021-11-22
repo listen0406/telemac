@@ -3,7 +3,6 @@
 Validation script for dambreak
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -44,7 +43,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
         import matplotlib.pyplot as plt
 
@@ -56,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         for varname in varnames:
             for time in time_index:

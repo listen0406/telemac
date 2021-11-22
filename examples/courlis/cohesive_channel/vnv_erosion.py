@@ -3,7 +3,6 @@
 Validation script for cohesive erosion
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -54,7 +53,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-        from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
         from math import exp
 
@@ -66,13 +64,13 @@ class VnvStudy(AbstractVnvStudy):
         time_index = -1  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         sol = []
         h = 4.5
         u = 0.2222
-        s = 225.
-        la = 50.
+#        s = 225.
+#        la = 50.
         lo = 1500.
         g = 9.81
         rho = 1000.
@@ -80,11 +78,11 @@ class VnvStudy(AbstractVnvStudy):
         Rh = h
 #        Rh = s / ( 2 * h + la)
         tau = rho * g * u * u
-        tau = tau / ( kp * kp * Rh ** (1. / 3.))
-        fluer = ( tau / 0.01 - 1.)
+        tau = tau / (kp * kp * Rh ** (1. / 3.))
+        fluer = (tau / 0.01 - 1.)
         alpha = 0.01 * fluer * lo
         for x in reach.get_section_pk_list():
-            sol.append(alpha * x / lo )
+            sol.append(alpha * x / lo)
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
@@ -120,12 +118,12 @@ class VnvStudy(AbstractVnvStudy):
         time_index = -1  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         cpt = 0
         Pe = 1.
         for x in reach.get_section_pk_list():
-            sol[cpt] = sol[cpt] + alpha * ( exp(-Pe) - exp( -Pe * ( 1. - x / 1500. ))) / Pe
+            sol[cpt] = sol[cpt] + alpha * (exp(-Pe) - exp(-Pe * (1. - x / 1500.))) / Pe
             cpt += 1
 
         for varname in varnames:

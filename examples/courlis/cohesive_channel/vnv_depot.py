@@ -3,7 +3,6 @@
 Validation script for cohesive erosion
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -54,9 +53,8 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-        from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
-        from math import exp,sqrt
+        from math import exp, sqrt
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:test_3.listingcourlis', 'mascaret')
@@ -66,13 +64,13 @@ class VnvStudy(AbstractVnvStudy):
         time_index = -1  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         sol = []
         h = 4.5
         u = 10. / (50. * h)
-        s = 225.
-        la = 50.
+#        s = 225.
+#        la = 50.
         lo = 1500.
         g = 9.81
         rho = 1000.
@@ -80,11 +78,11 @@ class VnvStudy(AbstractVnvStudy):
         Rh = h
 #        Rh = s / ( 2 * h + la)
         tau = rho * g * u * u
-        tau = tau / ( kp * kp * Rh ** (1. / 3.))
+        tau = tau / (kp * kp * Rh ** (1. / 3.))
         fludpt = 1. - tau / 0.1
-        alpha = 1.5e-4 * fludpt * lo / ( h * u )
+        alpha = 1.5e-4 * fludpt * lo / (h * u)
         for x in reach.get_section_pk_list():
-            sol.append(exp( -alpha * x / lo ))
+            sol.append(exp(-alpha * x / lo))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
@@ -120,14 +118,15 @@ class VnvStudy(AbstractVnvStudy):
         time_index = -1  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         cpt = 0
         Pe = 1.
-        w1 = ( 1. + sqrt( 1. + 4. * alpha / Pe ) ) / ( 2. / Pe )
-        w2 = ( 1. - sqrt( 1. + 4. * alpha / Pe ) ) / ( 2. / Pe )
+        w1 = (1. + sqrt(1. + 4. * alpha / Pe)) / (2. / Pe)
+        w2 = (1. - sqrt(1. + 4. * alpha / Pe)) / (2. / Pe)
         for x in reach.get_section_pk_list():
-            sol[cpt] = ( w2 * exp(w2) * exp(w1*x/lo) - w1 * exp(w1) * exp(w2*x/lo) ) / ( w2 * exp(w2) - w1 * exp(w1) )
+            sol[cpt] = (w2 * exp(w2) * exp(w1*x/lo) - w1 * exp(w1) * exp(w2*x/lo)) \
+                       / (w2 * exp(w2) - w1 * exp(w1))
             cpt += 1
 
         for varname in varnames:

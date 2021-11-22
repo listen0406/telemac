@@ -3,7 +3,6 @@
 Validation script for Equilibrium channel
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -15,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['mascaret','courlis']
+        self.tags = ['mascaret', 'courlis']
 
     def _pre(self):
         """
@@ -63,26 +62,21 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-        import os.path
-        import numpy as np
 
-        from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:hydro_perm_res.opt', 'mascaret')
-        t = len(masc_file.times)
         varnames = ['Cote de l eau', 'Cote du fond']
-        reach_id = 1  # first reach
 
         time_index = 0  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -101,13 +95,13 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         time_index = -1  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -127,11 +121,11 @@ class VnvStudy(AbstractVnvStudy):
 
         masc_file, _ = self.get_study_res('vnv_1:resu.listingcourlis', 'mascaret')
         varnames = ['Contrainte effective moyenne']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -150,11 +144,11 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         varnames = ['Flux massique de sable']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -174,18 +168,16 @@ class VnvStudy(AbstractVnvStudy):
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_2:hyrdro_res.opt', 'mascaret')
-        t = len(masc_file.times)
         varnames = ['Cote de l eau', 'Cote du fond']
-        reach_id = 1  # first reach
 
         time_index = 0  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -204,13 +196,13 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         time_index = -1  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -230,11 +222,11 @@ class VnvStudy(AbstractVnvStudy):
 
         masc_file, _ = self.get_study_res('vnv_2:resu.listingcourlis', 'mascaret')
         varnames = ['Contrainte effective moyenne']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -253,11 +245,11 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         varnames = ['Flux massique de sable']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -277,18 +269,16 @@ class VnvStudy(AbstractVnvStudy):
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_3:hydro_torrent_res.opt', 'mascaret')
-        t = len(masc_file.times)
         varnames = ['Cote de l eau', 'Cote du fond']
-        reach_id = 1  # first reach
 
         time_index = 0  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -307,13 +297,13 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         time_index = -1  # first frame
-        reach = masc_file.reaches[reach_id]
+        reach = masc_file.reaches[1]
 
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -333,11 +323,11 @@ class VnvStudy(AbstractVnvStudy):
 
         masc_file, _ = self.get_study_res('vnv_3:resu.listingcourlis', 'mascaret')
         varnames = ['Contrainte effective moyenne']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
@@ -356,11 +346,11 @@ class VnvStudy(AbstractVnvStudy):
         plt.close()
 
         varnames = ['Flux massique de sable']
-        fig, ax = plt.subplots(figsize=(8, 6))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
-            values = masc_file.get_values_at_reach(time_index, reach_id, var_pos)
+            values = masc_file.get_values_at_reach(time_index, 1, var_pos)
             plot1d(ax,
                    reach.get_section_pk_list(),
                    values,
