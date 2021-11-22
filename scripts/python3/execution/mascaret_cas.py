@@ -124,7 +124,7 @@ class MascaretCas():
                     self.cas_filename,
                     self.dico_filename,
                     access='r',
-                    check_files=self.check_files)
+                    check_files=False)
 
         # Identify input and ouput files
         self._set_io_files_xcas_cas()
@@ -555,7 +555,6 @@ class MascaretCas():
                     continue
                 src = path.join(path.dirname(self.file_name), ffile)
                 dest = path.join(dir_path, ffile)
-
                 if is_newer(dest, src):
                     shutil.copy2(src, dest)
                     if verbose:
@@ -569,6 +568,14 @@ class MascaretCas():
                     shutil.copy2(src, dest)
                     if verbose:
                         print("Copying {} -> {}".format(src, dir_path))
+                if self.cas_filename is not None:
+                    src = self.cas_filename
+                    dest = path.join(dir_path, path.basename(self.cas_filename))
+                    if is_newer(dest, src):
+                        shutil.copy2(src, dest)
+                        if verbose:
+                            print("Copying {} -> {}".format(src, dir_path))
+
         else:
 
             self.case.copy_cas_files(

@@ -76,8 +76,9 @@ class VnvStudy(AbstractVnvStudy):
             case.copy_cas_files(folder, verbose=True, copy_cas_file=True)
             print("\n")
 
-            self.add_command('vnv_all_xcas_cas_exe_en_' + test_case,
-                             'mascaret.py ' + en_filename)
+            self.add_study('vnv_all_xcas_cas_exe_en_' + test_case,
+                           'mascaret',
+                           en_filename)
 
             del(case)
 
@@ -99,8 +100,9 @@ class VnvStudy(AbstractVnvStudy):
 
             en_filename_alter = folder_alter + sep + case.file_name.split(sep)[-1]
 
-            self.add_command('vnv_all_xcas_cas_exe_en_alter_' + test_case,
-                             'mascaret.py ' + en_filename_alter)
+            self.add_study('vnv_all_xcas_cas_exe_en_alter_' + test_case,
+                           'mascaret',
+                           en_filename_alter)
 
             del(case)
 

@@ -92,11 +92,13 @@ class VnvStudy(AbstractVnvStudy):
 
             print("\n")
 
-            self.add_command('vnv_all_xcas_cas_exe_fr_' + test_case,
-                             'mascaret.py ' + fr_filename)
+            self.add_study('vnv_all_xcas_cas_exe_fr_' + test_case,
+                           'mascaret',
+                           fr_filename)
 
-            self.add_command('vnv_all_xcas_cas_exe_en_' + test_case,
-                             'mascaret.py ' + en_filename)
+            self.add_study('vnv_all_xcas_cas_exe_en_' + test_case,
+                             'mascaret',
+                             en_filename)
 
 
     def _check_results(self):

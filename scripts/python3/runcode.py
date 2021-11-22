@@ -152,7 +152,7 @@ def add_runcode_argument(parser, module=None):
         help="Will use link instead of copy in the temporary folder"
              " (Unix system only)")
 
-    if module == "mascaret":
+    if module == "mascaret" or module == None:
         parser.add_argument(
             "--masc-cas", action="store_true",
             dest="mascaret_cas", default=False,
