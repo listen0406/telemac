@@ -4,7 +4,6 @@ Validation script for bedload transport in Courlis
 
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
-from utils.exceptions import TelemacException
 
 
 class VnvStudy(AbstractVnvStudy):
@@ -23,6 +22,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
+
         # SARAP kernel
         # ==== Transport law 1 : Meyer Peter Muller
         vnv_number = 000
@@ -189,9 +189,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        laws, N = get_studies()
-        for i in range(N):
-            law, case, num = what_law_what_case(i, laws)
+        laws, n = get_studies()
+        for i in range(n):
+            _, _, num = what_law_what_case(i, laws)
             # Comparison with reference file
             self.check_epsilons('vnv_'+str(num)+':listing_courlis',
                                 'ref_'+str(num)+'.listingcourlis',
@@ -204,18 +204,18 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plotbar
+
         qs_list = []
         sol_list = []
         diff_list = []
         num_list = []
         laws, N = get_studies()
         for i in range(N):
-            law, case, num = what_law_what_case(i, laws)
+            _, _, num = what_law_what_case(i, laws)
 
             # Listing courlis file of study
-            masc_file, _ = self.get_study_res(name='vnv_' + str(num) +
-                                                   ':results.listingcourlis',
-                                             module="mascaret")
+            masc_file, _ = self.get_study_res(name='vnv_' + str(num) +':results.listingcourlis',
+                                              module="mascaret")
             # Check
             qs, sol, diff = check_qs(masc_file, 'solution.txt', num)
             qs_list.append(qs)
@@ -309,7 +309,7 @@ def check_qs(masc_file, solution_file, num):
     None.
 
     """
-    epsilon = 1e-4
+#    epsilon = 1e-4
     qs = get_qs(masc_file)
     sol = get_solution(solution_file, num)
 #    print('Courlis : {:.6f} m3/s'.format(qs))
@@ -318,7 +318,7 @@ def check_qs(masc_file, solution_file, num):
 #    print('Relative error : {:.1e} % \n'.format(diff))
 #    if abs(diff) > epsilon:
 #        raise TelemacException('Excessive error for vnv {} !'.format(num))
-    return qs,sol,diff
+    return qs, sol, diff
 
 
 def get_studies():
@@ -333,7 +333,6 @@ def get_studies():
         Number of studies
     """
     laws = ['MPM', 'Lefort', 'Recking2013', 'Recking2015']
-    # TODO : MAJ quand autres lois de transport opérationnelles
     N = 6 * len(laws)  # 6 studies per law
 
     return laws, N
@@ -378,14 +377,23 @@ def what_law_what_case(i, laws):
 
 
 def update_new_law(n):
+    """
+    Return the integer of the law
+    """
     return int(round(n / 100, 0) * 100 + 100)
 
 
 def update_new_case(n):
+    """
+    Return the integer of the case
+    """
     return int(round(n / 10, 0) * 10 + 10)
 
 
 def update_change_parameter(n):
+    """
+    Return the number +1
+    """
     return int(n + 1)
 
 
