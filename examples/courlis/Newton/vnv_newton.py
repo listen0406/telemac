@@ -3,7 +3,6 @@
 Validation script for Newton
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -60,10 +59,8 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         import matplotlib.pyplot as plt
-        import os.path
         import numpy as np
 
-        from data_manip.formats.mascaret_file import MascaretFile
         from postel.plot1d import plot1d
 
         #Open experimental data
@@ -71,14 +68,13 @@ class VnvStudy(AbstractVnvStudy):
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:hydro_perm_res.opt', 'mascaret')
-        t = len(masc_file.times)
         varnames = ['Cote de l eau', 'Cote du fond']
         reach_id = 1  # first reach
 
         time_index = 0  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
@@ -105,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 1, 7, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         for varname in varnames:
             cpt = 0
@@ -163,7 +159,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 5, 23, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         for varname in varnames:
             cpt = 0
@@ -221,7 +217,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 3, 15, -1]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        fig, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(5, 4))
 
         for varname in varnames:
             cpt = 0
