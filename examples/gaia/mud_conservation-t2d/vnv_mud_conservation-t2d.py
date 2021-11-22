@@ -4,6 +4,7 @@ Validation script for mud_conservation-t2d
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -83,10 +84,48 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.parser_output import get_latest_output_files
-        from postel.parser_output import OutputFileData
+        from postel.parser_output import get_latest_output_files,OutputFileData
         from postel.plot_vnv import vnv_plot1d
+        from postel.plot_vnv import vnv_plot1d_polylines, vnv_plot2d, vnv_plot3d
+        from postel.plot1d import plot1d
+        import matplotlib.pyplot as plt
+        import numpy as np
+        # Getting the name of the result file of the sequential run
+        res_file = self.get_study_file('vnv_mud_cons_scalar:T2DRES')
+        bnd_file = self.get_study_file('vnv_mud_cons_scalar:T2DCLI')
+        res_seq = TelemacFile(res_file, bnd_file=bnd_file)
 
+        # Plotting water depth over polyline for time step 0
+        vnv_plot1d_polylines(\
+            'WATER DEPTH',
+            res_seq,
+            legend_labels='initial elevation',
+            fig_size=(8, 2),
+            record=0,
+            poly=[[0., 10.], [20., 10.]],
+            poly_number=[50],
+            fig_name='img/InitialElevation')
+
+        # Plotting water depth over polyline for time step 0
+        vnv_plot1d_polylines(\
+            'COH SEDIMENT1',
+            res_seq,
+            legend_labels='initial concentration',
+            fig_size=(8, 2),
+            record=0,
+            poly=[[0., 10.], [20., 10.]],
+            poly_number=[50],
+            fig_name='img/InitialConcentration')
+        # plotting mesh
+        vnv_plot2d(\
+            '',
+            res_seq,
+            record=0,
+            fig_size=(5, 5),
+            fig_name="img/Mesh",
+            plot_mesh=True)
+
+        res_seq.close()
         cas_file = self.studies['vnv_mud_cons_scalar'].steering_file
         print("cas_file: ", cas_file)
 
@@ -103,7 +142,7 @@ class VnvStudy(AbstractVnvStudy):
         _, times = tmp_times
 
         for sed_class in mass:
-            for ttype in ['Total', 'Lost']:
+            for ttype in ['Total', 'Lost','Re_ial']:
 
                 title = "{}_mass_{:02d}".format(ttype.lower(), sed_class)
 
@@ -111,4 +150,5 @@ class VnvStudy(AbstractVnvStudy):
                            [title],
                            x_label="time (s)", y_label="{} mass (kg)".format(ttype),
                            fig_name="img/"+title+".png")
+
 
