@@ -4,6 +4,7 @@ Validation script for seiche
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
+from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -66,4 +67,31 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        import matplotlib.pyplot as plt
+        from postel.plot1d import plot1d
 
+        
+        # Getting files
+        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
+        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
+        bnd_file = self.get_study_file('vnv_1:T2DCLI')
+        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo, bnd_file)
+        #Plotting mesh
+        times=res_vnv_1_t2dres.times
+        vnv_plot2d('',
+                   res_vnv_1_t2dgeo,
+                   plot_mesh=True,
+                   annotate_bnd=True,
+                   fig_size=(20, 2),
+                   fig_name='img/Mesh')
+        poly=[[0.,1.],[199.75, 1.]]
+        polygone_discretized_points, absci, waterdep= \
+            res_vnv_1_t2dres.get_data_on_polyline('FREE SURFACE', -1, poly)
+        _, ax = plt.subplots(figsize=(10, 5))
+        plot1d(ax, absci, waterdep, plot_label='telemac')
+        fig_name = 'img/free'
+        print(" "*8+'~> Plotting '+fig_name)
+        plt.savefig(fig_name)
+        plt.close('all')
