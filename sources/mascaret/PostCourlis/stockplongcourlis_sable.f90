@@ -227,7 +227,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 !    1030 format('fond dur')
     1050 format(F12.2)
 !    1060 format('             ',I5, F10.2, 6F10.2)
-    1070 format('             ',I5, 2F10.2)
+!     1070 format('             ',I5, 2F10.2)
+    1070 format('             ',I5, 2F11.4)
 
 !=========================================================================
 
