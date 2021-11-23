@@ -109,43 +109,64 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(10, 5),
+                   annotate_bnd=True,
+                   fig_size=(10, 3),
                    fig_name='img/Mesh')
-
 
         # Plotting BOTTOM at 0
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
-                   fig_size=(10, 5),
+                   fig_size=(10, 3),
                    fig_name='img/Bathy')
 
+        # Plotting initial FREE SURFACE over polyline
+        vnv_plot1d_polylines('FREE SURFACE',
+                             res_vnv_1_t2dres,
+                             poly=[[0, 4.5], [46, 4.5]],
+                             record=0,
+                             ylim=[-0.7, 0.1],
+                             plot_bottom=True,
+                             fig_size=(12, 5),
+                             fig_name='img/FreeSurface_t0')
+
+        # Plotting final FREE SURFACE over polyline
+        vnv_plot1d_polylines('FREE SURFACE',
+                             res_vnv_1_t2dres,
+                             poly=[[0, 4.5], [46, 4.5]],
+                             record=-1,
+                             ylim=[-0.7, 0.1],
+                             plot_bottom=True,
+                             fig_size=(12, 5),
+                             fig_name='img/FreeSurface_tf')
 
         # Plotting FREE SURFACE at 1
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
-                   fig_size=(10, 5),
+                   fig_size=(10, 3),
                    fig_name='img/FreeSurface_t1')
-
 
         # Plotting FREE SURFACE at 2
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=2,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
-                   fig_size=(10, 5),
+                   fig_size=(10, 3),
                    fig_name='img/FreeSurface_t2')
-
 
         # Plotting FREE SURFACE at 3
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=3,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
-                   fig_size=(10, 5),
+                   fig_size=(10, 3),
                    fig_name='img/FreeSurface_t3')
 
         # Closing files
