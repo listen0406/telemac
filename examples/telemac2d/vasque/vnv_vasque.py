@@ -91,6 +91,7 @@ class VnvStudy(AbstractVnvStudy):
                 res_vnv_1_t2dres,
                 poly=[[0, 5], [46, 5]],
                 record=[i for i in range(0, res_vnv_1_t2dres.ntimestep)],
+                plot_bottom=True,
                 legend_labels=['t=0s', 't=100s', 't=200s', 't=300s'],
                 ylim=[-0.7, 0.1],
                 fig_size=(12, 5),
