@@ -432,7 +432,7 @@ where
 \end{itemize}
 
 In all cross-section points, sediment slope is compared to the corresponding stability slope. If the sediment slope is larger than the stability slope, sediment crumbles to match the stability slope on this point.
-Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the Cross-section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below on Figure \ref{fig:no_stab_model}. 
+Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the cross-section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below on Figure \ref{fig:no_stab_model}. 
 
 \begin{figure} 
 	\centering
@@ -442,8 +442,9 @@ Emerged sediment slide model is particularly relevant when emptying reservoirs a
 \end{figure}
 
 This model, based on a single threshold, remains simple and can still be improved. 
-\begin{WarningBlock}
-	The user should also be aware, mainly with \Csuspension, that initial states can be unstable (initial geometry slopes higher than the stability slope) and therefore generate high, non-physical, sediment transport rates at the beginning of the simulation. 
+
+\begin{WarningBlock}{Warning}
+	The user should also be aware that initial states can be unstable (initial geometry slopes higher than the stability slope) and therefore generate high, non-physical, sediment transport rates at the beginning of the simulation (mainly with \Csuspension). 
 \end{WarningBlock}
 %%%%%%%%%%%%%%%%%%%%%%% Coupling %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Coupling between \courlis and \mascaret}
@@ -452,7 +453,7 @@ This model, based on a single threshold, remains simple and can still be improve
 The coupling between \courlis and \mascaret is weak. 
 Shallow water equations are solved independently by the \mascaret kernel during $n$ timesteps. Hydraulics variables are used by \courlis for solid transport calculations and bed evolutions are given back to \mascaret after $p$ timesteps. Each code uses its own timestep $\delta t_H$ and $\delta t_S$. The hydraulics timestep $\delta t_H$ is chosen by the user while the solid transport timestep $\delta t_S$ is set such as :
 $\Delta t = p \delta t_S = n \delta t_H$
-The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and pace. 
+The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and speed. 
 
 \begin{figure}[h!]
 	\centering
@@ -461,8 +462,8 @@ The coupling parameters $p$ and $n$ are chosen by the user according to bed evol
 	\label{fig:coupling}
 \end{figure}
 
-When the transcritical kernel of \mascaret (also called MASCARET) is used, the hydraulics timestep $\delta t_H$ can vary to match a Courant number set by the user (traditionally $CFL = 0.8$). 
-This Courant number can reduce computational time as it adapts the hydraulics timestep to spacestep and hydraulics variables values at each iteration:
+When the transcritical kernel of \mascaret (also called MASCARET) is used, the hydraulics timestep $\delta t_H$ can vary to match a Courant-Friedrich-Levy number set by the user (traditionally $CFL = 0.8$). 
+This Courant-Friedrich-Levy number can reduce computational time as it adapts the hydraulics timestep to spacestep and hydraulics variables values at each iteration:
 \bequ
 	CFL = \left(  U+\sqrt{gH} \right)  \frac{\delta t_H}{\delta x}
 	\label{eq:CFL}

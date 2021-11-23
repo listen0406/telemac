@@ -1,7 +1,7 @@
 To run a simulation, at least 4 files are needed :
 \begin{itemize}
 	\item The cas file for \courlis [Section \ref{cas_files}]
-	\item The xcas file for \mascaret (soon to be remplaced by a cas file too) [Section \ref{cas_files}]
+	\item The xcas file for \mascaret [Section \ref{cas_files}]
 	\item The geometry file for \mascaret (\telfile{geometry.geo}) [Section \ref{geo_file}]
 	\item The sediment layers file for \courlis (\telfile{geometry.geoC}) [Section \ref{geoC_file}]
 \end{itemize}
@@ -10,48 +10,68 @@ Additional inputs can be used to specify liquid and solid boundary conditions or
 \section{The cas and xcas files}
 \label{cas_files}
 \subsection{Current set-up}
-The \telfile{xcas file} containing \mascaret set up information can be adapted from \mascaret calculations or generated thanks to fudaa-mascaret. The reader can refer to the \mascaret guide for more information. 
+The \telfile{xcas file} containing \mascaret set up information can be adapted from \mascaret calculations or generated thanks to \fudaa (available at \url{www.opentelemac.org}). The reader can refer to the \mascaret guide for more information.
 
-From this file, the \courlis module is activated by modifying xml lines as described below :
+From a \mascaret file, the \courlis module is activated by modifying xml lines in the \telfile{xcas file} as described below :
+
 \begin{figure}[htb!]
     \centering
-    \includegraphics[width=\textwidth]{./graphics/xcas_courlis.png}
+    \includegraphics[width=0.9\textwidth]{./graphics/xcas_courlis.png}
     \caption{Changes in the \telfile{xcas file} to activate \courlis}
     \label{fig:xcas}
 \end{figure}
+
 First, the \courlis dictionary replaces the \mascaret one. Two lines are added to specify the activation of \courlis (\telkey{<optionCourlis>true</optionCourlis>}) and the name of the \courlis \telfile{cas file} (in this example called \telfile{courlis.cas}). 
 These changes will call the \courlis routines with the parameters given in the corresponding \telfile{cas file}. \courlis can be shut off at any time by setting \telkey{<optionCourlis>false</optionCourlis>} resulting in a traditionnal \mascaret simulation. 
 
-An example of an xcas file is given in Appendix \ref{app:example_xcas}. 
+An example of an xcas file is given in Appendix \ref{app:xcas}. 
 
-Remark : If a fortran error ("At line 531 of file pretrait.f90") appears while running \mascaret with SARAP it may be that the recently developed option of uncentered scheme has not been added to the xcas file.
+\begin{WarningBlock}{Warning}
+	\fudaa provides an interface to generate \telfile{xcas files} but since \fudaa v7p2, the software is no longer supported. Consequently, 4 tags xml are missing from \telfile{xcas files} generated with \fudaa :
+	\begin{itemize}
+		\item	The \courlis dictionnary tag (Figure \ref{fig:xcas})
+		\item 	The \courlis option tag (Figure \ref{fig:xcas})
+		\item	The \courlis key file tag (Figure \ref{fig:xcas})
+		\item 	The uncentered scheme option tag for the permanent kernel of \mascaret (Figure \ref{fig:xcas_decentrement})
+	\end{itemize}
+	If a \fortran error (\verb"At line 531 of file .../pretrait.f90") appears while running \mascaret with SARAP it may be that the recently developed option of uncentered scheme for this kernel has not been added to the xcas file.
+\end{WarningBlock}
+
 \begin{figure}[htb!]
     \centering
-    \includegraphics[width=\textwidth]{./graphics/decentrement_xcas.png}
+    \includegraphics[width=0.8\textwidth]{./graphics/decentrement_xcas.png}
     \caption{Changes in the \telfile{xcas file} to add the uncentered option (set to true to activate it)}
     \label{fig:xcas_decentrement}
 \end{figure}
 
 The \telfile{cas file} put in the \telfile{xcas file} controls \courlis parameters.
 \courlis keywords, gathered in this file, are presented in the next sections.
-An example is given in Appendix \ref{app:example_cas}. 
+An example is given in Appendix \ref{app:cas}. 
 
 \subsection{Coming set-up}
-In the near future, it will be possible to use a cas file for \mascaret parameters too, which will be converted to a xcas file by the code for \mascaret. 
-This improvement will make \mascaret parameters more readable and intuitive to facilitate its use.
-xcas files can be converted to cas file via the command $"manip_cas.py xcas2cas_1d xcas_file.xcas cas_file.cas"$.
-In the meantime, Fudaa-mascaret provides an interface to generate xcas file for \mascaret.
+Soon the code will only parse two xcas files, one for \mascaret and one for \courlis, and no longer one xcas for \mascaret and one cas for \courlis. Nevertheless, thanks to \python script, the user will have the choice to launch the calculation with two cas files or two xcas files.
 
+This improvement will make \mascaret parameters more readable and intuitive to facilitate its use.
+xcas files can be converted to cas file via the command \\
+\verb|manip_cas.py xcas2cas_1d xcas_file.xcas cas_file.cas|.
+
+\begin{CommentBlock}{Warning}
+	The keywords are not yet all translated in the dictionnary. So, in v8p3, this conversion will make a mixed english/french cas file !
+\end{CommentBlock}
+
+%%%%%%%%%%%%%%%%%%% GEOMETRY %%%%%%%%%%%%%%%%%%%%%
 \section{Geometry and sediment layers}
 \subsection{The .geo file}
 \label{geo_file}
 
-The geometry file contains the initial bottom elevations of the reach, i.e. the initial elevation of the interface between the bed and the water. 
-Simple geometries can be generated thanks to fudaa-mascaret. 
+The geometry file contains the initial bottom elevations of the reach, i.e. the initial elevation of the interface between the bottom and the water. 
+Simple geometries can be generated thanks to \fudaa. Extraction of profiles from bathymetric measurements can be done thanks to \precourlis\footnote{\url{https://plugins.qgis.org/plugins/PreCourlis/} or \url{https://github.com/msecher/PreCourlis}}.
 While using \courlis, no mesh can be generated during simulation. That is why, unlike \mascaret, the cross-sections must be interpolated in pre-treatment.
-Real geometries can be created from extraction of bathymetric measurements on specified sections along the thalweg. If the space step is not sufficient, interpolation can be done with the PreCourlis \ref{precourlis} extension of QGIS. 
+If the space step of the geometry is not sufficient, interpolation can also be done with the \precourlis.
 
-Remark : It is recommended to avoid as much as possible vertical walls in geometry when using \courlis. Indeed, some approximations are done by \mascaret when lateral walls are vertical and hydraulics errors will be amplified by \courlis calculations. 
+\begin{CommentBlock}{Warning}
+	It is recommended to avoid as much as possible vertical walls in geometry when using \courlis. Indeed, some approximations are done by \mascaret when lateral walls are vertical and hydraulics errors will be amplified by \courlis calculations. 
+\end{CommentBlock}
 
 \subsection{The .geoC file}
 \label{geoC_file}
