@@ -93,7 +93,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=0,
                    aspect_ratio='equal',
                    filled_contours=True,
-                   cbar_label='Tracer',
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 3),
                    fig_name='img/tracor1_init')
 
@@ -103,6 +103,7 @@ class VnvStudy(AbstractVnvStudy):
                 res_vnv_1_t2dres,
                 poly=[[0., 112.5], [550, 122.5]],
                 record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
+                y_label='Tracer concentration (g/L)',
                 fig_size=(12, 5),
                 fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
                 fig_name='img/profile_tracer')
@@ -113,6 +114,7 @@ class VnvStudy(AbstractVnvStudy):
                 res_vnv_1_t2dres,
                 poly=[[0., 112.5], [550, 122.5]],
                 record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep, 4)],
+                y_label='Tracer concentration (g/L)',
                 fig_size=(12, 5),
                 fig_title='Tracer concentration profil along (0.;112.5),(550.;112.5)',
                 fig_name='img/profile_tracer2')
@@ -128,7 +130,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/free_surface')
         deltat = res_vnv_1_t2dres.times[1] - res_vnv_1_t2dres.times[0]
         for record in range(0, res_vnv_1_t2dres.ntimestep, 4):
-            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            title = 'Tracer concentration at t = ' + str(int(record*deltat)) +' s'
             fig_file = 'img/tracer_' + str(int(record*deltat))
             vnv_plot2d('TRACER 1',
                    res_vnv_1_t2dres,
@@ -138,10 +140,10 @@ class VnvStudy(AbstractVnvStudy):
 #                   vmin=30, vmax=105,
                    fig_name=fig_file,
 #                       cbar = False,
-                   cbar_label='Tracer concentration',
+                   cbar_label='Tracer concentration (g/L)',
                    fig_title=title)#,
 #                   aspect_ratio='equal')
-            title = 'Free Surface at t = ' + str(int(record*deltat)) +'s'
+            title = 'Free Surface at t = ' + str(int(record*deltat)) +' s'
             fig_file = 'img/free_surf_' + str(int(record*deltat))
             vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
@@ -149,10 +151,10 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(10, 8),
                    fig_name=fig_file,
-                   cbar_label='FREE SURFACE',
+                   cbar_label='Free surface (m)',
                    fig_title=title,
                    aspect_ratio='equal')
-            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            title = 'Tracer concentration at t = ' + str(int(record*deltat)) +' s'
             fig_file = 'img/tracer2_' + str(int(record*deltat))
             vnv_plot2d('TRACER 2',
                    res_vnv_1_t2dres,
@@ -161,16 +163,17 @@ class VnvStudy(AbstractVnvStudy):
                    vmin=0, vmax=205,
                    fig_size=(10, 8),
                    fig_name=fig_file,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_title=title,
                    aspect_ratio='equal')
 
         for record in [2, 10, 20 ]:
                 #Plot vectors
-            title = 'tracer concentration at t = ' + str(int(record*deltat)) +'s'
+            title = 'Velocity at t = ' + str(int(record*deltat)) +' s'
             fig_file = 'img/velocity_' + str(int(record*deltat))
             
             vnv_plot2d(\
-                'VELOCITY U',
+                'VELOCITY',
                  res_vnv_1_t2dres,
                  record=record,
                  fig_size=(10, 4),
@@ -178,7 +181,7 @@ class VnvStudy(AbstractVnvStudy):
                  filled_contours=True,
                  fig_title=title,
                  vect_name='VELOCITY',
-                 cbar_label='velocity',
+                 cbar_label='Velocity (m/s)',
                  vectors=True,
                  vectors_scale=5,
                  grid_resolution=[20, 20])#,vectors_normalize=True)
@@ -190,6 +193,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor1_tf')
 
@@ -199,6 +203,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=1,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor1_t1')
 
@@ -208,6 +213,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=10,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor1_t10')
 
@@ -217,6 +223,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=20,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor1_t20')
 
@@ -226,6 +233,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor2_tf')
 
@@ -235,6 +243,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=1,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor2_t1')
 
@@ -244,6 +253,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=10,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor2_t10')
 
@@ -253,6 +263,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=20,
                    filled_contours=True,
+                   cbar_label='Tracer concentration (g/L)',
                    fig_size=(10, 8),
                    fig_name='img/tracor2_t20')
 
