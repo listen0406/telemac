@@ -131,8 +131,7 @@ $P4(\xi,\eta) = ( 1 - \xi+ \eta - \xi\eta)/4$
 \paragraph{Tetrahedron}
 
 So far real there is no module in the Telemac system which fully uses this
-element. In \telemac{3D} and Estel-3Dmeshes of tetrahedrons are not accepted
-in.
+element. In \telemac{3D}, tetrahedrons are not accepted.
 
 The reference tetrahedron is comprised of the coordinate points:
 
@@ -152,7 +151,7 @@ one at the bottom and one at the top, and which are not necessarily horizontal.
 \begin{figure}[H]%
 \begin{center}
 %
-  \includegraphics[width=0.7\textwidth]{./graphics/prism-numbering}
+  \includegraphics[width=0.3\textwidth]{./graphics/prism-numbering}
 %
 \end{center}
 \caption{Numbering of nodes in a prism}
@@ -217,18 +216,18 @@ The following is therefore obtained for F :
 
 NB: The variables written in capitals are those used in the \bief FORTRAN
 program. When a variable is also a component of the BIEF\_MESH structure, it is
-mentioned into commas. For example on the line hereafter (MESH\%NELEM) means
+mentioned into commas. For example, on the line hereafter (MESH\%NELEM) means
 that NELEM can be retrieved from a BIEF\_MESH structure by the component
-NELEM..
+NELEM.
 
 A mesh is composed of NELEM elements (MESH\%NELEM) and NPOIN nodes
 (MESH\%NPOIN) known by their coordinates X, Y, Z (respectively MESH\%X, Y and
-Z). Each type of element (triangle P1,prism P0,...) is linked to a code and
+Z). Each type of element (triangle P1, prism P0,...) is linked to a code and
 includes NDP nodes. (MESH\%NDP) On an element, the nodes are numbered from 1 to
 NDP. The connection between this element numbering (local numbering) and the
 numbering of the mesh nodes from 1 to NPOIN (general numbering) is made through
 the connectivity table IKLE (MESH\%IKLE). The global number of the node with
-the local number ILOC in the element IELEM is IKLE(IELEM,ILOC).
+the local number ILOC in the element IELEM is IKLE(IELEM, ILOC).
 
 \begin{table}[H]
 \begin{center}
@@ -265,7 +264,7 @@ IELM & NDP(IELM) \\ \hline
 
 In addition, the boundary points of the mesh must be known. These are numbered
 from 1 to NPTFR (MESH\%NPTFR). The connection with the general numbering is
-made through the table NBOR (MESH\%NBOR). NBOR(IPTFR) is the general number of
+made through the table NBOR (MESH\%NBOR). NBOR(IPTFR) is the general numbering of
 the boundary point IPTFR.
 
 The tables X, Y, Z, IKLE and NBOR are sufficient for defining the mesh.
@@ -297,7 +296,7 @@ numbers NG1, NG2, NG3. The face defined by the two points NG2 and NG3 is a
 boundary face with the number IFAFR. The nodes NG2 and NG3 are boundary nodes
 with the boundary numbers IPTFR1 and IPTFR2. The nodes NG1, NG2 and NG3 have
 the local numbers 1, 2 and 3 in the triangle. Finally, the nodes IPTFR1 and
-IPTFR2 have the local numbers 1 and 2 in the boundary face.
+IPTFR2 have the local numbers 1 and 2 on the boundary face.
 
 We have:
 \begin{lstlisting}[language=TelFortran]
@@ -414,7 +413,7 @@ coefficients, which represents a saving in space of about 2.5*NELEM
 coefficients compared with complete storage of the element matrices.
 
 In addition, by using elementary matrices, it is possible to obtain a
-vectorisable matrix vector product on a vector computer. The loop on the
+vectorisable matrix-vector product on a vector computer. The loop on the
 elementary products is vectorisable and the assembly loop for these elementary
 products may also be vectorisable provided a few precautions are taken
 concerning the numbering of the mesh. We shall look in greater detail at the
@@ -613,8 +612,8 @@ The \bief matrices are calculated exactly through analytical integration. The
 terms of a finite element matrix are generally polynomial integrals, which can
 be estimated through successful completion of the analytical integration. On
 paper, the analytical integration is long, tedious and a source of error, even
-though it is possible to take a few short cuts. This is why we prefer the
-formal calculation software programme MAPLE V, which can give in FORTRAN
+though it is possible to take a few short cuts. This is why we can prefer the
+formal calculation with a software program like MAPLE V, which can give in FORTRAN
 the exact result of an integral calculation.
 
 An example is given below of a matrix calculation as it can be carried out with
@@ -962,14 +961,14 @@ $M_{4,3} = m1_{3,3} + m2_{3,2} + m3_{3,1}$
 
 \section{Matrix operations:}
 
-It was shown above that matrix operations in \bief are carried out at elementary
-level first of all and then assembled.
+It was shown above that matrix operations in \bief are carried out at the elementary
+level, first of all, and then assembled.
 
 This section gives a detailed description of the assembly algorithm and the
 main matrix operations carried out in \bief, in the case of an element by
 element storage, namely:
 \begin{itemize}
-  \item Product of a non symmetrical matrix and a vector
+  \item Product of a non-symmetrical matrix and a vector
   \item Product of a symmetrical matrix and a vector
   \item Product of the transpose of a matrix and a vector
   \item Processing of Dirichlet-type boundary conditions in the matrices
@@ -1009,7 +1008,7 @@ the Ith local node of element IELEM.
 
 This loop can be vectorised, as will be seen below.
 
-The assembly loop is first of all transformed into three successive loops:
+The assembly loop is, first of all, transformed into three successive loops:
 
 \begin{lstlisting}[language=TelFortran]
 !
@@ -1036,7 +1035,7 @@ vectorised on a Cray computer, the instruction R(IKLE(IELEM,1))=
 R(IKLE(IELEM,1)) +W1(IELEM) will be executed simultaneously for elements 1 to
 64, 65 to 128 and so on. It is clear, therefore, that the result can only be
 correct if each component of vector R is used only once in each cluster of 64
-elements, i.e. if there are not two elements IELEM1 and IELEM2 in the same
+elements, i.e., if there are not two elements IELEM1 and IELEM2 in the same
 cluster such that IKLE(IELEM1,1)=IKLE(IELEM2,1). During compilation, the Cray
 will detect any problem of backward dependency and not vectorise the loop.
 
@@ -1048,7 +1047,7 @@ and hence more difficult to achieve. It would have been necessary for
 IKLE(IELEM1,I) -- IKLE(IELEM2,J) for I,J = 1,2,3 for all different elements
 IELEM1, IELEM2 contained in each 64-element batch.
 
-With a split assembly loop on the Cray, backward dependencies occurs if 2
+With a split assembly loop on the Cray, backward dependencies occur if two
 different elements IELEM1 and IELEM2 are such that:
 
 \begin{lstlisting}[language=TelFortran]
@@ -1064,7 +1063,7 @@ IKLE(IELEM1,I) = IKLE(IELEM2,I)
 On a Fujitsu computer or similar, 64 must be replaced by 1024. The set
 conditions for the grid are thus more severe.
 
-In order to vectorise the three loops, it is necessary to find a system for
+In order to vectorise the three loops, it is necessary to find a system of
 numbering the elements that eliminates any backward dependencies. This leads to
 a paradoxical situation as such a numbering system is impossible in theory yet
 easy to apply in practice. Indeed:
@@ -1072,7 +1071,7 @@ easy to apply in practice. Indeed:
   \item there are counter-examples if the number of elements is too small,
   \item heuristic algorithms easily find a large number of acceptable numbering
     systems if the number of elements is sufficient (in practice sufficiently
-    larger than the vector length, i.e. 64 for a Cray).
+    larger than the vector length, i.e., 64 for a Cray).
 \end{itemize}
 
 A counter-example and then a "heuristic" algorithm will therefore be discussed
@@ -1080,10 +1079,10 @@ below.
 
 \underbar{Counter-example:}
 
-It is sufficient to consider a grid of triangles containing less than 64
+It is sufficient to consider a grid of triangles containing fewer than 64
 elements, in which one point belongs to four different triangles. This point
 must have the same local number (1, 2 or 3) in at least two of these triangles,
-which will create a backward dependencies that is impossible to eliminate.
+which will create a backward dependency that is impossible to eliminate.
 
 \underbar{Element numbering algorithm}
 
@@ -1093,7 +1092,7 @@ the algorithm goes through the numbering and examines all sequences of 64
 elements. When a faulty element appears, its number is exchanged with that of a
 higher-ranking element.
 
-The algorithm fails if there are still dependencies and no higher ranking
+The algorithm fails if there are still dependencies and no higher-ranking
 element. In this case the numbers are exchanged with those of a lower-ranking
 element, which means that the previous checks are invalidated. The entire
 algorithm is therefore rerun!
@@ -1112,7 +1111,7 @@ In the case of a large vector length, there is no guarantee that a solution
 will exist for average grids (containing a few thousand elements). In order to
 benefit from vectorisation, however, it is still possible to split the assembly
 loops into sub-loops involving only batches of elements that contain no
-backward dependencies. In this case, vectorisation is forced for all these
+backward dependencies. In this case, vectorisation is forced to all these
 sub-loops.
 
 Assuming that the following loop is valid for a vector length of 64:
@@ -1189,7 +1188,7 @@ General numbers of points for the element (given by the array IKLE)
   I4 = IKLE(IELEM,4)
 \end{lstlisting}
 
-As far as the element is concerned, the results concerning points with different local numbers are stored separately (for numbers 1: W1,  etc.)
+As far as the element is concerned, the results concerning points with different local numbers are stored separately (for the number 1: W1,  etc.)
 
 \begin{lstlisting}[language=TelFortran]
   W1(IELEM) = + XM(IELEM, 1) * V(I2)
@@ -1290,7 +1289,7 @@ any problem, as it calls for local correction of the matrix. Instead of
 eliminating points that are not degrees of freedom, they are retained and
 assigned an equation of the type x=prescribed value. In the other equations, 0
 is taken as coefficient in places where there is a Dirichlet node, while the
-right hand sides of the equations are of course also changed. In this way the
+right-hand sides of the equations are, of course, also changed. In this way the
 symmetry of the matrix is not modified.
 
 In other words, for a Dirichlet-type point, 1 is placed on the matrix diagonal
@@ -1334,12 +1333,12 @@ thus cancelled, with the exception of the diagonal terms.
 
 As there is a special array for the matrix diagonal, it is then easy to replace
 an element on this diagonal by 1 whenever the point in question is of Dirichlet
-type. Similarly, the set values must then be placed in the second members of
+type. Similarly, the set of values must then be placed in the second members of
 the linear system.
 
 \subsection{Products between diagonal matrix and matrix}
 
-These products appear in particular during diagonal or block-diagonal
+These products appear in particular during the diagonal or block-diagonal
 preconditioning of a linear system, in which the system matrix M is replaced by
 DMD, in which D is a diagonal matrix.
 
@@ -1424,7 +1423,7 @@ loops are vectorised.
 As matrices in edge-based storage are fully assembled, the matrix-vector
 product is rather easy to implement. If one wants to multiply a matrix A by a
 vector Y, to get X, first the diagonal terms have to be taken into account, X
-is initialised with DA Y. Then the off-diagonal terms are dealt with with the
+is initialised with DA Y. Then the off-diagonal terms are dealt with the
 following assembly loop:
 
 \begin{lstlisting}[language=TelFortran]
@@ -1474,13 +1473,11 @@ METHOD in an array of two integers.
 The integer METHOD(1) may have the following values at present:
 \begin{description}
   \item [1] for the conjugate gradient method
-  \item [2] for the conjugate residualconjugate residual method
-  \item [3] for the normal equationnormal equation conjugate gradientconjugate
-    gradient method
-  \item [4] for the minimum errorminimum error method
+  \item [2] for the conjugate residual method
+  \item [3] for the normal equation conjugate gradient method
+  \item [4] for the minimum error method
   \item [5] for the squared conjugate gradient method
-  \item [6] for the stabilised squared conjugate gradient
-    method
+  \item [6] for the stabilised squared conjugate gradient method
   \item [7] for the GMRES method
   \item [8] for a direct solution
 \end{description}
@@ -1495,7 +1492,7 @@ succession.
 \subsection{The various solvers}
 
 A direct solver has been added to library \bief from version 5.8 on (solver
-number 8). As it may be changed in a near future (replaced by the software
+number 8). As it may be changed in the near future (replaced by the software
 called MUMPS) it will not be described here. Only iterative solvers are
 referred to hereafter.
 
@@ -1503,7 +1500,7 @@ These are used to solve a linear system of the form A.X = B. It will be
 recalled that the different methods are chosen by assigning a certain value to
 the integer METHOD. All the  methods are iterative. Starting with an estimate
 of the solution X0, they construct a series of vectors Xm that converge towards
-the exact solution of the system (provided of course that A has the required
+the exact solution of the system (provided, of course, that A has the required
 properties).
 
 Preconditioning options 7, 11, 13 and 17 are the only directly involved in the
@@ -1707,7 +1704,7 @@ to explain what is the dimension of KRYLOV space. As a matter of fact, this
 dimension is the component KRYLOV of SLVCFG structures in \bief.
 
 At every iteration n of the algorithm, we try to minimise $\left|AX-B\right|$.
-This would give the exact solution if X were sought for in the whole space, but
+This would give the exact solution if X were sought in the whole space, but
 here we restrict the investigation to the so-called Krylov subspace generated
 by $r = AX^{n} - B, Ar, A^{2}r, ..., A^{k-1}r$. k is the dimension of this space.
 
@@ -1765,7 +1762,7 @@ exploited internally in \bief, for example for block-diagonal preconditioning.
 
 This type of preconditioning is only meaningful when the matrix M is a block of
 squared matrices. Detailed explanations are given below for an example with a
-block of 4 atrices:
+block of 4 matrices:
 
 
 
@@ -2015,7 +2012,7 @@ X =
   X_{3}  \\
 \end{array}
 \right|
-and B =
+and~B =
 \left|
 \begin{array}{ccc}
   B_{1}  \\
@@ -2250,7 +2247,7 @@ $(L^{t}L)^{-1}$ . See \citet{Hervouet1991} on this subject.
 
 \paragraph{Principle}
 
-In this case, the aim is to obtain a decomposition close to $M$ in the form $N
+In this case, the aim is to obtain decomposition close to $M$ in the form $N
 = LDU$, in which $L$ and $U$ are respectively lower and upper, with the
 identity as diagonal.
 
@@ -2472,14 +2469,14 @@ The vector DN is then inverted, as $N^{-1}$ is the point of interest.
 Loops 1 and 2 cannot normally be vectorised, even with the precautions taken to
 vectorise the vector assembly. Indeed, this would require IKLE(IELEM1,I)
 $\mathrm{\neq}$ IKLE(IELEM2,J) for I,J = 1,2,3 for all different elements
-IELEM1, IELEM2 taken in a cluster of e.g. 64 elements , and this condition is
+IELEM1, IELEM2 taken in a cluster of, e.g., 64 elements , and this condition is
 only achieved for I=J in the grids used here. Nevertheless, forced
 vectorisation may be considered. The result obtained in this way will certainly
 not be a solution of N.X = B, but it should not be forgotten that the aim of
-constructing N was to obtain an approximation of M, i.e. an approximate
-solution of M.X = B. It is therefore quite acceptable to take the result with
+constructing N was to obtain an approximation of M, i.e., an approximate
+solution of M.X = B. It is therefore quite acceptable to take the result of
 forced vectorisation for this purpose. In any case, as will be seen below,
-there is stop test at the end of any iterative method, ensuring that a good
+there is a stop test at the end of any iterative method, ensuring that a good
 solution has been obtained. Tests show that Crout's preconditioner is
 particularly effective when it can be applied. For diffusion matrices, the
 computation cost can be reduced by 50\% in spite of the time spent in

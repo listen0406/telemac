@@ -4,6 +4,7 @@ Validation script for Test 29
 """
 from vvytel.vnv_study import AbstractVnvStudy
 
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation
@@ -26,12 +27,10 @@ class VnvStudy(AbstractVnvStudy):
                        'mascaret',
                        'mascaret.xcas')
 
-
     def _check_results(self):
         """
         Post-treatment processes
         """
-
 
     def _post(self):
         """

@@ -16,22 +16,22 @@ To clone a repository in bare mode type:
 
 \important{Important}: It is necessary to create such a bare repository, otherwise there will be interferences between people and developments may be lost or broken during the sharing process.
 
-It is also possible to deposit a central repository on \soft{github}. To do so register an account on \url{http://www.github.com}.
+It is also possible to deposit a central repository on \soft{github}. To do so register an account on \url{https://www.github.com}.
 Providing an academic email address will allow you to deposit private repositories on \soft{github} for free.
 Create a new private repository in \soft{github}. Then, in your local repository set the \important{origin} to be the \soft{github} repository:
 \begin{lstlisting}
   git remote add origin http://www.github.com/userName/repositoryName.git
 \end{lstlisting}
-Then you can push the branches you want (\textit{e.g.} master) onto the \soft{github} repository:
+Then you can push the branches you want (\textit{e.g.} main) onto the \soft{github} repository:
 \begin{lstlisting}
-  git push origin master
+  git push origin main
 \end{lstlisting}
 
 All the contributors to the project may then clone the central repository and begin working on their local clones in their own branches.
 
 \section{Share developments between \soft{git} repositories}
 
-A possibility is to use \important{master} only for stable versions of the code and have a \important{candidate} branch to share the ongoing developments to be included in the future release.
+A possibility is to use \important{main} only for stable versions of the code and have a \important{candidate} branch to share the ongoing developments to be included in the future release.
 To share your branch \important{myBranch} with other developers \important{push} it on the central repository:
 \begin{lstlisting}
   git push -u origin myBranch
@@ -43,7 +43,7 @@ To update your local branches with all new developments that were pushed on the 
 \end{lstlisting}
 You can pull only one branch from origin if you prefer:
 \begin{lstlisting}
-  git pull origin master
+  git pull origin main
 \end{lstlisting}
 
 You can share with other remote repositories than origin.
@@ -65,7 +65,7 @@ In order to upload your commits on the \soft{svn} branch, type :
 \begin{lstlisting}
   git svn dcommit
 \end{lstlisting}
-This pushes the master onto the \soft{svn} branch. Before your push you can check the commits with:
+This pushes the main onto the \soft{svn} branch. Before your push you can check the commits with:
 \begin{lstlisting}
   git svn dcommit --dry-run
 \end{lstlisting}
@@ -106,7 +106,7 @@ that number.
 \end{lstlisting}
 The $HEAD$ value will be automatically replaced by the latest revision of the
 trunk.\\
-If the merge generates any conflict you will need to resolve them.\\
+If the merge generates any conflict, you will need to resolve them.\\
 When everything is resolved. You need to commit the merged version. Add
 the trunk revision number to the commit message for information.
 \begin{lstlisting}[language=python]

@@ -6,7 +6,7 @@
 %
 \section{Why a finite element library?}
 %
-A great many finite element software programs have been developed over the last
+Many finite element software programs have been developed over the last
 few years at the Laboratoire National d'Hydraulique et Environnement. These
 have been based on a single data structure, initiated by the development of
 \telemac{2D}. Algorithms used by one program, for example to process a diffusion
@@ -38,10 +38,10 @@ strict quality control procedure.
 %
 \section{Brief description of \bief}
 
-The data structure and programming of \bief is described in detail in Part~B of
+The data structure and programming of \bief are described in details in Part~B of
 this document. One of the important features of this structure is that matrices
 are stored either in elementary form or in an edge-by-edge storage. Compared
-with compact storage, this type of storage saves on memory space for numerous
+with compact storage, this type of storage saves in memory space for numerous
 types of elements and also enables resolution algorithms to be obtained quickly
 and efficiently. In fact, one of the essential features of \bief is to offer
 methods with very low computing costs.
@@ -73,10 +73,10 @@ reasons for the choice of FORTRAN 90 for \bief:
   FORTRAN 90, and they are much easier to use.
 \item Dynamic allocation of memory.
 \item The increasing number of modules based on \bief meant that it was taking
-  longer and longer to complete each update. One of the aim of structured
+  longer and longer to complete each update. One of the aims of structured
   programming is to simplify updating.
 \item The increasing number of arguments in the subroutines, and changes of
-  arguments in the user subroutines. This will is suppressed as far as possible
+  arguments in the user subroutines. This is removed as far as possible
   by the use of FORTRAN 90 modules.
 \end{itemize}
 The principal objectives of structured programming are therefore:
@@ -84,7 +84,7 @@ The principal objectives of structured programming are therefore:
 \item To enable dynamic allocation of memory.
 \item To facilitate update and development of the system elements.
 \item To facilitate the future development and maintenance of \bief.
-\item To get a safer implementation, with many error checking done by the
+\item To get a safer implementation, with many errors checking done by the
   compiler itself.
 \item To enable a better compatibility between subsequent versions of \bief.
 \end{itemize}

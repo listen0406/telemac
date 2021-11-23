@@ -42,7 +42,7 @@ the real \telkey{ROND\%radius}.
 Pointers are well known in C language, but are notably different in Fortran 90.
 Pointers in Fortran 90 may be used as pointers as in C but also as aliases.
 Unlike C, they are not mere addresses pointing to somewhere in the computer
-memory. The target must be defined precisely, for example the line:
+memory. The target must be defined precisely, for example, the line:
 
 \begin{lstlisting}[language=TelFortran]
 REAL, POINTER, DIMENSION(:) :: X
@@ -204,9 +204,8 @@ way are, for the time being, as follows:
 \item BIEF\_FILE (Description of a data file)
 \end{itemize}
 The notions of \telkey{VECTOR}, \telkey{MATRIX} and \telkey{BLOCK} that were
-pre-programmed in \bief 6.2 have been gathered in a single structure called
-\telkey{BIEF\_OBJ}. This will enable what is called "polymorphism" in Object
-Oriented Languages, i.e. the fact that arguments of subroutines may be of
+pre-programd in \bief 6.2 have been gathered in a single structure called
+\telkey{BIEF\_OBJ}. This will enable what is called "polymorphism" in Object-Oriented Languages, i.e. the fact that arguments of subroutines may be of
 different types. As a matter of fact, many subroutines in \bief are able to
 treat in the same way vectors or blocks of vectors (see for example OS),
 matrices or blocks of matrices (see e.g. \telkey{SOLVE} and \telkey{DIRICH}).
@@ -268,9 +267,9 @@ of arrays used in releases of \bief prior to 3.2
 
 \paragraph{SLVCFG}
 
-It stands for "SoLVer ConFiGuration). This is a simple structure to store all
+It stands for "SoLVer ConFiGuration"). This is a simple structure to store all
 the information needed by the subroutine SOLVE for solving linear systems
-(choice of the method, accuracy, preconditioning, etc).
+(choice of the method, accuracy, preconditioning, etc.).
 
 \subsection{Reference description of the structures}
 
@@ -785,7 +784,7 @@ components for every structure and a short description.
 
 Once declared, \telkey{BIEF\_OBJ} structures must be defined and memory for
 their arrays of data must be dynamically allocated. This is done by specific
-subroutines, depending of their type, i.e. whether they are vectors, matrices
+subroutines, depending on their type, i.e. whether they are vectors, matrices
 or blocks. \telkey{BIEF\_MESH} structure must also be allocated.
 
 The allocations of structures are grouped in a subroutine called
@@ -831,7 +830,7 @@ necessary data have been logged.
    These data will be used to build specific data structures relevant to
    every option.
 \item [NFIC] Logical unit where the geometry file has been opened.
-\item [EQUA] Equations to solve or calling programme in 20 characters. Up to
+\item [EQUA] Equations to solve or call program in 20 characters. Up to
   now is only used to allocate specific arrays for Finite volumes if
   \telkey{EQUA='SAINT-VENANT VF'} is used to optimise memory requirements.
 \end{description}
@@ -848,7 +847,7 @@ Next 6 arguments are optional:
 \item [I3, I4] When present, it means that the X and Y coordinates of the mesh
   are in reality X+I3 and Y+I4, I3 and I4 (integers representing a number of
   metres, have been removed to minimize truncation errors (see also the Selafin
-  format where these two numbers are included for a geo-referenced
+  format where these two numbers are included for a georeferenced
   post-processing.
 \end{description}
 
@@ -1060,7 +1059,7 @@ CHGDIS changes the discretisation of a vector.
 A vector can thus go from a linear discretisation to a quasi-bubble
 discretisation, or the reverse. In the first case, the missing values are found
 by linear interpolation, while in the second case the superfluous values are
-forgotten. There are certain restrictions to the use of this subroutine:
+forgotten. There are certain restrictions on the use of this subroutine:
 \begin{itemize}
   \item a vector cannot be extended if the required memory space is not
     provided for during allocation.
@@ -1083,14 +1082,14 @@ moment are:
   \item The component DIMDISC in case of discontinuous vectors.
 \end{itemize}
 
-This subroutine should be used when dealing with temporary all purpose
+This subroutine should be used when dealing with temporary all-purpose
 \telkey{BIEF\_OBJ} structures like T1, T2, etc. in \telemac{2D} and \sisyphe
 and T3\_01, T3\_02, etc. in \telemac{3D}. As a matter of fact, these structures
 may have been changed by a previous use, e.g. they may have been turned into
 boundary vectors with a smaller size than a full domain vector, hence an
 initialisation like \telkey{CALL OS(`X=0     `,X=T1)} may have a random effect
 if not secured previously by specifying what must be T1. Copying the structure
-of a known object like e.g.  the depth in structure H, will do it. \telkey{CALL
+of a known object like e.g.  the depth of structure H, will do it. \telkey{CALL
 CPSTVC(H,T1)} will give T1 the same dimension and discretisation as the depth.
 
 \paragraph{Operations on matrices}
@@ -1106,16 +1105,16 @@ SUBROUTINE CPSTMT(M1,M2,TRANS)
 \end{lstlisting}
 
 Copies characteristics of the matrix M1 on to the matrix M2, or of transposed
-of matrix M1 to M2 (if optional argument TRANS is set to true).
+of matrix M1 to M2 (if optional TRANS argument is set to true).
 
 \telkey{CPSTMT} is similar to \telkey{CPSTVC}, it carries out the following
 operations:
 \begin{enumerate}
-  \item copies types of elements.
-  \item copies types of diagonal and off-diagonal terms (calls CPSTVC for the
+  \item Copies types of elements.
+  \item Copies types of diagonal and off-diagonal terms (calls CPSTVC for the
     diagonal and the off-diagonal terms).
-  \item copies characteristics of the matrix (components TYPDIA and TYPEXT).
-  \item checks that M2 has enough memory for its new characteristics : sizes of
+  \item Copies characteristics of the matrix (components TYPDIA and TYPEXT).
+  \item Checks that M2 has enough memory for its new characteristics : sizes of
     diagonal and extra-diagonal terms.
 \end{enumerate}
 \underbar{syntax}:
@@ -1123,7 +1122,7 @@ operations:
 INTEGER FUNCTION BIEF_DIM1_EXT(IELM1,IELM2,STO,TYPEXT,MESH)
 \end{lstlisting}
 
-The extra-diagonal terms of matrices are stored in 2-dimensional arrays.
+Extra-diagonal terms of matrices are stored in 2-dimensional arrays.
 DIM1\_EXT returns the first dimension of this array, depending on:
 \underbar{arguments}:
 \begin{description}
@@ -1184,7 +1183,7 @@ pointers).
       normal \telkey{BIEF\_OBJ} structure.
 \\
 Component selectors can be piled up if blocks themselves are stored in blocks
-as in the following example, where T1 as been stored as the second object into
+as in the following example, where T1 has been stored as the second object into
 a block C stored as the third object in the block B. T1 is then:
 
 \begin{lstlisting}[language=TelFortran]
@@ -1205,7 +1204,7 @@ vectors respectively, according to the instructions given in their arguments.
 SUBROUTINE MATRIX( M,OP,FORMUL,IELM1,IELM2,
                    XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL )
 \end{lstlisting}
-The result is the matrix M, with row element IELM1 and column element IELM2,
+The result is the matrix M, with row elements IELM1 and column elements IELM2,
 constructed according to the formula FORMUL and the operation OP (see below).
 XMUL, F ,G ,H ,U ,V ,W are respectively a constant and six vector structures
 (defined with \telkey{TYPE(BIEF\_OBJ)}) used in the definition of the matrix. The
@@ -1241,20 +1240,20 @@ factor XMUL which applies to N.
 
 FORMUL is a string of 16 characters describing the formula. Generally only the
 first 6 are used but extra information may be contained in characters 7 to 16.
-For example the sixteenth character is sometimes used to specify the
+For example, the sixteenth character is sometimes used to specify the
 derivatives and may then contain the characters X, Y or Z.
 
 \paragraph{Available elements}
 
 All the possible formulae are given below. However, all the discretisation
-combinations are not programmed. If a matrix or a given discretisation has not
-been programmed, an error message will appear to this effect.
+combinations are not programd. If a matrix or a given discretisation has not
+been programd, an error message will appear to this effect.
 
 In the next part of the text,$\Psi _{i} $ is the base corresponding to the
 element IELM1 (row) and $\Psi _{j} $ the base corresponding to the element
 IELM2 (column). The example of dimension 3 is given. For the other dimensions,
-some terms would of course have to be removed. The beginning of names of the
-corresponding subroutines in \bief are given in brackets. They are complemented
+some terms would, of course, have to be removed. The beginning of names of the
+corresponding subroutines in \bief is given in brackets. They are complemented
 by letters indicating the elements treated. The first letter corresponds to the
 row and the second letter to the column. Letter O stands for a linear segment,
 A for a linear triangle, B for a quasi-bubble triangle, C for a quadratic
@@ -1447,7 +1446,7 @@ obtained according to y or z.
 
 \[N(i,j)=XMUL \int _{\Omega }\Psi _{i}  F\vec{U} . \overrightarrow{grad} (\Psi _{j} )d\Omega  \]
 
-Subroutines with names which start with \telkey{MT10} are not yet programmed.
+Subroutines with names which start with \telkey{MT10} are not yet programd.
 
 \underbar{FORMUL = 'MATGRF         X'}
 
@@ -1557,7 +1556,7 @@ XMUL, F ,G ,H ,U ,V ,W are respectively a constant and six vector structures
 used in the definition of the new vector. The discretisation of F, G, H, U, V
 and W is checked and is taken into account for the calculations.
 
-the other arguments are the same as for MATRIX:
+Other arguments are the same as for MATRIX:
 
 \paragraph{Possible operations}
 
@@ -1575,12 +1574,12 @@ meaning has been changed). The sixteenth character is sometimes used to specify
 the derivatives and may then contain the characters X, Y or Z.
 
 All the possible formulae are given below. However, all the discretisation
-combinations are not programmed. If a vector has not been programmed, an error
+combinations are not programd. If a vector has not been programd, an error
 message will appear to this effect.
 
 In the next part of the text, $\Psi _{i} $ is the base corresponding to the
 element IELM1. The example of dimension 3 is given. For the other dimensions,
-some terms would of course have to be removed. The names of the corresponding
+some terms would, of course, have to be removed. The names of the corresponding
 subroutines in \bief 3.2 are given in brackets.
 
 \underbar{FORMUL = 'MASBAS          '}
@@ -2058,7 +2057,7 @@ When the operation only concerns M, it is advisable to repeat M instead of the
 argument N. In all cases N should be a matrix-structure, or it may generate
 inexplicable crashes.
 
-It is possible that a few of these operations are not yet programmed with all
+It is possible that a few of these operations are not yet programd with all
 the matrix-storage.
 
 \underbar{syntax}:
@@ -2071,7 +2070,7 @@ Returns a vector representing a diagonal matrix DIAG (in fact a
 of the matrix A.  The other arguments are given below:
 
 \begin{description}
-  \item [MESH]esh structure.
+  \item [MESH] Mesh structure.
   \item [XMUL] Multiplying factor.
 \end{description}
 
@@ -2249,26 +2248,26 @@ broken down into sub-tasks, independent of each other. It becomes much more
 difficult when each processor needs the results from the others. We will focus
 hereafter on parallelism performed with processors having each its own memory,
 and communicating with the others via message transmission, this is the case
-with networks of work stations or PC's and is known as distributed-memory
+with networks of work stations or PCs and is known as distributed-memory
 parallelism.
 
 Many experiments in automatic parallelism, where compilers themselves perform
-the task of optimizing the program, showed very poor improvement in CPU time.
-Furthermore, vectorization and parallelism appeared to be contradictory.
-Vectorization requires simple loops to perform sub-tasks whereas
+the task of optimising the program, showed very poor improvement in CPU time.
+Furthermore, vectorisation and parallelism appeared to be contradictory.
+The vectorization requires simple loops to perform sub-tasks whereas
 distributed-memory parallelism hands over complex tasks to each processor so as
 to optimize communication time and data transmission time. Efficiently
-vectorized software would be naturally poorly parallelized. As an example, the
+vectorised software would be naturally poorly parallelised. As an example, the
 assembly loops resulting from an EBE matrix-vector product cannot be
 accelerated by more than a ratio of two even if we overlook the communication
 time. This is due to the fact that the results of each processor have to be
 assembled. That leads to a new cost which limits drastically the overall time
 to be gained. This is known as a granularity problem, the size of the tasks to
-be parallelized being too small. It is unlikely that progress in the algorithm
+be parallelised being too small. It is unlikely that progress in the algorithm
 would help in solving this theoretical bottleneck. From that, the idea emerges
 to break up the problem in another way: not by isolating small tasks but in a
 kind of geographical way, by decomposing the domain of computation. This idea
-of domain decomposition aims at assigning onto each processor one part of the
+of domain decomposition aims to assign onto each processor one part of the
 domain over which it would solve the fluid mechanics problem. The
 implementation is quite easy in the case of explicit algorithms: each equation
 is only a function of the variables related to the nodes in the immediate
@@ -2288,7 +2287,7 @@ problems:
   \item Partition of the domain,
   \item Communication between processors.
   \item Implementation of some basic algorithms: vector assembly, dot product,
-    computation of normal vector and so on.
+    computation of the normal vector and so on.
 \end{itemize}
 We will examine these three points hereafter.
 
@@ -2298,44 +2297,44 @@ In the case of finite element meshes and implicit algorithms, it is better to
 partition without overlapping, edge to edge. The specifications for an
 efficient domain decomposer would be the following:
 \begin{itemize}
-  \item realizing a partition of meshes of triangles (the sub-domains of
+  \item Realizing a partition of meshes of triangles (the sub-domains of
     three-dimensional meshes of prisms will be made from sub-domains of
     triangles).
-  \item partitioning the domain into blocks in order to ensure a balance
+  \item Partitioning the domain into blocks in order to ensure a balance
     between the processors. Because the main algorithms are made of loops over
     the elements and nodes, the partition will guarantee a balance between the
     numbers of elements, or similarly between the number of nodes within each
     sub-domain.
-  \item minimizing the number of nodes shared by different sub-domains and for
+  \item Minimizing the number of nodes shared by different sub-domains and for
     which communications between processors will be necessary.
 \end{itemize}
 
 We currently use the Metis mesh partitioner, which is available on the web
-site: \url{http://www-users.cs.umm.edu/~karypis/metis}.
+site: \url{http://glaros.dtc.umn.edu/gkhome/metis/metis/overview}.
 
 \subsection{Data structure specific to parallelism}
 
-We describe here some of the data structures that will be often used in
+We describe here some of the data structures that will often be used in
 parallelism.
 
-Each sub-domain is assigned to a processor together with the information of a
+Each subdomain is assigned to a processor together with the information of a
 standard domain (connectivity table IKLE, nodes coordinates and so on) but also
 with additional information, to help in assembling the results over the whole
 domain at the end of the computation. This information is as follows:
 \begin{itemize}
-  \item an array KNOLG storing the global numbers of the nodes in
+  \item An array KNOLG storing the global numbers of the nodes in
     the whole mesh. The inverse array, KNOGL, is defined within a loop:
     \begin{lstlisting}[language=TelFortran]
     DO I=1,NPOIN
       KNOGL(KNOLG(I))=I
     ENDDO
     \end{lstlisting}
-  \item an array NACHB whose dimension is (5,NPTIR), where NPTIR
-    is the number of the interfacial nodes between the sub-domain and the
+  \item An array NACHB whose dimension is (5,NPTIR), where NPTIR
+    is the number of the interfacial nodes between the subdomain and the
     others.  These interfacial nodes are numbered from 1 to NPTIR. NACHB(1,IR)
     is the global number of the interfacial node IR. This array gathers the
-    information to be transmitted to the others processors. The integers
-    NACHB(2,IR) to NACHB(5,IR) are the numbers of the other sub-domains which
+    information to be transmitted to the other processors. The integers
+    NACHB(2,IR) to NACHB(5,IR) are the numbers of the other subdomains which
     the nodes belong to. They may have a -1 value if these sub-domains are less
     than 4. The dimension 5 must be increased if a node belongs to more than 5
     sub-domains.
@@ -2357,7 +2356,7 @@ Some additional information has to be defined on the actual boundary nodes of a
     The latest algorithms designed in Telemac replaced the use of XSEG and YSEG
     by parallel communications, thus these arrays could be removed in a near
     future.
-\item the integer array NUMLIQ is a specific numbering of the liquid
+\item The integer array NUMLIQ is a specific numbering of the liquid
   boundaries, which allows association of boundary conditions to them, e.g. an
   imposed discharge. A numbering is easy to define when the whole domain is
   known. A possible convention is to start the numbering of these liquid
@@ -2367,19 +2366,19 @@ Some additional information has to be defined on the actual boundary nodes of a
   the numbering must be specified because it cannot be simply recomputed.
 
 \item IFAPAR is used by the method of characteristics to compute the
-  paths or trajectories when they cross interfaces between sub-domains. The
+  paths or trajectories when they cross interfaces between subdomains. The
   size is IFAPAR(6,NELEM2), as only 2-dimensional data is required.
   IFAPAR(1:3,IELEM) gives the processor numbers behind the 3 edges of a
   triangle. IFAPAR(4:6,IELEM) gives, for the same edges, the local number in
   its processor of the element behind the edge.
 
-\item an array INDPU, inverse of NACHB(1,*) helps storing the data
+\item An array INDPU, inverse of NACHB(1,*) helps storing the data
   received from the other processors: INDPU(NACHB(1,I))=I. Given the number of
   an interfacial node, INDPU sends back its global number within the
-  sub-domain.
+  subdomain.
 
-\item an array FAC, providing for each node, the inverse of the number
-  of sub-domains to which it belongs (see the algorithm for dot product
+\item An array FAC, providing for each node, the inverse of the number
+  of subdomains to which it belongs (see the algorithm for dot product
   hereafter).
 \end{itemize}
 
@@ -2389,15 +2388,15 @@ Programming by communicative process requires the use of a library of
 communication functions, such as PVM or MPI. We currently use MPI version 2.
 These libraries perform different operations:
 \begin{itemize}
-  \item setting up of the parallel machine, that is, organizing the
+  \item Setting up of the parallel machine, that is, organizing the
     communication between various computers or processors,
-  \item running programs on all the processors (spawn order with PVM).  In some
+  \item Running programs on all the processors (spawn order with PVM).  In some
     cases, one processor has the function of a master, the others being the
     slaves. The program is first run on the master processor, and includes a
     start order for the slaves. A group name is given to the computation. Apart
-    from this initialization step, there is then no more hierarchy between the
+    from this initialisation step, there is then no more hierarchy between the
     processors.
-  \item various kinds of communication: point to point or collective.
+  \item Various kinds of communication: point to point or collective.
 \end{itemize}
 
 \paragraph{Point to point communication}
@@ -2411,7 +2410,7 @@ the types of data (integers, real numbers, etc.). The functions arguments are:
   \item a message flag.
 \end{itemize}
 Transmissions can be made in two ways. Synchronous transmission occurs when
-waiting for the receptor to be ready; this avoids a copy in the buffer.
+waiting for the receptor to be ready; this avoids a copy into the buffer.
 Asynchronous transmission occurs whatever the state of the reception.
 
 \paragraph{Collective communication}
@@ -2431,7 +2430,7 @@ may be distinguished:
 To make the source programs independent of the choice of the communication
 functions library, it is worth writing an interface library to deal with all
 the communications between the processors. In Telemac this library is called
-"parallel". When there is no parallelism involved a fake library "paravoid" is
+"parallel." When there is no parallelism involved a fake library "paravoid" is
 used instead, which does not contain any link to a parallelism library. Only a
 few functions are necessary:
 \begin{description}
@@ -2461,7 +2460,7 @@ few functions are necessary:
 \paragraph{Dot product}
 
 The dot product of two vectors over the whole domain implies local computing
-first, then summing up over the whole sub-domains. While summing, the interface
+first, then, summing up, over the whole subdomains. While summing, the interface
 nodes are taken into account several times. The array FAC is then used to
 correct this error. The parallel dot product \telkey{P\_DOT} of the vectors X
 and Y is written as follows:
@@ -2478,11 +2477,11 @@ On a vector computer, multiplying by FAC(I) does not affect the time of
 computation. On the contrary, the call to the \telkey{P\_SUM} routine causes a
 synchronization of the processors.
 
-\paragraph{Matrix x vector product}
+\paragraph{Matrix $\times$ vector product}
 
-First, building the matrices and computing the product are done locally,
-independently of the other sub-domains. The result is a vector without any
-contribution from the neighbour sub-domains, on the interfacial nodes. The
+First, building the matrices and computing the product is done locally,
+independently of the other subdomains. The result is a vector without any
+contribution from the neighbour subdomains, on the interfacial nodes. The
 missing contributions result from the computation of the vector on the other
 sub-domains. For example, if the node I belongs to two different sub-domains,
 for which we get X(I)=3 and X(I)=5 respectively, the actual value of X(I) would
@@ -2493,22 +2492,21 @@ to a fatal risk: both processors waiting endlessly for the contribution of the
 other before sending their own. We describe hereafter the series of operations
 required, known as ``blocking communication''. More recently, a non-blocking
 communication scheme has been implemented by Pascal Vezolles from IBM Europe.
-Basically this second approach consists of providing MPI with the list of
-communications to perform, and MPI internal routines will organize the work
-with their own algorithms.
+, this second approach consists of providing MPI with the list of
+communications to perform, and MPI internal routines will organise the work
+of their own algorithms.
 
 Communication of data after a matrix-vector product:
 
 Up to version 5.8:
 
-Generally speaking we have a number of processors which much send or receive
-information to or from the others. The main difficulty is to avoid blocked
+Generally speaking, we have a number of processors which much send or receive
+information to or from the others. The main difficulty is to avoid blocking
 situations where two processors would wait to receive information from each
 other before sending their own, hence the definition of higher rank and lower
 rank processors. We have kept the explanations on this obsolete implementation
 because it really tackles the problem, while the new implementation from
-version 5.9 on only uses the capabilities of the MPI language, namely the non
-blocking communication with subroutines \telkey{MPI\_IRECV} and
+version 5.9 on only uses the capabilities of the MPI language, namely the non-blocking communication with subroutines \telkey{MPI\_IRECV} and
 \telkey{MPI\_ISEND}.
 
 The transmission is split into 4 different tasks, depending on the rank of the processors:
@@ -2661,13 +2659,13 @@ like LIST\_SEND, so it has not been created.
 \paragraph{Specific cases}
 
 It is worth noting that just a few alterations of the scalar and matrix-vector
-products are sufficient to solve a linear equation with partial derivative in
+products are sufficient to solve a linear equation with partial derivatives in
 shared memory. Furthermore, the contributions of the interfacial terms can be
 postponed until the final solving. They would be necessary before only if real
 nodal values, dot product, matrix-vector product or final results are needed.
-For a linear equation, these operations can be confined in the resolution of
+For a linear equation, these operations can be confined to the resolution of
 the linear system. Once the tools have been set up to communicate between
-processors, parallelization of fluid mechanics software is quite easy. However,
+processors, parallelisation of fluid mechanics software is quite easy. However,
 specific cases, arising mainly from non-linearity have to be considered. The
 basic idea is to get identical results on vector or parallel computers, except
 for truncation errors. Some examples follow:
@@ -2687,11 +2685,11 @@ completed at the interfaces. The vector including: $\mathop{\smallint
 d\Omega $ is unchanged when added to the right-hand side of a linear system
 (the solver itself will complete this term). However it must be completed when
 used to compute another term such as a turbulent production.
-  \item any global concept: maximum Courant number, maximum Froude number,
+  \item Any global concept: maximum Courant number, maximum Froude number,
     etc., have to be transmitted between processors.
 
-  \item the method of characteristics: for high values of the Courant number, a
-    characteristic curve may leave a sub-domain and enter others. Programming
+  \item The method of characteristics: for high values of the Courant number, a
+    characteristic curve may leave a subdomain and enter others. Programming
     this situation within the parallel architecture requires a huge number of
     random transmissions, depending on the flow. The implementation of this
     technique in parallel has been achieved by Jacek Jankowski from
@@ -2802,7 +2800,7 @@ initialised in \telkey{BIEF\_ININDS}). Actually does not depend on the mesh.
 DOUBLE PRECISION FUNCTION P_DOTS(T1,T2,MESH)
 \end{lstlisting}
 
-As DOTS but takes into account domain decomposition. \telkey{P\_DOTS} will thus
+As DOTS takes into account domain decomposition, \telkey{P\_DOTS} will thus
 communicate with other processors to get their contribution.
 
 MESH is the mesh structure.
@@ -2845,7 +2843,7 @@ Replaces the old \telkey{CLOSE\_FILES} or \telkey{CLOSE\_FILES2}
 
 \underbar{arguments}:
 \begin{description}
-  \item [CODE] is a 20 characters string saying which programme calls the
+  \item [CODE] is a 20 characters string saying which program calls the
     subroutine, for example 'ARTEMIS'.
   \item [FILES] is an array of \telkey{BIEF\_FILE} structures containing a
     description of all files used by the program.
@@ -2957,7 +2955,7 @@ programs.
 
 The last argument ICODE is the program number in case of coupling. So far some
 data in \bief library are concurrently used by coupled programs, hence \bief
-must now which program is running, this is done by using: \telkey{CALL
+must know which program is running, this is done by using: \telkey{CALL
 CONFIG\_CODE(ICODE)} when shifting to another program in code coupling,
 \telkey{CONFIG\_CODE} will thus avoid conflicts between files.
 
@@ -2991,7 +2989,7 @@ also treated. In 2D it will also cope with quadratic discretisation, which
 implies not only a communication of points, but also of segments. PARCOM calls
 a subroutine \telkey{PARCOM2} and a subroutine \telkey{PARCOM2\_SEG} which act
 directly on real vectors. The call to PARCOM may be bypassed in specific cases,
-e.g. when a parallel communication of segments is required.
+e.g., when a parallel communication of segments is required.
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
@@ -3004,8 +3002,7 @@ of the mesh.
 
 \subsection{Subroutines dealing with the selafin format file}
 \begin{WarningBlock}
-  This section is obsolete since v7p1 due to the introduction of hermes See
-  Chapter \ref{ref:hermes} for information on Hermes.
+  This section is obsolete since v7p1 due to the introduction of hermes. See Chapter \ref{ref:hermes} for information on Hermes.
 \end{WarningBlock}
 The SELAFIN format is used in 2D and 3D for the results files and for the
 geometry files. It is given in appendix 3. Several routines are offered for
@@ -3147,7 +3144,7 @@ CLAND. Other arguments are:
   \item [NVAR] is the number of normal variables
   \item [TROUVE] is an integer array saying if the variables asked have been
     found.
-  \item [W :]s a working real (real, not double precision) array of size the
+  \item [W] is a working real (real, not double precision) array of size the
     number of points in the mesh.
   \item [LISTIN] is a logical saying if information on what is read must be
     printed.
@@ -3358,14 +3355,14 @@ TSLOC returns the local sidereal time.
 \subsection{Higher order subroutines in \bief}
 
 A number of subroutines in \bief are more dedicated to physics and can be
-directly called by programmes to solve e.g. diffusion or advection equations:
+directly called by programs to solve e.g. diffusion or advection equations:
 
 \underbar{syntax}:
 \begin{lstlisting}[language=TelFortran]
 SUBROUTINE CVDFTR
 \end{lstlisting}
 
-In 2 dimensions, solves the advection-diffusion of a tracer, including source
+In two dimensions, solves the advection-diffusion of a tracer, including source
 terms. Starting from a tracer FN at time step n, it gives back the tracer F at
 time step n+1. Refer to source code for a full list of arguments. The advection
 may have been done previously by the method of characteristics, in which case
@@ -3451,7 +3448,7 @@ SUBROUTINE STRCHE
 END
 \end{lstlisting}
 
-\section{Designing a new programme}
+\section{Designing a new program}
 
 \subsection{Global data}
 
@@ -3460,7 +3457,7 @@ gathered in a \bief module called \telkey{DECLARATIONS\_TELEMAC}. It is given
 below:
 \begin{lstlisting}[language=TelFortran]
 !
-!  DECLARATIONS COMMON TO ALL PROGRAMMES      VERSION 6.1
+!  DECLARATIONS COMMON TO ALL PROGRAMS      VERSION 6.1
 !
       MODULE DECLARATIONS_TELEMAC
 !
@@ -3532,12 +3529,12 @@ USE DECLARATIONS\_TELEMAC
 \end{lstlisting}
 as the first statement of every program or subroutine using them.
 
-It is recommended to do a module of global declarations of your programme,
+It is recommended to do a module of global declarations of your program,
 containing the data read in the parameter file, the BIEF\_OBJ structures, etc.
 However this module must not be used in subroutines that would be called by
-another programme in the Telemac system, which has no such declarations.
+another program in the Telemac system, which has no such declarations.
 
-\subsection{General structure of a programme based on \bief 6.1}
+\subsection{General structure of a program based on \bief 6.1 and above}
 
 \paragraph{Main program}
 
@@ -3568,7 +3565,7 @@ code coupling.
 !
 ! APPELE PAR : PRINCI
 !
-! SOUS-PROGRAMMES APPELES : LECDON , POINT , TELEMAC2D
+! SOUS-programS APPELES : LECDON , POINT , TELEMAC2D
 !
 !**********************************************************************
 !
@@ -3736,7 +3733,7 @@ code coupling.
 !
       IF(LNG.EQ.1) WRITE (LU,10)
       IF(LNG.EQ.2) WRITE (LU,11)
-10    FORMAT(1X,///,1X,'FIN NORMALE DU PROGRAMME',///)
+10    FORMAT(1X,///,1X,'FIN NORMALE DU program',///)
 11    FORMAT(1X,///,1X,'CORRECT END OF RUN',///)
 !
 !-----------------------------------------------------------------------
@@ -3758,7 +3755,7 @@ Some explanations:
     \telkey{DECLARATIONS\_TELEMAC2D} contains declarations of
     \telkey{BIEF\_OBJ} structures, for example the depth H or the mesh called
     \telkey{MESH}.
-  \item The string CODE contains the name of the programme and will be used by
+  \item The string CODE contains the name of the program and will be used by
     \bief subroutines such as \telkey{BIEF\_OPEN\_FILES} to open the relevant
     files. It implies that the \telkey{LECDON\_TELEMAC2D} subroutine uses also
     the module \telkey{DECLARATIONS\_TELEMAC} and correctly fills the names of
@@ -3899,7 +3896,7 @@ Checking and modifications of key-words should be done only in \telkey{LECDON}.
 
 \paragraph{Allocating memory}
 
-This is done in the subroutine called \telkey{POINT\_NAMEOFPROGRAMME}. We give
+This is done in the subroutine called \telkey{POINT\_NAMEOFprogram}. We give
 and comment hereafter parts of \telkey{POINT\_TELEMAC2D}:
 \begin{lstlisting}[language=TelFortran]
       USE BIEF
@@ -3980,10 +3977,10 @@ and comment hereafter parts of \telkey{POINT\_TELEMAC2D}:
       T3 =>TB%ADR(3)%P
 \end{lstlisting}
 
-\paragraph{The real main programme}
+\paragraph{The real main program}
 
 The main program \telkey{HOMERE\_...} given above calls \telkey{TELEMAC2D}.
-This is where the real specific job of your programme must be done. At the
+This is where the real specific job of your program must be done. At the
 beginning of it, but after reading the boundary conditions file, the
 \telkey{BIEF\_MESH} structure called MESH must be fully initialised, and this
 is done by a call to \telkey{INBIEF}:
@@ -3995,7 +3992,7 @@ is done by a call to \telkey{INBIEF}:
 
 \paragraph{Inputs and outputs: opening and closing files}
 
-The various data and results files of every Telemac programme are described in
+The various data and results files of every Telemac program are described in
 its dictionary. The information relevant to files will be read with the
 subroutine \telkey{READ\_SUBMIT}, which is called in subroutine
 \telkey{LECDON\_TELEMAC2D} (for example), and stored in an array of file
@@ -4015,8 +4012,7 @@ DEFAUT = ' '
 DEFAUT1 = ' '
 \end{lstlisting}
 
-The character string called SUBMIT is used both by the perl scripts and,
-through Damocles, by the Fortran programme. It is composed of 6 character
+The character string called SUBMIT is used through Damocles by the Fortran program. It is composed of 6 character
 strings.
 
 The \textbf{first string}, here T2DRES-READWRITE, is made of:
@@ -4040,17 +4036,16 @@ given), or FACUL (this file is not mandatory).
 The \textbf{fourth string} (here BIN) says if it is a binary (BIN) or ASCII
 (ASC) file.
 
-The \textbf{fifth string} is just like the READWRITE statement and is used by
-the perl scripts.
+The \textbf{fifth string} is just like the READWRITE statement.
 
-The \textbf{sixth string} is also used by the perl scripts and gives
+The \textbf{sixth string} gives
 information on how the file must be treated. 'SELAFIN' means that the file is a
 Selafin format, it will have to be decomposed if parallelism is used. Other
 possibilities are:
 \begin{description}
   \item [SELAFIN-GEOM] this is the geometry file
   \item [FORTRAN] this is the Fortran file for user subroutines
-  \item [CAS] this is the parameter file
+  \item [CAS] this is the parameter file (steering file)
   \item [CONLIM] this is the boundary conditions file
   \item [PARAL] this file will have an extension added to its name, for
     distinguishing between processors
@@ -4066,7 +4061,7 @@ files:
 Note : subroutine INIT\_FILES2 in \bief version 5.9 has been renamed BIEF\_INIT
 from version 6.0 on and has from now on nothing to see with files.
 \begin{enumerate}
-  \item{opening files}
+  \item{Opening files}
 
 \begin{lstlisting}[language=TelFortran]
 IFLOT=0
@@ -4084,7 +4079,7 @@ CALL BIEF_OPEN_FILES(CODE,T2D_FILES,44,PATH,NCAR,COUPLAGE,IFLOT,ICODE)
     \telemac{2D} and Sisyphe, \telemac{2D} will be code 1 and Sisyphe will be
     code 2.
 \end{description}
-\item using files
+\item Using files
 
 Most operations on files consist on reading and writing, which always uses the
 logical unit. Every file has a name in the temporary folder where the program
@@ -4103,7 +4098,7 @@ in the temporary folder is SIS\_FILES(SISGEO)\%TELNAME. We have in fact:
 SIS\_FILES(SISGEO)\%TELNAME='SISGEO'.
 \end{lstlisting}
 
-\item closing files
+\item Closing files
 
 \begin{lstlisting}[language=TelFortran]
 CALL BIEF\_CLOSE\_FILES(CODE,T2D\_FILES,44,PEXIT)

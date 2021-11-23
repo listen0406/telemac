@@ -311,22 +311,32 @@
             NUBO1 = NUBO(1,NSG)
             NUBO2 = NUBO(2,NSG)
 
-            DST_MT(1,NSG) = DST_MT(1,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
+            IF(SORDER.EQ.2) THEN
+              DST_MT(1,NSG) = DST_MT(1,NSG) +
+     &            MIN(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,DST_MT(1,NSG))+
+     &            MAX(0.D0,CORRT_MT(NUBO1))*MAX(0.D0,-DST_MT(1,NSG))
 
-            DST_MT(2,NSG) = DST_MT(2,NSG) +
-     &          MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
-     &          MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
+              DST_MT(2,NSG) = DST_MT(2,NSG) +
+     &            MIN(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,DST_MT(2,NSG))+
+     &            MAX(0.D0,CORRT_MT(NUBO2))*MAX(0.D0,-DST_MT(2,NSG))
 
-            PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
-     &                  (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
-            IF(PROD_SCAL.LT.0.D0)THEN
-              NUBO1 = NUBO(2,NSG)
-              NUBO2 = NUBO(1,NSG)
-              DSH = DST_MT(1,NSG)
-              DST_MT(1,NSG) = DST_MT(2,NSG)
-              DST_MT(2,NSG) = DSH
+              PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
+     &                    (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+              IF(PROD_SCAL.LT.0.D0)THEN
+                NUBO1 = NUBO(2,NSG)
+                NUBO2 = NUBO(1,NSG)
+                DSH = DST_MT(1,NSG)
+                DST_MT(1,NSG) = DST_MT(2,NSG)
+                DST_MT(2,NSG) = DSH
+              ENDIF
+            ELSE
+!
+              PROD_SCAL= ((X(NUBO2)-X(NUBO1))*VNOCL(1,NSG)+
+     &                    (Y(NUBO2)-Y(NUBO1))*VNOCL(2,NSG))
+              IF(PROD_SCAL.LT.0.D0)THEN
+                NUBO1 = NUBO(2,NSG)
+                NUBO2 = NUBO(1,NSG)
+              ENDIF
             ENDIF
 !
             UAS41 = TN%ADR(ITRAC)%P%R(NUBO1)

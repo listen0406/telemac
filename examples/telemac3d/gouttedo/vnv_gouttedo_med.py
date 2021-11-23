@@ -46,6 +46,20 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_med_1:T3DRES',
+                            'f3d_gouttedo.slf',
+                            eps=[1.E-6])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_med_2:T3DRES',
+                            'f3d_gouttedo.slf',
+                            eps=[1.E-6])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_med_1:T3DRES',
+                            'vnv_med_2:T3DRES',
+                            eps=[1.E-12])
 
     def _post(self):
         """

@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining general parameters
         """
         self.rank = 4
-        self.tags = ['telemac2d']
+        self.tags = ['telemac2d','fv']
         self.refinement_levels = 4
         self.temporary_files = []
 

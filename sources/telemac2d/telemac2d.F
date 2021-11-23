@@ -621,7 +621,7 @@
      &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RAD2DEG * ATAN2(SINDIR%R(I),COSDIR%R(I))
             ELSE
-!     POINT HAS NO INFORMATION 
+!     POINT HAS NO INFORMATION
               DIRMOY%R(I) = 0.D0
             ENDIF
           ENDDO
@@ -916,6 +916,17 @@
 !  IT IS POSSIBLE TO CORRECT THE VISCOSITY COEFFICIENTS.
 !
       CALL CORVIS
+!
+      IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 1'
+        CALL VOLFIN1(W2%R,DTN,FLUX%R,QU%R,QV%R,CM1%X%R,CM2%X%R,BM1%X%R,
+     &               BM2%X%R,DSZ%R,LOGFR%I,TB%ADR(6)%P%R,TB%ADR(7)%P%R,
+     &               TB%ADR(8)%P%R,TB%ADR(9)%P%R,TB%ADR(10)%P%R,
+     &               FLUX_OLD%R,MESH,LEO,DT,CORR_I,CORR_J,CORR_ZL,
+     &               CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
+     &               CORR_VR,IVIS,BETA,GPRDTIME)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 1'
+      ENDIF
 !
 !=======================================================================
 !  SOURCES : COMPUTATION OF INPUTS WHEN VARYING IN TIME
@@ -1280,7 +1291,7 @@
           CALL GAIA_STEP(
      &         LT,LEOPRD_CHARR,LISPRD,TOTAL_ITER,U,V,H,ZF,
      &         CF,CF,CF,CHESTR,CODE1,
-     &         U,V,AT,VISC,DT,GAI_CPL%CHARR,SUSP1,
+     &         U,V,AT+DT,VISC,DT,GAI_CPL%CHARR,SUSP1,
      &         ROEAU,GRAV,
      &         DIRMOY,HM0,TPR5,ORBVEL,LEO,GRCOMP=COMPLEO)
 !
@@ -1296,19 +1307,15 @@
 !
 !       CM1%D%R : HT
 !
-        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN'
-        CALL VOLFIN(W1%R,DTN,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,
-     &              FLUSOR,FLUENT,SMH%R,MASSES,T,HT,MASSOU,FLUTENT,
-     &              FLUTSOR,CM1%X%R,CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,
-     &              LOGFR%I,FLUXT,FLUXT_OLD,FLUHTEMP,SMTR,
-     &              TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
-     &              TB%ADR(6)%P%R,TB%ADR(7)%P%R,TB%ADR(8)%P%R,
-     &              TB%ADR(9)%P%R,TB%ADR(10)%P%R,FLUX_OLD%R,MESH,
-     &              MASS_RAIN,LEO,YASMO,DT,YASMH,CORR_I,CORR_J,CORR_ZL,
-     &              CORR_ZR,CORR_HL,CORR_HR,CORR_UL,CORR_UR,CORR_VL,
-     &              CORR_VR,UBOR,VBOR)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING VOLFIN 2'
+        CALL VOLFIN2(W2%R,FLUX%R,H%R,U%R,V%R,QU%R,QV%R,FLUSOR,FLUENT,
+     &              SMH%R,MASSES,T,HT,MASSOU,FLUTENT,FLUTSOR,CM1%X%R,
+     &              CM2%X%R,BM1%X%R,BM2%X%R,DSZ%R,FLBOR,FLUXT,FLUXT_OLD,
+     &              FLUHTEMP,TB%ADR(3)%P%R,TB%ADR(4)%P%R,TE1%R,TE2%R,
+     &              FLUX_OLD%R,MESH,MASS_RAIN,YASMO,DT,YASMH,UBOR,
+     &              VBOR,IVIS,BETA,SMTR)
 
-        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM VOLFIN 2'
 !
 !       COMPATIBLE VELOCITY FIELD IN CONTINUITY EQUATION
 !       USED BY SISYPHE AND DELWAQ
