@@ -4,8 +4,8 @@
     <parametresGeneraux>
       <versionCode>1</versionCode>
       <code>3</code>
-      <fichMotsCles>VR.cas</fichMotsCles>
-      <dictionaire>dico_Courlis.txt</dictionaire>
+      <fichMotsCles>VR.xcas</fichMotsCles>
+      <dictionaireCourlis>dico_Courlis.txt</dictionaireCourlis>
       <progPrincipal>princi.f</progPrincipal>
       <sauveModele>False</sauveModele>
       <fichSauvModele>VR.tmp</fichSauvModele>
@@ -13,8 +13,10 @@
       <typeValidation>1</typeValidation>
       <presenceCasiers>false</presenceCasiers>
       <optionCourlis>true</optionCourlis>
-      <fichierMotCleCourlis>test_2_courlis.cas</fichierMotCleCourlis>
+      <fichierMotCleCourlis>hydro_courlis.cas</fichierMotCleCourlis>
       <bibliotheques>
+        <bibliotheque>mascaretV5P1.a damoV3P0.a</bibliotheque>
+      </bibliotheques>
       <presenceCasiers>False</presenceCasiers>
       <calculSedimentaire>True</calculSedimentaire>
     </parametresGeneraux>
@@ -46,7 +48,7 @@
       <tempsInit>0.0</tempsInit>
       <critereArret>1</critereArret>
       <nbPasTemps>1</nbPasTemps>
-      <tempsMax>55000.0</tempsMax>
+      <tempsMax>18000.0</tempsMax>
       <pasTempsVar>True</pasTempsVar>
       <nbCourant>0.8</nbCourant>
       <coteMax>0.0</coteMax>
@@ -69,6 +71,7 @@
       </listeBranches>
       <listeNoeuds>
         <nb>0</nb>
+        <noeuds/>
       </listeNoeuds>
       <extrLibres>
         <nb>2</nb>
@@ -112,6 +115,7 @@
       <frottement>
         <loi>1</loi>
         <nbZone>1</nbZone>
+        <numBranche>1</numBranche>
         <absDebZone>0.0</absDebZone>
         <absFinZone>30.0</absFinZone>
         <coefLitMin>43.0</coefLitMin>
@@ -119,6 +123,9 @@
       </frottement>
       <zoneStockage>
         <nbProfils>0</nbProfils>
+        <numProfil>-0</numProfil>
+        <limGauchLitMaj>-0</limGauchLitMaj>
+        <limDroitLitMaj>-0</limDroitLitMaj>
       </zoneStockage>
     </parametresCalage>
     <parametresLoisHydrauliques>
@@ -132,6 +139,7 @@
             <fichier>VR_0.loi</fichier>
             <uniteTps>-0</uniteTps>
             <nbPoints>-0</nbPoints>
+            <nbDebitsDifferents>-0</nbDebitsDifferents>
           </donnees>
         </structureParametresLoi>
         <structureParametresLoi>
@@ -142,6 +150,7 @@
             <fichier>VR_1.loi</fichier>
             <uniteTps>-0</uniteTps>
             <nbPoints>-0</nbPoints>
+            <nbDebitsDifferents>-0</nbDebitsDifferents>
           </donnees>
         </structureParametresLoi>
       </lois>
@@ -155,6 +164,7 @@
         <modeEntree>1</modeEntree>
         <fichLigEau>VR.lig</fichLigEau>
         <formatFichLig>2</formatFichLig>
+        <nbPts>-0</nbPts>
       </ligneEau>
     </parametresConditionsInitiales>
     <parametresImpressionResultats>
