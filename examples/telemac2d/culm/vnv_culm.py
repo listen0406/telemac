@@ -79,7 +79,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
                    annotate_bnd=True,
-                   fig_size=(7, 7),
+                   fig_size=(6, 5),
                    fig_name='img/Mesh')
 
 
@@ -88,7 +88,8 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=0,
                    filled_contours=True,
-                   fig_size=(7, 7),
+                   cbar_label='Bottom elevation (m)',
+                   fig_size=(7, 5),
                    fig_name='img/Bathy')
 
 
@@ -97,18 +98,82 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(7, 7),
+                   cbar_label='Water depth (m)',
+                   fig_size=(7, 5),
                    fig_name='img/Water_depth')
-
-
 
         # Plotting VELOCITY at -1
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(7, 7),
+                   cbar_label='Velocity (m/s)',
+                   fig_size=(7, 5),
                    fig_name='img/Velocity')
+
+        # Plotting WATER DEPTH at 0 s
+        vnv_plot2d('WATER DEPTH',
+                   res_vnv_1_t2dres,
+                   record=0,
+                   filled_contours=True,
+                   cbar_label='Water depth (m)',
+                   plot_mesh=True,
+                   plot_only_dry_mesh=True,
+                   mask_tidal_flats=True,
+                   tidal_flats_threshold=0.05,
+                   vmax=4.05,
+                   vmin=0.05,
+                   fig_title='Water depth at t = 0 s',
+                   fig_size=(7, 5),
+                   fig_name='img/WaterDepth_0s')
+
+        # Plotting WATER DEPTH at 10,000 s
+        vnv_plot2d('WATER DEPTH',
+                   res_vnv_1_t2dres,
+                   time=10000,
+                   filled_contours=True,
+                   cbar_label='Water depth (m)',
+                   plot_mesh=True,
+                   plot_only_dry_mesh=True,
+                   mask_tidal_flats=True,
+                   vmax=4.05,
+                   vmin=0.05,
+                   tidal_flats_threshold=0.05,
+                   fig_title='Water depth at t = 10,000 s',
+                   fig_size=(7, 5),
+                   fig_name='img/WaterDepth_10000s')
+
+        # Plotting WATER DEPTH at 20,000 s
+        vnv_plot2d('WATER DEPTH',
+                   res_vnv_1_t2dres,
+                   time=20000,
+                   filled_contours=True,
+                   cbar_label='Water depth (m)',
+                   plot_mesh=True,
+                   plot_only_dry_mesh=True,
+                   mask_tidal_flats=True,
+                   vmax=4.05,
+                   vmin=0.05,
+                   tidal_flats_threshold=0.05,
+                   fig_title='Water depth at t = 20,000 s',
+                   fig_size=(7, 5),
+                   fig_name='img/WaterDepth_20000s')
+
+        # Plotting WATER DEPTH at 40,000 s
+        vnv_plot2d('WATER DEPTH',
+                   res_vnv_1_t2dres,
+                   time=40000,
+                   filled_contours=True,
+                   cbar_label='Water depth (m)',
+                   plot_mesh=True,
+                   plot_only_dry_mesh=True,
+                   mask_tidal_flats=True,
+                   vmax=4.05,
+                   vmin=0.05,
+                   tidal_flats_threshold=0.05,
+                   fig_title='Water depth at t = 40,000 s',
+                   fig_size=(7, 5),
+                   fig_name='img/WaterDepth_40000s')
 
         # Plotting at point (7841.22;6842.13)
         vnv_plot1d_history(\
@@ -116,6 +181,8 @@ class VnvStudy(AbstractVnvStudy):
                 res_vnv_1_t2dres,
                 'FREE SURFACE',
                 points=[[7841.22, 6842.13]],
+                x_label='t (s)',
+                y_label='z (m)',
                 fig_size=(7, 5),
                 fig_name='img/timeserie',
                 xlim=[0., 60000],
