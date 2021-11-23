@@ -4,14 +4,14 @@
 \section{Main rules}
 
 We give hereafter a number of safety rules that will avoid most common
-disasters. It is however highly recommended to THINK before implementing. The
+disasters. It is, however, highly recommended to THINK before implementing. The
 structure of your code and the choice of the algorithms will deeply influence:
 the manpower requested, the number of lines to write, the memory requested, the
 computer time. For a given task, differences of a factor 10 for these 4 items
-are common and have been documented (see e.g. “the mythical man-month, essays
+are common and have been documented (see e.g. “the mythical man month, essays
 on software engineering” by Frederick Brooks). These differences will
 eventually result in “success” or “failure”. So let the power be with you and
-just follow Yoda’s advice: “when you look at the dark side, careful you must
+just follow Yoda’s advice: “When you look at the dark side, careful you must
 be”.
 
 \section{Subroutine header}
@@ -99,9 +99,9 @@ be”.
 \item The code must pass Fortran 2003 Standard,
 \item A file must contain only one program/module/subroutine/function and must
 have the same name as that program/module/subroutine/function,
-\item The extension of the file should be ".F" if it contains preprocessing
+\item The extension of the file should be ".F" or ".f" if it contains preprocessing
   commands to control access to an external library. This is the case for the
-  files in the parrallel module.
+  files in the parallel module.
 \item All subroutines and functions must conform to the subroutine header given
 in the previous paragraph,
 \item All subroutines and functions must be protected by an IMPLICIT NONE
@@ -120,11 +120,11 @@ INTEGER, INTENT(IN) :: N
 is not correct.
 \item Error messages: they must be given in French and English, using logical
 unit LU taken in COMMON block INFO. LNG = 1 is French, LNG = 2 is English.
-Parameterizing the listing logical unit is necessary because it is not always 6
+Parameterising the listing logical unit is necessary because it is not always 6
 in parallel, as the listing of slave processors does not appear on the screen
 but is redirected to files.
 \item Lines must be limited to a size of 72 characters, and only in UPPERCASE.
-Spaces must be only one blank, for example between a CALL and the name of a
+Spaces must be only one blank, for example, between a CALL and the name of a
 subroutine. This is to facilitate research of character string in source code,
 \item Indents in IF statements and nested loops are of 2 blanks,
 \item Tabs for indenting are forbidden. The reason is that depending on
@@ -137,7 +137,7 @@ function, e.g. do not choose names like MIN, MAX, MOD, etc., though possible in
 theory this may create conflicts in some compilers, for example the future
 Automatic Differentiation Nag compiler.
 \item Functions: intrinsic functions must be declared as such. Use only the
-generic form of intrinsic functions, e.g. MAX(1.D0,2.D0) and not
+generic form of intrinsic functions, e.g., MAX(1.D0,2.D0) and not
 DMAX(1.D0,2.D0). It is actually the generic function MAX that will call the
 function DMAX in view of your arguments, you are not supposed to do the job of
 the compiler.
@@ -170,7 +170,7 @@ ENDIF
 \section{Over-use of modules}
 
 Modules are very useful but used in excess, they may become very tricky to
-handle without recompiling the whole libraries. For example the declaration
+handle without recompiling the whole libraries. For example, the declaration
 modules containing all the global data of a program cannot be changed without
 recompiling all subroutines that use it.
 
@@ -194,17 +194,6 @@ allocated locally should be clearly visible and:\\
 \item Either allocated once and declared with a command SAVE,
 \item Or if used once only, deallocated at the end of the subroutine.
 \end{itemize}
-
-Automatic arrays are strictly forbidden. For example the array X in the
-following line:
-\begin{lstlisting}
-DOUBLE PRECISION X(NPOIN)
-\end{lstlisting}
-
-If it is not in the subroutine arguments, while $NPOIN$ is. In this case it is a
-hidden allocation of size $NPOIN$, which may change from one call to the other.
-It is not standard Fortran, in worst cases it will cause a compiler to crash
-after a number of calls..
 
 \section{Test on small numbers}
 
@@ -268,7 +257,7 @@ DO I=1,NPOIN
 ENDIF
 \end{lstlisting}
 
-In the first case the test on $OPTION$ is done $NPOIN$ times, in the latter it is
+In the first case, the test of $OPTION$ is done $NPOIN$ times, in the latter it is
 done once.
 
 \textit{Case 2: the following loop}
@@ -288,7 +277,7 @@ ENDDO
 \textbf{Example 3: strides}
 
 Declaring an array as $XM(NELEM,30)$ or $XM(30,NELEM)$ for storing 30 values per
-element is not innocent with respect to optimisation. The principle in Fortran
+element is not innocent with respect to optimisation. The principle of Fortran
 is that in memory the first index varies first. If you want to sum values
 number 15 of all elements, the first declaration is more appropriate. If you
 want to sum the 30 values of element 1200 the second declaration is more
@@ -298,7 +287,7 @@ side in the memory.
 A lot remains to be done in \telemacsystem on strides. Sometimes it brings an
 impressive optimisation (case of murd3d.f in library \telemac{3D}, with $XM$
 declared as $XM(30,NELEM)$ unlike the usual habit), sometimes it makes no change,
-e.g. the matrix-vector product in segments seems to be insensitive to the
+e.g., the matrix-vector product in segments seems to be insensitive to the
 declaration of $GLOSEG$ as $(NSEG,2)$ or $(2,NSEG)$. This can be compiler dependent.
 
 Example 4: the use and abuse of subroutine OS
@@ -327,7 +316,7 @@ ENDDO
 
 \section{Parallelism and tidal flats}
 
-Parallelism and tidal flats are VERY demanding for algorithms. For example
+Parallelism and tidal flats are VERY demanding algorithms. For example,
 parallelism often doubles the time of development. It is also the case of tidal
 flats that bring many opportunities of divisions by zero and a number of extra
 problems. New algorithms must then be duly tested against parallelism and tidal

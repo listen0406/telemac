@@ -72,7 +72,44 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
+        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
+        bnd_file = self.get_study_file('vnv_1:T2DCLI')
+
+        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo, bnd_file)
+
         #TODO: Redo figure from documentation
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_t2dgeo,
+                   aspect_ratio='equal',
+                   plot_mesh=True,
+                   annotate_bnd=True,
+                   fig_title='mesh of the domain',
+                   fig_size=(12, 7),
+                   fig_name='img/mesh')
+
+        #Plotting bottom
+        vnv_plot2d('FOND',
+                   res_vnv_1_t2dgeo,
+                   aspect_ratio='equal',
+                   fig_size=(12, 7),
+                   fig_title='Bottom level',
+                   cbar_label='Bottom elevation (m)',
+                   record=0,
+                   filled_contours=True,
+                   fig_name='img/bottom')
+
+        
+        # Plotting BOTTOM over polyline over records range(0, -1)
+        vnv_plot1d_polylines(\
+                'FOND',
+                res_vnv_1_t2dgeo,
+                poly=[[14, 0], [14, 6]],
+                fig_title='Bottom profile along (14.,0.),(14.,6.)',
+                record=0,
+                fig_size=(12, 5),
+                fig_name='img/FondProfile')
+        
         # Plotting BOTTOM over polyline over records range(0, -1)
         vnv_plot1d_polylines(\
                 'BOTTOM',
@@ -81,6 +118,36 @@ class VnvStudy(AbstractVnvStudy):
                 record=[i for i  in range(0, res_vnv_1_t2dres.ntimestep)],
                 fig_size=(12, 5),
                 fig_name='img/BottomProfile')
+
+        # Plot velocity streamlines:
+
+        for record in range(res_vnv_1_t2dres.ntimestep):
+            title = 'Streamlines at t=' + str(15425+25*record) + '.0s'
+            fig_file = 'img/velocity_streamlines_' + str(15425+25*record)
+            vnv_plot2d('VELOCITY', res_vnv_1_t2dres,
+                record=record,
+                fig_size=(7.5, 7),
+                xlim=[10, 18],
+                ylim=[2, 6],
+                fig_name=fig_file,
+                fig_title=title,
+                cbar_label='Velocity (m/s)',
+                x_label='x (m)', y_label='y (m)',
+                filled_contours=True,
+                mask_tidal_flats=True,
+                streamlines=True, streamlines_density=3,
+                grid_resolution=[50, 50])
+
+        # Plotting WATER DEPTH at -1
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_1_t2dres,
+                   record=-1,
+                   fig_size=(6, 5),
+                   xlim=[10, 18],
+                   ylim=[2, 6],
+                   cbar_label='Free Surface (m)',
+                   filled_contours=True,
+                   fig_name='img/freesurface_15625')
 
         # Plotting WATER DEPTH at -1
         vnv_plot2d('WATER DEPTH',

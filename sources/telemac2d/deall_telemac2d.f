@@ -200,6 +200,7 @@
       CALL BIEF_DEALLOBJ(AM3)
 !
       CALL BIEF_DEALLOBJ(W1 )
+      CALL BIEF_DEALLOBJ(W2 )
       CALL BIEF_DEALLOBJ(W1DEB)
       CALL BIEF_DEALLOBJ(CV1)
       CALL BIEF_DEALLOBJ(CV2)
@@ -672,6 +673,7 @@
         DEALLOCATE(F1)
         DEALLOCATE(F2)
         DEALLOCATE(DF)
+        DEALLOCATE(NBLS)
       ENDIF
 !
 !     Deallocating arrays allocated in lecdon_telemac2d

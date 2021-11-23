@@ -1,6 +1,23 @@
 Trunk
 ===========================
 
+TELEMAC-2D: Non-newtonian models implemented.
+ - New keywords: NON-NEWTONIAN MODEL, BINGHAM OPTION,
+NON-NEWTONIAN VISCOSITY, NON-NEWTONIAN YIELD STRESS,
+NON-NEWTONIAN LAMINAR RESISTANCE PARAMETER K,
+NON-NEWTONIAN PSEUDO-BIPHASIC MODEL, NON-NEWTONIAN FLUID DENSITY,
+HERSCHEL-BULKLEY POWER-LAW INDEX.
+ - New test cases: nn_newt directory testing the implementation
+of the model and its accuracy vs analytical solution and the
+implementation of a pseudo biphasic model
+ - This feature is only available in the finite volume kernel of
+TELEMAC-2D because of instabilities at the wet/dry interfaces
+with finite elements
+
+TELEMAC-2D: finite volume update.
+Splitting volfin in two parts to compute the good time step,
+used in some source terms and thompson bnd conditions.
+
 GAIA: change and fix the convention for wave and current direction in GAIA:
 in degree and trigonometrical (wrt x-axis). New keyword (TRIGONOMETRICAL
 CONVENTION IN WAVE FILE) to define if the nautical or the trigonometrical

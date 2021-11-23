@@ -67,3 +67,89 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot2d
+        # Getting files
+        geom, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
+        res_vnv_1_t3dres, _ = self.get_study_res('vnv_1:T3DRES')
+
+        # Plotting mesh + write boundary conditions
+        vnv_plot2d('',
+                   geom,
+                   fig_size=(8, 9),
+                   fig_name='img/MeshH',
+                   annotate_bnd=True,
+                   plot_mesh=True)
+
+        #Plotting vertical mesh at initial time step
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   poly=[[1, 0], [1, 0.72]],
+                   y_label='z (m)',
+                   record=0,
+                   plot_mesh=True,
+                   fig_size=(12, 4),
+                   fig_name='img/MeshV')
+
+        # Plotting horizontal slice of bottom elevation
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=1,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
+                   fig_size=(8, 8),
+                   fig_name='img/Bottom')
+
+        # Plotting horizontal slice of vectors velocity
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=5,
+                   fig_size=(8, 8),
+                   fig_name='img/VelocityH')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(8, 8),
+                   fig_name='img/FreeSurface')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('NUX FOR VELOCITY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Diffusion along $x$ for velocity (m$^2$/s)',
+                   filled_contours=True,
+                   fig_size=(8, 8),
+                   fig_name='img/NuxVelo')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('TURBULENT ENERGY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Turbulent Kinetic Energy (m$^2$/s$^2$)',
+                   filled_contours=True,
+                   fig_size=(8, 8),
+                   fig_name='img/TKE')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('DISSIPATION',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Dissipation (m$^2$/s$^3$)',
+                   filled_contours=True,
+                   fig_size=(8, 8),
+                   fig_name='img/Dissipation')
+
+        res_vnv_1_t3dres.close()
