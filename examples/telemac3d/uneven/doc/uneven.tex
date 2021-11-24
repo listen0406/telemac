@@ -11,7 +11,7 @@ The configuration is a rectangular channel (600~m long and 6~m wide)
 with a solitary wave that propagates over an uneven seabed.
 
 A piecewise affine bathymetry only dependent on the abscissa coordinate
-$x$ is defined (see Figure \ref{t3d:tetra:fig:Bottom}):
+$x$ is defined (see Figure \ref{t3d:uneven:fig:Bottom}):
 \begin{equation*}
 \left\{
 \begin{array}{rl}
@@ -26,14 +26,14 @@ $x$ is defined (see Figure \ref{t3d:tetra:fig:Bottom}):
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/Bottom.png}
  \caption{Bottom elevation.}
- \label{t3d:tetra:fig:Bottom}
+ \label{t3d:uneven:fig:Bottom}
 \end{figure}
 
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/Profil.png}
  \caption{Profile.}
- \label{t3d:tetra:fig:Profil}
+ \label{t3d:uneven:fig:Profil}
 \end{figure}
 
 \section{Initial and Boundary Conditions}
@@ -50,24 +50,24 @@ velocities,
 
 \section{Mesh and numerical parameters}
 
-The 2D mesh (Figure \ref{t3d:tetra:fig:meshH})
+The 2D mesh (Figure \ref{t3d:uneven:fig:meshH})
 is made of 7,206 triangular elements (4,210 nodes).
 
 3 planes are regularly spaced in the vertical direction
-(see Figure \ref{t3d:tetra:fig:meshV}).
+(see Figure \ref{t3d:uneven:fig:meshV}).
 
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/MeshH.png}
  \caption{Horizontal mesh.}
- \label{t3d:tetra:fig:meshH}
+ \label{t3d:uneven:fig:meshH}
 \end{figure}
 
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/MeshV.png}
  \caption{Initial vertical mesh along $y$ = 1~m.}
- \label{t3d:tetra:fig:meshV}
+ \label{t3d:uneven:fig:meshV}
 \end{figure}
 
 The non-hydrostatic version of \telemac{3D} is used.
@@ -86,14 +86,14 @@ No diffusion is considered.
   \centering
   \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface.png}
   \caption{Free surface at final time step.}
-  \label{t3d:tetra:FreeSurf}
+  \label{t3d:uneven:FreeSurf}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurfaceV.png}
   \caption{Vertical section of free surface at final time step.}
-  \label{t3d:tetra:FreeSurfV}
+  \label{t3d:uneven:FreeSurfV}
 \end{figure}
 
 %\section{Conclusion}
