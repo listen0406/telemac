@@ -17,6 +17,10 @@
 \newcommand{\Csuspension}{{\scshape Courlis-suspension}\xspace}
 \newcommand{\fudaa}{{\scshape Fudaa-Mascaret}\xspace}
 \newcommand{\precourlis}{{\scshape PreCourlis}\xspace}
+\newcommand{\cas}{\telfile{cas file}\xspace}
+\newcommand{\cass}{\telfile{cas files}\xspace}
+\newcommand{\xcas}{\telfile{xcas file}\xspace}
+\newcommand{\xcass}{\telfile{xcas files}\xspace}
 %%---------------------------------------------------------------------------
 %% Nomenclature
 %%---------------------------------------------------------------------------
@@ -29,8 +33,6 @@
                            }
 \newcommand{\nomunit}[1]{%
 \renewcommand{\nomentryend}{\hspace*{\fill}#1}}
-% Tikz
-\usepackage{tikz}
 % \usepackage{subcaption} % Not compatible with subfig
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
@@ -55,12 +57,14 @@
     showtabs=false,                  
     tabsize=2
 }
+
+\lstset{style=mystyle}
+
 \lstdefinelanguage{TelemacCasRed}{
   basicstyle=\ttfamily\footnotesize,
   commentstyle=\color{PantoneRed},
   morecomment=[f]{/},
 }
-\lstset{style=mystyle}
 %----------------------------------------------------------------------------------------
 
 \begin{document}
@@ -160,7 +164,7 @@
 %----------------------------------------------------------------------------------------
 %	CHAPTER 8: The outputs
 %----------------------------------------------------------------------------------------
-\chapter{The outputs}\label{chap8}
+\chapter{The outputs}\label{outputs}
 \input{latex/outputs}
 \newpage
 %----------------------------------------------------------------------------------------
@@ -185,14 +189,16 @@
 %	APPENDIX B: Examples of cas and xcas files
 %----------------------------------------------------------------------------------------
 \chapter{Examples of cas and xcas files}
-\section{The xcas file}
+\section{The \xcas}
 \label{app:xcas}
-\lstinputlisting[language=xml]{example/example.xcas}
+\lstinputlisting[language=xml]{../../../examples/courlis/lefort_depot/depot_lefort_sarap.xcas}
 
-\section{The cas file}
+\section{The \cas}
 \label{app:cas}
-\lstinputlisting[language=TelemacCasRed]{example/courlis.cas}
-
+\subsection{\Cbedload example}
+\lstinputlisting[language=TelemacCasRed]{../../../examples/courlis/lefort_depot/depot_lefort_courlis_sarap.cas}
+\subsection{\Csuspension example}
+\lstinputlisting[language=TelemacCasRed]{../../../examples/courlis/Garonne/hydro_courlis.cas}
 \newpage
 %---------------------------------------------------------------------------
 % Bibliography

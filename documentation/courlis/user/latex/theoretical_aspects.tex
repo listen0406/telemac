@@ -81,6 +81,7 @@ For long-term simulations with a lot of bed evolutions, vertical discretization 
 
 %%%%%%%%% TRANSPORT SOLIDE %%%%%%%%%
 \section{Sediment transport}
+\label{sediment_transport_th}
 \courlis development was initiated in 1990 by EDF to model fine particles transport for the emptying of the Grangent reservoir in 1995. The bedload module of \courlis has been maintained and developed since 2012 and the Hydraulic Engineering Centre of EDF is officialy in charge of this module inside EDF since 2015.
 
 The two modules can not be used simultaneously so no sediment mixing can be modeled with \courlis.
@@ -434,7 +435,7 @@ where
 In all cross-section points, sediment slope is compared to the corresponding stability slope. If the sediment slope is larger than the stability slope, sediment crumbles to match the stability slope on this point.
 Emerged sediment slide model is particularly relevant when emptying reservoirs as described above. On the other side, underwater sediment slide is essential to stabilize bed evolutions due to erosion. Indeed, \courlis can not reproduce channel enlargement, during flood for example, as free surface elevation and energy slope are supposed constant over the cross-section. Local shear stress is therefore maximal at the lower point where water depth is maximal and cause excessive erosion at the lower point and high lateral slopes as shown below on Figure \ref{fig:no_stab_model}. 
 
-\begin{figure} 
+\begin{figure}[htb!]
 	\centering
 	\includegraphics[width=0.7\textwidth]{./graphics/chenal.png}
 	\caption{Channel erosion with \courlis without slope stability model}
@@ -449,18 +450,17 @@ This model, based on a single threshold, remains simple and can still be improve
 %%%%%%%%%%%%%%%%%%%%%%% Coupling %%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Coupling between \courlis and \mascaret}
 \label{coupling}
-
-The coupling between \courlis and \mascaret is weak. 
-Shallow water equations are solved independently by the \mascaret kernel during $n$ timesteps. Hydraulics variables are used by \courlis for solid transport calculations and bed evolutions are given back to \mascaret after $p$ timesteps. Each code uses its own timestep $\delta t_H$ and $\delta t_S$. The hydraulics timestep $\delta t_H$ is chosen by the user while the solid transport timestep $\delta t_S$ is set such as :
-$\Delta t = p \delta t_S = n \delta t_H$
-The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and speed. 
-
-\begin{figure}[h!]
+\begin{figure}[hbt!]
 	\centering
 	\includegraphics[width=\textwidth]{./graphics/coupling.png}
 	\caption{Coupling between \courlis and \mascaret over a time $\Delta t = p \delta t_S = n \delta t_H$}
 	\label{fig:coupling}
 \end{figure}
+
+The coupling between \courlis and \mascaret is weak. 
+Shallow water equations are solved independently by the \mascaret kernel during $n$ timesteps. Hydraulics variables are used by \courlis for solid transport calculations and bed evolutions are given back to \mascaret after $p$ timesteps. Each code uses its own timestep $\delta t_H$ and $\delta t_S$. The hydraulics timestep $\delta t_H$ is chosen by the user while the solid transport timestep $\delta t_S$ is set such as :
+$\Delta t = p \delta t_S = n \delta t_H$
+The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and speed. 
 
 When the transcritical kernel of \mascaret (also called MASCARET) is used, the hydraulics timestep $\delta t_H$ can vary to match a Courant-Friedrich-Levy number set by the user (traditionally $CFL = 0.8$). 
 This Courant-Friedrich-Levy number can reduce computational time as it adapts the hydraulics timestep to spacestep and hydraulics variables values at each iteration:
@@ -472,5 +472,6 @@ In this case, the sediment transport timestep $\delta t_S$ also varies during si
 
 \nomenclature{$\delta t_H$}{Hydraulics timestep \nomunit{$s$}}
 \nomenclature{$\delta t_S$}{Sediment transport timestep \nomunit{$s$}}
+
 
 
