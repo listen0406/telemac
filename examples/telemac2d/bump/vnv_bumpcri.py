@@ -18,13 +18,13 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d']
+        self.tags = ['telemac2d','fv']
 
         # Boundary conditions:
         self.q_in = 0.3
         self.h_out = 0.5 # not used when flow is critical
 
-        # Analytic solution:
+        # Analytical solution:
         self.sol = BumpAnalyticSol(\
             flow='cri', Q=self.q_in, hl=self.h_out, length=20.,\
             bottom_function='exponential', N=801)
@@ -176,33 +176,41 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('char_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('char_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('char_seq:T2DRES', 'char_seq:T2DRES', eps=[1.])
+        self.check_epsilons('char_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('char_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[1.e-13])
 
-        self.check_epsilons('n_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('n_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('n_seq:T2DRES', 'n_seq:T2DRES', eps=[1.])
+        self.check_epsilons('n_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('n_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-12])
 
-        self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('psi_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('psi_seq:T2DRES', 'psi_seq:T2DRES', eps=[1.])
+        self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('psi_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('psi_seq:T2DRES', 'psi_par:T2DRES', eps=[1.e-11])
 
-        self.check_epsilons('lips_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('lips_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('lips_seq:T2DRES', 'lips_seq:T2DRES', eps=[1.])
+        self.check_epsilons('lips_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('lips_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-13])
 
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1.])
+        self.check_epsilons('nerd_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('nerd_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-13])
 
-        self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('kin2_par:T2DRES', 'f2d_bumpcri.slf', eps=[1.])
-        self.check_epsilons('kin2_seq:T2DRES', 'kin2_seq:T2DRES', eps=[1.])
+        self.check_epsilons('eria_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('eria_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-13])
+
+        self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
+        self.check_epsilons('kin1_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
+
+        self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.7])
+        self.check_epsilons('kin2_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.7])
+        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[6.e-4])
 
         self.check_epsilons('hllc_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1e-8])
-        self.check_epsilons('hllc_par:T2DRES', 'f2d_bumpcri.slf', eps=[1e-4])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-4])
+        self.check_epsilons('hllc_par:T2DRES', 'f2d_bumpcri.slf', eps=[1e-8])
+        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1.e-14])
 
     def _post(self):
         """
@@ -265,7 +273,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=0,
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumpcri_free_surface_0',
             ylim=[0., 0.6],
             plot_bottom=True)
@@ -277,7 +285,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumpcri_free_surface',
             ylim=[0., 0.6],
             plot_bottom=True)
@@ -290,7 +298,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=0,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumpcri_froude_number_0',
             y_label='Fr',
             plot_bottom=False)
@@ -302,7 +310,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_size=(5, 4),
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumpcri_froude_number',
             y_label='Fr',
             plot_bottom=False)
@@ -353,7 +361,7 @@ class VnvStudy(AbstractVnvStudy):
             record=-1,
             fig_size=(6, 5),
             ref_data=np.c_[self.sol.x, self.sol.E],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_name='img/bumpcri_elevation_1dslice_comparison_tf',
             markers=True,
             markevery=15,
@@ -366,7 +374,7 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             record=-1,
             ref_data=np.c_[self.sol.x, self.sol.F],
-            ref_label='Analytic',
+            ref_label='Analytical',
             fig_size=(6, 5),
             fig_name='img/bumpcri_froud_1dslice_comparison_tf',
             markers=True,

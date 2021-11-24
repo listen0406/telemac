@@ -73,10 +73,15 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.plot1d import plot1d
+        import numpy as np
+        import matplotlib.pyplot as plt
                 # Getting files
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
+        vnv_1_t2dres = self.get_study_file('vnv_1:T3DHYD')
+        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
         #Plotting mesh
         vnv_plot2d('ELEVATION Z',
@@ -85,4 +90,46 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/mesh')
 
-        res_vnv_1_t3dres.close()
+
+        # Plotting FREE SURFACE in vertical slice
+        vnv_plot1d_polylines('FREE SURFACE',
+                             res_vnv_1_t2dres,
+                             'Free Surface',
+                             fig_size=(12, 5),
+                             poly=[[0., 0.15], [32., 0.15]],
+                             record=-1,
+                             fig_name='img/FreeSurface_bottom',
+                             plot_bottom=True)
+
+        # Plotting FREE SURFACE in vertical slice
+        vnv_plot1d_polylines('FREE SURFACE',
+                             res_vnv_1_t2dres,
+                             'Free Surface',
+                             fig_size=(12, 3),
+                             poly=[[0., 0.15], [32., 0.15]],
+                             record=-1,
+                             fig_name='img/FreeSurface_long_profile')
+        measures_file = 'measures.txt'
+        dingeman = np.array(np.loadtxt(measures_file))
+        indictime = np.where((dingeman[:,0]>=31) & (dingeman[:,0]<=33))[0]
+        indicpoint=[3,5,6,8,10,12]
+
+        times=res_vnv_1_t2dres.times
+        indictel=np.where((times>=31) & (times<=33))[0]
+        points=[[5.2,0.15],[10.5,0.15],[12.5,0.15],[14.5,0.15],[17.3,0.15],[21,0.15]]
+        data = res_vnv_1_t2dres.get_timeseries_on_points('FREE SURFACE', points)
+        
+        for i, point in enumerate(points):
+            fig, axe = plt.subplots(figsize=(6, 3))
+            axe.plot( times[indictel], data[i,indictel], label='TELEMAC-3D')
+            axe.plot(dingeman[indictime,0], dingeman[indictime,indicpoint[i]], 'rx', label='Dingemans')
+            titre = 'Free surface at x = '+str(point[0])+' m'
+            axe.set_xlabel('t (s)')
+            axe.set_ylabel('z (m)')
+            axe.legend(loc='upper left')
+            axe.set_title(titre)
+            file_fig='img/pt'+str(i)+'.png'
+            print('saving',file_fig)
+            plt.savefig(file_fig)
+            plt.close(1)
+

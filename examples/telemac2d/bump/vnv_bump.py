@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['telemac2d']
+        self.tags = ['telemac2d','fv']
 
     def _pre(self):
         """
@@ -50,6 +50,14 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
+
+        self.check_epsilons('fe_seq:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])
+        self.check_epsilons('fe_par:T2DRES', 'f2d_bumpsub.slf', eps=[0.1])
+        self.check_epsilons('fe_seq:T2DRES', 'fe_par:T2DRES', eps=[1.e-7])
+
+        self.check_epsilons('fv_seq:T2DRES', 'f2d_bumpsub.slf', eps=[5.e-3])
+        self.check_epsilons('fv_par:T2DRES', 'f2d_bumpsub.slf', eps=[5.e-3])
+        self.check_epsilons('fv_seq:T2DRES', 'fv_par:T2DRES', eps=[1.e-15])
 
     def _post(self):
         """

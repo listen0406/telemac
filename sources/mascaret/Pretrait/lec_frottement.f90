@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2020 EDF-CEREMA ==
+!== Copyright (C) 2000-2021 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -37,7 +37,7 @@ subroutine LEC_FROTTEMENT ( &
 ! PROGICIEL : MASCARET        S. MANDELKERN
 !                             F. ZAOUI
 !
-! VERSION : V8P2R0                EDF-CEREMA
+! VERSION : V8P3R0                EDF-CEREMA
 ! *********************************************************************
 
    !========================= Declarations ===========================
