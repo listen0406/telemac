@@ -72,9 +72,11 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
-                # Getting files
+        # Getting files
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
+        res_vnv_1_t3dgeo, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
+        res_vnv_1_t3dhyd, _ = self.get_study_res('vnv_1:T3DHYD')
 
         #Plotting Z on [250, 50] over records range(0, res_vnv_1_t3dres.ntimestep)
         nplan = res_vnv_1_t3dres.nplan
@@ -101,12 +103,117 @@ class VnvStudy(AbstractVnvStudy):
 
 
         #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_t3dgeo,
+                   plot_mesh=True,
+                   fig_size=(12, 3),
+                   fig_name='img/MeshH',
+                   annotate_bnd=True)
+
+        #Plotting vertical mesh at initial time step along y
         vnv_plot2d('ELEVATION Z',
                    res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=0,
                    plot_mesh=True,
-                   fig_size=(12, 7),
-                   fig_name='img/mesh')
+                   fig_size=(12, 3.5),
+                   fig_name='img/MeshV')
 
+        # Plotting VELOCITY at initial time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=0,
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=30,
+                   cbar_label='Velocity (m/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/Velocityt0')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=-1,
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=30,
+                   cbar_label='Velocity (m/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/Velocitytf')
+
+        # Plotting NUZ FOR VELOCITY at initial time step
+        vnv_plot2d('NUZ FOR VELOCITY',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=0,
+                   filled_contours=True,
+                   cbar_label='Viscosity for velocity (m$^2$/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/ViscVt0')
+
+        # Plotting NUZ FOR VELOCITY at final time step
+        vnv_plot2d('NUZ FOR VELOCITY',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=-1,
+                   filled_contours=True,
+                   cbar_label='Viscosity for velocity (m$^2$/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/ViscVtf')
+
+        # Plotting NUZ TRACER 1 at initial time step
+        vnv_plot2d('NUZ TRACER 1',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=0,
+                   filled_contours=True,
+                   cbar_label='Viscosity for tracer (m$^2$/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/ViscTt0')
+
+        # Plotting NUZ TRACER 1 at final time step
+        vnv_plot2d('NUZ TRACER 1',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=-1,
+                   filled_contours=True,
+                   cbar_label='Viscosity for tracer (m$^2$/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/ViscTtf')
+
+        # Plotting Sediment at initial time step
+        vnv_plot2d('TRACER 1',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=0,
+                   filled_contours=True,
+                   vmin=0,
+                   vmax=0.105,
+                   nv=8,
+                   cbar_label='Sediment concentration (g/L)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/Sedit0')
+
+        # Plotting Sediment at final time step
+        vnv_plot2d('TRACER 1',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
+                   record=-1,
+                   filled_contours=True,
+                   cbar_label='Sediment concentration (g/L)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/Seditf')
 
         # Plotting vertical split
         vnv_plot2d('TRACER 1',
@@ -148,3 +255,5 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/tracer_tf')
 
         res_vnv_1_t3dres.close()
+        res_vnv_1_t3dgeo.close()
+        res_vnv_1_t3dhyd.close()
