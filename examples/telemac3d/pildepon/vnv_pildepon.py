@@ -4,7 +4,6 @@ Validation script for pildepon
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -110,16 +109,100 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
-        vnv_1_t3dgeo = self.get_study_file('vnv_1:T3DGEO')
-        res_vnv_1_t3dgeo = TelemacFile(vnv_1_t3dgeo)
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
+        # Getting files
+        res_vnv_1_t3dgeo, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
+        res_vnv_1_t3dres, _ = self.get_study_res('vnv_1:T3DRES')
+        res_vnv_3_t3dres, _ = self.get_study_res('vnv_3:T3DRES')
 
         #Plotting mesh
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t3dgeo,
                    plot_mesh=True,
+                   annotate_bnd=True,
+                   fig_size=(12, 8),
+                   fig_name='img/MeshH')
+
+        #Plotting vertical mesh at initial time step
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   poly=[[-14, 0], [14.5, 0]],
+                   y_label='z (m)',
+                   record=0,
+                   plot_mesh=True,
+                   fig_size=(12, 4),
+                   fig_name='img/MeshV')
+
+        # Plotting horizontal slice of bottom elevation
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=1,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/mesh')
+                   fig_name='img/Bottom')
+
+        # Plotting horizontal slice of vectors velocity
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=30,
+                   fig_size=(12, 7),
+                   fig_name='img/VelocityHHydro')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/FreeSurfaceHydro')
+
+        # Plotting horizontal slice of vectors velocity (NH)
+        vnv_plot2d('VELOCITY',
+                   res_vnv_3_t3dres,
+                   plane=res_vnv_3_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=30,
+                   fig_size=(12, 7),
+                   fig_name='img/VelocityHNH')
+
+        # Plotting horizontal slice of free surface (NH)
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_3_t3dres,
+                   plane=res_vnv_3_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/FreeSurfaceNH')
+
+        #Plotting Z on a node at the surface (res.nplan-1)
+        vnv_plot1d_history('VELOCITY V',
+                           res_vnv_1_t3dres,
+                           'Velocity along y',
+                           nodes=[711],
+                           fig_size=(12, 7),
+                           fig_name='img/res_timeseries_surfaceHydro')
+
+        #Plotting Z on a node at the surface (res.nplan-1)
+        vnv_plot1d_history('VELOCITY V',
+                           res_vnv_3_t3dres,
+                           'Velocity along y',
+                           nodes=[711],
+                           fig_size=(12, 7),
+                           fig_name='img/res_timeseries_surfaceNH')
 
         res_vnv_1_t3dgeo.close()
+        res_vnv_1_t3dres.close()
+        res_vnv_3_t3dres.close()
