@@ -32,7 +32,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with reference file
         self.check_epsilons('vnv_1:listing_courlis',
                             'VR_ref.listingcourlis',
-                            eps=[1.E-15],
+                            eps=[1.E-13],
                             masc=True)
     def _post(self):
         """
