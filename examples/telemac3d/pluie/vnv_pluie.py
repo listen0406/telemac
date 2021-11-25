@@ -102,6 +102,7 @@ class VnvStudy(AbstractVnvStudy):
                 'SALINITY',
                 nodes=[node +i*res.npoin2 for i in range(res.nplan)],
                 nodes_labels=["plane {}".format(i) for i in range(res.nplan)],
+                x_label='t (s) ', y_label='Salinity (g/L) ',
                 fig_size=(12, 7),
                 fig_name='img/profil_time3')
 
@@ -113,6 +114,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res,
                    poly=[[-5, 0], [5, 0]],
+                   y_label='z (m)',
                    record=0,
                    plot_mesh=True,
                    fig_name='img/MeshV')

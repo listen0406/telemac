@@ -643,6 +643,7 @@ class VnvStudy(AbstractVnvStudy):
                        res_vnv_1_t3dres,
                        plane=5,
                        record=record,
+                       cbar_label='Tracer',
                        filled_contours=True,
                        fig_size=(20, 3),
                        fig_name='img/Tracer{}_LEO_plane6'.format(record_val))
@@ -652,6 +653,7 @@ class VnvStudy(AbstractVnvStudy):
                   res_vnv_1_t3dres,
                   plane=0,
                   record=111,
+                  cbar_label='Tracer',
                   filled_contours=True,
                   fig_size=(20, 3),
                   fig_name='img/Tracer33300_LEO_plane1')
@@ -661,6 +663,7 @@ class VnvStudy(AbstractVnvStudy):
                   res_vnv_3_t3dres,
                   plane=5,
                   record=111,
+                  cbar_label='Tracer',
                   filled_contours=True,
                   fig_size=(20, 3),
                   fig_name='img/Tracer33300_CHAR_plane6')
@@ -670,6 +673,7 @@ class VnvStudy(AbstractVnvStudy):
                   res_vnv_5_t3dres,
                   plane=5,
                   record=111,
+                  cbar_label='Tracer',
                   filled_contours=True,
                   fig_size=(20, 3),
                   fig_name='img/Tracer33300_MURD_plane6')
