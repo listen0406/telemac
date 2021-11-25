@@ -1698,6 +1698,8 @@ files: declarations_waqtel.f
   calcs3d_degradation.f
   calcs3d_eutro.f
   calcs3d_micropol.f
+  calcs3d_micropol_1.f
+  calcs3d_micropol_2.f
   calcs3d_o2.f
   calcs3d_thermicv.f
   source_waq.F

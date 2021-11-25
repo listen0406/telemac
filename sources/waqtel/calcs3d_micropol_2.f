@@ -1,5 +1,5 @@
 !                    ***************************
-                      SUBROUTINE CALCS3D_MICROPOL
+                      SUBROUTINE CALCS3D_MICROPOL_2
 !                    **************************
      & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
      &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
@@ -53,7 +53,7 @@
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,CDISTRIB,
      &  RO0,KDESORP,CCSEDIM,
      &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
-      USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOL => CALCS3D_MICROPOL
+      USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOL_2 => CALCS3D_MICROPOL_2
 !
       IMPLICIT NONE
 !
@@ -89,6 +89,8 @@
 !     DEPOTION PROBABILITY (SED): STOCKED IN T2_2==>2D TABLE
 !
       CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
+      WRITE(LU,*) 'SED = ',-T2_2%R(I)
+
 !
 !     EROSION FLUX (RS): STOCKED IN T2_3 ==> 2D TABLE
 !
@@ -111,14 +113,9 @@
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
       CALL OS ('X=Y-Z   ', X=T2_1,Y=T2_3,Z=T2_2                     )
-      CALL OVD('X=X+CY/Z',TEXP%ADR(IND_SS)%P%R,T2_1%R,
-     &         ZPROP%R,1.D0,NPOIN2,2,0.D0,EPS                       )
-!
-      WRITE(LU,*) TEXP%ADR(IND_SS)%P%R(10), 'SS'
-      WRITE(LU,*) T2_1%R(10), 'RS-SED'
-      WRITE(LU,*) ZPROP%R(10), 'ZPROP'
 
-!     
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 5'
+!
 !     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
@@ -127,8 +124,7 @@
         TEXP%ADR(IND_SF)%P%R(I) = TEXP%ADR(IND_SF)%P%R(I) +
      &        T2_2%R(I) - T2_3%R(I)
       ENDDO
-!
-      WRITE(LU,*) TEXP%ADR(IND_SF)%P%R(10), 'SF'      
+
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 6'
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)

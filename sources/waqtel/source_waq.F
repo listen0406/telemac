@@ -212,7 +212,7 @@
 !          YASMI(IND_CSF) = YASMI(IND_CSF) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-          CALL CALCS3D_MICROPOL(NPOIN2,TN,TEXP,
+          CALL CALCS3D_MICROPOL_2(NPOIN2,TN,TEXP,
      &                          TIMP,ZPROP,CF,U,V,T2_1,T2_2,T2_3,T1,T2,
      &                          DEBUG)
 !

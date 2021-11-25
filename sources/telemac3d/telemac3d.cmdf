@@ -1350,6 +1350,8 @@ files: declarations_waqtel.f
   erosion_fx.f
   taub_waqtel.f
   calcs2d_micropol.f
+  calcs3d_micropol_1.f
+  calcs3d_micropol_2.f
   calcs2d_o2.f
   calcs2d_thermic.f
   calcs3d_aed2.F
