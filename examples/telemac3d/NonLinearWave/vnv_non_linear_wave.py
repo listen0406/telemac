@@ -133,3 +133,5 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig(file_fig)
             plt.close(1)
 
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t2dres.close()
