@@ -195,7 +195,9 @@ class VnvStudy(AbstractVnvStudy):
             # Comparison with reference file
             self.check_epsilons('vnv_'+str(num)+':listing_courlis',
                                 'ref_'+str(num)+'.listingcourlis',
-                                eps=[1.E-15],
+                                eps=[1e-15],
+                                var1='Flux massique de sable',
+                                var2='Flux massique de sable',
                                 masc=True)
 
 
