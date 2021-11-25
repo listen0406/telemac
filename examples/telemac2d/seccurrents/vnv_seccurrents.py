@@ -78,3 +78,50 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        from postel.plot_vnv import vnv_plot2d
+        # Getting files
+        res_vnv_seq_t2dres, _ = self.get_study_res('vnv_seq:T2DRES')
+        res_vnv_seq_t2dgeo, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_seq_t2dgeo,
+                   plot_mesh=True,
+                   annotate_bnd=True,
+                   fig_size=(15, 8),
+                   fig_name='img/Mesh')
+
+        # Plotting BOTTOM at 0
+        vnv_plot2d('BOTTOM',
+                   res_vnv_seq_t2dres,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
+                   fig_size=(15, 7),
+                   fig_name='img/Bottom')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 7),
+                   fig_name='img/FreeSurface')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 7),
+                   fig_name='img/Velocity',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=25)
+
+        # Closing files
+        res_vnv_seq_t2dres.close()
+        res_vnv_seq_t2dgeo.close()
+        
