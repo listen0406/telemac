@@ -1,6 +1,8 @@
 Trunk
 ===========================
 
+GAIA: fix CSRATIO computation, now allocated as bloc of vectors.
+
 TELEMAC-2D: Non-newtonian models implemented.
  - New keywords: NON-NEWTONIAN MODEL, BINGHAM OPTION,
 NON-NEWTONIAN VISCOSITY, NON-NEWTONIAN YIELD STRESS,
