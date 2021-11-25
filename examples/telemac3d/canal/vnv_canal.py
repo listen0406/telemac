@@ -345,6 +345,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=0,
                    record=0,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/veloH')
@@ -354,6 +355,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=res_vnv_1_t3dres.nplan-1,
                    record=0,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/freeSurfac')
@@ -370,6 +372,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plot_mesh=True,
                    record=0,
+                   y_label='z (m)',
                    poly=[[0, 50], [500, 50]],
                    fig_size=(10, 3),
                    fig_name='img/MeshV')
