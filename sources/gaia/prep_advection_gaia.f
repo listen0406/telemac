@@ -96,9 +96,9 @@
 !         COMPUTES THE IMPLICIT PART OF THE DEPOSITION FLUX
           FLUDPT%ADR(J)%P%R(I)= XWC(J)*AUX
         ENDDO
-!       UNIFORM SEDIMENT ALONG THE VERTICAL
-        CALL CPSTVC(TOBCW_MEAN,CSRATIO)
-        CALL OS('X=C     ', X=CSRATIO, C=1.D0)
+!     UNIFORM SEDIMENT ALONG THE VERTICAL
+        CALL CPSTVC(TOBCW_MEAN,CSRATIO%ADR(J)%P)
+        CALL OS('X=C     ', X=CSRATIO%ADR(J)%P, C=1.D0)
 !
 !       **********************************************************
 !       IB - FORMULATION FOR NON-COHESIVE SEDIMENTS (WITH BEDLOAD)
@@ -115,12 +115,12 @@
         IF(.NOT.(SET_LAG)) THEN
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_ROUSE'
           CALL SUSPENSION_ROUSE_GAIA(T1,HN,NPOIN,
-     &                        KARMAN,ZERO,XWC(J),ZREF,CSRATIO)
+     &              KARMAN,ZERO,XWC(J),ZREF,CSRATIO%ADR(J)%P)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_ROUSE'
         ELSE
           IF(DEBUG > 0) WRITE(LU,*) 'SUSPENSION_BETAFACTOR'
           CALL SUSPENSION_MILES_GAIA(HN,NPOIN,HMIN,
-     &                  DCLA(J),FD90,XWC(J),CSRATIO)
+     &                  DCLA(J),FD90,XWC(J),CSRATIO%ADR(J)%P)
           IF(DEBUG > 0) WRITE(LU,*) 'END SUSPENSION_BETAFACTOR'
         ENDIF
 !       End of DMK mod
@@ -129,7 +129,8 @@
 !       COMPUTES THE DEPOSITION FLUX --> FLUDPT = XWC * CSRATIO
 !       ****************************************************
 !
-        CALL OS('X=CY    ', X=FLUDPT%ADR(J)%P, Y=CSRATIO, C=XWC(J))
+        CALL OS('X=CY    ',X=FLUDPT%ADR(J)%P,Y=CSRATIO%ADR(J)%P,
+     &         C=XWC(J))
 !
       ENDIF
 !
