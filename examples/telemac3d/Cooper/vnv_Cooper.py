@@ -180,7 +180,7 @@ class VnvStudy(AbstractVnvStudy):
         mesh = triangulation_from_data(abs_curv, values_poly_Z)
         fig, axes = plt.subplots(figsize=(20, 8))
         plot2d_triangle_mesh(axes, mesh, color='k', linewidth=0.1)
-        plt.savefig('verticalmesh')
+        plt.savefig('img/verticalmesh')
         _, abs_curv2, velox=\
         res_vnv_1_t3dres.get_data_on_vertical_plane('VELOCITY U', -1, points, poly_number)
         _, abs_curv2, veloy=\
@@ -196,3 +196,7 @@ class VnvStudy(AbstractVnvStudy):
         filefig='img/vectorial'
         print('        ~> Plotting',filefig)
         plt.savefig(filefig)
+
+        # Closing files
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t2dres.close()
