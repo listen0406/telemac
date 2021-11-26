@@ -113,7 +113,7 @@
 %	DEFINE CODE NAMES
 %----------------------------------------------------------------------------------------
 
-\newcommand{\telmaversion}{main}
+\newcommand{\telmaversion}{v8p3}
 
 \newcommand{\telma}{{\scshape Telemac-Mascaret}\xspace}
 \newcommand{\telemacsystem}{{\scshape Telemac-Mascaret system}\xspace}
