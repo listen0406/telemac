@@ -90,6 +90,16 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/mesh')
 
+        #Plotting vertical mesh at initial time step along x
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 0.15], [32, 0.15]],
+#                   x_label='y (m)',
+                   y_label='z (m)',
+                   record=0,
+                   plot_mesh=True,
+                   fig_size=(12, 3.5),
+                   fig_name='img/MeshV')
 
         # Plotting FREE SURFACE in vertical slice
         vnv_plot1d_polylines('FREE SURFACE',
@@ -133,3 +143,5 @@ class VnvStudy(AbstractVnvStudy):
             plt.savefig(file_fig)
             plt.close(1)
 
+        res_vnv_1_t3dres.close()
+        res_vnv_1_t2dres.close()

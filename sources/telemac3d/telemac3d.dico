@@ -6832,7 +6832,7 @@ turbulence verticale. Les choix possibles sont :
 \begin{itemize}
 \item 1: Prandtl (notamment pour ecoulements avec forte composante
 barotropique comme les courants de maree) ;
-\item 3: Nezu et Nakawaga ;
+\item 3: Nezu et Nakagawa ;
 \item 5: Quetin (meilleure representation du vent) ;
 \item 6: Tsanis (meilleure representation du vent).
 \end{itemize}
@@ -6843,7 +6843,7 @@ Possible choices are:
 \begin{itemize}
 \item 1: Prandtl (suits such flows with a strong barotropic component
 as tidal flows),
-\item 3: Nezu and Nakawaga,
+\item 3: Nezu and Nakagawa,
 \item 5: Quetin (better representation of wind drift),
 \item 6: Tsanis (better representation of wind drift).
 \end{itemize}

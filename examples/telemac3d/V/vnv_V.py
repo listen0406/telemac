@@ -119,6 +119,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dhyd,
                    record=0,
                    filled_contours=True,
+                   cbar_label='Bottom elevation (m)',
                    plot_mesh=True,
                    fig_size=(12, 5),
                    fig_name='img/Mesh')
@@ -129,6 +130,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    plot_mesh=True,
                    fig_name='img/MeshV')
 
@@ -139,7 +141,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='T (°C)',
                    fig_size=(10, 15),
                    fig_name='img/init_T_tetra')
 
@@ -149,7 +153,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='T (°C)',
                    fig_size=(10, 15),
                    fig_name='img/end_T_tetra')
 
@@ -159,7 +165,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='T (°C)',
                    fig_size=(10, 15),
                    fig_name='img/init_T_prism')
 
@@ -169,7 +177,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='T (°C)',
                    fig_size=(10, 15),
                    fig_name='img/end_T_prism')
 
@@ -179,7 +189,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='W (m/s)',
                    fig_size=(10, 15),
                    fig_name='img/init_V_tetra')
 
@@ -189,7 +201,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='W (m/s)',
                    fig_size=(10, 15),
                    fig_name='img/end_V_tetra')
 
@@ -199,7 +213,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='W (m/s)',
                    fig_size=(10, 15),
                    fig_name='img/init_V_prism')
 
@@ -209,7 +225,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
+                   cbar_label='W (m/s)',
                    fig_size=(10, 15),
                    fig_name='img/end_V_prism')
         # Closing files
