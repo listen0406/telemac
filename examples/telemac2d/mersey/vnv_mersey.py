@@ -85,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
                    fig_name='img/Bathy')
 
@@ -93,6 +94,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WATER DEPTH',
                    res_vnv_1_t2dres,
                    time=22350,
+                   cbar_label='Water depth (m)',
                    fig_title='WATER DEPTH at t= 22350s',
                    plot_mesh=True,
                    filled_contours=True,
@@ -105,6 +107,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WATER DEPTH',
                    res_vnv_1_t2dres,
                    time=44700,
+                   cbar_label='Water depth (m)',
                    fig_title='WATER DEPTH at t= 44700s',
                    plot_mesh=True,
                    filled_contours=True,
@@ -117,6 +120,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    time=11200,
+                   cbar_label='Velocity (m/s)',
                    plot_mesh=True,
                    cbar_priority='vector',
                    colored_vectors=True,
@@ -133,6 +137,8 @@ class VnvStudy(AbstractVnvStudy):
                 fig_size=(7, 5),
                 fig_name='img/timeserie',
                 fig_title='FREE SURFACE',
+                x_label='t (s) ',
+                y_label='Free surface (m)',
                 xlim=[0., 45000],
                 ylim=[0, 10]
         )

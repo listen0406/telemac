@@ -114,6 +114,7 @@ class VnvStudy(AbstractVnvStudy):
                 'VELOCITY',
                 res_vnv_1_t2dres,
                 record=record,
+                cbar_label='Velocity (m/s)',
                 filled_contours=True,
                 vectors=True,
                 vectors_scale=10,
