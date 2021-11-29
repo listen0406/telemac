@@ -41,6 +41,10 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
 
         from postel.plot1d import plot1d
+        import numpy as np
+
+        #Open experimental data
+        data = np.loadtxt('data/data.txt.csv', delimiter=',')
 
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:resu.listingcourlis', 'mascaret')
@@ -86,6 +90,16 @@ class VnvStudy(AbstractVnvStudy):
                    plot_label='%s' % varname,
                    x_label='Distance (m)',
                    y_label='Cote (m)')
+            if varname == 'Cote du fond':
+                plot1d(ax,
+                       data[:, 0],
+                       data[:, 1],
+                       plot_label='Experience',
+                       x_label='Distance (m)',
+                       y_label='Cote (m)',
+                       marker='+',
+                       linestyle='None',
+                       color='black')
 
         # Displaying legend
         ax.legend()
