@@ -77,7 +77,8 @@ def compute_diff(data1, data2, relative=False):
         diff = data1 - data2
     return diff
 
-def check_compatibility(res1, res2, record, check_name=True):
+def check_compatibility(res1, res2, record, check_name=True,
+                        masc=False):
     """
     Check if two TelemacFile object contain the same variables,
     record times and number of points
@@ -87,26 +88,47 @@ def check_compatibility(res1, res2, record, check_name=True):
     @param record (int) Record to check
     @param check_name (bool) If False only check that we have the same number
     of variable but not necessaraly the same name
+    @param masc (bool) if the result is a mascaret file
     """
     # Checking that we have the same variables
-    if check_name:
-        if res1.varnames != res2.varnames:
-            raise TelemacException(\
+    if masc:
+        if check_name:
+            if res1.varnames_dict['names'] != res2.varnames_dict['names']:
+                raise TelemacException(\
+                        "Not the same variables in each files\n"
+                        "Variables in {}: {}\nVariables in {}: {}"\
+                        .format(res1.file_name, res1.varnames_dict['names'],
+                                res2.file_name, res2.varnames_dict['names']))
+        else:
+            if len(res1.varnames_dict['names']) != len(res2.varnames_dict['names']):
+                raise TelemacException(\
                     "Not the same variables in each files\n"
-                    "Variables in {}: {}\nVariables in {}: {}"\
-                    .format(res1.file_name, res1.varnames,
-                            res2.file_name, res2.varnames))
+                    "Number of variables in {}: {}\nNumber of variables in {}: {}"\
+                    .format(res1.file_name, len(res1.varnames_dict['names']),
+                            res2.file_name, len(res2.varnames_dict['names'])))
     else:
-        if len(res1.varnames) != len(res2.varnames):
-            raise TelemacException(\
-                "Not the same variables in each files\n"
-                "Number of variables in {}: {}\nNumber of variables in {}: {}"\
-                .format(res1.file_name, len(res1.varnames),
-                        res2.file_name, len(res2.varnames)))
+        if check_name:
+            if res1.varnames != res2.varnames:
+                raise TelemacException(\
+                        "Not the same variables in each files\n"
+                        "Variables in {}: {}\nVariables in {}: {}"\
+                        .format(res1.file_name, res1.varnames,
+                                res2.file_name, res2.varnames))
+        else:
+            if len(res1.varnames) != len(res2.varnames):
+                raise TelemacException(\
+                    "Not the same variables in each files\n"
+                    "Number of variables in {}: {}\nNumber of variables in {}: {}"\
+                    .format(res1.file_name, len(res1.varnames),
+                            res2.file_name, len(res2.varnames)))
 
     # Checking that we have the same record time
-    time1 = res1.get_data_time(record)
-    time2 = res2.get_data_time(record)
+    if masc:
+        time1 = res1.times[record]
+        time2 = res2.times[record]
+    else:
+        time1 = res1.get_data_time(record)
+        time2 = res2.get_data_time(record)
 
     if abs(time1-time2) > 1e-6:
         raise TelemacException(\
@@ -115,9 +137,17 @@ def check_compatibility(res1, res2, record, check_name=True):
                                               res2.file_name, time2))
 
     # Checking that we have the same number of points
-    if res1.npoin3 != res2.npoin3:
-        raise TelemacException(\
-                "Not the same time in each file\n"
-                "In {}: {}\nIn {}: {}"\
-                .format(res1.file_name, res1.npoin3,
-                        res2.file_name, res2.npoin3))
+    if masc:
+        if res1.nsections != res2.nsections:
+            raise TelemacException(\
+                    "Not the same section number in each file\n"
+                    "In {}: {}\nIn {}: {}"\
+                    .format(res1.file_name, res1.npoin3,
+                            res2.file_name, res2.npoin3))
+    else:
+        if res1.npoin3 != res2.npoin3:
+            raise TelemacException(\
+                    "Not the same point number in each file\n"
+                    "In {}: {}\nIn {}: {}"\
+                    .format(res1.file_name, res1.npoin3,
+                            res2.file_name, res2.npoin3))
