@@ -1,4 +1,3 @@
-% case name
 \chapter{pluie}
 
 \section{Description}
@@ -13,14 +12,14 @@ We consider a square basin of side 10~m. The bottom is flat with a water
 depth equal to 10~m.
 An initial salinity is imposed in the basin, as well as a fictive rain of 864,000~mm per day.\\
 Note that the turbulent viscosity is constant in horizontal direction
-and equal to $0.1~\text{m}^2.\text{s}^{-1}$ and a mixing length model is
+and equal to 0.1~m$^2$.s$^{-1}$ and a mixing length model is
 used in the vertical direction (Nezu-Nakagawa formula).
 
 
 \section{Initial and boundary conditions}
 \bigskip
 The water is initially at rest with a constant initial salinity equal
-to 32~kg.m$^{-3}$ (or g.l$^{-1}$) and the water depth is equal to 10~m.
+to 32~kg.m$^{-3}$ (or g.L$^{-1}$) and the water depth is equal to 10~m.
 
 \bigskip
 The boundary conditions are:
@@ -31,7 +30,7 @@ The boundary conditions are:
 \item At the surface, a fictive rain of 864,000~mm per day (10~mm.s$^{-1}$)
 is taken into account.
 \end{itemize}
-%
+
 \section{Mesh and numerical parameters}
 \bigskip
 The mesh (Figures \ref{t3d:pluie:fig:meshH} and \ref{t3d:pluie:fig:meshV})
@@ -65,8 +64,6 @@ For the tracer (or salinity), the PSI-type MURD scheme
 is used to solve the advection (scheme 5) and
 a direct solver (scheme 8) is used for the diffusion.
 
-%
-%
 \section{Results}
 \bigskip
 The mass balance is the following:
@@ -87,9 +84,8 @@ of 10$^{-8}$).\\
 As expected, the salinity at the surface decreases during the
 simulation (see Figure \ref{t3d:pluie:fig:sal_evol}), due to the rain.
 The salinity profile on the vertical at the end of the simulation is so
-presented on Figure \ref{t3d:pluie:fig:sal_final}.
+presented in Figure \ref{t3d:pluie:fig:sal_final}.
 
-%
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/res_Sal.png}
@@ -103,9 +99,7 @@ presented on Figure \ref{t3d:pluie:fig:sal_final}.
  \label{t3d:pluie:fig:sal_final}
 \end{figure}
 %\section{Conclusion}
-%
+
 \bigskip
 Therefore, \telemac{3D} is capable of simulating the supply of water on the free
 surface due to the rain.
-%
-

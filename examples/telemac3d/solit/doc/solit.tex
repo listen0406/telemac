@@ -17,7 +17,7 @@ version of the software to simulate non-linear waves propagation.
 \section{Notations}
 
 This test-case is the same as described in \cite{Jankowski1999}. The notations
-are illustrated in the Figure \ref{fig:solit_notations}.
+are illustrated in Figure \ref{fig:solit_notations}.
 
 \begin{figure}[H]
 \begin{center}
@@ -51,7 +51,7 @@ It provides approximate formulae for the
 velocity components $u$, $w$, free surface elevation $\eta$ defined as $\eta = z + h$,
 pressure $p$ and wave celerity $c$ of a
 solitary wave with a height of $H$, on a vertical section of an infinitely long channel of an undisturbed
-depth $h$ ($z = 0$ at the free-surface, see the Figure \ref{fig:solit_notations}). They read:
+depth $h$ ($z = 0$ at the free-surface, see Figure \ref{fig:solit_notations}). They read:
 \begin{equation}
 \label{eq:solit}
 \left\{\begin{array}{l}
@@ -82,10 +82,11 @@ deal with it, the use of the effective wave length $\lambda$ concept is made. $\
 doubled length between the wave crest and a point, where the free surface elevation is
 $\eta(x) = 0.01H$. According to Laitone:
 \begin{equation}
-\lambda = 6.9\sqrt{\dfrac{h^3}{H}}
+\lambda = 6.9\sqrt{\dfrac{h^3}{H}}.
 \end{equation}
-For example, when $H/h = 0.1$, $\lambda/2 \approx 11h$, and for a channel of $10 m$ depth, the initial
-distance between the solitary wave crest and a boundary should be at least $110 m$.
+For example, when $H/h$ = 0.1, $\lambda/2 \approx 11h$, and for a channel of
+10~m depth, the initial distance between the solitary wave crest and a boundary
+should be at least 110~m.
 %The steepness of the solitary wave grows with $H/h$.
 %As the solitary wave travels along a
 %shoaling bottom, its height $H$ increases, until wave breaking appears. As the criterion
@@ -102,12 +103,13 @@ distance between the solitary wave crest and a boundary should be at least $110 
 \subsection{Geometry and Mesh}
 
 \subsubsection{Geometry}
-A long channel of $600 m$ long and $6 m$ wide is considered, with a constant depth $h = 10 m$.
-The bottom is flat, at the elevation $z = -10m$.
+A long channel of 600~m long and 6~m wide is considered, with a constant depth $h$ = 10~m.
+The bottom is flat, at the elevation $z$ = -10~m.
 
 \subsubsection{Mesh}
 The mesh is composed of 6 elements on the width and 600 on the length,
-with a resolution in the direction parallel to the channel axis of $1 m$ (see the Figure \ref{fig:solit_mesh}).
+with a resolution in the direction parallel to the channel axis of 1~m
+(see Figure \ref{fig:solit_mesh}).
 This corresponds to 7,206 triangular elements and 4,210 nodes.
 Various numbers of planes on the vertical are considered: 2, 3 and 4.
 \begin{figure}[H]
@@ -127,8 +129,8 @@ The flow is assumed to be inviscid, without shear on the lateral boundaries and 
 \subsubsection{Initial conditions}
 %
 As the initial condition the hydrostatic approximation
-given by \eqref{eq:solit} is applied, with a wave height of $H = 1 m$,
-and the initial crest position at $x = 150 m$. The velocity field and the free-surface
+given by \eqref{eq:solit} is applied, with a wave height of $H$ = 1~m,
+and the initial crest position at $x$ = 150~m. The velocity field and the free-surface
 elevation are given by \eqref{eq:solit}.
 %
 \subsubsection{Boundary conditions}
@@ -137,9 +139,9 @@ The lateral boundaries and the bottom are impervious, there is no friction.
 %
 \subsection{General parameters}
 %
-The time step size is constant, equal to $\Delta t = 0.1 s$ (the Courant number in the direction
-of wave propagation varies from $0.2$ to about $1.0$ at the wave crest).
-The simulation time is $30 s$.
+The time step size is constant, equal to $\Delta t$ = 0.1~s (the Courant number in the direction
+of wave propagation varies from 0.2 to about 1.0 at the wave crest).
+The simulation time is 30~s.
 
 \subsection{Numerical parameters}
 %
@@ -168,17 +170,17 @@ Figure \ref{fig:solit_results} presents a longitudinal cross profile of the free
 at different times of the simulation and for the various configurations
 on vertical discretisation.
 The amplitude of the wave remains nearly constant in all cases.
-The relative error on the wave amplitude after $30s$ is of 4.8\% with 2 planes and about 0.01\%
+The relative error on the wave amplitude after 30~s is of 4.8~\% with 2 planes and about 0.01~\%
 with 3 and 4 planes (see the Table~\ref{tab:solit_celerity}).
 On the other hand, the theoretical celerity of the propagation is equal to $\sqrt{g(h+H)}$.
-With a water level $h = 10m$ and a wave height $H=1m$,
-the theoretical celerity is equal to $10.38ms^{-1}$.
+With a water level $h$ = 10~m and a wave height $H$ = 1~m,
+the theoretical celerity is equal to 10.38~m.s$^{-1}$.
 Table~\ref{tab:solit_celerity} shows the values of the wave displacement and celerity
 on the numerical models (using 2, 3 and 4 planes). The error on the celerity is also
-displayed, showing a maximum error of 1.9\% (using two planes) and less than 1\% when refining on the vertical.
+displayed, showing a maximum error of 1.9~\% (using two planes) and less than 1~\% when refining on the vertical.
 \begin{table}[H]
 \caption{Solitary wave propagation over a flat bottom:
-values of the wave height and displacement after $30s$ in the simulation,
+values of the wave height and displacement after 30~s in the simulation,
 together with the values of wave celerity and relative error on the celerity
 using 2, 3 and 4 planes in the mesh.}
 \label{tab:solit_celerity}
@@ -186,11 +188,11 @@ using 2, 3 and 4 planes in the mesh.}
 \hline
 ~ & \textbf{2 planes} & \textbf{3 planes} & \textbf{4 planes}\\
 \hline
-\textbf{Final wave height ($m$)} & 0.952 & 0.999875 & 1.0002 \\
+\textbf{Final wave height (m)} & 0.952 & 0.999875 & 1.0002 \\
 \hline
-\textbf{Final displacement ($m$)} & 305.5 & 309 & 310 \\
+\textbf{Final displacement (m)} & 305.5 & 309 & 310 \\
 \hline
-\textbf{Wave celerity ($ms^{-1}$)} & 10.18 & 10.3 & 10.33 \\
+\textbf{Wave celerity (m.s$^{-1}$)} & 10.18 & 10.3 & 10.33 \\
 \hline
 \textbf{Relative error on the celerity (\%)} & 1.9 & 0.8 & 0.5 \\
 \hline
@@ -199,8 +201,8 @@ using 2, 3 and 4 planes in the mesh.}
 \begin{WarningBlock}{Results using the hydrostatic version of TELEMAC-3D}
 The users should be aware that when using the hydrostatic version on this test-case, the
 results are not in good agreement with the approximate theoretical solution: the shape of the velocity field
-is deteriorated, the error on the wave celerity is of about 10\% and the error on the wave height after $30s$
-of propagation is of 15\%.
+is deteriorated, the error on the wave celerity is of about 10~\% and the error on the wave height after 30~s
+of propagation is of 15~\%.
 \end{WarningBlock}
 %\begin{table}[H]
 %\caption{Solitary wave propagation over a flat bottom:
