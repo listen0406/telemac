@@ -8,7 +8,6 @@ r"""@author Christophe Coulet, Matthieu Secher
             Rename the parser which become parserMascaret
             Adding capabilities to read Opthyca and Rubens results
 
-
     @brief
 """
 # _____             ___________________________________________________
@@ -22,7 +21,7 @@ import shutil
 from collections import OrderedDict
 # ~~> dependencies towards other pytel/modules
 from config import update_config, CFGS
-from execution.telemac_cas import TelemacCas
+from execution.telemac_cas import TelemacCas, get_dico
 from execution.telemac_dico import TelemacDico
 from utils.exceptions import TelemacException
 from utils.files import is_newer
@@ -56,7 +55,12 @@ class MascaretCas():
     """
     Class to hanlde a Mascaret steering file
     """
-    def __init__(self, file_name, dico_file=None, access='r', check_files=True):
+    def __init__(self,
+            file_name,
+            dico_file=None,
+            access='r',
+            check_files=True,
+            convert_xcas=False):
         """
         Init of the class
 
@@ -64,23 +68,29 @@ class MascaretCas():
         @param dico_file (string) Name of the dictionary to use
         @param access (string) r (read) or w (write)
         @param check_files (bool) If true checking that input files exist
+        @param convert_xcas (bool) If true allow to write cas file (Damocles
+                                   format) from xcas file (xml)
         """
         self.file_name = file_name
-
-        if dico_file is not None:
-            self.dico_filename = dico_file
-            self.dico = TelemacDico(self.dico_filename)
-        else:
-            self.dico = None
-
-        #self.file_name = file_name
         if not path.exists(file_name):
             raise TelemacException(
                 "File does not exists:\n{}".format(file_name))
 
+        if dico_file is None:
+            try:
+                self.dico_filename = get_dico("mascaret")
+                self.dico = TelemacDico(self.dico_filename)
+            except:
+                self.dico_filename = None
+                self.dico = None
+        else:
+            self.dico_filename = dico_file
+            self.dico = TelemacDico(self.dico_filename)
+
         self.case = None
         self.cas_filename = None
         self.xcas_filename = None
+        self.courlis_case = None
         self.in_files = OrderedDict()
         self.out_files = OrderedDict()
         self.check_files = check_files
@@ -91,18 +101,33 @@ class MascaretCas():
             self.xcas_filename = self.file_name
             # Reading data from file
             self._parse_xcas()
-            if self.dico is not None:
+            if convert_xcas and self.dico_filename is not None:
                 # Convert xcas into TelemacCase
-                self.cas_filename = self.file_name.split('.')[0].strip() + ".cas"
-                self.case = TelemacCas(self.cas_filename, self.dico_filename, access='w', check_files=self.check_files)
+                self.cas_filename = \
+                        self.file_name.split('.')[0].strip() + ".cas"
+
+                self.case = TelemacCas(
+                        self.cas_filename,
+                        self.dico_filename,
+                        access='w',
+                        check_files=self.check_files)
+
                 self.case.lang = 'en'
                 self.convert_xcas_telcase()
+            elif convert_xcas:
+                raise TelemacException(
+                    "Mascaret dictionnary file does not exists")
+
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
-            self.case = TelemacCas(self.cas_filename, self.dico_filename, access='r', check_files=self.check_files)
+            self.case = TelemacCas(
+                    self.cas_filename,
+                    self.dico_filename,
+                    access='r',
+                    check_files=False)
 
         # Identify input and ouput files
-        self._set_io_files_xcas()
+        self._set_io_files_xcas_cas()
 
     def _parse_xcas(self):
         """
@@ -110,23 +135,35 @@ class MascaretCas():
         """
         tree = ET.parse(self.file_name)
         self.root = tree.getroot()
-        self.parent_map = dict((c, p) for p in self.root.getiterator() for c in p)
+        self.parent_map = dict(
+                (c, p) for p in self.root.getiterator() for c in p)
 
     def _get_pathnode(self, node):
         """
         get pathnode of an xml tag
         """
-        return self._get_pathnode(self.parent_map[node]) + '/' + node.tag if node in self.parent_map else ''
+        return self._get_pathnode(self.parent_map[node]) \
+                + '/' + node.tag if node in self.parent_map else ''
 
     def convert_xcas_telcase(self, lang='en'):
+        """
+        Convert xcas file data (MascaretCas class data) into a case file
+        data (completion of the MascaretCas class data) to allow for
+        example to write a case file (Damocles format) of the xcas file
+
+        @param lang (string) option to choose the language of the cas file
+                             to write ('en' for english, 'fr' for french)
+        """
         allocation = []
         dynamic_keywords_dict = {}
         i = 0
         for elem in self.root.iter():
             if list(elem) == []:
                 pathnode_elem = self._get_pathnode(elem)[1:].replace(' ', '')
-                if pathnode_elem in PATHNODE_EXCEPTION or pathnode_elem not in self.dico.dict_corresp_pathnode_key:
+                if pathnode_elem in PATHNODE_EXCEPTION or \
+                   pathnode_elem not in self.dico.dict_corresp_pathnode_key:
                     continue
+
                 keyword = self.dico.dict_corresp_pathnode_key[pathnode_elem]
                 if 'ALLOCATE' in self.dico.data[keyword]:
                     allocation.append(self.dico.data[keyword]['ALLOCATE'])
@@ -162,7 +199,8 @@ class MascaretCas():
 
                 if lang == 'fr':
                     keyword = dico.gb2fr[keyword]
-                if 'APPARENCE' in self.dico.data[keyword] and 'UNIQUE' in self.dico.data[keyword]['APPARENCE']:
+                if 'APPARENCE' in self.dico.data[keyword] and \
+                        'UNIQUE' in self.dico.data[keyword]['APPARENCE']:
                     if elem.text == None:
                         value = [' ']
                         i += 1
@@ -185,11 +223,22 @@ class MascaretCas():
         self.case._convert_values()
 
     def write_case_file(self, cas_filename=None, lang='en'):
+        """
+        Write cas file (Damocles format)
+
+        @param cas_filename (string) name of the cas file to write
+        @param lang (string) option to choose the language of the cas file
+                             to write ('en' for english, 'fr' for french)
+        """
         if cas_filename == None:
             cas_filename = self.cas_filename
+
         if self.case is not None:
             self.case.lang = lang
             self.case.write(cas_filename)
+        else:
+            raise TelemacException(
+                "convert_xcas option is not activated")
 
     def prettify(self, elem):
         """
@@ -200,21 +249,27 @@ class MascaretCas():
         return reparsed.toprettyxml(indent="  ")
 
     def write_xcas_file(self, xcas_filename=None):
+        """
+        Write xcas file (xml)
+
+        @param xcas_filename (string) name of the xcas file to write
+        """
         if xcas_filename == None:
             xcas_filename = self.xcas_filename
 
         if self.case != None:
-            #Premiere rubrique du fichier xml ==> "fichierCas"
+            #first section of xml file ==> "fichierCas"
             root = ET.Element('fichierCas')
-            #Deuxieme rubrique du fichier xml ==> "parametreCas"
+            #Second section of xml file ==>> "parametreCas"
             case_param = ET.SubElement(root, 'parametresCas')
-            #creation de l'arborescence
+            #building tree
             tree = ET.ElementTree(root)
 
-            allocated_dict = {}
+            allocated_dict = OrderedDict()
             for key in self.case.values.keys():
                 value = self.case.values[key]
-                if 'ALLOCATED' in self.dico.data[key] and 'ALLOCATED2' in self.dico.data[key]:
+                if 'ALLOCATED' in self.dico.data[key] and \
+                        'ALLOCATED2' in self.dico.data[key]:
                     key_alloc = self.dico.data[key]['ALLOCATED']
                     key_alloc2 = self.dico.data[key]['ALLOCATED2']
                     values = []
@@ -228,18 +283,24 @@ class MascaretCas():
                     else:
                         values = [value]
                     end_path = self.dico.data[key]['PATHNODE'].replace(
-                            ' ', '').replace(self.dico.data[key_alloc]['ALLOCATE'], '')
+                            ' ', '').replace(
+                                    self.dico.data[key_alloc]['ALLOCATE'], '')
                     if end_path == '':
-                        end_path = self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
+                        end_path = \
+                            self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
                     if end_path[0] == '/':
                         end_path = end_path[1:]
 
                     for i, val in enumerate(values[1:]):
                         num_key_alloc = key_alloc + ' ' + str(i)
                         if num_key_alloc not in allocated_dict:
-                            allocated_dict[num_key_alloc] = {}
-                            allocated_dict[num_key_alloc]['item'] = self.dico.data[key_alloc]['ALLOCATE']
-                        allocated_dict[num_key_alloc][end_path] = " ".join(str(v) for v in val)
+                            allocated_dict[num_key_alloc] = OrderedDict()
+                            allocated_dict[num_key_alloc]['item'] = \
+                                    self.dico.data[key_alloc]['ALLOCATE']
+
+                        allocated_dict[num_key_alloc][end_path] = \
+                                " ".join(str(v) for v in val)
+
                     value = " ".join(str(val) for val in values[0])
 
                 elif 'ALLOCATED' in self.dico.data[key]:
@@ -249,9 +310,11 @@ class MascaretCas():
                     else:
                         value = str(value)
                     end_path = self.dico.data[key]['PATHNODE'].replace(
-                            ' ', '').replace(self.dico.data[key_alloc]['ALLOCATE'], '')
+                            ' ', '').replace(
+                                    self.dico.data[key_alloc]['ALLOCATE'], '')
                     if end_path == '':
-                        end_path = self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
+                        end_path = \
+                            self.dico.data[key_alloc]['ALLOCATE'].split('/')[-1]
                     if end_path[0] == '/':
                         end_path = end_path[1:]
 
@@ -261,9 +324,13 @@ class MascaretCas():
                         for i, val in enumerate(value[1:]):
                             num_key_alloc = key_alloc + ' ' + str(i)
                             if num_key_alloc not in allocated_dict:
-                                allocated_dict[num_key_alloc] = {}
-                                allocated_dict[num_key_alloc]['item'] = self.dico.data[key_alloc]['ALLOCATE']
-                            allocated_dict[num_key_alloc][end_path] = value[i + 1]
+                                allocated_dict[num_key_alloc] = OrderedDict()
+                                allocated_dict[num_key_alloc]['item'] = \
+                                        self.dico.data[key_alloc]['ALLOCATE']
+
+                            allocated_dict[num_key_alloc][end_path] = \
+                                    value[i + 1]
+
                     value = value[0]
 
                 if isinstance(value, list):
@@ -281,10 +348,13 @@ class MascaretCas():
                     sect = sect.strip()
                     path += "".join(sect + "/")
                     if tree.findall(".//" + path[:-1]) == []:
-                        ET.SubElement(tree.findall(".//" + previous_path)[0], sect)
+                        ET.SubElement(
+                                tree.findall(".//" + previous_path)[0], sect)
+
                     previous_path = path[:-1]
 
-                ET.SubElement(tree.findall(".//" + previous_path)[0], list_pathnode[-1]).text = value
+                ET.SubElement(tree.findall(
+                    ".//" + previous_path)[0], list_pathnode[-1]).text = value
 
             if allocated_dict != {}:
                 already_done = []
@@ -330,7 +400,7 @@ class MascaretCas():
             with open(xcas_filename, 'w') as xmldata:
                 xmldata.write(pretty_xml)
 
-    def _set_io_files_xcas(self):
+    def _set_io_files_xcas_cas(self):
         """
         defining input and output files
         """
@@ -378,17 +448,24 @@ class MascaretCas():
                         self.out_files[val] = ftype
 
             # Handle courlis
+            #TODO: adapt this part when Courlis parameters will be in xcas file
             val = self.get('parametresGeneraux/optionCourlis')
             if val is not None:
-                casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
-                dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
-                                     "dico_Courlis.txt")
+                courlis_cas_file = path.join(path.dirname(self.file_name),
+                        self.get('parametresGeneraux/fichierMotCleCourlis'))
 
-                cas = TelemacCas(casfile, dicofile)
+                cas = TelemacCas(courlis_cas_file,
+                                 self.dico_filename,
+                                 access='r',
+                                 check_files=False)
+
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
-                self.in_files[geo_courlis] = ''
+                self.in_files[geo_courlis] = 'geoC'
 
-                # TODO: Add outputfiles as well
+                #TODO: Add outputfiles as well
+                listing_courlis = cas.get('FICHIER LISTING COURLIS')
+		#TODO: inversed key comparing above ==> change
+                self.out_files['listing_courlis'] = listing_courlis
 
             if self.check_files:
                 for ffile in self.in_files:
@@ -398,6 +475,25 @@ class MascaretCas():
 
         else:
             self.case._set_io_files()
+
+            if self.case.get('COURLIS OPTION'):
+                 courlis_case_filename = path.join(path.dirname(self.file_name),
+                         self.case.get('KEYWORD FILE FOR COURLIS'))
+                 #check files is set to False because there is still three
+                 #Mascaret keywords in Courlis case file
+                 self.courlis_case = TelemacCas(courlis_case_filename,
+                                                self.dico_filename,
+                                                access='r',
+                                                check_files=False)
+
+                 keys_to_del = ['FICHIER DES MOT-CLES',
+                                'PROGRAMME PRINCIPAL',
+                                'FICHIER DE GEOMETRIE']
+                 for key in keys_to_del:
+                     self.courlis_case.values.pop(key, None)
+
+                 self.courlis_case._set_io_files()
+
             self.in_files = self.case.in_files
             self.out_files = self.case.out_files
 
@@ -409,7 +505,7 @@ class MascaretCas():
         @param convert (bool) If True value will be converted according to a
         regex (see convert_text for more info)
 
-        @retunr (list/int/bool/string/float) If the value as more than one item
+        @return (list/int/bool/string/float) If the value as more than one item
         a list is returned
         """
         vals = self.root[0]
@@ -459,7 +555,6 @@ class MascaretCas():
                     continue
                 src = path.join(path.dirname(self.file_name), ffile)
                 dest = path.join(dir_path, ffile)
-
                 if is_newer(dest, src):
                     shutil.copy2(src, dest)
                     if verbose:
@@ -473,7 +568,24 @@ class MascaretCas():
                     shutil.copy2(src, dest)
                     if verbose:
                         print("Copying {} -> {}".format(src, dir_path))
+                if self.cas_filename is not None:
+                    src = self.cas_filename
+                    dest = path.join(dir_path, path.basename(self.cas_filename))
+                    if is_newer(dest, src):
+                        shutil.copy2(src, dest)
+                        if verbose:
+                            print("Copying {} -> {}".format(src, dir_path))
+
         else:
 
-            self.case.copy_cas_files(dir_path, verbose=verbose, copy_cas_file=copy_cas_file)
+            self.case.copy_cas_files(
+                    dir_path,
+                    verbose=verbose,
+                    copy_cas_file=copy_cas_file)
+
+            if self.courlis_case is not None:
+                self.courlis_case.copy_cas_files(
+                        dir_path,
+                        verbose=verbose,
+                        copy_cas_file=copy_cas_file)
 
