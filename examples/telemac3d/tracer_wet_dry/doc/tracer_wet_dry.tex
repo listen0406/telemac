@@ -1,13 +1,13 @@
 \chapter{Tracer wet/dry}
 
 \section{Purpose}
-%
+
 This test demonstrates the behaviour of buoyant tracer released from a source in an intertidal environment.
 The purposes are to ensure tracer mass conservation (particularly under wetting and drying),
 and to raise a flag if new code developments have modified the advection or diffusion of tracers.
 
 \section{Description}
-%
+
 The model domain is a channel 2,000~m long and 100~m wide, with a sloping bed.
 Buoyant tracer is added to the model from a source at the middle of the domain (unit flow rate and concentration). The tracer rises to the surface and spreads horizontally, as the water level rises and falls, inundating and exposing part of the bed. Water level variations are defined using a sine curve at the offshore boundary. The characteristics of the case are the following:
 \begin{itemize}
@@ -33,35 +33,33 @@ For the 3D Mesh, 6 regularly spaced planes are used.
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=1.\textwidth]}{../img/mesh.png}
-  \caption{2D Mesh of the Tracer wet/dry case}\label{fig:tracerwetdry:Mesh}
+  \caption{2D Mesh of the Tracer wet/dry case.}\label{fig:tracerwetdry:Mesh}
 \end{figure}
 
 \subsection{Bathymetry}
-%
-The bathymetry is a simple sloped bed with constant gradient from $z$ = 0~m to $z$ = 2~m, as in the Figure \ref{fig:tracerwetdry:bathy1D}.
+
+The bathymetry is a simple sloped bed with constant gradient from $z$ = 0~m to $z$ = 2~m, as in Figure \ref{fig:tracerwetdry:bathy1D}.
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.6\textwidth]}{../img/bathymetry1D.png}
-  \caption{Longitudinal bathymetry profile of the Tracer wet/dry test case}\label{fig:tracerwetdry:bathy1D}
+  \caption{Longitudinal bathymetry profile of the Tracer wet/dry test case.}\label{fig:tracerwetdry:bathy1D}
 \end{figure}
-
-%
 
 \section{Numerical parameters}
 
 \subsection{Initial conditions}
-At the beginning of the simulation, the free surface level is constant and equal to 2~m.
+At the beginning of the simulation, the free surface level is constant and equal to 1.1~m.
 The water is at rest (zero velocity everywhere) and the tracer value is set to 0.
-%
+
 \subsection{Boundary conditions}
 The boundaries are solid everywhere, and the bottom friction is calculated using Nikuradse's formula
 with roughness length of 0.001~m. The elevation and tracer are prescribed with free
 velocity at offshore boundary ($z$ = 0~m). The tracer source is located in abscissa 1,000~m,
 ordinate 60~m and elevation 1~m. At its source, the discharge is set to 1.0~m$^3$/s
-and the tracer value to 1.0~g/L (=1.0~kg/m$^3$).
+and the tracer value to 1.0~g/L (= 1.0~kg/m$^3$).
 
 \subsection{Cases}
-%
+
 For this test case, three different simulations are run. The following characteristics are common to all cases:\\
 \begin{itemize}
 \itemsep0em
@@ -83,14 +81,14 @@ The simulation parameters specific to each case are summed up in Table \ref{tab:
       \hline
     \end{tabular}
  % }
-  \caption{List of the simulation parameters used for the three cases tested in the Tracer wet/dry example}
+  \caption{List of the simulation parameters used for the three cases tested in the Tracer wet/dry example.}
   \label{tab:tracerwetdry:cases}
 \end{table}
 
 \section{Physical parameters}
 In the simulations, the Coriolis force and the wind effect are not taken into account.
-Besides, the viscosity is set as constant and equal to 10$^{-4}$~m$^2$/s on
-horizontal directions and to 1.0~m$^2$/s on the vertical directions.
+Besides, the viscosity is set as constant and equal to 0.1~m$^2$/s on
+horizontal directions and to 10$^{-6}$~m$^2$/s on the vertical directions.
 
 For the tracer, a constant diffusion is considered.  The diffusivity coefficient value
 is set to 0.01~m$^2$/s on horizontal directions and to 10$^{-6}$~m$^2$/s on the vertical directions.
@@ -100,8 +98,8 @@ of 0.0003~K$^{-1}$. The standard value of the tracer is set to 0.
 \section{Results}
 
 \subsection{First observations}
-%
-The evolution of water depth on the offshore boundary can be seen in the Figure \ref{fig:tracerwetdry:offshoreH}.
+
+The evolution of water depth on the offshore boundary can be seen in Figure \ref{fig:tracerwetdry:offshoreH}.
 
 \begin{figure}[H]
   \centering
@@ -112,10 +110,10 @@ The evolution of water depth on the offshore boundary can be seen in the Figure 
     \subfloat[][Streamwise velocity]{
     \includegraphicsmaybe{[width=0.5\textwidth]}{../img/offshoreU.png}}
   }
-  \caption{Evolution of water depth and velocity on the offshore boundary of the Tracer wet/dry case - Point of coordinates (0~m, 50~m)}\label{fig:tracerwetdry:offshoreH}
+  \caption{Evolution of water depth and velocity on the offshore boundary of the Tracer wet/dry case - Point of coordinates (0~m, 50~m).}\label{fig:tracerwetdry:offshoreH}
 \end{figure}
 
-On the other hand, the evolution of the tracer can be seen in the Figure \ref{fig:tracerwetdry:Tracer_LEO}, for scheme LEO POSTMA for example.
+On the other hand, the evolution of the tracer can be seen in Figure \ref{fig:tracerwetdry:Tracer_LEO}, for scheme LEO POSTMA for example.
 
 \begin{figure}[H]
   \centering
@@ -127,7 +125,7 @@ On the other hand, the evolution of the tracer can be seen in the Figure \ref{fi
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer5400_LEO_plane6.png}\\
   \textbf{$t$=14,400~s}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer14400_LEO_plane6.png}
-  \caption{Evolution of the tracer at the free surface for case LEO POSTMA on the Tracer wet/dry example}\label{fig:tracerwetdry:Tracer_LEO}
+  \caption{Evolution of the tracer at the free surface for case LEO POSTMA on the Tracer wet/dry example.}\label{fig:tracerwetdry:Tracer_LEO}
 \end{figure}
 
 The buoyant tracer rises and is advected onshore by the currents and rising water levels.
@@ -163,7 +161,7 @@ in mind that these times are specific to the validation run and the type of the 
       \InputIfFileExists{../img/TimeSeqPar_Schemes.txt}{}{} \\
       \hline
   \end{tabular}%}
-  \caption{Time of simulation for different cases of the Tracer wet/dry example}
+  \caption{Time of simulation for different cases of the Tracer wet/dry example.}
   \label{tab:tracerwetdry:SeqParTimes}
 \end{table}
 
@@ -184,13 +182,13 @@ That allows to quantify the loss of information that goes along with the partiti
     \InputIfFileExists{../img/SeqPar.txt}{}{}\\
     \hline
   \end{tabular}
-  \caption{Sequentiel VS Parallel - Errors on water depth values of the Tracer wet/dry case}
+  \caption{Sequentiel VS Parallel - Errors on water depth values of the Tracer wet/dry case.}
     \label{tab:tracerwetdry:SeqPar}
 \end{table}
 
 \subsubsection*{Accuracy}
 
-The comparison of the impact of the chosen scheme on the advection of tracer can be seen in the Figure \ref{fig:tracerwetdry:Tracer_all}.
+The comparison of the impact of the chosen scheme on the advection of tracer can be seen in Figure \ref{fig:tracerwetdry:Tracer_all}.
 
 \begin{figure}[H]
   \centering
@@ -200,7 +198,7 @@ The comparison of the impact of the chosen scheme on the advection of tracer can
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer33300_CHAR_plane6.png}\\
   \textbf{MURD}\par\medskip
   \includegraphicsmaybe{[width=1.0\textwidth]}{../img/Tracer33300_MURD_plane6.png}
-  \caption{Comparison of tracer at last time step at the free surface all cases on the Tracer wet/dry example}\label{fig:tracerwetdry:Tracer_all}
+  \caption{Comparison of tracer at last time step at the free surface all cases on the Tracer wet/dry example.}\label{fig:tracerwetdry:Tracer_all}
 \end{figure}
 
 The behaviours of schemes LEO POSTMA and MURD are comparable. CHAR scheme gives different results.
@@ -259,7 +257,7 @@ and on all the points of the mesh, is transcribed in Table \ref{tab:tracerwetdry
       \hline \InputIfFileExists{../img/hmins.txt}{}{}\\
       \hline
   \end{tabular}%}
-    \caption{Minimum value of water depth through the simulation for each case of the Tracer wet/dry example}
+    \caption{Minimum value of water depth through the simulation for each case of the Tracer wet/dry example.}
   \label{tab:tracerwetdry:NegCheck}
 \end{table}
 
@@ -285,28 +283,28 @@ The mass conservation can be checked by calculating the volume in the domain dur
       \InputIfFileExists{../img/volErrors_schemes_Parallel.txt}{}{} \\
       \hline
   \end{tabular}}
-  \caption{Volume loss and relative error for different schemes of the Tracer wet/dry example}
+  \caption{Volume loss and relative error for different schemes of the Tracer wet/dry example.}
   \label{tab:tracerwetdry:volumeTimes}
 \end{table}
 
-The evolution of water volume is shown in the Figure \ref{fig:tracerwetdry:VoLTime}.
+The evolution of water volume is shown in Figure \ref{fig:tracerwetdry:VoLTime}.
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.7\textwidth]}{../img/VolTime.png}
-  \caption{Evolution of water volume for the tested schemes on the Tracer wet/dry case}
+  \caption{Evolution of water volume for the tested schemes on the Tracer wet/dry case.}
 \label{fig:tracerwetdry:VoLTime}
 \end{figure}
 
 There is in fact a volume creation because a free surface evolution is imposed at the upstream
 boundary via a liquid boundaries file (sine curve). In order to have a real check of
 mass conservation, the difference between the volume and the created volume
-generated by the flux can be plotted, in the Figure \ref{fig:tracerwetdry:ConservedVoLTime}.
+generated by the flux can be plotted, in Figure \ref{fig:tracerwetdry:ConservedVoLTime}.
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.7\textwidth]}{../img/ConservedVolTime.png}
-  \caption{Evolution of the initial water volume for the tested schemes on the Tracer wet/dry case}
+  \caption{Evolution of the initial water volume for the tested schemes on the Tracer wet/dry case.}
 \label{fig:tracerwetdry:ConservedVoLTime}
 \end{figure}
 
@@ -317,7 +315,7 @@ because of the presence of a source in the middle of the channel (Figure \ref{fi
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.7\textwidth]}{../img/TracerMassTime.png}
-  \caption{Evolution of tracer mass for the tested schemes on the Tracer wet/dry case}
+  \caption{Evolution of tracer mass for the tested schemes on the Tracer wet/dry case.}
 \label{fig:tracerwetdry:TracerMassTime}
 \end{figure}
 
@@ -330,12 +328,12 @@ This shows a behaviour of the characteristics scheme that is unwanted. The LEO P
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.7\textwidth]}{../img/ConservedTracerMassTime.png}
-  \caption{Evolution of the initial tracer mass for the tested schemes on the Tracer wet/dry case}
+  \caption{Evolution of the initial tracer mass for the tested schemes on the Tracer wet/dry case.}
 \label{fig:tracerwetdry:ConservedTracerMassTime}
 \end{figure}
 
 \section{Conclusion}
-%
+
 \telemac{3D} correctly simulates the buoyancy of an active tracer, with a good tracer and
 water mass conservation. In order to achieve this kind of simulations, one should use
 the recommanded schemes: LEO POSTMA or MURD.
