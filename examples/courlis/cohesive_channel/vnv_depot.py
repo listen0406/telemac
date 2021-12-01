@@ -96,7 +96,7 @@ class VnvStudy(AbstractVnvStudy):
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
-                   plot_label='Solution analytique',
+                   plot_label='Analytical solution',
                    x_label='Distance (m)',
                    y_label='Concentration (g/l)')
 
@@ -141,7 +141,7 @@ class VnvStudy(AbstractVnvStudy):
             plot1d(ax,
                    reach.get_section_pk_list(),
                    sol,
-                   plot_label='Solution analytique',
+                   plot_label='Analytical solution',
                    x_label='Distance (m)',
                    y_label='Concentration (g/l)')
 
