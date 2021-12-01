@@ -16,13 +16,13 @@ bridge piers are integrated using node distances up to 60 cm while the mean
 node distances are about 6 m in the main channel and about 20 m at the floodplains.
 The grid contains 47,543 nodes and 93,209 elements and can be seen in Figure
 \ref{t2d:donau:mesh}.
-The bathymetry is shown in the Figure \ref{t2d:donau:Bathy}.
+The bathymetry is shown in Figure \ref{t2d:donau:Bathy}.
 The flow direction is from left to right.
 
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/donau_mesh.png}
-\caption{Mesh and boundary conditions}
+\caption{Mesh and boundary conditions.}
 \label{t2d:donau:mesh}
 \end{figure}
 
@@ -30,7 +30,7 @@ The flow direction is from left to right.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/Bathy.png}
-\caption{Bathymetry}
+\caption{Bathymetry.}
 \label{t2d:donau:Bathy}
 \end{figure}
 
@@ -47,14 +47,14 @@ The initial water levels and scalar velocities are printed in Figures
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface0.png}
-\caption{Initial water levels}
+\caption{Initial water levels.}
 \label{t2d:donau:free_surface0}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/ini_flow.png}
-\caption{Initial scalar velocities}
+\caption{Initial scalar velocities.}
 \label{t2d:donau:ini_flow}
 \end{figure}
 
@@ -124,14 +124,14 @@ in the flow field around the third and fourth bridge pier.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/friction.png}
-\caption{Distribution of the roughness parameters}
+\caption{Distribution of the roughness parameters.}
 \label{t2d:donau:friction}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/gridpiers.png}
-\caption{Grid part with bridge piers}
+\caption{Grid part with bridge piers.}
 \label{t2d:donau:gridpiers}
 \end{figure}
 
@@ -141,7 +141,8 @@ Figure \ref{t2d:donau:fluxes} shows the evolution of the inlet and outlet fluxes
 which equals at the end of the simulation time.
 The characteristics are used for the advection scheme.
 The GMRES solver with a solver accuracy of $10^{-6}$ is applied.
-Implicit conditions are set for depth and semi-implicit conditions for the velocities.
+Implicit conditions are set for depth
+and semi-implicit conditions for the velocities (with 0.55 value).
 The classic discretisation of the equations is applied.
 
 \section{Results}
@@ -154,13 +155,13 @@ The increased roughness at the third bridge pier in Figure
 \ref{t2d:donau:final_flow} leads to smaller velocities.
 The third and the fourth bridge pier both stand in the main channel and would
 have a very similar velocity distribution.
-Due to the different roughness coefficients the velocities are smaller
+Due to the different roughness coefficients, the velocities are smaller
 at the third bridge pier (numbering from north to south).
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/fluxes.png}
-\caption{Evolution of inlet and outlet fluxes}
+\caption{Evolution of inlet and outlet fluxes.}
 \label{t2d:donau:fluxes}
 \end{figure}
 
@@ -169,14 +170,14 @@ at the third bridge pier (numbering from north to south).
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/diff_free_surface.png}
-\caption{Comparison of measured and simulated final water levels}
+\caption{Comparison of measured and simulated final water levels.}
 \label{t2d:donau:diff_waterlevels}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/final_flow.png}
-\caption{Scalar velocities around bridge piers}
+\caption{Scalar velocities around bridge piers.}
 \label{t2d:donau:final_flow}
 \end{figure}
 

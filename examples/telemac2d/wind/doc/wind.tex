@@ -1,5 +1,5 @@
 \chapter{Wind}
-%
+
 \section{Purpose}
 
 This test case presents the hydrodynamics study resulting from wind set-up in a 
@@ -13,7 +13,7 @@ one-dimensional solution even though the grid of triangles is irregular
 
 \section{Description}
 
-\subsection{Analytic solution}
+\subsection{Analytical solution}
 
 The wind blowing on whole basin produces a surface current in the direction of 
 the wind and a bottom current in the opposite direction. The total discharge in each 
@@ -24,9 +24,9 @@ The analytical solution for this problem is given by the equation:
 \begin{equation}
 H(x)=\sqrt{H_0^2 +a_{wind}\frac{2\rho_{air}}{g\rho_{eau}}||\vec{Wind}||^{2} x}
 \end{equation}
-where $||\vec{Wind}||^{2}$ is norm of wind velocity vector. $H_0$ is 
+where $||\vec{Wind}||^{2}$ is the norm of wind velocity vector. $H_0$ is 
 depth water on the wind entrance side (west side in this case) 
-and $H_L$ is depth water at the end basin within L distance (east side in this case).
+and $H_L$ is depth water at the end basin within $L$ distance (east side in this case).
 In addition, $H_0$ is the solution of the following equation: 
 \begin{equation}
 F(x)=\left( a_{wind}\frac{2\rho_{air}}{g\rho_{eau}}||\vec{Wind}||^{2} 
@@ -34,7 +34,7 @@ L\right)^{3/2}-x^3-a_{wind}\frac{3\rho_{air}}{g\rho_{eau}}||\vec{Wind}||^{2}
 L\cdot x\cdot H_{initial}=0
 \end{equation}
 With $H_{initial}$ is the initial water depth equal here to 2~m.
-In this test case, the analytic values of water depths in basin are 
+In this test case, the analytical values of water depths in basin are 
 $H_0 \approx 1.56431~\text{m}$ and consequently $H_L \approx 2.37947~\text{m}$.
 
 \subsection{Geometry and mesh}
@@ -42,7 +42,7 @@ $H_0 \approx 1.56431~\text{m}$ and consequently $H_L \approx 2.37947~\text{m}$.
 This test case models the hydrodynamics behaviours due to wind blowing 
 in a closed rectangular basin. The geometry dimensions of basin are 100~m wide 
 and  500~m long. The basin has a flat bottom and the water depth is equal to 2~m depth. 
-The mesh is irregular in the basin. The mesh is shown on Figure \ref{t2d:wind:fig:mesh}. 
+The mesh is irregular in the basin. The mesh is shown in Figure \ref{t2d:wind:fig:mesh}. 
 It is composed of 551 triangular elements (319 nodes) and the size of triangles
 ranges between 14~m and 24~m. The triangular elements types are linear triangles 
 (P1, 3 values per element) for water depth and for velocities.
@@ -68,7 +68,7 @@ The boundary conditions are:
 \end{itemize}
 The wind conditions allowing to compute the wind stress are :
 \begin{itemize}
-\item The wind velocity is equal to 5 $\text{m}\cdot\text{s}^{-1}$ 
+\item The wind velocity is equal to 5~m.s$^{-1}$ 
 (West wind; the wind is coming from the West)
 \item The coefficient of wind influence is
  $a_{wind} \frac{\rho_{air}}{\rho_{water}} = 1.2615 \cdot 10^{-3}$ 
@@ -79,21 +79,21 @@ The wind conditions allowing to compute the wind stress are :
 \subsection{Physical parameters}
 
 The turbulent viscosity is constant with velocity 
-diffusivity equal to $0~\text{m}^2~\cdot~\text{s}^{-1}$.
+diffusivity equal to 0~m$^2$.s$^{-1}$.
 
 \subsection{Numerical parameters}
 
 The time step is 10~s for a period of 100~s which is an added at initial computation 
 of 500~s. The simulation duration is then 600~s. The resolution accuracy for the 
-velocity is taken at $10^{-3}$.
-Note that a pre-computation is carried out with the precedent conditions until 500~s .
+velocity is taken at $10^{-8}$.
+Note that a pre-computation is carried out with the precedent conditions until 500~s.
  For the pre-computation, the wind is applied progressively during 
 the 4 first time step (40~s). 
 The computation is after continued until 10 time steps. 
 The results are so observed after 60 time step (600~s). 
 Note that for numerical resolution, conjugate gradient on a normal equation 
 is used for solving the propagation step (option 3). To solve advection, 
-the characteristics scheme (scheme 1), and the conservative psi scheme (scheme 5) 
+the characteristics scheme (scheme 1), and the conservative scheme (scheme 5) 
 is used respectively for the velocities and for the depth. To finish, the implicitation 
 coefficients for depth and velocities are equal to 0.5.\\
 
@@ -101,12 +101,12 @@ coefficients for depth and velocities are equal to 0.5.\\
 
 The obtained \telemac{2D} solution reproduces well the behaviour of a balance 
 between the wind stress and the surface slope occurs. 
-When you consider the one-dimensional solution (independent of the y-axis, 
-Figure \ref{t2d:wind:fig:freeSbasin}) as shown on Figure~\ref{t2d:wind:fig:freeS1d}, 
+When you consider the one-dimensional solution (independent of the $y$-axis, 
+Figure \ref{t2d:wind:fig:freeSbasin}) as shown in Figure~\ref{t2d:wind:fig:freeS1d}, 
 the water surface elevation difference between 
-the two extremities of this 500~m long basin is $81.5116\cdot 10^{-2}~\text{m}$ 
-whereas it should be $81.5164\cdot 10^{-2}~\text{m}$ according to the analytical 
-solution, i.e. an error of 0.006\%. %0.005882515\%
+the two extremities of this 500~m long basin is 81.5116 . 10$^{-2}$~m 
+whereas it should be 81.5164 . 10$^{-2}$~m according to the analytical 
+solution, i.e. an error of 0.006~\%. %0.005882515\%
 
 \begin{figure}[H]
  \centering
@@ -129,8 +129,8 @@ solution, i.e. an error of 0.006\%. %0.005882515\%
 \end{figure}
 
 \section{Conclusion}
-\telemac{2D} is able to compute wind generated flows on the basis of 
-the empirical wind shear stress formulation  (presented in the User's Manual). 
-The solution computed by \telemac{2D} in this one-dimensional test case is well independent 
-of the computational grid characteristics although the grid meshes are very irregular.
-
+\telemac{2D} is able to compute wind generated flows on the basis of the
+empirical wind shear stress formulation  (presented in the \telemac{2D} User Manual). 
+The solution computed by \telemac{2D} in this one-dimensional test case is well
+independent of the computational grid characteristics although the grid meshes
+are very irregular.

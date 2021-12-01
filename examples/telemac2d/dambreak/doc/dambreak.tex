@@ -1,29 +1,29 @@
 \chapter{Dambreak: Ritter and Stoker}
-%
-% - Purpose & Problem description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved and specify how the numerical solution will be validated
-%
-\section{Purpose}
-%
-The purpose of this case is to demonstrate that the Telemac-2D solution is able to simulate the propagation of a wave due to a dam break. We compare Telemac-2D with two classical analytic solutions: Ritter's solution and Stoker's solution.
 
-%
+\section{Purpose}
+
+The purpose of this case is to demonstrate that the \telemac{2D} solution is
+able to simulate the propagation of a wave due to a dam break.
+We compare \telemac{2D} with two classical analytical solutions:
+Ritter's solution and Stoker's solution.
+
 \section{Description}
-%
+
 \subsection{Geometry and mesh}
 
-We consider a channel on length $L=16m$ and width $l=0.55m$ with a flat bottom and with no friction.
+We consider a channel on length $L$ = 16~m and width $l$ = 0.45~m with a flat
+bottom and with no friction.
 
 \begin{figure}[H]
    \centering
    \includegraphicsmaybe{*[width=0.8\textwidth, keepaspectratio=true]}{../img/t2d_ritter_mesh.png}
- \caption{Mesh of the channel} \label{fig:rittermesh}
- \end{figure}
+ \caption{Mesh of the channel.} \label{fig:rittermesh}
+\end{figure}
 
 \subsection{Initial conditions}
 
-Let's define the abscissa of the dam by $x_d$. The initial condition is given by a 1D Riemann problem:
+Let us define the abscissa of the dam by $x_d$.
+The initial condition is given by a 1D Riemann problem:
 
 \subsubsection{Dry case:}
 
@@ -49,22 +49,23 @@ h_r \quad \text{for} \quad x_d < x \leq L
 \begin{minipage}{.48\linewidth}
 \centerline{
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_ritter_initial_elevation.png}}
-  \caption{Initial condition for Ritter}
+  \caption{Initial condition for Ritter.}
     \label{fig:ritterini}
 \end{minipage}
 &
 \begin{minipage}{.48\linewidth}
 \centerline{
 \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_stoker_initial_elevation.png}}
-\caption{Initial condition for Stoker}
+\caption{Initial condition for Stoker.}
     \label{fig:stokerini}
 \end{minipage}
   \end{tabular}}
 \end{figure}
 
-\subsection{Analytic solutions}
+\subsection{Analytical solutions}
 
-Given the 2 Riemann problems defined as inital conditions, analytic solution is obtained with characteristics method and is given by:
+Given the 2 Riemann problems defined as initial conditions, the analytical
+solution is obtained with characteristics method and is given by:
 \subsubsection{Dry case: Ritter's solution}
 \begin{equation}
 \begin{split}h(x,t) = \begin{cases}
@@ -120,21 +121,22 @@ x_C(t) = x_0 + t \left( \dfrac{2c_m^2 \left( \sqrt{gh_l} - c_m \right)}{c_m^2-g 
 $c_m$ being solution of $-8g h_r c_m^2 (\sqrt{gh_l}-c_m)^2+(c_m^2-gh_r)^2(c_m^2+gh-r)$.
 
 \subsection{Boundary conditions}
-Boundary conditions are defined by no slip walls on the entry and channel sides and torrential outflow on the outlet boundary
-with free water depth and velocity.
+Boundary conditions are defined by no slip walls on the entry and channel sides
+and torrential outflow on the outlet boundary with free water depth and velocity.
 
-%
 \subsection{Physical parameters}
-%
-The molecular viscosity is set as constant and equal to 0~m$^2$/s (VELOCITY DIFFUSION=0) and
-no friction is set to the bottom.
+
+The molecular viscosity is set as constant and equal to 0~m$^2$/s
+(\telkey{VELOCITY DIFFUSION} = 0) and no friction is set to the bottom.
 
 \subsection{Numerical parameters}
 
-For this test case, duration is set to $2.5s$ for the Stoker case and $1.5s$ for the Ritter case.
+For this test case, duration is set to 2.5~s for the Ritter case and
+1.5~s for the Stocker case.
 Several numerical schemes of advection for velocities are confronted.
-The solver used is the conjugate gradient with an accuracy of $10^{-8}$.
-The parameters specific to each case are summed up in the Table~\ref{tab:dambreak:cases}.
+The solver used is the conjugate gradient with an accuracy of 10$^{-8}$.
+The parameters specific to each case are summed up in
+Table~\ref{tab:dambreak:cases}.
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|c|c|c|c|c|}
@@ -151,7 +153,6 @@ The parameters specific to each case are summed up in the Table~\ref{tab:dambrea
   \caption{List of the simulation parameters used for the six cases tested in the Ritter and Stokes cases.}
   \label{tab:dambreak:cases}
 \end{table}
-%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results for Ritter}
@@ -159,27 +160,31 @@ The parameters specific to each case are summed up in the Table~\ref{tab:dambrea
 
 \subsection{Computation time}
 
-Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in the figure ~\ref{fig:ritter:cputime}\footnote{Keep in mind that these times
+Simulation times for each of these cases with sequential and parallel runs
+(using 4 processors) are shown in Figure~\ref{fig:ritter:cputime}
+\footnote{Keep in mind that these times
 are specific to the validation run and the type of processors that were used for this purpose.}.
 
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/t2d_ritter_cpu_times.png}
-  \caption{CPU times}\label{fig:ritter:cputime}
+  \caption{CPU times.}\label{fig:ritter:cputime}
 \end{figure}
 
 \subsection{First observation}
 
-Figure \ref{fig:ritter:firstobs1d} illsutrates the result obtained for water depth and velocity after $0.5s$ of
-simulation with the Kinetic finite volume scheme. The rarefaction wave is clearly visible and well
+Figure \ref{fig:ritter:firstobs1d} illustrates the result obtained for water
+depth and velocity after 0.5~s of simulation with the Kinetic finite volume scheme.
+The rarefaction wave is clearly visible and well
 captured as well as the moving wet/dry transition.
-On figures \ref{fig:ritter:Hfirstobs1d} and  \ref{fig:ritter:Ufirstobs1d}, water depth and velocity are presented in the 2D plane.
+In Figures \ref{fig:ritter:Hfirstobs1d} and  \ref{fig:ritter:Ufirstobs1d},
+water depth and velocity are presented in the 2D plane.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_depth_firstobs100.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_kin1_vel_firstobs100.png}
@@ -204,14 +209,15 @@ On figures \ref{fig:ritter:Hfirstobs1d} and  \ref{fig:ritter:Ufirstobs1d}, water
 
 \subsection{Comparison of schemes}
 
-The results obtained with the different numerical schemes are compared to the analytic solution for both
-water depth and velocity. Comparisons are shown on figure \ref{fig:ritter:comparison}.
+The results obtained with the different numerical schemes are compared to the
+analytical solution for both water depth and velocity.
+Comparisons are shown in Figure \ref{fig:ritter:comparison}.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_H_schemes_comparison_50.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_U_schemes_comparison_50.png}
@@ -219,7 +225,7 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:ritter:compar
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_H_schemes_comparison_100.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_U_schemes_comparison_100.png}
@@ -227,37 +233,40 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:ritter:compar
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_H_schemes_comparison_150.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_U_schemes_comparison_150.png}
 \end{minipage}
-  \caption{Comparison of water depth and velocity with analytic solution.}
+  \caption{Comparison of water depth and velocity with analytical solution.}
   \label{fig:ritter:comparison}
 \end{figure}
 
-Kinetic and HLLC schemes are able to track the rarefaction wave with a good precision and are capable of
-handling wet/dry tyransition smoothly.
-NERD and ERIA are also are able to track the rarefaction wave schemes
-but exibit oscillations on the wet/dry transition.
-Finally characteristics are not capable to reproduce the analytic solution.
+Kinetic and HLLC schemes are able to track the rarefaction wave with a good
+precision and are capable of handling wet/dry transition smoothly.
+NERD and ERIA are also able to track the rarefaction wave schemes
+but exhibit oscillations on the wet/dry transition.
+Finally characteristics are not capable to reproduce the analytical solution.
 
 \subsection{Accuracy}
 
-For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms
-of the water depth and velocity are calculated at each time step for each scheme.
-$L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors are presented in the figures \ref{fig:ritter:ErrNumH}, \ref{fig:ritter:ErrNumU} and \ref{fig:ritter:ErrNumV} for $H$, $U$ and $V$ respectively.
+For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$
+error norms of the water depth and velocity are calculated at each time step
+for each scheme.
+$L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors
+are presented in Figures \ref{fig:ritter:ErrNumH}, \ref{fig:ritter:ErrNumU} and
+\ref{fig:ritter:ErrNumV} for $H$, $U$ and $V$ respectively.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_error_L2_H.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_errors_timeintegral_H.png}
 \end{minipage}
-  \caption{Error on H: timeseries (left) and integrated over time (right).}
+  \caption{Error on $H$: timeseries (left) and integrated over time (right).}
   \label{fig:ritter:ErrNumH}
 \end{figure}
 
@@ -265,12 +274,12 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_error_L2_U.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_errors_timeintegral_U.png}
 \end{minipage}
-  \caption{Error on U: timeseries (left) and integrated over time (right).}
+  \caption{Error on $U$: timeseries (left) and integrated over time (right).}
   \label{fig:ritter:ErrNumU}
 \end{figure}
 
@@ -278,23 +287,26 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_error_L2_V.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_ritter_errors_timeintegral_V.png}
 \end{minipage}
-  \caption{Error on V: timeseries (left) and integrated over time (right).}
+  \caption{Error on $V$: timeseries (left) and integrated over time (right).}
   \label{fig:ritter:ErrNumV}
 \end{figure}
 
-For water depth, first order kinetic scheme, HLLC, NERD and ERIA exibit similar errors but kinetic and HLLC are more precise on velocity.
-Finally the time integrated errors show that Kinetic schemes and HLLC are the most precise schemes, especially the second order kinetic scheme.
-This is to be put in perspective with CPU time presented previously \ref{fig:ritter:cputime}.
+For water depth, first order kinetic scheme, HLLC, NERD and ERIA exhibit similar
+errors but kinetic and HLLC are more precise on velocity.
+Finally the time integrated errors show that Kinetic schemes and HLLC are the
+most precise schemes, especially the second order kinetic scheme.
+This is to be put in perspective with CPU time presented previously
+in Figure \ref{fig:ritter:cputime}.
 
 \subsection{Positivity of the water depth}
 
 The minimum values of the water depth are checked during the whole simulation.
-Results are showed on figure \ref{t2d:ritter:minmax}.
+Results are shown in Figure \ref{t2d:ritter:minmax}.
 
 \begin{figure}[H]
 \centering
@@ -304,15 +316,19 @@ Results are showed on figure \ref{t2d:ritter:minmax}.
 \end{figure}
 
 No negative values are recorded, which shows that the positivity is fulfilled.
-In the case of finite volume schemes, positivity is ensured withouth additionnal treatment.
-With finite element schemes the positivity is ensured with a treatment of negative depths
-during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD and 3 for ERIA scheme).
+In the case of finite volume schemes, positivity is ensured without additionnal
+treatment.
+With finite element schemes, the positivity is ensured with a treatment of
+negative depths during simulation (\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2
+for characteristics and NERD and 3 for ERIA scheme).
 
 \subsection{Mass balance}
 
-Mass conservation can be checked by calculating the mass in the domain during time.
+Mass conservation can be checked by calculating the mass in the domain during
+time.
 The lost mass is calculated as $M_{initial} - M_{final}$.
-The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:ritter:VoLTime}.
+The evolution of mass for each of the schemes is shown in
+Figure~\ref{fig:ritter:VoLTime}.
 
 \begin{figure}[H]
 \centering
@@ -323,18 +339,24 @@ The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:ri
 
 \subsection{Energy balance}
 
-In this section, the evolution of the mean energy is checked. In fact, for the Saint-Venant equations,
-the quantity $h \frac{||U||^2}{2} + g \frac{h^2}{2}$, called mean or integrated energy, is conserved,
-where $||U||$ is the Saint-Venant depth averaged velocity magnitude.
+In this section, the evolution of the mean energy is checked.
+In fact, for the Saint-Venant equations, the quantity
+$h \frac{||U||^2}{2} + g \frac{h^2}{2}$, called mean or integrated energy, is
+conserved, where $||U||$ is the Saint-Venant depth averaged velocity magnitude.
 %\begin{equation}
 %  ||U||^2 = \left( \left(\frac{1}{h} \int_0^h u~dz\right) \overrightarrow{e_x} \right)^2 + \left( \left(\frac{1}{h} \int_0^h v~dz\right)  \overrightarrow{e_y} \right)^2
 %\end{equation}
 %Where $u$ and $v$ are the horizontal components of the 3D velocity. \\
 The following quantities are studied:
 \begin{itemize}
-\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:ritter:Ep};
-\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure~\ref{fig:ritter:Ec};
-\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}: Figure~\ref{fig:ritter:Em}.
+\item Integrated potential energy
+  \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where
+  $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:ritter:Ep},
+\item Integrated kinetic energy
+  \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}:
+  Figure~\ref{fig:ritter:Ec},
+\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}:
+  Figure~\ref{fig:ritter:Em}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -365,26 +387,29 @@ The following quantities are studied:
 
 \subsection{Computation time}
 
-Simulation times for each of these cases with sequential and parallel runs (using 4 processors) are shown in the figure ~\ref{fig:stoker:cputime}\footnote{Keep in mind that these times
+Simulation times for each of these cases with sequential and parallel runs
+(using 4 processors) are shown in Figure~\ref{fig:stoker:cputime}
+\footnote{Keep in mind that these times
 are specific to the validation run and the type of processors that were used for this purpose.}.
 
 \begin{figure}[h!]
   \centering
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_stoker_cpu_times.png}
-  \caption{CPU times}\label{fig:stoker:cputime}
+  \caption{CPU times.}\label{fig:stoker:cputime}
 \end{figure}
 
 \subsection{First observation}
 
-Figure \ref{fig:ritter:firstobs1d} illsutrate the result obtained for water depth and velocity after $0.5s$ of
-simulation with the Kinetic finite volume scheme. The left going rarefaction wave and the right going shock are
+Figure \ref{fig:ritter:firstobs1d} illustrates the result obtained for water
+depth and velocity after 0.5~s of simulation with the Kinetic finite volume scheme.
+The left going rarefaction wave and the right going shock are
 clearly visible and well captured by the Kinetic scheme.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_kin1_depth_firstobs100.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_kin1_vel_firstobs100.png}
@@ -395,14 +420,15 @@ clearly visible and well captured by the Kinetic scheme.
 
 \subsection{Comparison of schemes}
 
-The results obtained with the different numerical schemes are compared to the analytic solution for both
-water depth and velocity. Comparisons are shown on figure \ref{fig:stoker:comparison}.
+The results obtained with the different numerical schemes are compared to the
+analytical solution for both water depth and velocity.
+Comparisons are shown in Figure \ref{fig:stoker:comparison}.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_H_schemes_comparison_50.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_U_schemes_comparison_50.png}
@@ -410,7 +436,7 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:stoker:compar
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_H_schemes_comparison_100.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_U_schemes_comparison_100.png}
@@ -418,35 +444,40 @@ water depth and velocity. Comparisons are shown on figure \ref{fig:stoker:compar
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_H_schemes_comparison_150.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_U_schemes_comparison_150.png}
 \end{minipage}
-  \caption{Comparison of water depth and velocity with analytic solution.}
+  \caption{Comparison of water depth and velocity with analytical solution.}
   \label{fig:stoker:comparison}
 \end{figure}
 
-Kinetic and HLLC schemes are able to track the rarefaction wave and the shock with a good precision.
-Characteristics, NERD and ERIA schemes exibit numerical oscillations on the shock.
-The worst results are obtained with the characteristics which is not capable of reproducing the analytic solution both in terms of water levels and velocity.
+Kinetic and HLLC schemes are able to track the rarefaction wave and the shock
+with a good precision.
+Characteristics, NERD and ERIA schemes exhibit numerical oscillations on the shock.
+The worst results are obtained with the characteristics which is not capable of
+reproducing the analytical solution both in terms of water levels and velocity.
 
 \subsection{Accuracy}
 
-For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$ error norms
-of the water depth and velocity are calculated at each time step for each scheme.
-$L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors are presented in the figures \ref{fig:stoker:ErrNumH}, \ref{fig:stoker:ErrNumU} and \ref{fig:stoker:ErrNumV} for $H$, $U$ and $V$ respectively.
+For a more quantitative comparison of schemes, the $L^1$, $L^2$ and $L^\infty$
+error norms of the water depth and velocity are calculated at each time step for
+each scheme.
+$L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors
+are presented in Figures \ref{fig:stoker:ErrNumH}, \ref{fig:stoker:ErrNumU} and
+\ref{fig:stoker:ErrNumV} for $H$, $U$ and $V$ respectively.
 
 \begin{figure}[H]
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_error_L2_H.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_errors_timeintegral_H.png}
 \end{minipage}
-  \caption{Error on H: timeseries (left) and integrated over time (right).}
+  \caption{Error on $H$: timeseries (left) and integrated over time (right).}
   \label{fig:stoker:ErrNumH}
 \end{figure}
 
@@ -454,12 +485,12 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_error_L2_U.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_errors_timeintegral_U.png}
 \end{minipage}
-  \caption{Error on U: timeseries (left) and integrated over time (right).}
+  \caption{Error on $U$: timeseries (left) and integrated over time (right).}
   \label{fig:stoker:ErrNumU}
 \end{figure}
 
@@ -467,19 +498,19 @@ $L^2$ errors time series and time integrated $L^1$, $L^2$ and $L^\infty$ errors 
 \begin{minipage}[t]{0.45\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_error_L2_V.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.55\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/t2d_stoker_errors_timeintegral_V.png}
 \end{minipage}
-  \caption{Error on V: timeseries (left) and integrated over time (right).}
+  \caption{Error on $V$: timeseries (left) and integrated over time (right).}
   \label{fig:stoker:ErrNumV}
 \end{figure}
 
 \subsection{Positivity of the water depth}
 
-The minimum value of the water depth are checked during the whole simulation.
-Results are showed on figure \ref{t2d:stoker:minmax}.
+The minimum values of the water depth are checked during the whole simulation.
+Results are shown in Figure \ref{t2d:stoker:minmax}.
 
 \begin{figure}[H]
 \centering
@@ -489,15 +520,18 @@ Results are showed on figure \ref{t2d:stoker:minmax}.
 \end{figure}
 
 No negative values are recorded, which shows that the positivity is fulfilled.
-In the case of finite volume schemes, positivity is ensured withouth additionnal treatment.
-With finite element schemes the positivity is ensured with a treatment of negative depths
-during simulation (TREATMENT OF NEGATIVE DEPTHS = 2 for characteristics and NERD and 3 for ERIA scheme).
+In the case of finite volume schemes, positivity is ensured without additionnal
+treatment.
+With finite element schemes the positivity is ensured with a treatment of
+negative depths during simulation (\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 for
+characteristics and NERD and 3 for ERIA scheme).
 
 \subsection{Mass balance}
 
 Mass conservation can be checked by calculating the mass in the domain during time.
 The lost mass is calculated as $M_{initial} - M_{final}$.
-The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:stoker:VoLTime}.
+The evolution of mass for each of the schemes is shown in
+Figure~\ref{fig:stoker:VoLTime}.
 
 \begin{figure}[H]
 \centering
@@ -508,8 +542,10 @@ The evolution of mass for each of the schemes is shown in the Figure~\ref{fig:st
 
 \subsection{Energy balance}
 
-In this section, the evolution of the mean energy is checked. In fact, for the Saint-Venant equations,
-the quantity $h \frac{||U||^2}{2} + g \frac{h^2}{2}$, called mean or integrated energy, is conserved,
+In this section, the evolution of the mean energy is checked.
+In fact, for the Saint-Venant equations, 
+the quantity $h \frac{||U||^2}{2} + g \frac{h^2}{2}$, called mean or integrated
+energy, is conserved,
 where $||U||$ is the Saint-Venant depth averaged velocity magnitude.
 %\begin{equation}
 %  ||U||^2 = \left( \left(\frac{1}{h} \int_0^h u~dz\right) \overrightarrow{e_x} \right)^2 + \left( \left(\frac{1}{h} \int_0^h v~dz\right)  \overrightarrow{e_y} \right)^2
@@ -517,9 +553,14 @@ where $||U||$ is the Saint-Venant depth averaged velocity magnitude.
 %Where $u$ and $v$ are the horizontal components of the 3D velocity. \\
 The following quantities are studied:
 \begin{itemize}
-\item Integrated potential energy \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:stoker:Ep};
-\item Integrated kinetic energy \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}: Figure~\ref{fig:stoker:Ec};
-\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}: Figure~\ref{fig:stoker:Em}.
+\item Integrated potential energy
+  \textbf{$E_p =\int\int_{\Omega_{xy}}\rho_{water} g \frac{h^2}{2} dxdy$} where
+  $\Omega_{xy}$ is the $2D$ domain of simulation: Figure~\ref{fig:stoker:Ep},
+\item Integrated kinetic energy
+  \textbf{$E_c =\int\int_{\Omega_{xy}} \rho_{water} h \frac{||U||^2}{2} dxdy$}:
+  Figure~\ref{fig:stoker:Ec},
+\item Integrated mechanical energy \textbf{$E_m = E_p + E_c$}:
+  Figure~\ref{fig:stoker:Em}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -544,10 +585,11 @@ The following quantities are studied:
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{ Conclusions}
+\section{Conclusions}
 
-With the tested dambreak cases, we have shown that \telemac{2D} is able to reproduce the propagation
-of rarefaction and shock waves in good accordance with analytic solutions.
+With the tested dambreak cases, we have shown that \telemac{2D} is able to
+reproduce the propagation of rarefaction and shock waves in good accordance with
+analytical solutions.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Reference}
