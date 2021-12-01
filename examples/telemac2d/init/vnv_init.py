@@ -234,54 +234,234 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_vnv import vnv_plot2d
                 # Getting files
-        vnv_cin_seq_t2dgeo = self.get_study_file('vnv_cin-seq:T2DGEO')
-        res_vnv_cin_seq_t2dgeo = TelemacFile(vnv_cin_seq_t2dgeo)
-        vnv_cin_seq_t2dres = self.get_study_file('vnv_cin-seq:T2DRES')
-        res_vnv_cin_seq_t2dres = TelemacFile(vnv_cin_seq_t2dres)
+        res_vnv_seq_t2dgeo, _ = self.get_study_res('vnv_seq:T2DGEO', load_bnd=True)
+        res_vnv_seq_t2dres, _ = self.get_study_res('vnv_seq:T2DRES')
+        res_vnv_no_water_t2dres, _ = self.get_study_res('vnv_no_water_seq:T2DRES')
+        res_vnv_cin_t2dres, _ = self.get_study_res('vnv_cin-seq:T2DRES')
+        res_vnv_cin_reg_t2dres, _ = self.get_study_res('vnv_cin-src-seq:T2DRES')
+        res_vnv_restart_t2dres, _ = self.get_study_res('vnv_restart-seq:T2DRES')
+        res_vnv_restart_reg_t2dres, _ = self.get_study_res('vnv_restart-reg-seq:T2DRES')
 
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_cin_seq_t2dgeo,
+                   res_vnv_seq_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(10, 5),
+#                   annotate_bnd=True,
+                   fig_size=(15, 3),
                    fig_name='img/Mesh')
-
 
         # Plotting BOTTOM at 0
         vnv_plot2d('BOTTOM',
-                   res_vnv_cin_seq_t2dres,
+                   res_vnv_seq_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
-                   fig_size=(10, 5),
-                   fig_name='img/Bathy')
+                   fig_size=(15, 3),
+                   fig_name='img/Bottom')
 
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceSeq')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocitySeq',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=2)
+
+        # Plotting VISCOSITY at final time step
+        vnv_plot2d('VISCOSITY',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   cbar_label='Viscosity (m$^2$/s)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/ViscositySeq')
+
+        # Plotting TKE at final time step
+        vnv_plot2d('TURBULENT ENERG.',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   cbar_label='TKE (m$^2$/s$^2$)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/TKESeq')
+
+        # Plotting DISSIPATION at final time step
+        vnv_plot2d('DISSIPATION',
+                   res_vnv_seq_t2dres,
+                   record=-1,
+                   cbar_label='Dissipation (m$^3$/s$^2$)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/DissipationSeq')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_no_water_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceNoWater')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_no_water_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityNoWater',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=20)
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_cin_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceKin')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_cin_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityKin',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=10)
+
+        # Plotting TRACER at final time step
+        vnv_plot2d('TRACER 1',
+                   res_vnv_cin_t2dres,
+                   record=-1,
+                   cbar_label='Tracer ()',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/TracerKin')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_cin_reg_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceKinReg')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_cin_reg_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityKinReg',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=10)
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_restart_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceRestart')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_restart_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityRestart',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=15)
+
+        # Plotting TRACER at final time step
+        vnv_plot2d('TRACER 1',
+                   res_vnv_restart_t2dres,
+                   record=-1,
+                   cbar_label='Tracer ()',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/TracerRestart')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_restart_reg_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurfaceRestartReg')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_restart_reg_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/VelocityRestartReg',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=15)
 
         # Plotting FREE SURFACE at 1
         vnv_plot2d('FREE SURFACE',
-                   res_vnv_cin_seq_t2dres,
+                   res_vnv_cin_t2dres,
                    record=1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 5),
                    fig_name='img/FreeSurface_t1')
 
-
         # Plotting FREE SURFACE at -1
         vnv_plot2d('FREE SURFACE',
-                   res_vnv_cin_seq_t2dres,
+                   res_vnv_cin_t2dres,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 5),
                    fig_name='img/FreeSurface_tf')
 
-
         # Plotting VISCOSITY at -1
         vnv_plot2d('VISCOSITY',
-                   res_vnv_cin_seq_t2dres,
+                   res_vnv_cin_t2dres,
                    record=-1,
+                   cbar_label='Viscosity (m$^2$/s)',
                    filled_contours=True,
                    fig_size=(10, 5),
                    fig_name='img/Turb_Visco_tf')
 
         # Closing files
-        res_vnv_cin_seq_t2dgeo.close()
-        res_vnv_cin_seq_t2dres.close()
+        res_vnv_seq_t2dgeo.close()
+        res_vnv_seq_t2dres.close()
+        res_vnv_no_water_t2dres.close()
+        res_vnv_cin_t2dres.close()
+        res_vnv_cin_reg_t2dres.close()
+        res_vnv_restart_t2dres.close()
+        res_vnv_restart_reg_t2dres.close()

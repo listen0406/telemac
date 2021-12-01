@@ -86,6 +86,7 @@ class VnvStudy(AbstractVnvStudy):
                    res,
                    plane=0,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
                    fig_size=(10, 15),
                    fig_name='img/bathy')
@@ -104,6 +105,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res,
                    poly=[[0, 50], [2000, 50]],
+                   y_label='z (m)',
                    record=0,
                    plot_mesh=True,
                    fig_size=(10, 15),
@@ -113,7 +115,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('SALINITY',
                    res,
                    poly=[[0, 50], [2000, 50]],
+                   y_label='z (m)',
                    record=0,
+                   cbar_label='Salinity (g/L)',
                    filled_contours=True,
                    fig_size=(10, 15),
                    fig_name='img/Sal_ini')
@@ -122,7 +126,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('SALINITY',
                    res,
                    poly=[[0, 50], [2000, 50]],
+                   y_label='z (m)',
                    record=-1,
+                   cbar_label='Salinity (g/L)',
                    filled_contours=True,
                    fig_size=(10, 15),
                    fig_name='img/Sal_f')

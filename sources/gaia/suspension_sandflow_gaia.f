@@ -115,7 +115,8 @@
 !              DEPTH-AVERAGED SATURATION CONCENTRATION CA:
           CSTAEQ%R(I)=ASS*(MAX(0.D0,(SQRT(UB)-UCR))**2.4D0)/HN%R(I) !MISSING ORB VELS
 !              DUMP SATURATED CONC OUTPUT TO SUPPLEMENTARY VARIABLE A (PRIVATE ARRAY WITH INDEX 1):
-          PRIVE%ADR(1)%P%R(I)=CSTAEQ%R(I)
+!         to do: create graphic printout for cstaeq
+!         PRIVE%ADR(1)%P%R(I)=CSTAEQ%R(I)
 !         CSRATIO is equal to 1 if the Miles profile is not used
           CSTAEQ%R(I)=CSTAEQ%R(I)*CSRATIO%R(I)
         ELSE

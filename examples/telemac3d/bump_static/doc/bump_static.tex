@@ -32,7 +32,7 @@ see Figure \ref{fig:bump_static:bathy}.
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_z_bottom_map.png}
-  \caption{Bottom elevation}\label{fig:bump_static:bathy}
+  \caption{Bottom elevation.}\label{fig:bump_static:bathy}
 \end{figure}
 
 The tracer used is temperature.
@@ -60,17 +60,17 @@ $\approx$ 0.05~m) and 2,745 nodes (see Figure \ref{fig:bump_static:mesh}).
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_mesh.png}
-  \caption{Horizontal mesh}\label{fig:bump_static:mesh}
+  \caption{Horizontal mesh.}\label{fig:bump_static:mesh}
 \end{figure}
 
 To build the 3D mesh of prisms, 40 planes are regularly spaced over the vertical.
 The vertical mesh between nodes of coordinates (0 ; 1) to (3 ; 1) can be seen
-on Figure \ref{fig:bump_static:mesh:section}.
+in Figure \ref{fig:bump_static:mesh:section}.
 
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_mesh_section.png}
-  \caption{Vertical mesh at initial}\label{fig:bump_static:mesh:section}
+  \caption{Vertical mesh at initial.}\label{fig:bump_static:mesh:section}
 \end{figure}
 
 The classical $\sigma$ transformation is used, but as the free surface does not
@@ -135,7 +135,7 @@ The initial temperature depends on elevation, defined as:
 \begin{equation}
   T_0(x,y,z) = \left\{
   \begin{tabular}{rl}
-    25 $^{\circ}$C & if $z-z_f \geq$ 0.66~m,\\
+    25 $^{\circ}$C & if $z-z_f >$ 0.66~m,\\
     7  $^{\circ}$C & else
   \end{tabular}
   \right.
@@ -145,7 +145,7 @@ see Figure \ref{fig:bump_static:temp_ic:section}.
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_temp_IC_section.png}
-  \caption{Initial condition for temperature}\label{fig:bump_static:temp_ic:section}
+  \caption{Initial condition for temperature.}\label{fig:bump_static:temp_ic:section}
 \end{figure}
 
 %
@@ -182,7 +182,7 @@ Then the expected level of the thermocline will be $H_{eq}$ = 0.7098~m (see
 \begin{figure}[H]
  \centering
  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/res_temp_section.png}
-  \caption{Temperature after 100~s}\label{fig:bump_static:temp:section}
+  \caption{Temperature after 100~s.}\label{fig:bump_static:temp:section}
 \end{figure}
 
 % \caption{\footnotesize Initial state and expected equilibrium.}

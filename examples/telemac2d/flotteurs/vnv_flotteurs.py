@@ -4,7 +4,6 @@ Validation script for flotteurs
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -92,11 +91,10 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history, vnv_plot1d_polylines
-                # Getting files
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
+        # Getting files
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
+        res_vnv_3_t2dres, _ = self.get_study_res('vnv_3:T2DRES')
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
 
         #Plotting FREE SURFACE on [270, 500], [1030, 460] over records range(0, res_vnv_1_t2dres.ntimestep)
         vnv_plot1d_history(\
@@ -121,27 +119,56 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(15, 7),
-                   fig_name='img/Mesh')
+                   fig_size=(15, 3),
+                   fig_name='img/Mesh',
+                   annotate_bnd=True)
 
 
-        # Plotting FREE SURFACE at -1
+        # Plotting FREE SURFACE at final time step
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
-                   fig_size=(15, 7),
-                   fig_name='img/FreeSurfacetf')
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurface1')
 
 
-        # Plotting FREE SURFACE at 1
-        vnv_plot2d('FREE SURFACE',
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('SCALAR VELOCITY',
                    res_vnv_1_t2dres,
-                   record=1,
+                   record=-1,
                    filled_contours=True,
-                   fig_size=(15, 7),
-                   fig_name='img/FreeSurfacet1')
+                   fig_size=(10, 2.5),
+                   fig_name='img/Velocity1',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=10)
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_3_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(15, 3),
+                   fig_name='img/FreeSurface2')
+
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('SCALAR VELOCITY',
+                   res_vnv_3_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(10, 2.5),
+                   fig_name='img/Velocity2',
+                   cbar_label='Velocity (m/s)',
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=10)
 
         # Closing files
         res_vnv_1_t2dres.close()
+        res_vnv_3_t2dres.close()
         res_vnv_1_t2dgeo.close()

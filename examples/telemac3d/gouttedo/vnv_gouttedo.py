@@ -110,6 +110,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res_vnv_1_t3dres,
                    poly=[[0, 10], [20, 10]],
+                   y_label='z (m)',
                    record=0,
                    plot_mesh=True,
                    fig_name='img/MeshV')

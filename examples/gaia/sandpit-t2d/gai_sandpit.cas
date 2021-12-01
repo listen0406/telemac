@@ -9,7 +9,7 @@ WAVE FILE                = tom_sandpit.slf
 /-----------------------------------------------------------------------
 / OUTPUT
 /-----------------------------------------------------------------------
-VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,B,M,W,X,TOB,1ES,A,G,L,O'
+VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,E,B,M,W,X,TOB,1ES'
 MASS-BALANCE                    = YES
 /-----------------------------------------------------------------------
 / NUMERICAL PARAMETERS

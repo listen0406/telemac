@@ -78,6 +78,7 @@ class VnvStudy(AbstractVnvStudy):
             'FREE SURFACE',
             res_vnv_1_t2dres,
             record=-1,
+            cbar_label='Free surface (m)',
             filled_contours=True,
             fig_size=(10, 3),
             fig_name='img/free_surface2D_fv')
@@ -106,6 +107,7 @@ class VnvStudy(AbstractVnvStudy):
             'WIND ALONG X',
             res_vnv_1_t2dres,
             record=-1,
+            cbar_label='Wind velocity (m/s)',
             fig_size=(8, 2.5),
             fig_name='img/vector_fv',
             filled_contours=True,

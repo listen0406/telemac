@@ -39,7 +39,7 @@
         IF(LITBOR(K).EQ.KENT) THEN
           I = MESH%NBOR%I(K)
           IF(.NOT.SEDCO(J)) THEN
-            TBOR(K) = CSTAEQ%ADR(J)%P%R(I)/CSRATIO%R(I)
+            TBOR(K) = CSTAEQ%ADR(J)%P%R(I)/CSRATIO%ADR(J)%P%R(I)
           ELSE
             TBOR(K) = FLUER%ADR(J)%P%R(I)/XWC(J)
           ENDIF

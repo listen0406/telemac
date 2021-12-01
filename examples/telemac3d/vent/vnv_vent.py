@@ -94,6 +94,7 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    record=0,
                    poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
                    fig_size=(10, 3),
                    fig_name='img/MeshV')
 
@@ -105,6 +106,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[200, 300],
                    ylim=[-30, 0],
                    poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
                    fig_size=(10, 3),
                    fig_name='img/MeshV_zoom')
 
@@ -123,6 +125,7 @@ class VnvStudy(AbstractVnvStudy):
                    'VELOCITY V',
                    res,
                    poly=[[0, 50], [500, 50]],
+                   y_label='z (m)',
                    record=-1,
                    filled_contours=True,
                    fig_name='img/fieldVelo')

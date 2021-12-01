@@ -4,7 +4,6 @@ Validation script for delwaq
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -68,30 +67,69 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.plot_vnv import vnv_plot2d
         # Getting files
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        res_vnv_1_t2dres, _ = self.get_study_res('vnv_1:T2DRES')
 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
-                   fig_size=(10, 8),
-                   fig_name='img/Mesh')
+                   fig_size=(12, 8),
+                   fig_name='img/Mesh',
+                   annotate_bnd=True)
 
         # Plotting BOTTOM at 0
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
-                   fig_size=(10, 6),
-                   fig_name='img/Bathy')
+                   fig_size=(12, 7),
+                   fig_name='img/Bottom')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t2dres,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=35,
+                   fig_size=(12, 7),
+                   fig_name='img/Velocity_tf')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('FREE SURFACE',
+                   res_vnv_1_t2dres,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/FreeSurface')
+
+        # Plotting SALINITY at 1
+        vnv_plot2d('SALINITY',
+                   res_vnv_1_t2dres,
+                   record=1,
+                   cbar_label='Salinity (g/L)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/Salinity_t1')
+
+        # Plotting SALINITY at final time step
+        vnv_plot2d('SALINITY',
+                   res_vnv_1_t2dres,
+                   record=-1,
+                   cbar_label='Salinity (g/L)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/Salinity')
 
         # Plotting VELOCITY at 1
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 6),
                    fig_name='img/Velocity_map_t1')
@@ -100,6 +138,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=15,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 6),
                    fig_name='img/Velocity_map_t15')
@@ -109,6 +148,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    record=15,
                    plot_mesh=True,
+                   cbar_label='Velocity (m/s)',
                    cbar_priority='vector',
                    colored_vectors=True,
                    vectors_scale=35,

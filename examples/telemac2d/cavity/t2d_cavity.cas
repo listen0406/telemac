@@ -39,7 +39,7 @@ PREVIOUS COMPUTATION FILE       = ini_cavity.slf
 /
 TITLE                           = 'CAVITY'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,B,S,D'
-GRAPHIC PRINTOUT PERIOD         = 1000
+GRAPHIC PRINTOUT PERIOD         = 125
 LISTING PRINTOUT PERIOD         = 50
 TIME STEP                       = 0.2
 NUMBER OF TIME STEPS            = 1000

@@ -257,8 +257,10 @@
 !
 !-----------------------------------------------------------------------
 !
-!     INITIALISE CSRATIO
-      CSRATIO%R = 1D0
+!     INITIALISE CSRATIO   
+      DO I=1, NSICLA
+         CSRATIO%ADR(I)%P%R = 1D0
+      END DO
 !
       RETURN
       END

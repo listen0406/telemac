@@ -4,7 +4,6 @@ Validation script for delwaq
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -68,15 +67,56 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d
-                # Getting files
-        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
-        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
+        # Getting files
+        res_vnv_1_t3dres, _ = self.get_study_res('vnv_1:T3DRES')
 
         #Plotting mesh
-        vnv_plot2d('ELEVATION Z',
+        vnv_plot2d('',
                    res_vnv_1_t3dres,
                    plot_mesh=True,
+                   fig_size=(12, 8),
+                   fig_name='img/MeshH')
+
+        #Plotting vertical mesh at initial time step
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   poly=[[0, -10], [0, 10]],
+                   y_label='z (m)',
+                   record=0,
+                   plot_mesh=True,
+                   fig_size=(12, 4),
+                   fig_name='img/MeshV')
+
+        # Plotting horizontal slice of bottom elevation
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=1,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/mesh')
+                   fig_name='img/Bottom')
+
+        # Plotting horizontal slice of vectors velocity
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Velocity (m/s)',
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=10,
+                   fig_size=(12, 7),
+                   fig_name='img/VelocityH')
+
+        # Plotting horizontal slice of free surface
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/FreeSurface')
 
         res_vnv_1_t3dres.close()

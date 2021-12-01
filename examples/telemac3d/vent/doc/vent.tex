@@ -27,7 +27,7 @@ Tsanis mixing length turbulence model is so used for the vertical turbulence mod
 The turbulent viscosity has the following expression:
 \begin{equation*}
 \nu_{\rm{t}} = l^2 \sqrt{\frac{1}{2}\left[ \frac{\partial u_i}{\partial x_j}
- + \frac{\partial u_j}{\partial x_i} \right]^2}
+ + \frac{\partial u_j}{\partial x_i} \right]^2},
 \end{equation*}
 where $l$ is mixing length and $h$ the water depth.\\
 On the other hand, the horizontal viscosity for velocity is constant and equal
@@ -45,14 +45,14 @@ to 0.1~$\text{m}^2\cdot\text{s}^{-1}$.
 Wind induces a wind stress ($\vec{\tau}$) at the free surface of channel.
 The wind stress is written as follows:
 \begin{equation*}
-\vec{\tau}=\rho_{air}K_{\rm{F}} \vec w |\vec w|
+\vec{\tau}=\rho_{air}K_{\rm{F}} \vec w |\vec w|,
 \end{equation*}
 With:
 \begin{equation*}
-\vec w = 10~\text{m}\cdot\text{s}^{-1}\rm{~Velocity~of~wind}
+\vec w = 10~\text{m}\cdot\text{s}^{-1}\rm{~Velocity~of~wind},
 \end{equation*}
 \begin{equation*}
-K_{\rm{F}} = \frac{(-0.12 + 0.137 \| \vec w \| )}{1000}
+K_{\rm{F}} = \frac{(-0.12 + 0.137 \| \vec w \| )}{1000}.
 \end{equation*}
 
 \section{Initial and Boundary Conditions}
@@ -109,7 +109,7 @@ The time step is 10~s for a simulated period of 20,000~s (5~h 33~min 20~s).
 
 \bigskip
 This case is computed with the hydrostatic pressure hypothesis. To solve advection,
-the PSI-type MURD scheme is used for the velocities (scheme 5)
+the LIPS scheme is used for the velocities
 and Diagonal preconditioning is used for propagation (default option).
 The resolution accuracy is $10^{-8}$ for the diffusivity velocity
 and $10^{-8}$ for the propagation (default values). The implicitation coefficients
@@ -156,7 +156,7 @@ A distance between the two first vertical points of 0.50~m instead of
 field below 1~m under the surface was only slightly modified.
 J. Wu [2] proposed for the velocity $\vec{u_s}$ us at the surface the expression:
 \begin{equation*}
-\vec{u_s} = 0.55 \left(\frac{\vec{\tau}}{\rho_{air}}\right)^{1/2}
+\vec{u_s} = 0.55 \left(\frac{\vec{\tau}}{\rho_{air}}\right)^{1/2}.
 \end{equation*}
 This gives $\vec{u_s}$ = 0.19~$\text{m}\cdot \text{s}^{-1}$.
 Then, the velocity computed with a mesh of 0.10~m is very close to
