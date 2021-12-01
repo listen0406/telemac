@@ -1,14 +1,15 @@
-\chapter{Non newtonian model}\label{chapter:nnnewt}
+\chapter{Non-Newtonian model}
+\label{chapter:nnnewt}
 
 \section{Purpose}
 
 The purpose of this test case is to validate the implementation of the
-non-newtonian module.
+non-Newtonian module.
 This test case and documentation is taken from \cite{Ligier2020}.
 
 \section{Theoritical background}
 
-The non-newtonian fluid behaviour is modeled by an additional friction source
+The non-Newtonian fluid behaviour is modeled by an additional friction source
 term in the fluid.
 This term is treated with a semi-implicit approach in the finite volume framework.
 
@@ -126,7 +127,7 @@ initial and boundary conditions).
 The local fluid's bulk density is then computed as:
 
 \begin{equation}
-  \rho = \rho_w+(\rho_s-\rho_w)C_v
+  \rho = \rho_w+(\rho_s-\rho_w)C_v,
 \end{equation}
 
 with $\rho_w$ the water density [kg/m$^3$] and $\rho_s$ the sediment specific
@@ -211,7 +212,7 @@ implemented and the Herschel-bulkley model using the HLLC finite volume scheme
 
 The results are presented in Figure \ref{nnnewt:profilebingham} as flow profiles
 extracted along the longitudinal axis (defined by $y$ = 6~m) once the fluid has
-reached a pseudo-equilibrium state, which occur after approximatively three minutes.
+reached a pseudo-equilibrium state, which occurs after approximatively three minutes.
 The flow profiles corresponding to the three different Bingham options
 implemented are compared with the analytical solution from
 \cite{naef2006comparison}.
@@ -319,5 +320,5 @@ dynamic viscosity.
 
 \section{Conclusion}
 
-The model is able to properly reproduce non-newtonian Bingham type of flows.
+The model is able to properly reproduce non-Newtonian Bingham type of flows.
 It is also possible to simulate mixture with water with a simplified model.

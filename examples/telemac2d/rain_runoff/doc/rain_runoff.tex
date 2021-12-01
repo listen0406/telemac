@@ -25,7 +25,7 @@ and experimental data on the outflow is available, is used.
 
 \section{Description}
 
-\subsection{Analytic solution}
+\subsection{Analytical solution}
 
 An analytical solution can be calculated to represent the hydrograph at the
 channel outlet, proposed by \cite{Delestre2010}.
@@ -53,7 +53,7 @@ Then, with the semi-implicit like treatment of the friction term, one can write
 the exact solution of the hydrograph as:
 
 \begin{equation}
- q_{out}^{t+1}=\dfrac{q_{out}^{t}+\Delta t*g*R*S_0*T}{1+S_f},
+ q_{out}^{t+1}=\dfrac{q_{out}^{t}+\Delta t.g.R.S_0.T}{1+S_f},
 \end{equation}
 
 with $\Delta t$ a time step chosen for the analytical solution and $T$ the total time. 
@@ -67,7 +67,7 @@ Experimental data of the outlet discharge are also available in this test case.
 Indeed, \cite{Kirstetter2015} provides data from a laboratory flume which is
 4.04~m long and 0.115~m wide.
 The water leaving the channel is weighed every second to determine the output
-quantity for 2\%, 5\% and 25\% slopes.
+quantity for 2~\%, 5~\% and 25~\% slopes.
 
 \subsection{Geometry and mesh}
 
@@ -87,10 +87,10 @@ and the size of triangles is about 10~cm
 
 \subsection{Bathymetry}
 The elevation of the bottom follows a slope defined for each geometry.
-There are three different slopes studied: 2\%, 5\% and 25\%.
-The slope is in the $x$-direction and the maximum elevation is for $x$ = 0 and
+There are three different slopes studied: 2~\%, 5~\% and 25~\%.
+The slope is in the $x$-direction and the maximum elevation is for $x$ = 0~m and
 is 0~m.
-The figure \ref{t2d:rain_runoff:fig:bathy} shows the bottom elevation for each
+Figure \ref{t2d:rain_runoff:fig:bathy} shows the bottom elevation for each
 slope considered.
 
 \begin{figure}[H]
@@ -106,7 +106,7 @@ slope considered.
 
 The initial conditions are zero water depth everywhere.
 
-The boundary conditions are defined as in figure \ref{t2d:rain_runoff:fig:bcd}.
+The boundary conditions are defined as in Figure \ref{t2d:rain_runoff:fig:bcd}.
 
 \begin{figure}[H]
  \centering
@@ -118,14 +118,14 @@ The boundary conditions are defined as in figure \ref{t2d:rain_runoff:fig:bcd}.
 \subsection{Physical parameters}
 \label{t2d:rain_runoff:physical_parameters}
 
-The Poiseuille friction law is used, programmed in the user FORTRAN subroutine
-\telfile{source\_moment.f}. This law writes:
+The Poiseuille friction law is used, programmed in the user Fortran subroutine
+\telfile{SOURCE\_MOMENT}. This law writes:
 
 \begin{equation}
  S_f=\frac{3\mu u}{gh^2},
 \end{equation}
 
-with $\mu$ the water kinematic viscosity fixed to $10^{-6}$~m$^2$/s
+with $\mu$ the water kinematic viscosity set at $10^{-6}$~m$^2$/s
 and $u$ the norm of the velocity.
 
 The rain intensity is variable in time and space.
@@ -133,7 +133,7 @@ The rain intensity is constant during the 610 first seconds with a value of
 25.83~mm/h. It then stops to observe the decreasing of the hydrograph.
 When the rain is activated, it is only applied on the 4.04~m downstream the
 channel to reproduce the length of the laboratory case \cite{Kirstetter2015}.
-This has been programmed in the \telfile{user\_rain.f} user subroutine. 
+This has been programmed in the \telfile{USER\_RAIN} user subroutine. 
 
 The total time of the simulation is 1,000~s.
 
@@ -145,7 +145,7 @@ The first order Kinetic scheme is used with both of the hydrostatic reconstructi
 
 \section{Results}
 
-The figure \ref{t2d:rain_runoff:fig:result} shows the outlet discharge for both
+Figure \ref{t2d:rain_runoff:fig:result} shows the outlet discharge for both
 hydrostatic reconstruction methods compared to analytical solution and experimental data.
 The \cite{Chen2017} scheme allows an improvement of the results, in particular
 for very steep slopes.
