@@ -328,6 +328,7 @@ use M_MY_GLOBAL_VAR_SED
       LimiteDepotD  ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
       LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
       CalcSable     ,  & ! choix du calcul avec sable
+      tau_option    ,  & ! formule de calcul de la contrainte
       Erreur        )
     If (Erreur%Numero /= 0) Then
       return

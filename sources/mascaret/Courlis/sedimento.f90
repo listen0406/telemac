@@ -26,6 +26,7 @@ Subroutine Sedimento (  &
   LimiteDepotD   ,  & ! numero du dernier pt pour lequel il peut y a voir depot ou erosion (dernier pt immerge)
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
+  tau_option     ,  & ! formule de calcul de la contrainte
   Erreur         )
 
 !*************************************************************************
@@ -71,7 +72,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)        :: Dt
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
-  logical             :: CalcSable
+  logical             :: CalcSable, tau_option
 
   type(COUCHE_T),         dimension(:) , intent(in   )  :: CoucheSed
   real(DOUBLE),           dimension(:) , intent(in   )  :: CVase, CSable
@@ -235,8 +236,11 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
       ! Contrainte de frottement pour les vase
       ! MS2018 ==> contrainte efficace avec un alpha = 2 (? a confirmer)
       H = max(W0, Zsl - ProfilCourlis(i)%Z(1,j))
-      !TaH = Rho * Gpes * H * V*V / (Kp*Kp * Rh43)
-      TaH = Rho * Gpes  * V*V / (Kp*Kp * Rh13)
+      if(tau_option) then
+        TaH = Rho * Gpes  * V*V / (Kp*Kp * Rh13)
+      else
+        TaH = Rho * Gpes * H * V*V / (Kp*Kp * Rh43)
+      endif
 
       ! Contrainte et concentration d'equilibre pour les sables
       !chb_27-02-2008   TaE = Rho * Gpes * V*V / (Kt*Kt * Rh13) * (Kt/Kp)
