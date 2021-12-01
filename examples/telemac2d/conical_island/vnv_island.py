@@ -76,6 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
                    fig_name='img/Bathy')
 
@@ -84,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 10),
                    fig_name='img/FreeSurface')

@@ -87,6 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_seq_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
                    fig_size=(12, 8),
                    fig_name='img/Bathy')

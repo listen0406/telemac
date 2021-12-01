@@ -98,6 +98,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    fig_size=(10, 5),
                    fig_name='img/Bathy',
                    filled_contours=True)
@@ -109,6 +110,7 @@ class VnvStudy(AbstractVnvStudy):
                 'FREE SURFACE',
                 res_vnv_1_t2dres,
                 record=record,
+                   cbar_label='Free surface (m)',
                 fig_size=(10, 5),
                 fig_name=namefig,
                 filled_contours=True)
@@ -119,6 +121,7 @@ class VnvStudy(AbstractVnvStudy):
                 'TRACER1',
                 res_vnv_1_t2dres,
                 record=record,
+                cbar_label='Tracer',
                 fig_size=(10, 5),
                 fig_name=namefig,
                 filled_contours=True)
@@ -129,6 +132,7 @@ class VnvStudy(AbstractVnvStudy):
                 'VELOCITY',
                 res_vnv_1_t2dres,
                 record=record,
+                cbar_label='Velocity (m/s)',
                 fig_size=(10, 5),
                 fig_name=namefig,
                 filled_contours=True,

@@ -4,7 +4,6 @@ Validation script for tetra
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
-from data_manip.extraction.telemac_file import TelemacFile
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -72,16 +71,86 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
-        vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
-        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
+        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        # Getting files
+        res_vnv_1_t3dres, _ = self.get_study_res('vnv_1:T3DRES')
+        res_vnv_1_t3dgeo, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
+        res_vnv_1_t3dhyd, _ = self.get_study_res('vnv_1:T3DHYD')
 
         #Plotting mesh
         vnv_plot2d('',
-                   res_vnv_1_t3dres,
+                   res_vnv_1_t3dgeo,
                    plot_mesh=True,
-                   fig_size=(12, 7),
-                   fig_name='img/mesh')
+                   fig_size=(12, 3.5),
+                   fig_name='img/MeshH',
+                   annotate_bnd=True)
 
+        #Plotting vertical mesh at initial time step along y
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   poly=[[0, 1.], [20.5, 1.]],
+#                   x_label='y (m)',
+                   y_label='z (m)',
+                   record=0,
+                   plot_mesh=True,
+                   fig_size=(12, 3.5),
+                   fig_name='img/MeshV')
+
+        # Plotting BOTTOM over polyline
+        vnv_plot1d_polylines('BOTTOM',
+                             res_vnv_1_t3dhyd,
+                             legend_labels='bottom',
+                             poly=[[0., 1.], [20.5, 1.]],
+                             record=-1,
+                             fig_size=(12, 3.5),
+                             fig_name='img/Profil')
+
+        # Plotting horizontal slice of bottom elevation
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=1,
+                   record=0,
+                   cbar_label='Bottom elevation (m)',
+                   filled_contours=True,
+                   fig_size=(12, 3.5),
+                   fig_name='img/Bottom')
+
+        # Plotting FREE SURFACE at final time step
+        vnv_plot2d('ELEVATION Z',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   cbar_label='Free surface (m)',
+                   filled_contours=True,
+                   fig_size=(12, 3.5),
+                   fig_name='img/FreeSurface')
+
+        # Plotting VELOCITY at final time step
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   plane=res_vnv_1_t3dres.nplan-1,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 3.5),
+                   fig_name='img/Velocity',
+                   cbar_label='Velocity (m/s)',
+                   vectors=True,
+                   vectors_scale=25)
+
+        # Plotting vertical slice of vectors velocity
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t3dres,
+                   poly=[[0., 1], [20.5, 1]],
+                   y_label='z (m)',
+                   record=-1,
+                   filled_contours=True,
+                   vectors=True,
+                   vectors_scale=30,
+                   cbar_label='Velocity (m/s)',
+                   fig_size=(12, 3.5),
+                   fig_name='img/VelocityV')
+
+        # Closing files
         res_vnv_1_t3dres.close()
+        res_vnv_1_t3dgeo.close()
+        res_vnv_1_t3dhyd.close()

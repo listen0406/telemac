@@ -16,7 +16,7 @@ The directory may be empty or already contain files, it doesn't matter. Initiali
   git init
 \end{lstlisting}
 \soft{git} is now enabled for your repository.
-You need to indicate your name and email that will be associated to the commits made in this repository by entering in the terminal:
+You need to indicate your name and email that will be associated with the commits made in this repository by entering in the terminal:
 \begin{lstlisting}
   git config user.name "My Name"
   git config user.email myName@edf.fr
@@ -35,7 +35,7 @@ Imagine that at the beginning of the project \soft{myDirectory} only contains th
 \end{lstlisting}
 
 \important{Important}:
-If you don't tell \soft{git} to add a file to the repository it won't track it.
+If you don't tell \soft{git} to add a file to the repository, it won't track it.
 Each time you create a new file in the directory, if you want \soft{git} to track it you need to type \important{git add newFile.ext}.
 
 To have \soft{git} create a first version of your project type:
@@ -47,9 +47,9 @@ To have \soft{git} create a first version of your project type:
   First commit
 \end{lstlisting}
 then save (CTRL-X+CTRL-S in \soft{emacs}) and close the text editor.
-\soft{git} then tells you a new commit has been made on the branch \soft{master} (we'll see later what branches are):
+\soft{git} then tells you a new commit has been made on the branch \soft{main} (we'll see later what branches are):
 \begin{lstlisting}
- [master (root-commit) 11a6c58] First commit
+ [main (root-commit) 11a6c58] First commit
  0 files changed
  create mode 100644 CODINGRULES.txt
  create mode 100644 README.txt
@@ -105,7 +105,7 @@ To clone from the opentelemac repository this would look like:
 \begin{lstlisting}
   git svn clone http://svn.opentelemac.org/svn/opentelemac/trunk
 \end{lstlisting}
-If the cloning is interrupted (due for instance to the EDF proxy limitations), to finish procedure, you need to run the following command from your repository:
+If the cloning is interrupted (due for instance to proxy limitations), to finish procedure, you need to run the following command from your repository:
 \begin{lstlisting}
   git svn fetch
 \end{lstlisting}
@@ -138,15 +138,15 @@ You can work in this git repository following the advice given in the chapter~\r
 Chapter~\ref{sec:gitsvn} shows how to share your developments with the \soft{svn} repository.
 You still need to configure \soft{git} by setting the user name and email as above, and choosing a text editor for the commits.
 
-From inside EDF, before doing the clone it is necessary to configure \soft{svn} for the proxy : you need to modify the \verb"$HOME/.subversion/server"
+Before doing the clone, it might be necessary to configure \soft{svn} for the proxy : you need to modify the \verb"$HOME/.subversion/server"
 file by adding the following lines under the line \verb"[global]":
 \begin{lstlisting}[language=bash]
 [global]
 ...
-http-proxy-host = proxypac.edf.fr
-http-proxy-port = 3128
-http-proxy-username = NNI
-http-proxy-password = SesamePassword
+http-proxy-host = proxy.mycompany.fr
+http-proxy-port = 3131
+http-proxy-username = myusername
+http-proxy-password = mypassword
 ...
 \end{lstlisting}
 Where:

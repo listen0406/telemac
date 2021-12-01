@@ -84,6 +84,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WATER DEPTH',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Water depth (m)',
                    filled_contours=True,
                    fig_size=(20, 7),
                    fig_name='img/Water_depth_fv')
@@ -92,6 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(20, 7),
                    fig_name='img/Velocity_fv')
@@ -103,6 +105,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[11, 17],
                    ylim=[3, 6],
                    record=0,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_name='img/VelocityROIt0_fv',
                    streamlines=True)
@@ -114,6 +117,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[11, 17],
                    ylim=[3, 6],
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_name='img/VelocityROItf_fv',
                    streamlines=True)
