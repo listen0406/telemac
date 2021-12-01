@@ -74,7 +74,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = 0  # first frame
         reach = masc_file.reaches[reach_id]
 
-        _, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             var_pos = masc_file.get_position_var(varname)
@@ -101,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 6, 13, 20]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        _, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             cpt = 0
@@ -160,7 +160,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 11, 23, 35]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        _, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             cpt = 0
@@ -218,7 +218,7 @@ class VnvStudy(AbstractVnvStudy):
         time_index = [0, 11, 23, 35]  # first frame
         reach = masc_file.reaches[reach_id]
 
-        _, ax = plt.subplots(figsize=(5, 4))
+        _, ax = plt.subplots(figsize=(8, 6))
 
         for varname in varnames:
             cpt = 0
