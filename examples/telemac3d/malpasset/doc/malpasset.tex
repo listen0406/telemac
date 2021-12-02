@@ -1,12 +1,11 @@
-% case name
-\chapter{malpasset}
+\chapter{Malpasset dambreak (malpasset)}
 
 \section{Purpose}
-%
+
 This test illustrates that \telemac{3D} is able to simulate a real dam break flow on an initially dry domain. It also shows the propagation of the wave front and the evolution in time of the water surface and velocities in the valley downstream. It was used as a test case in the program ESPRIT for the european project PCECOWATER (Parallel Computing of Environment COastal and lake shallow WATER dynamics).
 
 \section{Description}
-%
+
 This case is the simulation of the propagation of the wave following the break of the Malpasset dam
 (South-East of France). This accident occurred in December 1959.
 The model represents the reservoir upstream from the dam and the valley and flood plain downstream.
@@ -30,7 +29,7 @@ The characteristics of the case are the following:
 \item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.32$} where $g$ is the gravity acceleration.
 \end{itemize}.
 
-\section{Geometry and Mesh}
+\subsection{Geometry and Mesh}
 The size of the model is approximately  17~km $\times$ 9~km. The mesh is refined in the river valley (downstream from the dam) and on the banks.
 Two 2D triangular meshes are tested: \\
 \textbf{Regular mesh (Figure \ref{fig:malpasset:Mesh} - a):}
@@ -77,7 +76,7 @@ that occured. Therefore, the IGN map of Saint-Tropez, Number 3, of year 1931, wa
   \caption{Bottom levels in the domain of the Malpasset case.}\label{fig:malpasset:bathy}
 \end{figure}
 
-\section{Numerical parameters}
+\subsection{Numerical parameters}
 
 \subsection{Initial conditions}
 At the beginning of the simulation, the dam is assumed undamaged and the reservoir is full. There is no water in the downstream valley, and no velocity in all the domain.
@@ -94,7 +93,7 @@ For this test case, four different simulations are run. The following characteri
 
 The simulation parameters specific to each case are summed up in Table \ref{tab:malpasset:cases}.
 \begin{table}[H]
-  \resizebox{\textwidth}{!}{%
+  \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|c|c|c|c|c|}
       \hline Case & Name & Mesh & Number of vertical planes & Advection scheme for velocities & Time step \\
       \hline 1 & MURD P2 & Regular & 2 & N-type MURD & 4.0~s \\
@@ -108,7 +107,7 @@ The simulation parameters specific to each case are summed up in Table \ref{tab:
   \label{tab:malpasset:cases}
 \end{table}
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 In the simulations, the Coriolis force and the wind effect are not taken into account. Besides, the viscosity is set as constant and equal to 1~m$^2$/s on horizontal directions.
 
 \section{Results}
@@ -185,7 +184,7 @@ Velocity values are compared in Figure \ref{fig:malpasset:velocityMap} for the s
 \subsection{Comparison of schemes}
 \subsubsection*{Performance}
 Performance tests are conducted on the cases. The studied variable here is the water depth.\\
-%
+
 %First, a none-regression test is done comparing the results (water depth) of the schemes with references (older results using older version of TELEMAC2D). The error norms (Table \ref{tab:malpasset:NonReg}) can be compared to the machine precision ($2.2204460492 * 10^{-16}$).
 %
 %\begin{table}[H]
@@ -244,7 +243,7 @@ Sequential and parallel simulations results are compared for each case in Table 
     MURD P6 \\
 %    FINE P2 \\ % no more sequential run for the fine mesh
     \hline
-  \end{tabular}%
+  \end{tabular}
   \begin{tabular}{|c|c|c|}
     \hline $||\epsilon||_{L^1}$ & $||\epsilon||_{L^2}$ & $||\epsilon||_{L^{\infty}}$ \\
     \hline
@@ -299,7 +298,7 @@ The measured data used in this document are the following:
 
 These data are used to calculate the relative gap percentage between the physical model results and numerical model results. This error percentage is calculated as a $L^{1}$-type relative error given by $100 \times \dfrac{H_{telemac3d} - H_{gauge}}{H_{gauge}}$. The maximum values of water depth are extracted for each gauge for all the schemes and summed up in Table \ref{tab:malpasset:MaxTab}. Negative values of error percentage are colored in red and correspond to a numerical estimation lower than the observed one.
 \begin{table}[H]
-  \resizebox{\textwidth}{!}{%
+  \resizebox{\textwidth}{!}{
     \centering
     \begin{tabular}{|l}
       \hline Point \\
@@ -344,7 +343,7 @@ reality in Table \ref{tab:malpasset:waveTimes}.
 Negative values of error percentage are colored in red and correspond to a
 numerical estimation lower than the observed one.
 \begin{table}[H]
-  \resizebox{\textwidth}{!}{%
+  \resizebox{\textwidth}{!}{
     \centering
     \begin{tabular}{|l}
       \hline  Distance \\
@@ -395,7 +394,7 @@ These figures show the following:
 Further more, the positivity of the used schemes can be checked for all cases. In order to achieve this, the minimum value of the water depth during the whole simulation, and on all the points of the mesh, is transcribed in Table \ref{tab:malpasset:NegCheck}.
 
 \begin{table}[H]
-  \resizebox{\textwidth}{!}{%
+  \resizebox{\textwidth}{!}{
     \centering
     \begin{tabular}{|l}
       \hline Schemes \\
@@ -414,7 +413,7 @@ Further more, the positivity of the used schemes can be checked for all cases. I
 \subsubsection*{Mass conservation}
 Mass conservation can be checked by calculating the volume in the domain during time (as the density is constant in time and space). Lost volume is calculated as $V_{initial} - V_{final}$.
 \begin{table}[H]
-  \resizebox{\textwidth}{!}{%
+  \resizebox{\textwidth}{!}{
     \centering
     \begin{tabular}{|l|c}
       \hline   & \\

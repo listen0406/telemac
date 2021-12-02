@@ -1,5 +1,4 @@
-% case name
-\chapter{gouttedo}
+\chapter{Gaussian water surface with reflecting boundary conditions (gouttedo)}
 \label{gouttedo}
 
 \section{Description}
@@ -22,9 +21,7 @@ solid boundaries are then calculated during 4 s.
 Note that the turbulent viscosity is constant in both directions 
 and equal to the water molecular viscosity.
 
-%
-
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 \bigskip
 The initial water level is a Gaussian-shape, where the water 
 depth is 4.8~m at the centre and 2.4~m at boundary 
@@ -48,8 +45,8 @@ imposed for the velocity,
 60~$\text{m}^{1/2}.\text{s}^{-1}$ is imposed (default value
 for the friction coefficient until version 8.0).
 \end{itemize}
-%
-\section{Mesh and numerical parameters}
+
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (Figures \ref{t3d:gouttedo:fig:meshH} and \ref{t3d:gouttedo:fig:meshV})
 is composed of 8,978 triangular elements (4,624 nodes) with 3 planes  
@@ -90,7 +87,7 @@ In addition, the final volume in the domain is equal to the initial volume.
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_0.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_08.png}
@@ -106,7 +103,7 @@ In addition, the final volume in the domain is equal to the initial volume.
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_32.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_40.png}
@@ -114,8 +111,9 @@ In addition, the final volume in the domain is equal to the initial volume.
  \caption{Water depth evolution in three dimensions.}
  \label{t3d:gouttedo:fig:depth_evol3D}
 \end{figure}
+
 %\section{Conclusion}
-%
+
 \bigskip
 Even though the mesh is polarised (along the $x$ and $y$ directions and
 the main diagonal), the solution is not.
@@ -125,9 +123,8 @@ wave. Water mass is conserved.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% case name
-\chapter{thomson}
-%
+\chapter{Gaussian water surface with open boundary conditions (thompson)}
+
 \section{Description}
 \bigskip
 This test presents the evolution of a Gaussian water surface centred
@@ -150,7 +147,7 @@ The evolution of the surface is then calculated during 4 s.\\
 Note that the turbulent viscosity is constant in both directions 
 and equal to the water molecular viscosity.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 \bigskip
 The initial water level is fixed as a Gaussian-shape, where the water depth 
 is 4.8~m at the centre and 2.4~m at boundary 
@@ -175,9 +172,8 @@ based on characteristic is used,
 for the friction coefficient until version 8.0).
 \end{itemize}
 
-%
-\section{Mesh and numerical parameters}
-%
+\subsection{Mesh and numerical parameters}
+
 \bigskip
 The mesh (Figures \ref{t3d:thomson:fig:meshH} and \ref{t3d:thomson:fig:meshV})  
 is composed of 8,978 triangular elements (4,624 nodes) with 3 planes  
@@ -207,7 +203,7 @@ The implicitation coefficients for depth and velocities are equal to 0.6.
 Moreover, the free surface gradient compatibility coefficient is equal to 0.
 
 \section{Results}
-%
+
 \bigskip
 Figure \ref{t3d:thomson:fig:depth_evol3D}
 shows that the wave spreads circularly around the initial water 
@@ -218,7 +214,7 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time0.png}
-%\end{minipage}%
+%\end{minipage}
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time08.png}
@@ -226,7 +222,7 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time16.png}
-%\end{minipage}%
+%\end{minipage}
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time24.png}
@@ -234,7 +230,7 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time32.png}
-%\end{minipage}%
+%\end{minipage}
 %\begin{minipage}[t]{0.50\textwidth}
 % \centering
 % \includegraphicsmaybe{[width=\textwidth]}{../img/2D_time04.png}
@@ -242,13 +238,12 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 % \caption{Water depth evolution in two dimensions.}
 % \label{t3d:thomson:fig:depth_evol}
 %\end{figure}
-%
 
 \begin{figure}[!htbp]
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_0.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_08.png}
@@ -256,7 +251,7 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_16.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_24.png}
@@ -264,7 +259,7 @@ the wave goes out of the domain freely, no reflection occurs as expected.
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_32.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/water_depth_th_40.png}
@@ -272,8 +267,8 @@ the wave goes out of the domain freely, no reflection occurs as expected.
  \caption{Water depth evolution in three dimensions.}
  \label{t3d:thomson:fig:depth_evol3D}
 \end{figure}
+
 %\section{Conclusion}
-%
 
 \bigskip
 Even though the mesh is polarised (along the $x$ and $y$ directions and

@@ -1,4 +1,4 @@
-\chapter{tetra}
+\chapter{Discretisation with tetrahedra elements (tetra)}
 
 \section{Purpose}
 
@@ -47,7 +47,7 @@ The bottom elevation is defined by (see Figure \ref{t3d:tetra:fig:Bottom}):
  \label{t3d:tetra:fig:Profil}
 \end{figure}
 
-\section{Initial and Boundary Conditions}
+\subsection{Initial and Boundary Conditions}
 
 The computation is initialised with a constant elevation equal to 1.8~m
 and no velocity.
@@ -67,7 +67,7 @@ Imposed salinity is equal to 40~g/L if $z \leq$ -0.2~m or 30~g/L if $z$ > -0.2~m
 so that the water depth is 2~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The 2D mesh (Figure \ref{t3d:tetra:fig:meshH})
 is made of 2,620 triangular elements (1,452 nodes).
@@ -100,7 +100,7 @@ $\epsilon$).
 
 The time step is 0.04~s for a simulated period of 40~s.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 Turbulence is modelled with the $k-\epsilon$ model of \telemac{3D}.
 

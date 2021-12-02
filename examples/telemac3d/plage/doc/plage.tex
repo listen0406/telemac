@@ -1,4 +1,4 @@
-\chapter{plage}
+\chapter{Flow along a beach (plage)}
 
 \section{Purpose}
 
@@ -17,7 +17,7 @@ beach where the bathymetry is increasing from -0.43~m to 0~m in the cavity
  \label{t3d:plage:fig:Bottom}
 \end{figure}
 
-\section{Initial and Boundary Conditions}
+\subsection{Initial and Boundary Conditions}
 
 The computation is initialised with a constant elevation equal to 0.1~m
 and no velocity.
@@ -32,7 +32,7 @@ velocities,
 \item Downstream the water level is equal to 0.1~m (= initial elevation).
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The 2D mesh (Figure \ref{t3d:plage:fig:meshH})
 is made of 8,796 triangular elements (4,561 nodes).
@@ -59,7 +59,7 @@ $k-\omega$ variables.
 
 The time step is 0.2~s for a simulated period of 200~s.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 Turbulence is modelled with the $k-\omega$ model of \telemac{3D}.
 

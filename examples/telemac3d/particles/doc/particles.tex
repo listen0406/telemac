@@ -20,7 +20,7 @@ The geometric data include a groyne in the transversal direction and an island
  \label{t3d:particles:fig:Bottom}
 \end{figure}
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The initialisation of the computation is done from a 2D result file (water depth
 and horizontal velocity components).
@@ -39,7 +39,7 @@ Drogues are released every 10 time steps until the 600$^{\textrm{th}}$ time step
 (= 3,000~s).
 Thus a maximum of 61 drogues are released, each time at $x$ = -200~m.
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The mesh (Figure \ref{t3d:particles:fig:meshH})
 is made of 3,780 triangular elements (2,039 nodes).
@@ -80,7 +80,7 @@ The GMRES is used for solving the propagation and PPE steps (option 7).
 A maximum of 100 drogues are released.
 %and control sections are calculated between two couples of nodes.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 Turbulence is modelled with a mixing length model over the vertical
 and a horizontal constant viscosity equal to 10$^{-2}$~m$^2$/s.
