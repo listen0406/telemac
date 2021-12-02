@@ -1,4 +1,4 @@
-\chapter{okada}
+\chapter{Tsunami generation with the Okada model (okada)}
 
 \section{Purpose}
 The Okada model \cite{Okada1985} has been implemented in \telemac{2D} to
@@ -22,7 +22,7 @@ For illustrative purposes we consider a square domain of 600~km within which the
 tsunami wave will be developed as an initial free surface condition.
 The tsunami wave will then fall on itself and propagate out of the domain.
 
-\section{Geometry and Mesh}
+\subsection{Geometry and Mesh}
 The area is 600~km long by 600~km wide and 5~km deep.
 The channel bottom is placed at $z$ = -5,000~m.
 The edge length of the mesh is uniform, set at about 10~km.
@@ -33,7 +33,7 @@ The edge length of the mesh is uniform, set at about 10~km.
 \caption{Mesh of the domain.}\label{fig:okada:mesh}
 \end{figure}
 
-\section{Parameter}
+\subsection{Parameters}
 The Okada model is activated with the set of keywords:
 \begin{itemize}
 \item \telkey{OPTION FOR TSUNAMI GENERATION} = 1,

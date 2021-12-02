@@ -1,4 +1,4 @@
-\chapter{estimation}
+\chapter{Parameter estimation (estimation)}
 
 \section{Description}
 
@@ -7,7 +7,7 @@ This example shows how to use parameter estimation with \telemac{2D}.
 The configuration is a straight channel 500~m long and 100~m wide
 with a flat bottom.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The computation is initialised with a constant elevation equal to 5~m
 and horizontal velocity along $x$ equal to 1~m/s.
@@ -22,7 +22,7 @@ linearly increasing from 1 to 50~m$^3$/s during the first 20~s,
 \item Downstream the water level is suggested to be equal to 0.5~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The mesh is made of 551 triangular elements (319 nodes),
 see Figure \ref{t2d:estimation:fig:mesh}.
@@ -49,7 +49,7 @@ To use the parameter estimation mode, primitive equations are mandatory
 Please read the \telemac{2D} user manual to know how to use specific keywords
 for parameter estimation feature.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 No diffusion is chosen for this computation (constant horizontal viscosity for
 velocity equal to 0.~m$^2$/s).
