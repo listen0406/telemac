@@ -1,7 +1,7 @@
 !                    ***************************
                       SUBROUTINE CALCS3D_MICROPOL_1
 !                    **************************
-     & (NPOIN2,BTABOS,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
+     & (NPOIN2,BTABOF,TN,ZPROP,CF,UN,VN,
      &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
 !
 !
@@ -50,9 +50,9 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,CDISTRIB,
-     &  RO0,KDESORP,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
+      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,
+     &  RO0,
+     &  IND_SS,IND_SF,IND_CSS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOL_1 => CALCS3D_MICROPOL_1
 !
       IMPLICIT NONE
@@ -62,7 +62,7 @@
       INTEGER          , INTENT(IN   ) :: NPOIN2
       INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,BTABOS
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BTABOF
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -111,7 +111,7 @@
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
       DO I=1,NPOIN2
-         BTABOS%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
+         BTABOF%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
       ENDDO
       WRITE(LU,*) 'SED = ',-T2_2%R(I)
       WRITE(LU,*) 'ICI'

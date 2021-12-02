@@ -29,7 +29,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,WAQPROCESS,RAYAED2,
-     &                             DEJA_SW,DEJA_CA
+     &                             DEJA_SW,DEJA_CA,TAUB
       USE INTERFACE_WAQTEL, EX_POINT_WAQTEL => POINT_WAQTEL
 !
       IMPLICIT NONE
@@ -98,6 +98,12 @@
         CALL BIEF_ALLVEC(1, RAYAED2,  'RAYAED', 0,1,0,MESH2D)
       ENDIF
 !
+      IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+        CALL BIEF_ALLVEC(1, TAUB,  'TAUB', IELM1,1,1,MESH2D) 
+      ELSE
+        CALL BIEF_ALLVEC(1, TAUB,  'TAUB', 0,1,0,MESH2D)
+      ENDIF
+      
 !-----------------------------------------------------------------------
 !
       RETURN
