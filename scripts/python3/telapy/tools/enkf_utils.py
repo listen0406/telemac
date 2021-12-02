@@ -705,11 +705,13 @@ class EnKF:
                             " STOP")
         return ens_pert
 
-    def enkf_analysis(self,ens_obs,ctrl=None):
+    def enkf_analysis(self,ens_obs,ctrl=None,hbht_loc=None,bht_loc=None):
         """
         EnKF update of the control
         @param ens_obs (EnsObs) the result of an ensemble background run
         @param ctrl (Control) the description of the control and its perturbations
+        @param hbht_loc (np.array) localisation in observation space
+        @param bht_loc (np.array) localisation between obs representers and control
         """
         assim_win = self.assim_win
         print('Assimilation starts at {}'.format(assim_win.tstamp))
@@ -745,7 +747,7 @@ class EnKF:
                 print ('flattened Obs std',y_rms)
                 print ('R matrix\n', obserr.C)
             
-            xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana)
+            xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana, hbht_loc, bht_loc)
             
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)

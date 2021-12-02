@@ -986,7 +986,7 @@ class EnsObs(EnsDict):
 
     def flatten(self, field, flag=None):
         """
-        Returns the values of the required field as a linearized numpy array
+        Returns the values of the required field as a linearized list or numpy array
         @param field (str) label of the quantity to flatten
         @param flag  (str) optional value of the 'flag' field for subset selection
         """
@@ -1004,23 +1004,36 @@ class EnsObs(EnsDict):
             return None
         
         firstVar = self[self.vars[0]]
-        for t in firstVar:
-            isEns = firstVar[t][str(field)].ndim > 1
-            fieldType = firstVar[t][str(field)].dtype
-            break
-        axis = 1 if isEns else 0
-        to_flatten = []
-        for v in self.vars:
-            for t in self[v]:
-                if str(field) in self[v][t]:
-                    if flag and 'flag' in self[v][t]:
-                        to_del = [i for i, flv in enumerate(self[v][t]['flag']) if flv is not None and flv != flag]
-                        to_flatten.append(np.delete(np.array(self[v][t][str(field)],dtype=fieldType), to_del,
-                                                    axis = axis))
-                    else:
-                        to_flatten.append(np.array(self[v][t][str(field)],\
-                                                   dtype=fieldType))
-        flat = np.concatenate(to_flatten, axis = axis)
+        t0 = self.times_list(self.vars[0])[0]
+        isnp = isinstance(firstVar[t0][str(field)],np.ndarray)
+        if isnp:
+            isEns = firstVar[t0][str(field)].ndim > 1
+            fieldType = firstVar[t0][str(field)].dtype
+        
+            axis = 1 if isEns else 0
+            to_flatten = []
+            for v in self.vars:
+                for t in self[v]:
+                    if str(field) in self[v][t]:
+                        if flag and 'flag' in self[v][t]:
+                            to_del = [i for i, flv in enumerate(self[v][t]['flag']) if flv is not None and flv != flag]
+                            to_flatten.append(np.delete(np.array(self[v][t][str(field)],dtype=fieldType), to_del,
+                                                        axis = axis))
+                        else:
+                            to_flatten.append(np.array(self[v][t][str(field)],\
+                                                       dtype=fieldType))
+            flat = np.concatenate(to_flatten, axis = axis)
+        else:
+            flat = []
+            for v in self.vars:
+                for t in self[v]:
+                    if str(field) in self[v][t]:
+                        if flag and 'flag' in self[v][t]:
+                            flat += [val for val, flv in zip(self[v][t][str(field)],self[v][t]['flag'])
+                                     if flv is not None and flv == flag]
+                        else:
+                            flat += self[v][t][str(field)]
+            
         return flat
 
     def export(self,filename,epsg=27563):

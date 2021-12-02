@@ -967,7 +967,7 @@ class UniParallelRV(RV_with_mean_and_cov):
 # ----------------------
 
 #AP def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats, kObs):
-def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
+def EnKF_analysis(E, Eo, hnoise, y, upd_a, hbht_loc=None, bht_loc=None, stats=None, kObs=None):
     """Perform the EnKF analysis update.
 
     This implementation includes several flavours and forms,
@@ -988,11 +988,16 @@ def EnKF_analysis(E, Eo, hnoise, y, upd_a, stats=None, kObs=None):
     dy = y - xo          # Mean "innovation"
 
     if 'PertObs' in upd_a:
-        # Uses classic, perturbed observations (Burgers'98)
-        C  = Y.T @ Y + R.full*N1
+        # Uses classic, perturbed observations (Burgers'98) possibly localised
+        C  = Y.T @ Y
+        if 'Loc' in upd_a and hbht_loc is not None:
+            C *= hbht_loc
+        C  += R.full*N1
         D  = mean0(hnoise.sample(N))
         YC = mrdiv(Y, C)
         KG = A.T @ YC
+        if 'Loc' in upd_a and bht_loc is not None:
+            KG *= bht_loc
         if stats:
             HK = Y.T @ YC
         dE = (KG @ (y - D - Eo).T).T
