@@ -8,7 +8,7 @@ a bend with the Spalart-Allmaras turbulence model,
 The configuration is a channel with a rectangular bend.
 The bottom is flat without slope (at elevation 0~m).
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The computation is initialised with a constant elevation equal to 0.175~m
 and no velocity.
@@ -24,7 +24,7 @@ linearly increasing from 0.0001 to 0.0295~m$^3$/s during the first 5~s,
 \item Downstream the water level is equal to 0.175~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The 2D mesh (Figure \ref{t3d:bendrans:fig:meshH})
 is made of 6,845 triangular elements (3,623 nodes).
@@ -56,7 +56,7 @@ No preconditioning for the diffusion for velocities step is used.
 The implicitation coefficients for depth and diffusion are both equal to 0.51
 to be the more accurate.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 The Spalart-Allmaras model is used for turbulence modelling for both vertical
 and horizontal directions

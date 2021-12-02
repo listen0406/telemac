@@ -1,4 +1,4 @@
-\chapter{pildepon}
+\chapter{Flow in a channel with 2 bridge piers (pildepon)}
 
 \section{Purpose}
 
@@ -23,7 +23,7 @@ The deepest water depth is 4~m.
  \label{t3d:pildepon:fig:Bottom}
 \end{figure}
 
-\section{Initial and Boundary Conditions}
+\subsection{Initial and Boundary Conditions}
 
 The computation is initialised with a constant elevation equal to 0~m
 and no velocity.
@@ -39,7 +39,7 @@ linearly increasing from 0 to 62~m$^3$/s during the first 20~s,
 \item Downstream the water level is equal to 0.~m (= initial elevation).
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The 2D mesh (Figure \ref{t3d:pildepon:fig:meshH})
 is made of 4,304 triangular elements (2,280 nodes).
@@ -72,7 +72,7 @@ The time step is 0.1~s for the hydrostatic version, 0.4~s for the
 non-hydrostatic version.
 The simulated period is 80~s for both cases.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 A mixing length model is used as vertical turbulence model combined with
 constant horizontal viscosity for velocity equal to 0.005~m$^2$/s.

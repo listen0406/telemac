@@ -1,8 +1,7 @@
-% case name
-\chapter{vent}
+\chapter{Flow in a channel submitted to wind (vent)}
 
 \section{Description}
-%
+
 \bigskip
 This test, a rectangular channel submitted to a wind,
 demonstrates the availability of \telemac{3D} to represent the currents
@@ -55,7 +54,7 @@ With:
 K_{\rm{F}} = \frac{(-0.12 + 0.137 \| \vec w \| )}{1000}.
 \end{equation*}
 
-\section{Initial and Boundary Conditions}
+\subsection{Initial and Boundary Conditions}
 
 \bigskip
 The initial water level is 0~m and the velocity is null.
@@ -77,7 +76,7 @@ with $a_{wind}$ an addimentional coefficient,
 \item Shear stress wind is taken account on the surface water.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
 \ref{t3d:vent:fig:meshV_Zoom})  is composed of 543 triangular elements
@@ -95,7 +94,7 @@ The mesh (Figures \ref{t3d:vent:fig:meshH}, \ref{t3d:vent:fig:meshV} and
  \includegraphicsmaybe{[width=\textwidth]}{../img/MeshV.png}
  \caption{Full vertical mesh.}
  \label{t3d:vent:fig:meshV}
- \end{figure}%
+ \end{figure}
 
  \begin{figure}[!htbp]
  \centering
@@ -115,8 +114,6 @@ The resolution accuracy is $10^{-8}$ for the diffusivity velocity
 and $10^{-8}$ for the propagation (default values). The implicitation coefficients
 for depth and velocities are equal to 0.6.
 
-
-%
 \section{Results}
 \bigskip
 The mass balance is the following:
@@ -180,13 +177,13 @@ The computation of the slope, assuming that the flow is homogeneous on the verti
 gives a slope equal to $1.66\cdot 10^{-6}$.
 This value is in agreement with the value given by \telemac{3D}.
 
-%
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/freeSurface.png}
  \caption{Free surface.}
  \label{t3d:vent:fig:FreeSurface}
 \end{figure}
+
 %\section{Conclusion}
 
 \bigskip
@@ -196,9 +193,9 @@ The second level of the vertical mesh should be fixed 0.10~m below the surface f
 In the deeper part, the profile is a little bit more smoothed.
 Taking into account the effect of the wind directly into the turbulence model
 may improve this result.
-%
+
 \section{Reference}
-%
+
 [1] TSANIS I., Simulation of wind-induced water currents,
  Journal of Hydraulic Engineering, Vol.115, n 8, 1989, pp 1113-1134.\\
 

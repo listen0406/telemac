@@ -1,4 +1,4 @@
-\chapter{Cone}
+\chapter{Advection of tracers with a rotating cone (cone)}
 
 \section{Purpose}
 This test shows the performance of the finite element advection schemes of
@@ -10,7 +10,7 @@ in a square basin with flat frictionless bottom.
 %--------------------------------------------------------------------------------------------------
 \section{Description}
 
-\section{Geometry and mesh}
+\subsection{Geometry and mesh}
 
 The domain is a 20.1~m long square.
 The 2D mesh is made from a regular grid from which every square is cut in half,
@@ -31,7 +31,7 @@ with 8,978 elements and 4,624 nodes.
  \label{t3d:cone:fig:meshV}
 \end{figure}
 
-\section{Initial condition}
+\subsection{Initial condition}
 
 The water depth is constant in time and in space, equal to 1~m.
 The velocity field is constant in time as well and is divergence free:
@@ -49,7 +49,7 @@ off-centered 4.95~m to the right of $(x_0, y_0)$:
 c^0(x,y)=e^{-\frac{1}{2}[(x-15)^2+(y-10.2)^2]}
 \end{equation*}
 
-\section{Analytic solution}
+\subsection{Analytic solution}
 
 The tracer is described by a Gaussian function and is submitted to a rotating
 velocity field.
@@ -70,7 +70,7 @@ with:
 \end{equation*}
 where $R$ = 4.95~m.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 In this case, the tracer advection equation is solved using fixed hydrodynamic conditions.
 No bottom friction is imposed and the diffusivities of velocities and tracers are set to zero.
@@ -79,7 +79,7 @@ rotation period equal to $T=2\pi$ (6.2831854820251465~s).
 
 Diffusion for velocities or tracers are both set to 0.
 
-\section{Numerical parameters}
+\subsection{Numerical parameters}
 
 The simulation time is set to one period of rotation.
 The time step is chosen in order to do the whole period in 64 steps, so it is
@@ -243,7 +243,6 @@ as seen in Figures \ref{t3d:cone:minmax} (no value outside [0, 1]).
 %\caption{Error norms integrated over time for one rotation of the cone.}
 %\label{t3d:cone:error_timeintegrals}
 %\end{figure}
-
 
 \section{Conclusion}
 \telemac{3D} is able to model passive scalar transport problems.
