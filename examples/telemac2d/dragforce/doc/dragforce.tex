@@ -1,4 +1,4 @@
-\chapter{dragforce}
+\chapter{Drag force in a channel (dragforce)}
 
 \section{Description}
 
@@ -8,7 +8,7 @@ and porosity.
 The configuration is a straight channel 200~m long and 40~m wide
 with a flat horizontal bottom without slope.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The computation is initialised with a constant elevation equal to 4~m
 and a constant velocity along $x$ equal to 0.625~m/s.
@@ -23,7 +23,7 @@ velocities,
 \item Downstream the water level is equal to 4~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The mesh (Figure \ref{t2d:dragforce:fig:meshH})
 is made of 7,334 triangular elements (3,740 nodes).
@@ -46,7 +46,7 @@ is used for solving the propagation step (option 1) and
 the implicitation coefficients
 for depth and velocities are respectively equal to 1 and 0.6.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 The $k-\epsilon$ model is used for turbulence modelling.
 The drag force is activated by setting the keyword
@@ -69,7 +69,6 @@ by implementing the user subroutine \telfile{USER\_CORPOR}:
 \right.
 \end{equation*}
 
-
 \section{Results}
 
 The flow establishes a steady flow where the free surface is lighly higher
@@ -87,7 +86,7 @@ retrieves quite similar velocity after.
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/FreeSurface.png}}\\
   \subfloat[][Velocity]{
   \includegraphicsmaybe{[width=0.9\textwidth]}{../img/Velocity.png}}
-  \caption{Results}\label{t2d:dragforce:results}
+  \caption{Results.}\label{t2d:dragforce:results}
 \end{figure}
 
 \section{Conclusions}

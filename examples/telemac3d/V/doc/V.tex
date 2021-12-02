@@ -1,5 +1,4 @@
-% case name
-\chapter{V}
+\chapter{Stability of vertical density in a V-shaped channel (V)}
 
 \section{Description}
 \bigskip
@@ -29,7 +28,7 @@ expansion coefficient $\beta = 2.10^{-4}\text{K}^{-1}$ (see the User's Manual).
 Note that only the horizontal diffusivity is taken into account. It is constant 
 with velocity diffusivity and tracer diffusion equal to $1~\text{m}^2\cdot\text{s}^{-1}$.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 \bigskip
 The initial water level is $z = 0.1~\text{m}$ with a null velocity.
 The temperature is initialised as follows: 
@@ -45,7 +44,7 @@ The boundary conditions are:
 \item No friction on the bottom and on the channel banks.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (see Figures \ref{t3d:V:fig:meshV} and \ref{t3d:V:fig:meshH}) 
 is composed of 648 triangular elements (373 nodes) with 11 planes regularly 
@@ -72,7 +71,6 @@ This case is computed with the non-hydrostatic version.
  \label{t3d:V:fig:meshH}
 \end{figure}
 
-%
 \section{Results}
 \bigskip
 During the simulation, the vertical profile of tracer concentration is stable 
@@ -96,7 +94,7 @@ For the computation using tetrahedron elements, the conservation of mass and tem
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/init_T_prism.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/end_T_prism.png}
@@ -109,7 +107,7 @@ For the computation using tetrahedron elements, the conservation of mass and tem
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/init_T_tetra.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/end_T_tetra.png}
@@ -123,7 +121,7 @@ For the computation using tetrahedron elements, the conservation of mass and tem
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/init_V_prism.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/end_V_prism.png}
@@ -136,7 +134,7 @@ For the computation using tetrahedron elements, the conservation of mass and tem
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/init_V_tetra.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.50\textwidth}
  \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/end_V_tetra.png}
@@ -146,7 +144,7 @@ For the computation using tetrahedron elements, the conservation of mass and tem
 \end{figure}
 
 %\section{Conclusion}
-%
+
 \bigskip
 To conclude, the diffusion equation of tracers is properly solved by \telemac{3D}.
 The buoyancy terms are properly taken into account for a linear vertical tracer distribution.

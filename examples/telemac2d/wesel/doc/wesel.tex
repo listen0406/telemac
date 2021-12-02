@@ -29,7 +29,7 @@ The bathymetry is shown in the Figure \ref{t2d:wesel:Bathy}.
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/wesel_mesh.png}
-\caption{Mesh and boundary conditions}
+\caption{Mesh and boundary conditions.}
 \label{t2d:wesel:mesh}
 \end{figure}
 
@@ -37,7 +37,7 @@ The bathymetry is shown in the Figure \ref{t2d:wesel:Bathy}.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/Bathy.png}
-\caption{Bathymetry}
+\caption{Bathymetry.}
 \label{t2d:wesel:Bathy}
 \end{figure}
 
@@ -45,7 +45,7 @@ The bathymetry is shown in the Figure \ref{t2d:wesel:Bathy}.
 \subsection{Initial condition}
 
 The initialising of the water level is done with the subroutine
-\telfile{surfini.f} called by \telfile{user\_condin\_h.f}.
+\telfile{SURFINI} called by \telfile{USER\_CONDIN\_H}.
 From water level measurements in m+NN at low water conditions in 1997 in the
 file fo1\_wesel.txt (\telkey{FORMATTED DATA FILE 1}) the initial water level is
 interpolated (see Figure \ref{t2d:wesel:free_surface0}).
@@ -55,7 +55,7 @@ The initial velocities are set to zero.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface0.png}
-\caption{Initial water levels}
+\caption{Initial water levels.}
 \label{t2d:wesel:free_surface0}
 \end{figure}
 
@@ -76,29 +76,31 @@ The constant turbulent viscosity is set to 2 m$^2$/s.
 This very high value stabilises the simulation.
 Typically values of one to two orders of magnitudes lower are applied.
 
-\section{Numerical parameters}
-12 h are simulated with a time step of 120 s to ensure steady state conditions.
+\subsection{Numerical parameters}
+12~h are simulated with a time step of 120~s to ensure steady state conditions.
 Figure \ref{t2d:wesel:fluxes_pos} shows that the flux at the outlet equals the
-flux at the inlet for the wave equation configuration at the end of the simulation time.
+flux at the inlet for the configuration with
+\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 at the end of the simulation time.
 The characteristics are used for the advection type.
 The direct solver with a relatively low solver accuracy of $10^{-5}$ is applied.
 Full implicit conditions are set for depth and velocities. 
-The difference between both configurations consists of using a classical
-discretisation scheme (\telkey{TREATMENT OF THE LINEAR SYSTEM} = 1)
-in t2d\_wesel.cas and using wave equation in t2d\_wesel\_pos.cas.
-
+The difference between both configurations consists of using a treatment for
+negative depth, the historical in t2d\_wesel.cas
+(\telkey{TREATMENT OF NEGATIVE DEPTHS} = 1)
+and using the one which always gives positive depths in t2d\_wesel\_pos.cas
+(\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2).
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/fluxes_pos.png}
-\caption{Evolution of inlet and outlet fluxes for wave equation configuration}
+\caption{Evolution of inlet and outlet fluxes for \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2.}
 \label{t2d:wesel:fluxes_pos}
 \end{figure}
 
-
 \section{Results}
 
-The final velocities and water levels for the wave equation configuration are
+The final velocities and water levels for the configuration with
+\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 are
 shown in Figure \ref{t2d:wesel:velocity} and \ref{t2d:wesel:free_surface}.
 The differences between the initial and the final water levels are quite small
 as the initial water levels are calculated from the measurements.
@@ -108,7 +110,7 @@ simulated ones for both configurations is presented in Figure
 As the simulated water levels are slightly higher at the inlet, it can be
 assumed that the friction should be minimal decreased for a perfect agreement.
 The differences between the two configurations are rather small but the mass
-conservation is only ensured for the wave equation
+conservation is only ensured for \telkey{TREATMENT OF NEGATIVE DEPTHS} = 2
 (compare Figure \ref{t2d:wesel:fluxes_pos} and \ref{t2d:wesel:fluxes}).
 The classical discretisation tends to have higher water levels which could be a
 hint to slightly higher numerical diffusion. 
@@ -117,14 +119,14 @@ hint to slightly higher numerical diffusion.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/Velocity_tf_pos.png}
-\caption{Final velocities}
+\caption{Final velocities.}
 \label{t2d:wesel:velocity}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface_tf_pos.png}
-\caption{Final water levels}
+\caption{Final water levels.}
 \label{t2d:wesel:free_surface}
 \end{figure}
 
@@ -132,14 +134,14 @@ hint to slightly higher numerical diffusion.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/diff_free_surface.png}
-\caption{Comparison of measured and simulated final water levels with the 2 configurations and wave equation along river axis}
+\caption{Comparison of measured and simulated final water levels with the 2 configurations and wave equation along river axis.}
 \label{t2d:wesel:diff_waterlevels}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/fluxes.png}
-\caption{Evolution of inlet and outlet fluxes for the classical discretisation}
+\caption{Evolution of inlet and outlet fluxes with \telkey{TREATMENT OF NEGATIVE DEPTHS} = 1.}
 \label{t2d:wesel:fluxes}
 \end{figure}
 
@@ -148,7 +150,8 @@ The example shows a successful simulation of low water steady state conditions
 with tidal flats.
 The configuration is time optimised by using a coarse grid, a big time step,
 a low solver accuracy, a full implicit scheme and a high turbulent viscosity.
-It is recommended to use the configuration with the wave equation to ensure the mass conservation. 
+It is recommended to use the configuration with
+\telkey{TREATMENT OF NEGATIVE DEPTHS} = 2 to ensure the mass conservation. 
 
 
 %\section{References}
@@ -159,4 +162,3 @@ It is recommended to use the configuration with the wave equation to ensure the 
 %mit einem 2D-tiefengemittelten morphologischen Modell}, Thesis, Universität Karlsruhe (TH), Karlsruhe.\newline
 
 %Savova, S.: (2004) \textit {Datengrundlage für den Testfall Wesel-Xanten}, Report, BAW, Karlsruhe.\newline
-

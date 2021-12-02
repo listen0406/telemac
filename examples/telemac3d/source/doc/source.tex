@@ -1,5 +1,4 @@
-% case name
-\chapter{source}
+\chapter{Sources of fluid and tracers (source)}
 
 \section{Description}
 \bigskip
@@ -10,7 +9,6 @@ sources of fluid and tracers.
 It also demonstrates the ability to compute injection and conservation
 of multiple tracers.
 
-%
 \bigskip
 A 100~m long and 40~m wide flat bottom basin with a constant water depth of 1~m is
 considered (the bottom being $z$ = -1~m). The fluid is at rest.
@@ -20,9 +18,8 @@ Note that the turbulent viscosity is constant in both directions
 and equal to the water molecular viscosity (10$^{-6}$ m$^2\cdot\text{s}^{-1}$,
 default value).
 
+\subsection{Initial and boundary conditions}
 
-\section{Initial and boundary conditions}
-%
 \bigskip
 Initially, the fluid is at rest and the water level is null.
 
@@ -56,7 +53,7 @@ As this last file is present in the examples directory, the keyword
 \telkey{VALUES OF THE TRACERS AT THE SOURCES} is ignored but is given
 as an example coherent with what is done in the \telkey{SOURCES FILE}.
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 \bigskip
 Figure \ref{t3d:source:fig:meshH} shows the horizontal mesh and sources
@@ -81,7 +78,7 @@ Leo Postma scheme for tidal flats is used for the tracer (scheme 13).
 
 
 \section{Results}
-%
+
 \begin{figure}[!htbp]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/velo_vec.png}
@@ -106,7 +103,7 @@ combination of the plumes of tracer 1 and 3.
  \caption{Horizontal shape of the plumes for each tracers.}
  \label{t3d:source:hor_shape}
 \end{figure}
-%
+
 \begin{figure}[!htbp]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/plumTr_V.png}\\
@@ -133,11 +130,10 @@ diffusion of tracers and propagation.
 Otherwise, the mass balances may be worse but sufficient enough,
 depending on the accuracy the user wishes.
 
-
 \bigskip
 Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 \telkey{ACCURACY FOR DIFFUSION OF TRACERS} $= 10^{-9}$ in serial:
-%
+
 \begin{lstlisting}[language=TelFortran]
                         FINAL MASS BALANCE
         T =        1100.0000
@@ -171,7 +167,7 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 \telkey{ACCURACY FOR DIFFUSION OF TRACERS} $= 10^{-9}$ in parallel
 (4 processors):
-%
+
 \begin{lstlisting}[language=TelFortran]
 
 	                FINAL MASS BALANCE
@@ -205,7 +201,7 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-8}$ and
 \bigskip
 Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-14}$ and
 \telkey{ACCURACY FOR DIFFUSION OF TRACERS} $= 10^{-14}$ in serial:
-%
+
 \begin{lstlisting}[language=TelFortran]
                         FINAL MASS BALANCE
         T =        1100.0000
@@ -234,10 +230,9 @@ Balance for \telkey{ACCURACY FOR PROPAGATION} $= 10^{-14}$ and
         MASS EXITING (BOUNDARIES OR SOURCE) :    -11000.00
         MASS LOSS                           :    0.7525159E-08
 \end{lstlisting}
-%
+
 %\section{Conclusion}
-%%
+
 \bigskip
 To conclude, \telemac{3D} is able to compute the evolution and the conservation of
 tracers discharged by sources.
-%

@@ -1,4 +1,4 @@
-\chapter{Diffusion of tracers in 2D}
+\chapter{Diffusion of tracers in 2D (cone\_diffusion)}
 
 \section{Purpose}
 This test shows the performance of the finite volume diffusion schemes of
@@ -11,10 +11,10 @@ meshes.
 
 \subsection{Geometry and mesh}
 
-The dimensions of the domain are $[20 \times 20]~\rm{m}^2$.
+The dimensions of the domain are [20 $\times$ 20] m$^2$.
 Three meshes are used to compare their impact on the results depending 
-on the numerical scheme used. The meshes are plotted in Figure 
-~\ref{fig:cone_diffusion:meshes}.
+on the numerical scheme used. The meshes are plotted in
+Figure~\ref{fig:cone_diffusion:meshes}.
 
 \subsection{Initial condition}
 
@@ -27,7 +27,7 @@ a Gaussian and a Crenel.
 \centering
 \includegraphicsmaybe{[width=0.48\textwidth]}{../img/diffusiontracer_T1_type2_HEFE_0.png}
 \includegraphicsmaybe{[width=0.48\textwidth]}{../img/diffusiontracer_T2_type2_HEFE_0.png}
-\caption{Initial conditions for the two tracers}
+\caption{Initial conditions for the two tracers.}
 \label{t2d:cone_diffusion:initial_conditions}
 \end{figure}
 
@@ -56,7 +56,7 @@ a Gaussian and a Crenel.
  \centering
  \includegraphicsmaybe{[width=0.9\textwidth]}{../img/diffusiontracer_mesh0_zoom_type3.png}
 \end{minipage}
-  \caption{2D domain and unstructured, regular, distorted meshes (from top to bottom) with zoom view (right)}
+  \caption{2D domain and unstructured, regular, distorted meshes (from top to bottom) with zoom view (right).}
   \label{fig:cone_diffusion:meshes}
 \end{figure}
 
@@ -68,13 +68,13 @@ All the tests are carried out with Neumann boundary conditions on the walls.
 
 Tracer diffusion is activated and the following keywords are set:
 \begin{itemize}
-	\item\telkey{DIFFUSION OF TRACERS} = TRUE
-	\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 0.1;0.1
+\item\telkey{DIFFUSION OF TRACERS} = TRUE,
+\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 0.1;0.1.
 \end{itemize}
 The stability of the explicit finite volume diffusion schemes is garanted by
 choosing:
 \begin{itemize}
-	\item\telkey{DESIRED FOURIER NUMBER} = 0.9
+\item\telkey{DESIRED FOURIER NUMBER} = 0.9.
 \end{itemize}
 
 \subsection{Numerical parameters}
@@ -103,7 +103,7 @@ Simulation times for each of these cases with sequential and parallel runs
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_diffusiontracer_cpu_times_type3.png}
-  \caption{CPU times}\label{fig:cone_diffusion:cputime}
+  \caption{CPU times.}\label{fig:cone_diffusion:cputime}
 \end{figure}
 
 \subsection{Comparison of diffusion schemes}
@@ -113,7 +113,7 @@ Simulation times for each of these cases with sequential and parallel runs
  \includegraphicsmaybe{[width=0.45\textwidth]}{../img/t2d_diffusiontracer_vf_T1_type1_-1.png}
  \includegraphicsmaybe{[width=0.45\textwidth]}{../img/t2d_diffusiontracer_vf_T2_type1_-1.png}
  \caption{Results at final time in the longitudinal centerline of the domain for the
- two tracers in the case of the first mesh}
+ two tracers in the case of the first mesh.}
  \label{t2d:cone_diffusion:slices_tf}
 \end{figure}
 
@@ -142,7 +142,7 @@ Simulation times for each of these cases with sequential and parallel runs
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/diffusiontracer_T1_type3_RTPF1_-1.png}
 \end{minipage}
-  \caption{TPF (left) and RTPF (right) schemes for the unstructured, regular, distorted meshes (from top to bottom)}
+  \caption{TPF (left) and RTPF (right) schemes for the unstructured, regular, distorted meshes (from top to bottom).}
   \label{fig:cone_diffusion:T1_comparisons_tf_fv}
 \end{figure}
 
@@ -171,7 +171,7 @@ Simulation times for each of these cases with sequential and parallel runs
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/diffusiontracer_T1_type3_FE_-1.png}
 \end{minipage}
-  \caption{HEFE (left) and FE (right) schemes for the unstructured, regular, distorted meshes (from top to bottom)}
+  \caption{HEFE (left) and FE (right) schemes for the unstructured, regular, distorted meshes (from top to bottom).}
   \label{fig:cone_diffusion:T1_comparisons_tf_fe}
 \end{figure}
 

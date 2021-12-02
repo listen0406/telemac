@@ -1,4 +1,4 @@
-\chapter{Tracer wet/dry}
+\chapter{Tracer submitted to wetting and drying (tracer\_wet\_dry)}
 
 \section{Purpose}
 
@@ -21,8 +21,10 @@ Buoyant tracer is added to the model from a source at the middle of the domain (
 \item Froude Number \textbf{$F_r = \dfrac{U_0}{\sqrt{g \times H_0}} = 0.009$} where $g$ is the gravity acceleration.
 \end{itemize}
 
-\section{Geometry and Mesh}
-The model is a channel of length 2,000~m and width 100~m. A triangular mesh is constructed on the 2D domain with the following characteristics (see the Figure \ref{fig:tracerwetdry:Mesh}):
+\subsection{Geometry and Mesh}
+The model is a channel of length 2,000~m and width 100~m.
+A triangular mesh is constructed on the 2D domain with the following
+characteristics (see Figure \ref{fig:tracerwetdry:Mesh}):
 \begin{itemize}
 \itemsep0em
 \item 1,000 triangular elements,
@@ -45,7 +47,7 @@ The bathymetry is a simple sloped bed with constant gradient from $z$ = 0~m to $
   \caption{Longitudinal bathymetry profile of the Tracer wet/dry test case.}\label{fig:tracerwetdry:bathy1D}
 \end{figure}
 
-\section{Numerical parameters}
+\subsection{Numerical parameters}
 
 \subsection{Initial conditions}
 At the beginning of the simulation, the free surface level is constant and equal to 1.1~m.
@@ -85,7 +87,7 @@ The simulation parameters specific to each case are summed up in Table \ref{tab:
   \label{tab:tracerwetdry:cases}
 \end{table}
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 In the simulations, the Coriolis force and the wind effect are not taken into account.
 Besides, the viscosity is set as constant and equal to 0.1~m$^2$/s on
 horizontal directions and to 10$^{-6}$~m$^2$/s on the vertical directions.
@@ -337,5 +339,3 @@ This shows a behaviour of the characteristics scheme that is unwanted. The LEO P
 \telemac{3D} correctly simulates the buoyancy of an active tracer, with a good tracer and
 water mass conservation. In order to achieve this kind of simulations, one should use
 the recommanded schemes: LEO POSTMA or MURD.
-
-

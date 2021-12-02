@@ -1,5 +1,4 @@
-\chapter{Diffusion of tracers}
-%
+\chapter{Diffusion of tracers (tracer\_diffusion)}
 
 \section{Purpose}
 This test shows the performance of the finite volume diffusion schemes of
@@ -18,7 +17,7 @@ The mesh is made from a regular grid from which all squares are cut in half.
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/diffusion_mesh0.png}
-\caption{2D domain and mesh of the tracer\_diffusion test case}
+\caption{2D domain and mesh of the tracer\_diffusion test case.}
 \label{t2d:tracerdiffusion:mesh}
 \end{figure}
 
@@ -32,14 +31,14 @@ a Gaussian and a Crenel.
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=0.95\textwidth]}{../img/diffusion_dir_T1_FE_0.png}
-\caption{Initial condition of the first tracer}
+\caption{Initial condition of the first tracer.}
 \label{t2d:tracerdiffusion:mesh}
 \end{figure}
 
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=0.95\textwidth]}{../img/diffusion_dir_T2_FE_0.png}
-\caption{Initial condition of the second tracer}
+\caption{Initial condition of the second tracer.}
 \label{t2d:tracerdiffusion:mesh}
 \end{figure}
 
@@ -52,13 +51,13 @@ conditions at the inlet and outlet of the domain.
 
 Tracer diffusion is activated and the following keywords are set:
 \begin{itemize}
-	\item\telkey{DIFFUSION OF TRACERS} = TRUE
-	\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
+\item\telkey{DIFFUSION OF TRACERS} = TRUE,
+\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
 \end{itemize}
 The stability of the explicit finite volume diffusion schemes is garanted by
 choosing:
 \begin{itemize}
-	\item\telkey{DESIRED FOURIER NUMBER} = 0.9
+\item\telkey{DESIRED FOURIER NUMBER} = 0.9.
 \end{itemize}
 
 \subsection{Numerical parameters}
@@ -87,7 +86,8 @@ Simulation times for each of these cases with sequential and parallel runs
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.8\textwidth]}{../img/t2d_diffusion_dir_cpu_times.png}
-  \caption{CPU times (Dirichlet conditions case)}\label{fig:tracerdiffusion:cputime}
+  \caption{CPU times (Dirichlet conditions case).}
+  \label{fig:tracerdiffusion:cputime}
 \end{figure}
 
 \subsection{Comparison of diffusion schemes}
@@ -100,7 +100,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T1_0.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T1_0.png}
@@ -108,7 +108,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T1_3.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T1_3.png}
@@ -116,7 +116,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T1_6.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T1_6.png}
@@ -124,12 +124,12 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T1_9.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T1_9.png}
 \end{minipage}
-  \caption{Diffusion of the first tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right)}
+  \caption{Diffusion of the first tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right).}
   \label{fig:tracerdiffusion:T1_dir}
 \end{figure}
 
@@ -137,7 +137,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_0.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_0.png}
@@ -145,7 +145,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_3.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_3.png}
@@ -153,7 +153,7 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_6.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_6.png}
@@ -161,12 +161,12 @@ respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_dir_T2_9.png}
-\end{minipage}%
+\end{minipage}
 \begin{minipage}[t]{0.5\textwidth}
  \centering
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_diffusion_neu_T2_9.png}
 \end{minipage}
-  \caption{Diffusion of the second tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right)}
+  \caption{Diffusion of the second tracer with Dirichlet boundary conditions (left) and Neumann boundary conditions (right).}
   \label{fig:tracerdiffusion:T2_dir}
 \end{figure}
 

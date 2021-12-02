@@ -1,5 +1,4 @@
-% case name
-\chapter{canal}
+\chapter{Flow driven by a stage-discharge curve (canal)}
 
 \section{Description}
 
@@ -21,7 +20,7 @@ discharge using a stage-discharge curve $Q = f(Z)$.
 In all cases, the flow establishes a steady flow where the free surface
 is influenced by the friction on the bottom.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The first computation is initialised with a constant elevation equal to
 0.5 m and no velocity.
@@ -58,7 +57,8 @@ stage-discharge curve $Z = f(Q)$.
  \caption{Free surface at the steady state.}
  \label{t2d:canal:fig:freeSurface}
 \end{figure}
-\section{Mesh and numerical parameters}
+
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (Figure \ref{t2d:canal:fig:meshH})
 is made of 551 triangular elements (319 nodes).
@@ -80,10 +80,10 @@ The conjugate gradient
 is used for solving the propagation step (option 1) and
 the implicitation coefficients 
 for depth and velocities are respectively equal to 1 and 0.55. 
-%
+
 \section{Results}
 
-On Figure \ref{t2d:canal:fig:profiles}, the three free surface profiles
+In Figure \ref{t2d:canal:fig:profiles}, the three free surface profiles
 corresponding to each simulation are compared.
 These three results are in good agreement.
 We can also observe that the flow is completely symmetric without
