@@ -3,6 +3,9 @@
 
 This case is not properly saying a validation test case but more an example to
 demonstrate a possible solution for user to manage bridge in \telemac{2D}.
+
+\section{Description}
+
 In this case, the choice is done to represent the bridge as an obstacle to
 the flow (like a dike in the river bed) where \telemac{2D} will compute the
 overflowing discharge. Nevertheless, as the part of the discharge passing under
@@ -10,7 +13,7 @@ the bridge is not neglictible and also to allow the computation of the full
 hydrograph, the flow which passes under the bridge is taken in account by an
 internal singularity, under the form of a couple of source and sink nodes.
 
-\section{Geometry and mesh}
+\subsection{Geometry and mesh}
 
 A river reach with its major bed of 1,000~m long is crossed by a road in the
 middle.
@@ -33,7 +36,7 @@ Figure~\ref{fig:bridge:mesh} shows the mesh of the study.
 \caption{Mesh of the study.}\label{fig:bridge:mesh}
 \end{figure}
 
-\section{Boundaries}
+\subsection{Boundaries}
 
 Lateral:
 
@@ -65,11 +68,11 @@ Figure~\ref{fig:bridge:bathy} shows the bottom elevation.
 \caption{Topography of the model.}\label{fig:bridge:bathy}
 \end{figure}
 
-\section{Physical Parameters}
+\subsection{Physical Parameters}
 
 Turbulence: Model of constant viscosity with velocity diffusivity = 1~m$^2$/s.
 
-\section{Numerical Parameters}
+\subsection{Numerical Parameters}
 
 Type of advection:
 \begin{itemize}
@@ -104,7 +107,7 @@ Time data:
 \item Simulation duration = 45,000~s.
 \end{itemize}
 
-\section{ Results}
+\section{Results}
 
 Figure~\ref{fig:bridge:profile} illustrates the results on a longitudinal
 profile located in the middle of the main channel at 3 significant time-steps
@@ -129,13 +132,13 @@ lever upstream the dike.
 The simulation recover an equilibrium similar to the first one observed
 (see Figure \ref{fig:bridge:surf2}).
 
-\section{ Conclusions}
+\section{Conclusions}
 
 Bridge in \telemac{2D} could be taken in account by the combination of a local
 dike (which allows to represent the overflowing part) and some hydraulic
 structures which link the upstream and downstream of the dike.
 
-\section{ Figures}
+\section{Figures}
 
 \begin{figure}
 \centering
