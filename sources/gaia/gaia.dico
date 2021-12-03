@@ -697,7 +697,7 @@ INDEX = 39
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
-MNEMO = '????'
+MNEMO = 'GAI\_FILES(GAIGEO)\%FMT'
 CHOIX =
 'SERAFIN';
 'SERAFIND';
@@ -807,7 +807,7 @@ INDEX = 31
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
-MNEMO = '?????'
+MNEMO = 'GAI\_FILES(GAIRES)\%FMT'
 CHOIX =
 'SERAFIN';
 'SERAFIND';
@@ -1073,7 +1073,7 @@ INDEX = 33
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
-MNEMO = '?????'
+MNEMO = 'GAI\_FILES(GAIREF)\%FMT'
 CHOIX =
 'SERAFIN';
 'SERAFIND';
@@ -1107,7 +1107,7 @@ INDEX = 35
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
-MNEMO = '?????'
+MNEMO = 'GAI\_FILES(GAICOU)\%FMT'
 CHOIX =
 'SERAFIN';
 'SERAFIND';
@@ -1301,7 +1301,7 @@ INDEX = 34
 TAILLE = 1
 DEFAUT = 'SERAFIN '
 DEFAUT1 = 'SERAFIN '
-MNEMO = '?????'
+MNEMO = 'GAI\_FILES(GAIPRE)\%FMT'
 CHOIX =
 'SERAFIN';
 'SERAFIND';
@@ -2388,9 +2388,19 @@ RUBRIQUE1 =
 'NUMERICAL';'';''
 NIVEAU = 3
 AIDE =
-''
+'Choix possibles :
+\begin{itemize}
+\item 1 : classique ;
+\item 2 : frontal.
+Attention, avec 2, il faut une numerotation speciale des points.
+\end{itemize}'
 AIDE1 =
-''
+'Possible choices are:
+\begin{itemize}
+\item 1: classic,
+\item 2: frontal.
+Beware, with option 2, a special numbering of points is required.
+\end{itemize}'
 /
 NOM = 'STOCKAGE DES MATRICES'
 NOM1 = 'MATRIX STORAGE'
@@ -2400,15 +2410,30 @@ TAILLE = 0
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'OPTASS'
+CHOIX =
+'1="EBE classique"';
+'3="Stockage par segments"'
+CHOIX1 =
+'1="classical EBE"';
+'3="Edge-based storage"'
 RUBRIQUE =
 'NUMERIQUE';'';''
 RUBRIQUE1 =
 'NUMERICAL';'';''
 NIVEAU = 1
 AIDE =
-''
+'Permet de definir la methode de stockage des matrices.
+Les choix possibles sont :
+\begin{itemize}
+\item 1 : EBE classique ;
+\item 3 : stockage par segments.
+\end{itemize}'
 AIDE1 =
-''
+'Defines the method to store matrices. The possible choices are:
+\begin{itemize}
+\item 1: classical EBE,
+\item 3: edge-based storage.
+\end{itemize}'
 /
 NOM = 'DECENTREMENT POUR LE CHARRIAGE'
 NOM1 = 'UPWINDING FOR BEDLOAD'
@@ -3487,9 +3512,9 @@ RUBRIQUE1 =
 'NON COHESIVE';'BEDLOAD';''
 NIVEAU = 1
 AIDE =
-'calcul avec charriage'
+'Active le charriage pour tous les sables'
 AIDE1 =
-''
+'Enables bedload for all sands'
 /
 NOM = 'FORMULE DE TRANSPORT SOLIDE POUR TOUS LES SABLES'
 NOM1 = 'BED-LOAD TRANSPORT FORMULA FOR ALL SANDS'
@@ -3587,6 +3612,10 @@ RUBRIQUE =
 'NON COHESIF';'CHARRIAGE';''
 RUBRIQUE1 =
 'NON COHESIVE';'BEDLOAD';''
+AIDE =
+'Coefficient alpha pour la formule de Meyer-Peter and Muller'
+AIDE1 =
+'Alpha coefficient for Meyer-Peter and Muller formula'
 /
 NOM = 'MODELE DE LIT'
 NOM1 = 'BED MODEL'
