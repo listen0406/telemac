@@ -48,7 +48,6 @@ CONTINUITY CORRECTION             = YES
 /************************************
 /NUMBER OF TRACERS = 1
 / initial values of         SS,SF,C,CSS,CFF
-/INITIAL VALUES OF TRACERS = 1.;0.2;4.9;5.5;0.7
 INITIAL VALUES OF TRACERS = 1.00;0.0;0;1.0;0.0
 /************************************
 /  WATER QUALITY
