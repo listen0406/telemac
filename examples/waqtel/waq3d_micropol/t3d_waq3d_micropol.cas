@@ -1,12 +1,6 @@
 / This case validates the MICROPOL process for 3D case
 /  of  WAQTEL module
 /
-/  Version V7P2
-/  HP Z600 Nag compiler      1 proc : 1min13s   version 7.2 26/10/2016
-/  HP Z600 Nag compiler      8 proc : 24 s      version 7.2 26/10/2016
-/  HP Z600 Intel compiler    1 proc : 4min48s   version 7.2 26/10/2016
-/  HP Z600 Intel compiler    8 proc : 1min 8s   version 7.2 26/10/2016
-/
 /****************************************************
 TITLE = 'Water Quality- micropol  process for Channel'
 /****************************************************
@@ -15,7 +9,7 @@ TITLE = 'Water Quality- micropol  process for Channel'
 /---------------------------------------------------
 FORTRAN FILE             : 'user_fortran'
 GEOMETRY FILE            = 'geo_waq3d_micropol.slf'
-BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol.cli'
+BOUNDARY CONDITIONS FILE = 'conlim.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol.slf'
 
@@ -25,10 +19,10 @@ BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol.cli'
 /SIMULATION TIME : 1 YEAR
 
 GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 1000
+LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
-TIME STEP                        = 3600.
-NUMBER OF TIME STEPS             = 3200
+TIME STEP                        = 1.
+NUMBER OF TIME STEPS             = 1000
 NUMBER OF HORIZONTAL LEVELS        = 5
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H'
@@ -44,10 +38,13 @@ INITIAL DEPTH      = 1.
 /----------------------------
 LAW OF BOTTOM FRICTION               = 0
 /----------------------------
-/          TRACER
+/          BOUNDARY CONDITIONS
 /----------------------------
-/INITIAL VALUES OF TRACERS = 50.;3.;0.01;2.9;9.0
-INITIAL VALUES OF TRACERS = 0.00;0.0;0;0.0;0.0
+PRESCRIBED VELOCITIES     = 0.1;0.1
+PRESCRIBED ELEVATIONS     = 1. ;1. ; 1. ; 1.
+/ initial values of         SS,SF,C,CSS,CFF
+INITIAL VALUES OF TRACERS = 0.;0.;0.;0.;0.
+PRESCRIBED TRACERS VALUES = 1.;0.;0.;0.;0.; 1.;0.;0.;0.;0.
 /************************************
 /  WATER QUALITY
 /************************************
@@ -60,3 +57,9 @@ ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
 /
 / DEFAULT VALUE UNTIL V8P0 KEPT FOR NON REGRESSION
 SCHEME FOR DIFFUSION OF TRACERS = 1
+
+COEFFICIENT FOR VERTICAL DIFFUSION OF TRACERS =
+1.E-6;0;1.E-6;1.E-6;0
+
+COEFFICIENT FOR HORIZONTAL DIFFUSION OF TRACERS=
+1.E-6;0;1.E-6;1.E-6;0

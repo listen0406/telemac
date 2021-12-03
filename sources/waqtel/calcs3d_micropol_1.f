@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_MICROPOL_1
 !                    **************************
      & (NPOIN2,BTABOF,TN,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
+     &  T2_1,T3_1,T3_2,DEBUG)
 !
 !
 !***********************************************************************
@@ -52,7 +52,7 @@
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,
      &  RO0,
-     &  IND_SS,IND_SF,IND_CSS
+     &  IND_SS,IND_SF,IND_CSS,SED,RS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOL_1 => CALCS3D_MICROPOL_1
 !
       IMPLICIT NONE
@@ -63,7 +63,7 @@
       INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BTABOF
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T3_1,T3_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -86,13 +86,13 @@
 !
       CALL TAUB_WAQTEL(CF,RO0,T2_1,NPOIN2,UN,VN)
 !
-!     DEPOTION PROBABILITY (SED): STOCKED IN T2_2==>2D TABLE
+!     DEPOTION PROBABILITY (SED): STOCKED IN SED==>2D TABLE
 !
-      CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
+      CALL DEPOS_FX(SED,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
 !
-!     EROSION FLUX (RS): STOCKED IN T2_3 ==> 2D TABLE
+!     EROSION FLUX (RS): STOCKED IN RS ==> 2D TABLE
 !
-      CALL EROSION_FX(T2_3,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
+      CALL EROSION_FX(RS,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
      &                NPOIN2)
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 4'
@@ -106,14 +106,14 @@
 !
 !     BED SOURCES
 !      DO I=1,NPOIN2
-!        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
+!        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-SED%R(I)
 !      ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
       DO I=1,NPOIN2
-         BTABOF%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
+         BTABOF%ADR(IND_SS)%P%R(I)=-SED%R(I)
       ENDDO
-      WRITE(LU,*) 'SED = ',-T2_2%R(I)
+      WRITE(LU,*) 'SED = ',-SED%R(I)
       WRITE(LU,*) 'ICI'
 
       RETURN
