@@ -1,3 +1,8 @@
+Release V8P4 Breach (09/03/2024)
+================================
+
+TELEMAC-2D: add failure criteria for breach initiation.
+
 Release V8P4R0 (01/12/2022)
 ===========================
 
