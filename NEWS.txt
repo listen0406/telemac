@@ -1,4 +1,4 @@
-Release V8P3R0 (03/12/2021)
+Release V8P3R0 (06/12/2021)
 ===========================
 
 GAIA: fix CSRATIO computation, now allocated as block of vectors.
