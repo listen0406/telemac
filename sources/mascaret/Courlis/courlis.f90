@@ -98,6 +98,7 @@ use M_LimiteDepot_I
 use M_compute_bedload_I
 use M_compute_suspension_I
 use M_Bilan_Courlis_I
+use M_Bilan_Bedload_I
 
 use M_MY_GLOBAL_VAR_SED
 
@@ -367,6 +368,37 @@ use M_MY_GLOBAL_VAR_SED
   If (Erreur%Numero /= 0) Then
     return
   Endif
+!=========================================================================
+! Bilan pour le charriage
+!=========================================================================
+  if(bedload_option) then
+    call Bilan_bedload  ( &
+     FluxVase          ,  & ! Bilan sur les flux de vases
+     FluxSable         ,  & ! Bilan sur les flux de sables
+     MasseVase         ,  & ! Bilan sur les masses de vases
+     MasseSable        ,  & ! Bilan sur les masses de sables
+     DepotCumulCouche  ,  & ! Depot cumule /profil et /couche (> 0 depot, < 0 erosion)
+     VolSedDepot       ,  & ! Volume de sedimt depose depuis debut du calcul
+     DeltaSurfaceSed   ,  & ! Variation de la surface sedimentaire
+     CVase             ,  & ! Concentration des vases en suspension
+     CSable            ,  & ! Concentration des sables en suspension
+     QVaseCouche       ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
+     QSableCouche      ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
+     QVase             ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+     QSable            ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+     QApportVase       ,  & ! Flux de d'apport lineaires des vases
+     QApportSable      ,  & ! Flux de d'apport lineaires des sables
+!     DeltaH            ,  & ! Variation de hauteur sedimentaire en chaque point des profils
+     DtCourlis         ,  & ! Pas de temps
+     ProfilCourlis     ,  & ! Profils sedimentaires
+     ProfilCourlis%Abs ,  & ! Abscisse des sections de calcul (ProfilCourlis%Abs)
+     Zsurf1            ,  & ! Cote de la surface libre
+     Vit1              ,  & ! Vitesse moyenne par section
+     Sm1               ,  & ! Surface mouillee
+     CoucheSed         ,  & ! Parametres sedimentaires des differentes couches
+     Erreur            )
+
+  endif !bedload_option
 
 !=========================================================================
 ! Deallocation des tableaux locaux

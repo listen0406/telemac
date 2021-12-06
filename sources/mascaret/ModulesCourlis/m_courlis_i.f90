@@ -102,6 +102,7 @@ use M_LimiteDepot_I
 use M_compute_bedload_I
 use M_compute_suspension_I
 use M_Bilan_Courlis_I
+use M_Bilan_Bedload_I
 
 use M_MY_GLOBAL_VAR_SED
 

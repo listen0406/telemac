@@ -311,6 +311,7 @@ files:
   ModulesCourlis|m_bilan_masse_t.f90
   ModulesCourlis|m_my_global_var_sed.f90
   ModulesCourlis|m_bilan_courlis_i.f90
+  ModulesCourlis|m_bilan_bedload_i.f90
   ModulesCourlis|m_loi_conc_t.f90
   ModulesCourlis|m_cl_courlis_t.f90
   ModulesCourlis|m_qcl_courlis_i.f90
@@ -545,6 +546,7 @@ files:
   PretraitCourlis|lecloiconc.f90
   PretraitCourlis|pretrait_courlis.f90
   PretraitCourlis|testgeom.f90
+  Courlis|bilan_bedload.f90
   Courlis|bilan_courlis.f90
   Courlis|calcapport.f90
   Courlis|convec_vf.f90
