@@ -12,6 +12,9 @@ LIQUID BOUNDARIES FILE    = 't2d_breach.liq'
 RESULTS FILE              = 'r2d_breach.slf'
 PREVIOUS COMPUTATION FILE = 'ini_breach.slf'
 BREACHES DATA FILE        = 'breach.txt'
+/BREACHES DATA FILE        = 'breach_crit4+5.txt'
+/FORTRAN FILE              = 'user_fortran'
+/FORMATTED RESULTS FILE    = 'crit4+5_evolutions.txt'
 /
 /---------------------------------------------------------------------
 / ENTREES-SORTIES, GENERALITES
