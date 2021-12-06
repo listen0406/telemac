@@ -19,7 +19,7 @@ RESULTS FILE                 = 'r2d_trapeze.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,Q,T1'
 /
 GRAPHIC PRINTOUT PERIOD          = 30
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 TIME STEP                        = 0.5
 NUMBER OF TIME STEPS             = 7200

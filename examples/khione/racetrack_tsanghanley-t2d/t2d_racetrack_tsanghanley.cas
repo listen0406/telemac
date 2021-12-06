@@ -20,7 +20,7 @@
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T*'
 /
  GRAPHIC PRINTOUT PERIOD          = 60
- LISTING PRINTOUT PERIOD          = 600
+ LISTING PRINTOUT PERIOD          = 3000
 / MASS-BALANCE                     = YES
 /
  DURATION                         = 600

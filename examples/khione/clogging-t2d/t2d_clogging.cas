@@ -23,7 +23,7 @@ RESULTS FILE                 = 'r2d_clogging_v01.slf'
 /
  VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1'
  GRAPHIC PRINTOUT PERIOD          = 36000
- LISTING PRINTOUT PERIOD          = 500
+ LISTING PRINTOUT PERIOD          = 1500
  MASS-BALANCE                     = YES
  TIME STEP                        = 1.
  DURATION                         = 15000

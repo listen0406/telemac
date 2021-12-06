@@ -21,7 +21,7 @@ RESULTS FILE				= 'r2d_yen-exp_multi.slf'
 /----------------------------------------------------------------------/
 /
 TITLE             = 'Flow and graded sediment transport in a 180-bend'
-LISTING PRINTOUT PERIOD                 = 1000
+LISTING PRINTOUT PERIOD                 = 6000
 GRAPHIC PRINTOUT PERIOD                 = 4000
 VARIABLES FOR GRAPHIC PRINTOUTS         = 'U,V,S,B,H,Q,M,W'
 /

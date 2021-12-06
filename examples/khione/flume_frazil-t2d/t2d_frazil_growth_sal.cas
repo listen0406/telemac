@@ -25,7 +25,7 @@ RESULTS FILE                 = 'r2d_growth_salinity.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T1,T2'
 /
 GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 360
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 3600
