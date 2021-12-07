@@ -1,10 +1,5 @@
 \chapter{Deferl\_bj78}
 %
-
-% - Purpose & Problem description:
-%     These first two parts give reader short details about the test case,
-%     the physical phenomena involved and specify how the numerical solution will be validated
-%
 \section{Purpose}
 %
 The aim of this case is to test the modelisation of depth-induced breaking. The
@@ -50,10 +45,6 @@ waves and bottom slope. To that purpose the following keyword are provided:
 DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT GAMMA1} for $\gamma_1$ and {\it
 DEPTH-INDUCED BREAKING 1 (BJ) COEFFICIENT GAMMA2} for $\gamma_2$.
 
-% - Reference:
-%     This part gives the reference solution we are comparing to and
-%     explicits the analytical solution when available;
-%
 %
 %\subsection{Reference}
 %
@@ -128,7 +119,7 @@ has 24 angles and 25 frequences spread on a geometric progression common ratio
 %
 \section{Results}
 %
-Figure \ref{resultbj1} displays the significant wave heights as computed by
+Figure \ref{result_oldresult} displays the significant wave heights as computed by
 \tomawac. One can see that \tomawac results are quite similar to the laboratory
 data.
 
@@ -140,8 +131,16 @@ not taken into account.
 \centering
 \includegraphics[width=0.5\textwidth]{results.png}
  \caption{comparison of the significative wave heigths}
+\label{result_oldresult}
+\end{figure}
+
+\begin{figure} [!h]
+\centering
+\includegraphics[width=0.5\textwidth]{../img/hm0_section1d.png}
+ \caption{actual wave heigth}
 \label{resultbj1}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.75\textwidth]}{../img/results.png}

@@ -118,14 +118,28 @@ class VnvStudy(AbstractVnvStudy):
                 legend_labels="bottom",
                 poly=[[0, 6], [25, 6]],
                 record=-1,
-                fig_size=(12, 7),
+                fig_size=(12, 4),
                 fig_name='img/section1d')
 
+        # Plotting FOND over polyline over records 0
+        vnv_plot1d_polylines(\
+                'WAVE HEIGHT HM0',
+                res_vnv_1_wacres,
+                y_label="HM0(m)",
+                ylim=[0,0.25],
+                legend_labels="Hm0 (m)",
+                poly=[[0, 6], [25, 6]],
+                record=-1,
+                fig_size=(12, 4),
+                fig_name='img/hm0_section1d')
+
         #Plotting mesh
-        vnv_plot2d('',
+        vnv_plot2d('FOND',
                    res_vnv_1_wacgeo,
+                   filled_contours=True,
+                   legend_labels="bottom (m)",
                    plot_mesh=True,
-                   fig_size=(12, 7),
+                   fig_size=(12, 5),
                    fig_name='img/mesh')
 
 
@@ -134,7 +148,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(12, 7),
+                   fig_size=(12, 5),
                    fig_name='img/results')
 
 
@@ -143,7 +157,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(12, 7),
+                   fig_size=(12, 5),
                    fig_name='img/results3')
 
 
@@ -152,7 +166,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_4_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(12, 7),
+                   fig_size=(12, 5),
                    fig_name='img/results4')
 
 
@@ -161,7 +175,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_4_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(12, 7),
+                   fig_size=(12, 5),
                    fig_name='img/beta4')
 
         # Closing files
