@@ -10,6 +10,7 @@ Subroutine Courlis  (  &
   QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
   QVase           ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
   QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+  QSed            ,  & ! Debit solide en charriage
   QApportVase     ,  & ! Flux de d'apport lineaires des vases
   QApportSable    ,  & ! Flux de d'apport lineaires des sables
   TauH            ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)
@@ -140,7 +141,7 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)          , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)          , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)          , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)          , dimension(:)  , intent(  out) :: QVase, QSable
+  real(DOUBLE)          , dimension(:)  , intent(  out) :: QVase, QSable, QSed
   real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportVase
   real(DOUBLE)          , dimension(:)  , intent(  out) :: QApportSable
   real(DOUBLE)          , dimension(:,:), intent(  out) :: TauH, TauE, Ceq

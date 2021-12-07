@@ -532,7 +532,7 @@ program HOMERE_MASCARET
 
    ! Parametres de l'evolution sedimentaire
    real(DOUBLE), dimension(:)  , pointer :: CVase, CSable => null()
-   real(DOUBLE), dimension(:)  , pointer :: QVase, QSable => null()
+   real(DOUBLE), dimension(:)  , pointer :: QVase, QSable, Qsed => null()
    real(DOUBLE), dimension(:,:), pointer :: QVaseCouche, QSableCouche => null()
    real(DOUBLE), dimension(:)  , pointer :: QApportVase, QapportSable => null()
    real(DOUBLE), dimension(:,:), pointer :: TauH, TauE, Ceq => null()
@@ -1292,6 +1292,15 @@ program HOMERE_MASCARET
       Erreur%ft   = err_5
       Erreur%ft_c = err_5c
       call TRAITER_ERREUR (Erreur, 'QVase')
+      stop
+    Endif
+
+    Allocate(QSed(NbProfCourlis + 2), STAT = retour)
+    If (retour /= 0) Then
+      Erreur%Numero = 5
+      Erreur%ft   = err_5
+      Erreur%ft_c = err_5c
+      call TRAITER_ERREUR (Erreur, 'QSed')
       stop
     Endif
 
@@ -2780,8 +2789,12 @@ program HOMERE_MASCARET
     If (suspension_option) Then
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
+    Else
+      CVase(:)                  = W0
+      CSable(:)                 = W0
     Endif
       QVase(:)                  = W0
+      QSed(:)                   = W0
       QSable(:)                 = W0
       QVaseCouche(:,:)          = W0
       QSableCouche(:,:)         = W0
@@ -2923,6 +2936,7 @@ program HOMERE_MASCARET
         QSableCouche     ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
         QVase            ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
         QSable           ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
+        QSed             ,  & ! Debit solide en charriage
         QApportVase      ,  & ! Flux de d'apport lineaires des vases
         QApportSable     ,  & ! Flux de d'apport lineaires des sables
         TauH             ,  & ! Contrainte hydraulique locale (depend du tirant d'eau local)

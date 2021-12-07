@@ -11,7 +11,7 @@ Subroutine Bilan_bedload (  &
     CSable              ,  & ! Concentration des sables en suspension
     QVaseCouche         ,  & ! Flux de depot des vases par couche (> 0 depot, < 0 erosion)
     QSableCouche        ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-    QVase               ,  & ! Flux de depot des vases (> 0 depot, < 0 erosion)
+    QSed                ,  & ! Debit solide en charriage
     QSable              ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase         ,  & ! Flux de d'apport lineaires des vases
     QApportSable        ,  & ! Flux de d'apport lineaires des sables
@@ -74,7 +74,7 @@ use M_MY_GLOBAL_VAR_SED
   real(DOUBLE)           , dimension(:)  , intent(in) :: CVase, CSable
   real(DOUBLE)           , dimension(:,:), intent(in) :: QVaseCouche
   real(DOUBLE)           , dimension(:,:), intent(in) :: QSableCouche
-  real(DOUBLE)           , dimension(:)  , intent(in) :: QVase, QSable
+  real(DOUBLE)           , dimension(:)  , intent(in) :: QSable, Qsed
   real(DOUBLE)           , dimension(:)  , intent(in) :: QApportVase
   real(DOUBLE)           , dimension(:)  , intent(in) :: QApportSable
 !  real(DOUBLE)           , dimension(:,:), intent(in) :: DeltaH
@@ -98,6 +98,7 @@ use M_MY_GLOBAL_VAR_SED
 
   real(DOUBLE) :: MasseVaseEauPrec, MasseSableEauPrec ! Masse de sediment presente dans l'eau au pas de tps precedent
 
+  real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj                                    ! abscisse longitudinale
   real(DOUBLE), dimension(:), allocatable :: FluxVaseCouche, FluxSableCouche
 
 ! Traitement des erreurs
@@ -141,24 +142,38 @@ use M_MY_GLOBAL_VAR_SED
     return
   End if
 
+  Allocate(Yi(NbProfil+1),STAT=retour)
+  Allocate(Yj(NbProfil+1),STAT=retour)
 
 !=========================================================================
 !	Calcul des flux
 !=========================================================================
 
 ! Initialisation
-  FluxVase%Apport  = W0
   FluxSable%Apport = W0
-  FluxVase%Depot   = W0
   FluxSable%Depot  = W0
   Do k = 1, NbCouche
-    FluxVaseCouche  = W0
-    FluxSableCouche = W0
+    MasseSable%DepotCouche(k) = W0
   Enddo
 
+! Flux de sediment entrant dans le bief
+  FluxSable%Entrant = Qsed(1)
+  FluxSable%Sortant = Qsed(NbProfil+1)
+
+! Bilan sur les evolutions
+  Yj = ProfilCourlis%Abs
+  Do i = 1, NbProfil
+    Yi(i+1) = Yj(i)
+  Enddo
+  Yi(1) = Yi(3) - (Yi(3) - Yi(2))
+  Do i = 1, NbProfil
+    FluxSable%Apport = FluxSable%Apport + QApportSable(i)
+    MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
+                                Vsed(i) * (Yi(i+1) - Yi(i))
+  Enddo
 
   Deallocate(FluxVaseCouche, FluxSableCouche)
-
+  Deallocate(Yi)
 
 !  Erreur%arbredappel = arbredappel_old
 

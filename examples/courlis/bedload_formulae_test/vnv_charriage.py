@@ -16,7 +16,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 1
-        self.tags = ['courlis']
+        self.tags = ['courlis','mascaret']
 
     def _pre(self):
         """
@@ -196,8 +196,6 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons('vnv_'+str(num)+':listing_courlis',
                                 'ref_'+str(num)+'.listingcourlis',
                                 eps=[1e-15],
-                                var1='Flux massique de sable',
-                                var2='Flux massique de sable',
                                 masc=True)
 
 
