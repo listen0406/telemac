@@ -1,4 +1,8 @@
-main
+Latest developments on main
+===========================
+
+
+Release V8P3R0 (06/12/2021)
 ===========================
 
 GAIA: fix CSRATIO computation, now allocated as block of vectors.
@@ -132,7 +136,7 @@ GAIA: fix deallocation issue with advection velocity
 PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
-Release V8P2R0 (01/12/20)
+Release V8P2R0 (01/12/2020)
 ===========================
 
 WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes
