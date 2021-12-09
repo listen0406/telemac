@@ -93,12 +93,12 @@ use M_MY_GLOBAL_VAR_SED
   integer :: i, j, k     ! Compteurs
   integer :: NbProfil    ! Nombre de sections de calcul
   integer :: NbCouche    ! Nombre de couches sedimentaires
-  integer :: NPt
   real(DOUBLE) :: Err
 
   real(DOUBLE) :: MasseVaseEauPrec, MasseSableEauPrec ! Masse de sediment presente dans l'eau au pas de tps precedent
 
-  real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj                                    ! abscisse longitudinale
+  real(DOUBLE), dimension(:)  , allocatable :: Yi,Yj                                   ! abscisse longitudinale
+  integer, dimension(:)  , allocatable :: NPt                                   ! abscisse longitudinale
   real(DOUBLE), dimension(:), allocatable :: FluxVaseCouche, FluxSableCouche
 
 ! Traitement des erreurs
@@ -144,6 +144,7 @@ use M_MY_GLOBAL_VAR_SED
 
   Allocate(Yi(NbProfil+1),STAT=retour)
   Allocate(Yj(NbProfil+1),STAT=retour)
+  Allocate(NPt(NbProfil),STAT=retour)
 
 !=========================================================================
 !	Calcul des flux
@@ -152,28 +153,34 @@ use M_MY_GLOBAL_VAR_SED
 ! Initialisation
   FluxSable%Apport = W0
   FluxSable%Depot  = W0
-  Do k = 1, NbCouche
-    MasseSable%DepotCouche(k) = W0
+  Yj = ProfilCourlis%Abs
+  Do i = 1, NbProfil
+    Yi(i+1) = Yj(i)
+    NPt(i) = ProfilCourlis(i)%NbPoint
   Enddo
+  Yi(1) = Yi(3) - (Yi(3) - Yi(2))
 
 ! Flux de sediment entrant dans le bief
   FluxSable%Entrant = Qsed(1)
   FluxSable%Sortant = Qsed(NbProfil+1)
+  MasseSable%Entrant = MasseSable%Entrant + FluxSable%Entrant * Dt
+  MasseSable%Sortant = MasseSable%Sortant + FluxSable%Sortant * Dt
 
 ! Bilan sur les evolutions
-  Yj = ProfilCourlis%Abs
-  Do i = 1, NbProfil
-    Yi(i+1) = Yj(i)
-  Enddo
-  Yi(1) = Yi(3) - (Yi(3) - Yi(2))
-  Do i = 1, NbProfil
+  MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
+                              Vsed(i) * (Yj(2) - Yj(1)) / W2
+  Do i = 2, NbProfil-1
     FluxSable%Apport = FluxSable%Apport + QApportSable(i)
     MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
-                                Vsed(i) * (Yi(i+1) - Yi(i))
+                               Vsed(i) * (Yj(i+1) - Yj(i-1)) / W2
   Enddo
+  MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
+                              Vsed(i) * (Yj(NbProfil) - Yj(NbProfil-1)) / W2
+
+
 
   Deallocate(FluxVaseCouche, FluxSableCouche)
-  Deallocate(Yi)
+  Deallocate(Yi,Yj,NPt)
 
 !  Erreur%arbredappel = arbredappel_old
 
