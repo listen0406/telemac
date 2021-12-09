@@ -68,6 +68,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
@@ -77,6 +78,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+
         #  sorption
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
@@ -89,6 +91,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_waq2d_micropol.cas',
                        cas=cas)
         del cas
+
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
@@ -102,6 +105,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
 
         del cas
+
         # sedimentation and desorption with decay
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
@@ -131,11 +135,9 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
 
-
-
     def _check_results(self):
         """
-k        Post-treatment processes
+        Post-treatment processes
         """
 
         # Comparison with the last time frame of the reference file.
@@ -153,6 +155,26 @@ k        Post-treatment processes
                             'vnv_2:T2DRES',
                             eps=[1.E-15])
 
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_4:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'vnv_8:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'vnv_10:T2DRES',
+                            eps=[1.E-15])
+
 
     def _post(self):
         """
@@ -163,6 +185,16 @@ k        Post-treatment processes
         import matplotlib.pyplot as plt
         from postel.plot1d import plot1d
 
+        # Getting geometry file
+        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+
+        # Plotting mesh
+        vnv_plot2d('',
+                   geo,
+                   plot_mesh=True,
+                   fig_size=(10, 4.5),
+                   fig_name='img/res_mesh')
+
         # Getting files
         for res_name, name in [('vnv_1:T2DRES', '1_0_0_1_0'),
                                ('vnv_3:T2DRES', '1_0_1_0_0'),
@@ -171,12 +203,6 @@ k        Post-treatment processes
                                ('vnv_9:T2DRES', '1_0_0_1_0_decay')]:
             res = TelemacFile(self.get_study_file(res_name))
 
-        # Plotting mesh
-            vnv_plot2d('',
-                       res,
-                       plot_mesh=True,
-                       fig_size=(10, 4.5),
-                       fig_name='img/res_mesh')
             #
 #            Plotting final condition for Traceur 1 (at -1)
            # vnv_plot2d('Traceur 1',
@@ -212,50 +238,49 @@ k        Post-treatment processes
             plot1d(ax, times, data1[0, :],
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
-                   plot_label='SPM(SS)')
+                   plot_label='SPM ($SS$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data2[0, :],
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
-                   plot_label='Bed sediment(SF)')
+                   plot_label='Bed sediment ($SF$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data3[0, :],
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
-                   plot_label='Dissolved micropollutant(C)')
+                   plot_label='Dissolved micropollutant ($C$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data4[0, :],
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
-                   plot_label='Adsorbed suspended load(Cs)')
+                   plot_label='Adsorbed suspended load ($C_{SS}$)')
 #           ax.plot(x, data, label=plot_label, **kwargs)
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data5[0, :],
                    x_label='$t$ (days)',
                    y_label='tracer concentration',
-                   plot_label='Adsorbed bed sediment(Cf)')
+                   plot_label='Adsorbed bed sediment ($C_{ff}$)')
             if name != "1_0_1_0_0_w_0":
                 xl = np.linspace(0, max(times), 30)
                 yl = [math.exp(-4*10**(-7)*np.array(x*3600*24)) for x in xl]
-                ax.plot(xl, yl, "o", label="SS analytic")
+                ax.plot(xl, yl, "o", label="$SS$ analytical")
                 xl = np.linspace(0, max(times), 30)
                 yl = [1-math.exp(-4*10**(-7)*np.array(x*3600*24)) for x in xl]
-                ax.plot(xl, yl, "o", label="SF analytic", color='r')
+                ax.plot(xl, yl, "o", label="$SF$ analytical", color='r')
             if name == "1_0_1_0_0_w_0":
                 xl = np.linspace(0, max(times), 30)
-                yl = [1/2-0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
-                ax.plot(xl, yl, "o", label="Cs analytic")
+                yl = [0.5-0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C_{SS}$ analytical")
                 xl = np.linspace(0, max(times), 30)
-                yl = [1/2+0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
-                ax.plot(xl, yl, "o", label="C analytic", color='r')
+                yl = [0.5+0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C$ analytical", color='r')
 
-                            # Displaying legend
+            # Displaying legend
             ax.legend()
-
 
             fig_name = 'img/res_tracers_{}'.format(name)
             print(" "*8+'~> Plotting '+fig_name)

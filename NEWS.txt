@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+WAQTEL: updated example test cases and documentation:
+  - Added 5 test cases to assess each set of equations for sorption, desorption, decay and sedimentation
+  - Updated documentation with units and more thorough explanations
+
 PYTHON: several issues are fixed
  - The ASCII banner now correctly displays the version when using released sources
  - TELEMAC-MASCARET can be compiled on Windows in dynamic mode
@@ -45,9 +49,6 @@ COURLIS: New option in bedload module for boundary condition, equilibrium bedloa
 
 Release V8P3R0 (06/12/2021)
 ===========================
-WAQTEL: updated example test cases and documentation:
-	- Added 5 test cases to assess each set of equations for sorption, desorption, decay and sedimentation
-	- Updated documentation with units and more thorough explanations
 
 GAIA: fix CSRATIO computation, now allocated as block of vectors.
 
