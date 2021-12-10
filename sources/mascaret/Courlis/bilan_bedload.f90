@@ -168,14 +168,14 @@ use M_MY_GLOBAL_VAR_SED
 
 ! Bilan sur les evolutions
   MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
-                              Vsed(i) * (Yj(2) - Yj(1)) / W2
+                              Vsed(1) * (Yj(2) - Yj(1)) / W2
   Do i = 2, NbProfil-1
     FluxSable%Apport = FluxSable%Apport + QApportSable(i)
     MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
-                               Vsed(i) * (Yj(i+1) - Yj(i-1)) / W2
+                               Vsed(i) * (Yj(i+1) - Yj(i))
   Enddo
   MasseSable%DepotCouche(1) = MasseSable%DepotCouche(1) + &
-                              Vsed(i) * (Yj(NbProfil) - Yj(NbProfil-1)) / W2
+                              Vsed(NbProfil) * (Yj(NbProfil) - Yj(NbProfil-1)) / W2
 
 
 
