@@ -88,15 +88,15 @@
 !
 !     DEPOTION PROBABILITY (SED): STOCKED IN SED==>2D TABLE
 !
-      CALL DEPOS_FX(SED,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
+!     CALL DEPOS_FX(SED,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
 !
 !     EROSION FLUX (RS): STOCKED IN RS ==> 2D TABLE
 !
       CALL EROSION_FX(RS,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
      &                NPOIN2)
 !
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 4'
-!
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_1, STEP 1'
+      IF(DEBUG.GT.0)WRITE(LU,*)'RS = ',RS%R(10)
 !
 !     =======================================
 !     LET'S NOW COMPUTE SOURCE TERMS
@@ -111,10 +111,9 @@
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
       DO I=1,NPOIN2
-         BTABOF%ADR(IND_SS)%P%R(I)=-SED%R(I)
+         BTABOF%ADR(IND_SS)%P%R(I)=RS%R(I)         
       ENDDO
-      WRITE(LU,*) 'SED = ',-SED%R(I)
-      WRITE(LU,*) 'ICI'
+
 
       RETURN
       END
