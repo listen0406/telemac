@@ -135,7 +135,35 @@ class TelemacCas():
 
         # ~~ clean comments
         core = []
+        multiline = ''
+
+        def contains_multiple_line(line):
+            """
+            Check if a line contain a single ' (handle case when that ' is in
+            the keyword name)
+            """
+            if line.count("'") % 2 == 1:
+                start = 0
+                for _ in range(line.count("'")):
+                    pos = line.find("'", start)
+                    if pos == 0:
+                        start = pos
+                        continue
+                    if pos == len(line)-1:
+                        start = pos
+                        continue
+                    # Detection of X'X (' in keyword name)
+                    if re.match(line[pos-1:pos+2], r"[A-Z]'[A-Z]"):
+                        return True
+                    start = pos
+
+                return False
+
+            return False
+
         for line in lines:
+            # We keep raw_line in which we do not replace '' by ' (for
+            # detection of multiple line)
             line = line.replace('"""', "'''")\
                        .replace('"', "'")\
                        .replace("''", '"')
@@ -144,7 +172,16 @@ class TelemacCas():
             line = proc.group('before').strip() + ' '
             proc = re.match(EMPTY_LINE, line)
             if not proc:
-                core.append(line)
+                # Case when we have a string on multiple lines
+                if multiline != '' or (contains_multiple_line(line)):
+                    if (contains_multiple_line(line)) and multiline != '':
+                        multiline += line
+                        core.append(multiline)
+                        multiline = ''
+                    else:
+                        multiline += line.strip(' ')
+                else:
+                    core.append(line)
             else:
                 # Save usefull comments (i.e. with text in it)
                 useless = True
@@ -157,7 +194,7 @@ class TelemacCas():
 
 
         # Creates a one line of the cleaned up steering
-        cas_stream = (' '.join(core))
+        cas_stream = (''.join(core))
         # ~~ Matching keword -> values
         while cas_stream != '':
             # ~~ Matching keyword
