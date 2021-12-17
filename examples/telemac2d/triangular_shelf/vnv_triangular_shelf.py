@@ -49,8 +49,7 @@ class VnvStudy(AbstractVnvStudy):
                 # Getting files
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
+        res_vnv_1_t2dgeo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
 
         # TODO: Plot figures from documentation
         #Plotting FREE SURFACE on [7.5, 0] over records range(0, res_vnv_1_t2dres.ntimestep)
@@ -87,6 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_t2dgeo,
                    plot_mesh=True,
+                   annotate_bnd=True,
                    fig_size=(12, 8),
                    fig_name='img/Mesh')
 
@@ -107,7 +107,10 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    cbar_label='Free surface (m)',
                    filled_contours=True,
-                   fig_size=(12, 8),
+                   vect_name='VELOCITY',
+                   vectors=True,
+                   vectors_scale=25,
+                   fig_size=(12, 6),
                    fig_name='img/FreeSurface')
 
         # Closing files
