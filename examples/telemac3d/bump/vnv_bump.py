@@ -88,11 +88,11 @@ class VnvStudy(AbstractVnvStudy):
                 legend_labels='bottom',
                 poly=[[0.24, 1.0], [21, 1.0]],
                 record=-1,
-                fig_size=(12, 9),
+                fig_size=(12, 2),
                 fig_name='img/profil')
 
         # Plotting profile with analytic solution
-        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
+        fig, ax = plt.subplots(1, 1, figsize=(12, 5))
 
         poly = [[0.24, 1], [21, 1]]
 

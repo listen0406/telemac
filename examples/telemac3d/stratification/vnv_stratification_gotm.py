@@ -114,7 +114,7 @@ class VnvStudy(AbstractVnvStudy):
                    plane=0,
                    record=0,
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 3),
                    fig_name='img_gotm/bathy')
 
         # TODO: not the same plots of MeshV, Sal_ini and Sal_f
@@ -124,7 +124,7 @@ class VnvStudy(AbstractVnvStudy):
                    plane=0,
                    record=0,
                    plot_mesh=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 5),
                    fig_name='img_gotm/Mesh')
 
         # Plotting horizontal mesh
@@ -134,7 +134,7 @@ class VnvStudy(AbstractVnvStudy):
                    y_label='z (m)',
                    record=0,
                    plot_mesh=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 3),
                    fig_name='img_gotm/meshV')
 
         # Plotting vertical split
@@ -145,7 +145,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=0,
                    cbar_label='Salinity (g/L)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 5),
                    fig_name='img_gotm/Sal_ini')
 
         # Plotting vertical split
@@ -156,7 +156,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    cbar_label='Salinity (g/L)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 5),
                    fig_name='img_gotm/Sal_f')
 
         # Plotting vertical split
