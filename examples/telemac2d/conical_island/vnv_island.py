@@ -78,6 +78,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=0,
                    cbar_label='Bottom elevation (m)',
                    filled_contours=True,
+                   fig_size=(10, 10),
                    fig_name='img/Bathy')
 
 
