@@ -2,7 +2,7 @@
                       SUBROUTINE CALCS3D_MICROPOL_2
 !                    **************************
      & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
+     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG,NPOIN3,NPLAN)
 !
 !
 !***********************************************************************
@@ -52,14 +52,14 @@
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,CDISTRIB,
      &  RO0,KDESORP,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
+     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,RS
       USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOL_2 => CALCS3D_MICROPOL_2
 !
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN   ) :: NPOIN2
+      INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3,NPLAN
       INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
@@ -68,20 +68,22 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER                     :: I
+      INTEGER                     :: I,J,IPLAN
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
 !     DOUBLE PRECISION            :: CC
 !
 !-----------------------------------------------------------------------
 !
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 0'
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 0'
 !
 !     =======================================
 !     PRELIMINARY COMPUTATIONS
 !     =======================================
 !
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 1'
-!
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 1'
+      IF(DEBUG.GT.0)WRITE(LU,*)'RS_2 = ',RS%R(10)
+
+!     
 !     BED SHEAR STRESS (TAUB-STOCKED IN T2_1==>2D TABLE)
 !
       CALL TAUB_WAQTEL(CF,RO0,T2_1,NPOIN2,UN,VN)
@@ -89,15 +91,12 @@
 !     DEPOTION PROBABILITY (SED): STOCKED IN T2_2==>2D TABLE
 !
       CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN2)
-      WRITE(LU,*) 'SED = ',-T2_2%R(I)
-
+      IF(DEBUG.GT.0)WRITE(LU,*) 'SED = ',-T2_2%R(10)
 !
 !     EROSION FLUX (RS): STOCKED IN T2_3 ==> 2D TABLE
 !
-      CALL EROSION_FX(T2_3,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
-     &                NPOIN2)
 !
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 4'
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 4'
 !
 !
 !     =======================================
@@ -107,25 +106,29 @@
 !     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
 !     BED SOURCES
-!      DO I=1,NPOIN2
+      DO I=1,NPOIN2
 !        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
-!      ENDDO
+        TEXP%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
+      ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
-      CALL OS ('X=Y-Z   ', X=T2_1,Y=T2_3,Z=T2_2                     )
+!      CALL OS ('X=Y-Z   ', X=T2_1,Y=RS,Z=T2_2                     )
 
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 5'
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 5'
 !
 !     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
+
       DO I=1,NPOIN2
-!        TEXP%ADR(IND_SF)%P%R(I)=T2_2%R(I)-T2_3%R(I)
-        TEXP%ADR(IND_SF)%P%R(I) = TEXP%ADR(IND_SF)%P%R(I) +
-     &        T2_2%R(I) - T2_3%R(I)
+        DO IPLAN=1,NPLAN
+          J = I + (IPLAN-1)*NPOIN2
+         TEXP%ADR(IND_SF)%P%R(J)= TEXP%ADR(IND_SF)%P%R(J) +
+     &        T2_2%R(I) - RS%R(I)
+        ENDDO
       ENDDO
 
-      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D, STEP 6'
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 6'
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
 !
@@ -134,7 +137,9 @@
 !     explicit part
 !      CALL OS( 'X=CY    ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_CSS)%P,
 !     &                     C=KDESORP                                   )
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 6_2'
       CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
+      IF(DEBUG.GT.0)WRITE(LU,*)'IN MICROPOL3D_2, STEP 6_3'
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
 !     CC =-KDESORP*CDISTRIB
 !     #TODO:

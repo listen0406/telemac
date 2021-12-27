@@ -1329,6 +1329,8 @@
       T3_16 => TRAV3%ADR(16)%P
       T3_17 => TRAV3%ADR(17)%P
       T3_18 => TRAV3%ADR(18)%P
+      T3_19 => TRAV3%ADR(19)%P
+      T3_20 => TRAV3%ADR(20)%P
 !
 ! SECOND MEMBER 3D
 !

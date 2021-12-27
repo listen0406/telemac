@@ -3,9 +3,10 @@
 !                 **********************
 !
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T2_1,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,
      & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
+
 !
 !***********************************************************************
 ! WAQTEL      V8P2
@@ -78,7 +79,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T1,T2,T3,T4,T5,T6
       TYPE(BIEF_OBJ), INTENT(INOUT) :: T7,T8,T9,T10,T11,T12
-      TYPE(BIEF_OBJ), INTENT(INOUT) :: T2_1
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: T2_1,T2_2,T2_3
 !     OPTIONAL
       TYPE(BIEF_OBJ), INTENT(IN),OPTIONAL :: RHO
 !
@@ -87,7 +88,11 @@
       INTEGER :: J,ITRAC,IERR
       LOGICAL :: FOUND
 !
+      WRITE(LU,*) 'IN SOURCE_WAQ'
+
       FOUND = .FALSE.
+      WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
+      WRITE(LU,*) 'DIMM = ', DIMM
 !
 !-----------------------------------------------------------------------
 !
@@ -198,9 +203,14 @@
 !
 !     MICROPOL MODULE
 !
+      IF(DEBUG.GT.0) WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
+      IF(DEBUG.GT.0) WRITE(LU,*) '7 INT(WAQPROCESS/7)', WAQPROCESS
+      IF(DEBUG.GT.0) WRITE(LU,*) 'DIMMEQ= ',DIMM
+     
+!     
       IF( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS~D_MICROPOL'
-!
+!     
         IF(DIMM.EQ.2)THEN
           CALL CALCS2D_MICROPOL(NPOIN2,TN,TEXP,TIMP,HPROP,
      &                          CF,U,V,T1,T2,T3,T4)
@@ -212,9 +222,9 @@
 !          YASMI(IND_CSF) = YASMI(IND_CSF) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-          CALL CALCS3D_MICROPOL_2(NPOIN2,TN,TEXP,
-     &                          TIMP,ZPROP,CF,U,V,T2_1,T1,T2,
-     &                          DEBUG)
+          CALL CALCS3D_MICROPOL_2(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
+     &          T2_1,T2_2,T2_3,T1,T2,DEBUG,NPOIN3,
+     &          NPLAN)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'

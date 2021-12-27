@@ -875,10 +875,10 @@
         IF (7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
 !         IMPORTANT: STATES THAT ATABOS AND BTABOS ARE NOT ZERO
 !         (SEE LIMI3D AND DIFF3D) OTHERWISE THEY WILL NOT BE CONSIDERED
-          BTABOF%ADR(IND_SS)%P%TYPR='Q'
+           BTABOF%ADR(IND_SS)%P%TYPR='Q'
 !
           CALL CALCS3D_MICROPOL_1 (NPOIN2,BTABOF,TA,
-     &         ZPROP,CF,UN,VN,T2_01,T3_01,T3_02,DEBUG)
+     &         ZPROP,CF,UN,VN,T2_01,DEBUG)
 !          
        ENDIF
 !           +++++++++++++++++++++++++++++++++++++++++++++++
