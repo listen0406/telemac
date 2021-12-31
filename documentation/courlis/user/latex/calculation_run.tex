@@ -113,8 +113,19 @@ mpirun -np 1 (*@\color{codegreen} <your root folder>@*)/builds/S10.gfortran.dyn/
 
 \section{Calculation continuation}
 
-wip
+At the end of a calculation and to start from a previous results, it is necessary to regenerate the geometry (and hydraulics variables if the \mascaret kernel is not the permanent one, SARAP) from previous results files. 
 
+If the \mascaret kernel is not the permanent one, the \mascaret \telfile{opt file} must be converted into a \telfile{lig file} to set an initial state. This can be done with the \telkey{MascaretFile} class in \python or in \fudaa by loading the \telfile{opt file} in initial conditions and then exporting the \telfile{lig file}. 
+
+For bed elevations and layers, the \telfile{ptravers file} can be converted into a \telfile{geoC file} with the command :
+
+\begin{lstlisting}[escapechar=|]
+	converter.py extract_ptravers_res_to_geoc <your_ptravers> -o <your_geoC>
+\end{lstlisting}
+More options can be found to extract geometries from several timesteps. More information in the script help (\verb|converter.py extract_ptravers_res_to_geoc -h |). 
+The corresponding \telfile{geo file} can be deduced from the geoC file by deleting all columns but the two first ones. This conversion can also be done in \python with the \telkey{MascaretGeoFile}.
+
+Finally, the new \telfile{lig file} and geometries file names can be set in the \cas and \xcas and the calculation launched as described in the paragrah above. 
 
 \begin{WarningBlock}{Warning}
 	When updating your version of \courlis, make sure to delete the precedent \telfile{dictionnary file} before running your simulation again.

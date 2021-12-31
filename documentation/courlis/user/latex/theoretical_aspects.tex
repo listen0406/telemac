@@ -485,6 +485,11 @@ Shallow water equations are solved independently by the \mascaret kernel during 
 $\Delta t = p \delta t_S = n \delta t_H$
 The coupling parameters $p$ and $n$ are chosen by the user according to bed evolutions magnitude and speed. 
 
+\begin{CommentBlock}{Advice}
+	It is recommended to start with a coupling (n,p) = (1,1) i.e. with the same timestep for each module $\delta t_H$ = $\delta t_S$ and one solid transport iteration for each hydraulics calculation. The ratio can be ajusted from there to match expected sediment transport.
+\end{CommentBlock}
+
+
 When the transcritical kernel of \mascaret (also called MASCARET) is used, the hydraulics timestep $\delta t_H$ can vary to match a Courant-Friedrich-Levy number set by the user (traditionally $CFL = 0.8$). 
 This Courant-Friedrich-Levy number can reduce computational time as it adapts the hydraulics timestep to spacestep and hydraulics variables values at each iteration:
 \bequ

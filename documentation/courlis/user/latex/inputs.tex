@@ -67,26 +67,21 @@ This improvement will make \mascaret parameters more readable and intuitive to f
 \label{geo_file}
 
 The geometry file contains the initial bottom elevations of the reach, i.e. the initial elevation of the interface between the bottom and the water. 
-Simple geometries can be generated thanks to \fudaa. Extraction of profiles from bathymetric measurements can be done thanks to \precourlis\footnote{In QGIS : \url{https://plugins.qgis.org/plugins/PreCourlis/} or GitHub : \url{https://github.com/msecher/PreCourlis}}.
-While using \courlis, no mesh can be generated during simulation. That is why, unlike \mascaret, the cross-sections must be interpolated in pre-treatment.
-If the space step of the geometry is not sufficient, interpolation can also be done with \precourlis.
+Simple geometries can be written by hand in a .geo text file or generated thanks to \fudaa. Extraction of profiles from bathymetric measurements can be done thanks to \precourlis\footnote{In QGIS : \url{https://plugins.qgis.org/plugins/PreCourlis/} or GitHub : \url{https://github.com/msecher/PreCourlis}}.
+
+\begin{WarningBlock}{Warning}
+	While using \courlis, no mesh can be generated during simulation. That is why, unlike \mascaret, the cross-sections must be interpolated in pre-treatment.
+	Space interpolation plays an important role for hydraulics calculation and sediment transport speed. The user should be aware that mesh size should be fine enough to prevent from local perturbations on hydraulics variables (such as the Froude number) but coarse enough to keep calculation within acceptable elapsed times. In addition, smaller spacesteps will result in fastest deposition and erosion mechanisms along the bief. 
+\end{WarningBlock}
+
+If the space step of the geometry is not sufficient, interpolation can be done with the \telkey{MascaretGeoFile} class in \python or with \precourlis.
 
 \begin{CommentBlock}{Warning}
-	It is recommended to avoid as much as possible vertical walls in geometry when using \courlis. Indeed, some approximations are done by \mascaret when lateral walls are vertical and hydraulics errors will be amplified by \courlis calculations. 
+	It is recommended to avoid as much as possible vertical walls in geometry when using \courlis. Indeed, some approximations are done by \mascaret when lateral walls are purely vertical and hydraulics errors will be amplified by \courlis calculations. An offset of 1 cm between the bottom and the top of lateral walls is sufficient to ensure a good representation of vertical walls. 
 \end{CommentBlock}
 
 \subsection{The .geoC file}
 \label{geoC_file}
-
-The \courlis geometry file contains the initial elevations of the different sediment interfaces. 
-
-For each cross-section, the first column corresponds to the bottom layer as specified in the \telfile{geo file}. The next columns correspond to the different interfaces between sediment layers (as shown on Figure \ref{fig:geo_files} below). The last column corresponds to a non-erodable substratum (hard bottom). 
-
-\begin{enumerate}[label=(\alph*)]
-	\item When modeling bedload, only one layer is useful and therefore 2 interfaces are given in the \telfile{geoC file} as represented on Figure \ref{fig:geo_files} : a below. 
-	\item With the suspension module, two virtual layers are commonly set to represent sand and silt transport i.e. the initial width of these two layers is null. A third layer can be added to represent sediment already present in the initial state. This configuration corresponds to 4 interfaces in the \telfile{geoC file} as represented on Figure \ref{fig:geo_files} : b below.
-\end{enumerate}
-
 \begin{figure}[htb!]
     \centering
     \includegraphics[width=\textwidth]{./graphics/geo_files.png}
@@ -94,12 +89,21 @@ For each cross-section, the first column corresponds to the bottom layer as spec
     \label{fig:geo_files}
 \end{figure}
 
+The \courlis geometry file contains the initial elevations of the different sediment interfaces. 
+
+For each cross-section, the first column corresponds to the bottom layer as specified in the \telfile{geo file}. The next columns correspond to the different interfaces between sediment layers (as shown on Figure \ref{fig:geo_files} above). The last column corresponds to a non-erodable substratum (hard bottom). 
+
+\begin{enumerate}[label=(\alph*)]
+	\item When modeling bedload, only one layer is useful and therefore 2 interfaces are given in the \telfile{geoC file} as represented on Figure \ref{fig:geo_files} : a above. 
+	\item With the suspension module, two virtual layers are commonly set to represent sand and silt transport i.e. the initial width of these two layers is null. A third layer can be added to represent sediment already present in the initial state. This configuration corresponds to 4 interfaces in the \telfile{geoC file} as represented on Figure \ref{fig:geo_files} : b above.
+\end{enumerate}
+
 \section{Optional inputs}
 \label{optional_inputs}
 
 Hydraulics boundary conditions are often written in an external file, for example \telfile{hydrograph.loi} at the upstream boundary and \telfile{elevation.loi} at the downstream boundary. Initial free surface elevations can also be given in an external file for example called \telfile{init.lig}. All external files names are specified in the \xcas. The reader can refer to the \mascaret guide for more information.\\
 
-Similarly, sediment concentrations at boundaries can be given to \courlis from external files, for example \telfile{qs.loi}. The corresponding \telkey{LOI CONC X MODE D''ENTREE} keyword, with \telkey{X} the law number, should be set to \telkey{1} in the \cas (and conversely to \telkey{2} if the information is given directly in the \cas). The name of the files are then given by \telkey{LOI CONC X FICHIER}.\\
+Similarly, sediment concentrations at boundaries can be given to \courlis from external files, for example \telfile{qs.loi}. The corresponding \telkey{LOI CONC X MODE D''ENTREE} keyword, with \telkey{X} the law number, should be set to \telkey{1} in the \cas (and conversely to \telkey{2} if the information is given directly in the \cas). The name of the files are then given in \telkey{LOI CONC X FICHIER}.\\
 
 Initial concentrations for \Csuspension can be set into an external file : 
 \begin{itemize}
@@ -107,7 +111,7 @@ Initial concentrations for \Csuspension can be set into an external file :
 	\item \telkey{FICHIER DES CONCENTRATIONS INITIALES POUR COURLIS} : the external file name
 \end{itemize}
 
-In addition, sediment characteristics can also be given in an external file :
+The sediment characteristics can also be given in an external file :
 \begin{itemize}
 	\item \telkey{MODE D''ENTREE DES CARACTERISTIQUES SEDIMENTAIRES = 1} (by default)
 	\item \telkey{FICHIER DES CARACTERISTIQUES SEDIMENTAIRES} : the external file name
