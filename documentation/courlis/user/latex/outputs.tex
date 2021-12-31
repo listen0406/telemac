@@ -7,8 +7,65 @@ All keywords available for \courlis for a given version are listed in the \telfi
 
 \section{The listingcourlis file}\label{listing_courlis}
 
-The \telfile{listingcourlis file} 
-wip
+The \telfile{listingcourlis file} contains all data concerning sediment fluxes. It can be easily converted to a csv file and an optyca file thanks to the following command :\\
+\verb| converter.py convert_listing_courlis <your_listingcourlis_file>|.
+
+The optyca file contains the following variable values at each timestep and for each section : 
+\begin{description}
+	\item["Cote de l eau";"Z";"m"]: Water surface elevation;
+	\item["Cote du fond";"ZREF";"m"]: Bottom elevation;
+	\item["Vitesse mineure";"VMIN";"m/s"]: Velocity in the river bed;
+	\item["Section mouillee mineure";"E1";"m2"]: Wetted area in the river bed;
+	\item["Concentration en vase";"CVas";"g/l"]: Silt concentration;
+	\item["Concentration en sable";"CSbl";"g/l"]: Sand concentration or sediment concentration in \Cbedload;
+	\item["Depot cumule";"DepT";"T"]: Cumulated mass of sediment deposition;
+	\item["Variation de surface cumulee";"Vsur";"m2"]: Cumulated area variation;
+	\item["Flux massique de vase";"FlVs";"kg/m/s"]: Solid flux of silt;
+	\item["Flux massique de sable";"FlSb";"kg/m/s"]: Solid flux of sand or sediment flux in \Cbedload;
+	\item["Contrainte au fond maximale";"THMx";"N/m2"]: Maximal shear stress at bottom;
+	\item["Contrainte moyenne";"THMy";"N/m2"]: Mean shear stress;
+	\item["Contrainte effective moyenne";"TEMy";"N/m2"]: Mean effective shear stress;
+	\item["Concentration dequilibre moy";"CeqM";"g/l"]: Mean equilibrium concentration;
+	\item["Debit";"Q";"m3/s"]: Liquid discharge.
+\end{description}
+
+The csv file contains sediment budget information at each time step, for example :
+\begin{table}[htb]
+	\begin{center}
+		{\footnotesize
+		\caption{Listing courlis conversion to csv file - one timestep}
+		\label{tab:listingcourlis_budget}
+		\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccccc}
+			\toprule
+			\toprule
+			\multicolumn{2}{c}{\textbf{Timestep : 1.0}} & \multicolumn{2}{c}{\textbf{Mud}} & \multicolumn{2}{c}{\textbf{Sand}} & \multicolumn{2}{c}{\textbf{Total}} \\
+			\midrule
+			  & Erosion flux in the bief                &           0.000& kg/s        &           0.000& kg/s \\
+			  & Sediment flux entering in the bief      &           0.000& kg/s        &           0.000& kg/s\\
+			  & Sediment flux leaving out the bief      &           0.000& kg/s        &           0.000& kg/s\\
+
+			 \multicolumn{2}{c}{\textbf{From t = 0 s to t =  360000.00000000 s}}\\
+
+			  & Mass deposited in layer n1           &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			  & Sediment mass in suspension             &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			  & Relative error for mass budget          &      0.00000000&             &      0.00000000&\\
+
+			 \multicolumn{2}{c}{\textbf{Global budget mass}}\\
+
+			   &Initial sediment mass in suspension in the bief       &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			   &Sediment mass entering in the bief      &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			   &Sediment mass leaving out the bief      &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			   &Sediment mass in suspension             &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			   &Deposited sediment mass in the bief     &           0.000& kg          &           0.000& kg          &           0.000& kg\\
+			   &Error on mass                           &         0.00000& kg          &         0.00000& kg          &\\
+			   &Global relative error                   &      0.00000000&             &      0.00000000&\\
+
+			 \multicolumn{2}{c}{\textbf{Volume sediment variation from t = 0 s :}}                &           0.000& m3\\
+			\bottomrule
+			\bottomrule
+		\end{tabular*}}
+	\end{center}
+\end{table}
 
 \section{The plong file}\label{plong}
 wip
