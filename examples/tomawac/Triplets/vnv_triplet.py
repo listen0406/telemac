@@ -103,6 +103,14 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
 
         # Plotting WAVE HEIGHT HM0 at -1
+        vnv_plot2d('',
+                   res_vnv_1_wacres,
+                   record=-1,
+                   plot_mesh=True,
+                   fig_size=(12, 7),
+                   fig_name='img/mesh')
+
+        # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,

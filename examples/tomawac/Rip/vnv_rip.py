@@ -85,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_rip,
                    record=-1,
+                   plot_mesh=True,
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/bottom')
