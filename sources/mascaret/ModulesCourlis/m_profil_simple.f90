@@ -25,9 +25,10 @@ CONTAINS
     REAL(DOUBLE), INTENT(IN)           :: PROF_PAS(:)
     TYPE(ARRAY_POINTER_T), INTENT(IN)  :: PROF_COORD(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)    :: PROF_INIT
-    INTEGER :: MSG, UI, IPROF, IPOIN, NPOIN, POS, IL, I1, I2
+    INTEGER :: MSG, UI, IPROF, IPOIN, NPOIN, IPAS, POS, IL, I1, I2
     CHARACTER(LEN=80) :: CHAINE, MOTCLE, NOMBIEF, NOMPROF
-    REAL(DOUBLE) :: ABSCPROF, XL, X1, X2, YL, Y1, Y2, HE, HD, PAS, ZREF
+    REAL(DOUBLE) :: ABSCPROF, WL, W1, W2, XL, X1, X2, YL, Y1, Y2, &
+         HE, HD, PAS, ZREF
     LOGICAL :: PRESENT
     !---------------------
     ALLOCATE( &
@@ -54,8 +55,41 @@ CONTAINS
             .OR. INDEX(CHAINE, "profil") > 0
        IF(.NOT. PRESENT) STOP "ERROR: MOT-CLE NOT FOUND"
        IPROF = IPROF + 1
-       READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
-            PROF_SIMP%XL(IPROF, 1:2)
+       SELECT CASE(STRING_ARGUMENT_COUNT(CHAINE))
+       CASE(6) ! FORMAT: Profil Bief_1 Profil_1 x XG XD (i.e. given XG XD)
+          READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
+               PROF_SIMP%XL(IPROF, 1:2)
+       CASE(5) ! FORMAT: Profil Bief_1 Profil_1 x WIDTH (i.e. given W = WIDTH)
+          WRITE(*,*) " WARNING ... CASE(5)"
+          READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
+               WL ! = WIDTH
+          ! find XG, XD such that WL = XG - XD
+          IF(WL < ZERO) STOP "ERROR: WIDTH MUST BE POSITIVE"
+          ! first find the corresponding elevation on the B1 
+          IPAS = 1 ! init
+          LOOP_IPAS: DO WHILE (IPAS < NPAS)
+             W1 = PROF_INIT%B1(IPROF, IPAS)
+             W2 = PROF_INIT%B1(IPROF, IPAS+1)
+             IF((WL - W1)*(WL - W2) < ZERO) EXIT LOOP_IPAS
+             IPAS = IPAS+1
+          END DO LOOP_IPAS
+          PAS = PROF_PAS(IPROF)
+          ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
+          YL = ZREF + (IPAS - 1)*PAS + PAS*(WL - W1)/(W2 - W1)
+          IL = MINLOC(PROF_COORD(IPROF)%R(:, 2), DIM=1)
+          ! search from the lowest point to the left bank
+          LOOP_IL: DO WHILE (IL > 1)
+             Y1 = PROF_COORD(IPROF)%R(IL,   2)
+             Y2 = PROF_COORD(IPROF)%R(IL-1, 2)
+             IF((YL - Y1)*(YL - Y2) < ZERO) EXIT LOOP_IL
+             IL = IL-1
+          END DO LOOP_IL
+          X1 = PROF_COORD(IPROF)%R(IL,   1)
+          X2 = PROF_COORD(IPROF)%R(IL-1, 1)
+          XL = X1 + (X2 - X1)*(YL - Y1)/(Y2 - Y1)
+          PROF_SIMP%XL(IPROF, 1) = XL
+          PROF_SIMP%XL(IPROF, 2) = XL + WL
+       END SELECT
        ! compute YG, YD by interpolation
        IPOIN = 1; NPOIN = PROF_COORD(IPROF)%DIM1
        DO POS = 1, 2 ! XG and XD
@@ -79,7 +113,7 @@ CONTAINS
              YL = Y2
              IL = IPOIN + 1
           ELSE
-             YL = Y2 + (XL - X1)*(Y2 - Y1)/(X2 - X1)
+             YL = Y1 + (Y2 - Y1)*(XL - X1)/(X2 - X1)
              IL = IPOIN + MOD(POS,2) ! = I + 1 if J = 1, = I ELSE
           END IF
           PROF_SIMP%YL(IPROF, POS) = YL
