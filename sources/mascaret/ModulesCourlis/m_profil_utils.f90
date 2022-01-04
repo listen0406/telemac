@@ -43,6 +43,25 @@ CONTAINS
     END DO
   END SUBROUTINE GET_FREE_UNIT
   !------------------------------------
+  FUNCTION STRING_ARGUMENT_COUNT(STR) RESULT(N_ARGS)
+    CHARACTER(LEN=*), INTENT(IN) :: STR
+    CHARACTER(LEN=1) :: CH
+    INTEGER :: N, N_ARGS
+    LOGICAL :: IS_NEW_ARG
+    ! The character which is used to separate the arguments in STR
+    CHARACTER(LEN=1), PARAMETER :: CH_SPACE = ' ', CH_TAB = ACHAR(9) 
+    N_ARGS = 0; IS_NEW_ARG = .TRUE. ! init
+    DO N = 1, LEN_TRIM(STR)
+       CH = STR(N:N) ! current character
+       IF(CH == CH_SPACE .OR. CH == CH_TAB) THEN
+          IS_NEW_ARG = .TRUE.
+       ELSEIF(IS_NEW_ARG) THEN
+          N_ARGS = N_ARGS + 1
+          IS_NEW_ARG = .FALSE.
+       END IF
+    END DO
+  END FUNCTION STRING_ARGUMENT_COUNT
+  !------------------------------------
   SUBROUTINE ALLOC_ARRAY_POINTER(AP, &
        DIM1, DIM2, IDATA, RDATA)
     TYPE(ARRAY_POINTER_T), INTENT(INOUT) :: AP
