@@ -739,14 +739,28 @@ class EnKF:
             y_rms = ens_obs.flatten('std',flag='assim')
             
             if self.verbose:
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
                 print('flattened yo\n',yo)
                 print('flattened Hxb\n',Hxb)
+                np.set_printoptions(**printopt)
             
             obserr = GaussRV(C=y_rms**2)
             if self.verbose:
-                print ('flattened Obs std',y_rms)
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
+                print ('flattened Obs std\n',y_rms)
+                np.set_printoptions(**printopt)
                 print ('R matrix\n', obserr.C)
             
+            if self.verbose:
+                printopt = np.get_printoptions()
+                np.set_printoptions(threshold=np.inf)
+                if hbht_loc is not None:
+                    print('HBH^T localisation\n',hbht_loc)
+                if bht_loc is not None:
+                    print('BH^T localisation\n',bht_loc)
+                np.set_printoptions(**printopt)
             xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana, hbht_loc, bht_loc)
             
             if self.infl_ana:
