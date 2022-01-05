@@ -60,7 +60,6 @@ CONTAINS
           READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
                PROF_SIMP%XL(IPROF, 1:2)
        CASE(5) ! FORMAT: Profil Bief_1 Profil_1 x WIDTH (i.e. given W = WIDTH)
-          WRITE(*,*) " WARNING ... CASE(5)"
           READ(CHAINE, * , IOSTAT = MSG) MOTCLE, NOMBIEF, NOMPROF, ABSCPROF, &
                WL ! = WIDTH
           ! find XG, XD such that WL = XG - XD
@@ -76,6 +75,7 @@ CONTAINS
           PAS = PROF_PAS(IPROF)
           ZREF = MINVAL(PROF_COORD(IPROF)%R(:, 2))
           YL = ZREF + (IPAS - 1)*PAS + PAS*(WL - W1)/(W2 - W1)
+          ! IL starts at ZREF location
           IL = MINLOC(PROF_COORD(IPROF)%R(:, 2), DIM=1)
           ! search from the lowest point to the left bank
           LOOP_IL: DO WHILE (IL > 1)
@@ -87,8 +87,15 @@ CONTAINS
           X1 = PROF_COORD(IPROF)%R(IL,   1)
           X2 = PROF_COORD(IPROF)%R(IL-1, 1)
           XL = X1 + (X2 - X1)*(YL - Y1)/(Y2 - Y1)
+          IF(ABS(XL - X1) < EPS2) THEN
+             XL = X1
+          ELSE IF(ABS(XL - X2) < EPS2) THEN
+             XL = X2
+          END IF
           PROF_SIMP%XL(IPROF, 1) = XL
           PROF_SIMP%XL(IPROF, 2) = XL + WL
+          !WRITE(*,*) "PROF ", IPROF, "WIDTH = ", WL, &
+          !     "X1 = ", X1, "X2 = ", X2, "XG = ", XL 
        END SELECT
        ! compute YG, YD by interpolation
        IPOIN = 1; NPOIN = PROF_COORD(IPROF)%DIM1
