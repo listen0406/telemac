@@ -6,20 +6,19 @@
 
     Copyright EDF 2016
 """
-import sys
+import ctypes
 import logging
-import shutil
-from ctypes import cdll
-from collections import OrderedDict
 import os
-from os import path
-from importlib import reload
+import shutil
+import sys
 from argparse import Namespace
-#
+from collections import OrderedDict
+from importlib import reload
+
 import numpy as np
-#
-from telapy.tools.decode_range import decode_range
+
 from execution.telemac_cas import TelemacCas
+from telapy.tools.decode_range import decode_range
 from utils.exceptions import TelemacException
 from utils.polygon import is_in_polygon
 
@@ -118,6 +117,7 @@ class ApiModule():
         self.parallel_run = False
         self._variables = None
         self.gretel_method = 1
+        self.user_fortran_lib = None
 
         if log_lvl == 'INFO':
             i_log = logging.INFO
@@ -132,7 +132,7 @@ class ApiModule():
             self.parallel_run = comm.Get_size() > 1
         # Compiling API with user_fortran
         if user_fortran is not None:
-            from config import update_config, CFGS
+            from config import CFGS, update_config
             options = Namespace()
             options.root_dir = ''
             options.config_name = ''
@@ -140,9 +140,10 @@ class ApiModule():
             update_config(options)
             cfg = CFGS.configs[CFGS.cfgname]
             if recompile:
-                from compilation.compil_tools import \
-                        get_api_ld_flags, get_api_incs_flags,\
-                        compile_princi_lib
+                from compilation.compil_tools import (compile_princi_lib,
+                                                      get_api_incs_flags,
+                                                      get_api_ld_flags)
+
                 # Get configuration information
                 # compile user fortran
                 if self.rank == 0:
@@ -157,10 +158,12 @@ class ApiModule():
             if comm is not None:
                 comm.barrier()
                 # Load user fortran
-            user_fortran_lib_path = \
-                path.join(os.getcwd(),
-                          'libuser_fortran'+cfg['sfx_lib'])
-            cdll.LoadLibrary(user_fortran_lib_path)
+            user_fortran_lib_path = os.path.join(
+                os.getcwd(), 'libuser_fortran'+cfg['sfx_lib'])
+            if sys.platform.startswith('win'):
+                self.user_fortran_lib = ctypes.WinDLL(user_fortran_lib_path)
+            else:
+                ctypes.cdll.LoadLibrary(user_fortran_lib_path)
 
         # Load api
         try:
@@ -341,9 +344,9 @@ class ApiModule():
         geo_fmt = get_file_format('GEOMETRY FILE', cas)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         self._error = self.api_inter.run_partel(
-                        code, geo_file, cli_file,
-                        self.ncsize, 1, geo_fmt,
-                        sec_file, zone_file, weirs_file)
+            code, geo_file, cli_file,
+            self.ncsize, 1, geo_fmt,
+            sec_file, zone_file, weirs_file)
         self.logger.debug('%d: starting partel for %s', self.rank, geo_file)
         # Loop on all input files
         for key in cas.in_files:
@@ -401,7 +404,7 @@ class ApiModule():
                                       self.rank, ffile)
                     part_file = ffile+'{0:05d}-{1:05d}'.format(self.ncsize-1,
                                                                0)
-                    if not path.exists(part_file):
+                    if not os.path.exists(part_file):
                         self.logger.info(
                             "File {} does not seems to exist not"
                             "running gretel\n If you changed the name of the"
@@ -623,8 +626,8 @@ class ApiModule():
         @return the figure object
         """
         # @todo replace using new plots
-        import matplotlib.pyplot as plt
         import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
         from mpl_toolkits.mplot3d import Axes3D
         if self.coordx is None:
             self.get_mesh()
@@ -661,7 +664,7 @@ class ApiModule():
 
             for i in range(nb_var):
                 tmp_varname, tmp_varinfo, self._error = \
-                        self._get_var_info(i+1, var_len, info_len)
+                    self._get_var_info(i+1, var_len, info_len)
                 varname = b''.join(tmp_varname).decode('utf-8').strip()
                 varinfo = b''.join(tmp_varinfo).decode('utf-8').strip()
                 self._variables[varname] = varinfo
@@ -1246,11 +1249,18 @@ class ApiModule():
                 self.cleanup()
             self.comm.Barrier()
 
+        # On Windows, we need to free the library
+        if sys.platform.startswith('win'):
+            kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+            kernel32.FreeLibrary.argtypes = [ctypes.wintypes.HMODULE]
+            kernel32.FreeLibrary(self.user_fortran_lib._handle)
+
     def cleanup(self):
         """
         Remove temporary files created when running in parallel
         """
         import re
+
         # We only have temporary files in parallel
         if self.ncsize <= 1:
             return
@@ -1406,9 +1416,9 @@ class ApiModule():
 
         if local_i != -1:
             tmp, self._error = \
-                 self.api_inter.get_double(
-                     self.my_id, self.name.upper(), varname,
-                     local_i+1, 0, 0)
+                self.api_inter.get_double(
+                    self.my_id, self.name.upper(), varname,
+                    local_i+1, 0, 0)
             local_value = np.array(tmp, dtype=np.float64)
         else:
             local_value = np.zeros(1, dtype=np.float64)
@@ -1468,9 +1478,9 @@ class ApiModule():
 
         if local_i != -1:
             self._error = \
-                 self.api_inter.set_double(
-                     self.my_id, self.name.upper(), varname, value,
-                     local_i+1, 0, 0)
+                self.api_inter.set_double(
+                    self.my_id, self.name.upper(), varname, value,
+                    local_i+1, 0, 0)
 
     def mpi_get_npoin(self):
         """
