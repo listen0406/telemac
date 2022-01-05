@@ -762,6 +762,11 @@ class EnKF:
                     print('BH^T localisation\n',bht_loc)
                 np.set_printoptions(**printopt)
             xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana, hbht_loc, bht_loc)
+            if self.random_seed == 'once':
+                set_seed(3000)
+            if self.random_seed == 'any':
+                set_seed((self.assim_win.cycle+1)*3000)
+
             
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
