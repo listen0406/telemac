@@ -553,6 +553,31 @@ class EnKF:
                             
         return ens_obs
 
+    def set_obs_pert(self,ens_obs,obs_pert):
+        """
+        Update the obs rms if prescribed and discard observations if required
+        @params ens_obs  (EnsObs) ensemble observation dictionary
+        @params obs_pert (ObsErr) observation error parameters
+        """
+        ens_obs.ops_to_timecode()
+        for v in ens_obs.vars:
+            for t in ens_obs.times_list(v):
+                if 'pert' not in ens_obs[v][t]:
+                    ens_obs[v][t]['pert'] = np.full(len(ens_obs[v][t]['pos']),0.,dtype=np.float64)
+                for i, (flag,instr) in enumerate(zip(ens_obs[v][t]['flag'],ens_obs[v][t]['instr'])):
+                    if flag == 'assim':
+                        instr = ' '.join(instr.lower().split())
+                        if instr in obs_pert.R_rms:
+                            if obs_pert.R_rms[instr][v]['kind'].lower() == 'proportional':
+                                if not obs_pert.R_rms[instr][v]['fixed min']:
+                                    obs_pert.R_rms[instr][v]['fixed min'] = 0.0
+                                ens_obs[v][t]['pert'][i] = max(obs_pert.R_rms[instr][v]['coeff']*
+                                                              abs(ens_obs[v][t]['val'][i]),
+                                                              obs_pert.R_rms[instr][v]['fixed min'])
+                            elif obs_pert.R_rms[instr][v]['kind'].lower() == 'fixed':
+                                ens_obs[v][t]['pert'][i] = obs_pert.R_rms[instr][v]['fixed val']
+        return ens_obs
+
     def assign_osse_obs(self,true_obs,osse_noise=None,file_format='geojson'):
         """
         Create a perturbed EnsObs from a nature run output to be used for OSSE
@@ -737,6 +762,9 @@ class EnKF:
             Hxb = ens_obs.flatten('Hx',flag='assim')
             yo = ens_obs.flatten('val',flag='assim')
             y_rms = ens_obs.flatten('std',flag='assim')
+            y_pert = ens_obs.flatten('pert',flag='assim')
+            if y_pert is None:
+                y_pert = y_rms
             
             if self.verbose:
                 printopt = np.get_printoptions()
@@ -752,6 +780,10 @@ class EnKF:
                 print ('flattened Obs std\n',y_rms)
                 np.set_printoptions(**printopt)
                 print ('R matrix\n', obserr.C)
+
+            obspert = GaussRV(C=y_pert**2)
+            if self.verbose:
+                print ('Obs pert matrix\n', obspert.C)
             
             if self.verbose:
                 printopt = np.get_printoptions()
@@ -761,12 +793,13 @@ class EnKF:
                 if bht_loc is not None:
                     print('BH^T localisation\n',bht_loc)
                 np.set_printoptions(**printopt)
-            xa = EnKF_analysis(xb, Hxb, obserr, yo, self.upd_ana, hbht_loc, bht_loc)
+                
             if self.random_seed == 'once':
                 set_seed(3000)
             if self.random_seed == 'any':
                 set_seed((self.assim_win.cycle+1)*3000)
 
+            xa = EnKF_analysis(xb, Hxb, obserr, obspert, yo, self.upd_ana, hbht_loc, bht_loc)
             
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
