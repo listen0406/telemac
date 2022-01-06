@@ -324,14 +324,14 @@
      &         'OPEN_MESH_MED:MMHNAX'
           RETURN
         ENDIF
-        ALLOCATE(COOR_NAME(NAXIS),STAT=IERR)
+        ALLOCATE(COOR_NAME(INT(NAXIS)),STAT=IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &         'ALLOCATING OPEN_MESH_MED:COOR_NAME'
           RETURN
         ENDIF
-        ALLOCATE(COOR_UNIT(NAXIS),STAT=IERR)
+        ALLOCATE(COOR_UNIT(INT(NAXIS)),STAT=IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
@@ -1049,14 +1049,14 @@
      &         'GET_MESH_DIMENSION_MED:MMHNAX'
         RETURN
       ENDIF
-      ALLOCATE(COOR_NAME(NAXIS),STAT=IERR)
+      ALLOCATE(COOR_NAME(INT(NAXIS)),STAT=IERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &         'ALLOCATING GET_MESH_DIMENSION_MED:COOR_NAME'
         RETURN
       ENDIF
-      ALLOCATE(COOR_UNIT(NAXIS),STAT=IERR)
+      ALLOCATE(COOR_UNIT(INT(NAXIS)),STAT=IERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
@@ -1278,6 +1278,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = -1
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MY_ID,IERR)
       IF(IERR.NE.0) THEN
@@ -1302,7 +1303,7 @@
         RETURN
       ENDIF
       FOUND = .FALSE.
-      DO I=1,NPARAM
+      DO I=1,INT(NPARAM)
         CALL MPRPRI(FID,I,PNAME,ITYP,DESC,DTUNIT,NSTEP,KIERR)
         IERR = INT(KIERR)
         IF(IERR.NE.0) THEN
@@ -3197,6 +3198,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = -1
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MY_ID,IERR)
       IF(IERR.NE.0) THEN
@@ -4010,7 +4012,7 @@
 !
       HAS_FAM_ON_POINT = .FALSE.
       ! Creating all the families that are in src into dest
-      DO IFAM = 1, NB_FAMILY
+      DO IFAM = 1, INT(NB_FAMILY)
 !
 !       READ THE NUMBER OF GROUP PER FAMILY
         CALL MFANFG(SOURCE_FID,MNAME_SRC,IFAM,NB_GRP,KIERR)
@@ -4042,7 +4044,7 @@
           RETURN
         ENDIF
         ! Skipping famille_zero
-        IF(INUM.EQ.0) THEN
+        IF(INT(INUM).EQ.0) THEN
           DEALLOCATE(GRP_NAME)
           CYCLE
         ENDIF
