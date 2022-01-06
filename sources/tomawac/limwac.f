@@ -100,7 +100,7 @@
      &     LIMSPE, FPMAXL, FETCHL, SIGMAL, SIGMBL, GAMMAL, FPICL ,
      &     HM0L  , APHILL, TETA1L, SPRE1L, TETA2L, SPRE2L, XLAMDL,
      &     SPEULI, VENT  , VENSTA, DEPTH , SPEC  , FRA   , FRABL ,
-     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR
+     &     AT    , LT    , UV    , VV    , LIFBOR, NBOR  , REFLEX
 
       USE DECLARATIONS_SPECIAL
       USE BND_SPECTRA
@@ -116,8 +116,10 @@
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
 !
       INTEGER IFF,IDIRE,IPTFR
-!
       LOGICAL FLAG
+!
+!     REFLEXION BOUNDARY CONDITION
+      INTEGER, PARAMETER :: KREFL = 8
 !
 !
 !***********************************************************************
@@ -130,7 +132,8 @@
 !
       FLAG=.FALSE.
       IF (VENT .AND. (LIMSPE.EQ.1 .OR. LIMSPE.EQ.2 .OR. LIMSPE.EQ.3
-     & .OR. LIMSPE.EQ.5)) FLAG=.TRUE.
+     &     .OR. LIMSPE.EQ.5)) FLAG=.TRUE.
+      
 !
 !     THE FIRST TIME, ALLOCATES MEMORY FOR THE USEFUL ARRAYS
 !     ---------------------------------------------------------------
@@ -145,6 +148,7 @@
           IF (.NOT.ALLOCATED(PROF)) ALLOCATE(PROF(1:NPTFR))
           NPB=NPTFR
         ENDIF
+        IF (REFLEX) NPB=NPTFR
         IF(NPB.EQ.1) THEN
           IF (.NOT.ALLOCATED(FB_CTE)) ALLOCATE(FB_CTE(1:NDIRE,1:NF))
         ENDIF
@@ -160,7 +164,7 @@
 !     COMPUTES THE BOUNDARY SPECTRUM
 !
       IF(LT.LT.1 .OR. (.NOT.VENSTA.AND.FLAG) .OR. SPEULI .OR.
-     &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
+     &   (IMP_FILE%NAME(1:1).NE.' ').OR. REFLEX ) THEN
         IF(FLAG) THEN
           DO IPTFR=1,NPTFR
             UV2D(IPTFR)=UV(NBOR(IPTFR))
@@ -197,7 +201,12 @@
         IF(IMP_FILE%NAME(1:1).NE.' ')THEN
           CALL IMPOSE_BND_SPECTRA(IMP_FILE,LT,AT,FBOR,NPTFR,NDIRE,NF)
         ENDIF
+        
+        IF (REFLEX) THEN
+          CALL REFLEC(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL) 
+        ENDIF
       ENDIF
+      
 !
 !     ===========================================================
 !     TO BE MODIFIED BY USER - RESU CAN BE CHANGED
@@ -219,11 +228,15 @@
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
 !
+!      write(*,*) 'LIFBOR(3)',LIFBOR(81)
+!      write(*,*) 'LIFBOR(4)',LIFBOR(101)
+!      write(*,*) 'LIFBOR(111)',LIFBOR(90)
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
-     &   (IMP_FILE%NAME(1:1).NE.' ')) THEN
-          DO IPTFR=1,NPTFR
-            IF(LIFBOR(IPTFR).EQ.KENT) THEN
-              DO IFF=1,NF
+     &   (IMP_FILE%NAME(1:1).NE.' ').OR.REFLEX) THEN
+           DO IPTFR=1,NPTFR
+!              write(*,*) iptfr,nbor(iptfr)
+             IF(LIFBOR(IPTFR).EQ.KENT.OR.LIFBOR(IPTFR).EQ.KREFL) THEN
+               DO IFF=1,NF
                 DO IDIRE=1, NDIRE
                   F(NBOR(IPTFR),IDIRE,IFF)=FBOR(IPTFR,IDIRE,IFF)
                 ENDDO

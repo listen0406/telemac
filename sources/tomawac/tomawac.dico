@@ -2520,7 +2520,7 @@ INDEX = 90
 MNEMO = 'SMAX'
 TAILLE= 1
 DEFAUT = 25.
-DEFAUT1 = 1.
+DEFAUT1 = 25.
 RUBRIQUE = 'CONDITIONS INITIALES'
 RUBRIQUE1 = 'INITIAL CONDITIONS'
 NIVEAU = 0
@@ -2539,6 +2539,27 @@ but other values are accepted.
 \\
  \begin{CommentBlock}{Related keywords}
 INITIAL ANGULAR DISTRIBUTION FUNCTION
+\end{CommentBlock}'
+
+NOM = 'COEFFICIENT DE REFLECTION'
+NOM1 = 'REFLEXION COEFFICIENT'
+TYPE = REAL
+INDEX = 91
+MNEMO = 'COEREF'
+TAILLE= 1
+DEFAUT = 1.
+DEFAUT1 = 1.
+RUBRIQUE =
+'CONDITIONS LIMITES'
+RUBRIQUE1 =
+'BOUNDARY CONDITIONS'
+AIDE = 'Coefficient de Reflexion applique lorsque REFLECTION est active
+**Mots-cles associes :**
+REFLECTION'
+AIDE1 = 'Reflexion coefficient applied when reflexion is active
+\\
+ \begin{CommentBlock}{Related keywords}
+REFLEXION
 \end{CommentBlock}'
 
 NOM = 'FACTEUR DE QUEUE DU SPECTRE'
@@ -5638,6 +5659,31 @@ AIDE = 'Si oui, on appelle le sous-programme QPOROS, dans lequel des
 donnees sur le milieu poreux doivent etre renseignees'
 AIDE1 = 'If YES, subroutine QPOROS will be called, it contains data
 on POROUS MEDIA that are case-specific and must thus be modified'
+
+NOM = 'REFLECTION'
+NOM1 = 'REFLEXION'
+TYPE = LOGICAL
+INDEX = 24
+MNEMO = 'REFLEX'
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE =
+'CONDITIONS LIMITES'
+RUBRIQUE1 =
+'BOUNDARY CONDITIONS'
+NIVEAU = 0
+AIDE = 'Si oui, on appelle le sous-programme REFLEC, dans lequel on va
+calculer le terme de bord pour faire une reflection
+**Mots-cles associes :**
+COEFFICIENT DE REFLECTION'
+AIDE1 = 'If YES, subroutine REFLEC will be called and the reflexion
+boundary condition will be calculated
+\\
+\begin{CommentBlock}{Related keywords}
+REFLEXION COEFFICIENT
+\end{CommentBlock}'
+
 
 NOM = 'VERIFICATION DU MAILLAGE'
 NOM1 = 'CHECKING THE MESH'
