@@ -1,6 +1,7 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: Fix writing 2D RESULT FILE in longitude/latitude
 
 Release V8P3R0 (06/12/2021)
 ===========================
