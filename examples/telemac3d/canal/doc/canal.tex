@@ -1,5 +1,4 @@
-% case name
-\chapter{canal}
+\chapter{Flow in a channel with bottom friction (canal)}
 
 \section{Description}
 \bigskip
@@ -28,7 +27,7 @@ option and with \telemac{2D} usage, whereas with the hydrostatic option,
 it is null. In the vertical direction, the turbulent viscosity uses 
 Nezu and Nakagawa mixing length model for the three \telemac{3D} computations.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 \bigskip
 This test is initialised by a steady flow (3D cases initialised 
@@ -60,7 +59,8 @@ stage-discharge curve $Z = f(Q)$.
  \caption{Free surface at the steady state.}
  \label{t3d:canal:fig:freeSurface}
 \end{figure}
-\section{Mesh and numerical parameters}
+
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (Figure \ref{t3d:canal:fig:meshH} and \ref{t3d:canal:fig:meshV})  
 is composed of 551 triangular elements (319 nodes) with 10 planes  
@@ -96,11 +96,11 @@ For the 2D resolution, the conjugate gradient
 is used for solving the propagation step (option 1) and
 the implicitation coefficients 
 for depth and velocities are respectively equal to 1 and 0.55. 
-%
+
 \section{Results}
 
 \bigskip
-On Figure \ref{t3d:canal:fig:profiles}, the three free surface profiles
+In Figure \ref{t3d:canal:fig:profiles}, the three free surface profiles
 corresponding to the first three simulations are compared.
 These three results are in good agreement.
 We can also observe that the flow is completely symmetric without

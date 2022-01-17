@@ -1,5 +1,12 @@
-Trunk
+Latest developments on main
 ===========================
+
+TELEMAC-3D: Fix writing 2D RESULT FILE in longitude/latitude
+
+Release V8P3R0 (06/12/2021)
+===========================
+
+GAIA: fix CSRATIO computation, now allocated as block of vectors.
 
 TELEMAC-2D: Non-newtonian models implemented.
  - New keywords: NON-NEWTONIAN MODEL, BINGHAM OPTION,
@@ -16,7 +23,7 @@ with finite elements
 
 TELEMAC-2D: finite volume update.
 Splitting volfin in two parts to compute the good time step,
-used in some source terms and thompson bnd conditions.
+used in some source terms and Thompson boundary conditions.
 
 GAIA: change and fix the convention for wave and current direction in GAIA:
 in degree and trigonometrical (wrt x-axis). New keyword (TRIGONOMETRICAL
@@ -25,7 +32,7 @@ convention is used in the TOMAWAC results file (to be defined only in case
 of reading this file without COUPLING WITH = TOMAWAC).
 
 KHIONE: major update
-  - Coupling with telemac3d (tracers and thermal budget)
+  - Coupling with TELEMAC-3D (tracers and thermal budget)
   - Mass-exchanges between suspended frazil ice and ice cover in 2D
     with new test case (mass_exchanges-t2d) and user documentation
   - Ice cover dynamics in 2D (part 1: advection of ice cover thickness
@@ -41,7 +48,7 @@ KHIONE: major update
   - Ice cover pressure gradient momentum source term
   - Ice cover friction composite law
   - Radiative flux penetration as a function of turbidity
-    (when coupling with telemac3d)
+    (when coupling with TELEMAC-3D)
 
 GAIA: fix options for bed roughness predictor. Inconsistency between dictionary
 and subroutine.
@@ -65,12 +72,12 @@ TELEMAC-2D: finite volume update.
   - Implementation of a Fourier condition on time step to satisfy the diffusion
     stability condition (similar to the CFL condition).
     Can be adjusted with the new keyword 'DESIRED FOURIER NUMBER' (1. by default).
-  - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing to choose
-    weak or strong imposition of the dirichlet condition in the diffusion flux.
-  - Two version are implemented for the RTPF scheme reconstructions which can be
+  - New keyword: 'OPTION FOR DIRICHLET CONDITION IN FV DIFFUSION' allowing choosing
+    weak or strong imposition of the Dirichlet condition in the diffusion flux.
+  - Two versions are implemented for the RTPF scheme reconstructions which can be
     selected via the new keyword 'OPTION FOR THE RTPF SCHEME RECONSTRUCTIONS'
-      1. reconstructions with subcell gradients (default),
-      2. reconstructions with cell gradients.
+      1. Reconstructions with subcell gradients (default),
+      2. Reconstructions with cell gradients.
   - Update of the finite volume documentation.
   - New test cases for the validation of the finite volume diffusion schemes:
     cone_diffusion, tracer_diffusion, tracer_diffusion_convergence.
@@ -82,11 +89,11 @@ GAIA: fix bug in active layer concentration for mud.
 
 TOMAWAC: changing lecdon_tomawac to have more than 72 characters to define variables of output (250).
 
-PYTHON: tel2tom deals with exclusion of contour in the construction of interpolation. new tests cases added to test it in case littoral.
+PYTHON: tel2tom deals with exclusion of contour in the construction of interpolation. New tests cases added to test it in case littoral.
 
-PYTHON: bnd file was not transmitted to tel2tom which makes partel stop in parallel. an error in interpolation made in pretel.
+PYTHON: the boundary file was not transmitted to tel2tom which makes partel stop in parallel. An error in interpolation was made in pretel.
 
-TOMAWAC: Type INTEGER for variable HDC could not stock number of hour in a date. It has been changed to KIND=K8.
+TOMAWAC: Type INTEGER for variable HDC could not stock number of hours in a date. It has been changed to KIND=K8.
 
 TEL2TOM fix solves a segfault (probably only important with one processor).
 
@@ -94,7 +101,7 @@ TELEMAC-3D: fix bug for CHECKING THE MESH = YES with prisms
 
 TELEMAC-3D: fix arguments mismatch for advection of sediment with settling velocity
 
-all modules with binary meteo data: error of index when initialising BINARY ATMOSPHERIC DATA FILE
+All modules with binary meteo data: error of index when initialising BINARY ATMOSPHERIC DATA FILE
 in METEO_TELEMAC module
 
 GAIA: fix call to PREP_ADVECTION_GAIA in TELEMAC2D with good array of advection
@@ -123,14 +130,14 @@ bedload and other tracers are activated in TELEMAC-3D
 
 WAQTEL: fix bug reading of COEFFICIENTS OF AERATION FORMULA (THERMIC module)
 
-TOMAWAC: A new output is able, the white capping rate through the keyword BETAWC
+TOMAWAC: a new output is able, the white capping rate through the keyword BETAWC
 
 GAIA: fix deallocation issue with advection velocity
 
 PYTHON: equivalent of diff_selafin.py now possible for all telemac file formats in run_telfile.py diff_ascii
 
 
-Release V8P2R0 (01/12/20)
+Release V8P2R0 (01/12/2020)
 ===========================
 
 WAQTEL: fix the initialisation of AED2 extinction coefficient for crushed nodes

@@ -20,7 +20,7 @@ EQUATIONS                        = 'SAINT-VENANT FV'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T*'
 /
 GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 DESIRED COURANT NUMBER           = 0.9

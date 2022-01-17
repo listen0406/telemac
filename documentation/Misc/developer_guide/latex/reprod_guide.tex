@@ -29,7 +29,7 @@ Almost all our modifications have been restricted
 to these library subroutines.
 We describe four types of modification: data structure,
 algebraic operations, building phase and solving phase.
-We exhibit and explain the modified parts highlighting them and commenting them in
+We exhibit and explain the modified parts highlighting them and commenting on them in
 the listings proposed along the chapter.\\
 %
 %
@@ -56,9 +56,9 @@ to observe the reproducibility of a concerned vector after each computation,
 see Listing~\ref{lst:GlobVec}.
 This process allows us to detect if a computation is reproducible or not.\\
 %
-In a parallel simulation, the vectors are distributed over the sub-domains where each
+In a parallel simulation, the vectors are distributed over the subdomains where each
 node has a local and a global number.
-In order to compare the component values when the sub-domain number differs,
+In order to compare the component values when the subdomain number differs,
 we need to rebuild the global vector, \ie for the whole domain.
 For that we use the structure \texttt{KNOLG} which maps the local number of a component
 to the global one.
@@ -93,10 +93,10 @@ IF (NCSIZE .NE. 0) THEN
     ENDIF
   ENDIF
 !Procedure to obtain the global vector
-!which is distributed over the sub-domains
-!Each sub-domain stores its maximum local point
+!which is distributed over the subdomains
+!Each subdomain stores its maximum local point
   NPOIN_GLOBAL=MAXVAL(MESH%KNOLG%I) $\label{ln:begin_glob_vec}$
-!Sub-domains exchange their maximal local points to store the maximal,
+!subdomains exchange their maximal local points to store the maximal,
 !which represents the number of nodes in the whole domain
   NPOIN_GLOBAL=P_IMAX(NPOIN_GLOBAL)
   ALLOCATE(VALUE_GLOBAL(NPOIN_GLOBAL))
@@ -107,7 +107,7 @@ IF (NCSIZE .NE. 0) THEN
   DO I=1,NPOIN_GLOBAL
      VALUE_GLOBAL(I)=P_DMIN(VALUE_GLOBAL(I))
   END DO $\label{ln:end_glob_vec}$
-!Write the result by the master sub-domains in a file
+!Write the result by the master subdomains in a file
   IF (IPID .EQ. 0) THEN
     OPEN(UNIT=99,FILE='./'//X%NAME//'VEC_GLOBAL.TXT')
     WRITE(99,*)  X%NAME,", NB POINTS:",NPOIN_GLOBAL
@@ -288,7 +288,7 @@ the interface node assembly.
 In the compensated mode, the generated rounding errors of an elementary
 addition are calculated by the subroutine \texttt{2sum} which is added in BIEF.
 In practice, the computation of any vector
-is realized in the subroutine \texttt{vectos}.
+is realised in the subroutine \texttt{vectos}.
 Listing~\ref{lst:call_ass_FE} is a part of this subroutine and
 we detail it in three steps.
 %
@@ -334,7 +334,7 @@ $\Hilight$      ERRX(IKLE(IELEM,IDP))=ERRX(IKLE(IELEM,IDP))+ERROR
 ENDDO
 \end{lstlisting}
 %
-As showed in Listing~\ref{lst:ass_FE},
+As shown in Listing~\ref{lst:ass_FE},
 only the vector \texttt{VEC} is assembled in the original computation (line~\ref{ln:ass_ori}).
 In the compensated mode, \texttt{VEC} is assembled by the
 subroutine \texttt{2sum} (lines~\ref{ln:ass_2sum1} and~\ref{ln:ass_2sum2})
@@ -346,18 +346,18 @@ the generated errors \texttt{ERROR} of each node.
 is the interface node assembly that is launched by the subroutine \texttt{parcom}.
 This later calls \texttt{parcom2}, which then calls \texttt{paraco} twice
 in the original mode. We recall that the first call is to assemble
-the sub-domain contributions and the second is to recover the solution continuity
-between the sub-domains by sharing their maximum value
+the subdomain contributions and the second is to recover the solution of continuity
+between the subdomains by sharing their maximum value
 (this choice is justified by physical reasons in \cite{Hervouet2007}). \\
 %
 In the compensated mode,
 \texttt{parcom2\_comp} and \texttt{paraco\_comp} replace
 \texttt{parcom2} and \texttt{paraco}, respectively.\\
 %
-The modification in \texttt{parcom\_comp} are the addition of the
+The modifications of \texttt{parcom\_comp} are the addition of the
 error component parameter and  the suppression of the second call of
 \texttt{paraco} which is no more need because our corrections
-recover the solution continuity between the sub-domains.
+recover the solution of continuity between the subdomains.
 \\
 %
 The main modifications occur in \texttt{paraco\_comp} and are presented in Listing~\ref{lst:ass_IP}.
@@ -368,15 +368,15 @@ The communication corresponds to a non-blocking receive
 with a blocking send.
 The \texttt{BIEF\_MESH} structures, \texttt{BUF\_RECV} and \texttt{BUF\_SEND},
 are declared in \texttt{bief\_def} to receive and send the
-exchanged data between the sub-domains.
-The assembly of the sub-domain contributions in
+exchanged data between the subdomains.
+The assembly of the subdomain contributions
 is a simple accumulation of these received data,
 see Listing~\ref{lst:ass_IP} (line \ref{lst:ori_IP_ass}).
 
 In the compensated computation, two new structures
 \texttt{BUF\_RECV\_ERR} and  \texttt{BUF\_SEND\_ERR} are added
 to also exchange the computed errors.
-Here the assembly is realized with the \texttt{2sum} subroutine
+Here the assembly is realised with the \texttt{2sum} subroutine
 that computes the rounding error \texttt{ERROR1} of the data accumulation
 (line \ref{ln:paraco_err1}) and \texttt{ERROR2} for the error accumulation
 (line \ref{ln:paraco_err2}).
@@ -434,7 +434,7 @@ ENDDO
 \end{lstlisting}
 %
 \item \label{item:3IPmodif} The latest modification in Listing~\ref{lst:call_ass_FE},
-from line \ref{lst:begin_comp} to \ref{lst:end_comp},
+from lines \ref{lst:begin_comp} to \ref{lst:end_comp},
 is the compensation after the interface point assembly.
 As detailed in \cite{LaND16}, we have to compensate the
 accumulated errors to the data.
@@ -488,7 +488,7 @@ $\Hilight$  ELSE
 $\Hilight$    CALL P_DOTPAIR(NPX,X%R,Y%R,MESH%IFAC%I,PAIR)
 $\Hilight$  ENDIF
 ENDIF
-! Final sum on all the sub-domains (MPI subroutines)
+! Final sum on all the subdomains (MPI subroutines)
 IF (MODASS .EQ. 1) THEN
   IF(NCSIZE.GT.1) P_DOTS = P_DSUM(P_DOTS)
 $\Hilight$ELSEIF (MODASS .EQ. 3) THEN
@@ -505,7 +505,7 @@ END DO
 \end{lstlisting}
 %
 In the parallel original mode, the dot product of the whole domain
-is computed partially by each sub-domain, in function \texttt{p\_dot}, as:
+is computed partially by each subdomain, in function \texttt{p\_dot}, as:
 
 \begin{lstlisting}[language=TelFortran,numbers=none,frame=none,escapechar=\$]
 DO I = 1 , NPOIN
@@ -513,13 +513,13 @@ DO I = 1 , NPOIN
 END DO
 \end{lstlisting}
 %
-where IFAC is the weight used to avoid to compute several times the interface nodes.
-These partial contributions are summed over all the sub-domains to compute
+where IFAC is the weight used to avoid computing several times the interface nodes.
+These partial contributions are summed over all the subdomains to compute
 the global dot product by the MPI dynamic reduction in \texttt{p\_dsum}.\\
 %
 In the compensated mode, a twice more accurate scalar product is
 computed.
-In sequential, function \texttt{dot\_comp} computes a such
+In sequential, function \texttt{dot\_comp} computes such
 accurate sequential dot product.
 It accumulates both the dot product and the generated rounding
 errors (addition and multiplication) and finally compensates them together. \\
@@ -536,7 +536,7 @@ END DO
 DOT_COMP = P+EP
 \end{lstlisting}
 %
-In the parallel implementation, each sub-domain computes its
+In the parallel implementation, each subdomain computes its
 local scalar product and the corresponding generated rounding
 errors, to return a pair [data, error] in subroutine \texttt{p\_dotpair}.
 %
@@ -557,7 +557,7 @@ via MPI\_ALLGATHER and are accurately accumulated by \texttt{sum2}
 in every processor, see Listing~\ref{lst:p_dsumerr} in lines
 \ref{ln:gather} and \ref{ln:sum2}.
 %
-\begin{lstlisting}[language=TelFortran,caption={The final sum on all the sub-domains}
+\begin{lstlisting}[language=TelFortran,caption={The final sum on all the subdomains}
 ,label={lst:p_dsumerr},escapechar=\$]
 !In original version
 !CALL MPI_ALLREDUCE(MYPART,P_DSUM,1,MPI_DOUBLE_PRECISION,
@@ -621,7 +621,7 @@ in subroutine \texttt{assvec} (Listing~\ref{lst:ass_FE}).
 %
 The final step assembles the matrix-vector product
 at the interface point in \texttt{matrbl} with a \texttt{parcom} call
-and finishes with a compensation operations.
+and finishes with a compensation operation.
 %
 \section{Conclusion}
 %
@@ -653,9 +653,9 @@ These corrections are applied for both the parallel and the
 sequential simulations to yield the expected reproducibility
 between the two execution modes.
 The second source is the dynamic reduction of the parallel
-implementation for the dot product in the conjugate gradient
+implementation of the dot product in the conjugate gradient
 iterations. It is corrected by implementing a dot product that
-computes in about twice the working precision.
+computes about twice the working precision.
 Here it yields reproducible results whereas this is not true
 for very ill-conditioned ones. In this latter case, more compensated
 steps can be applied for instance. \\
@@ -666,7 +666,7 @@ The integration of our modifications is still in progress and
 it is expected that this will be
 available in the next distributed version of openTelemac.
 One integration difficulty is that the code
-was changed in the meantime of this work, which requires
+was changed, in the meantime of this work, which requires
 a careful merge between all these modifications.
 %
 \subsection*{List of modified subroutines}

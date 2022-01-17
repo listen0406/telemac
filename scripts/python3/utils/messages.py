@@ -58,9 +58,9 @@ def filter_message(dic, excpt=None, bypass=True):
                 c_d.update({'tree': message})
             else:
                 c_d = {'name': 'uncontroled error from python:',
-                       'msg': repr(excpt) + '\n' + '~' * 18 + '\n'\
-                     + ''.join(traceback.format_exception(*sys.exc_info()))\
-                     + '~' * 18}
+                       'msg': repr(excpt) + '\n' + '~' * 18 + '\n'
+                       + ''.join(traceback.format_exception(*sys.exc_info()))
+                       + '~' * 18}
                 if 'name' in dic:
                     c_d['name'] = dic['name']+':\n      '+c_d['name']
                 if 'msg' in dic:
@@ -85,7 +85,7 @@ def filter_message(dic, excpt=None, bypass=True):
         raise Exception(repr_message([dic]))
     c_d = {'name': 'uncontroled error from python:',
            'msg': repr(dic)}
-    raise Exception(c_d)# > This should never happend or maybe ?
+    raise Exception(c_d)  # > This should never happend or maybe ?
 
 
 def repr_message(items):
@@ -105,7 +105,7 @@ def repr_message(items):
                 m_i = m_i + '\n   |' + '\n   |'.join(m_e.split('\n'))
             message.append(m_i)
         else:
-            raise Exception(items) # > This should not happend
+            raise Exception(items)  # > This should not happend
     return '\n'.join(message)
 
 # _____                  ___________________________________________
@@ -325,23 +325,26 @@ def banner(text, size=1):
 
 def git_banner(root_dir, version='main'):
     """
-    Print a banner with the Git branch
+    Print a banner with the Git branch.
 
     @param root_dir (str) Path to the root of Telemac-Mascaret
-    @param version (str) If revision can not be found displaying version
-    instead
+    @param version (str) Fallback version, when using the released sources
+                         or when the repository is in a detached HEAD state
     """
     mes = Messages()  # runcode takes its version number from the CAS file
     branch = ''
     try:
-        tail, _ = mes.run_cmd(str.format('cd {} && git rev-parse --abbrev-ref HEAD', root_dir), True)
-        branch = tail.split('\n')[1][2:-1]
+        tail, status = mes.run_cmd(str.format(
+            'cd {} && git rev-parse --abbrev-ref HEAD', root_dir), True)
+        if status == 0:
+            branch = tail.split('\n')[1][2:-1]
     except Exception:
         pass
-    if branch  != '':
+    if branch != '' and branch != 'HEAD':
         print('\n'.join(banner(branch)))
     else:
         print('\n'.join(banner(version)))
+
 
 class Letters():
     """

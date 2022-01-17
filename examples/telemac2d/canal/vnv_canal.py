@@ -178,6 +178,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY U',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/veloH')
@@ -186,6 +187,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/freeSurfac')

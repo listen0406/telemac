@@ -15,6 +15,7 @@ from execution.telemac_cas import TelemacCas, get_dico
 from utils.exceptions import TelemacException
 from pretel.check_cas import check_cas
 from pretel.diff_cas import diff_cas
+from execution.mascaret_cas import MascaretCas
 
 def translate(cas):
     """
@@ -127,6 +128,73 @@ def check_parser(subparser):
 
     return subparser
 
+def xcas2cas_1d_parser(subparser):
+    """
+    Convert xcas (xml) file in cas file (Damocles). Only for 1d module
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser('xcas2cas_1d',\
+        help="Convert xcas (xml) file in cas file (Damocles). Only for "
+             "1d module")
+    parser = add_config_argument(parser)
+
+    parser.add_argument(
+        "xcas_file",
+        help="Name of the xcas steering file to convert into cas "
+             "steering file")
+
+    parser.add_argument(
+        "cas_file",
+        help="Name of the cas steering file converted from xcas "
+             "steering file")
+
+    parser.add_argument(
+        "--module",
+        dest="module", default="mascaret",
+        help="option to choose the module ; this functionality is available "
+             "only for mascaret")
+
+    parser.add_argument(
+        "--lang",
+        dest="lang", default="en",
+        help="language for the converted cas file (en for english, "
+             "fr for french")
+
+    return subparser
+
+def cas2xcas_1d_parser(subparser):
+    """
+    Convert cas (Damocles) file in xcas file (xml). Only for 1d module
+
+    @param subparser (argumentParser) argument parser
+
+    @return (argumentParser) the updated argument parser
+    """
+    parser = subparser.add_parser('cas2xcas_1d',\
+        help="Convert cas (Damocles) file in xcas file (xml). Only for "
+             "1d module")
+    parser = add_config_argument(parser)
+
+    parser.add_argument(
+        "cas_file",
+        help="Name of the cas steering file to convert into xcas "
+             "steering file")
+
+    parser.add_argument(
+        "xcas_file",
+        help="Name of the xcas steering file converted from cas "
+             "steering file")
+
+    parser.add_argument(
+        "--module",
+        dest="module", default="mascaret",
+        help="option to choose the module ; this functionality is available "
+             "only for mascaret")
+
+    return subparser
 
 def main():
     """ Main function of manip_cas.py """
@@ -141,6 +209,8 @@ def main():
     subparser = sort_parser(subparser)
     subparser = diff_parser(subparser)
     subparser = check_parser(subparser)
+    subparser = xcas2cas_1d_parser(subparser)
+    subparser = cas2xcas_1d_parser(subparser)
 
     args = parser.parse_args()
 
@@ -169,6 +239,12 @@ def main():
     elif args.command == 'diff':
         diff_cas(args.cas_files, args.csv_name, dico_file,
                  delimiter=args.delimiter, allkey=args.allkey)
+    elif args.command == 'xcas2cas_1d':
+        cas = MascaretCas(args.xcas_file, convert_xcas=True)
+        cas.write_case_file(cas_filename=args.cas_file, lang=args.lang)
+    elif args.command == 'cas2xcas_1d':
+        cas = MascaretCas(args.cas_file)
+        cas.write_xcas_file(xcas_filename=args.xcas_file)
     else:
         print(cas)
 

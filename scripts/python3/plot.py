@@ -145,7 +145,7 @@ def main():
     elif command == 'poly':
         # TODO: Handle names ?
         polys = read_shape_data(options.shp_file)
-        plot_poly(polys[0])
+        plot_poly(polys[0], fig_name=options.fig_name)
     else:
         parser.print_help()
 

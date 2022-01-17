@@ -117,17 +117,18 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    geo,
                    plot_mesh=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 5),
                    fig_name='img/Mesh')
 
         ####
         # Plot vertical mesh
         vnv_plot2d('ELEVATION Z',
                    res,
-                   plane=0,
+                   poly=[[-50, 0], [50, 0]],
+                   y_label='z (m)',
                    record=0,
                    plot_mesh=True,
-                   fig_size=(10, 15),
+                   fig_size=(10, 5),
                    fig_name='img/MeshV')
 
         ####

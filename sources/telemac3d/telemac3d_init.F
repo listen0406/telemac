@@ -808,20 +808,6 @@
      &      LIUBOL,IELM2H,NPTFR2,MESH2D)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WALLDIST'
       ENDIF
-
-!     ------------------------------------
-!     PREPARES THE 3D OUTPUT FILE :
-!     ------------------------------------
-!
-!     OUTPUT FOR THE INITIAL CONDITIONS
-!
-      IF (INFOGR) CALL MITTIT(1,AT,LT)
-!
-!     PREPARES THE 2D AND 3D OUTPUT FOR INITIAL CONDITIONS
-!
-      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PRERES_TELEMAC3D'
-      CALL PRERES_TELEMAC3D
-      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PRERES_TELEMAC3D'
 !
 !-----------------------------------------------------------------------
 !
@@ -897,6 +883,46 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH EN RESTART'
       ENDIF
 !
+!    2D OUTPUT (OPTIONAL)
+!
+      IF(T3D_FILES(T3DHYD)%NAME(1:1).NE.' ') THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER'
+        CALL WRITE_HEADER(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
+     &                    T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
+     &                    TITCAS,     ! TITRE DE L'ETUDE
+     &                    MAXVAR,     ! MAX VARIABLES SORTIE
+     &                    TEXTE,      ! NOMS VARIABLES SORTIE
+     &                    SORG2D)     ! SORTIE OU PAS DES VARIABLES
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
+        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! RESULT FILE FORMAT
+     &                  T3D_FILES(T3DHYD)%LU,  ! RESULT FILE LU
+     &                  MESH2D,
+     &                  1,               ! NUMBER OF PLANE /NA/
+     &                  DATE,            ! START DATE
+     &                  TIME,            ! START HOUR
+     &                  T2_01,T2_02,     ! WORKING ARRAYS
+     &                  NCSIZE.GT.1, NPTIR,
+     &                  NGEO=T3D_FILES(T3DGEO)%LU,
+     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
+     &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT) ! IF LONG-LAT
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
+      ENDIF
+!
+!     ------------------------------------
+!     PREPARES THE 3D OUTPUT FILE :
+!     ------------------------------------
+!
+!     OUTPUT FOR THE INITIAL CONDITIONS
+!
+      IF (INFOGR) CALL MITTIT(1,AT,LT)
+!
+!     PREPARES THE 2D AND 3D OUTPUT FOR INITIAL CONDITIONS
+!
+      IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PRERES_TELEMAC3D'
+      CALL PRERES_TELEMAC3D
+      IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PRERES_TELEMAC3D'
+!
 !     THESE VARIABLES ARE INITIALISED FOR THE FIRST CALL TO BIEF_DESIMP
 !
       IF(SORG3D(14)) CALL OS('X=0     ',X=UCONV)
@@ -959,33 +985,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE DESSED'
       ENDIF
 !
-! PREPARES THE 2D OUTPUT FILE
+!     INITIAL CONDITIONS OF 2D RESULTS FILE
 !
       IF(T3D_FILES(T3DHYD)%NAME(1:1).NE.' ') THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_HEADER'
-        CALL WRITE_HEADER(T3D_FILES(T3DHYD)%FMT, ! FORMAT FICHIER RESULTAT
-     &                    T3D_FILES(T3DHYD)%LU,  ! LU FICHIER RESULTAT
-     &                    TITCAS,     ! TITRE DE L'ETUDE
-     &                    MAXVAR,     ! MAX VARIABLES SORTIE
-     &                    TEXTE,      ! NOMS VARIABLES SORTIE
-     &                    SORG2D)     ! SORTIE OU PAS DES VARIABLES
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_HEADER'
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE WRITE_MESH'
-        CALL WRITE_MESH(T3D_FILES(T3DHYD)%FMT, ! RESULT FILE FORMAT
-     &                  T3D_FILES(T3DHYD)%LU,  ! RESULT FILE LU
-     &                  MESH2D,
-     &                  1,               ! NUMBER OF PLANE /NA/
-     &                  DATE,            ! START DATE
-     &                  TIME,            ! START HOUR
-     &                  T2_01,T2_02,     ! WORKING ARRAYS
-     &                  NCSIZE.GT.1, NPTIR,
-     &                  NGEO=T3D_FILES(T3DGEO)%LU,
-     &                  GEOFORMAT=T3D_FILES(T3DGEO)%FMT,
-     &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT) ! IF LONG-LAT
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WRITE_MESH'
-!
-!       2D OUTPUT
-!
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE BIEF_DESIMP POUR 2D'
         CALL BIEF_DESIMP(T3D_FILES(T3DHYD)%FMT,VARSOR,
      &                   NPOIN2,T3D_FILES(T3DHYD)%LU,AT,LT,

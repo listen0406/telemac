@@ -35,7 +35,7 @@ DESIRED COURANT NUMBER          = 0.8
 VARIABLE TIME-STEP              = YES
 /NUMBER OF TIME STEPS             = 2000
 GRAPHIC PRINTOUT PERIOD         = 1
-LISTING PRINTOUT PERIOD         = 1
+LISTING PRINTOUT PERIOD         = 200
 /
 /----------------------------------------------
 /  INITIAL CONDITIONS

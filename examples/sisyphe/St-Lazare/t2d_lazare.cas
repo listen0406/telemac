@@ -61,7 +61,7 @@ TIME STEP                                      =  5.
 / for automatic validation purposes...
 NUMBER OF TIME STEPS                           =  17280
 GRAPHIC PRINTOUT PERIOD                        =  1728
-LISTING PRINTOUT PERIOD                        =  500
+LISTING PRINTOUT PERIOD                        =  2000
 /
 / TIME STEP                                      =  2.5
 /NUMBER OF TIME STEPS                           =  345600

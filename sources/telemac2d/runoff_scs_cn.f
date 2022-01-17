@@ -7,7 +7,7 @@
      &  RAIN_HDUR,FILES,FO2,NPOIN,MASKEL,MSK,IELM,MESH)
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                        15/06/2016
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    RAINFALL-RUNOFF CALCULATION BASED ON THE SCS METHOD FOR
@@ -268,8 +268,7 @@
 !             IN THE EXAMPLE BELOW CN IS READ FROM PRIVE%ADR(1)%P%R:
 !
 !      IF(LT.EQ.1) THEN
-!        CALL OV('X=Y     ',X=CN%R,PRIVE%ADR(1)%P%R, Y=PRIVE%ADR(1)%P%R,
-!     &                     DIM1=NPOIN)
+!        CALL OV('X=Y     ', X=CN%R, Y=PRIVE%ADR(1)%P%R, DIM1=NPOIN)
 !      ENDIF
 !
 !     CHECK THAT CN IS NOT GREATER THAN 100

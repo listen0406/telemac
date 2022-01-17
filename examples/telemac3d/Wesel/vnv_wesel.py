@@ -143,6 +143,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[3677, 3234], [3767, 2954]],
                    record=0,
+                   y_label='z (m)',
                    plot_mesh=True,
                    fig_size=(12, 5),
                    fig_name='img/vertical_grid')
@@ -184,6 +185,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[3677, 3234], [3767, 2954]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
                    vectors=True,
                    vectors_scale=40,

@@ -274,7 +274,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_14_t3dres = self.get_study_file('vnv_14:T3DRES')
         res_vnv_14_t3dres = TelemacFile(vnv_14_t3dres)
 
-        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
+        fig, ax = plt.subplots(1, 1, figsize=(12, 4))
 
         poly = [[0, 50], [500, 50]]
 
@@ -312,7 +312,7 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # Telemac 3d Non hydro static comparison for stage-discharge curves
-        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
+        fig, ax = plt.subplots(1, 1, figsize=(12, 4))
 
         # Telemac 3d Non hydro static data
         _, abs_curv, poly_z = res_vnv_3_t3dres.get_data_on_vertical_plane(\
@@ -345,6 +345,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=0,
                    record=0,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/veloH')
@@ -354,6 +355,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=res_vnv_1_t3dres.nplan-1,
                    record=0,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 3),
                    fig_name='img/freeSurfac')
@@ -370,6 +372,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plot_mesh=True,
                    record=0,
+                   y_label='z (m)',
                    poly=[[0, 50], [500, 50]],
                    fig_size=(10, 3),
                    fig_name='img/MeshV')

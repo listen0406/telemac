@@ -119,8 +119,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dhyd,
                    record=0,
                    filled_contours=True,
+                   cbar_label='Bottom elevation (m)',
                    plot_mesh=True,
-                   fig_size=(12, 5),
+                   fig_size=(12, 3),
                    fig_name='img/Mesh')
 
         # Plotting vertical split
@@ -129,6 +130,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    plot_mesh=True,
                    fig_name='img/MeshV')
 
@@ -139,8 +141,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='T (°C)',
+                   fig_size=(10, 10),
                    fig_name='img/init_T_tetra')
 
         # Plotting vertical split
@@ -149,8 +153,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='T (°C)',
+                   fig_size=(10, 10),
                    fig_name='img/end_T_tetra')
 
         # Plotting vertical split
@@ -159,8 +165,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='T (°C)',
+                   fig_size=(10, 10),
                    fig_name='img/init_T_prism')
 
         # Plotting vertical split
@@ -169,8 +177,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='T (°C)',
+                   fig_size=(10, 10),
                    fig_name='img/end_T_prism')
 
         # Plotting vertical split
@@ -179,8 +189,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='W (m/s)',
+                   fig_size=(10, 10),
                    fig_name='img/init_V_tetra')
 
         # Plotting vertical split
@@ -189,8 +201,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='W (m/s)',
+                   fig_size=(10, 10),
                    fig_name='img/end_V_tetra')
 
         # Plotting vertical split
@@ -199,8 +213,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=0,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='W (m/s)',
+                   fig_size=(10, 10),
                    fig_name='img/init_V_prism')
 
         # Plotting vertical split
@@ -209,8 +225,10 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[250, 0], [250, 100]],
                    record=-1,
+                   y_label='z (m)',
                    filled_contours=True,
-                   fig_size=(10, 15),
+                   cbar_label='W (m/s)',
+                   fig_size=(10, 10),
                    fig_name='img/end_V_prism')
         # Closing files
         res_vnv_3_t3dres.close()

@@ -9,6 +9,9 @@
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
+
+from config import add_config_argument, update_config
+
 from data_manip.conversion.convert_ecmwf import ecmwf2srf, ecmwf2srf_parser
 from data_manip.conversion.convert_gebco import gebco2srf, gebco2srf_parser
 from data_manip.conversion.convert_hycom import hycom2srf, hycom2srf_parser
@@ -188,7 +191,13 @@ def main():
     subparser = shp2txt_parser(subparser)
     subparser = txt2shp_parser(subparser)
 
+    # configuration options
+    parser = add_config_argument(parser)
+
     options = parser.parse_args()
+
+    # Updating configuration with options values
+    update_config(options)
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 # ~~~~ Reads code name ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

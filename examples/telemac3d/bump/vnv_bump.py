@@ -88,11 +88,11 @@ class VnvStudy(AbstractVnvStudy):
                 legend_labels='bottom',
                 poly=[[0.24, 1.0], [21, 1.0]],
                 record=-1,
-                fig_size=(12, 9),
+                fig_size=(12, 2),
                 fig_name='img/profil')
 
         # Plotting profile with analytic solution
-        fig, ax = plt.subplots(1, 1, figsize=(12, 9))
+        fig, ax = plt.subplots(1, 1, figsize=(12, 5))
 
         poly = [[0.24, 1], [21, 1]]
 
@@ -117,9 +117,9 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dhyd,
                    record=0,
                    filled_contours=True,
+                   cbar_label='Bottom elevation (m)',
                    fig_size=(12, 5),
                    fig_name='img/bathy')
-
 
         #Plotting mesh
         vnv_plot2d('BOTTOM',
@@ -133,6 +133,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0.24, 1], [21, 1]],
                    record=0,
+                   y_label='z (m)',
                    plot_mesh=True,
                    fig_size=(12, 5),
                    fig_name='img/MeshV')
@@ -142,6 +143,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=res_vnv_1_t3dres.nplan-1,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    vectors=True,
                    vectors_scale=40,
@@ -152,7 +154,9 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t3dres,
                    poly=[[0.24, 1], [21, 1]],
+                   y_label='z (m)',
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    vectors=True,
                    vectors_scale=40,

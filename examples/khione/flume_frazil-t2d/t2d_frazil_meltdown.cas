@@ -19,7 +19,7 @@ RESULTS FILE                 = 'r2d_meltdown.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,B,S,T1'
 /
 GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 1200
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 10800

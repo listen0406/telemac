@@ -78,17 +78,16 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_wacgeo,
                    plot_mesh=True,
-                   fig_size=(12, 7),
+                   aspect_ratio='equal',
                    fig_name='img/mesh')
-
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-                   cmap_name='viridis',
-                   fig_size=(12, 7),
+#                   cmap_name='viridis',
+                   aspect_ratio='equal',
                    fig_name='img/results')
 
         # Closing files

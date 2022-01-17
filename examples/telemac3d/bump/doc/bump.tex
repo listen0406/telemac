@@ -1,6 +1,5 @@
-% case name
-\chapter{bump}
-%
+\chapter{Flow over a bump (bump)}
+
 \section{Description}
 \bigskip
 This test calculates the fluvial regime in a horizontal straight channel
@@ -55,8 +54,8 @@ the water line follows the Bernoulli equation written below:
 where $H_0$ is specific energy and $z_{\rm{f}}$ is bottom elevation.
 
 
-\section{Initial and boundary conditions}
-%
+\subsection{Initial and boundary conditions}
+
 \bigskip
 The initial free surface is 0.4~m with a fluid at rest.
 
@@ -70,7 +69,7 @@ The boundary conditions are:
 \item Downstream the water level is equal to 0.4~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 \bigskip
 The mesh (Figures \ref{t3d:bump:fig:meshH} and \ref{t3d:bump:fig:meshV})  
 is composed of 2,620 triangular elements (1,452 nodes) with 5 planes  
@@ -102,7 +101,7 @@ $10^{-8}$  (since version 8.1).
 The implicitation coefficients for depth and velocities are equal to 0.6. 
 
 \section{Results}
-%
+
 \bigskip
 Qualitatively the variation of the velocity field is regular at the surface and
 vertically in the critical flow area.
@@ -116,13 +115,10 @@ However, a shift (difference of the free surface at the entrance) is
 observed on the free surface, which seems to be due to the way to
 calculate the free surface by \telemac{3D}.
 
-%
 %\section{Conclusion}
 
 \bigskip
 To conclude, this flow is well reproduced by \telemac{3D}.
-%
-
 
 \begin{figure}[!htbp]
  \centering
@@ -137,7 +133,6 @@ To conclude, this flow is well reproduced by \telemac{3D}.
  \label{t3d:bump:fig:veloV}
 \end{figure}
 
-
 \begin{figure}[!htbp]
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/free_surface.png}
@@ -147,10 +142,6 @@ To conclude, this flow is well reproduced by \telemac{3D}.
 \end{figure}
 
 \section{Reference}
-%
+
 [1] Hydrodynamics of Free Surface Flows modelling with the finite
 element method. Jean-Michel Hervouet (Wiley, 2007) pp 128-129.
-%
-
-%
-%

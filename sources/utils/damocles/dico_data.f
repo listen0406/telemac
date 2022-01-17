@@ -66,6 +66,16 @@
         ! param string conition for displaying of keyword
         CHARACTER(LEN=CONSIGNE_LEN) CONSIGNE(MAXCOND,2)
         ! param Hash table for lists
+        CHARACTER(LEN=AIDE_LEN) :: PATHNODE
+        ! param pathnode for MASCARET and COURLIS XML steering file
+        CHARACTER(LEN=AIDE_LEN) :: ALLOC
+        ! param allocate for MASCARET and COURLIS dynamic XML parameters
+        CHARACTER(LEN=AIDE_LEN) :: ALLOCED
+        ! param allocated for MASCARET and COURLIS dynamic XML
+        ! parameters
+        CHARACTER(LEN=AIDE_LEN) :: ALLOCED2
+        ! param allocated for MASCARET and COURLIS dynamic XML
+        ! parameters (two dimensions)
       END TYPE KEYWORD
 !
       ! brief Max number of keyword per type
@@ -550,14 +560,15 @@
       INTEGER, INTENT(INOUT) :: NUMERO
       INTEGER, INTENT(INOUT) :: LNG
       !
-      CHARACTER(LEN=9) :: MOTPRO(15)
+      CHARACTER(LEN=10) :: MOTPRO(19)
       PARAMETER ( MOTPRO = (/
-     & 'NOM      ','TYPE     ','INDEX    ','TAILLE   ','DEFAUT   ',
-     & 'AIDE     ','CHOIX    ','RUBRIQUE ','NIVEAU   ','MNEMO    ',
-     & 'COMPOSE  ','COMPORT  ','CONTROLE ','APPARENCE','SUBMIT   ' /) )
+     & 'NOM       ','TYPE      ','INDEX     ','TAILLE    ','DEFAUT    ',
+     & 'AIDE      ','CHOIX     ','RUBRIQUE  ','NIVEAU    ','MNEMO     ',
+     & 'COMPOSE   ','COMPORT   ','CONTROLE  ','APPARENCE ','SUBMIT    ',
+     & 'PATHNODE  ','ALLOCATE  ','ALLOCATED ','ALLOCATED2' /) )
 !     LENGTH OF THE PROTECTED WORDS
-      INTEGER :: LONPRO(15),I
-      PARAMETER ( LONPRO = (/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6 /) )
+      INTEGER :: LONPRO(19),I
+      PARAMETER ( LONPRO = (/ 3,4,5,6,6,4,5,8,6,5,7,7,8,9,6,8,8,9,10 /))
       !
       LNG = 1
       NUMERO = 0
@@ -567,7 +578,7 @@
         LNG = 2
       ENDIF
       ! Search in the list of known keyword
-      DO I=1,15
+      DO I=1,19
         IF (ILONG.EQ.LONPRO(I)) THEN
           IF (CHAINE(1:ILONG).EQ.MOTPRO(I)(1:ILONG)) THEN
             NUMERO = I
@@ -761,7 +772,7 @@
 ! LOCATES THE COMMANDS STARTING WITH &
 !
       IF ( LIGNE(ICOL:ICOL).EQ.'&' ) THEN
-        ICOL = PREVAL(ICOL+1,LIGNE,' ',CHAR(9),' ')
+        ICOL = PREVAL(ICOL+1,LIGNE,' ',CHAR(10),' ')
         ICOL = NEXT(ICOL+1,LIGNE)
         GO TO 100
       ENDIF
@@ -822,6 +833,10 @@
         MYDICO(IKEY)%AIDE(1) = REPEAT(' ',AIDE_LEN)
         MYDICO(IKEY)%AIDE(2) = REPEAT(' ',AIDE_LEN)
         MYDICO(IKEY)%DEPEN(:,:) = 0
+        MYDICO(IKEY)%PATHNODE = REPEAT(' ',AIDE_LEN)
+        MYDICO(IKEY)%ALLOC = REPEAT(' ',AIDE_LEN)
+        MYDICO(IKEY)%ALLOCED = REPEAT(' ',AIDE_LEN)
+        MYDICO(IKEY)%ALLOCED2 = REPEAT(' ',AIDE_LEN)
       ENDIF
 !
       ICOL = PREVAL(ICOL+1,LIGNE,'=',':','=')
@@ -851,6 +866,7 @@
 !           'CONTROLE'  :NUMERO = 13 (DE TYPE ENTIER)
 !           'APPARENCE' :NUMERO = 14 (DE TYPE CARACTERE)
 !           'SUBMIT'    :NUMERO = 15 (DE TYPE CARACTERE)
+!           'PATHNODE'  :NUMERO = 16 (DE TYPE CARACTERE)
 !
 !      NAME
 !
@@ -1127,6 +1143,26 @@
 !
               ICOL = NEXT(ICOL+1,LIGNE)
             ENDDO
+!
+          ELSE IF(NUMERO.EQ.16) THEN
+!
+            MYDICO(IKEY)%PATHNODE =
+     &               MYAIDELU(ICOL,LIGNE)
+!
+          ELSE IF(NUMERO.EQ.17) THEN
+!
+            MYDICO(IKEY)%ALLOC =
+     &               MYAIDELU(ICOL,LIGNE)
+!
+          ELSE IF(NUMERO.EQ.18) THEN
+!
+            MYDICO(IKEY)%ALLOCED =
+     &               MYAIDELU(ICOL,LIGNE)
+!
+          ELSE IF(NUMERO.EQ.19) THEN
+!
+            MYDICO(IKEY)%ALLOCED2 =
+     &               MYAIDELU(ICOL,LIGNE)
 !
         ENDIF
 !
