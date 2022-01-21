@@ -101,6 +101,14 @@
 *  hp             : Vegetation height
 *
 *
+* Case Hybrid Jaervelae and Baptist:
+*  Cdx            : vegetation drag coefficient (Specie specific)
+*  LAI            : Leaf area index
+*  Uref           : (Specie-specific) lowest velocity used to determine the Vogel exponent
+*  Vogel          : (Specie-specific) Vogel exponent
+*  hp             : Vegetation height
+*
+*
 *
 * --------------------------------------------------------------------------------------------------------------------
 * Lindner:

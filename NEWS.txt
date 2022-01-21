@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: bug fix Lindner subroutine
+ - lambda needs to be calculated including CF, because it is used in the iteration procedure.
+ 
 TELEMAC-3D: Fix writing 2D RESULT FILE in longitude/latitude
 
 Release V8P3R0 (06/12/2021)

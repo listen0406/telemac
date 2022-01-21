@@ -7,7 +7,7 @@
      & KARMAN, GRAV, T1, T2, CF, CFBOR)
 !
 !***********************************************************************
-! TELEMAC2D   V7P1
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES FRICTION FOR EACH NODE AND ZONE.
@@ -154,11 +154,11 @@
 !          WRITE(LU,*)'No vegetation law.'
         CASE (1)
           CALL FRICTION_LINDNER
-     &       (T2%R(I), T1%R(I), VK, GRAV,
+     &       (T2%R(I), T1%R(I), CF%R(I), VK, GRAV,
      &       VCOEFF%ADR(1)%P%R(I),VCOEFF%ADR(2)%P%R(I),CP)
           IF(CP.LT.-0.9D0) THEN
-            CP = 0.75D0*T1%R(I)*
-     &           VCOEFF%ADR(1)%P%R(I)/
+            CP = 1.5D0*T1%R(I)*
+     &           VCOEFF%ADR(1)%P%R(I)/ 
      &           VCOEFF%ADR(2)%P%R(I)/VCOEFF%ADR(2)%P%R(I)
           ENDIF
           CF%R(I) =CF%R(I)+CP
@@ -207,14 +207,13 @@
      &       VCOEFF%ADR(6)%P%R(I),VCOEFF%ADR(7)%P%R(I),
      &       VCOEFF%ADR(8)%P%R(I),VCOEFF%ADR(9)%P%R(I),CP)
           CF%R(I) =CF%R(I)+CP
-! ALREADY PREPARED FOR THE NEW HYBRID FORMULA
-!        CASE (9)
-!          CALL FRICTION_HYBRID
-!     &       (T2%R(I), T1%R(I), VCOEFF%ADR(1)%P%R(I),
-!     &       VCOEFF%ADR(2)%P%R(I), VCOEFF%ADR(3)%P%R(I),
-!     &       VCOEFF%ADR(4)%P%R(I), VCOEFF%ADR(5)%P%R(I),
-!     &       KARMAN,CP)
-!          CF%R(I) =CF%R(I)+CP
+        CASE (9)
+          CALL FRICTION_HYBRID
+     &       (T2%R(I), T1%R(I), VCOEFF%ADR(1)%P%R(I),
+     &       VCOEFF%ADR(2)%P%R(I), VCOEFF%ADR(3)%P%R(I),
+     &       VCOEFF%ADR(4)%P%R(I), VCOEFF%ADR(5)%P%R(I),
+     &       KARMAN,CP)
+          CF%R(I) =CF%R(I)+CP
         CASE DEFAULT
 !
           WRITE(LU,2) VEGLAW%I(I)
