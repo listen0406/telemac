@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: inserting hybrid vegetation law
+ - updating the vegetation test case to include hybrid vegetation law
+
 TELEMAC-2D: bug fix Lindner subroutine
  - lambda needs to be calculated including CF, because it is used in the iteration procedure.
  
