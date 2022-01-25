@@ -7,7 +7,7 @@
      & GAIA_CAS_FILE,GAIA_DICO_FILE)
 !
 !***********************************************************************
-! TELEMAC3D   V8P3
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE USING DAMOCLES.
@@ -1457,18 +1457,22 @@
           STOP
         ENDIF
         IF(IND_SED.EQ.0) THEN
+!         ONLY TRACERS AND NOT SEDIMENTS
           DO I=1,NTRAC
             DO J=1,NPTSCE
               TASCE(J,I) = MOTREA(ADRESS(2,84)+((J-1)*NTRAC)+I-1)
             ENDDO
           ENDDO
         ELSE
-          DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
-            DO J=1,NPTSCE
-              TASCE(J,ITRAC)=MOTREA(ADRESS(2,84)+(J-1)*
-     &        (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+!         CHECK IF THERE ARE TRACERS (IN ADDITION TO SEDIMENTS)
+          IF(NTRAC.GT.LOCAL_NSUSP_TEL) THEN
+            DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
+              DO J=1,NPTSCE
+                TASCE(J,ITRAC)=MOTREA(ADRESS(2,84)+(J-1)*
+     &          (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+              ENDDO
             ENDDO
-          ENDDO
+          ENDIF
 !         ADDING VALUES OF SUSPENDED SEDIMENTS
           DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
             ISUSP=ITRAC-IND_SED+1
