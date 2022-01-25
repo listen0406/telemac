@@ -77,7 +77,7 @@ class AssimWin:
 
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
-        
+
         if "time origin" in sd:
             self.time_origin = read_date_(sd["time origin"])
         else:
@@ -109,7 +109,7 @@ class AssimWin:
                 self.forecast_length = None
         else:
             self.forecast_length = None
-            
+
         self.first_time = (self.first_date - self.time_origin).total_seconds()
         self.bkg_run_length = self.balance_length + self.assim_length
         self.tru_run_length = self.balance_length + self.assim_length
@@ -123,7 +123,7 @@ class AssimWin:
         indate = read_date_(date)
         cycle = int(round((indate-self.first_date).total_seconds()/self.analysis_length))
         self.atCycle(cycle)
-    
+
     def atCycle(self, cycle):
         """
         Update the assimilation widow for a given cycle counter
@@ -212,13 +212,13 @@ class EnKF:
 
         # Store the user settings
         self.settings_dict = settings_dict
-        
+
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
-        
+
         if  "ensemble size" in sd:
             self.ens_size = sd["ensemble size"]
-            
+
         if "results directory" in sd:
             self.top_resdir = sd["results directory"]
         else:
@@ -287,7 +287,7 @@ class EnKF:
                     self.random_seed = 'any'
         else:
             self.random_seed = 'no'
-            
+
         if "verbosity" in sd:
             self.verbosity = sd["verbosity"]
         else:
@@ -353,7 +353,7 @@ class EnKF:
             settings['first member'] = first_member
 
         return settings
-            
+
     def analysis_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for an analysis run
@@ -374,7 +374,7 @@ class EnKF:
                     'run length': assim_win.ana_run_length,
                     'slf timelist': [assim_win.analysis_length]}
 
-        if self.out_freq_ana:	
+        if self.out_freq_ana:
             settings['slf freq'] = self.out_freq_ana
 
         if self.ensemble_analysis:
@@ -388,7 +388,7 @@ class EnKF:
             settings['first member'] = first_member
 
         return settings
-    
+
     def forecast_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for a forecast run
@@ -415,7 +415,7 @@ class EnKF:
             settings['first member'] = first_member
 
         return settings
-    
+
     def nature_run_settings(self):
         """
         Create the run settings dictionary for a nature run
@@ -432,7 +432,7 @@ class EnKF:
                     'results dir': resdir,
                     'run length': assim_win.tru_run_length,
                     'slf timelist': [assim_win.analysis_length]} #AP is it the final state? Otherwise slf final if fct
-        
+
         return settings
 
     def select_obs_in_win(self,in_obs):
@@ -449,7 +449,7 @@ class EnKF:
         for v in obs.vars:
             for t in obs[v]:
                 obs[v][t]['flag'] = ['valid'] * len(obs[v][t]['pos'])
-        
+
         obs.join(in_obs.select_daterange(begin = assim_win.assim_range[0],
                                          end = assim_win.assim_range[1],
                                          set_time_origin = assim_win.time_origin))
@@ -485,7 +485,7 @@ class EnKF:
             in_obs.export(os.path.join(resdir,'analysis_obs.'+file_format))
 
         return in_obs
-            
+
     def save_background_obs(self,in_obs,first_member=0,subens_size=0,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
@@ -532,9 +532,10 @@ class EnKF:
                                 if obs_err.R_rms[instr][v]['increase on subwindows up to']:
                                     subwin = int((t - self.assim_win.assim_time_range[0])/self.assim_win.analysis_length)
                                     nsubwins = int(self.assim_win.assim_length/self.assim_win.analysis_length)
-                                    coeffmax = obs_err.R_rms[instr][v]['increase on subwindows up to']
-                                    coeff = 1 + (coeffmax-1)*subwin/(nsubwins-1)
-                                    ens_obs[v][t]['std'][i] = coeff * ens_obs[v][t]['std'][i]
+                                    if nsubwins > 1:
+                                        coeffmax = obs_err.R_rms[instr][v]['increase on subwindows up to']
+                                        coeff = 1 + (coeffmax-1)*subwin/(nsubwins-1)
+                                        ens_obs[v][t]['std'][i] = coeff * ens_obs[v][t]['std'][i]
                             if 'misfit threshold' in obs_err.R_rms[instr][v]:
                                 thr = obs_err.R_rms[instr][v]['misfit threshold']
                                 if 'Misfit mean' in ens_obs[v][t]:
@@ -550,7 +551,7 @@ class EnKF:
                                         print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
                                                t,msf,ens_obs[v][t]['std'][i]))
                                         ens_obs[v][t]['flag'][i] = 'discard'
-                            
+
         return ens_obs
 
     def set_obs_pert(self,ens_obs,obs_pert):
@@ -623,7 +624,7 @@ class EnKF:
             subens_size = self.ens_size
 
         bkg_anomalies_from = copy.deepcopy(self.bkg_anomalies_from)
-        
+
         # Assign the analysis  mean to the control mean but on the very first cycle
         if assim_win.ini_cycle:
             xb = ctrl.xb
@@ -633,7 +634,7 @@ class EnKF:
             xb = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
             if ctrl.has_reset_bkg:
                 xb = np.where(ctrl.reset_bkg, ctrl.xb, xb)
-                    
+
         if bkg_anomalies_from == 'file':
             if os.path.isfile(ctrl.in_pert_file):
                 ens_pert = np.load(ctrl.in_pert_file)[first_member:first_member+subens_size,:]
@@ -646,14 +647,14 @@ class EnKF:
             else:
                 ens_pert = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
                 ens_pert = ens_pert[first_member:first_member+subens_size,:]
-                
+
         if bkg_anomalies_from == 'persist':
             if assim_win.ini_cycle:
                 bkg_anomalies_from = 'random'
             else:
                 ens_pert = np.load(os.path.join(inpdir,'bkg_anomalies_'+ensstr+'.npy'))
                 ens_pert = ens_pert[first_member:first_member+subens_size,:]
-                
+
         if bkg_anomalies_from == 'random':
             if assim_win.ini_cycle:
                 xa_anom_wgt = 0.
@@ -687,7 +688,7 @@ class EnKF:
         np.save(outfile, ens_pert)
 
         # Add 0 centered anomalies to background state
-        ens_pert = xb + ens_pert 
+        ens_pert = xb + ens_pert
         if hasattr(ctrl.pert_config, "enforce_range"):
             ens_pert = ctrl.pert_config.enforce_range(ens_pert)
         if self.debug:
@@ -757,7 +758,7 @@ class EnKF:
             print('x_a update method {}'.format(self.upd_ana))
             if self.infl_ana:
                 print('x_a inflation factor {}'.format(self.infl_ana))
-            
+
             xb = ens_obs['Properties']['Pert']
             Hxb = ens_obs.flatten('Hx',flag='assim')
             yo = ens_obs.flatten('val',flag='assim')
@@ -765,14 +766,14 @@ class EnKF:
             y_pert = ens_obs.flatten('pert',flag='assim')
             if y_pert is None:
                 y_pert = y_rms
-            
+
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)
                 print('flattened yo\n',yo)
                 print('flattened Hxb\n',Hxb)
                 np.set_printoptions(**printopt)
-            
+
             obserr = GaussRV(C=y_rms**2)
             if self.verbose:
                 printopt = np.get_printoptions()
@@ -784,7 +785,7 @@ class EnKF:
             obspert = GaussRV(C=y_pert**2)
             if self.verbose:
                 print ('Obs pert matrix\n', obspert.C)
-            
+
             if self.verbose:
                 printopt = np.get_printoptions()
                 np.set_printoptions(threshold=np.inf)
@@ -793,19 +794,19 @@ class EnKF:
                 if bht_loc is not None:
                     print('BH^T localisation\n',bht_loc)
                 np.set_printoptions(**printopt)
-                
+
             if self.random_seed == 'once':
                 set_seed(3000)
             if self.random_seed == 'any':
                 set_seed((self.assim_win.cycle+1)*3000)
 
             xa = EnKF_analysis(xb, Hxb, obserr, obspert, yo, self.upd_ana, hbht_loc, bht_loc)
-            
+
             if self.infl_ana:
                 xa = post_process(xa, self.infl_ana, rot=None)
 
             xa_anom = xa-xa.mean(0)
-            
+
             if ctrl:
                 if hasattr(ctrl.pert_config, "enforce_range"):
                     xa = ctrl.pert_config.enforce_range(xa)
@@ -852,7 +853,7 @@ class EnKF:
 
         return xa
 
-    
+
 class Control:
     """
     Handler of the control and its perturbations for the EnKF applications
@@ -870,7 +871,7 @@ class Control:
             else:
                 out.append(item)
         return out
-    
+
     def twoples(self,t):
         """
         Range a flat list into a list of len 2 tuples
@@ -878,7 +879,7 @@ class Control:
         if len(t) % 2 != 0:
             raise ValueError("Len of input list is odd: cannot collect two-tuples")
         return [(t[2*i],t[2*i+1]) for i in range(len(t)//2)]
-    
+
     def __init__(self,settings_dict):
         """
         The class constructor
@@ -887,7 +888,7 @@ class Control:
 
         # Store the user settings
         self.settings_dict = settings_dict
-        
+
 
         # Reformat keys to lowercase single spacing
         sd = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
@@ -901,7 +902,7 @@ class Control:
         self.pert_sigma = None
         self.has_reset_bkg = False
         self.reset_bkg = None
-        
+
         if 'perturbations configuration' in sd:
             self.pert_config = sd['perturbations configuration']
         else:
@@ -911,7 +912,7 @@ class Control:
             self.pert_mapper = sd['perturbations mapper']
         else:
             raise ValueError("Missing 'perturbations mapper' in control settings")
-        
+
         if 'perturbations anomalies file' in sd:
             self.in_pert_file = sd['perturbations anomalies file']
             if os.path.isfile(self.in_pert_file):
@@ -925,7 +926,7 @@ class Control:
         else:
             if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations law' in control settings")
-        
+
         if 'perturbations sigma' in sd:
             if len(self.flatten(sd['perturbations sigma'])) != self.full_size:
                 raise ValueError("Inconsistent length of control fields")
@@ -934,7 +935,7 @@ class Control:
         else:
             if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations sigma' in control settings")
-        
+
         if hasattr(self.pert_config,'ctrl_id'):
             if len(self.pert_config.ctrl_id) != self.ctrl_size:
                 raise ValueError("Inconsistent length of control fields")
@@ -945,13 +946,13 @@ class Control:
                len(self.pert_config.map_switch) != self.ctrl_size:
                 raise ValueError("Inconsistent length of control fields")
             self.map_switch = self.flatten(self.pert_config.map_switch)
-            
+
         if hasattr(self.pert_config,'valid_range'):
             if len(self.pert_config.valid_range) != self.ctrl_size or \
                len(self.flatten(self.pert_config.valid_range)) != 2*self.full_size:
                 raise ValueError("Inconsistent length of control fields")
             self.valid_range = np.asarray(self.twoples(self.flatten(self.pert_config.valid_range)))
-            
+
         if 'initial background' in sd:
             if len(sd['initial background']) != self.ctrl_size or \
                len(self.flatten(sd['initial background'])) != self.full_size:
@@ -978,4 +979,3 @@ class Control:
                 self.reset_bkg = self.reset_bkg[self.map_switch]
         else:
             self.active_size = self.full_size
-
