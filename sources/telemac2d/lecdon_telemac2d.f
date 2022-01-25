@@ -7,7 +7,7 @@
      & CAS_FILE_GAIA,DICO_FILE_GAIA)
 !
 !***********************************************************************
-! TELEMAC2D   V8P3
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -1278,12 +1278,15 @@
               ENDDO
             ENDDO
           ELSEIF(NTRAC.GT.0.AND.IND_SED.GT.0) THEN
-            DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
-              DO K=1,NREJETI
-                TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
-     &          (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+!         CHECK IF THERE ARE TRACERS (IN ADDITION TO SEDIMENTS)
+            IF(NTRAC.GT.LOCAL_NSUSP_TEL) THEN
+              DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
+                DO K=1,NREJETI
+                  TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
+     &            (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+                ENDDO
               ENDDO
-            ENDDO
+            ENDIF
 !           ADDING VALUES OF SUSPENDED SEDIMENTS
             DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
               ISUSP=ITRAC-IND_SED+1
@@ -1331,12 +1334,15 @@
               ENDDO
             ENDDO
           ELSEIF(NTRAC.GT.0.AND.IND_SED.GT.0) THEN
-            DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
-              DO K=1,NREJET
-                TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
-     &          (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+!           CHECK IF THERE ARE TRACERS (IN ADDITION TO SEDIMENTS)
+            IF(NTRAC.GT.LOCAL_NSUSP_TEL) THEN
+              DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
+                DO K=1,NREJET
+                  TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
+     &            (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+                ENDDO
               ENDDO
-            ENDDO
+            ENDIF
 !           ADDING VALUES OF SUSPENDED SEDIMENTS
             DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
               ISUSP=ITRAC-IND_SED+1
@@ -1377,12 +1383,15 @@
               ENDDO
             ENDDO
           ELSEIF(NTRAC.GT.0.AND.IND_SED.GT.0) THEN
-            DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
-              DO K=1,NREG
-                TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
-     &          (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+!           CHECK IF THERE ARE TRACERS (IN ADDITION TO SEDIMENTS)
+            IF(NTRAC.GT.LOCAL_NSUSP_TEL) THEN
+              DO ITRAC=1,NTRAC-LOCAL_NSUSP_TEL
+                DO K=1,NREG
+                  TSCE(K,ITRAC)=MOTREA(ADRESS(2,39)+(K-1)*
+     &            (NTRAC-LOCAL_NSUSP_TEL)+ITRAC-1)
+                ENDDO
               ENDDO
-            ENDDO
+            ENDIF
 !           ADDING VALUES OF SUSPENDED SEDIMENTS
             DO ITRAC=IND_SED,IND_SED+LOCAL_NSUSP_TEL-1
               ISUSP=ITRAC-IND_SED+1
