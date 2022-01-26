@@ -3138,7 +3138,7 @@ RUBRIQUE1 =
 'FRAZIL';'TURBULENCE'
 NIVEAU = 0
 AIDE =
-'Parametres trubulents constants utilises pour calculer le nusselt
+'Parametres turbulents constants utilises pour calculer le nusselt
 lorsqu''aucun modele n''est utilise i.e. k, eps, nut, alpha'
 AIDE1 =
 'Constant turbulence parameters used to compute nusselt when no
