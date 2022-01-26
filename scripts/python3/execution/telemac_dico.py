@@ -210,7 +210,7 @@ class TelemacDico():
         #### Additional check on dictionary
 
         # Checking that keyword names are not used as rubrique
-        print("  ~> Checking keyword/rubrique coherance")
+        print("  ~> Checking keyword/rubrique coherence")
         for key, data in self.data.items():
             if key in data["RUBRIQUE1"]:
                 raise Exception(
@@ -225,7 +225,7 @@ class TelemacDico():
                 if rub_gb == '':
                     break
 
-                # Checking that english rubrique match french translation
+                # Checking that english rubrique matches french translation
                 # Adding translation if new
                 if rub_gb not in self.rub_gb2fr:
                     self.rub_gb2fr[rub_gb] = data["RUBRIQUE"][lvl]
@@ -236,7 +236,7 @@ class TelemacDico():
                                             data["RUBRIQUE"][lvl],
                                             self.rub_gb2fr[rub_gb]))
 
-                # Checking that french rubrique match english translation
+                # Checking that french rubrique matches english translation
                 rub_fr = data["RUBRIQUE1"][lvl]
 
                 if rub_fr not in self.rub_fr2gb:
