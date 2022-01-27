@@ -6104,6 +6104,8 @@ TAILLE = 2
 DEFAUT = 1
 DEFAUT1 = 1
 MNEMO = 'MVIST'
+APPARENCE =
+'DYNLIST'
 CHOIX =
 '1="elements finis P1 explicites"';
 '2="flux a deux points"';

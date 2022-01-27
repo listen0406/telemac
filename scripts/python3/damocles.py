@@ -208,7 +208,7 @@ def gen_dump2(exe_path, input_dict, output_dict):
     remove(param_file)
 
 
-def gen_cata(code_name, exe_path, input_dict, intput_dep,
+def gen_cata(code_name, exe_path, input_dict, input_dep,
              cata_name, enum_name, ts_path):
     """
     Run damocles to generate an eficas catalogue
@@ -216,7 +216,7 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
     @param code_name (string) Name of the code (telemac2d...)
     @param exe_path (string )Path to the damocles executable
     @param input_dict (string) Input Telemac dictionary
-    @param intput_dep (string) Input Telemac depnedancies file
+    @param input_dep (string) Input Telemac depnedancies file
     @param cata_name (string) Name of the eficas Catalogue
     @param enum_name (string) Name of the enum for CHOIX
     @param ts_path (string) Path for where the ts file will be generated
@@ -227,7 +227,7 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
         fobj.write('CATA'+'\n')
         fobj.write(code_name+'\n')
         fobj.write(input_dict+'\n')
-        fobj.write(intput_dep+'\n')
+        fobj.write(input_dep+'\n')
         fobj.write(cata_name+'\n')
         fobj.write(enum_name+'\n')
         fobj.write(ts_path)
@@ -302,6 +302,8 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
         names = [
                 ("Fi", "CONCENTRATION OF FRAZIL FOR CLASS i"),
                 ("Ni", "PARTICLE NUMBER OF FRAZIL FOR CLASS i"),
+                ("SFi", "CONCENTRATION OF FRAZIL FOR CLASS i AT SURFACE"),
+                ("SNi", "PARTICLE NUMBER OF FRAZIL FOR CLASS i AT SURFACE"),
                 ]
 
     else:
@@ -377,6 +379,8 @@ def gen_cata(code_name, exe_path, input_dict, intput_dep,
             assert hasattr(my_module, 'DicoEnumCasFrToEnumCasEn')
         else:
             pass
+
+
 
 
 

@@ -232,16 +232,16 @@
         IF(NC_FRA.EQ.1) THEN
           TEXTE(ILAST+1) = 'FRAZIL       '
           TEXTPR(ILAST+1) = 'FRAZIL       '
-          MNEMO(ILAST+1) = 'F       '
+          MNEMO(ILAST+1) = 'F1      '
           TEXTE(ILAST+2) = 'NB PARTICLE  '
           TEXTPR(ILAST+2) = 'NB PARTICLE  '
-          MNEMO(ILAST+2) = 'N       '
+          MNEMO(ILAST+2) = 'N1      '
           TEXTE(ILAST+3) = 'FRAZIL S     '
           TEXTPR(ILAST+3) = 'FRAZIL S     '
-          MNEMO(ILAST+3) = 'SF      '
+          MNEMO(ILAST+3) = 'SF1     '
           TEXTE(ILAST+4) = 'NB PARTICLE S'
           TEXTPR(ILAST+4) = 'NB PARTICLE S'
-          MNEMO(ILAST+4) = 'SN      '
+          MNEMO(ILAST+4) = 'SN1     '
         ELSE
           DO I=1,NC_FRA
             WRITE(CHAR2,'(I2)') I

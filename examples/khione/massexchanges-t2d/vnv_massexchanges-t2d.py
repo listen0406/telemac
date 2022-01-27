@@ -44,10 +44,10 @@ class VnvStudy(AbstractVnvStudy):
             cf_temp = res_ice.get_data_value('FRAZIL', -1)
             ci_temp = res_ice.get_data_value('ICE COVER FRAC.', -1)
             ti_temp = res_ice.get_data_value('ICE COVER THICK.', -1)
-            # Minimum frazil ice volume fraction with default thermal 
-            # growth parameters i.e. with r=1.2e-4, min_nk=1.5e4 and 
+            # Minimum frazil ice volume fraction with default thermal
+            # growth parameters i.e. with r=1.2e-4, min_nk=1.5e4 and
             # diameter to thickness ratio = 10.
-            MIN_CF_DEFAULT = 1.6286016316209485e-08 
+            MIN_CF_DEFAULT = 1.6286016316209485e-08
             print(" MAX VALUES :")
             print(" MAX CF = ", max(cf_temp), "UPPER BOUND CF = ", 1.)
             print(" MAX CI = ", max(ci_temp), "UPPER BOUND CI = ", 1.)
@@ -136,7 +136,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}'.format(record),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$T$ $(^\circ C)$')
+                cbar_label='$T$ $(^\circ {C})$')
 
             vnv_plot2d(\
                 'ICE COVER FRAC.',
