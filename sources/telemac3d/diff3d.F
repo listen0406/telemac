@@ -226,6 +226,7 @@
       USE DECLARATIONS_TELEMAC3D, ONLY:UCONV,VCONV,WSCONV,DM1,ZCONV
       USE DECLARATIONS_TELEMAC3D, ONLY:BEDBOU,BEDFLU,ISCE,KSCE
 !
+      USE DECLARATIONS_WAQTEL, ONLY : VITCHU,WAQPROCESS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -618,7 +619,18 @@
 !   NOTE: IT IS DONE IF AND ONLY IF SED. DIFFUSION IS REQUIRED !
 !=======================================================================
 !
-        IF(YAWCHU.AND.SETDEP.EQ.0) THEN
+        WRITE(LU,*) 'SETDEP :  ',SETDEP
+        IF(YAWCHU.AND.SETDEP.EQ.0.AND.
+     &     7*INT(WAQPROCESS/7).EQ.WAQPROCESS)THEN
+!         SEDIMENT DEPOSITION FOR MICROPOL CHANGE 0.1 TO VITCHU
+!          CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
+!     &                IELM3,IELM3,1.D0,WCHU,
+!     &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+!          CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
+!          CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
+          WRITE(LU,*) 'VITCHU MICROPOL:  ',WCHU%R(1)
+!          
+        ELSEIF(YAWCHU.AND.SETDEP.EQ.0) THEN
 !         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
 !         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
@@ -635,7 +647,8 @@
           CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
           CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
         ENDIF
-!
+        
+        
 !=======================================================================
 !   END OF DIFFUSION MATRIX + BOUNDARY TERMS
 !=======================================================================
