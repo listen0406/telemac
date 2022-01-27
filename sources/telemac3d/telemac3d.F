@@ -1803,9 +1803,9 @@
           IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS) THEN
              YAWCHU=.TRUE.
              SETDEP=0
+             SLVD=SLVDTA(ITRAC)
              IF(DEBUG.GT.0) THEN
-                WRITE(LU,*) 'IND_SS;IND_CSS=  ',IND_SS,IND_CSS
-                WRITE(LU,*) 'IN THE IF FOR WAQTEL TRAC :  ',ITRAC
+                WRITE(LU,*) 'CALL OF CVDF3D FOR SS AND CSS ',ITRAC
              ENDIF
 
 !           SOLVER STRUCTURE

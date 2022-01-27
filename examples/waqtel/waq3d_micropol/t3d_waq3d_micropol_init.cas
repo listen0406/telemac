@@ -7,11 +7,11 @@ TITLE = 'Water Quality- micropol  process for Channel'
 /----------------------------------------------------
 /  COMPUTER INFORMATIONS
 /---------------------------------------------------
-GEOMETRY FILE            = 'geo_waq3d_micropol.slf'
-BOUNDARY CONDITIONS FILE = 'conlim.cli'
+GEOMETRY FILE            = 'geo_waq3d_micropol_10m.slf'
+BOUNDARY CONDITIONS FILE = 'conlim_10m.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol_init.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol_init.slf'
-DEBUGGER =1
+DEBUGGER =0
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
@@ -22,7 +22,7 @@ LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 2500
-NUMBER OF HORIZONTAL LEVELS        = 5
+NUMBER OF HORIZONTAL LEVELS        = 10
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W'
@@ -36,9 +36,9 @@ INITIAL DEPTH      = 1.
 /     SOURCES
 /----------------------------
 LAW OF BOTTOM FRICTION               = 5
-FRICTION COEFFICIENT FOR THE BOTTOM  = 0.05
+FRICTION COEFFICIENT FOR THE BOTTOM  = 0.0001
 /----------------------------
 /          BOUNDARY CONDITIONS
 /----------------------------
-PRESCRIBED VELOCITIES     = 0.3;0.3
+PRESCRIBED VELOCITIES     = 0.6;0.6
 PRESCRIBED ELEVATIONS     = 1. ;1. ; 1. ; 1.

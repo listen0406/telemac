@@ -2,7 +2,7 @@
                     SUBROUTINE DEPOS_FX
 !                   **********************
 !
-     &(SEDP,TAUB,CSUS,TAUS,VITCHU,NPOIN)
+     &(SEDP,TAUB,CSUS,TAUS,VITCHU_WAQ,NPOIN)
 !
 !***********************************************************************
 ! TELEMAC2D                                                       V7P2
@@ -23,7 +23,7 @@
 !| TAUB           |-->| BED SHEAR STRESS
 !| TAUS           |-->| SEDIMENTATION CRITICAL STRESS
 !| CSUS           |-->| SUSPENDED LOAD (TRACER 1)
-!| VITCHU         |-->| SEDIMENT SETTLING VELOCITY
+!| VITCHU_WAQ     |-->| SEDIMENT SETTLING VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -35,7 +35,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER         , INTENT(IN)     :: NPOIN
-      DOUBLE PRECISION, INTENT(IN)     :: TAUS,VITCHU
+      DOUBLE PRECISION, INTENT(IN)     :: TAUS,VITCHU_WAQ
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TAUB,CSUS
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: SEDP
       INTRINSIC MAX
@@ -58,7 +58,7 @@
 !     THIS WAY WORKS WELL FOR 2D AND FOR 3D AS WELL SINCE BED LAYER IS
 !     FOR I=1 TO NPOIN
       DO I=1,NPOIN
-        SEDP%R(I)=VITCHU*CSUS%R(I)*MAX(1.D0-TAUB%R(I)/TAUS,0.D0)
+        SEDP%R(I)=VITCHU_WAQ*CSUS%R(I)*MAX(1.D0-TAUB%R(I)/TAUS,0.D0)
       ENDDO
 !
       RETURN

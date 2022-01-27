@@ -88,11 +88,11 @@
       INTEGER :: J,ITRAC,IERR
       LOGICAL :: FOUND
 !
-      WRITE(LU,*) 'IN SOURCE_WAQ'
+      IF(DEBUG.GT.0) WRITE(LU,*) 'IN SOURCE_WAQ'
 
       FOUND = .FALSE.
-      WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
-      WRITE(LU,*) 'DIMM = ', DIMM
+      IF(DEBUG.GT.0) WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
+      IF(DEBUG.GT.0) WRITE(LU,*) 'DIMM = ', DIMM
 !
 !-----------------------------------------------------------------------
 !
