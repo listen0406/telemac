@@ -132,7 +132,7 @@ class VnvStudy(AbstractVnvStudy):
                 vmin=-0.02,
                 vmax=0.0,
                 cbar_extend="both",
-                cbar_label=r'$T$ $(^\circ C)$')
+                cbar_label=r'$T$ $(^\circ {C})$')
 
             # Plotting frazil
             vnv_plot2d(\

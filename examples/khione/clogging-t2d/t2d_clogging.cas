@@ -21,13 +21,13 @@ RESULTS FILE                 = 'r2d_clogging_v01.slf'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------
 /
- VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1'
- GRAPHIC PRINTOUT PERIOD          = 36000
- LISTING PRINTOUT PERIOD          = 500
- MASS-BALANCE                     = YES
- TIME STEP                        = 1.
- DURATION                         = 15000
- INFORMATION ABOUT SOLVER         = YES
+VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,B,T1'
+GRAPHIC PRINTOUT PERIOD          = 36000
+LISTING PRINTOUT PERIOD          = 1500
+MASS-BALANCE                     = YES
+TIME STEP                        = 1.
+DURATION                         = 15000
+INFORMATION ABOUT SOLVER         = YES
 /
 /----------------------------------------------------------------------
 /  TRACER(S)
@@ -93,9 +93,9 @@ MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 250
 /
 COUPLING WITH          = 'KHIONE'
 /
- KHIONE STEERING FILE   = 'ice_clogging.cas'
- AIR TEMPERATURE = -2.5
- CLOUD COVER = 0.
+KHIONE STEERING FILE   = 'ice_clogging.cas'
+AIR TEMPERATURE = -2.5
+CLOUD COVER = 0.
 /
 /----------------------------------------------------------------------
 /

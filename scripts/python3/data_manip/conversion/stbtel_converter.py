@@ -215,7 +215,10 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         if root_dir is not None:
             stbtel_args += ["-r", root_dir]
         print("Calling: " + " ".join(stbtel_args))
-        code = sp.call(stbtel_args)
+        if sys.platform == "win32":
+            code = sp.call(stbtel_args, shell=True)
+        else:
+            code = sp.call(stbtel_args)
 
         if code != 0:
             sys.exit(code)

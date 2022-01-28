@@ -32,7 +32,7 @@ class VnvStudy(AbstractVnvStudy):
             cas.set('PARALLEL PROCESSORS', 4)
             cas.set('KHIONE STEERING FILE', 'ice_multiclass_tsang1.cas')
             cas.set('DURATION', self.dura[i-1])
-            cas.set('INITIAL VALUES OF TRACERS', [self.Tn[i-1], 31.2, 
+            cas.set('INITIAL VALUES OF TRACERS', [self.Tn[i-1], 31.2,
                 0.,0.,0.,0.,0.,0.,0.,0.,0.,0.])
             self.add_study('tsang_{}'.format(i),
                'telemac2d', 't2d_multiclass_tsang{}.cas'.format(i), cas=cas)
@@ -203,7 +203,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/T-2d_scalarmap_{}'.format(i),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                cbar_label='$T$ $(^\circ C)$')
+                cbar_label='$T$ $(^\circ {C})$')
 
             vnv_plot2d(\
                 'SALINITY',
@@ -247,8 +247,8 @@ class VnvStudy(AbstractVnvStudy):
             vnv_khione_plot1d_TC(
                 res.times, T, Ct, C=None,
                 ref_Tf=Tf,
-                ref_C_data=Cref, 
-                ref_C_label="$C - Obs.$", 
+                ref_C_data=Cref,
+                ref_C_label="$C - Obs.$",
                 ref_C_error=0.1,
                 normalize_time=True,
                 normalize_Ct=True,

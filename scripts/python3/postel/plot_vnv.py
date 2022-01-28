@@ -1384,11 +1384,11 @@ def vnv_khione_plot1d_TC(
     @param T (np.array) temperature array
     @param Ct (np.array) total frazil volume fraction array
     @param C (np.array) class frazil volume fraction array (default: None)
-    @param Tb (np.array) secondary temperature array for comparison plots 
+    @param Tb (np.array) secondary temperature array for comparison plots
     (default: None)
-    @param Ctb (np.array) secondary total frazil volume fraction array 
+    @param Ctb (np.array) secondary total frazil volume fraction array
     for comparison plots (default: None)
-    @param unit (str) if "perthousand" plot frazil olume fraction in 
+    @param unit (str) if "perthousand" plot frazil olume fraction in
     perthousand unit else plots in m3/m3 (default: None)
     @param T_label (str) legend label of temperature array
     @param Ct_label (str) legend label of total frazil array
@@ -1401,11 +1401,11 @@ def vnv_khione_plot1d_TC(
     @param ref_C_data (np.array) reference array for frazil volume fraction
     @param ref_C_label (str) reference label for frazil volume fraction
     @param ref_C_error (float) reference error for frazil volume fraction
-    @param normalize_time (bool) if True, normalize time axis with 
+    @param normalize_time (bool) if True, normalize time axis with
     the computed critical time tc (default: False)
-    @param normalize_reftime (bool) if True, normalize ref time 
+    @param normalize_reftime (bool) if True, normalize ref time
     axis with the computed critical time tc (default: False)
-    @param normalize_Ct (bool) if True, normalize total frazil volume 
+    @param normalize_Ct (bool) if True, normalize total frazil volume
     fraction with the computed critical total volume fraction
     (default: False)
     @param xlim (list) x axis limits
@@ -1414,7 +1414,7 @@ def vnv_khione_plot1d_TC(
     @param legend_loc (str) legend location (default: 'best')
     @param legend_locb (str) legend location of twin axis (default: 'best')
     @param nby (float) sets major locator
-    @param verbose (bool) show recovery index, time and 
+    @param verbose (bool) show recovery index, time and
     value when normalization is active
     @param fig_size (2-uple) Size of figure
     @param fig_name (str) If not empty save the plot in that file instead of
@@ -1549,7 +1549,7 @@ def vnv_khione_plot1d_TC(
     else:
         axb.set_ylabel("$C$ " + unit_label)
 
-    ax.set_ylabel("$T$ $(^\circ C)$")
+    ax.set_ylabel("$T$ $(^\circ {C})$")
 
     ax.legend(loc=legend_loc)
     axb.legend(loc=legend_locb)

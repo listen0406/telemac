@@ -28,6 +28,8 @@ class TelemacDico():
         self.data = OrderedDict()
         self.fr2gb = {}
         self.gb2fr = {}
+        self.rub_fr2gb = {}
+        self.rub_gb2fr = {}
         self.dict_corresp_pathnode_key = {}
         self._scan_dico()
 
@@ -199,9 +201,53 @@ class TelemacDico():
             if 'RUBRIQUE1' not in key_info:
                 raise TelemacException(
                         "Missing RUBRIQUE1 for {}".format(keyword))
+
         if self.dico_mascaret:
             for key in self.data:
                 self.dict_corresp_pathnode_key[self.data[key]['PATHNODE'].replace(' ', '')] = key
+            return
+
+        #### Additional check on dictionary
+
+        # Checking that keyword names are not used as rubrique
+        print("  ~> Checking keyword/rubrique coherence")
+        for key, data in self.data.items():
+            if key in data["RUBRIQUE1"]:
+                raise Exception(
+                    "Keyword: {} is also a rubrique rename one of them"\
+                    .format(key))
+
+        # Checking rubrique translation ( lost in translation :) )
+        for data in self.data.values():
+            for lvl, rub_gb in enumerate(data["RUBRIQUE1"]):
+                # If we found an empty rubrique we reached the end of the
+                # rubriques for that keyword
+                if rub_gb == '':
+                    break
+
+                # Checking that english rubrique matches french translation
+                # Adding translation if new
+                if rub_gb not in self.rub_gb2fr:
+                    self.rub_gb2fr[rub_gb] = data["RUBRIQUE"][lvl]
+                elif self.rub_gb2fr[rub_gb] != data["RUBRIQUE"][lvl]:
+                    raise TelemacException(\
+                         "Two french translations found for {}:\n"
+                         "{} and {}".format(rub_gb,
+                                            data["RUBRIQUE"][lvl],
+                                            self.rub_gb2fr[rub_gb]))
+
+                # Checking that french rubrique matches english translation
+                rub_fr = data["RUBRIQUE1"][lvl]
+
+                if rub_fr not in self.rub_fr2gb:
+                    self.rub_fr2gb[rub_fr] = data["RUBRIQUE1"][lvl]
+                elif self.rub_fr2gb[rub_fr] != data["RUBRIQUE1"][lvl]:
+                    raise TelemacException(\
+                         "Two english translations) found for {}:\n"
+                         "{} and {}".format(rub_fr,
+                                            data["RUBRIQUE1"][lvl],
+                                            self.rub_fr2gb[rub_fr]))
+
 
     def __str__(self):
         """

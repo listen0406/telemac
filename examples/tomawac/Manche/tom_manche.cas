@@ -33,10 +33,10 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS :
 /			GENERAL_PARAMETERS
 /------------------------------------------------------------------/
 NAMES OF VARIABLES : 'VITESSE U       M/S             ';
-          'VITESSE V       M/S             ';
-          'VENT X          M/S             ';
-          'VENT Y          M/S             ';
-          'HAUTEUR D EAU   M               '
+                     'VITESSE V       M/S             ';
+                     'VENT X          M/S             ';
+                     'VENT Y          M/S             ';
+                     'HAUTEUR D EAU   M               '
 /NUMBER OF TIME STEP : 4032
 NUMBER OF TIME STEP : 1008
 TIME STEP : 300.0
