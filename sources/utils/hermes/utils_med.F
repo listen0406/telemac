@@ -3401,7 +3401,7 @@
         RETURN
       ENDIF
 
-      IF(RECORD.GE.NSTEP.OR.RECORD.LT.0) THEN
+      IF(RECORD.GE.INT(NSTEP).OR.RECORD.LT.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &       TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &       I2CHAR(RECORD)//' IS NOT BETWEEN 0 AND'//I2CHAR(INT(NSTEP))
@@ -4012,7 +4012,7 @@
 !
       HAS_FAM_ON_POINT = .FALSE.
       ! Creating all the families that are in src into dest
-      DO IFAM = 1, INT(NB_FAMILY)
+      DO IFAM = 1, NB_FAMILY
 !
 !       READ THE NUMBER OF GROUP PER FAMILY
         CALL MFANFG(SOURCE_FID,MNAME_SRC,IFAM,NB_GRP,KIERR)
@@ -5034,6 +5034,7 @@
       CHARACTER(LEN=MED_NAME_SIZE) :: MNAME
       INTEGER :: MED_ID
       INTEGER(KIND=KID) :: FID
+      INTEGER(KIND=KMED_INT)       :: KIERR, KRECORD, KNPOIN
 !
 !-----------------------------------------------------------------------
 !
@@ -5043,8 +5044,11 @@
       FID = MY_OBJ_TAB(MED_ID)%ID
 !
 !     UPDATE MESH COORDINATES IF NECESSARY
-      CALL MMHCOW(FID,MNAME,RECORD,MED_NO_IT,TIME,
-     &            MED_NO_INTERLACE,NPOIN,COORD,IERR)
+      KRECORD = RECORD
+      KNPOIN = NPOIN
+      CALL MMHCOW(FID,MNAME,KRECORD,KMED_NO_IT,TIME,
+     &            KMED_NO_INTERLACE,KNPOIN,COORD,KIERR)
+      IERR = INT(KIERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &       TRIM(MY_OBJ_TAB(MED_ID)%FILE_NAME)//': '//
