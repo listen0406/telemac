@@ -3403,7 +3403,7 @@ velocity.""",
 #       -----------------------------------
         FINITE_VOLUME_SCHEME_FOR_TRACER_DIFFUSION = SIMP(statut ='o',
 #       -----------------------------------
-            typ = 'TXM', min= 2, max= 2,
+            typ = 'TXM', min=0, max='**',
             into = ["explicit P1 finite element","two points flux","reconstructed two points flux"],
             defaut = ["explicit P1 finite element"],
             fr = """Choix du modele de diffusion pour les volumes finis :

@@ -2307,7 +2307,7 @@ Possible choices are:
 #       -----------------------------------
         STAGE_DISCHARGE_CURVES = SIMP(statut ='f',
 #       -----------------------------------
-            typ = 'I', min=10, max=10,
+            typ = 'I', min=0, max='**',
             fr = """Indique si une courbe de tarage doit etre utilisee
 pour une frontiere (une valeur par frontiere liquide) :
 \begin{itemize}
@@ -5912,7 +5912,7 @@ interne.""",
         ),
     ),
 #   -----------------------------------
-    KHIONE = FACT(statut='o',
+    KHIONE = FACT(statut='f',
 #   -----------------------------------
 #       -----------------------------------
         KHIONE_STEERING_FILE = SIMP(statut ='o',
