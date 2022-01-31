@@ -118,7 +118,7 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    annotate_bnd=True,
                    aspect_ratio='equal',
-                   fig_size=(10, 4),
+                   fig_size=(10, 3),
                    fig_name='img/mesh')
 
         #Plotting mesh
@@ -137,7 +137,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(10, 4),
+                   fig_size=(10, 3),
                    aspect_ratio='equal',
                    cbar_label='WAVE HEIGHT HM0 (m)',
                    fig_name='img/results')
