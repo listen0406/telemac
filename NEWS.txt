@@ -1,7 +1,41 @@
 Release V8P3R1 (31/01/2022)
 ===========================
 
+PYTHON: several issues are fixed
+ - The ASCII banner now correctly displays the version when using released sources
+ - TELEMAC-MASCARET can be compiled on Windows in dynamic mode
+ - User Fortran DLLs are unloaded on Windows
+ - stbtel_converter.py is not crashing anymore on Windows
+
 TELEMAC-3D: Fix writing 2D RESULT FILE in longitude/latitude
+
+MASCARET: python scripts have been added to convert DAMOCLES steering file into
+  XML MASCARET steering files (and vice versa) (added actually in V8P3R0)
+ - A new MASCARET-TRACER-COURLIS dictionnary including all tags and keyword has been added
+ - Python script mascaret_cas.py has been modified for the conversion (based on TelemacCas
+Python class)
+ - mascaret.py (runcode.py) running script has been also adapted to run a calculation equally
+with a DAMOCLES steering file or a XML steering file (only for MASCARET-TRACER, COURLIS is
+still using only DAMOCLES steering file)
+
+MASCARET: New scheme option for SARAP kernel (added actually in V8P3R0)
+ - XML tag: "decentrement"
+ - DAMOCLES keyword: UNCENTERED SCHEME
+
+COURLIS: 3 bedload formulas have been added (added actually in V8P3R0)
+ - Lefort 2014, Recking 2013 and Recking 2015
+ - New keyword: BEDLOAD TRANSPORT LAW (+ 2 keywords for Recking 2015)
+
+COURLIS: Documentation has been added (added actually in V8P3R0)
+ - User documentation
+ - Reference documentation (based on MASCARET-TRACER-COURLIS new dictionary)
+ - Theory documentation (WIP)
+
+COURLIS: New option in bedload module for boundary condition, equilibrium bedload
+  discharge at upstream defined by a slope and the selected bedload formulas (added
+  actually in V8P3R0). Two new keywords:
+ - UPSTREAM SEDIMENT CONCENTRATION FROM EQUILIBRIUM SLOPE
+ - UPSTREAM EQUILIBRIUM SLOPE
 
 Release V8P3R0 (06/12/2021)
 ===========================
