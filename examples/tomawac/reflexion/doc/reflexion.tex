@@ -7,7 +7,7 @@ The domain is homogeneous with the upper and the bottom face reflective.
 
 
 \section{Geometry and Mesh}
-the domain is a rectangle of 400~m by 100~m.
+the domain is a rectangle of 400~m by 100~m. The python that created the mesh is in file {\it rectangle.py}
 
 \begin{figure} [!h]
 \centering
@@ -17,12 +17,39 @@ the domain is a rectangle of 400~m by 100~m.
 \end{figure}
 
 \section{Initial and Boundary Conditions}
-The waves are coming from the right boundary with an angle of 300~°, a wave height of 0.2 and a peak period of 1.88~s.
+The waves are coming from the right boundary with an angle of 300~$^{\circ}$, a wave height of 0.2 and a peak period of 1.88~s.
+
 \section{Results}
-%
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.8\textwidth]}{../img/results.png}
 \caption{Wave height}
 \label{reflexion_result}
+\end{figure}
+
+\section{Test of rotated boundary}
+In order to check that the reflexion condition works for any boundary (not parallel with axes like in previous section), we test the same configuration on a rotated geometry of 30$^{\circ}$ see figure \ref{reflexion_mesh2} (the python that created the mesh is in file {\it satourne.py})
+\begin{figure} [!h]
+\centering
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/mesh2.png}
+\caption{Mesh of the domain 2}
+\label{reflexion_mesh2}
+\end{figure}
+
+We can see on figure \ref{reflexion_result2} that the result are simply rotated from those of figure \ref{reflexion_result}. 
+
+\begin{figure} [!h]
+\centering
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/results2.png}
+\caption{Wave height}
+\label{reflexion_result2}
+\end{figure}
+
+Plotting the wave height on point [0,0] of first geometry and [0,0] of second geometry, we can see that it is the same result.
+
+\begin{figure} [!h]
+\centering
+\includegraphicsmaybe{[width=0.8\textwidth]}{../img/waveheight.png}
+\caption{Wave height on point [0,0]}
+\label{result_point0}
 \end{figure}
