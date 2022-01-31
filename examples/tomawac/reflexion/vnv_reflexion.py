@@ -40,6 +40,22 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # shoal scalar mode
+        self.add_study('vnv_3',
+                       'tomawac',
+                       'tom_refl2.cas')
+
+
+        # shoal parallel mode
+        cas = TelemacCas('tom_refl2.cas', get_dico('tomawac'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_4',
+                       'tomawac',
+                       'tom_refl2_par.cas',
+                       cas=cas)
+
+        del cas
 
 
     def _check_results(self):
@@ -50,36 +66,70 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_refl.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_refl.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1e-4])
+                            eps=[1e-9])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_3:WACRES',
+                            'fom_refl2.slf',
+                            eps=[1e-9])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_4:WACRES',
+                            'fom_refl2.slf',
+                            eps=[1e-9])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:WACRES',
+                            'vnv_4:WACRES',
+                            eps=[1e-9])
 
     def _post(self):
         """
         Post-treatment processes
         """
         from postel.plot_vnv import vnv_plot2d
+        from postel.plot_actions import plot1d
+        import matplotlib.pyplot as plt
                 # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_wacgeo = self.get_study_file('vnv_1:WACGEO')
-        res_vnv_1_wacgeo = TelemacFile(vnv_1_wacgeo)
-
+        bnd_wacgeo = self.get_study_file('vnv_1:WACCLI')
+        res_vnv_1_wacgeo = TelemacFile(vnv_1_wacgeo,bnd_file=bnd_wacgeo)
+        vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
+        res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
+        vnv_3_wacgeo = self.get_study_file('vnv_3:WACGEO')
+        bnd_wacgeo = self.get_study_file('vnv_3:WACCLI')
+        res_vnv_3_wacgeo = TelemacFile(vnv_3_wacgeo,bnd_file=bnd_wacgeo)
+ 
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_1_wacgeo,
                    plot_mesh=True,
-                   fig_size=(12, 7),
+                   annotate_bnd=True,
+                   aspect_ratio='equal',
+                   fig_size=(10, 4),
                    fig_name='img/mesh')
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_3_wacgeo,
+                   plot_mesh=True,
+                   annotate_bnd=True,
+                   aspect_ratio='equal',
+#                   fig_size=(10, 4),
+                   fig_name='img/mesh2')
+
 
 
         # Plotting WAVE HEIGHT HM0 at -1
@@ -87,8 +137,41 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-                   fig_size=(12, 7),
+                   fig_size=(10, 4),
+                   aspect_ratio='equal',
+                   cbar_label='WAVE HEIGHT HM0 (m)',
                    fig_name='img/results')
+
+        # Plotting WAVE HEIGHT HM0 at -1
+        vnv_plot2d('WAVE HEIGHT HM0',
+                   res_vnv_3_wacres,
+                   record=-1,
+                   filled_contours=True,
+#                   fig_size=(10, 4),
+                   aspect_ratio='equal',
+                   cbar_label='WAVE HEIGHT HM0 (m)',
+                   fig_name='img/results2')
+
+        time = res_vnv_1_wacres.times.T
+        fig, ax = plt.subplots()
+        point = [[0,0]]
+        plat = res_vnv_1_wacres.get_timeseries_on_points('WAVE HEIGHT HM0',point)
+        plot1d(ax, time, plat[0,:], 
+                   x_label='time(s)',
+                   y_label='WAVE HEIGHT HM0',
+                   plot_label='canal pt [0,0] ',
+                   marker='+')
+        
+        point = [[0,200]]
+        tourne = res_vnv_3_wacres.get_timeseries_on_points('WAVE HEIGHT HM0',point)
+        plot1d(ax, time, tourne[0,:], 
+                   x_label='time(s)',
+                   y_label='WAVE HEIGHT HM0',
+                   plot_label='rotated canal pt [0,200]')
+        ax.legend()
+        fig_name = 'img/waveheight'
+        plt.savefig(fig_name)
+        plt.close('all')
 
         # Closing files
         res_vnv_1_wacres.close()

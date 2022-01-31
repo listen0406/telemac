@@ -7,7 +7,7 @@
 GEOMETRY FILE = 'geo_rect4.med'
 GEOMETRY FILE FORMAT = 'MED'
 BOUNDARY CONDITIONS FILE = 'condlim.bnd'
-2D RESULTS FILE = 'r2d.slf'
+2D RESULTS FILE = 'r2d_rectangle.slf'
 PUNCTUAL RESULTS FILE = 'spectrum.spe'
 /--------------------------------------------------------------------
 / CONDITIONS AUX LIMITES
