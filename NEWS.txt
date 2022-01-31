@@ -20,7 +20,7 @@ still using only DAMOCLES steering file)
 
 MASCARET: New scheme option for SARAP kernel (added actually in V8P3R0)
  - XML tag: "decentrement"
- - DAMOCLES keyword: UNCETERED SCHEME
+ - DAMOCLES keyword: UNCENTERED SCHEME
 
 COURLIS: 3 bedload formulas have been added (added actually in V8P3R0)
  - Lefort 2014, Recking 2013 and Recking 2015
