@@ -1,6 +1,12 @@
 Latest developments on main
 ===========================
 
+PYTHON: several issues are fixed
+ - The ASCII banner now correctly displays the version when using released sources
+ - TELEMAC-MASCARET can be compiled on Windows in dynamic mode
+ - User Fortran DLLs are unloaded on Windows
+ - stbtel_converter.py is not crashing anymore on Windows
+
 TELEMAC-2D: inserting hybrid vegetation law
  - updating the vegetation test case to include hybrid vegetation law
 
