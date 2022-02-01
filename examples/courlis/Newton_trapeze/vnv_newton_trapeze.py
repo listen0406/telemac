@@ -65,12 +65,12 @@ class VnvStudy(AbstractVnvStudy):
             
             # plot
             fig, ax1 = plt.subplots(figsize=(8, 6))
-            ax1.plot(x, zini, label='Init Zref', color='black')
-            ax1.plot(x, zfin, label='Final Zref', color='blue')
+            ax1.plot(x, zini, label='Init', color='black')
+            ax1.plot(x, zfin, label='Final', color='blue')
             ax1.set_xlabel('X (m)')
-            ax1.set_ylim([0, 10])
+            ax1.set_ylim([0, 9.25])
             ax1.set_xticks(np.arange(0, 10, 2))
-            ax1.set_ylabel('Zref (m)')
+            ax1.set_ylabel('$Z_{Ref}$ (m)')
             ax1.set_ylim([-0.06, 0.04])
             ax1.set_yticks(np.arange(-0.06, 0.041, 0.02))
             
@@ -78,7 +78,7 @@ class VnvStudy(AbstractVnvStudy):
             ax2.plot(x, planim/np.max(planim)*100., label='Nplanim', color='red', marker='*')
             ax2.set_ylim([0, 1])
             ax2.set_yticks(np.arange(0, 100.1, 20))
-            ax2.set_ylabel('% Nplanim')
+            ax2.set_ylabel('Nplanim / $N\Delta t$ (%)')
             # gather all legends
             fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))        
             
@@ -109,14 +109,14 @@ class VnvStudy(AbstractVnvStudy):
             ax.set_xlabel('Y (m)')
             ax.set_xlim([-0.05, 0.35])
             ax.set_xticks(np.arange(0, 0.31, 0.1))
-            ax.set_ylabel('Z - Z_init (m)')
+            ax.set_ylabel('$Z - Z_{Ref}^{Init}$ (m)')
             ax.set_ylim([-0.02, 0.03])
             ax.set_yticks(np.arange(-0.02, 0.031, 0.01))
 
             # init profile
             section_id = 0
             ax.plot(zini[reach_id][section_id][0], zini[reach_id][section_id][1],
-                    label='Z_init', color='black', marker='*')
+                    label='Init', color='black', marker='*')
             # x = 1
             section_id = 5; zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
@@ -124,7 +124,7 @@ class VnvStudy(AbstractVnvStudy):
             # x = 2
             section_id = 9; zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
-                    - zmin, label='X = 5', color='green')
+                    - zmin, label='X = 2', color='green')
             # x = 4
             section_id = 17; zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
