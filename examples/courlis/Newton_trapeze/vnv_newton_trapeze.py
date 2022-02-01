@@ -1,6 +1,6 @@
 
 """
-Validation script for Soni_trapeze
+Validation script for Newton_trapeze
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -24,7 +24,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         for kernel in tested_kernels:
-            self.add_study(test, 'mascaret', kernel+'_courlis.xcas')
+            self.add_study(kernel, 'mascaret', kernel+'_courlis.xcas')
 
     def _check_results(self):
         """
