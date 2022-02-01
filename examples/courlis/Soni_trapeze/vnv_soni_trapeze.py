@@ -24,7 +24,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
         for kernel in tested_kernels:
-            self.add_study(test, 'mascaret', kernel+'_courlis.xcas')
+            self.add_study(kernel, 'mascaret', kernel+'_courlis.xcas')
 
     def _check_results(self):
         """
