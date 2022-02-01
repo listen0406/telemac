@@ -73,12 +73,12 @@
 !>@param[in,out] SALFA      Sinus of the angle between transport rate and current
 !>@param[in]     BIJK       Empirical coefficient
 !>@param[in]     HOULE      Effect of wave
-!>@param[in]     H_TEL      TODO
-!>@param[in]     HW         TODO
-!>@param[in]     THETAC     TODO
-!>@param[in]     TOBCW_MEAN TODO
-!>@param[in]     TOBCW_MAX  TODO
-!>@param[in]     CSTAEQ     TODO
+!>@param[in]     H_TEL      Water depth from tel h (n+1)
+!>@param[in]     HW         Significant wave height (from tomawac)
+!>@param[in]     THETAC     Current direction (deg trigo)
+!>@param[in]     TOBCW_MEAN Mean of total current + wave shear stress
+!>@param[in]     TOBCW_MAX  Maximum of total current + wave shear stress
+!>@param[in]     CSTAEQ     Sediment equilibrium concentration
 !>@param[in]     SANFRA     Sand fraction (Wilcock & Crowe, 2003)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
