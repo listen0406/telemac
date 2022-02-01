@@ -1,11 +1,11 @@
 
 """
-Validation script for Newton_trapeze
+Validation script for Soni_trapeze
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 
-kernel = ['sarap', 'rezodt'] # tested kernel
+tested_kernels = ['sarap', 'rezodt']
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -23,17 +23,17 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        for test in kernel:
-            self.add_study(test, 'mascaret', test+'_courlis.xcas')
+        for kernel in tested_kernels:
+            self.add_study(test, 'mascaret', kernel+'_courlis.xcas')
 
     def _check_results(self):
         """
         Post-treatment processes
         """
         # Comparison with reference file
-        for test in kernel:
-            self.check_epsilons(test+':listing_courlis',
-                                test+'_ref.listingcourlis',
+        for kernel in tested_kernels:
+            self.check_epsilons(kernel+':listing_courlis',
+                                kernel+'_ref.listingcourlis',
                                 eps=[1.E-4],
                                 var1='Cote du fond',
                                 var2='Cote du fond',
@@ -49,18 +49,18 @@ class VnvStudy(AbstractVnvStudy):
         from data_manip.formats.mascaret_file import MascaretFile
 
         reach_id  = 1  # first reach
-        for test in kernel:
+        for kernel in tested_kernels:
             #Post-treatment processes for longitudinal profile
             # from opt file
             masc_file = MascaretFile(
-                path.join(self.get_vnv_working_dir(test), 'hydro_res.opt'))
+                path.join(self.get_vnv_working_dir(kernel), 'hydro_res.opt'))
             reach   = masc_file.reaches[reach_id]
             x       = reach.get_section_pk_list()
             var_pos = masc_file.get_position_var('Cote du fond')
             zini    = masc_file.get_values_at_reach( 0, reach_id, var_pos)
             zfin    = masc_file.get_values_at_reach(-1, reach_id, var_pos)
             # from planim file
-            planim_file = path.join(self.get_vnv_working_dir(test), 'resu.planim')
+            planim_file = path.join(self.get_vnv_working_dir(kernel), 'resu.planim')
             planim      = np.loadtxt(planim_file, usecols =(2), unpack=True, skiprows=2)
             
             # plot
@@ -83,7 +83,7 @@ class VnvStudy(AbstractVnvStudy):
             fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))        
             
             # Showing figure
-            fig_name = 'img/'+test+'_plong'
+            fig_name = 'img/'+kernel+'_plong'
             print(" "*8+'~> Plotting '+fig_name)
             plt.savefig(fig_name)
             plt.close()
@@ -94,7 +94,7 @@ class VnvStudy(AbstractVnvStudy):
             #Post-treatment processes for tranversal profile
             # from ptravers file
             ptravers_file = MascaretFile(
-                path.join(self.get_vnv_working_dir(test), 'resu.ptravers'))
+                path.join(self.get_vnv_working_dir(kernel), 'resu.ptravers'))
             reach_id = 1           
             section_vars = [0, 1] # Y - Zref
             
@@ -133,7 +133,7 @@ class VnvStudy(AbstractVnvStudy):
             ax.legend(loc='upper center')        
             
             # Showing figure
-            fig_name = 'img/'+test+'_ptravers'
+            fig_name = 'img/'+kernel+'_ptravers'
             print(" "*8+'~> Plotting '+fig_name)
             plt.savefig(fig_name)
             plt.close()

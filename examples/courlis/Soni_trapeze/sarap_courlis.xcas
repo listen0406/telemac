@@ -184,7 +184,7 @@
         <pasImpression>20000</pasImpression>
       </pasStockage>
       <resultats>
-        <fichResultat>hydro_rezodt_res.opt</fichResultat>
+        <fichResultat>hydro_res.opt</fichResultat>
         <postProcesseur>2</postProcesseur>
       </resultats>
       <listing>
