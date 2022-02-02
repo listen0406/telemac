@@ -4,10 +4,11 @@
 !
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
-     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC)
-!
+     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC, 
+     & COEFCR, SLOPEFF)
+!     
 !***********************************************************************
-! GAIA
+! GAIA  V8P3
 !***********************************************************************
 !
 !>@brief Dibajnia & Watanabe formulation (1992).
@@ -45,20 +46,23 @@
 !>@param[in,out] T13    Work bief_obj structure
 !>@param[in,out] QSC    Bed load transport rate
 !>@param[in]     XMVS   Sediment density
+!>@param[in]     SLOPEFF Formula for slope effect
+!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_DIBWAT => BEDLOAD_DIBWAT_GAIA
       USE BIEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_GAIA, ONLY : T14
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, CF, TOB, TOBW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW, COEFCR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAC
-      INTEGER,          INTENT(IN)    :: NPOIN
+      INTEGER,          INTENT(IN)    :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: XMVE, DENS, GRAV, DCLA, XWC, PI
       DOUBLE PRECISION, INTENT(IN)    :: XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW
@@ -85,7 +89,17 @@
 !                               PROGRAM                                !
 !======================================================================!
 !======================================================================!
+      CALL CPSTVC(QSC,T14)
+      CALL OS('X=C     ', X=T14, C=1.D0)
 !
+!     SLOPE EFFECT: SOULBY FORMULATION
+!
+      IF(SLOPEFF.EQ.2) THEN
+         !CHANGING BOUNDS (SHIELDS_CRIT) PARAMETER IN CALCULATION OF OMEGACRIT
+        CALL OS('X=XY    ', X=T14, Y=COEFCR )
+      ENDIF
+!
+      
 !     ANGLE OF VELOCITY WITH OX (IN RADIANS)
 !     ANGLE OF WAVES WITH OX (IN RADIANS)
 !     ALPHAW: ANGLE DIFFERENCE (IN RADIANS)
@@ -120,11 +134,11 @@
         SHIELDS = FCW%R(I)*UCW2/DENS/GRAV/DCLA
 !
 !       CRITICAL OMEGA (TEMPERVILLE AND GUIZA,2000)  !
-        IF (SHIELDS <= 0.2D0) THEN
+        IF (SHIELDS <= 0.2D0*T14%R(I)) THEN
           OMEGACR = 0.03D0
-        ELSEIF (SHIELDS <= 0.4D0) THEN
+        ELSEIF (SHIELDS <= 0.4D0*T14%R(I)) THEN
           OMEGACR = 1.D0 - SQRT(1.D0-((SHIELDS-0.2D0)/0.58D0)**2)
-        ELSEIF (SHIELDS <= 1.5D0) THEN
+        ELSEIF (SHIELDS <= 1.5D0*T14%R(I)) THEN
           OMEGACR = 0.8104D0 * SQRT(SHIELDS) - 0.4225D0
         ELSE
           OMEGACR = 0.7236D0 * SQRT(SHIELDS) - 0.3162D0

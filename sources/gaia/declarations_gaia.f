@@ -257,6 +257,10 @@
 !
       TYPE(BIEF_OBJ), TARGET :: COEFPN
 !
+!>    Correction of critical Shields for sloping bed effect
+!
+      TYPE(BIEF_OBJ), TARGET :: COEFCR
+!      
 !>    Liquid boundary numbering
 !
       TYPE(BIEF_OBJ), TARGET :: NUMLIQ

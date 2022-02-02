@@ -88,17 +88,19 @@
 !
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
-     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC)
+     &     UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC,
+     &     COEFCR,SLOPEFF)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_GAIA, ONLY : T14
       IMPLICIT NONE
 !
       TYPE(BIEF_OBJ),   INTENT(IN)    :: U2D,V2D,UNORM, CF, TOB, TOBW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: UW, TW, FW
       TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAW
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAC
-      INTEGER,          INTENT(IN)    :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: THETAC,COEFCR
+      INTEGER,          INTENT(IN)    :: NPOIN,SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: XMVE, DENS, GRAV, DCLA, XWC, PI
       DOUBLE PRECISION, INTENT(IN)    :: XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ALPHAW
@@ -159,7 +161,7 @@
 !
      &(MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,
      & KENT,BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
-     & COEF,CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
+     & COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      & TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D)
 !
       USE BIEF_DEF
@@ -176,7 +178,7 @@
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CTETA,STETA
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, CALFA, SALFA
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, COEFCR, CALFA, SALFA
 !
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_EFFPNT_GAIA
@@ -282,7 +284,7 @@
      & DCLA,GRAV,VCE,HMIN,XWC,KARMAN,ZERO,
      & PI,SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10,
      & T11,TETAP, T13, QSC, QSS,IELMT,SECCURRENT,SLOPEFF,
-     & COEFPN,CALFA,SALFA,BIJK,HOULE,H_TEL,
+     & COEFCR,CALFA,SALFA,BIJK,HOULE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
 !
       USE BIEF_DEF
@@ -302,7 +304,7 @@
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: T8, T9, T10, T11, T13
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP ! WORK ARRAY T12
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFPN, CALFA, SALFA
+      TYPE(BIEF_OBJ),   INTENT(INOUT) ::  COEFCR, CALFA, SALFA
       INTEGER,          INTENT(IN)    :: SLOPEFF
 !
       DOUBLE PRECISION, INTENT (IN)   :: BIJK,RATIO_SAND(NPOIN)
@@ -338,17 +340,17 @@
       SUBROUTINE BEDLOAD_HUNZ_MEYER_GAIA
       !----------------------------------------------------------------!
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DCLA, AC,
-     &    TETAP, AHUNZI, ACP, HIDING, QSC,XMVS)
+     &    TETAP, AHUNZI, ACP, HIDING, QSC, XMVS, SLOPEFF, COEFCR)
       !----------------------------------------------------------------!
       USE BIEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU, ACLADM, UNLADM
-      INTEGER,          INTENT(IN)    :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU, ACLADM, UNLADM, TETAP
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: COEFCR      
+      INTEGER,          INTENT(IN)    :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, XMVE, GRAV, DCLA, AC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP, AHUNZI ! WORK ARRAY T1, T2
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP           ! WORK ARRAY T3
-      TYPE(BIEF_OBJ),   INTENT(INOUT)   :: HIDING, QSC
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: AHUNZI, ACP ! WORK ARRAY T1, T2
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING, QSC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_HUNZ_MEYER_GAIA
       !================================================================!
@@ -387,7 +389,7 @@
      & MESH, LIEBOR, LIMTEC, MASKTR,
      & IT1, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
      & T12,T13,UNORM,AC, DT,
-     & BREACH, CALFA_CL, COEFPN,
+     & BREACH, CALFA_CL, COEFPN, COEFCR,
      & HIDING, QSCL_C, QSCL_S, QS_C,
      & QSCLXC, QSXC, QSCLYC, QSYC, SALFA_CL,
      & ENTETS, SECCURRENT, SLOPEFF,
@@ -432,7 +434,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: AC(NSICLA), DT
       DOUBLE PRECISION, INTENT(INOUT) :: RATIO_SAND(NSAND,NOMBLAY,NPOIN)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH, CALFA_CL, COEFPN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING,COEFCR
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QS_C, QSCLXC, QSXC, QSCLYC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSYC, SALFA_CL
@@ -453,18 +455,18 @@
       !================================================================!
         SUBROUTINE BEDLOAD_MEYER_GAIA !
       !----------------------------------------------------------------!
-     &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFPN,
+     &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFCR,
      & XMVS)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, HIDING
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, HIDING, COEFCR
       INTEGER,          INTENT(IN)    :: HIDFAC, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, AC, XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_MEYER_GAIA
       !================================================================!
@@ -527,7 +529,7 @@
      & HIDI,KARMAN,ZERO,PI,K_H_Y,
      & SUSP,MSK,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      & T11,T12,T13,AC,HIDING,QSC,QSS,
-     & SLOPEFF,COEFPN,PHISED,CALFA,SALFA,BETA,ZF,S,
+     & SLOPEFF,COEFPN,COEFCR,PHISED,CALFA,SALFA,BETA,ZF,S,
      & DEVIA,BETA2,SECCURRENT,
      & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
@@ -558,7 +560,7 @@
       INTEGER,          INTENT(IN)    :: SLOPEFF,DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: PHISED,BETA,BETA2
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF,S,UNSV2D
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA,SALFA,COEFPN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA,SALFA,COEFPN,COEFCR
       DOUBLE PRECISION, INTENT(IN)    :: BIJK,RATIO_SAND(NPOIN)
       TYPE(BIEF_OBJ),    INTENT(IN)   :: U3D,V3D
       CHARACTER(LEN=24), INTENT(IN)   :: CODE
@@ -577,14 +579,15 @@
       SUBROUTINE BEDLOAD_SOULSBY_GAIA !
       !----------------------------------------------------------------!
      &  (UNORM,HN, UW, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,
-     &   QSS,XMVS)
+     &   QSS,XMVS, UCRP, COEFCR, SLOPEFF)
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      TYPE(BIEF_OBJ),   INTENT(IN)  :: HN, UNORM, UW
-      INTEGER,          INTENT(IN)  :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: HN, UNORM, UW, COEFCR
+      INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DCLA, DSTAR,XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP ! WORK ARRAY T1      
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_SOULSBY_GAIA
       !================================================================!
@@ -643,14 +646,16 @@
 !
       !================================================================!
       SUBROUTINE BEDLOAD_VANRIJN_GAIA
-     &(TETAP, NPOIN, DCLA, DENS, GRAV, DSTAR, AC, QSC, XMVS)
+     & (TETAP, NPOIN, DCLA, DENS, GRAV, DSTAR, AC, ACP, QSC,
+     &  XMVS, SLOPEFF, COEFCR)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP
-      INTEGER,          INTENT(IN)  :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: TETAP, COEFCR
+      INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DCLA, DENS, GRAV, DSTAR, AC,XMVS
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1      
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
 !
       !----------------------------------------------------------------!
@@ -661,18 +666,18 @@
       !================================================================!
         SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
-     & AC, ACP, SLOPEFF, COEFPN)
+     & ACP, SLOPEFF, COEFCR)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       INTEGER,          INTENT(IN)    :: SLOPEFF
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
-      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA, AC,
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA,
      &                                   RATIO_SAND(QSC%DIM1)
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM, COEFCR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_WILCOCK_CROWE_GAIA
