@@ -124,7 +124,7 @@ class MascaretCas():
                     self.cas_filename,
                     self.dico_filename,
                     access='r',
-                    check_files=self.check_files)
+                    check_files=False)
 
         # Identify input and ouput files
         self._set_io_files_xcas_cas()
@@ -463,9 +463,6 @@ class MascaretCas():
                 self.in_files[geo_courlis] = 'geoC'
 
                 # TODO: Add outputfiles as well
-                listing_courlis = cas.get('FICHIER LISTING COURLIS')
-                self.out_files[listing_courlis] = 'listing_courlis'
-                #TODO: Add outputfiles as well
                 listing_courlis = cas.get('FICHIER LISTING COURLIS')
 		#TODO: inversed key comparing above ==> change
                 self.out_files['listing_courlis'] = listing_courlis
