@@ -184,7 +184,7 @@
         <pasImpression>6000</pasImpression>
       </pasStockage>
       <resultats>
-        <fichResultat>hydro_fluvial_res.opt</fichResultat>
+        <fichResultat>hydro_res.opt</fichResultat>
         <postProcesseur>2</postProcesseur>
       </resultats>
       <listing>

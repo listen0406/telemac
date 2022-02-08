@@ -473,6 +473,9 @@ class MascaretCas():
 		#TODO: inversed key comparing above ==> change
                 self.out_files['listing_courlis'] = listing_courlis
 
+                xlim_courlis = cas.get("FICHIER DU LARGEUR D'EROSION")
+                self.in_files[xlim_courlis] = 'xlim'
+
             if self.check_files:
                 for ffile in self.in_files:
                     if not path.exists(ffile):
