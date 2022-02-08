@@ -95,7 +95,9 @@ CONTAINS
           PROF_SIMP%XL(IPROF, 1) = XL
           PROF_SIMP%XL(IPROF, 2) = XL + WL
           !WRITE(*,*) "PROF ", IPROF, "WIDTH = ", WL, &
-          !     "X1 = ", X1, "X2 = ", X2, "XG = ", XL 
+          !     "X1 = ", X1, "X2 = ", X2, "XG = ", XL
+       CASE DEFAULT
+          STOP "ERROR: WRONG FORMAT FOUND IN " // TRIM(PROF_SIMP%LIMIT)
        END SELECT
        ! compute YG, YD by interpolation
        IPOIN = 1; NPOIN = PROF_COORD(IPROF)%DIM1
