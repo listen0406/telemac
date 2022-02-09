@@ -2,10 +2,6 @@
 /  of WAQTEL module
 /
 /  Version V7P2
-/  HP Z600 Nag compiler      1 proc : 1min13s   version 7.2 26/10/2016
-/  HP Z600 Nag compiler      8 proc : 24 s      version 7.2 26/10/2016
-/  HP Z600 Intel compiler    1 proc : 4min48s   version 7.2 26/10/2016
-/  HP Z600 Intel compiler    8 proc : 1min 8s   version 7.2 26/10/2016
 /****************************************************
 TITLE = 'Water Quality- micropol  process for Channel'
 /****************************************************
@@ -24,16 +20,16 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T*'
 / Put a smaller period to have a more
 / accurate time series
 /
-GRAPHIC PRINTOUT PERIOD          = 500
+GRAPHIC PRINTOUT PERIOD          = 24
 LISTING PRINTOUT PERIOD          = 1000
 MASS-BALANCE                     = YES
 TIME STEP                        = 3600.
-NUMBER OF TIME STEPS             = 8760
+NUMBER OF TIME STEPS             = 3200
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
 INITIAL CONDITIONS = 'CONSTANT DEPTH'
-INITIAL DEPTH      = 2.
+INITIAL DEPTH      = 1.
 /----------------------------------------------
 /  PHYSICAL PARAMETERS
 /----------------------------------------------
@@ -48,7 +44,7 @@ CONTINUITY CORRECTION             = YES
 /************************************
 /NUMBER OF TRACERS = 1
 / initial values of         SS,SF,C,CSS,CFF
-INITIAL VALUES OF TRACERS = 1.1;0.2;4.9;5.5;0.7
+INITIAL VALUES OF TRACERS = 1.;0.;0.;1.;0.
 /************************************
 /  WATER QUALITY
 /************************************

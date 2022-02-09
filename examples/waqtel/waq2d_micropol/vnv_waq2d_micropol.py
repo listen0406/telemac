@@ -2,6 +2,8 @@
 """
 Validation script for waq2d_micropol
 """
+import math
+import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
@@ -28,11 +30,8 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac2d',
                        't2d_waq2d_micropol.cas')
 
-
-        # water quality- dissolved biomas process
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-
         self.add_study('vnv_2',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
@@ -40,6 +39,100 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
+        # sedimentation and desorption
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        self.add_study('vnv_3',
+                       'telemac2d',
+                       't2d_waq2d_micropol.cas',
+                       cas=cas)
+
+        del cas
+
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        self.add_study('vnv_4',
+                       'telemac2d',
+                       't2d_waq2d_micropol_par.cas',
+                       cas=cas)
+
+        del cas
+
+        # sedimentation in a lake at rest
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
+        self.add_study('vnv_5',
+                       'telemac2d',
+                       't2d_waq2d_micropol.cas',
+                       cas=cas)
+
+        del cas
+
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
+        self.add_study('vnv_6',
+                       'telemac2d',
+                       't2d_waq2d_micropol_par.cas',
+                       cas=cas)
+
+        del cas
+
+        #  sorption
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer.cas', get_dico('waqtel'))
+        sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_7',
+                       'telemac2d',
+                       't2d_waq2d_micropol.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer.cas', get_dico('waqtel'))
+        sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_8',
+                       'telemac2d',
+                       't2d_waq2d_micropol.cas',
+                       cas=cas)
+
+        del cas
+
+        # sedimentation and desorption with decay
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer.cas', get_dico('waqtel'))
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 1.13E-7)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_9',
+                       'telemac2d',
+                       't2d_waq2d_micropol_par.cas',
+                       cas=cas)
+
+        del cas
+
+        cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer.cas', get_dico('waqtel'))
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 1.13E-7)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_10',
+                       'telemac2d',
+                       't2d_waq2d_micropol_par.cas',
+                       cas=cas)
+
+        del cas
 
 
     def _check_results(self):
@@ -62,6 +155,26 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:T2DRES',
                             eps=[1.E-15])
 
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_3:T2DRES',
+                            'vnv_4:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_5:T2DRES',
+                            'vnv_6:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_7:T2DRES',
+                            'vnv_8:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_9:T2DRES',
+                            'vnv_10:T2DRES',
+                            eps=[1.E-15])
+
 
     def _post(self):
         """
@@ -72,83 +185,106 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         from postel.plot1d import plot1d
 
-        # Getting files
-        vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
-        res = TelemacFile(vnv_1_t2dres)
+        # Getting geometry file
+        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
 
-        #Plotting mesh
+        # Plotting mesh
         vnv_plot2d('',
-                   res,
+                   geo,
                    plot_mesh=True,
                    fig_size=(10, 4.5),
                    fig_name='img/res_mesh')
 
-        # Plotting final condition for Traceur 1 (at -1)
-#        vnv_plot2d('Traceur 1',
-#                   res,
-#                   poly=[[10, 110], [210, 110]],
-#                   record=-1,
-#                   filled_contours=True,
-#                   x_label='$x$ (m)', y_label='$z$ (m)',
-#                   cbar_label='Tracer 1',
-#                   fig_size=(20, 5),
-#                   fig_name='img/res_ta1')
+        # Getting files
+        for res_name, name in [('vnv_1:T2DRES', '1_0_0_1_0'),
+                               ('vnv_3:T2DRES', '1_0_1_0_0'),
+                               ('vnv_5:T2DRES', '1_0_0_0_0'),
+                               ('vnv_7:T2DRES', '1_0_1_0_0_w_0'),
+                               ('vnv_9:T2DRES', '1_0_0_1_0_decay')]:
+            res = TelemacFile(self.get_study_file(res_name))
 
-        #----------------------------------------------------------------------
-        # Comparison of tracers (1D slice):
+            #
+#            Plotting final condition for Traceur 1 (at -1)
+           # vnv_plot2d('Traceur 1',
+           #            res,
+           #            poly=[[10, 110], [210, 110]],
+           #            record=-1,
+           #            filled_contours=True,
+           #            x_label='$x$ (m)', y_label='$z$ (m)',
+           #            cbar_label='Tracer 1',
+           #            fig_size=(20, 5),
+           #            fig_name='img/res_ta1')
 
-        # Getting array of time values from file 
-        times = res.times/86400.
+            #----------------------------------------------------------------------
+            # Comparison of tracers (1D slice):
 
-        # List of points we want to display
-        points = [[25., 0.]]
+            # Getting array of time values from file
+            times = res.times/86400.
 
-        # Getting tracer values over time for each point of extraction
-        data1 = res.get_timeseries_on_points('SUSPENDED LOAD', points)
-        data2 = res.get_timeseries_on_points('BED SEDIMENTS', points)
-        data3 = res.get_timeseries_on_points('MICRO POLLUTANT', points)
-        data4 = res.get_timeseries_on_points('ABS. SUSP. LOAD.', points)
-        data5 = res.get_timeseries_on_points('ABSORB. BED SED.', points)
+            # List of points we want to display
+            points = [[25., 0.]]
 
-        #Initialising figure
-        fig, ax = plt.subplots(figsize=(10,5))
+            # Getting tracer values over time for each point of extraction
+            data1 = res.get_timeseries_on_points('SUSPENDED LOAD', points)
+            data2 = res.get_timeseries_on_points('BED SEDIMENTS', points)
+            data3 = res.get_timeseries_on_points('MICRO POLLUTANT', points)
+            data4 = res.get_timeseries_on_points('ABS. SUSP. LOAD.', points)
+            data5 = res.get_timeseries_on_points('ABSORB. BED SED.', points)
 
-        # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data1[0, :],
-               x_label='$t$ (days)',
-               y_label='tracer concentration',
-               plot_label='SPM')
+            # Initialising figure
+            fig, ax = plt.subplots(figsize=(10, 5))
 
-        # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data2[0, :],
-               x_label='$t$ (days)',
-               y_label='tracer concentration',
-               plot_label='Bed sediment')
+            # for each plot adding a history plot with a label node_(law)
+            plot1d(ax, times, data1[0, :],
+                   x_label='$t$ (days)',
+                   y_label='tracer concentration',
+                   plot_label='SPM ($SS$)')
 
-        # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data3[0, :],
-               x_label='$t$ (days)',
-               y_label='tracer concentration',
-               plot_label='Dissolved micropollutant')
+            # for each plot adding a history plot with a label node_(law)
+            plot1d(ax, times, data2[0, :],
+                   x_label='$t$ (days)',
+                   y_label='tracer concentration',
+                   plot_label='Bed sediment ($SF$)')
 
-        # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data4[0, :],
-               x_label='$t$ (days)',
-               y_label='tracer concentration',
-               plot_label='Adsorbed suspended load')
+            # for each plot adding a history plot with a label node_(law)
+            plot1d(ax, times, data3[0, :],
+                   x_label='$t$ (days)',
+                   y_label='tracer concentration',
+                   plot_label='Dissolved micropollutant ($C$)')
 
-        # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data5[0, :],
-               x_label='$t$ (days)',
-               y_label='tracer concentration',
-               plot_label='Adsorbed bed sediment')
+            # for each plot adding a history plot with a label node_(law)
+            plot1d(ax, times, data4[0, :],
+                   x_label='$t$ (days)',
+                   y_label='tracer concentration',
+                   plot_label='Adsorbed suspended load ($C_{SS}$)')
+#           ax.plot(x, data, label=plot_label, **kwargs)
 
-        # Displaying legend
-        ax.legend()
+            # for each plot adding a history plot with a label node_(law)
+            plot1d(ax, times, data5[0, :],
+                   x_label='$t$ (days)',
+                   y_label='tracer concentration',
+                   plot_label='Adsorbed bed sediment ($C_{ff}$)')
+            if name != "1_0_1_0_0_w_0":
+                xl = np.linspace(0, max(times), 30)
+                yl = [math.exp(-4*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$SS$ analytical")
+                xl = np.linspace(0, max(times), 30)
+                yl = [1-math.exp(-4*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$SF$ analytical", color='r')
+            if name == "1_0_1_0_0_w_0":
+                xl = np.linspace(0, max(times), 30)
+                yl = [0.5-0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C_{SS}$ analytical")
+                xl = np.linspace(0, max(times), 30)
+                yl = [0.5+0.5*math.exp(-5*10**(-7)*np.array(x*3600*24)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C$ analytical", color='r')
 
-        fig_name = 'img/res_tracers'
-        print(" "*8+'~> Plotting '+fig_name)
-        plt.savefig(fig_name)
-        plt.close('all')
+            # Displaying legend
+            ax.legend()
 
-        res.close()
+            fig_name = 'img/res_tracers_{}'.format(name)
+            print(" "*8+'~> Plotting '+fig_name)
+            plt.savefig(fig_name)
+            plt.close('all')
+
+            res.close()
