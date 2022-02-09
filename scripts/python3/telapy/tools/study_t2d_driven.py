@@ -165,7 +165,7 @@ class Telemac2DStudy(object):
         """
         self.t2d_comm.Free()
         self.wcomm.Free()
-        
+
     def parallel_setup(self, comm):
         """
         Create the parallel environment for running simultaneous
@@ -234,7 +234,7 @@ class Telemac2DStudy(object):
             if ncsize > self.wsize:
                 raise Exception('ERROR: Number of t2d processes per instance larger that total number of resources')
             self.t2d_size = ncsize
-            
+
         self.par_inst = self.wsize // self.t2d_size
         if self.wmast:
             if self.mpi_adjust:
@@ -247,7 +247,7 @@ class Telemac2DStudy(object):
 
         self.wcomm.Barrier()
 
-        # Instance communicator: par_inst simultaneous intances
+        # Instance communicator: par_inst simultaneous instances
         # t2d_inst point to a single instance with private t2d_comm mpi comm
         self.t2d_inst = self.wrank // self.t2d_size
         self.t2d_comm = self.wcomm.Split(self.t2d_inst)
@@ -260,6 +260,13 @@ class Telemac2DStudy(object):
         self.t2d_mast = self.t2d_rank == 0  # master of a single instance
         self.t2d_mcom = self.wcomm.Split(0 if self.t2d_mast else MPI.UNDEFINED,
                                          key=self.wrank)  # comm among t2d_mast's
+
+    def broadcast(self, x, root=0):
+        """
+        Broadcast a value from the world master to all procs in the global communicator
+        """
+        x = self.wcomm.bcast(x,root=root)
+        return x
 
     def setup_t2d(self):
         """
@@ -347,10 +354,10 @@ class Telemac2DStudy(object):
                              Actual directory name is completed by the member rank.
                              [default is empty using just the rank (zero padded on 5 digits)]
         - 'restart dir' : path of the restart selafin files. If missing or set to None
-                          the .cas file setting is respected. 
+                          the .cas file setting is respected.
                           [default None i.e. use .cas settings]
-        - 'single restart' : If True, a single restart file is taken in 'results dir' for all 
-                             members. If False, the actual directory is completed with a member 
+        - 'single restart' : If True, a single restart file is taken in 'results dir' for all
+                             members. If False, the actual directory is completed with a member
                              subdirectory as for the results.
                              [default False i.e. one restart subdirectory per member]
         - 'first member' : global numbering of the first member in this run counting from 0
@@ -438,7 +445,7 @@ class Telemac2DStudy(object):
           - 'time origin' : can be 'absolute' or 'event' i.e. times are taken as they are
                                    'model'    or 'run'   i.e. times are relative to the beginning of
                                                               the simulation [the default]
-                                   isodate string i.e. times are relative to the given date 
+                                   isodate string i.e. times are relative to the given date
                                    int or float i.e. times are shifted of the given amount
                                                      of seconds
 
@@ -504,8 +511,8 @@ class Telemac2DStudy(object):
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs_t_init = False
-            self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
+                self.obs = EnsObs(obs)
                 if self.sgl_run:
                     prun = {'Run': 'Single'}
                 else:
@@ -598,6 +605,10 @@ class Telemac2DStudy(object):
                 self.obs_gath = {}
                 self.fld_gath = {}
             if self.t2d_inst < len(pert):
+                # Update communicator between active t2d masters
+                self.t2d_activemcom = self.t2d_activecomm.Split(0 if self.t2d_mast else MPI.UNDEFINED,
+                                                                key=self.wrank)
+
                 # Creation of the result directory
                 if not self.sgl_run:
                     self.pidx = self.pidxsp[batch]
@@ -727,8 +738,8 @@ class Telemac2DStudy(object):
         self.has_obs = self.wcomm.bcast(self.has_obs, root=0)
         if self.has_obs:
             self.obs_t_init = False
-            self.obs = self.wcomm.bcast(EnsObs(obs), root=0)
             if self.wmast:
+                self.obs = EnsObs(obs)
                 if 'Properties' in self.obs:
                     self.obs['Properties'].update({'Run': 'Unperturbed'})
                 else:
@@ -850,7 +861,7 @@ class Telemac2DStudy(object):
                         os.remove('T2DPRE')
                 os.symlink(inpfile, 'T2DPRE')
             self.t2d_comm.Barrier()
-                
+
         recompile = None
         if self.wmast:
             recompile = False
@@ -876,7 +887,7 @@ class Telemac2DStudy(object):
                 newlib = sorted(glob.glob('libuser_fortran.*'),
                                 key=os.path.getmtime)[-1]
                 shutil.copy2(newlib, self.t2d_libu)
-        
+
         self.t2d.set_case()
         if 'restart time' in self.settings:
             if self.settings['restart time'] is not None and self.settings['restart time'] >= 0:
@@ -918,7 +929,7 @@ class Telemac2DStudy(object):
                 self.mesh_tri = None
                 self.t2d_mtri = -1
             self.t2d_zref = self.t2d.mpi_get_array('MODEL.BOTTOMELEVATION', root=0)
-                
+
         # Selafin output settings
         self.slf_times=[]
         if self.cust_slf:
@@ -973,7 +984,7 @@ class Telemac2DStudy(object):
         # Initial field treatment
         if self.has_fields:
             self.store_field(self.at0, initial=True)
-        if self.has_obs and self.at0 in self.obs_srt:
+        if self.has_obs and self.at0 in self.obs_tv:
             self.apply_H(self.at0)
 
         # Main integration loop
@@ -1014,7 +1025,7 @@ class Telemac2DStudy(object):
             if self.has_fields:
                 self.store_field(curr_time)
             # Collect observations
-            if self.has_obs and curr_time in self.obs_srt:
+            if self.has_obs and curr_time in self.obs_tv:
                 self.apply_H(curr_time)
 
         # Final field treatment
@@ -1242,99 +1253,111 @@ class Telemac2DStudy(object):
 
         # Prepare the time fields only once
         if not self.obs_t_init:
-            if self.wmast and self.log_lvl == 'DEBUG':
-                print('DEBUG:Telemac2DStudy: Input observation locations')
+            if self.wmast:
+                if self.wmast and self.log_lvl == 'DEBUG':
+                    print('DEBUG:Telemac2DStudy: Input observation locations')
+                    for v in self.obs.var_list():
+                        print("'{}':".format(v))
+                        for t in sorted(self.obs[v].keys()):
+                            print("   {:4.0f}:".format(t))
+                            for f in self.obs[v][t]:
+                                print("          {}:".format(f), self.obs[v][t][f])
+
+                # Next neighbour time interpolation : cluster the observations to the
+                # closest model timestep and keep track of the original time
+                self.obs_tori = self.at0
+                if 'Properties' in self.obs:
+                    if 'time origin' in self.obs['Properties']:
+                        self.obs_tori = deepcopy(self.obs['Properties']['time origin'])
+                        if self.obs_tori is None:
+                            self.obs_tori = self.at0
+                        elif isinstance(self.obs_tori, str):
+                            try:
+                                refdate = datetime.datetime.fromisoformat(self.obs_tori)
+                                self.obs_tori = (refdate - self.ori_date).total_seconds()
+                            except ValueError:
+                                if self.obs_tori.lower() == 'absolute' or \
+                                   self.obs_tori.lower() == 'event':
+                                    self.obs_tori = 0
+                                    self.obs['Properties']['time origin'] = self.ori_date.isoformat()
+                                else:
+                                    self.obs_tori = self.at0
+                                    self.obs['Properties']['time origin'] = \
+                                        (self.ori_date+datetime.timedelta(seconds=self.at0)).isoformat()
+
+                self.tobs = {}
                 for v in self.obs.var_list():
-                    print("'{}':".format(v))
-                    for t in sorted(self.obs[v].keys()):
-                        print("   {:4.0f}:".format(t))
-                        for f in self.obs[v][t]:
-                            print("          {}:".format(f), self.obs[v][t][f])
+                    self.tobs[v] = {}
+                    for t_in in sorted(self.obs[v]):
+                        t = t_in + self.obs_tori
+                        nobs = self.obs[v][t_in]['pos']
+                        trnd = self.dt * round(t / self.dt)
+                        if trnd not in self.tobs[v]:
+                            self.tobs[v][trnd] = {'pos': [], 'loc': [], 'instr': [], 'val': [], 'std': [], 'mod bias': [], 'time': []}
+                        self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
+                        if 'loc' in self.obs[v][t_in]:
+                            self.tobs[v][trnd]['loc'].extend(self.obs[v][t_in]['loc'])
+                        else:
+                            self.tobs[v][trnd]['loc'].extend([None for p in self.obs[v][t_in]['pos']])
+                        if 'instr' in self.obs[v][t_in]:
+                            self.tobs[v][trnd]['instr'].extend(self.obs[v][t_in]['instr'])
+                        else:
+                            self.tobs[v][trnd]['instr'].extend(['in situ' for p in self.obs[v][t_in]['pos']])
+                        if 'val' in self.obs[v][t_in]:
+                            self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
+                        if 'tru' in self.obs[v][t_in]:
+                            if 'tru' not in self.tobs[v][trnd]:
+                                self.tobs[v][trnd]['tru'] = []
+                            self.tobs[v][trnd]['tru'].extend(self.obs[v][t_in]['tru'])
+                        if 'std' in self.obs[v][t_in]:
+                            self.tobs[v][trnd]['std'].extend(self.obs[v][t_in]['std'])
+                        if 'mod bias' in self.obs[v][t_in]:
+                            self.tobs[v][trnd]['mod bias'].extend(self.obs[v][t_in]['mod bias'])
+                        else:
+                            self.tobs[v][trnd]['mod bias'].extend([0.0 for p in self.obs[v][t_in]['pos']])
+                        self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
+                        if 'Hx' not in self.obs[v][t_in]:
+                            shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
+                            self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
 
-            # Next neighbour time interpolation : cluster the observations to the
-            # closest model timestep and keep track of the original time
-            self.obs_tori = self.at0
-            if 'Properties' in self.obs:
-                if 'time origin' in self.obs['Properties']:
-                    self.obs_tori = deepcopy(self.obs['Properties']['time origin'])
-                    if self.obs_tori is None:
-                        self.obs_tori = self.at0
-                    elif isinstance(self.obs_tori, str):
-                        try:
-                            refdate = datetime.datetime.fromisoformat(self.obs_tori)
-                            self.obs_tori = (refdate - self.ori_date).total_seconds()
-                        except ValueError:
-                            if self.obs_tori.lower() == 'absolute' or \
-                               self.obs_tori.lower() == 'event':
-                                self.obs_tori = 0
-                                self.obs['Properties']['time origin'] = self.ori_date.isoformat()
-                            else:
-                                self.obs_tori = self.at0
-                                self.obs['Properties']['time origin'] = \
-                                    (self.ori_date+datetime.timedelta(seconds=self.at0)).isoformat()
-
-            self.tobs = {}
-            for v in self.obs.var_list():
-                self.tobs[v] = {}
-                for t_in in sorted(self.obs[v]):
-                    t = t_in + self.obs_tori
-                    nobs = self.obs[v][t_in]['pos']
-                    trnd = self.dt * round(t / self.dt)
-                    if trnd not in self.tobs[v]:
-                        self.tobs[v][trnd] = {'pos': [], 'loc': [], 'instr': [], 'val': [], 'std': [], 'mod bias': [], 'time': []}
-                    self.tobs[v][trnd]['pos'].extend(self.obs[v][t_in]['pos'])
-                    if 'loc' in self.obs[v][t_in]:
-                        self.tobs[v][trnd]['loc'].extend(self.obs[v][t_in]['loc'])
-                    else:
-                        self.tobs[v][trnd]['loc'].extend([None for p in self.obs[v][t_in]['pos']])
-                    if 'instr' in self.obs[v][t_in]:
-                        self.tobs[v][trnd]['instr'].extend(self.obs[v][t_in]['instr'])
-                    else:
-                        self.tobs[v][trnd]['instr'].extend(['in situ' for p in self.obs[v][t_in]['pos']])
-                    if 'val' in self.obs[v][t_in]:
-                        self.tobs[v][trnd]['val'].extend(self.obs[v][t_in]['val'])
-                    if 'tru' in self.obs[v][t_in]:
-                        if 'tru' not in self.tobs[v][trnd]:
-                            self.tobs[v][trnd]['tru'] = []
-                        self.tobs[v][trnd]['tru'].extend(self.obs[v][t_in]['tru'])
-                    if 'std' in self.obs[v][t_in]:
-                        self.tobs[v][trnd]['std'].extend(self.obs[v][t_in]['std'])
-                    if 'mod bias' in self.obs[v][t_in]:
-                        self.tobs[v][trnd]['mod bias'].extend(self.obs[v][t_in]['mod bias'])
-                    else:
-                        self.tobs[v][trnd]['mod bias'].extend([0.0 for p in self.obs[v][t_in]['pos']])
-                    self.tobs[v][trnd]['time'].extend([t_in for p in nobs])
-                    if 'Hx' not in self.obs[v][t_in]:
-                        shape = [self.ens_size, len(nobs)] if not self.sgl_run else [len(nobs)]
-                        self.obs[v][t_in]['Hx'] = np.zeros(shape, dtype=np.float64)
-
-            # Store the observations in a time based dictionary
-            tset = []
-            for v in self.tobs:
-                for t in self.tobs[v]:
-                    if t not in tset:
-                        tset.append(t)
-            tset = sorted(tset)
-
-            self.obs_srt = {t: {} for t in tset}
-            for t in tset:
+                # Store the observations in a time based dictionary
+                tset = []
                 for v in self.tobs:
-                    if t in self.tobs[v]:
-                        self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
-                        if not self.obs_srt[t][v]['val']:
-                            del self.obs_srt[t][v]['val']
-                        if 'tru' in self.obs_srt[t][v]:
-                            if not self.obs_srt[t][v]['tru']:
-                                del self.obs_srt[t][v]['tru']
-                        if not self.obs_srt[t][v]['std']:
-                            del self.obs_srt[t][v]['std']
+                    for t in self.tobs[v]:
+                        if t not in tset:
+                            tset.append(t)
+                tset = sorted(tset)
 
-            if self.wmast and self.log_lvl == 'DEBUG':
-                print('DEBUG:Telemac2DStudy: Sorted observations locations')
-                for t in sorted(self.obs_srt.keys()):
-                    print("{:4.0f}:".format(t))
-                    for v in sorted(self.obs_srt[t].keys()):
-                        print("    '{}':".format(v), self.obs_srt[t][v])
+                self.obs_tv = {t: {} for t in tset}
+                self.obs_srt = {t: {} for t in tset}
+                for t in tset:
+                    for v in self.tobs:
+                        if t in self.tobs[v]:
+                            self.obs_tv[t][v] = True
+                            self.obs_srt[t][v] = deepcopy(self.tobs[v][t])
+                            if not self.obs_srt[t][v]['val']:
+                                del self.obs_srt[t][v]['val']
+                            if 'tru' in self.obs_srt[t][v]:
+                                if not self.obs_srt[t][v]['tru']:
+                                    del self.obs_srt[t][v]['tru']
+                            if not self.obs_srt[t][v]['std']:
+                                del self.obs_srt[t][v]['std']
+
+                if self.wmast and self.log_lvl == 'DEBUG':
+                    print('DEBUG:Telemac2DStudy: Sorted observations locations')
+                    for t in sorted(self.obs_srt.keys()):
+                        print("{:4.0f}:".format(t))
+                        for v in sorted(self.obs_srt[t].keys()):
+                            print("    '{}':".format(v), self.obs_srt[t][v])
+
+            else:
+                if self.t2d_mast:
+                    self.obs_srt = {}
+                self.obs_tv = {}
+            # Broadcast the useful structures to other processes
+            if self.t2d_mast:
+                self.obs_srt = self.t2d_activemcom.bcast(self.obs_srt,root=0)
+            self.obs_tv = self.t2d_activecomm.bcast(self.obs_tv,root=0)
 
         # Prepare dictionary for results storage
         if self.t2d_mast:
@@ -1346,10 +1369,12 @@ class Telemac2DStudy(object):
         at a given time
         @param curr_time (float) current simulation time
         """
-        if curr_time in self.obs_srt:
-            slot = self.obs_srt[curr_time]
+        if curr_time in self.obs_tv:
             if self.t2d_mast:
+                slot = self.obs_srt[curr_time]
                 self.Hx_inst[curr_time] = {}
+            else:
+                slot = self.obs_tv[curr_time]
             for var in slot:
                 if var.upper() == 'U':
                     field = self.t2d.mpi_get_array('MODEL.VELOCITYU', root=0)
