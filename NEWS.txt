@@ -1,7 +1,7 @@
 Latest developments on main
 ===========================
 
-WAQTEL: updated example test cases and documentation:
+WAQTEL: updated example test cases and documentation for MICROPOL (2D):
   - Added 5 test cases to assess each set of equations for sorption, desorption, decay and sedimentation
   - Updated documentation with units and more thorough explanations
 
