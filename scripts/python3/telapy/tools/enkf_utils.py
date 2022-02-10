@@ -476,6 +476,7 @@ class EnKF:
         in_obs['Properties']['Assimilation length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.assim_length))
         in_obs['Properties']['Analysis length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.analysis_length))
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
+        in_obs.strip_loc()
         if self.ensemble_analysis:
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
             in_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
@@ -500,6 +501,7 @@ class EnKF:
             subens_size = self.ens_size
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+        in_obs.strip_loc()
         in_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
         in_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
 

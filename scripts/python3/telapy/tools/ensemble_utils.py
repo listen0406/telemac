@@ -9,13 +9,16 @@ import pickle
 from copy import deepcopy
 import numpy as np
 import datetime
+from math import ceil
+from shapely import wkt
+from shapely.geometry import MultiPoint, box
 try:
     import geojson as gj
     has_geojson = True
 except ImportError:
     has_geojson = False
 has_shapefile = False
-    
+
 ens_op_time = {'min':-777777, 'max':-888888, 'ave':-999999}
 ens_time_op = {-777777:'min', -888888:'max', -999999:'ave'}
 
@@ -24,7 +27,7 @@ class EnsDict(dict):
     Overloading of dictionaries with save/read/merge functions for storing an
     ensemble of objects. Will be further specialized into fields and obs dicts.
     """
-    
+
     def save(self, pathfile='EnsDict.pkl', var=None, time=None, compress=False):
         """
         Store the contents of the ensemble object dict in a pickle binary file
@@ -159,7 +162,7 @@ class EnsDict(dict):
         if 'Properties' not in self:
             print("WARNING select_daterange: no 'Properties' in input dict. No selection applied.")
             return self
-            
+
         if 'time origin' not in self['Properties']:
             if not set_time_origin:
                 print("WARNING select_daterange: no time origin in input dict and no set_time_origin. No selection applied.")
@@ -225,7 +228,7 @@ class EnsDict(dict):
             for t in tlist:
                 if isinstance(t,str) and t.lower() in ens_op_time:
                     self[v][ens_op_time[t.lower()]] = self[v].pop(t)
-        
+
     def timecode_to_ops(self):
         """
         Convert time reduction operator timecodes to the corresponding string.
@@ -237,7 +240,7 @@ class EnsDict(dict):
             for t in tlist:
                 if t in ens_time_op:
                     self[v][ens_time_op[t]] = self[v].pop(t)
-        
+
     def check_concat(self, dict):
         """
         Check if two dictionaries have the same layout so that they can be concatenated
@@ -479,7 +482,7 @@ class EnsDict(dict):
         if len(self.var_list()) == 0:
             print('Empty {} {}'.format(kind, label))
             return
-        
+
         print(kind + ":", label)
         prop = self['Properties']
         if 'Run' in prop:
@@ -538,7 +541,7 @@ class EnsDict(dict):
                         print("        Positions: inside E: {} W: {} S: {} N: {}".format(
                             np.amin(px), np.amax(px), np.amin(py), np.amax(py)))
                     for f in self[v][t]:
-                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'loc' or f == 'flag' or f == 'mod bias'\
+                        if f == 'Members' or f == 'pos' or f == 'instr' or f == 'id' or f == 'geom' or f == 'loc' or f == 'flag' or f == 'mod bias'\
                            or not isinstance(self[v][t][f],np.ndarray):
                             continue
                         if shapes and minmax:
@@ -610,7 +613,7 @@ class EnsFields(EnsDict):
                                           it is mandatory if the input dict has no explicit origin
         """
         return EnsFields(EnsDict.select_daterange(self, begin, end, set_time_origin))
-    
+
     def ops_to_timecode(self):
         """
         Convert time reduction operator strings to the corresponding timecode.
@@ -622,7 +625,7 @@ class EnsFields(EnsDict):
             for t in tlist:
                 if isinstance(t,str) and t.lower() in ens_op_time:
                     self[v][ens_op_time[t.lower()]] = self[v].pop(t)
-        
+
     def timecode_to_ops(self):
         """
         Convert time reduction operator timecodes to the corresponding string.
@@ -634,7 +637,7 @@ class EnsFields(EnsDict):
             for t in tlist:
                 if t in ens_time_op:
                     self[v][ens_time_op[t]] = self[v].pop(t)
-        
+
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -750,7 +753,7 @@ class EnsObs(EnsDict):
                                           it is mandatory if the input dict has no explicit origin
         """
         return EnsObs(EnsDict.select_daterange(self, begin, end, set_time_origin))
-    
+
     def ops_to_timecode(self):
         """
         Convert time reduction operator strings to the corresponding timecode.
@@ -762,7 +765,7 @@ class EnsObs(EnsDict):
             for t in tlist:
                 if isinstance(t,str) and t.lower() in ens_op_time:
                     self[v][ens_op_time[t.lower()]] = self[v].pop(t)
-        
+
     def timecode_to_ops(self):
         """
         Convert time reduction operator timecodes to the corresponding string.
@@ -774,7 +777,7 @@ class EnsObs(EnsDict):
             for t in tlist:
                 if t in ens_time_op:
                     self[v][ens_time_op[t]] = self[v].pop(t)
-        
+
     def merge(self, dict, var=None, time=None):
         """
         Merge contents from another dict optionally selected by var and time
@@ -828,7 +831,7 @@ class EnsObs(EnsDict):
         """
         Create a single EnsObs dictionary by taking in elements of a new EnsObs into
         the current one.
-        Note: this is mainly needed for creating the input observation dictionary 
+        Note: this is mainly needed for creating the input observation dictionary
         for assimilation by taking in different observations descriptions.
         @param dict (EnsObs) input dict
         """
@@ -867,7 +870,7 @@ class EnsObs(EnsDict):
                 raise ValueError('Join error: one of the two EnsObs has no time origin')
         else:
             raise ValueError('Join error: one of the two EnsObs has no Properties')
-        
+
         for v in dict:
             if v in self:
                 if v == 'Properties':
@@ -890,7 +893,7 @@ class EnsObs(EnsDict):
                                 else:
                                     if not isinstance(self[v][t][f],np.ndarray):
                                         self[v][t][f]=np.array(self[v][t][f],
-                                                               dtype=dict[v][td][f].dtype) 
+                                                               dtype=dict[v][td][f].dtype)
                                 self[v][t][f]=np.hstack((self[v][t][f],dict[v][td][f]))
                             else:
                                 if f not in self[v][t]:
@@ -925,8 +928,8 @@ class EnsObs(EnsDict):
                 for td in dict[v]:
                     t = td + tshift
                     self[v][t] = dict[v][td]
-        
-        
+
+
     def summary(self, label='', shapes=False, minmax=False):
         """
         Print out a minimal information on the fields of interest values
@@ -942,7 +945,7 @@ class EnsObs(EnsDict):
         Returns the global size of the observations stored in the dictionary
         """
         return self.get_flagged_size()
-    
+
     def get_flagged_size(self, flag=None):
         """
         Returns the size of the observations stored in the dictionary with given flag or not flagged
@@ -967,7 +970,7 @@ class EnsObs(EnsDict):
                     if self[v][t][str(field)].ndim > 1:
                         self[v][t][str(field)+' mean'] = \
                                 self[v][t][str(field)].mean(axis=0)
-                            
+
 
     def store_anomaly(self, field):
         """
@@ -1002,14 +1005,14 @@ class EnsObs(EnsDict):
             print("The field {} is not present for every variable and time".\
                   format(str(field)))
             return None
-        
+
         firstVar = self[self.vars[0]]
         t0 = self.times_list(self.vars[0])[0]
         isnp = isinstance(firstVar[t0][str(field)],np.ndarray)
         if isnp:
             isEns = firstVar[t0][str(field)].ndim > 1
             fieldType = firstVar[t0][str(field)].dtype
-        
+
             axis = 1 if isEns else 0
             to_flatten = []
             for v in self.vars:
@@ -1033,8 +1036,101 @@ class EnsObs(EnsDict):
                                      if flv is not None and flv == flag]
                         else:
                             flat += self[v][t][str(field)]
-            
+
         return flat
+
+    def geom2loc(self,resolution=10.0):
+        """
+        Converts the MultiPolygon geometry field 'geom' into a set of sampling locations 'loc'
+        at a prescribed resolution.
+        Uses a multigrid approach for acceleration
+        @param resolution (float) resolution of the sampling locations grids in meters
+        """
+
+        # Multigrid construction of a fine point cloud (three levels)
+        if resolution <= 20:
+            mgres = [resolution*10]
+        else:
+            mgres = [resolution*5]
+            mgres.insert(0,mgres[-1]*2)
+            mgres.insert(0,mgres[-1]*4)
+
+        for v in self.vars:
+            for t in self.times_list(v):
+                if 'geom' in self[v][t]:
+                    if 'loc' in self[v][t]:
+                        del self[v][t]['loc']
+                    self[v][t]['loc'] = []
+                    for wkt_geom in self[v][t]['geom']:
+                        geom = wkt.loads(wkt_geom)
+                        if geom.geom_type == 'Polygon':
+                            geoms = [geom]
+                        else:
+                            geoms = geom.geoms
+
+                        mgxmin, mgymin, mgxmax, mgymax = geom.bounds
+                        mgxmax = mgxmin+ceil((mgxmax-mgxmin)/mgres[0])*mgres[0]
+                        mgymax = mgymin+ceil((mgymax-mgymin)/mgres[0])*mgres[0]
+                        grids=[[box(mgxmin, mgymin, mgxmax, mgymax)]]
+
+                        for i, res in enumerate(mgres):
+                            islast = i == len(mgres)-1
+                            if islast:
+                                plist = []
+                            grids.append([])
+                            for outer in grids[i]:
+                              mgxmin, mgymin, mgxmax, mgymax = outer.bounds
+                              for x in np.arange(mgxmin, mgxmax, res):
+                                  for y in np.arange(mgymin, mgymax, res):
+                                      mgbox = box(x,y,x+res,y+res)
+                                      for polygon in geoms:
+                                          if mgbox.intersects(polygon):
+                                              grids[-1].append(mgbox)
+                                              if islast:
+                                                  plist.append([])
+                                                  for ip, poly in enumerate(geoms):
+                                                      if mgbox.intersects(poly):
+                                                          plist[-1].append(ip)
+                                              break
+                        # construct a rectangular mesh on the innermost grid boxes
+                        candidates={}
+                        for i in range(len(geoms)):
+                            candidates[i] = []
+
+                        for ic, cell in enumerate(grids[-1]):
+                            bbxmin, bbymin, bbxmax, bbymax = cell.bounds
+                            bbxmax = bbxmin+(ceil((bbxmax-bbxmin)/resolution)-0.5)*resolution+0.001
+                            bbxmin += 0.5*resolution
+                            bbymax = bbymin+(ceil((bbymax-bbymin)/resolution)-0.5)*resolution+0.001
+                            bbymin += 0.5*resolution
+                            points = []
+                            for x in np.arange(bbxmin, bbxmax, resolution):
+                                for y in np.arange(bbymin, bbymax, resolution):
+                                    points.append((round(x,4), round(y,4)))
+                            for ip in plist[ic]:
+                                candidates[ip].extend(points)
+
+                        loc = []
+                        for ip, polygon in enumerate(geoms):
+                            points = MultiPoint(candidates[ip])
+                            inter = points.intersection(polygon)
+                            if inter.geom_type == 'Point':
+                                loc.append((inter.x, inter.y))
+                            else:
+                                loc.extend([(point.x,point.y) for point in inter])
+
+                        self[v][t]['loc'].append(loc)
+
+
+    def strip_loc(self):
+        """
+        Strips the 'loc' field from an observation object
+        """
+        for v in self.vars:
+            for t in self.times_list(v):
+                if 'loc' in self[v][t]:
+                    del self[v][t]['loc']
+
 
     def export(self,filename,epsg=27563):
         """
@@ -1058,11 +1154,11 @@ class EnsObs(EnsDict):
                    refdate = datetime.datetime.fromisoformat(self['Properties']['time origin'])
                 except ValueError:
                     has_refdate = False
-                   
+
             crs = {"type": "name",
                    "properties": {"name": "urn:ogc:def:crs:EPSG::{}".format(epsg)}}
-            
-            Featlist = []           
+
+            Featlist = []
             for v in self.vars:
                 for t in self.times_list(v):
                     if t not in ens_time_op and has_refdate:
@@ -1087,7 +1183,7 @@ class EnsObs(EnsDict):
                                 self[v][t]['flag'][i] = 'assim'
                             if not self[v][t]['instr'][i]:
                                 self[v][t]['instr'][i] = 'in situ'
-                            if field != 'pos' and field != 'loc':
+                            if field != 'pos' and field != 'loc' and field != 'geom':
                                 if self[v][t][field][i] is not None:
                                     if not isinstance(self[v][t][field][i],str):
                                         if isinstance(self[v][t][field],np.ndarray) and \
@@ -1102,7 +1198,7 @@ class EnsObs(EnsDict):
                                     else:
                                         properties[field] = self[v][t][field][i]
                         Featlist.append(gj.Feature(geometry=point, properties=properties))
-            
+
             gjFeat=gj.FeatureCollection(Featlist,crs=crs)
             with open(filename, 'w') as outfile:
                 gj.dump(gjFeat,outfile)
@@ -1112,7 +1208,7 @@ class EnsObs(EnsDict):
         else:
             print("EnsObs export error: no export for {} format".format(fmt))
             return
-        
+
     def clean_values(self):
         """
         Remove the observation values and rmse from an EnsObs object
@@ -1142,7 +1238,7 @@ class EnsObs(EnsDict):
     def values_from(self,in_obs):
         """
         Inherit the observation values and optionally rmse from an EnsObs object
-        @param in_obs 
+        @param in_obs
         """
         for v in self.vars:
             if v in in_obs.vars:
@@ -1159,7 +1255,7 @@ class EnsObs(EnsDict):
     def flags_from(self,in_obs):
         """
         Inherit the observation flags from an EnsObs object
-        @param in_obs 
+        @param in_obs
         """
         for v in self.vars:
             if v in in_obs.vars:
