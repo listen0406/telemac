@@ -1114,10 +1114,11 @@ class EnsObs(EnsDict):
                         for ip, polygon in enumerate(geoms):
                             points = MultiPoint(candidates[ip])
                             inter = points.intersection(polygon)
-                            if inter.geom_type == 'Point':
-                                loc.append((inter.x, inter.y))
-                            else:
-                                loc.extend([(point.x,point.y) for point in inter])
+                            if not inter.is_empty:
+                                if inter.geom_type == 'Point':
+                                    loc.append((inter.x, inter.y))
+                                else:
+                                    loc.extend([(point.x,point.y) for point in inter])
 
                         self[v][t]['loc'].append(loc)
 
