@@ -21,7 +21,7 @@ DEBUGGER =0
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
-TIME STEP                        = 1.
+TIME STEP                        = 1
 NUMBER OF TIME STEPS             = 1000
 NUMBER OF HORIZONTAL LEVELS        = 10
 /

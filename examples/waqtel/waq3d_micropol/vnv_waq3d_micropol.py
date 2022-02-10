@@ -116,6 +116,7 @@ class VnvStudy(AbstractVnvStudy):
                        fig_size=(10, 4.5),
                        fig_name='img/res_mesh_')
             
+            
 
             #
             
