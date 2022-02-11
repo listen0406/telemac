@@ -468,22 +468,28 @@ class EnKF:
         assim_win = self.assim_win
         if subens_size == 0:
             subens_size = self.ens_size
+        has_loc = False
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
+                has_loc = has_loc or 'loc' in in_obs[v][t]
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                     in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
                     in_obs[v][t]['flag'] = [i if i != 'valid' else 'validation' for i in in_obs[v][t]['flag']]
         in_obs['Properties']['Assimilation length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.assim_length))
         in_obs['Properties']['Analysis length'] = isodate.duration_isoformat(dt.timedelta(seconds=assim_win.analysis_length))
         resdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
-        in_obs.strip_loc()
+        if has_loc:
+            out_obs = copy.deepcopy(in_obs)
+            out_obs.strip_loc()
+        else:
+            out_obs = in_obs
         if self.ensemble_analysis:
             ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            in_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
-            in_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
+            out_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+            out_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
         else:
-            in_obs.save(os.path.join(resdir,'analysis_obs.pkl'))
-            in_obs.export(os.path.join(resdir,'analysis_obs.'+file_format))
+            out_obs.save(os.path.join(resdir,'analysis_obs.pkl'))
+            out_obs.export(os.path.join(resdir,'analysis_obs.'+file_format))
 
         return in_obs
 
@@ -499,11 +505,19 @@ class EnKF:
         assim_win = self.assim_win
         if subens_size == 0:
             subens_size = self.ens_size
+        has_loc = False
+        for v in in_obs.vars:
+            for t in in_obs.times_list(v):
+                has_loc = has_loc or 'loc' in in_obs[v][t]
         resdir = os.path.join(self.top_resdir,'bkg_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-        in_obs.strip_loc()
-        in_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
-        in_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
+        if has_loc:
+            out_obs = copy.deepcopy(in_obs)
+            out_obs.strip_loc()
+        else:
+            out_obs = in_obs
+        out_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
+        out_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.'+file_format))
 
         return in_obs
 

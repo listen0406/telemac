@@ -1039,12 +1039,13 @@ class EnsObs(EnsDict):
 
         return flat
 
-    def geom2loc(self,resolution=10.0):
+    def geom2loc(self,resolution=40.0,overwrite=False):
         """
         Converts the MultiPolygon geometry field 'geom' into a set of sampling locations 'loc'
         at a prescribed resolution.
         Uses a multigrid approach for acceleration
         @param resolution (float) resolution of the sampling locations grids in meters
+        @param overwrite  (bool)  force overwriting of 'loc' field if already present
         """
 
         # Multigrid construction of a fine point cloud (three levels)
@@ -1059,7 +1060,10 @@ class EnsObs(EnsDict):
             for t in self.times_list(v):
                 if 'geom' in self[v][t]:
                     if 'loc' in self[v][t]:
-                        del self[v][t]['loc']
+                        if overwrite:
+                            del self[v][t]['loc']
+                        else:
+                            continue  #Skip iterate of for t loop
                     self[v][t]['loc'] = []
                     for wkt_geom in self[v][t]['geom']:
                         geom = wkt.loads(wkt_geom)
