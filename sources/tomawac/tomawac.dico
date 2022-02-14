@@ -2541,8 +2541,8 @@ but other values are accepted.
 INITIAL ANGULAR DISTRIBUTION FUNCTION
 \end{CommentBlock}'
 
-NOM = 'COEFFICIENT DE REFLECTION'
-NOM1 = 'REFLEXION COEFFICIENT'
+NOM = 'COEFFICIENT DE REFLEXION'
+NOM1 = 'REFLECTION COEFFICIENT'
 TYPE = REAL
 INDEX = 91
 MNEMO = 'COEREF'
@@ -2553,13 +2553,13 @@ RUBRIQUE =
 'CONDITIONS LIMITES'
 RUBRIQUE1 =
 'BOUNDARY CONDITIONS'
-AIDE = 'Coefficient de Reflexion applique lorsque REFLECTION est active
+AIDE = 'Coefficient de Reflexion applique lorsque REFLEXION est active
 **Mots-cles associes :**
-REFLECTION'
-AIDE1 = 'Reflexion coefficient applied when reflexion is active
+REFLEXION'
+AIDE1 = 'Reflexion coefficient applied when reflection is active
 \\
  \begin{CommentBlock}{Related keywords}
-REFLEXION
+REFLECTION
 \end{CommentBlock}'
 
 NOM = 'FACTEUR DE QUEUE DU SPECTRE'
@@ -5660,8 +5660,8 @@ donnees sur le milieu poreux doivent etre renseignees'
 AIDE1 = 'If YES, subroutine QPOROS will be called, it contains data
 on POROUS MEDIA that are case-specific and must thus be modified'
 
-NOM = 'REFLECTION'
-NOM1 = 'REFLEXION'
+NOM = 'REFLEXION'
+NOM1 = 'REFLECTION'
 TYPE = LOGICAL
 INDEX = 24
 MNEMO = 'REFLEX'
@@ -5676,12 +5676,12 @@ NIVEAU = 0
 AIDE = 'Si oui, on appelle le sous-programme REFLEC, dans lequel on va
 calculer le terme de bord pour faire une reflection
 **Mots-cles associes :**
-COEFFICIENT DE REFLECTION'
+COEFFICIENT DE REFLEXION'
 AIDE1 = 'If YES, subroutine REFLEC will be called and the reflexion
 boundary condition will be calculated
 \\
 \begin{CommentBlock}{Related keywords}
-REFLEXION COEFFICIENT
+REFLECTION COEFFICIENT
 \end{CommentBlock}'
 
 

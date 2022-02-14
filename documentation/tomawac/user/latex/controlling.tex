@@ -766,7 +766,7 @@ that moves with the current.
  spectro-angular spectrum can be given by analytical function such as a jonswap (see \ref{tab:Jonswap}) or imposed by an imposed spectra file (see
  \label{se:ImpSpeCoorFiles}). The colour of this condition will start with 5 and will be 5 4 4 4 to be consistent with telemac.
 
- The third one corresponds to a reflective boundary. As there are no natural expression to have a reflexive condition with the
+ The third one corresponds to a reflective boundary. As there are no natural expression to have a reflective condition with the
  equations governing waves propagation in Tomawac, this condition is more a source dependending on the incoming wave. At each point of
  this boundary for each frequency and each direction of the incoming wave, we construct a source with the direction transmitted
  following the law of Snell Descartes(see \ref{fig:reflex}) and projected on the discretised directions.
@@ -774,13 +774,13 @@ that moves with the current.
 \begin{figure}[H]%
 \begin{center}
 \includegraphics[width=0.9\textwidth]{graphics/reflexion}
-\caption{scheme of reflexion in \tomawac}
+\caption{scheme of reflection in \tomawac}
 \label{fig:reflex}
 \end{center}
 \end{figure}
 
-To have reflexion the user must set the keyword \textit{REFLEXION} to \textit{YES} (default is \textit{NO})
-The user can also specify a coefficient of reflexion, by the keyword \textit{REFLEXION COEFFICIENT} (the default is 1).
+To have reflection the user must set the keyword \textit{REFLECTION} to \textit{YES} (default is \textit{NO})
+The user can also specify a coefficient of reflexion, by the keyword \textit{REFLECTION COEFFICIENT} (the default is 1).
 The colour of reflexion condition must start by 8 and will be 8 4 4 4 to be consistent with telemac.
 
  The boundary conditions are specified using the boundary conditions (CONLIM) file, the steering (CAS) file and the LIMWAC.f.

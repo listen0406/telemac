@@ -18,8 +18,8 @@ BOUNDARY SIGNIFICANT WAVE HEIGHT = 0.202
 BOUNDARY PEAK FREQUENCY = 0.530
 BOUNDARY MAIN DIRECTION 1 = 300.
 BOUNDARY DIRECTIONAL SPREAD 1 = 32
-REFLEXION = YES
-/REFLEXION COEFFICIENT = 1
+REFLECTION = YES
+/REFLECTION COEFFICIENT = 1
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------

@@ -228,13 +228,9 @@
 !     DIRECTIONS AND FREQUENCIES, IF LIQUID BOUNDARY
 !     -----------------------------------------------------------------
 !
-!      write(*,*) 'LIFBOR(3)',LIFBOR(81)
-!      write(*,*) 'LIFBOR(4)',LIFBOR(101)
-!      write(*,*) 'LIFBOR(111)',LIFBOR(90)
         IF(FLAG.OR.LIMSPE.EQ.7.OR.
      &   (IMP_FILE%NAME(1:1).NE.' ').OR.REFLEX) THEN
            DO IPTFR=1,NPTFR
-!              write(*,*) iptfr,nbor(iptfr)
              IF(LIFBOR(IPTFR).EQ.KENT.OR.LIFBOR(IPTFR).EQ.KREFL) THEN
                DO IFF=1,NF
                 DO IDIRE=1, NDIRE
