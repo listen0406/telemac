@@ -964,10 +964,10 @@ class Telemac2DStudy(object):
                         try:
                             tdate = datetime.datetime.fromisoformat(t)
                             t = (tdate - self.ori_date).total_seconds()
+                            self.slf_fld_tlist.append(t)
                         except ValueError:
                             t = float(t)
-                    self.slf_fld_tlist.append(t + self.slf_tori)
-
+                            self.slf_fld_tlist.append(t + self.slf_tori)
 
         # Pretreat the fields of interest if needed
         if self.has_fields:
