@@ -933,12 +933,16 @@ class Control:
             self.in_pert_file = sd['perturbations anomalies file']
             if os.path.isfile(self.in_pert_file):
                 self.full_size = np.load(self.in_pert_file).shape[1]
+                if not self.ctrl_size:
+                    self.ctrl_size = self.full_size
             else:
                 self.in_pert_file = None
 
         if 'perturbations law' in sd:
             self.pert_law = np.asarray(self.flatten(sd['perturbations law']))
             self.full_size = len(self.pert_law)
+            if not self.ctrl_size:
+                self.ctrl_size = self.full_size
         else:
             if not self.in_pert_file:
                 raise ValueError("Missing 'perturbations law' in control settings")
