@@ -393,12 +393,20 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
 
+<<<<<<< HEAD
     !granulometry and morphological width spatial variation options
     !--------------------------------------------------------------
     granulometry_option = MOTLOG(ADRESS(3, 683))
     morphological_width_option = MOTLOG(ADRESS(3, 684))
 
     IF (granulometry_option .OR. morphological_width_option) THEN
+=======
+    !granulometry spatial variation option
+    !-------------------------------------
+    granulometry_option = MOTLOG(ADRESS(3, 683))
+
+    IF (granulometry_option .EQV. .TRUE.) THEN
+>>>>>>> 7c5f9c3e3 ([src][courlis] Spatial grain size variation)
       granulo_var_filename = MOTCAR(ADRESS(4, 637))
       IF (granulo_var_filename .EQ. ' ') THEN
         Erreur%Numero = 408
@@ -412,9 +420,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
          IF(.NOT.EXISTING) EXIT
       END DO
 
+<<<<<<< HEAD
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
            STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
 
+=======
+>>>>>>> 7c5f9c3e3 ([src][courlis] Spatial grain size variation)
       WRITE(*,*) UI, granulo_var_filename, NbProf
 
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
@@ -422,9 +433,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
       WRITE(*,*) CODE_MSG
 
+<<<<<<< HEAD
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
            STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
 
+=======
+>>>>>>> 7c5f9c3e3 ([src][courlis] Spatial grain size variation)
       IF (CODE_MSG /= 0) THEN
         Erreur%Numero = 3
         Erreur%ft     = err_3
@@ -432,6 +446,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         call TRAITER_ERREUR( Erreur , granulo_var_filename )
         stop 1
       ENDIF
+<<<<<<< HEAD
 
       LOOP_GRAIN_SIZE_VAR: DO I = 1, NbProf
         READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
@@ -510,6 +525,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         LONG_D16_SIZES(I) = d16
         LONG_D84_SIZES(I) = d84
       END DO LOOP_GRAIN_SIZE
+=======
+>>>>>>> 7c5f9c3e3 ([src][courlis] Spatial grain size variation)
     ENDIF
 
     !coefficient de diffusion
