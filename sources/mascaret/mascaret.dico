@@ -6742,7 +6742,43 @@ TAILLE = 1
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL';'EROLIM'
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE';'EROLIM'
 AIDE = 'Nom du fichier de largeur d''erosion pour le choix 2 de l''evolution de profils'
-AIDE1 = 'File name for the width of erosion defined with option 2 of profile evolution' 
+AIDE1 = 'File name for the width of erosion defined with option 2 of profile evolution'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
 /
+NOM = 'OPTION DE GRANULOMETRIE VARIABLE'
+NOM1 = 'VARIABLE GRANULOMETRY OPTION'
+TYPE = LOGICAL
+INDEX = 683
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD'
+NIVEAU = 0
+AIDE = 'Option pour activer une granulometrie variable le long
+du modele avec un fichier donne avec le mot-clef FICHIER POUR
+LA GRANULOMETRIE'
+AIDE1 = 'Option to activate variable grain size definition along
+ the model with a file given by the keyword GRANULOMETRY FILE'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage
+/variableGrainSizeOption'
+/
+NOM = 'FICHIER POUR LA GRANULOMETRIE'
+NOM1 = 'GRANULOMETRY FILE'
+TYPE = STRING
+INDEX = 638
+TAILLE = 1
+DEFAUT = ' '
+DEFAUT1 = ' '
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD'
+NIVEAU = 0
+AIDE = 'Fichier definissant la taille de sediment le long du modele
+(une valeur par profil du modele)'
+AIDE1 = 'File defining grain size sediment along the model (one value
+at each profile)'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage
+/variableGrainSizeFile'

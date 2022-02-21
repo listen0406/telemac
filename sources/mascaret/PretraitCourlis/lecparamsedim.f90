@@ -10,7 +10,7 @@ Subroutine  LecParamSedim ( &
   CnuxV             , & ! Coefficient de diffusion vases
   CnuxS             , & ! Coefficient de diffusion sables
   ConsConv          , & ! parametres schema de convection
-!  FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
+  NbProf            , & ! Number of profiles
   MOTINT            , &
   MOTREA            , &
   MOTCAR            , &
@@ -80,8 +80,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
   type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
 
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
+  integer                     , intent(in   ) :: NbProf
 
 ! Variables locales
   integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
@@ -89,7 +88,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
   integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
-
+  integer      :: UI             ! Unit for granulometry space variation file
+  integer      :: CODE_MSG       ! Return integer of Fortran Open functio integer
+  logical      :: EXISTING       ! Variable used to inquire the existence of file unit
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
@@ -330,6 +331,39 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
 
+    !granulometry spatial variation option
+    !-------------------------------------
+    granulometry_option = MOTLOG(ADRESS(3, 683))
+
+    IF (granulometry_option .EQV. .TRUE.) THEN
+      granulo_var_filename = MOTCAR(ADRESS(4, 638))
+      IF (granulo_var_filename .EQ. ' ') THEN
+        Erreur%Numero = 408
+        Erreur%ft   = err_408
+        Erreur%ft_c = err_408c
+        call TRAITER_ERREUR (Erreur, 'Le fichier pour la granulometrie', 'un nom de fichier')
+      ENDIF
+
+      DO UI = 10, 99 ! find a free lecture unit
+         INQUIRE(UNIT = UI, OPENED = EXISTING)
+         IF(.NOT.EXISTING) EXIT
+      END DO
+
+      WRITE(*,*) UI, granulo_var_filename, NbProf
+
+      OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
+           STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
+
+      WRITE(*,*) CODE_MSG
+
+      IF (CODE_MSG /= 0) THEN
+        Erreur%Numero = 3
+        Erreur%ft     = err_3
+        Erreur%ft_c   = err_3c
+        call TRAITER_ERREUR( Erreur , granulo_var_filename )
+        stop 1
+      ENDIF
+    ENDIF
 
     !coefficient de diffusion
     !------------------------
