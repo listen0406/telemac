@@ -405,6 +405,8 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 ! LECTURE DES PARAMETRES DE SEDIMENTS
 !=========================================================================
 
+    NbProf = size(Profil)
+
     call LecParamSedim ( &
       UniteListing    , & ! Unite logique de FicListingCourlis
       FichierSedim    , &
@@ -416,7 +418,7 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
       CnuxV           , &
       CnuxS           , &
       ConsConv        , &
-!      FracH           , &
+      NbProf          , &
       MOTINT          , &
       MOTREA          , &
       MOTCAR          , &
@@ -432,7 +434,6 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
 !=========================================================================
 
     NbInterface = NbCouche + 1
-    NbProf = size(Profil)
 
     call LecGeomCourlis ( &
       UniteListing   , & ! Unite logique de FicListingCourlis

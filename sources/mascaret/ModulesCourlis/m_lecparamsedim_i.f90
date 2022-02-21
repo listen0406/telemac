@@ -14,6 +14,7 @@ Subroutine  LecParamSedim ( &
     CnuxV             , & ! Coefficient de diffusion vases
     CnuxS             , & ! Coefficient de diffusion sables
     ConsConv          , & ! parametres schema de convection
+    NbProf            , & ! number of profiles
 !    FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
     MOTINT            , &
     MOTREA            , &
@@ -84,8 +85,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
   type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
 
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
+  integer                     , intent(in   ) :: NbProf
 
 ! Variables locales
   integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
@@ -120,7 +120,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
 !.. External Calls ..
 
-!MS2018 ==> ajout d'une variable warning pour les diametres
   integer    :: warning
 
   external DAMOC
