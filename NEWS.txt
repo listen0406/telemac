@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TOMAWAC : Correction of a bug occuring in a COMPUTATION CONTINUED case with
+          current.
+
 WAQTEL: updated example test cases and documentation for MICROPOL (2D):
   - Added 5 test cases to assess each set of equations for sorption, desorption, decay and sedimentation
   - Updated documentation with units and more thorough explanations
