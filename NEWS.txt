@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: fix RESTART FILE not well written if NUMBER OF TIME STEPS is not a
+multiple of GRAPHIC PRINTOUT PERIOD
+
 TOMAWAC : Correction of a bug occuring in a COMPUTATION CONTINUED case with
           current.
 

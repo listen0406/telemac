@@ -5,7 +5,7 @@
      &(PASS, NIT_ORI)
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief
@@ -2065,15 +2065,6 @@
      &                     SORG3D,SORIM3,MAXVA3,TEXT3,GRADEB,LISDEB)
         ENDIF
 !
-!       3D OUTPUT FOR RESTART
-!
-        IF(LT.EQ.NIT_ORI.AND.RESTART_MODE
-     &              .AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
-          CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
-     &                     T3D_FILES(T3DRST)%LU,AT,LT,
-     &                     1,NIT_ORI,SOREST,SORIS3,MAXVA3,TEXT3,0,0)
-        ENDIF
-!
 !       2D OUTPUT
 !
         IF(T3D_FILES(T3DHYD)%NAME(1:1).NE.' ') THEN
@@ -2083,6 +2074,15 @@
      &                     SORG2D,SORIMP,MAXVAR,TEXTE,GRADEB,LISDEB)
         ENDIF
 !
+      ENDIF
+!
+!     3D OUTPUT FOR RESTART, ONLY FOR FINAL TIME STEP
+!
+      IF(LT.EQ.NIT_ORI.AND.RESTART_MODE
+     &                .AND.T3D_FILES(T3DRST)%NAME(1:1).NE.' ') THEN
+        CALL BIEF_DESIMP(T3D_FILES(T3DRST)%FMT,VARSO3,NPOIN3,
+     &                   T3D_FILES(T3DRST)%LU,AT,LT,
+     &                   1,NIT_ORI,SOREST,SORIS3,MAXVA3,TEXT3,0,0)
       ENDIF
 !
 ! SEDIMENTOLOGY OUTPUT FOR SEDI
