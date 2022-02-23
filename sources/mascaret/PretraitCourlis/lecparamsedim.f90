@@ -83,6 +83,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer                     , intent(in   ) :: NbProf
 
 ! Variables locales
+  real(DOUBLE) :: d16, dm, d84
   integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
                                  ! (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
@@ -91,6 +92,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer      :: UI             ! Unit for granulometry space variation file
   integer      :: CODE_MSG       ! Return integer of Fortran Open functio integer
   logical      :: EXISTING       ! Variable used to inquire the existence of file unit
+  integer      :: I              ! iterator
+  character(len=255) :: LINE     ! string to store file lines
+  character(len=255) :: KEYWORD, BIEFNAME, PROFNAME
+  real(DOUBLE) :: ABSCPROF, GRAINSIZE
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
@@ -129,7 +134,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   Erreur%Numero = 0
 !  arbredappel_old = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecParamSedim'
-
+  allocate(LONG_D50_SIZES(NbProf), STAT=retour)
+  allocate(LONG_DM_SIZES(NbProf), STAT=retour)
+  allocate(LONG_D16_SIZES(NbProf), STAT=retour)
+  allocate(LONG_D84_SIZES(NbProf), STAT=retour)
 !  If(ImpressionSedim) write(UniteListing,2000)
 
 !=========================================================================
@@ -349,12 +357,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
          IF(.NOT.EXISTING) EXIT
       END DO
 
-      WRITE(*,*) UI, granulo_var_filename, NbProf
-
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
            STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
-
-      WRITE(*,*) CODE_MSG
 
       IF (CODE_MSG /= 0) THEN
         Erreur%Numero = 3
@@ -363,6 +367,39 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         call TRAITER_ERREUR( Erreur , granulo_var_filename )
         stop 1
       ENDIF
+
+      LOOP_GRAIN_SIZE_VAR: DO I = 1, NbProf
+        READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
+        DO WHILE (CODE_MSG == 0 .AND. INDEX(LINE, "#") == 1)
+           READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
+        END DO
+        ! check the present of the keyword "PROFIL", "Profil", "profil
+        EXISTING = INDEX(LINE, "PROFIL") > 0 &
+             .OR. INDEX(LINE, "Profil") > 0 &
+             .OR. INDEX(LINE, "profil") > 0
+        IF(.NOT. EXISTING) STOP "ERROR: KEYWORD PROFIL/Profil/profil &
+          NOT FOUND AT THE BEGINNING OF THE LINES OF GRANULOMETRY FILE"
+        SELECT CASE(STRING_ARGUMENT_COUNT(LINE))
+          CASE(5)
+            READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                ABSCPROF, LONG_D50_SIZES(I)
+            LONG_DM_SIZES(I) = 1.1 * LONG_D50_SIZES(I)
+            LONG_D16_SIZES(I) = 0.5 * LONG_D50_SIZES(I)
+            LONG_D84_SIZES(I) = 2.1 * LONG_D50_SIZES(I)
+
+          CASE(8)
+            READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                ABSCPROF, LONG_D50_SIZES(I), LONG_DM_SIZES(I), &
+                LONG_D16_SIZES(I), LONG_D84_SIZES(I)
+        END SELECT
+      END DO LOOP_GRAIN_SIZE_VAR
+    ELSE
+      LOOP_GRAIN_SIZE: DO I = 1, NbProf
+        LONG_D50_SIZES(I) = CoucheSed(1)%D50
+        LONG_DM_SIZES(I) = dm
+        LONG_D16_SIZES(I) = d16
+        LONG_D84_SIZES(I) = d84
+      END DO LOOP_GRAIN_SIZE
     ENDIF
 
     !coefficient de diffusion
