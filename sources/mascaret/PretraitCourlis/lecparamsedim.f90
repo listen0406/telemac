@@ -409,11 +409,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
          IF(.NOT.EXISTING) EXIT
       END DO
 
-<<<<<<< HEAD
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
            STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
 
-=======
       WRITE(*,*) UI, granulo_var_filename, NbProf
 
       OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
@@ -421,7 +419,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
       WRITE(*,*) CODE_MSG
 
->>>>>>> 8afea3c29c ([src][courlis] Spatial grain size variation)
+      OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
+           STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
+
       IF (CODE_MSG /= 0) THEN
         Erreur%Numero = 3
         Erreur%ft     = err_3
@@ -429,7 +429,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         call TRAITER_ERREUR( Erreur , granulo_var_filename )
         stop 1
       ENDIF
-<<<<<<< HEAD
 
       LOOP_GRAIN_SIZE_VAR: DO I = 1, NbProf
         READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
@@ -463,8 +462,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         LONG_D16_SIZES(I) = d16
         LONG_D84_SIZES(I) = d84
       END DO LOOP_GRAIN_SIZE
+<<<<<<< HEAD
 =======
 >>>>>>> 8afea3c29c ([src][courlis] Spatial grain size variation)
+=======
+>>>>>>> c59e618274 ([src][courlis] Add all grain diameter for variable granulometry option)
     ENDIF
 
     !coefficient de diffusion
