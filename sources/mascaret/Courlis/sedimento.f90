@@ -424,16 +424,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
 
       Endif
 
-      if (NbD.gt.0) then
-        do n = 1,NbD
-          if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
-            YNDrg(n) = .True.
-            if(Yj(j).ge.DebDrg(n).and.Yj(j).le.FinDrg(n)) then
-              ErosPot(j) = ErosPot(j) + ProfDrg(n) * dxj / Dt
-            endif
-          endif
-        enddo
-      endif
 
     ! fin boucle sur les points du profil - erosion potentielle
     Enddo
@@ -467,9 +457,24 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
         VolPot = Eros / Cf * Dt
         VolDis = (ProfilCourlis(i)%Z(k,j) - ProfilCourlis(i)%Z(k+1,j)) * dxj
 
+        if (NbD.gt.0) then
+          do n = 1,NbD
+            if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+              if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+                VolPot = VolPot + ProfDrg(n) * dxj
+              endif
+            endif
+          enddo
+        endif
+
         If (VolPot > VolDis)   VolPot = VolDis ! l'erosion est limitee par l'epaisseur de la couche
 
         HEros = VolPot / dxj
+          if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+            if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+              print*, HEros
+            endif
+          endif
         QVaseCouche(k,i)  = QVaseCouche(k,i)  + VolPot * Cf * &
                             (W1 - Ps / 100._DOUBLE) / Dt
         QSableCouche(k,i) = QSableCouche(k,i) + VolPot * Cf * &
@@ -499,6 +504,12 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
     deallocate (Xj, Couche, ErosPot)
     ! fin boucle sur les profils
   Enddo
+
+  do n = 1, NbD
+    if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+      YNDrg(n) = .True.
+    endif
+  enddo
 
     !=========================================================================
 !  Erreur%arbredappel = arbredappel_old

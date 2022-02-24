@@ -772,7 +772,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 
         if (NbD.gt.0) then
           do n = 1,NbD
-            if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+            if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
               if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
                 EroPot = ProfDrg(n) * Nodewidth
               endif
@@ -813,7 +813,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   Enddo
 
   do n = 1, NbD
-    if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+    if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
       YNDrg(n) = .True.
     endif
   enddo
