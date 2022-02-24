@@ -469,7 +469,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
         If (VolPot > VolDis)   VolPot = VolDis ! l'erosion est limitee par l'epaisseur de la couche
 
         HEros = VolPot / dxj
-
         QVaseCouche(k,i)  = QVaseCouche(k,i)  + VolPot * Cf * &
                             (W1 - Ps / 100._DOUBLE) / Dt
         QSableCouche(k,i) = QSableCouche(k,i) + VolPot * Cf * &
