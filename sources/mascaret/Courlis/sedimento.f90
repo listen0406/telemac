@@ -424,7 +424,6 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
 
       Endif
 
-
     ! fin boucle sur les points du profil - erosion potentielle
     Enddo
 
