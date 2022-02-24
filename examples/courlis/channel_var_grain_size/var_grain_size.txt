@@ -1,5 +1,5 @@
-# Granulomtry file
-# Keyword BiefName ProfileName Abscissae Grain size
+# Granulometry file
+# Keyword BiefName ProfileName Abscissae d50
 Profil    Bief1    Abscisse    0.00    3.2E-4
 Profil    Bief1    Abscisse    0.25    3.2E-4
 Profil    Bief1    Abscisse    0.50    3.2E-4
