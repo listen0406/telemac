@@ -36,6 +36,10 @@ Module M_MY_GLOBAL_VAR_SED
   real(DOUBLE), dimension(:)  , pointer :: LONG_D16_SIZES => null() ! Table containing d16 grain size on each profile (granulometry_option)
   real(DOUBLE), dimension(:)  , pointer :: LONG_D84_SIZES => null() ! Table containing d84 grain size on each profile (granulometry_option)
 
+  integer      :: NbD                              ! Nombre de dragage considere
+  logical     , allocatable :: YNDrg(:)            ! Le dragage a ete realise ou non
+  real(DOUBLE), allocatable :: TDrg(:),DebDrg(:),FinDrg(:),ProfDrg(:) ! Parametres de dragage
+
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes
   real(DOUBLE), dimension(:)  , pointer :: myZsl  => null()      ! Cote de la surface libre
