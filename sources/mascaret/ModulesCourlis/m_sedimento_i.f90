@@ -31,6 +31,13 @@ Subroutine Sedimento  (  &
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
   tau_option     ,  & ! formule de calcul de la contrainte
+  NbD            ,  & ! Nombre de dragage
+  TDrg           ,  & ! Temps du calcul auquel est applique le dragage
+  DebDrg         ,  & ! Abscisse de debut du dragage
+  FinDrg         ,  & ! Abscisse de fin du dragage
+  ProfDrg        ,  & ! Profondeur du dragage
+  TempsCourlis   ,  & ! Temps
+  YNDrg          ,  & ! Dragage deja fait
   Erreur         )
 
 !*************************************************************************
@@ -70,7 +77,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   implicit none
 
 ! Variables d'entree
-  real(DOUBLE)        :: Dt
+  real(DOUBLE)        :: Dt,TempsCourlis
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
   logical             :: CalcSable, tau_option
@@ -83,10 +90,14 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
+  integer,                               intent(in   )  :: NbD
+  real(DOUBLE)          , dimension(:) , intent(in   )  :: TDrg,DebDrg
+  real(DOUBLE)          , dimension(:) , intent(in   )  :: FinDrg,ProfDrg
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
 
 ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
+  logical     , dimension(:)  , intent(inout) :: YNDrg
   real(DOUBLE), dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax

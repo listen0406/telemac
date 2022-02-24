@@ -4,7 +4,7 @@ Subroutine compute_bedload       (  &
     CSable          ,  & ! Concentration des sables en suspension
     QVaseCouche     ,  & ! Flux de depot des vases par couche  (> 0 depot, < 0 erosion)
     QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-    QVase           ,  & ! Flux de depot des vases  (> 0 depot, < 0 erosion)
+    QSed            ,  & ! Debit solide en charriage
     QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase     ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
     QApportSable    ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
@@ -128,7 +128,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QVase, QSable
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QSed, QSable
   real(DOUBLE)                  , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportVase
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportSable
@@ -140,7 +140,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: Vit1
 
 ! Variables locales
-  integer :: i, k               ! Compteurs  !, iapp
+  integer :: i, k, n            ! Compteurs  !, iapp
   integer :: NbProfil           ! Nombre de profils
   integer :: NbCouche           ! Nombre de couches sedimentaires
   integer :: NbApport           ! Nombre d'apports
@@ -167,7 +167,6 @@ use M_CALCUL_PENTE_ENERGIE_I
   real(DOUBLE), dimension(:)  , allocatable :: Fr                                       ! Nombre de Froude
   real(DOUBLE), dimension(:)  , allocatable :: Az                                       ! Volume de sediment depose par profil
   real(DOUBLE), dimension(:)  , allocatable :: dAz                                      ! Variation de volume de sediment depose par profil
-  real(DOUBLE), dimension(:)  , allocatable :: Qsed                                     ! Capacite de transport par section
   real(DOUBLE)                              :: R, RG, Zsl, Z2                           ! Variables temporaires
   real(DOUBLE), dimension(:)  , allocatable :: Hroe                                     ! Hauteur d'eau (Roe)
   real(DOUBLE), dimension(:)  , allocatable :: Uroe                                     ! Vitesse (Roe)
@@ -226,14 +225,13 @@ use M_CALCUL_PENTE_ENERGIE_I
   Allocate(Fr(NbProfil+1),STAT=retour)
   Allocate(Az(NbProfil+2),STAT=retour)
   Allocate(dAz(NbProfil),STAT=retour)
-  Allocate(Qsed(NbProfil+2),STAT=retour)
   Allocate(Yi(NbProfil+2),STAT=retour)
   Allocate(Yj(NbProfil),STAT=retour)
 
   Yj = ProfilCourlis%Abs
 
   Do i = 1, NbProfil
-    QVase(i)  = W0
+    QSed(i)  = W0
     QSable(i) = W0
     Do k = 1, NbCouche
       QVaseCouche(k,i)  = W0
@@ -608,9 +606,6 @@ use M_CALCUL_PENTE_ENERGIE_I
 
   Endif
 
-  !sortie dans listingcourlis (provisoire)
-  QVase(1) = Qsed(1)
-
   if (debug_bedload) then
      if (debug_bedload) then
         Write(*,*) "dm", dm
@@ -668,6 +663,17 @@ use M_CALCUL_PENTE_ENERGIE_I
 
     minZb1 = INFINI
     minZb2 = INFINI
+
+    if (NbD.gt.0) then
+      do n = 1,NbD
+        if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+          YNDrg(n) = .True.
+          if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+            dAz(i) = dAz(i) - ProfDrg(n)
+          endif
+        endif
+      enddo
+    endif
 
     if (abs(dAz(i)) < 1.E-10) then
       HDepo = w0
@@ -809,7 +815,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 !=========================================================================
 !	Deallocation des tableaux locaux
 !=========================================================================
-  Deallocate (Yi, Yj, Az, Qsed, dAz, Fr, Hroe, Uroe, dxj)
+  Deallocate (Yi, Yj, Az, dAz, Fr, Hroe, Uroe, dxj)
   Deallocate (DZP)
 
   return
