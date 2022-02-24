@@ -672,7 +672,6 @@ use M_CALCUL_PENTE_ENERGIE_I
     if (NbD.gt.0) then
       do n = 1,NbD
         if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
-          YNDrg(n) = .True.
           if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
             dAz(i) = dAz(i) - ProfDrg(n)
           endif
@@ -772,6 +771,16 @@ use M_CALCUL_PENTE_ENERGIE_I
                          ProfilCourlis(i)%Z(NbCouche+1,j))
         VolAvail = LayerThick * NodeWidth
 
+        if (NbD.gt.0) then
+          do n = 1,NbD
+            if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+              if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+                EroPot = ProfDrg(n) * Nodewidth
+              endif
+            endif
+          enddo
+        endif
+
         !If there is not enough sediment on the profile point, the erosion is limited
         !by the sediment available
         If (EroPot > VolAvail)  EroPot = VolAvail
@@ -803,6 +812,12 @@ use M_CALCUL_PENTE_ENERGIE_I
     ProfilCourlis(i)%Zref(1) = minZb1
 
   Enddo
+
+  do n = 1, NbD
+    if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+      YNDrg(n) = .True.
+    endif
+  enddo
 
 ! Calcul des flux lineaires
 ! -------------------------
