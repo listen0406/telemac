@@ -31,15 +31,15 @@ def enkf_window(curr_win=0):
     generate_synthetic_obs = True
     # Run the ensemble or read the results from file
     run_background = True
-    # Run analysis 
+    # Run analysis
     run_analysis = True
-    # Run forecast 
+    # Run forecast
     run_forecast = True
 
     # ------------------------------------------------
     # EnKF
     # ----
-        
+
     enkf = EnKF({"Ensemble size": 12,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
@@ -54,10 +54,11 @@ def enkf_window(curr_win=0):
                  "Random seed prescribed" : 'every window',
                  "Results directory" : 'res_Channel',
                  "Ensemble analysis" : True,
+                 "Extra mean analysis" : True,
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
-    
+
     # ------------------------------------------------
     # Cycling
     # -------
@@ -75,11 +76,11 @@ def enkf_window(curr_win=0):
                                       'coeff': 0.05,
                                       'fixed min': 0.01,
                                       'misfit threshold': 8.}}})
-    
+
     # ------------------------------------------------
     # Model
     # -----
-   
+
     if run_background or run_analysis or run_forecast:
         # Study instanciation settings for all kinds of runs
         settings = {'cas file': os.path.join('.', 'T2DCAS'),
@@ -91,7 +92,7 @@ def enkf_window(curr_win=0):
     # ------------------------------------------------
     # Control and its perturbations
     # -----------------------------
-   
+
     if run_background or run_analysis or run_forecast:
         pert_config = Channel()
         ctrl = Control({'initial background': [30.589],
@@ -100,7 +101,7 @@ def enkf_window(curr_win=0):
                         'perturbations law': ['Uniform'],
                         'perturbations sigma': [5.],
                         'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
-        
+
     # ------------------------------------------------
     # Observations
     # ------------
@@ -109,18 +110,18 @@ def enkf_window(curr_win=0):
         if generate_synthetic_obs:
             # Observation frequency
             obs_freq = 900.
-            
+
             # Observation network
             pos = {'pos':[( 500. , 50. ),
-                          (1500. , 50. ),   
-                          (2500. , 50. ),   
-                          (3500. , 50. ),   
+                          (1500. , 50. ),
+                          (2500. , 50. ),
+                          (3500. , 50. ),
                           (4500. , 50. )],
                    'id':['500 mt','1500 mt', '2500 mt', '3500 mt',  '4500 mt'],
                    'flag':['valid','assim','valid','assim','valid']}
             in_obs = EnsObs({'H': {},
                              'Z': {}})
-            
+
             # Time reference
             in_obs['Properties']={'time origin': assim_win.time_origin.isoformat()}
             t = assim_win.run_time_range[0]
@@ -129,13 +130,13 @@ def enkf_window(curr_win=0):
                 t += obs_freq
         else:
             in_obs=EnsObs.load(os.path.join('.','synthetic_obs_win{}.pkl'.format(assim_win.cycle)))
-                
+
     # ================================================================================== #
 
     if run_background or run_analysis:
         # Select observations in window and deactivate assimilation in the spinup interval
         obs = enkf.select_obs_in_win(in_obs)
-        
+
     if run_background or run_analysis or run_forecast:
         # Study instance
         study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
@@ -163,7 +164,7 @@ def enkf_window(curr_win=0):
                 true_param = pert_config.enforce_range(true_param)
             if enkf.debug:
                 print ('true_param', true_param)
-                
+
         # Nature run
         if study.master:
             startti = time.time()
@@ -171,7 +172,7 @@ def enkf_window(curr_win=0):
         if study.master:
             print("Nature run took {:.3f} sec.".format(time.time() - startti))
             study.Hx.summary('Nature run', shapes=False, minmax=False)
-        
+
         # Assign Obs val and rms
         if study.master:
             obs = enkf.assign_osse_obs(study.Hx,osse_noise=0.02)
@@ -180,10 +181,10 @@ def enkf_window(curr_win=0):
         # Ensemble run with a list of perturbations
         if study.master:
             startti = time.time()
-            
+
         settings = enkf.background_run_settings()
         study.ensemble_run(settings, bkg_pert, ctrl.pert_mapper, obs=obs)
-        
+
         if study.master:
             print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
             bkg_ens_obs = enkf.save_background_obs(study.Hx)
@@ -198,14 +199,14 @@ def enkf_window(curr_win=0):
             if run_analysis:
                 obs.values_from(bkg_ens_obs)
 
-    # EnKf  
+    # EnKf
     if master_proc:
         if run_background and generate_synthetic_obs:
             print('True parameters\n', true_param)
             if enkf.verbose:
                 print('True obs\n',obs.flatten('Hx',flag='assim'))
             print('')
-        
+
     if master_proc:
         # Update the obs rms if prescribed and discard observations if required
         bkg_ens_obs = enkf.set_obs_err(bkg_ens_obs,obs_err)
@@ -216,18 +217,25 @@ def enkf_window(curr_win=0):
         if study.master:
             # Inherit the observation flags from the ensemble run with discarded observations
             obs.flags_from(bkg_ens_obs)
-            
+
         settings = enkf.analysis_run_settings()
         ana_param = []
         if study.master:
             startti = time.time()
-            
+
         if enkf.ensemble_analysis:
             if study.master:
                 ana_param = xa
             study.ensemble_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
             if study.master:
-                ana_obs = enkf.save_analysis_obs(study.Hx)
+                ana_obs = copy.deepcopy(enkf.save_analysis_obs(study.Hx))
+            if enkf.extra_mean_analysis:
+                if study.master:
+                    print("Running an extra analysis with mean parameters")
+                    ana_param = xa.mean(axis=0)
+                study.single_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
+                if study.master:
+                    _ = enkf.save_analysis_obs(study.Hx, ana_mean = True)
         else:
             if study.master:
                 ana_param = xa.mean(axis=0)
@@ -245,7 +253,7 @@ def enkf_window(curr_win=0):
         fct_param = []
         if study.master:
             startti = time.time()
-            
+
         if enkf.ensemble_analysis:
             if study.master:
                 fct_param = xa

@@ -1262,6 +1262,29 @@ class Telemac2DStudy(object):
                             for f in self.obs[v][t]:
                                 print("          {}:".format(f), self.obs[v][t][f])
 
+                # Clean the output structure from previous results
+                for v in self.obs.var_list():
+                    for t in self.obs.times_list(v):
+                        slot = self.obs[v][t]
+                        if 'Hx' in slot:
+                            del slot['Hx']
+                        if 'Hx mean' in slot:
+                            del slot['Hx mean']
+                        if 'Hx std' in slot:
+                            del slot['Hx std']
+                        if 'Misfit' in slot:
+                            del slot['Misfit']
+                        if 'Misfit mean' in slot:
+                            del slot['Misfit mean']
+                        if 'Misfit std' in slot:
+                            del slot['Misfit std']
+                        if 'Nature misfit' in slot:
+                            del slot['Nature misfit']
+                        if 'Nature misfit mean' in slot:
+                            del slot['Nature misfit mean']
+                        if 'Nature misfit std' in slot:
+                            del slot['Nature misfit std']
+
                 # Next neighbour time interpolation : cluster the observations to the
                 # closest model timestep and keep track of the original time
                 self.obs_tori = self.at0

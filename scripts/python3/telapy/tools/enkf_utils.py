@@ -229,6 +229,11 @@ class EnKF:
         else:
             self.ensemble_analysis = True
 
+        if "extra mean analysis" in sd:
+            self.extra_mean_analysis = sd["extra mean analysis"]
+        else:
+            self.extra_mean_analysis = False
+
         if "initial input dir" in sd:
             self.ini_inpdir = sd["initial input dir"]
         else:
@@ -456,13 +461,14 @@ class EnKF:
 
         return obs
 
-    def save_analysis_obs(self,in_obs,first_member=0,subens_size=0,file_format='geojson'):
+    def save_analysis_obs(self,in_obs,first_member=0,subens_size=0,ana_mean=False,file_format='geojson'):
         """
         Set the analysis flag on observations in the analysis range
         and export the observation files
         @params in_obs (EnsObs) ensemble observation dictionary
         @param first_member (int) first member of the ensemble current range
         @param subens_size (int) size of the ensemble current range
+        @param ana_mean (bool) switch for the extra analysis run with average parameters
         @param file_format (str) format of the output file ('geojson' or 'shp')
         """
         assim_win = self.assim_win
@@ -472,6 +478,11 @@ class EnKF:
         for v in in_obs.vars:
             for t in in_obs.times_list(v):
                 has_loc = has_loc or 'loc' in in_obs[v][t]
+                if ana_mean:
+                    if 'Hx mean' in in_obs[v][t]:
+                        del in_obs[v][t]['Hx mean']
+                    if 'Misfit mean' in in_obs[v][t]:
+                        del in_obs[v][t]['Misfit mean']
                 if t >= assim_win.analysis_time_range[0] and t <= assim_win.analysis_time_range[1]:
                     in_obs[v][t]['flag'] = [i if i != 'assim' else 'analysis' for i in in_obs[v][t]['flag']]
                     in_obs[v][t]['flag'] = [i if i != 'valid' else 'validation' for i in in_obs[v][t]['flag']]
@@ -484,9 +495,13 @@ class EnKF:
         else:
             out_obs = in_obs
         if self.ensemble_analysis:
-            ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
-            out_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
-            out_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
+            if ana_mean:
+                out_obs.save(os.path.join(resdir,'ana_mean_obs.pkl'))
+                out_obs.export(os.path.join(resdir,'ana_mean_obs.'+file_format))
+            else:
+                ensstr = '{:05d}_{:05d}'.format(first_member,first_member + subens_size - 1)
+                out_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
+                out_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.'+file_format))
         else:
             out_obs.save(os.path.join(resdir,'analysis_obs.pkl'))
             out_obs.export(os.path.join(resdir,'analysis_obs.'+file_format))
