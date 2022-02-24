@@ -4,7 +4,7 @@ Subroutine compute_bedload       (  &
     CSable          ,  & ! Concentration des sables en suspension
     QVaseCouche     ,  & ! Flux de depot des vases par couche  (> 0 depot, < 0 erosion)
     QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-    QVase           ,  & ! Flux de depot des vases  (> 0 depot, < 0 erosion)
+    QSed            ,  & ! Debit solide en charriage
     QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase     ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
     QApportSable    ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
@@ -136,7 +136,7 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QVase, QSable
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QSed, QSable
   real(DOUBLE)                  , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportVase
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportSable
@@ -175,7 +175,6 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE), dimension(:)  , allocatable :: Fr                                       ! Nombre de Froude
   real(DOUBLE), dimension(:)  , allocatable :: Az                                       ! Volume de sediment depose par profil
   real(DOUBLE), dimension(:)  , allocatable :: dAz                                      ! Variation de volume de sediment depose par profil
-  real(DOUBLE), dimension(:)  , allocatable :: Qsed                                     ! Capacite de transport par section
   real(DOUBLE)                              :: R, RG, Zsl, Z2                           ! Variables temporaires
   real(DOUBLE), dimension(:)  , allocatable :: Hroe                                     ! Hauteur d'eau (Roe)
   real(DOUBLE), dimension(:)  , allocatable :: Uroe                                     ! Vitesse (Roe)
@@ -235,7 +234,6 @@ USE M_PROFIL_EVOLUTION,  &
   Allocate(Fr(NbProfil+1),STAT=retour)
   Allocate(Az(NbProfil+2),STAT=retour)
   Allocate(dAz(NbProfil),STAT=retour)
-  Allocate(Qsed(NbProfil+2),STAT=retour)
   Allocate(Yi(NbProfil+2),STAT=retour)
   Allocate(Yj(NbProfil),STAT=retour)
 
@@ -622,9 +620,6 @@ USE M_PROFIL_EVOLUTION,  &
 
   Endif
 
-  !sortie dans listingcourlis (provisoire)
-  QVase(1) = Qsed(1)
-
   if (debug_bedload) then
      if (debug_bedload) then
         Write(*,*) "dm", LONG_DM_SIZES(I)
@@ -678,7 +673,18 @@ USE M_PROFIL_EVOLUTION,  &
       dAz(i) = - DtCourlis * 0.5D0 * (Qsed(i+2) - Qsed(i)) / (Yi(i+1)-Yi(i))
     else
       dAz(i) = w0
-   endif
+    endif
+
+    if (NbD.gt.0) then
+      do n = 1,NbD
+        if(.not.YNDrg(n).and.TDrg(n).ge.TempsCourlis) then
+          YNDrg(n) = .True.
+          if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+            dAz(i) = dAz(i) - ProfDrg(n)
+          endif
+        endif
+      enddo
+    endif
 
   Enddo
 
@@ -831,7 +837,7 @@ USE M_PROFIL_EVOLUTION,  &
 !=========================================================================
 !	Deallocation des tableaux locaux
 !=========================================================================
-  Deallocate (Yi, Yj, Az, Qsed, dAz, Fr, Hroe, Uroe, dxj)
+  Deallocate (Yi, Yj, Az, dAz, Fr, Hroe, Uroe, dxj)
   Deallocate (DZP)
 
   return
