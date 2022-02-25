@@ -92,7 +92,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer      :: UI             ! Unit for granulometry space variation file
   integer      :: CODE_MSG       ! Return integer of Fortran Open functio integer
   logical      :: EXISTING       ! Variable used to inquire the existence of file unit
-  integer      :: I              ! iterator
   character(len=255) :: LINE     ! string to store file lines
   character(len=255) :: KEYWORD, BIEFNAME, PROFNAME
   real(DOUBLE) :: ABSCPROF, GRAINSIZE
