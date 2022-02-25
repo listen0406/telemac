@@ -6809,8 +6809,8 @@ PATHNODE =
 'parametresCas/parametresSedimentaires/charriage
 /variableGrainSizeOption'
 /
-NOM = 'FICHIER POUR LA GRANULOMETRIE'
-NOM1 = 'GRANULOMETRY FILE'
+NOM = 'FICHIER POUR LA GRANULOMETRIE ET LA MORPHO'
+NOM1 = 'GRANULOMETRY AND MORPHOLOGIC FILE'
 TYPE = STRING
 INDEX = 637
 TAILLE = 1
@@ -6826,5 +6826,26 @@ AIDE1 = 'File defining grain size sediment along the model (one value
 at each profile)'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage
-/variableGrainSizeFile'
+/variableGrainSizeMorphoFile'
+/
+NOM = 'OPTION DE LARGEUR MORPHO VARIABLE'
+NOM1 = 'VARIABLE MORPHO WIDTH OPTION'
+TYPE = LOGICAL
+INDEX = 684
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE'
+RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD'
+NIVEAU = 0
+AIDE = 'Option pour activer une largeur morphologique variable
+le long du modele avec un fichier donne avec le mot-clef
+FICHIER POUR LA GRANULOMETRIE ET LA MORPHO (compatible uniquement
+avec la formule de Lefort)'
+AIDE1 = 'Option to activate variable morphological width
+definition along the model with a file given by the keyword
+GRANULOMETRY AND MORPHOLOGIC FILE (only with Lefort formula)'
+PATHNODE =
+'parametresCas/parametresSedimentaires/charriage
+/variableMorphoWidthOption'
 /
