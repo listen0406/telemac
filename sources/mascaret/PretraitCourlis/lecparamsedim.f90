@@ -88,7 +88,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
                                  ! (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-  integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
+  integer      :: ib, i          ! PU2017 : Mise en commentaire de nbtrac
   integer      :: UI             ! Unit for granulometry space variation file
   integer      :: CODE_MSG       ! Return integer of Fortran Open functio integer
   logical      :: EXISTING       ! Variable used to inquire the existence of file unit
@@ -461,11 +461,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         LONG_D16_SIZES(I) = d16
         LONG_D84_SIZES(I) = d84
       END DO LOOP_GRAIN_SIZE
-<<<<<<< HEAD
-=======
->>>>>>> 8afea3c29c ([src][courlis] Spatial grain size variation)
-=======
->>>>>>> c59e618274 ([src][courlis] Add all grain diameter for variable granulometry option)
     ENDIF
 
     !coefficient de diffusion
