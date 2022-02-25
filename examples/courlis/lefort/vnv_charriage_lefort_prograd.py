@@ -35,6 +35,11 @@ class VnvStudy(AbstractVnvStudy):
                        'mascaret',
                        'prograd_lefort_sarap_dec.xcas')
 
+        # 1.2 SARAP with morphological width
+        self.add_study('vnv_1_2',
+                       'mascaret',
+                       'prograd_lefort_sarap_morpho_width.xcas')
+
     def _check_results(self):
         """
         Post-treatment processes
