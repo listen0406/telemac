@@ -176,6 +176,7 @@ use M_CALCUL_PENTE_ENERGIE_I
   real(DOUBLE), dimension(:)  , allocatable :: DZP                                      ! Tableau pas de planimetrage
   real(DOUBLE)                              :: B1
   integer                                   :: nb_pas
+  real(DOUBLE)                              :: inv_width_lefort                         ! inverse of the width for lefort formula
 
   integer , parameter :: ORDRE_INTERPOLATION = 1
   integer             :: num_loi            ! Numero de la loi utilisee
@@ -445,19 +446,25 @@ use M_CALCUL_PENTE_ENERGIE_I
         Write(*,*) "dxj(i)", dxj(i)
         Write(*,*) "Q(i)", Q(i)
         Write(*,*) "porosite", porosite
-     endif
+      endif
 
-      call bedload_lefort_2014(LONG_DM_SIZES(I)  , &
-                               LONG_D84_SIZES(I) , &
-                               LONG_D50_SIZES(I) , &
-                               LONG_D16_SIZES(I) , &
+      IF (morphological_width_option .EQV. .TRUE.) THEN
+        inv_width_lefort = MORPHO_INV_WIDTHS(i)
+      ELSE
+        inv_width_lefort = dxj(i)
+      ENDIF
+
+      call bedload_lefort_2014(LONG_DM_SIZES(i)  , &
+                               LONG_D84_SIZES(i) , &
+                               LONG_D50_SIZES(i) , &
+                               LONG_D16_SIZES(i) , &
                                Kt                , &
                                kp                , &
                                penteJ(i)         , &
                                nu                , &
                                Rho               , &
                                RhoS              , &
-                               dxj(i)            , &
+                               inv_width_lefort  , &
                                Q(i)              , &
                                Qsed(i+1)         , &
                                porosite          , &

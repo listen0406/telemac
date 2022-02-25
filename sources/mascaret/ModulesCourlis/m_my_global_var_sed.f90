@@ -30,11 +30,13 @@ Module M_MY_GLOBAL_VAR_SED
   logical      :: round_slope_option               ! option arrondi pente energie
   integer      :: round_precision
   logical      :: granulometry_option              ! option for define variable granulometry
+  logical      :: morphological_width_option       ! option for define variable morphological width (only for bedload with lefort)
   character(255) :: granulo_var_filename           ! Name of the granulometry filename containing grain size for each profile
   real(DOUBLE), dimension(:)  , pointer :: LONG_D50_SIZES => null() ! Table containing d50 grain size on each profile (granulometry_option)
   real(DOUBLE), dimension(:)  , pointer :: LONG_DM_SIZES => null() ! Table containing dm grain size on each profile (granulometry_option)
   real(DOUBLE), dimension(:)  , pointer :: LONG_D16_SIZES => null() ! Table containing d16 grain size on each profile (granulometry_option)
   real(DOUBLE), dimension(:)  , pointer :: LONG_D84_SIZES => null() ! Table containing d84 grain size on each profile (granulometry_option)
+  real(DOUBLE), dimension(:)  , pointer :: MORPHO_INV_WIDTHS => null() ! Table containing morphological widths on each profile
 
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes
