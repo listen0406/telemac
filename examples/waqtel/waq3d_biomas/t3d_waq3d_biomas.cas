@@ -1,12 +1,6 @@
 / This case validates the BIOMASS process
 /  of  added WAQTEL module
 /
-/  Version V7P1 with 5 planes! Time for O2 or BIOMASS?
-/  HP Z600 Nag compiler      1 proc : 1min13s   version 7.0 26/10/2014
-/  HP Z600 Nag compiler      8 proc : 24 s      version 7.0 26/10/2014
-/  HP Z600 Intel compiler    1 proc : 4min48s   version 7.0 26/10/2014
-/  HP Z600 Intel compiler    8 proc : 1min 8s   version 7.0 26/10/2014
-/
 /**********************************************************
 TITLE = 'Water Quality- BIOMASS  process for Channel in 3D'
 /**********************************************************

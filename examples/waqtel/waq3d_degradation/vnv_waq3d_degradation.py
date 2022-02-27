@@ -81,17 +81,17 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res,
                    plot_mesh=True,
-                   fig_size=(20, 8.5),
+                   fig_size=(7., 7.),
                    fig_name='img/res_mesh')
 
         # Plotting 3D mesh section (vertical mesh)
         vnv_plot2d('ELEVATION Z',
                    res,
-                   poly=[[10, 110], [210, 110]],
+                   poly=[[-5, 0], [5, 0]],
                    record=0,
                    plot_mesh=True,
                    x_label='$x$ (m)', y_label='$z$ (m)',
-                   fig_size=(20, 5),
+                   fig_size=(10, 3),
                    fig_name='img/res_mesh_section')
 
         # Plotting final condition for TRACER 1 (at -1)
@@ -112,7 +112,7 @@ class VnvStudy(AbstractVnvStudy):
         times = res.times/3600.
 
         # List of points we what to display
-        points = [[110, 110, 1]]
+        points = [[0, 0, 1]]
 
         # Getting tracer values over time for each point of extraction
         data2 = res.get_timeseries_on_points('TRACER 2', points)
