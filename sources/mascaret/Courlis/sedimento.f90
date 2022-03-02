@@ -121,7 +121,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)                            :: VolDis                                   ! Volume de sediment disponible pour l'erosion
   real(DOUBLE)                            :: z_ref                                    ! point bas des interfaces sedimentaires
   logical                                 :: Vaseux                                   ! a vrai si la couche suit les lois des vases
-  real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
+  real(DOUBLE), dimension(:), allocatable :: Xj, Fr                                   ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
   real(DOUBLE), dimension(:)  , allocatable :: Yj                                    ! abscisse longitudinale
@@ -158,6 +158,13 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
 !    return
   Endif
   Yj = ProfilCourlis%Abs
+
+  Do i = 1, NbProfil
+
+    Fr(i) = Vitesse(i) / sqrt(Gpes*max(SurfMouil(i)/PerimMouil(i), EPS8))
+
+  Enddo
+
 
 !=========================================================================
 ! Boucle sur les profils
@@ -293,6 +300,47 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
       TauEMo = TauEMo + TaH
       CeqMo = CeqMo + Ce
     ! fin boucle sur les points du profil - calcul des contraintes
+    Enddo
+
+    If (Fr(i-1) > 1) Then
+      If (i .GT. 2) Then
+        TauH(:,i) = (TauH(:,i) + TauH(:,i-1) + TauH(:,i-2)) / 3
+      Else
+        TauH(:,i) = (TauH(:,i) + TauH(:,i-1)) / 2
+      Endif
+
+    Elseif (Fr(i) > 1) Then
+      TauH(:,i) = (TauH(:,i-1) + TauH(:,i) +                               &
+                     Rho * Gpes  * Vitesse(i+1) * Vitesse(i+1) /           &
+                     (Kp*Kp * (max(SurfMouil(i+1)/PerimMouil(i+1), EPS8)   &
+                     **(1._DOUBLE/3._DOUBLE)))                             &
+                   )/ 3
+
+    Elseif (Fr(i+1) > 1) Then
+      If (i .LT. NbProfil-1) Then
+        TauH(:,i) = (TauH(:,i) +                                             &
+                       Rho * Gpes  * Vitesse(i+1) * Vitesse(i+1) /           &
+                       (Kp*Kp * (max(SurfMouil(i+1)/PerimMouil(i+1), EPS8)   &
+                       **(1._DOUBLE/3._DOUBLE)))+                            &
+                       Rho * Gpes  * Vitesse(i+2) * Vitesse(i+2) /           &
+                       (Kp*Kp * (max(SurfMouil(i+2)/PerimMouil(i+2), EPS8)   &
+                       **(1._DOUBLE/3._DOUBLE)))                             &
+                     )/ 3
+      Else
+        TauH(:,i) = (TauH(:,i) +                                             &
+                       Rho * Gpes  * Vitesse(i+1) * Vitesse(i+1) /           &
+                       (Kp*Kp * (max(SurfMouil(i+1)/PerimMouil(i+1), EPS8)   &
+                       **(1._DOUBLE/3._DOUBLE)))                             &
+                     )/ 2
+      Endif
+
+    Endif
+
+
+    Do j = LimiteDepotG(i), LimiteDepotD(i)
+      TaH = TauH(j,i)
+      If (TaH > TauHMa) TauHMa = TaH
+      TauHMo = TauHMo + TaH
     Enddo
 
     TauHMax(i) = TauHMa
