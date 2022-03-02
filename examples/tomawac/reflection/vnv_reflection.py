@@ -1,6 +1,6 @@
 
 """
-Validation script for shoal
+Validation script for reflection
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico

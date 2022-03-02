@@ -2556,7 +2556,7 @@ RUBRIQUE1 =
 AIDE = 'Coefficient de Reflexion applique lorsque REFLEXION est active
 **Mots-cles associes :**
 REFLEXION'
-AIDE1 = 'Reflexion coefficient applied when reflection is active
+AIDE1 = 'Reflection coefficient applied when reflection is active
 \\
  \begin{CommentBlock}{Related keywords}
 REFLECTION
@@ -5664,7 +5664,7 @@ NOM = 'REFLEXION'
 NOM1 = 'REFLECTION'
 TYPE = LOGICAL
 INDEX = 24
-MNEMO = 'REFLEX'
+MNEMO = 'REFLECTION'
 TAILLE = 1
 DEFAUT = NON
 DEFAUT1 = NO
@@ -5673,11 +5673,11 @@ RUBRIQUE =
 RUBRIQUE1 =
 'BOUNDARY CONDITIONS'
 NIVEAU = 0
-AIDE = 'Si oui, on appelle le sous-programme REFLEC, dans lequel on va
-calculer le terme de bord pour faire une reflection
+AIDE = 'Si oui, on appelle le sous-programme REFLECT, dans lequel on va
+calculer le terme de bord pour faire une reflexion
 **Mots-cles associes :**
 COEFFICIENT DE REFLEXION'
-AIDE1 = 'If YES, subroutine REFLEC will be called and the reflexion
+AIDE1 = 'If YES, subroutine REFLECT will be called and the reflection
 boundary condition will be calculated
 \\
 \begin{CommentBlock}{Related keywords}

@@ -1,4 +1,17 @@
-      SUBROUTINE REFLEC(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL)
+      SUBROUTINE REFLECT(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL)
+!
+!**********************************************************************
+!
+!brief calculate the solution after a reflection on boundary 
+!      
+!| F              |-->| DIRECTIONAL SPECTRUM
+!| FBOR           |<--| DIRECTIONAL SPECTRUM ON THE BOUNDARY
+!| KREFL          |<--| INTEGER INDICATES THAT IT IS A REFLECTION POINT
+!| NF             |-->| NUMBER OF FREQUENCIES
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
+!| NPTFR          |-->| NUMBER OF POINTS ON THE BOUNDARY
+!**********************************************************************
       
       USE DECLARATIONS_TOMAWAC, ONLY : LIFBOR, NBOR, MESH, TETA, DEUPI,
      &     COEREF
@@ -6,8 +19,11 @@
       
       INTEGER, INTENT(IN)            :: NPTFR,NDIRE,NF, NPOIN2, KREFL
       DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(INOUT):: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
       
+!-----------------------------------------------------------------------
+! DECLARES LOCAL VARIABLES 
+!-----------------------------------------------------------------------
       INTEGER IPTFR, DIREP, DIREPP1, DIRE, FREQ
       DOUBLE PRECISION TETAP, E1,E2,DIRX,DIRY,XREF,YREF
       DOUBLE PRECISION TETA1, TETA2, COETETA
