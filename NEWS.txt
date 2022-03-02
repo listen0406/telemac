@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+GAIA: fix final GAIA balance written at last time step even if not a multiple of
+LISTING PRINTOUT PERIOD
+
 TELEMAC-3D: fix RESTART FILE not well written if NUMBER OF TIME STEPS is not a
 multiple of GRAPHIC PRINTOUT PERIOD
 
