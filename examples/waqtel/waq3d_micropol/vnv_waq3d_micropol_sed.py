@@ -1,10 +1,14 @@
 
 """
-Validation script for erosion in waqtel 3D
+Validation script for sedimentation in waqtel 3D
 """
+import os
+import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
+from postel.plot1d import plot1d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -26,14 +30,18 @@ class VnvStudy(AbstractVnvStudy):
         # Sedimentation cas file
 
         cas = TelemacCas('t3d_waq3d_micropol_sed.cas', get_dico('telemac3d'))
-        cas.set('PARALLEL PROCESSORS', 5)
+
         self.add_study('vnv_sed',
                        'telemac3d',
-                       't3d_waq3d_micropol_sed.cas',
+                       't3d_waq3d_micropol_sed_par.cas',
                        cas=cas)
 
+        cas.set('PARALLEL PROCESSORS', 4)
+        self.add_study('vnv_sed_par',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed_par.cas',
+                       cas=cas)
         del cas
-
 
 
     def _check_results(self):
@@ -41,77 +49,79 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sed:T3DRES',
+                            'f3d_waq3d_micropol_sed.slf',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sed_par:T3DRES',
+                            'f3d_waq3d_micropol_sed.slf',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed:T3DRES',
+                            'vnv_sed_par:T3DRES',
+                            eps=[1.E-15])
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_history
-        import matplotlib.pyplot as plt
-        from postel.plot1d import plot1d
-        from postel.plot2d import plot2d_triangle_mesh, plot2d_scalar_filled_contour
-        import numpy as np
+
+        if not os.path.exists('img/sed'):
+            os.mkdir('img/sed')
 
         t3dres = self.get_study_file('vnv_sed:T3DRES')
         res = TelemacFile(t3dres)
-        #Plotting mesh
+
+        #Plotting horizontal mesh
         vnv_plot2d('ELEVATION Z',
                    res,
                    plot_mesh=True,
                    fig_size=(20, 5),
                    fig_name='img/sed/res_mesh')
-        
-                # Plotting VELOCITY U at -1
-            
 
-        vnv_plot2d('VELOCITY U',
+        vnv_plot2d('ELEVATION Z',
                    res,
-                   poly=[[0., 0.], [10, 0.]],
+                   poly=[[0., 0.0], [50., 0.]],
                    record=-1,
-                   filled_contours=True,
+                   plot_mesh=True,
                    x_label='$x$ (m)', y_label='$z$ (m)',
-                   cbar_label='$m/s$',
                    fig_size=(20, 5),
-                   fig_name='img/sed/velocity_cut_f')
+                   fig_name='img/sed/res_mesh_section')
+
+        # Plotting tracers at different times
+
         vnv_plot2d(\
-                   'BED SEDIMENTS',
+                   'SUSPENDED LOAD',
                    res,
-                   record=0,
-                   xlim=[0, 10],
+                   record=-1,
+                   poly=[[0., 0.], [50, 0.]],
                    fig_size=(20, 5),
-                   fig_name="img/sed/SF_i",
-                   x_label='$x$ (m)', y_label='$y$ (m)',
-                   cbar_label='$g/l$',
+                   fig_name="img/sed/SS_f",
+                   x_label='$x$ (m)', y_label='$z$ (m)',
+                   cbar_label='g/l',
                    filled_contours=True)
 
         vnv_plot2d(\
                    'BED SEDIMENTS',
                    res,
                    record=-1,
-                   xlim=[0, 10],
+                   xlim=[0, 50],
                    fig_size=(20, 5),
                    fig_name="img/sed/SF_f",
                    x_label='$x$ (m)', y_label='$y$ (m)',
-                   cbar_label='$g/l$',
+                   cbar_label='kg/m$^2$',
                    filled_contours=True)
 
         vnv_plot2d('SUSPENDED LOAD',
                    res,
-                   poly=[[0., 0.], [10, 0.]],
-                   record=-1,
-                   filled_contours=True,
-                   x_label='$x$ (m)', y_label='$z$ (m)',
-                   cbar_label='$g/l$',
-                   fig_size=(20, 5),
-                   fig_name='img/sed/SS_f')
-
-        vnv_plot2d('SUSPENDED LOAD',
-                   res,
-                   poly=[[0., 0.], [10, 0.]],
+                   poly=[[0., 0.], [50, 0.]],
                    record=0,
                    filled_contours=True,
                    x_label='$x$ (m)', y_label='$z$ (m)',
-                   cbar_label='$g/l$',
+                   cbar_label='g/l',
                    fig_size=(20, 5),
                    fig_name='img/sed/SS_i')
 
@@ -121,73 +131,76 @@ class VnvStudy(AbstractVnvStudy):
         times = res.times
 
         # List of points we want to display
-        points = [[25., 0.,0],[25., 0.,0.5],[25., 0.,1.]]
+        points = [[25., 0., 0], [25., 0., 0.5], [25., 0., 1.]]
 
         data1 = res.get_timeseries_on_points('SUSPENDED LOAD', points)
         data2 = res.get_timeseries_on_points('BED SEDIMENTS', points)
         fig, ax = plt.subplots(figsize=(10, 5))
 
         # for each plot adding a history plot with a label node_(law)
-        plot1d(ax, times, data1[2, :],color='lime',
+        plot1d(ax, times, data1[2, :],
+               color='lime',
                x_label='$t$(s)',
                y_label='tracer concentration',
                plot_label='SPM ($SS$) (z=1m)')
-        
-        plot1d(ax, times, data1[1, :],color='green',
+
+        plot1d(ax, times, data1[1, :],
+               color='green',
                x_label='$t$ (s)',
                y_label='tracer concentration',
                plot_label='SPM ($SS$)(z=0.5m)')
 
-        plot1d(ax, times, data1[0, :],color='olive',
+        plot1d(ax, times, data1[0, :],
+               color='olive',
                x_label='$t$ (s)',
                y_label='tracer concentration',
                plot_label='SPM ($SS$)(z=0m)')
 
-        plot1d(ax, times, data2[0, :],linewidth=2,color='red',
+        plot1d(ax, times, data2[0, :],
+               linewidth=2,
+               color='red',
                x_label='$t$ (s)',
                y_label='tracer concentration',
                plot_label='Bed sediment ($SF$)(z=0m)')
 
-        plot1d(ax, [250,250],[0,1],linestyle='dashed',
+        plot1d(ax, [250, 250], [0, 1],
+               linestyle='dashed',
                color='blue',
                x_label='$t$ (s)',
                y_label='tracer concentration',
                plot_label='$h/w$')
 
-
-        
         ax.legend()
         fig_name = 'img/sed/res_sed'
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
         plt.close('all')
 
-        
-        """
-        Tracer animation
-        """
-        for k in range(100):
-            vnv_plot2d('SUSPENDED LOAD',
-                       res,
-                       poly=[[0., 0.], [10, 0.]],
-                       record=k,
-                       filled_contours=True,
-                       vmin=-0.1,
-                       vmax=1,
-                       x_label='$x$ (m)', y_label='$z$ (m)',
-                       cbar_label='$g/l$',
-                       fig_size=(20, 5),
-                       fig_name='img/sed/anim/SS'+str(k))
-            
-            vnv_plot2d('BED SEDIMENTS',
-                       res,
-                       xlim=[0, 10],
-                       record=k,
-                       filled_contours=True,
-                       vmin=-0.1,
-                       vmax=1,
-                       x_label='$x$ (m)', y_label='$y$ (m)',
-                       cbar_label='$g/l$',
-                       fig_size=(20, 5),
-                       fig_name='img/sed/anim/SF'+str(k))
-            
+        # Tracer animation
+
+        # if not os.path.exists('img/sed/anim'):
+        #     os.mkdir('img/sed/anim')
+        # for k in range(100):
+        #     vnv_plot2d('SUSPENDED LOAD',
+        #                res,
+        #                poly=[[0., 0.], [50, 0.]],
+        #                record=k,
+        #                filled_contours=True,
+        #                vmin=-0.1,
+        #                vmax=1,
+        #                x_label='$x$ (m)', y_label='$z$ (m)',
+        #                cbar_label='g/l',
+        #                fig_size=(20, 5),
+        #                fig_name='img/sed/anim/SS'+str(k))
+
+        #     vnv_plot2d('BED SEDIMENTS',
+        #                res,
+        #                xlim=[0, 50],
+        #                record=k,
+        #                filled_contours=True,
+        #                vmin=-0.1,
+        #                vmax=1,
+        #                x_label='$x$ (m)', y_label='$y$ (m)',
+        #                cbar_label='g/l',
+        #                fig_size=(20, 5),
+        #                fig_name='img/sed/anim/SF'+str(k))

@@ -8,22 +8,22 @@ TITLE = 'Water Quality- micropol  process for Channel'
 /  COMPUTER INFORMATIONS
 /---------------------------------------------------
 FORTRAN FILE             : 'user_fortran'
-GEOMETRY FILE            = 'geo_waq3d_micropol.slf'
-BOUNDARY CONDITIONS FILE = 'conlim_sed.cli'
+GEOMETRY FILE            = 'geo_waq3d_micropol_sed.slf'
+BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol_sed.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol_sed.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol_sed.slf'
 DEBUGGER =0
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
-/SIMULATION TIME : 1 YEAR
+/SIMULATION TIME : 1000 S
 
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
 TIME STEP                        = 1
 NUMBER OF TIME STEPS             = 1000
-NUMBER OF HORIZONTAL LEVELS        = 10
+NUMBER OF HORIZONTAL LEVELS        = 5
 /
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W,TA*'
@@ -41,11 +41,8 @@ FRICTION COEFFICIENT FOR THE BOTTOM  = 0.05
 /----------------------------
 /          BOUNDARY CONDITIONS
 /----------------------------
-PRESCRIBED VELOCITIES     = 0.;0.
-PRESCRIBED ELEVATIONS     = 1. ;1. ; 1. ; 1.
 / initial values of         SS,SF,C,CSS,CFF
 INITIAL VALUES OF TRACERS = 0.;0.;0.;0.;0.
-PRESCRIBED TRACERS VALUES = 0.;0.;0.;0.;0.; 0.;0.;0.;0.;0.
 /************************************
 /  WATER QUALITY
 /************************************
@@ -55,7 +52,7 @@ WATER QUALITY PROCESS = 7
 /
 / DEFAULT VALUE UNTIL V7P3 KEPT FOR NON REGRESSION
 ACCURACY FOR DIFFUSION OF TRACERS = 1.E-6
-/
+
 / DEFAULT VALUE UNTIL V8P0 KEPT FOR NON REGRESSION
 SCHEME FOR DIFFUSION OF TRACERS = 1
 

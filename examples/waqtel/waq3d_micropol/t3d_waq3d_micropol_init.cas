@@ -8,7 +8,7 @@ TITLE = 'Water Quality- micropol  process for Channel'
 /  COMPUTER INFORMATIONS
 /---------------------------------------------------
 GEOMETRY FILE            = 'geo_waq3d_micropol_10m.slf'
-BOUNDARY CONDITIONS FILE = 'conlim_10m.cli'
+BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol_10m.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol_init.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol_init.slf'
 DEBUGGER =0
@@ -40,5 +40,5 @@ FRICTION COEFFICIENT FOR THE BOTTOM  = 0.0001
 /----------------------------
 /          BOUNDARY CONDITIONS
 /----------------------------
-PRESCRIBED VELOCITIES     = 0.6;0.6
-PRESCRIBED ELEVATIONS     = 1. ;1. ; 1. ; 1.
+PRESCRIBED FLOWRATES      = 1.5;1.5
+PRESCRIBED ELEVATIONS     = 1. ;1.
