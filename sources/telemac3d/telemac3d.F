@@ -1801,12 +1801,12 @@
 !
 
           IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS) THEN
-             YAWCHU=.TRUE.
-             SETDEP=0
-             SLVD=SLVDTA(ITRAC)
-             IF(DEBUG.GT.0) THEN
-                WRITE(LU,*) 'CALL OF CVDF3D FOR SS AND CSS ',ITRAC
-             ENDIF
+            YAWCHU=.TRUE.
+            SETDEP=0
+            SLVD=SLVDTA(ITRAC)
+            IF(DEBUG.GT.0) THEN
+              WRITE(LU,*) 'CALL OF CVDF3D FOR SS AND CSS ',ITRAC
+            ENDIF
 
 !           SOLVER STRUCTURE
             

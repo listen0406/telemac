@@ -1,34 +1,16 @@
 !                    ***************************
                       SUBROUTINE CALCS3D_MICROPOL_1
 !                    **************************
-     & (NPOIN2,BTABOF,TN,ZPROP,CF,UN,VN,
+     & (NPOIN2,BTABOF,TN,CF,UN,VN,
      &  T2_1,DEBUG)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                        21/05/2016
+! TELEMAC2D   V8P3                                        03/03/2022
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
-!          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
-!
-!history  R. ATA
-!+        21/05/2016
-!+        V7P0
-!+       REAL CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
+!          FOR SEDIMENT EROSION IN THE WATER COLUMN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CCSEDIM        |-->| CONSTANT OF EXPONENTIAL DESINTEGRATION
@@ -39,20 +21,18 @@
 !| KDESORP        |-->| KINETIC CONSTANT OF  DESORPTION
 !| NPOIN          |-->| TOTAL NUMBER OF MESH NODES
 !| TAUB           |-->| BED SHEAR
-!| TAUS           |-->| CRITICAL STRESS OF RESUSPENSION
 !| TAUR           |-->| SEDIMENTATION CRITICAL STRESS
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| VITCHU_WAQ     |-->| SEDIMENT SETTLING VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU_WAQ,
+      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,
      &  RO0,
-     &  IND_SS,IND_SF,IND_CSS,RS
+     &  IND_SF,IND_CSS,IND_SS,RS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOL_1 => CALCS3D_MICROPOL_1
 !
       IMPLICIT NONE
@@ -61,7 +41,7 @@
 !
       INTEGER          , INTENT(IN   ) :: NPOIN2
       INTEGER          , INTENT(IN   ) :: DEBUG
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BTABOF
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1
 !
@@ -118,9 +98,8 @@
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
       DO I=1,NPOIN2
-         BTABOF%ADR(IND_SS)%P%R(I)=RS%R(I)         
+        BTABOF%ADR(IND_SS)%P%R(I)=RS%R(I)         
       ENDDO
-
-
       RETURN
       END
+!

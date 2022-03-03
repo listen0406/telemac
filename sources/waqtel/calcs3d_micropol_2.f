@@ -2,33 +2,15 @@
                       SUBROUTINE CALCS3D_MICROPOL_2
 !                    **************************
      & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG,NPOIN3,NPLAN)
+     &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG,NPLAN)
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P2                                        21/05/2016
+! TELEMAC2D   V8P3                                        03/03/2022
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
 !          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
-!
-!history  R. ATA
-!+        21/05/2016
-!+        V7P0
-!+       REAL CREATION
-!
-!history  S.E. BOURBAN (HRW)
-!+        07/06/2017
-!+        V7P3
-!+        Indexing tracer (IND_*) to avoid conflicting naming convention
-!+        between user defined tracers, water quality processes and
-!+        ice processes. Introduction of the array RANK_*.
-!
-!history  S.E. BOURBAN (HRW)
-!+        25/09/2017
-!+        V7P3
-!+        TEXP and TIMP are now additive to account for a variety of
-!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CCSEDIM        |-->| CONSTANT OF EXPONENTIAL DESINTEGRATION
@@ -50,8 +32,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU_WAQ,CDISTRIB,
-     &  RO0,KDESORP,CCSEDIM,
+      USE DECLARATIONS_WAQTEL,ONLY:TAUS,VITCHU_WAQ,RO0,KDESORP,CCSEDIM,
      &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,RS
       USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOL_2 => CALCS3D_MICROPOL_2
 !
@@ -59,7 +40,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN   ) :: NPOIN2,NPOIN3,NPLAN
+      INTEGER          , INTENT(IN   ) :: NPOIN2,NPLAN
       INTEGER          , INTENT(IN   ) :: DEBUG
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
@@ -104,7 +85,7 @@
 !
 !     BED SOURCES
       DO I=1,NPOIN2
-!        TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
+!       TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
         TEXP%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
       ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
@@ -120,7 +101,7 @@
       DO I=1,NPOIN2
         DO IPLAN=1,NPLAN
           J = I + (IPLAN-1)*NPOIN2
-         TEXP%ADR(IND_SF)%P%R(J)= TEXP%ADR(IND_SF)%P%R(J) +
+          TEXP%ADR(IND_SF)%P%R(J)= TEXP%ADR(IND_SF)%P%R(J) +
      &        T2_2%R(I) - RS%R(I)
         ENDDO
       ENDDO

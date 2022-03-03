@@ -206,6 +206,7 @@
 !| VISCF          |<->| VISCOSITY COEFFICIENTS
 !|                |   | VISCF(*,1 OU 2) HORIZONTAL VISCOSITY
 !|                |   | VISCF(*,3)      VERTICAL VISCOSITY
+!| VITCHU_WAQ     |-->| SETTLING VELOCITY OF SEDIMENT FROM WAQTEL
 !| VOLU           |-->| VOLUME AROUND POINTS AT TIME N+1
 !| WCHU           |-->| VELOCITY (POSITIVE IN 6.3 IF SEDIMENT SETTLING
 !|                |   | VELOCITY AND GAIA)
@@ -621,9 +622,9 @@
 !
         IF(YAWCHU.AND.SETDEP.EQ.0.AND.
      &       7*INT(WAQPROCESS/7).EQ.WAQPROCESS)THEN
-           DO I=1,NPOIN3
-              WCHU%R(I)=VITCHU_WAQ
-           ENDDO
+          DO I=1,NPOIN3
+            WCHU%R(I)=VITCHU_WAQ
+          ENDDO
 !         SEDIMENT DEPOSITION FOR MICROPOL CHANGE 0.1 TO VITCHU
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
      &                IELM3,IELM3,1.D0,WCHU,
@@ -648,8 +649,7 @@
           CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
           CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
         ENDIF
-        
-        
+!
 !=======================================================================
 !   END OF DIFFUSION MATRIX + BOUNDARY TERMS
 !=======================================================================
