@@ -159,6 +159,8 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   Endif
   Yj = ProfilCourlis%Abs
 
+  Allocate(Fr(NbProfil),STAT=retour)
+
   Do i = 1, NbProfil
 
     Fr(i) = Vitesse(i) / sqrt(Gpes*max(SurfMouil(i)/PerimMouil(i), EPS8))
