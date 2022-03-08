@@ -1377,7 +1377,7 @@ class Telemac2DStudy(object):
                     self.obs_srt = {}
                 self.obs_tv = {}
             # Broadcast the useful structures to other processes
-            if self.t2d_mast:
+            if self.t2d_mast and not self.sgl_run:
                 self.obs_srt = self.t2d_activemcom.bcast(self.obs_srt,root=0)
             self.obs_tv = self.t2d_activecomm.bcast(self.obs_tv,root=0)
 
