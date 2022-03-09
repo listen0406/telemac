@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D/WAQTEL: fix negative concentrations with TELEMAC-3D/WAQTEL coupling
+
 GAIA: fix final GAIA balance written at last time step even if not a multiple of
 LISTING PRINTOUT PERIOD
 

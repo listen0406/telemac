@@ -22,7 +22,7 @@
      & NSP_DIST,TB2)
 !
 !***********************************************************************
-! TELEMAC3D   V7P3
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    SOLVES THE ADVECTION-DIFFUSION STEP.
@@ -309,7 +309,7 @@
 !
       DOUBLE PRECISION LAMBDA
 !
-      LOGICAL YADIRFLU,YASCE,VELOCITY,YARAIN
+      LOGICAL YADIRFLU,YASCE,VELOCITY,YARAIN,TRACERS
 !
 !***********************************************************************
 !
@@ -330,6 +330,11 @@
       IF(FN%NAME(1:1).EQ.'U'.OR.
      &   FN%NAME(1:1).EQ.'V'.OR.
      &   FN%NAME(1:1).EQ.'W') VELOCITY=.TRUE.
+!
+!     DEALING WITH TRACERS?
+!
+      TRACERS = .FALSE.
+      IF(FN%NAME(1:3).EQ.'TRN') TRACERS = .TRUE.
 !
 !     EVEN IF.NOT.CALFLU
 !
@@ -462,7 +467,8 @@
         S0F2%TYPR=S0F%TYPR
 !
         IF(S0F%TYPR.NE.'0') THEN
-          IF(INCLUS(COUPLING,'KHIONE')) THEN
+          IF(TRACERS) THEN
+!           TO PREVENT FROM NEGATIVE CONCENTRATIONS
             CALL VECTOR(T3_01, '=', 'MASBAS          ',IELM3,1.D0,
      &           SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
             CALL OS ( 'X=YZ    ' , X=S0F2 ,Y=S0F , Z=T3_01)
