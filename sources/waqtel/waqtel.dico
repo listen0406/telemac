@@ -22,8 +22,8 @@
 / AIDE : Help in French (LaTeX syntax)
 / AIDE1 : Help in English (LaTeX syntax)
 /
-/ INTEGER INDEX USED: 1-1,3-6,8-13 OUT OF  11
-/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-115,117-117,119-119,121-121,125-125, OUT OF  54
+/ INTEGER INDEX USED: 1-1,3-6,8-14 OUT OF  11
+/ REAL INDEX USED: 2-2,8-8,11-12,21-22,25-26,29-29,31-34,36-36,39-39,42-42,45-46,51-51,54-54,57-57,60-60,63-63,66-66,69-69,71-71,73-73,75-75,77-79,81-81,85-85,90-90,93-93,95-95,97-97,99-99,104-104,106-106,109-109,111-111,113-113,115-119,121-121,125-125, OUT OF  54
 / LOGICAL INDEX USED: 1-3 OUT OF   3
 / STRING INDEX USED: 1-4,6-8,10-12,14-23 OUT OF  20
 /
@@ -1683,6 +1683,28 @@ or also called Partheniades s constant.
 Variable $e$ in the documentation.
 For MICROPOL only.'
 /
+NOM = 'MODELE D''ECHANGES CINETIQUE'
+NOM1 = 'KINETIC EXCHANGE MODEL'
+TYPE = INTEGER
+INDEX = 14
+TAILLE = 1
+DEFAUT = 1
+DEFAUT1 = 1
+MNEMO = 'KIN'
+CHOIX =
+'1="MODELE CINETIQUE 1"';
+'2="MODELE CINETIQUE 2"'
+CHOIX1 =
+'1="MODELE CINETIQUE 1"';
+'2="MODELE CINETIQUE 2"'
+RUBRIQUE =
+'PARAMETRES QE';'';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'';''
+NIVEAU = 0
+AIDE =
+'Choix de la methode ... '
+/
 NOM = 'CONSTANTE CINETIQUE DE DESORPTION'
 NOM1 = 'CONSTANT OF DESORPTION KINETIC'
 TYPE = REAL
@@ -1743,6 +1765,46 @@ Pour MICROPOL seulement.'
 AIDE1 =
 'In s$^{-1}$, exponential decrease law like the one of
 radioactivity. Variable $L$ in the documentation. For MICROPOL only.'
+/
+NOM = 'CONSTANTE CINETIQUE DE DESORPTION 2'
+NOM1 = 'CONSTANT OF DESORPTION KINETIC 2'
+TYPE = REAL
+INDEX = 118
+TAILLE = 0
+DEFAUT = 2.5E-9
+DEFAUT1 = 2.5E-9
+MNEMO = 'KDESORP2'
+RUBRIQUE =
+'PARAMETRES QE';'MICROPOL';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'MICROPOL';''
+NIVEAU = 1
+AIDE =
+'En s$^{-1}$. Variable $k_{-2}$ dans la documentation.
+Pour MICROPOL seulement.'
+AIDE1 =
+'In s$^{-1}$. Variable $k_{-2}$ in the documentation.
+For MICROPOL only.'
+/
+NOM = 'COEFFICIENT DE DISTRIBUTION 2'
+NOM1 = 'COEFFICIENT OF DISTRIBUTION 2'
+TYPE = REAL
+INDEX = 116
+TAILLE = 0
+DEFAUT = 1775.
+DEFAUT1 = 1775.
+MNEMO = 'CDISTRIB2'
+RUBRIQUE =
+'PARAMETRES QE';'MICROPOL';''
+RUBRIQUE1 =
+'WAQ PARAMETERS';'MICROPOL';''
+NIVEAU = 1
+AIDE =
+'En m$^3$/kg ou l/g. Variable $K_{d2}$ dans la documentation.
+Pour MICROPOL seulement.'
+AIDE1 =
+'In m$^3$/kg or l/g. Variable $K_{d2}$ in the documentation.
+For MICROPOL only.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 5.3-THERMIC
