@@ -60,7 +60,7 @@
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU_WAQ,CDISTRIB,
      &  RO0,KDESORP,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
+     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,IND_CSS2,IND_CSF2
       USE INTERFACE_WAQTEL, EX_CALCS2D_MICROPOL => CALCS2D_MICROPOL
 !
       IMPLICIT NONE
@@ -122,7 +122,7 @@
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
 !
 !     implicit part
-!     CCSEDIM = CONSTANT L IN THE DOC      
+!     CCSEDIM = CONSTANT L IN THE DOC
 !      CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_C)%P,C=CCSEDIM             )
       CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_C)%P,Y=HPROP,C=-CCSEDIM)
 !     explicit part
@@ -166,6 +166,10 @@
       CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSF)%P,Y=HPROP,C=-CCSEDIM)
 !     explicit part
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF)%P,Y=T1)
+      CALL OS( 'X=Y     ' ,X=TEXP%ADR(IND_CSS2)%P,
+     &                     Y=TEXP%ADR(IND_CSS)%P)
+      CALL OS( 'X=Y     ' ,X=TIMP%ADR(IND_CSS2)%P,
+     &                     Y=TIMP%ADR(IND_CSS)%P)
 !
 !-----------------------------------------------------------------------
 !

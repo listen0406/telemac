@@ -54,7 +54,7 @@
       INTEGER          , INTENT(IN   ) :: NPOIN2
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

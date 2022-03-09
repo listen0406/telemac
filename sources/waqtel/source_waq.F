@@ -222,6 +222,9 @@
           TIMP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSF)%P%TYPR='Q'
+          TIMP%ADR(IND_CSS2)%P%TYPR='Q'
+          TEXP%ADR(IND_CSS2)%P%TYPR='Q'
+          TEXP%ADR(IND_CSF2)%P%TYPR='Q'
 !
         ENDIF
         FOUND = .TRUE.

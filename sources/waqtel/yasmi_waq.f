@@ -127,6 +127,10 @@
         YASMI(IND_CSS) = .TRUE.
 !       ADSORBED BED SED
         YASMI(IND_CSF) = .TRUE.
+!       ADSORBED SUSPENSION LOAD 2
+        YASMI(IND_CSS2) = .TRUE.
+!       ADSORBED BED SED 2
+        YASMI(IND_CSF2) = .TRUE.
 !
         FOUND = .TRUE.
       ENDIF
