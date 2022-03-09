@@ -50,6 +50,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
 ! Variables locale
   integer :: i, j
+  logical :: limG
 
 ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
@@ -71,16 +72,19 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   Do i = 1, NbProfils
     LimiteDepotG(i) = 1
     LimiteDepotD(i) = ProfilCourlis(i)%NbPoint
-  Do j = 1, ProfilCourlis(i)%NbPoint - 1
-    If ((ProfilCourlis(i)%Z(1,j) < Zsurf(i)) .and. &
-       (ProfilCourlis(i)%Z(1,j+1)) >= Zsurf(i)) Then
+    limG = .False.
+  Do j = 1, ProfilCourlis(i)%NbPoint
+    If (ProfilCourlis(i)%Z(1,j) < Zsurf(i)) Then!.and. &
+!       (ProfilCourlis(i)%Z(1,j+1)) >= Zsurf(i)) Then
       !mjcor LimiteDepotD = j
       LimiteDepotD(i) = j
     Endif
-    If ((ProfilCourlis(i)%Z(1,j) >= Zsurf(i)) .and. &
-       (ProfilCourlis(i)%Z(1,j+1)) < Zsurf(i)) Then
+    If ( &!(ProfilCourlis(i)%Z(1,j) >= Zsurf(i)) .and. &
+       (ProfilCourlis(i)%Z(1,j)) < Zsurf(i) .and. &
+       .not.limG) Then
       !mjcor LimiteDepotG = j + 1
-      LimiteDepotG(i) = j + 1
+      LimiteDepotG(i) = j
+      limG = .True.
     Endif
   Enddo
      ! PU2017

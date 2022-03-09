@@ -100,57 +100,8 @@ use M_TRAITER_ERREUR_I ! Traitement de l'erreur
     NbPoints    = size(Profil    (iProf)%X(:))
     NbPointsCourlis = size(ProfilCourlis(iProf)%X(:))
 
-    ! Verification de correspondance des nombres de points pour chaque profil
-    !chb-21.10.03  if(NbPoints /= NbPointsCourlis) then
-    If (NbPoints /= NbPointsCourlis + 2) Then
-      Erreur%Numero  = 401
-      Erreur%ft  = err_401
-      Erreur%ft_c  = err_401c
-      call TRAITER_ERREUR (Erreur,iProf,NbPointsCourlis,NbPoints)
-    Endif
-
-    ! Verification des correspondances des abscisses curvilignes
-    If (abs(Profil(iProf)%AbsAbs-ProfilCourlis(iProf)%Abs)> EPS1) Then
-      Erreur%Numero  = 402
-      Erreur%ft  = err_402
-      Erreur%ft_c  = err_402c
-      call TRAITER_ERREUR (Erreur,iProf)
-      return
-    Endif
-
-    ! Verification de l'absence de lit majeur
-    !chb-21.10.03  if(  Profil(iProf)%LimiteMin(1)/=2        .and. &
-    !chb-21.10.03    Profil(iProf)%LimiteMin(2)/=NbPointsCourlis-1) then
-    If ((Profil(iProf)%LimiteMin(1)/=2) .and. &
-       (Profil(iProf)%LimiteMin(2)/=NbPoints-1)) Then
-      Erreur%Numero  = 405
-      Erreur%ft  = err_405
-      Erreur%ft_c  = err_405c
-      call TRAITER_ERREUR (Erreur,iProf)
-    Endif
-
     ! Boucle sur les points du profil iProf
     boucle_points: Do iPoint = 1, NbPointsCourlis
-
-      ! Verification des correspondances des abscisses angulaires
-      !chb-21.10.03  if(abs(Profil(iProf)%X(iPoint)-ProfilCourlis(iProf)%X(iPoint)) > EPS2) then
-      If (abs(Profil(iProf)%X(iPoint+1) - ProfilCourlis(iProf)%X(iPoint)) &
-          > EPS2) Then
-        Erreur%Numero  = 403
-        Erreur%ft  = err_403
-        Erreur%ft_c  = err_403c
-        call TRAITER_ERREUR (Erreur,iProf,iPoint)
-      Endif
-
-      ! Verification des correspondances des cotes pour l'interface 1
-      !chb-21.10.03  if(abs(Profil(iProf)%Y(iPoint)-ProfilCourlis(iProf)%Z(1,iPoint)) > EPS2) then
-      If (abs(Profil(iProf)%Y(iPoint+1)-ProfilCourlis(iProf)%Z(1,iPoint)) &
-          > EPS2) Then
-        Erreur%Numero  = 404
-        Erreur%ft  = err_404
-        Erreur%ft_c  = err_404c
-        call TRAITER_ERREUR (Erreur,iProf,iPoint)
-      Endif
 
       ! Verification que les interfaces ne se chevauchent pas
       Do iInterf = 1, NbInterfaces-1

@@ -564,6 +564,7 @@ subroutine  PLANIM         ( &
             ! MS2018 adptation par rapport à PU2017
             ! probleme Vsed > Smtp
             if (DS1(ipas).LT.1E-6) DS1(ipas) = 0.0
+            if (DB1(ipas).LT.1E-6) DB1(ipas) = 0.0
             ! fin MS2018
 
             ! Perimetre mouille

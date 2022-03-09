@@ -109,8 +109,10 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer  :: NbProfCourlis  ! Nb de profils lus dans le fichier de geom.
 
   integer       :: iPts      ! Compteur sur les points d'un profil
+  integer       :: cPts      ! Compteur sur les points d'un profil du lit mineur
   integer       :: iInterf   ! Compteur d'interface
   integer       :: NbPoints  ! Nombre de points d'un profil
+  integer, dimension(:), allocatable  :: NbPoint2 ! Nombre de points d'un profil incluant lit majeur
   character(30) :: NomProf   ! Nom du profil
   character(30) :: NomBief   ! Nom du bief
   real(DOUBLE)  :: Abs       ! Abscisse relative du profil
@@ -122,6 +124,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 ! Traitement des erreurs
   integer        :: retour      ! Code de retour de la fonction read, allocate
   integer        :: Retour_L    ! Code de retour a la 2ieme lecture du fichier
+  integer        :: k           ! Test si le point est dans le lit mineur
 !  character(132) :: arbredappel_old ! Arbre d'appel initial  ! PU2017 : Mise en commentaire
   type(ERREUR_T), intent(inout) :: Erreur
 
@@ -253,6 +256,14 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     call TRAITER_ERREUR (Erreur, 'ProfilCourlis')
     return
   End if
+  allocate(NbPoint2(NbProfCourlis),STAT=retour)
+  If (retour /= 0) Then
+    Erreur%Numero = 5
+    Erreur%ft   = err_5
+    Erreur%ft_c = err_5c
+    call TRAITER_ERREUR (Erreur, 'ProfilCourlis')
+    return
+  End if
 
 !  If(ImpressionGeom) write(UniteListing,10020) NbProfCourlis
 
@@ -345,6 +356,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         ! et l'abscisse utilisateur du profil
         ProfilCourlis(iProf)%Nom = NomProf
         ProfilCourlis(iProf)%Abs = Abs
+        NbPoint2(iProf) = 0
       End if
 
     Else
@@ -352,7 +364,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       ! Si MOT-CLE ABSENT :
       !   ==> INCREMENTATION DE L'INDICE DE LECTURE DES ABSCISSES
       !------------------------------------------------------------------
-      iPts = iPts + 1
+      k = index( chaine , "B" )
+      If( k /= 0 ) iPts = iPts + 1
+      NbPoint2(iprof) = NbPoint2(iprof) + 1
 
     End if
 
@@ -427,22 +441,29 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     ! Lecture des points du profil iProf
     !-----------------------------------
     !chb-21.10.03  boucle_points: do iPts = 2, NbPoints - 1
-    boucle_points: Do iPts = 1, NbPoints
+    cPts = 0
+    boucle_points: Do iPts = 1, NbPoint2(iProf)
 
       ! Lecture d'une ligne de donnees
       call LIRE_CHAINE_S (chaine, FicGeomCourlis, CHAINE_COMMENTAIRE, retour)
 
-      read(chaine,*, iostat=retour) ProfilCourlis(iProf)%X(iPts), &
-          (ProfilCourlis(iProf)%Z(iInterf,iPts), iInterf=1,NbInterfaces)
+      k = index( chaine , "B" )
+      If( k /= 0 ) then
+
+        cPts = cPts + 1
+
+        read(chaine,*, iostat=retour) ProfilCourlis(iProf)%X(cPts), &
+            (ProfilCourlis(iProf)%Z(iInterf,cPts), iInterf=1,NbInterfaces)
 
 
-      If (retour /= 0) Then
-        Erreur%Numero = 413
-        Erreur%ft   = err_413
-        Erreur%ft_c = err_413c
-        call TRAITER_ERREUR (Erreur,trim(FicGeomCourlis%Nom),iProf,iPts-1)
-        return
-      End if
+        If (retour /= 0) Then
+          Erreur%Numero = 413
+          Erreur%ft   = err_413
+          Erreur%ft_c = err_413c
+          call TRAITER_ERREUR (Erreur,trim(FicGeomCourlis%Nom),iProf,iPts-1)
+          return
+        End if
+      EndIf
 
     End do boucle_points
 

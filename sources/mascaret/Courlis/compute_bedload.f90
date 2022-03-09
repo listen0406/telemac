@@ -728,7 +728,7 @@ use M_CALCUL_PENTE_ENERGIE_I
         Endif
 
         !for check of available sediment and to calculate ratio between
-        If(LayerThick > EPS5)Then
+        If(LayerThick > EPS5 .and. ProfilCourlis(i)%Z(1,j)<Zsl)Then
           SedWidth = SedWidth + NodeWidth
         Endif
       Enddo
