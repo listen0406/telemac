@@ -12,7 +12,6 @@ GEOMETRY FILE            = 'geo_waq3d_micropol_sed.slf'
 BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol_sed.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol_sed.slf'
 2D RESULT FILE           = 'r2d_waq3d_micropol_sed.slf'
-DEBUGGER =0
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------

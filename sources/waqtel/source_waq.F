@@ -88,11 +88,7 @@
       INTEGER :: J,ITRAC,IERR
       LOGICAL :: FOUND
 !
-      IF(DEBUG.GT.0) WRITE(LU,*) 'IN SOURCE_WAQ'
-
       FOUND = .FALSE.
-      IF(DEBUG.GT.0) WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
-      IF(DEBUG.GT.0) WRITE(LU,*) 'DIMM = ', DIMM
 !
 !-----------------------------------------------------------------------
 !
@@ -202,12 +198,7 @@
 !-----------------------------------------------------------------------
 !
 !     MICROPOL MODULE
-!
-      IF(DEBUG.GT.0) WRITE(LU,*) 'WAQPROCESS = ',WAQPROCESS
-      IF(DEBUG.GT.0) WRITE(LU,*) '7 INT(WAQPROCESS/7)', WAQPROCESS
-      IF(DEBUG.GT.0) WRITE(LU,*) 'DIMMEQ= ',DIMM
-     
-!     
+!   
       IF( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS~D_MICROPOL'
 !     

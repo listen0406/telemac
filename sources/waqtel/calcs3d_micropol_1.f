@@ -1,6 +1,6 @@
-!                    ***************************
-                      SUBROUTINE CALCS3D_MICROPOL_1
-!                    **************************
+!                   *****************************
+                    SUBROUTINE CALCS3D_MICROPOL_1
+!                   *****************************
      & (NPOIN2,BTABOF,TN,CF,UN,VN,
      &  T2_1,DEBUG)
 !
@@ -32,7 +32,7 @@
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,
      &  RO0,
-     &  IND_SF,IND_CSS,IND_SS,RS
+     &  IND_SF,IND_SS,RS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOL_1 => CALCS3D_MICROPOL_1
 !
       IMPLICIT NONE

@@ -30,7 +30,6 @@ class VnvStudy(AbstractVnvStudy):
         # Domain initialisation with constant speed
 
         cas = TelemacCas('t3d_waq3d_micropol_init.cas', get_dico('telemac3d'))
-        cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('vnv_init',
                        'telemac3d',
                        't3d_waq3d_micropol_init.cas',
@@ -61,13 +60,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_bump:T3DRES',
                             'f3d_waq3d_micropol_bump.slf',
                             eps=[1.E-5])
-                            #eps=[1.E-6, 1.E-6, 1.E-6, 1.E-6,
-                            #     1.E-15, 1.E-15, 1.E-15, 1.E-15, 1.E-15])
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_init:T3DRES',
-                            'f3d_waq3d_micropol_init.slf',
-                            eps=[1.E-6, 1.E-6, 1.E-6, 1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_bump_par:T3DRES',
@@ -200,32 +192,3 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
         plt.close('all')
-
-        # Tracer animation
-
-        # if not os.path.exists('img/bump/anim'):
-        #     os.mkdir('img/bump/anim')
-        # for k in range(150):
-        #     vnv_plot2d('SUSPENDED LOAD',
-        #                res,
-        #                poly=[[0., 0.], [10, 0.]],
-        #                record=k,
-        #                filled_contours=True,
-        #                vmin=-0.1,
-        #                vmax=30,
-        #                x_label='$x$ (m)', y_label='$z$ (m)',
-        #                cbar_label='g/l',
-        #                fig_size=(20, 5),
-        #                fig_name='img/bump/anim/SS'+str(k))
-
-        #     vnv_plot2d('BED SEDIMENTS',
-        #                res,
-        #                xlim=[0, 10],
-        #                record=k,
-        #                filled_contours=True,
-        #                vmin=-0.1,
-        #                vmax=20,
-        #                x_label='$x$ (m)', y_label='$y$ (m)',
-        #                cbar_label='kg/m$^2$',
-        #                fig_size=(20, 5),
-        #                fig_name='img/bump/anim/SF'+str(k))

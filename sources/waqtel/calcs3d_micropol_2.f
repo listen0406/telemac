@@ -1,6 +1,6 @@
-!                    ***************************
-                      SUBROUTINE CALCS3D_MICROPOL_2
-!                    **************************
+!                   *****************************
+                    SUBROUTINE CALCS3D_MICROPOL_2
+!                   *****************************
      & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
      &  T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG,NPLAN)
 !
@@ -11,6 +11,24 @@
 !
 !brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
 !          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
+!
+!history  R. ATA
+!+        21/05/2016
+!+        V7P0
+!+       REAL CREATION
+!
+!history  S.E. BOURBAN (HRW)
+!+        07/06/2017
+!+        V7P3
+!+        Indexing tracer (IND_*) to avoid conflicting naming convention
+!+        between user defined tracers, water quality processes and
+!+        ice processes. Introduction of the array RANK_*.
+!
+!history  S.E. BOURBAN (HRW)
+!+        25/09/2017
+!+        V7P3
+!+        TEXP and TIMP are now additive to account for a variety of
+!+        of sources / sinks on a given TRACER
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CCSEDIM        |-->| CONSTANT OF EXPONENTIAL DESINTEGRATION
@@ -26,7 +44,7 @@
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| VITCHU_WAQ     |-->| SEDIMENT SETTLING VELOCITY
+!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

@@ -869,7 +869,7 @@
 !
 !
 !           +++++++++++++++++++++++++++++++++++++++++++++++
-!                     SEDIMENT EXCHANGE WITH BED
+!                SEDIMENT EXCHANGE WITH BED IN MICROPOL
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
         IF (7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
@@ -882,7 +882,7 @@
 !          
         ENDIF
 !           +++++++++++++++++++++++++++++++++++++++++++++++
-!                    END OF SEDIMENT EXCHANGE WITH BED
+!            END OF SEDIMENT EXCHANGE WITH BED IN MICROPOL
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !-----------------------------------------------------------------------

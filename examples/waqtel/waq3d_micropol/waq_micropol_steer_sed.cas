@@ -2,8 +2,6 @@
 /  for waqtel module of the Telemac system
 /     here case of MICROPOL process
 /
-DEBUGGER =0
-
 WAQ CASE TITLE                = 'WAQ MICROPOL: VALIDATION CASE'
 /WATER QUALITY PRINTOUT PERIOD=
 /VARIABLES FOR WAQ PRINTOUTS  =

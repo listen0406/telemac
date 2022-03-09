@@ -175,32 +175,3 @@ class VnvStudy(AbstractVnvStudy):
         print(" "*8+'~> Plotting '+fig_name)
         plt.savefig(fig_name)
         plt.close('all')
-
-        # Tracer animation
-
-        # if not os.path.exists('img/sed/anim'):
-        #     os.mkdir('img/sed/anim')
-        # for k in range(100):
-        #     vnv_plot2d('SUSPENDED LOAD',
-        #                res,
-        #                poly=[[0., 0.], [50, 0.]],
-        #                record=k,
-        #                filled_contours=True,
-        #                vmin=-0.1,
-        #                vmax=1,
-        #                x_label='$x$ (m)', y_label='$z$ (m)',
-        #                cbar_label='g/l',
-        #                fig_size=(20, 5),
-        #                fig_name='img/sed/anim/SS'+str(k))
-
-        #     vnv_plot2d('BED SEDIMENTS',
-        #                res,
-        #                xlim=[0, 50],
-        #                record=k,
-        #                filled_contours=True,
-        #                vmin=-0.1,
-        #                vmax=1,
-        #                x_label='$x$ (m)', y_label='$y$ (m)',
-        #                cbar_label='g/l',
-        #                fig_size=(20, 5),
-        #                fig_name='img/sed/anim/SF'+str(k))
