@@ -112,7 +112,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   integer       :: cPts      ! Compteur sur les points d'un profil du lit mineur
   integer       :: iInterf   ! Compteur d'interface
   integer       :: NbPoints  ! Nombre de points d'un profil
-  integer, dimension(:), allocatable  :: NbPoint2 ! Nombre de points d'un profil incluant lit majeur
+  integer, dimension(:), allocatable  :: NbPoints2 ! Nombre de points d'un profil incluant lit majeur
   character(30) :: NomProf   ! Nom du profil
   character(30) :: NomBief   ! Nom du bief
   real(DOUBLE)  :: Abs       ! Abscisse relative du profil
@@ -256,7 +256,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     call TRAITER_ERREUR (Erreur, 'ProfilCourlis')
     return
   End if
-  allocate(NbPoint2(NbProfCourlis),STAT=retour)
+  allocate(NbPoints2(NbProfCourlis),STAT=retour)
   If (retour /= 0) Then
     Erreur%Numero = 5
     Erreur%ft   = err_5
@@ -356,7 +356,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         ! et l'abscisse utilisateur du profil
         ProfilCourlis(iProf)%Nom = NomProf
         ProfilCourlis(iProf)%Abs = Abs
-        NbPoint2(iProf) = 0
+        NbPoints2(iProf) = 0
       End if
 
     Else
@@ -366,12 +366,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       !------------------------------------------------------------------
       k = index( chaine , "B" )
       If( k /= 0 ) iPts = iPts + 1
-      NbPoint2(iprof) = NbPoint2(iprof) + 1
+      NbPoints2(iprof) = NbPoints2(iprof) + 1
 
     End if
 
   End do label_dim_prof
-
 
 ! La lecture du fichier est terminee
 !====================================
@@ -413,6 +412,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     NbPoints = ProfilCourlis(iProf)%NbPoint
 
+    ProfilCourlis(iProf)%NbPoint2 = NbPoints2(iProf)
+
 !    If (ImpressionGeom) Then
 !      write(UniteListing,10030) iProf
 !      write(UniteListing,10040) ProfilCourlis(iProf)%Nom, ProfilCourlis(iProf)%Abs
@@ -442,7 +443,9 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
     !-----------------------------------
     !chb-21.10.03  boucle_points: do iPts = 2, NbPoints - 1
     cPts = 0
-    boucle_points: Do iPts = 1, NbPoint2(iProf)
+    ProfilCourlis(iProf)%RG = 1
+    ProfilCourlis(iProf)%RD = NbPoints2(iProf)
+    boucle_points: Do iPts = 1, NbPoints2(iProf)
 
       ! Lecture d'une ligne de donnees
       call LIRE_CHAINE_S (chaine, FicGeomCourlis, CHAINE_COMMENTAIRE, retour)
@@ -455,6 +458,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
         read(chaine,*, iostat=retour) ProfilCourlis(iProf)%X(cPts), &
             (ProfilCourlis(iProf)%Z(iInterf,cPts), iInterf=1,NbInterfaces)
 
+        if (cPts==1) ProfilCourlis(iProf)%RG = iPts
+
 
         If (retour /= 0) Then
           Erreur%Numero = 413
@@ -463,9 +468,12 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
           call TRAITER_ERREUR (Erreur,trim(FicGeomCourlis%Nom),iProf,iPts-1)
           return
         End if
+      ElseIf(cPts>0) then
+        if(ProfilCourlis(iProf)%RD == NbPoints2(iProf)) ProfilCourlis(iProf)%RD = iPts -1
       EndIf
 
     End do boucle_points
+
 
 
 !chb-21.10.03  ! Definition des points extremes

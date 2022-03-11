@@ -1840,8 +1840,10 @@ program HOMERE_MASCARET
           Profil(i)%Zref       = ProfilCourlis(i)%Zref(1)
           Profil(i)%Y(1)       = max(ProfilCourlis(i)%Z(1,1), ProfilCourlis(i)%Z(1,NbPts)) + 10._DOUBLE
           Profil(i)%Y(NbPts+1) = Profil(i)%Y(1)
-          Do j = 1, NbPts
-            Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j)
+          Do j = 1, ProfilCourlis(i)%NbPoint2
+            If(j>=ProfilCourlis(i)%RG.and.j<=ProfilCourlis(i)%RD) Then
+              Profil(i)%Y(j+1)   = ProfilCourlis(i)%Z(1,j-ProfilCourlis(i)%RG+1)
+            EndIf
           Enddo
           Profil(i)%ZRive(1)   = Profil(i)%Y(1)
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)

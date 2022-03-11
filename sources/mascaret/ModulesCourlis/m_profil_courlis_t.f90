@@ -14,6 +14,9 @@ use M_PRECISION
      real(DOUBLE), dimension(:)  , pointer  :: Frac ! Fraction multi granulo
 
      integer :: NbPoint ! Nombre de points du profil
+     integer :: RG      ! Numero du point de rive gauche du lit mineur
+     integer :: RD      ! Numero du point de rive droite du lit mineur
+     integer :: NbPoint2! Nombre de point du profil Mascaret
 
   END TYPE PROFIL_COURLIS_T
 
