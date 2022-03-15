@@ -1045,7 +1045,7 @@
      &         'MUST HAVE A THRESHOLD',/,1X,
      &         'IF FORMULA FOR SLOPE EFFECT=2 (SOULSBY)',/,1X,
      &         '(TRY: 1,5,6,7,9,10,0)')
-            CALL PLANTE()
+            CALL PLANTE(1)
          ENDIF
       ENDIF
          
