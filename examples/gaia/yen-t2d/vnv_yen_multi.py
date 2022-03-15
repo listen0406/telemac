@@ -48,6 +48,10 @@ class VnvStudy(AbstractVnvStudy):
                 gai_cas.set('NUMBER OF LAYERS FOR INITIAL STRATIFICATION', 4)
             if bed_form == 3:
                 gai_cas.set('MAXIMUM NUMBER OF ITERATIONS FOR POSITIVE THICKNESS', 50)
+
+            if bed_form == 2 or bed_form == 3 or bed_form == 30 or bed_form == 4:
+                gai_cas.set('FORMULA FOR SLOPE EFFECT',1)
+
             gai_cas.write(gai_steering_file)
 
             self.add_study('vnv_multi{}'.format(bed_form),

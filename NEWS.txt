@@ -1,5 +1,6 @@
 Latest developments on main
 ===========================
+GAIA: bug fix Soulsby Slope effect (SLOPEFF=2) available for all threshold formulas (before only MPM)
 
 TELEMAC-3D/WAQTEL: fix negative concentrations with TELEMAC-3D/WAQTEL coupling
 

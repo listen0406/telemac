@@ -3,10 +3,10 @@
 !                   *************************************
 !
      &(TOB, MU, ACLADM, DCLA, RATIO_SAND, GRAV, XMVE, XMVS, SANFRA, QSC,
-     & AC, ACP, SLOPEFF,COEFPN)
+     & ACP, SLOPEFF,COEFCR)
 !
 !***********************************************************************
-! GAIA
+! GAIA  V8P3
 !***********************************************************************
 !
 !brief    WILCOCK AND CROWE NON-UNIFORM TRANSPORT FORMULATION.
@@ -27,10 +27,9 @@
 !>@param[in] XMVS TODO
 !>@param[in] SANFRA TODO
 !>@param[in,out] QSC     Bed load transport
-!>@param[in,out] AC      Critical Shields parameter
-!>@param[in,out] ACP     Modified Shields parameter
+!>@param[in,out] ACP     Coefficient to modify Shields reference
 !>@param[in]     SLOPEFF Logical, sloping bed effect or not
-!>@param[in,out] COEFPN  Correction of transort for sloping bed effect
+!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
@@ -42,12 +41,12 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,          INTENT(IN)    :: SLOPEFF
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
-      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA, AC,
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
+      DOUBLE PRECISION, INTENT(IN)    :: XMVE, XMVS, GRAV, DCLA, 
      &                                   RATIO_SAND(QSC%DIM1)
       DOUBLE PRECISION, INTENT(IN)    :: SANFRA(QSC%DIM1)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: ACLADM,COEFCR
       TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -60,12 +59,13 @@
 !=======================================================================
 !
       CALL CPSTVC(QSC,ACP)
-      CALL OS('X=C     ', X=ACP, C=AC)
+      CALL OS('X=C     ', X=ACP, C=1.D0)
 !
 !     SLOPE EFFECT: SOULBY FORMULATION
 !
       IF(SLOPEFF.EQ.2) THEN
-        CALL OS('X=XY    ', X=ACP, Y=COEFPN)
+         !CHANGING SHIELDS_REFERENCE
+         CALL OS('X=XY    ', X=ACP, Y=COEFCR)         
       ENDIF
 !
 !     COEFFICIENT TO CALIBRATE THE FORMULA (by default = 1.0)
@@ -75,7 +75,7 @@
         TORM = (0.021D0 + 0.015D0*EXP(-20.D0*SANFRA(I)))*
      &       (XMVS/XMVE-1.D0)*XMVE*GRAV*ACLADM%R(I)
         COEFB = 0.67D0/(1.0D0+EXP(1.5D0-DCLA/ACLADM%R(I)))
-        TORI = TORM*((DCLA/ACLADM%R(I))**COEFB)
+        TORI = TORM*((DCLA/ACLADM%R(I))**COEFB)*ACP%R(I)
         TORATIO = TOB%R(I)*MU%R(I)/TORI
         IF (TORATIO.LT.1.35D0) THEN
           WI = 2.D-3*(TORATIO**7.5D0)

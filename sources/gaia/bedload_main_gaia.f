@@ -13,7 +13,7 @@
      & MESH, LIEBOR, LIMTEC, MASKTR,
      & IT1, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11,
      & T12,T13,UNORM,AC, DT,
-     & BREACH, CALFA_CL, COEFPN,
+     & BREACH, CALFA_CL, COEFPN,COEFCR,
      & HIDING, QSCL_C, QSCL_S, QS_C,
      & QSCLXC, QSXC, QSCLYC, QSYC, SALFA_CL,
      & ENTETS, SECCURRENT, SLOPEFF,
@@ -109,6 +109,7 @@
 !>@param[in,out] BREACH      Indicator for non erodible bed (finite volumes shemes)
 !>@param[in,out] CALFA_CL    Cosinus of the angle between mean flow and transport
 !>@param[in,out] COEFPN      Correction of transport for sloping bed effect
+!>@param[in,out] COEFCR      Correction of critical Shields for sloping bed effect
 !>@param[in]     HIDING      Hiding factor correction
 !>@param[in,out] QSCL_C      Bedload transport rate
 !>@param[in,out] QSCL_S      Suspended load transport rate
@@ -189,7 +190,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: AC(NSICLA), DT
       DOUBLE PRECISION, INTENT(INOUT) :: RATIO_SAND(NSAND,NOMBLAY,NPOIN)
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: BREACH, CALFA_CL, COEFPN
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING, COEFCR
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSCL_C,QSCL_S
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QS_C, QSCLXC, QSXC, QSCLYC
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSYC, SALFA_CL
@@ -260,7 +261,7 @@
      &         KARIM_HOLLY_YANG,SUSP,MSK,T1,T2,
      &         T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, AC(I),
      &         HIDING,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
-     &         SLOPEFF,COEFPN,PHISED,
+     &         SLOPEFF,COEFPN,COEFCR,PHISED,
      &         CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &         BETA,ZF,S,
      &         DEVIA, BETA2 , SECCURRENT, BIJK,HOULE,UNSV2D,

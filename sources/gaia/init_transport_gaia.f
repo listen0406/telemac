@@ -4,7 +4,8 @@
 !
      &(HIDING,NSICLA,NPOIN,T1,T2,T3,T4,T5,T6,T7,T8,T9,
      & T10,T11,T12,T13,T14,CHARR,QS_C,QSXC,QSYC,CALFA_CL,SALFA_CL,
-     & COEFPN,SLOPEFF,SUSP,QS,QSCL,QSCL_C,QSCL_S,UNORM,U2D,V2D,HN,CF,MU,
+     & COEFPN,COEFCR,SLOPEFF,SUSP,QS,QSCL,QSCL_C,QSCL_S,UNORM,
+     & U2D,V2D,HN,CF,MU,
      & TOB,TOBW,UW,TW,THETAW,FW,HOULE,ACLADM,UNLADM,KSP,KSR,
      & ICF,HIDFAC,XMVS0,XMVE,GRAV,VCE,HMIN,KARMAN,ZERO,PI,AC,CSTAEQ,
      & SECCURRENT,BIJK,IELMT,MESH,DCLA,XWC,SEDCO,U3D,V3D,CODE,H_TEL,
@@ -41,6 +42,7 @@
 !>@param[in,out] CALFA_CL      Cosinus of the angle between mean flow and transport
 !>@param[in,out] SALFA_CL      Sinus of the angle between transport rate and current
 !>@param[in,out] COEFPN        Correction of transport for sloping bed effect
+!>@param[in,out] COEFCR        Correction of critical Shields for sloping bed effect
 !>@param[in]     SLOPEFF       Formula for slope effect
 !>@param[in]     SUSP          Logical, suspension
 !>@param[in,out] QS            Bedload transport rate
@@ -118,7 +120,7 @@
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: T1,T2,T3,T4,T5,T6,T7,T8
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: T9,T10,T11,T12,T13,T14
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QS,QSCL_C,QSCL_S
-      TYPE(BIEF_OBJ),    INTENT(INOUT) :: COEFPN
+      TYPE(BIEF_OBJ),    INTENT(INOUT) :: COEFPN,COEFCR
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: QSCL
       TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH
       DOUBLE PRECISION,  INTENT(IN)    :: XMVS0(NSICLA),XMVE,GRAV,VCE
@@ -191,6 +193,7 @@
 !     appel a effpnt ?
 !
       CALL OS('X=C     ',X=COEFPN,C=1.D0)
+      CALL OS('X=C     ',X=COEFCR,C=1.D0)
 !
       IF(CHARR) THEN
 !
@@ -218,7 +221,7 @@
      &        PI,SUSP,AC(I),HIDING,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      &        T11,T12,T13,QSCL_C%ADR(I)%P,QSCL_S%ADR(I)%P,
      &        IELMT,SECCURRENT,SLOPEFF,
-     &        COEFPN,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
+     &        COEFCR,CALFA_CL%ADR(I)%P,SALFA_CL%ADR(I)%P,
      &        BIJK,HOULE,H_TEL,
      &        HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ%ADR(I)%P,
      &        SANFRA)
