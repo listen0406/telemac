@@ -1239,6 +1239,19 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE REFLECT
+     &(NDIRE, NF, NPTFR, NPOIN2, FBOR, F, KREFL)
+      IMPLICIT NONE
+      INTEGER, INTENT(IN)            :: NPTFR,NDIRE,NF, NPOIN2, KREFL
+      DOUBLE PRECISION, INTENT(INOUT):: FBOR(NPTFR,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN)   :: F(NPOIN2,NDIRE,NF)
+ 
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE RPI_INTR
      &(NEIGB  , NB_CLOSE, RX  , RY      , RXX     , RYY ,
      & NPOIN2 , I       , MAXNSP  , FFD , FIRDIV1 , FIRDIV2 ,
