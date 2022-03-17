@@ -21,7 +21,7 @@
 !!                       x-axis
 !>@param[in,out] COEF    Correction coefficient for the intensity of
 !!                       bedload transport
-!>@param[in,out] COEFCR  Correction coefficient fdue to slope for the critical 
+!>@param[in,out] COEFCR  Correction coefficient due to slope for the critical 
 !!                       Shields parameter 
 !>@param[in,out] CTETA   Cosinus of the angle between mean flow and x-axis
 !>@param[in]     DEVIA   Slope effect formula for deviation
