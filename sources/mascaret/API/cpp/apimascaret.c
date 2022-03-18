@@ -65,6 +65,7 @@ void set_double_mascaret_(int *, int *, char *, int *, int *, int *, double *, i
 void set_int_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
 void set_bool_mascaret_(int *, int *, char *, int *, int *, int *, int *, int);
 void set_string_mascaret_(int *, int *, char *, int *, int *, int *, char *, int, int);
+void set_frot_zone_(int *, int *, int *, int *, double *, double *);
 void version_mascaret_(int *, int *, int *);
 void import_xml_(int *, int *, char *, int *, int);
 void export_xml_(int *, int *, char *, int *, int *, int);
