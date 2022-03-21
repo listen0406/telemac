@@ -156,6 +156,7 @@
 !
       CALL BIEF_ALLVEC(1,STSDER ,'STSDER' ,NF*NPOIN3 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,STSTOT ,'STSTOT' ,NF*NPOIN3 , 1 , 0 ,MESH)
+      CALL BIEF_ALLVEC(1,SBSURBR,'SBSURBR',NF*NPOIN3 , 1 , 0 ,MESH)
       CALL BIEF_ALLVEC(1,SDF_LIM,'SDF_LIM',IELM2     , 1 , 2 ,MESH)
 
       IF (POROUS) THEN
@@ -168,6 +169,7 @@
 !
       TSDER   => STSDER%R
       TSTOT   => STSTOT%R
+      BSURBR  => SBSURBR%R
       DF_LIM  => SDF_LIM%R
 !
 !     FOR THE BOUNDARY CONDITIONS
@@ -359,11 +361,17 @@
       CALL BIEF_ALLVEC(1,ST2, 'ST2   ',IELM2 , 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,ST3, 'ST3   ',IELM2 , 1 , 2 ,MESH)
       CALL BIEF_ALLVEC(1,ST4, 'ST4   ',IELM2 , 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,ST5, 'ST5   ',IELM2 , 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,ST6, 'ST6   ',IELM2 , 1 , 2 ,MESH)
+      CALL BIEF_ALLVEC(1,ST7, 'ST7   ',IELM2 , 1 , 2 ,MESH)
       T0      =>ST0%R
       T1      =>ST1%R
       T2      =>ST2%R
       T3      =>ST3%R
       T4      =>ST4%R
+      T5      =>ST5%R
+      T6      =>ST6%R
+      T7      =>ST7%R
 !
 !     POINTERS FOR MATRICES, AM1 SYMMETRICAL MATRIX
       CALL BIEF_ALLMAT(AM1,'AM1   ',IELM2,IELM2,CFG,'Q','S',MESH)
