@@ -528,7 +528,7 @@ class Study():
         stdin = stdin.replace('<nctile>', str(self.nctile))
         stdin = stdin.replace('<ncnode>', str(self.ncnode))
         stdin = stdin.replace('<email>', options.email)
-        stdin = stdin.replace('<jobname>', options.jobname)
+        stdin = stdin.replace('<jobname>', options.jobname[:40])
         time = strftime("%Y-%m-%d-%Hh%Mmin%Ss", localtime())
         stdin = stdin.replace('<time>', time)
         stdin = stdin.replace('<queue>', options.hpc_queue)
