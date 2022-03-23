@@ -249,13 +249,24 @@ Three key aspects must be considered for computing the magnitude and direction o
 %-------------------------------------------------------------------------------
 \subsection{Correction of the direction of the sediment transport}
 %-------------------------------------------------------------------------------
-The angle $\alpha$ is the angle between the sediment transport direction and the $x-$axis direction will deviate from that of the shear stress by combined action of a transverse slope and secondary currents. In a Cartesian coordinate system, the relation of van Bendegon is:
+The angle $\alpha$ is the angle between the sediment transport direction and the $x-$axis direction will deviate from that of the shear stress by combined action of a transverse slope and secondary currents
+In a Cartesian coordinate system, the relation of van Bendegon is:
+
+
+\begin{minipage}{0.5\textwidth}
+\centering
+\includegraphics[scale=0.5]{./graphics/sketch_direction_sediment.jpg}%
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
 \begin{equation}
 \displaystyle
 \tan\alpha = \frac{\sin\delta-\frac{1}{f(\theta)}\frac{\partial z_b}{\partial y}}{\cos\delta-\frac{1}{f(\theta)}\frac{\partial z_b}{\partial x}}.
 \end{equation}
+\end{minipage}
 
-Above, the terms $\partial z_b/\partial x$ and $\partial z_b/\partial y$ represent respectively the transverse and longitudinal slopes, $z_b$ the bottom position and $\delta$ the angle between the sediment transport vector and the flow direction, modified by spiral flow. The sediment shape function $f(\theta)$ is a function weighting the influence of the transverse bed slope, expressed as a function of the non-dimensional shear stress or Shields parameter $\theta$. It can be computed according to:
+
+Above, the terms $\partial z_b/\partial x$ and $\partial z_b/\partial y$ represent respectively the transverse and longitudinal slopes, $z_b$ the bottom position and $\delta$ the angle
+between the cartesian coordinate system and the spiral flow. The sediment shape function $f(\theta)$ is a function weighting the influence of the transverse bed slope, expressed as a function of the non-dimensional shear stress or Shields parameter $\theta$. It can be computed according to:
 
 \begin{itemize}
 \item Koch and Flokstra~\cite{KochFlokstra80}:
