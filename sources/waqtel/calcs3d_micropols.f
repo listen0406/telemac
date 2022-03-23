@@ -11,12 +11,14 @@
 !          FOR SEDIMENT EROSION IN THE WATER COLUMN
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
-!| CF             |-->| FRICTION COEFFICIENT
-!| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
+!| DEBUG          |-->| IF NE.0 THEN DEBUG MODE
+!| ERO            |-->| EROSION RATE
+!| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
+!| TAUR           |-->| SEDIMENTATION CRITICAL STRESS
+!| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
+!| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| T2_1           |-->| WORKING ARRAYS
-!| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
+!| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

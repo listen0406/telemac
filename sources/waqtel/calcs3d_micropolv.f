@@ -47,7 +47,7 @@
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:TAUS,VITCHU_WAQ,RO0,KDESORP,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,RS
+     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,RS,CDISTRIB
       USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOLV => CALCS3D_MICROPOLV
 !
       IMPLICIT NONE
@@ -64,8 +64,10 @@
 !     LOCAL VARIABLES
       INTEGER I,J,IPLAN
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
+      DOUBLE PRECISION            :: CC
 !
 !-----------------------------------------------------------------------
+!
 !
 !     =======================================
 !     PRELIMINARY COMPUTATIONS
@@ -78,8 +80,6 @@
 !     DEPOTION PROBABILITY (SED): STORED IN T2_2==>2D TABLE
 !
       CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU_WAQ,NPOIN2)
-!
-!
 !
 !     =======================================
 !     LET'S NOW COMPUTE SOURCE TERMS
@@ -100,11 +100,8 @@
 !      warning: no advection neither diffusion for this tracer
 !
       DO I=1,NPOIN2
-        DO IPLAN=1,NPLAN
-          J = I + (IPLAN-1)*NPOIN2
-          TEXP%ADR(IND_SF)%P%R(J)= TEXP%ADR(IND_SF)%P%R(J) +
-     &        T2_2%R(I) - RS%R(I)
-        ENDDO
+        TEXP%ADR(IND_SF)%P%R(I)= TEXP%ADR(IND_SF)%P%R(I) +
+     &  T2_2%R(I)*0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I)) - RS%R(I)
       ENDDO
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
@@ -115,14 +112,17 @@
 !      CALL OS( 'X=CY    ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_CSS)%P,
 !     &                     C=KDESORP                                   )
       CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
-      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
-!     CC =-KDESORP*CDISTRIB
+!      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
+      CC =-KDESORP*CDISTRIB
 !     #TODO:
 !  warning: the following term causes divergence of the code, it should
 !           be traited implicitly- it is commented: to be investigated
 !           more in depth
 !      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_C)%P,
 !     &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
+      CALL OS( 'X=X+CYZ ' ,X=T3_2,Y=TN%ADR(IND_C)%P,
+     &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
+      CALL OS( 'X=Y     ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                 )
 !
 !
 !     FORTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
@@ -134,17 +134,19 @@
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
       DO I=1,NPOIN2
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
-     &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)
+     &              T2_2%R(I)*
+     &              TN%ADR(IND_CSS)%P%R(I)
       ENDDO
-      CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
-     &                     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
+!      CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
+!     &     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +
-     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
+     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) *
+     &                           0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I)) -
      &                           RS%R(I)*TN%ADR(IND_CSF)%P%R(I)
       ENDDO
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
