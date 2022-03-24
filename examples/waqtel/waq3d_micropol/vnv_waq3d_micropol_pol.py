@@ -29,8 +29,7 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
-        # Simple sorption cas file
-
+        # simple sorption cas file
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
@@ -42,6 +41,7 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_waq3d_micropol_sorp.cas',
                        cas=cas)
         del cas
+
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
@@ -55,6 +55,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # sorption and decay
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
@@ -82,6 +83,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # sorption and sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         self.add_study('vnv_sed_sorp',
@@ -99,6 +101,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # simple sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
         self.add_study('vnv_sed',
@@ -116,6 +119,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # sedimentation and desorption
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
         self.add_study('vnv_sed_desorp',
@@ -133,6 +137,7 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
+        # desorption and decay
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))

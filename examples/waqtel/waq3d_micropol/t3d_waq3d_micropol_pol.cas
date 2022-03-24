@@ -14,7 +14,7 @@ BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol_sed.cli'
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
-/SIMULATION TIME : 1000 S
+/SIMULATION TIME : 125 S
 
 GRAPHIC PRINTOUT PERIOD          = 10
 LISTING PRINTOUT PERIOD          = 100

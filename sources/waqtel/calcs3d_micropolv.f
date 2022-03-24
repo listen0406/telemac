@@ -88,7 +88,6 @@ urces/waqtel/calcs3d_micropol_2.f
 !
 !     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
-!
 !     BED SOURCES
       DO I=1,NPOIN2
         TEXP%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
@@ -96,7 +95,6 @@ urces/waqtel/calcs3d_micropol_2.f
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
 !      CALL OS ('X=Y-Z   ', X=T2_1,Y=RS,Z=T2_2                     )
-!
 !
 !     BOTTOM LAYER THICKNESS/2 : STOCKED IN T2_3==>2D TABLE
       DO I=1,NPOIN2
@@ -141,10 +139,10 @@ urces/waqtel/calcs3d_micropol_2.f
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
       DO I=1,NPOIN2
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
-     &       T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)/T2_3%R(I)
+     &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)/T2_3%R(I)
       ENDDO
 !      CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
-!     &     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
+!     &                     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS          )
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
