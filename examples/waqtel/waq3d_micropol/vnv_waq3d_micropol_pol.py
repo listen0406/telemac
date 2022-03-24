@@ -3,6 +3,8 @@
 Validation script for sedimentation in waqtel 3D
 """
 import os
+import math
+import numpy as np
 import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -29,10 +31,10 @@ class VnvStudy(AbstractVnvStudy):
 
         # Simple sorption cas file
 
-        cas = TelemacCas('t3d_waq3d_micropol_sorp.cas', get_dico('telemac3d'))
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
-        sed_cas = TelemacCas('waq_micropol_steer_sorp.cas', get_dico('waqtel'))
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
@@ -42,8 +44,21 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
-        
-        cas = TelemacCas('t3d_waq3d_micropol_sorp.cas', get_dico('telemac3d'))
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
+        sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_decay_sorp_par',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sorp_par.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         self.add_study('vnv_sed_sorp_par',
@@ -52,23 +67,37 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
 
-        cas = TelemacCas('t3d_waq3d_micropol_sorp.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
         self.add_study('vnv_sed_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_par.cas',
                        cas=cas)
         del cas
 
-        cas = TelemacCas('t3d_waq3d_micropol_sorp.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
         self.add_study('vnv_sed_desorp_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp_par.cas',
                        cas=cas)
-        del cas 
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_sed_desorp_decay_par',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed_desorp_par.cas',
+                       cas=cas)
+        del cas
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -93,16 +122,36 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        
-        if not os.path.exists('img/sorp'):
-            os.mkdir('img/sorp')
+
+        if not os.path.exists('img/pol'):
+            os.mkdir('img/pol')
 
         for res_name, name in [('vnv_sorp_par:T3DRES', 'sorp'),
                                ('vnv_sed_par:T3DRES', 'sed'),
                                ('vnv_sed_sorp_par:T3DRES', 'sed_sorp'),
-                               ('vnv_sed_desorp_par:T3DRES', 'sed_desorp')]:
+                               ('vnv_sed_desorp_par:T3DRES', 'sed_desorp'),
+                               ('vnv_decay_sorp_par:T3DRES', 'decay_sorp'),
+                               ('vnv_sed_desorp_decay_par:T3DRES', 'sed_desorp_decay')]:
+
 
             res = TelemacFile(self.get_study_file(res_name))
+
+
+            if name == 'sorp':
+                vnv_plot2d('ELEVATION Z',
+                           res,
+                           plot_mesh=True,
+                           fig_size=(20, 5),
+                           fig_name='img/pol/res_mesh')
+
+                vnv_plot2d('ELEVATION Z',
+                           res,
+                           poly=[[0., 0.0], [50., 0.]],
+                           record=-1,
+                           plot_mesh=True,
+                           x_label='$x$ (m)', y_label='$z$ (m)',
+                           fig_size=(20, 5),
+                           fig_name='img/pol/res_mesh_section')
 
             # Getting array of time values from file
             times = res.times
@@ -119,6 +168,7 @@ class VnvStudy(AbstractVnvStudy):
             fig, ax = plt.subplots(figsize=(10, 5))
 
             #for each plot adding a history plot with a label node_(law)
+
             plot1d(ax, times, data1[0, :],
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
@@ -146,9 +196,17 @@ class VnvStudy(AbstractVnvStudy):
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='$C_{f}$ (z=0m)')
-            plt.grid(linestyle='--')
+
+            if name == 'sorp':
+                xl = np.linspace(0, max(times), 30)
+                yl = [0.5-0.5*math.exp(-0.02*np.array(x)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C_{SS}$ analytical")
+                xl = np.linspace(0, max(times), 30)
+                yl = [0.5+0.5*math.exp(-0.02*np.array(x)) for x in xl]
+                ax.plot(xl, yl, "o", label="$C$ analytical", color='r')
+
             ax.legend()
-            fig_name = 'img/sorp/res_{}'.format(name)
+            fig_name = 'img/pol/res_{}'.format(name)
             print(" "*8+'~> Plotting '+fig_name)
             plt.savefig(fig_name)
             plt.close('all')
