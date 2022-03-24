@@ -692,3 +692,6 @@ files: declarations_tomawac.f
   wipj.f
   wac.F
   homere_tomawac.F
+  qwind1_3.f
+  stress2.f
+  setparam.f

@@ -50,10 +50,9 @@
 !  - THE CONSTANT CMOUT11 (p) UTILISED IN ARDHUIN ET AL.(2010)
 !                                    IS EQUAL TO 2.
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, CIMPLI,
-     &                       PROINF, DEPTH, FREQ, TETA, RAISF, CMOUT7,
-     &  CMOUT8, CMOUT9, CMOUT10, CMOUT11, CMOUT12, CMOUT13
-!     , BSURBR
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PROINF, DEPTH,
+     &  FREQ, TETA, RAISF, CMOUT7, CMOUT8, CMOUT9, CMOUT10, CMOUT11, 
+     &  CMOUT12, CMOUT13, BETAWC
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_QMOUT3 => QMOUT3
@@ -87,14 +86,6 @@
 !     DTETAR = DEUPI/DBLE(NDIRE)
 !     F_INT IS NOT DIVIDED BY DEUPI THEN
       DTETAR = 1.D0/DBLE(NDIRE)
-!
-c$$$      CMOUT7  = 0.000022D0 ! *C_sat*
-c$$$      CMOUT8  = 0.0009D0 ! *Br*
-c$$$      CMOUT9  = 0.3D0 ! *delta_d* ponderation terme saturation
-c$$$      CMOUT10 = 80.D0/360.D0*DEUPI ! *Delta_theta*
-c$$$      CMOUT11 = 2 ! *s_B*
-c$$$      CMOUT12 = 0.5D0
-c$$$      CMOUT13 = 0.40344D0 ! *C_cu* (0.40344D0 --> T471f)
 !
 !     CONSTANTE DU TERME S_BK,CU
       C2=-56.8D0/DEUPI/DEUPI*CMOUT13
@@ -164,7 +155,6 @@ c$$$      CMOUT13 = 0.40344D0 ! *C_cu* (0.40344D0 --> T471f)
 !         -LIMIFF is the integer difference in frequency bands
 !          between the "large breakers" and short "wiped-out waves" 
 !
-!        IF (CMOUT13.GT.0.01) THEN
         LIMIFF=NINT(-LOG(CMOUT12)/LOG(RAISF))
         IF (IFF.GT.LIMIFF) THEN
 !
@@ -203,17 +193,17 @@ c$$$      CMOUT13 = 0.40344D0 ! *C_cu* (0.40344D0 --> T471f)
             ENDIF
           ENDDO
         ENDIF
-!       BETA : sum of the saturation and breaking cumulative term 
+!       BETAWC : sum of the saturation and breaking cumulative term 
         DO JP=1,NDIRE
           DO IP=1,NPOIN2
-            BETA = C1*((1.D0-CMOUT9)*MAX(BSURBR(IP,JP,IFF)-1.D0,0.D0)**2
+            BETAWC(IP) = C1*((1.D0-CMOUT9)
+     &       *MAX(BSURBR(IP,JP,IFF)-1.D0,0.D0)**2
      &      +CMOUT9*MAX(B0SURBR(IP)-1.D0,0.D0)**2)
      &      +C2*DBLESOM(IP)
-            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF) + BETA*F(IP,JP,IFF)
-            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + BETA
+            TSTOT(IP,JP,IFF) = TSTOT(IP,JP,IFF) +BETAWC(IP)*F(IP,JP,IFF)
+            TSDER(IP,JP,IFF) = TSDER(IP,JP,IFF) + BETAWC(IP)
           ENDDO
         ENDDO
-!       ENDIF (pour la condition (CMOUT13.GT.0.01))
       ENDDO
 !      
       RETURN

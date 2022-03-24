@@ -1169,6 +1169,9 @@ files: declarations_tomawac.f
   windiss3.f
   wipj.f
   wac.F
+  qwind1_3.f
+  stress2.f
+  setparam.f
 
 [waqtel]
 path: <root>|sources|waqtel

@@ -431,7 +431,8 @@
             CALL SEMIMP( F,    CF,     XK, NF, NDIRE, NPOIN2,
      &      IANGNL, TSTOT, TSDER, TOLD,  TNEW, TRA35, TRA36,
      &      TRA37,  TRA38, TRA39, T1,    T2,   T3,     T4,
-     &      MDIA,  IANMDI, COEMDI, FBOR, PART)
+     &      T0, T5, T6, T7, MDIA,  IANMDI, COEMDI, FBOR,
+     &      PART )
 
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
@@ -602,7 +603,7 @@
      &                 NPOIN2, XK, NDIRE, F, NF)
                   IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WINDISS3'
                 ENDIF
-                IF((SMOUT.EQ.1).OR.SMOUT.EQ.2) THEN
+                IF((SMOUT.EQ.1).OR.SMOUT.EQ.2.OR.SMOUT.EQ.3) THEN
                   CALL MOUDISS( CPL_WAC_DATA%FWX%R, CPL_WAC_DATA%FWY%R,
      &                  NPOIN2, XK, NDIRE, F, NF)
                 ENDIF

@@ -59,7 +59,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, XKAPPA, ALPHA, CDRAG,
-     &                ZVENT
+     &                ZVENT, PARAM
       USE INTERFACE_TOMAWAC, EX_TAUTOT => TAUTOT
       IMPLICIT NONE
 !
@@ -79,6 +79,7 @@
 !     """""""""""""""""
       DOUBLE PRECISION TAUMIN, XNUAIR, AUX   , USTO  , TAUO   , TAUN
       DOUBLE PRECISION USTN  , X     , ZE    , DIFF  , FOLD   , DFOLD
+      DOUBLE PRECISION ZTEMP
 !
       ITR   =0
       TAUMIN=1.D-5
@@ -102,7 +103,12 @@
         CALL PLANTE(3)
         STOP
       ENDIF
-      ZE    = MAX(0.1D0*XNUAIR/USTO,ALPHA*TAUO/(GRAVIT*SQRT(1.D0-X)))
+      IF (PARAM.EQ.2) THEN
+        ZTEMP = MIN(ALPHA*TAUO/GRAVIT,1.002) !MODIF ARDHUIN ET AL. 2010
+        ZE    = ZTEMP/SQRT(1.D0-X)
+      ELSE
+        ZE    = MAX(0.1D0*XNUAIR/USTO,ALPHA*TAUO/(GRAVIT*SQRT(1.D0-X)))
+      ENDIF
       AUX   = LOG(ZVENT/ZE)
       FOLD  = USTO-XKAPPA*UVENT/AUX
       DFOLD = 1.D0-2.D0*XKAPPA*UVENT*(1.D0-1.5D0*X)/AUX**2/USTO/(1.D0-X)

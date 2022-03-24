@@ -83,7 +83,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN1 => QNLIN1
-      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, COEFNL
+      USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, COEFNL,
+     & PARAM
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -193,7 +194,11 @@
 !       COMPUTES THE MULTIPLICATIVE COEFFICIENT (IN F**11) AND TAKES
 !       INTO ACCOUNT THE CORRECTION TERM IN FINITE DEPTH
 !
-        XXFAC= 3000.D0*FREQ**11
+        IF (PARAM.EQ.2) THEN
+          XXFAC= 2500.D0*FREQ**11	  
+        ELSE
+          XXFAC= 3000.D0*FREQ**11
+        ENDIF
         IF(PROINF) THEN
           DO IP=1,NPOIN2
             TAUX1(IP) = XXFAC
