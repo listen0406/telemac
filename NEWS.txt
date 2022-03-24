@@ -1,6 +1,8 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
+
 TELEMAC-3D/WAQTEL: fix negative concentrations with TELEMAC-3D/WAQTEL coupling
 
 TELEMAC-3D: fix RESTART FILE not well written if NUMBER OF TIME STEPS is not a
