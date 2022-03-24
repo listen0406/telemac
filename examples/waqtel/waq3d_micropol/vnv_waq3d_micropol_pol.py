@@ -32,6 +32,17 @@ class VnvStudy(AbstractVnvStudy):
         # Simple sorption cas file
 
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
+        sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_sorp',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sorp.cas',
+                       cas=cas)
+        del cas
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
@@ -45,6 +56,19 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
+        sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_sorp_decay',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sorp_decay.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
@@ -52,9 +76,17 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_decay_sorp_par',
+        self.add_study('vnv_sorp_decay_par',
                        'telemac3d',
-                       't3d_waq3d_micropol_sorp_par.cas',
+                       't3d_waq3d_micropol_sorp_decay_par.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
+        self.add_study('vnv_sed_sorp',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed_sorp.cas',
                        cas=cas)
         del cas
 
@@ -68,11 +100,27 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
+        self.add_study('vnv_sed',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
         self.add_study('vnv_sed_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_par.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        self.add_study('vnv_sed_desorp',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed_desorp.cas',
                        cas=cas)
         del cas
 
@@ -86,6 +134,18 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
+        sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
+        sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
+        sed_cas.write('waq_micropol_tmp.cas')
+        cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
+        self.add_study('vnv_sed_desorp_decay',
+                       'telemac3d',
+                       't3d_waq3d_micropol_sed_desorp_decay.cas',
+                       cas=cas)
+        del cas
+
+        cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_pol.cas', get_dico('waqtel'))
@@ -94,7 +154,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
         self.add_study('vnv_sed_desorp_decay_par',
                        'telemac3d',
-                       't3d_waq3d_micropol_sed_desorp_par.cas',
+                       't3d_waq3d_micropol_sed_desorp_decay_par.cas',
                        cas=cas)
         del cas
 
@@ -104,19 +164,39 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        # self.check_epsilons('vnv_sorp:T3DRES',
-        #                     'f3d_waq3d_micropol_sed.slf',
-        #                     eps=[1.E-15])
-
-        # # Comparison with the last time frame of the reference file.
-        # self.check_epsilons('vnv_sorp_par:T3DRES',
-        #                     'f3d_waq3d_micropol_sed.slf',
-        #                     eps=[1.E-15])
+        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+                            'f3d_waq3d_micropol_pol.slf',
+                            eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        # self.check_epsilons('vnv_sorp:T3DRES',
-        #                     'vnv_sorp_par:T3DRES',
-        #                     eps=[1.E-15])
+        self.check_epsilons('vnv_sorp:T3DRES',
+                            'vnv_sorp_par:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sorp_decay:T3DRES',
+                            'vnv_sorp_decay_par:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed_sorp:T3DRES',
+                            'vnv_sed_sorp_par:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed:T3DRES',
+                            'vnv_sed_par:T3DRES',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+                            'vnv_sed_desorp_decay_par:T3DRES',
+                            eps=[1.E-13])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed_desorp:T3DRES',
+                            'vnv_sed_desorp_par:T3DRES',
+                            eps=[1.E-15])
 
     def _post(self):
         """
@@ -126,16 +206,15 @@ class VnvStudy(AbstractVnvStudy):
         if not os.path.exists('img/pol'):
             os.mkdir('img/pol')
 
-        for res_name, name in [('vnv_sorp_par:T3DRES', 'sorp'),
-                               ('vnv_sed_par:T3DRES', 'sed'),
-                               ('vnv_sed_sorp_par:T3DRES', 'sed_sorp'),
-                               ('vnv_sed_desorp_par:T3DRES', 'sed_desorp'),
-                               ('vnv_decay_sorp_par:T3DRES', 'decay_sorp'),
-                               ('vnv_sed_desorp_decay_par:T3DRES', 'sed_desorp_decay')]:
+        for res_name, name in [('vnv_sorp:T3DRES', 'sorp'),
+                               ('vnv_sed:T3DRES', 'sed'),
+                               ('vnv_sed_sorp:T3DRES', 'sed_sorp'),
+                               ('vnv_sed_desorp:T3DRES', 'sed_desorp'),
+                               ('vnv_sorp_decay:T3DRES', 'sorp_decay'),
+                               ('vnv_sed_desorp_decay:T3DRES', 'sed_desorp_decay')]:
 
 
             res = TelemacFile(self.get_study_file(res_name))
-
 
             if name == 'sorp':
                 vnv_plot2d('ELEVATION Z',
