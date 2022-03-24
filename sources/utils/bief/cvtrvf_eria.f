@@ -143,6 +143,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      DOUBLE PRECISION RT,X1,X2,X3
       DOUBLE PRECISION C,CPREV,CINIT,HFL1,TET,LOCALMIN,LOCALMAX
       DOUBLE PRECISION F1,F2,F3,COEF,FI1,FI2,FI3,VOL1,VOL2,VOL3
       DOUBLE PRECISION DT1,DT2,DT3,FMIN,FMAX,VOLD1,VOLD2,VOLD3
@@ -742,18 +743,22 @@
           VOL1=SVOL1(I)-( FP1-FP3)
           VOL2=SVOL2(I)-(-FP1+FP2)
           VOL3=SVOL3(I)-(-FP2+FP3)
-          IF(VOL1.LT.MESH%SURFAC%R(I)*HT%R(I1)*TIERS) THEN
-            T7%R(I1)=T7%R(I1)+MESH%SURFAC%R(I)*HT%R(I1)*TIERS-VOL1
+          RT=MESH%SURFAC%R(I)*TIERS
+          X1=RT*HT%R(I1)
+          X2=RT*HT%R(I2)
+          X3=RT*HT%R(I3)
+          IF(VOL1.LT.X1) THEN
+            T7%R(I1)=T7%R(I1)+X1-VOL1
           ELSE
             T1%R(I1)=T1%R(I1)+VOL1+MIN( FP1,0.D0)+MIN(-FP3,0.D0)
           ENDIF
-          IF(VOL2.LT.MESH%SURFAC%R(I)*HT%R(I2)*TIERS) THEN
-            T7%R(I2)=T7%R(I2)+MESH%SURFAC%R(I)*HT%R(I2)*TIERS-VOL2
+          IF(VOL2.LT.X2) THEN
+            T7%R(I2)=T7%R(I2)+X2-VOL2
           ELSE
             T1%R(I2)=T1%R(I2)+VOL2+MIN(-FP1,0.D0)+MIN( FP2,0.D0)
           ENDIF
-          IF(VOL3.LT.MESH%SURFAC%R(I)*HT%R(I3)*TIERS) THEN
-            T7%R(I3)=T7%R(I3)+MESH%SURFAC%R(I)*HT%R(I3)*TIERS-VOL3
+          IF(VOL3.LT.X3) THEN
+            T7%R(I3)=T7%R(I3)+X3-VOL3
           ELSE
             T1%R(I3)=T1%R(I3)+VOL3+MIN(-FP2,0.D0)+MIN( FP3,0.D0)
           ENDIF
@@ -784,15 +789,19 @@
           VOL1=SVOL1(I)-( FP1-FP3)
           VOL2=SVOL2(I)-(-FP1+FP2)
           VOL3=SVOL3(I)-(-FP2+FP3)
+          RT=MESH%SURFAC%R(I)*TIERS
+          X1=RT*HT%R(I1)
+          X2=RT*HT%R(I2)
+          X3=RT*HT%R(I3)
 !         VOLUME1
-          IF(VOL1.LT.MESH%SURFAC%R(I)*HT%R(I1)*TIERS) THEN
+          IF(VOL1.LT.X1) THEN
             IF(T7%R(I1).GT.T1%R(I1)) THEN
 !             MORE DEMAND THAN OFFER, VOL1 GETS ONLY A SHARE
-              VOL1=VOL1+(MESH%SURFAC%R(I)*HT%R(I1)*TIERS-VOL1)
+              VOL1=VOL1+(X1-VOL1)
      &                 *(T1%R(I1)/T7%R(I1))
             ELSE
 !             VOL1 GETS ALL
-              VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
+              VOL1=X1
             ENDIF
           ELSE
             IF(T1%R(I1).GT.T7%R(I1)) THEN
@@ -805,14 +814,14 @@
             ENDIF
           ENDIF
 !         VOLUME 2
-          IF(VOL2.LT.MESH%SURFAC%R(I)*HT%R(I2)*TIERS) THEN
+          IF(VOL2.LT.X2) THEN
             IF(T7%R(I2).GT.T1%R(I2)) THEN
 !             MORE DEMAND THAN OFFER, VOL2 GETS ONLY A SHARE
-              VOL2=VOL2+(MESH%SURFAC%R(I)*HT%R(I2)*TIERS-VOL2)
+              VOL2=VOL2+(X2-VOL2)
      &                 *(T1%R(I2)/T7%R(I2))
             ELSE
 !             VOL2 GETS ALL
-              VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
+              VOL2=X2
             ENDIF
           ELSE
             IF(T1%R(I2).GT.T7%R(I2)) THEN
@@ -825,14 +834,14 @@
             ENDIF
           ENDIF
 !         VOLUME 3
-          IF(VOL3.LT.MESH%SURFAC%R(I)*HT%R(I3)*TIERS) THEN
+          IF(VOL3.LT.X3) THEN
             IF(T7%R(I3).GT.T1%R(I3)) THEN
 !             MORE DEMAND THAN OFFER, VOL1 GETS ONLY A SHARE
-              VOL3=VOL3+(MESH%SURFAC%R(I)*HT%R(I3)*TIERS-VOL3)
+              VOL3=VOL3+X3-VOL3
      &                 *(T1%R(I3)/T7%R(I3))
             ELSE
 !             VOL3 GETS ALL
-              VOL3=MESH%SURFAC%R(I)*HT%R(I3)*TIERS
+              VOL3=X3
             ENDIF
           ELSE
             IF(T1%R(I3).GT.T7%R(I3)) THEN
