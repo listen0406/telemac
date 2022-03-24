@@ -1820,7 +1820,7 @@ RUBRIQUE1 = 'SOURCE TERMS'
 NIVEAU = 0
 AIDE = 'Type de calcul de la frequence centrale
 Si sa valeur est 0, on prend la formulation classique
-Si sa valeur est 1 on pren la modelisation BAJ proposee
+Si sa valeur est 1 on prend la modelisation BAJ proposee
 par Laugel (2013) pour le calcul de la frequence centrale
 et le limiteur de croissance
 **Mots-cles associes :**
@@ -1858,6 +1858,40 @@ WHITE CAPPING DISSIPATION\\
 ARDHUIN DISSIPATION COEFFICIENT\\
 SATURATION FOR THE DISSIPATION\\
 ARDHUIN WHITE CAPPING DISSIPATION
+\end{CommentBlock}'
+
+NOM = 'PARAMETRISATION'
+NOM1 = 'PARAMETRISATION'
+TYPE = INTEGER
+INDEX = 53
+MNEMO = 'PARAM'
+TAILLE= 0
+CONTROLE = 0;2
+DEFAUT = 0
+DEFAUT1 = 0
+DEFAUT1 = 0
+CHOIX = '0="Modelisation classique"';
+'1="Modelisation BAJ"';
+'2="Modelisation T471f"'
+CHOIX1 = '0="classical modelisation"';
+'1="BAJ Modeling"';
+'2="T471f Modeling"'
+RUBRIQUE = 'TERMES SOURCES'
+RUBRIQUE1 = 'SOURCE TERMS'
+NIVEAU = 0
+AIDE = 'Type de modelisation
+0 formulation classique (pas de traitement sous entendu)
+1 modelisation BAJ 
+2 modelisation T471f de WWIII
+**Mots-cles associes :**
+PRISE EN COMPTE DES TERMES SOURCES'
+AIDE1 = 'Kind of modeling
+0 classical modeling (no pre-set parametrisation)
+1 BAJ modeling
+2 T471f modeling from WWIII.
+\\
+ \begin{CommentBlock}{Related keywords}
+CONSIDERATION OF SOURCE TERMS
 \end{CommentBlock}'
 
 NOM = 'PAS DE TEMPS'
@@ -3843,12 +3877,12 @@ RUBRIQUE1 =
 'SOURCE TERMS';'WHITE CAPPING'
 NIVEAU = 0
 AIDE = 'Coefficient de dissipation par moutonnement de l expression
-de Ardhuinet al.(2010): Cdis/Csat.
+de Ardhuinet al.(2010): $C_{dis}^{Csat}$.
 **Mots-cles associes :**
 DISSIPATION PAR MOUTONNEMENT
 DISSIPATION PAR MOUTONNEMENT DE ARDHUIN'
 AIDE1 = 'White capping dissipation coefficient of
-Ardhuin (2010):Cdis/Csat.
+Ardhuin (2010):$C_{dis}^{Csat}$.
 \\
  \begin{CommentBlock}{Related keywords}
 WHITE CAPPING DISSIPATION\\
@@ -3857,8 +3891,8 @@ SATURATION FOR THE DISSIPATION\\
 ARDHUIN WHITE CAPPING DISSIPATION
 \end{CommentBlock}'
 
-NOM = 'SEUIL DE SATURATION PAR MOUTONNEMENT DE ARDHUIN '
-NOM1 = 'ARDHUIN WHITE CAPPING SATURATION THRESHOLD'
+NOM = 'SEUIL DE DEFERLEMENT PAR MOUTONNEMENT DE ARDHUIN '
+NOM1 = 'ARDHUIN WHITE CAPPING THRESHOLD'
 TYPE = REAL
 INDEX = 93
 MNEMO = 'CMOUT8'
@@ -3899,12 +3933,12 @@ RUBRIQUE1 =
 'SOURCE TERMS';'WHITE CAPPING'
 NIVEAU = 0
 AIDE = 'Coefficient de dissipation par moutonnement de l expression
-de Ardhuinet al.(2010): delta_d.
+de Ardhuinet al.(2010): $\delta_d$.
 **Mots-cles associes :**
 DISSIPATION PAR MOUTONNEMENT
 DISSIPATION PAR MOUTONNEMENT DE ARDHUIN'
 AIDE1 = 'White capping dissipation coefficient of
-Ardhuin (2010):delta_d.
+Ardhuin (2010):$\delta_d$.
 \\
  \begin{CommentBlock}{Related keywords}
 WHITE CAPPING DISSIPATION\\
@@ -3914,7 +3948,7 @@ ARDHUIN WHITE CAPPING DISSIPATION
 \end{CommentBlock}'
 
 NOM = 'CONTROLE DE DIRECTION DU MOUTONNEMENT DE ARDHUIN '
-NOM1 = 'DIRECTION CONTROLLED ARDHUIN WHITE CAPPING'
+NOM1 = 'ARDHUIN WHITE CAPPING DIRECTION CONTROLLED'
 TYPE = REAL
 INDEX = 95
 MNEMO = 'CMOUT10'
@@ -3927,12 +3961,12 @@ RUBRIQUE1 =
 'SOURCE TERMS';'WHITE CAPPING'
 NIVEAU = 0
 AIDE = 'Controle directionnel de dissipation par moutonnement de l expression
-de Ardhuinet al.(2010): delta_theta. La valeur par défaut correspond à 80 degre
+de Ardhuinet al.(2010): $\Delta_\theta$. La valeur par défaut correspond à 80 degre
 **Mots-cles associes :**
 DISSIPATION PAR MOUTONNEMENT
 DISSIPATION PAR MOUTONNEMENT DE ARDHUIN'
 AIDE1 = 'White capping dissipation coefficient of
-Ardhuin (2010):delta_theta. Default value is 80 degree
+Ardhuin (2010):$\Delta_\theta$. Default value is 80 degree
 \\
  \begin{CommentBlock}{Related keywords}
 WHITE CAPPING DISSIPATION\\
@@ -3955,12 +3989,12 @@ RUBRIQUE1 =
 'SOURCE TERMS';'WHITE CAPPING'
 NIVEAU = 0
 AIDE = ' dissipation par moutonnement de l expression
-de Ardhuinet al.(2010):
+de Ardhuinet al.(2010):$r_{cu}$
 **Mots-cles associes :**
 DISSIPATION PAR MOUTONNEMENT
 DISSIPATION PAR MOUTONNEMENT DE ARDHUIN'
 AIDE1 = 'White capping dissipation coefficient of
-Ardhuin (2010):
+Ardhuin (2010):$r_{cu}$
 \\
  \begin{CommentBlock}{Related keywords}
 WHITE CAPPING DISSIPATION\\
@@ -3983,12 +4017,12 @@ RUBRIQUE1 =
 'SOURCE TERMS';'WHITE CAPPING'
 NIVEAU = 0
 AIDE = ' dissipation par moutonnement de l expression
-de Ardhuinet al.(2010):
+de Ardhuinet al.(2010):$C_{cu}$
 **Mots-cles associes :**
 DISSIPATION PAR MOUTONNEMENT
 DISSIPATION PAR MOUTONNEMENT DE ARDHUIN'
 AIDE1 = 'White capping dissipation coefficient of
-Ardhuin (2010):
+Ardhuin (2010):$C_{cu}$
 \\
  \begin{CommentBlock}{Related keywords}
 WHITE CAPPING DISSIPATION\\

@@ -5,7 +5,8 @@
      & (F    , CF   ,  XK   ,  NF   , NDIRE, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
-     &  MDIA,  IANMDI, COEMDI, FBOR)
+     &  TAUX8, TAUX9, TAUX10, TAUX11, MDIA,  IANMDI, COEMDI,
+     &  FBOR )
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -116,7 +117,7 @@
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
-     &  BSURBR
+     &  BSURBR, PARAM
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
@@ -170,7 +171,9 @@
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2), TAUX2(NPOIN2),
      &                                   TAUX3(NPOIN2), TAUX4(NPOIN2),
      &                                   TAUX5(NPOIN2), TAUX6(NPOIN2),
-     &                                   TAUX7(NPOIN2)
+     &                                   TAUX7(NPOIN2), TAUX8(NPOIN2),
+     &                                   TAUX9(NPOIN2), TAUX10(NPOIN2),
+     &                                   TAUX11(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
@@ -404,17 +407,32 @@
 !
         IF(VENT) THEN
           IF(SVENT.EQ.1) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
-            CALL QWIND1
+            IF (PARAM.EQ.2) THEN
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1_3'
+              CALL QWIND1_3
+     &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
+     &  Z0OLD , Z0NEW , NF    , NDIRE , NPOIN2, TOLD  , TNEW  ,
+     &  TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7, TAUX8, TAUX9 , 
+     &  TAUX10, TAUX11)              
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1_3'
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS2'
+              CALL STRESS2
+     &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW ,
+     &  NPOIN2, NDIRE , NF    , TAUX1 , TAUX2 , TAUX3 )
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS2'
+            ELSE
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1'
+              CALL QWIND1
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
      &  Z0OLD , Z0NEW , NF    , NDIRE , NPOIN2, TOLD  , TNEW  ,
      &  TAUX2 , TAUX3 , TAUX4 , TAUX5 , TAUX6 , TAUX7 )
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
-            CALL STRESS
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QWIND1'
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE STRESS'
+              CALL STRESS
      &( TAUWAV, TSTOT , F     , USNEW , TWNEW , Z0NEW ,
      &  NPOIN2, NDIRE , NF    , TAUX1 , TAUX2 , TAUX3 )
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
+              IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE STRESS'
+            ENDIF
           ELSEIF(SVENT.EQ.2) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND2'
             CALL QWIND2

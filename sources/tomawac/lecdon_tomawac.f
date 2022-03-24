@@ -347,6 +347,8 @@
       CBAJ   = MOTINT( ADRESS(1, 51) )
 !     SPREAD for Ardhuin White capping formulation
       CMOUT11= MOTINT( ADRESS(1, 52) )
+!     PARAMETRISATION
+      PARAM= MOTINT( ADRESS(1, 53) )
 !
 ! REAL KEYWORDS
 !
@@ -654,17 +656,20 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-      IF(CBAJ.EQ.1) THEN
-        LIMIT=3
-!     IT used to include non linear transfert =1
-!     Now user has to set a non linear Law. 
-!       STRIF=1
-        SVENT=1
-        SMOUT=1
-        CMOUT1=2.1D0
-        CMOUT2=0.4D0
-        ALPHA=0.0095D0
-      ENDIF
+
+!$$$      IF(CBAJ.EQ.1) THEN
+!$$$        LIMIT=3
+!$$$!     IT used to include non linear transfert =1
+!$$$!     Now user has to set a non linear Law. 
+!$$$!       STRIF=1
+!$$$        SVENT=1
+!$$$        SMOUT=1
+!$$$        CMOUT1=2.1D0
+!$$$        CMOUT2=0.4D0
+!$$$        ALPHA=0.0095D0
+!$$$      ENDIF
+      CALL SETPARAM
+
 !
       IF ((NPLEO.EQ.0.AND.NAMWXY(1:1).EQ.' ' ).AND.
      &     (NAMLEO(1:1).NE.' '.OR.NAMSPE(1:1).NE.' ')) THEN

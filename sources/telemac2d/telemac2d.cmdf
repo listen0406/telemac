@@ -1386,6 +1386,9 @@ files: declarations_tomawac.f
   tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
+  qwind1_3.f
+  stress2.f
+  setparam.f
 
 [waqtel]
 path: <root>|sources|waqtel

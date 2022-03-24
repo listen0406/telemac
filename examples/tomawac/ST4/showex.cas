@@ -36,18 +36,14 @@ SPHERICAL COORDINATES = NO
 /------------------------------------------------------------------/
 /			SOURCE_TERMS
 /------------------------------------------------------------------/
-WIND GENERATION = 1
 LINEAR WAVE GROWTH = 0
-WHITE CAPPING DISSIPATION = 3
 NON-LINEAR TRANSFERS BETWEEN FREQUENCIES = 1
 NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
 WAVE GROWTH LIMITER = 2
 /------------------------------------------------------------------/
 /			     ST4 T471f
 /------------------------------------------------------------------/
-CHARNOCK CONSTANT = 0.0095
-SHIFT GROWING CURVE DUE TO WIND = 0.006
-WIND GENERATION COEFFICIENT = 1.33
+PARAMETRISATION = 2
 /------------------------------------------------------------------/
 /			INITIAL_CONDITIONS
 /------------------------------------------------------------------/
