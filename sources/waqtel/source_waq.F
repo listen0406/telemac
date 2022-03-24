@@ -212,7 +212,7 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
-     &                           T2_1,T2_2,T1,T2,NPLAN)
+     &                           T2_1,T2_2,T2_3,T1,T2)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'

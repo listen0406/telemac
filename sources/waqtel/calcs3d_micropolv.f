@@ -2,7 +2,7 @@
                     SUBROUTINE CALCS3D_MICROPOLV
 !                   ****************************
      & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T3_1,T3_2,NPLAN)
+     &  T2_1,T2_2,T2_3,T3_1,T3_2)
 !
 !***********************************************************************
 ! WAQTEL   V8P4
@@ -36,7 +36,7 @@
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| T2_1,T2_2      |<->| 2D WORKING STRUCTURES
+!| T2_1,T2_2,T2_3 |<->| 2D WORKING STRUCTURES
 !| T3_1,T3_2      |<->| 3D WORKING STRUCTURES
 !| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
@@ -55,6 +55,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER          , INTENT(IN   ) :: NPOIN2,NPLAN
+urces/waqtel/calcs3d_micropol_2.f
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T3_1,T3_2
@@ -62,7 +63,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER I,J,IPLAN
+      INTEGER I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION            :: CC
 !
@@ -87,21 +88,27 @@
 !
 !     FIRST TRACER: SUSPENDED LOAD [SS] (IND_SS)
 !
+!
 !     BED SOURCES
       DO I=1,NPOIN2
-!       TEXP%ADR(IND_SS)%P%R(I)=T2_3%R(I)-T2_2%R(I)
         TEXP%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
       ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
 !      CALL OS ('X=Y-Z   ', X=T2_1,Y=RS,Z=T2_2                     )
 !
+!
+!     BOTTOM LAYER THICKNESS/2 : STOCKED IN T2_3==>2D TABLE
+      DO I=1,NPOIN2
+        T2_3%R(I)=0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I))
+        T2_2%R(I)=T2_2%R(I)*T2_3%R(I)
+      ENDDO
 !     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_SF)%P%R(I)= TEXP%ADR(IND_SF)%P%R(I) +
-     &  T2_2%R(I)*0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I)) - RS%R(I)
+     &  T2_2%R(I) - RS%R(I)
       ENDDO
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
@@ -134,8 +141,7 @@
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
       DO I=1,NPOIN2
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
-     &              T2_2%R(I)*
-     &              TN%ADR(IND_CSS)%P%R(I)
+     &       T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)/T2_3%R(I)
       ENDDO
 !      CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
 !     &     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS           )
@@ -145,8 +151,7 @@
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +
-     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) *
-     &                           0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I)) -
+     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
      &                           RS%R(I)*TN%ADR(IND_CSF)%P%R(I)
       ENDDO
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
