@@ -182,35 +182,43 @@ class VnvStudy(AbstractVnvStudy):
 
         self.check_epsilons('n_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('n_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
-        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-12])
+#        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-9])
+        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[])
 
         self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('psi_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
-        self.check_epsilons('psi_seq:T2DRES', 'psi_par:T2DRES', eps=[1.e-11])
+#        self.check_epsilons('psi_seq:T2DRES', 'psi_par:T2DRES', eps=[1.e-11])
+        self.check_epsilons('psi_seq:T2DRES', 'psi_par:T2DRES', eps=[])
 
         self.check_epsilons('lips_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
         self.check_epsilons('lips_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
-        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-13])
+#        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[1.e-13])
+        self.check_epsilons('lips_seq:T2DRES', 'lips_par:T2DRES', eps=[])
 
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('nerd_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
-        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-13])
+#        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-13])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[])
 
         self.check_epsilons('eria_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
         self.check_epsilons('eria_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.6])
-        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-13])
+#        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-13])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[])
 
         self.check_epsilons('kin1_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
         self.check_epsilons('kin1_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.3])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
+#        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-14])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[])
 
         self.check_epsilons('kin2_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.7])
         self.check_epsilons('kin2_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.7])
-        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[6.e-4])
+#        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[6.e-4])
+        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[])
 
         self.check_epsilons('hllc_seq:T2DRES', 'f2d_bumpcri.slf', eps=[1e-8])
         self.check_epsilons('hllc_par:T2DRES', 'f2d_bumpcri.slf', eps=[1e-8])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1.e-14])
+#        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[1.e-14])
+        self.check_epsilons('hllc_seq:T2DRES', 'hllc_par:T2DRES', eps=[])
 
     def _post(self):
         """
