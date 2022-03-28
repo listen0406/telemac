@@ -8,6 +8,8 @@ s9-gnu:build:
   tags:
     - s9
     - gnu
+  variables:
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/release
   script:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
@@ -20,7 +22,7 @@ s9-gnu-debug:build:
     - s9
     - gnu
   variables:
-    - GIT_CLONE_PATH: $CI_BUILDS_DIR-debug
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/debug
   script:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
@@ -31,7 +33,9 @@ s9-gnu:test:
   stage: test
   tags:
     - s9
-    - gnu  
+    - gnu
+  variables:
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/release
   needs: ["s9-gnu:build"]
   script:
     - source configs/pysource.S9.gfortran.sh
@@ -44,7 +48,7 @@ s9-gnu-debug:test:
     - s9
     - gnu
   variables:
-    - GIT_CLONE_PATH: $CI_BUILDS_DIR-debug
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/debug
   needs: ["s9-gnu-debug:build"]
   script:
     - source configs/pysource.S9.gfortran.debug.sh
