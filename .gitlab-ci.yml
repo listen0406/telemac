@@ -9,7 +9,7 @@ s9-gnu:build:
     - s9
     - gnu
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/pysource.S9.gfortran.sh
+    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.gfortran.sh
     - compile_telemac.py --clean
@@ -19,8 +19,10 @@ s9-gnu-debug:build:
   tags:
     - s9
     - gnu
+  variables:
+    - GIT_CLONE_PATH: $CI_BUILDS_DIR-debug
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/pysource.S9.gfortran.sh
+    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.gfortran.debug.sh
     - compile_telemac.py --clean
@@ -32,6 +34,7 @@ s9-gnu:test:
     - gnu  
   needs: ["s9-gnu:build"]
   script:
+    - source configs/pysource.S9.gfortran.sh
     - validate_telemac.py -k 2 --clean
     - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
 
@@ -40,8 +43,11 @@ s9-gnu-debug:test:
   tags:
     - s9
     - gnu
+  variables:
+    - GIT_CLONE_PATH: $CI_BUILDS_DIR-debug
   needs: ["s9-gnu-debug:build"]
   script:
+    - source configs/pysource.S9.gfortran.debug.sh
     - validate_telemac.py -k 2 --clean
     - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
   
