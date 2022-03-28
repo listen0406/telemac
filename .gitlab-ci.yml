@@ -34,22 +34,30 @@ s9-gnu:test:
   tags:
     - s9
     - gnu
+  variables:
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
+    GIT_CLEAN_FLAGS: none
   needs: ["s9-gnu:build"]
   script:
     - source configs/pysource.S9.gfortran.sh
+    - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - validate_telemac.py -k 2 --clean
-    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
+    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_CONCURRENT_ID
 
 s9-gnu-debug:test:
   stage: test
   tags:
     - s9
     - gnu
+  variables:
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
+    GIT_CLEAN_FLAGS: none
   needs: ["s9-gnu-debug:build"]
   script:
     - source configs/pysource.S9.gfortran.debug.sh
+    - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - validate_telemac.py -k 2 --clean
-    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
+    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_CONCURRENT_ID
   
 s9-gnu:deploy:
   stage: deploy
