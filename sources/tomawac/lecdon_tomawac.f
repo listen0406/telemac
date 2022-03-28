@@ -349,9 +349,9 @@
 
       SUBSTEP_SURFROL = MOTINT( ADRESS(1, 52) )
 !     SPREAD for Ardhuin White capping formulation
-      CMOUT11= MOTINT( ADRESS(1, 52) )
+      CMOUT11= MOTINT( ADRESS(1, 53) )
 !     PARAMETRISATION
-      PARAM= MOTINT( ADRESS(1, 53) )
+      PARAM= MOTINT( ADRESS(1, 54) )
 !
 
 ! REAL KEYWORDS

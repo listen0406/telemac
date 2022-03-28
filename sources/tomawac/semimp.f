@@ -5,12 +5,8 @@
      & (F    , CF   ,  XK   ,  NF   , NDIRE, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
-<<<<<<< HEAD
-     &  MDIA,  IANMDI, COEMDI, FBOR, PART)
-=======
      &  TAUX8, TAUX9, TAUX10, TAUX11, MDIA,  IANMDI, COEMDI,
-     &  FBOR )
->>>>>>> 857a3d05a (updating sources and test case showex for Ardhuin white capping model)
+     &  FBOR, PART )
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -121,11 +117,7 @@
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
      &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
-<<<<<<< HEAD
-     &  WAC_CPL_RUN, APISET, DISSIP_BREAK, BSURBR
-=======
-     &  BSURBR, PARAM
->>>>>>> 857a3d05a (updating sources and test case showex for Ardhuin white capping model)
+     &  WAC_CPL_RUN, APISET, DISSIP_BREAK, BSURBR, PARAM
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS

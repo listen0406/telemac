@@ -14,7 +14,7 @@
         SVENT=1
         SMOUT=1
         STRIF=1
-      IF (PARAM.EQ.2) THEN
+      ELSEIF (PARAM.EQ.2) THEN
         ! PARAMETRISATIOIN BAJ
         CBAJ=1
         LIMIT=3
