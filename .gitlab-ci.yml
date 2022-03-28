@@ -26,7 +26,7 @@ s9-gnu:test:
   tags:
     - s9
     - gnu  
-  needs: [s9-gnu:build]
+  needs: ["s9-gnu:build"]
   script:
     - validate_telemac.py -k 2 --clean
     - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
@@ -36,7 +36,7 @@ s9-gnu-debug:test:
   tags:
     - s9
     - gnu  
-  needs: [s9-gnu-debug:build]
+  needs: ["s9-gnu-debug:build"]
   script:
     - validate_telemac.py -k 2 --clean
     - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
