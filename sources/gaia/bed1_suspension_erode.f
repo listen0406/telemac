@@ -126,8 +126,8 @@
      &          XMVE,XMVS0(NUM_ISAND_ICLA(ISAND)),VCE,GRAV,
      &          ZERO,ZREF,AC(NUM_ISAND_ICLA(ISAND)),
      &          CSTAEQ%ADR(NUM_ISAND_ICLA(ISAND))%P,
-     &          QSCL_C%ADR(NUM_ISAND_ICLA(ISAND))%P,
-     &          ICQ,U2D,V2D,CSRATIO,DEBUG,
+     &                QSCL_C%ADR(NUM_ISAND_ICLA(ISAND))%P,             
+     &          ICQ,U2D,V2D,CSRATIO%ADR(NUM_ISAND_ICLA(ISAND))%P,DEBUG,
      &          RATIO_TOCE%ADR(NUM_ISAND_ICLA(ISAND))%P)
               ELSE
                 DO IPOIN=1,NPOIN

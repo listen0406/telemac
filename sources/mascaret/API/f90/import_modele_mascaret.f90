@@ -370,9 +370,6 @@
             else if ( index(typeFic, 'listing_liaison') > 0) THEN
                FichierListingLiaison%Nom = nomFic
                Modele%FichierListingLiaison%Nom = nomFic
-            else if ( index(typeFic, 'listing') > 0) THEN
-               FichierListing%Nom = nomFic
-               Modele%FichierListing%Nom = nomFic
             else if ( index(typeFic, 'res_casier') > 0) THEN
                FichierResultatCasier%Nom = nomFic
                Modele%FichierResuCasier%Nom = nomFic
@@ -382,9 +379,6 @@
             else if ( index(typeFic, 'res_liaison') > 0) THEN
                FichierResultatLiaison%Nom = nomFic
                Modele%FichierResuLiaison%Nom = nomFic
-            else if ( index(typeFic, 'res') > 0) THEN
-               FichierResultat%Nom = nomFic
-               Modele%FichierResultat%Nom = nomFic
             else if ( index(typeFic, 'lig') > 0) THEN
                FichierLigne%Nom = nomFic
             else if ( index(typeFic, 'tracer_conc') > 0) THEN
@@ -400,6 +394,12 @@
             else if ( index(typeFic, 'tracer_res') > 0) THEN
                FichierResuTracer%Nom = nomFic
                Modele%Tracer%FichierResuTracer%Nom = nomFic
+            else if ( index(typeFic, 'res') > 0) THEN
+               FichierResultat%Nom = nomFic
+               Modele%FichierResultat%Nom = nomFic  
+            else if ( index(typeFic, 'listing') > 0) THEN
+               FichierListing%Nom = nomFic
+               Modele%FichierListing%Nom = nomFic          
             end if
          end do
       endif

@@ -1,17 +1,18 @@
-\chapter{Siphon}
+\chapter{Culvert modelling (siphon)}
 \section{Purpose}
 
 To demonstrate that \telemac{2D} can solve the flow in a culvert considered as
 an internal singularity, under the form of a couple of source and sink nodes.
 Also to show that \telemac{2D} can compute tracer dispersion.
 
-\section{Approach}
+%\section{Approach}
+\section{Description}
 
 Two square tanks are connected hydraulically by a culvert. The culvert is
 represented by a couple of source / sink nodes, one in each tank. The water
 level and the tracer concentration are initially higher in the left tank.
 
-\section{Geometry and mesh}
+\subsection{Geometry and mesh}
 
 \begin{itemize}
 \item  Two identical square tanks are located 100~m apart,
@@ -27,7 +28,7 @@ The mesh is regular. It is made up with squares split into 2 triangles.
 \item Maximum size range: $\sqrt{200}$ = 14.14~m.
 \end{itemize}
 
-\section{Boundaries}
+\subsection{Boundaries}
 
 \begin{itemize}
 \item Solid walls with slip condition in the domain.
@@ -39,11 +40,11 @@ Bottom:
 \item Strickler formula with friction coefficient = 20~m$^{1/3}$/s.
 \end{itemize}
 
-\section{Physical Parameters}
+\subsection{Physical Parameters}
 
 Turbulence: Model of constant viscosity with velocity diffusivity = 1~m$^2$/s.
 
-\section{Numerical Parameters}
+\subsection{Numerical Parameters}
 
 Type of advection:
 \begin{itemize}
@@ -109,7 +110,8 @@ a tracer.
 \begin{figure}
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/Mesh.png}
-\caption{Mesh of the domain}\label{fig:siphon:mesh}
+\caption{Mesh of the domain.}
+\label{fig:siphon:mesh}
 \end{figure}
 \begin{figure}
 \centering

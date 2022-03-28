@@ -17,6 +17,7 @@ try:
 except ImportError:
     ML_AVAIL = False
 
+from execution.telemac_cas import get_dico, TelemacCas
 from utils.exceptions import TelemacException
 
 # _____             ________________________________________________
@@ -103,13 +104,14 @@ def add_bnd(input_file):
     mesh_file_2d.write(input_file, 0)
 
 
-def build_cas(extens, input_format, input_file,
+def build_cas(cas, extens, input_format, input_file,
               output_format, output_file,
               srf_bnd, debug,
               bnd_file, log_file):
     """
     Build the steering file for stbtel
 
+    @param cas (TelemacCas) Stbtel steering file
     @param extens (string) Parrallel extension 00000-00000
     @param input_format (string) Format of the input file
     @param input_file (string) Path of the input file
@@ -122,35 +124,27 @@ def build_cas(extens, input_format, input_file,
 
     @return the steering file
     """
-    # Building canvas for steering file
-    ldebug = 'YES' if debug else 'NO'
-    lsrf_bnd = 'YES' if srf_bnd else 'NO'
-    # Additional files
-    # # input files
-    in_add_file = ''
+    cas.set("CONVERTER", True)
+    cas.set("DEBUG", debug)
+    cas.set("INPUT FILE FORMAT", input_format)
+    cas.set("INPUT FILE", input_file + extens)
+    cas.set("BOUNDARY CONDITION IN SERAFIN FORMAT", srf_bnd)
     if bnd_file:
-        in_add_file += "BOUNDARY FILE : '%s' \n" % (bnd_file + extens)
+        cas.set("BOUNDARY FILE", bnd_file + extens)
     if log_file:
-        in_add_file += "LOG FILE : '%s' \n" % (log_file + extens)
-    # # Output files
-    out_add_file = ''
+        cas.set("LOG FILE", log_file + extens)
+
+    cas.set("OUTPUT FILE", output_file + extens)
+    cas.set("OUTPUT FILE FORMAT", output_format)
+
     if bnd_file:
         if output_format in ["SERAFIN", "CGNS", "SERAFIND"]:
-            out_add_file += "OUTPUT BOUNDARY FILE : '%s'\n" % \
-                            (output_file[:-3] + 'cli' + extens)
-        if output_format == "MED":
-            out_add_file += "OUTPUT BOUNDARY FILE : '%s'\n" % \
-                            (output_file[:-3] + 'bnd' + extens)
+            output_bnd = output_file[:-3] + 'cli' + extens
+        else:
+            output_bnd = output_file[:-3] + 'cli' + extens
+        cas.set("OUTPUT BOUNDARY FILE", output_bnd)
 
-    return CAS_CANVAS.format(
-        debug=ldebug,
-        input_format=input_format,
-        input_file=input_file + extens,
-        srf_bnd=lsrf_bnd,
-        in_add_file=in_add_file,
-        output_format=output_format,
-        output_file=output_file + extens,
-        out_add_file=out_add_file)
+    return cas
 
 
 def run_converter(action, input_file, output_file, root_dir, bnd_file,
@@ -199,13 +193,16 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
             extens = str(ndomains - 1).zfill(5) + '-' + str(idom).zfill(5)
 
         # Treatment in case we are doing a refinement
-        cas = build_cas(extens, input_format, input_file,
+        cas_name = 'stb' + extens + ".cas"
+        cas = TelemacCas(cas_name, get_dico("stbtel"), access='w')
+        cas = build_cas(cas, extens, input_format, input_file,
                         output_format, output_file, srf_bnd, debug,
                         bnd_file, log_file)
-        # Writting the steering file
-        cas_name = 'stb' + extens + ".cas"
-        with open(cas_name, "w") as fobj:
-            fobj.write(cas)
+        # Writting the steering file (removing existing one)
+        if os.path.exists(cas_name):
+            os.remove(cas_name)
+        cas.write(cas_name)
+        del cas
         # Running stbtel
         path_stbtel = "stbtel.py"
         if root_dir is not None:
@@ -215,7 +212,10 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         if root_dir is not None:
             stbtel_args += ["-r", root_dir]
         print("Calling: " + " ".join(stbtel_args))
-        code = sp.call(stbtel_args)
+        if sys.platform == "win32":
+            code = sp.call(stbtel_args, shell=True)
+        else:
+            code = sp.call(stbtel_args)
 
         if code != 0:
             sys.exit(code)

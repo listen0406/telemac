@@ -49,7 +49,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:SISRES',
                             'fis_Bar_Test_Random.slf',
-                            eps=[0.02, 0.03, 0.007, 0.007, 0.004, 0.2, 0.009])
+                            eps=[0.02, 0.03, 0.008, 0.007, 0.004, 0.2, 0.009])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:SISRES',
@@ -64,7 +64,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_Bar_Test_Random.slf',
-                            eps=[0.02, 0.03, 0.007, 0.004, 0.009])
+                            eps=[0.02, 0.03, 0.008, 0.004, 0.009])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',

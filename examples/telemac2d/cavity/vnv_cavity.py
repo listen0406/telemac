@@ -55,7 +55,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_cavity.slf',
-                            eps=[0.01, 5e-3, 6e-4, 6e-4, 1e-8, 1e-5])
+                            eps=[0.01, 6e-3, 6e-4, 6e-4, 1e-8, 1e-5])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
@@ -153,6 +153,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WATER DEPTH',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Water depth (m)',
                    filled_contours=True,
                    fig_size=(20, 7),
                    fig_name='img/Water_depth')
@@ -161,6 +162,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(20, 7),
                    fig_name='img/Velocity')
@@ -172,6 +174,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[11, 17],
                    ylim=[3, 6],
                    record=0,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_name='img/VelocityROIt0',
                    streamlines=True)

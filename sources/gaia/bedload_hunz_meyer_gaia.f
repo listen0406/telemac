@@ -3,10 +3,10 @@
 !                 **********************************
 !
      &  (TOB, MU, ACLADM, UNLADM, NPOIN, DENS, XMVE, GRAV, DCLA, AC,
-     &    TETAP, AHUNZI, ACP, HIDING, QSC,XMVS)
+     &    TETAP, AHUNZI, ACP, HIDING, QSC, XMVS, SLOPEFF, COEFCR)
 !
 !***********************************************************************
-! GAIA
+! GAIA  V8P3
 !***********************************************************************
 !
 !>@brief Hunziker bedload formulation (1995)
@@ -29,6 +29,8 @@
 !>@param[in]     UNLADM Mean diameter of under-layer
 !>@param[in]     XMVE   Fluid density
 !>@param[in]     XMVS   Sediment density
+!>@param[in]     SLOPEFF Formula for slope effect                  
+!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,
@@ -39,66 +41,51 @@
 !
       ! 2/ GLOBAL VARIABLES
       ! -------------------
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU, ACLADM, UNLADM
-      INTEGER,          INTENT(IN)    :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TOB, MU, ACLADM, UNLADM, TETAP
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: COEFCR
+      INTEGER,          INTENT(IN)    :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, XMVE, GRAV, DCLA, AC,XMVS
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: TETAP, AHUNZI ! WORK ARRAY T1, T2
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP           ! WORK ARRAY T3
-      TYPE(BIEF_OBJ),   INTENT(INOUT)   :: HIDING, QSC
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: AHUNZI, ACP ! WORK ARRAY T1, T2
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: HIDING, QSC
 !
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER          :: I
-      DOUBLE PRECISION :: C1, C2
+      DOUBLE PRECISION :: C1
 !======================================================================!
 !======================================================================!
 !                               PROGRAM                                !
 !======================================================================!
 !======================================================================!
-      ! ************************************* !
-      ! I - ADIMENSIONAL SKIN STRESS          !
-      ! ************************************* !
-      C1 = 1.D0/(DENS*XMVE*GRAV*DCLA)
-      C2 = 5.D0*SQRT(GRAV*DENS*DCLA**3)
-      CALL OS('X=CYZ   ', X=TETAP, Y=TOB, Z=MU, C=C1)
+      CALL CPSTVC(QSC,ACP)
+      CALL OS('X=C     ', X=ACP, C=AC)
 !
-!     CHANGED BY JMH ON 28/10/2009 AFTER MODIFICATIONS BY
-!     REBEKKA KOPMANN TRANSMITTED BY JACEK JANKOWSKI
-!     CALL OS('X=+(Y,C)', X=TETAP , Y=TETAP, C= 1.D-06 )
-      CALL OS('X=+(Y,C)', X=TETAP , Y=TETAP, C= 1.D-02 )
+!     SLOPE EFFECT: SOULBY FORMULATION
 !
-      CALL OS('X=Y**C  ', X=AHUNZI, Y=TETAP, C=-1.5D0  )
-      CALL OS('X=CX    ', X=AHUNZI, C= 0.011D0)
-      CALL OS('X=X+C   ', X=AHUNZI, C=-0.3D0  )
-!
-! RK COMMENT:
-! BEWARE: AHUNZI CAN BECOME SO LARGE THAT THE HIDING FACTOR BECOMES
-! INFINITE; HUNZIKER HIMSELF SUGGESTS THAT IT BE CAPPED TO 2.3.
-! THIS INITIALLY ADOPTS A LIMIT OF APPROXIMATELY 10.
-! (WHICH IS APPARENT IN TETAP BEING SET TO VALUES .GE. 0.01)
-!
-!     REMARK BY JMH: I WOULD STRONGLY RECOMMEND A SINGLE LOOP
-!                    WITH THE WHOLE FORMULA, INSTEAD OF PILING
-!                    UP CALLS TO OS
-!
-      DO I = 1, NPOIN
-        HIDING%R(I) = (DCLA/ACLADM%R(I))**(-AHUNZI%R(I))
-      ENDDO
-      ! ************************************************* !
-      ! IV - CORRECTS THE ADIMENSIONAL CRITICAL STRESS    !
-      ! ************************************************* !
-      CALL OS('X=Y/Z   ', X=ACP, Y=UNLADM, Z=ACLADM)
-      CALL OS('X=Y**C  ', X=ACP, Y=ACP   , C=0.33D0)
-      CALL OS('X=CX    ', X=ACP, C=AC)
-      ! ********************* !
-      ! V - TRANSPORT RATE    !
-      ! ********************* !
-      CALL OS('X=Y-Z   ', X=QSC, Y=TETAP , Z=ACP )
-      CALL OS('X=+(Y,C)', X=QSC, Y=QSC   , C=0.D0)
-      CALL OS('X=XY    ', X=QSC, Y=HIDING)
-      CALL OS('X=Y**C  ', X=QSC, Y=QSC   , C=1.5D0)
+      IF(SLOPEFF.EQ.2) THEN
+        CALL OS('X=XY    ', X=ACP, Y=COEFCR )
+      ENDIF
 
-      CALL OS('X=CX    ', X=QSC, C=C2)
+      
+      C1 = 5.D0*SQRT(GRAV*DENS*DCLA**3)
+
+      DO I =1,NPOIN
+
+! ADIMENSIONAL SKIN STRESS
+! BEWARE: AHUNZI CAN BECOME SO LARGE THAT THE HIDING FACTOR BECOMES
+! INFINITE; HUNZIKER HIMSELF SUGGESTS THAT IT BE CAPPED TO 2.3 .
+         AHUNZI%R(I) = MIN(0.011D0 * TETAP%R(I)**(-1.5D0)-0.3D0,2.3D0)
+
+! CORRECTS THE ADIMENSIONAL CRITICAL STRESS ACCORDING HIDING
+         ACP%R(I) = ACP%R(I) * (UNLADM%R(I)/ACLADM%R(I))**0.33D0 
+! HIDING         
+         HIDING%R(I) = (DCLA/ACLADM%R(I))**(-AHUNZI%R(I))
+!     
+! TRANSPORT RATE    !
+         QSC%R(I) = MAX(TETAP%R(I) - ACP%R(I), 0.D0)
+         QSC%R(I) = C1 * (QSC%R(I) * HIDING %R(I))**1.5D0
+      ENDDO
+
 !======================================================================!
 !     SOLID DISCHARGE IS TRANSFORMED IN [kg/(m*s)]
 !

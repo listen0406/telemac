@@ -11,7 +11,7 @@ with a flat horizontal bottom without slope (at elevation -20~m)
 and a 2~m diameter cylinder inside the domain
 (its center is located at coordinates (0;0)).
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The computation is initialised with a constant elevation equal to -18~m
 and no velocity.
@@ -29,7 +29,7 @@ linearly increasing from 0 to 32~m$^3$/s during the first 10~s,
 
 Thompson boundary conditions are used for both liquid boundaries.
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The mesh (Figure \ref{t2d:Negretti2D:fig:meshH})
 is rather refined and is made of 33,598 triangular elements (17,178 nodes).
@@ -52,7 +52,7 @@ with solver accuracy equal to 10$^{-16}$ and
 the implicitation coefficients
 for depth and velocities are both equal to 0.6.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 The Spalart-Allmaras model is used for turbulence modelling
 (\telkey{TURBULENCE MODEL} = 6)

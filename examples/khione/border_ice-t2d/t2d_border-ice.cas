@@ -22,7 +22,7 @@ RESULTS FILE                 = 'r2d_border-ice.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'B,U,V,H,S,T1'
 /
 GRAPHIC PRINTOUT PERIOD          = 60
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 180
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 1800

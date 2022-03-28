@@ -76,6 +76,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res,
                    poly=[[0, 1], [30, 1]],
+                   y_label='z (m)',
                    record=-1,
                    plot_mesh=True,
                    fig_size=(20, 10),
@@ -99,6 +100,7 @@ class VnvStudy(AbstractVnvStudy):
                    poly=[[0, 1], [30, 1]],
                    fig_size=(20, 10),
                    record=0,
+                   cbar_label='Salinity (g/L)',
                    filled_contours=True,
                    fig_name='img/lock_initial_salinity')
 
@@ -107,7 +109,9 @@ class VnvStudy(AbstractVnvStudy):
                    res,
                    poly=[[0, 1], [30, 1]],
                    fig_size=(20, 10),
+                   y_label='z (m)',
                    record=-1,
+                   cbar_label='Salinity (g/L)',
                    filled_contours=True,
                    fig_name='img/lock-exchange_dpwaveq_PSI2_5corr')
 

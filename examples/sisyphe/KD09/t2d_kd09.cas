@@ -19,7 +19,7 @@ DURATION                        = 1.0
 MASS-BALANCE                    = YES
 INFORMATION ABOUT SOLVER        = YES
 GRAPHIC PRINTOUT PERIOD         = 1000
-LISTING PRINTOUT PERIOD         = 100
+LISTING PRINTOUT PERIOD         = 500
 /----------------------------------------------------------------------/
 /
 /----------------------------------------------------------------------/

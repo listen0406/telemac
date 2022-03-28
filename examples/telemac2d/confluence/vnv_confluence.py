@@ -93,6 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_vnv_seq_t2dres,
                    record=0,
+                   cbar_label='Bottom elevation (m)',
                    filled_contours=True,
                    fig_size=(9, 3),
                    fig_name='img/bathy')
@@ -101,6 +102,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WATER DEPTH',
                    res_vnv_seq_t2dres,
                    record=-1,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(9, 3),
                    fig_name='img/waterDepth')
@@ -109,6 +111,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY',
                    res_vnv_seq_t2dres,
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    fig_size=(9, 3),
                    fig_name='img/velocity')
@@ -119,6 +122,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[-6.5, -4.0],
                    ylim=[0., 1.1],
                    record=-1,
+                   cbar_label='Velocity (m/s)',
                    filled_contours=True,
                    grid_resolution=[50, 50],
                    streamlines=True,

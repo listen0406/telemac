@@ -80,6 +80,14 @@ class VnvStudy(AbstractVnvStudy):
         vnv_sans_wacres = self.get_study_file('vnv_sans:WACRES')
         res_vnv_sans_wacres = TelemacFile(vnv_sans_wacres)
 
+        # Plotting mesh
+        vnv_plot2d('',
+                   res_vnv_1_wacres,
+                   record=-1,
+                   plot_mesh=True,
+                   fig_size=(12, 2),
+                   fig_name='img/mesh')
+
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,

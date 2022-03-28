@@ -62,8 +62,9 @@ class VnvStudy(AbstractVnvStudy):
                 'WAVE HEIGHT HM0',
                 res_vnv_1_wacres,
                 'WAVE HEIGHT HM0',
-                points=[[10, 10]],
-                points_labels=['point (10, 10)'],
+                points=[[0, 0]],
+                points_labels=['point (0, 0)'],
+                x_label='time (s)',
                 fig_size=(12, 7),
                 fig_name='img/timeseries')
 
@@ -72,7 +73,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_wacgeo,
                    plot_mesh=True,
-                   fig_size=(12, 7),
+                   fig_size=(6, 6),
                    fig_name='img/mesh')
 
 

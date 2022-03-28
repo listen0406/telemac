@@ -412,14 +412,15 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
                 raise TelemacException('\nLibrary missing:\n        '+l)
             lib_files = l + ' ' + lib_files
     lib = homeres[ename]['deps'][len(homeres[ename]['deps'])-1]
-    if lib == emdul:
-        lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            'lib'+eprog+cfg['SYSTEM']['sfx_lib'])
-    else:
-        lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-            'lib'+lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
+    prefix = ''
+    if lib != emdul:
+        prefix = lib+'4'
+    lib_name = prefix+eprog
+    lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', 'lib'+lib_name+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
         raise TelemacException('\nLibrary missing:\n        '+lib_file)
+    if 'dyn' in cfg.get('options', []):
+        lib_file = '-l' + lib_name
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][emdul]:

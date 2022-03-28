@@ -105,13 +105,17 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('ELEVATION Z',
                    res_vnv_1_t3dres,
                    plot_mesh=True,
+                   fig_size=(6, 6),
                    fig_name='img/Mesh')
-        # Plotting Vercial Mesh
+
+        # Plotting Vertical Mesh
         vnv_plot2d('ELEVATION Z',
                    res_vnv_1_t3dres,
                    poly=[[0, 10], [20, 10]],
+                   y_label='z (m)',
                    record=0,
                    plot_mesh=True,
+                   fig_size=(10, 3),
                    fig_name='img/MeshV')
 
         records = [(0, '0'),

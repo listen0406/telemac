@@ -13,6 +13,7 @@ GLOBAL RESULT FILE = 'glob.slf'
 PUNCTUAL RESULTS FILE ='littoral2D.spe'
 ABSCISSAE OF SPECTRUM PRINTOUT POINTS= 500
 ORDINATES OF SPECTRUM PRINTOUT POINTS= 100
+FORTRAN FILE = 'Tom_user_fortran'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
@@ -68,3 +69,4 @@ NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
 /=========== 2 : Thornton et Guza (1983)
 DEPTH-INDUCED BREAKING DISSIPATION = 1
+LIMIT SPECTRUM MODIFIED BY USER = YES

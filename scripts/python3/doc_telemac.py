@@ -30,7 +30,8 @@ MODULE_LIST = ['artemis',
                'gaia',
                'nestor',
                'khione',
-               'coupling']
+               'coupling',
+               'courlis']
 
 MISC_LIST = ['developer_guide',
              'software_quality_plan',
@@ -571,7 +572,7 @@ use the options --validation/reference/user/release/theory to compile only one
         # list of what to do for the module
         todo = []
         if options.validation or doall:
-            if code_name not in ['artemis', 'telapy', 'coupling']:
+            if code_name not in ['artemis', 'telapy', 'coupling', 'courlis']:
                 # Building Validation LaTeX file
                 doc_dir = path.join(root, 'documentation',
                                     code_name, 'validation')
@@ -592,7 +593,10 @@ use the options --validation/reference/user/release/theory to compile only one
                                    case+'\n'
                 todo.append('validation')
         if options.reference or doall:
-            if code_name not in ['telapy', 'mascaret', 'nestor', 'coupling']:
+            if code_name not in ['telapy',
+                                 'mascaret',
+                                 'nestor',
+                                 'coupling']:
                 # Path to the dictionary
                 dictionary = path.join(root, 'sources', code_name,
                                        code_name+'.dico')
@@ -606,6 +610,12 @@ use the options --validation/reference/user/release/theory to compile only one
                 exe_path = path.join(\
                         root, 'builds', CFGS.cfgname,
                         'bin', 'damocles'+cfg['SYSTEM']['sfx_exe'])
+                if code_name == 'courlis':
+                    dictionary = path.join(root,
+                                           'sources',
+                                           'mascaret',
+                                           'mascaret.dico')
+                print(dictionary)
                 generate_ref_from_dict(\
                         exe_path, dictionary, latex_file, lng,
                         options.cleanup or options.fullcleanup,
@@ -617,7 +627,7 @@ use the options --validation/reference/user/release/theory to compile only one
                 todo.append('user')
         if options.theory_guide or doall:
             # theory guide only available for telemac3d
-            if code_name in ['telemac3d', 'mascaret', 'waqtel']:
+            if code_name in ['telemac3d', 'mascaret', 'waqtel', 'courlis']:
                 todo.append('theory_guide')
         for doc_type in todo:
             print('\n     ~> Compilation of the {} documentation'\

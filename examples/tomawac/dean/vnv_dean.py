@@ -76,19 +76,21 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot1d_polylines(\
                 'WAVE HEIGHT HM0',
                 res_vnv_1_wacres,
-                legend_labels="wave height HM0 at t=0.0s",
+                legend_labels="wave height HM0 at t=480.0s",
                 poly=[[0, 6], [300, 6]],
                 record=-1,
-                fig_size=(12, 7),
+                fig_size=(12, 4),
                 fig_name='img/section1d')
 
         # Plotting BOTTOM at -1
         vnv_plot2d('BOTTOM',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Bottom elevation (m)',
+                   plot_mesh=True,
                    filled_contours=True,
-                   cmap_name='YlGnBu',
-                   fig_size=(12, 7),
+#                   cmap_name='YlGnBu',
+                   fig_size=(12, 4),
                    fig_name='img/mesh')
 
 
@@ -97,8 +99,8 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-                   cmap_name='Greens',
-                   fig_size=(12, 7),
+#                   cmap_name='Greens',
+                   fig_size=(12, 4),
                    fig_name='img/kmoyen')
 
         # Closing files

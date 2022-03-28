@@ -9,8 +9,9 @@
 %
 This test case shows how \tomawac calculate the spectrum when there is a wind
 that is turning. It illustrates the phenomena of white capping and quadruplet
-interactions.  This document is a short translation of the french 'doc'
-version. One can find more details in {\it turning\_wind/doc/turningwind.doc}
+interactions.
+%This document is a short translation of the french 'doc'
+%version. One can find more details in {\it turning\_wind/doc/turningwind.doc}
 
 %
 \section{Description of the problem}
@@ -20,17 +21,7 @@ homogeneous  propagation step is inhibited and no boundary condition are given.
 So the domain of computation can be reduced to a few points as the solution is
 homogeneous and finally we focus on only one of them. The domain is finally
 very simple (see Figure \ref{mailTW})
-% - Reference:
-%     This part gives the reference solution we are comparing to and
-%     explicits the analytical solution when available;
 
-
-% - Physical parameters:
-%     This part specifies the geometry, details all the physical parameters
-%     used to describe both porous media (soil model in particularly) and
-%     solute characteristics (dispersion/diffusion coefficients, soil <=> pollutant interactions...)
-%
-%
 \section{Physical parameters}
 %
 The modulus of the wind is constant, equal to 20~m/s. Initially the direction
@@ -50,7 +41,7 @@ The mesh is very simple as there are 5 nodes and 4 triangles. That also means
 that this case can not be run in parallel.
 \begin{figure} [!h]
 \centering
-\includegraphics[width=0.5\textwidth]{maillage.png}
+\includegraphicsmaybe{[width=0.5\textwidth]}{../img/mesh.png}
  \caption{Mesh of the domain}
 \label{mailTW}
 \end{figure}
@@ -78,10 +69,6 @@ Time duration is set to 115200~s (32~h), time step is equal to 900~s, the
 spectro-angular mesh has 12 angles and 26 frequences spread on a geometric
 progression common ratio 1.1 with a minimum of 0.04177248~Hz.
 
-% - Results:
-%     We comment in this part the numerical results against the reference ones,
-%     giving understanding keys and making assumptions when necessary.
-%
 %
 \section{Results}
 %
@@ -123,6 +110,6 @@ terms might give better results.
 \begin{figure} [!h]
 \centering
 \includegraphicsmaybe{[width=0.8\textwidth]}{../img/timeseries.png}
- \caption{WAVE HEIGHT HM0 when winds changes for the last calculation.}
+ \caption{WAVE HEIGHT HM0 when winds changes}
 \label{resturningwind}
 \end{figure}

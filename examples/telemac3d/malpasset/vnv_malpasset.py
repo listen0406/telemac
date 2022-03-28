@@ -150,11 +150,89 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot2d import plot2d_scalar_filled_contour
+        from postel.plot2d import plot2d_scalar_filled_contour,plot2d_triangle_mesh
         from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
+        from postel.deco_vnv import decoVNV
         import matplotlib.pyplot as plt
         from os import path
         import numpy as np
+
+        # Getting geometry file
+        geo, _ = self.get_study_res('vnv_1:T3DGEO', load_bnd=True, module="T3D")
+        geo_large, _ = self.get_study_res('vnv_8:T3DGEO', load_bnd=True, module="T3D")
+
+        # Plotting mesh
+        vnv_plot2d('',
+                   geo,
+                   plot_mesh=True,
+                   fig_size=(13, 7),
+                   fig_name='img/Mesh_small',
+                   annotate_bnd=True)
+
+        vnv_plot2d('',
+                   geo,
+                   plot_mesh=True,
+                   fig_size=(14, 8),
+                   xlim=[4500., 5500.],
+                   ylim=[3900., 4500.],
+                   fig_name='img/Mesh_small_dam',
+                   annotate_bnd=True)
+
+        vnv_plot2d('',
+                   geo_large,
+                   plot_mesh=True,
+                   fig_size=(13, 7),
+                   fig_name='img/Mesh_large',
+                   annotate_bnd=True)
+
+        #----------------------------------------------------------------------
+        # Plotting BOTTOM at 0
+        #
+        # Physical model points locations
+        P6 = [4947, 4289]
+        P7 = [5717, 4407]
+        P8 = [6775, 3869]
+        P9 = [7128, 3162]
+        P10 = [8585, 3443]
+        P11 = [9674, 3085]
+        P12 = [10939, 3044]
+        P13 = [11724, 2810]
+        P14 = [12723, 2485]
+
+        # Transformers locations
+        A = [5550, 4400]
+        B = [11900, 3250]
+        C = [13000, 2700]
+        point_list = [A, B, C, P6, P7, P8, P9, P10, P11, P12, P13, P14]
+        point_labels = ['A', 'B', 'C', 'P6', 'P7', 'P8', 'P9', 'P10', \
+                        'P11', 'P12', 'P13', 'P14']
+
+        # Plot bottom with point locations
+        plt.style.use('default')
+        plt.rcParams.update(decoVNV)
+        fig, ax = plt.subplots(1, 1, figsize=(14, 6))
+        mesh = geo.tri
+        bottom = geo.get_data_value('BOTTOM', 0)
+        plot2d_triangle_mesh(ax, mesh, color='k', linewidth=0.1, alpha=.5)
+        plot2d_scalar_filled_contour(fig, ax, mesh, bottom,
+                                     vmin=-20, vmax=100, nv=13,
+                                     x_label='x (m)',y_label='y (m)',
+                                     extend='both',
+                                     data_name='bottom (m)', colorbar=True)
+        for i, pt in enumerate(point_list):
+            lab = point_labels[i]
+            if i > 2:
+                plt.plot(pt[0], pt[1], marker='x', markersize=6, color='k')
+                plt.annotate(lab, xy=pt, xytext=(pt[0]+100, pt[1]-200))
+            else:
+                plt.plot(pt[0], pt[1], marker='d', markersize=8, color='r')
+                plt.annotate(lab, xy=pt, xytext=(pt[0]-200, pt[1]+100))
+        fig_name = "img/bathymetry"
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+        plt.close('all')
+
+        #----------------------------------------------------------------------
         RFO1 = self.get_study_file('vnv_1:T3DRFO')
         RFO2 = self.get_study_file('vnv_3:T3DRFO')
         RFO3 = self.get_study_file('vnv_5:T3DRFO')

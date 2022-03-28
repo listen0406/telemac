@@ -117,7 +117,7 @@
       IF(.NOT.SECOND_SUSP_STEP) THEN
         CALL GAIA_PREPARE_STEP
      &  (H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
-     &   HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, SUSP_TEL,
+     &   HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      &   T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
 !
 !       BEDLOAD COMPUTATION
@@ -138,7 +138,7 @@
      &         MESH,LIEBOR,LIMTEC,MASKTR,
      &         IT1,T1,T2,T3,T4,T5,T6,T7,T8,T9,
      &         T10,T11,T12,T13,UNORM,AC,DT,
-     &         BREACH,CALFA_CL,COEFPN,HIDING,
+     &         BREACH,CALFA_CL,COEFPN,COEFCR,HIDING,
      &         QSCL_C,QSCL_S,QS_C,QSCLXC,QSXC,QSCLYC,
      &         QSYC,SALFA_CL,ENTET,
      &         SECCURRENT,SLOPEFF,PHISED,DEVIA,BETA2,BIJK,
@@ -212,7 +212,7 @@
 !          AND UPDATES AFTER THIS COMPUTATION
 !=====================================================================
 
-      CALL GAIA_BALANCE(ZF_TEL)
+      CALL GAIA_BALANCE(ZF_TEL,TELNIT)
 !
 !=====================================================================
 !            PRINTS OUT RESULTS AT THIS TIMESTEP

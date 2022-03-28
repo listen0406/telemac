@@ -19,7 +19,7 @@ RESULTS FILE                 = 'ini_trapeze.slf'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S'
 /
 GRAPHIC PRINTOUT PERIOD          = 30
-LISTING PRINTOUT PERIOD          = 30
+LISTING PRINTOUT PERIOD          = 300
 MASS-BALANCE                     = YES
 TIME STEP                        = 2.
 NUMBER OF TIME STEPS             = 3600

@@ -26,21 +26,21 @@ The bathymetry is shown in Figure \ref{t3d:Wesel:Bathy}.
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/wesel_mesh0.png}
-\caption{Horizontal mesh}
+\caption{Horizontal mesh.}
 \label{t3d:Wesel:mesh}
 \end{figure}
 
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/vertical_grid.png}
-\caption{Vertical discretisation with 3 planes}
+\caption{Vertical discretisation with 3 planes.}
 \label{t3d:Wesel:vertical_grid}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/Bathy.png}
-\caption{Bathymetry}
+\caption{Bathymetry.}
 \label{t3d:Wesel:Bathy}
 \end{figure}
 
@@ -58,7 +58,7 @@ The initial velocities are set to zero.
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface0.png}
-\caption{Initial water levels}
+\caption{Initial water levels.}
 \label{t3d:Wesel:free_surface0}
 \end{figure}
 
@@ -80,16 +80,15 @@ dimension and 0.1 m$^2$/s for the vertical dimension.
 This very high horizontal value stabilises the simulation.
 Typically values of one to two orders of magnitudes lower are applied.
 
-\section{Numerical parameters}
+\subsection{Numerical parameters}
 12 h are simulated with a time step of 50 s to ensure steady state conditions.
 Figure \ref{t3d:Wesel:fluxes} shows that the flux at the outlet equals the flux
 at the inlet at the end of the simulation time.
-The non-hydrostatic version is applied and the PSI-type MURD scheme is used for
+The non-hydrostatic version is applied and the NERD scheme (\# 13) is used for
 the advection type.
 Relatively low accuracies of 10$^{-4}$ for propagation and pressure
 and $10^{-5}$ for diffusion of velocities are chosen.
 Full implicit conditions are set for depth and velocities.
-
 
 \section{Results}
 
@@ -109,35 +108,35 @@ that the friction should be increased for a perfect agreement.
 %\begin{figure} [h!]
 %\centering
 %\includegraphicsmaybe{[width=\textwidth]}{../img/Velocity_tf_pos.png}
-%\caption{Final velocities}
+%\caption{Final velocities.}
 %\label{t3d:Wesel:velocity}
 %\end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/FreeSurface.png}
-\caption{Final water levels}
+\caption{Final water levels.}
 \label{t3d:Wesel:free_surface}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/veloV.png}
-\caption{Velocities in a cross section at the straight part of the river}
+\caption{Velocities in a cross section at the straight part of the river.}
 \label{t3d:Wesel:velo_cross}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/diff_free_surface.png}
-\caption{Comparison of measured and simulated final water levels along river axis}
+\caption{Comparison of measured and simulated final water levels along river axis.}
 \label{t3d:Wesel:diff_waterlevels}
 \end{figure}
 
 \begin{figure} [h!]
 \centering
 \includegraphicsmaybe{[width=\textwidth]}{../img/fluxes.png}
-\caption{Evolution of inlet and outlet fluxes}
+\caption{Evolution of inlet and outlet fluxes.}
 \label{t3d:Wesel:fluxes}
 \end{figure}
 
@@ -156,4 +155,3 @@ a low solver accuracy, a full implicit scheme and a high turbulent viscosity.
 %mit einem 2D-tiefengemittelten morphologischen Modell}, Thesis, Universität Karlsruhe (TH), Karlsruhe.\newline
 
 %Savova, S.: (2004) \textit {Datengrundlage für den Testfall Wesel-Xanten}, Report, BAW, Karlsruhe.\newline
-

@@ -80,13 +80,13 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res,
                    plot_mesh=True,
-                   fig_size=(10, 4.5),
+                   fig_size=(7., 7.),
                    fig_name='img/res_mesh')
 
         # Plotting 3D mesh section (vertical mesh)
         vnv_plot2d('ELEVATION Z',
                    res,
-                   poly=[[0., 0.], [50., 0.]],
+                   poly=[[-5., 0.], [5., 0.]],
                    record=0,
                    plot_mesh=True,
                    x_label='$x$ (m)', y_label='$z$ (m)',
@@ -111,7 +111,7 @@ class VnvStudy(AbstractVnvStudy):
         times = res.times/86400.
 
         # List of points we what to display
-        points = [[25., 0., 1.]]
+        points = [[0., 0., 1.]]
 
         # Getting tracer values over time for each point of extraction
         data1 = res.get_timeseries_on_points('PHYTO BIOMASS', points)

@@ -228,4 +228,6 @@ class VnvStudy(AbstractVnvStudy):
                    nv=9,
                    cbar_ticks=cbar_ticks,
                    fig_name='img/fondsigma')
-           
+
+        # Closing files
+        res_vnv_1_t3dres.close()

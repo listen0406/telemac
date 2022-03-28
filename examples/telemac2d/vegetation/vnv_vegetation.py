@@ -46,9 +46,9 @@ class VnvStudy(AbstractVnvStudy):
 
 
 # veg_law 1: Lindner, 2: Jaervelae, 3: Whittaker, 4: Baptist, 5: Huthoff
-# 6: van Velzen, 7: Luhar Nepf, 8: Vaestilae
+# 6: van Velzen, 7: Luhar Nepf, 8: Vaestilae, 9: hybrid
         # vegetation T2D scalar mode
-        for veg_law in [2, 3, 4, 5, 6, 7, 8]:
+        for veg_law in [2, 3, 4, 5, 6, 7, 8, 9]:
             t2d_steering_file = 't2d_veg{}.cas'.format(veg_law)
             veg_file = 'friction{}.tbl'.format(veg_law)
 
@@ -87,7 +87,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_veg1_par:T2DRES',
                             'f2d_veg1.slf',
-                            eps=[2e-3])
+                            eps=[3e-3])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_veg1_seq:T2DRES',
@@ -199,6 +199,20 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_veg8_par:T2DRES',
                             eps=[2e-3])
 
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_veg9_seq:T2DRES',
+                            'f2d_veg9.slf',
+                            eps=[2e-3])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_veg9_par:T2DRES',
+                            'f2d_veg9.slf',
+                            eps=[3e-3])
+
+       # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_veg9_seq:T2DRES',
+                            'vnv_veg9_par:T2DRES',
+                            eps=[3e-3])
 
     def _post(self):
         """

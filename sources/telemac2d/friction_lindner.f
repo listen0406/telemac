@@ -2,10 +2,10 @@
                     SUBROUTINE FRICTION_LINDNER
 !                   ***************************
 !
-     &(VA,HA,VK,G,DP,SP,CP)
+     &(VA,HA,CF,VK,G,DP,SP,CP)
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES FRICTION COEFFICIENT FOR NON-SUBMERGED
@@ -51,7 +51,7 @@
 !| HA             |-->| FLOW DEPTH
 !| SP             |-->| SPACING OF ROUGHNESS ELEMENT
 !| VA             |-->| VELOCITY
-!| VK             |-->| KINEMTIC VISCOSITY
+!| VK             |-->| KINEMATIC VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TELEMAC2D, EX_FRICTION_LINDNER => FRICTION_LINDNER
@@ -59,7 +59,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)  :: VA,HA,VK,G,DP,SP
+      DOUBLE PRECISION, INTENT(IN)  :: VA,HA,CF,VK,G,DP,SP
       DOUBLE PRECISION, INTENT(OUT) :: CP
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -106,7 +106,7 @@
         DO ICDR = 1,KMAXITER
           ! SUPERPOSED FRICTION COEFFICIENT
           ! -------------------------------
-          LAMBDA = 4.D0*CDR*HA*DP/SP**2
+          LAMBDA = 4.D0*CDR*HA*DP/SP/SP + 8.D0*CF
           ! DRAG COEFFICIENT CD FOR ONE CYLINDER
           ! ------------------------------------
           CALL DRAGCOEFF(VA, DP, VK, CD)
@@ -209,7 +209,7 @@
           CDRCOUNT = CDRCOUNT + 1
           CDRAV = ICDR + CDRAV
           IF (ICDR .GT. CDRMAX) CDRMAX = ICDR
-          CP = LAMBDA*0.25D0
+          CP = LAMBDA*0.25D0 - 2.D0*CF
         ENDIF
       ENDIF
 !

@@ -324,14 +324,14 @@
      &         'OPEN_MESH_MED:MMHNAX'
           RETURN
         ENDIF
-        ALLOCATE(COOR_NAME(NAXIS),STAT=IERR)
+        ALLOCATE(COOR_NAME(INT(NAXIS)),STAT=IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &         'ALLOCATING OPEN_MESH_MED:COOR_NAME'
           RETURN
         ENDIF
-        ALLOCATE(COOR_UNIT(NAXIS),STAT=IERR)
+        ALLOCATE(COOR_UNIT(INT(NAXIS)),STAT=IERR)
         IF(IERR.NE.0) THEN
           ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
@@ -1049,14 +1049,14 @@
      &         'GET_MESH_DIMENSION_MED:MMHNAX'
         RETURN
       ENDIF
-      ALLOCATE(COOR_NAME(NAXIS),STAT=IERR)
+      ALLOCATE(COOR_NAME(INT(NAXIS)),STAT=IERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &         'ALLOCATING GET_MESH_DIMENSION_MED:COOR_NAME'
         RETURN
       ENDIF
-      ALLOCATE(COOR_UNIT(NAXIS),STAT=IERR)
+      ALLOCATE(COOR_UNIT(INT(NAXIS)),STAT=IERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &         TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
@@ -1278,6 +1278,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = -1
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MY_ID,IERR)
       IF(IERR.NE.0) THEN
@@ -1302,7 +1303,7 @@
         RETURN
       ENDIF
       FOUND = .FALSE.
-      DO I=1,NPARAM
+      DO I=1,INT(NPARAM)
         CALL MPRPRI(FID,I,PNAME,ITYP,DESC,DTUNIT,NSTEP,KIERR)
         IERR = INT(KIERR)
         IF(IERR.NE.0) THEN
@@ -3197,6 +3198,7 @@
 !
 !-----------------------------------------------------------------------
 !
+      IERR = -1
 !     GET INFO FROM THE MED FILE OBJECT
       CALL GET_OBJ(HASH,FILE_ID,MY_ID,IERR)
       IF(IERR.NE.0) THEN
@@ -3399,7 +3401,7 @@
         RETURN
       ENDIF
 
-      IF(RECORD.GE.NSTEP.OR.RECORD.LT.0) THEN
+      IF(RECORD.GE.INT(NSTEP).OR.RECORD.LT.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &       TRIM(MY_OBJ_TAB(MY_ID)%FILE_NAME)//': '//
      &       I2CHAR(RECORD)//' IS NOT BETWEEN 0 AND'//I2CHAR(INT(NSTEP))
@@ -4042,7 +4044,7 @@
           RETURN
         ENDIF
         ! Skipping famille_zero
-        IF(INUM.EQ.0) THEN
+        IF(INT(INUM).EQ.0) THEN
           DEALLOCATE(GRP_NAME)
           CYCLE
         ENDIF
@@ -4765,7 +4767,7 @@
       CHARACTER(LEN=MED_NAME_SIZE) FAM_NAME
       INTEGER :: NCLI,I,J,K,IPTFR
       INTEGER,ALLOCATABLE :: FAM_NUM(:)
-      INTEGER, PARAMETER :: NVAL(3) = (/4,6,4/)
+      INTEGER, PARAMETER :: NVAL(3) = (/5,6,4/)
       INTEGER :: H_VAL(NVAL(1))
       INTEGER :: U_VAL(NVAL(2))
       INTEGER :: T_VAL(NVAL(3))
@@ -4830,7 +4832,7 @@
         ENDIF
 !
         ! Create all the types of boundary conditions
-        H_VAL = (/ 1,4,5,2/)
+        H_VAL = (/ 1,4,5,2,8/)
         U_VAL = (/ 6,0,4,5,2,1/)
         T_VAL = (/ 4,5,2,1/)
         MY_OBJ_TAB(MY_ID)%NBND_GRP = NVAL(1)*NVAL(2)*NVAL(3)
@@ -5032,6 +5034,7 @@
       CHARACTER(LEN=MED_NAME_SIZE) :: MNAME
       INTEGER :: MED_ID
       INTEGER(KIND=KID) :: FID
+      INTEGER(KIND=KMED_INT)       :: KIERR, KRECORD, KNPOIN
 !
 !-----------------------------------------------------------------------
 !
@@ -5041,8 +5044,11 @@
       FID = MY_OBJ_TAB(MED_ID)%ID
 !
 !     UPDATE MESH COORDINATES IF NECESSARY
-      CALL MMHCOW(FID,MNAME,RECORD,MED_NO_IT,TIME,
-     &            MED_NO_INTERLACE,NPOIN,COORD,IERR)
+      KRECORD = RECORD
+      KNPOIN = NPOIN
+      CALL MMHCOW(FID,MNAME,KRECORD,KMED_NO_IT,TIME,
+     &            KMED_NO_INTERLACE,KNPOIN,COORD,KIERR)
+      IERR = INT(KIERR)
       IF(IERR.NE.0) THEN
         ERROR_MESSAGE = 'ERROR IN '//
      &       TRIM(MY_OBJ_TAB(MED_ID)%FILE_NAME)//': '//

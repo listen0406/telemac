@@ -435,9 +435,12 @@ def add_options_poly(subparser):
     parser = subparser.add_parser('poly',
                                   help='Plot history for a list of points')
 
+
     parser.add_argument(
         "shp_file",
         help="Name of the shape file")
+
+    parser = add_options_fig(parser)
 
     return subparser
 
@@ -705,7 +708,7 @@ def plot_spe_ang(res, points=None, record=-1, time=None, fig_name=''):
 
     plt.close('all')
 
-def plot_poly(polys):
+def plot_poly(polys, fig_name=''):
     """
     Plotting polygons
     """
@@ -724,4 +727,10 @@ def plot_poly(polys):
 
     ax.grid()
 
-    plt.show()
+    if fig_name != '':
+        print(" "*8+"~> Plotting {}".format(fig_name))
+        fig.savefig(fig_name)
+    else:
+        plt.show()
+
+    plt.close('all')

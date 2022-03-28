@@ -101,6 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=0,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 8),
                    fig_name='img/FreeSurfacet0')
@@ -110,6 +111,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=2,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 8),
                    fig_name='img/FreeSurfacet2')
@@ -119,6 +121,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FREE SURFACE',
                    res_vnv_1_t2dres,
                    record=4,
+                   cbar_label='Free surface (m)',
                    filled_contours=True,
                    fig_size=(10, 8),
                    fig_name='img/FreeSurfacet4')

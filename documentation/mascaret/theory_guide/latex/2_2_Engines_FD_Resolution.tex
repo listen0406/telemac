@@ -876,10 +876,10 @@ and finally :
 \subsection{Computation of junctions in unsteady subcritical flow} \label{NDRezo}
 %...............................................................................
 
-The matrix $A$ (\ref{eq3}) describes a solution to the 1D Saint-Venant equations in the case of a single reach. If several reaches exist, the representation of the confluents or diffluents requires additional equations. There are no dynamic equations (\ref{qmv}) or continuity equations (\ref{masse}) between the sections relating to the same junction (Figure \ref{SchemConf}). For each subcritical junction of the network, it is necessary to take into account the two following constraints :
+The matrix $A$ (\ref{eq3}) describes a solution to the 1D Saint-Venant equations in the case of a single reach. If several reaches exist, the representation of the confluents or diffluents requires additional equations. There are no dynamic equations (\ref{qmv}) or continuity equations (\ref{masse}) between the sections relating to the same junction (Figure \ref{fig:SchemConf}). For each subcritical junction of the network, it is necessary to take into account the two following constraints :
 
 \begin{itemize}
- \item \underline{equality of the elevations} of each section of the reach extremities that are connected to the same node. In the case of a node of three branches (Figure \ref{SchemConf}), it is necessary to add two equations involving the equality of the elevations from one time step to the next :
+ \item \underline{equality of the elevations} of each section of the reach extremities that are connected to the same node. In the case of a node of three branches (Figure \ref{fig:SchemConf}), it is necessary to add two equations involving the equality of the elevations from one time step to the next :
   \begin{equation}
     \left \lbrace
      \begin{array}{l}

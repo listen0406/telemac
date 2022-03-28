@@ -3,10 +3,10 @@
 !                 *******************************
 !
      &  (UNORM,HN, UW, NPOIN, DENS, GRAV, DCLA, DSTAR, QSC,
-     &   QSS,XMVS)
+     &   QSS,XMVS, UCRP, COEFCR, SLOPEFF)
 !
 !***********************************************************************
-! GAIA
+! GAIA  V8P3
 !***********************************************************************
 !
 !>@brief Soulsby & Van Rijn bedload transport formulation.
@@ -23,6 +23,9 @@
 !>@param[in]     XMVS  Sediment density
 !>@param[in]     UNORM Norm of the mean flow velocity (m/s)
 !>@param[in]     UW    Orbital wave velocity
+!>@param[in]     SLOPEFF Formula for slope effect
+!>@param[in,out] UCRP  Modified ucritical
+!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_GAIA,EX_BEDLOAD_SOULSBY => BEDLOAD_SOULSBY_GAIA
@@ -32,11 +35,12 @@
       IMPLICIT NONE
       ! 2/ GLOBAL VARIABLES
       ! -------------------
-      TYPE(BIEF_OBJ),   INTENT(IN)  :: HN, UNORM, UW
-      INTEGER,          INTENT(IN)  :: NPOIN
+      TYPE(BIEF_OBJ),   INTENT(IN)  :: HN, UNORM, UW, COEFCR
+      INTEGER,          INTENT(IN)  :: NPOIN, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DCLA, DSTAR,XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
-!
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP ! WORK ARRAY T1
+!     
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER                     :: I
@@ -49,7 +53,21 @@
 !                               PROGRAM                                !
 !======================================================================!
 !======================================================================!
-      ! ************************* !
+!
+      CALL CPSTVC(QSC,UCRP)
+      CALL OS('X=C     ', X=UCRP, C=1.D0)
+!
+!     SLOPE EFFECT: SOULBY FORMULATION
+!
+      IF(SLOPEFF.EQ.2) THEN
+        ! CHANGING UCRIT WHICH IS PROPORTIONAL TO SQRT(SHIELDSCRIT)
+        DO I = 1,NPOIN
+           UCRP%R(I) = SQRT(COEFCR%R(I))
+        END DO
+      ENDIF
+
+      
+! ************************* !
       ! I - SUSPENSION COEFFCIENT !
       ! ************************* !
       COEF = (DENS *GRAV*DCLA)**1.2D0
@@ -95,7 +113,8 @@
         ELSE
           UCR = 8.50D0*(DCLA**0.6D0)*LOG10(4.D0*MAX(HN%R(I),FD90)/FD90)
         ENDIF
-!
+        UCR = UCR*UCRP%R(I)
+!     
         ! ************************************************* !
         ! VI - SPEED INDUCED BY THE CURRENT AND WAVES       !
         ! ************************************************* !

@@ -1,4 +1,4 @@
-\chapter{porosite}
+\chapter{Porosity (porosite)}
 
 \section{Description}
 
@@ -7,7 +7,7 @@ This example checks that \telemac{2D} is able to represent porosity.
 The configuration is a straight channel 300~m long and 40~m wide
 with a flat horizontal bottom without slope.
 
-\section{Initial and boundary conditions}
+\subsection{Initial and boundary conditions}
 
 The computation is initialised with a constant elevation equal to 5~m
 and no velocity.
@@ -22,7 +22,7 @@ velocities,
 \item Downstream the water level is equal to 5~m.
 \end{itemize}
 
-\section{Mesh and numerical parameters}
+\subsection{Mesh and numerical parameters}
 
 The mesh (Figure \ref{t2d:porosite:fig:meshH})
 is made of 10,508 triangular elements (5,354 nodes).
@@ -44,7 +44,7 @@ is used for solving the propagation step (option 1) and
 the implicitation coefficients
 for depth and velocities are respectively equal to 1 and 0.6.
 
-\section{Physical parameters}
+\subsection{Physical parameters}
 
 The turbulent viscosity is constant with velocity 
 diffusivity equal to 0.1~m$^2$/s.

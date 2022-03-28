@@ -20,7 +20,7 @@ EQUATIONS                        = 'SAINT-VENANT FV'
 VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S'
 /
 GRAPHIC PRINTOUT PERIOD          = 30
-LISTING PRINTOUT PERIOD          = 60
+LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 DURATION                         = 3600

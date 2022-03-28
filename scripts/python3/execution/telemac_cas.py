@@ -11,7 +11,7 @@ from execution.tools import KEY_COMMENT, EMPTY_LINE, KEY_EQUALS, VAL_EQUALS, \
 from execution.telemac_dico import TelemacDico, DICOS
 from utils.exceptions import TelemacException
 from utils.files import is_newer
-
+from collections import OrderedDict
 
 SPECIAL = ['VARIABLES FOR GRAPHIC PRINTOUTS',
            'VARIABLES FOR 3D GRAPHIC PRINTOUTS',
@@ -57,7 +57,6 @@ class TelemacCas():
                 "File does not exists:\n{}".format(file_name))
         # TODO: Add identification of the module
         self.comments = []
-        self.values = {}
         self.lang = ''
         self.in_files = {}
         self.out_files = {}
@@ -67,24 +66,28 @@ class TelemacCas():
         if dico_file not in DICOS:
             DICOS[dico_file] = TelemacDico(dico_file)
         self.dico = DICOS[dico_file]
+        if self.dico.dico_mascaret is True:
+            self.values = OrderedDict()
+        else:
+            self.values = {}
 
         if 'w' not in self.access:
             # Reading data from file
             self._parse_cas()
-            # Getting language info
-            self._identify_lang()
 
             # Handle Mascaret dynamic keywords
-            if self.dico.dico_mascaret == True:
+            if self.dico.dico_mascaret is True:
                 digit = ''
-                dic_dyn = {}
+                dic_dyn = OrderedDict()
                 del_keys = []
                 for key in self.values.keys():
-                    if key not in self.dico.fr2gb or key not in self.dico.data:
+                    if key not in self.dico.fr2gb or \
+                       key not in self.dico.data:
                         digit = ''.join(x for x in key if x.isdigit())
                         if digit != '':
                             keyword = key.replace(digit, 'x')
-                            if keyword in self.dico.fr2gb or keyword in self.dico.data:
+                            if keyword in self.dico.fr2gb or \
+                               keyword in self.dico.data:
                                 del_keys.append(key)
                                 #add [, ] and ;
                                 if keyword not in dic_dyn:
@@ -101,6 +104,8 @@ class TelemacCas():
                     for key in del_keys:
                         self.values.pop(key)
 
+            # Getting language info
+            self._identify_lang()
             # Checking that all the keyword are from the dictionary
             self._check_content()
             # Convert content according to its type
@@ -130,7 +135,35 @@ class TelemacCas():
 
         # ~~ clean comments
         core = []
+        multiline = ''
+
+        def contains_multiple_line(line):
+            """
+            Check if a line contain a single ' (handle case when that ' is in
+            the keyword name)
+            """
+            if line.count("'") % 2 == 1:
+                start = 0
+                for _ in range(line.count("'")):
+                    pos = line.find("'", start)
+                    if pos == 0:
+                        start = pos
+                        continue
+                    if pos == len(line)-1:
+                        start = pos
+                        continue
+                    # Detection of X'X (' in keyword name)
+                    if re.match(line[pos-1:pos+2], r"[A-Z]'[A-Z]"):
+                        return True
+                    start = pos
+
+                return False
+
+            return False
+
         for line in lines:
+            # We keep raw_line in which we do not replace '' by ' (for
+            # detection of multiple line)
             line = line.replace('"""', "'''")\
                        .replace('"', "'")\
                        .replace("''", '"')
@@ -139,7 +172,16 @@ class TelemacCas():
             line = proc.group('before').strip() + ' '
             proc = re.match(EMPTY_LINE, line)
             if not proc:
-                core.append(line)
+                # Case when we have a string on multiple lines
+                if multiline != '' or (contains_multiple_line(line)):
+                    if (contains_multiple_line(line)) and multiline != '':
+                        multiline += line
+                        core.append(multiline)
+                        multiline = ''
+                    else:
+                        multiline += line.strip(' ')
+                else:
+                    core.append(line)
             else:
                 # Save usefull comments (i.e. with text in it)
                 useless = True
@@ -152,7 +194,7 @@ class TelemacCas():
 
 
         # Creates a one line of the cleaned up steering
-        cas_stream = (' '.join(core))
+        cas_stream = (''.join(core))
         # ~~ Matching keword -> values
         while cas_stream != '':
             # ~~ Matching keyword

@@ -1,5 +1,5 @@
-\chapter{Convergence study for the diffusion of tracers}
-%
+\chapter{Convergence study for the diffusion of tracers (tracer\_diffusion\_convergence)}
+
 
 \section{Purpose}
 This test shows the performance of the finite volume diffusion schemes of
@@ -11,13 +11,13 @@ A convergence study is carried out using a simple 1D analytical solution.
 
 \subsection{Geometry and mesh}
 
-The dimensions of the domain are $[2 \times 20]~\rm{m}^2$.
+The dimensions of the domain are [2 $\times$ 20]~m$^2$.
 The mesh is made from a regular grid from which all squares are cut in half.
 
 \begin{figure}[h!]
 \centering
 \includegraphicsmaybe{[width=0.85\textwidth]}{../img/diffusion_mesh0.png}
-\caption{2D domain and mesh of the flume\_tracer test case}
+\caption{2D domain and mesh of the flume\_tracer test case.}
 \label{t2d:tracerdiffusion:mesh}
 \end{figure}
 
@@ -37,13 +37,13 @@ boundary.
 
 Tracer diffusion is activated and the following keywords are set:
 \begin{itemize}
-	\item\telkey{DIFFUSION OF TRACERS} = TRUE
-	\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
+\item\telkey{DIFFUSION OF TRACERS} = TRUE,
+\item\telkey{COEFFICIENT FOR DIFFUSION OF TRACERS} = 1.;1.
 \end{itemize}
 The stability of the explicit finite volume diffusion schemes is garanted by
 choosing:
 \begin{itemize}
-	\item\telkey{DESIRED FOURIER NUMBER} = 0.9
+\item\telkey{DESIRED FOURIER NUMBER} = 0.9.
 \end{itemize}
 
 \subsection{Numerical parameters}
@@ -66,26 +66,27 @@ The schemes are selected via the keyword
 
 The evolution of the tracer is plotted against time at the centerline of the
 flume
-in Figure ~\ref{fig:tracerdiffusion:T}
+in Figure~\ref{fig:tracerdiffusion:T}
 respectively with both Dirichlet (left) and Neumann (right) boundary conditions.
 
 \begin{figure}[h!]
  \centering
  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/t2d_diffusion_T1_0.png}
  \includegraphicsmaybe{[width=0.7\textwidth]}{../img/t2d_diffusion_T1_9.png}
- \caption{Diffusion of the tracer at the centerline of the flume (0~s, 9~s)}
+ \caption{Diffusion of the tracer at the centerline of the flume (0~s, 9~s).}
  \label{fig:tracerdiffusion:T}
 \end{figure}
 
 \subsection{Computation time}
 
 Simulation times for each of these cases with sequential and parallel runs
-(using 4 processors) are shown in Figure ~\ref{fig:tracerdiffusion:cputime}.
+(using 4 processors) are shown in Figure~\ref{fig:tracerdiffusion:cputime}.
 
 \begin{figure}[H]
   \centering
   \includegraphicsmaybe{[width=0.75\textwidth]}{../img/t2d_diffusion_cpu_times.png}
-  \caption{CPU times (Dirichlet conditions case)}\label{fig:tracerdiffusion:cputime}
+  \caption{CPU times (Dirichlet conditions case).}
+  \label{fig:tracerdiffusion:cputime}
 \end{figure}
 
 \subsection{Convergence}
@@ -94,8 +95,8 @@ In this section a mesh convergence is carried out to assess the accuracy of the
 schemes. 
 From a starting mesh we divide by 4 each triangles recursively to generate new
 meshes.
-The meshes used in the convergence study are presented in Figure
-~\ref{t2d:tracerdiffusion:meshes}.
+The meshes used in the convergence study are presented in
+Figure~\ref{t2d:tracerdiffusion:meshes}.
 
 \begin{figure}[h!]
  \centering
@@ -103,18 +104,18 @@ The meshes used in the convergence study are presented in Figure
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/mesh_1.png}
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/mesh_2.png}
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/mesh_3.png}
- \caption{Meshes used in the mesh convergence}
+ \caption{Meshes used in the mesh convergence.}
  \label{t2d:tracerdiffusion:meshes}
 \end{figure}
 
-With decreasing space step we use a variable time step to ensure a constant
+With decreasing space step, we use a variable time step to ensure a constant
 Fourier number
 for each mesh increment.
 
-Convergence errors in L2 norm are plotted in Figure
-~\ref{fig:tracerdiffusion:ErrNumT_convergence} 
-and errors at final time are compared for the finest mesh in Figure
-~\ref{fig:tracerdiffusion:ErrNumT_convergence_mesh3}.
+Convergence errors in L$^2$ norm are plotted in
+Figure~\ref{fig:tracerdiffusion:ErrNumT_convergence} 
+and errors at final time are compared for the finest mesh in
+Figure~\ref{fig:tracerdiffusion:ErrNumT_convergence_mesh3}.
 
 The results show that the TPF (Two Point Flux) finite volume scheme does not
 converge 
@@ -127,14 +128,14 @@ scheme converges with a second order convergence rate.
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flumetracer_errors_tf_T1_L2_allsc.png}
-  \caption{T convergence in $L^2$ norm}
+  \caption{T convergence in $L^2$ norm.}
 \label{fig:tracerdiffusion:ErrNumT_convergence}
 \end{figure}
 
 \begin{figure}[H]
 \centering
   \includegraphicsmaybe{[width=0.95\textwidth]}{../img/t2d_flumetracer_T1_errors_tf_mesh3.png}
-  \caption{T errors at final time on the finest mesh}
+  \caption{T errors at final time on the finest mesh.}
 \label{fig:tracerdiffusion:ErrNumT_convergence_mesh3}
 \end{figure}
 
@@ -144,7 +145,7 @@ scheme converges with a second order convergence rate.
  \includegraphicsmaybe{[width=0.65\textwidth]}{../img/t2d_flumetracer_RTPF1_errors_tf_T1.png}
  \includegraphicsmaybe{[width=0.65\textwidth]}{../img/t2d_flumetracer_RTPF2_errors_tf_T1.png}
  \includegraphicsmaybe{[width=0.65\textwidth]}{../img/t2d_flumetracer_HEFE_errors_tf_T1.png}
-  \caption{T convergence with different numerical schemes}
+  \caption{T convergence with different numerical schemes.}
  \label{t2d:tracerdiffusion:mesh_convergence_T}
 \end{figure}
 
@@ -153,6 +154,3 @@ scheme converges with a second order convergence rate.
 \section{Conclusion}
 \telemac{2D} is able to model passive scalar diffusion problems in shallow water
 flows with finite volume diffusion schemes.
-
-
-

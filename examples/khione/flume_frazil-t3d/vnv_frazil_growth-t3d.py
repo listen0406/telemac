@@ -163,7 +163,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-2d_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$',
+            cbar_label='$T$ $(^\circ {C})$',
             plane=4)
 
         # Plotting frazil map
@@ -189,7 +189,7 @@ class VnvStudy(AbstractVnvStudy):
             fig_name='img/T-surface_scalarmap',
             x_label='$x$ $(m)$',
             y_label='$y$ $(m)$',
-            cbar_label='$T$ $(^\circ C)$',
+            cbar_label='$T$ $(^\circ {C})$',
             plane=4)
 
         vnv_plot1d_polylines(\

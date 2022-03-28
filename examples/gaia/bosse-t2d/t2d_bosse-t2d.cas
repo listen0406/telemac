@@ -17,7 +17,7 @@ DURATION                        = 35000
 MASS-BALANCE                    = YES
 INFORMATION ABOUT SOLVER        = YES
 GRAPHIC PRINTOUT PERIOD         = 10000
-LISTING PRINTOUT PERIOD         = 10000
+LISTING PRINTOUT PERIOD         = 50000
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,S,B,F,H'
 /----------------------------------------------------------------------
 /                      NUMERICAL PARAMETERS
