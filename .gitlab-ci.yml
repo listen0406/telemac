@@ -1,0 +1,53 @@
+stages:
+  - build
+  - test
+  - deploy
+
+s9-gnu:build:
+  stage: build
+  tags:
+    - s9
+    - gnu
+  script:
+    - source configs/pysource.S9.gfortran.sh
+    - compile_telemac.py --clean
+
+s9-gnu-debug:build:
+  stage: build
+  tags:
+    - s9
+    - gnu  
+  script:
+    - source configs/pysource.S9.gfortran.debug.sh
+    - compile_telemac.py --clean
+
+s9-gnu:test:
+  stage: test
+  tags:
+    - s9
+    - gnu  
+  needs: [s9-gnu:build]
+  script:
+    - validate_telemac.py -k 2 --clean
+    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
+
+s9-gnu-debug:test:
+  stage: test
+  tags:
+    - s9
+    - gnu  
+  needs: [s9-gnu-debug:build]
+  script:
+    - validate_telemac.py -k 2 --clean
+    - validate_telemac.py -k 2 --bypass --report=run_test_$CI_PIPELINE_IID
+  
+s9-gnu:test:
+  stage: deploy
+  tags:
+    - s9
+    - gnu
+  script:
+    - cd /data/rd/projets/projets.002/develop
+    - git pull --rebase
+    - source configs/pysource.S9.gfortran.sh
+    - compile_telemac.py --clean
