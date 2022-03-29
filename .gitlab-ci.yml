@@ -43,7 +43,7 @@ s9-gnu:test:
     - source configs/pysource.S9.gfortran.sh
     - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - cd examples/telemac2d/malpasset
-    - validate_telemac.py vnv_malpasset_fine.cas
+    - validate_telemac.py vnv_malpasset_fine.py
 
 s9-gnu-debug:test:
   stage: test
@@ -59,7 +59,7 @@ s9-gnu-debug:test:
     - source configs/pysource.S9.gfortran.debug.sh
     - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - cd examples/telemac2d/malpasset
-    - validate_telemac.py vnv_malpasset_fine.cas
+    - validate_telemac.py vnv_malpasset_fine.py
   
 s9-gnu:deploy:
   stage: deploy
