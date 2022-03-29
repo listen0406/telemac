@@ -14,20 +14,21 @@ s9-gnu:build:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.gfortran.sh
-    - compile_telemac.py --clean
+    - compile_telemac.py
 
 s9-gnu-debug:build:
   stage: build
   tags:
     - s9
     - gnu
+    - debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
   script:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.gfortran.debug.sh
-    - compile_telemac.py --clean
+    - compile_telemac.py
 
 s9-gnu:test:
   stage: test
@@ -50,6 +51,7 @@ s9-gnu-debug:test:
   tags:
     - s9
     - gnu
+    - debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
     GIT_CLEAN_FLAGS: none
