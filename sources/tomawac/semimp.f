@@ -161,6 +161,7 @@
 !
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_PARAM
       IMPLICIT NONE
 !
 !
@@ -408,7 +409,7 @@
 !
         IF(VENT) THEN
           IF(SVENT.EQ.1) THEN
-            IF (PARAM.EQ.3) THEN
+            IF (PARAM.EQ.T471F) THEN
               IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1_3'
               CALL QWIND1_3
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,

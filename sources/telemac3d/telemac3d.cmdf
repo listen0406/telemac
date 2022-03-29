@@ -1044,6 +1044,12 @@ files: declarations_tomawac.f
   interface_tomawac.f
   deall_tomawac.f
   nomvar_tomawac.f
+<<<<<<< HEAD
+=======
+  declarations_param.f
+  setparam.f
+  tomawac_constants.f
+>>>>>>> 264de13a4 ([src] set parametrisation T471F)
   lecdon_tomawac.f
   fremoy.f
   tetmoy.f
@@ -1130,10 +1136,12 @@ files: declarations_tomawac.f
   qtria2.f
   qveg.f
   qwind1.f
+  qwind1_3.f
   qwind2.f
   qwind3.f
   qwindl.f
   stress.f
+  stress2.f
   tautot.f
   ustar1.f
   ustar2.f
@@ -1169,9 +1177,6 @@ files: declarations_tomawac.f
   windiss3.f
   wipj.f
   wac.F
-  qwind1_3.f
-  stress2.f
-  setparam.f
 
 [waqtel]
 path: <root>|sources|waqtel

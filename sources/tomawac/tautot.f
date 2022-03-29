@@ -58,6 +58,7 @@
 !| UVENT          |-->| WIND SPEED AT HEIGHT ZVENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE DECLARATIONS_PARAM              
       USE DECLARATIONS_TOMAWAC, ONLY : GRAVIT, XKAPPA, ALPHA, CDRAG,
      &                ZVENT, PARAM
       USE INTERFACE_TOMAWAC, EX_TAUTOT => TAUTOT
@@ -103,7 +104,7 @@
         CALL PLANTE(3)
         STOP
       ENDIF
-      IF (PARAM.EQ.3) THEN
+      IF (PARAM.EQ.T471F) THEN
         ZTEMP = MIN(ALPHA*TAUO/GRAVIT,1.002) !MODIF ARDHUIN ET AL. 2010
         ZE    = ZTEMP/SQRT(1.D0-X)
       ELSE
