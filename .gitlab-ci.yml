@@ -6,10 +6,10 @@ stages:
 s9-gnu:build:
   stage: build
   tags:
-    - s9
-    - gnu
+    - s9-gnu
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
+    GIT_CLEAN_FLAGS: none
   script:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
@@ -19,11 +19,10 @@ s9-gnu:build:
 s9-gnu-debug:build:
   stage: build
   tags:
-    - s9
-    - gnu
-    - debug
+    - s9-gnu-debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
+    GIT_CLEAN_FLAGS: none
   script:
     - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
@@ -33,8 +32,7 @@ s9-gnu-debug:build:
 s9-gnu:test:
   stage: test
   tags:
-    - s9
-    - gnu
+    - s9-gnu
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
@@ -49,9 +47,7 @@ s9-gnu:test:
 s9-gnu-debug:test:
   stage: test
   tags:
-    - s9
-    - gnu
-    - debug
+    - s9-gnu-debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
     GIT_CLEAN_FLAGS: none
@@ -66,8 +62,7 @@ s9-gnu-debug:test:
 s9-gnu:deploy:
   stage: deploy
   tags:
-    - s9
-    - gnu
+    - s9-gnu
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
