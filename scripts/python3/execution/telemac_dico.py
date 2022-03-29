@@ -210,7 +210,7 @@ class TelemacDico():
         #### Additional check on dictionary
 
         # Checking that keyword names are not used as rubrique
-        print("  ~> Checking keyword/rubrique coherence")
+        #AP print("  ~> Checking keyword/rubrique coherence")
         for key, data in self.data.items():
             if key in data["RUBRIQUE1"]:
                 raise Exception(
