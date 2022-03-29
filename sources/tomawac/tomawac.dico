@@ -1931,16 +1931,18 @@ TYPE = INTEGER
 INDEX = 54
 MNEMO = 'PARAM'
 TAILLE= 0
-CONTROLE = 0;2
+CONTROLE = 0;3
 DEFAUT = 0
 DEFAUT1 = 0
 DEFAUT1 = 0
 CHOIX = '0="Modelisation classique"';
-'1="Modelisation BAJ"';
-'2="Modelisation T471f"'
+'1="Modelisation WAM 4"';
+'2="Modelisation BAJ"';
+'3="Modelisation T471f"'
 CHOIX1 = '0="classical modelisation"';
-'1="BAJ Modeling"';
-'2="T471f Modeling"'
+'1="WAM 4 Modeling"';
+'2="BAJ Modeling"';
+'3="T471f Modeling"'
 RUBRIQUE = 'TERMES SOURCES'
 RUBRIQUE1 = 'SOURCE TERMS'
 NIVEAU = 0
@@ -4161,8 +4163,8 @@ TYPE = REAL
 INDEX = 102
 MNEMO = 'CMOUT10'
 TAILLE= 1
-DEFAUT = 1.396263402
-DEFAUT1 = 1.396263402
+DEFAUT = 1.3962634015954636
+DEFAUT1 = 1.3962634015954636
 RUBRIQUE =
 'TERMES SOURCES';'MOUTONNEMENT'
 RUBRIQUE1 =

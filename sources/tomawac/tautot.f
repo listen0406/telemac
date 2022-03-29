@@ -103,7 +103,7 @@
         CALL PLANTE(3)
         STOP
       ENDIF
-      IF (PARAM.EQ.2) THEN
+      IF (PARAM.EQ.3) THEN
         ZTEMP = MIN(ALPHA*TAUO/GRAVIT,1.002) !MODIF ARDHUIN ET AL. 2010
         ZE    = ZTEMP/SQRT(1.D0-X)
       ELSE

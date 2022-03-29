@@ -408,7 +408,7 @@
 !
         IF(VENT) THEN
           IF(SVENT.EQ.1) THEN
-            IF (PARAM.EQ.2) THEN
+            IF (PARAM.EQ.3) THEN
               IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QWIND1_3'
               CALL QWIND1_3
      &( TSTOT , TSDER , F     , XK    , USOLD , USNEW , TWOLD , TWNEW ,
