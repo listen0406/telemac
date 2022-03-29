@@ -1200,6 +1200,8 @@ files: declarations_tomawac.f
   deall_tomawac.f
   interface_tomawac.f
   nomvar_tomawac.f
+  declarations_param.f
+  setparam.f
   tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
@@ -1285,10 +1287,12 @@ files: declarations_tomawac.f
   qtria2.f
   qveg.f
   qwind1.f
+  qwind1_3.f
   qwind2.f
   qwind3.f
   qwindl.f
   stress.f
+  stress2.f
   tautot.f
   ustar1.f
   ustar2.f
@@ -1324,9 +1328,6 @@ files: declarations_tomawac.f
   windiss3.f
   wipj.f
   wac.F
-  qwind1_3.f
-  stress2.f
-  setparam.f
 
 [waqtel]
 path: <root>|sources|waqtel

@@ -83,6 +83,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE INTERFACE_TOMAWAC, EX_QNLIN1 => QNLIN1
+      USE DECLARATIONS_PARAM              
       USE DECLARATIONS_TOMAWAC, ONLY : DEPTH, PROINF, F1, RAISF, COEFNL,
      & PARAM
       IMPLICIT NONE
@@ -194,7 +195,7 @@
 !       COMPUTES THE MULTIPLICATIVE COEFFICIENT (IN F**11) AND TAKES
 !       INTO ACCOUNT THE CORRECTION TERM IN FINITE DEPTH
 !
-        IF (PARAM.EQ.3) THEN
+        IF (PARAM.EQ.T471F) THEN
           XXFAC= 2500.D0*FREQ**11	  
         ELSE
           XXFAC= 3000.D0*FREQ**11
