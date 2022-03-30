@@ -1200,7 +1200,6 @@ files: declarations_tomawac.f
   deall_tomawac.f
   interface_tomawac.f
   nomvar_tomawac.f
-  tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
   user_anamar.f

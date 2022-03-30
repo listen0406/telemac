@@ -1382,7 +1382,6 @@ files: declarations_tomawac.f
   wipj.f
   wac.F
   nomvar_tomawac.f
-  tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
 
