@@ -53,7 +53,7 @@
 !| XLAMD          |-->| DIA STANDARD CONFIGURATION LAMBDA COEFFICIENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG
+      USE DECLARATIONS_TOMAWAC, ONLY : RADDEG
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_TOMAWAC, EX_ANGLES => ANGLES
@@ -82,8 +82,8 @@
 !.....2. COMPUTES TETA_PLUS (DTPLUS) AND TETA_MOINS (DTMOIN).
 !     """""""""""""""""""""""""""""""""""""""""""""""""""""""
       AUX=2.D0*XLAMD*(1.D0+XLAMD*XLAMD)
-      DTPLUS=ACOS( (1.D0+AUX)/(1.D0+XLAMD)**2 )*GRADEG
-      DTMOIN=ACOS( (1.D0-AUX)/(1.D0-XLAMD)**2 )*GRADEG
+      DTPLUS=ACOS( (1.D0+AUX)/(1.D0+XLAMD)**2 )*RADDEG
+      DTMOIN=ACOS( (1.D0-AUX)/(1.D0-XLAMD)**2 )*RADDEG
 !
 !
  1002 FORMAT('/!/-----------------------------------------------/!/'/

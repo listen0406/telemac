@@ -27,6 +27,11 @@
 !+   Declaration of new keywords for representing diffraction
 !
 !history  J-M HERVOUET (EDF R&D LNHE)
+!+        01/02/2013
+!+        V6P3
+!+   New keywords added. Call to tomawac_constants added.
+!
+!history  J-M HERVOUET (EDF R&D LNHE)
 !+        09/05/2014
 !+        V7P0
 !+   Retrieving MODASS for new parallel assembly with integers.

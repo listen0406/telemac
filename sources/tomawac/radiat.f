@@ -213,8 +213,8 @@
 
         DO IP=1,NPOIN2
           IF(DEPTH(IP).GE.HMIN) THEN
-            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))*GRADEG/DEPTH(IP)
-            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))*GRADEG/DEPTH(IP)
+            FX1(IP)= - (DSXXDX(IP)+DSXYDY(IP))*RADDEG/DEPTH(IP)
+            FY1(IP)= - (DSXYDX(IP)+DSYYDY(IP))*RADDEG/DEPTH(IP)
           ELSE
             FX1(IP)=0.D0
             FY1(IP)=0.D0

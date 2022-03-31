@@ -1,7 +1,7 @@
 Latest developments on main
 ===========================
 
-TOMAWAC : set tomawac constants in declarations_tomawac.
+TOMAWAC : set TOMAWAC constants in declarations_tomawac.
 
 TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
 

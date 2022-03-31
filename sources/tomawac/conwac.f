@@ -60,7 +60,7 @@
 !| XK             |-->| DISCRETIZED WAVE NUMBER
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : GRADEG,DEUPI,SR,GRAVIT, PROINF,
+      USE DECLARATIONS_TOMAWAC, ONLY : RADDEG,DEUPI,SR,GRAVIT, PROINF,
      &                    SPHE, PROMIN, DEPTH, COSTET, SINTET, FREQ,
      & COSF  , TGF   , DZX   , DZY, TRA01
 !
@@ -118,8 +118,8 @@
             DO IP=1,NPOIN2
               SRCF=SR/COSF(IP)
               TFSR=TGF(IP)*SR
-              CY(IP,JP)=TR1*SR*GRADEG
-              CX(IP,JP)=TR2*SRCF*GRADEG
+              CY(IP,JP)=TR1*SR*RADDEG
+              CX(IP,JP)=TR2*SRCF*RADDEG
               CT(IP,JP)=TR2*TFSR
             ENDDO
           ENDDO
@@ -174,10 +174,10 @@
                 SRCF=SR/COSF(IP)
                 TFSR=SR*TGF(IP)
                 DDDN=-SINTET(JP)*DZY(IP)*SR+COSTET(JP)*DZX(IP)*SRCF
-                CY(IP,JP)=(CG(IP,JF)*COSTET(JP))*SR*GRADEG
-                CX(IP,JP)=(CG(IP,JF)*SINTET(JP))*SRCF*GRADEG
+                CY(IP,JP)=(CG(IP,JF)*COSTET(JP))*SR*RADDEG
+                CX(IP,JP)=(CG(IP,JF)*SINTET(JP))*SRCF*RADDEG
                 CT(IP,JP)=CG(IP,JF)*SINTET(JP)*TFSR
-     &                   -TRA01(IP)*DDDN*GRADEG
+     &                   -TRA01(IP)*DDDN*RADDEG
               ELSE
                 CY(IP,JP)=0.0D0
                 CX(IP,JP)=0.0D0
