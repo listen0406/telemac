@@ -149,8 +149,8 @@ urces/waqtel/calcs3d_micropol_2.f
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +
-     &                           T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
-     &                           RS%R(I)*TN%ADR(IND_CSF)%P%R(I)
+     &                          T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
+     &                          RS%R(I)*TN%ADR(IND_CSF)%P%R(I)*T2_3%R(I)
       ENDDO
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
      &                     C=-CCSEDIM                               )
