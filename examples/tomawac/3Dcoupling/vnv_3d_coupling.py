@@ -118,7 +118,7 @@ class VnvStudy(AbstractVnvStudy):
         # NEW COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[1e-8])
+                            eps=[1e-8, 3e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
 
         # NEW COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:T3DHYD',
