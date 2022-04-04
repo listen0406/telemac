@@ -1,22 +1,15 @@
-!                   ****************************
+!                   *****************************
                     SUBROUTINE CALCS3D_MICROPOLS
-!                   ****************************
+!                   *****************************
      & (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
 !
 !***********************************************************************
-! WAQTEL   V8P4
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES SURFACIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
 !          FOR SEDIMENT EROSION IN THE WATER COLUMN
 !
-!history  Z. AMAMA (LNHE)
-!+        //2022
-!+        V8P4
-!+        Creation from old calcs3d_micropol to split surfacic source
-!+        terms from global and volumetric source terms
-!
-
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
 !| CF             |-->| FRICTION COEFFICIENT
@@ -29,7 +22,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY : ERO,TAUR,RO0,IND_SF,IND_SS,RS
+      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,RO0,IND_SF,IND_SS,RS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOLS => CALCS3D_MICROPOLS
 !
       IMPLICIT NONE
@@ -44,7 +37,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
-      INTEGER I
+      INTEGER                     I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
 !
 !-----------------------------------------------------------------------
@@ -53,7 +46,7 @@
 !     PRELIMINARY COMPUTATIONS
 !     =======================================
 !
-!     EROSION FLUX (RS): STORED IN RS ==> 2D TABLE
+!     EROSION FLUX (RS): STOCKED IN RS ==> 2D TABLE
       CALL TAUB_WAQTEL(CF,RO0,T2_1,NPOIN2,UN,VN)
 !
       CALL EROSION_FX(RS,T2_1,TN%ADR(IND_SF)%P,TAUR,ERO,1.D-10,
@@ -79,3 +72,4 @@
 !
       RETURN
       END
+!
