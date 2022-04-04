@@ -10,21 +10,16 @@ TITLE = 'Water Quality- micropol  process for Channel'
 GEOMETRY FILE            = 'geo_waq3d_micropol_10m.slf'
 BOUNDARY CONDITIONS FILE = 'geo_waq3d_micropol_10m.cli'
 3D RESULT FILE           = 'r3d_waq3d_micropol_init.slf'
-2D RESULT FILE           = 'r2d_waq3d_micropol_init.slf'
-DEBUGGER =0
 /----------------------------------------------------------------------
 /     GENERAL OPTIONS
 /----------------------------------------------------------------------
-/SIMULATION TIME : 1 YEAR
-
-GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 100
+GRAPHIC PRINTOUT PERIOD          = 500
+LISTING PRINTOUT PERIOD          = 500
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
 NUMBER OF TIME STEPS             = 2500
 NUMBER OF HORIZONTAL LEVELS        = 10
 /
-VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'U,V,H'
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'Z,U,V,W'
 MASS-BALANCE                       = YES
 /----------------------------------------------------------------------

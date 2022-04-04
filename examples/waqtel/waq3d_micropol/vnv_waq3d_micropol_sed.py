@@ -33,7 +33,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.add_study('vnv_sed',
                        'telemac3d',
-                       't3d_waq3d_micropol_sed_par.cas',
+                       't3d_waq3d_micropol_sed.cas',
                        cas=cas)
 
         cas.set('PARALLEL PROCESSORS', 4)
@@ -142,26 +142,26 @@ class VnvStudy(AbstractVnvStudy):
                color='lime',
                x_label='$t$(s)',
                y_label='tracer concentration',
-               plot_label='SPM ($SS$) (z=1m)')
+               plot_label='SPM ($SS$) ($z$ = 1 m)')
 
         plot1d(ax, times, data1[1, :],
                color='green',
                x_label='$t$ (s)',
                y_label='tracer concentration',
-               plot_label='SPM ($SS$)(z=0.5m)')
+               plot_label='SPM ($SS$) ($z$ = 0.5 m)')
 
         plot1d(ax, times, data1[0, :],
                color='olive',
                x_label='$t$ (s)',
                y_label='tracer concentration',
-               plot_label='SPM ($SS$)(z=0m)')
+               plot_label='SPM ($SS$) ($z$ = 0 m)')
 
         plot1d(ax, times, data2[0, :],
                linewidth=2,
                color='red',
                x_label='$t$ (s)',
                y_label='tracer concentration',
-               plot_label='Bed sediment ($SF$)(z=0m)')
+               plot_label='Bed sediment ($SF$) ($z$ = 0 m)')
 
         plot1d(ax, [250, 250], [0, 1],
                linestyle='dashed',

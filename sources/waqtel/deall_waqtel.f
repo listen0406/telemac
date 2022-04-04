@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -48,11 +48,12 @@
 !     MICROPOL
 !
       IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
-        CALL BIEF_DEALLOBJ(TAUB)
-        CALL BIEF_DEALLOBJ(SED)
+!        CALL BIEF_DEALLOBJ(TAUB)
         CALL BIEF_DEALLOBJ(RS)
         CALL BIEF_DEALLOBJ(BTABOF)
       ENDIF
-      
+!
+!-----------------------------------------------------------------------
+!
       RETURN
       END SUBROUTINE DEALL_WAQTEL

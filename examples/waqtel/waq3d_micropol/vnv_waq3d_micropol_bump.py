@@ -152,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('SUSPENDED LOAD',
                    res,
                    poly=[[0., 0.], [10, 0.]],
-                   record=75,
+                   record=10,
                    filled_contours=True,
                    x_label='$x$ (m)', y_label='$z$ (m)',
                    cbar_label='g/l',
@@ -178,14 +178,14 @@ class VnvStudy(AbstractVnvStudy):
                color='olive',
                x_label='$t$ (s)',
                y_label='tracer concentration',
-               plot_label='SPM ($SS$)(z=0m)')
+               plot_label='SPM ($SS$)($z$ = 0~m)')
 
         plot1d(ax, times, data2[0, :],
                linewidth=2,
                color='red',
                x_label='$t$ (s)',
                y_label='tracer concentration',
-               plot_label='Bed sediment ($SF$)(z=0m)')
+               plot_label='Bed sediment ($SF$)($z$ = 0~m)')
 
         ax.legend()
         fig_name = 'img/bump/res_bump'

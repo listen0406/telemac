@@ -7,8 +7,8 @@ WAQ CASE TITLE                = 'WAQ MICROPOL: VALIDATION CASE'
 /VARIABLES FOR WAQ PRINTOUTS  =
 /WAQ VARIABLES TO BE PRINTED  =
 /RESULTS FILE                 =
-GEOMETRY FILE             = 'geo_waq3d_micropol.slf'
-BOUNDARY CONDITIONS FILE  = 'geo_waq3d_micropol.cli'
+GEOMETRY FILE             = 'geo_waq3d_micropol_sed.slf'
+BOUNDARY CONDITIONS FILE  = 'geo_waq3d_micropol_sed.cli'
 /HYDRODYNAMIC FILE            =
 /MASS-BALANCE                 =
 /-----------------------

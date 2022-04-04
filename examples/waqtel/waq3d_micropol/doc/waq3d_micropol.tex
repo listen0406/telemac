@@ -18,8 +18,8 @@ with flat bathymetry and elevation at 0~m.
 
 \subsubsection{Mesh}
 5 superimposed layers are regularly spaced vertically.
-The triangular mesh is composed of 1752 triangular elements and
-1500 nodes (see Figure \ref{fig:waq3d_micropol:mesh_sed} and \ref{fig:waq3d_micropol:mesh_sed_sec}).
+The triangular mesh is composed of 500 triangular elements and
+306 nodes (see Figure \ref{fig:waq3d_micropol:mesh_sed} and \ref{fig:waq3d_micropol:mesh_sed_sec}).
 
 \begin{figure}[H]
  \centering
@@ -42,15 +42,15 @@ in the \telemac{3D} \telkey{STEERING FILE}.\\
 
 2 tracers are considered:
 \begin{itemize}
-\item suspended sediments ($SS$) (g/l\textsuperscript{3}),
+\item suspended sediments ($SS$) (kg/m\textsuperscript{3}),
 \item bed sediments ($SF$) (kg/m\textsuperscript{2}).
 \end{itemize}
 
-The settling velocity $w$ is set at 4E-3~m/s  in the \waqtel \telkey{STEERING FILE}.
+The settling velocity $w$ is set at 4.10$^{-3}$~m/s in the \waqtel \telkey{STEERING FILE}.
 
 \subsubsection{Initial and Boundary Conditions}
 The initial water depth is 1~m with a fluid at rest. 
-The initial values for the suspended sediment tracer is set at a concentration of 1~g/l in the top layer (z = 1~m) (see Figure \ref{fig:waq3d_micropol:ss_i}). The bed sediment tracer is initially set to zero.
+The initial values for the suspended sediment tracer is set at a concentration of 1~kg/m\textsuperscript{3} in the top layer ($z$ = 1~m) (see Figure \ref{fig:waq3d_micropol:ss_i}). The bed sediment tracer is initially set to zero.
 
 \begin{figure}[H]
  \centering
@@ -60,11 +60,11 @@ The initial values for the suspended sediment tracer is set at a concentration o
 \end{figure}
 \subsubsection{General parameters}
 
-The time step is 1~s for a simulated period of 1000~s $\approx$ 17 minutes.
+The time step is 1~s for a simulated period of 1,000~s $\approx$ 17~min.
 
 \subsection{Results}
 
-Next figures show the suspended sediment (SS) (g/l) and bed sediment (kg/m$^3$) evolution along time at different water depths. The blue dashed line represents the water depth divided by the sediment settling velocity, it can help to estimate the time magnitude for the SPM to reach the bottom layer.
+Next figures show the suspended sediment (SS) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{2}) evolution along time at different water depths. The blue dashed line represents the water depth divided by the sediment settling velocity, it can help to estimate the time magnitude for the SPM to reach the bottom layer.
 
 \begin{figure}[H]
  \centering
@@ -74,7 +74,7 @@ Next figures show the suspended sediment (SS) (g/l) and bed sediment (kg/m$^3$) 
 \end{figure}
 
 \paragraph{}
-At t = 1000~s only residual suspended sediments are still being deposited in the bottom layer:
+At $t$ = 1,000~s only residual suspended sediments are still being deposited in the bottom layer:
 
 \begin{figure}[H]
  \centering
@@ -100,8 +100,8 @@ with flat bathymetry and elevation at 0~m.
 
 \subsubsection{Mesh}
 10 superimposed layers are regularly spaced vertically.
-The triangular mesh is composed of 5,130 triangular elements and
-3480 nodes (see Figure \ref{fig:waq3d_micropol:mesh_bump} and \ref{fig:waq3d_micropol:mesh_bump_sec}).
+The triangular mesh is composed of 400 triangular elements and
+231 nodes (see Figure \ref{fig:waq3d_micropol:mesh_bump} and \ref{fig:waq3d_micropol:mesh_bump_sec}).
 
 
 \begin{figure}[H]
@@ -125,22 +125,22 @@ in the \telemac{3D} \telkey{STEERING FILE}.\\
 
 2 tracers are considered:
 \begin{itemize}
-\item suspended sediments ($SS$) (g/l),
+\item suspended sediments ($SS$) (kg/m\textsuperscript{3}),
 \item bed sediments ($SF$) (kg/m\textsuperscript{2}).
 \end{itemize}
 
 The settling velocity $w$ is set at 0.02~m/s  in the \waqtel \telkey{STEERING FILE}.\\
 Critical shear stresses of resuspension and sedimentation $\tau_r$ and $\tau_s$ are set to 0.01~Pa.\\
-The erosion rate (or partheniades constant) $e$ is set at 1.E-3~kg/m\textsuperscript{2}/s.
+The erosion rate (or partheniades constant) $e$ is set at 10$^{-3}$~kg/m$^2$/s.
 
 \subsubsection{Initial and Boundary Conditions}
 \begin{itemize}
   
   \item The initial water depth is 1~m.
-  \item The initial values for the suspended sediment tracer is set to zero and the initial values of the bed sediment are placed as a polynomial concentration:$$SF(t=0) = max(0,-5(x-7)(x-3))$$
+  \item The initial values for the suspended sediment tracer is set to zero and the initial values of the bed sediment are placed as a polynomial concentration:$$SF(t=0) = \max(0,5(x-7)(3-x))$$
   \item For the solid walls, a slip condition is used.
   \item Upstream flowrate equal to 1.5 m$^3$.s$^{-1}$ is imposed.
-  \item Downstream, the water level boundary condition is equal to 1m. 
+  \item Downstream, the water level boundary condition is equal to 1~m.
     
  
 \end{itemize}
@@ -158,7 +158,7 @@ The time step is 0.1~s for a simulated period of 150~s.
 
 \subsection{Results}
 
-Next figures show the suspended sediment (SS) (g/l) and bed sediment (kg/m$^3$) evolution along time on a vertical cross section.
+Next figures show the suspended sediment (SS) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{3}) evolution along time on a vertical cross section.
 
 \begin{figure}[H]
  \centering
@@ -166,7 +166,7 @@ Next figures show the suspended sediment (SS) (g/l) and bed sediment (kg/m$^3$) 
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/bump/SS_mid2.png}
  \includegraphicsmaybe{[width=0.95\textwidth]}{../img/bump/SS_f.png}
 
-\caption{Suspended sediment concentrations at t = 5,75 and 150~s}
+\caption{Suspended sediment concentrations at t = 5, 75 and 150~s}
  \label{fig:waq3d_micropol:ss_m}
 \end{figure}
 

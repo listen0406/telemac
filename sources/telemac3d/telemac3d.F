@@ -234,7 +234,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
       USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS,IND_SF,IND_CSF,IND_SS,
-     &                       IND_CSS
+     &                                IND_CSS
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
@@ -1803,13 +1803,8 @@
           IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS) THEN
             YAWCHU=.TRUE.
             SETDEP=0
-            SLVD=SLVDTA(ITRAC)
-            IF(DEBUG.GT.0) THEN
-              WRITE(LU,*) 'CALL OF CVDF3D FOR SS AND CSS ',ITRAC
-            ENDIF
-
 !           SOLVER STRUCTURE
-            
+            SLVD=SLVDTA(ITRAC)
           ELSEIF(ITRAC.GE.IND_SED.AND.ITRAC.LE.IND_SED+NSUSP_TEL-1) THEN
             ISUSP=ITRAC-IND_SED+1
             YAWCHU=.TRUE.
@@ -1838,7 +1833,6 @@
             MULTI3 => S3D_FLUERC
           ENDIF
 !
-          
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*) 'APPEL DE CVDF3D POUR TRACEUR ',ITRAC
           ENDIF

@@ -5,7 +5,7 @@
      &(MESH2D,IELM1,MESH3D,IELM3)
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -29,7 +29,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_WAQTEL,ONLY:K2,RAYEFF,WAQPROCESS,RAYAED2,
-     &                             DEJA_SW,DEJA_CA,TAUB,SED,RS,BTABOF
+     &                             DEJA_SW,DEJA_CA,RS,BTABOF
       USE INTERFACE_WAQTEL, EX_POINT_WAQTEL => POINT_WAQTEL
 !
       IMPLICIT NONE
@@ -99,17 +99,15 @@
       ENDIF
 !
       IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
-        CALL BIEF_ALLVEC(1, TAUB,  'TAUB  ', IELM1,1,1,MESH2D)
-        CALL BIEF_ALLVEC(1, SED,   'SED   ', IELM1,1,1,MESH2D)
         CALL BIEF_ALLVEC(1, RS,    'RS    ', IELM1,1,1,MESH2D)
+!        CALL BIEF_ALLVEC(1, TAUB,  'TAUB  ', IELM1,1,1,MESH2D)
         CALL BIEF_ALLVEC(1, BTABOF,'BTABOF', IELM1,1,1,MESH2D)
       ELSE
-        CALL BIEF_ALLVEC(1, TAUB,  'TAUB  ', 0,1,0,MESH2D)
-        CALL BIEF_ALLVEC(1, SED,   'SED   ', 0,1,0,MESH2D)
+!        CALL BIEF_ALLVEC(1, TAUB,  'TAUB  ', 0,1,0,MESH2D)
         CALL BIEF_ALLVEC(1, RS,    'RS    ', 0,1,0,MESH2D)
         CALL BIEF_ALLVEC(1, BTABOF,'BTABOF', 0,1,0,MESH2D)
       ENDIF
-!      
+!
 !-----------------------------------------------------------------------
 !
       RETURN

@@ -5,7 +5,7 @@
      & (FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.

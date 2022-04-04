@@ -15,7 +15,7 @@
      & SIGMAG,IPBOT,S3D_SETDEP,OPTSOU,SETDEP)
 !
 !***********************************************************************
-! TELEMAC3D   V7P2
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    SOLVES THE DIFFUSION AND SUPG ADVECTION STEPS
@@ -620,19 +620,19 @@
 !=======================================================================
 !
         IF(YAWCHU.AND.SETDEP.EQ.0.AND.
-     &       7*INT(WAQPROCESS/7).EQ.WAQPROCESS)THEN
+     &    7*INT(WAQPROCESS/7).EQ.WAQPROCESS)THEN
           DO I=1,NPOIN3
             WCHU%R(I)=VITCHU_WAQ
           ENDDO
-!         SEDIMENT DEPOSITION FOR MICROPOL CHANGE 0.1 TO VITCHU
+!         SEDIMENT DEPOSITION FOR MICROPOL CHANGE TO VITCHU_WAQ
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
      &                IELM3,IELM3,1.D0,WCHU,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
           CALL OM('M=X(M)  ', M=MTRA2, MESH=MESH3D)
           CALL OM('M=M+N   ', M=MTRA2, N=MTRA1, MESH=MESH3D)
-!          
+!
         ELSEIF(YAWCHU.AND.SETDEP.EQ.0) THEN
-!     FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
+!         FOR BOUNDARY TERMS, SEE SUBROUTINE FLUSED
 !         NOTE: MATWC IS NOT PROGRAMMED WITH TETRAHEDRA...
           CALL MATRIX(MTRA1,'M=N     ','MATWC           ',
      &                IELM3,IELM3,1.D0,WCHU,

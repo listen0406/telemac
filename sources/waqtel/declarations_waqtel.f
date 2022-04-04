@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
@@ -578,11 +578,10 @@
       DOUBLE PRECISION CFAER(2)
 !
 !
-!     MES PROCESS
+!     SPM PROCESS
 !
-      TYPE(BIEF_OBJ), TARGET :: TAUB
-      TYPE(BIEF_OBJ), TARGET :: SED
       TYPE(BIEF_OBJ), TARGET :: RS
+!      TYPE(BIEF_OBJ), TARGET :: TAUB
 !
 !     LOGARITHMIC LAW FOR TRACERS: NU*DTA/DN = ATABO*TA + BTABO
 !
