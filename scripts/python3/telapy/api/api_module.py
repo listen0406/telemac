@@ -1249,8 +1249,8 @@ class ApiModule():
                 self.cleanup()
             self.comm.Barrier()
 
-        # On Windows, we need to free the library
-        if sys.platform.startswith('win'):
+        # On Windows, we need to free the user Fortran library if any
+        if self.user_fortran_lib is not None and sys.platform.startswith('win'):
             kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
             kernel32.FreeLibrary.argtypes = [ctypes.wintypes.HMODULE]
             kernel32.FreeLibrary(self.user_fortran_lib._handle)

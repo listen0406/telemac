@@ -4,7 +4,7 @@
 !
      & (MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,KENT,
      &  BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
-     &  COEF,CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
+     &  COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      &  TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D)
 !
 !***********************************************************************
@@ -21,6 +21,8 @@
 !!                       x-axis
 !>@param[in,out] COEF    Correction coefficient for the intensity of
 !!                       bedload transport
+!>@param[in,out] COEFCR  Correction coefficient due to slope for the critical 
+!!                       Shields parameter 
 !>@param[in,out] CTETA   Cosinus of the angle between mean flow and x-axis
 !>@param[in]     DEVIA   Slope effect formula for deviation
 !>@param[in]     DCLA    Sediment grain diameter
@@ -65,7 +67,7 @@
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: CTETA,STETA
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, CALFA, SALFA
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: COEF, COEFCR, CALFA, SALFA
 !
 !     LOCAL VARIABLES
       INTEGER          :: I, K
@@ -147,6 +149,8 @@
 !     COMPUTES THE COEFFICIENT TO TAKE THE SLOPE EFFECT ON THE MAGNITUDE
 !     OF THE SOLID TRANSPORT INTO ACCOUNT
 !
+      CALL OS('X=C     ',X=COEF,C=1.D0)
+      CALL OS('X=C     ',X=COEFCR,C=1.D0)
 !     METHOD 1 (EMPIRICAL)
 !
       IF(SLOPEFF==1) THEN
@@ -184,8 +188,8 @@
           CPSI=CTETA%R(I)*CALPHA+STETA%R(I)*SALPHA
           SPSI=STETA%R(I)*CALPHA-CTETA%R(I)*SALPHA
           C1=(CZETA*TANPHI)**2-(SPSI*SZETA)**2
-          COEF%R(I)=MAX((CPSI*SZETA+SQRT(MAX(C1,0.D0)))/TANPHI,0.D0)
-          COEF%R(I)=MAX(COEF%R(I),0.D0)
+          COEFCR%R(I)=MAX((CPSI*SZETA+SQRT(MAX(C1,0.D0)))/TANPHI,0.D0)
+          COEFCR%R(I)=MAX(COEFCR%R(I),0.D0)
 !
         ENDDO
 !
@@ -200,6 +204,7 @@
       DO K = 1, NPTFR
         IF (LIQBOR%I(K) == KENT) THEN
           COEF%R(MESH%NBOR%I(K)) = 1.D0
+          COEFCR%R(MESH%NBOR%I(K)) = 1.D0
           CALFA%R(MESH%NBOR%I(K)) = CTETA%R(MESH%NBOR%I(K))
           SALFA%R(MESH%NBOR%I(K)) = STETA%R(MESH%NBOR%I(K))
         ENDIF
@@ -207,6 +212,7 @@
 !     KSORT = 4
         IF (LIQBOR%I(K) == 4) THEN
           COEF%R(MESH%NBOR%I(K)) = 1.D0
+          COEFCR%R(MESH%NBOR%I(K)) = 1.D0
           CALFA%R(MESH%NBOR%I(K)) = CTETA%R(MESH%NBOR%I(K))
           SALFA%R(MESH%NBOR%I(K)) = STETA%R(MESH%NBOR%I(K))
         ENDIF

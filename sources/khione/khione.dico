@@ -637,10 +637,10 @@ CHOIX =
 'DYNCOVT="DYNAMIC ICE COVER THICKNESS"';
 'NTOTS="TOTAL NUMBER OF PARTICLES"';
 'CTOTS="TOTAL CONCENTRATION OF FRAZIL"';
-'SFi="CONCENTRATION OF FRAZIL FOR CLASS i"';
-'SNi="PARTICLE NUMBER OF FRAZIL FOR CLASS i"';
-'TEMPS="WATER TEMPERATURE"';
-'SALS="SALINITY OF WATER"'
+'SFi="CONCENTRATION OF FRAZIL FOR CLASS i AT SURFACE"';
+'SNi="PARTICLE NUMBER OF FRAZIL FOR CLASS i AT SURFACE"';
+'TEMPS="WATER TEMPERATURE AT THE SURFACE"';
+'SALS="SALINITY OF WATER AT THE SURFACE"'
 CHOIX1 =
 'PHCL="SOLRAD CLEAR SKY"';
 'PHRI="SOLRAD CLOUDY"';
@@ -1746,413 +1746,6 @@ RUBRIQUE =
 RUBRIQUE1 =
 'GENERAL';'PHYSICAL PARAMETERS'
 NIVEAU = 2
-
-/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
-/
-/   FRAZIL ICE PROCESSES
-/...................................................................../
-
-/......
-
-NOM = 'NOMBRE DE CLASSES POUR LA SUSPENSION DE FRASIL'
-NOM1 = 'NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE'
-TYPE = INTEGER
-MNEMO = 'NC\_FRA'
-INDEX = 22
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-RUBRIQUE =
-'FRASIL';'PARAMETRES PHYSIQUES'
-RUBRIQUE1 =
-'FRAZIL';'PHYSICAL PARAMETERS'
-NIVEAU = 2
-AIDE =
-'Fixe le nombre de classes de particules de frasil en suspension.'
-AIDE1 =
-'Sets the number of classes of suspended frazil ice granules.'
-
-NOM = 'NOMBRE DE NUSSELT'
-NOM1 = 'NUSSELT NUMBER'
-TYPE = REAL
-MNEMO = 'NUSS'
-INDEX = 24
-TAILLE = 0
-DEFAUT = 4.
-DEFAUT1 = 4.
-RUBRIQUE =
-'FRASIL';'TURBULENCE'
-RUBRIQUE1 =
-'FRAZIL';'TURBULENCE'
-NIVEAU = 2
-
-NOM = 'MODELE POUR LE CALCUL DU NOMBRE DE NUSSELT'
-NOM1 = 'MODEL FOR THE NUSSELT NUMBER'
-TYPE = INTEGER
-MNEMO = 'NUSSI'
-INDEX = 9
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-RUBRIQUE =
-'FRASIL';'TURBULENCE'
-RUBRIQUE1 =
-'FRAZIL';'TURBULENCE'
-CHOIX =
-'1="CONSTANT NUSSELT NUMBER"';
-'2="WADIA (1974) AND BATCHELOR (1980)"'
-CHOIX1 =
-'1="CONSTANT NUSSELT NUMBER"';
-'2="WADIA (1974) AND BATCHELOR (1980)"'
-NIVEAU = 2
-
-NOM = 'RAYON DES CRISTAUX DE FRASIL'
-NOM1 = 'FRAZIL CRYSTALS RADIUS'
-TYPE = REAL
-MNEMO = 'RK\_FRZL'
-INDEX = 27
-TAILLE = 1
-DEFAUT = 1.2E-4
-DEFAUT1 = 1.2E-4
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'FRASIL';'PARAMETRES PHYSIQUES'
-RUBRIQUE1 =
-'FRAZIL';'PHYSICAL PARAMETERS'
-NIVEAU = 2
-
-NOM = 'RATIO DIAMETRE EPAISSEUR D''UN CRISTAL DE FRASIL'
-NOM1 = 'FRAZIL CRYSTALS DIAMETER THICKNESS RATIO'
-TYPE = REAL
-MNEMO = 'DE'
-INDEX = 28
-TAILLE = 0
-DEFAUT = 10.
-DEFAUT1 = 10.
-RUBRIQUE =
-'FRASIL';'PARAMETRES PHYSIQUES'
-RUBRIQUE1 =
-'FRAZIL';'PHYSICAL PARAMETERS'
-NIVEAU = 2
-
-NOM = 'MODELE POUR LE CALCUL DU VITESSE DE FLOTTAISON'
-NOM1 = 'MODEL FOR THE BUOYANCY VELOCITY'
-TYPE = INTEGER
-MNEMO = 'IBUOY'
-INDEX = 10
-TAILLE = 0
-DEFAUT = 1
-DEFAUT1 = 1
-RUBRIQUE =
-'FRASIL';'PARAMETRES PHYSIQUES'
-RUBRIQUE1 =
-'FRAZIL';'PHYSICAL PARAMETERS'
-CHOIX =
-'1="DALY (1984)"';
-'2="DALY INTERMEDIATE (1984)"';
-'3="MATOUSEK (1992)"';
-'4="GOSIK & OSTERKAMP (1983)"'
-CHOIX1 =
-'1="DALY (1984)"';
-'2="DALY INTERMEDIATE (1984)"';
-'3="MATOUSEK (1992)"';
-'4="GOSIK & OSTERKAMP (1983)"'
-NIVEAU = 2
-
-/......
-
-NOM = 'COEFFICIENT DE DEPOSITION DES GLACES SUR BARRES'
-NOM1 = 'SETTLING COEFFICIENT OF FRAZIL ON BARS'
-TYPE = REAL
-MNEMO = 'AF'
-INDEX = 29
-TAILLE = 0
-DEFAUT = 1.
-DEFAUT1 = 1.
-RUBRIQUE =
-'FRASIL';'COEFFICIENT DE CALAGE'
-RUBRIQUE1 =
-'FRAZIL';'CALIBRATION COEFFICIENT'
-NIVEAU = 2
-
-NOM = 'VALEURS INITIALES DE CONCENTRATION DU FRASIL'
-NOM1 = 'INITIAL FRAZIL CONCENTRATION VALUES'
-TYPE = REAL
-INDEX = 2
-TAILLE = 2
-DEFAUT = 0.;0.
-DEFAUT1 = 0.;0.
-MNEMO = 'FRZL0'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'FRASIL';'CONDITION INITIALE'
-RUBRIQUE1 =
-'FRAZIL';'INITIAL CONDITION'
-NIVEAU = 0
-AIDE =
-'Fixe les valeurs initiales de concentration en frasil.'
-AIDE1 =
-'Sets the initial values of frazil concentration.'
-/
-NOM =
-'VALEURS IMPOSEES DES CONCENTRATIONS DE FRASIL'
-NOM1 = 'PRESCRIBED FRAZIL CONCENTRATION VALUES'
-TYPE = REAL
-INDEX = 6
-TAILLE = 2
-MNEMO = 'PREFRZL'
-APPARENCE =
-'LIST'
-RUBRIQUE =
-'FRASIL';'CONDITIONS AUX LIMITES'
-RUBRIQUE1 =
-'FRAZIL';'BOUNDARY CONDITIONS'
-NIVEAU = 0
-AIDE =
-'Valeurs de concentration en frasil imposees aux
-frontieres liquides entrantes. Les valeurs sont imposees a la premiere
-frontiere, puis la deuxieme etc. suivant la meme logique que pour les
-traceurs.'
-AIDE1 =
-'Frazil concentration values prescribed at the inflow
-boundaries. Determines the imposed value of frazil classes at the first
-boundary, then at the second and so on, with the same logic as tracers.'
-
-NOM = 'COEFFICIENT DE DIFFUSION DU FRASIL'
-NOM1 = 'COEFFICIENT FOR DIFFUSION OF FRAZIL'
-TYPE = REAL
-INDEX = 9
-TAILLE = 2
-DEFAUT = 1.E-6;1.E-6
-DEFAUT1 = 1.E-6;1.E-6
-MNEMO = 'DIFFRZLNU'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'FRASIL';'DIFFUSION'
-RUBRIQUE1 =
-'FRAZIL';'DIFFUSION'
-NIVEAU = 0
-AIDE =
-'Fixe la valeur du coefficient de diffusion du frasil en 2D.'
-AIDE1 =
-'Sets the value of the frazil diffusivity in 2D.'
-/
-NOM = 'COEFFICIENT DE DIFFUSION HORIZONTAL DU FRASIL'
-NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL'
-TYPE = REAL
-INDEX = 10
-TAILLE = 2
-MNEMO = 'DNUFRZLH'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'FRASIL';'DIFFUSION'
-RUBRIQUE1 =
-'FRAZIL';'DIFFUSION'
-NIVEAU = 1
-AIDE =
-'Fixe les valeurs de coefficients de diffusion horizontal du
-frasil, en 3D.
-C'' est un tableau avec une valeur par classe,
- separation par un point virgule.'
-AIDE1 =
-'Sets the values of the horizontal diffusion of frazil in 3D.
-It is an array, with one value per class, separated by
- semicolons.'
-/
-NOM = 'COEFFICIENT DE DIFFUSION VERTICAL DU FRASIL'
-NOM1 = 'COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL'
-TYPE = REAL
-INDEX = 15
-TAILLE = 2
-MNEMO = 'DNUFRZLV'
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'FRASIL';'DIFFUSION'
-RUBRIQUE1 =
-'FRAZIL';'DIFFUSION'
-NIVEAU = 1
-AIDE =
-'Fixe les valeurs de coefficients de diffusion vertical du
-frasil, en 3D.
-C'' est un tableau avec une valeur par classe,
-separation par un point virgule.'
-AIDE1 =
-'Sets the values of the vertical diffusion of frazil in 3D.
-It is an array, with one value per class, separated by
- semicolons.'
-/
-/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
-/
-/   CLOGGING PROPERTIES, CONSTANTS AND ASCII RESULT FILE
-/...................................................................../
-
-/......
-
-NOM = 'POROSITE DE LA GLACE ACCUMULEE'
-NOM1 = 'POROSITY OF ACCUMULATED ICE'
-TYPE = REAL
-MNEMO = 'CLOG\_EFC'
-INDEX = 37
-TAILLE = 0
-DEFAUT = 0.67
-DEFAUT1 = 0.67
-RUBRIQUE =
-'COLMATAGE';'PARAMETRES PHYSIQUES';'GLACE'
-RUBRIQUE1 =
-'CLOGGING';'PHYSICAL PARAMETERS';'GLACE'
-NIVEAU = 2
-
-NOM = 'ANGLE D ACCUMULATION DE LA GLACE'
-NOM1 = 'ANGLE OF ACCUMULATED ICE'
-TYPE = REAL
-MNEMO = 'CLOG\_TETHA'
-INDEX = 36
-TAILLE = 0
-DEFAUT = 35.
-DEFAUT1 = 35.
-RUBRIQUE =
-'COLMATAGE';'PARAMETRES PHYSIQUES';'GLACE'
-RUBRIQUE1 =
-'CLOGGING';'PHYSICAL PARAMETERS';'GLACE'
-NIVEAU = 2
-
-NOM = 'PARAMETRES PHYSIQUES DE LA GRILLE D ENTREE'
-NOM1 = 'PHYSICAL CHARACTERISTICS OF THE INTAKE RACK'
-TYPE = REAL
-MNEMO = 'CLOG\_RACK'
-INDEX = 35
-TAILLE = 4
-DEFAUT = 0.06; 0.01; 0.06; 0.01
-DEFAUT1 = 0.06; 0.01; 0.06; 0.01
-RUBRIQUE =
-'COLMATAGE';'PARAMETRES PHYSIQUES';'GRILLE'
-RUBRIQUE1 =
-'CLOGGING';'PHYSICAL PARAMETERS';'GRID'
-NIVEAU = 0
-AIDE =
-'Caracteristiques des barres verticales et horizontales, dans l ordre :
-\begin{itemize}
-\item 1 : distance entre les centres des barres transversales ;
-\item 2 : diametre des barres transversales ;
-\item 3 : distance verticale entre les centres des barres verticales ;
-\item 4 : diametre des barres verticales.
-\end{itemize}
-Un diametre de zero pour un certain groupe de barres entrainera la
- supression des barres de ce groupe.'
-AIDE1 =
-'Characteristics of vertical and transverse bars, in order of
-appearance:
-\begin{itemize}
-\item 1: distance between the centre of the transverse bars,
-\item 2: diameter of the transverse bars,
-\item 3: distance between the centre of the vertical bars,
-\item 4: diameter of the vertical bars.
-\end{itemize}
-A zero diameter for one particular set of bars will result in not
- having those bars on the rack.'
-
-NOM = 'NUMEROS DES FRONTIERES GLACEES'
-NOM1 = 'CLOGGED BOUNDARY NUMBERS'
-TYPE = INTEGER
-INDEX = 14
-TAILLE = 1
-MNEMO = 'NUMCLOG'
-DEFAUT = 0
-DEFAUT1 = 0
-RUBRIQUE =
-'COLMATAGE';'CONDITION AUX LIMITES'
-RUBRIQUE1 =
-'CLOGGING';'BOUNDARY CONDITIONS'
-NIVEAU = 1
-AIDE =
-'Liste des numeros de frontieres liquides ou des grilles de prises
-d''eau sont presentes.'
-AIDE1 =
-'List of liquid boundary numbers where intake racks are present.'
-
-NOM = 'SECTIONS COLMATEES'
-NOM1 = 'CLOGGED SECTIONS'
-TYPE = INTEGER
-INDEX = 3
-TAILLE = 1
-MNEMO = 'SECLOG'
-DEFAUT = 0
-DEFAUT1 = 0
-APPARENCE =
-'DYNLIST'
-RUBRIQUE =
-'COLMATAGE';'CONDITION AUX LIMITES'
-RUBRIQUE1 =
-'CLOGGING';'BOUNDARY CONDITIONS'
-NIVEAU = 1
-AIDE =
-'Liste des noeuds composant les sections sur lequelles
-on a une grille potentiellement colmatee, vont par paire :
-sec1\_depart;sec1\_arrivee;sec2\_depart;sec2\_arrivee;...'
-AIDE1 =
-'List of nodes on which the sections represent
-a clogged rack, goes by couple:
-sec1\_start;sec1\_end;sec2\_start;sec2\_end;...'
-
-NOM = 'FICHIER DE RESULTATS DE LA GLACE ACCUMULEE'
-NOM1 = 'CLOGGING RESULTS FILE'
-TYPE = STRING
-INDEX = 25
-TAILLE = 1
-SUBMIT = 'CLGRFO-WRITE;CLGRFO;FACUL;ASC;ECR;SCAL'
-DEFAUT = ''
-DEFAUT1 = ''
-MNEMO = 'ICE\_FILES(CLGRFO)\%NAME'
-RUBRIQUE =
-'ENVIRONNEMENT DE CALCUL';'SORTIE';'RESULTATS'
-RUBRIQUE1 =
-'COMPUTATION ENVIRONMENT';'OUTPUT';'RESULTS'
-NIVEAU = 1
-AIDE =
-'Fichier ASCII de resultats de la glace accumulee aux prises d eau.'
-AIDE1 =
-'ASCII file of results for clogged ice parameters at water intakes.'
-
-/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
-/
-/   BORDER ICE PROPERTIES, CONSTANTS AND THRESHOLDS
-/...................................................................../
-
-/......
-
-NOM = 'VITESSE CRITIQUE POUR LA GLACE DE BORD STATIQUE'
-NOM1 = 'CRITICAL VELOCITY FOR STATIC BORDER ICE'
-TYPE = REAL
-MNEMO = 'VCRBOR'
-INDEX = 50
-TAILLE = 0
-DEFAUT = 0.07
-DEFAUT1 = 0.07
-RUBRIQUE =
-'COUVERT DE GLACE'
-RUBRIQUE1 =
-'ICE COVER'
-NIVEAU = 2
-
-NOM = 'VITESSE CRITIQUE POUR LA GLACE DE BORD DYNAMIQUE'
-NOM1 = 'CRITICAL VELOCITY FOR DYNAMIC BORDER ICE'
-TYPE = REAL
-MNEMO = 'VCRBOM'
-INDEX = 73
-TAILLE = 0
-DEFAUT = 0.4
-DEFAUT1 = 0.4
-RUBRIQUE =
-'COUVERT DE GLACE'
-RUBRIQUE1 =
-'ICE COVER'
-NIVEAU = 2
-
 /
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -2448,6 +2041,433 @@ within one of the meteo files.'
 /AIDE1 =
 /'In ??, atmospheric pressure used when it is not already provided within
 /one of the meteo files.'
+
+
+/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
+/
+/   FRAZIL ICE PROCESSES
+/...................................................................../
+
+/......
+
+NOM = 'NOMBRE DE CLASSES POUR LA SUSPENSION DE FRASIL'
+NOM1 = 'NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE'
+TYPE = INTEGER
+MNEMO = 'NC\_FRA'
+INDEX = 22
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 2
+AIDE =
+'Fixe le nombre de classes de particules de frasil en suspension.'
+AIDE1 =
+'Sets the number of classes of suspended frazil ice granules.'
+
+NOM = 'NOMBRE DE NUSSELT'
+NOM1 = 'NUSSELT NUMBER'
+TYPE = REAL
+MNEMO = 'NUSS'
+INDEX = 24
+TAILLE = 0
+DEFAUT = 4.
+DEFAUT1 = 4.
+RUBRIQUE =
+'FRASIL';'TURBULENCE'
+RUBRIQUE1 =
+'FRAZIL';'TURBULENCE'
+NIVEAU = 2
+
+NOM = 'MODELE POUR LE CALCUL DU NOMBRE DE NUSSELT'
+NOM1 = 'MODEL FOR THE NUSSELT NUMBER'
+TYPE = INTEGER
+MNEMO = 'NUSSI'
+INDEX = 9
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'FRASIL';'TURBULENCE'
+RUBRIQUE1 =
+'FRAZIL';'TURBULENCE'
+CHOIX =
+'1="CONSTANT NUSSELT NUMBER"';
+'2="WADIA (1974) AND BATCHELOR (1980)"'
+CHOIX1 =
+'1="CONSTANT NUSSELT NUMBER"';
+'2="WADIA (1974) AND BATCHELOR (1980)"'
+NIVEAU = 2
+
+NOM = 'RAYON DES CRISTAUX DE FRASIL'
+NOM1 = 'FRAZIL CRYSTALS RADIUS'
+TYPE = REAL
+MNEMO = 'RK\_FRZL'
+INDEX = 27
+TAILLE = 1
+DEFAUT = 1.2E-4
+DEFAUT1 = 1.2E-4
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 2
+
+NOM = 'RATIO DIAMETRE EPAISSEUR D''UN CRISTAL DE FRASIL'
+NOM1 = 'FRAZIL CRYSTALS DIAMETER THICKNESS RATIO'
+TYPE = REAL
+MNEMO = 'DE'
+INDEX = 28
+TAILLE = 0
+DEFAUT = 10.
+DEFAUT1 = 10.
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+NIVEAU = 2
+
+NOM = 'MODELE POUR LE CALCUL DU VITESSE DE FLOTTAISON'
+NOM1 = 'MODEL FOR THE BUOYANCY VELOCITY'
+TYPE = INTEGER
+MNEMO = 'IBUOY'
+INDEX = 10
+TAILLE = 0
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'FRASIL';'PARAMETRES PHYSIQUES'
+RUBRIQUE1 =
+'FRAZIL';'PHYSICAL PARAMETERS'
+CHOIX =
+'1="DALY (1984)"';
+'2="DALY INTERMEDIATE (1984)"';
+'3="MATOUSEK (1992)"';
+'4="GOSIK & OSTERKAMP (1983)"'
+CHOIX1 =
+'1="DALY (1984)"';
+'2="DALY INTERMEDIATE (1984)"';
+'3="MATOUSEK (1992)"';
+'4="GOSIK & OSTERKAMP (1983)"'
+NIVEAU = 2
+
+/......
+
+NOM = 'COEFFICIENT DE DEPOSITION DES GLACES SUR BARRES'
+NOM1 = 'SETTLING COEFFICIENT OF FRAZIL ON BARS'
+TYPE = REAL
+MNEMO = 'AF'
+INDEX = 29
+TAILLE = 0
+DEFAUT = 1.
+DEFAUT1 = 1.
+RUBRIQUE =
+'FRASIL';'COEFFICIENT DE CALAGE'
+RUBRIQUE1 =
+'FRAZIL';'CALIBRATION COEFFICIENT'
+NIVEAU = 2
+
+NOM = 'VALEURS INITIALES DE CONCENTRATION DU FRASIL'
+NOM1 = 'INITIAL FRAZIL CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 2
+TAILLE = 2
+DEFAUT = 0.;0.
+DEFAUT1 = 0.;0.
+MNEMO = 'FRZL0'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'CONDITION INITIALE'
+RUBRIQUE1 =
+'FRAZIL';'INITIAL CONDITION'
+NIVEAU = 0
+AIDE =
+'Fixe les valeurs initiales de concentration en frasil.'
+AIDE1 =
+'Sets the initial values of frazil concentration.'
+/
+NOM =
+'VALEURS IMPOSEES DES CONCENTRATIONS DE FRASIL'
+NOM1 = 'PRESCRIBED FRAZIL CONCENTRATION VALUES'
+TYPE = REAL
+INDEX = 6
+TAILLE = 2
+MNEMO = 'PREFRZL'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'FRAZIL';'BOUNDARY CONDITIONS'
+NIVEAU = 2
+AIDE =
+'Valeurs de concentration en frasil imposees aux
+frontieres liquides entrantes. Les valeurs sont imposees a la premiere
+frontiere, puis la deuxieme etc. suivant la meme logique que pour les
+traceurs.'
+AIDE1 =
+'Frazil concentration values prescribed at the inflow
+boundaries. Determines the imposed value of frazil classes at the first
+boundary, then at the second and so on, with the same logic as tracers.'
+
+NOM = 'COEFFICIENT DE DIFFUSION DU FRASIL'
+NOM1 = 'COEFFICIENT FOR DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 9
+TAILLE = 2
+DEFAUT = 1.E-6;1.E-6
+DEFAUT1 = 1.E-6;1.E-6
+MNEMO = 'DIFFRZLNU'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 0
+AIDE =
+'Fixe la valeur du coefficient de diffusion du frasil en 2D.'
+AIDE1 =
+'Sets the value of the frazil diffusivity in 2D.'
+/
+NOM = 'COEFFICIENT DE DIFFUSION HORIZONTAL DU FRASIL'
+NOM1 = 'COEFFICIENT FOR HORIZONTAL DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 10
+TAILLE = 2
+MNEMO = 'DNUFRZLH'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion horizontal du
+frasil, en 3D.
+C'' est un tableau avec une valeur par classe,
+ separation par un point virgule.'
+AIDE1 =
+'Sets the values of the horizontal diffusion of frazil in 3D.
+It is an array, with one value per class, separated by
+ semicolons.'
+/
+NOM = 'COEFFICIENT DE DIFFUSION VERTICAL DU FRASIL'
+NOM1 = 'COEFFICIENT FOR VERTICAL DIFFUSION OF FRAZIL'
+TYPE = REAL
+INDEX = 15
+TAILLE = 2
+MNEMO = 'DNUFRZLV'
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'FRASIL';'DIFFUSION'
+RUBRIQUE1 =
+'FRAZIL';'DIFFUSION'
+NIVEAU = 1
+AIDE =
+'Fixe les valeurs de coefficients de diffusion vertical du
+frasil, en 3D.
+C'' est un tableau avec une valeur par classe,
+separation par un point virgule.'
+AIDE1 =
+'Sets the values of the vertical diffusion of frazil in 3D.
+It is an array, with one value per class, separated by
+ semicolons.'
+/
+/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
+/
+/   CLOGGING PROPERTIES, CONSTANTS AND ASCII RESULT FILE
+/...................................................................../
+
+/......
+
+NOM = 'COLMATAGE DES GRILLES'
+NOM1 = 'CLOGGING ON BARS'
+TYPE = LOGICAL
+INDEX = 3
+TAILLE = 0
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'CLOGGING'
+RUBRIQUE =
+'COLMATAGE'
+RUBRIQUE1 =
+'CLOGGING'
+NIVEAU = 1
+AIDE =
+'Prise en compte de l''impact du colmatage sur les grilles.'
+AIDE1 =
+'Computation of clogging on grid.'
+
+NOM = 'FICHIER DE RESULTATS DE LA GLACE ACCUMULEE'
+NOM1 = 'CLOGGING RESULTS FILE'
+TYPE = STRING
+INDEX = 25
+TAILLE = 1
+SUBMIT = 'CLGRFO-WRITE;CLGRFO;FACUL;ASC;ECR;SCAL'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'ICE\_FILES(CLGRFO)\%NAME'
+RUBRIQUE =
+'COLMATAGE'
+RUBRIQUE1 =
+'CLOGGING'
+NIVEAU = 1
+AIDE =
+'Fichier ASCII de resultats de la glace accumulee aux prises d eau.'
+AIDE1 =
+'ASCII file of results for clogged ice parameters at water intakes.'
+
+NOM = 'POROSITE DE LA GLACE ACCUMULEE'
+NOM1 = 'POROSITY OF ACCUMULATED ICE'
+TYPE = REAL
+MNEMO = 'CLOG\_EFC'
+INDEX = 37
+TAILLE = 0
+DEFAUT = 0.67
+DEFAUT1 = 0.67
+RUBRIQUE =
+'COLMATAGE';'PARAMETRES PHYSIQUES';'GLACE'
+RUBRIQUE1 =
+'CLOGGING';'PHYSICAL PARAMETERS';'GLACE'
+NIVEAU = 2
+
+NOM = 'ANGLE D ACCUMULATION DE LA GLACE'
+NOM1 = 'ANGLE OF ACCUMULATED ICE'
+TYPE = REAL
+MNEMO = 'CLOG\_TETHA'
+INDEX = 36
+TAILLE = 0
+DEFAUT = 35.
+DEFAUT1 = 35.
+RUBRIQUE =
+'COLMATAGE';'PARAMETRES PHYSIQUES';'GLACE'
+RUBRIQUE1 =
+'CLOGGING';'PHYSICAL PARAMETERS';'GLACE'
+NIVEAU = 2
+
+NOM = 'PARAMETRES PHYSIQUES DE LA GRILLE D ENTREE'
+NOM1 = 'PHYSICAL CHARACTERISTICS OF THE INTAKE RACK'
+TYPE = REAL
+MNEMO = 'CLOG\_RACK'
+INDEX = 35
+TAILLE = 4
+DEFAUT = 0.06; 0.01; 0.06; 0.01
+DEFAUT1 = 0.06; 0.01; 0.06; 0.01
+RUBRIQUE =
+'COLMATAGE';'PARAMETRES PHYSIQUES';'GRILLE'
+RUBRIQUE1 =
+'CLOGGING';'PHYSICAL PARAMETERS';'GRID'
+NIVEAU = 0
+AIDE =
+'Caracteristiques des barres verticales et horizontales, dans l ordre :
+\begin{itemize}
+\item 1 : distance entre les centres des barres transversales ;
+\item 2 : diametre des barres transversales ;
+\item 3 : distance verticale entre les centres des barres verticales ;
+\item 4 : diametre des barres verticales.
+\end{itemize}
+Un diametre de zero pour un certain groupe de barres entrainera la
+ supression des barres de ce groupe.'
+AIDE1 =
+'Characteristics of vertical and transverse bars, in order of
+appearance:
+\begin{itemize}
+\item 1: distance between the centre of the transverse bars,
+\item 2: diameter of the transverse bars,
+\item 3: distance between the centre of the vertical bars,
+\item 4: diameter of the vertical bars.
+\end{itemize}
+A zero diameter for one particular set of bars will result in not
+ having those bars on the rack.'
+
+NOM = 'NUMEROS DES FRONTIERES GLACEES'
+NOM1 = 'CLOGGED BOUNDARY NUMBERS'
+TYPE = INTEGER
+INDEX = 14
+TAILLE = 1
+MNEMO = 'NUMCLOG'
+DEFAUT = 0
+DEFAUT1 = 0
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'COLMATAGE';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'CLOGGING';'BOUNDARY CONDITIONS'
+NIVEAU = 1
+AIDE =
+'Liste des numeros de frontieres liquides ou des grilles de prises
+d''eau sont presentes.'
+AIDE1 =
+'List of liquid boundary numbers where intake racks are present.'
+
+NOM = 'SECTIONS COLMATEES'
+NOM1 = 'CLOGGED SECTIONS'
+TYPE = INTEGER
+INDEX = 3
+TAILLE = 1
+MNEMO = 'SECLOG'
+DEFAUT = 0
+DEFAUT1 = 0
+APPARENCE =
+'DYNLIST'
+RUBRIQUE =
+'COLMATAGE';'CONDITIONS AUX LIMITES'
+RUBRIQUE1 =
+'CLOGGING';'BOUNDARY CONDITIONS'
+NIVEAU = 1
+AIDE =
+'Liste des noeuds composant les sections sur lequelles
+on a une grille potentiellement colmatee, vont par paire :
+sec1\_depart;sec1\_arrivee;sec2\_depart;sec2\_arrivee;...'
+AIDE1 =
+'List of nodes on which the sections represent
+a clogged rack, goes by couple:
+sec1\_start;sec1\_end;sec2\_start;sec2\_end;...'
+
+/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
+/
+/   BORDER ICE PROPERTIES, CONSTANTS AND THRESHOLDS
+/...................................................................../
+
+/......
+
+NOM = 'VITESSE CRITIQUE POUR LA GLACE DE BORD STATIQUE'
+NOM1 = 'CRITICAL VELOCITY FOR STATIC BORDER ICE'
+TYPE = REAL
+MNEMO = 'VCRBOR'
+INDEX = 50
+TAILLE = 0
+DEFAUT = 0.07
+DEFAUT1 = 0.07
+RUBRIQUE =
+'COUVERT DE GLACE'
+RUBRIQUE1 =
+'ICE COVER'
+NIVEAU = 2
+
+NOM = 'VITESSE CRITIQUE POUR LA GLACE DE BORD DYNAMIQUE'
+NOM1 = 'CRITICAL VELOCITY FOR DYNAMIC BORDER ICE'
+TYPE = REAL
+MNEMO = 'VCRBOM'
+INDEX = 73
+TAILLE = 0
+DEFAUT = 0.4
+DEFAUT1 = 0.4
+RUBRIQUE =
+'COUVERT DE GLACE'
+RUBRIQUE1 =
+'ICE COVER'
+NIVEAU = 2
 
 /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~/
 /
@@ -2805,24 +2825,6 @@ l''hydrodynamique.'
 AIDE1 =
 'Computation of ice cover impact on the hydrodynamic.'
 
-NOM = 'COLMATAGE DES GRILLES'
-NOM1 = 'CLOGGING ON BARS'
-TYPE = LOGICAL
-INDEX = 3
-TAILLE = 0
-DEFAUT = NON
-DEFAUT1 = NO
-MNEMO = 'CLOGGING'
-RUBRIQUE =
-'COLMATAGE'
-RUBRIQUE1 =
-'CLOGGING'
-NIVEAU = 1
-AIDE =
-'Prise en compte de l''impact du colmatage sur les grilles.'
-AIDE1 =
-'Computation of clogging on grid.'
-
 NOM = 'GLACE DE BORD STATIQUE'
 NOM1 = 'BORDER ICE COVER'
 TYPE = LOGICAL
@@ -3127,8 +3129,8 @@ NOM1 = 'CONSTANT TURBULENCE PARAMETERS'
 TYPE = REAL
 INDEX = 53
 TAILLE = 4
-DEFAUT = 9.6D-4;12.D-4;6.9E-5;8.7E-2
-DEFAUT1 = 9.6D-4;12.D-4;6.9E-5;8.7E-2
+DEFAUT = 9.6E-4;12.E-4;6.9E-5;8.7E-2
+DEFAUT1 = 9.6E-4;12.E-4;6.9E-5;8.7E-2
 MNEMO = 'KTURB'
 RUBRIQUE =
 'FRASIL';'TURBULENCE'
@@ -3203,12 +3205,12 @@ INDEX = 41
 TAILLE = 2
 MNEMO = 'PRECONC'
 APPARENCE =
-'LIST'
+'DYNLIST'
 RUBRIQUE =
 'FRASIL';'PRECIPITATION'
 RUBRIQUE1 =
 'FRAZIL';'PRECIPITATION'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Valeurs de concentration du couvert imposees aux
 frontieres liquides entrantes. Les valeurs sont imposees a la premiere
@@ -3271,12 +3273,12 @@ INDEX = 47
 TAILLE = 2
 MNEMO = 'PRETHI'
 APPARENCE =
-'LIST'
+'DYNLIST'
 RUBRIQUE =
 'FRASIL';'PRECIPITATION'
 RUBRIQUE1 =
 'FRAZIL';'PRECIPITATION'
-NIVEAU = 0
+NIVEAU = 1
 AIDE =
 'Valeurs d''epaisseur du couvert imposees aux
 frontieres liquides entrantes. Les valeurs sont imposees a la premiere
@@ -3389,7 +3391,7 @@ MNEMO = 'EXTINC'
 RUBRIQUE =
 'THERMIQUE';'PARAMETRES PHYSIQUES';''
 RUBRIQUE1 =
-'THERMAL BUDGET';'PHYSICAL PARAMETER';''
+'THERMAL BUDGET';'PHYSICAL PARAMETERS';''
 NIVEAU = 1
 AIDE =
 'En m$^{-1}$ pour la penetration du flux radiatif en 3D.'

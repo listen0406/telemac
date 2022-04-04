@@ -8,7 +8,7 @@
      & NREG,PT_IN_POLY,TNP,NPOIN)
 !
 !***********************************************************************
-! TELEMAC2D   V8P0
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION
@@ -229,6 +229,7 @@
 !             BECAUSE THEY WILL DO THE JOB THEMSELVES
 !
               DISTRI=.FALSE.
+              IF(ICONVFT(ITRAC).EQ.ADV_LPO) DISTRI=.TRUE.
               IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE.
               IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE.
 !
@@ -275,6 +276,7 @@
 !               BECAUSE THEY WILL DO THE JOB THEMSELVES
 !
                 DISTRI=.FALSE.
+                IF(ICONVFT(ITRAC).EQ.ADV_LPO) DISTRI=.TRUE.
                 IF(ICONVFT(ITRAC).EQ.ADV_NSC) DISTRI=.TRUE.
                 IF(ICONVFT(ITRAC).EQ.ADV_PSI) DISTRI=.TRUE.
 !

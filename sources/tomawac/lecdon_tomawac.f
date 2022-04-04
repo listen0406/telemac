@@ -263,12 +263,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!     SETTING CONSTANTS (PI, GRAVITY, ETC.)
-!
-      CALL TOMAWAC_CONSTANTS
-!
-!-----------------------------------------------------------------------
-!
 !     ASSIGNS THE STEERING FILE VALUES TO THE PARAMETER FORTRAN NAME
 !
 !-----------------------------------------------------------------------
@@ -462,6 +456,7 @@
 !     DISSIPATION COEFFICIENT FOR STRONG CURRENT
       CDSCUR = MOTREA( ADRESS(2, 87) )
       SMAX   = MOTREA( ADRESS(2, 90) )
+      COEREF = MOTREA( ADRESS(2, 91) )
 !
 ! LOGICAL KEYWORDS
 !
@@ -487,6 +482,7 @@
       POROUS =  MOTLOG( ADRESS(3, 22) )
       PARTEL_CONCAT = MOTLOG( ADRESS(3,23) )
       IF(NCSIZE.LE.1) PARTEL_CONCAT=.FALSE.
+      REFLECTION = MOTLOG( ADRESS(3, 24) )
 !
 ! STRING KEYWORDS
 !

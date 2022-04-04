@@ -1,7 +1,7 @@
 !                   ***********************
                     SUBROUTINE GAIA_BALANCE
 !                   ***********************
-     &(ZF_TEL)
+     &(ZF_TEL,TELNIT)
 !
 !***********************************************************************
 ! GAIA
@@ -12,6 +12,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param  [in,out]  ZF_TEL     BOTTOM ELEVATION OF THE CALLING TELEMAC
+!>@param  [in]      TELNIT     NUMBER OF TELEMAC ITERATIONS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE INTERFACE_GAIA, EX_GAIA_BALANCE => GAIA_BALANCE
       USE BIEF
@@ -26,6 +27,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL
+      INTEGER,           INTENT(IN)    :: TELNIT
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -104,7 +106,7 @@
       IF(BILMA) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'BILAN_GAIA'
         CALL MASS_BALANCE(DT,NPTFR,ENTET,NSICLA,
-     &                    NUMLIQ%I,NFRLIQ,FLBCLA,LT,NIT,NPOIN,
+     &                    NUMLIQ%I,NFRLIQ,FLBCLA,LT,TELNIT,NPOIN,
      &                    VOLU2D,CHARR,SUSP,EVCL_MB,EVCL_MS,
      &                    MASSTOT,MASS0TOT)
         IF(DEBUG.GT.0) WRITE(LU,*) 'END_BILAN_GAIA'

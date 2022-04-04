@@ -182,7 +182,7 @@ class VnvStudy(AbstractVnvStudy):
 
         self.check_epsilons('n_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('n_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
-        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-12])
+        self.check_epsilons('n_seq:T2DRES', 'n_par:T2DRES', eps=[1.e-9])
 
         self.check_epsilons('psi_seq:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])
         self.check_epsilons('psi_par:T2DRES', 'f2d_bumpcri.slf', eps=[0.4])

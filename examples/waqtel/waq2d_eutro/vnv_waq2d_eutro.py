@@ -80,7 +80,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res,
                    plot_mesh=True,
-                   fig_size=(10, 4.5),
+                   fig_size=(7., 7.),
                    fig_name='img/res_mesh')
 
         # Plotting final condition for Traceur 1 (at -1)
@@ -101,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         times = res.times/86400.
 
         # List of points we want to display
-        points = [[25., 0.]]
+        points = [[0., 0.]]
 
         # Getting tracer values over time for each point of extraction
         data1 = res.get_timeseries_on_points('PHYTO BIOMASS', points)

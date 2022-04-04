@@ -228,7 +228,7 @@
       IF(SUIT) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE LECSUI'
         CALL LECSUI(F, NDIRE, NF, NPOIN2,
-     &              VENT,COUSTA.OR.PART.EQ.WAC_CPL_INIT ,
+     &              VENT,COURAN.OR.PART.EQ.WAC_CPL_INIT ,
      &              LUPRE,FMTPRE, MAREE.OR.PART.EQ.WAC_CPL_INIT,TSDER)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE LECSUI'
       ELSE
@@ -476,12 +476,12 @@
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
             CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &          (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*GRADEG
+     &          (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
           ENDDO
         ELSE
           DO IP=1,NPOIN2
             CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &          CPL_WAC_DATA%DIRMOY_TEL%R(IP)*GRADEG
+     &          CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
           ENDDO
         ENDIF
 !       SIGNIFICANT WAVE HEIGHT

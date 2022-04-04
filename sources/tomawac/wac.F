@@ -92,7 +92,6 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-
 !
       DOUBLE PRECISION DT_MIN,DT_MAX
-      DOUBLE PRECISION, PARAMETER :: DEG2RAD = ACOS(0.0D0)/90.0D0
       INTEGER          DUMMY,LT_WAC, IREC, IERR, I
 !
       INTEGER LT1
@@ -159,8 +158,8 @@
         DATE(1)=ADC
         DATE(2)=MDC-100*ADC
         DATE(3)=JDC-100*MDC
-        TIME(1)=INT(HDC-100.D0*dble(JDC))
-        TIME(2)=INT(DDC-100.D0*dble(HDC))
+        TIME(1)=INT(HDC-100.D0*DBLE(JDC))
+        TIME(2)=INT(DDC-100.D0*DBLE(HDC))
         TIME(3)=0
 !
 !.....1.5 READ ASCII FILES WITH COORDINATES OF POINTS FOR WHICH
@@ -574,12 +573,12 @@
             IF(TRIGO) THEN
               DO IP=1,NPOIN2
                 CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*GRADEG
+     &               (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
               ENDDO
             ELSE
               DO IP=1,NPOIN2
                 CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*GRADEG
+     &               CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
               ENDDO
             ENDIF
 !     SIGNIFICANT WAVE HEIGHT
@@ -672,8 +671,8 @@
       IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
         !CONVERT DIRECTIONS
         DO I=1,NPOIN2
-          COSDIR_TEL%R(I) = COS(DEG2RAD*DIRMOY_TEL%R(I))
-          SINDIR_TEL%R(I) = SIN(DEG2RAD*DIRMOY_TEL%R(I))
+          COSDIR_TEL%R(I) = COS(DEGRAD*DIRMOY_TEL%R(I))
+          SINDIR_TEL%R(I) = SIN(DEGRAD*DIRMOY_TEL%R(I))
         ENDDO
         CALL SEND_COUPLE(2,NPOIN2,NVARTOM2TEL,TOM2TEL)
       ENDIF

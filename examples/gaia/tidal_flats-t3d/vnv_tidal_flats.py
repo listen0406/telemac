@@ -248,10 +248,14 @@ class VnvStudy(AbstractVnvStudy):
             susdata2[i] += susdata2[i-1] + mass2[tracer_class][ttype.lower()][i]
 
         # Plot suspended mass error timeseries
+        # WARNING!!! Use of [:-1], not to take into account the last element of
+        # the array as the error is not written in the listing file for the last
+        # time step due to fix #766 (Final GAIA balance not written if not a
+        # multiple of LISTING PRINTOUT PERIOD)
         fig, ax = plt.subplots(figsize=(12, 7))
-        plot1d(ax, times1[2::2], susdata1,
+        plot1d(ax, times1[2::2][:-1], susdata1,
                plot_label='Cumulative suspended mass error using SETDEP = 1')
-        plot1d(ax, times2[2::2], susdata2,
+        plot1d(ax, times2[2::2][:-1], susdata2,
                x_label='Time (s)',
                y_label='Mass error (kg)',
                plot_label='Cumulative suspended mass error using SETDEP = 0')
@@ -278,9 +282,9 @@ class VnvStudy(AbstractVnvStudy):
 
         # Plot total mass error timeseries
         fig, ax = plt.subplots(figsize=(12, 7))
-        plot1d(ax, times1[2::2], totdata1,
+        plot1d(ax, times1[2::2][:-1], totdata1,
                plot_label='Cumulative combined mass error using SETDEP = 1')
-        plot1d(ax, times2[2::2], totdata2,
+        plot1d(ax, times2[2::2][:-1], totdata2,
                x_label='Time (s)',
                y_label='Mass error (kg)',
                plot_label='Cumulative combined mass error using SETDEP = 0')

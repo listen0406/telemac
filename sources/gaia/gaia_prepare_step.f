@@ -2,7 +2,7 @@
                     SUBROUTINE GAIA_PREPARE_STEP
 !                   ****************************
      &(H_TEL, U_TEL, V_TEL, CF_TEL, CHARR_TEL, CODE, DELTAR, DT_TEL,
-     & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, SUSP_TEL,
+     & HW_TEL, KS_TEL, LISTCOUNT, LOOPCOUNT, TELNIT, SUSP_TEL,
      & T_TEL, THETAW_TEL, TW_TEL, UETCAR, UW_TEL, ZF_TEL)
 !
 !***********************************************************************
@@ -22,6 +22,7 @@
 !>@param  [in,out]  KS_TEL     BED ROUGHNESS SENT TO TELEMAC
 !>@param  [in]      LISTCOUNT  PERIODE DE SORTIE LISTING
 !>@param  [in]      LOOPCOUNT  NUMERO DE L'ITERATION
+!>@param  [in]      TELNIT     NUMBER OF TELEMAC ITERATIONS
 !>@param  [in]      STAGE      INTEGER, TO STATE WHICH PART OF THE SUBROUTINE
 !!                             IS PASSED
 !>@param  [in,out]  SUSP_TEL   LOGICAL, SUSPENDED LOAD OR NOT: Sent to TELEMAC
@@ -50,7 +51,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER,           INTENT(IN)    :: LOOPCOUNT
-      INTEGER,           INTENT(IN)    :: LISTCOUNT
+      INTEGER,           INTENT(IN)    :: LISTCOUNT,TELNIT
       CHARACTER(LEN=24), INTENT(IN)    :: CODE
       TYPE(BIEF_OBJ),    INTENT(IN)    :: U_TEL,V_TEL,H_TEL
       TYPE(BIEF_OBJ),    INTENT(INOUT) :: ZF_TEL,UETCAR,KS_TEL
@@ -104,7 +105,7 @@
 !
 !     PRINTOUTS TO LISTING :
 !
-      IF(LISTCOUNT*(LT/LISTCOUNT).EQ.LT) THEN
+      IF(LISTCOUNT*(LT/LISTCOUNT).EQ.LT.OR.LT.EQ.TELNIT) THEN
         ENTET = .TRUE.
       ELSE
         ENTET = .FALSE.

@@ -9,7 +9,7 @@
      & HIDI,KARMAN,ZERO,PI,K_H_Y,
      & SUSP,MSK,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,
      & T11,T12,T13,AC,HIDING,QSC,QSS,
-     & SLOPEFF,COEFPN,PHISED,CALFA,SALFA,BETA,ZF,S,
+     & SLOPEFF,COEFPN,COEFCR,PHISED,CALFA,SALFA,BETA,ZF,S,
      & DEVIA,BETA2,SECCURRENT,
      & BIJK,HOULE,UNSV2D,U3D,V3D,CODE,H_TEL,
      & HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
@@ -30,6 +30,7 @@
 !>@param[in,out] CALFA       Cosinus of the angle between mean flow and transport
 !>@param[in]     CF          Quadratic friction coefficient
 !>@param[in,out] COEFPN      Correction of transport for sloping bed effect
+!>@param[in,out] COEFCR      Correction of critical Shields for sloping bed effec
 !>@param[in,out] CSTAEQ      Equilibrium sediment concentration
 !>@param[in]     DEBUG       Flag for debugging
 !>@param[in]     DEVIA       Slope effect formula for deviation
@@ -133,7 +134,7 @@
       INTEGER,          INTENT(IN)    :: SLOPEFF,DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: PHISED,BETA,BETA2
       TYPE(BIEF_OBJ),   INTENT(IN)    :: ZF,S,UNSV2D
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA,SALFA,COEFPN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: CALFA,SALFA,COEFPN,COEFCR
 !
       DOUBLE PRECISION, INTENT(IN)    :: BIJK,RATIO_SAND(NPOIN)
 !
@@ -177,13 +178,16 @@
      &                     IOPT=2, INFINI=0.D0, ZERO=1.D-12)
       ENDIF
 !
-      IF(SLOPEFF.EQ.0) CALL OS('X=C     ',X=COEFPN,C=1.D0)
+      IF(SLOPEFF.EQ.0) THEN
+         CALL OS('X=C     ',X=COEFPN,C=1.D0)
+         CALL OS('X=C     ',X=COEFCR,C=1.D0)
+      ENDIF
 !
       IF(SLOPEFF.NE.0.OR.DEVIA.NE.0) THEN
         CALL BEDLOAD_EFFPNT_GAIA
      &     (MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,
      &      KENT,BETA,PI,MSK,MESH,T1,T2,T3,T4,
-     &      COEFPN,CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
+     &      COEFPN,COEFCR,CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
      &      TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D)
       ENDIF
 !
@@ -212,7 +216,7 @@
      &   XMVE, DCLA, GRAV, VCE, HMIN, XWC, KARMAN, ZERO,
      &   PI, SUSP, AC, HIDING, T1, T2, T3, T4, T5, T6, T7, T8, T9,
      &   T10, T11, T12, T13, QSC, QSS, IELMT,SECCURRENT,
-     &   SLOPEFF, COEFPN, CALFA, SALFA, BIJK, HOULE, H_TEL,
+     &   SLOPEFF, COEFCR, CALFA, SALFA, BIJK, HOULE, H_TEL,
      &   HW,THETAC,TOBCW_MEAN,TOBCW_MAX,CSTAEQ,SANFRA)
       IF (DEBUG > 0) WRITE(LU,*) 'END_BEDLOAD_FORMULA'
 !

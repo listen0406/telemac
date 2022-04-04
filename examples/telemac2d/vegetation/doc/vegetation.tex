@@ -2,7 +2,7 @@
 
 \section{Purpose}
 This test case shows the capacity of \telemac{2D} to implement vegetation approaches.
-In a flume with nearly normal conditions eight vegetation approaches are compared:
+In a flume with nearly normal conditions nine vegetation approaches are compared:
 \begin{enumerate}
 \item LIND (Lindner, 1982),
 \item JAER (Jaervelae, 2004),
@@ -11,7 +11,8 @@ In a flume with nearly normal conditions eight vegetation approaches are compare
 \item HUTH (Huthoff et al., 2007),
 \item VANV (van Velzen et al., 2003),
 \item LUNE (Luhar \& Nepf, 2013),
-\item VAST (Vaestilae \& Jaervelae, 2014).
+\item VAST (Vaestilae \& Jaervelae, 2014),
+\item HYBR (Folke et al., 2021).
 \end{enumerate}
 
 Since not all models are capable for emerged conditions, a setup with submerged
@@ -109,11 +110,12 @@ The first values are for the foliage and the second ones are for the stem.
 \begin{table}[H]
   \resizebox{\textwidth}{!}{%
     \begin{tabular}{|l|c|c|c|c|c|c|c|c|}
-      \hline Vegetation approach & $C_D$ & $LAI$ & $\chi$ & $U_{ref}$ & $A_{P0}$ & $EI$      & $\Delta$ & $h_p$\\
+      \hline Vegetation approach & $C_{D\chi}$ & $LAI$ & $\chi$ & $U_{ref}$ & $A_{P0}$ & $EI$      & $\Delta$ & $h_p$\\
                                  &       &       &        & $(m/s)$   & $(m^2)$  & $(N/m^2)$ & $(m)$    & $(m)$\\
       \hline 2 JAER & 0.5       & 0.1         & -0.9        & 0.1       &       &        &     & 1.0 \\
       \hline 3 WHIT & 1.0       &             & -0.9        &           & 0.001 & 0.0073 & 0.1 & 1.0 \\
       \hline 8 VAST & 0.5 / 0.5 & 0.09 / 0.01 & -0.9 / 0.0 & 0.1 / 0.1 &       &        &     & 1.0 \\
+      \hline 9 HYBR & 0.5       & 0.1         & -0.9        & 0.1       &       &        &     & 1.0 \\
       \hline
     \end{tabular}
   }
@@ -141,7 +143,9 @@ The simulation time is set to 1~h with a time step of 1~s in order to reach a st
 The non-dimensional friction coefficient $CF$ which equals a quarter of the
 Darcy-Weisbach friction coefficient $CF = \frac{\lambda}{4}$ is written in the
 result file and displayed along the flume length in Figure \ref{t2d:vegetation:cf}. 
-The flexible approaches (2-JAER, 3-WHIT, 8-VAST) calculate lower vegetation friction. 
+The flexible approaches (2-JAER, 3-WHIT, 8-VAST, 9-HYBR) calculate lower vegetation friction. 
+The flexible approaches 2-JAER and 9-HYBR are identical for non
+submerged conditions.
 The VAST approach is an enlargement of the JAER approach.
 For the flexibility parameter a distinction is made between foliage and stem.
 In this example the sum of the $LAI$ for foliage and stem is according to the
@@ -158,14 +162,14 @@ If the $C_D$ value would be set to 1.0 (like for the other approaches) instead
 of an iterative determination the LIND would have also the same results than
 the other rigid approaches.
 
-Only for the LIND approach the parallel compuation is proofed.
+Only for the LIND approach the parallel computation is proofed.
 
 In Figure \ref{t2d:vegetation:free_surface}, the simulated free surfaces along
 the flume length are compared.
 The water levels are higher if the friction coefficients are higher.
 
-Therefore the three approaches considering the flexibility of vegetation
-(2-JAER, 3-WHIT, 8-VAST) forecast smaller water levels because of the lower
+Therefore the four approaches considering the flexibility of vegetation
+(2-JAER, 3-WHIT, 8-VAST, 9-HYBR) forecast smaller water levels because of the lower
 resistance due to flexible vegetation. 
 
 The approaches for the rigid parameters behave the same while the LIND approach
@@ -190,7 +194,7 @@ show higher water levels according to the higher vegetation friction.
 \section{Conclusion}
 For non-submerged conditions the main difference between the implemented eight
 approaches is the consideration of the flexibility of vegetation.
-Only 2-JAER, 3-WHIT and 8-VAST take flexibility into account.
+Only 2-JAER, 3-WHIT, 8-VAST and 9-HYBR take flexibiliy into account.
 For manageability reasons the JAER approach is to be preferred as it has only
 five parameters.
 \newline
@@ -206,6 +210,6 @@ needs up to 20~\% of the simulation time. Therefore this approach is not recomme
 \newline
 
 In order to consider the decrease of the vegetation influence for overtopped
-vegetation a two-layer approach like 4-BAPT, 5-HUTH, 6-VANV or 7-LUNE should be chosen.
+vegetation a two-layer approach like 4-BAPT, 5-HUTH, 6-VANV, 7-LUNE or 9-HYBR should be chosen.
 Here BAPT is recommended because only three parameters are needed and
 the approach is easy and the previous experiences are good. 

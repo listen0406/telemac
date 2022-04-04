@@ -1109,6 +1109,7 @@ files: friction_def.f
   friction_unif.f
   friction_baptist.f
   friction_huthoff.f
+  friction_hybrid.f
   friction_jaervelae.f
   cubeequation.f
   dragcoeff.f
@@ -1208,10 +1209,10 @@ files: friction_def.f
   zerophi.f
   zeropsi.f
   cdl_dt.f
+  diff_dt.f
   caldt.f
   seg_neighbors.f
   init_fv.f
-  init_trac.f
   exlim.f
   gradnod.f
   gradz.f
@@ -1237,6 +1238,7 @@ files: friction_def.f
   flux_fv.f
   flux_trac.f
   fv_balance.f
+  init_trac.f
   cdlproj.f
   majzz.f
   nonnewt_fv.f
@@ -1253,7 +1255,6 @@ files: friction_def.f
   read_sections_telemac2d.f
   point_telemac2d.f
   homere_telemac2d.F
-  diff_dt.f
 
 [tomawac]
 path: <root>|sources|tomawac
@@ -1294,6 +1295,7 @@ files: declarations_tomawac.f
   iniphy.f
   limite.f
   bnd_spectra.f
+  reflect.f
   gammln.f
   delfra.f
   fsprd1.f
@@ -1380,7 +1382,6 @@ files: declarations_tomawac.f
   wipj.f
   wac.F
   nomvar_tomawac.f
-  tomawac_constants.f
   lecdon_tomawac.f
   point_tomawac.f
 
