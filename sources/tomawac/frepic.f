@@ -12,8 +12,6 @@
 !+                2D MESH. THIS PEAK FREQUENCY IS DEFINED AS THE
 !+                DISCRETISED FREQUENCY FOR WHICH E(F) IS GREATEST.
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-!| E              |<->| WORK TABLE
-!| EMAX           |<->| WORK TABLE
 !| F              |-->| VARIANCE DENSITY DIRECTIONAL SPECTRUM
 !| FPIC           |<--| PEAK FREQUENCIES
 !| NF             |-->| NUMBER OF FREQUENCIES

@@ -46,6 +46,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_IMPR => IMPR
+
       IMPLICIT NONE
 !
       INTEGER,INTENT(IN)           :: LT,ICOD,LISPRD,ISITS

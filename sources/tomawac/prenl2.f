@@ -50,6 +50,7 @@
 !  ********    - PROGRAMME(S) APPELE(S) :  ANGLES, INTANG             !
 !                                                                     !
 !
+      USE INTERFACE_TOMAWAC, EX_PRENL2 => PRENL2
       IMPLICIT NONE
 !
 !.....VARIABLES IN ARGUMENT
