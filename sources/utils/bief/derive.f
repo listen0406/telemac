@@ -501,7 +501,7 @@
 !     SEND THE ALGAE INFORMATION IF IT IS NECESSARY
 !
       IF(NCSIZE.GT.1.AND.ALGAE) THEN
-        IF(NFLOT_MAX.GT.SIZEBUF)THEN
+        IF(NFLOT_MAX.GT.SIZEBUF) THEN
           CALL SEND_INFO_ALG(ISUB,I_A_GL%I,CLSFLO,TEFF%R,DISLODGE%I,
      &                       BUFF_ELT_I,NFLOT,NFLOT_MAX,
      &                       U_X_AV%R,U_Y_AV%R,U_Z_AV%R,K_AV%R,EPS_AV%R,
@@ -548,22 +548,32 @@
 !           REMOVE ALGAE INFORMATION FROM A SUB DOMAIN IF IT IS NECESSARY
 !
             IF(ALGAE) THEN
-              CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
-     &            MESH%TYPELM,I_A_GL%I,CLSFLO,ELTBUF,V_X%R,V_Y%R,V_Z%R,
-     &                   U_X%R,U_Y%R,U_Z%R,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
-     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM1,PSI)
-            ENDIF
-!
-            IF(ALGAE) THEN
+              IF(NFLOT_MAX.GT.SIZEBUF) THEN
+                CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                            MESH%TYPELM,I_A_GL%I,CLSFLO,
+     &                            BUFF_ELT_I,V_X%R,V_Y%R,V_Z%R,
+     &                            U_X%R,U_Y%R,U_Z%R,
+     &                            U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
+     &                            K_AV%R,EPS_AV%R,H_FLU%R,NWIN,
+     &                            MESH%DIM1,PSI)
+              ELSE
+                CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                            MESH%TYPELM,I_A_GL%I,CLSFLO,
+     &                            ELTBUF,V_X%R,V_Y%R,V_Z%R,
+     &                            U_X%R,U_Y%R,U_Z%R,
+     &                            U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
+     &                            K_AV%R,EPS_AV%R,H_FLU%R,NWIN,
+     &                            MESH%DIM1,PSI)
+              ENDIF
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
-     &                   YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
-     &                          ETAFLO,MESH%TYPELM,
+     &                          YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,
+     &                          SHZFLO,ELTFLO,ETAFLO,MESH%TYPELM,
      &                          DX=DX,DY=DY,DZ=DZ,ISUB=ISUB,
      &                          TEFF=TEFF%R,DISLODGE=DISLODGE%I)
             ELSE
               CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
-     &                   YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
-     &                          ETAFLO,MESH%TYPELM,
+     &                          YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,
+     &                          SHZFLO,ELTFLO,ETAFLO,MESH%TYPELM,
      &                          ISUB=ISUB)
             ENDIF
 !
@@ -594,18 +604,32 @@
 !           REMOVE INFORMATION FROM A SUB DOMAIN IF NECESSARY
 !
             IF(ALGAE) THEN
-              CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
-     &            MESH%TYPELM,I_A_GL%I,CLSFLO,ELTBUF,V_X%R,V_Y%R,V_Z%R,
-     &                   U_X%R,U_Y%R,U_Z%R,U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
-     &                   K_AV%R,EPS_AV%R,H_FLU%R,NWIN,MESH%DIM1,PSI)
-              CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
-     &                 YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
-     &                    ETAFLO,MESH%TYPELM,DX=DX,DY=DY,DZ=DZ,
-     &                    TEFF=TEFF%R,DISLODGE=DISLODGE%I)
+              IF(NFLOT_MAX.GT.SIZEBUF) THEN
+                CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                            MESH%TYPELM,I_A_GL%I,CLSFLO,
+     &                            BUFF_ELT_I,V_X%R,V_Y%R,V_Z%R,
+     &                            U_X%R,U_Y%R,U_Z%R,
+     &                            U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
+     &                            K_AV%R,EPS_AV%R,H_FLU%R,NWIN,
+     &                            MESH%DIM1,PSI)
+              ELSE
+                CALL DEL_INFO_ALG(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                            MESH%TYPELM,I_A_GL%I,CLSFLO,
+     &                            ELTBUF,V_X%R,V_Y%R,V_Z%R,
+     &                            U_X%R,U_Y%R,U_Z%R,
+     &                            U_X_AV%R,U_Y_AV%R,U_Z_AV%R,
+     &                            K_AV%R,EPS_AV%R,H_FLU%R,NWIN,
+     &                            MESH%DIM1,PSI)
+              ENDIF
+              CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                          XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,
+     &                          SHZFLO,ELTFLO,ETAFLO,MESH%TYPELM,
+     &                          DX=DX,DY=DY,DZ=DZ,TEFF=TEFF%R,
+     &                          DISLODGE=DISLODGE%I)
             ELSE
-              CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,XFLOT,
-     &                 YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,SHZFLO,ELTFLO,
-     &                    ETAFLO,MESH%TYPELM)
+              CALL DEL_PARTICLE(TAGFLO(IFLOT),NFLOT,NFLOT_MAX,
+     &                          XFLOT,YFLOT,ZFLOT,TAGFLO,CLSFLO,SHPFLO,
+     &                          SHZFLO,ELTFLO,ETAFLO,MESH%TYPELM)
             ENDIF
 !
 !           THE SAME IFLOT IS NOW A NEW PARTICLE AND MUST BE CHECKED AGAIN!
