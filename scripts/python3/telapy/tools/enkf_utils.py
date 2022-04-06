@@ -394,6 +394,16 @@ class EnKF:
 
         return settings
 
+    def extra_mean_analysis_run_settings(self,first_member=None):
+        """
+        Create the run settings dictionary for a mean analysis run
+        @param first_member (int) optional counter of the first member in the current run
+        """
+        settings = self.analysis_run_settings(first_member)
+        settings['single restart'] = True
+
+        return settings
+
     def forecast_run_settings(self,first_member=None):
         """
         Create the run settings dictionary for a forecast run
