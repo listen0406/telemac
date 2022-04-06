@@ -221,107 +221,112 @@ class VnvStudy(AbstractVnvStudy):
         """
         from postel.parser_output import get_latest_output_files
         from postel.parser_output import OutputFileData
-        from postel.plot_vnv import vnv_plot1d
+        from postel.plot_vnv import vnv_plot1d,vnv_plot1d_polylines
         import matplotlib.pyplot as plt
         import numpy as np
 
-        def yen(file_name, in_title):
-            """
-            Custom plot
+        #======================================================================
+        # Load some results as a list:
+        res_list,res_labels = self.get_study_res(module='GAI')
+        my_res_labels = np.array(res_labels)
+        my_res_list = np.array(res_list)
+        my_indices = [0,1,2,3,4,5,6,7,8,9]
+        my_indices2 = [10,11,12]
+        res_labels1 = list(my_res_labels[my_indices])
+        res_list1 = list(my_res_list[my_indices])
+        res_labels2 = list(my_res_labels[my_indices2])
+        res_list2 = list(my_res_list[my_indices2])
+        #======================================================================
+        # filling ref_data from file np.array
+        
+        data_90 = np.genfromtxt("data/yen_90profilexy-koor.dat", usecols=(1, 2))
+        data_180 = np.genfromtxt("data/yen_180profilexy-koor.dat", usecols=(0, 2))                                            
+        data_90[:,0]=data_90[:,0]-46.1371
+        data_90[:,1]=data_90[:,1]*0.0544
+        data_180[:,0]=data_180[:,0]-104.682
+        data_180[:,1]=data_180[:,1]*0.0544
 
-            @param file_name (str) Name of the result file
-            @parma in_title (str) Title of the fig and part of name of file
-            """
-            # factor is used for scaling (evolution/h0_factor = evolutionCut)
-            # See the paper of Yen et al. 1995
-            import matplotlib.tri as tri
-            from postel.plot1d import plot1d
+          # Comparison normalised evolution measurements to simulations:
+        vnv_plot1d_polylines(\
+            'CUMUL BED EVOL',
+            res_list1,
+            legend_labels=res_labels1,
+            record=-1,
+            fig_size=(8, 5),
+            ref_label='measurements',                 
+            fig_name='img/90_multi',
+            ref_data=data_90,
+            markers=True,
+            markevery=15,
+            y_label='Normalised evolution (m)',
+            x_label='Distance (m)',
+            y_factor=18.38,
+            poly=[[101.1819, 46.1371], [101.1819, 47.1371]],
+            poly_number=[100],
+            ylim=[-1,1],
+            xlim=[0.,1.0],
+            plot_bottom=False)
 
-            slf = TelemacFile(file_name)
-            mesh = np.array(slf.ikle3)
-            triang = tri.Triangulation(slf.meshx, slf.meshy, mesh)
+        vnv_plot1d_polylines(\
+            'CUMUL BED EVOL',
+            res_list1,
+            legend_labels=res_labels1,
+            record=-1,
+            fig_size=(8, 5),
+            ref_label='measurements',                 
+            fig_name='img/180_multi',
+            ref_data=data_180,
+            markers=True,
+            markevery=15,
+            y_label='Normalised evolution (m)',
+            x_label='Distance (m)',
+            y_factor=18.38,
+            poly=[[104.682, 42.6371], [105.682, 42.6371]],
+            poly_number=[100],
+            ylim=[-1,1],
+            xlim=[0.,1.0],
+            plot_bottom=False)     
 
-            evolution = slf.get_data_value('CUMUL BED EVOL', -1)
-            evolution_interpolator = \
-                    tri.LinearTriInterpolator(triang, evolution)
+        vnv_plot1d_polylines(\
+            'CUMUL BED EVOL',
+            res_list2,
+            legend_labels=res_labels2,
+            record=-1,
+            fig_size=(8, 5),
+            ref_label='measurements',                 
+            fig_name='img/90_multi1',
+            ref_data=data_90,
+            markers=True,
+            markevery=15,
+            y_label='Normalised evolution (m)',
+            x_label='Distance (m)',
+            y_factor=18.38,
+            poly=[[101.1819, 46.1371], [101.1819, 47.1371]],
+            poly_number=[100],
+            ylim=[-1,1],
+            xlim=[0.,1.0],
+            plot_bottom=False)
 
-            # Read the reference file
-            h0_factor = 0.0544
-
-            #load profile 90
-            data_profile_90 = np.genfromtxt("data/yen_90profilexy-koor.dat",
-                                            names=["x", "y", "z"])
-            profile_ref_90x = data_profile_90["x"]
-            profile_ref_90y = data_profile_90["y"]
-            profile_ref_90z = data_profile_90["z"]
-            evolution_cut_90 = \
-              evolution_interpolator.__call__(profile_ref_90x,
-                                              profile_ref_90y)/h0_factor
-
-            distance_profile_90 = profile_ref_90y - 46.1371
-
-            #load profile 180
-            data_profile_180 = np.genfromtxt("data/yen_180profilexy-koor.dat",
-                                             names=["x", "y", "z"])
-            profile_ref_180x = data_profile_180["x"]
-            profile_ref_180y = data_profile_180["y"]
-            profile_ref_180z = data_profile_180["z"]
-            evolution_cut_180 = \
-               evolution_interpolator.__call__(profile_ref_180x,
-                                               profile_ref_180y)/h0_factor
-
-            distance_profile_180 = profile_ref_180x - 104.682
-
-            ###################################################################
-            #
-            # Plot with matplotlib
-            #
-            ###################################################################
-
-            #plot 90
-            fig, ax = plt.subplots(figsize=(6, 4))
-            plot1d(ax, distance_profile_90, profile_ref_90z,
-               plot_label="Reference",
-               marker="o",
-               ls='-')
-            plot1d(ax, distance_profile_90, evolution_cut_90,
-               x_label='Distance [m]',
-               y_label='Normalised evolution [m]',
-               plot_label="Simulation",
-               marker=">",
-               ls='--')
-
-            ax.legend()
-            plt.xlim([0.0,1.0])
-            title = in_title +"_90"
-            ax.set_title(title)
-            print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/' + title + ".png")
-            plt.close('all')
-
-            #plot 180
-            fig, ax = plt.subplots(figsize=(6, 4))
-            plot1d(ax, distance_profile_180, profile_ref_180z,
-               plot_label="Reference",
-               marker="o",
-               ls='-')
-            plot1d(ax, distance_profile_180, evolution_cut_180,
-               x_label='Distance [m]',
-               y_label='Normalised evolution [m]',
-               plot_label="Simulation",
-               marker=">",
-               ls='--')
-
-            ax.legend()
-            plt.xlim([0.0,1.0])
-            title = in_title +"_180"
-            ax.set_title(title)
-            print(" "*8+"~> Plotting "+title)
-            plt.savefig('img/' + title + ".png")
-            plt.close('all')
-
-            slf.close()
-
+        vnv_plot1d_polylines(\
+            'CUMUL BED EVOL',
+            res_list2,
+            legend_labels=res_labels2,
+            record=-1,
+            fig_size=(8, 5),
+            ref_label='measurements',                 
+            fig_name='img/180_multi1',
+            ref_data=data_180,
+            markers=True,
+            markevery=15,
+            y_label='Normalised evolution (m)',
+            x_label='Distance (m)',
+            y_factor=18.38,
+            poly=[[104.682, 42.6371], [105.682, 42.6371]],
+            poly_number=[100],
+            ylim=[-1,1],
+            xlim=[0.,1.0],
+            plot_bottom=False)
+        
         def yen_contour(file_name, in_title):
             """
             Custom contour
@@ -365,6 +370,7 @@ class VnvStudy(AbstractVnvStudy):
                          extent=[xmin, xmax, ymin, ymax],
                          zorder=+1)
             plt.ylim([40,48])
+            plt.title(title)
             print(" "*8+"~> Plotting "+title)
             plt.savefig('img/' + title + ".png")
             plt.close('all')
@@ -374,13 +380,13 @@ class VnvStudy(AbstractVnvStudy):
         for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:
             res_file = self.get_study_file('vnv_multi{}:GAIRES'.format(bed_form))
             title = 'gaia_yen-exp_multi{}'.format(bed_form)
-            yen(res_file, title)
+            #yen(res_file, title)
             yen_contour(res_file, title)
 
         for hid_form in [1, 2, 4]:
             res_file = self.get_study_file('vnv_multi1_hid{}:GAIRES'.format(hid_form))
             title = 'gaia_yen-exp_multi1_hid{}'.format(hid_form)
-            yen(res_file, title)
+            #yen(res_file, title)
             yen_contour(res_file, title)
 
         for bed_form in [1, 2, 3, 4, 5, 6, 7, 10, 30, 9]:

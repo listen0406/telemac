@@ -278,6 +278,13 @@ f(\theta) = \frac{3}{2\theta}
 f(\theta) = \beta_2\sqrt{\theta}
 \end{equation*}
 where $\beta_2$ is an empirical coefficient. The default value is $\beta_2=0.85$, but an optimal value of $\beta_2=1.6$ was found for the calibration of numerical experiments of dunes and bars in a laboratory channel~\cite{Mendoza15}.
+\item Apsley and Stansby~\cite{ApsleyStansby2008}:
+\begin{equation*}
+f = \frac{\theta_{cr} \cos^2\beta}{\tan\phi}
+\end{equation*}
+where the slope angle $\cos\beta$ is calculated from the $x$- and $y$-components
+of the bed gradient $\cos\beta = 1/\sqrt{1 + (\partial z/\partial x)^2 + (\partial z/\partial y)^2}$ and $\phi$ is the angle of repose.
+
 \end{itemize}
 
 %-------------------------------------------------------------------------------
@@ -310,7 +317,19 @@ The correction proposed by Soulsby~\cite{Soulsby97} is based on the modification
 \sqrt{\cos^2\chi \tan^2\phi - \sin^2\psi \sin^2\chi}}{\tan
 \phi}
 \end{equation*}
-where $\theta_{\beta cr}$ is the corrected critical Shields number for a sloping bed, $\theta_{cr}$ is the critical Shields number for a flat, horizontal bed, $\phi$ is the angle of repose of the sediment, $\chi$ is the bed slope angle with the horizontal, and $\psi$ is the angle between the flow and the bed slope directions.
+where $\theta_{\beta cr}$ is the corrected  Shields number for a sloping bed, $\theta_{cr}$ is the critical Shields number for a flat, horizontal bed, $\phi$ is the angle of repose of the sediment, $\chi$ is the bed slope angle with the horizontal, and $\psi$ is the angle between the flow and the bed slope directions.
+
+The correction proposed by Apsely and Stansby~\cite{ApsleyStansby2008} is  based on the modification of the critical Shields parameter $\theta_{\beta cr}$ and on the calculation of a effective dimensionless shear stress $\theta_{beta}$.
+The modification of the critical shear stress can only be done for threshold bedload formulas: 
+\begin{equation*}
+\frac{\theta_{\beta cr}}{\theta_{cr}} = \cos\beta = 1 / \sqrt{1 + (\partial z /\partial x)^2 + (\partial z/ \partial y)^2 }
+\end{equation*}
+
+\begin{equation*}
+\theta_{\beta} = \sqrt{\left( \theta \cos\gamma - \frac{\theta_{cr}}{\tan\phi} \frac{\partial z}{\partial x} \cos^2 \beta \right)^2 +
+\left(\theta \sin\gamma - \frac{\theta_{cr} }{\tan\phi} \frac{\partial z}{\partial y} \cos^2 \beta \right)^2 }
+\end{equation*}
+where $\gamma$ is the direction of the bed shear stress.
 
 %-------------------------------------------------------------------------------
 \subsection{Keywords for the modification of the intensity and direction of bed load}
@@ -320,15 +339,21 @@ The keyword \telkey{SLOPE EFFECT} (logical type variable, set to {\ttfamily = YE
 %-------------------------------------------------------------------------------
 \subsubsection{Correction of the direction of bedload transport}
 %-------------------------------------------------------------------------------
-The correction of the direction of bedload transport can be done by either the Koch and Flokstra formulation \telkey{FORMULA FOR DEVIATION = 1} (integer type variable, set to {\ttfamily = 1} by default) or the Talmon et al. formulation \telkey{FORMULA FOR DEVIATION = 2}. For the latter, an associated keyword is available \telkey{PARAMETER FOR DEVIATION} (real type variable named \telkey{BETA2}, set to {\ttfamily = 0.85} by default).
+The correction of the direction of bedload transport can be done by
+\begin{itemize}
+\item the Koch and Flokstra formulation \telkey{FORMULA FOR DEVIATION = 1} (integer type variable, set to {\ttfamily = 1} by default),
+\item the Talmon et al. formulation \telkey{FORMULA FOR DEVIATION = 2}. This keyword has the associated keyword \telkey{PARAMETER FOR DEVIATION} (real type variable named \telkey{BETA2}, set to {\ttfamily = 0.85} by default).
+\item the Apsley and Stansby formulation  \telkey{FORMULA FOR DEVIATION = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
+\end{itemize}
 
 %-------------------------------------------------------------------------------
 \subsubsection{Correction of the intensity of bedload transport rate}
 %-------------------------------------------------------------------------------
-The correction of the intensity of bedload transport rate can be done by either:
+The correction of the intensity of bedload transport rate can be done by :
 \begin{itemize}
 \item the Koch and Flokstra formulation \telkey{FORMULA FOR SLOPE EFFECT} (integer type variable, set to {\ttfamily = 1} by default). This keyword has the associated keyword \telkey{BETA} (real type variable, set to {\ttfamily = 1.30} by default)
-\item the Soulsby formulation \telkey{FORMULA FOR SLOPE EFFECT = 2}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40.} by default).
+\item the Soulsby formulation \telkey{FORMULA FOR SLOPE EFFECT = 2}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40.} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
+\item the Apsley and Stansby formulation \telkey{FORMULA FOR SLOPE EFFECT = 3}. This keyword has the associated keyword \telkey{FRICTION ANGLE OF THE SEDIMENT} (real type variable, set to {\ttfamily = 40} by default) and the critical Shields parameter which is calculated by default or can be set with the keyword \telkey{CLASSES SHIELDS PARAMETERS}.
 \end{itemize}
 
 The keyword \telkey{SECONDARY CURRENTS} (logical type variable, set to {\ttfamily = NO} by default) accounts for the secondary flow correction. This keyword has the associated keyword \telkey{ SECONDARY CURRENTS ALPHA COEFFICIENT} (real type variable, set to {\ttfamily = 1.} by default) that allows the modification of the coefficient $A$ in Equation~\ref{eq:delta}. This value can be chosen as: $\rightarrow 0.75~~\text{(rough bottom)} \leq \alpha_{SC} \leq 1.0~~\text{(smooth bottom)}$. For example, if $\alpha_{SC} = 1$ then $A = 7$.

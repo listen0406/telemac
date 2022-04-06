@@ -600,6 +600,7 @@ files: declarations_gaia.f
   bedload_vanrijn_gaia.f
   bedload_wilcock_crowe_gaia.f
   user_bedload_qb.f
+  bedload_avalanche.f
   bedload_formula_gaia.f
   bedload_hiding_factor_gaia.f
   bedload_solidischarge_gaia.f

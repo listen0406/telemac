@@ -3240,13 +3240,23 @@ AIDE =
             mot cle associe : BETA
         2 : formule de Soulsby, modifie la contrainte seuil, ne peut
             donc etre utilisee que avec une formule a seuil.
-            mot cle associe : ANGLE DE REPOS DU SEDIMENT'
+            mot cle associe : ANGLE DE FROTTEMENT DU SEDIMENT
+	3 : formule de Apsley and Stansby, modifie la contrainte seuil, ne peut
+            donc etre utilisee que avec une formule a seuil.
+            mot cle associe : ANGLE DE FROTTEMENT DU SEDIMENT
+	4 : formule de Apsley and Stansby, modifie la contrainte seuil, ne peut
+            donc etre utilisee que avec une formule a seuil et avalanche effect
+            mot cle associe : ANGLE DE FROTTEMENT DU SEDIMENT'	    	    
 AIDE1 =
 '1 : formula of Koch et Flokstra, modification of bed load
              linked keyword : BETA
          2 : formula of Soulsby, modification critical shear stress,
              can only be used with a threshold fomula
-             linked keyword : FRICTION ANGLE OF THE SEDIMENT'
+             linked keyword : FRICTION ANGLE OF THE SEDIMENT
+	 3 : formula of Apsley and Stansby, modification of critical shear stress and the bed load
+	      linked keyword: FRICTION ANGLE OF THE SEDIMENT
+	 4 : formula of Apsley and Stansby, modification of critical shear stress and the bed load and additionally avalanching
+	      linked keyword: ANGLE DE FROTTEMENT DU SEDIMENT'	      
 /
 NOM = 'ANGLE DE FROTTEMENT DU SEDIMENT'
 NOM1 = 'FRICTION ANGLE OF THE SEDIMENT'

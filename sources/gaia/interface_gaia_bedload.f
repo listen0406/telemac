@@ -13,6 +13,25 @@
         INTERFACE
 !         INTERFACE FOR THE GAIA SUBROUTINE   !
 !         FOR BEDLOAD TRANSPORT           !
+      !================================================================!    
+      SUBROUTINE BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,DZFDX,DZFDY)
+      !----------------------------------------------------------------!
+
+      USE BIEF
+      USE DECLARATIONS_GAIA, ONLY : DT,PHISED,NPOIN,MESH,MSK,MASKEL,
+     & IELMT,ZF,UNSV2D,PI,VOLU2D      
+      USE DECLARATIONS_SPECIAL
+
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
+      DOUBLE PRECISION, INTENT (IN)   :: RATIO_SAND(NPOIN)
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY ! -- T1,T2
+      !----------------------------------------------------------------!
+      END SUBROUTINE BEDLOAD_AVALANCHE
+!
+      !================================================================!
+!
+!      
       !================================================================!
       SUBROUTINE BEDLOAD_BAILARD_GAIA !
       !----------------------------------------------------------------!
@@ -162,7 +181,7 @@
      &(MASKEL,LIQBOR,S,ZF,NPOIN,NPTFR,IELMT,
      & KENT,BETA,PI,MSK,MESH,DZFDX,DZFDY,CTETA,STETA,
      & COEF,COEFCR, CALFA,SALFA,SLOPEFF,PHISED,DEVIA,BETA2,
-     & TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D)
+     & TOB,XMVS,XMVE,DCLA,GRAV,UNSV2D,AC)
 !
       USE BIEF_DEF
       USE DECLARATIONS_SPECIAL
@@ -173,7 +192,7 @@
       INTEGER,          INTENT(IN)    :: NPOIN, NPTFR, IELMT, KENT
       INTEGER,          INTENT(IN)    :: SLOPEFF,DEVIA
       DOUBLE PRECISION, INTENT(IN)    :: BETA, PI, PHISED, BETA2
-      DOUBLE PRECISION, INTENT(IN)    :: XMVS, XMVE, GRAV, DCLA
+      DOUBLE PRECISION, INTENT(IN)    :: XMVS, XMVE, GRAV, DCLA,AC
       LOGICAL,          INTENT(IN)    :: MSK
       TYPE(BIEF_MESH),  INTENT(INOUT) :: MESH
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY

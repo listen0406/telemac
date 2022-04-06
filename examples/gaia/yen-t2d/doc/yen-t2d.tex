@@ -42,7 +42,7 @@ For the case graded sediment, two vertical sediment layers with a total thicknes
 
 \begin{figure}[!h]
 \centering
-\includegraphics[scale=0.15]{img/yen_boundaries.png}
+\includegraphics[scale=0.1]{img/yen_boundaries.png}
  \caption{Triangular-shaped hydrograph.}\label{fig:hydro}
 \end{figure}
 
@@ -64,7 +64,7 @@ As initial condition, a fully developed (stationary) flow with a constant water-
 
 \begin{figure} [!h]
 \centering
-  \includegraphicsmaybe{[width=0.8\textwidth]}{../img/bottom.png}
+  \includegraphicsmaybe{[width=0.6\textwidth]}{../img/bottom.png}
  \caption{Simulation grid and initial bottom.}\label{fig:mesh}
 \end{figure}
 
@@ -87,116 +87,60 @@ The subsequent Figures, from \ref{fig:results} to \ref{fig:results_multi1_hid4} 
 
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right), with one sediment class and the ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3) formula for bedload.}\label{fig:results}
+\includegraphicsmaybe{[scale=0.35]}{../img/90.png}
+\includegraphicsmaybe{[scale=0.35]}{../img/180.png}
+\caption{Comparison of simulated and measured normalised bed evolution at cross sections 90$^{\circ}$ (left) and 180$^{\circ}$ (right), with one sediment class and the ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3) formula for bedload using Finite Elements(vnv 1) and Finite Volume (vnv 1 vf) and Meyer-Peter Müller formula with 3 different slope effect formulas (vnv slope1, vnv slope2, vnv slope3).}\label{fig:results}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_vf_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_vf_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_vf_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_vf_EvolutionR04.png}
+\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) 
 with one sediment class and the ENGELUND-HANSEN + CHOLLET ET CUNGE (VERSION 5.3)
-  formula for bedload, using the Finite Volume formulation to solve Exner.}\label{fig:results_vf}
+  formula for bedload, using the Finite Element (left) and Finite Volume (right) formulation to solve Exner.}\label{fig:results_vf}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi1_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the MEYER-PETER formula for bedload.}\label{fig:results_multi1}
+\includegraphicsmaybe{[scale=0.35]}{../img/90_multi.png}
+\includegraphicsmaybe{[scale=0.35]}{../img/180_multi.png}
+\caption{Comparison of simulated normalised bed evolution at cross sections 90$^{\circ}$ (left) and 180$^{\circ}$ (right),
+with five sediment classes and different bedload formulas (multi1-multi10).}\label{fig:results_multi1}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi2_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi2_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi2_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the EINSTEIN-BROWN formula for bedload.}\label{fig:results_multi2}
+\includegraphicsmaybe{[scale=0.35]}{../img/90_multi1.png}
+\includegraphicsmaybe{[scale=0.35]}{../img/180_multi1.png}
+\caption{Comparison of simulated normalised bed evolution at cross sections 90$^{\circ}$ (left) and 180$^{\circ}$ (right),
+  with five sediment classes and different Meyer-Peter und Müller bed load formula and different hiding formulas (multi1 hid1 - multi1 hid4).}
+\label{fig:results_multi2}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi3_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi3_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi3_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the ENGELUND-HANSEN + CHOLLET ET CUNGE formula for bedload.}\label{fig:results_multi3}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi1_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi2_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi3_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi30_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi4_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi5_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi6_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi7_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi9_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.15]}{../img/gaia_yen-exp_multi10_EvolutionR04.png}
+\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution with five sediment classes and different bedload formulas (multi1-multi10).}\label{fig:results_multi3}
 \end{figure}
+
 \begin{figure} [!h]
 \centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi4_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi4_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi4_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the BIJKER formula for bedload.}\label{fig:results_multi4}
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid1_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid2_EvolutionR04.png}
+\includegraphicsmaybe{[scale=0.2]}{../img/gaia_yen-exp_multi1_hid4_EvolutionR04.png}
+\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution with five sediment classes, Meyer-Peter und Müller bed load formula and different hiding formulas (multi1 hid1 - multi1 hid4).}\label{fig:results_multi4}
 \end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi5_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi5_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi5_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the SOULSBY - VAN RIJN formula for bedload.}\label{fig:results_multi5}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi6_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi6_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi6_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the HUNZIKER formula for bedload.}\label{fig:results_multi6}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi7_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi7_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi7_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the VAN RIJN formula for bedload.}\label{fig:results_multi7}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi30_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi30_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi30_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the ENGELUND-HANSEN (total) formula for bedload.}\label{fig:results_multi30}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi9_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi9_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi9_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes, 4 layers with porosity 0.375, and the DIBAJNIA ET WATANABE formula for bedload.}\label{fig:results_multi9}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi1_hid1_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid1_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid1_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the MEYER-PETER formula for bedload and Egiazaroff hiding factor formula.}\label{fig:results_multi1_hid1}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi1_hid2_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid2_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid2_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the MEYER-PETER formula for bedload and Ashida \& Michiue hiding factor formula.}\label{fig:results_multi1_hid2}
-\end{figure}
-\begin{figure} [!h]
-\centering
-\includegraphicsmaybe{[scale=0.6]}{../img/gaia_yen-exp_multi1_hid4_EvolutionR04.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid4_90.png}
-\includegraphicsmaybe{[scale=0.35]}{../img/gaia_yen-exp_multi1_hid4_180.png}
-\caption{Comparison of simulated (coloured) and measured (black contour lines) normalised bed evolution (top) and  at cross sections 90$^{\circ}$ (bottom left) and 180$^{\circ}$ (bottom right),
-with five sediment classes and the MEYER-PETER formula for bedload and Karim, Holly \& Yang hiding factor formula.}\label{fig:results_multi1_hid4}
-\end{figure}
+
 
 
 \section{References}

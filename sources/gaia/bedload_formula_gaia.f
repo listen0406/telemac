@@ -323,7 +323,12 @@
         CALL PLANTE(1)
         STOP
       ENDIF
-!
+
+!     AVALANCHING AFTER APSLEY AND STANSBY 2008
+      IF(SLOPEFF.EQ.4) THEN
+        CALL BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,T1,T2)
+      ENDIF
+      
 !-----------------------------------------------------------------------
 !
 !     WHEN SUSPENSION IS NOT ASKED SPECIFICALLY, SOME BEDLOAD TRANSPORT
