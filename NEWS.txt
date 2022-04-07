@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+Python: the compilation system has been fixed to use a more standard way of
+linking library. This fixes Linux binaries generation in dynamic mode and
+removes the need to specify "dyn" or "static" as a build option.
+
 TELEMAC-3D: Transform 3 keywords to arrays:
 - ACCURACY FOR DIFFUSION OF TRACERS
 - MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS
