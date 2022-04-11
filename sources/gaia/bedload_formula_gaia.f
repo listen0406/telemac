@@ -326,7 +326,7 @@
 
 !     AVALANCHING AFTER APSLEY AND STANSBY 2008
       IF(SLOPEFF.EQ.4) THEN
-        CALL BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,T1,T2)
+        CALL BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,XMVS,T1,T2)
       ENDIF
       
 !-----------------------------------------------------------------------

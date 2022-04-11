@@ -14,7 +14,8 @@
 !         INTERFACE FOR THE GAIA SUBROUTINE   !
 !         FOR BEDLOAD TRANSPORT           !
       !================================================================!    
-      SUBROUTINE BEDLOAD_AVALANCHE(QSC,QSS,RATIO_SAND,DZFDX,DZFDY)
+      SUBROUTINE BEDLOAD_AVALANCHE
+     &   (QSC,QSS,RATIO_SAND,XMVS,DZFDX,DZFDY)
       !----------------------------------------------------------------!
 
       USE BIEF
@@ -24,7 +25,7 @@
 
       IMPLICIT NONE
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC,QSS
-      DOUBLE PRECISION, INTENT (IN)   :: RATIO_SAND(NPOIN)
+      DOUBLE PRECISION, INTENT (IN)   :: RATIO_SAND(NPOIN),XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: DZFDX, DZFDY ! -- T1,T2
       !----------------------------------------------------------------!
       END SUBROUTINE BEDLOAD_AVALANCHE
