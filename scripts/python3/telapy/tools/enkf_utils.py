@@ -9,6 +9,7 @@ import datetime as dt
 import isodate
 import copy
 from telapy.tools.da_dapper import EnKF_analysis, GaussRV, UniRV, CovMat, set_seed, mean0, post_process
+from scipy.stats import norm
 try:
     import yaml
     has_yaml = True
@@ -198,6 +199,157 @@ class ObsErr:
 
         self.R_rms = copy.deepcopy(R_rms)
 
+class GaussianAnamorphosis:
+    def __init__(self,sample,minval=None,maxval=None,cut_off=None):
+        """
+        Constructor
+        @param sample (numpy array) original sample
+        @min (float) physical minimum value of original field
+        @max (float) physical maximum value of original field
+        @cut_off (float) minimal distance from min or max under which the values are replaced by a normal distribution
+        """
+
+        if cut_off is not None and cut_off > 0.:
+            self.cut_off = cut_off
+            self.cut_min = 1.e-15
+            self.minval = minval
+            self.maxval = maxval
+            if self.minval is not None:
+                min_sample = np.random.uniform(low=self.minval + self.cut_min,
+                                               high=self.minval + self.cut_off,
+                                               size=(sample < self.minval + self.cut_off).sum())
+                sample[sample < self.minval + self.cut_off] = min_sample
+            if self.maxval is not None:
+                max_sample = np.random.uniform(low=self.maxval - self.cut_off,
+                                               high=self.maxval - self.cut_min,
+                                               size=(sample > self.maxval - self.cut_off).sum())
+                sample[sample > self.maxval - self.cut_off] = max_sample
+
+        x = np.sort(sample)
+        self.N = len(x)
+        y = (0.5 + np.arange(self.N)) / float(self.N)
+        phys = list(x)
+        gauss = list(norm.ppf(y,loc=sample.mean(),scale=sample.std()))
+        #gauss = list(norm.ppf(y,loc=np.median(sample),scale=sample.std()))
+        # Anamorphosis tails, use reduced slope
+        tail_coeff = 0.05
+        if self.maxval is not None:
+            if phys[-1] != self.maxval and phys[-1] != phys[-2]:
+                gauss.append(gauss[-1]+(self.maxval-phys[-1])*
+                             tail_coeff*(gauss[-1]-gauss[-2])/(phys[-1]-phys[-2]))
+                phys.append(self.maxval)
+        if self.minval is not None:
+            if phys[0] != self.minval and phys[1] != phys[0]:
+                gauss.insert(0,gauss[0]-(phys[0]-self.minval)*
+                             tail_coeff*(gauss[1]-gauss[0])/(phys[1]-phys[0]))
+                phys.insert(0,self.minval)
+        self.gauss = np.array(gauss,dtype=np.float64)
+        self.phys = np.array(phys,dtype=np.float64)
+
+    def transform(self,x):
+        """
+        Apply the anamorphosis
+        @param x (numpy array or float) original sample to be transformed
+        """
+        x=np.asarray(x)
+        if x.size == 1 and self.cut_off is not None and self.cut_off > 0.:
+            if self.minval is not None:
+                x = np.asarray(max(x, self.minval + 0.5*(self.cut_min+self.cut_off)))
+            if self.maxval is not None:
+                x = np.asarray(min(x, self.maxval - 0.5*(self.cut_min+self.cut_off)))
+
+        if x.size > 1 and self.cut_off is not None and self.cut_off > 0.:
+            if self.minval is not None:
+                min_sample = np.random.uniform(low=self.minval + self.cut_min,
+                                               high=self.minval + self.cut_off,
+                                               size=(x < self.minval + self.cut_off).sum())
+                x[x < self.minval + self.cut_off] = min_sample
+            if self.maxval is not None:
+                max_sample = np.random.uniform(low=self.maxval - self.cut_off,
+                                               high=self.maxval - self.cut_min,
+                                               size=(x > self.maxval - self.cut_off).sum())
+                x[x > self.maxval - self.cut_off] = max_sample
+        return np.interp(x,self.phys,self.gauss)
+
+    def map_std(self,x,std):
+        """
+        Map the std around value x to the transformed space
+        @param x (float) the origin of the transformation
+        @param std (float) the original std
+        """
+        obserr = GaussRV(C=std**2).sample(2*self.N).flatten()
+        obserr = mean0(obserr)
+        lt = list(x+obserr)
+        ltg = self.transform(lt)
+        return ltg.std()
+
+    def map_std_bounded(self,x,std):
+        """
+        Map the std around value x to the transformed space with a special treatent of
+        values closed to the extrema.
+        @param x (float) the origin of the transformation
+        @param std (float) the original std
+        """
+        if self.minval is not None and self.maxval is not None:
+            if x - self.minval > 2*std and self.maxval - x > 2*std:
+                stdg = self.map_std(x,std)
+            elif x - self.minval > std and self.maxval - x > std:
+                ltup = self.transform(x+std)
+                ltdown = self.transform(x-std)
+                stdg = ( ltup - ltdown ) / 2.0
+            elif x - self.minval <= std:
+                ltup = self.transform(x+std)
+                lt = self.transform(x)
+                stdg = ltup - lt
+            elif self.maxval - x <= std:
+                lt = self.transform(x)
+                ltdown = self.transform(x-std)
+                stdg = lt - ltdown
+        elif self.maxval is not None:
+            if self.maxval - x > 2*std:
+                stdg = self.map_std(x,std)
+            elif self.maxval - x > std:
+                ltup = self.transform(x+std)
+                ltdown = self.transform(x-std)
+                stdg = ( ltup - ltdown ) / 2.0
+            elif self.maxval - x <= std:
+                lt = self.transform(x)
+                ltdown = self.transform(x-std)
+                stdg = lt - ltdown
+        elif self.minval is not None:
+            if x - self.minval > 2*std:
+                stdg = self.map_std(x,std)
+            elif x - self.minval > std:
+                ltup = self.transform(x+std)
+                ltdown = self.transform(x-std)
+                stdg = ( ltup - ltdown ) / 2.0
+            elif x - self.minval <= std:
+                ltup = self.transform(x+std)
+                lt = self.transform(x)
+                stdg = ltup - lt
+        else:
+            stdg = self.map_std(x,std)
+        return stdg
+
+class ChgVar:
+    """
+    Description of the change of variables for Hx and y.
+    For instance it is used for the gaussian anamorphosis on flood water masks
+    """
+    def __init__(self, settings):
+        """
+        The class constructor
+        @param settings (dict) dictionary of specifications
+        """
+        if not isinstance(settings, dict):
+            raise ValueError("Error the ChgVar constructors takes a dict argument")
+
+        sd = {' '.join(k.lower().split()): v for k, v in settings.items()}
+        for v in sd:
+            for t in sd[v]:
+                sd[v][t] = {' '.join(k.lower().split()): v for k, v in sd[v][t].items()}
+
+        self.settings = copy.deepcopy(sd)
 
 class EnKF:
     """
@@ -653,6 +805,102 @@ class EnKF:
             true_obs.export(os.path.join(self.nature_run_settings()['results dir'],'synthetic_obs.'+file_format))
         return true_obs
 
+    def change_var(self,ens_obs,chg_var):
+        """
+        Change the Hx, val, std and pert variables accordingly to the input specifications.
+        Create a copy of the unmodified values for the reset_var operation.
+        @params ens_obs (EnsObs) ensemble observation dictionary
+        @params chg_var (ChgVar) change of variable specifications
+        """
+        ens_obs.ops_to_timecode()
+        for v in ens_obs.vars:
+            for t in ens_obs.times_list(v):
+                for i, (flag,instr) in enumerate(zip(ens_obs[v][t]['flag'],ens_obs[v][t]['instr'])):
+                    if flag == 'assim':
+                        instr = ' '.join(instr.lower().split())
+                        if instr in chg_var.settings:
+                            Hxg = ens_obs[v][t]['Hx'][:,i]
+                            valg = ens_obs[v][t]['val'][i]
+                            if 'val ori' not in ens_obs[v][t]:
+                                ens_obs[v][t]['val ori'] = np.full(len(ens_obs[v][t]['pos']),np.nan,dtype=np.float64)
+                            ens_obs[v][t]['val ori'][i] = copy.deepcopy(ens_obs[v][t]['val'][i])
+                            stdg = ens_obs[v][t]['std'][i]
+                            if 'std ori' not in ens_obs[v][t]:
+                                ens_obs[v][t]['std ori'] = np.full(len(ens_obs[v][t]['pos']),np.nan,dtype=np.float64)
+                            ens_obs[v][t]['std ori'][i] = copy.deepcopy(ens_obs[v][t]['std'][i])
+                            if 'pert' in ens_obs[v][t]:
+                                pertg = ens_obs[v][t]['pert'][i]
+                                if 'pert ori' not in ens_obs[v][t]:
+                                    ens_obs[v][t]['pert ori'] = np.full(len(ens_obs[v][t]['pos']),np.nan,dtype=np.float64)
+                                ens_obs[v][t]['pert ori'][i] = copy.deepcopy(ens_obs[v][t]['pert'][i])
+                            if chg_var.settings[instr][v]['kind'].lower() == 'gaussiananamorphosis':
+                                minval = None
+                                maxval = None
+                                cut_off = None
+                                map_std_method = None
+                                if 'min val' in chg_var.settings[instr][v]:
+                                    minval = chg_var.settings[instr][v]['min val']
+                                if 'max val' in chg_var.settings[instr][v]:
+                                    maxval = chg_var.settings[instr][v]['max val']
+                                if 'cut off' in chg_var.settings[instr][v]:
+                                    cut_off = chg_var.settings[instr][v]['cut off']
+                                if 'map std method' in chg_var.settings[instr][v]:
+                                    map_std_method = chg_var.settings[instr][v]['map std method']
+                                g_ana = GaussianAnamorphosis(ens_obs[v][t]['Hx'][:,i],
+                                                             minval,maxval,cut_off)
+                                Hxg = g_ana.transform(ens_obs[v][t]['Hx'][:,i])
+                                valg = g_ana.transform(ens_obs[v][t]['val'][i])
+                                if map_std_method is None or \
+                                   map_std_method.lower() in ['no', 'none', 'original', 'default']:
+                                    stdg = ens_obs[v][t]['std'][i]
+                                    if 'pert' in ens_obs[v][t]:
+                                        if ens_obs[v][t]['pert'][i] != 0.:
+                                            pertg = ens_obs[v][t]['pert'][i]
+                                elif map_std_method.lower() in ['bounded']:
+                                    stdg = g_ana.map_std_bounded(ens_obs[v][t]['val'][i],
+                                                                 ens_obs[v][t]['std'][i])
+                                    if 'pert' in ens_obs[v][t]:
+                                        if ens_obs[v][t]['pert'][i] != 0.:
+                                            pertg = g_ana.map_std_bounded(ens_obs[v][t]['val'][i],
+                                                                          ens_obs[v][t]['pert'][i])
+                                elif map_std_method.lower() in ['randomized','random','draw']:
+                                    stdg = g_ana.map_std(ens_obs[v][t]['val'][i],
+                                                         ens_obs[v][t]['std'][i])
+                                    if 'pert' in ens_obs[v][t]:
+                                        if ens_obs[v][t]['pert'][i] != 0.:
+                                            pertg = g_ana.map_std(ens_obs[v][t]['val'][i],
+                                                                  ens_obs[v][t]['pert'][i])
+                                del g_ana
+
+                            ens_obs[v][t]['Hx'][:,i] = copy.deepcopy(Hxg)
+                            ens_obs[v][t]['val'][i] = copy.deepcopy(valg)
+                            ens_obs[v][t]['std'][i] = copy.deepcopy(stdg)
+        return ens_obs
+
+    def reset_var(self,ens_obs):
+        """
+        Reset the val, std and pert variables as before a change of var.
+        @params ens_obs (EnsObs) ensemble observation dictionary
+        """
+        ens_obs.ops_to_timecode()
+        for v in ens_obs.vars:
+            for t in ens_obs.times_list(v):
+                if 'val ori' in ens_obs[v][t]:
+                    for i, (flag,instr) in enumerate(zip(ens_obs[v][t]['flag'],ens_obs[v][t]['instr'])):
+                        if flag == 'assim':
+                            if not np.isnan(ens_obs[v][t]['val ori'][i]):
+                                ens_obs[v][t]['val'][i] = copy.deepcopy(ens_obs[v][t]['val ori'][i])
+                            if not np.isnan(ens_obs[v][t]['std ori'][i]):
+                                ens_obs[v][t]['std'][i] = copy.deepcopy(ens_obs[v][t]['std ori'][i])
+                            if 'pert' in ens_obs[v][t]:
+                                if not np.isnan(ens_obs[v][t]['pert ori'][i]):
+                                    ens_obs[v][t]['pert'][i] = copy.deepcopy(ens_obs[v][t]['pert ori'][i])
+                    del ens_obs[v][t]['val ori']
+                    del ens_obs[v][t]['std ori']
+                    if 'pert ori' in ens_obs[v][t]:
+                        del ens_obs[v][t]['pert ori']
+        return ens_obs
+
     def perturbed_control(self,ctrl,first_member=0,subens_size=0):
         """
         Provides the perturbed control for the current window
@@ -742,10 +990,11 @@ class EnKF:
                             " STOP")
         return ens_pert
 
-    def analysis_control(self,ctrl,first_member=0,subens_size=0):
+    def analysis_control(self,ctrl,mean_analysis=False,first_member=None,subens_size=None):
         """
         Provides the control as computed from the assimilation for the current window
         @param ctrl (Control) the description of the control and its perturbations
+        @param mean_analysis (bool) run a single analysis with mean parameters
         @param first_member (int) optional counter of the first member in the current run
         @param subens_size (int) size of the ensemble current range
         """
@@ -755,17 +1004,31 @@ class EnKF:
         inpdir = os.path.join(self.top_resdir,'ana_'+assim_win.tstamp)
         ensstr = '{:05d}_{:05d}'.format(0,self.ens_size - 1)
         xa_mean = np.load(os.path.join(inpdir,'ana_mean_xa_'+ensstr+'.npy'))
-        xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
-        xa_anom = xa_anom[first_member:first_member+subens_size,:]
 
-        # Add 0 centered anomalies to background state
-        ens_pert = xa_mean + xa_anom
+        mean_analysis = mean_analysis or (not self.ensemble_analysis)
+
+        if mean_analysis:
+            ens_pert = xa_mean
+        else:
+            xa_anom = np.load(os.path.join(inpdir,'ana_anomalies_'+ensstr+'.npy'))
+            if first_member is not None and subens_size is not None:
+                xa_anom = xa_anom[first_member:first_member+subens_size,:]
+            # Add 0 centered anomalies to background state
+            ens_pert = xa_mean + xa_anom
+
         if hasattr(ctrl.pert_config, "enforce_range"):
             ens_pert = ctrl.pert_config.enforce_range(ens_pert)
+        if not mean_analysis and ctrl.has_mean_analysis:
+            for i in range(ens_pert.shape[0]):
+                ens_pert[i,:] = np.where(ctrl.mean_analysis,xa_mean,ens_pert[i,:])
         if self.debug:
             print ('ens_pert=', ens_pert)
+        if mean_analysis:
+            test_pert = ens_pert
+        else:
+            test_pert = ens_pert[0]
         # Validate the pertubation
-        if not ctrl.pert_mapper(None, ens_pert[0], validate=True):
+        if not ctrl.pert_mapper(None, test_pert, validate=True):
             raise Exception("Perturbation sample {}\n".format(ens_pert[0]),
                             "does not comply with mapper config",
                             ctrl.pert_mapper(None, None, descr=True),
@@ -943,6 +1206,8 @@ class Control:
         self.pert_sigma = None
         self.has_reset_bkg = False
         self.reset_bkg = None
+        self.has_mean_analysis = False
+        self.mean_analysis = None
 
         if 'perturbations configuration' in sd:
             self.pert_config = sd['perturbations configuration']
@@ -1013,6 +1278,13 @@ class Control:
             self.reset_bkg = np.asarray(self.flatten(sd['reset background']),dtype=np.bool)
             self.has_reset_bkg = True
 
+        if 'mean analysis run' in sd:
+            if len(sd['mean analysis run']) != self.ctrl_size or \
+               len(self.flatten(sd['mean analysis run'])) != self.full_size:
+                raise ValueError("Inconsistent length of control fields")
+            self.mean_analysis = np.asarray(self.flatten(sd['mean analysis run']),dtype=np.bool)
+            self.has_mean_analysis = True
+
         if self.map_switch:
             self.active_size = sum(self.map_switch)
             self.pert_sigma = self.pert_sigma[self.map_switch]
@@ -1022,5 +1294,7 @@ class Control:
                 self.valid_range = self.valid_range[self.map_switch]
             if self.has_reset_bkg:
                 self.reset_bkg = self.reset_bkg[self.map_switch]
+            if self.has_mean_analysis:
+                self.mean_analysis = self.mean_analysis[self.map_switch]
         else:
             self.active_size = self.full_size

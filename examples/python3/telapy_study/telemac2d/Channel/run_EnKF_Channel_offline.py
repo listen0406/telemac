@@ -25,11 +25,11 @@ def main_script(curr_win):
     master_proc = MPI.COMM_WORLD.rank == 0
 
     # -----------------------------------------------------------------------
-    
+
     # Settings
     ens_size = 12    # Size of the overall ensemble
     subset_size = 6  # Size of every subset
-    
+
     # Background ensemble run per independent subsets
     first_member = 0
     while first_member <= ens_size - 1:
@@ -51,19 +51,19 @@ def main_script(curr_win):
         ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
         bkg_ens_obs.save(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
         bkg_ens_obs.export(os.path.join(resdir,'bkg_obs_'+ensstr+'.geojson'))
-    
+
     # Offline EnKF analysis
     enkf_analysis(curr_win,ens_size)
-    
+
     MPI.COMM_WORLD.Barrier()
-    
+
     # Analysis ensemble run per independent subsets
     first_member = 0
     while first_member <= ens_size - 1:
         subens_size = min(subset_size, ens_size - first_member)
         resdir = enkf_ana_subset(curr_win,ens_size,first_member,subens_size)
         first_member += subens_size
-        
+
     # Ensemble output recombined by concatenation
     if master_proc:
         first_member = 0
@@ -78,14 +78,14 @@ def main_script(curr_win):
         ensstr = '{:05d}_{:05d}'.format(0, ens_size - 1)
         ana_ens_obs.save(os.path.join(resdir,'ana_obs_'+ensstr+'.pkl'))
         ana_ens_obs.export(os.path.join(resdir,'ana_obs_'+ensstr+'.geojson'))
-    
+
     # Forecast ensemble run per independent subsets
     first_member = 0
     while first_member <= ens_size - 1:
         subens_size = min(subset_size, ens_size - first_member)
         resdir = enkf_fct_subset(curr_win,ens_size,first_member,subens_size)
         first_member += subens_size
-    
+
 def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     """
     Run a subset of a background ensemble run on a given assimilation window
@@ -102,7 +102,7 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # EnKF
     # ----
-        
+
     enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
@@ -120,7 +120,7 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
-    
+
     # ------------------------------------------------
     # Cycling
     # -------
@@ -133,7 +133,7 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # Model
     # -----
-   
+
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
                 'res file': 'sortie_2dr.slf',
@@ -143,23 +143,23 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # Control and its perturbations
     # -----------------------------
-   
+
     pert_config = Channel()
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
-        
+
     # ------------------------------------------------
     # Observations
     # ------------
 
     in_obs=EnsObs.load(os.path.join('.','synthetic_obs_win{}.pkl'.format(assim_win.cycle)))
-        
+
     # ================================================================================== #
 
     obs = enkf.select_obs_in_win(in_obs)
-        
+
     # Study instance
     study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
     master_proc = study.master
@@ -179,10 +179,10 @@ def enkf_bkg_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # Ensemble run with a list of perturbations
     if study.master:
         startti = time.time()
-            
+
     settings = enkf.background_run_settings(first_member=first_member)
     study.ensemble_run(settings, ens_pert, ctrl.pert_mapper, obs=obs)
-        
+
     if study.master:
         print("Ensemble run took {:.3f} sec.".format(time.time() - startti))
         bkg_ens_obs = enkf.save_background_obs(study.Hx,first_member=first_member,subens_size=subens_size)
@@ -204,11 +204,11 @@ def enkf_analysis(curr_win=0,ens_size=12):
     # ================================================================================== #
     # USER SETTINGS
     # ------------------------------------------------
-    
+
     # ------------------------------------------------
     # EnKF
     # ----
-        
+
     enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
@@ -235,7 +235,7 @@ def enkf_analysis(curr_win=0,ens_size=12):
                                       'coeff': 0.05,
                                       'fixed min': 0.01,
                                       'misfit threshold': 8.}}})
-    
+
     # ------------------------------------------------
     # Cycling
     # -------
@@ -276,7 +276,7 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # EnKF
     # ----
-        
+
     enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
@@ -294,11 +294,11 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
-    
+
     # ------------------------------------------------
     # Model
     # -----
-   
+
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
                 'res file': 'sortie_2dr.slf',
@@ -308,13 +308,13 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # Control and its perturbations
     # -----------------------------
-   
+
     pert_config = Channel()
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
-        
+
     # ------------------------------------------------
     # Cycling
     # -------
@@ -333,13 +333,13 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     ensstr = '{:05d}_{:05d}'.format(0,enkf.ens_size - 1)
     # Load a previously computed ensemble
     bkg_ens_obs = EnsObs.load(os.path.join(resdir,'bkg_obs_'+ensstr+'.pkl'))
-        
+
     # ================================================================================== #
 
     obs = enkf.select_obs_in_win(in_obs)
     # Inherit the observation flags from the ensemble run with discarded observations
     obs.flags_from(bkg_ens_obs)
-       
+
     # Study instance
     study = Telemac2DStudy(settings, comm=MPI.COMM_WORLD, log_lvl=enkf.verbosity)
     master_proc = study.master
@@ -354,15 +354,15 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     if study.master:
         # Inherit the observation flags from the ensemble run with discarded observations
         obs.flags_from(bkg_ens_obs)
-        
+
     settings = enkf.analysis_run_settings(first_member=first_member)
     ana_param = []
     if study.master:
-        ana_param = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
+        ana_param = enkf.analysis_control(ctrl,mean_analysis=False,first_member=first_member,subens_size=subens_size)
 
     if study.master:
         startti = time.time()
-        
+
     study.ensemble_run(settings, ana_param, ctrl.pert_mapper, obs=obs)
     if study.master:
         ana_obs = enkf.save_analysis_obs(study.Hx,first_member=first_member,subens_size=subens_size)
@@ -373,9 +373,9 @@ def enkf_ana_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
 
     del study
     return os.path.abspath(settings['results dir'])
-        
+
     # ================================================================================== #
-        
+
 def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     """
     Run a subset of a background ensemble run on a given assimilation window
@@ -392,7 +392,7 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # EnKF
     # ----
-        
+
     enkf = EnKF({"Ensemble size": ens_size,
                  "Cycling" : {"Time origin" : '2021-01-06T00:00:00',
                               "First date"  : '2021-01-07T00:00:00',
@@ -410,11 +410,11 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
                  "Analysis output frequency" : 900.,
                  "Forecast output frequency" : 1800.,
                  "Verbosity": 'TERSE'})
-    
+
     # ------------------------------------------------
     # Model
     # -----
-   
+
     settings = {'cas file': os.path.join('.', 'T2DCAS'),
                 'mpi procs': 2,
                 'res file': 'sortie_2dr.slf',
@@ -424,13 +424,13 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     # ------------------------------------------------
     # Control and its perturbations
     # -----------------------------
-   
+
     pert_config = Channel()
     ctrl = Control({'initial background': [30.589],
                     'perturbations configuration': pert_config,
                     'perturbations mapper': pert_config.static_ks,
                     'perturbations anomalies file': os.path.join('.','ensemble_anomalies_{}_members.npy'.format(enkf.ens_size))})
-        
+
     # ------------------------------------------------
     # Cycling
     # -------
@@ -456,7 +456,7 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     settings = enkf.forecast_run_settings(first_member=first_member)
     fct_param = []
     if study.master:
-        fct_param = enkf.analysis_control(ctrl,first_member=first_member,subens_size=subens_size)
+        fct_param = enkf.analysis_control(ctrl,mean_analysis=False,first_member=first_member,subens_size=subens_size)
 
     if study.master:
         startti = time.time()
@@ -470,7 +470,7 @@ def enkf_fct_subset(curr_win=0,ens_size=12,first_member=0,subens_size=0):
     return os.path.abspath(settings['results dir'])
 
     # ================================================================================== #
-        
+
 ##############################################
 
 if __name__ == '__main__':
