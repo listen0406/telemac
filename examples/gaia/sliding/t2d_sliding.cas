@@ -23,7 +23,7 @@ RESULTS FILE                                   =  r2d_sliding.slf
 /	DUREE DU CALCUL (2)
 /----------------------------------------------------------------
 TIME STEP                                      =  1.0
-NUMBER OF TIME STEPS                           =  1000
+NUMBER OF TIME STEPS                           =  10000
 GRAPHIC PRINTOUT PERIOD                        =  1000 
 LISTING PRINTOUT PERIOD                        =  1000 
 /
@@ -50,9 +50,12 @@ SOLVER                                         =  1
 SOLVER ACCURACY                                =  1.E-5
 INFORMATION ABOUT SOLVER                       =  YES
 MASS-BALANCE                                   =  YES
+FREE SURFACE GRADIENT COMPATIBILITY            = 0.D0
+TIDAL FLATS                                    = NO
 /----------------------------------------------------------------
 /	PHYSICAL PARAMETERS (8)
 /----------------------------------------------------------------
+TIDAL FLATS = NO
 LAW OF BOTTOM FRICTION                         =  5
 FRICTION COEFFICIENT                           =  0.015
 TURBULENCE MODEL                               =  1

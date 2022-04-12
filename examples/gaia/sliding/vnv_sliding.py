@@ -127,11 +127,15 @@ class VnvStudy(AbstractVnvStudy):
         #
         geom, _ = self.get_study_res('vnv_slide1_seq:T2DGEO', load_bnd=True)
         res, _ = self.get_study_res('vnv_slide1_seq:T2DRES')
+        res2, _ = self.get_study_res('vnv_slide2_seq:T2DRES')
+        resgai2, _ = self.get_study_res('vnv_slide2_seq:GAIRES')        
 
         # Load all results as a list:
         res_list, res_labels = self.get_study_res(module='T2D')
-#        print ("res_list", res_list)
-        print ("res_labels", res_labels)
+
+        # reference data for 20°
+        refdata=np.array([[40,0],[70,-10.9191074371],[76.5,-10.9191074371],[106.5,0]])
+        
         # Plot bathy longitudinal section:
         vnv_plot1d_polylines(\
             'BOTTOM',
@@ -141,18 +145,6 @@ class VnvStudy(AbstractVnvStudy):
             record=0,
             fig_name='img/sliding_bathy',
             plot_bottom=True)
-
-        # Plot bathy cross section:
-        vnv_plot1d_polylines(\
-            'BOTTOM',
-            res,
-            poly=[[30, 0], [30, 5]],
-            fig_size=(8, 2),
-            record=0,
-            fig_name='img/sliding_bathy_cross',
-            ylim=[0., 0.15],
-            plot_bottom=True)
-
 
         # Plot mesh
         vnv_plot2d(\
@@ -180,22 +172,63 @@ class VnvStudy(AbstractVnvStudy):
             res_labels,
             record=-1,
             fig_size=(8, 5),
-            fig_name='img/vegetation_free_surface',
+            ref_data=refdata,
+            ref_label='given angle of repose',                               
+            fig_name='img/sliding_bottom',
             markers=True,
             markevery=15,
             y_label='Bottom (m)',
             plot_bottom=False)
 
-        # Comparison of free CF (1D slice):
-#        vnv_plot1d_polylines(\
-#            'CF',
-#            res_list,
-#            res_labels,
-#            record=-1,
-#            fig_size=(8, 5),
-#            fig_name='img/vegetation_cf',
-#            markers=True,
-#            markevery=15,
-#            ylim=[0., 0.4],
-#            y_label='CF',
-#            plot_bottom=False)
+        vnv_plot1d_polylines(\
+            'BOTTOM',
+            res,
+            #record=[0,10,20,30,40,50,60,70,80,90,-1],
+#            record=[0,-1],
+            record=[0,1,2,3,4,5,6,7,8,9,-1],                             
+            fig_size=(8, 5),
+            #ref_data=refdata,
+            #ref_label='given angle of repose',
+            fig_name='img/sliding1_bottom_time',
+            markers=True,
+            markevery=15,
+            y_label='Bottom (m)',
+            plot_bottom=False)
+
+        vnv_plot1d_polylines(\
+            'BOTTOM',
+            res2,
+#            record=[0,10,20,30,40,50,60,70,80,90,-1], 
+            record=[0,1,2,3,4,5,6,7,8,9,-1],
+            #record = [0,-1],
+            fig_size=(8, 5),
+            #ref_data=refdata,
+            #ref_label='given angle of repose',                             
+            fig_name='img/sliding2_bottom_time',
+            markers=True,
+            markevery=15,
+            y_label='Bottom (m)',
+            plot_bottom=False)
+
+        vnv_plot2d('BOTTOM',
+                   res,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(10, 4),
+                   cbar_label='Bottom evolution (m)',
+                   aspect_ratio='equal',
+                   vmax=0.0001,
+                   vmin=-12,
+                   fig_name='img/final_bottom1')
+         
+        vnv_plot2d('BOTTOM',
+                   resgai2,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(10, 4),
+                   cbar_label='Bottom evolution (m)',                   
+                   aspect_ratio='equal',
+                   vmax=0.0001,
+                   vmin=-12,                   
+                   fig_name='img/final_bottom2')           
+        
