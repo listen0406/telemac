@@ -93,26 +93,40 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[5e-3])
 
         # Comparison with the last time frame of the reference file.
-#        self.check_epsilons('vnv_slide2_seq:T2DRES',
-#                            'f2d_slide2.slf',
-#                            eps=[2e-3]2)
-
-        # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_slide2_par:T2DRES',
+        self.check_epsilons('vnv_slide2_seq:T2DRES',
                             'f2d_slide2.slf',
                             eps=[2e-3])
 
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_slide2_seq:T2DRES',
-                            'vnv_slide2_par:T2DRES',
-                            eps=[2e-3])
+        # Comparison with the last time frame of the reference file.
+#        self.check_epsilons('vnv_slide2_par:T2DRES',
+#                            'f2d_slide2.slf',
+#                            eps=[2e-3])
 
+        # Comparison between sequential and parallel run.
+       # self.check_epsilons('vnv_slide2_seq:T2DRES',
+        #                    'vnv_slide2_par:T2DRES',
+         #                   eps=[2e-3])
 
         
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_slide1_seq:GAIRES',
                             'gai_ref_slide1.slf',
                             eps=[2e-3])
+        
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_slide1_par:GAIRES',
+                            'gai_ref_slide1.slf',
+                            eps=[2e-3])
+        
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_slide2_seq:GAIRES',
+                            'gai_ref_slide2.slf',
+                            eps=[2e-3])
+        
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_slide2_par:GAIRES',
+                            'gai_ref_slide2.slf',
+                            eps=[2e-3])        
 
     def _post(self):
         """
