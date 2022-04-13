@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: fix TRACERS VERTICAL PROFILES = 0 possible if tracer is not sediment
+
 TOMAWAC: set TOMAWAC constants in declarations_tomawac.
 
 TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
