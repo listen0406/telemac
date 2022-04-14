@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
+
 TELEMAC-3D: fix TRACERS VERTICAL PROFILES = 0 possible if tracer is not sediment
 
 TOMAWAC: set TOMAWAC constants in declarations_tomawac.
