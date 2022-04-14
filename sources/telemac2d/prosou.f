@@ -536,7 +536,11 @@
                 ENDIF
               ELSE
 !               "DIRAC" VERSION
-                SMH%R(IR)=SMH%R(IR)+DSCE(I)
+                IF(NCSIZE.GT.1) THEN
+                  SMH%R(IR)=SMH%R(IR)+DSCE(I)*MESH%IFAC%I(IR)
+                ELSE
+                  SMH%R(IR)=SMH%R(IR)+DSCE(I)
+                ENDIF
               ENDIF
             ENDIF
           ENDDO
@@ -578,7 +582,11 @@
                   ENDIF
                 ELSE
 !                 "DIRAC" VERSION
-                  SMH%R(II)=SMH%R(II)+DSCE(IREG)
+                  IF(NCSIZE.GT.1) THEN
+                    SMH%R(II)=SMH%R(II)+DSCE(IREG)*MESH%IFAC%I(II)
+                  ELSE
+                    SMH%R(II)=SMH%R(II)+DSCE(IREG)
+                  ENDIF
                 ENDIF
               ENDDO
             ENDIF
@@ -625,7 +633,11 @@
               ENDIF
             ELSE
 !             "DIRAC" VERSION
-              SMH%R(IR)=SMH%R(IR)-DBUS(I)
+              IF(NCSIZE.GT.1) THEN
+                SMH%R(IR)=SMH%R(IR)-DBUS(I)*MESH%IFAC%I(IR)
+              ELSE
+                SMH%R(IR)=SMH%R(IR)-DBUS(I)
+              ENDIF
             ENDIF
             FU%R(IR) = FU%R(IR) - (UBUS(1,I)-UN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)
@@ -644,7 +656,11 @@
               ENDIF
             ELSE
 !             "DIRAC" VERSION
-              SMH%R(IR)=SMH%R(IR)+DBUS(I)
+              IF(NCSIZE.GT.1) THEN
+                SMH%R(IR)=SMH%R(IR)+DBUS(I)*MESH%IFAC%I(IR)
+              ELSE
+                SMH%R(IR)=SMH%R(IR)+DBUS(I)
+              ENDIF
             ENDIF
             FU%R(IR) = FU%R(IR) + (UBUS(2,I)-UN%R(IR))*
      &      DBUS(I)*UNSV2D%R(IR)/MAX(HN%R(IR),0.1D0)

@@ -1,6 +1,8 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
+
 TELEMAC-3D: fix TRACERS VERTICAL PROFILES = 0 possible if tracer is not sediment
 
 TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
