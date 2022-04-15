@@ -633,7 +633,7 @@
               ENDIF
             ELSE
 !             "DIRAC" VERSION
-              IF(NCSIZE.GT.1) THEN
+              IF(NCSIZE.GT.1.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
                 SMH%R(IR)=SMH%R(IR)-DBUS(I)*MESH%IFAC%I(IR)
               ELSE
                 SMH%R(IR)=SMH%R(IR)-DBUS(I)
@@ -656,7 +656,7 @@
               ENDIF
             ELSE
 !             "DIRAC" VERSION
-              IF(NCSIZE.GT.1) THEN
+              IF(NCSIZE.GT.1.AND.EQUA(1:15).NE.'SAINT-VENANT VF') THEN
                 SMH%R(IR)=SMH%R(IR)+DBUS(I)*MESH%IFAC%I(IR)
               ELSE
                 SMH%R(IR)=SMH%R(IR)+DBUS(I)
