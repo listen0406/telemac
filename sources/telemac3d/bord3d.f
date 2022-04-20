@@ -5,7 +5,7 @@
      &(NFRLIQ)
 !
 !***********************************************************************
-! TELEMAC3D   V8P3
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    SPECIFIC BOUNDARY CONDITIONS.
@@ -87,7 +87,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, EX_NFRLIQ=>NFRLIQ
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
-      USE DECLARATIONS_WAQTEL, ONLY: ATMOSEXCH,WAQPROCESS
+      USE DECLARATIONS_WAQTEL, ONLY: ATMOSEXCH,WAQPROCESS,IND_SS
       USE INTERFACE_TELEMAC3D, EX_BORD3D => BORD3D
       USE INTERFACE_KHIONE
 !
@@ -106,7 +106,6 @@
       LOGICAL READ_BIN_Z,READ_BIN_U,READ_BIN_V,READ_BIN_TR
       LOGICAL YAZMIN,DEJA
       DOUBLE PRECISION ROAIR,VITV,PROFZ,WINDRELX,WINDRELY
-!
       DOUBLE PRECISION STA_DIS_CUR
       EXTERNAL STA_DIS_CUR
 !
@@ -868,6 +867,20 @@
 !           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !
+!           +++++++++++++++++++++++++++++++++++++++++++++++
+!                SEDIMENT EXCHANGE WITH BED IN MICROPOL
+!           +++++++++++++++++++++++++++++++++++++++++++++++
+!
+        IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+!         IMPORTANT: STATES THAT ATABOS AND BTABOS ARE NOT ZERO
+!         (SEE LIMI3D AND DIFF3D) OTHERWISE THEY WILL NOT BE CONSIDERED
+          BTABOF%ADR(IND_SS)%P%TYPR='Q'
+!
+          CALL CALCS3D_MICROPOLS(NPOIN2,BTABOF,TA,CF,UN,VN,T2_01)
+        ENDIF
+!           +++++++++++++++++++++++++++++++++++++++++++++++
+!            END OF SEDIMENT EXCHANGE WITH BED IN MICROPOL
+!           +++++++++++++++++++++++++++++++++++++++++++++++
 !
 !-----------------------------------------------------------------------
 !

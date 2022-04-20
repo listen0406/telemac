@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL      V8P3
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !
@@ -142,15 +142,28 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CALCS3D_MICROPOL (NPOIN2,TN,TEXP,
-     &    TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2,DEBUG)
+        SUBROUTINE CALCS3D_MICROPOLV (NPOIN2,TN,TEXP,
+     &        TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T3_1,T3_2,NPLAN)
+        USE BIEF_DEF
+        IMPLICIT NONE
+      INTEGER          , INTENT(IN   ) :: NPOIN2,NPLAN
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T3_1,T3_2
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,
+     &    CF,UN,VN,T2_1)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN2
-      INTEGER          , INTENT(IN   ) :: DEBUG
-      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,CF,UN,VN
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: BTABOF
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1
         END SUBROUTINE
       END INTERFACE
 !
@@ -380,7 +393,7 @@
       INTERFACE
         SUBROUTINE SOURCE_WAQ
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T21,T22,T23,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T21,T22,T23,
      & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
         USE BIEF_DEF

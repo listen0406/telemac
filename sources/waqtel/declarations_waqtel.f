@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL WAQTEL VARIABLES
@@ -530,7 +530,7 @@
 !
 !     SEDIMENT SETTLING VELOCITY
 !
-      DOUBLE PRECISION VITCHU
+      DOUBLE PRECISION VITCHU_WAQ
 !
 !     COEFF OF DISTRIBUTION (KD)
 !
@@ -578,9 +578,15 @@
       DOUBLE PRECISION CFAER(2)
 !
 !
-!     MES PROCESS
+!     SPM PROCESS
 !
+      TYPE(BIEF_OBJ), TARGET :: RS
+!      TYPE(BIEF_OBJ), TARGET :: TAUB
 !
+!     LOGARITHMIC LAW FOR TRACERS: NU*DTA/DN = ATABO*TA + BTABO
+!
+      TYPE(BIEF_OBJ), TARGET :: BTABOF
+
 !     EXPONENTIAL DESINTEGRATION CONSTANT (LAMBD)
 !
       DOUBLE PRECISION CCSEDIM

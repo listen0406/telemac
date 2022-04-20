@@ -5,7 +5,7 @@
      & (FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
 !
 !***********************************************************************
-! WAQTEL   V8P2
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    READS THE STEERING FILE THROUGH A DAMOCLES CALL.
@@ -243,7 +243,7 @@
       ERO    = MOTREA( ADRESS(2,104) )
       TAUR   = MOTREA( ADRESS(2,106) )
       TAUS   = MOTREA( ADRESS(2,109) )
-      VITCHU = MOTREA( ADRESS(2,111) )
+      VITCHU_WAQ = MOTREA( ADRESS(2,111) )
       CCSEDIM= MOTREA( ADRESS(2,113) )
       CDISTRIB=MOTREA( ADRESS(2,115) )
       KDESORP= MOTREA( ADRESS(2,117) )
