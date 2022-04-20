@@ -256,30 +256,30 @@ class VnvStudy(AbstractVnvStudy):
             plot1d(ax, times, data1[0, :],
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='SPM ($SS$)(z=0m)')
+                   plot_label='SPM ($SS$)($z$ = 0 m)')
 
             plot1d(ax, times, data2[0, :],
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='Bed sediment ($SF$)(z=0m)')
+                   plot_label='Bed sediment ($SF$)($z$ = 0 m)')
 
             plot1d(ax, times, data3[0, :],
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='C (z=0m)')
+                   plot_label='C ($z$ = 0 m)')
 
             plot1d(ax, times, data4[0, :],
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='$C_{ss}$ (z=0m)')
+                   plot_label='$C_{ss}$ ($z$ = 0 m)')
 
             plot1d(ax, times, data5[0, :],
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='$C_{f}$ (z=0m)')
+                   plot_label='$C_{f}$ ($z$ = 0 m)')
 
             if name == 'sorp':
                 xl = np.linspace(0, max(times), 30)

@@ -1,8 +1,7 @@
 !                   ****************************
                     SUBROUTINE CALCS3D_MICROPOLV
-!                   ****************************
-     & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,
-     &  T2_1,T2_2,T2_3,T3_1,T3_2)
+!                   *****************************
+     & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2)
 !
 !***********************************************************************
 ! WAQTEL   V8P4
@@ -116,12 +115,6 @@
       CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
 !      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
       CC =-KDESORP*CDISTRIB
-!     #TODO:
-!  warning: the following term causes divergence of the code, it should
-!           be traited implicitly- it is commented: to be investigated
-!           more in depth
-!      CALL OS( 'X=X+CYZ ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_C)%P,
-!     &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
       CALL OS( 'X=X+CYZ ' ,X=T3_2,Y=TN%ADR(IND_C)%P,
      &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
       CALL OS( 'X=Y     ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                 )
@@ -138,8 +131,6 @@
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
      &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)/T2_3%R(I)
       ENDDO
-!      CALL OVD('X=Y/Z   ' ,T3_1%R,T3_1%R,
-!     &                     ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS          )
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)

@@ -1,12 +1,12 @@
 Latest developments on main
 ===========================
 
-WAQTEL: updated source code for sediment transport in micropol 3D
-  - Added suspended sediment and bed sediment exchanges with diffusion source term in the bottom layer
-  - Corrected the suspended sediment tracer to effectively fall trough the layers with the corresponding velocity
-  - Added new test cases for sedimentation and erosion
-  - Fixed pollutant tracers for transport in suspended and bed sediments
-  - Added new test cases for pollutant-sediment interactions
+WAQTEL: updated source code for sediment transport in MICROPOL 3D
+  - Adds suspended sediment and bed sediment exchanges with diffusion source term in the bottom layer
+  - Corrects the suspended sediment tracer to effectively fall trough the layers with the corresponding velocity
+  - Adds new test cases for sedimentation and erosion
+  - Fixes pollutant tracers for transport in suspended and bed sediments
+  - Adds new test cases for pollutant-sediment interactions
 
 TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
 

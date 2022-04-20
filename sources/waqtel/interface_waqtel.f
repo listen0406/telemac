@@ -156,8 +156,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,
-     &    CF,UN,VN,T2_1)
+        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN2

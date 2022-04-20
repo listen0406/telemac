@@ -42,7 +42,6 @@ in the \telemac{3D} \telkey{STEERING FILE}.\\
 2 tracers are considered:
 \begin{itemize}
 \item suspended sediments ($SS$) (kg/m\textsuperscript{3}),
-
 \item bed sediments ($SF$) (kg/m\textsuperscript{2}).
 \end{itemize}
 
@@ -64,7 +63,7 @@ The time step is 1~s for a simulated period of 1,000~s $\approx$ 17~min.
 
 \subsection{Results}
 
-Next figures show the suspended sediment (SS) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{2}) evolution along time at different water depths. The blue dashed line represents the water depth divided by the sediment settling velocity, it can help to estimate the time magnitude for the SPM to reach the bottom layer.
+Next figures show the suspended sediment ($SS$) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{2}) evolution along time at different water depths. The blue dashed line represents the water depth divided by the sediment settling velocity, it can help to estimate the time magnitude for the SPM to reach the bottom layer.
 
 \begin{figure}[H]
  \centering
@@ -126,14 +125,12 @@ in the \telemac{3D} \telkey{STEERING FILE}.\\
 2 tracers are considered:
 \begin{itemize}
 \item suspended sediments ($SS$) (kg/m\textsuperscript{3}),
-
 \item bed sediments ($SF$) (kg/m\textsuperscript{2}).
 \end{itemize}
 
 The settling velocity $w$ is set at 0.02~m/s  in the \waqtel \telkey{STEERING FILE}.\\
 Critical shear stresses of resuspension and sedimentation $\tau_r$ and $\tau_s$ are set to 0.01~Pa.\\
 The erosion rate (or partheniades constant) $e$ is set at 10$^{-3}$~kg/m$^2$/s.
-
 
 \subsubsection{Initial and Boundary Conditions}
 \begin{itemize}
@@ -143,7 +140,6 @@ The erosion rate (or partheniades constant) $e$ is set at 10$^{-3}$~kg/m$^2$/s.
   \item For the solid walls, a slip condition is used.
   \item Upstream flowrate equal to 1.5 m$^3$.s$^{-1}$ is imposed.
   \item Downstream, the water level boundary condition is equal to 1~m.
-
 \end{itemize}
 
 \begin{figure}[H]
@@ -159,7 +155,7 @@ The time step is 0.1~s for a simulated period of 150~s.
 
 \subsection{Results}
 
-Next figures show the suspended sediment (SS) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{3}) evolution along time on a vertical cross section.
+Next figures show the suspended sediment ($SS$) (kg/m\textsuperscript{3}) and bed sediment (kg/m\textsuperscript{3}) evolution along time on a vertical cross section.
 
 \begin{figure}[H]
  \centering
@@ -196,9 +192,9 @@ with flat bathymetry and elevation at 0~m.
 
 \subsubsection{Mesh}
 
-5 superimposed layers are regularly spaced vertically.
-The triangular mesh is composed of 1752 triangular elements and
-1500 nodes (see Figure \ref{fig:waq3d_micropol:mesh_pol} and \ref{fig:waq3d_micropol:mesh_pol_sec}).
+5 layers are regularly spaced vertically.
+The triangular mesh is composed of 500 triangular elements and
+306 nodes (see Figure \ref{fig:waq3d_micropol:mesh_pol} and \ref{fig:waq3d_micropol:mesh_pol_sec}).
 
 \begin{figure}[H]
  \centering
@@ -215,7 +211,7 @@ The triangular mesh is composed of 1752 triangular elements and
 \end{figure}
 
 \subsubsection{Physical parameters}
-No diffusion neither for hydrodynamics or tracers.\\
+No diffusion neither for hydrodynamics or tracers is considered.\\
 The MICROPOL module is activated by setting \telkey{WATER QUALITY PROCESS} = 7
 in the \telemac{3D} \telkey{STEERING FILE}.\\
 
@@ -231,16 +227,16 @@ in the \telemac{3D} \telkey{STEERING FILE}.\\
 The settling velocity $w$ (m/s) and the exponential decay constant $L$
 (s\textsuperscript{-1}) are adapted in each test case in order to individually
 model sedimentation, sorption, desorption and decay. The distribution
-coefficient $K_d$ (L/g) is set at a value of 1 and the constant of kinetic
+coefficient $K_d$ (l/g) is set at a value of 1 and the constant of kinetic
 desorption $k_{-1}$ (s\textsuperscript{-1}) is set at a value of 0.01. All other parameters
 are taken with the default values in the \waqtel \telkey{STEERING FILE}.
 
 \subsubsection{Initial and Boundary Conditions}
-The initial water depth is 1~m with a fluid at rest. 
+The initial water depth is 1~m with a fluid at rest.
 The initial values for tracers are homogeneous in each test cases:\\
 \begin{itemize}
   \item
-    The first test case is a simple sorption with no sedimentation or erosion.
+    The first test case is a simple sorption with no sedimentation nor erosion.
 
     ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0, 0).\\
   \item
@@ -250,12 +246,12 @@ The initial values for tracers are homogeneous in each test cases:\\
 \item
   The third test case evaluates both sorption of micropollutants from
   dissolved form toward SPM, and deposition.
-  
+
 ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0.07, 0).\\
   \item
     Test case 4 evaluates both desorption of micropollutants from SPM
     toward dissolved form, and deposition.
-    
+
  ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 1, 0) and ($w$, $L$) = (0.07, 0).\\
   \item
     Test case 5 is equivalent to test case 4 but a law of exponential
@@ -286,7 +282,7 @@ An analytical solution can be calculated in the case of simple steady hydrodynam
 
 \subsection{Results}
 
-Next figures show the 5 tracers evolution at the bottom layer ($z$=0~m) along time for each test case.
+Next figures show the 5 tracers evolution at the bottom layer ($z$ = 0~m) along time for each test case.
 MICROPOL module results are compared with the analytical solutions from
 \ref{Analytical}.
 
