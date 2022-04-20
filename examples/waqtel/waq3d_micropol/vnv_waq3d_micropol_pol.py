@@ -169,7 +169,7 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+        self.check_epsilons('vnv_sed_sorp:T3DRES',
                             'f3d_waq3d_micropol_pol.slf',
                             eps=[1.E-15])
 

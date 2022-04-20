@@ -31,14 +31,12 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CF             |-->| FRICTION COEFFICIENT
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !| NPOIN2         |-->| NUMBER OF NODES IN THE 2D MESH
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
 !| T2_1,T2_2,T2_3 |<->| 2D WORKING STRUCTURES
 !| T3_1,T3_2      |<->| 3D WORKING STRUCTURES
-!| NPLAN          |-->| NUMBER OF VERTICAL PLANES
 !| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
 !| ZPROP          |-->| Z COORDINATES FOR 3D NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -54,11 +52,10 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER          , INTENT(IN   ) :: NPOIN2,NPLAN
-urces/waqtel/calcs3d_micropol_2.f
+      INTEGER          , INTENT(IN   ) :: NPOIN2
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
