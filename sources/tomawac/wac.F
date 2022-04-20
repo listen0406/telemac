@@ -189,7 +189,8 @@
           IF(DEBUG.GT.0)WRITE(LU,*)'BACK FROM  READ_SPECTRA_COORDS'
         ENDIF
 !
-        IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+        IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
           CALL GET_MESH_NPTIR(WAC_FILES(WACGEO)%FMT,
      &       WAC_FILES(WACGEO)%LU,NPTIR,IERR)
         ENDIF
@@ -236,7 +237,8 @@
 
 !       RECEIVE DATA FROM TOMAWAC
 !                                                       WAC2
-          IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+          IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &        INCLUS(COUPLING,'TOMAWACT3D2')) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE RECEIVE_COUPLE'
             CALL RECEIVE_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE RECEIVE_COUPLE'
@@ -251,6 +253,24 @@
             CPL_WAC_DATA%HM0_TEL => HM0_TEL
             CPL_WAC_DATA%TPR5_TEL => TPR5_TEL
             CPL_WAC_DATA%ORBVEL_TEL => ORBVEL_TEL
+            IF(INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+              CPL_WAC_DATA%WIPDXW => WIPDX
+              CPL_WAC_DATA%WIPDYW => WIPDY
+              CPL_WAC_DATA%USTW => USTW
+              CPL_WAC_DATA%VSTW => VSTW
+              CPL_WAC_DATA%WSTW => WSTW
+              CPL_WAC_DATA%ZTELW => ZTELW
+    !          CPL_WAC_DATA%NZW = NPLAN
+              CPL_WAC_DATA%WIPW => WIPW
+              CPL_WAC_DATA%FDXW => FDXW
+              CPL_WAC_DATA%FDYW => FDYW
+              CPL_WAC_DATA%FBXW => FBXW
+              CPL_WAC_DATA%FBYW => FBYW
+              CPL_WAC_DATA%CFWCW => CFWCW
+              CPL_WAC_DATA%FDKW => FDKW
+              CPL_WAC_DATA%FWX => FWXW
+              CPL_WAC_DATA%FWY => FWYW
+            ENDIF
           ENDIF
         ENDIF!     Fin COUPLAGE
 !
@@ -668,7 +688,8 @@
 !   SEND DATA BACK TO TELEMAC
 !
 !                                                       WAC2
-      IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+      IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         !CONVERT DIRECTIONS
         DO I=1,NPOIN2
           COSDIR_TEL%R(I) = COS(DEGRAD*DIRMOY_TEL%R(I))

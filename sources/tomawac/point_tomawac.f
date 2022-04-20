@@ -62,7 +62,7 @@
       IMPLICIT NONE
 !
 !
-      INTEGER IELBT,IELB1,CFG(2),NC,NS
+      INTEGER IELBT,IELB1,CFG(2),NC,NS, NPLAN_T3D, IPLAN
 !
 !***********************************************************************
 !
@@ -830,7 +830,8 @@
 
 
       !COUPLING VARIABLES
-      IF(INCLUS(COUPLING,'TOMAWAC2')) THEN
+      IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &   INCLUS(COUPLING,'TOMAWACT3D2')) THEN
 !                                                       WAC2
       ! TODO SOMETHING FOR QUASI BUBBLE DISCRETISATION
         CALL BIEF_ALLVEC(1,U_TEL ,     'U_TEL ',IELM2 , 1 , 2 ,MESH)
@@ -846,21 +847,6 @@
         CALL BIEF_ALLVEC(1,SINDIR_TEL ,'SINTEL',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,HM0_TEL ,   'HM0TEL',IELM2 , 1 , 2 ,MESH)
         CALL BIEF_ALLVEC(1,TPR5_TEL ,  'TPRTEL',IELM2 , 1 , 2 ,MESH)
-
-!        NVARTOM2TEL = 0
-!        NVARTEL2TOM = 0
-
-        ! SENDING TEST VARIABLES
-!        CALL ALLBLO(TEL2TOM ,'TEL2TO')
-!        CALL ADDBLO(TEL2TOM,SPRIVE)
-!        CALL ALLBLO(TOM2TEL ,'TOM2TE')
-!        CALL ADDBLO(TOM2TEL,SPRIVE)
-!        CALL ADDBLO(TOM2TEL,SPRIVE)
-!        NVARTOM2TEL = 2
-!        NVARTEL2TOM = 1
-!        CALL OS('X=0     ',X=U_TEL)
-!        CALL OS('X=0     ',X=V_TEL)
-!        CALL OS('X=C     ',X=H_TEL,C=-10.0D0)
 
         ! SENDING VARIABLES TO TOMAWAC
         CALL ALLBLO(TEL2TOM ,'TEL2TO')
@@ -898,6 +884,106 @@
           UV_WAC%R = 0.0D0
           VV_WAC%R = 0.0D0
           NVARTOM2TEL = NVARTOM2TEL + 2
+        ENDIF
+
+        IF(INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          NVARTOM2TEL = NVARTOM2TEL + 11
+          CALL BIEF_ALLVEC(1,WIPDX ,    'WIPDX ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,WIPDY ,    'WIPDY ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,WIPW  ,    'WIPW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,WSTW  ,    'WSWT  ',IELM2 , 1 , 2 ,MESH)
+
+          CALL BIEF_ALLVEC(1,FDXW  ,    'FDXW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,FDYW  ,    'FDYW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,FBXW  ,    'FBXW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,FBYW  ,    'FBYW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,CFWCW ,    'CFWCW ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,FWXW  ,    'FWXW  ',IELM2 , 1 , 2 ,MESH)
+          CALL BIEF_ALLVEC(1,FWYW  ,    'FWYW  ',IELM2 , 1 , 2 ,MESH)
+
+          CALL ADDBLO(TOM2TEL,WIPDX)
+          CALL ADDBLO(TOM2TEL,WIPDY)
+          CALL ADDBLO(TOM2TEL,WIPW)
+          CALL ADDBLO(TOM2TEL,WSTW)
+
+          CALL ADDBLO(TOM2TEL,FDXW)
+          CALL ADDBLO(TOM2TEL,FDYW)
+          CALL ADDBLO(TOM2TEL,FBXW)
+          CALL ADDBLO(TOM2TEL,FBYW)
+          CALL ADDBLO(TOM2TEL,CFWCW)
+          CALL ADDBLO(TOM2TEL,FWXW)
+          CALL ADDBLO(TOM2TEL,FWYW)
+
+          !3D VARIABLES
+          NPLAN_T3D = CPL_WAC_DATA%NZW
+          CALL BIEF_ALLVEC(1,USTW  ,    'USTW  ',NPOIN2*NPLAN_T3D,
+     &       1 , 0 ,MESH)
+          CALL BIEF_ALLVEC(1,VSTW  ,    'VSTW  ',NPOIN2*NPLAN_T3D,
+     &       1 , 0 ,MESH)
+          CALL BIEF_ALLVEC(1,ZTELW ,    'ZTELW ',NPOIN2*NPLAN_T3D,
+     &       1 , 0 ,MESH)
+          CALL BIEF_ALLVEC(1,FDKW  ,    'FDKW  ',NPOIN2*NPLAN_T3D,
+     &       1 , 0 ,MESH)
+!INITIALIZE ALL DATA AT ZERO. NEEDED BECAUS ETHEU ARE NOT CALCULATED IN WAC_INIT     
+          CALL OS('X=0     ',X=USTW)
+          CALL OS('X=0     ',X=VSTW)
+          CALL OS('X=0     ',X=FDKW)
+          CALL OS('X=0     ',X=WIPDX)
+          CALL OS('X=0     ',X=WIPDY)
+          CALL OS('X=0     ',X=WIPW)
+          CALL OS('X=0     ',X=WSTW)
+          CALL OS('X=0     ',X=FDXW)
+          CALL OS('X=0     ',X=FDYW)
+          CALL OS('X=0     ',X=FBXW)
+          CALL OS('X=0     ',X=FBYW)
+          CALL OS('X=0     ',X=FWXW)
+          CALL OS('X=0     ',X=FWYW)
+          CALL OS('X=0     ',X=FDXW)
+          CALL OS('X=0     ',X=CFWCW)
+
+
+
+           !ADD EACH HORIZONTAL LAYER AS A SEPARATE VARIABLE
+          !(ACTUALLY A BLOCK IN A BIEF OBJECT).
+          !note maxblo = 256
+          ! this means that nplan max = 81
+          CALL ALLBLO(ZPERPLAN, 'ZPERPL')
+          CALL ALLBLO_IN_BLOCK(ZPERPLAN,NPLAN_T3D,'ZPERPL')
+          CALL ALLBLO(USTOPLAN, 'USTOPL')
+          CALL ALLBLO_IN_BLOCK(USTOPLAN,NPLAN_T3D,'USTOPL')
+          CALL ALLBLO(VSTOPLAN, 'VSTOPL')
+          CALL ALLBLO_IN_BLOCK(VSTOPLAN,NPLAN_T3D,'VSTOPL')
+          CALL ALLBLO(FDKPPL, 'FDKPPL')
+          CALL ALLBLO_IN_BLOCK(FDKPPL,NPLAN_T3D,'FDKPPL')
+
+          !Z COORDINATES FROM TELEMAC TO TOMAWAC
+          DO IPLAN = 1,NPLAN_T3D
+              NVARTEL2TOM = NVARTEL2TOM + 1
+              CALL ADDBLO(TEL2TOM,ZPERPLAN%ADR(IPLAN)%P)
+              TEL2TOM%ADR(NVARTEL2TOM)%P%R =>
+     &            ZTELW%R(1+(IPLAN-1)*NPOIN2:IPLAN*NPOIN2)
+          ENDDO
+          !RECEIVING 3D DATA BACK; STOKES DRIFT AND MIXING
+          DO IPLAN = 1,NPLAN_T3D
+              NVARTOM2TEL = NVARTOM2TEL + 1
+              CALL ADDBLO(TOM2TEL,USTOPLAN%ADR(IPLAN)%P)
+              TOM2TEL%ADR(NVARTOM2TEL)%P%R =>
+     &           USTW%R(1+(IPLAN-1)*NPOIN2:IPLAN*NPOIN2)
+          ENDDO
+          DO IPLAN = 1,NPLAN_T3D
+              NVARTOM2TEL = NVARTOM2TEL + 1
+              CALL ADDBLO(TOM2TEL,VSTOPLAN%ADR(IPLAN)%P)
+              TOM2TEL%ADR(NVARTOM2TEL)%P%R =>
+     &           VSTW%R(1+(IPLAN-1)*NPOIN2:IPLAN*NPOIN2)
+          ENDDO
+          DO IPLAN = 1,NPLAN_T3D
+              NVARTOM2TEL = NVARTOM2TEL + 1
+              CALL ADDBLO(TOM2TEL,FDKPPL%ADR(IPLAN)%P)
+              TOM2TEL%ADR(NVARTOM2TEL)%P%R =>
+     &           FDKW%R(1+(IPLAN-1)*NPOIN2:IPLAN*NPOIN2)
+          ENDDO
+
+
         ENDIF
 
 !
