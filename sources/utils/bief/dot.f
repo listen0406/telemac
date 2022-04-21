@@ -34,24 +34,30 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE LIBEFT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN) :: NPOIN
+      INTEGER, INTENT(IN)          :: NPOIN
       DOUBLE PRECISION, INTENT(IN) :: X(NPOIN),Y(NPOIN)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
+      DOUBLE PRECISION             :: ACCERR, ERR
 !
 !-----------------------------------------------------------------------
 !
       DOT = 0.D0
+      ACCERR = 0.D0
 !
       DO I = 1 , NPOIN
-        DOT = DOT + X(I) * Y(I)
+        CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
+        ACCERR = ACCERR + ERR
+        !DOT = DOT + X(I) * Y(I)
       ENDDO
+      DOT = DOT + ACCERR
 !
 !-----------------------------------------------------------------------
 !
