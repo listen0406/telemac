@@ -17,10 +17,14 @@ FORMATTED RESULTS FILE 3        = 'mass_matrix-eria.txt'
 /
 TITLE                           = 'TELEMAC 2D : BOLZANO'
 VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,S,B,Q,M,W'
+/DEFAULT STEP                   = 5
 TIME STEP                       = 5
 /NUMBER OF TIME STEPS           = 160000
-DURATION                        = 70000.
+/DEFAULT DURATION               = 70000
+DURATION                        = 70000
+/DEFAULT GRAPHIC PRINTOUT PERIOD= 500
 GRAPHIC PRINTOUT PERIOD         = 500
+/LISTING PRINTOUT PERIOD         = 5000
 LISTING PRINTOUT PERIOD         = 5000
 /
 /----------------------------------------------

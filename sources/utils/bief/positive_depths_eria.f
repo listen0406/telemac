@@ -96,6 +96,7 @@
 !
       INTEGER I,I1,I2,I3,IPTFR,REMAIN,NEWREMAIN,IR,NITER
       INTEGER NELEM,NELMAX,NSEG,IELEM,OPTPRE
+      DOUBLE PRECISION TMPF,TMPF2,RT
       DOUBLE PRECISION C,CPREV,CINIT,VOL1,VOL2,VOL3,HFL1,F1,F2,F3
       DOUBLE PRECISION DTLIM1,DTLIM2,DTLIM3,FP1,FP2,FP3,DT1,DT2,DT3
       DOUBLE PRECISION SURDT,A1,A2,A3
@@ -147,8 +148,9 @@
         CINIT=0.D0
         IF(NCSIZE.GT.1) THEN
           DO I=1,NPOIN
-            C    =C    +H%R(I) *MESH%IFAC%I(I)/UNSV2D%R(I)
-            CINIT=CINIT+HN%R(I)*MESH%IFAC%I(I)/UNSV2D%R(I)
+            TMPF=MESH%IFAC%I(I)/UNSV2D%R(I)
+            C    =C    +H%R(I) *TMPF
+            CINIT=CINIT+HN%R(I)*TMPF
           ENDDO
           C    =P_SUM(C    )
           CINIT=P_SUM(CINIT)
@@ -301,44 +303,49 @@
         IF(OPTPRE.EQ.1) THEN
         DO IR=1,REMAIN
           I=INDIC_PDEPT_ERIA(IR)
-          I1=MESH%IKLE%I(I        )
+          I1=MESH%IKLE%I(I         )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
 !         A PRIORI AVAILABLE VOLUMES
-          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
-          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
-          VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
+          RT=MESH%SURFAC%R(I)*TIERS
+          VOL1=H%R(I1)*RT
+          VOL2=H%R(I2)*RT
+          VOL3=H%R(I3)*RT
 !         FLUXES FROM POINTS
           F1= FLOPOINT(I,1)-FLOPOINT(I,3)
           F2=-FLOPOINT(I,1)+FLOPOINT(I,2)
           F3=-FLOPOINT(I,2)+FLOPOINT(I,3)
 !         DEMAND OR OFFER, COMPARED TO A PRIORI AVAILABLE VOLUMES
-          IF(F1*DT.GT.VOL1) THEN
-            T1%R(I1)=T1%R(I1)+F1*DT-VOL1
+          TMPF=F1*DT-VOL1
+          IF(TMPF.GT.0.D0) THEN
+            T1%R(I1)=T1%R(I1)+TMPF
           ELSE
-            T3%R(I1)=T3%R(I1)+MIN(VOL1,VOL1-F1*DT)
+            T3%R(I1)=T3%R(I1)+MIN(VOL1,-TMPF)
           ENDIF
-          IF(F2*DT.GT.VOL2) THEN
-            T1%R(I2)=T1%R(I2)+F2*DT-VOL2
+          TMPF=F2*DT-VOL2
+          IF(TMPF.GT.0.D0) THEN
+            T1%R(I2)=T1%R(I2)+TMPF
           ELSE
-            T3%R(I2)=T3%R(I2)+MIN(VOL2,VOL2-F2*DT)
+            T3%R(I2)=T3%R(I2)+MIN(VOL2,-TMPF)
           ENDIF
-          IF(F3*DT.GT.VOL3) THEN
-            T1%R(I3)=T1%R(I3)+F3*DT-VOL3
+          TMPF=F3*DT-VOL3
+          IF(TMPF.GT.0.D0) THEN
+            T1%R(I3)=T1%R(I3)+TMPF
           ELSE
-            T3%R(I3)=T3%R(I3)+MIN(VOL3,VOL3-F3*DT)
+            T3%R(I3)=T3%R(I3)+MIN(VOL3,-TMPF)
           ENDIF
         ENDDO
         ELSEIF(OPTPRE.EQ.2) THEN
         DO IR=1,REMAIN
           I=INDIC_PDEPT_ERIA(IR)
-          I1=MESH%IKLE%I(I        )
+          I1=MESH%IKLE%I(I         )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
 !         A PRIORI AVAILABLE VOLUMES
-          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
-          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
-          VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
+          RT=MESH%SURFAC%R(I)*TIERS
+          VOL1=H%R(I1)*RT
+          VOL1=H%R(I2)*RT
+          VOL1=H%R(I3)*RT
 !         FLUXES FROM POINTS
           F1= FLOPOINT(I,1)-FLOPOINT(I,3)
           F2=-FLOPOINT(I,1)+FLOPOINT(I,2)
@@ -361,15 +368,16 @@
 !
           I=INDIC_PDEPT_ERIA(IR)
 !
-          I1=MESH%IKLE%I(I        )
+          I1=MESH%IKLE%I(I         )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
 !
 !         A PRIORI AVAILABLE VOLUMES
 !
-          VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
-          VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
-          VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
+          RT=MESH%SURFAC%R(I)*TIERS
+          VOL1=H%R(I1)*RT
+          VOL2=H%R(I2)*RT
+          VOL3=H%R(I3)*RT
 !
 !         FLUXES FROM POINTS
 !
@@ -378,80 +386,90 @@
           F3=-FLOPOINT(I,2)+FLOPOINT(I,3)
 !
 !         DISTRIBUTION OF VOLUMES ACCORDING TO DEMAND AND OFFER
+
 !
           IF(OPTPRE.EQ.1) THEN
-          IF(F1*DT.GT.VOL1) THEN
+          TMPF=F1*DT
+          TMPF2=TMPF-VOL1
+          IF(TMPF2.GT.0.D0) THEN
             IF(T1%R(I1).GT.T3%R(I1)) THEN
-              VOL1=VOL1+(F1*DT-VOL1)*(T3%R(I1)/T1%R(I1))
+              VOL1=VOL1+TMPF2*(T3%R(I1)/T1%R(I1))
             ELSE
-              VOL1=F1*DT
+              VOL1=TMPF
             ENDIF
           ELSE
             IF(T3%R(I1).GT.T1%R(I1)) THEN
-              VOL1=VOL1-MIN(VOL1,VOL1-F1*DT)*(T1%R(I1)/T3%R(I1))
+              VOL1=VOL1-MIN(VOL1,-TMPF2)*(T1%R(I1)/T3%R(I1))
             ELSE
-              VOL1=MAX(F1,0.D0)*DT
+              VOL1=MAX(TMPF,0.D0)
             ENDIF
           ENDIF
-          IF(F2*DT.GT.VOL2) THEN
+          TMPF=F2*DT
+          TMPF2=TMPF-VOL2
+          IF(TMPF2.GT.0.D0) THEN
             IF(T1%R(I2).GT.T3%R(I2)) THEN
-              VOL2=VOL2+(F2*DT-VOL2)*(T3%R(I2)/T1%R(I2))
+              VOL2=VOL2+TMPF2*(T3%R(I2)/T1%R(I2))
             ELSE
-              VOL2=F2*DT
+              VOL2=TMPF
             ENDIF
           ELSE
             IF(T3%R(I2).GT.T1%R(I2)) THEN
-              VOL2=VOL2-MIN(VOL2,VOL2-F2*DT)*(T1%R(I2)/T3%R(I2))
+              VOL2=VOL2-MIN(VOL2,-TMPF2)*(T1%R(I2)/T3%R(I2))
             ELSE
-              VOL2=MAX(F2,0.D0)*DT
+              VOL2=MAX(TMPF,0.D0)
             ENDIF
           ENDIF
-          IF(F3*DT.GT.VOL3) THEN
+          TMPF=F3*DT
+          TMPF2=TMPF-VOL3
+          IF(TMPF2.GT.0.D0) THEN
             IF(T1%R(I3).GT.T3%R(I3)) THEN
-              VOL3=VOL3+(F3*DT-VOL3)*(T3%R(I3)/T1%R(I3))
+              VOL3=VOL3+TMPF2*(T3%R(I3)/T1%R(I3))
             ELSE
-              VOL3=F3*DT
+              VOL3=TMPF
             ENDIF
           ELSE
             IF(T3%R(I3).GT.T1%R(I3)) THEN
-              VOL3=VOL3-MIN(VOL3,VOL3-F3*DT)*(T1%R(I3)/T3%R(I3))
+              VOL3=VOL3-MIN(VOL3,-TMPF2)*(T1%R(I3)/T3%R(I3))
             ELSE
-              VOL3=MAX(F3,0.D0)*DT
+              VOL3=MAX(TMPF,0.D0)
             ENDIF
           ENDIF
           ELSEIF(OPTPRE.EQ.2) THEN
+          RT=MESH%SURFAC%R(I)*TIERS
           IF(T1%R(I1).GT.1.D-30) THEN
 !                         ( THIS IS IMPORTANT
             VOL1=T3%R(I1)*(MAX(F1,0.D0)/T1%R(I1))
           ELSE
-            VOL1=MESH%SURFAC%R(I)*H%R(I1)*TIERS
+            VOL1=H%R(I1)*RT
           ENDIF
           IF(T1%R(I2).GT.1.D-30) THEN
             VOL2=T3%R(I2)*(MAX(F2,0.D0)/T1%R(I2))
           ELSE
-            VOL2=MESH%SURFAC%R(I)*H%R(I2)*TIERS
+            VOL1=H%R(I2)*RT
           ENDIF
           IF(T1%R(I3).GT.1.D-30) THEN
             VOL3=T3%R(I3)*(MAX(F3,0.D0)/T1%R(I3))
           ELSE
-            VOL3=MESH%SURFAC%R(I)*H%R(I3)*TIERS
+            VOL1=H%R(I3)*RT
           ENDIF
           ENDIF
 !
 !         NOW LIMITATION OF FLUXES
 !
+!         Il faudrait vérifier si on peut faire TMPF=DT/(F1*DT)=1/F1
+!         Il faut aussi savoir si |F1| > 0
           IF(F1*DT.GT.VOL1) THEN
-            DT1=DT*(VOL1/(F1*DT))
+            DT1=VOL1/F1
           ELSE
             DT1=DT
           ENDIF
           IF(F2*DT.GT.VOL2) THEN
-            DT2=DT*(VOL2/(F2*DT))
+            DT2=VOL2/F2
           ELSE
             DT2=DT
           ENDIF
           IF(F3*DT.GT.VOL3) THEN
-            DT3=DT*(VOL3/(F3*DT))
+            DT3=VOL3/F3
           ELSE
             DT3=DT
           ENDIF
@@ -534,8 +552,9 @@
 !
       IF(RAIN) THEN
         DO I=1,NPOIN
-          IF(-DT*PLUIE%R(I).LT.H%R(I)) THEN
-            H%R(I)=H%R(I)+DT*MIN(PLUIE%R(I),0.D0)
+          TMPF=DT*PLUIE%R(I)
+          IF(-TMPF.LT.H%R(I)) THEN
+            H%R(I)=H%R(I)+MIN(TMPF,0.D0)
           ELSE
             PLUIE%R(I)=-H%R(I)/DT
             H%R(I)=0.D0
@@ -552,6 +571,7 @@
 !                               T2 = // ASSEMBLED FLBOR
         HFL1=DT*UNSV2D%R(I)*MAX(T2%R(I),0.D0)
         IF(HFL1.GT.H%R(I)) THEN
+!         Je suppose que H%R(I)>=0 pour impliquer HFL1>0
 !         FLBOR ACTUALLY TAKEN INTO ACCOUNT
           FLBOR%R(IPTFR)=FLBOR%R(IPTFR)*H%R(I)/HFL1
           H%R(I)=0.D0
@@ -575,6 +595,7 @@
             STOP
           ENDIF
 !         HERE V2DPAR WOULD BE MORE CONVENIENT THAN UNSV2D...
+!         Je suppose que |UNSV2D%R(I)|>0
           FLBOR%R(IPTFR)=FLBOR%R(IPTFR)
      &                  +(H%R(I)-HBOR(IPTFR))/(DT*UNSV2D%R(I))
           H%R(I)= HBOR(IPTFR)
@@ -648,8 +669,9 @@
         DO I=1,NSEG
           I1=GLOSEG1(I)
           I2=GLOSEG2(I)
-          T1%R(I1)=T1%R(I1)-DT*UNSV2D%R(I1)*FLODEL%R(I)
-          T1%R(I2)=T1%R(I2)+DT*UNSV2D%R(I2)*FLODEL%R(I)
+          TMPF=DT*FLODEL%R(I)
+          T1%R(I1)=T1%R(I1)-UNSV2D%R(I1)*TMPF
+          T1%R(I2)=T1%R(I2)+UNSV2D%R(I2)*TMPF
         ENDDO
         DO IPTFR=1,NPTFR
           I=NBOR(IPTFR)

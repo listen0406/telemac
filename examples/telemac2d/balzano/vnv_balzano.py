@@ -28,7 +28,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_balzano.cas')
 
 
-        # balzano parallel mode
+        #balzano parallel mode
         cas = TelemacCas('t2d_balzano.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 

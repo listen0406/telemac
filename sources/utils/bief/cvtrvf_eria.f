@@ -143,7 +143,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION RT,X1,X2,X3
+      DOUBLE PRECISION X1,X2,X3,TMPF,TMPF2,RT
       DOUBLE PRECISION C,CPREV,CINIT,HFL1,TET,LOCALMIN,LOCALMAX
       DOUBLE PRECISION F1,F2,F3,COEF,FI1,FI2,FI3,VOL1,VOL2,VOL3
       DOUBLE PRECISION DT1,DT2,DT3,FMIN,FMAX,VOLD1,VOLD2,VOLD3
@@ -414,23 +414,26 @@
         F2=-FLOP1(I)+FLOP2(I)
         F3=-FLOP2(I)+FLOP3(I)
 !       DEMAND OR OFFER
-        IF(F1*DT.GT.VOL1) THEN
+        TMPF=F1*DT
+        IF(TMPF.GT.VOL1) THEN
 !         POINT IN NEED OF EXTRA WATER
-          T7%R(I1)=T7%R(I1)+F1*DT-VOL1
+          T7%R(I1)=T7%R(I1)+TMPF-VOL1
         ELSE
 !         POINT THAT CAN OFFER EXTRA WATER
 !         BUT NOT MORE THAN ITS OWN VOLUME (AS WOULD BE THE CASE IF F1<0...)
-          T1%R(I1)=T1%R(I1)+MIN(VOL1,VOL1-F1*DT)
+          T1%R(I1)=T1%R(I1)+MIN(VOL1,VOL1-TMPF)
         ENDIF
-        IF(F2*DT.GT.VOL2) THEN
-          T7%R(I2)=T7%R(I2)+F2*DT-VOL2
+        TMPF=F2*DT
+        IF(TMPF.GT.VOL2) THEN
+          T7%R(I2)=T7%R(I2)+TMPF-VOL2
         ELSE
-          T1%R(I2)=T1%R(I2)+MIN(VOL2,VOL2-F2*DT)
+          T1%R(I2)=T1%R(I2)+MIN(VOL2,VOL2-TMPF)
         ENDIF
-        IF(F3*DT.GT.VOL3) THEN
-          T7%R(I3)=T7%R(I3)+F3*DT-VOL3
+        TMPF=F3*DT
+        IF(TMPF.GT.VOL3) THEN
+          T7%R(I3)=T7%R(I3)+TMPF-VOL3
         ELSE
-          T1%R(I3)=T1%R(I3)+MIN(VOL3,VOL3-F3*DT)
+          T1%R(I3)=T1%R(I3)+MIN(VOL3,VOL3-TMPF)
         ENDIF
       ENDDO
       ELSEIF(OPTPRE.EQ.2) THEN
@@ -484,7 +487,8 @@
         VOL1=MESH%SURFAC%R(I)*HT%R(I1)*TIERS
         VOL2=MESH%SURFAC%R(I)*HT%R(I2)*TIERS
         VOL3=MESH%SURFAC%R(I)*HT%R(I3)*TIERS
-        IF(F1*DT.GT.VOL1) THEN
+        TMPF=F1*DT
+        IF(TMPF.GT.VOL1) THEN
 !         VOLUME TOO SMALL, TRYING TO INCREASE IT WITH GIFTS FROM OTHER
 !         ELEMENTS
           IF(T7%R(I1).GT.T1%R(I1)) THEN
@@ -492,43 +496,45 @@
 !                                  Commas very important to have T1/T7 <1
 !                                  before multiplication
 !                                  (                 )
-            VOL1=VOL1+(F1*DT-VOL1)*(T1%R(I1)/T7%R(I1))
+            VOL1=VOL1+(TMPF-VOL1)*(T1%R(I1)/T7%R(I1))
           ELSE
 !           MORE OFFER THAN DEMAND, THE POINT CAN HAVE THE REQUESTED VOLUME
-            VOL1=F1*DT
+            VOL1=TMPF
           ENDIF
         ELSE
 !         VOLUME LARGE ENOUGH, GIVING WATER TO OTHER ELEMENTS ?
           IF(T1%R(I1).GT.T7%R(I1)) THEN
 !           MORE OFFER THAN DEMAND, GIVING ENOUGH, BUT NOT ALL
-            VOL1=VOL1-MIN(VOL1,VOL1-F1*DT)*(T7%R(I1)/T1%R(I1))
+            VOL1=VOL1-MIN(VOL1,VOL1-TMPF)*(T7%R(I1)/T1%R(I1))
           ELSE
 !           MORE DEMAND THAN OFFER, KEEPING ONLY WHAT IS NECESSARY
             VOL1=MAX(F1,0.D0)*DT
           ENDIF
         ENDIF
-        IF(F2*DT.GT.VOL2) THEN
+        TMPF=F2*DT
+        IF(TMPF.GT.VOL2) THEN
           IF(T7%R(I2).GT.T1%R(I2)) THEN
-            VOL2=VOL2+(F2*DT-VOL2)*(T1%R(I2)/T7%R(I2))
+            VOL2=VOL2+(TMPF-VOL2)*(T1%R(I2)/T7%R(I2))
           ELSE
-            VOL2=F2*DT
+            VOL2=TMPF
           ENDIF
         ELSE
           IF(T1%R(I2).GT.T7%R(I2)) THEN
-            VOL2=VOL2-MIN(VOL2,VOL2-F2*DT)*(T7%R(I2)/T1%R(I2))
+            VOL2=VOL2-MIN(VOL2,VOL2-TMPF)*(T7%R(I2)/T1%R(I2))
           ELSE
             VOL2=MAX(F2,0.D0)*DT
           ENDIF
         ENDIF
-        IF(F3*DT.GT.VOL3) THEN
+        TMPF=F3*DT
+        IF(TMPF.GT.VOL3) THEN
           IF(T7%R(I3).GT.T1%R(I3)) THEN
-            VOL3=VOL3+(F3*DT-VOL3)*(T1%R(I3)/T7%R(I3))
+            VOL3=VOL3+(TMPF-VOL3)*(T1%R(I3)/T7%R(I3))
           ELSE
-            VOL3=F3*DT
+            VOL3=TMPF
           ENDIF
         ELSE
           IF(T1%R(I3).GT.T7%R(I3)) THEN
-            VOL3=VOL3-MIN(VOL3,VOL3-F3*DT)*(T7%R(I3)/T1%R(I3))
+            VOL3=VOL3-MIN(VOL3,VOL3-TMPF)*(T7%R(I3)/T1%R(I3))
           ELSE
             VOL3=MAX(F3,0.D0)*DT
           ENDIF
@@ -562,17 +568,17 @@
 !       LIMITATION OF FLUXES, FIRST IN TERMS OF LIMITED TIME-STEP
 !
           IF(F1*DT.GT.VOL1) THEN
-            DT1=DT*(VOL1/(F1*DT))
+            DT1=VOL1/F1
           ELSE
             DT1=DT
           ENDIF
           IF(F2*DT.GT.VOL2) THEN
-            DT2=DT*(VOL2/(F2*DT))
+            DT2=VOL2/F2
           ELSE
             DT2=DT
           ENDIF
           IF(F3*DT.GT.VOL3) THEN
-            DT3=DT*(VOL3/(F3*DT))
+            DT3=VOL3/F3
           ELSE
             DT3=DT
           ENDIF
@@ -658,7 +664,7 @@
      &      -MIN(FP3,0.D0)*(F%R(I1)-F%R(I3))
 !
 !       PSI LIMITATION
-!
+!Il faut savoir combien vaut fitot en théorie
         FITOT=FI1+FI2+FI3
 !
         IF(FITOT.GT.EPS_FLUX) THEN
@@ -744,21 +750,25 @@
           VOL2=SVOL2(I)-(-FP1+FP2)
           VOL3=SVOL3(I)-(-FP2+FP3)
           RT=MESH%SURFAC%R(I)*TIERS
-          X1=RT*HT%R(I1)
-          X2=RT*HT%R(I2)
-          X3=RT*HT%R(I3)
-          IF(VOL1.LT.X1) THEN
-            T7%R(I1)=T7%R(I1)+X1-VOL1
+          X1=HT%R(I1)*RT
+          X2=HT%R(I2)*RT
+          X3=HT%R(I3)*RT
+
+          TMPF=VOL1-X1
+          IF(TMPF.LT.0.D0) THEN
+            T7%R(I1)=T7%R(I1)-TMPF
           ELSE
             T1%R(I1)=T1%R(I1)+VOL1+MIN( FP1,0.D0)+MIN(-FP3,0.D0)
           ENDIF
-          IF(VOL2.LT.X2) THEN
-            T7%R(I2)=T7%R(I2)+X2-VOL2
+          TMPF=VOL1-X2
+          IF(TMPF.LT.0.D0) THEN
+            T7%R(I2)=T7%R(I2)-TMPF
           ELSE
             T1%R(I2)=T1%R(I2)+VOL2+MIN(-FP1,0.D0)+MIN( FP2,0.D0)
           ENDIF
-          IF(VOL3.LT.X3) THEN
-            T7%R(I3)=T7%R(I3)+X3-VOL3
+          TMPF=VOL1-X3
+          IF(TMPF.LT.0.D0) THEN
+            T7%R(I3)=T7%R(I3)-TMPF
           ELSE
             T1%R(I3)=T1%R(I3)+VOL3+MIN(-FP2,0.D0)+MIN( FP3,0.D0)
           ENDIF
@@ -776,7 +786,7 @@
 !
           I=INDIC_CPOS(IR)
 !
-          I1=MESH%IKLE%I(I        )
+          I1=MESH%IKLE%I(I         )
           I2=MESH%IKLE%I(I  +NELMAX)
           I3=MESH%IKLE%I(I+2*NELMAX)
 !
@@ -790,14 +800,15 @@
           VOL2=SVOL2(I)-(-FP1+FP2)
           VOL3=SVOL3(I)-(-FP2+FP3)
           RT=MESH%SURFAC%R(I)*TIERS
-          X1=RT*HT%R(I1)
-          X2=RT*HT%R(I2)
-          X3=RT*HT%R(I3)
+          X1=HT%R(I1)*RT
+          X2=HT%R(I2)*RT
+          X3=HT%R(I3)*RT
 !         VOLUME1
-          IF(VOL1.LT.X1) THEN
+          TMPF=VOL1-X1
+          IF(TMPF.LT.0.D0) THEN
             IF(T7%R(I1).GT.T1%R(I1)) THEN
 !             MORE DEMAND THAN OFFER, VOL1 GETS ONLY A SHARE
-              VOL1=VOL1+(X1-VOL1)
+              VOL1=VOL1-TMPF
      &                 *(T1%R(I1)/T7%R(I1))
             ELSE
 !             VOL1 GETS ALL
@@ -814,10 +825,11 @@
             ENDIF
           ENDIF
 !         VOLUME 2
-          IF(VOL2.LT.X2) THEN
+          TMPF=VOL2-X2
+          IF(TMPF.LT.0.D0) THEN
             IF(T7%R(I2).GT.T1%R(I2)) THEN
 !             MORE DEMAND THAN OFFER, VOL2 GETS ONLY A SHARE
-              VOL2=VOL2+(X2-VOL2)
+              VOL2=VOL2-TMPF
      &                 *(T1%R(I2)/T7%R(I2))
             ELSE
 !             VOL2 GETS ALL
@@ -834,10 +846,11 @@
             ENDIF
           ENDIF
 !         VOLUME 3
-          IF(VOL3.LT.X3) THEN
+          TMPF=VOL3-X3
+          IF(TMPF.LT.0.D0) THEN
             IF(T7%R(I3).GT.T1%R(I3)) THEN
 !             MORE DEMAND THAN OFFER, VOL1 GETS ONLY A SHARE
-              VOL3=VOL3+X3-VOL3
+              VOL3=VOL3-TMPF
      &                 *(T1%R(I3)/T7%R(I3))
             ELSE
 !             VOL3 GETS ALL
