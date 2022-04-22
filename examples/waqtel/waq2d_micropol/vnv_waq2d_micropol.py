@@ -26,13 +26,13 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # water quality- dissolved biomas process
-        self.add_study('vnv_1',
+        self.add_study('vnv_sed_sorp',
                        'telemac2d',
                        't2d_waq2d_micropol.cas')
 
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('vnv_2',
+        self.add_study('vnv_sed_sorp_par',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
                        cas=cas)
@@ -42,7 +42,7 @@ class VnvStudy(AbstractVnvStudy):
         # sedimentation and desorption
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
-        self.add_study('vnv_3',
+        self.add_study('vnv_sed_desorp',
                        'telemac2d',
                        't2d_waq2d_micropol.cas',
                        cas=cas)
@@ -52,7 +52,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
-        self.add_study('vnv_4',
+        self.add_study('vnv_sed_desorp_par',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
                        cas=cas)
@@ -62,7 +62,7 @@ class VnvStudy(AbstractVnvStudy):
         # sedimentation in a lake at rest
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
-        self.add_study('vnv_5',
+        self.add_study('vnv_sed',
                        'telemac2d',
                        't2d_waq2d_micropol.cas',
                        cas=cas)
@@ -72,7 +72,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_waq2d_micropol.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
-        self.add_study('vnv_6',
+        self.add_study('vnv_sed_par',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
                        cas=cas)
@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_7',
+        self.add_study('vnv_sorp',
                        'telemac2d',
                        't2d_waq2d_micropol.cas',
                        cas=cas)
@@ -99,7 +99,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_8',
+        self.add_study('vnv_sorp_par',
                        'telemac2d',
                        't2d_waq2d_micropol.cas',
                        cas=cas)
@@ -113,7 +113,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 1.13E-7)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_9',
+        self.add_study('vnv_sed_desorp_decay',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
                        cas=cas)
@@ -127,7 +127,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 1.13E-7)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_10',
+        self.add_study('vnv_sed_desorp_decay_par',
                        'telemac2d',
                        't2d_waq2d_micropol_par.cas',
                        cas=cas)
@@ -141,38 +141,53 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_waq2d_micropol.slf',
+        self.check_epsilons('vnv_sed_sorp:T2DRES',
+                            'f2d_waq2d_micropol_sed_sorp.slf',
+                            eps=[1.E-15])
+
+        # Comparison between sequential and parallel run.
+        self.check_epsilons('vnv_sed_sorp:T2DRES',
+                            'vnv_sed_sorp_par:T2DRES',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_waq2d_micropol.slf',
+        self.check_epsilons('vnv_sed_desorp:T2DRES',
+                            'f2d_waq2d_micropol_sed_desorp.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'vnv_2:T2DRES',
+        self.check_epsilons('vnv_sed_desorp:T2DRES',
+                            'vnv_sed_desorp_par:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sed:T2DRES',
+                            'f2d_waq2d_micropol_sed.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_3:T2DRES',
-                            'vnv_4:T2DRES',
+        self.check_epsilons('vnv_sed:T2DRES',
+                            'vnv_sed_par:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sorp:T2DRES',
+                            'f2d_waq2d_micropol_sorp.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_5:T2DRES',
-                            'vnv_6:T2DRES',
+        self.check_epsilons('vnv_sorp:T2DRES',
+                            'vnv_sorp_par:T2DRES',
+                            eps=[1.E-15])
+
+        # Comparison with the last time frame of the reference file.
+        self.check_epsilons('vnv_sed_desorp_decay:T2DRES',
+                            'f2d_waq2d_micropol_sed_desorp_decay.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_7:T2DRES',
-                            'vnv_8:T2DRES',
-                            eps=[1.E-15])
-
-        # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_9:T2DRES',
-                            'vnv_10:T2DRES',
+        self.check_epsilons('vnv_sed_desorp_decay:T2DRES',
+                            'vnv_sed_desorp_decay_par:T2DRES',
                             eps=[1.E-15])
 
 
@@ -186,7 +201,7 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot1d import plot1d
 
         # Getting geometry file
-        geo, _ = self.get_study_res('vnv_1:T2DGEO', load_bnd=True)
+        geo, _ = self.get_study_res('vnv_sed_sorp:T2DGEO', load_bnd=True)
 
         # Plotting mesh
         vnv_plot2d('',
@@ -196,11 +211,11 @@ class VnvStudy(AbstractVnvStudy):
                    fig_name='img/res_mesh')
 
         # Getting files
-        for res_name, name in [('vnv_1:T2DRES', '1_0_0_1_0'),
-                               ('vnv_3:T2DRES', '1_0_1_0_0'),
-                               ('vnv_5:T2DRES', '1_0_0_0_0'),
-                               ('vnv_7:T2DRES', '1_0_1_0_0_w_0'),
-                               ('vnv_9:T2DRES', '1_0_0_1_0_decay')]:
+        for res_name, name in [('vnv_sed_sorp:T2DRES', '1_0_0_1_0'),
+                               ('vnv_sed_desorp:T2DRES', '1_0_1_0_0'),
+                               ('vnv_sed:T2DRES', '1_0_0_0_0'),
+                               ('vnv_sorp:T2DRES', '1_0_1_0_0_w_0'),
+                               ('vnv_sed_desorp_decay:T2DRES', '1_0_0_1_0_decay')]:
             res = TelemacFile(self.get_study_file(res_name))
 
             #
