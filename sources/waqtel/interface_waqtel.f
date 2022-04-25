@@ -130,12 +130,12 @@
 !
       INTERFACE
         SUBROUTINE CALCS2D_MICROPOL (NPOIN,TN,TEXP,TIMP,
-     &                             HPROP,CF,UN,VN,T1,T2,T3,T4)
+     &                             HPROP,CF,UN,VN,T1,T2,T3,T4,T5,T6)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,CF,UN,VN
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,T1,T2,T3,T4,TIMP
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,T1,T2,T3,T4,T5,T6,TIMP
         END SUBROUTINE
       END INTERFACE
 !

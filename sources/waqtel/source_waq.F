@@ -203,7 +203,7 @@
 !
         IF(DIMM.EQ.2)THEN
           CALL CALCS2D_MICROPOL(NPOIN2,TN,TEXP,TIMP,HPROP,
-     &                          CF,U,V,T1,T2,T3,T4)
+     &                          CF,U,V,T1,T2,T3,T4,T5,T6)
 !
 !          YASMI(IND_SS) = YASMI(IND_SS) .OR. .FALSE.
 !          YASMI(IND_SF) = YASMI(IND_SF) .OR. .FALSE.
