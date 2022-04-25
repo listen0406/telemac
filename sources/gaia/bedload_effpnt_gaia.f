@@ -225,7 +225,7 @@
 !     METHOD 3 : Apsley and Stansby, 2008, Bed-load Sediment Transport on Large Slopes,
 !                Journal of Hydraulic Engineering
 !
-      CASE (3) 
+      CASE (3, 4) 
 !
       C = (XMVS-XMVE)*GRAV*DCLA
       TANPHI = TAN(PHISED*PI/180.D0)

@@ -61,7 +61,7 @@ class VnvStudy(AbstractVnvStudy):
         # Test for different slope-formulas with MPM 
         for slope in [1, 2, 3, 4]:
             t2d_steering_file = 't2d_yen-exp_slope{}.cas'.format(slope)
-            gai_steering_file = 'gai_yen-exp_slop{}.cas'.format(slope)
+            gai_steering_file = 'gai_yen-exp_slope{}.cas'.format(slope)
 
             t2d_cas = TelemacCas('t2d_yen-exp.cas', get_dico('telemac2d'))
             t2d_cas.set('GAIA STEERING FILE', gai_steering_file)
@@ -69,7 +69,9 @@ class VnvStudy(AbstractVnvStudy):
             gai_cas = TelemacCas('gai_yen-exp.cas', get_dico('gaia'))
             gai_cas.set('BED-LOAD TRANSPORT FORMULA FOR ALL SANDS',1)
             gai_cas.set('FORMULA FOR SLOPE EFFECT', slope)
-            gai_cas.set('FORMULA FOR DEVIATION', slope)            
+            gai_cas.set('FORMULA FOR DEVIATION', slope)
+            if slope==4:
+              gai_cas.set('FORMULA FOR DEVIATION', 3)              
             gai_cas.write(gai_steering_file)
 
             self.add_study('vnv_slope{}'.format(slope),
