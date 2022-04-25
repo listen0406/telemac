@@ -20,11 +20,11 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T*'
 / Put a smaller period to have a more
 / accurate time series
 /
-GRAPHIC PRINTOUT PERIOD          = 24
-LISTING PRINTOUT PERIOD          = 1000
+GRAPHIC PRINTOUT PERIOD          = 10
+LISTING PRINTOUT PERIOD          = 100
 MASS-BALANCE                     = YES
-TIME STEP                        = 3600.
-NUMBER OF TIME STEPS             = 3200
+TIME STEP                        = 0.1
+NUMBER OF TIME STEPS             = 1250
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------

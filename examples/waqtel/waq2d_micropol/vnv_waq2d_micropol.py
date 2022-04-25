@@ -101,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
         self.add_study('vnv_sorp_par',
                        'telemac2d',
-                       't2d_waq2d_micropol.cas',
+                       't2d_waq2d_micropol_par.cas',
                        cas=cas)
 
         del cas
@@ -115,7 +115,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
         self.add_study('vnv_sed_desorp_decay_seq',
                        'telemac2d',
-                       't2d_waq2d_micropol_par.cas',
+                       't2d_waq2d_micropol.cas',
                        cas=cas)
 
         del cas
