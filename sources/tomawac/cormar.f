@@ -2,7 +2,7 @@
                     SUBROUTINE CORMAR
 !                   *****************
 !
-     &( PART, UTEL, VTEL, HTEL )
+     &( PART, UTEL, VTEL, HTEL, WINDXTEL, WINDYTEL)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3                                   27/07/2017
@@ -75,7 +75,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER, INTENT(IN)        :: PART
-      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL
+      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL, WINDXTEL, WINDYTEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -117,6 +117,10 @@
       IF(PART.EQ.WAC_CPL_RUN) THEN
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
+        IF (VENT) THEN
+          CALL OV('X=Y     ', X=UV, Y=WINDXTEL%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV, Y=WINDYTEL%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !     UPDATES THE WATER DEPTH AT TIME 'AT' IF NOT FOUND IN CURRENT FILE

@@ -62,11 +62,13 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDIW ( PART, U_TEL, V_TEL, H_TEL )
+        SUBROUTINE CONDIW (PART, U_TEL, V_TEL, H_TEL,
+     &   WINDUTEL, WINDVTEL)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: PART
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ), INTENT(IN)      :: WINDUTEL, WINDVTEL
         END SUBROUTINE
       END INTERFACE
 !
@@ -103,11 +105,13 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CORMAR( PART, U_TEL, V_TEL, H_TEL )
+        SUBROUTINE CORMAR( PART, U_TEL, V_TEL, H_TEL,
+     &   WINDXTEL, WINDYTEL)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER,          INTENT(IN) :: PART
       TYPE(BIEF_OBJ),   INTENT(IN) :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ),   INTENT(IN) :: WINDXTEL, WINDYTEL
         END SUBROUTINE
       END INTERFACE
 !

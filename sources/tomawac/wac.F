@@ -245,8 +245,8 @@
             CPL_WAC_DATA%H_TEL => H_TEL
             CPL_WAC_DATA%FX_WAC => FX_WAC
             CPL_WAC_DATA%FY_WAC => FY_WAC
-            CPL_WAC_DATA%UV_WAC => UV_WAC
-            CPL_WAC_DATA%VV_WAC => VV_WAC
+            CPL_WAC_DATA%UV_TEL => UV_TEL
+            CPL_WAC_DATA%VV_TEL => VV_TEL
             CPL_WAC_DATA%DIRMOY_TEL => DIRMOY_TEL
             CPL_WAC_DATA%HM0_TEL => HM0_TEL
             CPL_WAC_DATA%TPR5_TEL => TPR5_TEL
@@ -313,7 +313,8 @@
      &         (PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.1)) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CORMAR'
             CALL CORMAR(PART, CPL_WAC_DATA%U_TEL,
-     &           CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL)
+     &           CPL_WAC_DATA%V_TEL,CPL_WAC_DATA%H_TEL, 
+     &        CPL_WAC_DATA%UV_TEL, CPL_WAC_DATA%VV_TEL)
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CORMAR'
             DO IP=1,NPOIN2
               IF(DEPTH(IP).LT.PROMIN) DEPTH(IP)=0.9D0*PROMIN
@@ -557,12 +558,13 @@
      &           NPOIN2,NDIRE, NF)
             CALL RADIAT(CPL_WAC_DATA%FX_WAC%R, CPL_WAC_DATA%FY_WAC%R,
      &           XK, TSTOT, CG, TSDER, TRA36, TRA37, TRA38, TRA39)
-            IF(VENT) THEN
-              CALL OV('X=Y     ', X=CPL_WAC_DATA%UV_WAC%R, Y=SUV%R,
-     &             DIM1=NPOIN2)
-              CALL OV('X=Y     ', X=CPL_WAC_DATA%VV_WAC%R, Y=SVV%R,
-     &             DIM1=NPOIN2)
-            ENDIF
+!     PAS SUR PLUTOT AUTRE SENS
+!            IF(VENT) THEN
+!              CALL OV('X=Y     ', X=CPL_WAC_DATA%UV_TEL%R, Y=SUV%R,
+!     &             DIM1=NPOIN2)
+!              CALL OV('X=Y     ', X=CPL_WAC_DATA%VV_TEL%R, Y=SVV%R,
+!     &             DIM1=NPOIN2)
+!            ENDIF
             IF(INCLUS(COUPLING,'SISYPHE').OR.INCLUS(COUPLING,'GAIA'))
      &      THEN
 !     3 VARIABLES THAT WILL BE TRANSMITTED TO SISYPHE OR GAIA

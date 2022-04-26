@@ -2,7 +2,7 @@
                     SUBROUTINE CONDIW
 !                   *****************
 !
-     &( PART, UTEL, VTEL, HTEL )
+     &( PART, UTEL, VTEL, HTEL, WINDUTEL, WINDVTEL)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -82,8 +82,8 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER, INTENT(IN)             :: PART
-      TYPE(BIEF_OBJ), INTENT(IN)      :: UTEL,VTEL,HTEL
+      INTEGER, INTENT(IN)        :: PART
+      TYPE(BIEF_OBJ), INTENT(IN) :: UTEL,VTEL,HTEL,WINDUTEL,WINDVTEL
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -214,6 +214,10 @@
         CALL OS('X=Y     ', X=SDEPTH, Y=HTEL)
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
+        IF (VENT) THEN
+          CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
