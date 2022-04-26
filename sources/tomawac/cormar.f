@@ -118,6 +118,10 @@
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF (VENT) THEN
+          write(*,*) 'ON EST ICI CORMAR'
+          write(*,*) 'ON EST ICI CORMAR'
+          write(*,*) 'ON EST ICI CORMAR'
+          write(*,*) 'ON EST ICI CORMAR'
           CALL OV('X=Y     ', X=UV, Y=WINDXTEL%R, DIM1=NPOIN2)
           CALL OV('X=Y     ', X=VV, Y=WINDYTEL%R, DIM1=NPOIN2)
         ENDIF
