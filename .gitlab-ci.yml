@@ -3,72 +3,72 @@ stages:
   - test
   - deploy
 
-s9-gnu:build:
+s9-nag:build:
   stage: build
   tags:
-    - s9-gnu
+    - s9-nag
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.sh configs/
+    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.nag.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
-    - source configs/pysource.S9.gfortran.sh
+    - source configs/pysource.S9.nag.sh
     - compile_telemac.py
 
-s9-gnu-debug:build:
+s9-nag-debug:build:
   stage: build
   tags:
-    - s9-gnu-debug
+    - s9-nag-debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
     GIT_CLEAN_FLAGS: none
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.gfortran.debug.sh configs/
+    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.nag.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
-    - source configs/pysource.S9.gfortran.debug.sh
+    - source configs/pysource.S9.nag.debug.sh
     - compile_telemac.py
 
-s9-gnu:test:
+s9-nag:test:
   stage: test
   tags:
-    - s9-gnu
+    - s9-nag
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
-  needs: ["s9-gnu:build"]
+  needs: ["s9-nag:build"]
   script:
     - export JENKINS_HOMETEL=$(pwd)
-    - source configs/pysource.S9.gfortran.sh
+    - source configs/pysource.S9.nag.sh
     - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - cd examples/telemac2d/malpasset
     - validate_telemac.py vnv_malpasset_fine.py
 
-s9-gnu-debug:test:
+s9-nag-debug:test:
   stage: test
   tags:
-    - s9-gnu-debug
+    - s9-nag-debug
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
     GIT_CLEAN_FLAGS: none
-  needs: ["s9-gnu-debug:build"]
+  needs: ["s9-nag-debug:build"]
   script:
     - export JENKINS_HOMETEL=$(pwd)
-    - source configs/pysource.S9.gfortran.debug.sh
+    - source configs/pysource.S9.nag.debug.sh
     - echo CI_PIPELINE_IID=$CI_PIPELINE_IID
     - cd examples/telemac2d/malpasset
     - validate_telemac.py vnv_malpasset_fine.py
   
-s9-gnu:deploy:
+s9-nag:deploy:
   stage: deploy
   tags:
-    - s9-gnu
+    - s9-nag
   variables:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
-  needs: ["s9-gnu:test"]
+  needs: ["s9-nag:test"]
   script:
     - cd /data/rd/projets/projets.002/develop
     - git pull --rebase
-    - source configs/pysource.S9.gfortran.sh
+    - source configs/pysource.S9.nag.sh
     - compile_telemac.py --clean
