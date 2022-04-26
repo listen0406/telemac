@@ -29,7 +29,7 @@
       USE INTERFACE_TELEMAC2D, EX_SOUMOM => SOURCE_MOMENT
       USE DECLARATIONS_TELEMAC2D, ONLY:CF,NPOIN,LT,KFROT,SPHERI,
      &                            CORIOL,DT,FCOR,HN,QU,QV,
-     &                            MESH,FU,FV,NONNEWTMODEL
+     &                            MESH,FU,FV,NONNEWTMODEL,FRICTB,NKFROT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -81,17 +81,11 @@
      &     (CF%R(IS).LE.1.D-12)) THEN
           AKAP = 1.D0
         ELSE
-          IF(KFROT.GE.1.AND.KFROT.LE.5) THEN
           AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
      &           (2.D0*HN%R(IS)*UA(1,IS))
-          ELSEIF(KFROT.EQ.0) THEN
+          IF(KFROT.EQ.0.OR.(FRICTB.AND.NKFROT%I(IS).EQ.0)) THEN
             AKAP = 1.D0
             CF%R(IS) = 0.D0
-          ELSE
-            WRITE(LU,25)
-25          FORMAT(1X,'FRICTION LAW NOT TAKEN INTO ACCOUNT ')
-            CALL PLANTE(1)
-            STOP
           ENDIF
         ENDIF
 !
