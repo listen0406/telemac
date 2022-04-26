@@ -215,6 +215,10 @@
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF (VENT) THEN
+          write(*,*) 'CONDIW'
+          write(*,*) 'CONDIW'
+          write(*,*) 'CONDIW'
+          write(*,*) 'CONDIW'
           CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
           CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
         ENDIF
