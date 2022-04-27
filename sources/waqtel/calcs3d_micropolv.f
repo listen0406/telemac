@@ -65,7 +65,6 @@
 !
 !-----------------------------------------------------------------------
 !
-!
 !     =======================================
 !     PRELIMINARY COMPUTATIONS
 !     =======================================
@@ -86,23 +85,22 @@
 !
 !     BED SOURCES
       DO I=1,NPOIN2
-        TEXP%ADR(IND_SS)%P%R(I)=-T2_2%R(I)
+        TEXP%ADR(IND_SS)%P%R(I)=TEXP%ADR(IND_SS)%P%R(I)-T2_2%R(I)
       ENDDO
 !      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
 !     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
 !      CALL OS ('X=Y-Z   ', X=T2_1,Y=RS,Z=T2_2                     )
 !
-!     BOTTOM LAYER THICKNESS/2 : STOCKED IN T2_3==>2D TABLE
+!     BOTTOM LAYER THICKNESS/2 : STORED IN T2_3==>2D TABLE
       DO I=1,NPOIN2
         T2_3%R(I)=0.5D0*(ZPROP%R(I+NPOIN2)-ZPROP%R(I))
-        T2_2%R(I)=T2_2%R(I)*T2_3%R(I)
       ENDDO
 !     SECOND TRACER: BED SEDIMENT [SF] (IND_SF)
 !      warning: no advection neither diffusion for this tracer
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_SF)%P%R(I)= TEXP%ADR(IND_SF)%P%R(I) +
-     &  T2_2%R(I) - RS%R(I)
+     &  T2_2%R(I)*T2_3%R(I) - RS%R(I)
       ENDDO
 !
 !     THIRD TRACER: POLLUTANT DENSITY [C] (IND_C)
@@ -117,7 +115,7 @@
       CC =-KDESORP*CDISTRIB
       CALL OS( 'X=X+CYZ ' ,X=T3_2,Y=TN%ADR(IND_C)%P,
      &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
-      CALL OS( 'X=Y     ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                 )
+      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                 )
 !
 !
 !     FORTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
@@ -127,9 +125,10 @@
 !     explicit part
 !      CALL OS( 'X=-Y    ' ,X=TEXP%ADR(IND_CSS)%P,Y=TEXP%ADR(IND_C)%P )
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
+      CALL OS( 'X=0     ' ,X=T3_1 )
       DO I=1,NPOIN2
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
-     &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)/T2_3%R(I)
+     &              T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I)
       ENDDO
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
@@ -137,8 +136,8 @@
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +
-     &                          T2_2%R(I)*TN%ADR(IND_CSS)%P%R(I) -
-     &                          RS%R(I)*TN%ADR(IND_CSF)%P%R(I)*T2_3%R(I)
+     &                       T2_2%R(I)*T2_3%R(I)*TN%ADR(IND_CSS)%P%R(I)-
+     &                       RS%R(I)*TN%ADR(IND_CSF)%P%R(I)*T2_3%R(I)
       ENDDO
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
      &                     C=-CCSEDIM                               )

@@ -176,7 +176,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sed_sorp:T3DRES',
                             'vnv_sed_sorp_par:T3DRES',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sorp:T3DRES',
@@ -201,12 +201,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed:T3DRES',
                             'f3d_waq3d_micropol_pol_sed.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sed:T3DRES',
                             'vnv_sed_par:T3DRES',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
@@ -221,12 +221,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_desorp:T3DRES',
                             'f3d_waq3d_micropol_pol_sed_desorp.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sed_desorp:T3DRES',
                             'vnv_sed_desorp_par:T3DRES',
-                            eps=[1.E-15])
+                            eps=[1.E-12])
 
     def _post(self):
         """
@@ -281,13 +281,13 @@ class VnvStudy(AbstractVnvStudy):
             plot1d(ax, times, data1[0, :],
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='SPM ($SS$)($z$ = 0 m)')
+                   plot_label='SPM ($SS$) ($z$ = 0 m)')
 
             plot1d(ax, times, data2[0, :],
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='Bed sediment ($SF$)($z$ = 0 m)')
+                   plot_label='Bed sediment ($SF$) ($z$ = 0 m)')
 
             plot1d(ax, times, data3[0, :],
                    x_label='$t$ (s)',
@@ -298,13 +298,13 @@ class VnvStudy(AbstractVnvStudy):
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='$C_{ss}$ ($z$ = 0 m)')
+                   plot_label='$C_{SS}$ ($z$ = 0 m)')
 
             plot1d(ax, times, data5[0, :],
                    linewidth=2,
                    x_label='$t$ (s)',
                    y_label='tracer concentration',
-                   plot_label='$C_{f}$ ($z$ = 0 m)')
+                   plot_label='$C_{ff}$ ($z$ = 0 m)')
 
             if name == 'sorp':
                 xl = np.linspace(0, max(times), 30)

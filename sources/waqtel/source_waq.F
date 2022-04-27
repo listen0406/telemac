@@ -197,6 +197,7 @@
 !-----------------------------------------------------------------------
 !
 !     MICROPOL MODULE
+!
       IF( 7*INT(WAQPROCESS/7).EQ.WAQPROCESS ) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALL OF CALCS~D_MICROPOL'
 !
