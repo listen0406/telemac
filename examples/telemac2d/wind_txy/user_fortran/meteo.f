@@ -379,18 +379,18 @@
                     INPSTA_WINDY(B,3) = -999.D0
                   ENDIF
                 ENDDO ! B
+
+              CALL IDWM_T2D(INPSTA_WINDX,POINTS,OUT_WDIRX,NPOIN,NUMSTA)
+              CALL IDWM_T2D(INPSTA_WINDY,POINTS,OUT_WDIRY,NPOIN,NUMSTA)
+
+!               FINAL WINDX AND WINDY OUTPUT
+                DO K = 1,NPOIN
+                  WINDX(K) = OUT_WDIRX(K)
+                  WINDY(K) = OUT_WDIRY(K)
+                ENDDO
+
               ENDIF !IF(AT_WIND(A).EQ.AT)
             ENDDO ! A
-
-            CALL IDWM_T2D(INPSTA_WINDX,POINTS,OUT_WDIRX,NPOIN,NUMSTA)
-            CALL IDWM_T2D(INPSTA_WINDY,POINTS,OUT_WDIRY,NPOIN,NUMSTA)
-
-
-!       FINAL WINDX AND WINDY OUTPUT
-            DO K = 1,NPOIN
-              WINDX(K) = OUT_WDIRX(K)
-              WINDY(K) = OUT_WDIRY(K)
-            END DO
 !
 ! #######################################################################
 !
