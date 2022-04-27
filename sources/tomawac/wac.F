@@ -405,7 +405,7 @@
             CALL SEMIMP( F,    CF,     XK, NF, NDIRE, NPOIN2,
      &      IANGNL, TSTOT, TSDER, TOLD,  TNEW, TRA35, TRA36,
      &      TRA37,  TRA38, TRA39, T1,    T2,   T3,     T4,
-     &      MDIA,  IANMDI, COEMDI, FBOR)
+     &      MDIA,  IANMDI, COEMDI, FBOR, PART)
 
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SEMIMP'
           ENDIF
