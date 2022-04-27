@@ -96,6 +96,12 @@ class MascaretCas():
         self.check_files = check_files
 
         self.file_type = self.file_name.split('.')[-1].strip()
+        self.root_file = ''
+        if len(self.file_name.split(sep)) > 1:
+            for i in range(len(self.file_name.split(sep))-1):
+                self.root_file += self.file_name.split(sep)[i] + sep
+        else:
+            self.root_file = '.' + sep
 
         if self.file_type == 'xcas':
             self.xcas_filename = self.file_name
@@ -118,6 +124,9 @@ class MascaretCas():
                 raise TelemacException(
                     "Mascaret dictionnary file does not exists")
 
+            # Identify input and ouput files
+            self._set_io_files_xcas_cas()
+
         elif self.file_type == 'cas':
             self.cas_filename = self.file_name
             self.case = TelemacCas(
@@ -125,9 +134,6 @@ class MascaretCas():
                     self.dico_filename,
                     access='r',
                     check_files=False)
-
-        # Identify input and ouput files
-        self._set_io_files_xcas_cas()
 
     def _parse_xcas(self):
         """
@@ -505,6 +511,7 @@ class MascaretCas():
                     casfile = self.get('parametresGeneraux/fichierMotCleCourlis')
                     dicofile = path.join(CFGS.get_root(), "sources", "mascaret", "data",
                                      "dico_Courlis.txt")
+                    casfile = self.root_file + casfile
                     cas = TelemacCas(casfile, dicofile)
                     self.in_files['FICHIER DE GEOMETRIE COURLIS'] = cas.get('FICHIER DE GEOMETRIE COURLIS')
                     self.out_files['listing_courlis'] = cas.get('FICHIER LISTING COURLIS')
