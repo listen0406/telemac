@@ -4,9 +4,9 @@
 !
      &(U2D,V2D,UNORM, CF, TOB, TOBW, UW, TW, FW, THETAW, NPOIN,
      & XMVE, DENS, GRAV, DCLA, XWC, PI, ALPHAW, T2, T3, UCW, UCN,
-     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC, 
+     & UW1, UW2, TW1, TW2, T10, FCW, T13, QSC, XMVS, THETAC,
      & COEFCR, SLOPEFF)
-!     
+!
 !***********************************************************************
 ! GAIA  V8P3
 !***********************************************************************
@@ -95,11 +95,11 @@
 !     SLOPE EFFECT: SOULBY FORMULATION
 !
       IF(SLOPEFF.EQ.2) THEN
-         !CHANGING BOUNDS (SHIELDS_CRIT) PARAMETER IN CALCULATION OF OMEGACRIT
+        !CHANGING BOUNDS (SHIELDS_CRIT) PARAMETER IN CALCULATION OF OMEGACRIT
         CALL OS('X=XY    ', X=T14, Y=COEFCR )
       ENDIF
 !
-      
+
 !     ANGLE OF VELOCITY WITH OX (IN RADIANS)
 !     ANGLE OF WAVES WITH OX (IN RADIANS)
 !     ALPHAW: ANGLE DIFFERENCE (IN RADIANS)
