@@ -81,9 +81,10 @@
      &     (CF%R(IS).LE.1.D-12)) THEN
           AKAP = 1.D0
         ELSE
-          AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
+          IF(NKFROT%I(IS).NE.0) THEN
+            AKAP = 1.D0 + CF%R(IS)*DT*SQRT(QU%R(IS)**2+QV%R(IS)**2)/
      &           (2.D0*HN%R(IS)*UA(1,IS))
-          IF(KFROT.EQ.0.OR.(FRICTB.AND.NKFROT%I(IS).EQ.0)) THEN
+          ELSE
             AKAP = 1.D0
             CF%R(IS) = 0.D0
           ENDIF
