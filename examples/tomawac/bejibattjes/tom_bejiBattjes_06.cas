@@ -1,0 +1,102 @@
+PARALLEL PROCESSORS : 1
+/DEBUGGER : 1
+/----------------------------------------------------------------------/
+/                TOMAWAC -  SCALDIS                             /
+/                                                                      /
+/                        WRITTEN BY: TWolf/ABR                      /
+/                        DATE: 21-4-2021                             /
+/----------------------------------------------------------------------/
+/                         INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+
+
+
+GEOMETRY FILE              =  'bejiBattjes.slf'
+BOUNDARY CONDITIONS FILE   =  'bejiBattjes.cli'
+2D RESULTS FILE            =    'resWac_06.slf'
+PUNCTUAL RESULTS FILE ='resWac_06.spe'
+
+ABSCISSAE OF SPECTRUM PRINTOUT POINTS= 6;11;12;13;14;15;16;17;18
+ORDINATES OF SPECTRUM PRINTOUT POINTS= 0; 0; 0; 0; 0; 0; 0; 0; 0
+
+
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+TITLE                     = 'Bar test'
+TIME STEP                 =  0.5
+NUMBER OF TIME STEP                            : 500
+NUMBER OF FIRST ITERATION FOR GRAPHICS PRINTOUTS	: 0
+PERIOD FOR GRAPHIC PRINTOUTS =  20
+PERIOD FOR LISTING PRINTOUTS =  20
+/
+NUMBER OF DIRECTIONS      =  72
+MINIMAL FREQUENCY         =  0.2
+NUMBER OF FREQUENCIES     =  25
+FREQUENTIAL RATIO         =  1.1
+
+
+VARIABLES FOR 2D GRAPHIC PRINTOUTS = 
+HM0,TPD,TPR5,DMOY,WD,
+
+
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+
+/ From the paper
+/ 2.9 cm, 4.4 cm, 5.4 cm for 0.4 Hz, 
+/ 4.1 cm, 5.9 cm, 6.9 cm for 1.0 Hz.
+
+BOUNDARY SIGNIFICANT WAVE HEIGHT    = 0.029
+BOUNDARY DIRECTIONAL SPREAD 1        = 200 / default = 2
+BOUNDARY PEAK FREQUENCY             = 0.4
+BOUNDARY MAIN DIRECTION 1           = 90 / NOTE
+BOUNDARY PEAK FACTOR                = 3.3
+TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6 / Jonswap from wind
+LIMIT SPECTRUM MODIFIED BY USER = NO
+
+
+/----------------------------------------------------------------------/
+/                       PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+CONSIDERATION OF A WIND            = NO
+CONSIDERATION OF PROPAGATION  : YES
+MINIMUM WATER DEPTH                       =  0.02
+CONSIDERATION OF SOURCE TERMS             = YES
+
+DEPTH-INDUCED BREAKING DISSIPATION        = 0
+TRIAD INTERACTIONS                        = 10
+
+
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+
+NUMBER OF BREAKING TIME STEPS : 1
+
+SHOALING : NO
+ADVECTION SCHEME  : 1
+/ option 1: default;
+/       11: 2D
+/ 13 14 15 rd schemes
+/
+ADVECTION SCHEME FOR THETA : 0
+/CHOIX = '0="off"';
+/        '1="first order upwind"';
+/        '2="second order UNO"';
+/        '3="third order ULTIMATE QUICKEST"'
+
+ADVECTION SCHEME FOR F : 0
+
+
+LIMITER FOR REFRACTION VELOCITY :  0
+/CHOIX1 = '0="off"';
+/        '1="only for theta"';
+/        '2="only for f"';
+/        '3="f and theta"'
+
+SURFACE ROLLERS : NO
+
+
+&FIN

@@ -1,0 +1,96 @@
+PARALLEL PROCESSORS : 16
+DEBUGGER : 0
+/----------------------------------------------------------------------/
+/                TOMAWAC -  SCALDIS                             /
+/                                                                      /
+/                        WRITTEN BY: TWolf                      /
+/                        DATE: 10MAY2019                             /
+/----------------------------------------------------------------------/
+/                         INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+
+
+
+GEOMETRY FILE              =  'Grid_Test_VincentBriggs_Coarse.slf'
+BOUNDARY CONDITIONS FILE   =  'TestVincentBriggs_Coarse.cli'
+2D RESULTS FILE            =  resultWAV_01.slf
+
+
+
+/SPECTRA
+PUNCTUAL RESULTS FILE = 'spec_01.slf'
+ABSCISSAE OF SPECTRUM PRINTOUT POINTS = 5.0; 0; -46
+ORDINATES OF SPECTRUM PRINTOUT POINTS = 7.5; 0;  0
+
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+TITLE                     = 'Bar test'
+TIME STEP                 =  5
+NUMBER OF TIME STEP                            : 30
+NUMBER OF FIRST ITERATION FOR GRAPHICS PRINTOUTS	: 0
+PERIOD FOR GRAPHIC PRINTOUTS =  1
+PERIOD FOR LISTING PRINTOUTS =  1
+/
+NUMBER OF DIRECTIONS      =  60
+MINIMAL FREQUENCY         =  0.296
+NUMBER OF FREQUENCIES     =  25
+FREQUENTIAL RATIO         =  1.1
+
+
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,TPD,TPR5,DMOY,SPD,WD
+
+
+
+
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+BOUNDARY SIGNIFICANT WAVE HEIGHT      = 0.055
+BOUNDARY DIRECTIONAL SPREAD 1         = 56
+BOUNDARY PEAK FREQUENCY               =  0.7692
+BOUNDARY MAIN DIRECTION 1             = 90
+BOUNDARY PEAK FACTOR                  = 100
+TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6 / Jonswap
+LIMIT SPECTRUM MODIFIED BY USER = NO
+
+/----------------------------------------------------------------------/
+/                       WIND CONDITIONS
+/----------------------------------------------------------------------/
+
+
+/----------------------------------------------------------------------/
+/                       PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+CONSIDERATION OF A WIND            = NO
+
+CONSIDERATION OF PROPAGATION  : YES
+MINIMUM WATER DEPTH                       =  0.02
+CONSIDERATION OF SOURCE TERMS             = NO
+
+
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+
+
+NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
+NUMBER OF BREAKING TIME STEPS = 12
+
+ADVECTION SCHEME = 11
+
+ADVECTION SCHEME FOR THETA = 1
+ADVECTION SCHEME FOR F = 0
+LIMITER FOR REFRACTION VELOCITY = 1
+SHOALING = FALSE
+
+
+/----------------------------------------------------------------------/
+/                      SOLVER
+/----------------------------------------------------------------------/
+
+
+
+&ETA
+&FIN
