@@ -96,7 +96,7 @@
      & SDZY,SDF_LIM,SUV,SVV,SUV1,SVV1,SUV2,SVV2,SZM1,SZM2,
      & SCOSF,STGF,SDUX,SDUY,SDVX,SDVY,STETA,SCOSTE,SSINTE,
      & SFBOR,AM1,STSDER,STSTOT,ST0,ST1,ST2,ST3,ST4,BST1,VARSOR,
-     & SBOUNDARY_COLOUR
+     & SBOUNDARY_COLOUR, SCX, SCY, SCX0,SCY0
 !
       TYPE (BIEF_OBJ), TARGET :: STRA01, STOLD , STNEW, STRA31,
      & STRA32, STRA34, STRA35, STRA36, STRA37, STRA38, STRA39
@@ -346,6 +346,15 @@
 !     NUMBER OF ITERATIONS FOR THE SOURCE TERMS
 !
       INTEGER NSITS
+!
+!     NUMBER OF ITERATIONS FOR ADVECTION
+!
+      INTEGER NSADV
+!
+!     NUMBER OF ITERATIONS FOR SMALL SCALE PROCESSES
+!
+      INTEGER NSPROP
+!
 !
 !     TIME INCREMENT NUMBER IN TELEMAC FILE
 !
@@ -1468,7 +1477,35 @@
 
       ! COPIES OF TELEMAC VARIABLES
       LOGICAL :: COUROU_TEL, VENT_TEL, COPSIS_TEL
+      
+      ! ENERGY DISSIPATION DUE TO BREAKING WAVES
+      TYPE(BIEF_OBJ), TARGET :: DISSIP_BREAK
 
+!> @brief
+! Type of limiter for refraction velocity
+      INTEGER :: LIMIT_REF_VEL
+
+!> @brief
+! Type of advection scheme for current induced refraction
+      INTEGER :: ADV_SCH_F
+
+!> @brief
+! Type of advection scheme for depth induced refraction
+      INTEGER :: ADV_SCH_THETA
+
+!> @brief
+! Type of advection scheme
+      INTEGER :: ADV_SCHEME
+
+!> @brief
+! Include the effect of shoaling
+      LOGICAL :: SHOALING
+!> @brief
+! Streamlines have just been updated
+      LOGICAL :: UPDATE_CHAR
+!> @brief
+! Here, the source term for shoaling is stored
+      TYPE(BIEF_OBJ) :: SRC_SHOAL
 
 
       END MODULE DECLARATIONS_TOMAWAC

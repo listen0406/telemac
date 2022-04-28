@@ -448,6 +448,64 @@ FOR THE SOURCE TERMS
 TIME STEP
 \end{CommentBlock}'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR PETIT PROCESSES '
+NOM1 = 'NUMBER OF ITERATIONS FOR SMALL SCALE PROCESSES'
+TYPE = INTEGER
+INDEX = 56
+MNEMO = 'NSPROP'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of small scale processes.
+These are triads, refraction and depth-induced breaking.
+is the ratio between the TIME STEP and the NUMBER OF SUB-ITERATIONS
+FOR SMALL SCALE PROCESSES
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR ADVECTION'
+NOM1 = 'NUMBER OF ITERATIONS FOR ADVECTION'
+TYPE = INTEGER
+INDEX = 57
+MNEMO = 'NSADV'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of the advection.
+Only inplemented for streamlines.
+These sub-iterations are iterated with the iterations for 
+small scale processes
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
 NOM = 'TYPE DE SPECTRE DIRECTIONNEL INITIAL'
 NOM1 = 'TYPE OF INITIAL DIRECTIONAL SPECTRUM'
 TYPE = INTEGER
@@ -616,12 +674,14 @@ CHOIX = '0="Pas de deferlement"';
 '1="Dissipation selon Battjes et Janssen (1978)"';
 '2="Dissipation selon Thornton et Guza (1983)"';
 '3="Dissipation selon Roelvink (1993)"';
-'4="Dissipation selon Izumiya et Horikawa (1984)"'
+'4="Dissipation selon Izumiya et Horikawa (1984)"';
+'10="Dissipation implicite selon Battjes et Janssen (1978)"'
 CHOIX1 = '0="No breaking"';
 '1="Dissipation in accordance with Battjes et Janssen (1978)"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
-'4="Dissipation in accordance with Izumiya et Horikawa (1984)"'
+'4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
+'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
@@ -1253,10 +1313,12 @@ DEFAUT = 0
 DEFAUT1 = 0
 CHOIX = '0="Pas de transfert"';
 '1="modele LTA (Eldeberky, 1995)"';
-'2="modele SPB (Becq, 1998)"'
+'2="modele SPB (Becq, 1998)"';
+'10="modele implicit LTA (Eldeberky, 1995)"
 CHOIX1 = '0="no triad interactions"';
 '1="LTA model (Eldeberky, 1995)"';
-'2="SPB model (Becq, 1998)"'
+'2="SPB model (Becq, 1998)"';
+'10="implicit LTA model (Eldeberky, 1995)"'
 RUBRIQUE =
 'TERMES SOURCES';'TRANSFERTS DE TRIPLET'
 RUBRIQUE1 =
@@ -1830,6 +1892,131 @@ if its value is 1, BAJ choice proposed by Laugel (2013).
  \begin{CommentBlock}{Related keywords}
 CONSIDERATION OF SOURCE TERMS
 \end{CommentBlock}'
+
+NOM = 'SHOALING'
+NOM1 = 'SHOALING'
+TYPE = LOGICAL
+INDEX = 26
+MNEMO = 'SHOALING'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 1
+AIDE = 'Translate to the laguange of Moliere'
+AIDE1 = 'Switches on the effect of shaling (only Advection scheme 11)'
+
+NOM = 'ROLLERS SURFACE'
+NOM1 = 'SURFACE ROLLERS'
+TYPE = LOGICAL
+INDEX = 25
+MNEMO = 'SURF_ROL'
+TAILLE= 1
+DEFAUT = .FALSE.
+DEFAUT1 = .FALSE.
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 1
+AIDE = 'Translate to the laguange of Moliere'
+AIDE1 = 'Switches surface rollers on'
+
+
+NOM = 'ADVECTION SCHEME'
+NOM1 = 'ADVECTION SCHEME'
+TYPE = ENTIER
+INDEX = 52
+MNEMO = 'ADV_SCHEME'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 1
+DEFAUT1 = 1
+CHOIX = '1="classical streamlines"';
+         '11="2d streamlines + separate refraction"';
+         '14="NERD + separate refraction"';
+         '15="ERIA ist order + separate refraction"';
+         '16="ERIA 2nd order + separate refraction"'
+CHOIX1 = '1="classical streamlines"';
+         '11="2d streamlines + separate refraction"';
+         '14="NERD + separate refraction"';
+         '15="ERIA 1st order in time + separate refraction"';
+         '16="ERIA 2nd order in time + separate refraction"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = ''
+AIDE1 = 'Choose your advection scheme'
+
+NOM = 'ADVECTION SCHEME FOR THETA'
+NOM1 = 'ADVECTION SCHEME FOR THETA'
+TYPE = ENTIER
+INDEX = 53
+MNEMO = 'ADV_SCH_THETA'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 2
+DEFAUT1 = 2
+CHOIX = '0="off"';
+        '1="first order upwind"';
+        '2="second order UNO"';
+        '3="third order ULTIMATE QUICKEST"'
+CHOIX1 = '0="off"';
+        '1="first order upwind"';
+        '2="second order UNO"';
+        '3="third order ULTIMATE QUICKEST"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = ''
+AIDE1 = 'Advection scheme for depth dependent refraction 
+         (not used with ADVECTION SCHEME is 1)'
+
+NOM = 'ADVECTION SCHEME FOR F'
+NOM1 = 'ADVECTION SCHEME FOR F'
+TYPE = ENTIER
+INDEX = 54
+MNEMO = 'ADV_SCH_F'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 2
+DEFAUT1 = 2
+CHOIX = '0="off"';
+        '1="first order upwind"';
+        '2="second order UNO"';
+        '3="third order ULTIMATE QUICKEST"'
+CHOIX1 = '0="off"';
+        '1="first order upwind"';
+        '2="second order UNO"';
+        '3="third order ULTIMATE QUICKEST"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = ''
+AIDE1 = 'Advection scheme for current dependent refraction
+         (not used with ADVECTION SCHEME is 1)'
+
+NOM = 'LIMITER FOR REFRACTION VELOCITY'
+NOM1 = 'LIMITER FOR REFRACTION VELOCITY'
+TYPE = ENTIER
+INDEX = 55
+MNEMO = 'LIMIT_REF_VEL'
+TAILLE= 0
+CONTROLE = 0;1
+DEFAUT = 0
+DEFAUT1 = 0
+CHOIX = '0="off"';
+        '1="only for theta"';
+        '2="only for f"';
+        '3="f and theta"'
+CHOIX1 = '0="off"';
+        '1="only for theta"';
+        '2="only for f"';
+        '3="f and theta"'
+RUBRIQUE = 'PARAMETRES GENERAUX';'DIVERS'
+RUBRIQUE1 = 'GENERAL PARAMETERS';'MISCELLANEOUS'
+NIVEAU = 0
+AIDE = ''
+AIDE1 = 'Limiter applied to spectral propagation velocity'
 
 NOM = 'PAS DE TEMPS'
 NOM1 = 'TIME STEP'
