@@ -127,10 +127,12 @@
         YASMI(IND_CSS) = .TRUE.
 !       ADSORBED BED SED
         YASMI(IND_CSF) = .TRUE.
-!       ADSORBED SUSPENSION LOAD 2
-        YASMI(IND_CSS2) = .TRUE.
-!       ADSORBED BED SED 2
-        YASMI(IND_CSF2) = .TRUE.
+        IF( KIN.EQ.2 ) THEN
+!         ADSORBED SUSPENSION LOAD 2
+          YASMI(IND_CSS2) = .TRUE.
+!         ADSORBED BED SED 2
+          YASMI(IND_CSF2) = .TRUE.
+        ENDIF
 !
         FOUND = .TRUE.
       ENDIF

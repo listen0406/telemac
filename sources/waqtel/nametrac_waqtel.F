@@ -82,6 +82,8 @@
       WRITE(LU,*) 'NAMETRAC ',NAMETRAC(4)
       WRITE(LU,*) 'NAMETRAC ',NAMETRAC(5)
       WRITE(LU,*) 'NAMETRAC ',NAMETRAC(6)
+      WRITE(LU,*) 'KIN ',KIN
+
       IF( PROCESS.EQ.1 ) THEN
         FOUND = .TRUE.
 
@@ -446,26 +448,29 @@
         ENDIF
         RANK_MICRO(5) = IND_CSF
 !
-!       6. ~~> ABS. SUSP. LOAD.2
-        IF( IND_CSS2.EQ.0 ) THEN
-          WRITE(LU,*) "\n\n\n\n AJOUT CSS2 \n\n\n"
-          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
-     &      IND_CSS2,.TRUE.,
-     &      'MES ABSORBEE2    ','ABS. SUSP. LOAD2','   mg/l         ')
-          WAQTR = WAQTR + 1
-          RANKTR(WAQTR) = IND_CSS2
-        ENDIF
-        RANK_MICRO(6) = IND_CSS2
+        IF( KIN.EQ.2 ) THEN
 !
-!       7. ~~> ABSORB. BED SED.2
-        IF( IND_CSF2.EQ.0 ) THEN
-          CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
-     &      IND_CSF2,.TRUE.,
-     &      'SED. FOND. ABS.2 ','ABSORB. BED SED2','   mg/l         ')
-          WAQTR = WAQTR + 1
-          RANKTR(WAQTR) = IND_CSF2
+!         6. ~~> ABS. SUSP. LOAD.2
+          IF( IND_CSS2.EQ.0 ) THEN
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
+     &        IND_CSS2,.TRUE.,
+     &        'MES ABSORBEE2    ','ABS. SUSP. LOAD2','   mg/l         ')
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = IND_CSS2
+          ENDIF
+          RANK_MICRO(6) = IND_CSS2
+!
+!         7. ~~> ABSORB. BED SED.2
+          IF( IND_CSF2.EQ.0.AND.KIN.EQ.2 ) THEN
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
+     &        IND_CSF2,.TRUE.,
+     &        'SED. FOND. ABS.2 ','ABSORB. BED SED2','   mg/l         ')
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = IND_CSF2
+          ENDIF
+          RANK_MICRO(7) = IND_CSF2
+!
         ENDIF
-        RANK_MICRO(7) = IND_CSF2
 !
       ENDIF
 !

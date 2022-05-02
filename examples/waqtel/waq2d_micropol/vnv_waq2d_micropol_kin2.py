@@ -123,7 +123,7 @@ class VnvStudy(AbstractVnvStudy):
         cas = TelemacCas('t2d_waq2d_micropol_kin2.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
-        sed_cas = TelemacCas('waq_micropol_steer.cas', get_dico('waqtel'))
+        sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 1.13E-2)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
@@ -142,12 +142,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_waq2d_micropol.slf',
+                            'f2d_waq2d_micropol_kin2.slf',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_waq2d_micropol.slf',
+                            'f2d_waq2d_micropol_kin2.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
