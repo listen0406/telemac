@@ -177,8 +177,6 @@
       MEXTINC   = MOTINT( ADRESS(1,  12) )
 !     FORMULA OF ATMOSPHERIC RADIATION (GLM)
       IRAY_ATM  = MOTINT( ADRESS(1,  13) )
-!     KINETIC MODEL FOR MICROPOL
-      KIN       = MOTINT( ADRESS(1,  14) )
 !
 !*******************************
 !     REAL KEYWORDS            *

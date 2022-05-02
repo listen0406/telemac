@@ -1256,6 +1256,7 @@ files: friction_def.f
   point_telemac2d.f
   homere_telemac2d.F
   user_dragfo.f
+  lecdon_telemac2d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac

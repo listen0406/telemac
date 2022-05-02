@@ -60,7 +60,7 @@
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU_WAQ,CDISTRIB,
      &  CDISTRIB2,RO0,KDESORP,KDESORP2,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,IND_CSS2,IND_CSF2
+     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,IND_CSS2,IND_CSF2,KIN
       USE INTERFACE_WAQTEL, EX_CALCS2D_MICROPOL => CALCS2D_MICROPOL
 !
       IMPLICIT NONE
@@ -154,10 +154,12 @@
       CALL OVD('X=X+CY/Z', TEXP%ADR(IND_CSS)%P%R,T1%R,HPROP%R,
      &                     1.D0, NPOIN,2,0.D0,EPS  )
 !
-      CALL OS( 'X=CY    ' ,X=T5,Y=TN%ADR(IND_CSS2)%P,C=KDESORP2      )
-      CC2 =-KDESORP2*CDISTRIB2
-      CALL OS( 'X=X+CY  ' ,X=T5,Y=TN%ADR(IND_CSS)%P,C=CC2            )
-      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T5                )
+      IF (KIN.EQ.2) THEN
+        CALL OS( 'X=CY    ' ,X=T5,Y=TN%ADR(IND_CSS2)%P,C=KDESORP2      )
+        CC2 =-KDESORP2*CDISTRIB2
+        CALL OS( 'X=X+CY  ' ,X=T5,Y=TN%ADR(IND_CSS)%P,C=CC2            )
+        CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T5                )
+      ENDIF
 !
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
 !
@@ -171,31 +173,35 @@
       CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSF)%P,Y=HPROP,C=-CCSEDIM)
 !     explicit part
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF)%P,Y=T1)
-      CALL OS( 'X=CY    ' ,X=T6,Y=TN%ADR(IND_CSF2)%P,C=KDESORP2      )
-      CALL OS( 'X=X+CY  ' ,X=T6,Y=TN%ADR(IND_CSF)%P,C=CC2            )
-      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSF)%P,Y=T6                )
+      IF (KIN.EQ.2) THEN
+        CALL OS( 'X=CY    ' ,X=T6,Y=TN%ADR(IND_CSF2)%P,C=KDESORP2      )
+        CALL OS( 'X=X+CY  ' ,X=T6,Y=TN%ADR(IND_CSF)%P,C=CC2            )
+        CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSF)%P,Y=T6                )
+      ENDIF
 !
-!     SIXTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD 2 [CSS2] (IND_CSS2)
+      IF (KIN.EQ.2) THEN
+!       SIXTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD 2 [CSS2] (IND_CSS2)
 !
-!     implicit part
-      CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSS2)%P,Y=HPROP,C=-CCSEDIM)
-!     explicit part
-      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS2)%P,Y=T5               )
-      CALL OS( 'X=Y     ' ,X=T1,Y=T3)
-      CALL OVD('X=CXY/Z ' ,T1%R,TN%ADR(IND_CSF2)%P%R,TN%ADR(IND_SF)%P%R,
-     &                     1.D0, NPOIN,2,0.D0,EPS)
-!                                 SEDP
-      CALL OS( 'X=X-YZ  ' ,X=T1,Y=T4,Z=TN%ADR(IND_CSS2)%P)
-      CALL OVD('X=X+CY/Z', TEXP%ADR(IND_CSS2)%P%R,T1%R,HPROP%R,
-     &                     1.D0, NPOIN,2,0.D0,EPS  )
+!       implicit part
+        CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSS2)%P,Y=HPROP,C=-CCSEDIM)
+!       explicit part
+        CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS2)%P,Y=T5               )
+        CALL OS( 'X=Y     ' ,X=T1,Y=T3)
+        CALL OVD('X=CXY/Z ', T1%R,TN%ADR(IND_CSF2)%P%R,
+     &                       TN%ADR(IND_SF)%P%R,1.D0, NPOIN,2,0.D0,EPS)
+!                                   SEDP
+        CALL OS( 'X=X-YZ  ' ,X=T1,Y=T4,Z=TN%ADR(IND_CSS2)%P)
+        CALL OVD('X=X+CY/Z', TEXP%ADR(IND_CSS2)%P%R,T1%R,HPROP%R,
+     &                       1.D0, NPOIN,2,0.D0,EPS  )
 !
-!     SEVENTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT 2 [CFF2] (IND_CSF2)
+!       SEVENTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT 2 [CFF2] (IND_CSF2)
 !
-!     implicit part
-      CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSF2)%P,Y=HPROP,C=-CCSEDIM)
-!     explicit part
-      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF2)%P,Y=T1)
-      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF2)%P,Y=T6                )
+!       implicit part
+        CALL OS( 'X=X+CY  ' ,X=TIMP%ADR(IND_CSF2)%P,Y=HPROP,C=-CCSEDIM)
+!       explicit part
+        CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF2)%P,Y=T1)
+        CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF2)%P,Y=T6               )
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
