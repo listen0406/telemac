@@ -7,11 +7,10 @@ from xml.dom.minidom import Document
 from data_manip.extraction.telemac_file import TelemacFile
 
 def check_value(rep):
-	status = True
 	path_test = path.join(rep,'r2d_alter_malpasset-nerd.slf')
 	res_test = TelemacFile(path_test)
 
-	path_ref = path.join(environ['HOMETEL'], 'examples', 'telemac2d', 'malpasset_dd2', 'f2d_alter_malpasset-nerd_sans_verrou.slf')
+	path_ref = path.join(environ['HOMETEL'], 'examples', 'telemac2d', 'malpasset_dd_dep', 'f2d_alter_malpasset-nerd_sans_verrou.slf')
 	res_ref = TelemacFile(path_ref)
 
 	nb_values_ref = res_ref.npoin2
@@ -19,33 +18,43 @@ def check_value(rep):
 	print("nombre de  points  ref = {}".format(nb_values_ref))
 	print("nombre de  points  test = {}".format(nb_values_test))
 	if nb_values_ref != nb_values_test :
-		print("Comparaison impossible: nombre de points différents")
+		print("Comparaison impossible Points : {} != {}".format(nb_values_ref,nb_values_test))
 		return
 
-	eps=[1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-15]
+	nb_times_ref = res_ref.times
+	nb_times_test = res_test.times
+	if nb_times_ref != nb_times_test :
+		print("Comparaison impossible Times : {} != {}".format(nb_times_ref,nb_times_test))
+		return
+
+	status = True
+	eps=[1.E2, 1.E2, 1.E-8, 1.E-8, 1.E-15]
 	var_name = res_ref.varnames
-	#var_name = ['VELOCITY U']
-	# print("Number of records: ", res_test.ntimestep)
-	# print("Number of variables: ", res_test.nvar)
+	print("Number of records: ", res_test.ntimestep)
+	print("Number of variables: ", res_test.nvar)
 	# print("Variable names: ", res_test.varnames)
 	# print("Variable units: ", res_test.varunits)
-	# print("Times for each record: ", res_test.times)
+	print("Times for each record: ", res_test.times)
+	print("Number of records: ", res_ref.ntimestep)
+	print("Number of variables: ", res_ref.nvar)
+	# print("Variable names: ", res_ref.varnames)
+	# print("Variable units: ", res_ref.varunits)
+	print("Times for each record: ", res_ref.times)
 	for v in range(len(var_name)) :
 		print("Grandeur : {}".format(var_name[v]))
 		values_ref = res_ref.get_data_value(var_name[v], 0)
 		values_test = res_test.get_data_value(var_name[v], 0)
 		diff=0
 		for i in range(len(values_ref)) :
-			# print(values_ref[i])
-			# print(values_test[i])
-			print(abs(values_ref[i]-values_test[i]))
 			diff = max(diff,abs(values_ref[i]-values_test[i]))
-			if(status == True and abs(values_ref[i]-values_test[i]) > eps[v] ) :
-				#print("Différence pour valeur absolue = ",diff)
+			if(status == True and diff > eps[v]) :
 				status = False
 		print("Différence max pour {} : {} {}".format(var_name[v],diff,res_test.varunits[v]))
+	
 	res_ref.close()
 	res_test.close()
+
+	print(status)
 	return status
 
 def cmpRep(rep1, rep2):

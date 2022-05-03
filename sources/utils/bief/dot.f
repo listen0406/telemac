@@ -45,7 +45,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION             :: ACCERR, ERR
+      DOUBLE PRECISION             :: ACCERR, ERR, ACC
 !
 !-----------------------------------------------------------------------
 !
@@ -53,11 +53,21 @@
       ACCERR = 0.D0
 !
       DO I = 1 , NPOIN
-        CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
-        ACCERR = ACCERR + ERR
-        !DOT = DOT + X(I) * Y(I)
+        !DOT = DOT + X(I)*Y(I)
+        !CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
+        !ACC = 0.D0
+        CALL twoProd (X(I), Y(I), ACC, ERR)
+        !WRITE (*,*) 'avant if'
+          !IF (X(I)*Y(I).EQ.ACC) THEN
+            !WRITE (*,*) 'bon produit'
+          !ENDIF
+        CALL twoSum_d (ACCERR, ERR, ACCERR, ERR)
+        !ACCERR = ACCERR + ERR
+        !DOT = DOT + ACC
+        CALL twoSum_d (DOT, ACC, DOT, ERR)
       ENDDO
-      DOT = DOT + ACCERR
+      !DOT = DOT + ACCERR
+      CALL twoSum_d (DOT, ACCERR, DOT, ERR)
 !
 !-----------------------------------------------------------------------
 !

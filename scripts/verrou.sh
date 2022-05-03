@@ -6,13 +6,14 @@ FILE="$1"
 ROUNDING="$2"
 
 
-mkdir -p ${FILE}_${ROUNDING}
 
-export PARAM="--tool=verrou --rounding-mode=$ROUNDING --vr-verbose=yes --exclude=<root>/lib.ex --exit-on-first-error=yes <exename>"
+#--vr-verbose=yes --exit-on-first-error=yes
+export PARAM="--tool=verrou --rounding-mode=$ROUNDING --exclude=<root>/lib.ex <exename>"
 
 if [ ${MODE_TEL} = "0" ]
 then
 #Execution de telemac avec verrou et gdb
+	mkdir -p ${FILE}_${ROUNDING}
 	echo "Mode d'arrondi : ${ROUNDING}"
 	echo 'GDB activé'
 	export USETELCFG=S10.gfortran.verrou.debug
@@ -21,12 +22,13 @@ then
 elif [ ${MODE_TEL} = "2" ]
 then
 #Execution normal de telemac
+	mkdir -p ${FILE}_sans_verrou
 	echo "Exécution sans verrou"
 	export USETELCFG=S10.gfortran.dyn
-	mkdir -p ${FILE}_sans_verrou
 	telemac2d.py -w ${FILE}_sans_verrou --ncsize $CPU $FILE > ${FILE}_sans_verrou/log_sans_verrou_${CPU}.txt
 else
 #Execution de telemac avec verrou
+	mkdir -p ${FILE}_${ROUNDING}
 	echo "Mode d'arrondi : ${ROUNDING}"
 	export USETELCFG=S10.gfortran.verrou
 	sed -i "s#^mpi_cmdexec: mpiexec -np <ncsize> valgrind --tool=verrou.*#mpi_cmdexec: mpiexec -np <ncsize> valgrind $PARAM#g" /home/d69881/Documents/MYTEL/configs/systel.edf.cfg	
