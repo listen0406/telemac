@@ -193,6 +193,8 @@ files: bief_def.f
   somme.f
   bief_sum.f
   find_variable.f
+  paracoi.f
+  parcom2i.f
   clip.f
   cg1112.f
   cg1113.f
@@ -471,8 +473,6 @@ files: bief_def.f
   infcel.f
   latitu.f
   longitu.f
-  paracoi.f
-  parcom2i.f
   parcom2i_seg.f
   make_eltcar.f
   parcom_bord.f
@@ -737,6 +737,7 @@ files: declarations_khione.f
   point_khione.f
   thermal_khione.f
   source_thermal.f
+  border_icover.f
   preres3d_khione.f
   output3d_khione.f
   preres_khione.f
