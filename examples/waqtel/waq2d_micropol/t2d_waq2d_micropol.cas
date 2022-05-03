@@ -20,11 +20,11 @@ VARIABLES FOR GRAPHIC PRINTOUTS  = 'U,V,H,S,Q,T*'
 / Put a smaller period to have a more
 / accurate time series
 /
-GRAPHIC PRINTOUT PERIOD          = 10
-LISTING PRINTOUT PERIOD          = 100
+GRAPHIC PRINTOUT PERIOD          = 24
+LISTING PRINTOUT PERIOD          = 1000
 MASS-BALANCE                     = YES
-TIME STEP                        = 0.1
-NUMBER OF TIME STEPS             = 1250
+TIME STEP                        = 3600.
+NUMBER OF TIME STEPS             = 3200
 /----------------------------------------------
 /  INITIAL CONDITIONS
 /----------------------------------------------
@@ -44,7 +44,7 @@ CONTINUITY CORRECTION             = YES
 /************************************
 /NUMBER OF TRACERS = 1
 / initial values of         SS,SF,C,CSS,CFF
-INITIAL VALUES OF TRACERS = 1.;0.;0.;1.;0.;1.;1.
+INITIAL VALUES OF TRACERS = 1.;0.;0.;1.;0.
 /************************************
 /  WATER QUALITY
 /************************************

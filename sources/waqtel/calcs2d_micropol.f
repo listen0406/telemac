@@ -76,8 +76,7 @@
 !
 !     LOCAL VARIABLES
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      DOUBLE PRECISION            :: CC
-      DOUBLE PRECISION            :: CC2
+      DOUBLE PRECISION            :: CC,CC2
 !
 !-----------------------------------------------------------------------
 !

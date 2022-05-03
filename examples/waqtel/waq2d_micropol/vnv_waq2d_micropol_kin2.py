@@ -219,7 +219,7 @@ class VnvStudy(AbstractVnvStudy):
             # Comparison of tracers (1D slice):
 
             # Getting array of time values from file
-            times = res.times/86400.
+            times = res.times
 
             # List of points we want to display
             points = [[0., 0.]]
@@ -238,25 +238,25 @@ class VnvStudy(AbstractVnvStudy):
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data1[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='SPM ($SS$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data2[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Bed sediment ($SF$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data5[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Adsorbed bed sediment ($C_{ff}$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data7[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Adsorbed bed sediment 2 ($C_{ff2}$)')
 
@@ -273,31 +273,31 @@ class VnvStudy(AbstractVnvStudy):
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data1[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='SPM ($SS$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data2[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Bed sediment ($SF$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data3[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Dissolved micropollutant ($C$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data4[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Adsorbed suspended load ($C_{SS}$)')
 
             # for each plot adding a history plot with a label node_(law)
             plot1d(ax, times, data6[0, :],
-                   x_label='$t$ (days)',
+                   x_label='$t$ (s)',
                    y_label='tracer concentration',
                    plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
 
