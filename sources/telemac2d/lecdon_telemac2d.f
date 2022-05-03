@@ -145,7 +145,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE METEO_TELEMAC
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
-     &                                KIN
+     &                               KIN
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SED0,
      &                       DIFSEDNU,NPRESED,PRESED,SORTIS,SEDSCE,
      &                       NSEDSCE,MVIST_SED

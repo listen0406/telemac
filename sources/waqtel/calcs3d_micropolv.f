@@ -1,7 +1,8 @@
 !                   ****************************
                     SUBROUTINE CALCS3D_MICROPOLV
 !                   *****************************
-     & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2)
+     & (NPOIN2,TN,TEXP,TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T2_4,T3_1,
+     &  T3_2)
 !
 !***********************************************************************
 ! WAQTEL   V8P4
@@ -34,8 +35,8 @@
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| T2_1,T2_2,T2_3 |<->| 2D WORKING STRUCTURES
-!| T3_1,T3_2      |<->| 3D WORKING STRUCTURES
+!| T2_1,...,T2_4  |<->| 2D WORKING STRUCTURES
+!| T3_1,T3_2,T3_3 |<->| 3D WORKING STRUCTURES
 !| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
 !| ZPROP          |-->| Z COORDINATES FOR 3D NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,8 +44,9 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY:TAUS,VITCHU_WAQ,RO0,KDESORP,CCSEDIM,
-     &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF,RS,CDISTRIB
+      USE DECLARATIONS_WAQTEL,ONLY:TAUS,VITCHU_WAQ,RO0,KDESORP,KDESORP2,
+     &     CCSEDIM,IND_SS,IND_SF,IND_C,IND_CSS,IND_CSS2,IND_CSF,
+     &     IND_CSF2,RS,CDISTRIB,CDISTRIB2,KIN
       USE INTERFACE_WAQTEL, EX_CALCS3D_MICROPOLV => CALCS3D_MICROPOLV
 !
       IMPLICIT NONE
@@ -54,14 +56,14 @@
       INTEGER          , INTENT(IN   ) :: NPOIN2
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
-!
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T2_4,T3_1,T3_2
+
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES
       INTEGER I
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
-      DOUBLE PRECISION            :: CC
+      DOUBLE PRECISION            :: CC,CC2
 !
 !-----------------------------------------------------------------------
 !
@@ -87,9 +89,6 @@
       DO I=1,NPOIN2
         TEXP%ADR(IND_SS)%P%R(I)=TEXP%ADR(IND_SS)%P%R(I)-T2_2%R(I)
       ENDDO
-!      CALL OVD('X=Y/Z   ',TEXP%ADR(IND_SS)%P%R,TEXP%ADR(IND_SS)%P%R,
-!     &         ZPROP%R,0.D0,NPOIN2,2,0.D0,EPS                      )
-!      CALL OS ('X=Y-Z   ', X=T2_1,Y=RS,Z=T2_2                     )
 !
 !     BOTTOM LAYER THICKNESS/2 : STORED IN T2_3==>2D TABLE
       DO I=1,NPOIN2
@@ -108,10 +107,7 @@
 !     implicit part
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_C)%P,C=CCSEDIM            )
 !     explicit part
-!      CALL OS( 'X=CY    ' ,X=TEXP%ADR(IND_C)%P,Y=TN%ADR(IND_CSS)%P,
-!     &                     C=KDESORP                                   )
       CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P     ,C=KDESORP )
-!      CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                )
       CC =-KDESORP*CDISTRIB
       CALL OS( 'X=X+CYZ ' ,X=T3_2,Y=TN%ADR(IND_C)%P,
      &                     Z=TN%ADR(IND_SS)%P             ,C=CC       )
@@ -123,7 +119,6 @@
 !     implicit part
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM          )
 !     explicit part
-!      CALL OS( 'X=-Y    ' ,X=TEXP%ADR(IND_CSS)%P,Y=TEXP%ADR(IND_C)%P )
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
       CALL OS( 'X=0     ' ,X=T3_1 )
       DO I=1,NPOIN2
@@ -132,6 +127,12 @@
       ENDDO
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
+      IF (KIN.EQ.2) THEN
+        CALL OS( 'X=CY    ' ,X=T3_2,Y=TN%ADR(IND_CSS2)%P,C=KDESORP2    )
+        CC2 =-KDESORP2*CDISTRIB2
+        CALL OS( 'X=X+CY  ' ,X=T3_2,Y=TN%ADR(IND_CSS)%P,C=CC2          )
+        CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2              )
+      ENDIF
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
 !      warning: no advection neither diffusion for this tracer
 !
@@ -143,8 +144,39 @@
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_CSF)%P,Y=TN%ADR(IND_CSF)%P,
      &                     C=-CCSEDIM                               )
 !
-!     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS
-!                   (IMPLICIT PART IS ADDED IN CVDFTR)
+      IF (KIN.EQ.2) THEN
+        CALL OS( 'X=CY    ' ,X=T2_4,Y=TN%ADR(IND_CSF2)%P,C=KDESORP2    )
+        CALL OS( 'X=X+CY  ' ,X=T2_4,Y=TN%ADR(IND_CSF)%P,C=CC2          )
+        CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSF)%P,Y=T2_4              )
+      ENDIF
+!
+      IF (KIN.EQ.2) THEN
+!       SIXTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD 2 [CSS2] (IND_CSS2)
+!
+!       implicit part
+        CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS2)%P,C=CCSEDIM          )
+!       explicit part
+        CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS2)%P,Y=T3_2             )
+        CALL OS( 'X=0     ' ,X=T3_1 )
+        DO I=1,NPOIN2
+          T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF2)%P%R(I) -
+     &                T2_2%R(I)*TN%ADR(IND_CSS2)%P%R(I)
+        ENDDO
+        CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS2)%P,Y=T3_1             )
+!       SEVENTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT 2 [CFF2] (IND_CSF2)
+!
+!       implicit part
+        CALL OS( 'X=X+CY  ',X=TEXP%ADR(IND_CSF2)%P,Y=TN%ADR(IND_CSF2)%P,
+     &                       C=-CCSEDIM                               )
+!       explicit part
+        DO I=1,NPOIN2
+          TEXP%ADR(IND_CSF2)%P%R(I) = TEXP%ADR(IND_CSF2)%P%R(I) +
+     &                     T2_2%R(I)*T2_3%R(I)*TN%ADR(IND_CSS2)%P%R(I)-
+     &                     RS%R(I)*TN%ADR(IND_CSF2)%P%R(I)*T2_3%R(I)
+        ENDDO
+        CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSF2)%P,Y=T2_4             )
+      ENDIF
+
 !
 !-----------------------------------------------------------------------
 !

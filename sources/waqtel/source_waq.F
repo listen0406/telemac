@@ -213,7 +213,7 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
-     &                           T2_1,T2_2,T2_3,T1,T2)
+     &                           T2_1,T2_2,T2_3,T1,T2,T3)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'
@@ -222,9 +222,11 @@
           TIMP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSF)%P%TYPR='Q'
-          TIMP%ADR(IND_CSS2)%P%TYPR='Q'
-          TEXP%ADR(IND_CSS2)%P%TYPR='Q'
-          TEXP%ADR(IND_CSF2)%P%TYPR='Q'
+          IF (KIN.EQ.2) THEN
+            TIMP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSF2)%P%TYPR='Q'
+          ENDIF
 !
         ENDIF
         FOUND = .TRUE.
