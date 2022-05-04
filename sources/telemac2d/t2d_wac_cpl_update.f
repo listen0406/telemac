@@ -1,5 +1,5 @@
 !                   *******************************
-                    SUBROUTINE T2D_WAC_CPL_UPDATE()
+                    SUBROUTINE T2D_WAC_CPL_UPDATE(PART)
 !                   *******************************
 !
 !***********************************************************************
@@ -12,9 +12,11 @@
 !
         USE DECLARATIONS_TOMAWAC, ONLY : CPL_WAC_DATA
         USE DECLARATIONS_TELEMAC2D, ONLY : NIT, PERCOU_WAC, U, V, H,
-     &       DIRMOY, HM0, TPR5, ORBVEL, FXWAVE, FYWAVE, DT, AT
+     &         DIRMOY, HM0, TPR5, ORBVEL, FXWAVE, FYWAVE, T1, T2,
+     &         DT, AT
         USE METEO_TELEMAC, ONLY : WINDX, WINDY
         IMPLICIT NONE
+        INTEGER,           INTENT(IN)      :: PART
 !
         CPL_WAC_DATA%NIT_TEL = NIT
         CPL_WAC_DATA%PERCOU_WAC = PERCOU_WAC
@@ -30,6 +32,10 @@
         CPL_WAC_DATA%UV_TEL => WINDX
         CPL_WAC_DATA%VV_TEL => WINDY
         CPL_WAC_DATA%DT_TEL = DT
-        CPL_WAC_DATA%AT_TEL = AT
+        IF (PART.EQ.0) THEN
+          CPL_WAC_DATA%AT_TEL = AT 
+        ELSE
+          CPL_WAC_DATA%AT_TEL = AT -DT
+        ENDIF
 !
       END SUBROUTINE

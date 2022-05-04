@@ -215,8 +215,13 @@
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF (VENT) THEN
+!     temporaire
+          write(*,*) 'namveb',namveb
+          IF(NAMVEB(1:1).EQ.' ') THEN
+            write(*,*) 'on le fait'
           CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
           CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
+          ENDIF
         ENDIF
       ENDIF
 !
@@ -229,13 +234,15 @@
         DO J=1,3
           TROUVE(J)=.FALSE.
         ENDDO
-        IF(NAMVEF(1:1).EQ.' '.AND.NAMVEB(1:1).EQ.' '     ) THEN
-          WRITE(LU,*) ' '
-          WRITE(LU,*)'USE OF WIND VELOCITIES'
-          WRITE(LU,*)'BUT NO WIND FILE '
-          WRITE(LU,*)'==> INITIALISATION OF WIND VELOCITIES IN ANAVEN'
-          WRITE(LU,*) ' '
-          CALL ANAVEN
+        IF(NAMVEF(1:1).EQ.' '.AND.NAMVEB(1:1).EQ.' ') THEN
+          IF(PART.NE.WAC_CPL_INIT) THEN
+            WRITE(LU,*) ' '
+            WRITE(LU,*)'USE OF WIND VELOCITIES'
+            WRITE(LU,*)'BUT NO WIND FILE '
+            WRITE(LU,*)'==> INITIALISATION OF WIND VELOCITIES IN ANAVEN'
+            WRITE(LU,*) ' '
+            CALL ANAVEN
+          ENDIF
         ELSE
           IF(NAMVEF(1:1).NE.' ') THEN
             UL=LUVEF
