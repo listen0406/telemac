@@ -459,6 +459,31 @@
           ENDDO
         ENDIF
       ENDIF
+!-----------------------------------------------------------------------
+! FORCING AT THE BOUNDARIES
+!
+! METEOROLOGICAL CONDITIONS
+!
+      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
+        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
+     &             AT,LT,NPOIN2,VENT,ATMOS,
+     &             T3ATMA,T3ATMB,T3D_FILES,
+     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
+     &             OPTWIND)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
+!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
+!       IS BETTER THAN 0.D0
+        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
+          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
+        ENDIF
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+          DO I=1,NPOIN2
+            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !=======================================================================
 ! END OF CAMILLE LEQUETTE'S MODIFICATIONS
@@ -570,31 +595,6 @@
      &              LINUBOS%I,
      &              NPTFR2, NPLAN, NPOIN2, KENT, KSORT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SAPICL'
-      ENDIF
-!-----------------------------------------------------------------------
-! FORCING AT THE BOUNDARIES
-!
-! METEOROLOGICAL CONDITIONS
-!
-      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
-        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
-     &             AT,LT,NPOIN2,VENT,ATMOS,
-     &             T3ATMA,T3ATMB,T3D_FILES,
-     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
-     &             OPTWIND)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
-!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
-!       IS BETTER THAN 0.D0
-        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
-          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
-        ENDIF
-        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
-     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
-          DO I=1,NPOIN2
-            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
-          ENDDO
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
