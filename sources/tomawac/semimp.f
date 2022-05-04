@@ -320,7 +320,6 @@
               TWNEW(IP)=0.D0
             ENDIF
           ENDDO
-          write(*,*) 'vitven',vitven
 !
 !         2.3 COMPUTES THE FRICTION VELOCITIES AND ROUGHNESS LENGTHS
 !         ------------------------------------------------------------

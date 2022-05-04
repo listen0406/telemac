@@ -2734,6 +2734,15 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE T2D_WAC_CPL_UPDATE(PART)
+        IMPLICIT NONE
+        INTEGER,          INTENT(IN) :: PART
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE THOMPS
      &(HBOR,UBOR,VBOR,TBOR,U,V,H,T,ZF,X,Y,NBOR,FRTYPE,C,
      & UCONV,VCONV,XCONV,YCONV,LIHBOR,LIUBOR,LIVBOR,
