@@ -42,21 +42,21 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # littoral3D T3D+TOM scalar mode 3D coupling
-    #    self.add_study('vnv_3',
-     #                  'telemac3d',
-     #                  't3d_3Dcoupling.cas')
+        self.add_study('vnv_3',
+                       'telemac3d',
+                       't3d_3Dcoupling.cas')
 
 
         # littoral3D T3D+TOM parallel mode 3D coupling
-    #    cas = TelemacCas('t3d_3Dcoupling.cas', get_dico('telemac3d'))
-    #    cas.set('PARALLEL PROCESSORS', 4)
+        cas = TelemacCas('t3d_3Dcoupling.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
 
-   #     self.add_study('vnv_4',
-   #                    'telemac3d',
-   #                    't3d_3Dcoupling_par.cas',
-   #                    cas=cas)
+        self.add_study('vnv_4',
+                       'telemac3d',
+                       't3d_3Dcoupling_par.cas',
+                       cas=cas)
 
-   #     del cas
+        del cas
 
 
 
@@ -68,62 +68,53 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e8, 1e8, 1e8, 1e8])
+                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T3DRES',
                             'f3d_littoral.slf',
-                            eps=[1e8, 1e8, 1e8, 1e8])
+                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_2:T3DRES',
-                            eps=[1e8, 1e8, 1e8, 1e8])
+                            eps=[1e-8, 1e-8, 1e-8, 1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
-                            'fom_littoral.slf',
-                            eps=[1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8])
+                            'fom_littoral3D.slf',
+                            eps=[1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
-                            'fom_littoral.slf',
-                            eps=[1e8, 361, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8])
+                            'fom_littoral3D.slf',
+                            eps=[1e-8])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8])
+                            eps=[1e-8])
 
-        # NEW COUPLING Comparison with a reference for T3D.
-#        self.check_epsilons('vnv_3:T3DRES',
-#                            'f3d_littoralcoup.slf',
-#                            eps=[1e8])
+        # 3D COUPLING Comparison with a reference for T3D.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'f3d_3Dcoupling.slf',
+                            eps=[1e-8])
 
-        # NEW COUPLING Comparison with a reference for WAC
-#        self.check_epsilons('vnv_3:WACRES',
-#                            'fom_couplittoral.slf',
-#                            eps=[1e8])
+        # 3D COUPLING Comparison with a reference for WAC
+        self.check_epsilons('vnv_3:WACRES',
+                            'fom_3Dcoupling.slf',
+                            eps=[1e-8])
 
-        # NEW COUPLING Comparison with a reference for T3DHYD
-#        self.check_epsilons('vnv_3:T3DHYD',
-#                            'f2d_littoralcoup.slf',
-#                            eps=[1e8])
-
-        # NEW COUPLING Comparison between sequential and parallel for T3D.
-#        self.check_epsilons('vnv_3:T3DRES',
-#                            'vnv_4:T3DRES',
-#                            eps=[1e8])
+        # 3D COUPLING Comparison between sequential and parallel for T3D.
+        self.check_epsilons('vnv_3:T3DRES',
+                            'vnv_4:T3DRES',
+                            eps=[1e-8])
 
         # NEW COUPLING Comparison between sequential and parallel for WAC.
-#        self.check_epsilons('vnv_3:WACRES',
-#                            'vnv_4:WACRES',
-#                            eps=[1e8, 3e-8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8, 1e8])
+        self.check_epsilons('vnv_3:WACRES',
+                            'vnv_4:WACRES',
+                            eps=[1e-8])
 
-        # NEW COUPLING Comparison between sequential and parallel for WAC.
-#        self.check_epsilons('vnv_3:T3DHYD',
-#                            'vnv_4:T3DHYD',
-#                            eps=[1e8])
 
 
     def _post(self):

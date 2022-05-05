@@ -215,12 +215,10 @@
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF (VENT) THEN
-!     temporaire
-          write(*,*) 'namveb',namveb
+!     temporaire ou pas ? 
           IF(NAMVEB(1:1).EQ.' ') THEN
-            write(*,*) 'on le fait'
-          CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
-          CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
+            CALL OV('X=Y     ', X=UV, Y=WINDUTEL%R, DIM1=NPOIN2)
+            CALL OV('X=Y     ', X=VV, Y=WINDVTEL%R, DIM1=NPOIN2)
           ENDIF
         ENDIF
       ENDIF
