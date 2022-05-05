@@ -127,47 +127,39 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)
-        vnv_1_t3dgeo = self.get_study_file('vnv_1:T3DGEO')
-        res_vnv_1_t3dgeo = TelemacFile(vnv_1_t3dgeo)
-#        vnv_3_t3dres = self.get_study_file('vnv_3:T3DRES')
-#        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres)
-#        vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
-#        res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
+        vnv_3_t3dres = self.get_study_file('vnv_3:T3DRES')
+        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres)
+        vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
+        res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
 
         #Plotting mesh
-        vnv_plot2d('BOTTOM',
-                   res_vnv_1_t3dgeo,
-                   plot_mesh=True,
-                   fig_size=(9, 4),
-                   fig_name='img/fond')
-
 
         # Plotting vertical split
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_1_t3dres,
-                   poly=[[500, 0], [500, 200]],
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultscoupVert')
+#         vnv_plot2d('VELOCITY U',
+#                   res_vnv_1_t3dres,
+#                  poly=[[500, 0], [500, 200]],
+#                   record=-1,
+#                   filled_contours=True,
+#                   fig_size=(12, 7),
+#                   fig_name='img/resultscoupVert')
 
         # Plotting vertical split
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_1_t3dres,
-                   poly=[[0, 100], [1000, 100]],
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultscoupVert2')
+#        vnv_plot2d('VELOCITY U',
+#                   res_vnv_1_t3dres,
+#                   poly=[[0, 100], [1000, 100]],
+#                   record=-1,
+#                   filled_contours=True,
+#                   fig_size=(12, 7),
+#                   fig_name='img/resultscoupVert2')
 
         # Plotting horizontal split
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_1_t3dres,
-                   plane=0,
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultshori')
+#        vnv_plot2d('VELOCITY U',
+#                   res_vnv_1_t3dres,
+#                   plane=0,
+#                   record=-1,
+#                   filled_contours=True,
+#                   fig_size=(12, 7),
+#                   fig_name='img/resultshori')
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
@@ -175,7 +167,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM')
+                   fig_name='img/hm0_3dlittoral')
 
 
         # Plotting vertical split
@@ -206,16 +198,15 @@ class VnvStudy(AbstractVnvStudy):
 #                   fig_name='img/resultshori3')
 
         # Plotting WAVE HEIGHT HM0 at -1
-#        vnv_plot2d('WAVE HEIGHT HM0',
-#                   res_vnv_3_wacres,
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultsTOM3')
+        vnv_plot2d('WAVE HEIGHT HM0',
+                   res_vnv_3_wacres,
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/hm0_3dcoupling')
 
 
         res_vnv_1_wacres.close()
         res_vnv_1_t3dres.close()
-        res_vnv_1_t3dgeo.close()
-#        res_vnv_3_t3dres.close()
-#        res_vnv_3_wacres.close()
+        res_vnv_3_t3dres.close()
+        res_vnv_3_wacres.close()

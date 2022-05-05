@@ -128,37 +128,55 @@ class VnvStudy(AbstractVnvStudy):
                 # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
-        vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
-        res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
+        vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
+        res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
+        vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
+        res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
 
-        #Plotting mesh
-        vnv_plot2d('',
-                   res_vnv_1_t2dgeo,
-                   plot_mesh=True,
-                   fig_size=(9, 4),
-                   fig_name='img/fond')
-
-
-        # Plotting VELOCITY U at -1
+        # Plotting VELOCITY U at -1 cas same
         vnv_plot2d('VELOCITY U',
                    res_vnv_1_t2dres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsT2D')
+                   fig_name='img/u_same')
 
 
-        # Plotting WAVE HEIGHT HM0 at -1
+        # Plotting WAVE HEIGHT HM0 at -1 cas same 
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
+                   plot_mesh=True,
                    record=-1,
                    filled_contours=True,
+                   xlim=[-200, 1200],
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM')
+                   aspect_ratio='equal',
+                   fig_name='img/hm0_same')
+        
+        # Plotting VELOCITY U at -1 cas same
+        vnv_plot2d('VELOCITY U',
+                   res_vnv_3_t2dres,
+                   record=-1,
+                   filled_contours=True,
+                   xlim=[-200, 1200],
+                   fig_size=(12, 7),
+                   fig_name='img/u_different')
+
+
+        # Plotting WAVE HEIGHT HM0 at -1 cas same 
+        vnv_plot2d('WAVE HEIGHT HM0',
+                   res_vnv_3_wacres,
+                   plot_mesh=True,
+                   record=-1,
+                   filled_contours=True,
+                   xlim=[-200, 1200],
+                   fig_size=(12, 7),
+                   fig_name='img/hm0_different')
         
         # Closing files
         res_vnv_1_wacres.close()
-        res_vnv_1_t2dgeo.close()
         res_vnv_1_t2dres.close()
+        res_vnv_3_wacres.close()
+        res_vnv_3_t2dres.close()
