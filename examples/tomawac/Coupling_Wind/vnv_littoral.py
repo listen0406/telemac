@@ -46,32 +46,32 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'f2d_littoral.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_littoral.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_littoral.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_littoral.slf',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[1e9])
+                            eps=[1e-9])
 
         
 
@@ -88,13 +88,6 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
 
-        #Plotting mesh
-        vnv_plot2d('',
-                   res_vnv_1_t2dgeo,
-                   plot_mesh=True,
-                   fig_size=(9, 4),
-                   fig_name='img/fond')
-
 
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
@@ -102,16 +95,16 @@ class VnvStudy(AbstractVnvStudy):
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsT2D')
-
+                   fig_name='img/u_littoral2d')
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
+                   plot_mesh=True,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM')
+                   fig_name='img/hm0_littoral2d')
         
         # Closing files
         res_vnv_1_wacres.close()
