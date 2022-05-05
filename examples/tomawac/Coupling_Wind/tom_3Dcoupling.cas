@@ -7,10 +7,9 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-
 GEOMETRY FILE = 'geo_littoral.slf'
-BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
-2D RESULTS FILE = 'tom_littoral.slf'
+BOUNDARY CONDITIONS FILE = 'geo_tom_3Dcoupling.cli'
+2D RESULTS FILE = 'tom_3Dcoupling.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
@@ -34,7 +33,7 @@ NUMBER OF TIME STEP = 100
 /--------------------------------------------------------------------
 INITIAL STILL WATER LEVEL = 0.
 TYPE OF INITIAL DIRECTIONAL SPECTRUM = 6
-INITIAL SIGNIFICANT WAVE HEIGHT = 1.
+INITIAL SIGNIFICANT WAVE HEIGHT = 0.5
 INITIAL PEAK FREQUENCY = 0.125
 INITIAL PEAK FACTOR = 3.3
 INITIAL ANGULAR DISTRIBUTION FUNCTION = 1
@@ -45,7 +44,7 @@ INITIAL DIRECTIONAL SPREAD 1 = 3
 / BOUNDARY CONDITIONS
 /--------------------------------------------------------------------
 TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6
-BOUNDARY SIGNIFICANT WAVE HEIGHT = 1.
+BOUNDARY SIGNIFICANT WAVE HEIGHT = 0.5
 BOUNDARY PEAK FREQUENCY = 0.125
 BOUNDARY PEAK FACTOR = 3.3
 BOUNDARY MAIN DIRECTION 1 = 30.
@@ -56,8 +55,6 @@ BOUNDARY DIRECTIONAL SPREAD 1 = 3.
 MINIMUM WATER DEPTH = 0.05
 INFINITE DEPTH = NO
 CONSIDERATION OF SOURCE TERMS = YES
-CONSIDERATION OF A WIND = YES
-WIND GENERATION = 1
 BOTTOM FRICTION DISSIPATION = 1
 /COEFFICIENT DE FROTTEMENT SUR LE FOND = 0.042
 / Valeur par defaut: 0.038
@@ -67,5 +64,10 @@ NUMBER OF BREAKING TIME STEPS = 5
 /=========== 2 : Thornton et Guza (1983)
 DEPTH-INDUCED BREAKING DISSIPATION = 1
 
+CONSIDERATION OF A WIND = YES
+WIND GENERATION = 1
 /WINDS FILE FORMAT = 3
 /BINARY WINDS FILE = 'wind.slf'
+WHITE CAPPING DISSIPATION = 1
+LINEAR WAVE GROWTH = 1
+STATIONARY WIND = FALSE

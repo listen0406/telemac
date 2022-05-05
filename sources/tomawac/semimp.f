@@ -319,7 +319,7 @@
             ELSE
               TWNEW(IP)=0.D0
             ENDIF
-          ENDDO
+         ENDDO
 !
 !         2.3 COMPUTES THE FRICTION VELOCITIES AND ROUGHNESS LENGTHS
 !         ------------------------------------------------------------
