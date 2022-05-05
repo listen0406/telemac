@@ -73,7 +73,7 @@
 !
       CALL TAUB_WAQTEL(CF,RO0,T2_1,NPOIN2,UN,VN)
 !
-!     DEPOTION PROBABILITY (SED): STORED IN T2_2==>2D TABLE
+!     DEPOSITION PROBABILITY (SED): STORED IN T2_2==>2D TABLE
 !
       CALL DEPOS_FX(T2_2,T2_1,TN%ADR(IND_SS)%P,TAUS,VITCHU_WAQ,NPOIN2)
 !
@@ -118,7 +118,7 @@
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_C)%P,Y=T3_2                 )
 !
 !
-!     FORTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
+!     FOURTH TRACER: ADSORBED POLLUTANT BY SUSPENDED LOAD [CSS] (IND_CSS)
 !
 !     implicit part
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM          )
@@ -133,6 +133,7 @@
       CALL OS( 'X=X+Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_1             )
 !
 !     FIFTH TRACER: ADSORBED POLLUTANT BY BED SEDIMENT [CFF] (IND_CSF)
+!      warning: no advection neither diffusion for this tracer
 !
       DO I=1,NPOIN2
         TEXP%ADR(IND_CSF)%P%R(I) = TEXP%ADR(IND_CSF)%P%R(I) +

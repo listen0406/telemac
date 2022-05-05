@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sorp',
+        self.add_study('vnv_sorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sorp.cas',
                        cas=cas)
@@ -63,7 +63,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sorp_decay',
+        self.add_study('vnv_sorp_decay_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sorp_decay.cas',
                        cas=cas)
@@ -86,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         # sorption and sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.])
-        self.add_study('vnv_sed_sorp',
+        self.add_study('vnv_sed_sorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_sorp.cas',
                        cas=cas)
@@ -104,7 +104,7 @@ class VnvStudy(AbstractVnvStudy):
         # simple sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.])
-        self.add_study('vnv_sed',
+        self.add_study('vnv_sed_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed.cas',
                        cas=cas)
@@ -122,7 +122,7 @@ class VnvStudy(AbstractVnvStudy):
         # sedimentation and desorption
         cas = TelemacCas('t3d_waq3d_micropol_pol.cas', get_dico('telemac3d'))
         cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.])
-        self.add_study('vnv_sed_desorp',
+        self.add_study('vnv_sed_desorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp.cas',
                        cas=cas)
@@ -144,7 +144,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sed_desorp_decay',
+        self.add_study('vnv_sed_desorp_decay_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp_decay.cas',
                        cas=cas)
@@ -169,62 +169,62 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_sorp:T3DRES',
+        self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sed_sorp.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_sorp:T3DRES',
+        self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
                             'vnv_sed_sorp_par:T3DRES',
                             eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sorp:T3DRES',
+        self.check_epsilons('vnv_sorp_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sorp.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sorp:T3DRES',
+        self.check_epsilons('vnv_sorp_seq:T3DRES',
                             'vnv_sorp_par:T3DRES',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sorp_decay:T3DRES',
+        self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sorp_decay.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sorp_decay:T3DRES',
+        self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
                             'vnv_sorp_decay_par:T3DRES',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed:T3DRES',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sed.slf',
-                            eps=[1.E-13])
+                            eps=[1.E-12])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed:T3DRES',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
                             'vnv_sed_par:T3DRES',
-                            eps=[1.E-13])
+                            eps=[1.E-12])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_decay_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sed_desorp_decay.slf',
-                            eps=[1.E-13])
+                            eps=[1.E-12])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_decay_seq:T3DRES',
                             'vnv_sed_desorp_decay_par:T3DRES',
-                            eps=[1.E-13])
+                            eps=[1.E-12])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_desorp:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_seq:T3DRES',
                             'f3d_waq3d_micropol_pol_sed_desorp.slf',
-                            eps=[1.E-13])
+                            eps=[1.E-12])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_desorp:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_seq:T3DRES',
                             'vnv_sed_desorp_par:T3DRES',
                             eps=[1.E-12])
 
@@ -236,12 +236,12 @@ class VnvStudy(AbstractVnvStudy):
         if not os.path.exists('img/pol'):
             os.mkdir('img/pol')
 
-        for res_name, name in [('vnv_sorp:T3DRES', 'sorp'),
-                               ('vnv_sed:T3DRES', 'sed'),
-                               ('vnv_sed_sorp:T3DRES', 'sed_sorp'),
-                               ('vnv_sed_desorp:T3DRES', 'sed_desorp'),
-                               ('vnv_sorp_decay:T3DRES', 'sorp_decay'),
-                               ('vnv_sed_desorp_decay:T3DRES', 'sed_desorp_decay')]:
+        for res_name, name in [('vnv_sorp_seq:T3DRES', 'sorp'),
+                               ('vnv_sed_seq:T3DRES', 'sed'),
+                               ('vnv_sed_sorp_seq:T3DRES', 'sed_sorp'),
+                               ('vnv_sed_desorp_seq:T3DRES', 'sed_desorp'),
+                               ('vnv_sorp_decay_seq:T3DRES', 'sorp_decay'),
+                               ('vnv_sed_desorp_decay_seq:T3DRES', 'sed_desorp_decay')]:
 
 
             res = TelemacFile(self.get_study_file(res_name))

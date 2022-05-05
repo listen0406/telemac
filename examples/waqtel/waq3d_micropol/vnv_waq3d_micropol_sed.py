@@ -31,7 +31,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_sed.cas', get_dico('telemac3d'))
 
-        self.add_study('vnv_sed',
+        self.add_study('vnv_sed_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed.cas',
                        cas=cas)
@@ -50,9 +50,9 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed:T3DRES',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
                             'f3d_waq3d_micropol_sed.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_par:T3DRES',
@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed:T3DRES',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
                             'vnv_sed_par:T3DRES',
                             eps=[1.E-13])
 
@@ -72,7 +72,7 @@ class VnvStudy(AbstractVnvStudy):
         if not os.path.exists('img/sed'):
             os.mkdir('img/sed')
 
-        t3dres = self.get_study_file('vnv_sed:T3DRES')
+        t3dres = self.get_study_file('vnv_sed_seq:T3DRES')
         res = TelemacFile(t3dres)
 
         #Plotting horizontal mesh
