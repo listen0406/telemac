@@ -143,21 +143,20 @@
 !
       INTERFACE
         SUBROUTINE CALCS3D_MICROPOLV (NPOIN2,TN,TEXP,
-     &        TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T3_1,T3_2,NPLAN)
+     &        TIMP,ZPROP,CF,UN,VN,T2_1,T2_2,T2_3,T3_1,T3_2)
         USE BIEF_DEF
         IMPLICIT NONE
-      INTEGER          , INTENT(IN   ) :: NPOIN2,NPLAN
+      INTEGER          , INTENT(IN   ) :: NPOIN2
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T3_1,T3_2
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T3_1,T3_2
         END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,
-     &    CF,UN,VN,T2_1)
+        SUBROUTINE CALCS3D_MICROPOLS (NPOIN2,BTABOF,TN,CF,UN,VN,T2_1)
         USE BIEF_DEF
         IMPLICIT NONE
       INTEGER          , INTENT(IN   ) :: NPOIN2
