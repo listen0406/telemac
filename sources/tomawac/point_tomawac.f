@@ -418,6 +418,17 @@
       CALL BIEF_ALLVEC(1,SZ0OLD,'SZ0OLD',NPOIN2 , 1 , 0 ,MESH)
       TWOLD   => STWOLD%R
       Z0OLD   => SZ0OLD%R
+      
+!
+!     SHOALING SOURCE TERM
+!
+
+      IF (SHOALING) THEN
+          CALL BIEF_ALLVEC(1,SRC_SHOAL,'SRCSHO',NPOIN3*NF , 1 , 0 ,MESH)
+      ELSE
+          CALL BIEF_ALLVEC(1,SRC_SHOAL,'SRCSHO',0 , 1 , 0 ,MESH)      
+      ENDIF
+            
 !
 !     USER DEDICATED ARRAY (2-DIMENSIONAL * NPRIV)
 !
@@ -823,6 +834,10 @@
 !
       NEIGB  => SNEIGB%I
       NB_CLOSE => SNB_CLOSE%I
+      
+!     ENERGY DISSIPATION DUE TO BREAKING WAVES
+      CALL BIEF_ALLVEC(1,DISSIP_BREAK ,'DISBRE',IELM2 , 1 , 2 ,MESH)
+
 
 !-----------------------------------------------------------------------
 !
