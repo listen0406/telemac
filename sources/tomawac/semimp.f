@@ -687,13 +687,14 @@
 !
 !        IF((SBREK.GT.0.OR.STRIA.GT.0).AND..NOT.PROINF) THEN
 !VB mofid
-        IF(((SBREK.GT.0.OR.STRIA.GT.0.OR.VEGETATION.OR.POROUS).AND.
+        IF((((SBREK.GT.0.AND.SBREK.LT.10).OR.STRIA.EQ.2
+     &      .OR.VEGETATION.OR.POROUS).AND.
      &     .NOT.PROINF).OR.SDSCU.EQ.2) THEN
 !VB fin modif
 !
 !         7.1 COMPUTES A REPRESENTATIVE FREQUENCY
 !         ------------------------------------------
-          IF (SBREK.GT.0.AND.SBREK.LT.5) THEN
+          IF (SBREK.GT.0) THEN
             IF (SBREK.EQ.1) IFCAR = IFRBJ
             IF (SBREK.EQ.2) IFCAR = IFRTG
             IF (SBREK.GE.3) IFCAR = IFRRO
@@ -845,13 +846,18 @@
 !       7.5 NON-LINEAR INTERACTIONS BETWEEN FREQUENCY TRIPLETS
 !       -----------------------------------------------------------
           IF(STRIA.EQ.1) THEN
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
-            CALL FREMOY( FMOY, F, NF, NDIRE, NPOIN2)
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
-            CALL QTRIA1
-     &( F     , XK    , NF    , NDIRE , NPOIN2, TSTOT , VARIAN, FMOY  )
-            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
+            IF(DEBUG.EQ.2) WRITE(LU,*) 'ALREADY CALLED IN BREAKDEP'
+            !TODO. CHECK BACKWARD COMPATIBILITY AND INTERACTION WITH BREAKDEP
+            !
+            
+
+!            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE FREMOY'
+!            CALL FREMOY( FMOY, F, NF, NDIRE, NPOIN2)
+!            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE FREMOY'
+!            IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA1'
+!            CALL QTRIA1
+!     &( F     , XK    , NF    , NDIRE , NPOIN2, TSTOT , VARIAN, FMOY  )
+!            IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QTRIA1'
 !
           ELSEIF(STRIA.EQ.2) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QTRIA2'
