@@ -114,6 +114,12 @@
 !+        V7P2
 !+   Replaced EXTERNAL statements to parallel functions / subroutines
 !+   by the INTERFACE_PARALLEL
+
+!history  WA BREUGEM (IMDC)
+!+        May 2022
+!+        V8P9
+!+   Added 3d streamline routine, and storage of parallel weights
+!+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -279,6 +285,36 @@
 !     Initialisation marker for SCARACT
 !
       LOGICAL :: INIT=.TRUE.
+      
+!
+!     New data structure to store characterstics on remote processors
+!
+      TYPE STORE_CHAR
+         !NUMBER OF LOST TRACEBACKS
+         INTEGER ::  NLOSTCHAR
+         !WHETHER THERE ARE LOST_TRACEBACKS
+         LOGICAL :: LOST_TB
+         !WHETHER OR NOT THE STRUCTIRE IS ALLOCATED
+         LOGICAL :: ISALLOC = .FALSE.
+         !ELEMENT NUMBER
+         INTEGER, POINTER, DIMENSION(:) :: WELT
+         !WEIGHT FACTORS
+         DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: WSHP
+         !NUMBER OF CHARACTERISTICS
+         INTEGER :: NARRV
+         !ORIGIN POINT
+         INTEGER, POINTER, DIMENSION(:) ::IOR
+         !ORIGIN PID
+         INTEGER, POINTER, DIMENSION(:) ::MYPID
+         !LIST OF ARRIVALS PER PID
+         INTEGER, POINTER, DIMENSION(:) :: RECVCOUNTS
+         !LIST OF ARRIVALS PER PID
+         INTEGER, POINTER, DIMENSION(:) :: HEAPCOUNTS
+      END TYPE
+      TYPE(STORE_CHAR), DIMENSION(:), ALLOCATABLE, SAVE :: SCT_CHAR
+      LOGICAL, SAVE ::ISALLOC_CHAR = .FALSE.
+      INTEGER, PARAMETER :: MAX_SCT_CHAR = 100 !SHOULD BE ABOUT THE MAXIMUM NUMBER OF FREQUENCIES
+
 !
       CONTAINS
 !
@@ -1935,7 +1971,9 @@
             IFA = IFA - 4
 !           HENCE IFA NOW EQUALS 0 OR 1
 !
-            IF(IEL.EQ.1) THEN
+
+! abr: added iel.eq.2, otherwise the model does not work with z-coordinates
+            IF(IEL.EQ.1.OR.IEL.EQ.2) THEN
 !
 !-----------------------------------------------------------------------
 !           NO NEED TO RECOMPUTE THE VELOCITIES,
@@ -2706,7 +2744,8 @@
             IFA = IFA - 4
 !           HENCE IFA NOW EQUALS 0 OR 1
 !
-            IF(IEL.EQ.1) THEN
+! abr: added iel.eq.2, otherwise the model does not work with z-coordinates
+            IF(IEL.EQ.1.OR.IEL.EQ.2) THEN
 !
 !-----------------------------------------------------------------------
 !           NO NEED TO RECOMPUTE THE VELOCITIES,
@@ -5454,6 +5493,456 @@
 !
       RETURN
       END SUBROUTINE SCHAR11
+      
+      
+!-----------------------------------------------------------------------
+!                       *********************
+                        SUBROUTINE SCHAR11_3D
+!                       *********************
+!
+     &(U,V,DT,NRK,X,Y,IKLE,IFABOR,XPLOT,YPLOT,DX,DY,SHP,ELT,
+     & NPLOT,NELEM,NELMAX,SURDET,SENS,
+     & IFAPAR,NCHDIM,NCHARA,ADD,NPOIN2,ETA,SLMASK)
+!
+!***********************************************************************
+! BIEF VERSION 6.2           24/04/97    J-M JANIN (LNH) 30 87 72 84
+!
+!***********************************************************************
+!
+!  FONCTION :
+!
+!     REMONTEE OU DESCENTE
+!     DES COURBES CARACTERISTIQUES
+!     SUR DES QUADRILATERES P1
+!     DANS L'INTERVALLE DE TEMPS DT
+!     AVEC UNE DISCRETISATION ELEMENTS FINIS
+!
+!
+!  DISCRETISATION :
+!
+!     LE DOMAINE EST APPROCHE PAR UNE DISCRETISATION ELEMENTS FINIS
+!     UNE APPROXIMATION LOCALE EST DEFINIE POUR LE VECTEUR VITESSE :
+!     LA VALEUR EN UN POINT D'UN ELEMENT NE DEPEND QUE DES VALEURS
+!     AUX NOEUDS DE CET ELEMENT
+!
+!
+!  RESTRICTIONS ET HYPOTHESES :
+!
+!     LE CHAMP CONVECTEUR U EST SUPPOSE INDEPENDANT DU TEMPS
+!     LE DERIVANT EST SUPPOSE PONCTUEL DONC NON DISPERSIF
+!
+!-----------------------------------------------------------------------
+!                             ARGUMENTS
+! .________________.____.______________________________________________.
+! |      NOM       |MODE|                   ROLE                       |
+! |________________|____|______________________________________________|
+! |    U,V         | -->| COMPOSANTE DE LA VITESSE DU CONVECTEUR       |
+! |    DT          | -->| PAS DE TEMPS.
+! |    NRK         | -->| NOMBRE DE SOUS-PAS DE RUNGE-KUTTA.
+! |    X,Y         | -->| COORDONNEES DES POINTS DU MAILLAGE.
+! |    IKLE        | -->| TRANSITION ENTRE LES NUMEROTATIONS LOCALE
+! |                |    | ET GLOBALE.
+! |    IFABOR      | -->| NUMEROS DES ELEMENTS AYANT UNE FACE COMMUNE
+! |                |    | AVEC L'ELEMENT .  SI IFABOR<0 OU NUL
+! |                |    | ON A UNE FACE LIQUIDE,SOLIDE,OU PERIODIQUE
+! |  XPLOT,YPLOT   |<-->| POSITIONS SUCCESSIVES DES DERIVANTS.
+! |    DX,DY       | -- | STOCKAGE DES SOUS-PAS . |
+! |    SHP         |<-->| COORDONNEES BARYCENTRIQUES 2D AU PIED DES
+! |                |    | COURBES CARACTERISTIQUES.
+! |    ELT         |<-->| NUMEROS DES ELEMENTS 2D AU PIED DES COURBES
+! |                |    | CARACTERISTIQUES.
+! |    NPLOT       | -->| NOMBRE DE DERIVANTS.
+! |    NELEM       | -->| NOMBRE D'ELEMENTS.
+! |    NELMAX      | -->| NOMBRE MAXIMAL D'ELEMENTS DANS LE MAILLAGE 2D
+! |    SURDET      | -->| VARIABLE UTILISEE PAR LA TRANSFORMEE ISOPARAM.
+! |    SENS        | -->| DESCENTE OU REMONTEE DES CARACTERISTIQUES.
+! |    SLMASK      | -->| IF .TRUE., STREAMLINES ARE CALCULATED FOR A POINT
+! |________________|____|______________________________________________|
+!  MODE: -->(DONNEE NON MODIFIEE),<--(RESULTAT),<-->(DONNEE MODIFIEE)
+!-----------------------------------------------------------------------
+!     - APPELE PAR : CARACT , DERIVE , DERLAG
+!     - PROGRAMMES APPELES : NEANT
+!
+!***********************************************************************
+!
+      USE BIEF
+!
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER         , INTENT(IN)    :: SENS,NCHDIM
+      INTEGER         , INTENT(IN)    :: NELEM,NELMAX,NPLOT,NRK,NPOIN2
+      INTEGER         , INTENT(IN)    :: IKLE(NELMAX,3)
+      INTEGER         , INTENT(IN)    :: IFABOR(NELMAX,3)
+      INTEGER         , INTENT(INOUT) :: ELT(*),NCHARA
+      DOUBLE PRECISION, INTENT(IN)    :: U(*),V(*),SURDET(NELEM)
+      DOUBLE PRECISION, INTENT(INOUT) :: XPLOT(*),YPLOT(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: SHP(3,*)
+      DOUBLE PRECISION, INTENT(IN)    :: DT
+      DOUBLE PRECISION, INTENT(IN)    :: X(*),Y(*)
+      DOUBLE PRECISION, INTENT(INOUT) :: DX(*),DY(*)
+      INTEGER, INTENT(IN)             :: IFAPAR(6,*)
+      INTEGER, INTENT(INOUT)          :: ETA(*)
+      LOGICAL, INTENT(IN)             :: ADD
+      LOGICAL, INTENT(IN), OPTIONAL   :: SLMASK(*)
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER :: IPLOT,ISP,I1,I2,I3,IEL,ISO,IFA,ISUI(3),ISUI2(3),ISPDONE
+      INTEGER IPROC,ILOC,NSP, I2DTO2D
+      DOUBLE PRECISION PAS,A1,DX1,DY1,DXP,DYP,XP,YP,DENOM
+!
+      INTRINSIC INT,MAX,MIN,SQRT
+!
+      PARAMETER ( ISUI = (/ 2 , 3 , 1 /) )
+      PARAMETER ( ISUI2 = (/ 3 , 1 , 2 /) )
+      DOUBLE PRECISION, PARAMETER :: EPSILO = -1.D-6
+      LOGICAL :: USEMASK
+      
+      INTEGER :: NSPMEAN, NSPMAX,CNTMEAN
+
+!
+!-----------------------------------------------------------------------
+!     FOR EVERY POINT
+!-----------------------------------------------------------------------
+!
+      USEMASK =  PRESENT(SLMASK)
+      NSPMEAN = 0
+      NSPMAX  = 0
+      CNTMEAN = 0
+
+      DO IPLOT=1,NPLOT
+
+        !DO NOT CALUCLATE STREAMLINE BASED ON MASK
+        IF (USEMASK) THEN
+           IF (.NOT. SLMASK(IPLOT)) THEN
+               CYCLE
+           ENDIF
+        ENDIF
+!
+        IF(ADD) THEN
+!
+          XPLOT(IPLOT)   = RECVCHAR(IPLOT)%XP
+          YPLOT(IPLOT)   = RECVCHAR(IPLOT)%YP
+          DX(IPLOT)      = RECVCHAR(IPLOT)%DX
+          DY(IPLOT)      = RECVCHAR(IPLOT)%DY
+          ELT(IPLOT)     = RECVCHAR(IPLOT)%INE
+          ETA(IPLOT)     = RECVCHAR(IPLOT)%KNE
+          NSP            = RECVCHAR(IPLOT)%NSP ! R-K STEPS TO BE FULLFILLED
+          ISPDONE        = RECVCHAR(IPLOT)%ISP ! R-K STEPS ALREADY DONE
+          IEL = ELT(IPLOT)
+          I2DTO2D = (ETA(IPLOT)-1)*NPOIN2
+          XP  = XPLOT(IPLOT)
+          YP  = YPLOT(IPLOT)
+          I1 = IKLE(IEL,1)
+          I2 = IKLE(IEL,2)
+          I3 = IKLE(IEL,3)
+          SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2))
+     &           -(Y(I3)-Y(I2))*(XP-X(I2)))*SURDET(IEL)
+          SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3))
+     &           -(Y(I1)-Y(I3))*(XP-X(I3)))*SURDET(IEL)
+          SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1))
+     &           -(Y(I2)-Y(I1))*(XP-X(I1)))*SURDET(IEL)
+!         ASSUME TO BE LOCALISED IT WILL BE SET OTHERWISE IF LOST-AGAIN
+          RECVCHAR(IPLOT)%NEPID=-1
+
+!
+        ELSE
+          IEL = ELT(IPLOT)
+!         POINTS WITH IEL=0 ARE TREATED SO THAT THE FINAL INTERPOLATION
+!         GIVES 0., AND WE SKIP TO NEXT POINT IPLOT (CYCLE)
+!         THIS WILL NOT INTERFERE WITH ELT(IPLOT)=0 GIVEN ON LIQUID BOUNDARIES
+!         BY ARRAY IFABOR, THAT MAY HAPPEN LATER
+          IF(IEL.EQ.0) THEN
+            ELT(IPLOT)=1
+            ETA(IPLOT)=0
+            SHP(1,IPLOT)=0.D0
+            SHP(2,IPLOT)=0.D0
+            SHP(3,IPLOT)=0.D0
+            CYCLE
+          ENDIF
+          I2DTO2D = (ETA(IPLOT)-1)*NPOIN2
+          I1 = IKLE(IEL,1)+I2DTO2D
+          I2 = IKLE(IEL,2)+I2DTO2D
+          I3 = IKLE(IEL,3)+I2DTO2D
+          DXP = U(I1)*SHP(1,IPLOT)+U(I2)*SHP(2,IPLOT)
+     &                            +U(I3)*SHP(3,IPLOT)
+          DYP = V(I1)*SHP(1,IPLOT)+V(I2)*SHP(2,IPLOT)
+     &                            +V(I3)*SHP(3,IPLOT)
+          NSP=MAX(1,INT(NRK*DT*SQRT((DXP**2+DYP**2)*SURDET(IEL))))
+          NSPMAX  = MAX(NSP,NSPMAX)
+          NSPMEAN = NSPMEAN+NSP
+          CNTMEAN = CNTMEAN+1
+          ISPDONE=1
+        ENDIF
+!
+        PAS = SENS * DT / NSP
+!
+!       LOOP ON RUNGE-KUTTA SUB-STEPS
+!
+!       COMPILER MUST DO NOTHING IF ISPDONE>NSP
+!       IN MODE "ADD", ISP = ISPDONE HAS NOT BEEN FULLY DONE
+!       IT IS RESTARTED HERE
+!
+        DO ISP=ISPDONE,NSP
+!
+!-----------------------------------------------------------------------
+!       LOCALISING THE ARRIVAL POINT
+!-----------------------------------------------------------------------
+!
+!       IN MODE "ADD" ITERATIONS ALREADY DONE ARE SKIPPED AND
+!                     CHARACTERISTICS GONE IN ANOTHER SUB-DOMAIN SKIPPED
+!
+        IF(ADD) THEN
+          IF(ISP.EQ.ISPDONE) GO TO 50
+          IF(RECVCHAR(IPLOT)%NEPID.NE.-1) CYCLE
+        ENDIF
+!
+        IEL = ELT(IPLOT)
+        I2DTO2D = (ETA(IPLOT)-1)*NPOIN2
+        I1 = IKLE(IEL,1)
+        I2 = IKLE(IEL,2)
+        I3 = IKLE(IEL,3)
+
+!
+        DX(IPLOT) = ( U(I1+I2DTO2D)*SHP(1,IPLOT)
+     &              + U(I2+I2DTO2D)*SHP(2,IPLOT)
+     &              + U(I3+I2DTO2D)*SHP(3,IPLOT) ) * PAS
+        DY(IPLOT) = ( V(I1+I2DTO2D)*SHP(1,IPLOT)
+     &              + V(I2+I2DTO2D)*SHP(2,IPLOT)
+     &              + V(I3+I2DTO2D)*SHP(3,IPLOT) ) * PAS
+        XP = XPLOT(IPLOT) + DX(IPLOT)
+        YP = YPLOT(IPLOT) + DY(IPLOT)
+!
+        SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2))
+     &                 -(Y(I3)-Y(I2))*(XP-X(I2))) * SURDET(IEL)
+        SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3))
+     &                 -(Y(I1)-Y(I3))*(XP-X(I3))) * SURDET(IEL)
+        SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1))
+     &                 -(Y(I2)-Y(I1))*(XP-X(I1))) * SURDET(IEL)
+!
+        XPLOT(IPLOT) = XP
+        YPLOT(IPLOT) = YP
+
+!
+        IF(ADD) THEN
+!         CONTINUOUS SETTING OF THE REACHED POSITION FOR IPLOT
+!         AND THE NUMBER OF STEPS DONE ALREADY
+          RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
+          RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
+          RECVCHAR(IPLOT)%DX=DX(IPLOT)
+          RECVCHAR(IPLOT)%DY=DY(IPLOT)
+          RECVCHAR(IPLOT)%INE=ELT(IPLOT)
+          RECVCHAR(IPLOT)%ISP=ISP
+          RECVCHAR(IPLOT)%KNE=ETA(IPLOT)
+        ENDIF
+!
+!-----------------------------------------------------------------------
+!       TEST: IS THE PATHLINE WENT OUT THE ORIGINAL ELEMENT
+!-----------------------------------------------------------------------
+!
+50      CONTINUE
+!
+        ISO = 0
+        IF(SHP(1,IPLOT).LT.EPSILO) ISO = 1
+        IF(SHP(2,IPLOT).LT.EPSILO) ISO = ISO + 2
+        IF(SHP(3,IPLOT).LT.EPSILO) ISO = ISO + 4
+!
+        IF(ISO.NE.0) THEN
+!
+!-----------------------------------------------------------------------
+!         HERE WE ARE OUT OF THE ELEMENT
+!-----------------------------------------------------------------------
+!
+          IEL = ELT(IPLOT)
+          I2DTO2D = (ETA(IPLOT)-1)*NPOIN2
+          XP = XPLOT(IPLOT)
+          YP = YPLOT(IPLOT)
+!
+!         THE 3 LINES FORMING THE TRIANGLE CUT THE PLANE INTO 7
+!         ZONES, NUMBERED FROM 0 (INSIDE THE TRIANGLE) TO 6
+!         ISO IS THE NUMBER. FOR ISO =1,2,4, THERE IS NO AMBIGUITY
+!         AS TO THE EDGE CROSSED. FOR ISO = 3, IT CAN BE EDGE 2
+!         OR 3, FOR ISO = 5 IT CAN BE EDGE 1 OR 2, FOR ISO = 6 IT
+!         CAN BE EDGE 1 OR 3.
+!         FOR CASES 3, 5 AND 6, AN INNER PRODUCT SHOWS IF THE DIRECTION
+!         OF THE DISPLACEMENT (DX,DY) IS ON THE RIGHT OR ON THE LEFT
+!         OF THE INTERSECTION BETWEEN THE TWO EDGES, SO IT GIVES
+!         THE REAL EDGE THAT HAS BEEN CROSSED
+!
+          IF(ISO.EQ.1) THEN
+            IFA = 2
+          ELSEIF (ISO.EQ.2) THEN
+            IFA = 3
+          ELSEIF (ISO.EQ.4) THEN
+            IFA = 1
+          ELSEIF (ISO.EQ.3) THEN
+            IFA = 2
+            IF(DX(IPLOT)*(Y(IKLE(IEL,3))-YP).LT.
+     &         DY(IPLOT)*(X(IKLE(IEL,3))-XP)) IFA = 3
+          ELSEIF (ISO.EQ.6) THEN
+            IFA = 3
+            IF (DX(IPLOT)*(Y(IKLE(IEL,1))-YP).LT.
+     &          DY(IPLOT)*(X(IKLE(IEL,1))-XP)) IFA = 1
+          ELSE
+!           HERE CASE ISO=5
+            IFA = 1
+            IF(DX(IPLOT)*(Y(IKLE(IEL,2))-YP).LT.
+     &         DY(IPLOT)*(X(IKLE(IEL,2))-XP)) IFA = 2
+          ENDIF
+!
+          IEL = IFABOR(IEL,IFA)
+!
+          IF(IEL.GT.0) THEN
+!
+!-----------------------------------------------------------------------
+!           HERE WE ARRIVE IN ANOTHER ELEMENT
+!-----------------------------------------------------------------------
+!
+            I1 = IKLE(IEL,1)
+            I2 = IKLE(IEL,2)
+            I3 = IKLE(IEL,3)
+!
+            ELT(IPLOT) = IEL
+            SHP(1,IPLOT) = ((X(I3)-X(I2))*(YP-Y(I2))
+     &                     -(Y(I3)-Y(I2))*(XP-X(I2)))*SURDET(IEL)
+            SHP(2,IPLOT) = ((X(I1)-X(I3))*(YP-Y(I3))
+     &                     -(Y(I1)-Y(I3))*(XP-X(I3)))*SURDET(IEL)
+            SHP(3,IPLOT) = ((X(I2)-X(I1))*(YP-Y(I1))
+     &                     -(Y(I2)-Y(I1))*(XP-X(I1)))*SURDET(IEL)
+!
+            GOTO 50
+!
+          ENDIF
+!
+!-----------------------------------------------------------------------
+!         HERE WE PASS TO NEIGHBOUR SUBDOMAIN AND COLLECT DATA
+!-----------------------------------------------------------------------
+!
+          IF(IEL.EQ.-2) THEN
+            IF(ADD) THEN
+!             A LOST-AGAIN TRACEBACK DETECTED, ALREADY HERE
+!             SET THE IMPLANTING PARAMETERS
+              IPROC=IFAPAR(IFA  ,ELT(IPLOT))
+              ILOC =IFAPAR(IFA+3,ELT(IPLOT))
+!             ANOTHER ONE AS IPID, MEANS ALSO NOT LOCALISED
+              RECVCHAR(IPLOT)%NEPID=IPROC
+              RECVCHAR(IPLOT)%INE=ILOC
+              RECVCHAR(IPLOT)%KNE=ETA(IPLOT)
+            ELSE
+              CALL COLLECT_CHAR(IPID,IPLOT,ELT(IPLOT),IFA,ETA(IPLOT),
+     &                          ETA(IPLOT),ISP,NSP,
+     &                          XPLOT(IPLOT),YPLOT(IPLOT),0.D0,0.D0,
+     &                          DX(IPLOT),DY(IPLOT),0.D0,0.D0,
+     &                          IFAPAR,NCHDIM,NCHARA)
+            ENDIF
+!           EXITING LOOP ON ISP
+            EXIT
+          ENDIF
+!
+!-----------------------------------------------------------------------
+!         SPECIAL TREATMENT FOR SOLID OR LIQUID BOUNDARIES
+!-----------------------------------------------------------------------
+!
+          DXP = DX(IPLOT)
+          DYP = DY(IPLOT)
+          I1  = IKLE(ELT(IPLOT),IFA)
+          I2  = IKLE(ELT(IPLOT),ISUI(IFA))
+          DX1 = X(I2) - X(I1)
+          DY1 = Y(I2) - Y(I1)
+!
+          IF(IEL.EQ.-1) THEN
+!
+!-----------------------------------------------------------------------
+!           HERE SOLID BOUNDARY, VELOCITY IS PROJECTED ON THE BOUNDARY
+!           AND WE GO ON
+!-----------------------------------------------------------------------
+!
+!           HERE A1 IS THE PARAMETRIC COORDINATE OF THE PROJECTED
+!           DISPLACEMENT ON SEGMENT I1----I2
+!
+            A1 = (DXP*DX1 + DYP*DY1) / (DX1**2 + DY1**2)
+!
+!           THE TOTAL DISPLACEMENT IS PROJECTED HERE, NOT THE REMAINING
+!           PART, BUT ONLY THE DIRECTION WILL BE USED
+            DX(IPLOT) = A1 * DX1
+            DY(IPLOT) = A1 * DY1
+!
+!           NOW A1 IS THE PARAMETRIC COORDINATE ON SEGMENT I1----I2
+!           OF THE POSITION OF THE ARRIVAL POINT, I.E. INTERSECTION
+!           + REMAINING DISPLACEMENT PROJECTED ON THE SEGMENT
+!           ITS VALUE MAY BE OUTSIDE THE RANGE (0,1). THE VALUE OF A1
+!           SIMPLIFIES INTO THE FOLLOWING FORMULA, BECAUSE IT IS
+!           SIMPLY VECTOR I1----P PROJECTED ON SEGMENT I1----I2
+!
+            A1 = ((XP-X(I1))*DX1+(YP-Y(I1))*DY1)/(DX1**2+DY1**2)
+            SHP(      IFA ,IPLOT) = 1.D0 - A1
+            SHP( ISUI(IFA),IPLOT) = A1
+            SHP(ISUI2(IFA),IPLOT) = 0.D0
+            XPLOT(IPLOT) = X(I1) + A1 * DX1
+            YPLOT(IPLOT) = Y(I1) + A1 * DY1
+            IF(ADD) THEN
+              RECVCHAR(IPLOT)%XP=XPLOT(IPLOT)
+              RECVCHAR(IPLOT)%YP=YPLOT(IPLOT)
+              RECVCHAR(IPLOT)%DX=DX(IPLOT)
+              RECVCHAR(IPLOT)%DY=DY(IPLOT)
+            ENDIF
+!
+            GOTO 50
+!
+          ELSEIF(IEL.EQ.0) THEN
+!
+!------------------------------------------------------------------------
+!           HERE WE HAVE A LIQUID BOUNDARY, THE CHARACTERISTIC IS STOPPED
+!------------------------------------------------------------------------
+!
+            DENOM = DXP*DY1-DYP*DX1
+            IF(ABS(DENOM).GT.1.D-12) THEN
+              A1  = (DXP*(YP-Y(I1))-DYP*(XP-X(I1))) / DENOM
+            ELSE
+              A1  = 0.D0
+            ENDIF
+            A1 = MAX(MIN(A1,1.D0),0.D0)
+            SHP(      IFA ,IPLOT) = 1.D0 - A1
+            SHP( ISUI(IFA),IPLOT) = A1
+            SHP(ISUI2(IFA),IPLOT) = 0.D0
+            XPLOT(IPLOT) = X(I1) + A1 * DX1
+            YPLOT(IPLOT) = Y(I1) + A1 * DY1
+!           THIS IS A MARKER FOR PARTICLES EXITING A DOMAIN
+!           SENS=-1 FOR BACKWARD CHARACTERISTICS
+            ELT(IPLOT) = - SENS * ELT(IPLOT)
+            EXIT
+!
+          ELSE
+!
+            WRITE(LU,*) 'UNEXPECTED CASE IN SCHAR11'
+            WRITE(LU,*) 'IEL=',IEL
+            CALL PLANTE(1)
+            STOP
+!
+          ENDIF
+!
+        ENDIF
+!
+        ENDDO
+
+      ENDDO
+!      IF(.NOT.ADD) THEN
+!        IF(NCSIZE.GT.1) NSPMAX=P_IMAX(NSPMAX)
+!        IF(NCSIZE.GT.1) NSPMEAN=P_ISUM(NSPMEAN)
+!        IF(NCSIZE.GT.1) CNTMEAN=P_ISUM(CNTMEAN)
+!        WRITE(LU,*) 'NUMBER OF SUB-ITERATIONS :',
+!     &   NSPMEAN/DBLE(CNTMEAN),NSPMAX
+!      ENDIF
+
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END SUBROUTINE SCHAR11_3D
+!-----------------------------------------------------------------------
+
 !                       **********************
                         SUBROUTINE SCHAR11_STO
 !                       **********************
@@ -6842,7 +7331,7 @@
      & DT   , IKLE,IFABOR, ELT, ETA , FRE, ELTBUF, ISUB, IELM ,
      & IELMU,NELEM,NELMAX,NOMB,NPOIN2,NDP,NRK,NPLAN,NF,
      & MESH ,NPLOT,DIM1U, SENS,SHPBUF,SHZBUF,SHFBUF,FREBUF,SIZEBUF,
-     & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG)
+     & APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,AALG,SLMASK,ATHREEDIM)
 !
 !***********************************************************************
 ! BIEF
@@ -6937,6 +7426,9 @@
 ! |   ZSTAR        | -->| COORDINATES OF TRANSFORMED MESH
 ! |                |    | (CONSTANT IN SPACE)
 ! |   YA4D         | -->| IF YES, THERE IS A FOURTH DIMENSION (FREQUENCY)
+! |   SLMASK       | -->| IF .TRUE. STREAMLINE IS CALCULATED FOR THE POINT
+! |   ATHREEDIM    | -->| IF .TRUE. 2D STREAMLINES ARE CALCULATED FOR MULTIPLE LAYERS
+
 ! |________________|____|______________________________________________
 ! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
 !
@@ -6988,6 +7480,8 @@
       LOGICAL, INTENT(IN), OPTIONAL   :: APOST,APERIO,AYA4D,ASIGMA,AALG
       INTEGER, INTENT(IN), OPTIONAL   :: ASTOCHA
       TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL, TARGET :: AVISC
+      LOGICAL, INTENT(IN), OPTIONAL   :: SLMASK(*)
+      LOGICAL, INTENT(IN), OPTIONAL   :: ATHREEDIM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -7007,6 +7501,7 @@
 !-----------------------------------------------------------------------
 !
       INTEGER NCHARA,NLOSTCHAR,NARRV,IGEN,NSEND,NLOSTAGAIN,MAXNPLOT
+      LOGICAL :: USEMASK, THREEDIM
 !
 !
 !-----------------------------------------------------------------------
@@ -7020,6 +7515,27 @@
       ELSE
         POST=.FALSE.
       ENDIF
+      
+!
+!     SETTING MASK
+!
+      IF(PRESENT(ATHREEDIM)) THEN
+        THREEDIM = ATHREEDIM
+      ELSE
+        THREEDIM =.FALSE.
+      ENDIF
+      IF(PRESENT(SLMASK)) THEN
+        USEMASK = .TRUE.
+      ELSE
+        USEMASK = .FALSE.
+      ENDIF
+
+      IF (USEMASK.AND..NOT.THREEDIM) THEN
+           WRITE (LU,*)
+     &   'SLMASK NOT IMPLEMENTED FOR ATHREEDIM .FALSE'
+           CALL PLANTE(1)
+      ENDIF
+
 !
 !     PERIODICITY FOR TOMAWAC
 !
@@ -7168,11 +7684,25 @@
      &                     IELM,VISC%R,STOCHA)
         ELSE
           IF(IELMU.EQ.11) THEN
-!
-            CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+            IF (THREEDIM) THEN
+              IF (USEMASK) THEN
+                  CALL SCHAR11_3D(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                     XCONV,YCONV,DX,DY,SHP,ELT,
+     &                     NPLOT,NELEM,NELMAX,SURDET,SENS,
+     &                     MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,NPOIN2,
+     &                     ETA,SLMASK)
+              ELSE
+                  CALL SCHAR11_3D(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+     &                     XCONV,YCONV,DX,DY,SHP,ELT,
+     &                     NPLOT,NELEM,NELMAX,SURDET,SENS,
+     &                     MESH%IFAPAR%I,NCHDIM,NCHARA,ADD,NPOIN2,ETA)
+              ENDIF
+            ELSE
+                CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                   XCONV,YCONV,DX,DY,SHP,ELT,
      &                   NPLOT,NELEM,NELMAX,SURDET,SENS,
      &                   MESH%IFAPAR%I,NCHDIM,NCHARA,ADD)
+            ENDIF
 !
           ELSEIF(IELMU.EQ.12) THEN
             CALL SCHAR12(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
@@ -7417,12 +7947,27 @@
               ELSE
 !
                 IF(IELMU.EQ.11) THEN
-!
-                  CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
+                  IF (THREEDIM) THEN
+                    IF (USEMASK) THEN
+                       CALL SCHAR11_3D(UCONV,VCONV,DT,NRK,X,Y,IKLE,
+     &                     IFABOR,XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                     NARRV,NELEM,NELMAX,SURDET,SENS,
+     &                     MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,NPOIN2,
+     &                     ETABUF,SLMASK)
+                    ELSE
+                       CALL SCHAR11_3D(UCONV,VCONV,DT,NRK,X,Y,IKLE,
+     &                     IFABOR,XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
+     &                     NARRV,NELEM,NELMAX,SURDET,SENS,
+     &                     MESH%IFAPAR%I,NCHDIM,NARRV,.TRUE.,NPOIN2,
+     &                     ETABUF)
+                    ENDIF
+                  ELSE
+                     CALL SCHAR11(UCONV,VCONV,DT,NRK,X,Y,IKLE,IFABOR,
      &                         XCONV,YCONV,DX,DY,SHPBUF,ELTBUF,
      &                         NARRV,NELEM,NELMAX,SURDET,SENS,
      &                         MESH%IFAPAR%I,NCHDIM,NARRV,
      &                         .TRUE.)
+                  ENDIF
 !
                 ELSEIF(IELMU.EQ.12) THEN
 !
@@ -7521,7 +8066,7 @@
               IF(IELM.EQ.11) THEN
 !               CALLED EVEN IF NOMB=0, IN CASE POST=.TRUE.
                 CALL INTERP_RECVCHAR_11
-     &            (U%R,1,IKLE,ELTBUF,SHPBUF,NELMAX,U%DIM1,NARRV,U%ELM,
+     &            (U%R,1,IKLE,ELTBUF,SHPBUF,NELMAX,U%DIM1,NARRV,IELMU,
      &             POST,NOMB)
               ELSEIF(IELM.EQ.41) THEN
 !               CALLED EVEN IF NOMB=0, IN CASE POST=.TRUE.
@@ -7930,7 +8475,8 @@
 !
      &(U,UTILD,SHP,SHZ,SHF,IKLE,NELMAX,NOMB,NPOIN2,
      & ELT,ETA,FRE,ISUB,NDP,NPLAN,IELM,NPLOT,DIM1U,
-     & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D)
+     & WSHP,WSHZ,WSHF,WELT,WETA,WFRE,SIZEBUF,PERIO,YA4D,
+     & UPDATE_MODE,IND_CHAR)
 !
 !***********************************************************************
 ! BIEF VERSION 6.3           24/04/97    J-M HERVOUET (LNHE)
@@ -8012,18 +8558,51 @@
       INTEGER, INTENT(INOUT)          :: WELT(SIZEBUF),WETA(SIZEBUF)
       INTEGER, INTENT(INOUT)          :: WFRE(SIZEBUF)
       LOGICAL, INTENT(IN)             :: PERIO,YA4D
+      INTEGER, INTENT(IN), OPTIONAL   :: UPDATE_MODE
+      INTEGER, INTENT(IN), OPTIONAL   :: IND_CHAR
+
+!    update_mode:: 0:  default behaviour.; characteristics are not stored on remote proc
+!    update_mode:: 1:  store characteristics now on remote proc
+!    update_mode:: 2:  characteristics are already stored; use them
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER I,ISTOP,ISTOP2,IPLOT
+      INTEGER I,ISTOP,ISTOP2,IPLOT,IERR
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN
+      INTEGER NCHARA,NLOSTCHAR,NARRV,NSEND,NLOSTAGAIN,IELMU
+      LOGICAL :: UPDATE_CHAR, STORE_CHAR, LOST_TB
 !
 !-----------------------------------------------------------------------
 !
       IF(NOMB.EQ.0) RETURN
+
+      IF (PRESENT(UPDATE_MODE)) THEN
+         SELECT CASE(UPDATE_MODE)
+            CASE (0)
+              UPDATE_CHAR = .TRUE.
+              STORE_CHAR  = .FALSE.
+            CASE (1)
+              UPDATE_CHAR = .TRUE.
+              STORE_CHAR  = .TRUE.
+            CASE (2)
+              UPDATE_CHAR = .FALSE.
+              STORE_CHAR  = .TRUE.
+            CASE DEFAULT
+              WRITE (LU,*) 'INVALID UPDATE MODE ', UPDATE_MODE
+              CALL PLANTE(1)
+         END SELECT
+         IF (STORE_CHAR) THEN
+            IF (.NOT.PRESENT(IND_CHAR))THEN
+              WRITE (LU,*) 'IND_CHAR MUST BE GIVEN'
+              CALL PLANTE(1)
+            ENDIF
+         ENDIF
+      ELSE
+         UPDATE_CHAR = .TRUE.
+         STORE_CHAR  = .FALSE.
+      ENDIF
 !
       IF(IELM.NE.11.AND.IELM.NE.41) THEN
         WRITE(LU,*) 'STREAMLINE::POST_INTERP:: ',
@@ -8130,149 +8709,259 @@
 !       INTERPOLATION FUNCTIONS, AND POSITIONS (ELEMENT, LAYER)
 !       ARE SENT BACK TO ORIGINAL SUB-DOMAINS WHERE THEYHAVE BEEN DONE.
 !
-        IF(YA4D) THEN
-          DO IPLOT=1,NPLOT
-          IF(ISUB(IPLOT).NE.IPID) THEN
-            NCHARA=NCHARA+1
-            IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
-              WRITE (LU,*) ' '
-              WRITE (LU,*) 'MODULE STREAMLINE:'
-              WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
-              WRITE (LU,*) 'SIZEBUF=',SIZEBUF
-              WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
-              WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
-              WRITE (LU,*) 'IPID=',IPID
-              CALL PLANTE(1)
-              STOP
-            ENDIF
-            HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
-            HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
-            HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
-            HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
-            HEAPCHAR(NCHARA)%IFR=FRE(IPLOT)    ! FREQUENCY THERE
-            HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
+        IF (UPDATE_CHAR) THEN
+          IF(YA4D) THEN
+            DO IPLOT=1,NPLOT
+            IF(ISUB(IPLOT).NE.IPID) THEN
+              NCHARA=NCHARA+1
+              IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
+                WRITE (LU,*) ' '
+                WRITE (LU,*) 'MODULE STREAMLINE:'
+                WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
+                WRITE (LU,*) 'SIZEBUF=',SIZEBUF
+                WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE'
+                WRITE (LU,*) 'SECURITY COEFFICIENT FOR SCARACT'
+                WRITE (LU,*) 'IPID=',IPID
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
+              HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
+              HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
+              HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
+              HEAPCHAR(NCHARA)%IFR=FRE(IPLOT)    ! FREQUENCY THERE
+              HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
 !           HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
 !           HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
-            HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
-            HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
-            HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
-            HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
-            HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! Y-DISPLACEMENT (HERE SHF)
+              HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
+              HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
+              HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
+              HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
+              HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! Y-DISPLACEMENT (HERE SHF)
 !           HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
 !
-            HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
-          ENDIF
-          ENDDO
-        ELSE
-          DO IPLOT=1,NPLOT
-          IF(ISUB(IPLOT).NE.IPID) THEN
-            NCHARA=NCHARA+1
-            IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
-              WRITE (LU,*) ' '
-              WRITE (LU,*) 'MODULE STREAMLINE:'
-              WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
-              WRITE (LU,*) 'SIZEBUF=',SIZEBUF
-              WRITE (LU,*) 'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
-              WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
-              WRITE (LU,*) 'IPID=',IPID
-              CALL PLANTE(1)
-              STOP
+              HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
             ENDIF
-            HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
-            HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
-            HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
-            HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
+            ENDDO
+          ELSE    !YA4D
+            DO IPLOT=1,NPLOT
+            IF(ISUB(IPLOT).NE.IPID) THEN
+              NCHARA=NCHARA+1
+              IF(NCHARA.GT.NCHDIM.OR.NCHARA.GT.SIZEBUF) THEN
+                WRITE (LU,*) ' '
+                WRITE (LU,*) 'MODULE STREAMLINE:'
+                WRITE (LU,*) 'NCHARA=',NCHARA,' NCHDIM=',NCHDIM
+                WRITE (LU,*) 'SIZEBUF=',SIZEBUF
+                WRITE (LU,*)
+     &             'POST_INTERP::NCHARA>NCHDIM, INCREASE NCHDIM'
+                WRITE (LU,*) 'INCREASE SECURITY COEFFICIENT FOR SCARACT'
+                WRITE (LU,*) 'IPID=',IPID
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+              HEAPCHAR(NCHARA)%MYPID=IPID        ! THE ORIGIN PID
+              HEAPCHAR(NCHARA)%NEPID=ISUB(IPLOT) ! THE NEXT PID
+              HEAPCHAR(NCHARA)%INE=ELT(IPLOT)    ! ELEMENT THERE
+              HEAPCHAR(NCHARA)%KNE=ETA(IPLOT)    ! LEVEL THERE
 !           HEAPCHAR(NCHARA)%IFR=0             ! NO FREQUENCY THERE
-            HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
+              HEAPCHAR(NCHARA)%IOR=IPLOT         ! THE ORIGIN 2D OR 3D NODE
 !           HEAPCHAR(NCHARA)%ISP=0             ! R-K STEP AS COLLECTED (NOT USED)
 !           HEAPCHAR(NCHARA)%NSP=0             ! R-K STEPS TO BE DONE  (NOT USED)
-            HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
-            HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
-            HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
-            HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
+              HEAPCHAR(NCHARA)%XP=SHP(1,IPLOT)   ! X-POSITION (HERE SHP1)
+              HEAPCHAR(NCHARA)%YP=SHP(2,IPLOT)   ! Y-POSITION (HERE SHP2)
+              HEAPCHAR(NCHARA)%ZP=SHP(3,IPLOT)   ! Z-POSITION (HERE SHP3)
+              HEAPCHAR(NCHARA)%DX=SHZ(IPLOT)     ! X-DISPLACEMENT (HERE SHZ)
 !           HEAPCHAR(NCHARA)%DY=SHF(IPLOT)     ! NO SHF HERE
 !           HEAPCHAR(NCHARA)%DZ=0.D0           ! Z-DISPLACEMENT (NOT USED)
 !
-            HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
+              HEAPCOUNTS(ISUB(IPLOT)+1)=HEAPCOUNTS(ISUB(IPLOT)+1)+1
+            ENDIF
+            ENDDO
+          ENDIF   !YA4D
+          NSEND=NCHARA
+          NLOSTCHAR=NSEND
+          LOST_TB  = P_SUM(NSEND).GT.0
+          !STORE WHETHER THERE ARE LOST_TRACEBACKS
+          IF (STORE_CHAR) THEN
+             IF (.NOT. ISALLOC_CHAR) THEN
+                ISALLOC_CHAR = .TRUE.
+                ALLOCATE(SCT_CHAR(MAX_SCT_CHAR),STAT=IERR)
+                CALL CHECK_ALLOCATE(IERR,'streamline::sct_char')
+             ENDIF
+             SCT_CHAR(IND_CHAR)%LOST_TB = LOST_TB
           ENDIF
-          ENDDO
-        ENDIF
-!
-        NSEND=NCHARA
-        NLOSTCHAR=NSEND
-!
-        IF(P_SUM(NSEND).GT.0) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
+          IF(LOST_TB) THEN ! THERE ARE LOST TRACEBACKS SOMEWHERE
 !
 !         PREPARE INITIAL SENDING OF COLLECTED LOST TRACEBACKS
 !         BASICALLY HEAPCHAR IS COPIED TO SENDCHAR...
 !
-          CALL PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
+            CALL PREP_INITIAL_SEND(NSEND,NLOSTCHAR,NCHARA)
 !
 !         NOW THE TRANSMISSION VIA ALL-TO-ALL COMMUNICATION
 !         RECVCHAR WILL BE FILLED
 !
-          CALL GLOB_CHAR_COMM()
+            CALL GLOB_CHAR_COMM()
 !
 !         COMPUTE THE NUMBER OF SET OF DATA ARRIVED
 !
-          NARRV = SUM(RECVCOUNTS)
-          ISTOP=0
-          IF(NARRV.GT.NCHDIM) THEN
-            ISTOP=1
-            WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
-          ENDIF
-          ISTOP2=0
-          IF(NARRV.GT.SIZEBUF) THEN
-            ISTOP2=1
-            WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' NCHDIM=',NCHDIM
-          ENDIF
-          ISTOP=P_SUM(ISTOP)
-          IF(ISTOP.GT.0) THEN
-            WRITE(LU,*) 'POST_INTERP'
-            WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
-     &                   ' PROCESSORS'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-          ISTOP2=P_SUM(ISTOP2)
-          IF(ISTOP2.GT.0) THEN
-            WRITE(LU,*) 'POST_INTERP'
-            WRITE(LU,*) 'SIZE OF BUFFER SIZEBUF TOO SMALL IN ',
-     &                  ISTOP2,' PROCESSORS'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
+            NARRV = SUM(RECVCOUNTS)
+            ISTOP=0
+            IF(NARRV.GT.NCHDIM) THEN
+              ISTOP=1
+              WRITE(LU,*) 'NARRV=',NARRV,' NCHDIM=',NCHDIM
+            ENDIF
+            ISTOP2=0
+            IF(NARRV.GT.SIZEBUF) THEN
+              ISTOP2=1
+              WRITE(LU,*) 'SIZEBUF=',SIZEBUF,' NCHDIM=',NCHDIM
+            ENDIF
+            ISTOP=P_SUM(ISTOP)
+            IF(ISTOP.GT.0) THEN
+              WRITE(LU,*) 'POST_INTERP'
+              WRITE(LU,*) 'TOO MANY LOST TRACEBACKS IN ',ISTOP,
+     &                     ' PROCESSORS'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+            ISTOP2=P_SUM(ISTOP2)
+            IF(ISTOP2.GT.0) THEN
+              WRITE(LU,*) 'POST_INTERP'
+              WRITE(LU,*) 'SIZE OF BUFFER SIZEBUF TOO SMALL IN ',
+     &                    ISTOP2,' PROCESSORS'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
 !
 !         RETRIEVING SHP, SHZ, ELT, ETA IN RECVCHAR
 !
-          IF(NARRV.GT.0) THEN
-            IF(YA4D) THEN
-              DO I=1,NARRV
-                WELT(I)  =RECVCHAR(I)%INE
-                WETA(I)  =RECVCHAR(I)%KNE
-                WFRE(I)  =RECVCHAR(I)%IFR
-                WSHP(1,I)=RECVCHAR(I)%XP
-                WSHP(2,I)=RECVCHAR(I)%YP
-                WSHP(3,I)=RECVCHAR(I)%ZP
-                WSHZ(I)  =RECVCHAR(I)%DX
-                WSHF(I)  =RECVCHAR(I)%DY
+            IF(NARRV.GT.0) THEN
+              IF(YA4D) THEN
+                DO I=1,NARRV
+                  WELT(I)  =RECVCHAR(I)%INE
+                  WETA(I)  =RECVCHAR(I)%KNE
+                  WFRE(I)  =RECVCHAR(I)%IFR
+                  WSHP(1,I)=RECVCHAR(I)%XP
+                  WSHP(2,I)=RECVCHAR(I)%YP
+                  WSHP(3,I)=RECVCHAR(I)%ZP
+                  WSHZ(I)  =RECVCHAR(I)%DX
+                  WSHF(I)  =RECVCHAR(I)%DY
 !               TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
-                RECVCHAR(I)%NEPID=-1
-              ENDDO
-            ELSE
-              DO I=1,NARRV
-                WELT(I)  =RECVCHAR(I)%INE
-                WETA(I)  =RECVCHAR(I)%KNE
-                WSHP(1,I)=RECVCHAR(I)%XP
-                WSHP(2,I)=RECVCHAR(I)%YP
-                WSHP(3,I)=RECVCHAR(I)%ZP
-                WSHZ(I)  =RECVCHAR(I)%DX
+                  RECVCHAR(I)%NEPID=-1
+                ENDDO
+              ELSE
+                DO I=1,NARRV
+                  WELT(I)  =RECVCHAR(I)%INE
+                  WETA(I)  =RECVCHAR(I)%KNE
+                  WSHP(1,I)=RECVCHAR(I)%XP
+                  WSHP(2,I)=RECVCHAR(I)%YP
+                  WSHP(3,I)=RECVCHAR(I)%ZP
+                  WSHZ(I)  =RECVCHAR(I)%DX
 !               TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
-                RECVCHAR(I)%NEPID=-1
-              ENDDO
-            ENDIF
+                  RECVCHAR(I)%NEPID=-1
+                ENDDO
+              ENDIF !YA4D
+            ENDIF  !NARRV
+           !Store weight is special array for future use
+            IF (STORE_CHAR) THEN
+               IF (IND_CHAR.GT.MAX_SCT_CHAR) THEN
+                  WRITE (LU,*) 'TOO MANY CHARACTERISTICS STORED'
+                  CALL PLANTE(1)
+               ENDIF
+               IF (SCT_CHAR(IND_CHAR)%ISALLOC) THEN
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%WELT,STAT=IERR)
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%WSHP,STAT=IERR)
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%MYPID,STAT=IERR)
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%IOR,STAT=IERR)
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%RECVCOUNTS,STAT=IERR)
+                  DEALLOCATE(SCT_CHAR(IND_CHAR)%HEAPCOUNTS,STAT=IERR)
+                  SCT_CHAR(IND_CHAR)%ISALLOC = .FALSE.
+               ENDIF
+               SCT_CHAR(IND_CHAR)%ISALLOC = .TRUE.
+               ALLOCATE(SCT_CHAR(IND_CHAR)%WELT(NARRV),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%welt')
+               ALLOCATE(SCT_CHAR(IND_CHAR)%WSHP(3,NARRV),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%wshp')
+               ALLOCATE(SCT_CHAR(IND_CHAR)%MYPID(NARRV),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%mypid')
+               ALLOCATE(SCT_CHAR(IND_CHAR)%IOR(NARRV),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%ior')
+               ALLOCATE(SCT_CHAR(IND_CHAR)%RECVCOUNTS(NCSIZE),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%rcvcnt')
+               ALLOCATE(SCT_CHAR(IND_CHAR)%HEAPCOUNTS(NCSIZE),STAT=IERR)
+               CALL CHECK_ALLOCATE(IERR,'streamline::sct_char%hppcnt')
+
+               SCT_CHAR(IND_CHAR)%ISALLOC = .TRUE.
+               SCT_CHAR(IND_CHAR)%NARRV = NARRV
+               SCT_CHAR(IND_CHAR)%NLOSTCHAR = NLOSTCHAR
+
+               DO I=1,NARRV
+                  SCT_CHAR(IND_CHAR)%WELT(I) = WELT(I)
+               ENDDO
+               DO I=1,NARRV
+                  SCT_CHAR(IND_CHAR)%WSHP(:,I) = WSHP(:,I)
+               ENDDO
+               DO I=1,NARRV
+                  SCT_CHAR(IND_CHAR)%MYPID(I) = RECVCHAR(I)%MYPID
+               ENDDO
+               DO I=1,NARRV
+                  SCT_CHAR(IND_CHAR)%IOR(I) = RECVCHAR(I)%IOR
+               ENDDO
+               DO I=1,NCSIZE
+                  SCT_CHAR(IND_CHAR)%RECVCOUNTS(I) = RECVCOUNTS(I)
+               ENDDO
+               DO I=1,NCSIZE
+                  SCT_CHAR(IND_CHAR)%HEAPCOUNTS(I) = HEAPCOUNTS(I)
+               ENDDO
+            ENDIF  !STORE_CHAR
+         ENDIF  !  LOST_TB
+       ENDIF !  UPDATE_CHAR
+              !NOW WSHP AND WELT ARE STORED
+              ! could be optimized further
+          IF (STORE_CHAR.AND..NOT.UPDATE_CHAR) THEN
+             LOST_TB = SCT_CHAR(IND_CHAR)%LOST_TB
+             NLOSTCHAR = SCT_CHAR(IND_CHAR)%NLOSTCHAR
           ENDIF
-!
+          IF (LOST_TB) THEN
+           IF (STORE_CHAR.AND..NOT.UPDATE_CHAR) THEN
+              IF (.NOT. ISALLOC_CHAR) THEN
+                  WRITE (LU,*) 'NO CHARACTERISTICS STORED'
+                  CALL PLANTE(1)
+              ENDIF
+              IF (.NOT. SCT_CHAR(IND_CHAR)%ISALLOC ) THEN
+                  WRITE (LU,*) 'CHARACTERISTIC ',IND_CHAR,' NOT STORED'
+                  CALL PLANTE(1)
+              ENDIF
+
+              !SEE COLLECT_CHAR
+              DO I=1,NCSIZE
+                  RECVCOUNTS(I) = SCT_CHAR(IND_CHAR)%RECVCOUNTS(I)
+              ENDDO
+              DO I=1,NCSIZE
+                  HEAPCOUNTS(I) = SCT_CHAR(IND_CHAR)%HEAPCOUNTS(I)
+              ENDDO
+
+              NARRV =  SCT_CHAR(IND_CHAR)%NARRV
+
+              DO I=1,NARRV
+                 RECVCHAR(I)%MYPID=SCT_CHAR(IND_CHAR)%MYPID(I)
+
+              ENDDO
+              DO I=1,NARRV
+                 RECVCHAR(I)%IOR=SCT_CHAR(IND_CHAR)%IOR(I)
+              ENDDO
+!               TO TRIGGER INTERPOLATION (SEE IN INTERP_RECVCHAR...)
+              DO I=1,NARRV
+                 RECVCHAR(I)%NEPID=-1
+              ENDDO
+              DO I=1,NARRV
+                  WELT(I) = SCT_CHAR(IND_CHAR)%WELT(I)
+              ENDDO
+              DO I=1,NARRV
+                  WSHP(:,I) = SCT_CHAR(IND_CHAR)%WSHP(:,I)
+              ENDDO
+       ENDIF !  store_char
+       
+
 !         LOCAL INTERPOLATION BEFORE SENDING BACK THE RESULT
 !         PARADOXICALLY HERE PARAMETER POST IS SET TO .FALSE.
 !         BECAUSE SHP, ETC. ARE ALREADY SAVED ONCE FOR ALL CALLS
@@ -8280,8 +8969,14 @@
           IF(NARRV.GT.0) THEN
             IF(U%TYPE.EQ.2) THEN
               IF(IELM.EQ.11) THEN
+                !SPECIAL SITUATION FOR 2D/3D INTERPOLATION
+                IF (U%ELM.EQ.41) THEN
+                  IELMU = 11
+                ELSE
+                  IELMU = U%ELM
+                ENDIF
                 CALL INTERP_RECVCHAR_11
-     &         (U%R,1,IKLE,WELT,WSHP,NELMAX,U%DIM1,NARRV,U%ELM,
+     &         (U%R,1,IKLE,WELT,WSHP,NELMAX,U%DIM1,NARRV,IELMU,
      &          .FALSE.,NOMB)
               ELSEIF(IELM.EQ.41) THEN
                 CALL INTERP_RECVCHAR_41

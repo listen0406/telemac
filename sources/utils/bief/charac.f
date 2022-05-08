@@ -9,7 +9,7 @@
      &  ETA   , FRE    , IT3   , ISUB   , FREBUF, MESH   ,
      &  NELEM2, NELMAX2, IKLE2 , SURDET2, AM1   , RHS    , SLV    ,
      &  AGGLO , LISTIN , NGAUSS, UNSV   , OPTCHA, POST   , PERIO  ,
-     &  YA4D  , SIGMA  , STOCHA, VISC )
+     &  YA4D  , SIGMA  , STOCHA, VISC, NPOINTRA, ATHREEDIM )
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -98,6 +98,7 @@
 !| NOMB           |-->| NUMBER OF VARIABLES TO BE ADVECTED
 !| NPLAN          |-->| NUMBER OF PLANES IN THE 3D MESH OF PRISMS
 !| NPOIN2         |-->| NUMBER OF POINTS IN THE 2D MESH
+
 !| OPTCHA         |-->| OPTION FOR THE FORM OF CHARACTERISTICS
 !|                |   | 1 : STRONG (CLASSICAL) FORM
 !|                |   | 2 : BACKWARD WEAK FORM
@@ -157,8 +158,10 @@
       TYPE(SLVCFG)    , INTENT(INOUT)        :: SLV
 !
       LOGICAL, INTENT(IN), OPTIONAL          :: POST,PERIO,YA4D,SIGMA
-      INTEGER, INTENT(IN), OPTIONAL          :: STOCHA
-      TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL, TARGET :: VISC
+      INTEGER, INTENT(IN), OPTIONAL          :: STOCHA, NPOINTRA
+      TYPE(BIEF_OBJ), INTENT(IN), OPTIONAL, TARGET :: VISC      
+      LOGICAL, INTENT(IN), OPTIONAL          :: ATHREEDIM
+
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -170,8 +173,8 @@
       TYPE(BIEF_OBJ), POINTER :: PT_FTILD,PT_SHPBUF
       INTEGER, DIMENSION(:), POINTER :: IFA
       DOUBLE PRECISION, DIMENSION(:), POINTER :: PT_SHP,PT_SHZ
-      INTEGER I,NPT,DIM1F,IPLAN,NG,NRK
-      LOGICAL QUAD,QUAB,APOST,APERIO,AYA4D,ASIGMA
+      INTEGER I,NPT,DIM1F,IPLAN,NG,NRK,ANPOINTRA, IPOIN2,IPOIN3
+      LOGICAL QUAD,QUAB,APOST,APERIO,AYA4D,ASIGMA,THREEDIM
       INTRINSIC MIN
 !
 !-----------------------------------------------------------------------
@@ -232,6 +235,25 @@
         APOST=POST
       ELSE
         APOST=.FALSE.
+      ENDIF
+
+!
+!     SEPARATE ARRAY FOR STREAMLINES
+!
+      IF(PRESENT(NPOINTRA)) THEN
+        ANPOINTRA=NPOINTRA
+      ELSE
+        ANPOINTRA=MESH%NPOIN
+      ENDIF
+
+!
+!     ENABLING LAYERED CALCULATIONS OF 3D STREAMLINES
+!
+
+      IF(PRESENT(ATHREEDIM)) THEN
+        THREEDIM = ATHREEDIM
+      ELSE
+        THREEDIM =.FALSE.
       ENDIF
 !
 !     PERIODICITY FOR TOMAWAC
@@ -340,7 +362,7 @@
 !       T7 WILL BE USED AS SHZBUF(SIZEBUF)
         SIZEBUF=MIN(SIZEBUF,T7%MAXDIM1)
 !       IT3 WILL BE USED AS ELTBUF
-        SIZEBUF=MIN(SIZEBUF,NPOIN)
+        SIZEBUF=MIN(SIZEBUF,ANPOINTRA)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -433,6 +455,18 @@
           CALL GTSH11(SHP%R,ELT,IKLE2%I,MESH%ELTCAR%I,NPOIN2,
      &                NELEM2,NELMAX2,MESH%NSEG,QUAB,QUAD)
           DIM1F=NPT
+          IF (THREEDIM.AND. NPLAN.GT.1)  THEN
+          !COPY STARTING POINTS TO HIGHER LAYERS
+             DO IPLAN=2,NPLAN
+               DO IPOIN2 = 1,NPOIN2
+                IPOIN3 = IPOIN2 +(IPLAN-1)*NPOIN2
+                ELT(IPOIN3) = ELT(IPOIN2)
+                SHP%R(3*(IPOIN3-1)+1)=SHP%R(3*(IPOIN2-1)+1)
+                SHP%R(3*(IPOIN3-1)+2)=SHP%R(3*(IPOIN2-1)+2)
+                SHP%R(3*(IPOIN3-1)+3)=SHP%R(3*(IPOIN2-1)+3)
+               ENDDO
+             ENDDO
+          ENDIF
         ELSEIF(IELM.EQ.41) THEN
 !         STARTING Z OF POINTS (T3=ZCONV)
           DO IPLAN=1,NPLAN
@@ -469,7 +503,8 @@
      &             3,NRK,NPLAN,NF,MESH,NPT,DIM1F,-1,
 !                  SHPBUF      SHZBUF      SHFBUF
      &             PT_SHPBUF%R,T7%R       ,T10%R,FREBUF,SIZEBUF,
-     &             APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC)
+     &             APOST,APERIO,AYA4D,ASIGMA,ASTOCHA,AVISC,
+     &             ATHREEDIM = THREEDIM)
 !
       IF(OPTCHA.GT.1) THEN
 !
