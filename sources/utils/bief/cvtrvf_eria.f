@@ -156,6 +156,17 @@
       DOUBLE PRECISION, POINTER :: FLOP1(:),FLOP2(:),FLOP3(:)
       DOUBLE PRECISION, POINTER :: DTLIM1(:),DTLIM2(:),DTLIM3(:)
       DOUBLE PRECISION, POINTER :: SVOL1(:),SVOL2(:),SVOL3(:)
+      !FOR FLUXES
+      INTEGER :: IOPT_FLUX
+      !POSSIBILITIES
+      ! 0.) DEFAULT OPTION: ADVECTION USING FLUX Q = UH; ADVECTED QUANTITY C IS DEPTH-AVERAGED
+      ! 1.) ADVECTION USING FLUX Q = U; U DOES NOT NEED TO BE CONSERVATIVE; ADVECTED QUANTITY C IS DEPTH-AVERAGED
+      ! 2.) ADVECTION USING FLUX Q = U; U DOES NOT NEED TO BE CONSERVATIVE; ADVECTED QUANTITY IS CHI = CH (DEPTH INTEGRATED CONCENTRARTION)
+      ! SPECIFY BY SETTING IOPT TO 20 AND 30
+      TYPE(BIEF_OBJ), SAVE :: T8
+      !TODO: ADD AS USER INPUT,S USCH THAT IT CAN BE USER DEFINED
+      DOUBLE PRECISION, PARAMETER :: HMIN = 0.01D0
+      LOGICAL , SAVE :: DEJA = .FALSE.
 !
 !-----------------------------------------------------------------------
 !
@@ -170,6 +181,11 @@
       IF(.NOT.DEJA_CPOS) THEN
         ALLOCATE(INDIC_CPOS(NELEM))
         DEJA_CPOS=.TRUE.
+      ENDIF
+
+      IF (.NOT.DEJA) THEN
+          CALL BIEF_ALLVEC(1,T8  ,'T8    ',MESH%TYPELM,1,2,MESH)
+          DEJA = .TRUE.
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -202,12 +218,54 @@
 !
 !     EXTRACTING OPTIONS, AND CONTROL
 !
-      IOPT2=IOPT/10
+
+      IF (IOPT.GE.30) THEN
+         IOPT_FLUX = 2
+         IOPT2 = 0
+      ELSEIF (IOPT.GE.20) THEN
+         IOPT_FLUX = 1
+         IOPT2 = 0
+      ELSE
+         IOPT_FLUX = 0
+         IOPT2=IOPT_FLUX/10
+      ENDIF
+
       IF(IOPT2.NE.0.AND.IOPT2.NE.1) THEN
         WRITE(LU,*) 'CVTRVF_ERIA: OPTION IOPT2 UNKNOWN: ',IOPT2
         CALL PLANTE(1)
         STOP
       ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!
+!     COMPATIBILITY CHECKS; SOMEONE HAS TO RELAX SOME OF THESE LATER
+!
+      SELECT CASE (IOPT_FLUX)
+         CASE (0)
+         CASE (1,2)
+            IF (YASMH) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH SOURCES'
+               CALL PLANTE(1)
+            ENDIF
+            IF (RAIN) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH RAIN'
+               CALL PLANTE(1)
+            ENDIF
+            IF (IOPT2.EQ.1) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH IOPT2.EQ.1'
+               CALL PLANTE(1)
+            ENDIF
+
+         CASE DEFAULT
+             WRITE (LU,*) 'INVALID OPTION FOR IOPT_FLUX ', IOPT_FLUX
+             WRITE (LU,*) 'SHOULD BE BETWEEN 0 AND 2'
+             CALL PLANTE(1)
+      END SELECT
+
 !
 !-----------------------------------------------------------------------
 !
@@ -235,6 +293,7 @@
       CALL CPSTVC(H,T5)
       CALL CPSTVC(H,T6)
       CALL CPSTVC(H,T7)
+      CALL CPSTVC(H,T8)
 !
 !     T2 WILL BE THE ASSEMBLED FLBOR, INITIALISATION HERE
 !     IS USELESS EXCEPT THAT PARCOM MAY ADD UNDEFINED
@@ -244,9 +303,19 @@
 !     OPTIONAL COMPUTATION OF BOUNDARY FLUXES
       IF(.NOT.YAFLBOR) THEN
 !       MASK=8 FOR LIQUID BOUNDARIES
-        CALL VECTOR(FLBOR,'=','FLUBDF          ',1,1.D0,
+        SELECT CASE (IOPT_FLUX)
+           CASE (0)
+           !DEFAULT OPTION: DEPTH INTEGRATED CURRENT
+           CALL VECTOR(FLBOR,'=','FLUBDF          ',1,1.D0,
      &              HPROP,HPROP,HPROP,
      &              UDEL , VDEL, VDEL,MESH,.TRUE.,MASKTR%ADR(8)%P)
+           CASE (1,2)
+              !USING-DEPTH AVERAGED CURRENT
+              ! NOTE THAT HPROP IS A DUMMY HERE
+               CALL VECTOR(FLBOR,'=','FLUBOR          ',1,1.D0,
+     &            HPROP,HPROP,HPROP,
+     &            UDEL,VDEL,HPROP,MESH,.TRUE.,MASKTR%ADR(1)%P)
+        END SELECT
       ENDIF
 !     BOUNDARY FLUXES : ADDING THE ENTERING (NEGATIVE) FLUXES
 !     FIRST PUTTING FLBOR (BOUNDARY) IN T2 (DOMAIN)
@@ -262,7 +331,13 @@
         ELSEIF(LIMTRA(I).EQ.KDDL.AND.T2%R(N).LT.0.D0) THEN
           LIMTRA(I)=KDIR
 !         HERE FBOR MAY NOT HAVE BEEN GIVEN, FN TAKEN
-          FBOR%R(I)=FN%R(N)
+          IF (IOPT_FLUX.EQ.2) THEN
+              !DEPTH-INTEGRATED CONCENTRATION
+              FBOR%R(I)=FN%R(N)*HN%R(N)
+          ELSE
+              !DEPTH-AVERAGED CONCENTRATION
+              FBOR%R(I)=FN%R(N)
+          ENDIF
         ELSE
 !         INITIALISING FLBORTRA FOR POINTS NOT KDIR AND KDDL
           FLBORTRA%R(I)=0.D0
@@ -271,18 +346,39 @@
 !
 !     INITIALIZING F AND INITIAL H
 !
-      CALL OS('X=Y     ',X=F,Y=FN)
-      CALL OS('X=Y     ',X=HT,Y=HN)
+      SELECT CASE (IOPT_FLUX)
+         CASE (0)
+           !STANDARD FORM
+           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=Y     ',X=HT,Y=HN)
+         CASE (1)
+           !STANDARD FORM USING DEPTH AVERAGED FLUX
+           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=C     ',X=HT,C=1.0D0)
+         CASE (2)
+           !DEPTH INTEGRATED FROM
+!           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=YZ    ',X=F,Y=FN,Z=HN)
+           CALL OS('X=C     ',X=HT,C=1.0D0)
+      END SELECT
 !
 !     FLUXES
 !
-      FORMUL='HUGRADP         '
-      IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
+      SELECT CASE (IOPT_FLUX)
+         CASE (0)
+             FORMUL='HUGRADP         '
+             IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
+          CASE (1,2)
+            !USING  DUDX
+            !     VECTOR U GRAD(PSI)
+             FORMUL='VGRADP          '
+      END SELECT
 !     COMPUTING THE FLUXES LEAVING NODES
-      CALL VECTOR(T1,'=',FORMUL,H%ELM,-1.D0,
+      CALL VECTOR(T8,'=',FORMUL,H%ELM,-1.D0,
      &            HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
 !                 T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
 !                 BUT TO GET THE NON ASSEMBLED FORM MESH%W
+      IF(NCSIZE.GT.1) CALL PARCOM(T8,2,MESH)  
 !     COPYING EBE FLUXES INTO FLOPOINT
       DO I=1,NELEM
         FLOP1(I)=MESH%W%R(I)
@@ -299,6 +395,20 @@
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM2_SEG(FXMAT,FXMAT,FXMAT,MESH%NSEG,1,2,1,MESH,1,11)
       ENDIF
+
+      IF (IOPT_FLUX.GT.0) THEN
+          ! DIVIDE VELOCITY GRADIENT BY SURFACE AREA,
+          ! TO USE AS EXTRA SOURCE TO MAKE THE CALCULATION CONSERVATIVE
+          CALL OS('X=XY    ',X=T8,Y=UNSV2D)
+          !SET GRADIENTS AT THE BOUNDARY TO ZERO, AS THE VALUES SEEM WRONG ON THE BOUNDARY
+          ! SOMEONE WHO UNDERSTAND THAN BETTER I DO  SHOULD INVESTIGATE WHY
+          DO IPTFR = 1,NPTFR
+             N=MESH%NBOR%I(IPTFR)
+             T8%R(N) = 0.0D0
+          ENDDO
+      ENDIF
+
+
 !     CHANGING FLUXES FROM POINTS INTO N FLUXES BETWEEN POINTS
       DO IELEM = 1,NELEM
         A1 = ABS(FLOP1(IELEM))
@@ -356,7 +466,8 @@
           ENDIF
         ENDDO
       ENDIF
-!
+
+!     IMDC, ABR: THIS LOOP IS VALID FOR ALL THREE CASE OF IOPT_FLUX.
       DO IPTFR=1,NPTFR
         I=NBOR(IPTFR)
         HT%R(I)=HT%R(I)-DT*UNSV2D%R(I)*MIN(T2%R(I),0.D0)
@@ -1175,6 +1286,26 @@
         CPREV=C
         IF(NITER.LT.NITMAX) GO TO 777
       ENDIF
+
+
+!----------------------------------------------------------------------
+
+!
+! CORRECTING FOR NON-MASS CONSERVATIVE VELOCITY FIELD
+!
+      IF (IOPT_FLUX.GT.0) THEN
+         ! ADD NON-MASS CONSERVAITIOVE PART AS SOURCE
+         ! IMPLICIT SCHEME FOR DECREASING TERM
+         ! EXPLICITY FOR INCREASING TERM
+         DO I=1,NPOIN
+           IF(T1%R(I).GT.0.0D0) THEN
+               F%R(I)=F%R(I)/(1.0D0+DT*T8%R(I))
+           ELSE
+               F%R(I)=F%R(I)*(1.0D0-DT*T8%R(I))
+           ENDIF
+         ENDDO
+      ENDIF
+
 !
 !     ADDING THE NEGATIVE SOURCES
 !
@@ -1234,6 +1365,18 @@
           FLBORTRA%R(IPTFR)=FLBOR%R(IPTFR)*F%R(I)
         ENDIF
       ENDDO
+
+!
+!    CONVERT BACK TO DEPTH AVERAGED CONCENTRATIONS
+!    NOW USE NEW UPDATED WATER DEPTH
+!    THIS DONE AFTER UPDATING THE BOUDARIES (WHERE F IS USED)
+!
+      IF (IOPT_FLUX.EQ.2) THEN
+          DO I=1,NPOIN
+            F%R(I) = F%R(I)/MAX(H%R(I),HMIN)
+          ENDDO
+      ENDIF
+
 !
       IF(TESTING) THEN
         C=0.D0
@@ -1306,6 +1449,7 @@
 103   FORMAT(' CVTRVF_ERIA (SCHEME ERIA, 15): ',1I3,' ITERATIONS',
      &  ' = MAXIMUM',
      &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
+
 !
 !-----------------------------------------------------------------------
 !

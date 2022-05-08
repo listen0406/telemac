@@ -141,6 +141,18 @@
       DOUBLE PRECISION, PARAMETER :: TIERS=1.D0/3.D0
       LOGICAL, PARAMETER :: TESTING = .FALSE.
       DOUBLE PRECISION, PARAMETER :: EPS_FLUX = 1.D-15
+
+
+      !FOR FLUXES
+      INTEGER :: IOPT_FLUX
+      !POSSIBILITIES
+      ! 0.) DEFAULT OPTION: ADVECTION USING FLUX Q = UH; ADVECTED QUANTITY C IS DEPTH-AVERAGED
+      ! 1.) ADVECTION USING FLUX Q = U; U DOES NOT NEED TO BE CONSERVATIVE; ADVECTED QUANTITY C IS DEPTH-AVERAGED
+      ! 2.) ADVECTION USING FLUX Q = U; U DOES NOT NEED TO BE CONSERVATIVE; ADVECTED QUANTITY IS CHI = CH (DEPTH INTEGRATED CONCENTRARTION)
+      ! SPECIFY BY SETTING IOPT TO 20 AND 30
+      TYPE(BIEF_OBJ), SAVE :: HPROP_TMP
+      !TODO: ADD AS USER INPUT,S USCH THAT IT CAN BE USER DEFINED
+      DOUBLE PRECISION, PARAMETER :: HMIN = 0.01D0
 !
 !-----------------------------------------------------------------------
 !
@@ -166,8 +178,25 @@
 !
 !     EXTRACTING OPTIONS, AND CONTROL
 !
-      IOPT2=IOPT/10
-      IOPT1=IOPT-10*IOPT2
+! NEW OPTIONS
+!  IOPT_FLUX = 0
+
+      IF (IOPT.GE.30) THEN
+         IOPT_FLUX = 2
+         IOPT2 = 0
+         IOPT1=(IOPT)-30
+      ELSEIF (IOPT.GE.20) THEN
+         IOPT_FLUX = 1
+         IOPT2 = 0
+         IOPT1=(IOPT)-20
+      ELSE
+         IOPT_FLUX = 0
+         IOPT2=IOPT_FLUX/10
+         IOPT1=IOPT-10*IOPT2
+      ENDIF
+
+!      write (lu,*) 'iopt: ',iopt, iopt1,iopt2,iopt_flux
+
       IF(IOPT1.LT.0.OR.IOPT1.GT.3) THEN
         WRITE(LU,*) 'CVTRVF_NERD: OPTION IOPT1 UNKNOWN: ',IOPT1
         CALL PLANTE(1)
@@ -178,6 +207,56 @@
         CALL PLANTE(1)
         STOP
       ENDIF
+
+!
+!-----------------------------------------------------------------------
+!
+!
+!     COMPATIBILITY CHECKS; SOMEONE HAS TO RELAX SOME OF THESE LATER
+!
+      SELECT CASE (IOPT_FLUX)
+         CASE (0)
+         CASE (1,2)
+            IF (YASMH) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH SOURCES'
+               CALL PLANTE(1)
+            ENDIF
+            IF (RAIN) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH RAIN'
+               CALL PLANTE(1)
+            ENDIF
+            ! THIS ONE MAY BE REMOVED LATER
+            IF (FLUX_GIVEN) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' NEEDS TO RECALCULATE THE FLUX'
+               CALL PLANTE(1)
+            ENDIF
+            !THIS ONE ALSO
+!            IF (YAFLBOR) THEN
+!               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+!     &          ' NEEDS TO RECALCULATE THE BOUNDARY FLUX'
+!               CALL PLANTE(1)
+!            ENDIF
+            IF (YAFLULIM) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH FLULIM'
+               CALL PLANTE(1)
+            ENDIF
+            IF (IOPT2.EQ.1) THEN
+               WRITE (LU,*) 'IOPT_FLUX ',IOPT_FLUX,
+     &          ' CANNOT BE USED WITH IOPT2.EQ.1'
+               CALL PLANTE(1)
+            ENDIF
+
+         CASE DEFAULT
+             WRITE (LU,*) 'INVALID OPTION FOR IOPT_FLUX ', IOPT_FLUX
+             WRITE (LU,*) 'SHOULD BE BETWEEN 0 AND 2'
+             CALL PLANTE(1)
+      END SELECT
+
+
 !
 !-----------------------------------------------------------------------
 !
@@ -214,11 +293,22 @@
 !
 !     OPTIONAL COMPUTATION OF FLUXES AT BOUNDARIES
 !
-      IF(.NOT.YAFLBOR) THEN
+
+      IF(.NOT.YAFLBOR.OR.IOPT_FLUX.GT.0) THEN
 !       MASK=8 FOR LIQUID BOUNDARIES
-        CALL VECTOR(FLBOR,'=','FLUBDF          ',1,1.D0,
+        SELECT CASE (IOPT_FLUX)
+           CASE (0)
+             !DEFAULT OPTION: DEPTH INTEGRATED CURRENT
+               CALL VECTOR(FLBOR,'=','FLUBDF          ',1,1.D0,
      &              HPROP,HPROP,HPROP,
      &              UDEL , VDEL, VDEL,MESH,.TRUE.,MASKTR%ADR(8)%P)
+           CASE (1,2)
+              !USING-DEPTH AVERAGED CURRENT
+              ! NOTE THAT HPROP IS A DUMMY HERE
+               CALL VECTOR(FLBOR,'=','FLUBOR          ',1,1.D0,
+     &            HPROP,HPROP,HPROP,
+     &            UDEL,VDEL,HPROP,MESH,.TRUE.,MASKTR%ADR(1)%P)
+        END SELECT
       ENDIF
 !
 !     BOUNDARY FLUXES : ADDING THE ENTERING (NEGATIVE) FLUXES
@@ -238,7 +328,13 @@
 !         IN THIS CASE THE PRESCRIBED VALUE MAY NOT HAVE BEEN GIVEN
 !         FN IS TAKEN HERE
           LIMTRA(I)=KDIR
-          FBOR%R(I)=FN%R(N)
+          IF (IOPT_FLUX.EQ.2) THEN
+              !DEPTH-INTEGRATED CONCENTRATION
+              FBOR%R(I)=FN%R(N)*HN%R(N)
+          ELSE
+              !DEPTH-AVERAGED CONCENTRATION
+              FBOR%R(I)=FN%R(N)
+          ENDIF
         ELSE
 !         INITIALISING FLBORTRA FOR OTHER POINTS
           FLBORTRA%R(I)=0.D0
@@ -247,25 +343,72 @@
 !
 !     COMPUTING FLUXES
 !
+
       IF(.NOT.FLUX_GIVEN) THEN
-        FORMUL='HUGRADP         '
-        IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
-!       COMPUTING FLUXES LEAVING NODES
-        CALL VECTOR(T1,'=',FORMUL,H%ELM,-1.D0,
+        SELECT CASE (IOPT_FLUX)
+          CASE (0)
+          !CLASICAL TREATEMENT
+          FORMUL='HUGRADP         '
+          IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
+!            COMPUTING FLUXES LEAVING NODES
+          CALL VECTOR(T1,'=',FORMUL,H%ELM,-1.D0,
      &              HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
 !                   T1 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
 !                   BUT TO GET THE NON ASSEMBLED FORM MESH%W
 !       COMPUTING FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
 !       FXMAT IS NOT ASSEMBLED IN //
-        CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
+          CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
      &                  MESH%ELTSEG%I,MESH%ORISEG%I,
      &                  MESH%IKLE%I,.TRUE.,IOPT1)
-!       LIMITATION OF FLUXES (IF REQUESTED, E.G. USED BY SISYPHE)
-        IF(YAFLULIM) THEN
-          DO I=1,MESH%NSEG
-            FXMAT(I)=FXMAT(I)*FLULIM(I)
-          ENDDO
-        ENDIF
+  !       LIMITATION OF FLUXES (IF REQUESTED, E.G. USED BY SISYPHE)
+          IF(YAFLULIM) THEN
+            DO I=1,MESH%NSEG
+              FXMAT(I)=FXMAT(I)*FLULIM(I)
+            ENDDO
+          ENDIF
+          CASE (1,2)
+            !USING  DUDX
+            !     VECTOR U GRAD(PSI)
+            
+!change ABR May 2022. Previously, T3 contained the result of VGRADP directly. However, this let to issues at the boundary. 
+!Calculating using GRAFF on UDEL and VDEL solves this. HOwever, the waitin of the velocities is slighly different. More tests are needed.
+          FORMUL='GRADF          X'
+          CALL VECTOR(T3,'=',FORMUL,H%ELM,-1.D0,
+     &              UDEL,DM1,UDEL,UDEL,UDEL,UDEL,MESH,MSK,MASKEL)
+          FORMUL='GRADF          Y'
+          CALL VECTOR(T3,'+',FORMUL,H%ELM,-1.D0,
+     &              VDEL,DM1,VDEL,VDEL,VDEL,VDEL,MESH,MSK,MASKEL)
+          FORMUL='VGRADP          '
+          CALL VECTOR(T1,'=',FORMUL,H%ELM,-1.D0,
+     &              HPROP,DM1,ZCONV,UDEL,VDEL,VDEL,MESH,MSK,MASKEL)
+  !                   T3 IS USED AS AN ASSEMBLED VECTOR TO FORCE MASS
+  !                    CONVERSATION IN A NON-DIVERGENCE FREE VELOCITY FIELD
+  !                   IT IS ALSO USED TO GET THE NON ASSEMBLED FORM MESH%W
+  !       COMPUTING FLUXES BY SEGMENT (TE1 SUIVI DE FALSE NON UTILISE)
+  !       FXMAT IS NOT ASSEMBLED IN //
+  
+
+
+
+
+          CALL FLUX_EF_VF(FXMAT,MESH%W%R,MESH%NSEG,NELEM,NELMAX,
+     &                  MESH%ELTSEG%I,MESH%ORISEG%I,
+     &                  MESH%IKLE%I,.TRUE.,IOPT1)
+          !DIVIDE BY SURFACE AREA
+          CALL OS('X=CXY    ',X=T3,Y=UNSV2D,C=-1.0D0)
+          !SET GRADIENTS AT THE BOUNDARY TO ZERO, AS THE VALUES SEEM WRONG ON THE BOUNDARY
+          ! SOMEONE WHO UNDERSTAND THAN BETTER I DO  SHOULD INVESTIGATE WHY. 
+          !Update May 2022. It seems the issue with the boundary is solved now. Still to test better
+          !If correct, it should also be done in preshoaling en cvtrvf_eria
+!          DO IPTFR = 1,NPTFR
+!             N=MESH%NBOR%I(IPTFR)
+!             T3%R(N) = 0.0D0
+!         ENDDO
+
+          !TODO: DOES THIS WORK IN PARALLEL
+          END SELECT
+
+
       ELSE
         DO I=1,MESH%NSEG
           FXMAT(I)=GIVEN_FLUX%R(I)
@@ -285,8 +428,24 @@
 !
 !     INITIALIZING F
 !
-      CALL OS('X=Y     ',X=F,Y=FN)
-      CALL OS('X=Y     ',X=HT,Y=HN)
+      SELECT CASE (IOPT_FLUX)
+         CASE (0)
+           !STANDARD FORM
+           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=Y     ',X=HT,Y=HN)
+         CASE (1)
+           !STANDARD FORM USING DEPTH AVERAGED FLUX
+           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=C     ',X=HT,C=1.0D0)
+         CASE (2)
+           !DEPTH INTEGRATED FROM
+!           CALL OS('X=Y     ',X=F,Y=FN)
+           CALL OS('X=YZ    ',X=F,Y=FN,Z=HN)
+           CALL OS('X=C     ',X=HT,C=1.0D0)
+      END SELECT
+
+
+
 !
 !     ADDING THE POSITIVE SOURCES (SMH IS NATURALLY ASSEMBLED IN //)
 !
@@ -320,6 +479,7 @@
         ENDDO
       ENDIF
 !
+!     IMDC, ABR: THIS LOOP IS VALID FOR ALL THREE CASE OF IOPT_FLUX.
       DO IPTFR=1,NPTFR
         I=NBOR(IPTFR)
         HT%R(I)=HT%R(I)-DT*UNSV2D%R(I)*MIN(T2%R(I),0.D0)
@@ -556,6 +716,26 @@
         CPREV=C
         IF(NITER.LT.NITMAX) GO TO 777
       ENDIF
+
+!----------------------------------------------------------------------
+
+!
+! CORRECTING FOR NON-MASS CONSERVATIVE VELOCITY FIELD
+!
+      IF (IOPT_FLUX.GT.0) THEN
+         ! ADD NON-MASS CONSERVAITIOVE PART AS SOURCE
+         ! IMPLICIT SCHEME FOR DECREASING TERM
+         ! EXPLICITY FOR INCREASING TERM
+         DO I=1,NPOIN
+           IF(T3%R(I).GT.0.0D0) THEN
+               F%R(I)=F%R(I)/(1.0D0+DT*T3%R(I))
+           ELSE
+               F%R(I)=F%R(I)*(1.0D0-DT*T3%R(I))
+           ENDIF
+         ENDDO
+      ENDIF
+
+
 !
 !     ADDING THE NEGATIVE SOURCES
 !
@@ -613,6 +793,19 @@
           FLBORTRA%R(IPTFR)=FLBOR%R(IPTFR)*F%R(I)
         ENDIF
       ENDDO
+
+!
+!    CONVERT BACK TO DEPTH AVERAGED CONCENTRATIONS
+!    NOW USE NEW UPDATED WATER DEPTH
+!    THIS DONE AFTER UPDATING THE BOUDARIES (WHERE F IS USED)
+!
+      IF (IOPT_FLUX.EQ.2) THEN
+          DO I=1,NPOIN
+            F%R(I) = F%R(I)/MAX(H%R(I),HMIN)
+          ENDDO
+      ENDIF
+
+
 !
       IF(TESTING) THEN
         C=0.D0
@@ -657,7 +850,7 @@
 !         HERE WE ASSUME THAT SMI WILL PREVENT A DIVISION BY ZERO
 !         THIS IS THE CASE WITH SETTLING VELOCITY IN SISYPHE
           DO I = 1,MESH%NPOIN
-          F%R(I)=(F%R(I)*HT%R(I)+DT*SM%R(I)*H%R(I))/
+             F%R(I)=(F%R(I)*HT%R(I)+DT*SM%R(I)*H%R(I))/
      &           (H%R(I)-DT*SMI%R(I))
           ENDDO
         ENDIF
@@ -677,15 +870,16 @@
       IF(ENTET) THEN
         WRITE(LU,202) NITER
       ENDIF
-!
+      
       IF(NITER.EQ.NITMAX) THEN
         WRITE(LU,203) NITER
       ENDIF
 !
 202   FORMAT('CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS')
-203   FORMAT(' CVTRVF_NERD (SCHEME NERD, 13 OR 14): ',1I3,' ITERATIONS',
+203   FORMAT('CVTRVF_NERD (SCHEME NERD, 13 OR 14) ',1I3,' ITERATIONS',
      &  ' = MAXIMUM',
      &  /,'INCREASE MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES')
+
 !
 !-----------------------------------------------------------------------
 !
