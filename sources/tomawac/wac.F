@@ -352,12 +352,21 @@
               CALL IMPR(LISPRD,LT,AT,LT,2)
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 2'
 !
-              CALL PREPRO( STSDER, STSTOT, IKLE2, IBOR, ELT, ETA, FRE,
+              IF (ADV_SCHEME.EQ.1) THEN
+                CALL PREPRO( SCX, SCY, IKLE2, IBOR, ELT, ETA, FRE,
      &             XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
      &             NDIRE,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN)
+              ELSEIF (ADV_SCHEME.EQ.11) THEN
+                CALL PREPRO_2D( SCX, SCY, IKLE2, IBOR, ELT, ETA,
+     &              FRE, XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
+     &             NDIRE,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN)
+              ENDIF
 !     Fin COUPLAGE
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 2'
             ENDIF
+            UPDATE_CHAR = .TRUE.
+          ELSE
+             UPDATE_CHAR = LT_WAC.EQ.1
           ENDIF
 !     Fin cycle IF((MAREE.AND.LT.EQ.LT1).OR.
 !     (PART.EQ.WAC_CPL_RUN.AND.LT_WAC.EQ.1))
@@ -386,8 +395,19 @@
           IF(PROP) THEN
             CALL IMPR(LISPRD,LT,AT,LT,5)
             IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PROPA',LT
-            CALL PROPA(F, B,    ELT, ETA, FRE ,NPOIN3, NPOIN2,
+            IF (ADV_SCHEME.EQ.1) THEN
+                CALL PROPA(F, B,    ELT, ETA, FRE ,NPOIN3, NPOIN2,
      &           NDIRE,NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, TSDER)
+            ELSEIF (ADV_SCHEME.EQ.11) THEN
+                CALL PROPA_2D(F,  ELT, ETA, FRE ,NPOIN3, NPOIN2,
+     &           NDIRE,NF, COURAN.OR.PART.EQ.WAC_CPL_RUN, TSDER)
+            ELSEIF ( ADV_SCHEME.GE.13 .AND. ADV_SCHEME.LE.16) THEN
+                CALL PROPA_RD(F,NPOIN3, NPOIN2, NDIRE,NF,DT,LT,
+     &             COURAN.OR.PART.EQ.WAC_CPL_RUN)
+            ELSE
+               WRITE (LU,*) 'UNKNOWN ADVETION SCHEME ',ADV_SCHEME
+               CALL PLANTE(1)
+            ENDIF
             IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PROPA'
           ENDIF
 !
@@ -444,7 +464,7 @@
 !
        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE CALC_SURF_ROL'
        CALL CALC_SURF_ROL
-       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CALC_SURF_ROL'          
+       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE CALC_SURF_ROL'
 
 !
 !.....10.6 TEST POUR SAVOIR SI ON IMPRIME OU PAS.

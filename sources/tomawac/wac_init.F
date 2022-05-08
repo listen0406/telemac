@@ -541,10 +541,22 @@
         CALL IMPR(LISPRD,LT,AT,LT,2)
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE PREPRO 1'
-        CALL PREPRO
-     & ( STSDER, STSTOT, IKLE2,  IBOR, ELT, ETA, FRE,
-     &   XK,  CG,  ITR01, NPOIN3, NPOIN2, NELEM2,
-     &   NDIRE,  NF, COURAN.OR.PART.EQ.WAC_CPL_INIT)
+        IF (ADV_SCHEME.EQ.1) THEN
+            CALL PREPRO
+     &      ( SCX, SCY, IKLE2,  IBOR, ELT, ETA, FRE,
+     &           XK,  CG,  ITR01, NPOIN3, NPOIN2, NELEM2,
+     &           NDIRE,  NF, COURAN.OR.PART.EQ.WAC_CPL_INIT)
+         ELSEIF (ADV_SCHEME.EQ.11) THEN
+                CALL PREPRO_2D( SCX, SCY, IKLE2, IBOR, ELT, ETA,
+     &              FRE, XK,     CG,     ITR01, NPOIN3, NPOIN2, NELEM2,
+     &             NDIRE,  NF,    COURAN.OR.PART.EQ.WAC_CPL_RUN)
+             ! COPY WAVE VELOCITIOES TO COMPARE LATER
+             IF (COURAN.OR.PART.EQ.WAC_CPL_RUN.OR.MAREE) THEN
+                 SCX0%R = SCX0%R
+                 SCY0%R = SCY0%R
+             ENDIF
+         ENDIF
+         !is this needed in case we are coupled to TELEMAC? Seems double.
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE PREPRO 1'
 !
       ENDIF

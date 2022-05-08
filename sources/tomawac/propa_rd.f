@@ -1,0 +1,392 @@
+!                    ********************
+                     SUBROUTINE PROPA_RD
+!                    ********************
+!
+     &(F,     NPOIN3, NPOIN2,
+     & NDIRE, NF,  DT, LT,COURAN)
+!
+!***********************************************************************
+! TOMAWAC   V7P0
+!***********************************************************************
+!
+!brief    ADVECTION STEP.
+!+              USING RESIDUAL DISTRIBUTION SCHEMES
+!
+!history  A. BREUGEM
+!+        11/05/20
+!+        V8P1
+!+
+!
+
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| B              |-->| JACOBIAN TO TRANSFORM N(KX,KY) INTO F(FR,TETA)
+!| COURAN         |-->| LOGICAL INDICATING IF THERE IS A CURRENT
+!| ELT            |-->| NUMBERS OF THE ELEMENTS 2D OF THE
+!|                |   | POINTS TO BE ADVECTED
+!| ETA            |-->| NUMBERS OF THE LAYERS OF THE
+!|                |   | POINTS TO BE ADVECTED
+!| F              |<->| WAVE ACTION DENSITY OR VARIANCE DENSITY
+!|                |   | DIRECTIONAL SPECTRUM
+!| FRE            |-->| NUMBER OF THE FREQUENCIES OF THE
+!|                |   | POINTS TO BE ADVECTED
+!| IKLE_EXT       |-->| TRANSITION BETWEEN LOCAL AND GLOBAL NUMBERING
+!|                |   | OF THE 2D MESH (IN AN EXTENDED FORM)
+!| NF             |-->| NUMBER OF FREQUENCIES
+!| NDIRE          |-->| NUMBER OF DIRECTIONS
+!| NPOIN2         |-->| NUMBER OF POINTS IN 2D MESH
+!| NPOIN3         |-->| NPOIN2*NDIRE
+!| SHF            |-->| BARYCENTRIC COORDINATES ALONG F OF THE
+!|                |   | NODES IN THEIR ASSOCIATED FREQUENCIES "FRE"
+!| SHP            |-->| BARYCENTRIC COORDINATES OF THE NODES IN
+!|                |   | THEIR ASSOCIATED 2D ELEMENT "ELT"
+!| SHZ            |-->| BARYCENTRIC COORDINATES ALONG TETA OF THE
+!|                |   | NODES IN THEIR ASSOCIATED LAYER "ETA"
+!| TRA01          |<->| WORK TABLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!
+      USE BIEF
+      USE DECLARATIONS_TELEMAC, ONLY : KDIR, KDDL, KENT
+      USE INTERFACE_PARALLEL, ONLY: P_DMAX_ARRAY
+
+      USE DECLARATIONS_TOMAWAC, ONLY: MESH, SCX,SCY,NBOR,
+     & NPTFR,STRA31,STRA39,STRA34,STRA35,STRA36,STRA37,STRA38,
+     & LIFBOR,ADV_SCHEME,SCT,SCF,XK,CG,NSPROP,TSOU,RAISF,F1,PI
+
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER, INTENT(IN) :: NPOIN3,NPOIN2,NDIRE,NF
+!
+      DOUBLE PRECISION,TARGET, INTENT(INOUT) :: F(NPOIN2,NDIRE,NF)
+      DOUBLE PRECISION, INTENT(IN) :: DT
+      INTEGER, INTENT(IN)           :: LT
+      LOGICAL, INTENT(IN)           :: COURAN
+!
+!+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
+!
+      INTEGER ::IFF,ITHETA,IPTFR,IPOIN,IELEB, K1,K2, IERR, ITER
+
+      TYPE (BIEF_OBJ), SAVE :: FOLD2D,FNEW2D, UCONV, VCONV, FLBOR,
+     & FLULIM, FLULIMEBE, FBOR,UNSV2D, FLODEL, MASKTR,FLBORTRA,T2, H
+      TYPE (BIEF_OBJ), SAVE, TARGET :: ZEROS
+      TYPE (BIEF_OBJ), TARGET :: DUMMY
+      LOGICAL,SAVE :: DEJA = .FALSE.
+
+      INTEGER, DIMENSION(:), POINTER :: GLOSEG1,GLOSEG2
+
+      DOUBLE PRECISION, POINTER, DIMENSION(:,:,:) :: CX
+      DOUBLE PRECISION, POINTER, DIMENSION(:,:,:) :: CY
+      DOUBLE PRECISION, POINTER, DIMENSION(:) :: CT
+      DOUBLE PRECISION, POINTER, DIMENSION(:,:,:) :: CF
+
+      LOGICAL :: MSK, ENTET, YAFLULIM, YAFLULIMEBE
+      !UNUSED DUMMIES
+      TYPE (BIEF_OBJ), POINTER :: FSCEXP,
+     & GIVEN_FLUX,MASKEL,SM,
+     & T1,T3,T4,T5,T6,T7,HT
+     
+!-----------------------------------------------------------------------
+      !TO IGNORE UNUSED DATA
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE, SAVE :: MAXARR
+      DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE, SAVE :: MAXARR_LOC
+      DOUBLE PRECISION, PARAMETER :: THRESHOLD = 1.0D-6
+    
+
+      !UNUSED DUMMIES
+      !-----------------------------------------------------------------
+      INTEGER, PARAMETER :: IELM = 11
+      INTEGER, PARAMETER :: IELMB = 1
+      !INFO ABOUT LOGDATA
+      LOGICAL, PARAMETER :: BILAN = .FALSE.
+      LOGICAL, PARAMETER :: BILANENTET = .FALSE.
+      LOGICAL, PARAMETER :: BILANINFOGT = .FALSE.
+
+      !OPTIONS FOR ADVECTIONS
+      LOGICAL, PARAMETER :: CONV = .TRUE.
+      INTEGER , PARAMETER ::SOLSYS = 1 !NOT DIVERGENCE FREE
+      !ALSO MEANS THAT ZCONV AND DM1 ARE NOT NEEDED USED
+
+      !ALWAYS FIRST ITERATION
+      INTEGER, PARAMETER :: ISOUSI =1
+      !DUMMY VALUES THAT ARE NOT USED
+      INTEGER, PARAMETER :: OPTBAN = 1
+      INTEGER, PARAMETER :: OPTSOU = 2
+      INTEGER, PARAMETER :: OPDTRA = 1
+
+      INTEGER, PARAMETER :: DIRFLU = 1
+      LOGICAL, PARAMETER :: FLUX_GIVEN = .FALSE.
+      INTEGER, PARAMETER :: OPTVF  = 1
+      INTEGER, PARAMETER :: IOPT   = 20 ! ADVECTION USING U AND V
+
+      !NO RAIN
+      LOGICAL, PARAMETER :: RAIN = .FALSE.
+      DOUBLE PRECISION, PARAMETER :: TRAIN = 0.0D0
+      !NO SOURCES
+      LOGICAL, PARAMETER :: YASMH  = .FALSE.
+      LOGICAL, PARAMETER :: YASMI = .FALSE.
+
+
+      !RECALCULATE FLUX
+      LOGICAL, PARAMETER :: YAFLBOR = .TRUE.
+
+
+      !-----------------------------------------------------------------
+      ! NO REFINEMENT
+      !SCHEME: TODO PUT IN .CAS FILE
+      !| OPTADV         |-->| FOR ERIA SCHEME 1: FIRST ORDER
+      !|                |   |                 2: SECOND ORDER
+      INTEGER :: OPTADV 
+      !NUMBER OF ITERATIONS
+      !WARNING: YOU CAN GET WRONG RESUYLTS FOR HIGH CFL NUMBERS IF THIS PARAETER IS TOO LOW.
+      !TODO: AUTOMATIC ESTIMATION OF MAXADV?
+      ! PROGRAM GOOD WARNING/ERROR IN CASE THE RESULTS DO NOT CONVERGE
+      INTEGER , PARAMETER :: MAXADV = 250
+      !NUMBER OF CORRECTIONS OF DISTRIBUTIVE SCHEMES (eria)
+      INTEGER , PARAMETER :: NCO_DIST  = 1
+
+      DOUBLE PRECISION :: DTLOC,DTHETA,DF, MAXALL
+
+      INTEGER:: DIMGLO
+
+
+!----------------------------------------------------------------------
+
+      DIMGLO=MESH%GLOSEG%DIM1
+      DTHETA = 2.0D0*PI/DBLE(NDIRE)
+      T1=>STRA31
+!      T2=>STRA32
+      T3=>STRA39
+      T4=>STRA34
+      T5=>STRA35
+      T6=>STRA36
+      T7=>STRA37
+      HT=>STRA38
+      
+      IF  (ADV_SCHEME.EQ.15) THEN
+        OPTADV  = 1
+      ELSEIF (ADV_SCHEME.EQ.16) THEN
+        OPTADV  = 2
+      ELSE
+        OPTADV  = 0
+      ENDIF
+
+!----------------------------------------------------------------------
+
+!ALLOCATE TEMPORARY DATA STRUCTURES NEEDED FOR ADVECTION
+      IF (.NOT.DEJA) THEN
+          DEJA = .TRUE.
+          
+          ALLOCATE(MAXARR(NDIRE*NF),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'PROPA_RD::MAXARR')
+          ALLOCATE(MAXARR_LOC(NDIRE*NF),STAT=IERR)
+          CALL CHECK_ALLOCATE(IERR,'PROPA_RD::MAXARR_LOC')
+
+
+          CALL BIEF_ALLVEC(1,DUMMY ,'DUMMY ',0,1,1,MESH)
+          CALL BIEF_ALLVEC(1,ZEROS  ,'ZEROS ',IELM,1,1,MESH)
+          CALL OS('X=C     ',X= ZEROS,C=0.0D0)
+
+          CALL BIEF_ALLVEC(1,H      ,'H      ',IELM,1,1,MESH)
+          CALL BIEF_ALLVEC(1,UCONV  ,'UCONV  ',IELM,1,1,MESH)
+          CALL BIEF_ALLVEC(1,VCONV  ,'VCONV  ',IELM,1,1,MESH)
+          CALL BIEF_ALLVEC(1,FOLD2D,'FOLD2D',IELM,1,1,MESH)
+          CALL BIEF_ALLVEC(1,FNEW2D,'FNEW2D',IELM,1,1,MESH)
+          CALL BIEF_ALLVEC(1,FBOR  ,'FBOR  ',IELMB,1,1,MESH)
+          CALL BIEF_ALLVEC(1,T2    ,'T2    ',IELM,1,1,MESH)
+
+          !masktr
+          CALL ALLBLO(MASKTR ,'MASKTR')
+          CALL BIEF_ALLVEC_IN_BLOCK(MASKTR,5,1,'MSKTR ',IELMB,1,2,MESH)
+
+          CALL BIEF_ALLVEC(1,FLBORTRA,'FLBTRA',IELMB,1,1,MESH)
+          CALL BIEF_ALLVEC(1,FLBOR  ,'FLBOR ',IELMB,1,1,MESH)
+
+    
+          !REf: *4**REF
+          CALL BIEF_ALLVEC(1,FLODEL ,'FLODEL',MESH%NSEG,1,0,MESH)
+    !
+          IF(ADV_SCHEME.EQ.13 .OR.ADV_SCHEME.EQ.14) THEN
+            CALL BIEF_ALLVEC(1,FLULIM ,'FLULIM',MESH%NSEG,1,0,MESH)
+          ELSE
+            CALL BIEF_ALLVEC(1,FLULIM ,'FLULIM',0,1,0,MESH)
+          ENDIF
+    !
+          IF(ADV_SCHEME.GE.15) THEN
+            CALL BIEF_ALLVEC(1,FLULIMEBE,'LIMEBE',IELM,3,1,MESH)
+          ELSE
+            CALL BIEF_ALLVEC(1,FLULIMEBE,'LIMEBE',0,3,0,MESH)
+          ENDIF
+    
+          !BASE FUNCTIONS
+           CALL BIEF_ALLVEC(1,UNSV2D,'UNSV2D',IELM,1,1,MESH)
+    
+           CALL VECTOR(UNSV2D,'=','MASBAS          ',IELM,1.D0,
+     &                T1,T1,T1,T1,T1,T1,MESH,.FALSE.,T1,
+     &                ASSPAR=.TRUE.)
+           CALL OS('X=1/Y   ',X=UNSV2D,Y=UNSV2D)
+
+      ENDIF
+
+!
+!----------------------------------------------------------------------
+!
+!     WITH CURRENT ALL FUNCTION MUST BE BUILT BEFORE INTERPOLATION
+!     AS ALL FREQUENCIES WILL BE USED TOGETHER
+!
+
+      ! PREPARE BOUNDARY
+      CALL OS('X=0     ',X=MASKTR)
+
+      !CALCULATE FLOW FIELD (NO PREPO TO DO SO
+      !TODO: STORE VELOCITY FIELD, FLUXES AND OBC (FOR SPEED)
+      !TODO: CHANGE NERD SCHEME FOR SPEED 
+
+      CX(1:NPOIN2,1:NDIRE,1:NF) =>SCX%R
+      CY(1:NPOIN2,1:NDIRE,1:NF) =>SCY%R
+
+      IF  (COURAN) THEN
+        DO IFF=1,NF
+!
+          CALL CONW4D(CX,CY,SCT%R,SCF%R, XK,CG,NPOIN2,NDIRE,
+     &                IFF,NF)
+!
+        ENDDO
+      ENDIF
+
+      !PREPARE MAXIMA
+      DO IFF=1,NF
+         DF = F1*(RAISF**(IFF+1)-RAISF**(IFF))
+         DO ITHETA=1,NDIRE
+            MAXARR_LOC(ITHETA+(IFF-1)*NDIRE) = !DTHETA*DF*
+     &                MAXVAL(F(:,ITHETA,IFF))
+         ENDDO
+      ENDDO
+      IF (NCSIZE.GT.1) THEN
+         CALL P_DMAX_ARRAY(MAXARR_LOC,NF*NDIRE,MAXARR)
+      ELSE
+         MAXARR= MAXARR_LOC
+      ENDIF
+      MAXALL = MAXVAL(MAXARR)
+      ENTET = .FALSE.
+
+      !NO MASK
+      MSK = .FALSE.
+      MASKEL => DUMMY
+
+      !NO SOURCES
+      SM  => ZEROS
+
+      !CHANGE LATER TO SPEED UP. FLUX NEED TO BE CALCULATED ONLY WHEN HYDRODYNAMICS CHANGE
+      GIVEN_FLUX =>DUMMY
+!----------------------------------------------------------------------
+
+      YAFLULIM =.FALSE.
+      YAFLULIMEBE =.FALSE.
+
+      !ONLY DIRICHTLET BOUNDARIES
+
+      GLOSEG1 =>MESH%GLOSEG%I(1:DIMGLO)
+      GLOSEG2 =>MESH%GLOSEG%I(DIMGLO+1:DIMGLO*2)
+
+      !PREPARE OBC
+      DO IELEB = 1 , MESH%NELEB
+          K1=MESH%IKLBOR%I(IELEB)
+          K2=MESH%IKLBOR%I(IELEB+MESH%NELEB)
+          !TODO: CORRECTION FOR VELOCITY DIRECTION
+          IF(LIFBOR(K1).EQ.KENT.OR.LIFBOR(K2).EQ.KENT) THEN
+            MASKTR%ADR(1)%P%R(IELEB)=1.D0
+          ENDIF
+      ENDDO
+
+      DTLOC = DT/DBLE(NSPROP)
+      DO ITER=1,NSPROP
+        DO IFF=1,NF
+
+          IF (.NOT.COURAN) THEN
+              CT=>SCT%R((IFF-1)*NPOIN3+1:IFF*NPOIN3)
+              CX(1:NPOIN2,1:NDIRE,IFF:IFF) =>
+     &          SCX%R((IFF-1)*NPOIN3+1:IFF*NPOIN3)
+              CY(1:NPOIN2,1:NDIRE,IFF:IFF) =>
+     &           SCY%R((IFF-1)*NPOIN3+1:IFF*NPOIN3)
+              CALL CONWAC
+     &         ( CX, CY, CT, XK, CG, NPOIN2, NDIRE, IFF, NF)
+          ENDIF
+
+          DO ITHETA=1,NDIRE
+             !DO NOT CALCUTE PROAGATION IF THERE IS NO ENERGY
+             IF(MAXARR(ITHETA+(IFF-1)*NDIRE).LT.THRESHOLD*MAXALL) THEN
+                 CYCLE
+             ENDIF
+            !SELECT WORKING SECTION OF THE DATA
+            DO IPOIN=1,NPOIN2
+               FOLD2D%R(IPOIN)  =F(IPOIN,ITHETA,IFF)
+            ENDDO
+            FNEW2D%R  =>F(:,ITHETA,IFF)
+            !SELECT
+            UCONV%R   =>CX(:,ITHETA,IFF)
+            VCONV%R   =>CY(:,ITHETA,IFF)
+            DO IPTFR=1,NPTFR
+              FBOR%R(IPTFR) = F(NBOR(IPTFR),ITHETA,IFF)
+            ENDDO
+            IF (ADV_SCHEME.EQ.13.OR.ADV_SCHEME.EQ.14) THEN
+                       !NERD SCHEME
+               CALL CVTRVF_NERD
+     &(FNEW2D,FOLD2D,FSCEXP,H,DUMMY,DUMMY,UCONV,VCONV,
+     & DUMMY,DUMMY,SOLSYS,
+     & SM,DUMMY,YASMH,DUMMY,YASMI,FBOR,MASKTR,MESH,
+     & T1,T2,T3,T4,T5,T6,T7,HT,DTLOC,ENTET,
+     & MSK,MASKEL,OPTSOU,LIFBOR,KDIR,KDDL,NPTFR,FLBOR,
+     & YAFLBOR,UNSV2D,IOPT,FLBORTRA,GLOSEG1,GLOSEG2,MESH%NBOR%I,
+     & FLULIM%R,YAFLULIM,RAIN,DUMMY,TRAIN,GIVEN_FLUX,FLUX_GIVEN,
+     & MAXADV)
+            ELSEIF (ADV_SCHEME.EQ.15.OR.ADV_SCHEME.EQ.16) THEN
+               !ERIA SCHEME
+               CALL CVTRVF_ERIA
+     &(FNEW2D,FOLD2D,FSCEXP,H,DUMMY,DUMMY,UCONV,VCONV,
+     & DUMMY,DUMMY,SOLSYS,
+     & SM,DUMMY,YASMH,DUMMY,YASMI,FBOR,MASKTR,MESH,
+     & T1,T2,T3,T4,T5,T6,T7,HT,DTLOC,ENTET,
+     & MSK,MASKEL,OPTSOU,LIFBOR,KDIR,KDDL,NPTFR,FLBOR,
+     & YAFLBOR,UNSV2D,IOPT,FLBORTRA,MESH%NBOR%I,
+     & RAIN,DUMMY,TRAIN,MAXADV,NCO_DIST,OPTADV)
+           ELSE
+              WRITE (LU,*) 'UNKNOWN ADVECTION SCHEME ',ADV_SCHEME
+              CALL PLANTE(1)
+           ENDIF
+
+        ENDDO !itheta
+
+  !       REFRACTION DUE TO DEPTH
+          CT=>SCT%R(1:NPOIN3*NF)
+          CALL PROPA_THETA(F, CT, NDIRE , NPOIN2, IFF, NF, DTLOC)
+
+        ENDDO !i_ff
+  
+        IF (COURAN) THEN
+           CF(1:NPOIN2,1:NDIRE,1:NF) =>SCF%R
+           CALL PROPA_F(F, CF, NDIRE , NPOIN2, NF, DTLOC)
+        ENDIF
+        
+        !SMALL SCALE PROCESSES (BREAKING/TRIADS)
+        IF (TSOU) THEN
+           CALL BREAKDEP(F, NF, NDIRE, NPOIN2, STRA39%R, DTLOC)
+        ENDIF
+      ENDDO !ITER
+
+
+
+
+
+
+
+
+
+!
+!-----------------------------------------------------------------------
+!
+      RETURN
+      END
+

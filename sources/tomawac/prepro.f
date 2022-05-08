@@ -81,7 +81,8 @@
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
 !
       USE DECLARATIONS_TOMAWAC, ONLY : PROMIN, DEPTH, DT, STETA, SFR,
-     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB
+     &   SCT,SCF, SSHP1, SSHZ,  SSHF, IELM3, TB, MESH  , MESH3D, SISUB,
+     & NSPROP, NSADV, IELM2, SHOALING
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
@@ -104,9 +105,23 @@
       TYPE(SLVCFG) :: SLVBID
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
+      DOUBLE PRECISION :: DTLOC
+      
+      TYPE(BIEF_OBJ), SAVE :: CX2D,CY2D,CX2,CY2,TMP
+      LOGICAL, SAVE :: DEJA = .FALSE.
+      
+      IF (.NOT.DEJA) THEN
+         DEJA = .TRUE.
+         CALL BIEF_ALLVEC(1,CX2D   ,'CX2D  ',IELM2 , 1 , 1 ,MESH)
+         CALL BIEF_ALLVEC(1,CY2D   ,'CY2D  ',IELM2 , 1 , 1 ,MESH)
+         CALL BIEF_ALLVEC(1,TMP    ,'TMP   ',IELM2 , 1 , 1 ,MESH)
+      ENDIF
+
+
 !
 !----------------------------------------------------------------------
 !
+      DTLOC = DT/DBLE(NSPROP*NSADV)
       IF(.NOT.COURAN) THEN
 !
 !   -------------------------------------------------------------------
@@ -150,7 +165,7 @@
           ALLOCATE(TMP_ISUB(SIZ_ISUB))
           TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
           CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
-     &            CX,CY,SCT,SCT,STETA,STETA,DT,MESH3D%IFABOR,IELM3,
+     &            CX,CY,SCT,SCT,STETA,STETA,DTLOC,MESH3D%IFABOR,IELM3,
      &            NPOIN2,NDIRE,1,1,.FALSE.,SSHP1%ADR(JF)%P,
      &            SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,TB,
      &            ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
@@ -166,10 +181,19 @@
      &            .TRUE.)
           SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB) = TMP_ISUB
           DEALLOCATE(TMP_ISUB)
+
+!         CALCUlATE SHOLAING SOURCE TERM
+          IF (SHOALING) THEN
+               CX2%R=>CX%R
+               CY2%R=>CY%R
+               CALL PRESHOALING(NDIRE,NPOIN2,CX2,CY2,
+     &            CX2D,CY2D,TMP,DTLOC,JF)
+          ENDIF
+
 !
         ENDDO ! JF
 !
-      ELSE
+      ELSE  ! .not.couran
 !
 !   ---------------------------------------------------------------
 !
@@ -203,7 +227,7 @@
           ALLOCATE(TMP_ISUB(SIZ_ISUB))
           TMP_ISUB = SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
           CALL CHARAC(SSHZ%ADR(JF)%P,SSHZ%ADR(JF)%P,0,
-     &                CX,CY,SCT,SCF,STETA,SFR,DT,MESH3D%IFABOR,IELM3,
+     &                CX,CY,SCT,SCF,STETA,SFR,DTLOC,MESH3D%IFABOR,IELM3,
      &                NPOIN2,NDIRE,JF,NF,.FALSE.,SSHP1%ADR(JF)%P,
      &                SSHZ%ADR(JF)%P,SSHF%ADR(JF)%P,TB,
      &                ELT(1:NPOIN3,JF),ETA(1:NPOIN3,JF),
@@ -221,8 +245,15 @@
      &                .TRUE.)
           SISUB%I((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB) = TMP_ISUB
           DEALLOCATE(TMP_ISUB)
-!
-        ENDDO
+
+!CALCULATE SHOALING SOURCE TERM
+          IF (SHOALING) THEN
+               CX2%R=>CX%R((JF-1)*NPOIN3+1:JF*NPOIN3)
+               CY2%R=>CY%R((JF-1)*NPOIN3+1:JF*NPOIN3)
+               CALL PRESHOALING(NDIRE,NPOIN2,CX2,CY2,
+     &            CX2D,CY2D,TMP,DTLOC,JF)
+          ENDIF
+       ENDDO
 !
       ENDIF
 !
