@@ -220,7 +220,7 @@
 !
 !       AREA AROUND NODES
 !       TODO: CAN BE REPLACED BY VOLU2DPAR
-        CALL VECTOR( T1,'=','MASBAS          ',U%ELM,1.D0,
+        CALL VECTOR( T1,'=','MASBAS          ',SUMPH%ELM,1.D0,
      &                S,S,S,S,S,S,MESH,.FALSE.,S )
 !       /!\ TODO: PARALELISATION
 !
@@ -230,7 +230,7 @@
 ! ~~>     WIND SPEED EFFECTS ON ICE
 !
 ! ~~>     FLOW SPEED EFFECTS ON ICE
-          VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
+          VMAG = SQRT( U%R(I+K)**2 + V%R(I+K)**2 )
 !
 ! ~~>     CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
           B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
