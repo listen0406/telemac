@@ -146,9 +146,10 @@
      &             MESH%VNOIN%R,MESH%COORDR%R,MVISUV,VISC%R)
       IF(NTRAC.GT.0) THEN
         DO ITRAC=1,NTRAC
-         CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,MESH%IFABOR%I,
-     &                MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
-     &                DIFNU(ITRAC))
+          CALL DIFF_DT(DT,IKLE%I,MESH%NUBO%I,MESH%ELTSEG%I,
+     &                 MESH%IFABOR%I,
+     &                 MESH%VNOIN%R,MESH%COORDR%R,MVIST(ITRAC),VISC%R,
+     &                 DIFNU(ITRAC))
         ENDDO
       ENDIF
 !

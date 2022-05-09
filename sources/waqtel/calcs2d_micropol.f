@@ -6,7 +6,7 @@
      &  T1,T2,T3,T4)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS
@@ -53,13 +53,12 @@
 !| TEXP           |<--| EXPLICIT SOURCE TERMS OF TRACERS
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
-!| VITCHU         |-->| SEDIMENT SETTLING VELOCITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU,CDISTRIB,
+      USE DECLARATIONS_WAQTEL,ONLY:ERO,TAUR,TAUS,VITCHU_WAQ,CDISTRIB,
      &  RO0,KDESORP,CCSEDIM,
      &  IND_SS,IND_SF,IND_C,IND_CSS,IND_CSF
       USE INTERFACE_WAQTEL, EX_CALCS2D_MICROPOL => CALCS2D_MICROPOL
@@ -92,12 +91,12 @@
 !
 !     DEPOSITION PROBABILITY (SED): STORED IN T2, NOT SEDP
 !
-      CALL DEPOS_FX(T2,T1,TN%ADR(IND_SS)%P,TAUS,VITCHU,NPOIN)
+      CALL DEPOS_FX(T2,T1,TN%ADR(IND_SS)%P,TAUS,VITCHU_WAQ,NPOIN)
 !
 !     SEDP = SED/SS: STORED IN T4, NOT SED
 !
       CALL OS ('X=C     ', X=T3,C=1.D0)
-      CALL DEPOS_FX(T4,T1,T3,TAUS,VITCHU,NPOIN)
+      CALL DEPOS_FX(T4,T1,T3,TAUS,VITCHU_WAQ,NPOIN)
 !
 !     EROSION FLUX (RS): STORED IN T3
 !

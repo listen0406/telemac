@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    Memory allocation of structures, aliases, blocks...
@@ -41,6 +41,15 @@
       IF(ALLOCATED(LOITRAC)) THEN
         DEALLOCATE(LOITRAC)
         DEALLOCATE(COEF1TRAC)
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     MICROPOL
+!
+      IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+        CALL BIEF_DEALLOBJ(RS)
+        CALL BIEF_DEALLOBJ(BTABOF)
       ENDIF
 !
 !-----------------------------------------------------------------------

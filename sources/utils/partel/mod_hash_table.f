@@ -235,12 +235,11 @@
         !VOL.3, SORTING AND SEARCHING, 1973
         DOUBLE PRECISION, PARAMETER :: A=(2.2360679774D0-1D0)/2D0
 !
-        KMUL=Z'CC9E2D51'
         H=FLOOR(DBLE(S) * DMOD(DBLE(K)*A,1D0))
         H=ABS(H)
 #else
 !
-        KMUL=Z'CC9E2D51'
+        KMUL=INT(Z'CC9E2D51', KIND=K8)
         B = K*KMUL
         B = IEOR(B, ISHFT(B,44))
         B = B*KMUL

@@ -682,7 +682,7 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE MOUDISS1
+        SUBROUTINE MOUDISS
      &  (FWX, FWY, NPOIN2, XK, NDIRE, FS,NF)
       IMPLICIT NONE
       INTEGER, INTENT(IN) :: NPOIN2, NDIRE,NF
@@ -690,20 +690,6 @@
       DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: FWX(NPOIN2), FWY(NPOIN2)
         END SUBROUTINE
-      END INTERFACE
-!
-!-----------------------------------------------------------------------
-!
-      INTERFACE
-        SUBROUTINE MOUDISS2
-     &  (FWX, FWY, NPOIN2, XK, NDIRE, FS,NF, TAUX1, F_INT)
-      IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOIN2, NDIRE,NF
-      DOUBLE PRECISION, INTENT(IN) :: FS(NPOIN2,NDIRE,NF)
-      DOUBLE PRECISION, INTENT(IN) :: XK(NPOIN2,NF)
-      DOUBLE PRECISION, INTENT(INOUT) :: FWX(NPOIN2), FWY(NPOIN2)
-      DOUBLE PRECISION, INTENT(INOUT) :: F_INT(NPOIN2),TAUX1(NPOIN2)
-      END SUBROUTINE
       END INTERFACE
 !
 !-----------------------------------------------------------------------
@@ -1231,7 +1217,7 @@
      &(FID,NP,XP,YP)
       IMPLICIT NONE
       INTEGER, INTENT(IN)                         :: FID
-      INTEGER, INTENT(IN)                         :: NP
+      INTEGER, INTENT(INOUT)                         :: NP
       DOUBLE PRECISION,ALLOCATABLE, INTENT(INOUT) :: XP(:),YP(:)
         END SUBROUTINE
       END INTERFACE

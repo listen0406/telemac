@@ -24,6 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE INTERFACE_TOMAWAC, EX_READ_SPECTRA_COORDS=>READ_SPECTRA_COORDS
 !
       IMPLICIT NONE
 !

@@ -3,12 +3,12 @@
 !                 **********************
 !
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
-     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12, T2_1,T2_2,T2_3,
+     & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,
      & PATMOS,DIMM,NPLAN,
      & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
 !
 !***********************************************************************
-! WAQTEL      V8P2
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !brief    GIVES CONTRIBUTION OF WAQ PROCESSES TO SOURCE TERMS
@@ -212,9 +212,8 @@
 !          YASMI(IND_CSF) = YASMI(IND_CSF) .OR. .FALSE.
 !
         ELSEIF(DIMM.EQ.3)THEN
-          CALL CALCS3D_MICROPOL(NPOIN2,TN,TEXP,
-     &                          TIMP,ZPROP,CF,U,V,T2_1,T2_2,T2_3,T1,T2,
-     &                          DEBUG)
+          CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
+     &                           T2_1,T2_2,T2_3,T1,T2)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'

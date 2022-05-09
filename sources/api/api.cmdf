@@ -1697,12 +1697,13 @@ files: declarations_waqtel.f
   user_calcs3d_degradation.f
   calcs3d_degradation.f
   calcs3d_eutro.f
-  calcs3d_micropol.f
+  calcs3d_micropolv.f
   calcs3d_o2.f
   calcs3d_thermicv.f
   source_waq.F
   deall_waqtel.f
   lecdon_waqtel.f
   point_waqtel.f
+  calcs3d_micropols.f
   calcs3d_thermics.f
   t3d_construct_aed2.F90

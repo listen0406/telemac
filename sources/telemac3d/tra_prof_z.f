@@ -5,7 +5,7 @@
      &( I , IPOIN2 , IPLAN , IOPT , ITRAC )
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    GIVES THE VERTICAL PROFILE FOR TRACERS.
@@ -162,9 +162,7 @@
       IF(S3D_SEDI) THEN
         IF(IOPT.EQ.0) THEN
 !
-          WRITE(LU,*) 'USER DEFINE PROFILE MISSING IN TRA_PROF_Z'
-          CALL PLANTE(1)
-          STOP
+          CALL USER_TRA_PROF_Z(TRA_PROF_Z,I,IPOIN2,IPLAN,IOPT,ITRAC)
 !
         ELSEIF(IOPT.EQ.2) THEN
 !
@@ -220,10 +218,9 @@
             IF(IPLAN.EQ.1) THEN
               TRA_PROF_Z= 1.D0/MAX(CMEAN,1.D-08)
             ELSE
-              WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
-              WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
-              CALL PLANTE(1)
-              STOP
+              IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
+              DELTAZ=MESH3D%Z%R(IPOIN3)-MESH3D%Z%R(IPOIN2)
+              TRA_PROF_Z= (HH/DELTAZ)**ROUSE/MAX(CMEAN,1.D-08)
             ENDIF
           ENDIF
 !
@@ -252,6 +249,20 @@
         ELSE
           WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
           WRITE(LU,*) 'IOPT=',IOPT,' 0 AND 2 ONLY ARE POSSIBLE'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+      IF(.NOT.(ITRAC.GE.IND_SED.AND.ITRAC.LE.(IND_SED+NSUSP_TEL-1))
+     &   .AND..NOT.S3D_SEDI) THEN
+        IF(IOPT.EQ.0) THEN
+!         USER DEFINED
+          CALL USER_TRA_PROF_Z(TRA_PROF_Z,I,IPOIN2,IPLAN,IOPT,ITRAC)
+        ELSE
+          WRITE(LU,*) 'TRA_PROF_Z: UNKNOWN OPTION FOR THE PROFILE'
+          WRITE(LU,*) 'IOPT=',IOPT,
+     &                ' 0 AND 1 ONLY ARE POSSIBLE IF NO SEDIMENT'
           CALL PLANTE(1)
           STOP
         ENDIF
