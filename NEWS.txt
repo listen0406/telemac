@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
+
 WAQTEL: updated source code for sediment transport in MICROPOL 3D
   - Adds suspended sediment and bed sediment exchanges with diffusion source term in the bottom layer
   - Corrects the suspended sediment tracer to effectively fall trough the layers with the corresponding velocity
