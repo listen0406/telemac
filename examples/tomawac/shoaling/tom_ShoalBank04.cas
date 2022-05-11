@@ -1,0 +1,109 @@
+PARALLEL PROCESSORS : 1
+DEBUGGER : 0
+/----------------------------------------------------------------------/
+/                TOMAWAC -  SCALDIS                             /
+/                                                                      /
+/                        WRITTEN BY: TWolf                      /
+/                        DATE: 10MAY2019                             /
+/----------------------------------------------------------------------/
+/                         INFORMATIC ENVIRONMENT
+/----------------------------------------------------------------------/
+
+
+
+GEOMETRY FILE              =  'shoalBank.slf'
+BOUNDARY CONDITIONS FILE   =  'shoal.cli'
+2D RESULTS FILE            =  resultBank04.slf
+
+/----------------------------------------------------------------------/
+/                       GENERAL OPTIONS
+/----------------------------------------------------------------------/
+TITLE                     = 'Bank test'
+TIME STEP                 =  30
+NUMBER OF TIME STEP                            : 300
+NUMBER OF FIRST ITERATION FOR GRAPHICS PRINTOUTS	: 0
+PERIOD FOR GRAPHIC PRINTOUTS =  1 / 30
+PERIOD FOR LISTING PRINTOUTS =  30
+/
+NUMBER OF DIRECTIONS      =  72
+MINIMAL FREQUENCY         =  0.05
+NUMBER OF FREQUENCIES     =  25
+FREQUENTIAL RATIO         =  1.1
+
+
+VARIABLES FOR 2D GRAPHIC PRINTOUTS =
+HM0,TPD,TPR5,DMOY,WD,SPD
+/HM0,TPD,TPR5,DMOY,WD,UX,UY,VX,VY,UWB
+
+
+/----------------------------------------------------------------------/
+/                       BOUNDARY CONDITIONS
+/----------------------------------------------------------------------/
+BOUNDARY SIGNIFICANT WAVE HEIGHT    =  3
+BOUNDARY DIRECTIONAL SPREAD 1        = 262 / default = 2
+BOUNDARY PEAK FREQUENCY             = 0.2
+BOUNDARY MAIN DIRECTION 1           = 90 / NOTE
+BOUNDARY PEAK FACTOR                = 100
+TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6 / Jonswap from wind
+LIMIT SPECTRUM MODIFIED BY USER = NO
+
+/----------------------------------------------------------------------/
+/                       WIND CONDITIONS
+/----------------------------------------------------------------------/
+
+/----------------------------------------------------------------------/
+/                       PHYSICAL PARAMETERS
+/----------------------------------------------------------------------/
+CONSIDERATION OF A WIND            = NO
+
+CONSIDERATION OF PROPAGATION  : YES
+MINIMUM WATER DEPTH                       =  0.1
+CONSIDERATION OF SOURCE TERMS             = NO
+//Analogy with SWAN: Battjes & Janssen's model
+DEPTH-INDUCED BREAKING DISSIPATION        = 10
+//Analogy with SWAN: TRIADS off (default)
+TRIAD INTERACTIONS                        = 0
+/WAVE BLOCKING DISSIPATION                = 1
+//Analogy with SWAN: GEN3 WESTH (non-linear non-saturation based whitecapping
+//with Yan's wind input model)
+/WHITE CAPPING DISSIPATION                 =
+//Analogy with SWAN: Quadruplets (DIA) default setting
+/NON-LINEAR TRANSFERS BETWEEN FREQUENCIES  = 1
+//Analogy with SWAN: Bottom friction Jonswap (with coeff = 0.038)
+/BOTTOM FRICTION DISSIPATION               = 1
+
+SHOALING = YES / YES
+
+/----------------------------------------------------------------------/
+/                       NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+
+ADVECTION SCHEME  : 11
+/ option 1: default;
+/       11: 2D
+/ 3 4 5 rd schemes (do not work yet)
+/
+ADVECTION SCHEME FOR THETA : 0
+/CHOIX = '0="off"';
+/        '1="first order upwind"';
+/        '2="second order UNO"';
+/        '3="third order ULTIMATE QUICKEST"'
+
+ADVECTION SCHEME FOR F : 0
+/ TO BE IMPLEMENTED
+
+LIMITER FOR REFRACTION VELOCITY :  0
+/CHOIX1 = '0="off"';
+/        '1="only for theta"';
+/        '2="only for f"';
+/        '3="f and theta"'
+
+
+
+/----------------------------------------------------------------------/
+/                      SOLVER
+/----------------------------------------------------------------------/
+
+
+
+&FIN
