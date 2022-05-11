@@ -73,9 +73,11 @@
       USE STREAMLINE, ONLY : POST_INTERP
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
       USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
-     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D
+     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D,TRA39,TSOU,
+     &     DT,NSPROP,NSADV, LIFBOR,NBOR, NPTFR, SHOALING, SRC_SHOAL
 !     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_TELEMAC, ONLY : KENT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -91,59 +93,90 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER IFF,I,I3,IDIRE
+      INTEGER IFF,I,I3,IDIRE, ITER, ITER2, N, IPTFR
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
+      DOUBLE PRECISION :: DTLOC
+      
+      DOUBLE PRECISION, ALLOCATABLE, SAVE :: FBOR(:,:,:)
+      LOGICAL, SAVE :: DEJA = .FALSE.
+      INTEGER :: NROBC
 !
 !----------------------------------------------------------------------
 !
 !     WITH CURRENT ALL FUNCTION MUST BE BUILT BEFORE INTERPOLATION
 !     AS ALL FREQUENCIES WILL BE USED TOGETHER
 !
-      IF(COURAN) THEN
-        DO IFF=1,NF
-          DO IDIRE=1,NDIRE
-            DO I=1,NPOIN2
-              I3=I+(IDIRE-1)*NPOIN2+(IFF-1)*NPOIN3
-              STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
-            ENDDO
-          ENDDO
-        ENDDO
+
+!allocate memory for obc
+      IF (.NOT.DEJA) THEN
+         DEJA = .TRUE.
+         NROBC = COUNT(LIFBOR.EQ.KENT)
+         ALLOCATE(FBOR(NROBC,NDIRE,NF))
       ENDIF
+
+      DO ITER =1,NSPROP
+        DO ITER2= 1,NSADV
+          IF(COURAN) THEN
+            DO IFF=1,NF
+              DO IDIRE=1,NDIRE
+                DO I=1,NPOIN2
+                  I3=I+(IDIRE-1)*NPOIN2+(IFF-1)*NPOIN3
+                  STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
+                ENDDO
+              ENDDO
+            ENDDO
+          ENDIF
+          DTLOC = DT/DBLE(NSPROP)
+          
+      ! store obc
+      N = 0
+      DO IPTFR =1,NPTFR
+         IF (LIFBOR(IPTFR).EQ.KENT) THEN
+           N = N+1
+           DO IFF=1,NF
+             DO  IDIRE = 1,NDIRE
+               FBOR(N,IDIRE,IFF) = F(NBOR(IPTFR),IDIRE,IFF)
+             ENDDO
+           ENDDO
+         ENDIF
+      ENDDO
+
+
 !
 !     NOW FREQUENCY PER FREQUENCY
 !
-      DO IFF=1,NF
+          DO IFF=1,NF
 !
 !       COPY OF F*B INTO T3_01=TRA02 ?
 !
-        IF(.NOT.COURAN) THEN
-          DO IDIRE=1,NDIRE
-            DO I=1,NPOIN2
-              I3=I+(IDIRE-1)*NPOIN2
-              STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
-            ENDDO
-          ENDDO
-        ENDIF
+            IF(.NOT.COURAN) THEN
+              DO IDIRE=1,NDIRE
+                DO I=1,NPOIN2
+                  I3=I+(IDIRE-1)*NPOIN2
+                  STSTOT%R(I3)=F(I,IDIRE,IFF)*B(I,IFF)
+                ENDDO
+              ENDDO
+            ENDIF
 !
-        IF(NCSIZE.GT.1) THEN
-          SIZ_ISUB = NPOIN3
-          JF_ISUB = IFF
-        ELSE
-          SIZ_ISUB = 1
-          JF_ISUB = 1
-        ENDIF
-        IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
-          SIZ_FRE = NPOIN3
-          JF_FRE = IFF
-        ELSE
-          SIZ_FRE = 1
-          JF_FRE = 1
-        ENDIF
-        ! Memory optimisation (intel debug)
-        ALLOCATE(TMP_ISUB(SIZ_ISUB))
-        TMP_ISUB = ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
-        CALL POST_INTERP(STSTOT,T3_02,SSHP1%ADR(IFF)%P%R,
+            IF(NCSIZE.GT.1) THEN
+              SIZ_ISUB = NPOIN3
+              JF_ISUB = IFF
+            ELSE
+              SIZ_ISUB = 1
+              JF_ISUB = 1
+            ENDIF
+            IF(COURAN.OR.NAMECODE(1:7).EQ.'TELEMAC') THEN
+              SIZ_FRE = NPOIN3
+              JF_FRE = IFF
+            ELSE
+              SIZ_FRE = 1
+              JF_FRE = 1
+            ENDIF         
+            ! Memory optimisation (intel debug)
+            ALLOCATE(TMP_ISUB(SIZ_ISUB))
+            TMP_ISUB = ISUB((JF_ISUB-1)*SIZ_ISUB+1:JF_ISUB*SIZ_ISUB)
+            CALL POST_INTERP(STSTOT,T3_02,SSHP1%ADR(IFF)%P%R,
      &                   SSHZ%ADR(IFF)%P%R,SSHF%ADR(IFF)%P%R,
      &                   IKLE_EXT%I,IKLE_EXT%DIM1,1,
      &                   NPOIN2,ELT(1,IFF),ETA(1,IFF),
@@ -156,24 +189,49 @@
      &                   ITR01(2*NPOIN3+1:3*NPOIN3),
      &                   NPOIN3,
      &                   .TRUE.,
-!                      PERIODICITY
+!                           PERIODICITY
      &                   COURAN)
-!                        4D
-        DEALLOCATE(TMP_ISUB)
+!                             4D
+            DEALLOCATE(TMP_ISUB)
 !
-        IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
+            IF(NCSIZE.GT.1) CALL PARCOM(T3_02,1,MESH3D)
 !
-!       FINAL COMPUTATION OF F
+!          FINAL COMPUTATION OF F
 !
-        DO IDIRE=1,NDIRE
-          DO I=1,NPOIN2
-            I3=I+(IDIRE-1)*NPOIN2
-!           MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
-            F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
-          ENDDO
-        ENDDO
-!
-      ENDDO
+            IF (SHOALING) THEN
+              DO IDIRE = 1,NDIRE
+                 DO I = 1,NPOIN2
+                   I3= I+(IDIRE-1)*NPOIN2
+                   F(I,IDIRE,IFF) =
+     &               MAX(T3_02%R(I3)/B(I,IFF),0.0D0) *
+     &                    SRC_SHOAL%R(I3+(IFF-1)*NPOIN3)
+                 ENDDO
+              ENDDO  !i_theta
+              !reset boundary. needed in theoretical tests.
+              N = 0
+              DO IPTFR =1,NPTFR
+                 IF (LIFBOR(IPTFR).EQ.KENT) THEN
+                   N = N+1
+                   DO  IDIRE = 1,NDIRE
+                     F(NBOR(IPTFR),IDIRE,IFF) = FBOR(N,IDIRE,IFF)
+                   ENDDO
+                 ENDIF
+              ENDDO
+            ELSE
+              DO IDIRE=1,NDIRE
+                DO I=1,NPOIN2
+                  I3=I+(IDIRE-1)*NPOIN2
+  !              MAX(..,0.D0) SEEMS NECESSARY, WHERE F BECOMES < 0 ??
+                  F(I,IDIRE,IFF)=MAX(T3_02%R(I3)/B(I,IFF),0.D0)
+                ENDDO
+              ENDDO
+            ENDIF
+          ENDDO! iff
+        ENDDO !iter nsadv
+        IF (TSOU) THEN
+           CALL BREAKDEP(F, NF, NDIRE, NPOIN2, TRA39, DTLOC)
+        ENDIF
+      ENDDO!iter nsprop
 !
 !-----------------------------------------------------------------------
 !
