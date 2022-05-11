@@ -79,7 +79,7 @@ class ClassCpl2D:
             self.has_fr_co = self.has_fr_co or len(self.tab_frliq[i]) > 0
             self.nb_node_loc[i] = len(self.tab_frliq[i])
         if self.has_fr_co:
-            self.tab_frliq = np.array(self.tab_frliq)
+            self.tab_frliq = np.array(self.tab_frliq, dtype=object)
         # create a small communicator for the processors
         # having some coupling points
         self.coupler.comm_fr_co = self.comm.Split(self.has_fr_co)
