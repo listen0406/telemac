@@ -44,8 +44,8 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_seq:T3DRES', 'f3d_border-ice.slf', eps=[1.E-3])
-        self.check_epsilons('vnv_seq:ICERES', 'fce_border-ice.slf', eps=[1.E-3])
+        self.check_epsilons('vnv_seq:T3DRES', 'f3d_border-ice.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_seq:ICERES', 'fce_border-ice.slf', eps=[1.E-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_par:T3DRES', 'f3d_border-ice.slf', eps=[1.])
