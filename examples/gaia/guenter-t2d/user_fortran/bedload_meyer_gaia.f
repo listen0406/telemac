@@ -2,7 +2,7 @@
                     SUBROUTINE BEDLOAD_MEYER_GAIA
 !                   *****************************
 !
-     &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFPN,
+     &(TETAP,HIDING,HIDFAC,DENS,GRAV,DCLA,AC,ACP,QSC,SLOPEFF,COEFCR,
      & XMVS)
 !
 !***********************************************************************
@@ -14,7 +14,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !>@param[in]     AC      Critical shields parameter
 !>@param[in,out] ACP     Modified shields parameter
-!>@param[in,out] COEFPN  Correction of transport for sloping bed effect
+!>@param[in]     COEFCR  Correction of critical Shields for sloping bed effect
 !>@param[in]     DENS    Relative density of sediment
 !>@param[in]     DCLA     Sediment grain diameter
 !>@param[in]     GRAV    Acceleration of gravity
@@ -34,11 +34,11 @@
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
-      TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, HIDING
+      TYPE(BIEF_OBJ),   INTENT(IN)    :: TETAP, HIDING,COEFCR
       INTEGER,          INTENT(IN)    :: HIDFAC, SLOPEFF
       DOUBLE PRECISION, INTENT(IN)    :: DENS, GRAV, DCLA, AC, XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: ACP ! WORK ARRAY T1
-      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, COEFPN
+      TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC
 !
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -55,7 +55,7 @@
 !     SLOPE EFFECT: SOULBY FORMULATION
 !
       IF(SLOPEFF.EQ.2) THEN
-        CALL OS('X=XY    ', X=ACP, Y=COEFPN )
+        CALL OS('X=XY    ', X=ACP, Y=COEFCR )
       ENDIF
 !
 !     BEDLOAD TRANSPORT CORRECTED FOR EXTENDED GRAIN SIZE

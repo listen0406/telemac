@@ -80,13 +80,13 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.e-5])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T2DRES',
-                            'f2d_wind_txy.slf',
+        self.check_epsilons('vnv_3:T2DRES',
+                            'f2d_wind_txy_bin.slf',
                             eps=[1.e-5])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T2DRES',
-                            'f2d_wind_txy.slf',
+        self.check_epsilons('vnv_4:T2DRES',
+                            'f2d_wind_txy_bin.slf',
                             eps=[1.e-5])
 
         # Comparison between sequential and parallel run.

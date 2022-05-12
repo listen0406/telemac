@@ -40,7 +40,7 @@
       DOUBLE PRECISION, INTENT(IN)  :: DENS, GRAV, DCLA, DSTAR,XMVS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: QSC, QSS
       TYPE(BIEF_OBJ),   INTENT(INOUT) :: UCRP ! WORK ARRAY T1
-!     
+!
       ! 3/ LOCAL VARIABLES
       ! ------------------
       INTEGER                     :: I
@@ -62,11 +62,11 @@
       IF(SLOPEFF.EQ.2) THEN
         ! CHANGING UCRIT WHICH IS PROPORTIONAL TO SQRT(SHIELDSCRIT)
         DO I = 1,NPOIN
-           UCRP%R(I) = SQRT(COEFCR%R(I))
+          UCRP%R(I) = SQRT(COEFCR%R(I))
         END DO
       ENDIF
 
-      
+
 ! ************************* !
       ! I - SUSPENSION COEFFCIENT !
       ! ************************* !
@@ -114,7 +114,7 @@
           UCR = 8.50D0*(DCLA**0.6D0)*LOG10(4.D0*MAX(HN%R(I),FD90)/FD90)
         ENDIF
         UCR = UCR*UCRP%R(I)
-!     
+!
         ! ************************************************* !
         ! VI - SPEED INDUCED BY THE CURRENT AND WAVES       !
         ! ************************************************* !

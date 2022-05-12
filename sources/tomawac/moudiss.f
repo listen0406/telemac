@@ -15,6 +15,7 @@
 !                    *****************
       USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, SINTET, COSTET,
      &DEUPI, BETAWC
+      USE INTERFACE_TOMAWAC, EX_MOUDISS => MOUDISS
 !
       IMPLICIT NONE
 !

@@ -476,12 +476,12 @@
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
             CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &          (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*GRADEG
+     &          (PISUR2-CPL_WAC_DATA%DIRMOY_TEL%R(IP))*RADDEG
           ENDDO
         ELSE
           DO IP=1,NPOIN2
             CPL_WAC_DATA%DIRMOY_TEL%R(IP) =
-     &          CPL_WAC_DATA%DIRMOY_TEL%R(IP)*GRADEG
+     &          CPL_WAC_DATA%DIRMOY_TEL%R(IP)*RADDEG
           ENDDO
         ENDIF
 !       SIGNIFICANT WAVE HEIGHT

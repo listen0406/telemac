@@ -77,7 +77,6 @@ SOLVER ACCURACY                              = 1.E-8
 IMPLICITATION FOR DEPTH                      = 0.5
 IMPLICITATION FOR VELOCITY                   = 0.5
 INITIAL GUESS FOR H                          = 0
-MATRIX-VECTOR PRODUCT                        = 2
 /
 /----------------------------------------------
 /  WIND

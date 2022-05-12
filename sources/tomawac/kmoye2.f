@@ -43,7 +43,7 @@
 !
 !**********************************************************************
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF
+      USE DECLARATIONS_TOMAWAC, ONLY : FREQ, DFREQ, TAILF, DEUPI, GRAVIT
       USE INTERFACE_TOMAWAC, EX_KMOYE2 => KMOYE2
       IMPLICIT NONE
 !
@@ -59,12 +59,11 @@
 !.....VARIABLES LOCALES
 !     """""""""""""""""
       INTEGER  IDIRE , JF    , IP
-      DOUBLE PRECISION COEFF , PI    , SEUIL , CTE1  , CTE2  , AUX4
+      DOUBLE PRECISION COEFF , SEUIL , CTE1  , CTE2  , AUX4
 !
 !
-      PI = 4.D0 * ATAN( 1.D0 )
       SEUIL = 1.D-20
-      COEFF = SQRT(9.806D0)/(2.D0*PI)
+      COEFF = SQRT(GRAVIT)/DEUPI
       DO IP = 1,NPOIN2
         AUX1(IP) = 0.D0
         AUX2(IP) = 0.D0

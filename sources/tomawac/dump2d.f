@@ -97,11 +97,11 @@
         CALL TETMOY( TRA32, XF1, NDIRE, NF  , NPOIN2)
         IF(TRIGO) THEN
           DO IP=1,NPOIN2
-            TRA32(IP)=(PISUR2-TRA32(IP))*GRADEG
+            TRA32(IP)=(PISUR2-TRA32(IP))*RADDEG
           ENDDO
         ELSE
           DO IP=1,NPOIN2
-            TRA32(IP)=TRA32(IP)*GRADEG
+            TRA32(IP)=TRA32(IP)*RADDEG
           ENDDO
         ENDIF
       ENDIF
