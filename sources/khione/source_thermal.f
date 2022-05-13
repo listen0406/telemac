@@ -233,14 +233,18 @@
           VMAG = SQRT( U%R(I+K)**2 + V%R(I+K)**2 )
 !
 ! ~~>     CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
-          B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
-          TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
-     &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WINDS%R(I))
-          IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
-     &        ( TAIR%R(I).LT.0.0D0 ) ) THEN
-            TCR%R(I) = 0.3D0 * TAIR%R(I)
+          IF(PRESENT(NPOIN3)) THEN
+            TCR%R(I) = TN%ADR(IND_T)%P%R(I+K)
+          ELSE
+            B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
+            TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
+     &         SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WINDS%R(I))
+            IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
+     &          ( TAIR%R(I).LT.0.0D0 ) ) THEN
+              TCR%R(I) = 0.3D0 * TAIR%R(I)
+            ENDIF
+            IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
           ENDIF
-          IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
 !
         ENDDO
 !
