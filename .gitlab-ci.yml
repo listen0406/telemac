@@ -11,7 +11,7 @@ s9-nag:build:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret
     GIT_CLEAN_FLAGS: none
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.nag.sh configs/
+    - cp -v $HOME/telemac-stuff/env_scripts/pysource.S9.nag.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.nag.sh
     - compile_telemac.py
@@ -24,7 +24,7 @@ s9-nag-debug:build:
     GIT_CLONE_PATH: $CI_BUILDS_DIR/telemac-mascaret-debug
     GIT_CLEAN_FLAGS: none
   script:
-    - cp $HOME/telemac-stuff/env_scripts/pysource.S9.nag.debug.sh configs/
+    - cp -v $HOME/telemac-stuff/env_scripts/pysource.S9.nag.debug.sh configs/
     - export JENKINS_HOMETEL=$(pwd)
     - source configs/pysource.S9.nag.debug.sh
     - compile_telemac.py
