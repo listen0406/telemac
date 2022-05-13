@@ -353,7 +353,7 @@
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
      &                                   NSP_DIST,DEBU,TROUVE,
 !imdc-abr; airwik
-     &                                   LIHBOR
+     &                                   LIHBOR,NSP_DIST, DEDXIN
       USE DECLARATIONS_TELEMAC, ONLY : MODASS,
 !imdc-abr :airwik
      &                                  KLOG
@@ -637,6 +637,12 @@
       ELSE
         MSKGRA = .FALSE.
       ENDIF
+      
+!     STORE WATER LEVEL GRADIENTS ON THE BOUNDARY
+      DO I=1,MESH%NPTFR
+         DEDXIN%R(I)            = CV2%R(MESH%NBOR%I(I))
+         DEDXIN%R(I+MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+      ENDDO
 !
 !     ATMOSPHERIC PRESSURE GRADIENT
 !
@@ -662,6 +668,19 @@
         CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
 !
       ENDIF
+      
+!     STORE WATER LEVEL GRADIENTS ON THE BOUNDARY
+      DO I=1,MESH%NPTFR
+         DEDXIN%R(I)            = CV2%R(MESH%NBOR%I(I))
+         DEDXIN%R(I+MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+      ENDDO
+      
+!     STORE PRESSURE GRADIENTS ON THE BOUNDARY
+!     TODO CHECK IN PARALLEL! PROBABLY NEED A PARCOM
+      DO I=1,MESH%NPTFR
+         DEDXIN%R(I+2*MESH%NPTFR) = CV2%R(MESH%NBOR%I(I))
+         DEDXIN%R(I+3*MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+      ENDDO
 !
       ENDIF
 !
@@ -1104,6 +1123,14 @@
         ENDIF
 !
       ENDIF
+      
+!=======================================================================
+      CALL NEUMANN(UBOR%R,VBOR%R,FU%R,FV%R,T3%R,T4%R,
+     & MESH,DEDXIN%R,UTILD%R,VTILD%R)
+!      CALL CORR_OUTFLOW(U%R,V%R,MESH%NPOIN,
+!     &  MESH,LIMPRO%I,LIMPRO%DIM1,MASK)      
+!Todo check
+
 !
 !=======================================================================
 !

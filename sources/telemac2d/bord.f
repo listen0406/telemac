@@ -274,33 +274,44 @@
 !       POINTS ON WEIRS HAVE NUMLIQ(K)=0
         IF(NUMLIQ(K).GT.0) THEN
           IFR=NUMLIQ(K)
-          IF(PROVEL(IFR).EQ.1) THEN
-            N=NBOR(K)
-            IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
-            UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
-            VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
-          ELSEIF(PROVEL(IFR).EQ.2) THEN
-            UBOR(K,1) = UBOR(K,2)
-            VBOR(K,1) = VBOR(K,2)
-          ELSEIF(PROVEL(IFR).EQ.3) THEN
-            UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
-            VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
-          ELSE
-            WRITE(LU,*) 'BOUNDARY ',IFR
-            WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
+          IF(FRTYPE(IFR).NE.3) THEN
+            IF(PROVEL(IFR).EQ.1) THEN
+              N=NBOR(K)
+              IF(NCSIZE.GT.1) N=MESH%KNOLG%I(N)
+              UBOR(K,1) = - XNEBOR(K) * VIT(NUMLIQ(K),N)
+              VBOR(K,1) = - YNEBOR(K) * VIT(NUMLIQ(K),N)
+            ELSEIF(PROVEL(IFR).EQ.2) THEN
+              UBOR(K,1) = UBOR(K,2)
+              VBOR(K,1) = VBOR(K,2)
+            ELSEIF(PROVEL(IFR).EQ.3) THEN
+              UBOR(K,1) = - XNEBOR(K) * UBOR(K,2)
+              VBOR(K,1) = - YNEBOR(K) * UBOR(K,2)
+            ELSE
+              WRITE(LU,*) 'BOUNDARY ',IFR
+              WRITE(LU,*) 'PROFILE ',PROVEL(IFR),
      &                  ' ASKED'
-            WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
-            CALL PLANTE(1)
-            STOP
-          ENDIF
-!         U AND V INITIALISED WITH THE IMPOSED VALUES
-!         IF NOT IN THOMPSON MODE
-          IF(FRTYPE(IFR).NE.2) THEN
-            U%R(NBOR(K)) = UBOR(K,1)
-            V%R(NBOR(K)) = VBOR(K,1)
-          ENDIF
+              WRITE(LU,*) 'IMPOSSIBLE COMBINATION'
+              CALL PLANTE(1)
+              STOP
+            ENDIF
+!           U AND V INITIALISED WITH THE IMPOSED VALUES
+!           IF NOT IN THOMPSON MODE
+            IF(FRTYPE(IFR).NE.2) THEN
+              U%R(NBOR(K)) = UBOR(K,1)
+              V%R(NBOR(K)) = VBOR(K,1)
+            ENDIF
+          ENDIF  
         ENDIF
       ENDIF
+      
+!     FREE SURFACE GRADIENTS
+      IFRLIQ = NUMLIQ(K)
+      IF(LIUBOR(K).EQ.KENTU.AND.FRTYPE(IFRLIQ).EQ.3) THEN
+            N=NBOR(K)
+            IF(NCSIZE.GT.1) N = MESH%KNOLG%I(N)
+            DEDXBOR%R(K)      = DEDX(IFRLIQ,N)
+      ENDIF
+
 !
 !  IMPOSED TRACER
 !
