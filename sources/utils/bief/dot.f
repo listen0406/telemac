@@ -45,7 +45,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION             :: ACCERR, ERR, ACC
+      DOUBLE PRECISION             :: ACCERR, ERR !, ACC
 !
 !-----------------------------------------------------------------------
 !
@@ -54,20 +54,22 @@
 !
       DO I = 1 , NPOIN
         !DOT = DOT + X(I)*Y(I)
-        !CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
+        CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
+!     Peut-on vectoriser cela?
+
         !ACC = 0.D0
-        CALL twoProd (X(I), Y(I), ACC, ERR)
+        !CALL twoProd (X(I), Y(I), ACC, ERR)
         !WRITE (*,*) 'avant if'
           !IF (X(I)*Y(I).EQ.ACC) THEN
             !WRITE (*,*) 'bon produit'
           !ENDIF
-        CALL twoSum_d (ACCERR, ERR, ACCERR, ERR)
-        !ACCERR = ACCERR + ERR
+        !CALL twoSum_d (ACCERR, ERR, ACCERR, ERR)
+        ACCERR = ACCERR + ERR
         !DOT = DOT + ACC
-        CALL twoSum_d (DOT, ACC, DOT, ERR)
+        !CALL twoSum_d (DOT, ACC, DOT, ERR)
       ENDDO
-      !DOT = DOT + ACCERR
-      CALL twoSum_d (DOT, ACCERR, DOT, ERR)
+      DOT = DOT + ACCERR
+      !CALL twoSum_d (DOT, ACCERR, DOT, ERR)
 !
 !-----------------------------------------------------------------------
 !
