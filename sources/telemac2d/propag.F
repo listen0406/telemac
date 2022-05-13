@@ -217,7 +217,9 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     & NSP_DIST,DEBU,TROUVE,II01,II02,XTMP01
+     & NSP_DIST,DEBU,TROUVE,II01,II02,XTMP01,DEDXIN,MAXFRO,FRTYPE,
+     & DEDXBOR,LIUBOR,NGRAD_COTE,NUMLIQ
+
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
@@ -481,40 +483,55 @@
 !  CASE WHERE THESE GRADIENTS SHOULD BE MASKED: MASKING REQUIRED OR
 !                                               OPTBAN=1
 !
-      IF(MSK.OR.OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
-        MSKGRA = .TRUE.
-!       IF OPTBAN=1 THE MASK USED HERE SHOULD HAVE VALUES
-        IF(OPTBAN.NE.1.AND.OPTBAN.NE.3) THEN
-          CALL OV('X=Y     ', X=TE3%R, Y=MASKEL%R, DIM1=TE3%DIM1)
+        IF(MSK.OR.OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
+          MSKGRA = .TRUE.
+!         IF OPTBAN=1 THE MASK USED HERE SHOULD HAVE VALUES
+          IF(OPTBAN.NE.1.AND.OPTBAN.NE.3) THEN
+            CALL OV('X=Y     ', X=TE3%R, Y=MASKEL%R, DIM1=TE3%DIM1)
+          ENDIF
+        ELSE
+          MSKGRA = .FALSE.
         ENDIF
-      ELSE
-        MSKGRA = .FALSE.
-      ENDIF
+!       STORE WATER LEVEL GRADIENTS ON THE BOUNDARY
+        DO I=1,MESH%NPTFR
+           !dedx
+           DEDXIN%R(I)            = CV2%R(MESH%NBOR%I(I))
+           !dedy
+           DEDXIN%R(I+MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+        ENDDO
 !
 !     ATMOSPHERIC PRESSURE GRADIENT
 !
-      IF(ATMOS) THEN
-        CALL VECTOR(CV2,'+','GRADF          X',IELMU,
+        IF(ATMOS) THEN
+          CALL VECTOR(CV2,'+','GRADF          X',IELMU,
      &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MSKGRA,TE3)
-        CALL VECTOR(CV3,'+','GRADF          Y',IELMU,
+          CALL VECTOR(CV3,'+','GRADF          Y',IELMU,
      &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MSKGRA,TE3)
-      ENDIF
+        ENDIF
 !
 !     ADDITIONAL TERMS IF THE DENSITY IS VARIABLE
 !
-      IF(ROVAR) THEN
+        IF(ROVAR) THEN
 !
-        CALL OS( 'X=X+C   ' , X=RO , C=-ROEAU )
+          CALL OS( 'X=X+C   ' , X=RO , C=-ROEAU )
 !
-!       PRESSURE BAROCLINE
+!         PRESSURE BAROCLINE
 !
-        CALL VECTOR(CV2,'+','GGRADF         X',IELMU,
+          CALL VECTOR(CV2,'+','GGRADF         X',IELMU,
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
-        CALL VECTOR(CV3,'+','GGRADF         Y',IELMU,
+          CALL VECTOR(CV3,'+','GGRADF         Y',IELMU,
      &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
-        CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
+          CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
 !
-      ENDIF
+        ENDIF
+
+
+!       STORE PRESSURE GRADIENTS ON THE BOUNDARY
+!       TODO CHECK IN PARALLEL! PROBABLY NEED A PARCOM
+        DO I=1,MESH%NPTFR
+           DEDXIN%R(I+2*MESH%NPTFR) = CV2%R(MESH%NBOR%I(I))
+           DEDXIN%R(I+3*MESH%NPTFR) = CV3%R(MESH%NBOR%I(I))
+        ENDDO
 !
       ENDIF
 !
@@ -950,6 +967,12 @@
         ENDIF
 !
       ENDIF
+      
+!=======================================================================
+      CALL NEUMANN(UBOR%R,VBOR%R,FU%R,FV%R,T3%R,MESH,DEDXIN%R,
+     &  DEDXBOR,DT,NUMLIQ,TETAU,LIUBOR,FRTYPE,GRAV,NGRAD_COTE,
+     &  H,VOLU2D,MESH%NPOIN,MESH%NPTFR,MAXFRO)
+
 !
 !=======================================================================
 !
