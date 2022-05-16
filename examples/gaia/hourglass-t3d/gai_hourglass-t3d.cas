@@ -1,0 +1,50 @@
+/----------------------------------------------------------------------/
+/ FILES
+/----------------------------------------------------------------------/
+ BOUNDARY CONDITIONS FILE : 'geo_hourglass-t3d.cli'   
+ GEOMETRY FILE            : 'geo_hourglass-t3d.slf'
+ RESULTS FILE             : 'gai_hourglass-t3d.slf'
+/----------------------------------------------------------------------/
+/ OUTPUTS                                                              /
+/----------------------------------------------------------------------/
+ VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,B,N,P,E,1A1,1ES'
+ MASS-BALANCE : YES
+/----------------------------------------------------------------------/
+/ GENERAL OPTIONS                                  
+/----------------------------------------------------------------------/ 
+ TITLE : 'Hourglass test case - ero/dep balance'
+/----------------------------------------------------------------------/
+/  PHYSICAL OPTIONS
+/----------------------------------------------------------------------/
+ CLASSES TYPE OF SEDIMENT : NCO
+ CLASSES SEDIMENT DIAMETERS : 0.5
+ CLASSES SEDIMENT DENSITY : 2650.0
+/CLASSES SETTLING VELOCITIES : 0.001
+ NUMBER OF LAYERS FOR INITIAL STRATIFICATION : 1
+ LAYERS INITIAL THICKNESS : 2.D0
+ 
+ SUSPENSION FOR ALL SANDS = YES
+ SUSPENSION TRANSPORT FORMULA FOR ALL SANDS = 3 /van rijn
+ BED LOAD FOR ALL SANDS = no
+ BED-LOAD TRANSPORT FORMULA FOR ALL SANDS = 7 /van rijn
+ SEDIMENT SLIDE = YES
+ FRICTION ANGLE OF THE SEDIMENT = 30.0
+ SLOPE EFFECT = YES
+ /D50 OF PURE SAND
+ CLASSES SEDIMENT DIAMETERS = 0.00008
+ LAYERS NON COHESIVE BED POROSITY = 0.44
+
+/LAYERS MASS TRANSFER : 0.D0
+/LAYERS CRITICAL EROSION SHEAR STRESS OF THE MUD : 0.1
+/LAYERS PARTHENIADES CONSTANT : 4.0E-4
+/LAYERS MUD CONCENTRATION : 500.D0
+ SKIN FRICTION CORRECTION : 1
+/----------------------------------------------------------------------/
+/ NUMERICAL OPTIONS
+/----------------------------------------------------------------------/
+ ADVECTION-DIFFUSION SCHEME WITH SETTLING VELOCITY : 1 / SET_DIF scheme
+/----------------------------------------------------------------------/
+&ETA
+&FIN
+
+

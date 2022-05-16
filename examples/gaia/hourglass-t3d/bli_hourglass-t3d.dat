@@ -1,0 +1,8 @@
+# Boundary conditions for hourglass test case
+# Level and dicharge boundary ramped for half an hour
+#
+         T     SL(1)    Q(2)
+         s        m     m3/s
+      0.00    0.000     0.00
+   1800.00   -0.005   100.00
+ 259200.00   -0.005   100.00
