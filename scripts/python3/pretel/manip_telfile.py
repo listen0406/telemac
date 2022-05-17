@@ -249,7 +249,7 @@ def alter(input_file, output_file,
           toogle_precision=False,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
-          orig=[0 ,0],
+          orig=[0, 0],
           rotate=None, rot_pt=[0, 0], center=False,
           proj=None,
           sph2ll=False, ll2sph=False,
@@ -258,6 +258,7 @@ def alter(input_file, output_file,
           zone=None, zone_letter=None,
           in_vars=None, rename_var=None,
           modif_var=None, add_var=0., mul_var=1.,
+          times=None,
           tfrom=0, tstep=1, tend=-1,
           reset_time=False, add_time=0., mul_time=1.,
           force=False):
@@ -296,6 +297,7 @@ def alter(input_file, output_file,
                            (VAR=mul_var*VAR+add_var)
     @param add_var (float) Value added to variable
     @param mul_var (float) Value multiplicated to variable
+    @param times (int) list of times to add in the output file
     @param tfrom (int) First record to add in output file
     @param tstep (int) Step between each record to add in output file
     @param tend (int) Last Record to add in output file
@@ -440,11 +442,25 @@ def alter(input_file, output_file,
 
 
     # Records to keep (from, stop, step)
-    if tend < 0:
-        tend = inres.ntimestep + tend
-    if tfrom < 0:
-        tfrom = inres.ntimestep + tfrom
-    out_records = range(tfrom, tend+1, tstep)
+    if times is not None:
+        out_records = []
+        for itime, in_time in enumerate(inres.times):
+            for time in times:
+                if abs(time - in_time) < 1e-06:
+                    out_records.append(itime)
+
+        if out_records == []:
+            raise TelemacException(\
+                "Could not find times matching your input:\n"\
+                "files times: {}\n"\
+                "Selected times: {}".format(inres.times, times))
+    else:
+        if tend < 0:
+            tend = inres.ntimestep + tend
+        if tfrom < 0:
+            tfrom = inres.ntimestep + tfrom
+
+        out_records = range(tfrom, tend+1, tstep)
 
     # Build times array
     out_times = inres.times[out_records]
