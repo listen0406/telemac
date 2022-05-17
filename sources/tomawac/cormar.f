@@ -118,11 +118,8 @@
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF (VENT) THEN
-!temporaire ou pas
-          IF(NAMVEB(1:1).EQ.' ') THEN
-            CALL OV('X=Y     ', X=UV, Y=WINDXTEL%R, DIM1=NPOIN2)
-            CALL OV('X=Y     ', X=VV, Y=WINDYTEL%R, DIM1=NPOIN2)
-          ENDIF
+          CALL OV('X=Y     ', X=UV, Y=WINDXTEL%R, DIM1=NPOIN2)
+          CALL OV('X=Y     ', X=VV, Y=WINDYTEL%R, DIM1=NPOIN2)
         ENDIF
       ENDIF
 !
