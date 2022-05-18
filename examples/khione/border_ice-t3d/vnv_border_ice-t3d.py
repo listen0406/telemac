@@ -48,12 +48,12 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_seq:ICERES', 'fce_border-ice.slf', eps=[1.E-6])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_par:T3DRES', 'f3d_border-ice.slf', eps=[1.])
-        self.check_epsilons('vnv_par:ICERES', 'fce_border-ice.slf', eps=[2.])
+        self.check_epsilons('vnv_par:T3DRES', 'f3d_border-ice.slf', eps=[0.1])
+        self.check_epsilons('vnv_par:ICERES', 'fce_border-ice.slf', eps=[1.01])
 
         # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_seq:T3DRES', 'vnv_par:T3DRES', eps=[1.])
-        self.check_epsilons('vnv_seq:ICERES', 'vnv_par:ICERES', eps=[2.])
+        self.check_epsilons('vnv_seq:T3DRES', 'vnv_par:T3DRES', eps=[0.1])
+        self.check_epsilons('vnv_seq:ICERES', 'vnv_par:ICERES', eps=[1.01])
 
 
     def _post(self):
@@ -116,21 +116,6 @@ class VnvStudy(AbstractVnvStudy):
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
                 cbar_label='$|U|$ $(m/s)$')
-
-            # Plotting temperature
-            vnv_plot2d(\
-                'TEMPERATURE',
-                res_seq,
-                time=time,
-                filled_contours=True,
-                fig_size=fig_size,
-                fig_name='img/T-2d_scalarmap_{}min'.format(minutes[idx]),
-                x_label='$x$ $(m)$',
-                y_label='$y$ $(m)$',
-                vmin=-0.02,
-                vmax=0.0,
-                cbar_extend="both",
-                cbar_label=r'$T$ $(^\circ {C})$')
 
             # Plotting frazil
             vnv_plot2d(\
