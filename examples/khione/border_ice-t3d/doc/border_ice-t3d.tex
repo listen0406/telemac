@@ -56,11 +56,7 @@ To activate the simulation of border ice processes, the following keywords are a
 Border ice formation is triggered by three conditions. Water surface temperature $T_{ws}$ must be inferior to  $T_f-T_{cr}$, with $T_f$ the fusion temperature of water and $T_{cr}$ an empirical critical temperature defined by $-1.1^{\circ} C$ by default. Aditionnally, local depth averaged velocity must be inferior to a critical velocity $U_{cr}$ defined by $0.07 m/s$ by default. Finally frazil buoyancy velocity $U_b$ must be superior to the local vertical turbulence velocity $U'_z$. $T_{cr}$ and $U_{cr}$ can be modified in the \khione steering file via the following keywords:
 \begin{itemize}
 	\item\textit{CRITICAL VELOCITY FOR STATIC BORDER ICE = 0.07}
-	\item\textit{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE = -1.1}
-\end{itemize}
-The variables $U'_z$ and $T_{ws}$ are determined via empirical relations. $T_{ws}$ depends on the channel width (fixed to $15m$ by default) that can be adjusted via the following keyword in the \khione steering file:
-\begin{itemize}
-	\item\textit{CHANNEL WIDTH FOR THE COMPUTATION OF SURFACE TEMPERATURE = 25.}
+	\item\textit{CRITICAL WATER TEMPERATURE FOR STATIC BORDER ICE = -0.1}
 \end{itemize}
 
 \subsection{Numerical parameters}
@@ -81,10 +77,6 @@ On th following figures bathymetry, velocity, temperature, frazil volume fractio
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
  \centering
- \includegraphicsmaybe{[width=\textwidth]}{../img/T-2d_scalarmap_15min.png}
-\end{minipage}
-\begin{minipage}[t]{\textwidth}
- \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/Cf-2d_scalarmap_15min.png}
 \end{minipage}
 \begin{minipage}[t]{\textwidth}
@@ -95,7 +87,7 @@ On th following figures bathymetry, velocity, temperature, frazil volume fractio
  \centering
  \includegraphicsmaybe{[width=\textwidth]}{../img/titot-2d_scalarmap_15min.png}
 \end{minipage}
-  \caption{Bathymetry, velocity, temperature, frazil volume fraction, surface ice type and ice cover thickness at $t=15$ minutes}\label{fig:res}
+  \caption{Bathymetry, velocity, frazil volume fraction, surface ice type and ice cover thickness at $t=15$ minutes}\label{fig:res}
 \end{figure}
 
 \begin{figure}[H]

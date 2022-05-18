@@ -19,13 +19,13 @@ BOUNDARY CONDITIONS FILE     = 'geo_sineflume.cli'
 /  GENERAL INFORMATIONS - OUTPUTS
 /----------------------------------------------------------------------
 /
-VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'Z,U,V,TA1'
+VARIABLES FOR 3D GRAPHIC PRINTOUTS  = 'Z,U,V'
 /
-GRAPHIC PRINTOUT PERIOD          = 60
+GRAPHIC PRINTOUT PERIOD          = 180
 LISTING PRINTOUT PERIOD          = 180
 MASS-BALANCE                     = YES
 TIME STEP                        = 1.
-NUMBER OF TIME STEPS             = 1800
+NUMBER OF TIME STEPS             = 360
 NUMBER OF HORIZONTAL LEVELS     = 10
 /
 /----------------------------------------------------------------------
