@@ -14,7 +14,7 @@
       TYPE(BIEF_FILE), TARGET,INTENT(IN) :: WACF01
       INTEGER, INTENT(INOUT):: NPOLY
       INTEGER, ALLOCATABLE, INTENT(OUT),DIMENSION(:) :: NSOM
-      DOUBLE PRECISION, ALLOCATABLE, INTENT(OUT)::XSOM(:,:),YSOM(:,:)
+      DOUBLE PRECISION, ALLOCATABLE, INTENT(INOUT):: XSOM(:,:),YSOM(:,:)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       INTEGER I,J,NMAX,FILEID
