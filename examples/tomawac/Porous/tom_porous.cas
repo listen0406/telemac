@@ -64,3 +64,4 @@ DEPTH-INDUCED BREAKING DISSIPATION = 1
 /   MILIEU POREUX
 /--------------------------------------------------------------------
 POROUS MEDIA = YES
+FILE WITH DEFINITION OF POLYGONS= 'Zone.txt'

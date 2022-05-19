@@ -2,11 +2,10 @@
                     SUBROUTINE QVEG
 !                   ***************
 !
-     & ( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NDIRE  ,
-     &   NPOIN2   )
+     &   (TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF, NDIRE, NPOIN2)
 !
 !***********************************************************************
-! TOMAWAC   V7P0
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    Takes into account the friction due to vegetation
@@ -30,7 +29,14 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
+     &                                 WAC_FILES, WACZON, LT, COEVEG,
+     &                                 NUMPLAM2, STEMDIAM, BDC, VEGH
+!     COEVEG : VEGETATION DISSIPATION COEFFICIENT
+!     NUMSQM : NUMBER OF PLANTS PER M2
+!     STEMDIAM : STEM DIAMETER
+!     BDC : BULK DRAG COEFFICIENT
+!     VEGH : VEGETATION HEIGHT
 !
       USE INTERFACE_TOMAWAC, EX_QVEG => QVEG
       IMPLICIT NONE
@@ -45,39 +51,39 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  JP    , JF    , IP
-      DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
-      DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
+      INTEGER  JP, JF, IP, POLY
+      DOUBLE PRECISION C1, CVEG, ALFA, KH, AKH
+      DOUBLE PRECISION AUX, NUM, DENUM, SHAKH, BETA
+!     To define the areas
+      INTEGER,SAVE :: NPOLY
+      INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
+      DOUBLE PRECISION, ALLOCATABLE,SAVE :: XSOM(:,:),YSOM(:,:)
+!
+      IF (LT.EQ.1) THEN
+        CALL READ_POLY(WAC_FILES(WACZON),NPOLY,NSOM,XSOM,YSOM)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
-!     DISSIPATION COEFFICIENTS OF VEGETATION
-      RO = 1.D0
-!     NUMBER OF PLANTS*SQM
-      NV = 20.D0
-!     PLANT AREA PER UNINT HEIGHT
-      BV = 0.25D0
-!     BULK DRAG COEFFICIENT
-      CD = 0.2D0
-!     VEGETATION HEIGHT
-      DV = 2.D0
-!TF   NEXT LINE USELESS
-!      ALFA = 0.9D0
       C1 = - SQRT(2.D0/PI)*GRAVIT**2
-      CVEG = C1*CD*BV*NV/(DEUPI**3)
-!
+      CVEG = C1*BDC*STEMDIAM*NUMPLAM2/(DEUPI**3)
 !     VEGETATION OVER A CONSTANT DEPTH
 !     COMPUTES THE BETA COEFFICIENT : QVEG1 = BETA * F
-!
       DO IP=1,NPOIN2
-        ALFA = DV/DEPTH(IP)
+        ALFA=0.
+        DO POLY=1,NPOLY
+          IF (INPOLY( X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
+     &        NSOM(POLY))) THEN
+            ALFA = VEGH/DEPTH(IP)
+          ENDIF
+        ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
         AKH = ALFA*KH
         SHAKH = SINH(AKH)
         NUM = SHAKH*(SHAKH**2 + 3.D0)
         DENUM = 3.D0*XKMOY(IP)*COSH(KH)**3
         AUX = (XKMOY(IP)/FMOY(IP))**3
-        BETA = RO*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
+        BETA = COEVEG*CVEG*AUX*(NUM/DENUM)*SQRT(VARIAN(IP))
 !
 !     LOOP OVER THE DISCRETISED FREQUENCIES
 !
