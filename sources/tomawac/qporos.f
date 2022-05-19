@@ -77,7 +77,6 @@
         ALPHA=0.8D0
         PHI1=CMPLX(1.D0,0.D0,KIND=R8)
         CALL READ_POLY(WAC_FILES(WACZON),NPOLY,NSOM,XSOM,YSOM)
-         
         DO IP=1,NPOIN2
           DO JF=1,NF
             AMORP(IP,JF)=0.D0
