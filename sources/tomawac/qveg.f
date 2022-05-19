@@ -54,10 +54,8 @@
       INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
       DOUBLE PRECISION, ALLOCATABLE,SAVE :: XSOM(:,:),YSOM(:,:)
 !
-      IF (LT.EQ.1) THEN
-        write(*,*) 'appel a read_poly'
+      IF (LT.LE.1) THEN
         CALL READ_POLY(WAC_FILES(WACFO1),NPOLY,NSOM,XSOM,YSOM)
-        write(*,*) 'retour'
       ENDIF
 !
 !-----------------------------------------------------------------------
