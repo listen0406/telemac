@@ -8,7 +8,7 @@
 ! WAQTEL   V8P4
 !***********************************************************************
 !
-!brief    COMPUTES SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
+!brief    COMPUTES VOLUMIC SOURCE TERMS FOR MICROPOL WAQ PROCESS IN 3D
 !          WAQ PROCESS OF CODE_TRACER (MASCARET SYSTEM)
 !
 !history  R. ATA
@@ -36,7 +36,7 @@
 !| TIMP           |<--| IMPLICIT SOURCE TERMS OF TRACERS
 !| TN             |-->| TRACERS
 !| T2_1,...,T2_4  |<->| 2D WORKING STRUCTURES
-!| T3_1,T3_2,T3_3 |<->| 3D WORKING STRUCTURES
+!| T3_1,T3_2      |<->| 3D WORKING STRUCTURES
 !| UN,VN          |-->| VELOCITY COMPONENTS AT TIME N
 !| ZPROP          |-->| Z COORDINATES FOR 3D NODES
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,7 +57,7 @@
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,ZPROP,CF,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T2_1,T2_2,T2_3,T2_4,T3_1,T3_2
-
+!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
 !     LOCAL VARIABLES

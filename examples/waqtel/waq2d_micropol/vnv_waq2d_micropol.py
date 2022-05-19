@@ -2,6 +2,7 @@
 """
 Validation script for waq2d_micropol
 """
+import os
 import math
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
@@ -196,6 +197,9 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
+        if not os.path.exists('img/pol'):
+            os.mkdir('img/pol')
+
         from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt
         from postel.plot1d import plot1d
@@ -208,7 +212,7 @@ class VnvStudy(AbstractVnvStudy):
                    geo,
                    plot_mesh=True,
                    fig_size=(7., 7.),
-                   fig_name='img/res_mesh')
+                   fig_name='img/pol/res_mesh')
 
         # Getting files
         for res_name, name in [('vnv_sed_sorp_seq:T2DRES', '1_0_0_1_0'),
@@ -228,7 +232,7 @@ class VnvStudy(AbstractVnvStudy):
            #            x_label='$x$ (m)', y_label='$z$ (m)',
            #            cbar_label='Tracer 1',
            #            fig_size=(20, 5),
-           #            fig_name='img/res_ta1')
+           #            fig_name='img/pol/res_ta1')
 
             #----------------------------------------------------------------------
             # Comparison of tracers (1D slice):
@@ -297,7 +301,7 @@ class VnvStudy(AbstractVnvStudy):
             # Displaying legend
             ax.legend()
 
-            fig_name = 'img/res_tracers_{}'.format(name)
+            fig_name = 'img/pol/res_tracers_{}'.format(name)
             print(" "*8+'~> Plotting '+fig_name)
             plt.savefig(fig_name)
             plt.close('all')

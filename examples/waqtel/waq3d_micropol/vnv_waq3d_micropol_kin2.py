@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sorp',
+        self.add_study('vnv_sorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sorp.cas',
                        cas=cas)
@@ -44,7 +44,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
@@ -57,13 +57,13 @@ class VnvStudy(AbstractVnvStudy):
 
         # sorption and decay
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sorp_decay',
+        self.add_study('vnv_sorp_decay_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sorp_decay.cas',
                        cas=cas)
@@ -71,7 +71,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
@@ -85,8 +85,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # sorption and sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
-        self.add_study('vnv_sed_sorp',
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
+        self.add_study('vnv_sed_sorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_sorp.cas',
                        cas=cas)
@@ -94,7 +94,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
         self.add_study('vnv_sed_sorp_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_sorp_par.cas',
@@ -103,8 +103,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # simple sedimentation
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.,0.,0.])
-        self.add_study('vnv_sed',
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0., 0., 0.])
+        self.add_study('vnv_sed_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed.cas',
                        cas=cas)
@@ -112,7 +112,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 0., 0., 0., 0.])
         self.add_study('vnv_sed_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_par.cas',
@@ -121,8 +121,8 @@ class VnvStudy(AbstractVnvStudy):
 
         # sedimentation and desorption
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.,0.,0.])
-        self.add_study('vnv_sed_desorp',
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0., 0., 0.])
+        self.add_study('vnv_sed_desorp_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp.cas',
                        cas=cas)
@@ -130,7 +130,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0., 0., 0.])
         self.add_study('vnv_sed_desorp_par',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp_par.cas',
@@ -139,12 +139,12 @@ class VnvStudy(AbstractVnvStudy):
 
         # desorption and decay
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
-        self.add_study('vnv_sed_desorp_decay',
+        self.add_study('vnv_sed_desorp_decay_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_sed_desorp_decay.cas',
                        cas=cas)
@@ -152,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
 
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 0., 1., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('EXPONENTIAL DESINTEGRATION CONSTANT', 8.3E-3)
         sed_cas.write('waq_micropol_tmp.cas')
@@ -169,62 +169,62 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_sorp:T3DRES',
-                            'f3d_waq3d_micropol_pol_sed_sorp.slf',
+        self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sed_sorp.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_sorp:T3DRES',
+        self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
                             'vnv_sed_sorp_par:T3DRES',
                             eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sorp:T3DRES',
-                            'f3d_waq3d_micropol_pol_sorp.slf',
+        self.check_epsilons('vnv_sorp_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sorp.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sorp:T3DRES',
+        self.check_epsilons('vnv_sorp_seq:T3DRES',
                             'vnv_sorp_par:T3DRES',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sorp_decay:T3DRES',
-                            'f3d_waq3d_micropol_pol_sorp_decay.slf',
+        self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sorp_decay.slf',
                             eps=[1.E-15])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sorp_decay:T3DRES',
+        self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
                             'vnv_sorp_decay_par:T3DRES',
                             eps=[1.E-15])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed:T3DRES',
-                            'f3d_waq3d_micropol_pol_sed.slf',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sed.slf',
                             eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed:T3DRES',
+        self.check_epsilons('vnv_sed_seq:T3DRES',
                             'vnv_sed_par:T3DRES',
                             eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
-                            'f3d_waq3d_micropol_pol_sed_desorp_decay.slf',
+        self.check_epsilons('vnv_sed_desorp_decay_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sed_desorp_decay.slf',
                             eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_desorp_decay:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_decay_seq:T3DRES',
                             'vnv_sed_desorp_decay_par:T3DRES',
                             eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_sed_desorp:T3DRES',
-                            'f3d_waq3d_micropol_pol_sed_desorp.slf',
+        self.check_epsilons('vnv_sed_desorp_seq:T3DRES',
+                            'f3d_waq3d_micropol_kin2_sed_desorp.slf',
                             eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_sed_desorp:T3DRES',
+        self.check_epsilons('vnv_sed_desorp_seq:T3DRES',
                             'vnv_sed_desorp_par:T3DRES',
                             eps=[1.E-12])
 
@@ -236,12 +236,12 @@ class VnvStudy(AbstractVnvStudy):
         if not os.path.exists('img/kin2'):
             os.mkdir('img/kin2')
 
-        for res_name, name in [('vnv_sorp:T3DRES', 'sorp'),
-                               ('vnv_sed:T3DRES', 'sed'),
-                               ('vnv_sed_sorp:T3DRES', 'sed_sorp'),
-                               ('vnv_sed_desorp:T3DRES', 'sed_desorp'),
-                               ('vnv_sorp_decay:T3DRES', 'sorp_decay'),
-                               ('vnv_sed_desorp_decay:T3DRES', 'sed_desorp_decay')]:
+        for res_name, name in [('vnv_sorp_seq:T3DRES', 'sorp'),
+                               ('vnv_sed_seq:T3DRES', 'sed'),
+                               ('vnv_sed_sorp_seq:T3DRES', 'sed_sorp'),
+                               ('vnv_sed_desorp_seq:T3DRES', 'sed_desorp'),
+                               ('vnv_sorp_decay_seq:T3DRES', 'sorp_decay'),
+                               ('vnv_sed_desorp_decay_seq:T3DRES', 'sed_desorp_decay')]:
 
 
             res = TelemacFile(self.get_study_file(res_name))
@@ -277,78 +277,122 @@ class VnvStudy(AbstractVnvStudy):
             data7 = res.get_timeseries_on_points('ABSORB. BED SED2', points)
 
             # Initialising figure
-            fig, ax = plt.subplots(figsize=(10, 5))
+            if name == "sorp" or name == "sed" or name == "sorp_decay":
+                fig, ax = plt.subplots(figsize=(10, 5))
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax, times, data1[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='SPM ($SS1$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data1[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='SPM ($SS$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax, times, data2[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Bed sediment ($SF$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data2[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Bed sediment ($SF$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax, times, data3[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Dissolved micropollutant ($C$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data5[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Adsorbed bed sediment ($C_{ff}$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax, times, data4[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Adsorbed suspended load ($C_{SS1}$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data7[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Adsorbed bed sediment 2 ($C_{ff2}$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax, times, data6[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
+                if name == "sorp":
+                    plt.xlim([0,30])
+                    xl = np.linspace(0, max(times), 200)
+                    yl = [(1/7)*(1+(3+2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(3-2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    ax.plot(xl, yl, "o", label="$C$ analytical", color='green')
+                    yl = [(1/7)*(2-(1-2*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))-(1+2*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    ax.plot(xl, yl, "o", label="$C_{SS1}$ analytical", color='olive')
+                    yl = [(1/7)*(4-(2+3*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(-2+3*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    ax.plot(xl, yl, "o", label="$C_{SS2}$ analytical", color='orange')
 
-            # Displaying legend
-            ax.legend()
 
-            fig_name = 'img/kin2/res_tracers_S_{}'.format(name)
-            print(" "*8+'~> Plotting '+fig_name)
-            plt.savefig(fig_name)
-            plt.close('all')
+                # Displaying legend
+                ax.legend(loc='upper right')
 
-            # Initialising figure
-            fig, ax = plt.subplots(figsize=(10, 5))
+                fig_name = 'img/kin2/res_{}'.format(name)
+                print(" "*8+'~> Plotting '+fig_name)
+                plt.savefig(fig_name)
+                plt.close('all')
+                res.close()
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data1[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='SPM ($SS$)')
+            else:
+                fig, ax = plt.subplots(2,figsize=(10, 10))
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data2[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Bed sediment ($SF$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[0], times, data1[0, :],
+                       x_label='$t$ (s)',
+                       y_label='surfacic tracer concentration',
+                       plot_label='SPM ($SS$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data3[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Dissolved micropollutant ($C$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[0], times, data2[0, :],
+                       x_label='$t$ (s)',
+                       y_label='surfacic tracer concentration',
+                       plot_label='Bed sediment ($SF$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data4[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Adsorbed suspended load ($C_{SS}$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[0], times, data5[0, :],
+                       x_label='$t$ (s)',
+                       y_label='surfacic tracer concentration',
+                       plot_label='Adsorbed bed sediment ($C_{ff1}$)')
 
-            # for each plot adding a history plot with a label node_(law)
-            plot1d(ax, times, data6[0, :],
-                   x_label='$t$ (s)',
-                   y_label='tracer concentration',
-                   plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[0], times, data7[0, :],
+                       x_label='$t$ (s)',
+                       y_label='surfacic tracer concentration',
+                       plot_label='Adsorbed bed sediment 2 ($C_{ff2}$)')
 
-            # Displaying legend
-            ax.legend()
+                # Displaying legend
+                ax[0].legend()
 
-            fig_name = 'img/kin2/res_tracers_V_{}'.format(name)
-            print(" "*8+'~> Plotting '+fig_name)
-            plt.savefig(fig_name)
-            plt.close('all')
-            res.close()
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[1], times, data1[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='SPM ($SS$)')
+
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[1], times, data2[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Bed sediment ($SF$)')
+
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[1], times, data3[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Dissolved micropollutant ($C$)')
+
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[1], times, data4[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Adsorbed suspended load ($C_{SS1}$)')
+
+                # for each plot adding a history plot with a label node_(law)
+                plot1d(ax[1], times, data6[0, :],
+                       x_label='$t$ (s)',
+                       y_label='volumic tracer concentration',
+                       plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
+
+                # Displaying legend
+                ax[1].legend()
+
+                fig_name = 'img/kin2/res_{}'.format(name)
+                print(" "*8+'~> Plotting '+fig_name)
+                plt.savefig(fig_name)
+                plt.close('all')
+                res.close()
