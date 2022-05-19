@@ -3,7 +3,7 @@
 !                   ***************
 !
      & ( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NDIRE  ,
-     &   NPOIN2   )
+     &   NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -30,7 +30,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
+     &               WAC_FILES, WACFO1, LT
 !
       USE INTERFACE_TOMAWAC, EX_QVEG => QVEG
       IMPLICIT NONE
@@ -48,6 +49,14 @@
       INTEGER  JP    , JF    , IP
       DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
       DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
+!     To define the areas
+      INTEGER NPOLY, POLY
+      INTEGER, ALLOCATABLE,DIMENSION(:) :: NSOM
+      DOUBLE PRECISION, ALLOCATABLE :: XSOM(:,:),YSOM(:,:)
+!
+      IF (LT.LT.1) THEN
+        CALL READ_POLY(WAC_FILES(WACFO1),NPOLY,NSOM,XSOM,YSOM)
+      ENDIF
 !
 !-----------------------------------------------------------------------
 !
@@ -61,8 +70,6 @@
       CD = 0.2D0
 !     VEGETATION HEIGHT
       DV = 2.D0
-!TF   NEXT LINE USELESS
-!      ALFA = 0.9D0
       C1 = - SQRT(2.D0/PI)*GRAVIT**2
       CVEG = C1*CD*BV*NV/(DEUPI**3)
 !
@@ -70,7 +77,13 @@
 !     COMPUTES THE BETA COEFFICIENT : QVEG1 = BETA * F
 !
       DO IP=1,NPOIN2
-        ALFA = DV/DEPTH(IP)
+        ALFA=0.
+        DO POLY=1,NPOLY
+          IF (INPOLY( X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
+     &        NSOM(POLY))) THEN
+            ALFA = DV/DEPTH(IP)
+          ENDIF
+        ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
         AKH = ALFA*KH
         SHAKH = SINH(AKH)

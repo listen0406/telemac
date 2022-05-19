@@ -3,7 +3,7 @@
 !                   ***************
 !
      &( TSTOT , TSDER , F , VARIAN ,  FMOY ,
-     &  XKMOY , NF    , NDIRE  , NPOIN2   )
+     &  XKMOY , NF    , NDIRE  , NPOIN2)
 !
 !***********************************************************************
 ! TOMAWAC   V7P0
@@ -30,7 +30,8 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI,X, DEPTH
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
+     &               WAC_FILES, WACFO1, LT
 !
       USE INTERFACE_TOMAWAC, EX_QVEG => QVEG
       USE DECLARATIONS_SPECIAL
@@ -50,9 +51,14 @@
       INTEGER  JP    , JF    , IP
       DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
       DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
+!     To define the areas
+      INTEGER NPOLY, POLY
+      INTEGER, ALLOCATABLE,DIMENSION(:) :: NSOM
+      DOUBLE PRECISION, ALLOCATABLE :: XSOM(:,:),YSOM(:,:)
 !
-      INTRINSIC SQRT
-!
+      IF (LT.LT.1) THEN
+        CALL READ_POLY(WAC_FILES(WACFO1),NPOLY,NSOM,XSOM,YSOM)
+      ENDIF
 !-----------------------------------------------------------------------
 !
 !     DISSIPATION COEFFICIENTS OF VEGETATION
@@ -73,11 +79,13 @@
 !     COMPUTES THE BETA COEFFICIENT : QVEG1 = BETA * F
 !
       DO IP=1,NPOIN2
-        IF(X(IP).LT.50.D0.OR.X(IP).GT.150.D0) THEN
-          ALFA = 0.D0
-        ELSE
-          ALFA = DV/DEPTH(IP)
-        ENDIF
+        ALFA=0.
+        DO POLY=1,NPOLY
+          IF (INPOLY( X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
+     &        NSOM(POLY))) THEN
+            ALFA = DV/DEPTH(IP)
+          ENDIF
+        ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
         AKH = ALFA*KH
         SHAKH = SINH(AKH)
