@@ -911,7 +911,7 @@
      &     7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
           CALL OS('X=0     ', X=VISCT%ADR(IND_SF)%P)
           CALL OS('X=0     ', X=VISCT%ADR(IND_CSF)%P)
-          IF( KIN.EQ.2 ) THEN
+          IF(KIN.EQ.2) THEN
             CALL OS('X=0     ', X=VISCT%ADR(IND_CSF2)%P)
           ENDIF
         ENDIF

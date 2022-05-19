@@ -5,7 +5,7 @@
      &  (NAMETRAC,NTRAC,MAXTRA,PROCESS)
 !
 !***********************************************************************
-! WAQTEL      V8P3
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !brief    Gives names to tracers added by the water quality
@@ -76,14 +76,6 @@
 !
 !     INITIALISATION
 !
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(1)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(2)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(3)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(4)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(5)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(6)
-      WRITE(LU,*) 'KIN ',KIN
-
       IF( PROCESS.EQ.1 ) THEN
         FOUND = .TRUE.
 
@@ -511,11 +503,5 @@
 !
 !-----------------------------------------------------------------------
 !
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(1)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(2)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(3)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(4)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(5)
-      WRITE(LU,*) 'NAMETRAC ',NAMETRAC(6)
       RETURN
       END SUBROUTINE NAMETRAC_WAQTEL
