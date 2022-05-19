@@ -46,16 +46,18 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  JP    , JF    , IP
+      INTEGER  JP    , JF    , IP, POLY
       DOUBLE PRECISION C1,CVEG,CD,NV,BV,ALFA,KH,AKH,RO,DV
       DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
 !     To define the areas
-      INTEGER NPOLY, POLY
-      INTEGER, ALLOCATABLE,DIMENSION(:) :: NSOM
-      DOUBLE PRECISION, ALLOCATABLE :: XSOM(:,:),YSOM(:,:)
+      INTEGER,SAVE :: NPOLY
+      INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
+      DOUBLE PRECISION, ALLOCATABLE,SAVE :: XSOM(:,:),YSOM(:,:)
 !
-      IF (LT.LT.1) THEN
+      IF (LT.EQ.1) THEN
+        write(*,*) 'appel a read_poly'
         CALL READ_POLY(WAC_FILES(WACFO1),NPOLY,NSOM,XSOM,YSOM)
+        write(*,*) 'retour'
       ENDIF
 !
 !-----------------------------------------------------------------------
