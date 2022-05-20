@@ -19,12 +19,12 @@ FORTRAN FILE                 = 'user_fortran'
 /
 VARIABLES FOR 3D GRAPHIC PRINTOUTS = 'U,V,Z,TA*'
 /
-GRAPHIC PRINTOUT PERIOD          = 60
+GRAPHIC PRINTOUT PERIOD          = 100
 LISTING PRINTOUT PERIOD          = 600
 MASS-BALANCE                     = YES
 /
 DURATION                         = 10000
-TIME STEP                        = 1.
+TIME STEP                        = 10.
 NUMBER OF HORIZONTAL LEVELS      = 5
 /
 /

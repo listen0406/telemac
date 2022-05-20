@@ -6,17 +6,19 @@
 %     These first two parts give reader short details about the test case,
 %     the physical phenomena involved and specify how the numerical solution will be validated
 %
-\section{Purpose}
+\section{Frazil growth}
+\subsection{Purpose}
 
 The purpose of this test case is to validate the implementation of the multiclass frazil ice model.
-In order to validate implementation each process i.e. thermal growth, 
+In order to validate implementation each process i.e. thermal growth,
 seeding, secondary nucleation, flocculation and the impact of salinity are tested independently.
-This test case demonstrates that \khione is capable of modeling 
+This test case demonstrates that \khione is capable of modeling
 supercooling and frazil ice growth with several classes of frazil particles.
 
-\section{Description}
+\subsection{Description}
 
-\subsection{Mesh, bathymetry and boundary conditions}
+\subsubsection{Mesh, bathymetry and boundary conditions}
+\label{description_res3d}
 
 The bathymetry is set to zero at all points of the domain. The mesh and the boundary conditions are represented in Figure \ref{fig:res_mesh}.
 
@@ -32,7 +34,7 @@ The bathymetry is set to zero at all points of the domain. The mesh and the boun
 
 The initial condition is a constant elevation of 1 m and no velocity. The value of tracer in \telemac{2D} are set to 0 at the initial time. For thermal growth, the initial volume fraction of frazil is nil, and for melting, it is set to 0.001.
 
-\subsection{Atmospheric drivers}
+\subsubsection{Atmospheric drivers}
 
 For this test case, linear heat exchanges are used i.e. within the \khione steering file:
 \begin{itemize}
@@ -40,9 +42,9 @@ For this test case, linear heat exchanges are used i.e. within the \khione steer
 \end{itemize}
 A contant air temperature of $-25^\circ C$ is applied in the case of growth and $+20^\circ C$ in the case of melting.
 
-\subsection{Physical parameters}
+\subsubsection{Physical parameters}
 
-Physical properties related to frazil growth rate are defined in the \khione steering file. 
+Physical properties related to frazil growth rate are defined in the \khione steering file.
 For both the mono-class and multi-class models, the turbulent parameters are set to constants
 and defined with the keywords:
 \begin{itemize}
@@ -50,12 +52,12 @@ and defined with the keywords:
 	\item\textit{CONSTANT TURBULENCE PARAMETERS = 9.6D-4; 1.2D-3; 6.912D-05; 8.76D-2}
 \end{itemize}
 i.e. turbulent kinetic energy ($k$),
-turbulent dissipation rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
+turbulent dissipation rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and
 turbulent instensity ($\alpha_t$) respectively.
-The Nusselt number is then computed within \khione depending on these parameters, 
+The Nusselt number is then computed within \khione depending on these parameters,
 with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
 
-\subsubsection{Mono-class model parameters}
+\paragraph{Mono-class model parameters}
 With the mono-class model, frazil ice related parameters are set to default.
 The initial seeding is defined with a minimum threshold for the number of crystals per unit volume.
 \begin{itemize}
@@ -63,13 +65,13 @@ The initial seeding is defined with a minimum threshold for the number of crysta
 \end{itemize}
 The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} is set to default values.
 
-\subsubsection{Multi-class model parameters}
+\paragraph{Multi-class model parameters}
 With the mono-class model, frazil ice crystal' sizes are defined as:
 \begin{itemize}
 	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10}
 	\item\textit{FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; ... ; 9.E-4 ; 10.E-4}
 \end{itemize}
-The initial seeding is either defined 
+The initial seeding is either defined
 with a minimum threshold for the number of crystals or a seeding rate.
 In the second case, the seeding rate is only applied on the first class.
 The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} and \textit{FRAZIL SEEDING RATE}
@@ -78,7 +80,7 @@ The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} and \textit{FRAZIL SEE
 	\item\textit{ FRAZIL SEEDING RATE = 8.E3 ; 0. ; 0. ; 0. ; 0.; 0. ; 0. ; 0. ; 0. ; 0.}
 \end{itemize}
 Note that in case of multiple classes the parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS}
-stands for the total number of crystals, and is equally shared between all classes. 
+stands for the total number of crystals, and is equally shared between all classes.
 In case of $10$ classes \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 3200.} means
 $320$ min. crystals for each class.
 The secondary nucleation and the flocculation processes are defined as follows:
@@ -89,16 +91,16 @@ The secondary nucleation and the flocculation processes are defined as follows:
 	\item\textit{MODEL FOR THE FLOCCULATION AND BREAKUP = 1}
 	\item\textit{FLOCCULATION AFLOC PARAMETER = 1.E-4}
 \end{itemize}
-The parameters $n_{max}$ and $a_{floc}$ parameters are taken as calibration parameters 
+The parameters $n_{max}$ and $a_{floc}$ parameters are taken as calibration parameters
 that are tuned to fit with the experimental data.
 
 These default parameters defined above are modified in the tests to evaluate the response of the model
 for each process.
 
-\subsection{Numerical parameters}
+\subsubsection{Numerical parameters}
 The time step is set to $0.1$ s and the duration is set to $800$ s for the thermal growth cases and $1600$ s for melting tests.
 
-\section{Results}
+\subsection{Results}
 
 The result of the monoclass and multiclass test are presented in Figures \ref{fig:monoclass_TCf}.
 \begin{figure}[H]
@@ -198,10 +200,72 @@ The figure \ref{fig:buo_fra} show the influence of the buoyancy velocity model c
     \label{fig:buo_fra}
 \end{figure}
 
-\section{Conclusions}
+\subsection{Conclusions}
 
-The model is able to reproduce the supercooling and formation of frazil with several classes. 
+The model is able to reproduce the supercooling and formation of frazil with several classes.
 A small analysis shows that the equilibrium between the secondary nucleation parameter and the
 floculation model parameter must be found in order to have a good repartition of the frazil classes in the total volume fraction.
+
+\section{Frazil buoyancy}
+\subsection{Purpose}
+
+The purpose of this test case is to test the implementation of the frazil crystal buoyancy in a reservoir.
+
+\subsection{Description}
+
+\subsubsection{Mesh, bathymetry and boundary conditions}
+
+The domain is the same as the test case presented above. See \ref{description_res3d}.
+
+\subsection{Initial conditions}
+
+The initial frazil concentration is set to 1 in the bottom layer.
+
+\subsubsection{Physical parameters}
+
+The frazil thermal growth and melt is forced to 0 by setting the water and air temperature to 0.
+One simulation is ran with a single class and one with 10 frazil classes.
+For the simulations, all the processes
+of secondary nucleation, flocculation, breakup and seeding have been canceled.
+
+\subsubsection{Numerical parameters}
+The time step is set to $10$ s and the duration is set to $10 000$ s.
+
+\subsection{Results}
+
+The figure \ref{frazil_buo} shows the evolution of the frazil concentration
+during the time at the bottom of the reservoir, at an elevation of 0.5 m and at the top (1 m).
+The frazil concentration reach the top of the domain at the end of the simulation.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.7\textwidth]}{../img/frazil.png}
+    \end{center}
+    \caption{Frazil concentration at different levels in the reservoir}
+    \label{frazil_buo}
+\end{figure}
+
+The figure \ref{frazil_buo1} shows the evolution of the frazil concentration
+during the time at the bottom of the reservoir, at an elevation of 0.5 m and at the top (1 m) for all the classes.
+It shows that the classes with the highest raduis, the buoyancy to the top layer is faster.
+
+\begin{figure}[H]
+    \begin{center}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil1.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil2.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil3.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil4.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil5.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil6.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil7.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil8.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil9.png}
+        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/frazil10.png}
+    \end{center}
+    \caption{Frazil concentration at different levels in the reservoir}
+    \label{frazil_buo1}
+\end{figure}
+
+\subsection{Conclusions}
 
 \renewcommand{\labelitemi}{\textbullet}
