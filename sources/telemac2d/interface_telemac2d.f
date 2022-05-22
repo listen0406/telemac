@@ -774,6 +774,16 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE USER_DRAGFO(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE ENTETE(IETAPE,AT,LT,ASCHEME,AORDRE)
       IMPLICIT NONE
       DOUBLE PRECISION, INTENT(IN) :: AT
