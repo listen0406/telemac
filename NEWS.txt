@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
 TELEMAC-2D: change DRAGFO to user subroutine (sources + dragforce example)
 
 TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
