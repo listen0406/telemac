@@ -1,6 +1,8 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
 TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
 
 TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
