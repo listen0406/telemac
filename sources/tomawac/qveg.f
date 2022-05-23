@@ -76,11 +76,7 @@
         DO POLY=1,NPOLY
           IF (INPOLY( X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
      &        NSOM(POLY))) THEN
-<<<<<<< HEAD
             ALFA = VEGH/DEPTH(IP)
-=======
-            ALFA = DV/DEPTH(IP)
->>>>>>> ceb5105c9 ([src] add the reading of polygones to define areas in vegetation and Porous media)
           ENDIF
         ENDDO
         KH = XKMOY(IP)*DEPTH(IP)
