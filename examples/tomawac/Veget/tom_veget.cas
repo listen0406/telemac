@@ -62,4 +62,10 @@ BOUNDARY DIRECTIONAL SPREAD 1 = 64.66
 /   VEGETATION
 /--------------------------------------------------------------------
 VEGETATION TAKEN INTO ACCOUNT = YES
+VEGETATION DISSIPATION COEFFICIENT = 1.
+NUMBER OF PLANTS SQM= 20.
+STEM DIAMETER=0.25
+BULK DRAG COEFFICIENT=0.2
+VEGETATION HEIGHT=2.
+/--------------------------------------------------------------------
 DEPTH-INDUCED BREAKING DISSIPATION = 1

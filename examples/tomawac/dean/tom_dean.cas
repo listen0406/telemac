@@ -51,11 +51,16 @@ INITIAL MAIN DIRECTION 1 = 90.
 /   BOUNDARY CONDITIONS
 /--------------------------------------------------------------------
 TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6
-/--------------------------------------------------------------------
-/   VEGETATION
-/--------------------------------------------------------------------
 DEPTH-INDUCED BREAKING DISSIPATION = 2
 DEPTH-INDUCED BREAKING 2 (TG) COEFFICIENT GAMMA = 0.6
 TRIAD INTERACTIONS = 0
+/--------------------------------------------------------------------
+/   VEGETATION
+/--------------------------------------------------------------------
 VEGETATION TAKEN INTO ACCOUNT = YES
-FORMATTED FILE 1 = 'Zone.txt'
+VEGETATION DISSIPATION COEFFICIENT = 1.
+NUMBER OF PLANTS SQM= 20.
+STEM DIAMETER=0.25
+BULK DRAG COEFFICIENT=0.2
+VEGETATION HEIGHT=1.
+FILE WITH DEFINITION OF POLYGONS = 'Zone.txt'
