@@ -434,9 +434,9 @@
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
-                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
-!     WORK ARRAY UNTIL CALL ECRSPE BELOW
-     &               TRA32, NPOIN2, NDIRE,NF)
+!$$$                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
+!$$$!     WORK ARRAY UNTIL CALL ECRSPE BELOW
+!$$$     &               TRA32, NPOIN2, NDIRE,NF)
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
             ENDIF
@@ -558,13 +558,6 @@
      &           NPOIN2,NDIRE, NF)
             CALL RADIAT(CPL_WAC_DATA%FX_WAC%R, CPL_WAC_DATA%FY_WAC%R,
      &           XK, TSTOT, CG, TSDER, TRA36, TRA37, TRA38, TRA39)
-!     PAS SUR PLUTOT AUTRE SENS
-!            IF(VENT) THEN
-!              CALL OV('X=Y     ', X=CPL_WAC_DATA%UV_TEL%R, Y=SUV%R,
-!     &             DIM1=NPOIN2)
-!              CALL OV('X=Y     ', X=CPL_WAC_DATA%VV_TEL%R, Y=SVV%R,
-!     &             DIM1=NPOIN2)
-!            ENDIF
             IF(INCLUS(COUPLING,'SISYPHE').OR.INCLUS(COUPLING,'GAIA'))
      &      THEN
 !     3 VARIABLES THAT WILL BE TRANSMITTED TO SISYPHE OR GAIA

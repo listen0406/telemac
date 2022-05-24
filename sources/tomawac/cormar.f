@@ -5,7 +5,7 @@
      &( PART, UTEL, VTEL, HTEL, WINDXTEL, WINDYTEL)
 !
 !***********************************************************************
-! TOMAWAC   V7P3                                   27/07/2017
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    INITIALISES ARRAYS OF PHYSICAL PARAMETERS.
@@ -49,7 +49,7 @@
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| AT             |-->| COMPUTATION TIME
-!| HTEL          |-->| TELEMAC WATER DEPTH
+!| HTEL           |-->| TELEMAC WATER DEPTH
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !| NVCOU          |<--| NUMBER OF VARIABLES OF THE FORMATTED CURRENT FILE
 !| NVHMA          |<--| N.OF VARIABLES OF THE FORMATTED WATER LEVEL FILE
@@ -58,8 +58,10 @@
 !| TC2            |<--| TIME T2 IN THE CURRENT FILE
 !| TM1            |<--| TIME T1 IN THE WATER LEVEL FILE
 !| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
-!| UTEL          |-->| X-AXIS TELEMAC CURRENT SPEED
-!| VTEL          |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
+!| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
+!| WINDUTEL       |-->| TELEMAC WIND ALONG X-AXIS
+!| WINDVTEL       |-->| TELEMAC WIND ALONG Y-AXIS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

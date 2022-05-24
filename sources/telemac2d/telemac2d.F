@@ -6,7 +6,7 @@
      & CONVERGENCE_LEVEL)
 !
 !***********************************************************************
-! TELEMAC2D   V8P2
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    SOLVES THE SAINT-VENANT EQUATIONS FOR U,V,H.
@@ -686,7 +686,6 @@
         CALL OS('X=Y     ',X=FN,Y=F)
       ENDIF
 !
-!
 !=======================================================================
 !
 ! NEW COUPLING WITH SISYPHE FOR CONSTANT FLOW DISCHARGE
@@ -737,15 +736,6 @@
 ! UPDATES POROSITY : NEW VALUE IN TE5
 !                    OLD - NEW IN TE4
 !
-!$$$!
-!$$$!  WEATHER CONDITIONS.
-!$$$!
-!$$$      IF(VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
-!$$$        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
-!$$$     &             CST_WINDX,CST_WINDY,AT,LT,NPOIN,VENT,ATMOS,
-!$$$     &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,CST_PATMOS,
-!$$$     &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
-!$$$      ENDIF
 !
       IF(OPTBAN.EQ.3) THEN
 !
@@ -1173,15 +1163,6 @@
 !     IF LISTING IS REQUESTED
       INFOGS=.FALSE.
       IF(INFOGR.AND.ENTET) INFOGS=.TRUE.
-!$$$!
-!$$$!  WEATHER CONDITIONS.
-!$$$!
-!$$$      IF(VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
-!$$$        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,
-!$$$     &             CST_WINDX,CST_WINDY,AT,LT,NPOIN,VENT,ATMOS,
-!$$$     &             T2ATMA,T2ATMB,T2D_FILES,LISTIN,CST_PATMOS,
-!$$$     &             INCLUS(COUPLING,'WAQTEL'),PLUIE,OPTWIND,WIND_SPD)
-!$$$      ENDIF
 !
 !  COMPUTES THE DENSITY WHEN IT IS VARIABLE
 !
