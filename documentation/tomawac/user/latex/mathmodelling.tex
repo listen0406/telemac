@@ -1134,38 +1134,72 @@ where $$B(k)=\frac{1}{2\pi } \int _{0}^{2\pi }C_{g} k^{3} F(f,\theta )d\theta  =
 
 \subsection{ Dissipation due to vegetation.  }
 
- When the ratio between vegetation height and water depth is important, vegetation can imply some dissipation. Some methods exist  to modelize this dissipation. The method we chose is based on the formulation proposed by Suzuki et al. \cite{Suzuki2011}
-\[Q_{veg} =-\sqrt{\frac{2}{\pi } } \tilde{C}_{D} b_{v} N_{v} \left(\frac{\bar{k}}{\bar{\sigma }} \right)^{3} \frac{\sinh ^{3} (\bar{k}\alpha h)+3\sinh (\bar{k}\alpha h)}{3\bar{k}\cosh ^{3} (\bar{k}h)} \sqrt{m_{0} } F(\sigma ,\theta )\]
-$m_0$ denotes the total variance, $\bar{\sigma }$ denotes the average intrinsic frequency and 
-$\bar{k}$ denotes the average wave number; they are respectively computed as followings:
+When the ratio between vegetation height and water depth is important, vegetation can
+imply some dissipation. Some methods exist  to modelize this dissipation. The method we
+chose is based on the formulation proposed by Suzuki et al. \cite{Suzuki2011}
+\[Q_{veg} =-\sqrt{\frac{2}{\pi } } \tilde{C}_{D} b_{v} N_{v}
+\left(\frac{\bar{k}}{\bar{\sigma }} \right)^{3} \frac{\sinh ^{3} (\bar{k}\alpha h)+3\sinh
+  (\bar{k}\alpha h)}{3\bar{k}\cosh ^{3} (\bar{k}h)} \sqrt{m_{0} } F(\sigma ,\theta )\]
+$m_0$ denotes the total variance, $\bar{\sigma }$ denotes the average intrinsic frequency
+and $\bar{k}$ denotes the average wave number; they are respectively computed as
+followings:
 \bequ \label{eq:defmObis }
-m_{0} =\int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;  F(f_{r} ,\theta )\; df_{r} \; d\theta 
+m_{0} =\int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;  F(f_{r} ,\theta )\;
+df_{r} \; d\theta 
 \eequ
 
 \bequ \label{eq:defsigmabis }
-\bar{\sigma }=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sigma } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-1}
+\bar{\sigma }=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;
+\frac{1}{\sigma } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-1}
 \eequ
 \bequ \label{eq:defkbis}
-\bar{k}=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \; \frac{1}{\sqrt{k} } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-2} 
+\bar{k}=\left(\frac{1}{m_{0} } \int _{f_{r} =0}^{\infty }\int _{\theta =0}^{2\pi }\;  \;
+\frac{1}{\sqrt{k} } \;  F(f_{r} ,\theta )\; df_{r} \; d\theta \right)^{-2} 
 \eequ
- Where $\tilde{C}_{D} $is the vegetation drag coefficient, $b_{v}[m]$  is the stem diameter of cylinder (plant), $N_{v} [-]$ is the number of plants per square meter and $\alpha $is the ratio between vegetation height and water depth.
+Where $\tilde{C}_D $is the vegetation drag coefficient ({\it BULK DRAG COEFFICIENT),
+  $b_v[m]$  is the stem diameter of cylinder (plant) ({\it STEM DIAMETER}), $N_v [-]$
+  is the number of plants per square meter ({\it NUMBER OF PLANTS SQM}) and
+$\alpha $is the ratio between vegetation height ({\it VEGETATION HEIGHT}) and water depth.
 
+The vegetation is activated through the keyword {\it VEGETATION TAKEN INTO ACCOUNT}
+
+
+  The area can be defines through a list of polygons using a files. 
+{\it FILE WITH DEFINITION OF POLYGONS}
 
 \subsection{ Dissipation due to porous media.}
 
-The propagation of wave over a porous medium implies some dissipation. The dispersion equation for waves that propagate over a dissipative medium derived by \cite{Losada1996} was expressed in general form by \cite{Mendez2004_2}
+The propagation of wave over a porous medium implies some dissipation. The dispersion
+equation for waves that propagate over a dissipative medium derived by \cite{Losada1996}
+was expressed in general form by \cite{Mendez2004_2}
 \bequ
 \label{eq:disipdipersion}
 \Gamma - x \tanh( \beta x ) - \Phi\tanh( \alpha x ) [ x - \Gamma \tanh( \beta x ) ] = 0
 \eequ
-where $x=Kh$ a dimensionless complex wave number, $\Gamma=\sigma^2h/g$ the relative wave frequency, $\alpha h $ the thickness of the porous layer, $h$ the water depth, $g$ the acceleration due to gravity, $\Phi=\tau/(s-if)$ the dissipation factor, $s$ the inertial coefficient $s=1+C_a(1-\tau)/\tau$, with $\tau$ the porosity rate and $C_a$ the damping mass coefficient, $f$ the linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$, $\Phi$ and $\alpha$ are known, it can be shown that the solution of equation \ref{eq:disipdipersion} gives the sink term of the equations used by \tomawac under the form.  
+where $x=Kh$ a dimensionless complex wave number, $\Gamma=\sigma^2h/g$ the relative wave
+frequency, $\alpha h $ the thickness of the porous layer, $h$ the water depth, $g$ the
+acceleration due to gravity, $\Phi=\tau/(s-if)$ the dissipation factor, $s$ the inertial
+coefficient $s=1+C_a(1-\tau)/\tau$, with $\tau$ the porosity rate and $C_a$ the damping
+mass coefficient, $f$ the linear friction coefficient and $\beta=1-\alpha$.  If $\Gamma$,
+$\Phi$ and $\alpha$ are known, it can be shown that the solution of equation
+\ref{eq:disipdipersion} gives the sink term of the equations used by \tomawac under the
+form.  
 \bequ
 \label{eq:sinkporous}
 Q_{porous} = -2 K_{i}\tilde{C}_g F(f,\theta )
 \eequ
-where $K_{i}$ is the imaginary part of the complex solution of the equation \ref{eq:disipdipersion} and $\tilde{C}_g$ is the group
+where $K_{i}$ is the imaginary part of the complex solution of the equation
+\ref{eq:disipdipersion} and $\tilde{C}_g$ is the group
 velocity. 
 
-Solving \ref{eq:disipdipersion} is not so easy but in \cite{Chang2006}, the authors proposed a method based on taylor developpements that solves it. That is what is implemented in \tomawac
+Solving \ref{eq:disipdipersion} is not so easy but in \cite{Chang2006}, the authors
+proposed a method based on taylor developpements that solves it. That is what is
+implemented in \tomawac
 
-An approximation is done with the calculation of the group velocity in that case, we calculate it considering that the depth is $\beta h$. which is in between the velocity for a depth of $h$ and the real velocity of a porous media which would be difficult to calculate.  
+An approximation is done with the calculation of the group velocity in that case, we
+calculate it considering that the depth is $\beta h$. which is in between the velocity
+for a depth of $h$ and the real velocity of a porous media which would be difficult to
+calculate.
+
+The area can be defines through a list of polygons using a files. 
+{\it FILE WITH DEFINITION OF POLYGONS}
