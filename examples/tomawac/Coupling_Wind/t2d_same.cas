@@ -40,7 +40,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V,X,Y'
 /
 TIME STEP               = 10.
 NUMBER OF TIME STEPS    = 100
-GRAPHIC PRINTOUT PERIOD = 1
+GRAPHIC PRINTOUT PERIOD = 10
 LISTING PRINTOUT PERIOD = 10
 /----------------------------------------------------------------------
 DIFFUSION OF VELOCITY              = YES

@@ -98,22 +98,22 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[1e8])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[1e8])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[1e-8])
+                            eps=[1e8])
 
         # NEW COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[1e-8])
+                            eps=[1e8])
 
 
 
@@ -171,22 +171,22 @@ class VnvStudy(AbstractVnvStudy):
 
 
         # Plotting vertical split
-#        vnv_plot2d('VELOCITY U',
-#                   res_vnv_3_t3dres,
-#                   poly=[[500, 0], [500, 200]],
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultscoupVert3')
+        vnv_plot2d('VELOCITY U',
+                   res_vnv_3_t3dres,
+                   poly=[[500, 0], [500, 200]],
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/resultscoupVert3')
 
         # Plotting vertical split
-#        vnv_plot2d('VELOCITY U',
-#                   res_vnv_3_t3dres,
-#                   poly=[[0, 100], [1000, 100]],
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultscoupVert23')
+        vnv_plot2d('VELOCITY U',
+                   res_vnv_3_t3dres,
+                   poly=[[0, 100], [1000, 100]],
+                   record=-1,
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/resultscoupVert23')
 
         # Plotting horizontal split
 #        vnv_plot2d('VELOCITY U',
