@@ -75,7 +75,7 @@ def _argmax(l1,l2):
     argmax=np.array(argmax)
     return argmax
 
-def diff_max_abs(tel_file_ref, list_tel_file, diff_max_file, diff_argmax_file=None):
+def diff_max_abs(tel_file_ref, list_tel_file, diff_max_file, diff_argmax_file):
     """
     Creates a file that is the maximum absolute difference between a file and list of files on each samples of
     the same shape (same mesh same number of variable and same number of
@@ -86,26 +86,33 @@ def diff_max_abs(tel_file_ref, list_tel_file, diff_max_file, diff_argmax_file=No
     @param diff_max_file (str) Name of the file containing the maximum absolute difference
     @param diff_argmax_file (str) Name of the file containing l'indice de chaque fichier utiliser à chaque pas de temps et chaque sample
     """
+    if len(list_tel_file) == 0 :
+        raise TelemacException(
+            "Veuillez mettre au moins 1 fichier dans la liste")
+
     res1 = TelemacFile(tel_file_ref)
     
     if path.exists(diff_max_file):
         print(" ~> Deleting eixisting diff_file: {}".format(diff_max_file))
         remove(diff_max_file)
+    dif_max = TelemacFile(diff_max_file, access='w')
 
+    dif_argmax=[]
     if diff_argmax_file is not None :
+        if path.exists(diff_max_file):
+            print(" ~> Deleting eixisting diff_max_file: {}".format(diff_max_file))
+            remove(diff_argmax_file)
         dif_argmax = TelemacFile(diff_argmax_file, access='w')
     
-    dif = TelemacFile(diff_max_file, access='w')
-
     #A CORRIGER : Il faut mettre le bon chemin pour stocker ce fichier
+    if path.exists("diff_max_file_tmp.slf"):
+        print(" ~> Deleting eixisting diff_file: {}".format("diff_max_file_tmp.slf"))
+        remove("diff_max_file_tmp.slf")
     dif_fi = TelemacFile("diff_max_file_tmp.slf", access='w')
 
-    res1.read()
-    dif.read(res1)
 
-    if len(list_tel_file) == 0 :
-        raise TelemacException(
-            "Veuillez mettre au moins 1 fichier dans la liste")
+    res1.read()
+    dif_max.read(res1)
 
     #fi = files's index
     for fi in range(len(list_tel_file)) :
@@ -127,37 +134,39 @@ def diff_max_abs(tel_file_ref, list_tel_file, diff_max_file, diff_argmax_file=No
             if fi == 0 :
                 for time in range(res1.ntimestep):
                     for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] -= res2._values[time, var, :]
-                        dif._values[time, var, :] = np.abs(dif_fi._values[time, var, :])
-
+                        dif_max._values[time, var, :] =  np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
                         for poin in res1.npoin3:
                             dif_argmax._values[time, var, poin] = float(0)
             else :
                 for time in range(res1.ntimestep):
                     for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] -= res2._values[time, var, :]
-                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :])
-                        
-                        argmax=_argmax(dif._values[time, var, :],dif_fi._values[time, var, :])
+                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
+                        argmax=_argmax(dif_max._values[time, var, :],dif_fi._values[time, var, :])
                         for poin in res1.npoin3:
+                            # On peut mettre à la place de hors du for:
+                            # dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
+                            # dans le for :
+                            # dif_max._values[time, var, poin] = max(dif_max._values[time, var, poin],dif_fi._values[time, var, poin])
                             if argmax[poin] == 1:
                                 dif_argmax._values[time, var, poin] = float(fi)
 
-                        dif._values[time, var, :] = np.maximum(dif._values[time, var, :], dif_fi._values[time, var, :])
+                        dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
         else :
             if fi == 0 :
                 for time in range(res1.ntimestep):
                     for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] -= res2._values[time, var, :]
-                        dif._values[time, var, :] = np.abs(dif_fi._values[time, var, :])
+                        dif_max._values[time, var, :] =  np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
             else :
                 for time in range(res1.ntimestep):
                     for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] -= res2._values[time, var, :]
-                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :])
-                        dif._values[time, var, :] = np.maximum(dif._values[time, var, :], dif_fi._values[time, var, :])
+                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
+                        dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
 
-    dif.write()
+    if diff_argmax_file is not None :
+        diff_argmax_file.write()
+    dif_max.write()
+
+    remove("diff_max_file_tmp.slf")
 
 def diff_ascii(tel_file1, tel_file2, epsilon):
     """

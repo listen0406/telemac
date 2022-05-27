@@ -127,13 +127,14 @@ def diff_parser(subparser):
     return subparser
 
 A FAIRE
-def diff_max_parser(subparser):
-    """ Generate parser for diff_max """
-    parser = subparser.add_parser('diff_max',\
+def diff_max_abs_parser(subparser):
+    """ Generate parser for diff_max_abs """
+    parser = subparser.add_parser('diff_max_abs',\
         help="Creates a file containing the difference between a file and a list of files")
-    parser.add_argument("tel_file1", help="File1")
-    parser.add_argument("tel_file2", help="File2")
-    parser.add_argument("diff_file", default=None, help="File2-file1")
+    parser.add_argument("tel_file_ref", help="File1")
+    parser.add_argument("list_tel_file", help="File2")
+    parser.add_argument("diff_max_file", default=None, help="File2-file1")
+    parser.add_argument("diff_argmax_file", default=None, help="File2-file1")
 
     return subparser
 
