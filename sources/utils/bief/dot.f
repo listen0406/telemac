@@ -34,7 +34,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
-      ! USE LIBEFT
+      USE LIBEFT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -45,20 +45,20 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      ! DOUBLE PRECISION             :: ACCERR, ERR
+      DOUBLE PRECISION             :: ACCERR, ERR
 !
 !-----------------------------------------------------------------------
 !
       DOT = 0.D0
-      ! ACCERR = 0.D0
+      ACCERR = 0.D0
 !
       DO I = 1 , NPOIN
-        DOT = DOT + X(I)*Y(I)
-      !   CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
+      !   DOT = DOT + X(I)*Y(I)
+        CALL twoProdSum_d (X(I), Y(I), DOT, DOT, ERR)
       !   Peut-on vectoriser cela?
-      !   ACCERR = ACCERR + ERR
+        ACCERR = ACCERR + ERR
       ENDDO
-      ! DOT = DOT + ACCERR
+      DOT = DOT + ACCERR
 !
 !-----------------------------------------------------------------------
 !
