@@ -62,111 +62,81 @@ def diff(tel_file1, tel_file2, diff_file):
 
     dif.write()
 
-def _argmax(l1,l2):
-    """
-    Permet de récupérer un tableau contenant l'indice du tableau dans le quel se situe le m
-    """
-    argmax=[]
-    for i in range(len(l1)):
-        if l1[i] >= l2[i] :
-            argmax.append(0)
-        else:
-            argmax.append(1)
-    argmax=np.array(argmax)
-    return argmax
+def esti_basic(ref,list_val):
+    max=-1
+    for iv in range(len(list_val)) :
+        if abs(ref-list_val[iv]) > max :
+            max = abs(ref-list_val[iv])
+    return max
 
-def diff_max_abs(tel_file_ref, list_tel_file, diff_max_file, diff_argmax_file):
+def maptel(file_ref,list_tel_file,maptel_diff_file,func_esti=esti_basic):
+    print("Début de fonction maptel")
+    """
+    Creates a file that is the ... of
+    the same shape (same mesh same number of variable and same number of
+    records)
+
+    @param file_ref (str) Name of reference file
+    @param list_tel_file (list) List of names's file
+    @param maptel_diff_file (str) Out file with the ...
+    @param func_esti (function) The function estimator with two parameters (ref,list_vals)
+    """
+    if len(list_tel_file) <= 0 :
+        raise TelemacException("Nombre de fichiers insuffisant")
+    
+    # Ouverture du fichier de référence
+    ref = TelemacFile(file_ref)
+    ref.read()
+
+    #Ouverture de tous les autres fichiers et lecture
+    list_open_file = []
+    for file in list_tel_file :
+        tel_tmp = TelemacFile(file)
+        tel_tmp.read()
+        list_open_file.append(tel_tmp)
+        
+    #Création du fichier de sortie
+    if path.exists(maptel_diff_file):
+        print(" ~> Deleting eixisting diff_file: {}".format(maptel_diff_file))
+        remove(maptel_diff_file)
+    mptel = TelemacFile(maptel_diff_file, access='w')
+    mptel.read(ref)
+
+
+    for open_file in range(len(list_open_file)) :
+        #Vérification que les fichiers comparés ont la même forme
+        if ref._values.shape != list_open_file[open_file]._values.shape:
+            raise TelemacException(
+                "Different shape between files (ntimestep, nvar, npoin):\n"
+                "{}: {}\n{}: {}"
+                .format(file_ref, ref._values.shape,
+                        list_tel_file[open_file], list_open_file[open_file]._values.shape))
+        
+    #Utilisation de la fonction estimateur pour créer le fichier de sortie
+    for time in range(ref.ntimestep) :
+        for var in range(ref.nvar) :
+            for poin in range(ref.npoin3) :
+                vals=[open_file._values[time,var, poin] for open_file in list_open_file]
+                mptel._values[time,var, poin] = func_esti(ref._values[time,var, poin],vals)
+
+    #Ecriture du fichier
+    mptel.write()
+
+def diff_max_abs(ref_file, list_tel_file, diff_max_file):
+    print("Début de fonction diff_max_abs")
     """
     Creates a file that is the maximum absolute difference between a file and list of files on each samples of
     the same shape (same mesh same number of variable and same number of
     records)
 
-    @param tel_file_ref (str) Name of the first file
+    @param tel_ref_file (str) Name of the first file
     @param list_tel_file (str) Name of the list of files
     @param diff_max_file (str) Name of the file containing the maximum absolute difference
-    @param diff_argmax_file (str) Name of the file containing l'indice de chaque fichier utiliser à chaque pas de temps et chaque sample
+    @param diff_argmax_file (str) Name of the file containing l'indice de chaque fichier utiliser à chaque pas de temps et chaque sample diff_argmax_file = None si non voulu
     """
-    if len(list_tel_file) == 0 :
-        raise TelemacException(
-            "Veuillez mettre au moins 1 fichier dans la liste")
-
-    res1 = TelemacFile(tel_file_ref)
-    
-    if path.exists(diff_max_file):
-        print(" ~> Deleting eixisting diff_file: {}".format(diff_max_file))
-        remove(diff_max_file)
-    dif_max = TelemacFile(diff_max_file, access='w')
-
-    dif_argmax=[]
-    if diff_argmax_file is not None :
-        if path.exists(diff_max_file):
-            print(" ~> Deleting eixisting diff_max_file: {}".format(diff_max_file))
-            remove(diff_argmax_file)
-        dif_argmax = TelemacFile(diff_argmax_file, access='w')
-    
-    #A CORRIGER : Il faut mettre le bon chemin pour stocker ce fichier
-    if path.exists("diff_max_file_tmp.slf"):
-        print(" ~> Deleting eixisting diff_file: {}".format("diff_max_file_tmp.slf"))
-        remove("diff_max_file_tmp.slf")
-    dif_fi = TelemacFile("diff_max_file_tmp.slf", access='w')
+    maptel(ref_file,list_tel_file,diff_max_file)
 
 
-    res1.read()
-    dif_max.read(res1)
-
-    #fi = files's index
-    for fi in range(len(list_tel_file)) :
-        res2 = TelemacFile(list_tel_file[fi])
-        res2.read()
-
-        if res1._values.shape != res2._values.shape:
-            raise TelemacException(
-                "Different shape between files (ntimestep, nvar, npoin):\n"
-                "{}: {}\n{}: {}"
-                .format(tel_file_ref, res1._values.shape,
-                        list_tel_file[fi], res2._values.shape))
-
-        dif_fi.read(res1)
-
-        if diff_argmax_file is not None :
-            dif_argmax.read(res1)
-        
-            if fi == 0 :
-                for time in range(res1.ntimestep):
-                    for var in range(res1.nvar):
-                        dif_max._values[time, var, :] =  np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
-                        for poin in res1.npoin3:
-                            dif_argmax._values[time, var, poin] = float(0)
-            else :
-                for time in range(res1.ntimestep):
-                    for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
-                        argmax=_argmax(dif_max._values[time, var, :],dif_fi._values[time, var, :])
-                        for poin in res1.npoin3:
-                            # On peut mettre à la place de hors du for:
-                            # dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
-                            # dans le for :
-                            # dif_max._values[time, var, poin] = max(dif_max._values[time, var, poin],dif_fi._values[time, var, poin])
-                            if argmax[poin] == 1:
-                                dif_argmax._values[time, var, poin] = float(fi)
-
-                        dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
-        else :
-            if fi == 0 :
-                for time in range(res1.ntimestep):
-                    for var in range(res1.nvar):
-                        dif_max._values[time, var, :] =  np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
-            else :
-                for time in range(res1.ntimestep):
-                    for var in range(res1.nvar):
-                        dif_fi._values[time, var, :] = np.abs(dif_fi._values[time, var, :]-res2._values[time, var, :])
-                        dif_max._values[time, var, :] = np.maximum(dif_max._values[time, var, :], dif_fi._values[time, var, :])
-
-    if diff_argmax_file is not None :
-        diff_argmax_file.write()
-    dif_max.write()
-
-    remove("diff_max_file_tmp.slf")
 
 def diff_ascii(tel_file1, tel_file2, epsilon):
     """
