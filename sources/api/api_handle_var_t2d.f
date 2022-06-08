@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=116
+        INTEGER, PARAMETER :: NB_VAR_T2D=117
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -203,6 +203,8 @@
           INST%AT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
           INST%DT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TMAX') THEN
+          INST%TMAX = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TIDALRANGE') THEN
           INST%CTIDE = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VELOCITYRANGE') THEN
@@ -1410,6 +1412,12 @@
           NDIM = 0
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TMAX') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BCFILE') THEN
           VARTYPE = 'STRING'
           READONLY = .FALSE.
@@ -1656,12 +1664,6 @@
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.COTE') THEN
           VARTYPE = 'DOUBLE'
-          READONLY = .FALSE.
-          NDIM = 1
-          GETPOS = RUN_TIMESTEP_POS
-          SETPOS = RUN_ALLOCATION_POS
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBIT') THEN
-          VARTYPE =  'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
           GETPOS = RUN_TIMESTEP_POS
@@ -2184,6 +2186,9 @@
           VNAME_T2D(I) = 'MODEL.DT'
           VINFO_T2D(I) = 'TIME STEP'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.TMAX'
+          VINFO_T2D(I) = 'END TIME'
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.BCFILE'
           VINFO_T2D(I) = 'BOUNDARY CONDITION FILE NAME'
           I = I + 1
@@ -2194,7 +2199,7 @@
           VINFO_T2D(I) = 'LEVEL OF THE BOTTOM'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.CHESTR'
-          VINFO_T2D(I) = 'STRIKLER ON POINT'
+          VINFO_T2D(I) = 'ROUGHNESS COEFFICIENT ON POINT'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.FAIR'
           VINFO_T2D(I) = 'FAIR ON POINT'
@@ -2428,8 +2433,8 @@
           VINFO_T2D(I) = 'EVOLUTION OF BED'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.PARTHENIADES'
-          VINFO_T2D(I) = 'PARTHENIADES EROSION COEFICIANT FOR EACH '//
-     &                   'BED LAYER FOR EADCH CLASS'
+          VINFO_T2D(I) = 'PARTHENIADES EROSION COEFFICIENT FOR EACH '//
+     &                   'BED LAYER FOR EACH CLASS'
           I = I + 1
           VNAME_T2D(I) = 'MODEL.MARDAT'
           VINFO_T2D(I) = 'A 1 DIMENSIONAL INTEGER ARRAY'
