@@ -20,6 +20,11 @@
 !+        09/2014
 !+        V7P0
 !+        NEW SUBROUTINE CREATED / IMPLEMENTED
+!+
+!history  WA BREUGEM. (IMDC)
+!+        06/2022
+!+        CHANGED LOOP ORDER TO PREVENT CACHE LOSSES
+
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BETOTN         |<->| WORK TABLE
@@ -47,8 +52,9 @@
 !                                    IS EQUAL TO 1.75*10^(-3)
 !
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,CMOUT4, CDSCUR,
-     &                       CIMPLI, FREQ, DEPTH, PROINF
-! FROM TOMAWAC MODULE      
+     &                       CIMPLI, FREQ, DEPTH, PROINF,
+     &                       TRA32,TRA34
+! FROM TOMAWAC MODULE
 ! CIMPLI         IMPLICITATION COEFFICIENT FOR SOURCE TERM INTEG.
 !
       USE DECLARATIONS_SPECIAL
@@ -74,10 +80,16 @@
       INTEGER JP,IFF,IP
       DOUBLE PRECISION P0O,P0N,W,SURDEUPIFREQ,B,DTETAR
       DOUBLE PRECISION CPHAS,CG1,SQBSCMOUT4,DEUKD,KD,SURCMOUT4
-      DOUBLE PRECISION AA,BB,CC
+      DOUBLE PRECISION CC
+      
+      DOUBLE PRECISION, POINTER :: AA(:), BB(:)
 !
 !-----------------------------------------------------------------------
 !
+
+      AA =>TRA32
+      BB =>TRA34
+
       DTETAR=1.D0/DBLE(NDIRE)
       W=25.D0
       SURCMOUT4=1.D0/CMOUT4
@@ -110,14 +122,15 @@
             CG1=0.5D0*GRAVIT*SURDEUPIFREQ
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
-            DO JP=1,NDIRE
+            AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB(IP)=-CDSCUR*SQBSCMOUT4**(P0N/2)
+          ENDDO
+          DO JP=1,NDIRE
+            DO IP=1,NPOIN2
               CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTO(IP,JP)=AA*CC
-              BETOTN(IP,JP)=BB*CC
+              BETOTO(IP,JP)=AA(IP)*CC
+              BETOTN(IP,JP)=BB(IP)*CC
             ENDDO
-!
           ENDDO
 !
         ELSE
@@ -132,16 +145,17 @@
             CG1=( 0.5D0+XK(IP,IFF)*DEPTH(IP)/SINH(DEUKD) )/CPHAS
             B=CG1*F_INT(IP)*XK(IP,IFF)**3
             SQBSCMOUT4=SQRT(B*SURCMOUT4)
-            AA=-CDSCUR*SQBSCMOUT4**(P0O/2)
-            BB=-CDSCUR*SQBSCMOUT4**(P0N/2)
-            DO JP=1,NDIRE
-              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
-              BETOTO(IP,JP)=AA*CC
-              BETOTN(IP,JP)=BB*CC
-            ENDDO
-!
+            AA(IP)=-CDSCUR*SQBSCMOUT4**(P0O/2)
+            BB(IP)=-CDSCUR*SQBSCMOUT4**(P0N/2)
           ENDDO
-!
+          !ABR
+          DO JP=1,NDIRE
+             DO IP=1,NPOIN2
+              CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
+              BETOTO(IP,JP)=AA(IP)*CC
+              BETOTN(IP,JP)=BB(IP)*CC
+            ENDDO
+          ENDDO
         ENDIF
 !
 !       TAKES THE SOURCE TERM INTO ACCOUNT
