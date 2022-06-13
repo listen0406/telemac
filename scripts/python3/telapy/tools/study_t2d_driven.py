@@ -1405,6 +1405,11 @@ class Telemac2DStudy(object):
                     field = self.t2d.mpi_get_array('MODEL.VELOCITYU', root=0)
                 if var.upper() == 'V':
                     field = self.t2d.mpi_get_array('MODEL.VELOCITYV', root=0)
+                if var.upper() == 'SPEED':
+                    field = self.t2d.mpi_get_array('MODEL.VELOCITYU', root=0)
+                    fieldv = self.t2d.mpi_get_array('MODEL.VELOCITYV', root=0)
+                    if self.t2d_mast:
+                        field = np.sqrt(field**2.+fieldv**2.)
                 if var.upper()[0] == 'H':
                     field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
                 if var.upper() == 'Z':
