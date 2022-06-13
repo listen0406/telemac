@@ -4,17 +4,17 @@ As we can see before, the sediment mass conservation equation, i.e. Exner equati
 \begin{equation}\label{eq:exner-sediment-volume}
 \Delta V_i^{n+1} \equiv V_i^{n+1} - V_i^n
 \end{equation}
-the erosded/deposed volume of sediments at cell $i$ during the time $t^n$ to time $t^{n+1}$. As a consequent, an additional closure is needed in order to describ the evolution of river cross-section. 
+the eroded/deposed volume of sediments at cell $i$ during the time $t^n$ to time $t^{n+1}$. As a consequent, an additional closure is needed in order to describe the evolution of river cross-section. 
 
-Several closures can be found in the literature. The simplest closure may be a {\em flat} deposition and an {\em uniform} erosion; the height of erosion at each point on the river cross-section the can even be weighted in according with the efficient shear stress $\tau_{eff}$. An another one consists in applying an uniform evolution for both deposition and erosion cases.
+Several closures can be found in the literature. The simplest closure may be a {\em flat} deposition and an {\em uniform} erosion; the height of erosion at each point on the river cross-section can even be weighted in according with the efficient shear stress $\tau_{eff}$. An another one consists in applying an uniform evolution for both deposition and erosion cases.
 
-Once the the geometry of cross-sections are modified by erosion or deposition, the {\em planimetrage functions} -- vertical discretization of cross-sections -- such as
+Once the geometry of cross-sections are modified by erosion or deposition, the {\em planimetrage functions} -- vertical discretization of cross-sections -- need to be re-calculated at each time step
 \begin{itemize}
 \item $B(z)$: width of cross-section,
 \item $S(z)$: area of cross-section,
 \item $P(z)$: perimeter of cross-section
 \end{itemize}
-corresponding to a given elevation $z$ need to be re-calculated. As remarked before, this becomes costly for long-term simulations with a lot of bed evolutions (which can represent up to more than 90\% of the total calculation time of \courlis).
+corresponding to a given elevation $z$. As remarked before, this becomes costly for long-term simulations with a lot of bed evolutions (which can represent up to more than 90\% of the total calculation time of \courlis).
 
 In the following, we are interested by the simple closures allowing direct analytic computation of planimetrage functions $B^{n+1}, S^{n+1}, P^{n+1}$ at time $t^{n+1}$ from time $t^n$ (available  functions $B^n, S^n, P^n$), or from the initial time $t^0$ (functions $B^0, S^0, P^0$ are given by \mascaret after initialization step).  The choice of these closures is given with the keyword \telkey{OPTION D'EVOLUTION DE PROFIL} or \telkey{OPTION FOR PROFILE EVOLUTION}.
 
@@ -22,7 +22,7 @@ In the following, we are interested by the simple closures allowing direct analy
 
 \subsection{Keywords}
 \begin{itemize}
-\item \telkey{OPTION D'EVOLUTION DE PROFIL = 1} (default)
+\item \telkey{OPTION FOR PROFILE EVOLUTION = 1} (default)
 \end{itemize}
 
 \subsection{Profile evolution}
@@ -46,29 +46,28 @@ wip
 
 \subsection{Keywords}
 \begin{itemize}
-\item \telkey{OPTION D'EVOLUTION DE PROFIL} = 2
-\item \telkey{FICHIER DU LARGEUR D'EROSION} = largeur.xlim
+\item \telkey{OPTION FOR PROFILE EVOLUTION} = 2
+\item \telkey{FILE FOR THE WIDTH OF EROSION} = largeur.xlim
 \end{itemize}
 
 \subsection{Profile evolution}
-For a cross-section $i$, a value $B_i$ {\em width of erosion} or the positions $x_i^L, x_i^R$ on the left and the right river banks have to be prescribed in the \telkey{FICHIER DU LARGEUR D'EROSION}. The format of this later file is closely derived from that of geoCourlis as follows:
+For a cross-section $i$, a value $B_i$ {\em width of erosion} or the positions $x_i^L, x_i^R$ on the left and the right river banks have to be prescribed in the \telkey{FILE FOR THE WIDTH OF EROSION}. The format of this later file is closely derived from that of geoCourlis as follows:
 
 \begin{figure}[htb!]
 \begin{verbatim}
 Profil Bief_1 Profil_1 X1     Profil Bief_1 Profil_1 X1 [B1 or X1L X1R]   
-...                           Profil Bief_1 Profil_2 X2 [B2 or X2L X2R]
-Profil Bief_1 Profil_2 X2     ...
-...                           Profil Bief_1 Profil_n Xn [Bn or XnL XnR]
+Profil Bief_1 Profil_2 X2     Profil Bief_1 Profil_2 X2 [B2 or X2L X2R]
+...                           ...                           
 \end{verbatim}
-\caption{geoCourlis file (left) and (right) format of \telkey{FICHIER DU LARGEUR D'EROSION}.}  
+\caption{geoCourlis file (left) and (right) format of \telkey{FILE FOR THE WIDTH OF EROSION}.}  
 \end{figure}
 
-The mechanism for erosion and deposition cases are illustrated on Fig. \ref{fig:option-uni-depo-ero}. The current geometry are derived from initial cross-section. In the case of erosion, the part of initial cross-section lying between $x^L$ and $x^R$ is uniformly displaced downward with a thickness $\delta z_i$. For the opposed case, this part of initial cross-section is uniformly moved upward by $\delta z_i$ and completed by horizontal jonctions at $x^L$ and $x^R$.
+The mechanism for erosion and deposition cases are illustrated on Fig. \ref{fig:option-uni-depo-ero}. The current geometry is derived from initial cross-section. In the case of erosion, the part of initial cross-section lying between $x^L$ and $x^R$ is uniformly displaced downward with a thickness $\delta z_i$. For the opposed case, this part of initial cross-section is uniformly moved upward by $\delta z_i$ and completed by horizontal jonctions at $x^L$ and $x^R$.
 
 \begin{figure}[htb!]
     \centering
     \includegraphics[width=0.5\textwidth]{./graphics/option-uni-depot-ero.pdf}
-    \caption{uniform deposition and uniform erosion}
+    \caption{Uniform deposition and uniform erosion}
     \label{fig:option-uni-depo-ero}
 \end{figure}
 
@@ -80,7 +79,7 @@ First, we compute from $B^0$ the height $H_i$ associated to the given width of e
   B_i=B_i^0(H_i).
 \end{equation}
 
-Given a volume of sediment $\Delta V_i^{n+1}$ (by \eqref{eq:exner-sediment-volume}), we next compute $\delta z_i$ the thickness of erosion and $B^{n+1}, S^{n+1}, P^{n+1}$ resulting from the conservation of sediment the cross-section:
+Given a volume of sediment $\Delta V_i^{n+1}$ (by \eqref{eq:exner-sediment-volume}), we next compute $\delta z_i$ the thickness of evolution and $B^{n+1}, S^{n+1}, P^{n+1}$ resulting from the conservation of sediment the cross-section:
 \begin{itemize}
 \item Erosion $(V_i^{n+1} \leq 0)$
   \begin{equation}\label{eq:thickness-of-erosion}
