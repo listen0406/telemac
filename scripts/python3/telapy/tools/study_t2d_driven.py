@@ -1428,6 +1428,8 @@ class Telemac2DStudy(object):
                     ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
                     ave_id = [i for i in range(len(points)) if 'swot' in instrs[i]]
                     flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
+                    if len(ins_id) + len(ave_id) + len(flo_id) == 0:
+                        raise ValueError("No valid instrument type at time "+str(curr_time))
                     # Interpolate in situ observations
                     if ins_id:
                         ins_pos = [points[i] for i in ins_id]
