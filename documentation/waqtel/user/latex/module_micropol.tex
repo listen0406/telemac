@@ -85,7 +85,7 @@ In the case of direct adsorption, the reaction can be represented in the form of
 a reversible reaction, controlled by adsorption ($k_1$ in l/g/s)
 and desorption velocities ($k_{-1}$ in s$^{-1}$)
 which last associated keyword is \telkey{CONSTANT OF DESORPTION KINETIC}
-(default = 2.5 10$^{-7}$~m/s).
+(default = 2.5 10$^{-7}$s$^{-1}$).
 It leads to an equilibrium state, and then a distribution of micropollutants
 between the dissolved and particulate phase described
 by the distribution coefficient $K_d = \frac{k_1}{k_{-1}}$
@@ -99,3 +99,19 @@ concentrations in each compartment of the modeled ecosystem,
 through a constant written $L$
 which can be set with the keyword
 \telkey{EXPONENTIAL DESINTEGRATION CONSTANT} (default = 1.13 10$^{-7}~\textrm{s}^{-1}$).
+
+\subsection{Two-step reversible model}
+
+Two successive-step reversible model is activated by setting the keyword \telkey{KINETIC EXCHANGE MODEL} = 2.\\
+
+This allows the model to consider two additional tracers:
+
+\begin{itemize}
+\item $C_{ss2}$: concentration of micropollutants adsorbed by SPM ``specific sites'',
+\item $C_{ff2}$: concentration of micropollutants adsorbed by bottom sediments
+  ``specific sites''.
+\end{itemize}
+
+Ionic exchanges are then modelled with one supplementary step, associated with
+keywords \telkey{CONSTANT OF DESORPTION KINETIC 2} (default = 2.5 10$^{-9}$~s$^{-1}$)
+and \telkey{COEFFICIENT OF DISTRIBUTION 2}, default = 1,775~g/g).

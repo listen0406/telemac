@@ -158,7 +158,7 @@ through a constant written $L$ (expressed in s$^{-1}$).\\
 
 \subsection{Two-step reversible model}
 
-One option allows the user to consider a two succesive-step reversible model.
+One option allows the user to consider a two successive-step reversible model.
 In this case, a second reaction of 2$^{\rm{nd}}$ order introducing a slowly
 reversible site is considered \cite{ciffroy2001kinetics}. \\
 
@@ -295,7 +295,7 @@ The system includes an equation for each micropollutant phase, namely 5 tracers:
 \item $C_{ss1}$: concentration of micropollutants adsorbed by SPM ``non specific sites''
   (Bq/m$^3$),
 \item $C_{ff1}$: concentration of micropollutants adsorbed by bottom sediments
-  ``non specific sites'' (Bq/m$^2$).
+  ``non specific sites'' (Bq/m$^2$),
 \item $C_{ss2}$: concentration of micropollutants adsorbed by SPM ``specific sites''
   (Bq/m$^3$),
 \item $C_{ff2}$: concentration of micropollutants adsorbed by bottom sediments
@@ -305,9 +305,9 @@ The system includes an equation for each micropollutant phase, namely 5 tracers:
 Note: The unit of concentration chosen for the demonstration is Bq/m$^3$,
 but it could also be written in kg/m$^3$ (for example, in the case of a metal).\\
 
-The internal sources for sediment tracers $SS$ and $SF$ are same as in the previous
+The internal sources for sediment tracers $SS$ and $SF$ are the same as in the previous
 section.
-Takin the two-step reversible model into account leads to the following equations
+Taking the two-step reversible model into account leads to the following equations
 for each micropollutant phases:\\
 
 Tracer $\#$3: dissolution phase
@@ -320,7 +320,7 @@ Tracer $\#$4: phase of adsorption by suspended particulate matter ``non specific
 
 \begin{equation}
   F(C_{SS1}) = k_{-1}.K_d.SS.C - k_{-1}.C_{SS1} + \frac{\frac{RS}{SF}C_{ff1}-SEDP.C_{SS1}}{h} -
-  k_{-2}.K_{d2}.C_{ss1} + k_{-2}.C_{SS2} - L.C_{SS1}.
+  k_{-2}.K_{d2}.C_{SS1} + k_{-2}.C_{SS2} - L.C_{SS1}.
 \end{equation}
 
 Tracer $\#$5: phase of adsorption by bottom sediments ``non specific'' sites
@@ -334,7 +334,7 @@ Tracer $\#$6: phase of adsorption by suspended particulate matter ``specific'' s
 
 \begin{equation}
   F(C_{SS2}) = \frac{\frac{RS}{SF}C_{ff2}-SEDP.C_{SS2}}{h} +
-  k_{-2}.K_{d2}.C_{ss1} - k_{-2}.C_{SS2} - L.C_{SS2}.
+  k_{-2}.K_{d2}.C_{SS1} - k_{-2}.C_{SS2} - L.C_{SS2}.
 \end{equation}
 
 Tracer $\#$7: phase of adsorption by bottom sediments ``specific'' sites

@@ -2,7 +2,6 @@
 """
 Validation script for waq2d_micropol
 """
-import os
 import math
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
@@ -18,7 +17,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 1
+        self.rank = 3
         self.tags = ['telemac2d', 'waqtel']
 
     def _pre(self):
@@ -197,9 +196,6 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
 
-        if not os.path.exists('img/kin2'):
-            os.mkdir('img/kin2')
-
         from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt
         from postel.plot1d import plot1d
@@ -222,19 +218,6 @@ class VnvStudy(AbstractVnvStudy):
                                ('vnv_sed_desorp_decay_k2_seq:T2DRES', '1_0_0_1_0_decay')]:
             res = TelemacFile(self.get_study_file(res_name))
 
-            #
-#            Plotting final condition for Traceur 1 (at -1)
-           # vnv_plot2d('Traceur 1',
-           #            res,
-           #            poly=[[10, 110], [210, 110]],
-           #            record=-1,
-           #            filled_contours=True,
-           #            x_label='$x$ (m)', y_label='$z$ (m)',
-           #            cbar_label='Tracer 1',
-           #            fig_size=(20, 5),
-           #            fig_name='img/kin2/res_ta1')
-
-            #----------------------------------------------------------------------
             # Comparison of tracers (1D slice):
 
             # Getting array of time values from file
@@ -285,13 +268,21 @@ class VnvStudy(AbstractVnvStudy):
                        y_label='volumic tracer concentration',
                        plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
                 if name == "1_0_1_0_0_w_0":
-                    plt.xlim([0,30])
+                    plt.xlim([0, 30])
                     xl = np.linspace(0, max(times), 200)
-                    yl = [(1/7)*(1+(3+2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(3-2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    yl = [(1/7)*(1+(3+2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))
+                                 +(3-2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C$ analytical", color='green')
-                    yl = [(1/7)*(2-(1-2*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))-(1+2*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+
+                    yl = [(1/7)*(2-(1-2*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(
+                        x))-(1+2*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C_{SS1}$ analytical", color='olive')
-                    yl = [(1/7)*(4-(2+3*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(-2+3*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+
+                    yl = [(1/7)*(4-(2+3*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(
+                        x))+(-2+3*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C_{SS2}$ analytical", color='orange')
 
 

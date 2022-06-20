@@ -2,7 +2,6 @@
 """
 Validation script for sedimentation in waqtel 3D
 """
-import os
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -232,9 +231,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-        if not os.path.exists('img/pol'):
-            os.mkdir('img/pol')
 
         for res_name, name in [('vnv_sorp_seq:T3DRES', 'sorp'),
                                ('vnv_sed_seq:T3DRES', 'sed'),
