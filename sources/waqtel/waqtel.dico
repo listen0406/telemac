@@ -27,7 +27,6 @@
 / LOGICAL INDEX USED: 1-3 OUT OF   3
 / STRING INDEX USED: 1-4,6-8,10-12,14-23 OUT OF  20
 /
-
 ////////////////////////////////////////////////////////////////////////
 /// 1-COMPUTATION ENVIRONMENT
 ////////////////////////////////////////////////////////////////////////
@@ -1691,13 +1690,13 @@ INDEX = 14
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
-MNEMO = 'KIN'
+MNEMO = 'KIN\_MICROPOL'
 CHOIX =
 '1="MODELE CINETIQUE 1"';
 '2="MODELE CINETIQUE 2"'
 CHOIX1 =
-'1="MODELE CINETIQUE 1"';
-'2="MODELE CINETIQUE 2"'
+'1="KINETIC MODEL 1"';
+'2="KINETIC MODEL 2"'
 RUBRIQUE =
 'PARAMETRES QE';'MICROPOL';''
 RUBRIQUE1 =
@@ -1706,14 +1705,18 @@ NIVEAU = 0
 AIDE =
 'Choix du modele d echanges entre les sediments et les micropolluants.
 \begin{itemize}
-\item 1 : modele cinetique reversible a une etape (un site specifique dans les sediments).
-\item 2 : modele cinetique reversible a deux etapes (un site d interactions faibles et un site d interactions fortes).
+\item 1: modele cinetique reversible a une etape (un site specifique
+dans les sediments) ;
+\item 2: modele cinetique reversible a deux etapes (un site d
+interactions faibles et un site d interactions fortes).
 \end{itemize}'
 AIDE1 =
 'Choice of the micropollutant-sediment exchange model.
 \begin{itemize}
-\item 1 : one-step reversible kinetic model (only one specific site for interactions with sediments)
-\item 2 : two-steps reversible kinetic model (one weak bounding site and one strong bounding site).
+\item 1: one-step reversible kinetic model (only one specific
+site for interactions with sediments),
+\item 2: two-steps reversible kinetic model (one weak bounding
+site and one strong bounding site).
 \end{itemize}'
 /
 NOM = 'CONSTANTE CINETIQUE DE DESORPTION'

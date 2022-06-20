@@ -146,7 +146,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
-     &                               KIN
+     &                               KIN_MICROPOL
 #if defined HAVE_AED2
       USE T3D_AED2
       USE DECLARATIONS_WAQTEL, ONLY : NWQVARS,NWQBEN,NWQDIAGS
@@ -682,8 +682,8 @@
      &   7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
         SCHCTA(IND_SF)  = 0
         SCHCTA(IND_CSF) = 0
-        IF(KIN.EQ.2) THEN
-           SCHCTA(IND_CSF2) = 0
+        IF(KIN_MICROPOL.EQ.2) THEN
+          SCHCTA(IND_CSF2) = 0
         ENDIF
       ENDIF
 !

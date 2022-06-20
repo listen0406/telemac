@@ -222,7 +222,7 @@
           TIMP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSF)%P%TYPR='Q'
-          IF (KIN.EQ.2) THEN
+          IF(KIN_MICROPOL.EQ.2) THEN
             TIMP%ADR(IND_CSS2)%P%TYPR='Q'
             TEXP%ADR(IND_CSS2)%P%TYPR='Q'
             TEXP%ADR(IND_CSF2)%P%TYPR='Q'

@@ -127,7 +127,7 @@
         YASMI(IND_CSS) = .TRUE.
 !       ADSORBED BED SED
         YASMI(IND_CSF) = .TRUE.
-        IF( KIN.EQ.2 ) THEN
+        IF( KIN_MICROPOL.EQ.2 ) THEN
 !         ADSORBED SUSPENDED LOAD 2
           YASMI(IND_CSS2) = .TRUE.
 !         ADSORBED BED SED 2

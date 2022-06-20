@@ -113,8 +113,8 @@
         IND_C = 0     ! MICRO POLLUTANT
         IND_CSS = 0   ! ABS. SUSP. LOAD.
         IND_CSF = 0   ! ABSORB. BED SED.
-        IND_CSS2 = 0   ! ABS. SUSP. LOAD.2
-        IND_CSF2 = 0   ! ABSORB. BED SED.2
+        IND_CSS2 = 0  ! ABS. SUSP. LOAD.2
+        IND_CSF2 = 0  ! ABSORB. BED SED.2
 
 !
       ELSE IF( PROCESS*INT(WAQPROCESS/PROCESS).NE.WAQPROCESS ) THEN
@@ -440,7 +440,7 @@
         ENDIF
         RANK_MICRO(5) = IND_CSF
 !
-        IF( KIN.EQ.2 ) THEN
+        IF( KIN_MICROPOL.EQ.2 ) THEN
 !
 !         6. ~~> ABS. SUSP. LOAD.2
           IF( IND_CSS2.EQ.0 ) THEN
@@ -453,7 +453,7 @@
           RANK_MICRO(6) = IND_CSS2
 !
 !         7. ~~> ABSORB. BED SED.2
-          IF( IND_CSF2.EQ.0.AND.KIN.EQ.2 ) THEN
+          IF( IND_CSF2.EQ.0 ) THEN
             CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
      &        IND_CSF2,.TRUE.,
      &        'SED. FOND. ABS.2 ','ABSORB. BED SED2','   mg/l         ')

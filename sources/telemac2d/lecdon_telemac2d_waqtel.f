@@ -127,27 +127,8 @@
 !
 !-----------------------------------------------------------------------
 !
-!     RETRIEVES FILE NUMBERS FROM WAQTEL FORTRAN PARAMETERS
-!     AT THIS LEVEL LOGICAL UNITS ARE EQUAL TO THE FILE NUMBER
-!
-      DO I=1,MAXLU_WAQ
-        IF    (WAQ_FILES(I)%TELNAME.EQ.'WAQGEO') THEN
-          WAQGEO=I
-        ELSEIF(WAQ_FILES(I)%TELNAME.EQ.'WAQCLI') THEN
-          WAQCLI=I
-        ELSEIF(WAQ_FILES(I)%TELNAME.EQ.'WAQHYD') THEN
-          WAQHYD=I
-        ELSEIF(WAQ_FILES(I)%TELNAME.EQ.'WAQREF') THEN
-          WAQREF=I
-        ELSEIF(WAQ_FILES(I)%TELNAME.EQ.'WAQRES') THEN
-          WAQRES=I
-        ENDIF
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
 !     KINETIC MODEL FOR MICROPOL
-      KIN       = MOTINT( ADRESS(1,  14) )
+      KIN_MICROPOL = MOTINT( ADRESS(1,  14) )
 !
 !----------------------------------------------------------------
 !

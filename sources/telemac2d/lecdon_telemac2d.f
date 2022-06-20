@@ -145,7 +145,7 @@
       USE DECLARATIONS_TELEMAC2D
       USE METEO_TELEMAC
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_CSF2,
-     &                               KIN
+     &                               KIN_MICROPOL
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SED0,
      &                       DIFSEDNU,NPRESED,PRESED,SORTIS,SEDSCE,
      &                       NSEDSCE,MVIST_SED
@@ -3094,7 +3094,7 @@
      &   7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
         ICONVFT(IND_SF)  = 0
         ICONVFT(IND_CSF) = 0
-        IF(KIN.EQ.2) THEN
+        IF(KIN_MICROPOL.EQ.2) THEN
           ICONVFT(IND_CSF2) = 0
         ENDIF
       ENDIF

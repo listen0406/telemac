@@ -51,8 +51,8 @@
         CALL BIEF_DEALLOBJ(RS)
         CALL BIEF_DEALLOBJ(BTABOF)
       ENDIF
-      RETURN
-      END SUBROUTINE DEALL_WAQTEL
 !
 !-----------------------------------------------------------------------
 !
+      RETURN
+      END SUBROUTINE DEALL_WAQTEL

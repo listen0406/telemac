@@ -2,7 +2,6 @@
 """
 Validation script for waq2d_micropol
 """
-import os
 import math
 import numpy as np
 from vvytel.vnv_study import AbstractVnvStudy
@@ -196,9 +195,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-        if not os.path.exists('img/pol'):
-            os.mkdir('img/pol')
 
         from postel.plot_vnv import vnv_plot2d
         import matplotlib.pyplot as plt

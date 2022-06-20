@@ -1,6 +1,6 @@
 \chapter{waq2d\_micropol}
 
-\section{pollutant transport : one-step reversible model}
+\section{Pollutant transport: one-step reversible model}
 
 \subsection{Purpose}
 
@@ -56,7 +56,7 @@ The initial values for tracers are homogeneous in each test cases:\\
 
     ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 1, 0, 0) and ($w$, $L$) = (0, 0).\\
   \item
-    Test case 2 evaluates deposition of SPM in the bassin at rest.
+    Test case 2 evaluates deposition of SPM in the basin at rest.
 
 ($SS$, $SF$, $C$, $C_{SS}$, $C_{ff}$) = (1, 0, 0, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
 \item
@@ -125,7 +125,7 @@ with no sedimentation or erosion.
 
 \paragraph{}
 Figure \ref{fig:waq2d_micropol:pol_2} evaluates deposition of SPM in the
-bassin at rest.
+basin at rest.
 
 \begin{figure} [H]
 \centering
@@ -167,7 +167,7 @@ case 4 but a law of exponential micropollutant decay is added.
  \label{fig:waq2d_micropol:pol_5}
 \end{figure}
 
-\section{pollutant transport : two-step reversible model}
+\section{Pollutant transport: two-step reversible model}
 
 \subsection{Purpose}
 
@@ -198,6 +198,7 @@ The triangular mesh is composed of 272 triangular elements and 159 nodes
 No diffusion neither for hydrodynamics or tracers.\\
 The MICROPOL module is activated by setting \telkey{WATER QUALITY PROCESS} = 7
 in the \telemac{2D} \telkey{STEERING FILE}.\\
+The two-step reversible model is activated by setting the keyword \telkey{KINETIC EXCHANGE MODEL} = 2 in the \waqtel \telkey{STEERING FILE}.\\
 
 7 tracers are considered:
 \begin{itemize}
@@ -230,7 +231,7 @@ The initial values for tracers are homogeneous in each test cases:\\
 
     ($SS$, $SF$, $C$, $C_{SS1}$, $C_{ff1},C_{ss2},C_{ff2}$) = (1, 0, 1, 0, 0, 0, 0) and ($w$, $L$) = (0, 0).\\
   \item
-    Test case 2 evaluates deposition of SPM in the bassin at rest.
+    Test case 2 evaluates deposition of SPM in the basin at rest.
 
 ($SS$, $SF$, $C$, $C_{SS1}$, $C_{ff1},C_{ss2},C_{ff2}$) = (1, 0, 0, 0, 0, 0, 0) and ($w$, $L$) = (4E-7, 0).\\
 \item
@@ -291,7 +292,7 @@ with no sedimentation or erosion.
 
 \paragraph{}
 Figure \ref{fig:waq2d_micropol:kin2_2} evaluates deposition of SPM in the
-bassin at rest.
+basin at rest.
 
 \begin{figure} [H]
 \centering

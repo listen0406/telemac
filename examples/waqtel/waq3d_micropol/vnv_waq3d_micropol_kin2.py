@@ -2,7 +2,6 @@
 """
 Validation script for sedimentation in waqtel 3D
 """
-import os
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -21,7 +20,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 2
+        self.rank = 3
         self.tags = ['telemac3d', 'waqtel']
 
     def _pre(self):
@@ -31,7 +30,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # simple sorption cas file
         cas = TelemacCas('t3d_waq3d_micropol_kin2.cas', get_dico('telemac3d'))
-        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0.,0.,0.])
+        cas.set('INITIAL VALUES OF TRACERS', [1., 0., 1., 0., 0., 0., 0.])
         sed_cas = TelemacCas('waq_micropol_steer_kin2.cas', get_dico('waqtel'))
         sed_cas.set('SEDIMENT SETTLING VELOCITY', 0.)
         sed_cas.write('waq_micropol_tmp.cas')
@@ -171,7 +170,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
                             'f3d_waq3d_micropol_kin2_sed_sorp.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sed_sorp_seq:T3DRES',
@@ -181,22 +180,22 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sorp_seq:T3DRES',
                             'f3d_waq3d_micropol_kin2_sorp.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sorp_seq:T3DRES',
                             'vnv_sorp_par:T3DRES',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
                             'f3d_waq3d_micropol_kin2_sorp_decay.slf',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_sorp_decay_seq:T3DRES',
                             'vnv_sorp_decay_par:T3DRES',
-                            eps=[1.E-15])
+                            eps=[1.E-13])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_sed_seq:T3DRES',
@@ -232,9 +231,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-        if not os.path.exists('img/kin2'):
-            os.mkdir('img/kin2')
 
         for res_name, name in [('vnv_sorp_seq:T3DRES', 'sorp'),
                                ('vnv_sed_seq:T3DRES', 'sed'),
@@ -309,13 +305,19 @@ class VnvStudy(AbstractVnvStudy):
                        y_label='volumic tracer concentration',
                        plot_label='Adsorbed suspended load 2 ($C_{SS2}$)')
                 if name == "sorp":
-                    plt.xlim([0,30])
+                    plt.xlim([0, 30])
                     xl = np.linspace(0, max(times), 200)
-                    yl = [(1/7)*(1+(3+2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(3-2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    yl = [(1/7)*(1+(3+2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))
+                                 +(3-2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C$ analytical", color='green')
-                    yl = [(1/7)*(2-(1-2*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))-(1+2*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    yl = [(1/7)*(2-(1-2*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(
+                        x))-(1+2*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C_{SS1}$ analytical", color='olive')
-                    yl = [(1/7)*(4-(2+3*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(x))+(-2+3*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x))) for x in xl]
+                    yl = [(1/7)*(4-(2+3*2**(1/2))*math.exp((-3+2**(1/2))/10*np.array(
+                        x))+(-2+3*2**(1/2))*math.exp(-(3+2**(1/2))/10*np.array(x)))
+                          for x in xl]
                     ax.plot(xl, yl, "o", label="$C_{SS2}$ analytical", color='orange')
 
 
@@ -329,7 +331,7 @@ class VnvStudy(AbstractVnvStudy):
                 res.close()
 
             else:
-                fig, ax = plt.subplots(2,figsize=(10, 10))
+                fig, ax = plt.subplots(2, figsize=(10, 10))
 
                 # for each plot adding a history plot with a label node_(law)
                 plot1d(ax[0], times, data1[0, :],

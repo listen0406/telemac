@@ -234,7 +234,8 @@
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
-     &                                IND_CSS,IND_CSS2,IND_CSF2,KIN
+     &                               IND_CSS,IND_CSS2,IND_CSF2,
+     &                               KIN_MICROPOL
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
@@ -1790,8 +1791,8 @@
      &     7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
           CALL OS('X=0     ', X=VISCTA%ADR(IND_SF)%P)
           CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF)%P)
-          IF(KIN.EQ.2) THEN
-             CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF2)%P)
+          IF(KIN_MICROPOL.EQ.2) THEN
+            CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF2)%P)
           ENDIF
         ENDIF
 !
