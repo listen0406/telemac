@@ -5,7 +5,7 @@
      &( DATE, TIME )
 !
 !***********************************************************************
-! TELEMAC2D   V6P2                                   16/01/2012
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    CONVERTS DATE TO MJD (MODIFIED JULIAN DAYS)
@@ -81,8 +81,8 @@
 !     THE FOLLOWING LINE IS USELESS AS K.GE.IYYY-1
 !       IF( K.EQ.IYYY.AND.MM.GT.2 ) DAYS = DAYS+1
       ENDDO
-      DATE_MJD2SEC = (365.0*(IYYY-1858.0)+NLEAP+DAYS)*86400.0+
-     &               HH*3600.0+MN*60.0+SS
+      DATE_MJD2SEC = (365.D0*(IYYY-1858.D0)+NLEAP+DAYS)*86400.D0+
+     &               HH*3600.D0+MN*60.D0+SS
 !
 !-----------------------------------------------------------------------
 !

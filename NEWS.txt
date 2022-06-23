@@ -1,6 +1,8 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
+
 TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
 
 TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
