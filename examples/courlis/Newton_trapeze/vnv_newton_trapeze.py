@@ -5,7 +5,7 @@ Validation script for Newton_trapeze
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 
-tested_kernels = ['sarap', 'rezodt']
+TESTED_KERNELS = ['sarap', 'rezodt']
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -23,7 +23,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        for kernel in tested_kernels:
+        for kernel in TESTED_KERNELS:
             self.add_study(kernel, 'mascaret', kernel+'_courlis.xcas')
 
     def _check_results(self):
@@ -31,7 +31,7 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with reference file
-        for kernel in tested_kernels:
+        for kernel in TESTED_KERNELS:
             self.check_epsilons(kernel+':listing_courlis',
                                 kernel+'_ref.listingcourlis',
                                 eps=[1.E-4],
@@ -49,7 +49,7 @@ class VnvStudy(AbstractVnvStudy):
         from data_manip.formats.mascaret_file import MascaretFile
 
         reach_id  = 1  # first reach
-        for kernel in tested_kernels:
+        for kernel in TESTED_KERNELS:
             #Post-treatment processes for longitudinal profile
             # from opt file
             masc_file = MascaretFile(
