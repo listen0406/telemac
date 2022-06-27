@@ -1854,7 +1854,6 @@ program HOMERE_MASCARET
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
        Enddo
 
-       ! ML2021: PROFIL_SIMPLE
        SELECT CASE(PROF_EVOL%OPT)
        CASE(PROF_EVOL_UNIF)
        CASE(PROF_EVOL_SIMP)
