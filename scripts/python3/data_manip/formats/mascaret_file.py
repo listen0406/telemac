@@ -123,6 +123,7 @@ class Section:
         self.y = np.array([])
         self.z = np.array([])
         self.distances = np.array([])
+        self.topo_bath = []
         self.nb_points = 0
         self.limits = {}
 
@@ -130,34 +131,76 @@ class Section:
         self.layers_elev = None
         self.layer_names = []
 
-    def set_points_from_trans(self, dist_array, z_array):
+    def set_points_from_trans(self, dist_array, z_array, topo_baths=None):
+        """
+        Method to add points on the section with transversal abscissa
+        and elevations
+
+        @param dist_array (float list) section points abscissa
+        @param z_array (float list) section points elevations
+        @param topo_baths (str float) topo-bath section points definition ("T"
+        if topographic point, "B" if bathymétric points)
+        """
         if len(dist_array) != len(z_array):
             raise MascaretException(
                  'set_points_from_trans:\
                   Input arrays have not the same length')
-        self.allocate(len(dist_array))
-        for i, (dist, z) in enumerate(zip(dist_array, z_array)):
-            if i == 0:
-                limit = 'RD'
-            elif i == (self.nb_points - 1):
+        self._allocate(len(dist_array))
+        first_RG_pt = True
+        first_RD_pt = True
+
+        if topo_baths is None:
+            topo_baths = ["B" for i in z_array]
+
+        for i, (dist, z, topo_bath) in \
+                enumerate(zip(dist_array, z_array, topo_baths)):
+            if topo_bath == "B" and first_RG_pt is True:
                 limit = 'RG'
+                first_RG_pt = False
+            elif (topo_bath == "T" and first_RG_pt is False and
+                  first_RD_pt is True) or (i == (self.nb_points - 1) and
+                                           first_RD_pt is True):
+                self.limits['RD'] = i - 1
+                first_RD_pt = False
             else:
                 limit = None
-            self.set_point(i, self.pk, dist, z, limit)
+            self.set_point(i, self.pk, dist, z, topo_bath, limit)
 
-    def set_points_from_xyz(self, x_list, y_list, z_list):
+    def set_points_from_xyz(self, x_list, y_list, z_list, topo_baths=None):
+        """
+        Method to add points on the section with X and Y coordinates,
+        and elevations
+
+        @param x_list (float list) section points X coordinates
+        @param y_list (float list) section points Y coordinates
+        @param z_list (float list) section points elevations
+        @param topo_baths (str list) topo-bath section points definition ("T"
+        if topographic point, "B" if bathymétric points)
+        """
+
         if not len(x_list) == len(y_list) == len(z_list):
             raise MascaretException(
                 'set_points_from_xyz: Input arrays have not the same length')
-        self.allocate(len(x_list))
-        for i, (x, y, z) in enumerate(zip(x_list, y_list, z_list)):
-            if i == 0:
-                limit = 'RD'
-            elif i == (self.nb_points - 1):
+        self._allocate(len(x_list))
+        first_RG_pt = True
+        first_RD_pt = True
+
+        if topo_baths is None:
+            topo_baths = ["B" for i in z_list]
+
+        for i, (x, y, z, topo_bath) in \
+                enumerate(zip(x_list, y_list, z_list, topo_baths)):
+            if topo_bath == "B" and first_RG_pt is True:
                 limit = 'RG'
+                first_RG_pt = False
+            elif (topo_bath == "T" and first_RG_pt is False and
+                    first_RD_pt is True) or (i == (self.nb_points - 1) and
+                                             first_RD_pt is True):
+                self.limits['RD'] = i - 1
+                first_RD_pt = False
             else:
                 limit = None
-            self.set_point(i, x, y, z, limit)
+            self.set_point(i, x, y, z, topo_bath, limit)
 
     def set_axis(self, xa, ya):
         self.axis = (xa, ya)
@@ -175,17 +218,31 @@ class Section:
                 return limit_name
         return None
 
-    def allocate(self, nb_points):
+    def _allocate(self, nb_points):
         self.x = np.empty(nb_points)
         self.y = np.empty(nb_points)
         self.z = np.empty(nb_points)
         self.distances = np.empty(nb_points)
         self.nb_points = nb_points
 
-    def set_point(self, i, x, y, z, limit=None):
+    def set_point(self, i, x, y, z, topo_bath, limit=None):
+        """
+        Method to add a point to a section
+
+        @param i (int) index of the point in the section
+        @param x (float) X coordinates of the point
+        @param y (float) Y coordinates of the point
+        @param z (float) Z elevation of the point
+        @param topo_bath (str) Type of the point : 'T' for topographic
+        (i.e. major bed) ; 'B' for bathymetric (i.e. minor bed)
+        @param limit (str) point corresponding to the minor/major bed limit
+        ('RG' : left bank ; 'RD' : right bank), limit is fixed inside
+        bathymetric points 'B' (minor bed)
+        """
         self.x[i] = x
         self.y[i] = y
         self.z[i] = z
+        self.topo_bath.append(topo_bath)
         if limit is not None:
             self.limits[limit] = i
         if i == 0:
@@ -195,7 +252,15 @@ class Section:
                                 sqrt((self.x[i] - self.x[i - 1]) ** 2 +
                                      (self.y[i] - self.y[i - 1]) ** 2)
 
-    def add_layer(self, thickness_table, name=None):
+    def add_layer_from_thickness(self, thickness_table, name=None):
+        """
+        Add a sediment layer to a section with a thickness table
+
+        @param thickness_table (numpy array) array which contain thickness of
+        the sediment layer to add to the section (size should correspond with
+        the number of points in the section)
+        @param name (str) name of the layer
+        """
         self.nlayers += 1
         if name is None:
             name = 'Layer ' + str(self.nlayers)
@@ -209,11 +274,38 @@ class Section:
                                           self.layers_elev[self.nlayers - 2]
                                           - thickness_table))
 
+    def add_layers_from_elevations(self, layers_elev, names=None):
+        """
+        Add a sediment layer to a section with an array of elevations
+
+        @param layers_elev (numpy array) array which contain elevations of
+        the sediment layer to add to the section (size should correspond with
+        the number of points in the section)
+        @param name (str) name of the layer
+        """
+        self.nlayers = len(layers_elev[0])
+        if names is None:
+            for n in range(self.nlayers):
+                self.layer_names.append('Layer_' + str(n))
+        else:
+            for name in names:
+                self.layer_names.append(name)
+        self.layers_elev = np.array(layers_elev).T
+
     def iter_on_points(self):
-        for i, (x, y, z) in enumerate(zip(self.x, self.y, self.z)):
+        """
+        Method to iterate on points of the section
+
+        @return (float, float, float, str, str) return X and Y coordinates,
+        elevation, type ('T' or 'B', i.e. major or minor bed), limit of
+        minor/major bed (None if the point is not a limit, 'RG'/'RD' if the
+        point correspond to a limit
+        """
+        for i, (x, y, z, topo_bath) in enumerate(zip(self.x, self.y, self.z,
+                                                 self.topo_bath)):
             limit = self.point_index_limit(i)
             limit_str = limit if limit is not None else ''
-            yield x, y, z, limit_str
+            yield x, y, z, topo_bath, limit_str
 
     def common_limits(self, other):
         """
