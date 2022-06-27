@@ -1,11 +1,15 @@
+"""
+Contains the clas MascaretGeoFile
+"""
 from collections import OrderedDict
 import os.path
+import fiona
 
 from data_manip.formats.mascaret_file import Reach, Section
 from utils.exceptions import MascaretException
 
 
-class MascaretGeoFile:
+class MascaretGeoFile():
     """
     Parse Mascaret geometry file (geo/geoC/georef/georefC)
     Handles multiple reaches
@@ -44,11 +48,11 @@ class MascaretGeoFile:
                 self.fformat = os.path.splitext(file_name)[1][1:]
             else:
                 self.fformat = fformat.lower().strip()
-            if self.fformat not in ('geo', 'georef'):
+            if self.fformat not in ('geo', 'geoC', 'georef', 'georefC'):
                 raise NotImplementedError(
                     'Format `%s` not supported,\
-                     only geo and georef formats are supported as input' %
-                    self.fformat)
+                     only geo, geoC, georef and georefC formats are supported\
+                     as input' % self.fformat)
             self.has_ref = 'ref' in self.fformat
 
             # Layers for sediments (Courlis)
@@ -216,7 +220,7 @@ class MascaretGeoFile:
             raise MascaretException('Could not write `%s` format without\
              any geo-referenced data' % fformat)
 
-        with open(output_file_name, 'w') as fileout:
+        with open(output_file_name, 'w', encoding="utf-8") as fileout:
             for _, reach in self.reaches.items():
 
                 for sec in reach:
@@ -343,6 +347,11 @@ class MascaretGeoFile:
         self.reaches[reach.id] = reach
 
     def add_constant_layer(self, name, thickness):
+        """
+        Add a sediment layer with a constant thickness on all profiles
+        @param name (str) name of the sediment layer
+        @param thickness (float) layer thickness
+        """
         self.has_layers = True
         self.nlayers += 1
         self.layer_names.append(name)
@@ -352,6 +361,9 @@ class MascaretGeoFile:
                 section.add_layer(thickness_table)
 
     def summary(self):
+        """
+        Method to print the summary of the MascaretGeoFile object
+        """
         txt = '~> %s\n' % self
         for _, reach in self.reaches.items():
             txt += '    - %s\n' % reach
@@ -369,8 +381,8 @@ if __name__ == '__main__':
                                    'examples', 'mascaret'), '*.geo')
         geo_files += recursive_glob(os.path.join(os.environ['HOMETEL'],
                                     'examples', 'mascaret'), 'geometrie')
-        for file_name in sorted(geo_files):
-            geo_file = MascaretGeoFile(file_name, 'geo')
+        for filename in sorted(geo_files):
+            geo_file = MascaretGeoFile(filename, 'geo')
             print(geo_file.summary())
     except MascaretException as e:
         print(str(e))

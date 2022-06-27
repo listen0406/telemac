@@ -202,10 +202,30 @@ class Section:
                 limit = None
             self.set_point(i, x, y, z, topo_bath, limit)
 
-    def set_axis(self, xa, ya):
-        self.axis = (xa, ya)
+    def set_axis(self, x_axis, y_axis):
+        """
+        Method to define X and Y coordinates of the section point corresponding
+        to intersection of the section and the hydraulic axis crossed by the
+        hydraulic axis
+
+        @param x_axis (float) X coordinate of the section point belonging
+        to hydraulic axis
+        @param y_axis (float) Y coordinate of the section point belonging
+        to hydraulic axis
+        """
+        self.axis = (x_axis, y_axis)
 
     def get_limit(self, limit_name):
+        """
+        Method which is returning index of the topography/bathymetry limits on
+        the section (i.e. left and right river banks)
+        These limits are also the limit between minor and major bed
+
+        @param limit_name (str) 'RD' for right bank limit or 'RG' for the
+        left bank limit
+        @return (int) index of the point corresponding to the limit (taken
+        in the minor bed part)
+        """
         try:
             return self.limits[limit_name]
         except KeyError:
@@ -213,6 +233,16 @@ class Section:
                                     (limit_name, self))
 
     def point_index_limit(self, i):
+        """
+        Method which is returning name limit ('RD' for right bank and 'RG' for
+        left bank of the topography/bathymetry limits on the section
+        These limits are also the limit between minor and major bed
+
+        @param (int) index of the point corresponding to the limit (taken
+        in the minor bed part)
+        @return limit_name (str) 'RD' for right bank limit or 'RG' for the
+        left bank limit
+        """
         for limit_name, index in self.limits.items():
             if index == i:
                 return limit_name
@@ -315,10 +345,13 @@ class Section:
         """
         return list(set(self.limits.keys()).intersection(other.limits.keys()))
 
-    def check_elevations(self):
-        pass  # TODO
-
     def __repr__(self):
+        """
+        Method which defines the representation of the class (in a print
+        function)
+
+        @return (str) representation of the class
+        """
         return 'Section #%i (%s) at pk %f' % (self.id, self.name, self.pk)
 
 
@@ -330,13 +363,13 @@ class MascaretFileParent:
 
     logger = logging.getLogger(__name__)
 
-    def __init__(self, file_name, access='r', log_lvl='INFO'):
+    def __init__(self, filename, access='r', log_lvl='INFO'):
         """
         Constructor for MascaretFile
         Warning Only suited for results at cross-sections (not adapted to
         Casier or Traceur outputs)
 
-        @param file_name (str) Name of the file
+        @param filename (str) Name of the file
         @param access (str) Access to the file ('r' for read 'w' for write, add
         'b' for binary file)
         @param log_lvl (str) logger level
@@ -359,8 +392,9 @@ class MascaretFileParent:
         logging.basicConfig(level=i_log)
 
         # File name
-        self.file_name = file_name
+        self.filename = filename
         self._position_first_frame = 0
+        self.fformat = None
 
         # Attributes for geometry
         self.nreaches = 0
@@ -386,15 +420,15 @@ class MascaretFileParent:
         self._times_pos = []
         self._ntimestep = 0
 
-        self._file = open(self.file_name, access)
+        self._file = open(self.filename, access=access, encoding='utf-8')
 
     def __del__(self):
-        self.logger.debug("Closing mesh file %s", self.file_name)
+        self.logger.debug("Closing mesh file %s", self.filename)
         if self._file is not None:
             self._file.close()
 
     def __repr__(self):
-        return 'MascaretFile: %s (mode=%s)' % (self.file_name, self._file.mode)
+        return 'MascaretFile: %s (mode=%s)' % (self.filename, self._file.mode)
 
     @property
     def times(self):
@@ -438,12 +472,23 @@ class MascaretFileParent:
         self._file.seek(self._position_first_frame)
 
     def get_time(self):
+        """
+        Method which return time of a MascaretFile (overrided in child class)
+        """
         raise NotImplementedError('Has to be override in subclass')
 
     def get_reaches(self):
+        """
+        Method which return reaches of a MascaretFile (overrided in child
+        class)
+        """
         raise NotImplementedError('Has to be override in subclass')
 
     def error(self, message):
+        """
+        Method which handle error in use of a MascaretFile (overrided in child
+        class)
+        """
         raise MascaretException('ERROR: %s' % message)
 
     def add_variable(self, varname, varunit, varname_abbr):
@@ -462,24 +507,26 @@ class MascaretFileParent:
         self.section_varnames_dict['id'].append(self.nsectionvar)
         self.nsectionvar += 1
 
-    def get_position_var(self, var_name, type='names'):
+    def get_position_var(self, var_name, name_type='names'):
         """
         Get position variable
 
         @param var_name (string) variable name
-        @param type (string) 'names' for full name or 'abbr' for abreviation
+        @param name_type (string) 'names' for full name or 'abbr' for
+        abreviation
 
         @return variable name index
         """
         try:
-            if type == 'abbr':
+            if name_type == 'abbr':
                 return self.varnames_dict['abbr'].index(var_name)
-            else:
-                return self.varnames_dict['names'].index(var_name)
+
+            return self.varnames_dict['names'].index(var_name)
+
         except ValueError:
             self.error('Variable `%s` not found. '
                        'Possibles values are:\n%s' %
-                       (var_name, self.varnames_dict[type]))
+                       (var_name, self.varnames_dict[name_type]))
 
     def get_values_at_reach(self, record, reach_id, vars_indexes=None):
         """
@@ -600,9 +647,9 @@ class MascaretFileParent:
         if vars_indexes is None:
             vars_indexes = self.varnames_dict['id']
         if times_indexes is None:
-            times_indexes = [i for i in range(len(self.times))]
+            times_indexes = list(range(len(self.times)))
 
-        outfile = open(outfile_name, 'w')
+        outfile = open(outfile_name, access='w', encoding='utf-8')
         # write header
         self.write_optfile_header(outfile, vars_indexes)
         # write times
@@ -615,11 +662,11 @@ class MascaretFileParent:
 
         outfile.close()
 
-    def export_as_lig(self, file_name, record):
+    def export_as_lig(self, filename, record):
         """
         Write Mascaret restart file
 
-        @param file_name: (string) file name
+        @param filename: (string) file name
         @param record (int) time index
         @return
         """
@@ -652,7 +699,7 @@ class MascaretFileParent:
         result['Z'] = z
         result['Q'] = q
 
-        with open(file_name, 'w') as fich:
+        with open(filename, access='w', encoding='utf-8') as fich:
             # Date is hardcoded, but it could be defined as:
             # datetime.datetime.utcnow()
             fich.write(
@@ -687,6 +734,11 @@ class MascaretFileParent:
 
 # TODO: add section variables in the summary
     def summary(self):
+        """
+        Method which return a summary of the class
+
+        @return txt (str) summary text
+        """
         txt = '~> %s\n' % self
         for _, reach in self.reaches.items():
             txt += '    - %s\n' % reach
@@ -712,26 +764,32 @@ class MascaretFileParent:
 
 
 class Opthyca(MascaretFileParent):
+    """
+    Child class of MascaretFileParent to handle Opthyca format files
+    """
 
-    def __init__(self, file_name, access='r', log_lvl='INFO'):
+    def __init__(self, filename, access='r', log_lvl='INFO'):
         """
         Constructor for Opthyca file
         Warning: Only suited for results at cross-sections (not adapted to
         Casier or Traceur outputs)
 
-        @param file_name (string) Name of the file
+        @param filename (string) Name of the file
         @param access (string) Access to the file ('r' for read 'w' for write)
         @param log_lvl (string) Logger level
 
         Attributs specified to Opthyca:
         - fformat
         """
-        super().__init__(file_name, access=access, log_lvl=log_lvl)
+        super().__init__(filename, access=access, log_lvl=log_lvl)
         self.fformat = 'opt'
 
         self._read_variables()
 
     def read_line(self):
+        """
+        Method to read a line
+        """
         return self._file.readline().rstrip('\n')
 
     def _read_variables(self):
@@ -875,12 +933,15 @@ class Opthyca(MascaretFileParent):
 
 
 class Rubens(MascaretFileParent):
+    """
+    Child class of MascaretFileParent to handle Rubens format files
+    """
 
-    def __init__(self, file_name, access='r', log_lvl='INFO'):
+    def __init__(self, filename, access='r', log_lvl='INFO'):
         """
         Constructor for Rubens file
 
-        @param file_name (string) Name of the file
+        @param filename (string) Name of the file
         @param access (string) Access to the file ('r' for read 'w' for write)
         @param log_lvl (string) Logger level
 
@@ -889,9 +950,9 @@ class Rubens(MascaretFileParent):
         - _size_file
         - _endians
         """
-        super().__init__(file_name, access=access + 'b', log_lvl=log_lvl)
+        super().__init__(filename, access=access + 'b', log_lvl=log_lvl)
         self.fformat = 'rub'
-        self._size_file = os.path.getsize(self.file_name)
+        self._size_file = os.path.getsize(self.filename)
         self._endians = ''
 
         self._read_binary_header()
@@ -910,7 +971,9 @@ class Rubens(MascaretFileParent):
         """Read variable information"""
         names, units, abbrs = [], [], []
         with open(os.path.join(os.path.dirname(__file__),
-                  'mascaret_variables_fr.csv'), newline='') as csvfile:
+                  'mascaret_variables_fr.csv'), newline='', access='r',
+                  encoding='utf-8')\
+                as csvfile:
             reader = csv.DictReader(csvfile, delimiter=';')
             for row in reader:
                 names.append(row['varname'])
@@ -931,8 +994,7 @@ class Rubens(MascaretFileParent):
             if len(check) != 0:
                 if check.decode('utf-8') == 'FIN':
                     break
-                else:
-                    variables.append(check.decode('utf-8'))
+                variables.append(check.decode('utf-8'))
         return variables
 
     def _read_binary_header(self):
@@ -1060,7 +1122,6 @@ class Rubens(MascaretFileParent):
             vars_indexes = self.varnames_dict['id']
 
         res = OrderedDict()
-        requested_time = self.times[record]
         self._file.seek(self._times_pos[record])
 
         values = []
@@ -1148,6 +1209,7 @@ class Rubens(MascaretFileParent):
             self.error("Number of frames is not consistant!")
 
     def get_endians(self):
+        """Method to detect endians of the file"""
         pos_init = self._file.tell()
         self._file.seek(0)
 
@@ -1170,15 +1232,16 @@ class Rubens(MascaretFileParent):
         self._file.seek(pos_init)
 
 
-#  Question : est-il possible de sortir cette classe pour la mettre
-#  dans un fichier courlis_file.py?
 class ListingCourlis(MascaretFileParent):
+    """
+    Child class of MascaretFileParent to handle Listing Courlis format files
+    """
 
-    def __init__(self, file_name, access='r', log_lvl='INFO'):
+    def __init__(self, filename, access='r', log_lvl='INFO'):
         """
         Constructor for ListingCourlis file
 
-        @param file_name (string) Name of the file
+        @param filename (string) Name of the file
         @param access (string) Access to the file ('r' for read 'w' for write)
         @param log_lvl (string) Logger level
 
@@ -1187,9 +1250,9 @@ class ListingCourlis(MascaretFileParent):
         - _size_file
         - _endians
         """
-        super().__init__(file_name, access=access + 'b', log_lvl=log_lvl)
+        super().__init__(filename, access=access + 'b', log_lvl=log_lvl)
         self.fformat = 'listingcourlis'
-        self._size_file = os.path.getsize(self.file_name)
+        self._size_file = os.path.getsize(self.filename)
         self._endians = ''
         self._sediment_budget_string_res = "Sediment budget not yet extracted"
 
@@ -1209,7 +1272,8 @@ class ListingCourlis(MascaretFileParent):
         """Read variable information"""
         names, units, abbrs = [], [], []
         with open(os.path.join(os.path.dirname(__file__),
-                  'listing_courlis_variables_fr.csv'), newline='') as csvfile:
+                  'listing_courlis_variables_fr.csv'), newline='',
+                  encoding='utf-8') as csvfile:
             reader = csv.DictReader(csvfile, delimiter=';')
             for row in reader:
                 names.append(row['varname'])
@@ -1302,11 +1366,11 @@ class ListingCourlis(MascaretFileParent):
 
         # Only one reach in Courlis
         reach = Reach(1)
-        for i in range(len(self._section_idx)):
+        for i, sec in enumerate(self._section_idx):
             # Dictionary index starting at 1
             reach.add_section(
                               Section(
-                                      self._section_idx[i],
+                                      sec,
                                       self._section_pk[i]
                                      )
                              )
@@ -1325,7 +1389,6 @@ class ListingCourlis(MascaretFileParent):
             vars_indexes = self.varnames_dict['id']
 
         res = OrderedDict()
-        requested_time = self.times[record]
         self._file.seek(self._times_pos[record])
 
         values = []
@@ -1404,6 +1467,12 @@ class ListingCourlis(MascaretFileParent):
                             self._binary_frame_size)
 
     def sediment_budget(self, pandas=False):
+        """
+        Method to generate the sediment budget
+
+        @param pandas (bool) option activated when the sediment budget is
+        generating with Pandas
+        """
 
         sediment_budget = []
 
@@ -1532,6 +1601,11 @@ class ListingCourlis(MascaretFileParent):
             return sediment_budget
 
     def export_sediment_budget_to_csv(self, outfile_name):
+        """
+        Generate the sediment budget into a csv file
+
+        @param outfile_name (str) Name of the csv file to write
+        """
         sediment_budget = self.sediment_budget()
         self._sediment_budget_string_res = ""
 
@@ -1641,11 +1715,16 @@ class ListingCourlis(MascaretFileParent):
                 " -Volume sediment variation from t = 0 s :\
                     ;{:16.3f}; m3\n\n\n".format(sediment_budget[gap_2 + 1, 16])
 
-        outfile = open(outfile_name, 'w')
+        outfile = open(outfile_name, 'w', encoding='utf-8')
         outfile.write(self._sediment_budget_string_res)
         outfile.close()
 
     def export_sediment_budget_to_txt(self, outfile_name):
+        """
+        Method to write sediment budget to an ASCII file
+
+        @param outfile_name (str) Name of the ASCII file to write
+        """
         sediment_budget = self.sediment_budget()
         self._sediment_budget_string_res = ""
 
@@ -1745,11 +1824,12 @@ class ListingCourlis(MascaretFileParent):
                 " -Volume sediment variation from t = 0 s : {:16.3f} m3\n\n\n"\
                 .format(sediment_budget[gap_2 + 1, 16])
 
-        outfile = open(outfile_name, 'w')
+        outfile = open(outfile_name, 'w', encoding='utf-8')
         outfile.write(self._sediment_budget_string_res)
         outfile.close()
 
     def get_endians(self):
+        """Method to detect endians of the file"""
         pos_init = self._file.tell()
         self._file.seek(0)
 
@@ -1773,12 +1853,15 @@ class ListingCourlis(MascaretFileParent):
 
 
 class ptravers(MascaretFileParent):
+    """
+    Child class of MascaretFileParent to handle ptravers format files
+    """
 
-    def __init__(self, file_name, access='r', log_lvl='INFO'):
+    def __init__(self, filename, access='r', log_lvl='INFO'):
         """
         Constructor for ptravers Courlis result file
 
-        @param file_name (string) Name of the file
+        @param filename (string) Name of the file
         @param access (string) Access to the file ('r' for read 'w' for write)
         @param log_lvl (string) Logger level
 
@@ -1786,7 +1869,7 @@ class ptravers(MascaretFileParent):
         - fformat
 
         """
-        super().__init__(file_name, access=access, log_lvl=log_lvl)
+        super().__init__(filename, access=access, log_lvl=log_lvl)
         self.fformat = 'ptravers'
         self._section_pk = []
 
@@ -1797,6 +1880,9 @@ class ptravers(MascaretFileParent):
         self._read_ptravers_header()
 
     def read_line(self):
+        """
+        Method to read a line
+        """
         return self._file.readline().rstrip('\n')
 
     def _read_ptravers_header(self):
@@ -1904,7 +1990,6 @@ class ptravers(MascaretFileParent):
         res = OrderedDict()
         all_values = []
 
-        requested_time = self.times[record]
         self._file.seek(self._times_pos[record])
 
         # skip time in the first X-profile header
@@ -2005,7 +2090,6 @@ class ptravers(MascaretFileParent):
         @param vars_section_indexes (list) List of section variable names
         @return (numpy.array)
         """
-        pass
 
     def get_time(self):
         """
@@ -2035,12 +2119,12 @@ class ptravers(MascaretFileParent):
             line = self.read_line()
 
 
-def MascaretFile(file_name, fformat=None, access='r', log_lvl='INFO'):
+def MascaretFile(filename, fformat=None, access='r', log_lvl='INFO'):
     """
     Generic wrapper of mascaret classes will return the class assocaited with
     fformat
 
-    @param file_name (string) Path of the file
+    @param filename (string) Path of the file
     @param fformat (string) File format ('opt', 'listingcourlis', 'ptravers',
     'rub'), optional (detection from extension)
     @param access (string) Access to the file ('r' for read 'w' for write)
@@ -2050,18 +2134,18 @@ def MascaretFile(file_name, fformat=None, access='r', log_lvl='INFO'):
     """
     # Determine file format from file extension
     if fformat is None:
-        fformat = file_name.split(".")[-1]
+        fformat = filename.split(".")[-1]
 
     if access != 'r':
         raise NotImplementedError('Write access is not supported yet!')
     if fformat == 'opt':
-        return Opthyca(file_name, access=access, log_lvl=log_lvl)
+        return Opthyca(filename, access=access, log_lvl=log_lvl)
     if fformat == 'rub':
-        return Rubens(file_name, access=access, log_lvl=log_lvl)
+        return Rubens(filename, access=access, log_lvl=log_lvl)
     if fformat == 'listingcourlis':
-        return ListingCourlis(file_name, access=access, log_lvl=log_lvl)
+        return ListingCourlis(filename, access=access, log_lvl=log_lvl)
     if fformat == 'ptravers':
-        return ptravers(file_name, access=access, log_lvl=log_lvl)
+        return ptravers(filename, access=access, log_lvl=log_lvl)
 
     raise FileNotFoundError(
             'The format of the file "{}" is not recognized, '
