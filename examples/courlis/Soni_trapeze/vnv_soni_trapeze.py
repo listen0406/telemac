@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
                                 kernel+'_ref.listingcourlis',
                                 eps=[1.E-4],
                                 masc=True)
-              
+
     def _post(self):
         """
         Post-treatment processes for longitudinal profile
@@ -60,7 +60,7 @@ class VnvStudy(AbstractVnvStudy):
             # from planim file
             planim_file = path.join(self.get_vnv_working_dir(kernel), 'resu.planim')
             planim      = np.loadtxt(planim_file, usecols =(2), unpack=True, skiprows=2)
-            
+
             # plot
             fig, ax1 = plt.subplots(figsize=(8, 6))
             ax1.plot(x, zini, label='Init', color='black')
@@ -71,15 +71,15 @@ class VnvStudy(AbstractVnvStudy):
             ax1.set_ylabel('$Z_{Ref}$ (m)')
             ax1.set_ylim([-0.15, 0.1])
             ax1.set_yticks(np.arange(-0.15, 0.11, 0.05))
-            
+
             ax2 = ax1.twinx()
             ax2.plot(x, planim/np.max(planim)*100., label='Nplanim', color='red', marker='*')
             ax2.set_ylim([0, 1])
             ax2.set_yticks(np.arange(0, 100.1, 20))
             ax2.set_ylabel('Nplanim / $N\Delta t$ (%)')
             # gather all legends
-            fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))        
-            
+            fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))
+
             # Showing figure
             fig_name = 'img/'+kernel+'_plong'
             print(" "*8+'~> Plotting '+fig_name)
@@ -93,9 +93,9 @@ class VnvStudy(AbstractVnvStudy):
             # from ptravers file
             ptravers_file = MascaretFile(
                 path.join(self.get_vnv_working_dir(kernel), 'resu.ptravers'))
-            reach_id = 1           
+            reach_id = 1
             section_vars = [0, 1] # Y - Zref
-            
+
             # Extracting section variables
             _, zini = ptravers_file.get_values(0,
                 get_section_values=True, section_vars_indexes=section_vars)
@@ -128,8 +128,8 @@ class VnvStudy(AbstractVnvStudy):
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
                     - zmin, label='X = 10', color='blue')
             # gather all legends
-            ax.legend(loc='upper center')        
-            
+            ax.legend(loc='upper center')
+
             # Showing figure
             fig_name = 'img/'+kernel+'_ptravers'
             print(" "*8+'~> Plotting '+fig_name)
@@ -137,4 +137,3 @@ class VnvStudy(AbstractVnvStudy):
             plt.close()
 
             del ptravers_file
-            
