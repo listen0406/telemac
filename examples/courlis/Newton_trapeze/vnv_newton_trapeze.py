@@ -35,8 +35,6 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons(kernel+':listing_courlis',
                                 kernel+'_ref.listingcourlis',
                                 eps=[1.E-4],
-                                var1='Cote du fond',
-                                var2='Cote du fond',
                                 masc=True)
               
     def _post(self):
