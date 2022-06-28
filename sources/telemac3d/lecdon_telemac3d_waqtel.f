@@ -55,47 +55,48 @@
 !
 ! INITIALISES THE VARIABLES FOR DAMOCLES CALL :
 !
-      DO K = 1, MAXKEYWORD
-!       A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
-!       (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
-        MOTCAR(K)(1:1)=' '
+      IF(7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
+        DO K = 1, MAXKEYWORD
+!         A FILENAME NOT GIVEN BY DAMOCLES WILL BE RECOGNIZED AS A WHITE SPACE
+!         (IT MAY BE THAT NOT ALL COMPILERS WILL INITIALISE LIKE THAT)
+          MOTCAR(K)(1:1)=' '
 !
-        DIMENS(1,K) = 0
-        DIMENS(2,K) = 0
-        DIMENS(3,K) = 0
-        DIMENS(4,K) = 0
-      ENDDO
+          DIMENS(1,K) = 0
+          DIMENS(2,K) = 0
+          DIMENS(3,K) = 0
+          DIMENS(4,K) = 0
+        ENDDO
 !
-!     WRITES OUT INFO
-      DOC = .FALSE.
+!       WRITES OUT INFO
+        DOC = .FALSE.
 !
 !-----------------------------------------------------------------------
 !     OPENS DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      IF(NCAR.GT.0) THEN
+        IF(NCAR.GT.0) THEN
 !
-        NOM_DIC=PATH(1:NCAR)//'WAQDICO'
-        NOM_CAS=PATH(1:NCAR)//'WAQCAS'
+          NOM_DIC=PATH(1:NCAR)//'WAQDICO'
+          NOM_CAS=PATH(1:NCAR)//'WAQCAS'
 !
-      ELSE
+        ELSE
 !
-        NOM_DIC='WAQDICO'
-        NOM_CAS='WAQCAS'
+          NOM_DIC='WAQDICO'
+          NOM_CAS='WAQCAS'
 !
-      ENDIF
-      IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
-        NOM_DIC=DICO_FILE
-        NOM_CAS=CAS_FILE
-      ENDIF
+        ENDIF
+        IF((CAS_FILE(1:1).NE.' ').AND.(DICO_FILE(1:1).NE.' ')) THEN
+          NOM_DIC=DICO_FILE
+          NOM_CAS=CAS_FILE
+        ENDIF
 !
-      CALL GET_FREE_ID(ID_DICO)
-      OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
-      CALL GET_FREE_ID(ID_CAS)
-      OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
+        CALL GET_FREE_ID(ID_DICO)
+        OPEN(ID_DICO,FILE=NOM_DIC,FORM='FORMATTED',ACTION='READ')
+        CALL GET_FREE_ID(ID_CAS)
+        OPEN(ID_CAS,FILE=NOM_CAS,FORM='FORMATTED',ACTION='READ')
 !
-      CALL DAMOCLE
-     &( ADRESS, DIMENS , MAXKEYWORD  , DOC    , LNG   , LU    , MOTINT,
+        CALL DAMOCLE
+     &  (ADRESS, DIMENS , MAXKEYWORD  , DOC    , LNG   , LU    , MOTINT,
      &  MOTREA, MOTLOG, MOTCAR, MOTCLE , TROUVE, ID_DICO, ID_CAS,
      &  .FALSE.,FILE_DESC)
 !
@@ -103,20 +104,21 @@
 !     CLOSES DICTIONNARY AND STEERING FILES
 !-----------------------------------------------------------------------
 !
-      CLOSE(ID_DICO)
-      CLOSE(ID_CAS)
+        CLOSE(ID_DICO)
+        CLOSE(ID_CAS)
 !
-!     DECODES 'SUBMIT' CHAINS
+!       DECODES 'SUBMIT' CHAINS
 !
-      CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,FILE_DESC,MAXKEYWORD)
+        CALL READ_SUBMIT(WAQ_FILES,MAXLU_WAQ,FILE_DESC,MAXKEYWORD)
 !
 !-----------------------------------------------------------------------
 !
-!     KINETIC MODEL FOR MICROPOL
-      KIN_MICROPOL = MOTINT( ADRESS(1,  14) )
+!       KINETIC MODEL FOR MICROPOL
+        KIN_MICROPOL = MOTINT( ADRESS(1,  14) )
 !
 !----------------------------------------------------------------
 !
+      ENDIF
       CALL NAMETRAC_WAQTEL(NAMETRAC,NTRAC,MAXTRA,WAQPROCESS)
 !
 !----------------------------------------------------------------
