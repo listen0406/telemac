@@ -3,7 +3,7 @@
 Validation script for Newton_trapeze
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
+#from execution.telemac_cas import TelemacCas, get_dico
 
 TESTED_KERNELS = ['sarap', 'rezodt']
 
