@@ -6856,8 +6856,13 @@ INDEX = 841
 TAILLE = 1
 DEFAUT = 1
 DEFAUT1 = 1
+MNEMO = ''
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL'; 'EVOLOPT'
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE'; 'EVOLOPT'
+AIDE = 'Modèle pour l''evolution de profils en travers
+(1: depot plat et erosion uniforme; 2: depot uniforme et erosion uniforme)'
+AIDE1 = 'Model for evolution of the tranversal profiles
+(1: flat deposit et uniform erosion; 2: uniform deposit et uniform erosion)'
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/evolOpt'
 /
@@ -6870,6 +6875,8 @@ DEFAUT1 = ' '
 TAILLE = 1
 RUBRIQUE = 'PARAMETRES SEDIMENTAIRES';'CHARRIAGE';'PROFIL';'EROLIM'
 RUBRIQUE1 = 'SEDIMENT PARAMETERS';'BEDLOAD';'PROFILE';'EROLIM'
+AIDE = 'Nom du fichier de largeur d''erosion pour le choix 2 de l''evolution de profils'
+AIDE1 = 'File name for the width of erosion defined with option 2 of profile evolution' 
 PATHNODE =
 'parametresCas/parametresSedimentaires/charriage/profil/eroLim'
 /
