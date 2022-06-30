@@ -26,7 +26,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN) :: PARTIAL(2)
+      DOUBLE PRECISION, INTENT(IN) :: PARTIALBIS(2)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -44,7 +44,7 @@
       CALL MPI_COMM_SIZE (MPI_COMM_WORLD, NUM_PROCS, IER)
       ALLOCATE(ALL_PARTIAL_SUM(1:2*NUM_PROCS))
       ALL_PARTIAL_SUM=0.D0
-      CALL MPI_ALLGATHER (PARTIAL, 2, MPI_DOUBLE_PRECISION,
+      CALL MPI_ALLGATHER (PARTIALBIS, 2, MPI_DOUBLE_PRECISION,
      & ALL_PARTIAL_SUM, 2, MPI_DOUBLE_PRECISION, MPI_COMM_WORLD, IER)
 #  endif
 !
@@ -61,7 +61,7 @@
 #else
       WRITE(LU,*) 'CALL OF P_DSUM IN ITS VOID VERSION'
 !
-      P_DSUMERRBIS=PARTIAL(1)
+      P_DSUMERRBIS=PARTIALBIS(1)
 #endif
 !
 !-----------------------------------------------------------------------

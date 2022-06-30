@@ -38,33 +38,29 @@
 
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
-      DOUBLE PRECISION :: P,S,H,R,Q
-      DOUBLE PRECISION :: TMP
+      DOUBLE PRECISION :: ACCERR,PROD,ERR1,ERR2
+      DOUBLE PRECISION :: DOT
       INTEGER I
 !
 !-----------------------------------------------------------------------
 !
-      P=0.D0
-      S=0.D0
-      H=0.D0
-      R=0.D0
-      Q=0.D0
+      DOT=0.D0
+      ACCERR=0.D0
+      PROD=0.D0
+      ERR1=0.D0
+      ERR2=0.D0
       PAIR=0.D0
       IF  (NPOIN .EQ. 0) THEN
         PAIR=0.D0
         RETURN
       END IF
-
-      CALL TWOPROD(X(1),Y(1)*IFAC(1),P,S)
-
-      DO I = 2 , NPOIN
-        CALL TWOPROD(X(I),Y(I)*IFAC(I),H,R)
-        TMP = P
-        CALL TWOSUM(TMP,H,P,Q)
-        S=S+(Q+R)
+!
+      DO I = 1 , NPOIN
+        CALL TWOPROD(X(I),Y(I)*IFAC(I),PROD,ERR1)
+        CALL TWOSUM(DOT,PROD,DOT,ERR2)
+        ACCERR=ACCERR+(ERR2+ERR1)
       END DO
-      CALL TWOSUM(P,S,PAIR(1),PAIR(2))
-
+      CALL TWOSUM(DOT,ACCERR,PAIR(1),PAIR(2))
 !-----------------------------------------------------------------------
 !
       RETURN
