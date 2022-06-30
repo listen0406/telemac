@@ -17,7 +17,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| N            |-->| INTEGER VECTOR SIZE
 !| P            |-->| DOUBLE PRECISION VECTOR
-!| Y            |<--| DOUBLE PRECISION VECTOR RESULT
+!| RES          |<--| DOUBLE PRECISION VECTOR RESULT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
