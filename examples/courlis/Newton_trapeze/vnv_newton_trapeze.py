@@ -3,7 +3,7 @@
 Validation script for Newton_trapeze
 """
 from vvytel.vnv_study import AbstractVnvStudy
-from execution.telemac_cas import TelemacCas, get_dico
+#from execution.telemac_cas import TelemacCas, get_dico
 
 TESTED_KERNELS = ['sarap', 'rezodt']
 
@@ -93,7 +93,6 @@ class VnvStudy(AbstractVnvStudy):
             # from ptravers file
             ptravers_file = MascaretFile(
                 path.join(self.get_vnv_working_dir(kernel), 'resu.ptravers'))
-            reach_id = 1
             section_vars = [0, 1] # Y - Zref
 
             # Extracting section variables
@@ -116,15 +115,18 @@ class VnvStudy(AbstractVnvStudy):
             ax.plot(zini[reach_id][section_id][0], zini[reach_id][section_id][1],
                     label='Init', color='black', marker='*')
             # x = 1
-            section_id = 5; zmin = np.min(zini[reach_id][section_id][1])
+            section_id = 5
+            zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
                     - zmin, label='X = 1', color='red')
             # x = 2
-            section_id = 9; zmin = np.min(zini[reach_id][section_id][1])
+            section_id = 9
+            zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
                     - zmin, label='X = 2', color='green')
             # x = 4
-            section_id = 17; zmin = np.min(zini[reach_id][section_id][1])
+            section_id = 17
+            zmin = np.min(zini[reach_id][section_id][1])
             ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
                     - zmin, label='X = 4', color='blue')
             # gather all legends
