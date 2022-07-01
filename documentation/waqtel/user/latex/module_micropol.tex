@@ -112,6 +112,9 @@ This allows the model to consider two additional tracers:
   ``specific sites''.
 \end{itemize}
 
-Ionic exchanges are then modelled with one supplementary step, associated with
+Ionic exchanges are then modelled with one supplementary slower step, associated with
 keywords \telkey{CONSTANT OF DESORPTION KINETIC 2} (default = 2.5 10$^{-9}$~s$^{-1}$)
 and \telkey{COEFFICIENT OF DISTRIBUTION 2}, default = 1,775~g/g).
+Because of the slower exchange dynamics in the second reversible step, the default
+value of \telkey{CONSTANT OF DESORPTION KINETIC 2} is significantly smaller than the
+one of \telkey{CONSTANT OF DESORPTION KINETIC}.

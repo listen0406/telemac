@@ -256,37 +256,7 @@ the kinetic constant of desorption $k_{-1}$,
 and the exponential decay constant $L$ (radioactive decay, for example).
 In total, the MICROPOL model includes 7 physical parameters.
 
-\section{Solved equations}
-
-Noting $C_1 = SS$, $C_2 = SF$, $C_3 =C$, $C_4 = C_{ss}$, $C_5 = C_{ff}$ ,
-the matrices (5 $\times$ 5) $[\lambda]$ and $[\mu]$
-%containing the coefficients $\lambda_i^j$ and $\mu_i^j$
-are written as:
-
-$$  \lambda = 
-  \begin{pmatrix}
-    0 & 0 & 0 & 0 & 0\\
-    SEDP & 0 & 0 & 0 & 0\\
-    0 & 0 & -L -k_{-1}.SS.K_d & k_{-1} & 0\\
-    0 & 0 & k_{-1}.K_d.SS & -k_{-1} - L & 0\\
-    0 & 0 & 0 & SEDP & -\frac{RS}{SF}-L
-  \end{pmatrix}
-$$  
-
-$$  \mu = 
-  \begin{pmatrix}
-    -SEDP & 0 & 0 & 0 & 0\\
-    0 & 0 & 0 & 0 & 0\\
-    0 & 0 & 0 & 0 & 0\\
-    0 & 0 & 0 & -SEDP & \frac{RS}{SF}\\
-    0 & 0 & 0 & 0 & 0
-  \end{pmatrix}
-$$  
-
-Note the case where $SF$ = 0: $C_{ff} = 0$, $\lambda_5^5 = -L$ and $\mu_4^5 = 0$.
-The only non-zero terms $\lambda_i^0$ and $\mu_i^0$ are $\lambda_2^0 = -RS$ and $\mu_1^0 = RS$.
-
-\subsection{Two-step reversible model equations}
+\section{Two-step reversible model equations}
 
 The system includes an equation for each micropollutant phase, namely 5 tracers:
 
@@ -354,3 +324,66 @@ the distribution coefficient at equilibrium $K_{d2}$ between the ``non specific'
 ``specific'' sites,
 the kinetic constant of desorption $k_{-2}$,
 and the exponential decay constant $L$ (radioactive decay, for example).
+
+\section{Solved equations}
+
+Noting $C_1 = SS$, $C_2 = SF$, $C_3 =C$, $C_4 = C_{ss}$, $C_5 = C_{ff}$ ,
+the matrices (5 $\times$ 5) $[\lambda]$ and $[\mu]$
+%containing the coefficients $\lambda_i^j$ and $\mu_i^j$
+are written as:
+
+$$  \lambda = 
+  \begin{pmatrix}
+    0 & 0 & 0 & 0 & 0\\
+    SED-RS & 0 & 0 & 0 & 0\\
+    0 & 0 & -L -k_{-1}.SS.K_d & k_{-1} & 0\\
+    0 & 0 & k_{-1}.K_d.SS & -k_{-1} - L & 0\\
+    0 & 0 & 0 & SEDP & -\frac{RS}{SF}-L
+  \end{pmatrix}
+$$  
+
+$$  \mu = 
+  \begin{pmatrix}
+    RS-SED & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & -SEDP & \frac{RS}{SF}\\
+    0 & 0 & 0 & 0 & 0
+  \end{pmatrix}
+$$  
+
+Note the case where $SF$ = 0: $C_{ff} = 0$, $\lambda_5^5 = -L$ and $\mu_4^5 = 0$.
+The only non-zero terms $\lambda_i^0$ and $\mu_i^0$ are $\lambda_2^0 = -RS$ and $\mu_1^0 = RS$.
+
+\section{Solved equations (two-step reversible model)}
+
+Noting $C_1 = SS$, $C_2 = SF$, $C_3 =C$, $C_4 = C_{SS1}$, $C_5 = C_{ff1}$ ,
+$C_6 = C_{SS2}$, $C_7 = C_{ff2}$,
+the matrices (7 $\times$ 7) $[\lambda]$ and $[\mu]$
+%containing the coefficients $\lambda_i^j$ and $\mu_i^j$
+are written as:
+
+$$  \lambda = 
+  \begin{pmatrix}
+    0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    SED-RS & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & -L -k_{-1}.SS.K_d & k_{-1} & 0 & 0 & 0\\
+    0 & 0 & k_{-1}.K_d.SS & -k_{-1}-k_{-2}.K_{d2} - L & 0 & k_{-2} & 0\\
+    0 & 0 & 0 & SEDP & -\frac{RS}{SF}-k_{-2}.K_{d2}-L & 0 & k_{-2}\\
+    0 & 0 & 0 & k_{-2}.K_{d2} & 0 & -k_{-2}-L & 0\\
+    0 & 0 & 0 & 0 & k_{-2}.K_{d2} & SEDP & -\frac{RS}{SF}-k_{-2}-L\\
+  \end{pmatrix}
+$$  
+
+$$  \mu = 
+  \begin{pmatrix}
+    RS-SED & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & -SEDP & \frac{RS}{SF} & 0 & 0\\
+    0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0 & -SEDP & \frac{RS}{SF}\\
+    0 & 0 & 0 & 0 & 0 & 0 & 0
+  \end{pmatrix}
+$$  
+
