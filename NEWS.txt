@@ -1,6 +1,16 @@
 Latest developments on main
 ===========================
 
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
+
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
+TELEMAC-2D: change DRAGFO to user subroutine (sources + dragforce example)
+
+TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
+
 WAQTEL: updated source code for sediment transport in MICROPOL 3D
   - Adds suspended sediment and bed sediment exchanges with diffusion source term in the bottom layer
   - Corrects the suspended sediment tracer to effectively fall trough the layers with the corresponding velocity

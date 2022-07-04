@@ -52,7 +52,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:ARTRES',
                             'f2d_carre.slf',
-                            eps=[1.e-8, 1.e-6, 1.e-8, 1.e-8, 1.e-8, 1.e-8])
+                            eps=[1.e-6, 1.e-6, 1.e-8, 1.e-8, 1.e-7, 1.e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:ARTRES',

@@ -29,8 +29,8 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       WRITE(LU,11)
-11    FORMAT(1X,'CONDIN : WITH SPECIAL INITIAL CONDITIONS'
-     &       ,/,'         YOU HAVE TO MODIFY CONDIN')
+11    FORMAT(1X,'CONDIN: WITH SPECIAL INITIAL CONDITIONS'
+     &    ,/,1X,'        YOU HAVE TO MODIFY USER_CONDIN_H')
       CALL PLANTE(1)
       STOP
 !

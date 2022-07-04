@@ -401,6 +401,29 @@ def test_modif_time():
 
     res.close()
 
+def test_select_time():
+    """
+    Test of alter select time
+    """
+    print("\n ~> Testing alter select time")
+
+    file_name = "r2d_gouttedo.slf"
+    out_file = "test-select-time.slf"
+
+    times = [0.2, 2.0, 3.0, 3.6]
+
+    alter(file_name, out_file,
+          times=times, force=True)
+
+    res = TelemacFile(out_file)
+
+    if np.any(np.abs(res.times-times)/max(res.times) > 1e-6):
+        raise TelemacException(\
+            "Test alter select_time failed")
+
+    res.close()
+
+
 class VnvStudy(AbstractVnvStudy):
     """
     Class for validation
@@ -441,6 +464,7 @@ class VnvStudy(AbstractVnvStudy):
         test_reset_time()
         test_modif_records()
         test_modif_time()
+        test_select_time()
 
 
     def _post(self):

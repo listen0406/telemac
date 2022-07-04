@@ -118,7 +118,7 @@
           ENDIF
           AT1 = TDECBR%R(I)
           AT2 = AT1 + DURBR%R(I)
-          IF(AT1.GT.0.D0) THEN
+          IF(AT1.GE.0.D0) THEN
             IF(AT.GT.AT1) THEN
               IF(AT.GT.AT2) THEN
                 ZB = ZFINBR%R(I)
@@ -354,7 +354,7 @@
 !
 !         VELOCITY EXPANSION
 !
-          IF(AT1.GT.0.D0) THEN
+          IF(AT1.GE.0.D0) THEN
             IF(AT.GT.AT1) THEN
 !
 !             VERTICAL EXPANSION (ZB)
