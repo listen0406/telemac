@@ -1,8 +1,9 @@
 Latest developments on main
 ===========================
 
-All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
 TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
 
 TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
 
