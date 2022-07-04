@@ -56,6 +56,13 @@
 !+        V7P3
 !+     Correct the formulation 1 (Carlier) so that it falls back to a
 !+     siphon formula when necessary
+!History M. SECHER
+!        T. VIARD
+!        L. MESQUITA (CIH)
+!        04/07/2022
+!        V8PX
+!      Correct negative square roots in both formulations, add flow type
+!      1 in option 2, circular culverts areas and perimeters in option 1
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
@@ -139,10 +146,13 @@
       INTEGER N,I1,I2,ITRAC,FTYP
       INTEGER VOFFSET
 !
-      DOUBLE PRECISION L,LARG,HAUT1,HAUT2,HAUT,TETA
+      DOUBLE PRECISION L,LARG,HAUT1,HAUT2,HAUT,TETA,TETAM
+      DOUBLE PRECISION SCRIT, SLOPE ! SLOPES
+      DOUBLE PRECISION CD, K 
       DOUBLE PRECISION S1,S2,CE1,CE2,CS1,CS2,Q,QMAX1,QMAX2
       DOUBLE PRECISION RD1,RD2,RD
-      DOUBLE PRECISION FRIC,LONG,HAST,RAYON,TRASH,RADI1,RADI2
+      DOUBLE PRECISION RADI1,RADI2,RADI
+      DOUBLE PRECISION FRIC,LONG,HAST,RAYON,TRASH,PERIM
       DOUBLE PRECISION CORR56,CORRV5,VALVE,CORR5,CIR
 !
       DOUBLE PRECISION PI
@@ -200,33 +210,38 @@
         CS1=CSBUS(N,1)
         CS2=CSBUS(N,2)
         L=LBUS(N)
-        RD1=ALTBUS(N,1)
+        RD1=ALTBUS(N,1) ! INVERT LEVEL
         RD2=ALTBUS(N,2)
-        RD=0.5D0*(RD1+RD2)
-        LARG=LRGBUS(N)
-        HAUT1=HAUBUS(N,1)
+        RD=0.5D0*(RD1+RD2) ! MEAN I.L.
+        LARG=LRGBUS(N) ! CULVERT WIDTH IF NOT CIRCULAR
+        HAUT1=HAUBUS(N,1) ! CULVERT HEIGHT = CULVERT DIAMETER IF CIRCULAR
         HAUT2=HAUBUS(N,2)
-        RADI1=0.5D0*HAUT1
+        RADI1=0.5D0*HAUT1 ! CULVERT RADIUS IF CIRCULAR
         RADI2=0.5D0*HAUT2
+        RADI = (RADI1+RADI2)/2
         FRIC=FRICBUS(N)
         LONG=LONGBUS(N)
-        TRASH=CTRASH(N)
-        CORR56=C56(N)
-        VALVE=CV(N)
-        CORRV5=CV5(N)
-        CORR5=C5(N)
         CIR=CIRC(N)
         HAUT=MIN(HAUT1,HAUT2)
         D1=DELBUS(N,1)
         D2=DELBUS(N,2)
         H1=HAUT1*COS(D1)
         H2=HAUT2*COS(D2)
+!       ONLY WITH OPT 2 :
+        TRASH=CTRASH(N) ! TRASH SCREENS HEADLOSSES COEF.
+!       TRASH SCREENS ARE NOT TAKEN INTO ACCOUNT IN FLOW TYPE 1 
+!       USE CE1 OR CE2 TO TAKE IT INTO ACCOUNT ACCORDING TO THE
+!       LOCATION OF THE TRASH SCREEN
+        CORR56=C56(N) ! COEF. TO DIFFERENTIATE BTW FTYP 5 AND 6
+        VALVE=CV(N) ! HEADLOSSES COEF. FOR VALVE
+        CORRV5=CV5(N) ! CORRECT. COEF. APPLIED TO 'VALVE' WITH FTYP 5
+        CORR5=C5(N) ! CORRECT. COEF. APPLIED TO 'CE' WITH FTYP 5
 !
 !       COMPUTES THE FLOW ACCORDING TO DELTAH
 !       IF THE LINEAR PRESSURE LOSS IS NEGLIGIBLE, COULD HAVE DIFFERENT
 !       ENTRY / EXIT SECTIONS
 !
-!       FIRST OPTION FOR CULVERTS: WORKS ONLY WITH CIRCULAR ONES
+!       === OPTION 1 : CARLIER'S FORMULATION ===
         IF(OPTBUSE.EQ.1) THEN
 !
           IF(S1.GE.S2) THEN
@@ -236,6 +251,7 @@
               IF(S1.LT.(RD1+H1).AND.S1.LT.(RD2+H2)) THEN
 !             FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S2.GT.(TWOTHIRDS*(S1-RD))+RD) THEN
+!                > DOWNSTREAM CONTROL
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI2*(S2-RD2)
                   ELSE
@@ -243,12 +259,22 @@
                   ENDIF
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2))
                 ELSE
+!                > UPSTREAM CONTROL
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
+!                   CIRCULAR WEIR FORMULA (CARLIER WITH UPSTREAM CHANNEL
+!                   WIDTH SUPPOSED EQUAL TO 2*CULVERT DIAMETER)
+                    CD = (0.555D0+HAUT1/(110.D0*(S1-RD1))+0.041D0
+     &                  *((S1-RD1)/HAUT1))
+                    K = 3.203D0*((S1-RD1)/HAUT1)**1.975D0-0.842D0
+     &                  *((S1-RD1)/HAUT1)**3.78D0
+                    Q = CD*K*HAUT1**(2.5D0)
                   ELSE
                     SECBUS(N) = LARG*(S1-RD1)
+!                   RECTANGULAR WEIR FORMULA
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD1))*0.385D0
                   ENDIF
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV)*SQRT((S1-RD1))*0.385D0
+
                 ENDIF
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
@@ -258,9 +284,18 @@
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
                 IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
+!               > PARTIALLY PRESSURIZED FLOW
+                  IF(S1.GE.(RD2+H2)) THEN
+!                   POSITIVE SLOPE FROM 1 TO 2
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
      &              /(1.D0+CE1+L))
-                ELSE
+                  ELSE
+!                   NEGATIVE SLOPE FROM 1 TO 2
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)
+     &              /(1.D0+CE1+L))
+                  ENDIF
+                ELSE 
+!               > FULLY PRESSURIZED FLOW
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF
               ENDIF
@@ -271,10 +306,10 @@
           ELSE
 !
             IF(S2.GT.RD1.AND.S2.GT.RD2) THEN
-
               IF(S2.LT.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S1.GT.(TWOTHIRDS*(S2-RD1)+RD1)) THEN
+!                > DOWNSTREAM CONTROL
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
                   ELSE
@@ -282,12 +317,21 @@
                   ENDIF
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+CS1))
                 ELSE
+!                > UPSTREAM CONTROL
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S2-RD2)
+!                   CIRCULAR WEIR FORMULA (CARLIER WITH UPSTREAM CHANNEL
+!                   WIDTH SUPPOSED EQUAL TO 2*CULVERT DIAMETER)
+                    CD = (0.555D0+HAUT2/(110.D0*(S2-RD2))+0.041D0
+     &                  *((S2-RD2)/HAUT2))
+                    K = 3.203D0*((S2-RD2)/HAUT2)**1.975D0-0.842D0
+     &                  *((S2-RD2)/HAUT2)**3.78D0
+                    Q = CD*K*HAUT2**(2.5D0)
                   ELSE
                     SECBUS(N) = LARG*(S2-RD2)
+!                   RECTANGULAR WEIR FORMULA
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-RD2))*0.385D0
                   ENDIF
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV)*SQRT((S2-RD2))*0.385D0
                 ENDIF
               ELSE
 !               PRESSURE FLOW --> ORIFICE LAW
@@ -297,9 +341,18 @@
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
                 IF(S2.GE.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
+!               > PARTIALLY PRESSURIZED FLOW
+                  IF(S2.GE.(RD1+H1)) THEN
+!                   POSITIVE SLOPE FROM 2 TO 1
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
      &              /(1.D0+CE2+L))
+                  ELSE
+!                   NEGATIVE SLOPE FROM 2 TO 1
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
+     &              /(1.D0+CE2+L))
+                  ENDIF
                 ELSE
+!               > FULLY PRESSURIZED FLOW
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
                 ENDIF
               ENDIF
@@ -308,113 +361,169 @@
             ENDIF
           ENDIF
 !
+!       === OPTION 2 : BODHAINE'S FORMULATION ===
 !       Q IS CALCULATED ACCORDING TO 5 TYPES OF FLOW
 !       CALCULATION OF DISCHARGES BASED ON WATER LEVELS S1 AND S2
 !       EQUATIONS BASED ON BODHAINE (1968) + CARLIER (1976)
-!       IN CASE THE ENTRANCE AND EXIT SURFACE OF THE CULVERT ARE NOT EQUAL
-!       WE ASSUME THAT THE SMALLEST SURFACE WILL LIMIT THE FLOW THROUGH
-!       THE CULVERT. THIS SURFACE IS THUS TAKEN TO CALCULATE THE DISCHARGE
         ELSEIF(OPTBUSE.EQ.2) THEN
 !
 !         WL CHANNEL HIGHER THAN WL FCA; ONLY INFLOW POSSIBLE
           IF(S1.GE.S2) THEN
 !           IF WL CHANNEL IS GREATER THAN BOTTOM OF CULVERT THEN ...
             IF(S1.GT.RD1.AND.S1.GT.RD2) THEN
-!
-!             FREE SURFACE FLOW
+!             FREE SURFACE FLOW (FTYP=1,2,3)
               IF((S1-RD1).LT.1.5D0*H1.AND.S2.LE.(RD2+H2)) THEN
-!
-!               SUBMERGED WEIR - FLOW TYPE 3
-                IF(S2.GT.(TWOTHIRDS*(S1-RD1)+RD2)) THEN
-                  FTYP=3
-                  HAST = 0.5D0*(S1-RD)+0.5D0*(S2-RD)
-                  RAYON = HAST*LARG/(2.D0*HAST+LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+!               CRITICAL SLOPE CALCULATION TO DIFFERENTIATE FTYP 1
+                IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 CRITICAL HYDRAULIC RADIUS
+                  TETA = 2.D0*ACOS((RADI1-TWOTHIRDS*(S1-RD1))/RADI1)
+                  PERIM = TETA*RADI1
+                  RAYON = (0.125D0*(TETA-SIN(TETA))
+     &                   *(2*RADI1)**2)/PERIM
+                ELSE
+!                 > RECTANGULAR CULVERT
+!                 CRITICAL HYDRAULIC RADIUS
+                  RAYON = TWOTHIRDS*(S1-RD1)*LARG
+     &                    /(2.D0*TWOTHIRDS*(S1-RD1)+LARG)
+                ENDIF
+                SCRIT = GRAV*(TWOTHIRDS*(S1-RD1))
+     &                 /(FRIC**2*RAYON**(FOURTHIRDS))
+                SLOPE = (RD1-RD2)/LONG
+                IF(SLOPE.GE.SCRIT)THEN 
+!               CRITICAL DEPTH AT INLET - FLOW TYPE 1 
+                  FTYP=1
                   IF(CIR.GT.0.D0) THEN
-                  ! FORMULA FOR SECTION OF CIRCLE; HEIGHT IS S2-RD2;
-                  ! BUT HERE SUBMERGED THUS CALCULATED WITH
-                  ! S2-RD2 AND EQUIVALENT WIDTH
-                    SECBUS(N) = PI*0.5D0*RADI2*(S2-RD)
+!                   > CIRCULAR CULVERT
+!                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
+                    SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI1)**2
                   ELSE
-                  ! FOR THIS FORMULA THE CROSS SECTION CAN BE
-                  ! LARGER THAN THE ACTUAL CROSS SECTION
-                    SECBUS(N) = LARG*(S2-RD)
+!                   > RECTANGULAR CULVERT
+!                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
+                    SECBUS(N) = LARG*(TWOTHIRDS*(S1-RD1))
                   ENDIF
-                  Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2+TRASH))
-!
-!               UNSUBMERGED WEIR - FLOW TYPE 2
-                ELSE !IF(S2.LE.(TWOTHIRDS*(S1-RD)+RD)) THEN
-                  FTYP=2
-                  HAST = 0.5D0*TWOTHIRDS*(S1-RD)+0.5D0*(S1-RD)
-                  RAYON = HAST*LARG/(2.D0*HAST+LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    ! FORMULA FOR SECTION OF CIRCLE; HEIGHT IS S2-RD2
-                    IF((S1-RD1).LT.RADI1) THEN
-                      TETA = 2.D0*ACOS((RADI1-(S1-RD1))/RADI1)
-                      SECBUS(N) = ACOS((RADI1-(S1-RD1))/RADI1)
-     &                          *(RADI1**2)- 0.5D0*RADI1*SIN(TETA/2)
-     &                          *(RADI1-(S1-RD1))
-                    ELSEIF((S1-RD1).EQ.RADI1) THEN
-                      SECBUS(N) = PI*(RADI1**2)*0.5D0
-                    ELSEIF((S1-RD1).GT.RADI1
-     &                .AND.(S1-RD1).LT.H1) THEN
-                      TETA = 2.D0*ACOS(((S1-RD1)-RADI1)/RADI1)
-                      SECBUS(N) = (PI*(RADI1**2))-(ACOS(((S1-RD1)-RADI1)
-     &                          / RADI1)*(RADI1**2)
-     &                          - 0.5D0*RADI1*SIN(TETA/2)
-     &                          *((S1-RD1)-RADI1))
-                    ELSEIF((S1-RD1).GE.H1) THEN
-                      SECBUS(N) = PI*(RADI1**2)
-                    ENDIF
-                  ELSE
-                    SECBUS(N) = LARG*(TWOTHIRDS*(S1-RD))
-                  ENDIF
+!                 ONLY INLET HEADLOSSES
                   Q = SECBUS(N)
-     &               *SQRT(2.D0*GRAV*(S1-(RD+TWOTHIRDS*(S1-RD)))
-     &                     /(CE1+L+CS2+TRASH))
+     &               *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))/CE1)
+                ELSE
+!                 SUBMERGED WEIR - FLOW TYPE 3
+                  IF(S2.GT.(TWOTHIRDS*(S1-RD1)+RD2)) THEN
+                    FTYP=3
+!                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
+                    HAST = 0.5D0*(S1-RD)+0.5D0*(S2-RD)
+                    IF(CIR.GT.0.D0) THEN
+!                     > CIRCULAR CULVERT
+!                     SECTION AT CULVERT OUTLET
+                      TETA = 2*ACOS((RADI2-(S2-RD2))/RADI2)
+                      SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI2)**2
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      TETAM = 2*ACOS((RADI-HAST)/RADI)
+                      PERIM = TETAM*RADI
+                      RAYON = (0.125D0*(TETAM-SIN(TETAM))
+     &                       *(2*RADI)**2)/PERIM
+                    ELSE
+!                     > RECTANGULAR CULVERT
+!                     SECTION AT CULVERT OUTLET
+                      SECBUS(N) = LARG*(S2-RD2)
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      RAYON = HAST*LARG/(2.D0*HAST+LARG)
+                    ENDIF
+!                   LINEAR HEADLOSSES
+                    L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+                    Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)
+     &                  /(CE1+L+CS2+VALVE+TRASH))
+!
+!                 UNSUBMERGED WEIR - FLOW TYPE 2
+!                 WE SUPPOSE CRITICAL DEPTH EQUAL TO 2/3 UPSTREAM
+!                 WATER DEPTH AT CULVERT OUTLET
+                  ELSE
+                    FTYP=2
+!                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
+                    HAST = 0.5D0*TWOTHIRDS*(S1-RD)+0.5D0*(S1-RD)
+                    IF(CIR.GT.0.D0) THEN
+!                     > CIRCULAR CULVERT
+!                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
+                      TETA = 2.D0*ACOS((RADI2-(TWOTHIRDS
+     &                                           *(S1-RD)))/RADI2)
+                      SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI2)**2
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      TETAM = 2*ACOS((RADI-HAST)/RADI)
+                      PERIM = TETAM*RADI
+                      RAYON = (0.125D0*(TETAM-SIN(TETAM))
+     &                       *(2*RADI)**2)/PERIM
+                    ELSE
+!                     > RECTANGULAR CULVERT
+!                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
+                      SECBUS(N) = LARG*(TWOTHIRDS*(S1-RD))
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      RAYON = HAST*LARG/(2.D0*HAST+LARG)
+                    ENDIF
+!                   LINEAR HEADLOSSES
+                    L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+                    Q = SECBUS(N)
+     &                 *SQRT(2.D0*GRAV*(S1-(RD+TWOTHIRDS*(S1-RD)))
+     &                       /(CE1+L+VALVE+CS2+TRASH))
+                  ENDIF
                 ENDIF
 !
-!             PRESSURE FLOW --> ORIFICE LAW
-              ELSEIF((S1-RD1).GE.1.5D0*H1.AND.S2.LE.(RD2+H2)) THEN
+!             PRESSURE FLOW --> ORIFICE LAW (FTYP: 5,6)
+              ELSEIF(((S1-RD1).GE.1.5D0*H1).AND.((S2-RD2).LE.H2)) THEN
+!               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
+                HAST = HAUT1
+                IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 WHOLE SECTION
+                  SECBUS(N) = PI*RADI1**2
+                  RAYON = RADI1/2.D0
+                ELSE
+!                 > RECTANGULAR CULVERT
+                  SECBUS(N) = LARG*HAUT1
+!                 MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
+                ENDIF
+!               LINEAR HEADLOSSES
+                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT1) THEN
                   FTYP=6
-                  HAST = HAUT1
-                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    SECBUS(N) = PI*RADI1**2
+!                 POSITIVE SLOPE FROM 1 TO 2
+                  IF(S1.GE.(RD2+HAUT)) THEN
+                    Q = SECBUS(N)
+     &                  *SQRT(2.D0*GRAV*(S1-(RD2+HAUT))
+     &                  /(CE1+L+VALVE+CS2+TRASH))
+!                 NEGATIVE SLOPE FROM 1 TO 2
                   ELSE
-                    SECBUS(N) = LARG*HAUT1
+                    Q = SECBUS(N)
+     &               *SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+VALVE+CS2+TRASH))
                   ENDIF
-                  Q = SECBUS(N)
-     &               *SQRT(2.D0*GRAV*(S1-(RD2+HAUT))/(CE1+L+CS2+TRASH))
-!             FLOW TYPE 5
+!               FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT1) THEN
                   FTYP=5
-                  HAST = HAUT1
-                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    SECBUS(N) = PI*RADI1**2
-                  ELSE
-                    SECBUS(N) = LARG*HAUT1
-                  ENDIF
-                  Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD)/(CORR5*CE1+TRASH))
+                  Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD)
+     &               /(CORR5*CE1+CORRV5*VALVE+TRASH))
                 ENDIF
-!           FLOW TYPE 4 SUBMERGED OUTLET
-              ELSEIF(S1.GT.(RD1+H1).AND.S2.GT.(RD2+H2)) THEN
+
+!             FLOW TYPE 4 SUBMERGED OUTLET
+              ELSEIF(((S1-RD1).GT.H1).AND.((S2-RD2).GT.H2)) THEN
                 FTYP=4
+!               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT1
-                RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                 IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 WHOLE SECTION
                   SECBUS(N) = PI*RADI1**2
+                  RAYON = RADI1/2.D0
                 ELSE
+!                 > RECTANGULAR CULVERT
                   SECBUS(N) = LARG*HAUT1
+!                 MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
                 ENDIF
-                Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2+TRASH))
+!               LINEAR HEADLOSSES
+                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+                Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)
+     &              /(CE1+L+VALVE+CS2+TRASH))
               ENDIF
 !           IF WL ON BOTH SIDES IS LOWER THAN THE CULVERT
             ELSE
@@ -425,100 +534,161 @@
 !         IF S1 IS SMALLER THAN S2; SO ONLY OUTLET FLOW
           ELSE
             IF(S2.GT.RD2.AND.S2.GT.RD1) THEN
-!             FREE SURFACE FLOW
-              IF((S2-RD2).LT.1.5D0*H2.AND.S1.LE.(RD1+H1)) THEN
-!               SUBMERGED WEIR - FLOW TYPE 3
-                IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
-                  FTYP=-3
-                  HAST = 0.5D0*(S2-RD)+0.5D0*(S1-RD)
-                  RAYON = HAST*LARG/(2.D0*HAST+LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+!             FREE SURFACE FLOW (FTYP=1,2,3)
+              IF(((S2-RD2).LT.1.5D0*H2).AND.((S1-RD1).LE.H1)) THEN
+!               CRITICAL SLOPE CALCULATION TO DIFFERENTIATE FTYP 1
+                IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 CRITICAL HYDRAULIC RADIUS
+                  TETA = 2.D0*ACOS((RADI2-TWOTHIRDS*(S2-RD2))/RADI2)
+                  PERIM = TETA*RADI2
+                  RAYON = (0.125D0*(TETA-SIN(TETA))
+     &                   *(2*RADI2)**2)/PERIM
+                ELSE
+!                 > RECTANGULAR CULVERT
+!                 CRITICAL HYDRAULIC RADIUS
+                  RAYON = TWOTHIRDS*(S2-RD2)*LARG
+     &                    /(2.D0*TWOTHIRDS*(S2-RD2)+LARG)
+                ENDIF
+                SCRIT = GRAV*(TWOTHIRDS*(S2-RD2))
+     &                 /(FRIC**2*RAYON**(FOURTHIRDS))
+                SLOPE = (RD2-RD1)/LONG
+                IF(SLOPE.GE.SCRIT)THEN 
+!               CRITICAL DEPTH AT INLET - FLOW TYPE 1 
+                  FTYP=-1
                   IF(CIR.GT.0.D0) THEN
-                    ! FORMULA FOR SECTION OF CIRCLE; HEIGHT IS S2-RD2
-                    SECBUS(N) = PI*0.5D0*RADI1*(S1-RD)
+!                   > CIRCULAR CULVERT
+!                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
+                    SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI2)**2
                   ELSE
-                    SECBUS(N) = LARG*(S1-RD)
+!                   > RECTANGULAR CULVERT
+!                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
+                    SECBUS(N) = LARG*(TWOTHIRDS*(S2-RD2))
                   ENDIF
-                  Q = -SECBUS(N)
-     &                *SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+VALVE+CS1+TRASH))
-!               UNSUBMERGED WEIR - FLOW TYPE 2
-                ELSE !IF(S1.LE.(TWOTHIRDS*(S2-RD)+RD)) THEN
-                  FTYP=-2
-                  HAST = 0.5D0*TWOTHIRDS*(S2-RD)+0.5D0*(S2-RD)
-                  RAYON = HAST*LARG/(2.D0*HAST+LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    ! FORMULA FOR SECTION OF CIRCLE; HEIGHT IS S2-RD2
-                    IF((S2-RD2).LT.RADI2) THEN
-                      TETA = 2.D0*ACOS((RADI2-(S2-RD2))/RADI2)
-                      SECBUS(N) = ACOS((RADI2-(S2-RD2))/RADI2)
-     &                          *(RADI2**2)- (0.5D0*RADI2*SIN(TETA/2)
-     &                          *(RADI2-(S2-RD2)))
-                    ELSEIF((S2-RD2).EQ.RADI2) THEN
-                      SECBUS(N) = PI*(RADI2**2)*0.5D0
-                    ELSEIF((S2-RD2).GT.RADI2
-     &                .AND.(S2-RD2).LT.H2) THEN
-                      TETA = 2.D0*ACOS(((S2-RD2)-RADI2)/RADI2)
-                      SECBUS(N) = (PI*(RADI2**2))-(ACOS(((S2-RD2)-RADI2)
-     &                          / RADI2)*(RADI2**2)- 0.5D0*RADI2
-     &                          *SIN(TETA/2)*((S2-RD2)-RADI2))
-                    ELSEIF((S2-RD2).GE.H2) THEN
-                      SECBUS(N) = PI*(RADI2**2)
+!                 ONLY INLET HEADLOSSES
+                  Q = SECBUS(N)
+     &               *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))/CE2)
+                ELSE
+!                 SUBMERGED WEIR - FLOW TYPE 3
+                  IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
+                    FTYP=-3
+!                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
+                    HAST = 0.5D0*(S2-RD)+0.5D0*(S1-RD)
+                    IF(CIR.GT.0.D0) THEN
+!                     > CIRCULAR CULVERT
+!                     SECTION AT CULVERT OUTLET
+                      TETA = 2*ACOS((RADI1-(S1-RD1))/RADI1)
+                      SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI1)**2
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      TETAM = 2*ACOS((RADI-HAST)/RADI)
+                      PERIM = TETAM*RADI
+                      RAYON = (0.125D0*(TETAM-SIN(TETAM))
+     &                       *(2*RADI)**2)/PERIM
+                    ELSE
+!                     > RECTANGULAR CULVERT
+!                     SECTION AT CULVERT OUTLET
+                      SECBUS(N) = LARG*(S1-RD1)
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      RAYON = HAST*LARG/(2.D0*HAST+LARG)
                     ENDIF
+!                   LINEAR HEADLOSSES
+                    L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
+     &                   /(CE2+L+VALVE+CS1+TRASH))
+!
+!                 UNSUBMERGED WEIR - FLOW TYPE 2
+!                 WE SUPPOSE CRITICAL DEPTH EQUAL TO 2/3 UPSTREAM
+!                 WATER DEPTH AT CULVERT OUTLET
                   ELSE
-                    SECBUS(N) = LARG*TWOTHIRDS*(S2-RD)
-                  ENDIF
+                    FTYP=-2
+!                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
+                    HAST = 0.5D0*TWOTHIRDS*(S2-RD)+0.5D0*(S2-RD)
+                    IF(CIR.GT.0.D0) THEN
+!                     > CIRCULAR CULVERT
+!                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
+                      TETA = 2.D0*ACOS((RADI1-(TWOTHIRDS
+     &                                            *(S2-RD)))/RADI1)
+                      SECBUS(N) = 0.125D0*(TETA-SIN(TETA))*(2*RADI1)**2
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      TETAM = 2*ACOS((RADI-HAST)/RADI)
+                      PERIM = TETAM*RADI
+                      RAYON = (0.125D0*(TETAM-SIN(TETAM))
+     &                       *(2*RADI)**2)/PERIM
+                    ELSE
+!                     > RECTANGULAR CULVERT
+!                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
+                      SECBUS(N) = LARG*(TWOTHIRDS*(S2-RD))
+!                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                      RAYON = HAST*LARG/(2.D0*HAST+LARG)
+                    ENDIF
+!                   LINEAR HEADLOSSES
+                    L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                   Q = -SECBUS(N)
      &                *SQRT(2.D0*GRAV*(S2-(RD+TWOTHIRDS*(S2-RD)))
      &                               /(CE2+VALVE+L+CS1+TRASH))
+                  ENDIF
                 ENDIF
-!             PRESSURE FLOW --> ORIFICE LAW
-              ELSEIF((S2-RD2).GE.1.5D0*H2.AND.S1.LE.(RD1+H1)) THEN
+!             PRESSURE FLOW --> ORIFICE LAW (FTYP: 5,6)
+              ELSEIF(((S2-RD2).GE.1.5D0*H2).AND.((S1-RD1).LE.H1)) THEN
+!               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
+                HAST = HAUT2
+                IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 WHOLE SECTION
+                  SECBUS(N) = PI*RADI2**2
+                  RAYON = RADI2/2.D0
+                ELSE
+!                 > RECTANGULAR CULVERT
+                  SECBUS(N) = LARG*HAUT2
+!                 MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
+                ENDIF
+!               LINEAR HEADLOSSES
+                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT2) THEN
                   FTYP=-6
-                  HAST = HAUT2
-                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    SECBUS(N) = PI*RADI2**2
-                  ELSE
-                    SECBUS(N) = LARG*HAUT2
-                  ENDIF
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
+!                 POSITIVE SLOPE FROM 2 TO 1
+                  IF(S2.GE.(RD1+HAUT)) THEN
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
      &                                         /(CE2+VALVE+L+CS1+TRASH))
+!                 NEGATIVE SLOPE FROM 1 TO 2
+                  ELSE
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
+     &                                         /(CE2+VALVE+L+CS1+TRASH))
+                  ENDIF
 !                 FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT2) THEN
                   FTYP=-5
-                  HAST = HAUT2
-                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                  L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                  IF(CIR.GT.0.D0) THEN
-                    SECBUS(N) = PI*RADI2**2
-                  ELSE
-                    SECBUS(N) = LARG*HAUT2
-                  ENDIF
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-RD)
      &                                  /(CORR5*CE2+CORRV5*VALVE+TRASH))
                 ENDIF
 !             FLOW TYPE 4 SUBMERGED OUTLET
               ELSEIF(S2.GT.(RD2+H2).AND.S1.GT.(RD1+H1)) THEN
                 FTYP=-4
+!               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT2
-                RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
-                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                 IF(CIR.GT.0.D0) THEN
+!                 > CIRCULAR CULVERT
+!                 WHOLE SECTION
                   SECBUS(N) = PI*RADI2**2
+                  RAYON = RADI2/2.D0
                 ELSE
+!                 > RECTANGULAR CULVERT
                   SECBUS(N) = LARG*HAUT2
+!                 MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
+                  RAYON = HAST*LARG/(2.D0*HAST+2.D0*LARG)
                 ENDIF
+!               LINEAR HEADLOSSES
+                L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                 Q = -SECBUS(N)
      &              *SQRT(2.D0*GRAV*(S2-S1)/(CE2+VALVE+L+CS1+TRASH))
               ENDIF
-!           IF THE WATER DOES NOT REACH HIGH ENOUGH TO ENTER THE CULVERT
+!           IF WL ON BOTH SIDES IS LOWER THAN THE CULVERT
             ELSE
               FTYP=0
-              Q = 0.D0
+              Q=0.D0
             ENDIF
           ENDIF
 !       WRONG CHOICE OF OPTBUSE VALUE
