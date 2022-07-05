@@ -4,7 +4,7 @@ MODULE M_PROFIL_EVOLUTION
   !------------------------------
   IMPLICIT NONE
   PRIVATE ! set all to be private
-  PUBLIC :: PROFIL_EVOLUTION
+  PUBLIC :: PROFIL_EVOLUTION, PROFIL_EVOLUTION_T
   !------------------------------
   TYPE PROFIL_EVOLUTION_T
      INTEGER :: OPT   ! option of evolution
@@ -20,40 +20,38 @@ MODULE M_PROFIL_EVOLUTION
      PROCEDURE, PASS :: UPDATE   => UPDATE_PROFIL_EVOLUTION
      PROCEDURE, PASS :: PLANIM   => PLANIM_PROFIL_EVOLUTION
   END TYPE PROFIL_EVOLUTION_T
+  !--------------------------------------------------------------
   TYPE(PROFIL_EVOLUTION_T) :: PROFIL_EVOLUTION ! shared object
+  !--------------------------------------------------------------
+  INTERFACE
+     SUBROUTINE LECPARAM_PROFIL_EVOLUTION(PROF_EVOL, &
+          ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
+       USE M_PROFIL_UTILS
+       USE M_PROFIL_SIMPLE
+       IMPORT :: PROFIL_EVOLUTION_T
+       IMPLICIT NONE
+       CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
+       INTEGER, INTENT(IN)                      :: ADRESS(:,:)
+       INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1 
+       LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
+       REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
+       CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
+     END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
+     !------------------------------------------------------------
+     SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, &
+          NOYAU, PROF_PLAN, PROF_F1)
+       USE M_PROFIL_UTILS
+       USE M_PROFIL_SIMPLE
+       IMPORT :: PROFIL_EVOLUTION_T
+       IMPLICIT NONE
+       CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT)  :: PROF_EVOL
+       INTEGER, INTENT(IN)                      :: NOYAU
+       TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROF_PLAN
+       REAL(DOUBLE), INTENT(INOUT)              :: PROF_F1(:,:)
+     END SUBROUTINE PLANIM_PROFIL_EVOLUTION
+  END INTERFACE
   !------------------------------------
 CONTAINS
-  !------------------------------------
-  SUBROUTINE LECPARAM_PROFIL_EVOLUTION(PROF_EVOL, &
-       ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
-    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
-    INTEGER, INTENT(IN)                      :: ADRESS(:,:)
-    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1
-    LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
-    REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
-    CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
-    CHARACTER(255) :: LIMIT
-    INTEGER :: MSG
-    LOGICAL :: PRESENT
-    !------------------
-    PROF_EVOL%OPT = MOTINT(ADRESS(1,841))
-    WRITE(*,*) "----- PROFILE EVOLUTION -----"
-    SELECT CASE(PROF_EVOL%OPT)
-    CASE(PROF_EVOL_UNIF)
-       WRITE(*,"(A)") "  + TYPE: FLAT DEPOSIT - UNIFORM EROSION"
-    CASE(PROF_EVOL_SIMP)
-       WRITE(*,"(A)") "  + TYPE: UNIFORM DEPOSIT AND EROSION"
-       LIMIT = MOTCAR(ADRESS(4,637))
-       INQUIRE(FILE = LIMIT, EXIST = PRESENT)
-       IF(.NOT.PRESENT) STOP "ERROR: CAN NOT FIND " // TRIM(LIMIT)
-       WRITE(*,"(A)") "  + WIDTH OF EROSION: " // TRIM(LIMIT)
-       WRITE(*,"(A)") "  ==> ALLOCATING THE PROFIL_SIMPLE STRUCTURE ..."
-       ALLOCATE(PROF_EVOL%PROF_SIMP, STAT = MSG)
-       IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_SIMP"
-       PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
-    END SELECT
-    WRITE(*,*) "----------------------------"
-  END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
   !------------------------------------
   SUBROUTINE INIT_PROFIL_PLAN(PROF_INIT, &
        NOYAU, PROF_PLAN)
@@ -102,22 +100,22 @@ CONTAINS
             PROF_INIT%DEBD(NPROF, NPAS), &
             STAT = MSG)
        IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%C"
-      !TODO: Delete because these variables are not used in Mascaret kernel
-      ! DO IPROF = 1, NPROF
-      !    DO IPAS = 1, NPAS
-      !       PROF_INIT%C(IPROF, IPAS)    = PROF_PLAN%C(IPROF, IPAS)
-      !       PROF_INIT%DEB1(IPROF, IPAS) = PROF_PLAN%DEB1(IPROF, IPAS)
-      !       PROF_INIT%DEB2(IPROF, IPAS) = PROF_PLAN%DEB2(IPROF, IPAS)
-      !       PROF_INIT%PR(IPROF, IPAS)   = PROF_PLAN%PR(IPROF, IPAS)
-      !       PROF_INIT%INV(IPROF, IPAS)  = PROF_PLAN%INV(IPROF, IPAS)
-      !       PROF_INIT%S1D(IPROF, IPAS)  = PROF_PLAN%S1D(IPROF, IPAS)
-      !       PROF_INIT%S2D(IPROF, IPAS)  = PROF_PLAN%S2D(IPROF, IPAS)
-      !       PROF_INIT%SSD(IPROF, IPAS)  = PROF_PLAN%SSD(IPROF, IPAS)
-      !       PROF_INIT%PRD(IPROF, IPAS)  = PROF_PLAN%PRD(IPROF, IPAS)
-      !       PROF_INIT%BD(IPROF, IPAS)   = PROF_PLAN%BD(IPROF, IPAS)
-      !       PROF_INIT%DEBD(IPROF, IPAS) = PROF_PLAN%DEBD(IPROF, IPAS)
-      !    END DO
-      ! END DO
+       !TODO: Delete because these variables are not used in Mascaret kernel
+       ! DO IPROF = 1, NPROF
+       !    DO IPAS = 1, NPAS
+       !       PROF_INIT%C(IPROF, IPAS)    = PROF_PLAN%C(IPROF, IPAS)
+       !       PROF_INIT%DEB1(IPROF, IPAS) = PROF_PLAN%DEB1(IPROF, IPAS)
+       !       PROF_INIT%DEB2(IPROF, IPAS) = PROF_PLAN%DEB2(IPROF, IPAS)
+       !       PROF_INIT%PR(IPROF, IPAS)   = PROF_PLAN%PR(IPROF, IPAS)
+       !       PROF_INIT%INV(IPROF, IPAS)  = PROF_PLAN%INV(IPROF, IPAS)
+       !       PROF_INIT%S1D(IPROF, IPAS)  = PROF_PLAN%S1D(IPROF, IPAS)
+       !       PROF_INIT%S2D(IPROF, IPAS)  = PROF_PLAN%S2D(IPROF, IPAS)
+       !       PROF_INIT%SSD(IPROF, IPAS)  = PROF_PLAN%SSD(IPROF, IPAS)
+       !       PROF_INIT%PRD(IPROF, IPAS)  = PROF_PLAN%PRD(IPROF, IPAS)
+       !       PROF_INIT%BD(IPROF, IPAS)   = PROF_PLAN%BD(IPROF, IPAS)
+       !       PROF_INIT%DEBD(IPROF, IPAS) = PROF_PLAN%DEBD(IPROF, IPAS)
+       !    END DO
+       ! END DO
     END IF
   END SUBROUTINE INIT_PROFIL_PLAN
   !------------------------------------
@@ -269,41 +267,5 @@ CONTAINS
             PROF_PAS, PROF_COORD, PROF_INIT, PROF_COURLIS, VSED)
     END SELECT
   END SUBROUTINE UPDATE_PROFIL_EVOLUTION
-  !------------------------------------
-  SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, &
-       NOYAU, PROF_PLAN, PROF_F1)
-    CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
-    INTEGER, INTENT(IN)                      :: NOYAU
-    TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROF_PLAN
-    REAL(DOUBLE), INTENT(INOUT)              :: PROF_F1(:,:)
-    ! alias
-    REAL(DOUBLE), POINTER          :: PROF_PAS(:)
-    TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT
-    TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP
-    INTEGER :: IPROF, IPAS
-    REAL(DOUBLE) :: PAS
-    ! create the alias
-    PROF_PAS   => PROF_EVOL%PAS
-    PROF_INIT  => PROF_EVOL%PROF_INIT
-    ! for each type of profil evolution
-    SELECT CASE(PROF_EVOL%OPT)
-    CASE(PROF_EVOL_UNIF)
-    CASE(PROF_EVOL_SIMP)
-       PROF_SIMP => PROF_EVOL%PROF_SIMP
-       CALL PLANIM_PROFIL_SIMPLE(PROF_SIMP, &
-            NOYAU, PROF_PAS, PROF_INIT, PROF_PLAN)
-    END SELECT
-    ! compute the impulsion function F1 (see Planim/planim.f90)
-    LOOP_PROFIL: DO IPROF = 1, NPROF
-       PAS  = PROF_PAS(IPROF)
-       PROF_F1(IPROF, 1) = 0.D0
-       DO IPAS = 2 , NPAS
-          PROF_F1(IPROF, IPAS) = PROF_F1(IPROF, IPAS-1) + ( &
-               PROF_PLAN%B1(IPROF, IPAS-1) + PROF_PLAN%B2(IPROF, IPAS-1) &
-               + PROF_PLAN%B1(IPROF, IPAS) + PROF_PLAN%B2(IPROF, IPAS) &
-               )*(IPAS-1)* PAS * PAS / 2.0D0
-       END DO
-    END DO LOOP_PROFIL
-  END SUBROUTINE PLANIM_PROFIL_EVOLUTION
   !------------------------------------
 END MODULE M_PROFIL_EVOLUTION
