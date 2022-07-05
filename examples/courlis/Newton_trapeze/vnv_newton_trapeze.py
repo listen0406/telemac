@@ -3,9 +3,10 @@
 Validation script for Newton_trapeze
 """
 from vvytel.vnv_study import AbstractVnvStudy
-#from execution.telemac_cas import TelemacCas, get_dico
+
 
 TESTED_KERNELS = ['sarap', 'rezodt']
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -46,20 +47,17 @@ class VnvStudy(AbstractVnvStudy):
         import matplotlib.pyplot as plt
         from data_manip.formats.mascaret_file import MascaretFile
 
-        reach_id  = 1  # first reach
+        reach_id = 1  # first reach
         for kernel in TESTED_KERNELS:
-            #Post-treatment processes for longitudinal profile
+            # Post-treatment processes for longitudinal profile
             # from opt file
             masc_file = MascaretFile(
                 path.join(self.get_vnv_working_dir(kernel), 'hydro_res.opt'))
-            reach   = masc_file.reaches[reach_id]
-            x       = reach.get_section_pk_list()
+            reach = masc_file.reaches[reach_id]
+            x = reach.get_section_pk_list()
             var_pos = masc_file.get_position_var('Cote du fond')
-            zini    = masc_file.get_values_at_reach( 0, reach_id, var_pos)
-            zfin    = masc_file.get_values_at_reach(-1, reach_id, var_pos)
-            # from planim file
-            planim_file = path.join(self.get_vnv_working_dir(kernel), 'resu.planim')
-            planim      = np.loadtxt(planim_file, usecols =(2), unpack=True, skiprows=2)
+            zini = masc_file.get_values_at_reach(0, reach_id, var_pos)
+            zfin = masc_file.get_values_at_reach(-1, reach_id, var_pos)
 
             # plot
             fig, ax1 = plt.subplots(figsize=(8, 6))
@@ -72,11 +70,6 @@ class VnvStudy(AbstractVnvStudy):
             ax1.set_ylim([-0.06, 0.04])
             ax1.set_yticks(np.arange(-0.06, 0.041, 0.02))
 
-            ax2 = ax1.twinx()
-            ax2.plot(x, planim/np.max(planim)*100., label='Nplanim', color='red', marker='*')
-            ax2.set_ylim([0, 1])
-            ax2.set_yticks(np.arange(0, 100.1, 20))
-            ax2.set_ylabel('Nplanim / $N\Delta t$ (%)')
             # gather all legends
             fig.legend(loc='upper right', bbox_to_anchor=(0.8, 0.8))
 
@@ -87,19 +80,22 @@ class VnvStudy(AbstractVnvStudy):
             plt.close()
 
             del masc_file
-            del planim_file
 
-            #Post-treatment processes for tranversal profile
+            # Post-treatment processes for tranversal profile
             # from ptravers file
             ptravers_file = MascaretFile(
                 path.join(self.get_vnv_working_dir(kernel), 'resu.ptravers'))
-            section_vars = [0, 1] # Y - Zref
+            section_vars = [0, 1]  # Y - Zref
 
             # Extracting section variables
-            _, zini = ptravers_file.get_values(0,
-                get_section_values=True, section_vars_indexes=section_vars)
-            _, zfin = ptravers_file.get_values(-1,
-                get_section_values=True, section_vars_indexes=section_vars)
+            _, zini = \
+                ptravers_file.get_values(0,
+                                         get_section_values=True,
+                                         section_vars_indexes=section_vars)
+            _, zfin = \
+                ptravers_file.get_values(-1,
+                                         get_section_values=True,
+                                         section_vars_indexes=section_vars)
 
             # plot
             fig, ax = plt.subplots(figsize=(8, 6))
@@ -112,23 +108,27 @@ class VnvStudy(AbstractVnvStudy):
 
             # init profile
             section_id = 0
-            ax.plot(zini[reach_id][section_id][0], zini[reach_id][section_id][1],
+            ax.plot(zini[reach_id][section_id][0],
+                    zini[reach_id][section_id][1],
                     label='Init', color='black', marker='*')
             # x = 1
             section_id = 5
             zmin = np.min(zini[reach_id][section_id][1])
-            ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
-                    - zmin, label='X = 1', color='red')
+            ax.plot(zfin[reach_id][section_id][0],
+                    zfin[reach_id][section_id][1] - zmin,
+                    label='X = 1', color='red')
             # x = 2
             section_id = 9
             zmin = np.min(zini[reach_id][section_id][1])
-            ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
-                    - zmin, label='X = 2', color='green')
+            ax.plot(zfin[reach_id][section_id][0],
+                    zfin[reach_id][section_id][1] - zmin,
+                    label='X = 2', color='green')
             # x = 4
             section_id = 17
             zmin = np.min(zini[reach_id][section_id][1])
-            ax.plot(zfin[reach_id][section_id][0], zfin[reach_id][section_id][1]
-                    - zmin, label='X = 4', color='blue')
+            ax.plot(zfin[reach_id][section_id][0],
+                    zfin[reach_id][section_id][1] - zmin,
+                    label='X = 4', color='blue')
             # gather all legends
             ax.legend(loc='upper center')
 
