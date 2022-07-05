@@ -175,7 +175,7 @@ program HOMERE_MASCARET
    use M_SOURCE_TRACER_T             ! Type TRACEUR_T
    use M_CL_COURLIS_T                ! Type CL_COURLIS_T
    use M_BILAN_FLUX_T                ! Type BILAN_FLUX_T
-   use M_BILAN_MASSE_T               ! Type BILAN_MASS_T
+   use M_BILAN_MASSE_T               ! Type BILAN_MASS_Tf
    use M_CONSTANTES_TRACER_T     ! Parametres pour les schema de convection
 
    use M_PRETRAIT_COURLIS_I
@@ -189,8 +189,7 @@ program HOMERE_MASCARET
    ! Module for evolution of the river's profiles
    USE M_PROFIL_UTILS, ONLY:&
         PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
-        PROF_EVOL_SIMP, &  ! uniform deposit and erosion
-        PROF_EVOL_EQUI
+        PROF_EVOL_SIMP     ! uniform deposit and erosion
    USE M_PROFIL_EVOLUTION,  &
         PROF_EVOL => PROFIL_EVOLUTION ! rename
 
@@ -1889,14 +1888,6 @@ program HOMERE_MASCARET
           Profil(i)%ZRive(2)   = Profil(i)%Y(NbPts+1)
        Enddo
 
-       SELECT CASE(PROF_EVOL%OPT)
-       CASE(PROF_EVOL_UNIF)
-       CASE(PROF_EVOL_SIMP)
-          phase_planim    = PHASE_ARRET
-          phase_intersect = PHASE_CALCUL
-          CALL PROF_EVOL%PLANIM(NOYAU, PROFILPLAN, F1)
-       END SELECT
-       !
       Else
 
         phase_planim    = PHASE_ARRET
@@ -1994,6 +1985,12 @@ program HOMERE_MASCARET
       !=============
       if( phase_planim == PHASE_CALCUL ) then
 
+         IF(PHASE_COUPLAGE_COURLIS == PHASE_CALCUL &
+              .AND. PHASE_HYDRO == PHASE_CALCUL &
+              .AND. PROF_EVOL%OPT == PROF_EVOL_SIMP &
+              ) THEN
+            CALL PROF_EVOL%PLANIM(PROFILPLAN, F1)
+         ELSE
 
          call  PLANIM            ( &
            ProfilPlan            , & ! Profils planimetres
@@ -2014,6 +2011,8 @@ program HOMERE_MASCARET
             Print * , Erreur%Message
             stop 1
          endif
+
+         END IF
 
       endif
 
@@ -2831,6 +2830,9 @@ program HOMERE_MASCARET
     If (suspension_option) Then
       CVase(:)                  = CVaseIni(:)
       CSable(:)                 = CSableIni(:)
+    else
+      CVase(:)                  = W0
+      CSable(:)                 = W0
     Endif
       QVase(:)                  = W0
       QSable(:)                 = W0
@@ -2939,8 +2941,8 @@ program HOMERE_MASCARET
       !=========================================================================
       ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
       !=========================================================================
-      IF(BEDLOAD_OPTION) THEN 
-         CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN, PROFILCOURLIS)
+      IF(BEDLOAD_OPTION) THEN
+         CALL PROF_EVOL%INIT(PROFIL, PROFILPLAN, PROFILCOURLIS)
       END IF
 
     ElseIf (phase_courlis == PHASE_CALCUL) Then
@@ -3247,19 +3249,21 @@ program HOMERE_MASCARET
     Deallocate (SurPl)
 
     !------ free PROFIL_EVOLUTION structure
-    CALL PROF_EVOL%FREE
+    IF(BEDLOAD_OPTION) THEN
+      CALL PROF_EVOL%FREE
+    ENDIF
     !--------------------------------------
-    
+
     print *,"" ! PU2017 : Saut de ligne apres affichage du temps courant
     print *," CPT_PLANIM = ",my_cpt_planim ! PU2017
-        
+
   Endif TermineCourlis ! Fin de la sauvergarde des resultats  COURLIS
 
   Deallocate (Vsed, myZsl)  ! PU2017: Desallocation des variables globales Vsed, Hsed, myZsl, mySm
   if(OptionCourlis)then
     Deallocate(Hsed, mySm)
   endif
- 
+
 
 !  if (TEMPS > Tlim) print *," Fin Sauv Res Courlis" !dbug
 !  read *

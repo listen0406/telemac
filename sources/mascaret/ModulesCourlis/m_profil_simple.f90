@@ -19,9 +19,8 @@ MODULE M_PROFIL_SIMPLE
 CONTAINS
   !------------------------------------
   SUBROUTINE INIT_PROFIL_SIMPLE(PROF_SIMP, &
-       NOYAU, PROF_PAS, PROF_COORD, PROF_INIT)
+       PROF_PAS, PROF_COORD, PROF_INIT)
     TYPE(PROFIL_SIMPLE_T), INTENT(OUT) :: PROF_SIMP
-    INTEGER, INTENT(IN)                :: NOYAU
     REAL(DOUBLE), INTENT(IN)           :: PROF_PAS(:)
     TYPE(ARRAY_POINTER_T), INTENT(IN)  :: PROF_COORD(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)    :: PROF_INIT
@@ -41,7 +40,7 @@ CONTAINS
     CALL GET_FREE_UNIT(UI)
     OPEN(UNIT = UI, FILE = PROF_SIMP%LIMIT, ACTION = 'READ', &
          STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = MSG)
-    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN" // TRIM(PROF_SIMP%LIMIT)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN PROF_SIMP%LIMT"
     ! format: Profil Bief_1 Profil_1 x XG XD
     IPROF = 0 ! init
     LOOP_IPROF: DO WHILE (IPROF < NPROF .AND. MSG == 0)
@@ -64,7 +63,7 @@ CONTAINS
                WL ! = WIDTH
           ! find XG, XD such that WL = XG - XD
           IF(WL < ZERO) STOP "ERROR: WIDTH MUST BE POSITIVE"
-          ! first find the corresponding elevation on the B1 
+          ! first find the corresponding elevation on the B1
           IPAS = 1 ! init
           LOOP_IPAS: DO WHILE (IPAS < NPAS)
              W1 = PROF_INIT%B1(IPROF, IPAS)
@@ -97,7 +96,7 @@ CONTAINS
           !WRITE(*,*) "PROF ", IPROF, "WIDTH = ", WL, &
           !     "X1 = ", X1, "X2 = ", X2, "XG = ", XL
        CASE DEFAULT
-          STOP "ERROR: WRONG FORMAT FOUND IN " // TRIM(PROF_SIMP%LIMIT)
+          STOP "ERROR: WRONG FORMAT FOUND IN PROF_SIMP%LIMT"
        END SELECT
        ! compute YG, YD by interpolation
        IPOIN = 1; NPOIN = PROF_COORD(IPROF)%DIM1
@@ -156,7 +155,7 @@ CONTAINS
           HE = Y1 - ZREF
           HD = Y2 - ZREF
           PROF_SIMP%IE(IPROF, 1) = I1
-          PROF_SIMP%ID(IPROF, 2) = I2 
+          PROF_SIMP%ID(IPROF, 2) = I2
           DO WHILE(I2 > I1 .AND. &
                PROF_COORD(IPROF)%R(I2, 2) - Y1 > ZERO)
              I2 = I2 - 1
@@ -170,7 +169,7 @@ CONTAINS
        ELSE ! Y1 > Y2
           HD = Y1 - ZREF
           HE = Y2 - ZREF
-          PROF_SIMP%ID(IPROF, 1) = I1 
+          PROF_SIMP%ID(IPROF, 1) = I1
           PROF_SIMP%IE(IPROF, 2) = I2
           DO WHILE(I1 < I2 .AND. &
                PROF_COORD(IPROF)%R(I1, 2) - Y2 > ZERO)
@@ -195,12 +194,9 @@ CONTAINS
        PROF_SIMP%PD(IPROF) = INTERPROFIL(PROF_INIT%P1(IPROF,:), HD, PAS)
        PROF_SIMP%SD(IPROF) = INTERPROFIL(PROF_INIT%S1(IPROF,:), HD, PAS)
        !
+       PROF_SIMP%DZ(IPROF) = 0.D0
        PROF_SIMP%CV(IPROF) = 0.D0
     END DO
-    ! for MASCARET
-    IF(NOYAU == NOYAU_MASCARET) THEN
-       ! to be implemented
-    END IF
   END SUBROUTINE INIT_PROFIL_SIMPLE
   !------------------------------------
   SUBROUTINE FREE_PROFIL_SIMPLE(PROF_SIMP)
@@ -226,9 +222,9 @@ CONTAINS
     TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
     TYPE(PROFIL_COURLIS_T), INTENT(INOUT):: PROF_COURLIS(:)
     REAL(DOUBLE), INTENT(IN)             :: VSED(:)
-    INTEGER :: IPROF, NPOIN, IPOIN, IPAS, I1, I2 
+    INTEGER :: IPROF, NPOIN, IPOIN, IPAS, I1, I2
     REAL(DOUBLE) :: PAS, H0, B0, S0, Y1, Y2, YM, CV, DZ, ZREF, &
-         S1Z0, Z0, S1Z1, Z1, S1Z2, Z2, Z0Z1 
+         S1Z0, Z0, S1Z1, Z1, S1Z2, Z2, Z0Z1
     ! loop on the profil
     LOOP_PROFIL: DO IPROF = 1, NPROF
        PAS = PROF_PAS(IPROF)
@@ -277,13 +273,13 @@ CONTAINS
           S1Z1 = PROF_INIT%S1(IPROF, IPAS)
           Z2   = Z1 + PAS
           S1Z2 = PROF_INIT%S1(IPROF, IPAS+1)
-          ! next, we calculate Z0 by interpolation: 
+          ! next, we calculate Z0 by interpolation:
           ! S1(Z0) =  S1(Z1) + (S1(Z2) - S1(Z1))*(Z0-Z1)/PAS
-          ! we denote Z0Z1 = (Z0-Z1)/PAS 
+          ! we denote Z0Z1 = (Z0-Z1)/PAS
           Z0Z1 = (S1Z0 - S1Z1)/(S1Z2 - S1Z1)
-          ! so we deduce Z0 
+          ! so we deduce Z0
           Z0 = Z0Z1*PAS + Z1
-          ! by definition Z0 = H0 + DZ 
+          ! by definition Z0 = H0 + DZ
           DZ = Z0 - H0; IF(DZ < W0) STOP "ERROR PLANIM: DZ < 0"
           ! update the geometry of profil courlis
           LOOP_DEP_CENTER: DO IPOIN = I1, I2
@@ -307,11 +303,10 @@ CONTAINS
        PROF_SIMP%DZ(IPROF) = DZ
     END DO LOOP_PROFIL
   END SUBROUTINE UPDATE_PROFIL_SIMPLE
-  !------------------------------------  
+  !------------------------------------
   SUBROUTINE PLANIM_PROFIL_SIMPLE (PROF_SIMP, &
-       NOYAU, PROF_PAS, PROF_INIT, PROF_PLAN)
+       PROF_PAS, PROF_INIT, PROF_PLAN)
     TYPE(PROFIL_SIMPLE_T), INTENT(INOUT) :: PROF_SIMP
-    INTEGER, INTENT(IN)                  :: NOYAU
     REAL(DOUBLE), INTENT(IN)             :: PROF_PAS(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)      :: PROF_INIT
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)   :: PROF_PLAN
@@ -340,7 +335,7 @@ CONTAINS
                 PROF_PLAN%S1(IPROF, IPAS) = &
                      INTERPROFIL(PROF_INIT%S1(IPROF,:), Z, PAS)
              ELSEIF (Z < H0 + DZ) THEN
-                PROF_PLAN%B1(IPROF, IPAS) = B0 
+                PROF_PLAN%B1(IPROF, IPAS) = B0
                 PROF_PLAN%P1(IPROF, IPAS) = P0 + 2*(Z - H0)
                 PROF_PLAN%S1(IPROF, IPAS) = S0 + B0*(Z - H0)
              ELSE ! H0 + DZ < Z
@@ -378,13 +373,8 @@ CONTAINS
              END IF
           END DO LOOP_DEP_PLANIM
        END IF
-       ! increase the compter for planim
-       CPT_PLANIM(IPROF) = CPT_PLANIM(IPROF) + 1
     END DO LOOP_PROFIL
-    ! for MASCARET
-    IF(NOYAU == NOYAU_MASCARET) THEN
-       ! to be implemented
-    END IF
+   
   END SUBROUTINE PLANIM_PROFIL_SIMPLE
-  !------------------------------------  
+  !------------------------------------
 END MODULE M_PROFIL_SIMPLE

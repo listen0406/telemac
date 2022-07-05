@@ -237,7 +237,8 @@ use M_TRAITER_ERREUR_I          ! Traitement de l'erreur
                        dble(TauHMoy(i))         , &
                        dble(TauEMoy(i))         , &
                        dble(CeqMoy(i))
-    EndDo
+   EndDo
+    
 
 !=========================================================================
 ! BILAN EN MASSE ET EN FLUX SUR LE BIEF

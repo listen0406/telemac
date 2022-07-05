@@ -4,10 +4,11 @@ MODULE M_PROFIL_EVOLUTION
   !------------------------------
   IMPLICIT NONE
   PRIVATE ! set all to be private
-  PUBLIC :: PROFIL_EVOLUTION
+  PUBLIC :: PROFIL_EVOLUTION, PROFIL_EVOLUTION_T
   !------------------------------
   TYPE PROFIL_EVOLUTION_T
      INTEGER :: OPT   ! option of evolution
+     REAL(DOUBLE) :: TIME_PLANIM
      REAL(DOUBLE), POINTER :: PAS(:)  ! space step of "planimetrage"
      TYPE(ARRAY_POINTER_T),  POINTER :: COORD(:)  ! initial coordinates
      TYPE(PROFIL_COURLIS_T), POINTER :: PROF_COURLIS(:) ! alias to profil courlis
@@ -20,34 +21,29 @@ MODULE M_PROFIL_EVOLUTION
      PROCEDURE, PASS :: UPDATE   => UPDATE_PROFIL_EVOLUTION
      PROCEDURE, PASS :: PLANIM   => PLANIM_PROFIL_EVOLUTION
   END TYPE PROFIL_EVOLUTION_T
+  !--------------------------------------------------------------
   TYPE(PROFIL_EVOLUTION_T) :: PROFIL_EVOLUTION ! shared object
-  !------------------------------------
+  !--------------------------------------------------------------
 CONTAINS
   !------------------------------------
   SUBROUTINE LECPARAM_PROFIL_EVOLUTION(PROF_EVOL, &
        ADRESS, MOTINT, MOTREA, MOTLOG, MOTCAR)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
     INTEGER, INTENT(IN)                      :: ADRESS(:,:)
-    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1
+    INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1 
     LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
     REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
     CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
     CHARACTER(255) :: LIMIT
     INTEGER :: MSG
-    LOGICAL :: PRESENT
     !------------------
-    PROF_EVOL%OPT = MOTINT(ADRESS(1,841))
-    WRITE(*,*) "----- PROFILE EVOLUTION -----"
+    PROF_EVOL%OPT = MOTINT(ADRESS(1,842))
+    WRITE(*,'(A,I3)') "  + Option d'evolution de profils: ", PROF_EVOL%OPT
     SELECT CASE(PROF_EVOL%OPT)
-    CASE(PROF_EVOL_UNIF)
-       WRITE(*,"(A)") "  + TYPE: FLAT DEPOSIT - UNIFORM EROSION"
+    CASE(PROF_EVOL_UNIF) 
     CASE(PROF_EVOL_SIMP)
-       WRITE(*,"(A)") "  + TYPE: UNIFORM DEPOSIT AND EROSION"
        LIMIT = MOTCAR(ADRESS(4,637))
-       INQUIRE(FILE = LIMIT, EXIST = PRESENT)
-       IF(.NOT.PRESENT) STOP "ERROR: CAN NOT FIND " // TRIM(LIMIT)
-       WRITE(*,"(A)") "  + WIDTH OF EROSION: " // TRIM(LIMIT)
-       WRITE(*,"(A)") "  ==> ALLOCATING THE PROFIL_SIMPLE STRUCTURE ..."
+       WRITE(*,"(A)") "  + Cote d'erosion de profils: " // TRIM(LIMIT)
        ALLOCATE(PROF_EVOL%PROF_SIMP, STAT = MSG)
        IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_SIMP"
        PROF_EVOL%PROF_SIMP%LIMIT = LIMIT
@@ -56,100 +52,47 @@ CONTAINS
   END SUBROUTINE LECPARAM_PROFIL_EVOLUTION
   !------------------------------------
   SUBROUTINE INIT_PROFIL_PLAN(PROF_INIT, &
-       NOYAU, PROF_PLAN)
+       PROF_PLAN)
     TYPE(PROFIL_PLAN_T), INTENT(OUT) :: PROF_INIT ! the result
-    INTEGER, INTENT(IN)              :: NOYAU
     TYPE(PROFIL_PLAN_T), INTENT(IN)  :: PROF_PLAN
     INTEGER :: MSG, IPROF, IPAS
     !---------------------
     ALLOCATE( &
          PROF_INIT%B1(NPROF, NPAS), &
-         PROF_INIT%B2(NPROF, NPAS), &
+                                !PROF_INIT%B2(NPROF, NPAS), &
          PROF_INIT%P1(NPROF, NPAS), &
-         PROF_INIT%P2(NPROF, NPAS), &
+                                !PROF_INIT%P2(NPROF, NPAS), &
          PROF_INIT%S1(NPROF, NPAS), &
-         PROF_INIT%S2(NPROF, NPAS), &
-         PROF_INIT%S2G(NPROF, NPAS), &
-         PROF_INIT%SS(NPROF, NPAS), &
+                                !PROF_INIT%S2(NPROF, NPAS), &
          STAT = MSG)
     IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%B1"
     ! 2- copy the initial "planimetrage"
     DO IPROF = 1, NPROF
        DO IPAS = 1, NPAS
           PROF_INIT%B1(IPROF, IPAS)  = PROF_PLAN%B1(IPROF, IPAS)
-          PROF_INIT%B2(IPROF, IPAS)  = PROF_PLAN%B2(IPROF, IPAS)
+          !PROF_INIT%B2(IPROF, IPAS)  = PROF_PLAN%B2(IPROF, IPAS)
           PROF_INIT%P1(IPROF, IPAS)  = PROF_PLAN%P1(IPROF, IPAS)
-          PROF_INIT%P2(IPROF, IPAS)  = PROF_PLAN%P2(IPROF, IPAS)
+          !PROF_INIT%P2(IPROF, IPAS)  = PROF_PLAN%P2(IPROF, IPAS)
           PROF_INIT%S1(IPROF, IPAS)  = PROF_PLAN%S1(IPROF, IPAS)
-          PROF_INIT%S2(IPROF, IPAS)  = PROF_PLAN%S2(IPROF, IPAS)
-          PROF_INIT%S2G(IPROF, IPAS) = PROF_PLAN%S2G(IPROF, IPAS)
-          PROF_INIT%SS(IPROF, IPAS)  = PROF_PLAN%SS(IPROF, IPAS)
+          !PROF_INIT%S2(IPROF, IPAS)  = PROF_PLAN%S2(IPROF, IPAS)
        END DO
     END DO
-    ! for MASCARET
-    IF(NOYAU == NOYAU_MASCARET) THEN
-       ALLOCATE( &
-            PROF_INIT%C(NPROF, NPAS), &
-            PROF_INIT%DEB1(NPROF, NPAS), &
-            PROF_INIT%DEB2(NPROF, NPAS), &
-            PROF_INIT%PR(NPROF, NPAS), &
-            PROF_INIT%INV(NPROF, NPAS), &
-            PROF_INIT%S1D(NPROF, NPAS), &
-            PROF_INIT%S2D(NPROF, NPAS), &
-            PROF_INIT%SSD(NPROF, NPAS), &
-            PROF_INIT%PRD(NPROF, NPAS), &
-            PROF_INIT%BD(NPROF, NPAS), &
-            PROF_INIT%DEBD(NPROF, NPAS), &
-            STAT = MSG)
-       IF(MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_INIT%C"
-      !TODO: Delete because these variables are not used in Mascaret kernel
-      ! DO IPROF = 1, NPROF
-      !    DO IPAS = 1, NPAS
-      !       PROF_INIT%C(IPROF, IPAS)    = PROF_PLAN%C(IPROF, IPAS)
-      !       PROF_INIT%DEB1(IPROF, IPAS) = PROF_PLAN%DEB1(IPROF, IPAS)
-      !       PROF_INIT%DEB2(IPROF, IPAS) = PROF_PLAN%DEB2(IPROF, IPAS)
-      !       PROF_INIT%PR(IPROF, IPAS)   = PROF_PLAN%PR(IPROF, IPAS)
-      !       PROF_INIT%INV(IPROF, IPAS)  = PROF_PLAN%INV(IPROF, IPAS)
-      !       PROF_INIT%S1D(IPROF, IPAS)  = PROF_PLAN%S1D(IPROF, IPAS)
-      !       PROF_INIT%S2D(IPROF, IPAS)  = PROF_PLAN%S2D(IPROF, IPAS)
-      !       PROF_INIT%SSD(IPROF, IPAS)  = PROF_PLAN%SSD(IPROF, IPAS)
-      !       PROF_INIT%PRD(IPROF, IPAS)  = PROF_PLAN%PRD(IPROF, IPAS)
-      !       PROF_INIT%BD(IPROF, IPAS)   = PROF_PLAN%BD(IPROF, IPAS)
-      !       PROF_INIT%DEBD(IPROF, IPAS) = PROF_PLAN%DEBD(IPROF, IPAS)
-      !    END DO
-      ! END DO
-    END IF
+
   END SUBROUTINE INIT_PROFIL_PLAN
   !------------------------------------
   SUBROUTINE FREE_PROFIL_PLAN(PROF_PLAN)
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)  :: PROF_PLAN
-    IF(ASSOCIATED(PROF_PLAN%B1)) DEALLOCATE( &
-         PROF_PLAN%B1, &
-         PROF_PLAN%B2, &
-         PROF_PLAN%P1, &
-         PROF_PLAN%P2, &
-         PROF_PLAN%S1, &
-         PROF_PLAN%S2, &
-         PROF_PLAN%S2G, &
-         PROF_PLAN%SS)
-    IF(ASSOCIATED(PROF_PLAN%C)) DEALLOCATE( &
-         PROF_PLAN%C, &
-         PROF_PLAN%DEB1, &
-         PROF_PLAN%DEB2, &
-         PROF_PLAN%PR, &
-         PROF_PLAN%INV, &
-         PROF_PLAN%S1D, &
-         PROF_PLAN%S2D, &
-         PROF_PLAN%SSD, &
-         PROF_PLAN%PRD, &
-         PROF_PLAN%BD, &
-         PROF_PLAN%DEBD)
+    IF(ASSOCIATED(PROF_PLAN%B1)) DEALLOCATE(PROF_PLAN%B1)
+    ! IF(ASSOCIATED(PROF_PLAN%B2)) DEALLOCATE(PROF_PLAN%B2)
+    IF(ASSOCIATED(PROF_PLAN%P1)) DEALLOCATE(PROF_PLAN%P1)
+    ! IF(ASSOCIATED(PROF_PLAN%P2)) DEALLOCATE(PROF_PLAN%P2)
+    IF(ASSOCIATED(PROF_PLAN%S1)) DEALLOCATE(PROF_PLAN%S1)
+    ! IF(ASSOCIATED(PROF_PLAN%S2)) DEALLOCATE(PROF_PLAN%S2)
   END SUBROUTINE FREE_PROFIL_PLAN
   !------------------------------------
   SUBROUTINE INIT_PROFIL_EVOLUTION(PROF_EVOL, &
-       NOYAU, PROFIL, PROF_PLAN, PROF_COURLIS)
+       PROFIL, PROF_PLAN, PROF_COURLIS)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT)    :: PROF_EVOL
-    INTEGER, INTENT(IN)                         :: NOYAU
     TYPE(PROFIL_T), INTENT(IN)                  :: PROFIL(:)
     TYPE(PROFIL_COURLIS_T), POINTER, INTENT(IN) :: PROF_COURLIS(:)
     TYPE(PROFIL_PLAN_T), INTENT(IN)             :: PROF_PLAN
@@ -161,20 +104,20 @@ CONTAINS
     TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT
     TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP
     !-------------------
+    PROF_EVOL%TIME_PLANIM = 0.D0 ! init
     ! 1- dimensions (global variables defined in M_PROFIL_UTILS)
     NPROF = SIZE(PROFIL)
     NPAS  = PROFIL(1)%NBPAS
     ! 2- copy the initial profil
     ALLOCATE( &
-         CPT_PLANIM(NPROF), & ! defined in M_PROFIL_UTILS
          PROF_EVOL%PAS(NPROF), &
          PROF_EVOL%COORD(NPROF), &
          STAT=MSG)
     IF(MSG /= 0) STOP "ERROR INIT_PROFIL_EVOLUTION: CAN NOT ALLOCATE"
+    PROF_PAS   => PROF_EVOL%PAS
     PROF_COORD => PROF_EVOL%COORD
     DO IPROF = 1, NPROF
-       CPT_PLANIM(IPROF) = 0 ! init cpt planim
-       PROF_EVOL%PAS(IPROF)  = PROFIL(IPROF)%PAS
+       PROF_PAS(IPROF)  = PROFIL(IPROF)%PAS
        ! profil_courlis
        NPOIN = PROF_COURLIS(IPROF)%NBPOINT
        X => PROF_COURLIS(IPROF)%X
@@ -193,7 +136,7 @@ CONTAINS
     IF (MSG /= 0) STOP "ERROR: CAN NOT ALLOCATE PROF_EVOL%PROF_INT"
     PROF_INIT => PROF_EVOL%PROF_INIT ! alias
     CALL INIT_PROFIL_PLAN(PROF_INIT, &
-         NOYAU, PROF_PLAN)
+         PROF_PLAN)
     ! 4- for each type of profil evolution
     SELECT CASE(PROF_EVOL%OPT)
     CASE(PROF_EVOL_UNIF)
@@ -201,32 +144,19 @@ CONTAINS
     CASE(PROF_EVOL_SIMP)
        IF(.NOT. ASSOCIATED(PROF_EVOL%PROF_SIMP)) &
             STOP "ERROR: PROFIL_SIMPLE WAS NOT ALLOCATED"
-       PROF_PAS  => PROF_EVOL%PAS
        PROF_SIMP => PROF_EVOL%PROF_SIMP ! alias
        CALL INIT_PROFIL_SIMPLE(PROF_SIMP, &
-            NOYAU, PROF_PAS, PROF_COORD, PROF_INIT)
+            PROF_PAS, PROF_COORD, PROF_INIT)
     END SELECT
   END SUBROUTINE INIT_PROFIL_EVOLUTION
   !------------------------------------
   SUBROUTINE FREE_PROFIL_EVOLUTION(PROF_EVOL)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
-    CHARACTER(*), PARAMETER :: CPT = 'resu.planim'
-    INTEGER :: UI, MSG, IPROF
-    ! 1- write the compter of planim
-    CALL GET_FREE_UNIT(UI)
-    OPEN(UNIT = UI, FILE = CPT, ACTION = 'WRITE', &
-         STATUS = 'REPLACE', POSITION = 'REWIND', IOSTAT = MSG)
-    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN THE FILE " // TRIM(CPT)
-    WRITE(UI,*) "# Result on the compter of planim"
-    WRITE(UI,*) "# ProfilName  ProfilAbs  CPT_PLANIM"
-    DO IPROF = 1, NPROF
-       WRITE(UI,'(A,2X,F10.3,2X,I8)') &
-            TRIM(PROF_EVOL%PROF_COURLIS(IPROF)%NOM), &
-            PROF_EVOL%PROF_COURLIS(IPROF)%ABS, &
-            CPT_PLANIM(IPROF)
-    END DO
-    CLOSE(UI)
-    DEALLOCATE(CPT_PLANIM) ! defined in M_PROF_UTILS
+    INTEGER :: IPROF
+    !
+    PRINT '(A)'
+    PRINT '(A,F13.3)', " >> TEMPS PLANIM: ", PROF_EVOL%TIME_PLANIM
+    !
     NULLIFY(PROF_EVOL%PROF_COURLIS) ! attention: DO NOT deallocate
     !
     DEALLOCATE(PROF_EVOL%PAS)
@@ -271,9 +201,8 @@ CONTAINS
   END SUBROUTINE UPDATE_PROFIL_EVOLUTION
   !------------------------------------
   SUBROUTINE PLANIM_PROFIL_EVOLUTION(PROF_EVOL, &
-       NOYAU, PROF_PLAN, PROF_F1)
+       PROF_PLAN, PROF_F1)
     CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
-    INTEGER, INTENT(IN)                      :: NOYAU
     TYPE(PROFIL_PLAN_T), INTENT(INOUT)       :: PROF_PLAN
     REAL(DOUBLE), INTENT(INOUT)              :: PROF_F1(:,:)
     ! alias
@@ -281,7 +210,10 @@ CONTAINS
     TYPE(PROFIL_PLAN_T), POINTER   :: PROF_INIT
     TYPE(PROFIL_SIMPLE_T), POINTER :: PROF_SIMP
     INTEGER :: IPROF, IPAS
-    REAL(DOUBLE) :: PAS
+    REAL(DOUBLE) :: PAS, T1, T2
+    !
+    !PRINT *, " >>> CALL PLANIM_PROFIL_EVOLUTION"
+    CALL CPU_TIME(T1)    
     ! create the alias
     PROF_PAS   => PROF_EVOL%PAS
     PROF_INIT  => PROF_EVOL%PROF_INIT
@@ -291,7 +223,7 @@ CONTAINS
     CASE(PROF_EVOL_SIMP)
        PROF_SIMP => PROF_EVOL%PROF_SIMP
        CALL PLANIM_PROFIL_SIMPLE(PROF_SIMP, &
-            NOYAU, PROF_PAS, PROF_INIT, PROF_PLAN)
+            PROF_PAS, PROF_INIT, PROF_PLAN)
     END SELECT
     ! compute the impulsion function F1 (see Planim/planim.f90)
     LOOP_PROFIL: DO IPROF = 1, NPROF
@@ -304,6 +236,10 @@ CONTAINS
                )*(IPAS-1)* PAS * PAS / 2.0D0
        END DO
     END DO LOOP_PROFIL
+    !
+    CALL CPU_TIME(T2)
+    PROF_EVOL%TIME_PLANIM = PROF_EVOL%TIME_PLANIM + T2 - T1
+    !
   END SUBROUTINE PLANIM_PROFIL_EVOLUTION
   !------------------------------------
 END MODULE M_PROFIL_EVOLUTION
