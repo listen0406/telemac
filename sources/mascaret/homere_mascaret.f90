@@ -2939,7 +2939,7 @@ program HOMERE_MASCARET
       !=========================================================================
       ! INITIALISATION DE LA GESTION D'EVOLUTION DE PROFILS
       !=========================================================================
-      IF(BEDLOAD_OPTION) THEN 
+      IF(BEDLOAD_OPTION) THEN
          CALL PROF_EVOL%INIT(NOYAU, PROFIL, PROFILPLAN, PROFILCOURLIS)
       END IF
 
@@ -3247,19 +3247,21 @@ program HOMERE_MASCARET
     Deallocate (SurPl)
 
     !------ free PROFIL_EVOLUTION structure
-    CALL PROF_EVOL%FREE
+    IF(BEDLOAD_OPTION) THEN
+      CALL PROF_EVOL%FREE
+    ENDIF
     !--------------------------------------
-    
+
     print *,"" ! PU2017 : Saut de ligne apres affichage du temps courant
     print *," CPT_PLANIM = ",my_cpt_planim ! PU2017
-        
+
   Endif TermineCourlis ! Fin de la sauvergarde des resultats  COURLIS
 
   Deallocate (Vsed, myZsl)  ! PU2017: Desallocation des variables globales Vsed, Hsed, myZsl, mySm
   if(OptionCourlis)then
     Deallocate(Hsed, mySm)
   endif
- 
+
 
 !  if (TEMPS > Tlim) print *," Fin Sauv Res Courlis" !dbug
 !  read *
