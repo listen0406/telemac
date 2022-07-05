@@ -43,7 +43,6 @@
         INTEGER, POINTER :: DEBUG
         DOUBLE PRECISION, POINTER :: ZF(:)
 
-        !IMDC NEW ADDED VARIBLES
         !VARIANCE
         DOUBLE PRECISION, POINTER :: VARIAN(:)
         !PEAK FREQUECY (READ 5)
@@ -61,7 +60,10 @@
 
         INTEGER         :: NBMAXNSHARE
         INTEGER,        POINTER :: NPTIR
-        ! <new_var>
+
+        DOUBLE PRECISION, POINTER :: BETAM
+        
+      ! <new_var>
 !
       END TYPE ! MODEL_WAC
 !
@@ -143,6 +145,7 @@
         INSTANCE_LIST_WAC(ID)%LT     => LT
         INSTANCE_LIST_WAC(ID)%AT     => AT
         INSTANCE_LIST_WAC(ID)%DT     => DT
+        INSTANCE_LIST_WAC(ID)%BETAM  => BETAM
 !
         INSTANCE_LIST_WAC(ID)%WAC_FILES => WAC_FILES
         INSTANCE_LIST_WAC(ID)%WACRES => WACRES
