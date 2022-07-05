@@ -99,8 +99,7 @@ use M_CALCUL_PENTE_ENERGIE_I
 ! Module for evolution of the river's profiles
 USE M_PROFIL_UTILS, ONLY:&
      PROF_EVOL_UNIF, &  ! flat deposit - uniform erosion
-     PROF_EVOL_SIMP, &  ! uniform deposit and erosion
-     PROF_EVOL_EQUI
+     PROF_EVOL_SIMP     ! uniform deposit and erosion
 USE M_PROFIL_EVOLUTION,  &
      PROF_EVOL => PROFIL_EVOLUTION ! rename
 
