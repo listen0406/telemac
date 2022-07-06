@@ -2,7 +2,6 @@
 """
 Validation script for erosion in waqtel 3D
 """
-import os
 import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -75,8 +74,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        if not os.path.exists('img/bump'):
-            os.mkdir('img/bump')
 
         t3dres = self.get_study_file('vnv_bump_seq:T3DRES')
         res = TelemacFile(t3dres)

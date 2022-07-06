@@ -2,7 +2,6 @@
 """
 Validation script for sedimentation in waqtel 3D
 """
-import os
 import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -68,9 +67,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
-        if not os.path.exists('img/sed'):
-            os.mkdir('img/sed')
 
         t3dres = self.get_study_file('vnv_sed_seq:T3DRES')
         res = TelemacFile(t3dres)
