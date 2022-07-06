@@ -7,8 +7,6 @@ WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
   - Adds new test cases for kinetic 2 exchanges in 2D and 3D
 
-All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
-
 TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
 
 All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
