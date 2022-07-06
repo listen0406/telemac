@@ -434,9 +434,9 @@
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
-!$$$                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
-!$$$!     WORK ARRAY UNTIL CALL ECRSPE BELOW
-!$$$     &               TRA32, NPOIN2, NDIRE,NF)
+                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
+!     WORK ARRAY UNTIL CALL ECRSPE BELOW
+     &               TRA32, NPOIN2, NDIRE,NF)
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
             ENDIF

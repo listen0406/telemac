@@ -93,6 +93,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VELOCITY U',
                    res_vnv_1_t2dres,
                    record=-1,
+                   cbar_label='Wave height hm0 (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/u_littoral2d')
@@ -103,6 +104,7 @@ class VnvStudy(AbstractVnvStudy):
                    plot_mesh=True,
                    record=-1,
                    filled_contours=True,
+                   cbar_label='Wave height hm0 (m)',
                    fig_size=(12, 7),
                    fig_name='img/hm0_littoral2d')
         
