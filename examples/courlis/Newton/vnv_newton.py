@@ -26,14 +26,14 @@ class VnvStudy(AbstractVnvStudy):
                        'sarap.xcas')
 
         # Newton test case non-permanent kernel
-        self.add_study('vnv_2',
-                       'mascaret',
-                       'rezodt.xcas')
+        #self.add_study('vnv_2',
+        #               'mascaret',
+        #               'rezodt.xcas')
 
         # Newton test case supercritical kernel
-        self.add_study('vnv_3',
-                       'mascaret',
-                       'mascaret.xcas')
+        #self.add_study('vnv_3',
+        #               'mascaret',
+        #               'mascaret.xcas')
 
     def _check_results(self):
         """
