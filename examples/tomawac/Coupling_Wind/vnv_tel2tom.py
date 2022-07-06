@@ -106,7 +106,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
                             'fom_different.slf',
-                            eps=[1e8])
+                            eps=[1e-8])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
