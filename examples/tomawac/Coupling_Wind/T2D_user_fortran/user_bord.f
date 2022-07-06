@@ -90,9 +90,9 @@
 ! COURANTS GENERES PAR LA HOULE (COUROU)
 !
 !
-      IF (COUROU) THEN
-        CALL LITTORAL_CURRENT(H,UBOR,VBOR,U,V,LIUBOR,XNEBOR,
-     &         YNEBOR,NBOR,NPTFR,NPTFR2,KENT,KENTU)
+      IF(COUROU) THEN
+        CALL LITTORAL_CURRENT(H,UBOR,VBOR,U,V,LIUBOR,XNEBOR,YNEBOR,NBOR,
+     &                        NPTFR,NPTFR2,KENT,KENTU)
       ENDIF
 !
 !-----------------------------------------------------------------------

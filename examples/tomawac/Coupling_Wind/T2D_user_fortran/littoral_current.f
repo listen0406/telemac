@@ -85,7 +85,7 @@
             VBOR(K,1)= 0.D0
 
           ENDIF
-          U%R(NBOR(K)) =  UBOR(K,1)
+          U%R(NBOR(K)) = UBOR(K,1)
           V%R(NBOR(K)) = VBOR(K,1)
         ENDIF
       ENDDO

@@ -132,75 +132,24 @@ class VnvStudy(AbstractVnvStudy):
         vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
         res_vnv_3_wacres = TelemacFile(vnv_3_wacres)
 
-        #Plotting mesh
 
-        # Plotting vertical split
-#         vnv_plot2d('VELOCITY U',
-#                   res_vnv_1_t3dres,
-#                  poly=[[500, 0], [500, 200]],
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultscoupVert')
-
-        # Plotting vertical split
-#        vnv_plot2d('VELOCITY U',
-#                   res_vnv_1_t3dres,
-#                   poly=[[0, 100], [1000, 100]],
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultscoupVert2')
-
-        # Plotting horizontal split
-#        vnv_plot2d('VELOCITY U',
-#                   res_vnv_1_t3dres,
-#                   plane=0,
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultshori')
-
-        # Plotting WAVE HEIGHT HM0 at -1
+         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
+                   plot_mesh=True,
                    record=-1,
+                   cbar_label='Wave height hm0 (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/hm0_3dlittoral')
 
 
-        # Plotting vertical split
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_3_t3dres,
-                   poly=[[500, 0], [500, 200]],
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultscoupVert3')
-
-        # Plotting vertical split
-        vnv_plot2d('VELOCITY U',
-                   res_vnv_3_t3dres,
-                   poly=[[0, 100], [1000, 100]],
-                   record=-1,
-                   filled_contours=True,
-                   fig_size=(12, 7),
-                   fig_name='img/resultscoupVert23')
-
-        # Plotting horizontal split
-#        vnv_plot2d('VELOCITY U',
-#                   res_vnv_3_t3dres,
-#                   plane=0,
-#                   record=-1,
-#                   filled_contours=True,
-#                   fig_size=(12, 7),
-#                   fig_name='img/resultshori3')
-
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
+                   plot_mesh=True,
                    record=-1,
+                   cbar_label='Wave height hm0 (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/hm0_3dcoupling')
