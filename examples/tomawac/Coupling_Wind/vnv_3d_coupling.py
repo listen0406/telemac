@@ -98,22 +98,22 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e8])
+                            eps=[1e-8])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_3Dcoupling.slf',
-                            eps=[1e8])
+                            eps=[1e-8])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[1e8])
+                            eps=[2e-7])
 
         # NEW COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[1e8])
+                            eps=[1e-8])
 
 
 
