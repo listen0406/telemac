@@ -26,14 +26,14 @@ class VnvStudy(AbstractVnvStudy):
                        'sarap.xcas')
 
         # Newton test case non-permanent kernel
-        self.add_study('vnv_2',
-                       'mascaret',
-                       'rezodt.xcas')
+        #self.add_study('vnv_2',
+        #               'mascaret',
+        #               'rezodt.xcas')
 
         # Newton test case supercritical kernel
-        self.add_study('vnv_3',
-                       'mascaret',
-                       'mascaret.xcas')
+        #self.add_study('vnv_3',
+        #               'mascaret',
+        #               'mascaret.xcas')
 
     def _check_results(self):
         """
@@ -43,22 +43,22 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:listing_courlis',
                             'sarap_ref.listingcourlis',
                             eps=[1.E-15],
-                            var1='Cote du fond',
-                            var2='Cote du fond',
+                          #  var1='Cote du fond',
+                          #  var2='Cote du fond',
                             masc=True)
         # Comparison with reference file
         self.check_epsilons('vnv_2:listing_courlis',
                             'rezodt_ref.listingcourlis',
-                            var1='Cote du fond',
-                            var2='Cote du fond',
+                          #  var1='Cote du fond',
+                          #  var2='Cote du fond',
                             eps=[1.E-15],
                             masc=True)
         # Comparison with reference file
         self.check_epsilons('vnv_3:listing_courlis',
                             'mascaret_ref.listingcourlis',
                             eps=[1.E-15],
-                            var1='Cote du fond',
-                            var2='Cote du fond',
+                          #  var1='Cote du fond',
+                          #  var2='Cote du fond',
                             masc=True)
     def _post(self):
         """
