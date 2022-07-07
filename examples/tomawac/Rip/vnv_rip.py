@@ -85,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BOTTOM',
                    res_rip,
                    record=-1,
+                   cbar_label='Bathymetry (m)',
                    plot_mesh=True,
                    filled_contours=True,
                    fig_size=(12, 7),
@@ -97,6 +98,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0, 9], [14.6, 9]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ucoupver1')
@@ -107,6 +109,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[11.8, 0], [11.8, 18]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ucoupver2')
@@ -127,6 +130,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0, 13.6], [14.6, 13.6]],
                    record=-1,
+                   cbar_label='U Stoke (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/Ustokes')
