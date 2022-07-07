@@ -60,8 +60,8 @@
 !| TM2            |<--| TIME T2 IN THE WATER LEVEL FILE
 !| UTEL           |-->| X-AXIS TELEMAC CURRENT SPEED
 !| VTEL           |-->| Y-AXIS TELEMAC CURRENT SPEED
-!| WINDUTEL       |-->| TELEMAC WIND ALONG X-AXIS
-!| WINDVTEL       |-->| TELEMAC WIND ALONG Y-AXIS
+!| WINDXTEL       |-->| TELEMAC WIND ALONG X-AXIS
+!| WINDYTEL       |-->| TELEMAC WIND ALONG Y-AXIS
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
