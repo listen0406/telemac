@@ -604,7 +604,7 @@ def utm2longlat(x, y, zone, zone_letter):
 
 def merge(input_files, output_file, bnd_file, kind='time', force=False):
     """
-    Merge times ot variables of files into one.
+    Merge time or variable records of several files into one.
 
     @param input_files (list) List of input files to merge
     @param bnd_file (str) Boundary file
@@ -647,7 +647,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                 "Not the same connectivity in {}".format(ffile))
 
     if kind == 'time':
-        # Checkout that we have the same variables
+        # Check that we have the same variables
         varnames = in_res0.varnames
         for ffile, in_res in in_ress.items():
             if in_res.varnames != varnames:
@@ -678,11 +678,11 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
 
     if kind == 'var':
         out_vars = OrderedDict()
-        # Initialise with variables from in_res0
+        # Initialize with variables from in_res0
         for var, unit in zip(in_res0.varnames, in_res0.varunits):
             out_vars[var] = (unit, in_res0)
 
-        # Identify new variable and in which file they are
+        # Identify new variables with their corresponding file
         for in_res in in_ress.values():
             for var, unit in zip(in_res.varnames, in_res.varunits):
                 if var not in out_vars:
@@ -694,12 +694,12 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             out_times.append((time, record, None))
 
     elif kind == 'time':
-        # Initialise with variables from in_res0
+        # Initialize with times from in_res0
         out_times = []
         for record, time in enumerate(in_res0.times):
             out_times.append((time, record, in_res0))
 
-        # Identify new variable and in which file they are
+        # Append time records from other files
         for in_res in in_ress.values():
             for record, time in enumerate(in_res.times):
                 out_times.append((time, record, in_res))
@@ -719,7 +719,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
     for var, (unit, _) in out_vars.items():
         out_res.add_variable(var, unit)
 
-    for record, (time, record, time_res) in enumerate(out_times):
+    for out_record, (time, record, time_res) in enumerate(out_times):
         if kind == 'time':
             in_res = time_res
         for var, (unit, var_res) in out_vars.items():
@@ -727,7 +727,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                 in_res = var_res
 
             value = in_res.get_data_value(var, record)
-            out_res.add_data_value(var, record, value)
+            out_res.add_data_value(var, out_record, value)
 
     out_res.write()
 
