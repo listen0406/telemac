@@ -710,25 +710,34 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             out_times.append((time, record, None))
 
     elif kind == 'time':
+        time_list = []
+
         # Initialize with times from in_res0
         out_times = []
         for record, time in enumerate(in_res0.times):
             out_times.append((time, record, in_res0))
+            time_list.append(time)
 
         # Append time records from other files
         for in_res in in_ress.values():
             for record, time in enumerate(in_res.times):
-                out_times.append((time, record, in_res))
-        # TODO: sort times
+                if time not in time_list:
+                    out_times.append((time, record, in_res))
+                    time_list.append(time)
+                else:
+                    print(
+                        f"Skipping duplicate time {time} from {in_res.file_name}")
+
+        # Sort time records
+        out_times.sort(key=lambda t: t[0])
 
         # Var dont matter here
         out_vars = OrderedDict()
         for var, unit in zip(in_res0.varnames, in_res0.varunits):
             out_vars[var] = (unit, None)
     else:
-        raise TelemacException(\
-            "Unknown option for kind: {} should be within {}"
-            .format(kind, MERGE_KINDS))
+        raise TelemacException(
+            f"Unknown option for kind: {kind} should be within {MERGE_KINDS}")
 
     for time, _, _ in out_times:
         out_res.add_time_step(time)
