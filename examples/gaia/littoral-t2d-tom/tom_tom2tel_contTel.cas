@@ -7,7 +7,6 @@
 /     FILES
 /--------------------------------------------------------------------
 GEOMETRY FILE = 'geo_tom_contTel-tel2tom.slf'
-FORTRAN FILE = 'Tom_user_fortran'
 BOUNDARY CONDITIONS FILE = 'geo_tom_contTel-tel2tom.cli'
 2D RESULTS FILE = 'tom_littoral.slf'
 /--------------------------------------------------------------------
