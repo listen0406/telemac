@@ -62,11 +62,13 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CONDIW ( PART, U_TEL, V_TEL, H_TEL )
+        SUBROUTINE CONDIW (PART, U_TEL, V_TEL, H_TEL,
+     &   WINDUTEL, WINDVTEL)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER, INTENT(IN)             :: PART
       TYPE(BIEF_OBJ), INTENT(IN)      :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ), INTENT(IN)      :: WINDUTEL, WINDVTEL
         END SUBROUTINE
       END INTERFACE
 !
@@ -103,11 +105,13 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
-        SUBROUTINE CORMAR( PART, U_TEL, V_TEL, H_TEL )
+        SUBROUTINE CORMAR( PART, U_TEL, V_TEL, H_TEL,
+     &   WINDXTEL, WINDYTEL)
       USE BIEF_DEF
       IMPLICIT NONE
       INTEGER,          INTENT(IN) :: PART
       TYPE(BIEF_OBJ),   INTENT(IN) :: U_TEL,V_TEL,H_TEL
+      TYPE(BIEF_OBJ),   INTENT(IN) :: WINDXTEL, WINDYTEL
         END SUBROUTINE
       END INTERFACE
 !
@@ -615,11 +619,11 @@
 !
       INTERFACE
         SUBROUTINE LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,
-     &                            CAS_FILE,DICO_FILE)
+     &                            CAS_FILE,DICO_FILE, PART)
         USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
+      INTEGER, INTENT(IN)                    :: PART, NCAR
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -1280,11 +1284,11 @@
      &( F     ,   CF , XK   ,  NF  , NDIRE, NPOIN2,
      &  IANGNL, TSTOT, TSDER, TOLD,  TNEW,  Z0NEW, TWNEW, 
      &  TAUX1,  TAUX2, TAUX3, TAUX4, TAUX5, TAUX6, TAUX7,
-     &  MDIA, IANMDI, COEMDI, FBOR)
+     &  MDIA, IANMDI, COEMDI, FBOR, PART)
         USE DECLARATIONS_SPECIAL
         USE DECLARATIONS_TOMAWAC, ONLY : NPTFR
       IMPLICIT NONE
-      INTEGER, INTENT(IN) :: NPOIN2,NDIRE,NF, IANGNL(*)
+      INTEGER, INTENT(IN) :: NPOIN2,NDIRE,NF, IANGNL(*), PART
       DOUBLE PRECISION, INTENT(INOUT) :: Z0NEW(NPOIN2), TWNEW(NPOIN2)
       DOUBLE PRECISION, INTENT(INOUT) :: TAUX1(NPOIN2),
      &                                   TAUX2(NPOIN2),TAUX3(NPOIN2),

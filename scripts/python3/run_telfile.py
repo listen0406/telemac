@@ -209,6 +209,11 @@ def alter_parser(subparser):
     # Time
     group = parser.add_argument_group('Time modification')
     group.add_argument(\
+        "-t", "--times",
+        dest="times", type=float, default=None,
+        nargs="+",
+        help="specify the first frame included")
+    group.add_argument(\
         "-f", "--from",
         dest="tfrom", type=int, default=0,
         help="specify the first frame included")
@@ -435,6 +440,7 @@ def main():
               add_var=options.add_var, mul_var=options.mul_var,
               tfrom=options.tfrom, tstep=options.tstep, tend=options.tend,
               reset_time=options.reset_time,
+              times=options.times,
               add_time=options.add_time, mul_time=options.mul_time,
               force=options.force)
     elif options.command == 'merge':

@@ -101,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
         self.add_study('vnv_sorp_par',
                        'telemac2d',
-                       't2d_waq2d_micropol.cas',
+                       't2d_waq2d_micropol_par.cas',
                        cas=cas)
 
         del cas
@@ -115,7 +115,7 @@ class VnvStudy(AbstractVnvStudy):
         cas.set('WAQTEL STEERING FILE', 'waq_micropol_tmp.cas')
         self.add_study('vnv_sed_desorp_decay_seq',
                        'telemac2d',
-                       't2d_waq2d_micropol_par.cas',
+                       't2d_waq2d_micropol.cas',
                        cas=cas)
 
         del cas
@@ -208,7 +208,7 @@ class VnvStudy(AbstractVnvStudy):
                    geo,
                    plot_mesh=True,
                    fig_size=(7., 7.),
-                   fig_name='img/res_mesh')
+                   fig_name='img/pol/res_mesh')
 
         # Getting files
         for res_name, name in [('vnv_sed_sorp_seq:T2DRES', '1_0_0_1_0'),
@@ -228,7 +228,7 @@ class VnvStudy(AbstractVnvStudy):
            #            x_label='$x$ (m)', y_label='$z$ (m)',
            #            cbar_label='Tracer 1',
            #            fig_size=(20, 5),
-           #            fig_name='img/res_ta1')
+           #            fig_name='img/pol/res_ta1')
 
             #----------------------------------------------------------------------
             # Comparison of tracers (1D slice):
@@ -297,7 +297,7 @@ class VnvStudy(AbstractVnvStudy):
             # Displaying legend
             ax.legend()
 
-            fig_name = 'img/res_tracers_{}'.format(name)
+            fig_name = 'img/pol/res_tracers_{}'.format(name)
             print(" "*8+'~> Plotting '+fig_name)
             plt.savefig(fig_name)
             plt.close('all')

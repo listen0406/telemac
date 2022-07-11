@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P3
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !
@@ -765,6 +765,16 @@
 !
       INTERFACE
         SUBROUTINE DRAGFO(FUDRAG,FVDRAG)
+      USE BIEF_DEF
+      IMPLICIT NONE
+      TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE USER_DRAGFO(FUDRAG,FVDRAG)
       USE BIEF_DEF
       IMPLICIT NONE
       TYPE(BIEF_OBJ), INTENT(INOUT) :: FUDRAG,FVDRAG
@@ -2718,6 +2728,15 @@
         LOGICAL,          INTENT(IN), OPTIONAL :: NEWTIME,DOPRINT
         INTEGER,          INTENT(IN), OPTIONAL :: NITERORI
         INTEGER,          INTENT(IN), OPTIONAL :: CONVERGENCE_LEVEL
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
+        SUBROUTINE T2D_WAC_CPL_UPDATE(PART)
+        IMPLICIT NONE
+        INTEGER,          INTENT(IN) :: PART
         END SUBROUTINE
       END INTERFACE
 !

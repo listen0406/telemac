@@ -469,7 +469,7 @@
 !
 !     WIND GENERATION COEFFICIENT
 !
-      DOUBLE PRECISION BETAM
+      DOUBLE PRECISION, TARGET :: BETAM
 !
 !     VON KARMAN CONSTANT
 !
@@ -1408,10 +1408,10 @@
         TYPE(BIEF_OBJ), POINTER :: FX_WAC
         ! Driving force along y passed to telemac
         TYPE(BIEF_OBJ), POINTER :: FY_WAC
-        ! Wind velocity along x in tomawac model
-        TYPE(BIEF_OBJ), POINTER :: UV_WAC
-        ! Wind velocity along y in tomawac model
-        TYPE(BIEF_OBJ), POINTER :: VV_WAC
+        ! Wind velocity along x in telemac model
+        TYPE(BIEF_OBJ), POINTER :: UV_TEL
+        ! Wind velocity along y in telemac model
+        TYPE(BIEF_OBJ), POINTER :: VV_TEL
         ! Telemac model time step
         DOUBLE PRECISION :: DT_TEL
         ! Computation time of telemac model
@@ -1451,7 +1451,7 @@
       TYPE(BIEF_OBJ), TARGET :: COSDIR_TEL,SINDIR_TEL
       TYPE(BIEF_OBJ), TARGET :: ORBVEL_TEL
       TYPE(BIEF_OBJ), TARGET :: FX_WAC,FY_WAC
-      TYPE(BIEF_OBJ), TARGET :: UV_WAC,VV_WAC
+      TYPE(BIEF_OBJ), TARGET :: UV_TEL,VV_TEL
 
       ! NUMBER OF VARIABLES TO COMMUNICATE
       INTEGER :: NVARTOM2TEL

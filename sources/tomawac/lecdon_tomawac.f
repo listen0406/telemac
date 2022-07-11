@@ -2,7 +2,7 @@
                     SUBROUTINE LECDON_TOMAWAC
 !                   *************************
 !
-     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE)
+     &(FILE_DESC,PATH,NCAR,CAS_FILE,DICO_FILE,PART)
 !
 !***********************************************************************
 ! TOMAWAC   V7P1
@@ -75,7 +75,7 @@
 !-----------------------------------------------------------------------
 !
       CHARACTER(LEN=PATH_LEN), INTENT(INOUT) :: FILE_DESC(4,MAXKEYWORD)
-      INTEGER, INTENT(IN)               :: NCAR
+      INTEGER, INTENT(IN)               :: NCAR, PART
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: PATH
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: DICO_FILE
       CHARACTER(LEN=PATH_LEN), INTENT(IN)    :: CAS_FILE
@@ -548,11 +548,14 @@
       ELSE
         SUIT=.FALSE.
       ENDIF
-!
-!     FROM 26 TO 28 : FOR CRAY, NOT USEFUL HERE
-!
       WAC_FILES(WACVEB)%NAME=MOTCAR( ADRESS(4,31) )
       WAC_FILES(WACVEF)%NAME=MOTCAR( ADRESS(4,32) )
+      IF(PART.NE.-1.AND.(NAMVEB.NE.' '.OR.NAMVEF.NE.' ')) THEN
+        WRITE(LU,*) 'WHEN YOU COUPLE WITH TELEMAC, ', 
+     &       'YOU CAN NOT HAVE A WIND FILE'
+        WRITE(LU,*) 'DELETE THE WIND FILE IN YOUR STEERING FILE'
+        CALL PLANTE(1)
+      ENDIF
       WAC_FILES(WACREF)%NAME=MOTCAR( ADRESS(4,34) )
       WAC_FILES(WACMAB)%NAME=MOTCAR( ADRESS(4,35) )
       WAC_FILES(WACMAF)%NAME=MOTCAR( ADRESS(4,36) )

@@ -166,8 +166,10 @@
           STOP
         ENDIF
         ! Timesteps
-        CALL GET_DATA_NTIMESTEP(FFORMAT,NDON,NPTT,IERR)
-        RECORD = NPTT - 1
+        IF(NPTT.EQ.-1) THEN
+          CALL GET_DATA_NTIMESTEP(FFORMAT,NDON,NPTT,IERR)
+        ENDIF
+        RECORD = NPTT - 1 
         CALL GET_DATA_TIME(FFORMAT,NDON,RECORD,TIME,IERR)
         ! Check if all the variables are found for record1
         DO J=1,3

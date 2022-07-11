@@ -1,6 +1,20 @@
 Latest developments on main
 ===========================
 
+WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
+  - Adds the keyword KINETIC EXCHANGE MODEL to choose between one or two steps kinetic exchanges
+  - Adds new tracers when kinetic 2 model is chosen
+  - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
+  - Adds new test cases for kinetic 2 exchanges in 2D and 3D
+
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
+
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
+TELEMAC-2D: change DRAGFO to user subroutine (sources + dragforce example)
+
 TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
 
 WAQTEL: updated source code for sediment transport in MICROPOL 3D

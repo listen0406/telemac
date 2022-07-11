@@ -3881,10 +3881,10 @@ RUBRIQUE1 =
 NIVEAU = 0
 AIDE =
 'Prise en compte de la force de trainee de structures verticales
-(il faut alors remplir le sous-programme \telfile{DRAGFO}).'
+(il faut alors remplir le sous-programme \telfile{USER\_DRAGFO}).'
 AIDE1 =
 'Drag forces from vertical structures are taken into account.
-(subroutine \telfile{DRAGFO} must then be implemented).'
+(subroutine \telfile{USER\_DRAGFO} must then be implemented).'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 2.4-NUMERICAL PARAMETERS HYDRO
