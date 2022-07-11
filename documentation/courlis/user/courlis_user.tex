@@ -40,21 +40,21 @@
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 
 \lstdefinestyle{mystyle}{
-    backgroundcolor=\color{backcolour},   
+    backgroundcolor=\color{backcolour},
     commentstyle=\color{codegreen},
     keywordstyle=\color{magenta},
     numberstyle=\tiny\color{codegray},
     stringstyle=\color{codepurple},
     basicstyle=\ttfamily\scriptsize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    numbers=left,                    
-    numbersep=5pt,                  
-    showspaces=false,                
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
     showstringspaces=false,
-    showtabs=false,                  
+    showtabs=false,
     tabsize=2
 }
 
@@ -121,7 +121,12 @@
 \chapter{Theoretical aspects}\label{chap1}
 \input{latex/theoretical_aspects}
 \newpage
-
+%----------------------------------------------------------------------------------------
+%	CHAPTER 1b: Evolution of the river cross-section
+%----------------------------------------------------------------------------------------
+\chapter{Evolution of cross-section}\label{chap1b}
+\input{latex/prof_evol}
+\newpage
 %----------------------------------------------------------------------------------------
 %	CHAPTER 2: Pre-treatment
 %----------------------------------------------------------------------------------------
@@ -191,12 +196,12 @@
 \chapter{Examples of cas and xcas files}
 \section{The \xcas}
 \label{app:xcas}
-\lstinputlisting[language=xml]{../../../examples/courlis/lefort_depot/depot_lefort_sarap.xcas}
+\lstinputlisting[language=xml]{../../../examples/courlis/lefort/depot_lefort_sarap.xcas}
 
 \section{The \cas}
 \label{app:cas}
 \subsection{\Cbedload example}
-\lstinputlisting[language=TelemacCasRed]{../../../examples/courlis/lefort_depot/depot_lefort_courlis_sarap.cas}
+\lstinputlisting[language=TelemacCasRed]{../../../examples/courlis/lefort/depot_lefort_courlis_sarap.cas}
 \subsection{\Csuspension example}
 \lstinputlisting[language=TelemacCasRed]{../../../examples/courlis/Garonne/hydro_courlis.cas}
 \newpage
