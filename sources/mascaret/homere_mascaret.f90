@@ -2798,6 +2798,7 @@ program HOMERE_MASCARET
       CSable(:)                 = CSableIni(:)
     else
       CVase(:)                  = W0
+      CSable(:)                 = W0
     Endif
       QVase(:)                  = W0
       QSable(:)                 = W0
