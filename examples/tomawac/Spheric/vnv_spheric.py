@@ -51,7 +51,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_1:WACRES',
                             'fom_spherique.slf',
                             eps=[0.02, 0.4, 0.08, 1e-12, 1e-12, 0.03, 0.03, 0.2])
-#                            eps=[1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12, 1e-12])
 
         # Compariso between scalar and parrallel.
         self.check_epsilons('vnv_1:WACRES',
@@ -84,6 +83,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -96,6 +96,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VENT_X',
                    res_vent,
                    record=0,
+                   cbar_label='Wind along X (m/s)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),
@@ -108,6 +109,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('VITESSE U',
                    res_courant,
                    record=0,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    cmap_name='winter',
                    fig_size=(12, 7),

@@ -99,6 +99,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
+                   cbar_label='Wave number (m-1)',
 #                   cmap_name='Greens',
                    fig_size=(12, 4),
                    fig_name='img/kmoyen')
