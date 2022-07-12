@@ -1,9 +1,3 @@
-/**********************************************************************/
-/
-/           FICHIER DE DECLARATION DES MOTS CLES DU CODE
-/                            TELEMAC-3D
-/
-/
 TITLE = 'TELEMAC 3D : COUPLAGE TOMAWAC'
 /
 /----------------------------------------------------------------------/
@@ -13,7 +7,7 @@ WAVE DRIVEN CURRENTS = YES
 COUPLING WITH = 'TOMAWACT3D'
 COUPLING PERIOD FOR TOMAWAC = 10
 TOMAWAC STEERING FILE = 'tom_3Dcouplittoral.cas'
-BOUNDARY CONDITIONS FILE : geoT3D_littoral566.cli
+BOUNDARY CONDITIONS FILE : geo_t3d_littoral.cli
 FORTRAN FILE=user_fortran
 
 GEOMETRY FILE          : geo_littoral.slf
@@ -24,10 +18,9 @@ GEOMETRY FILE          : geo_littoral.slf
 /----------------------------------------------------------------------/
 /     OPTIONS GENERALES
 /----------------------------------------------------------------------/
-/FORTRAN FILE=user_fortran
 NUMBER OF TIME STEPS : 200
 TIME STEP           : 5.
-LISTING PRINTOUT PERIOD : 10
+LISTING PRINTOUT PERIOD : 12
 GRAPHIC PRINTOUT PERIOD : 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,S,H
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : Z,U,V,W,US,VS,WS

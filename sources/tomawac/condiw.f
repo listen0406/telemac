@@ -213,7 +213,9 @@
       ENDIF
 !
       IF(PART.EQ.WAC_CPL_INIT) THEN
+        write(*,*) 'avant'
         CALL OS('X=Y     ', X=SDEPTH, Y=HTEL)
+        write(*,*) 'apres'
         CALL OV('X=Y     ', X=UC, Y=UTEL%R, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=VC, Y=VTEL%R, DIM1=NPOIN2)
         IF(VENT) THEN
