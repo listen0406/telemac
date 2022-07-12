@@ -248,6 +248,7 @@
       USE GOTM_COUPLING
 !
       USE DECLARATIONS_SPECIAL
+      USE COUPLE_MOD
       IMPLICIT NONE
 !
 !-----------------------------------------------------------------------
@@ -259,7 +260,7 @@
 !
 !-----------------------------------------------------------------------
 !
-      INTEGER ITRAC,ISOUSI,IPOIN
+      INTEGER ITRAC,ISOUSI,IPOIN,IERR
       INTEGER SCHDVI_HOR,SCHDVI_VER,SCHCVI_HOR,SCHCVI_VER
       INTEGER IBID,I,K,I3D,IP
 !
@@ -285,6 +286,8 @@
       DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: FLUXBIL
 
       TYPE(BIEF_OBJ), POINTER :: MULTI1, MULTI2, MULTI3, MULTI4
+      
+      DOUBLE PRECISION, PARAMETER :: RTD = 45.D0/ATAN(1.D0)      
 !
 !=======================================================================
 !
@@ -496,8 +499,26 @@
 !
         CALL CONFIG_CODE(3)
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TOMAWAC'
+
+        IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &     INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          CALL SEND_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
+        ENDIF
+
         CALL T3D_WAC_CPL_UPDATE(NIT_ORI)
         CALL WAC(PART=1)
+
+        IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &     INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          CALL GET_MESH_NPTIR(T3D_FILES(T3DGEO)%FMT,
+     &       T3D_FILES(T3DGEO)%LU,NPTIR,IERR)
+          CALL RECEIVE_COUPLE(2,NPOIN2,NVARTOM2TEL,TOM2TEL)
+          ! CONVERT DIRECTIONS BACK
+          DO I=1,NPOIN2
+              DIRMOY%R(I) = RTD * ATAN2(SINDIR%R(I),COSDIR%R(I))
+          ENDDO
+        ENDIF
+
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TOMAWAC'
         CALL CONFIG_CODE(1)
 !

@@ -37,7 +37,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_littoral_par.cas',
                        cas=cas)
-
         del cas
 
 
@@ -55,9 +54,40 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_3Dcoupling_par.cas',
                        cas=cas)
-
         del cas
 
+        # littoral3D T3D+TOM scalar TEL2TOM + mode 2D coupling
+        self.add_study('vnv_5',
+                       'telemac3d',
+                       't3d_littoral_diff.cas')
+
+
+        # littoral3D T3D+TOM parallel TEL2TOM  + mode 2D coupling
+        cas = TelemacCas('t3d_littoral_diff.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_6',
+                       'telemac3d',
+                       't3d_littoral_diff_par.cas',
+                       cas=cas)
+        del cas
+        
+        # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
+        self.add_study('vnv_7',
+                       'telemac3d',
+                       't3d_3Dcoupling_diff.cas')
+
+
+        # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
+        cas = TelemacCas('t3d_3Dcoupling.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_8',
+                       'telemac3d',
+                       't3d_3Dcoupling_diff_par.cas',
+                       cas=cas)
+        del cas
+        
 
 
     def _check_results(self):
@@ -185,10 +215,12 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   xlim=[-200, 1200],
+                   vmin=0., vmax=1.4,
                    cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM')
+                   fig_name='img/HM0')
 
 
         # Plotting vertical split
@@ -225,14 +257,63 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
                    record=-1,
+                   xlim=[-200, 1200],
+                   vmin=0., vmax=1.,
                    cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/resultsTOM3')
-
-
+                   fig_name='img/HM03D')
         res_vnv_1_wacres.close()
         res_vnv_1_t3dres.close()
         res_vnv_1_t3dgeo.close()
         res_vnv_3_t3dres.close()
         res_vnv_3_wacres.close()
+        
+        # TEL2TOM
+        vnv5_t3dgeo = self.get_study_file('vnv_5:T3DGEO')
+        mesh5_t3dgeo = TelemacFile(vnv5_t3dgeo)
+        vnv5_wacgeo = self.get_study_file('vnv_5:WACGEO')
+        mesh5_wacgeo = TelemacFile(vnv5_wacgeo)
+        
+        vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
+        res_vnv_5_wacres = TelemacFile(vnv_5_wacres)
+        vnv_5_t3dres = self.get_study_file('vnv_5:T3DRES')
+        res_vnv_5_t3dres = TelemacFile(vnv_5_t3dres)
+        vnv_7_t3dres = self.get_study_file('vnv_7:T3DRES')
+        res_vnv_7_t3dres = TelemacFile(vnv_7_t3dres)
+        vnv_7_wacres = self.get_study_file('vnv_7:WACRES')
+        res_vnv_7_wacres = TelemacFile(vnv_7_wacres)
+
+        #Plotting mesh
+        vnv_plot2d('',
+                   mesh5_t3dgeo,
+                   plot_mesh=True,
+                   xlim=[-200, 1200],
+                   fig_size=(9, 4),
+                   fig_name='img/meshT3DGEO')
+
+        vnv_plot2d('',
+                   mesh5_wacgeo,
+                   plot_mesh=True,
+                   fig_size=(9, 4),
+                   fig_name='img/meshWACGEO')
+
+        vnv_plot2d('WAVE HEIGHT HM0',
+                   res_vnv_5_wacres,
+                   record=-1,
+                   xlim=[-200, 1200],
+                   vmin=0., vmax=1.4,
+                   cbar_label='Wave height (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/HM0_diff')
+        
+        vnv_plot2d('WAVE HEIGHT HM0',
+                   res_vnv_7_wacres,
+                   record=-1,
+                   xlim=[-200, 1200],
+                   vmin=0., vmax=1.,
+                   cbar_label='Wave height (m)',
+                   filled_contours=True,
+                   fig_size=(12, 7),
+                   fig_name='img/HM03D_diff')
