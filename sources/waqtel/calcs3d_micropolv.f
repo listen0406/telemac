@@ -120,14 +120,15 @@
       CALL OS( 'X=X+C   ' ,X=TIMP%ADR(IND_CSS)%P,C=CCSEDIM          )
 !     explicit part
       CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_CSS)%P,Y=T3_2 )
-      CALL OS( 'X=0     ' ,X=T3_1 )
 !               RS/SF
       CALL OVD('X=Y/Z   ',RS%R,RS%R,TN%ADR(IND_SF)%P%R,1.D0, NPOIN2,2,
      &                    0.D0,EPS)
 !
 !     SEDP = SED/SS: STORED IN T2_2, NOT SED
-      CALL OS ('X=C     ', X=T2_2,C=1.D0)
-      CALL DEPOS_FX(T2_2,T2_1,T2_2,TAUS,VITCHU_WAQ,NPOIN2)
+!     USE OF 3D WORK ARRAY T3_1 TO SAVE ONE MORE 2D WORK ARRAY
+      CALL OS ('X=C     ', X=T3_1,C=1.D0)
+      CALL DEPOS_FX(T2_2,T2_1,T3_1,TAUS,VITCHU_WAQ,NPOIN2)
+      CALL OS( 'X=0     ' ,X=T3_1 )
 !
       DO I=1,NPOIN2
         T3_1%R(I) = RS%R(I)*TN%ADR(IND_CSF)%P%R(I) -
