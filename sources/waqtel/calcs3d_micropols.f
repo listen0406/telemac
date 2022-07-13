@@ -16,7 +16,6 @@
 !+        Creation from old calcs3d_micropol to split surfacic source
 !+        terms from global and volumetric source terms
 !
-
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| BTABOF         |<->| FOR BOUNDARY CONDITION (BOTTOM)
 !| CF             |-->| FRICTION COEFFICIENT
@@ -29,7 +28,7 @@
       USE BIEF
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL
-      USE DECLARATIONS_WAQTEL,ONLY : ERO,TAUR,RO0,IND_SF,IND_SS,RS
+      USE DECLARATIONS_WAQTEL, ONLY : ERO,TAUR,RO0,IND_SF,IND_SS,RS
       USE INTERFACE_WAQTEL,EX_CALCS3D_MICROPOLS => CALCS3D_MICROPOLS
 !
       IMPLICIT NONE

@@ -2,7 +2,6 @@
 """
 Validation script for erosion in waqtel 3D
 """
-import os
 import matplotlib.pyplot as plt
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
@@ -38,7 +37,7 @@ class VnvStudy(AbstractVnvStudy):
         # Erosion of bump of sediment
 
         cas = TelemacCas('t3d_waq3d_micropol_bump.cas', get_dico('telemac3d'))
-        self.add_study('vnv_bump',
+        self.add_study('vnv_bump_seq',
                        'telemac3d',
                        't3d_waq3d_micropol_bump.cas',
                        cas=cas)
@@ -57,7 +56,7 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_bump:T3DRES',
+        self.check_epsilons('vnv_bump_seq:T3DRES',
                             'f3d_waq3d_micropol_bump.slf',
                             eps=[1.E-5])
 
@@ -67,7 +66,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1.E-5])
 
         # Comparison between sequential and parallel run.
-        self.check_epsilons('vnv_bump:T3DRES',
+        self.check_epsilons('vnv_bump_seq:T3DRES',
                             'vnv_bump_par:T3DRES',
                             eps=[1.E-5])
 
@@ -75,10 +74,8 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        if not os.path.exists('img/bump'):
-            os.mkdir('img/bump')
 
-        t3dres = self.get_study_file('vnv_bump:T3DRES')
+        t3dres = self.get_study_file('vnv_bump_seq:T3DRES')
         res = TelemacFile(t3dres)
 
         #Plotting mesh

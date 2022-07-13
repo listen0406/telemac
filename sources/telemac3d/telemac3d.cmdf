@@ -1197,6 +1197,7 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
+  lecdon_telemac3d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac

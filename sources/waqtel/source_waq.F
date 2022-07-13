@@ -203,7 +203,7 @@
 !
         IF(DIMM.EQ.2)THEN
           CALL CALCS2D_MICROPOL(NPOIN2,TN,TEXP,TIMP,HPROP,
-     &                          CF,U,V,T1,T2,T3,T4)
+     &                          CF,U,V,T1,T2,T3,T4,T5,T6)
 !
 !          YASMI(IND_SS) = YASMI(IND_SS) .OR. .FALSE.
 !          YASMI(IND_SF) = YASMI(IND_SF) .OR. .FALSE.
@@ -213,7 +213,7 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_MICROPOLV(NPOIN2,TN,TEXP,TIMP,ZPROP,CF,U,V,
-     &                           T2_1,T2_2,T1,T2,NPLAN)
+     &                           T2_1,T2_2,T2_3,T1,T2,T3)
 !
           TEXP%ADR(IND_SS)%P%TYPR='Q'
           TEXP%ADR(IND_SF)%P%TYPR='Q'
@@ -222,6 +222,11 @@
           TIMP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSS)%P%TYPR='Q'
           TEXP%ADR(IND_CSF)%P%TYPR='Q'
+          IF(KIN_MICROPOL.EQ.2) THEN
+            TIMP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSS2)%P%TYPR='Q'
+            TEXP%ADR(IND_CSF2)%P%TYPR='Q'
+          ENDIF
 !
         ENDIF
         FOUND = .TRUE.

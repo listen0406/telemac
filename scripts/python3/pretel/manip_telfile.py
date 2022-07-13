@@ -249,7 +249,7 @@ def alter(input_file, output_file,
           toogle_precision=False,
           toogle_endian=False,
           add_x=0., mul_x=1., add_y=0., mul_y=1.,
-          orig=[0 ,0],
+          orig=[0, 0],
           rotate=None, rot_pt=[0, 0], center=False,
           proj=None,
           sph2ll=False, ll2sph=False,
@@ -258,6 +258,7 @@ def alter(input_file, output_file,
           zone=None, zone_letter=None,
           in_vars=None, rename_var=None,
           modif_var=None, add_var=0., mul_var=1.,
+          times=None,
           tfrom=0, tstep=1, tend=-1,
           reset_time=False, add_time=0., mul_time=1.,
           force=False):
@@ -296,6 +297,7 @@ def alter(input_file, output_file,
                            (VAR=mul_var*VAR+add_var)
     @param add_var (float) Value added to variable
     @param mul_var (float) Value multiplicated to variable
+    @param times (int) list of times to add in the output file
     @param tfrom (int) First record to add in output file
     @param tstep (int) Step between each record to add in output file
     @param tend (int) Last Record to add in output file
@@ -440,11 +442,25 @@ def alter(input_file, output_file,
 
 
     # Records to keep (from, stop, step)
-    if tend < 0:
-        tend = inres.ntimestep + tend
-    if tfrom < 0:
-        tfrom = inres.ntimestep + tfrom
-    out_records = range(tfrom, tend+1, tstep)
+    if times is not None:
+        out_records = []
+        for itime, in_time in enumerate(inres.times):
+            for time in times:
+                if abs(time - in_time) < 1e-06:
+                    out_records.append(itime)
+
+        if out_records == []:
+            raise TelemacException(\
+                "Could not find times matching your input:\n"\
+                "files times: {}\n"\
+                "Selected times: {}".format(inres.times, times))
+    else:
+        if tend < 0:
+            tend = inres.ntimestep + tend
+        if tfrom < 0:
+            tfrom = inres.ntimestep + tfrom
+
+        out_records = range(tfrom, tend+1, tstep)
 
     # Build times array
     out_times = inres.times[out_records]
@@ -604,7 +620,7 @@ def utm2longlat(x, y, zone, zone_letter):
 
 def merge(input_files, output_file, bnd_file, kind='time', force=False):
     """
-    Merge times ot variables of files into one.
+    Merge time or variable records of several files into one.
 
     @param input_files (list) List of input files to merge
     @param bnd_file (str) Boundary file
@@ -647,7 +663,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                 "Not the same connectivity in {}".format(ffile))
 
     if kind == 'time':
-        # Checkout that we have the same variables
+        # Check that we have the same variables
         varnames = in_res0.varnames
         for ffile, in_res in in_ress.items():
             if in_res.varnames != varnames:
@@ -678,11 +694,11 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
 
     if kind == 'var':
         out_vars = OrderedDict()
-        # Initialise with variables from in_res0
+        # Initialize with variables from in_res0
         for var, unit in zip(in_res0.varnames, in_res0.varunits):
             out_vars[var] = (unit, in_res0)
 
-        # Identify new variable and in which file they are
+        # Identify new variables with their corresponding file
         for in_res in in_ress.values():
             for var, unit in zip(in_res.varnames, in_res.varunits):
                 if var not in out_vars:
@@ -694,32 +710,41 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
             out_times.append((time, record, None))
 
     elif kind == 'time':
-        # Initialise with variables from in_res0
+        time_list = []
+
+        # Initialize with times from in_res0
         out_times = []
         for record, time in enumerate(in_res0.times):
             out_times.append((time, record, in_res0))
+            time_list.append(time)
 
-        # Identify new variable and in which file they are
+        # Append time records from other files
         for in_res in in_ress.values():
             for record, time in enumerate(in_res.times):
-                out_times.append((time, record, in_res))
-        # TODO: sort times
+                if time not in time_list:
+                    out_times.append((time, record, in_res))
+                    time_list.append(time)
+                else:
+                    print(
+                        f"Skipping duplicate time {time} from {in_res.file_name}")
+
+        # Sort time records
+        out_times.sort(key=lambda t: t[0])
 
         # Var dont matter here
         out_vars = OrderedDict()
         for var, unit in zip(in_res0.varnames, in_res0.varunits):
             out_vars[var] = (unit, None)
     else:
-        raise TelemacException(\
-            "Unknown option for kind: {} should be within {}"
-            .format(kind, MERGE_KINDS))
+        raise TelemacException(
+            f"Unknown option for kind: {kind} should be within {MERGE_KINDS}")
 
     for time, _, _ in out_times:
         out_res.add_time_step(time)
     for var, (unit, _) in out_vars.items():
         out_res.add_variable(var, unit)
 
-    for record, (time, record, time_res) in enumerate(out_times):
+    for out_record, (time, record, time_res) in enumerate(out_times):
         if kind == 'time':
             in_res = time_res
         for var, (unit, var_res) in out_vars.items():
@@ -727,7 +752,7 @@ def merge(input_files, output_file, bnd_file, kind='time', force=False):
                 in_res = var_res
 
             value = in_res.get_data_value(var, record)
-            out_res.add_data_value(var, record, value)
+            out_res.add_data_value(var, out_record, value)
 
     out_res.write()
 
