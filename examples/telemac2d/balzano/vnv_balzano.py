@@ -54,12 +54,12 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:T2DRES',
                             'f2d_balzano.slf',
-                            eps=[0.78, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+                            eps=[0.81, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.82, 1.E-15])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:T2DRES',
                             'vnv_2:T2DRES',
-                            eps=[0.78, 0.52, 0.24, 0.24, 1.E-15, 1.6, 0.79, 1.E-15])
+                            eps=[0.81, 0.53, 0.24, 0.24, 1.E-15, 1.6, 0.82, 1.E-15])
 
     def _post(self):
         """
