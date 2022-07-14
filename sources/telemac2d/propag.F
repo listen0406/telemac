@@ -1052,7 +1052,9 @@
           IF(IELMU.NE.IELMH) THEN
             CALL VECTOR(T2,'=','MASBAS          ',IELMU,
      &                  1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
-            IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
+!           T3 AND T4 ARE ADDED TO AM3, WHICH IS ASSEMBLED LATER
+!           SO NO PARCOM FOR T2 IN PARALLEL
+!           IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
             CALL OS('X=Y     ',X=T5,Y=HPROP)
             IF(T5%ELM.NE.IELMU) CALL CHGDIS(T5,T5%ELM,IELMU,MESH)
             DO I=1,BIEF_NBPTS(IELMU,MESH)
@@ -1066,7 +1068,9 @@
             DO I=1,BIEF_NBPTS(IELMU,MESH)
 !             HIDDEN PARAMETER
               IF(HPROP%R(I).LT.1.D-3) THEN
-                T3%R(I)=10.D0*V2DPAR%R(I)/DT
+!               T3 AND T4 ARE ADDED TO AM3, WHICH IS ASSEMBLED LATER
+!               SO USE OF VOLU2D RATHER THAN OLD V2DPAR IN PARALLEL
+                T3%R(I)=10.D0*VOLU2D%R(I)/DT
                 T4%R(I)=T3%R(I)
               ENDIF
             ENDDO
