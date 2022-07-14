@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix parallel/sequential differences with tidal flats
+and no friction
+
 WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Adds the keyword KINETIC EXCHANGE MODEL to choose between one or two steps kinetic exchanges
   - Adds new tracers when kinetic 2 model is chosen
