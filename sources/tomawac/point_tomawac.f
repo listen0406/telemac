@@ -904,6 +904,8 @@
         CPL_WAC_DATA%U_TEL => SZF
         CPL_WAC_DATA%V_TEL => SZF
         CPL_WAC_DATA%H_TEL => SZF
+        CPL_WAC_DATA%UV_TEL => SZF
+        CPL_WAC_DATA%VV_TEL => SZF
         CPL_WAC_DATA%WIPDXW => SZF
         CPL_WAC_DATA%WIPDYW => SZF
         CPL_WAC_DATA%USTW => SZF
