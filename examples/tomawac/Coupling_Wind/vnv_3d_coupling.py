@@ -98,7 +98,7 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',

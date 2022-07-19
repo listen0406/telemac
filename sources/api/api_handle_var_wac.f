@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=27
+        INTEGER, PARAMETER :: NB_VAR_WAC=29
         !> List of variable names
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         !> List of variable info
@@ -215,6 +215,10 @@
           VALEUR = INST%DT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
           VALEUR = INST%BETAM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+          VALEUR = INST%VX_CTE
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          VALEUR = INST%VY_CTE      
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           VALEUR = INST%ZF(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDX') THEN
@@ -275,6 +279,10 @@
           INST%DT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
           INST%BETAM = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+           INST%VX_CTE = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          INST%VY_CTE = VALEUR           
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           INST%ZF(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDX') THEN
@@ -810,6 +818,18 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION         
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -955,6 +975,12 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.BETAM'
           VINFO_WAC(I) = 'BETAM'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.VX_CTE'
+          VINFO_WAC(I) = 'VX_CTE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.VY_CTE'
+          VINFO_WAC(I) = 'VY_CTE'
           ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
