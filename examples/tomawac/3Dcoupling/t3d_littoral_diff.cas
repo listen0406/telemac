@@ -2,8 +2,6 @@ TITLE = 'TELEMAC 3D : COUPLAGE TOMAWAC'
 DEBUGGER :0
 /
 /----------------------------------------------------------------------/
-/     GENERAL OPTIONS
-/----------------------------------------------------------------------/
 / COUPLING WITH TOMAWAC                                                /
 /----------------------------------------------------------------------/
 WAVE DRIVEN CURRENTS = YES
@@ -60,5 +58,3 @@ VERTICAL TURBULENCE MODEL = 1
 /----------------------------/
 LAW OF BOTTOM FRICTION = 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.001D0
-
-

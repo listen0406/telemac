@@ -11,12 +11,12 @@ LIMIT SPECTRUM MODIFIED BY USER = YES
 
 GEOMETRY FILE = 'geo_tom_tom2tel_diff.slf'
 BOUNDARY CONDITIONS FILE = 'geo_tom_different.cli'
-2D RESULTS FILE = 'rom_littoral_diff.slf'
+2D RESULTS FILE = 'tom_littoral_diff.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
 TITLE = 'LITTORAL'
-PERIOD FOR GRAPHIC PRINTOUTS = 1
+PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY
 PERIOD FOR LISTING PRINTOUTS = 10
@@ -59,8 +59,6 @@ INFINITE DEPTH = NO
 CONSIDERATION OF SOURCE TERMS = YES
 CONSIDERATION OF A WIND = NO
 BOTTOM FRICTION DISSIPATION = 1
-/COEFFICIENT DE FROTTEMENT SUR LE FOND = 0.042
-/ Valeur par defaut: 0.038
 /===========DEFERLEMENT
 NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
