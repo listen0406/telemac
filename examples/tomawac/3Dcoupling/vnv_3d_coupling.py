@@ -128,12 +128,12 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-5, 2e-5, 8e-5, 1e-5, 1e-7, 1e-6, 1e-7 ])
-
+                            eps=[1e-5, 8e-5, 2e-4, 1e-5, 3e-7, 4e-6, 3e-7 ])
+ 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[1e-5, 1e-4, 1e-8, 1e-5, 2e-5, 4e-5, 1e-7, 2e-6, 2e-4])
+                            eps=[3e-5, 3e-4, 1e-8, 2e-5, 6e-5, 7e-5, 2e-7, 3e-6, 8e-4])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
@@ -168,8 +168,8 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_couplittoral_diff.slf',
-                            eps=[1e-8])
-
+                             eps=[1e-8, 6e-8, 3e-8,1e-8, 6e-8, 1e-8,1e-8])
+ 
         # TEL2TOM 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_7:WACRES',
                             'fom_couplittoral_diff.slf',
@@ -183,7 +183,7 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_8:WACRES',
-                            eps=[1e-8, 3e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-8])
 
     def _post(self):
         """
@@ -207,8 +207,9 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_3_wacres = TelemacFile(vnv_3_wacres,bnd_file=bnd3_wacgeo)
 
         #Plotting mesh
-        vnv_plot2d('BOTTOM',
+        vnv_plot2d('',
                    res_vnv_1_t3dgeo,
+                   xlim=[-200, 1200],
                    plot_mesh=True,
                    annotate_bnd=True,
                    fig_size=(9, 4),
@@ -254,7 +255,7 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/HM0')
+                   fig_name='img/HM01')
 
 
         # Plotting vertical split
@@ -296,7 +297,7 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
-                   fig_name='img/HM03D')
+                   fig_name='img/HM03')
         res_vnv_1_wacres.close()
         res_vnv_1_t3dres.close()
         res_vnv_1_t3dgeo.close()
