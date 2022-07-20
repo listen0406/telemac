@@ -26,6 +26,7 @@ import matplotlib.tri as mtri
 from telapy.api.t2d import Telemac2d
 from telapy.tools.driven_utils import shell_cmd
 from telapy.tools.ensemble_utils import EnsFields, EnsObs
+from telaty.tools.parse_threshold import parse_threshold, detect_threshold
 from execution.telemac_cas import TelemacCas
 from data_manip.extraction.telemac_file import TelemacFile
 from postel.plot2d import *
@@ -69,6 +70,10 @@ class Telemac2DStudy(object):
         - 'user lib'       : full path of the dyn. library containing the compiled fotran file
                              If not present it will be created, if needed it will be updated
                              [default 'libuser_fortran.so' in current directory]
+        - 'wet threshold'  : Minimum water height for considering a location wet
+                             Could be expressed as a number (in meters) or as a string
+                             containing the substring mm, cm, mt, m
+                             [default 0.0 mt]
         - 'workdir prefix' : prefix for the working space of each member.
                              Actual working space name is completed by the member rank.
                              [default 't2d_wkdir' giving t2d_wkdir_00000 t2d_wkdir_00001 etc]
@@ -95,6 +100,7 @@ class Telemac2DStudy(object):
         self.t2d_tune = None
         self.t2d_user = None
         self.t2d_libu = 'libuser_fortran.so'
+        self.t2d_wetthr = 0.0
         self.t2d_wdir = 't2d_wkdir'
         # Reformat keys to lowercase single spacing
         settings_dict = {' '.join(k.lower().split()): v for k, v in settings_dict.items()}
@@ -131,6 +137,8 @@ class Telemac2DStudy(object):
             self.t2d_libu = settings_dict['user lib']
         if self.t2d_libu is not None:
             self.t2d_libu = os.path.realpath(self.t2d_libu)
+        if 'wet threshold' in settings_dict:
+            self.t2d_wetthr = parse_threshold(settings_dict['wet threshold'])
         if 'workdir prefix' in settings_dict:
             self.t2d_wdir = settings_dict['workdir prefix']
 
@@ -1412,13 +1420,13 @@ class Telemac2DStudy(object):
                         field = np.sqrt(field**2.+fieldv**2.)
                 if var.upper()[0] == 'H':
                     field = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
-                if var.upper() == 'Z':
+                if var.upper()[0] == 'Z':
                     fieldh = self.t2d.mpi_get_array('MODEL.WATERDEPTH', root=0)
                     if self.t2d_mast:
                         field = fieldh + self.t2d_zref
                 if self.t2d_mast:
                     fld_interp = mtri.LinearTriInterpolator(self.t2d_mtri, field)
-                    if var.upper() == 'Z':
+                    if var.upper()[0] == 'Z':
                         fldh_interp = mtri.LinearTriInterpolator(self.t2d_mtri, fieldh)
                     instrs = [' '.join(k.lower().split()) for k in slot[var]['instr']]
                     points = slot[var]['pos']
@@ -1426,7 +1434,7 @@ class Telemac2DStudy(object):
                     self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
                     # Distinguish in situ observations from averaged observations
                     ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
-                    ave_id = [i for i in range(len(points)) if 'swot' in instrs[i]]
+                    ave_id = [i for i in range(len(points)) if 'alti' in instrs[i]]
                     flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
                     if len(ins_id) + len(ave_id) + len(flo_id) != len(points):
                         raise ValueError("Detected non valid instrument type at time "+str(curr_time))
@@ -1445,14 +1453,19 @@ class Telemac2DStudy(object):
                                       dtype=np.float64) + ins_bias
                     # Interpolate averaged observations
                     for i in ave_id:
-                        if var.upper() == 'Z':
+                        if var.upper()[0] == 'Z':
+                            has_threshold, _, _ = detect_threshold(var[1:])
+                            if has_threshold:
+                                wet_threshold = parse_threshold(var[1:])
+                            else:
+                                wet_threshold = self.t2d_wetthr
                             mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
                                                           [pt[1] for pt in locs[i]]).tolist(),
                                               dtype=np.float64)
                             self.Hx_inst[curr_time][var][i] = \
                                     np.ma.array(fld_interp([pt[0] for pt in locs[i]],
                                                            [pt[1] for pt in locs[i]]).tolist(),
-                                                mask=np.logical_or(np.isnan(mask_h), mask_h <= 0.),
+                                                mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
                                                 dtype=np.float64).mean()
                             del mask_h
                         else:
@@ -1462,13 +1475,12 @@ class Telemac2DStudy(object):
                                                         dtype=np.float64))
                     # Count flood observations
                     for i in flo_id:
-                        v = var.lower()
-                        if v[0] == 'h' and 'cm' in v:
-                            wet_threshold = 0.01*float(v[1:].replace('cm',''))
-                        elif v[0] == 'h' and 'mt' in v:
-                            wet_threshold = float(v[1:].replace('mt',''))
+                        if var.upper()[0] == 'H':
+                            has_threshold, _, _ = detect_threshold(var[1:])
+                        if has_threshold:
+                            wet_threshold = parse_threshold(var[1:])
                         else:
-                            wet_threshold = 0.0
+                            wet_threshold = self.t2d_wetthr
                         mask_h = np.array(fld_interp([pt[0] for pt in locs[i]],
                                                      [pt[1] for pt in locs[i]]).tolist(),
                                           dtype=np.float64)
@@ -1477,7 +1489,7 @@ class Telemac2DStudy(object):
                                     float(len(locs[i]))
                         del mask_h
                     del fld_interp
-                    if var.upper() == 'Z':
+                    if var.upper()[0] == 'Z':
                         del fldh_interp
 
     def gather_obs(self):
