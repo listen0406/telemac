@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TOMAWAC : When Tomawac is coupled with telemac-2D or Telemac-3D the wind taken into account in Tomawac
+is the one coming from Telemac-2d or Telemc-3d
+
 TELEMAC-2D: fix parallel/sequential differences with tidal flats
 and no friction
 
