@@ -6,8 +6,8 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-GEOMETRY FILE = 'geo_tom_different-tel2tom.slf'
-BOUNDARY CONDITIONS FILE = 'geo_tom_different-tel2tom.cli'
+GEOMETRY FILE = 'geo_tom_different-tom2tel.slf'
+BOUNDARY CONDITIONS FILE = 'geo_tom_different-tom2tel.cli'
 2D RESULTS FILE = 'tom_littoral.slf'
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS

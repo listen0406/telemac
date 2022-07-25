@@ -17,8 +17,8 @@ SISYPHE STEERING FILE     = 'sis_littoral.cas'
 COUPLING PERIOD FOR SISYPHE = 10
 /
 FORTRAN FILE              = 'T2D_user_fortran'
-BOUNDARY CONDITIONS FILE  = 'geo_t2d_contTom-tom2tel.cli'
-GEOMETRY FILE             = 'geo_t2d_contTom-tom2tel.slf'
+BOUNDARY CONDITIONS FILE  = 'geo_t2d_contTom-tel2tom.cli'
+GEOMETRY FILE             = 'geo_t2d_contTom-tel2tom.slf'
 RESULTS FILE              = 't2d_littoral.slf'
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
