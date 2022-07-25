@@ -379,10 +379,10 @@ files: bief_def.f
   first_all_biefobj.f
   allblo_in_block.f
   matrbl.f
-  dot.f
   dot_comp.f
-  p_dot.f
+  dot_l.f
   p_dotpair.f
+  p_dot_l.f
   p_dots.f
   cgsqua.f
   des11.f
@@ -515,6 +515,7 @@ files: bief_def.f
   stoseg.f
   stoseg41.f
   stoseg51.f
+  dot.f
   vecle3.f
   vecle4.f
   vecle6.f
@@ -947,6 +948,7 @@ files: declarations_parallel.F
   interface_parallel.f
   p_wait_paraco.F
   p_dsumerr.F
+  p_dsumerrbis.F
   p_exit.F
   p_init.F
   p_mpi_type_commit.F
@@ -1251,6 +1253,7 @@ files: friction_def.f
   spectre.f
   user_preres_telemac2d.f
   preres_telemac2d.f
+  user_dragfo.f
   dragfo.f
   fricti.f
   rotne0.f

@@ -35,25 +35,20 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION ERR, ACCERR1, ACCERR2
-      INTEGER I, NB_V
+      DOUBLE PRECISION ERR, ACCERR
+      INTEGER I
 !
 !-----------------------------------------------------------------------
 !
       RES=0.D0
       ERR=0.D0
-      ACCERR1=0.D0
-      ACCERR2=0.D0
-      NB_V=N/2
+      ACCERR=0.D0
 
-      DO I = 1 , NB_V
-        CALL twoSum_d(RES,P(I*2-1),RES,ERR)
-        ACCERR1 = ACCERR1 + ERR
-
-        ACCERR2 = ACCERR2 + P(I*2)
+      DO I = 1 , N
+        CALL twoSum_d(RES,P(I),RES,ERR)
+        ACCERR = ACCERR + ERR
       END DO
-      ACCERR1 = ACCERR1 + ACCERR2
-      RES= RES + ACCERR1
+      RES= RES + ACCERR
 !
 !
 !-----------------------------------------------------------------------

@@ -8,8 +8,11 @@
 ! PARALLEL   V7P3                                  24/02/2016
 !***********************************************************************
 !
-!brief    CALCULATE A COMPENSATED SUM OF A VECTOR.
-!
+!brief    CALCULATE A COMPENSATED SUM OF A VECTOR FOR P_DSUMERRBIS.
+!       
+!      THE SIZE OF P IS N, WITH N=2*NB_V AND NB_V IS THE NUMBER OF
+!      PARTS.
+!      WE HAVE [VALUE_1,ERR_1,VALUE_2,ERR_2,...,VALUE_NB_V,ERR_NB_V]
 !history  R.NHEILI (Univerte de Perpignan, DALI)
 !+        24/02/2016
 !+        V7P3
@@ -21,6 +24,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
+      USE LIBEFT
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -31,36 +35,27 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION R(N)
-      DOUBLE PRECISION TMP, TMP2
-      INTEGER I
+      DOUBLE PRECISION ERR, ACCERR1, ACCERR2
+      INTEGER I, NB_V
 !
 !-----------------------------------------------------------------------
 !
       RES=0.D0
-      R=P
-      DO I = 2 , N
-        TMP = R(I)
-        TMP2 = R(I-1)
-        CALL TWOSUM1(TMP,R(I-1),R(I),TMP2)
+      ERR=0.D0
+      ACCERR1=0.D0
+      ACCERR2=0.D0
+      NB_V=N/2
+
+      DO I = 1 , NB_V
+        CALL twoSum_d(RES,P(I*2-1),RES,ERR)
+        ACCERR1 = ACCERR1 + ERR
+
+        ACCERR2 = ACCERR2 + P(I*2)
       END DO
-      DO I = 1 , N-1
-        RES=RES+R(I)
-      END DO
-      RES=RES+R(N)
+      ACCERR1 = ACCERR1 + ACCERR2
+      RES= RES + ACCERR1
 !
 !
 !-----------------------------------------------------------------------
 !
-      END
-      SUBROUTINE TWOSUM1(A,B,X,Y)
-
-      DOUBLE PRECISION, INTENT(IN)  :: A,B
-      DOUBLE PRECISION, INTENT(OUT) :: X,Y
-      DOUBLE PRECISION Z, XOUT
-      XOUT=A+B
-      Z=XOUT-A
-      Y=(A-(XOUT-Z))+(B-Z)
-      X = XOUT
-
       END

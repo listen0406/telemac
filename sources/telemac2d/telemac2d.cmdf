@@ -331,8 +331,9 @@ files: bief_def.f
   matrbl.f
   allblo_in_block.f
   dot_comp.f
-  p_dot.f
+  dot_l.f
   p_dotpair.f
+  p_dot_l.f
   p_dots.f
   cgsqua.f
   des11.f
@@ -847,6 +848,7 @@ files: declarations_parallel.F
   p_mpi_alltoall.F
   p_mpi_type_free.F
   p_dsumerr.F
+  p_dsumerrbis.F
   p_dmin_array.F
 
 [sisyphe]
@@ -1029,6 +1031,7 @@ files: friction_def.f
   user_analytical_solution.f
   error_computation.F
   assignstr.f
+  user_dragfo.f
   dragfo.f
   fricti.f
   cost_function.f

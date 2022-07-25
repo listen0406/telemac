@@ -60,11 +60,12 @@
 !| Y              |-->| BIEF_OBJ STRUCTURE (MAY BE A BLOCK)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
+      USE LIBEFT
       USE BIEF, EX_P_DOTS => P_DOTS
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE DECLARATIONS_SPECIAL
-      USE INTERFACE_PARALLEL, ONLY : P_SUM, P_DSUMERR
+      USE INTERFACE_PARALLEL, ONLY : P_SUM, P_DSUMERR, P_DSUMERRBIS
       IMPLICIT NONE
 !
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -76,6 +77,7 @@
 !
       INTEGER NPX,IBL,TYPX
       DOUBLE PRECISION PAIR(2),P_ERR
+      DOUBLE PRECISION PAIRBIS(2), ACCERR
 !
 !-----------------------------------------------------------------------
 !
@@ -83,35 +85,83 @@
 !
 !-----------------------------------------------------------------------
 !
-!  CASE WHERE THE STRUCTURES ARE BLOCKS
+!
+! Algo original :
+! Il y a 8 cas :
+!   4 cas AVEC structure par block
+!     séquentiel :
+!       - non compensé             : dot
+!       - compensé                 : dot_comp
+!     parallèle prit en compte
+!       - non compensé             : p_dot
+!       - compensé                 : p_dotpair
+!
+!   4 cas SANS structure par block
+!     non compensé :
+!       - séquentiel               : dot
+!       - parallèle prit en compte : p_dot
+!     compensé :
+!       - séquentiel               : dot_comp
+!       - parallèle prit en compte : p_dotpair
+!
+!
+! Nouvel algo :
+! Il y a 8 cas :
+!   4 cas AVEC structure par block
+!     non compensé :
+!       - séquentiel               : dot
+!       - parallèle prit en compte : p_dot
+!     compensé :
+!       - séquentiel               : dot_comp
+!       - parallèle prit en compte : p_dotpair
+!
+!   4 cas SANS structure par block
+!     non compensé :
+!       - séquentiel               : dot
+!       - parallèle prit en compte : p_dot
+!     compensé :
+!       - séquentiel               : dot_comp
+!       - parallèle prit en compte : p_dotpair
+!
+!
 !
       PAIR=0.D0
+      PAIRBIS=0.D0
+      P_ERR = 0.D0
+      ACCERR = 0.D0
+!
+!  CASE WHERE THE STRUCTURES ARE BLOCKS
       IF(TYPX.EQ.4) THEN
 !
         P_DOTS = 0.D0
-        P_ERR = 0.D0
-!
-        IF(NCSIZE.LE.1.OR.NPTIR.EQ.0) THEN
-          IF (MODASS .EQ. 1) THEN
+        IF (MODASS .EQ. 1) THEN
+          IF(NCSIZE.LE.1.OR.NPTIR.EQ.0) THEN
             DO IBL = 1 , X%N
-              P_DOTS=P_DOTS+DOT(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
-     &                                          Y%ADR(IBL)%P%R)
+              CALL DOT_L(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
+     &                   Y%ADR(IBL)%P%R,PAIRBIS)
+              CALL twoSum_d(P_DOTS,PAIRBIS(1),P_DOTS,P_ERR)
+              ACCERR = ACCERR + (P_ERR + PAIRBIS(2))
             ENDDO
-          ELSEIF (MODASS .EQ. 3) THEN
+            PAIRBIS(1)=P_DOTS
+            PAIRBIS(2)=ACCERR
+          ELSE
+            DO IBL = 1 , X%N
+              CALL P_DOT_L(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
+     &                   Y%ADR(IBL)%P%R,
+     &                   MESH%IFAC%I,PAIRBIS)
+              CALL twoSum_d(P_DOTS,PAIRBIS(1),P_DOTS,P_ERR)
+              ACCERR = ACCERR + (P_ERR + PAIRBIS(2))
+            ENDDO
+            PAIRBIS(1)=P_DOTS
+            PAIRBIS(2)=ACCERR
+          ENDIF
+        ELSEIF (MODASS .EQ. 3) THEN
+          IF(NCSIZE.LE.1.OR.NPTIR.EQ.0) THEN
             DO IBL = 1 , X%N
               P_DOTS=P_DOTS+DOT_COMP(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
      &                                          Y%ADR(IBL)%P%R)
             ENDDO
-          ENDIF
-
-        ELSE
-          IF (MODASS .EQ. 1) THEN
-            DO IBL = 1 , X%N
-              P_DOTS=P_DOTS+P_DOT(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
-     &                                            Y%ADR(IBL)%P%R,
-     &                                            MESH%IFAC%I)
-            ENDDO
-          ELSEIF (MODASS .EQ. 3) THEN
+          ELSE
             DO IBL = 1 , X%N
               CALL P_DOTPAIR(X%ADR(IBL)%P%DIM1,X%ADR(IBL)%P%R,
      &                                   Y%ADR(IBL)%P%R,
@@ -142,9 +192,9 @@
 !
         IF (MODASS .EQ. 1) THEN
           IF(NCSIZE.LE.1.OR.NPTIR.EQ.0) THEN
-            P_DOTS=DOT(NPX,X%R,Y%R)
+            CALL DOT_L(NPX,X%R,Y%R,PAIRBIS)
           ELSE
-            P_DOTS=P_DOT(NPX,X%R,Y%R,MESH%IFAC%I)
+            CALL P_DOT_L(NPX,X%R,Y%R,MESH%IFAC%I,PAIRBIS)
           ENDIF
         ELSEIF (MODASS .EQ. 3) THEN
           IF(NCSIZE.LE.1.OR.NPTIR.EQ.0) THEN
@@ -179,7 +229,11 @@
 ! FINAL SUM ON ALL THE SUB-DOMAINS
 !
       IF (MODASS .EQ. 1) THEN
-        IF(NCSIZE.GT.1) P_DOTS = P_SUM(P_DOTS)
+        IF(NCSIZE.GT.1) THEN 
+          P_DOTS = P_DSUMERRBIS(PAIRBIS)
+        ELSE
+          P_DOTS = PAIRBIS(1)+PAIRBIS(2)
+        ENDIF
       ELSEIF (MODASS .EQ. 3) THEN
         IF(NCSIZE.GT.1) P_DOTS = P_DSUMERR(PAIR)
       ENDIF

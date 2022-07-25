@@ -39,12 +39,12 @@
 !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 !
       DOUBLE PRECISION :: ACCERR,PROD,ERR1,ERR2
-      DOUBLE PRECISION :: DOT
+      DOUBLE PRECISION :: TMP_DOT
       INTEGER I
 !
 !-----------------------------------------------------------------------
 !
-      DOT=0.D0
+      TMP_DOT=0.D0
       ACCERR=0.D0
       PROD=0.D0
       ERR1=0.D0
@@ -57,10 +57,10 @@
 !
       DO I = 1 , NPOIN
         CALL TWOPROD(X(I),Y(I)*IFAC(I),PROD,ERR1)
-        CALL TWOSUM(DOT,PROD,DOT,ERR2)
+        CALL TWOSUM(TMP_DOT,PROD,TMP_DOT,ERR2)
         ACCERR=ACCERR+(ERR2+ERR1)
       END DO
-      CALL TWOSUM(DOT,ACCERR,PAIR(1),PAIR(2))
+      CALL TWOSUM(TMP_DOT,ACCERR,PAIR(1),PAIR(2))
 !-----------------------------------------------------------------------
 !
       RETURN
