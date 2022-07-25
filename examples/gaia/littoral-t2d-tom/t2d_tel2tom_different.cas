@@ -16,8 +16,8 @@ COUPLING PERIOD FOR TOMAWAC = 10
 GAIA STEERING FILE     = 'gai_littoral.cas'
 /
 FORTRAN FILE              = 'T2D_user_fortran'
-BOUNDARY CONDITIONS FILE  = 'geo_t2d_different-tom2tel.cli'
-GEOMETRY FILE             = 'geo_t2d_different-tom2tel.slf'
+BOUNDARY CONDITIONS FILE  = 'geo_t2d_different-tel2tom.cli'
+GEOMETRY FILE             = 'geo_t2d_different-tel2tom.slf'
 RESULTS FILE              = 't2d_littoral.slf'
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
