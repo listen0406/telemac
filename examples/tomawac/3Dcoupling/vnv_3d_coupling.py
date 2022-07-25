@@ -88,6 +88,38 @@ class VnvStudy(AbstractVnvStudy):
                        cas=cas)
         del cas
         
+        # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
+        self.add_study('vnv_9',
+                       'telemac3d',
+                       't3d_littoral_same.cas')
+
+
+        # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
+        cas = TelemacCas('t3d_littoral_same.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_10',
+                       'telemac3d',
+                       't3d_littoral_same_par.cas',
+                       cas=cas)
+        del cas
+        
+
+        # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
+        self.add_study('vnv_11',
+                       'telemac3d',
+                       't3d_3Dcoupling_same.cas')
+
+
+        # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
+        cas = TelemacCas('t3d_3Dcoupling_same.cas', get_dico('telemac3d'))
+        cas.set('PARALLEL PROCESSORS', 4)
+
+        self.add_study('vnv_12',
+                       'telemac3d',
+                       't3d_3Dcoupling_same_par.cas',
+                       cas=cas)
+        del cas
 
 
     def _check_results(self):
@@ -183,6 +215,46 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison between sequential and parallel for WAC.
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_8:WACRES',
+                            eps=[1e-8])
+        
+        # TEL2TOM COUPLING Comparison with a reference for T3D.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'f3d_littoral.slf',
+                             eps=[1e-8])
+ 
+        # TEL2TOM COUPLING Comparison with a reference for WAC
+        self.check_epsilons('vnv_9:WACRES',
+                            'fom_littoral.slf',
+                            eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
+        self.check_epsilons('vnv_9:T3DRES',
+                            'vnv_10:T3DRES',
+                            eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
+        self.check_epsilons('vnv_9:WACRES',
+                            'vnv_10:WACRES',
+                            eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison with a reference for T3D.
+        self.check_epsilons('vnv_11:T3DRES',
+                            'f3d_littoralcoup.slf',
+                             eps=[1e-8])
+ 
+        # TEL2TOM COUPLING Comparison with a reference for WAC
+        self.check_epsilons('vnv_11:WACRES',
+                            'fom_couplittoral.slf',
+                            eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
+        self.check_epsilons('vnv_11:T3DRES',
+                            'vnv_12:T3DRES',
+                            eps=[1e-8])
+
+        # TEL2TOM COUPLING Comparison between sequential and parallel for WAC.
+        self.check_epsilons('vnv_11:WACRES',
+                            'vnv_12:WACRES',
                             eps=[1e-8])
 
     def _post(self):
