@@ -66,10 +66,11 @@
 !
       DO I = 1 , NPOIN
       !   P_DOT = P_DOT + X(I)*Y(I)*IFAC(I)
+      ! On ne compense pas cette opération parce que IFAC(I)= 0 ou 1
         TMP = Y(I)*IFAC(I)
         CALL twoProdSum_d (X(I), TMP, P_DOT_TMP, P_DOT_TMP, ERR1)
         ACCERR = ACCERR + ERR1
-        ! write(*,*) "IFAC(I) = ", IFAC(I)
+        
         ! CALL twoProd_d(X(I),Y(I),TMP,ERR1)
         ! CALL twoProd_d(TMP,IFAC(I),TMP,ERR2)
         ! CALL twoSum_d(P_DOT_TMP,TMP,P_DOT_TMP,ERR3)
