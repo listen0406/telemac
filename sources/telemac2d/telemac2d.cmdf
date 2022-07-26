@@ -1054,10 +1054,12 @@ files: friction_def.f
   bilant1.f
   bord_gen.f
   debimp.f
-  dis_sta_cur.f
   read_fic_frliq.f
+  dedx.f
+  dis_sta_cur.f
   user_q.f
   q.f
+  read_bin_frliq2d.f
   user_sl.f
   sl.f
   sta_dis_cur.f
@@ -1150,6 +1152,7 @@ files: friction_def.f
   spectre.f
   user_preres_telemac2d.f
   preres_telemac2d.f
+  neumann.f
   rotne0.f
   propag.F
   propag_adj.f

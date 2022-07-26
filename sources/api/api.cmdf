@@ -1163,10 +1163,12 @@ files: friction_def.f
   bilant1.f
   bord_gen.f
   debimp.f
-  dis_sta_cur.f
   read_fic_frliq.f
+  dedx.f
+  dis_sta_cur.f
   user_q.f
   q.f
+  read_bin_frliq2d.f
   user_sl.f
   sl.f
   sta_dis_cur.f
@@ -1261,6 +1263,7 @@ files: friction_def.f
   user_dragfo.f
   dragfo.f
   fricti.f
+  neumann.f
   rotne0.f
   propag.F
   cost_function.f

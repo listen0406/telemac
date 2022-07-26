@@ -110,8 +110,8 @@
      &                                  FLUX_BOUNDARIES,MAXFRO,FRTYPE,
      &                                  TIDALTYPE,RELAX_STA_DIS,
      &                                  SECCURRENTS,
-!imdc-abr
-     &                                T2D_FILES, T2DFO1, DEBUG, NIT, DT
+     &                                T2D_FILES, T2DFO1, DEBUG, NIT, DT,
+     &        DEDXBOR
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_PARALLEL, ONLY : P_MAX,P_MIN
@@ -338,6 +338,7 @@
           ENDDO
         ENDIF
       ENDIF
+<<<<<<< HEAD
 !
       ENDDO ! K
 
@@ -353,6 +354,9 @@
      & T2D_FILES(T2DFO1)%LU,DEBUG,NIT*DT)
       ENDIF
 
+=======
+      DEJA_WARN = .TRUE.
+>>>>>>> 447f9dfb8 (neumann boundaries t2d)
 !
 !-----------------------------------------------------------------------
 !

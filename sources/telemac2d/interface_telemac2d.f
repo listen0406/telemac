@@ -2632,6 +2632,15 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        DOUBLE PRECISION FUNCTION DEDX( I , N )
+        IMPLICIT NONE
+        INTEGER, INTENT(IN) :: I,N
+        END FUNCTION
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE SMAGOR
      &(VISC,U,V,MESH,T1,T2,T3,T4,MSK,MASKEL,PROPNU)
       USE BIEF_DEF
