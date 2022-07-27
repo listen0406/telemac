@@ -10,7 +10,6 @@ COUPLING PERIOD FOR TOMAWAC = 10
 TOMAWAC STEERING FILE = 'tom_3Dcouplittoral_diff.cas'
 BOUNDARY CONDITIONS FILE : geo_t3d_littoral.cli
 GEOMETRY FILE          : geo_t3d_tel2tom_diff.slf
-FORTRAN FILE=user_fortran
 3D RESULT FILE : r3d_couplittoral_diff.slf
 2D RESULT FILE : r2d_couplittoral_diff.slf
 

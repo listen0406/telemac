@@ -7,8 +7,6 @@ DEBUGGER = 0
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-LIMIT SPECTRUM MODIFIED BY USER = YES
-
 GEOMETRY FILE = 'geo_tom_littoral-tel2tom.slf'
 BOUNDARY CONDITIONS FILE = 'geo_tom_littoral-tel2tom.cli'
 2D RESULTS FILE = 'tom_3Dcouplittoral_same.slf'
@@ -28,7 +26,6 @@ FREQUENTIAL RATIO = 1.1007
 NUMBER OF FREQUENCIES = 12
 NUMBER OF DIRECTIONS = 12
 TIME STEP = 10.
-/ SO FAR NECESSARY FOR VALIDATION
 NUMBER OF TIME STEP = 100
 /--------------------------------------------------------------------
 / INITIAL CONDITIONS
