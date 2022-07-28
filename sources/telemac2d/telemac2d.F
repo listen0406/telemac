@@ -512,6 +512,22 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
+!     FOR READING SPALART ALLMARAS VISCOSITY IN SELAFIN FILES
+!
+      IF(ITURB.EQ.6) ALIRE(40) = 1
+!
+!     FOR READING 1/R IN SELAFIN FILES
+!
+      IF(SECCURRENTS) ALIRE(33) = 1
+!
+!     FOR READING DU,DV,DHN IN SELAFIN FILES
+!
+      IF(IORDRU.EQ.2) THEN
+        ALIRE(37) = 1
+        ALIRE(38) = 1
+      ENDIF
+      IF(IORDRH.EQ.2) ALIRE(39) = 1
+!
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
       IF(NADVAR.GT.0) THEN
@@ -1933,6 +1949,33 @@
 
 
 800   IF(PASS.EQ.1) RETURN
+!
+!=======================================================================
+!                      WRITES OUT THE RESTART FILE
+!=======================================================================
+!
+      IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+!
+!       OUTPUT FOR RESTART
+!
+        IF(RESTART_MODE.AND.T2D_FILES(T2DRST)%NAME(1:1).NE.' ') THEN
+          IF(RSTPRD.NE.0.AND.MOD(LT,RSTPRD).EQ.0) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+            CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                       T2D_FILES(T2DRST)%LU,AT,LT,1,RSTPRD,
+     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          ELSEIF(RESTART_RECORD.EQ.-1.AND.LT.EQ.TOTAL_ITER
+     &       .OR.RESTART_RECORD.NE.-1.AND.LT.EQ.RESTART_RECORD) THEN
+            IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART'
+            CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                       T2D_FILES(T2DRST)%LU,AT,LT,1,LT,
+     &                       SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+            IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+          ENDIF
+        ENDIF
+      ENDIF
+!
 !=======================================================================
 !                      WRITES OUT THE RESULTS
 !=======================================================================
@@ -1969,6 +2012,7 @@
      &            SORLEO,SORIMP,MAXVAR,TEXTE,PTINIG,PTINIL,
      &            IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP',LEO
+!
           IF(INCLUS(COUPLING,'KHIONE')) THEN
             IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
             CALL OUTPUT_KHIONE(

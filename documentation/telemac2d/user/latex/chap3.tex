@@ -18,7 +18,7 @@ of the computation,
 description of the type of each boundary,
 
 \item The previous computation file, which can give the initial state of the
-computation (case of a restart comoputation).
+computation (case of a restart computation).
 This is an optional file,
 
 \item The bottom topography file, containing the elevation of the bottom.
@@ -95,7 +95,10 @@ program \telfile{TELEMAC2D}.
 This is useful in case of crash, to locate the guilty subroutine,
 
 \item The sections output file, which contains the results of the
-``control sections'' computation.
+``control sections'' computation,
+
+\item The restart file, allowing to perform a restart computation without
+information loss.
 \end{itemize}
 
 In addition, the user can manage additional files:
@@ -160,6 +163,8 @@ The keywords involved are:
 \item \telkey{PREVIOUS COMPUTATION FILE FORMAT},
 
 \item \telkey{REFERENCE FILE FORMAT},
+
+\item \telkey{RESTART FILE FORMAT},
 
 \item \telkey{RESULTS FILE FORMAT},
 

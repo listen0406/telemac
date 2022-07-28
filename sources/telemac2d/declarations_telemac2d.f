@@ -841,7 +841,7 @@
 !     28/11/2017: 52   coupling with Nestor
 !     09/10/2020: 53   output weirs discharge
 !
-      INTEGER, PARAMETER :: MAXLU_T2D = 59
+      INTEGER, PARAMETER :: MAXLU_T2D = 60
 !
 !     GEOMETRY FILE NUMBER
 !
@@ -1016,6 +1016,10 @@
 !
       INTEGER T2DL93
 !
+!     RESTART FILE
+!
+      INTEGER T2DRST
+!
 !     GRAPHIC PRINTOUT PERIOD
 !
       INTEGER, TARGET ::  LEOPRD
@@ -1023,6 +1027,10 @@
 !     LISTING PRINTOUT PERIOD
 !
       INTEGER, TARGET :: LISPRD
+!
+!     PRINTOUT PERIOD FOR RESTART FILE
+!
+      INTEGER, TARGET :: RSTPRD
 !
 !     NUMBER OF TIME STEPS
 !
@@ -1378,6 +1386,10 @@
 !
       INTEGER, TARGET :: START_RECORD
 !
+!     RECORD NUMBER IN RESTART FILE
+!
+      INTEGER, TARGET :: RESTART_RECORD
+!
 !     NUMBER OF BREACHES
 !
       INTEGER NBRECH
@@ -1631,6 +1643,11 @@
 !
       LOGICAL SORLEO(MAXVAR),SORIMP(MAXVAR)
 !
+!     ARRAYS SAYING IF A VARIABLE IS TO BE PRINTED IN RESULTS FILE
+!     OR LISTING
+!
+      LOGICAL SOREST(MAXVAR),SORIS2(MAXVAR)
+!
 !     VARIABLE DENSITY. IF YES, DENSITY EFFECTS INCLUDED
 !
       LOGICAL ROVAR
@@ -1765,6 +1782,10 @@
 !     NOT THE MANDATORY ONES IN METEO_TELEMAC MODULE
 !
       LOGICAL FREE_ATMO
+!
+!     RESTART MODE (TO GENERATE A RESTART FILE)
+!
+      LOGICAL RESTART_MODE
 !
 !-----------------------------------------------------------------------
 !
@@ -2789,8 +2810,14 @@
       INTEGER IOPTAN_T2D
 
       INTEGER JJJJ
+!                 U V   H S B       K E D
       INTEGER :: ALIRE(MAXVAR) = (/
-     &            1,1,0,1,1,1,0,0,0,1,1,1,(0,JJJJ=13,MAXVAR) /)
+     &            1,1,0,1,1,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+!                                 D
+!                                 H
+     &            0,0,0,0,0,0,0,0,1,(0,JJJJ=37,MAXVAR) /)
+!      INTEGER :: ALIRE(MAXVAR) = (/
+!     &            1,1,0,1,1,1,0,0,0,1,1,1,(0,JJJJ=13,MAXVAR) /)
 !     ADVECTION FIELD USED FOR SISYPHE CALL
 !
       TYPE(BIEF_OBJ), POINTER :: USIS,VSIS
