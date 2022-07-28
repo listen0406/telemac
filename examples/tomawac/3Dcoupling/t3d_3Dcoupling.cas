@@ -3,6 +3,7 @@ TITLE = 'TELEMAC 3D : COUPLAGE TOMAWAC'
 /----------------------------------------------------------------------/
 / COUPLING WITH TOMAWAC                                                /
 /----------------------------------------------------------------------/
+FORTRAN FILE : user_fortran
 WAVE DRIVEN CURRENTS = YES
 COUPLING WITH = 'TOMAWACT3D'
 COUPLING PERIOD FOR TOMAWAC = 10

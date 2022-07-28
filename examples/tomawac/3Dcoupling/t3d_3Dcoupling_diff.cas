@@ -4,6 +4,7 @@ DEBUGGER :0
 /----------------------------------------------------------------------/
 / COUPLING WITH TOMAWAC                                                /
 /----------------------------------------------------------------------/
+FORTRAN FILE : user_fortran
 WAVE DRIVEN CURRENTS = YES
 COUPLING WITH = 'TOMAWACT3D2'
 COUPLING PERIOD FOR TOMAWAC = 10
