@@ -26,7 +26,7 @@ import matplotlib.tri as mtri
 from telapy.api.t2d import Telemac2d
 from telapy.tools.driven_utils import shell_cmd
 from telapy.tools.ensemble_utils import EnsFields, EnsObs
-from telaty.tools.parse_threshold import parse_threshold, detect_threshold
+from telapy.tools.parse_threshold import parse_threshold, detect_threshold
 from execution.telemac_cas import TelemacCas
 from data_manip.extraction.telemac_file import TelemacFile
 from postel.plot2d import *
@@ -1434,9 +1434,10 @@ class Telemac2DStudy(object):
                     self.Hx_inst[curr_time][var] = np.zeros(len(points),dtype=np.float64)
                     # Distinguish in situ observations from averaged observations
                     ins_id = [i for i in range(len(points)) if 'in situ' in instrs[i]]
-                    ave_id = [i for i in range(len(points)) if 'alti' in instrs[i]]
+                    ave_id = [i for i in range(len(points)) if 'swot' in instrs[i] or 'avg' in instrs[i]]
+                    med_id = [i for i in range(len(points)) if 's6' in instrs[i] or 'median' in instrs[i]]
                     flo_id = [i for i in range(len(points)) if 'flood' in instrs[i]]
-                    if len(ins_id) + len(ave_id) + len(flo_id) != len(points):
+                    if len(ins_id) + len(ave_id) + len(med_id) + len(flo_id) != len(points):
                         raise ValueError("Detected non valid instrument type at time "+str(curr_time))
                     # Interpolate in situ observations
                     if ins_id:
@@ -1473,6 +1474,28 @@ class Telemac2DStudy(object):
                                     np.nanmean(np.array(fld_interp([pt[0] for pt in locs[i]],
                                                                    [pt[1] for pt in locs[i]]).tolist(),
                                                         dtype=np.float64))
+                    # Interpolate median observations
+                    for i in med_id:
+                        if var.upper()[0] == 'Z':
+                            has_threshold, _, _ = detect_threshold(var[1:])
+                            if has_threshold:
+                                wet_threshold = parse_threshold(var[1:])
+                            else:
+                                wet_threshold = wetthr
+                            mask_h = np.array(fldh_interp([pt[0] for pt in locs[i]],
+                                                          [pt[1] for pt in locs[i]]).tolist(),
+                                              dtype=np.float64)
+                            self.Hx_inst[curr_time][var][i] = \
+                               np.ma.median(np.ma.array(fld_interp([pt[0] for pt in locs[i]],
+                                                                   [pt[1] for pt in locs[i]]).tolist(),
+                                            mask=np.logical_or(np.isnan(mask_h), mask_h <= wet_threshold),
+                                            dtype=np.float64))
+                            del mask_h
+                        else:
+                            self.Hx_inst[curr_time][var][i] = \
+                               np.nanmedian(np.array(fld_interp([pt[0] for pt in locs[i]],
+                                                                [pt[1] for pt in locs[i]]).tolist(),
+                                                     dtype=np.float64))
                     # Count flood observations
                     for i in flo_id:
                         if var.upper()[0] == 'H':
