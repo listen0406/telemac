@@ -125,13 +125,13 @@ In order to avoid entering the token each time you push to the repository, you
 need to enter the following command to store your credentials:
 \begin{small}
 \begin{lstlisting}
-$ git config --global --credential.helper store
+$ git config --global credential.helper store
 \end{lstlisting}
 \end{small}
 
 Then, the token is to be written to \$HOME/.git-credentials in the following
 form:\\
-\url{https://oauth2:T<TOKEN>@gitlab.pam-retd.fr}\\
+\url{https://oauth2:<TOKEN>@gitlab.pam-retd.fr}\\
 Of course, you will need to replace \important{<TOKEN>} with your own token.\\
 
 From here you can work.

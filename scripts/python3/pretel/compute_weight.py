@@ -112,8 +112,8 @@ def connect_tel2tom(tel_file, tom_file,
     xy_t2d = np.vstack((x_t2d, y_t2d)).T
     xy_tom = np.vstack((x_tom, y_tom)).T
 
-    # tel2tom
-    print("  ~> Building tel2tom")
+    # tom2tel
+    print("  ~> Building tom2tel")
     if contour_tom is not None:
         # Select points within contour
         poly_tom = import_poly_from_i2sfile(contour_tom)
@@ -124,8 +124,8 @@ def connect_tel2tom(tel_file, tom_file,
     root, ext = path.splitext(tom_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
 
-    res_file = root+'-tel2tom'+ext
-    res_bnd_file = root+'-tel2tom'+bnd_ext
+    res_file = root+'-tom2tel'+ext
+    res_bnd_file = root+'-tom2tel'+bnd_ext
 
     if path.exists(res_file):
         remove(res_file)
@@ -141,8 +141,8 @@ def connect_tel2tom(tel_file, tom_file,
     res.close()
     print("  - Created {} and {}".format(res_file, res_bnd_file))
 
-    # tom2tel
-    print("  ~> Building tom2tel")
+    # tel2tom
+    print("  ~> Building tel2tom")
     if contour_tel is not None:
         # Select points within contour
         poly_tel = import_poly_from_i2sfile(contour_tel)
@@ -153,8 +153,8 @@ def connect_tel2tom(tel_file, tom_file,
     root, ext = path.splitext(tel_file)
     bnd_ext = ".cli" if ext == ".slf" else ".bnd"
 
-    res_file = root+'-tom2tel'+ext
-    res_bnd_file = root+'-tom2tel'+bnd_ext
+    res_file = root+'-tel2tom'+ext
+    res_bnd_file = root+'-tel2tom'+bnd_ext
 
     if path.exists(res_file):
         remove(res_file)

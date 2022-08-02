@@ -5,7 +5,7 @@
      &  (NAMETRAC,NTRAC,MAXTRA,PROCESS)
 !
 !***********************************************************************
-! WAQTEL      V8P3
+! WAQTEL      V8P4
 !***********************************************************************
 !
 !brief    Gives names to tracers added by the water quality
@@ -113,6 +113,8 @@
         IND_C = 0     ! MICRO POLLUTANT
         IND_CSS = 0   ! ABS. SUSP. LOAD.
         IND_CSF = 0   ! ABSORB. BED SED.
+        IND_CSS2 = 0  ! ABS. SUSP. LOAD.2
+        IND_CSF2 = 0  ! ABSORB. BED SED.2
 
 !
       ELSE IF( PROCESS*INT(WAQPROCESS/PROCESS).NE.WAQPROCESS ) THEN
@@ -437,6 +439,30 @@
           RANKTR(WAQTR) = IND_CSF
         ENDIF
         RANK_MICRO(5) = IND_CSF
+!
+        IF( KIN_MICROPOL.EQ.2 ) THEN
+!
+!         6. ~~> ABS. SUSP. LOAD.2
+          IF( IND_CSS2.EQ.0 ) THEN
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
+     &        IND_CSS2,.TRUE.,
+     &        'MES ABSORBEE2    ','ABS. SUSP. LOAD2','   mg/l         ')
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = IND_CSS2
+          ENDIF
+          RANK_MICRO(6) = IND_CSS2
+!
+!         7. ~~> ABSORB. BED SED.2
+          IF( IND_CSF2.EQ.0 ) THEN
+            CALL ADDTRACER(NAMETRAC,NTRAC,MAXTRA,
+     &        IND_CSF2,.TRUE.,
+     &        'SED. FOND. ABS.2 ','ABSORB. BED SED2','   mg/l         ')
+            WAQTR = WAQTR + 1
+            RANKTR(WAQTR) = IND_CSF2
+          ENDIF
+          RANK_MICRO(7) = IND_CSF2
+!
+        ENDIF
 !
       ENDIF
 !

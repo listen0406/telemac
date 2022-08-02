@@ -84,7 +84,7 @@
 !
 !     READS THE STEERING FILE
 !
-      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+      CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY,PART=-1)
 !
 !-----------------------------------------------------------------------
 !

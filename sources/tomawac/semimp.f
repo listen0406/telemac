@@ -5,7 +5,7 @@
      & (F    , CF   ,  XK   ,  NF   , NDIRE, NPOIN2,
      &  IANGNL,TSTOT,  TSDER,  TOLD , TNEW,  Z0NEW, TWNEW,
      &  TAUX1, TAUX2,  TAUX3,  TAUX4, TAUX5, TAUX6, TAUX7,
-     &  MDIA,  IANMDI, COEMDI, FBOR)
+     &  MDIA,  IANMDI, COEMDI, FBOR, PART)
 !
 !***********************************************************************
 ! TOMAWAC   V7P3
@@ -115,7 +115,9 @@
      &  VEGETATION, CBAJ, SDSCU,FREQ, DFREQ, DEPTH,
      &  TETA, TAILF, RAISF, NBOR, NPTFR, LIFBOR,
      &  TV1   ,TV2   , UV1, UV2, VV1, VV2, UV, VV,
-     &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN
+     &  TAUWAV,USOLD, USNEW, TWOLD, Z0OLD, AT, DTSI, INDIV, NVWIN,
+     &  WAC_CPL_RUN
+      
 ! FROM DECLARATION_TOMAWAC :
 ! DIAGHF          OPTION FOR SPECTRUM DIAGNOSTIC TAIL
 ! CBAJ            CHOICE OF THE CENTRAL FREQUENCY CALCULUS
@@ -181,6 +183,7 @@
       INTEGER, INTENT(IN) :: MDIA, IANMDI(*)
       DOUBLE PRECISION, INTENT(IN) ::  COEMDI(*)
       DOUBLE PRECISION, INTENT(IN)   :: FBOR(NPTFR,NDIRE,NF)
+      INTEGER,          INTENT(IN)      :: PART
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -300,7 +303,7 @@
      &                  UV1,UV2,VV1,VV2,VV1,VV2,INDIV,
      &                  'WIND   ',NVWIN,TEXVEB,TROUVE,UNITVEB,PHASVEB)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE NOUDON'
-          ELSE
+          ELSEIF (PART.NE.WAC_CPL_RUN) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE ANAVEN'
             CALL ANAVEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE ANAVEN'

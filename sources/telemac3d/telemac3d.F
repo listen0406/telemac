@@ -233,8 +233,9 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS,TAIR
-      USE DECLARATIONS_WAQTEL, ONLY : WAQPROCESS,IND_SF,IND_CSF,IND_SS,
-     &                                IND_CSS
+      USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
+     &                               IND_CSS,IND_CSS2,IND_CSF2,
+     &                               KIN_MICROPOL
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
@@ -458,6 +459,31 @@
           ENDDO
         ENDIF
       ENDIF
+!-----------------------------------------------------------------------
+! FORCING AT THE BOUNDARIES
+!
+! METEOROLOGICAL CONDITIONS
+!
+      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
+        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
+     &             AT,LT,NPOIN2,VENT,ATMOS,
+     &             T3ATMA,T3ATMB,T3D_FILES,
+     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
+     &             OPTWIND)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
+!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
+!       IS BETTER THAN 0.D0
+        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
+          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
+        ENDIF
+        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
+     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
+          DO I=1,NPOIN2
+            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
+          ENDDO
+        ENDIF
+      ENDIF
 !
 !=======================================================================
 ! END OF CAMILLE LEQUETTE'S MODIFICATIONS
@@ -569,31 +595,6 @@
      &              LINUBOS%I,
      &              NPTFR2, NPLAN, NPOIN2, KENT, KSORT)
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SAPICL'
-      ENDIF
-!-----------------------------------------------------------------------
-! FORCING AT THE BOUNDARIES
-!
-! METEOROLOGICAL CONDITIONS
-!
-      IF (VENT.OR.ATMOS.OR.INCLUS(COUPLING,'WAQTEL')) THEN
-        IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE METEO'
-        CALL METEO(PATMOS%R,WINDX%R,WINDY%R,CST_WINDX,CST_WINDY,
-     &             AT,LT,NPOIN2,VENT,ATMOS,
-     &             T3ATMA,T3ATMB,T3D_FILES,
-     &             LISTIN,CST_PATMOS,INCLUS(COUPLING,'WAQTEL'),PLUIE,
-     &             OPTWIND)
-        IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE METEO'
-!       RAIN TEMPERATURE EQUAL TO THE AIR TEMPERATURE OR 1.D0
-!       IS BETTER THAN 0.D0
-        IF(IND_T.NE.0.AND.INCLUS(COUPLING,'WAQTEL')) THEN
-          TRAIN(IND_T) = MAX(TAIR%R(1),1.D0)
-        ENDIF
-        IF( (INCLUS(COUPLING,'WAQTEL') ).AND.
-     &      (13*INT(WAQPROCESS/13).EQ.WAQPROCESS) ) THEN
-          DO I=1,NPOIN2
-            WINDSPD%R(I) = SQRT(WINDX%R(I)**2+WINDY%R(I)**2)
-          ENDDO
-        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1790,6 +1791,9 @@
      &     7*INT(WAQPROCESS/7).EQ.WAQPROCESS) THEN
           CALL OS('X=0     ', X=VISCTA%ADR(IND_SF)%P)
           CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF)%P)
+          IF(KIN_MICROPOL.EQ.2) THEN
+            CALL OS('X=0     ', X=VISCTA%ADR(IND_CSF2)%P)
+          ENDIF
         ENDIF
 !
         DO ITRAC = 1,NTRAC
@@ -1800,7 +1804,8 @@
           MULTI4 => S3D_WCHU
 !
 
-          IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS) THEN
+          IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
+     &       ITRAC.EQ.IND_CSS2) THEN
             YAWCHU=.TRUE.
             SETDEP=0
 !           SOLVER STRUCTURE

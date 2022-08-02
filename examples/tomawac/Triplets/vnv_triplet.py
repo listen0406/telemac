@@ -107,6 +107,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacres,
                    record=-1,
                    plot_mesh=True,
+                   aspect_ratio='equal',
                    fig_size=(12, 7),
                    fig_name='img/mesh')
 
@@ -114,6 +115,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='viridis',
                    fig_size=(12, 7),
@@ -124,6 +126,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    cmap_name='viridis',
                    fig_size=(12, 7),

@@ -123,10 +123,16 @@
         YASMI(IND_SF) = YASMI(IND_SF) .OR. .FALSE.
 !       MICRO POLLUTANT
         YASMI(IND_C) = .TRUE.
-!       ADSORBED SUSPENSION LOAD
+!       ADSORBED SUSPENDED LOAD
         YASMI(IND_CSS) = .TRUE.
 !       ADSORBED BED SED
         YASMI(IND_CSF) = .TRUE.
+        IF( KIN_MICROPOL.EQ.2 ) THEN
+!         ADSORBED SUSPENDED LOAD 2
+          YASMI(IND_CSS2) = .TRUE.
+!         ADSORBED BED SED 2
+          YASMI(IND_CSF2) = .TRUE.
+        ENDIF
 !
         FOUND = .TRUE.
       ENDIF

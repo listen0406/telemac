@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V7P0                                   21/08/2010
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    1) OPENS FILES, SETS POINTERS ACCORDING TO THE
@@ -56,6 +56,7 @@
       USE DECLARATIONS_TELEMAC3D
       USE INTERFACE_TELEMAC3D
       USE INTERFACE_WAQTEL
+      USE INTERFACE_TOMAWAC
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -186,7 +187,7 @@
         CALL PRINT_HEADER(CODE3,CODE1)
 !
         CALL T3D_WAC_CPL_UPDATE(NIT)
-        CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY)
+        CALL LECDON_TOMAWAC(FILE_DESC,PATH,NCAR,DUMMY,DUMMY,PART=0)
         CALL BIEF_OPEN_FILES(CODE3,WAC_FILES,MAXLU_WAC,PATH,NCAR,
      &                       3,.FALSE.)
 !

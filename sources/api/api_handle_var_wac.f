@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=23
+        INTEGER, PARAMETER :: NB_VAR_WAC=29
         !> List of variable names
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         !> List of variable info
@@ -209,9 +209,18 @@
           VALEUR = INST%MESH%X%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
           VALEUR = INST%MESH%Y%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
+          VALEUR = INST%AT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          VALEUR = INST%DT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          VALEUR = INST%BETAM
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+          VALEUR = INST%VX_CTE
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          VALEUR = INST%VY_CTE      
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           VALEUR = INST%ZF(INDEX1)
-!IMDC: NEW VARIABLES ADDED
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDX') THEN
           VALEUR = INST%WINDX(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
@@ -260,13 +269,24 @@
         INTEGER,               INTENT(OUT) :: IERR
 !
         IERR = 0
-        IF(TRIM(VARNAME).EQ.'xxx') THEN
-          CONTINUE
+        IF(TRIM(VARNAME).EQ.'MODEL.X') THEN
+          INST%MESH%X%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.Y') THEN
+          INST%MESH%Y%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
+          INST%AT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          INST%DT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          INST%BETAM = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+           INST%VX_CTE = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          INST%VY_CTE = VALEUR           
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           INST%ZF(INDEX1) = VALEUR
-!IMDC: NEW VARIABLES ADDED
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDX') THEN
-         INST%WINDX(INDEX1) = VALEUR
+          INST%WINDX(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           INST%WINDY(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
@@ -321,6 +341,8 @@
           VALEUR = INST%MESH%NPTFR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           VALEUR = INST%NIT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
+          VALEUR = INST%LT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
      &                               + INDEX1)
@@ -363,6 +385,8 @@
         IERR = 0
         IF(TRIM(VARNAME).EQ.'MODEL.NTIMESTEPS') THEN
           INST%NIT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
+          INST%LT = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -652,6 +676,24 @@
           NDIM = 0
           GETPOS = RUN_SET_CONFIG_POS
           SETPOS = RUN_SET_CONFIG_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.AT') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VARTYPE = 'INTEGER'
           READONLY = .TRUE.
@@ -770,11 +812,24 @@
           NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
-
-
-
-
-
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.BETAM') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VX_CTE') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.VY_CTE') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION         
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -838,6 +893,15 @@
           ALLOCATE(VINFO_WAC(NB_VAR_WAC),STAT=IERR)
           IF(IERR.NE.0) RETURN
 !
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.AT'
+          VINFO_WAC(I) = 'CURRENT TIME'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.DT'
+          VINFO_WAC(I) = 'TIME STEP'         
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.LT'
+          VINFO_WAC(I) = 'CURRENT TIME STEP'
           I = I + 1
           VNAME_WAC(I) = 'MODEL.BCFILE'
           VINFO_WAC(I) = 'BOUNDARY CONDITION FILE NAME'
@@ -908,7 +972,15 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.PFREAD8'
           VINFO_WAC(I) = 'PFREAD8'
-
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.BETAM'
+          VINFO_WAC(I) = 'BETAM'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.VX_CTE'
+          VINFO_WAC(I) = 'VX_CTE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.VY_CTE'
+          VINFO_WAC(I) = 'VY_CTE'
           ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR

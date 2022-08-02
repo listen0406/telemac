@@ -1,4 +1,3 @@
-
 """
 Validation script for bottom_friction
 """
@@ -78,7 +77,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_5_wacgeo,
                    plot_mesh=True,
-                   fig_size=(9, 5),
+                   fig_size=(12, 7),
                    fig_name='img/mesh')
 
 
@@ -86,6 +85,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('MEAN FREQ FM01',
                    res_vnv_5_wacres,
                    record=-1,
+                   cbar_label='Mean Frequency Fm01 (Hz)',
                    filled_contours=True,
                    cmap_name="viridis",
                    fig_size=(9, 5),

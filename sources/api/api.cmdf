@@ -1366,6 +1366,7 @@ files: friction_def.f
   coefro.f
   grad_zconv.f
   user_dragfo.f
+  lecdon_telemac2d_waqtel.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1537,6 +1538,7 @@ files: declarations_telemac3d.f
   sumver.f
   wave_equation.F
   telemac3d.F
+  lecdon_telemac3d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac

@@ -137,6 +137,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('FOND',
                    res_vnv_1_wacgeo,
                    filled_contours=True,
+                   cbar_label='bottom (m)',
                    legend_labels="bottom (m)",
                    plot_mesh=True,
                    fig_size=(12, 5),
@@ -147,6 +148,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 5),
                    fig_name='img/results')
@@ -166,6 +168,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_4_wacres,
                    record=-1,
                    filled_contours=True,
+                   cbar_label='Wave height (m)',
                    fig_size=(12, 5),
                    fig_name='img/results4')
 
@@ -174,6 +177,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('BREAKING RAT',
                    res_vnv_4_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 5),
                    fig_name='img/beta4')

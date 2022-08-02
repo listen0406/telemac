@@ -98,17 +98,17 @@ class VnvStudy(AbstractVnvStudy):
         # NEW COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-5, 2e-5, 8e-5, 1e-5, 1e-7, 1e-6, 1e-7 ])
 
         # NEW COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[1e-8])
+                            eps=[1e-5, 1e-4, 1e-8, 1e-5, 2e-5, 4e-5, 1e-7, 2e-6, 2e-4])
 
         # NEW COUPLING Comparison with a reference for T3DHYD
         self.check_epsilons('vnv_3:T3DHYD',
                             'f2d_littoralcoup.slf',
-                            eps=[1e-8])
+                            eps=[1e-5])
 
         # NEW COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
@@ -156,6 +156,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[500, 0], [500, 200]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert')
@@ -165,6 +166,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    poly=[[0, 100], [1000, 100]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert2')
@@ -174,6 +176,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t3dres,
                    plane=0,
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultshori')
@@ -182,6 +185,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM')
@@ -192,6 +196,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[500, 0], [500, 200]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert3')
@@ -201,6 +206,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    poly=[[0, 100], [1000, 100]],
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultscoupVert23')
@@ -210,6 +216,7 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_3_t3dres,
                    plane=0,
                    record=-1,
+                   cbar_label='Velocity U (m/s)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultshori3')
@@ -218,6 +225,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
                    record=-1,
+                   cbar_label='Wave height (m)',
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM3')

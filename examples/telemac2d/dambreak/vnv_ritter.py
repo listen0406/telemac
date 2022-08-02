@@ -80,10 +80,10 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # sequential parallel comparison
-        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[10.])
-        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[10.])
-        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[10.])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.])
+        self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES', eps=[1.e-11])
+        self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES', eps=[1.e-10])
+        self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES', eps=[1.e-15])
+        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1.e-15])
         self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[1.])
 
         # verification of epsilon with analytic solution
