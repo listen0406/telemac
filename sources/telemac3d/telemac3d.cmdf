@@ -1032,6 +1032,7 @@ files: declarations_telemac3d.f
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
   lecdon_telemac3d_khione.f
+  lecdon_telemac3d_waqtel.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1195,13 +1196,12 @@ files: declarations_telemac3d.f
   wave_equation.F
   telemac3d.F
   homere_telemac3d.f
-  lecdon_telemac3d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
-  deall_tomawac.f
   interface_tomawac.f
+  deall_tomawac.f
   nomvar_tomawac.f
   lecdon_tomawac.f
   point_tomawac.f

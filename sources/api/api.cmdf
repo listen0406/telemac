@@ -1147,6 +1147,7 @@ files: friction_def.f
   deall_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
+  lecdon_telemac2d_waqtel.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
@@ -1368,8 +1369,6 @@ files: friction_def.f
   telemac2d.F
   coefro.f
   grad_zconv.f
-  user_dragfo.f
-  lecdon_telemac2d_waqtel.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1379,6 +1378,7 @@ files: declarations_telemac3d.f
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
   lecdon_telemac3d_khione.f
+  lecdon_telemac3d_waqtel.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1541,7 +1541,6 @@ files: declarations_telemac3d.f
   sumver.f
   wave_equation.F
   telemac3d.F
-  lecdon_telemac3d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac

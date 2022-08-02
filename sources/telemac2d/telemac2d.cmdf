@@ -1252,20 +1252,19 @@ files: friction_def.f
   homere_adj_t2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
+  lecdon_telemac2d_waqtel.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
   read_sections_telemac2d.f
   point_telemac2d.f
   homere_telemac2d.F
-  user_dragfo.f
-  lecdon_telemac2d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
-  deall_tomawac.f
   interface_tomawac.f
+  deall_tomawac.f
   user_anamar.f
   anamar.f
   user_current.f
