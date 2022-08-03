@@ -538,6 +538,8 @@ files: bief_def.f
   gettri.f
   slop10.f
   slopes.f
+  dot_l.f
+  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -829,6 +831,7 @@ files: declarations_parallel.F
   p_sync.F
   p_wait_paraco.F
   p_dsumerr.F
+  p_dsumerrbis.F
 
 [sisyphe]
 path: <root>|sources|sisyphe

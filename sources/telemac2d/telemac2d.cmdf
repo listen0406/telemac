@@ -547,6 +547,8 @@ files: bief_def.f
   sortie.f
   addtracer.f
   check_sortgai.f
+  dot_l.f
+  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -848,6 +850,7 @@ files: declarations_parallel.F
   p_mpi_type_free.F
   p_dsumerr.F
   p_dmin_array.F
+  p_dsumerrbis.F
 
 [sisyphe]
 path: <root>|sources|sisyphe

@@ -485,6 +485,8 @@ files: bief_def.f
   cflp12.f
   cflpsi.f
   time_in_seconds.f
+  dot_l.f
+  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -635,6 +637,7 @@ files: declarations_parallel.F
   p_sync.F
   p_wait_paraco.F
   p_dsumerr.F
+  p_dsumerrbis.F
 
 [sisyphe]
 path: <root>|sources|sisyphe

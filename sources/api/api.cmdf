@@ -647,6 +647,8 @@ files: bief_def.f
   gettriebe.f
   gettriseg.f
   gettri.f
+  dot_l.f
+  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -959,6 +961,7 @@ files: declarations_parallel.F
   p_mpi_type_free.F
   p_sync.F
   p_dmin_array.F
+  p_dsumerrbis.F
 
 [partel]
 path: <root>|sources|utils|partel
