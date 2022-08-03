@@ -10,14 +10,15 @@ from utils.exceptions import TelemacException
 
 
 def cmpRep(rep1, rep2):
-	cmp_file='r2d_alter_malpasset-nerd.slf'
+	cmp_file='r2d_malpasset-nerd.slf'
 
 	path_ref = path.join(rep1,cmp_file)
 	res_ref = TelemacFile(path_ref)
 
 	path_test = path.join(rep2,cmp_file)
 	res_test = TelemacFile(path_test)
-
+	print("shape ref :")
+	print(res_ref._values.shape)
 	if res_ref._values.shape != res_test._values.shape:
 		raise TelemacException(
                 "Different shape between files (ntimestep, nvar, npoin):\n"
