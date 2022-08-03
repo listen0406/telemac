@@ -46,9 +46,9 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION             :: ACCERR, ERR, DOT_TMP,NX,NY,CD
-      DOUBLE PRECISION             :: ACCERR1
-      logical :: file_exists
+      DOUBLE PRECISION             :: ACCERR, ERR, DOT_TMP
+      ! DOUBLE PRECISION             :: ACCERR1,NX,NY,CD
+      ! logical :: file_exists
 
 
 !
@@ -57,15 +57,15 @@
       DOT_TMP = 0.D0
 
       
-      ACCERR1 = 0.D0
-      NX = 0.D0
+      ! ACCERR1 = 0.D0
+      ! NX = 0.D0
       
-      DO I = 1 , NPOIN
-            CALL twoProdSum_d (abs(X(I)), abs(Y(I)), NX, NX, ERR)
-            ACCERR1 = ACCERR1 + ERR
-      ENDDO
-      ! NX = SQRT(NX+ACCERR1)
-      CD = 2*(NX+ACCERR1)
+      ! DO I = 1 , NPOIN
+      !       CALL twoProdSum_d (abs(X(I)), abs(Y(I)), NX, NX, ERR)
+      !       ACCERR1 = ACCERR1 + ERR
+      ! ENDDO
+      ! ! NX = SQRT(NX+ACCERR1)
+      ! CD = 2*(NX+ACCERR1)
 !
 !
       ACCERR = 0.D0
@@ -78,48 +78,48 @@
       PAIRBIS(1) = DOT_TMP
       PAIRBIS(2) = ACCERR
 
-      CD = CD/ABS(DOT_TMP+ACCERR)
+      ! CD = CD/ABS(DOT_TMP+ACCERR)
 
-      open(unit=12,file="cond_telemac.txt",position="append")
-      open(unit=13,file="dot_telemac.txt",position="append")
+      ! open(unit=12,file="cond_telemac.txt",position="append")
+      ! open(unit=13,file="dot_telemac.txt",position="append")
 
-      IF (CD.EQ.2.0) THEN
-            INQUIRE(FILE="dotx_mincond.txt", EXIST=file_exists)
-            IF(.NOT.file_exists) THEN
-                  open(unit=11,file="dotx_mincond.txt")
-                  close(11)
-                  write(12,*) CD
-                  write(13,*) (DOT_TMP+ACCERR)
-                  open(unit=14,file="dotx.txt",position="append")
-                  open(unit=15,file="doty.txt",position="append")
-                  DO I=1,NPOIN
-                        write(14,*) X(I)
-                        write(15,*) Y(I)
-                  ENDDO
-                  close(14)
-                  close(15)
-            ENDIF
-      ELSEIF (CD.GT.2.21342596283245) THEN
-            INQUIRE(FILE="dotx_maxcond.txt", EXIST=file_exists)
-            IF(.NOT.file_exists) THEN
-                  open(unit=11,file="dotx_maxcond.txt")
-                  close(11)
-                  write(12,*) CD
-                  write(13,*) (DOT_TMP+ACCERR)
-                  open(unit=14,file="dotx.txt",position="append")
-                  open(unit=15,file="doty.txt",position="append")
-                  DO I=1,NPOIN      
-                        write(14,*) X(I)
-                        write(15,*) Y(I)
-                  ENDDO
-                  close(14)
-                  close(15)
-            ENDIF
-      ENDIF
+      ! IF (CD.EQ.2.0) THEN
+      !       INQUIRE(FILE="dotx_mincond.txt", EXIST=file_exists)
+      !       IF(.NOT.file_exists) THEN
+      !             open(unit=11,file="dotx_mincond.txt")
+      !             close(11)
+      !             write(12,*) CD
+      !             write(13,*) (DOT_TMP+ACCERR)
+      !             open(unit=14,file="dotx.txt",position="append")
+      !             open(unit=15,file="doty.txt",position="append")
+      !             DO I=1,NPOIN
+      !                   write(14,*) X(I)
+      !                   write(15,*) Y(I)
+      !             ENDDO
+      !             close(14)
+      !             close(15)
+      !       ENDIF
+      ! ELSEIF (CD.GT.2.21342596283245) THEN
+      !       INQUIRE(FILE="dotx_maxcond.txt", EXIST=file_exists)
+      !       IF(.NOT.file_exists) THEN
+      !             open(unit=11,file="dotx_maxcond.txt")
+      !             close(11)
+      !             write(12,*) CD
+      !             write(13,*) (DOT_TMP+ACCERR)
+      !             open(unit=14,file="dotx.txt",position="append")
+      !             open(unit=15,file="doty.txt",position="append")
+      !             DO I=1,NPOIN      
+      !                   write(14,*) X(I)
+      !                   write(15,*) Y(I)
+      !             ENDDO
+      !             close(14)
+      !             close(15)
+      !       ENDIF
+      ! ENDIF
 
       
-      close(12)
-      close(13)
+      ! close(12)
+      ! close(13)
 !
 !-----------------------------------------------------------------------
 !
