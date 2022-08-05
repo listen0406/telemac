@@ -756,7 +756,7 @@ class EnKF:
                                 else:
                                     obsid = 'of var {} nr {}'.format(v, i)
                                 print('Obs selection: discarding obs {} at time {} Val {} rms {} min {}'.format(obsid,
-                                                                                                                                             t,ens_obs[v][t]['val'][i],ens_obs[v][t]['std'][i], minh))
+                                       t,ens_obs[v][t]['val'][i],ens_obs[v][t]['std'][i], minh))
                                 ens_obs[v][t]['flag'][i] = 'discard'
         return ens_obs
 
