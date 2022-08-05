@@ -744,12 +744,25 @@ class EnKF:
                                         print('Obs selection: discarding obs {} at time {} Misfit {} rms {}'.format(obsid,
                                                t,msf,ens_obs[v][t]['std'][i]))
                                         ens_obs[v][t]['flag'][i] = 'discard'
-
+                        # Check that water depth observations can be represented by the model
+                        # i.e. they are nonnegative once accounted for bias and uncertainty
+                        if v.lower() == 'h':
+                            minh = 0
+                            if 'mod bias' in ens_obs[v][t]:
+                                minh = ens_obs[v][t]['mod bias'][i]
+                            if ens_obs[v][t]['val'][i] < minh + 2*ens_obs[v][t]['std'][i]:
+                                if 'id' in ens_obs[v][t]:
+                                    obsid = ens_obs[v][t]['id'][i]
+                                else:
+                                    obsid = 'of var {} nr {}'.format(v, i)
+                                print('Obs selection: discarding obs {} at time {} Val {} rms {} min {}'.format(obsid,
+                                                                                                                                             t,ens_obs[v][t]['val'][i],ens_obs[v][t]['std'][i], minh))
+                                ens_obs[v][t]['flag'][i] = 'discard'
         return ens_obs
 
     def set_obs_pert(self,ens_obs,obs_pert):
         """
-        Update the obs rms if prescribed and discard observations if required
+        Update the rms of obs perturbation for stochastic EnKF
         @params ens_obs  (EnsObs) ensemble observation dictionary
         @params obs_pert (ObsErr) observation error parameters
         """
