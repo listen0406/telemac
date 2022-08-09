@@ -1,0 +1,75 @@
+/-------------------------------------------------------------------/
+/ TELEMAC-2D       -  VALIDATION TEST CASE  -                       /
+/-------------------------------------------------------------------/
+/
+/----------------------------------------------
+/  COMPUTER INFORMATIONS
+/----------------------------------------------
+/
+ GEOMETRY FILE                   = regul-flume.slf
+ BOUNDARY CONDITIONS FILE        = regul-flume.cli
+ FORTRAN FILE                    = t2d_flumes_v1p0.f
+ RESULTS FILE                    = r2d_regul-flume-adv1.slf
+/
+ PARALLEL PROCESSORS             = 0
+/
+/----------------------------------------------
+/  GENERAL INFORMATIONS - OUTPUTS
+/----------------------------------------------
+/
+ TITLE                           = 'Channel flow with tracer. Scheme adv: 1'
+ VARIABLES FOR GRAPHIC PRINTOUTS = 'U,V,H,T1,T2,T3,T4'
+ GRAPHIC PRINTOUT PERIOD         = 5
+ LISTING PRINTOUT PERIOD         = 5
+ TIME STEP                       = 0.1
+ NUMBER OF TIME STEPS            = 105
+ / VARIABLE TIME-STEP : YES
+ / DURATION : 50
+ MASS-BALANCE                    = YES
+ INFORMATION ABOUT SOLVER        = YES
+ VALIDATION                      = NO
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+ COMPUTATION CONTINUED           = NO 
+ INITIAL CONDITIONS              = 'PARTICULAR'
+/
+/----------------------------------------------
+/  INITIAL CONDITIONS
+/----------------------------------------------
+/
+ PRESCRIBED ELEVATIONS           = 5.;5.
+ PRESCRIBED VELOCITIES           = -5.;5.
+ PRESCRIBED TRACERS VALUES       = 0;0
+/
+/----------------------------------------------
+/  PHYSICAL PARAMETERS
+/----------------------------------------------
+/
+ LAW OF BOTTOM FRICTION          = 0
+ TURBULENCE MODEL                = 1
+ VELOCITY DIFFUSIVITY            = 0.
+ NUMBER OF TRACERS               = 4
+ DIFFUSION OF TRACERS            = NO
+ COEFFICIENT FOR DIFFUSION OF TRACERS = 0.0
+/ INITIAL VALUES OF TRACERS        = 1.0
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS 
+/----------------------------------------------
+/
+ TIDAL FLATS                     = NO
+ TYPE OF ADVECTION               = 7;5;1
+ TREATMENT OF FLUXES AT THE BOUNDARIES = 2
+ SUPG OPTION                     = 2;2
+ DISCRETIZATIONS IN SPACE        = 11;11
+ SOLVER ACCURACY                 = 1.E-12
+ SOLVER                          = 7
+ SOLVER OPTION                   = 3
+ PRECONDITIONING                 = 2
+ IMPLICITATION FOR DEPTH         = 0.6
+ IMPLICITATION FOR VELOCITY      = 0.6
+ INITIAL GUESS FOR H             = 1   
+/
