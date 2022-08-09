@@ -5,8 +5,8 @@
      &(FORMUL,XM,TYPDIA,TYPEXT,
      & XMUL,SF,SG,SH,SU,SV,SW,F,G,H,U,V,W,T,LEGO,
      & XEL,YEL,ZEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,NELBOR,
-     & NULONE,NELEM,NELMAX,NELEB,NELEBX,IELM1,IELM2,S,NPLAN,MESH,
-     & SIZEXMT,STOX)
+     & NULONE,NELEM,NELMAX,NELEB,NELEBX,IELM1,IELM2,S,NPLAN,
+     & MESH2D,MESH,SIZEXMT,STOX)
 !
 !***********************************************************************
 ! BIEF   V7P2
@@ -172,7 +172,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: XM(SIZEXMT,*),T(SIZEXMT,*)
       CHARACTER(LEN=16), INTENT(IN)   :: FORMUL
       CHARACTER(LEN=1), INTENT(INOUT) :: TYPDIA,TYPEXT
-      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -3065,7 +3065,7 @@
      &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
      &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
      &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
-     &       XMUL,SU,SV,U,V,NELEM,NELMAX,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH,
      &       FORMUL,TDIA,TEXT)
 !
 !     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
@@ -3073,7 +3073,7 @@
      &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
      &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
      &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
-     &       XMUL,SU,SV,U,V,NELEM,NELMAX,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH,
      &       FORMUL,TDIA,TEXT)
 !
 !.......................................................................
@@ -3093,12 +3093,12 @@ c        ELSEIF( IELM1.EQ.41 .AND. IELM2.EQ.41 ) THEN
 c!
 c!     PRINCIPAL IMPLICIT TERMS OF THE BCT'S SCHEME
 c           IF( FORMUL(13:13).EQ.'E' ) CALL MT72OO( T,XM,PPQ(1,1,S),
-c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,MESH2D,MESH,
 c     &       FORMUL,TDIA,TEXT)
 c!
 c!     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
 c           IF( FORMUL(13:13).EQ.'B' ) CALL MT72PP( T,XM,PPQ(1,1,S),
-c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,MESH2D,MESH,
 c     &       FORMUL,TDIA,TEXT)
 c!
 c!.......................................................................

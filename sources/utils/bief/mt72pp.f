@@ -4,7 +4,7 @@
 !
      &( T,O,PPQ,
      &  XMUL,SU,SV,SW,U,V,W,
-     &  NELEM,NELMAX,FORMUL,TDIA,TEXT)
+     &  NELEM,NELMAX,MESH2D,MESH3D,FORMUL,TDIA,TEXT)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -59,7 +59,7 @@
 !      USE BIEF, EX_MT72PP => MT72PP # /!\ PUT THIS BACK AS INTERFACE
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D
+!      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -80,6 +80,7 @@
 !     STRUCTURE OF U,V
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH2D,MESH3D
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

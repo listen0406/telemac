@@ -6,7 +6,7 @@
      &  A21 , A22 , A23 ,
      &  A31 , A32 , A33 ,
      &  XMUL,SU,SV,U,V,
-     &  NELEM,NELMAX,FORMUL,TDIA,TEXT)
+     &  NELEM,NELMAX,MESH,FORMUL,TDIA,TEXT)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -59,7 +59,7 @@
 !      USE BIEF, EX_MT72AA => MT72AA # /!\ PUT THIS BACK AS INTERFACE
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY: MESH
+!      USE DECLARATIONS_TELEMAC2D, ONLY: MESH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -81,6 +81,7 @@
 !     STRUCTURE OF SAREA AND U,V
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV
+      TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH
 !
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
