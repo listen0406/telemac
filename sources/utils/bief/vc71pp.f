@@ -40,9 +40,8 @@
       USE BIEF
       USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D,DM1,GRAZCO,GRAV
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

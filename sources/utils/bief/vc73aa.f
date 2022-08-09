@@ -45,9 +45,8 @@
       USE DECLARATIONS_TELEMAC,   ONLY : KNEU
       USE DECLARATIONS_TELEMAC2D, ONLY : MESH,LIMTRA,GRAV
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
