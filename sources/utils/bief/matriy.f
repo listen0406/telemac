@@ -97,6 +97,14 @@
 !+        21/03/2017
 !+        V7P3
 !+   Replacement of the DATA declarations by the PARAMETER associates
+
+!history  S.E.BOURBAN (EDF R&D)
+!+        11/11/2011
+!+        V6P2
+!+   Addition of the matrix terms for the KP scheme
+!+   (semi-implicit central-upwind scheme from Kurganov-Petrovna)
+!+   where MT27AA is called IF( FORMUL(1:7).EQ.'KP_2DTR' )
+!
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| F              |-->| FUNCTION USED IN THE FORMULA
@@ -3038,6 +3046,93 @@
           STOP
         ENDIF
 !
+!###> SEB @ HRW
+!=======================================================================
+!     MATRIX FOR (SEMI-)IMPLICIT CENTRAL-UPWIND SCHEME
+!=======================================================================
+!
+      ELSEIF(FORMUL(1:12).EQ.'BCT_TR_MTX_1') THEN
+!
+!-----------------------------------------------------------------------
+!       P1 TRIANGLE ROW ELEMENT AND COLUMN ELEMENT
+!       DATA AAQ/ |   0 ,  4 ,  5   |
+!                 |   1 ,  0 ,  6   |
+!                 |   2 ,  3 ,  0   |
+        IF( IELM1.EQ.11 .AND. IELM2.EQ.11 ) THEN
+!
+!     PRINCIPAL IMPLICIT TERMS OF THE BCT'S SCHEME
+           IF( FORMUL(13:13).EQ.'E' ) CALL MT72AA
+     &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
+     &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
+     &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,
+     &       FORMUL,TDIA,TEXT)
+!
+!     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
+           IF( FORMUL(13:13).EQ.'B' ) CALL MT72BB
+     &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
+     &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
+     &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,
+     &       FORMUL,TDIA,TEXT)
+!
+!.......................................................................
+!         TODO: Can you change to EBE storage ?
+           TYPDIA='Q'
+           TYPEXT='Q'
+!
+!-----------------------------------------------------------------------
+!       P1 PRISM ROW ELEMENT AND COLUMN ELEMENT
+!       DATA PPQ/ |   0 , 16 , 17 , 18 , 19 , 20   |
+!                 |   1 ,  0 , 21 , 22 , 23 , 24   |
+!                 |   2 ,  6 ,  0 , 25 , 26 , 27   |
+!                 |   3 ,  7 , 10 ,  0 , 28 , 29   |
+!                 |   4 ,  8 , 11 , 13 ,  0 , 30   |
+!                 |   5 ,  9 , 12 , 14 , 15 ,  0   |
+        ELSEIF( IELM1.EQ.41 .AND. IELM2.EQ.41 ) THEN
+!
+!     PRINCIPAL IMPLICIT TERMS OF THE BCT'S SCHEME
+           IF( FORMUL(13:13).EQ.'E' ) CALL MT72OO( T,XM,PPQ(1,1,S),
+     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+     &       FORMUL,TDIA,TEXT)
+!
+!     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
+           IF( FORMUL(13:13).EQ.'B' ) CALL MT72PP( T,XM,PPQ(1,1,S),
+     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+     &       FORMUL,TDIA,TEXT)
+!
+!.......................................................................
+!         TODO: Can you change to EBE storage ?
+           TYPDIA='Q'
+           TYPEXT='Q'
+!.......................................................................
+!
+        ELSE
+!.......................................................................
+!         ERROR ON THE COLUMN ELEMENT
+!.......................................................................
+           IF( IELM2.NE.11 ) THEN
+              IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
+              IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+              IF (LNG.EQ.1) WRITE(LU,2000) IELM1
+              IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+              IF (LNG.EQ.1) WRITE(LU,3000) IELM2
+              IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+           ENDIF
+!-----------------------------------------------------------------------
+!       ERROR ON THE ROW ELEMENT
+!-----------------------------------------------------------------------
+           IF( IELM1.NE.11 ) THEN
+              IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
+              IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
+              IF (LNG.EQ.1) WRITE(LU,2000) IELM1
+              IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+           ENDIF
+           CALL PLANTE(1)
+           STOP
+        ENDIF
+!            
+!###< SEB @ HRW
       ELSE
 !
 !=======================================================================
