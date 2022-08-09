@@ -94,6 +94,9 @@
       INTEGER, PARAMETER :: ADV_NSC_TF  = 14
 !     DISTRIBUTIVE PSI SCHEME, EDGE-BASED FOR TIDAL FLATS
       INTEGER, PARAMETER :: ADV_PSI_TF  = 15
+!     SECOND ORDER CENTRAL-UPWIND SCHEME
+!     BASED ON THE WORK OF KURGANOV AND PETROVA
+      INTEGER, PARAMETER :: ADV_BCT  = 16
 !
 !-----------------------------------------------------------------------
 !

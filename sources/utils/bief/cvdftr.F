@@ -612,8 +612,74 @@
 !
 !-----------------------------------------------------------------------
 !
-      ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN
+!###> SEB @ EDF, MST%HRW: BCT's scheme for advection of tracers
+!     PERFORM ADVECTION STEP USING BCT'S CENTRAL-UPWIND SCHEME
 !
+!=======================================================================
+!     Geometric considerations                                  /!\ move
+!
+!~~~> Representative area around each 2D node
+!     - input: MESH
+!     - output: T1 (representative area around a 2D node)
+         CALL VECTOR(T1,'=','MASBAS          ',11,1.D0,
+     &            S,S,S,S,S,S,MESH,MSK,MASKEL)
+C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
+         CALL OS('X=YZ    ', X=T4, Y=T1, Z=H )
+!=======================================================================
+!     Construct advection matrix and forcing/source term
+!
+! 1) Terms of the matrix corresponding to implicit part of the
+!     H_ij fluxes
+         CALL MATRIX(AM1,'M=N     ','BCT_TR_MTX_1E   ',11,11,DT*TETAT,
+     &               S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 2) Terms of the matrix corresponding to implicit outflow boundary
+         CALL MATRIX(AM1,'M=M+N   ','BCT_TR_MTX_1B   ',11,11,DT,
+     &               S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 3) Terms of the matrix corresponding to implicit outflow sink
+!         IF( YASMH.AND.(OPTSOU.EQ.1) ) THEN
+!            CALL OS( 'X=YZ    ' , X=T2 , Y=SMH , Z=T1 )
+!            CALL OM( 'M=M+D   ' , AM1 , AM1 , T2 , TETAT , MESH )
+!         ENDIF
+!         IF( YASMI.AND.(OPTSOU.EQ.1) ) THEN
+!         ENDIF
+! 4) Completing the left-hand-side AM1 := T4 + DT*AM1
+         IF (NCSIZE.GT.1) THEN
+            CALL OS('X=X+YZ  ',X=AM1%D,Y=T4,Z=MESH%IFAC)
+         ELSE
+            CALL OS('X=X+Y   ',X=AM1%D,Y=T4)
+         END IF
+!-----------------------------------------------------------------------
+!     Construct the second member righthand side
+!
+         CALL OS( 'X=C     ' , X=SM , C=0.D0 )
+! 1) Part proportional to 1-TETAT for semi-implicit tracer
+         CALL VECTOR(SM ,'+','BCT_TR_RHS_1E   ',11,-DT*(1.D0-TETAT),
+     &              FN,S,HN,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 2) Part corresponding to the explicit inflow boundary
+         CALL VECTOR(SM ,'+','BCT_TR_RHS_1B   ',11,-DT,
+     &              FBOR,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 3) Add a constant part involving gradients that is always explicit
+         CALL VECTOR(SM ,'+','BCT_TR_RHS_2E   ',11,-DT,
+     &              FN,S,HN,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 4) Explicit treatment of gradients at inflow boundaries
+         CALL VECTOR(SM ,'+','BCT_TR_RHS_2B   ',11,-DT,
+     &              FBOR,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+! 5) Explicit treatment of (+) sources, already on more than one node
+         IF( YASMH.AND.(OPTSOU.EQ.1) ) THEN
+            CALL OS( 'X=X+YZ  ' , X=SM , Y=SMH , Z=FSCEXP )
+         ENDIF
+
+! 5) Completing the right-hand-side RHS := hFN.T1 - DT*SM
+C Next line has been moved from above
+         CALL OS('X=YZ    ', X=T4, Y=T1, Z=HN )
+         IF( NCSIZE.GT.1 ) THEN
+            CALL OS('X=YZ    ',X=T2,Y=FN,Z=MESH%IFAC)
+            CALL OS('X=X+YZ  ',X=SM,Y=T2,Z=T4)
+         ELSE
+            CALL OS('X=X+YZ  ',X=SM,Y=FN,Z=T4)
+         ENDIF
+!
+      ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN!
         CALL OS( 'X=Y     ' , X=F, Y=FN)
         CALL OS( 'X=X+Y   ' , X=T2 , Y=FN )
         CALL MATVEC( 'X=AY    ',SM,AM1,T2,C,MESH)
