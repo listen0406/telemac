@@ -1443,6 +1443,230 @@
         ENDIF
 !
 !=======================================================================
+!     FIRST VECTOR FOR RHS OF SEMI-IMPLICIT BCT-ADVECTION SCHEME 
+!=======================================================================
+!
+      ELSEIF(FORMUL(1:12).EQ.'BCT_TR_RHS_1') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE
+!
+        IF(IELM1.EQ.11) THEN
+!
+!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'E' )
+     &         CALL VC72AA(XMUL,SF,SH,SU,SV,F,H,U,V,
+     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!
+!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'B' )
+     &         CALL VC72BB(XMUL,SF,SU,SV,F,U,V,
+     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 PRISM
+!
+c        ELSEIF(IELM1.EQ.41) THEN
+c!
+c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
+c             IF( FORMUL(13:13).EQ.'E' )
+c     &         CALL VC72OO(XMUL,SF,SU,SV,SW,F,U,V,W,
+c     &                     NELEM,NELMAX,
+c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c!
+c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
+c             IF( FORMUL(13:13).EQ.'B' )
+c     &         CALL VC72PP(XMUL,SF,SU,SV,SW,F,U,V,W,
+c     &                     NELEM,NELMAX,
+c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+!-----------------------------------------------------------------------
+!       OTHER
+!-----------------------------------------------------------------------
+!
+!       ELSEIF
+!
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
+!
+!=======================================================================
+!     SECOND VECTOR FOR RHS OF SEMI-IMPLICIT BCT-ADVECTION SCHEME 
+!=======================================================================
+!
+      ELSEIF(FORMUL(1:12).EQ.'BCT_TR_RHS_2') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE
+!
+        IF(IELM1.EQ.11) THEN
+!
+!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER GRADIENT
+             IF( FORMUL(13:13).EQ.'E' )
+     &         CALL VC73AA(XMUL,SF,SH,SU,SV,F,H,U,V,
+     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!
+!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER GRADIENT
+             IF( FORMUL(13:13).EQ.'B' )
+     &         CALL VC73BB(XMUL,SF,SU,SV,F,U,V,
+     &                     NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 PRISM
+!
+c        ELSEIF(IELM1.EQ.41) THEN
+c!
+c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
+c             IF( FORMUL(13:13).EQ.'E' )
+c     &         CALL VC73OO(XMUL,SF,SU,SV,SW,F,U,V,W,
+c     &                     NELEM,NELMAX,
+c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c!
+c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
+c             IF( FORMUL(13:13).EQ.'B' )
+c     &         CALL VC73PP(XMUL,SF,SU,SV,SW,F,U,V,W,
+c     &                     NELEM,NELMAX,
+c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c!
+c!-----------------------------------------------------------------------
+c!       ERROR ON THE ELEMENT TYPE
+c!-----------------------------------------------------------------------
+c!
+c        ELSE
+c!
+c          WRITE(LU,1001) FORMUL
+c          WRITE(LU,2001) IELM1
+c          CALL PLANTE(1)
+c          STOP
+c        ENDIF
+c!
+        ENDIF
+!
+!=======================================================================
+!     GEOMETRICAL VOLUME AROUND NODE
+!        SIMILAR TO MASBAS BUT IN THE CONTEXT OF THE ADJOINT MESH
+!=======================================================================
+!
+      ELSEIF( FORMUL(1:14).EQ.'BCT_MASWEDGE%Z'.OR.
+     &        FORMUL(1:14).EQ.'BCT_MASPRISM%Z'     ) THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE (EITHER H OR HN CAN BE PASSED AS ARGUMENT)
+!
+        IF(IELM1.EQ.11) THEN
+!
+           IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
+              CALL VC70CC(XMUL,SG,SH,G,H,
+     &             NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+           ELSE ! FORMUL(8:12).EQ.'PRISM'
+              CALL VC70AA(XMUL,SG,G,
+     &             NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!              CALL VC00AA(XMUL,SURFAC,NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+           ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 PRISM
+!
+c        ELSEIF(IELM1.EQ.41) THEN
+c!
+c           IF( FORMUL(15:15).EQ.' ' ) THEN
+c!          WORKS ON MESH%Z
+c!
+c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
+c                 CALL VC70WW(XMUL,MESH%Z,MESH%Z%R,
+c     &                NELEM,NELMAX,
+c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c              ELSE ! FORMUL(8:12).EQ.'PRISM'
+c                 CALL VC70PP(XMUL,MESH%Z,MESH%Z%R,
+c     &                NELEM,NELMAX,
+c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c!                 CALL VC00PP(XMUL,ZEL,SURFAC,
+c!     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+c!     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+c!     &                T(1,3),T(1,4),T(1,5),T(1,6),'MASBAS2         ')
+c              ENDIF
+!
+c           ELSEIF( FORMUL(15:15).EQ.'N' ) THEN
+c!          WORKS ON MESH%ZN
+c!
+c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
+c                 CALL VC70WW(XMUL,MESH%ZN,MESH%ZN%R,
+c     &                NELEM,NELMAX,
+c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c              ELSE ! FORMUL(8:12).EQ.'PRISM'
+c                 CALL VC70PP(XMUL,MESH%ZN,MESH%ZN%R,
+c     &                NELEM,NELMAX,
+c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+c              ENDIF
+c           ENDIF
+!
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
+!
+!=======================================================================
+!     LOCAL CONTINUITY EQUATION TO GET W ON PHYSICAL MESH
+!=======================================================================
+!
+      ELSEIF(FORMUL(1:14).EQ.'BCT_(U,V).GRAD') THEN
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 TRIANGLE
+!
+        IF(IELM1.EQ.11) THEN
+!
+           CALL VC71AA(XMUL,SH,SU,SV,H,U,V,
+     &                 NELEM,NELMAX,T(1,1),T(1,2),T(1,3))
+!
+!-----------------------------------------------------------------------
+!
+!       ELEMENT P1 PRISM
+!
+        ELSEIF(IELM1.EQ.41) THEN
+!
+           CALL VC71PP(XMUL,SU,SV,U,V,
+     &                 NELEM,NELMAX,
+     &                 T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+!
+        ENDIF
+!
+!=======================================================================
 !     OTHER VECTOR
 !=======================================================================
 !

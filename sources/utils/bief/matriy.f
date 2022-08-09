@@ -3089,22 +3089,22 @@
 !                 |   3 ,  7 , 10 ,  0 , 28 , 29   |
 !                 |   4 ,  8 , 11 , 13 ,  0 , 30   |
 !                 |   5 ,  9 , 12 , 14 , 15 ,  0   |
-        ELSEIF( IELM1.EQ.41 .AND. IELM2.EQ.41 ) THEN
-!
-!     PRINCIPAL IMPLICIT TERMS OF THE BCT'S SCHEME
-           IF( FORMUL(13:13).EQ.'E' ) CALL MT72OO( T,XM,PPQ(1,1,S),
-     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
-     &       FORMUL,TDIA,TEXT)
-!
-!     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
-           IF( FORMUL(13:13).EQ.'B' ) CALL MT72PP( T,XM,PPQ(1,1,S),
-     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
-     &       FORMUL,TDIA,TEXT)
-!
-!.......................................................................
-!         TODO: Can you change to EBE storage ?
-           TYPDIA='Q'
-           TYPEXT='Q'
+c        ELSEIF( IELM1.EQ.41 .AND. IELM2.EQ.41 ) THEN
+c!
+c!     PRINCIPAL IMPLICIT TERMS OF THE BCT'S SCHEME
+c           IF( FORMUL(13:13).EQ.'E' ) CALL MT72OO( T,XM,PPQ(1,1,S),
+c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+c     &       FORMUL,TDIA,TEXT)
+c!
+c!     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
+c           IF( FORMUL(13:13).EQ.'B' ) CALL MT72PP( T,XM,PPQ(1,1,S),
+c     &       XMUL,SU,SV,SW,U,V,W,NELEM,NELMAX,
+c     &       FORMUL,TDIA,TEXT)
+c!
+c!.......................................................................
+c!         TODO: Can you change to EBE storage ?
+c           TYPDIA='Q'
+c           TYPEXT='Q'
 !.......................................................................
 !
         ELSE
@@ -3112,21 +3112,16 @@
 !         ERROR ON THE COLUMN ELEMENT
 !.......................................................................
            IF( IELM2.NE.11 ) THEN
-              IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-              IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-              IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-              IF (LNG.EQ.2) WRITE(LU,2001) IELM1
-              IF (LNG.EQ.1) WRITE(LU,3000) IELM2
-              IF (LNG.EQ.2) WRITE(LU,3001) IELM2
+              WRITE(LU,1001) FORMUL
+              WRITE(LU,2001) IELM1
+              WRITE(LU,3001) IELM2
            ENDIF
 !-----------------------------------------------------------------------
 !       ERROR ON THE ROW ELEMENT
 !-----------------------------------------------------------------------
            IF( IELM1.NE.11 ) THEN
-              IF (LNG.EQ.1) WRITE(LU,1000) FORMUL
-              IF (LNG.EQ.2) WRITE(LU,1001) FORMUL
-              IF (LNG.EQ.1) WRITE(LU,2000) IELM1
-              IF (LNG.EQ.2) WRITE(LU,2001) IELM1
+              WRITE(LU,1001) FORMUL
+              WRITE(LU,2001) IELM1
            ENDIF
            CALL PLANTE(1)
            STOP

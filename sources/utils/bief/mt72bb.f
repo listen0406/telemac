@@ -63,9 +63,8 @@
 !      USE DECLARATIONS_TELEMAC2D, ONLY: MESH,LIMTRA
       USE DECLARATIONS_TELEMAC2D, ONLY: MESH
 !
+      USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
