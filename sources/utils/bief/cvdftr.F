@@ -271,7 +271,7 @@
       USE BIEF, EX_CVDFTR => CVDFTR
       USE INTERFACE_PARALLEL
       USE DECLARATIONS_TELEMAC, ONLY : ADV_CAR,ADV_SUP,ADV_NSC,ADV_PSI,
-     &    ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,ADV_VOID
+     &    ADV_LPO,ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,ADV_VOID,ADV_BCT
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -614,6 +614,7 @@
 !
 !###> SEB @ EDF, MST%HRW: BCT's scheme for advection of tracers
 !     PERFORM ADVECTION STEP USING BCT'S CENTRAL-UPWIND SCHEME
+      ELSEIF( ICONVF.EQ.ADV_BCT .AND. CONV ) THEN
 !
 !=======================================================================
 !     Geometric considerations                                  /!\ move
