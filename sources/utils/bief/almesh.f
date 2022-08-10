@@ -89,6 +89,12 @@
 !+   dimensioning the arrays. Moreover IKLES and IPOBO, and a number
 !+   of other arrays need not be overdimensioned.
 !
+!history  S.E. BOURBAN (EDF R&D), M.S. TURNBULL (HRW)
+!+        10/08/2022
+!+        V9P0
+!+   Addition of OPOSUB and OPOSEG for parallelisation
+!+   of the BCT scheme
+!
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| CONVERGENCE    |-->| IF YES, WE ARE IN A REFINEMENT PROCEDURE
 !| EQUA           |-->| NAME IN 20 CHARACTERS TO ENABLE DIFFERENT
@@ -752,6 +758,15 @@
       CALL BIEF_ALLVEC(2,MESH%ORISEGBOR,'OSGBOR',
      &                 BIEF_NBMPTS(IELB0,MESH),
      &                 BIEF_NBSEGEL(IELB1,MESH),0,MESH)
+!
+!###> SEB @ PHD: /!\ DO NOT KNOW YET WHICH ONE MORE RELEVANT
+!     OPOSEG: REFERENCE TO THE OPPOSITE ELEMENT TO A SEGMENT
+      ALLOCATE(MESH%OPOSEG)
+      CALL BIEF_ALLVEC(2,MESH%OPOSEG,'OPOSEG',MESH%NSEG,2,0,MESH)
+!     OPOSUB: REFERENCE TO THE OPPOSITE ELEMENT TO A SUB-SEGMENT
+      ALLOCATE(MESH%OPOSUB)
+      CALL BIEF_ALLVEC(2,MESH%OPOSUB,'OPOSUB',MESH%NELEM,6,0,MESH)
+!###< SEB @ PHD
 !
 !     INTEGER ARRAY FOR THE METHOD OF CHARACTERISTICS
 !     THE STARTING ELEMENT (0 IF NOT IN THIS SUBDOMAIN)
