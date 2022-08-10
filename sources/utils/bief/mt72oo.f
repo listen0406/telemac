@@ -4,7 +4,7 @@
 !
      &( T,O,PPQ,
      &  XMUL,SU,SV,SW,U,V,W,
-     &  NELEM,NELMAX,MESH,FORMUL,TDIA,TEXT)
+     &  NELEM,NELMAX,MESH2D,MESH3D,FORMUL,TDIA,TEXT)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -50,7 +50,7 @@
 !      USE BIEF, EX_MT72OO => MT72OO # /!\ PUT THIS BACK AS INTERFACE
 !
       USE BIEF
-!      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D,DM1,GRAZCO
+!      USE DECLARATIONS_TELEMAC3D, ONLY : DM1,GRAZCO
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
