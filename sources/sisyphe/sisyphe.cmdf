@@ -87,10 +87,10 @@ files: bief_def.f
   flux_ef_vf.f
   ovdb.f
   osdb.f
-  dot.f
   dot_comp.f
-  p_dot.f
+  dot_l.f
   p_dotpair.f
+  p_dot_l.f
   p_dots.f
   positive_depths_eria.f
   mult_interface_seg.f
@@ -220,6 +220,7 @@ files: bief_def.f
   stoseg.f
   stoseg41.f
   stoseg51.f
+  dot.f
   vecle3.f
   vecle4.f
   vecle6.f
@@ -485,8 +486,6 @@ files: bief_def.f
   cflp12.f
   cflpsi.f
   time_in_seconds.f
-  dot_l.f
-  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles

@@ -379,10 +379,10 @@ files: bief_def.f
   first_all_biefobj.f
   allblo_in_block.f
   matrbl.f
-  dot.f
   dot_comp.f
-  p_dot.f
+  dot_l.f
   p_dotpair.f
+  p_dot_l.f
   p_dots.f
   cgsqua.f
   des11.f
@@ -515,6 +515,7 @@ files: bief_def.f
   stoseg.f
   stoseg41.f
   stoseg51.f
+  dot.f
   vecle3.f
   vecle4.f
   vecle6.f
@@ -647,8 +648,6 @@ files: bief_def.f
   gettriebe.f
   gettriseg.f
   gettri.f
-  dot_l.f
-  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -949,6 +948,7 @@ files: declarations_parallel.F
   interface_parallel.f
   p_wait_paraco.F
   p_dsumerr.F
+  p_dsumerrbis.F
   p_exit.F
   p_init.F
   p_mpi_type_commit.F
@@ -961,7 +961,6 @@ files: declarations_parallel.F
   p_mpi_type_free.F
   p_sync.F
   p_dmin_array.F
-  p_dsumerrbis.F
 
 [partel]
 path: <root>|sources|utils|partel
@@ -1148,6 +1147,7 @@ files: friction_def.f
   deall_telemac2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
+  lecdon_telemac2d_waqtel.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
@@ -1254,6 +1254,7 @@ files: friction_def.f
   spectre.f
   user_preres_telemac2d.f
   preres_telemac2d.f
+  user_dragfo.f
   dragfo.f
   fricti.f
   rotne0.f
@@ -1368,8 +1369,6 @@ files: friction_def.f
   telemac2d.F
   coefro.f
   grad_zconv.f
-  user_dragfo.f
-  lecdon_telemac2d_waqtel.f
 
 [telemac3d]
 path: <root>|sources|telemac3d
@@ -1379,6 +1378,7 @@ files: declarations_telemac3d.f
   deall_telemac3d.f
   lecdon_telemac3d_gaia.F
   lecdon_telemac3d_khione.f
+  lecdon_telemac3d_waqtel.f
   nomvar_2d_in_3d.f
   nomvar_telemac3d.f
   lecdon_telemac3d.F
@@ -1541,7 +1541,6 @@ files: declarations_telemac3d.f
   sumver.f
   wave_equation.F
   telemac3d.F
-  lecdon_telemac3d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac

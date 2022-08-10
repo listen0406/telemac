@@ -331,8 +331,9 @@ files: bief_def.f
   matrbl.f
   allblo_in_block.f
   dot_comp.f
-  p_dot.f
+  dot_l.f
   p_dotpair.f
+  p_dot_l.f
   p_dots.f
   cgsqua.f
   des11.f
@@ -547,8 +548,6 @@ files: bief_def.f
   sortie.f
   addtracer.f
   check_sortgai.f
-  dot_l.f
-  p_dot_l.f
 
 [damocles]
 path: <root>|sources|utils|damocles
@@ -849,8 +848,8 @@ files: declarations_parallel.F
   p_mpi_alltoall.F
   p_mpi_type_free.F
   p_dsumerr.F
-  p_dmin_array.F
   p_dsumerrbis.F
+  p_dmin_array.F
 
 [sisyphe]
 path: <root>|sources|sisyphe
@@ -1032,6 +1031,7 @@ files: friction_def.f
   user_analytical_solution.f
   error_computation.F
   assignstr.f
+  user_dragfo.f
   dragfo.f
   fricti.f
   cost_function.f
@@ -1252,20 +1252,19 @@ files: friction_def.f
   homere_adj_t2d.f
   lecdon_telemac2d_gaia.f
   lecdon_telemac2d_khione.f
+  lecdon_telemac2d_waqtel.f
   user_nomvar_telemac2d.f
   nomvar_telemac2d.f
   lecdon_telemac2d.f
   read_sections_telemac2d.f
   point_telemac2d.f
   homere_telemac2d.F
-  user_dragfo.f
-  lecdon_telemac2d_waqtel.f
 
 [tomawac]
 path: <root>|sources|tomawac
 files: declarations_tomawac.f
-  deall_tomawac.f
   interface_tomawac.f
+  deall_tomawac.f
   user_anamar.f
   anamar.f
   user_current.f
