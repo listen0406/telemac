@@ -1553,8 +1553,6 @@
           STOP
         ENDIF
 !
-        ENDIF
-!
 !=======================================================================
 !     GEOMETRICAL VOLUME AROUND NODE
 !        SIMILAR TO MASBAS BUT IN THE CONTEXT OF THE ADJOINT MESH
