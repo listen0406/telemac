@@ -5453,7 +5453,8 @@ CHOIX =
 '5="SCHEMA PSI CONSERVATIF"';
 '13="SCHEMA N PAR SEGMENTS LP"';
 '14="SCHEMA N PAR SEGMENTS"';
-'15="SCHEMA ERIA"'
+'15="SCHEMA ERIA"';
+'16="SCHEMA BCT"'
 CHOIX1 =
 '1="CHARACTERISTICS"';
 '2="SUPG"';
@@ -5462,7 +5463,8 @@ CHOIX1 =
 '5="CONSERVATIVE PSI-SCHEME"';
 '13="EDGE-BASED N-SCHEME LP"';
 '14="EDGE-BASED N-SCHEME"';
-'15="ERIA SCHEME"'
+'15="ERIA SCHEME"';
+'16="BCT SCHEME"'
 APPARENCE =
 'LIST'
 RUBRIQUE =
@@ -5488,7 +5490,8 @@ Les choix possibles sont :
 \item 5 : Schema PSI conservatif ;
 \item 13 : Schema N par segment ;
 \item 14 : Schema N par segment ;
-\item 15 : Schema ERIA.
+\item 15 : Schema ERIA ;
+\item 16 : Schema BCT.
 \end{itemize}
 Le 2e entier doit etre 5.'
 AIDE1 =
@@ -5509,7 +5512,8 @@ Possible choices are:
 \item 5: Conservative PSI-scheme,
 \item 13: Edge-based N-scheme,
 \item 14: Edge-based N-scheme,
-\item 15: ERIA scheme.
+\item 15: ERIA scheme,
+\item 16: BCT scheme.
 \end{itemize}
 The second integer must be 5.'
 /
