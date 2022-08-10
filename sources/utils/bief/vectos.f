@@ -1468,19 +1468,19 @@
 !
 !       ELEMENT P1 PRISM
 !
-c        ELSEIF(IELM1.EQ.41) THEN
-c!
-c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
-c             IF( FORMUL(13:13).EQ.'E' )
-c     &         CALL VC72OO(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH2D,MESH,
-c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c!
-c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
-c             IF( FORMUL(13:13).EQ.'B' )
-c     &         CALL VC72PP(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH2D,MESH,
-c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+        ELSEIF(IELM1.EQ.41) THEN
+!
+!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'E' )
+     &         CALL VC72OO(XMUL,SF,SU,SV,SW,F,U,V,W,
+     &                     NELEM,NELMAX,MESH2D,MESH,
+     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'B' )
+     &         CALL VC72PP(XMUL,SF,SU,SV,SW,F,U,V,W,
+     &                     NELEM,NELMAX,MESH2D,MESH,
+     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
 !       OTHER
@@ -1527,32 +1527,32 @@ c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !       ELEMENT P1 PRISM
 !
-c        ELSEIF(IELM1.EQ.41) THEN
-c!
-c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
-c             IF( FORMUL(13:13).EQ.'E' )
-c     &         CALL VC73OO(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH,
-c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c!
-c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
-c             IF( FORMUL(13:13).EQ.'B' )
-c     &         CALL VC73PP(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH,
-c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c!
-c!-----------------------------------------------------------------------
-c!       ERROR ON THE ELEMENT TYPE
-c!-----------------------------------------------------------------------
-c!
-c        ELSE
-c!
-c          WRITE(LU,1001) FORMUL
-c          WRITE(LU,2001) IELM1
-c          CALL PLANTE(1)
-c          STOP
-c        ENDIF
-c!
+        ELSEIF(IELM1.EQ.41) THEN
+!
+!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'E' )
+     &         CALL VC73OO(XMUL,SF,SU,SV,SW,F,U,V,W,
+     &                     NELEM,NELMAX,MESH,
+     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
+             IF( FORMUL(13:13).EQ.'B' )
+     &         CALL VC73PP(XMUL,SF,SU,SV,SW,F,U,V,W,
+     &                     NELEM,NELMAX,MESH,
+     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+!-----------------------------------------------------------------------
+!       ERROR ON THE ELEMENT TYPE
+!-----------------------------------------------------------------------
+!
+        ELSE
+!
+          WRITE(LU,1001) FORMUL
+          WRITE(LU,2001) IELM1
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
         ENDIF
 !
 !=======================================================================
@@ -1582,38 +1582,38 @@ c!
 !
 !       ELEMENT P1 PRISM
 !
-c        ELSEIF(IELM1.EQ.41) THEN
-c!
-c           IF( FORMUL(15:15).EQ.' ' ) THEN
-c!          WORKS ON MESH%Z
-c!
-c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
-c                 CALL VC70WW(XMUL,MESH%Z,MESH%Z%R,
-c     &                NELEM,NELMAX,MESH2D,MESH,
-c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c              ELSE ! FORMUL(8:12).EQ.'PRISM'
-c                 CALL VC70PP(XMUL,MESH%Z,MESH%Z%R,
-c     &                NELEM,NELMAX,MESH2D,MESH,
-c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c!                 CALL VC00PP(XMUL,ZEL,SURFAC,
-c!     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
-c!     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
-c!     &                T(1,3),T(1,4),T(1,5),T(1,6),'MASBAS2         ')
-c              ENDIF
+        ELSEIF(IELM1.EQ.41) THEN
 !
-c           ELSEIF( FORMUL(15:15).EQ.'N' ) THEN
-c!          WORKS ON MESH%ZN
-c!
-c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
-c                 CALL VC70WW(XMUL,MESH%ZN,MESH%ZN%R,
-c     &                NELEM,NELMAX,MESH2D,MESH,
-c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c              ELSE ! FORMUL(8:12).EQ.'PRISM'
-c                 CALL VC70PP(XMUL,MESH%ZN,MESH%ZN%R,
-c     &                NELEM,NELMAX,MESH2D,MESH,
-c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
-c              ENDIF
-c           ENDIF
+           IF( FORMUL(15:15).EQ.' ' ) THEN
+!          WORKS ON MESH%Z
+!
+              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
+                 CALL VC70WW(XMUL,MESH%Z,MESH%Z%R,
+     &                NELEM,NELMAX,MESH2D,MESH,
+     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+              ELSE ! FORMUL(8:12).EQ.'PRISM'
+                 CALL VC70PP(XMUL,MESH%Z,MESH%Z%R,
+     &                NELEM,NELMAX,MESH2D,MESH,
+     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!                 CALL VC00PP(XMUL,ZEL,SURFAC,
+!     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
+!     &                IKLE(1,5),IKLE(1,6),NELEM,NELMAX,T(1,1),T(1,2),
+!     &                T(1,3),T(1,4),T(1,5),T(1,6),'MASBAS2         ')
+              ENDIF
+!
+           ELSEIF( FORMUL(15:15).EQ.'N' ) THEN
+!          WORKS ON MESH%ZN
+!
+              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
+                 CALL VC70WW(XMUL,MESH%ZN,MESH%ZN%R,
+     &                NELEM,NELMAX,MESH2D,MESH,
+     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+              ELSE ! FORMUL(8:12).EQ.'PRISM'
+                 CALL VC70PP(XMUL,MESH%ZN,MESH%ZN%R,
+     &                NELEM,NELMAX,MESH2D,MESH,
+     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+              ENDIF
+           ENDIF
 !
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE
@@ -1647,11 +1647,7 @@ c           ENDIF
 !
 !       ELEMENT P1 PRISM
 !
-c        ELSEIF(IELM1.EQ.41) THEN
-c!
-c           CALL VC71PP(XMUL,SU,SV,U,V,
-c     &                 NELEM,NELMAX,MESH,
-c     &                 T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+        ELSEIF(IELM1.EQ.41) THEN
 !
            CALL VC71PP(XMUL,SU,SV,U,V,
      &                 NELEM,NELMAX,MESH2D,MESH,
