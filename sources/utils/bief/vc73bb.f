@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SF,SU,SV,F,U,V,
-     &  NELEM,NELMAX,W1,W2,W3)
+     &  NELEM,NELMAX,MESH,W1,W2,W3)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -43,7 +43,6 @@
       USE BIEF
 !      USE DECLARATIONS_TELEMAC,   ONLY : KNEU
 !      USE DECLARATIONS_TELEMAC2D, ONLY : MESH,LIMTRA
-      USE DECLARATIONS_TELEMAC2D, ONLY : MESH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -58,6 +57,7 @@
 !     STRUCTURES OF F, G, H, U, V AND REAL DATA
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SF,SU,SV
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

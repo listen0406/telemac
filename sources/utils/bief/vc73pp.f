@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SF,SAREA,SU,SV,F,AREA,U,V,
-     &  NELEM,NELMAX,W1,W2,W3)
+     &  NELEM,NELMAX,MESH,W1,W2,W3)
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -58,6 +58,7 @@
 !     STRUCTURES OF F, G, H, U, V AND REAL DATA
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SF,SAREA,SU,SV
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*),AREA(*)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+

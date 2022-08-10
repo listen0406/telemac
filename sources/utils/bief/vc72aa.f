@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SF,SH,SU,SV,F,H,U,V,
-     &  NELEM,NELMAX,W1,W2,W3 )
+     &  NELEM,NELMAX,MESH,W1,W2,W3 )
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -43,7 +43,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : MESH,GRAV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -58,6 +57,7 @@
 !     STRUCTURES OF U, V AND REAL DATA
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SH,SF
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),H(*),F(*)
 !
       INTEGER :: IELEM,IP, P1,P2,P3
@@ -153,8 +153,10 @@
 !            AM = SQRT( MIN( 0.D0, MIN( UM*DX+VM*DY, UP*DX+VP*DY ) ) )
 !            AM = SQRT( MAX( 0.D0, MAX( UM*DX+VM*DY, UP*DX+VP*DY ) ) )
             ! Calculate propagation properties a+/a- projected on edge
-            UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0 + GRAV * TX / TZ
-            VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0 + GRAV * TY / TZ
+c            UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0 + GRAV * TX / TZ
+c            VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0 + GRAV * TY / TZ
+            UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0
+            VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE ELEMENT

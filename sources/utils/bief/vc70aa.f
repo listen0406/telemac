@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SH,H,
-     &  NELEM,NELMAX,W1,W2,W3 )
+     &  NELEM,NELMAX,MESH,W1,W2,W3 )
 !
 !***********************************************************************
 ! BIEF   V6P3                                                15/04/2013
@@ -34,7 +34,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC2D, ONLY : MESH
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -49,6 +48,7 @@
 !     STRUCTURES OF Z (Z OR ZN IN CONTEXT)
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SH
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: H(*)
 !
       INTEGER :: IELEM,IP, P1,P2,P3, P4,P5,P6

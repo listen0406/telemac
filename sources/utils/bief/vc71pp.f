@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SU,SV,U,V,
-     &  NELEM,NELMAX,W1,W2,W3,W4,W5,W6 )
+     &  NELEM,NELMAX,MESH,W1,W2,W3,W4,W5,W6 )
 !
 !***********************************************************************
 ! BIEF   V6P2                                   15/04/2013
@@ -58,6 +58,7 @@
 !     STRUCTURES OF U, V AND REAL DATA
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*)
 !
       INTEGER :: IELEM2,IELEM3,IETAGE,NETAGE,IP,I1,I2,I3,I4,I5,I6

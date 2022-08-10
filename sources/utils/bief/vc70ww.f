@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SZ,Z,
-     &  NELEM,NELMAX,W1,W2,W3,W4,W5,W6 )
+     &  NELEM,NELMAX,MESH,W1,W2,W3,W4,W5,W6 )
 !
 !***********************************************************************
 ! BIEF   V6P3                                                15/04/2013
@@ -55,6 +55,7 @@
 !     STRUCTURES OF Z (Z OR ZN IN CONTEXT)
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SZ
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: Z(*)
 !
       INTEGER :: IELEM2,IELEM3,IETAGE,NETAGE
