@@ -672,6 +672,26 @@
      &                 NELMAX,MESH%KNOLG%I,IT1%I,MESH,NPLAN,IELMX)
 !
 !-----------------------------------------------------------------------
+!###> SEB @ PHD: /!\ DO NOT KNOW YET WHICH ONE MORE RELEVANT
+!
+! COMPUTES THE OPPOSITE ELEMENT TO A SEGMENT FOR THE KP SCHEME
+!
+!      CALL MAKE_ELTSEG(MESH%OPOSEG%I,MESH%NSEG,MESH%GLOSEG%MAXDIM1,
+!     &         NELEM,NELMAX,IELMX,MESH%IKLE%I,NPOIN,NPTFR,MESH%NBOR%I,
+!     &         MESH%GLOSEG%I,
+!     &         MESH%ELTSEG%I,MESH%KP1BOR%I,MESH%NELBOR%I,MESH%NULONE%I,
+!     &         MESH%X%R,MESH%Y%R,IT1%I,IT2%I)
+!
+      CALL MAKE_ELTSUB(MESH%OPOSUB%I,MESH%NSEG,MESH%GLOSEG%MAXDIM1,
+     &         NELEM,NELMAX,IELMX,MESH%IKLE%I,NPOIN,NPLAN,
+     &         NPTFR,MESH%NBOR%I,MESH%GLOSEG%I,
+     &         MESH%ELTSEG%I,MESH%KP1BOR%I,MESH%NELBOR%I,MESH%NULONE%I,
+     &         MESH%X%R,MESH%Y%R,IT1%I,IT2%I)
+!
+!-----------------------------------------------------------------------
+!###< SEB @ PHD
+!
+!-----------------------------------------------------------------------
 !
 !     CHECKING THE MESH
 !
