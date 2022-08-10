@@ -403,10 +403,10 @@
 ! 1) Terms of the matrix corresponding to implicit part of the
 !     H_ij fluxes
          CALL MATRIX(MTRA1,'M=N     ','BCT_TR_MTX_1E   ',41,41,DT*TETAT,
-     *               SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH3D,MSK,MASKEL)
+     *        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 2) Terms of the matrix corresponding to implicit outflow boundary
          CALL MATRIX(MTRA1,'M=M+N   ','BCT_TR_MTX_1B   ',41,41,DT,
-     *               SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH3D,MSK,MASKEL)
+     *        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 3) Completing the left-hand-side AM1 := I + DT*MTRA1
          IF (NCSIZE.GT.1) THEN
             CALL OS('X=X+YZ  ',X=MTRA1%D,Y=VOLU,Z=MESH3D%IFAC)
