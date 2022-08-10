@@ -178,13 +178,13 @@
             TZ   = TZ/MODT
             ! Calculate u+/u- at the middle of the top and bottom edges
             UP = ( 5*U(P4)+5*U(P5)+2*U(P6) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
+c     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VP = ( 5*V(P4)+5*V(P5)+2*V(P6) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
+c     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
             UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
+c     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
+c     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE TOP OF THE ELEMENT

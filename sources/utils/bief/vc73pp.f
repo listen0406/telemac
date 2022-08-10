@@ -60,7 +60,6 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SF,SAREA,SU,SV
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*),AREA(*)
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
