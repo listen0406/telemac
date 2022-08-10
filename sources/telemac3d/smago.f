@@ -98,13 +98,13 @@
 !     FACTOR UNSV3D**(1/3) TO GET (MESH SIZE)**2 )
 !
       CALL VECTOR(T1,'=','GRADF          X',IELM3,
-     &            1.D0,U,U,U,U,U,U,MESH3,MSK,MASKEL)
+     &            1.D0,U,U,U,U,U,U,MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(T2,'=','GRADF          Y',IELM3,
-     &            1.D0,U,U,U,U,U,U,MESH3,MSK,MASKEL)
+     &            1.D0,U,U,U,U,U,U,MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(T3,'=','GRADF          X',IELM3,
-     &            1.D0,V,V,V,V,V,V,MESH3,MSK,MASKEL)
+     &            1.D0,V,V,V,V,V,V,MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(T4,'=','GRADF          Y',IELM3,
-     &            1.D0,V,V,V,V,V,V,MESH3,MSK,MASKEL)
+     &            1.D0,V,V,V,V,V,V,MESH3,MESH3,MSK,MASKEL)
 !
 !     FOR PARALLEL CASES
 !

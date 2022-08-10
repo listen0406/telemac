@@ -89,11 +89,11 @@
 !     COMPUTES THE VELOCITY GRADIENTS
 !
       CALL VECTOR(TRAV1,'=','GRADF          Z',IELM3,1.D0,U,
-     &            S,S,S,S,S,MESH3,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV2,'=','GRADF          Z',IELM3,1.D0,V,
-     &            S,S,S,S,S,MESH3,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV3,'=','MASBAS          ',IELM3,1.D0,S,
-     &            S,S,S,S,S,MESH3,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3,MESH3,MSK,MASKEL)
 !
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(TRAV1, 2, MESH3)

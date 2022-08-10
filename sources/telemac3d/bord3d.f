@@ -595,8 +595,8 @@
 !       -------------------------------------------------
 !
         CALL VECTOR(T2_01,'=','MASBAS          ',IELM2H,1.D0,
-     &              WBORF,WBORF,WBORF,WBORF,WBORF,WBORF,MESH2D,
-     &              .FALSE.,MASKEL)
+     &              WBORF,WBORF,WBORF,WBORF,WBORF,WBORF,
+     &              MESH2D,MESH2D,.FALSE.,MASKEL)
 !
 !       FIND THE AREA OF EACH BOUNDARY
         DO IFRLIQ=1,NBEDFLO

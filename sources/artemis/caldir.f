@@ -50,29 +50,29 @@
 !
       CALL VECTOR(U0 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHIR , SBID, SBID , SBID , SBID , SBID ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
       CALL VECTOR(V0 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , PHIR , SBID , SBID , SBID , SBID , SBID ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
 !     THE OLD VARIABLE U1 IS STORED IN T3
 !     BECAUSE IT IS USED TO COMPUTE INCI
 !
       CALL VECTOR(T3 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHII , SBID , SBID , SBID , SBID , SBID ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
 !     THE OLD VARIABLE V1 IS STORED IN T4
 !     BECAUSE IT IS USED TO COMPUTE INCI
 !
       CALL VECTOR(T4 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , PHII , SBID , SBID , SBID , SBID , SBID ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
       CALL VECTOR(T1 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , SBID , SBID , SBID , SBID , SBID , SBID ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
       CALL OS('X=Y/Z   ', X=U0, Y=U0, Z=T1)
       CALL OS('X=Y/Z   ', X=V0, Y=V0, Z=T1)

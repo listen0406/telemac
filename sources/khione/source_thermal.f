@@ -221,7 +221,7 @@
 !       AREA AROUND NODES
 !       TODO: CAN BE REPLACED BY VOLU2DPAR
         CALL VECTOR( T1,'=','MASBAS          ',U%ELM,1.D0,
-     &                S,S,S,S,S,S,MESH,.FALSE.,S )
+     &                S,S,S,S,S,S,MESH,MESH,.FALSE.,S )
 !       /!\ TODO: PARALELISATION
 !
         B2 = BCH - 5.87D0 * LOG(BCH)

@@ -116,7 +116,7 @@
 !         HERE T3_02 LIKE VOLU, BUT CALL PARCOM (AND ZPROP INSTEAD OF Z)
           CALL VECTOR(T3_02,'=','MASBAS          ',IELM3,1.D0,SVIDE,
      &                SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &                MESH3D,.FALSE.,MASKEL)
+     &                MESH2D,MESH3D,.FALSE.,MASKEL)
           IF(NCSIZE.GT.1) CALL PARCOM(T3_02,2,MESH3D)
           CALL CPSTVC(T3_02,T3_03)
           DO IS=1,NSCE
@@ -128,7 +128,7 @@
             ENDIF
             CALL VECTOR(SOURCES%ADR(IS)%P,'=','MASVEC          ',
      &                  IELM3,1.D0,T3_03,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &                  MESH3D,MSK,MASKEL)
+     &                  MESH2D,MESH3D,MSK,MASKEL)
           ENDDO
 !         SUMS ON THE VERTICAL TO GET THE 2D SOURCES
           CALL CPSTVC(SMH,T2_01)

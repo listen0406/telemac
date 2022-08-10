@@ -1076,7 +1076,7 @@
 !          IN THE CONTINUITY EQUATION
       IF(ABS(1.D0-AGGLOC).GT.1.D-8) THEN
         CALL VECTOR(T3 ,'=','MASVEC          ',IELMH,
-     &              1.D0-AGGLOC,H ,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0-AGGLOC,H ,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) CALL PARCOM(T3,2,MESH)
         CALL OS('X=XY    ',X=T3 ,Y=UNSV2D)
         CALL OS('X=X+CY  ',X=T3 ,Y=H ,C=AGGLOC)
@@ -1164,7 +1164,7 @@
 !       IS NORMALLY DONE ON PROPAG.F
         CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &              1.D0,HPROP,S,S,U,V,S,
-     &              MESH,.TRUE.,MASK%ADR(8)%P)
+     &              MESH,MESH,.TRUE.,MASK%ADR(8)%P)
         CALL BILAN(MESH,H,T1,AT,DT,LT,TOTAL_ITER,ENTET,
      &             MASSES,MSK,MASKEL,EQUA,TE5,OPTBAN,
      &             MESH%NPTFR,FLBOR,

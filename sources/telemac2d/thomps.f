@@ -288,9 +288,9 @@
 !
       CALL OS('X=Y+Z   ',X=ZS,Y=H,Z=ZF)
       CALL VECTOR(GZSX,'=','GRADF          X',IELM,
-     &            -1.D0,ZS,ZS,ZS,ZS,ZS,ZS,MESH,MSK,MASKEL)
+     &            -1.D0,ZS,ZS,ZS,ZS,ZS,ZS,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(GZSY,'=','GRADF          Y',IELM,
-     &            -1.D0,ZS,ZS,ZS,ZS,ZS,ZS,MESH,MSK,MASKEL)
+     &            -1.D0,ZS,ZS,ZS,ZS,ZS,ZS,MESH,MESH,MSK,MASKEL)
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(GZSX,2,MESH)
         CALL PARCOM(GZSY,2,MESH)

@@ -114,10 +114,10 @@
       IF(LT.NE.0) MASTR1 = MASTR2
 !
       CALL VECTOR(WORK2,'=','MASVEC          ',IELMT,
-     &            1.D0-AGGLOT,T,T,T,T,T,T,MESH,MSK,MASKEL)
+     &            1.D0-AGGLOT,T,T,T,T,T,T,MESH,MESH,MSK,MASKEL)
 !     H IS GIVEN HERE FOR A DUMMY STRUCTURE
       CALL VECTOR(WORK3,'=','MASBAS          ',IELMT,
-     &                 AGGLOT,H,H,H,H,H,H,MESH,MSK,MASKEL)
+     &                 AGGLOT,H,H,H,H,H,H,MESH,MESH,MSK,MASKEL)
 !
       CALL OS('X=X+YZ  ',X=WORK2,Y=WORK3,Z=T)
 !

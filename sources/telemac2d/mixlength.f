@@ -67,13 +67,13 @@
 !-----------------------------------------------------------------------
 !
       CALL VECTOR(T1,'=','GRADF          X',IELMU,
-     &            1.D0,U,U,U,U,U,U,MESH,MSK,MASKEL)
+     &            1.D0,U,U,U,U,U,U,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(T2,'=','GRADF          Y',IELMU,
-     &            1.D0,U,U,U,U,U,U,MESH,MSK,MASKEL)
+     &            1.D0,U,U,U,U,U,U,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(T3,'=','GRADF          X',IELMU,
-     &            1.D0,V,V,V,V,V,V,MESH,MSK,MASKEL)
+     &            1.D0,V,V,V,V,V,V,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(T4,'=','GRADF          Y',IELMU,
-     &            1.D0,V,V,V,V,V,V,MESH,MSK,MASKEL)
+     &            1.D0,V,V,V,V,V,V,MESH,MESH,MSK,MASKEL)
 !
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM (T1, 2, MESH)

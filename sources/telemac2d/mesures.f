@@ -122,14 +122,14 @@
 !
       CALL VECTOR(T1,'=','MASBAS          ',
      &            HD%ELM,1.D0,T3,T3,T3,T3,T3,
-     &            T3,MESH,MSK,MASKEL)
+     &            T3,MESH,MESH,MSK,MASKEL)
       CALL OS( 'X=Y     ' , X=ALPHA1 , Y=T1)
 !
 !     CASE OF QUASI-BUBBLE ELEMENT FOR UD
       IF(HD%ELM.NE.UD%ELM) THEN
         CALL VECTOR(T1,'=','MASBAS          ',
      &              UD%ELM,1.D0,T3,T3,T3,T3,T3,
-     &              T3,MESH,MSK,MASKEL)
+     &              T3,MESH,MESH,MSK,MASKEL)
       ENDIF
 !
       CALL OS( 'X=Y     ' , X=ALPHA2 , Y=T1)

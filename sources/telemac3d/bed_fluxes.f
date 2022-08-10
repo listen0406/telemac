@@ -59,7 +59,7 @@
 !
       CALL VECTOR(BEDFLU,'=','FLUBOR          ',
      &            IELM2H,1.D0,T2_01,SVIDE,SVIDE,SVIDE,
-     &            SVIDE,SVIDE,MESH2D,.FALSE.,MASKEL)
+     &            SVIDE,SVIDE,MESH2D,MESH2D,.FALSE.,MASKEL)
 !
 !     SMH IS ASSEMBLED IN PARALLEL
       CALL OS('X=Y     ',X=T2_02,Y=BEDFLU)

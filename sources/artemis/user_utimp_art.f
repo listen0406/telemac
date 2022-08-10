@@ -33,15 +33,15 @@
 !               ARE TRANSFERRED TO PRIVE(I,1) AND PRIVE(I,2)
         CALL VECTOR(T2, '=' , 'GRADF          X' , IELM ,
      &              1.D0 , PHII , BID , BID , BID , BID , BID ,
-     &              MESH , MSK , MASKEL )
+     &              MESH,MESH , MSK , MASKEL )
 
         CALL VECTOR(T3 , '=' , 'GRADF          Y' , IELM ,
      &              1.D0 , PHII , BID , BID , BID , BID , BID ,
-     &              MESH , MSK , MASKEL )
+     &              MESH,MESH , MSK , MASKEL )
 
         CALL VECTOR(T1 , '=' , 'MASBAS          ' , IELM ,
      &              1.D0 , BID , BID , BID , BID , BID , BID ,
-     &              MESH , MSK , MASKEL )
+     &              MESH,MESH , MSK , MASKEL )
 
         CALL OS('X=Y/Z   ', X=T2, Y=T2, Z=T1)
         CALL OS('X=Y/Z   ', X=T3, Y=T3, Z=T1)

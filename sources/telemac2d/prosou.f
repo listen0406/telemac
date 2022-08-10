@@ -313,9 +313,9 @@
 !       COMPUTING THE GRADIENTS OF H*TAU_SEC
 !       WITH FACTOR V2DPAR=1/UNSV2D, REMOVED LATER
         CALL VECTOR(T2,'=','GRADF          X',IELMU,
-     &              1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(T3,'=','GRADF          Y',IELMU,
-     &              1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM (T2, 2, MESH)
           CALL PARCOM (T3, 2, MESH)

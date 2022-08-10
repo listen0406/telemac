@@ -72,7 +72,7 @@
       CALL VECTOR(QBOR,'=','MASVEC          ',IELBOR(IELM,1),
 !                      USED  VOID  VOID  VOID  VOID  VOID
      &            1.D0,Q2BOR,Q2BOR,Q2BOR,Q2BOR,Q2BOR,Q2BOR,
-     &            MESH,.TRUE.,WORK1)
+     &            MESH,MESH,.TRUE.,WORK1)
 !
 !=======================================================================
 !     FINAL QBOR IF Q2BOR ONLY A PROFILE

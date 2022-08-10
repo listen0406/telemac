@@ -128,7 +128,7 @@
 !
       IF(.NOT.PROINF.OR.COURAN.OR.PART.EQ.WAC_CPL_INIT) THEN
         CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,MESH%X,
-     &              ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
+     &              ST1,ST1,ST1,ST1,ST1,MESH,MESH,.FALSE.,ST1,
      &              ASSPAR=.TRUE.)
         CALL OV('X=1/Y   ', X=ST0%R, Y=ST0%R, DIM1=NPOIN2)
       ENDIF
@@ -137,10 +137,10 @@
 !
       IF(.NOT.PROINF) THEN
         CALL VECTOR(SDZX,'=','GRADF          X',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         CALL VECTOR(SDZY,'=','GRADF          Y',IELM2,1.D0,SDEPTH,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         CALL OV('X=XY    ', X=SDZX%R, Y=ST0%R, DIM1=NPOIN2)
         CALL OV('X=XY    ', X=SDZY%R, Y=ST0%R, DIM1=NPOIN2)
@@ -148,13 +148,13 @@
 !
       IF(COURAN.OR.PART.EQ.WAC_CPL_INIT) THEN
         CALL VECTOR(SDUX,'=','GRADF          X',IELM2,1.D0,SUC,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &       ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDVX,'=','GRADF          X',IELM2,1.D0,SVC,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &       ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDUY,'=','GRADF          Y',IELM2,1.D0,SUC,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &       ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL VECTOR(SDVY,'=','GRADF          Y',IELM2,1.D0,SVC,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
+     &       ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,ASSPAR=.TRUE.)
         CALL OV('X=XY    ', X=SDUX%R, Y=ST0%R, DIM1=NPOIN2)
         CALL OV('X=XY    ', X=SDVX%R, Y=ST0%R, DIM1=NPOIN2)
         CALL OV('X=XY    ', X=SDUY%R, Y=ST0%R, DIM1=NPOIN2)

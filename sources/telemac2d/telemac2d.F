@@ -1994,7 +1994,7 @@
 !              IN THE CONTINUITY EQUATION
           IF(ABS(1.D0-AGGLOC).GT.1.D-8) THEN
             CALL VECTOR(T3,'=','MASVEC          ',IELMH,
-     &                  1.D0-AGGLOC,H ,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                  1.D0-AGGLOC,H ,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
             IF(NCSIZE.GT.1) CALL PARCOM(T3,2,MESH)
             CALL OS('X=XY    ',X=T3 ,Y=UNSV2D)
             CALL OS('X=X+CY  ',X=T3 ,Y=H ,C=AGGLOC)

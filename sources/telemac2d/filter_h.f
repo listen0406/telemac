@@ -90,7 +90,7 @@
 !     COMPUTES THE MATRIX/VECTOR PRODUCT OF MASS X VEC
 !
       CALL VECTOR(T1 ,'=','MASVEC          ',VEC%ELM,
-     &            1.D0,VEC,VEC,VEC,VEC,VEC,VEC,MESH,MSK,MASKEL)
+     &            1.D0,VEC,VEC,VEC,VEC,VEC,VEC,MESH,MESH,MSK,MASKEL)
       IF(NCSIZE.GT.1) CALL PARCOM(T1,2,MESH)
 !
 !-----------------------------------------------------------------------

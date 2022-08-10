@@ -721,7 +721,7 @@
         CALL VECTOR(FLBOR_SIS,'=','FLUBDF          ',IELBOR(IELMT,1),
 !                        HPROP (HERE HPROP=HN, INVESTIGATE)
      &              1.D0,HN   ,HN,HN,UCONV,VCONV,VCONV,
-     &              MESH,.TRUE.,MASKTR%ADR(5)%P)
+     &              MESH,MESH,.TRUE.,MASKTR%ADR(5)%P)
 !                                          5: MASK OF LIQUID BOUNDARIES
 !                                             SEE DIFFIN IN BIEF 6.1
         IF (DEBUG > 0) WRITE(LU,*) 'FIN VECTOR'

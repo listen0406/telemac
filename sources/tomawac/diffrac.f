@@ -161,7 +161,7 @@
 !     INVERSE OF INTEGRALS OF TEST FUNCTIONS
 !
       CALL VECTOR(ST0,'=','MASBAS          ',IELM2,1.D0,
-     &            ST1,ST1,ST1,ST1,ST1,ST1,MESH,.FALSE.,ST1,
+     &            ST1,ST1,ST1,ST1,ST1,ST1,MESH,MESH,.FALSE.,ST1,
      &            ASSPAR=.TRUE.)
       CALL OS('X=1/Y   ',X=ST0,Y=ST0)
 !
@@ -184,13 +184,13 @@
         IF(FLTDIF) CALL FILT_SA
 !
         CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SA,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         DO I=1,NPOIN2
           FRDA(I,1)=ST1%R(I)*ST0%R(I)
         ENDDO
         CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SA,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         DO I=1,NPOIN2
           FRDA(I,2)=ST1%R(I)*ST0%R(I)
@@ -202,13 +202,13 @@
         IF(DIFFRA.EQ.1) THEN
 !
           CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SCCG,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             FRDK(I,1)=ST1%R(I)*ST0%R(I)
           ENDDO
           CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SCCG,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             FRDK(I,2)=ST1%R(I)*ST0%R(I)
@@ -217,13 +217,13 @@
         ELSE
 !
           CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SXKONPT,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             FRDK(I,1)=ST1%R(I)*ST0%R(I)
           ENDDO
           CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SXKONPT,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             FRDK(I,2)=ST1%R(I)*ST0%R(I)
@@ -264,13 +264,13 @@
             SDDY%R(I)=FRDA(I,2)
           ENDDO
           CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SDDX,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             SCDA(I,3)=ST1%R(I)*ST0%R(I)
           ENDDO
           CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SDDY,
-     &                ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &                ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &                ASSPAR=.TRUE.)
           DO I=1,NPOIN2
             SCDA(I,3)=SCDA(I,3)+ST1%R(I)*ST0%R(I)
@@ -345,11 +345,11 @@
 !       DELTA GRADIENT COMPUTATION
 !
         CALL VECTOR(ST1,'=','GRADF          X',IELM2,1.D0,SDELTA,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         CALL OV('X=YZ    ', X=SDDX%R, Y=ST1%R, Z=ST0%R, DIM1=NPOIN2)
         CALL VECTOR(ST1,'=','GRADF          Y',IELM2,1.D0,SDELTA,
-     &              ST0,ST0,ST0,ST0,ST0,MESH,.FALSE.,ST0,
+     &              ST0,ST0,ST0,ST0,ST0,MESH,MESH,.FALSE.,ST0,
      &              ASSPAR=.TRUE.)
         CALL OV('X=YZ    ', X=SDDY%R, Y=ST1%R, Z=ST0%R, DIM1=NPOIN2)
 !

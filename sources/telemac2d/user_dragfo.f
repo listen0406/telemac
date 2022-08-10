@@ -86,7 +86,7 @@
 !!     COMPUTES THE MASSE INTEGRALS
 !!
 !      CALL VECTOR (T1,'=','MASBAS          ',UN%ELM,1.D0,
-!     &             S,S,S,S,S,S,MESH,.FALSE.,S)
+!     &             S,S,S,S,S,S,MESH,MESH,.FALSE.,S)
 !!
 !      CALL CPSTVC(UN,FUDRAG)
 !      CALL CPSTVC(VN,FVDRAG)

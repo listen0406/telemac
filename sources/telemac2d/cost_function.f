@@ -108,7 +108,7 @@
 !
       CALL SLOPES(TE3,ZF,MESH)
       CALL VECTOR(T1,'=','MASBAS          ',U%ELM,1.D0,
-     &            T3,T3,T3,T3,T3,T3,MESH,.TRUE.,TE3)
+     &            T3,T3,T3,T3,T3,T3,MESH,MESH,.TRUE.,TE3)
 !
       CALL FRICTI(T3,T4,T2,T2,UN,VN,HN,CF,MESH,T2,T5,VERTIC,UNSV2D,MSK,
      &            MASKEL,HFROT)

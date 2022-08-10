@@ -116,41 +116,41 @@
 !-----------------------------------------------------------------------
 !
       CALL VECTOR(DKDX,'=','GRADF          X',IELM3,1.D0,AK,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DKDY,'=','GRADF          Y',IELM3,1.D0,AK,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DKDZ,'=','GRADF          Z',IELM3,1.D0,AK,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DODX,'=','GRADF          X',IELM3,1.D0,EP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DODY,'=','GRADF          Y',IELM3,1.D0,EP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DODZ,'=','GRADF          Z',IELM3,1.D0,EP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DUDX,'=','GRADF          X',IELM3,1.D0,U,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DUDY,'=','GRADF          Y',IELM3,1.D0,U,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DUDZ,'=','GRADF          Z',IELM3,1.D0,U,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DVDX,'=','GRADF          X',IELM3,1.D0,V,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DVDY,'=','GRADF          Y',IELM3,1.D0,V,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DVDZ,'=','GRADF          Z',IELM3,1.D0,V,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DWDX,'=','GRADF          X',IELM3,1.D0,W,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DWDY,'=','GRADF          Y',IELM3,1.D0,W,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(DWDZ,'=','GRADF          Z',IELM3,1.D0,W,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
 !
       CALL VECTOR(DTADZ,'=','GRADF          Z',IELM3,1.D0,DELTAR,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
 !
       CALL VECTOR(TR,'=','MASBAS          ',IELM3,1.D0,
-     &            S,S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
 !
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(DKDX ,2,MESH3D)

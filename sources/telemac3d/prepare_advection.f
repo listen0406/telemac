@@ -204,7 +204,7 @@
         IF(S0F%TYPR.NE.'0') THEN
 !
           CALL VECTOR(S0F,'=','MASVEC          ',IELM3,1.D0,
-     &                S0F,S0F,S0F,S0F,S0F,S0F,MESH3D,MSK,MASKEL)
+     &         S0F,S0F,S0F,S0F,S0F,S0F,MESH3D,MESH3D,MSK,MASKEL)
           IF(NCSIZE.GT.1) CALL PARCOM(S0F,2,MESH3D)
 !
         ENDIF

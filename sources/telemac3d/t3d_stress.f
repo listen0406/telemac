@@ -112,7 +112,7 @@
 !
       IF(BFBORL%TYPR.NE.'0') THEN
         CALL VECTOR(T3,'=','MASBAS          ',IELM2V,1.D0,SV,
-     &              SV,SV,SV,SV,SV,MESH3D,MSK,MASKBR)
+     &              SV,SV,SV,SV,SV,MESH2D,MESH3D,MSK,MASKBR)
         CALL OS('X=XY    ',X=T3,Y=BFBORL)
         CALL OSDB(OP,SEM3D,T3,T3,1.D0,MESH3D)
       ENDIF
@@ -121,7 +121,7 @@
 !
       IF(BFBORF%TYPR.NE.'0') THEN
         CALL VECTOR(T2,'=','MASBAS          ',IELM2H,1.D0,
-     &              SV,SV,SV,SV,SV,SV,MESH2D,MSK,MASKEL)
+     &              SV,SV,SV,SV,SV,SV,MESH2D,MESH2D,MSK,MASKEL)
         CALL OV('X=XY    ', X=T2%R, Y=BFBORF%R, DIM1=NPOIN2)
         IF(SIGMAG.OR.OPTBAN.EQ.1) THEN
           IF(OP.EQ.'X=X+Y   ') THEN
@@ -157,7 +157,7 @@
 !
       IF(BFBORS%TYPR.NE.'0') THEN
         CALL VECTOR(T2,'=','MASBAS          ',IELM2H,1.D0,SV,
-     &              SV,SV,SV,SV,SV,MESH2D,MSK,MASKEL)
+     &              SV,SV,SV,SV,SV,MESH2D,MESH2D,MSK,MASKEL)
         CALL OS('X=XY    ',X=T2,Y=BFBORS)
         CALL OV(OP, X=SEM3D%R(NPOIN3-NPOIN2+1:NPOIN3),
      &          Y=T2%R, Z=T2%R, DIM1=NPOIN2)

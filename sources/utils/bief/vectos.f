@@ -7,7 +7,7 @@
      & T,LEGO,
      & XEL,YEL,XPT,YPT,ZPT,SURFAC,LGSEG,IKLE,IKLBOR,NBOR,
      & XNOR,YNOR,NPT,NELEM,NELEB,NELMAX,NELEBX,
-     & IELM1,LV,MSK,MASKEL,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
+     & IELM1,LV,MSK,MASKEL,MESH2D,MESH,DIM1T,NELBOR,NULONE,ASSPAR)
 !
 !***********************************************************************
 ! BIEF   V7P1
@@ -161,7 +161,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: SF,SG,SH,SU,SV,SW
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: SVEC
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH
 !
       LOGICAL, INTENT(IN) :: MSK,LEGO,ASSPAR
 !
@@ -1457,14 +1457,12 @@
 !     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
              IF( FORMUL(13:13).EQ.'E' )
      &         CALL VC72AA(XMUL,SF,SH,SU,SV,F,H,U,V,
-     &                     NELEM,NELMAX,MESH,
-     &                     T(1,1),T(1,2),T(1,3))
+     &                     NELEM,NELMAX,MESH,T(1,1),T(1,2),T(1,3))
 !
 !     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
              IF( FORMUL(13:13).EQ.'B' )
      &         CALL VC72BB(XMUL,SF,SU,SV,F,U,V,
-     &                     NELEM,NELMAX,MESH,
-     &                     T(1,1),T(1,2),T(1,3))
+     &                     NELEM,NELMAX,MESH,T(1,1),T(1,2),T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -1475,13 +1473,13 @@ c!
 c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
 c             IF( FORMUL(13:13).EQ.'E' )
 c     &         CALL VC72OO(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH
+c     &                     NELEM,NELMAX,MESH2D,MESH,
 c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c!
 c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
 c             IF( FORMUL(13:13).EQ.'B' )
 c     &         CALL VC72PP(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH
+c     &                     NELEM,NELMAX,MESH2D,MESH,
 c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
@@ -1518,14 +1516,12 @@ c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !     PRINCIPAL EXPLICIT TERMS FOR THE TRACER GRADIENT
              IF( FORMUL(13:13).EQ.'E' )
      &         CALL VC73AA(XMUL,SF,SH,SU,SV,F,H,U,V,
-     &                     NELEM,NELMAX,MESH,
-     &                     T(1,1),T(1,2),T(1,3))
+     &                     NELEM,NELMAX,MESH,T(1,1),T(1,2),T(1,3))
 !
 !     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER GRADIENT
              IF( FORMUL(13:13).EQ.'B' )
      &         CALL VC73BB(XMUL,SF,SU,SV,F,U,V,
-     &                     NELEM,NELMAX,MESH,
-     &                     T(1,1),T(1,2),T(1,3))
+     &                     NELEM,NELMAX,MESH,T(1,1),T(1,2),T(1,3))
 !
 !-----------------------------------------------------------------------
 !
@@ -1536,13 +1532,13 @@ c!
 c!     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
 c             IF( FORMUL(13:13).EQ.'E' )
 c     &         CALL VC73OO(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH
+c     &                     NELEM,NELMAX,MESH,
 c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c!
 c!     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
 c             IF( FORMUL(13:13).EQ.'B' )
 c     &         CALL VC73PP(XMUL,SF,SU,SV,SW,F,U,V,W,
-c     &                     NELEM,NELMAX,MESH
+c     &                     NELEM,NELMAX,MESH,
 c     &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c!
 c!-----------------------------------------------------------------------
@@ -1593,11 +1589,11 @@ c!          WORKS ON MESH%Z
 c!
 c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
 c                 CALL VC70WW(XMUL,MESH%Z,MESH%Z%R,
-c     &                NELEM,NELMAX,MESH,
+c     &                NELEM,NELMAX,MESH2D,MESH,
 c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c              ELSE ! FORMUL(8:12).EQ.'PRISM'
 c                 CALL VC70PP(XMUL,MESH%Z,MESH%Z%R,
-c     &                NELEM,NELMAX,MESH,
+c     &                NELEM,NELMAX,MESH2D,MESH,
 c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c!                 CALL VC00PP(XMUL,ZEL,SURFAC,
 c!     &                IKLE(1,1),IKLE(1,2),IKLE(1,3),IKLE(1,4),
@@ -1610,11 +1606,11 @@ c!          WORKS ON MESH%ZN
 c!
 c              IF( FORMUL(8:12).EQ.'WEDGE' ) THEN
 c                 CALL VC70WW(XMUL,MESH%ZN,MESH%ZN%R,
-c     &                NELEM,NELMAX,MESH
+c     &                NELEM,NELMAX,MESH2D,MESH,
 c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c              ELSE ! FORMUL(8:12).EQ.'PRISM'
 c                 CALL VC70PP(XMUL,MESH%ZN,MESH%ZN%R,
-c     &                NELEM,NELMAX,MESH
+c     &                NELEM,NELMAX,MESH2D,MESH,
 c     &                T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 c              ENDIF
 c           ENDIF
@@ -1656,6 +1652,10 @@ c!
 c           CALL VC71PP(XMUL,SU,SV,U,V,
 c     &                 NELEM,NELMAX,MESH,
 c     &                 T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
+!
+           CALL VC71PP(XMUL,SU,SV,U,V,
+     &                 NELEM,NELMAX,MESH2D,MESH,
+     &                 T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !-----------------------------------------------------------------------
 !       ERROR ON THE ELEMENT TYPE

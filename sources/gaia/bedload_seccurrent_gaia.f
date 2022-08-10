@@ -45,9 +45,9 @@
 !     COMPUTES THE GRADIENT OF THE FREE SURFACE IN X AND Y DIRECTION
 !
       CALL VECTOR(T5,'=','GRADF          X',IELMU,
-     &            1.D0,Z,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            1.D0,Z,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(T6,'=','GRADF          Y',IELMU,
-     &            1.D0,Z,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            1.D0,Z,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FOR PARALLEL COMPUTING
 !

@@ -168,7 +168,7 @@
 !     BOUNDARY FLUXES
 !
       CALL VECTOR(FLBCLA,'=','FLUBOR          ',IELBOR(IELMT,1),1.D0,
-     &            S,S,S,QSX,QSY,S,MESH,.TRUE.,MASK)
+     &            S,S,S,QSX,QSY,S,MESH,MESH,.TRUE.,MASK)
 !
 !     BOUNDARY CONDITIONS: EITHER EBOR OR QBOR PRESCRIBED (NOT THE 2)
 !
@@ -194,7 +194,7 @@
 !     FOR CALLING FLUX_EF_VF (IT IS T1 IN NON ASSEMBLED FORM)
 !
       CALL VECTOR(T1,'=','VGRADP          ',QSX%ELM,-1.D0,
-     &            S,S,S,QSX,QSY,S,MESH,MSK,MASKEL,LEGO=.FALSE.)
+     &            S,S,S,QSX,QSY,S,MESH,MESH,MSK,MASKEL,LEGO=.FALSE.)
 !
 !     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !

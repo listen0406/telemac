@@ -588,15 +588,15 @@
 !                   SL CORRECTED BY ELEMENT
         CALL CORRSL(ZFLATS,T8,ZF,MESH)
         CALL VECTOR(CV2,'=','GRADF          X',IELMU,
-     &              -GRAV,ZFLATS,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV,ZFLATS,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(CV3,'=','GRADF          Y',IELMU,
-     &              -GRAV,ZFLATS,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV,ZFLATS,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !       CORRSL DECLARES A DISCONTINUOUS ELEMENT, RESTORES BACK
       ELSE
         CALL VECTOR(CV2,'=','GRADF          X',IELMU,
-     &              -GRAV,T8,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV,T8,S,S,S,S,S,MESH,MSK,MESH,MASKEL)
         CALL VECTOR(CV3,'=','GRADF          Y',IELMU,
-     &              -GRAV,T8,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV,T8,S,S,S,S,S,MESH,MSK,MESH,MASKEL)
       ENDIF
 !
 !  ADDITIONAL GRADIENT TERMS : ATMOSPHERIC PRESSURE
@@ -624,9 +624,9 @@
 !
       IF(ATMOS) THEN
         CALL VECTOR(CV2,'+','GRADF          X',IELMU,
-     &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MSKGRA,TE3)
+     &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MESH,MSKGRA,TE3)
         CALL VECTOR(CV3,'+','GRADF          Y',IELMU,
-     &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MSKGRA,TE3)
+     &              -1.D0/ROEAU,PATMOS,S,S,S,S,S,MESH,MESH,MSKGRA,TE3)
       ENDIF
 !
 !     ADDITIONAL TERMS IF THE DENSITY IS VARIABLE
@@ -638,9 +638,9 @@
 !       PRESSURE BAROCLINE
 !
         CALL VECTOR(CV2,'+','GGRADF         X',IELMU,
-     &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
+     &         -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MESH,MSKGRA,TE3)
         CALL VECTOR(CV3,'+','GGRADF         Y',IELMU,
-     &              -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MSKGRA,TE3)
+     &         -0.5D0*GRAV/ROEAU,RO,HN,S,S,S,S,MESH,MESH,MSKGRA,TE3)
         CALL OS( 'X=X+C   ' , X=RO , C=+ROEAU )
 !
       ENDIF
@@ -692,7 +692,7 @@
 !
         IF(IELMU.NE.IELMH) THEN
           CALL VECTOR(AM2%D,'=','MASBAS          ',IELMU,
-     &                SL1,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                SL1,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         ELSE
           CALL OS('X=CY    ',X=AM2%D,Y=VOLU2D,C=SL1)
         ENDIF
@@ -760,7 +760,7 @@
           CALL MATVEC( 'X=CAY   ',T1,AM1,SMH,DT,MESH)
 !         WITHOUT TAKING MASS-LUMPING INTO ACCOUNT
 !         CALL VECTOR(T1,'=','MASVEC          ',IELMH,
-!    *                1.D0,SMH,S,S,S,S,S,MESH,MSK,MASKEL)
+!    *                1.D0,SMH,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           CALL OS( 'X=X+Y   ' , X=CV1 , Y=T1 )
           IF(BILMAS) MASSES = DT * BIEF_SUM(T1)
         ELSE
@@ -1025,14 +1025,14 @@
 !
         CALL SLOPES(TE3,ZF,MESH)
         CALL VECTOR(T2,'=','MASBAS          ',IELMU,
-     &              -1.D0,S,S,S,S,S,S,MESH,.TRUE.,TE3)
+     &              -1.D0,S,S,S,S,S,S,MESH,MESH,.TRUE.,TE3)
 !
         CALL OS('X=XY    ', X=T3 , Y=T2 )
         CALL OS('X=XY    ', X=T4 , Y=T2 )
 !
         IF(VERTIC) THEN
           CALL VECTOR(T2,'=','MASBAS          ',IELMU,
-     &              -1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
+     &              -1.D0,S,S,S,S,S,S,MESH,MESH,.FALSE.,TE3)
           CALL OS('X=XY    ', X=T5, Y=T2)
           CALL OS('X=XY    ', X=T6, Y=T2)
           CALL OS('X=X+Y   ', X=T3, Y=T5)
@@ -1051,7 +1051,7 @@
 !         HAPPENS WHEN CALLED BY TELEMAC-3D WITH OPTT2D=1
           IF(IELMU.NE.IELMH) THEN
             CALL VECTOR(T2,'=','MASBAS          ',IELMU,
-     &                  1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
+     &                  1.D0,S,S,S,S,S,S,MESH,MESH,.FALSE.,TE3)
 !           T3 AND T4 ARE ADDED TO AM3, WHICH IS ASSEMBLED LATER
 !           SO NO PARCOM FOR T2 IN PARALLEL
 !           IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
@@ -1182,7 +1182,7 @@
 !
       CALL VECTOR(FLBOR,'=','FLUBDF          ',IELBOR(IELMH,1),
      &            1.D0-TETAU,HPROP,S,S,UN,VN,S,
-     &            MESH,.TRUE.,MASK%ADR(UNONNEU)%P)
+     &            MESH,MESH,.TRUE.,MASK%ADR(UNONNEU)%P)
 !
 !-----------------------------------------------------------------------
 !
@@ -1194,7 +1194,7 @@
 !
       CALL VECTOR(FLBOR,'+','FLUBDF          ',IELBOR(IELMH,1),
      &            TETAU,HPROP,S,S,UBOR,VBOR,S,
-     &            MESH,.TRUE.,MASK%ADR(UDIR)%P)
+     &            MESH,MESH,.TRUE.,MASK%ADR(UDIR)%P)
 !
 !  TAKES INTO ACCOUNT THE TERMS  SUM(PSI HN U(N+1) . N ) AT THE BOUNDARY
 !
@@ -1204,7 +1204,7 @@
 !
       CALL VECTOR(FLBOR,'+','FLUBDF          ',IELBOR(IELMH,1),
      &            TETAU,HPROP,S,S,UN,VN,S,
-     &            MESH,.TRUE.,MASK%ADR(UDDL)%P)
+     &            MESH,MESH,.TRUE.,MASK%ADR(UDDL)%P)
 !
 !     WITH POROSITY
 !
@@ -1392,7 +1392,7 @@
         ELSE
 !         TAKE HERE THE MASS OF THE BASES FOR U
           CALL VECTOR(T4,'=','MASBAS          ',IELMU,
-     &                1.D0,S,S,S,S,S,S,MESH,.FALSE.,TE3)
+     &                1.D0,S,S,S,S,S,S,MESH,MESH,.FALSE.,TE3)
           IF(NCSIZE.GT.1) CALL PARCOM(T4,2,MESH)
           CALL OS('X=CYZ   ',X=DM1,Y=T4,Z=AM2%D,C=-TETAU*TETAH*GRAV)
           CALL CHGDIS(DM1,IELMU,IELMH,MESH)
@@ -1412,14 +1412,14 @@
 !         FREE SURFACE GRADIENT
           IF(OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
             CALL VECTOR(T4,'+','GRADF          X',IELMU,
-     &      (1.D0-TETAZCOMP)*GRAV,ZFLATS,S,S,S,S,S,MESH,MSK,MASKEL)
+     &   (1.D0-TETAZCOMP)*GRAV,ZFLATS,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
             CALL VECTOR(T5,'+','GRADF          Y',IELMU,
-     &      (1.D0-TETAZCOMP)*GRAV,ZFLATS,S,S,S,S,S,MESH,MSK,MASKEL)
+     &   (1.D0-TETAZCOMP)*GRAV,ZFLATS,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           ELSE
             CALL VECTOR(T4,'+','GRADF          X',IELMU,
-     &      (1.D0-TETAZCOMP)*GRAV,T8,S,S,S,S,S,MESH,MSK,MASKEL)
+     &      (1.D0-TETAZCOMP)*GRAV,T8,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
             CALL VECTOR(T5,'+','GRADF          Y',IELMU,
-     &      (1.D0-TETAZCOMP)*GRAV,T8,S,S,S,S,S,MESH,MSK,MASKEL)
+     &      (1.D0-TETAZCOMP)*GRAV,T8,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           ENDIF
           CALL OS( 'X=YZ    ' , X=T2 , Y=T4 , Z=AM2%D )
           CALL OS( 'X=YZ    ' , X=T3 , Y=T5 , Z=AM3%D )
@@ -1465,10 +1465,10 @@
      &                       C=(1.D0-TETAZCOMP)/TETAH/TETAU)
           IF(OPTBAN.EQ.1.OR.OPTBAN.EQ.3) THEN
             CALL VECTOR(CV1,'+',FORMUL,IELMH,TETAU,
-     &                  HPROP,T1,ZFLATS,T2,T3,T3,MESH,MSK,MASKEL)
+     &                  HPROP,T1,ZFLATS,T2,T3,T3,MESH,MESH,MSK,MASKEL)
           ELSE
             CALL VECTOR(CV1,'+',FORMUL,IELMH,TETAU,
-     &                  HPROP,T1,T8    ,T2,T3,T3,MESH,MSK,MASKEL)
+     &                  HPROP,T1,T8    ,T2,T3,T3,MESH,MESH,MSK,MASKEL)
           ENDIF
         ENDIF
 !
@@ -1673,9 +1673,9 @@
 !       SYSTEMS IN U AND V
 !
         CALL VECTOR(CV2,'+','GRADF          X',IELMU,
-     &              -GRAV*TETAH,DH,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV*TETAH,DH,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(CV3,'+','GRADF          Y',IELMU,
-     &              -GRAV*TETAH,DH,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -GRAV*TETAH,DH,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !       COMPENSATION OF VECTORS
         IF(NCSIZE.GT.1) THEN
           IF (MODASS .EQ. 1) THEN

@@ -110,7 +110,7 @@
 !
       CALL VECTOR(T2 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , C , C , C , C , C , C ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
       IF(II.EQ.1.OR.II.EQ.3) THEN
 ! --------------
@@ -123,14 +123,14 @@
 !
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
       CALL OS('X=YZ    ', X=T4, Y=T7, Z=T7)
 !
 !  DY
 !
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
       CALL OS('X=YZ    ' , X=T5,Y=T7,Z=T7)
 !
 ! GRAD(H)**2
@@ -165,12 +165,12 @@
 !  DX
       CALL VECTOR(T7 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
       CALL OS( 'X=Y/Z    ' , X=T7,Y=T7,Z=T2)
 
       CALL VECTOR(T5 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
 !
 ! COEFF DX
 !
@@ -180,12 +180,12 @@
 !
       CALL VECTOR(T7 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , H , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
       CALL OS('X=Y/Z    ' , X=T7,Y=T7,Z=T2)
 !
       CALL VECTOR(T6 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , T7 , T1 , T1 , T1 , T1 , T1 ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
 !
 ! COEFF DY
 !

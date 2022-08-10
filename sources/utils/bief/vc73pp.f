@@ -43,7 +43,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,   ONLY : KNEU
-      USE DECLARATIONS_TELEMAC2D, ONLY : T12,T13,T14,MESH,LIMTRA
+      USE DECLARATIONS_TELEMAC2D, ONLY : LIMTRA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -60,6 +60,7 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SF,SAREA,SU,SV
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*),AREA(*)
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !

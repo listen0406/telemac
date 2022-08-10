@@ -97,9 +97,9 @@
 !     COMPUTES THE SLOPE  : D(ZF)/DX ET D(ZF)/DY (AT THE NODES)
 !
       CALL VECTOR(DZFDX, '=', 'GRADF          X',IELMT,1.D0,ZF,S,S,
-     &            S,S,S,MESH,MSK,MASKEL)
+     &            S,S,S,MESH,MESH,MSK,MASKEL)
       CALL VECTOR(DZFDY, '=', 'GRADF          Y',IELMT,1.D0,ZF,S,S,
-     &            S,S,S,MESH,MSK,MASKEL)
+     &            S,S,S,MESH,MESH,MSK,MASKEL)
 !
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(DZFDX,2,MESH)

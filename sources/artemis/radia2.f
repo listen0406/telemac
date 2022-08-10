@@ -152,16 +152,16 @@
 !
       CALL VECTOR(T1 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , T3 , T3 , T3 , T3 , T3 , T3 ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
       CALL VECTOR
      & (T2,'=','GRADF          X',IELM,1.D0,SXX,T4,T4,T4,T4,T4,
-     &  MESH , MSK , MASKEL )
+     &  MESH,MESH , MSK , MASKEL )
       CALL OS('X=Y/Z   ',X=T2,Y=T2,Z=T1)
 !
       CALL VECTOR
      & (T3,'=','GRADF          Y',IELM,1.D0,SXY,T4,T4,T4,T4,T4,
-     &  MESH , MSK , MASKEL )
+     &  MESH,MESH , MSK , MASKEL )
       CALL OS('X=Y/Z   ',X=T3,Y=T3,Z=T1)
 !     ------------------------------------
 !     FORCE FX = - (DSXX/DX + DSXY/DY) / H
@@ -173,16 +173,16 @@
 !
       CALL VECTOR(T1 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , T3 , T3 , T3 , T3 , T3 , T3 ,
-     &            MESH , MSK , MASKEL )
+     &            MESH,MESH , MSK , MASKEL )
 !
       CALL VECTOR
      & (T2,'=','GRADF          X',IELM,1.D0,SXY,T4,T4,T4,T4,T4,
-     &  MESH , MSK , MASKEL )
+     &  MESH,MESH , MSK , MASKEL )
       CALL OS('X=Y/Z   ',X=T2,Y=T2,Z=T1)
 !
       CALL VECTOR
      & (T3,'=','GRADF          Y',IELM,1.D0,SYY,T4,T4,T4,T4,T4,
-     &  MESH , MSK , MASKEL )
+     &  MESH,MESH , MSK , MASKEL )
       CALL OS('X=Y/Z   ',X=T3,Y=T3,Z=T1)
 !
 !     ------------------------------------

@@ -427,13 +427,13 @@
       IF(SECCURRENTS) THEN
 !
         CALL VECTOR(T1,'=','GRADF          Y',IELMU,
-     &              1.D0,V,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,V,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(T2,'=','GRADF          X',IELMU,
-     &              1.D0,U,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,U,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(T3,'=','GRADF          X',IELMU,
-     &              1.D0,V,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,V,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(T4,'=','GRADF          Y',IELMU,
-     &              1.D0,U,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,U,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM (T1, 2, MESH)
           CALL PARCOM (T2, 2, MESH)

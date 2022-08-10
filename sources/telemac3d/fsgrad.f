@@ -88,9 +88,9 @@
         CALL CRSL11(ZFLATS%R,Z,
      &              ZF%R,MESH2D%IKLE%I,MESH2D%NELEM,NELMAX2)
         CALL VECTOR(GRADZS%ADR(1)%P,'=','GRADF          X',IELM2H,
-     &              1.D0,ZFLATS,S,S,S,S,S,MESH2D,MSK,MASKEL)
+     &              1.D0,ZFLATS,S,S,S,S,S,MESH2D,MESH2D,MSK,MASKEL)
         CALL VECTOR(GRADZS%ADR(2)%P,'=','GRADF          Y',IELM2H,
-     &              1.D0,ZFLATS,S,S,S,S,S,MESH2D,MSK,MASKEL)
+     &              1.D0,ZFLATS,S,S,S,S,S,MESH2D,MESH2D,MSK,MASKEL)
 !
       ELSE
 !
@@ -101,9 +101,9 @@
 !       THIS COPY IS REPLACED WITH T2_01%R POINTING TO Z
 !       CALL OV('X=Y     ', X=T2_01%R, Y=Z, DIM1=NPOIN2)
         CALL VECTOR(GRADZS%ADR(1)%P,'=','GRADF          X',IELM2H,
-     &              1.D0,T2_01,S,S,S,S,S,MESH2D,MSK,MASKEL)
+     &              1.D0,T2_01,S,S,S,S,S,MESH2D,MESH2D,MSK,MASKEL)
         CALL VECTOR(GRADZS%ADR(2)%P,'=','GRADF          Y',IELM2H,
-     &              1.D0,T2_01,S,S,S,S,S,MESH2D,MSK,MASKEL)
+     &              1.D0,T2_01,S,S,S,S,S,MESH2D,MESH2D,MSK,MASKEL)
 !
         T2_01%R=>SAVE_T2_01
 !
@@ -134,10 +134,10 @@
 !
         CALL VECTOR(T2_01,'=','GRADF          X',IELM2H,
      &              C,PATMOS,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH2D,MSKGRA,TE3)
+     &              MESH2D,MESH2D,MSKGRA,TE3)
         CALL VECTOR(T2_02,'=','GRADF          Y',IELM2H,
      &              C,PATMOS,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &              MESH2D,MSKGRA,TE3)
+     &              MESH2D,MESH2D,MSKGRA,TE3)
         DO I=1,NPOIN2
           GRADZS%ADR(1)%P%R(I)=GRADZS%ADR(1)%P%R(I)+T2_01%R(I)
           GRADZS%ADR(2)%P%R(I)=GRADZS%ADR(2)%P%R(I)+T2_02%R(I)

@@ -35,6 +35,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+!      USE DECLARATIONS_TELEMAC2D, ONLY : GRAV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -51,6 +52,7 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SH
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),H(*)
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
 !
       INTEGER :: IELEM,IP, P1,P2,P3
       DOUBLE PRECISION :: X1,Y1,X2,Y2,X3,Y3, dZ1,dZ2,dZ3
@@ -132,10 +134,17 @@
             TY = ( dZ2-dZ1 )*( X3-X1 ) - ( X2-X1 )*( dZ3-dZ1 )
             TZ = ( X2-X1 )*( Y3-Y1 ) - ( Y2-Y1 )*( X3-X1 )
             ! Calculate u+/u- depth averaged
+<<<<<<< .mine
+            UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0 !+ GRAV * TX / TZ
+            VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0 !+ GRAV * TY / TZ
+
+
+=======
 c            UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0 + GRAV * TX / TZ
 c            VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0 + GRAV * TY / TZ
             UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0
             VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
+>>>>>>> .theirs
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE ELEMENT

@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SU,SV,U,V,
-     &  NELEM,NELMAX,MESH,W1,W2,W3,W4,W5,W6 )
+     &  NELEM,NELMAX,MESH2D,MESH3D,W1,W2,W3,W4,W5,W6 )
 !
 !***********************************************************************
 ! BIEF   V6P2                                   15/04/2013
@@ -38,7 +38,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D,DM1,GRAZCO,GRAV
+!      USE DECLARATIONS_TELEMAC3D, ONLY : DM1,GRAZCO,GRAV
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -60,6 +60,7 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*)
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH3D
 !
       INTEGER :: IELEM2,IELEM3,IETAGE,NETAGE,IP,I1,I2,I3,I4,I5,I6
       INTEGER :: P1,P2,P3,P4,P5,P6,P01,P02,P03
@@ -160,13 +161,13 @@
             TZ   = TZ/MODT
             ! Calculate u+/u- at the middle of the top and bottom edges
             UP = ( 5*U(P4)+5*U(P5)+2*U(P6) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
+!     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VP = ( 5*V(P4)+5*V(P5)+2*V(P6) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
+!     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
             UM = ( 5*U(P1)+5*U(P2)+2*U(P3) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
+!     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
-     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
+!     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE TOP OF THE ELEMENT

@@ -119,11 +119,11 @@
 !-----------------------------------------------------------------------
 !
       CALL VECTOR(ROTAN,'=','PRSAF           ',IELM3,1.D0,S,
-     &            S,S,U,V,W,MESH3D,MSK,MASKEL)
+     &            S,S,U,V,W, MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(STRAIN,'=','STRAIN          ',IELM3,1.D0,S,
-     &            S,S,U,V,W,MESH3D,MSK,MASKEL)
+     &            S,S,U,V,W, MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(TRNU,'=','TRSAF           ',IELM3,1.D0,NU,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S, MESH3D,MESH3D,MSK,MASKEL)
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(ROTAN ,2,MESH3D)
         CALL PARCOM(STRAIN ,2,MESH3D)

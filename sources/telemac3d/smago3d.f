@@ -95,33 +95,33 @@
 !
       CALL VECTOR(TRAV1,'=','GRADF          X',IELM3,
      &            1.D0,U,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV2,'=','GRADF          Y',IELM3,
      &            1.D0,U,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV3,'=','GRADF          Z',IELM3,
      &            1.D0,U,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
 !
       CALL VECTOR(TRAV2,'+','GRADF          X',IELM3,
      &            1.D0,V,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV5,'=','GRADF          Y',IELM3,
      &            1.D0,V,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV6,'=','GRADF          Z',IELM3,
      &            1.D0,V,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
 !
       CALL VECTOR(TRAV3,'+','GRADF          X',IELM3,
      &            1.D0,W,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV6,'+','GRADF          Y',IELM3,
      &            1.D0,W,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
       CALL VECTOR(TRAV4,'=','GRADF          Z',IELM3,
      &            1.D0,W,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
-     &            MESH3,MSK,MASKEL)
+     &            MESH3,MESH3,MSK,MASKEL)
 !
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM(TRAV1,2,MESH3)

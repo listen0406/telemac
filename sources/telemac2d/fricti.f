@@ -135,7 +135,7 @@
         ENDDO
       ELSEIF(HFROT.EQ.2) THEN
         CALL VECTOR(T2,'=','MASVEC          ',IELMH,
-     &              1.D0,HN,HN,HN,HN,HN,HN,MESH,MSK,MASKEL)
+     &              1.D0,HN,HN,HN,HN,HN,HN,MESH,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) CALL PARCOM(T2,2,MESH)
         CALL OS('X=XY    ',X=T2,Y=UNSV2D)
         IF(IELMH.NE.IELMU) THEN

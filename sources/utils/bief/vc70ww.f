@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SZ,Z,
-     &  NELEM,NELMAX,MESH,W1,W2,W3,W4,W5,W6 )
+     &  NELEM,NELMAX,MESH2D,MESH3D,W1,W2,W3,W4,W5,W6 )
 !
 !***********************************************************************
 ! BIEF   V6P3                                                15/04/2013
@@ -35,7 +35,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -57,6 +56,7 @@
       TYPE(BIEF_OBJ), INTENT(IN) :: SZ
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: Z(*)
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH3D
 !
       INTEGER :: IELEM2,IELEM3,IETAGE,NETAGE
       INTEGER :: P1,P2,P3,P4,P5,P6,P01,P02,P03

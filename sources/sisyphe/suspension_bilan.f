@@ -144,7 +144,7 @@
         CALL OS('X=YZ    ',X=T2,Y=VOLU2D,Z=CST)
       ELSE
         CALL VECTOR(T2,'=','MASVEC          ',IELMT,
-     &             1.D0-AGGLOT,CST,T3,T3,T3,T3,T3,MESH,MSK,MASKEL)
+     &        1.D0-AGGLOT,CST,T3,T3,T3,T3,T3,MESH,MESH,MSK,MASKEL)
         CALL OS('X=X+CYZ ',X=T2,Y=VOLU2D,Z=CST,C=AGGLOT)
       ENDIF
 !
@@ -154,14 +154,14 @@
       ! II - TOTAL MASS OF DEPOSIT !
       ! ************************** !
 !     CALL VECTOR(T2, '=', 'MASVEC          ',IELMT,CSF,ZFCL_S,HN,
-!    &            HN,HN,HN,HN,MESH,MSK,MASKEL)
+!    &            HN,HN,HN,HN,MESH,MESH,MSK,MASKEL)
 
       IF(AGGLOT.GT.0.999999D0) THEN
 !       ASSUMES HERE THAT AGGLOT=1.D0
         CALL OS('X=CYZ   ',X=T2,Y=VOLU2D,Z=ZFCL_S,C=CSF)
       ELSE
         CALL VECTOR(T2,'=','MASVEC          ',IELMT,
-     &             1.D0-AGGLOT,ZFCL_S,T3,T3,T3,T3,T3,MESH,MSK,MASKEL)
+     &        1.D0-AGGLOT,ZFCL_S,T3,T3,T3,T3,T3,MESH,MESH,MSK,MASKEL)
         CALL OS('X=X+CYZ ',X=T2,Y=VOLU2D,Z=ZFCL_S,C=AGGLOT)
         CALL OS('X=CX    ',X=T2,C=CSF)
       ENDIF

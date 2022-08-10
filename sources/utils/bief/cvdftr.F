@@ -622,7 +622,7 @@
 !     - input: MESH
 !     - output: T1 (representative area around a 2D node)
          CALL VECTOR(T1,'=','MASBAS          ',11,1.D0,
-     &            S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
          CALL OS('X=YZ    ', X=T4, Y=T1, Z=H )
 !=======================================================================
@@ -654,16 +654,16 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
          CALL OS( 'X=C     ' , X=SM , C=0.D0 )
 ! 1) Part proportional to 1-TETAT for semi-implicit tracer
          CALL VECTOR(SM ,'+','BCT_TR_RHS_1E   ',11,-DT*(1.D0-TETAT),
-     &              FN,S,HN,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &              FN,S,HN,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 2) Part corresponding to the explicit inflow boundary
          CALL VECTOR(SM ,'+','BCT_TR_RHS_1B   ',11,-DT,
-     &              FBOR,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &              FBOR,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 3) Add a constant part involving gradients that is always explicit
          CALL VECTOR(SM ,'+','BCT_TR_RHS_2E   ',11,-DT,
-     &              FN,S,HN,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &              FN,S,HN,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 4) Explicit treatment of gradients at inflow boundaries
          CALL VECTOR(SM ,'+','BCT_TR_RHS_2B   ',11,-DT,
-     &              FBOR,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &              FBOR,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 5) Explicit treatment of (+) sources, already on more than one node
          IF( YASMH.AND.(OPTSOU.EQ.1) ) THEN
             CALL OS( 'X=X+YZ  ' , X=SM , Y=SMH , Z=FSCEXP )
@@ -766,7 +766,7 @@ C Next line has been moved from above
 !       BOUNDARY STRESS TERMS
 !
         CALL VECTOR(T2,'=','MASVEC          ',IELBOR(IELMF,1),
-     &              1.D0,BFBOR,S,S,S,S,S,MESH,
+     &              1.D0,BFBOR,S,S,S,S,S,MESH,MESH,
      &              .TRUE.,MASKTR%ADR(MSKNEU)%P)
         CALL OSDB( 'X=X+Y   ' , SM , T2 , T2 , C , MESH )
 !
@@ -780,7 +780,7 @@ C Next line has been moved from above
 !
         IF(OPTSOU.EQ.1) THEN
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
-     &                1.D0,SMH,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                1.D0,SMH,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &              IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !         IMPLICIT PART OF THE POINT SOURCE TERM
@@ -790,7 +790,7 @@ C Next line has been moved from above
 !         PREPARES THE EXPLICIT PART
           CALL OS('X=YZ    ', X=T1 , Y=SMH , Z=FSCEXP)
           CALL VECTOR(T2,'=','MASVEC          ',IELMF,
-     &                1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                1.D0,T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &             IOPT=2,INFINI=0.D0,ZERO=1.D-3)
           CALL OS('X=X+Y   ', X=SM , Y=T1)
@@ -813,7 +813,7 @@ C Next line has been moved from above
       IF(RAIN.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
 !
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
-     &              1.D0,PLUIE,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,PLUIE,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL OS('X=Y/Z   ' ,X=T1,Y=T2,Z=HPR,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
 !       IMPLICIT PART OF THE POINT SOURCE TERM
@@ -830,7 +830,7 @@ C Next line has been moved from above
           ENDDO
         ENDIF
         CALL VECTOR(T2,'=','MASVEC          ',IELMF,
-     &              1.D0,T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0,T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL OS('X=Y/Z   ',X=T1,Y=T2,Z=HPR,
      &          IOPT=2,INFINI=0.D0,ZERO=1.D-3)
         CALL OS('X=X+Y   ',X=SM,Y=T1)

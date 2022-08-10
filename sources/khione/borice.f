@@ -103,7 +103,8 @@
      &            TRA05%R(IELEB) = MASK%ADR(8)%P%R(IELEB)
               ENDDO
               CALL VECTOR(TRA06,'=','MASVEC          ',
-     &          IELBOR(11,1),1.D0,T3,T3,T3,T3,T3,T3,MESH,.TRUE.,TRA05)
+     &          IELBOR(11,1),1.D0,T3,T3,T3,T3,T3,T3,
+     &          MESH,MESH,.TRUE.,TRA05)
               CLOG_TLGTH(IFRLIQ) = BIEF_SUM(TRA06)
               IF( NCSIZE.GT.1 )
      &          CLOG_TLGTH(IFRLIQ) = P_DSUM(CLOG_TLGTH(IFRLIQ))
@@ -208,7 +209,8 @@
 !
 !           FRAZIL FLUX = INTEGRAL( F * H * UV ) ACROSS BOUNDARY N
             CALL VECTOR(TRA06,'=','FLUBDF          ',
-     &        IELBOR(11,1),1.D0,T1,T1,T1,U,V,V,MESH,.TRUE.,TRA05)
+     &        IELBOR(11,1),1.D0,T1,T1,T1,U,V,V,
+     &        MESH,MESH,.TRUE.,TRA05)
             QCV = BIEF_SUM(TRA06)
             IF( NCSIZE.GT.1 ) QCV = P_DSUM(QCV)
 !           FRAZIL FLUX BY UNIT OF WIDTH
@@ -216,7 +218,8 @@
 !
 !           CROSS SECTIONAL AREA = INTEGRAL( H ) ACROSS BOUNDARY N
             CALL VECTOR(TRA06,'=','MASVEC          ',
-     &        IELBOR(11,1),1.D0,T2,T2,T2,T2,T2,T2,MESH,.TRUE.,TRA05)
+     &        IELBOR(11,1),1.D0,T2,T2,T2,T2,T2,T2,
+     &        MESH,MESH,.TRUE.,TRA05)
             CA = BIEF_SUM(TRA06)
             IF( NCSIZE.GT.1 ) CA = P_DSUM(CA)
 !           AVERAGE BAR HEIGHT
@@ -228,7 +231,8 @@
 !
 !           AVERAGE CONCENTRATION = INTEGRAL( F * H ) ACROSS BOUNDARY N
             CALL VECTOR(TRA06,'=','MASVEC          ',
-     &        IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,MESH,.TRUE.,TRA05)
+     &        IELBOR(11,1),1.D0,T1,T1,T1,T1,T1,T1,
+     &        MESH,MESH,.TRUE.,TRA05)
             CV = BIEF_SUM(TRA06)
             IF( NCSIZE.GT.1 ) CV = P_DSUM(CV)
 !           ... DIVIDED BY THE AREA OF THE CROSS SECTION

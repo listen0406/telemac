@@ -125,11 +125,11 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL VECTOR(WORK2,'=','MASBAS          ',IELMT,
-     &              1.D0,H,H,H,H,H,H,MESH,MSK,MASKEL)
+     &              1.D0,H,H,H,H,H,H,MESH,MESH,MSK,MASKEL)
         CALL OS( 'X=XY    ' , X=WORK2 , Y=T)
       ELSE
         CALL VECTOR(WORK2,'=','MASVEC          ',IELMT,
-     &              1.D0,T,H,H,H,H,H,MESH,MSK,MASKEL)
+     &              1.D0,T,H,H,H,H,H,MESH,MESH,MSK,MASKEL)
       ENDIF
       MASTR2_BT1(ITRAC) = DOTS(WORK2,WORK4)
       IF(NCSIZE.GT.1) MASTR2_BT1(ITRAC)=P_SUM(MASTR2_BT1(ITRAC))
@@ -160,7 +160,7 @@
       ELSE
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
-     &              MESH,.TRUE.,MASKTR%ADR(DIR)%P)
+     &              MESH,MESH,.TRUE.,MASKTR%ADR(DIR)%P)
 !
         CALL CPSTVC(WORK2,WORK3)
         CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
@@ -178,7 +178,7 @@
       ELSE
         CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &              1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
-     &              MESH,.TRUE.,MASKTR%ADR(DDL)%P)
+     &              MESH,MESH,.TRUE.,MASKTR%ADR(DDL)%P)
         CALL CPSTVC(WORK2,WORK3)
         CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
         CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )
@@ -192,7 +192,7 @@
 !
       CALL VECTOR(WORK2,'=','FLUBDF          ',IELBOR(IELMT,1),
      &            1.D0,WORK5,H,H,UCONV,VCONV,VCONV,
-     &            MESH,.TRUE.,MASKTR%ADR(OND)%P)
+     &            MESH,MESH,.TRUE.,MASKTR%ADR(OND)%P)
       CALL CPSTVC(WORK2,WORK3)
       CALL OSBD( 'X=CY    ' , WORK3 , T  ,  T , TETAT      , MESH )
       CALL OSBD( 'X=X+CY  ' , WORK3 , TN ,  T , 1.D0-TETAT , MESH )

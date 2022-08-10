@@ -65,7 +65,7 @@
 !     VOLU2D : VOLUME WITH POSSIBLE MASKING
 !
       CALL VECTOR(VOLU2D,'=','MASBAS          ',IELM,1.D0,
-     &            S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     V2DPAR : LIKE VOLU2D BUT IN PARALLEL VALUES COMPLETED AT
 !              INTERFACES BETWEEN SUBDOMAINS
@@ -85,7 +85,7 @@
 !
       IF(MSK) THEN
         CALL VECTOR(T1,'=','MASBAS          ',IELM,1.D0,
-     &              S,S,S,S,S,S,MESH,.FALSE.,MASKEL)
+     &              S,S,S,S,S,S,MESH,MESH,.FALSE.,MASKEL)
         IF(NCSIZE.GT.1) CALL PARCOM(T1,2,MESH)
         CALL OS('X=1/Y   ',X=UNSV2D,Y=T1)
       ELSE

@@ -3,7 +3,7 @@
 !                    *****************
 !
      &( XMUL,SF,SU,SV,SW,F,U,V,W,
-     &  NELEM,NELMAX,MESH,W1,W2,W3,W4,W5,W6 )
+     &  NELEM,NELMAX,MESH2D,MESH3D,W1,W2,W3,W4,W5,W6 )
 !
 !***********************************************************************
 ! BIEF   V6P2                                   11/11/2011
@@ -43,7 +43,6 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TELEMAC3D, ONLY : MESH2D,MESH3D
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -63,8 +62,8 @@
 !     STRUCTURES OF U, V AND REAL DATA
 !
       TYPE(BIEF_OBJ), INTENT(IN) :: SU,SV,SW,SF
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: U(*),V(*),W(*),F(*)
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH3D
 !
       INTEGER :: IELEM,IP,P1,P2,P4,P5,O1,O2,O4,O5,IETAGE, NETAGE
       DOUBLE PRECISION :: NX,NY,MODN,UM,VM,WM,UdotN,ZM

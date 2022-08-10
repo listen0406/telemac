@@ -448,7 +448,7 @@
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK1)
+     &           -1.D0,T3,S,S,S,S,S,MESH,MESH,.TRUE.,MASK1)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
@@ -459,7 +459,7 @@
       CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
-     &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK1)
+     &           1.D0,T4,S,S,T2,T3,S,MESH,MESH,.TRUE.,MASK1)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 !     ---------------------------------
@@ -472,7 +472,7 @@
       CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
+     &           -1.D0,T3,S,S,S,S,S,MESH,MESH,.TRUE.,MASK5)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 
@@ -483,7 +483,7 @@
       CALL OS('X=C     ', X=T4, C=1.D0 )
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
-     &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK5)
+     &           1.D0,T4,S,S,T2,T3,S,MESH,MESH,.TRUE.,MASK5)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
 !     ------------------------------
@@ -491,7 +491,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           1.D0,CPHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
+     &           1.D0,CPHI2B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK2)
         CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
       END IF
 !     ------------------------------
@@ -499,7 +499,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &          1.D0,CPHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
+     &          1.D0,CPHI3B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK3)
         CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
       END IF
 !     ------------------------------
@@ -507,7 +507,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           1.D0,CPHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
+     &           1.D0,CPHI4B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK4)
         CALL OSDB( 'X=X+Y   ' , CV1 , T1 , SBID , CBID , MESH )
       END IF
 !
@@ -526,7 +526,7 @@
       CALL OS('X=C     ' , X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK1)
+     &           -1.D0,T3,S,S,S,S,S,MESH,MESH,.TRUE.,MASK1)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
@@ -538,7 +538,7 @@
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
-     &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK1)
+     &           1.D0,T4,S,S,T2,T3,S,MESH,MESH,.TRUE.,MASK1)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 !     ---------------------------------
@@ -551,7 +551,7 @@
       CALL OS('X=C     ', X=T1,C=0.D0)
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           -1.D0,T3,S,S,S,S,S,MESH,.TRUE.,MASK5)
+     &           -1.D0,T3,S,S,S,S,S,MESH,MESH,.TRUE.,MASK5)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 
@@ -563,7 +563,7 @@
 
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','FLUBDF          ',IELMB,
-     &           1.D0,T4,S,S,T2,T3,S,MESH,.TRUE.,MASK5)
+     &           1.D0,T4,S,S,T2,T3,S,MESH,MESH,.TRUE.,MASK5)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 !
@@ -572,7 +572,7 @@
 !    ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           1.D0,DPHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
+     &           1.D0,DPHI2B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK2)
       END IF
       CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
 !     ------------------------------
@@ -580,7 +580,7 @@
 !     -----------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           1.D0,DPHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
+     &           1.D0,DPHI3B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK3)
         CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
       END IF
 !     ------------------------------
@@ -588,7 +588,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL VECTOR(T1,'=','MASVEC          ',IELMB,
-     &           1.D0,DPHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
+     &           1.D0,DPHI4B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK4)
         CALL OSDB( 'X=X+Y   ' , CV2 , T1 , SBID , CBID , MESH )
       END IF
 !CP
@@ -634,15 +634,15 @@
 !
         CALL VECTOR(T2 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , S , S , S , S , S , S ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
         CALL VECTOR(T13 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , UC , S , S , S , S , S ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
 !
         CALL VECTOR(T14 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , VC , S , S , S , S , S ,
-     &            MESH , MSK , MASKEL)
+     &            MESH,MESH , MSK , MASKEL)
 !
         CALL OS('X=Y+Z   ', X=T15 , Y=T14 , Z=T13)
         CALL OS('X=Y/Z   ', X=T16 , Y=T15 , Z=T2)

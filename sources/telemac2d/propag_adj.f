@@ -289,7 +289,7 @@
 !     T10 = MASS MATRIX LUMPED / COS(SLOPE)
       CALL SLOPES(TE3,ZF,MESH)
       CALL VECTOR(T10,'=','MASBAS          ',IELMU,1.D0,T2,
-     &                T2,T2,T2,T2,T2,MESH,.TRUE.,TE3)
+     &                T2,T2,T2,T2,T2,MESH,MESH,.TRUE.,TE3)
 !     FU IN T11 (AND FV=FU)
 !
 !     T2 WILL HOLD CF AT ITERATION IT+1
@@ -365,17 +365,17 @@
 !     JMH : I HAVE -1.D0 INSTEAD OF TETAU-1.D0, BUT THEN HE SUBTRACTS TETAU ??
 !           SAME THING EXCEPT FOR INCIDENT WAVE ???
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            TETAU-1.D0,PP,T1,T1,UU,VV,T1,MESH,.TRUE.,
+     &            TETAU-1.D0,PP,T1,T1,UU,VV,T1,MESH,MESH,.TRUE.,
      &            MASK%ADR(8)%P)
       CALL OSDB('X=X+Y   ' , CV1 , T2 , T2 , C , MESH)
 !     DIRICHLET ON VELOCITY :
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,UU,VV,T1,MESH,
+     &            -TETAU,PP,T1,T1,UU,VV,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(UDIR)%P)
       CALL OSDB('X=X+Y   ' , CV1 , T2 , T2 , C , MESH)
 !     FREE FLOW ON VELOCITY :
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,UU,VV,T1,MESH,
+     &            -TETAU,PP,T1,T1,UU,VV,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(UDDL)%P)
       CALL OSDB('X=X+Y   ' , CV1 , T2 , T2 , C , MESH)
 !
@@ -468,17 +468,17 @@
 !
 !     JMH : I HAVE 1.D0 INSTEAD OF TETAU-1.D0
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            TETAU-1.D0,PP,T1,T1,HH,T1,T1,MESH,.TRUE.,
+     &            TETAU-1.D0,PP,T1,T1,HH,T1,T1,MESH,MESH,.TRUE.,
      &            MASK%ADR(8)%P)
       CALL OSDB('X=X+Y   ' , CV2 , T2 , T2 , C , MESH)
 !     DIRICHLET ON VELOCITY U:
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,HH,T1,T1,MESH,
+     &            -TETAU,PP,T1,T1,HH,T1,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(UDIR)%P)
       CALL OSDB('X=X+Y   ' , CV2 , T2 , T2 , C , MESH)
 !     FREE FLOW ON U:
       CALL VECTOR(T2,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,HH,T1,T1,MESH,
+     &            -TETAU,PP,T1,T1,HH,T1,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(UDDL)%P)
       CALL OSDB('X=X+Y   ' , CV2 , T2 , T2 , C , MESH)
 !
@@ -503,17 +503,17 @@
 !
 !     JMH : I HAVE 1.D0 INSTEAD OF TETAU-1.D0
       CALL VECTOR(T4,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            TETAU-1.D0,PP,T1,T1,T1,HH,T1,MESH,.TRUE.,
+     &            TETAU-1.D0,PP,T1,T1,T1,HH,T1,MESH,MESH,.TRUE.,
      &            MASK%ADR(8)%P)
       CALL OSDB('X=X+Y   ' , CV3 , T4 , T4 , C , MESH)
 !     DIRICHLET ON VELOCITY V:
       CALL VECTOR(T4,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,T1,HH,T1,MESH,
+     &            -TETAU,PP,T1,T1,T1,HH,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(VDIR)%P)
       CALL OSDB('X=X+Y   ' , CV3 , T4 , T4 , C , MESH)
 !     FREE FLOW ON V:
       CALL VECTOR(T4,'=','FLUBDF          ',IELBOR(IELMH,1),
-     &            -TETAU,PP,T1,T1,T1,HH,T1,MESH,
+     &            -TETAU,PP,T1,T1,T1,HH,T1,MESH,MESH,
      &            .TRUE.,MASK%ADR(VDDL)%P)
       CALL OSDB('X=X+Y   ' , CV3 , T4 , T4 , C , MESH)
 !

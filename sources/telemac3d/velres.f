@@ -121,20 +121,20 @@
       ENDIF
 !
       CALL VECTOR(PX,'=',FORMUL//'X',IELM3,1.D0,DP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(PY,'=',FORMUL//'Y',IELM3,1.D0,DP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
       CALL VECTOR(PZ,'=',FORMUL//'Z',IELM3,1.D0,DP,
-     &            S,S,S,S,S,MESH3D,MSK,MASKEL)
+     &            S,S,S,S,S,MESH3D,MESH3D,MSK,MASKEL)
 !
 !-----------------------------------------------------------------------
 !
       IF(DO_UNSVOL) THEN
         CALL VECTOR(UNSVOL, '=', 'MASBAS          ',IELM3,1.D0-AGGLOH,
-     &              S,S,S,S,S,S,MESH3D,.FALSE.,MASKEL)
+     &              S,S,S,S,S,S,MESH3D,MESH3D,.FALSE.,MASKEL)
         IF(AGGLOH.GT.1.D-6) THEN
           CALL VECTOR(UNSVOL, '+', 'MASBAS2         ',IELM3,AGGLOH,
-     &                S,S,S,S,S,S,MESH3D,.FALSE.,MASKEL)
+     &                S,S,S,S,S,S,MESH3D,MESH3D,.FALSE.,MASKEL)
         ENDIF
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM(UNSVOL,2,MESH3D)
@@ -186,14 +186,14 @@
 !
       IF(CONCOR) THEN
         CALL VECTOR(PX,'=',FORMUL//'X', IELM3,1.D0,
-     &              U,U,U,U,U,U,MESH3D,MSK,MASKEL)
+     &              U,U,U,U,U,U,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(PX,'+',FORMUL//'Y', IELM3,1.D0,
-     &              V,V,V,V,V,V,MESH3D,MSK,MASKEL)
+     &              V,V,V,V,V,V,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(PX,'+',FORMUL//'Z', IELM3,1.D0,
-     &              W,W,W,W,W,W,MESH3D,MSK,MASKEL)
+     &              W,W,W,W,W,W,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(PY,'=','FLUBOR          ',IELBOR(IELM3,2),
 !                              U,V : THESE 2 ARE USED ONLY
-     &              1.D0,U,U,U,U,V,V,MESH3D,.FALSE.,MASKEL)
+     &              1.D0,U,U,U,U,V,V,MESH3D,MESH3D,.FALSE.,MASKEL)
 !                   NOT THE GOOD SIZE BUT NOT USED: MASKEL
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM(PX,2,MESH3D)

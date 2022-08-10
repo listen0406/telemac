@@ -111,14 +111,14 @@
 !
       IF(EQUA(1:15).EQ.'SAINT-VENANT VF') THEN
         CALL VECTOR(WORK,'=','MASBAS          ',H%ELM,
-     &              1.D0,H,H,H,H,H,H,MESH,MSK,MASKEL)
+     &              1.D0,H,H,H,H,H,H,MESH,MESH,MSK,MASKEL)
         CALL OS( 'X=XY    ' , X=WORK , Y=H )
       ELSEIF(OPTBAN.EQ.3) THEN
         CALL VECTOR(WORK,'=','MASVEC          ',H%ELM,
-     &              1.D0,H,H,H,H,H,H,MESH,.TRUE.,POROSS)
+     &              1.D0,H,H,H,H,H,H,MESH,MESH,.TRUE.,POROSS)
       ELSE
         CALL VECTOR(WORK,'=','MASVEC          ',H%ELM,
-     &              1.D0,H,H,H,H,H,H,MESH,MSK,MASKEL)
+     &              1.D0,H,H,H,H,H,H,MESH,MESH,MSK,MASKEL)
       ENDIF
       MASSE2 = BIEF_SUM(WORK)
 !

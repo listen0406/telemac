@@ -138,9 +138,9 @@
 ! ~~>   EXPLICIT IMPLEMENTATION
         IF (IPRES.EQ.1) THEN
           CALL VECTOR(DCOVX,'=','GRADF          X',U%ELM,
-     &                1.D0,THIFEM,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                1.D0,THIFEM,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           CALL VECTOR(DCOVY,'=','GRADF          Y',U%ELM,
-     &                1.D0,THIFEM,S,S,S,S,S,MESH,MSK,MASKEL)
+     &                1.D0,THIFEM,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
           IF(NCSIZE.GT.1) THEN
             CALL PARCOM(DCOVX,2,MESH)
             CALL PARCOM(DCOVY,2,MESH)

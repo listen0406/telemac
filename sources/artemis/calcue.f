@@ -44,29 +44,29 @@
 !
       CALL VECTOR(U0 , '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHIR , SBID , SBID , SBID , SBID , SBID ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
       CALL VECTOR(V0 , '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , PHIR , C , C , C , C , C ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
 !
 !      THE OLD VARIABLE U1 IS STORED IN T1
 !
       CALL VECTOR(T1, '=' , 'GRADF          X' , IELM ,
      &            1.D0 , PHII , C , C , C , C , C ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
 !
 !      THE OLD VARIABLE V1 IS STORED IN T2
 !
       CALL VECTOR(T2, '=' , 'GRADF          Y' , IELM ,
      &            1.D0 , PHII , C , C , C , C , C ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
       CALL VECTOR(T4 , '=' , 'MASBAS          ' , IELM ,
      &            1.D0 , C , C , C , C , C , C ,
-     &            MESH , MSK  , MASKEL )
+     &            MESH,MESH , MSK  , MASKEL )
 !
       CALL OS('X=Y/Z   ', X=U0, Y=U0, Z=T4)
       CALL OS('X=Y/Z   ', X=V0, Y=V0, Z=T4)

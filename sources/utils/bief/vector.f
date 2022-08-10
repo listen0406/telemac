@@ -2,7 +2,8 @@
                     SUBROUTINE VECTOR
 !                   *****************
 !
-     &(VEC,OP,FORMUL,IELM1,XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL,LEGO,ASSPAR)
+     &(VEC,OP,FORMUL,IELM1,XMUL,F,G,H,U,V,W,
+     & MESH2D,MESH,MSK,MASKEL,LEGO,ASSPAR)
 !
 !***********************************************************************
 ! BIEF   V7P0                                   08/01/2014
@@ -100,7 +101,7 @@
       CHARACTER(LEN=16), INTENT(IN)    :: FORMUL
       CHARACTER(LEN=1),  INTENT(IN)    :: OP
       TYPE(BIEF_OBJ),    INTENT(IN)    :: F,G,H,U,V,W,MASKEL
-      TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH
+      TYPE(BIEF_MESH),   INTENT(INOUT) :: MESH2D,MESH
       LOGICAL, OPTIONAL, INTENT(IN)    :: LEGO,ASSPAR
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -193,7 +194,7 @@
      &              MESH%XSGBOR%R, MESH%YSGBOR%R,
      &              NPT,MESH%NELEM,MESH%NELEB,
      &              MESH%NELMAX,MESH%NELEBX,
-     &              IELM1,MESH%LV,MSK,MASKEL%R,MESH,DIM1T,
+     &              IELM1,MESH%LV,MSK,MASKEL%R,MESH2D,MESH,DIM1T,
      &              MESH%NELBOR%I,MESH%NULONE%I,AASSPAR)
 !
       ENDIF

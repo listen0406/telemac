@@ -458,7 +458,7 @@
 !     -----------------------------------
 !
       CALL VECTOR(T1,'=','PRODF           ',IELMK,
-     &            1.D0,S,S,S,U,V,S,MESH,MSK,MASKEL)
+     &            1.D0,S,S,S,U,V,S,MESH,MESH,MSK,MASKEL)
       CALL OS('X=XY    ' , X=T1  , Y=VISC)
 !
 !     LIMITS TURBULENCE FOR SHALLOW DEPTHS ( < 2CM )
@@ -470,7 +470,7 @@
       CALL OS( 'X=X+Y   ' , X=SMK , Y=T1 )
 !
       CALL VECTOR(T2,'=','PRODF           ',IELMK,
-     &            CMU*C1,S,S,S,U,V,S,MESH,MSK,MASKEL)
+     &            CMU*C1,S,S,S,U,V,S,MESH,MESH,MSK,MASKEL)
       CALL OS('X=XY    ' , X=T2  , Y=AK)
       CALL OS('X=X+Y   ' , X=SME , Y=T2)
 !

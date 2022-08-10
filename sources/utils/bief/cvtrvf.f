@@ -372,9 +372,9 @@
 !
       IF(ABS(1.D0-AGGLOH).GT.1.D-8) THEN
         CALL VECTOR(HT ,'=','MASVEC          ',IELMF,
-     &              1.D0-AGGLOH,H ,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0-AGGLOH,H ,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL VECTOR(HNT,'=','MASVEC          ',IELMF,
-     &              1.D0-AGGLOH,HN,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              1.D0-AGGLOH,HN,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM(HT ,2,MESH)
           CALL PARCOM(HNT,2,MESH)
@@ -397,8 +397,8 @@
       ELSE
 !       MASK=5 FOR NON NEUMANN BOUNDARIES IN DIFFIN
         CALL VECTOR(FLBOUND,'=','FLUBDF          ',1,1.D0,
-     &              HPROP,HPROP,HPROP,
-     &              UCONV,VCONV,VCONV,MESH,.TRUE.,MASKTR%ADR(5)%P)
+     &         HPROP,HPROP,HPROP,
+     &         UCONV,VCONV,VCONV,MESH,MESH,.TRUE.,MASKTR%ADR(5)%P)
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -449,9 +449,9 @@
       FORMUL='HUGRADP         '
       IF(SOLSYS.EQ.2) FORMUL(8:8)='2'
       CALL VECTOR(T2,'=',FORMUL,IELMF,-1.D0,
-     &            HPROP,DM1,ZCONV,UCONV,VCONV,VCONV,MESH,MSK,MASKEL)
-!                 T2 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
-!                 BUT TO GET THE NON ASSEMBLED FORM MESH%W
+     &       HPROP,DM1,ZCONV,UCONV,VCONV,VCONV,MESH,MESH,MSK,MASKEL)
+!            T2 AS HUGRADP IS NOT USED AS AN ASSEMBLED VECTOR
+!            BUT TO GET THE NON ASSEMBLED FORM MESH%W
       NIT=0
       DT_REMAIN=DT
       TDT=0.D0

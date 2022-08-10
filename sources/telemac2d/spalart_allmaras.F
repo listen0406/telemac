@@ -357,7 +357,7 @@
 !
       CALL CPSTVC(U,T4)
       CALL VECTOR(T4,'=','PRSAF           ',IELMNU,
-     &            1.D0,S,S,S,U,V,S,MESH,MSK,MASKEL)
+     &            1.D0,S,S,S,U,V,S,MESH,MESH,MSK,MASKEL)
       IF(NCSIZE.GT.1) THEN
         CALL PARCOM (T4, 1, MESH)
       ENDIF
@@ -436,7 +436,7 @@
 !AB    CB22=(1.D0+CB2)*SIG
       CB22=CB2*SIG
       CALL VECTOR(T4,'=','TRSAF           ',IELMNU,
-     &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MSK,MASKEL)
+     &    CB22,S,S,S,VISCSA,VISCSA,S,MESH,MESH,MSK,MASKEL)
 !
       CALL OS('X=X+CY   ', X=SM, Y=T4, C=1.D0)
 !

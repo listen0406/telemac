@@ -279,13 +279,13 @@
 !       LINEAR DERIVATIVE
 !
         CALL VECTOR(TRAV1,'=','GRADF          Z',IELM3,1.D0,U,
-     &              U,U,U,U,U,MESH3D,MSK,MASKEL)
+     &              U,U,U,U,U,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(TRAV2,'=','GRADF          Z',IELM3,1.D0,V,
-     &              U,U,U,U,U,MESH3D,MSK,MASKEL)
+     &              U,U,U,U,U,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(TRAV3,'=','GRADF          Z',IELM3,1.D0,DELTAR,
-     &              U,U,U,U,U,MESH3D,MSK,MASKEL)
+     &              U,U,U,U,U,MESH3D,MESH3D,MSK,MASKEL)
         CALL VECTOR(TRAV4,'=','MASBAS          ',IELM3,1.D0,
-     &              U,U,U,U,U,U,MESH3D,MSK,MASKEL)
+     &              U,U,U,U,U,U,MESH3D,MESH3D,MSK,MASKEL)
 !
         IF(NCSIZE.GT.1) THEN
           CALL PARCOM(TRAV1,2,MESH3D)

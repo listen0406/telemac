@@ -166,7 +166,7 @@
       FORMUL = 'FLUBOR          '
 !     IF (SIGMAG) FORMUL(7:7) = '2'
       CALL VECTOR(T3_02,'=',FORMUL,IELM2V,1.D0,SVIDE,SVIDE,SVIDE,
-     &            U,V,SVIDE,MESH,.TRUE.,MASKBR)
+     &            U,V,SVIDE,MESH,MESH,.TRUE.,MASKBR)
 !
       Q1 = - BIEF_SUM(T3_02)
 !
