@@ -430,6 +430,11 @@
 !         Z: COORDINATES OF POINTS
           TYPE(BIEF_OBJ), POINTER :: Z => NULL()
 !
+!###> SEB @ PHD: Simpler notation for former Z at N instead of ZPROP
+!         Z: COORDINATES OF POINTS AT N
+          TYPE(BIEF_OBJ), POINTER :: ZN => NULL()
+!
+!###< SEB @ PHD
 !         COSLAT: LATITUDE COSINE
           TYPE(BIEF_OBJ), POINTER :: COSLAT => NULL()
 !

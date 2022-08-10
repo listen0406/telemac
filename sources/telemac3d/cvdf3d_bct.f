@@ -155,10 +155,6 @@
       USE DECLARATIONS_TELEMAC3D, ONLY: DM1,GRAZCO,GRADZF,VOLU3D
 !      USE INTERFACE_TELEMAC3D, EX_CVDF3D_BCT => CVDF3D_BCT
 !
-      IMPLICIT NONE
-      INTEGER LNG,LU
-      COMMON/INFO/LNG,LU
-!
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: FD, FC, FN
@@ -298,7 +294,7 @@
         IF(S0F%TYPR.NE.'0') THEN
 !
           CALL VECTOR(S0F2,'=','MASVEC          ',IELM3,1.D0,
-     &                S0F,S0F,S0F,S0F,S0F,S0F,MESH3D,MSK,MASKEL)
+     &         S0F,S0F,S0F,S0F,S0F,S0F,MESH2D,MESH3D,MSK,MASKEL)
           IF(NCSIZE.GT.1) CALL PARCOM(S0F2,2,MESH3D)
 !
         ENDIF        
@@ -320,7 +316,8 @@
 !     - output: T2_01 (representative area around a 2D node)
 !     - intermediates: none
       CALL VECTOR(T2_01,'=','MASBAS          ',11,1.D0,
-     &       SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,MESH2D,MSK,MASKEL)
+     &       SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,SVIDE,
+     &       MESH2D,MESH2D,MSK,MASKEL)
 !
 !~~~> Representative area around each 3D node, duplicating the 2D
 !     - input: T2_01
@@ -412,7 +409,7 @@
      *               SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH3D,MSK,MASKEL)
 ! 3) Completing the left-hand-side AM1 := I + DT*MTRA1
          IF (NCSIZE.GT.1) THEN
-            CALL OS('X=X+YZ  ',X=MTRA1%D,Y=VOLU,Z=MESH3D%FAC)
+            CALL OS('X=X+YZ  ',X=MTRA1%D,Y=VOLU,Z=MESH3D%IFAC)
          ELSE
             CALL OS('X=X+Y   ',X=MTRA1%D,Y=VOLU)
          END IF
@@ -422,18 +419,18 @@
       CALL OS( 'X=C     ' , X=SEM3D , C=0.D0 )
 ! 1) Part proportional to 1-TETAT for semi-implicit tracer
       CALL VECTOR(SEM3D ,'+','BCT_TR_RHS_1E   ',41,-DT*(1.D0-TETAT),
-     &           FN,SVIDE,SVIDE,U,V,T3_02,MESH3D,MSK,MASKEL)
+     &           FN,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 2) Part corresponding to the explicit inflow boundary
       CALL VECTOR(SEM3D ,'+','BCT_TR_RHS_1B   ',41,-DT,
-     &           FBORL,SVIDE,SVIDE,U,V,T3_02,MESH3D,MSK,MASKEL)
+     &           FBORL,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 3) Add a constant part involving gradients that is always explicit
 !>         CALL VECTOR(SM ,'+','BCT_2DTR_RHS2E  ',11,
 !>     &              -DT,F,S,T1,
-!>     &              UCONV,VCONV,S,MESH,MSK,MASKEL)
+!>     &              UCONV,VCONV,S,MESH2D,MESH3D,MSK,MASKEL)
 ! 4) Explicit treatment of gradients at inflow boundaries
 !>         CALL VECTOR(SM ,'+','BCT_2DTR_RHS2B  ',11,
 !>     &              -DT,FBOR,S,T1,
-!>     &              UCONV,VCONV,S,MESH,MSK,MASKEL)
+!>     &              UCONV,VCONV,S,MESH2D,MESH3D,MSK,MASKEL)
 ! 5) Explicit treatment of (+) sources, already on more than one node
       CALL OS( 'X=C     ' , X=S0F , C=0.D0 )
       DO I = 1,NSCE
@@ -443,7 +440,7 @@
       CALL OS( 'X=X+Y   ' , X=SEM3D , Y=S0F )
 ! 6) Completing the right-hand-side RHS := hFC - DT*SM
       IF( NCSIZE.GT.1 ) THEN
-         CALL OS('X=YZ    ',X=T3_03,Y=FN,Z=MESH3D%FAC)
+         CALL OS('X=YZ    ',X=T3_03,Y=FN,Z=MESH3D%IFAC)
          CALL OS('X=X+YZ  ',X=SEM3D,Y=T3_03,Z=VOLUN)
       ELSE
          CALL OS('X=X+YZ  ',X=SEM3D,Y=FN,Z=VOLUN)
