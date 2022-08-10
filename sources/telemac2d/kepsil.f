@@ -160,9 +160,9 @@
 !     -----------------------------
 !
       CALL MATRIX(MAK,'M=N     ','MATMAS          ',IELMK,IELMK,
-     &            SL1,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL1,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
       CALL MATRIX(MAE,'M=N     ','MATMAS          ',IELME,IELME,
-     &            SL1,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL1,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     MASS-LUMPING TEST
 !
@@ -190,7 +190,7 @@
 !     ---------------------
 !
       CALL MATRIX(TM1,'M=N     ','MATDIF          ',IELMK,IELMK,
-     &            1.D0,S,S,S,VISC,VISC,VISC,MESH,MSK,MASKEL)
+     &            1.D0,S,S,S,VISC,VISC,VISC,MESH,MESH,MSK,MASKEL)
 !
 !***********************************************************************
 !
@@ -246,19 +246,19 @@
         CALL MATVEC('X=AY    ',SME,MAE,EPN,C,MESH)
 !       CENTRED SEMI-IMPLICIT ADVECTION TERM : MATRIX
         CALL MATRIX(CM2,'M=N     ','MATVGR          ',IELMK,IELMK,
-     &              1.D0,S,S,S,UCONV,VCONV,VCONV,MESH,MSK,MASKEL)
+     &              1.D0,S,S,S,UCONV,VCONV,VCONV,MESH,MESH,MSK,MASKEL)
 !       SUPG CONTRIBUTION
         IF(OPTADV_KE.EQ.1) THEN
 !         CLASSICAL SUPG
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(CM2,'M=M+N   ','MASUPG          ',IELMK,IELMK,
      &                1.D0,TE1,TE2,S,UCONV,VCONV,VCONV,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
         ELSEIF(OPTADV_KE.EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(CM2,'M=M+N   ','MAUGUG          ',IELMK,IELMK,
      &                0.5D0*DT,S,S,S,UCONV,VCONV,VCONV,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
         ENDIF
 !       END OF SUPG CONTRIBUTION
 !       EXPLICIT RIGHT-HAND SIDES

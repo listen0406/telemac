@@ -88,12 +88,12 @@
 !     CREATES THE MASS MATRIX (AM1)
 !
       CALL MATRIX(AM1,'M=N     ','MATMAS          ',IELWD,IELWD,
-     &            1.D0,S,S,S,S,S,S,MESH,.FALSE.,S)
+     &            1.D0,S,S,S,S,S,S,MESH,MESH,.FALSE.,S)
 !
 !     CREATES THE DIFFUSION MATRIX (AM2)
 !
       CALL MATRIX(AM2,'M=N     ','MATDIF          ',IELWD,IELWD,
-     &            1.D0,S,S,S,T11,T11,T11,MESH,.FALSE.,S)
+     &            1.D0,S,S,S,T11,T11,T11,MESH,MESH,.FALSE.,S)
 !
 !     PREPARES RHS
       CALL MATVEC('X=AY    ',T13,AM1,T12,1.D0,MESH)

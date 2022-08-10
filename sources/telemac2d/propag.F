@@ -464,49 +464,49 @@
       IF(OPTBAN.EQ.3) THEN
 !       TAKES POROSITY INTO ACCOUNT
         CALL MATRIX(BM1,'M=N     ','MATFGR         X',IELMH,IELMU,
-     &              TETAU,HPROP,S,S,S,S,S,MESH,.TRUE.,TE5)
+     &              TETAU,HPROP,S,S,S,S,S,MESH,MESH,.TRUE.,TE5)
         CALL MATRIX(BM2,'M=N     ','MATFGR         Y',IELMH,IELMU,
-     &              TETAU,HPROP,S,S,S,S,S,MESH,.TRUE.,TE5)
+     &              TETAU,HPROP,S,S,S,S,S,MESH,MESH,.TRUE.,TE5)
 !
 !       MATRICES RESULTING FROM SUPG APPLIED TO THE ADVECTION TERM
 !
         IF(OPTSUP(2).EQ.1) THEN
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(BM1,'M=M+N   ','MATUGH         X',IELMH,IELMU,
-     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,.TRUE.,TE5)
+     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MESH,.TRUE.,TE5)
           CALL MATRIX(BM2,'M=M+N   ','MATUGH         Y',IELMH,IELMU,
-     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,.TRUE.,TE5)
+     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MESH,.TRUE.,TE5)
         ELSEIF(OPTSUP(2).EQ.2) THEN
           CALL MATRIX(BM1,'M=M+N   ','MATUGH         X',IELMH,IELMU,
      &                0.5*DT*TETAU,HPROP,S,S,UCONV,VCONV,S,
-     &                MESH,.TRUE.,TE5)
+     &                MESH,MESH,.TRUE.,TE5)
           CALL MATRIX(BM2,'M=M+N   ','MATUGH         Y',IELMH,IELMU,
      &                0.5*DT*TETAU,HPROP,S,S,UCONV,VCONV,S,
-     &                MESH,.TRUE.,TE5)
+     &                MESH,MESH,.TRUE.,TE5)
         ENDIF
 !
       ELSE
 !
         CALL MATRIX(BM1,'M=N     ','MATFGR         X',IELMH,IELMU,
-     &              TETAU,HPROP,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              TETAU,HPROP,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
         CALL MATRIX(BM2,'M=N     ','MATFGR         Y',IELMH,IELMU,
-     &              TETAU,HPROP,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              TETAU,HPROP,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !       MATRICES RESULTING FROM SUPG APPLIED TO THE ADVECTION TERM
 !
         IF(OPTSUP(2).EQ.1) THEN
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(BM1,'M=M+N   ','MATUGH         X',IELMH,IELMU,
-     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MSK,MASKEL)
+     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MESH,MSK,MASKEL)
           CALL MATRIX(BM2,'M=M+N   ','MATUGH         Y',IELMH,IELMU,
-     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MSK,MASKEL)
+     &                TETAU,HPROP,S,S,TE1,TE2,S,MESH,MESH,MSK,MASKEL)
         ELSEIF(OPTSUP(2).EQ.2) THEN
           CALL MATRIX(BM1,'M=M+N   ','MATUGH         X',IELMH,IELMU,
      &                0.5*DT*TETAU,HPROP,S,S,UCONV,VCONV,S,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
           CALL MATRIX(BM2,'M=M+N   ','MATUGH         Y',IELMH,IELMU,
      &                0.5*DT*TETAU,HPROP,S,S,UCONV,VCONV,S,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
         ENDIF
 !
       ENDIF
@@ -534,7 +534,7 @@
         ENDIF
 !
         CALL MATRIX(TM1,'M=N     ','MATDIF          ',IELMU,IELMU,
-     &              1.D0,S,S,S,VISC,S,S,MESH,MSK,MASKEL)
+     &              1.D0,S,S,S,VISC,S,S,MESH,MESH,MSK,MASKEL)
 !
         IF(OPDVIT.EQ.2) THEN
 !         MULTIPLIES THE MATRIX BY 1/HPROP
@@ -558,8 +558,8 @@
         ! NELEB MAY BE NUL IN PARALLEL MODE
         IF(MESH%NELEB.GT.0) THEN
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
-     &                IELBOR(IELMU,1),IELBOR(IELMU,1),
-     &               -1.D0,AUBOR,S,S,S,S,S,MESH,.TRUE.,MASK%ADR(UNEU)%P)
+     &           IELBOR(IELMU,1),IELBOR(IELMU,1),
+     &          -1.D0,AUBOR,S,S,S,S,S,MESH,MESH,.TRUE.,MASK%ADR(UNEU)%P)
           CALL OM('M=M+N   ', M=TM1, N=MBOR, MESH=MESH)
         ENDIF
 !
@@ -664,10 +664,10 @@
       ENDIF
       IF(OPTBAN.NE.3) THEN
         CALL MATRIX(AM1,'M=N     ',FORMUL,IELMH,IELMH,
-     &              SL1,TE3,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              SL1,TE3,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
       ELSE
         CALL MATRIX(AM1,'M=N     ',FORMUL,IELMH,IELMH,
-     &              SL1,TE3,S,S,S,S,S,MESH,.TRUE.,TE5)
+     &              SL1,TE3,S,S,S,S,S,MESH,MESH,.TRUE.,TE5)
       ENDIF
 !
 !   MASS MATRIX FOR THE MOMENTUM EQUATION
@@ -679,7 +679,7 @@
         CALL OM('M=N     ', M=AM2, N=AM1, MESH=MESH)
       ELSE
         CALL MATRIX(AM2,'M=N     ',FORMUL,IELMU,IELMU,
-     &              SL1,TE3,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              SL1,TE3,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
       ENDIF
 !     MASS-LUMPING OF AM2 :
       IF(AGGLOU.GT.0.001D0) THEN
@@ -810,7 +810,7 @@
 !       CENTRED SEMI-IMPLICIT ADVECTION TERM: MATRIX
 !
         CALL MATRIX(CM2,'M=N     ','MATVGR          ',IELMU,IELMU,
-     &              1.D0,S,S,S,UCONV,VCONV,VCONV,MESH,MSK,MASKEL)
+     &              1.D0,S,S,S,UCONV,VCONV,VCONV,MESH,MESH,MSK,MASKEL)
 !
 !       SUPG CONTRIBUTION
 !
@@ -819,12 +819,12 @@
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(CM2,'M=M+N   ','MASUPG          ',IELMU,IELMU,
      &                1.D0,TE1,TE2,S,UCONV,VCONV,VCONV,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
         ELSEIF(OPTSUP(1).EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(CM2,'M=M+N   ','MAUGUG          ',IELMU,IELMU,
      &                0.5D0*DT,S,S,S,UCONV,VCONV,VCONV,
-     &                MESH,MSK,MASKEL)
+     &                MESH,MESH,MSK,MASKEL)
         ENDIF
 !
 !       END OF SUPG CONTRIBUTION
@@ -1149,7 +1149,7 @@
 !       LOCALLY LUMPED MASS MATRIX (TIDAL FLATS)
         FORMUL='MSLUMP          '
         CALL MATRIX(TM1,'M=N     ',FORMUL,IELMH,IELMH,
-     &              SL1,TE3,S,S,S,S,S,MESH,.TRUE.,TE4)
+     &              SL1,TE3,S,S,S,S,S,MESH,MESH,.TRUE.,TE4)
 !       MASS-LUMPING :
         IF(AGGLOH.GT.0.001D0) THEN
           CALL LUMP(T1,TM1,MESH,AGGLOH)
@@ -1283,9 +1283,9 @@
       IF(SOLSYS.EQ.1) THEN
 !
       CALL MATRIX(CM1,'M=N     ','MATGRA         X',IELMU,IELMH,
-     &            TETAH*GRAV,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            TETAH*GRAV,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
       CALL MATRIX(CM2,'M=N     ','MATGRA         Y',IELMU,IELMH,
-     &            TETAH*GRAV,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            TETAH*GRAV,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       ENDIF
 !
@@ -1399,7 +1399,7 @@
         ENDIF
 !
         CALL MATRIX(AM1,'M=M+N   ','MATDIFUV        ',IELMH,IELMH,
-     &              -1.D0,S,S,S,DM1,HPROP,S,MESH,MSK,MASKEL)
+     &              -1.D0,S,S,S,DM1,HPROP,S,MESH,MESH,MSK,MASKEL)
 !
 !       NEW SECOND MEMBER CV1
 !

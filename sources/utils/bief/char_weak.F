@@ -488,7 +488,7 @@
 !
         CALL MATRIX(AM1,'M=N     ','MATMAS          ',IELM,IELM,
      &              1.D0,FTILD,FTILD,FTILD,FTILD,FTILD,FTILD,
-     &              MESH,.FALSE.,FTILD)
+     &              MESH,MESH,.FALSE.,FTILD)
 !
 !       PARTIALLY LUMPING THE MASS-MATRIX
 !

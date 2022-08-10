@@ -269,7 +269,7 @@
 !
       CALL OS('X=YZ    ', X=T1, Y=C, Z=CG)
       CALL MATRIX(AM1,'M=N     ','MATDIF          ',IELM,IELM,
-     &            1.D0,S,S,S,T1,T1,S,MESH,MSK,MASKEL)
+     &            1.D0,S,S,S,T1,T1,S,MESH,MESH,MSK,MASKEL)
 !
 !-----------------------------------------------------------------------
 !
@@ -328,7 +328,7 @@
       ENDIF
 
       CALL MATRIX(AM2,'M=N     ','FMATMA          ', IELM , IELM ,
-     &            XMUL , T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            XMUL , T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 
 !     --------------------------------------------------
@@ -344,7 +344,7 @@
 !     --------------------------------------------------
 !
         CALL MATRIX(AM2,'M=N     ','MAUGUG          ', IELM , IELM ,
-     &            1.D0 , S,S,S,UC,VC,S,MESH,MSK,MASKEL)
+     &            1.D0 , S,S,S,UC,VC,S,MESH,MESH,MSK,MASKEL)
 !
         CALL OM('M=M+CN  ', M=AM1, N=AM2, C=-1.D0, MESH=MESH)
 !
@@ -363,14 +363,14 @@
 !
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
+     &        -1.D0,BPHI1B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK1)
         CALL OM('M=M+N   ' , M=AM1 , N=MBOR, MESH=MESH)
 !
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
-     &        MESH,.TRUE.,MASK1)
+     &        MESH,MESH,.TRUE.,MASK1)
           CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
@@ -380,13 +380,13 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,BPHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
+     &        -1.D0,BPHI2B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK2)
         CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
-     &        MESH,.TRUE.,MASK2)
+     &        MESH,MESH,.TRUE.,MASK2)
           CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
       ENDIF
@@ -395,7 +395,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,BPHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
+     &        -1.D0,BPHI3B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK3)
         CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !     --------------------- ---------
@@ -403,7 +403,7 @@
 !     ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,BPHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
+     &        -1.D0,BPHI4B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK4)
         CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
       END IF
 !
@@ -413,13 +413,13 @@
 !
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,BPHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
+     &        -1.D0,BPHI1B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK5)
         CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
 !
         IF(COURANT) THEN
           CALL MATRIX(MBOR,'M=N     ','MATFGUG         ',IELMB,IELMB,
      &        1.D0,MESH%XSGBOR,MESH%YSGBOR,S,UC,VC,S,
-     &        MESH,.TRUE.,MASK5)
+     &        MESH,MESH,.TRUE.,MASK5)
           CALL OM('M=M+N   ', M=AM1, N=MBOR, MESH=MESH)
         ENDIF
 !
@@ -613,7 +613,7 @@
       CALL OS('X=YZ    ', X=T2, Y=K , Z=MU)
       CALL OS('X=YZ    ', X=T1, Y=T1, Z=T2)
       CALL MATRIX(BM1,'M=N     ','FMATMA          ', IELM , IELM ,
-     &            1.D0 , T1,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            1.D0 , T1,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       IF ((COURANT).AND.(ITERKN.GT.0)) THEN
 !     ----------------------------------------------------------
@@ -624,7 +624,7 @@
 !
         CALL MATRIX(BM2,'M=N     ','MATVGR          ',IELM ,IELM ,
      &            2D0*OMEGA , S,S,S,UC,VC,S,
-     &            MESH,MSK,MASKEL)
+     &            MESH,MESH,MSK,MASKEL)
 !
         CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
 !
@@ -649,7 +649,7 @@
 !
         CALL MATRIX(BM2,'M=N     ','FMATMA          ',IELM ,IELM ,
      &            OMEGA , T16,S,S,S,S,S,
-     &            MESH,MSK,MASKEL)
+     &            MESH,MESH,MSK,MASKEL)
 !
         CALL OM('M=M+N   ', M=BM1, N=BM2, MESH=MESH)
       ENDIF
@@ -664,7 +664,7 @@
 !        BOUNDARY TERM: INCIDENT WAVE
 !        ------------------------------
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK1)
+     &        -1.D0,APHI1B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK1)
 !         WRITE (*,*)'MBOR = ', MBOR%TYPEXT
         CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
@@ -673,7 +673,7 @@
 !        ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &           -1.D0,APHI2B,S,S,S,S,S,MESH,.TRUE.,MASK2)
+     &           -1.D0,APHI2B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK2)
         CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
@@ -681,7 +681,7 @@
 !        ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,APHI3B,S,S,S,S,S,MESH,.TRUE.,MASK3)
+     &        -1.D0,APHI3B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK3)
         CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
@@ -689,7 +689,7 @@
 !        ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &           -1.D0,APHI4B,S,S,S,S,S,MESH,.TRUE.,MASK4)
+     &           -1.D0,APHI4B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK4)
         CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 !        ------------------------------
@@ -697,7 +697,7 @@
 !        ------------------------------
       IF (NPTFR .GT. 0) THEN
         CALL MATRIX(MBOR,'M=N     ','FMATMA          ',IELMB,IELMB,
-     &        -1.D0,APHI1B,S,S,S,S,S,MESH,.TRUE.,MASK5)
+     &        -1.D0,APHI1B,S,S,S,S,S,MESH,MESH,.TRUE.,MASK5)
         CALL OM('M=M+N   ', M=BM1, N=MBOR, MESH=MESH)
       END IF
 

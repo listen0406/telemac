@@ -208,7 +208,7 @@
 !
       CALL MATRIX(MDIFF,'M=N     ',FORMUL,IELM3,IELM3,1.D0,
      &            T3_01,T3_01,T3_01,
-     &            SVIDE,SVIDE,SVIDE,MESH3D,MSK,MASKEL)
+     &            SVIDE,SVIDE,SVIDE,MESH2D,MESH3D,MSK,MASKEL)
 !
 !=======================================================================
 ! IMPOSED (DIRICHLET) BC + PRECONDITIONING + LINEAR EQUATION SOLVER

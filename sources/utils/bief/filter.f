@@ -81,7 +81,7 @@
       IF(BLDMAT.AND.I.EQ.1) THEN
 !
           CALL MATRIX(A,'M=N     ',FORMUL,VEC%ELM,VEC%ELM,
-     &                XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL)
+     &                XMUL,F,G,H,U,V,W,MESH,MESH,MSK,MASKEL)
 !
       ENDIF
 !

@@ -2,7 +2,7 @@
                     SUBROUTINE MATRIX
 !                   *****************
 !
-     &(M,OP,FORMUL,IELM1,IELM2,XMUL,F,G,H,U,V,W,MESH,MSK,MASKEL)
+     &(M,OP,FORMUL,IELM1,IELM2,XMUL,F,G,H,U,V,W,MESH2D,MESH,MSK,MASKEL)
 !
 !***********************************************************************
 ! BIEF   V6P3                                   21/08/2010
@@ -118,7 +118,7 @@
 !
       TYPE(BIEF_OBJ), INTENT(IN)     :: F,G,H,U,V,W,MASKEL
       TYPE(BIEF_OBJ), INTENT(INOUT)  :: M
-      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
+      TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -189,7 +189,7 @@
      &              MESH%NELBOR%I,MESH%NULONE%I,
      &              MESH%NELEM,MESH%NELMAX,
      &              MESH%NELEB,MESH%NELEBX,IELM1,IELM2,SS,
-     &              MESH%NPOIN/BIEF_NBPTS(11,MESH),MESH,NELMAX,
+     &              MESH%NPOIN/BIEF_NBPTS(11,MESH),MESH2D,MESH,NELMAX,
      &              MESH%M%STOX)
       ENDIF
 !

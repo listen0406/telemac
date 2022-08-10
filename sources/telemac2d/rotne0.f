@@ -79,23 +79,23 @@
       FORMUL='FFBT        0XX0'
       SL11 = SURDT / 6.D0
       CALL MATRIX(M1,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XX00'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FORMUL='FFBT        0X0X'
       FORMUL='FFBT        0XX0'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        00XX'
       SL11 = SURDT / 3.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     ADDITION TO A11 MATRIX
 !
@@ -113,22 +113,22 @@
       FORMUL='FFBT        0Y0X'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XY00'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        00XY'
       SL11 = SURDT / 3.D0
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        0X0Y'
       SL11 = SURDT / 6.D0
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       CALL OM('M=N     ', M=A12, N=M1, MESH=MESH)
 !
@@ -143,22 +143,22 @@
       FORMUL='FFBT        0YY0'
       SL11 = SURDT / 6.D0
       CALL MATRIX(M1,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        YY00'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        0YY0'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        00YY'
       SL11 = SURDT / 3.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     ADDITION TO A22 MATRIX
 !
@@ -176,22 +176,22 @@
       FORMUL='FFBT        0X0Y'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        00XY'
       SL11 = SURDT / 3.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XY00'
       SL11 = SURDT / 2.D0
       CALL MATRIX(M1,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        0Y0X'
       SL11 = SURDT / 6.D0
       CALL MATRIX(M1,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       CALL OM('M=N     ', M=A21, N=M1, MESH=MESH)
 !

@@ -103,7 +103,7 @@
       FORMUL='MATMAS          '
       SL1 = 1.D0
       CALL MATRIX(M1,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL1,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL1,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !------------------------------------------------------------------
 !
@@ -119,28 +119,28 @@
       FORMUL='FFBT        0XX0'
       SL11 = 1.D0 / 6.D0
       CALL MATRIX(A11,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        0YY0'
       SL11 = 2.D0 / 3.D0
       CALL MATRIX(A11,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XX00'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A11,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FORMUL='FFBT        0X0X'
       FORMUL='FFBT        0XX0'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A11,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT   00XX+00YY'
       SL11 = 1.D0 / 3.D0
       CALL MATRIX(A11,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     ADDS THE MASS MATRIX
 !
@@ -153,18 +153,18 @@
       FORMUL='FFBT        0Y0X'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A12,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XY00'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A12,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FORMUL='FFBT        0XY0'
       FORMUL='FFBT        0X0Y'
       SL11 = -1.D0 / 2.D0
       CALL MATRIX(A12,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !------------------------------------------------------------------
 !
@@ -173,7 +173,7 @@
       FORMUL='MATMAS          '
       SL1 = 1.D0
       CALL MATRIX(M2,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL1,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL1,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     SECOND MEMBER SMV
 !
@@ -186,28 +186,28 @@
       FORMUL='FFBT        0YY0'
       SL11 = 1.D0 / 6.D0
       CALL MATRIX(A22,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        0XX0'
       SL11 = 2.D0 / 3.D0
       CALL MATRIX(A22,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        YY00'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A22,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FORMUL='FFBT        0Y0Y'
       FORMUL='FFBT        0YY0'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A22,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT   00XX+00YY'
       SL11 = 1.D0 / 3.D0
       CALL MATRIX(A22,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     ADDS THE MASS MATRIX
 !
@@ -220,18 +220,18 @@
       FORMUL='FFBT        0X0Y'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A21,'M=N     ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
       FORMUL='FFBT        XY00'
       SL11 = 1.D0 / 2.D0
       CALL MATRIX(A21,'M=M+N   ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !     FORMUL='FFBT        0YX0'
       FORMUL='FFBT        0Y0X'
       SL11 = -1.D0 / 2.D0
       CALL MATRIX(A21,'M=M+TN  ',FORMUL,IELMU,IELMU,
-     &            SL11,H0,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            SL11,H0,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !------------------------------------------------------------------
 !

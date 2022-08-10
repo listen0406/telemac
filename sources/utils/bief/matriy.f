@@ -3046,7 +3046,7 @@
           STOP
         ENDIF
 !
-!###> SEB @ HRW
+!###> SEB @ EDF, MST @HRW : CALL TO THE BCT SCHEME
 !=======================================================================
 !     MATRIX FOR (SEMI-)IMPLICIT CENTRAL-UPWIND SCHEME
 !=======================================================================
@@ -3065,7 +3065,7 @@
      &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
      &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
      &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
-     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH2D,MESH,
      &       FORMUL,TDIA,TEXT)
 !
 !     OUTFLOW BOUNDARY IMPLICIT TERMS OF THE BCT'S SCHEME
@@ -3073,7 +3073,7 @@
      &          (   T(1,1)   ,XM(1,AAQ(1,2,S)),XM(1,AAQ(1,3,S)),
      &       XM(1,AAQ(2,1,S)),   T(1,2)   ,    XM(1,AAQ(2,3,S)),
      &       XM(1,AAQ(3,1,S)),XM(1,AAQ(3,2,S)),   T(1,3)   ,
-     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH,
+     &       XMUL,SU,SV,U,V,NELEM,NELMAX,MESH2D,MESH,
      &       FORMUL,TDIA,TEXT)
 !
 !.......................................................................
@@ -3127,7 +3127,7 @@ c           TYPEXT='Q'
            STOP
         ENDIF
 !            
-!###< SEB @ HRW
+!###< SEB @ EDF, MST @HRW
       ELSE
 !
 !=======================================================================

@@ -325,7 +325,7 @@
 !                   ADJ
 !     TERM 1B OF AL
       CALL MATRIX(AM1,'M=N     ','MATMAS          ',IELMH,IELMH,
-     &            1.D0/DT,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            1.D0/DT,T1,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV1 , AM1 , PP , C , MESH)
 !
 !  T11_2 : ADVECTION
@@ -334,11 +334,11 @@
 !
 !     8B OF AL
 !     CALL MATRIX(BM1,'M=N     ','MATGRF         X',IELMH,IELMH,
-!    *           (TETAU-1.D0),UU,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+!    *           (TETAU-1.D0),UU,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
 !     CALL MATVEC('X=X+AY  ', CV1 , BM1 , PN , C , MESH)
 !     9B OF AL
 !     CALL MATRIX(BM2,'M=N     ','MATGRF         Y',IELMH,IELMH,
-!    *           (TETAU-1.D0),VV,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+!    *           (TETAU-1.D0),VV,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
 !     CALL MATVEC('X=X+AY  ', CV1 , BM2 , PN , C , MESH)
 !
 !     CORRECTED VERSION JMH: NOW ICONVF(2) IS ALWAYS 5
@@ -351,11 +351,11 @@
 !
       FORMULE(16:16)='X'
       CALL MATRIX(BM1,'M=N     ',FORMULE,IELMH,IELMU,
-     &           (TETAU-1.D0),PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &           (TETAU-1.D0),PP,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV1 , BM1 , UU , C , MESH)
       FORMULE(16:16)='Y'
       CALL MATRIX(BM2,'M=N     ',FORMULE,IELMH,IELMU,
-     &           (TETAU-1.D0),PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &           (TETAU-1.D0),PP,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV1 , BM2 , VV , C , MESH)
 !
 !                           H
@@ -400,14 +400,14 @@
 !     TERM 1C OF AL
 !     VERSION EB+AL, NOTE JMH : DON'T AGREE
 !     CALL MATRIX(BM1,'M=N     ','MATGRF         X',IELMH,IELMH,
-!    *            -TETAU,UN,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+!    *            -TETAU,UN,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
 !     CALL MATVEC('X=X+AY  ', CV1 , BM1 , PN , C , MESH)
 !
 !     VERSION JMH+CC
 !                        START OF FORMULATION MADE FOR T11_3
       FORMULE(16:16)='X'
       CALL MATRIX(BM1,'M=N     ',FORMULE,IELMH,IELMU,
-     &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV1 , BM1 , UIT1 , C , MESH)
 !
 !-----------------------------------------------------------------------
@@ -442,7 +442,7 @@
 !     START OF FORMULATION MADE FOR T11_3
       FORMULE(16:16)='Y'
       CALL MATRIX(BM2,'M=N     ',FORMULE,IELMH,IELMU,
-     &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            -TETAU,PP,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV1 , BM2 , VIT1 , C , MESH)
 !
 !-----------------------------------------------------------------------
@@ -459,7 +459,7 @@
 !
       FORMULE(16:16)='X'
       CALL MATRIX(BM1,'M=N     ',FORMULE,IELMH,IELMU,
-     &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+CTAY',CV2,BM1,PP,TETAU-1.D0,MESH)
 !
 !                           U
@@ -492,7 +492,7 @@
 !
       FORMULE(16:16)='Y'
       CALL MATRIX(BM2,'M=N     ',FORMULE,IELMH,IELMU,
-     &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            1.D0,HH,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+CTAY',CV3,BM2,PP,TETAU-1.D0,MESH)
 ! OLD PROGRAMMING (TBM2 FROM HN AT AN INCORRECT TIMESTEP)
 !     CALL MATVEC('X=X+CAY ',CV3,TBM2,PP,(TETAU-1.D0)/TETAU,MESH)
@@ -524,7 +524,7 @@
 !     TERM 4B OF AL       T
 !     AM2 IS MASS/DT AT TIME IT+1
       CALL MATRIX(AM2,'M=N     ','MATMAS          ',IELMU,IELMU,
-     &            1.D0/DT,T1,T1,T1,T1,T1,T1,MESH,MSK,MASKEL)
+     &            1.D0/DT,T1,T1,T1,T1,T1,T1,MESH,MESH,MSK,MASKEL)
       CALL MATVEC('X=X+AY  ', CV2 , AM2 , QQ , C , MESH)
 !
 !     MISSES AN ADVECTION TERM

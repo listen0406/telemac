@@ -389,7 +389,7 @@
 !
         CALL MATRIX(AM2,'M=N     ','MATVGR          ',IELMF,IELMF,
      &              1.D0,S,S,S,UCONV,VCONV,S,
-     &              MESH,MSK,MASKEL)
+     &              MESH,MESH,MSK,MASKEL)
 !
 !       ADDS SUPG CONTRIBUTION TO AM2
 !
@@ -397,12 +397,12 @@
 !         CLASSICAL SUPG
           CALL KSUPG(TE1,TE2,1.D0,UCONV,VCONV,MESH)
           CALL MATRIX(AM2,'M=M+N   ','MASUPG          ',IELMF,IELMF,
-     &                1.D0,TE1,TE2,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &           1.D0,TE1,TE2,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 !
         ELSEIF(OPTADV.EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(AM2,'M=M+N   ','MAUGUG          ',IELMF,IELMF,
-     &                0.5D0*DT,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &           0.5D0*DT,S,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
         ELSEIF(OPTADV.NE.0) THEN
           WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
           CALL PLANTE(1)
@@ -433,7 +433,7 @@
         MSQ=MSK
       ENDIF
       CALL MATRIX(AM1,'M=N     ',FORMUL,IELMF,IELMF,
-     &            1.D0/DT,TE3,S,S,S,S,S,MESH,MSK,MASKEL)
+     &            1.D0/DT,TE3,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !
 !   POSSIBLE MASS-LUMPING
 !
@@ -485,12 +485,12 @@
 !         CLASSICAL SUPG
 !         TE1 AND TE2 ALREADY COMPUTED
           CALL MATRIX(AM1,'M=M+TN    ','MATVGR          ',IELMF,IELMF,
-     &                1.D0/DT,S,S,S,TE1,TE2,S,MESH,MSK,MASKEL)
+     &           1.D0/DT,S,S,S,TE1,TE2,S,MESH,MESH,MSK,MASKEL)
 !
         ELSEIF(OPTADV.EQ.2) THEN
 !         MODIFIED SUPG
           CALL MATRIX(AM1,'M=M+TN    ','MATVGR          ',IELMF,IELMF,
-     &                0.5D0,S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &           0.5D0,S,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
         ELSEIF(OPTADV.NE.0) THEN
           WRITE(LU,*) 'CVDFTR: UNKNOWN OPTION FOR SUPG =',OPTADV
           CALL PLANTE(1)
@@ -631,10 +631,10 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
 ! 1) Terms of the matrix corresponding to implicit part of the
 !     H_ij fluxes
          CALL MATRIX(AM1,'M=N     ','BCT_TR_MTX_1E   ',11,11,DT*TETAT,
-     &               S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &               S,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 2) Terms of the matrix corresponding to implicit outflow boundary
          CALL MATRIX(AM1,'M=M+N   ','BCT_TR_MTX_1B   ',11,11,DT,
-     &               S,S,S,UCONV,VCONV,S,MESH,MSK,MASKEL)
+     &               S,S,S,UCONV,VCONV,S,MESH,MESH,MSK,MASKEL)
 ! 3) Terms of the matrix corresponding to implicit outflow sink
 !         IF( YASMH.AND.(OPTSOU.EQ.1) ) THEN
 !            CALL OS( 'X=YZ    ' , X=T2 , Y=SMH , Z=T1 )
@@ -722,7 +722,7 @@ C Next line has been moved from above
 !       COMPUTES THE DIFFUSION MATRIX (OPTION WITH MONOTONICITY)
 !
         CALL MATRIX(AM2,'M=N     ','MATDIF       MON',IELMF,IELMF,
-     &              1.D0,S,S,S,VISC,S,S,MESH,MSQ,TE3)
+     &              1.D0,S,S,S,VISC,S,S,MESH,MESH,MSQ,TE3)
 !
         IF(OPDTRA.EQ.2) THEN
 !         MULTIPLIES THE MATRIX BY 1/HPROP
@@ -742,7 +742,7 @@ C Next line has been moved from above
           CALL MATRIX(MBOR,'M=N     ','FMATMA          ',
      &                IELBOR(IELMF,1),IELBOR(IELMF,1),
      &                -1.D0,AFBOR,S,S,S,S,S,
-     &                MESH,.TRUE.,MASKTR%ADR(MSKNEU)%P)
+     &                MESH,MESH,.TRUE.,MASKTR%ADR(MSKNEU)%P)
           CALL OM('M=M+N   ', M=AM2, N=MBOR, MESH=MESH)
         ENDIF
 !
@@ -847,7 +847,7 @@ C Next line has been moved from above
 !                  AND WILL NOT BE DONE TWICE
       IF(YASMI.AND..NOT.(FV_SCHEME.AND.CONV)) THEN
         CALL MATRIX(AM2,'M=N     ','MATMAS          ',IELMF,IELMF,
-     &              -1.D0,S,S,S,S,S,S,MESH,MSK,MASKEL)
+     &              -1.D0,S,S,S,S,S,S,MESH,MESH,MSK,MASKEL)
 !       POSSIBLE MASS-LUMPING
         IF(AGGLOT.GT.0.001D0) THEN
           CALL LUMP(T1,AM2,MESH,AGGLOT)
