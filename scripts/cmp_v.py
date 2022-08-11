@@ -10,6 +10,7 @@ from utils.exceptions import TelemacException
 
 
 def cmpRep(rep1, rep2):
+	#Fichier à comparer
 	cmp_file='r2d_malpasset-nerd.slf'
 
 
@@ -25,17 +26,18 @@ def cmpRep(rep1, rep2):
 	print(res_ref.get_data_value)
 	print(path_test)
 
+	#Vérifier si les 2 fichiers sont bien comparables
+	# if res_ref._values.shape != res_test._values.shape:
+	# 	raise TelemacException(
+    #             "Different shape between files (ntimestep, nvar, npoin):\n"
+    #             "{}: {}\n{}: {}"
+    #             .format(path_ref, res_ref._values.shape,
+    #                     path_test, res_test._values.shape))
 
-	if res_ref._values.shape != res_test._values.shape:
-		raise TelemacException(
-                "Different shape between files (ntimestep, nvar, npoin):\n"
-                "{}: {}\n{}: {}"
-                .format(path_ref, res_ref._values.shape,
-                        path_test, res_test._values.shape))
-
+	#Si on ne modifie pas cette valeur alors la comparaison est vraie
 	status = True
 	
-	#Ecart acceptable entre chaque valeur de chaque fichier
+	#Ecart acceptable
 	eps=[1.E-8, 1.E-8, 1.E-8, 1.E-8, 1.E-15]
 
 	var_name = res_ref.varnames
@@ -66,6 +68,7 @@ def cmpRep(rep1, rep2):
 			if(diff > eps[v]) :	
 				num_gr += 1
 			if(status == True and diff > eps[v]) :
+				#On peut sys.exit(1) ici mais cela enlève certaines informations
 				status = False
 		print("Différence max pour {} : {} {}".format(var_name[v],diff_max,res_test.varunits[v]))
 		print("Nombre de points avec une différence supérieur à {} : {}".format(eps[v],num_gr))
