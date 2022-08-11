@@ -43,7 +43,7 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC,   ONLY : KNEU
-      USE DECLARATIONS_TELEMAC2D, ONLY : LIMTRA
+c      USE DECLARATIONS_TELEMAC2D, ONLY : LIMTRA
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -116,8 +116,8 @@
          P1 = MESH%NBOR%I(IP)
          P2 = MESH%NBOR%I(MESH%KP1BOR%I(IP))
          ! (P1,P2) is an open boundary if LIMTRA != KNEU
-         IF( LIMTRA%I(IP).NE.KNEU .AND. 
-     *      LIMTRA%I(MESH%KP1BOR%I(IP)).NE.KNEU ) THEN
+c         IF( LIMTRA%I(IP).NE.KNEU .AND. 
+c     *      LIMTRA%I(MESH%KP1BOR%I(IP)).NE.KNEU ) THEN
             ! Find outward normal 
             ! Warning: Boundary may not be numbered anticlockwise
             !          instead, we need to check which side 
@@ -170,7 +170,7 @@
            ELSE
 !              Inflow - treated explicitly elsewhere.
             ENDIF
-         ENDIF
+c         ENDIF
 !----------------------------------------------------------------------
       ENDDO
 !     End loop through boundary elements
