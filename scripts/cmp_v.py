@@ -26,12 +26,12 @@ def cmpRep(rep1, rep2):
 	print(path_test)
 
 
-	if res_ref._values.shape != res_test._values.shape:
-		raise TelemacException(
-                "Different shape between files (ntimestep, nvar, npoin):\n"
-                "{}: {}\n{}: {}"
-                .format(path_ref, res_ref._values.shape,
-                        path_test, res_test._values.shape))
+	# if res_ref._values.shape != res_test._values.shape:
+	# 	raise TelemacException(
+    #             "Different shape between files (ntimestep, nvar, npoin):\n"
+    #             "{}: {}\n{}: {}"
+    #             .format(path_ref, res_ref._values.shape,
+    #                     path_test, res_test._values.shape))
 
 	status = True
 	
