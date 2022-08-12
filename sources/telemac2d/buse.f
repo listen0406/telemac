@@ -595,8 +595,11 @@
                 ENDIF
 !
 !             FLOW TYPE 4 SUBMERGED OUTLET
-              ELSEIF(((S1-RD1).GT.H1).AND.((S2-RD2).GT.H2)) THEN
+!              ELSEIF(((S1-RD1).GT.H1).AND.((S2-RD2).GT.H2)) THEN
+!             HYPOTHESIS : IF RD2+H2<S2<S1<RD1+H1 FTYP 4 IS ALSO VALID
+              ELSEIF((S2-RD2).GT.H2) THEN
                 FTYP=4
+!               CULVERT SECTION TAKEN AT INLET               
 !               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT1
                 IF(CIR.GT.0.D0) THEN
@@ -832,7 +835,9 @@
      &                               /(CORR5*CE2+CORRV5*VALVE+TRASH))
                 ENDIF
 !             FLOW TYPE 4 SUBMERGED OUTLET
-              ELSEIF(S2.GT.(RD2+H2).AND.S1.GT.(RD1+H1)) THEN
+!              ELSEIF(S2.GT.(RD2+H2).AND.S1.GT.(RD1+H1)) THEN
+!             HYPOTHESIS : IF RD1+H1<S1<S2<RD2+H2 FTYP 4 IS ALSO VALID
+              ELSEIF((S1-RD1).GT.H1) THEN
                 FTYP=-4
 !               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT2
