@@ -2,7 +2,7 @@
                      SUBROUTINE VC73PP
 !                    *****************
 !
-     &( XMUL,SF,SAREA,SU,SV,F,AREA,U,V,
+     &( XMUL,SF,SU,SV,SW,F,U,V,W,
      &  NELEM,NELMAX,MESH,W1,W2,W3)
 !
 !***********************************************************************
@@ -57,7 +57,7 @@ c      USE DECLARATIONS_TELEMAC2D, ONLY : LIMTRA
 !
 !     STRUCTURES OF F, G, H, U, V AND REAL DATA
 !
-      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SAREA,SU,SV
+      TYPE(BIEF_OBJ), INTENT(IN) :: SF,SU,SV,SW
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH
       DOUBLE PRECISION, INTENT(IN) :: F(*),U(*),V(*),AREA(*)
 !

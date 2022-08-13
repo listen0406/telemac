@@ -1532,7 +1532,7 @@
 !     PRINCIPAL EXPLICIT TERMS FOR THE TRACER
              IF( FORMUL(13:13).EQ.'E' )
      &         CALL VC73OO(XMUL,SF,SU,SV,SW,F,U,V,W,
-     &                     NELEM,NELMAX,MESH,
+     &                     NELEM,NELMAX,MESH2D,MESH,
      &                     T(1,1),T(1,2),T(1,3),T(1,4),T(1,5),T(1,6))
 !
 !     INFLOW BOUNDARY EXPLICIT TERMS FOR THE TRACER
