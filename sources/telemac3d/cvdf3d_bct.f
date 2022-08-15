@@ -424,13 +424,11 @@
       CALL VECTOR(SEM3D ,'+','BCT_TR_RHS_1B   ',41,-DT,
      &           FBORL,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 3) Add a constant part involving gradients that is always explicit
-!>         CALL VECTOR(SM ,'+','BCT_2DTR_RHS2E  ',11,
-!>     &              -DT,F,S,T1,
-!>     &              UCONV,VCONV,S,MESH2D,MESH3D,MSK,MASKEL)
+      CALL VECTOR(SEM3D  ,'+','BCT_TR_RHS_2E   ',41,-DT,
+     &           FN,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 4) Explicit treatment of gradients at inflow boundaries
-!>         CALL VECTOR(SM ,'+','BCT_2DTR_RHS2B  ',11,
-!>     &              -DT,FBOR,S,T1,
-!>     &              UCONV,VCONV,S,MESH2D,MESH3D,MSK,MASKEL)
+!>      CALL VECTOR(SEM3D  ,'+','BCT_TR_RHS_2B   ',41,-DT,
+!>     &           FBORL,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 5) Explicit treatment of (+) sources, already on more than one node
       CALL OS( 'X=C     ' , X=S0F , C=0.D0 )
       DO I = 1,NSCE

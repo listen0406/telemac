@@ -68,7 +68,7 @@
       TYPE(BIEF_MESH), INTENT(INOUT) :: MESH2D,MESH3D
 !
       INTEGER :: IELEM2,IELEM3,IETAGE,NETAGE,IP,I1,I2,I3,I4,I5,I6
-      INTEGER :: JELEM2
+      INTEGER :: JELEM2,k
       INTEGER :: P1,P2,P3,P4,P5,P6,P01,P02,P03, P4P,P1M
       INTEGER :: O1,O2,O3,O4,O5,O6,O01,O02,O03
       DOUBLE PRECISION :: X1,Y1,Z1,X2,Y2,Z2,X3,Y3,Z3, dZ4P,dZ1M,
@@ -171,8 +171,8 @@
             FMP = ( 5*F(P4)+5*F(P5)+2*F(P6) )/12.D0
             FMM = ( 5*F(P1)+5*F(P2)+2*F(P3) )/12.D0
             ! Limiter around P4
-            NX   = XM-X1
-            NY   = YM-Y1
+            NX   = XM-X4
+            NY   = YM-Y4
             MODN = SQRT( NX*NX+NY*NY )
             NX   = NX/MODN
             NY   = NY/MODN
@@ -227,8 +227,8 @@
                ENDIF
             ENDIF
             ! Limiter around P5
-            NX   = XM-X2
-            NY   = YM-Y2
+            NX   = XM-X5
+            NY   = YM-Y5
             MODN = SQRT( NX*NX+NY*NY )
             NX   = NX/MODN
             NY   = NY/MODN
@@ -270,6 +270,7 @@
             DY2 = MESH3D%Y%R(O2)-MESH3D%Y%R(O1)
             DX3 = MESH3D%X%R(O3)-MESH3D%X%R(O1)
             DY3 = MESH3D%Y%R(O3)-MESH3D%Y%R(O1)
+c            write(*,*) '**h**'
             DFA = F(O2)-F(O1)
             DFB = F(O3)-F(O1)
             DF2A = (FMM-F(P2))/MODN
@@ -307,6 +308,7 @@
 !     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
 !     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
+c            write(*,*) '**i**'
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE TOP OF THE ELEMENT
@@ -490,6 +492,8 @@
 !
 ! /!\ (W) FLUXES THROUGH TOP SURFACE TO DEAL WITH METHOD INCONSISTENCY
 !
+      go to 101
+
       IETAGE = NETAGE
 !-----------------------------------------------------------------------
       DO IELEM2 = 1,MESH2D%NELEM
@@ -539,6 +543,8 @@
          ENDDO                  ! IP = 1,3
 !-----------------------------------------------------------------------
       ENDDO                     ! IELEM2 = 1,NELEM
+
+101   continue
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
