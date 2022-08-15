@@ -164,6 +164,19 @@ files: bief_def.f
   vc20pp.f
   vc21aa.f
   vc21pp.f
+  vc70aa.f
+  vc70cc.f
+  vc70pp.f
+  vc70ww.f
+  vc71aa.f
+  vc71pp.f
+  vc72aa.f
+  vc72bb.f
+  vc72oo.f
+  vc72pp.f
+  vc73aa.f
+  vc73bb.f
+  vc73oo.f
   vectos.f
   vector.f
   impvec.f
@@ -226,6 +239,7 @@ files: bief_def.f
   veclen.f
   voisin.f
   voisin31.f
+  make_eltsub.f
   inbief.f
   inclus.f
   write_header.f
@@ -438,6 +452,10 @@ files: bief_def.f
   mt14pp.f
   mt14tt.f
   mt15pp.f
+  mt72aa.f
+  mt72bb.f
+  mt72oo.f
+  mt72pp.f
   mt99aa.f
   mt99bb.f
   matriy.f
