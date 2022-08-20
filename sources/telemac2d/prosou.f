@@ -15,7 +15,7 @@
      & MAXSCE,NREG,PT_IN_POLY,TNP,AREA_P,EQUA,CF)
 !
 !***********************************************************************
-! TELEMAC2D   V8P1
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCE TERMS IN THE CONTINUITY EQUATION
@@ -160,7 +160,7 @@
 !| NVARCL         |-->| NUMBER OF CLANDESTINE VARIABLES
 !| NWEIRS         |-->| NUMBER OF WEIRS
 !| OPTSOU         |-->| OPTION FOR THE TREATMENT OF SOURCES
-!| PHI0           |-->| LATITUDE OF ORIGIN POINT
+!| PHI0           |-->| LONGITUDE OF ORIGIN POINT
 !| PLUIE          |-->| BIEF_OBJ STRUCTURE WITH RAIN OR EVAPORATION.
 !| RAIN           |-->| IF YES, RAIN OR EVAPORATION TAKEN INTO ACCOUNT
 !| RAIN_MMPD      |-->| RAIN OR EVAPORATION IN MM PER DAY
