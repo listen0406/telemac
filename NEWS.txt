@@ -1,6 +1,9 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
 TELEMAC-2D: fix parallel/sequential differences with tidal flats
 and no friction
 
