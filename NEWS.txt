@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
 TOMAWAC: When TOMAWAC is coupled with TELEMAC-2D or TELEMAC-3D the wind taken
 into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
 
