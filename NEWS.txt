@@ -1,6 +1,5 @@
 Latest developments on main
 ===========================
-
 TELEMAC-2D: fix sources defined by regions in parallel when belonging to
 several subdomains
 
