@@ -1,5 +1,8 @@
 Latest developments on main
 ===========================
+TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
+3Dcoupling. 
+
 TELEMAC-2D: fix sources defined by regions in parallel when belonging to
 several subdomains
 

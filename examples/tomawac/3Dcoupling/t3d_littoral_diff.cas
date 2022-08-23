@@ -6,7 +6,6 @@ DEBUGGER :0
 /----------------------------------------------------------------------/
 FORTRAN FILE : user_fortran
 WAVE DRIVEN CURRENTS = YES
-FORTRAN FILE = fortran
 COUPLING WITH = 'TOMAWAC2'
 COUPLING PERIOD FOR TOMAWAC = 10
 TOMAWAC STEERING FILE = 'tom_littoral_diff.cas'
