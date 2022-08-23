@@ -160,12 +160,12 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-5, 8e-5, 2e-4, 1e-5, 3e-7, 4e-6, 3e-7 ])
+                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6 ])
  
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[3e-5, 3e-4, 1e-8, 2e-5, 6e-5, 7e-5, 2e-7, 3e-6, 8e-4])
+                            eps=[5e-3, 1e-1, 1e-8, 2e-4, 7e-3, 3e-3, 6e-6, 2e-5, 2e-2])
 
         # 3D COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_3:T3DRES',
@@ -240,12 +240,12 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_11:T3DRES',
                             'f3d_littoralcoup.slf',
-                             eps=[1e-8])
+                             eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
  
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_11:WACRES',
                             'fom_couplittoral.slf',
-                            eps=[1e-8])
+                            eps=[5e-3, 1e-1, 1e-8, 2e-4, 7e-3, 3e-3, 6e-6, 2e-5, 2e-2])
 
         # TEL2TOM COUPLING Comparison between sequential and parallel for T3D.
         self.check_epsilons('vnv_11:T3DRES',
