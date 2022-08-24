@@ -249,8 +249,8 @@ at the next time step, and so on.
 
 Several modules can be coupled in the current release of the code:
 the sediment transport modules \gaia or \sisyphe,
-the sea state computational module \tomawac with 2 options (like with
-\telemac{2D} and forces constant along the vertical, or with 3D forces)
+the sea state computational module \tomawac
+with 4 options (see below to see the descriptions of the options)
 and the water quality module \waqtel (and even DELWAQ).
 The time step used for the two calculations is not necessarily the same and is
 managed automatically by the coupling algorithms
@@ -269,10 +269,18 @@ The values of this keyword can be:
 \item \telkey{COUPLING WITH} = `SISYPHE' for coupling with the \sisyphe module,
 
 \item \telkey{COUPLING WITH} = `TOMAWAC' for coupling with the \tomawac module,
-forces are constant along the vertical,
+forces are constant along the vertical(like with \telemac2d),
 
-\item \telkey{COUPLING WITH} = `TOMAWACT3D' for coupling with the \tomawac module,
-forces are 3D,
+\item \telkey{COUPLING WITH} = `TOMAWACT3D' for coupling with the \tomawac
+  module but forces induced by waves are 3D,
+
+\item \telkey{COUPLING WITH} = `TOMAWAC2' for coupling with the \tomawac
+  module, forces are constant along the vertical, but using the functionnality
+  tel2tom, the meshes and the domains of telemac3d and tomawac can be differents
+
+\item \telkey{COUPLING WITH} = `TOMAWACT3D2' for coupling with the \tomawac
+  module, forces induced by waves are 3D, but using the functionnality tel2tom,
+  the meshes and the domains of telemac3d and tomawac can be differents
 
 \item \telkey{COUPLING WITH} = `WAQTEL' for coupling with the \waqtel module.
 
@@ -312,7 +320,7 @@ Please refer to the \waqtel documentation for additional informations for
 \waqtel.\\
 
 If coupling with the \tomawac in a 3D way (the keyword \telkey{COUPLING WITH}
-including TOMAWACT3D), the keyword \telkey{BOTTOM FRICTION DUE TO WAVES}
+TOMAWACT3D or TOMAWACT3D2), the keyword \telkey{BOTTOM FRICTION DUE TO WAVES}
 enables to take into account the momentum lost by waves due to
 bottom friction (default = NO).
 A fine mesh around the bottom is needed to be accurate.\\

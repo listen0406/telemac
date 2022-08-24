@@ -212,7 +212,6 @@
 !                                                       WAC2
       IF ((PART.EQ.0).AND.INCLUS(COUPLING,'TOMAWAC2').OR.
      &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
-
         CALL RECEIVE_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
         CPL_WAC_DATA%U_TEL => U_TEL
         CPL_WAC_DATA%V_TEL => V_TEL

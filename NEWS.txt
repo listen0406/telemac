@@ -12,12 +12,6 @@ into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
 TELEMAC-2D: fix parallel/sequential differences with tidal flats
 and no friction
 
-TOMAWAC : When Tomawac is coupled with telemac-2D or Telemac-3D the wind taken into account in Tomawac
-is the one coming from Telemac-2d or Telemc-3d
-
-TELEMAC-2D: fix parallel/sequential differences with tidal flats
-and no friction
-
 WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Adds the keyword KINETIC EXCHANGE MODEL to choose between one or two steps kinetic exchanges
   - Adds new tracers when kinetic 2 model is chosen

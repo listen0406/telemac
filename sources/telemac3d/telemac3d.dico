@@ -9469,6 +9469,10 @@ AIDE =
 induites par les vagues sont constantes sur la hauteur ;
 \item TOMAWACT3D : couplage interne avec \tomawac les forces
 induites par les vagues sont 3D ;
+\item TOMAWAC2 : couplage interne avec tomawac sur maillages et domaines
+eventuellement differents;
+\item TOMAWACT3D2 : couplage interne avec \tomawac les forces
+induites par les vagues sont 3D, les maillages et domaines sont eventuellement differents;
 \item \waqtel : couplage interne avec \waqtel ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
 \item \gaia : couplage interne avec \gaia ;
@@ -9479,8 +9483,12 @@ AIDE1 =
 \begin{itemize}
 \item \sisyphe: internal coupling with \sisyphe,
 \item \tomawac: internal coupling with \tomawac, forces are constant
-along the depth,
+along the depth, meshes and domains can be differents
 \item TOMAWACT3D: internal coupling with \tomawac, forces are 3D,
+\item TOMAWAC2 : internal coupling with \tomawac, forces are constant
+along the depth;
+\item TOMAWACT3D2 :  internal coupling with \tomawac, forces are 3D, meshes
+and domains can be differents;
 \item \waqtel: internal coupling with \waqtel,
 \item DELWAQ: will yield results file for DELWAQ,
 \item \gaia: internal coupling with \gaia,

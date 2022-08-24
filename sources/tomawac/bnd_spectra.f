@@ -395,7 +395,7 @@
           RECORD1 = RECORD2
           DO IPTFR=1,NPTFR_LOC
             DO IPOIN = 1,BC_NPOIN
-               BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
+              BC_ALL2(IPOIN,IPTFR)= BC_VAL(IPOIN)
             ENDDO
           ENDDO
         ENDIF
