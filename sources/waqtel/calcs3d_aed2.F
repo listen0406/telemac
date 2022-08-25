@@ -164,12 +164,12 @@
 !
 !      SAL = 0.D0
       DO I=1,NPOIN2
+        IF(.NOT.SOLRADMETEO) THEN
+          CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
+     &                LONGIT)
+          RAYAED2%R(I) = RAY3%R(I)
+        ENDIF
         DO IPLAN=1,NPLAN
-          IF(.NOT.SOLRADMETEO) THEN
-            CALL SOLRAD(RAY3%R(I),CLDC%R(I),MARDAT,MARTIM,AT,LATIT,
-     &                  LONGIT)
-            RAYAED2%R(I) = RAY3%R(I)
-          ENDIF
           J = I + (IPLAN-1)*NPOIN2
 !          TREEL=TA%ADR(IND_T)%P%R(NPOIN3-NPOIN2+I)
 !          IF (IND_S.NE.0) THEN

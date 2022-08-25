@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P3
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINCIPAL TELEMAC3D VARIABLES
@@ -2653,6 +2653,50 @@
 !
 !
       TYPE(BIEF_OBJ), TARGET :: ZREF
+!
+!-----------------------------------------------------------------------
+!
+!     WAC2
+!
+!     BLOCK OF VARIABLES FOR SENDING TO TOMAWAC
+!
+      TYPE(BIEF_OBJ), TARGET :: TEL2TOM
+!
+!     BLOCK OF VARIABLES FOR RECEIVING FROM TOMAWAC
+!
+      TYPE(BIEF_OBJ), TARGET :: TOM2TEL
+!
+!     NUMBER OF VARIABLES SEND TO TOMAWAC
+!
+      INTEGER :: NVARTEL2TOM
+!
+!     NUMBER OF VARIABLES RECEIVED FROM TOMAWAC
+!
+      INTEGER :: NVARTOM2TEL
+!
+!     COSINUS OF WAVE DIRECTION
+!
+      TYPE(BIEF_OBJ), TARGET :: COSDIR
+!
+!     SINUS OF WAVE DIRECTION
+!
+      TYPE(BIEF_OBJ), TARGET :: SINDIR
+!
+!     STRUCTURE TO HAVE A BLOCK FOR EACH LAYER IN Z
+!
+      TYPE(BIEF_OBJ), TARGET :: ZPERPLAN
+!
+!     STRUCTURE TO HAVE A BLOCK FOR EACH LAYER IN USTOKES
+!
+      TYPE(BIEF_OBJ), TARGET :: USTOPLAN
+!
+!     STRUCTURE TO HAVE A BLOCK FOR EACH LAYER IN VSTOKES
+!
+      TYPE(BIEF_OBJ), TARGET :: VSTOPLAN
+!
+!     STRUCTURE TO HAVE A BLOCK FOR EACH LAYER IN FDK
+!
+      TYPE(BIEF_OBJ), TARGET :: FDKPPL
 !
 !-----------------------------------------------------------------------
 !

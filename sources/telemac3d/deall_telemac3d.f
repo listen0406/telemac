@@ -631,6 +631,12 @@
 #endif
         ENDIF
       ENDIF
+      
+      IF(INCLUS(COUPLING,'TOMAWAC2').OR.
+     &    INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+        CALL BIEF_DEALLOBJ(TEL2TOM)
+        CALL BIEF_DEALLOBJ(TOM2TEL)
+      ENDIF      
 !
 !=======================================================================
 !

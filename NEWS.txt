@@ -1,5 +1,13 @@
 Latest developments on main
 ===========================
+TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
+3Dcoupling. 
+
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
+TOMAWAC: When TOMAWAC is coupled with TELEMAC-2D or TELEMAC-3D the wind taken
+into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
 
 TELEMAC-2D: fix parallel/sequential differences with tidal flats
 and no friction
