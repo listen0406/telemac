@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC3D   V8P2
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    ALLOCATES TELEMAC3D STRUCTURES.
@@ -830,7 +830,7 @@
       ELSE
         CALL BIEF_ALLVEC(1,DIRMOY,'DIRMOY',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,COSDIR,'COSDIR',0    ,1,0,MESH2D)
-        CALL BIEF_ALLVEC(1,SINDIR,'SINDIR',0    ,1,0,MESH2D)        
+        CALL BIEF_ALLVEC(1,SINDIR,'SINDIR',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,HM0   ,'HM0   ',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,TPR5  ,'TPR5  ',0    ,1,0,MESH2D)
         CALL BIEF_ALLVEC(1,ORBVEL,'ORBVEL',0    ,1,0,MESH2D)
@@ -1977,6 +1977,7 @@
      &         FDK%R(1+(IPLAN-1)*NPOIN2:IPLAN*NPOIN2)
         ENDDO
       ENDIF
+!
 !-----------------------------------------------------------------------
 !
 !     METEO MODULE

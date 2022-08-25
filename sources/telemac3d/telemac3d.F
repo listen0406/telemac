@@ -285,7 +285,7 @@
       DOUBLE PRECISION, POINTER, DIMENSION(:) :: SAVEZ
       DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: FLUXBIL
       TYPE(BIEF_OBJ), POINTER :: MULTI1, MULTI2, MULTI3, MULTI4
-      DOUBLE PRECISION, PARAMETER :: RTD = 45.D0/ATAN(1.D0)      
+      DOUBLE PRECISION, PARAMETER :: RTD = 45.D0/ATAN(1.D0)
 !
 !=======================================================================
 !
@@ -511,7 +511,7 @@
           ! CONVERT DIRECTIONS BACK
           DO I=1,NPOIN2
             IF((ABS(SINDIR%R(I)).GE.1.D-14).OR.
-     &          (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
+     &         (ABS(COSDIR%R(I)).GE.1.D-14)) THEN
               DIRMOY%R(I) = RTD * ATAN2(SINDIR%R(I),COSDIR%R(I))
             ELSE
 !     POINT HAS NO INFORMATION
