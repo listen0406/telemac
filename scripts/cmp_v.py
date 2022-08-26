@@ -12,26 +12,20 @@ from utils.exceptions import TelemacException
 def cmpRep(rep1, rep2):
 	cmp_file='r2d_malpasset-nerd.slf'
 
-
-
-	# path_ref = "/home/d69881/Documents/MYTEL/examples/telemac2d/malpasset_dd_new/dd.line/ref/r2d_malpasset-nerd.slf"
 	path_ref = path.join(rep1,cmp_file)
 	res_ref = TelemacFile(path_ref)
+	res_ref.read()
 	
-	# path_test = "/home/d69881/Documents/MYTEL/examples/telemac2d/malpasset_dd_new/dd.line/ref/r2d_malpasset-nerd.slf"
 	path_test = path.join(rep2,cmp_file)
 	res_test = TelemacFile(path_test)
+	res_test.read()
 
-	print(res_ref.get_data_value)
-	print(path_test)
-
-
-	# if res_ref._values.shape != res_test._values.shape:
-	# 	raise TelemacException(
-    #             "Different shape between files (ntimestep, nvar, npoin):\n"
-    #             "{}: {}\n{}: {}"
-    #             .format(path_ref, res_ref._values.shape,
-    #                     path_test, res_test._values.shape))
+	if res_ref._values.shape != res_test._values.shape:
+		raise TelemacException(
+                "Different shape between files (ntimestep, nvar, npoin):\n"
+                "{}: {}\n{}: {}"
+                .format(path_ref, res_ref._values.shape,
+                        path_test, res_test._values.shape))
 
 	status = True
 	
@@ -51,6 +45,7 @@ def cmpRep(rep1, rep2):
 	# print("Variable units: ", res_ref.varunits)
 	# print("Variable units: ", res_test.varunits)
 
+	#Pour chaque grandeur physique
 	for v in range(len(var_name)) :
 		print("Champ : {}".format(var_name[v]))
 		#Récupération des données du champ au dernier pas de temps (avec le '-1')
@@ -60,6 +55,7 @@ def cmpRep(rep1, rep2):
 		diff =0
 		diff_max = 0
 		num_gr = 0
+
 		for i in range(len(values_ref)) :
 			diff =abs(values_ref[i]-values_test[i])
 			diff_max = max(diff_max,diff)
@@ -67,6 +63,7 @@ def cmpRep(rep1, rep2):
 				num_gr += 1
 			if(status == True and diff > eps[v]) :
 				status = False
+
 		print("Différence max pour {} : {} {}".format(var_name[v],diff_max,res_test.varunits[v]))
 		print("Nombre de points avec une différence supérieur à {} : {}".format(eps[v],num_gr))
 
@@ -74,7 +71,7 @@ def cmpRep(rep1, rep2):
 	res_test.close()
 
 	if not(status):
-		print("Echec : L'écart entre les fichiers est trop grand")
+		print("Echec : L'écart entre les fichiers est trop important")
 		sys.exit(1) #echec
 	else:
 		print("Succès : L'écart entre les fichiers est acceptable")
