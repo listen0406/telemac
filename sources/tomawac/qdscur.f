@@ -144,7 +144,7 @@
           ENDDO
           !ABR
           DO JP=1,NDIRE
-             DO IP=1,NPOIN2
+            DO IP=1,NPOIN2
               CC=MAX(CF(IP,JP,IFF)/FREQ(IFF),0.D0)
               BETOTO(IP,JP)=AA(IP)*CC
               BETOTN(IP,JP)=BB(IP)*CC
