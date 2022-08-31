@@ -4,7 +4,7 @@
 !
 !
 !***********************************************************************
-! TELEMAC2D   V8P3
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !brief    DECLARATION OF PRINICIPAL TELEMAC2D VARIABLES
@@ -108,6 +108,11 @@
 !+        09/10/2020
 !+        V8P2
 !+   Addition of output file to print discharge of weirs (type=2)
+!
+!history  J.-P. TRAVERT (EDF, LNHE)
+!+        07/06/2022
+!+        V8P4
+!+   Addition of new arrays and variables for new models of infiltration
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -546,6 +551,7 @@
 !     FOR RAIN-EVAPORATION OPTION WITH RUNOFF-RAINFALL PREDICTION
 !
       TYPE(BIEF_OBJ),TARGET :: ACCROF,CN,ZFSLOP,ACCR,POTMAXRET,IABST
+      TYPE(BIEF_OBJ),TARGET :: F0, FC, ACCINF, KS
 !
 !     FOR CULVERTS/SIPHONS MANAGEMENT
 !
@@ -1438,7 +1444,7 @@
 !
       INTEGER RUNOFFOPT
 !
-!     ANTECEDENT MOISTURE CONDITION (FOR SCS_CN RAINFALL-RUNOFF MODEL)
+!     ANTECEDENT MOISTURE CONDITION (FOR SCS_CN AND HORTON RAINFALL-RUNOFF MODELS)
 !
       INTEGER AMC
 !
@@ -2099,6 +2105,18 @@
 !     DURATION OF RAIN OR EVAPORATION IN HOURS
 !
       DOUBLE PRECISION RAIN_HDUR
+!
+!     DECAY CONSTANT FOR HORTON MODEL
+!
+      DOUBLE PRECISION KDECAY
+!
+!     INITIAL AND SATURATED WATER CONTENTS
+!
+      DOUBLE PRECISION THETAI, THETAS
+!
+!     SUCTION FOR GREEN-AMPT MODEL
+!
+      DOUBLE PRECISION HF
 !
 !     TOLERANCE FOR FV SCHEME WETTING AND DRYING
 !

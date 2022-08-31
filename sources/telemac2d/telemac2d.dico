@@ -25,7 +25,7 @@
 /
 / INDICES IN USE SO FAR:
 / INTEGER INDEX USED: 1-108,111-120 OUT OF 118
-/ REAL INDEX USED: 1-92 OUT OF  92
+/ REAL INDEX USED: 1-96 OUT OF  96
 / LOGICAL INDEX USED: 1-64 OUT OF  64
 / STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
 /
@@ -3048,10 +3048,14 @@ DEFAUT1 = 0
 MNEMO = 'RUNOFFOPT'
 CHOIX =
 '0="Pas d infiltration"';
-'1="Modele CN"'
+'1="Modele CN"';
+'2="Modele Horton"';
+'3="Modele de Green et Ampt"'
 CHOIX1 =
 '0="No infiltration"';
-'1="CN runoff model"'
+'1="CN runoff model"';
+'2="Horton model"';
+'3="Green Ampt model"'
 RUBRIQUE =
 'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
 RUBRIQUE1 =
@@ -3061,13 +3065,17 @@ AIDE =
 'Option pour le modele pluie-debit. Les options disponibles sont :
 \begin{itemize}
 \item 0 : Pas d infiltration (fonction de base) ;
-\item 1 : Modele CN (Curve Number du SCS).
+\item 1 : Modele CN (Curve Number du SCS);
+\item 2 : Modele Horton;
+\item 3 : Modele de Green et Ampt,
 \end{itemize}'
 AIDE1 =
 'Option for the rainfall-runoff model. Available options are:
 \begin{itemize}
 \item 0: No infiltration (basic function),
-\item 1: CN runoff model (Curve Number method of the SCS).
+\item 1: CN runoff model (Curve Number method of the SCS),
+\item 2: Horton model,
+\item 3: Green-Ampt model.
 \end{itemize}'
 /
 NOM = 'CONDITIONS D''HUMIDITE PRECEDENTE'
@@ -3085,22 +3093,108 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Donne les conditions d humidite precedant un episode de pluie pour
-le modele CN du SCS. Les options disponibles sont :
+le modele CN du SCS et Horton. Les options disponibles sont :
 \begin{itemize}
 \item 1 : conditions precedentes seches ;
 \item 2 : conditions precedentes normales ;
 \item 3 : conditions prcedentes mouillees.
 \end{itemize}
-Ce mot cle est uniquement utile pour le modele pluie-debit 1 (CN).'
+Ce mot cle est uniquement utile pour le modele pluie-debit 1 (CN)
+ou 2 (Horton).'
 AIDE1 =
 'Gives the antecedent moisture conditions before a rainfall
- event for the SCS CN runoff model. Available options are:
+ event for the SCS CN and Horton runoff models. Available options are:
 \begin{itemize}
 \item 1: dry antecedent conditions,
 \item 2: normal antecedent conditions,
 \item 3: wet antecedent conditions.
 \end{itemize}
-This keyword is only usefull for runoff model 1 (SCS CN model).'
+This keyword is only usefull for runoff model 1 (SCS CN model)
+or 2 (Horton).'
+/
+NOM = 'CONSTANTE DE TEMPS HORTON'
+NOM1 = 'HORTON TIME CONSTANT'
+TYPE = REAL
+INDEX = 93
+TAILLE = 1
+DEFAUT = 1.0E-3
+DEFAUT1 = 1.0E-3
+MNEMO = 'KDECAY'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 1
+AIDE =
+'Constante de temps positive qui permet de quantifier la decroissance
+de la capacite d infiltration du sol pour le modele Horton.
+Ce mot cle est uniquement utile pour le modele pluie-debit 2 (Horton).'
+AIDE1 =
+'Positive time constant which enables to quantify the decrease
+of the capacity of infiltration of the soil in Horton model.
+This keyword is only useful for runoff model 2 (Horton).'
+/
+NOM = 'TENEUR EN EAU INITIALE'
+NOM1 = 'INITIAL WATER CONTENT'
+TYPE = REAL
+INDEX = 94
+TAILLE = 1
+DEFAUT = 0.
+DEFAUT1 = 0.
+MNEMO = 'THETAI'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 1
+AIDE =
+'Teneur en eau initiale qui represente la quantite d eau
+liquide contenue dans le sol.'
+AIDE1 =
+'Water content at the initial state which represents the
+quantity of water in the soil.'
+/
+NOM = 'TENEUR EN EAU A SATURATION'
+NOM1 = 'SATURATED WATER CONTENT'
+TYPE = REAL
+INDEX = 95
+TAILLE = 1
+DEFAUT = 0.5
+DEFAUT1 = 0.5
+MNEMO = 'THETAS'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 1
+AIDE =
+'Teneur en eau a saturation qui represente la quantite d eau
+liquide contenue dans le sol.'
+AIDE1 =
+'Water content at saturation state which represents the
+quantity of water in the soil.'
+/
+NOM = 'SUCCION'
+NOM1 = 'SUCTION'
+TYPE = REAL
+INDEX = 96
+TAILLE = 1
+DEFAUT = 0.2
+DEFAUT1 = 0.2
+MNEMO = 'HF'
+RUBRIQUE =
+'HYDRO';'PARAMETRES PHYSIQUES HYDRO';'METEOROLOGIE'
+RUBRIQUE1 =
+'HYDRO';'PHYSICAL PARAMETERS HYDRO';'METEOROLOGY'
+NIVEAU = 1
+AIDE =
+'Cela represente le pouvoir de capillarite d un liquide
+en ecoulement dans un espace etroit sans assistance de la
+gravite. Elle est donnee en m.'
+AIDE1 =
+'It represents the capillarity action with the liquid
+that is flowing in a narrow space without the assistance
+of gravity. It should be given in m.'
 /
 NOM = 'DUREE DE LA PLUIE OU EVAPORATION EN HEURES'
 NOM1 = 'DURATION OF RAIN OR EVAPORATION IN HOURS'
