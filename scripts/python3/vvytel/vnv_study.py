@@ -1,20 +1,24 @@
 """
 File containing the VnvStudy class that is used to run validation
 """
-from os import path, chdir, makedirs, remove, environ
-from collections import OrderedDict
-from abc import ABC, abstractmethod
 import subprocess
 import time
+from abc import ABC, abstractmethod
+from collections import OrderedDict
+from copy import deepcopy
+from os import chdir, environ, makedirs, path, remove
+
 from config import CFGS
-from execution.run_cas import run_local_cas, run_hpc_cas
-from execution.study import Study
-from execution.get import get_hpc_cmd
-from utils.exceptions import TelemacException
-from utils.files import is_newer, put_file_content
-from vvytel.vnv_tools import compute_norm, compute_diff, check_compatibility
 from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.formats.mascaret_file import MascaretFile
+from execution.get import get_hpc_cmd
+from execution.run_cas import run_hpc_cas, run_local_cas
+from execution.study import Study
+from utils.exceptions import TelemacException
+from utils.files import is_newer, put_file_content
+
+from vvytel.vnv_tools import check_compatibility, compute_diff, compute_norm
+
 
 class AbstractVnvStudy(ABC):
     """
@@ -44,7 +48,7 @@ class AbstractVnvStudy(ABC):
 
         self.studies = OrderedDict()
         self.commands = OrderedDict()
-        self.options = options
+        self.options = deepcopy(options)
         self.action_time = OrderedDict()
         # Walltime for cluster run (default the one from options)
         self._default_walltime = options.walltime
