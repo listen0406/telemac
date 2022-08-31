@@ -38,7 +38,7 @@ TIME STEP = 1
 NUMBER OF TIME STEP = 100
 /
 NUMBER OF DIRECTIONS = 36
-MINIMAL FREQUENCY = 0.04
+MINIMAL FREQUENCY = 0.2
 FREQUENTIAL RATIO = 1.055
 NUMBER OF FREQUENCIES = 32
 /*------------------------------------------------------------------*/
