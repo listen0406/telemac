@@ -5,6 +5,7 @@ Validation script for 3Dcoupling
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -71,12 +72,11 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_littoral_diff_par.cas',
                        cas=cas)
         del cas
-        
+
         # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
         self.add_study('vnv_7',
                        'telemac3d',
                        't3d_3Dcoupling_diff.cas')
-
 
         # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
         cas = TelemacCas('t3d_3Dcoupling_diff.cas', get_dico('telemac3d'))
@@ -87,12 +87,11 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_3Dcoupling_diff_par.cas',
                        cas=cas)
         del cas
-        
+
         # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
         self.add_study('vnv_9',
                        'telemac3d',
                        't3d_littoral_same.cas')
-
 
         # littoral3D T3D+TOM parallel TEL2TOM  + 3D coupling
         cas = TelemacCas('t3d_littoral_same.cas', get_dico('telemac3d'))
@@ -103,7 +102,6 @@ class VnvStudy(AbstractVnvStudy):
                        't3d_littoral_same_par.cas',
                        cas=cas)
         del cas
-        
 
         # littoral3D T3D+TOM scalar TEL2TOM + 3D coupling
         self.add_study('vnv_11',
@@ -160,8 +158,8 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_littoralcoup.slf',
-                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6 ])
- 
+                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
+
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
                             'fom_couplittoral.slf',
@@ -180,7 +178,7 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_5:T3DRES',
                             'f3d_littoral_diff.slf',
-                            eps=[1e-8 ])
+                            eps=[1e-8])
 
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_5:WACRES',
@@ -200,8 +198,8 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_7:T3DRES',
                             'f3d_couplittoral_diff.slf',
-                             eps=[1e-8, 6e-8, 3e-8,1e-8, 6e-8, 1e-8,1e-8])
- 
+                            eps=[1e-8, 6e-8, 3e-8, 1e-8, 6e-8, 1e-8, 1e-8])
+
         # TEL2TOM 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_7:WACRES',
                             'fom_couplittoral_diff.slf',
@@ -216,12 +214,12 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_8:WACRES',
                             eps=[1e-8])
-        
+
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_9:T3DRES',
                             'f3d_littoral.slf',
-                             eps=[1e-8])
- 
+                            eps=[1e-8])
+
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_9:WACRES',
                             'fom_littoral.slf',
@@ -240,8 +238,8 @@ class VnvStudy(AbstractVnvStudy):
         # TEL2TOM COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_11:T3DRES',
                             'f3d_littoralcoup.slf',
-                             eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
- 
+                            eps=[1e-4, 6e-3, 7e-3, 4e-4, 2e-5, 5e-5, 6e-6])
+
         # TEL2TOM COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_11:WACRES',
                             'fom_couplittoral.slf',
@@ -261,22 +259,21 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
-        bnd1_wacgeo = self.get_study_file('vnv_1:WACCLI')        
-        res_vnv_1_wacres = TelemacFile(vnv_1_wacres,bnd_file=bnd1_wacgeo)
+        bnd1_wacgeo = self.get_study_file('vnv_1:WACCLI')
+        res_vnv_1_wacres = TelemacFile(vnv_1_wacres, bnd_file=bnd1_wacgeo)
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
-        bnd1_t3dgeo = self.get_study_file('vnv_1:T3DCLI')                
-        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres,bnd_file=bnd1_t3dgeo)
+        bnd1_t3dgeo = self.get_study_file('vnv_1:T3DCLI')
+        res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres, bnd_file=bnd1_t3dgeo)
         vnv_1_t3dgeo = self.get_study_file('vnv_1:T3DGEO')
-        res_vnv_1_t3dgeo = TelemacFile(vnv_1_t3dgeo,bnd_file=bnd1_t3dgeo)
+        res_vnv_1_t3dgeo = TelemacFile(vnv_1_t3dgeo, bnd_file=bnd1_t3dgeo)
         vnv_3_t3dres = self.get_study_file('vnv_3:T3DRES')
-        bnd3_t3dgeo = self.get_study_file('vnv_3:T3DCLI')                
-        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres,bnd_file=bnd3_t3dgeo)
+        bnd3_t3dgeo = self.get_study_file('vnv_3:T3DCLI')
+        res_vnv_3_t3dres = TelemacFile(vnv_3_t3dres, bnd_file=bnd3_t3dgeo)
         vnv_3_wacres = self.get_study_file('vnv_3:WACRES')
-        bnd3_wacgeo = self.get_study_file('vnv_3:WACCLI')        
-        res_vnv_3_wacres = TelemacFile(vnv_3_wacres,bnd_file=bnd3_wacgeo)
+        bnd3_wacgeo = self.get_study_file('vnv_3:WACCLI')
+        res_vnv_3_wacres = TelemacFile(vnv_3_wacres, bnd_file=bnd3_wacgeo)
 
         #Plotting mesh
         vnv_plot2d('',
@@ -375,21 +372,21 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_t3dgeo.close()
         res_vnv_3_t3dres.close()
         res_vnv_3_wacres.close()
-        
+
         # TEL2TOM
         vnv5_t3dgeo = self.get_study_file('vnv_5:T3DGEO')
         bnd5_t3dgeo = self.get_study_file('vnv_5:T3DCLI')
-        mesh5_t3dgeo = TelemacFile(vnv5_t3dgeo,bnd_file=bnd5_t3dgeo)
+        mesh5_t3dgeo = TelemacFile(vnv5_t3dgeo, bnd_file=bnd5_t3dgeo)
         vnv5_wacgeo = self.get_study_file('vnv_5:WACGEO')
         bnd5_wacgeo = self.get_study_file('vnv_5:WACCLI')
-        mesh5_wacgeo = TelemacFile(vnv5_wacgeo,bnd_file=bnd5_wacgeo)
-        
+        mesh5_wacgeo = TelemacFile(vnv5_wacgeo, bnd_file=bnd5_wacgeo)
+
         vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
         res_vnv_5_wacres = TelemacFile(vnv_5_wacres)
-        vnv_5_t3dres = self.get_study_file('vnv_5:T3DRES')
-        res_vnv_5_t3dres = TelemacFile(vnv_5_t3dres)
-        vnv_7_t3dres = self.get_study_file('vnv_7:T3DRES')
-        res_vnv_7_t3dres = TelemacFile(vnv_7_t3dres)
+#        vnv_5_t3dres = self.get_study_file('vnv_5:T3DRES')
+#        res_vnv_5_t3dres = TelemacFile(vnv_5_t3dres)
+#        vnv_7_t3dres = self.get_study_file('vnv_7:T3DRES')
+#        res_vnv_7_t3dres = TelemacFile(vnv_7_t3dres)
         vnv_7_wacres = self.get_study_file('vnv_7:WACRES')
         res_vnv_7_wacres = TelemacFile(vnv_7_wacres)
 
@@ -418,7 +415,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/HM05')
-        
+
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_7_wacres,
                    record=-1,

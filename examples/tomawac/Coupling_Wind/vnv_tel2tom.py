@@ -5,6 +5,7 @@ Validation script for littoral
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -52,7 +53,7 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_different_par.cas',
                        cas=cas)
         del cas
-        
+
     def _check_results(self):
         """
         Post-treatment processes
@@ -118,14 +119,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:WACRES',
                             eps=[1e-9])
 
-        
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
@@ -135,7 +133,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_3_t2dres = self.get_study_file('vnv_3:T2DRES')
         res_vnv_3_t2dres = TelemacFile(vnv_3_t2dres)
 
-        # Plotting WAVE HEIGHT HM0 at -1 cas same 
+        # Plotting WAVE HEIGHT HM0 at -1 cas same
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    plot_mesh=True,
@@ -146,7 +144,7 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/hm0_same')
 
-        # Plotting WAVE HEIGHT HM0 at -1 cas same 
+        # Plotting WAVE HEIGHT HM0 at -1 cas same
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_3_wacres,
                    plot_mesh=True,
@@ -156,7 +154,7 @@ class VnvStudy(AbstractVnvStudy):
                    xlim=[-200, 1200],
                    fig_size=(12, 7),
                    fig_name='img/hm0_different')
-        
+
         # Closing files
         res_vnv_1_wacres.close()
         res_vnv_1_t2dres.close()

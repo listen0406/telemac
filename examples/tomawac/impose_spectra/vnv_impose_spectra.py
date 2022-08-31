@@ -219,8 +219,7 @@ class VnvStudy(AbstractVnvStudy):
         errs = self.check_epsilons(\
                 'vnv_3:WACLEO',
                 'fsp_CoastalResults.slf',
-#                eps=[1e-7])
-                eps=[1e7])
+                eps=[1e-7])
         self.spe_errs.append(errs)
 
         # Check coastal result from paral at the last time step.
@@ -228,8 +227,7 @@ class VnvStudy(AbstractVnvStudy):
                 'vnv_4:WACLEO',
                 'fsp_CoastalResults.slf',
                 norm='l1',
-#                eps=[1e-7])
-                eps=[1e7])
+                eps=[1e-7])
         self.spe_errs.append(errs)
 
         # Check coastal result from paral at the last time step.

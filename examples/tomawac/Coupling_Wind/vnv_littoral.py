@@ -5,6 +5,7 @@ Validation script for littoral
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -73,21 +74,17 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:WACRES',
                             eps=[1e-9])
 
-        
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_t2dgeo = self.get_study_file('vnv_1:T2DGEO')
         res_vnv_1_t2dgeo = TelemacFile(vnv_1_t2dgeo)
         vnv_1_t2dres = self.get_study_file('vnv_1:T2DRES')
         res_vnv_1_t2dres = TelemacFile(vnv_1_t2dres)
-
 
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
@@ -107,7 +104,7 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_label='Wave height hm0 (m)',
                    fig_size=(12, 7),
                    fig_name='img/hm0_littoral2d')
-        
+
         # Closing files
         res_vnv_1_wacres.close()
         res_vnv_1_t2dgeo.close()
