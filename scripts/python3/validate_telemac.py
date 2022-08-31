@@ -5,22 +5,22 @@
 # _____          ___________________________________________________
 # ____/ Imports /__________________________________________________/
 #
-# ~~> dependencies towards standard python
+import importlib.util
 import sys
 import time
-from os import path, walk, chdir, remove, sep, listdir, getcwd
 from argparse import ArgumentParser
+from os import chdir, getcwd, listdir, path, remove, sep, walk
 from shutil import rmtree
-# ~~> dependencies towards other pytel/modules
-from utils.messages import Messages, git_banner
-from utils.files import check_sym_link
+
+from config import CFGS, update_config
+from execution.wait_for_jobs import check_job_slurm, get_job_time_slurm
+from runcode import add_runcode_argument
 from utils.exceptions import TelemacException
+from utils.files import check_sym_link
+from utils.messages import Messages, git_banner
+from vvytel.report_class import Report
 from vvytel.run_notebook import run_notebook
 from vvytel.vnv_api import check_api, pre_api
-from vvytel.report_class import Report
-from config import update_config, CFGS
-from runcode import add_runcode_argument
-from execution.wait_for_jobs import check_job_slurm, get_job_time_slurm
 
 # _____             ________________________________________________
 # ____/ MAIN CALL  /_______________________________________________/
@@ -62,20 +62,11 @@ def check_python_rank_tags(py_file, options):
     chdir(val_dir)
 
     # Importing vnv_class from py_file
-    try:
-        # Code foor Python 3.5+
-        import importlib.util
-        # This allow Python script decalared in the example folder to be loaded
-        sys.path.append(val_dir)
-        spec = importlib.util.spec_from_file_location("vnv_module", py_file)
-        vnv_stuff = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(vnv_stuff)
-    except:
-        from importlib.machinery import SourceFileLoader
-
-        vnv_stuff = SourceFileLoader("vnv_module", py_file).load_module()
-
-
+    # This allows a Python script declared in the example folder to be loaded
+    sys.path.append(val_dir)
+    spec = importlib.util.spec_from_file_location("vnv_module", py_file)
+    vnv_stuff = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vnv_stuff)
     name = path.splitext(py_file)[0]
     my_vnv_study = vnv_stuff.VnvStudy(name, abs_py_file, options)
 
@@ -464,20 +455,11 @@ def run_python(py_file, options, report, xcpts, time_from_report=False):
 
         chdir(val_dir)
         # Importing vnv_class from py_file
-        try:
-            # Code foor Python 3.5+
-            import importlib.util
-            # This allow Python script decalared in the example folder to be
-            # loaded
-            sys.path.append(val_dir)
-            spec = importlib.util.spec_from_file_location("vnv_module", py_file)
-            vnv_stuff = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(vnv_stuff)
-        except:
-            from importlib.machinery import SourceFileLoader
-
-            vnv_stuff = SourceFileLoader("vnv_module", py_file).load_module()
-
+        # This allows a Python script declared in the example folder to be loaded
+        sys.path.append(val_dir)
+        spec = importlib.util.spec_from_file_location("vnv_module", py_file)
+        vnv_stuff = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vnv_stuff)
         name = path.splitext(py_file)[0]
         my_vnv_study = vnv_stuff.VnvStudy(name, abs_py_file, options)
 
