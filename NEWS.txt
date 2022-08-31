@@ -1,9 +1,12 @@
 Latest developments on main
 ===========================
-TOMAWAC: Cache Optimisation for qdscur.f (opposing current) 
+
+TELEMAC-2D: Adding new infiltration model : Green-Ampt and Horton in runoff routines
+
+TOMAWAC: Cache Optimisation for qdscur.f (opposing current)
 
 TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
-3Dcoupling. 
+3Dcoupling.
 
 TELEMAC-2D: fix sources defined by regions in parallel when belonging to
 several subdomains
