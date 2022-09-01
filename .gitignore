@@ -12,6 +12,9 @@ builds/
 *.lib
 *.dll
 
+#windows scripts
+*.ps1
+
 # Backup files
 *~
 *.bak
