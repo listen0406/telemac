@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: RESTART MODE for perfect restart as in 3D
+
 TELEMAC-2D: Adding new infiltration model : Green-Ampt and Horton in runoff routines
 
 TOMAWAC: Cache Optimisation for qdscur.f (opposing current)

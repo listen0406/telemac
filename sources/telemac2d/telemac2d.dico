@@ -24,10 +24,10 @@
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
 / INDICES IN USE SO FAR:
-/ INTEGER INDEX USED: 1-108,111-120 OUT OF 118
+/ INTEGER INDEX USED: 1-120 OUT OF 120
 / REAL INDEX USED: 1-96 OUT OF  96
-/ LOGICAL INDEX USED: 1-64 OUT OF  64
-/ STRING INDEX USED: 1-3,6-11,13-41,48-56,58-98,100-103 OUT OF  92
+/ LOGICAL INDEX USED: 1-65 OUT OF  65
+/ STRING INDEX USED: 1-3,6-11,13-43,48-56,58-98,100-103 OUT OF  94
 /
 /-------------------------------------------------------------------------------
 /
@@ -896,6 +896,157 @@ AIDE =
 'Remet le temps a zero en cas de suite de calcul.'
 AIDE1 =
 'Initial time set to zero in case of restart.'
+/
+NOM = 'MODE SUITE'
+NOM1 = 'RESTART MODE'
+TYPE = LOGICAL
+INDEX = 65
+TAILLE = 1
+DEFAUT = NON
+DEFAUT1 = NO
+MNEMO = 'RESTART\_MODE'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 1
+AIDE =
+'Declenche le remplissage du
+\telkey{FICHIER POUR SUITE}, qui permet une suite de calcul
+parfaite, contrairement au \telkey{FICHIER DES RESULTATS}.'
+AIDE1 =
+'Triggers the filling of the \telkey{RESTART FILE},
+which ensures a perfect restart of a computation,
+unlike using the \telkey{RESULTS FILE}.'
+/
+NOM = 'FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE'
+TYPE = STRING
+INDEX = 42
+TAILLE = 1
+SUBMIT = 'T2DRST-WRITE;T2DRST;FACUL;BIN;ECR;SELAFIN'
+DEFAUT = ''
+DEFAUT1 = ''
+MNEMO = 'T2D\_FILES(T2DRST)\%NAME'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 1
+AIDE =
+'Nom du fichier dans lequel seront ecrits les resultats du
+calcul pour obtenir une suite de calcul parfaite.
+C est donc un fichier de sortie pour le calcul en cours,
+qui servira de fichier d entree lors de la suite de calcul que l on
+souhaite parfaite (le mot-cle \telkey{FICHIER DU CALCUL PRECEDENT}
+est alors utilise).
+Le \telkey{FORMAT DU FICHIER POUR SUITE} et le
+\telkey{FORMAT DU FICHIER DU CALCUL PRECEDENT} doivent alors etre mis a
+ ''SERAFIND'' ou ''MED''.'
+AIDE1 =
+'Name of the file into which the computation results shall
+be written in order to get a perfect continued computation.
+It is then an output file for the current computation,
+which will be used as an input file when a continued computation
+is expected to be perfect (the keyword
+\telkey{PREVIOUS COMPUTATION FILE} is then used).
+The \telkey{RESTART FILE FORMAT} and the
+\telkey{PREVIOUS COMPUTATION FILE FORMAT} have to be set with
+ ''SERAFIND'' or ''MED''.'
+/
+NOM = 'FORMAT DU FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE FORMAT'
+TYPE = STRING
+INDEX = 43
+TAILLE = 1
+DEFAUT = 'SERAFIND'
+DEFAUT1 = 'SERAFIND'
+MNEMO = 'T2D\_FILES(T2DRST)\%FMT'
+CHOIX =
+'SERAFIN';
+'SERAFIND';
+'MED'
+CHOIX1 =
+'SERAFIN';
+'SERAFIND';
+'MED'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Format du \telkey{FICHIER POUR SUITE}.
+Les valeurs possibles sont :
+\begin{itemize}
+\item SERAFIN : format standard simple precision pour \tel ;
+\item SERAFIND: format standard double precision pour \tel ;
+\item MED     : format MED double precision base sur HDF5.
+\end{itemize}
+Seul les formats double precision assurent une suite parfaite.'
+AIDE1 =
+'Format of the \telkey{RESTART FILE}.
+Possible choices are:
+\begin{itemize}
+\item SERAFIN : classical single precision format in \tel,
+\item SERAFIND: classical double precision format in \tel,
+\item MED     : MED double precision format based on HDF5.
+\end{itemize}
+Only double precision formats ensure a perfect restart.'
+/
+NOM = 'PERIODE POUR LES SORTIES DU FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE PRINTOUT PERIOD'
+TYPE = INTEGER
+INDEX = 109
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'RSTPRD'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine la periode en nombre de pas de temps d''impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut 0 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps ou au
+\telkey{NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines, in number of time steps, the printout period for the
+variables to be saved for a perfect restart in the
+\telkey{RESTART FILE}.
+Default = 0 means the \telkey{RESTART FILE} is only written at the last
+time step or at the \telkey{RECORD NUMBER IN RESTART FILE}.'
+/
+NOM = 'NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE'
+NOM1 = 'RECORD NUMBER IN RESTART FILE'
+TYPE = INTEGER
+INDEX = 110
+TAILLE = 1
+DEFAUT = -1
+DEFAUT1 = -1
+MNEMO = 'RESTART\_RECORD'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine le numero de pas de temps d''impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut -1 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps et/ou periodiquement a la
+periode \telkey{PERIODE POUR LES SORTIES DU FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines the number of time step when printing the variables to be
+saved for a perfect restart in the \telkey{RESTART FILE}.
+Default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step and/or periodically at the period
+\telkey{RESTART FILE PRINTOUT PERIOD}.'
 /
 ////////////////////////////////////////////////////////////////////////
 ///// 1.3-OUTPUT FILES
