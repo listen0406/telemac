@@ -152,6 +152,59 @@ it is possible to use double precision SERAFIN format ('SERAFIND') or
 MED format ('MED').
 Obviously, this configuration is possible only if the previous computation
 was correctly configured in terms of results file format.
+\\
+
+Resuming the computation usually leads to small differences in results
+compared to the same calculation without interruption.
+In \telemac{2D}, the differences are mainly due to the fact that
+the increment of water depth $\Delta H$ is not known correctly at
+the first time step if \telkey{INITIAL GUESS FOR H} = 1 (default value) or 2,
+because this operation requires information from the
+previous time step.
+If \telkey{INITIAL GUESS FOR U} = 2 (default value = 1), the increments of
+the 2 components of velocity $\Delta U$ and $\Delta V$ are also the key issue.
+To correct this, the user has a specific recovery procedure
+to improve the accuracy of calculations, using double precision format SERAFIN
+files (or MED format):
+
+\begin{itemize}
+\item In the first computation, the keyword \telkey{RESTART MODE} is set to
+YES (default = NO),
+which generates a specific file containing the full information at one or a
+few time step(s) of the simulation.
+The name of this file is given by the keyword \telkey{RESTART FILE}.
+
+\item In the second computation, this specific file must be used as
+\telkey{PREVIOUS COMPUTATION FILE} specifying the \telkey{PREVIOUS COMPUTATION
+FILE FORMAT} is 'SERAFIND' (SERAFIN double precision).
+If the restart should be done from the last time step saved in the
+\telkey{RESTART FILE}, the keyword \telkey{RECORD NUMBER FOR RESTART} is to be
+let to default value (= 0), otherwise it should be changed.
+\end{itemize}
+
+In the first computation, there are 2 keywords which can enable to tune the
+resuming of the computation:
+\begin{itemize}
+\item If wanting to generate a \telkey{RESTART FILE} at a specific number of
+time step different from the last one, the keyword
+\telkey{RECORD NUMBER IN RESTART FILE} is to be used
+(default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step or periodically at the period \telkey{RESTART FILE PRINTOUT PERIOD}),
+\item If wanting to generate a \telkey{RESTART FILE} periodically to secure a
+file to resume computation in case of crash e.g., the keyword
+\telkey{RESTART FILE PRINTOUT PERIOD} defines the printout period in number of
+time steps.
+Default = 0 means no periodic writing and variables are only written at the last
+time step of the computation or at the time step number
+\telkey{RECORD NUMBER IN RESTART FILE} if not equal to -1).
+\end{itemize}
+
+However, it has to be mentioned that even if it is not advisable, the creation
+of specific restart file can be done not only SERAFIND format, but also with
+any other available format in the TELEMAC system, especially in single
+precision. In this case, the keyword \telkey{RESTART FILE FORMAT} (by default
+set at 'SERAFIND') must be set to the proper value.
+\\
 
 When continuing a computation, it is necessary to specify the value of
 the start time of the second computation.
