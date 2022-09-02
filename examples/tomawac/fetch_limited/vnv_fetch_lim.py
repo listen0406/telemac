@@ -5,6 +5,7 @@ Validation script for fetch_lim
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -24,12 +25,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         # fetch_lim scalar mode
         self.add_study('vnv_1',
                        'tomawac',
                        'tom_fetch_lim_id.cas')
-
 
         # fetch_lim parallel mode
         cas = TelemacCas('tom_fetch_lim_id.cas', get_dico('tomawac'))
@@ -39,15 +38,12 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_fetch_lim_id_par.cas',
                        cas=cas)
-
         del cas
-
 
         # fetch_lim scalar mode
         self.add_study('vnv_3',
                        'tomawac',
                        'tom_fetch_lim_fd.cas')
-
 
         # fetch_lim parallel mode
         cas = TelemacCas('tom_fetch_lim_fd.cas', get_dico('tomawac'))
@@ -57,7 +53,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_fetch_lim_fd_par.cas',
                        cas=cas)
-
         del cas
 
 
@@ -75,9 +70,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_test4_par.cas',
                        cas=cas)
-
         del cas
-
 
         # fetch_lim scalar mode
         self.add_study('vnv_6',
@@ -96,12 +89,10 @@ class VnvStudy(AbstractVnvStudy):
 
         del cas
 
-
         # fetch_lim scalar mode
         self.add_study('vnv_7',
                        'tomawac',
                        'tom_test6bis.cas')
-
 
         # fetch_lim parallel mode
         cas = TelemacCas('tom_test6bis.cas', get_dico('tomawac'))
@@ -111,55 +102,59 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_test6bis_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_1:WACRES',
                             'fom_fetch_lim_id.slf',
-                            eps=[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 1e-6, 1e-6])
+                            eps=[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10,\
+                                 5e-8, 1e-10, 1e-6, 1e-6])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_2:WACRES',
                             'fom_fetch_lim_id.slf',
-                            eps=[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10, 5e-8, 1e-10, 5e-7, 1e-6])
+                            eps=[5e-7, 2e-5, 8e-6, 1e-10, 1e-10, 5e-8, 1e-10,\
+                                 5e-8, 1e-10, 5e-7, 1e-6])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:WACRES',
                             'vnv_2:WACRES',
-                            eps=[0.03, 0.2, 0.3, 1e-10, 1e-10, 0.005, 0.009, 0.002, 1e-10, 0.07, 0.05])
+                            eps=[0.03, 0.2, 0.3, 1e-10, 1e-10, 0.005, 0.009,\
+                                 0.002, 1e-10, 0.07, 0.05])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_3:WACRES',
                             'fom_fetch_lim_fd.slf',
-                            eps=[5e-7, 8e-6, 2e-6, 1e-10, 1e-10, 1e-10, 2e-8, 1e-10, 2e-8, 1e-10, 5e-7, 5e-7])
+                            eps=[5e-7, 8e-6, 2e-6, 1e-10, 1e-10, 1e-10, 2e-8,\
+                                 1e-10, 2e-8, 1e-10, 5e-7, 5e-7])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_4:WACRES',
                             'fom_fetch_lim_fd.slf',
-                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 1e-10, 0.002, 0.02, 0.0003, 1e-10, 0.02, 5e-7])
+                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 1e-10, 0.002,\
+                                 0.02, 0.0003, 1e-10, 0.02, 5e-7])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_3:WACRES',
                             'vnv_4:WACRES',
-                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 1e-10, 0.002, 0.02, 0.0003, 1e-10, 0.02, 0.008])
+                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 1e-10, 0.002,\
+                                 0.02, 0.0003, 1e-10, 0.02, 0.008])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_5:WACRES',
                             'fom_fetch_lim_test4.slf',
-                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012, 0.002, 1e-10, 0.053, 0.07, 1e-2])
+                            eps=[0.05, 0.61, 0.7, 1e-10, 1e-10, 0.006, 0.012,\
+                                 0.002, 1e-10, 0.053, 0.07, 1e-2])
 
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_5:WACRES',
                             'vnv_5p:WACRES',
-                            eps=[0.04, 0.3, 0.3, 1e-10, 1e-10, 0.004, 0.02, 0.002, 1e-10, 0.03, 0.06, 4e-5])
+                            eps=[0.04, 0.3, 0.3, 1e-10, 1e-10, 0.004, 0.02,\
+                                 0.002, 1e-10, 0.03, 0.06, 4e-5])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_6:WACRES',
@@ -169,7 +164,8 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_6:WACRES',
                             'vnv_6p:WACRES',
-                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 0.002, 0.02, 0.0003, 1e-10, 0.02, 0.008])
+                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 0.002, 0.02,\
+                                 0.0003, 1e-10, 0.02, 0.008])
 
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('vnv_7:WACRES',
@@ -179,15 +175,14 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between sequential and parallel run.
         self.check_epsilons('vnv_7:WACRES',
                             'vnv_7p:WACRES',
-                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 0.002, 0.02, 0.0003, 1e-10, 0.02, 0.008])
-
+                            eps=[0.006, 0.09, 0.2, 1e-10, 1e-10, 0.002, 0.02,\
+                                 0.0003, 1e-10, 0.02, 0.008])
 
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
         res_vnv_5_wacres = TelemacFile(vnv_5_wacres)
         vnv_7_wacres = self.get_study_file('vnv_7:WACRES')

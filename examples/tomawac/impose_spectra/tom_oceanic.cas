@@ -11,6 +11,7 @@ BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
 /* WRITING SPECTRA                                                  */
 /*------------------------------------------------------------------*/
 PUNCTUAL RESULTS FILE = './spe_OceanicResults.slf'
+/PUNCTUAL RESULTS FILE = 'tom_OceanicResults_dt10.spe'
 FILE WITH COORDINATES OF SPECTRA TO WRITE =
 './tom_SpectraOutputOceanic.dat'
 /*------------------------------------------------------------------*/
@@ -28,7 +29,7 @@ TIME STEP = 1
 NUMBER OF TIME STEP = 100
 /
 NUMBER OF DIRECTIONS = 36
-MINIMAL FREQUENCY = 0.04
+MINIMAL FREQUENCY = 0.2
 FREQUENTIAL RATIO = 1.055
 NUMBER OF FREQUENCIES = 32
 /*------------------------------------------------------------------*/

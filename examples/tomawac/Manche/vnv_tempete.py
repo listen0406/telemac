@@ -5,6 +5,7 @@ Validation script for tempete
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -28,7 +29,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_manche.cas')
 
-
         # Storm : calculted geometry
         cas = TelemacCas('tom_manche.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -37,7 +37,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_manche_par.cas',
                        cas=cas)
-
         del cas
 
 
@@ -45,7 +44,6 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_2',
                        'tomawac',
                        'tom_manchelim.cas')
-
 
         # Storm : read geometry (simple in a file)
         cas = TelemacCas('tom_manchelim.cas', get_dico('tomawac'))
@@ -55,10 +53,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_manchelim_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -68,8 +63,7 @@ class VnvStudy(AbstractVnvStudy):
         # Comparison between results from calculated geometry and reference value.
         self.check_epsilons('vnv_1:WACRES',
                             'ref_tom_calc.slf',
-                             eps=[0.02, 19, 1e-8, 1e-8, 1e-8, 0.008, 0.01, 0.03, 1.E-7])
-#                            eps=[0.008, 0.3, 1e-8, 1e-8, 1e-8, 0.008, 0.006, 0.03])
+                            eps=[0.02, 19, 1e-8, 1e-8, 1e-8, 0.008, 0.01, 0.03, 1.E-7])
 
         # Comparison between scalar and parallel.
         self.check_epsilons('vnv_1:WACRES',
@@ -86,12 +80,10 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2p:WACRES',
                             eps=[1e-7])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
         # Getting files
         vnv_2_wacres = self.get_study_file('vnv_2:WACRES')
         res_vnv_2_wacres = TelemacFile(vnv_2_wacres)
@@ -111,7 +103,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/mesh')
 
-
         # Plotting FOND at -1
         vnv_plot2d('FOND',
                    res_vnv_2_wacgeo,
@@ -122,7 +113,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/bathy')
 
-
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
@@ -132,7 +122,6 @@ class VnvStudy(AbstractVnvStudy):
                    cmap_name='winter',
                    fig_size=(12, 7),
                    fig_name='img/results')
-
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',

@@ -5,6 +5,7 @@ Validation script for deferl_bj78
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -37,21 +38,17 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_bj15_par.cas',
                        cas=cas)
-
         del cas
-
 
         # deferl3 scalar mode
         self.add_study('vnv_1bis',
                        'tomawac',
                        'tom_deferl2.cas')
 
-
         # deferl3 scalar mode
         self.add_study('vnv_3',
                        'tomawac',
                        'tom_deferl3.cas')
-
 
         # deferl4 scalar mode
         self.add_study('vnv_4',
@@ -100,8 +97,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d, vnv_plot1d_polylines
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_4_wacres = self.get_study_file('vnv_4:WACRES')
@@ -126,7 +122,7 @@ class VnvStudy(AbstractVnvStudy):
                 'WAVE HEIGHT HM0',
                 res_vnv_1_wacres,
                 y_label="HM0(m)",
-                ylim=[0,0.25],
+                ylim=[0, 0.25],
                 legend_labels="Hm0 (m)",
                 poly=[[0, 6], [25, 6]],
                 record=-1,
@@ -138,7 +134,6 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_wacgeo,
                    filled_contours=True,
                    cbar_label='bottom (m)',
-                   legend_labels="bottom (m)",
                    plot_mesh=True,
                    fig_size=(12, 5),
                    fig_name='img/mesh')

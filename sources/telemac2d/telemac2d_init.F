@@ -172,7 +172,9 @@
 !
       IF(SECCURRENTS) THEN
         CALL OS('X=0     ',X=SEC_TAU)
-        CALL OS('X=0     ',X=SEC_R)
+        IF(DEBU.OR.TROUVE(33).NE.1) THEN
+          CALL OS('X=0     ',X=SEC_R)
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -278,6 +280,33 @@
      &                  GEOFORMAT=T2D_FILES(T2DGEO)%FMT,
      &                  LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)!IF LONG-LAT
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH (TELEMAC-2D)'
+!
+!       OUTPUT FOR RESTART
+!
+        IF(RESTART_MODE.AND.T2D_FILES(T2DRST)%NAME(1:1).NE.' ') THEN
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_HEADER EN RESTART'
+          CALL WRITE_HEADER(T2D_FILES(T2DRST)%FMT, ! RESULT FILE FORMAT
+     &                      T2D_FILES(T2DRST)%LU,  ! RESULT FILE LU
+     &                      TITCAS,     ! TITLE
+     &                      MAXVAR,     ! MAX NUMBER OF OUTPUT VARIABLES
+     &                      TEXTE,      ! NAMES OF OUTPUT VARIABLES
+     &                      SOREST)     ! OUTPUT OR NOT
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_HEADER EN RESTART'
+!
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING WRITE_MESH EN RESTART'
+          CALL WRITE_MESH(T2D_FILES(T2DRST)%FMT, ! RESULT FILE FORMAT
+     &                    T2D_FILES(T2DRST)%LU,  ! RESULT FILE LU
+     &                    MESH,
+     &                    1,               ! NUMBER OF PLANES /NA/
+     &                    MARDAT,          ! START DATE
+     &                    MARTIM,          ! START HOUR
+     &                    T1,T2,           ! WORKING ARRAYS
+     &                    NCSIZE.GT.1, NPTIR,
+     &                    NGEO=T2D_FILES(T2DGEO)%LU,
+     &                    GEOFORMAT=T2D_FILES(T2DGEO)%FMT,
+     &                    LATLONG=PROTYP0.EQ.3.AND.KEEP_LONLAT)!IF LONG-LAT
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM WRITE_MESH EN RESTART'
+        ENDIF
 !
       ENDIF
 !
@@ -567,7 +596,7 @@
 !       RESCUE MISSING VARIABLES
 !
         CALL RESCUE(U%R,V%R,H%R,FV%R,ZF%R,T,TRAC0,NTRAC,
-     &              ITURB,NPOIN,AKEP,TROUVE,ADR_TRAC)
+     &              ITURB,NPOIN,AKEP,SA,TROUVE,ADR_TRAC)
 !
 !       DIFFERENTIATED VARIABLES
 !
@@ -1045,6 +1074,30 @@
      &                  IIMP=IMP,ILEO=LEO,COMPGRAPH=COMPLEO)
 !                                                  PTINIG,PTINIL
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DESIMP'
+!
+!     INITIAL CONDITIONS OF 3D OUTPUT FOR RESTART (NOT USED BY NOW MANDATORY)
+!
+        IF(RESTART_MODE.AND.T2D_FILES(T2DRST)%NAME(1:1).NE.' ') THEN
+          IF(DEBU.OR.TROUVE(36).NE.1) THEN
+            CALL OS('X=0     ',X=DH)
+          ENDIF
+          IF(IORDRU.EQ.2) THEN
+            IF(DEBU.OR.TROUVE(37).NE.1) THEN
+              CALL OS('X=0     ',X=DU)
+            ENDIF
+            IF(DEBU.OR.TROUVE(38).NE.1) THEN
+              CALL OS('X=0     ',X=DV)
+            ENDIF
+          ENDIF
+          IF(IORDRH.EQ.2.AND.(DEBU.OR.TROUVE(39).NE.1)) THEN
+            CALL OS('X=0     ',X=DHN)
+          ENDIF
+          IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP RESTART MODE'
+          CALL BIEF_DESIMP(T2D_FILES(T2DRST)%FMT,VARSOR,NPOIN,
+     &                     T2D_FILES(T2DRST)%LU,AT,LT,
+     &                     1,NIT,SOREST,SORIS2,MAXVAR,TEXTE,0,0)
+          IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BIEF_DESIMP RESTART'
+        ENDIF
 !
         IF(INCLUS(COUPLING,'KHIONE')) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING OUTPUT_KHIONE'
