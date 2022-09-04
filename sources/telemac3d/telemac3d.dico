@@ -1670,8 +1670,8 @@ NOM1 = 'RECORD NUMBER FOR RESTART'
 TYPE = INTEGER
 INDEX = 82
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = -1
+DEFAUT1 = -1
 MNEMO = 'START\_RECORD'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
@@ -1679,13 +1679,13 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'RESTART';''
 NIVEAU = 1
 AIDE =
-'En cas de suite de calcul, numero de l''enregistrement
-de depart dans le fichier du calcul precedent. 0 signifie
-que l''on prend le dernier enregistrement.'
+'En cas de suite de calcul, numero de l enregistrement
+de depart dans le fichier du calcul precedent. -1 signifie
+que l on prend le dernier enregistrement.'
 AIDE1 =
 'In case of \telkey{COMPUTATION CONTINUED} = YES, record number
 to start from in the \telkey{PREVIOUS COMPUTATION FILE}.
-0 means that the last record is taken.'
+-1 means that the last record is taken.'
 /
 NOM = 'REMISE A ZERO DU TEMPS'
 NOM1 = 'INITIAL TIME SET TO ZERO'
