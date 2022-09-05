@@ -2,11 +2,10 @@
                     SUBROUTINE QVEG
 !                   ***************
 !
-     & ( TSTOT , TSDER , F , VARIAN , FMOY , XKMOY , NF    , NDIRE  ,
-     &   NPOIN2)
+     &   (TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF, NDIRE, NPOIN2)
 !
 !***********************************************************************
-! TOMAWAC   V7P0
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    Takes into account the friction due to vegetation
@@ -31,10 +30,11 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
-     &     WAC_FILES, WACZON, LT,
-     &     COEVEG, NUMSQM, STEMDIAM, BDC, VEGH
+     &                                 WAC_FILES, WACZON, LT,
+     &                                 COEVEG, NUMPLAM2, STEMDIAM, BDC,
+     &                                 VEGH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
-!     NUMSQM : NUMBER OF PLANTS SQM
+!     NUMSQM : NUMBER OF PLANTS PER M2
 !     STEMDIAM : STEM DIAMETER
 !     BDC : BULK DRAG COEFFICIENT
 !     VEGH : VEGETATION HEIGHT
@@ -52,10 +52,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  JP    , JF    , IP, POLY
-      DOUBLE PRECISION C1,CVEG,ALFA,KH,AKH
-      DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
-!      DOUBLE PRECISION RO,NV,DV,CD,BV
+      INTEGER  JP, JF, IP, POLY
+      DOUBLE PRECISION C1, CVEG, ALFA, KH, AKH
+      DOUBLE PRECISION AUX, NUM, DENUM, SHAKH, BETA
 !     To define the areas
       INTEGER,SAVE :: NPOLY
       INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
@@ -68,7 +67,7 @@
 !-----------------------------------------------------------------------
 !
       C1 = - SQRT(2.D0/PI)*GRAVIT**2
-      CVEG = C1*BDC*STEMDIAM*NUMSQM/(DEUPI**3)
+      CVEG = C1*BDC*STEMDIAM*NUMPLAM2/(DEUPI**3)
 !     VEGETATION OVER A CONSTANT DEPTH
 !     COMPUTES THE BETA COEFFICIENT : QVEG1 = BETA * F
       DO IP=1,NPOIN2

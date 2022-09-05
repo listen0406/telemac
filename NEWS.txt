@@ -1,8 +1,8 @@
 Latest developments on main
 ===========================
 
-TOMAWAC: Define area of Porous media and vegetation through polygones read in a text file, add keywords to define
-          vegetation characteristic
+TOMAWAC: Define area of Porous media and vegetation through polygones read in a
+text file, add keywords in dictionnary to define vegetation characteristic
 
 TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
 for TPXO9v5 tidal solution + fix S1 formulae

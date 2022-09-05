@@ -2572,35 +2572,34 @@ DEFAUT = 1.
 DEFAUT1 = 1.
 RUBRIQUE ='TERMES SOURCES';'VEGETATION'
 RUBRIQUE1 ='SOURCE TERMS';'VEGETATION'
-AIDE = 'Fait partie de l ensemble des constantes utilisees
-pour la prise en compte de la vegetation
+AIDE = 'Coefficient de dissipation dans la prise en compte de la vegetation
 **Mots-cles associes :**
 PRISE EN COMPTE DE LA VEGETATION
 NOMBRE DE PLANTES M2
 DIAMETRE DES TIGES
 COEFFICIENT DE TRAINEE
 HAUTEUR DE VEGETATION'
-AIDE1 = 'constant used in the vegetation source term
+AIDE1 = 'Dissipation coefficient in the vegetation source term
 \\
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
-NUMBER OF PLANTS SQM
+NUMBER OF PLANTS M2
 STEM DIAMETER
 BULK DRAG COEFFICIENT
 VEGETATION HEIGHT
 \end{CommentBlock}'
 
 NOM = 'NOMBRE DE PLANTES M2'
-NOM1 = 'NUMBER OF PLANTS SQM'
+NOM1 = 'NUMBER OF PLANTS M2'
 TYPE = REAL
 INDEX = 93
-MNEMO = 'NUMSQM'
+MNEMO = 'NUMPLAM2'
 TAILLE= 1
 DEFAUT = 20.
 DEFAUT1 = 20.
 RUBRIQUE ='TERMES SOURCES';'VEGETATION'
 RUBRIQUE1 ='SOURCE TERMS';'VEGETATION'
-AIDE = 'Fait partie de l ensemble des constantes utilisees
+AIDE = 'Nombre de plantes par m2
 pour la prise en compte de la vegetation
 **Mots-cles associes :**
 PRISE EN COMPTE DE LA VEGETATION
@@ -2608,7 +2607,7 @@ COEFFICIENT DE DISSIPATION PAR VEGETATION
 DIAMETRE DES TIGES
 COEFFICIENT DE TRAINEE
 HAUTEUR DE VEGETATION'
-AIDE1 = 'constant used in the vegetation source term
+AIDE1 = 'Number of plants per m2 for the vegetation source term
 \\
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
@@ -2641,7 +2640,7 @@ AIDE1 = 'constant used in the vegetation source term
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
 VEGETATION DISSIPATION COEFFICIENT
-NUMBER OF PLANTS SQM
+NUMBER OF PLANTS M2
 BULK DRAG COEFFICIENT
 VEGETATION HEIGHT
 \end{CommentBlock}'
@@ -2669,7 +2668,7 @@ AIDE1 = 'constant used in the vegetation source term
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
 VEGETATION DISSIPATION COEFFICIENT
-NUMBER OF PLANTS SQM
+NUMBER OF PLANTS M2
 STEM DIAMETER
 VEGETATION HEIGHT
 \end{CommentBlock}'
@@ -2697,7 +2696,7 @@ AIDE1 = 'constant used in the vegetation source term
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
 VEGETATION DISSIPATION COEFFICIENT
-NUMBER OF PLANTS SQM
+NUMBER OF PLANTS M2
 STEM DIAMETER
 BULK DRAG COEFFICIENT
 \end{CommentBlock}'
@@ -5926,8 +5925,8 @@ RUBRIQUE =
 RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'INPUT'
 NIVEAU = 1
-AIDE = 'Fichier texte au format decrivant une liste de polygones'
-AIDE1 = 'Text file following the format with the describing a list of polygons.
+AIDE = 'Fichier texte contenant une liste de polygones'
+AIDE1 = 'Text file containing a list of polygons.
 \\
  \begin{CommentBlock}{Related keywords}
 \end{CommentBlock}'

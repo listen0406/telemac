@@ -1,5 +1,5 @@
 !                   **********************
-                    SUBROUTINE READ_POLY(WACF01,NPOLY,NSOM,XSOM,YSOM)
+                    SUBROUTINE READ_POLY(WACZON,NPOLY,NPOIN,XPOIN,YPOIN)
 !                   **********************
 !***********************************************************************
 ! TOMAWAC   V8P4
@@ -8,42 +8,50 @@
 !     zones
 !     The area is the whole domain if no file is given.
 !***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| WACZON         |-->| BIEF_FIEL CONTAINING THE POLYGON
+!| NPOLY          |<--| NUMBER OF POLYGONS TO READ        
+!| NPOIN          |<--| NUMBER OF POINTS IN THE POLYGONS
+!| XPOIN          |<--| ABSCISSAE OF POINTS OF THE POLYGONS
+!| YPOIN          |<--| ORDINATE OF POINTS OF THE POLYGONS
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       USE BIEF_DEF, ONLY : BIEF_FILE
       USE DECLARATIONS_TOMAWAC, ONLY: NPOIN2, X, Y
       IMPLICIT NONE
-      TYPE(BIEF_FILE), TARGET,INTENT(IN) :: WACF01
+      TYPE(BIEF_FILE), TARGET,INTENT(IN) :: WACZON
       INTEGER, INTENT(INOUT):: NPOLY
-      INTEGER, ALLOCATABLE, INTENT(OUT),DIMENSION(:) :: NSOM
-      DOUBLE PRECISION, ALLOCATABLE, INTENT(INOUT):: XSOM(:,:),YSOM(:,:)
+      INTEGER, ALLOCATABLE, INTENT(OUT),DIMENSION(:) :: NPOIN
+      DOUBLE PRECISION, ALLOCATABLE, INTENT(INOUT):: XPOIN(:,:),
+     & YPOIN(:,:)
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       INTEGER I,J,NMAX,FILEID
       DOUBLE PRECISION XMIN,YMIN,XMAX,YMAX
       DOUBLE PRECISION, PARAMETER :: EPSIL=1.D-8
       
-      IF (WACF01%NAME.NE.' ') THEN
-        FILEID=WACF01%LU
+      IF (WACZON%NAME.NE.' ') THEN
+        FILEID=WACZON%LU
         REWIND FILEID
         READ(FILEID, *) NPOLY
-        ALLOCATE(NSOM(NPOLY))
-        READ(FILEID,*) NSOM
+        ALLOCATE(NPOIN(NPOLY))
+        READ(FILEID,*) NPOIN
         NMAX=0
         DO I=1,NPOLY
-          IF (NSOM(I).GT.NMAX) NMAX=NSOM(I)
+          IF (NPOIN(I).GT.NMAX) NMAX=NPOIN(I)
         ENDDO
-        ALLOCATE(XSOM(NMAX,NPOLY))
-        ALLOCATE(YSOM(NMAX,NPOLY))
+        ALLOCATE(XPOIN(NMAX,NPOLY))
+        ALLOCATE(YPOIN(NMAX,NPOLY))
         DO I=1,NPOLY
-          DO J=1,NSOM(I)
-            READ(FILEID,*) XSOM(J,I),YSOM(J,I)
+          DO J=1,NPOIN(I)
+            READ(FILEID,*) XPOIN(J,I),YPOIN(J,I)
           ENDDO
         ENDDO
       ELSE
         NPOLY=1
-        ALLOCATE(NSOM(NPOLY))
-        NSOM(1)=4
-        ALLOCATE(XSOM(4,NPOLY))
-        ALLOCATE(YSOM(4,NPOLY))
+        ALLOCATE(NPOIN(NPOLY))
+        NPOIN(1)=4
+        ALLOCATE(XPOIN(4,NPOLY))
+        ALLOCATE(YPOIN(4,NPOLY))
         XMIN=1.D308
         YMIN=1.D308
         XMAX=-1.D308
@@ -54,14 +62,14 @@
           IF (Y(I).LT.YMIN) YMIN=Y(I)
           IF (Y(I).GT.YMAX) YMAX=Y(I)
         ENDDO
-        XSOM(1,1)=XMIN-EPSIL
-        XSOM(2,1)=XMIN-EPSIL
-        XSOM(3,1)=XMAX+EPSIL
-        XSOM(4,1)=XMAX+EPSIL
-        YSOM(1,1)=YMIN-EPSIL
-        YSOM(2,1)=YMAX+EPSIL
-        YSOM(3,1)=YMAX+EPSIL
-        YSOM(4,1)=YMIN-EPSIL
+        XPOIN(1,1)=XMIN-EPSIL
+        XPOIN(2,1)=XMIN-EPSIL
+        XPOIN(3,1)=XMAX+EPSIL
+        XPOIN(4,1)=XMAX+EPSIL
+        YPOIN(1,1)=YMIN-EPSIL
+        YPOIN(2,1)=YMAX+EPSIL
+        YPOIN(3,1)=YMAX+EPSIL
+        YPOIN(4,1)=YMIN-EPSIL
       ENDIF  
       RETURN
       END
