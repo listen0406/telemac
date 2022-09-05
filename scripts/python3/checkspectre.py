@@ -1,55 +1,54 @@
 #!/usr/bin/env python3
 """@author TELEMAC-MASCARET Consortium
 
-   @brief check if the parameters of discretisation ar able to represent the chosen spectrum.
-          The spectrum is a Jonswap spectrum with a chosen peak frequency.
-          This spectrum is typically what the spectrum imposed at the boundary of Tomawac
+   @brief Check if discretization parameters are able to represent the chosen spectrum.
+          It uses a Jonswap spectrum with a chosen peak frequency.
+          This spectrum is typically the imposed spectrum at the boundary of Tomawac
 """
 import argparse
 import os
 import numpy as np
 from execution.telemac_cas import TelemacCas
 
-def create_frequencies_discretization(fmin, ratio, nfreq):
+def create_frequencies_discretization(min_frequency, ratio, num_frequencies):
     """
-    Create a set of frequencies as a geometric progression of ratio ratio with minimal frequency fmin  
-    @param fmin minimal frequency
-    @param ratio ratio of the geometric progression
-    @param nfreq number of frequencies
+    Create a set of frequencies as a geometric progression of ratio with minimal frequency fmin  
+    @param min_frequency Minimal frequency
+    @param ratio Ratio of the geometric progression
+    @param num_frequencies Number of frequencies
     """
-    frequencies = np.array([fmin * ratio**i for i in range(nfreq)])
-
+    frequencies = np.array([min_frequency * ratio**i for i in range(num_frequencies)])
     return frequencies
 
-def jonswap(frequencies, fpeak, gamma, alpha=0.0081):
+def jonswap(frequencies, frequency_peak, gamma, alpha=0.0081):
     """
-    calculate the JONSWAP spectrum for a set of frequencies
-    @param frequencies the table of frequencies
-    @param fpeak the peak frequency
-    @param gamma a parameter of the jonswap function
-    @alpha the phillips constant.
+    Calculate the JONSWAP spectrum for a set of frequencies
+    @param frequencies The table of frequencies
+    @param frequency_peak The peak frequency
+    @param gamma A parameter of the jonswap function
+    @param alpha The Phillips constant.
     """
     gravity = 9.81
     deupi = 2*np.pi
     coefficient = alpha*gravity**2/(deupi**4)
     spectrum = np.zeros(len(frequencies))
     arg1 = np.zeros(len(frequencies))
-    mask = frequencies < fpeak
+    mask = frequencies < frequency_peak
     # arg1 arg2 and arg3 are temporary results.
-    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-fpeak)/(0.07*fpeak))**2)
-    mask = frequencies >= fpeak
-    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-fpeak)/(0.09*fpeak))**2)
-    arg2 = np.exp(-1.25*(fpeak/frequencies)**4)
+    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.07*frequency_peak))**2)
+    mask = frequencies >= frequency_peak
+    arg1[mask] = gamma*np.exp(-0.5*((frequencies[mask]-frequency_peak)/(0.09*frequency_peak))**2)
+    arg2 = np.exp(-1.25*(frequency_peak/frequencies)**4)
     arg3 = coefficient/(frequencies**5)
     spectrum = arg1*arg2*arg3
     return spectrum
 
 def plot(frequencies, spectrum, file_output=None):
     """
-    Plot the spectrum and save to a file.
-    @param frequencies abscissae
-    @param spectrum the spectrum to plot
-    @param file_output the name of the PNG file to save in. 
+    Plot the spectrum and save the figure obtained in a png file.
+    @param frequencies Abscissae
+    @param spectrum The spectrum to plot
+    @param file_output The name of the PNG file to save in. 
     """
     import matplotlib.pyplot as plt
     __, axe = plt.subplots(figsize=(12, 10))
@@ -59,14 +58,14 @@ def plot(frequencies, spectrum, file_output=None):
     if file_output is not None:
         plt.savefig(file_output)
         plt.close(1)
-        print('Saving figure ', ' in ', file_output)
+        print('Saving figure in ', file_output)
     else:
         plt.show()
     del plt
 
 def main():
     """
-    program principal give a plot of the spectrum defined in a TOMAWAC cas file
+    Program principal Gives a plot of the spectrum defined in a TOMAWAC cas file
     """
     parser = argparse.ArgumentParser(description='Check spectral discretization')
 
@@ -87,8 +86,8 @@ def main():
     cas = TelemacCas(cas_file, dico)
     min_frequency = cas.get("MINIMAL FREQUENCY")
     ratio = cas.get("FREQUENTIAL RATIO")
-    nfreq = cas.get("NUMBER OF FREQUENCIES")
-    frequencies = create_frequencies_discretization(min_frequency, ratio, nfreq)
+    num_frequencies = cas.get("NUMBER OF FREQUENCIES")
+    frequencies = create_frequencies_discretization(min_frequency, ratio, num_frequencies)
 
     peak_frequency = cas.get("BOUNDARY PEAK FREQUENCY")
     peak_factor = cas.get("BOUNDARY PEAK FACTOR")
