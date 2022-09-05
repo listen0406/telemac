@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: new keywords for RESTART MODE as done in 2D:
+  - RESTART FILE PRINTOUT PERIOD
+  - RECORD NUMBER IN RESTART FILE
+
 TELEMAC-2D/TELEMAC-3D: new default value for RECORD NUMBER FOR RESTART
 = -1 (old default value = 0) to enable to use initial conditions
 
