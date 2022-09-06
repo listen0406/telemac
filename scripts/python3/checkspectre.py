@@ -12,7 +12,8 @@ from execution.telemac_cas import TelemacCas
 
 def create_frequencies_discretization(min_frequency, ratio, num_frequencies):
     """
-    Create a set of frequencies as a geometric progression of ratio with minimal frequency fmin  
+    Create a set of frequencies as a geometric progression of ratio with minimal
+    frequency min_frequency
     @param min_frequency Minimal frequency
     @param ratio Ratio of the geometric progression
     @param num_frequencies Number of frequencies
@@ -48,7 +49,7 @@ def plot(frequencies, spectrum, file_output=None):
     Plot the spectrum and save the figure obtained in a png file.
     @param frequencies Abscissae
     @param spectrum The spectrum to plot
-    @param file_output The name of the PNG file to save in. 
+    @param file_output The name of the PNG file to save in.
     """
     import matplotlib.pyplot as plt
     __, axe = plt.subplots(figsize=(12, 10))
@@ -65,7 +66,7 @@ def plot(frequencies, spectrum, file_output=None):
 
 def main():
     """
-    Program principal Gives a plot of the spectrum defined in a TOMAWAC cas file
+    Gives a plot of the spectrum defined in a TOMAWAC cas file
     """
     parser = argparse.ArgumentParser(description='Check spectral discretization')
 
