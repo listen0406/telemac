@@ -26,16 +26,16 @@ class VnvStudy(AbstractVnvStudy):
         # shoal scalar mode
         self.add_study('vnv_1',
                        'tomawac',
-                       'showex.cas')
+                       'tom_st4.cas')
 
 
         # shoal parallel mode
-        cas = TelemacCas('showex.cas', get_dico('tomawac'))
+        cas = TelemacCas('tom_st4.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
 
         self.add_study('vnv_2',
                        'tomawac',
-                       'showex_par.cas',
+                       'tom_st4_par.cas',
                        cas=cas)
 
     
@@ -87,26 +87,21 @@ class VnvStudy(AbstractVnvStudy):
         res_vnv_1_wacgeo = TelemacFile(vnv_1_wacgeo,bnd_file=bnd_wacgeo)
  
         #Plotting mesh
-        vnv_plot2d('',
+        vnv_plot2d('BOTTOM',
                    res_vnv_1_wacgeo,
                    plot_mesh=True,
                    annotate_bnd=True,
                    aspect_ratio='equal',
-#                   fig_size=(10, 3),
                    fig_name='img/mesh')
-
-
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
                    record=-1,
                    filled_contours=True,
-#                   fig_size=(10, 3),
                    aspect_ratio='equal',
                    cbar_label='WAVE HEIGHT HM0 (m)',
                    fig_name='img/results')
-
 
         # Closing files
         res_vnv_1_wacres.close()
