@@ -89,9 +89,9 @@ class VnvStudy(AbstractVnvStudy):
         #Plotting mesh
         vnv_plot2d('BOTTOM',
                    res_vnv_1_wacgeo,
+                   cbar_label='Bottom (m)',
+                   filled_contours=True,
                    plot_mesh=True,
-                   annotate_bnd=True,
-                   aspect_ratio='equal',
                    fig_name='img/mesh')
 
         # Plotting WAVE HEIGHT HM0 at -1
@@ -106,3 +106,28 @@ class VnvStudy(AbstractVnvStudy):
         # Closing files
         res_vnv_1_wacres.close()
         res_vnv_1_wacgeo.close()
+        vnv_1_wacleo = self.get_study_file('vnv_1:WACLEO')
+        spe = TelemacFile(vnv_1_wacleo)
+        points = spe.get_list_spectrum_points()
+
+        record = -1
+
+        # Plotting F01 PT2D000101 at -1
+        fig, axe = plt.subplots(figsize=(7, 7))
+
+        # Adding plot of spectrum for each point
+        for point in points:
+            # Getting list of frequencies and spectrum value
+            freq, spectrum = spe.get_spectrum(point, record)
+            # Plotting it
+            plot1d(axe, freq, spectrum,
+                   plot_label='point {:04d}'.format(point),
+                   x_label='Frequencies',
+                   y_label='Spectrum')
+
+        axe.legend()
+
+        fig_name="img/spectrum"
+        print(" "*8+"~> Plotting "+fig_name)
+        plt.savefig(fig_name)
+        plt.close('all')
