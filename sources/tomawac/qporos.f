@@ -81,8 +81,8 @@
             AMORP(IP,JF)=0.D0
           ENDDO
           DO POLY=1,NPOLY
-            IF (INPOLY( X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
-     &        NSOM(POLY))) THEN
+            IF (INPOLY(X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
+     &          NSOM(POLY))) THEN
               ALPHA=0.8D0
               HW=(1-ALPHA)*DEPTH(IP)
               DO JF=1,NF

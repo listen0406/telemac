@@ -6,7 +6,7 @@
      &  XKMOY , NF    , NDIRE  , NPOIN2)
 !
 !***********************************************************************
-! TOMAWAC   V7P0
+! TOMAWAC   V8P4
 !***********************************************************************
 !
 !brief    Takes into account the friction due to vegetation
@@ -30,9 +30,9 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
      &     WAC_FILES, WACZON, LT,
-     &     COEVEG, NUMSQM, STEMDIAM, BDC,VEGH
+     &     COEVEG, NUMSQM, STEMDIAM, BDC, VEGH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
 !     NUMSQM : NUMBER OF PLANTS SQM
 !     STEMDIAM : STEM DIAMETER
@@ -54,7 +54,7 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER  JP    , JF    , IP, POLY
+      INTEGER  JP, JF, IP, POLY
       DOUBLE PRECISION C1,CVEG,ALFA,KH,AKH
       DOUBLE PRECISION AUX,NUM,DENUM,SHAKH, BETA
 !     To define the areas

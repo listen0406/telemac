@@ -2627,15 +2627,14 @@ DEFAUT = 0.25
 DEFAUT1 = 0.25
 RUBRIQUE ='TERMES SOURCES';'VEGETATION'
 RUBRIQUE1 ='SOURCE TERMS';'VEGETATION'
-AIDE = 'Fait partie de l ensemble des constantes utilisees
-pour la prise en compte de la vegetation
+AIDE = 'Diametre des tiges dans la prise en compte de la vegetation 
 **Mots-cles associes :**
 PRISE EN COMPTE DE LA VEGETATION
 COEFFICIENT DE DISSIPATION PAR VEGETATION
 NOMBRE DE PLANTES M2
 COEFFICIENT DE TRAINEE
 HAUTEUR DE VEGETATION'
-AIDE1 = 'constant used in the vegetation source term
+AIDE1 = 'stem diameter in the vegetation source term
 \\
  \begin{CommentBlock}{Related keywords}
 VEGETATION TAKEN INTO ACCOUNT
