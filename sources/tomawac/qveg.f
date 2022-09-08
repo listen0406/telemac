@@ -29,7 +29,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, GRAVIT, PI, DEPTH, X, Y,
      &                                 WAC_FILES, WACZON, LT, COEVEG,
      &                                 NUMPLAM2, STEMDIAM, BDC, VEGH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
