@@ -30,9 +30,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,GRAVIT,PI, DEPTH, X, Y,
-     &                                 WAC_FILES, WACZON, LT,
-     &                                 COEVEG, NUMPLAM2, STEMDIAM, BDC,
-     &                                 VEGH
+     &                                 WAC_FILES, WACZON, LT, COEVEG,
+     &                                 NUMPLAM2, STEMDIAM, BDC, VEGH
 !     COEVEG : VEGETATION DISSIPATION COEFFICIENT
 !     NUMSQM : NUMBER OF PLANTS PER M2
 !     STEMDIAM : STEM DIAMETER

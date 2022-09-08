@@ -2,7 +2,7 @@ Latest developments on main
 ===========================
 
 TOMAWAC: Define area of Porous media and vegetation through polygones read in a
-text file, add keywords in dictionnary to define vegetation characteristic
+text file, add keywords in dictionnary to define vegetation characteristics
 
 TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
 for TPXO9v5 tidal solution + fix S1 formulae
@@ -38,7 +38,8 @@ WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
   - Adds new test cases for kinetic 2 exchanges in 2D and 3D
 
-TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE.
+last time step otherwise
 
 All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
 
