@@ -1,6 +1,13 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
+for TPXO9v5 tidal solution + fix S1 formulae
+
+TELEMAC-3D: new keywords for RESTART MODE as done in 2D:
+  - RESTART FILE PRINTOUT PERIOD
+  - RECORD NUMBER IN RESTART FILE
+
 TELEMAC-2D/TELEMAC-3D: new default value for RECORD NUMBER FOR RESTART
 = -1 (old default value = 0) to enable to use initial conditions
 
