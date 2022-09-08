@@ -29,13 +29,15 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 
-      USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y
+      USE BIEF
+      USE DECLARATIONS_TOMAWAC, ONLY: DEUPI, GRAVIT, FREQ, DEPTH, X, Y,
+     &                                WAC_FILES, WACZON
 !
       USE INTERFACE_TOMAWAC, EX_POROS => QPOROS
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-      INTEGER, INTENT(IN)             :: NF,NDIRE,NPOIN2,LT
+      INTEGER, INTENT(IN)             :: NF, NDIRE, NPOIN2, LT
       DOUBLE PRECISION, INTENT(INOUT) :: AMORP(NPOIN2,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSTOT(NPOIN2,NDIRE,NF)
       DOUBLE PRECISION, INTENT(INOUT) :: TSDER(NPOIN2,NDIRE,NF)
@@ -50,12 +52,15 @@
       EXTERNAL FONC, DERFONC, SECONDFONC, DERTROIS
 ! ALPHA MIGHT BE READ IN A FILE OR SET BY POLYNOME
       DOUBLE PRECISION GAMMA, ALPHA, INIT
-      COMPLEX(KIND=R8) X0,X1,X2,X3, PHI, PHI1
-      COMPLEX(KIND=R8) LPRIM,INVLPRIM,LSECOND,LTIERCE
+      COMPLEX(KIND=R8) X0, X1, X2, X3, PHI, PHI1
+      COMPLEX(KIND=R8) LPRIM, INVLPRIM, LSECOND, LTIERCE
       COMPLEX(KIND=R8) TEMP
-      COMPLEX(KIND=R8) FPRIM,FSECOND
-      DOUBLE PRECISION TAU,COEFF,CA,S,HW
-      INTEGER IP,JF,JP
+      COMPLEX(KIND=R8) FPRIM, FSECOND
+      DOUBLE PRECISION TAU, COEFF, CA, S, HW
+      INTEGER IP, JF, JP, POLY
+      INTEGER,SAVE:: NPOLY
+      INTEGER, ALLOCATABLE,DIMENSION(:),SAVE :: NSOM
+      DOUBLE PRECISION, ALLOCATABLE,SAVE :: XSOM(:,:), YSOM(:,:)
       IF (LT.EQ.1) THEN
 !     TAUX DE POROSITE
         TAU=0.8D0
@@ -70,48 +75,49 @@
         PHI=TAU*TEMP/(S**2+COEFF**2)
         ALPHA=0.8D0
         PHI1=CMPLX(1.D0,0.D0,KIND=R8)
+        CALL READ_POLY(WAC_FILES(WACZON),NPOLY,NSOM,XSOM,YSOM)
         DO IP=1,NPOIN2
-          IF(     X(IP).GE.40.D0.AND.X(IP).LE.50.D0
-     &       .AND.Y(IP).GE.39.D0 .AND.Y(IP).LE.61.D0)
-     &          THEN
-            ALPHA=0.8D0
-            HW=(1-ALPHA)*DEPTH(IP)
-            DO JF=1,NF
-              GAMMA=(DEUPI*FREQ(JF))**2*DEPTH(IP)/GRAVIT
-              INIT=1.D0
-              DO N=1,10
-                INIT=GAMMA/TANH(INIT)
-              ENDDO
-              X0=CMPLX(INIT,0.D0, KIND=R8)
-!      CALCULATION OF COMPLEXE WAVE NUMBER ACCORDING TO Liou 2006
-              LPRIM=DERFONC(X0,GAMMA,PHI1,ALPHA)
-              INVLPRIM=1.D0/LPRIM
-              FPRIM=DERFONC(X0,GAMMA,PHI,ALPHA)
-              FSECOND=SECONDFONC(X0,GAMMA,PHI,ALPHA)
-              LSECOND=SECONDFONC(X0,GAMMA,PHI1,ALPHA)
-              LTIERCE=DERTROIS(X0, GAMMA, PHI1,ALPHA)
-              X1=-FONC(X0,GAMMA,PHI,ALPHA)*INVLPRIM
-              X2=-INVLPRIM*(0.5D0*LSECOND*X1**2+(FPRIM-LPRIM)*X1)
-              X3=-INVLPRIM*(LSECOND*X1*X2+(FPRIM-LPRIM)*X2
+          DO JF=1,NF
+            AMORP(IP,JF)=0.D0
+          ENDDO
+          DO POLY=1,NPOLY
+            IF (INPOLY(X(IP), Y(IP), XSOM(:,POLY), YSOM(:,POLY),
+     &          NSOM(POLY))) THEN
+              ALPHA=0.8D0
+              HW=(1-ALPHA)*DEPTH(IP)
+              DO JF=1,NF
+                GAMMA=(DEUPI*FREQ(JF))**2*DEPTH(IP)/GRAVIT
+                INIT=1.D0
+                DO N=1,10
+                  INIT=GAMMA/TANH(INIT)
+                ENDDO
+                X0=CMPLX(INIT,0.D0, KIND=R8)
+!     CALCULATION OF COMPLEXE WAVE NUMBER ACCORDING TO LIOU 2006
+                LPRIM=DERFONC(X0,GAMMA,PHI1,ALPHA)
+                INVLPRIM=1.D0/LPRIM
+                FPRIM=DERFONC(X0,GAMMA,PHI,ALPHA)
+                FSECOND=SECONDFONC(X0,GAMMA,PHI,ALPHA)
+                LSECOND=SECONDFONC(X0,GAMMA,PHI1,ALPHA)
+                LTIERCE=DERTROIS(X0, GAMMA, PHI1,ALPHA)
+                X1=-FONC(X0,GAMMA,PHI,ALPHA)*INVLPRIM
+                X2=-INVLPRIM*(0.5D0*LSECOND*X1**2+(FPRIM-LPRIM)*X1)
+                X3=-INVLPRIM*(LSECOND*X1*X2+(FPRIM-LPRIM)*X2
      &           +0.5D0*(FSECOND-LSECOND)*X1**2+1.D0/6.D0*X1**3*LTIERCE)
 !     CALCULATION OF CELERITY FOR THE REAL WATER DEPTH
-              GAMMA=(DEUPI*FREQ(JF))**2*HW/GRAVIT
-              INIT=DEUPI*FREQ(JF)*HW/SQRT(GRAVIT*HW)
-              DO N=1,50
-                INIT=GAMMA/TANH(INIT)
-              ENDDO
-              CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
-     &             *DEUPI*FREQ(JF)*HW/INIT
-              XK(IP,JF)=INIT/DEPTH(IP)
+                GAMMA=(DEUPI*FREQ(JF))**2*HW/GRAVIT
+                INIT=DEUPI*FREQ(JF)*HW/SQRT(GRAVIT*HW)
+                DO N=1,50
+                  INIT=GAMMA/TANH(INIT)
+                ENDDO
+                CG(IP,JF)=0.5*(1+2*INIT/SINH(2*INIT))
+     &               *DEUPI*FREQ(JF)*HW/INIT
+                XK(IP,JF)=INIT/DEPTH(IP)
 
-              AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
-            ENDDO
-          ELSE
-            DO JF=1,NF
-              AMORP(IP,JF)=0.D0
-            ENDDO
-          ENDIF
-        ENDDO
+                AMORP(IP,JF)=2.D0*CG(IP,JF)*AIMAG(X0+X1+X2+X3)
+              ENDDO             ! NF
+            ENDIF               ! INPOLY
+          ENDDO                 !POLY
+        ENDDO                   !NPOIN2
       ENDIF                     !LT.LT.1
       DO IP=1,NPOIN2
         DO JF=1,NF
