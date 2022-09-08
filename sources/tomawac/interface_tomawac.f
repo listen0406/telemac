@@ -1217,6 +1217,19 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE READ_POLY(WACF01,NPOLY,NSOM,XSOM,YSOM)
+      USE BIEF_DEF, ONLY : BIEF_FILE
+      IMPLICIT NONE
+      TYPE(BIEF_FILE), TARGET,INTENT(IN) ::WACF01
+      INTEGER, INTENT(INOUT)                         :: NPOLY
+      INTEGER, ALLOCATABLE, INTENT(OUT) :: NSOM(:)
+      DOUBLE PRECISION, ALLOCATABLE, INTENT(OUT)::XSOM(:,:),YSOM(:,:)
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE READ_SPECTRA_COORDS
      &(FID,NP,XP,YP)
       IMPLICIT NONE
