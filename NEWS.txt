@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
 TOMAWAC: Define area of Porous media and vegetation through polygones read in a
 text file, add keywords in dictionnary to define vegetation characteristics
 
