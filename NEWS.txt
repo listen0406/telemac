@@ -1,6 +1,9 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
 TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
 for TPXO9v5 tidal solution + fix S1 formulae
 
