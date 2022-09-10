@@ -5,6 +5,8 @@
 ! WITH DIFFERENT MESH.
 ! ASSUMPTIONS:
 ! SAME NUMBER OF PROCESSES ON BOTH COUPLED MODELS
+!
+!AUTHOR: ALEXANDER BRUEGEM, IMDC
 !******************************************************************
 
       USE BIEF
@@ -61,6 +63,8 @@
         INTEGER :: NPP
         !INTERPOLATION WEIGHTS
         DOUBLE PRECISION, POINTER, DIMENSION(:,:) :: WEIGHTS
+        !NUMBER OF VARIABLES
+        INTEGER :: NUMVAR
 
       END TYPE
 
@@ -71,8 +75,6 @@
       INTEGER :: NRCOUPLE
 ! MAXIMUM OF MODULES COUPLING 2 ARE NEEDED FOR THE MOMENT
       INTEGER, PARAMETER :: MAXCOUPLE = 4
-! MAXIMUM OF VARIABLES TO EXCHANGE
-      INTEGER, PARAMETER :: MAXVAR    = 10
 ! MAXIMUM OF POINTS TO INTERPOLATE ON A POINT ON THE OTHER MESH.
       INTEGER, PARAMETER :: MAXNPP    = 20
 
@@ -376,20 +378,22 @@
 !                   ***********************
                     SUBROUTINE ADD_RECEIVER
 !                   ***********************
-     &         (MESH_RECV,FILE_RECV,RECV_VAR,CID)
+     &         (MESH_RECV,FILE_RECV,RECV_VAR,CID,NUMVAR)
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| MESH_RECV         |-->| MESH (LOCAL) OF THE RECEIVER
 !| FILE_RECV         |-->| FILE WITH INFORMATION FROM WHERE TO RECEIVE DATA
 !| RECV_VAR          |-->| NAME OF VARIABLE  WHICH CONTAINS THE NODE NR OF THE SENDER
 !| CID               |-->| ID OF THE COUPLING (STARTS AT 1)
+!| NUMVAR            |-->| THE NUMBER OF VARIABLES TO BE EXCHANGED
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER         ,  INTENT(IN) :: CID
+      INTEGER         ,  INTENT(IN) :: CID,NUMVAR
       TYPE(BIEF_FILE) ,  INTENT(IN) :: FILE_RECV
       TYPE(BIEF_MESH),   INTENT(IN) :: MESH_RECV
       CHARACTER(LEN=16), INTENT(IN) :: RECV_VAR
@@ -618,16 +622,17 @@
       NPR  = CPLD(CID)%NP_RECV
 
       !ALLOCATE DATA FOR SENDING AND RECEIVING
+      CPLD(CID)%NUMVAR = NUMVAR
       IF (NPS.GT.0) THEN
         MAXP = MAXVAL(CPLD(CID)%POIN2SEND(1:MAX(NCSIZE,1)))
-        ALLOCATE(CPLD(CID)%SEND_BUF(MAXVAR*MAXP,NPS),STAT=IERR)
+        ALLOCATE(CPLD(CID)%SEND_BUF(NUMVAR*MAXP,NPS),STAT=IERR)
         CPLD(CID)%SEND_BUF = -99
         CALL CHECK_ALLOCATE(IERR,'SEND_DATA')
       ENDIF
 
       IF (NPR.GT.0) THEN
         MAXP = MAXVAL(CPLD(CID)%POIN2RECV(1:MAX(NCSIZE,1)))
-        ALLOCATE(CPLD(CID)%RECV_BUF(MAXVAR*MAXP,NPR),STAT=IERR)
+        ALLOCATE(CPLD(CID)%RECV_BUF(NUMVAR*MAXP,NPR),STAT=IERR)
         CPLD(CID)%RECV_BUF = -999
         CALL CHECK_ALLOCATE(IERR,'RECV_BUF')
       ENDIF
@@ -734,8 +739,10 @@
 !-----------------------------------------------------------------------
 
 !     CHECK INPUT
-      IF (NVAR.GT.MAXVAR) THEN
-        WRITE (LU,*) 'TOO MANY VARIABLES'
+      IF (NVAR.GT.CPLD(CID)%NUMVAR) THEN
+        WRITE (LU,*) 'SEND-COUPLE ', CID
+        WRITE (LU,*) 'TOO MANY VARIABLES ', NVAR
+        WRITE (LU,*) 'SHOULD BE LESS THAN ', CPLD(CID)%NUMVAR
         CALL PLANTE(1)
       ENDIF
       IF (NVAR.EQ.0) THEN
@@ -869,8 +876,10 @@
 
 
 !     CHECK INPUT
-      IF (NVAR.GT.MAXVAR) THEN
-        WRITE (LU,*) 'TOO MANY VARIABLES'
+      IF (NVAR.GT.CPLD(CID)%NUMVAR) THEN
+        WRITE (LU,*) 'RECEIVE_COUPLE ', CID
+        WRITE (LU,*) 'TOO MANY VARIABLES ', NVAR
+        WRITE (LU,*) 'SHOULD BE LESS THAN ', CPLD(CID)%NUMVAR
         CALL PLANTE(1)
       ENDIF
       IF (NVAR.EQ.0) THEN

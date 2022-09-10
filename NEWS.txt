@@ -1,6 +1,34 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
+TOMAWAC: Define area of Porous media and vegetation through polygones read in a
+text file, add keywords in dictionnary to define vegetation characteristics
+
+TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
+for TPXO9v5 tidal solution + fix S1 formulae
+
+TELEMAC-3D: new keywords for RESTART MODE as done in 2D:
+  - RESTART FILE PRINTOUT PERIOD
+  - RECORD NUMBER IN RESTART FILE
+
+TELEMAC-2D/TELEMAC-3D: new default value for RECORD NUMBER FOR RESTART
+= -1 (old default value = 0) to enable to use initial conditions
+
+TELEMAC-2D: RESTART MODE for perfect restart as in 3D
+
+TELEMAC-2D: Adding new infiltration model : Green-Ampt and Horton in runoff routines
+
+TOMAWAC: Cache Optimisation for qdscur.f (opposing current)
+
+TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
+3Dcoupling.
+
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
 TOMAWAC: When TOMAWAC is coupled with TELEMAC-2D or TELEMAC-3D the wind taken
 into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
 
@@ -13,7 +41,8 @@ WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
   - Adds new test cases for kinetic 2 exchanges in 2D and 3D
 
-TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE.
+last time step otherwise
 
 All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
 

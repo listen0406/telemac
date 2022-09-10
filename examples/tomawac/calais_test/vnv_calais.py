@@ -5,6 +5,7 @@ Validation script for calais
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -28,7 +29,6 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_calais.cas')
 
-
         # Calais parallel mode
         cas = TelemacCas('tom_calais.cas', get_dico('tomawac'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -37,9 +37,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_calais_par.cas',
                        cas=cas)
-
         del cas
-
 
         # Calais parallel mode
         cas = TelemacCas('tom_calais_concat.cas', get_dico('tomawac'))
@@ -49,10 +47,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_calais_concat_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -84,8 +79,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_wacgeo = self.get_study_file('vnv_1:WACGEO')

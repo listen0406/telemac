@@ -361,7 +361,7 @@ file which will provide the initial conditions.
 
 Optionally, the keyword \telkey{RECORD NUMBER FOR RESTART} can be used to
 define the record number to read if it is not the last one (defined by a
-default value set to 0).
+default value set to -1).
 
 \begin{WarningBlock}{Warning:}
 The two-dimensional mesh on which the useful results have been computed should
@@ -379,16 +379,34 @@ files:
 \begin{itemize}
 \item In the first computation, the keyword \telkey{RESTART MODE} is set to
 YES (default = NO),
-which generates a specific file containing the full information only of
-the last time step of the simulation (in particular information on the
+which generates a specific file containing the full information at one or a
+few time step(s) of the simulation (in particular information on the
 advection field of the last time step). The name of this file is specified
 using the keyword \telkey{RESTART FILE},
 
 \item In the second computation, this specific file must be used as
 \telkey{PREVIOUS COMPUTATION FILE} specifying the \telkey{PREVIOUS COMPUTATION
-FILE FORMAT} is 'SERAFIND' (SERAFIN double precision). In this case, the
-keyword \telkey{RECORD NUMBER FOR RESTART} cannot be used because the recovery
-file only contains the last time step of the simulation.
+FILE FORMAT} is 'SERAFIND' (SERAFIN double precision).
+If the restart should be done from the last time step saved in the
+\telkey{RESTART FILE}, the keyword \telkey{RECORD NUMBER FOR RESTART} is to be
+let to default value (= -1), otherwise it should be changed.
+\end{itemize}
+
+In the first computation, there are 2 keywords which can enable to tune the
+resuming of the computation (since release 8.4):
+\begin{itemize}
+\item If wanting to generate a \telkey{RESTART FILE} at a specific number of
+time step different from the last one, the keyword
+\telkey{RECORD NUMBER IN RESTART FILE} is to be used
+(default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step or periodically at the period \telkey{RESTART FILE PRINTOUT PERIOD}),
+\item If wanting to generate a \telkey{RESTART FILE} periodically to secure a
+file to resume computation in case of crash e.g., the keyword
+\telkey{RESTART FILE PRINTOUT PERIOD} defines the printout period in number of
+time steps.
+Default = 0 means no periodic writing and variables are only written at the last
+time step of the computation or at the time step number
+\telkey{RECORD NUMBER IN RESTART FILE} if not equal to -1).
 \end{itemize}
 
 However, it has to be mentioned that even if it is not advisable, the creation

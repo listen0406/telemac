@@ -6,6 +6,7 @@ from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
 from pretel.compute_weight import connect_tel2tom
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -25,14 +26,14 @@ class VnvStudy(AbstractVnvStudy):
         """
 
         # littoral T2D+TOM+GAI tel2tom same mesh
-        
+
         connect_tel2tom('geo_t2d_same.slf', 'geo_tom_same.slf',
                         tel_bnd='geo_t2d_littoral.cli' ,
                         tom_bnd='geo_tom_littoral.cli')
         self.add_study('vnv_1',
                        'telemac2d',
                        't2d_tel2tom_same.cas')
-        
+
         cas = TelemacCas('t2d_tel2tom_same.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
@@ -41,15 +42,15 @@ class VnvStudy(AbstractVnvStudy):
                        't2d_tel2tom_same_par.cas',
                        cas=cas)
         del cas
-        
-        # littoral T2D+TOM+GAI tel2tom2 different mesh 
+
+        # littoral T2D+TOM+GAI tel2tom2 different mesh
         connect_tel2tom('geo_t2d_different.slf', 'geo_tom_different.slf',
                         tel_bnd='geo_t2d_different.cli' ,
                         tom_bnd='geo_tom_different.cli')
         self.add_study('vnv_3',
                        'telemac2d',
                        't2d_tel2tom_different.cas')
-        
+
         cas = TelemacCas('t2d_tel2tom_different.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
@@ -67,7 +68,7 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_5',
                        'telemac2d',
                        't2d_tel2tom_contTel.cas')
-        
+
         cas = TelemacCas('t2d_tel2tom_contTel.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
@@ -85,7 +86,7 @@ class VnvStudy(AbstractVnvStudy):
         self.add_study('vnv_7',
                        'telemac2d',
                        't2d_tel2tom_contTom.cas')
-        
+
         cas = TelemacCas('t2d_tel2tom_contTom.cas', get_dico('telemac2d'))
         cas.set('PARALLEL PROCESSORS', 4)
 
@@ -205,7 +206,7 @@ class VnvStudy(AbstractVnvStudy):
                             eps=[1e-9])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_6:GAIRES', 
+        self.check_epsilons('vnv_6:GAIRES',
                             'ref_gai_contTel.slf',
                             eps=[1e-9])
 
@@ -291,14 +292,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_8:WACRES',
                             eps=[1e-9])
 
-        
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_sisres = self.get_study_file('vnv_1:GAIRES')
@@ -326,7 +324,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(9, 4),
                    fig_name='img/fond')
 
-
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
                    res_vnv_1_t2dres,
@@ -334,7 +331,6 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsT2D')
-
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
@@ -344,7 +340,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/resultsGAI')
 
-
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
@@ -352,7 +347,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM')
-        
+
         #Plotting mesh
         vnv_plot2d('',
                    res_vnv_3_t2dgeo,
@@ -386,7 +381,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/resultsGAITEL2TOM')
 
-
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
@@ -395,14 +389,13 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM2TEL')
         # Plotting VELOCITY U at -1
-        
+
         vnv_plot2d('VELOCITY U',
                    res_vnv_3_t2dres,
                    record=-1,
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTEL2TOMdiff')
-
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
@@ -411,7 +404,6 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsGAITEL2TOMdiff')
-
 
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',

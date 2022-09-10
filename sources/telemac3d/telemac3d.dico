@@ -23,7 +23,7 @@
 / AIDE1 : Help in English (LaTeX syntax)
 /---SYSTEME-TELEMAC-------------------------------------------------------------
 /
-/ INTEGER INDEX USED: 1-37,39-43,45-49,51-77,81-82,84-87,89-92,95-101,103-127 OUT OF 116
+/ INTEGER INDEX USED: 1-37,39-43,45-49,51-77,79-82,84-87,89-92,95-101,103-127 OUT OF 118
 / REAL INDEX USED: 1-6,8-26,28-42,51-69,71-107 OUT OF  96
 / LOGICAL INDEX USED: 1-2,5-23,31-34,51-51,58-61,68-72,75-87,90-93 OUT OF  52
 / STRING INDEX USED: 1-4,6-11,13-14,16-23,28-35,41-47,50-53,55-79,83-95,98-98,100-103 OUT OF  82
@@ -1670,8 +1670,8 @@ NOM1 = 'RECORD NUMBER FOR RESTART'
 TYPE = INTEGER
 INDEX = 82
 TAILLE = 1
-DEFAUT = 0
-DEFAUT1 = 0
+DEFAUT = -1
+DEFAUT1 = -1
 MNEMO = 'START\_RECORD'
 RUBRIQUE =
 'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
@@ -1679,13 +1679,13 @@ RUBRIQUE1 =
 'COMPUTATION ENVIRONMENT';'RESTART';''
 NIVEAU = 1
 AIDE =
-'En cas de suite de calcul, numero de l''enregistrement
-de depart dans le fichier du calcul precedent. 0 signifie
-que l''on prend le dernier enregistrement.'
+'En cas de suite de calcul, numero de l enregistrement
+de depart dans le fichier du calcul precedent. -1 signifie
+que l on prend le dernier enregistrement.'
 AIDE1 =
 'In case of \telkey{COMPUTATION CONTINUED} = YES, record number
 to start from in the \telkey{PREVIOUS COMPUTATION FILE}.
-0 means that the last record is taken.'
+-1 means that the last record is taken.'
 /
 NOM = 'REMISE A ZERO DU TEMPS'
 NOM1 = 'INITIAL TIME SET TO ZERO'
@@ -1801,6 +1801,60 @@ Possible choices are:
 \item MED     : MED double precision format based on HDF5.
 \end{itemize}
 Only double precision formats ensure a perfect restart.'
+/
+NOM = 'PERIODE POUR LES SORTIES DU FICHIER POUR SUITE'
+NOM1 = 'RESTART FILE PRINTOUT PERIOD'
+TYPE = INTEGER
+INDEX = 79
+TAILLE = 1
+DEFAUT = 0
+DEFAUT1 = 0
+MNEMO = 'RSTPRD'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine la periode en nombre de pas de temps d impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut 0 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps ou au
+\telkey{NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines, in number of time steps, the printout period for the
+variables to be saved for a perfect restart in the
+\telkey{RESTART FILE}.
+Default = 0 means the \telkey{RESTART FILE} is only written at the last
+time step or at the \telkey{RECORD NUMBER IN RESTART FILE}.'
+/
+NOM = 'NUMERO DE L''ENREGISTREMENT DANS LE FICHIER POUR SUITE'
+NOM1 = 'RECORD NUMBER IN RESTART FILE'
+TYPE = INTEGER
+INDEX = 80
+TAILLE = 1
+DEFAUT = -1
+DEFAUT1 = -1
+MNEMO = 'RESTART\_RECORD'
+RUBRIQUE =
+'ENVIRONNEMENT DE CALCUL';'REPRISE DE CALCUL';''
+RUBRIQUE1 =
+'COMPUTATION ENVIRONMENT';'RESTART';''
+NIVEAU = 2
+AIDE =
+'Determine le numero de pas de temps d impression des
+variables a sauver pour une reprise parfaite
+dans le \telkey{FICHIER POUR SUITE}.
+La valeur par defaut -1 signifie que le \telkey{FICHIER POUR SUITE}
+est seulement ecrit au dernier pas de temps et/ou periodiquement a la
+periode \telkey{PERIODE POUR LES SORTIES DU FICHIER POUR SUITE}.'
+AIDE1 =
+'Determines the number of time step when printing the variables to be
+saved for a perfect restart in the \telkey{RESTART FILE}.
+Default = -1 means the \telkey{RESTART FILE} is only written at the last
+time step and/or periodically at the period
+\telkey{RESTART FILE PRINTOUT PERIOD}.'
 /
 NOM = 'SUITE 2D'
 NOM1 = '2D CONTINUATION'
@@ -5724,7 +5778,7 @@ NOM1 = 'BINARY DATABASE 1 FOR TIDE'
 TYPE = STRING
 INDEX = 89
 TAILLE = 1
-SUBMIT = 'NBB1-READ;T3DBB1;FACUL;BIN;LIT;PARAL'
+SUBMIT = 'NBB1-READ;T3DBB1;FACUL;BIN;LIT;SCAL'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T3D\_FILES(T3DBB1)'
@@ -5747,7 +5801,7 @@ NOM1 = 'BINARY DATABASE 2 FOR TIDE'
 TYPE = STRING
 INDEX = 90
 TAILLE = 1
-SUBMIT = 'NBB2-READ;T3DBB2;FACUL;BIN;LIT;PARAL'
+SUBMIT = 'NBB2-READ;T3DBB2;FACUL;BIN;LIT;SCAL'
 DEFAUT = ''
 DEFAUT1 = ''
 MNEMO = 'T3D\_FILES(T3DBB2)'
@@ -9439,6 +9493,8 @@ CHOIX =
 'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
+'TOMAWAC2';
+'TOMAWACT3D2';
 'WAQTEL';
 'DELWAQ';
 'GAIA';
@@ -9448,6 +9504,8 @@ CHOIX1 =
 'SISYPHE';
 'TOMAWAC';
 'TOMAWACT3D';
+'TOMAWAC2';
+'TOMAWACT3D2';
 'WAQTEL';
 'DELWAQ';
 'GAIA';
@@ -9465,6 +9523,11 @@ AIDE =
 induites par les vagues sont constantes sur la hauteur ;
 \item TOMAWACT3D : couplage interne avec \tomawac les forces
 induites par les vagues sont 3D ;
+\item TOMAWAC2 : couplage interne avec \tomawac sur maillages et
+domaines eventuellement differents ;
+\item TOMAWACT3D2 : couplage interne avec \tomawac, les forces
+induites par les vagues sont 3D, les maillages et domaines sont
+eventuellement differents ;
 \item \waqtel : couplage interne avec \waqtel ;
 \item DELWAQ : sortie de fichiers de resultats pour Delwaq ;
 \item \gaia : couplage interne avec \gaia ;
@@ -9477,6 +9540,10 @@ AIDE1 =
 \item \tomawac: internal coupling with \tomawac, forces are constant
 along the depth,
 \item TOMAWACT3D: internal coupling with \tomawac, forces are 3D,
+\item TOMAWAC2: internal coupling with \tomawac, forces are constant
+along the depth, meshes and domains can be different,
+\item TOMAWACT3D2: internal coupling with \tomawac, forces are 3D,
+meshes and domains can be different,
 \item \waqtel: internal coupling with \waqtel,
 \item DELWAQ: will yield results file for DELWAQ,
 \item \gaia: internal coupling with \gaia,

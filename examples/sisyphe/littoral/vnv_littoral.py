@@ -5,6 +5,7 @@ Validation script for littoral
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -88,14 +89,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_2:WACRES',
                             eps=[1e-9])
 
-        
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_sisres = self.get_study_file('vnv_1:SISRES')
@@ -112,7 +110,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(9, 4),
                    fig_name='img/fond')
 
-
         # Plotting VELOCITY U at -1
         vnv_plot2d('VELOCITY U',
                    res_vnv_1_t2dres,
@@ -120,7 +117,6 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsT2D')
-
 
         # Plotting BED SHEAR STRESS at -1
         vnv_plot2d('BED SHEAR STRESS',
@@ -130,7 +126,6 @@ class VnvStudy(AbstractVnvStudy):
                    fig_size=(12, 7),
                    fig_name='img/resultsSIS')
 
-
         # Plotting WAVE HEIGHT HM0 at -1
         vnv_plot2d('WAVE HEIGHT HM0',
                    res_vnv_1_wacres,
@@ -138,7 +133,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    fig_size=(12, 7),
                    fig_name='img/resultsTOM')
-        
+
         # Closing files
         res_vnv_1_wacres.close()
         res_vnv_1_sisres.close()

@@ -346,7 +346,7 @@
      &                                 ADV_NSC_TF,ADV_PSI_TF,ADV_LPO_TF,
      &                                 KDDL
       USE DECLARATIONS_TELEMAC2D, ONLY : TYPSEUIL,IT1,IT2,TB2,NCO_DIST,
-     &                                   NSP_DIST
+     &                                   NSP_DIST,DEBU,TROUVE
       USE DECLARATIONS_TELEMAC, ONLY : MODASS
 !
       USE INTERFACE_TELEMAC2D, EX_PROPAG => PROPAG
@@ -1302,15 +1302,23 @@
 !
       ELSEIF(IORDRH.EQ.1) THEN
 !
-        IF(LT.EQ.1.AND.ISOUSI.EQ.1) THEN
+        IF(LT.EQ.1.AND.ISOUSI.EQ.1
+     &            .AND.(DEBU.OR.TROUVE(36).NE.1)) THEN
           CALL OS( 'X=0     ' , X=DH )
         ENDIF
 !
       ELSEIF(IORDRH.EQ.2) THEN
 !
-        IF(LT.EQ.1.AND.ISOUSI.EQ.1) THEN
+        IF(LT.EQ.1.AND.ISOUSI.EQ.1
+     &            .AND.(DEBU.OR.TROUVE(36).NE.1)) THEN
           CALL OS( 'X=0     ' , X=DH )
+        ENDIF
+        IF(LT.EQ.1.AND.ISOUSI.EQ.1
+     &            .AND.(DEBU.OR.TROUVE(39).NE.1)) THEN
           CALL OS( 'X=0     ' , X=DHN)
+        ENDIF
+        IF(LT.LE.2.AND..NOT.DEBU.AND.TROUVE(36).EQ.1) THEN
+          CALL OS('X=CX    ' , X=DH , C=2.D0 )
         ENDIF
         IF (LT.GT.2) CALL OS('X=CX    ' , X=DH , C=2.D0 )
         CALL OS( 'X=X-Y   ' , X=DH , Y=DHN)
@@ -1339,8 +1347,12 @@
       ELSEIF(IORDRU.EQ.2) THEN
 !
         IF(LT.EQ.1.AND.ISOUSI.EQ.1) THEN
-          CALL OS( 'X=0     ' , X=DU )
-          CALL OS( 'X=0     ' , X=DV )
+          IF(DEBU.OR.TROUVE(37).NE.1) THEN
+            CALL OS( 'X=0     ' , X=DU )
+          ENDIF
+          IF(DEBU.OR.TROUVE(38).NE.1) THEN
+            CALL OS( 'X=0     ' , X=DV )
+          ENDIF
         ENDIF
         IF(ISOUSI.EQ.1) THEN
           CALL OS( 'X=Y+Z   ' , X=U , Y=UN , Z=DU )
