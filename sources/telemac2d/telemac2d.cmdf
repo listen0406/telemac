@@ -55,6 +55,7 @@ files: bief_def.f
   find_variable.f
   couple_mod.F
   declarations_telemac.f
+  declarations_halo.f
   bief_close_files.f
   inpoly.f
   read_config.f
@@ -565,6 +566,7 @@ files: bief_def.f
   sortie.f
   addtracer.f
   check_sortgai.f
+  set_halo.f
 
 [damocles]
 path: <root>|sources|utils|damocles

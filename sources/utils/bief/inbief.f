@@ -682,11 +682,12 @@
 !     &         MESH%ELTSEG%I,MESH%KP1BOR%I,MESH%NELBOR%I,MESH%NULONE%I,
 !     &         MESH%X%R,MESH%Y%R,IT1%I,IT2%I)
 !
-      CALL MAKE_ELTSUB(MESH%OPOSUB%I,MESH%NSEG,MESH%GLOSEG%MAXDIM1,
+      CALL MAKE_ELTSUB(MESH%OPOSUB%I,MESH%OPOPRO%I,MESH%NSEG,
+     &         MESH%GLOSEG%MAXDIM1,
      &         NELEM,NELMAX,IELMX,MESH%IKLE%I,NPOIN,NPLAN,
      &         NPTFR,MESH%NBOR%I,MESH%GLOSEG%I,
      &         MESH%ELTSEG%I,MESH%KP1BOR%I,MESH%NELBOR%I,MESH%NULONE%I,
-     &         MESH%X%R,MESH%Y%R,IT1%I,IT2%I)
+     &         MESH%X%R,MESH%Y%R,IT1%I,IT2%I,MESH)
 !
 !-----------------------------------------------------------------------
 !###< SEB @ PHD

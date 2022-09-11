@@ -46,6 +46,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
+  declarations_halo.f
   bief_close_files.f
   inpoly.f
   read_config.f
@@ -556,6 +557,7 @@ files: bief_def.f
   gettri.f
   slop10.f
   slopes.f
+  set_halo.f
 
 [damocles]
 path: <root>|sources|utils|damocles

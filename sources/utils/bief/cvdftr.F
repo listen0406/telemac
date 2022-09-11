@@ -645,12 +645,19 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
 !         ENDIF
 ! 4) Completing the left-hand-side AM1 := T4 + DT*AM1
          IF (NCSIZE.GT.1) THEN
-            CALL OS('X=X+YZ  ',X=AM1%D,Y=T4,Z=MESH%IFAC)
+            DO I = 1,T4%DIM1
+              AM1%D%R(I) = AM1%D%R(I) + T4%R(I) * MESH%IFAC%I(I)
+            END DO
          ELSE
             CALL OS('X=X+Y   ',X=AM1%D,Y=T4)
          END IF
 !-----------------------------------------------------------------------
 !     Construct the second member righthand side
+!
+!        SET HALO
+         IF (NCSIZE.GT.1) THEN
+           CALL SET_HALO(FN%R,MESH,MESH%NPOIN,MESH%NPOIN,1)
+         ENDIF
 !
          CALL OS( 'X=C     ' , X=SM , C=0.D0 )
 ! 1) Part proportional to 1-TETAT for semi-implicit tracer
@@ -670,11 +677,13 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
             CALL OS( 'X=X+YZ  ' , X=SM , Y=SMH , Z=FSCEXP )
          ENDIF
 
-! 5) Completing the right-hand-side RHS := hFN.T1 - DT*SM
+! 6) Completing the right-hand-side RHS := hFN.T1 - DT*SM
 C Next line has been moved from above
          CALL OS('X=YZ    ', X=T4, Y=T1, Z=HN )
          IF( NCSIZE.GT.1 ) THEN
-            CALL OS('X=YZ    ',X=T2,Y=FN,Z=MESH%IFAC)
+            DO I = 1,T2%DIM1
+              T2%R(I) = FN%R(I) * MESH%IFAC%I(I)
+            END DO
             CALL OS('X=X+YZ  ',X=SM,Y=T2,Z=T4)
          ELSE
             CALL OS('X=X+YZ  ',X=SM,Y=FN,Z=T4)

@@ -46,6 +46,7 @@
 !      USE DECLARATIONS_TELEMAC2D, ONLY : GRAV
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_HALO
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -63,12 +64,12 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER :: IELEM,IP,P1,P2,P3,JELEM,O1,O2,O3
+      INTEGER :: IELEM,IP,P1,P2,P3,JELEM,O1,O2,O3,jpro
       DOUBLE PRECISION :: X1,Y1,X2,Y2,X3,Y3, dZ1,dZ2,dZ3
       DOUBLE PRECISION :: XM,YM,dZM, XC,YC
       DOUBLE PRECISION :: NX,NY,MODN,TX,TY,TZ
       DOUBLE PRECISION :: UM,VM,UdotN
-      DOUBLE PRECISION :: AM,AP,dW,MOD1,MOD2, FM,DX2,DX3,DY2,DY3
+      DOUBLE PRECISION :: AM,AP,dW,FM,DX2,DX3,DY2,DY3
       DOUBLE PRECISION :: DF1,DF2,DFA,DFB,DF1A,DF1B,DF2A,DF2B
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -145,17 +146,30 @@
             NX   = NX/MODN
             NY   = NY/MODN
             JELEM = MESH%OPOSUB%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
+            jpro = ipid
+            if (ncsize.eq.1) then
+              jpro = MESH%OPOPRO%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
+            endif
             DF1 = 0.D0
             IF( JELEM.EQ.0 ) JELEM = IELEM
-            O1 = MESH%IKLE%I(JELEM+0*NELEM)
-            O2 = MESH%IKLE%I(JELEM+1*NELEM)
-            O3 = MESH%IKLE%I(JELEM+2*NELEM)
-            DX2 = MESH%X%R(O2)-MESH%X%R(O1)
-            DY2 = MESH%Y%R(O2)-MESH%Y%R(O1)
-            DX3 = MESH%X%R(O3)-MESH%X%R(O1)
-            DY3 = MESH%Y%R(O3)-MESH%Y%R(O1)
-            DFA = F(O2)-F(O1)
-            DFB = F(O3)-F(O1)
+            if ((ncsize.eq.1).and.(jpro.ne.ipid)) then
+              dx2 = x2_list(jelem)-x1_list(jelem)
+              dy2 = y2_list(jelem)-y1_list(jelem)
+              dx3 = x3_list(jelem)-x1_list(jelem)
+              dy3 = y3_list(jelem)-y1_list(jelem)
+              dfa = fc2_list(jelem,1)-fc1_list(jelem,1)
+              dfb = fc3_list(jelem,1)-fc1_list(jelem,1)
+            else
+              O1 = MESH%IKLE%I(JELEM+0*NELEM)
+              O2 = MESH%IKLE%I(JELEM+1*NELEM)
+              O3 = MESH%IKLE%I(JELEM+2*NELEM)
+              DX2 = MESH%X%R(O2)-MESH%X%R(O1)
+              DY2 = MESH%Y%R(O2)-MESH%Y%R(O1)
+              DX3 = MESH%X%R(O3)-MESH%X%R(O1)
+              DY3 = MESH%Y%R(O3)-MESH%Y%R(O1)
+              DFA = F(O2)-F(O1)
+              DFB = F(O3)-F(O1)
+            endif
             DF1A = (FM-F(P1))/MODN
             DF1B = (DFA*DY3-DY2*DFB)/(DX2*DY3-DY2*DX3) * NX +
      &             (DX2*DFB-DFA*DX3)/(DX2*DY3-DY2*DX3) * NY
@@ -173,17 +187,30 @@
             NX   = NX/MODN
             NY   = NY/MODN
             JELEM = MESH%OPOSUB%I(IELEM+(2*(MOD(IP,3)+1)-2)*NELEM)
+            jpro = ipid
+            if (ncsize.eq.1) then
+              jpro = MESH%OPOPRO%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
+            endif
             DF2 = 0.D0
             IF( JELEM.EQ.0 ) JELEM = IELEM
-            O1 = MESH%IKLE%I(JELEM+0*NELEM)
-            O2 = MESH%IKLE%I(JELEM+1*NELEM)
-            O3 = MESH%IKLE%I(JELEM+2*NELEM)
-            DX2 = MESH%X%R(O2)-MESH%X%R(O1)
-            DY2 = MESH%Y%R(O2)-MESH%Y%R(O1)
-            DX3 = MESH%X%R(O3)-MESH%X%R(O1)
-            DY3 = MESH%Y%R(O3)-MESH%Y%R(O1)
-            DFA = F(O2)-F(O1)
-            DFB = F(O3)-F(O1)
+            if ((ncsize.eq.1).and.(jpro.ne.ipid)) then
+              dx2 = x2_list(jelem)-x1_list(jelem)
+              dy2 = y2_list(jelem)-y1_list(jelem)
+              dx3 = x3_list(jelem)-x1_list(jelem)
+              dy3 = y3_list(jelem)-y1_list(jelem)
+              dfa = fc2_list(jelem,1)-fc1_list(jelem,1)
+              dfb = fc3_list(jelem,1)-fc1_list(jelem,1)
+            else
+              O1 = MESH%IKLE%I(JELEM+0*NELEM)
+              O2 = MESH%IKLE%I(JELEM+1*NELEM)
+              O3 = MESH%IKLE%I(JELEM+2*NELEM)
+              DX2 = MESH%X%R(O2)-MESH%X%R(O1)
+              DY2 = MESH%Y%R(O2)-MESH%Y%R(O1)
+              DX3 = MESH%X%R(O3)-MESH%X%R(O1)
+              DY3 = MESH%Y%R(O3)-MESH%Y%R(O1)
+              DFA = F(O2)-F(O1)
+              DFB = F(O3)-F(O1)
+            endif
             DF2A = (FM-F(P2))/MODN
             DF2B = (DFA*DY3-DY2*DFB)/(DX2*DY3-DY2*DX3) * NX +
      &             (DX2*DFB-DFA*DX3)/(DX2*DY3-DY2*DX3) * NY
