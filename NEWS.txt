@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+WAQTEL: fix wrong 3D equations in WAQTEL for O2, BIOMASS and EUTRO
+
 TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
 culverts
 
