@@ -533,6 +533,7 @@ class Study():
         stdin = stdin.replace('<time>', time)
         stdin = stdin.replace('<queue>', options.hpc_queue)
         stdin = stdin.replace('<walltime>', options.walltime)
+        stdin = stdin.replace('<project>', options.project)
         stdin = stdin.replace('<codename>', self.code_name)
         stdin = stdin.replace('\n ', '\n')
         stdin = stdin.replace('<wdir>', self.case_dir)
