@@ -133,6 +133,9 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
                       'Prescribed UV and H (5,6,6)':     [5, 6, 6],
                       'Incident waves (1,1,1)':          [1, 1, 1],
                       'Custom (0,0,0)':                  [0, 0, 0],
+                      'Closed walls U=0 (2,0,2)':        [2, 0, 2],
+                      'Closed walls V=0 (2,2,0)':        [2, 2, 0],
+                      'Closed walls U=V=0 (2,0,0)':      [2, 0, 0],
                       'Free boundaries (4,4,4)':         [4, 4, 4],
                       'Reflection':                      [8, 4, 4]}
     label_bool = [False for i in range(len(bnd_types_dict))]
