@@ -156,6 +156,10 @@ def add_runcode_argument(parser, module=None):
         dest="use_link", default=False,
         help="Will use link instead of copy in the temporary folder"
              " (Unix system only)")
+    parser.add_argument(
+        "--gretel-method",
+        dest="gretel_method", default=1, type=int,
+        help="Set the gretel method to be used for merging data, default is 1")
 
     if module == "mascaret" or module == None:
         parser.add_argument(
