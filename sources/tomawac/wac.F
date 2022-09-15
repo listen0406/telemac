@@ -455,7 +455,6 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
                 CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
-!     WORK ARRAY UNTIL CALL ECRSPE BELOW
      &               TRA32, NPOIN2, NDIRE,NF)
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
@@ -527,6 +526,14 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE WIPJ'
 !
 !     WAVE ENHANCED MIXING
+              CALL TOTNRJ( VARIAN, TSTOT, NF, NDIRE, NPOIN2)
+              DO IP=1,NPOIN2
+                IF (VARIAN(IP).GE.0) THEN
+                  TRA38(IP)=4.D0*SQRT(VARIAN(IP))
+                ELSE
+                  TRA38(IP)=0
+                ENDIF   
+              ENDDO
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISSK'
               CALL FDISSK( CPL_WAC_DATA%FDKW%R, NPOIN2, NDIRE, F,
      &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, TRA38, TRA37,
@@ -534,12 +541,17 @@
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISSK'
 
 !     FRICTION COEFFICIENT - WAVES+CURRENTS
-
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VITFON'
               CALL VITFON(VIFOND, TSTOT, XK, NF,
      &             NPOIN2,NDIRE)
-              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRIC3D'
 !     MODIFIED COEFFICIENT TO TAKE INTO ACCOUNT WAVES+CURRENTS
+              CALL TETMOY( TRA32, TSTOT, NDIRE, NF  , NPOIN2)
+              IF(TRIGO) THEN
+                DO IP=1,NPOIN2
+                  TRA32(IP)=(PISUR2-TRA32(IP))
+                ENDDO
+              ENDIF
+              IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRIC3D'
               CALL FRIC3D
      &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA32,
      &             CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, VIFOND)
