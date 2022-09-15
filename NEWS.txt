@@ -1,6 +1,11 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: Transform 3 keywords to arrays:
+- ACCURACY FOR DIFFUSION OF TRACERS
+- MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS
+- OPTION OF SOLVER FOR DIFFUSION OF TRACERS
+
 Python: GRETEL method for merging data can now be specified through runcode.py.
 
 TOMAWAC: fix results of coupling with TELEMAC3D change with graphic output
