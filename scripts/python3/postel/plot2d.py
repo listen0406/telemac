@@ -150,7 +150,7 @@ def plot2d_annotate_bnd(axe, tri, bnd_info,
         for key in sorted(bnd_types_dict.keys()):
             item = bnd_types_dict[key]
             if bc_type == item:
-                colori = colors[idx]
+                colori = colors[idx%len(colors)]
                 # Adding to legends if never added
                 if not label_bool[idx]:
                     label_bool[idx] = True
