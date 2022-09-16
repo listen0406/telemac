@@ -1,4 +1,4 @@
-Latest developments on main
+Release V8P4R0 (01/12/2022)
 ===========================
 
 Python: the compilation system has been fixed to use a more standard way of
