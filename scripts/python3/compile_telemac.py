@@ -132,7 +132,6 @@ Work with all active configurations.
         cfg_opt = cfg.get('options', [])
         if 'api' in cfg_opt:
             compile_api_files(silent=not options.verbose,
-                              static='static' in cfg_opt,
                               hermes_only='hermes_only' in cfg_opt)
 
     print('\n\nMy work is done\n\n')

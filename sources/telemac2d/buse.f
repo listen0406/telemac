@@ -11,7 +11,7 @@
      & NPTSCE,NPOIN2,KSCE)
 !
 !***********************************************************************
-! TELEMAC2D   V7P3
+! TELEMAC2D   V8P4
 !***********************************************************************
 !
 !Brief    TREATS CULVERTS/TUBES (OR BRIDGES) IN CHARGE
@@ -56,6 +56,12 @@
 !+        V7P3
 !+     Correct the formulation 1 (Carlier) so that it falls back to a
 !+     siphon formula when necessary
+!
+!History M. SECHER, T. VIARD, L. MESQUITA (EDF CIH)
+!+        04/07/2022
+!+        V8P4
+!+     Fix possible negative terms under square roots in both
+!+     formulations
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
@@ -257,11 +263,18 @@
                 ELSE
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
-!AP                IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
-                IF(S1.GE.(RD2+H2).AND.S2.LT.(RD2+H2)) THEN
-                  Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
-     &              /(1.D0+CE1+L))
+                IF(S1.GE.(RD2+H1).AND.S2.LT.(RD2+H2)) THEN
+!               > PARTIALLY PRESSURIZED FLOW
+                  IF(S1.GE.(RD2+H2)) THEN
+!                   POSITIVE SLOPE FROM 1 TO 2
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
+     &                                     /(1.D0+CE1+L))
+                  ELSE
+!                   NEGATIVE SLOPE FROM 1 TO 2
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(1.D0+CE1+L))
+                  ENDIF
                 ELSE
+!               > FULLY PRESSURIZED FLOW
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF
               ENDIF
@@ -298,9 +311,17 @@
                   SECBUS(N) = LARG*HAUT1
                 ENDIF
                 IF(S2.GE.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
-     &              /(1.D0+CE2+L))
+!               > PARTIALLY PRESSURIZED FLOW
+                  IF(S2.GE.(RD1+H1)) THEN
+!                   POSITIVE SLOPE FROM 2 TO 1
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
+     &                                      /(1.D0+CE2+L))
+                  ELSE
+!                   NEGATIVE SLOPE FROM 2 TO 1
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(1.D0+CE2+L))
+                  ENDIF
                 ELSE
+!               > FULLY PRESSURIZED FLOW
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
                 ENDIF
               ENDIF
@@ -389,8 +410,15 @@
                   ELSE
                     SECBUS(N) = LARG*HAUT1
                   ENDIF
-                  Q = SECBUS(N)
-     &               *SQRT(2.D0*GRAV*(S1-(RD2+HAUT))/(CE1+L+CS2+TRASH))
+!                 POSITIVE SLOPE FROM 1 TO 2
+                  IF(S1.GT.(RD2+HAUT)) THEN
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+HAUT))
+     &                                     /(CE1+L+CS2+TRASH))
+!                 NEGATIVE SLOPE FROM 1 TO 2
+                  ELSE
+                    Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)
+     &                                     /(CE1+L+CS2+TRASH))
+                  ENDIF
 !             FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT1) THEN
                   FTYP=5
@@ -486,8 +514,15 @@
                   ELSE
                     SECBUS(N) = LARG*HAUT2
                   ENDIF
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
-     &                                         /(CE2+VALVE+L+CS1+TRASH))
+!                 POSITIVE SLOPE FROM 2 TO 1
+                  IF(S2.GT.(RD1+HAUT)) THEN
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
+     &                                      /(CE2+VALVE+L+CS1+TRASH))
+!                 NEGATIVE SLOPE FROM 1 TO 2
+                  ELSE
+                    Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
+     &                                      /(CE2+VALVE+L+CS1+TRASH))
+                  ENDIF
 !                 FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT2) THEN
                   FTYP=-5

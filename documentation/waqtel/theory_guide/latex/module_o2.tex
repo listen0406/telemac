@@ -357,7 +357,7 @@ where $k_4$ the kinetic constant of nitrification (d$^{-1}$),
 a parameter of the model.
 In the O$_2$ model, the ammonia load is considered to be an independent variable.\\
 
-\section{Solved equation}
+\section{Solved equation in 2D}
 
 The concentration of dissolved oxygen [O$_2$] (in mgO$_2$/l) changes
 according to the effect of sources:
@@ -379,15 +379,15 @@ $$  [\lambda] = \frac{1}{86400}
      0   &  0    & -k_4
   \end{pmatrix}
 $$
-  
+
 $$
-  [\mu] = 
+  [\mu] =
   \begin{pmatrix}
      0  & 0 & 0 \\
      0  & 0 & 0 \\
      0  & 0 & 0
   \end{pmatrix}
-$$  
+$$
 
 (Note: Division by 86,400 scales down the time to one second).\\
 
@@ -399,4 +399,50 @@ The only non-zeros terms $ \lambda_1^0$ and $ \mu_1^0$ are:
 
 \begin{equation}
   \mu_1^0 = -\frac{BEN_T}{86400}.
+\end{equation}
+
+\section{Solved equation in 3D}
+
+The concentration of dissolved oxygen [O$_2$] (in mgO$_2$/l) changes
+according to the effect of sources:
+
+\begin{equation}
+  F([O_2]) = k_2 (C_s - [O_2]) -k_1 [L] - k_4 [NH_4] + (P - R) \Delta z - BEN_T.
+\end{equation}
+
+with $\Delta z$ half height of the top layer cells (at the free surface).
+
+Using the terminology and notations of section \ref{waq_models}
+and setting $C_1$ = [O$_2$], $C_2$ = [L] and $C_3$ = [NH$_4$],
+the matrices [$ \lambda $] and [$ \mu $]
+%containing the coefficients $\lambda_i^j$ and $ \mu_i^j$
+are written as:\\
+
+$$  [\lambda] = \frac{1}{86400}
+  \begin{pmatrix}
+    -k_2 & -k_1  & -k_4 \\
+     0   & -k_1  & 0    \\
+     0   &  0    & -k_4
+  \end{pmatrix}
+$$
+
+$$
+  [\mu] =
+  \begin{pmatrix}
+     0  & 0 & 0 \\
+     0  & 0 & 0 \\
+     0  & 0 & 0
+  \end{pmatrix}
+$$
+
+(Note: Division by 86,400 scales down the time to one second).\\
+
+The only non-zeros terms $ \lambda_1^0$ and $ \mu_1^0$ are:
+
+\begin{equation}
+  \lambda_1^0 = \frac{k_2 C_s + (P - R) \Delta z - BEN_T}{86400},
+\end{equation}
+
+\begin{equation}
+  \mu_1^0 = 0.
 \end{equation}
