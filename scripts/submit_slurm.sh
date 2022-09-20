@@ -2,9 +2,14 @@
 
 id_log=$1
 
-if [[ $# -eq 1 ]]; then
+if [[ $# -eq 2 ]]; then
   cp HPC_STDIN ../
   cd ../
+fi
+
+# Set the WCKey if provided
+if [[ ! -z $2 ]]; then
+  export SBATCH_WCKEY=$2
 fi
 
 ret=`sbatch < HPC_STDIN > err.log 2>&1`
@@ -33,10 +38,10 @@ while [[ $err -ne 0 ]]; do
 done
 ret=`cat err.log`
 id=`echo $ret|tr ' ' '\n'|tail -n 1`
-if [[ $# -eq 1 ]]; then
+if [[ $# -eq 2 ]]; then
   dir=`readlink -f .`
 else
-  dir=$2
+  dir=$3
 fi
 echo "$id;$dir" >> $id_log
 cat err.log
