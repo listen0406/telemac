@@ -481,6 +481,9 @@ class Study():
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
         else:
             hpccmd = hpccmd.replace('<id_log>', 'id.log')
+        
+        hpccmd = hpccmd.replace('<project>', options.project)
+
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
         if hpcjob != '' and job_id != '':
@@ -533,7 +536,6 @@ class Study():
         stdin = stdin.replace('<time>', time)
         stdin = stdin.replace('<queue>', options.hpc_queue)
         stdin = stdin.replace('<walltime>', options.walltime)
-        stdin = stdin.replace('<project>', options.project)
         stdin = stdin.replace('<codename>', self.code_name)
         stdin = stdin.replace('\n ', '\n')
         stdin = stdin.replace('<wdir>', self.case_dir)
@@ -560,6 +562,8 @@ class Study():
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
         else:
             hpccmd = hpccmd.replace('<id_log>', 'id.log')
+
+        hpccmd = hpccmd.replace('<project>', options.project)
 
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])

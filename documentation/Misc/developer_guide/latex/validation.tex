@@ -200,15 +200,18 @@ readability, however it should be a one-liner):
 \begin{lstlisting}[language=bash]
 cp HPC_STDIN ../;
 cd ../;
-ret=`sbatch --wckey="P119C:TELEMAC_SYSTEM" < HPC_STDIN`;
+ret=`sbatch --wckey=<project> < HPC_STDIN`;
 id=`echo $ret|tr ' ' '\n'|tail -n 1`;
 dir=`readlink -f .`;
 echo "$id;$dir" >> <id_log>;
 echo $ret
 \end{lstlisting}
 
-\verb!<id_log>! will be replace by the options in \verb!validate_telemac.py! if
-given otherwise it we be replace by 'id.log'.
+\verb!<project>! will be replaced by the \verb!--project! option from
+\verb!validate_telemac.py! if given.
+
+\verb!<id_log>! will be replaced by the \verb!--id-log! option from
+\verb!validate_telemac.py! if given, otherwise it we be replaced by 'id.log'.
 
 Here is an extract of what the file containing the id looks like (the paths
 have been shortened to find in the documentation):

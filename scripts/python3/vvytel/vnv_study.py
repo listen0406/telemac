@@ -670,14 +670,15 @@ class AbstractVnvStudy(ABC):
                     name, command['cmd']))
                 hpc_cmd = get_hpc_cmd(cfg['HPC']).replace(
                     '<root>', cfg['root'])
-                custom_path = 'cmd:{}:{}'.format(self.file_name, name)
-
+                
                 if 'id_log' in self.options:
-                    hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log
-                                              + ' ' + custom_path)
+                    hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log)
                 else:
-                    hpc_cmd = hpc_cmd.replace(
-                        '<id_log>', 'id.log '+custom_path)
+                    hpc_cmd = hpc_cmd.replace('<id_log>', 'id.log')
+
+                hpc_cmd = hpc_cmd.replace('<project>', self.options.project)
+
+                hpc_cmd = hpc_cmd + f' cmd:{self.file_name}:{name}'
                 stdin_file = cfg['HPC']['STDIN'][0]    # only one key for now
                 stdin = cfg['HPC']['STDIN'][1]
                 stdin = stdin.replace('<root>', cfg['root'])
@@ -691,7 +692,6 @@ class AbstractVnvStudy(ABC):
                 stdin = stdin.replace('<time>', ttime)
                 stdin = stdin.replace('<queue>', self.options.hpc_queue)
                 stdin = stdin.replace('<walltime>', self.options.walltime)
-                stdin = stdin.replace('<project>', self.options.project)
                 stdin = stdin.replace('\n ', '\n')
                 # Setting command
                 stdin = stdin.replace('<mpi_cmdexec>', command['cmd'])
