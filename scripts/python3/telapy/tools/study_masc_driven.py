@@ -1056,13 +1056,13 @@ class MascaretStudy():
             if 'shift_chronicle' in b_c:
                 if x_val.typecode == 1 or x_val.typecode == 2:
                     x_shift = copy.deepcopy(x_val.value)
+                    b_shift = np.atleast_1d(b_c['shift_chronicle'])[0]
                     for t in titer:
-                        t_shift = x_val.taxis[t] + b_c['shift_chronicle']
-                        if b_c['shift_chronicle'] < 0.:
+                        t_shift = x_val.taxis[t] + b_shift
+                        if b_shift < 0.:
                             if t_shift < 0:
                                 continue
-                            ind = [k for k, bck in enumerate(x_val.taxis) if
-                                   bck < t_shift][-1]
+                            ind = np.searchsorted(x_val.taxis, t_shift, side='left') - 1
                             if t == x_val.size_bc - 1:
                                 x_shift[ind + 1:] = x_val.value[-1]
                             slope = (x_val.value[t] - x_val.value[t - 1]) / \
@@ -1074,8 +1074,7 @@ class MascaretStudy():
                         else:
                             if t_shift > x_val.taxis[-1]:
                                 break
-                            ind = [k for k, bck in enumerate(x_val.taxis)
-                                   if bck < t_shift][-1]
+                            ind = np.searchsorted(x_val.taxis, t_shift, side='left') - 1
                             if t == 0:
                                 x_shift[:ind + 1] = x_val.value[0]
                             slope = (x_val.value[t + 1] - x_val.value[t]) / \
