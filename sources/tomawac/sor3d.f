@@ -62,7 +62,7 @@
       USE BIEF
       USE INTERFACE_HERMES
 !
-      USE DECLARATIONS_TOMAWAC, ONLY : STRA31,STRA32,LUGEO,FMTGEO,LURBI,
+      USE DECLARATIONS_TOMAWAC, ONLY : STRA40,STRA41,LUGEO,FMTGEO,LURBI,
      & FMTRBI,AT, UC, VC, UV, VV, DEPTH
       USE INTERFACE_TOMAWAC, EX_SOR3D => SOR3D
       USE DECLARATIONS_SPECIAL
@@ -142,7 +142,7 @@
      &                NDIRE,      ! NUMBER OF PLANES
      &                DATE,       ! START DATE
      &                TIME,       ! START TIME
-     &                STRA31,STRA32,
+     &                STRA40,STRA41,
      &                NCSIZE.GT.1, NPTIR,
      &                NGEO=LUGEO,
      &                GEOFORMAT=FMTGEO)
