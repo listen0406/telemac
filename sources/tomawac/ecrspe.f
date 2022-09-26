@@ -98,7 +98,7 @@
       USE BIEF
 !
       USE INTERFACE_HERMES
-      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI,STRA31,STRA32, TETA, FREQ,
+      USE DECLARATIONS_TOMAWAC, ONLY : DEUPI, STRA40,STRA41, TETA, FREQ,
      &    TITCAS, AT, LUSPE, NAMSPE, LULEO, FMTLEO, NAMLEO
 !
       USE DECLARATIONS_SPECIAL
@@ -274,7 +274,7 @@
      &           1,             ! NUMBER OF PLANES
      &           DATE,          ! START DATE
      &           TIME,          ! START TIME
-     &           STRA31,STRA32, !
+     &           STRA40,STRA41, !
      &           .FALSE., 0) ! PARALL, NPTIR
           ENDIF
 !

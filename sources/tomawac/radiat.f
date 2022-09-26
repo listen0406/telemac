@@ -202,11 +202,11 @@
 !.............................. ! SPHERICAL COORDINATE SYSTEM !
 !                               +-----------------------------+
         DO IP=1,NPOIN2
-          TRA31(IP)=1.0D0/COSF(IP)
+          TRA40(IP)=1.0D0/COSF(IP)
         ENDDO
-        CALL OV('X=CYZ    ',X=DSXXDX, Y=DSXXDX, Z=TRA31, C=SR,
+        CALL OV('X=CYZ    ',X=DSXXDX, Y=DSXXDX, Z=TRA40, C=SR,
      &          DIM1=NPOIN2)
-        CALL OV('X=CYZ    ',X=DSXYDX, Y=DSXYDX, Z=TRA31, C=SR,
+        CALL OV('X=CYZ    ',X=DSXYDX, Y=DSXYDX, Z=TRA40, C=SR,
      &          DIM1=NPOIN2)
         CALL OV('X=CY     ',X=DSYYDY, Y=DSYYDY, C=SR, DIM1=NPOIN2)
         CALL OV('X=CY     ',X=DSXYDY, Y=DSXYDY, C=SR, DIM1=NPOIN2)
