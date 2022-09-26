@@ -171,7 +171,7 @@
      &                  1,             ! NOMBRE DE PLAN /NA/
      &                  DATE,          ! DATE DEBUT
      &                  TIME,          ! HEURE DEBUT
-     &                  STRA31,STRA32, ! WORKING ARRAYS
+     &                  STRA40, STRA41,! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=LUGEO,
      &                  GEOFORMAT=FMTGEO)

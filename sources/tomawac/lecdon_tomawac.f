@@ -382,7 +382,7 @@
       DECAL  = MOTREA( ADRESS(2, 15) )
       ZVENT  = MOTREA( ADRESS(2, 16) )
       CDRAG  = MOTREA( ADRESS(2, 17) )
-      HM0    = MOTREA( ADRESS(2, 18) )
+      HM0I   = MOTREA( ADRESS(2, 18) )
       FPIC   = MOTREA( ADRESS(2, 19) )
       GAMMA  = MOTREA( ADRESS(2, 20) )
       SIGMAA = MOTREA( ADRESS(2, 21) )

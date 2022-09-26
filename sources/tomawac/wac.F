@@ -454,8 +454,8 @@
             IF(COURAN.OR.PART.EQ.WAC_CPL_RUN) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               IF(LT.GE.GRADEB.AND.MOD(LT-GRADEB,GRAPRD).EQ.0) THEN
-                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA31,
-     &               TRA32, NPOIN2, NDIRE,NF)
+                CALL TRANSF(TSTOT, F,   XK, ITR11, ITR12,ITR13, TRA40,
+     &               TRA41, NPOIN2, NDIRE,NF)
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
             ENDIF
@@ -496,8 +496,7 @@
             IF(CPL_WAC_DATA%COUPL3D) THEN
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE TRANSF'
               CALL TRANSF(TSTOT, F,    XK,    ITR11, ITR12,ITR13,
-!     WORK ARRAY UNTIL CALL ECRSPE BELOW TRA32 IS USED IN FRIC3D
-     &        TRA31, TRA32, NPOIN2, NDIRE, NF)
+     &        TRA40, TRA41, NPOIN2, NDIRE, NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE TRANSF'
 !     DISSIPATION DUE TO DEPTH-INDUCED WAVE BREAKING
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISS3D'
@@ -529,14 +528,14 @@
               CALL TOTNRJ( VARIAN, TSTOT, NF, NDIRE, NPOIN2)
               DO IP=1,NPOIN2
                 IF (VARIAN(IP).GE.0) THEN
-                  TRA38(IP)=4.D0*SQRT(VARIAN(IP))
+                  HM0(IP)=4.D0*SQRT(VARIAN(IP))
                 ELSE
-                  TRA38(IP)=0
+                  HM0(IP)=0
                 ENDIF   
               ENDDO
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FDISSK'
               CALL FDISSK( CPL_WAC_DATA%FDKW%R, NPOIN2, NDIRE, F,
-     &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, TRA38, TRA37,
+     &             CPL_WAC_DATA%ZTELW%R,CPL_WAC_DATA%NZW, HM0, TRA37,
      &             NF)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FDISSK'
 
@@ -545,15 +544,15 @@
               CALL VITFON(VIFOND, TSTOT, XK, NF,
      &             NPOIN2,NDIRE)
 !     MODIFIED COEFFICIENT TO TAKE INTO ACCOUNT WAVES+CURRENTS
-              CALL TETMOY( TRA32, TSTOT, NDIRE, NF  , NPOIN2)
+              CALL TETMOY( TRA40, TSTOT, NDIRE, NF  , NPOIN2)
               IF(TRIGO) THEN
                 DO IP=1,NPOIN2
-                  TRA32(IP)=(PISUR2-TRA32(IP))
+                  TRA40(IP)=(PISUR2-TRA40(IP))
                 ENDDO
               ENDIF
               IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE FRIC3D'
               CALL FRIC3D
-     &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA32,
+     &             ( CPL_WAC_DATA%CFWCW, NPOIN2, TRA40,
      &             CPL_WAC_DATA%U_TEL, CPL_WAC_DATA%V_TEL, VIFOND)
               IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE FRIC3D'
 !     SURFACE STRESS DUE TO WIND INPUT ENERGY AND WHITECAPPING
@@ -586,7 +585,7 @@
 !     OF THE PRINTS TO RESULT FILE, WHICH IS NOT MANDATORY
 !
 !     STSTOT WORK ARRAY (ABSOLUTE FREQUENCY) IN ALL THIS IF BLOCK
-            CALL TRANSF(TSTOT, F, XK, ITR11, ITR12,ITR13, TRA31, TRA32,
+            CALL TRANSF(TSTOT, F, XK, ITR11, ITR12,ITR13, TRA40, TRA41,
      &           NPOIN2,NDIRE, NF)
             CALL RADIAT(CPL_WAC_DATA%FX_WAC%R, CPL_WAC_DATA%FY_WAC%R,
      &           XK, TSTOT, CG, TSDER, TRA36, TRA37, TRA38, TRA39)

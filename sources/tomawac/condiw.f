@@ -274,13 +274,13 @@
 !       SPECTRUM is NULL
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
      &              NDIRE, NF, 0, DEPTH, FRABI)
       ELSE
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
      &              NDIRE, NF, INISPE, DEPTH, FRABI)
       ENDIF
