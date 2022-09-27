@@ -98,6 +98,7 @@
         TYPE(BIEF_OBJ), POINTER :: DH
         TYPE(BIEF_OBJ), POINTER :: DU
         TYPE(BIEF_OBJ), POINTER :: DV
+        TYPE(BIEF_OBJ), POINTER :: DHN
 !
         INTEGER, POINTER :: DEBUG
         ! LIST OF ALL THE VARIABLE FOR STATE
@@ -176,6 +177,7 @@
         DOUBLE PRECISION, POINTER :: ALPHA
         DOUBLE PRECISION, POINTER :: XKV0(:)
         DOUBLE PRECISION, POINTER :: KSPRATIO
+        TYPE(BIEF_OBJ), POINTER :: SEC_R
         ! <new_var>
       END TYPE ! MODEL_T2D
 !
@@ -259,6 +261,7 @@
         INSTANCE_LIST_T2D(ID)%V      =>  V
         INSTANCE_LIST_T2D(ID)%DU     =>  DU
         INSTANCE_LIST_T2D(ID)%DV     =>  DV
+        INSTANCE_LIST_T2D(ID)%DHN    => DHN
         INSTANCE_LIST_T2D(ID)%CHESTR =>  CHESTR
         ! For allocatable arrays nag crashes if we try to point towards
         ! an unallocated array
@@ -411,6 +414,7 @@
         INSTANCE_LIST_T2D(ID)%ALPHA => ALPHA
         INSTANCE_LIST_T2D(ID)%XKV0 => XKV0
         INSTANCE_LIST_T2D(ID)%KSPRATIO => KSPRATIO
+        INSTANCE_LIST_T2D(ID)%SEC_R => SEC_R
         ! <new_link>
 
       END SUBROUTINE UPDATE_INSTANCE_T2D

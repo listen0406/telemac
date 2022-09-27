@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=122
+        INTEGER, PARAMETER :: NB_VAR_T2D=124
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -146,8 +146,12 @@
           VALEUR = INST%DU%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYV') THEN
           VALEUR = INST%DV%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          VALEUR = INST%DHN%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           VALEUR = INST%VISCSA%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          VALEUR = INST%SEC_R%R(INDEX1)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -273,8 +277,12 @@
           INST%DU%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYV') THEN
           INST%DV%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          INST%DHN%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           INST%VISCSA%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          INST%SEC_R%R(INDEX1) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -467,9 +475,15 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYV') THEN
           VALEUR(1:SIZE(INST%DV%R)) =
      &     INST%DV%R(1:SIZE(INST%DV%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          VALEUR(1:SIZE(INST%DHN%R)) =
+     &     INST%DHN%R(1:SIZE(INST%DHN%R))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           VALEUR(1:SIZE(INST%VISCSA%R)) =
      &     INST%VISCSA%R(1:SIZE(INST%VISCSA%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          VALEUR(1:SIZE(INST%SEC_R%R)) =
+     &     INST%SEC_R%R(1:SIZE(INST%SEC_R%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -599,9 +613,15 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYV') THEN
           INST%DV%R(1:SIZE(INST%DV%R)) =
      &     VALEUR(1:SIZE(INST%DV%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          INST%DHN%R(1:SIZE(INST%DHN%R)) =
+     &     VALEUR(1:SIZE(INST%DHN%R))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           INST%VISCSA%R(1:SIZE(INST%VISCSA%R)) =
      &     VALEUR(1:SIZE(INST%VISCSA%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          INST%SEC_R%R(1:SIZE(INST%SEC_R%R)) =
+     &     VALEUR(1:SIZE(INST%SEC_R%R))
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1413,8 +1433,12 @@
           DIM1 = INST%DU%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYV') THEN
           DIM1 = INST%DV%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          DIM1 = INST%DHN%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           DIM1 = INST%VISCSA%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          DIM1 = INST%SEC_R%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -2197,6 +2221,12 @@
           NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCWATERDEPTHN') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VISCSA') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -2213,6 +2243,12 @@
           VARTYPE = 'INTEGER'
           READONLY = .FALSE.
           NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
         ! <get_var_type>
@@ -2640,6 +2676,9 @@
           VNAME_T2D(I) = 'MODEL.INCVELOCITYV'
           VINFO_T2D(I) = 'INCREASE OF VELOCITY V'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.INCWATERDEPTHN'
+          VINFO_T2D(I) = 'INCREASE OF WATER DEPTH AT TN'
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.VISCSA'
           VINFO_T2D(I) = 'VISCOSITY OF SPALART-ALLMARAS'
           I = I + 1
@@ -2648,6 +2687,9 @@
           I = I + 1
           VNAME_T2D(I) = 'MODEL.RESTART_RECORD'
           VINFO_T2D(I) = 'RECORD NUMBER IN RESTART FILE'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.SEC_R'
+          VINFO_T2D(I) = 'REVERSE OF LOCAL RADIUS'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
