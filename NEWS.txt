@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TOMAWAC: Initialize current in case of tide in case there would not be any
+current in tidal file
+
 Python: the compilation system has been fixed to use a more standard way of
 linking library. This fixes Linux binaries generation in dynamic mode and
 removes the need to specify "dyn" or "static" as a build option.
