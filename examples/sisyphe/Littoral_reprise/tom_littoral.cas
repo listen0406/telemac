@@ -19,9 +19,9 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS= 100
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
 TITLE = 'LITTORAL'
-PERIOD FOR GRAPHIC PRINTOUTS = 1
+PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS = 'HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY'
-PERIOD FOR LISTING PRINTOUTS = 10
+PERIOD FOR LISTING PRINTOUTS = 20
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
@@ -61,10 +61,7 @@ INFINITE DEPTH = NO
 CONSIDERATION OF SOURCE TERMS = YES
 CONSIDERATION OF A WIND = NO
 BOTTOM FRICTION DISSIPATION = 1
-/COEFFICIENT DE FROTTEMENT SUR LE FOND = 0.042
-/ Valeur par defaut: 0.038
 /===========DEFERLEMENT
 NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
-/=========== 2 : Thornton et Guza (1983)
 DEPTH-INDUCED BREAKING DISSIPATION = 1

@@ -11,7 +11,7 @@ PUNCTUAL RESULTS FILE = 'tom_fetch_lim_id.spe'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
-TITLE = 'FETCH LIMITED TEST-CASE CONSTANT WIND 20 M/S'
+TITLE = 'FETCH LIMITED TEST-CASE CONSTANT WIND 20 M/S INFINITE DEPTH'
 PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 'WD,HM0,DMOY,SPD,FM01,FPD,FPR5,TMOY,TPR5,VX,VY,US'

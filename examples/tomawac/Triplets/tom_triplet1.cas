@@ -10,7 +10,7 @@ BOUNDARY CONDITIONS FILE = geo_triplet.cli
 /--------------------------------------------------------------------
 / MISCELLANEOUS INPUT-OUTPUT
 /--------------------------------------------------------------------
-TITLE = 'CAS TEST TRIA1'
+TITLE = 'TEST CASE TRIAD 1'
 PERIOD FOR GRAPHIC PRINTOUTS = 30
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD,POW

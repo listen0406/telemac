@@ -17,7 +17,6 @@ FILE WITH COORDINATES OF SPECTRA TO WRITE =
 /* IMPOSING SPECTRA ON BOUNDARY                                     */
 /*------------------------------------------------------------------*/
 IMPOSED SPECTRA FILE = './tom_OceanicResults_dt10.spe'
-/IMPOSED SPECTRA FILE FORMAT = 'SERAFIN '
 FILE WITH COORDINATES OF SPECTRA TO IMPOSE =
 './tom_SpectraOutputOceanic.dat'
 /TIME UNIT OF IMPOSED SPECTRA FILE = 1.
@@ -53,20 +52,12 @@ WIND VELOCITY ALONG Y = 0.
 /*------------------------------------------------------------------*/
 /SPECTRUM TAIL FACTOR = 5.
 INFINITE DEPTH = NON
-/SPHERICAL COORDINATES = NON
-/CONSIDERATION OF A STATIONARY CURRENT = NON
-/CONSIDERATION OF PROPAGATION = OUI
 CONSIDERATION OF SOURCE TERMS = OUI
 WAVE GROWTH LIMITER = 2
 /*------------------------------------------------------------------*/
 /* INITIAL CONDITIONS
 /*------------------------------------------------------------------*/
 INITIAL STILL WATER LEVEL=5.
-/TYPE OF INITIAL DIRECTIONAL SPECTRUM = 0
-/*------------------------------------------------------------------*/
-/* CONDITIONS AUX LIMITES                                           */
-/*------------------------------------------------------------------*/
-/TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 0
 /*------------------------------------------------------------------*/
 /* SOURCE TERMS                                                     */
 /*------------------------------------------------------------------*/
@@ -76,4 +67,3 @@ BOTTOM FRICTION DISSIPATION = 1
 DEPTH-INDUCED BREAKING DISSIPATION = 1
 NON-LINEAR TRANSFERS BETWEEN FREQUENCIES = 1
 LINEAR WAVE GROWTH = 1
-
