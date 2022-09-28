@@ -2,7 +2,7 @@
                         SUBROUTINE QNLIN3
 !                       *****************
 !
-     &( T1TOT,T1DER, F2, N1POIN2, N1PLAN, N1F )
+     &( T1TOT,T1DER, F2, N1POIN2, N1PLAN, N1F, FSEUIL )
 !
 !***********************************************************************
 ! TOMAWAC   V6P1                                   24/06/2011
@@ -92,6 +92,7 @@
       DOUBLE PRECISION, INTENT(INOUT) :: T1TOT( N1POIN2,N1PLAN,N1F)
       DOUBLE PRECISION, INTENT(INOUT) :: T1DER( N1POIN2,N1PLAN,N1F)
       DOUBLE PRECISION, INTENT(INOUT) :: F2(N1POIN2,N1PLAN,N1F)
+      DOUBLE PRECISION, INTENT(INOUT) :: FSEUIL(N1POIN2)
 !
 !.....LOCAL VARIABLES
 !     """""""""""""""""
@@ -135,7 +136,7 @@
             IF (F2(IP,JT,JF).GT.AUX00) AUX00=F2(IP,JT,JF)
           ENDDO
         ENDDO
-        TRA37(IP)=AUX00*SEUIL
+        FSEUIL(IP)=AUX00*SEUIL
       ENDDO
 !=======================================================================
 !
@@ -230,7 +231,7 @@
 !
               SP0=F2(IP,JT,JFM0)*CF0
 !
-              IF (SP0.GT.TRA37(IP)) THEN
+              IF (SP0.GT.FSEUIL(IP)) THEN
 !
 !               Config. +Delta1 (SIG=1)
 !               =======================
