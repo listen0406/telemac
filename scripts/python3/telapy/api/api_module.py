@@ -926,11 +926,12 @@ class ApiModule():
                 res = np.zeros((dim1*dim2), dtype=np.float64)
                 self.api_inter.get_double_array(
                     self.my_id, self.name.upper(), varname, res, dim1*dim2)
+                res = res.reshape((dim1, dim2))
             else:
                 res = np.zeros((dim1*dim2), dtype=np.int32)
                 self.api_inter.get_integer_array(
                     self.my_id, self.name.upper(), varname, res, dim1*dim2)
-            res = res.reshape((dim1, dim2))
+                res = res.reshape((dim1, dim2))
         elif ndim == 3:
             if b"DOUBLE" in var_type:
                 res = np.zeros((dim1*dim2*dim3), dtype=np.float64)
@@ -979,22 +980,28 @@ class ApiModule():
                 self.api_inter.set_integer_array(
                     self.my_id, self.name.upper(), varname, values, dim1)
         elif ndim == 2:
-            # Checking shape
-            if values.shape != (dim1, dim2):
-                raise TelemacException(
-                    "Error in shape of values is %s should be %s"
-                    % (str(values.shape), str((dim1, dim2))))
-            tmp = values.reshape(dim1*dim2)
             if b"DOUBLE_BLOCK" in var_type:
+                # Checking shape
+                if values.shape != (dim2,):
+                    raise TelemacException(
+                        "Error in shape of values is %s should be %s"
+                        % (str(values.shape), str((dim2, ))))
                 self.api_inter.set_double_array(
-                    self.my_id, self.name.upper(), varname, tmp, dim3*dim2,
+                    self.my_id, self.name.upper(), varname, values, dim2,
                     block_index=block_index+1)
-            elif b"DOUBLE" in var_type:
-                self.api_inter.set_double_array(
-                    self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
             else:
-                self.api_inter.set_integer_array(
-                    self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
+                # Checking shape
+                if values.shape != (dim1, dim2):
+                    raise TelemacException(
+                        "Error in shape of values is %s should be %s"
+                        % (str(values.shape), str((dim1, dim2))))
+                tmp = values.reshape(dim1*dim2)
+                if b"DOUBLE" in var_type:
+                    self.api_inter.set_double_array(
+                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
+                else:
+                    self.api_inter.set_integer_array(
+                        self.my_id, self.name.upper(), varname, tmp, dim1*dim2)
         elif ndim == 3:
             # Checking shape
             if values.shape != (dim1, dim2, dim3):
