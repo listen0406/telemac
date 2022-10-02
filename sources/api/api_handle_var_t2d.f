@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: T2D_INFO_LEN=200
         !> The maximum number of variables
-        INTEGER, PARAMETER :: NB_VAR_T2D=124
+        INTEGER, PARAMETER :: NB_VAR_T2D=129
         !> List of variable names
         CHARACTER(LEN=40),ALLOCATABLE,DIMENSION(:) :: VNAME_T2D
         !> List of variable info
@@ -152,6 +152,8 @@
           VALEUR = INST%VISCSA%R(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
           VALEUR = INST%SEC_R%R(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
+          VALEUR = INST%ZRL%R(INDEX1)
         ! <get_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -283,6 +285,8 @@
           INST%VISCSA%R(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
           INST%SEC_R%R(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
+          INST%ZRL%R(INDEX1) = VALEUR
         ! <set_double>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -484,6 +488,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
           VALEUR(1:SIZE(INST%SEC_R%R)) =
      &     INST%SEC_R%R(1:SIZE(INST%SEC_R%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
+          VALEUR(1:SIZE(INST%ZRL%R)) =
+     &     INST%ZRL%R(1:SIZE(INST%ZRL%R))
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -622,6 +629,9 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
           INST%SEC_R%R(1:SIZE(INST%SEC_R%R)) =
      &     VALEUR(1:SIZE(INST%SEC_R%R))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
+          INST%ZRL%R(1:SIZE(INST%ZRL%R)) =
+     &     VALEUR(1:SIZE(INST%ZRL%R))
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -896,6 +906,10 @@
           VALEUR = INST%MARDAT(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
           VALEUR = INST%MARTIM(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRH') THEN
+          VALEUR = INST%IORDRH
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRU') THEN
+          VALEUR = INST%IORDRU
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
           VALEUR = INST%START_RECORD
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESTART_PERIOD') THEN
@@ -980,6 +994,10 @@
           INST%MARDAT(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.MARTIM') THEN
           INST%MARTIM(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRH') THEN
+          INST%IORDRH = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRU') THEN
+          INST%IORDRU = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.START_RECORD') THEN
           INST%START_RECORD = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESTART_PERIOD') THEN
@@ -1172,6 +1190,18 @@
           ELSE
             VALEUR = 0
           ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SECCURRENTS') THEN
+          IF(INST%SECCURRENTS) THEN
+            VALEUR = 1
+          ELSE
+            VALEUR = 0
+          ENDIF
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NESTOR') THEN
+          IF(INST%NESTOR) THEN
+            VALEUR = 1
+          ELSE
+            VALEUR = 0
+          ENDIF
         ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1208,6 +1238,10 @@
           INST%DEBUG = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RAZTIM') THEN
           INST%RAZTIM = VALEUR.EQ.0
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SECCURRENTS') THEN
+          INST%SECCURRENTS = VALEUR.EQ.1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NESTOR') THEN
+          INST%NESTOR = VALEUR.EQ.1
         ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -1439,6 +1473,8 @@
           DIM1 = INST%VISCSA%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
           DIM1 = INST%SEC_R%DIM1
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
+          DIM1 = INST%ZRL%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -2209,6 +2245,18 @@
           NDIM = 0
           GETPOS = RUN_ALLOCATION_POS
           SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRH') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.IORDRU') THEN
+          VARTYPE = 'INTEGER'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.INCVELOCITYU') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -2245,7 +2293,25 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.SECCURRENTS') THEN
+          VARTYPE = 'BOOLEAN'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.SEC_R') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.NESTOR') THEN
+          VARTYPE = 'BOOLEAN'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ZREFLEVEL') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
           NDIM = 1
@@ -2670,6 +2736,12 @@
           VNAME_T2D(I) = 'MODEL.KSPRATIO'
           VINFO_T2D(I) = 'RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.IORDRH'
+          VINFO_T2D(I) = 'INITIAL GUESS FOR DEPTH'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.IORDRU'
+          VINFO_T2D(I) = 'INITIAL GUESS FOR VELOCITY'
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.INCVELOCITYU'
           VINFO_T2D(I) = 'INCREASE OF VELOCITY U'
           I = I + 1
@@ -2688,8 +2760,17 @@
           VNAME_T2D(I) = 'MODEL.RESTART_RECORD'
           VINFO_T2D(I) = 'RECORD NUMBER IN RESTART FILE'
           I = I + 1
+          VNAME_T2D(I) = 'MODEL.SECCURRENTS'
+          VINFO_T2D(I) = 'USE OF SECONDARY CURRENTS?'
+          I = I + 1
           VNAME_T2D(I) = 'MODEL.SEC_R'
           VINFO_T2D(I) = 'REVERSE OF LOCAL RADIUS'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.NESTOR'
+          VINFO_T2D(I) = 'USE OF NESTOR?'
+          I = I + 1
+          VNAME_T2D(I) = 'MODEL.ZREFLEVEL'
+          VINFO_T2D(I) = 'REFERENCE LEVEL FOR NESTOR'
           ! <set_var_list>
           IF(I.NE.NB_VAR_T2D) THEN
             IERR = INCREASE_NB_VAR_T2D_ERROR
