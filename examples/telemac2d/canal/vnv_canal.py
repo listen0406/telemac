@@ -324,7 +324,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the restart file used to continue.
         self.check_epsilons('vnv_14:T2DRST',
-                            'restart_canal_IORDRH_2.slf',
+                            'restart_canal_IORDRH_2_par.slf',
                             eps=[1.E-9])
 
         # Comparison between one way and intermediate step, sequential run.
@@ -349,7 +349,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Comparison with the restart file used to continue.
         self.check_epsilons('vnv_20:T2DRST',
-                            'restart_canal_IORDRU_2.slf',
+                            'restart_canal_IORDRU_2_par.slf',
                             eps=[1.E-9])
 
         # Comparison between one way and intermediate step, sequential run.
