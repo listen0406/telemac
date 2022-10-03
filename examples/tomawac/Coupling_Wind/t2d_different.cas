@@ -13,7 +13,6 @@ WAVE DRIVEN CURRENTS      = YES
 TOMAWAC STEERING FILE     = 'tom_different.cas'
 COUPLING PERIOD FOR TOMAWAC = 1
 /
-/FORTRAN FILE              = 'T2D_user_fortran'
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_different-tom2tel.cli'
 GEOMETRY FILE             = 'geo_t2d_different-tom2tel.slf'
 RESULTS FILE              = 't2d_different.slf'
@@ -36,7 +35,6 @@ INITIAL CONDITIONS = 'ZERO ELEVATION'
 TITLE = 'LITTORAL'
 /
 VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V,X,Y'
-/VARIABLES FOR GRAPHIC PRINTOUTS = 'X,Y'
 /
 TIME STEP               = 10.
 NUMBER OF TIME STEPS    = 100
