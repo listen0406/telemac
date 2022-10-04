@@ -14,7 +14,7 @@
         !> Size of the string containing the information about a variable
         INTEGER, PARAMETER :: WAC_INFO_LEN=200
         !> The maximum number of variable
-        INTEGER, PARAMETER :: NB_VAR_WAC=29
+        INTEGER, PARAMETER :: NB_VAR_WAC=35
         !> List of variable names
         CHARACTER(LEN=WAC_VAR_LEN),ALLOCATABLE :: VNAME_WAC(:)
         !> List of variable info
@@ -44,13 +44,27 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.BOTTOM') THEN
           VALEUR(1:SIZE(INST%ZF)) =
      &     INST%ZF(1:SIZE(INST%ZF))
-!IMDC: NEW VARIABLES ADDED
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDX') THEN
           VALEUR(1:SIZE(INST%WINDX)) =
      &     INST%WINDX(1:SIZE(INST%WINDX))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           VALEUR(1:SIZE(INST%WINDY)) =
      &     INST%WINDY(1:SIZE(INST%WINDY))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          VALEUR(1:SIZE(INST%HM0)) =
+     &     INST%HM0(1:SIZE(INST%HM0))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          VALEUR(1:SIZE(INST%USNEW)) =
+     &     INST%USNEW(1:SIZE(INST%USNEW))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          VALEUR(1:SIZE(INST%FREQ)) =
+     &     INST%FREQ(1:SIZE(INST%FREQ))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          VALEUR(1:SIZE(INST%TETA)) =
+     &     INST%TETA(1:SIZE(INST%TETA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          VALEUR(1:SIZE(INST%FMOY)) =
+     &     INST%FMOY(1:SIZE(INST%FMOY))          
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           VALEUR(1:SIZE(INST%VARIAN)) =
      &     INST%VARIAN(1:SIZE(INST%VARIAN))
@@ -66,6 +80,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM02') THEN
           VALEUR(1:SIZE(INST%TM02)) =
      &     INST%TM02(1:SIZE(INST%TM02))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          VALEUR(1:INST%SF%DIM1) = INST%SF%R(1:INST%SF%DIM1)
         ! <get_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -98,6 +114,16 @@
           INST%WINDX(1:SIZE(INST%WINDX)) = VALEUR(1:SIZE(INST%WINDX))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           INST%WINDY(1:SIZE(INST%WINDY)) = VALEUR(1:SIZE(INST%WINDY))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          INST%HM0(1:SIZE(INST%HM0)) = VALEUR(1:SIZE(INST%HM0))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          INST%USNEW(1:SIZE(INST%USNEW)) = VALEUR(1:SIZE(INST%USNEW))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          INST%FREQ(1:SIZE(INST%FREQ)) = VALEUR(1:SIZE(INST%FREQ))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          INST%TETA(1:SIZE(INST%TETA)) = VALEUR(1:SIZE(INST%TETA))
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          INST%FMOY(1:SIZE(INST%FMOY)) = VALEUR(1:SIZE(INST%FMOY))   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           INST%VARIAN(1:SIZE(INST%VARIAN)) = VALEUR(1:SIZE(INST%VARIAN))
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM01') THEN
@@ -110,7 +136,8 @@
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PFREAD8') THEN
           INST%PFREAD8(1:SIZE(INST%PFREAD8)) =
      &       VALEUR(1:SIZE(INST%PFREAD8))
-
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          INST%SF%R(1:INST%SF%DIM1) = VALEUR(1:INST%SF%DIM1)
         ! <set_double_array>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -225,6 +252,16 @@
           VALEUR = INST%WINDX(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           VALEUR = INST%WINDY(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          VALEUR = INST%HM0(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          VALEUR = INST%USNEW(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          VALEUR = INST%FREQ(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          VALEUR = INST%TETA(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          VALEUR = INST%FMOY(INDEX1)   
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           VALEUR = INST%VARIAN(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PFREAD5') THEN
@@ -235,6 +272,8 @@
           VALEUR = INST%TM01(INDEX1)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM02') THEN
           VALEUR = INST%TM02(INDEX1)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          VALEUR = INST%SF%R(INDEX1)
         ! <get_double_array>
 
         ! <get_double>
@@ -289,6 +328,16 @@
           INST%WINDX(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           INST%WINDY(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          INST%HM0(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          INST%USNEW(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          INST%FREQ(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          INST%TETA(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          INST%FMOY(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           INST%VARIAN(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PFREAD5') THEN
@@ -299,6 +348,8 @@
           INST%TM01(INDEX1) = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM02') THEN
           INST%TM02(INDEX1) = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          INST%SF%R(INDEX1) = VALEUR
 
         ! <set_double>
         ELSE
@@ -343,6 +394,8 @@
           VALEUR = INST%NIT
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           VALEUR = INST%LT
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
+          VALEUR = INST%DEBUG
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE') THEN
           VALEUR = INST%MESH%IKLE%I((INDEX2-1)*INST%MESH%IKLE%DIM1
      &                               + INDEX1)
@@ -387,6 +440,8 @@
           INST%NIT = VALEUR
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.LT') THEN
           INST%LT = VALEUR
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
+          INST%DEBUG = VALEUR
         ! <set_integer>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -509,8 +564,12 @@
 !
         IERR = 0
         VALEUR = 0
-        IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
-          VALEUR = INST%DEBUG
+        IF(TRIM(VARNAME).EQ.'MODEL.APISET') THEN
+          IF(INST%APISET) THEN
+            VALEUR = 1
+          ELSE
+            VALEUR = 0
+          ENDIF
         ! <get_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -543,8 +602,8 @@
         INTEGER,               INTENT(OUT) :: IERR
 !
         IERR = 0
-        IF(TRIM(VARNAME).EQ.'MODEL.DEBUG') THEN
-          INST%DEBUG = VALEUR
+        IF(TRIM(VARNAME).EQ.'MODEL.APISET') THEN
+          INST%APISET = VALEUR.EQ.1
         ! <set_boolean>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -585,8 +644,6 @@
           DIM1 = INST%MESH%Y%DIM1
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.RESULTFILE') THEN
           DIM1 = 250
-        ELSE IF(TRIM(VARNAME).EQ.'MODEL.EQUATION') THEN
-          DIM1 = 20
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.GEOMETRYFILE') THEN
           DIM1 = 250
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.IKLE')THEN
@@ -603,6 +660,16 @@
           DIM1 = SIZE(INST%WINDX)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.WINDY') THEN
           DIM1 = SIZE(INST%WINDY)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          DIM1 = SIZE(INST%HM0)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          DIM1 = SIZE(INST%USNEW)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          DIM1 = SIZE(INST%FREQ)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          DIM1 = SIZE(INST%TETA)
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          DIM1 = SIZE(INST%FMOY)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           DIM1 = SIZE(INST%VARIAN)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.TM01') THEN
@@ -613,9 +680,8 @@
           DIM1 = SIZE(INST%PFREAD5)
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.PFREAD8') THEN
           DIM1 = SIZE(INST%PFREAD8)
-
-
-
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          DIM1 = INST%SF%DIM1
         ! <get_var_size>
         ENDIF
 !
@@ -684,6 +750,12 @@
           SETPOS = RUN_ALLOCATION_POS
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.DT') THEN
           VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 0
+          GETPOS = RUN_ALLOCATION_POS
+          SETPOS = RUN_ALLOCATION_POS
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.APISET') THEN
+          VARTYPE = 'BOOLEAN'
           READONLY = .FALSE.
           NDIM = 0
           GETPOS = RUN_ALLOCATION_POS
@@ -782,6 +854,36 @@
           NDIM = 1
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.HM0') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.USTAR') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FREQ') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION  
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.TETA') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.FMOY') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          GETPOS = NO_POSITION
+          SETPOS = NO_POSITION
         ELSE IF(TRIM(VARNAME).EQ.'MODEL.VARIAN') THEN
           VARTYPE = 'DOUBLE'
           READONLY = .FALSE.
@@ -830,6 +932,13 @@
           NDIM = 0
           GETPOS = NO_POSITION
           SETPOS = NO_POSITION         
+        ELSE IF(TRIM(VARNAME).EQ.'MODEL.ENERGYDENSITY') THEN
+          VARTYPE = 'DOUBLE'
+          READONLY = .FALSE.
+          NDIM = 1
+          IENT = 1
+          GETPOS = RUN_TIMESTEP_POS
+          SETPOS = RUN_ALLOCATION_POS
         ! <get_var_type>
         ELSE
           IERR = UNKNOWN_VAR_ERROR
@@ -900,6 +1009,9 @@
           VNAME_WAC(I) = 'MODEL.DT'
           VINFO_WAC(I) = 'TIME STEP'         
           I = I + 1
+          VNAME_WAC(I) = 'MODEL.APISET'
+          VINFO_WAC(I) = 'API SET FRICTION VELOCITY'         
+          I = I + 1
           VNAME_WAC(I) = 'MODEL.LT'
           VINFO_WAC(I) = 'CURRENT TIME STEP'
           I = I + 1
@@ -949,14 +1061,26 @@
           VNAME_WAC(I) = 'MODEL.BOTTOM'
           VINFO_WAC(I) = 'BOTTOM'
           I = I + 1
-          VNAME_WAC(I) = 'MODEL.EQUATION'
-          VINFO_WAC(I) = 'NAME OF THE EQUATION USED IN THE CODE'
-          I = I + 1
           VNAME_WAC(I) = 'MODEL.WINDX'
           VINFO_WAC(I) = 'WINDX'
           I = I + 1
           VNAME_WAC(I) = 'MODEL.WINDY'
           VINFO_WAC(I) = 'WINDY'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.HM0'
+          VINFO_WAC(I) = 'HM0'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.USTAR'
+          VINFO_WAC(I) = 'USNEW'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.FREQ'
+          VINFO_WAC(I) = 'FREQ'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.TETA'
+          VINFO_WAC(I) = 'TETA'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.FMOY'
+          VINFO_WAC(I) = 'FMOY'
           I = I + 1
           VNAME_WAC(I) = 'MODEL.VARIAN'
           VINFO_WAC(I) = 'VARIAN'
@@ -981,6 +1105,9 @@
           I = I + 1
           VNAME_WAC(I) = 'MODEL.VY_CTE'
           VINFO_WAC(I) = 'VY_CTE'
+          I = I + 1
+          VNAME_WAC(I) = 'MODEL.ENERGYDENSITY'
+          VINFO_WAC(I) = 'SF'
           ! <set_var_list>
           IF(I.NE.NB_VAR_WAC) THEN
             IERR = INCREASE_NB_VAR_WAC_ERROR
