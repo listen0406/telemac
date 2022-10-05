@@ -88,7 +88,7 @@
       F0=FREQ(1)
       UNSLRF=1.D0/LOG(RAISF)
 !
-      CALL OV('X=C     ', X=FA, C=0.D0, DIM1=NPOIN2*NDIRE*NF)
+      CALL OV('X=0     ', X=FA, DIM1=NPOIN2*NDIRE*NF)
       DO IP=1,NPOIN2
         TAUX1(IP)=0.D0
         TAUX2(IP)=0.D0

@@ -174,7 +174,7 @@
         TM2=AT
         CALL OV('X=Y     ', X=ZM1, Y=DEPTH, DIM1=NPOIN2)
         CALL OV('X=Y     ', X=ZM2, Y=DEPTH, DIM1=NPOIN2)
-        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
+        CALL OV('X=0     ', X=DZHDT, DIM1=NPOIN2)
       ELSE
         CALL FIND_VARIABLE(FFORMAT,NPRE,VAR_NAME(NF+1),TRA01,NPOIN,
      &                 ISTAT,RECORD=-1)
