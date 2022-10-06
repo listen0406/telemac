@@ -16,7 +16,6 @@ COUPLING PERIOD FOR TOMAWAC = 10
 SISYPHE STEERING FILE     = 'sis_littoral.cas'
 COUPLING PERIOD FOR SISYPHE = 10
 /
-/FORTRAN FILE              = 'user_fortran'
 BOUNDARY CONDITIONS FILE  = 'geo_t2d_littoral.cli'
 GEOMETRY FILE             = 'geo_littoral.slf'
 COMPUTATION CONTINUED 	 = YES
@@ -39,7 +38,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = H,S,B,U,V
 TIME STEP               = 10.
 NUMBER OF TIME STEPS    = 100
 GRAPHIC PRINTOUT PERIOD = 100
-LISTING PRINTOUT PERIOD = 10
+LISTING PRINTOUT PERIOD = 20
 /----------------------------------------------------------------------
 DIFFUSION OF VELOCITY              = YES
 TURBULENCE MODEL                   = 4

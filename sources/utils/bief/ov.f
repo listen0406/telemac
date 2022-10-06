@@ -16,6 +16,7 @@
 !+   THE RESULT IS VECTOR X.
 !+
 !+   OP = 'X=C     '     :  SETS X TO C
+!+   OP = 'X=0     '     :  SETS X TO 0
 !+   OP = 'X=Y     '     :  COPIES Y IN X
 !+   OP = 'X=+Y    '     :  IDEM
 !+   OP = 'X=-Y    '     :  COPIES -Y IN X

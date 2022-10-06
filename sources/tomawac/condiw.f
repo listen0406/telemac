@@ -108,8 +108,8 @@
       IF(MAREE) THEN
 !
 !     IN CASE THE TIDAL FILE DOES NOT CONTAIN ANY CURRENT
-        CALL OV('X=C     ',X=UC, C=0.D0, DIM1=NPOIN2)
-        CALL OV('X=C     ',X=VC, C=0.D0, DIM1=NPOIN2)
+        CALL OV('X=0     ',X=UC, DIM1=NPOIN2) 
+        CALL OV('X=0     ',X=VC, DIM1=NPOIN2)
 !
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
@@ -136,7 +136,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ELSEIF(NAMCOF(1:1).NE.' ') THEN
@@ -153,7 +153,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ENDIF
@@ -213,7 +213,7 @@
      &         NPOIN2, UL, FFORMAT, INDIC, 'COURANT', TEXCOB,
      &         TROUVE)
         ENDIF
-        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
+        CALL OV('X=0     ', X=DZHDT, DIM1=NPOIN2)
       ENDIF
 !
       IF(PART.EQ.WAC_CPL_INIT) THEN

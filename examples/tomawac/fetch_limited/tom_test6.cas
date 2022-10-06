@@ -6,12 +6,12 @@
 GEOMETRY FILE = 'geo_fetch_lim.slf'
 BOUNDARY CONDITIONS FILE = 'geo_fetch_lim.cli'
 /
-2D RESULTS FILE = 'r2d_fetch_lim_id.slf'
-PUNCTUAL RESULTS FILE = 'fetch_lim_id.spe'
+2D RESULTS FILE = 'r2d_fetch_lim_gqm.slf'
+PUNCTUAL RESULTS FILE = 'fetch_lim_gqm.spe'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
-TITLE = 'FETCH LIMITED TEST-CASE CONSTANT WIND 20 M/S'
+TITLE = 'FETCH LIMITED CONSTANT WIND 20 M/S QUADRUPLETS=GQM'
 PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 'WD,HM0,DMOY,SPD,FM01,FPD,FPR5,TMOY,TPR5,VX,VY,US'

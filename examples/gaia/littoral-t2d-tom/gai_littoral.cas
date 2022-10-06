@@ -20,7 +20,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = U,V,H,M,W,X,TOB
 /
 MASS-BALANCE = YES
 / meme que pour fichier cas Telemac
-LISTING PRINTOUT PERIOD = 1
+LISTING PRINTOUT PERIOD = 2
 /
 / NUMERICAL PARAMETERS (1)
 / -----------------------

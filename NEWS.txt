@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
+file for the wind. 
+
 TOMAWAC: Initialize current in case of tide in case there would not be any
 current in tidal file
 
