@@ -42,10 +42,6 @@ Module M_MY_GLOBAL_VAR_SED
   logical     , allocatable :: YNDrg(:)            ! Le dragage a ete realise ou non
   real(DOUBLE), allocatable :: TDrg(:),DebDrg(:),FinDrg(:),ProfDrg(:) ! Parametres de dragage
 
-  integer      :: NbD                              ! Nombre de dragage considere
-  logical     , allocatable :: YNDrg(:)            ! Le dragage a ete realise ou non
-  real(DOUBLE), allocatable :: TDrg(:),DebDrg(:),FinDrg(:),ProfDrg(:) ! Parametres de dragage
-
   real(DOUBLE), dimension(:)  , pointer :: Vsed   => null()      ! Volume de sediments transportes
   real(DOUBLE), dimension(:)  , pointer :: Hsed   => null()      ! Epaisseur de sediments deposes ou erodes
   real(DOUBLE), dimension(:)  , pointer :: myZsl  => null()      ! Cote de la surface libre
