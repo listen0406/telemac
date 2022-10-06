@@ -1354,7 +1354,7 @@ class ApiModule():
         """
         self._set_parallel_array()
 
-        size = self._knolg.shape
+        size = self._knolg.size
 
         if i >= size:
             raise TelemacException(
