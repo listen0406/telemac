@@ -4,7 +4,7 @@ Subroutine compute_bedload       (  &
     CSable          ,  & ! Concentration des sables en suspension
     QVaseCouche     ,  & ! Flux de depot des vases par couche  (> 0 depot, < 0 erosion)
     QSableCouche    ,  & ! Flux de depot des sables par couche (> 0 depot, < 0 erosion)
-    QSed            ,  & ! Debit solide en charriage
+    QVase           ,  & ! Debit solide en charriage
     QSable          ,  & ! Flux de depot des sables (> 0 depot, < 0 erosion)
     QApportVase     ,  & ! Flux de d'apport lineaires des vases (Qapp*Capp) en (kg/s/m)
     QApportSable    ,  & ! Flux de d'apport lineaires des sables (Qapp*Capp) en (kg/s/m)
@@ -136,7 +136,7 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: CVase, CSable
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QVaseCouche
   real(DOUBLE)                  , dimension(:,:), intent(inout) :: QSableCouche
-  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QSed, QSable
+  real(DOUBLE)                  , dimension(:)  , intent(  out) :: QVase, QSable
   real(DOUBLE)                  , dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportVase
   real(DOUBLE)                  , dimension(:)  , intent(  out) :: QApportSable
@@ -177,6 +177,7 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE), dimension(:)  , allocatable :: dAz                                      ! Variation de volume de sediment depose par profil
   real(DOUBLE)                              :: R, RG, Zsl, Z2                           ! Variables temporaires
   real(DOUBLE), dimension(:)  , allocatable :: Hroe                                     ! Hauteur d'eau (Roe)
+  real(DOUBLE), dimension(:)  , allocatable :: Qsed                                     ! Debit solide sedimentaire
   real(DOUBLE), dimension(:)  , allocatable :: Uroe                                     ! Vitesse (Roe)
   real(DOUBLE)                              :: H1,H2                                    ! Hauteurs d'eau temporaires
   real(DOUBLE)                              :: Tiro                                     ! Variables planimetrees
@@ -233,6 +234,7 @@ USE M_PROFIL_EVOLUTION,  &
   Allocate(Uroe(NbProfil+1),STAT=retour)
   Allocate(Fr(NbProfil+1),STAT=retour)
   Allocate(Az(NbProfil+2),STAT=retour)
+  Allocate(Qsed(NbProfil+2),STAT=retour)
   Allocate(dAz(NbProfil),STAT=retour)
   Allocate(Yi(NbProfil+2),STAT=retour)
   Allocate(Yj(NbProfil),STAT=retour)
@@ -240,7 +242,7 @@ USE M_PROFIL_EVOLUTION,  &
   Yj = ProfilCourlis%Abs
 
   Do i = 1, NbProfil
-    QSed(i)  = W0
+    QVase(i)  = W0
     QSable(i) = W0
     Do k = 1, NbCouche
       QVaseCouche(k,i)  = W0
@@ -852,7 +854,7 @@ USE M_PROFIL_EVOLUTION,  &
 !=========================================================================
 !	Deallocation des tableaux locaux
 !=========================================================================
-  Deallocate (Yi, Yj, Az, dAz, Fr, Hroe, Uroe, dxj)
+  Deallocate (Yi, Yj, Az, dAz, Fr, Hroe, Uroe, dxj, Qsed)
   Deallocate (DZP)
 
   return
