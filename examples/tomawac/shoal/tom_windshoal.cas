@@ -23,10 +23,7 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS =17.07
 / DISCRETIZATION
 /--------------------------------------------------------------------
 TIME STEP = 0.1
-/number of time step =12000 to make the reference of nextcalculation
-/number of time step =6000 to make the the Global result for Next Calculation
 NUMBER OF TIME STEP = 12000
-/NUMBER OF TIME STEP  = 6000
 NUMBER OF DIRECTIONS = 36
 NUMBER OF FREQUENCIES = 22
 MINIMAL FREQUENCY = 0.35
@@ -35,7 +32,6 @@ FREQUENTIAL RATIO = 1.1
 / COMPUTATION OPTIONS
 /--------------------------------------------------------------------
 MINIMUM WATER DEPTH = 0.01
-/SPHERICAL COORDINATES = NO
 /--------------------------------------------------------------------
 /  INITIAL CONDITIONS
 /--------------------------------------------------------------------
@@ -66,5 +62,4 @@ WAVE GROWTH LIMITER           =1
 WIND VELOCITY ALONG Y         =130.28
 WIND VELOCITY ALONG X         =140.15
 STATIONARY WIND         =true
-/CONSIDERATION OF A STATIONARY CURRENT=YES
 NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 5

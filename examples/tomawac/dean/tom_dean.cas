@@ -16,7 +16,7 @@ PERIOD FOR GRAPHIC PRINTOUTS = 480
 NUMBER OF PRIVATE ARRAYS = 1
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD,PRI,SXX,SXY,FX,FY,UWB
-PERIOD FOR LISTING PRINTOUTS = 48
+PERIOD FOR LISTING PRINTOUTS = 960
 /--------------------------------------------------------------------
 / DISCRETIZATION
 /--------------------------------------------------------------------

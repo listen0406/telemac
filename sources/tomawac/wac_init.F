@@ -171,7 +171,7 @@
      &                  1,             ! NOMBRE DE PLAN /NA/
      &                  DATE,          ! DATE DEBUT
      &                  TIME,          ! HEURE DEBUT
-     &                  STRA31,STRA32, ! WORKING ARRAYS
+     &                  STRA40, STRA41,! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=LUGEO,
      &                  GEOFORMAT=FMTGEO)
@@ -333,7 +333,7 @@
 !
 !.....5.1 INITIALISATION DE LA CONTRAINTE DE HOULE INITIALE.
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""
-      CALL OV('X=C     ', X=TAUWAV, C=0.D0, DIM1=NPOIN2)
+      CALL OV('X=0     ', X=TAUWAV, DIM1=NPOIN2)
 !
 !.....5.2 CALCUL DE U* ET Z0 SELON LA METHODE CONSIDEREE.
 !     """""""""""""""""""""""""""""""""""""""""""""""""""

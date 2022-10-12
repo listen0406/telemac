@@ -6,7 +6,7 @@
      &   ZPROP,T1,T2_1,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR EUTRO WAQ 3d PROCESS
@@ -138,7 +138,8 @@
       CALL OS( 'X=0     ',X=T7)
 !     DP IS STORED IN T4
       CALL OS( 'X=0     ',X=T4)
-!     LNUT IS STORED IN T5 UNTIL ALGAE_GROWTH,
+!     DEPTH IS STORED IN T5 FOR 3D UNTIL RAY_EFFECT_3D,
+!     THEN LNUT IS STORED IN T5 AFTER RAY_EFFECT_3D UNTIL ALGAE_GROWTH,
 !     THEN RESPIR*G1 IS STORED IN T5 FOR THE 8TH EQUATION
       CALL OS( 'X=0     ',X=T5)
 !     RN IS STORED IN T8
@@ -187,17 +188,17 @@
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 1'
 !
-!     RAYEFF WITH SMITH FORMULA
+!     RAYEFF WITH SMITH FORMULA GENERALISED OVER THE VERTICAL
 !
-      CALL RAY_EFFECT(ZSD,TN%ADR(IND_PHY)%P,NPOIN3,MEXTINC,I0,IK,KPE,
-     &                RAYEFF,ZPROP,T3,T4)
+      CALL RAY_EFFECT_3D(ZSD,TN%ADR(IND_PHY)%P,NPOIN2,NPLAN,MEXTINC,I0,
+     &                   IK,KPE,RAYEFF,ZPROP%R,T3,T4,T5)
 !
 !     COMPUTE LNUT: EFFECTS OF PHOSPHORIOUS AND NITROGENIOUS
-!           NUTRIMENTS ON ALGAE GROWTH ==>STORED IN T5
+!     NUTRIMENTS ON ALGAE GROWTH ==> STORED IN T5
 !
 !      CALL NUTEFF(T5%R,TN,NPOIN3,IND_PO4,IND_NO3,KP,KN)
 !
-!     NUTEFF DOEST NOT TO NH4 INTO ACCOUNT
+!     NUTEFF DOEST NOT TAKE NH4 INTO ACCOUNT
       DO I=1,NPOIN3
         T5%R(I)= MIN(TN%ADR(IND_PO4)%P%R(I)/(KP+TN%ADR(IND_PO4)%P%R(I)),
      &                (TN%ADR(IND_NO3)%P%R(I)+TN%ADR(IND_NH4)%P%R(I))
@@ -277,7 +278,7 @@
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
         TEXP%ADR(IND_POR)%P%R(J) = TEXP%ADR(IND_POR)%P%R(J) -
-     &          SECTODAY * WPOR/MAX(EPS,ZPROP%R(J))
+     &          SECTODAY * WPOR
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 8'
@@ -305,7 +306,7 @@
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
         TEXP%ADR(IND_NOR)%P%R(J) = TEXP%ADR(IND_NOR)%P%R(J) -
-     &          SECTODAY * WNOR/MAX(EPS,ZPROP%R(J))
+     &          SECTODAY * WNOR
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 10'
@@ -349,7 +350,7 @@
         J=(NPLAN-1)*NPOIN2+I
 !       - FLOR/H = WLOR[L]/H
         TEXP%ADR(IND_OL)%P%R(J) = TEXP%ADR(IND_OL)%P%R(J) -
-     &       SECTODAY * WLOR*TN%ADR(IND_OL)%P%R(J)/MAX(EPS,ZPROP%R(J))
+     &       SECTODAY * WLOR*TN%ADR(IND_OL)%P%R(J)
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 12'
@@ -378,7 +379,7 @@
         TEXP%ADR(IND_O2)%P%R(J) = TEXP%ADR(IND_O2)%P%R(J)
      &    + SECTODAY * ( K2%R(I)*T9%R(J) *
      &               MAX( (T2_1%R(I)-TN%ADR(IND_O2)%P%R(J)),0.D0 )
-     &    - T10%R(J)/MAX( EPS,ZPROP%R(J) ) )
+     &    - T10%R(J) )
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 14'

@@ -1,5 +1,5 @@
 """
-File containing the VnvStudy class that is used to run validation
+File containing the AbstractVnvStudy class that is used to run validations.
 """
 import subprocess
 import time
@@ -24,6 +24,7 @@ class AbstractVnvStudy(ABC):
     """
     Defines all the actions for validation
     """
+
     def __init__(self, name, file_name, options):
         """
         Init function
@@ -67,7 +68,7 @@ class AbstractVnvStudy(ABC):
         """
         cfg = CFGS.configs[CFGS.cfgname]
         # The working dir is in
-        # valdation folder/case_dir/val_name/vnv_name/<USETELCFG>
+        # validation folder/case_dir/val_name/vnv_name/<USETELCFG>
         vnv_working_dir = path.join(cfg['val_root'],
                                     self.case_dir,
                                     self.name,
@@ -102,17 +103,17 @@ class AbstractVnvStudy(ABC):
         writing it as steering_file
         """
         if name in zip(self.studies.keys(), self.commands.keys()):
-            raise TelemacException(\
-                    "Study name ({}) already used pick another one\n"
-                    "Names used: {}".format(name, self.studies.keys()))
+            raise TelemacException(
+                "Study name ({}) already used pick another one\n"
+                "Names used: {}".format(name, self.studies.keys()))
 
         # Building vnv working dir
         vnv_working_dir = self.build_vnv_working_dir(name)
 
         # Path of the steering file in the working dir
-        vnv_steering_file = path.join(\
-                vnv_working_dir,
-                path.basename(steering_file))
+        vnv_steering_file = path.join(
+            vnv_working_dir,
+            path.basename(steering_file))
 
         # Special case were we give a TelemacCas structure instead of the
         # steering file
@@ -150,11 +151,11 @@ class AbstractVnvStudy(ABC):
         Adding a bash command to run
         """
         if name in zip(self.commands.keys(), self.studies.keys()):
-            raise TelemacException(\
-                    "Command name ({}) already used pick another one\n"
-                    "Names used: {}".format(name, self.commands.keys()))
+            raise TelemacException(
+                "Command name ({}) already used pick another one\n"
+                "Names used: {}".format(name, self.commands.keys()))
 
-        self.commands[name] = {'cmd':command, 'hpc':hpc}
+        self.commands[name] = {'cmd': command, 'hpc': hpc}
 
     def _run_case(self, name, study):
         """
@@ -163,7 +164,7 @@ class AbstractVnvStudy(ABC):
         @param name (str) name of the vnv study
         @param study (study) study to run
         """
-        #TODO: Add a silent option to the run of a case (at least for the
+        # TODO: Add a silent option to the run of a case (at least for the
         # listing of telemac)
         vnv_working_dir = self.build_vnv_working_dir(name)
 
@@ -194,9 +195,9 @@ class AbstractVnvStudy(ABC):
                     break
 
             if out_key == '':
-                raise TelemacException(\
-                        'Could not found a output file in your steering file'+
-                        '\n{}'.format(study.cas.file_name))
+                raise TelemacException(
+                    'Could not found a output file in your steering file' +
+                    '\n{}'.format(study.cas.file_name))
 
             out_file = path.join(vnv_working_dir, study.cas.get(out_key))
             run = not path.exists(out_file)
@@ -226,7 +227,8 @@ class AbstractVnvStudy(ABC):
                     self.options.walltime = self._default_walltime
             else:
                 self.options.walltime = self.walltime
-            self.options.jobname = "{}__{}".format(path.basename(self.name), name)
+            self.options.jobname = "{}__{}".format(
+                path.basename(self.name), name)
             if study.cfg['HPC'] == {} or self.options.mpi:
                 run_local_cas(study, self.options)
             else:
@@ -246,9 +248,9 @@ class AbstractVnvStudy(ABC):
         """
         name, submit = string.split(':')
         if name not in self.studies:
-            raise TelemacException(\
-                    "Unknown study name: {}\nKnown ones: {}"\
-                    .format(name, self.studies.keys()))
+            raise TelemacException(
+                "Unknown study name: {}\nKnown ones: {}"
+                .format(name, self.studies.keys()))
 
         study = self.studies[name]
 
@@ -268,9 +270,9 @@ class AbstractVnvStudy(ABC):
                 # If we reach here the file was found
                 break
         if file_name is None:
-            raise TelemacException(\
-                    "{} was not found in any of the steering files"\
-                    .format(submit))
+            raise TelemacException(
+                "{} was not found in any of the steering files"
+                .format(submit))
         # In case we have a file for each processor (PARAL in submit in
         # dictionary) get_file_from_submit will return a list
         if isinstance(file_name, list):
@@ -312,14 +314,14 @@ class AbstractVnvStudy(ABC):
                 submit = module + 'RES'
 
             if name not in self.studies:
-                raise TelemacException(\
-                        "Unknown study name: {}\nKnown ones: {}"\
-                        .format(name, self.studies.keys()))
+                raise TelemacException(
+                    "Unknown study name: {}\nKnown ones: {}"
+                    .format(name, self.studies.keys()))
 
             tel_file = self.get_study_file(name + ':' + submit)
 
             if load_bnd:
-                bnd_file = self.get_study_file(name + ':' + \
+                bnd_file = self.get_study_file(name + ':' +
                                                module + 'CLI')
                 res = TelemacFile(tel_file, bnd_file=bnd_file)
             else:
@@ -335,10 +337,10 @@ class AbstractVnvStudy(ABC):
             if whitelist is not None:
                 for white_str in whitelist:
                     if white_str in nname:
-                        tel_file = self.get_study_file(nname + ':' + \
+                        tel_file = self.get_study_file(nname + ':' +
                                                        module + 'RES')
                         if load_bnd:
-                            bnd_file = self.get_study_file(nname + ':' + \
+                            bnd_file = self.get_study_file(nname + ':' +
                                                            module + 'CLI')
                             res_list.append(TelemacFile(tel_file,
                                                         bnd_file=bnd_file))
@@ -347,10 +349,10 @@ class AbstractVnvStudy(ABC):
 
                         res_labels.append(nname.split('_')[0].upper())
             else:
-                tel_file = self.get_study_file(nname + ':' + \
+                tel_file = self.get_study_file(nname + ':' +
                                                module + 'RES')
                 if load_bnd:
-                    bnd_file = self.get_study_file(nname + ':' + \
+                    bnd_file = self.get_study_file(nname + ':' +
                                                    module + 'CLI')
                     res_list.append(TelemacFile(tel_file,
                                                 bnd_file=bnd_file))
@@ -366,7 +368,7 @@ class AbstractVnvStudy(ABC):
                        var1='all', var2='all', record=-1,
                        var3=None, var4=None,
                        relative=False, norm='linf', mass=None,
-                       check_name=True,masc=False):
+                       check_name=True, masc=False):
         """
         Compute the norm of the difference between each variable of file1
         and file2 or between variables var1 and var2. Both result files must
@@ -399,16 +401,17 @@ class AbstractVnvStudy(ABC):
             res2 = res1
 
         # Check if the two results have the same variables, records and points
-        check_compatibility(res1, res2, record, check_name=check_name,masc=masc)
+        check_compatibility(res1, res2, record,
+                            check_name=check_name, masc=masc)
 
         # Computes errors:
         if var1 == 'all' or var2 == 'all':
             if var3 is not None:
-                raise TelemacException(\
-                        "Can't use var3 if var1 is not specified")
+                raise TelemacException(
+                    "Can't use var3 if var1 is not specified")
             if var4 is not None:
-                raise TelemacException(\
-                        "Can't use var4 if var2 is not specified")
+                raise TelemacException(
+                    "Can't use var4 if var2 is not specified")
 
             errs = []
             if masc:
@@ -440,14 +443,16 @@ class AbstractVnvStudy(ABC):
 
                 if var3 is not None:
                     if var3 not in res1.varnames_dict['names']:
-                        raise TelemacException("Variable 1 is not in result file")
+                        raise TelemacException(
+                            "Variable 1 is not in result file")
                     var_pos = res1.get_position_var(var3)
                     data3 = res1.get_values_at_reach(record, 1, var_pos)
                     data1 *= data3
 
                 if var4 is not None:
                     if var4 not in res1.varnames_dict['names']:
-                        raise TelemacException("Variable 1 is not in result file")
+                        raise TelemacException(
+                            "Variable 1 is not in result file")
                     var_pos = res2.get_position_var(var4)
                     data4 = res2.get_data_value(var4, record)
                     data2 *= data4
@@ -466,13 +471,15 @@ class AbstractVnvStudy(ABC):
 
                 if var3 is not None:
                     if var3 not in res1.varnames:
-                        raise TelemacException("Variable 1 is not in result file")
+                        raise TelemacException(
+                            "Variable 1 is not in result file")
                     data3 = res1.get_data_value(var3, record)
                     data1 *= data3
 
                 if var4 is not None:
                     if var4 not in res1.varnames:
-                        raise TelemacException("Variable 1 is not in result file")
+                        raise TelemacException(
+                            "Variable 1 is not in result file")
                     data4 = res2.get_data_value(var4, record)
                     data2 *= data4
 
@@ -486,7 +493,7 @@ class AbstractVnvStudy(ABC):
     def check_epsilons(self, str1, str2, eps, record=-1,
                        var1='all', var2='all',
                        relative=False, norm='linf', mass=None,
-                       check_name=True,masc=False):
+                       check_name=True, masc=False):
         """
         Check the value of file1 - file2 for each variable or for given
         variables var1 and var2. Both result files must have the same mesh,
@@ -517,9 +524,9 @@ class AbstractVnvStudy(ABC):
         file2 = str2
         if masc:
             if ':' in str1:
-                file1 = self.get_study_file(str1,masc=masc)
+                file1 = self.get_study_file(str1, masc=masc)
             if ':' in str2:
-                file2 = self.get_study_file(str2,masc=masc)
+                file2 = self.get_study_file(str2, masc=masc)
         else:
             if ':' in str1:
                 file1 = self.get_study_file(str1)
@@ -527,11 +534,11 @@ class AbstractVnvStudy(ABC):
                 file2 = self.get_study_file(str2)
 
         if file1 != file2:
-            print(" "*8+"+> checking epsilon between files {} and {}:"\
+            print(" "*8+"+> checking epsilon between files {} and {}:"
                   .format(file1.replace(self.case_dir, '.'),
                           file2.replace(self.case_dir, '.')))
         else:
-            print(" "*8+"+> checking epsilon for file {}:"\
+            print(" "*8+"+> checking epsilon for file {}:"
                   .format(file1.replace(self.case_dir, '.')))
         if masc:
             res1 = MascaretFile(file1)
@@ -567,8 +574,8 @@ class AbstractVnvStudy(ABC):
                 final_eps = [eps[0]] * nvar
             # Otherwise one must be given for each variable
             elif len(eps) != nvar:
-                raise TelemacException(\
-                    "Error in length of espilon is {} should be {}"\
+                raise TelemacException(
+                    "Error in length of espilon is {} should be {}"
                     .format(len(eps), nvar))
             else:
                 final_eps = eps
@@ -580,24 +587,24 @@ class AbstractVnvStudy(ABC):
                 else:
                     var = res1.varnames[idx]
                 err = errs[idx]
-                print(" "*10 + "- Difference for variable {}: {} (eps={})"\
+                print(" "*10 + "- Difference for variable {}: {} (eps={})"
                       .format(var, err, eps))
                 passed = (err < eps)
                 if not(passed or force_success):
-                    raise TelemacException(\
-                            "Epsilon reached in {} vs {}".format(file1, file2))
+                    raise TelemacException(
+                        "Epsilon reached in {} vs {}".format(file1, file2))
         else:
             # Setting default espilon values
             eps = eps[0]
 
             # Check epsilon
             err = errs
-            print(" " * 10 + "- Difference for variables {}/{}: {} (eps={})"\
+            print(" " * 10 + "- Difference for variables {}/{}: {} (eps={})"
                   .format(var1, var2, err, eps))
             passed = (err < eps)
             if not(passed or force_success):
-                raise TelemacException(\
-                        "Epsilon reached in {} vs {}".format(file1, file2))
+                raise TelemacException(
+                    "Epsilon reached in {} vs {}".format(file1, file2))
             errs = [err]
 
         # Closing the two files
@@ -655,19 +662,23 @@ class AbstractVnvStudy(ABC):
             # Running bash command
             self.action_time[name] = [False, 0.0]
             cfg = CFGS.configs[CFGS.cfgname]
-            # If HPC config and not forced loca and command is hpc
-            # Running command through slurm
+            # Run the command through SLURM if we are in an HPC configuration
+            # and not forced locally
             start_time = time.time()
             if cfg['HPC'] != {} and not self.options.mpi and command['hpc']:
-                print("\n   ~> Submitting {}: \n{}\n".format(name, command['cmd']))
-                hpc_cmd = get_hpc_cmd(cfg['HPC']).replace('<root>', cfg['root'])
-                custom_path = 'cmd:{}:{}'.format(self.file_name, name)
-
+                print("\n   ~> Submitting {}: \n{}\n".format(
+                    name, command['cmd']))
+                hpc_cmd = get_hpc_cmd(cfg['HPC']).replace(
+                    '<root>', cfg['root'])
+                
                 if 'id_log' in self.options:
-                    hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log
-                                                          + ' ' + custom_path)
+                    hpc_cmd = hpc_cmd.replace('<id_log>', self.options.id_log)
                 else:
-                    hpc_cmd = hpc_cmd.replace('<id_log>', 'id.log '+custom_path)
+                    hpc_cmd = hpc_cmd.replace('<id_log>', 'id.log')
+
+                hpc_cmd = hpc_cmd.replace('<project>', self.options.project)
+
+                hpc_cmd = hpc_cmd + f' cmd:{self.file_name}:{name}'
                 stdin_file = cfg['HPC']['STDIN'][0]    # only one key for now
                 stdin = cfg['HPC']['STDIN'][1]
                 stdin = stdin.replace('<root>', cfg['root'])
@@ -689,20 +700,20 @@ class AbstractVnvStudy(ABC):
                 # ~~> Write to HPC_STDIN
                 put_file_content(stdin_file, stdin.split('\n'))
 
-
                 ret = subprocess.check_call(hpc_cmd, shell=True,
                                             executable=environ.get('SHELL', None))
                 if ret != 0:
-                    raise TelemacException(\
+                    raise TelemacException(
                         "The command below crashed: \n{}".format(hpc_cmd))
             else:
-                print("\n   ~> Running {}: \n{}\n".format(name, command['cmd']))
+                print("\n   ~> Running {}: \n{}\n".format(
+                    name, command['cmd']))
 
                 ret = subprocess.check_call(command['cmd'], shell=True,
                                             executable=environ.get('SHELL', None))
 
                 if ret != 0:
-                    raise TelemacException(\
+                    raise TelemacException(
                         "The command below crashed: \n{}".format(command['cmd']))
             end_time = time.time()
             # Updating action_time information

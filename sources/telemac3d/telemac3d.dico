@@ -8065,10 +8065,10 @@ NOM = 'PRECISION POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'ACCURACY FOR DIFFUSION OF TRACERS'
 TYPE = REAL
 INDEX = 23
-TAILLE = 1
-DEFAUT = 1.E-8
-DEFAUT1 = 1.E-8
+TAILLE = 2
 MNEMO = 'SLVDTA(ITRAC)\%EPS'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -8077,20 +8077,22 @@ NIVEAU = 1
 AIDE =
 'Fixe la precision demandee pour le calcul de la diffusion
 des traceurs. Une seule valeur pour tous les traceurs.
+Valeur par defaut = 1.E-8.
 Ancienne valeur par defaut = 1.E-6 jusqu a la version V7P3.'
 AIDE1 =
 'Sets the accuracy needed for the computation of
 the diffusion of the tracers. One single value for every tracer.
+Default value = 1.E-8.
 Old default value = 1.E-6 until version V7P3.'
 /
 NOM = 'MAXIMUM D''ITERATIONS POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 40
-TAILLE = 1
-DEFAUT = 60
-DEFAUT1 = 60
+TAILLE = 2
 MNEMO = 'SLVDTA(ITRAC)\%NITMAX'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -8101,16 +8103,20 @@ IS BRUT (brown)'
 NIVEAU = 1
 AIDE =
 'Limite le nombre d''iterations du solveur a chaque pas
-de temps pour le calcul de la diffusion du ou des traceurs.'
+de temps pour le calcul de la diffusion du ou des traceurs.
+Valeur par defaut = 60.'
 AIDE1 =
 'Limits the number of solver iterations for the diffusion of
-tracer(s).'
+tracer(s).
+Default value = 60.'
 /
 NOM = 'PRECONDITIONNEMENT POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'PRECONDITIONING FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 28
 TAILLE = 2
+APPARENCE =
+'DYNLIST'
 MNEMO = 'SLVDTA(ITRAC)\%PRECON'
 CHOIX =
 '0="AUCUN"';
@@ -8183,10 +8189,10 @@ NOM = 'OPTION DU SOLVEUR POUR LA DIFFUSION DES TRACEURS'
 NOM1 = 'OPTION OF SOLVER FOR DIFFUSION OF TRACERS'
 TYPE = INTEGER
 INDEX = 75
-TAILLE = 1
-DEFAUT = 5
-DEFAUT1 = 5
+TAILLE = 2
 MNEMO = 'SLVDTA(ITRAC)\%KRYLOV'
+APPARENCE =
+'DYNLIST'
 RUBRIQUE =
 'TRACEURS';'PARAMETRES NUMERIQUES';'DIFFUSION'
 RUBRIQUE1 =
@@ -8194,9 +8200,11 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Dimension de l''espace de Krylov pour la methode GMRES (7).
+Valeur par defaut = 5.
 Ancienne valeur par defaut = 3 jusqu a la version V8P0.'
 AIDE1 =
 'Dimension of Krylov space for the GMRES method (7).
+Default value = 5.
 Old default value = 3 until version V8P0.'
 /
 ////////////////////////////////////////////////////////////////////////

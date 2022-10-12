@@ -67,12 +67,12 @@ def main():
               "--nplan",
               dest="nplan",
               default=0,
-              help="Number of horizontal levels ,default is 0")
+              help="Number of horizontal levels, default is 0")
     parser.add_argument(\
               "--method",
               dest="method",
               default=1,
-              help="Method for merging data ,default is 1")
+              help="Method for merging data, default is 1")
     args = parser.parse_args()
 
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<

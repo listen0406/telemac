@@ -499,7 +499,8 @@ set using the following keywords:
 
 \item \telkey{OPTION OF SOLVER FOR PPE},
 
-\item \telkey{OPTION OF SOLVER FOR DIFFUSION OF TRACERS},
+\item \telkey{OPTION OF SOLVER FOR DIFFUSION OF TRACERS}
+(different values for each tracer possible since release 8.4),
 
 \item \telkey{OPTION OF SOLVER FOR DIFFUSION OF K-EPSILON}
 for both $k-\epsilon$ model and Spalart-Allmaras model.
@@ -535,7 +536,7 @@ Accuracy is specified by the following keywords:
 %  since release 8.1, old default value = 1.E-6 until release 8.0),
 %
 \item \telkey{ACCURACY FOR DIFFUSION OF TRACERS} (default value: 1.E-8
-since release 8.0, one value common to all tracers),
+since release 8.0; different values for each tracer possible since release 8.4),
 
 \item \telkey{ACCURACY FOR DIFFUSION OF K-EPSILON} (default value: 1.E-8
   since release 8.1, old default value = 1.E-6 until release 8.0)
@@ -557,7 +558,7 @@ The maximum number of iterations is specified by the following keywords:
 %value: 100),
 %
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS} (default
-value: 60, one value common to all tracers),
+value: 60; different values for each tracer possible since release 8.4),
 
 \item \telkey{MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF K-EPSILON} (default
 value: 200) for both $k-\epsilon$ model and Spalart-Allmaras model,

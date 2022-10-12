@@ -153,7 +153,7 @@ influencing the dissolved oxygen balance (O$_2$):
 %\item $r$: relationship defining the influence of weirs on oxygen concentration (cf. O$_2$ module)
 \end{itemize}
 
-\section{Solved equations}
+\section{Solved equations in 2D}
 
 The EUTRO model equations are described below:\\
 
@@ -223,10 +223,10 @@ $$  \lambda_i^j = \frac{1}{86400}
     f . MP              & 0 &        0 & 0 & 0 & 0 & -k_{120} g_3 & 0 \\
     f (CP - RP .  g_1 ) & 0 &        0 & 0 & 0 & -n.k_{520} g_2 & -k_{120} g_3 & - k_2 g_4
   \end{pmatrix}
-$$  
+$$
 
 $$
-  \mu_i^j = 
+  \mu_i^j =
   \begin{pmatrix}
    0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
    0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
@@ -235,12 +235,106 @@ $$
    0 & 0 & 0 & 0 & -W_{NOR} & 0 & 0 & 0 \\
    0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
    0 & 0 & 0 & 0 & 0 & 0 & -W_{LOR} & 0 \\
-   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0
   \end{pmatrix}
 $$
 
 The only non-zero terms $\lambda_i^0$ and $\mu_i^0$ are:\\
 
-$\lambda_8^0 = \frac{k_2 g_4 C_s}{86400}$ ; $\mu_8^0 = -\frac{BEN}{86400}$
+$\lambda_8^0 = \frac{k_2 g_4 C_s}{86400}$ ; $\mu_8^0 = -\frac{BEN}{86400}$.
+
+Divisions by 86,400 are performed to scale down time to one second.
+
+\section{Solved equations in 3D}
+
+The EUTRO model equations are described below:\\
+
+Tracer $\#$1: phytoplankton biomass
+
+\begin{equation}
+  F([PHY]) = (CP-DP) [PHY].
+\end{equation}
+
+Tracer $\#$2: assimilable mineral phosphorus
+
+\begin{equation}
+  F([PO_4]) = fp(dtp DP - CP) [PHY] + k_{320} g_2 [POR].
+\end{equation}
+
+Tracer $\#$3: non-assimilable phosphorus
+
+\begin{equation}
+  F([POR]) = fp(1-dtp) DP [PHY] - k_{320} g_2 [POR] - F_{POR}.
+\end{equation}
+
+Tracer $\#$4: assimilable mineral nitrogen
+
+\begin{equation}
+  F([NO_3]) = - fn (1- Rn) CP [PHY] + k_{520} g_2 [NH_4].
+\end{equation}
+
+Tracer $\#$5: non-assimilable nitrogen
+
+\begin{equation}
+  F([NOR]) = fn (1- dtn) DP [PHY] - k_{620} g_2 [NOR] - F_{NOR}.
+\end{equation}
+
+Tracer $\#$6: ammonia load
+
+\begin{equation}
+  F([NH_4]) = fn (dtn DP - Rn CP) [PHY] + k_{620} g_2 [NOR] - k_{520} g_2 [NH_4].
+\end{equation}
+
+Tracer $\#$7: organic load
+
+\begin{equation}
+  F([L]) = f.MP [PHY] - k_{120} g_3 [L] - F_{LOR}.
+\end{equation}
+
+Tracer $\#$8: dissolved oxygen
+
+\begin{equation}
+  F([O_2]) = f (CP - RP.g_1) [PHY] - n k_{520} g_2 [NH_4] - k_{120} g_3 [L] + k_2 g_4 (C_s - [O_2]) - BEN.
+\end{equation}
+
+Using the terminology and notations of section \ref{waq_models} and setting
+$C_1$ = [PHY], $C_2$  = [PO$_4$], $C_3$ = [POR], $C_4$ = [NO$_3$], $C_5$ = [NOR],
+$C_6$ = [NH$_4$], $C_7$ = [L], and $C_8$ = [O$_2$],
+matrices (8 $\times$ 8) $[\lambda]$ and $[\mu]$
+%$\lambda_i^j$ and $\mu_i^j$
+are written as (only non-zero terms are mentioned):\\
+
+$$  \lambda_i^j =
+  \frac{
+  \begin{pmatrix}
+    CP-DP               & 0 &            0 & 0 & 0 & 0 & 0 & 0 \\
+    fp (dtp DP -CP)     & 0 &  k_{320} g_2  & 0 & 0 & 0 & 0 & 0 \\
+    fp (1-dtp) DP       & 0 & -k_{320} g_2 - W_{POR} & 0 & 0 & 0 & 0 & 0 \\
+   -fn (1 -Rn) CP       & 0 &        0 & 0 & 0 &  k_{520} g_2 & 0 & 0 \\
+    fn (1-dtn) DP       & 0 &        0 & 0 & -k_{620} g_2 - W_{NOR} & 0 & 0 & 0 \\
+    fn (dtn DP - Rn CP) & 0 &        0 & 0 &  k_{620} g_2 & -k_{520} g_2 & 0 & 0 \\
+    f . MP              & 0 &        0 & 0 & 0 & 0 & -k_{120} g_3 - W_{LOR} & 0 \\
+    f (CP - RP .  g_1 ) & 0 &        0 & 0 & 0 & -n.k_{520} g_2 & -k_{120} g_3 & - k_2 g_4
+  \end{pmatrix}
+  }{86400}
+$$
+
+$$
+  \mu_i^j =
+  \begin{pmatrix}
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 & 0 & 0 & 0
+  \end{pmatrix}
+$$
+
+The only non-zero terms $\lambda_i^0$ and $\mu_i^0$ are:\\
+
+$\lambda_8^0 = \frac{k_2 g_4 C_s - BEN}{86400}$ ; $\mu_8^0 = 0$.
 
 Divisions by 86,400 are performed to scale down time to one second.

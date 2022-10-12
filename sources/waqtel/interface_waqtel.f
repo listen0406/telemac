@@ -350,6 +350,20 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE RAY_EFFECT_3D
+     &(SECCHI,TRR,NPOIN2,NPLAN,MEXT,I0,IK,KPE,EFF,ZPROP,T1,T2,T3)
+        USE BIEF_DEF
+        IMPLICIT NONE
+      INTEGER         , INTENT(IN)    :: NPOIN2,NPLAN,MEXT
+      DOUBLE PRECISION, INTENT(IN)    :: KPE,I0,IK,SECCHI,ZPROP(*)
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: TRR
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: EFF,T1,T2,T3
+        END SUBROUTINE
+      END INTERFACE
+!
+!-----------------------------------------------------------------------
+!
+      INTERFACE
         SUBROUTINE REAER
      &(FORMK2,K2,K22,NPOIN,NPLAN,UN,VN,H,EPS)
         USE BIEF_DEF

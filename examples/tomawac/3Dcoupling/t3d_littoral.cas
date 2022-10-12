@@ -19,7 +19,7 @@ GEOMETRY FILE          : geo_littoral.slf
 /----------------------------------------------------------------------/
 NUMBER OF TIME STEPS : 200
 TIME STEP            : 5.
-LISTING PRINTOUT PERIOD : 10
+LISTING PRINTOUT PERIOD : 40
 GRAPHIC PRINTOUT PERIOD : 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,S,H
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : Z,U,V,W

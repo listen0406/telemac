@@ -31,11 +31,12 @@ RESULTS FILE = sis_canal-t2d.slf
 /
 /CALCUL
 / -----------------------------------------------------
-TITLE = 'bosse suspension + charriage'
 MASS-LUMPING = YES
 /
 /ENTREES-SORTIES, GRAPHIQUES ET LISTING
 /-------------------------------------------------------
+/FIRST TITLE IS COMMENTED AS THE KEYWORD APPEARS TWICE
+/TITLE = 'bosse suspension + charriage'
 TITLE = 'CAS1'
 VARIABLES FOR GRAPHIC PRINTOUTS = U,V,B,S,E,H,N,I,J,Q,M
 /

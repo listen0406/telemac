@@ -1356,6 +1356,7 @@ files: declarations_waqtel.f
   calcs2d_o2.f
   calcs2d_thermic.f
   calcs3d_aed2.F
+  ray_effect_3d.f
   calcs3d_biomass.f
   user_calcs3d_degradation.f
   calcs3d_degradation.f

@@ -98,6 +98,9 @@
         TYPE(BIEF_OBJ), POINTER :: DH
         TYPE(BIEF_OBJ), POINTER :: DU
         TYPE(BIEF_OBJ), POINTER :: DV
+        TYPE(BIEF_OBJ), POINTER :: DHN
+        INTEGER, POINTER :: IORDRH
+        INTEGER, POINTER :: IORDRU
 !
         INTEGER, POINTER :: DEBUG
         ! LIST OF ALL THE VARIABLE FOR STATE
@@ -114,6 +117,11 @@
         INTEGER,        POINTER :: PTINIG
         INTEGER, POINTER :: ITURB
 
+        LOGICAL, POINTER :: SECCURRENTS
+        TYPE(BIEF_OBJ), POINTER :: SEC_R
+        LOGICAL, POINTER :: NESTOR
+        TYPE(BIEF_OBJ), POINTER :: ZRL
+
         INTEGER, POINTER :: RSTPRD
         INTEGER, POINTER :: RESTART_RECORD
 
@@ -128,9 +136,9 @@
         TYPE(BIEF_OBJ), POINTER :: H0
         TYPE(BIEF_OBJ), POINTER :: T
         INTEGER, POINTER :: NTRAC
-        !     
+        !
         ! Element of system solved in propag
-        !     
+        !
         TYPE(BIEF_OBJ), POINTER :: AM1
         TYPE(BIEF_OBJ), POINTER :: AM2
         TYPE(BIEF_OBJ), POINTER :: AM3
@@ -259,6 +267,9 @@
         INSTANCE_LIST_T2D(ID)%V      =>  V
         INSTANCE_LIST_T2D(ID)%DU     =>  DU
         INSTANCE_LIST_T2D(ID)%DV     =>  DV
+        INSTANCE_LIST_T2D(ID)%DHN    =>  DHN
+        INSTANCE_LIST_T2D(ID)%IORDRH =>  IORDRH
+        INSTANCE_LIST_T2D(ID)%IORDRU =>  IORDRU
         INSTANCE_LIST_T2D(ID)%CHESTR =>  CHESTR
         ! For allocatable arrays nag crashes if we try to point towards
         ! an unallocated array
@@ -311,6 +322,10 @@
         INSTANCE_LIST_T2D(ID)%PROPNU  => PROPNU
         INSTANCE_LIST_T2D(ID)%ITURB  => ITURB
         INSTANCE_LIST_T2D(ID)%PTINIG  => PTINIG
+        INSTANCE_LIST_T2D(ID)%SECCURRENTS => SECCURRENTS
+        INSTANCE_LIST_T2D(ID)%SEC_R => SEC_R
+        INSTANCE_LIST_T2D(ID)%NESTOR => NESTOR
+        INSTANCE_LIST_T2D(ID)%ZRL => ZRL
         INSTANCE_LIST_T2D(ID)%T => T
         INSTANCE_LIST_T2D(ID)%NTRAC  => NTRAC
 !

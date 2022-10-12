@@ -1415,6 +1415,7 @@ files: declarations_waqtel.f
   fv_zones.F90
   t3d_aed2.F90
   calcs3d_aed2.F
+  ray_effect_3d.f
   calcs3d_biomass.f
   user_calcs3d_degradation.f
   calcs3d_degradation.f
