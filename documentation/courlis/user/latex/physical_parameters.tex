@@ -55,3 +55,49 @@ The slope stablility model is described in \S \ref{talus_th}. The corresponding 
 	\item \telkey{PENTE DE STABILITE DES TALUS EMERGES} : Equilibrium slope for emerged sediment $I_{stab, EM}$ in \%, for example 0.5
 \end{itemize}
 
+\section{Additional functionnalities}
+
+\subsection{Longitudinal variation of grain size distribution}
+
+The grain size distribution is considered constant on a cross section.
+However, it is possible to give each profile a different average
+sediment size. This option makes possible, for example, to represent
+numerically the sorting in granulometry upon arrival in a reservoir,
+and thus to more accurately describe the sediment transport that
+occurs there. Nevertheless, it is worth noting that the longitudinal
+distribution of grain size will remain constant during the computation
+(i.e., sorting processes are not solved).\\
+
+This option can be activated through the keyword
+\telkey{OPTION FOR VARIABLE GRANULOMETRY = TRUE}, along with the keyword
+\telkey{FILE FOR GRANULOMETRY AND MORPHO}. The file format is shown in Figure
+\ref{fformat_granulo}.\\
+
+\begin{figure}[htb!]
+ \centering
+ \includegraphicsmaybe{[width=0.7\textwidth]}{./graphics/fformat_granulo.png}
+ \caption{Granulometry file format.}
+ \label{fformat_granulo}
+\end{figure}
+
+Note that the average sediment grain size on each section is
+usually defined from field measurements. A calibration of this parameter
+can be eventually performed where data are missing or uncertain.
+
+\subsection{Dredging}
+
+During the calculations, in particular on long time series,
+it may be necessary to represent the dredgings which were
+carried out to be able to reproduce the morphological evolutions.
+One or more dredgings can be performed using the keyword
+\telkey{NUMBER OF DREDGING}. Then the location of the dredgings
+should be set with the combination of keywords
+\telkey{ABSCISSAE OF THE BEGINNING OF THE DREDGING} and
+\telkey{ABSCISSAE OF THE END OF THE DREDGING}, giving one value for
+each dredging. Then, for each dredging, the depth must be set with the
+keyword \telkey{DREDGING DEPTH}. The time, in the simulation, during
+which dredging is desired must be filled in with the keyword
+\telkey{DREDGING TIME}, giving a value for each dredging.
+Note that a dredging can be carried out on one or several timesteps
+as a function of its duration.
+
