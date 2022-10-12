@@ -644,13 +644,7 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
 !         IF( YASMI.AND.(OPTSOU.EQ.1) ) THEN
 !         ENDIF
 ! 4) Completing the left-hand-side AM1 := T4 + DT*AM1
-         IF (NCSIZE.GT.1) THEN
-            DO I = 1,T4%DIM1
-              AM1%D%R(I) = AM1%D%R(I) + T4%R(I) * MESH%IFAC%I(I)
-            END DO
-         ELSE
-            CALL OS('X=X+Y   ',X=AM1%D,Y=T4)
-         END IF
+         CALL OS('X=X+Y   ',X=AM1%D,Y=T4)
 !-----------------------------------------------------------------------
 !     Construct the second member righthand side
 !
@@ -679,15 +673,7 @@ C         CALL OS('X=YZ    ', X=T3, Y=T1, Z=HN )
 
 ! 6) Completing the right-hand-side RHS := hFN.T1 - DT*SM
 C Next line has been moved from above
-         CALL OS('X=YZ    ', X=T4, Y=T1, Z=HN )
-         IF( NCSIZE.GT.1 ) THEN
-            DO I = 1,T2%DIM1
-              T2%R(I) = FN%R(I) * MESH%IFAC%I(I)
-            END DO
-            CALL OS('X=X+YZ  ',X=SM,Y=T2,Z=T4)
-         ELSE
-            CALL OS('X=X+YZ  ',X=SM,Y=FN,Z=T4)
-         ENDIF
+         CALL OS('X=X+YZ  ',X=SM,Y=FN,Z=T4)
 !
       ELSEIF( ICONVF.EQ.ADV_VOID.AND.CONV ) THEN!
         CALL OS( 'X=Y     ' , X=F, Y=FN)

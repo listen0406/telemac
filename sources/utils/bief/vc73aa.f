@@ -147,12 +147,12 @@
             NY   = NY/MODN
             JELEM = MESH%OPOSUB%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
             jpro = ipid
-            if (ncsize.eq.1) then
+            if (ncsize.gt.1) then
               jpro = MESH%OPOPRO%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
             endif
             DF1 = 0.D0
             IF( JELEM.EQ.0 ) JELEM = IELEM
-            if ((ncsize.eq.1).and.(jpro.ne.ipid)) then
+            if ((ncsize.gt.1).and.(jpro.ne.ipid)) then
               dx2 = x2_list(jelem)-x1_list(jelem)
               dy2 = y2_list(jelem)-y1_list(jelem)
               dx3 = x3_list(jelem)-x1_list(jelem)
@@ -188,12 +188,12 @@
             NY   = NY/MODN
             JELEM = MESH%OPOSUB%I(IELEM+(2*(MOD(IP,3)+1)-2)*NELEM)
             jpro = ipid
-            if (ncsize.eq.1) then
-              jpro = MESH%OPOPRO%I(IELEM+(2*(MOD(IP-1,3)+1)-1)*NELEM)
+            if (ncsize.gt.1) then
+              jpro = MESH%OPOPRO%I(IELEM+(2*(MOD(IP,3)+1)-2)*NELEM)
             endif
             DF2 = 0.D0
             IF( JELEM.EQ.0 ) JELEM = IELEM
-            if ((ncsize.eq.1).and.(jpro.ne.ipid)) then
+            if ((ncsize.gt.1).and.(jpro.ne.ipid)) then
               dx2 = x2_list(jelem)-x1_list(jelem)
               dy2 = y2_list(jelem)-y1_list(jelem)
               dx3 = x3_list(jelem)-x1_list(jelem)
