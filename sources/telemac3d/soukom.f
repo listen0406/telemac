@@ -5,10 +5,11 @@
      &(CV1,CV2,S1K,S1E,U,V,W,DELTAR,
      & DUDX,DUDY,DUDZ,DVDX,DVDY,DVDZ,DWDX,DWDY,DWDZ,DTADZ,
      & DKDX,DKDY,DKDZ,DODX,DODY,DODZ,ROTAT,
-     & AK,EP,ALPHA,BETA,BETAS,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S)
+     & AK,EP,ALPHA,BETA,BETAS,GRAV,TR,NPOIN3,MSK,MASKEL,MESH3D,IELM3,S,
+     & PRANDTL)
 !
 !***********************************************************************
-! TELEMAC3D   V6P1                                   21/08/2010
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    PREPARES THE SOURCES TERMS IN THE DIFFUSION EQUATION OF
@@ -69,6 +70,7 @@
 !| MESH3D         |<->| 3D MESH
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NPOIN3         |-->| NUMBER OF 3D POINTS
+!| PRANDTL        |-->| PRANDTL NUMBER
 !| ROTAT          |<->| KIND OF L1 NORM OF VORTICITY
 !| S              |-->| BIEF_OBJ
 !| S1E            |<->| BETA*OMEGA
@@ -80,6 +82,7 @@
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
+      USE INTERFACE_TELEMAC3D, EX_SOUKOM => SOUKOM
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -101,7 +104,7 @@
       TYPE(BIEF_OBJ), INTENT(INOUT)   :: DTADZ,TR
       TYPE(BIEF_OBJ), INTENT(IN)      :: MASKEL,U,V,W,DELTAR,S
 !
-      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ALPHA,BETA,BETAS
+      DOUBLE PRECISION, INTENT(IN)    :: GRAV,ALPHA,BETA,BETAS,PRANDTL
 !
       LOGICAL, INTENT(IN)             :: MSK
       TYPE(BIEF_MESH), INTENT(INOUT)  :: MESH3D
@@ -215,7 +218,7 @@
 !
 !       COMPUTES G AND C3
 !
-        G = VISC*GRAV*DTADZ%R(N)
+        G = VISC*GRAV*DTADZ%R(N)/PRANDTL
 !
         IF(G.GT.0.D0) THEN
           C3=0.D0

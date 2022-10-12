@@ -1501,7 +1501,7 @@
      &              T3_09,T3_10,T3_12,T3_13,
      &              T3_14,T3_15,T3_16,T3_17,
      &              ROTAT,AK,EP,ALPHA,BETA,BETAS,GRAV,
-     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE)
+     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOUKOM'
 !
         ENDIF
@@ -1727,7 +1727,7 @@
      &              DNUTAH,DNUVIH,DNUVIV,DNUTAV,
      &              U,V,W,T3_01,T3_02,T3_03,T3_04,T3_05,T3_06,
      &              SVIDE,MESH3D,
-     &              IELM3,NTRAC,MSK,MASKEL,ITURBV)
+     &              IELM3,NTRAC,MSK,MASKEL,ITURBV,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISSMA'
 !
       ENDIF
@@ -1737,7 +1737,7 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCKO'
         CALL VISCKO(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,
      &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,ITURBH,ITURBV,
-     &              T3_01,T3_02)
+     &              T3_01,T3_02,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCKO'
 !
       ENDIF
