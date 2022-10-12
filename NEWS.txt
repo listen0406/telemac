@@ -1,6 +1,8 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
+
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
 file for the wind. 
 
