@@ -43,9 +43,6 @@ class VnvStudy(AbstractVnvStudy):
         from postel.plot1d import plot1d
         import numpy as np
 
-        #Open experimental data
-        data = np.loadtxt('data/data.txt.csv', delimiter=',')
-
         # Selection to display
         masc_file, _ = self.get_study_res('vnv_1:resu.listingcourlis', 'mascaret')
         varnames = ['Cote de l eau', 'Cote du fond']
