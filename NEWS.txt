@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
+
 TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
 
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
