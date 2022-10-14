@@ -47,6 +47,7 @@
 !      USE DECLARATIONS_TELEMAC3D, ONLY : DM1,GRAZCO
 !
       USE DECLARATIONS_SPECIAL
+      USE DECLARATIONS_HALO
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -71,6 +72,7 @@
       INTEGER :: JELEM2,k
       INTEGER :: P1,P2,P3,P4,P5,P6,P01,P02,P03, P4P,P1M
       INTEGER :: O1,O2,O3,O4,O5,O6,O01,O02,O03
+      integer :: jpro
       DOUBLE PRECISION :: X1,Y1,Z1,X2,Y2,Z2,X3,Y3,Z3, dZ4P,dZ1M,
      &                    X4,Y4,Z4,X5,Y5,Z5,X6,Y6,Z6, dZ4,dZ5,dZ6
       DOUBLE PRECISION :: XM,YM,dZM, XC,YC,ZC
@@ -79,6 +81,7 @@
       DOUBLE PRECISION :: DX2,DX3,DY2,DY3,DX5,DY5,DX6,DY6
       DOUBLE PRECISION :: DF1P,DF1M,DF2P,DF2M
       DOUBLE PRECISION :: DFA,DFB,DF1A,DF1B,DF2A,DF2B
+      double precision :: dfap,dfam,dfbp,dfbm
       DOUBLE PRECISION :: AM,AP,dW,UM,VM,WM,UP,VP,WP,UdotN
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -178,27 +181,60 @@
             NY   = NY/MODN
             JELEM2 =
      &    MESH2D%OPOSUB%I(IELEM2+(2*(MOD(IP-1,3)+1)-1)*MESH2D%NELEM)
+            jpro = ipid
+            if (ncsize.gt.1) then      
+              jpro =
+     &    MESH2D%OPOPRO%I(IELEM2+(2*(MOD(IP-1,3)+1)-1)*MESH2D%NELEM)
+            endif
             DF1P = 0.D0
             DF1M = 0.D0
             IF( JELEM2.EQ.0 ) JELEM2 = IELEM2
-            ! Bottom nodes of the neighbouring element
-            O01 = MESH3D%IKLE%I(JELEM2+0*NELEM)
-            O02 = MESH3D%IKLE%I(JELEM2+1*NELEM)
-            O03 = MESH3D%IKLE%I(JELEM2+2*NELEM)
-            ! 3D nodes
-            O1 = O01 + (IETAGE-1)*MESH2D%NPOIN
-            O2 = O02 + (IETAGE-1)*MESH2D%NPOIN
-            O3 = O03 + (IETAGE-1)*MESH2D%NPOIN
-            O4 = O1 + MESH2D%NPOIN
-            O5 = O2 + MESH2D%NPOIN
-            O6 = O3 + MESH2D%NPOIN
-            ! 3D gradients from top coordinates
-            DX5 = MESH3D%X%R(O5)-MESH3D%X%R(O4)
-            DY5 = MESH3D%Y%R(O5)-MESH3D%Y%R(O4)
-            DX6 = MESH3D%X%R(O6)-MESH3D%X%R(O4)
-            DY6 = MESH3D%Y%R(O6)-MESH3D%Y%R(O4)
-            DFA = F(O5)-F(O4)
-            DFB = F(O6)-F(O4)
+            if ((ncsize.gt.1).and.(jpro.ne.ipid)) then
+              ! 3D gradients from top coordinates
+              dx5 = x2_list(jelem2)-x1_list(jelem2)
+              dy5 = y2_list(jelem2)-y1_list(jelem2)
+              dx6 = x3_list(jelem2)-x1_list(jelem2)
+              dy6 = y3_list(jelem2)-y1_list(jelem2)
+              dfap = fc2_list(jelem2,ietage+1)
+     &              -fc1_list(jelem2,ietage+1)
+              dfbp = fc3_list(jelem2,ietage+1)
+     &              -fc1_list(jelem2,ietage+1)
+              ! 3D gradients from bottom coordinates
+              dx2 = x2_list(jelem2)-x1_list(jelem2)
+              dy2 = y2_list(jelem2)-y1_list(jelem2)
+              dx3 = x3_list(jelem2)-x1_list(jelem2)
+              dy3 = y3_list(jelem2)-y1_list(jelem2)
+              dfam = fc2_list(jelem2,ietage)-fc1_list(jelem2,ietage)
+              dfbm = fc3_list(jelem2,ietage)-fc1_list(jelem2,ietage)
+            else
+              ! Bottom nodes of the neighbouring element
+              O01 = MESH3D%IKLE%I(JELEM2+0*NELEM)
+              O02 = MESH3D%IKLE%I(JELEM2+1*NELEM)
+              O03 = MESH3D%IKLE%I(JELEM2+2*NELEM)
+              ! 3D nodes
+              O1 = O01 + (IETAGE-1)*MESH2D%NPOIN
+              O2 = O02 + (IETAGE-1)*MESH2D%NPOIN
+              O3 = O03 + (IETAGE-1)*MESH2D%NPOIN
+              O4 = O1 + MESH2D%NPOIN
+              O5 = O2 + MESH2D%NPOIN
+              O6 = O3 + MESH2D%NPOIN
+              ! 3D gradients from top coordinates
+              DX5 = MESH3D%X%R(O5)-MESH3D%X%R(O4)
+              DY5 = MESH3D%Y%R(O5)-MESH3D%Y%R(O4)
+              DX6 = MESH3D%X%R(O6)-MESH3D%X%R(O4)
+              DY6 = MESH3D%Y%R(O6)-MESH3D%Y%R(O4)
+              DFAP = F(O5)-F(O4)
+              DFBP = F(O6)-F(O4)
+              ! 3D gradients from bottom coordinates
+              DX2 = MESH3D%X%R(O2)-MESH3D%X%R(O1)
+              DY2 = MESH3D%Y%R(O2)-MESH3D%Y%R(O1)
+              DX3 = MESH3D%X%R(O3)-MESH3D%X%R(O1)
+              DY3 = MESH3D%Y%R(O3)-MESH3D%Y%R(O1)
+              DFAM = F(O2)-F(O1)
+              DFBM = F(O3)-F(O1)
+            endif
+            DFA = DFAP
+            DFB = DFBP
             DF1A = (FMP-F(P4))/MODN
             DF1B = (DFA*DY6-DY5*DFB)/(DX5*DY6-DY5*DX6) * NX +
      &             (DX5*DFB-DFA*DX6)/(DX5*DY6-DY5*DX6) * NY
@@ -209,13 +245,8 @@
                   DF1P = MAX( DF1A,DF1B )*MODN
                ENDIF
             ENDIF
-            ! 3D gradients from bottom coordinates
-            DX2 = MESH3D%X%R(O2)-MESH3D%X%R(O1)
-            DY2 = MESH3D%Y%R(O2)-MESH3D%Y%R(O1)
-            DX3 = MESH3D%X%R(O3)-MESH3D%X%R(O1)
-            DY3 = MESH3D%Y%R(O3)-MESH3D%Y%R(O1)
-            DFA = F(O2)-F(O1)
-            DFB = F(O3)-F(O1)
+            DFA = DFAM
+            DFB = DFBM
             DF1A = (FMM-F(P1))/MODN
             DF1B = (DFA*DY3-DY2*DFB)/(DX2*DY3-DY2*DX3) * NX +
      &             (DX2*DFB-DFA*DX3)/(DX2*DY3-DY2*DX3) * NY
@@ -234,27 +265,61 @@
             NY   = NY/MODN
             JELEM2 =
      &    MESH2D%OPOSUB%I(IELEM2+(2*(MOD(IP,3)+1)-2)*MESH2D%NELEM)
+            jpro = ipid
+            if (ncsize.gt.1) then      
+              jpro =
+     &    MESH2D%OPOPRO%I(IELEM2+(2*(MOD(IP,3)+1)-2)*MESH2D%NELEM)
+            endif
             DF2P = 0.D0
             DF2M = 0.D0
             IF( JELEM2.EQ.0 ) JELEM2 = IELEM2
-            ! Bottom nodes of the neighbouring element
-            O01 = MESH3D%IKLE%I(JELEM2+0*NELEM)
-            O02 = MESH3D%IKLE%I(JELEM2+1*NELEM)
-            O03 = MESH3D%IKLE%I(JELEM2+2*NELEM)
-            ! 3D nodes
-            O1 = O01 + (IETAGE-1)*MESH2D%NPOIN
-            O2 = O02 + (IETAGE-1)*MESH2D%NPOIN
-            O3 = O03 + (IETAGE-1)*MESH2D%NPOIN
-            O4 = O1 + MESH2D%NPOIN
-            O5 = O2 + MESH2D%NPOIN
-            O6 = O3 + MESH2D%NPOIN
+            if ((ncsize.gt.1).and.(jpro.ne.ipid)) then
+              ! 3D gradients from top coordinates
+              dx5 = x2_list(jelem2)-x1_list(jelem2)
+              dy5 = y2_list(jelem2)-y1_list(jelem2)
+              dx6 = x3_list(jelem2)-x1_list(jelem2)
+              dy6 = y3_list(jelem2)-y1_list(jelem2)
+              dfap = fc2_list(jelem2,ietage+1)
+     &              -fc1_list(jelem2,ietage+1)
+              dfbp = fc3_list(jelem2,ietage+1)
+     &              -fc1_list(jelem2,ietage+1)
+              ! 3D gradients from bottom coordinates
+              dx2 = x2_list(jelem2)-x1_list(jelem2)
+              dy2 = y2_list(jelem2)-y1_list(jelem2)
+              dx3 = x3_list(jelem2)-x1_list(jelem2)
+              dy3 = y3_list(jelem2)-y1_list(jelem2)
+              dfam = fc2_list(jelem2,ietage)-fc1_list(jelem2,ietage)
+              dfbm = fc3_list(jelem2,ietage)-fc1_list(jelem2,ietage)
+            else
+              ! Bottom nodes of the neighbouring element
+              O01 = MESH3D%IKLE%I(JELEM2+0*NELEM)
+              O02 = MESH3D%IKLE%I(JELEM2+1*NELEM)
+              O03 = MESH3D%IKLE%I(JELEM2+2*NELEM)
+              ! 3D nodes
+              O1 = O01 + (IETAGE-1)*MESH2D%NPOIN
+              O2 = O02 + (IETAGE-1)*MESH2D%NPOIN
+              O3 = O03 + (IETAGE-1)*MESH2D%NPOIN
+              O4 = O1 + MESH2D%NPOIN
+              O5 = O2 + MESH2D%NPOIN
+              O6 = O3 + MESH2D%NPOIN
+              ! 3D gradients from top coordinates
+              DX5 = MESH3D%X%R(O5)-MESH3D%X%R(O4)
+              DY5 = MESH3D%Y%R(O5)-MESH3D%Y%R(O4)
+              DX6 = MESH3D%X%R(O6)-MESH3D%X%R(O4)
+              DY6 = MESH3D%Y%R(O6)-MESH3D%Y%R(O4)
+              DFAP = F(O5)-F(O4)
+              DFBP = F(O6)-F(O4)
+              ! 3D gradients from bottom coordinates
+              DX2 = MESH3D%X%R(O2)-MESH3D%X%R(O1)
+              DY2 = MESH3D%Y%R(O2)-MESH3D%Y%R(O1)
+              DX3 = MESH3D%X%R(O3)-MESH3D%X%R(O1)
+              DY3 = MESH3D%Y%R(O3)-MESH3D%Y%R(O1)
+              DFAM = F(O2)-F(O1)
+              DFBM = F(O3)-F(O1)
+            endif
             ! 3D gradients from top coordinates
-            DX5 = MESH3D%X%R(O5)-MESH3D%X%R(O4)
-            DY5 = MESH3D%Y%R(O5)-MESH3D%Y%R(O4)
-            DX6 = MESH3D%X%R(O6)-MESH3D%X%R(O4)
-            DY6 = MESH3D%Y%R(O6)-MESH3D%Y%R(O4)
-            DFA = F(O5)-F(O4)
-            DFB = F(O6)-F(O4)
+            DFA = DFAP
+            DFB = DFBP
             DF2A = (FMP-F(P5))/MODN
             DF2B = (DFA*DY6-DY5*DFB)/(DX5*DY6-DY5*DX6) * NX +
      &             (DX5*DFB-DFA*DX6)/(DX5*DY6-DY5*DX6) * NY
@@ -266,13 +331,8 @@
                ENDIF
             ENDIF
             ! 3D gradients from bottom coordinates
-            DX2 = MESH3D%X%R(O2)-MESH3D%X%R(O1)
-            DY2 = MESH3D%Y%R(O2)-MESH3D%Y%R(O1)
-            DX3 = MESH3D%X%R(O3)-MESH3D%X%R(O1)
-            DY3 = MESH3D%Y%R(O3)-MESH3D%Y%R(O1)
-c            write(*,*) '**h**'
-            DFA = F(O2)-F(O1)
-            DFB = F(O3)-F(O1)
+            DFA = DFAM
+            DFB = DFBM
             DF2A = (FMM-F(P2))/MODN
             DF2B = (DFA*DY3-DY2*DFB)/(DX2*DY3-DY2*DX3) * NX +
      &             (DX2*DFB-DFA*DX3)/(DX2*DY3-DY2*DX3) * NY
@@ -308,7 +368,6 @@ c            write(*,*) '**h**'
 !     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2)
             VM = ( 5*V(P1)+5*V(P2)+2*V(P3) )/12.D0
 !     &            + DM1%R(IELEM2)*GRAZCO%R(IELEM2+MESH2D%NELEM)
-c            write(*,*) '**i**'
 !-----------------------------------------------------------------------
 !
 !     CONTRIBUTION TO THE TOP OF THE ELEMENT

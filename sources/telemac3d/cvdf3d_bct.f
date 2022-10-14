@@ -154,6 +154,7 @@
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC3D, ONLY: DM1,GRAZCO,GRADZF,VOLU3D
 !      USE INTERFACE_TELEMAC3D, EX_CVDF3D_BCT => CVDF3D_BCT
+      IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -217,7 +218,7 @@
 !
 !###x SEB @ HRW: Implicitation factor for the BCT's scheme
 ! TODO: REPLACE BY USER KEYWORD OR EXISTING VARIABLE
-      TETAT = 1.D0
+      TETAT = 0.6D0
 !###< SEB @ HRW
 !***********************************************************************
 !
@@ -397,24 +398,26 @@
 !=======================================================================
 !     Construct advection matrix and forcing/source term
 !     /!\ This is a hack -- TRY REMOVING
-      IF( MESH3D%M%TYPEXT.NE.'Q' ) THEN
-         CALL OM( 'M=X(M)  ' , MESH3D%M,MESH3D%M, SVIDE,0.D0,MESH3D )
-      ENDIF
+c      IF( MESH3D%M%TYPEXT.NE.'Q' ) THEN
+c         CALL OM( 'M=X(M)  ' , MESH3D%M,MESH3D%M, SVIDE,0.D0,MESH3D )
+c      ENDIF
 ! 1) Terms of the matrix corresponding to implicit part of the
 !     H_ij fluxes
-         CALL MATRIX(MTRA1,'M=N     ','BCT_TR_MTX_1E   ',41,41,DT*TETAT,
-     *        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
+      CALL MATRIX(MTRA1,'M=N     ','BCT_TR_MTX_1E   ',41,41,DT*TETAT,
+     &        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 2) Terms of the matrix corresponding to implicit outflow boundary
-         CALL MATRIX(MTRA1,'M=M+N   ','BCT_TR_MTX_1B   ',41,41,DT,
-     *        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
+      CALL MATRIX(MTRA1,'M=M+N   ','BCT_TR_MTX_1B   ',41,41,DT,
+     &        SVIDE,SVIDE,SVIDE,U,V,T3_02,MESH2D,MESH3D,MSK,MASKEL)
 ! 3) Completing the left-hand-side AM1 := I + DT*MTRA1
-         IF (NCSIZE.GT.1) THEN
-            CALL OS('X=X+YZ  ',X=MTRA1%D,Y=VOLU,Z=MESH3D%IFAC)
-         ELSE
-            CALL OS('X=X+Y   ',X=MTRA1%D,Y=VOLU)
-         END IF
+      CALL OS('X=X+Y   ',X=MTRA1%D,Y=VOLU)
 !-----------------------------------------------------------------------
 !     Construct the second member righthand side
+!
+!     SET HALO
+!
+      IF (NCSIZE.GT.1) THEN
+        CALL SET_HALO(FN%R,MESH2D,NPOIN2,NPOIN3,NPLAN)
+      ENDIF
 !
       CALL OS( 'X=C     ' , X=SEM3D , C=0.D0 )
 ! 1) Part proportional to 1-TETAT for semi-implicit tracer
@@ -437,12 +440,7 @@
       ENDDO
       CALL OS( 'X=X+Y   ' , X=SEM3D , Y=S0F )
 ! 6) Completing the right-hand-side RHS := hFC - DT*SM
-      IF( NCSIZE.GT.1 ) THEN
-         CALL OS('X=YZ    ',X=T3_03,Y=FN,Z=MESH3D%IFAC)
-         CALL OS('X=X+YZ  ',X=SEM3D,Y=T3_03,Z=VOLUN)
-      ELSE
-         CALL OS('X=X+YZ  ',X=SEM3D,Y=FN,Z=VOLUN)
-      ENDIF
+      CALL OS('X=X+YZ  ',X=SEM3D,Y=FN,Z=VOLUN)
 !
 !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 !

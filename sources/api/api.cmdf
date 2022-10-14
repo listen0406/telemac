@@ -142,6 +142,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
+  declarations_halo.f
   bief_nbmpts.f
   bief_nbpts.f
   ov.f
@@ -665,6 +666,7 @@ files: bief_def.f
   gettriebe.f
   gettriseg.f
   gettri.f
+  set_halo.f
 
 [damocles]
 path: <root>|sources|utils|damocles
