@@ -6,12 +6,12 @@
 GEOMETRY FILE = 'geo_fetch_lim.slf'
 BOUNDARY CONDITIONS FILE = 'geo_fetch_lim.cli'
 /
-2D RESULTS FILE = 'tom_fetch_lim_id.slf'
-PUNCTUAL RESULTS FILE = 'tom_fetch_lim_id.spe'
+2D RESULTS FILE = 'tom_fetch_lim_mdia.slf'
+PUNCTUAL RESULTS FILE = 'tom_fetch_lim_mdia.spe'
 /--------------------------------------------------------------------
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
-TITLE = 'FETCH LIMITED TEST-CASE CONSTANT WIND 20 M/S'
+TITLE = 'FETCH LIMITED CONSTANT WIND 20 M/S QUADRUPLETS=MDIA'
 PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 'WD,HM0,DMOY,SPD,FM01,FPD,FPR5,TMOY,TPR5,VX,VY,US'
@@ -24,7 +24,6 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS = 254698.640625; 258180.75 ;
 / DISCRETISATION
 /--------------------------------------------------------------------
 TIME STEP = 900
-/NUMBER OF TIME STEP = 192
 NUMBER OF TIME STEP = 64
 NUMBER OF ITERATIONS FOR THE SOURCE TERMS = 1
 NUMBER OF DIRECTIONS = 36

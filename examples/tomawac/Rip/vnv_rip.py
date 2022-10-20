@@ -5,6 +5,7 @@ Validation script for rip
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -30,7 +31,6 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_rip.cas')
 
-
         # RIP T3D+TOM parallel mode 3D coupling
         cas = TelemacCas('t3d_rip.cas', get_dico('telemac3d'))
         cas.set('PARALLEL PROCESSORS', 4)
@@ -39,10 +39,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_rip_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -57,7 +54,7 @@ class VnvStudy(AbstractVnvStudy):
         # T3D Comparison between sequential and parallel run.
         self.check_epsilons('vnv_1:T3DRES',
                             'vnv_4:T3DRES',
-                            eps=[0.005, 0.11, 0.022, 0.006, 5e-6, 0.011, 0.0007, 0.0005])
+                            eps=[0.005, 0.11, 0.022, 0.006, 5e-6, 0.012, 0.002, 0.0005])
 
         # WAC Comparison with a reference file.
         self.check_epsilons('vnv_1:WACRES',
@@ -69,13 +66,11 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_4:WACRES',
                             eps=[0.007, 12, 1e-11, 0.005, 0.04, 0.02, 4e-5, 2e-5, 0.2, 1.2])
 
-
     def _post(self):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')
         vnv_1_geo = self.get_study_file('vnv_1:T3DGEO')
         res_vnv_1_t3dres = TelemacFile(vnv_1_t3dres)

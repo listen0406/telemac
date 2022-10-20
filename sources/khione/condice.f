@@ -116,7 +116,7 @@
       IF( ICE_FILES(ICECOV)%NAME.NE.' ' ) THEN
         CALL READ_DATASET(ICE_FILES(ICECOV)%FMT,ICE_FILES(ICECOV)%LU,
      &    VARSOR,NPOIN,RECORD,AT,TEXTPR,TROUVE,
-     &    ALIRE,LISTIN,RECORD.EQ.0,MAXVAR)
+     &    ALIRE,LISTIN,RECORD.EQ.-1,MAXVAR)
       ENDIF
 !
 !-----------------------------------------------------------------------

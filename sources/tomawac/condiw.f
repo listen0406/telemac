@@ -107,6 +107,10 @@
 !
       IF(MAREE) THEN
 !
+!     IN CASE THE TIDAL FILE DOES NOT CONTAIN ANY CURRENT
+        CALL OV('X=0     ',X=UC, DIM1=NPOIN2) 
+        CALL OV('X=0     ',X=VC, DIM1=NPOIN2)
+!
 !       READS IN THE TIDAL CURRRENT AND (OPTIONAL) DEPTH
 !
         IF(NAMCOB(1:1).EQ.' '.AND.NAMMAB(1:1).EQ.' '.AND.
@@ -132,7 +136,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ELSEIF(NAMCOF(1:1).NE.' ') THEN
@@ -149,7 +153,7 @@
             CALL OV('X=Y-Z   ', X=DZHDT, Y=ZM2, Z=ZM1, DIM1=NPOIN2)
             CALL OV('X=CX    ', X=DZHDT, C=1.D0/(TC2-TC1), DIM1=NPOIN2)
           ELSE
-            CALL OV('X=C     ',X=DZHDT, C=0.D0, DIM1=NPOIN2)
+            CALL OV('X=0     ',X=DZHDT, DIM1=NPOIN2)
           ENDIF
 !
         ENDIF
@@ -209,7 +213,7 @@
      &         NPOIN2, UL, FFORMAT, INDIC, 'COURANT', TEXCOB,
      &         TROUVE)
         ENDIF
-        CALL OV('X=C     ', X=DZHDT, C=0.D0, DIM1=NPOIN2)
+        CALL OV('X=0     ', X=DZHDT, DIM1=NPOIN2)
       ENDIF
 !
       IF(PART.EQ.WAC_CPL_INIT) THEN
@@ -274,13 +278,13 @@
 !       SPECTRUM is NULL
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL, TETA1, SPRED1, TETA2, SPRED2, XLAMDA,NPOIN2,
      &              NDIRE, NF, 0, DEPTH, FRABI)
       ELSE
         CALL SPEINI(F, TRA01(1:NF), TRA01(NF+1:NF+NDIRE),
      &              UV, VV,
-     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0,
+     &              FREMAX, FETCH, SIGMAA, SIGMAB, GAMMA, FPIC, HM0I,
      &              ALPHIL,TETA1,SPRED1,TETA2,SPRED2,XLAMDA,NPOIN2,
      &              NDIRE, NF, INISPE, DEPTH, FRABI)
       ENDIF

@@ -375,9 +375,12 @@ class OutputFileData():
         # Regular expression for tracer number mass header
         tracer_class = re.compile(r'\s*(TRACER)\s*(?P<tracer_class>\d+):', re.I)
         # Regular expression for total mass
-        total_mass = re.compile(r'\s*(MASS AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        total_volume = re.compile(r'\s*(VOLUME AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        total_mass_trac = re.compile(r'\s*(QUANTITY AT THE PRESENT TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
         # Regular expression for lost mass
-        lost_mass = re.compile(r'\s*(ERROR ON THE MASS DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        lost_volume = re.compile(r'\s*(ERROR ON THE VOLUME DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
+        # Regular expression for lost mass
+        lost_mass_trac = re.compile(r'\s*(ERROR ON THE QUANTITY DURING THIS TIME STEP)\s+(:)\s*(?P<mass>[-0-9de.+]+)', re.I)
 
         # extract data
         mass = {}
@@ -400,12 +403,12 @@ class OutputFileData():
 
             # Get the total mass (if not in water mass section)
             if tracer_listing:
-                proc = re.match(total_mass, line)
+                proc = re.match(total_mass_trac, line)
                 if proc:
                     mass[iclass]['total'].append(float(proc.group('mass')))
 
             # Getting the lost_mass
-                proc = re.match(lost_mass, line)
+                proc = re.match(lost_mass_trac, line)
                 if proc:
                     mass[iclass]['lost'].append(float(proc.group('mass')))
 

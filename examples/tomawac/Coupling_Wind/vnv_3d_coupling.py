@@ -5,6 +5,7 @@ Validation script for 3Dcoupling
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -55,10 +56,7 @@ class VnvStudy(AbstractVnvStudy):
                        'telemac3d',
                        't3d_3Dcoupling_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -98,7 +96,7 @@ class VnvStudy(AbstractVnvStudy):
         # 3D COUPLING Comparison with a reference for T3D.
         self.check_epsilons('vnv_3:T3DRES',
                             'f3d_3Dcoupling.slf',
-                            eps=[1e-8])
+                            eps=[1e-8, 2e-7, 1e-7, 1e-7, 1e-8, 1e-8, 1e-8])
 
         # 3D COUPLING Comparison with a reference for WAC
         self.check_epsilons('vnv_3:WACRES',
@@ -121,8 +119,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         vnv_1_t3dres = self.get_study_file('vnv_1:T3DRES')

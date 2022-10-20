@@ -123,7 +123,7 @@ def build_clc_struct(xml_file, year):
                 # Here we are in a new strickler zone
                 # print(zone_elem.tag)
                 if zone_elem.tag == \
-                        '{http://wxs.ign.fr/datastore/'+tag+'}code_12':
+                        '{https://datastore.wxs.ign.fr/datastore/'+tag+'}code_12':
                     # Saving code for that zone
                     code = zone_elem.text
                     if code not in struct:
@@ -134,7 +134,7 @@ def build_clc_struct(xml_file, year):
                         # print(code+'inner')
                         struct[code+'inner'] = []
                     # print("code: ", code)
-                zone_tag = '{http://wxs.ign.fr/datastore/'+tag+'}the_geom'
+                zone_tag = '{https://datastore.wxs.ign.fr/datastore/'+tag+'}the_geom'
                 if zone_elem.tag == zone_tag:
                     # Adding the polygons we have in there
                     polys_item = zone_elem[0][0][0]

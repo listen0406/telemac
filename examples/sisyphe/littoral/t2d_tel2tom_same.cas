@@ -17,8 +17,8 @@ SISYPHE STEERING FILE     = 'sis_littoral.cas'
 COUPLING PERIOD FOR SISYPHE = 10
 /
 FORTRAN FILE              = 'T2D_user_fortran'
-BOUNDARY CONDITIONS FILE  = 'geo_t2d_same-tom2tel.cli'
-GEOMETRY FILE             = 'geo_t2d_same-tom2tel.slf'
+BOUNDARY CONDITIONS FILE  = 'geo_t2d_same-tel2tom.cli'
+GEOMETRY FILE             = 'geo_t2d_same-tel2tom.slf'
 RESULTS FILE              = 't2d_littoral.slf'
 /----------------------------------------------------------------------
 / INITIAL CONDITIONS
@@ -36,7 +36,7 @@ VARIABLES FOR GRAPHIC PRINTOUTS = 'H,S,B,U,V'
 TIME STEP               = 10.
 NUMBER OF TIME STEPS    = 100
 GRAPHIC PRINTOUT PERIOD = 100
-LISTING PRINTOUT PERIOD = 10
+LISTING PRINTOUT PERIOD = 20
 /----------------------------------------------------------------------
 DIFFUSION OF VELOCITY              = YES
 TURBULENCE MODEL                   = 4

@@ -6,7 +6,7 @@
      &   T1,T2,T3,T4,T5,T6)
 !
 !***********************************************************************
-! WAQTEL   V8P1
+! WAQTEL   V8P4
 !***********************************************************************
 !
 !brief    COMPUTES SOURCE TERMS FOR PHYTOPLANKTONIC BIOMASS WAQ PROCESS
@@ -99,7 +99,6 @@
 !
 !     LOCAL VARIABLES
       INTEGER                     :: I,J
-      DOUBLE PRECISION, PARAMETER :: EPS=1.D-3
       DOUBLE PRECISION, PARAMETER :: UNSURVINGT=0.05D0
       DOUBLE PRECISION            :: G1
 !
@@ -107,14 +106,15 @@
 !
 !    INITIALISATION
 !
-!     CP IS STOCKED IN T3 ==>3D TABLE
+!     DEPTH IS STORED IN T3 FOR 3D UNTIL RAY_EFFECT_3D,
+!     THEN CP IS STORED IN T3 AFTER RAY_EFFECT ==> 3D TABLE
       CALL OS( 'X=0     ',X=T3)
-!     DP IS STOCKED IN T4 ==> 3D TABLE
+!     DP IS STORED IN T4 ==> 3D TABLE
       CALL OS( 'X=0     ',X=T4)
-!     LNUT IS STOCKED IN T5 ==> 3D TABLE
+!     LNUT IS STORED IN T5 ==> 3D TABLE
       CALL OS( 'X=0     ',X=T5)
 !
-!     G1 IS STOCKED IN T6, WE TAKE INTO ACCOUNT VARIABLE TEMPERATURE
+!     G1 IS STORED IN T6, WE TAKE INTO ACCOUNT VARIABLE TEMPERATURE
 !
       G1 = WATTEMP/20.D0
       IF( IND_T.GT.0 )THEN
@@ -123,10 +123,10 @@
         CALL OS('X=C     ',X=T6,C=G1)
       ENDIF
 !
-!     RAYEFF WITH SMITH FORMULA
+!     RAYEFF WITH SMITH FORMULA GENERALISED OVER THE VERTICAL
 !
-      CALL RAY_EFFECT(ZSD,TN%ADR(IND_PHY)%P,NPOIN3,MEXTINC,I0,IK,KPE,
-     &                RAYEFF,ZPROP,T1,T2)
+      CALL RAY_EFFECT_3D(ZSD,TN%ADR(IND_PHY)%P,NPOIN2,NPLAN,MEXTINC,I0,
+     &                   IK,KPE,RAYEFF,ZPROP%R,T1,T2,T3)
 !
 !     COMPUTE LNUT
 !
@@ -173,7 +173,7 @@
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
         TEXP%ADR(IND_POR)%P%R(J) = TEXP%ADR(IND_POR)%P%R(J) -
-     &          SECTODAY * WPOR/MAX(EPS,ZPROP%R(J))
+     &          SECTODAY * WPOR
       ENDDO
 !
 !     FOURTH TRACER [NO3] (IND_NO3)
@@ -197,7 +197,7 @@
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
         TEXP%ADR(IND_NOR)%P%R(J) = TEXP%ADR(IND_NOR)%P%R(J) -
-     &          SECTODAY * WNOR/MAX(EPS,ZPROP%R(J))
+     &          SECTODAY * WNOR
       ENDDO
 !
 !     MASS BALANCE: MASS ADDED BY EXPLICIT TERMS

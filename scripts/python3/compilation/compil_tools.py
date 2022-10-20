@@ -240,28 +240,16 @@ def create_lib_files(lname, lmdul, lprog, mprog, mes, tasks,
     create_directories(lib_dir)
 
     # ~~ Lists all dependent libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    # Dynamic linking
-    if 'dyn' in cfg.get('options', []):
-        #Path containing all the libraries
-        lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
-        lib_ext = cfg['SYSTEM']['sfx_lib']
+    # Path containing all the libraries
+    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+    lib_ext = cfg['SYSTEM']['sfx_lib']
 
-        lib_files = ' -L'+lib_dir+' '
-        for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
-            l = lib+'4'+mprog
-            if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
-                raise TelemacException('\nLibrary missing:\n        '+l)
-            lib_files += '-l' + l + ' '
-
-    #Static linking
-    else:
-        lib_files = ''
-        for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
-            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-                'lib'+lib+'4'+mprog+cfg['SYSTEM']['sfx_lib'])
-            if not path.exists(l):
-                raise TelemacException('\nLibrary missing:\n        '+l)
-            lib_files = l + ' ' + lib_files
+    lib_files = ' -L'+lib_dir+' '
+    for lib in homeres[lprog]['deps'][:homeres[lprog]['deps'].index(lname)]:
+        l = lib+'4'+mprog
+        if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
+            raise TelemacException('\nLibrary missing:\n        '+l)
+        lib_files += '-l' + l + ' '
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][lmdul]:
@@ -368,28 +356,16 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
 
     # ~~ Lists all system libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     lib_files = ''
-    # /!\ [1:] to create the exe from local objs.
-    if 'dyn' in cfg.get('options', []):
-        #Path containing all the libraries
-        lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
-        lib_ext = cfg['SYSTEM']['sfx_lib']
+    # Path containing all the libraries
+    lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
+    lib_ext = cfg['SYSTEM']['sfx_lib']
+    lib_files = ' -L'+lib_dir+' '
 
-        lib_files = ' -L'+lib_dir+' '
-        for lib in homeres[ename]['deps'][:-1]:
-            l = lib+'4'+eprog
-            if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
-                raise TelemacException('\nLibrary missing:\n        '+l)
-            lib_files += '-l' + l + ' '
-
-    #Static linking
-    else:
-        lib_files = ''
-        for lib in homeres[ename]['deps'][:-1]:
-            l = path.join(cfg['root'], 'builds', cfgname, 'lib', \
-                'lib'+lib+'4'+eprog+cfg['SYSTEM']['sfx_lib'])
-            if not path.exists(l):
-                raise TelemacException('\nLibrary missing:\n        '+l)
-            lib_files = l + ' ' + lib_files
+    for lib in homeres[ename]['deps'][:-1][::-1]:
+        l = lib+'4'+eprog
+        if not path.exists(path.join(lib_dir, 'lib'+l+lib_ext)):
+            raise TelemacException('\nLibrary missing:\n        '+l)
+        lib_files += '-l' + l + ' '
 
     for lib in cfg['ADDONES']:
         for fli in cfg['ADDONES'][lib]:
@@ -419,8 +395,7 @@ def create_exe_files(ename, emdul, eprog, mes, bypass, homeres, verbose):
     lib_file = path.join(cfg['root'], 'builds', cfgname, 'lib', 'lib'+lib_name+cfg['SYSTEM']['sfx_lib'])
     if not path.exists(lib_file):
         raise TelemacException('\nLibrary missing:\n        '+lib_file)
-    if 'dyn' in cfg.get('options', []):
-        lib_file = '-l' + lib_name
+    lib_file = '-l' + lib_name
 
     # ~~ Add external libraries ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     if 'libs' in cfg['MODULES'][emdul]:
@@ -695,12 +670,11 @@ def get_api_incs_flags():
 
     return incs_flags
 
-def get_api_ld_flags(api_name, static):
+def get_api_ld_flags(api_name):
     """
     Retuns the string for ld_flags for api
 
     @param api_name Name of api (hermes ot api)
-    @param static If true libraries are considered static
 
     @returns the string
     """
@@ -710,12 +684,8 @@ def get_api_ld_flags(api_name, static):
     lib_dir = path.join(cfg['root'], 'builds', cfgname, 'lib')
     lib_api_dir = path.join(api_dir, 'lib')
 
-    ld_flags = ''
     # Adding library path
-    if not static:
-        ld_flags += ' -L'+lib_api_dir + ' '
-    else:
-        ld_flags += ' '
+    ld_flags = ' -L'+lib_api_dir + ' '
 
     lib_ext = cfg['sfx_lib']
     # Adding list of libraries
@@ -730,10 +700,7 @@ def get_api_ld_flags(api_name, static):
         else:
             lib = lib_name.split('|')[-1]+'4api'
 
-        if static:
-            ld_flags += lib_dir+sep+'lib'+lib+lib_ext+" "
-        else:
-            ld_flags += "-l"+lib+" "
+        ld_flags += "-l"+lib+" "
 
     ld_flags += cfg['libs_all'] \
         .replace('<root>', cfg['root']) \
@@ -992,12 +959,11 @@ def compile_api_f2py(name, api_dir, source_list, skip_source, \
     print("    ~> Second part of f2py of %s passed"%name)
     chdir(pwd)
 
-def compile_api_files(silent, static=False, hermes_only=False):
+def compile_api_files(silent, hermes_only=False):
     """
     Compiling the APIs for Telemac-Mascaret
 
     @param silent (boolean) If True does display commands
-    @param static If true libraries are considered static
     @param hermes_only If true only the hermes api will be compiled
     """
     cfgname = CFGS.cfgname
@@ -1031,13 +997,13 @@ def compile_api_files(silent, static=False, hermes_only=False):
 
     if not hermes_only:
         print("    ~> Compiling Modules api")
-        ld_flags = get_api_ld_flags('api', static)
+        ld_flags = get_api_ld_flags('api')
         compile_api_f2py('api', api_dir, source_api, skip_source, ld_flags,
                          f2py_name, fcompiler, compiler, silent,
                          f2py_opt=f2py_opt)
 
     print("    ~> Compiling hermes api")
-    ld_flags = get_api_ld_flags('hermes', static)
+    ld_flags = get_api_ld_flags('hermes')
     compile_api_f2py('hermes', api_dir, source_hermes, '',
                      ld_flags, f2py_name, fcompiler, compiler, silent)
 

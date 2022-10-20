@@ -1,17 +1,16 @@
 TITLE = 'TELEMAC 3D : COUPLAGE TOMAWAC'
+DEBUGGER :0
 /
-/----------------------------------------------------------------------/
-/     GENERAL OPTIONS
 /----------------------------------------------------------------------/
 / COUPLING WITH TOMAWAC                                                /
 /----------------------------------------------------------------------/
+FORTRAN FILE : user_fortran
 WAVE DRIVEN CURRENTS = YES
 COUPLING WITH = 'TOMAWAC'
 COUPLING PERIOD FOR TOMAWAC = 10
 TOMAWAC STEERING FILE = 'tom_3Dlittoral.cas'
-BOUNDARY CONDITIONS FILE : geoT3D_littoral566.cli
+BOUNDARY CONDITIONS FILE : geo_t3d_littoral.cli
 GEOMETRY FILE          : geo_littoral.slf
-FORTRAN FILE=user_fortran
 3D RESULT FILE : r3d_littoral.slf
 2D RESULT FILE : r2d_littoral.slf
 /
@@ -20,7 +19,7 @@ FORTRAN FILE=user_fortran
 /----------------------------------------------------------------------/
 NUMBER OF TIME STEPS : 200
 TIME STEP            : 5.
-LISTING PRINTOUT PERIOD : 10
+LISTING PRINTOUT PERIOD : 40
 GRAPHIC PRINTOUT PERIOD : 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS : U,V,S,H
 VARIABLES FOR 3D GRAPHIC PRINTOUTS : Z,U,V,W
@@ -59,4 +58,3 @@ VERTICAL TURBULENCE MODEL = 1
 /----------------------------/
 LAW OF BOTTOM FRICTION = 5
 FRICTION COEFFICIENT FOR THE BOTTOM = 0.001D0
-/

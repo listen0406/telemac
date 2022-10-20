@@ -74,15 +74,15 @@ class VnvStudy(AbstractVnvStudy):
         """
         # Comparison with the last time frame of the reference file.
         self.check_epsilons('nerd_seq:T2DRES', 'f2d_thacker2.slf',
-                            eps=[1e-8])
+                            eps=[1e-15])
 
         # sequential parallel comparison
         self.check_epsilons('char_seq:T2DRES', 'char_par:T2DRES',
-                            eps=[0.53, 0.20, 0.049, 0.049, 1e-8, 0.064, 0.83, 0.23, 0.064])
+                            eps=[1e-15])
         self.check_epsilons('nerd_seq:T2DRES', 'nerd_par:T2DRES',
-                            eps=[2e-3, 2e-3, 3e-5, 3e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-15])
         self.check_epsilons('eria_seq:T2DRES', 'eria_par:T2DRES',
-                            eps=[2e-3, 2e-3, 3e-5, 3e-5, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
+                            eps=[1e-8])
         self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES',
                             eps=[0.097, 0.098, 3e-4, 3e-4, 1e-8, 1e-8, 1e-8, 1e-8, 1e-8])
         self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES',

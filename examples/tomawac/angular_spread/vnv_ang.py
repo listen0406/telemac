@@ -1,10 +1,12 @@
-2
 """
-Validation script for gouttedo
+Validation script for angular_spread
 """
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot1d import plot1d
+from postel.plot_vnv import vnv_plot2d
+import matplotlib.pyplot as plt
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -22,12 +24,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         # shoal scalar mode
         self.add_study('vnv_1',
                        'tomawac',
                        'tom_angularspread.cas')
-
 
         # shoal parallel mode
         cas = TelemacCas('tom_angularspread.cas', get_dico('tomawac'))
@@ -37,10 +37,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_angularspread_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -67,10 +64,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot1d import plot1d
-        from postel.plot_vnv import vnv_plot2d
-        import matplotlib.pyplot as plt
-                # Getting files
+        # Getting files
         vnv_1_wacgeo = self.get_study_file('vnv_1:WACGEO')
         res_vnv_1_wacgeo = TelemacFile(vnv_1_wacgeo)
         vnv_1_wacleo = self.get_study_file('vnv_1:WACLEO')
@@ -103,7 +97,7 @@ class VnvStudy(AbstractVnvStudy):
         record = -1
 
         # Plotting F01 PT2D000101 at -1
-        fig, axe = plt.subplots(figsize=(7, 7))
+        _, axe = plt.subplots(figsize=(7, 7))
 
         # Adding plot of spectrum for each point
         for point in points:
@@ -117,7 +111,7 @@ class VnvStudy(AbstractVnvStudy):
 
         axe.legend()
 
-        fig_name="img/spectrum"
+        fig_name = "img/spectrum"
         print(" "*8+"~> Plotting "+fig_name)
         plt.savefig(fig_name)
         plt.close('all')

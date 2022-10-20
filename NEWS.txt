@@ -1,13 +1,76 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
+
+TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
+
+TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
+file for the wind. 
+
+TOMAWAC: Initialize current in case of tide in case there would not be any
+current in tidal file
+
+Python: the compilation system has been fixed to use a more standard way of
+linking library. This fixes Linux binaries generation in dynamic mode and
+removes the need to specify "dyn" or "static" as a build option.
+
+TELEMAC-3D: Transform 3 keywords to arrays:
+- ACCURACY FOR DIFFUSION OF TRACERS
+- MAXIMUM NUMBER OF ITERATIONS FOR DIFFUSION OF TRACERS
+- OPTION OF SOLVER FOR DIFFUSION OF TRACERS
+
+Python: GRETEL method for merging data can now be specified through runcode.py.
+
+TOMAWAC: fix results of coupling with TELEMAC3D change with graphic output
+period 
+
+Python: new --project option to specify the project to use for an HPC job.
+
+WAQTEL: fix wrong 3D equations in WAQTEL for O2, BIOMASS and EUTRO
+
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
+TOMAWAC: Define area of Porous media and vegetation through polygones read in a
+text file, add keywords in dictionnary to define vegetation characteristics
+
+TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
+for TPXO9v5 tidal solution + fix S1 formulae
+
+TELEMAC-3D: new keywords for RESTART MODE as done in 2D:
+  - RESTART FILE PRINTOUT PERIOD
+  - RECORD NUMBER IN RESTART FILE
+
+TELEMAC-2D/TELEMAC-3D: new default value for RECORD NUMBER FOR RESTART
+= -1 (old default value = 0) to enable to use initial conditions
+
+TELEMAC-2D: RESTART MODE for perfect restart as in 3D
+
+TELEMAC-2D: Adding new infiltration model : Green-Ampt and Horton in runoff routines
+
+TOMAWAC: Cache Optimisation for qdscur.f (opposing current)
+
+TOMAWAC: coupling TELEMAC-3D and TOMAWAC with tel2tom, test cases added in
+3Dcoupling.
+
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
+TOMAWAC: When TOMAWAC is coupled with TELEMAC-2D or TELEMAC-3D the wind taken
+into account in TOMAWAC is the one coming from TELEMAC-2D or TELEMAC-3D
+
+TELEMAC-2D: fix parallel/sequential differences with tidal flats
+and no friction
+
 WAQTEL: two-step reversible kinetics model in WAQTEL-MICROPOL
   - Adds the keyword KINETIC EXCHANGE MODEL to choose between one or two steps kinetic exchanges
   - Adds new tracers when kinetic 2 model is chosen
   - Updates the way WAQTEL NAMETRAC is called in TELEMAC-2D/3D
   - Adds new test cases for kinetic 2 exchanges in 2D and 3D
 
-TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE. last time step otherwise
+TOMAWAC : Take into account keyword : TIME INCREMENT NUMBER IN TELEMAC FILE.
+last time step otherwise
 
 All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
 

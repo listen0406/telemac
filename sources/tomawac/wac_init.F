@@ -171,7 +171,7 @@
      &                  1,             ! NOMBRE DE PLAN /NA/
      &                  DATE,          ! DATE DEBUT
      &                  TIME,          ! HEURE DEBUT
-     &                  STRA31,STRA32, ! WORKING ARRAYS
+     &                  STRA40, STRA41,! WORKING ARRAYS
      &                  NCSIZE.GT.1, NPTIR,
      &                  NGEO=LUGEO,
      &                  GEOFORMAT=FMTGEO)
@@ -210,7 +210,8 @@
 
 !      RECEIVE DATA FROM TELEMAC
 !                                                       WAC2
-      IF ((PART.EQ.0).AND.INCLUS(COUPLING,'TOMAWAC2')) THEN
+      IF ((PART.EQ.0).AND.INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         CALL RECEIVE_COUPLE(1,NPOIN2,NVARTEL2TOM,TEL2TOM)
         CPL_WAC_DATA%U_TEL => U_TEL
         CPL_WAC_DATA%V_TEL => V_TEL
@@ -223,6 +224,24 @@
         CPL_WAC_DATA%HM0_TEL => HM0_TEL
         CPL_WAC_DATA%TPR5_TEL => TPR5_TEL
         CPL_WAC_DATA%ORBVEL_TEL => ORBVEL_TEL
+        IF(INCLUS(COUPLING,'TOMAWACT3D2')) THEN
+          CPL_WAC_DATA%WIPDXW => WIPDX
+          CPL_WAC_DATA%WIPDYW => WIPDY
+          CPL_WAC_DATA%USTW => USTW
+          CPL_WAC_DATA%VSTW => VSTW
+          CPL_WAC_DATA%WSTW => WSTW
+          CPL_WAC_DATA%ZTELW => ZTELW
+!          CPL_WAC_DATA%NZW = NPLAN
+          CPL_WAC_DATA%WIPW => WIPW
+          CPL_WAC_DATA%FDXW => FDXW
+          CPL_WAC_DATA%FDYW => FDYW
+          CPL_WAC_DATA%FBXW => FBXW
+          CPL_WAC_DATA%FBYW => FBYW
+          CPL_WAC_DATA%CFWCW => CFWCW
+          CPL_WAC_DATA%FDKW => FDKW
+          CPL_WAC_DATA%FWX => FWXW
+          CPL_WAC_DATA%FWY => FWYW
+        ENDIF
       ENDIF
 !
       IF(SUIT) THEN
@@ -314,7 +333,7 @@
 !
 !.....5.1 INITIALISATION DE LA CONTRAINTE DE HOULE INITIALE.
 !     """"""""""""""""""""""""""""""""""""""""""""""""""""""
-      CALL OV('X=C     ', X=TAUWAV, C=0.D0, DIM1=NPOIN2)
+      CALL OV('X=0     ', X=TAUWAV, DIM1=NPOIN2)
 !
 !.....5.2 CALCUL DE U* ET Z0 SELON LA METHODE CONSIDEREE.
 !     """""""""""""""""""""""""""""""""""""""""""""""""""
@@ -462,7 +481,8 @@
 !     CASE OF TRIPLE COUPLING, INITIAL CONDITIONS
 !
 !                                                       WAC2
-      IF (INCLUS(COUPLING,'TOMAWAC2')) THEN
+      IF (INCLUS(COUPLING,'TOMAWAC2').OR.
+     &      INCLUS(COUPLING,'TOMAWACT3D2')) THEN
         CALL OS('X=0     ',X=FX_WAC)
         CALL OS('X=0     ',X=FY_WAC)
       ENDIF

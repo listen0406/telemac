@@ -16,7 +16,7 @@ PERIOD FOR GRAPHIC PRINTOUTS = 480
 NUMBER OF PRIVATE ARRAYS = 1
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TPD,PRI,SXX,SXY,FX,FY,UWB
-PERIOD FOR LISTING PRINTOUTS = 48
+PERIOD FOR LISTING PRINTOUTS = 960
 /--------------------------------------------------------------------
 / DISCRETIZATION
 /--------------------------------------------------------------------
@@ -51,10 +51,17 @@ INITIAL MAIN DIRECTION 1 = 90.
 /   BOUNDARY CONDITIONS
 /--------------------------------------------------------------------
 TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6
-/--------------------------------------------------------------------
-/   VEGETATION
-/--------------------------------------------------------------------
 DEPTH-INDUCED BREAKING DISSIPATION = 2
 DEPTH-INDUCED BREAKING 2 (TG) COEFFICIENT GAMMA = 0.6
 TRIAD INTERACTIONS = 0
+/--------------------------------------------------------------------
+/   VEGETATION
+/--------------------------------------------------------------------
 VEGETATION TAKEN INTO ACCOUNT = YES
+VEGETATION DISSIPATION COEFFICIENT = 1.
+NUMBER OF PLANTS M2= 20.
+STEM DIAMETER=0.25
+BULK DRAG COEFFICIENT=0.2
+VEGETATION HEIGHT=1.
+FILE WITH DEFINITION OF POLYGONS = 'Zone.txt'
+

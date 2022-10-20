@@ -5,6 +5,7 @@ Validation script for spheric
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -22,12 +23,10 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         # TestBaj scalar mode
         self.add_study('vnv_1',
                        'tomawac',
                        'tom_spheric.cas')
-
 
         # TestBaj parallel mode
         cas = TelemacCas('tom_spheric.cas', get_dico('tomawac'))
@@ -37,10 +36,7 @@ class VnvStudy(AbstractVnvStudy):
                        'tomawac',
                        'tom_spheric_par.cas',
                        cas=cas)
-
         del cas
-
-
 
     def _check_results(self):
         """
@@ -62,8 +58,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
-                # Getting files
+        # Getting files
         vnv_1_wacres = self.get_study_file('vnv_1:WACRES')
         res_vnv_1_wacres = TelemacFile(vnv_1_wacres)
         res_vent = TelemacFile('vent.slf')

@@ -15,7 +15,7 @@ PUNCTUAL RESULTS FILE = 'opposing_cur_opt1.spe'
 / DIVERS ENTREES-SORTIES
 /--------------------------------------------------------------------
 TITLE = 'CAS TEST LAI ET AL. 1989'
-PERIOD FOR GRAPHIC PRINTOUTS = 100
+PERIOD FOR GRAPHIC PRINTOUTS = 50
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 M0,HM0,DMOY,TMOY,VX,VY,ZF,FMOY,TM01,TM02,TPD,TPR5,UX,UY
 PERIOD FOR LISTING PRINTOUTS = 30
@@ -25,8 +25,8 @@ ORDINATES OF SPECTRUM PRINTOUT POINTS = 2.;2.;2.;2.;2.;2.;2.
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
-TIME STEP = 0.1
-NUMBER OF TIME STEP = 400
+TIME STEP = 0.2
+NUMBER OF TIME STEP = 200
 NUMBER OF DIRECTIONS = 72
 MINIMAL FREQUENCY = 0.25
 FREQUENTIAL RATIO = 1.1

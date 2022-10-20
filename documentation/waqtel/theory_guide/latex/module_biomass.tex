@@ -44,7 +44,8 @@ $g_1$ represents the effect of temperature on algal growth;
 $g_1 = T/20$, where $T$ is the water temperature ($^{\circ}$C) (valid for 5$^{\circ}$C < $T$ < 25$^{\circ}$C).
 $LNUT$ represents the effects of phosphoric and nitric nutrients on algal growth.
 $\alpha_1$ = water toxicity coefficient for algae ($\alpha_1$ = 1 in the absence of toxicity).\\
-$RAY$ is calculated by the Smith formula averaged over the vertical:
+
+In 2D, $RAY$ is calculated by the Smith formula averaged over the vertical:
 
 \begin{equation}
   RAY = \frac{1}{k_e h} \log \left( \frac{I_0 + \sqrt{IK^2+I_0^2} }{ I_h + \sqrt{IK^2+I_h^2} }  \right),
@@ -62,6 +63,22 @@ and $I_h$ is the flux density of solar radiation at the bed bottom (W/m$^2$), ca
 \begin{equation}
   I_h = I_0 \exp (-k_e h).
 \end{equation}
+
+In 3D, $RAY$ is calculated by a generalisation of the Smith formula
+over the vertical:
+
+\begin{equation}
+  RAY = \frac{1}{k_e \Delta z} \log \left( \frac{I_0 + \sqrt{IK^2+I_0^2} }{ I_{\Delta z} + \sqrt{IK^2+I_{\Delta z}^2} }  \right),
+\end{equation}
+
+with everything like in 2D except $\Delta z$ the height of the prism in 3D and
+$I_{\Delta z}$ is the flux density of solar radiation at the considered depth
+(W/m$^2$), calculated as:
+
+\begin{equation}
+  I_{\Delta z} = I_0 \exp (-k_e \Delta z),
+\end{equation}
+
 
 $LNUT$ is calculated by the formula:
 
@@ -124,7 +141,7 @@ once organic matter is deposited,
 it no longer appears in the equations and can no longer be resuspended.
 These deposition fluxes therefore correspond to a definitive loss of mass.
 
-\section{Solved equations}
+\section{Solved equations in 2D}
 
 The BIOMASS model equations are described below, detailing the internal source terms $S_{intern\_i}$.\\
 
@@ -178,7 +195,7 @@ are written as (only non-zero terms are included):
 \end{equation}
 
 $$
-  \mu_i^j = 
+  \mu_i^j =
   \begin{pmatrix}
    0 & 0 & 0 & 0 &  0 \\
    0 & 0 & 0 & 0 &  0 \\
@@ -186,7 +203,75 @@ $$
    0 & 0 & 0 & 0 &  0 \\
    0 & 0 & 0 & 0 & -W_{NOR}
   \end{pmatrix}
-$$  
+$$
+
+The terms $\lambda_i^0$ and $\mu_i^0$ are zero for every $i$.\\
+
+Divisions by 86,400 are performed to scale down time to one second.
+
+\section{Solved equations in 3D}
+
+The BIOMASS model equations are described below, detailing the internal source terms $S_{intern\_i}$.\\
+
+Tracer $\#$1: phytoplankton biomass
+
+\begin{equation}
+  F([PHY]) = (CP-DP) [PHY].
+\end{equation}
+
+Tracer $\#$2: assimilable mineral phosphorus
+
+\begin{equation}
+  F([PO_4]) = fp(dtp DP - CP) [PHY] + k_1 g_2 [POR].
+\end{equation}
+
+Tracer $\#$3: non-assimilable phosphorus
+
+\begin{equation}
+  F([POR]) = fp(1-dtp) DP [PHY] - k_1 g_2 [POR] - F_{POR}.
+\end{equation}
+
+Tracer $\#$4: assimilable mineral nitrogen
+
+\begin{equation}
+  F([NO_3]) = fn (dtn DP - CP) [PHY] + k_2 g_2 [NOR].
+\end{equation}
+
+Tracer $\#$5: non-assimilable nitrogen
+
+\begin{equation}
+  F([NOR]) = fn (1- dtn) DP [PHY] - k_2 g_2 [NOR] - F_{NOR},
+\end{equation}
+
+with $C_1$ = [PHY], $C_2$ = [PO$_4$], $C_3$ = [POR], $C_4$ = [NO$_3$] and $C_5$ = [NOR],
+the matrices (5 $\times$ 5) $[\lambda]$ and $[\mu]$
+%containing the coefficients $\lambda_i^j$ and $\mu_i^j$
+are written as (only non-zero terms are included):
+
+\begin{equation}
+\lambda_i^j = \frac{1}{86400}
+\left(
+%  \begin{array}{c;{2pt/2pt}c;{2pt/2pt}c;{2pt/2pt}c;{2pt/2pt}c}
+  \begin{array}{ccccc}
+    CP-DP & 0 & 0 & 0 & 0 \\ %\hdashline[2pt/2pt]
+    fp (dtp DP -CP) & 0 &  k_1 g_2 & 0 & 0 \\ %\hdashline[2pt/2pt]
+    fp (1-dtp) DP   & 0 & -k_1 g_2 -W_{POR} & 0 & 0 \\ %\hdashline[2pt/2pt]
+    fn (dtn DP -CP) & 0 &        0 & 0 &  k_2 g_2 \\ %\hdashline[2pt/2pt]
+    fn (1-dtn) DP   & 0 &        0 & 0 & -k_2 g_2 - W_{NOR}
+  \end{array}
+\right)
+\end{equation}
+
+$$
+  \mu_i^j =
+  \begin{pmatrix}
+   0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0 \\
+   0 & 0 & 0 & 0 & 0
+  \end{pmatrix}
+$$
 
 The terms $\lambda_i^0$ and $\mu_i^0$ are zero for every $i$.\\
 

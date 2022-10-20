@@ -7,12 +7,10 @@
 /--------------------------------------------------------------------
 /     FILES
 /--------------------------------------------------------------------
-LIMIT SPECTRUM MODIFIED BY USER = YES
-
+LIMIT SPECTRUM MODIFIED BY USER = YES 
 GEOMETRY FILE = 'geo_littoral.slf'
 BOUNDARY CONDITIONS FILE = 'geo_tom_littoral.cli'
 2D RESULTS FILE = 'tom_couplittoral.slf'
-/FORTRAN FILE=user_fortran
 /--------------------------------------------------------------------
 / INPUTS - OUTPUTS
 /--------------------------------------------------------------------
@@ -20,7 +18,7 @@ TITLE = 'LITTORAL'
 PERIOD FOR GRAPHIC PRINTOUTS = 10
 VARIABLES FOR 2D GRAPHIC PRINTOUTS =
 HM0,DMOY,TPR5,ZF,WD,FX,FY,UX,UY
-PERIOD FOR LISTING PRINTOUTS = 10
+PERIOD FOR LISTING PRINTOUTS = 20
 /--------------------------------------------------------------------
 / DISCRETISATION
 /--------------------------------------------------------------------
@@ -29,14 +27,13 @@ FREQUENTIAL RATIO = 1.1007
 NUMBER OF FREQUENCIES = 12
 NUMBER OF DIRECTIONS = 12
 TIME STEP = 10.
-/ SO FAR NECESSARY FOR VALIDATION
 NUMBER OF TIME STEP = 100
 /--------------------------------------------------------------------
 / INITIAL CONDITIONS
 /--------------------------------------------------------------------
 INITIAL STILL WATER LEVEL = 0.
 TYPE OF INITIAL DIRECTIONAL SPECTRUM = 6
-INITIAL SIGNIFICANT WAVE HEIGHT = 0.5
+INITIAL SIGNIFICANT WAVE HEIGHT = 1.
 INITIAL PEAK FREQUENCY = 0.125
 INITIAL PEAK FACTOR = 3.3
 INITIAL ANGULAR DISTRIBUTION FUNCTION = 1
@@ -47,7 +44,7 @@ INITIAL DIRECTIONAL SPREAD 1 = 3
 / BOUNDARY CONDITIONS
 /--------------------------------------------------------------------
 TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 6
-BOUNDARY SIGNIFICANT WAVE HEIGHT = 0.5
+BOUNDARY SIGNIFICANT WAVE HEIGHT = 1.
 BOUNDARY PEAK FREQUENCY = 0.125
 BOUNDARY PEAK FACTOR = 3.3
 BOUNDARY MAIN DIRECTION 1 = 30.
@@ -63,5 +60,4 @@ BOTTOM FRICTION DISSIPATION = 1
 /===========DEFERLEMENT
 NUMBER OF BREAKING TIME STEPS = 5
 /=========== 1 : Battjes et Janssen (1978)
-/=========== 2 : Thornton et Guza (1983)
 DEPTH-INDUCED BREAKING DISSIPATION = 1

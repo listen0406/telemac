@@ -23,11 +23,7 @@ r"""
 # ~~> dependencies towards standard python
 import re
 import sys
-try:
-    # Available in python 3.5
-    from math import gcd
-except ImportError:
-    from fractions import gcd
+from math import gcd
 from utils.exceptions import TelemacException
 
 # _____                  ___________________________________________

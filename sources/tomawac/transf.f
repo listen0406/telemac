@@ -41,8 +41,6 @@
 !| FA             |<--| DIRECTIONAL SPECTRUM IN ABSOLUTE FREQUENCIES
 !| FR             |-->| DIRECTIONAL SPECTRUM IN RELATIVE FREQUENCIES
 !| FREQ           |-->| DISCRETIZED FREQUENCIES
-!| GRADEB         |-->| N.OF FIRST ITERATION FOR GRAPHICS PRINTOUTS
-!| GRAPRD         |-->| PERIOD FOR GRAPHIC PRINTOUTS
 !| KNEW           |<->| WORK TABLE
 !| LT             |-->| NUMBER OF THE TIME STEP CURRENTLY SOLVED
 !| NEWF           |<->| WORK TABLE
@@ -90,7 +88,14 @@
       F0=FREQ(1)
       UNSLRF=1.D0/LOG(RAISF)
 !
-      CALL OV('X=C     ', X=FA, C=0.D0, DIM1=NPOIN2*NDIRE*NF)
+      CALL OV('X=0     ', X=FA, DIM1=NPOIN2*NDIRE*NF)
+      DO IP=1,NPOIN2
+        TAUX1(IP)=0.D0
+        TAUX2(IP)=0.D0
+        KNEW (IP)=-1
+        NEWF (IP)=-1
+        NEWF1(IP)=-1
+      ENDDO  
 !
       DO JF=1,NF
         DO JP=1,NDIRE

@@ -404,10 +404,10 @@
 !-----------------------------------------------------------------------
 !
 602   FORMAT(/,'  WATER',
-     &       /,'MASS AT THE PREVIOUS TIME STEP                : ',G16.7,
-     &       /,'MASS AT THE PRESENT TIME STEP                 : ',G16.7,
-     &       /,'MASS LEAVING THE DOMAIN DURING THIS TIME STEP : ',G16.7,
-     &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
+     &       /,'VOLUME AT THE PREVIOUS TIME STEP              : ',G16.7,
+     &       /,'VOLUME AT THE PRESENT TIME STEP               : ',G16.7,
+     &       /,'VOLUME LEAVING DOMAIN DURING THIS TIME STEP   : ',G16.7,
+     &       /,'ERROR ON THE VOLUME DURING THIS TIME STEP     : ',G16.7)
 !
 604   FORMAT(  'BALANCE RAIN-EVAPORATION                      : ',G16.7)
 !
@@ -424,10 +424,10 @@
      &       /,' '
      &       /,'ADVECTIVE FLUX THROUGH BOUNDARIES OR SOURCES  : ',G16.7,
      &       /,'DIFFUSIVE FLUX THROUGH THE BOUNDARIES         : ',G16.7,
-     &       /,'MASS AT THE PREVIOUS TIME STEP                : ',G16.7,
-     &       /,'MASS AT THE PRESENT TIME STEP                 : ',G16.7,
-     &       /,'MASS EXITING (BOUNDARIES OR SOURCE)           : ',G16.7,
-     &       /,'ERROR ON THE MASS DURING THIS TIME STEP       : ',G16.7)
+     &       /,'QUANTITY AT THE PREVIOUS TIME STEP            : ',G16.7,
+     &       /,'QUANTITY AT THE PRESENT TIME STEP             : ',G16.7,
+     &       /,'QUANTITY EXITING (BOUNDARIES OR SOURCE)       : ',G16.7,
+     &       /,'ERROR ON THE QUANTITY DURING THIS TIME STEP   : ',G16.7)
 4018  FORMAT('  BOUNDARY FLUXES FOR WATER IN M3/S ( >0 : ENTERING )')
 4019  FORMAT('  BOUNDARY FLUXES FOR TRACER ',I2,' IN ',A16,'* M3/S)',
      &       ' ( >0 : ENTERING )')
@@ -474,22 +474,22 @@
 !-----------------------------------------------------------------------
 !
 702   FORMAT(//,'--- WATER ---',
-     &       /,'INITIAL MASS                        : ',G16.7,
-     &       /,'FINAL MASS                          : ',G16.7,
-     &       /,'MASS LEAVING THE DOMAIN (OR SOURCE) : ',G16.7,
-     &       /,'MASS LOSS                           : ',G16.7)
+     &       /,'INITIAL VOLUME                      : ',G16.7,
+     &       /,'FINAL VOLUME                        : ',G16.7,
+     &       /,'VOLUME EXITING (BOUNDARY OR SOURCE) : ',G16.7,
+     &       /,'TOTAL VOLUME LOST                   : ',G16.7)
 !
 712   FORMAT(//,'--- SEDIMENT ---',
      &       /,'INITIAL MASS                        : ',G16.7,
      &       /,'FINAL MASS                          : ',G16.7,
      &       /,'MASS LEAVING THE DOMAIN             : ',G16.7,
-     &       /,'MASS LOSS                           : ',G16.7)
+     &       /,'TOTAL MASS LOST                     : ',G16.7)
 !
 722   FORMAT(//,'--- TRACER',I2,': ',A16,', UNIT : ',A16,'* M3)',
-     &       /,'INITIAL MASS                        : ',G16.7,
-     &       /,'FINAL MASS                          : ',G16.7,
-     &       /,'MASS EXITING (BOUNDARIES OR SOURCE) : ',G16.7,
-     &       /,'MASS LOSS                           : ',G16.7)
+     &       /,'INITIAL QUANTITY OF TRACER          : ',G16.7,
+     &       /,'FINAL QUANTITY OF TRACER            : ',G16.7,
+     &       /,'QUANTITY EXITING (BOUNDARY/SOURCE)  : ',G16.7,
+     &       /,'TOTAL QUANTITY OF TRACER LOST       : ',G16.7)
 !
 !-----------------------------------------------------------------------
 !

@@ -481,6 +481,9 @@ class Study():
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
         else:
             hpccmd = hpccmd.replace('<id_log>', 'id.log')
+        
+        hpccmd = hpccmd.replace('<project>', options.project)
+
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
         if hpcjob != '' and job_id != '':
@@ -560,6 +563,8 @@ class Study():
         else:
             hpccmd = hpccmd.replace('<id_log>', 'id.log')
 
+        hpccmd = hpccmd.replace('<project>', options.project)
+
         # ~~> HPC dependency between jobs
         hpcjob = get_hpc_depend(self.cfg['HPC'])
         if hpcjob != '' and job_id != '':
@@ -596,6 +601,8 @@ class Study():
             runcmd = runcmd + ' --merge '
         if options.run:
             runcmd = runcmd + ' --run '
+        if options.gretel_method > 1:
+            runcmd = runcmd + ' --gretel-method ' + str(options.gretel_method)
         runcmd = runcmd + ' ' + self.steering_file
         stdin = stdin.replace('<py_runcode>', runcmd)
 
@@ -659,9 +666,11 @@ class Study():
         elif 'PYCODE' in self.cfg['HPC']:
             self.run_hpc_full(options)
 
-    def merge(self):
+    def merge(self, method):
         """
         Run gretel on file that need it
+
+        @param method (int) the method to be used for merging data"
         """
         # No merging to do
         if self.ncsize <= 1:
@@ -677,14 +686,14 @@ class Study():
         g_geo, g_fmt_geo, g_bnd = get_glogeo(cas)
         run_recollection(
             execmd, cas, g_geo, g_fmt_geo, g_bnd,
-            self.ncsize)
+            self.ncsize, method)
 
         # Running it for coupled steering files
         for cas_cpl in self.cpl_cases.values():
             g_geo, g_fmt_geo, g_bnd = get_glogeo(cas_cpl)
             run_recollection(
                 execmd, cas_cpl, g_geo, g_fmt_geo, g_bnd,
-                self.ncsize)
+                self.ncsize, method)
 
     def gather(self, sortie_file, nozip):
         """

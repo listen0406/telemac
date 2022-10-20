@@ -4,6 +4,7 @@ Validation script for bottom_friction
 from vvytel.vnv_study import AbstractVnvStudy
 from execution.telemac_cas import TelemacCas, get_dico
 from data_manip.extraction.telemac_file import TelemacFile
+from postel.plot_vnv import vnv_plot2d
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -66,7 +67,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        from postel.plot_vnv import vnv_plot2d
                 # Getting files
         vnv_5_wacres = self.get_study_file('vnv_5:WACRES')
         res_vnv_5_wacres = TelemacFile(vnv_5_wacres)

@@ -191,7 +191,7 @@
       INTEGER IPTFR
       DOUBLE PRECISION AUX1,AUX2,AUX3,AUX4,COEF
       DOUBLE PRECISION FM1,FM2,TDEB,TFIN,VITVEN
-      DOUBLE PRECISION VITMIN,HM0,HM0MAX,DTN,SOMME,AUXI,USMIN
+      DOUBLE PRECISION VITMIN,HM0LOC,HM0MAX,DTN,SOMM,AUXI,USMIN
 !                              MDIA, HERE HARDCODED
       DOUBLE PRECISION  XCCMDI(4)
 !
@@ -223,8 +223,8 @@
 !
         DO IP=1,NPOIN2
           HM0MAX=COEFHS*DEPTH(IP)
-          HM0 =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
-          TAUX1(IP)=MIN((HM0MAX/HM0)**2,1.D0)
+          HM0LOC =MAX(4.D0*SQRT(VARIAN(IP)),1.D-20)
+          TAUX1(IP)=MIN((HM0MAX/HM0LOC)**2,1.D0)
         ENDDO
 !
 !       0.3 CORRECTS THE SPECTRUM
@@ -506,15 +506,15 @@
 !         alls MDIA method
           DO K=1,MDIA
             CALL QNLIN2
-     &( TSTOT , TSDER , IANMDI((K-1)*NDIRE*16+1:K*NDIRE*16) ,
-     &  COEMDI((K-1)*32+1:K*32) , NF    , NDIRE,
-     &  NPOIN2, F   , XKMOY , TAUX1 , TAUX2 , XCCMDI(K))
+     &( TSTOT, TSDER, IANMDI((K-1)*NDIRE*16+1:K*NDIRE*16),
+     &  COEMDI((K-1)*32+1:K*32), NF, NDIRE,
+     &  NPOIN2, F, XKMOY, TAUX1, TAUX2, XCCMDI(K))
           ENDDO
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN2'
 !....calls GQM method
         ELSEIF (STRIF.EQ.3) THEN
           IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QNLIN3'
-          CALL QNLIN3(TSTOT , TSDER , F     ,NPOIN2, NDIRE , NF )
+          CALL QNLIN3(TSTOT, TSDER, F, NPOIN2, NDIRE, NF, TAUX1)
           IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QNLIN3'
         ENDIF
 !
@@ -768,8 +768,8 @@
 !
 !.........LOOP ON SUB-TIME STEPS FOR BREAKING
 !         = = = = = = = = = = = = = = = = = = = = = = = = = = =
-        SOMME=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
-        DTN=DTSI/SOMME
+        SOMM=(XDTBRK**NDTBRK-1.D0)/(XDTBRK-1.D0)
+        DTN=DTSI/SOMM
 !
         DO IDT=1,NDTBRK
 !         7.2 INITIALISES THE ARRAYS FOR THE SOURCE-TERMS
@@ -882,7 +882,7 @@
           IF(VEGETATION) THEN
             IF(DEBUG.EQ.2) WRITE(LU,*) '     APPEL DE QVEG'
             CALL QVEG( TSTOT, TSDER, F, VARIAN, FMOY, XKMOY, NF,
-     &                   NDIRE  ,NPOIN2   )
+     &                   NDIRE  ,NPOIN2)
             IF(DEBUG.EQ.2) WRITE(LU,*) '     RETOUR DE QVEG'
           ENDIF
 !======================================================================

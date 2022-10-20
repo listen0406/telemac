@@ -11,6 +11,7 @@ BOUNDARY CONDITIONS FILE = './geo_OceanicMesh.cli'
 /* WRITING SPECTRA                                                  */
 /*------------------------------------------------------------------*/
 PUNCTUAL RESULTS FILE = './spe_OceanicResults.slf'
+/PUNCTUAL RESULTS FILE = 'tom_OceanicResults_dt10.spe'
 FILE WITH COORDINATES OF SPECTRA TO WRITE =
 './tom_SpectraOutputOceanic.dat'
 /*------------------------------------------------------------------*/
@@ -28,34 +29,25 @@ TIME STEP = 1
 NUMBER OF TIME STEP = 100
 /
 NUMBER OF DIRECTIONS = 36
-MINIMAL FREQUENCY = 0.04
+MINIMAL FREQUENCY = 0.2
 FREQUENTIAL RATIO = 1.055
 NUMBER OF FREQUENCIES = 32
 /*------------------------------------------------------------------*/
 /* WIND                                                             */
 /*------------------------------------------------------------------*/
 CONSIDERATION OF A WIND = OUI
-/STATIONARY WIND = TRUE
 WIND VELOCITY ALONG X = 20.
 WIND VELOCITY ALONG Y = 0.
 /*------------------------------------------------------------------*/
 /* COMPUTATIONAL OPTIONS                                            */
 /*------------------------------------------------------------------*/
-/SPECTRUM TAIL FACTOR = 5.
 INFINITE DEPTH = NON
-/SPHERICAL COORDINATES = NON
-/CONSIDERATION OF A STATIONARY CURRENT = NON
-/CONSIDERATION OF PROPAGATION = OUI
 CONSIDERATION OF SOURCE TERMS = OUI
 WAVE GROWTH LIMITER = 2
 /*------------------------------------------------------------------*/
 /* INITIAL CONDITIONS
 /*------------------------------------------------------------------*/
 INITIAL STILL WATER LEVEL=5.
-/*------------------------------------------------------------------*/
-/* CONDITIONS AUX LIMITES                                           */
-/*------------------------------------------------------------------*/
-/TYPE OF BOUNDARY DIRECTIONAL SPECTRUM = 0
 /*------------------------------------------------------------------*/
 /* SOURCE TERMS                                                     */
 /*------------------------------------------------------------------*/

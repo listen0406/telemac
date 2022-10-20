@@ -438,7 +438,6 @@
           T2ATMB = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DL93') THEN
           T2DL93 = I
-!
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NACT') THEN   ! NESTOR
           T2NACT = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NPOL') THEN   ! NESTOR
@@ -447,6 +446,8 @@
           T2NREF = I
         ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2NRST') THEN   ! NESTOR
           T2NRST = I
+        ELSEIF(T2D_FILES(I)%TELNAME.EQ.'T2DRST') THEN
+          T2DRST = I
 !
         ENDIF
       ENDDO
@@ -1013,8 +1014,16 @@
       RUNOFFOPT = MOTINT(ADRESS(1,103))
       AMC       = MOTINT(ADRESS(1,105))
       IASCNOPT  = MOTINT(ADRESS(1,106))
+      KDECAY    = MOTREA(ADRESS(2,93))
+      THETAI    = MOTREA(ADRESS(2,94))
+      THETAS    = MOTREA(ADRESS(2,95))
+      HF        = MOTREA(ADRESS(2,96))
 !     NUMBER OF REFINEMENT LEVELS FOR AUTOMATIC ERROR CALCULATION
       RLEVELS = MOTINT(ADRESS(1,107))
+!     PRINTOUT PERIOD FOR RESTART FILE
+      RSTPRD = MOTINT(ADRESS(1,109))
+!     RECORD NUMBER IN RESTART FILE
+      RESTART_RECORD = MOTINT(ADRESS(1,110))
 !
 ! REAL KEYWORDS:
 !
@@ -1742,6 +1751,8 @@
 !
 !     INITIAL LENGHTS OF BREACHES
       LOGINB = MOTLOG(ADRESS(3,64))
+!     TO WRITE RESTART FILE FOR PERFECT RESTART
+      RESTART_MODE = MOTLOG(ADRESS(3,65))
 !
       IF(.NOT.DEFZON) NZONE=0
 !
@@ -1987,6 +1998,10 @@
 !
 !     FLUXLINE FILE
       T2D_FILES(T2DFLX)%NAME=MOTCAR( ADRESS(4,102) )
+!     RESTART FILE
+      T2D_FILES(T2DRST)%NAME=MOTCAR( ADRESS(4,42) )
+!     RESTART FILE FORMAT
+      T2D_FILES(T2DRST)%FMT = MOTCAR( ADRESS(4,43) )(1:8)
 !
       IF(LISTIN) THEN
         WRITE(LU,1001)
@@ -2076,6 +2091,57 @@
 !
 !-----------------------------------------------------------------------
 !
+!     FOR RESTART FILE
+!
+      DO I=1,MAXVAR
+        SORIS2(I)=.FALSE.
+        SOREST(I)=.FALSE.
+      ENDDO
+!     U
+      SOREST(1)=.TRUE.
+!     V
+      SOREST(2)=.TRUE.
+!     H
+      SOREST(4)=.TRUE.
+!     K AND EPSILON
+      IF(ITURB.EQ.3) THEN
+        SOREST(10)=.TRUE.
+        SOREST(11)=.TRUE.
+      ENDIF
+!     FRICTION COEFFICIENT
+      SOREST(19)=.TRUE.
+!     1/R
+      IF(SECCURRENTS) THEN
+        SOREST(33)=.TRUE.
+      ENDIF
+!     REFERENCE LEVEL FOR NESTOR
+      IF (NESTOR) SOREST(35)=.TRUE.
+!     INCREMENTS
+      IF(IORDRH.EQ.1.OR.IORDRH.EQ.2) THEN
+        SOREST(36)=.TRUE.
+      ENDIF
+      IF(IORDRU.EQ.2) THEN
+        SOREST(37)=.TRUE.
+        SOREST(38)=.TRUE.
+      ENDIF
+      IF(IORDRH.EQ.2) THEN
+        SOREST(39)=.TRUE.
+      ENDIF
+!     SPALART ALLMARAS
+      IF(ITURB.EQ.6) THEN
+        SOREST(40)=.TRUE.
+      ENDIF
+!     CAUTION IN 2D!!! ADR_TRAC = NVAR_T2D
+!     CONTRARY TO 3D WITH ADR_TRAC = NVAR_T3D + 1!
+!     TRACERS
+      IF(NTRAC.GT.0) THEN
+        DO I=1,NTRAC
+          SOREST(ADR_TRAC+I)=.TRUE.
+        ENDDO
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 ! CORRECTS A POTENTIAL ERROR IN THE DATA (THERE SHOULD BE NO TRACER
 ! WIND, ETC OUTPUT IF THE COMPUTATION WAS WITHOUT TRACER, WIND, ETC).
 !
@@ -2098,6 +2164,41 @@
         SORIMP(10) = .FALSE.
         SORLEO(11) = .FALSE.
         SORIMP(11) = .FALSE.
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     RESTART FILE
+!
+      IF(RESTART_MODE) THEN
+        IF(T2D_FILES(T2DRST)%NAME.EQ.' ') THEN
+          WRITE(LU,*) 'THE RESTART FILE IS MISSING'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+!     IMPOSSIBLE OPTIONS WITH RESTART MODE
+!
+      IF(RESTART_MODE) THEN
+        IF(DISCRE(1).EQ.12.OR.DISCRE(2).EQ.12.OR.DISCRE(3).EQ.12.OR.
+     &     DISCRE(4).EQ.12.OR.DISCRE(5).EQ.12) THEN
+          WRITE(LU,*) 'RESTART MODE IS NOT POSSIBLE WITH QUASI BUBBLE'
+          CALL PLANTE(1)
+          STOP
+        ELSEIF(DISCRE(1).EQ.13.OR.DISCRE(2).EQ.13.OR.DISCRE(3).EQ.13.OR.
+     &         DISCRE(4).EQ.13.OR.DISCRE(5).EQ.13) THEN
+          WRITE(LU,*) 'RESTART MODE IMPOSSIBLE WITH QUADRATIC ELEMENTS'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+!
+        IF(OPTBAN.EQ.3) THEN
+          WRITE(LU,*) 'RESTART MODE IS NOT POSSIBLE WITH POROSITY'
+          WRITE(LU,*) 'I.E. OPTION FOR THE TREATMENT OF TIDAL FLATS = 3'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------
