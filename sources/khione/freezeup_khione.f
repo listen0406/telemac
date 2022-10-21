@@ -80,8 +80,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: TW,QK
+      INTEGER                          :: K,J,KP1,KM1
+      INTEGER, PARAMETER               :: LKOPT = 0
+      DOUBLE PRECISION                 :: TW,QK,LK
       DOUBLE PRECISION                 :: CF(NC_FRA)
       DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
@@ -111,13 +112,20 @@
           NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA, NUT)
         ENDIF
 !
+! ~~>   TURBULENT BOUNDARY LAYER SCALING
+        IF (LKOPT.EQ.0) THEN
+          LK = EK_FRZL(K)
+        ELSE
+          LK = RK_FRZL(K)
+        ENDIF
+!
 ! ~~>   GROWTH
         IF(TW.LT.TFRZ)THEN
-          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          QK = NUSST(K)*TC_WT/LK
           SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
 ! ~~>   MELTING
         ELSE IF(TW.GT.TFRZ)THEN
-          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          QK = NUSST(K)*TC_WT/LK
           FACT = (1.D0/EK_FRZL(K)) + (1.D0/RK_FRZL(K))
           SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
           IF ((ISEED.EQ.1).AND.
@@ -160,8 +168,12 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
-            RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
-            RP1 = (RK_FRZL(MIN(K+1,NC_FRA))/RK_FRZL(K))**3
+            KP1 = MIN(K+1, NC_FRA)
+            KM1 = MAX(K-1, 1)
+            RP1 = (EK_FRZL(KP1)*RK_FRZL(KP1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
+            RM1 = (EK_FRZL(KM1)*RK_FRZL(KM1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
 !
 !           GROWTH
             IF(TW.LT.TFRZ)THEN
@@ -213,8 +225,12 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
-            RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
-            RP1 = (RK_FRZL(MIN(K+1,NC_FRA))/RK_FRZL(K))**3
+            KP1 = MIN(K+1, NC_FRA)
+            KM1 = MAX(K-1, 1)
+            RP1 = (EK_FRZL(KP1)*RK_FRZL(KP1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
+            RM1 = (EK_FRZL(KM1)*RK_FRZL(KM1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
 !
 !           GROWTH
             IF(TW.LT.TFRZ)THEN
@@ -429,7 +445,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,ISNUC,XNU,
-     &  RK_FRZL,VK_FRZL,VBK,SNNMAX
+     &  RK_FRZL,EK_FRZL,VK_FRZL,VBK,SNNMAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -508,10 +524,9 @@
           SUM_SRC(K) = SUM_SRC(K) + SRCSN(K)
         ENDDO
 !
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~
 !     WANG & DOERING 2005
-!     WARNING: NOT CONSERVATIVE
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~
       ELSE IF(ISNUC.EQ.2) THEN
 !
 !       COMPUTATION OF AVERAGE NUMBER OF ICE CRYSTALS
@@ -543,7 +558,8 @@
             ENDIF
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
-            SRCSN(K) = SRCSN(K)*(RK_FRZL(1)/RK_FRZL(K))**3
+            SRCSN(K) = SRCSN(K)*(EK_FRZL(1)*RK_FRZL(1)**2)/
+     &                          (EK_FRZL(K)*RK_FRZL(K)**2)
           ENDDO
 !         NUCLEATION SOURCE TERM FOR FIRST CLASS
           SRCSN(1) = -SUMSN
