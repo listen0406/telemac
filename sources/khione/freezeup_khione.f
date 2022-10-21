@@ -33,7 +33,7 @@
 !                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    SUM_SRC,EPS,ALPHA,NUT,CONSTSS,LIMFLAG,IMP)
+     &    SUM_SRC,EPS,ALPHA,CONSTSS,LIMFLAG,IMP)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -53,7 +53,6 @@
 !| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
 !| EPS        |-->| TURBULENT DISSIPATION RATE
 !| ALPHA      |-->| TURBULENT INTENSITY
-!| NUT        |-->| TURBULENT VISCOSITY
 !| CONSTSS    |-->| 1.D0/(RO0*CP_EAU)
 !| LIMFLAG    |<->| LIMITOR FLAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,7 +70,7 @@
       LOGICAL, INTENT(IN)              :: IMP
       INTEGER, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
-      DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
+      DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
@@ -109,7 +108,7 @@
         IF (NUSSI.EQ.1) THEN
           NUSST(K) = NUSS
         ELSE IF (NUSSI.EQ.2) THEN
-          NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA, NUT)
+          NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA)
         ENDIF
 !
 ! ~~>   TURBULENT BOUNDARY LAYER SCALING
@@ -855,7 +854,7 @@
               SUBROUTINE TURBULENT_PARAMETERS
 !             *******************************
 !
-     &  ( I, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
+     &  ( I, VMAG, H, KT, EPS, ALPHA, CF, AK, EP, ITURB_TEL)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -872,7 +871,6 @@
 !| KT       |<->| MEAN TURBULENT KINETIC ENERGY
 !| EPS      |<->| MEAN TURBULENT DISSIPATION RATE
 !| ALPHA    |<->| TURBULENT INTENSITY
-!| NUT      |<->| TURBULENT VISCOSITY
 !| CF       |<->| QUADRATIC FRICTION COEFFICIENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -885,7 +883,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)       :: AK,EP
       INTEGER, INTENT(IN)              :: I,ITURB_TEL
       DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF
-      DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
+      DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -902,8 +900,7 @@
       IF(ITURB.EQ.0) THEN
         KT = KTURB(1)
         EPS = KTURB(2)
-        NUT = KTURB(3)
-        ALPHA = KTURB(4)
+        ALPHA = KTURB(3)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -918,7 +915,6 @@
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
-        NUT = 0.09D0*KT**2/MAX(UEPS, EPS)
         ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -939,7 +935,6 @@
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
-        NUT = 0.09D0*KT**2/EPS
         ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -966,7 +961,7 @@
               DOUBLE PRECISION FUNCTION NUSSELT
 !             *********************************
 !
-     &  ( RADIUS, EPS, ALPHA, NUT )
+     &  ( RADIUS, EPS, ALPHA )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -978,7 +973,6 @@
 !| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
 !| EPS      |-->| TURBULENT DISSIPATION RATE
 !| ALPHA    |-->| TURBULENT INTENSITY
-!| NUT      |-->| TURBULENT VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : TC_WT, CP_EAU, RO0, XNU
@@ -986,14 +980,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS, NUT
+      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS
       DOUBLE PRECISION                 :: MSTAR, KOLML, PR, PR12, PR13
+      DOUBLE PRECISION, PARAMETER      :: NUZDEG = 1.792E-6
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      KOLML = (XNU**3/EPS)**(0.25D0)
+      KOLML = (NUZDEG**3/EPS)**(0.25D0)
       MSTAR = RADIUS/KOLML
-      PR = RO0*CP_EAU*NUT/TC_WT
+      PR = RO0*CP_EAU*NUZDEG/TC_WT
       PR12 = SQRT(PR)
       PR13 = PR**(1.D0/3.D0)
 !
