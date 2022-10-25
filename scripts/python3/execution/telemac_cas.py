@@ -169,7 +169,8 @@ class TelemacCas():
                        .replace("''", '"')
             proc = re.match(KEY_COMMENT, line+'/')
             ini_line = line
-            line = proc.group('before').strip() + ' '
+            if line[0] != "'" and line[-1] != "'":
+                line = proc.group('before').strip() + ' '
             proc = re.match(EMPTY_LINE, line)
             if not proc:
                 # Case when we have a string on multiple lines
