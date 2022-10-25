@@ -7,6 +7,10 @@ import sys
 import os
 import subprocess as sp
 
+from execution.telemac_cas import TelemacCas
+from data_manip.extraction.shapefile_reader import read_shape_data
+import numpy as np
+
 CAS_REFINEMENT_CANVAS = \
 """
 /
@@ -43,7 +47,7 @@ def build_refine_cas(input_file, boundary_file, output_name):
                                         outputFile=output_name+".slf",
                                         outputBndFile=output_name+".cli")
 
-def run_refine(input_file, output_file, root_dir, bnd_file):
+def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     """
     Run a refinement using stbtel
 
@@ -64,6 +68,34 @@ def run_refine(input_file, output_file, root_dir, bnd_file):
     cas_name = 'stb.cas'
     with open(cas_name, "w") as fobj:
         fobj.write(cas)
+
+    #rewrite the steering file if the string parameters are to long or to add
+    #local refinement polygon from a GIS file
+    if len(input_file) > 50 or len(output_name) > 40 or \
+       len(bnd_file) > 40 or zone_gis_file is not None:
+        tel_cas = TelemacCas(cas_name, root_dir + "/sources/stbtel/stbtel.dico")
+        if zone_gis_file is not None:
+            zone_gis = read_shape_data(zone_gis_file)
+            for poly in zone_gis:
+                np_poly = np.array(poly)
+                zone_x_coord = np_poly[0][:, 0].tolist()
+                zone_x_coord.reverse()
+                zone_y_coord = np_poly[0][:, 1].tolist()
+                zone_y_coord.reverse()
+
+            tel_cas.set(
+                    "ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
+                    zone_x_coord)
+            tel_cas.set(
+                    "ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
+                    zone_y_coord)
+            tel_cas.set(
+                    "NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH",
+                    len(zone_x_coord))
+
+        tel_cas.write(cas_name)
+        del(tel_cas)
+
     # Running stbtel
     path_stbtel = "stbtel.py"
     if root_dir is not None:
@@ -104,6 +136,12 @@ def stbtel_refine_parser(subparser):
         "-b", "--boundary-file",
         dest="bnd_file", default="",
         help="name of the boundary file")
+    # shape file to define a zone of refinement
+    parser.add_argument(
+        "-zg", "--zone-gis-file",
+        dest=zone_gis_file, default=None,
+        help="name of the GIS containing one polygon delimiting a local\
+              refinement zone")
     # root directory
     parser.add_argument(
         "-r", "--root-dir",
