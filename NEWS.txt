@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+GAIA: fix wrong use of AC and DCLA
+
 Python: fix problem in TelemacCas Python class for long path file string in
 steering file.
 
