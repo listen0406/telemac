@@ -42,14 +42,14 @@ MINIMUM NUMBER OF FRAZIL CRYSTALS = 486332.
 /----------------------------------------------------------------------
 MODEL FOR THE NUSSELT NUMBER = 2
 MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0
-/ KT, EPS, NUT, ALPHA
-CONSTANT TURBULENCE PARAMETERS = 4.4D-4; 3.8D-4; 4.585D-05; 0.05932
+/ KT, EPS, ALPHA
+CONSTANT TURBULENCE PARAMETERS = 4.4D-4; 3.8D-4; 0.05932
 /
 /----------------------------------------------------------------------
 / FRAZIL SECONDARY NUCLEATION PARAMETERS
 /----------------------------------------------------------------------
-MODEL FOR THE BUOYANCY VELOCITY = 4
-MODEL FOR THE SECONDARY NUCLEATION = 1
+MODEL FOR THE BUOYANCY VELOCITY = 2
+MODEL FOR THE SECONDARY NUCLEATION = 2
 SECONDARY NUCLEATION NMAX PARAMETER = 4.E6
 /
 /----------------------------------------------------------------------

@@ -549,6 +549,8 @@
 !           RELATIVE VELOCITY
 !           NUCLEATION SINK TERM
             SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
+            SRCSN(K) = SRCSN(K)*(EK_FRZL(1)*RK_FRZL(1)**2)/
+     &                          (EK_FRZL(K)*RK_FRZL(K)**2)
 !           LIMITOR
             MINSRC = -SUM_SRC(K)-CF/DT
             IF (SRCSN(K).LE.MINSRC) THEN
@@ -557,8 +559,6 @@
             ENDIF
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
-            SRCSN(K) = SRCSN(K)*(EK_FRZL(1)*RK_FRZL(1)**2)/
-     &                          (EK_FRZL(K)*RK_FRZL(K)**2)
           ENDDO
 !         NUCLEATION SOURCE TERM FOR FIRST CLASS
           SRCSN(1) = -SUMSN
@@ -1061,8 +1061,7 @@
 !
       ELSEIF(IBUOY.EQ.2) THEN
 !       DALY (1984) INTERMEDIATE RANGE
-!       RMK: VALID FOR 0.03 < R < 0.14 CM
-        BUOYANCY_VELOCITY = 1.D-2*30.D0*(RADIUS*1.D2)**1.2D0
+        BUOYANCY_VELOCITY = 32.8D0*(2.D0*RADIUS)**1.2D0
 
       ELSEIF(IBUOY.EQ.3) THEN
 !       MATOUSEK (1992)
