@@ -17,28 +17,29 @@ as observed in \cite{clark_2006} and \cite{macfarlane_2017}. Additionally the ra
 and depends on the thermal exchanges between the particle and the surrounding water.
 This process, also known as the thermal growth (or decay), is a key aspect to describe the evolution frazil ice
 evolution in water bodies.
-There are two models available in \khione to describe frazil ice evolution, the mono-class model
-and the multi-class model, which rely on different radius discretization as shown in Figure \ref{fig:radius_discretization}.
+There are two models available in \khione to describe frazil ice evolution, the SSC\footnote{SSC : single-size-class} model
+and the MSC\footnote{MSC : multiple-size-class} model, which rely on different radius discretization as shown in Figure \ref{fig:radius_discretization}.
 
 \begin{figure}[H]
     \begin{center}
-        \includegraphicsmaybe{[width=0.78\textwidth]}{./graphics/monoclass_vs_multiclass.png}
+        \includegraphicsmaybe{[width=0.78\textwidth]}{./graphics/ssc_vs_msc.png}
     \end{center}
-    \caption{Typical log-normal distribution of frazil crystals and mono-class (left) versus multi-class (right) radius discretization.}
+    \caption{Typical log-normal distribution of frazil crystals and SSC (left) versus MSC (right) radius discretization.}
     \label{fig:radius_discretization}
 \end{figure}
 
-In the case of the mono-class model, all particles are assumed to have the same radius, noted $r$.
+In the case of the SSC model, all particles are assumed to have the same radius, noted $r$.
 Modelling thermal growth therefore consists in predicting the evolution of the global volume fraction of frazil without
 describing the radius changes.
-On the other hand, the multi-class model consists in considering several classes, each one associated with a radius, noted $r_k$ for the $k^{\rm{th}}$ class.
+On the other hand, the MSC model consists in considering several classes, each one associated with a radius, noted $r_k$ for the $k^{\rm{th}}$ class.
 Thermal growth (or decay) is then modelled as mass exchanges between classes which also corresponds to particles increasing (or decreasing) in size.
 The selection of the model depends on the number of classes selected with the keyword
-\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE} (default = 1). If only one class is selected, the mono-class model is used,
-otherwise it is the multi-class model.
+\telkey{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE} (default = 1). If only one class is selected, the SSC model is used,
+otherwise the MSC model is selected.
+Note that the number of classes should be sufficiently large for the model to converge in radial space.
 
-\paragraph{Mono-class model}
-The mono-class model relies on one tracer to model frazil ice volume fraction.
+\paragraph{SSC model}
+The SSC model relies on one tracer to model frazil ice volume fraction.
 The radius of frazil ice crystals is assumed to be constant and representative of the whole
 distribution of particles in the suspension. The mass balance equation of frazil ice reads:
 
@@ -55,8 +56,8 @@ in which,
   \item $S_M$ is the mass exchange source term (deposition/erosion under the ice cover) and can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0).
 \end{itemize}
 
-\paragraph{Multi-class model}
-As opposed to the mono-class model, the multi-class model relies on
+\paragraph{MSC model}
+As opposed to the SSC model, the MSC model relies on
 a discrete radius distribution to describe suspended frazil ice in which
 a number of classes (noted $N_c$) are used to model the suspension.
 The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ class is given by
@@ -69,7 +70,7 @@ The mass balance equation of the frazil volume fraction for the $k^{\rm{th}}$ cl
 	\item $C_k$ is the frazil volume fraction of the $k^{\rm{th}}$ class,
 	\item $\nu_{t,k}$ is diffusivity of frazil of the $k^{\rm{th}}$ class,
 	\item $S^k_{GM}$ is the thermal growth (or melting) source term described in section \ref{section:thermal_growth},
-	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 1),
+	\item $S^k_{SN}$ is the secondary nucleation source term described in section \ref{section:secondary_nucleation}, which can be activated using the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 2),
 	\item $S^k_{FB}$ is the flocculation (and breaking) source term described in section \ref{section:flocculation}, which can be activated using the keyword \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP} (default = 1),
 	\item $S^k_{SR}$ is the seeding rate source term described in section \ref{section:seeding}, which can be activated using the keyword \telkey{MODEL FOR FRAZIL SEEDING} = 2 or 3 (default = 1).
   \item $S_M^k$ is the mass exchange source term by class (deposition/erosion under the ice cover) and can be activated with the keyword \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER} (default = 0).
@@ -81,7 +82,7 @@ C = \sum_{k=1}^{N_c} C_k.
 The number of particles per unit volume for each class is given by $n_k=C_k/V_k$ with $V_k$ the frazil crystal volume of class $k$.
 
 \begin{WarningBlock}{Note:}
-    The flocculation and secondary nucleation source terms are only computed in the multi-class model
+    The flocculation and secondary nucleation source terms are only computed in the MSC model
     i.e. if $N_c > 1$. If $N_c = 1$
     the keywords \telkey{MODEL FOR THE SECONDARY NUCLEATION} and \telkey{MODEL FOR THE FLOCCULATION AND BREAKUP}
     are automatically set to $0$.
@@ -89,8 +90,8 @@ The number of particles per unit volume for each class is given by $n_k=C_k/V_k$
 
 %---------------------------------------------------------------------------
 \subsection{Shape of frazil crystals}
-Frazil crystals are supposed to have the same disk shaped geometry, as described in Figure \ref{fig:crystal_shape}, characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
-The radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS} (default = 1.2E-4).
+Frazil crystals are supposed to have the same disc shaped geometry, as described in Figure \ref{fig:crystal_shape}, characterized by a radius $r_k$ and a thickness $e_k$, related with a constant ratio $R$ such that $e_k = 2r_k/R$.
+For the SSC description, the mean radius is defined via the keyword \telkey{FRAZIL CRYSTALS RADIUS} (default = 4.1E-4).
 The thickness of each crytal is defined via the ratio $R$
 which can be set with the keyword \telkey{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO} (default = 10).
 
@@ -123,12 +124,12 @@ where
 	\item $T_i$ the crystal temperature assumed to be equal to the freezing temperature $T_f$ which
 is either defined with the keyword \telkey{FREEZING POINT OF WATER} (default = 0) or
 depends on the salinity $S$ such that $T_f(S) = -0.0575S + 0.00171S^{3/2} - 0.00021S^2$ if \telkey{SALINITY=YES},
-    \item $l_k$ is the characteristic length scale of the $k^{\rm{th}}$ class, supposed to be equal to $r_k$ as suggested in \cite{holland_JFM_2005, holland_2006},
+    \item $l_k$ is the characteristic length scale of the $k^{\rm{th}}$ class. It supposed to be equal to $e_k$ as suggested in \cite{jones_wells_2018},
     \item $Nu_k$ is the Nusselt number associated with the $k^{\rm{th}}$ class. Different methods can be selected to estimate the Nusselt number via the keyword \telkey{MODEL FOR THE NUSSELT NUMBER} (default=1).
 \end{itemize}
 
 
-\paragraph{Multi-class model}
+\paragraph{MSC model}
 
 The thermal growth (or decay) source term $S_{GM}^{k}$ represents the net rate of volume change of class $k$
 resulting from interactions with classes $k-1$ and $k+1$ due to freezing or melting.
@@ -150,21 +151,21 @@ Mass exchanges between classes (or class jumps) resulting from thermal growth or
     \begin{center}
         \includegraphicsmaybe{[width=0.45\textwidth]}{./graphics/sgm_class_jumps.png}
     \end{center}
-    \caption{Multi-class model mass exchanges caused by thermal growth or melting}
+    \caption{MSC model mass exchanges caused by thermal growth or melting}
     \label{fig:sgm_class_jumps}
 \end{figure}
 
 As explained in \cite{daly_1994}, frazil crystals are supposed to
-grow only from their edges because of their disk shape, which
+grow only from their edges because of their disc shape, which
 leads to the production rate for thermal growth defined by:
 \begin{equation}
-G_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}^{2}}C_{k},
+G_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}l_k}C_{k},
 \label{eq:model:sgm:source_growth}
 \end{equation}
 whereas the melting is supposed to occur on all surfaces of the
-disk which leads to:
+disc which leads to:
 \begin{equation}
-M_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{r_{k}}\left(\frac{1}{r_{k}}+\frac{1}{e_{k}}\right)C_{k},
+M_{k}=\frac{K_{w}Nu_{k}}{L_{i}\rho_{i}}(T_{f}-T)\frac{2}{l_{k}}\left(\frac{1}{r_{k}}+\frac{1}{e_{k}}\right)C_{k},
 \label{eq:model:sgm:source_melting}
 \end{equation}
 where
@@ -176,26 +177,26 @@ are used \cite{holland_JFM_2005}.
 \end{itemize}
 
 
-\paragraph{Mono-class model}
+\paragraph{SSC model}
 
-For the mono-class frazil ice model (when only one class of frazil is selected),
+For the SSC frazil ice model (when only one class of frazil is selected),
  the source term for frazil ice is defined by:
 \begin{equation}
 S_{GM} = (1-H)M_{1} + HG_{1}.
 \label{eq:model:sgm:monoclass}
 \end{equation}
 
-As explained in Figure \ref{fig:sgm_monoclass} the mono-class thermal growth source term
+As explained in Figure \ref{fig:sgm_monoclass} the SSC thermal growth source term
 is equivalent to considering that the increase in size of a frazil crystal due to thermal growth,
 is instantly followed by a secondary nucleation process so that only crystals of the same radius remain.
 (cf. Figure \ref{fig:sgm_monoclass}). That is one of the reasons why secondary nucleation is not
-considered in the case of the mono-class model.
+considered in the case of the SSC model.
 
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[width=0.45\textwidth]}{./graphics/sgm_monoclass.png}
     \end{center}
-    \caption{Mono-class model thermal growth principle}
+    \caption{SSC model thermal growth principle}
     \label{fig:sgm_monoclass}
 \end{figure}
 
@@ -278,7 +279,7 @@ When frazil crystals collide, new nuclei are detached
 which increases the volume fraction of the smallest particles.
 This is known as the secondary nucleation process.
 There are two variants of secondary nucleation model implemented in \khione
-which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 1):
+which can be selected with the keyword \telkey{MODEL FOR THE SECONDARY NUCLEATION} (default = 2):
 \begin{lstlisting}
 0 : NO SECONDARY NUCLEATION
 1 : SVENSSON & OMSTEDT (1994)
@@ -297,7 +298,7 @@ and $n_k$ the number of particles of class $k$ per unit volume.
 \label{eq:model:ssn:average_number_of_particle}
 \end{equation}
 $n_{max}$ is a parameter used to limit collisions impact which
-can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER} (default = 1.E3).
+can be tuned using the \telkey{SECONDARY NUCLEATION NMAX PARAMETER} (default = 6.E6).
 %A value of $n_{max}=10^3$ is suggested in \cite{Omstedt_1994}.
 The relative velocity is estimated from the rising and turbulent velocities such that
 \begin{equation}
@@ -329,13 +330,14 @@ Mass exchanges between classes due to the secondary nucleation process are schem
     \label{fig:secondary_nucleation}
 \end{figure}
 
+%---------------------------------------------------------------------------
 \paragraph{Rise velocity of frazil crystals}
 \label{buoyancy}
 Different empirical approaches are proposed in the literature to estimate the rise velocity $w_k$.
-The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY} (default = 1):
+The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCITY} (default = 2):
 \begin{lstlisting}
 1 : DALY (1984)
-2 : DALY INTERMEDIATE (1984)
+2 : SVENSSON & OMSTEDT (1994)
 3 : MATOUSEK (1992)
 4 : GOSIK & OSTERKAMP (1983)
 \end{lstlisting}
@@ -361,9 +363,8 @@ in which
     \item $g'= \dfrac{2 K_v g (\rho-\rho_i)}{\pi \rho}$ is the reduced gravitational acceleration,
 	\item $K_v = 2 \pi /R$ is the volumetric shape factor.
 \end{itemize}
-\item The previous formulation was later simplified into $w_k=30r_k^{1.2}$ which only
-takes into account the intermediate range (units for radius and rise velocity in this formulation
-are cm and cm/s).
+
+\item Svensson and Omstedt \cite{Omstedt_1994} simplified the previous formulation into $w_k=32.8(2 r_k)^{1.2}$ which only takes into account the intermediate range.
 
 \item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} an empirical formulation proposed by
 Matousek \cite{matouvsek1992frazil} is used leading to:
@@ -381,11 +382,11 @@ w_k=\sqrt{\frac{4gr_k(\rho-\rho_i)}{R C_d \rho}}.
 in which $C_d$ is the drag coefficient.
 \end{enumerate}
 
-All formulations are plotted on Figure \ref{fig:rise_velocity} with $R=8$ and $C_d=2$.
+A review of rise velocity formulations is plotted on Figure \ref{fig:rise_velocity}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.65\textwidth]{graphics/figure_rise_velocity.pdf}
-  \caption{Rise velocity formulations with $R=8.$ (in Daly 1984), $C_d=2$ (in Gosink \& Osterkamp 1983)}
+  \caption{Rise velocity formulations with $R=10$.}
   \label{fig:rise_velocity}
 \end{figure}
 
@@ -452,8 +453,8 @@ In \khione there are two ways to introduce primary nuclei in the media, which ca
 \item If \telkey{MODEL FOR FRAZIL SEEDING=1} a minimum threshold of frazil volume fraction
 is set to prevent frazil to decrease below this threshold. It is defined with a
 minimum number of nuclei per unit volume, which can be tuned via the keyword
-\telkey{MINIMUM NUMBER OF FRAZIL CRYSTALS} (default = 1.5E4). If multiple classes are selected,
-the number of primary nuclei is equally shared between all classes.
+\telkey{MINIMUM NUMBER OF FRAZIL CRYSTALS} (default = 7.1586E4). If multiple classes are selected,
+the number of primary nuclei is equally shared between all classes. Note that the default value was obtained from optimal calibration with Carstens experiments \cite{carstens_1966} alongside a default mean raidus of 4.1E-4 and a constant Nusselt number of 4. 
 
 \item If \telkey{MODEL FOR FRAZIL SEEDING=2} a surfacic seeding rate is used, which corresponds
 to a number of crystals reaching the water column through the free surface per second, noted $\tau_{seeding}$ in crystals.m$^{-2}$.s$^{-1}$.
@@ -610,7 +611,7 @@ in \khione and can be selected via the keyword \telkey{ENERGY BALANCE VERSION} (
 2 : FULL ENERGY BALANCE
 \end{lstlisting}
 
-For the mono-class frazil ice model (when only one class of frazil is selected),
+For the SSC frazil ice model (when only one class of frazil is selected),
 Equations \eqref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} still
 hold by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
@@ -641,7 +642,7 @@ with
 	\item $S_i$ the salinity of frazil crystals assumed to be equal to zero.
 \end{itemize}
 
-For the mono-class frazil ice model (when only one class of frazil is selected),
+For the SSC frazil ice model (when only one class of frazil is selected),
 Equation \eqref{eq:model:salinity_rejection} still
 holds by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
 
@@ -660,11 +661,11 @@ can be estimated via different approaches selected via the keyword
 
 \begin{enumerate}
 \item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=0}, 
-the turbulent kinetic energy $k$, the turbulent kinetic energy dissipation rate $\epsilon$,
-the turbulent viscosity $\nu_{t}$ and the turbulent intensity $\alpha_{T}$ need 
+the turbulent kinetic energy $k$, the turbulent kinetic energy dissipation rate $\epsilon$
+ and the turbulent intensity $\alpha_{T}$ need 
 to be provided with the keyword
 \telkey{CONSTANT TURBULENCE PARAMETERS}
- (default: $9.6 \times 10^{-4}$;$12 \times 10^{-4}$;$6.9 \times 10^{-5}$;$8.7 \times 10^{-2}$).
+ (default: $9.6 \times 10^{-4}$;$12 \times 10^{-4}$;$8.7 \times 10^{-2}$).
 These constant parameters will only affect the computation of the Nusselt number
  (cf. section \ref{paragraph:nusselt}).
 \item If \telkey{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS=1}, the model
