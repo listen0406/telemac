@@ -340,6 +340,7 @@ The model can be selected via the keyword \telkey{MODEL FOR THE BUOYANCY VELOCIT
 2 : SVENSSON & OMSTEDT (1994)
 3 : MATOUSEK (1992)
 4 : GOSIK & OSTERKAMP (1983)
+5 : MORSE & RICHARD (2009)
 \end{lstlisting}
 
 \begin{enumerate}
@@ -364,7 +365,7 @@ in which
 	\item $K_v = 2 \pi /R$ is the volumetric shape factor.
 \end{itemize}
 
-\item Svensson and Omstedt \cite{Omstedt_1994} simplified the previous formulation into $w_k=32.8(2 r_k)^{1.2}$ which only takes into account the intermediate range.
+\item Svensson and Omstedt \cite{Omstedt_1994} simplified the previous formulation into $w_k=32.8(2 r_k)^{1.2}$ which only takes into account the intermediate range (\telkey{MODEL FOR THE BUOYANCY VELOCITY=2}).
 
 \item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=3} an empirical formulation proposed by
 Matousek \cite{matouvsek1992frazil} is used leading to:
@@ -380,6 +381,20 @@ w_k=\sqrt{\frac{4gr_k(\rho-\rho_i)}{R C_d \rho}}.
 \label{eq:rise_velocity}
 \end{equation}
 in which $C_d$ is the drag coefficient.
+
+\item If \telkey{MODEL FOR THE BUOYANCY VELOCITY=5} the formulation proposed by Morse and Richard
+\cite{MORSE200986} is used, which reads (in mm-s units, with $d_k = 2 r_k$)
+\begin{equation}
+w_k =
+\left\lbrace
+	\begin{matrix}
+	&  2.025 d_k^{1.621}               \quad & \text{if} & \quad d_k \leq 1.27 \text{ mm} \\
+  & -0.103 d_k^2 + 4.069 d_k -2.024  \quad & \text{if} & \quad d_k > 1.27 \text{ mm} \\
+\end{matrix}
+\right.
+\label{eq:model:rise_velocity_daly}
+\end{equation}
+
 \end{enumerate}
 
 A review of rise velocity formulations is plotted on Figure \ref{fig:rise_velocity}.

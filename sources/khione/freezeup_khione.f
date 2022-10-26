@@ -1041,10 +1041,12 @@
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
       DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
-      DOUBLE PRECISION                 :: KV,GP,PI
+      DOUBLE PRECISION                 :: KV,GP,PI,DMM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+
+
       IF(IBUOY.EQ.1) THEN
 !       DALY (1984)
         PI = 4.D0*ATAN(1.D0)
@@ -1074,6 +1076,17 @@
 !       RMK2: DRAG COEFFICIENT CKD NEEDS TO BE ADJUSTED
         BUOYANCY_VELOCITY = SQRT(4.D0*(RO0-RHO_ICE)
      &                      *GRAV*RADIUS/(DE*RO0*CKD))
+!
+      ELSEIF(IBUOY.EQ.5) THEN
+!       MORSE & RICHARD (2009)
+        DMM = RADIUS*2.E3
+        IF (DMM .LE. 1.27D0) THEN
+            BUOYANCY_VELOCITY = 2.025D0*(DMM**1.621D0)
+        ELSE
+            BUOYANCY_VELOCITY = -0.103D0*(DMM**2.D0) 
+     &                        + 4.069D0*DMM - 2.024D0
+        ENDIF
+        BUOYANCY_VELOCITY = BUOYANCY_VELOCITY*1.E-3
 !
       ENDIF
 !
