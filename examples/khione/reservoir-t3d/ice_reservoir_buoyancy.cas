@@ -31,6 +31,7 @@ ATMOSPHERE-WATER EXCHANGE MODEL = 0
 / FRAZIL SEEDING PARAMETERS
 /----------------------------------------------------------------------
 MODEL FOR FRAZIL SEEDING = 1
+MODEL FOR THE BUOYANCY VELOCITY = 1
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH

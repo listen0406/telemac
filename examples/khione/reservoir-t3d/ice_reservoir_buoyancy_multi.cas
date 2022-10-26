@@ -63,5 +63,6 @@ MINIMUM NUMBER OF FRAZIL CRYSTALS = 3200.
 /
 /----------------------------------------------------------------------
 /
+MODEL FOR THE BUOYANCY VELOCITY = 1
 ACCURACY FOR DIFFUSION OF TRACERS = 1e-12
 INITIAL FRAZIL CONCENTRATION VALUES = 0.;0.;0.;0.;0.;0.;0.;0.;0.;0.
