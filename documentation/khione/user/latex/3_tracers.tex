@@ -560,14 +560,15 @@ with the keyword \telkey{DYNAMIC ICE COVER} = YES (default=NO) as described in s
 The water fraction of the water-ice mixture is characterized
 by a temperature, subject to a heat balance defined as:
 \begin{equation}
-\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \dfrac{1}{h}  \nabla .(h \nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{S_{L}}{\rho c_{p}}
+\frac{\partial }{\partial t} \left[ (1-C)T \right]  + \nabla. \left[ (1-C) \vec{u} T \right]  = \dfrac{1}{h}  \nabla .(h \nu_{t,T} \nabla \left[ (1-C) T \right] ) +\frac{\phi_s }{h \rho c_{p}} - \frac{1}{\rho c_{p}}( S_{L} + S^{ic}_L)
 \label{eq:model:temperature_water_phase}
 \end{equation}
 where
 \begin{itemize}
 	\item $c_{p}= 4.1855 \times 10^3$ J.kg$^{-1}$.K$^{-1}$ is the specific heat of water,
 	\item $\phi_s$ is the net heat flux at the free surface in W.m$^{-2}$,
-	\item $S_{L}$ is the heat source due to melting or freezing of frazil ice expressed in W.m$^{-3}$.
+	\item $S_{L}$ is the heat source due to melting or freezing of frazil ice expressed in W.m$^{-3}$,
+	\item $S^{ic}_{L}$ is the heat source due to melting or freezing of the ice cover in W.m$^{-3}$, defined in section \ref{section:thermal_growth_icover}.
 \end{itemize}
 
 The net heat flux at free surface $\phi_s$ is equal to $\phi_{aw}$ in absence of ice cover.
@@ -575,7 +576,7 @@ If ice cover is present, the net heat flux received by water is combination of t
 the heat flux coming from the atmosphere to the water surface and the heat exchange with the ice cover layer,
 therefore $\phi_s$ can be expressed as:
 \begin{equation}\label{heat_fluxes_water}
-\phi_s = (1-C_i) \phi_{aw} + C_i \phi_{iw},
+\phi_s = (1-C_i) \phi_{aw} + C_i (\phi_{iw} + \phi_{ai}),
 \end{equation}
 in which
 \begin{itemize}
@@ -596,7 +597,7 @@ where
 \label{eq:dw}
 \end{equation}
 
-Therefore Equation \eqref{eq:model:temperature_water_phase} can be developed as:
+For simplicity's sake, let us neglect $S_L^{ic}$, Equation \eqref{eq:model:temperature_water_phase} can be developed as:
 \begin{equation}
 (1-C)\frac{\partial T}{\partial t}+(1-C) \vec{u}. \nabla T =
 \dfrac{1}{h}  (1-C) \nabla .(h \nu_{t,T} \nabla T)-2 \nu_{t,T} \nabla T. \nabla C+\frac{\phi_s }{h \rho c_{p}}
@@ -629,6 +630,7 @@ in \khione and can be selected via the keyword \telkey{ENERGY BALANCE VERSION} (
 For the SSC frazil ice model (when only one class of frazil is selected),
 Equations \eqref{eq:model:temperature_v1} and \eqref{eq:model:temperature_v2} still
 hold by replacing $\sum_{k=1}^{N_c} S^k_{GM}$ by $S_{GM}$.
+Note that $S_L^{ic}$ is taken into account in both formulations in presence of an ice cover.
 
 %---------------------------------------------------------------------------
 \section{Salinity balance}

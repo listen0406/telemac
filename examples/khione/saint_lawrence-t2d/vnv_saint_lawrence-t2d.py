@@ -139,7 +139,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/temperature_{}'.format(case),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                vmin=-0.0005,
+                vmin=-0.001,
                 vmax=0.0,
                 cbar_extend="both",
                 aspect_ratio='equal')

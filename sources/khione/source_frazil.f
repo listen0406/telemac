@@ -228,17 +228,17 @@
               ENDIF
 !
               IF(ITGM.EQ.1) THEN
-                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II) +
-     &           SRCT
+                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
+     &                                    + SRCT
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
-     &                                 + SRCT*TMELT%R(I+II)
+     &                                    + SRCT*TMELT%R(I+II)
                 IF(PLAN.GT.1) THEN
                   TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
-     &                                   + SRCT
+     &                                      + SRCT
                 ELSE
                   TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
-     &                                   - SRCT*HN%R(I)
+     &                                      - SRCT*HN%R(I)
                 ENDIF
               ENDIF
 !
