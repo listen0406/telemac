@@ -21,6 +21,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
+  declarations_halo.f
   bief_close_files.f
   inpoly.f
   read_config.f
@@ -96,6 +97,7 @@ files: bief_def.f
   parcom2.f
   parcom2_seg.f
   parcom.f
+  global_to_local_point.f
   paracoi8.f
   parcom2i8.f
   paraco_comp.f

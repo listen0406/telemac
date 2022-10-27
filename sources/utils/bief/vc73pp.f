@@ -111,7 +111,7 @@ c      USE DECLARATIONS_TELEMAC2D, ONLY : LIMTRA
 ! @note  This part is fully explicit, with no multiplication by TETAT
 !
 !     LOOP THROUGH BOUNDARY SEGMENTS
-      DO IP = 1,MESH%NPTFR
+      DO IP = 1,MESH%NELEB
 ! ----------------------------------------------------------------------
          P1 = MESH%NBOR%I(IP)
          P2 = MESH%NBOR%I(MESH%KP1BOR%I(IP))
@@ -124,7 +124,7 @@ c     *      LIMTRA%I(MESH%KP1BOR%I(IP)).NE.KNEU ) THEN
             !          the boundary element is on.
             !          To check this, look at whether P1->P2 is CW or ACW
             IELEM = MESH%NELBOR%I(IP)
-            IF( MOD(MESH%NULONE%I(IP+MESH%NPTFR),3) .EQ.
+            IF( MOD(MESH%NULONE%I(IP+MESH%NELEB),3) .EQ.
      *         MOD(MESH%NULONE%I(IP)+1,3) ) THEN
                ! ANTICLOCKWISE
                NX = ( MESH%Y%R(P2)-MESH%Y%R(P1) )/2.D0

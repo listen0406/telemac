@@ -75,6 +75,7 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   bief.f
   declarations_telemac.f
+  declarations_halo.f
   cpstvc.f
   bief_nbpel.f
   bief_nbpts.f
@@ -228,6 +229,7 @@ files: bief_def.f
   parcom2.f
   parcom2_seg.f
   parcom.f
+  global_to_local_point.f
   filter.f
   assve1i8.f
   maxi.f
@@ -466,8 +468,8 @@ files: bief_def.f
   veclen.f
   voisin.f
   voisin31.f
-  make_eltsub.f
   inbief.f
+  make_eltsub.f
   read_partel_info.f
   leclim.f
   write_header.f

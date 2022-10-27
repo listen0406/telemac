@@ -134,14 +134,14 @@
 !
       DO IETAGE = 1,NETAGE
 !-----------------------------------------------------------------------
-      DO IP = 1,MESH2D%NPTFR
+      DO IP = 1,MESH2D%NELEB
 ! ----------------------------------------------------------------------
 !
 !        CONSIDER ONLY THE TOP (2) NODES OF EACH ELEMENT FOR NOW
-         O1 = IP+(IETAGE-1)*MESH2D%NPTFR
-         O2 = MESH2D%KP1BOR%I(IP)+(IETAGE-1)*MESH2D%NPTFR
-         O4 = IP+IETAGE*MESH2D%NPTFR
-         O5 = MESH2D%KP1BOR%I(IP)+IETAGE*MESH2D%NPTFR
+         O1 = IP+(IETAGE-1)*MESH2D%NELEB
+         O2 = MESH2D%KP1BOR%I(IP)+(IETAGE-1)*MESH2D%NELEB
+         O4 = IP+IETAGE*MESH2D%NELEB
+         O5 = MESH2D%KP1BOR%I(IP)+IETAGE*MESH2D%NELEB
          P1 = MESH3D%NBOR%I(O1)
          P2 = MESH3D%NBOR%I(O2)
          P4 = MESH3D%NBOR%I(O4)
@@ -152,7 +152,7 @@
          !          the boundary element is on.
          !          To check this, look at whether P1->P2 is CW or ACW
          IELEM = MESH3D%NELBOR%I(O1)
-         IF( MOD(MESH2D%NULONE%I(IP+MESH2D%NPTFR),3) .EQ.
+         IF( MOD(MESH2D%NULONE%I(IP+MESH2D%NELEB),3) .EQ.
      &      MOD(MESH2D%NULONE%I(IP)+1,3) ) THEN
                ! ANTICLOCKWISE
             NX = ( MESH3D%Y%R(P5)-MESH3D%Y%R(P4) )/2.D0
@@ -193,7 +193,7 @@
 !           Inflow - treat explicitly in VC72PP.
          ENDIF
 ! ----------------------------------------------------------------------
-      ENDDO                     ! IP = 1,MESH%NPTFR
+      ENDDO                     ! IP = 1,MESH%NELEB
       ENDDO                     ! IETAGE = 1,NETAGE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
