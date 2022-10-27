@@ -181,7 +181,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 aspect_ratio='equal')
 
-            # Plot ice thickness
+            # Plot total ice thickness
             vnv_plot2d('TOTAL ICE THICK.', res_ice, record=-1,
                 filled_contours=True,
                 fig_size=(14, 8),

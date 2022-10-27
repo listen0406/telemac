@@ -29,7 +29,7 @@
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,IND_T,ICETYPE,
      &                ICELOC,ICETYPEP,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
      &                TMELT,IND_DCI,IND_DTI,PRE_MIN,DYN_ICOVER,HWI,
-     &                SUM_SRCP,IPREC
+     &                SUM_SRCP,IPREC,SURF_EF
       USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
@@ -93,14 +93,14 @@
               IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
                 IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
      &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
-                  SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
+                  SRCCI_M = -SUM_SRCP%R(I)/((1.D0-SURF_EF)*PRE_MIN)
                 ELSE
-                  SRCTI_M = -SUM_SRCP%R(I)
+                  SRCTI_M = -SUM_SRCP%R(I)/(1.D0-SURF_EF)
                 ENDIF
 !             STATIC ICE LAYER (BORDER ICE)
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
-                  SRCTI_BDI = -SUM_SRCP%R(I)
+                  SRCTI_BDI = -SUM_SRCP%R(I)/(1.D0-SURF_EF)
                 ENDIF
               ENDIF
             ENDIF

@@ -723,7 +723,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IPREC,VBK,
-     &                                DEPK,EROK,PRE_MIN,MINCK
+     &                                DEPK,EROK,PRE_MIN,MINCK,SURF_EF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -821,7 +821,7 @@
 !
 !         EROSION NOT COMPUTED IF NO ICE COVER
           IF ((ANFEM.GT.0.D0).AND.(THIFEM.GT.PRE_MIN)) THEN
-            HE = THIFEM !*(1.D0-SURF_EF) FOR POROSITY OF ICE
+            HE = THIFEM*(1.D0-SURF_EF)
 !           LIMITOR TO PREVENT THE SOURCE TERM TO BE GREATER THAN THE
 !           ICE COVER THICKNESS AVAILABLE AT THE FREE SURFACE
             AUXE = MIN(EROK(K)*HE*ANFEM, THIFEM*ANFEM/(NC_FRA*DT))
