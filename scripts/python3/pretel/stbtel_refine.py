@@ -78,10 +78,8 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
             zone_gis = read_shape_data(zone_gis_file)
             for poly in zone_gis:
                 np_poly = np.array(poly)
-                zone_x_coord = np_poly[0][:, 0].tolist()
-                zone_x_coord.reverse()
-                zone_y_coord = np_poly[0][:, 1].tolist()
-                zone_y_coord.reverse()
+                zone_x_coord = np_poly[0][:, 0].tolist()[:-1]
+                zone_y_coord = np_poly[0][:, 1].tolist()[:-1]
 
             tel_cas.set(
                     "ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
