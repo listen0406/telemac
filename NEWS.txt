@@ -1,6 +1,14 @@
 Release V8P3R2 (28/10/2022)
 ===========================
 
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
 file for the wind. 
 
