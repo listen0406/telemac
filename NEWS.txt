@@ -1,6 +1,14 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
 TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
 
 TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
