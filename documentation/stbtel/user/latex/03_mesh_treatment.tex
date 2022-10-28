@@ -111,10 +111,13 @@ polygon segments. This action is activated with the logical keyword
 \section{Refinement}
 %--------------------------------------------------------------------------------
 When using \stbtel, a mesh can be refine inside of a zone. To use it, the user
-must choose the polygon that will define the area to be refined. As for a mesh
-to be extracted, this polygon must have a convex shape and the vertices must be
-given with an anti clock wise order. The refinement  generated re-cut the
-triangles in four.\\
+must choose the polygon that will define the area to be refined. The refinement
+generated re-cut the triangles in four. Unlike extraction treatment, local
+refinement can be proceed with concave polygon. Beware to not proceed multiple
+times refinement on the same local zone because this will cause flat cells in
+the cells crossing by the polygon delimiting the refinement zone (these bording
+cell will be divided at each refinement without creation of central nodes in
+it).\\
 For the user, the actions to be done are the same than the one used to extract
 a mesh.  The number of the vertices of the polygon is given with the keyword
 \telkey{NUMBER OF THE VERTICES OF THE POLYGON TO REFINE THE MESH} and the

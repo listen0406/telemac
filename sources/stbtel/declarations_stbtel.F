@@ -52,7 +52,8 @@
 !
 !-----------------------------------------------------------------------
 !
-      DOUBLE PRECISION EPSI,DM,CORTRI,SOM(10,2),SOM2(10,2),SEUSEC
+      DOUBLE PRECISION EPSI,DM,SOM(10,2),CORTRI,SEUSEC
+      DOUBLE PRECISION, ALLOCATABLE :: SOM2(:,:)
 !
 !-----------------------------------------------------------------------
 !
