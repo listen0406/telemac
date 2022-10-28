@@ -897,7 +897,7 @@
 !
                 TNP(IREG)=TNP(IREG)+1
                 PT_IN_POLY(IREG,TNP(IREG))=I
-                AREA_P(IREG)=AREA_P(IREG)+V2DPAR%R(I)
+                AREA_P(IREG)=AREA_P(IREG)+VOLU2D%R(I)
               ENDIF
             ENDDO
 !           ERROR MESSAGES FOR REGIONS OUTSIDE THE DOMAINS
@@ -915,6 +915,7 @@
                 CALL PLANTE(1)
                 STOP
               ENDIF
+              AREA_P(IREG)=P_SUM(AREA_P(IREG))
             ENDIF
 !
 !           COMPUTING FLOWRATE FROM VELOCITIES WHEN IT IS NOT GIVEN BY USER

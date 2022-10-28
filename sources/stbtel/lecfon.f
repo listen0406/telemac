@@ -178,7 +178,7 @@
  8000 CONTINUE
       WRITE (LU,4001)
  4001 FORMAT (//,1X,'****************************'
-     &        ,/,1X,'SUBROUTINE LECFON :'
+     &        ,/,1X,'SUBROUTINE LECFON:'
      &        ,/,1X,'ERROR READING FASTTABS FILE.'
      &        ,/,1X,'****************************')
       CALL PLANTE(1)
@@ -188,11 +188,11 @@
 !
 1000  FORMAT(A1)
 4020  FORMAT(/,'****************************************************',/,
-     &         'THE NUMBER OF BATHYMETRY POINTS IS     ',/,
-     &         'GREATER THAN :',                                  1I6,/,
+     &         'THE NUMBER OF BATHYMETRIC POINTS IS     ',/,
+     &         'GREATER THAN:',                                  1I6,/,
      &         'CHANGE THE FOLLOWING PARAMETER ',/,
-     &         'IN THE STEERING FILE : ',/,
-     &         'NUMBER OF BATHYMETRY POINTS '             ,/,
+     &         'IN THE STEERING FILE: ',/,
+     &         'MAXIMUM NUMBER OF BATHYMETRIC POINTS '             ,/,
      &         '****************************************************')
 4030  FORMAT(/,'******************************************',/,
      &         'THE BOTTOM TOPOGRAPHY FILE ',I1,' IS EMPTY|',/,
@@ -208,7 +208,7 @@
      &         '****************************************',/)
 4070  FORMAT(/,'****************************************',/,
      &         'SUBROUTINE LECFON',/,
-     &         'NUMBER OF BATHYMETRIC POINTS IN FASTTABS FILE : ',
+     &         'NUMBER OF BATHYMETRIC POINTS IN FASTTABS FILE: ',
      &         I5,/
      &         '****************************************',/)
 !

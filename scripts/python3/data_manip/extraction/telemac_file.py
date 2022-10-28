@@ -1583,7 +1583,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._typ_bnd_elem = ndp2elem(ndp, self._ndim)
 
         self._ipob3[:] = 0
-        self._ipob3[self._nbor] = self._nbor
+        self._ipob3[self._nbor] = self._nbor+1
 
         if lihbor is None:
             lihbor = np.ones((self._nelebd), dtype=np.int) * 2

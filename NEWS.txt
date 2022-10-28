@@ -1,3 +1,52 @@
+Release V8P3R2 (28/10/2022)
+===========================
+
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
+TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
+file for the wind. 
+
+TOMAWAC: Initialize current in case of tide in case there would not be any
+current in tidal file
+
+TELEMAC-2D/TELEMAC3D: fix possible negative values under square roots for
+culverts
+
+TELEMAC-2D/TELEMAC-3D: new constituents 2Q1 and M3 taken into account
+for TPXO9v5 tidal solution + fix S1 formulae
+
+TELEMAC-2D: fix sources defined by regions in parallel when belonging to
+several subdomains
+
+TELEMAC-2D: fix parallel/sequential differences with tidal flats
+and no friction
+
+All modules: fix double precision needed in DATE_MJD2SEC (time relative in input files)
+
+TELEMAC-2D: fix Huthoff vegetation friction law (minimum between water depth and vegetation depth)
+
+TELEMAC-2D: fix friction laws defined by areas (FRICTION DATA = YES) with Finite Volumes
+
+TELEMAC-2D: fix Dirac sources or culverts belonging to several subdomains in parallel
+
+TELEMAC-3D: fix TRACERS VERTICAL PROFILES = 0 possible if tracer is not sediment
+
+TELEMAC-2D: fix sources of tracers with Leo Postma advection scheme (= 3)
+
+TELEMAC-3D/WAQTEL: fix negative concentrations with TELEMAC-3D/WAQTEL coupling
+
+TELEMAC-3D: fix RESTART FILE not well written if NUMBER OF TIME STEPS is not a
+multiple of GRAPHIC PRINTOUT PERIOD
+
+TOMAWAC: Correction of a bug occuring in a COMPUTATION CONTINUED case with
+         current.
+
 Release V8P3R1 (31/01/2022)
 ===========================
 
