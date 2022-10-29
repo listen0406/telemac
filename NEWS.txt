@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix update of UCONV and VCONV when ADVECTION = NO
+
 Python:
 - manip_telfile.py: merge function now works properly, sorts time records and
 avoids duplicates.
