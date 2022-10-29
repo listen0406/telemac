@@ -1,6 +1,9 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
+at open boundaries
+
 TELEMAC-2D: fix update of UCONV and VCONV when ADVECTION = NO
 
 Python:
