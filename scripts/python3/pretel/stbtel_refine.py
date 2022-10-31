@@ -30,7 +30,10 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     # Writting the steering file
     cas_name = 'stb.cas'
     tel_cas = TelemacCas(cas_name,
-                         root_dir + "/sources/stbtel/stbtel.dico",
+                         os.path.join(root_dir,
+                                      "sources",
+                                      "stbtel",
+                                      "stbtel.dico"),
                          access='w')
 
     tel_cas.set("UNIVERSAL FILE", input_file)
