@@ -142,24 +142,27 @@ class TelemacCas():
             Check if a line contain a single ' (handle case when that ' is in
             the keyword name)
             """
-            if line.count("'") % 2 == 1:
-                start = 0
-                for _ in range(line.count("'")):
-                    pos = line.find("'", start)
-                    if pos == 0:
-                        start = pos
-                        continue
-                    if pos == len(line)-1:
-                        start = pos
-                        continue
-                    # Detection of X'X (' in keyword name)
-                    if re.match(line[pos-1:pos+2], r"[A-Z]'[A-Z]"):
-                        return True
+            start = 0
+            keyword_count = 0
+            for _ in range(line.count("'")):
+                pos = line.find("'", start)
+                if pos == 0:
                     start = pos
+                    continue
+                if pos == len(line)-1:
+                    start = pos
+                    continue
+                # Detection of X'X (' in keyword name)
+                if re.match(r"[A-Z]'[A-Z]", line[pos-1:pos+2]):
+                    keyword_count += 1
+                start = pos
 
+            if (keyword_count % 2 == 0 and line.count("'") % 2 == 1) or \
+               (keyword_count % 2 == 1 and line.count("'") % 2 == 0):
+                return True
+            else:
                 return False
 
-            return False
 
         for line in lines:
             # We keep raw_line in which we do not replace '' by ' (for
