@@ -1,6 +1,23 @@
 Latest developments on main
 ===========================
 
+TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
+at open boundaries
+
+TELEMAC-2D: fix update of UCONV and VCONV when ADVECTION = NO
+
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
+TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
+
+TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
+
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
 file for the wind. 
 

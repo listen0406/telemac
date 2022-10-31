@@ -49,8 +49,9 @@
 !        UC(IP)   = UCONST
 !        VC(IP)   = VCONST
 !        ZM(IP)   = 3.D0
+!        DEPTH(IP) = 3.D0
 !        DZHDT(IP)= 0.D0
-!     ENDDO ! IP
+!      ENDDO ! IP
 !
 !-----------------------------------------------------------------------
 !
