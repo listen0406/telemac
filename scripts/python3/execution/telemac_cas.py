@@ -163,7 +163,8 @@ class TelemacCas():
             else:
                 return False
 
-
+        detect_num = 0
+        line_multiple = False
         for line in lines:
             # We keep raw_line in which we do not replace '' by ' (for
             # detection of multiple line)
@@ -172,8 +173,18 @@ class TelemacCas():
                        .replace("''", '"')
             proc = re.match(KEY_COMMENT, line+'/')
             ini_line = line
-            if line[0] != "'" and line[-1] != "'":
+
+            if contains_multiple_line(line) and line[0] != '/':
+                line_multiple = True
+                detect_num += 1
+
+            if not line_multiple:
                 line = proc.group('before').strip() + ' '
+
+            if detect_num == 2:
+                detect_num = 0
+                line_multiple = False
+
             proc = re.match(EMPTY_LINE, line)
             if not proc:
                 # Case when we have a string on multiple lines
