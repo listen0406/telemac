@@ -29,6 +29,15 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     output_name, _ = os.path.splitext(output_file)
     # Writting the steering file
     cas_name = 'stb.cas'
+    if root_dir == None:
+        root_dir = os.environ.get('HOMETEL')
+        if root_dir == '':
+            # If root dir is in neither HOMETEL or options
+            # It is computed from the path of the script
+            python_dir = os.path.dirname(os.path.realpath(__file__))
+            root_dir = os.path.dirname(
+                    os.path.dirname(os.path.dirname(python_dir)))
+
     tel_cas = TelemacCas(cas_name,
                          os.path.join(root_dir,
                                       "sources",
