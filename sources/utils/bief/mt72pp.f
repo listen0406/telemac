@@ -87,6 +87,7 @@
 !     DECLARATIONS SPECIFIC TO THIS SUBROUTINE
 !
       INTEGER :: IELEM,IP,P1,P2,P4,P5,O1,O2,O4,O5,IETAGE, NETAGE
+      integer :: ieleb3
       DOUBLE PRECISION :: X1,Y1,X2,Y2,X3,Y3, XM,YM, XC,YC
       DOUBLE PRECISION :: NX,NY,MODN,UM,VM,WM,UdotN,ZM
       DOUBLE PRECISION :: AM,AP,dA11,dA12
@@ -138,10 +139,11 @@
 ! ----------------------------------------------------------------------
 !
 !        CONSIDER ONLY THE TOP (2) NODES OF EACH ELEMENT FOR NOW
-         O1 = IP+(IETAGE-1)*MESH2D%NELEB
-         O2 = MESH2D%KP1BOR%I(IP)+(IETAGE-1)*MESH2D%NELEB
-         O4 = IP+IETAGE*MESH2D%NELEB
-         O5 = MESH2D%KP1BOR%I(IP)+IETAGE*MESH2D%NELEB
+         IELEB3=IP+(IETAGE-1)*MESH2D%NELEB
+         O1 = MESH3D%IKLBOR%I(IELEB3)
+         O2 = MESH3D%IKLBOR%I(IELEB3+MESH3D%NELEBX)
+         O4 = MESH3D%IKLBOR%I(IELEB3+3*MESH3D%NELEBX)
+         O5 = MESH3D%IKLBOR%I(IELEB3+2*MESH3D%NELEBX)
          P1 = MESH3D%NBOR%I(O1)
          P2 = MESH3D%NBOR%I(O2)
          P4 = MESH3D%NBOR%I(O4)
@@ -151,8 +153,8 @@
          !          instead, we need to check which side 
          !          the boundary element is on.
          !          To check this, look at whether P1->P2 is CW or ACW
-         IELEM = MESH3D%NELBOR%I(O1)
-         IF( MOD(MESH2D%NULONE%I(IP+MESH2D%NELEB),3) .EQ.
+         IELEM = MESH3D%NELBOR%I(IELEB3)
+         IF( MOD(MESH2D%NULONE%I(IP+MESH2D%NELEBX),3) .EQ.
      &      MOD(MESH2D%NULONE%I(IP)+1,3) ) THEN
                ! ANTICLOCKWISE
             NX = ( MESH3D%Y%R(P5)-MESH3D%Y%R(P4) )/2.D0

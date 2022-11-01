@@ -152,7 +152,8 @@
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC
-      USE DECLARATIONS_TELEMAC3D, ONLY: DM1,GRAZCO,GRADZF,VOLU3D
+      USE DECLARATIONS_TELEMAC3D, ONLY: DM1,GRAZCO,GRADZF,VOLU3D,
+     $                                  VOLU2D,FLODEL
 !      USE INTERFACE_TELEMAC3D, EX_CVDF3D_BCT => CVDF3D_BCT
       IMPLICIT NONE
 !
@@ -394,6 +395,16 @@
      &         + ( MESH3D%Z%R(IPOIN4)-MESH3D%ZN%R(IPOIN4) )/( 2.D0*DT )
          ENDDO
       ENDDO
+!
+! Define T3_02 to be downward vertical velocity used for advection
+!
+      IS = MESH2D%NSEG*NPLAN
+      DO IPLAN = 1,NPLAN-1
+        DO IPOIN2 = 1,NPOIN2
+          IPOIN3=IPOIN2+(IPLAN-1)*NPOIN2
+          T3_02%R(IPOIN3) = FLODEL%R(IS+IPOIN3)/VOLU2D%R(IPOIN2)
+        END DO
+      END DO
 !
 !=======================================================================
 !     Construct advection matrix and forcing/source term
