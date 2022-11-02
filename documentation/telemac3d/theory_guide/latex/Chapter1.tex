@@ -2426,11 +2426,11 @@ given in the table \ref{tab:culvert_tab1}.
 \hline
 \textbf{Type 1} & $<1.5$    &  $\frac{h_4}{h_c} < 1.0$ & $S_0 > S_c$\\
 \hline
-\textbf{Type 2} & $<1.5$    &  $\frac{h_4}{h_c} > 1.0$ & $S_0 < S_c$\\
+\textbf{Type 2} & $<1.5$    &  $\frac{h_4}{h_c} < 1.0$ & $S_0 < S_c$\\
 \hline
 \textbf{Type 3} & $<1.5$    & $\frac{h_4}{D} \le 1.0$ & ~\\
 \hline
-\textbf{Type 4} & $> 1.0$   & $\frac{h_4}{D} > 1.0$ & ~\\
+\textbf{Type 4} & $> 1.0$   & $\frac{h_4}{D} > 1.0 \frac{h_4}{h_c} < 1.0 $ & ~\\
 \hline
 \textbf{Type 5} & $\ge 1.5$ & $\frac{h_4}{D} \le 1.0$ & ~\\
 \hline
@@ -2510,6 +2510,31 @@ the discharges for each type of flow.}
 \label{fig:culvert_fig5}
 \end{figure}
 
+In TELEMAC, only two culvert sections are available :
+\begin{itemize}
+  \item Rectangular culvert
+  \item Circular culvert
+\end{itemize}
+It is possible to implement different heights (or diameters) for the inlet and outlet sections.
+We note $D_1$ and $D_2$ the corresponding heights at the culvert entrance and exit section.
+However, only one culvert width can be used with rectangular culvert, noted $W$ in the following equations. \\
+
+The thresholds between different type of flows are taken as presented on \ref{fig:culverts_opt1} below.
+In this example, we look at a rising culvert traversed from left to right (noted (1) to (2)). 
+
+\begin{figure}[H]
+  \begin{center}
+    \includegraphics[width=\textwidth]{graphics/culverts_opt1.png}
+  \end{center}
+  \caption{Different thresholds on $S_1$ and $S_2$ in Carlier's formulation}
+  \label{fig:culverts_opt1}
+\end{figure}
+
+It should be noted that the submerged orifice law in the case of a rising culvert as 
+described on \ref{fig:culverts_opt1} includes the case where both water levels are below
+the culverts top levels respectively. This assumption leads to an underestimation of the discharge
+through the culvert on this range of values.\\
+
 The equations coded with this first option are described below.
 Between brackets the corresponding flow type according to Bodhaine \cite{Bodhaine1968} is given.
 \begin{itemize}
@@ -2517,23 +2542,55 @@ Between brackets the corresponding flow type according to Bodhaine \cite{Bodhain
   \begin{itemize}
   \item Submerged weir (Bodhaine type 3)
     \begin{equation}
-      Q=\mu (S_2-z_2) W \sqrt{2g(S_1-S_2 )} = (S_2-z_2) W \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2+C_3}}
+      Q=\mu A_2 \sqrt{2g(S_1-S_2)} = A_2 \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2+C_3}}
     \end{equation}
-  \item Unsubmerged weir(Bodhaine type 2)
-    \begin{equation}
-      Q=0.385 W \sqrt{2g}(S_1-z_1)^{3/2}
-    \end{equation}
+    with $A_2$ the wetted area at outlet calculated as follow
+    \begin{itemize}
+      \item Rectangular culvert : $A_2 = (S_2-z_2) W$
+      \item Circular culvert : $A_2 = \pi \frac{D_2}{4} (S_2-z_2)$
+    \end{itemize}
+  \item Unsubmerged weir (Bodhaine type 2)
+  \begin{itemize}
+    \item Rectangular weir
+      \begin{equation}
+        Q=0.385 A_1 \sqrt{2g (S_1-z_1)}
+      \end{equation}
+    \item Circular weir (Strauss-Ramponi experimental formulae SOURCE)
+      \begin{equation}
+        Q=C_D K d^{\frac{5}{2}}
+      \end{equation}
+      with 
+      \begin{itemize}
+        \item \begin{equation}
+                K = 3.203 \frac{S_1-z_1}{D_1}^{1.975}-0.842 \frac{S_1-z_1}{D_1}^3.78
+              \end{equation}
+        \item \begin{equation}
+                C_D = (0.555 + \frac{D_1}{110(S_1-z_1)}+0.041\frac{S_1-z_1}{D_1}) \frac{2D_1}{B}^{0.0625}
+              \end{equation}
+              with $B$ the upstream channel width. To facilitate the calculation, we assume $B = 2D_1$.
+      \end{itemize}
   \end{itemize}
 \item Pressurised flow equations:
   \begin{itemize}
   \item Submerged orifice law (Bodhaine type 4)
     \begin{equation}
-      Q=\mu D W \sqrt{2g(S_1-S_2 )} = D W \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2+C_3}}
+      Q=\mu A_1 \sqrt{2g(S_1-S_2 )} = A_1 \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2+C_3}}
     \end{equation}
+    with $A_1$ the wetted area at inlet calculated as follow
+    \begin{itemize}
+      \item Rectangular culvert : $A_1 = D_1 W$
+      \item Circular culvert : $A_1 = \pi (\frac{D_1}{2})^2$
+    \end{itemize}
   \item Unsubmerged orifice law
-    \begin{equation}
-    Q= \mu D W \sqrt{2g(S_1-S_2)} = D W \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2}}
-    \end{equation}
+  \begin{itemize}
+    \item If $S_1 \ge z_2+D_2$ (for descending or flat culverts)
+      \begin{equation}
+        Q= \mu A_1 \sqrt{2g(S_1-(z_2+D_2))} = A_1 \sqrt{\dfrac{2g(S_1-(z_2+D_2))}{C_1+C_2+1}}
+      \end{equation}
+    \item If $S_1 < z_2+D_2$ (for rising culverts only)
+      \begin{equation}
+      Q= \mu A_1 \sqrt{2g(S_1-S_2)} = A_1 \sqrt{\dfrac{2g(S_1-S_2)}{C_1+C_2+1}}
+      \end{equation}
   \end{itemize}
 \end{itemize}
 
@@ -2555,116 +2612,202 @@ the discharge calculation is implicit:
 Relaxation gives slower convergence speed to get the final solution
 but smoothes some instabilities.
 If the solution does not converge because of instabilities, the coefficient can be lowered.
+This coefficient is specified on the second line of the \telkey{CULVERTS DATA FILE}.
 
 \subsubsection{Option 2 -- following Bodhaine's formulation}
 
 With this option the discharges are calculated based on the equations proposed in \cite{Bodhaine1968}
 and similar to the ones incorporated in DELFT 3D model.
-The flow type 1 conditions were not incorporated since they only
-occur when the culvert slope is larger than the critical flow slope.
-This only happens in very rare occasions if the culvert slope is very steep.
+
 The equations used to compute the discharges are given below.\\
 
-\underline{\textbf{Type 2 -- Critical depth at outlet}}\\
+\underline{\textbf{Type 1 -- Critical depth at inlet}}\\
+
 \begin{equation}
-Q = \mu h_c W \sqrt{2g(S_1-(z_2+h_c))}
+  Q = \mu A_1 \sqrt{2g(S_1-(z_1+h_c))}
 \end{equation}
 with:
 \begin{equation}
-\mu = C_{D1}/\sqrt{1+\left[\dfrac{2gLn^2}{R^{4/3}} +C_v\right] C_{D1}^2 \dfrac{h_c}{h_s}^2}
+  \mu = \frac{1}{C_1}
 \end{equation}
+and $A_1$ the wetted area at culvert inlet :
+\begin{itemize}
+  \item Rectangular culvert
+    \begin{equation}
+      A_1 = h_c W
+    \end{equation}
+  \item Circular culvert
+    \begin{equation}
+      A_1 = 0.125 (\theta_1 -sin(\theta_1))D_1^2
+    \end{equation}
+    \begin{equation}
+      \theta_1 = 2 arcos(\frac{\frac{D_1}{2}-h_c}{\frac{D_1}{2}})
+    \end{equation}
+\end{itemize}
+The critical depth is supposed equal to two thirds of the upstream water depth.
 \begin{equation}
-h_s=0.5h_c+0.5(S_1-z)
+  h_c=\frac{2}{3}(S_1-z_1)
 \end{equation}
+
+\underline{\textbf{Type 2 -- Critical depth at outlet}}\\
+
 \begin{equation}
-R=\dfrac{h_s W}{2h_s+W}
+  Q = \mu A_2 \sqrt{2g(S_1-(z_2+h_c))}
 \end{equation}
+with:
+\begin{equation}
+  \mu = \frac{1}{\sqrt{C_1+C_2+C_V+C_3+C_t}}
+\end{equation}
+with $C_2 = \frac{2gLn^2}{R_{H,m}^{\frac{4}{3}}}$ the linear headloss coefficient.
+$R_{H,m}$ is the mean hydraulic radius based on the mean water depth $h_s$ (and the mean diameter $D_m = \frac{D_1+D_2}{2}$) :
+\begin{equation}
+  h_s=0.5h_c+0.5(S_1-z_1)
+\end{equation}
+\begin{itemize}
+  \item In a rectangular culvert
+    \begin{equation}
+      R_{H,m}=\dfrac{h_s W}{2h_s+W}
+    \end{equation}
+  \item In a circular culvert
+    \begin{equation}
+      \theta_m = 2 acos(\frac{\frac{D_m}{2}-h_s}{\frac{D_m}{2}})
+    \end{equation}
+    \begin{equation}
+      R_{H,m} = \frac{(0.125(\theta_m-sin(\theta_m)))(D_m)^2}{\theta_m \frac{D_m}{2}}
+    \end{equation}
+\end{itemize}
+$A_2$ is the wetted area at the culvert outlet:
+\begin{itemize}
+  \item Rectangular culvert
+    \begin{equation}
+      A_2 = h_c W
+    \end{equation}
+  \item Circular culvert
+    \begin{equation}
+      A_2 = 0.125 (\theta_2 -sin(\theta_2))D_2^2
+    \end{equation}
+    with 
+    \begin{equation}
+      \theta_2 = 2 arcos(\frac{\frac{D_2}{2}-(h_c)}{\frac{D_2}{2}})
+    \end{equation}
+\end{itemize}
 
 \underline{\textbf{Type 3 -- Tranquil flow}}\\
+
 \begin{equation}
-Q=\mu (S_2-z_2)W\sqrt{2g(S_1-S_2 )}
+  Q=\mu A_2 \sqrt{2g(S_1-S_2)}
 \end{equation}
-with:
+with the same \mu as described in flow type 2 with the mean water depth taken equal to
 \begin{equation}
-\mu = C_{D1}/\sqrt{ 1+\left[\dfrac{2gLn^2}{R^{4/3}} +C_v \right] C_{D1}^2 \left(\dfrac{S_2-z_2}{h_s}\right)^2}
+  h_s=0.5(S_1-z_1)+0.5(S_2-z_2)
 \end{equation}
-\begin{equation}
-h_s=0.5(S_1-z)+0.5(S_2-z)
-\end{equation}
-\begin{equation}
-  R=\dfrac{h_sW}{2h_s+W}
-\end{equation}
+In the same manner, $A_2$ is the wetted area at the culvert outlet:
+\begin{itemize}
+  \item Rectangular culvert
+    \begin{equation}
+      A_2 = (S_2-z_2)W
+    \end{equation}
+  \item Circular culvert
+    \begin{equation}
+      A_2 = 0.125 (\theta_2 -sin(\theta_2))D_2^2
+    \end{equation}
+    with 
+    \begin{equation}
+      \theta_2 = 2 arcos(\frac{\frac{D_2}{2}-(S_2-z_2)}{\frac{D_2}{2}})
+    \end{equation}
+\end{itemize}
 
 \underline{\textbf{Type 4 -- Submerged outlet}}\\
+
 \begin{equation}
-Q =\mu D W \sqrt{2g(S_1-S_2)}
+  Q =\mu A_1 \sqrt{2g(S_1-S_2)}
 \end{equation}
-with:
+with the same \mu as described in flow type 2 with the mean water depth taken equal to
 \begin{equation}
-\mu = C_{D2}/\sqrt{1+\left[\dfrac{2gLn^2}{R^{4/3}} +C_v \right] C_{D2}^2}
+  h_s=D_m
 \end{equation}
-\begin{equation}
-h_s=D
-\end{equation}
-\begin{equation}
-R=\dfrac{h_s W}{2h_s+2W}
-\end{equation}
+and the mean hydraulic radius taken as :
+\begin{itemize}
+  \item In a rectangular culvert
+    \begin{equation}
+      R_{H,m}=\dfrac{h_s W}{2h_s+2W}
+    \end{equation}
+  \item In a circular culvert
+    \begin{equation}
+      R_{H,m} = \frac{D_1}{4}
+    \end{equation}
+\end{itemize}
+$A_1$ is the area at the culvert inlet:
+\begin{itemize}
+  \item Rectangular culvert
+    \begin{equation}
+      A_1 = D_1 W
+    \end{equation}
+  \item Circular culvert
+    \begin{equation}
+      A_1 = \pi \frac{D_1^2}{4}
+    \end{equation}
+\end{itemize}
 
 \underline{\textbf{Type 5 -- Rapid flow at inlet}}\\
+
 \begin{equation}
-Q= \mu D W \sqrt{2gh_1}
+  Q= \mu A_1 \sqrt{2g(S_1-z_1)}
 \end{equation}
 with:
 \begin{equation}
-\mu = C_{D3}
+  \mu = \frac{1}{\alpha_1^5*C_1+\alpha_v^5*C_v+C_t}
 \end{equation}
-\begin{equation}
-h_s = D
-\end{equation}
-\begin{equation}
-R = \dfrac{h_s W}{2h_s+2W}
-\end{equation}
+and $A_1$ the culvert inlet area as for flow type 4.
 
 \underline{\textbf{Type 6 -- Full flow with free outfall}}\\
+
+If $S_1 > z_2 + min(D_1, D_2)$ then the discharge is taken equal to
 \begin{equation}
-Q = \mu D W \sqrt{2g(S_1-(z_2+D))}
+  Q = \mu A_1 \sqrt{2g(S_1-(z_2+min(D_1, D_2)))}
 \end{equation}
-with:
+Otherwise, the discharge is taken equal to :
 \begin{equation}
-\mu = C_{D2}/\sqrt{1+\left[\dfrac{2gLn^2}{R^{4/3}} +C_v \right] C_{D2}^2}
+  Q = \mu A_1 \sqrt{2g(S_1-S_2)}
 \end{equation}
-\begin{equation}
-h_s=D
-\end{equation}
-\begin{equation}
-R=\dfrac{h_s W}{2h_s+2W}
-\end{equation}
+with the same \mu and the same culvert inlet area $A_1$ as in flow type 4 above.
+
 The head loss coefficient expressions were obtained from experimental studies made at
 Flanders Hydraulic Research.
-The discharge coefficient, $C_D$, is dependent of each type of flow, being the same for
-types 1, 2 and 3 ($C_{D1}$), then for types 4 and 6 ($C_{D2}$) and finally for type 5 ($C_{D3}$).
+%The discharge coefficient, $C_D$, is dependent of each type of flow, being the same for
+%types 1, 2 and 3 ($C_{D1}$), then for types 4 and 6 ($C_{D2}$) and finally for type 5 ($C_{D3}$).
 The conditions at which a certain type of flow occurs,
 are presented in the table \ref{tab:culverts_tab2}.
 
 \begin{table}[H]
 \caption{Conditions for each type of flow used in TELEMAC with OPTBUSE = 2.}
 \label{tab:culverts_tab2}
-\begin{center}\begin{tabular}{|c|c|c|c|c|}
+\begin{center}\begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
-~ & $\mathbf{\dfrac{S_1-z_1}{D}}$ & $\mathbf{\dfrac{S_2-z_2}{D}}$ & $\mathbf{S_2-z_2}$ & $L/D$ \\
+~ & $\mathbf{\dfrac{S_1}{max(z_1, z_2)}}$ & $\mathbf{\dfrac{S_1-z_1}{D_1}}$ & $\mathbf{\dfrac{S_2-z_2}{D_2}}$ & $\mathbf{\frac{z_1-z_2}{L}}$& $\mathbf{S_2-z_2}$ & $\mathbf{L/D_1}$ \\
 \hline
-\textbf{Type 2} & $<1.5$    &  ~ & $< h_c$ & ~ \\
+\textbf{Type 0} & $\le 1.0$ &        &           &           &           &             & \\
 \hline
-\textbf{Type 3} & $<1.5$    & $\le 1.0$ & $> h_c$ & ~\\
+\textbf{Type 1} & $>1.0$ & $<1.5$    & $\le 1.0$ & $\ge S_c$ &           &             &\\
 \hline
-\textbf{Type 4} & $> 1.0$   & $> 1.0$ & ~ & ~\\
+\textbf{Type 2} & $>1.0$ & $<1.5$    & $\le 1.0$ & $< S_c$   &  $le h_c$ &             &\\
 \hline
-\textbf{Type 5} & $\ge 1.5$ & $\le 1.0$ & ~ & $< h_c$\\
+\textbf{Type 3} & $>1.0$ & $<1.5$    & $\le 1.0$ & $< S_c$   &   $> h_c$ &             &\\
 \hline
-\textbf{Type 6} & $\ge 1.5$ & $\le 1.0$  & ~ & $\ge h_c$\\
+\textbf{Type 4} & $>1.0$ & ($> 1.0$) &  $>1.0$   &           &           &             &\\
+\hline
+\textbf{Type 5} & $>1.0$ & $\ge 1.5$ & $\le 1.0$ &           &           & $< C_{56} $ &\\
+\hline
+\textbf{Type 6} & $>1.0$ & $\ge 1.5$ & $\le 1.0$ &           &           & $\ge C_{56}$&\\
 \hline
 \end{tabular}\end{center}
 \end{table}
+
+According to Bodhaine\cite{Bodhaine1968}, the flow type 4 should only happen when $\frac{S_1-z_1}{D_1}>1.0$. 
+Yet in some culvert configurations, no flow expression is given when $z_2+D_2 < S_2 < S_1 < z_1+D_1$.
+The choice is made to extend the flow type 4 validity range to $\frac{S_1-z_1}{D_1} \le 1.0$ as well.
+This assumption leads to an overerestimation of the culvert discharge on this range of values 
+(we consider a fully pressurized flow on the whole culvert while free surface flow is observed at the entrance).
 
 The equations presented above are written to describe flow conditions through a
 culvert system with a single pipe.
@@ -2673,13 +2816,13 @@ such as weirs in the vicinity of the culvert entrance or exit.
 Such combined structures have to be taken into account.
 Then the geometric features of the culvert presented in the figure \ref{fig:culvert_fig5}
 are modified (see the figure \ref{fig:culvert_fig6}).
-It was decided that an equivalent culvert bottom elevation should be used,
-which replaces both the bottom elevations $z_1$ and $z_2$ in the formulae decribed above.
-The equivalent bottom culvert elevation is then equal to the mean between $z_1$ and $z_2$.
-The diameter used in the equations will be the one corresponding to the entrance of the culvert,
-\textit{i.e.}, regarding the figure \ref{fig:culvert_fig6}, if the flow goes from left
-to the right $D$ will be replaced by $D_1$ and on the opposite direction,
-the value $D_2$ will be used.
+%It was decided that an equivalent culvert bottom elevation should be used,
+%which replaces both the bottom elevations $z_1$ and $z_2$ in the formulae decribed above.
+%The equivalent bottom culvert elevation is then equal to the mean between $z_1$ and $z_2$.
+%The diameter used in the equations will be the one corresponding to the entrance of the culvert,
+%\textit{i.e.}, regarding the figure \ref{fig:culvert_fig6}, if the flow goes from left
+%to the right $D$ will be replaced by $D_1$ and on the opposite direction,
+%the value $D_2$ will be used.
 
 \begin{figure}[H]
 \begin{center}
@@ -2690,8 +2833,8 @@ calculate the discharges for each type of flow.}
 \label{fig:culvert_fig6}
 \end{figure}
 
-The head loss coefficient ($\mu$ was adapted from the one calculated with the first option,
-based on Carlier \cite{Carlier1972} and is used as main head loss coefficient).
+The head loss coefficient ($\mu$) was adapted from the one calculated with the first option,
+based on Carlier \cite{Carlier1972} and is used as main head loss coefficient.
 Structures that caused additional head loss, like valves, grilles (trash screens) or pilars
 were added in the calculation of this main coefficient.
 In this way these additional features that can be present in culvert structures of
@@ -2710,7 +2853,7 @@ with:
 The coefficient $C$ represents the sum of the different contributions for the
 head loss due to singularities:
 \begin{equation}
-C=C_1+C_p+C_2+C_3+C_v+C_T
+C=C_1+C_p+C_2+C_3+C_v+C_t
 \end{equation}
 The different contributions to this head loss coefficient $C$ will be discussed
 separately and in detail here below.\\
@@ -2762,7 +2905,7 @@ and is expressed by (Lencastre, 1972):
 \begin{equation}
 \Delta H_2 = C_2  \dfrac{U^2}{2g} = \dfrac{2gLn^2}{R^{4/3}}\dfrac{U^2}{2g}
 \end{equation}
-where $L$ is the length of the structure, $n$ the Manning Strickler coefficient
+where $L$ is the length of the structure, $n$ the Manning coefficient
 of the structure and $R$ the wet cross-shore section in the structure calculated
 in the code for each type of flow.
 The table \ref{tab:culvert_tab3} presents the expressions for the calculation of $R$,
@@ -2775,17 +2918,15 @@ precise water depths that occur in the culvert (like Mike 11 does).
 \label{tab:culvert_tab3}
 \begin{center}\begin{tabular}{|c|c|c|}
 \hline
-\textbf{Type of flow} & $\mathbf{h_s}$ & $\mathbf{R}$ \\
+\textbf{Type of flow} & $\mathbf{h_s}$ & $\mathbf{R_{H,m, rectangular}}$ & $\mathbf{\theta_m}$ & $\mathbf{R_{H,m, circular}}$ \\
 \hline
-\textbf{Type 2} & $0.5 h_c + 0.5(S_1-z)$    & $R = \dfrac{h_s W}{2 h_s+W}$ \\
+\textbf{Type 1} & $0.5 h_c + 0.5(S_2-z)$ & $\dfrac{h_s W}{2 h_s+W}$ & $2 acos(\frac{\frac{D_m}{2}-h_s}{\frac{D_m}{2}})$ & $\frac{(0.125(\theta_m-sin(\theta_m)))(D_m)^2}{\theta_m \frac{D_m}{2}}$\\
 \hline
-\textbf{Type 3} & $0.5 (S_1 - z_1) + 0.5(S_2-z_2)$    & $R = \dfrac{h_s W}{2 h_s+W}$ \\
+\textbf{Type 2} & $0.5 h_c + 0.5(S_1-z)$ & $\dfrac{h_s W}{2 h_s+W}$ & $2 acos(\frac{\frac{D_m}{2}-h_s}{\frac{D_m}{2}})$ & $\frac{(0.125(\theta_m-sin(\theta_m)))(D_m)^2}{\theta_m \frac{D_m}{2}}$\\
 \hline
-\textbf{Type 4} & $D$    & $R = \dfrac{h_s W}{2 h_s+2W}$ \\
+\textbf{Type 3} & $0.5 (S_1 - z_1) + 0.5(S_2-z_2)$    & $\dfrac{h_s W}{2 h_s+W}$ & $2 acos(\frac{\frac{D_m}{2}-h_s}{\frac{D_m}{2}})$ & $\frac{(0.125(\theta_m-sin(\theta_m)))(D_m)^2}{\theta_m \frac{D_m}{2}}$\\
 \hline
-\textbf{Type 5} & $D$    & $R = \dfrac{h_s W}{2 h_s+2W}$ \\
-\hline
-\textbf{Type 6} & $D$    & $R = \dfrac{h_s W}{2 h_s+2W}$ \\
+\textbf{Type 4, 5, 6} & $D_1$ & $\dfrac{h_s W}{2 h_s+2W}$ & & $\frac{D_1}{4}$ \\
 \hline
 \end{tabular}\end{center}
 \end{table}
@@ -2799,13 +2940,13 @@ It can be given by \cite{Lencastre1961}:
 where $A_s$ and $A_{s2}$ are the sections in and at the downstream part of the structure.
 Usually is equal to the unity for a sudden enlargement.\\
 
-\textbf{Coefficient} $\mathbf{C_V}$\\
-$C_V$ is the head loss coefficient due to the presence of a valve.
+\textbf{Coefficient} $\mathbf{C_v}$\\
+$C_v$ is the head loss coefficient due to the presence of a valve.
 The head loss due to valves ($\Delta H_v$) can also be estimated:
 \begin{equation}
-\Delta H_v = C_V\dfrac{U^2}{2g}
+\Delta H_v = C_v\dfrac{U^2}{2g}
 \end{equation}
-where $C_V$ depends on the type of valve and the degree of opening.
+where $C_v$ depends on the type of valve and the degree of opening.
 For a gate valve, some values were obtained experimentally,
 and they depend on the opening of the valve \cite{Bruce2000}:
 see the table \ref{tab:culvert_tab3}.
@@ -2894,54 +3035,87 @@ user has only to specify in the steering file the keywords relative to the scala
 \subsection{Input data for \telemac{3D}}
 
 In order to take culverts into account in \telemac{3D} the user has to define in the
-steering file two keywords: \\
-NUMBER OF CULVERTS \\
-CULVERTS DATA FILE\\
+steering file at least the two following keywords:
+\begin{itemize}
+  \item \telkey{NUMBER OF CULVERTS};
+  \item \telkey{CULVERTS DATA FILE}.
+\end{itemize}
 
-The number of culverts has to be assigned to the keyword NUMBER OF CULVERTS
-(please note that this is the number of culverts and not the number of sources/sink terms:
-one culvert has two sink/source terms).
-The keyword CULVERTS DATA FILE refers to an ASCII file where the geometric characteristics
-and all head loss coefficients are given to be used by the code.
+As for weirs, the keyword \telkey{NUMBER OF CULVERTS} (default value = 0)
+specifies the number of culverts to be treated (please note that this is the number of culverts 
+and not the number of sources/sink terms: one culvert has two sink/source terms).
+Culverts are described as couples of points between which flow may occur,
+as a function of the respective water level at these points.
+
+The choice between the two options (Carlier's or Bodhaine's) can be done with 
+\telkey{OPTION FOR CULVERTS} (default value = 1).\\
+
+Information about culvert characteristics is stored in the
+\telkey{CULVERTS DATA FILE}. 
 The text file has to follow a strict structure of the input parameters in order
 for the software to read the right values for the right parameter.
-Here below an example is given:\\
+The following file gives an example of a culvert:
+\begin{lstlisting}[language=bash]
+Relaxation, Number of culverts
+0.2 1
+I1  I2  CE1 CE2 CS1 CS2 LRG  HAUT1 CLP LBUS Z1  Z2  CV  C56 CV5 C5  CT  HAUT2 FRIC LENGTH CIRC D1  D2 A1 A2  AA
+199 640 0.5 0.5 10  1.0 2.52 2.52  0   0.2  0.3 0.1 0.0 0.0 0.0 0.0 0.0 2.52  0.0  0.0    1    90. 0. 0. 90. 0
 
-Relaxation, Number of culverts\\
-0.05 2\\
-I1  I2  CE1  CE2  CS1  CS2  LRG HAUT1 CLP LBUS Z1 Z2 CV  C56  CV5  C5 CT HAUT2 FRIC LENGTH CIRC D1  D2 A1 A2 AA\\
-data culvert 1  ...\\
-data culvert 2 ...\\
-... \\
+\end{lstlisting}
 
-The index number 1 refers to the river side and the index 2 refers to the floodplain side.
-I1 and I2 correspond to the index of the source/sink terms in the river side
-and in the floodplain that represent the beginning and end of the culvert.
-CE1, CE2 and CS1, CS2 are the head loss coefficients
-for the inlet and outlet sluice entrance ($C_1$) and exit ($C_3$), respectively.
-LRG represents the width of the culvert.
-HAUT1 and HAUT2 the height of the culvert at the river and
-floodplain side.
-The flow direction is also imposed through the keyword CLP and
-a relaxation parameter (variable RELAXB) is incorporated in the code.
-CLP=0, flow is allowed in both directions; CLP=1, flow is only allowed from section 1 to section 2; CLP=2, flow is only allowed from section 2 to section 1; CLP=3, no flow allowed.
-LBUS is the linear head loss in the culvert.
-Z1 and Z2 the elevations of the culvert
-extremities in the river side and in the floodplain.
-CV refers to the loss coefficient due to the presence of a valve ($C_v$) and
-C56 ($c$) is the constant used to differentiate flow types 5 and 6.
+The relaxation coefficient is initially used to prescribe the discharge
+in the culvert on a progressive basis in order to avoid the formation of an eddy.
+Relaxation, at time $T$, between result computed at time $T$ and result
+computed at previous time step.
+A relaxation coefficient of 0.2 means that 20\% of time $T$ result is mixed
+with 80\% of the previous result.
+I1 and I2 are the numbers of each end of the culvert in the global point
+numbering system.
+
+The culvert discharge is calculated based on the formulae given
+in the \telemac{3D} theory guide and in the release notes of \telemac{2D}:
+CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
+inlets (i.e. $C_1$).
+CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
+outlets (i.e. $C_3$).
+LRG is the width of the culvert. It can not vary from inlet to outlet and is only used in rectangular culverts.
+HAUT1 and HAUT2 are the heights of the construction work (in meters)
+at the inlet and outlet or their diameters when the culvert is circular (see the CIRC parameter).
+The flow direction is also imposed through the keyword CLP:\\
+CLP = 0, flow is allowed in both directions,\\
+CLP = 1, flow is only allowed from section 1 to section 2,\\
+CLP = 2, flow is only allowed from section 2 to section 1,\\
+CLP = 3, no flow allowed.\\
+LBUS is the linear head loss coefficient in the culvert, generally equal to
+$\lambda {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \frac{L}{D} $
+where $L$ is the length of the pipe, $D$ its diameter and $lambda$ the Moody
+coefficient. The linear head loss coefficient is related to the Manning coefficient (FRIC) by
+$\frac{lambda}{D}L = \frac{2gn^2}{R_H^(\frac{4}{3})}$.
+This parameter is only required with OPTION 1 and will be automatically computed in OPTION 2
+from FRIC and LENGTH parameters (see below).
+Z1 and Z2 are the invert levels of the inlet and outlet of the culvert (i.e. $z_1$ and $z_2$).
+CV refers to the loss coefficient due to the presence of a valve (i.e. $C_v$, only with OPTION 2) and
+C56 is the constant used to differentiate flow types 5 and 6 in the formulation
+by Bodhaine (i.e. $C_{56}$, only with OPTION 2).
 C5 and CV5 represent correction coefficients to C1 and to CV coefficients
-due to the occurrence of the type 5 flow.
-CT is the loss coefficient due to the presence of trash screens ($C_t$).
-FRIC is the Manning Strikler coefficient.
-The length of the culvert can be set (LENGTH parameter), and its shape can be specified through the parameter CIRC (equal to 1 in
+due to the occurrence of the type 5 flow in the Bodhaine formulation (i.e. $\alpha_1^5$ and $\alpha_v^5$, only with OPTION 2).
+CT is the loss coefficient due to the presence of trash screens (i.e. $C_{t}$, only with OPTION 2). 
+FRIC is the Manning coefficient (i.e. $n$, only with OPTION 2). 
+As a reminder, $n = \frac{1}{K}$ where $K$ is the Strikler coefficient.
+LENGTH is the length of the culvert (i.e. $L$, only with OPTION 2).
+The culvert's shape can be specified
+through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
-D1 and D2 are the angles that the pipe makes with respect to the bottom, in degrees.
-A1 and A2 are the angles with respect to the x axis.
-For a vertical intake, the angle with the bottom will therefore be 90${}^\circ$.
+A1 and A2 are the angles with respect to the $x$ axis.
+D1 and D2 are the angles that the pipe makes with respect to the bottom,
+in degrees.
+For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
 They are used to account for the current direction at source or sink point.
-AA is a parameter which allows the user to choose whether A1 and A2 are automatically computed by TELEMAC
-or whether the data file values are used to set these angles: AA=1 -- automatic angle; AA=0 -- user-set angle.
+AA is a parameter which allows the user to choose whether A1 and A2 are
+automatically computed by \telemac{3D}
+or whether the data file values are used to set these angles:
+AA=1 -- automatic angle; AA=0 -- user-set angle.
+
 \section{\label{sec:coriolis}Coriolis%
 \index{Coriolis!force}
 force and centrifugal force%

@@ -144,25 +144,31 @@ CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
 outlets.
 LRG is the width of the culvert.
 HAUT1 and HAUT2 are the heights of the construction work (in meters)
-at the inlet and outlet.
+at the inlet and outlet or their diameters when the culvert is circular (see the CIRC parameter).
 The flow direction is also imposed through the keyword CLP:\\
 CLP = 0, flow is allowed in both directions,\\
 CLP = 1, flow is only allowed from section 1 to section 2,\\
 CLP = 2, flow is only allowed from section 2 to section 1,\\
 CLP = 3, no flow allowed.\\
-LBUS is the linear head loss in the culvert, generally equal to
+LBUS is the linear head loss coefficient in the culvert, generally equal to
 $\lambda {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \frac{L}{D} $
-where $L$ is the length of the pipe, $D$ its diameter and $l$ the friction
-coefficient.
+where $L$ is the length of the pipe, $D$ its diameter and $lambda$ the Moody
+coefficient. The linear head loss coefficient is related to the Manning coefficient (FRIC) by
+$\frac{lambda}{D}L = \frac{2gn^2}{R_H^(\frac{4}{3})}$.
+This parameter is only required with OPTION 1 and will be automatically computed in OPTION 2
+from FRIC and LENGTH parameters (see below).
 Z1 and Z2 are the levels of the inlet and outlet.
-CV refers to the loss coefficient due to the presence of a valve and
+CV refers to the loss coefficient due to the presence of a valve (only with OPTION 2) and
 C56 is the constant used to differentiate flow types 5 and 6 in the formulation
-by Bodhaine.
+by Bodhaine (OPTION 2).
 C5 and CV5 represent correction coefficients to C1 and to CV coefficients
-due to the occurrence of the type 5 flow in the Bodhaine formulation.
-CT is the loss coefficient due to the presence of trash screens.
-FRIC is the Manning Strikler coefficient.
-LENGTH is the length of the culvert, and the culvert's shape can be specified
+due to the occurrence of the type 5 flow in the Bodhaine formulation (OPTION 2).
+CT is the loss coefficient due to the presence of trash screens (only with OPTION 2). 
+FRIC is the Manning coefficient (only with OPTION 2). 
+As a reminder, $n = \frac{1}{K}$ where
+$n$ is the Manning coefficient and $K$ the Strikler coefficient.
+LENGTH is the length of the culvert (only with OPTION 2).
+The culvert's shape can be specified
 through the parameter CIRC (equal to 1 in
 case of a circular section, 0 for a rectangular section).
 A1 and A2 are the angles with respect to the $x$ axis.

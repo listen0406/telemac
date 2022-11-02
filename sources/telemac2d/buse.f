@@ -63,6 +63,7 @@
 !+        V8PX
 !+     Correct negative square roots in both formulations, add flow 
 !+     type 1 in option 2 and circular culverts areas and perimeters.
+!+     Delete mean culvert I.L., replaced by inlet or outlet I.L.
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| ALTBUS         |-->| ELEVATIONS OF CULVERTS
@@ -288,9 +289,9 @@
 !                   WIDTH SUPPOSED EQUAL TO 2*CULVERT DIAMETER)
                     CD = (0.555D0+HAUT1/(110.D0*(S1-RD1))+0.041D0
      &                                                *((S1-RD1)/HAUT1))
-                    K = 3.203D0*((S1-RD1)/HAUT1)**1.975-0.842D0
-     &                                           *((S1-RD1)/HAUT1)**3.78
-                    Q = CD*K*HAUT1**(2.5)
+                    K = 3.203D0*((S1-RD1)/HAUT1)**1.975D0-0.842D0
+     &                                           *((S1-RD1)/HAUT1)**3.78D0
+                    Q = CD*K*HAUT1**(2.5D0)
                   ELSE
                     SECBUS(N) = LARG*(S1-RD1)
 !                   RECTANGULAR WEIR FORMULA
@@ -346,9 +347,9 @@
 !                   CHANNEL WIDTH SUPPOSED EQUAL TO 2*CULVERT DIAMETER)
                     CD = (0.555D0+HAUT2/(110.D0*(S2-RD2))+0.041D0
      &                                             *((S2-RD2)/HAUT2))
-                    K = 3.203D0*((S2-RD2)/HAUT2)**1.975-0.842D0
-     &                                        *((S2-RD2)/HAUT2)**3.78
-                    Q = CD*K*HAUT2**(2.5)
+                    K = 3.203D0*((S2-RD2)/HAUT2)**1.975D0-0.842D0
+     &                                        *((S2-RD2)/HAUT2)**3.78D0
+                    Q = CD*K*HAUT2**(2.5D0)
                   ELSE
                     SECBUS(N) = LARG*(S2-RD2)
 !                   RECTANGULAR WEIR FORMULA
@@ -446,14 +447,17 @@
                     CALL PLANTE(1)
                     STOP
                   ENDIF
+!                 Q = SECBUS(N)
+!    &               *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))/CE1)
+!                 simplified into:
                   Q = SECBUS(N)
-     &               *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))/CE1)
+     &               *SQRT(TWOTHIRDS*GRAV*(S1-RD1)/CE1)
                 ELSE
 !                 SUBMERGED WEIR - FLOW TYPE 3
                   IF(S2.GT.(TWOTHIRDS*(S1-RD1)+RD2)) THEN
                     FTYP=3
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
-                    HAST = 0.5D0*(S1-RD)+0.5D0*(S2-RD)
+                    HAST = 0.5D0*(S1-RD1)+0.5D0*(S2-RD2)
                     IF(CIR.GT.0.D0) THEN
 !                     > CIRCULAR CULVERT
 !                     SECTION AT CULVERT OUTLET
@@ -500,12 +504,14 @@
                   ELSE
                     FTYP=2
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
-                    HAST = 0.5D0*TWOTHIRDS*(S1-RD)+0.5D0*(S1-RD)
+!                   HAST = 0.5D0*TWOTHIRDS*(S1-RD1)+0.5D0*(S1-RD1)
+!                   simplified into:
+                    HAST = (5.D0/6.D0)*(S1-RD1)
                     IF(CIR.GT.0.D0) THEN
 !                     > CIRCULAR CULVERT
 !                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
                       TETA = 2.D0*ACOS((RADI2-(TWOTHIRDS
-     &                                               *(S1-RD)))/RADI2)
+     &                                               *(S1-RD1)))/RADI2)
                       SECBUS(N) = 0.125D0*(TETA-SIN(TETA))
      &                                                *(2.D0*RADI2)**2
 !                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
@@ -521,9 +527,9 @@
                     ELSE
 !                     > RECTANGULAR CULVERT
 !                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
-                      SECBUS(N) = LARG*(TWOTHIRDS*(S1-RD))
+                      SECBUS(N) = LARG*(TWOTHIRDS*(S1-RD1))
                       IF(2.D0*HAST+LARG.LT.1D-6) THEN
-                        WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER'
+                        WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER',
      &                   ' DEPTH'
                         CALL PLANTE(1)
                         STOP
@@ -540,7 +546,7 @@
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                     Q = SECBUS(N)
-     &                    *SQRT(2.D0*GRAV*(S1-(RD+TWOTHIRDS*(S1-RD)))
+     &                    *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))
      &                                        /(CE1+L+VALVE+CS2+TRASH))
                   ENDIF
                 ENDIF
@@ -558,7 +564,7 @@
 !                 > RECTANGULAR CULVERT
                   SECBUS(N) = LARG*HAUT1
                   IF(2.D0*HAST+LARG.LT.1D-6) THEN
-                    WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER'
+                    WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER',
      &                   ' DEPTH'
                     CALL PLANTE(1)
                     STOP
@@ -590,7 +596,7 @@
 !               FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT1) THEN
                   FTYP=5
-                  Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD)
+                  Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD1)
      &                               /(CORR5*CE1+CORRV5*VALVE+TRASH))
                 ENDIF
 !
@@ -611,7 +617,7 @@
 !                 > RECTANGULAR CULVERT
                   SECBUS(N) = LARG*HAUT1
                   IF(2.D0*HAST+LARG.LT.1D-6) THEN
-                    WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER'
+                    WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER',
      &                   ' DEPTH'
                     CALL PLANTE(1)
                     STOP
@@ -688,14 +694,17 @@
                     CALL PLANTE(1)
                     STOP
                   ENDIF
+!                 Q = SECBUS(N)
+!     &              *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))/CE2)
+!                 simplified into:
                   Q = SECBUS(N)
-     &               *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))/CE2)
+     &               *SQRT(TWOTHIRDS*GRAV*(S2-RD2)/CE2)
                 ELSE
 !                 SUBMERGED WEIR - FLOW TYPE 3
                   IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
                     FTYP=-3
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
-                    HAST = 0.5D0*(S2-RD)+0.5D0*(S1-RD)
+                    HAST = 0.5D0*(S2-RD2)+0.5D0*(S1-RD1)
                     IF(CIR.GT.0.D0) THEN
 !                     > CIRCULAR CULVERT
 !                     SECTION AT CULVERT OUTLET
@@ -742,12 +751,14 @@
                   ELSE
                     FTYP=-2
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
-                    HAST = 0.5D0*TWOTHIRDS*(S2-RD)+0.5D0*(S2-RD)
+!                   HAST = 0.5D0*TWOTHIRDS*(S2-RD2)+0.5D0*(S2-RD2)
+!                   simplified into:
+                    HAST = (5.D0/6.D0)*(S2-RD2)
                     IF(CIR.GT.0.D0) THEN
 !                     > CIRCULAR CULVERT
 !                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
                       TETA = 2.D0*ACOS((RADI1-(TWOTHIRDS
-     &                                              *(S2-RD)))/RADI1)
+     &                                              *(S2-RD2)))/RADI1)
                       SECBUS(N) = 0.125D0*(TETA-SIN(TETA))
      &                                               *(2.D0*RADI1)**2
 !                     MEAN HYDRAULIC RADIUS FOR HEADLOSSES CALCULATION
@@ -763,7 +774,7 @@
                     ELSE
 !                     > RECTANGULAR CULVERT
 !                     SECTION AT CULVERT OUTLET (CRITICAL DEPTH)
-                      SECBUS(N) = LARG*(TWOTHIRDS*(S2-RD))
+                      SECBUS(N) = LARG*(TWOTHIRDS*(S2-RD2))
                       IF(2.D0*HAST+LARG.LT.1D-6) THEN
                         WRITE(LU,*) 'BUSE: NO WIDTH NOR MEAN WATER',
      &                   ' DEPTH'
@@ -782,7 +793,7 @@
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
                     Q = -SECBUS(N)
-     &                    *SQRT(2.D0*GRAV*(S2-(RD+TWOTHIRDS*(S2-RD)))
+     &                    *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))
      &                                        /(CE2+VALVE+L+CS1+TRASH))
                   ENDIF
                 ENDIF
@@ -831,7 +842,7 @@
 !               FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT2) THEN
                   FTYP=-5
-                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-RD)
+                  Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-RD2)
      &                               /(CORR5*CE2+CORRV5*VALVE+TRASH))
                 ENDIF
 !             FLOW TYPE 4 SUBMERGED OUTLET
