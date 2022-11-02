@@ -122,9 +122,10 @@ The following file gives an example of a culvert:
 \begin{lstlisting}[language=bash]
 Relaxation, Number of culverts
 0.2 1
-I1  I2  CE1 CE2 CS1 CS2 LRG  HAUT1 CLP LBUS Z1  Z2  CV  C56 CV5 C5  CT  HAUT2 FRIC LENGTH CIRC D1  D2 A1 A2  AA
-199 640 0.5 0.5 10  1.0 2.52 2.52  0   0.2  0.3 0.1 0.0 0.0 0.0 0.0 0.0 2.52  0.0  0.0    1    90. 0. 0. 90. 0
-
+I1  I2  CE1 CE2 CS1 CS2 LRG  HAUT1 CLP LBUS Z1  Z2  CV  C56 
+CV5 C5  CT  HAUT2 FRIC LENGTH CIRC D1  D2 A1 A2  AA
+199 640 0.5 0.5 10  1.0 2.52 2.52  0   0.2  0.3 0.1 0.0 0.0
+ 0.0 0.0 0.0 2.52  0.0  0.0    1    90. 0. 0. 90. 0
 \end{lstlisting}
 
 The relaxation coefficient is initially used to prescribe the discharge
@@ -138,49 +139,50 @@ numbering system.
 
 The culvert discharge is calculated based on the formulae given
 in the \telemac{3D} theory guide and in the release notes of \telemac{2D}:
-CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
-inlets.
-CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
-outlets.
-LRG is the width of the culvert.
-HAUT1 and HAUT2 are the heights of the construction work (in meters)
-at the inlet and outlet or their diameters when the culvert is circular (see the CIRC parameter).
-The flow direction is also imposed through the keyword CLP:\\
-CLP = 0, flow is allowed in both directions,\\
-CLP = 1, flow is only allowed from section 1 to section 2,\\
-CLP = 2, flow is only allowed from section 2 to section 1,\\
-CLP = 3, no flow allowed.\\
-LBUS is the linear head loss coefficient in the culvert, generally equal to
-$\lambda {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \frac{L}{D} $
-where $L$ is the length of the pipe, $D$ its diameter and $lambda$ the Moody
-coefficient. The linear head loss coefficient is related to the Manning coefficient (FRIC) by
-$\frac{lambda}{D}L = \frac{2gn^2}{R_H^(\frac{4}{3})}$.
-This parameter is only required with OPTION 1 and will be automatically computed in OPTION 2
-from FRIC and LENGTH parameters (see below).
-Z1 and Z2 are the levels of the inlet and outlet.
-CV refers to the loss coefficient due to the presence of a valve (only with OPTION 2) and
-C56 is the constant used to differentiate flow types 5 and 6 in the formulation
-by Bodhaine (OPTION 2).
-C5 and CV5 represent correction coefficients to C1 and to CV coefficients
-due to the occurrence of the type 5 flow in the Bodhaine formulation (OPTION 2).
-CT is the loss coefficient due to the presence of trash screens (only with OPTION 2). 
-FRIC is the Manning coefficient (only with OPTION 2). 
-As a reminder, $n = \frac{1}{K}$ where
-$n$ is the Manning coefficient and $K$ the Strikler coefficient.
-LENGTH is the length of the culvert (only with OPTION 2).
-The culvert's shape can be specified
-through the parameter CIRC (equal to 1 in
-case of a circular section, 0 for a rectangular section).
-A1 and A2 are the angles with respect to the $x$ axis.
-D1 and D2 are the angles that the pipe makes with respect to the bottom,
-in degrees.
-For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
-They are used to account for the current direction at source or sink point.
-AA is a parameter which allows the user to choose whether A1 and A2 are
-automatically computed by \telemac{2D}
-or whether the data file values are used to set these angles:
-AA=1 -- automatic angle; AA=0 -- user-set angle.
-
+\begin{itemize}
+      \item CE1 and CE2 are the head loss coefficients of 1 and 2 when they are operating as
+            inlets;
+      \item CS1 and CS2 are the head loss coefficients of 1 and 2 when they are operating as
+            outlets;
+      \item LRG is the width of the culvert;
+      \item HAUT1 and HAUT2 are the heights of the construction work (in meters)
+            at the inlet and outlet or their diameters when the culvert is circular (see the CIRC parameter);
+      \item The flow direction is also imposed through the keyword CLP:
+            \begin{itemize}
+                  \item CLP = 0, flow is allowed in both directions,
+                  \item CLP = 1, flow is only allowed from section 1 to section 2,
+                  \item CLP = 3, no flow allowed.
+            \end{itemize}
+      \item LBUS is the linear head loss coefficient in the culvert, generally equal to
+            $\lambda {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} {\kern 1pt} \frac{L}{D} $
+            where $L$ is the length of the pipe, $D$ its diameter and $\lambda$ the Moody
+            coefficient. The linear head loss coefficient is related to the Manning coefficient $n$ (FRIC) by:
+            \begin{equation}
+                  \frac{\lambda}{D}L = \frac{2gn^2}{R_H^{\frac{4}{3}}}
+            \end{equation}
+            This parameter is only required with \telkey{OPTION FOR CULVERTS = 1} and will be automatically computed if \telkey{OPTION FOR CULVERTS = 2}
+            from FRIC and LENGTH parameters (see below);
+      \item Z1 and Z2 are the invert levels of the culvert;
+      \item CV refers to the loss coefficient due to the presence of a valve (only with \telkey{OPTION FOR CULVERTS = 2});
+      \item C56 is the constant used to differentiate flow types 5 and 6 in the formulation
+            by Bodhaine (only with \telkey{OPTION FOR CULVERTS = 2});
+      \item C5 and CV5 represent correction coefficients to C1 and to CV coefficients
+            due to the occurrence of the type 5 flow in the Bodhaine formulation (only with \telkey{OPTION FOR CULVERTS = 2});
+      \item CT is the loss coefficient due to the presence of trash screens (only with \telkey{OPTION FOR CULVERTS = 2});
+      \item FRIC is the Manning coefficient (only with \telkey{OPTION FOR CULVERTS = 2}). As a reminder, $n = \frac{1}{K}$ where
+            $n$ is the Manning coefficient and $K$ the Strickler coefficient;
+      \item LENGTH is the length of the culvert (only with \telkey{OPTION FOR CULVERTS = 2});
+      \item The culvert's shape can be specified through the parameter CIRC (equal to 1 in
+            case of a circular section, 0 for a rectangular section);
+      \item A1 and A2 are the angles with respect to the $x$ axis;
+      \item D1 and D2 are the angles that the pipe makes with respect to the bottom,
+            in degrees. For a vertical intake, the angle with the bottom will therefore be 90$^\circ$.
+            They are used to account for the current direction at source or sink point.
+      \item AA is a parameter which allows the user to choose whether A1 and A2 are
+            automatically computed by \telemac{2D}
+            or whether the data file values are used to set these angles:
+            AA=1 -- automatic angle; AA=0 -- user-set angle.
+\end{itemize}
 
 \section{Dykes breaches}
 \label{sec:dykes}
