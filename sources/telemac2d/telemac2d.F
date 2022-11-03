@@ -497,37 +497,6 @@
         YAFLODEL=.FALSE.
       ENDIF
 !
-!     FOR READING TRACERS IN SELAFIN FILES
-!
-      IF(NTRAC.GT.0) THEN
-        DO ITRAC=1,NTRAC
-!         SEE NOMVAR_TELEMAC2D
-          ALIRE(ADR_TRAC+ITRAC) = 1
-        ENDDO
-      ENDIF
-!
-!     FOR AVOIDING READING K, EPSILON AND DIFFUSION WHEN NOT RELEVANT
-!
-      IF(ITURB.NE.3) ALIRE(10) = 0
-      IF(ITURB.NE.3) ALIRE(11) = 0
-      IF(ITURB.EQ.1) ALIRE(12) = 0
-!
-!     FOR READING SPALART ALLMARAS VISCOSITY IN SELAFIN FILES
-!
-      IF(ITURB.EQ.6) ALIRE(40) = 1
-!
-!     FOR READING 1/R IN SELAFIN FILES
-!
-      IF(SECCURRENTS) ALIRE(33) = 1
-!
-!     FOR READING DU,DV,DHN IN SELAFIN FILES
-!
-      IF(IORDRU.EQ.2) THEN
-        ALIRE(37) = 1
-        ALIRE(38) = 1
-      ENDIF
-      IF(IORDRH.EQ.2) ALIRE(39) = 1
-!
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
       IF(NADVAR.GT.0) THEN
@@ -1958,6 +1927,7 @@
 !=======================================================================
 !
       IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+        CALL PRERES_TELEMAC2D()
 !
 !       OUTPUT FOR RESTART
 !
@@ -2007,7 +1977,7 @@
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
 !
-          CALL PRERES_TELEMAC2D()
+!          CALL PRERES_TELEMAC2D()
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
