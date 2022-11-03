@@ -512,6 +512,19 @@
       IF(ITURB.NE.3) ALIRE(11) = 0
       IF(ITURB.EQ.1) ALIRE(12) = 0
 !
+!     FOR READING MAXZ,TMXZ,MAXV,TMXV
+!
+      IF(MAX_PREV) THEN
+        IF(SORLEO(27)) THEN
+          ALIRE(27) = 1
+          IF(SORLEO(28)) ALIRE(28) = 1
+        ENDIF
+        IF(SORLEO(29)) THEN
+          ALIRE(29) = 1
+          IF(SORLEO(30)) ALIRE(30) = 1
+        ENDIF
+      ENDIF
+!
 !     FOR READING SPALART ALLMARAS VISCOSITY IN SELAFIN FILES
 !
       IF(ITURB.EQ.6) ALIRE(40) = 1
@@ -1958,6 +1971,7 @@
 !=======================================================================
 !
       IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+        CALL PRERES_TELEMAC2D()
 !
 !       OUTPUT FOR RESTART
 !
@@ -2007,7 +2021,7 @@
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
 !
-          CALL PRERES_TELEMAC2D()
+!          CALL PRERES_TELEMAC2D()
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
