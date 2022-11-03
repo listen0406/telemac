@@ -168,15 +168,6 @@
         ENDDO
       ENDIF
 !
-!     INITIALISES SECONDARY CURRENTS VARIABLES
-!
-      IF(SECCURRENTS) THEN
-        CALL OS('X=0     ',X=SEC_TAU)
-        IF(DEBU.OR.TROUVE(33).NE.1) THEN
-          CALL OS('X=0     ',X=SEC_R)
-        ENDIF
-      ENDIF
-!
 !-----------------------------------------------------------------------
 !
 !  INITIALISES PRIVE
@@ -655,6 +646,15 @@
 !       CASE WHERE POSITIVE DEPTHS ARE NECESSARY
         IF(OPTBAN.EQ.1.AND.OPT_HNEG.EQ.2) THEN
           CALL CLIP(H,0.D0,.TRUE.,1.D6,.FALSE.,-NPOIN)
+        ENDIF
+      ENDIF
+!
+!     INITIALISES SECONDARY CURRENTS VARIABLES
+!
+      IF(SECCURRENTS) THEN
+        CALL OS('X=0     ',X=SEC_TAU)
+        IF(DEBU.OR.TROUVE(33).NE.1) THEN
+          CALL OS('X=0     ',X=SEC_R)
         ENDIF
       ENDIF
 !
