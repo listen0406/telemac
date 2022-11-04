@@ -72,11 +72,16 @@ class OutputFileData():
                           + r'|\d+\.\d+))))\s+S\s*(|\))\s*\Z', re.I)
         itr = []
         time = []
-        for line in self.output:
+        line_num_temp = []
+        for num_line, line in enumerate(self.output):
             proc = re.match(form, line)
             if proc:
                 itr.append(int(proc.group('iteration')))
                 time.append(float(proc.group('number')))
+                line_num_temp.append(num_line)
+
+        self.time_table = np.array([line_num_temp, itr, time])
+
         return ('Iteration #', np.array(itr)), ('Time (s)', np.array(time, dtype=np.float))
 
     def get_exec_time(self):
@@ -419,3 +424,35 @@ class OutputFileData():
                 mass[iclass][ttype] = array
 
         return mass
+
+    def get_culvert_discharge(self):
+        """
+        @brief : Returns discharges of culverts and times/iteration
+        @returns dict: returns a dictionnary, keys coorespond to index of
+        culverts and items contain a list [[times], [discharges]]
+        """
+        self.get_time_profile()
+        form = re.compile(r'\s*CULVERT\s+(?P<culvert>\d+)'
+                +r'\s*DISCHARGE OF\s+(?P<discharge>((-\d+\.\d+))|(\d+\.\d+))')
+
+        culverts_dict = {}
+
+        for num_line, line in enumerate(self.output):
+            proc = re.match(form, line)
+            if proc:
+                key = int(proc.group('culvert'))
+                discharge = float(proc.group('discharge'))
+                if key not in culverts_dict:
+                    culverts_dict[key] = []
+
+                for i, time_line in enumerate(self.time_table[0, :]):
+                    if num_line > time_line:
+                        time = self.time_table[2, :][i]
+
+                culverts_dict[key].append([time, discharge])
+
+
+        for key in culverts_dict:
+            culverts_dict[key] = np.array(culverts_dict[key])
+
+        return culverts_dict
