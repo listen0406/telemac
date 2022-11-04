@@ -1,0 +1,99 @@
+/-------------------------------------------------------------------/
+/ TELEMAC-2D       -   CULVERTS EXAMPLE STEERING FILE               /
+/-------------------------------------------------------------------/
+TITLE = 'CULVERT 6C - OPTION 1 - FTYP 0'
+/----------------------------------------------------------------------
+/  NUMERICAL ENVIRONEMENT
+/----------------------------------------------------------------------
+/ === INITIALIZATION ===
+/ --- INPUT FILES  ---
+GEOMETRY FILE            : geo_culverts_0.slf
+BOUNDARY CONDITIONS FILE : geo_culverts.cli
+/
+/ === OUTPUT FILES ===
+/ --- LISTING ---
+LISTING PRINTOUT PERIOD  : 10
+MASS-BALANCE             : YES
+/
+/ --- RESULTS FILES  ---
+GRAPHIC PRINTOUT PERIOD  : 600
+RESULTS FILE             : r2d_culverts_C6C_opt1_0.slf
+VARIABLES FOR GRAPHIC PRINTOUTS : 'U,V,H,S,B'
+/
+/ === RESTART ===
+COMPUTATION CONTINUED           = YES
+PREVIOUS COMPUTATION FILE       = geo_culverts_0.slf
+INITIAL TIME SET TO ZERO       	= YES
+/
+/----------------------------------------------------------------------
+/  GENERAL PARAMETERS
+/----------------------------------------------------------------------
+/ === TIME ===
+TIME STEP : 1.
+NUMBER OF TIME STEPS = 600 / 10 min
+/
+/----------------------------------------------------------------------
+/  HYDRAULIC STRUCTURES
+/----------------------------------------------------------------------
+/ === CULVERTS ===
+NUMBER OF CULVERTS    = 10
+CULVERTS DATA FILE    = 'culvert6_circ_steep.txt'
+OPTION FOR CULVERTS   = 1
+/
+/----------------------------------------------------------------------
+/  HYDRO
+/----------------------------------------------------------------------
+/ === BOUNDARY CONDITIONS ===
+PRESCRIBED ELEVATIONS        : 2.0 ; 3.0
+/
+/ === OTHER BOUNDARY CONDITIONS ===
+OPTION FOR LIQUID BOUNDARIES : 2;2
+VELOCITY PROFILES            : 1;1
+/
+/ === NUMERICAL PARAMETERS HYDRO ===
+EQUATIONS                      : 'SAINT-VENANT FE'
+TREATMENT OF THE LINEAR SYSTEM : 2
+/
+/ === PHYSICAL PARAMETERS HYDRO ===
+/ --- FRICTION ---
+LAW OF BOTTOM FRICTION : 3
+FRICTION COEFFICIENT   = 55.
+/
+/----------------------------------------------
+/  NUMERICAL PARAMETERS
+/----------------------------------------------
+/ === AVANCE ===
+MATRIX STORAGE 		            = 3
+/
+/ === INFO ADVECTION ===
+TYPE OF ADVECTION = 1;5
+FREE SURFACE GRADIENT COMPATIBILITY = 0.9
+MAXIMUM NUMBER OF ITERATIONS FOR ADVECTION SCHEMES = 100
+MASS-LUMPING ON H                   : 1.
+MASS-LUMPING ON VELOCITY            = 1.
+SUPG OPTION                         = 2;0
+/
+/ === DIFFUSION ===
+DIFFUSION OF VELOCITY 		    = YES
+/
+/ === DISCRETISATIONS IMPLICITES ===
+IMPLICITATION FOR DEPTH             : 1.
+IMPLICITATION FOR VELOCITY          : 1.
+/
+/ === SOLVER INFO ===
+SOLVER                              : 1
+SOLVER ACCURACY                     = 1.E-6
+MAXIMUM NUMBER OF ITERATIONS FOR SOLVER = 100
+CONTINUITY CORRECTION               = YES
+/
+/ === TIDAL FLATS INFO ===
+TIDAL FLATS                         = YES
+TREATMENT OF NEGATIVE DEPTHS        = 2
+OPTION FOR THE TREATMENT OF TIDAL FLATS = 1
+THRESHOLD DEPTH FOR RECEDING PROCEDURE = 0.03
+/
+/----------------------------------------------
+/  TURBULENCE
+/----------------------------------------------
+TURBULENCE MODEL : 1
+VELOCITY DIFFUSIVITY = 1.E-6
