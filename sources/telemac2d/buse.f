@@ -276,7 +276,7 @@
 !
               IF(S1.LT.(RD1+H1).AND.S1.LT.(RD2+H2)) THEN
 !             FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
-                IF(S2.GT.(TWOTHIRDS*(S1-RD))+RD) THEN
+                IF(S2.GT.(TWOTHIRDS*(S1-RD1))+RD2) THEN
 !                > DOWNSTREAM CONTROL
                   FTYP = 'SUB WEIR 1->2'
                   IF(CIR.GT.0.D0) THEN
