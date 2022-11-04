@@ -144,7 +144,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER N,I1,I2,ITRAC,FTYP
+      INTEGER N,I1,I2,ITRAC
+      CHARACTER(LEN=18) FTYP
+      CHARACTER(LEN=8) FORMULA_NAME
       INTEGER VOFFSET
 !
       DOUBLE PRECISION L,LARG,HAUT1,HAUT2,HAUT,TETA,TETAM
@@ -167,6 +169,7 @@
       PI = 4.D0*ATAN(1.D0)
       TWOTHIRDS  = 2.D0/3.D0
       FOURTHIRDS = 4.D0/3.D0
+      FTYP = 'NONE'
 !
 !-----------------------------------------------------------------------
 !
@@ -212,7 +215,6 @@
         CS2=CSBUS(N,2)
         RD1=ALTBUS(N,1) ! INVERT LEVEL
         RD2=ALTBUS(N,2)
-        RD=0.5D0*(RD1+RD2) ! MEAN I.L.
         LARG=LRGBUS(N) ! CULVERT WIDTH IF NOT CIRCULAR
         HAUT1=HAUBUS(N,1) ! CULVERT HEIGHT = CULVERT DIAMETER IF CIRCULAR
         HAUT2=HAUBUS(N,2)
@@ -266,6 +268,7 @@
 !
 !       === OPTION 1 : CARLIER'S FORMULATION ===
         IF(OPTBUSE.EQ.1) THEN
+          FORMULA_NAME = 'CARLIER'
 !
           IF(S1.GE.S2) THEN
 !
@@ -275,6 +278,7 @@
 !             FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S2.GT.(TWOTHIRDS*(S1-RD))+RD) THEN
 !                > DOWNSTREAM CONTROL
+                  FTYP = 'SUB WEIR 1->2'
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI2*(S2-RD2)
                   ELSE
@@ -283,6 +287,7 @@
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+CS2))
                 ELSE
 !                > UPSTREAM CONTROL
+                  FTYP = 'UNSUB WEIR 1->2'
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
 !                   CIRCULAR WEIR FORMULA (CARLIER WITH UPSTREAM CHANNEL
@@ -308,6 +313,7 @@
                 ENDIF
                 IF(S1.GE.(RD1+H1).AND.S2.LT.(RD2+H2)) THEN
 !               > PARTIALLY PRESSURIZED FLOW
+                  FTYP = 'UNSUB ORIFICE 1->2'
                   IF(S1.GE.(RD2+H2)) THEN
 !                   POSITIVE SLOPE FROM 1 TO 2
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
@@ -319,10 +325,12 @@
                   ENDIF
                 ELSE 
 !               > FULLY PRESSURIZED FLOW
+                  FTYP = 'SUB ORIFICE 1->2'
                   Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)/(L+CS2+CE1))
                 ENDIF
               ENDIF
             ELSE
+              FTYP = '0'
               Q = 0.D0
             ENDIF
 !
@@ -333,6 +341,7 @@
 !               FREE SURFACE FLOW WHICH FOLLOWS A WEIR LAW
                 IF(S1.GT.(TWOTHIRDS*(S2-RD1)+RD1)) THEN
 !                > DOWNSTREAM CONTROL
+                  FTYP = 'SUB WEIR 2->1'
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S1-RD1)
                   ELSE
@@ -341,6 +350,7 @@
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(CE2+L+CS1))
                 ELSE
 !                > UPSTREAM CONTROL
+                  FTYP = 'UNSUB WEIR 2->1'
                   IF(CIR.GT.0.D0) THEN
                     SECBUS(N) = PI*0.5D0*RADI1*(S2-RD2)
 !                   CIRCULAR WEIR FORMULA (CARLIER WITH UPSTREAM 
@@ -365,6 +375,7 @@
                 ENDIF
                 IF(S2.GE.(RD2+H2).AND.S1.LT.(RD1+H1)) THEN
 !               > PARTIALLY PRESSURIZED FLOW
+                  FTYP = 'UNSUB ORIFICE 2->1'
                   IF(S2.GE.(RD1+H1)) THEN
 !                   POSITIVE SLOPE FROM 2 TO 1
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
@@ -376,6 +387,7 @@
                   ENDIF
                 ELSE
 !               > FULLY PRESSURIZED FLOW
+                  FTYP = 'SUB ORIFICE 2->1'
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)/(L+CS1+CE2))
                 ENDIF
               ENDIF
@@ -389,6 +401,7 @@
 !       CALCULATION OF DISCHARGES BASED ON WATER LEVELS S1 AND S2
 !       EQUATIONS BASED ON BODHAINE (1968) + CARLIER (1976)
         ELSEIF(OPTBUSE.EQ.2) THEN
+          FORMULA_NAME = 'BODHAINE'
           IF(LONG.LT.1D-6) THEN
             WRITE(LU,*) 'BUSE: CULVERT LENGTH IS ZERO'
             CALL PLANTE(1)
@@ -429,7 +442,7 @@
                 SLOPE = (RD1-RD2)/LONG
                 IF(SLOPE.GE.SCRIT)THEN 
 !               CRITICAL DEPTH AT INLET - FLOW TYPE 1 
-                  FTYP=1
+                  FTYP='CRT DPTH AT INL 1'
                   IF(CIR.GT.0.D0) THEN
 !                   > CIRCULAR CULVERT
 !                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
@@ -455,7 +468,7 @@
                 ELSE
 !                 SUBMERGED WEIR - FLOW TYPE 3
                   IF(S2.GT.(TWOTHIRDS*(S1-RD1)+RD2)) THEN
-                    FTYP=3
+                    FTYP=' SUB WEIR 3'
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
                     HAST = 0.5D0*(S1-RD1)+0.5D0*(S2-RD2)
                     IF(CIR.GT.0.D0) THEN
@@ -502,7 +515,7 @@
 !                 WE SUPPOSE CRITICAL DEPTH EQUAL TO 2/3 UPSTREAM
 !                 WATER DEPTH AT CULVERT OUTLET
                   ELSE
-                    FTYP=2
+                    FTYP='CRT DPTH AT OUT 2'
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
 !                   HAST = 0.5D0*TWOTHIRDS*(S1-RD1)+0.5D0*(S1-RD1)
 !                   simplified into:
@@ -545,8 +558,12 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+!                   Q = SECBUS(N)
+!    &                    *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))
+!    &                                        /(CE1+L+VALVE+CS2+TRASH))
+!                   simplified into
                     Q = SECBUS(N)
-     &                    *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))
+     &                    *SQRT((2.D0/3.D0)*GRAV*(S1-RD1)
      &                                        /(CE1+L+VALVE+CS2+TRASH))
                   ENDIF
                 ENDIF
@@ -583,7 +600,7 @@
 
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT1) THEN
-                  FTYP=6
+                  FTYP='ORIFICE 6'
 !                 POSITIVE SLOPE FROM 1 TO 2
                   IF(S1.GT.(RD2+HAUT)) THEN
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+HAUT))
@@ -595,7 +612,7 @@
                   ENDIF
 !               FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT1) THEN
-                  FTYP=5
+                  FTYP='ORIFICE 5'
                   Q=SECBUS(N)*SQRT(2.D0*GRAV*(S1-RD1)
      &                               /(CORR5*CE1+CORRV5*VALVE+TRASH))
                 ENDIF
@@ -604,7 +621,7 @@
 !              ELSEIF(((S1-RD1).GT.H1).AND.((S2-RD2).GT.H2)) THEN
 !             HYPOTHESIS : IF RD2+H2<S2<S1<RD1+H1 FTYP 4 IS ALSO VALID
               ELSEIF((S2-RD2).GT.H2) THEN
-                FTYP=4
+                FTYP='SUB OUT 4'
 !               CULVERT SECTION TAKEN AT INLET               
 !               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT1
@@ -638,7 +655,7 @@
               ENDIF
 !           IF WL ON BOTH SIDES IS LOWER THAN THE CULVERT
             ELSE
-              FTYP=0
+              FTYP='0'
               Q=0.D0
             ENDIF
 !
@@ -676,7 +693,7 @@
                 SLOPE = (RD2-RD1)/LONG
                 IF(SLOPE.GE.SCRIT)THEN 
 !               CRITICAL DEPTH AT INLET - FLOW TYPE 1 
-                  FTYP=-1
+                  FTYP='CRT DPTH AT INL -1'
                   IF(CIR.GT.0.D0) THEN
 !                   > CIRCULAR CULVERT
 !                   SECTION AT CULVERT INLET (CRITICAL DEPTH)
@@ -702,7 +719,7 @@
                 ELSE
 !                 SUBMERGED WEIR - FLOW TYPE 3
                   IF(S1.GT.(TWOTHIRDS*(S2-RD2)+RD1)) THEN
-                    FTYP=-3
+                    FTYP='SUB WEIR -3'
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
                     HAST = 0.5D0*(S2-RD2)+0.5D0*(S1-RD1)
                     IF(CIR.GT.0.D0) THEN
@@ -749,7 +766,7 @@
 !                 WE SUPPOSE CRITICAL DEPTH EQUAL TO 2/3 UPSTREAM
 !                 WATER DEPTH AT CULVERT OUTLET
                   ELSE
-                    FTYP=-2
+                    FTYP='CRT DPTH AT OUT -2'
 !                   MEAN WATER DEPTH FOR HEADLOSSES CALCULATION
 !                   HAST = 0.5D0*TWOTHIRDS*(S2-RD2)+0.5D0*(S2-RD2)
 !                   simplified into:
@@ -792,8 +809,12 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
+!                    Q = -SECBUS(N)
+!    &                    *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))
+!    &                                        /(CE2+VALVE+L+CS1+TRASH))
+!                   simplified into
                     Q = -SECBUS(N)
-     &                    *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))
+     &                    *SQRT((2.D0/3.D0)*GRAV*(S2-RD2)
      &                                        /(CE2+VALVE+L+CS1+TRASH))
                   ENDIF
                 ENDIF
@@ -829,7 +850,7 @@
 
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT2) THEN
-                  FTYP=-6
+                  FTYP='ORIFICE -6'
 !                 POSITIVE SLOPE FROM 2 TO 1
                   IF(S2.GT.(RD1+HAUT)) THEN
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
@@ -841,7 +862,7 @@
                   ENDIF
 !               FLOW TYPE 5
                 ELSEIF(LONG.LT.CORR56*HAUT2) THEN
-                  FTYP=-5
+                  FTYP='ORIFICE -5'
                   Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-RD2)
      &                               /(CORR5*CE2+CORRV5*VALVE+TRASH))
                 ENDIF
@@ -849,7 +870,7 @@
 !              ELSEIF(S2.GT.(RD2+H2).AND.S1.GT.(RD1+H1)) THEN
 !             HYPOTHESIS : IF RD1+H1<S1<S2<RD2+H2 FTYP 4 IS ALSO VALID
               ELSEIF((S1-RD1).GT.H1) THEN
-                FTYP=-4
+                FTYP='SUB OUT -4'
 !               MEAN WATER DEPTH RADIUS FOR HEADLOSSES CALCULATION
                 HAST = HAUT2
                 IF(CIR.GT.0.D0) THEN
@@ -882,7 +903,7 @@
               ENDIF
 !           IF WL ON BOTH SIDES IS LOWER THAN THE CULVERT
             ELSE
-              FTYP=0
+              FTYP='0'
               Q=0.D0
             ENDIF
           ENDIF
@@ -920,7 +941,9 @@
 !
 !       PRINT FLOW RATES VALUES FOR EACH ACTIVE CULVERT
         IF(ENTET.AND.ABS(DBUS(N)).GT.1.D-4) THEN
-          WRITE(LU,*) 'CULVERT ',N,' DISCHARGE OF ',DBUS(N),' M3/S'
+          WRITE(LU,  "(A,I4,A,F23.16,A,A,A)") 
+     &     'CULVERT ',N,' DISCHARGE OF ',DBUS(N),
+     &                                ' M3/S (FTYP=', TRIM(FTYP), ')'
         ENDIF
 !
 !  TREATS THE VELOCITIES AT THE SOURCES
