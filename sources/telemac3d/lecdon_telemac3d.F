@@ -3085,6 +3085,25 @@
 !
 !-----------------------------------------------------------------------
 !
+! COHERENCE FOR THE GENERATING FORCE OF THE TIDE
+!
+      IF(MAREE) THEN
+        IF(SPHERI) THEN
+          CORIOL = .TRUE.
+          WRITE(LU,5001)
+5001      FORMAT(1X,'LECDON : COMPUTATION WITH THE TIDE-GENERATING FORCE
+     & AND THE CORIOLIS FORCE')
+        ELSE
+          WRITE(LU,4003)
+4003      FORMAT(1X,'LECDON : COMPUTATION WITH TIDE-GENERATING FORCE',/,
+     &      10X,'IMPOSSIBLE IN CARTESIAN COORDINATES')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
 !  SPATIAL PROJECTION TYPE CHECKED IF SPHERICAL COORDINATES ASKED
 !
       IF(SPHERI) THEN
