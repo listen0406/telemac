@@ -142,25 +142,29 @@ class TelemacCas():
             Check if a line contain a single ' (handle case when that ' is in
             the keyword name)
             """
-            if line.count("'") % 2 == 1:
-                start = 0
-                for _ in range(line.count("'")):
-                    pos = line.find("'", start)
-                    if pos == 0:
-                        start = pos
-                        continue
-                    if pos == len(line)-1:
-                        start = pos
-                        continue
-                    # Detection of X'X (' in keyword name)
-                    if re.match(line[pos-1:pos+2], r"[A-Z]'[A-Z]"):
-                        return True
+            start = 0
+            keyword_count = 0
+            for _ in range(line.count("'")):
+                pos = line.find("'", start)
+                if pos == 0:
                     start = pos
+                    continue
+                if pos == len(line)-1:
+                    start = pos
+                    continue
+                # Detection of X'X (' in keyword name)
+                if re.match(r"[A-Z]'[A-Z]", line[pos-1:pos+2]):
+                    keyword_count += 1
+                start = pos
 
+            if (keyword_count % 2 == 0 and line.count("'") % 2 == 1) or \
+               (keyword_count % 2 == 1 and line.count("'") % 2 == 0):
+                return True
+            else:
                 return False
 
-            return False
-
+        detect_num = 0
+        line_multiple = False
         for line in lines:
             # We keep raw_line in which we do not replace '' by ' (for
             # detection of multiple line)
@@ -169,7 +173,18 @@ class TelemacCas():
                        .replace("''", '"')
             proc = re.match(KEY_COMMENT, line+'/')
             ini_line = line
-            line = proc.group('before').strip() + ' '
+
+            if contains_multiple_line(line) and line[0] != '/':
+                line_multiple = True
+                detect_num += 1
+
+            if not line_multiple:
+                line = proc.group('before').strip() + ' '
+
+            if detect_num == 2:
+                detect_num = 0
+                line_multiple = False
+
             proc = re.match(EMPTY_LINE, line)
             if not proc:
                 # Case when we have a string on multiple lines
