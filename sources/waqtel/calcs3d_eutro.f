@@ -3,7 +3,8 @@
 !                     ************************
 !
      &  (NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,TIMP,RAYEFF,HPROP,
-     &   ZPROP,T1,T2_1,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,UN,VN)
+     &   ZPROP,T1,T2_1,T2_2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,
+     &   UN,VN,DT)
 !
 !***********************************************************************
 ! WAQTEL   V8P4
@@ -58,11 +59,11 @@
 ! !    NOM    !TYPE!MODE!                   ROLE                       !
 ! !___________!____!____!______________________________________________!
 ! !  U        ! TR ! D  ! VITESSE DE L'EAU                             !
-! !  J        ! TR ! D  ! PENTE DE LA LIGNE DE CHARGE                  !
+! !  J        ! TR ! D  ! INDEX FOR THE PLAN NUMBER                 !
 ! !  WPOR     ! R  !    ! VITESSE DE SEDIMENTATION DU PHOSPHORE ORGANIQ!
 ! !  WNOR     ! R  !    ! VITESSE DE SEDIMENTATION DE L AZOTE ORGANIQUE!
 ! !  CMAX     ! R  !    ! TAUX DE CROISSANCE ALGALE MAXIMUM A 20°C     !
-! !  ZSD       ! R  !    ! PROFONDEUR DE SECCHI                         !
+! !  ZSD      ! R  !    ! PROFONDEUR DE SECCHI                         !
 ! !  KPE      ! R  !    ! COEF D EXTINCTION DU RAY SANS PHYTO          !
 ! !  BETA     ! R  !    ! COEF DE TURBIDITE VEGETALE                   !
 ! !  IK       ! R  !    ! PARAMETRE DE CALAGE DE LA FORMULE DE SMITH   !
@@ -71,11 +72,11 @@
 ! !  ALPHA    ! R  !    ! COEF 1 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  ALPHA2   ! R  !    ! COEF 2 DE TOXICITE DE L EAU POUR LES ALGUES  !
 ! !  RP       ! R  !    ! TAUX DE RESP. DE LA BIOMASSE ALGALE A 20°C   !
-! !  PROPHOC       ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
+! !  PROPHOC  ! R  !    ! PROP DE PHOSPHORE DANS LES CELLULES DU PHYTO !
 ! !  DTP      ! R  !    ! POURCENT DE PHOSPH DIRECT ASSIM DS PHY MORT  !
 ! !  K320     ! R  !    ! TAUX DE TRANSFORMATION DU POR EN PO4         !
-! !  PRONITC       ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
-! !  PERNITS      ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
+! !  PRONITC  ! R  !    ! PROP D AZOTE DANS LES CELLULES DU PHYTO      !
+! !  PERNITS  ! R  !    ! POURCENT D AZOTE DIRECT ASSIM DS PHY MORT    !
 ! !  K360     ! R  !    ! TAUX DE TRANSFORMATION DU NOR EN NO3         !
 ! !  M1       ! R  !    ! COEF 1 DE MORTALITE ALGALE A 20°C            !
 ! !  M2       ! R  !    ! COEF 2 DE MORTALITE ALGALE A 20°C            !
@@ -89,7 +90,7 @@
 ! !  FORMK2   ! E  !    ! FORMULE DE CALCUL DE K2                      !
 ! !  CS       ! R  !    ! CONCENTRATION DE SATURATION EN OXYG DE L'EAU !
 ! !  FORMCS   ! E  !    ! FORMULE DE CALCUL DE CS                      !
-! !  RSw       ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
+! !  RSW      ! R  !    ! COEFFICIENT DE REAERATION AUX SEUILS         !
 ! !  FORMRS   ! E  !    ! FORMULE DE CALCUL DE R                       !
 ! !  ARS      ! R  !    ! COEFFICIENT A DES FORMULES DE CALCUL DE R    !
 ! !  BRS      ! R  !    ! COEFFICIENT B DES FORMULES DE CALCUL DE R    !
@@ -108,11 +109,11 @@
 !
       INTEGER          , INTENT(IN   ) :: NPOIN3,NPOIN2,NPLAN
       INTEGER          , INTENT(IN   ) :: DEBUG
-      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP
+      DOUBLE PRECISION , INTENT(IN   ) :: WATTEMP,DT
       TYPE(BIEF_OBJ)   , INTENT(IN   ) :: TN,HPROP,ZPROP,UN,VN
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: TEXP,TIMP,RAYEFF
       TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T1,T2_1,T3,T4,T5,T6,T7,T8,T9
-      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T10,T11,T12
+      TYPE(BIEF_OBJ)   , INTENT(INOUT) :: T10,T11,T12,T2_2
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -132,6 +133,8 @@
 !
 !     CS IS STORED IN T2_1 ==> 2D TABLE
       CALL OS( 'X=0     ',X=T2_1)
+!     CS IS STORED IN T2_2 ==> 2D TABLE
+      CALL OS( 'X=0     ',X=T2_2)
 !     G2 IS STORED IN T6 ==> 3D TABLE
       CALL OS( 'X=0     ',X=T6)
 !     CP IS STORED IN T7
@@ -372,14 +375,21 @@
 !      CALL OS( 'X=X-Y   ' ,X=TEXP%ADR(IND_O2)%P,Y=T1                )
       CALL OS( 'X=X-Y   ' ,X=T4                ,Y=T1                 )
       CALL OS( 'X=X+CY  ' ,X=TEXP%ADR(IND_O2)%P,Y=T4,C=SECTODAY      )
+
 !     surface sources
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
+        T2_2%R(I)=0.5D0*(ZPROP%R(J)-ZPROP%R(J-NPOIN2))
 !       K2g4(Cs-[O2]) - BEN/H
         TEXP%ADR(IND_O2)%P%R(J) = TEXP%ADR(IND_O2)%P%R(J)
      &    + SECTODAY * ( K2%R(I)*T9%R(J) *
      &               MAX( (T2_1%R(I)-TN%ADR(IND_O2)%P%R(J)),0.D0 )
-     &    - T10%R(J) )
+     &    - T10%R(J) * T2_2%R(I) )
+      ENDDO
+!
+      DO I=1,NPOIN3
+        TEXP%ADR(IND_O2)%P%R(I) = MAX(TEXP%ADR(IND_O2)%P%R(I) ,
+     &                                -TN%ADR(IND_O2)%P%R(I)/DT)
       ENDDO
 !
       IF(DEBUG.GT.0)WRITE(LU,*)'IN EUTRO, STEP 14'

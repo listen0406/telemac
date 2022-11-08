@@ -5,7 +5,7 @@
      &(NPOIN3,NPOIN2,TEXP,TIMP,TN,HPROP,U,V,CF,
      & T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12,T2_1,T2_2,T2_3,
      & PATMOS,DIMM,NPLAN,
-     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO)
+     & LATIT,LONGIT,AT,MARDAT,MARTIM,ZPROP,RHO,DT)
 !
 !***********************************************************************
 ! WAQTEL      V8P4
@@ -72,7 +72,7 @@
       INTEGER       , INTENT(IN)    :: NPOIN3,DIMM
       INTEGER       , INTENT(IN)    :: NPLAN,NPOIN2
       INTEGER       , INTENT(IN)    :: MARDAT(3),MARTIM(3)
-      DOUBLE PRECISION,INTENT(IN  ) :: LATIT,LONGIT,AT
+      DOUBLE PRECISION,INTENT(IN  ) :: LATIT,LONGIT,AT,DT
       TYPE(BIEF_OBJ), INTENT(IN)    :: TN,HPROP,CF,U,V
       TYPE(BIEF_OBJ), INTENT(IN)    :: PATMOS,ZPROP
       TYPE(BIEF_OBJ), INTENT(INOUT) :: TEXP,TIMP
@@ -175,8 +175,8 @@
 !
         ELSEIF(DIMM.EQ.3)THEN
           CALL CALCS3D_EUTRO(NPOIN3,NPOIN2,NPLAN,WATTEMP,TN,TEXP,
-     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T3,T4,
-     &                       T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V)
+     &                       TIMP,RAYEFF,HPROP,ZPROP,T1,T2_1,T2_2,T3,T4,
+     &                       T5,T6,T7,T8,T9,T10,T11,T12,DEBUG,U,V,DT)
 !
           TEXP%ADR(IND_PHY)%P%TYPR='Q'
           TEXP%ADR(IND_PO4)%P%TYPR='Q'
