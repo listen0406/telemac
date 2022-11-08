@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2021 EDF-CEREMA ==
+!== Copyright (C) 2000-2022 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -29,7 +29,7 @@ subroutine POST_IMP_CASIER( &
 ! PROGICIEL : MASCARET
 !
 !
-! VERSION : V8P3R0                  EDF-CEREMA
+! VERSION : V8P4R0                  EDF-CEREMA
 !
 !  FONCTION :   IMPRESSION DES VALEURS DES VARIABLES CASIER ET LIAISON
 !  --------     SUR LISTING
