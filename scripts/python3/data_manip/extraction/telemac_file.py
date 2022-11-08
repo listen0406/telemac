@@ -72,7 +72,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                  access=access,
                                  log_lvl=log_lvl)
 
-        self.interp_method = "matplotlib.LinearTri"
         self._endian = None
         self._title = None
         self._datetime = None
@@ -801,9 +800,9 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     # Interpolation function
     #
     #############################################
-    def interpolate_mesh_on_points(self, points, values):
+    def interpolate_mesh_on_points(self, points, values, 
+                                   interp_method="matplotlib.LinearTri"):
         """
-
         Interpolate mesh on points given value
 
         @param points (list) List og points for which to interpolate
@@ -811,14 +810,14 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param method (string) Interpolation methof to use
 
         """
-        if self.interp_method == "scipy.LinearND":
+        if interp_method == "scipy.LinearND":
             grid_pt = np.column_stack((self.meshx[:self.npoin2],
                                        self.meshy[:self.npoin2]))
             data_interp = interpolate.LinearNDInterpolator(grid_pt, values)
             pts = np.asarray([(pt[0], pt[1]) for pt in points])
             res = data_interp(pts)
 
-        elif self.interp_method == "matplotlib.LinearTri":
+        elif interp_method == "matplotlib.LinearTri":
             data_interp = mtri.LinearTriInterpolator(self.tri, values)
             pt_x = [pt[0] for pt in points]
             pt_y = [pt[1] for pt in points]
@@ -837,7 +836,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             raise TelemacException(\
                "Unknown interpolation method: {}\n"
                "Avaialable methods: matplotlib.LinearTri, scipy.LinearND"\
-               .format(self.interp_method))
+               .format(interp_method))
 
         return res
 
