@@ -36,7 +36,7 @@ class VnvStudy(AbstractVnvStudy):
         xcas_files.append(path.join(CFGS.get_root(), "examples",
             "mascaret", "Test23", "mascaret.xcas"))
         xcas_files.append(path.join(CFGS.get_root(), "examples",
-            "mascaret", "Test_Tracer", "Cas_5_THERMIC.xcas"))
+            "mascaret", "Test_Tracer", "thermic.xcas"))
 
         dico_name = path.join(CFGS.get_root(), "sources",
                                   "mascaret", "mascaret.dico")

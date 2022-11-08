@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
-Example of a telapy mascaret run (test case test1)
+telapy mascaret-tracer example:
+    - unsteady case for the tracers
+    - comparison of a direct run with a step-by-step computation
+Author(s): Fabrice Zaoui
+Copyright (c) EDF 2022 
 """
 import sys
 import numpy as np
@@ -13,68 +17,53 @@ if(not path.exists(path.join(environ.get('HOMETEL', ''),
     print("  -> telapy not available doing nothing")
     sys.exit(0)
 
+root = environ.get('HOMETEL', path.join('..', '..', '..'))
+pwd = getcwd()
+chdir(path.join(root, 'examples', 'mascaret', 'Test_Tracer'))
+    
+# create two models for comparison
+masc1 = Mascaret()
+masc2 = Mascaret()
+masc1.create_mascaret(iprint=0)
+masc2.create_mascaret(iprint=0)
 
-def main():
-    root = environ.get('HOMETEL', path.join('..', '..', '..'))
+#  list Tracer files & import
+masc1.import_model_onefile('mascaret.files')
+masc2.import_model_onefile('mascaret.files')
 
-    pwd = getcwd()
+# hydraulic initialisation
+masc1.init_hydro_from_file('mascaret0.lig')
+masc2.init_hydro_from_file('mascaret0.lig')
 
-    chdir(path.join(root, 'examples', 'mascaret', 'Test_Tracer'))
-    # Model create
-    masc = Mascaret()
-    masc.create_mascaret(iprint=0)
+# tracer initialisation
+nb_nodes, _, _ = masc1.get_var_size('Model.X')
+tracer0 = np.zeros((nb_nodes, 1), dtype=np.float64)
+tracer0[:, :] = 10.
+masc1.init_tracer(tracer0)
+masc2.init_tracer(tracer0)
 
-    #  Mascaret files & import
-    files_name = ['Cas_5_THERMIC.xcas', 'mascaret0.geo', 'mascaret0.lig',
-                  'mascaret0_0.loi', 'mascaret0_1.loi', 'Cas_5_THERMIC.lis',
-                  'Cas_5_THERMIC.opt', 'mascaret0.conc',
-                  'mascaret0_tracer0.loi',
-                  'mascaret0.phy', 'mascaret0.met', 'Cas_5_THERMIC.tra_lis',
-                  'Cas_5_THERMIC.tra_opt']
-    files_type = ['xcas', 'geo', 'lig', 'loi', 'loi', 'listing', 'res',
-                  'tracer_conc', 'tracer_loi', 'tracer_parphy', 'tracer_meteo',
-                  'tracer_listing', 'tracer_res']
-    study_files = [files_name, files_type]
-    masc.import_model(study_files[0], study_files[1])
+# time info
+tini = 0.  # initial time (s)
+tend = 14400  # end of computation (s)
+dt = 3  # time step (s)
 
-    # Initialization
-    masc.init_hydro_from_file('mascaret0.lig')
+# computations
+masc1.compute(tini, tend, dt)
+t0 = tini
+dt0 = 3 * dt
+for i in range(int(tend / dt0)):
+    masc2.compute(t0, t0+dt0, dt0)
+    t0 += dt0
 
-    # Set state from file
-    masc.init_tracer_state()
+tracer1 = masc1.get_tracer()
+tracer2 = masc2.get_tracer()
 
-    # Set state from a vector
-    nb_sect, _, _ = masc.get_var_size('Model.X')
-    print(nb_sect)
-    nb_trac = masc.get('Model.Tracer.Number')
-    print(nb_trac)
-    # Conc = np.zeros((nb_sect,nb_trac),dtype=np.float64)
-    # Conc[:,:] = 0.0
-    # masc.init_tracer(Conc)
+# delete Mascaret
+masc1.delete_mascaret()
+masc2.delete_mascaret()
 
-    # Computation
-    InitTime = masc.get('Model.InitTime')
-    EndTime = masc.get('Model.MaxCompTime')
-    DT = masc.get('Model.DT')
-    masc.compute(InitTime, EndTime, DT)
+# check max difference
+print('max difference = %f' % np.max(np.abs(tracer1 - tracer2)))
 
-    # Get some results
-    _, _ = masc.get_hydro()
-
-    # Tracer results
-    nb_sect, nb_trac, _ = masc.get_var_size('State.Tracer.Concentration')
-    Conc = np.zeros((nb_sect, nb_trac), dtype=float)
-    Conc = masc.get_tracer()
-    conc_get1 = masc.get('State.Tracer.Concentration', 0, 0)
-    conc_get2 = masc.get('State.Tracer.Concentration', 0, nb_trac-1)
-    conc_get3 = masc.get('State.Tracer.Concentration', nb_sect-1, nb_trac-1)
-
-    # Delete Mascaret
-    masc.delete_mascaret()
-
-    chdir(pwd)
-
-
-if __name__ == "__main__":
-    main()
-    main()
+# go back
+chdir(pwd)
