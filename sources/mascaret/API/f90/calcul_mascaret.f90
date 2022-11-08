@@ -1315,6 +1315,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Etat%Tracer%BT_ANT(:) = Etat%Tracer%BT(:)
          endif
 
+         Modele%Tracer%DT_Trac = Etat%DT * dble(Modele%Tracer%FreqCouplage)
          call TRACER (                            &
             Etat%Tracer%CTraceur                , & ! Concentrations en traceurs
             Etat%Tracer%QT                      , & ! Debit,
