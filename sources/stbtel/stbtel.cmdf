@@ -124,6 +124,7 @@ files: declarations_special.F
 path: <root>|sources|stbtel
 files: declarations_stbtel.F
   interface_stbtel.f
+  check_coord_precision.f
   converter.f
   iniadc.f
   inifas.f

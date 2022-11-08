@@ -146,6 +146,7 @@
       CONVER = MOTLOG  (ADRES(3,13))
       SRF_BND = MOTLOG  (ADRES(3,14))
       TRANSLATE = MOTLOG  (ADRES(3,15))
+      AUTO_PRECISION = MOTLOG  (ADRES(3,16))
 !
 !-----------------------------------------------------------------------
 ! MOTS CLE DE TYPE CARACTERE

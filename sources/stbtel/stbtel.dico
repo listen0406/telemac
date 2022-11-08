@@ -24,7 +24,7 @@
 /
 / INTEGER INDEX USED: 1-6 OUT OF   6
 / REAL INDEX USED: 1-10 OUT OF  10
-/ LOGICAL INDEX USED: 1-15 OUT OF  15
+/ LOGICAL INDEX USED: 1-16 OUT OF  16
 / STRING INDEX USED: 3-11,14-18,22-31 OUT OF  24
 /
 ////////////////////////////////////////////////////////////////////////
@@ -1238,6 +1238,31 @@ AIDE =
 AIDE1 =
 'Name of the complementary file for the converted file'
 /
+NOM = 'DETECTION AUTOMATIQUE DE LA PRECISION POUR SERAFIN'
+NOM1 = 'AUTOMATIC DETECTION OF SERAFIN PRECISION'
+TYPE = LOGICAL
+INDEX = 16
+TAILLE = 1
+DEFAUT = OUI
+DEFAUT1 = YES
+MNEMO = 'AUTO\_PRECISION'
+RUBRIQUE =
+'CONVERTISSEUR INFO';'SORTIE';''
+RUBRIQUE1 =
+'CONVERTER INFO';'OUTPUT';''
+NIVEAU = 1
+AIDE =
+'Detection automatique de la precision des coordonnees et si besoin
+ change le format de sortie en SERAFIND. On est considéré en double
+ precision si la longueur d'un segment est inferieure a la precision
+ de real (i.e. $10^{-6}$).'
+AIDE1 =
+'Automatic detection of the precision of the coordinates and change
+ the output format to SERAFIND if necessary. It is considered double
+ precision if the length of a segment is lower than a real precision
+ (i.e. $10^{-6}$).'
+/
+
 ////////////////////////////////////////////////////////////////////////
 ///// 3.3-TRANSLATION INFO
 ////////////////////////////////////////////////////////////////////////
