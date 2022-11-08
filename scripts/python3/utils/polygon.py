@@ -108,19 +108,20 @@ def import_poly_from_i2sfile(filename):
         poly.append((float(x_val), float(y_val)))
     return poly
 
-def points_in_poly(points, polyline):
+def points_in_poly(points, polyline, epsilon=0.0):
     """
     Test if points are in polyline using matplotlib path
 
     @param points (np.array of shape (n,2)) contains x,y coordonates of points
     @param polyline (np.array of shape (m,2)) contains x,y coordonates of
     points in the polyline
+    @param epsilon tolerance on distance for point to be inside the polyline. 
     @ return inside_poly (list of bool of shape (n)) true if point is in
     polyline
     """
     from matplotlib.path import Path
     poly_path = Path(polyline)
-    inside_poly = poly_path.contains_points(points)
+    inside_poly = poly_path.contains_points(points, radius=epsilon)
     return inside_poly
 
 

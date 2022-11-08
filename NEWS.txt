@@ -1,6 +1,8 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+Python: Add an option to points_in_poly and set_data_in_poly to have a tolerance to determine if a point is in a polygon.  
+
 Python: fix temporary folder was not deleted in HPC runs
 
 GAIA: fix wrong use of AC and DCLA
