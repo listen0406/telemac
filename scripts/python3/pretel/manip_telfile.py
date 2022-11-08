@@ -276,21 +276,21 @@ def alter(input_file, output_file,
     @param input_file (str) Input file
     @param toogle_precision (bool) If True will invert precision
     @param toogle_endian (bool) If True will invert endianess
-    @param add_x (float) Value added to X coordiantes (X=mul_x*X+add_x)
-    @param mul_x (float) Value multiplicated to X coordiantes (X=mul_x*X+add_x)
-    @param add_y (float) Value added to Y coordiantes (Y=mul_y*Y+add_y)
-    @param mul_y (float) Value multiplicated to Y coordiantes (Y=mul_y*Y+add_y)
-    @param orig (int, int) Origin of coordiantes (x_orig, y_orig in file)
+    @param add_x (float) Value added to X coordinates (X=mul_x*X+add_x)
+    @param mul_x (float) Value multiplicated to X coordinates (X=mul_x*X+add_x)
+    @param add_y (float) Value added to Y coordinates (Y=mul_y*Y+add_y)
+    @param mul_y (float) Value multiplicated to Y coordinates (Y=mul_y*Y+add_y)
+    @param orig (int, int) Origin of coordinates (x_orig, y_orig in file)
     @param rotate (float) Angle for rotation (counter clockwise) in degree
     @param rot_pt (float, float) Coordinates of the point arond which to do the
     rotation (default (0,0))
     @param center (bool) If True will use center of the mesh as rotation point
-    @param sph2ll (bool) Converter coordiantes from spherical to long/lat
-    @param ll2sph (bool) Converter coordiantes from long/lat to spherical
+    @param sph2ll (bool) Converter coordinates from spherical to long/lat
+    @param ll2sph (bool) Converter coordinates from long/lat to spherical
     @param longitude (int) longitude for conversion
     @param latitude (int) atitude for conversion
-    @param utm2ll (bool) Converter coordiantes from UTM to long/lat
-    @param ll2utm (bool) Converter coordiantes from long/lat to UTM
+    @param utm2ll (bool) Converter coordinates from UTM to long/lat
+    @param ll2utm (bool) Converter coordinates from long/lat to UTM
     @param zone (int) zone for UTM conversion
     @param zone_letter (int) zone letter for UTM conversion
     @param in_vars (str) List of variables to keep in file ("," separated)

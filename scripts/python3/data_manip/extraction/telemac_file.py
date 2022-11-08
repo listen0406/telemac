@@ -800,7 +800,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     # Interpolation function
     #
     #############################################
-    def interpolate_mesh_on_points(self, points, values, 
+    def interpolate_mesh_on_points(self, points, values,
                                    interp_method="matplotlib.LinearTri"):
         """
         Interpolate mesh on points given value
@@ -1663,7 +1663,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param values (float/list/numpy/function) Values to set it can be:
                        - a constant
                        - a array of npoin3 size
-                       - a function of x and y that will be applied to the coordiantes of the points
+                       - a function of x and y that will be applied to the coordinates of the points
         @param loc (str) 'inside' will appyl to points inside the polygon
                          'outside' will apply to points outside the polygon
         """
@@ -1716,7 +1716,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                        - a constant
                        - a array of npoin3 size
                        - a function of x and y that will be applied to the
-                         coordiantes of the points
+                         coordinates of the points
         """
 
         # Check that variable is in file
@@ -1799,7 +1799,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._nplan = src.nplan
         self._typ_elem = src.typ_elem
 
-        # Copying mesh coordiantes
+        # Copying mesh coordinates
         self._meshx = src.meshx
         self._meshy = src.meshy
         self._meshz = src.meshz
