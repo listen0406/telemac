@@ -481,7 +481,7 @@ class Study():
             hpccmd = hpccmd.replace('<id_log>', options.id_log)
         else:
             hpccmd = hpccmd.replace('<id_log>', 'id.log')
-        
+
         hpccmd = hpccmd.replace('<project>', options.project)
 
         # ~~> HPC dependency between jobs
@@ -549,7 +549,7 @@ class Study():
 
     def run_hpc_full(self, options, job_id=''):
         """
-        Rerun whole script in jpbscheduler
+        Rerun whole script in jobscheduler
 
         @return job_id (integer) Id of the job that was launched
         """
@@ -587,7 +587,7 @@ class Study():
         if options.root_dir != '':
             runcmd = runcmd + ' -r ' + options.root_dir
         runcmd = runcmd + ' -s '
-        if options.tmpdirectory:
+        if not options.tmpdirectory:
             runcmd = runcmd + ' -t '
         runcmd = runcmd + ' -w ' + self.working_dir
         runcmd = runcmd + ' --nctile ' + str(self.nctile)
