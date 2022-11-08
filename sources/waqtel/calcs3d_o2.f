@@ -133,23 +133,22 @@
 !     SURFACE SOURCES
       DO I=1,NPOIN2
         J=(NPLAN-1)*NPOIN2+I
+!       SURFACE LAYER THICKNESS/2: TEMPORARILY STORED IN T21==>2D TABLE
+        T21%R(I)=0.5D0*(ZPROP%R(J)-ZPROP%R(J-NPOIN2))
         TEXP%ADR(IND_O2)%P%R(J) = TEXP%ADR(IND_O2)%P%R(J) +
      &    T31%R(J)*K2%R(I)*MAX((T21%R(I)-TN%ADR(IND_O2)%P%R(J)),0.D0) -
 !                 O2 CONCENTRATION CAN NOT BE GREATER THAN SATURATED
-     &    T32%R(I)
-      ENDDO
+     &    T32%R(I) * T21%R(I)
 !
-!     ADD PHOTOSYNTHESIS - RESPIRATION
-!
+!      ADD PHOTOSYNTHESIS - RESPIRATION
 !      CALL OS('X=X+C   ',X=TEXP%ADR(IND_O2)%P,C=PMOINR)
 !
-      DO I=1,NPOIN2
-        J=(NPLAN-1)*NPOIN2+I
-!       SURFACE LAYER THICKNESS/2: TEMPORARILY STORED IN T21==>2D TABLE
-        T21%R(I)=0.5D0*(ZPROP%R(J)-ZPROP%R(J-NPOIN2))
         TEXP%ADR(IND_O2)%P%R(J) = TEXP%ADR(IND_O2)%P%R(J)
-     &                          + PMOINR*T21%R(I)
+     &                          + PMOINR
       ENDDO
+!
+!
+!
 !
 !     THE REMAINING TERMS
 !
