@@ -36,6 +36,9 @@ class VnvStudy(AbstractVnvStudy):
         self.sol.savetxt(self.sol_file)
 
     def set_bumpcri_values(self, cas):
+        """
+        Setting bumcri specific values to TelemacCas
+        """
         cas.set('BOUNDARY CONDITIONS FILE', "geo_bump_tor.cli", convert=True)
         cas.set('PRESCRIBED FLOWRATES', [0., self.q_in])
         cas.set('FORMATTED DATA FILE 1', self.sol_file)
