@@ -14,22 +14,12 @@ class VnvStudy(AbstractVnvStudy):
         Defining general parameters
         """
         self.rank = 2
-        self.tags = ['telemac2d', 'fv']
+        self.tags = ['telemac2d','fv']
 
     def _pre(self):
         """
         Defining the studies
         """
-        #======================================================================
-        # KIN1 run
-        cas = TelemacCas('t2d_thacker-fv.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 1)
-        self.add_study('kin1_seq', 'telemac2d', 't2d_thacker-fv.cas', cas=cas)
-        # KIN1 parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin1_par', 'telemac2d', 't2d_thacker-fv_par.cas', cas=cas)
-        del cas
-
         #======================================================================
         # KIN2 run
         cas = TelemacCas('t2d_thacker-fv.cas', get_dico('telemac2d'))
@@ -39,16 +29,6 @@ class VnvStudy(AbstractVnvStudy):
         # KIN2 parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('kin2_par', 'telemac2d', 't2d_thacker-fv_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
-        # HLLC1 run
-        cas = TelemacCas('t2d_thacker-fv.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 5)
-        self.add_study('hllc1_seq', 'telemac2d', 't2d_thacker-fv.cas', cas=cas)
-        # HLLC1 parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc1_par', 'telemac2d', 't2d_thacker-fv_par.cas', cas=cas)
         del cas
 
         #======================================================================
@@ -73,17 +53,9 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_thacker-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_par:T2DRES', eps=[1e-8])
-
         self.check_epsilons('kin2_seq:T2DRES', 'f2d_thacker-kin2.slf', eps=[1.])
         self.check_epsilons('kin2_par:T2DRES', 'f2d_thacker-kin2.slf', eps=[1.])
         self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[1.])
-
-        self.check_epsilons('hllc1_seq:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-2])
-        self.check_epsilons('hllc1_par:T2DRES', 'f2d_thacker-hllc1.slf', eps=[1e-2])
-        self.check_epsilons('hllc1_seq:T2DRES', 'hllc1_par:T2DRES', eps=[1e-2])
 
         self.check_epsilons('hllc2_seq:T2DRES', 'f2d_thacker-hllc2.slf', eps=[1.])
         self.check_epsilons('hllc2_par:T2DRES', 'f2d_thacker-hllc2.slf', eps=[1.])
