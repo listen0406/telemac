@@ -24,7 +24,8 @@
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_STBTEL, ONLY: INFILE,INFMT,BOUNDFILE,
-     &                               OUTFILE,OUTFMT,OUTBNDFILE,DEBUG
+     &                               OUTFILE,OUTFMT,OUTBNDFILE,DEBUG,
+     &                               AUTO_PRECISION
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -78,6 +79,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: VAR_VALUE(:)
       INTEGER :: ITIME, IVAR
       INTEGER :: X_ORIG, Y_ORIG
+      LOGICAL :: ISDOUBLE
 !=======================================================================
 !     READING MESH FILE AND FILLING MESH_OBJ
 !=======================================================================
@@ -179,6 +181,15 @@
       CALL GET_MESH_NPTIR(INFMT,INFID,NPTIR,IERR)
       CALL CHECK_CALL(IERR,'CONVERTER:GET_MESH_NPTIR')
 
+      IF (OUTFMT(1:8).EQ."SERAFIN ".AND.AUTO_PRECISION) THEN
+        CALL CHECK_COORD_PRECISION(X,Y,IKLE,NELEM,NDP,NPOIN,ISDOUBLE)
+        IF (OUTFMT(1:7).EQ."SERAFIN".AND.ISDOUBLE) THEN
+          WRITE(LU,*) "THE OUTPUT FORMAT IS NOT ADEQUATE WITH THE"//
+     &                " PRECISION OF THE COORDINATES THE FILE WILL"//
+     &                " INSTEAD BE WRITTEN IN SERAFIND"
+          OUTFMT = "SERAFIND"
+        ENDIF
+      ENDIF
 
       ALLOCATE(KNOLG(NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'KNOLG')

@@ -2,12 +2,48 @@
 """
 Validation script for pretel
 """
+from os import path, remove
 import numpy as np
 
 from vvytel.vnv_study import AbstractVnvStudy
 from data_manip.extraction.telemac_file import TelemacFile
 from pretel.manip_telfile import alter
 from utils.exceptions import TelemacException
+
+def create_file_from_scratch(file_name, step=0.5):
+    """
+    Example of creation of mesh from stracth
+
+    @param (str) file_name Name of the mesh to create
+    @param (str) step size of triangle edge
+    """
+    print("Creating from scratch {}".format(file_name))
+    nvar = 1
+
+    points = np.array(\
+            [[step*0, step*0],
+             [step*2, step*0],
+             [step*4, step*0],
+             [step*1, step*2],
+             [step*3, step*2],
+             [step*2, step*4]])
+    ikle = [[0, 1, 3],
+            [1, 4, 3],
+            [1, 2, 4],
+            [3, 4, 5],
+            ]
+
+    if path.exists(file_name):
+        remove(file_name)
+
+    res = TelemacFile(file_name, access='w')
+    res.add_header('Zelda triforce', date=[1986, 2, 21, 0, 0, 0])
+    res.add_mesh(points[:, 0], points[:, 1], ikle)
+    for ivar in range(nvar):
+        res.add_variable('variable {}'.format(ivar), '')
+
+    res.write()
+    res.close()
 
 def test_title():
     """
@@ -108,6 +144,41 @@ def test_precision2():
             "Test alter precision  single 2 double failed")
 
     res.close()
+
+def test_auto_precision():
+    """
+    Test of alter precision
+    """
+    print("\n ~> Testing alter auto precision")
+
+    file_name = "triforce.slf"
+    out_file = "triforce_modif.slf"
+
+    create_file_from_scratch(file_name)
+
+    # First we multiply triforce by 1e-6 this should create a SERAFIND
+    alter(file_name, out_file, mul_x=1e-6,
+          mul_y=1e-6, force=True)
+
+    res = TelemacFile(out_file)
+
+    if res.fformat != 'SERAFIND':
+        raise TelemacException(\
+            "Test alter auto precision part 1 failed")
+
+    res.close()
+
+    alter(file_name, out_file, mul_x=1e-4,
+          mul_y=1e-4, force=True)
+
+    res = TelemacFile(out_file)
+
+    if res.fformat != 'SERAFIN':
+        raise TelemacException(\
+            "Test alter auto precision part 2 failed")
+
+    res.close()
+
 
 def test_modif_coord():
     """
@@ -448,6 +519,7 @@ class VnvStudy(AbstractVnvStudy):
         test_title()
         test_datetime()
         test_endian()
+        test_auto_precision()
         test_precision()
         test_precision2()
         test_modif_coord()

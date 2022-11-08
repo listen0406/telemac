@@ -107,7 +107,7 @@ def add_bnd(input_file):
 def build_cas(cas, extens, input_format, input_file,
               output_format, output_file,
               srf_bnd, debug,
-              bnd_file, log_file):
+              bnd_file, log_file, auto_pre=True):
     """
     Build the steering file for stbtel
 
@@ -121,6 +121,7 @@ def build_cas(cas, extens, input_format, input_file,
     @param debug (boolean) If True running stbtel in debug
     @param bnd_file (string) Boundary file name
     @param log_file (string) Log file name (unv format)
+    @param auto_pre (boolean) Automatic detection of output serafin precision
 
     @return the steering file
     """
@@ -137,6 +138,8 @@ def build_cas(cas, extens, input_format, input_file,
     cas.set("OUTPUT FILE", output_file + extens)
     cas.set("OUTPUT FILE FORMAT", output_format)
 
+    cas.set("AUTOMATIC DETECTION OF SERAFIN PRECISION", auto_pre)
+
     if bnd_file:
         if output_format in ["SERAFIN", "CGNS", "SERAFIND"]:
             output_bnd = output_file[:-3] + 'cli' + extens
@@ -148,7 +151,7 @@ def build_cas(cas, extens, input_format, input_file,
 
 
 def run_converter(action, input_file, output_file, root_dir, bnd_file,
-                  log_file, ndomains, srf_bnd, debug):
+                  log_file, ndomains, srf_bnd, debug, auto_pre=True):
     """
     Run a conversion using stbtel
 
@@ -162,6 +165,8 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
     @param srf_bnd (boolean) If True read boundaries from the boundary file
                              instead it is read from the input file
     @param debug (boolean) If True stbtel will write debug information
+    @param auto_pre (boolean) If True add option in stbtel to detect
+                              precision for ouput serafin
     """
     if action == 'srf2med':
         input_format = 'SERAFIN'
@@ -197,7 +202,7 @@ def run_converter(action, input_file, output_file, root_dir, bnd_file,
         cas = TelemacCas(cas_name, get_dico("stbtel"), access='w')
         cas = build_cas(cas, extens, input_format, input_file,
                         output_format, output_file, srf_bnd, debug,
-                        bnd_file, log_file)
+                        bnd_file, log_file, auto_pre)
         # Writting the steering file (removing existing one)
         if os.path.exists(cas_name):
             os.remove(cas_name)
@@ -289,5 +294,11 @@ def stbtel_converter_parser(subparser, name, help_msg):
         "-r", "--root-dir",
         dest="root_dir", default=None,
         help="specify the root, default is taken from config file")
+    # root directory
+    parser.add_argument(
+        "--disable-auto-precision",
+        dest="no_auto_pre", default=False,
+        action="store_true",
+        help="Disable auto detection of output serafin format precision")
 
     return subparser
