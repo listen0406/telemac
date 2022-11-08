@@ -61,6 +61,45 @@ from pretel.polygons import is_clockwise, join_segments
 # ____/ General Toolbox /__________________________________________/
 #
 
+def needs_double_precision(x, y, ikle, eps=1e-6):
+    """
+    Check precision of coordinates to identify if they need single or double
+    precision
+
+    @param x (np.array) x coordinates
+    @param y (np.array) y coordinates
+    @param ikle (np.array) connectivity table
+    @param eps (float) threshold for length of segment
+
+    @return (bool) True if double precision
+    """
+
+    # To identify if we need double precision we compute the length of all the
+    # mesh segments and if one is lower then 1e-6 we need double precision
+
+    # Using set to count segment once only
+    segments = set()
+    for nodes in ikle[:]:
+        for segment in zip(nodes, np.roll(nodes, 1)):
+            segments.add(segment)
+
+    # Converting to 2d np array
+    segments = [[p1, p2] for p1, p2 in segments]
+    segments = np.array(segments)
+
+    p1_x = x[segments[:, 0]]
+    p1_y = y[segments[:, 0]]
+    p2_x = x[segments[:, 1]]
+    p2_y = x[segments[:, 1]]
+
+    # Computing length of each segment < eps
+    diff1 = np.sqrt(np.power((p1_x-p2_x), 2) + \
+                    np.power((p1_y-p2_y), 2))
+    test = np.where(diff1 < eps)
+
+    return np.any(test)
+
+
 def near_locate_mesh(xyo, ikle, meshx, meshy, tree=None):
     """
     Requires the scipy.spatial and the matplotlib.tri packages to be loaded.
