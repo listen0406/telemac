@@ -1654,7 +1654,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
 
     def set_data_on_polygon(self, varname, record, values,
-                            poly, loc='inside'):
+                            poly, loc='inside', epsilon=0.0):
         """
         Set data value on triangular mesh within/without a polygon
 
@@ -1670,7 +1670,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         points = np.column_stack((self.tri.x, self.tri.y))
 
         # Identify points in polygon
-        inside = points_in_poly(points, poly)
+        inside = points_in_poly(points, poly, epsilon=epsilon)
 
         if loc == "inside":
             inloc = inside
