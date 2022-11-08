@@ -268,7 +268,6 @@ where module can be:\n
     CFGS.light_dump()
     if options.w_dir != '':
         print('     +> directory        ' + options.w_dir)
-        options.tmpdirectory = False
     print('\n\n'+'~'*72+'\n')
 
 # >>> Check wether the config has been compiled for the runcode
