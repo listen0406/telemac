@@ -1,6 +1,9 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+Python: fix problem in TelemacCas Python class for long path file string in
+steering file.
+
 TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
 at open boundaries
 
@@ -19,7 +22,7 @@ TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
 TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
 
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
-file for the wind. 
+file for the wind.
 
 TOMAWAC: Initialize current in case of tide in case there would not be any
 current in tidal file
@@ -36,7 +39,7 @@ TELEMAC-3D: Transform 3 keywords to arrays:
 Python: GRETEL method for merging data can now be specified through runcode.py.
 
 TOMAWAC: fix results of coupling with TELEMAC3D change with graphic output
-period 
+period
 
 Python: new --project option to specify the project to use for an HPC job.
 
