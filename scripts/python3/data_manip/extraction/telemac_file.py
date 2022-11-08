@@ -817,11 +817,22 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
             data_interp = interpolate.LinearNDInterpolator(grid_pt, values)
             pts = np.asarray([(pt[0], pt[1]) for pt in points])
             res = data_interp(pts)
+
         elif self.interp_method == "matplotlib.LinearTri":
             data_interp = mtri.LinearTriInterpolator(self.tri, values)
             pt_x = [pt[0] for pt in points]
             pt_y = [pt[1] for pt in points]
-            res = data_interp(pt_x, pt_y)
+            res = np.asarray(data_interp(pt_x, pt_y))
+            # Use nearest interpolator if linear returned NaN values
+            if np.isnan(res).any():
+                resisnan = np.isnan(res)
+                grid_pt = np.column_stack((self.meshx[:self.npoin2],
+                                           self.meshy[:self.npoin2]))
+                data_interp_nearest = interpolate.NearestNDInterpolator(\
+                    grid_pt, values, rescale=True)
+                res[resisnan] = data_interp_nearest(\
+                    np.asarray(pt_x)[resisnan],\
+                    np.asarray(pt_y)[resisnan])
         else:
             raise TelemacException(\
                "Unknown interpolation method: {}\n"
