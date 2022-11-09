@@ -245,7 +245,7 @@ NIVEAU = 1
 AIDE =
 'Format du fichier qui contiendra le maillage, et qui servira pour
 les calculs \telemac{2D}. Si aucun format n''est donne, il sera dans
-le meme format que le fichier universel s'il est en SERAFIN ou
+le meme format que le fichier universel s''il est en SERAFIN ou
 SERAFIND, sinon il sera en SERAFIN'
 AIDE1 =
 'Format of the file that will contain the mesh data,
