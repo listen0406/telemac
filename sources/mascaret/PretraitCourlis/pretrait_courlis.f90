@@ -409,6 +409,8 @@ USE M_PROFIL_EVOLUTION,  &
 ! LECTURE DES PARAMETRES DE SEDIMENTS
 !=========================================================================
 
+    NbProf = size(Profil)
+
     call LecParamSedim ( &
       UniteListing    , & ! Unite logique de FicListingCourlis
       FichierSedim    , &
@@ -420,7 +422,7 @@ USE M_PROFIL_EVOLUTION,  &
       CnuxV           , &
       CnuxS           , &
       ConsConv        , &
-!      FracH           , &
+      NbProf          , &
       MOTINT          , &
       MOTREA          , &
       MOTCAR          , &
@@ -436,7 +438,6 @@ USE M_PROFIL_EVOLUTION,  &
 !=========================================================================
 
     NbInterface = NbCouche + 1
-    NbProf = size(Profil)
 
     call LecGeomCourlis ( &
       UniteListing   , & ! Unite logique de FicListingCourlis

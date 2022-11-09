@@ -184,6 +184,7 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE), dimension(:)  , allocatable :: DZP                                      ! Tableau pas de planimetrage
   real(DOUBLE)                              :: B1
   integer                                   :: nb_pas
+  real(DOUBLE)                              :: inv_width_lefort                         ! inverse of the width for lefort formula
 
   integer , parameter :: ORDRE_INTERPOLATION = 1
   integer             :: num_loi            ! Numero de la loi utilisee
@@ -275,17 +276,17 @@ USE M_PROFIL_EVOLUTION,  &
   if(bedload_transport_law == 2 .OR. &
      bedload_transport_law == 3 .OR. &
      bedload_transport_law == 4 ) Then
-    call calcul_pente_energie(Vit1                   , &
-                              Zsurf1                 , &
-                              Yj                     , &
-                              NbProfil               , &
-                              penteJ                 , &
-                              round_slope_option     , &
-                              round_precision        , &
-                              strickler_slope_option , &
-                              CoucheSed(1)%Kt        , &
-                              Sm1                    , &
-                              Pm1                    )
+     call calcul_pente_energie(Vit1                   , &
+                               Zsurf1                 , &
+                               Yj                     , &
+                               NbProfil               , &
+                               penteJ                 , &
+                               round_slope_option     , &
+                               round_precision        , &
+                               strickler_slope_option , &
+                               CoucheSed(1)%Kt        , &
+                               Sm1                    , &
+                               Pm1                    )
 
   endif
 
@@ -428,11 +429,11 @@ USE M_PROFIL_EVOLUTION,  &
     d50m = d50m * NPtd
 
     if (bedload_transport_law == 1) then
-      call bedload_mpm(TauEMoy(i) , &
-                       d50m       , &
-                       Rho        , &
-                       RhoS       , &
-                       dxj(i)     , &
+      call bedload_mpm(TauEMoy(i)        , &
+                       LONG_D50_SIZES(I) , &
+                       Rho               , &
+                       RhoS              , &
+                       dxj(i)            , &
                        Qsed(i+1)  )
       Qsed(i+1) = Qsed(i+1) / (1 - porosite)
 
@@ -440,10 +441,10 @@ USE M_PROFIL_EVOLUTION,  &
       if (debug_bedload) then
         Write(*,*) "Profil n°", i
         Write(*,*)
-        Write(*,*) "dm", dm
-        Write(*,*) "d84", d84
-        Write(*,*) "d50", d50
-        Write(*,*) "d16", d16
+        Write(*,*) "dm", LONG_DM_SIZES(I)
+        Write(*,*) "d84", LONG_D84_SIZES(I)
+        Write(*,*) "d50", LONG_D50_SIZES(I)
+        Write(*,*) "d16", LONG_D16_SIZES(I)
         Write(*,*) "Kt", Kt
         Write(*,*) "kp", kp
         Write(*,*) "penteJ(i)", penteJ(i)
@@ -453,23 +454,29 @@ USE M_PROFIL_EVOLUTION,  &
         Write(*,*) "dxj(i)", dxj(i)
         Write(*,*) "Q(i)", Q(i)
         Write(*,*) "porosite", porosite
-     endif
+      endif
 
-      call bedload_lefort_2014(dm           , &
-                               d84          , &
-                               d50          , &
-                               d16          , &
-                               Kt           , &
-                               kp           , &
-                               penteJ(i)    , &
-                               nu           , &
-                               Rho          , &
-                               RhoS         , &
-                               dxj(i)       , &
-                               Q(i)         , &
-                               Qsed(i+1)    , &
-                               porosite     , &
-                               qstar_option , &
+      IF (morphological_width_option .EQV. .TRUE.) THEN
+        inv_width_lefort = MORPHO_INV_WIDTHS(i)
+      ELSE
+        inv_width_lefort = dxj(i)
+      ENDIF
+
+      call bedload_lefort_2014(LONG_DM_SIZES(i)  , &
+                               LONG_D84_SIZES(i) , &
+                               LONG_D50_SIZES(i) , &
+                               LONG_D16_SIZES(i) , &
+                               Kt                , &
+                               kp                , &
+                               penteJ(i)         , &
+                               nu                , &
+                               Rho               , &
+                               RhoS              , &
+                               inv_width_lefort  , &
+                               Q(i)              , &
+                               Qsed(i+1)         , &
+                               porosite          , &
+                               qstar_option      , &
                                debug_bedload)
       if (debug_bedload) then
         Write(*,*) "Qsed(i+1)", Qsed(i+1)
@@ -480,26 +487,26 @@ USE M_PROFIL_EVOLUTION,  &
       if (debug_bedload) then
         Write(*,*) "Profil n°", i
         Write(*,*)
-        Write(*,*) "dm", dm
-        Write(*,*) "d84", d84
-        Write(*,*) "d50", d50
-        Write(*,*) "penteJ(i)", penteJ(i)
+        Write(*,*) "dm", LONG_DM_SIZES(I)
+        Write(*,*) "d84", LONG_D84_SIZES(I)
+        Write(*,*) "d50", LONG_D50_SIZES(I)
+        Write(*,*) "penteJ(i)",  penteJ(i)
         Write(*,*) "Rho", Rho
         Write(*,*) "RhoS", RhoS
-        Write(*,*) "dxj(i)", dxj(i)
+        Write(*,*) "dxj(i)", dxj (i)
         Write(*,*) "Q(i)", Q(i)
         Write(*,*) "porosite", porosite
      endif
 
-      call bedload_recking_2013(dm           , &
-                                d84          , &
-                                d50          , &
-                                penteJ(i)    , &
-                                Rho          , &
-                                RhoS         , &
-                                dxj(i)       , &
-                                Q(i)         , &
-                                Qsed(i+1)    , &
+      call bedload_recking_2013(LONG_DM_SIZES(I)  , &
+                                LONG_D84_SIZES(I) , &
+                                LONG_D50_SIZES(I) , &
+                                penteJ(i)         , &
+                                Rho               , &
+                                RhoS              , &
+                                dxj(i)            , &
+                                Q(i)              , &
+                                Qsed(i+1)         , &
                                 porosite     )
 
       if (debug_bedload) then
@@ -511,9 +518,9 @@ USE M_PROFIL_EVOLUTION,  &
       if (debug_bedload) then
         Write(*,*) "Profil n°", i
         Write(*,*)
-        Write(*,*) "dm", dm
-        Write(*,*) "d84", d84
-        Write(*,*) "d50", d50
+        Write(*,*) "dm", LONG_DM_SIZES(I)
+        Write(*,*) "d84", LONG_D84_SIZES(I)
+        Write(*,*) "d50", LONG_D50_SIZES(I)
         Write(*,*) "penteJ(i)", penteJ(i)
         Write(*,*) "Rho", Rho
         Write(*,*) "RhoS", RhoS
@@ -522,9 +529,9 @@ USE M_PROFIL_EVOLUTION,  &
         Write(*,*) "porosite", porosite
      endif
 
-      call bedload_recking_2015(dm                    , &
-                                d84                   , &
-                                d50                   , &
+      call bedload_recking_2015(LONG_DM_SIZES(I)      , &
+                                LONG_D84_SIZES(I)     , &
+                                LONG_D50_SIZES(I)     , &
                                 penteJ(i)             , &
                                 Rho                   , &
                                 RhoS                  , &
@@ -557,10 +564,10 @@ USE M_PROFIL_EVOLUTION,  &
   !-------------------
   If (equilibrium_slope_option) then
     If (bedload_transport_law == 2) then
-      call bedload_lefort_2014(dm                 , &
-                               d84                , &
-                               d50                , &
-                               d16                , &
+      call bedload_lefort_2014(LONG_DM_SIZES(1)   , &
+                               LONG_D84_SIZES(1)  , &
+                               LONG_D50_SIZES(1)  , &
+                               LONG_D16_SIZES(1)  , &
                                Kt                 , &
                                kp                 , &
                                equilibrium_slope  , &
@@ -576,9 +583,9 @@ USE M_PROFIL_EVOLUTION,  &
 
     Else if (bedload_transport_law == 3) then
 
-      call bedload_recking_2013(dm                 , &
-                                d84                , &
-                                d50                , &
+      call bedload_recking_2013(LONG_DM_SIZES(1)   , &
+                                LONG_D84_SIZES(1)  , &
+                                LONG_D50_SIZES(1)  , &
                                 equilibrium_slope  , &
                                 Rho                , &
                                 RhoS               , &
@@ -589,9 +596,9 @@ USE M_PROFIL_EVOLUTION,  &
 
     Else if (bedload_transport_law == 4) then
 
-      call bedload_recking_2015(dm                    , &
-                                d84                   , &
-                                d50                   , &
+      call bedload_recking_2015(LONG_DM_SIZES(1)      , &
+                                LONG_D84_SIZES(1)     , &
+                                LONG_D50_SIZES(1)     , &
                                 equilibrium_slope     , &
                                 Rho                   , &
                                 RhoS                  , &
@@ -617,10 +624,10 @@ USE M_PROFIL_EVOLUTION,  &
 
   if (debug_bedload) then
      if (debug_bedload) then
-        Write(*,*) "dm", dm
-        Write(*,*) "d84", d84
-        Write(*,*) "d50", d50
-        Write(*,*) "d16", d16
+        Write(*,*) "dm", LONG_DM_SIZES(I)
+        Write(*,*) "d84", LONG_D84_SIZES(I)
+        Write(*,*) "d50", LONG_D50_SIZES(I)
+        Write(*,*) "d16", LONG_D16_SIZES(I)
         Write(*,*) "Kt", Kt
         Write(*,*) "kp", kp
         Write(*,*) "pente_quilibre", equilibrium_slope

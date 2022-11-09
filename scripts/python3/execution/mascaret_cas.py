@@ -468,6 +468,11 @@ class MascaretCas():
                 geo_courlis = cas.get('FICHIER DE GEOMETRIE COURLIS')
                 self.in_files[geo_courlis] = 'geoC'
 
+                if cas.get('FICHIER POUR LA GRANULOMETRIE ET LA MORPHO'):
+                    granulometry_file = cas.get( \
+                            'FICHIER POUR LA GRANULOMETRIE ET LA MORPHO')
+                    self.in_files[granulometry_file] = 'granulo'
+
                 # TODO: Add outputfiles as well
                 listing_courlis = cas.get('FICHIER LISTING COURLIS')
 		#TODO: inversed key comparing above ==> change
