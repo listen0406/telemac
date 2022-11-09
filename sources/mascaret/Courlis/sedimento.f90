@@ -27,6 +27,13 @@ Subroutine Sedimento (  &
   LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
   CalcSable      ,  & ! choix calcul avec sable
   tau_option     ,  & ! formule de calcul de la contrainte
+  NbD            ,  & ! Nombre de dragage
+  TDrg           ,  & ! Temps du calcul auquel est applique le dragage
+  DebDrg         ,  & ! Abscisse de debut du dragage
+  FinDrg         ,  & ! Abscisse de fin du dragage
+  ProfDrg        ,  & ! Profondeur du dragage
+  TempsCourlis   ,  & ! Temps
+  YNDrg          ,  & ! Dragage deja fait
   Erreur         )
 
 !*************************************************************************
@@ -69,7 +76,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   implicit none
 
 ! Variables d'entree
-  real(DOUBLE)        :: Dt
+  real(DOUBLE)        :: Dt,TempsCourlis
   integer, intent(in) :: NbProfil
   integer, intent(in) :: NbCouche
   logical             :: CalcSable, tau_option
@@ -82,10 +89,14 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE)                         , intent(in   )  :: LimiteSable
   integer,                dimension(:) , intent(in   )  :: LimiteDepotG
   integer,                dimension(:) , intent(in   )  :: LimiteDepotD
+  integer,                               intent(in   )  :: NbD
+  real(DOUBLE)          , dimension(:) , intent(in   )  :: TDrg,DebDrg
+  real(DOUBLE)          , dimension(:) , intent(in   )  :: FinDrg,ProfDrg
   type(PROFIL_COURLIS_T), dimension(:) , intent(inout)  :: ProfilCourlis
 
 ! Variables de sortie
   real(DOUBLE), dimension(:,:), intent(inout) :: QVaseCouche, QSableCouche
+  logical     , dimension(:)  , intent(inout) :: YNDrg
   real(DOUBLE), dimension(:,:), intent(  out) :: TauH, TauE, Ceq
   real(DOUBLE), dimension(:)  , intent(  out) :: TauHMoy, TauHMax
   real(DOUBLE), dimension(:)  , intent(  out) :: TauEMoy, TauEMax
@@ -93,7 +104,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE), dimension(:,:), intent(  out) :: DeltaH
 
 ! Variables locales
-  integer                                 :: i, j, k, kk
+  integer                                 :: i, j, k, kk, n
   integer                                 :: NPt                                      ! Nombre de point de la section en travers i
   real(DOUBLE)                            :: Rho, RhoS, W52, W14                      ! constantes du calcul
   real(DOUBLE)                            :: V, Sm, Rh, Rh43, Rh13, Zsl, H            ! variables hydrauliques du profil
@@ -113,6 +124,7 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   real(DOUBLE), dimension(:), allocatable :: Xj                                       ! abscisse transversale du profil en cours et nombre de Froude
   integer     , dimension(:), allocatable :: Couche                                   ! numero de la 1ere couche non vide en chaque point de profil
   real(DOUBLE), dimension(:), allocatable :: ErosPot                                  ! flux d'erosion potentiel en chaque pt du profil
+  real(DOUBLE), dimension(:)  , allocatable :: Yj                                    ! abscisse longitudinale
 
 ! Traitement des erreurs
   type(ERREUR_T), intent(inout) :: Erreur
@@ -136,6 +148,16 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
   W52  = 2.5_DOUBLE
   W14  = 0.25_DOUBLE
   Tcd  = CoucheSed(1)%TauCD
+
+  allocate(Yj(NbProfil),STAT=retour)
+  If (retour /= 0) Then
+    Erreur%Numero = 5
+    Erreur%ft   = err_5
+    Erreur%ft_c = err_5c
+    call TRAITER_ERREUR (Erreur, 'Yj')
+!    return
+  Endif
+  Yj = ProfilCourlis%Abs
 
 !=========================================================================
 ! Boucle sur les profils
@@ -401,6 +423,8 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
         Endif
 
       Endif
+
+
     ! fin boucle sur les points du profil - erosion potentielle
     Enddo
 
@@ -433,9 +457,20 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
         VolPot = Eros / Cf * Dt
         VolDis = (ProfilCourlis(i)%Z(k,j) - ProfilCourlis(i)%Z(k+1,j)) * dxj
 
+        if (NbD.gt.0) then
+          do n = 1,NbD
+            if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+              if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+                VolPot = VolPot + ProfDrg(n) * dxj
+              endif
+            endif
+          enddo
+        endif
+
         If (VolPot > VolDis)   VolPot = VolDis ! l'erosion est limitee par l'epaisseur de la couche
 
         HEros = VolPot / dxj
+
         QVaseCouche(k,i)  = QVaseCouche(k,i)  + VolPot * Cf * &
                             (W1 - Ps / 100._DOUBLE) / Dt
         QSableCouche(k,i) = QSableCouche(k,i) + VolPot * Cf * &
@@ -465,6 +500,12 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
     deallocate (Xj, Couche, ErosPot)
     ! fin boucle sur les profils
   Enddo
+
+  do n = 1, NbD
+    if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+      YNDrg(n) = .True.
+    endif
+  enddo
 
     !=========================================================================
 !  Erreur%arbredappel = arbredappel_old

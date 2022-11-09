@@ -3358,6 +3358,15 @@ program HOMERE_MASCARET
        deallocate(FLUSOR)
        deallocate(FLUSRC)
    endif
+   if(OptionCourlis) then
+     if(NbD.gt.0) then
+       deallocate(TDrg)
+       deallocate(DebDrg)
+       deallocate(FinDrg)
+       deallocate(ProfDrg)
+       deallocate(YNDrg)
+     endif
+   endif
 !--TAPENADE
    write(*,*)
    321 format(/,"===========",/,"=> ERROR <=",/,"===========",/)
