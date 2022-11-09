@@ -197,7 +197,7 @@ class LongCplDriver:
         Creation EXEC represitory
         """
         if os.path.isdir(os.path.join(self.case_path, 'EXEC')):
-            rmtree(os.path.join(self.case_path, 'EXEC'))
+            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
         else:
             os.mkdir(os.path.join(self.case_path, 'EXEC'))
@@ -695,7 +695,7 @@ class LongCplDriver:
 
             if os.path.isdir(os.path.join(self.case_path, 'EXEC',
                              '__pycache__')):
-                rmtree(os.path.join(self.case_path, 'EXEC', '__pycache__'))
+                rmtree(os.path.join(self.case_path, 'EXEC', '__pycache__'), ignore_errors=True)
 
         # # ~~~~~~~~~~~~~~~~~~~~~~
         # # ~~~ FINALISATION ~~~~~
@@ -718,4 +718,4 @@ class LongCplDriver:
     def __del__(self):
         """Delete an instance of coupling driver"""
         if not self.keep_exec:
-            rmtree(os.path.join(self.case_path, 'EXEC'))
+            rmtree(os.path.join(self.case_path, 'EXEC'), ignore_errors=True)
