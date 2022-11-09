@@ -41,6 +41,12 @@ Subroutine compute_suspension (  &
     LimiteSable    ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable      ,  & ! choix du calcul avec sable
     tau_option     ,  & ! formule de calcul de la contrainte
+    NbD            ,  & ! Nombre de dragage
+    TDrg           ,  & ! Temps du calcul auquel est applique le dragage
+    DebDrg         ,  & ! Abscisse de debut du dragage
+    FinDrg         ,  & ! Abscisse de fin du dragage
+    ProfDrg        ,  & ! Profondeur du dragage
+    YNDrg          ,  & ! Dragage deja fait
     Erreur         )
 
 !*************************************************************************
@@ -125,6 +131,10 @@ use M_Diffu_I
   real(DOUBLE)    , dimension(:) , intent(in   ) :: Zsurf1, Sm0, Sm1, Pm1
   real(DOUBLE)                   , intent(in   ) :: LimiteSable
   integer         , dimension(:) , intent(in   ) :: LimiteDepotG, LimiteDepotD
+  integer         ,                intent(in   ) :: NbD
+  real(DOUBLE)    , dimension(:) , intent(in   ) :: TDrg,DebDrg
+  real(DOUBLE)    , dimension(:) , intent(in   ) :: FinDrg,ProfDrg
+  logical         , dimension(:) , intent(inout) :: YNDrg
   type(COUCHE_T)  , dimension(:) , intent(in   ) :: CoucheSed
   type(LOI_T)     , dimension(:) , intent(in   ) :: LoiHydrau
   type(LOI_CONC_T), dimension(:) , intent(in   ) :: LoiConc
@@ -314,6 +324,13 @@ endif
     LimiteSable   ,  & ! % de sable a partir duquel la couche est traitee suivant les lois du sable
     CalcSable     ,  & ! choix calcul avec sable
     tau_option    ,  & ! formule de calcul de la contrainte
+    NbD           ,  & ! Nombre de dragage
+    TDrg          ,  & ! Temps du calcul auquel est applique le dragage
+    DebDrg        ,  & ! Abscisse de debut du dragage
+    FinDrg        ,  & ! Abscisse de fin du dragage
+    ProfDrg       ,  & ! Profondeur du dragage
+    TempsCourlis  ,  & ! Temps
+    YNDrg         ,  & ! Dragage deja fait
     Erreur        )
 
   If (Erreur%Numero /= 0) Then
