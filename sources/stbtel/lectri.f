@@ -5,27 +5,19 @@
      & (X, Y, IKLE, NCOLOR,NGEO , NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2          18/08/93   P. LANG  (LHF)
+!   STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : LECTURE DES INFOS DE GEOMETRIE DANS LES FICHIERS TRIGR
+!brief    Parsing the geometry file from the TRIGRID mesh generator
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       !MODE!                   ROLE
-! !________________!____!______________________________________________
-! ! X,Y            !<-- ! COORDONNEES DES POINTS DU MAILLAGE
-! ! IKLE           !<-- ! NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
-! ! NGEO           !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
-! ! NFO1           !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR :
-! APPEL DE :
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NDP           |-->| Number of nodes per element
+!| X,Y           |<->| Coordinates
+!| NCOLOR        |<--| Color of the boudary nodes
+!| NPOIN         |<--| Total number of nodes in the mesh
+!| NGEO          |-->| Index refering to the mesh generator file
+!| NFO1          |-->| Index refering to the triangle trigrid file
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -37,9 +29,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(*), Y(*)
 !
       INTEGER ITYPND,NUMNOD,I,J
-!
-! COMMON
-!
 !
       REWIND (NGEO)
       REWIND (NFO1)

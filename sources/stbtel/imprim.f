@@ -5,28 +5,20 @@
      &(NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2        31/08/89    J-C GALLAND
-!
-!     FONCTION  : IMPRESSION DANS LE LISTING D'INFORMATIONS GENERALES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         | -->| NOMBRE DE POINT DONNES PAR LE MAILLEUR
-! | NPOIN          | -->| NOMBRE REEL DE POINTS
-! | TYPELE         | -->| TYPE DES ELEMENTS
-! | NELEM          | -->| NOMBRE D'ELEMENTS
-! | TITRE          | -->| TITRE DU MAILLAGE
-! | MAILLE         | -->| NOM DU MAILLEUR UTILISE
-! | PRECIS         | -->| FORMAT DE LECTURE DES COORDONNEES DES NOEUDS
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
+! STBTEL V5P2
 !***********************************************************************
+!
+!brief    General information listing printout
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1     | -->| Number of nodes provided by the mesh generator
+!| NPOIN      | -->| Actual number of nodes
+!| TYPELE     | -->| Element type
+!| NELEM      | -->| Number of elements
+!| TITRE      | -->| Title
+!| MAILLE     | -->| Name of the mesh generator
+!| PRECIS     | -->| Format used to read node coordinates
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

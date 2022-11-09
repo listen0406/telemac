@@ -13,39 +13,14 @@
 !brief    Refines RLEVELS times a mesh by successive divisions of
 !         all the triangle elements by four
 !
-!history  A. LEROY (EDF)
-!+        24/03/2016
-!+        V7P2
-!+        Creation of the file.
-!
-!history  J.-M. HERVOUET (JUBILADO)
-!+        27/10/2016
-!+        V7P2
-!+        Adapting to new optimised subroutine DIVISE.
-!
-!history  J.-M. HERVOUET (JUBILADO)
-!+        27/09/2017
-!+        V7P3
-!+        Resetting here the new dimension of TTILD, TN, etc. is no
-!+        longer useful. Idem for ZF%DIM1 and H%DIM1.
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   CORRESP      |<-->| ARRAY OF CORRESPONDANCE BETWEEN THE ELEMENTS
-! |                |    | OF THE COARSE MESH AND THOSE OF THE FINE MESH
-! |                |    | FOR EACH REFINEMENT LEVEL
-! |   MESHINIT     |<-->| INITIAL COARSE MESH TO BE REFINED
-! |   RLEVELS      | -->| NUMBER OF REFINEMENT LEVELS: EACH DIVIDES BY
-! |                |    | FOUR
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : HOMERE_TELEMAC2D
-! APPEL DE   : DIVISE,VERIFI,VOISIN,RANBO
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CORRESP      |<-->| Array of correspondance between the elements
+!|              |    | of the coarse mesh and those of the fine mesh
+!|              |    | for each refinement level
+!| MESHINIT     |<-->| Initial coarse mesh to be refined
+!| RLEVELS      | -->| Number of refinement levels: each divides by
+!|              |    | four
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

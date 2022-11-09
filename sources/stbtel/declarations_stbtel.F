@@ -1,12 +1,10 @@
-!
-!  DECLARATION OF GLOBAL DATA STRUCTURE IN TELEMAC-2D
-!
-      MODULE DECLARATIONS_STBTEL
+!                     **************************
+                      MODULE DECLARATIONS_STBTEL
+!                     **************************
 !
 !***********************************************************************
-!  STBTEL VERSION 6.2
+!  STBTEL V6P2
 !***********************************************************************
-!
 !
       USE DECLARATIONS_SPECIAL
       USE UTILS_MED
