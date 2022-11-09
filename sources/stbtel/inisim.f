@@ -5,41 +5,42 @@
      &(NPOIN1,TYPELE,INOP5,NGEO)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V5.2            25/02/92    J.C. GALLAND
+! STBTEL V5P2
 !***********************************************************************
 !
-!   FONCTION  : RECHERCHE LES NOMBRES TOTAUX DE NOEUDS ET D'ELEMENTS DU
-!               MAILLAGE, AINSI QUE LA LONGUEUR DU TABLEAU NOP5 DANS LE
-!               FICHIER GEOMETRIE DE SIMAIL
+!brief    Count the actual number of nodes and number of elemnts
+!+           as well as the length of the array NOP5 in the SIMAIL
+!+           mesh generator file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         |<-- | NOMBRE REEL DE POINTS DU MAILLAGE
-! | TYPELE         |<-- | TYPE D'ELEMENTS
-! | IA             |--> | TABLEAU DE TRAVAIL POUR LA LECTURE DE LA SD
-! | INOP5          |<-- | DIMENSION DU TABLEAU NOP5 (CONTENANT LES IKLE)
-! |                |    | DU FICHIER GEOMETRIE DE SIMAIL
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        |<-- | TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         |<-- | NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-- | NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-- | NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO        |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NDYNAM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
-!***********************************************************************
+!history  J.C. GALLAND (LNH)
+!+        25/02/92
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1        |<--| ACTUAL NUMBER OF NODES IN THE MESH
+!|               |   | (NPOIN IS THE MAX NODE INDEX BECAUSE SUPERTAB
+!|               |   |  KEEPS HOLES IN ITS NODE NUMBERING
+!| TYPELE        |-->| ELEMENT TYPES
+!| MESH          |<--| MESH
+!| NDP           |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN         |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM         |<--| TOTAL NUMBER OF ELEMENT IN THE MESH
+!| NPMAX         |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|               |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX        |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|               |   | (NELMAX = NELEM + 0.2*NELEM)
+!| NRES          |-->| INDEX REFERING TO THE SERAFIN FILE
+!| NGEO          |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NLIM          |-->| INDEX REFERING TO THE DYNAM FILE
+!| NFO1          |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
@@ -53,7 +54,7 @@
       INTEGER IA(32),LONG,I,J,NTASD,MESHT,MESHQ
 !
 !=======================================================================
-! INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       REWIND NGEO
@@ -62,21 +63,21 @@
       NELEM  = 0
 !
 !=======================================================================
-! LECTURE PARTIELLE DU 1ER ENREGISTREMENT DE LA SD
+!     PARTIALLY READ THE 1ST RECORD
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(IA(I),I=1,MIN(LONG,32))
 !
 !=======================================================================
-! LECTURE PARTIELLE DU TABLEAU NOP0
-! RECHERCHE DU NOMBRE DE TABLEAUX ASSOCIES, NTASD
+!     PARTIALLY READ ARRAY NOP0
+!     COUNT THE NUMBER OF ASSOCIATED ARRAYS, NTASD
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(IA(I),I=1,32)
       NTASD = IA(32)
 !
 !=======================================================================
-! LECTURE DU TABLEAU NOP1 ET DES TABLEAUX ASSOCIES
+!     READ THE ARRAY NOP1 AND ASSOCIATED ARRAYS
 !=======================================================================
 !
       IF (NTASD.GT.0) THEN
@@ -87,10 +88,10 @@
       ENDIF
 !
 !=======================================================================
-! LECTURE DU TABLEAU NOP2
-! LECTURE DU NOMBRE DE POINTS, DU NOMBRE D'ELEMENTS, DU TYPE D'ELEMENT
-! ET DE LA LONGUEUR DU TABLEAU NOP5 (TABLEAU DES IKLE)
-! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
+!     READ THE ARRAY NOP2
+!     READ THE NUMBER OF NODES, NUMBER OF ELEMENTS, THE TYPE OF ELEMENTS
+!     AND THE LENGTH OF THE ARRAY NOP5 (IKLE)
+!     SET THE VALUES READ TO THE RELEVANT VARIABLES
 !=======================================================================
 !
       READ(NGEO,ERR=110,END=120) LONG,(IA(I),I=1,MIN(LONG,32))
@@ -103,7 +104,7 @@
       NPOIN = NPOIN1
 !
 !=======================================================================
-! MISE DES VALEURS DE MESH AU STANDARD TELEMAC
+!     CHANGING THE MESH VALUES TO THE TELEMAC STANDARD
 !=======================================================================
 !
       IF (MESHQ.NE.0) THEN
@@ -130,7 +131,7 @@
 20    CONTINUE
 !
 !=======================================================================
-! IMPRESSION DES RESULTATS
+!     ISTING RESULTS
 !=======================================================================
 !
  3100 FORMAT(/,'*************************************************'

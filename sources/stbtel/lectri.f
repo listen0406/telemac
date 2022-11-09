@@ -5,27 +5,24 @@
      & (X, Y, IKLE, NCOLOR,NGEO , NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2          18/08/93   P. LANG  (LHF)
+!   STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : LECTURE DES INFOS DE GEOMETRIE DANS LES FICHIERS TRIGR
+!brief    Parsing the geometry file from the TRIGRID mesh generator
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       !MODE!                   ROLE
-! !________________!____!______________________________________________
-! ! X,Y            !<-- ! COORDONNEES DES POINTS DU MAILLAGE
-! ! IKLE           !<-- ! NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! ! NCOLOR         !<-- ! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
-! ! NGEO           !--> ! NUMERO DU CANAL DU FICHIER MAILLEUR
-! ! NFO1           !--> ! NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR :
-! APPEL DE :
-!***********************************************************************
+!history  P. LANG (SOGREAH)
+!+        18/08/93
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NDP           |-->| NUMBER OF NODES PER ELEMENT
+!| X,Y           |<->| COORDINATES
+!! NCOLOR        !<--! TABLEAU DES COULEURS DES NOEUDS(POUR LES CL)
+!| NPOIN         |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NGEO          |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NFO1          |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -37,9 +34,6 @@
       DOUBLE PRECISION, INTENT(INOUT) :: X(*), Y(*)
 !
       INTEGER ITYPND,NUMNOD,I,J
-!
-! COMMON
-!
 !
       REWIND (NGEO)
       REWIND (NFO1)

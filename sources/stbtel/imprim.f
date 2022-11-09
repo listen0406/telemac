@@ -5,28 +5,25 @@
      &(NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2        31/08/89    J-C GALLAND
-!
-!     FONCTION  : IMPRESSION DANS LE LISTING D'INFORMATIONS GENERALES
-!
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         | -->| NOMBRE DE POINT DONNES PAR LE MAILLEUR
-! | NPOIN          | -->| NOMBRE REEL DE POINTS
-! | TYPELE         | -->| TYPE DES ELEMENTS
-! | NELEM          | -->| NOMBRE D'ELEMENTS
-! | TITRE          | -->| TITRE DU MAILLAGE
-! | MAILLE         | -->| NOM DU MAILLEUR UTILISE
-! | PRECIS         | -->| FORMAT DE LECTURE DES COORDONNEES DES NOEUDS
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
+! STBTEL V5P2
 !***********************************************************************
+!
+!brief    General information listing printout
+!
+!history  J-C GALLAND (LNH)
+!+        31/08/89
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1     | -->| NUMBER OF NODES PROVIDED BY THE MESH GENERATOR
+!| NPOIN      | -->| ACTUAL NUMBER OF NODES
+!| TYPELE     | -->| ELEMENT TYPE
+!| NELEM      | -->| NUMBER OF ELEMENTS
+!| TITRE      | -->| TITLE
+!| MAILLE     | -->| NAME OF THE MESH GENERATOR
+!| PRECIS     | -->| FORMAT USED TO READ NODE COORDINATES
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE

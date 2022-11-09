@@ -5,49 +5,40 @@
      &( X , Y , ZF , IKLE , NGEO )
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         13/08/01    J-M HERVOUET  (LNH)
-!
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  :  LECTURE DU FICHIER DE LA GEOMETRIE CREE PAR ADCIRC
+!brief    Reading the geometry file created by ADCIRC
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-- | COORDONNEES DU MAILLAGE .
-! |   X1,Y1        |<-- | COORDONNEES DU MAILLAGE LUES EN SIMPLE
-! |                |    | PRECISION DANS LE FICHIER SIMAIL
-! |   IKLE         |<-- | LISTE DES POINTS DE CHAQUE ELEMENT
-! |   TITRE        |<-- | TITRE DU MAILLAGE
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        | -->| NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO        | -->| NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM        | -->| NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
+!history  J-M HERVOUET (LNH)
+!+        13/08/01
+!+        V5P2
+!+   Creation of the subroutine
 !
-!    LISTE DES ENREGISTREMENTS DU FICHIER GEOMETRIQUE:
-!             (DOCUMENTION: NOTICE SIMAIL)
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
 !
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y      |-->| MESH COORDINATES
+!| X1,Y1    |-->| MESH COORDINATES READ AS SINGLE PRECISION
+!| IKLE     |<->| CONNECTIVITY
+!| TITRE    |<->| TITLE OF THE STUDY
+!| MESH     |<--| MESH
+!| NDP      |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN    |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM    |<--| TOTAL NUMBER OF ELEMENT IN THE MESH
+!| NPMAX    |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|          |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX   |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|          |   | (NELMAX = NELEM + 0.2*NELEM)
+!| NRES     |-->| INDEX REFERING TO THE SERAFIN FILE
+!| NGEO     |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NLIM     |-->| INDEX REFERING TO THE DYNAM FILE
+!| NFO1     |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX
@@ -62,14 +53,14 @@
 !
 !
 !=======================================================================
-!   INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
 !     REWIND NGEO
 !
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DES COORDONNEES
+!    READING COORDINATES
 !=======================================================================
 !
       DO I=1,NPOIN
@@ -82,7 +73,7 @@
       ENDDO
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU TABLEAU IKLE
+!     READING THE CONNECTIVITY ARRAY IKLE
 !=======================================================================
 !
       DO I=1,NELEM

@@ -5,36 +5,29 @@
      &(NPTFR,NBOR,LIHBOR,LIUBOR,LIVBOR,LITBOR,NCOLFR,MAILLE,NLIM)
 !
 !***********************************************************************
-! STBTEL VERSION        6.0                J-C GALLAND (LNH) 30 87 78 13
-!                                          J-M JANIN   (LNH) 30 87 72 84
-!                                          P LANG      (LHF)
-! ORIGINE   : TELEMAC
+! STBTEL V6P0
 !***********************************************************************
 !
-!  FONCTION : ECRITURE DU FICHIER DYNAM DE TELEMAC
-!             POUR TOUTE MODIFICATION DES CL VOIR DANS LE SPGM STBTEL
+!brief    Writing the DYNAM file for TELEMAC
+!+        For all changes to the boundary conditions, see in the SPGM
+!
+!history  J-C GALLAND (LNH), J-M JANIN (LNH), P LANG (SOGREAH)
+!+        24/10/2016
+!+        V6P0
+!+   Optimisation in the case of splitting of all elements.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
 !
 !-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! I      NOM       IMODEI                   ROLE
-! I________________I____I______________________________________________
-! |   NPTFR        | -->| NOMBRE DE POINTS FRONTIERE
-! |   NBOR         | -->| TABLEAU DES POINTS DE BORD
-! |   NCOLFR       | -->| TABLEAU DES COULEURS DES POINTS FRONTIERES
-! |   MAILLE       | -->| NOM DU MAILLEUR
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : -
-!***********************************************************************
+!| NPTFR     |-->| NUMBER OF BOUNDARY NODES
+!| NBOR      |-->| ARRAY OF BOUNDARY NODES
+!| NCOLFR    |-->| ARRAY OF BOUNDARY NODE COLOURS
+!| MAILLE    |-->| NAME OF THE MESH GENERATOR
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_HERMES
@@ -69,9 +62,9 @@
 !
       DO J =1,NPTFR
 !
-! PAR DEFAUT, ON SUPPOSE QUE LE POINT EST UN POINT FRONTIERE SOLIDE
-! SANS FROTTEMENT. LA COULEUR 11, STANDARD POUR SUPERTAB, DONNE CE
-! TYPE DE CARACTERISTIQUE.
+!     BY DEFAULT, WE ASSUME THAT THE NODE IS A SOLID BOUNDARY NODE
+!     WITHOUT FRICTION. COLOUR 11 PROVIDES THIS FUNCTIONALITY, 
+!     WHICH IS STANDRD FOR SUPERTAB.
 !
         LIHBOR(J)=ILOG
         LIUBOR(J)=ILOG
@@ -80,7 +73,7 @@
 !
         IF(NCOLFR(J).EQ.1) THEN
 !
-! H IMPOSEE , U ET V LIBRES
+! H IMPOSED , U AND V OPEN BOUNDARY
 !
           LIHBOR(J)=IENT
           LIUBOR(J)=ISORT
@@ -89,7 +82,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.2) THEN
 !
-!  H  IMPOSEE , DEBIT IMPOSE
+!  H  IMPOSED , IMPOSED DISCHARGED
 !
           LIHBOR(J)=IENT
           LIUBOR(J)=IENT
@@ -98,7 +91,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.3) THEN
 !
-!  H , U ET V IMPOSEES
+!  H , U ET V INPOSED
 !
           LIHBOR(J)=IENT
           LIUBOR(J)=IENTU
@@ -107,7 +100,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.4) THEN
 !
-! H IMPOSEE , U LIBRE , V NULLE
+! H IMPOSED , U OPEN , V SET TO ZERO
 !
           LIHBOR(J)=IENT
           LIUBOR(J)=ISORT
@@ -116,7 +109,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.5) THEN
 !
-!  CONDITION D'ONDE INCIDENTE
+!  INCOMING WAVE CONDITION
 !
           LIHBOR(J)=IINC
           LIUBOR(J)=IINC
@@ -125,7 +118,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.7) THEN
 !
-! H IMPOSEE , U NULLE , V LIBRE
+! H IMPOSED , U SET TO ZERO , V OPEN BOUNDARY
 !
           LIHBOR(J)=IENT
           LIUBOR(J)=IADH
@@ -134,7 +127,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.8) THEN
 !
-! H LIBRE , U ET V IMPOSEES
+! H OPEN BOUNDARY , U AND V IMPOSED
 !
           LIHBOR(J)=ISORT
           LIUBOR(J)=IENT
@@ -143,7 +136,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.9) THEN
 !
-!  H LIBRE , U ET V IMPOSEES
+!  H OPEN BOUNDARY , U AND V IMPOSED
 !
           LIHBOR(J)=ISORT
           LIUBOR(J)=IENTU
@@ -152,7 +145,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.12) THEN
 !
-! H LIBRE , U IMPOSEE , V NULLE
+! H OPEN BOUNDARY , U IMPOSED , V SET TO ZERO
 !
           LIHBOR(J)=ISORT
           LIUBOR(J)=IENT
@@ -161,7 +154,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.13) THEN
 !
-! FRONTIERE SOLIDE AVEC V NULLE
+! SOLID BOUNDARY WITH V SET TO ZERO
 !
           LIHBOR(J)=ILOG
           LIUBOR(J)=ILOG
@@ -170,7 +163,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.14) THEN
 !
-! FRONTIERE SOLIDE AVEC U NULLE
+! SOLID BOUNDARY WITH U SET TO ZERO
 !
           LIHBOR(J)=ILOG
           LIUBOR(J)=IADH
@@ -179,7 +172,7 @@
 !
         ELSE IF (NCOLFR(J).EQ.15) THEN
 !
-! H LIBRE , U NULLE , V IMPOSEE
+! H OPEN BOUNDARY , U SET TO ZERO , V IMPOSED
 !
           LIHBOR(J)=ISORT
           LIUBOR(J)=IADH

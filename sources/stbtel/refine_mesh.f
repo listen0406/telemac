@@ -29,23 +29,14 @@
 !+        Resetting here the new dimension of TTILD, TN, etc. is no
 !+        longer useful. Idem for ZF%DIM1 and H%DIM1.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   CORRESP      |<-->| ARRAY OF CORRESPONDANCE BETWEEN THE ELEMENTS
-! |                |    | OF THE COARSE MESH AND THOSE OF THE FINE MESH
-! |                |    | FOR EACH REFINEMENT LEVEL
-! |   MESHINIT     |<-->| INITIAL COARSE MESH TO BE REFINED
-! |   RLEVELS      | -->| NUMBER OF REFINEMENT LEVELS: EACH DIVIDES BY
-! |                |    | FOUR
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : HOMERE_TELEMAC2D
-! APPEL DE   : DIVISE,VERIFI,VOISIN,RANBO
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| CORRESP      |<-->| ARRAY OF CORRESPONDANCE BETWEEN THE ELEMENTS
+!|              |    | OF THE COARSE MESH AND THOSE OF THE FINE MESH
+!|              |    | FOR EACH REFINEMENT LEVEL
+!| MESHINIT     |<-->| INITIAL COARSE MESH TO BE REFINED
+!| RLEVELS      | -->| NUMBER OF REFINEMENT LEVELS: EACH DIVIDES BY
+!|              |    | FOUR
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_TELEMAC

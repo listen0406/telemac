@@ -1,20 +1,21 @@
-!                       *****************
+!                       ********************
                         SUBROUTINE CONVERTER
-!                       *****************
+!                       ********************
+!
      &(LOC_INPFILE,LOC_BNDFILE,
      & LOC_OUTFILE,LOC_OUTBNDFILE)
 !
 !***********************************************************************
-! STBTEL   V6P1                                   11/07/2011
+! STBTEL   V6P1
 !***********************************************************************
 !
-!BRIEF    WRITE A FILE OF MED FORMAT WITH THE MESH OBJECT
-!+        INFORMATIONS
+!brief    Write a file of med format with the mesh object
+!+        informations
 !
-!HISTORY  Y.AUDOUIN (EDF)
+!history  Y.AUDOUIN (EDF)
 !+        11/07/2011
 !+        V6P1
-!+   CREATION OF THE FILE
+!+   Creation of the subroutine
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| LOC_INPFILE        |-->| NAME OF THE INPUT FILE
@@ -29,12 +30,12 @@
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
-      ! LANGAE AND OUTPUT VALUE
+!     LANGAE AND OUTPUT VALUE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      ! NAME IN THE TEMPORARY FOLDER OF THE FILES :
-      ! EQUAL ' ' IF FILE NOT AVAILABLE
+!     NAME IN THE TEMPORARY FOLDER OF THE FILES :
+!      EQUAL ' ' IF FILE NOT AVAILABLE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_INPFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_BNDFILE
       CHARACTER(LEN=MAXLENFILE), INTENT(IN) :: LOC_OUTFILE

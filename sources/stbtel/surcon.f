@@ -5,43 +5,44 @@
      &(X,Y,IKLE,IPO,NBOR,NPTFR,NCOLOR,IFABOR,COLOR)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2                   19/04/91  J-C GALLAND  (LNH)
-!                                           19/02/93  J-M JANIN    (LNH)
+! STBTEL V5P2
 !***********************************************************************
 !
-! FONCTION : DECOUPAGE DES TRIANGLES SURCONTRAINTS
+!brief    Splitting over-constrained triangles
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________.
-! |      NOM       |MODE|                   ROLE                       |
-! |________________|____|______________________________________________|
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   TRAV1        |<-->| TABLEAU DE TRAVAIL
-! |   NBOR         | -->| TABLEAU DES POINTS DE BORD
-! |   NPTFR        | -->| NOMBRE DE POINT FRONTIERE
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS
-! |   IFABOR       |<-->| TABLEAU DES VOISINS DES ELEMENTS
-! |    COLOR       |<-->| STOCKAGE COULEURS DES NOEUDS SUR FICHIER GEO
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |                |    |
-! |________________|____|______________________________________________|
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : DECOUP
-!***********************************************************************
+!history  J.C. GALLAND (LNH)
+!+        19/04/91
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  J-M JANIN (LNH)
+!+        19/02/93
+!+        V5P2
+!+   Modifications.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y       |<--| NODE COORDINATES
+!| IKLE      |<->| CONNECTIVITY
+!| TRAV1     |<->| WORKING ARRAY
+!| NBOR      |-->| BOUNDARY NODE NUMBER
+!| NPTFR     |-->| ARRAY OF BOUNDARY NODES
+!| NCOLOR    |<--| ARRAY OF NODE COLOURS
+!| IFABOR    |<->| ARRAY OF NEIGHBOURING ELEMENTS FOR EACH SIDE
+!| MESH      |-->| MESH
+!| NDP       |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN     |-->| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM     |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
+!| NPMAX     |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|           |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX    |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|           |   | (NELMAX = NELEM + 0.2*NELEM)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,NPOIN,NELMAX,NPMAX
@@ -70,7 +71,7 @@
       ITEST  = 0
 !
 !=======================================================================
-! RECHERCHE DES TRIANGLES SURCONTRAINTS
+!     LOOKING FOR OVER-CONSTRAINED TRIANGLES
 !=======================================================================
 !
       DO K = 1 , NPMAX
@@ -84,7 +85,7 @@
       DO K = 1 , NELEM
         IF (IPO(IKLE(K,1))+IPO(IKLE(K,2))+IPO(IKLE(K,3)).EQ.3) THEN
 !
-! LE TRIANGLE EST SURCONTRAINT, ON LE DECOUPE EN TROIS
+!     SPLIT TRIANGLE IN 3 OTHERS IF OVER-CONSTRAINED
 !
           ITEST  = ITEST + 1
           IF (ITEST.GT.INT(0.1*NELMAX)) THEN
@@ -103,18 +104,18 @@
       ENDDO !K
 !
 !=======================================================================
-! REMISE A JOUR DE NPOIN ET NELEM
+!     UPDATE OF NPOIN AND NELEM
 !=======================================================================
 !
       NPOIN = NPOIN2
       NELEM = NELEM2
 !
 !=======================================================================
-! MAINTENANT ON SWAPE LES ARETES CONTENANT 2 POINTS DE BORD ET QUI NE
-! SONT PAS DES ARETES DE BORD
+!     SWAP BOUNDARY SEGMENTS THAT HAVE 2 BOUNDARY NODES DE BORD BUT ARE
+!     NOT BOUNDARY SEGMENT
 !
-! REMARQUE : LES IFABOR NE SONT PAS MODIFIES DANS CE QUI SUIT CAR
-!            ILS NE SERVENT PLUS APRES POUR LE LOGICIEL
+!     NOTE : IFABOR IS NOT MODIFIED IN WHAT FOLLOWS BECAUSE
+!            THE ARRAY WILL NOT BE USED ANYMORE
 !=======================================================================
 !
       ISWAP = 0
@@ -128,9 +129,9 @@
           IF(IFABOR(IELEM,I).GT.0.AND.IPO(IP(I))+IPO(IP(J)).EQ.2) THEN
             KELEM = IFABOR(IELEM,I)
 !
-! COMPTE TENU DU PREMIER DECOUPAGE, ON EST SUR QUE TOUT ELEMENT CONTIENT
-! AU MOINS UN POINT INTERIEUR, ET DANS CE CAS UN SEUL.
-! K EST SUR D'ETRE REMPLI.
+!     WE CAN BE SURE AT THIS POINT THAT ALL TRIANGLES INCLUDE AT LEAT
+!     ONE INTERNAL NODE AND IN THIS CASE ONLY ONE.
+!     FOR SURE, K IS NOT EMPTY
 !
             IF (IPO(IKLE(KELEM,1)).EQ.0) K=1
             IF (IPO(IKLE(KELEM,2)).EQ.0) K=2

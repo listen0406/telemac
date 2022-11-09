@@ -3,52 +3,38 @@
 !                       ************************
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2     24/10/90    J-M HERVOUET (LNH) 30 71 80 18
-!                             09/11/94    P LANG / LHF
-!                                08/96    P CHAILLET/ LHF
-!                                01/99    A CABAL/ P LANG SOGREAH
+!  STBTEL V5P2
 !***********************************************************************
 !
-! FONCTION : LECTURE DU FICHIER CAS PAR APPEL DU LOGICIEL DAMOCLES.
+!brief    Parsing the CAS file by calling DAMOCLES
 !
-!----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |    NCLE       | -->| NUMERO D'UNITE LOGIQUE DES MOTS-CLES DE REF.
-! |    NCAS        | -->| NUMERO D'UNITE LOGIQUE DU FICHIER CAS.
-! |    STD         |<-- | STANDARD  DE BINAIRE
-! |    DECTRI      |<-- | DECOUPAGE DES TRIANGLES SURCONTRAINTS
-! |    FOND        |<-- | TABLEAU DES NOMS DES FICHIERS DE BATHYMETRIE
-! |    EPSI        |<-- | DISTANCE MINIMALE ENTRE 2 NOEUDS DU MAILLAGE
-! |                |    | L'INTERPOLATION DES FONDS
-! |    COLOR       |<-- | ECRITURE DE LA COULEUR DES NOEUDS
-! |    NBAT        |<-- | NOMBRE DE POINTS DE BATHYMETRIE
-! |    ELIDEP      |<-- | ELIMINATION DES DEPENDANCES ARRIERES
-! |    NBFOND      |<-- | NOMBRE DE FICHIERS BATHY
-! |    MAILLE      |<-- | MAILLEUR UTILISE :
-! |                |    |   SUPERTAB VERSION 6 : SUPERTAB6 (DEFAUT)
-! |                |    |   SUPERTAB VERSION 4 : SUPERTAB4
-! |                |    |   SIMAIL
-! |    DM          |<-- | DISTANCE MNIMALE A LA FRONTIERE POUR
-! |                |    | L'INTERPOLATION DES FONDS
-! |    FONTRI      |<-- | INDICATEUR DE LECTURE DES FONDS DANS TRIGRID
-! |    CORTRI      |<-- | CORRECTION DES FONDS DE TRIGRID
-! |    OPTASS      |    |
-! |    ADDFAS      |<-- | CONDITION LIMITE DANS FICHIER ADDITIONNEL
-! |    ELISEC      |<-- | INDIC ELIMINATION DES ELEMENTS SECS
-! |    ELPSEC      |<-- | INDIC ELIM ELEMENTS PARTIELLEMENT SECS
-! |    SEUSEC      |<-- | VALEUR POUR LA DEFINITION SECHERESSE
-! |    STOTOT      |<-- | INDIC RECUP TOTALITE DES PAS DE TEMPS
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
+!history  J-M HERVOUET (LNH)
+!+        24/10/90
+!+        V5P2
+!+   Creation of the subroutine.
 !
-! APPELE PAR : STBTEL
-! APPEL DE : DAMOCL
+!history  P CHAILLET (SOGREAH)
+!+        01/08/96
+!+        V5P5
+!+   Modifications
 !
-!**********************************************************************
+!history  A CABAL, P LANG (SOGREAH)
+!+        01/01/99
+!+        V6P0
+!+   Modifications
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| FILE_DESC      |<--| STORES STRINGS 'SUBMIT' OF DICTIONARY
+!| MOTCAR         |<--| VALUES OF KEY-WORDS OF TYPE CHARACTER
+!| NCAR           |-->| NUMBER OF LETTERS IN STRING PATH
+!| PATH           |-->| FULL PATH TO CODE DICTIONARY
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_TELEMAC
@@ -56,7 +42,7 @@
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
 !
-! AJOUTE POUR EDAMOX:
+!     ADDED BELOW FOR EDAMOX:
 !
       INTEGER          TROUVE(4,MAXKEYWORD)
       INTEGER          ADRES(4,MAXKEYWORD) , DIMENS(4,MAXKEYWORD)
@@ -68,7 +54,7 @@
       LOGICAL          DOC
       LOGICAL          MOTLOG(MAXKEYWORD)
 !
-! FIN DES VARIABLES AJOUTEES POUR EDAMOX:
+!     ADDED ABOVE FOR EDAMOX
 !
       INTEGER I
 !
@@ -81,10 +67,10 @@
      &               MOTINT, MOTREA, MOTLOG , MOTCAR ,
      &               MOTCLE, TROUVE, NCLE  , NCAS   , .FALSE. )
 !
-!    AFFECTATION DES PARAMETRES SOUS LEUR NOM EN FORTRAN
+!     SETTING PARAMETERS UNDER THEIR FORTRAN NAME
 !
 !-----------------------------------------------------------------------
-! MOTS CLE DE TYPE ENTIER
+!     KEYWORDS OF TYPE INTEGER
 !-----------------------------------------------------------------------
 !
       NBAT      = MOTINT  (ADRES(1,1))
@@ -95,7 +81,7 @@
       MAX_SEG_PER_POINT     = MOTINT(ADRES(1,6))
 !
 !-----------------------------------------------------------------------
-! MOTS CLE DE TYPE REEL
+!     KEYWORDS OF TYPE FLOAT
 !-----------------------------------------------------------------------
 !
       EPSI      = MOTREA  (ADRES(2,1))
@@ -123,7 +109,7 @@
       DY =  MOTREA  (ADRES(2,10))
 !
 !-----------------------------------------------------------------------
-! MOTS CLE DE TYPE LOGIQUE
+!     KEYWORDS OF TYPE BOOLEAN
 !-----------------------------------------------------------------------
 !
       DECTRI    = MOTLOG  (ADRES(3,1))
@@ -148,7 +134,7 @@
       AUTO_PRECISION = MOTLOG  (ADRES(3,16))
 !
 !-----------------------------------------------------------------------
-! MOTS CLE DE TYPE CARACTERE
+!     KEYWORDS OF TYPE CHARACTERE
 !-----------------------------------------------------------------------
 !
       NBFOND=0
@@ -205,7 +191,7 @@
      &   FUSION = .TRUE.
 !
 !-----------------------------------------------------------------------
-! VERIFICATION DES VALEURS LUES
+!     CHECK ON VALUES READ
 !-----------------------------------------------------------------------
 !
       IF (FONTRI) NBFOND = 1
@@ -231,30 +217,29 @@
       ENDIF
 !
       IF (MAILLE.EQ.'SUPERTAB4') THEN
-! INDICATEUR DE DEBUT DE LA LISTE DES POINTS DU MAILLAGE
+!     START POSITION OF THE LIST OF NODES
         NSEC11 = 15
         NSEC12 = 0
-! INDICATEUR DE DEBUT DE LA LISTE DES IKLE
+!     START POSITION OF THE LIST OF IKLE
         NSEC2  = 71
-! INDICATEUR DE POSITION DU TITRE
+!     START POSITION FOR THE TITLE
         NSEC3  = 151
       ELSEIF (MAILLE.EQ.'SUPERTAB6') THEN
-! INDICATEUR DE DEBUT DE LA LISTE DES POINTS DU MAILLAGE
-! LECTURE EN SIMPLE PRECISION
+!     START POSITION OF THE LIST OF NODES (SINGLE PRECISION)
         NSEC11 = 15
-! LECTURE EN DOUBLE PRECISION
+!     START POSITION OF THE LIST OF NODES (DOUBLE PRECISION)
         NSEC12 = 781
-! INDICATEUR DE DEBUT DE LA LISTE DES IKLE
+!     START POSITION OF THE LIST OF IKLE
         NSEC2  = 780
-! INDICATEUR DE POSITION DU TITRE
+!     START POSITION OF THE LIST OF THE TITLE
         NSEC3  = 151
       ELSEIF (MAILLE.EQ.'MASTER2') THEN
-! INDICATEUR DE DEBUT DE LA LISTE DES POINTS DU MAILLAGE
+!     START POSITION OF THE LIST OF NODES
         NSEC11 = 0
         NSEC12 = 2411
-! INDICATEUR DE DEBUT DE LA LISTE DES IKLE
+!     START POSITION OF THE LIST OF IKLE
         NSEC2  = 2412
-! INDICATEUR DE POSITION DU TITRE
+!     START POSITION OF THE LIST OF THE TITLE
         NSEC3  = 151
       ENDIF
 !

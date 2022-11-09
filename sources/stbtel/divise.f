@@ -6,15 +6,15 @@
      & SHP,ELT,NPMAX,CORR,LEVEL)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V7.2                 J-M JANIN   (LNH) 30 87 72 84
-! ORIGINE   : TELEMAC
+! STBTEL    V7P2
 !***********************************************************************
 !
-!     FONCTION  :  DIVISION PAR 4 DE TOUTES LES MAILLES
+!brief    dividing all elements in 4 elements
 !
-!
-!
-!
+!history  J-M JANIN (LNH)
+!+        24/10/2016
+!+        V7P2
+!+   Optimisation in the case of splitting of all elements.
 !
 !history  J-M HERVOUET (JUBILADO)
 !+        24/10/2016
@@ -27,22 +27,20 @@
 !+   Adding optional variables CORR and LEVEL for the automatic
 !+   refinement procedure.
 !
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
 !-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   NPOIN        |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |   NELEM        |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |   NELMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-!***********************************************************************
+!| X,Y            |<->| MESH COORDINATES
+!| IKLE           |<->| CONNECTIVITY TABLE
+!| NCOLOR         |<->| ARRAY OF NODE COLOURS
+!| NPOIN          |<->| NEW NUMBER OF NODES AFTER SPLIT
+!| NELEM          |<->| NEW NUMBER OF ELEMENTS AFTER SPLIT
+!| NELMAX         |<->| EFFECTIVE SIZES OF RELEVANT ARRAYS
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -464,7 +462,7 @@
       ENDIF
 !
 !=======================================================================
-!  SORTIE LISTING
+!     LISTING PRINTOUT
 !=======================================================================
 !
       WRITE(LU,50) NPOIN,NELEM

@@ -1,6 +1,6 @@
-!                   *****************
+!                   ********************
                     SUBROUTINE LECSELLIM
-!                   *****************
+!                   ********************
 !
      &(NLIM,LIHBOR,LIUBOR,LIVBOR,HBOR,UBOR,VBOR,
      & CHBORD,NBOR,NPMAX,NPTFR,NCOLOR)

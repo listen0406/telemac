@@ -8,92 +8,84 @@
      & DEBU,SUIT,ECRI,LISTIN,IPARAM,IPOBO,X_ORIG,Y_ORIG)
 !
 !***********************************************************************
-! PROGICIEL STBTEL V5.2       02/01/96    J-M HERVOUET (LNH) 30 71 80 18
-!
+! STBTEL V5P2
 !***********************************************************************
 !
-!     COMME FMTSEL, MAIS LA DIMENSION DE SORLEO  EST
-!     PARAMETREE.
+!brief    As for FMTSEL, but the size of SORLEO is parameterised
+!+         + Read the GEO file (SELAFIN format)
+!+         + Write the GEO file (SELAFIN format)
+!+        This subroutine can be driven using the arguments
+!+         DEBU, SUIT, ET ECRI 
 !
-!     FONCTIONS :  LECTURE DU FICHIER GEOMETRIQUE AU STANDARD SELAFIN
-!                  ECRITURE DU FICHIER GEOMETRIQUE AU STANDARD SELAFIN
+!warning
+!+        1) if DEBU, SUIt and ECRIT are .FALSE.
+!+        2) if DEBU, ITRAV must be the integer array IA 
+!+           and we must not use IKLE nor IKLES because the
+!+           pointer subroutine has not been called yet
 !
-!     LES FONCTIONS DE CE SOUS-PROGRAMME PEUVENT ETRE PILOTEES AVEC
-!     LES ARGUMENTS DEBU, SUIT, ET ECRI
+!history  J-M HERVOUET (LNH)
+!+        02/01/96
+!+        V5P2
+!+   Creation of the subroutine.
 !
-!     ATTENTION : 1) SI DEBU, SUIT ET ECRIT SONT A .FALSE.
-!                    FM3SEL LIT LA GEOMETRIE.
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
 !
-!                 2) SI DEBU ITRAV DOIT ETRE LE TABLEAU IA DES ENTIERS
-!                    ET ON NE DOIT PAS SE SERVIR DE IKLE ET IKLES
-!                    CAR LE SOUS-PROGRAMME DE POINTEURS N'A PAS ENCORE
-!                    ETE APPELE.
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE.
-! |   NPOIN        |<-->| NOMBRE DE POINTS DU MAILLAGE.
-! |   NBOR         | -->| NUMEROTAION GLOBALE DES POINTS DE BORD.
-! |   NFIC         | -->| NUMERO DE CANAL DU FICHIER A LIRE OU ECRIRE.
-! |   STAND        | -->| NON UTILISE
-! |   STD          | -->| BINAIRE DU FICHIER (STD, IBM, I3E)
-! |   NVAR         |<-->| NOMBRE DE VARIABLES DANS LE FICHIER
-! |   TEXTE        |<-->| NOMS ET UNITES DES VARIABLES.
-! |   TEXTLU       |<-->| NOMS ET UNITES DES VARIABLES QU'ON VA LIRE.
-! |   VARCLA       | -->| TABLEAU CONTENANT LES VARIABLES CLANDESTI-NES.
-! |   NVARCL       | -->| NOMBRE DE VARIABLES CLANDESTI-NES.
-! |   TITRE        |<-->| TITRE DU FICHIER.
-! |   SORLEO       | -->| VARIABLES QUE L'ON SOUHAITE ECRIRE DANS LE
-! |                |    | FICHIER (TABLEAU DE 26 LOGIQUES)
-! |   NSOR         | -->| DIMENSION DE SOLRLEO
-! |   W            | -->| TABLEAU DE TRAVAIL CONSIDERE ICI COMME REEL
-! |                |    | DE TAILLE NPOIN.
-! |   IKLE         |<-->| TABLE DE CONNECTIVITE (I.E. PASSAGE DE LA
-! |                |    | NUMEROTATION LOCALE DES POINTS D'UN ELEMENT
-! |                |    | A LA NUMEROTATION GLOBALE
-! |   IKLES        | -->| TABLEAU DE TRAVAIL SERVANT A MODIFIER IKLE
-! |                |    | DIMENSION NELEM * NDP
-! |   ITRAV        | -->| TABLEAU DE TRAVAIL ENTIER DE DIMENSION NPOIN
-! |   NELEM        |<-->| NOMBRE D'ELEMENTS DU MAILLAGE.
-! |   NPTFR        |<-->| NOMBRE DE POINTS FRONTIERE DU DOMAINE.
-! |   NDP          |<-->| NOMBRE DE SOMMETS PAR ELEMENT.
-! |   DEBU         | -->| ON LIT UNIQUEMENT LE DEBUT DU FICHIER POUR
-! |                |    | CONNAITRE LES NOMBRES DE POINTS AVEC LESQUELS
-! |                |    | ON POURRA CONSTRUIRE LES POINTEURS.
-! |   SUIT         | -->| ON LIT TOUTE LA PARTIE GEOMETRIE DU FICHIER
-! |                |    | POUR SE PLACER SUR LES ENREGISTREMENTS DES
-! |                |    | RESULTATS.
-! |   ECRI         | -->| ON ECRIT LA PARTIE GEOMETRIE DU FICHIER
-! |   LISTIN       | -->| ECRITURE D'INFORMATIONS SUR LISTING (OU NON)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| HBOR      |<->| PRESCRIBED DEPTH
+!| X,Y       |<->| COORDINATES
+!| NPOIN     |<->| NUMBER OF NODES IN THE MESH
+!| NBOR      |-->| GLOBAL NUMBERING OF BOUNDARY NODES
+!| NFIC      |-->| FILE INDEX OF THE FILE TO BE READ OR WRITTEN
+!| STAND     |-->| NOT USED
+!| STD       |-->| FILE BINARY TYPE (STD, IBM, I3E)
+!| NVAR      |<->| NUMBER OF VARIABLES IN THE FILE
+!| TEXTE     |<->| NAMES AND UNITS OF THE VARIABLES
+!| TEXTLU    |<->| NAMES AND UNITS OF THE VARIABLES TO BE READ
+!| VARCLA    |-->| ARRAY OF CLANDESTINE VARIABLES
+!| NVARCL    |-->| NUMBER OF CLANDESTINE VARIABLES
+!| TITRE     |<->| TITLE OF THE FILE
+!| SORLEO    |-->| VARIABLES THAT WE WISH TO WRITE TO (26 BOOLS)
+!| NSOR      |-->| SIZE OF SOLRLEO
+!| W         |-->| WORKING ARRAY AS FLOAT, SIZE NPOIN
+!| IKLE      |<->| CONNECTIVITY (I.E. TRANSFERING FROM LOCAL
+!|           |   | NODE NUMBERING OF UN ELEMENT TO THE GLOBAL
+!|           |   | NUMBERING
+!| IKLES     |-->| WORKING ARRAY USED TO MODIFY IKLE
+!|           |   | OF SIZE NELEM * NDP
+!| ITRAV     |-->| INTEGER WORKING ARRAY OF SIZE NPOIN
+!| NELEM     |<->| NUMBER OF ELEMENTS IN THE MESH
+!| NPTFR     |<->| NUMBER OF BOUNDARY NODES IN THE DOMAINE
+!| NDP       |<->| NUMBER OF NODE PER ELEMENT
+!| DEBU      |-->| THE FILE IS READ FIRST TO COUNT THE NUMBER OF
+!|           |   | NODES WITH WHICH WE WILL ALLOCATE THE POINTERS
+!| SUIT      |-->| THE HEADER PART OF THE GEO FILE IS READ FIRST
+!|           |   | TO PLACE THE FILE POINTER TO THE FIRST RECORD
+!| ECRI      |-->| WE HERE WRITE THE HEADER PART OF THE GEO FILE
+!| LISTIN    |-->| INFORMATION WRITTEN ON THE LOG FILE (OR NOT)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
-! PROGRAMMES APPELES : LIT , ECRIT
+!    HEADER OF THE SELAFIN FILE
 !
-!***********************************************************************
-!
-!    LISTE DES ENREGISTREMENTS DU FICHIER GEOMETRIQUE:
-!
-!      1    : TITRE DE L'ETUDE
-!      2    : NOMBRE DE FONCTIONS LUES SUR LA GRILLE 1 ET LA GRILLE 2.
-!      3    : NOM ET UNITE DES VARIABLES
+!      1    : TITLE
+!      2    : NUMBER OF VARIABLES AND CLANDESTINE VARIABLES
+!      3    : NAMES AND UNITS OF THE VARIABLES
 !      4    : 1,0,0,0,0,0,0,0,0,0
 !      5    : NELEM,NPOIN,NDP,1
 !      6    : IKLE
-!      7    : IPOBO TABLEAU DE DIMENSION NPOIN, 0 POUR LES POINTS
-!             INTERIEURS, UN NUMERO SINON.
+!      7    : IPOBO, ARRAY OF SIZE NPOIN, 0 = INT.NODE, NOT OTHERWISE
 !      8    : X
 !      9    : Y
 !
-!    CE QUI SUIT N'EST PAS FAIT DANS FM3SEL.
+!     WHAT IS NOT DONE IN FM3SEL.
 !
-!     10    : TEMPS
-!     11    : VARIABLES DECLAREES EN 3 (DANS L'ORDRE DES DECLARATIONS)
+!     10    : TIME
+!     11    : ACTUAL VARIABLES IN THE ORDER DEFINED ABOVE
 !
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY : TYP_BND_ELEM, TYP_ELEM,
@@ -229,7 +221,7 @@
 !
 !-----------------------------------------------------------------------
 !
-!  FORMATS D'IMPRESSION :
+!  LISTING FORMAT :
 !
 24    FORMAT(1X,'FM3SEL : NUMBER OF POINTS IN THE MESH: ',1I9,/,1X,
      &          '         NUMBER OF BOUNDARY POINTS: ',1I9,/,1X,

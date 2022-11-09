@@ -5,39 +5,38 @@
      &(X,Y,IKLE,NCOLOR,TRAV1,EPSI,MESH,NDP,NPOIN,NELEM,NELMAX)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2         09/08/89    J-C GALLAND  (LNH)
+! STBTEL  V5P2
 !***********************************************************************
 !
-!     FONCTION  :  ELIMINATION DES TROUS DANS LA NUMEROTATION DES NOEUDS
-!                  ET RE-ORIENTATION DES ELEMENTS DU MAILLAGE
+!brief    Removing gaps in the node numbering and re-ordering elements
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! |   X,Y          |<-->| COORDONNEES DU MAILLAGE .
-! |   IKLE         |<-->| NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! |   NCOLOR       |<-->| TABLEAU DES COULEURS DES POINTS DU MAILLAGE
-! |   TRAV1,2      |<-->| TABLEAUX DE TRAVAIL
-! |   EPSI         | -->| DISTANCE MINIMALE ENTRE 2 NOEUDS DU MAILLAGE
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-! APPEL DE : REMAIL, CIRCUL
-!***********************************************************************
+!history  J-C GALLAND (LNH)
+!+        09/08/89
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y      |-->| MESH COORDINATES
+!| IKLE     |<->| CONNECTIVITY
+!| TRAV1,2  |<->| WORKING ARRAYS
+!| EPSI     |-->| MINIMUM DISTANCE BETWEEN 2 NODES
+!| NCOLOR   |<--| ARRAY OF NODE COLOURS
+!| COLOR    |<->| WHETHER NODE COLOURS ARE STORED WITHIN THE GEO
+!| MESH     |-->| ELEMENTS TYPES
+!| NDP      |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN    |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM    |<--| TOTAL NUMBER OF ELEMENT IN THE MESH
+!| NPMAX    |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|          |   | (NPMAX = NPOIN + 0.2*NELEM)
+!| NELMAX   |-->| ACTUAL SIZE OF ARRAYS ASSOCIATED TO ELEMENTS
+!|          |   | (NELMAX = NELEM + 0.2*NELEM)
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE INTERFACE_STBTEL, EX_VERIFI => VERIFI
@@ -52,23 +51,21 @@
       DOUBLE PRECISION, INTENT(INOUT) :: EPSI
 !
       INTEGER ITEST , ITEST1 , IELEM
-! COMMON
-!
 !
 !=======================================================================
-! ON VERIFIE QUE TOUS LES POINTS SONT DISTINCTS
+!     CHECKING THAT ALL NODES ARE DISTINCT FROM ONE ANOTHER
 !=======================================================================
 !
       CALL REMAIL (IKLE,NCOLOR,TRAV1,X,Y,EPSI,
      &             NDP,NPOIN,NELEM,NELMAX)
 !
 !=======================================================================
-! ON VERIFIE QUE TOUS LES ELEMENTS SONT CORRECTEMENT ORIENTES
+!     CHECKING THAT ALL ELEMENTS ARE CORRECTLY ORIENTED
 !=======================================================================
 !
       ITEST = 0
 !
-! CAS DES QUADRANGLES
+!     QUADRANGLES
 !
       IF (MESH.EQ.2) THEN
 !
@@ -83,7 +80,7 @@
 !
         ENDDO
 !
-! CAS DES TRIANGLES
+!       TRIANGLES
 !
       ELSE IF (MESH.EQ.3) THEN
 !

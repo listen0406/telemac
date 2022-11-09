@@ -5,14 +5,35 @@
      &( NPOIN1 , TYPELE , NFOND , PRECIS , NSFOND , TITRE)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  7.2           09/08/89    J.C. GALLAND
-!                                    19/02/93    J.M. JANIN
-!                                    09/11/94    P. LANG / LHF (TRIGRID)
-!                                  07/96    P. CHAILLET / LHF (FASTTABS)
-!                                  09/98    A. CABAL / P. LANG SOGREAH
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : STBTEL MAIN PROGRAM
+!brief    Main STBTEL subroutine
+!
+!history  J.C. GALLAND (LNH)
+!+        09/08/89
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  J.M. JANIN (LNH)
+!+        19/02/93
+!+        V5P2
+!+   Modifications.
+!
+!history  P. LANG (SOGREAH)
+!+        09/11/94
+!+        V5P2
+!+   Modification to do with TRIGRID.
+!
+!history  P. CHAILLET (SOGREAH)
+!+        01/07/96
+!+        V5P2
+!+   Modification to do with FASTTABS.
+!
+!history  A. CABAL (SOGREAH)
+!+        01/09/98
+!+        V5P2
+!+   Modifications.
 !
 !history  J-M HERVOUET (JUBILADO)
 !+        24/10/2016
@@ -22,82 +43,69 @@
 !+   call to INTERP (test changed). The work of VERIFI and INTERP is
 !+   done in DIVISE in the case DIV4.AND.NSOM2.EQ.0.
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | X,Y            |<-- | COORDONNEES DES POINTS DU MAILLAGE
-! | ZF             |<-- | COTES DU FOND
-! | XR,YR          |<-- | COORDONNEES DES POINTS DE BATHY
-! | ZR             |<-- | COTES DES POINTS DE BATHY
-! | NBAT           | -->| NOMBRE DE POINTS DE BATHY
-! | IKLE           |<-- | NUMEROS GLOBAUX DES NOEUDS DE CHAQUE ELEMENT
-! | IFABOR         |<-- | NUMERO DE L'ELEMENT VOISIN DE CHAQUE FACE
-! | NBOR           |<-- | NUMEROTATION DES ELEMENTS DE BORD
-! | TRAV1,2        |<-->| TABLEAUX DE TRAVAIL
-! | NCOLOR         |<-- | TABLEAU DES COULEURS DES NOEUDS
-! | NCOLFR         |<-- | TABLEAU DES COULEURS DES NOEUDS FRONTIERES
-! | NOP5           | -->| TABLEAU DE TRAVAIL POUR LA LECTURE DU FICHIER
-! |                |    | GEOMETRIE DE SIMAIL
-! | NPOIN1         | -->| NOMBRE REEL DE POINTS DU MAILLAGE
-! |                |    | (NPOIN REPRESENTE L'INDICE MAX DES NOEUDS CAR
-! |                |    | SUPERTAB LAISSE DES TROUS DANS LA NUMEROTATION
-! | TYPELE         | -->| TYPE DES ELEMENTS
-! | STD            | -->| STANDARD DE BINAIRE
-! | DECTRI         | -->| DECOUPAGE OU NON DES TRIANGLES SURCONTRAINTS
-! | FOND           | -->| TABLEAU DES NOMS DES FICHIERS BATHY
-! | NFOND          | -->| TABLEAU DES CANAUX DES FICHIERS BATHY
-! | EPSI           | -->| DISTANCE MINIMALE ENTRE 2 POINTS POUR DEFINIR
-! |                |    | LES POINTS DE MAILLAGE CONFONDUS
-! | COLOR          |<-- | COULEUR DES NOEUDS
-! | ELIDEP         | -->| LOGIQUE POUR L'ELIMINATION DES MOTS-CLES
-! | NBFOND         | -->| NOMBRE DE FICHIERS DE BATHY
-! | MAILLE         | -->| NOM DU MAILLEUR UTILISE
-! | DM             | -->| DISTANCE MINIMALE A LA FRONTIERE
-! |                |    | POUR LA PROJECTION DES FONDS
-! | PRECIS         | -->| FORMAT DE LECTURE DES COORDONNEES DES NOEUDS
-! | FONTRI         | -->| INDICATEUR DE LECTURE DES FONDS DANS NGEO
-! | CORTRI         | -->| CORRECTION DES FONDS POUR TRIGRID
-! | TFAST1,2       | -->| TABLEAUX DE TRAVAIL (FASTTABS)
-! | ADDFAS         | -->| INDICATEUR UTILISATION DES C.L. (FASTTABS)
-! | VAR            | -->| TABLEAU DOUBLE PREC. SERVANT A LIRE LES RESULTATS
-! | ELISEC         | -->| INDICATEUR ELIMINATION DES ELEMENTS SECS
-! | ELPSEC         | -->| INDICATEUR ELIM DES ELEMENTS PARTIELLEMENT SECS
-! | SEUSEC         | -->| VALEUR POUR LA DEFINITION SECHERESSE
-! | ISDRY          | -->| TABLEAU D'INDICATEURS HAUTEUR NULLE
-! | IHAUT          | -->| INDICE DE LA HAUTEUR_D_EAU DANS LA LISTE DES VARIABLES
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        | -->| TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       | -->| NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       | -->| NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO        |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM        |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |  SECT:         |    |
-! |    NSEC11      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |--> | (LECTURE EN SIMPLE PRECISION)
-! |    NSEC12      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |--> | (LECTURE EN DOUBLE PRECISION)
-! |    NSEC2       |--> | INDICATEUR DU SECTEUR CONTENANT LES ELEMENTS
-! |    NSEC3       |--> | INDICATEUR DU SECTEUR CONTENANT LE TITRE
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : LECSIM, LECSTB, IMPRIM , VERIFI, VOISIN, RANBO, SURCON,
-!            SHUFLE, CORDEP, DEPARR, PROJEC, PRESEL, FMTSEL, ECRSEL,
-!            DYNAMI
-!***********************************************************************
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| X,Y       |<--| NODE COORDINATES
+!| ZF        |<--| NODE VALUES
+!| XR,YR     |<--| BATHYMETRIC COORDINATES
+!| ZR        |<--| BATHYMETRIC VALUES
+!| NBAT      |-->| NUMBER OF BATHYMETRIC VALUES
+!| IKLE      |<--| CONNECTIVITY
+!| IFABOR    |<--| NEIGHBOURING NUMBERS FOR EACH SIDE
+!| NBOR      |<--| BOUNDARY NODE NUMBER
+!| TRAV1,2   |<->| WORKING ARRAY
+!| NCOLOR    |<--| ARRAY OF NODE COLOURS
+!| NCOLFR    |<--| ARRAY OF BOUNDARY NODE COLOURS
+!| NOP5      |-->| WORKING ARRAY FOR PARSING SIMAIL GEOMERTY FILE 
+!| NPOIN1    |-->| ACTUAL NUMBER OF BATHYMETRIC NODES
+!|           |   | (NPOIN IS THE MAX NODE NUMBER BECAUSE 
+!|           |   | SUPERTAB LEAVE HOLES IN THE NUMBERING
+!| TYPELE    |-->| ELEMENT TYPES
+!| STD       |-->| BINARY STANDARD
+!| DECTRI    |-->| WHETHER TO SPLIT OVER-CONSTRAINED TRIANGLES
+!| FOND      |-->| BATHYMETRIC FILE NAMES
+!| NFOND     |-->| LOGICAL UNTIS FOR BATHYMETRIC FILES
+!| EPSI      |-->| MINIMUM DISTANCE BETWEEN 2 NODES DEFINING
+!|           |   | DUPLICATED NODES
+!| COLOR     |<--| NODE COLOURS
+!| ELIDEP    |-->| WHETHER TO REMAVE KEYWORDS
+!| NBFOND    |-->| NUMBER OF BATHYMETRIC FILES
+!| MAILLE    |-->| NAME OF THE MESH GENERATOR
+!| DM        |-->| MINIMUM DISTANCE TO THE BORDER OF THE DOMAIN
+!|           |   | FOR THE PROJECTION OF BATHYMETRY
+!| PRECIS    |-->| PARSING FORMAT FOR THE NODE COORDINATES
+!| FONTRI    |-->| WHETHER THE BATHYMETRY IS WITHIN NGEO
+!| CORTRI    |-->| BATHYMETRIC CORRECTION FOR TRIGRID
+!| TFAST1,2  |-->| WORKING ARRAY (FASTTABS)
+!| ADDFAS    |-->| WHETEHR BOUNDARY CONDITIONS  ARE WITHIN FASTTABS
+!| VAR       |-->| DOUBLE PREC. ARRAY TO PARSE RESULTS
+!| ELISEC    |-->| WHETHER TO REMOVE DRIED ELEMENS
+!| ELPSEC    |-->| MARKER ELIM OF PARTIALLY DRIED ELEMENTS
+!| SEUSEC    |-->| THRESHOL DEFININING WET/DRY
+!| ISDRY     |-->| MARKER ARRAY FOR ZERO WATER DEPTH
+!| IHAUT     |-->| INDEX OF WATER DEPTH WITHIN THE LIST OF VARIABLES
+!| MESH      |-->| MESH
+!| NDP       |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN     |-->| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM     |-->| TOTAL NUMBER OF ELEMENTS IN THE MESH
+!| NPMAX     |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|           |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX    |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|           |   | (NELMAX = NELEM + 0.2*NELEM)
+!| NRES      |-->| INDEX REFERING TO THE SERAFIN FILE
+!| NGEO      |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NLIM      |-->| INDEX REFERING TO THE DYNAM FILE
+!| NFO1      |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!| NSEC11    |-->| FILE POINTER TO NODES (SINGLE PRECISION)
+!| NSEC12    |-->| FILE POINTER TO NODES (DOUBLE PRECISION)
+!| NSEC2     |-->| FILE POINTER TO ELEMENTS
+!| NSEC3     |-->| FILE POINTERS TO THE TITLE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF_DEF
       USE BIEF, ONLY : VOISIN
@@ -118,7 +126,7 @@
       INTEGER NPTFR , NITER, OLD_NPTFR
       INTEGER NDEPAR , IELM
 !
-!     TABLEAU BIDON UTILISE PAR VOISIN SEULEMENT EN PARALLELISME
+!     DUMMY ARRAY USE ONLY BY NEIGHBOURS IN PARALLEL
       INTEGER NACHB(1)
 !
       INTEGER NVAR , NVARCL
@@ -156,7 +164,7 @@
       TYPE(BIEF_OBJ) :: DUMMY
 !
 !
-!     ALLOCATION DYNAMIQUE DES TABLEAUX REELS
+!     DYNAMIC ALLOCATION OF SINGLE PRECISION ARRAY
 !
       ALLOCATE(W(NPOIN)       ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'W')
@@ -187,7 +195,7 @@
       ALLOCATE(NOP5(INOP5)    ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'NOP5')
 !
-!     ALLOCATION DYNAMIQUE DES TABLEAUX ENTIERS
+!     DYNAMIC ALLOCATION OF INTEGER ARRAY
 !
       ALLOCATE(TRAV1(4*NELMAX)  ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'TRAV1')
@@ -211,7 +219,7 @@
       CALL CHECK_ALLOCATE(ERR,'TFAST2')
       ALLOCATE(ISDRY(NPMAX)     ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'ISDRY')
-!     NPTFR REMPLACE PAR NPMAX (VALEUR PAR EXCES)
+!     NPTFR REPLACED BY NPMAX (BY EXCESS VALUE)
       ALLOCATE(NBOR(NPMAX)      ,STAT=ERR)
       CALL CHECK_ALLOCATE(ERR,'NBOR')
       ALLOCATE(OLD_NBOR(NPMAX)      ,STAT=ERR)
@@ -240,8 +248,7 @@
 
 !
 !=======================================================================
-! LECTURE DES COORDONNEES ET DE LA COULEUR DES POINTS , DES IKLE ET DU
-! TITRE DU MAILLAGE
+!     PARSING NODE COORDINATES AND COLOURS, OF IKLE AND OF THE TITLE
 !=======================================================================
 !
       NVARIN = 0
@@ -279,7 +286,7 @@
       ENDIF
 !
 !=======================================================================
-! EXTRACTION D'UN MAILLAGE
+!     PARSING OF THE MESH
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.NSOM.GE.3) THEN
@@ -287,13 +294,13 @@
       ENDIF
 !
 !=======================================================================
-! IMPRESSION DES DONNEES GEOMETRIQUES
+!     PRINT OUT GEOMETRICAL DATA AND PARAMETERS
 !=======================================================================
 !
       CALL IMPRIM(NPOIN1,NPOIN,TYPELE,NELEM,TITRE,MAILLE,PRECIS)
 !
 !=======================================================================
-! DIVISION PAR 4 DE TOUTE OU PARTIE DES MAILLES
+!     DIVIDING ALL ELEMENTS BY 4 TRIANGLES
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.DIV4) THEN
@@ -306,7 +313,7 @@
       ENDIF
 !
 !=======================================================================
-! OPTION ELIMINATION DES ELEMENTS SECS OU PARTIELLEMENT SECS
+!     OPTION TO REMOVE DRIED OR PARTIALLY DRIED ELEMENTS
 !=======================================================================
 !
       IF(ELISEC) THEN
@@ -315,7 +322,7 @@
           CALL ELMSEC ( ELPSEC, SEUSEC, TPSFIN, X, Y, IKLE,
      &    NCOLOR, ISDRY, IHAUT, NVARIN, VAR, W , TRAV2, STD ,NGEO,TEXTE)
 !
-! APRES ELIMINATION, ON RECHERCHE LES POINTS FRONTIERES POSANT PROBLEME
+!     AFTER REMOVAL, LOOKING FOR BOUNDARY NODES CAUSING TROUBLE
 !
           CALL VERIFI(X,Y,IKLE,NCOLOR,TRAV1,EPSI,
      &                MESH,NDP,NPOIN,NELEM,NELMAX)
@@ -337,7 +344,7 @@
       ENDIF
 !
 !=======================================================================
-! MISE AU FORMAT TELEMAC DU MAILLAGE
+!     FORMATTING MESH TO THE TELEMAC STANDRAD
 !=======================================================================
 !
       IF(.NOT.DIV4) THEN
@@ -346,7 +353,7 @@
       ENDIF
 !
 !=======================================================================
-! CONSTRUCTION DU TABLEAU IFABOR
+!     BUILDING THE ARRAY IFABOR
 !=======================================================================
 !
       IELM = 21
@@ -356,20 +363,20 @@
      &            NACHB,NBOR,NPTFR,TRAV1,TRAV2)
 !
 !=======================================================================
-! CONSTRUCTION DE LA TABLE DES POINTS DE BORD
-!    (RANGES DANS L'ORDRE TRIGONOMETRIQUE POUR LE CONTOUR
-!     ET L'ORDRE INVERSE POUR LES ILES)
+!     BUILDING OF BOUNDARY NODE NUMBERS
+!    (SORTED BY TRIGONOMETRIC ORDER FOR THE OUTTER BOUNDARY AND IN
+!     REVERSE ORDER FOR THE ISLAND)
 !=======================================================================
 !
       CALL RANBO(NBOR,KP1BOR,IFABOR,IKLE,NCOLOR,TRAV1,NPTFR,X,Y,
      &           NCOLFR,NDP,NPOIN,NELEM,NELMAX,MESH)
 !
 !=======================================================================
-! Setting boudnary info after a refinement
+!     SETTING BOUDNARY INFO AFTER A REFINEMENT
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.DIV4) THEN
-        ! Fill_lim only works if the whole mesh is refined
+!     FILL_LIM ONLY WORKS IF THE WHOLE MESH IS REFINED
         IF(NSOM.LT.3) THEN
           CALL FILL_LIM
      &   (OLD_NPTFR,NPMAX,0,LIHBOR,LIUBOR,LIVBOR,DUMMY,
@@ -378,7 +385,7 @@
       ENDIF
 !
 !=======================================================================
-! ELIMINATION DES TRIANGLES SURCONTRAINTS
+!     REMOVING OVER-CONSTRAINED TRIANGLES
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.DECTRI) THEN
@@ -390,7 +397,7 @@
       ENDIF
 !
 !=======================================================================
-! RENUMEROTATION DES NOEUDS POUR OPTIMISATION D'ASSEMBLAGE
+!     RENUMBERING NODES FOR ASSEMBLING OPTIMISATION
 !=======================================================================
 !
       IF(OPTASS) THEN
@@ -406,7 +413,7 @@
       ENDIF
 !
 !=======================================================================
-! RENUMEROTATION DES ELEMENTS POUR EVITER LES DEPENDENCES ARRIERES
+!     RENUMBERING ELEMENTS TO AVOID BACKWARD DEPENDENCIES
 !=======================================================================
 !
       IF (ELIDEP) THEN
@@ -421,7 +428,7 @@
         CALL CORDEP (IKLE,LGVEC)
 !
 !=======================================================================
-! VERIFICATION DES DEPENDANCES ARRIERES
+!       CHECKING BACKWARD DEPENDENCIES
 !=======================================================================
 !
         CALL DEPARR (IKLE,NDEPAR,LGVEC)
@@ -440,7 +447,7 @@
       ENDIF
 !
 !=======================================================================
-! PROJECTION DES FONDS SUR LE MAILLAGE
+!     BATHYMETRIC INTERPOLATION ON THE MESH
 !=======================================================================
 !
       IF(NBFOND.NE.0) THEN
@@ -449,7 +456,7 @@
       ENDIF
 !
 !=======================================================================
-! CONSTRUCTION DU FICHIER DE GEOMETRIE AU FORMAT SELAFIN :
+!     BUILDING THE GEOMETRY FILE IN SELAFIN FORM
 !=======================================================================
 !
       WRITE(LU,3003)
@@ -460,7 +467,7 @@
       LISTIN= .TRUE.
 !
       NSOR = 26
-!     SI LA DATE MANQUE
+!     IF THE DATE IS MISSING
       IF(IPARAM(10).EQ.0) THEN
         DATE(1) = 0
         DATE(2) = 0
@@ -473,15 +480,15 @@
       CALL PRESEL(IKLE,TRAV1,NELEM,NELMAX,NDP,TEXTE,NBFOND,SORLEO,
      &            COLOR,NSFOND,NVARIN,NVAROU,MAILLE)
 !
-!  ATTENTION DANS L'APPEL A FM3SEL, LE VRAI IKLE EST TRAV1
-!  ET IKLE EST EMPLOYE COMME TABLEAU DE TRAVAIL.
+!     CAREFUL WHEN CALLING FM3SEL, THE TRUE IKLE IS IN TRAV1
+!       AND IKLE IS USED AS A WORKING ARRAY
 !
       CALL FM3SEL(X,Y,NPOIN,NBOR,NRES,STD,NVAR,TEXTE,TEXTE,
      &            VARCLA,NVARCL,TITRE,SORLEO,NSOR,W,TRAV1,IKLE,
      &            TRAV2,NELEM,NPTFR,NDP,MXPTVS,MXELVS,DATE,TIME,
      &            DEBU,SUIT,ECRI,LISTIN,IPARAM,IPOBO,X_ORIG,Y_ORIG)
 !
-!  INTERPOLATION DES VARIABLES DU FICHIER D'ENTREE
+!     INTERPOLATION OF INPUT VARIABLES
 !
       IF(MAILLE.EQ.'SELAFIN'.AND..NOT.DIV4) THEN
         CALL INTERP(XINIT,YINIT,IKINIT,NPINIT,NEINIT,X,Y,NPOIN,
@@ -489,19 +496,19 @@
       ENDIF
 !
       IF(ELISEC) THEN
-!       ECRITURE DES VARIABLES DE SORTIE AU FORMAT RESULTAT TELEMAC-2D
+!       WRITTING OUTPUT VARIABLES IN SELAFIN
         CALL ECRSEL (VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
      &             0, 'STD', .FALSE., NRES, NGEO, 0, MAILLE, TEXTE)
       ELSE
-!       ECRITURE DES VARIABLES DE SORTIE AU FORMAT SELAFIN
+!       WRITTING OUTPUT VARIABLES IN SELAFIN
         CALL ECRSEL(VAINIT,IKINIT,NPINIT,NEINIT,SHP,ELT,NPOIN,NPOIN1,
      &             NPMAX,W,X,ZF,NSFOND,NCOLOR,COLOR,VAR,NVARIN,NVAROU,
      &             NVAR2,STD,FUSION,NRES,NGEO,NFO1,MAILLE,TEXTE)
       ENDIF
 !
 !=======================================================================
-! CONSTRUCTION DU FICHIER DYNAM DE TELEMAC
+!     BUILDING THE DYNAM FILE OF TELEMAC
 !=======================================================================
 !
       WRITE(LU,3005)

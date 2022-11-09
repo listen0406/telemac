@@ -5,15 +5,15 @@
      &(IKLE,NDEPAR,LGVEC)
 !
 !***********************************************************************
-! STBTEL    V5P2                                   28/08/89
+! STBTEL    V5P2
 !***********************************************************************
 !
-!brief    DETECTION OF BACKWARD DEPENDENCIES
+!brief    detection of backward dependencies
 !
 !history  J-M HERVOUET (LNH)
 !+        28/08/89
 !+        V5P2
-!+
+!+   Creation of the subroutine
 !
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !| IKLE      |<--| GLOBAL NUMBERING OF ALL NODES BY ELEMENT

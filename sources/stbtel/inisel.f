@@ -5,44 +5,41 @@
      &(NPOIN1,TYPELE,STD,NSFOND,FUSION,IHAUT,NGEO,NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V5.2           11/02/93    J.M. JANIN
+! STBTEL V5P2
 !***********************************************************************
 !
-!   FONCTION  : RECHERCHE LES NOMBRES TOTAUX DE NOEUDS ET D'ELEMENTS DU
-!               MAILLAGE DANS LE FICHIER D'ENTREE SELAFIN
+!brief    Count the actual number of nodes and elemnts of a
+!+           SELAFIN file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         |<-- | NOMBRE REEL DE POINTS DU MAILLAGE
-! |                |    | (NPOIN REPRESENTE L'INDICE MAX DES NOEUDS CAR
-! |                |    | SUPERTAB LAISSE DES TROUS DANS LA NUMEROTATION
-! | TYPELE         |<-- | TYPE D'ELEMENTS
-! | IHAUT          |<-- | NUMERO DE LA VARIABLE HAUTEUR D'EAU
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        |<-- | TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-- | NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-- | NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO        |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM        |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1        |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
-!***********************************************************************
+!history  J.M. JANIN (LNH)
+!+        11/02/93
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1        |<--| ACTUAL NUMBER OF NODES IN THE MESH
+!|               |   | (NPOIN IS THE MAX NODE INDEX BECAUSE SUPERTAB
+!|               |   |  KEEPS HOLES IN ITS NODE NUMBERING
+!| TYPELE        |-->| ELEMENT TYPES
+!| MESH          |<--| MESH
+!| NDP           |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN         |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM         |<--| TOTAL NUMBER OF ELEMENT IN THE MESH
+!| NPMAX         |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|               |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX        |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|               |   | (NELMAX = NELEM + 0.2*NELEM)
+!| NRES          |-->| INDEX REFERING TO THE SERAFIN FILE
+!| NGEO          |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NLIM          |-->| INDEX REFERING TO THE DYNAM FILE
+!| NFO1          |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN,
@@ -61,14 +58,12 @@
       INTEGER NVAR , I , IB(10)
 !
 !
-! COMMON
-!
       CHARACTER(LEN=16), ALLOCATABLE :: VARUNIT(:), VARNAME(:)
       INTEGER :: IERR
 !
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER ET RECHERCHE ENREGISTREMENT 5
+!     LOAD THE FILE AND GO TO 5TH RECORD, SEQUENTIALLY
 !=======================================================================
 !
       CALL GET_DATA_NVAR(FFORMAT, NGEO, NVAR, IERR)
@@ -90,16 +85,16 @@
       DEALLOCATE(VARNAME)
 !
 !=======================================================================
-! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
+!     SETTING VARIABLES
 !=======================================================================
 !
-      ! TEST FOR TRIANGLE
+!     TEST FOR TRIANGLE
       TYP_ELEM = TRIANGLE_ELT_TYPE
       CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_ELEM,NELEM,IERR)
       CALL CHECK_CALL(IERR,'inisel:GET_MESH_NELEM:TRIANGLE')
       NDP = 3
       IF(NELEM.EQ.0) THEN
-        ! TEST FOR QUADRANGLE
+!      TEST FOR QUADRANGLE
         TYP_ELEM = QUADRANGLE_ELT_TYPE
         CALL GET_MESH_NELEM(FFORMAT,NGEO,TYP_ELEM,NELEM,IERR)
         CALL CHECK_CALL(IERR, 'INISEL:GET_MESH_NELEM:QUADRANGLE')
@@ -119,7 +114,7 @@
       NPOIN1= NPOIN
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU SECOND FICHIER EN CAS DE FUSION
+!     READING THE SECOND FILE IN CASE OF FUSION, SEQUENTIALLY
 !=======================================================================
 !
       IF (FUSION) THEN
@@ -146,7 +141,7 @@
       ENDIF
 !
 !=======================================================================
-! MISE DES VALEURS DE MESH AU STANDARD TELEMAC
+!     SET VALUES OF THE MESH THE TELEMAC STANDARD
 !=======================================================================
 !
       IF (NDP.EQ.4) THEN

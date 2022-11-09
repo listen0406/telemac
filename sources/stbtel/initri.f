@@ -5,36 +5,41 @@
      &( NPOIN1,TYPELE,NGEO,NFO1)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2      07.04.1993  P. LANG     (LHF)
+! STBTEL V5P2
 !***********************************************************************
 !
-!     FONCTION  : INITIALISATION DES INFORMATIONS DANS LE CAS DE TRIGRID
+!brief    Count the actual number of nodes and elemnts of a
+!+           TRIGRID file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! !      NOM       |MODE!                   ROLE
-! !________________|____!______________________________________________
-! ! NPOIN1         !<-- ! NOMBRE DE POINTS DU MAILLAGE
-! ! TYPELE         !<-- ! TYPE D'ELEMENT DU MAILLAGE (ICI TRIAGLES)
-! !________________!____!______________________________________________
-! ! COMMON:        !    !
-! !  GEO:          !    !
-! !    MESH        !<-- ! TYPE DES ELEMENTS DU MAILLAGE
-! !    NDP         !<-- ! NOMBRE DE NOEUDS PAR ELEMENTS ( ICI FORCEMENT
-! !    NPOIN       !<-- ! NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! !    NELEM       !<-- ! NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! !  FICH:         !    !
-! !    NRES        ! -->! NUMERO DU CANAL DU FICHIER DE SERAFIN
-! !    NGEO       ! -->! NUMERO DU CANAL DU FICHIER MAILLEUR
-! !    NLIM      ! -->! NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! !    NFO1      ! -->! NUMERO DU CANAL DU FICHIER TRIANGLE DE TRIGRID
-! !________________!____!______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE :
-!***********************************************************************
+!history  P. LANG (SOGREAH)
+!+        07/04/1993
+!+        V5P2
+!+   Creation of the subroutine.
+!
+!history  S.E.BOURBAN (EDF R&D)
+!+        08/11/2022
+!+        V8P4
+!+   Translation of French comments into English and addition
+!+     of DOXYGEN tags for automated documentation
+!
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1   |<--| ACTUAL NUMBER OF NODES IN THE MESH
+!|          |   | (NPOIN IS THE MAX NODE INDEX BECAUSE SUPERTAB
+!|          |   |  KEEPS HOLES IN ITS NODE NUMBERING
+!| TYPELE   |-->| ELEMENT TYPES
+!| MESH     |<--| MESH
+!| NDP      |-->| NUMBER OF NODES PER ELEMENT
+!| NPOIN    |<--| TOTAL NUMBER OF NODES IN THE MESH
+!| NELEM    |<--| TOTAL NUMBER OF ELEMENT IN THE MESH
+!| NPMAX    |-->| ACTUAL SIZE OF THE NODE-BASED X AND Y ARRAYS
+!|          |   | (NPMAX = NPOIN + 0.1*NELEM)
+!| NELMAX   |-->| ACTUAL SIZE OF THE ELEMENT6BASED ARRAYS
+!|          |   | (NELMAX = NELEM + 0.2*NELEM)
+!| NRES     |-->| INDEX REFERING TO THE SERAFIN FILE
+!| NGEO     |-->| INDEX REFERING TO THE MESH GENERATOR FILE
+!| NLIM     |-->| INDEX REFERING TO THE DYNAM FILE
+!| NFO1     |-->| INDEX REFERING TO THE TRIANGLE TRIGRID FILE
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
       IMPLICIT NONE
@@ -44,9 +49,6 @@
       CHARACTER(LEN=*), INTENT(INOUT) :: TYPELE
 !
       CHARACTER(LEN=1)   ZDUMMY
-!
-! COMMON
-!
 !
       REWIND (NGEO)
       REWIND (NFO1)
