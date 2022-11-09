@@ -1,6 +1,9 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+Python: fix a crash occuring on Windows when using run_refine from
+stbtel_refine.py.
+
 GAIA: fix sources terms (Qsce*Tsce) of advection-diffusion eq. were not
 included in the resolution of the equation
 
