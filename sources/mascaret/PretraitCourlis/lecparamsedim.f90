@@ -88,8 +88,7 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
                                  ! (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-  integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
-
+  integer      :: ib, i          ! PU2017 : Mise en commentaire de nbtrac
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
@@ -268,6 +267,58 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     tau_option = MOTLOG(ADRESS(3,608))
 
+    NbD = MOTINT(ADRESS(1,668))
+    if (NbD.gt.0) then
+      allocate (TDrg(NbD),STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'TDrg')
+        return
+      Endif
+      allocate (DebDrg(NbD),STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'DebDrg')
+        return
+      Endif
+      allocate (FinDrg(NbD),STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'FinDrg')
+        return
+      Endif
+      allocate (ProfDrg(NbD),STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'ProfDrg')
+        return
+      Endif
+      allocate (YNDrg(NbD),STAT = retour)
+      If (retour /= 0) Then
+        Erreur%Numero = 5
+        Erreur%ft   = err_5
+        Erreur%ft_c = err_5c
+        call TRAITER_ERREUR (Erreur, 'TDrg')
+        return
+      Endif
+      do i = 1,NbD
+        TDrg(i) = MOTREA(ADRESS(2,654) + i - 1)
+        DebDrg(i) = MOTREA(ADRESS(2,655) + i - 1)
+        FinDrg(i) = MOTREA(ADRESS(2,656) + i - 1)
+        ProfDrg(i) = MOTREA(ADRESS(2,657) + i - 1)
+        YNDrg(i) = .False.
+      enddo
+    endif
+
+
     WRITE(*,*)
 
     IF (warning == 1) THEN
@@ -329,7 +380,6 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
-
 
     !coefficient de diffusion
     !------------------------

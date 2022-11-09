@@ -147,7 +147,7 @@ USE M_PROFIL_EVOLUTION,  &
   real(DOUBLE)                  , dimension(:)  , intent(inout) :: Vit1
 
 ! Variables locales
-  integer :: i, k               ! Compteurs  !, iapp
+  integer :: i, k, n            ! Compteurs  !, iapp
   integer :: NbProfil           ! Nombre de profils
   integer :: NbCouche           ! Nombre de couches sedimentaires
   integer :: NbApport           ! Nombre d'apports
@@ -267,7 +267,6 @@ USE M_PROFIL_EVOLUTION,  &
                nb_pas                               , &
                Erreur1                              )
     dxj(i) = 1.D0 / B1 ! inverse de la Largeur au miroir (pour simplifier les formules de transport ??)
-    !write(*,*) Sm1(i), Vit1(i)
     Q(i) = Sm1(i) * Vit1(i)
   Enddo
 
@@ -402,7 +401,7 @@ USE M_PROFIL_EVOLUTION,  &
         ! Contrainte de frottement pour les vases
         TaH = Rho * Gpes  * V2 / (Kp*Kp * Rh13)
         d50m = d50m + d50
-        ! DEBUT MPM -------------------------------------------------------------
+
         ! Contrainte  ADIM pour les GRAVIERS et capacite de transport (MPM)
         TaE = V2 / (R * Kt*Kt * Rh13 * d50 ) * (Kt/Kp)**(W32)
         ! FIN MPM ---------------------------------------------------------------
@@ -615,9 +614,6 @@ USE M_PROFIL_EVOLUTION,  &
 
   Endif
 
-  !sortie dans listingcourlis (provisoire)
-  QVase(1) = Qsed(1)
-
   if (debug_bedload) then
      if (debug_bedload) then
         Write(*,*) "dm", dm
@@ -671,7 +667,7 @@ USE M_PROFIL_EVOLUTION,  &
       dAz(i) = - DtCourlis * 0.5D0 * (Qsed(i+2) - Qsed(i)) / (Yi(i+1)-Yi(i))
     else
       dAz(i) = w0
-   endif
+    endif
 
   Enddo
 
@@ -686,39 +682,39 @@ USE M_PROFIL_EVOLUTION,  &
         else
            HDepo = dAz(i) * dxj(i)
         endif
-        
+
         Vsed(i) = dAz(i)
-        
+
         NPt = ProfilCourlis(i)%NbPoint
         Zsl = Zsurf1(i)
-        
+
         !Deposit Case
         If (dAz(i) > 0.D0) then
            !Height of sediment deposit calculate with planim curve of wet section
            !Deposit mode : flat deposit
            Tiro = CSURM1( dAz(i), Profil(i)%Pas, ProfilPlan%S1(i,:), Erreur1 )
-           
+
            If (Tiro < 0.D0)  Then
               Tiro    = 0.D0
               Vsed(i) = 0.D0
            Endif
-           
+
            Do j = 1, NPt
               Z2 = ProfilCourlis(i)%ZRef(1) + Tiro
-              
+
               !flat deposit (only profile points below deposit height are modified)
               if (ProfilCourlis(i)%Z(1,j)<Z2) then
                  ProfilCourlis(i)%Z(1,j) = Z2
               endif
-              
+
               minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-              
+
            Enddo
-           
+
            DeltaH(1,i) = HDepo
            Hsed(i) = Tiro
-           
-           ! Erosion Case
+
+        ! Erosion Case
         Else If (dAz(i) < 0.D0) then
            SedWidth = 0.D0
            ! First check is there is available sediment
@@ -726,7 +722,7 @@ USE M_PROFIL_EVOLUTION,  &
               !sediment vertical thickness at the profile point (lateral profile discretization)
               LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                    ProfilCourlis(i)%Z(NbCouche+1,j))
-              
+
               !geometrical width around one profile point (lateral profile discretization)
               If (j == 1) Then
                  NodeWidth  = (ProfilCourlis(i)%X(2) - &
@@ -738,7 +734,7 @@ USE M_PROFIL_EVOLUTION,  &
                  NodeWidth  = (ProfilCourlis(i)%X(j+1) - &
                       ProfilCourlis(i)%X(j-1)) / W2
               Endif
-              
+
               !for check of available sediment and to calculate ratio between
               If(LayerThick > EPS5)Then
                  SedWidth = SedWidth + NodeWidth
@@ -750,10 +746,10 @@ USE M_PROFIL_EVOLUTION,  &
            ELSE
               HErosPot = 0
            ENDIF
-           
-           
+
+
            Do j = LimiteDepotG(i), LimiteDepotD(i)
-              
+
               !geometrical width around one profile point (lateral profile discretization)
               If (j == 1) Then
                  NodeWidth  = (ProfilCourlis(i)%X(2) - &
@@ -767,59 +763,76 @@ USE M_PROFIL_EVOLUTION,  &
               Endif
               !transform erosion height into surface
               EroPot = HErosPot * NodeWidth
-              
+
               !surface available of sediment
               LayerThick = Abs(ProfilCourlis(i)%Z(1,j) - &
                    ProfilCourlis(i)%Z(NbCouche+1,j))
               VolAvail = LayerThick * NodeWidth
-              
+
+              if (NbD.gt.0) then
+                do n = 1,NbD
+                  if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+                    if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+                      EroPot = ProfDrg(n) * Nodewidth
+                    endif
+                  endif
+                enddo
+              endif
+
               !If there is not enough sediment on the profile point, the erosion is limited
               !by the sediment available
               If (EroPot > VolAvail)  EroPot = VolAvail
               !TODO: check HEros equal thickness of the layer
-              
+
               !Actual height of erosion (taking account of available sediment)
               HEros = EroPot / NodeWidth
-              
+
               if (ProfilCourlis(i)%Z(1,j)<Zsl) then
                  ProfilCourlis(i)%Z(1,j) = ProfilCourlis(i)%Z(1,j) - HEros
               endif
-              
+
               minZb1 = min(ProfilCourlis(i)%Z(1,j),minZb1)
-              
+
            Enddo
-           
+
            !Erosion height regarding surface width
            DeltaH(1,i) = dAz(i) * dxj(i)
            !Actual erosion height
            Hsed(i) = HEros
-           
+
         Else
-           
+
            minZb1 = ProfilCourlis(i)%Zref(1)
            Hsed(i) = 0.0D0
-           
+
         Endif
-        
+
         ProfilCourlis(i)%Zref(1) = minZb1
+
      Enddo
-              
+
+     do n = 1, NbD
+       if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+         YNDrg(n) = .True.
+       endif
+     enddo
+
   CASE(PROF_EVOL_SIMP) ! uniform deposit - erosion
      CALL PROF_EVOL%UPDATE(DAZ)
   END SELECT PROFIL_EVOLUTION
 
   ! Calcul des flux lineaires
   ! -------------------------
-  Do i = 1, NbProfil
-     Do k = 1, NbCouche
-        QSable(i) = Qsed(i+1)
-     Enddo
-     If (NbApport /= 0) Then
-        QSable(i) = Qsed(i+1)
-     Endif
-  Enddo
-  
-  NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
+    Do i = 1, NbProfil
+       Do k = 1, NbCouche
+          QSable(i) = Qsed(i+1)
+       Enddo
+       If (NbApport /= 0) Then
+          QSable(i) = Qsed(i+1)
+       Endif
+    Enddo
+
+    NIteSed = NIteSed + 1  ! PU2017: Incrementation du compteur de calcul de mise a jour du fond
 
 !=========================================================================
 !	Deallocation des tableaux locaux
