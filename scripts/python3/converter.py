@@ -250,7 +250,7 @@ def main():
                       auto_pre=not options.no_auto_pre)
     elif options.command == "refine":
         run_refine(options.input_file, options.output_file, options.root_dir,
-                   options.bnd_file)
+                   options.bnd_file, zone_gis_file=options.zone_gis_file)
     elif options.command == "sis2gaia":
         sis2gaia(options.sis_cas, options.gaia_cas)
     elif options.command == "xml2py":
