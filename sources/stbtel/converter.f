@@ -24,7 +24,8 @@
 !
       USE INTERFACE_HERMES
       USE DECLARATIONS_STBTEL, ONLY: INFILE,INFMT,BOUNDFILE,
-     &                               OUTFILE,OUTFMT,OUTBNDFILE,DEBUG
+     &                               OUTFILE,OUTFMT,OUTBNDFILE,DEBUG,
+     &                               AUTO_PRECISION
 !
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -78,6 +79,7 @@
       DOUBLE PRECISION, ALLOCATABLE :: VAR_VALUE(:)
       INTEGER :: ITIME, IVAR
       INTEGER :: X_ORIG, Y_ORIG
+      LOGICAL :: ISDOUBLE
 !=======================================================================
 !     READING MESH FILE AND FILLING MESH_OBJ
 !=======================================================================
@@ -144,7 +146,30 @@
       IF(NDIM.EQ.3) THEN
         ALLOCATE(Z(NPOIN),STAT=IERR)
         CALL CHECK_ALLOCATE(IERR,'Z')
-        CALL GET_MESH_COORD(INFMT,INFID,2,NDIM,NPOIN,Z,IERR)
+        ! IN SERAFIN FORMAT Z COORD ARE IN A VARIABLE OF THE FILE
+        ! EITHER "COTE Z" OR "ELEVATION Z"
+        ! WE TAKE THE VALUE OF THE VARIABLE AT TIME 0 FOR Z COORDINATES
+        ! IF THEY ARE NOT IN THE FILE THE COORDINATES ARE SET TO ZERO
+        IF(INFMT(1:7).EQ.'SERAFIN') THEN
+          VARNAME = ' '
+          VARNAME = 'ELEVATION Z'
+          CALL GET_DATA_VALUE(INFMT,INFID,0,VARNAME,
+     &                        Z,NPOIN,IERR)
+          IF(IERR.NE.0) THEN
+            VARNAME = ' '
+            VARNAME = 'COTE Z'
+            CALL GET_DATA_VALUE(INFMT,INFID,0,VARNAME,
+     &                          Z,NPOIN,IERR)
+            IF(IERR.NE.0) THEN
+              WRITE(LU,*) "COULD NOT READ Z COORDINATES FROM FILE"//
+     &            " NEITHER 'COTE Z' NOR 'ELEVATION Z' ARE IN THE FILE"
+              Z = 0.D0
+            ENDIF
+          ENDIF
+
+        ELSE
+          CALL GET_MESH_COORD(INFMT,INFID,3,NDIM,NPOIN,Z,IERR)
+        ENDIF
       ENDIF
 
       ALLOCATE(IKLE(NELEM*NDP),STAT=IERR)
@@ -156,6 +181,15 @@
       CALL GET_MESH_NPTIR(INFMT,INFID,NPTIR,IERR)
       CALL CHECK_CALL(IERR,'CONVERTER:GET_MESH_NPTIR')
 
+      IF (OUTFMT(1:8).EQ."SERAFIN ".AND.AUTO_PRECISION) THEN
+        CALL CHECK_COORD_PRECISION(X,Y,IKLE,NELEM,NDP,NPOIN,ISDOUBLE)
+        IF (OUTFMT(1:7).EQ."SERAFIN".AND.ISDOUBLE) THEN
+          WRITE(LU,*) "THE OUTPUT FORMAT IS NOT ADEQUATE WITH THE"//
+     &                " PRECISION OF THE COORDINATES THE FILE WILL"//
+     &                " INSTEAD BE WRITTEN IN SERAFIND"
+          OUTFMT = "SERAFIND"
+        ENDIF
+      ENDIF
 
       ALLOCATE(KNOLG(NPOIN),STAT=IERR)
       CALL CHECK_ALLOCATE(IERR,'KNOLG')

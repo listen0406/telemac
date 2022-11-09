@@ -297,7 +297,7 @@
 !=======================================================================
 !
       IF(MESH.EQ.3.AND.DIV4) THEN
-        CALL DIVISE(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,SOM2,
+        CALL DIVISE(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,
      &              TRAV1,TRAV2,SHP,ELT,NPMAX)
         OLD_NPTFR = NPTFR
         OLD_NBOR = NBOR

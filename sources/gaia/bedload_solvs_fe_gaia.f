@@ -59,12 +59,12 @@
 !>@param[in]     UNSV2D  Inverse of integrals of test functions
 !>@param[in]     ICLA    Class number
 !>@param[in,out] FLBCLA  Fluxes at boundary for the class
-!>@param[in]     RATIO_SAND TODO
+!>@param[in]     RATIO_SAND Ratio of sand to all sands, for isand,ilayer,ipoin
 !>@param[in]     LIQBOR  Type of boundary condition on bedload discharge
 !>@param[in]     QBOR    Prescribed bedload discharges
 !>@param[in]     MAXADV  Maximum number of iterations (in positive_depth)
 !>@param[in,out] EVCL_MB Evcl_mb=rho_s*(hz-hzn)
-!>@param[in]     XMVS    TODO
+!>@param[in]     XMVS    Sand density
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF

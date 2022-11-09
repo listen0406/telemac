@@ -1529,11 +1529,11 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
         CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,
-     &              TN%ADR(ITRAC)%P,CSRATIO%ADR(ITRAC)%P,
+     &              TN%ADR(ITRAC)%P,TSCEXP%ADR(ITRAC)%P,
      &              DIFT,ICONVFT(ITRAC),.TRUE.,HN_GAI,HOLD,HPROP,
      &              UCONV_GAI,VCONV_GAI,DM1,ZCONV,SOLSYS_GAI,
      &              VISCT%ADR(ITRAC)%P,VISC_S,FLUER_ADV,
-     &              CSRATIO%ADR(ITRAC)%P,.FALSE.,
+     &              SMH,YASMH,
 !                              YASMI
      &              FLUDPT_ADV,.TRUE.,AM1,AM2,ZF,
      &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,

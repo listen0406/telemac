@@ -11,6 +11,7 @@ import numpy as np
 from data_manip.extraction.telemac_file import TelemacFile
 from data_manip.conversion import convert_utm as utm
 from utils.exceptions import TelemacException
+from pretel.meshes import needs_double_precision
 
 MERGE_KINDS = ['time', 'var']
 
@@ -243,6 +244,7 @@ def diff_ascii(tel_file1, tel_file2, epsilon):
 
     return data_failed or var_failed or time_failed or failed
 
+
 def alter(input_file, output_file,
           bnd_file=None,
           title=None, in_datetime=None,
@@ -261,6 +263,7 @@ def alter(input_file, output_file,
           times=None,
           tfrom=0, tstep=1, tend=-1,
           reset_time=False, add_time=0., mul_time=1.,
+          auto_precision=True,
           force=False):
     """
     Apply modifications to a TelemacFile to create a new one
@@ -273,21 +276,21 @@ def alter(input_file, output_file,
     @param input_file (str) Input file
     @param toogle_precision (bool) If True will invert precision
     @param toogle_endian (bool) If True will invert endianess
-    @param add_x (float) Value added to X coordiantes (X=mul_x*X+add_x)
-    @param mul_x (float) Value multiplicated to X coordiantes (X=mul_x*X+add_x)
-    @param add_y (float) Value added to Y coordiantes (Y=mul_y*Y+add_y)
-    @param mul_y (float) Value multiplicated to Y coordiantes (Y=mul_y*Y+add_y)
-    @param orig (int, int) Origin of coordiantes (x_orig, y_orig in file)
+    @param add_x (float) Value added to X coordinates (X=mul_x*X+add_x)
+    @param mul_x (float) Value multiplicated to X coordinates (X=mul_x*X+add_x)
+    @param add_y (float) Value added to Y coordinates (Y=mul_y*Y+add_y)
+    @param mul_y (float) Value multiplicated to Y coordinates (Y=mul_y*Y+add_y)
+    @param orig (int, int) Origin of coordinates (x_orig, y_orig in file)
     @param rotate (float) Angle for rotation (counter clockwise) in degree
     @param rot_pt (float, float) Coordinates of the point arond which to do the
     rotation (default (0,0))
     @param center (bool) If True will use center of the mesh as rotation point
-    @param sph2ll (bool) Converter coordiantes from spherical to long/lat
-    @param ll2sph (bool) Converter coordiantes from long/lat to spherical
+    @param sph2ll (bool) Converter coordinates from spherical to long/lat
+    @param ll2sph (bool) Converter coordinates from long/lat to spherical
     @param longitude (int) longitude for conversion
     @param latitude (int) atitude for conversion
-    @param utm2ll (bool) Converter coordiantes from UTM to long/lat
-    @param ll2utm (bool) Converter coordiantes from long/lat to UTM
+    @param utm2ll (bool) Converter coordinates from UTM to long/lat
+    @param ll2utm (bool) Converter coordinates from long/lat to UTM
     @param zone (int) zone for UTM conversion
     @param zone_letter (int) zone letter for UTM conversion
     @param in_vars (str) List of variables to keep in file ("," separated)
@@ -318,11 +321,13 @@ def alter(input_file, output_file,
             print(" ~> Switching to single precision")
             fformat = 'SERAFIN'
         else:
-            print("Precision can only be switched if the file is in SERAFIN or SERAFIND")
+            print("Precision can only be switched if the file "
+                  "is in SERAFIN or SERAFIND")
 
     if toogle_endian:
         if inres.fformat not in ['SERAFIN', 'SERAFIND']:
-            print("Endianess can only be switched if the file is in SERAFIN or SERAFIND")
+            print("Endianess can only be switched if the file "
+                  "is in SERAFIN or SERAFIND")
         else:
             endian = inres.get_endianess()
             if endian == 'LITTLE_ENDIAN':
@@ -354,12 +359,21 @@ def alter(input_file, output_file,
     if orig != [0, 0]:
         out_orig = orig
 
+    coord_modif = False
+
     if mul_x != 1. or add_x != 0.:
         print(" ~> modification of coord x: {}*x+{}".format(mul_x, add_x))
-    meshx = inres.meshx*mul_x + add_x
+        meshx = inres.meshx*mul_x + add_x
+        coord_modif = True
+    else:
+        meshx = inres.meshx
+
     if mul_y != 1. or add_y != 0.:
         print(" ~> modification of coord y: {}*y+{}".format(mul_y, add_y))
-    meshy = inres.meshy*mul_y + add_y
+        meshy = inres.meshy*mul_y + add_y
+        coord_modif = True
+    else:
+        meshy = inres.meshy
 
     if rotate is not None:
         if center:
@@ -374,6 +388,7 @@ def alter(input_file, output_file,
         y = np.sin(angle)*(meshx -rot_x) + np.cos(angle)*(meshy -rot_y)
         meshx = x + rot_x
         meshy = y + rot_y
+        coord_modif = True
 
     if proj is not None:
         try:
@@ -390,20 +405,32 @@ def alter(input_file, output_file,
         print(" ~> Projecting from {} to {}".format(in_proj.name,
                                                     out_proj.name))
         meshx, meshy = pyproj.transform(in_proj, out_proj, meshx, meshy)
+        coord_modif = True
 
     # converter mesh coordinates
     if sph2ll:
         print(" ~> Converting from spherical to Longitude/Latitude")
         meshx, meshy = spherical2longlat(meshx, meshy, longitude, latitude)
+        coord_modif = True
     if ll2sph:
         print(" ~> Converting from Longitude/Latitude to spherical")
         meshx, meshy = longlat2spherical(meshx, meshy, longitude, latitude)
+        coord_modif = True
     if ll2utm:
         print(" ~> Converting from Longitude/Latitude to UTM")
         meshx, meshy = longlat2utm(meshx, meshy, zone, zone_letter)
+        coord_modif = True
     if utm2ll:
         print(" ~> Converting from UTM to Longitude/Latitude")
         meshx, meshy = utm2longlat(meshx, meshy, zone, zone_letter)
+        coord_modif = True
+
+    if coord_modif and fformat == "SERAFIN" and auto_precision:
+        is_double = needs_double_precision(meshx, meshy, inres.ikle3)
+        if is_double:
+            print("WARNING:")
+            print("Changing format to SERAFIND because segment are too small")
+            fformat = "SERAFIND"
 
     # List of variable to keep vars (, separated)
     if in_vars is not None:
@@ -477,7 +504,8 @@ def alter(input_file, output_file,
     out_times = out_times*mul_time + add_time
 
     if mul_time != 1. or add_time != 0.:
-        print(" ~> modification of times: {}*time+{}".format(mul_time, add_time))
+        print(" ~> modification of times: {}*time+{}"\
+              .format(mul_time, add_time))
 
     # Compute out_bnd_file name
     if bnd_file is not None:

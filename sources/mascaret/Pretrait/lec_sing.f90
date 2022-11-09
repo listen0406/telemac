@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2021 EDF-CEREMA ==
+!== Copyright (C) 2000-2022 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -36,7 +36,7 @@ subroutine LEC_SING(    &
 ! PROGICIEL : MASCARET       S. MANDELKERN
 !                            F. ZAOUI
 !
-! VERSION : V8P3R0              EDF-CEREMA
+! VERSION : V8P4R0              EDF-CEREMA
 ! *********************************************************************
 
    !========================= Declarations ===========================
@@ -137,12 +137,15 @@ subroutine LEC_SING(    &
 
          Singularite(ising)%EtatEfface      = .FALSE.
 
-         pathNode = 'structureParametresSeuil/nom'
+         pathNode = 'structureParametresSeuil'
          if(ising.eq.1) then
-           Singularite(ising)%Nom = xcasReader(unitNum, pathNode, 0)
+           line = xcasReader(unitNum, pathNode, 0)
          else
-           Singularite(ising)%Nom = xcasReader(unitNum, pathNode, 1)
+           line = xcasReader(unitNum, pathNode, 1)
          endif
+
+         pathNode = 'nom'
+         Singularite(ising)%Nom = xcasReader(unitNum, pathNode, 2)
 
          pathNode = 'type'
          line = xcasReader(unitNum, pathNode, 2)

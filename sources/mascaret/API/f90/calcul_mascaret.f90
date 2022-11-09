@@ -1,4 +1,4 @@
-!== Copyright (C) 2000-2021 EDF-CEREMA ==
+!== Copyright (C) 2000-2022 EDF-CEREMA ==
 !
 !   This file is part of MASCARET.
 !
@@ -19,7 +19,7 @@
 ! *********************************************************************
 ! PROGICIEL : MASCARET       J.-M. LACOMBE
 !
-! VERSION : V8P3R0              EDF-CEREMA
+! VERSION : V8P4R0              EDF-CEREMA
 ! *********************************************************************
    !.................................................................................................................................
    ! Calcul d'un nouvel etat au "TpsFinal" en utilisant le modele courant et l'etat precedent
@@ -1315,6 +1315,7 @@ subroutine CALCUL_MASCARET(RetourErreur, Identifiant, TpsInitial, TpsFinal, PasT
             Etat%Tracer%BT_ANT(:) = Etat%Tracer%BT(:)
          endif
 
+         Modele%Tracer%DT_Trac = Etat%DT * dble(Modele%Tracer%FreqCouplage)
          call TRACER (                            &
             Etat%Tracer%CTraceur                , & ! Concentrations en traceurs
             Etat%Tracer%QT                      , & ! Debit,
