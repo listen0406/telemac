@@ -45,7 +45,7 @@ RUBRIQUE1 =
 'TREATMENT';'';''
 NIVEAU = 0
 AIDE =
-'Distance (en metres)en dessous de laquelle deux noeuds sont consideres
+'Distance (en metres) en dessous de laquelle deux noeuds sont consideres
 comme confondus par \stbtel, lors de la verification des resultats
 fournis par le mailleur. Lorsque deux noeuds sont confondus, l''un
 d''entre eux est elimine, et tous les noeuds du maillage sont
@@ -207,16 +207,16 @@ AIDE =
 'Nom du fichier additionnel. Ce fichier a une signification
 differente en fonction du mailleur choisi.
 \begin{itemize}
-\item Trigrid : Fichier contenant la table de connectivites
+\item Trigrid : fichier contenant la table de connectivites
 (obligatoire).
-\item Fasttabs : Fichier contenant les conditions limites (optionnel).
+\item Fasttabs : fichier contenant les conditions limites (optionnel).
 \end{itemize}'
 AIDE1 =
-'Name of the additionql file. The meaning of this file depend on the
+'Name of the additional file. The meaning of this file depend on the
 type of mesh generator.
 \begin{itemize}
-\item Trigrid : containing the connectivity table built (mandatory).
-\item Fasttabs  : boundary condition file built by Fasttabs (optional).
+\item Trigrid : file containing the connectivity table (mandatory).
+\item Fasttabs : boundary condition file built by Fasttabs (optional).
 \end{itemize}'
 /
 NOM = 'FORMAT DU FICHIER DE GEOMETRIE POUR TELEMAC'
@@ -244,14 +244,14 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Format du fichier qui contiendra le maillage, et qui servira pour
-les calculs \telemac{2D}. Si aucun format n''est donné il prendra
-soit le même format que le fichier universel si il est en
-SERAFIN/SERAFIND sinon SERAFIN'
+les calculs \telemac{2D}. Si aucun format n''est donne, il sera dans
+le meme format que le fichier universel s'il est en SERAFIN ou
+SERAFIND, sinon il sera en SERAFIN'
 AIDE1 =
 'Format of the file that will contain the mesh data,
 and to be used in \telemac{2D} computations.
 If no format is given it will take the format of the universal
-file (if it is SERAFIN file) SERAFIN otherwise'
+file (if it is a SERAFIN or SERAFIND file) SERAFIN otherwise'
 /
 NOM = 'FICHIER DE GEOMETRIE POUR TELEMAC'
 NOM1 = 'GEOMETRY FILE FOR TELEMAC'
@@ -271,7 +271,7 @@ AIDE =
 'Nom du fichier qui contiendra le maillage mis au format SELAFIN, et
 qui servira pour les calculs \telemac{2D}.'
 AIDE1 =
-'Name of the file that will contain the mesh data to SELAFIN format,
+'Name of the file that will contain the mesh data in SELAFIN format,
 and to be used in \telemac{2D} computations.'
 /
 NOM = 'FICHIER DES CONDITIONS AUX LIMITES'
@@ -378,7 +378,7 @@ AIDE =
 'Nom du fichier construit par le mailleur, a partir duquel \stbtel va
 travailler.'
 AIDE1 =
-'Name of the file created by the mesh generator, and from which \stbtel
+'Name of the file created by the mesh generator, from which \stbtel
 will work.'
 /
 NOM = 'DECOUPAGE DES TRIANGLES SURCONTRAINTS'
@@ -399,12 +399,12 @@ AIDE =
 sur une frontiere du domaine de calcul. La presence de tels triangles
 peut entrainer des instabilites lors des calculs realises par
 TELEMAC 2D.\\
-Cette option permet, en creant un noeud place au barycentre de des
+Cette option permet, en creant un noeud place au barycentre des
 triangles surcontraints, d''eviter de tels problemes.'
 AIDE1 =
 'An overstressed triangle is one whose three nodes are located along a
 boundary of the computational domain. The occurrence of such triangles
-may bring about instabilities in the computations made by TELEMAC 2D.
+may bring about instabilities in the computations made by TELEMAC 2D.\\
 Such problems can be prevented by this option, through the creation of
 a node at the geometric centres of the overstressed triangles.'
 /
@@ -812,7 +812,7 @@ RUBRIQUE1 =
 NIVEAU = 1
 AIDE =
 'Nombre max de segments qui contiennent le meme point.
-Cette valeur est à incrémentée si le code le demande.'
+Cette valeur est a incrementer si le code le demande.'
 AIDE1 =
 'Max number of segments containing the same point.
 This is to be increased if the code asks for it.'
@@ -1252,10 +1252,10 @@ RUBRIQUE1 =
 'CONVERTER INFO';'OUTPUT';''
 NIVEAU = 1
 AIDE =
-'Detection automatique de la precision des coordonnees et si besoin
- change le format de sortie en SERAFIND. On est considéré en double
+'Detection automatique de la precision des coordonnees et, si besoin,
+ change le format de sortie en SERAFIND. On est considere en double
  precision si la longueur d''un segment est inferieure a la precision
- du réel (i.e. $10^{-6}$).'
+ d''un reel (i.e. $10^{-6}$).'
 AIDE1 =
 'Automatic detection of the precision of the coordinates and change
  the output format to SERAFIND if necessary. It is considered double
