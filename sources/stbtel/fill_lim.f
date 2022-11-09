@@ -6,27 +6,18 @@
      &  HBOR,UBOR,VBOR,CHBORD,TBOR,ATBOR,BTBOR, NBOR, OLD_NBOR, KP1BOR)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL  V5.2                 J-M JANIN   (LNH) 30 87 72 84
-! ORIGINE   : TELEMAC
+! STBTEL  V5P2
 !***********************************************************************
 !
-!     FUNCTION  :  FILLS THE BOUNDARY CONDITIONS ARRAYS BASED ON THE
-!                  COARSER MESH INFORMATION
+!brief    Fills the boundary conditions arrays based on the
+!+           coarser mesh information
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | HBOR           | <->| PRESCRIBED DEPTH
-! | LIHBOR         | -->| TYPE OF BOUNDARY CONDITIONS ON DEPTH
-! | LITBOR         | -->| TYPE OF BOUNDARY CONDITIONS ON TRACERS
-! | LIUBOR         | -->| TYPE OF BOUNDARY CONDITIONS ON VELOCITY
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!----------------------------------------------------------------------
-! APPELE PAR : STBTEL
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| HBOR      | <->| Prescribed depth
+!| LIHBOR    | -->| Type of boundary conditions on depth
+!| LITBOR    | -->| Type of boundary conditions on tracers
+!| LIUBOR    | -->| Type of boundary conditions on velocity
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE BIEF
       USE DECLARATIONS_SPECIAL
@@ -60,8 +51,8 @@
       DOUBLE PRECISION :: OLD_BTBOR(NPTFR)
 
 
-      ! Check if the nbor of the original mesh has the same oredering as
-      ! the one in the refine mesh that went through ranbo
+! CHECK IF THE NBOR OF THE ORIGINAL MESH HAS THE SAME OREDERING AS
+! THE ONE IN THE REFINE MESH THAT WENT THROUGH RANBO
       REORDER = .FALSE.
       DO I=1,NPTFR
         IF (OLD_NBOR(I) .NE. NBOR(2*(I-1)+1)) THEN
@@ -115,12 +106,11 @@
 !
       DEALLOCATE(CONV)
 !
-!
-      ! Filling the point in the middle of each segment
+!     FILLING THE POINT IN THE MIDDLE OF EACH SEGMENT
       DO I=1,NPTFR
 
         P1 = 2*I-1
-        ! Using kp1bor to identify the next point (not 2*i+1 for i=nptfr)
+!     USING KP1BOR TO IDENTIFY THE NEXT POINT (NOT 2*I+1 FOR I=NPTFR)
         P2 = KP1BOR(2*I)
 !
         VAL_P1 = LIHBOR(P1)*1000 +
@@ -137,15 +127,15 @@
           VAL_P2 = VAL_P2 + LITBOR%ADR(1)%P%I(P2)*1
         ENDIF
 
-        ! If same type on each point apply the same type
+!       IF SAME TYPE ON EACH POINT APPLY THE SAME TYPE
         IF (VAL_P1.EQ.VAL_P2) THEN
           IDX = P1
-        ! If one of the points is a solid point taking that one
+!       IF ONE OF THE POINTS IS A SOLID POINT TAKING THAT ONE
         ELSE IF(LIHBOR(P1).EQ.2) THEN
           IDX = P1
         ELSEIF(LIHBOR(P2).EQ.2) THEN
           IDX = P2
-        ! Otherwise taking the smallest one
+!       OTHERWISE TAKING THE SMALLEST ONE
         ELSEIF(VAL_P1.LT.VAL_P2) THEN
           IDX = P1
         ELSE

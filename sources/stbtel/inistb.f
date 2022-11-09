@@ -5,52 +5,36 @@
      &(NPOIN1,TYPELE,MAILLE,PRECIS,NGEO,NSEC2,NSEC11,NSEC12)
 !
 !***********************************************************************
-! PROGICIEL : STBTEL V5.2            09/08/89    J.C. GALLAND
+!   STBTEL V5P1
 !***********************************************************************
 !
-!   FONCTION  : RECHERCHE LES NOMBRES TOTAUX DE NOEUDS ET D'ELEMENTS DU
-!               MAILLAGE DANS LE FICHIER UNIVERSEL DE SUPERTAB
+!brief    Count the actual number of nodes and elemnts of a
+!+           SUPERTAB universal file
 !
-!-----------------------------------------------------------------------
-!                             ARGUMENTS
-! .________________.____.______________________________________________
-! |      NOM       |MODE|                   ROLE
-! |________________|____|______________________________________________
-! | NPOIN1         |<-- | NOMBRE REEL DE POINTS DU MAILLAGE
-! |                |    | (NPOIN REPRESENTE L'INDICE MAX DES NOEUDS CAR
-! |                |    | SUPERTAB LAISSE DES TROUS DANS LA NUMEROTATION
-! | TYPELE         |<-- | TYPE D'ELEMENTS
-! | MAILLE         |<-- | NOM DU MAILLEUR
-! | PRECIS         |<-- | FORMAT DE LECTURE DES COORDONNEES DES NOEUDS
-! |________________|____|______________________________________________
-! | COMMON:        |    |
-! |  GEO:          |    |
-! |    MESH        |<-- | TYPE DES ELEMENTS DU MAILLAGE
-! |    NDP         | -->| NOMBRE DE NOEUDS PAR ELEMENTS
-! |    NPOIN       |<-- | NOMBRE TOTAL DE NOEUDS DU MAILLAGE
-! |    NELEM       |<-- | NOMBRE TOTAL D'ELEMENTS DU MAILLAGE
-! |    NPMAX       | -->| DIMENSION EFFECTIVE DES TABLEAUX X ET Y
-! |                |    | (NPMAX = NPOIN + 0.1*NELEM)
-! |    NELMAX      | -->| DIMENSION EFFECTIVE DES TABLEAUX CONCERNANT
-! |                |    | LES ELEMENTS (NELMAX = NELEM + 0.2*NELEM)
-! |  FICH:         |    |
-! |    NRES        |--> | NUMERO DU CANAL DU FICHIER DE SERAFIN
-! |    NGEO       |--> | NUMERO DU CANAL DU FICHIER MAILLEUR
-! |    NLIM      |--> | NUMERO DU CANAL DU FICHIER DYNAM DE TELEMAC
-! |    NFO1      |--> | NUMERO DU CANAL DU FICHIER TRIANGLE TRIGRID
-! |  SECT:         |    |
-! |    NSEC11      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |    | (LECTURE EN SIMPLE PRECISION)
-! |    NSEC12      |--> | INDICATEUR DU SECTEUR CONTENANT LES NOEUDS
-! |                |    | (LECTURE EN DOUBLE PRECISION)
-! |    NSEC2       |--> | INDICATEUR DU SECTEUR CONTENANT LES ELEMENTS
-! |    NSEC3       |--> | INDICATEUR DU SECTEUR CONTENANT LE TITRE
-! |________________|____|______________________________________________
-! MODE : -->(DONNEE NON MODIFIEE), <--(RESULTAT), <-->(DONNEE MODIFIEE)
-!-----------------------------------------------------------------------
-! APPELE PAR : HOMERE
-! APPEL DE : -
-!***********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!| NPOIN1      |<--| Actual number of nodes in the mesh
+!|             |   | (npoin is the max node index because supertab
+!|             |   |  keeps holes in its node numbering
+!| TYPELE      |-->| Element types
+!| MESH        |<--| Mesh
+!| NDP         |-->| Number of nodes per element
+!| NPOIN       |<--| Total number of nodes in the mesh
+!| NELEM       |<--| Total number of element in the mesh
+!| NPMAX       |-->| Actual size of the node-based x and y arrays
+!|             |   | (npmax = npoin + 0.1*nelem)
+!| NELMAX      |-->| Actual size of the element6based arrays
+!|             |   | (nelmax = nelem + 0.2*nelem)
+!| NRES        |-->| Index refering to the serafin file
+!| NGEO        |-->| Index refering to the mesh generator file
+!| NLIM        |-->| Index refering to the dynam file
+!| NFO1        |-->| Index refering to the triangle trigrid file
+!| NSEC11      |-->| Index refering to the area including the nodes
+!|             |   |  (simple precision)
+!| NSEC12      |-->| Index refering to the area including the nodes
+!|             |   |  (double precision)
+!| NSEC2       |-->| Index refering to the area including elements
+!| NSEC3       |-->| Index refering to the area including the title
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_STBTEL, ONLY: NELEM,MESH,NDP,NPOIN
@@ -71,11 +55,8 @@
       CHARACTER(LEN=2)  MOINS1
       CHARACTER(LEN=4)  BLANC*4
 !
-! COMMON
-!
-!
 !=======================================================================
-! INITIALISATION
+!     INITIALISATION
 !=======================================================================
 !
       REWIND NGEO
@@ -87,8 +68,7 @@
       INDIC2  = 0
 !
 !=======================================================================
-! LECTURE SEQUENTIELLE DU FICHIER ET RECHERCHE DES INDICATEURS
-! NSEC1 ET NSEC2
+!     READING THE FILE AND LOOKING FOR THE NUMBERS NSEC1 AND NSEC2
 !=======================================================================
 !
  10   READ(NGEO,1000,ERR=110,END=120) BLANC,MOINS1
@@ -100,10 +80,10 @@
         GOTO 20
 !
 !=======================================================================
-! NOMBRE DE POINTS
+!     NUMBER OF NODES
 !=======================================================================
 !
-! LECTURE EN SIMPLE PRECISION
+!     READING IN SINGLE PRECISION
 !
       ELSE IF (NSEC.EQ.NSEC11) THEN
         INDI11 = 1
@@ -119,7 +99,7 @@
           GOTO 50
         ENDIF
 !
-! LECTURE EN DOUBLE PRECISION
+!     READING IN DOUBLE PRECISION
 !
       ELSE IF (NSEC.EQ.NSEC12) THEN
         INDI12 = 1
@@ -139,16 +119,16 @@
         GOTO 31
 !
 !=======================================================================
-! NOMBRE ET TYPE D'ELEMENTS
+!     NUMBER AND TYPE OF ELEMENTS
 !=======================================================================
 !
       ELSE IF (NSEC.EQ.NSEC2) THEN
         INDIC2 = 1
         IF (MAILLE.EQ.'SUPERTAB4') THEN
-!  LECTURE AU FORMAT SUPERTAB VERSION 4
+!     FORMAT SUPERTAB VERSION 4
           READ(NGEO,3000,ERR=110,END=120) N1,N2,MESH
         ELSE
-!  LECTURE AU FORMAT SUPERTAB VERSION 6
+!     FORMAT SUPERTAB VERSION 6
           READ(NGEO,3000,ERR=110,END=120) N1,MESH,N2
         ENDIF
         NELEM = 1
@@ -180,7 +160,7 @@
  60   CONTINUE
 !
 !=======================================================================
-! AFFECTATION DES VALEURS LUES AUX VARIABLES CONCERNEES
+!     SETTING VALUES READ TO RELEVANT VARIABLES
 !=======================================================================
 !
       IF (INDI11.EQ.1) PRECIS='SIMPLE'
@@ -191,7 +171,7 @@
       NPOIN = NPOIN2
 !
 !=======================================================================
-! MISE DES VALEURS DE MESH AU STANDARD TELEMAC
+!     SETTING MESH VARIABLES TO THE TELEMAC STANDARD
 !=======================================================================
 !
       IF (MESH.EQ.94) THEN
@@ -209,7 +189,7 @@
       ENDIF
 !
 !=======================================================================
-! IMPRESSION DES RESULTATS
+!     LISTING RESULTS
 !=======================================================================
 !
  4100 FORMAT(//,'****************************************',/,
