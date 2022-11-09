@@ -14,6 +14,13 @@ GAIA: fix wrong use of AC and DCLA
 Python: fix problem in TelemacCas Python class for long path file string in
 steering file.
 
+Python: it is now possible to make a local refinement with converter.py
+refine option by giving a GIS file containing one polygon (.shp file for
+example)
+
+STBTEL: Algorithm to detect nodes inside a given polygon has been replaced
+ by bief inpoly function to avoid limitation for concave polygons.
+
 TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
 at open boundaries
 

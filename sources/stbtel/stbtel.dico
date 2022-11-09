@@ -835,16 +835,19 @@ AIDE =
 permet de definir le nombre de sommets du polygone a l''interieur
 duquel le maillage sera effectivement raffine.\\
 \begin{WarningBlock}{Attention:}
-Ce polygone doit etre convexe et les coordonnees des
-sommets donnes dans l''ordre trigonometrique.
+Attention à ne pas faire plusieurs fois le raffinement avec la meme
+zone car les mailles de frontiere a la zone vont etre divisees en des
+mailles de plus en plus plates au fur et a mesure des raffinements.
 \end{WarningBlock}'
 AIDE1 =
 'When you want to refine a piece of the mesh, this key-word fixes
 the number of vertices of a polygon inside of which the mesh will be
 finally refined.\\
 \begin{WarningBlock}{ATTENTION:}
-This polygon should have a convex shape and the coordinates
-of the vertices be given with an anti clock wise order.
+Beware to not execute a refinement several times on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
 \end{WarningBlock}'
 /
 NOM = 'ABSCISSES DES SOMMETS DU POLYGONE DE RAFFINEMENT'
@@ -867,16 +870,19 @@ AIDE =
 permet de definir les abscisses des sommets du polygone a l''interieur
 duquel le maillage sera effectivement raffine.\\
 \begin{WarningBlock}{Attention :}
-ce polygone doit etre convexe et les coordonnees des
-sommets donnes dans l''ordre trigonometrique.
+Attention a ne pas faire plusieurs fois le raffinement avec la meme
+zone car les mailles de frontiere a la zone vont etre divisees en des
+mailles de plus en plus plates au fur et a mesure des raffinements.
 \end{WarningBlock}'
 AIDE1 =
 'When you want to refine a piece of the mesh, this key-word fixes
 the abscissae of the vertices of a polygon inside of which the mesh
 will be finally refined.\\
 \begin{WarningBlock}{Warning:}
-This polygon should have a convex shape and the coordinates
-of the vertices be given with an anti clock wise order.
+Beware to not execute multiple times refinement on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
 \end{WarningBlock}'
 /
 NOM = 'ORDONNEES DES SOMMETS DU POLYGONE DE RAFFINEMENT'
@@ -899,16 +905,19 @@ AIDE =
 permet de definir les ordonnees des sommets du polygone a l''interieur
 duquel le maillage sera effectivement raffine.\\
 \begin{WarningBlock}{Attention :}
-ce polygone doit etre convexe et les coordonnees des
-sommets donnes dans l''ordre trigonometrique.
+Attention a ne pas faire plusieurs fois le raffinement avec la meme
+zone car les mailles de frontiere a la zone vont etre divisees en des
+mailles de plus en plus plates au fur et a mesure des raffinements.
 \end{WarningBlock}'
 AIDE1 =
 'When you want to refine a piece of the mesh, this key-word fixes
 the ordinates of the vertices of a polygon inside of which the mesh
 will be finally refined.\\
 \begin{WarningBlock}{Warning:}
-This polygon should have a convex shape and the coordinates
-of the vertices be given with an anti clock wise order.
+Beware to not execute the refinement several times on the same local
+zone because this will cause flat cells in the cells crossed by the
+polygon delimiting the refinement zone (these bording cells will be
+divided at each refinement without creation of central nodes in it).
 \end{WarningBlock}'
 /
 ////////////////////////////////////////////////////////////////////////

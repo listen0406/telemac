@@ -2,7 +2,7 @@
                         SUBROUTINE DIVISE
 !                       *****************
 !
-     &(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,SOM2,INDICP,INDICE,
+     &(X,Y,IKLE,NCOLOR,NPOIN,NELEM,NELMAX,NSOM2,INDICP,INDICE,
      & SHP,ELT,NPMAX,CORR,LEVEL)
 !
 !***********************************************************************
@@ -44,8 +44,9 @@
 ! APPELE PAR : STBTEL
 !***********************************************************************
 !
+      USE BIEF
       USE DECLARATIONS_SPECIAL
-      USE DECLARATIONS_STBTEL, ONLY : MAX_SEG_PER_POINT
+      USE DECLARATIONS_STBTEL, ONLY : MAX_SEG_PER_POINT, SOM2
 !
       IMPLICIT NONE
 !
@@ -56,7 +57,6 @@
       INTEGER, INTENT(INOUT) :: NPOIN,NELEM
       INTEGER, INTENT(INOUT) :: IKLE(NELMAX,*),INDICP(*),INDICE(*)
       INTEGER, INTENT(INOUT) :: NCOLOR(*)
-      DOUBLE PRECISION, INTENT(IN) :: SOM2(10,2)
       DOUBLE PRECISION, INTENT(INOUT) :: X(*),Y(*),SHP(NPMAX,3)
 !     OPTIONAL ARGUMENTS
       INTEGER, INTENT(INOUT), OPTIONAL :: CORR(NELMAX,*)
@@ -68,7 +68,7 @@
       INTEGER ISEG1, ISEG2, ISEG3
       INTEGER :: NEW_ELEM, NEW_POIN
       INTEGER :: ISEG,NO(3),NP(3),NEXT(3),I
-      DOUBLE PRECISION DX,DY
+      DOUBLE PRECISION XSOM2(NSOM2), YSOM2(NSOM2)
       LOGICAL FOUND
       PARAMETER ( NEXT = (/ 2,3,1 /) )
 !
@@ -86,16 +86,16 @@
 !
         SHP = -1
         ELT = -1
-        DO IPOIN = 1,NPOIN
-          INDICP(IPOIN) = 1
+        DO I = 1, NSOM2
+          XSOM2(I) = SOM2(I,1)
+          YSOM2(I) = SOM2(I,2)
         ENDDO
-        DO ISOM = 1,NSOM2
-          DX = SOM2(ISOM+1,1) - SOM2(ISOM,1)
-          DY = SOM2(ISOM+1,2) - SOM2(ISOM,2)
-          DO IPOIN = 1,NPOIN
-            IF (DX*(Y(IPOIN)-SOM2(ISOM,2)).LT.
-     &          DY*(X(IPOIN)-SOM2(ISOM,1))) INDICP(IPOIN) = 0
-          ENDDO
+        DO IPOIN = 1,NPOIN
+          IF (INPOLY(X(IPOIN),Y(IPOIN),XSOM2,YSOM2,NSOM2))THEN
+            INDICP(IPOIN) = 1
+          ELSE
+            INDICP(IPOIN) = 0
+          ENDIF
         ENDDO
 !
         DO IELEM = 1,NELEM
