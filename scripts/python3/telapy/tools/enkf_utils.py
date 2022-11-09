@@ -209,20 +209,34 @@ class GaussianAnamorphosis:
         @cut_off (float) minimal distance from min or max under which the values are replaced by a normal distribution
         """
 
+        self.minval = minval
+        self.maxval = maxval
+        self.cut_off = cut_off
+        self.cut_uni = False
         if cut_off is not None and cut_off > 0.:
             self.cut_off = cut_off
             self.cut_min = 1.e-15
             self.minval = minval
             self.maxval = maxval
             if self.minval is not None:
-                min_sample = np.random.uniform(low=self.minval + self.cut_min,
-                                               high=self.minval + self.cut_off,
-                                               size=(sample < self.minval + self.cut_off).sum())
+                if self.cut_uni:
+                    min_sample = np.random.uniform(low=self.minval + self.cut_min,
+                                                   high=self.minval + self.cut_off,
+                                                   size=(sample < self.minval + self.cut_off).sum())
+                else:
+                    min_sample = np.linspace(start=self.minval + self.cut_min,
+                                             stop=self.minval + self.cut_off,
+                                             num=(sample < self.minval + self.cut_off).sum())
                 sample[sample < self.minval + self.cut_off] = min_sample
             if self.maxval is not None:
-                max_sample = np.random.uniform(low=self.maxval - self.cut_off,
-                                               high=self.maxval - self.cut_min,
-                                               size=(sample > self.maxval - self.cut_off).sum())
+                if self.cut_uni:
+                    max_sample = np.random.uniform(low=self.maxval - self.cut_off,
+                                                   high=self.maxval - self.cut_min,
+                                                   size=(sample > self.maxval - self.cut_off).sum())
+                else:
+                    max_sample = np.linspace(start=self.maxval - self.cut_off,
+                                             stop=self.maxval - self.cut_min,
+                                             num=(sample > self.maxval - self.cut_off).sum())
                 sample[sample > self.maxval - self.cut_off] = max_sample
 
         x = np.sort(sample)
@@ -260,14 +274,24 @@ class GaussianAnamorphosis:
 
         if x.size > 1 and self.cut_off is not None and self.cut_off > 0.:
             if self.minval is not None:
-                min_sample = np.random.uniform(low=self.minval + self.cut_min,
-                                               high=self.minval + self.cut_off,
-                                               size=(x < self.minval + self.cut_off).sum())
+                if self.cut_uni:
+                    min_sample = np.random.uniform(low=self.minval + self.cut_min,
+                                                   high=self.minval + self.cut_off,
+                                                   size=(x < self.minval + self.cut_off).sum())
+                else:
+                    min_sample = np.linspace(start=self.minval + self.cut_min,
+                                             stop=self.minval + self.cut_off,
+                                             num=(x < self.minval + self.cut_off).sum())
                 x[x < self.minval + self.cut_off] = min_sample
             if self.maxval is not None:
-                max_sample = np.random.uniform(low=self.maxval - self.cut_off,
-                                               high=self.maxval - self.cut_min,
-                                               size=(x > self.maxval - self.cut_off).sum())
+                if self.cut_uni:
+                    max_sample = np.random.uniform(low=self.maxval - self.cut_off,
+                                                   high=self.maxval - self.cut_min,
+                                                   size=(x > self.maxval - self.cut_off).sum())
+                else:
+                    max_sample = np.linspace(start=self.maxval - self.cut_off,
+                                             stop=self.maxval - self.cut_min,
+                                             num=(x > self.maxval - self.cut_off).sum())
                 x[x > self.maxval - self.cut_off] = max_sample
         return np.interp(x,self.phys,self.gauss)
 
