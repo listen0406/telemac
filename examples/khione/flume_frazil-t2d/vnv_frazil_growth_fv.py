@@ -47,7 +47,7 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Implicit thermal growth
-        self.check_epsilons('vnv_2:T2DRES', 'f2d_growth_explicit_fv.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:T2DRES', 'f2d_growth_explicit_fv.slf', eps=[1.E-5])
         self.check_epsilons('vnv_3:T2DRES', 'f2d_growth_explicit_fv.slf', eps=[1.E-3])
         self.check_epsilons('vnv_2:T2DRES', 'vnv_3:T2DRES', eps=[1.E-3])
 
