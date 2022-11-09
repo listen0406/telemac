@@ -609,7 +609,7 @@ subroutine STO_OPTHYCA( &
 
          num_sect = SectionStoEff(isec)
 
-         write(ul,"(F12.1,';','""',i2,'""',';','""',i5,'""')",advance='NO') &
+         write(ul,"(F12.3,';','""',i2,'""',';','""',i5,'""')",advance='NO') &
             TEMPS , NUM_BIEF_S(Connect, num_sect, Erreur) , num_sect
 
          do ivar = 1 , NB_TOT_VAR
@@ -648,7 +648,7 @@ subroutine STO_OPTHYCA( &
 
          num_sect = SectionStoEff(isec)
 
-         write(ul,"(F12.1,';','""',i2,'""',';','""',i5,'""')",advance='NO') &
+         write(ul,"(F12.3,';','""',i2,'""',';','""',i5,'""')",advance='NO') &
             TEMPS, NUM_BIEF_S(Connect, num_sect, Erreur), num_sect
 
          do ivar = 1 , NB_TOT_VAR

@@ -10,7 +10,7 @@ Subroutine  LecParamSedim ( &
   CnuxV             , & ! Coefficient de diffusion vases
   CnuxS             , & ! Coefficient de diffusion sables
   ConsConv          , & ! parametres schema de convection
-!  FracH             , & ! MS2018: nouvelle variable, clipping evolution pourcentage de la hauteur d eau
+  NbProf            , & ! Number of profiles
   MOTINT            , &
   MOTREA            , &
   MOTCAR            , &
@@ -80,15 +80,22 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   type(COUCHE_T), dimension(:), pointer       :: CoucheSed
   type(CONSTANTES_TRACER_T)   , intent(  out) :: ConsConv
 
-! MS2018: Nouvelles variables
-!  real(DOUBLE)               , intent(  out) :: FracH
+  integer                     , intent(in   ) :: NbProf
 
 ! Variables locales
+  real(DOUBLE) :: d16, dm, d84
   integer      :: ModeParamSedim ! Mode d'entree des parametres sedimentaires
                                  ! (par fichier ou par l'interface)
   integer      :: iCouche        ! Compteur de couche
   real(DOUBLE) :: ValSum         ! Sum of values for making tests
-  integer      :: ib, i          ! PU2017 : Mise en commentaire de nbtrac
+  integer      :: ib             ! PU2017 : Mise en commentaire de nbtrac
+  integer      :: UI             ! Unit for granulometry space variation file
+  integer      :: CODE_MSG       ! Return integer of Fortran Open functio integer
+  logical      :: EXISTING       ! Variable used to inquire the existence of file unit
+  integer      :: I              ! iterator
+  character(len=255) :: LINE     ! string to store file lines
+  character(len=255) :: KEYWORD, BIEFNAME, PROFNAME
+  real(DOUBLE) :: ABSCPROF, GRAINSIZE, MORPHO_WIDTH
 
 ! Traitement des erreurs
   integer   :: retour   ! Code de retour de la fonction read
@@ -127,7 +134,11 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
   Erreur%Numero = 0
 !  arbredappel_old = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>LecParamSedim'
-
+  allocate(MORPHO_INV_WIDTHS(NbProf), STAT=retour)
+  allocate(LONG_D50_SIZES(NbProf), STAT=retour)
+  allocate(LONG_DM_SIZES(NbProf), STAT=retour)
+  allocate(LONG_D16_SIZES(NbProf), STAT=retour)
+  allocate(LONG_D84_SIZES(NbProf), STAT=retour)
 !  If(ImpressionSedim) write(UniteListing,2000)
 
 !=========================================================================
@@ -248,6 +259,8 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
       dm = 1.1 * CoucheSed(1)%D50
       warning = 1
     ENDIF
+        Erreur%ft_c = err_408c
+
 
     IF (d16 == 0.0) THEN
       d16 = 0.5 * CoucheSed(1)%D50
@@ -380,6 +393,115 @@ use M_TRAITER_ERREUR_I    ! Traitement de l'erreur
 
     recking_morpho = MOTINT(ADRESS(1,681))
     recking_q_star_option = MOTLOG(ADRESS(3,682))
+
+    !granulometry and morphological width spatial variation options
+    !--------------------------------------------------------------
+    granulometry_option = MOTLOG(ADRESS(3, 683))
+    morphological_width_option = MOTLOG(ADRESS(3, 684))
+
+    IF (granulometry_option .OR. morphological_width_option) THEN
+      granulo_var_filename = MOTCAR(ADRESS(4, 638))
+      IF (granulo_var_filename .EQ. ' ') THEN
+        Erreur%Numero = 408
+        Erreur%ft   = err_408
+        Erreur%ft_c = err_408c
+        call TRAITER_ERREUR (Erreur, 'Le fichier pour la granulometrie', 'un nom de fichier')
+      ENDIF
+
+      DO UI = 10, 99 ! find a free lecture unit
+         INQUIRE(UNIT = UI, OPENED = EXISTING)
+         IF(.NOT.EXISTING) EXIT
+      END DO
+
+      OPEN(UNIT = UI, FILE = granulo_var_filename, ACTION = 'READ', &
+           STATUS = 'OLD', POSITION = 'REWIND', IOSTAT = CODE_MSG)
+
+      IF (CODE_MSG /= 0) THEN
+        Erreur%Numero = 3
+        Erreur%ft     = err_3
+        Erreur%ft_c   = err_3c
+        call TRAITER_ERREUR( Erreur , granulo_var_filename )
+        stop 1
+      ENDIF
+
+      LOOP_GRAIN_SIZE_VAR: DO I = 1, NbProf
+        READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
+        DO WHILE (CODE_MSG == 0 .AND. INDEX(LINE, "#") == 1)
+           READ(UI, '(A)', IOSTAT = CODE_MSG) LINE
+        END DO
+        ! check the present of the keyword "PROFIL", "Profil", "profil
+        EXISTING = INDEX(LINE, "PROFIL") > 0 &
+             .OR. INDEX(LINE, "Profil") > 0 &
+             .OR. INDEX(LINE, "profil") > 0
+        IF(.NOT. EXISTING) STOP "ERROR: KEYWORD PROFIL/Profil/profil &
+          NOT FOUND AT THE BEGINNING OF THE LINES OF GRANULOMETRY AND &
+          MORPHOLOGICAL FILE"
+        SELECT CASE(STRING_ARGUMENT_COUNT(LINE))
+
+          ! Only d50 or only morphological width
+          CASE(5)
+            IF (granulometry_option .EQV. .TRUE.) THEN
+              READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                  ABSCPROF, LONG_D50_SIZES(I)
+
+              LONG_DM_SIZES(I) = 1.1 * LONG_D50_SIZES(I)
+              LONG_D16_SIZES(I) = 0.5 * LONG_D50_SIZES(I)
+              LONG_D84_SIZES(I) = 2.1 * LONG_D50_SIZES(I)
+
+            ELSE IF (morphological_width_option .EQV. .TRUE.) THEN
+              READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                  ABSCPROF, MORPHO_WIDTH
+
+              IF (MORPHO_WIDTH .LE. 0.D0) STOP "ERROR: MORPHOLOGICAL WIDTHS SHALL BE &
+                GREATER THAN 0"
+              MORPHO_INV_WIDTHS(I) = 1 / MORPHO_WIDTH
+
+              LONG_D50_SIZES(I) = CoucheSed(1)%D50
+              LONG_DM_SIZES(I) = dm
+              LONG_D16_SIZES(I) = d16
+              LONG_D84_SIZES(I) = d84
+
+            ENDIF
+
+          ! only d50 and morphological width
+          CASE(6)
+            READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                ABSCPROF, MORPHO_WIDTH, LONG_D50_SIZES(I)
+
+              IF (MORPHO_WIDTH .LE. 0.D0) STOP "ERROR: MORPHOLOGICAL WIDTHS SHALL BE &
+                GREATER THAN 0"
+              MORPHO_INV_WIDTHS(I) = 1 / MORPHO_WIDTH
+
+              LONG_DM_SIZES(I) = 1.1 * LONG_D50_SIZES(I)
+              LONG_D16_SIZES(I) = 0.5 * LONG_D50_SIZES(I)
+              LONG_D84_SIZES(I) = 2.1 * LONG_D50_SIZES(I)
+
+          ! only grain sizes
+          CASE(8)
+            READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                ABSCPROF, LONG_D50_SIZES(I), LONG_DM_SIZES(I), &
+                LONG_D16_SIZES(I), LONG_D84_SIZES(I)
+
+          ! all grain sizes and morphlogical width
+          CASE(9)
+            READ(LINE, * , IOSTAT = CODE_MSG) KEYWORD, BIEFNAME, PROFNAME, &
+                ABSCPROF, MORPHO_WIDTH, LONG_D50_SIZES(I), LONG_DM_SIZES(I), &
+                LONG_D16_SIZES(I), LONG_D84_SIZES(I)
+
+              IF (MORPHO_WIDTH .LE. 0.D0) STOP "ERROR: MORPHOLOGICAL WIDTHS SHALL BE &
+                GREATER THAN 0"
+              MORPHO_INV_WIDTHS(I) = 1 / MORPHO_WIDTH
+
+        END SELECT
+      END DO LOOP_GRAIN_SIZE_VAR
+    ELSE
+      LOOP_GRAIN_SIZE: DO I = 1, NbProf
+        LONG_D50_SIZES(I) = CoucheSed(1)%D50
+        LONG_DM_SIZES(I) = dm
+        LONG_D16_SIZES(I) = d16
+        LONG_D84_SIZES(I) = d84
+      END DO LOOP_GRAIN_SIZE
+    ENDIF
 
     !coefficient de diffusion
     !------------------------
