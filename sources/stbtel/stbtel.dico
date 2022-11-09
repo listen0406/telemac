@@ -1254,8 +1254,8 @@ NIVEAU = 1
 AIDE =
 'Detection automatique de la precision des coordonnees et si besoin
  change le format de sortie en SERAFIND. On est considéré en double
- precision si la longueur d'un segment est inferieure a la precision
- de real (i.e. $10^{-6}$).'
+ precision si la longueur d''un segment est inferieure a la precision
+ du réel (i.e. $10^{-6}$).'
 AIDE1 =
 'Automatic detection of the precision of the coordinates and change
  the output format to SERAFIND if necessary. It is considered double
