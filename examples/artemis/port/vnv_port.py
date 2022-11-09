@@ -108,6 +108,7 @@ class VnvStudy(AbstractVnvStudy):
                    filled_contours=True,
                    cmap_name='viridis',
                    fig_size=(12, 8),
+                   cbar_label='Wave height (m)',
                    fig_name='img/WaveHeight')
 
 
