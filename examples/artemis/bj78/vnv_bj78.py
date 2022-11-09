@@ -75,13 +75,24 @@ class VnvStudy(AbstractVnvStudy):
         vnv_1_artres = self.get_study_file('vnv_1:ARTRES')
         res_vnv_1_artres = TelemacFile(vnv_1_artres)
         vnv_1_artgeo = self.get_study_file('vnv_1:ARTGEO')
-        res_vnv_1_artgeo = TelemacFile(vnv_1_artgeo)
+        bnd_artgeo = self.get_study_file('vnv_1:ARTCLI')
+        res_vnv_1_artgeo = TelemacFile(vnv_1_artgeo, bnd_file=bnd_artgeo)
+
+
+        # Plotting WAVE HEIGHT over polyline over records 0
+        vnv_plot1d_polylines(\
+                'BOTTOM',
+                res_vnv_1_artres,
+                legend_labels="bottom",
+                poly=[[-6, 0.4], [14, 0.4]],
+                fig_size=(10, 7),
+                fig_name='img/Section_bottom')
 
         # Plotting WAVE HEIGHT over polyline over records 0
         vnv_plot1d_polylines(\
                 'WAVE HEIGHT',
                 res_vnv_1_artres,
-                legend_labels="wave hight at t=0.0s",
+                legend_labels="wave height at t=0.0s",
                 poly=[[-6, 0.4], [14, 0.4]],
                 fig_size=(10, 7),
                 fig_name='img/Section')
@@ -90,7 +101,7 @@ class VnvStudy(AbstractVnvStudy):
         vnv_plot2d('',
                    res_vnv_1_artgeo,
                    plot_mesh=True,
-                   fig_size=(10, 3),
+                   aspect_ratio='equal',
                    fig_name='img/Mesh')
 
 
