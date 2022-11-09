@@ -3,24 +3,17 @@
 !                       *********************
 !
 !***********************************************************************
-!  STBTEL VERSION 7.0     19/02/2009   J-M HERVOUET (LNH) 01 30 87 80 18
-!
+!  STBTEL V7P0
 !***********************************************************************
 !
-!     FONCTIONS:
-!     ==========
+!brief
+!+      1) Loading all data necessary to allocate pointers:
+!+         CAS file and GEO file
+!+
+!+      2) Call STBTEL
+!+
 !
-! 1)  ACQUISITION DE TOUTES LES DONNEES NECESSAIRES
-!     AU CALCUL DES POINTEURS: FICHIER CAS + PARTIELLEMENT LA GEOMETRIE
-!
-! 2)  APPEL DU SOUS-PROGRAMME STBTEL.
-!
-!
-!-----------------------------------------------------------------------
-!
-! SOUS-PROGRAMMES APPELES : LECDON , POINT , STBTEL
-!
-!**********************************************************************
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
 !     USE BIEF
       USE DECLARATIONS_TELEMAC
@@ -112,19 +105,19 @@
 !
       TDEB = TIME_IN_SECONDS()
 !
-!     ENTETE SUR LISTING
+!     LISTING HEADER
 !
       CALL PRINT_HEADER(CODE,'                        ')
 !
 !=======================================================================
-! LECTURE DU FICHIER CAS
+!     READING THE CAS FILE
 !=======================================================================
 !
       OPEN(NCLE , FILE=FORTXY(NCLE) , FORM='FORMATTED'  ,ACTION='READ')
       OPEN(NCAS , FILE=FORTXY(NCAS) , FORM='FORMATTED'  ,ACTION='READ')
       CALL LECDON_STBTEL
 
-! CHECK IF WE SWITCH TO THE CONVERTER PROGRAM
+!     CHECK IF WE SWITCH TO THE CONVERTER PROGRAM
       IF(CONVER) THEN
         IF (BOUNDFILE.EQ.' ')  FORTXY(NBND) = ' '
         IF (LOGFILE.EQ.' ')    FORTXY(NLOG) = ' '
@@ -136,7 +129,7 @@
         GOTO 666
       ENDIF
 !
-!     LE FICHIER UNIVERSEL EST DE TYPE BINAIRE OU FORMATE
+!     THE UNIVERSAL FILE IS OF BINARY TYPE OR FORMATTED
 !
       IF(MAILLE.EQ.'SIMAIL') THEN
         OPEN(NGEO,FILE=FORTXY(NGEO), FORM='UNFORMATTED')
@@ -148,13 +141,13 @@
       ENDIF
 !
 !=======================================================================
-! OUVERTURE DES FICHIERS
+!     OPENING FILES
 !=======================================================================
 !
-      ! In case the output format was not specified using fformat (that
-      ! by default is SERAFIN) and if the input file is SERAFIN it will
-      ! be the same format as the input file (fformat will be replace by
-      ! the format of the file when we open it)
+!     IN CASE THE OUTPUT FORMAT WAS NOT SPECIFIED USING FFORMAT (THAT
+!     BY DEFAULT IS SERAFIN) AND IF THE INPUT FILE IS SERAFIN IT WILL
+!     BE THE SAME FORMAT AS THE INPUT FILE (FFORMAT WILL BE REPLACE BY
+!     THE FORMAT OF THE FILE WHEN WE OPEN IT)
       IF (OUT_FORMAT == '') THEN
         OUT_FORMAT = FFORMAT
       ENDIF
@@ -207,7 +200,7 @@
         CALL CHECK_CALL(IERR, 'OPEN_MESH:NFO1')
       ENDIF
 !
-! CANAUX DU FICHIER FOND1 ET SUIVANTS
+!     FILE UNITS: FOND1 AND FOLLOWING
 !
       IF(NBFOND.NE.0) THEN
         NFOND(1) = 23
@@ -218,11 +211,11 @@
       ENDIF
 !
 !=======================================================================
-! INITIALISATION : RECHERCHE DES NOMBRES DE POINTS , D'ELEMENTS ET
-!                  DU TYPE DES ELEMENTS
+!     INITIALISATION : GATHER NUMBER OF POINTS, OF ELEMENTS AND
+!                  OF TYPES OF ELEMENTS
 !=======================================================================
 !
-! INITIALISATION DE LA LONGUEUR DU TABLEAU NOP5 A 1
+!     INITIALISATION OF THE LENGTH OF THE ARRAY NOP5 TO 1
 !
       INOP5 = 1
       NSFOND = 0
@@ -244,19 +237,19 @@
       ENDIF
 !
 !=======================================================================
-! DEFINITION DES POINTEURS
+!     DEFINITION OF POINTERS
 !=======================================================================
 !
       CALL POINT_STBTEL
 !
 !=======================================================================
-! APPEL DU PROGRAMME GENERAL
+!     CALL MAIN PROGRAM
 !=======================================================================
 !
       CALL STBTEL(NPOIN1,TYPELE,NFOND,PRECIS,NSFOND,TITRE)
 !
 !=======================================================================
-! FERMETURE DES FICHIERS
+!     CLOSING FILES
 !=======================================================================
 !
       IF(NOMLIM(1:1).NE.' ') then
