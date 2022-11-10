@@ -15,7 +15,7 @@ class VnvStudy(AbstractVnvStudy):
         Defines the general parameter
         """
         self.rank = 0
-        self.tags = ['telemac2d', 'fv']
+        self.tags = ['telemac2d','fv']
 
     def _pre(self):
         """
@@ -29,27 +29,6 @@ class VnvStudy(AbstractVnvStudy):
         # ROE parallel mode
         cas.set('PARALLEL PROCESSORS', 4)
         self.add_study('roe_par', 'telemac2d', 't2d_stoker_FV_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
-        # KIN1 run
-        cas = TelemacCas('t2d_stoker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 1)
-        self.add_study('kin1_seq', 'telemac2d', 't2d_stoker_FV.cas', cas=cas)
-        # KIN1 parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin1_par', 'telemac2d', 't2d_stoker_FV_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
-        # KIN2 run
-        cas = TelemacCas('t2d_stoker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 1)
-        cas.set('FINITE VOLUME SCHEME SPACE ORDER', 2)
-        self.add_study('kin2_seq', 'telemac2d', 't2d_stoker_FV.cas', cas=cas)
-        # KIN2 parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('kin2_par', 'telemac2d', 't2d_stoker_FV_par.cas', cas=cas)
         del cas
 
         #======================================================================
@@ -73,16 +52,6 @@ class VnvStudy(AbstractVnvStudy):
         del cas
 
         #======================================================================
-        # HLLC run
-        cas = TelemacCas('t2d_stoker-hllc.cas', get_dico('telemac2d'))
-        cas.set('FINITE VOLUME SCHEME', 5)
-        self.add_study('hllc_seq', 'telemac2d', 't2d_stoker_FV.cas', cas=cas)
-        # HLLC parallel mode
-        cas.set('PARALLEL PROCESSORS', 4)
-        self.add_study('hllc_par', 'telemac2d', 't2d_stoker_FV_par.cas', cas=cas)
-        del cas
-
-        #======================================================================
         # WAF run
         cas = TelemacCas('t2d_stoker-hllc.cas', get_dico('telemac2d'))
         cas.set('FINITE VOLUME SCHEME', 6)
@@ -98,14 +67,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('roe_par:T2DRES', 'f2d_stoker-roe.slf', eps=[1e-8])
         self.check_epsilons('roe_seq:T2DRES', 'roe_seq:T2DRES', eps=[1e-8])
 
-        self.check_epsilons('kin1_seq:T2DRES', 'f2d_stoker-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_par:T2DRES', 'f2d_stoker-kin1.slf', eps=[1e-8])
-        self.check_epsilons('kin1_seq:T2DRES', 'kin1_seq:T2DRES', eps=[1e-8])
-
-        self.check_epsilons('kin2_seq:T2DRES', 'f2d_stoker-kin2.slf', eps=[1.])
-        self.check_epsilons('kin2_par:T2DRES', 'f2d_stoker-kin2.slf', eps=[1.])
-        self.check_epsilons('kin2_seq:T2DRES', 'kin2_par:T2DRES', eps=[1.])
-
         self.check_epsilons('zoka_seq:T2DRES', 'f2d_stoker-zoka.slf', eps=[1e-8])
         self.check_epsilons('zoka_par:T2DRES', 'f2d_stoker-zoka.slf', eps=[1e-8])
         self.check_epsilons('zoka_seq:T2DRES', 'zoka_seq:T2DRES', eps=[1e-8])
@@ -113,10 +74,6 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('tcha_seq:T2DRES', 'f2d_stoker-tcha.slf', eps=[1e-8])
         self.check_epsilons('tcha_par:T2DRES', 'f2d_stoker-tcha.slf', eps=[1e-8])
         self.check_epsilons('tcha_seq:T2DRES', 'tcha_seq:T2DRES', eps=[1e-8])
-
-        self.check_epsilons('hllc_seq:T2DRES', 'f2d_stoker-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_par:T2DRES', 'f2d_stoker-hllc.slf', eps=[1e-8])
-        self.check_epsilons('hllc_seq:T2DRES', 'hllc_seq:T2DRES', eps=[1e-8])
 
         self.check_epsilons('waf_seq:T2DRES', 'f2d_stoker-waf.slf', eps=[1e-3])
 

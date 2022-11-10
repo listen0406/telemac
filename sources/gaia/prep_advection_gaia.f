@@ -43,7 +43,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER :: I
-      DOUBLE PRECISION :: AUX,VITCD,FD90
+      DOUBLE PRECISION :: AUX,VITCD,FD90,C
 !
 !======================================================================!
 !                               PROGRAM                                !
@@ -181,13 +181,17 @@
 !
 !     MASS ADDED BY EXPLICIT TERMS
 !     THE MASS ADDED BY IMPLICIT TERMS IS COMPUTED IN CVDFTR
-
-      MASSOU = 0.D0
+!     MASSOU ALREADY INITIALISED IN DIFFSOU IN CASE OF SEDIMENT RELEASE
+!     MASSOU DIFFERENT FROM ZERO (E.G. IF NERD SCHEME) SO IT SHOULD NOT BE
+!     PUT TO ZERO
+!
+      C=0.D0
       DO I=1,NPOIN
-        MASSOU=MASSOU+HN%R(I)*FLUER_ADV%R(I)*VOLU2D%R(I)
+        C=C+HN%R(I)*FLUER_ADV%R(I)*VOLU2D%R(I)
       ENDDO
-      MASSOU=MASSOU*DT
-      IF(NCSIZE.GT.1) MASSOU=P_SUM(MASSOU)
+      C=C*DT
+      IF(NCSIZE.GT.1) C=P_SUM(C)
+      MASSOU=MASSOU+C
 !======================================================================!
 !======================================================================!
 !

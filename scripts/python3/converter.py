@@ -9,6 +9,7 @@
 # ~~> dependencies towards standard python
 import sys
 from argparse import ArgumentParser
+import re
 
 from config import add_config_argument, update_config
 
@@ -245,20 +246,22 @@ def main():
     elif options.command in ['srf2med', 'srf2vtk', 'med2srf', 'med2srfd']:
         run_converter(options.command, options.input_file, options.output_file,
                       options.root_dir, options.bnd_file, options.log_file,
-                      options.ndomains, options.srf_bnd, options.debug)
+                      options.ndomains, options.srf_bnd, options.debug,
+                      auto_pre=not options.no_auto_pre)
     elif options.command == "refine":
         run_refine(options.input_file, options.output_file, options.root_dir,
-                   options.bnd_file)
+                   options.bnd_file, zone_gis_file=options.zone_gis_file)
     elif options.command == "sis2gaia":
         sis2gaia(options.sis_cas, options.gaia_cas)
     elif options.command == "xml2py":
         xml2py(options.input_file, options.out_file, options.skip)
     elif options.command == "extract_ptravers_res_to_geoc":
-        extract_ptravers_res_to_geoc(options.args,
-                options.outputFileName,
-                options.records,
-                options.all_records,
-                options.destination_folder)
+        extract_ptravers_res_to_geoc(\
+            options.args,
+            options.outputFileName,
+            options.records,
+            options.all_records,
+            options.destination_folder)
     elif options.command == "convert_listing_courlis":
         convert_listing_courlis(options.args, options.outputFileName,
                                 options.write_opt, options.budget,
@@ -268,7 +271,6 @@ def main():
         rep = Report('', 'examples')
 
         if options.guess:
-            import re
             test = re.compile(r"(?P<name>[-a-zA-Z]+)_(?P<job_id>[0-9]+)_(?P<config>[-.a-zA-Z0-9]+)_[-.a-zA-Z]+_[-.a-zA-Z]+_(?P<date>[-0-9]+)-[0-9hmins]+.csv")
             proc = test.search(options.report_file)
 

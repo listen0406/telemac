@@ -20,6 +20,13 @@ In the same way, the dissipation part can be modified by varying
 the coefficient $D_{s}$ using the keyword
 \telkey{DISSIPATION COEFFICIENT FOR SECONDARY CURRENTS} (default = 0.5).
 Further details can be found in~\cite{wang2014secondary}.
+\\
+
+If there are open boundaries, the user cannot set any value to the keyword
+\telkey{PRESCRIBED TRACERS VALUES} for the streamwise vorticity $\Omega$,
+the variable which is considered as a tracer by \telemac{2D} to model the
+secondary currents.
+Indeed, they are already hard-coded to be 0.\\
 
 An example of use of the secondary currents is given in the validation case
 seccurrents (in the folder examples/telemac2d). 

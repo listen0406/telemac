@@ -498,7 +498,7 @@
      &      + (4 + SRF_OBJ_TAB(SRF_ID)%NPOIN*SRF_OBJ_TAB(SRF_ID)%KS + 4)
           !
           !Check if we are indeed in single or double precision
-          ! If we are in single precision the tag for the coordiantes should be:
+          ! If we are in single precision the tag for the coordinates should be:
           ! npoin*4 if we are in double it will be npoin*8
           !
           READ(FILE_ID,POS=SRF_OBJ_TAB(SRF_ID)%POS_COORD) TAG

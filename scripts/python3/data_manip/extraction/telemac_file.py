@@ -72,7 +72,6 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                                  access=access,
                                  log_lvl=log_lvl)
 
-        self.interp_method = "matplotlib.LinearTri"
         self._endian = None
         self._title = None
         self._datetime = None
@@ -801,9 +800,9 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
     # Interpolation function
     #
     #############################################
-    def interpolate_mesh_on_points(self, points, values):
+    def interpolate_mesh_on_points(self, points, values,
+                                   interp_method="matplotlib.LinearTri"):
         """
-
         Interpolate mesh on points given value
 
         @param points (list) List og points for which to interpolate
@@ -811,22 +810,33 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param method (string) Interpolation methof to use
 
         """
-        if self.interp_method == "scipy.LinearND":
+        if interp_method == "scipy.LinearND":
             grid_pt = np.column_stack((self.meshx[:self.npoin2],
                                        self.meshy[:self.npoin2]))
             data_interp = interpolate.LinearNDInterpolator(grid_pt, values)
             pts = np.asarray([(pt[0], pt[1]) for pt in points])
             res = data_interp(pts)
-        elif self.interp_method == "matplotlib.LinearTri":
+
+        elif interp_method == "matplotlib.LinearTri":
             data_interp = mtri.LinearTriInterpolator(self.tri, values)
             pt_x = [pt[0] for pt in points]
             pt_y = [pt[1] for pt in points]
-            res = data_interp(pt_x, pt_y)
+            res = np.asarray(data_interp(pt_x, pt_y))
+            # Use nearest interpolator if linear returned NaN values
+            if np.isnan(res).any():
+                resisnan = np.isnan(res)
+                grid_pt = np.column_stack((self.meshx[:self.npoin2],
+                                           self.meshy[:self.npoin2]))
+                data_interp_nearest = interpolate.NearestNDInterpolator(\
+                    grid_pt, values, rescale=True)
+                res[resisnan] = data_interp_nearest(\
+                    np.asarray(pt_x)[resisnan],\
+                    np.asarray(pt_y)[resisnan])
         else:
             raise TelemacException(\
                "Unknown interpolation method: {}\n"
                "Avaialable methods: matplotlib.LinearTri, scipy.LinearND"\
-               .format(self.interp_method))
+               .format(interp_method))
 
         return res
 
@@ -1644,7 +1654,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
 
 
     def set_data_on_polygon(self, varname, record, values,
-                            poly, loc='inside'):
+                            poly, loc='inside', epsilon=0.0):
         """
         Set data value on triangular mesh within/without a polygon
 
@@ -1653,14 +1663,14 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         @param values (float/list/numpy/function) Values to set it can be:
                        - a constant
                        - a array of npoin3 size
-                       - a function of x and y that will be applied to the coordiantes of the points
+                       - a function of x and y that will be applied to the coordinates of the points
         @param loc (str) 'inside' will appyl to points inside the polygon
                          'outside' will apply to points outside the polygon
         """
         points = np.column_stack((self.tri.x, self.tri.y))
 
         # Identify points in polygon
-        inside = points_in_poly(points, poly)
+        inside = points_in_poly(points, poly, epsilon=epsilon)
 
         if loc == "inside":
             inloc = inside
@@ -1706,7 +1716,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
                        - a constant
                        - a array of npoin3 size
                        - a function of x and y that will be applied to the
-                         coordiantes of the points
+                         coordinates of the points
         """
 
         # Check that variable is in file
@@ -1789,7 +1799,7 @@ class TelemacFile(HermesFile if HERMES_AVAIL else SerafinFile):
         self._nplan = src.nplan
         self._typ_elem = src.typ_elem
 
-        # Copying mesh coordiantes
+        # Copying mesh coordinates
         self._meshx = src.meshx
         self._meshy = src.meshy
         self._meshz = src.meshz

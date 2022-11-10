@@ -216,6 +216,18 @@ if the user wants to reset the time value (possibly with respect to a basic
 value set in the preceding calculation.
 See Chapter \ref{ch:gen:par:def:comp}).
 
+When resuming a computation, if wanting to find maximum elevation and its
+associated time or maximum velocity and its associated time (with MAXZ, TMXZ,
+MAXC, TMXV for \telkey{VARIABLES FOR GRAPHIC PRINTOUTS}), the user can set
+the keyword \telkey{USE MAXIMUM VALUES FROM PREVIOUS COMPUTATION FILE} with
+2 options:
+\begin{itemize}
+\item YES (= default): compute these maximum values from the
+\telkey{PREVIOUS COMPUTATION FILE} and current computation,
+\item NO: compute these maximum values only from the current computation
+(not taking into account the \telkey{PREVIOUS COMPUTATION FILE}).
+\end{itemize}
+
 At the beginning of a simulation, the launcher creates a temporary directory
 where all input files are copied.
 This is also the case for the previous computation file which can be quite huge.

@@ -497,37 +497,6 @@
         YAFLODEL=.FALSE.
       ENDIF
 !
-!     FOR READING TRACERS IN SELAFIN FILES
-!
-      IF(NTRAC.GT.0) THEN
-        DO ITRAC=1,NTRAC
-!         SEE NOMVAR_TELEMAC2D
-          ALIRE(ADR_TRAC+ITRAC) = 1
-        ENDDO
-      ENDIF
-!
-!     FOR AVOIDING READING K, EPSILON AND DIFFUSION WHEN NOT RELEVANT
-!
-      IF(ITURB.NE.3) ALIRE(10) = 0
-      IF(ITURB.NE.3) ALIRE(11) = 0
-      IF(ITURB.EQ.1) ALIRE(12) = 0
-!
-!     FOR READING SPALART ALLMARAS VISCOSITY IN SELAFIN FILES
-!
-      IF(ITURB.EQ.6) ALIRE(40) = 1
-!
-!     FOR READING 1/R IN SELAFIN FILES
-!
-      IF(SECCURRENTS) ALIRE(33) = 1
-!
-!     FOR READING DU,DV,DHN IN SELAFIN FILES
-!
-      IF(IORDRU.EQ.2) THEN
-        ALIRE(37) = 1
-        ALIRE(38) = 1
-      ENDIF
-      IF(IORDRH.EQ.2) ALIRE(39) = 1
-!
 !     FOR READING GRADIENTS IN SELAFIN FILES
 !
       IF(NADVAR.GT.0) THEN
@@ -777,6 +746,9 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CHPCONV 1'
         CALL CHPCONV(UCONV,VCONV,U,V,UN,VN,TETAU)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM CHPCONV 1'
+      ELSE
+        CALL OS('X=Y     ',X=UCONV,Y=UN)
+        CALL OS('X=Y     ',X=VCONV,Y=VN)
       ENDIF
 !
 !     COMPUTATION OF THE NEW PROPAGATION TERM
@@ -1557,11 +1529,11 @@
 !
         IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING CVDFTR SOLSYS=',SOLSYS_GAI
         CALL CVDFTR(T%ADR(ITRAC)%P,TTILD%ADR(ITRAC)%P,
-     &              TN%ADR(ITRAC)%P,CSRATIO%ADR(ITRAC)%P,
+     &              TN%ADR(ITRAC)%P,TSCEXP%ADR(ITRAC)%P,
      &              DIFT,ICONVFT(ITRAC),.TRUE.,HN_GAI,HOLD,HPROP,
      &              UCONV_GAI,VCONV_GAI,DM1,ZCONV,SOLSYS_GAI,
      &              VISCT%ADR(ITRAC)%P,VISC_S,FLUER_ADV,
-     &              CSRATIO%ADR(ITRAC)%P,.FALSE.,
+     &              SMH,YASMH,
 !                              YASMI
      &              FLUDPT_ADV,.TRUE.,AM1,AM2,ZF,
      &              TBOR%ADR(ITRAC)%P,ATBOR%ADR(ITRAC)%P,
@@ -1955,6 +1927,7 @@
 !=======================================================================
 !
       IF(.NOT.ADJO.AND.CODE(1:7).NE.'ESTEL3D') THEN
+        CALL PRERES_TELEMAC2D()
 !
 !       OUTPUT FOR RESTART
 !
@@ -2004,7 +1977,7 @@
           ! set to 1 by preres_telemac2d on the last time step
           OLD_LEOPRD = LEOPRD
 !
-          CALL PRERES_TELEMAC2D()
+!          CALL PRERES_TELEMAC2D()
           IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BIEF_DESIMP',LEO, LT, AT
           CALL BIEF_DESIMP(T2D_FILES(T2DRES)%FMT,VARSOR,
      &            NPOIN,T2D_FILES(T2DRES)%LU,AT,LT,
