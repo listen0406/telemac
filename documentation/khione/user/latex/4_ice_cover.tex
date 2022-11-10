@@ -110,7 +110,7 @@ Finally, the deposition/erosion source term $S_{M}^c$ reads:
   S_{M}^c=
 \left\{
     \begin{array}{l}  
-  (\sum^{N_c}_{k=1} S_{MI}^k)/ t_{imin} \text{ if } C_i < 1 \\
+  (\sum^{N_c}_{k=1} S_{MI}^k)/ (1-\alpha_t)t_{imin} \text{ if } C_i < 1 \\
   0 \text{ else}
     \end{array}
     \right. ,
@@ -119,13 +119,14 @@ in which,
 \begin{itemize}
   \item $t_{imin}$ (m) is the minimal ice cover thickness which can be set with the keyword \telkey{MINIMAL THICKNESS OF ICE COVER} (default = 0.001).
   \item this source term is consistent with the definition of $S_M^k$, as defined in section \ref{section:precipitation}, to ensure the mass conservation of ice.
+  \item $\alpha_t$ is the porosity of surface ice which can be set with the keyword \telkey{POROSITY OF SURFACE ICE} (default = 0.4).
 \end{itemize}
 
 The deposition/erosion source term $S_{M}^t$ reads:
 \begin{equation}
   S_{M}^t=\left\{
     \begin{array}{l}
-      \sum^{N_c}_{k=1} S_{MI}^k  \text{ if } C_i \geq 1 \\
+      (\sum^{N_c}_{k=1} S_{MI}^k ) / (1-\alpha_t) \text{ if } C_i \geq 1 \\
       0 \text{ else}
     \end{array}
     \right..
@@ -335,6 +336,8 @@ in which,
     \item $t_s$ is the thickness of the snow layer on top of the ice cover.
 \end{itemize}
 
+The thermal growth or decay of the ice cover impacts water temperature under the ice cover, so that $S^{ic}_L=-\rho_i L_i C_iS_{\phi}/h$.
+
 \begin{WarningBlock}{Note:}
 \begin{itemize}
     \item The accumulation of snow is not yet taken into account in \khione and the ice cover is supposed to be only composed of black ice.
@@ -389,7 +392,7 @@ The threshold in the definition of $S_{MI}^k$ is designed such that the amount o
 \item If \telkey{MODEL FOR MASS EXCHANGE BETWEEN FRAZIL AND ICE COVER=2} erosion and deposition are both considered.
 The total volume of ice in m$^3$ that accumulate at the free surface, on an elementary area $\Delta S$ during a time step $\Delta t$ noted $\Delta V_i$, can be expressed as:
 \begin{equation}
-\Delta V_i = \sum_{k=1}^{N_c} \left( D_k w_k C_k - E_k C_i t_i \right) \Delta t \Delta S 
+\Delta V_i = \sum_{k=1}^{N_c} \left( D_k w_k C_k - E_k C_i t_i(1-\alpha_t) \right) \Delta t \Delta S 
 \end{equation}
 in which,
 \begin{itemize}
@@ -397,7 +400,8 @@ in which,
   \item $C_k$ is the frazil concentration of class $k$,
   \item $w_k$ is the buoyancy velocity of class $k$, as defined in section \ref{buoyancy},
   \item $D_k$ is the probability of deposition of frazil particles reaching the surface for the class $k$ (between 0 and 1), which can be set via the keyword \telkey{FRAZIL UNDER COVER DEPOSITION PROBABILITY} (default = 1),
-  \item $E_k$ is the coefficient of re-entrainment rate of surface ice per unit area in s$^{-1}$ for the class $k$, which can be set via the keyword \telkey{FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT} (default = 1.E-4).
+  \item $E_k$ is the coefficient of re-entrainment rate of surface ice per unit area in s$^{-1}$ for the class $k$, which can be set via the keyword \telkey{FRAZIL UNDER COVER REENTRAINMENT COEFFICIENT} (default = 1.E-4),
+  \item $\alpha_t$ is the porosity of surface ice which can be set with the keyword \telkey{POROSITY OF SURFACE ICE} (default = 0.4).
 \end{itemize}
 The source term $S_{MI}^k$ is then defined as previously explained. 
 %The evolution of the ice cover due to precipitation 

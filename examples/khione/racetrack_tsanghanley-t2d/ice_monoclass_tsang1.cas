@@ -26,23 +26,23 @@ WATER-AIR HEAT EXCHANGE COEFFICIENT = 0.0
 / FRAZIL DISTRIBUTION PARAMETERS
 /----------------------------------------------------------------------
 NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1
-FRAZIL CRYSTALS RADIUS = 1.2E-4
+FRAZIL CRYSTALS RADIUS = 4.1E-4
 FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.
 /
 /----------------------------------------------------------------------
 / FRAZIL SEEDING PARAMETERS
 /----------------------------------------------------------------------
 MODEL FOR FRAZIL SEEDING = 1
-MINIMUM NUMBER OF FRAZIL CRYSTALS = 1.5E4
+MINIMUM NUMBER OF FRAZIL CRYSTALS = 7.1586E4
 /
 /----------------------------------------------------------------------
 / FRAZIL THERMAL GROWTH PARAMETERS
 /----------------------------------------------------------------------
 SALINITY = YES
-MODEL FOR THE NUSSELT NUMBER = 2
+MODEL FOR THE NUSSELT NUMBER = 1
 MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0
-/ KT, EPS, NUT, ALPHA
-CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 1.91E-6; 3.18E-2
+/ KT, EPS, ALPHA
+CONSTANT TURBULENCE PARAMETERS = 7.E-6; 2.36E-6; 3.18E-2
 /
 /----------------------------------------------------------------------
 /

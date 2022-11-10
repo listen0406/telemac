@@ -34,7 +34,7 @@
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,IND_FRA,
      &                IND_T,IND_S,NC_FRA,ANFEM,THIFEM,THIFEMS,
      &                TMELT,CP_EAU,RO0,RHO_ICE,LH_ICE,ITGM,KGM,
-     &                EPSGM,ALPGM,NUTGM,SALINITY,INRJB,IND_DTI,
+     &                EPSGM,ALPGM,SALINITY,INRJB,IND_DTI,
      &                DYN_ICOVER,SUM_SRCP,LISPRD
       USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
@@ -150,9 +150,9 @@
                 SUM_SRC(K) = 0.D0
               ENDDO
 !
-! ~~>         TURBULENT PARAMETERS
+! ~~>         TURBULENT PARAMETERS 
               CALL TURBULENT_PARAMETERS(I+II,VMAG,HN%R(I),
-     &          KGM%R(I+II),EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),
+     &          KGM%R(I+II),EPSGM%R(I+II),ALPGM%R(I+II),
      &          CF%R(I),AK,EP,ITURB_TEL)
 !
 ! ~~>         SEEDING
@@ -162,7 +162,7 @@
 ! ~~>         COMPUTE THERMAL GROWTH/DECAY
               CALL THERMAL_GROWTH(I+II,TN,TMELT%R(I+II),DT,
      &          SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,SUM_SRC,
-     &          EPSGM%R(I+II),ALPGM%R(I+II),NUTGM%R(I+II),CONSTSS,
+     &          EPSGM%R(I+II),ALPGM%R(I+II),CONSTSS,
      &          LIMFLAG,IMP)
 
 ! ~~>         COMPUTE SECONDARY NUCLEATION AND FLOCCULATION
@@ -228,17 +228,17 @@
               ENDIF
 !
               IF(ITGM.EQ.1) THEN
-                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II) +
-     &           SRCT
+                TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
+     &                                    + SRCT
               ELSE IF(ITGM.EQ.2) THEN
                 TEXP%ADR(IND_T)%P%R(I+II) = TEXP%ADR(IND_T)%P%R(I+II)
-     &                                 + SRCT*TMELT%R(I+II)
+     &                                    + SRCT*TMELT%R(I+II)
                 IF(PLAN.GT.1) THEN
                   TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
-     &                                   + SRCT
+     &                                      + SRCT
                 ELSE
                   TIMP%ADR(IND_T)%P%R(I+II) = TIMP%ADR(IND_T)%P%R(I+II)
-     &                                   - SRCT*HN%R(I)
+     &                                      - SRCT*HN%R(I)
                 ENDIF
               ENDIF
 !

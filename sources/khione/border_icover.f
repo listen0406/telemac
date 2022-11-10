@@ -62,6 +62,7 @@
       IF( BD_ICE ) THEN
 !
 !-----------------------------------------------------------------------
+
 !
 !     MAYBE THIS SHOULD BE DONE ONCE /!\
 !     TODO: T1 CAN BE REPLACED BY VOLUPAR (ALREADY COMPUTED)
@@ -91,7 +92,7 @@
           USTAR = MAX( 0.175D0, VMAG / MAX(VCRBOM,1.D-12) )
 !
 !         IT1 IS USED AS A STATIC ICE MASK DEFINING NODES FOR WHICH
-!         THE THRESHOLDS ARE TRUE (I.E. SUBJECT TO BE BODER ICE NODE).
+!         THE THRESHOLDS ARE TRUE (I.E. SUBJECT TO BE BODER ICE NODE)
 !         - IT1 = 0 IF THRESHOLDS ARE --NOT-- TRUE
 !         - IT1 = 1 IF THRESHOLDS ARE TRUE
 !         - IT1 = 2 IF THRESHOLD ARE TRUE AND IS ALSO ON THE DOMAIN
@@ -100,6 +101,7 @@
           IT1%I(I) = 0
 !
 !       > THRESHOLDS FOR STATIC BORDER ICE FORMATION
+
           IF( TCR%R(I).LE.(TC-TMELT%R(I)) .AND. ! THERMAL PROPERTY
      &        VB.GT.1.1D0*VZ%R(I) .AND.         ! BUOYANT VS. TURBULENCE
      &        VMAG.LT.VCRBOR ) THEN             ! CRITICAL VELOCITY
@@ -121,12 +123,12 @@
           IT2%I(I) = 0
 !
 !       > THRESHOLDS FOR DYNAMIC BORDER ICE FORMATION
-          IF( !THICK.GE.0.0D0 .AND.              ! CRITICAL THICKNESS
-     &        USTAR.LE.1.D0 ) THEN              ! CRITICAL VELOCITY
-            IF( IL .LT. 3.AND.ITP.NE.2  ) THEN
-              IT2%I(I) = 1
+!          IF( !THICK.GE.0.0D0 .AND.              ! CRITICAL THICKNESS
+!     &        USTAR.LE.1.D0 ) THEN              ! CRITICAL VELOCITY
+!            IF( IL .LT. 3.AND.ITP.NE.2  ) THEN
+!              IT2%I(I) = 1
 !             BORDER NODE ABOUT TO BE SWITCH TO STATIC BORDER ICE
-              IF( IL.EQ.2 ) IT2%I(I) = 2
+!              IF( IL.EQ.2 ) IT2%I(I) = 2
 !
 !            ELSE !IF( IL.GE.3 ) THEN
 !        > FURTHER GROWING DYNAMIC ICE
@@ -135,8 +137,8 @@
 !              DW = DPHI * R / ( ROEAU * LH_ICE )
 !              DWB%R(I) = MIN( 1.D0, DWB%R(I) + DW / SQRT( T1%R(I) ) )
 !
-            ENDIF
-          ENDIF
+!            ENDIF
+!          ENDIF
 !
         ENDDO
 !

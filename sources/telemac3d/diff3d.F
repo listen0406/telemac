@@ -318,6 +318,13 @@
      &                NPOIN2,NPOIN3,NPLAN,T3_01)
       ENDIF
 !
+!      !KHIONE BUOYANCY CASE
+      IF(SETDEP.EQ.3.AND.YAWCHU) THEN
+        CALL OS('X=Y     ',X=T3_02,Y=FC)
+        CALL ICE_BUO(FC,T3_02,WCHU,MESH3D,DT,VOLU,
+     &                NPOIN2,NPOIN3,NPLAN,T3_01)
+      ENDIF
+!
 !=======================================================================
 !   SECOND MEMBER OF ADVECTION SCHEME + EXPLICIT SOURCE TERM
 !=======================================================================
