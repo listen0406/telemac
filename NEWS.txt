@@ -1,6 +1,19 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+KHIONE: Change thermal growth boundary layer to thickness instead of radius, 
+and updated thermal growth default calibrated parameters accordingly.
+Fix heat budget in presence of ice cover.
+Add Morse and Richard 2009 rise velocity formulation.
+Add porosity of surface ice in mass exchanges between frazil and ice cover.
+Add buoyancy velocity and static ice cover implementations for coupling 
+with TELEMAC-3D.
+
+Python: add tif processing and tif to slf fonctionnality
+
+Python: fix bug with interpolation. 
+add nearest interpolation when tri interp returns NaN
+
 Python: fix a crash occuring on Windows when using run_refine from
 stbtel_refine.py.
 
