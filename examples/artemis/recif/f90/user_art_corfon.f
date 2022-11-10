@@ -29,7 +29,7 @@
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER I
-      DOUBLE PRECISION D1,D3,L1,HCP,XRCP,XDEBUT
+      DOUBLE PRECISION D1,D3,B,HCP,XRCP,XDEBUT
 !
 !-----------------------------------------------------------------------
 !
@@ -38,16 +38,16 @@
       D1 = 6.
       D3 = 2.
 !     value of variable b
-      L1 = 4.
-      HCP=0.
-      XRCP=0.
-
-      XDEBUT=35.-L1
+      B = 4.
+!     the D in the formula in the documentation is D=D1-D3
+!     B used to be called L0 but confusion with the documentation.
+      
+      XDEBUT=35.-B
 
 !     TANH VARIATION
       DO I = 1,NPOIN
         XRCP=X(I)-XDEBUT
-        HCP =(D1+D3)/2.-( (D1-D3)*TANH(3.*PI*((XRCP/L1)-0.5)) )/2.
+        HCP =(D1+D3)/2.-( (D1-D3)*TANH(3.*PI*((XRCP/B)-0.5)) )/2.
         ZF%R(I) = D1-HCP
       ENDDO
 !
