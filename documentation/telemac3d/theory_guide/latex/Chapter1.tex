@@ -2490,7 +2490,7 @@ This is done by a couple of points between which flow may occur with respect to
 the water levels in the river and in the floodplain.
 The subroutine BUSE is called to model this kind of structures.
 Each kind of flow has its own type of discharge calculation.
-The kind of formulation used to compute the flow rates can be chosen with the keyword OPTBUSE.
+The kind of formulation used to compute the flow rates can be chosen with the keyword \telkey{OPTION FOR CULVERTS}.
 
 \subsubsection{Option 1 -- following Carlier's formulation}
 
@@ -2554,7 +2554,7 @@ Between brackets the corresponding flow type according to Bodhaine \cite{Bodhain
                   \begin{equation}
                     Q=0.385 A_1 \sqrt{2g (S_1-z_1)}
                   \end{equation}
-                \item Circular weir (Strauss-Ramponi experimental formulae SOURCE)
+                \item Circular weir (Strauss-Ramponi experimental formulae \cite{Carlier1972})
                   \begin{equation}
                     Q=C_D K d^{\frac{5}{2}}
                   \end{equation}
@@ -2583,7 +2583,7 @@ Between brackets the corresponding flow type according to Bodhaine \cite{Bodhain
               \end{itemize}
         \item Unsubmerged orifice law
               \begin{itemize}
-                \item If $S_1 \ge z_2+D_2$ (for descending or flat culverts)
+                \item If $S_1 \ge z_2+D_2$
                   \begin{equation}
                     Q= \mu A_1 \sqrt{2g(S_1-(z_2+D_2))} = A_1 \sqrt{\dfrac{2g(S_1-(z_2+D_2))}{C_1+C_2+1}}
                   \end{equation}
@@ -2646,7 +2646,7 @@ and $A_1$ the wetted area at culvert inlet:
       \theta_1 = 2 arcos(\frac{\frac{D_1}{2}-h_c}{\frac{D_1}{2}})
     \end{equation}
 \end{itemize}
-The critical depth is supposed equal to two thirds of the upstream water depth.
+The critical depth is supposed equal to two thirds of the upstream water depth \cite{\Bodhaine1968}:
 \begin{equation}
   h_c=\frac{2}{3}(S_1-z_1)
 \end{equation}
@@ -2808,9 +2808,7 @@ are presented in the table \ref{tab:culverts_tab2}.
   \end{tabular}\end{center}
 \end{table}}
 
-According to Bodhaine\cite{Bodhaine1968}, the flow type 4 should only happen when $\frac{S_1-z_1}{D_1}>1.0$. 
-Yet in some culvert configurations, no flow expression were given when $z_2+D_2 < S_2 < S_1 < z_1+D_1$.
-The choice was made to extend the flow type 4 validity range to $\frac{S_1-z_1}{D_1} \le 1.0$ as well.
+According to Bodhaine\cite{Bodhaine1968}, the flow type 4 is the only flow type possible when $S_2-z_2 > D_2$ so the choice was made to extend the flow type 4 validity range to $\frac{S_1-z_1}{D_1} \le 1.0$ as well.
 This assumption leads to an overerestimation of the culvert discharge on this range of values 
 (we consider a fully pressurized flow on the whole culvert while free surface flow is observed at the entrance).
 
@@ -2820,7 +2818,7 @@ Nevertheless, additional features are sometimes incorporated in the hydraulic st
 such as weirs in the vicinity of the culvert entrance or exit.
 Such combined structures have to be taken into account.
 Then the geometric features of the culvert presented in the figure \ref{fig:culvert_fig5}
-are modified (see the figure \ref{fig:culvert_fig6}).
+are modified (see an example on figure \ref{fig:culvert_fig6}).
 %It was decided that an equivalent culvert bottom elevation should be used,
 %which replaces both the bottom elevations $z_1$ and $z_2$ in the formulae decribed above.
 %The equivalent bottom culvert elevation is then equal to the mean between $z_1$ and $z_2$.
@@ -2921,7 +2919,7 @@ precise water depths that occur in the culvert (like Mike 11 does).
 
 {\renewcommand{\arraystretch}{2.5}
 \begin{table}[H]
-\caption{Different parameters for each type of flow to calculate the hydraulic radius in \telemac{3D}.}
+\caption{Different parameters for each type of flow to calculate the hydraulic radius in \telemac.}
 \label{tab:culvert_tab3}
 \begin{center}\begin{tabular}{|c|c|c|c|c|}
 \hline

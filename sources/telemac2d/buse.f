@@ -558,12 +558,8 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-!                   Q = SECBUS(N)
-!    &                    *SQRT(2.D0*GRAV*(S1-(RD1+TWOTHIRDS*(S1-RD1)))
-!    &                                        /(CE1+L+VALVE+CS2+TRASH))
-!                   simplified into
                     Q = SECBUS(N)
-     &                    *SQRT((2.D0/3.D0)*GRAV*(S1-RD1)
+     &                    *SQRT(2.D0*GRAV*(S1-(RD2+TWOTHIRDS*(S1-RD1)))
      &                                        /(CE1+L+VALVE+CS2+TRASH))
                   ENDIF
                 ENDIF
@@ -809,12 +805,8 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-!                    Q = -SECBUS(N)
-!    &                    *SQRT(2.D0*GRAV*(S2-(RD2+TWOTHIRDS*(S2-RD2)))
-!    &                                        /(CE2+VALVE+L+CS1+TRASH))
-!                   simplified into
                     Q = -SECBUS(N)
-     &                    *SQRT((2.D0/3.D0)*GRAV*(S2-RD2)
+     &                    *SQRT(2.D0*GRAV*(S2-(RD1+TWOTHIRDS*(S2-RD2)))
      &                                        /(CE2+VALVE+L+CS1+TRASH))
                   ENDIF
                 ENDIF
