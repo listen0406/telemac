@@ -142,6 +142,21 @@ class VnvStudy(AbstractVnvStudy):
                             'vnv_6:T2DRES',
                             eps=[1.E-15])
 
+        # Comparison with reference file
+        self.check_epsilons('vnv_7:T2DRES',
+                            'f2d_rain_runoff_2p_cr.slf',
+                            eps=[1.E-15])
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_8:T2DRES',
+                            'f2d_rain_runoff_5p_cr.slf',
+                            eps=[1.E-15])
+
+        # Comparison with reference file
+        self.check_epsilons('vnv_9:T2DRES',
+                            'f2d_rain_runoff_25p_cr.slf',
+                            eps=[1.E-15])
+
     def _post(self):
         """
         Post-treatment processes
