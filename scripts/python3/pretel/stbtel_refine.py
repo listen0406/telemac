@@ -11,6 +11,7 @@ from execution.telemac_cas import TelemacCas
 from data_manip.extraction.shapefile_reader import read_shape_data
 import numpy as np
 
+
 def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     """
     Run a refinement using stbtel
@@ -24,7 +25,6 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
     # ~~~~ Identifying input and output informations ~~~~~~~~~~~~~~~~~~~
 
-
     # Treatment in case we are doing a refinement
     output_name, _ = os.path.splitext(output_file)
     # Writting the steering file
@@ -36,7 +36,7 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
             # It is computed from the path of the script
             python_dir = os.path.dirname(os.path.realpath(__file__))
             root_dir = os.path.dirname(
-                    os.path.dirname(os.path.dirname(python_dir)))
+                os.path.dirname(os.path.dirname(python_dir)))
 
     tel_cas = TelemacCas(cas_name,
                          os.path.join(root_dir,
@@ -60,14 +60,14 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
             zone_y_coord = np_poly[0][:, 1].tolist()[:-1]
 
         tel_cas.set(
-                "ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
-                zone_x_coord)
+            "ABSCISSAE OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
+            zone_x_coord)
         tel_cas.set(
-                "ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
-                zone_y_coord)
+            "ORDINATES OF THE VERTICES OF THE POLYGON TO REFINE THE MESH",
+            zone_y_coord)
         tel_cas.set(
-                "NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH",
-                len(zone_x_coord))
+            "NUMBER OF VERTICES OF THE POLYGON TO REFINE THE MESH",
+            len(zone_x_coord))
 
     tel_cas.write(cas_name)
     del(tel_cas)
@@ -81,13 +81,17 @@ def run_refine(input_file, output_file, root_dir, bnd_file, zone_gis_file=None):
     if root_dir is not None:
         stbtel_args += ["-r", root_dir]
     print("Calling: " + " ".join(stbtel_args))
-    code = sp.call(stbtel_args)
+    if sys.platform == "win32":
+        code = sp.call(stbtel_args, shell=True)
+    else:
+        code = sp.call(stbtel_args)
 
     if code != 0:
         sys.exit(code)
     else:
         # Remove the case file
         os.remove(cas_name)
+
 
 def stbtel_refine_parser(subparser):
     """
@@ -98,8 +102,8 @@ def stbtel_refine_parser(subparser):
     @return (ArgumentParser) the updated parser
     """
 
-    parser = subparser.add_parser('refine',\
-            help='Refinment of the mesh using stbtel')
+    parser = subparser.add_parser('refine',
+                                  help='Refinment of the mesh using stbtel')
     parser.add_argument(
         "input_file", default="",
         help="name of the input file also defines the input format")

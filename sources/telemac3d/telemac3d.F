@@ -236,11 +236,13 @@
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
      &                               IND_CSS,IND_CSS2,IND_CSF2,
      &                               KIN_MICROPOL
+      USE DECLARATIONS_KHIONE, ONLY : IND_FRA,NC_FRA,VBK,CLOGGING
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA, ONLY: GAIA_STEP
+      USE INTERFACE_KHIONE, ONLY: BORDER_ICOVER,BORICE
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE DECLARATIONS_GAIA, ONLY: NSICLA,FLUDP,FLUDPT,FLUER,NSUSP_TEL,
@@ -836,6 +838,23 @@
       CALL THOMPS_2DTO3D
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE THOMPS_2DTO3D'
 !
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     KHIONE BOUNDARY CONDITIONS
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF (CLOGGING) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'KHIONE: NO CLOGGING IN 3D'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
+        CALL BORICE(HN,U,V,TA,AT,LT,DT,T2_01,T2_02,LIUBOL%I,NPTFR2,
+     &              NUMLIQ%I,KLOG,MASK,MESH2D,SVIDE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1821,7 +1840,16 @@
           MULTI3 => S3D_FLUER
           MULTI4 => S3D_WCHU
 !
-          IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
+          IF(INCLUS(COUPLING,'KHIONE').AND.
+     &      (ITRAC.GE.IND_FRA.AND.ITRAC.LT.IND_FRA+NC_FRA)) THEN
+              SETDEP = 3
+              S3D_SETDEP = 3
+              YAWCHU=.TRUE.
+              SLVD=SLVDTA(ITRAC)
+              CALL OS('X=C     ',X=WCHU%ADR(ITRAC)%P,
+     &                 C=VBK(ITRAC-IND_FRA+1))
+
+          ELSEIF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
      &       ITRAC.EQ.IND_CSS2) THEN
             YAWCHU=.TRUE.
             SETDEP=0
@@ -1892,6 +1920,7 @@
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*) 'RETOUR DE CVDF3D POUR TRACEUR ',ITRAC
           ENDIF
+
 !
         ENDDO
 !
@@ -2072,6 +2101,17 @@
 !
       ENDIF
 !
+! UPDATES GEOMETRY IF THE BOTTOM HAS EVOLVED
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORDER_ICOVER'
+        CALL OV('X=Y     ',T2_01%R,U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ',T2_02%R,V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL BORDER_ICOVER(T2_01, T2_02, MESH2D)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORDER_ICOVER'
+      ENDIF
 !-----------------------------------------------------------------------
 !
 ! PREPARES 2D AND 3D OUTPUT

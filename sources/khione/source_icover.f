@@ -29,7 +29,8 @@
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,IND_T,ICETYPE,
      &                ICELOC,ICETYPEP,SUMPH_ICE,ANFEM,THIFEM,THIFEMS,
      &                TMELT,IND_DCI,IND_DTI,PRE_MIN,DYN_ICOVER,HWI,
-     &                SUM_SRCP,IPREC
+     &                CP_EAU,RO0,RHO_ICE,LH_ICE,
+     &                SUM_SRCP,IPREC,SURF_EF
       USE METEO_TELEMAC, ONLY : SYNC_METEO
       USE THERMAL_KHIONE, ONLY : THERMAL_FLUXES,ICOVER_GROWTH,
      &                           WATERICE_HEAT_COEF
@@ -56,8 +57,8 @@
       DOUBLE PRECISION, PARAMETER :: EPS=1.D-2
       DOUBLE PRECISION            :: SRCCI_P,SRCCI_M,SRCCI
       DOUBLE PRECISION            :: SRCTI_P,SRCTI_M,SRCTI
-      DOUBLE PRECISION            :: SRCTI_TMP,SRCTI_BDI
-      DOUBLE PRECISION            :: CIDIFF,TIDIFF
+      DOUBLE PRECISION            :: SRCTI_TMP,SRCTI_BDI,SRCT
+      DOUBLE PRECISION            :: CIDIFF,TIDIFF,CONSTSS
 !
       INTRINSIC MAX
 !
@@ -75,6 +76,7 @@
           IF( HN%R(I).GT.EPS ) THEN
 !
 ! ~~>       INIT ICE COVER SOURCES
+            SRCT = 0.D0
             SRCTI_TMP = 0.D0
             SRCTI_BDI = 0.D0
             IF(DYN_ICOVER) THEN
@@ -93,14 +95,14 @@
               IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
                 IF((TN%ADR(IND_DTI)%P%R(I).LE.PRE_MIN).AND.
      &             (TN%ADR(IND_DCI)%P%R(I).LT.1.D0)) THEN
-                  SRCCI_M = -SUM_SRCP%R(I)/PRE_MIN
+                  SRCCI_M = -SUM_SRCP%R(I)/((1.D0-SURF_EF)*PRE_MIN)
                 ELSE
-                  SRCTI_M = -SUM_SRCP%R(I)
+                  SRCTI_M = -SUM_SRCP%R(I)/(1.D0-SURF_EF)
                 ENDIF
 !             STATIC ICE LAYER (BORDER ICE)
               ELSE
                 IF(ICETYPE%I(I).GT.1) THEN
-                  SRCTI_BDI = -SUM_SRCP%R(I)
+                  SRCTI_BDI = -SUM_SRCP%R(I)/(1.D0-SURF_EF)
                 ENDIF
               ENDIF
             ENDIF
@@ -109,8 +111,13 @@
 ! ~~>       THERMAL EXPANSION/DECAY OF THE ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             IF(ANFEM%R(I).GT.0.D0) THEN
+              CONSTSS = (RHO_ICE*LH_ICE)/(RO0*CP_EAU)
+!
               CALL ICOVER_GROWTH( SRCTI_TMP,TN%ADR(IND_T)%P%R(I),
      &          TMELT%R(I),SUMPH_ICE%R(I),THIFEM%R(I),HWI%R(I),DT)
+!
+!             WATER TEMPERATURE SOURCE DUE TO MELTING/FREEZING
+              SRCT = CONSTSS*SRCTI_TMP/HN%R(I)
 !
 !             DYNAMIC ICE LAYER
               IF((DYN_ICOVER).AND.(ICETYPE%I(I).LE.1)) THEN
@@ -121,6 +128,7 @@
                 ELSE
                   SRCTI_P = SRCTI_TMP
                 ENDIF
+                SRCT = SRCT*ANFEM%R(I)
 !
 !             STATIC ICE LAYER (BORDER ICE)
               ELSE
@@ -199,6 +207,13 @@
 ! ~~>         SOURCE FOR ICE COVER THICKNESS
               TEXP%ADR(IND_DTI)%P%R(I) = TEXP%ADR(IND_DTI)%P%R(I)
      &                                 + SRCTI
+            ENDIF
+!
+! ~~>       EXPLICIT SOURCE TERM FOR WATER TEMPERATURE
+!           ******************************************
+            IF(ANFEM%R(I).GT.0.D0) THEN
+              TEXP%ADR(IND_T)%P%R(I) = TEXP%ADR(IND_T)%P%R(I)
+     &                               + SRCT
             ENDIF
 !
           ENDIF !HN.GT.EPS

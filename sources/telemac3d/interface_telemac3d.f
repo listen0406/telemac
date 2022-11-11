@@ -1202,6 +1202,22 @@
 !-----------------------------------------------------------------------
 !
       INTERFACE
+        SUBROUTINE ICE_BUO
+     &(FC,FN,WCC,MESH3D,DT,VOLU,NPOIN2,NPOIN3,NPLAN,T1)
+      USE BIEF_DEF
+      USE DECLARATIONS_SPECIAL
+      IMPLICIT NONE
+      INTEGER         , INTENT(IN)    :: NPOIN2,NPOIN3,NPLAN
+      DOUBLE PRECISION, INTENT(IN)    :: DT
+      TYPE(BIEF_OBJ)  , INTENT(IN)    :: FN,WCC,VOLU
+      TYPE(BIEF_OBJ)  , INTENT(INOUT) :: FC,T1
+      TYPE(BIEF_MESH) , INTENT(INOUT) :: MESH3D
+        END SUBROUTINE
+      END INTERFACE
+      INTERFACE
+!
+!-----------------------------------------------------------------------
+!
         SUBROUTINE KEPCL3
      & (KBORF,EBORF,LIKBOF,LIEBOF,
      &  KBORL,EBORL,LIKBOL,LIEBOL,LIUBOL,

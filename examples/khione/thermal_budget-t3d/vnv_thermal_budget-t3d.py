@@ -59,28 +59,16 @@ class VnvStudy(AbstractVnvStudy):
         Post-treatment processes
         """
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'f3d_thermic.slf',
-                            eps=[1.E-6])
-        self.check_epsilons('vnv_1:ICERES',
-                            'fce_thermic.slf',
-                            eps=[1.E-6])
+        self.check_epsilons('vnv_1:T3DRES', 'f3d_thermic.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'fce_thermic.slf', eps=[1.E-6])
 
         # Comparison with the last time frame of the reference file.
-        self.check_epsilons('vnv_2:T3DRES',
-                            'f3d_thermic.slf',
-                            eps=[1.E-6])
-        self.check_epsilons('vnv_2:ICERES',
-                            'fce_thermic.slf',
-                            eps=[1.E-6])
+        self.check_epsilons('vnv_2:T3DRES', 'f3d_thermic.slf', eps=[1.E-6])
+        self.check_epsilons('vnv_2:ICERES', 'fce_thermic.slf', eps=[1.E-6])
 
         # Comparison between serial and parallel run.
-        self.check_epsilons('vnv_1:T3DRES',
-                            'vnv_2:T3DRES',
-                            eps=[1.E-6])
-        self.check_epsilons('vnv_1:ICERES',
-                            'vnv_2:ICERES',
-                            eps=[1.E-6])
+        self.check_epsilons('vnv_1:T3DRES', 'vnv_2:T3DRES', eps=[1.E-6])
+        self.check_epsilons('vnv_1:ICERES', 'vnv_2:ICERES', eps=[1.E-6])
 
     def _post(self):
         """

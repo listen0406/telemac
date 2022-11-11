@@ -7,7 +7,7 @@
 This test case consists in reproducing the experiments carried out by Carstens in 1966 \citep{carstens_1966} 
 to demonstrate that \khione is capable of correctly fit with supercooling experimental data.
 Two experiments with two different cooling rates are reproduced with \khione 
-with both the multi-class and mono-class suspended frazil ice models.
+with both the MSC\footnote{MSC : multiple-size-class} and SSC\footnote{SSC : single-size-class} suspended frazil ice models.
 
 \section{Description}
 
@@ -79,79 +79,69 @@ Carstens II & $0.2$ & $0.5$ & $550$ & $0$ & $4.8 \cdot 10^{-4}$ & $3.8 \cdot 10^
 \end{center}
 
 Physical properties related to frazil growth rate are defined in the \khione steering file. 
-For both the mono-class and multi-class models, the turbulent parameters are set to constants
+For both the SSC and MSC models, the turbulent parameters are set to constants
 and defined with the keywords:
 \begin{itemize}
 	\item\textit{MODEL FOR ESTIMATION OF TURBULENCE PARAMETERS = 0}
-	\item\textit{CONSTANT TURBULENCE PARAMETERS = KT, EPS, NUT, ALPHA}
+	\item\textit{CONSTANT TURBULENCE PARAMETERS = KT, EPS, ALPHA}
 \end{itemize}
-where \textit{KT, EPS, NUT, ALPHA} depends on the experiment and
+where \textit{KT, EPS, ALPHA} depends on the experiment and
 stand for turbulent kinetic energy ($k$),
-turbulent dissipation rate ($\varepsilon$), turbulent viscosity ($\nu_t$) and 
+turbulent dissipation rate ($\varepsilon$) and 
 turbulent instensity ($\alpha_t$) respectively.
 The Nusselt number is then computed within \khione depending on these parameters, 
 with \textit{MODEL FOR THE NUSSELT NUMBER = 2}.
 
-\subsubsection{Mono-class model parameters}
-With the mono-class model, frazil ice related parameters are set to default 
+\subsubsection{SSC model parameters}
+With the SSC model, frazil ice related parameters are set to the following
 for both experiments:
 \begin{itemize}
 	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 1}
-	\item\textit{FRAZIL CRYSTALS RADIUS = 1.2E-4}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 4.1E-4}
 	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
 \end{itemize}
 
-The initial seeding is defined with two different methods.
-The first one use a minimum threshold for the number of crystals per unit volume.
-The second method use a seeding rate. 
+The initial seeding is defined with a minimum threshold for the number of crystals per unit volume.
 \begin{itemize}
-\item \textbf{Method 1:}
-    \begin{itemize}
-	    \item\textit{MODEL FOR FRAZIL SEEDING = 1}
-	    \item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 1.5E4}
-    \end{itemize}
-\item \textbf{Method 2:}
-    \begin{itemize}
-	    \item\textit{MODEL FOR FRAZIL SEEDING = 2}
-	    \item\textit{FRAZIL SEEDING RATE = 100.}
-    \end{itemize}
+  \item\textit{MODEL FOR FRAZIL SEEDING = 1}
+  \item\textit{MINIMUM NUMBER OF FRAZIL CRYSTALS = 7.1586E4}
 \end{itemize}
-The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} and \textit{FRAZIL SEEDING RATE} are set to default values.
+The parameter \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} is set to default values.
 
-\subsubsection{Multi-class model parameters}
-With the mono-class model, frazil ice crystal' sizes are defined as:
+\subsubsection{MSC model parameters}
+With the MSC model, frazil ice crystal' sizes are defined as:
 \begin{itemize}
 	\item\textit{NUMBER OF CLASSES FOR SUSPENDED FRAZIL ICE = 10}
-	\item\textit{FRAZIL CRYSTALS RADIUS = 1.E-4 ; 2.E-4 ; ... ; 9.E-4 ; 10.E-4}
+	\item\textit{FRAZIL CRYSTALS RADIUS = 1.E-4 ; 1.2915E-4 ; 1.6681E-4 ; 2.1544E-4 ; 2.7826E-4;
+3.5938E-4 ; 4.6416E-4 ; 5.9948E-4 ; 7.7426E-4 ; 1.E-3}
 	\item\textit{FRAZIL CRYSTALS DIAMETER THICKNESS RATIO = 10.}
 \end{itemize}
 
-Similarly to the monoclass system, the initial seeding is either defined 
-with a minimum threshold for the number of crystals or a seeding rate.
-In the second case, the seeding rate is only applied on the first class.
-The parameters \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS} and \textit{FRAZIL SEEDING RATE} 
-are defined in the table \ref{table:calibration}.
+Similarly to the SSC system, the initial seeding is defined 
+with a minimum threshold for the number of crystals.
+The parameter \textit{MINIMUM NUMBER OF FRAZIL CRYSTALS}
+is defined in the table \ref{table:calibration}.
 
 \begin{center}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \hline
-Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & Min. $n_k$ $(m^{-3})$ & Seeding rate $(m^{-2}.s^{-1})$ \\
+Case & $\alpha_{floc}$ $(s^{-1})$ & $n_{max}$ & $N_0$ $(m^{-3})$ \\
 \hline \hline
-Carstens I & $10^{-4}$ & $ 1. \cdot 10^{6}$ & $3.2 \cdot 10^{2}$ & $8. \cdot 10^{3}$ \\
+Carstens I & $10^{-4}$ & $8. \times 10^{6}$ & $5.88717 \times 10^{5}$  \\
 \hline
-Carstens II & $10^{-4}$ & $1.5 \cdot 10^{6}$ & $1.9 \cdot 10^{2}$ & $3.5 \cdot 10^{3}$ \\
+Carstens II & $10^{-4}$ & $4. \times 10^{6}$ & $4.86332 \times 10^{5}$  \\
 \hline
 \end{tabular}
 \captionof{table}{Calibrated parameters.}
 \label{table:calibration}
 \end{center}
 
-Two new processes are taken into account compared to the mono-class, 
+Two new processes are taken into account compared to the SSC, 
 which are the secondary nucleation and the flocculation processes for which
 the parameters are defined as follows:
 \begin{itemize}
-	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 4}
-	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 1}
+	\item\textit{MODEL FOR THE BUOYANCY VELOCITY = 2}
+	\item\textit{MODEL FOR THE SECONDARY NUCLEATION = 2}
 	\item\textit{SECONDARY NUCLEATION NMAX PARAMETER = see table \ref{table:calibration}}
 	\item\textit{MODEL FOR THE FLOCCULATION AND BREAKUP = 1}
 	\item\textit{FLOCCULATION AFLOC PARAMETER = see table \ref{table:calibration}}
@@ -169,68 +159,40 @@ The time step is set to $0.05$s and the simulation time is set to $600$s.
 Total frazil volume fraction and temperature are plotted against time $t^*=t/t_c$ 
 where the characteristic time $t_c$ corresponds to the
 moment when $90$ percent of the maximum temperature depression is recovered.
+Frazil volume fraction is computed as $C^*=C/C(t_c)$.
 
-\subsubsection{Mono-class model:}
+\subsubsection{SSC model:}
 
-The figures \ref{fig:carstens1_monoclass} and \ref{fig:carstens2_monoclass}
-show the temperature and the frazil volume fraction results with the mono-class 
+The figure \ref{fig:carstens_monoclass}
+show the temperature and the frazil volume fraction results with the SSC 
 model against Carstens I and II experimental data.
 
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens1_monoclass.png}
-        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens1_monoclass_sr.png}
-    \end{center}
-    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I
-             with the minimum threshold seeding method (left) and the seeding rate method (right).}
-    \label{fig:carstens1_monoclass}
-\end{figure}
-
-\begin{figure}[H]
-    \begin{center}
         \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens2_monoclass.png}
-        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens2_monoclass_sr.png}
     \end{center}
-    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments II
-             with the minimum threshold seeding method (left) and the seeding rate method (right).}
-    \label{fig:carstens2_monoclass}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I (left) and II (right).}
+    \label{fig:carstens_monoclass}
 \end{figure}
 
+\subsubsection{MSC model:}
 
-\subsubsection{Multi-class model:}
-
-The figures \ref{fig:carstens1_multiclass} and \ref{fig:carstens2_multiclass}
-show the temperature and the total frazil volume fraction results with the multi-class 
+The figure \ref{fig:carstens_multiclass}
+show the temperature and the total frazil volume fraction results with the MSC
 model against Carstens I and II experimental data.
 
 \begin{figure}[H]
     \begin{center}
         \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens1_multiclass.png}
-        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens1_multiclass_sr.png}
-    \end{center}
-    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I
-             with the minimum threshold seeding method (left) and the seeding rate method (right).}
-    \label{fig:carstens1_multiclass}
-\end{figure}
-\begin{figure}[H]
-    \begin{center}
         \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens2_multiclass.png}
-        \includegraphicsmaybe{[width=0.49\textwidth]}{../img/carstens2_multiclass_sr.png}
     \end{center}
-    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments II
-             with the minimum threshold seeding method (left) and the seeding rate method (right).}
-    \label{fig:carstens2_multiclass}
+    \caption{Simulated temperature and total frazil volume fraction with comparison to Carstens experiments I (left) and II (right).}
+    \label{fig:carstens_multiclass}
 \end{figure}
 
 \section{Conclusions}
 
-The default parameters of the mono-class model allow a good match with experiments even if the minimum supercooling 
-temperature is not captured as accurately as with the multi-class.
-On the other hand the multi-class model comes with 
-additionnal computational cost and requires to tune additionnal parameters.
-
-As a conclusion, the confrontation of numerical results to experimental data is 
-encouraging as both models are able to reproduce supercooling and temperature recovery 
-under different turbulent and supercooling conditions.
+Both sinlge- and multiple-size-class frazil ice models are able to reproduce the supercooling sequence with adequate calibration of input parameters.
 
 \renewcommand{\labelitemi}{\textbullet}
