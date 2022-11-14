@@ -83,7 +83,8 @@
 !         ACTIVE LAYER TOO LARGE: TRANSFER OF MASS FROM UPPER LAYER TO
 !         LOWER LAYER
            DO ILAYER=2,NOMBLAY
-              IF(CONC_MUD_ACTIV_TEMPO(IPOIN).LE.CONC_MUD(ILAYER,IPOIN))THEN
+              IF(CONC_MUD_ACTIV_TEMPO(IPOIN).LE.
+     &           CONC_MUD(ILAYER,IPOIN))THEN
                       NUM_TRANSF(IPOIN)= MAX(ILAYER-1,2)
                  GOTO 200
               ENDIF
@@ -95,7 +96,8 @@
             DO IMUD = 1,NMUD
               FLUX_MASS_MUD(IMUD,1,IPOIN)= -(THICK_TRANSFER/ES(IPOIN,1))
      &       *MASS_MUD(IMUD,1,IPOIN)
-              FLUX_MASS_MUD(IMUD,NUM_TRANSF(IPOIN),IPOIN)=+(THICK_TRANSFER/ES(IPOIN,1))
+              FLUX_MASS_MUD(IMUD,NUM_TRANSF(IPOIN),IPOIN)=
+     &                                     +(THICK_TRANSFER/ES(IPOIN,1))
      &       *MASS_MUD(IMUD,1,IPOIN)
             ENDDO
           ENDIF
@@ -103,7 +105,8 @@
             DO ISAND=1,NSAND
             FLUX_MASS_SAND(ISAND,1,IPOIN)=-(THICK_TRANSFER/ES(IPOIN,1))
      &       *MASS_SAND(ISAND,1,IPOIN)
-            FLUX_MASS_SAND(ISAND,NUM_TRANSF(IPOIN),IPOIN)=+(THICK_TRANSFER/ES(IPOIN,1))
+            FLUX_MASS_SAND(ISAND,NUM_TRANSF(IPOIN),IPOIN)=
+     &       +(THICK_TRANSFER/ES(IPOIN,1))
      &       *MASS_SAND(ISAND,1,IPOIN)
             ENDDO
           ENDIF
