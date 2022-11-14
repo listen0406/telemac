@@ -27,7 +27,7 @@
 !!-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
       INTEGER IELEM,I1,I2,I3,I,IG1,IG2,IR1,IR2
-      INTEGER IPOIN,ILAYER,ISAND,IMUD,ICLA
+      INTEGER IPOIN,ILAYER,ISAND,IMUD,ICLA,FIRST_LAYER
       DOUBLE PRECISION X2,X3,Y2,Y3,Z2,Z3,A,B,L,ZC,DEUXSURF,TANSL
       DOUBLE PRECISION QGLI(3),QG1,QG2,QR1,QR2
       DOUBLE PRECISION FAC1,FAC2,FAC3
@@ -105,7 +105,15 @@
 ! SLIDING IS BASED ON ZF BUT IS APPLIED LAYER BY LAYER.
 ! SLIDING IS FIRST APPLIED ON THE FIRST LAYER, A NEW ZF IS COMPUTED.
 ! THEN, IF NECESSARY, SLIDING IS APPLIED ON THE OTHER LAYERS.
-      DO ILAYER=1,NOMBLAY
+      IF(BED_MODEL.EQ.2.AND.HIRANO)THEN
+! in this case, no sliding for active layer because the concentration
+! of mud is not constant in space: further development are necessary
+          FIRST_LAYER = 2
+      ELSE
+          FIRST_LAYER = 1
+      ENDIF
+!
+      DO ILAYER= FIRST_LAYER,NOMBLAY
 !
         CALL OS('X=0     ',X=EVOL)
 !
