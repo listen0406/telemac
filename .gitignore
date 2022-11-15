@@ -40,3 +40,6 @@ documentation/*/*/*.toc
 
 # Visual Studio Code workspace settings
 .vscode/*
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/

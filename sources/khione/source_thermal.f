@@ -35,7 +35,7 @@
       USE DECLARATIONS_SPECIAL
       USE DECLARATIONS_KHIONE, ONLY : THERMAL_BUDGET,BD_ICE,IND_T,IND_S,
      &                SUMPH,SUMPH_ICE,PHCL,PHRI,PHPS,PHIB,PHIE,PHIH,
-     &                PHIP,PHIW,ANFEM,TMELT,TCR,BCH,
+     &                PHIP,PHIW,ANFEM,TMELT,TCR,BCH,ICETYPE,
      &                CP_EAU,RO0,IND_DCI,DYN_ICOVER,HWI
       USE METEO_TELEMAC, ONLY : SYNC_METEO,RAINFALL,
      &                          WINDS,TAIR,TDEW,CLDC,VISBI
@@ -157,6 +157,11 @@
               SUMPH_ICE%R(I) = 0.D0
             ENDIF
 !
+!           RADIATIVE FLUX REMOVED FROM THE BALANCE IF COUPLING WITH 3D
+            IF(PRESENT(NPOIN3)) THEN
+              SUMPH_ICE%R(I) = SUMPH_ICE%R(I) - PHPS%R(I)
+            ENDIF
+!
 !           COMPUTATION OF HEAT FLUXES BETWEEN ATMO AND OPEN WATER
             CALL THERMAL_FLUXES(TAIR%R(I),TN%ADR(IND_T)%P%R(I+K),
      &        TMELT%R(I),TDEW%R(I),CLDC%R(I),VISBI%R(I),WINDS%R(I),
@@ -173,15 +178,15 @@
 ! ~~>       HEAT FLUX BETWEEN WATER AND ICE COVER
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
             HWI%R(I) = WATERICE_HEAT_COEF(
-     &        HN(I),VMAG,TN%ADR(IND_T)%P%R(I+K),TMELT%R(I) )
+     &        HN(I),VMAG,TN%ADR(IND_T)%P%R(I+K),TMELT%R(I),ICETYPE%I(I))
             PHIW%R(I) = - HWI%R(I)*(TN%ADR(IND_T)%P%R(I+K) - TMELT%R(I))
 !
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ! ~~>       SOURCE TERM FOR EXCHANGES AT THE SURFACE
 !           (HEAT EXCHANGES WITH THE ATMOSPHERE AND ICE COVER)
 !           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I))
-     &           + PHIW%R(I)*ANFEM%R(I) )/ HN(I)
+            SRCT = CONSTSS*( SUMPH%R(I)*(1.D0-ANFEM%R(I)) 
+     &           + (PHIW%R(I)+SUMPH_ICE%R(I))*ANFEM%R(I) )/HN(I)
             TEXP(I) = TEXP(I) + SRCT
 !
           ELSE
@@ -220,7 +225,7 @@
 !
 !       AREA AROUND NODES
 !       TODO: CAN BE REPLACED BY VOLU2DPAR
-        CALL VECTOR( T1,'=','MASBAS          ',U%ELM,1.D0,
+        CALL VECTOR( T1,'=','MASBAS          ',SUMPH%ELM,1.D0,
      &                S,S,S,S,S,S,MESH,.FALSE.,S )
 !       /!\ TODO: PARALELISATION
 !
@@ -230,17 +235,21 @@
 ! ~~>     WIND SPEED EFFECTS ON ICE
 !
 ! ~~>     FLOW SPEED EFFECTS ON ICE
-          VMAG = SQRT( U%R(I)**2 + V%R(I)**2 )
+          VMAG = SQRT( U%R(I+K)**2 + V%R(I+K)**2 )
 !
 ! ~~>     CRITICAL AIR TEMPERATURE FOR BORDER ICE GROWTH
-          B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
-          TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
-     &       SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WINDS%R(I))
-          IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
-     &        ( TAIR%R(I).LT.0.0D0 ) ) THEN
-            TCR%R(I) = 0.3D0 * TAIR%R(I)
+          IF(PRESENT(NPOIN3)) THEN
+            TCR%R(I) = TN%ADR(IND_T)%P%R(I+K)
+          ELSE
+            B3 = B2 + 5.87D0 * LOG( MAX( BCH, 2.D0*SQRT(T1%R(I)) ) )
+            TCR%R(I) = TN%ADR(IND_T)%P%R(I) +
+     &         SUMPH%R(I) / ( 1130.D0 * VMAG + B3 * WINDS%R(I))
+            IF( ( TCR%R(I).LT.0.3D0*TAIR%R(I) ).AND.
+     &          ( TAIR%R(I).LT.0.0D0 ) ) THEN
+              TCR%R(I) = 0.3D0 * TAIR%R(I)
+            ENDIF
+            IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
           ENDIF
-          IF( SUMPH%R(I).GT.0.D0 ) TCR%R(I) = TAIR%R(I)
 !
         ENDDO
 !

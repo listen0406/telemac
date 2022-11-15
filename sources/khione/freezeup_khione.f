@@ -33,7 +33,7 @@
 !                   *************************
 !
      &  ( I,TN,TFRZ,DT,SRCGM_EXP,SRCGM_IMP,SUM_SRCGM,SUM_FRZL,
-     &    SUM_SRC,EPS,ALPHA,NUT,CONSTSS,LIMFLAG,IMP)
+     &    SUM_SRC,EPS,ALPHA,CONSTSS,LIMFLAG,IMP)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -53,7 +53,6 @@
 !| SUM_FRZL   |<->| SUM OF FRAZIL (TOTAL FRAIL CONC. FOR TEMPERATURE SRC)
 !| EPS        |-->| TURBULENT DISSIPATION RATE
 !| ALPHA      |-->| TURBULENT INTENSITY
-!| NUT        |-->| TURBULENT VISCOSITY
 !| CONSTSS    |-->| 1.D0/(RO0*CP_EAU)
 !| LIMFLAG    |<->| LIMITOR FLAG
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -71,7 +70,7 @@
       LOGICAL, INTENT(IN)              :: IMP
       INTEGER, INTENT(INOUT)           :: LIMFLAG
       DOUBLE PRECISION, INTENT(IN)     :: DT,TFRZ,CONSTSS
-      DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA,NUT
+      DOUBLE PRECISION, INTENT(IN)     :: EPS,ALPHA
       DOUBLE PRECISION, INTENT(INOUT)  :: SUM_SRCGM,SUM_FRZL
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_EXP(NC_FRA)
       DOUBLE PRECISION, INTENT(INOUT)  :: SRCGM_IMP(NC_FRA)
@@ -80,8 +79,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER                          :: K,J
-      DOUBLE PRECISION                 :: TW,QK
+      INTEGER                          :: K,J,KP1,KM1
+      INTEGER, PARAMETER               :: LKOPT = 0
+      DOUBLE PRECISION                 :: TW,QK,LK
       DOUBLE PRECISION                 :: CF(NC_FRA)
       DOUBLE PRECISION                 :: SRCGM(NC_FRA)
       DOUBLE PRECISION                 :: RM1,RP1,FACT
@@ -108,16 +108,23 @@
         IF (NUSSI.EQ.1) THEN
           NUSST(K) = NUSS
         ELSE IF (NUSSI.EQ.2) THEN
-          NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA, NUT)
+          NUSST(K) = NUSSELT(RK_FRZL(K), EPS, ALPHA)
+        ENDIF
+!
+! ~~>   TURBULENT BOUNDARY LAYER SCALING
+        IF (LKOPT.EQ.0) THEN
+          LK = EK_FRZL(K)
+        ELSE
+          LK = RK_FRZL(K)
         ENDIF
 !
 ! ~~>   GROWTH
         IF(TW.LT.TFRZ)THEN
-          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          QK = NUSST(K)*TC_WT/LK
           SRCGM(K) = 2.D0*QK/(RK_FRZL(K)*RHO_ICE*LH_ICE)
 ! ~~>   MELTING
         ELSE IF(TW.GT.TFRZ)THEN
-          QK = NUSST(K)*TC_WT/RK_FRZL(K)
+          QK = NUSST(K)*TC_WT/LK
           FACT = (1.D0/EK_FRZL(K)) + (1.D0/RK_FRZL(K))
           SRCGM(K) = 2.D0*QK*FACT/(RHO_ICE*LH_ICE)
           IF ((ISEED.EQ.1).AND.
@@ -160,8 +167,12 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
-            RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
-            RP1 = (RK_FRZL(MIN(K+1,NC_FRA))/RK_FRZL(K))**3
+            KP1 = MIN(K+1, NC_FRA)
+            KM1 = MAX(K-1, 1)
+            RP1 = (EK_FRZL(KP1)*RK_FRZL(KP1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
+            RM1 = (EK_FRZL(KM1)*RK_FRZL(KM1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
 !
 !           GROWTH
             IF(TW.LT.TFRZ)THEN
@@ -213,8 +224,12 @@
 !
 ! ~~>     COMPUTING SOURCE TERM OF FRAZIL CONC. OF CLASS K
           ELSE
-            RM1 = (RK_FRZL(MAX(K-1, 1))/RK_FRZL(K))**3
-            RP1 = (RK_FRZL(MIN(K+1,NC_FRA))/RK_FRZL(K))**3
+            KP1 = MIN(K+1, NC_FRA)
+            KM1 = MAX(K-1, 1)
+            RP1 = (EK_FRZL(KP1)*RK_FRZL(KP1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
+            RM1 = (EK_FRZL(KM1)*RK_FRZL(KM1)**2)/
+     &            (EK_FRZL(K)*RK_FRZL(K)**2)
 !
 !           GROWTH
             IF(TW.LT.TFRZ)THEN
@@ -429,7 +444,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,ISNUC,XNU,
-     &  RK_FRZL,VK_FRZL,VBK,SNNMAX
+     &  RK_FRZL,EK_FRZL,VK_FRZL,VBK,SNNMAX
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -508,10 +523,9 @@
           SUM_SRC(K) = SUM_SRC(K) + SRCSN(K)
         ENDDO
 !
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~
 !     WANG & DOERING 2005
-!     WARNING: NOT CONSERVATIVE
-!     ~~~~~~~~~~~~~~~~~~~~~~~~~
+!     ~~~~~~~~~~~~~~~~~~~
       ELSE IF(ISNUC.EQ.2) THEN
 !
 !       COMPUTATION OF AVERAGE NUMBER OF ICE CRYSTALS
@@ -535,6 +549,8 @@
 !           RELATIVE VELOCITY
 !           NUCLEATION SINK TERM
             SRCSN(K) = -PI*NTILDE*WRK*CF*RK_FRZL(K)**2
+            SRCSN(K) = SRCSN(K)*(EK_FRZL(1)*RK_FRZL(1)**2)/
+     &                          (EK_FRZL(K)*RK_FRZL(K)**2)
 !           LIMITOR
             MINSRC = -SUM_SRC(K)-CF/DT
             IF (SRCSN(K).LE.MINSRC) THEN
@@ -543,7 +559,6 @@
             ENDIF
 !           SUM FOR FIRST CLASS SOURCE
             SUMSN = SUMSN + SRCSN(K)
-            SRCSN(K) = SRCSN(K)*(RK_FRZL(1)/RK_FRZL(K))**3
           ENDDO
 !         NUCLEATION SOURCE TERM FOR FIRST CLASS
           SRCSN(1) = -SUMSN
@@ -708,7 +723,7 @@
 !
       USE BIEF
       USE DECLARATIONS_KHIONE, ONLY : NC_FRA,IND_FRA,IPREC,VBK,
-     &                                DEPK,EROK,PRE_MIN,MINCK
+     &                                DEPK,EROK,PRE_MIN,MINCK,SURF_EF
       IMPLICIT NONE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
@@ -806,7 +821,7 @@
 !
 !         EROSION NOT COMPUTED IF NO ICE COVER
           IF ((ANFEM.GT.0.D0).AND.(THIFEM.GT.PRE_MIN)) THEN
-            HE = THIFEM !*(1.D0-SURF_EF) FOR POROSITY OF ICE
+            HE = THIFEM*(1.D0-SURF_EF)
 !           LIMITOR TO PREVENT THE SOURCE TERM TO BE GREATER THAN THE
 !           ICE COVER THICKNESS AVAILABLE AT THE FREE SURFACE
             AUXE = MIN(EROK(K)*HE*ANFEM, THIFEM*ANFEM/(NC_FRA*DT))
@@ -839,7 +854,7 @@
               SUBROUTINE TURBULENT_PARAMETERS
 !             *******************************
 !
-     &  ( I, VMAG, H, KT, EPS, ALPHA, NUT, CF, AK, EP, ITURB_TEL)
+     &  ( I, VMAG, H, KT, EPS, ALPHA, CF, AK, EP, ITURB_TEL)
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -856,7 +871,6 @@
 !| KT       |<->| MEAN TURBULENT KINETIC ENERGY
 !| EPS      |<->| MEAN TURBULENT DISSIPATION RATE
 !| ALPHA    |<->| TURBULENT INTENSITY
-!| NUT      |<->| TURBULENT VISCOSITY
 !| CF       |<->| QUADRATIC FRICTION COEFFICIENT
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
@@ -869,7 +883,7 @@
       TYPE(BIEF_OBJ), INTENT(IN)       :: AK,EP
       INTEGER, INTENT(IN)              :: I,ITURB_TEL
       DOUBLE PRECISION, INTENT(IN)     :: VMAG,H,CF
-      DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA,NUT
+      DOUBLE PRECISION, INTENT(INOUT)  :: KT,EPS,ALPHA
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -886,8 +900,7 @@
       IF(ITURB.EQ.0) THEN
         KT = KTURB(1)
         EPS = KTURB(2)
-        NUT = KTURB(3)
-        ALPHA = KTURB(4)
+        ALPHA = KTURB(3)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !     DEPTH AVERAGED K, EPS
@@ -902,7 +915,6 @@
         FACT1 = (LOG(HTEMP*USTAR/XNU) - 1.D0 + XNU/(HTEMP*USTAR))
         KT = (USTAR**2)*FACT0/0.3D0
         EPS = (USTAR**3)*FACT1/KARMAN_CONST
-        NUT = 0.09D0*KT**2/MAX(UEPS, EPS)
         ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -923,7 +935,6 @@
         ENDIF
         KT = AK%R(I)
         EPS = EP%R(I)
-        NUT = 0.09D0*KT**2/EPS
         ALPHA = SQRT(2.D0*KT)/MAX(UEPS, VMAG)
 !
 !     ~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -950,7 +961,7 @@
               DOUBLE PRECISION FUNCTION NUSSELT
 !             *********************************
 !
-     &  ( RADIUS, EPS, ALPHA, NUT )
+     &  ( RADIUS, EPS, ALPHA )
 !
 !***********************************************************************
 ! KHIONE   V8P2
@@ -962,7 +973,6 @@
 !| RADIUS   |-->| RADIUS OF FRAZIL PARTICLE
 !| EPS      |-->| TURBULENT DISSIPATION RATE
 !| ALPHA    |-->| TURBULENT INTENSITY
-!| NUT      |-->| TURBULENT VISCOSITY
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !
       USE DECLARATIONS_KHIONE, ONLY : TC_WT, CP_EAU, RO0, XNU
@@ -970,14 +980,15 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS, NUT
+      DOUBLE PRECISION, INTENT(IN)     :: RADIUS, ALPHA, EPS
       DOUBLE PRECISION                 :: MSTAR, KOLML, PR, PR12, PR13
+      DOUBLE PRECISION, PARAMETER      :: NUZDEG = 1.792E-6
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      KOLML = (XNU**3/EPS)**(0.25D0)
+      KOLML = (NUZDEG**3/EPS)**(0.25D0)
       MSTAR = RADIUS/KOLML
-      PR = RO0*CP_EAU*NUT/TC_WT
+      PR = RO0*CP_EAU*NUZDEG/TC_WT
       PR12 = SQRT(PR)
       PR13 = PR**(1.D0/3.D0)
 !
@@ -1030,10 +1041,12 @@
       DOUBLE PRECISION, INTENT(IN)     :: RADIUS, THICKNESS
       DOUBLE PRECISION, PARAMETER      :: CKD = 0.47D0
       DOUBLE PRECISION, PARAMETER      :: GRAV = 9.81D0
-      DOUBLE PRECISION                 :: KV,GP,PI
+      DOUBLE PRECISION                 :: KV,GP,PI,DMM
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+
+
       IF(IBUOY.EQ.1) THEN
 !       DALY (1984)
         PI = 4.D0*ATAN(1.D0)
@@ -1049,9 +1062,8 @@
         ENDIF
 !
       ELSEIF(IBUOY.EQ.2) THEN
-!       DALY (1984) INTERMEDIATE RANGE
-!       RMK: VALID FOR 0.03 < R < 0.14 CM
-        BUOYANCY_VELOCITY = 1.D-2*30.D0*(RADIUS*1.D2)**1.2D0
+!       SVENSSON & OMSTEDT (1994) INTERMEDIATE RANGE
+        BUOYANCY_VELOCITY = 32.8D0*(2.D0*RADIUS)**1.2D0
 
       ELSEIF(IBUOY.EQ.3) THEN
 !       MATOUSEK (1992)
@@ -1064,6 +1076,17 @@
 !       RMK2: DRAG COEFFICIENT CKD NEEDS TO BE ADJUSTED
         BUOYANCY_VELOCITY = SQRT(4.D0*(RO0-RHO_ICE)
      &                      *GRAV*RADIUS/(DE*RO0*CKD))
+!
+      ELSEIF(IBUOY.EQ.5) THEN
+!       MORSE & RICHARD (2009)
+        DMM = RADIUS*2.E3
+        IF (DMM .LE. 1.27D0) THEN
+            BUOYANCY_VELOCITY = 2.025D0*(DMM**1.621D0)
+        ELSE
+            BUOYANCY_VELOCITY = -0.103D0*(DMM**2.D0) 
+     &                        + 4.069D0*DMM - 2.024D0
+        ENDIF
+        BUOYANCY_VELOCITY = BUOYANCY_VELOCITY*1.E-3
 !
       ENDIF
 !

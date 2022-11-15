@@ -562,7 +562,7 @@
 !             ********************************************
               DOUBLE PRECISION FUNCTION WATERICE_HEAT_COEF
 !             ********************************************
-     &(H,U,TWAT,TFRZ)
+     &(H,U,TWAT,TFRZ,ICETYPE)
 !
 !***********************************************************************
 ! KHIONE   V7P3
@@ -583,7 +583,9 @@
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
+      DOUBLE PRECISION, PARAMETER  :: EPS=1.D-2
       DOUBLE PRECISION, INTENT(IN) :: H,U,TWAT,TFRZ
+      INTEGER, INTENT(IN)          :: ICETYPE
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
@@ -591,25 +593,30 @@
 !
 !-----------------------------------------------------------------------
 !
+!     TODO: U SHOULD BE REPLACED BY |U_WATER - U_ICE|
 !     REYNOLDS NUMBER
       DH = 4.D0*H
       RE = U * DH / XNU
 !
 !     DRY BANKS
-      IF(DH.LE.0.001D0.AND.DH.GT.0.D0) THEN
+      IF(DH.LE.EPS.AND.DH.GT.0.D0) THEN
         WATERICE_HEAT_COEF = 0.D0 !1394.D0
         RETURN
       ENDIF
 !
 !     LAMINAR FLOW
-      IF(RE.LT.2200.D0) THEN
+!     TODO: REMOVE ICETYPE CONDITION WHEN U IS 
+!           REPLACED BY |U_WATER - U_ICE|
+      IF((RE.LT.2200.D0).OR.(ICETYPE.LE.1)) THEN
         WATERICE_HEAT_COEF = ATA*TC_WT/DH
 !
+      ELSE
 !     TURBULENT FLOW
-      ELSEIF( TWAT.GT.TFRZ ) THEN ! WATER TEMP.>TFRZ
-        WATERICE_HEAT_COEF = CWI1*U**0.8D0/DH**0.2D0 ! CWI1 = 1448
-      ELSE ! WATER TEMP.<TFRZ
-        WATERICE_HEAT_COEF = CIW1*U**0.8D0/DH**0.2D0 ! CIW1 = 1118
+        IF( TWAT.GT.TFRZ ) THEN ! WATER TEMP.>TFRZ
+          WATERICE_HEAT_COEF = CWI1*U**0.8D0/DH**0.2D0 ! CWI1 = 1448
+        ELSE ! WATER TEMP.<TFRZ
+          WATERICE_HEAT_COEF = CIW1*U**0.8D0/DH**0.2D0 ! CIW1 = 1118
+        ENDIF
       ENDIF
 !
       RETURN

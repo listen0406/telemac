@@ -50,7 +50,7 @@ class VnvStudy(AbstractVnvStudy):
         self.check_epsilons('vnv1_seq:T2DRES', 'f2d_stlawrence.slf', eps=[1.E-2])
         self.check_epsilons('vnv1_seq:ICERES', 'fce_stlawrence.slf', eps=[1.E-1])
         self.check_epsilons('vnv2_seq:T2DRES', 'f2d_stlawrence_dynice.slf', eps=[1.E-2])
-        self.check_epsilons('vnv2_seq:ICERES', 'fce_stlawrence_dynice.slf', eps=[1.E-1])
+        self.check_epsilons('vnv2_seq:ICERES', 'fce_stlawrence_dynice.slf', eps=[1.E-2,1.E-2,1.E-2,1.E-2,1.E-2,1.E-2,1.E-2,1.E-2,1.,1.])
 
     def _post(self):
         """
@@ -139,7 +139,7 @@ class VnvStudy(AbstractVnvStudy):
                 fig_name='img/temperature_{}'.format(case),
                 x_label='$x$ $(m)$',
                 y_label='$y$ $(m)$',
-                vmin=-0.0005,
+                vmin=-0.001,
                 vmax=0.0,
                 cbar_extend="both",
                 aspect_ratio='equal')
@@ -181,7 +181,7 @@ class VnvStudy(AbstractVnvStudy):
                 y_label='$y$ $(m)$',
                 aspect_ratio='equal')
 
-            # Plot ice thickness
+            # Plot total ice thickness
             vnv_plot2d('TOTAL ICE THICK.', res_ice, record=-1,
                 filled_contours=True,
                 fig_size=(14, 8),

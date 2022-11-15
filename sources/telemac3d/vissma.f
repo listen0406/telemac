@@ -4,10 +4,10 @@
 !
      &(VISCVI,VISCTA,DNUTAH,DNUVIH,DNUVIV,DNUTAV,
      & U,V,W,TRAV1,TRAV2,TRAV3,TRAV4,TRAV5,TRAV6,
-     & SVIDE,MESH3,IELM3,NTRAC,MSK,MASKEL,ITURBV)
+     & SVIDE,MESH3,IELM3,NTRAC,MSK,MASKEL,ITURBV,PRANDTL)
 !
 !***********************************************************************
-! TELEMAC3D   V7P1
+! TELEMAC3D   V8P4
 !***********************************************************************
 !
 !brief    INITIALISES VISCOSITIES
@@ -52,6 +52,7 @@
 !| MESH3          |---| 3D MESH
 !| MSK            |-->| IF YES, THERE IS MASKED ELEMENTS.
 !| NTRAC          |-->| NUMBER OF ACTIVE TRACERS
+!| PRANDTL        |-->| PRANDTL NUMBER
 !| SVIDE          |<->| VOID STRUCTURE
 !| TRAV1          |<->| WORK ARRAY
 !| TRAV2          |<->| WORK ARRAY
@@ -86,12 +87,12 @@
       TYPE (BIEF_OBJ), INTENT(IN)    :: MASKEL
       TYPE (BIEF_OBJ), INTENT(INOUT) :: SVIDE
       TYPE (BIEF_MESH)               :: MESH3
-      DOUBLE PRECISION, INTENT(IN)   :: DNUVIH,DNUVIV
+      DOUBLE PRECISION, INTENT(IN)   :: DNUVIH,DNUVIV,PRANDTL
       DOUBLE PRECISION, INTENT(IN)   :: DNUTAH(NTRAC),DNUTAV(NTRAC)
 !
 !+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 !
-      INTEGER ITRAC
+      INTEGER ITRAC,I,NPOIN3
 !
 !***********************************************************************
 !
@@ -108,6 +109,8 @@
 !
 !***********************************************************************
 !
+      NPOIN3 = U%DIM1
+!
       IF(ITURBV.NE.4) THEN
 !
         CALL CPSTVC(U,TRAV5)
@@ -120,14 +123,24 @@
         CALL OS('X=Y+C   ',X=VISCVI%ADR(2)%P,Y=TRAV5,C=DNUVIH)
 !
         IF(NTRAC.NE.0) THEN
-!
-          DO ITRAC=1,NTRAC
-            CALL OS('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(1)%P,
-     &                         Y=TRAV5,C=DNUTAH(ITRAC))
-            CALL OS('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
-     &                         Y=TRAV5,C=DNUTAH(ITRAC))
-          ENDDO
-!
+          IF(ABS(PRANDTL-1.D0).LT.1.D-4) THEN
+!           HERE PRANDTL TURBULENT = 1.0
+            DO ITRAC=1,NTRAC
+              CALL OS('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(1)%P,
+     &                           Y=TRAV5,C=DNUTAH(ITRAC))
+              CALL OS('X=Y     ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
+     &                           Y=VISCTA%ADR(ITRAC)%P%ADR(1)%P)
+            ENDDO
+          ELSE
+            DO ITRAC=1,NTRAC
+              DO I=1,NPOIN3
+                VISCTA%ADR(ITRAC)%P%ADR(1)%P%R(I)=
+     &          TRAV5%R(I)/PRANDTL + DNUTAH(ITRAC)
+              ENDDO
+              CALL OS('X=Y     ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
+     &                           Y=VISCTA%ADR(ITRAC)%P%ADR(1)%P)
+            ENDDO
+          ENDIF
         ENDIF
 !
       ELSE !ITURBV=4 -> 3D SMAGORINSKI
@@ -140,16 +153,30 @@
         CALL OS('X=Y+C   ',X=VISCVI%ADR(3)%P,Y=TRAV5,C=DNUVIV)
 !
         IF(NTRAC.NE.0) THEN
-!
-          DO ITRAC=1,NTRAC
-            CALL OS ('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(1)%P,
-     &                          Y=TRAV5,C=DNUTAH(ITRAC))
-            CALL OS ('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
-     &                          Y=TRAV5,C=DNUTAH(ITRAC))
-            CALL OS ('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(3)%P,
-     &                          Y=TRAV5,C=DNUTAV(ITRAC))
-          ENDDO
-!
+          IF(ABS(PRANDTL-1.D0).LT.1.D-4) THEN
+!           HERE PRANDTL TURBULENT = 1.0
+            DO ITRAC=1,NTRAC
+              CALL OS('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(1)%P,
+     &                           Y=TRAV5,C=DNUTAH(ITRAC))
+              CALL OS('X=Y     ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
+     &                           Y=VISCTA%ADR(ITRAC)%P%ADR(1)%P)
+              CALL OS('X=Y+C   ',X=VISCTA%ADR(ITRAC)%P%ADR(3)%P,
+     &                           Y=TRAV5,C=DNUTAV(ITRAC))
+            ENDDO
+          ELSE
+            DO ITRAC=1,NTRAC
+              DO I=1,NPOIN3
+                VISCTA%ADR(ITRAC)%P%ADR(1)%P%R(I)=
+     &          TRAV5%R(I)/PRANDTL + DNUTAH(ITRAC)
+              ENDDO
+              CALL OS('X=Y     ',X=VISCTA%ADR(ITRAC)%P%ADR(2)%P,
+     &                           Y=VISCTA%ADR(ITRAC)%P%ADR(1)%P)
+              DO I=1,NPOIN3
+                VISCTA%ADR(ITRAC)%P%ADR(3)%P%R(I)=
+     &          TRAV5%R(I)/PRANDTL + DNUTAV(ITRAC)
+              ENDDO
+            ENDDO
+          ENDIF
         ENDIF
 !
       ENDIF

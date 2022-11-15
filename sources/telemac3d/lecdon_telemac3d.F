@@ -719,8 +719,8 @@
           WRITE(LU,*) '!!! WARNING !!!'
           WRITE(LU,*) 'DIFFERENT VALUES FOR SCHEME FOR DIFFUSION:'
           WRITE(LU,*) TEMP_SCHDTA,' FOR TRACERS'
-          WRITE(LU,*) SCHDTA,' FOR SEDIMENTS.'
-          WRITE(LU,*) 'ONLY THE VALUE FOR SEDIMENTS IS KEPT'
+          WRITE(LU,*) SCHDTA,' FOR FRAZIL.'
+          WRITE(LU,*) 'ONLY THE VALUE FOR FRAZIL IS KEPT'
         ENDIF
       ENDIF
 !
@@ -3081,6 +3081,25 @@
         WRITE(LU,*) 'HAVE TO BE GREATER OR EQUAL 0'
         CALL PLANTE(1)
         STOP
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+! COHERENCE FOR THE GENERATING FORCE OF THE TIDE
+!
+      IF(MAREE) THEN
+        IF(SPHERI) THEN
+          CORIOL = .TRUE.
+          WRITE(LU,5001)
+5001      FORMAT(1X,'LECDON : COMPUTATION WITH THE TIDE-GENERATING FORCE
+     & AND THE CORIOLIS FORCE')
+        ELSE
+          WRITE(LU,4003)
+4003      FORMAT(1X,'LECDON : COMPUTATION WITH TIDE-GENERATING FORCE',/,
+     &      10X,'IMPOSSIBLE IN CARTESIAN COORDINATES')
+          CALL PLANTE(1)
+          STOP
+        ENDIF
       ENDIF
 !
 !-----------------------------------------------------------------------

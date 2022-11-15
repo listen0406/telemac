@@ -1787,6 +1787,11 @@
 !
       LOGICAL RESTART_MODE
 !
+!     IF YES, MAXIMUM VALUES LIKE MAXZ, TMXZ, MAXV, TMXV ONLY COMPUTED
+!     FROM PREVIOUS COMPUTATION FILE AND CURRENT COMPUTATION
+!
+      LOGICAL MAX_PREV
+!
 !-----------------------------------------------------------------------
 !
 !       6) REALS

@@ -38,25 +38,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-        # Check bounds
-        if self.checkbounds:
-            res_ice = TelemacFile(self.get_study_file('vnv_2:ICERES'))
-            cf_temp = res_ice.get_data_value('FRAZIL', -1)
-            ci_temp = res_ice.get_data_value('ICE COVER FRAC.', -1)
-            ti_temp = res_ice.get_data_value('ICE COVER THICK.', -1)
-            # Minimum frazil ice volume fraction with default thermal
-            # growth parameters i.e. with r=1.2e-4, min_nk=1.5e4 and
-            # diameter to thickness ratio = 10.
-            MIN_CF_DEFAULT = 1.6286016316209485e-08
-            print(" MAX VALUES :")
-            print(" MAX CF = ", max(cf_temp), "UPPER BOUND CF = ", 1.)
-            print(" MAX CI = ", max(ci_temp), "UPPER BOUND CI = ", 1.)
-            print(" MAX TI = ", max(ti_temp))
-            print(" MIN VALUES :")
-            print(" MIN CF = ", min(cf_temp), "LOWER BOUND CF = ", MIN_CF_DEFAULT)
-            print(" MIN CI = ", min(ci_temp), "LOWER BOUND CI = ", 0.)
-            print(" MIN TI = ", min(ti_temp))
-
         # check T2D results
         self.check_epsilons('vnv_2:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])
         self.check_epsilons('vnv_3:T2DRES', 'f2d_massexchanges.slf', eps=[1.E-6])

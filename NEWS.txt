@@ -1,8 +1,63 @@
 Latest developments on main
 ===========================
 
+GAIA: fix update of thickness and bottom after suspension and sliding.
+
+KHIONE: Change thermal growth boundary layer to thickness instead of radius,
+and updated thermal growth default calibrated parameters accordingly.
+Fix heat budget in presence of ice cover.
+Add Morse and Richard 2009 rise velocity formulation.
+Add porosity of surface ice in mass exchanges between frazil and ice cover.
+Add buoyancy velocity and static ice cover implementations for coupling
+with TELEMAC-3D.
+
+Python: add tif processing and tif to slf fonctionnality
+
+Python: fix bug with interpolation.
+add nearest interpolation when tri interp returns NaN
+
+Python: fix a crash occuring on Windows when using run_refine from
+stbtel_refine.py.
+
+GAIA: fix sources terms (Qsce*Tsce) of advection-diffusion eq. were not
+included in the resolution of the equation
+
+Python: Add an option to points_in_poly and set_data_in_poly to have a
+tolerance to determine if a point is in a polygon.
+
+Python: fix temporary folder was not deleted in HPC runs
+
+GAIA: fix wrong use of AC and DCLA
+
+Python: fix problem in TelemacCas Python class for long path file string in
+steering file.
+
+Python: it is now possible to make a local refinement with converter.py
+refine option by giving a GIS file containing one polygon (.shp file for
+example)
+
+STBTEL: Algorithm to detect nodes inside a given polygon has been replaced
+ by bief inpoly function to avoid limitation for concave polygons.
+
+TELEMAC-2D: fix no prescribed tracer value to be given for secondary currents
+at open boundaries
+
+TELEMAC-2D: fix update of UCONV and VCONV when ADVECTION = NO
+
+Python:
+- manip_telfile.py: merge function now works properly, sorts time records and
+avoids duplicates.
+- TelApy: use the size function instead of shape to obtain the overall size of
+knolg in l2g.
+- TelemacFile: fix wrong boundary point detection in add_bnd.
+- clc.py: update URL of Corinne Land Cover servers.
+
+TELEMAC-3D: add tracer viscosity computation for Spalart-Allmaras model
+
+TELEMAC-3D: Prandtl number available for k-omega and Smagorinski models
+
 TOMAWAC: Allocate wind array in point_tomawac.f when there is a formatted
-file for the wind. 
+file for the wind.
 
 TOMAWAC: Initialize current in case of tide in case there would not be any
 current in tidal file
@@ -19,7 +74,7 @@ TELEMAC-3D: Transform 3 keywords to arrays:
 Python: GRETEL method for merging data can now be specified through runcode.py.
 
 TOMAWAC: fix results of coupling with TELEMAC3D change with graphic output
-period 
+period
 
 Python: new --project option to specify the project to use for an HPC job.
 

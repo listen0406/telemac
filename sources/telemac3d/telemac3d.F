@@ -236,11 +236,13 @@
       USE DECLARATIONS_WAQTEL, ONLY: WAQPROCESS,IND_SF,IND_CSF,IND_SS,
      &                               IND_CSS,IND_CSS2,IND_CSF2,
      &                               KIN_MICROPOL
+      USE DECLARATIONS_KHIONE, ONLY : IND_FRA,NC_FRA,VBK,CLOGGING
       USE OILSPILL
       USE INTERFACE_TELEMAC3D, EX_TELEMAC3D => TELEMAC3D
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
       USE INTERFACE_GAIA, ONLY: GAIA_STEP
+      USE INTERFACE_KHIONE, ONLY: BORDER_ICOVER,BORICE
       USE INTERFACE_TOMAWAC, ONLY: WAC
       USE TEL4DEL, ONLY: TEL4DELWAQ
       USE DECLARATIONS_GAIA, ONLY: NSICLA,FLUDP,FLUDPT,FLUER,NSUSP_TEL,
@@ -836,6 +838,23 @@
       CALL THOMPS_2DTO3D
       IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE THOMPS_2DTO3D'
 !
+      ENDIF
+!
+!-----------------------------------------------------------------------
+!
+!     KHIONE BOUNDARY CONDITIONS
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF (CLOGGING) THEN
+          WRITE(LU,*) ' '
+          WRITE(LU,*) 'KHIONE: NO CLOGGING IN 3D'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORICE'
+        CALL BORICE(HN,U,V,TA,AT,LT,DT,T2_01,T2_02,LIUBOL%I,NPTFR2,
+     &              NUMLIQ%I,KLOG,MASK,MESH2D,SVIDE)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORICE'
       ENDIF
 !
 !-----------------------------------------------------------------------
@@ -1501,7 +1520,7 @@
      &              T3_09,T3_10,T3_12,T3_13,
      &              T3_14,T3_15,T3_16,T3_17,
      &              ROTAT,AK,EP,ALPHA,BETA,BETAS,GRAV,
-     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE)
+     &              T3_11,NPOIN3,MSK,MASKEL,MESH3D,IELM3,SVIDE,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE SOUKOM'
 !
         ENDIF
@@ -1727,7 +1746,7 @@
      &              DNUTAH,DNUVIH,DNUVIV,DNUTAV,
      &              U,V,W,T3_01,T3_02,T3_03,T3_04,T3_05,T3_06,
      &              SVIDE,MESH3D,
-     &              IELM3,NTRAC,MSK,MASKEL,ITURBV)
+     &              IELM3,NTRAC,MSK,MASKEL,ITURBV,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISSMA'
 !
       ENDIF
@@ -1737,15 +1756,15 @@
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCKO'
         CALL VISCKO(VISCVI,VISCTA,ROTAT,AK,EP,NTRAC,
      &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,ITURBH,ITURBV,
-     &              T3_01,T3_02)
+     &              T3_01,T3_02,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCKO'
 !
       ENDIF
 !
       IF(ITURBV.EQ.5.OR.ITURBV.EQ.9) THEN
         IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE VISCSA'
-        CALL VISCSA(VISCVI,VISCNU,NU,
-     &              DNUVIH,DNUVIV,AK,EP,STRAIN)
+        CALL VISCSA(VISCVI,VISCNU,VISCTA,NU,NTRAC,
+     &              DNUVIH,DNUVIV,DNUTAH,DNUTAV,AK,EP,STRAIN,PRANDTL)
         IF(DEBUG.GT.0) WRITE(LU,*) 'RETOUR DE VISCSA'
       ENDIF
 !
@@ -1821,7 +1840,16 @@
           MULTI3 => S3D_FLUER
           MULTI4 => S3D_WCHU
 !
-          IF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
+          IF(INCLUS(COUPLING,'KHIONE').AND.
+     &      (ITRAC.GE.IND_FRA.AND.ITRAC.LT.IND_FRA+NC_FRA)) THEN
+              SETDEP = 3
+              S3D_SETDEP = 3
+              YAWCHU=.TRUE.
+              SLVD=SLVDTA(ITRAC)
+              CALL OS('X=C     ',X=WCHU%ADR(ITRAC)%P,
+     &                 C=VBK(ITRAC-IND_FRA+1))
+
+          ELSEIF(ITRAC.EQ.IND_SS.OR.ITRAC.EQ.IND_CSS.OR.
      &       ITRAC.EQ.IND_CSS2) THEN
             YAWCHU=.TRUE.
             SETDEP=0
@@ -1892,6 +1920,7 @@
           IF(DEBUG.GT.0) THEN
             WRITE(LU,*) 'RETOUR DE CVDF3D POUR TRACEUR ',ITRAC
           ENDIF
+
 !
         ENDDO
 !
@@ -2072,6 +2101,17 @@
 !
       ENDIF
 !
+! UPDATES GEOMETRY IF THE BOTTOM HAS EVOLVED
+!
+      IF(INCLUS(COUPLING,'KHIONE')) THEN
+        IF(DEBUG.GT.0) WRITE(LU,*) 'CALLING BORDER_ICOVER'
+        CALL OV('X=Y     ',T2_01%R,U%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL OV('X=Y     ',T2_02%R,V%R(NPOIN3-NPOIN2+1:NPOIN3),
+     &          DIM1=NPOIN2)
+        CALL BORDER_ICOVER(T2_01, T2_02, MESH2D)
+        IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM BORDER_ICOVER'
+      ENDIF
 !-----------------------------------------------------------------------
 !
 ! PREPARES 2D AND 3D OUTPUT
