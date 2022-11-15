@@ -1,5 +1,7 @@
 Release V8P4R0 (01/12/2022)
 ===========================
+GAIA: fix for time used to compute erosion between layers.
+
 GAIA: fix for mud concentration, confused with mud concentration of
 active layer in some cases.
 
