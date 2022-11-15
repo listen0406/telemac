@@ -315,11 +315,9 @@
 !               > PARTIALLY PRESSURIZED FLOW
                   FTYP = 'UNSUB ORIFICE 1->2'
                   IF(S1.GE.(RD2+H2)) THEN
-!                   POSITIVE SLOPE FROM 1 TO 2
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+H2))
      &                                                 /(1.D0+CE1+L))
-                  ELSE
-!                   NEGATIVE SLOPE FROM 1 TO 2
+                  ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-S2)
      &                                                 /(1.D0+CE1+L))
                   ENDIF
@@ -377,11 +375,9 @@
 !               > PARTIALLY PRESSURIZED FLOW
                   FTYP = 'UNSUB ORIFICE 2->1'
                   IF(S2.GE.(RD1+H1)) THEN
-!                   POSITIVE SLOPE FROM 2 TO 1
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+H1))
      &                                                 /(1.D0+CE2+L))
-                  ELSE
-!                   NEGATIVE SLOPE FROM 2 TO 1
+                  ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
      &                                                 /(1.D0+CE2+L))
                   ENDIF
@@ -558,9 +554,15 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                    Q = SECBUS(N)
-     &                    *SQRT(2.D0*GRAV*(S1-(RD2+TWOTHIRDS*(S1-RD1)))
-     &                                        /(CE1+L+VALVE+CS2+TRASH))
+                    IF(S1.GE.(RD2+TWOTHIRDS*(S1-RD1)))THEN
+                      Q = SECBUS(N)
+     &                   *SQRT(2.D0*GRAV*(S1-(RD2+TWOTHIRDS*(S1-RD1)))
+     &                                       /(CE1+L+VALVE+CS2+TRASH))
+                    ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
+                      Q = SECBUS(N)
+     &                   *SQRT(2.D0*GRAV*(S1-S2)
+     &                                       /(CE1+L+VALVE+CS2+TRASH))
+                    ENDIF
                   ENDIF
                 ENDIF
 !
@@ -597,12 +599,10 @@
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT1) THEN
                   FTYP='ORIFICE 6'
-!                 POSITIVE SLOPE FROM 1 TO 2
                   IF(S1.GT.(RD2+HAUT)) THEN
                     Q = SECBUS(N)*SQRT(2.D0*GRAV*(S1-(RD2+HAUT))
      &                                      /(CE1+L+VALVE+CS2+TRASH))
-!                 NEGATIVE SLOPE FROM 1 TO 2
-                  ELSE
+                  ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE 
                     Q = SECBUS(N)
      &               *SQRT(2.D0*GRAV*(S1-S2)/(CE1+L+VALVE+CS2+TRASH))
                   ENDIF
@@ -805,9 +805,15 @@
                     ENDIF
 !                   LINEAR HEADLOSSES
                     L = 2.D0*GRAV*LONG*FRIC**2/RAYON**FOURTHIRDS
-                    Q = -SECBUS(N)
+                    IF(S2.GE.(RD1+TWOTHIRDS*(S2-RD2)))THEN
+                      Q = -SECBUS(N)
      &                    *SQRT(2.D0*GRAV*(S2-(RD1+TWOTHIRDS*(S2-RD2)))
      &                                        /(CE2+VALVE+L+CS1+TRASH))
+                    ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
+                      Q = -SECBUS(N)
+     &                    *SQRT(2.D0*GRAV*(S2-S1)
+     &                                        /(CE2+VALVE+L+CS1+TRASH))
+                    ENDIF
                   ENDIF
                 ENDIF
 !             PRESSURE FLOW --> ORIFICE LAW (FTYP: 5,6)
@@ -843,12 +849,10 @@
 !               FLOW TYPE 6
                 IF(LONG.GE.CORR56*HAUT2) THEN
                   FTYP='ORIFICE -6'
-!                 POSITIVE SLOPE FROM 2 TO 1
                   IF(S2.GT.(RD1+HAUT)) THEN
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-(RD1+HAUT))
      &                                      /(CE2+VALVE+L+CS1+TRASH))
-!                 NEGATIVE SLOPE FROM 1 TO 2
-                  ELSE
+                  ELSE ! ONLY POSSIBLE WITH STEEP ADVERSE SLOPE
                     Q = -SECBUS(N)*SQRT(2.D0*GRAV*(S2-S1)
      &                                      /(CE2+VALVE+L+CS1+TRASH))
                   ENDIF
