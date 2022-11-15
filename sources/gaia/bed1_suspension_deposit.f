@@ -49,12 +49,18 @@
               IF(HIRANO)THEN
                 IF(LAYER_DEPOSIT_MUD.EQ.1)THEN
 !                 TOTAL MASS MUD AND CONCENTRATION OF MUD IN THE ACTIVE LAYER BEFORE UPDATE
-                  CONC_MUD_ACTIV_LAYER(IPOIN)=
+                  CONC_MUD(1,IPOIN)=
      &               MAX(CONC_MUD(1,IPOIN),CONC_MUD(2,IPOIN))
-                  MASS_MUD_ACTIV_LAYER(IPOIN)= 0.D0
+!
+                  CONC_MUD(1,IPOIN)= 
+     &                MIN(CONC_MUD(1,IPOIN),CONC_MUD(NOMBLAY,IPOIN))
+!
+                  CONC_MUD_ACTIV_TEMPO(IPOIN)= CONC_MUD(1,IPOIN)
+!
+                  MASS_MUD_ACTIV_TEMPO(IPOIN)= 0.D0
                   DO I = 1,NMUD
-                    MASS_MUD_ACTIV_LAYER(IPOIN)=
-     &                    MASS_MUD_ACTIV_LAYER(IPOIN)+
+                    MASS_MUD_ACTIV_TEMPO(IPOIN)=
+     &                    MASS_MUD_ACTIV_TEMPO(IPOIN)+
      &                    MASS_MUD(I,1,IPOIN)
                   ENDDO
                 ELSE
@@ -76,31 +82,31 @@
 !
 !               UPDATE CONCENTRATION OF MUD IN THE ACTIVE LAYER
               IF(HIRANO)THEN
-                IF(MASS_MUD_ACTIV_LAYER(IPOIN)+
+                IF(MASS_MUD_ACTIV_TEMPO(IPOIN)+
      &             FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED.GE.
      &             MIN_SED_MASS_COMP) THEN
 !
-                  CONC_MUD(1,IPOIN)=
+                  CONC_MUD_ACTIV_TEMPO(IPOIN)=
 ! DEPOSIT IS   MADE WITH THE LOWER CONCENTRATION OF LAYERS CONC_MUD(2,*)
-     &            ( ( CONC_MUD_ACTIV_LAYER(IPOIN)
-     &              * MASS_MUD_ACTIV_LAYER(IPOIN))
+     &            ( ( CONC_MUD_ACTIV_TEMPO(IPOIN)
+     &              * MASS_MUD_ACTIV_TEMPO(IPOIN))
      &            + ( FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED
      &                * CONC_MUD(2,IPOIN)))
-     &            / ( MASS_MUD_ACTIV_LAYER(IPOIN)+
+     &            / ( MASS_MUD_ACTIV_TEMPO(IPOIN)+
      &                FLUDP%ADR(ICLA)%P%R(IPOIN)*DT*MOFAC_BED)
 ! UPDATE CRIT  ICAL SHEAR STRESS OF MUD IN ACTIV LAYER IN FUNCTION OF CONCENTRATION OF MUD IN THE ACTIVE LAYER
 ! SIMPLE INTE  RPOLATION BETWEEN TOCE_MUD DISCRETIZATION GIVEN BY USER
-                  IF(CONC_MUD_ACTIV_LAYER(IPOIN)
+                  IF(CONC_MUD_ACTIV_TEMPO(IPOIN)
      &               .LE.CONC_MUD(2,IPOIN)) THEN
                     CONC_MUD(1,IPOIN) = CONC_MUD(2,IPOIN)
-                  ELSEIF(CONC_MUD_ACTIV_LAYER(IPOIN).GE.
+                  ELSEIF(CONC_MUD_ACTIV_TEMPO(IPOIN).GE.
      &                   CONC_MUD(NOMBLAY,IPOIN))THEN
                     CONC_MUD(1,IPOIN) = CONC_MUD(NOMBLAY,IPOIN)
                   ELSE
-                    CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_LAYER(IPOIN)
+                    CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_TEMPO(IPOIN)
                   ENDIF
                 ELSE
-                  CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_LAYER(IPOIN)
+                  CONC_MUD(1,IPOIN) = CONC_MUD_ACTIV_TEMPO(IPOIN)
                 ENDIF
               ENDIF
             ENDDO
