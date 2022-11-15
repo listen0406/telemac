@@ -1,5 +1,8 @@
 Release V8P4R0 (01/12/2022)
 ===========================
+GAIA: in case of active layer+consolidation no sliding is possible for
+active layer. Sliding will be possible from layer 2.
+
 GAIA: fix bug with bed model in case of active layer and consolidation.
 
 GAIA: fix for time used to compute erosion between layers.
