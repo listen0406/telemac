@@ -32,7 +32,7 @@ MODULE M_PROFIL_EVOLUTION
        IMPLICIT NONE
        CLASS(PROFIL_EVOLUTION_T), INTENT(INOUT) :: PROF_EVOL
        INTEGER, INTENT(IN)                      :: ADRESS(:,:)
-       INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1 
+       INTEGER, INTENT(IN)                      :: MOTINT(:)  ! TYPE 1
        LOGICAL, INTENT(IN)                      :: MOTLOG(:)  ! TYPE 2
        REAL(DOUBLE), INTENT(IN)                 :: MOTREA(:)  ! TYPE 3
        CHARACTER(LEN=144), INTENT(IN)           :: MOTCAR(:)  ! TYPE 4
@@ -214,7 +214,7 @@ CONTAINS
     CALL GET_FREE_UNIT(UI)
     OPEN(UNIT = UI, FILE = CPT, ACTION = 'WRITE', &
          STATUS = 'REPLACE', POSITION = 'REWIND', IOSTAT = MSG)
-    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN THE FILE " // TRIM(CPT)
+    IF(MSG /= 0) STOP "ERROR: CAN NOT OPEN THE FILE"
     WRITE(UI,*) "# Result on the compter of planim"
     WRITE(UI,*) "# ProfilName  ProfilAbs  CPT_PLANIM"
     DO IPROF = 1, NPROF
