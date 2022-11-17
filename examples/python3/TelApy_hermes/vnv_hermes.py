@@ -2,7 +2,10 @@
 """
 Validation script for hermes
 """
+from sys import platform
+
 from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -21,25 +24,24 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
+        python = 'python' if platform == 'win32' else 'python3'
+
         # Telemac2d api run of gouttedo
         self.add_command('vnv_read_write',
-                         'python3 read_write.py')
-
+                         f'{python} read_write.py')
 
         # Telemac2d api run of gouttedo
         self.add_command('vnv_read_write_format',
-                         'python3 read_write_format.py')
+                         f'{python} read_write_format.py')
 
         # Telemac2d api run of gouttedo
         self.add_command('vnv_telemac_file',
-                         'python3 test_telemac_file.py')
-
+                         f'{python} test_telemac_file.py')
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-
 
     def _post(self):
         """
