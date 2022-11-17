@@ -1,5 +1,7 @@
 Latest developments on main
 ===========================
+TELEMAC-2D: change the keyword INITIAL LENGTHS OF BREACHES to
+INITIAL WIDTHS OF BREACHES to be coherent with literature and manual.
 
 GAIA: fix update of thickness and bottom after suspension and sliding.
 

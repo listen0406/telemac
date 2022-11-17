@@ -8962,8 +8962,8 @@ AIDE =
 AIDE1 =
 'Description of breaches.'
 /
-NOM = 'LONGUEURS INITIALES DES BRECHES'
-NOM1 = 'INITIAL LENGTHS OF BREACHES'
+NOM = 'LARGEURS INITIALES DES BRECHES'
+NOM1 = 'INITIAL WIDTHS OF BREACHES'
 TYPE = LOGICAL
 INDEX = 64
 TAILLE = 1
@@ -8976,12 +8976,14 @@ RUBRIQUE1 =
 'HYDRAULIC STRUCTURES';'BREACHES';''
 NIVEAU = 0
 AIDE =
-'Variable logique pour indiquer si les longueurs initiales des breches
+'Variable logique pour indiquer si les largeurs initiales des breches
 sont connues. Si oui, les valeurs doivent etre donnees dans le
-\telkey{FICHIER DE DONNEES DES BRECHES}.'
+\telkey{FICHIER DE DONNEES DES BRECHES}.
+Ancien nom en version 8.3 : \telkey{LONGUEURS INITIALES DES BRECHES}'
 AIDE1 =
-'Logical to state if the initial lengths of breaches are known.
-If yes, values must be given in the \telkey{BREACHES DATA FILE}.'
+'Logical to state if the initial widths of breaches are known.
+If yes, values must be given in the \telkey{BREACHES DATA FILE}.
+Old name in release 8.3: \telkey{INITIAL LENGTHS OF BREACHES}. '
 /
 ////////////////////////////////////////////////////////////////////////
 /// 10-TIDES
