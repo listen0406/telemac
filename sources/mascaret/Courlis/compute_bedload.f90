@@ -669,6 +669,16 @@ USE M_PROFIL_EVOLUTION,  &
       dAz(i) = w0
     endif
 
+    if (NbD.gt.0) then
+      do n = 1,NbD
+        if(.not.YNDrg(n).and.TDrg(n).le.TempsCourlis) then
+          if(Yj(i).ge.DebDrg(n).and.Yj(i).le.FinDrg(n)) then
+            dAz(i) = dAz(i) - ProfDrg(n)
+          endif
+        endif
+      enddo
+    endif
+
   Enddo
 
   PROFIL_EVOLUTION: SELECT CASE(PROF_EVOL%OPT)
