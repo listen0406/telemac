@@ -1,5 +1,16 @@
 Release V8P4R0 (01/12/2022)
 ===========================
+
+Python: all notebooks now run properly on Windows. The following test
+cases have also been fixed to run on Windows:
+- vnv_build_srf.py
+- vnv_mascaret_convert_xcas_cas.py
+- vnv_api_mascaret.py
+- vnv_hermes.py
+While also fixed, vnv_api.py and vnv_coupling.py do not run on Windows yet
+because of other issues. The same applies to other test cases that are still
+failing.
+
 TELEMAC-2D: change the keyword INITIAL LENGTHS OF BREACHES to
 INITIAL WIDTHS OF BREACHES to be coherent with literature and manual.
 
