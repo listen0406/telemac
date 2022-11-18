@@ -2375,7 +2375,7 @@ Les choix possibles sont :
 \begin{itemize}
 \item 1 : conditions aux limites classiques ;
 \item 2 : methode de Thompson avec calcul de caracteristiques;
-\item 3 : frontière Neumann.
+\item 3 : frontiere Neumann.
 \end{itemize}'
 AIDE1 =
 'One integer per liquid boundary is given.

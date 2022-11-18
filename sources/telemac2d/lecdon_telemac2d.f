@@ -636,7 +636,7 @@
         DO K=1,NTYPFR
           FRTYPE(K) = MOTINT( ADRESS(1,47) + K-1 )
           IF(FRTYPE(K).EQ.2) THOMFR=.TRUE.
-          IF(FRTYPE(K).EQ.3) NGRAD_COTE = NGRAD_COTE + 1
+          IF(FRTYPE(K).EQ.3) NGRAD_COTE = K
         ENDDO
       ENDIF
       SOLSYS    = MOTINT( ADRESS(1,48) )
