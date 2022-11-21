@@ -126,6 +126,7 @@
       <nbConfluents>0</nbConfluents>
     </parametresConfluents>
     <parametresLoisHydrauliques>
+      <nb>2</nb>
       <lois>
         <structureParametresLoi>
           <donnees>
@@ -144,7 +145,6 @@
           </donnees>
         </structureParametresLoi>
       </lois>
-      <nb>2</nb>
     </parametresLoisHydrauliques>
     <parametresTemporels>
       <pasTemps>0.01</pasTemps>
