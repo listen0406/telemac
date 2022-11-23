@@ -14,6 +14,9 @@ failing.
 TELEMAC-2D: change the keyword INITIAL LENGTHS OF BREACHES to
 INITIAL WIDTHS OF BREACHES to be coherent with literature and manual.
 
+Courlis: fix inconsistencies on keywords between dico_courlis.txt
+ and mascaret.dico
+
 GAIA: fix update of thickness and bottom after suspension and sliding.
 
 KHIONE: Change thermal growth boundary layer to thickness instead of radius,
