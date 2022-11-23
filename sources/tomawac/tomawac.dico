@@ -448,6 +448,65 @@ FOR THE SOURCE TERMS
 TIME STEP
 \end{CommentBlock}'
 
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR PETIT PROCESSES '
+NOM1 = 'NUMBER OF ITERATIONS FOR SMALL SCALE PROCESSES'
+TYPE = INTEGER
+INDEX = 56
+MNEMO = 'NSPROP'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of small scale processes.
+These are triads, refraction and depth-induced breaking.
+is the ratio between the TIME STEP and the NUMBER OF SUB-ITERATIONS
+FOR SMALL SCALE PROCESSES
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+NOM = 'NOMBRE DE SOUS-ITERATIONS POUR ADVECTION'
+NOM1 = 'NUMBER OF ITERATIONS FOR ADVECTION'
+TYPE = INTEGER
+INDEX = 57
+MNEMO = 'NSADV'
+TAILLE= 1
+DEFAUT = 1
+DEFAUT1 = 1
+RUBRIQUE =
+'TERMES SOURCES';'PARAMETRES NUMERIQUES'
+RUBRIQUE1 =
+'SOURCE TERMS';'NUMERICAL PARAMETERS'
+NIVEAU = 1
+AIDE = '
+Nombre de sous-iterations pour le calcul des
+contributions des termes sources. Le pas de temps considere
+pour les termesadvection.
+**Mots-cles associes :**
+PAS DE TEMPS'
+AIDE1 = '
+Number of sub-iterations for the computation of the advection.
+Only inplemented for streamlines.
+These sub-iterations are iterated with the iterations for 
+small scale processes
+\\
+ \begin{CommentBlock}{Related keywords}
+TIME STEP
+\end{CommentBlock}'
+
+
 NOM = 'TYPE DE SPECTRE DIRECTIONNEL INITIAL'
 NOM1 = 'TYPE OF INITIAL DIRECTIONAL SPECTRUM'
 TYPE = INTEGER
@@ -616,12 +675,14 @@ CHOIX = '0="Pas de deferlement"';
 '1="Dissipation selon Battjes et Janssen (1978)"';
 '2="Dissipation selon Thornton et Guza (1983)"';
 '3="Dissipation selon Roelvink (1993)"';
-'4="Dissipation selon Izumiya et Horikawa (1984)"'
+'4="Dissipation selon Izumiya et Horikawa (1984)"';
+'10="Dissipation implicite selon Battjes et Janssen (1978)"'
 CHOIX1 = '0="No breaking"';
 '1="Dissipation in accordance with Battjes et Janssen (1978)"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
-'4="Dissipation in accordance with Izumiya et Horikawa (1984)"'
+'4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
+'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
@@ -634,6 +695,7 @@ par deferlement du a la bathymetrie :
  2 : Modele de Thornton et Guza  (1983).
  3 : Modele de Roelvink (1993).
  4 : Modele de Izumiya et Horikawa (1984).
+10 : Modele de Battjes et Janssen (1978).
 **Mots-cles associes :**
 NOMBRE DE SOUS-PAS DE TEMPS POUR LE DEFERLEMENT
 DEFERLEMENT 1 (BJ) MODE DE CALCUL DE QB
@@ -663,6 +725,7 @@ breaking dissipation source term :
 \item 2 : Thornton and Guza model (1983).
 \item 3 : Roelvink model (1993).
 \item 4 : Izumiya and Horikawa model (1984).
+\item 10 : Implicit Battjes and Janssen model (1978).
 \end{itemize}
  \begin{CommentBlock}{Related keywords}
 NUMBER OF BREAKING TIME STEPS\\
