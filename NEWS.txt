@@ -1,5 +1,7 @@
 Latest developments on main
 ===========================
+GAIA: fix for mud concentration, confused with mud concentration of
+active layer in some cases.
 
 Python: all notebooks now run properly on Windows. The following test
 cases have also been fixed to run on Windows:
