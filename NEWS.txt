@@ -1,5 +1,7 @@
 Latest developments on main
 ===========================
+GAIA: fix for time used to compute erosion between layers.
+
 GAIA: fix for mud concentration, confused with mud concentration of
 active layer in some cases.
 
