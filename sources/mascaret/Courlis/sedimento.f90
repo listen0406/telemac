@@ -253,7 +253,11 @@ use M_TRAITER_ERREUR_I  ! Traitement de l'erreur
         Qv  = 0.0
       Endif
 
-      Ce  = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
+      If (ABS(Sm * V) .LT. EPS8) Then
+        Ce = 0.0
+      Else
+        Ce = RhoS * Qv * (Xj(LimiteDepotD(i))-Xj(LimiteDepotG(i))) / (Sm*V)
+      Endif
 
       TauH(j,i) = TaH
       !If (TaH > TauHMa) TauHMa = TaH

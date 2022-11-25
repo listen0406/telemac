@@ -1,6 +1,10 @@
 Latest developments on main
 ===========================
 
+COURLIS: fix for SARAP kernel that is doing a first timestep with zero
+duration for its initialization that was problematic for COURLIS (the call
+of COURLIS is now deactivated in this case)
+
 TOMAWAC/API: added new TOMAWAC API variables.
 
 GAIA: in case of active layer+consolidation no sliding is possible for
