@@ -697,9 +697,9 @@ class TelemacCas():
         for key in self.in_files:
             ffiles = self.get(key)
 
-            # handle Mascaret case exception with list of files
+            # Handle Mascaret case exception with list of files
             if isinstance(ffiles, list) == False:
-                ffiles = [ffiles]
+                ffiles = [ffiles.strip()]
 
             for ffile in ffiles:
                 src = path.join(path.dirname(self.file_name), ffile)

@@ -1,6 +1,8 @@
 Release V8P4R0 (01/12/2022)
 ===========================
 
+Python: all Python MASCARET and COURLIS cases now run properly on Windows.
+
 COURLIS: fix for SARAP kernel that is doing a first timestep with zero
 duration for its initialization that was problematic for COURLIS (the call
 of COURLIS is now deactivated in this case)
