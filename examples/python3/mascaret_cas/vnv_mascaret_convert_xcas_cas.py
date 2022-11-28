@@ -27,7 +27,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-
         from config import CFGS
 
         current_folder = os.getcwd()
@@ -48,7 +47,7 @@ class VnvStudy(AbstractVnvStudy):
 
         # Translate test case
         for xcas_file in xcas_files:
-            print("xcas file  : ", xcas_file)
+            print("xcas file: ", xcas_file)
             case = MascaretCas(
                 xcas_file,
                 dico_name,
@@ -68,10 +67,10 @@ class VnvStudy(AbstractVnvStudy):
             case_name = Path(case.file_name).stem
             fr_filename = os.path.join(folder, f'{case_name}_fr.cas')
             case.write_case_file(cas_filename=fr_filename, lang='fr')
-            print("French case filename : ", fr_filename)
+            print("French case filename: ", fr_filename)
             en_filename = os.path.join(folder, f'{case_name}_en.cas')
             case.write_case_file(cas_filename=en_filename, lang='en')
-            print("English case filename : ", en_filename)
+            print("English case filename: ", en_filename)
 
     def _check_results(self):
         """
