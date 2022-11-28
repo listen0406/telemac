@@ -5,10 +5,14 @@ On all Courlis test-cases :
     Copyfiles with xcas and cas files
     Execution of the test-cases with cas files
 """
+import os
+import shutil
 from glob import glob
+from pathlib import Path
+
 from execution.mascaret_cas import MascaretCas
-from os import path
 from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -26,68 +30,59 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        from execution.telemac_dico import TelemacDico
         from config import CFGS
-        from os import sep, mkdir, getcwd
-        import shutil
 
-        current_folder = getcwd()
-        vnv_folder = path.join(current_folder,
-                "vnv_convert_all_cour_xcas_cas_exe")
-        if path.exists(vnv_folder):
+        current_folder = os.getcwd()
+        vnv_folder = os.path.join(current_folder,
+                                  "vnv_convert_all_cour_xcas_cas_exe")
+        if os.path.exists(vnv_folder):
             shutil.rmtree(vnv_folder)
-            mkdir(vnv_folder)
-        else:
-            mkdir(vnv_folder)
 
-        example_mascaret_folder = path.join(
-                CFGS.get_root(),
-                "examples",
-                "courlis")
+        os.mkdir(vnv_folder)
 
-        xcas_files = glob(path.join(example_mascaret_folder, "*", "*.xcas"))
-        dico_name = path.join(CFGS.get_root(), "sources",
-                                  "mascaret", "mascaret.dico")
+        example_mascaret_folder = os.path.join(
+            CFGS.get_root(),
+            "examples",
+            "courlis")
+
+        xcas_files = glob(os.path.join(example_mascaret_folder, "*", "*.xcas"))
+        dico_name = os.path.join(CFGS.get_root(), "sources",
+                                 "mascaret", "mascaret.dico")
 
         for xcas_file in xcas_files:
-            print("xcas file  : ", xcas_file)
+            print("xcas file: ", xcas_file)
             case = MascaretCas(
                 xcas_file,
                 dico_name,
                 check_files=False,
                 convert_xcas=True)
 
-            test_case = xcas_file.split('/')[-2] + "_" \
-                    + xcas_file.split('/')[-1].split('.')[0]
+            xcas_path = Path(xcas_file)
+            test_case = f'{xcas_path.parent.name}_{xcas_path.stem}'
 
-            folder = vnv_folder + sep + test_case
+            folder = os.path.join(vnv_folder, test_case)
 
-            if path.exists(folder):
+            if os.path.exists(folder):
                 shutil.rmtree(folder)
-                mkdir(folder)
-            else:
-                mkdir(folder)
 
-            fr_filename = folder + sep + \
-                    case.file_name.split(sep)[-1].split('.')[0] + '_fr.cas'
+            os.mkdir(folder)
+
+            case_name = Path(case.file_name).stem
+            fr_filename = os.path.join(folder, f'{case_name}_fr.cas')
             case.write_case_file(cas_filename=fr_filename, lang='fr')
-            print("french case filename : ", fr_filename)
-            en_filename = folder + sep + \
-                    case.file_name.split(sep)[-1].split('.')[0] + '_en.cas'
+            print("French case filename: ", fr_filename)
+            en_filename = os.path.join(folder, f'{case_name}_en.cas')
             case.write_case_file(cas_filename=en_filename, lang='en')
-            print("english case filename : ", en_filename)
+            print("English case filename: ", en_filename)
 
-            #Execution of all
-            test_case_folder = ''
-            for elem in xcas_file.split('/')[:-1]:
-                test_case_folder += '/' + elem
+            # Execution of all
             case.copy_cas_files(folder, verbose=False, copy_cas_file=True)
 
             cas_file = fr_filename
 
             case = MascaretCas(cas_file, dico_name, check_files=False)
 
-            xcas_filename = folder + sep + case.file_name.split(sep)[-1].split('.')[0] + '.xcas'
+            xcas_filename = os.path.join(folder, f'{case_name}.xcas')
             case.write_xcas_file(xcas_filename=xcas_filename)
 
             print("\n")
@@ -104,7 +99,6 @@ class VnvStudy(AbstractVnvStudy):
         """
         Post-treatment processes
         """
-
 
     def _post(self):
         """

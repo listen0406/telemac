@@ -5,9 +5,14 @@ On three test-cases (Mascaret, Courlis, Tracer) :
     Copyfiles with xcas and cas files
     Execution of the test-cases with cas files
 """
-from os import path
-from vvytel.vnv_study import AbstractVnvStudy
+import os
+import shutil
+from glob import glob
+from pathlib import Path
+
 from execution.mascaret_cas import MascaretCas
+from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -25,93 +30,78 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defining the studies
         """
-        from execution.telemac_dico import TelemacDico
         from config import CFGS
-        from os import sep, mkdir, getcwd
-        import shutil
 
         xcas_files = []
-        xcas_files.append(path.join(CFGS.get_root(), "examples",
-            "courlis", "Garonne", "hydro_Torr.xcas"))
-        xcas_files.append(path.join(CFGS.get_root(), "examples",
-            "mascaret", "Test23", "mascaret.xcas"))
-        xcas_files.append(path.join(CFGS.get_root(), "examples",
-            "mascaret", "Test_Tracer", "thermic.xcas"))
+        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+                                       "courlis", "Garonne", "hydro_Torr.xcas"))
+        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+                                       "mascaret", "Test23", "mascaret.xcas"))
+        xcas_files.append(os.path.join(CFGS.get_root(), "examples",
+                                       "mascaret", "Test_Tracer", "thermic.xcas"))
 
-        dico_name = path.join(CFGS.get_root(), "sources",
-                                  "mascaret", "mascaret.dico")
+        current_folder = os.getcwd()
 
-        current_folder = getcwd()
-
-        ## Translate test case
-        vnv_folder = path.join(current_folder, "vnv_mascaret_xcas_cas_exe")
-        if path.exists(vnv_folder):
+        # Translate test case
+        vnv_folder = os.path.join(current_folder, "vnv_mascaret_xcas_cas_exe")
+        if os.path.exists(vnv_folder):
             shutil.rmtree(vnv_folder)
-            mkdir(vnv_folder)
-        else:
-            mkdir(vnv_folder)
+
+        os.mkdir(vnv_folder)
 
         for xcas_file in xcas_files:
             case = MascaretCas(
-                    xcas_file,
-                    check_files=False,
-                    convert_xcas=True)
+                xcas_file,
+                check_files=False,
+                convert_xcas=True)
 
-            test_case = xcas_file.split('/')[-2] + "_" \
-                    + xcas_file.split('/')[-1].split('.')[0]
+            xcas_path = Path(xcas_file)
+            test_case = f'{xcas_path.parent.name}_{xcas_path.stem}'
 
-            folder = vnv_folder + sep + test_case
+            folder = os.path.join(vnv_folder, test_case)
 
-            if path.exists(folder):
+            if os.path.exists(folder):
                 shutil.rmtree(folder)
-                mkdir(folder)
-            else:
-                mkdir(folder)
 
-            en_filename = folder + sep + \
-                    case.file_name.split(sep)[-1].split('.')[0] + '_en.cas'
+            os.mkdir(folder)
 
+            case_name = xcas_path.stem
+            en_filename = os.path.join(folder, f'{case_name}_en.cas')
             case.write_case_file(cas_filename=en_filename, lang='en')
 
-            case.copy_cas_files(folder, verbose=True, copy_cas_file=True)
+            case.copy_cas_files(folder, verbose=True)
             print("\n")
 
             self.add_study('vnv_all_xcas_cas_exe_en_' + test_case,
                            'mascaret',
                            en_filename)
 
-            del(case)
+            folder_alter = os.path.join(vnv_folder,  f'{test_case}_alter')
 
-            folder_alter = vnv_folder + sep + test_case + '_alter'
-
-            if path.exists(folder_alter):
+            if os.path.exists(folder_alter):
                 shutil.rmtree(folder_alter)
-                mkdir(folder_alter)
-            else:
-                mkdir(folder_alter)
+
+            os.mkdir(folder_alter)
 
             case = MascaretCas(
-                    en_filename,
-                    check_files=False,
-                    convert_xcas=True)
+                en_filename,
+                check_files=False)
 
-            case.copy_cas_files(folder_alter, verbose=True, copy_cas_file=True)
+            en_filename_alter = os.path.join(
+                folder_alter, f'{case_name}_en.xcas')
+            case.write_xcas_file(xcas_filename=en_filename_alter)
+
+            case.copy_cas_files(folder_alter, verbose=True)
             print("\n")
-
-            en_filename_alter = folder_alter + sep + case.file_name.split(sep)[-1]
 
             self.add_study('vnv_all_xcas_cas_exe_en_alter_' + test_case,
                            'mascaret',
                            en_filename_alter)
 
-            del(case)
-
-
     def _check_results(self):
         """
         Post-treatment processes
         """
-
 
     def _post(self):
         """
