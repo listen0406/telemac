@@ -10,6 +10,7 @@ England. Tide hydrodynamics in this area is complex, with large tidal
 range (up to 9~m on spring tide), extensive intertidal areas and an unusual
 tide curve: in the upper reaches of the estuary, the tide ebbs for a large
 proportion of the tidal period, and then floods very rapidly.
+
 A sinusoidal water elevation is prescribed at the maritime open boundary
 to simulate a mean spring tide wave.
 The river discharge is neglected at the upstream end of the model.
@@ -42,14 +43,14 @@ The mesh and the topography are shown in Figures \ref{fig:mersey:Mesh} and
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/Mesh.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Mesh.png}
   \caption{2D-mesh of the mersey case.}\label{fig:mersey:Mesh}
 \end{figure}
 
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/Bathy.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Bathy.png}
   \caption{Bathymetry of the mersey case.}\label{fig:mersey:Bathy}
 \end{figure}
 
@@ -86,14 +87,14 @@ Tidal flats are represented.
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/Water_depth22.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Water_depth22.png}
  \caption{Water depth at $t$ = 22,350~s.}
  \label{fig:mersey:WD22}
 \end{figure}
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/Water_depth44.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Water_depth44.png}
  \caption{Water depth at $t$ = 44,700~s.}
  \label{fig:mersey:WD44}
 \end{figure}
@@ -110,15 +111,33 @@ elevation at four different points:
 
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/timeserie.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/timeserie.png}
  \caption{Free surface at points (318,021 ; 400,340), (331,444 ; 395,025),
  (337,922 ; 383,132) and (348,256 ; 380,434).}
  \label{fig:mersey:WDTS}
 \end{figure}
 
+Figure \ref{fig:mersey:Velocity} and \ref{fig:mersey:Velocity40} show the
+velocity fields at ebb tide and flow tide, when the velocities are maximum.
+There is an acceleration of the flow induced by the narrowing of the river.
+At flow tide, the velocities decrease in the estuary and are near to zero 15~km
+far from the mouth of the river.
+
 \begin{figure}[H]
  \centering
- \includegraphicsmaybe{[width=.7\textwidth]}{../img/Velocity_arrows.png}
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Velocity_arrows.png}
  \caption{Velocity at $t$ = 11,200~s.}
  \label{fig:mersey:Velocity}
 \end{figure}
+
+\begin{figure}[H]
+ \centering
+ \includegraphicsmaybe{[width=.9\textwidth]}{../img/Velocity_arrows40.png}
+ \caption{Velocity at $t$ = 40,000~s.}
+ \label{fig:mersey:Velocity40}
+\end{figure}
+
+\section{Conclusion}
+\telemac{2D} is capable of simulating the hydrodynamics (tidal currents and
+water surface elevations) in an estuarial zone due to long period tidal wave
+forcing, with covering and uncovering of tidal flats.
