@@ -172,6 +172,48 @@ $\frac{1}{h}div\left(h \nu \overrightarrow{grad}\left(T\right)\right)$
 \end{itemize}
 
 
+\section{Limitation with characteristics or Thompson conditions in parallel}
+
+In parallel, when using the method of characteristics for the advection of
+tracers (NB: this is not the advection scheme recommended for tracers
+as it is not mass-conservative)
+or the Thompson boundary conditions with tracers, there is a maximum number
+of tracers allowed.\\
+
+If a similar error message as below is written
+
+\begin{lstlisting}[language=TelFortran]
+ USING STREAMLINE VERSION 8.4 FOR CHARACTERISTICS
+  PARALLEL::ORG_CHARAC_TYPE1:: NOMB NOT IN RANGE [0..MAX_BASKET_SIZE]
+  MAX_BASKET_SIZE, NOMB:           10          25
+\end{lstlisting}
+
+the user has to change the value 10 to the same value with a greater number
+thrice (equal to the number of tracers if using characteristics
+or the number of tracers + 4 if using Thompson boundary conditions;
+in the previous example, 25 can be chosen) in:
+\begin{itemize}
+\item declarations\_parallel.F:
+\begin{lstlisting}[language=TelFortran]
+DOUBLE PRECISION :: BASKET(10) ! VARIABLES INTERPOLATED AT THE FOOT
+\end{lstlisting}
+
+\item org\_charac\_type1.F:
+\begin{lstlisting}[language=TelFortran]
+INTEGER, PARAMETER :: MAX_BASKET_SIZE=10
+\end{lstlisting}
+
+\item streamline.f:
+\begin{lstlisting}[language=TelFortran]
+INTEGER, PARAMETER :: MAX_BASKET_SIZE=10 ! LARGE
+\end{lstlisting}
+\end{itemize}
+
+Then, the whole source code has to be recompiled with option \verb!--clean!:
+
+\verb!compile_telemac.py --clean!.
+
+
 \section{Law of tracer degradation}
 
 By default, \telemac{2D} tracers are considered as mass-conservative.
