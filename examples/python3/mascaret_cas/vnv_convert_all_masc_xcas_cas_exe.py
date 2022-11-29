@@ -65,6 +65,8 @@ class VnvStudy(AbstractVnvStudy):
             if os.path.exists(folder):
                 shutil.rmtree(folder)
 
+            os.mkdir(folder)
+
             case_name = Path(case.file_name).stem
             fr_filename = os.path.join(folder, f'{case_name}_fr.cas')
             case.write_case_file(cas_filename=fr_filename, lang='fr')
