@@ -212,7 +212,6 @@ class GaussianAnamorphosis:
         self.minval = minval
         self.maxval = maxval
         self.cut_off = cut_off
-        self.confidence = 1.0
         if cut_off is not None and cut_off > 0.:
             self.cut_off = cut_off
             self.cut_min = 1.e-15
@@ -233,8 +232,6 @@ class GaussianAnamorphosis:
                 sample[sample > self.maxval - self.cut_off] = max_sample
             if cut_values == len(sample):
                 raise ValueError("Gaussian Anamorphosis cutting off the whole sample")
-            else:
-                self.confidence = float((len(sample) - cut_values))/len(sample)
 
         x = np.sort(sample)
         self.N = len(x)
@@ -281,13 +278,6 @@ class GaussianAnamorphosis:
                                                size=(x > self.maxval - self.cut_off).sum())
                 x[x > self.maxval - self.cut_off] = max_sample
         return np.interp(x,self.phys,self.gauss)
-
-    def inflate_std_repr(self,std):
-        """
-        Inflate the std error if the transformation confidence is low
-        @param std (float) the original std
-        """
-        return std/self.confidence
 
     def map_std(self,x,std):
         """
@@ -883,14 +873,13 @@ class EnKF:
                                 valg = g_ana.transform(ens_obs[v][t]['val'][i])
                                 if map_std_method is None or \
                                    map_std_method.lower() in ['no', 'none', 'original', 'default']:
-                                    stdg = g_ana.inflate_std_repr(ens_obs[v][t]['std'][i])
+                                    stdg = ens_obs[v][t]['std'][i]
                                     if 'pert' in ens_obs[v][t]:
                                         if ens_obs[v][t]['pert'][i] != 0.:
                                             pertg = ens_obs[v][t]['pert'][i]
                                 elif map_std_method.lower() in ['bounded']:
                                     stdg = g_ana.map_std_bounded(ens_obs[v][t]['val'][i],
                                                                  ens_obs[v][t]['std'][i])
-                                    stdg = g_ana.inflate_std_repr(stdg)
                                     if 'pert' in ens_obs[v][t]:
                                         if ens_obs[v][t]['pert'][i] != 0.:
                                             pertg = g_ana.map_std_bounded(ens_obs[v][t]['val'][i],
@@ -898,7 +887,6 @@ class EnKF:
                                 elif map_std_method.lower() in ['randomized','random','draw']:
                                     stdg = g_ana.map_std(ens_obs[v][t]['val'][i],
                                                          ens_obs[v][t]['std'][i])
-                                    stdg = g_ana.inflate_std_repr(stdg)
                                     if 'pert' in ens_obs[v][t]:
                                         if ens_obs[v][t]['pert'][i] != 0.:
                                             pertg = g_ana.map_std(ens_obs[v][t]['val'][i],
