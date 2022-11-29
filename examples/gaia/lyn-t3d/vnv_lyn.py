@@ -14,7 +14,7 @@ class VnvStudy(AbstractVnvStudy):
         """
         Defines the general parameter
         """
-        self.rank = 3
+        self.rank = 5
         self.tags = ['telemac3d', 'gaia']
         # For vnv_3
         self.walltime = '14:00:00'

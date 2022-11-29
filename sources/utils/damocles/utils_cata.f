@@ -1181,9 +1181,9 @@
         WRITE(NFIC,'(a)') ''
 
         ! Writing version
-        IF(VERSION.EQ.'TRUNK ') THEN
+        IF(VERSION.EQ.'MAIN  ') THEN
           CALL DATE_AND_TIME(DATE)
-          CATA_VERSION = 'TRUNK_'//DATE
+          CATA_VERSION = 'MAIN_'//DATE
         ELSE
           CATA_VERSION = VERSION
         ENDIF

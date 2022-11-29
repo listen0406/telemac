@@ -10,13 +10,15 @@ import math
 import os
 import re
 import time
-from shutil import copy2, rmtree, move
+from shutil import copy2, move, rmtree
+from sys import platform
+
 from config import CFGS
 from data_manip.extraction.telemac_file import TelemacFile
 from execution.study import Study
 from execution.telemac_cas import TelemacCas
 from pretel.manip_telfile import alter
-from telapy.tools.driven_utils import shell_cmd, mpirun_cmd
+from telapy.tools.driven_utils import mpirun_cmd, shell_cmd
 
 
 def replace_all(txt, dico):
@@ -239,23 +241,25 @@ class LongCplDriver:
         if self.param['Run_type_2D'].lower() == 'sequentiel':
             self.param['nb_proc_2D'] = 1
 
-        # # ~~~ Creating symbolic link for initial water line if reprise ~~~~~
-        # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # # ~~~ Creating symbolic link or copying for initial water line
+        # #      if reprise ~~~~~
+        # # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         folder_cas = os.path.dirname(self.cas_file)
 
         if self.param['reprise']:
-            file_tmp = os.path.join(folder_cas, 'WaterLineInit_{}.slf'
-                                    .format(tstart))
+            file_tmp = os.path.join(folder_cas, f'WaterLineInit_{tstart}.slf')
             if not os.path.exists(file_tmp):
                 raise Exception("ERROR. INTIAL WATER LINE"
                                 "OF 2D MODEL IS MISSED."
                                 " STOP.")
             else:
-                path_tmp2 = os.path.join(folder_cas, "WaterLineInit_in.slf")
-                if os.path.exists(path_tmp2):
-                    os.remove(path_tmp2)
-                path_ori = 'WaterLineInit_{}.slf'.format(tstart)
-                os.symlink(path_ori, path_tmp2)
+                path_tmp = os.path.join(folder_cas, "WaterLineInit_in.slf")
+                if platform == 'win32':
+                    copy2(file_tmp, path_tmp)
+                else:
+                    if os.path.exists(path_tmp):
+                        os.remove(path_tmp)
+                    os.symlink(f'WaterLineInit_{tstart}.slf', path_tmp)
 
         #
         i_b = 0
@@ -535,6 +539,8 @@ class LongCplDriver:
                                        "ResultatsListing_{}.lis"
                                        .format(self.param['nom_mod_1d'][i_b]))
                 repl = 'listing ' + filedst
+                if platform == 'win32':
+                    repl = repl.replace('\\', '\\\\')
 
                 key = self.param['nom_mod_1d'][i_b]
                 pattern_compiled = re.compile(pattern)
@@ -557,17 +563,19 @@ class LongCplDriver:
             #    # ~~~~~~~~~~~~~~~~~~~~~~~
             listing_file = os.path.basename(self.cas_file)
             listing_file = '{}.stdout'.format(listing_file)
-            print("Running the coupled model between init time {} "
-                  "and end time {}".format(tstart, tstop))
+            print(f"Running the coupled model between init time {tstart} "
+                  f"and end time {tstop}")
 
             cmd = mpirun_cmd()
             cmd = cmd.replace('<ncsize>', str(int(self.param['nb_mod_1d'] +
                               self.param['nb_proc_2D'])))
 
+            python = 'python' if platform == 'win32' else 'python3'
+
             launch_py = os.path.join(os.environ['HOMETEL'], 'scripts',
                                      'python3', 'run_cpl.py')
-            launch_exe = "{0} launcher --n1d {1} > {2}"\
-                .format(launch_py, self.param['nb_mod_1d'], listing_file)
+            launch_exe = f"{python} {launch_py} launcher --n1d" + \
+                f" {self.param['nb_mod_1d']} > {listing_file}"
 
             cmd = cmd.replace('<exename>', launch_exe)
 
@@ -609,7 +617,7 @@ class LongCplDriver:
             if tdeb + freq < tfinal:
                 #    # ~~~ Creation 2D reprise files ~~~~~
                 chop_step = int(freq / (self.param['freq_res'] *
-                                self.param['dt_couplage']) )
+                                self.param['dt_couplage']))
 
                 if self.param['Run_type_2D'].lower() == 'parallele':
                     prepath_para = os.path.join(self.cas_file_tmp, 'T2DPRE')
@@ -642,12 +650,12 @@ class LongCplDriver:
                 filesrc = \
                     os.path.join(filesrc, "output",
                                  self.dico_file_model1d[
-                                    self.param['nom_mod_1d'][i_b]]['listing'])
+                                     self.param['nom_mod_1d'][i_b]]['listing'])
                 filedst = \
                     os.path.join(self.case_path, "Results",
                                  "COUPLING_FROM_{}".format(tdeb),
                                  self.dico_file_model1d[
-                                    self.param['nom_mod_1d'][i_b]]['listing'])
+                                     self.param['nom_mod_1d'][i_b]]['listing'])
                 file_mv(filesrc, filedst, verbose=False)
                 i_b += 1
 

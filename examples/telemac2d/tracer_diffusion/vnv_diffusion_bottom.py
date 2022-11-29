@@ -114,6 +114,10 @@ class VnvStudy(AbstractVnvStudy):
             self.check_epsilons('rtpf_par:T2DRES', 'f2d_diffusion_bot_rtpf.slf', eps=[1e-6])
             self.check_epsilons('rtpf_seq:T2DRES', 'rtpf_par:T2DRES', eps=[1e-6])
 
+            self.check_epsilons('fe_seq:T2DRES', 'f2d_diffusion_bot_fe.slf', eps=[1e-6])
+            self.check_epsilons('fe_par:T2DRES', 'f2d_diffusion_bot_fe.slf', eps=[1e-6])
+            self.check_epsilons('fe_seq:T2DRES', 'fe_par:T2DRES', eps=[1e-6])
+
 
     def _post(self):
         """

@@ -87,6 +87,7 @@ class VnvStudy(AbstractVnvStudy):
                    record=0,
                    cbar_label='Bottom elevation (m)',
                    filled_contours=True,
+                   fig_size=(8, 5),
                    fig_name='img/Bathy')
 
 
@@ -95,12 +96,13 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    time=22350,
                    cbar_label='Water depth (m)',
-                   fig_title='WATER DEPTH at t= 22350s',
+                   fig_title='t = 22350 s',
                    plot_mesh=True,
                    filled_contours=True,
                    vmin=0.05,
                    vmax=24,
                    nv=11,
+                   fig_size=(8, 5),
                    fig_name='img/Water_depth22')
 
         # Plotting WATER DEPTH at t= 44700s
@@ -108,15 +110,16 @@ class VnvStudy(AbstractVnvStudy):
                    res_vnv_1_t2dres,
                    time=44700,
                    cbar_label='Water depth (m)',
-                   fig_title='WATER DEPTH at t= 44700s',
+                   fig_title='t = 44700 s',
                    plot_mesh=True,
                    filled_contours=True,
                    vmin=0.05,
                    vmax=24,
                    nv=11,
+                   fig_size=(8, 5),
                    fig_name='img/Water_depth44')
 
-        # Plotting VELOCITY at -1
+        # Plotting VELOCITY at t = 11200 s
         vnv_plot2d('VELOCITY',
                    res_vnv_1_t2dres,
                    time=11200,
@@ -125,7 +128,20 @@ class VnvStudy(AbstractVnvStudy):
                    cbar_priority='vector',
                    colored_vectors=True,
                    grid_resolution=[50, 50],
+                   fig_size=(8, 5),
                    fig_name='img/Velocity_arrows')
+
+        # Plotting VELOCITY at t = 40000 s
+        vnv_plot2d('VELOCITY',
+                   res_vnv_1_t2dres,
+                   time=40000,
+                   cbar_label='Velocity (m/s)',
+                   plot_mesh=True,
+                   cbar_priority='vector',
+                   colored_vectors=True,
+                   grid_resolution=[50, 50],
+                   fig_size=(8, 5),
+                   fig_name='img/Velocity_arrows40')
 
         # Plotting at points
         vnv_plot1d_history(\
@@ -136,7 +152,7 @@ class VnvStudy(AbstractVnvStudy):
                 points=[[318021,400340],[331444,395025],[337922,383132],[348256,380434]],
                 fig_size=(7, 5),
                 fig_name='img/timeserie',
-                fig_title='FREE SURFACE',
+#                fig_title='FREE SURFACE',
                 x_label='t (s) ',
                 y_label='Free surface (m)',
                 xlim=[0., 45000],

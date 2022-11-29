@@ -1707,11 +1707,11 @@
 !>    Concentation of mud in active layer
 !!    (array defined for temporary work in some subroutines)
 !
-      DOUBLE PRECISION, ALLOCATABLE ::  CONC_MUD_ACTIV_LAYER(:)
+      DOUBLE PRECISION, ALLOCATABLE ::  CONC_MUD_ACTIV_TEMPO(:)
 !
 !>    Mass of mud in active layer (array defined for temporary work in some subroutines)
 !
-      DOUBLE PRECISION, ALLOCATABLE ::  MASS_MUD_ACTIV_LAYER(:)
+      DOUBLE PRECISION, ALLOCATABLE ::  MASS_MUD_ACTIV_TEMPO(:)
 !
 !>    Mass of sand in active layer (array defined for temporary work in some subroutines)
 !

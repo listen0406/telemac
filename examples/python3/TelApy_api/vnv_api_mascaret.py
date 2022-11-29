@@ -2,7 +2,10 @@
 """
 Validation script for api
 """
+from sys import platform
+
 from vvytel.vnv_study import AbstractVnvStudy
+
 
 class VnvStudy(AbstractVnvStudy):
     """
@@ -21,24 +24,22 @@ class VnvStudy(AbstractVnvStudy):
         Defining the studies
         """
 
+        python = 'python' if platform == 'win32' else 'python3'
+
         # Mascaret api run of Test1
         self.add_command('vnv_mascaret',
-                         'python3 mascaret.py',
+                         f'{python} mascaret.py',
                          hpc=True)
-
 
         # Mascaret api run of Test_Tracer
         self.add_command('vnv_mascaret_tracer',
-                         'python3 mascaret_tracer.py',
+                         f'{python} mascaret_tracer.py',
                          hpc=True)
-
-
 
     def _check_results(self):
         """
         Post-treatment processes
         """
-
 
     def _post(self):
         """
