@@ -4,8 +4,8 @@
 
 This test case aims at validating the closure {\em uniform erosion -- uniform deposition}
 imposed on the evolution of cross-section in erosion context, see the Courlis' user document.
-For this purpose, we have reused the same configuration with the Newton's test case
-and just replaced the geometry of rectangular channel by a trapezoidal one.  
+For this purpose, we have reused the same configuration as in the Newton's test case
+and just replaced the geometry of rectangular channel by a trapezoidal one.
 
 \section{Description}
 
@@ -24,14 +24,14 @@ as sketched in Fig. \ref{newton_trapeze:fig:rectangle_to_trapeze}.
 
 Notice that we have fixed the larger base $P_2P_5 = L$ and imposed the same water
 height $Y$ on the trapezoidal cross-section. In order to define the small base
-$P_3P_4=\ell$, the height $H$ and the channel width $P_1P_6 = B$ at free surface,
+$P_3P_4=\ell$, the height of the small base $H$ and the channel width $P_1P_6 = B$ at free surface,
 we impose the trapezoidal cross-section to have the same wetted area and wetted
-perimeter with the given rectangular cross-section. It means that
+perimeter than the given rectangular cross-section. It means that
 \begin{gather}
   S_1 + S_2 = YL, \label{newton_trapeze:wetted-area}\\
   2(P_1P_2 + P_2P_3) + \ell = 2Y + L. \label{newton_trapeze:wetted-perimeter}
 \end{gather}
-where $S_1, ~ S_2$ are the areas of the upper et lower trapezoid as sketched in Fig. \ref{newton_trapeze:fig:rectangle_to_trapeze}. 
+where $S_1, ~ S_2$ are the areas of the upper et lower trapezoid as sketched in Fig. \ref{newton_trapeze:fig:rectangle_to_trapeze}.
 
 Introducing the following dimensionless parameters
 \begin{equation*}
@@ -59,7 +59,7 @@ This later equation can be solved numerically. For the Newton test case ($L = 0.
 \begin{figure}[!ht]
  \centering
  \includegraphicsmaybe{[width=0.6\textwidth]}{eqbeta_plot.pdf}
- \caption{Solution of equation \eqref{newton_trapeze:x-equation} for the Newton test case}
+ \caption{Solution of equation \eqref{newton_trapeze:x-equation} for the Newton test case.}
  \label{newton_trapeze:fig:x-solution}
 \end{figure}
 
@@ -85,24 +85,26 @@ Next, for the chosen closure {\em uniform erosion -- uniform deposition}, we hav
 \section{Results}
 
 Figure \ref{newton_trapeze:fig:sarap} shows the results with the Sarap kernel.
-Figure \ref{newton_trapeze:fig:rezo} shows the results with the Rezo kernel. In particular,
+Figure \ref{newton_trapeze:fig:rezo} shows the results with the Rezo kernel.
+One can note that the feature has not yet been implemented in the mascaret kernel.
+In particular,
 the number of call on the planimetrage routine is shown in the left plots. One can
-find that re-planimetrage was only carried out where the river bottom is erroded. 
+find that re-planimetrage was only carried out where the river bottom is erroded.
 \begin{figure}[!ht]
  \centering
- \includegraphicsmaybe{[width=0.49\textwidth]}{../img/sarap_plong.png}
- \includegraphicsmaybe{[width=0.49\textwidth]}{../img/sarap_ptravers.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/sarap_plong.png}\\
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/sarap_ptravers.png}
  \caption{Longitudinal and tranversal profiles given by the Sarap kenel.}
  \label{newton_trapeze:fig:sarap}
 \end{figure}
 
 \begin{figure}[!ht]
  \centering
- \includegraphicsmaybe{[width=0.49\textwidth]}{../img/rezodt_plong.png}
- \includegraphicsmaybe{[width=0.49\textwidth]}{../img/rezodt_ptravers.png}
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/rezodt_plong.png}\\
+ \includegraphicsmaybe{[width=0.9\textwidth]}{../img/rezodt_ptravers.png}
  \caption{Longitudinal and tranversal profiles given by the Rezo kenel.}
  \label{newton_trapeze:fig:rezo}
 \end{figure}
 
 \section{Conclusion}
-The evolution of cross-sections is correctly produced according to the Fig. \ref{newton_trapeze:fig:profile_init}.
+The evolution of cross-sections is correctly reproduced.
