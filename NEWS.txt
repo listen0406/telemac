@@ -1,6 +1,10 @@
 Release V8P4R1 (10/11/2023)
 ===========================
 
+GAIA: the keyword MINIMAL VALUE OF THE WATER HEIGHT is now used to set
+the deposition rate at zero (before: only erosion rate was set to zero
+according to this keyword).
+
 GAIA: fix index shift for ALIRE array (COMPUTATION CONTINUED)
 
 GAIA: fix bug for FLOCCULATION FORMULA and HINDERED SETTLING FORMULA. These
