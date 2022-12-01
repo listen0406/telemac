@@ -9,8 +9,8 @@ path: <root>|sources|utils|bief
 files: bief_def.f
   declarations_telemac.f
   bief.f
-  inpoly.f
   read_config.f
+  inpoly.f
   mxptel31.f
   mxptel.f
   crosfr.f
