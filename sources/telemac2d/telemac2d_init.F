@@ -18,6 +18,7 @@
       USE COUPLE_MOD
       USE DECLARATIONS_TELEMAC
       USE DECLARATIONS_TELEMAC2D
+      USE DECLARATIONS_GAIA, ONLY: KSCALC
       USE METEO_TELEMAC !, ONLY: WINDX,WINDY,PATMOS
       USE INTERFACE_TELEMAC2D
       USE INTERFACE_SISYPHE, ONLY: SISYPHE
@@ -1458,6 +1459,31 @@
           IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM GAIA_INIT'
           CALL CONFIG_CODE(1)
           LEOPRD_CHARR=LEOPRD
+!
+!         CHECKS ROUGHNESS LAWS IN CASE OF DUNE PREDICTOR
+          IF(KSCALC) THEN
+            IF(FRICTB) THEN
+              DO I=1,NPOIN
+                IF(NKFROT%I(I).NE.5) THEN
+                  WRITE(LU,*) 'IN CASE OF DUNE PREDICTOR, '//
+     &                        'LAW OF BOTTOM FRICTION MUST BE '//
+     &                        'NIKURADSE IN TELEMAC'
+                  WRITE(LU,*) '(= 5)'
+                  CALL PLANTE(1)
+                  STOP
+                ENDIF
+              ENDDO
+            ELSE
+              IF(KFROT.NE.5) THEN
+                WRITE(LU,*) 'IN CASE OF DUNE PREDICTOR, '//
+     &                      'LAW OF BOTTOM FRICTION MUST BE '//
+     &                      'NIKURADSE IN TELEMAC'
+                WRITE(LU,*) '(= 5)'
+                CALL PLANTE(1)
+                STOP
+              ENDIF
+            ENDIF
+          ENDIF
 !
         ENDIF
 !

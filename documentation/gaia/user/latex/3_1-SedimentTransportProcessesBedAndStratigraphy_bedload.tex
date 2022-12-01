@@ -394,8 +394,10 @@ scale bedforms (such as ripples or mega-ripples) which need therefore to be para
 \item By predicting the value of the bed roughness as a function of flow and sediment parameters using a bed roughness predictor. This option is discussed below.
 \end{itemize}
 Different options are programmed in \gaia to predict the total bed
-roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. It is recalled that the bed friction option of \gaia is not
-used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
+roughness through the associated keywords \telkey{COMPUTE BED ROUGHNESS AT SEDIMENT SCALE} (logical type variable, set to {\ttfamily = NO} by default) and \telkey{BED ROUGHNESS PREDICTOR OPTION}. The calculated Nikuradse value for the total bed roughness is given to the hydrodynamics. Therefore, the Nikuradse friction law must be selected in the hydrodynamics. The roughness coefficient of the hydrodynamic is only changed for nodes with movable bed.
+% no stand alone option for GAIA anymore!
+%It is recalled that the bed friction option of \gaia is not
+%used in the case of internal coupling with \telemac{2D} or \telemac{3D}.
 \begin{itemize}
 \item For {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 1}: the bed is assumed to be flat $k_s = k_s'= \alpha_{k_s} d_{50}$, with $\alpha_{k_s}$ a constant (assumed to be equal to $3.$), modified by the keyword \telkey{RATIO BETWEEN SKIN FRICTION AND MEAN DIAMETER}.
 \item {\ttfamily BED ROUGHNESS PREDICTOR OPTION = 2}: the bed is assumed to be covered by ripples.

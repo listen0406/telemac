@@ -154,7 +154,7 @@
       USE DECLARATIONS_GAIA, ONLY: SCHADVSED,OPTADV_SED,SLVSED,SCHDSED,
      &                             SED0,DNUSEDH,DNUSEDV,NPRESED,
      &                             NVERPROSED,VERPROSED,PRESED,SORTIS,
-     &                             NSEDSCE,SEDSCE
+     &                             NSEDSCE,SEDSCE,KSCALC
       USE DECLARATIONS_KHIONE, ONLY: NC_FRA,FRZL0,IND_FRA,IND_DTI,
      &                               IND_DCI,CONC0,THI0,DYN_ICOVER,
      &                               NPREFRZL,PREFRZL,SCHDFRZL,
@@ -835,6 +835,16 @@
       LVMAC     =     MOTINT(ADRESS(1,61))
       NPRIV     =     MOTINT(ADRESS(1,62))
       KFROT     =     MOTINT(ADRESS(1,64))
+      IF(INCLUS(COUPLING,'GAIA').AND.KSCALC) THEN
+        IF(KFROT.NE.5) THEN
+          WRITE(LU,*) 'IN CASE OF DUNE PREDICTOR, '//
+     &                'LAW OF BOTTOM FRICTION MUST BE '//
+     &                'NIKURADSE IN TELEMAC'
+          WRITE(LU,*) '(= 5)'
+          CALL PLANTE(1)
+          STOP
+        ENDIF
+      ENDIF
       S3D_NCOUCH=     MOTINT(ADRESS(1,65))
 !
 !     NUMBER OF DIRECTIONS FOR DIFFERENTIATED VARIABLES
