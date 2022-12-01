@@ -1,22 +1,23 @@
 \chapter{\TelApy{} description}\label{ch:TelApy_description}
 
 As mentioned in the introduction part (Section~\ref{ch:intro}), the \TelApy{}
-module is used to control the APIs of \telemacsystem{} in the \python{} programming
-language. The \telemacsystem{} APIs are developed in \fortran{}. However, it is
-relatively easy to use these \fortran{} routines directly in \python{} using the
-"f2py" tool of the \python{} Scipy library~\cite{Peterson2009}. This tool will
-make it possible to compile \fortran{} code to make it accessible and usable in
-\python{}. This compilation step is directly integrated into the compilation of
-the \telemacsystem{} and is thus transparent to the user. Moreover, in order to
-make the \TelApy{} module more user friendly, a \python{} wrapper has been developed
-in order to encapsulate and simplify the different API \python{} calls. This set
-of transformation constitutes the \TelApy{} module.
+module is used to control the APIs of \telemacsystem{} in the \python{}
+programming language. The \telemacsystem{} APIs are developed in \fortran{}.
+However, it is relatively easy to use these \fortran{} routines directly in
+\python{} using the ``f2py'' tool from the \python{} NumPy
+library~\cite{Peterson2009}. This tool will make it possible to compile
+\fortran{} code to make it accessible and usable in \python{}. This compilation
+step is directly integrated into the compilation of the \telemacsystem{} and is
+thus transparent to the user. Moreover, in order to make the \TelApy{} module
+more user friendly, a \python{} wrapper has been developed in order to
+encapsulate and simplify the different API \python{} calls. This set of
+transformation constitutes the \TelApy{} module.
 
 The first section of this chapter is dedicated to the \fortran{} API of
 \telemacsystem{}. Then, the \python{} \TelApy{} module is presented.
 
 \section{\telemacsystem{} \fortran{} API description}
-%--------------------------------------------------------------------------------
+%------------------------------------------------------------------------------
 %
 An API (Application Programming Interface) is a library allowing to control the
 execution of a program. Here is part of the definition from Wikipedia:\\
@@ -46,18 +47,21 @@ based on modifications in \telemacsystem{} main subroutines, it is possible to
 run hydraulic case time step by time step. This will be
 presented in the paragraph~\ref{subsec:exec}. And finaly, the parallelism is
 evoked (paragraph~\ref{subsec:para}).
-All \fortran{} routines are available in the directory "api" of \telemacsystem{}
+All \fortran{} routines are available in the directory ``api'' of the
+\telemacsystem{} repository.
 sources.
 
-Detailed information on each function can be find in the Doxygen documentation to open it run the following command:
+Detailed information on each function can be find in the Doxygen documentation
+to open it run the following command:
 
 \begin{lstlisting}
 firefox <root>/documentation/doxydocs/html/index.html
 \end{lstlisting}
 
-Replacing <root> by the path to your installation and firefox by your internet browser.
+Replacing <root> by the path to your installation and firefox by your internet
+browser.
 
-If you are on the trunk version run the command below to generate it.
+If you are on the main branch, run the command below to generate it.
 
 \begin{lstlisting}
 doc_telemac.py -M doxydocs
@@ -87,8 +91,8 @@ The functions are dispatched in \fortran{} files as follow:
 
 \subsection{Instantiation}\label{subsec:instan}
 An instance is a memory structure that gathers all the variables alterable
-by the API\@. The definition of the "instance" structure is made in a \fortran{}
-type dedicated to this purpose and is composed of:
+by the API\@. The definition of the ``instance'' structure is made in a
+\fortran{} type dedicated to this purpose and is composed of:
 
 \begin{itemize}
 \item An index defining the instance ID\@.
@@ -135,8 +139,9 @@ functions was created.
 
 \end{itemize}
 
-The \verb!get_*! exist for 4 kind of types (boolean, integer, double/float, string).
-However the type distinction is removed in \TelApy{} based on \python{} benefits.
+The \verb!get_*! exist for 4 kind of types (boolean, integer, double/float,
+string). However the type distinction is removed in \TelApy{} based on
+\python{} benefits.
 
 All of those functions are in \verb!api_interface.f! they all take as arguments
 a short name (t2d, t2d, sis\ldots) and an id.
@@ -168,12 +173,11 @@ computation steps:
 
 \begin{WarningBlock}{Warning:}
 \centering
-  With the API we are not using the temporary folder (this folder was created by
-  the \python{} environment and all the file declared in the steering file where
-  copied and renamed inside that folder) which means that the name and path
-  given in the steering file will be used.
-
-  This also this means that the same file cannot be used for multiple keywords.
+  With the API we are not using the temporary folder (this folder was created
+  by the \python{} environment and all the file declared in the steering file
+  where copied and renamed inside that folder) which means that the name and
+  path given in the steering file will be used. This also this means that the
+  same file cannot be used for multiple keywords.
 \end{WarningBlock}
 
 \item \verb!run_allocation!: Memory allocation. This function runs the
@@ -188,8 +192,8 @@ computation steps:
   of \telemac{2D} and writing the results. To compute all time steps, a
     loop on this function must be done.
 
-\item \verb!run_timestep_compute_t2d!: Computation function that runs one time-step
-  of \telemac{2D} without writing the results (only in \telemac{2D}).
+\item \verb!run_timestep_compute_t2d!: Computation function that runs one
+  time-step of \telemac{2D} without writing the results (only in \telemac{2D}).
 
 \item \verb!run_timestep_res_t2d!: Computation function that runs the writing
   part of a time step on listing and/or files (only in \telemac{2D}).
@@ -219,28 +223,29 @@ merge each subdomains result files using the "gretel" routine of the
 All the get/set functions are using local numbering.
 To handle global number two tools are available:
 \begin{itemize}
-  \item the function GLOBAL\_TO\_LOCAL\_POINT returns the local numbering of a global id
+  \item the function GLOBAL\_TO\_LOCAL\_POINT returns the local numbering of a
+    global id
 (0 if it is not on the partition).
   \item the array KNOLG returns the global number of a local point.
 \end{itemize}
 
 \section{\TelApy{} \python{} module}
 
-It is relatively easy to use the \fortran{} API routines directly in \python{} using
-the "f2py" tool of the \python{} Numpy library. This tool will make it possible
-to compile \fortran{} code such as it is accessible and usable in \python{}. For more
-details on this tool, the interested reader can refer directly to
-\cite{Peterson2009}. However, using the advantage of the \python{} language, it
-is possible to implement a wrapper in order to provide user friendly function
-of the \fortran{} API\@. Thus, a \python{} overlay was developed in order to
-encapsulate and simplify the different API \python{} calls. The different \python{}
-functions written to simplify the use of API are available in the directory
-"$HOMETEL/scripts/python3/telapy/$".
+It is relatively easy to use the \fortran{} API routines directly in \python{}
+using the ``f2py'' tool of the \python{} Numpy library. This tool will make it
+possible to compile \fortran{} code such as it is accessible and usable in
+\python{}. For more details on this tool, the interested reader can refer
+directly to \cite{Peterson2009}. However, using the advantage of the \python{}
+language, it is possible to implement a wrapper in order to provide user
+friendly function of the \fortran{} API\@. Thus, a \python{} overlay was
+developed in order to encapsulate and simplify the different API \python{}
+calls. The different \python{} functions written to simplify the use of API are
+available in the directory "$HOMETEL/scripts/python3/telapy/$".
 
-A \doxygen documentation (In \verb!<root>/documentation/doxypydocs! if you are on the
-trunk run \verb!doc_telemac.py -M doxypydocs! to generate it) is available and allows
-the user to visualize \python{} classes, functions that can be used as well as
-its input and output variables and so on.
+A \doxygen documentation (In \verb!<root>/documentation/doxypydocs! if you are
+on the main branch, run \verb!doc_telemac.py -M doxypydocs! to generate it) is
+available and allows the user to visualize \python{} classes, functions that
+can be used as well as its input and output variables and so on.
 
 In order to launch the \doxygen documentation, the user needs to copy and paste
 the link \verb!$HOMETEL/documentation/doxypydocs/html/index.html! into his
