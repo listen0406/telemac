@@ -682,7 +682,7 @@ CHOIX1 = '0="No breaking"';
 '2="Dissipation in accordance with Thornton et Guza (1983)"';
 '3="Dissipation in accordance with Roelvink (1993)"';
 '4="Dissipation in accordance with Izumiya et Horikawa (1984)"';
-'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"
+'10="Implicit dissipation in accordance with Battjes et Janssen (1978)"'
 RUBRIQUE =
 'TERMES SOURCES';'DEFERLEMENT'
 RUBRIQUE1 =
