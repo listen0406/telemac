@@ -1,7 +1,11 @@
 Latest developments on main
 ===========================
 
-Python: missing argument in the call to set, in the function mpi_set from telapy 
+Python: missing argument in the call to set, in the function mpi_set from
+TelApy.
+
+Release V8P4R0 (01/12/2022)
+===========================
 
 Python: all Python MASCARET and COURLIS cases now run properly on Windows.
 
