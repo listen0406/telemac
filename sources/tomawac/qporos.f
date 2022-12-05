@@ -119,11 +119,11 @@
           ENDDO                 !POLY
         ENDDO                   !NPOIN2
       ENDIF                     !LT.LT.1
-      DO IP=1,NPOIN2
-        DO JF=1,NF
-          DO JP=1,NDIRE
+      DO JF=1,NF
+        DO JP=1,NDIRE
+          DO IP=1,NPOIN2
             TSTOT(IP,JP,JF) = TSTOT(IP,JP,JF)+AMORP(IP,JF)*F(IP,JP,JF)
-            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+AMORP(IP,JF)
+!            TSDER(IP,JP,JF) = TSDER(IP,JP,JF)+AMORP(IP,JF)
           ENDDO
         ENDDO
       ENDDO
