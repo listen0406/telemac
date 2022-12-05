@@ -1447,7 +1447,7 @@ class ApiModule():
 
     def mpi_set(self, varname, value, i=-1, root=-1):
         """
-        Get the value of a variable using global numbering
+        Set the value of a variable using global numbering
 
         @param varname (str) Name of the variable
         @param i (int) Global index on first dimension
@@ -1458,7 +1458,7 @@ class ApiModule():
         """
 
         if not self.parallel_run:
-            self.set(varname, i)
+            self.set(varname,value, i)
             return
 
         from mpi4py import MPI
