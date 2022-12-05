@@ -1,6 +1,8 @@
 Latest developments on main
 ===========================
 
+Python: missing argument in the call to set, in the function mpi_set from telapy 
+
 Python: all Python MASCARET and COURLIS cases now run properly on Windows.
 
 COURLIS: fix for SARAP kernel that is doing a first timestep with zero
