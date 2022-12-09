@@ -2261,8 +2261,7 @@
      &          SHPFLO%R,SHZFLO%R,TAGFLO%I,CLSFLO%I,ELTFLO%I,ETAFLO%I,
      &          NFLOT,NFLOT_MAX,MESH3D,
      &              IT1%I,T3_01%R,T3_02%R,T3_03%R,IT2%I,
-!                                              NO STOCHASTIC DIFFUSION
-     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,0,SVIDE,
+     &              MTRA1%X%R,MTRA2%X%R,NPOIN3,STOCHA,VISCVI,
      &              NPLAN,ZCHAR%R,TRANSF)
         IF(DEBUG.GT.0) WRITE(LU,*) 'BACK FROM DERIVE'
 !

@@ -1,6 +1,9 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
+STOCHASTIC DIFFUSION MODEL for particle tracking with drogues
+
 Python: missing argument in the call to set, in the function mpi_set from
 TelApy.
 
