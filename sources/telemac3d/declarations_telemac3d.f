@@ -1664,6 +1664,10 @@
 !
       INTEGER ITRAC_AMR
 !
+!     STOCHASTIC DIFFUSION MODEL (FOR PARTICLES ALGAE, OIL SPILLS...)
+!
+      INTEGER STOCHA
+!
 !-----------------------------------------------------------------------
 ! (5) LOGICAL VALUES
 !-----------------------------------------------------------------------

@@ -9,6 +9,15 @@ Three parameters should be entered into the steering file. First, the user shoul
 
 The subroutine \telfile{ADD\_PARTICLE} is called within the \telfile{USER\_FLOT3D} subroutine to set the initial values of variables \telfile{XFLOT, YFLOT, ZFLOT} and \telfile{TAGFLO}, which are the three-dimensional coordinates of the release point and an identifier of the particle for each drogue. The release time step is also to be amended. A commented example can be found within the subroutine \telfile{USER\_FLOT3D} or in the example ``particles''. This subroutine is to be inserted in the FORTRAN file.
 
+\telemac{3D} offers the possibility to introduce a stochastic diffusion
+coefficient.
+When setting the keyword \telkey{STOCHASTIC DIFFUSION MODEL} = 1 (default = 0),
+a stochastic model generates a diffusion coefficient which is computed using the
+turbulent viscosity.
+If no turbulence is activated, this stochastic diffusion is not considered
+during the particle transport.
+\\
+
 The example below illustrates the programming of the steering file in the case
 of two drogues being released at different times.
 
