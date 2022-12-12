@@ -785,6 +785,7 @@ class Telemac2DStudy(object):
 
         # Single instance for single run
         if self.t2d_inst == 0:
+            self.t2d_activecomm = self.t2d_instcomm[0]
             # Creation of the result directory
             self.t2d_ress = os.path.realpath(self.t2d_resd)
             if self.t2d_mast and not os.path.exists(self.t2d_ress):
@@ -808,6 +809,7 @@ class Telemac2DStudy(object):
 
         # Reset default run mode is for ensembles
         self.sgl_run = False
+        self.t2d_activecomm = self.wcomm
 
         # Upon termination go back to the caller directory
         os.chdir(caller_cwd)
