@@ -73,7 +73,8 @@
       USE STREAMLINE, ONLY : POST_INTERP
       USE DECLARATIONS_TELEMAC, ONLY : NAMECODE
       USE DECLARATIONS_TOMAWAC, ONLY : SSHP1, SSHZ, SSHF, T3_01, T3_02,
-     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D
+     &     STSTOT, ITR01, IKLE_EXT, ISUB, MESH3D, UPDATE_CHAR,
+     &     DT,TRA39,NSPROP,TSOU, NSADV
 !     STSTOT IS HERE A WORK TABLE
       USE DECLARATIONS_SPECIAL
       IMPLICIT NONE
@@ -94,6 +95,8 @@
       INTEGER IFF,I,I3,IDIRE
       INTEGER :: SIZ_ISUB, SIZ_FRE, JF_ISUB, JF_FRE
       INTEGER, ALLOCATABLE :: TMP_ISUB(:)
+      INTEGER :: ITER,ITER2, UPDATE_MODE
+      DOUBLE PRECISION :: DTLOC
 !
 !----------------------------------------------------------------------
 !
@@ -102,6 +105,18 @@
 !
       DO ITER =1,NSPROP
         DO ITER2= 1,NSADV
+
+          !Determine whether to remote remote streamlines
+          IF (UPDATE_CHAR) THEN
+            IF(ITER2.EQ.1.AND.ITER.EQ.1) THEN
+                UPDATE_MODE = 1
+            ELSE
+                UPDATE_MODE = 2
+            ENDIF
+          ELSE
+            UPDATE_MODE = 0
+          ENDIF
+
           IF(COURAN) THEN
             DO IFF=1,NF
               DO IDIRE=1,NDIRE
@@ -160,7 +175,9 @@
      &                   NPOIN3,
      &                   .TRUE.,
 !                         PERIODICITY
-     &                   COURAN)
+     &                   COURAN,
+!                        storing characteristics
+     &                   UPDATE_MODE=UPDATE_MODE,IND_CHAR=IFF)
 !                        4D
             DEALLOCATE(TMP_ISUB)
 !
