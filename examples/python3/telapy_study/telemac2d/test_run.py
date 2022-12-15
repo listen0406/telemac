@@ -27,12 +27,7 @@ except:
 
     CFGS.parse_cfg_file(cfg_file, cfg_name, root_dir, python_dir)
     if 'mpi' in CFGS.configs[CFGS.cfgname]['options'].split():
-        try:
-            from cpu_cores import CPUCoresCounter
-            instance = CPUCoresCounter.factory()
-            nproc2 = instance.get_physical_cores_count()
-        except:
-            nproc2 = os.cpu_count()
+        nproc2 = os.cpu_count()
     else:
         nproc2 = 1
 
