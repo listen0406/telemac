@@ -71,7 +71,7 @@ are as follows:
   Steering Committee.
 \end{itemize}
 
-\section{Step in \telemacsystem{} activities}
+\section{Step in the \telemacsystem{} activities}
 
 The \telemacsystem{} activity is divided in three main categories directing the
 life of a version of the software, from its creation to its exploitation and
@@ -79,13 +79,13 @@ finally to its archiving (See Development Plan in Chapter~\ref{devplan} for
 definition of those notions):
 \begin{itemize}
 \item \textbf{Development activity}: concerns any modification on the code, its
-  documentation and the associated tools, either it is an evolution, a
+  documentation and the associated tools, whether it is an evolution, a
   correction or a reorganisation.
-\item \textbf{Verification and validation activity}: every development must be
-  verified by the verification and validation tests. A major version or
-  production version (See Chapter~\ref{devplan}) must run all the cases.
-\item \textbf{Exploitation activity}: concern the distribution, workshops,
-  support, maintenance of the different versions and the removal of exploitation
+\item \textbf{Verification and validation activity}: every development must
+  pass through the verification and validation tests. A major version or
+  production version (see Chapter~\ref{devplan}) must run all the cases.
+\item \textbf{Exploitation activity}: concerns the distribution, workshops,
+  support, maintenance of the different versions and removal of exploitation,
   as well as the archiving.
 \end{itemize}
 
@@ -98,25 +98,25 @@ Appendix~\ref{peopleoftelma}.
 \section{Development activity}
 \label{devact}
 
-A development represents any intervention on the source code of \telemacsystem,
-its documentation or its tools (i.e.\ any element under the configuration, see
-the development plan in Chapter~\ref{devplan}). The development on the code can
-be subdivided into different categories:
+A development represents any intervention on the source code of the
+\telemacsystem, its documentation or its tools (i.e.\ any element under the
+configuration, see the development plan in Chapter~\ref{devplan}). The
+development on the code can be subdivided into different categories:
 \begin{itemize}
-\item \textbf{Evolution maintenance}: The evolution maintenance changes the
-  software to break some of the limitation it had (performance, strength,
-  precision, adaptation to demands\ldots) or to add new functionalities to the
-  software to answer new demands or requests.
-\item \textbf{Corrective maintenance}: The corrective maintenance removes a bug
+\item \textbf{Evolution maintenance}: the evolution maintenance changes the
+  software to break some of the limitation it has (performance, strength,
+  precision, adaptation to demands\ldots) or to add new functionalities to
+  answer new demands or requests.
+\item \textbf{Corrective maintenance}: the corrective maintenance removes a bug
   in the code, the examples or the documentation.
-\item \textbf{Adaptive maintenance}: The adaptive maintenance adapts the
-  software when its environment changes (Operating system, compilers, new type
-  of clusters\ldots) to insure the software is still running on that
+\item \textbf{Adaptive maintenance}: the adaptive maintenance adapts the
+  software when its environment changes (operating system, compilers, new type
+  of clusters\ldots) to ensure that the software still works in that
   environment.
 \end{itemize}
 
 Those three categories imply an integration process in the development version
-of \telemacsystem.
+of the \telemacsystem.
 
 The main actors are:
 \begin{itemize}
@@ -143,19 +143,20 @@ Those rules are based on the following principles:
   structure.
 \end{itemize}
 
-Every new development must have an issue open on the \telemacsystem{} GitLab
-repository (\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}) may it be an evolution,
-corrective or adaptive maintenance in order to organize and prioritize
-development done in \telemacsystem{}.
+Every new development must have an issue and/or merge request opened on the
+\telemacsystem{} GitLab project page
+(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}), may it be an
+evolution, corrective or adaptive maintenance in order to organize and
+prioritize the developments done in the \telemacsystem{}.\\
 
-All those developments must be validated by the associated CH and the PM\@.
+All these developments must be validated by the associated CH and the PM\@.
 
 \subsection{Evolution maintenance}
 
 The developments realised for any maintenance are under the responsibility of
 the developer who was given this assignment by the CHs. They are handled by
 following the processes described in the development plan in
-Chapter~\ref{devplan}.
+Chapter~\ref{devplan}.\\
 
 The final integration of the development of a maintenance is in charge of the
 associated CH and must follow the process described in the development plan in
@@ -203,20 +204,20 @@ Chapter~\ref{devplan}). We distinguish them as follow:
 
 \subsection{Release, reception, removal}
 
-Between the different versions of \telemacsystem, we distinguish the release of
-a major version or production version from the other versions (minor,
-development release).
+Between the different versions of the \telemacsystem, we distinguish the
+release of a major version or production version from the other versions
+(minor, development release).\\
 
 The different types of version are given in the development plan in
-Chapter~\ref{devplan}.
+Chapter~\ref{devplan}.\\
 
-The release of a new major version of \telemacsystem{} is decided by the chief
-of department hosting the \telemacsystem{} project.
+The release of a new major version of the \telemacsystem{} is decided by the
+chief of department hosting the project.\\
 
-The development version of \telemacsystem{} is not formally released.
-Nevertheless it is compiled and test cases are run periodically. The last
-development version is available on the \telemacsystem{} GitLab repository
-(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}).
+The development version of the \telemacsystem{} is not formally released.
+Nevertheless it is compiled and test cases are run periodically. The latest
+development version is available on the official GitLab repository
+(\url{https://gitlab.pam-retd.fr/otm/telemac-mascaret}).\\
 
 The process for the removal of older stable version is described in the
 development plan in Chapter~\ref{devplan}.
@@ -225,28 +226,28 @@ development plan in Chapter~\ref{devplan}.
 
 \textbf{Distribution in EDF R\&D}
 
-The major and minor versions of \telemacsystem{} are installed on the TGVD
-server on an area dedicated to the project. The DSPIT handles the backup of
-those data.
+The major and minor versions of the \telemacsystem{} are installed on the MNEMO
+data storage solution on an area dedicated to the project. The DSIT handles
+the backup of these data.\\
 
-The test cases are available (at least in reading) on the TGVD server. The
-validation and verification is done on HPC clusters based in
-EDF R\&D (France). The environments on which
-the code is verified and validated are listed in the version note.
+The test cases are available (at least in read-only mode) on MNEMO. The
+verification and validation is done on HPC clusters based in EDF R\&D (France).
+The environments on which the code is verified and validated are listed in the
+release note.\\
 
 \textbf{Distribution in EDF}
 
 The distribution outside of the R\&D is under the responsibility of the
 \telemacsystem{} Chain Handler. The environment guide written by the Chain
-Handler which contains a help for the installation of the code.
+Handler contains a help for the installation of the code.\\
 
 \textbf{Open source distribution}
 
-All the stable versions of \telemacsystem, the development version and the tools
-are under open source license (GPL for \telemacsystem{} modules except for the
-\bief{} which is under LGPL) and are available on the website
+All the stable versions of the \telemacsystem, the development version and the
+tools are under open source license (GPL for the \telemacsystem{} modules
+except for the \bief{} which is under LGPL) and are available on the website
 \url{http://www.opentelemac.org} which is the main access for all information
-about \telemacsystem.
+about the \telemacsystem.\\
 
 \textbf{Protection}
 
@@ -258,14 +259,14 @@ number INPI 96/623 748.
 The services handled by the \telemacsystem{} project and available to users
 are:
 \begin{itemize}
-\item A technical assistance: Forum, bug tracker, guides, documentation.
+\item A technical assistance: forum, bug tracker, guides, documentation.
 \item Meeting with users: internally in EDF or externally (User Conference)
 \end{itemize}
 
 All those services are available on the \telemacsystem{} website
 (\url{http://www.opentelemac.org}).
 The developers responding to the forum are not bound to respond to the forum,
-they do that on their available time.
+they do that on their available time.\\
 
 \textbf{Technical assistance}
 
@@ -281,23 +282,25 @@ The organisation of the technical assistance is divided into two levels:
     with the developer handling the demand.
   \end{itemize}
 \item \textbf{Second level assistance}\\ This assistance is done by the
-  development team of the project \telemacsystem.  It is an anticipated action
-  aimed to create documentation and didactic software (user and developer
-  documentation, online documentation, tutorials, FAQs\ldots).
+  development team of the \telemacsystem{}. This is an anticipated action to
+  create documentation and didactic software (user and developer documentation,
+  online documentation, tutorials, FAQs\ldots).
 \end{itemize}
 
 The assistance activity can lead to a development if the problem is deemed
-worth it.
+worth it.\\
 
 The actors of this activity are:
 \begin{itemize}
-\item The users: They are telling us their needs, helping in the specification
-  and the validation of the code. They can also respond to some questions on
-  the forum.
-\item The people allowed to submit development demands, more specifically the
-  development team (See the development plan in Chapter~\ref{devplan}): They
-  answer to the forum, the GitLab Issue\@. They can subcontract some of the work.
-\item The Kernel Handler: handles the GitLab Issue, its maintenance and its good use.
+\item Users: they are telling us their needs, helping in the specification and
+  the validation of the code. They can also respond to some questions on the
+  forum.
+\item People allowed to submit development demands, more specifically the
+  development team (see the development plan in Chapter~\ref{devplan}): they
+  answer to the forum and GitLab issues\@. They can subcontract some of the
+  work.
+\item The Kernel Handler: handles the GitLab repository, its maintenance and
+  its good use.
 \end{itemize}
 
 \textbf{Meeting with users}

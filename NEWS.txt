@@ -1,6 +1,49 @@
 Latest developments on main
 ===========================
 
+TELEMAC-3D: enable stochastic diffusion model to be activated by keyword
+STOCHASTIC DIFFUSION MODEL for particle tracking with drogues
+
+Python: missing argument in the call to set, in the function mpi_set from
+TelApy.
+
+Release V8P4R0 (01/12/2022)
+===========================
+
+Python: all Python MASCARET and COURLIS cases now run properly on Windows.
+
+COURLIS: fix for SARAP kernel that is doing a first timestep with zero
+duration for its initialization that was problematic for COURLIS (the call
+of COURLIS is now deactivated in this case)
+
+TOMAWAC/API: added new TOMAWAC API variables.
+
+GAIA: in case of active layer+consolidation no sliding is possible for
+active layer. Sliding will be possible from layer 2.
+
+GAIA: fix bug with bed model in case of active layer and consolidation.
+
+GAIA: fix for time used to compute erosion between layers.
+
+GAIA: fix for mud concentration, confused with mud concentration of
+active layer in some cases.
+
+Python: all notebooks now run properly on Windows. The following test
+cases have also been fixed to run on Windows:
+- vnv_build_srf.py
+- vnv_mascaret_convert_xcas_cas.py
+- vnv_api_mascaret.py
+- vnv_hermes.py
+While also fixed, vnv_api.py and vnv_coupling.py do not run on Windows yet
+because of other issues. The same applies to other test cases that are still
+failing.
+
+TELEMAC-2D: change the keyword INITIAL LENGTHS OF BREACHES to
+INITIAL WIDTHS OF BREACHES to be coherent with literature and manual.
+
+Courlis: fix inconsistencies on keywords between dico_courlis.txt
+ and mascaret.dico
+
 GAIA: fix update of thickness and bottom after suspension and sliding.
 
 KHIONE: Change thermal growth boundary layer to thickness instead of radius,

@@ -11,6 +11,7 @@ import ctypes
 import os
 
 import numpy as np
+from datetime import datetime
 
 from execution.mascaret_cas import MascaretCas
 from utils.exceptions import TelemacException

@@ -170,6 +170,9 @@ use M_MY_GLOBAL_VAR_SED
 !  arbredappel_old    = trim(Erreur%arbredappel)  ! PU2017 : Mise en commentaire
   Erreur%arbredappel = trim(Erreur%arbredappel)//'=>Courlis'
 
+  If (DtCourlis == 0.0) Then
+    return
+  Endif
 
 !=========================================================================
 ! Initialisation et allocation des tableaux locaux

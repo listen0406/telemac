@@ -337,7 +337,8 @@
 !
 !.....5.2 CALCUL DE U* ET Z0 SELON LA METHODE CONSIDEREE.
 !     """""""""""""""""""""""""""""""""""""""""""""""""""
-      IF (VENT) THEN
+      APISET=.FALSE.
+      IF (VENT.AND..NOT.APISET) THEN
         IF (SVENT.EQ.1) THEN
           IF(DEBUG.GT.0) WRITE(LU,*) 'APPEL DE USTAR1'
           CALL USTAR1( USOLD, Z0OLD, TAUWAV, NPOIN2   )
@@ -359,7 +360,7 @@
           CALL PLANTE(1)
           STOP
         ENDIF
-      ELSE
+      ELSEIF(.NOT.APISET) THEN
 !       USOLD
         CALL OS('X=0     ',X=SUSOLD)
 !       USNEW
