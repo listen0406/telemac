@@ -132,7 +132,7 @@
       TEXTE (29) = 'HIGHEST VELOCITYM/S             '
       TEXTE (30) = 'TIME OF HIGH VELS               '
       TEXTE (31) = 'FRICTION VEL.   M/S             '
-      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (32) = 'TAU_S           N/M2            '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'WALLDIST        M               '
       TEXTE (35) = 'REFERENCE LEVEL M               '
@@ -182,7 +182,7 @@
       TEXTPR (29) = 'HIGHEST VELOCITYM/S             '
       TEXTPR (30) = 'TIME OF HIGH VELS               '
       TEXTPR (31) = 'FRICTION VEL.   M/S             '
-      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (32) = 'TAU_S           N/M2            '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'WALLDIST        M               '
       TEXTPR (35) = 'REFERENCE LEVEL M               '
@@ -233,7 +233,7 @@
       TEXTE (29) = 'VITESSE MAXIMUM M/S             '
       TEXTE (30) = 'T VITESSE MAXI  S               '
       TEXTE (31) = 'VITESSE DE FROT.M/S             '
-      TEXTE (32) = 'TAU_S           NA              '
+      TEXTE (32) = 'TAU_S           N/M2            '
       TEXTE (33) = '1/R             1/M             '
       TEXTE (34) = 'DIST PAROI      M               '
       TEXTE (35) = 'REFERENCE LEVEL M               '
@@ -282,7 +282,7 @@
       TEXTPR (29) = 'VITESSE MAXIMUM M/S             '
       TEXTPR (30) = 'T VITESSE MAXI  S               '
       TEXTPR (31) = 'VITESSE DE FROT.M/S             '
-      TEXTPR (32) = 'TAU_S           NA              '
+      TEXTPR (32) = 'TAU_S           N/M2            '
       TEXTPR (33) = '1/R             1/M             '
       TEXTPR (34) = 'DIST PAROI      M               '
       TEXTPR (35) = 'REFERENCE LEVEL M               '
@@ -360,9 +360,9 @@
       MNEMO(30)   = 'TMXV    '
 !     VARIABLE 31
       MNEMO(31)   = 'US      '
-!
+!     STREAMWISE STRESS
       MNEMO(32)   = 'TAU_S   '
-!
+!     REVERSE OF LOCAL RADIUS OF CURVATURE
       MNEMO(33)   = '1/R     '
 !     WALL DISTANCE
       MNEMO(34)   = 'WDIST   '
