@@ -1163,9 +1163,9 @@ CHOIX =
 'TMXV="temps de la vitesse maximum (s)"';
 'US="vitesse de frottement (m/s)"';
 'G1="gradient 1, etc."';
-'TAU_S="TAU_S"';
-'1/R="1/R (1/m)"';
-'OMEGA="OMEGA"';
+'TAU_S="contrainte dans le sens du courant (N/m2)"';
+'1/R="inverse du rayon de courbure local (1/m)"';
+'OMEGA="vorticite (1/s)"';
 'WDIST="distance au mur le plus proche (m)"';
 'ZRL="niveau de reference pour Nestor (m)"'
 CHOIX1 =
@@ -1203,9 +1203,9 @@ CHOIX1 =
 'TMXV="time of maximum velocity (s)"';
 'US="friction velocity (m/s)"';
 'G1="gradient 1, etc."';
-'TAU_S="TAU_S"';
-'1/R="1/R (1/m)"';
-'OMEGA="OMEGA"';
+'TAU_S="streamwise stress (N/m2)"';
+'1/R="reverse of local radius of curvature (1/m)"';
+'OMEGA="vorticity (1/s)"';
 'WDIST="distance to the closest wall (m)"';
 'ZRL="reference level for Nestor (m)"'
 APPARENCE =
@@ -1250,9 +1250,9 @@ separateurs libre). Les possibilites sont :
 \item US : vitesse de frottement (m/s) ;
 \item Gn: gradient differencie, avec n le numero de reference du
 gradient ;
-\item TAU\_S : TAU\_S ;
-\item 1/R : 1/R (1/m) ;
-\item OMEGA : OMEGA ;
+\item TAU\_S : contrainte dans le sens du courant (N/m$^2$) ;
+\item 1/R : inverse du rayon de courbure local (1/m) ;
+\item OMEGA : vorticite (1/s) ;
 \item WDIST : distance au mur le plus proche (m) ;
 \item ZRL : niveau de reference pour Nestor.
 \end{itemize}
@@ -1304,17 +1304,17 @@ The possible choices are:
 \item A: drift along $x$ (m),
 \item G: drift along $y$ (m),
 \item L: Courant number,
-\item MAXZ : maximum elevation (m),
-\item TMXZ : time of maximum elevation (s),
-\item MAXV : maximum velocity (m/s),
-\item TMXV : time of maximum velocity (s),
-\item US : friction velocity (m/s),
+\item MAXZ: maximum elevation (m),
+\item TMXZ: time of maximum elevation (s),
+\item MAXV: maximum velocity (m/s),
+\item TMXV: time of maximum velocity (s),
+\item US: friction velocity (m/s),
 \item Gn: differentiated gradient, with n the gradient reference number,
-\item TAU\_S : TAU\_S,
-\item 1/R : 1/R (1/m),
-\item OMEGA : OMEGA,
-\item WDIST : distance to the closest wall (m),
-\item ZRL : reference level for Nestor (m).
+\item TAU\_S: streamwise stress (N/m$^2$),
+\item 1/R: reverse of local radius of curvature (1/m),
+\item OMEGA: vorticity (1/s),
+\item WDIST: distance to the closest wall (m),
+\item ZRL: reference level for Nestor (m).
 \end{itemize}
 4 other variables are also available to the user
 to write created variables results.
@@ -1943,9 +1943,9 @@ CHOIX =
 'TMXV="temps de la vitesse maximum (s)"';
 'US="vitesse de frottement (m/s)"';
 'G1="gradient 1, etc."';
-'TAU_S="TAU_S"';
-'1/R="1/R (1/m)"';
-'OMEGA="OMEGA"';
+'TAU_S="contrainte dans le sens du courant (N/m2)"';
+'1/R="inverse du rayon de courbure local (1/m)"';
+'OMEGA="vorticite (1/s)"';
 'WDIST="distance au mur le plus proche (m)"';
 'ZRL="niveau de reference pour Nestor (m)"'
 CHOIX1 =
@@ -1981,9 +1981,9 @@ CHOIX1 =
 'TMXV="time of maximum velocity (s)"';
 'US="friction velocity (m/s)"';
 'G1="gradient 1, etc."';
-'TAU_S="TAU_S"';
-'1/R="1/R (1/m)"';
-'OMEGA="OMEGA"';
+'TAU_S="streamwise stress (N/m2)"';
+'1/R="reverse of local radius of curvature (1/m)"';
+'OMEGA="vorticity (1/s)"';
 'WDIST="distance to the closest wall (m)"';
 'ZRL="reference level for Nestor (m)"'
 APPARENCE =
